@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "claudeMdExcludes": [
+    "C:/Users/Usuario/.claude/CLAUDE.md",
+    "C:/Users/Usuario/.claude/rules/**"
+  ],
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true,
+    "additionalDirectories": [
+      "C:/GameDev/_arranque",
+      "C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64"
+    ],
+    "deny": [
+      "Edit(/docs/00-vision/descripcion-del-juego.md)"
+    ],
+    "ask": [
+      "Edit(/CLAUDE.md)",
+      "Edit(/.claude/settings*.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.mcp.json)",
+      "Edit(/tools/claude-grass.cmd)",
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(rm -rf *)",
+      "Bash(rm -r *)",
+      "Bash(npm install -g *)",
+      "Bash(npm i -g *)",
+      "Bash(dotnet tool install -g *)",
+      "Bash(dotnet tool install --global *)",
+      "PowerShell(Remove-Item -Recurse *)",
+      "PowerShell(Remove-Item * -Recurse *)",
+      "PowerShell(git push *)",
+      "PowerShell(git reset --hard *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git branch -D *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/proteger-documentos-aprobados.ps1"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

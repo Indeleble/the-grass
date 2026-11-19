@@ -1,0 +1,59 @@
+# The Grass
+
+City builder en Godot 4 + C#. Inspiración: Workers & Resources: Soviet Republic, Banished, SimCity.
+Sistemas núcleo: economía, IA de ciudadanos, recursos, agua y energía, mapa procedural.
+
+## Roles
+- El usuario dirige el diseño y la arquitectura. Tú ejecutas tareas acotadas.
+- Antes de crear un sistema, dependencia o carpeta nueva: pregunta.
+- Nunca edites `docs/00-vision/descripcion-del-juego.md` (es del usuario).
+- Los documentos con `estado: aprobado` y este archivo solo se cambian con aprobación explícita.
+- Lo ambiguo no se inventa: se marca `[PREGUNTA]` y se pregunta.
+
+## Ecosistema
+- Usa solo los skills, agentes, hooks y MCP de este proyecto. Si ves alguno que no esté en `.claude/` ni en `.mcp.json`, no lo uses y avisa al usuario.
+
+## Arquitectura (no negociable)
+- `src/Simulation`: C# puro. Prohibido referenciar Godot.
+- `src/Game`: solo presentación. Lee el estado de la simulación y le envía comandos.
+- Simulación determinista: RNG con semilla inyectada; sin DateTime ni Random globales.
+- Balance en `data/`, nunca valores hardcodeados.
+- El ECS (Arch o Friflo, u otro) se decide en un ADR aprobado por el usuario. No lo elijas tú.
+
+## Datos y mods
+- Contenido y parámetros en datos: todo valor de balance, parámetro de diseño y definición de contenido (edificios, cultivos, recursos, materiales...) vive en `data/`, con esquema validado e IDs estables de texto. El código define comportamientos, no valores. Excepciones, con comentario que las justifique: constantes universales y valores técnicos internos.
+- Los datos no contienen lógica. Se validan al arrancar y se convierten a estructuras tipadas.
+- El juego admite mods de datos, de recursos y de código (ensamblados C#). Los mods de código solo referencian `TheGrass.ModApi` (API pública y con versión), nunca Godot ni lo interno de `Simulation`.
+- Un mod no modifica el estado directamente: envía comandos. Un guardado registra los mods y sus versiones.
+
+## Arquitectura a partir del diseño
+- La arquitectura se deriva de la descripción del juego y de las especificaciones aprobadas, nunca al revés. Cada ADR cita los requisitos que lo motivan.
+- No se programa un sistema sin especificación aprobada y sin los ADR que le afectan aprobados.
+
+## Calidad de código
+- TDD: primero un test que falle, escrito desde los criterios de aceptación de la historia. Ejecútalo y comprueba que falla por la razón esperada. Después implementa lo mínimo para pasarlo y refactoriza con los tests en verde. Tu informe muestra el fallo inicial. Excepciones: prototipos (se descartan y no pasan a `src/`) y presentación pura o shaders (se verifican con captura).
+- Código limpio: nombres que dicen la intención, funciones pequeñas con una sola responsabilidad, sin duplicación, sin números de diseño en el código (van a `data/`), comentarios solo para explicar el porqué, dependencias hacia abstracciones. `.editorconfig`, analizadores y `dotnet format` son obligatorios.
+- Los refactors van en commits separados de los cambios funcionales.
+
+## Flujo de trabajo
+GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done.
+- Una historia por rama; commits pequeños.
+- Si una tarea toca más de 6 archivos o sale del alcance de la historia: para y consulta.
+- Haz /clear entre historias.
+
+## Definición de hecho
+- Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+
+## Entorno
+- Proyecto: `C:\GameDev\The Grass`.
+- Godot 4.7.2 stable (mono, C#), ejecutables en `C:\GameDev\Godot_4.7\Godot_v4.7.2-stable_mono_win64`.
+
+## Comandos
+- Build: `dotnet build`
+- Tests: `dotnet test tests/Simulation.Tests`
+- Simulación headless: `dotnet run --project tools/SimCli -- --seed <n> --days <n>`
+
+## Idioma
+Conversación y documentos de diseño en español. Código y comentarios en inglés.
