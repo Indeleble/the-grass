@@ -31,7 +31,7 @@ Marca cada entrada ENCONTRADO o AUSENTE: archivos a revisar, historia, especific
 Si no se pueden ejecutar (no hay solución todavía), esa sección es `NOT ASSESSED`.
 
 ## Fase 3: ADRs
-Busca referencias a ADRs en la historia, en cabeceras de los archivos y en `git log --oneline -- <archivo>`. Lee de cada ADR solo `## Decision` y `## Consequences` (localiza las cabeceras con Grep y lee por rangos).
+Busca referencias a ADRs en la historia, en cabeceras de los archivos y en `git log --oneline -- <archivo>`, y lee `docs/20-arquitectura/manifiesto-de-control.md` si existe (su versión debe coincidir con la que cita la historia). Lee de cada ADR solo `## Decisión` (con sus `### Pautas de implementación`) y `## Consecuencias` (localiza las cabeceras con Grep y lee por rangos).
 - **ARCHITECTURAL VIOLATION** (bloquea): usa un patrón que el ADR rechaza.
 - **ADR DRIFT** (aviso): se aparta del enfoque elegido sin usar uno prohibido.
 - **MINOR DEVIATION** (info).

@@ -35,7 +35,7 @@ Lee por secciones (Grep `^#` y lectura por rangos):
 - `docs/00-vision/pilares.md` y `glosario.md` si existen. Usa los términos del glosario.
 - **Dependencias:** de cada especificación de la que depende o que depende de esta, lee solo Dependencias, Fórmulas, Casos límite y Parámetros. Es el contrato entre sistemas.
 - Valores ya existentes en `data/` que use este subsistema: son hechos que no se contradicen sin señalarlo.
-- ADRs que lo afecten: `docs/40-decisiones/` y `decisiones/` del subsistema. Lee solo `## Decision`.
+- ADRs que lo afecten: `docs/40-decisiones/` y `decisiones/` del subsistema. Lee solo `## Decisión` y `### Pautas de implementación`.
 - Investigación del paquete o de `investigacion/` del subsistema (p. ej. R-01 a R-07): son análisis, no decisiones.
 - **Viabilidad técnica:** no hay referencia del motor en el repositorio. Si Context7 está configurado en `.mcp.json`, consulta la documentación de Godot 4.7 para lo que la especificación dé por supuesto. Si no, di "viabilidad no comprobada contra la documentación de Godot" y apúntalo para la arquitectura.
 

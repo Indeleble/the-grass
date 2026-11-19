@@ -27,7 +27,7 @@ Sin argumento, pregunta.
 ## Fase 2: Entradas
 Primero cuenta N historias; luego extrae con Grep, sin leerlas enteras: tipo, estado, criterios de aceptación, especificación y ADR enlazados. Si una historia no tiene criterios, se lee entera y se dice: una historia sin criterios comprobables es un hallazgo.
 Una vez por subsistema: `pruebas.md` (casos de aceptación del qa-tester, §15b), y las fórmulas y casos límite de `especificacion.md`. Lee por secciones.
-Si existe el manifiesto de control de `docs/20-arquitectura/`, extrae los patrones prohibidos que un test debería vigilar.
+Si existe `docs/20-arquitectura/manifiesto-de-control.md`, extrae los patrones prohibidos que un test debería vigilar.
 
 ## Fase 3: Clasificar
 Si la historia declara tipo, se respeta. Si no, se deduce y se señala como hueco.
