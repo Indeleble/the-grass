@@ -49,7 +49,7 @@ Solo lectura: averigua dónde está el proyecto y dice **un** siguiente paso (m�
 4. ADRs en borrador → decidir y `/architecture-decision aprobar ADR-NNNN`.
 5. Sin revisión de arquitectura posterior al último ADR → `/architecture-review` en una sesión nueva.
 6. Sin manifiesto, o con uno anterior al último ADR aprobado → `/create-control-manifest`.
-7. Falta el esqueleto técnico de la Fase B (solución .NET, tests, SimCli) → dilo: es la Fase B del paquete, todavía sin skill.
+7. Falta el esqueleto técnico de la Fase B → `/setup-engine` (solución .NET y Godot) y luego `/test-setup` (xUnit). SimCli no es de una skill: es una historia de la épica Base. `/start` da la lista completa del entorno.
 8. Todo listo → `/gate-check produccion`.
 
 **Producción**
