@@ -11,10 +11,10 @@ model: sonnet
 
 Adaptada de Game Studios. Se quitan la ruta web (one-shot, `config.js`, capturas con navegador, "hacerlo crecer" hasta proyecto), `project.yaml`, la revisión del creative-director como puerta y el modo spike. Queda la ruta de motor y la de papel.
 
-**Reparto con `/spike`** (propia, paquete §3; aún sin instalar):
+**Reparto con `/spike`** (propia, paquete §3):
 - `/prototype` → pregunta de **diseño**: si una mecánica funciona para el jugador. Termina en PROCEED / PIVOT / KILL y, si procede, en `/quick-design` o `/design-system`.
 - `/spike` → pregunta **técnica**: rendimiento, determinismo, elección de ECS (paquete §10), Terrain3D (R-06). Termina en un ADR.
-Si la pregunta es técnica, dilo y remite a `/spike` (o, mientras no exista, avísalo y para).
+Si la pregunta es técnica, dilo, remite a `/spike` y para.
 
 ## Reglas del proyecto
 - Lee `CLAUDE.md` y `.claude/rules/codigo.md`.

@@ -44,7 +44,7 @@ Solo lectura: averigua dónde está el proyecto y dice **un** siguiente paso (m�
 
 **Arquitectura**
 1. No hay `requisitos-tecnicos.md` ni `vision-general.md` → `/create-architecture`.
-2. Spikes propuestos sin hacer → `/spike` (si no está instalada todavía, dilo).
+2. Spikes propuestos sin hacer → `/spike R-0N` o `/spike "<pregunta>"` (R-01 y R-04 primero). Spike a medias → `/spike continuar <ruta>`.
 3. ADRs necesarios sin escribir (según `vision-general.md`) → `/architecture-decision "<título>"`, empezando por la Base.
 4. ADRs en borrador → decidir y `/architecture-decision aprobar ADR-NNNN`.
 5. Sin revisión de arquitectura posterior al último ADR → `/architecture-review` en una sesión nueva.

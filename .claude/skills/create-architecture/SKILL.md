@@ -49,7 +49,7 @@ Presenta la lista y pide aprobación antes de seguir.
 
 ## Fase 2: Spikes
 Para cada requisito que no se puede decidir sin medir, propón un spike. R-01 a R-07 son candidatos, y aplican solo si la descripción y las especificaciones los piden. Para cada uno: pregunta, requisitos TR que lo motivan, qué se mide y en qué ADR acaba. Orden decidido por el usuario en el paquete: R-01 y R-04 primero, juntos. R-02 y R-03 después, pero la arquitectura no debe bloquearlos.
-Los spikes se ejecutan con `/spike` (pendiente de escribir) en `investigacion/` del subsistema o en `docs/30-investigacion/`.
+Los spikes se ejecutan con `/spike` en `investigacion/` del subsistema o en `docs/30-investigacion/`.
 
 ## Fase 3: Capas y dueños
 Dos vistas. Ninguna se impone sin aprobación.
