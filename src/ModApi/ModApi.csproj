@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public, versioned mod API. Must not reference Godot or Simulation internals. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.ModApi</AssemblyName>
+    <RootNamespace>TheGrass.ModApi</RootNamespace>
+    <!-- Provisional: the versioning policy is decided by the mod-support ADR (R-07). -->
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+</Project>

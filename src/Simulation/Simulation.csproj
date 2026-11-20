@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure C#: must never reference Godot. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.Simulation</AssemblyName>
+    <RootNamespace>TheGrass.Simulation</RootNamespace>
+  </PropertyGroup>
+
+</Project>

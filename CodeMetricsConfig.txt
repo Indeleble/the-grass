@@ -1,0 +1,2 @@
+# PROVISIONAL: 10 is not yet confirmed by the user (package section 15c).
+CA1502: 10

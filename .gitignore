@@ -1,1 +1,9 @@
 .claude/settings.local.json
+
+# .NET
+bin/
+obj/
+*.user
+
+# Godot (.godot/mono is regenerated; the rest of .godot is cache)
+.godot/

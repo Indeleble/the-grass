@@ -1,0 +1,16 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <!-- Presentation only: reads simulation state and sends it commands. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>TheGrass.Game</AssemblyName>
+    <RootNamespace>TheGrass.Game</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Simulation\Simulation.csproj" />
+    <ProjectReference Include="..\ModApi\ModApi.csproj" />
+  </ItemGroup>
+
+</Project>
