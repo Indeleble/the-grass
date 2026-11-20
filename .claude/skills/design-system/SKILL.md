@@ -31,6 +31,7 @@ Paso 4 del flujo de entrada (§7b del paquete): por subsistema, un borrador de `
 ## 2. Contexto (antes de preguntar nada)
 Lee por secciones (Grep `^#` y lectura por rangos):
 - **Obligatorio:** `docs/00-vision/descripcion-del-juego.md`. Si no existe, para: "Falta tu descripción del juego."
+- **Borradores del usuario (obligatorio):** en `docs/10-sistemas/trazabilidad-borradores.md`, las filas cuyo destino es este subsistema. Lee esas secciones enteras. Son la fuente principal de detalle: las reglas, cifras, listas y ejemplos que el usuario ya escribió se proponen tal cual, citados como (B: archivo §sección). No se resumen ni se sustituyen por otros sin preguntar. Si un borrador choca con la descripción, manda la descripción y se señala. Si no existe la trazabilidad, para: "Falta `trazabilidad-borradores.md`; ejecuta `/desglosar-vision actualizar`."
 - La entrada del subsistema en `docs/10-sistemas/mapa-de-sistemas.md`: capa, prioridad y dependencias.
 - `docs/00-vision/pilares.md` y `glosario.md` si existen. Usa los términos del glosario.
 - **Dependencias:** de cada especificación de la que depende o que depende de esta, lee solo Dependencias, Fórmulas, Casos límite y Parámetros. Es el contrato entre sistemas.
@@ -42,6 +43,7 @@ Lee por secciones (Grep `^#` y lectura por rangos):
 Presenta el resumen:
 > **Diseñando: [sistema/subsistema]** · Prioridad y capa (del mapa)
 > - Lo que dice tu descripción (citas con sección)
+> - Lo que dicen tus borradores (secciones asignadas, con su estado en la trazabilidad)
 > - Depende de / dependen de él (con especificación o sin ella)
 > - Decisiones que hay que respetar (especificaciones, ADRs y `data/`)
 > - Pilares que sirve
@@ -74,10 +76,11 @@ Cómo hacer cada sección y qué lente aplicar: `references/secciones.md` y `ref
 ## 5. Cierre
 1. **Resumen** (2-3 frases) y la línea de referencia rápida. Se escriben al final, con el diseño ya hecho.
 2. **Autorrevisión** leyendo el archivo (no la memoria): todas las secciones con contenido, fórmulas con tabla de variables, casos límite con resolución, dependencias con interfaz, y cada `[PREGUNTA]` también en "Preguntas abiertas".
-3. **Revisión de pilares** con la lente del creative-director (`references/lentes.md`): APPROVE, CONCERNS o REJECT, con la sección que causa cada hallazgo. Sin pilares, NOT ASSESSED; nunca APPROVE por defecto. Se anota en el informe final, no en la cabecera.
-4. **`pruebas.md`**: con la lente del qa-tester, criterios GIVEN/WHEN/THEN (al menos uno por regla y uno por fórmula, más los casos límite que podrían salir rotos y una interacción con una dependencia). Pregunta: "¿Puedo escribir `pruebas.md`?". El qa-tester lo revisará cuando la especificación esté aprobada (§15b).
-5. **Resumen final:** secciones escritas, suposiciones provisionales, conflictos, número de `[PREGUNTA]` y veredicto de pilares.
-6. **No ofrezcas `/design-review` en esta sesión.** Di: "Para revisarla de forma independiente, abre una sesión nueva y ejecuta `/design-review docs/10-sistemas/<sistema>/<subsistema>/especificacion.md`."
+3. **Cobertura de borradores:** recorre cada punto de las secciones asignadas y clasifícalo como `incluido` (con la sección de la especificación), `aplazado` (para quién o cuándo) o `descartado por el usuario` (con su decisión). Enseña la lista: ningún punto se omite sin que el usuario lo vea. Con su OK, actualiza las filas en `docs/10-sistemas/trazabilidad-borradores.md`.
+4. **Revisión de pilares** con la lente del creative-director (`references/lentes.md`): APPROVE, CONCERNS o REJECT, con la sección que causa cada hallazgo. Sin pilares, NOT ASSESSED; nunca APPROVE por defecto. Se anota en el informe final, no en la cabecera.
+5. **`pruebas.md`**: con la lente del qa-tester, criterios GIVEN/WHEN/THEN (al menos uno por regla y uno por fórmula, más los casos límite que podrían salir rotos y una interacción con una dependencia). Pregunta: "¿Puedo escribir `pruebas.md`?". El qa-tester lo revisará cuando la especificación esté aprobada (§15b).
+6. **Resumen final:** secciones escritas, suposiciones provisionales, conflictos, número de `[PREGUNTA]`, cobertura de borradores (incluidos / aplazados / descartados) y veredicto de pilares.
+7. **No ofrezcas `/design-review` en esta sesión.** Di: "Para revisarla de forma independiente, abre una sesión nueva y ejecuta `/design-review docs/10-sistemas/<sistema>/<subsistema>/especificacion.md`."
 
 Siguiente paso: responder las `[PREGUNTA]`; `/design-review` en una sesión nueva; `/map-systems siguiente`; `/indexar-docs`.
 
@@ -88,6 +91,7 @@ Si la sesión se corta, vuelve a ejecutar la skill con el mismo subsistema. Las 
 - Nunca se genera la especificación entera de golpe.
 - Nunca se escribe una sección sin aprobar.
 - Nunca se contradice una especificación aprobada, un ADR o `data/` sin señalarlo.
-- Siempre se dice de dónde sale cada decisión: descripción, dependencia, pilar o elección del usuario.
+- Siempre se dice de dónde sale cada decisión: borrador, descripción, dependencia, pilar o elección del usuario.
+- Nunca se pierde un punto de un borrador en silencio.
 
 Verdict: **COMPLETE** (especificación escrita en borrador) o **BLOCKED**.
