@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Simulation", "src\Simulatio
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModApi", "src\ModApi\ModApi.csproj", "{D1335C16-9994-4B79-B0E2-453CA7177728}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game", "src\Game\Game.csproj", "{A72E76E0-68F9-45F4-BE2E-CD0B781663BD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheGrass.Game", "src\Game\TheGrass.Game.csproj", "{A72E76E0-68F9-45F4-BE2E-CD0B781663BD}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{541C9A73-AF7D-4942-9813-92FE8571B536}"
 EndProject

@@ -7,3 +7,6 @@ obj/
 
 # Godot (.godot/mono is regenerated; the rest of .godot is cache)
 .godot/
+
+# godot-mcp-runtime working files (bridge state, screenshots)
+.mcp/

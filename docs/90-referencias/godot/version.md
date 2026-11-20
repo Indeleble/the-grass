@@ -6,7 +6,7 @@ fecha: 2026-11-20
 relacionados:
   - CLAUDE.md
   - global.json
-  - src/Game/Game.csproj
+  - src/Game/TheGrass.Game.csproj
 ---
 
 # Ficha de versión del motor
@@ -48,5 +48,6 @@ Fuente 4.4 → 4.5: https://github.com/godotengine/godot-docs/blob/4.7/tutorials
 - `dotnet build` de la solución: sin warnings.
 - `dotnet format --verify-no-changes`: sin cambios.
 - Importación headless (`--headless --path src/Game --import`): terminó los cinco pasos; la primera ejecución salió con segmentation fault (139) tras terminar y la segunda con código 0, sin `ERROR`.
-- NO VERIFICADO: que Godot encuentre `TheGrass.sln` en la raíz con `--build-solutions`. Salió sin errores, pero no hay prueba de que compilara. Se comprobará con el primer script C# de `src/Game`. El ajuste `dotnet/project/solution_directory` existe (string, vacío por defecto), pero no se pudo leer su descripción.
+- Compilación de C# desde Godot (comprobado el 2026-11-20 en un clon desechable): Godot compila el `.csproj` directamente, no la solución, y **solo lo encuentra si se llama `<assembly_name>.csproj`** (aquí `src/Game/TheGrass.Game.csproj`). Con otro nombre, `--build-solutions` sale con código 0 sin compilar nada. `dotnet/project/solution_directory` no hace falta.
+- godot-mcp-runtime con C#: comprobado con `attach: true` (el arranque normal pide una confirmación que el cliente no muestra). Deja sus archivos en `src/Game/.mcp/` (en `.gitignore`). Godot crea un `*.cs.uid` junto a cada script.
 - NO VERIFICADO: que Godot admita `.slnx`. Las docs solo mencionan `.sln`, que es el formato elegido.
