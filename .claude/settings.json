@@ -5,15 +5,18 @@
     "C:/Users/Usuario/.claude/rules/**"
   ],
   "permissions": {
-    "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
     "additionalDirectories": [
       "C:/GameDev/_arranque",
       "C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64"
     ],
     "deny": [
-      "Edit(/docs/00-vision/descripcion-del-juego.md)"
-    ],
+        "Edit(/docs/00-vision/descripcion-del-juego.md)",
+        "Read(~/.ssh/**)",
+        "Read(~/.aws/**)",
+        "Read(~/.claude/**)",
+        "Read(**/.env*)"
+      ],
     "ask": [
       "Edit(/CLAUDE.md)",
       "Edit(/.claude/settings*.json)",
@@ -53,6 +56,65 @@
               "-File",
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/proteger-documentos-aprobados.ps1"
             ]
+          },
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/bloquear-godot-en-simulation.ps1"
+            ]
+          },
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/alcance-de-agentes.ps1"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/compilar-y-formatear.ps1"
+            ],
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/tests-al-terminar.ps1"
+            ],
+            "timeout": 600
           }
         ]
       }
