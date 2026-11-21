@@ -1,0 +1,94 @@
+# Documentación de The Grass
+> Generado por /indexar-docs el 2026-11-21. No editar a mano dentro del bloque.
+
+<!-- indice:inicio -->
+## Estado general
+| Estado | Documentos |
+|---|---|
+| borrador | 8 |
+| en-revision | 0 |
+| aprobado | 1 |
+| Preguntas abiertas | 14 |
+
+Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
+
+## Visión
+- [Descripción del juego](00-vision/descripcion-del-juego.md): del usuario (borrador, 3 preguntas)
+- [Pilares](00-vision/pilares.md): aprobado
+- [Lore](00-vision/lore.md): borrador
+- Glosario: pendiente
+- Borradores de entrada: `00-vision/borradores/` (15 `.md` y el PDF de referencias visuales); su destino está en la [trazabilidad](10-sistemas/trazabilidad-borradores.md)
+
+## Sistemas
+[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 5 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
+
+| Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
+|---|---|---|---|---|---|---|
+| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | pendiente | pendiente | — | — | 0 |
+| | terraformacion | pendiente | pendiente | — | — | 0 |
+| | suelo | pendiente | pendiente | — | — | 0 |
+| | clima | pendiente | pendiente | — | — | 0 |
+| [agua](10-sistemas/agua/README.md) | hidrologia | pendiente | pendiente | — | — | 0 |
+| | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
+| | riego | pendiente | pendiente | — | — | 0 |
+| [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
+| | vegetacion | pendiente | pendiente | — | — | 0 |
+| | fauna | pendiente | pendiente | — | — | 0 |
+| | reforestacion | pendiente | pendiente | — | — | 0 |
+| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | pendiente | pendiente | — | — | 0 |
+| | ciclo-de-vida | pendiente | pendiente | — | — | 1 |
+| | necesidades | pendiente | pendiente | — | — | 0 |
+| | trabajo | pendiente | pendiente | — | — | 0 |
+| | salud | pendiente | pendiente | — | — | 0 |
+| | nutricion | pendiente | pendiente | — | — | 0 |
+| | animo | pendiente | pendiente | — | — | 0 |
+| | ocio | pendiente | pendiente | — | — | 0 |
+| [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | pendiente | pendiente | — | — | 0 |
+| | zonas | pendiente | pendiente | — | — | 0 |
+| | procesos-y-subproductos | pendiente | pendiente | — | — | 0 |
+| | recoleccion | pendiente | pendiente | — | — | 0 |
+| | herramientas | pendiente | pendiente | — | — | 0 |
+| | cocina | pendiente | pendiente | — | — | 0 |
+| [agricultura](10-sistemas/agricultura/README.md) | cultivos | pendiente | pendiente | — | — | 0 |
+| | ganaderia | pendiente | pendiente | — | — | 0 |
+| [logistica](10-sistemas/logistica/README.md) | almacenamiento | pendiente | pendiente | — | — | 0 |
+| | transporte | pendiente | pendiente | — | — | 0 |
+| | caminos | pendiente | pendiente | — | — | 0 |
+| [construccion](10-sistemas/construccion/README.md) | edificios | pendiente | pendiente | — | — | 0 |
+| | obras | pendiente | pendiente | — | — | 0 |
+| [energia](10-sistemas/energia/README.md) | mecanica | pendiente | pendiente | — | — | 0 |
+| | vapor-y-carbon | pendiente | pendiente | — | — | 0 |
+| | electricidad | pendiente | pendiente | — | — | 0 |
+| [progresion](10-sistemas/progresion/README.md) | investigacion | pendiente | pendiente | — | — | 0 |
+| | tecnologias | pendiente | pendiente | — | — | 0 |
+| | ruinas | pendiente | pendiente | — | — | 0 |
+| [partida](10-sistemas/partida/README.md) | tiempo | pendiente | pendiente | — | — | 1 |
+| | inicio-y-fin | pendiente | pendiente | — | — | 0 |
+| | guardado | pendiente | pendiente | — | — | 0 |
+| | opciones-y-mods | pendiente | pendiente | — | — | 0 |
+| [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
+| | herramientas-de-trazado | pendiente | pendiente | — | — | 0 |
+| | avisos | pendiente | pendiente | — | — | 0 |
+| | camara-y-controles | pendiente | pendiente | — | — | 0 |
+| | ayuda | pendiente | pendiente | — | — | 0 |
+
+## Arquitectura
+- `20-arquitectura/`: aún no existe.
+
+## Investigación
+- [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador (1 pregunta)
+- [Revisión del árbol de sistemas](30-investigacion/revision-arbol-sistemas-2026-11-21.md): borrador
+
+## Referencias
+- [Ficha de versión del motor (Godot)](90-referencias/godot/version.md): borrador
+
+## Problemas encontrados
+1. **Borradores sin cabecera YAML** (14): agriculture, colonist-attributes, colonist-mood, cooking, ecology, exploration, logistics, medicine, tech-catalog, tech-tree, tools, water, world-generation y zone-system. Son material de entrada del usuario.
+2. **Nombres fuera de la norma** en `00-vision/borradores/`: los borradores están en inglés y el PDF `The_Grass_Referencias_Visuales.pdf` usa mayúsculas y guiones bajos.
+3. **Carpetas sin README**: `00-vision/`, `00-vision/borradores/` (M-8 de la revisión), `90-referencias/` y `90-referencias/godot/`.
+4. **Descripción del juego**: su `titulo` y su primer párrafo aún dicen "propuesta" y remiten a sí misma; quedaron de la copia desde `descripcion-propuesta.md`. Es del usuario: solo se informa.
+5. **Preguntas en README**: `colonos/ciclo-de-vida` y `partida/tiempo` llevan una `[PREGUNTA]` en el texto manual; se cuentan en su sistema.
+6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas.
+
+Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
+<!-- indice:fin -->

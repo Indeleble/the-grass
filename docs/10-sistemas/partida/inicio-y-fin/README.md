@@ -5,4 +5,8 @@ Creación de la partida (semilla y tamaño del mapa), colonos y recursos inicial
 **Origen en la descripción:** §5 Inicio configurable; §6 Inicio; §3 Fracaso; D4, D19.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

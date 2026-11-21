@@ -5,4 +5,12 @@ Zonas que delimita el jugador y cuya función emerge de lo que contienen, catál
 **Origen en la descripción:** §4 (Zonas y producción, Herramientas, Cocina y nutrición); pilar 3.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [recursos-y-materiales/](recursos-y-materiales/README.md) | sin documentos | | 0 |
+| [zonas/](zonas/README.md) | sin documentos | | 0 |
+| [procesos-y-subproductos/](procesos-y-subproductos/README.md) | sin documentos | | 0 |
+| [recoleccion/](recoleccion/README.md) | sin documentos | | 0 |
+| [herramientas/](herramientas/README.md) | sin documentos | | 0 |
+| [cocina/](cocina/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

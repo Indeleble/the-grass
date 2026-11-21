@@ -5,4 +5,8 @@ Catálogo único de procesos de transformación: entradas, salidas, subproductos
 **Origen en la descripción:** §4 Zonas y producción; pilar 3.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

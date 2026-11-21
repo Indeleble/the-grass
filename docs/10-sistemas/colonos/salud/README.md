@@ -5,4 +5,8 @@ Riesgo ambiental, enfermedad y accidentes, las amenazas del juego. Prevención (
 **Origen en la descripción:** §4 Medicina y salud; D5, D13.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

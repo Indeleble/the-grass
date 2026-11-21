@@ -5,4 +5,8 @@ Núcleo de la primera versión: atributos con herencia parcial de los padres que
 **Origen en la descripción:** §6 Núcleo de la primera versión; D9.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

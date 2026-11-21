@@ -14,7 +14,7 @@ relacionados:
 
 ## Resumen
 
-- 46 subsistemas en el árbol y uno pendiente de crear (`partida/opciones-y-mods`, aceptado por el usuario el 2026-11-21; lo crea `/desglosar-vision`).
+- 47 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario).
 - Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 7.
 - Prioridad: MVP 28, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Ninguna especificación escrita todavía.
@@ -80,7 +80,7 @@ Estado de la especificación leído de las cabeceras: no existe ningún `especif
 | 44 | interfaz/avisos | Presentación | MVP (críticos) | sin especificación | salud, hidrología, ciclo de vida y otros |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
-| 47 | partida/opciones-y-mods | Presentación | Vertical slice | carpeta pendiente de crear | guardado |
+| 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
 
 ### Partes aplazadas dentro de un subsistema
 

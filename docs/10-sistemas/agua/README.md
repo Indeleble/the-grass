@@ -5,4 +5,9 @@ El agua del valle: de dónde sale, por dónde corre, dónde se acumula, cómo la
 **Origen en la descripción:** §4 Terreno y agua; §3 Estacional; D12.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [hidrologia/](hidrologia/README.md) | sin documentos | | 0 |
+| [obras-hidraulicas/](obras-hidraulicas/README.md) | sin documentos | | 0 |
+| [riego/](riego/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

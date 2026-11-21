@@ -5,4 +5,8 @@ Transportistas y modos de transporte dentro del mapa local: a pie, animales de c
 **Origen en la descripción:** §4 Logística.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

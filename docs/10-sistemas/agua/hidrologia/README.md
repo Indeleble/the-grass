@@ -5,4 +5,8 @@ Fuentes (manantiales, lluvia, acuífero), flujo por gravedad, cuerpos de agua qu
 **Origen en la descripción:** §4 Terreno y agua; §3 Estacional; D12.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

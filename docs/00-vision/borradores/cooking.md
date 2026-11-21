@@ -1,3 +1,8 @@
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - La taberna como lugar de ocio y el festín de cosecha van a `colonos/ocio` (D31); `produccion/cocina` los abastece. Ya no se aplazan.
+> - Las adicciones al alcohol siguen fuera de alcance (§9).
+> - Prioridad (mapa de sistemas): cocina básica en el vertical slice; taberna y fermentación, en la visión completa.
+
 ## Concepto Central
 
 Comer no es solo cubrir una barra de hambre. Lo que come un colono, cómo se ha preparado y con qué variedad, determina su resistencia a las enfermedades, su rendimiento en el trabajo, su tolerancia al frío y su estado de ánimo.

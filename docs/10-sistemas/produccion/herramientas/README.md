@@ -5,4 +5,8 @@ El material y el diseño definen la calidad; las herramientas se fabrican, se ga
 **Origen en la descripción:** §4 Herramientas.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

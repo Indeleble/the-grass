@@ -5,4 +5,10 @@ El terreno físico del valle y su clima: cómo se genera el mapa, cómo lo trans
 **Origen en la descripción:** §4 (Terreno y agua, Terraformación, Clima y estaciones, Suelo y ecología), §5 Mundo y escala.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [generacion-del-mapa/](generacion-del-mapa/README.md) | sin documentos | | 0 |
+| [terraformacion/](terraformacion/README.md) | sin documentos | | 0 |
+| [suelo/](suelo/README.md) | sin documentos | | 0 |
+| [clima/](clima/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

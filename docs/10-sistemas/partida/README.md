@@ -1,8 +1,14 @@
 # Partida
 
-Lo que enmarca una partida: el tiempo de juego, cómo empieza y cómo acaba, y el guardado.
+Lo que enmarca una partida: el tiempo de juego, cómo empieza y cómo acaba, el guardado, y las opciones y los mods del jugador.
 
 **Origen en la descripción:** implícito. Lo piden §5 (Tiempo, Inicio configurable), §3 Fracaso y §4 Transversal técnico; D4, D18, D19.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [tiempo/](tiempo/README.md) | sin documentos | | 1 (en el README) |
+| [inicio-y-fin/](inicio-y-fin/README.md) | sin documentos | | 0 |
+| [guardado/](guardado/README.md) | sin documentos | | 0 |
+| [opciones-y-mods/](opciones-y-mods/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

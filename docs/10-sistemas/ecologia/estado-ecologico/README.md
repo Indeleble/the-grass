@@ -5,4 +5,8 @@ Modelo híbrido: a partir de los datos por planta o especie se derivan parámetr
 **Origen en la descripción:** §4 Suelo y ecología; §9 (sin indicadores globales que sustituyan la simulación); D3.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

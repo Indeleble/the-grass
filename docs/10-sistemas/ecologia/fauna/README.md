@@ -5,4 +5,8 @@ La fauna que llega con la restauración: polinizadores, plagas, herbívoros y av
 **Origen en la descripción:** §4 Flora y fauna reales; D26, D29.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

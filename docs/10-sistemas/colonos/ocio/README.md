@@ -7,4 +7,8 @@ Fronteras: `necesidades` es dueño del reparto del día y del hueco de tiempo li
 **Origen en la descripción:** §6 Ánimo, tiempo libre y ocio; D30, D31; pilar 5. Creado por decisión del usuario el 2026-11-21.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

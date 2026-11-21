@@ -5,4 +5,8 @@ Planta libre dibujada por el jugador; el juego genera muros, tejado y aspecto. E
 **Origen en la descripción:** §4 Edificios; §6 Necesidades (refugio); D8. Vivienda dentro de edificios por decisión del usuario (2026-11-21).
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

@@ -5,4 +5,8 @@ Un solo ciclo cerrado: los cultivos dependen de suelo y agua, el ganado de culti
 **Origen en la descripción:** §4 Agricultura y ganadería; §3 Estacional; D23.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [cultivos/](cultivos/README.md) | sin documentos | | 0 |
+| [ganaderia/](ganaderia/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

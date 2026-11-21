@@ -5,4 +5,8 @@ Mapa local procedural de 4 a 8 km generado por semilla: relieve, inicio garantiz
 **Origen en la descripción:** §4 Terreno y agua; §5 (mapa local único, inicio garantizado, estado inicial, inicio configurable); D1, D10, D19.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

@@ -5,4 +5,8 @@ Las ruinas del mapa local dan material reciclable (chatarra, piedra labrada), li
 **Origen en la descripción:** §4 Ruinas; D20.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

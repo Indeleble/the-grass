@@ -5,4 +5,8 @@ Puestos que generan las zonas, asignación automática al puesto que mejor encaj
 **Origen en la descripción:** §6 Necesidades y trabajo; §3 Día a día; D31.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

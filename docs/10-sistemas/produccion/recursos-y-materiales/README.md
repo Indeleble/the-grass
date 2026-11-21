@@ -5,4 +5,8 @@ Catálogo único de recursos, ítems y materiales del juego (materias primas, pr
 **Origen en la descripción:** §4 Transversal técnico (contenido en `data/` con IDs de texto estables); D17, D33, D35; pilar 3. Creado tras la revisión del árbol (C-6, 2026-11-21).
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

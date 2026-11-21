@@ -5,4 +5,8 @@ Infancia, adolescencia, adultez, madurez, vejez y muerte probabilística; empare
 **Origen en la descripción:** §6 (Ciclo de vida, Muerte y duelo); §3 Generacional; D15, D28, D36.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

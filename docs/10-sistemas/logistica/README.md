@@ -5,4 +5,9 @@ Almacenes locales y globales, transportistas que los unen y caminos. El jugador 
 **Origen en la descripción:** §4 Logística; §3 Día a día.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [almacenamiento/](almacenamiento/README.md) | sin documentos | | 0 |
+| [transporte/](transporte/README.md) | sin documentos | | 0 |
+| [caminos/](caminos/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

@@ -19,7 +19,7 @@ Estados: `pendiente` (va a un subsistema aún sin especificar), `incluido` (lo m
 Creado por `/desglosar-vision` el 2026-11-21 con el árbol aprobado por el usuario. Decisiones del usuario de ese día que cambian destinos: el ánimo básico entra en el núcleo y la decoración autónoma va a `colonos/animo`; el desarrollo de atributos en la infancia se aplaza; la vivienda va dentro de `construccion/edificios`; el guardado tiene especificación propia.
 
 Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion/revision-arbol-sistemas-2026-11-21.md` (C-2 a C-10; M-1, M-2, M-3, M-7) y la tercera ronda de decisiones (D30 a D36):
-- Subsistemas nuevos: `produccion/recursos-y-materiales` (catálogo de recursos, C-6), `interfaz/ayuda` (enseñar el juego, C-7; ningún borrador tiene una sección propia para él) y `colonos/ocio` (D31).
+- Subsistemas nuevos: `produccion/recursos-y-materiales` (catálogo de recursos, C-6), `interfaz/ayuda` (enseñar el juego, C-7; ningún borrador tiene una sección propia para él) y `colonos/ocio` (D31). Después, `partida/opciones-y-mods` (M-6), que tampoco tiene sección en los borradores.
 - Tiempo libre (C-10): `colonos/necesidades` es dueño del reparto del día y del hueco libre; `colonos/animo` define las actividades autónomas sobre el entorno (decorar, buscar un sitio agradable, cuidar plantas); `colonos/ocio` define el resto (ocio por oficio o interés, socializar, eventos sociales).
 - Los eventos sociales, el festín de cosecha y la taberna como lugar de ocio dejan de estar aplazados y pasan a `colonos/ocio` (D31).
 

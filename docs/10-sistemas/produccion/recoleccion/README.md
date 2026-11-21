@@ -5,4 +5,8 @@ De dónde sale la materia prima: tala, canteras, arcilla, chatarra y recolecció
 **Origen en la descripción:** implícito. Lo piden §4 Zonas y producción y los recursos en superficie de la generación del mapa; lore 12.1.7 (ciclos de regeneración) y 12.2 (prioridad 4).
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

@@ -5,4 +5,8 @@ Lo más transformador y lo más dañino. El combustible es leña y carbón veget
 **Origen en la descripción:** §3 Tensión; §7 Dicotomía carbón y vapor; D7, D14, D32, D33, D35.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

@@ -5,4 +5,8 @@ Cómo se construye cualquier cosa: encargo, materiales, trabajo de los colonos, 
 **Origen en la descripción:** implícito. Lo piden §4 (Terraformación "con trabajo de colonos", Edificios, Logística) y §3 Día a día.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

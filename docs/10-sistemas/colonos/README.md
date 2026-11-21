@@ -5,4 +5,14 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 **Origen en la descripción:** §6 Colonos y población; pilar 5; D2, D9, D30, D31.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [atributos-y-habilidades/](atributos-y-habilidades/README.md) | sin documentos | | 0 |
+| [ciclo-de-vida/](ciclo-de-vida/README.md) | sin documentos | | 1 (en el README) |
+| [necesidades/](necesidades/README.md) | sin documentos | | 0 |
+| [trabajo/](trabajo/README.md) | sin documentos | | 0 |
+| [salud/](salud/README.md) | sin documentos | | 0 |
+| [nutricion/](nutricion/README.md) | sin documentos | | 0 |
+| [animo/](animo/README.md) | sin documentos | | 0 |
+| [ocio/](ocio/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

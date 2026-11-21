@@ -5,4 +5,8 @@ Una herramienta común para dibujar sobre el terreno: caminos, canales y acequia
 **Origen en la descripción:** §4 Terraformación ("las herramientas de trazado de caminos, canales y terreno son una parte fundamental del juego"); §3 Día a día.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

@@ -5,4 +5,8 @@ Ciclo de cultivo y estaciones, rendimiento y calidad, catálogo de cultivos con 
 **Origen en la descripción:** §4 Agricultura y ganadería; §3 Estacional; D23.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

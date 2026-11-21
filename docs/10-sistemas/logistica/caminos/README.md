@@ -5,4 +5,8 @@ Tipos de camino, cómo se forman o se construyen y su efecto en el desplazamient
 **Origen en la descripción:** §4 (Logística, Terraformación: herramientas de trazado).
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

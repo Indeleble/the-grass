@@ -5,4 +5,8 @@ Edificios de planta libre generados a partir del dibujo del jugador, y la mecán
 **Origen en la descripción:** §4 Edificios; D8.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [edificios/](edificios/README.md) | sin documentos | | 0 |
+| [obras/](obras/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

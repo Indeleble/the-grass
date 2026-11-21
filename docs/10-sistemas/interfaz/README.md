@@ -5,4 +5,11 @@ Lo transversal de la interfaz: capas de información, herramientas de trazado, a
 **Origen en la descripción:** implícito. Lo piden §2 Transversal (el estado se ve en el mundo), §4 Terraformación (herramientas de trazado) y §9 (parámetros consultables por zona).
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [capas-de-informacion/](capas-de-informacion/README.md) | sin documentos | | 0 |
+| [herramientas-de-trazado/](herramientas-de-trazado/README.md) | sin documentos | | 0 |
+| [avisos/](avisos/README.md) | sin documentos | | 0 |
+| [camara-y-controles/](camara-y-controles/README.md) | sin documentos | | 0 |
+| [ayuda/](ayuda/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

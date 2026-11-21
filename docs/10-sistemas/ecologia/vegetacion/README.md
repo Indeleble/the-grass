@@ -5,4 +5,8 @@ Flora mediterránea semiárida real con el nopal naturalizado: especies, germina
 **Origen en la descripción:** §4 (Suelo y ecología, Flora y fauna reales); §3 Largo plazo; D10, D23, D24.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

@@ -3,5 +3,8 @@
 Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectura. Son análisis, no decisiones: lo que se decide va a la descripción del juego, a las especificaciones o a los ADRs.
 
 <!-- indice:inicio -->
-- [Síntesis de los borradores de visión](sintesis-borradores-2026-11-20.md) — borrador
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [Síntesis de los borradores de visión](sintesis-borradores-2026-11-20.md) | borrador | 2026-11-20 | 1 |
+| [Revisión del árbol de sistemas](revision-arbol-sistemas-2026-11-21.md) | borrador | 2026-11-21 | 0 |
 <!-- indice:fin -->

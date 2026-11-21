@@ -5,4 +5,8 @@ Canales, acequias, compuertas, diques, embalses, cisternas, pozos, norias y shad
 **Origen en la descripción:** §4 Terreno y agua (canales, diques, pozos, cisternas).
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

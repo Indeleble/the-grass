@@ -7,4 +7,8 @@ Fronteras: `necesidades` es dueño del hueco de tiempo libre; el resto del ocio 
 **Origen en la descripción:** §6 (Ánimo, tiempo libre y ocio; Muerte y duelo); D28, D30, D31, D33.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

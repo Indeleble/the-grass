@@ -5,4 +5,8 @@ Fuerza humana y animal, molinos de agua y molinos de viento. Los molinos de vien
 **Origen en la descripción:** §4 Energía; §7 Energía; D7.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->

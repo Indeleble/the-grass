@@ -5,4 +5,8 @@ El jugador delimita zonas; su función emerge de las subzonas y edificios que co
 **Origen en la descripción:** §4 Zonas y producción; §3 Día a día.
 
 <!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| Especificación | pendiente | — | — |
+| Pruebas | pendiente | — | — |
 <!-- indice:fin -->
