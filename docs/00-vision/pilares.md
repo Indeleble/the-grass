@@ -1,7 +1,7 @@
 ---
 titulo: Pilares de diseño de The Grass
 sistema: vision
-estado: borrador
+estado: aprobado
 fecha: 2026-11-21
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
