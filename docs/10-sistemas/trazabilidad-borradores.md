@@ -340,7 +340,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ## Cuerpos de Agua | agua/hidrologia | pendiente | |
 | water.md | ### Ríos | agua/hidrologia | pendiente | desbordes sí (D12) |
 | water.md | ### Lagos y Charcas | agua/hidrologia | pendiente | |
-| water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | pendiente | generación: incluido (reglas 3 y 5; el lecho es de grava y la arcilla va a los meandros); la reactivación queda pendiente para hidrología |
+| water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | pendiente | generación: incluido (reglas 4 y 5; el lecho es de grava y la arcilla va a los meandros); la reactivación queda pendiente para hidrología |
 | water.md | ### Mar Seco | mundo/generacion-del-mapa | descartado | el usuario (2026-11-21): no es un rasgo de un antiguo río |
 | water.md | ## Agua → Humedad → Bioma → Vegetación | mundo/suelo, ecologia/vegetacion | pendiente | |
 | water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | pendiente | |
@@ -370,7 +370,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ## Concepto Central | mundo/generacion-del-mapa | incluido | Visión general y Fantasía; "prácticamente infinito" anulado por D1; el manantial, por D37 |
 | world-generation.md | ## Estructura del Mundo | mundo/generacion-del-mapa | incluido | Visión general |
 | world-generation.md | ### Escala | mundo/generacion-del-mapa | incluido | Visión general (1:1, 4 km en el MVP); la unidad mínima, a Pendiente de arquitectura |
-| world-generation.md | ### Punto de inicio garantizado | mundo/generacion-del-mapa, partida/inicio-y-fin | pendiente | generación: incluido (reglas 4, 7, 8 y 9; el manantial, sustituido por D37); queda pendiente para inicio-y-fin |
+| world-generation.md | ### Punto de inicio garantizado | mundo/generacion-del-mapa, partida/inicio-y-fin | pendiente | generación: incluido (reglas 3, 7, 8 y 9; el manantial, sustituido por D37); queda pendiente para inicio-y-fin |
 | world-generation.md | ## Sistema de Biomas | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | C14 resuelta por D38: los biomas no son entidades; generación: descartado; queda pendiente para vegetación |
 | world-generation.md | ### Biomas del mundo | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | D38; generación: descartado; los umbrales de humedad de la tabla quedan para vegetación |
 | world-generation.md | ## Simulación Hídrica (integrada en el terreno) | agua/hidrologia | pendiente | |
@@ -378,8 +378,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | pendiente | |
 | world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | |
 | world-generation.md | ### Construir terrazas en pendientes | mundo/terraformacion | pendiente | |
-| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | pendiente | C-6; sin carbón mineral (D35); generación: incluido (reglas 5 y 6) |
-| world-generation.md | ### Canteras de piedra | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como afloramientos (regla 6); cómo se agota, para recolección |
+| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | pendiente | C-6; sin carbón mineral (D35); generación: incluido (reglas 3, 5 y 6) |
+| world-generation.md | ### Canteras de piedra | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como afloramientos (reglas 3 y 6); cómo se agota, para recolección |
 | world-generation.md | ### Depósitos de arcilla | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como sustrato de los meandros (regla 5) |
 | world-generation.md | ### Depósitos metálicos | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | D21; generación: aplazado, fuera del MVP (regla 11) |
 | world-generation.md | ### Ruinas del mundo antiguo | progresion/ruinas, mundo/generacion-del-mapa | pendiente | D20; generación: aplazado, fuera del MVP (regla 11) |
@@ -444,7 +444,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | ## 4.3. Motivación | contexto | contexto | |
 | lore.md | # 5. El territorio inicial: el Valle de las Aguas Dormidas | contexto | contexto | |
 | lore.md | ## 5.1. Descripción | contexto | contexto | |
-| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa, agua/hidrologia, ecologia/vegetacion | pendiente | estado inicial (D10, D37); generación: incluido (reglas 3, 5 y 8), formaciones minerales aplazadas (regla 11); acuífero y escorrentía pendientes para hidrología; vegetación pendiente |
+| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa, agua/hidrologia, ecologia/vegetacion | pendiente | estado inicial (D10, D37); generación: incluido (reglas 4, 5 y 8), formaciones minerales aplazadas (regla 11); acuífero y escorrentía pendientes para hidrología; vegetación pendiente |
 | lore.md | ## 5.3. Identidad ambiental | contexto | contexto | |
 | lore.md | # 6. La regeneración ecológica | contexto | contexto | |
 | lore.md | ## 6.1. Principio fundamental | contexto | contexto | pilar 1 |

@@ -14,7 +14,7 @@ relacionados:
 
 ## Resumen
 
-Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relieve, sustrato, afloramientos de roca, vegetación inicial y un punto de inicio viable y centrado. Si un valle no cumple las garantías, se reintenta de forma determinista. Después entrega el terreno a hidrología, que asienta el arroyo y la charca antes de la primera imagen, y desde ahí el terreno es de terraformación.
+Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relieve, sustrato, afloramientos de roca, vegetación inicial y un punto de inicio viable y centrado. Nunca falla: primero fija el cauce y la zona de juego, genera el relieve alrededor y corrige al final lo que rompa una garantía. Después entrega el terreno a hidrología, que asienta el arroyo y la charca antes de la primera imagen, y desde ahí el terreno es de terraformación.
 
 > **Referencia rápida** — Capa: `Base` · Prioridad: `MVP (bloque fundacional)` · Depende de: `agua/hidrologia (ciclo 1), ecologia/vegetacion (contrato provisional), partida/inicio-y-fin (débil)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -50,18 +50,24 @@ Momento de referencia: la primera vez que el jugador traza un canal siguiendo el
 ## Diseño detallado
 ### Reglas
 
+**El generador nunca falla** (decisión del usuario, 2026-11-21): toda semilla da un valle jugable. Las garantías se cumplen por construcción: primero se fijan las piezas que tienen que existir (el esqueleto) y después se genera el relieve alrededor de ellas. No hay comprobación posterior, ni reintentos, ni error.
+
 Se aplican en este orden.
 
 1. **Entrada.** Semilla de texto, tamaño del mapa (4 km de lado en el MVP) y los datos activos, incluidos los mods. Con la misma semilla, el mismo tamaño y los mismos datos, el valle es idéntico (CLAUDE.md: simulación determinista).
-2. **Eje del río (D37).** El río entra por un borde y sale por el borde opuesto. Su cauce pasa a menos de `distancia_cauce_centro_max_m` del centro y desciende de forma continua aguas abajo, sin contrapendientes que corten el flujo.
-3. **Perfil del valle**, del centro hacia fuera (B: world-generation; lore 5.2):
+2. **Esqueleto: el río (D37).** Lo primero que se traza es el cauce: entra por un borde, sale por el borde opuesto y pasa a menos de `distancia_cauce_centro_max_m` del centro. El valle se talla alrededor de él imponiendo el descenso continuo aguas abajo, así que F2 se cumple siempre.
+3. **Esqueleto: la zona de juego (D39).** Antes de generar el resto del relieve, el generador fija la zona de inicio:
+   - elige como punto de inicio el punto de la primera terraza fluvial más cercano al centro del mapa, por encima de la llanura de inundación: el campamento no se inunda en una crecida normal, aunque los campos de la llanura sí pueden (D12; elección del usuario, 2026-11-21);
+   - allana allí un rellano de radio `radio_inicio_llano_m`, con pendiente menor que `pendiente_inicio_max_grados` y a `altura_terraza_inicio_min_m` o más sobre el cauce (F3);
+   - talla a menos de `distancia_charca_inicio_max_m` un meandro abandonado conectado al cauce, que forma la charca inicial (D37: el arroyo y la charca existen al empezar);
+   - coloca a menos de `distancia_afloramiento_inicio_max_m` un afloramiento de roca, en cualquier orilla.
+4. **Relieve alrededor del esqueleto**, del centro hacia fuera (B: world-generation; lore 5.2). El ruido del relieve nunca modifica las piezas de las reglas 2 y 3:
    - el cauce actual, estrecho y con meandros;
    - el lecho seco, ancho, plano, de grava y cantos (B: water, "Lechos secos");
-   - la llanura aluvial, de limo y arena;
+   - la llanura aluvial, de limo y arena, con otros meandros abandonados: depresiones curvas sin salida o con la salida alta, que pueden volver a encharcarse;
    - de 1 a 3 niveles de terrazas fluviales;
-   - las laderas erosionadas, cortadas por ramblas laterales: afluentes secos que bajan al río y llevan agua cuando llueve (elección del usuario, 2026-11-21);
+   - las laderas erosionadas, cortadas por ramblas laterales: afluentes secos que bajan al río y llevan agua cuando llueve (elección del usuario, 2026-11-21). Las ramblas se desvían para no cruzar el rellano de inicio;
    - las mesetas y colinas de los márgenes.
-4. **Meandros abandonados.** Son depresiones curvas en la llanura, sin salida o con la salida alta, que pueden volver a encharcarse. Al menos uno está conectado al cauce y forma la charca inicial a menos de `distancia_charca_inicio_max_m` del punto de inicio (D37: el arroyo y la charca existen al empezar).
 5. **Sustrato** de cada punto, según dónde esté:
    - lecho y ramblas: grava y cantos;
    - llanura: limo y arena;
@@ -70,12 +76,12 @@ Se aplican en este orden.
    - mesetas y colinas: roca.
 
    Este subsistema no define el suelo: `mundo/suelo` lo deriva del sustrato.
-6. **Afloramientos de roca** en laderas y colinas, de donde se pica la piedra (elección del usuario, 2026-11-21). Al menos uno queda a menos de `distancia_afloramiento_inicio_max_m` del punto de inicio.
-7. **Punto de inicio (D39).** Lo elige el generador en la primera terraza fluvial, por encima de la llanura de inundación: el campamento no se inunda en una crecida normal, aunque los campos de la llanura sí pueden (D12; elección del usuario, 2026-11-21). Es un rellano llano (pendiente menor que `pendiente_inicio_max_grados`, con radio de al menos `radio_inicio_llano_m`), junto al cauce y a menos de `distancia_inicio_centro_max_m` del centro del mapa.
+6. **Otros afloramientos de roca** en laderas y colinas, de donde se pica la piedra (elección del usuario, 2026-11-21), además del que fija la regla 3.
+7. **Distancia del inicio al centro.** Como el cauce pasa cerca del centro (regla 2) y el inicio está en la primera terraza junto a él (regla 3), el punto de inicio queda a menos de `distancia_inicio_centro_max_m` del centro. La validación de datos al arrancar comprueba que los parámetros lo permiten (ver Casos límite).
 8. **Vegetación inicial.** Cada planta tiene especie, posición y edad. Solo se usan especies que `ecologia/vegetacion` considere viables en ese sitio (D24, D38). La cantidad de cada tipo viene de `data/`.
    - **De arranque:** junto al cauce y cerca del punto de inicio, solo como ayuda de inicio (B: world-generation, "Punto de inicio garantizado").
    - **Dispersa:** arbustos xerófilos muy escasos en el resto del mapa (lore 5.2; elección del usuario, 2026-11-21). El valle sigue siendo casi un erial (D10).
-9. **Garantías.** Si el valle no cumple las reglas 2, 4, 6 y 7, el generador lo vuelve a intentar con una subsemilla derivada de forma determinista, hasta `reintentos_max`. Si aun así falla, avisa con un error y no entrega un mapa injugable.
+9. **Remate.** Si algún detalle del relieve rompe una garantía de las reglas 2 y 3 (una contrapendiente en el cauce, un bulto en el rellano, la charca desconectada), el generador corrige el terreno en ese punto: allana, rebaja o talla. Funde la corrección con el terreno de alrededor en una franja de `ancho_fundido_remate_m`, para que parezca natural. El remate es determinista, nunca reintenta y nunca falla.
 10. **Asentamiento del agua.** El generador entrega el terreno a `agua/hidrologia`, que lo simula hasta que el arroyo y la charca se estabilizan. El jugador no ve esa fase (D37). Cuánta agua entra por el borde lo define hidrología.
 11. **Fuera del MVP:** ruinas (D20), yacimientos metálicos (D21) y tamaños de 4 a 8 km (D19). El generador deja previsto dónde se añadirán: nuevas fases que no cambian el resultado de las anteriores con la misma semilla.
 
@@ -83,11 +89,10 @@ Se aplican en este orden.
 
 | Estado | Pasa a | Cuándo |
 |---|---|---|
-| Sin generar | Generando | El jugador confirma la semilla al crear la partida |
-| Generando | Comprobando garantías | Termina la regla 8 |
-| Comprobando garantías | Generando (subsemilla) | Falla alguna garantía y quedan reintentos |
-| Comprobando garantías | Error | Falla y no quedan reintentos |
-| Comprobando garantías | Asentando agua | Se cumplen todas las garantías |
+| Sin generar | Esqueleto | El jugador confirma la semilla al crear la partida |
+| Esqueleto | Relieve | Están fijados el cauce y la zona de juego (reglas 2 y 3) |
+| Relieve | Remate | Terminan las reglas 4 a 8 |
+| Remate | Asentando agua | Todas las garantías se cumplen tras las correcciones (regla 9) |
 | Asentando agua | Listo | Hidrología da el agua por estable |
 | Listo | — | El generador no vuelve a ejecutarse. El terreno pasa a terraformación y a la simulación |
 
@@ -139,13 +144,13 @@ La condición descenso_cauce se define como:
 | d(i, i+1) | float | > 0 | m | calculado | Distancia a lo largo del cauce |
 | pendiente_cauce_min | float | 0,0002 a 0,005 | m/m | data/ | Desnivel mínimo por metro de cauce |
 
-**Rango de salida:** se cumple o no se cumple. Si no se cumple, la regla 9 reintenta.
+**Rango de salida:** siempre se cumple: se impone al tallar el cauce (regla 2), y el remate (regla 9) corrige lo que rompa el relieve.
 **Ejemplo:** con 0,0005, en 4 km de cauce el río baja al menos 2 m.
 **Extremos:**
 - 0 permite tramos llanos, donde el agua se estanca. Por eso el mínimo es mayor que 0.
 - Un valor muy alto da un torrente en línea recta que no forma meandros.
 
-### F3. Campamento a salvo de crecidas (regla 7)
+### F3. Campamento a salvo de crecidas (regla 3)
 
 La condición inicio_seco se define como:
 
@@ -158,20 +163,20 @@ La condición inicio_seco se define como:
 | h_cauce_cercano | float | 0 a `altura_max_m` | m | calculado | Altura del punto del cauce más cercano |
 | altura_terraza_inicio_min_m | float | 1 a 10 | m | data/ | Margen sobre el cauce |
 
-**Rango de salida:** se cumple o no se cumple.
+**Rango de salida:** siempre se cumple: el rellano se allana a esa altura al fijar la zona de juego (regla 3).
 **Ejemplo:** con un margen de 3 m, si el cauce está a 120 m el rellano tiene que estar a 123 m o más.
 **Contrato:** el margen tiene que superar la subida del agua en una crecida ordinaria, y esa la define `agua/hidrologia`. Esa comprobación queda en las pruebas de hidrología.
 
-Las distancias de las reglas 2, 6 y 7 son límites directos, sin fórmula: se miden y se comparan. Están en Parámetros.
+Las distancias de las reglas 2, 3 y 7 son límites directos, sin fórmula: se miden y se comparan. Están en Parámetros.
 
 ## Casos límite
 
 - **Si la semilla llega vacía:** no puede pasar. `partida/inicio-y-fin` propone una semilla aleatoria visible, que el jugador puede cambiar, así que el generador siempre recibe un texto. Se usa tal cual, quitando solo los espacios del principio y del final.
-- **Si hay varios rellanos válidos para el inicio:** se elige el más cercano al centro. Si empatan, el primero en un orden de recorrido fijo, para que sea determinista.
-- **Si una rambla atraviesa un rellano candidato:** ese rellano se descarta, porque una crecida repentina lo inundaría.
-- **Si ningún meandro conectado queda cerca del inicio, o el cauce no cumple F2:** falla la garantía y la regla 9 reintenta.
-- **Si se agotan los reintentos:** el jugador ve "Esta semilla no da un valle jugable; prueba con otra" y vuelve a la pantalla de creación. Nunca se entrega un mapa sin las garantías.
-- **Si vegetación no tiene ninguna especie viable en un sitio:** ahí no se coloca planta, nunca se fuerza. Si la vegetación de arranque queda vacía, no se reintenta: es un error de datos y no de la semilla, y se avisa al validar los datos al arrancar.
+- **Si dos puntos de la primera terraza están igual de cerca del centro:** se elige el primero en un orden de recorrido fijo, para que sea determinista.
+- **Si una rambla iba a cruzar el rellano de inicio:** se desvía al generarla (regla 4), porque una crecida repentina lo inundaría.
+- **Si el ruido del relieve rompe una garantía** (contrapendiente en el cauce, bulto en el rellano, charca desconectada): el remate corrige el terreno en ese punto y lo funde con lo de alrededor (regla 9). Nunca se reintenta ni se devuelve un error.
+- **Si los parámetros de `data/` son incompatibles entre sí** (por ejemplo, un rellano más ancho que la llanura, o `distancia_inicio_centro_max_m` menor que la distancia del cauce al centro más la anchura del lecho): el error salta al validar los datos al arrancar el juego, nunca al generar. Protege también frente a un mod mal hecho.
+- **Si vegetación no tiene ninguna especie viable en un sitio:** ahí no se coloca planta, nunca se fuerza. Que la vegetación de arranque quede vacía sería un error de los datos y no de la semilla: la validación de datos al arrancar comprueba que haya al menos una especie de arranque viable en las condiciones de la zona de juego.
 - **Si un mod cambia los parámetros:** la misma semilla da otro valle. Es lo esperado, y el guardado registra los mods y sus versiones (CLAUDE.md).
 - **Si el tamaño pedido no es 4 km en el MVP:** se rechaza al crear la partida.
 - **Si el agua no llega a estabilizarse:** es un caso límite de `agua/hidrologia`. Generación solo espera a que hidrología dé el agua por estable.
@@ -204,15 +209,15 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `ancho_llanura_aluvial_m` | 600 | 300–1200 | Poco sitio para terrazas y laderas | Poca tierra cultivable | Cultivos, crecidas |
 | `niveles_terraza` | 2 | 1–3 | — | Con 0 no hay inicio seguro | Inicio, F3 |
 | `altura_escalon_terraza_m` | 4 | 2–8 | Terrazas muy altas, cuesta subir | No protege de crecidas | F3 |
-| `meandros_abandonados` | 3 | 1–6 | Llanura llena de charcas | Sin charca inicial | Regla 4 |
+| `meandros_abandonados` (además del de la charca inicial) | 2 | 0–5 | Llanura llena de charcas | Llanura sin depresiones que encharcar | Regla 4 |
 | `ramblas_laterales` | 6 | 2–12 | Laderas troceadas, poco llano | Escorrentía concentrada en el río | Hidrología |
-| `distancia_charca_inicio_max_m` | 500 | 200–1000 | Agua lejos del campamento | Pocas semillas válidas | Reglas 4 y 9 |
-| `distancia_afloramiento_inicio_max_m` | 800 | 300–1500 | Piedra muy lejos al empezar | Pocas semillas válidas | Recolección |
-| `pendiente_inicio_max_grados` | 3 | 1–6 | Rellano incómodo para construir | Pocas semillas válidas | F1, edificios |
-| `radio_inicio_llano_m` | 60 | 30–150 | Pocas semillas válidas | Sin sitio para el campamento | Edificios, zonas |
-| `distancia_inicio_centro_max_m` | 600 | 200–1500 | Inicio cerca del borde | Pocas semillas válidas | D39 |
+| `distancia_charca_inicio_max_m` | 500 | 200–1000 | Agua lejos del campamento | Todos los inicios se parecen | Regla 3 |
+| `distancia_afloramiento_inicio_max_m` | 800 | 300–1500 | Piedra muy lejos al empezar | Todos los inicios se parecen | Regla 3, recolección |
+| `pendiente_inicio_max_grados` | 3 | 1–6 | Rellano incómodo para construir | El remate allana mucho y se nota | Regla 3, F1, edificios |
+| `radio_inicio_llano_m` | 60 | 30–150 | Mucho terreno allanado: el remate se nota | Sin sitio para el campamento | Regla 3, edificios, zonas |
+| `distancia_inicio_centro_max_m` | 600 | 200–1500 | Inicio cerca del borde | Incompatible con el cauce: lo rechaza la validación de datos | Regla 7, D39 |
 | `altura_terraza_inicio_min_m` | 3 | 1–10 | Inicio lejos del agua | Se inunda en crecidas | F3, hidrología |
-| `reintentos_max` | 16 | 1–100 | Generación lenta si la semilla es mala | Muchas semillas rechazadas | Regla 9 |
+| `ancho_fundido_remate_m` | 30 | 10–100 | La corrección deforma demasiado terreno alrededor | La corrección se nota como un corte | Regla 9 |
 | `plantas_arranque` | 40 | 10–120 | El inicio deja de parecer un erial (D10) | Inicio sin ayuda | Vegetación |
 | `radio_vegetacion_arranque_m` | 150 | 50–400 | Se diluye la ayuda | Mancha artificial | Vegetación |
 | `xerofilas_dispersas_por_ha` | 2 | 0–10 | Deja de ser un erial | Paisaje muerto, contra lore 5.3 | Vegetación |
@@ -240,8 +245,9 @@ La lista de especies de arranque y dispersas, con sus condiciones, es el contrat
 - **Al crear la partida:**
   - campo de semilla editable, con una semilla aleatoria propuesta y un botón para pedir otra;
   - tamaño del mapa visible, fijo en 4 km en el MVP;
-  - progreso mientras se genera;
-  - el mensaje de semilla no válida (ver Casos límite).
+  - progreso mientras se genera.
+
+  No hay mensaje de semilla no válida: toda semilla da un valle (regla 9).
 - **En partida:** la semilla se puede consultar y copiar, para compartir o reproducir un valle.
 - **Al empezar:** la cámara arranca centrada en el punto de inicio.
 
@@ -256,7 +262,7 @@ Ninguna de estas especificaciones existe todavía.
 | agua/hidrologia | Caudal que entra por el borde, criterio de agua estable, subida en una crecida ordinaria | Reglas 2 y 10, F3 |
 | ecologia/vegetacion | Viabilidad de especies (contrato provisional) | Regla 8 |
 | mundo/suelo | Suelo derivado del sustrato | Regla 5 |
-| produccion/recoleccion | Uso de afloramientos y sustrato | Regla 6 |
+| produccion/recoleccion | Uso de afloramientos y sustrato | Reglas 3, 5 y 6 |
 | logistica/caminos | Coste de vadear el río | Casos límite |
 | partida/inicio-y-fin | Semilla, tamaño y pantalla de creación | Regla 1, Requisitos de interfaz |
 
@@ -266,11 +272,12 @@ Ninguna de estas especificaciones existe todavía.
   - resolución de celda y rejilla compartida con el agua;
   - tiempo de generación real en 4 km. Objetivo del usuario (2026-11-21): **hasta 60 s**, incluido el asentamiento del agua;
   - doble precisión por encima de unos 8 km.
+- **Técnica del esqueleto (spike R-01):** cómo se talla el cauce con descenso impuesto, cómo se funde el ruido con las piezas fijadas y cómo se hace el remate. Referencia: mapgen4 y los ríos de Red Blob Games (paquete, R-01).
 - **Del render del terreno (R-06):** Terrain3D o sistema propio, y cómo se pinta el sustrato.
 - **Determinismo:**
   - ruido en C# puro, sin Godot;
   - hash estable de la semilla de texto;
-  - subsemillas por fase y por reintento;
+  - subsemillas por fase;
   - el mismo resultado sea cual sea el orden en que se generen las partes del mapa.
 - **Generación en segundo plano** con indicador de progreso.
 - **Guardado:** semilla más ediciones, o cambios por zona. Lo comparte con `mundo/terraformacion`.
