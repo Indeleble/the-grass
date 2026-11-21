@@ -6,7 +6,7 @@ Sistemas núcleo: economía, IA de ciudadanos, recursos, agua y energía, mapa p
 ## Roles
 - El usuario dirige el diseño y la arquitectura. Tú ejecutas tareas acotadas.
 - Antes de crear un sistema, dependencia o carpeta nueva: pregunta.
-- Nunca edites `docs/00-vision/descripcion-del-juego.md` (es del usuario).
+- `docs/00-vision/descripcion-del-juego.md` es del usuario. Solo la sesión principal la edita, y solo cuando el usuario lo pide explícitamente; los agentes y las skills nunca la editan, solo proponen.
 - Los documentos con `estado: aprobado` y este archivo solo se cambian con aprobación explícita.
 - Lo ambiguo no se inventa: se marca `[PREGUNTA]` y se pregunta.
 
