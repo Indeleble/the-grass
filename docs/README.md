@@ -8,7 +8,7 @@
 | borrador | 9 |
 | en-revision | 0 |
 | aprobado | 1 |
-| Preguntas abiertas | 14 |
+| Preguntas abiertas | 13 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -20,7 +20,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 - Borradores de entrada: `00-vision/borradores/` (15 `.md` y el PDF de referencias visuales); su destino está en la [trazabilidad](10-sistemas/trazabilidad-borradores.md)
 
 ## Sistemas
-[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 5 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
+[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 4 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|

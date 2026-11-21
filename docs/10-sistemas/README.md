@@ -7,7 +7,7 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Mapa de sistemas](mapa-de-sistemas.md) | borrador | 2026-11-21 | 5 |
+| [Mapa de sistemas](mapa-de-sistemas.md) | borrador | 2026-11-21 | 4 |
 | [Trazabilidad de los borradores](trazabilidad-borradores.md) | borrador | 2026-11-21 | 0 |
 | [mundo/](mundo/README.md) | 4 subsistemas, sin especificaciones | | 0 |
 | [agua/](agua/README.md) | 3 subsistemas, sin especificaciones | | 0 |

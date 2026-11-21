@@ -97,7 +97,7 @@ Estado de la especificación leído de las cabeceras: no existe ningún `especif
 | progresion/tecnologias | Pocas tecnologías que muestren el pilar 4 (Vertical slice) | Catálogo completo hasta la electricidad temprana y la química básica |
 | produccion/procesos-y-subproductos | Procesos mínimos, sin subproductos (MVP) | El compost como primer subproducto con destino, más adelante (decisión del usuario, 2026-11-21); red completa de subproductos y residuos (D33) |
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
-| colonos/necesidades | Comida genérica (MVP) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 5 |
+| colonos/necesidades | Comida genérica (MVP) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 4 |
 
 ### Dueños de condiciones transversales
 
@@ -123,7 +123,7 @@ Acoplamientos confirmados por el usuario (2026-11-21): generación y agua compar
 4. **Salud ↔ ciclo de vida.** Ciclo de vida es dueño de la edad y de la muerte; salud le entrega un riesgo de muerte.
 5. **Ánimo ↔ trabajo.** Ánimo publica un modificador de eficiencia; trabajo lo lee sin definir sus reglas.
 6. **Tecnologías ↔ casi todo.** Cada subsistema declara qué contenido requiere qué tecnología (por ID de texto); `tecnologias` se diseña al final del grupo de progresión.
-7. **Bloque fundacional ↔ obras, clima y tiempo.** Para que el bloque se valide primero (propuesta, ver pregunta 1):
+7. **Bloque fundacional ↔ obras, clima y tiempo.** Para que el bloque se valide primero (decisión del usuario, 2026-11-21):
    - Terraformación y caminos definen qué cambia en el terreno y piden la ejecución a `construccion/obras` mediante un contrato. Hasta que obras exista, el cambio se aplica directamente en un modo de validación.
    - Hidrología recibe lluvia y evaporación por estación mediante un contrato con clima y tiempo, con valores fijos en `data/` para validar.
 
@@ -209,8 +209,9 @@ Notas del orden:
 
 ## Preguntas abiertas
 
-1. **[PREGUNTA]** Contratos del bloque fundacional (ciclo 7): ¿se valida con terraformación y caminos aplicados directamente (sin colonos) y con lluvia y evaporación fijas en `data/` hasta que existan obras, clima y tiempo?
-2. **[PREGUNTA]** Planta libre de edificios (D8, R-03): queda como trabajo futuro sin nivel. ¿Cuándo se decide su nivel?
-3. **[PREGUNTA]** ¿Quién elige el lugar del árbol del difunto (D36)? Se decide en `colonos/ciclo-de-vida`.
-4. **[PREGUNTA]** Duración del día y del año y velocidades (D18): se decide con un `/prototype`, que se hará pronto (usuario, 2026-11-21), y afecta a `partida/tiempo`.
-5. **[PREGUNTA]** En el MVP, ¿la comida es genérica y la variedad de la dieta llega con `colonos/nutricion` en el vertical slice? (propuesta del mapa).
+1. **[PREGUNTA]** Planta libre de edificios (D8, R-03): queda como trabajo futuro sin nivel. ¿Cuándo se decide su nivel?
+2. **[PREGUNTA]** ¿Quién elige el lugar del árbol del difunto (D36)? Se decide en `colonos/ciclo-de-vida`.
+3. **[PREGUNTA]** Duración del día y del año y velocidades (D18): se decide con un `/prototype`, que se hará pronto (usuario, 2026-11-21), y afecta a `partida/tiempo`.
+4. **[PREGUNTA]** En el MVP, ¿la comida es genérica y la variedad de la dieta llega con `colonos/nutricion` en el vertical slice? (propuesta del mapa).
+
+Cerradas: validación del bloque fundacional con terraformación y caminos aplicados directamente, sin colonos, y con lluvia y evaporación fijas en `data/` hasta que existan obras, clima y tiempo (usuario, 2026-11-21; ver ciclo 7).
