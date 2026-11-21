@@ -120,13 +120,14 @@ La fórmula Q_entrada se define como:
 
 La fórmula I se define como:
 
-`I = min(agua_disponible, k_infiltracion_mm_dia[sustrato] × (1 + mejora_veg × cobertura) × (1 − H / 100))`
+`I = min(agua_disponible, k_infiltracion_mm_dia[sustrato] × factor_infiltracion_camino × (1 + mejora_veg × cobertura) × (1 − H / 100))`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | agua_disponible | float | ≥ 0 | mm/día | calculado | Lluvia más lámina de agua sobre el sitio |
 | k_infiltracion_mm_dia[sustrato] | float | 1–1000 | mm/día | data/ | Capacidad de infiltración del sustrato (de suelo; provisional) |
+| factor_infiltracion_camino | float | 0–1 | — | data/ | 1 sin camino; si hay camino o sendero, el valor de su tipo (de `logistica/caminos`, regla 9) |
 | mejora_veg | float | 0–1 | — | data/ | Cuánto aumenta la infiltración la vegetación (de vegetación; provisional) |
 | cobertura | float | 0–1 | — | calculado | Cobertura vegetal del sitio (de vegetación) |
 | H | float | 0–100 | % | calculado | Humedad del suelo (F3) |
@@ -237,6 +238,7 @@ La condición se define como:
 | mundo/suelo | Fuerte | `k_infiltracion_mm_dia` y `retencion_mm` por sustrato | Provisional: fijos por sustrato en `data/` (ciclo 2 del mapa de sistemas) |
 | ecologia/vegetacion | Débil | Cobertura, `mejora_veg`, sombra y consumo de las plantas | Provisional: coeficientes fijos en `data/`, con la cobertura de las plantas iniciales |
 | mundo/terraformacion, agua/obras-hidraulicas | Débil | Cambios de terreno (comandos) | Para validar, los cambios se aplican directamente (ciclo 7 del mapa de sistemas) |
+| logistica/caminos (borrador) | Débil | `factor_infiltracion_camino` por sitio (F2) | — |
 
 **Dependen de hidrología:** mundo/generacion-del-mapa (asentamiento), mundo/suelo, ecologia/vegetacion, agricultura/cultivos, agua/riego, agua/obras-hidraulicas, mundo/terraformacion, colonos/necesidades, energia/mecanica, construccion/edificios y construccion/obras (inundación), interfaz/capas-de-informacion e interfaz/avisos. Generación ya nombra a hidrología en sus dependencias; los demás tendrán que hacerlo cuando tengan especificación.
 

@@ -220,8 +220,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | logistics.md | ## Escala 2: Inter-zona (dentro del mapa local) | logistica/transporte | pendiente | |
 | logistics.md | ### Los Transportistas | logistica/transporte | pendiente | |
 | logistics.md | ### Modos de Transporte (progresión) | logistica/transporte, agricultura/ganaderia | pendiente | caravanas locales y ferrocarril de vapor sí (§4) |
-| logistics.md | ## Infraestructura de Transporte | logistica/caminos | pendiente | |
-| logistics.md | ### Caminos | logistica/caminos, interfaz/herramientas-de-trazado, construccion/obras | pendiente | "MUY IMPORTANTE": la herramienta de trazado |
+| logistics.md | ## Infraestructura de Transporte | logistica/caminos | incluido | Visión general |
+| logistics.md | ### Caminos | logistica/caminos, interfaz/herramientas-de-trazado, construccion/obras | pendiente | "MUY IMPORTANTE": la herramienta de trazado. caminos: incluido (sendero y tierra, reglas 5 y 6; modos libre, recto y curva, regla 2; características 1–9, reglas 1–4, 10, 12 y requisitos visuales; característica 10, a arquitectura); compactado y pavimentado aplazados por el usuario; mantenimiento y vehículos aplazados. Queda pendiente para herramientas-de-trazado (interfaz) y obras (ejecución) |
 | logistics.md | ## Escala 3: Inter-región (Mapa Global) | aplazado (D1) | aplazado | |
 | logistics.md | ### Caravanas de larga distancia | aplazado (D1) | aplazado | |
 | logistics.md | ### Rutas fijas | aplazado (D1) | aplazado | |
