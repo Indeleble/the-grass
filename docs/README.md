@@ -5,7 +5,7 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 8 |
+| borrador | 9 |
 | en-revision | 0 |
 | aprobado | 1 |
 | Preguntas abiertas | 14 |
@@ -78,6 +78,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador (1 pregunta)
 - [Revisión del árbol de sistemas](30-investigacion/revision-arbol-sistemas-2026-11-21.md): borrador
+- [Revisión de alcance del mapa de sistemas](30-investigacion/revision-alcance-2026-11-21.md): borrador
 
 ## Referencias
 - [Ficha de versión del motor (Godot)](90-referencias/godot/version.md): borrador

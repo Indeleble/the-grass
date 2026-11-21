@@ -7,4 +7,5 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 |---|---|---|---|
 | [Síntesis de los borradores de visión](sintesis-borradores-2026-11-20.md) | borrador | 2026-11-20 | 1 |
 | [Revisión del árbol de sistemas](revision-arbol-sistemas-2026-11-21.md) | borrador | 2026-11-21 | 0 |
+| [Revisión de alcance del mapa de sistemas](revision-alcance-2026-11-21.md) | borrador | 2026-11-21 | 0 |
 <!-- indice:fin -->

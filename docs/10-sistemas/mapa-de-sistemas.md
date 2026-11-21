@@ -19,6 +19,7 @@ relacionados:
 - Prioridad: MVP 28, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Ninguna especificación escrita todavía.
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
+- Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
 
 ### Bloque fundacional
 
@@ -27,6 +28,8 @@ relacionados:
 Motivo: todo lo demás se asienta en el terreno y el agua que dejan estas cuatro partes. El suelo, la vegetación, los cultivos, las zonas, los edificios y el transporte leen el relieve, el agua y los caminos. Es además donde están los riesgos técnicos mayores (R-01, R-04, R-06).
 
 Las dependencias del bloque hacia fuera se cubren con contratos para que pueda validarse solo (ver "Ciclos y cómo se rompen", punto 7).
+
+**Especificación y spike** (usuario, 2026-11-21): las especificaciones del bloque se escriben primero como intención y contratos. Después se hace un spike conjunto de R-01, R-04 y R-06 (mapa, agua y render del terreno), y las cifras que dependen de él se cierran con el ADR que proponga: resolución de celda, coste de cada edición del terreno y comportamiento de los canales sobre la rejilla. Las especificaciones se completan con esos resultados antes de aprobarse.
 
 ## Sistemas y subsistemas
 
@@ -75,7 +78,7 @@ Estado de la especificación leído de las cabeceras: no existe ningún `especif
 | 39 | colonos/ocio | Funcionalidad | Alpha | sin especificación | necesidades, ánimo, edificios, cocina |
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | sin especificación | generación |
-| 42 | interfaz/herramientas-de-trazado | Presentación | MVP | sin especificación | caminos, obras hidráulicas, terraformación, zonas, edificios |
+| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | sin especificación | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios |
 | 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista) |
 | 44 | interfaz/avisos | Presentación | MVP (críticos) | sin especificación | salud, hidrología, ciclo de vida y otros |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
@@ -92,7 +95,8 @@ Estado de la especificación leído de las cabeceras: no existe ningún `especif
 | produccion/cocina | Cocina básica (Vertical slice) | Taberna y fermentación (Visión completa) |
 | colonos/ocio | Ocio básico y socializar (Alpha) | Variedad de formas de ocio (Visión completa) |
 | progresion/tecnologias | Pocas tecnologías que muestren el pilar 4 (Vertical slice) | Catálogo completo hasta la electricidad temprana y la química básica |
-| produccion/procesos-y-subproductos | Procesos mínimos (MVP) | Red completa de subproductos y residuos (D33) |
+| produccion/procesos-y-subproductos | Procesos mínimos, sin subproductos (MVP) | El compost como primer subproducto con destino, más adelante (decisión del usuario, 2026-11-21); red completa de subproductos y residuos (D33) |
+| interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
 | colonos/necesidades | Comida genérica (MVP) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 5 |
 
 ### Dueños de condiciones transversales
@@ -109,12 +113,12 @@ Estado de la especificación leído de las cabeceras: no existe ningún `especif
 - **Presentación:** cámara y controles, herramientas de trazado, capas de información, avisos, ayuda, guardado, opciones y mods.
 - **Pulido:** ningún subsistema propio; cada especificación lo recoge en su sección de respuesta visual.
 
-Acoplamientos confirmados por el usuario (2026-11-21): generación y agua comparten la rejilla del terreno (R-01, R-04); agua y suelo se diseñan acoplados (R-05).
+Acoplamientos confirmados por el usuario (2026-11-21): generación y agua comparten la rejilla del terreno (R-01, R-04); agua y suelo están acoplados (R-05). Tras la revisión de alcance, el acoplamiento agua-suelo se resuelve con un contrato y no con diseño simultáneo: la humedad del suelo es un parámetro que fija hidrología y que suelo lee (ver ciclo 2).
 
 ## Ciclos y cómo se rompen
 
 1. **Generación ↔ hidrología** (R-01, R-04). Los ríos y lagos generados son el estado inicial del agua. Se diseñan juntos y se fija qué entrega el generador a la hidrología.
-2. **Hidrología ↔ suelo** (R-05). El agua da infiltración al suelo y la humedad del suelo frena la escorrentía. Diseño simultáneo; el contrato "infiltración y humedad" vive en hidrología.
+2. **Hidrología ↔ suelo** (R-05). El agua da infiltración al suelo y la humedad del suelo frena la escorrentía. No se diseñan a la vez (usuario, 2026-11-21): hidrología define la humedad del suelo como parámetro del contrato "infiltración y humedad", y suelo, que se diseña después, la lee. Lo que el suelo aporte de vuelta (por ejemplo, la permeabilidad) entra en el contrato como parámetro con valor fijo en `data/` hasta que suelo exista.
 3. **Vegetación ↔ suelo ↔ microclima.** La vegetación publica cobertura y materia orgánica; suelo y clima solo la leen.
 4. **Salud ↔ ciclo de vida.** Ciclo de vida es dueño de la edad y de la muerte; salud le entrega un riesgo de muerte.
 5. **Ánimo ↔ trabajo.** Ánimo publica un modificador de eficiencia; trabajo lo lee sin definir sus reglas.
@@ -131,7 +135,8 @@ Acoplamientos confirmados por el usuario (2026-11-21): generación y agua compar
 
 **Riesgos**
 - El agua es la investigación más crítica del proyecto (R-04): condiciona la estructura del terreno, el rendimiento y la agricultura.
-- Terraformación completa en el MVP y canales sobre la rejilla del terreno (R-06): coste de enviar cada edición al render y calidad de los canales.
+- Terraformación completa en el MVP y canales sobre la rejilla del terreno (R-06): coste de enviar cada edición al render y calidad de los canales. La cadena R-04 → R-06 → terraformación es el mayor riesgo de bloqueo; por eso el spike conjunto va antes de aprobar las especificaciones fundacionales.
+- Sin compost en el MVP, el ciclo agrícola no se cierra del todo en ese nivel (pilar 3). Aceptado por el usuario: el compost llega más adelante.
 - Rendimiento con cientos de colonos individuales (D2) y su desplazamiento.
 - Planta libre aplazada: hay que diseñar los edificios rectangulares sin cerrar el camino a la planta libre (D8).
 - La decoración autónoma y el ocio pueden derivar en un simulador de vida de colonos (límite de D31).
@@ -148,9 +153,9 @@ Esfuerzo relativo de diseño: S, M, L.
 | 2 | agua/hidrologia (junto con 1) | MVP (fundacional) | Núcleo | world-builder (+ technical-director, R-04) | L |
 | 3 | mundo/terraformacion | MVP (fundacional) | Funcionalidad | world-builder | L |
 | 4 | logistica/caminos | MVP (fundacional) | Núcleo | economy-designer (+ world-builder) | M |
-| 5 | interfaz/herramientas-de-trazado | MVP | Presentación | ux-designer | L |
+| 5 | interfaz/herramientas-de-trazado (base: caminos y terreno) | MVP | Presentación | ux-designer | M |
 | 6 | interfaz/camara-y-controles | MVP | Presentación | ux-designer | S |
-| 7 | partida/tiempo | MVP | Base | systems-designer | S |
+| 7 | partida/tiempo (tras el `/prototype` de D18) | MVP | Base | systems-designer | S |
 | 8 | produccion/recursos-y-materiales | MVP | Base | economy-designer | M |
 | 9 | mundo/clima | MVP | Núcleo | world-builder | M |
 | 10 | mundo/suelo | MVP | Núcleo | world-builder | L |
@@ -168,33 +173,38 @@ Esfuerzo relativo de diseño: S, M, L.
 | 22 | logistica/transporte | MVP | Núcleo | economy-designer | M |
 | 23 | agua/obras-hidraulicas | MVP | Funcionalidad | world-builder | L |
 | 24 | agua/riego | MVP | Funcionalidad | world-builder | M |
-| 25 | agricultura/cultivos | MVP | Funcionalidad | economy-designer (+ world-builder) | M |
-| 26 | partida/inicio-y-fin | MVP | Funcionalidad | systems-designer | S |
-| 27 | interfaz/capas-de-informacion | MVP | Presentación | ux-designer | M |
-| 28 | interfaz/avisos | MVP | Presentación | ux-designer | S |
-| 29 | colonos/animo | Vertical slice | Funcionalidad | systems-designer | M |
-| 30 | colonos/nutricion | Vertical slice | Funcionalidad | systems-designer | S |
-| 31 | produccion/cocina | Vertical slice | Funcionalidad | economy-designer | M |
-| 32 | colonos/salud | Vertical slice | Funcionalidad | systems-designer | L |
-| 33 | agricultura/ganaderia | Vertical slice | Funcionalidad | economy-designer | M |
-| 34 | produccion/herramientas | Vertical slice | Funcionalidad | economy-designer | M |
-| 35 | ecologia/reforestacion | Vertical slice | Funcionalidad | world-builder | M |
-| 36 | ecologia/estado-ecologico | Vertical slice | Funcionalidad | world-builder | M |
-| 37 | progresion/investigacion | Vertical slice | Funcionalidad | systems-designer | M |
-| 38 | progresion/ruinas | Vertical slice | Funcionalidad | world-builder | S |
-| 39 | progresion/tecnologias | Vertical slice | Funcionalidad | economy-designer | L |
-| 40 | partida/guardado | Vertical slice | Presentación | ux-designer | S |
-| 41 | partida/opciones-y-mods | Vertical slice | Presentación | ux-designer | S |
-| 42 | interfaz/ayuda | Vertical slice | Presentación | ux-designer | M |
-| 43 | ecologia/fauna | Alpha | Funcionalidad | world-builder | M |
-| 44 | energia/mecanica | Alpha | Funcionalidad | economy-designer | M |
-| 45 | energia/vapor-y-carbon | Alpha | Funcionalidad | economy-designer | M |
-| 46 | colonos/ocio | Alpha | Funcionalidad | systems-designer | M |
-| 47 | energia/electricidad | Visión completa | Funcionalidad | economy-designer | M |
+| 25 | interfaz/herramientas-de-trazado (extensión: canales, zonas y edificios) | MVP | Presentación | ux-designer | M |
+| 26 | agricultura/cultivos | MVP | Funcionalidad | economy-designer (+ world-builder) | M |
+| 27 | partida/inicio-y-fin | MVP | Funcionalidad | systems-designer | S |
+| 28 | interfaz/capas-de-informacion | MVP | Presentación | ux-designer | M |
+| 29 | interfaz/avisos | MVP | Presentación | ux-designer | S |
+| 30 | colonos/animo | Vertical slice | Funcionalidad | systems-designer | M |
+| 31 | colonos/nutricion | Vertical slice | Funcionalidad | systems-designer | S |
+| 32 | produccion/cocina | Vertical slice | Funcionalidad | economy-designer | M |
+| 33 | colonos/salud | Vertical slice | Funcionalidad | systems-designer | L |
+| 34 | agricultura/ganaderia | Vertical slice | Funcionalidad | economy-designer | M |
+| 35 | produccion/herramientas | Vertical slice | Funcionalidad | economy-designer | M |
+| 36 | ecologia/reforestacion | Vertical slice | Funcionalidad | world-builder | M |
+| 37 | ecologia/estado-ecologico | Vertical slice | Funcionalidad | world-builder | M |
+| 38 | progresion/investigacion | Vertical slice | Funcionalidad | systems-designer | M |
+| 39 | progresion/ruinas | Vertical slice | Funcionalidad | world-builder | S |
+| 40 | progresion/tecnologias | Vertical slice | Funcionalidad | economy-designer | L |
+| 41 | partida/guardado | Vertical slice | Presentación | ux-designer | S |
+| 42 | partida/opciones-y-mods | Vertical slice | Presentación | ux-designer | S |
+| 43 | interfaz/ayuda | Vertical slice | Presentación | ux-designer | M |
+| 44 | ecologia/fauna | Alpha | Funcionalidad | world-builder | M |
+| 45 | energia/mecanica | Alpha | Funcionalidad | economy-designer | M |
+| 46 | energia/vapor-y-carbon | Alpha | Funcionalidad | economy-designer | M |
+| 47 | colonos/ocio | Alpha | Funcionalidad | systems-designer | M |
+| 48 | energia/electricidad | Visión completa | Funcionalidad | economy-designer | M |
 
 Notas del orden:
-- 1 a 4 son el bloque fundacional. Las herramientas de trazado (5) van justo detrás porque terraformación y caminos se dibujan con ellas.
+- 48 filas para 47 subsistemas: `interfaz/herramientas-de-trazado` se diseña en dos partes (base en el 5, extensión en el 25) dentro de la misma carpeta y especificación.
+- 1 a 4 son el bloque fundacional. Se escriben como intención y contratos; después va el spike conjunto de R-01, R-04 y R-06, y sus resultados cierran las cifras antes de aprobar las especificaciones.
+- La base de las herramientas de trazado (5) va justo detrás porque terraformación y caminos se dibujan con ella. La extensión (25) espera a obras hidráulicas, zonas y edificios.
+- El `/prototype` de la duración del día y del año (D18) se hace pronto, en paralelo con el bloque fundacional, para que `partida/tiempo` (7) no bloquee a clima, suelo y cultivos.
 - Tiempo, recursos y clima (7 a 9) cumplen los contratos que el bloque fundacional usa para validarse.
+- Suelo (10) se diseña después de hidrología y lee de ella la humedad del suelo como parámetro.
 - Al implementar, el bloque fundacional se construye y se valida antes que cualquier otro subsistema.
 
 ## Preguntas abiertas
@@ -202,5 +212,5 @@ Notas del orden:
 1. **[PREGUNTA]** Contratos del bloque fundacional (ciclo 7): ¿se valida con terraformación y caminos aplicados directamente (sin colonos) y con lluvia y evaporación fijas en `data/` hasta que existan obras, clima y tiempo?
 2. **[PREGUNTA]** Planta libre de edificios (D8, R-03): queda como trabajo futuro sin nivel. ¿Cuándo se decide su nivel?
 3. **[PREGUNTA]** ¿Quién elige el lugar del árbol del difunto (D36)? Se decide en `colonos/ciclo-de-vida`.
-4. **[PREGUNTA]** Duración del día y del año y velocidades (D18): se decide con un `/prototype`, y afecta a `partida/tiempo`.
+4. **[PREGUNTA]** Duración del día y del año y velocidades (D18): se decide con un `/prototype`, que se hará pronto (usuario, 2026-11-21), y afecta a `partida/tiempo`.
 5. **[PREGUNTA]** En el MVP, ¿la comida es genérica y la variedad de la dieta llega con `colonos/nutricion` en el vertical slice? (propuesta del mapa).
