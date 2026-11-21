@@ -4,6 +4,10 @@
 > - «Escala del Mapa y Credibilidad Ecológica» queda resuelta por D1 y D14: mapa local de 4 a 8 km; reforestar cambia el valle, no el clima.
 > - El radio de polinización lo fija la especificación de `ecologia/fauna` (D26).
 > - La fauna no ataca (D29).
+> - **Añadido el 2026-11-21 (tarde).** «Concepto Central»: la ecología no es una «mecánica de victoria informal» ni el «hito central» del mid-game: el juego es sandbox sin hitos (D4). El inicio no es un «planeta muerto», sino un erial con manantial en un mundo con ecosistemas supervivientes (D10, lore 1.3.3).
+> - No existe una «contaminación residual» del colapso (D32). El humo y el polvo son condiciones locales; los residuos no recogidos se acumulan in situ (D33).
+> - El combustible es leña y carbón vegetal; el carbón mineral es ampliación futura (D35).
+> - «Bosques Funerarios»: sin bonus plano de biodiversidad; el efecto sale de los árboles vivos. La especie se elige entre las viables para el sitio; el árbol puede morir, y el sitio queda marcado y se puede replantar (D36).
 
 ## Concepto Central
 

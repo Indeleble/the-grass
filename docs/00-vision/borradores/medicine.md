@@ -3,6 +3,10 @@
 > - No se simula agua contaminada (D12, D13). Las letrinas dan saneamiento sin agua y afectan a la salud por higiene local. Afecta a «Letrina e Higiene» y a la fila de Agua de «Relación con Otros Sistemas».
 > - La exploración se aplaza (D22): por ahora no hay plantas ni enfermedades traídas de expediciones.
 > - Los IDs de tecnología (MD-00…) pasarán a IDs de texto estables (D17); hay una colisión MD-06/MD-07 que resolver en el catálogo.
+> - **Añadido el 2026-11-21 (tarde).** Tampoco valen las demás menciones al agua contaminada: «Agua de fuente contaminada» en «Lo que aumenta el riesgo de enfermar» y la causa «agua contaminada» de la infección gastrointestinal (D12, D13). Queda la falta de acceso al agua; la infección viene de alimento en mal estado o de higiene local.
+> - No existe una «contaminación residual» del colapso (D32): «Punto de Partida» y «Factores que Determinan la Esperanza de Vida» la citan. El humo y el polvo son condiciones locales, y los residuos no recogidos se acumulan donde se producen con efectos por higiene, suelo, plagas y ánimo (D33).
+> - La cuarentena por colono roza «sin microgestión» (§9); la especificación prefiere una política por zona o edificio.
+> - MD-12 Amapola: sin mecánica de adicción (las adicciones están fuera de alcance, §9).
 
 ## Concepto Central
 

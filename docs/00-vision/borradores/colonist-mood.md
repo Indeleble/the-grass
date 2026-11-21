@@ -2,6 +2,8 @@
 > - Un ánimo básico entra en el núcleo (decisión del usuario del 2026-11-21), pensado para hacerse más complejo después.
 > - La decoración autónoma es importante: los colonos, según su ánimo y su tiempo libre, actúan por su cuenta (decoran y quizá hacen otras cosas). Va a `colonos/animo`.
 > - Se aplazan (D9): afinidades («Personalidad y Tareas») y eventos sociales.
+> - **Añadido el 2026-11-21 (tarde).** Lo anterior lo precisan D30 y D31: los eventos sociales ya no se aplazan y van a `colonos/ocio`, junto con el ocio por oficio o interés y la socialización. La decoración, buscar un sitio agradable y cuidar plantas siguen en `colonos/animo`. Toda actividad autónoma deja huella o lee el mundo y nunca exige la atención del jugador.
+> - «Intervención del Jugador», «Directa»: marcar a un colono «en descanso» o reasignarlo a su tarea preferida choca con «sin microgestión» (§9) y depende de afinidades aplazadas. No se adopta; el tiempo libre se gana mejorando la eficiencia (D31).
 
 ## Concepto Central
 

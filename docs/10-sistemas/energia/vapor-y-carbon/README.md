@@ -1,8 +1,8 @@
 # Vapor y carbón
 
-Lo más transformador y lo más dañino: combustible que sale de talar, humo que daña la salud y calor local. La tensión entre industrializar y restaurar.
+Lo más transformador y lo más dañino. El combustible es leña y carbón vegetal, y sale de talar; el carbón mineral queda como ampliación futura. Humo local que daña la salud, calor local y cenizas que se acumulan si nadie las recoge. La tensión entre industrializar y restaurar.
 
-**Origen en la descripción:** §3 Tensión; §7 Dicotomía carbón y vapor; D7, D14.
+**Origen en la descripción:** §3 Tensión; §7 Dicotomía carbón y vapor; D7, D14, D32, D33, D35.
 
 <!-- indice:inicio -->
 <!-- indice:fin -->

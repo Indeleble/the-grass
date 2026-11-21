@@ -21,6 +21,8 @@ Propuesta del creative-director. Parte de los cinco pilares candidatos de `descr
 
 > "Ser el artífice de un sistema vivo. Decides dónde va el agua, qué se planta y cuánto se toma. Un valle seco vuelve a funcionar por lo que hiciste, y lo ves en el paisaje y en las generaciones que viven de él." (Desc §1, marcada (P) en la descripción)
 
+Complemento de ocio (D31): a medida que el valle funciona, la colonia necesita menos horas de trabajo para sostenerse, y ese tiempo libre se llena de vida propia. Los colonos decoran, cuidan plantas, buscan sitios agradables, se reúnen y practican nuevas formas de ocio, y el mundo se llena de lo que crean. El valle no solo sobrevive: se vuelve un lugar donde vivir.
+
 Idea central del lore: el planeta no necesita volver a ser como era; necesita volver a funcionar como un sistema vivo (Lore 13). Sin objetivo impuesto, hitos ni victoria (D4): los pilares no son una meta que el juego comprueba, sino la forma en que se decide cada diseño.
 
 ## Cómo se usan
@@ -52,10 +54,11 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **No cumple.**
 - Una barra de "salud del ecosistema" que sube al plantar N árboles en cualquier sitio.
 - Un edificio "Depuradora de suelo" que sube la fertilidad de todo el mapa.
-- Un bonus plano de biodiversidad por bosque funerario (+10): el efecto debe salir de los árboles que viven (P; ver C-9 de la revisión).
+- Un bonus plano de biodiversidad por bosque funerario (+10): el efecto debe salir de los árboles que viven (ver C-9 de la revisión y D36).
+- Una "contaminación residual" del colapso que actúa como indicador global oculto (D32).
 - Que reforestar suba la lluvia (D14).
 
-**Origen.** Desc §2 pilar 1 y §4 (Terreno y agua, Suelo y ecología, Clima y estaciones); D3, D14, D24; Lore 1.3.7, 6.1 ("el ecosistema constituye la infraestructura fundamental"), 12.1.1, 12.1.2, 12.1.5, 12.1.6; B: `ecology.md`, `water.md`.
+**Origen.** Desc §2 pilar 1 y §4 (Terreno y agua, Suelo y ecología, Clima y estaciones); D3, D14, D24, D32, D36; Lore 1.3.7, 6.1 ("el ecosistema constituye la infraestructura fundamental"), 12.1.1, 12.1.2, 12.1.5, 12.1.6; B: `ecology.md`, `water.md`.
 
 ---
 
@@ -74,7 +77,8 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 
 **Cumple.**
 - Dibujar una zona y que su función emerja de lo que contiene (Desc §4, Zonas).
-- Colonos que, con tiempo libre y buen ánimo, deciden decorar su entorno (D9 ampliado el 2026-11-21).
+- Colonos que, con tiempo libre y buen ánimo, deciden decorar su entorno (D30, D31).
+- Reducir las horas de trabajo necesarias mejorando la producción, en vez de ordenar "descanso" (D31).
 - Fijar un límite de stock y dejar que los transportistas resuelvan.
 
 **No cumple.**
@@ -96,6 +100,9 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - Los recursos naturales se regeneran cuando corresponde (Lore 12.1.7); las intervenciones producen consecuencias (Lore 12.1.8). La explotación no está prohibida: se busca equilibrio (Lore 6.5, 9).
 - Lo que el jugador decora, fabrica o gasta consume recursos reales y se deteriora (B: `colonist-mood.md`, "Deterioro de Decoraciones").
 - Límite fijado por el usuario: no hay contaminación del agua (D12) y las letrinas no la producen (D13). La consecuencia del residuo mal gestionado llega por salud (higiene local), suelo y aire local, no por agua contaminada.
+- Los residuos que nadie recoge (cenizas, desechos animales, basura) no se borran: se acumulan donde se producen y tienen efectos por higiene, suelo, plagas y ánimo (D33).
+- El humo y el polvo son condiciones locales: cerca del horno, del erial o del camino. No hay "contaminación residual" del colapso ni indicador global de contaminación (D32).
+- El combustible es leña y carbón vegetal, y sale de talar: la tensión entre industria y bosque es directa (D35). El carbón mineral queda como ampliación futura.
 
 **Prueba de diseño.** Entre un proceso limpio y uno que deja un subproducto aprovechable, elegimos el subproducto (Desc §2). Corolario (P): entre una ganancia gratuita y una con coste en otro lugar (agua, suelo, leña, trabajo), elegimos la que tiene coste en otro lugar.
 
@@ -107,9 +114,10 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **No cumple.**
 - Un recurso que aparece de la nada en un almacén.
 - Un proceso cuyo residuo se borra sin destino ni consecuencia.
+- Un montón de cenizas que desaparece solo si nadie lo recoge (D33).
 - Una mejora de rendimiento sin coste ni efecto lateral.
 
-**Origen.** Desc §2 pilar 3, §3 Tensión, §4 (Zonas y producción, Agricultura); D12, D13; B: `zone-system.md`, `agriculture.md`; Lore 12.1.7, 12.1.8, 6.5, 9.
+**Origen.** Desc §2 pilar 3, §3 Tensión, §4 (Zonas y producción, Agricultura); D12, D13, D32, D33, D35; B: `zone-system.md`, `agriculture.md`; Lore 12.1.7, 12.1.8, 6.5, 9.
 
 ---
 
@@ -123,7 +131,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - Conocer no es saber fabricar: reconocen el metal y reutilizan chatarra en frío; fundir exige investigarlo (D21). La regla vale para toda la tecnología (Desc §7).
 - Las ruinas dan material, libros y alguna herramienta o semilla, nunca tecnología que funcione (D20).
 - Progreso no lineal por dominios (Desc §7, Lore 7.2). El techo de esta versión es la electricidad temprana más química básica, sin motores de combustión ni industria química pesada (D6, D27).
-- Ninguna tecnología sustituye a la recuperación de los ecosistemas (Lore 1.3.9, 12.1.10; ver anti-pilares).
+- Ninguna tecnología sustituye a la recuperación de los ecosistemas (Lore 1.3.9, 12.1.10; ver anti-pilares). Criterio (D34): una tecnología puede mejorar el rendimiento, pero no cierra el balance de agua o de suelo sin ecosistema, y siempre cuesta energía, agua, material o trabajo. Vale para los fertilizantes simples y el bombeo eléctrico (D27).
 
 **Prueba de diseño.** Entre desbloquear con puntos y exigir práctica, material, investigador y libro, elegimos lo segundo (Desc §2). Corolario (P): entre una tecnología que llega al jugador y una que el valle tiene que poder sostener (material, energía, mano de obra), elegimos la segunda.
 
@@ -136,20 +144,23 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - Un botón "investigar" que gasta puntos de ciencia y desbloquea el edificio.
 - Una ruina que contiene un generador funcionando.
 - Un árbol lineal por edades (Edad de Piedra, Bronce, Hierro).
+- Un fertilizante que mantiene un campo productivo sin agua ni materia orgánica (D34).
 
-**Origen.** Desc §2 pilar 4, §4 (Progreso tecnológico, Ruinas), §7; D6, D20, D21, D27; B: `tech-tree.md`, `tech-catalog.md`; Lore 4.2, 7.1, 7.2, 8.2.
+**Origen.** Desc §2 pilar 4, §4 (Progreso tecnológico, Ruinas), §7; D6, D20, D21, D27, D34; B: `tech-tree.md`, `tech-catalog.md`; Lore 4.2, 7.1, 7.2, 8.2.
 
 ---
 
 ## Pilar 5. Una comunidad de generaciones
 
-**Enunciado.** Los colonos son individuos que nacen, aprenden, heredan, envejecen y mueren, y la colonia lo nota.
+**Enunciado.** Los colonos son individuos que nacen, aprenden, heredan, envejecen y mueren, y la colonia lo nota. Cuando el valle les deja tiempo libre, lo llenan con vida propia.
 
 **Qué significa.**
 - Hasta unos cientos de colonos individuales, con nombre, edad, familia y trayectoria (D2).
 - Núcleo de la primera versión: atributos con herencia parcial de los padres, habilidad base que crece con el trabajo, edad y ciclo de vida (D9).
-- Ampliación del 2026-11-21: un ánimo básico entra en el núcleo, ampliable, y los colonos actúan por su cuenta según su ánimo y su tiempo libre (decorar su entorno y quizá otras actividades). Esto amplía D9 y está pendiente de recogerse en la descripción.
-- La muerte se nota: por cada difunto se planta un árbol, y los bosques funerarios dan algo de ánimo y de ecología (D15, D28). Es un detalle de ambiente, no la identidad del juego (D15).
+- Un ánimo básico entra en el núcleo y se amplía por fases (D30).
+- El tiempo libre es un eje de progreso (D31): al principio casi todo es trabajo, y una buena gestión reduce las horas necesarias. Con tiempo libre y buen ánimo, los colonos actúan por su cuenta: decoran su entorno, buscan sitios agradables, cuidan plantas, socializan y practican un ocio ligado a su oficio, su especialidad o sus intereses, con nuevas formas de ocio que se van abriendo.
+- Límite de la autonomía (D31): toda actividad autónoma deja huella en el mundo o lee el mundo, y nunca exige la atención del jugador. Es lo que separa el "sistema vivo" de un simulador de vida de colonos.
+- La muerte se nota: por cada difunto se planta un árbol, y los bosques funerarios dan algo de ánimo y de ecología (D15, D28). Es un detalle de ambiente, no la identidad del juego (D15). El árbol se elige entre especies viables para el sitio; puede morir, y entonces el lugar queda marcado y se puede replantar (D36). Quién elige el lugar lo decide la especificación de `colonos/ciclo-de-vida`.
 - La esperanza de vida es una estadística emergente de las condiciones de la colonia, no un número fijo (Desc §6).
 - Una colonia que no cuida a sus jóvenes puede colapsar (Desc §3, Generacional). La única derrota es la extinción (D4).
 
@@ -158,14 +169,16 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **Cumple.**
 - Una hija hereda la destreza de su madre, y si la colonia no la dejó trabajar de joven, no la desarrolla.
 - Un colono contento decora su puerta con flores; uno angustiado arrastra los pies al trabajo (B: `colonist-mood.md`).
-- El árbol de un difunto crece, o muere, según el valle donde se plantó.
+- El árbol de un difunto crece, o muere, según el valle donde se plantó; si muere, el sitio queda marcado y se puede replantar (D36).
+- Una alfarera que en su tiempo libre modela piezas que acaban en las ventanas del barrio (D31).
 
 **No cumple.**
 - Una población como contador de "habitantes" que sube con el alimento.
 - Colonos idénticos con tareas intercambiables.
 - Un panel de "gestión de la familia de cada colono" que obliga a mirar uno por uno.
+- Un evento de ocio que interrumpe al jugador para pedirle una decisión (D31).
 
-**Origen.** Desc §2 pilar 5, §3 Generacional, §6 (Escala, Núcleo, Ciclo de vida, Muerte y duelo); D2, D9, D15, D28 y decisión del usuario del 2026-11-21; B: `colonist-attributes.md`, `medicine.md`, `colonist-mood.md`, `ecology.md`.
+**Origen.** Desc §2 pilar 5, §3 Generacional, §6 (Escala, Núcleo, Ánimo, tiempo libre y ocio, Ciclo de vida, Muerte y duelo); D2, D9, D15, D28, D30, D31, D36; B: `colonist-attributes.md`, `medicine.md`, `colonist-mood.md`, `ecology.md`.
 
 ---
 
@@ -177,9 +190,10 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - El color y la cobertura del suelo, el verde de la ribera, el caudal, la fauna que vuelve, el ánimo de los colonos y las decoraciones cuentan lo que pasa (Lore 12.1.12, 5.3).
 - El paisaje inicial debe permitir apreciar los cambios (Lore 5.3).
 - Los paneles y las capas de información son una consulta, no el lugar donde se juega (Desc §9). Los parámetros por zona se pueden consultar; no son el juego.
-- (P) Es una regla de presentación que protege a los pilares 1 y 5, no un sexto pilar: así se mantienen los cinco que el creative-director recomienda como máximo. Ver pregunta 1.
+- Es una regla de presentación que protege a los pilares 1 y 5, no un sexto pilar (decisión del usuario, 2026-11-21).
+- Es absoluta para los estados críticos: ningún estado crítico existe solo en un panel. Para el resto es un criterio de preferencia.
 
-**Prueba de diseño (P).** Entre mostrar un estado en un panel o en una señal visible en el mundo, elegimos la señal en el mundo; el panel confirma lo que el mundo ya sugiere.
+**Prueba de diseño.** Entre mostrar un estado en un panel o en una señal visible en el mundo, elegimos la señal en el mundo; el panel confirma lo que el mundo ya sugiere. Si el estado es crítico, la señal en el mundo es obligatoria.
 
 **Cumple.**
 - Un campo mal regado amarillea antes de que salte un aviso.
@@ -208,12 +222,14 @@ Fuente: Desc §9 y Lore 12.1 y 12.4. Cada uno con el pilar al que protege.
 | Sin física de fluidos real: un modelo simplificado y creíble. | Alcance | B: `water.md` H-01 |
 | Sin que reforestar cambie la lluvia regional. | Pilar 1 | D14 |
 | Sin contaminación del agua. | Alcance | D12, D13 |
+| Sin contaminación global ni "contaminación residual" del colapso: humo y polvo son locales. | Pilar 1 | D32 |
+| Sin actividades autónomas que exijan la atención del jugador. | Pilares 2 y 5 | D31 |
 | Sin recursos que aparezcan sin origen ni ciclos. (P) | Pilar 3 | Lore 12.1.7 |
 | Sin explicación sobrenatural, misión secreta, IA directora, organización superviviente ni dispositivo que regenere el planeta. | Tono | Lore 12.4 |
 | Sin armas de fuego como progresión habitual ni vehículos modernos funcionales. | Pilar 4 | Lore 12.4 |
 | Sin estética steampunk decorativa: solarpunk, reparable y modular. | Tono | Lore 7.3, 11.4 |
 
-Fuera de alcance por ahora (no son anti-pilares, son decisiones de alcance): mapa global, exploración, otros grupos humanos, comercio, biotecnología (D1, D6, D22, D25, Desc §9).
+Fuera de alcance por ahora (no son anti-pilares, son decisiones de alcance): mapa global, exploración, otros grupos humanos, comercio, biotecnología, carbón mineral (D1, D6, D22, D25, D35, Desc §9).
 
 ### Relación con lore 12.1
 
@@ -229,22 +245,24 @@ Fuera de alcance por ahora (no son anti-pilares, son decisiones de alcance): map
 
 ---
 
-## Cuando dos pilares chocan (P)
+## Cuando dos pilares chocan
 
 Por la prueba de proximidad: lo más cercano a la fantasía central se protege y lo más lejano se recorta primero. La fantasía central es "un sistema vivo que el jugador hace funcionar, que se ve en el paisaje y en las generaciones".
 
-Orden propuesto de protección: 1 (ecosistema) > 3 (nada desaparece) > 2 (condiciones) > 5 (generaciones) > 4 (conocimiento). El pilar 4 sería el primero en recortarse (menos tecnologías, menos dominios) porque es el que más separa de la fantasía; el 5 se recorta en detalle (rasgos, educación, afinidades: ya aplazados por D9) pero no en la existencia de individuos. Ver pregunta 2.
+Orden de protección (aceptado por el usuario, 2026-11-21): 1 (ecosistema) > 3 (nada desaparece) > 2 (condiciones) > 5 (generaciones) > 4 (conocimiento). El pilar 4 es el primero en recortarse (menos tecnologías, menos dominios) porque es el que más separa de la fantasía; el 5 se recorta en detalle (rasgos, educación, afinidades: ya aplazados por D9; variedad de formas de ocio) pero no en la existencia de individuos ni en el ánimo básico (D30).
 
 ---
 
 ## Preguntas abiertas
 
-1. **[PREGUNTA]** Principio transversal. ¿Es una regla de presentación (Recomendada, propone el creative-director: cinco pilares) o un sexto pilar? Una regla absoluta ("ningún estado crítico existe solo en un panel") o un criterio de preferencia.
-2. **[PREGUNTA]** Orden de protección cuando dos pilares chocan. Propuesta (P): 1 > 3 > 2 > 5 > 4, con el pilar 4 como primer recorte. ¿La aceptas o prefieres otro orden?
-3. **[PREGUNTA]** Contaminación local no hídrica. D12 excluye solo la contaminación del agua. El borrador de ecología y el de medicina describen una "contaminación residual del colapso" que reduce la esperanza de vida hasta que se reforesta. ¿Existe contaminación del aire o polvo como condición local simulada (humo de carbón, polvo del erial) o se quita la contaminación residual? Afecta a los pilares 1 y 3.
-4. **[PREGUNTA]** Residuos sin destino (pilar 3). Con D12 y D13, ¿basta con que todo proceso del catálogo tenga un destino definido, o se simulan cargas locales en suelo y aire para los residuos que nadie recoge (cenizas, desechos animales, basura)?
-5. **[PREGUNTA]** Árbol que no prospera (pilares 1 y 5; D15, D24, D28). Un árbol plantado por un difunto en un lugar elegido puede morir si el agua y el microclima no lo permiten. ¿Qué pasa con el ritual? Opciones: el árbol muere y queda registrado (el valle manda); el jugador elige entre especies adecuadas al sitio; o se puede replantar.
-6. **[PREGUNTA]** "Ninguna tecnología sustituye al ecosistema" frente a los fertilizantes simples y el bombeo con electricidad (D27). Criterio propuesto (P): una tecnología puede mejorar el rendimiento, pero no cierra el balance de agua o de suelo sin ecosistema, y siempre tiene un coste de energía, agua o material. ¿Es ese el criterio?
-7. **[PREGUNTA]** Carbón (pilar 3, tensión industria contra ecosistema). La descripción habla de "combustible que sale de talar" (§3) y "carbón y vapor" (§7). ¿El único carbón es el vegetal? Si hay carbón mineral, ¿es un recurso del mapa y cómo conserva la tensión con la tala?
-8. **[PREGUNTA]** Alcance de la autonomía de los colonos (pilar 5). Además de decorar, ¿qué otras actividades autónomas existen en la primera versión (ninguna, cuidar plantas, socializar, descansar en un lugar, otras)? Define el límite entre "sistema vivo" y simulador de vida de colonos.
-9. **[PREGUNTA]** Descripción §6 (D9). El ánimo básico y la decoración autónoma entran en el núcleo (decisión del 2026-11-21), pero la descripción los lista como "documentado para después". ¿Añades una decisión nueva a la descripción para que los agentes la lean?
+Ninguna. Las nueve preguntas de la primera versión se cerraron el 2026-11-21:
+
+1. Principio transversal: regla de presentación, absoluta para los estados críticos y de preferencia para el resto.
+2. Orden de protección: 1 > 3 > 2 > 5 > 4.
+3. Humo y polvo, condiciones locales; se elimina la contaminación residual (D32).
+4. Residuos no recogidos: se acumulan donde se producen, con efectos por higiene, suelo, plagas y ánimo (D33).
+5. Árbol del difunto: especies viables, puede morir, sitio marcado y replantable (D36). Quién elige el lugar pasa a `colonos/ciclo-de-vida` como [PREGUNTA] de su especificación.
+6. Tecnología: mejora el rendimiento, no cierra el balance de agua o suelo, siempre cuesta (D34).
+7. Combustible: leña y carbón vegetal; mineral como ampliación (D35).
+8. Autonomía: decorar, buscar un sitio agradable, cuidar plantas y ocio (D31), integrado en la fantasía central y el pilar 5, sin sexto pilar.
+9. La descripción recoge D30 a D36 (tercera ronda).
