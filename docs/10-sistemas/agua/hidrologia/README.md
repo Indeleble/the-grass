@@ -7,6 +7,6 @@ Fuentes (el caudal mínimo del antiguo río que entra por el borde del mapa, D37
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-21 | 0 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-21 | 0 |
 <!-- indice:fin -->

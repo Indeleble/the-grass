@@ -321,30 +321,30 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | tools.md | ## Equipamiento Animal (Subsistema) | agricultura/ganaderia, logistica/transporte | pendiente | |
 | tools.md | ## Reparación de Herramientas | produccion/herramientas | pendiente | |
 | tools.md | ### Flujo de reparación | produccion/herramientas | pendiente | |
-| water.md | ## Concepto Central | agua/hidrologia | pendiente | |
-| water.md | ## Dinámica de expansión lejana (objetivo de mecánica) | agua/hidrologia, agua/obras-hidraulicas | pendiente | |
-| water.md | ## El modelo dinámico del agua | agua/hidrologia | pendiente | |
+| water.md | ## Concepto Central | agua/hidrologia | incluido | Visión general; reglas 1 y 13; el "manantial garantizado", sustituido por D37 |
+| water.md | ## Dinámica de expansión lejana (objetivo de mecánica) | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: incluido (reglas 5 y 13); conducir el agua queda pendiente para obras-hidraulicas |
+| water.md | ## El modelo dinámico del agua | agua/hidrologia | incluido | Reglas 1 y 5 (H-01) |
 | water.md | ### Manantial del oasis (garantizado al inicio) | agua/hidrologia, mundo/generacion-del-mapa | descartado | D37: no hay manantial; lo sustituye un antiguo río con caudal mínimo |
-| water.md | ### El flujo sigue el terreno | agua/hidrologia | pendiente | |
-| water.md | ### La acumulación es emergente | agua/hidrologia | pendiente | |
-| water.md | ### Qué puede pasar con el agua con el tiempo | agua/hidrologia | pendiente | |
-| water.md | ## Cómo el jugador interactúa con el agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | |
-| water.md | ### Crecer un foco de agua existente | agua/hidrologia, agua/obras-hidraulicas | pendiente | |
-| water.md | ### Encontrar nuevas fuentes de agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | lluvia: D14; exploración: D22 |
+| water.md | ### El flujo sigue el terreno | agua/hidrologia | incluido | Reglas 1 y 13 |
+| water.md | ### La acumulación es emergente | agua/hidrologia | incluido | Regla 5; V_min pasa a `profundidad_visible_min_m` |
+| water.md | ### Qué puede pasar con el agua con el tiempo | agua/hidrologia | incluido | Reglas 5, 9 y 13; "deforestar la cuenca baja el manantial" pasa a la recarga del acuífero (F5, D37); traer agua de otro sitio, a obras-hidraulicas |
+| water.md | ## Cómo el jugador interactúa con el agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: incluido (regla 10 y reparto proporcional); queda pendiente para obras-hidraulicas |
+| water.md | ### Crecer un foco de agua existente | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: incluido (F4 sombra, F5 recarga); el dique y el canal quedan pendientes para obras-hidraulicas |
+| water.md | ### Encontrar nuevas fuentes de agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: exploración aplazada (D22), "la lluvia sube al reforestar" descartado (D14); pozos pendientes para obras-hidraulicas |
 | water.md | ### Redirigir el flujo | agua/obras-hidraulicas, mundo/terraformacion | pendiente | |
-| water.md | ### Reducir o consumir el agua | agua/hidrologia, agua/riego | pendiente | |
-| water.md | ## Fuentes de Agua | agua/hidrologia | pendiente | |
-| water.md | ### Manantiales (fuentes subterráneas) | agua/hidrologia | pendiente | |
-| water.md | ### Lluvia | mundo/clima, agua/hidrologia | pendiente | la reforestación no cambia la lluvia (D14) |
+| water.md | ### Reducir o consumir el agua | agua/hidrologia, agua/riego | pendiente | hidrología: incluido (regla 10, casos límite); queda pendiente para riego |
+| water.md | ## Fuentes de Agua | agua/hidrologia | incluido | Visión general: río (D37), lluvia y acuífero |
+| water.md | ### Manantiales (fuentes subterráneas) | agua/hidrologia | descartado | D37; su recarga y agotamiento pasan al acuífero (regla 8, F5) |
+| water.md | ### Lluvia | mundo/clima, agua/hidrologia | pendiente | la reforestación no cambia la lluvia (D14); hidrología: incluido (regla 3); queda pendiente para clima |
 | water.md | ### Pozos | agua/obras-hidraulicas | pendiente | |
-| water.md | ## Cuerpos de Agua | agua/hidrologia | pendiente | |
-| water.md | ### Ríos | agua/hidrologia | pendiente | desbordes sí (D12) |
-| water.md | ### Lagos y Charcas | agua/hidrologia | pendiente | |
-| water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | pendiente | generación: incluido (reglas 4 y 5; el lecho es de grava y la arcilla va a los meandros); la reactivación queda pendiente para hidrología |
+| water.md | ## Cuerpos de Agua | agua/hidrologia | incluido | Regla 5, estados |
+| water.md | ### Ríos | agua/hidrologia | incluido | Desbordes (D12, regla 12); cauce cortado y lecho visible (estados, requisitos visuales) |
+| water.md | ### Lagos y Charcas | agua/hidrologia | incluido | Regla 5; la ribera de las orillas es de vegetación |
+| water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | incluido | generación: reglas 4 y 5 (el lecho es de grava y la arcilla va a los meandros); hidrología: reactivación sin regla especial (regla 5) |
 | water.md | ### Mar Seco | mundo/generacion-del-mapa | descartado | el usuario (2026-11-21): no es un rasgo de un antiguo río |
 | water.md | ## Agua → Humedad → Bioma → Vegetación | mundo/suelo, ecologia/vegetacion | pendiente | |
-| water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | pendiente | |
-| water.md | ### Balances Estacionales | agua/hidrologia, mundo/clima | pendiente | |
+| water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | pendiente | hidrología: incluido (reglas 3 a 9); "transpirar trae más lluvia" descartado (D14); queda pendiente para clima |
+| water.md | ### Balances Estacionales | agua/hidrologia, mundo/clima | pendiente | hidrología: incluido (F1 y parámetros por estación, con el río en lugar de los manantiales); queda pendiente para clima |
 | water.md | ## El Agua como Recurso de Consumo | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
 | water.md | ### Fuentes de agua potable | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
 | water.md | ### Gestión de la necesidad de agua | colonos/necesidades | pendiente | |
@@ -361,11 +361,11 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ### Eficiencia del riego | agua/riego | pendiente | |
 | water.md | ## Molinos de Agua | energia/mecanica, agua/obras-hidraulicas | pendiente | M-2: la obra (azud, caz) es de obras-hidraulicas |
 | water.md | ## Efectos sobre la Ecología | mundo/suelo, ecologia/vegetacion | pendiente | |
-| water.md | ## Visibilidad para el Jugador | agua/hidrologia | pendiente | |
-| water.md | ### Lo que se ve sin herramientas | agua/hidrologia | pendiente | |
+| water.md | ## Visibilidad para el Jugador | agua/hidrologia | incluido | Requisitos visuales y sonoros, requisitos de interfaz |
+| water.md | ### Lo que se ve sin herramientas | agua/hidrologia | incluido | Requisitos visuales y sonoros |
 | water.md | ### Overlay hídrico | interfaz/capas-de-informacion | pendiente | |
-| water.md | ## Relación con Otros Sistemas | agua/hidrologia | pendiente | |
-| water.md | ## Decisiones de Diseño Tomadas | agua/hidrologia, agua/obras-hidraulicas, agua/riego | pendiente | H-16 anulada por D14; H-19 anulada por D12 |
+| water.md | ## Relación con Otros Sistemas | agua/hidrologia | incluido | Interacción con otros sistemas |
+| water.md | ## Decisiones de Diseño Tomadas | agua/hidrologia, agua/obras-hidraulicas, agua/riego | pendiente | H-16 anulada por D14; H-19 anulada por D12; hidrología: H-01, H-02b, H-17, H-18 y H-21 incluidas, H-02 a H-04 descartadas (D37), H-20 descartada (D12); el resto, pendiente para obras-hidraulicas y riego |
 | water.md | ## Notas de Implementación Futura | descartado (D12) | descartado | contaminación del agua |
 | world-generation.md | ## Concepto Central | mundo/generacion-del-mapa | incluido | Visión general y Fantasía; "prácticamente infinito" anulado por D1; el manantial, por D37 |
 | world-generation.md | ## Estructura del Mundo | mundo/generacion-del-mapa | incluido | Visión general |
@@ -373,7 +373,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ### Punto de inicio garantizado | mundo/generacion-del-mapa, partida/inicio-y-fin | pendiente | generación: incluido (reglas 3, 7, 8 y 9; el manantial, sustituido por D37); queda pendiente para inicio-y-fin |
 | world-generation.md | ## Sistema de Biomas | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | C14 resuelta por D38: los biomas no son entidades; generación: descartado; queda pendiente para vegetación |
 | world-generation.md | ### Biomas del mundo | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | D38; generación: descartado; los umbrales de humedad de la tabla quedan para vegetación |
-| world-generation.md | ## Simulación Hídrica (integrada en el terreno) | agua/hidrologia | pendiente | |
+| world-generation.md | ## Simulación Hídrica (integrada en el terreno) | agua/hidrologia | incluido | Reglas 3 a 9; las "zonas de alta infiltración" salen del sustrato (F2); "lluvia según cobertura" descartado (D14) |
 | world-generation.md | ## Terraformación | mundo/terraformacion | pendiente | |
 | world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | pendiente | |
 | world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | |
@@ -444,11 +444,11 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | ## 4.3. Motivación | contexto | contexto | |
 | lore.md | # 5. El territorio inicial: el Valle de las Aguas Dormidas | contexto | contexto | |
 | lore.md | ## 5.1. Descripción | contexto | contexto | |
-| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa, agua/hidrologia, ecologia/vegetacion | pendiente | estado inicial (D10, D37); generación: incluido (reglas 4, 5 y 8), formaciones minerales aplazadas (regla 11); acuífero y escorrentía pendientes para hidrología; vegetación pendiente |
+| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa, agua/hidrologia, ecologia/vegetacion | pendiente | estado inicial (D10, D37); generación: incluido (reglas 4, 5 y 8), formaciones minerales aplazadas (regla 11); hidrología: incluido (acuífero, escorrentía, caudal limitado, zonas de infiltración); vegetación pendiente |
 | lore.md | ## 5.3. Identidad ambiental | contexto | contexto | |
 | lore.md | # 6. La regeneración ecológica | contexto | contexto | |
 | lore.md | ## 6.1. Principio fundamental | contexto | contexto | pilar 1 |
-| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo, agua/hidrologia, mundo/clima | pendiente | C-8 |
+| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo, agua/hidrologia, mundo/clima | pendiente | C-8; hidrología: incluido (procesos del agua); el resto, pendiente |
 | lore.md | ## 6.3. Sucesión ecológica | ecologia/vegetacion | pendiente | |
 | lore.md | ## 6.4. Relaciones ecológicas | ecologia/fauna, ecologia/vegetacion | pendiente | |
 | lore.md | ## 6.5. Intervención humana | ecologia/reforestacion | pendiente | M-3: «introducir microorganismos» solo como prácticas sin biotecnología (compost, estiércol, inóculo de suelo sano); nada de cultivos de laboratorio (D6) |
@@ -470,7 +470,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | # 12. Principios de diseño para los agentes de desarrollo | contexto | contexto | |
 | lore.md | ## 12.1. Reglas generales | contexto | contexto | pilares.md |
 | lore.md | ## 12.2. Sistemas prioritarios | contexto | contexto | orden para /map-systems |
-| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico, ecologia/vegetacion, ecologia/fauna, ecologia/reforestacion, agua/hidrologia, mundo/suelo, mundo/clima | pendiente | C-8: se aplican a toda la simulación ambiental (lore 12.2, prioridad 1) |
+| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico, ecologia/vegetacion, ecologia/fauna, ecologia/reforestacion, agua/hidrologia, mundo/suelo, mundo/clima | pendiente | C-8: se aplican a toda la simulación ambiental (lore 12.2, prioridad 1); hidrología: cumplidos; el resto, pendiente |
 | lore.md | ## 12.4. Restricciones narrativas | contexto | contexto | |
 | lore.md | # 13. Resumen canónico | contexto | contexto | |
 | lore.md | # 14. Declaración final de diseño | contexto | contexto | |

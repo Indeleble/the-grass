@@ -17,7 +17,7 @@ relacionados:
 - 47 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario).
 - Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 7.
 - Prioridad: MVP 28, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
-- Especificaciones escritas: `mundo/generacion-del-mapa` (borrador, 2026-11-21).
+- Especificaciones escritas: `mundo/generacion-del-mapa` y `agua/hidrologia` (borrador, 2026-11-21).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
 
@@ -41,7 +41,7 @@ Estado de la especificación leído de las cabeceras.
 | 2 | produccion/recursos-y-materiales | Base | MVP | sin especificación | — |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | borrador | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | sin especificación | tiempo |
-| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | sin especificación | generación, clima, tiempo |
+| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | borrador | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3) |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
 | 7 | ecologia/vegetacion | Núcleo | MVP | sin especificación | suelo, hidrología, clima |
 | 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
