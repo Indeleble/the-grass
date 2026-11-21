@@ -1,6 +1,8 @@
 # Sistema de Zonas, Subzonas y Flujos de Producción
-**Estado:** Diseño base migrado a Unreal Engine
-**Última actualización:** 2026-04-06 (Migración a UE)
+**Estado:** borrador de entrada (material del usuario). La mención anterior a una migración a Unreal Engine está obsoleta: el proyecto usa Godot 4 con C#.
+**Última actualización:** 2026-11-21 (nota de actualización)
+
+> **Nota de actualización (2026-11-21).** Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. La fórmula de eficiencia de este archivo se unifica con las de `colonist-attributes.md` y `agriculture.md` en `colonos/trabajo` (C13).
 
 ---
 

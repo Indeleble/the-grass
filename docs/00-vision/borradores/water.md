@@ -1,3 +1,9 @@
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - La lluvia no aumenta al reforestar (D14): el clima es regional; la vegetación solo cambia el microclima local. Afecta a «Encontrar nuevas fuentes de agua», «Lluvia» y H-16.
+> - Los ríos sí desbordan y hay inundaciones (D12). H-19 queda anulada.
+> - La exploración se aplaza (D22): los manantiales adicionales no se descubren explorando por ahora.
+> - Los códigos M13b, M14 y «MVP actual» son de una planificación anterior y no tienen equivalente en el proyecto.
+
 ## Concepto Central
 
 El agua es **la mecánica estructural más importante del mapa**. Determina dónde puede haber vida, dónde puede cultivarse, dónde puede construirse un molino y qué zonas del planeta pueden reforestarse.
@@ -22,7 +28,7 @@ Bucle que el juego debe poder soportar cuando M13b y sistemas afines estén impl
 4. Se forma una **charca o depósito** (volumen **S**); la **humedad** se propaga en el suelo alrededor.
 5. La zona se vuelve viable para **cultivos** (M14) o **árboles** según ecología y reglas de riego.
 
-Este flujo une agua simulada, terraformación, logística de colonos e infraestructura. Detalle arquitectónico: `docs/technical/m13-water-global-simulation-vision.md`.
+Este flujo une agua simulada, terraformación, logística de colonos e infraestructura. Detalle arquitectónico: pendiente de la arquitectura del agua (R-04 del paquete de arranque).
 
 ---
 
@@ -107,7 +113,7 @@ El agua no es un recurso estático que se "tiene o no se tiene". El jugador pued
 - **Molino de agua:** usa la energía cinética del flujo; no consume el agua pero reduce el caudal aguas abajo.
 - **Bomba de vapor:** extrae agua de S para elevarla a otro nivel. Tiene mayor caudal que cualquier solución manual.
 
-En la **red global** (M13b), bombas y tuberías son **aristas** que consumen trabajo/energía y trasladan caudal entre nodos según reglas de presión y pendiente; el agua sigue gobernada por el mismo **balance** que en `m13a2-emergent-basin-water.md`.
+En la **red global** (M13b), bombas y tuberías son **aristas** que consumen trabajo/energía y trasladan caudal entre nodos según reglas de presión y pendiente; el agua sigue gobernada por el mismo **balance** descrito en «La acumulación es emergente».
 
 ---
 
@@ -455,7 +461,7 @@ Este overlay es la herramienta de planificación de infraestructura hídrica. Si
 | **Agricultura** (`agriculture.md`) | El riego es la aplicación directa del sistema hídrico a los cultivos |
 | **Cocina** (`cooking.md`) | El agua potable es un recurso de consumo diario de los colonos |
 | **Energía** (sin doc aún) | Los molinos de agua son la segunda fuente de energía mecánica del juego |
-| **Construcción** (`building-system.md`) | Diques, cisternas, tuberías son estructuras construidas con el editor de edificios |
+| **Construcción** (`docs/10-sistemas/construccion/edificios`) | Diques, cisternas, tuberías son estructuras construidas con el editor de edificios |
 
 ---
 

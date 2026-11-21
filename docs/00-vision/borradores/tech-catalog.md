@@ -1,5 +1,12 @@
 IMPORTANTE: Este documento es especialmente provisional, habria que pensar el diseño tecnologico a fondo
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - El techo es la electricidad temprana más química básica, sin motores ni industria química pesada (D6, D27). Faltan dominios de energía, química básica y electricidad.
+> - El Dominio 10 (Exploración) se aplaza (D22).
+> - Metal: los colonos reconocen el metal y reutilizan chatarra en frío; fundir exige investigarlo (D21).
+> - Los IDs pasarán a IDs de texto estables (D17).
+> - `materials.md` no existe: los materiales se definirán en las especificaciones de `produccion/` y `construccion/`.
+
 ## Notas de Uso
 
 Este catálogo define el contenido del árbol tecnológico. Cada entrada tiene:

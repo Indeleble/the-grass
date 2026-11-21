@@ -175,4 +175,4 @@ Tecnologías desbloqueadas:
 
 > Los procesos históricos reales de manufactura y las tecnologías específicas de cada dominio se definirán en un documento separado tras investigación de fuentes históricas. Este documento establece el sistema; el catálogo de contenido es el siguiente paso.
 
-Ver: `docs/systems/tech-catalog.md` *(pendiente de creación)*
+Ver: `tech-catalog.md` (en esta misma carpeta, provisional).

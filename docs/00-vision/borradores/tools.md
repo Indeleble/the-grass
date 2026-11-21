@@ -1,4 +1,10 @@
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - Las ruinas dan, de vez en cuando, alguna herramienta, nunca tecnología que funcione (D20). Las especificaciones de `progresion/ruinas` y `produccion/herramientas` deciden si una herramienta de nivel 5 o superior de las ruinas encaja con esa regla.
+> - Las expediciones se aplazan (D22).
+> - `building-system.md` nunca existió: el almacén de herramientas lo define `construccion/edificios`.
+> - La fórmula de eficiencia de zona se unifica en `colonos/trabajo` (C13).
+
 ## Concepto Central
 
 Las herramientas son el puente entre los colonos y el trabajo. Sin herramienta adecuada, casi cualquier tarea es posible pero extremadamente lenta. Con la herramienta correcta y de buena calidad, los colonos multiplican su productividad.
@@ -44,7 +50,7 @@ La velocidad de desgaste depende de:
 
 Las herramientas son **compartidas** dentro de la zona — no pertenecen a un colono específico.
 
-- Cada zona con trabajo físico tiene un **almacén de herramientas** (asset externo del edificio, ver `building-system.md`).
+- Cada zona con trabajo físico tiene un **almacén de herramientas** (asset externo del edificio, ver `docs/10-sistemas/construccion/edificios`).
 - Al inicio de la jornada, cada trabajador activo recoge una herramienta del almacén.
 - Al terminar la jornada (o al pausar por necesidades), la devuelve.
 - Si no hay herramienta disponible en el almacén local, el colono puede:
@@ -228,7 +234,7 @@ Las herramientas son uno de los multiplicadores del panel de eficiencia:
 Eficiencia zona = trabajadores × calidad_edificio × herramientas × atributos × clima
 ```
 
-### Almacén de herramientas (ver `building-system.md`)
+### Almacén de herramientas (ver `construccion/edificios`)
 Asset externo del edificio de trabajadores. Capacidad = número de trabajadores del edificio. Si está vacío, penalización activa.
 
 ### Atributos del colono (ver `colonist-attributes.md`)

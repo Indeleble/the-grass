@@ -1,0 +1,8 @@
+# Hidrología
+
+Fuentes (manantiales, lluvia, acuífero), flujo por gravedad, cuerpos de agua que emergen de la simulación, ciclo y balance estacional, inundaciones y desbordes. Sin contaminación del agua.
+
+**Origen en la descripción:** §4 Terreno y agua; §3 Estacional; D12.
+
+<!-- indice:inicio -->
+<!-- indice:fin -->

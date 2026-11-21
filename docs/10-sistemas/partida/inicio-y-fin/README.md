@@ -1,0 +1,8 @@
+# Inicio y fin
+
+Creación de la partida (semilla y tamaño del mapa), colonos y recursos iniciales, y el único final: la extinción de la colonia.
+
+**Origen en la descripción:** §5 Inicio configurable; §6 Inicio; §3 Fracaso; D4, D19.
+
+<!-- indice:inicio -->
+<!-- indice:fin -->

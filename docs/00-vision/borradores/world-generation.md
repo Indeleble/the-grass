@@ -1,4 +1,9 @@
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - El mundo no es «prácticamente infinito»: es un mapa local único de 4 a 8 km, con tamaño y semilla elegidos al crear la partida (D1, D19). El mapa global es una ampliación futura.
+> - Al empezar, el valle es casi un erial salvo el manantial y su entorno (D10).
+> - Las ruinas dan material, libros y alguna herramienta o semilla, nunca tecnología que funcione (D20). El metal se reutiliza en frío; fundir exige investigarlo (D21).
+
 ## Concepto Central
 
 El mundo es **procedural, prácticamente infinito y hostil**. La partida comienza cerca de una fuente de agua — la única fuente de agua activa en el erial árido. Lo que el jugador llama "oasis" no es una entidad predefinida: es la consecuencia visible de ese manantial, de que el agua fluye por el relieve, se acumula en depresiones y propaga humedad al suelo circundante. Donde hay humedad, puede crecer vegetación; donde hay vegetación, puede haber vida.

@@ -1,0 +1,8 @@
+# Caminos
+
+Tipos de camino, cómo se forman o se construyen y su efecto en el desplazamiento y los vehículos. La herramienta para trazarlos está en `interfaz/herramientas-de-trazado`.
+
+**Origen en la descripción:** §4 (Logística, Terraformación: herramientas de trazado).
+
+<!-- indice:inicio -->
+<!-- indice:fin -->

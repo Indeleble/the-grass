@@ -1,4 +1,8 @@
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - La escala 3 (mapa global, caravanas entre regiones, ferrocarril entre regiones) es una ampliación futura (D1). Dentro del mapa local sí hay caravanas y ferrocarril de vapor.
+> - El comercio queda fuera de alcance por ahora (descripción §9).
+
 ## Concepto Central
 
 La logística es el **sistema circulatorio de la colonia**. Una colonia que produce bien pero transporta mal es como un cuerpo con arterias obstruidas: los recursos se acumulan donde se producen y faltan donde se necesitan.

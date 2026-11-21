@@ -1,0 +1,8 @@
+# Obras
+
+Cómo se construye cualquier cosa: encargo, materiales, trabajo de los colonos, avance visible y demolición. Lo comparten edificios, caminos, obras hidráulicas y terraformación.
+
+**Origen en la descripción:** implícito. Lo piden §4 (Terraformación "con trabajo de colonos", Edificios, Logística) y §3 Día a día.
+
+<!-- indice:inicio -->
+<!-- indice:fin -->

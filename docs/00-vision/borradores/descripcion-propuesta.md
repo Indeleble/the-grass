@@ -11,6 +11,8 @@ relacionados:
 
 # The Grass: propuesta de descripción del juego
 
+> **Nota de actualización (2026-11-21).** Copia histórica: el usuario ya pasó esta propuesta a `docs/00-vision/descripcion-del-juego.md`, que es la versión vigente. No se mantiene al día.
+
 Propuesta del creative-director para que el usuario la acepte, la cambie o la reescriba. No sustituye a `docs/00-vision/descripcion-del-juego.md`, que es del usuario: si te convence, cópiala allí.
 
 **Leyenda de marcas**

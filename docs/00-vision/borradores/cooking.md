@@ -298,7 +298,7 @@ El jugador no activa el festín manualmente — ocurre cuando las condiciones se
 
 ### Alimentos Medicinales
 
-Algunos alimentos tienen propiedades que cruzan con el sistema de medicina (ver `medicine.md`, pendiente):
+Algunos alimentos tienen propiedades que cruzan con el sistema de medicina (ver `medicine.md`):
 
 | Alimento | Propiedad medicinal |
 |---|---|

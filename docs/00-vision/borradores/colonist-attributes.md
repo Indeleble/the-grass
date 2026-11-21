@@ -1,4 +1,8 @@
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - Núcleo de la primera versión (D9): atributos, habilidad base, edad y herencia.
+> - Se aplazan (D9): techo genético, rasgos, especializaciones, afinidades y el sistema de educación, incluido el desarrollo de atributos en la infancia por el entorno (decisión del usuario del 2026-11-21).
+
 ## Concepto Central
 
 Cada colono tiene un conjunto de **atributos** que definen sus capacidades físicas e intelectuales. Los atributos determinan qué trabajos hacen bien, qué trabajos hacen mal, y qué trabajos directamente no pueden hacer de forma eficiente. No son fijos — se desarrollan con la práctica y tienen una componente genética que se transmite entre generaciones.

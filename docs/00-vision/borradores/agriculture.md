@@ -1,3 +1,8 @@
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - Los radios de polinización (1–2 km de la abeja, ~1 km de la colmena) no son definitivos: el radio lo fija la especificación de `ecologia/fauna` (D26).
+> - No hay fauna hostil (D29): el perro guarda el rebaño, sin ataques que detectar.
+> - La colmena «encontrada en exploración» queda pendiente de otra vía de obtención: la exploración se aplaza (D22).
+
 ## Concepto Central
 
 Es un concepto y los valores para mecanicas de juego solo sugerencias, el balance del juego habra que ir diseñandolo a futuro.
@@ -191,7 +196,7 @@ Los cultivos necesitan agua. La fuente puede ser:
 - **Noria o shaduf:** eleva agua de un punto bajo para regar zonas más altas. Tecnología media.
 - **Terraza:** cada terraza tiene su propia retención de humedad, permitiendo cultivo en pendiente.
 
-El sistema hídrico de la celda determina si hay agua disponible para riego. Sin fuente de agua a distancia razonable del bancal, el cultivo se seca (ver `world-generation.md` para la simulación hídrica).
+El sistema hídrico de la celda determina si hay agua disponible para riego. Sin fuente de agua a distancia razonable del bancal, el cultivo se seca (ver `water.md` para la simulación hídrica).
 
 ---
 

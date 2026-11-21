@@ -1,4 +1,9 @@
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - No se simula agua contaminada (D12, D13). Las letrinas dan saneamiento sin agua y afectan a la salud por higiene local. Afecta a «Letrina e Higiene» y a la fila de Agua de «Relación con Otros Sistemas».
+> - La exploración se aplaza (D22): por ahora no hay plantas ni enfermedades traídas de expediciones.
+> - Los IDs de tecnología (MD-00…) pasarán a IDs de texto estables (D17); hay una colisión MD-06/MD-07 que resolver en el catálogo.
+
 ## Concepto Central
 
 La medicina opera en dos registros que el jugador debe gestionar simultáneamente:

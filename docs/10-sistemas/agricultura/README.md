@@ -1,0 +1,8 @@
+# Agricultura
+
+Un solo ciclo cerrado: los cultivos dependen de suelo y agua, el ganado de cultivos y pastos, y los subproductos de ambos restauran el suelo. Se puede romper el ciclo y degradarlo todo.
+
+**Origen en la descripción:** §4 Agricultura y ganadería; §3 Estacional; D23.
+
+<!-- indice:inicio -->
+<!-- indice:fin -->

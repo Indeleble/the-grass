@@ -1,3 +1,7 @@
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - La exploración se aplaza a fases más avanzadas del desarrollo (D22). Este documento se conserva para entonces.
+> - El mapa global, los puestos avanzados y los viajes por él son una ampliación futura (D1). No hay otros grupos humanos en esta versión (D25).
+> - Lo que sí entra ahora son las ruinas del mapa local: dan material, libros y alguna herramienta o semilla, nunca tecnología que funcione (D20).
 
 ### Mapa local jugable
 El escenario principal de juego. Toda la simulación detallada ocurre aquí. El **reconocimiento local** y las **expediciones de corto alcance** operan exclusivamente dentro de este mapa.

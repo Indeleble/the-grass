@@ -1,0 +1,480 @@
+---
+titulo: Trazabilidad de los borradores de visión
+sistema: sistemas
+estado: borrador
+fecha: 2026-11-21
+relacionados:
+  - docs/00-vision/descripcion-del-juego.md
+  - docs/00-vision/borradores/
+  - docs/00-vision/lore.md
+  - docs/30-investigacion/sintesis-borradores-2026-11-20.md
+---
+
+# Trazabilidad de los borradores
+
+Cada sección de los borradores de `docs/00-vision/borradores/` y del lore tiene un destino: un subsistema de `10-sistemas/`, `aplazado`, `descartado` o `contexto`. Si una sección va a varios subsistemas, el primero es el principal. Donde un borrador choca con la descripción del juego, manda la descripción (decisiones D#).
+
+Estados: `pendiente` (va a un subsistema aún sin especificar), `incluido` (lo marca `/design-system` cuando la especificación lo cubre), `aplazado`, `descartado`, `contexto`. Las filas no se borran.
+
+Creado por `/desglosar-vision` el 2026-11-21 con el árbol aprobado por el usuario. Decisiones del usuario de ese día que cambian destinos: el ánimo básico entra en el núcleo y la decoración autónoma va a `colonos/animo`; el desarrollo de atributos en la infancia se aplaza; la vivienda va dentro de `construccion/edificios`; el guardado tiene especificación propia.
+
+| Borrador | Sección | Destino | Estado | Nota |
+|---|---|---|---|---|
+| agriculture.md | ## Concepto Central | agricultura/cultivos, agricultura/ganaderia | pendiente | |
+| agriculture.md | ## Ciclo Agrícola Estacional | agricultura/cultivos, mundo/clima | pendiente | |
+| agriculture.md | ### Efectos de cada estación en los cultivos | agricultura/cultivos | pendiente | |
+| agriculture.md | ## Agricultura | agricultura/cultivos | pendiente | |
+| agriculture.md | ### Ciclo de Cultivo | agricultura/cultivos | pendiente | |
+| agriculture.md | ### Rendimiento y Calidad de la Cosecha | agricultura/cultivos, colonos/trabajo | pendiente | C13: unificar la fórmula de eficiencia en colonos/trabajo |
+| agriculture.md | ### Catálogo de Cultivos | agricultura/cultivos | pendiente | nopal (D23) |
+| agriculture.md | ### Gestión del Suelo | mundo/suelo, agricultura/cultivos | pendiente | |
+| agriculture.md | ### Irrigación | agua/riego | pendiente | |
+| agriculture.md | ### Plagas y Enfermedades de Cultivos | agricultura/cultivos, ecologia/fauna | pendiente | |
+| agriculture.md | ## Ganadería | agricultura/ganaderia | pendiente | |
+| agriculture.md | ### Animales Disponibles | agricultura/ganaderia | pendiente | polinización de la abeja: radio lo fija ecologia/fauna (D26); sin fauna hostil (D29) |
+| agriculture.md | ### Mecánicas de Manejo del Ganado | agricultura/ganaderia | pendiente | |
+| agriculture.md | ### Ganadería Regenerativa | agricultura/ganaderia, mundo/suelo | pendiente | |
+| agriculture.md | ### Productos Animales y Cadenas de Procesado | agricultura/ganaderia, produccion/procesos-y-subproductos | pendiente | |
+| agriculture.md | ## Integración Agricultura–Ganadería: El Ciclo Cerrado | agricultura/cultivos, agricultura/ganaderia | pendiente | |
+| agriculture.md | ## Zonas Agrícolas: Estructura Típica | agricultura/cultivos, produccion/zonas | pendiente | |
+| agriculture.md | ### Huerto / Bancales (early–mid game) | agricultura/cultivos | pendiente | |
+| agriculture.md | ### Granja Mixta (mid–late game) | agricultura/ganaderia | pendiente | |
+| agriculture.md | ## Colono Especializado: El Agricultor / Ganadero | colonos/trabajo | pendiente | la especialización se aplaza (D9) |
+| colonist-attributes.md | ## Concepto Central | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Atributos | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Atributos físicos | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Atributos mentales | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Atributos sociales | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Escala y Valores | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Rangos orientativos | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Desarrollo de Atributos | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Reglas de desarrollo | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Herencia | colonos/atributos-y-habilidades | pendiente | núcleo (D9) |
+| colonist-attributes.md | ## Atributos y Puestos de Trabajo | colonos/trabajo | pendiente | |
+| colonist-attributes.md | ### Efecto en la eficiencia | colonos/trabajo | pendiente | C13 |
+| colonist-attributes.md | ## Afinidad y Satisfacción Laboral | aplazado (D9) | aplazado | afinidades |
+| colonist-attributes.md | ## Visibilidad para el Jugador | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Techo Genético | aplazado (D9) | aplazado | |
+| colonist-attributes.md | ## Rasgos | aplazado (D9) | aplazado | |
+| colonist-attributes.md | ### Rasgos innatos (al nacer) | aplazado (D9) | aplazado | |
+| colonist-attributes.md | ### Rasgos adquiridos (por experiencia) | aplazado (D9) | aplazado | |
+| colonist-attributes.md | ## Vista de Colonos | colonos/atributos-y-habilidades | pendiente | sección de interfaz de la especificación |
+| colonist-attributes.md | ### Vista de lista (funcional) | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Vista de tarjetas (visual) | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Ciclo de Vida | colonos/ciclo-de-vida | pendiente | |
+| colonist-attributes.md | ## Sistema de Habilidades | colonos/atributos-y-habilidades | pendiente | solo la habilidad base (D9) |
+| colonist-attributes.md | ### Estructura: Habilidad Base + Especialización | colonos/atributos-y-habilidades | pendiente | la especialización se aplaza (D9) |
+| colonist-attributes.md | ### Fórmulas de Eficiencia | colonos/trabajo | pendiente | C13 |
+| colonist-attributes.md | ### Curva de Aprendizaje por Edad | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Escala de Habilidades | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Decaimiento por Desuso | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Sistema de Educación | aplazado (D9) | aplazado | educación completa |
+| colonist-attributes.md | ### Desarrollo de atributos durante la infancia: simulación por entorno | aplazado (D9) | aplazado | decisión del usuario, 2026-11-21 |
+| colonist-attributes.md | ### Zona de Educación | aplazado (D9) | aplazado | |
+| colonist-attributes.md | ### El Profesor | aplazado (D9) | aplazado | |
+| colonist-attributes.md | ### Aprendiz (14–15 años) | aplazado (D9) | aplazado | |
+| colonist-mood.md | ## Concepto Central | colonos/animo | pendiente | ánimo básico en el núcleo (usuario, 2026-11-21) |
+| colonist-mood.md | ## Estados de Ánimo | colonos/animo | pendiente | |
+| colonist-mood.md | ## Factores que Afectan al Ánimo | colonos/animo | pendiente | |
+| colonist-mood.md | ### Positivos | colonos/animo | pendiente | |
+| colonist-mood.md | ### Negativos | colonos/animo | pendiente | |
+| colonist-mood.md | ### Influencia estacional | colonos/animo | pendiente | |
+| colonist-mood.md | ## Personalidad y Tareas | aplazado (D9) | aplazado | afinidades |
+| colonist-mood.md | ### Efectos de la afinidad | aplazado (D9) | aplazado | |
+| colonist-mood.md | ### Afinidades posibles (preliminar) | aplazado (D9) | aplazado | |
+| colonist-mood.md | ## Decoración Autónoma | colonos/animo | pendiente | importante para el usuario (2026-11-21); la especificación decide si entra en la primera versión o como ampliación prevista |
+| colonist-mood.md | ### Condición de activación | colonos/animo | pendiente | |
+| colonist-mood.md | ### Proceso | colonos/animo | pendiente | |
+| colonist-mood.md | ### Tipos de elementos decorativos autónomos | colonos/animo | pendiente | |
+| colonist-mood.md | ### Coherencia con el colono | colonos/animo | pendiente | |
+| colonist-mood.md | ### Efectos de la decoración en el entorno | colonos/animo | pendiente | |
+| colonist-mood.md | ## Decoración por el Jugador | colonos/animo | pendiente | |
+| colonist-mood.md | ## Visibilidad para el Jugador | colonos/animo | pendiente | |
+| colonist-mood.md | ### Iconos en el mundo | colonos/animo | pendiente | |
+| colonist-mood.md | ### Panel de colono (al hacer clic) | colonos/animo, colonos/atributos-y-habilidades | pendiente | |
+| colonist-mood.md | ## Efecto del Ánimo en el Rendimiento | colonos/animo, colonos/trabajo | pendiente | |
+| colonist-mood.md | ### Lado negativo (Triste y Angustiado): lineal | colonos/animo | pendiente | |
+| colonist-mood.md | ### Lado positivo (Contento y Feliz): por umbral | colonos/animo | pendiente | |
+| colonist-mood.md | ## Intervención del Jugador | colonos/animo | pendiente | |
+| colonist-mood.md | ### Directa | colonos/animo | pendiente | |
+| colonist-mood.md | ### Indirecta (mejora de condiciones) | colonos/animo | pendiente | |
+| colonist-mood.md | ## Eventos Sociales | aplazado (D9) | aplazado | |
+| colonist-mood.md | ## Deterioro de Decoraciones | colonos/animo | pendiente | va con la decoración autónoma |
+| colonist-mood.md | ## Colono Angustiado: Sin Abandono | colonos/animo | pendiente | |
+| cooking.md | ## Concepto Central | produccion/cocina, colonos/nutricion | pendiente | |
+| cooking.md | ## Categorías de Nutrientes | colonos/nutricion | pendiente | |
+| cooking.md | ### El Bonus de Variedad | colonos/nutricion | pendiente | |
+| cooking.md | ## Dieta Semanal y Deficiencias | colonos/nutricion | pendiente | C15: cifras distintas en medicine.md |
+| cooking.md | ### Carencias por categoría prolongada | colonos/nutricion, colonos/salud | pendiente | |
+| cooking.md | ## Sistema de Recetas | produccion/cocina | pendiente | |
+| cooking.md | ### Cómo funcionan las recetas | produccion/cocina | pendiente | |
+| cooking.md | ### Descubrimiento de Recetas | produccion/cocina | pendiente | |
+| cooking.md | ## Catálogo de Recetas (base) | produccion/cocina | pendiente | |
+| cooking.md | ### Recetas de Energía | produccion/cocina | pendiente | |
+| cooking.md | ### Recetas con Proteína | produccion/cocina | pendiente | |
+| cooking.md | ### Recetas Completas (todas las categorías) | produccion/cocina | pendiente | |
+| cooking.md | ### Conservas y Elaborados (sin receta de cocina activa) | produccion/cocina, produccion/procesos-y-subproductos | pendiente | |
+| cooking.md | ## Fermentación | produccion/cocina | pendiente | |
+| cooking.md | ### Fermentación Láctica | produccion/cocina | pendiente | |
+| cooking.md | ### Fermentación Alcohólica | produccion/cocina | pendiente | |
+| cooking.md | ## La Taberna | produccion/cocina, colonos/animo | pendiente | |
+| cooking.md | ### Estructura como zona | produccion/cocina | pendiente | |
+| cooking.md | ### Mecánica de suministro | produccion/cocina, colonos/animo | pendiente | los eventos sociales en la taberna se aplazan (D9) |
+| cooking.md | ### La Taberna sin Alcohol: Infusiones y Caldos | produccion/cocina | pendiente | |
+| cooking.md | ## Infraestructura de Cocina | produccion/cocina | pendiente | |
+| cooking.md | ### Zona de Cocina Básica (early game) | produccion/cocina | pendiente | |
+| cooking.md | ### Cocina Completa (mid game) | produccion/cocina | pendiente | |
+| cooking.md | ### Separación entre Cocina y Taberna | produccion/cocina | pendiente | |
+| cooking.md | ## El Cocinero | produccion/cocina, colonos/trabajo | pendiente | |
+| cooking.md | ## Alimentos Especiales y Eventos | produccion/cocina | pendiente | |
+| cooking.md | ### Festín de Cosecha | aplazado (D9) | aplazado | es un evento social |
+| cooking.md | ### Alimentos Medicinales | colonos/salud, produccion/cocina | pendiente | |
+| cooking.md | ## Notas de Implementación Futura | descartado (descripción §9) | descartado | adicciones al alcohol fuera de alcance |
+| descripcion-propuesta.md | # The Grass: propuesta de descripción del juego | contexto | contexto | copia de la descripción; la fuente es descripcion-del-juego.md |
+| descripcion-propuesta.md | ## 1. Premisa y fantasía | contexto | contexto | |
+| descripcion-propuesta.md | ## 2. Pilares (candidatos) | contexto | contexto | |
+| descripcion-propuesta.md | ## 3. Bucle principal | contexto | contexto | |
+| descripcion-propuesta.md | ## 4. Sistemas núcleo | contexto | contexto | |
+| descripcion-propuesta.md | ## 5. Mundo y escala | contexto | contexto | |
+| descripcion-propuesta.md | ## 6. Colonos y población | contexto | contexto | |
+| descripcion-propuesta.md | ## 7. Progresión y energía | contexto | contexto | |
+| descripcion-propuesta.md | ## 8. Tono, estética y referencias | contexto | contexto | |
+| descripcion-propuesta.md | ## 9. Lo que el juego no es | contexto | contexto | |
+| descripcion-propuesta.md | ## 10. Preguntas abiertas | contexto | contexto | |
+| ecology.md | ## Concepto Central | ecologia/estado-ecologico | pendiente | la lluvia no depende de la vegetación (D14) |
+| ecology.md | ## Parámetros del Ecosistema | ecologia/estado-ecologico | pendiente | modelo híbrido (D3) |
+| ecology.md | ### 1. Cobertura Vegetal (0–100%) | ecologia/vegetacion, ecologia/estado-ecologico | pendiente | sin efecto en la lluvia (D14) |
+| ecology.md | ### 2. Biodiversidad (0–100) | ecologia/fauna, ecologia/estado-ecologico | pendiente | |
+| ecology.md | ### 3. Humedad del Suelo (0–100) | mundo/suelo | pendiente | |
+| ecology.md | ### 4. Salud del Suelo (0–100) | mundo/suelo | pendiente | |
+| ecology.md | ### 5. Temperatura Local (−40 a +60 °C, relativo a la media regional) | mundo/clima | pendiente | microclima (D14) |
+| ecology.md | ### Nota sobre simplificación del modelo | ecologia/estado-ecologico | pendiente | |
+| ecology.md | ## Estratos Vegetales y Sucesión Ecológica | ecologia/vegetacion | pendiente | |
+| ecology.md | ### Los Cinco Estratos | ecologia/vegetacion | pendiente | |
+| ecology.md | ### Condiciones de Transición | ecologia/vegetacion | pendiente | |
+| ecology.md | ### Regresión del Ecosistema | ecologia/vegetacion | pendiente | |
+| ecology.md | ## Catálogo de Especies | ecologia/vegetacion | pendiente | |
+| ecology.md | ### Árboles | ecologia/vegetacion | pendiente | especies húmedas solo en su microhábitat (D24) |
+| ecology.md | ### Arbustos y Plantas de Reforestación | ecologia/vegetacion | pendiente | |
+| ecology.md | ### Plantas Especiales: Fijadoras de Nitrógeno | ecologia/vegetacion, mundo/suelo | pendiente | |
+| ecology.md | ## Mecánicas de Reforestación | ecologia/reforestacion | pendiente | |
+| ecology.md | ### Viveros | ecologia/reforestacion | pendiente | |
+| ecology.md | ### Plantación en el Mapa | ecologia/reforestacion | pendiente | |
+| ecology.md | ### Compostaje | mundo/suelo, produccion/procesos-y-subproductos | pendiente | |
+| ecology.md | ### Biomas Objetivo y Compatibilidad de Especies | ecologia/vegetacion | pendiente | C14: ¿biomas emergentes o asignados? |
+| ecology.md | ## La Dicotomía Ecológica: Carbón y Vapor | energia/vapor-y-carbon | pendiente | |
+| ecology.md | ### Impactos del Carbón / Vapor | energia/vapor-y-carbon, colonos/salud | pendiente | impacto local (D14) |
+| ecology.md | ### La Decisión que Nunca Termina | energia/vapor-y-carbon | pendiente | |
+| ecology.md | ## Bosques Funerarios | colonos/ciclo-de-vida, ecologia/reforestacion | pendiente | detalle (D15, D28) |
+| ecology.md | ## Fauna Auxiliar y Biodiversidad Animal | ecologia/fauna | pendiente | |
+| ecology.md | ### Fauna que aparece con la reforestación | ecologia/fauna | pendiente | |
+| ecology.md | ### Fauna Auxiliar en Agricultura | ecologia/fauna, agricultura/cultivos | pendiente | radio de polinización (D26) |
+| ecology.md | ## Dominio Tecnológico: Ecología | progresion/tecnologias | pendiente | |
+| ecology.md | ## Escala del Mapa y Credibilidad Ecológica | descartado (D1, D14) | descartado | resuelto en la descripción §5 |
+| exploration.md | ### Mapa local jugable | mundo/generacion-del-mapa | pendiente | |
+| exploration.md | ### Mapa global hexagonal | aplazado (D1) | aplazado | |
+| exploration.md | ## Concepto Central | aplazado (D22) | aplazado | |
+| exploration.md | ## Expediciones | aplazado (D22) | aplazado | |
+| exploration.md | ### Qué es una expedición | aplazado (D22) | aplazado | |
+| exploration.md | ### Control durante la expedición | aplazado (D22) | aplazado | |
+| exploration.md | ### Notificaciones durante la expedición | aplazado (D22) | aplazado | |
+| exploration.md | ### Velocidad de movimiento | aplazado (D22) | aplazado | |
+| exploration.md | ### Provisiones | aplazado (D22) | aplazado | |
+| exploration.md | ## Lo que se Puede Encontrar | aplazado (D22) | aplazado | |
+| exploration.md | ### Recursos naturales | aplazado (D22) | aplazado | |
+| exploration.md | ### Especies biológicas | aplazado (D22) | aplazado | |
+| exploration.md | ### Documentación | progresion/ruinas | pendiente | solo lo que hay en las ruinas del mapa local (D20) |
+| exploration.md | ### Ruinas | progresion/ruinas | pendiente | |
+| exploration.md | ### Objetos únicos | progresion/ruinas | pendiente | nunca tecnología funcional (D20) |
+| exploration.md | ## Ruinas | progresion/ruinas | pendiente | |
+| exploration.md | ### Ruinas Menores (procedurales) | progresion/ruinas, mundo/generacion-del-mapa | pendiente | |
+| exploration.md | ### Ruinas Mayores (predefinidas con variaciones) | progresion/ruinas | pendiente | C11: nada que funcione (D20) |
+| exploration.md | ## Puestos Avanzados | aplazado (D1) | aplazado | |
+| exploration.md | ### Establecimiento | aplazado (D1) | aplazado | |
+| exploration.md | ### Crecimiento del Puesto Avanzado | aplazado (D1) | aplazado | |
+| exploration.md | ### Autonomía vs. dependencia | aplazado (D1) | aplazado | |
+| exploration.md | ## El Explorador como Colono | aplazado (D22) | aplazado | |
+| exploration.md | ### Atributos relevantes | aplazado (D22) | aplazado | |
+| exploration.md | ### Rasgo adquirido: Veterano Explorador | aplazado (D22) | aplazado | |
+| exploration.md | ### El explorador no es solo útil fuera | aplazado (D22) | aplazado | |
+| exploration.md | ## Riesgos de Expedición | aplazado (D22) | aplazado | |
+| exploration.md | ### Accidentes | aplazado (D22) | aplazado | |
+| exploration.md | ### Muerte de un explorador | aplazado (D22) | aplazado | |
+| exploration.md | ## Otros Grupos Humanos | aplazado (D25) | aplazado | |
+| exploration.md | ### Actitud del grupo | aplazado (D25) | aplazado | |
+| exploration.md | ### Lo que pueden tener | aplazado (D25) | aplazado | |
+| exploration.md | ### Implementación inicial | aplazado (D25) | aplazado | |
+| exploration.md | ## Eventos Aleatorios de Expedición | aplazado (D22) | aplazado | |
+| exploration.md | ### Estructura del evento | aplazado (D22) | aplazado | |
+| exploration.md | ### Tipos de eventos (catálogo inicial, no exhaustivo) | aplazado (D22) | aplazado | |
+| exploration.md | ## Cartografía | aplazado (D22) | aplazado | |
+| exploration.md | ## Notas de Implementación Futura | aplazado (D22) | aplazado | |
+| logistics.md | ## Concepto Central | logistica/transporte | pendiente | |
+| logistics.md | ## Tres Escalas de Logística | logistica/transporte | pendiente | la escala 3 se aplaza (D1) |
+| logistics.md | ## Escala 1: Intra-zona | logistica/transporte, produccion/zonas | pendiente | |
+| logistics.md | ## Escala 2: Inter-zona (dentro del mapa local) | logistica/transporte | pendiente | |
+| logistics.md | ### Los Transportistas | logistica/transporte | pendiente | |
+| logistics.md | ### Modos de Transporte (progresión) | logistica/transporte, agricultura/ganaderia | pendiente | caravanas locales y ferrocarril de vapor sí (§4) |
+| logistics.md | ## Infraestructura de Transporte | logistica/caminos | pendiente | |
+| logistics.md | ### Caminos | logistica/caminos, interfaz/herramientas-de-trazado, construccion/obras | pendiente | "MUY IMPORTANTE": la herramienta de trazado |
+| logistics.md | ## Escala 3: Inter-región (Mapa Global) | aplazado (D1) | aplazado | |
+| logistics.md | ### Caravanas de larga distancia | aplazado (D1) | aplazado | |
+| logistics.md | ### Rutas fijas | aplazado (D1) | aplazado | |
+| logistics.md | ### Infraestructura en el mapa global (avanzado) | aplazado (D1) | aplazado | |
+| logistics.md | ## Notas de Implementación Futura | descartado (descripción §9) | descartado | comercio fuera de alcance |
+| medicine.md | ## Concepto Central | colonos/salud | pendiente | |
+| medicine.md | ## Dos Conceptos de Salud | colonos/salud | pendiente | |
+| medicine.md | ### Atributo Salud (1–100) — capacidad innata | colonos/atributos-y-habilidades, colonos/salud | pendiente | |
+| medicine.md | ### Estado de Salud Actual — condición día a día | colonos/salud | pendiente | |
+| medicine.md | ## Factores de Riesgo | colonos/salud | pendiente | |
+| medicine.md | ### Lo que aumenta el riesgo de enfermar | colonos/salud, construccion/edificios | pendiente | hacinamiento → vivienda |
+| medicine.md | ### Lo que reduce el riesgo de enfermar | colonos/salud | pendiente | |
+| medicine.md | ## Tipos de Afecciones | colonos/salud | pendiente | |
+| medicine.md | ### Lesiones (traumáticas) | colonos/salud | pendiente | |
+| medicine.md | ### Enfermedades Infecciosas | colonos/salud | pendiente | |
+| medicine.md | ### Enfermedades Crónicas y Ocupacionales | colonos/salud | pendiente | |
+| medicine.md | ### Enfermedades por Carencia Nutricional | colonos/salud, colonos/nutricion | pendiente | C15 |
+| medicine.md | ## Propagación y Epidemias | colonos/salud | pendiente | |
+| medicine.md | ### Cuarentena | colonos/salud | pendiente | |
+| medicine.md | ### Escenario de epidemia | colonos/salud | pendiente | |
+| medicine.md | ## Infraestructura Médica | colonos/salud | pendiente | |
+| medicine.md | ### Sin infraestructura (early game) | colonos/salud | pendiente | |
+| medicine.md | ### Zona de enfermería (mid early game) | colonos/salud | pendiente | |
+| medicine.md | ### Hospital (mid-late game) | colonos/salud | pendiente | |
+| medicine.md | ### Letrina e Higiene | colonos/salud | pendiente | sin agua contaminada (D13) |
+| medicine.md | ## Herboristería y Plantas Medicinales | colonos/salud | pendiente | |
+| medicine.md | ### Plantas disponibles en el oasis inicial | colonos/salud, ecologia/vegetacion | pendiente | |
+| medicine.md | ### Plantas descubribles en expedición | aplazado (D22) | aplazado | |
+| medicine.md | ### Preparación de remedios | colonos/salud | pendiente | |
+| medicine.md | ## El Médico | colonos/salud, colonos/trabajo | pendiente | |
+| medicine.md | ## Relación con Otros Sistemas | colonos/salud | pendiente | agua: D13; exploración: D22 |
+| medicine.md | ## Decisiones de Diseño Tomadas | colonos/salud | pendiente | lo que choque con D5 o D13 lo decide la descripción |
+| medicine.md | ## Demografía y Esperanza de Vida | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Punto de Partida | colonos/ciclo-de-vida, partida/inicio-y-fin | pendiente | 12 colonos |
+| medicine.md | ### Factores que Determinan la Esperanza de Vida | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Rango de Juego | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Ciclo de Vida Individual | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Visibilidad para el Jugador | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Nacimientos | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Dinámicas Generacionales | colonos/ciclo-de-vida | pendiente | |
+| tech-catalog.md | ## Notas de Uso | progresion/tecnologias | pendiente | C8: IDs de texto (D17) |
+| tech-catalog.md | ## Dominio 1: Madera | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 2: Piedra | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 3: Arcilla y Cerámica | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 4: Metal | progresion/tecnologias | pendiente | conocer ≠ fabricar (D21) |
+| tech-catalog.md | ## Dominio 5: Fibra y Textil | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 6: Agricultura | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 7: Ganadería | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 8: Medicina | progresion/tecnologias | pendiente | C8: colisión MD-06/MD-07 |
+| tech-catalog.md | ## Dominio 9: Construcción | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Dominio 10: Exploración | aplazado (D22) | aplazado | |
+| tech-catalog.md | ## Dominio 11: Ecología | progresion/tecnologias | pendiente | |
+| tech-catalog.md | ## Resumen de Criterio de Desbloqueo | progresion/investigacion | pendiente | |
+| tech-catalog.md | ## Nota sobre Herramientas Cruzadas | progresion/tecnologias, produccion/herramientas | pendiente | |
+| tech-tree.md | ## Concepto Central | progresion/investigacion | pendiente | |
+| tech-tree.md | ## Los Dos Tipos de Progreso | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Mejoras incrementales (práctica sola) | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Avances cualitativos (práctica + investigador) | progresion/investigacion | pendiente | |
+| tech-tree.md | ## Los Investigadores | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Perfil | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Jornada partida | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Múltiples investigadores por dominio | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Continuidad institucional | progresion/investigacion | pendiente | |
+| tech-tree.md | ## La Biblioteca | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Función dual | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Capacidad | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Los libros | progresion/investigacion, progresion/ruinas | pendiente | |
+| tech-tree.md | ### Efecto en los colonos | progresion/investigacion | pendiente | |
+| tech-tree.md | ## Dominios Tecnológicos | progresion/investigacion, progresion/tecnologias | pendiente | C7: 10 u 11 dominios; faltan energía, química básica y electricidad (D27) |
+| tech-tree.md | ### Libertad dentro del dominio | progresion/investigacion | pendiente | |
+| tech-tree.md | ## Ejemplo de Flujo Completo | progresion/investigacion | pendiente | |
+| tech-tree.md | ## Visibilidad para el Jugador | progresion/investigacion | pendiente | |
+| tech-tree.md | ### Panel del dominio | progresion/investigacion | pendiente | |
+| tech-tree.md | ## Pendiente: Catálogo de Tecnologías por Dominio | progresion/tecnologias | pendiente | |
+| tools.md | ## Concepto Central | produccion/herramientas | pendiente | |
+| tools.md | ## Ciclo de Vida de una Herramienta | produccion/herramientas | pendiente | |
+| tools.md | ### Durabilidad y reparación | produccion/herramientas | pendiente | |
+| tools.md | ## Propiedad y Almacenamiento | produccion/herramientas, logistica/almacenamiento | pendiente | |
+| tools.md | ### Sin herramienta disponible | produccion/herramientas | pendiente | |
+| tools.md | ## Especialización: Una Herramienta por Tarea | produccion/herramientas | pendiente | |
+| tools.md | ### Categorías y herramientas por trabajo | produccion/herramientas | pendiente | |
+| tools.md | ## Evolución Tecnológica: Material × Diseño | produccion/herramientas, progresion/tecnologias | pendiente | |
+| tools.md | ### Tiers de material | produccion/herramientas | pendiente | |
+| tools.md | ### Tiers de diseño (desbloqueados por árbol tecnológico) | produccion/herramientas | pendiente | |
+| tools.md | ### Calidad total | produccion/herramientas | pendiente | |
+| tools.md | ## Fabricación de Herramientas | produccion/herramientas | pendiente | |
+| tools.md | ### Puestos de fabricación y capacidades | produccion/herramientas | pendiente | |
+| tools.md | ### Materiales necesarios (ejemplos) | produccion/herramientas | pendiente | |
+| tools.md | ### El rol del artesano | produccion/herramientas, colonos/trabajo | pendiente | |
+| tools.md | ## Herramientas y el Early Game (Bootstrapping) | produccion/herramientas | pendiente | |
+| tools.md | ## Integración con Otros Sistemas | produccion/herramientas | pendiente | |
+| tools.md | ### Eficiencia de zona (ver `zone-system.md`) | produccion/herramientas, colonos/trabajo | pendiente | C13 |
+| tools.md | ### Almacén de herramientas (ver `construccion/edificios`) | produccion/herramientas, construccion/edificios | pendiente | antes citaba `building-system.md`, que no existe |
+| tools.md | ### Atributos del colono (ver `colonist-attributes.md`) | produccion/herramientas, colonos/trabajo | pendiente | |
+| tools.md | ## Herramientas en Expediciones | aplazado (D22) | aplazado | |
+| tools.md | ## Herramientas del Mundo Antiguo (Ruinas) | progresion/ruinas, produccion/herramientas | pendiente | C11: nunca tecnología funcional (D20) |
+| tools.md | ## Equipamiento Animal (Subsistema) | agricultura/ganaderia, logistica/transporte | pendiente | |
+| tools.md | ## Reparación de Herramientas | produccion/herramientas | pendiente | |
+| tools.md | ### Flujo de reparación | produccion/herramientas | pendiente | |
+| water.md | ## Concepto Central | agua/hidrologia | pendiente | |
+| water.md | ## Dinámica de expansión lejana (objetivo de mecánica) | agua/hidrologia, agua/obras-hidraulicas | pendiente | |
+| water.md | ## El modelo dinámico del agua | agua/hidrologia | pendiente | |
+| water.md | ### Manantial del oasis (garantizado al inicio) | agua/hidrologia, mundo/generacion-del-mapa | pendiente | |
+| water.md | ### El flujo sigue el terreno | agua/hidrologia | pendiente | |
+| water.md | ### La acumulación es emergente | agua/hidrologia | pendiente | |
+| water.md | ### Qué puede pasar con el agua con el tiempo | agua/hidrologia | pendiente | |
+| water.md | ## Cómo el jugador interactúa con el agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | |
+| water.md | ### Crecer un foco de agua existente | agua/hidrologia, agua/obras-hidraulicas | pendiente | |
+| water.md | ### Encontrar nuevas fuentes de agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | lluvia: D14; exploración: D22 |
+| water.md | ### Redirigir el flujo | agua/obras-hidraulicas, mundo/terraformacion | pendiente | |
+| water.md | ### Reducir o consumir el agua | agua/hidrologia, agua/riego | pendiente | |
+| water.md | ## Fuentes de Agua | agua/hidrologia | pendiente | |
+| water.md | ### Manantiales (fuentes subterráneas) | agua/hidrologia | pendiente | |
+| water.md | ### Lluvia | mundo/clima, agua/hidrologia | pendiente | la reforestación no cambia la lluvia (D14) |
+| water.md | ### Pozos | agua/obras-hidraulicas | pendiente | |
+| water.md | ## Cuerpos de Agua | agua/hidrologia | pendiente | |
+| water.md | ### Ríos | agua/hidrologia | pendiente | desbordes sí (D12) |
+| water.md | ### Lagos y Charcas | agua/hidrologia | pendiente | |
+| water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | pendiente | |
+| water.md | ### Mar Seco | mundo/generacion-del-mapa | pendiente | rellenarlo está fuera de alcance |
+| water.md | ## Agua → Humedad → Bioma → Vegetación | mundo/suelo, ecologia/vegetacion | pendiente | |
+| water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | pendiente | |
+| water.md | ### Balances Estacionales | agua/hidrologia, mundo/clima | pendiente | |
+| water.md | ## El Agua como Recurso de Consumo | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
+| water.md | ### Fuentes de agua potable | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
+| water.md | ### Gestión de la necesidad de agua | colonos/necesidades | pendiente | |
+| water.md | ## Infraestructura Hídrica | agua/obras-hidraulicas | pendiente | |
+| water.md | ### Canales y Acequias | agua/obras-hidraulicas, interfaz/herramientas-de-trazado | pendiente | |
+| water.md | ### Embalses y Diques | agua/obras-hidraulicas | pendiente | rotura e inundación (D12) |
+| water.md | ### Terrazas | mundo/terraformacion, agua/obras-hidraulicas | pendiente | |
+| water.md | ### Cisternas | agua/obras-hidraulicas | pendiente | |
+| water.md | ### Norias y Shadufs | agua/obras-hidraulicas | pendiente | |
+| water.md | ### Tuberías | agua/obras-hidraulicas | pendiente | |
+| water.md | ## Riego Agrícola | agua/riego | pendiente | |
+| water.md | ### Cómo se irriga un campo | agua/riego | pendiente | |
+| water.md | ### Acequias de campo (irrigación interna) | agua/riego | pendiente | |
+| water.md | ### Eficiencia del riego | agua/riego | pendiente | |
+| water.md | ## Molinos de Agua | energia/mecanica | pendiente | |
+| water.md | ## Efectos sobre la Ecología | mundo/suelo, ecologia/vegetacion | pendiente | |
+| water.md | ## Visibilidad para el Jugador | agua/hidrologia | pendiente | |
+| water.md | ### Lo que se ve sin herramientas | agua/hidrologia | pendiente | |
+| water.md | ### Overlay hídrico | interfaz/capas-de-informacion | pendiente | |
+| water.md | ## Relación con Otros Sistemas | agua/hidrologia | pendiente | |
+| water.md | ## Decisiones de Diseño Tomadas | agua/hidrologia, agua/obras-hidraulicas, agua/riego | pendiente | H-16 anulada por D14; H-19 anulada por D12 |
+| water.md | ## Notas de Implementación Futura | descartado (D12) | descartado | contaminación del agua |
+| world-generation.md | ## Concepto Central | mundo/generacion-del-mapa | pendiente | "prácticamente infinito" anulado por D1 |
+| world-generation.md | ## Estructura del Mundo | mundo/generacion-del-mapa | pendiente | |
+| world-generation.md | ### Escala | mundo/generacion-del-mapa | pendiente | 4-8 km (D1, D19) |
+| world-generation.md | ### Punto de inicio garantizado | mundo/generacion-del-mapa, partida/inicio-y-fin | pendiente | |
+| world-generation.md | ## Sistema de Biomas | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | C14 |
+| world-generation.md | ### Biomas del mundo | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | C14 |
+| world-generation.md | ## Simulación Hídrica (integrada en el terreno) | agua/hidrologia | pendiente | |
+| world-generation.md | ## Terraformación | mundo/terraformacion | pendiente | |
+| world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | pendiente | |
+| world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | |
+| world-generation.md | ### Construir terrazas en pendientes | mundo/terraformacion | pendiente | |
+| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | |
+| world-generation.md | ### Canteras de piedra | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | |
+| world-generation.md | ### Depósitos de arcilla | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | |
+| world-generation.md | ### Depósitos metálicos | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | D21 |
+| world-generation.md | ### Ruinas del mundo antiguo | progresion/ruinas, mundo/generacion-del-mapa | pendiente | |
+| zone-system.md | # Sistema de Zonas, Subzonas y Flujos de Producción | produccion/zonas | pendiente | |
+| zone-system.md | ## Concepto Central | produccion/zonas | pendiente | |
+| zone-system.md | ## Jerarquía: Zona → Subzona / Edificio | produccion/zonas, construccion/edificios | pendiente | |
+| zone-system.md | ### Zona | produccion/zonas | pendiente | |
+| zone-system.md | ### Subzona | produccion/zonas | pendiente | |
+| zone-system.md | ### Edificio | construccion/edificios, produccion/zonas | pendiente | |
+| zone-system.md | ## Capacidad de Trabajadores | produccion/zonas, construccion/edificios | pendiente | |
+| zone-system.md | ### Fórmula base | produccion/zonas | pendiente | |
+| zone-system.md | ## Cómo Abre el Jugador el Editor de Zona | produccion/zonas | pendiente | |
+| zone-system.md | ## Funcionalidad Emergente | produccion/zonas | pendiente | |
+| zone-system.md | ### Ejemplo completo: Zona maderera | produccion/zonas | pendiente | |
+| zone-system.md | ## Flujos de Producción y Subproductos | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Principio | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Subproductos y su valor | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Captura de subproductos | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Ejemplo de red: del serrín al compost | produccion/procesos-y-subproductos, mundo/suelo | pendiente | |
+| zone-system.md | ## Escala Física de las Subzonas | produccion/zonas | pendiente | |
+| zone-system.md | ## Capacidad y Eficiencia | produccion/zonas, colonos/trabajo | pendiente | C13 |
+| zone-system.md | ## Flujos de Producción a Diseñar | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Madera | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Piedra y minerales | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Agricultura | agricultura/cultivos | pendiente | |
+| zone-system.md | ### Ganadería | agricultura/ganaderia | pendiente | |
+| zone-system.md | ### Ciclos ecológicos | produccion/procesos-y-subproductos, mundo/suelo | pendiente | |
+| zone-system.md | ## Asignación de Trabajadores | colonos/trabajo | pendiente | |
+| zone-system.md | ### Priorización por atributos | colonos/trabajo | pendiente | |
+| zone-system.md | ### Proceso de asignación automática | colonos/trabajo | pendiente | |
+| zone-system.md | ## Distribución Interna de Trabajadores | colonos/trabajo | pendiente | |
+| zone-system.md | ### Ajuste manual (opcional) | colonos/trabajo | pendiente | |
+| zone-system.md | ## Almacenamiento: Local y Global | logistica/almacenamiento | pendiente | |
+| zone-system.md | ### Almacenamiento local (dentro de la zona) | logistica/almacenamiento | pendiente | |
+| zone-system.md | ### Almacenamiento global (almacenes centrales de la colonia) | logistica/almacenamiento | pendiente | |
+| zone-system.md | ### Flujo típico | logistica/almacenamiento, logistica/transporte | pendiente | |
+| zone-system.md | ## Transportistas | logistica/transporte | pendiente | |
+| zone-system.md | ### Responsabilidades | logistica/transporte | pendiente | |
+| zone-system.md | ### Sin transportistas, el flujo se rompe | logistica/transporte | pendiente | |
+| zone-system.md | ## Prioridades de Producción | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### 1. Prioridad por proceso | produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### 2. Límites de stock | logistica/almacenamiento | pendiente | |
+| lore.md | # THE GRASS | contexto | contexto | |
+| lore.md | ## Biblia del universo y fundamentos de diseño | contexto | contexto | |
+| lore.md | # 1. Concepto general | contexto | contexto | |
+| lore.md | ## 1.1. Premisa | contexto | contexto | resumido en la descripción §1 |
+| lore.md | ## 1.2. Identidad del juego | contexto | contexto | |
+| lore.md | ## 1.3. Principios canónicos | contexto | contexto | resumido en la descripción §1 |
+| lore.md | # 2. Historia del mundo | contexto | contexto | |
+| lore.md | ## 2.1. La Era de la Abundancia | contexto | contexto | |
+| lore.md | ## 2.2. La Gran Alteración | contexto | contexto | |
+| lore.md | ## 2.3. La Fragmentación | contexto | contexto | |
+| lore.md | ## 2.4. La Era de los Refugios | contexto | contexto | |
+| lore.md | ## 2.5. La Larga Ausencia | contexto | contexto | |
+| lore.md | # 3. El mundo actual | contexto | contexto | |
+| lore.md | ## 3.1. Estado general del planeta | contexto | contexto | |
+| lore.md | ## 3.2. Las ruinas de la antigua civilización | contexto | contexto | orienta progresion/ruinas |
+| lore.md | ## 3.3. Presencia humana | contexto | contexto | otros grupos aplazados (D25) |
+| lore.md | # 4. Los protagonistas | contexto | contexto | |
+| lore.md | ## 4.1. Origen | contexto | contexto | |
+| lore.md | ## 4.2. Conocimientos heredados | progresion/tecnologias | pendiente | conocer ≠ fabricar (D21) |
+| lore.md | ## 4.3. Motivación | contexto | contexto | |
+| lore.md | # 5. El territorio inicial: el Valle de las Aguas Dormidas | contexto | contexto | |
+| lore.md | ## 5.1. Descripción | contexto | contexto | |
+| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa | pendiente | estado inicial (D10) |
+| lore.md | ## 5.3. Identidad ambiental | contexto | contexto | |
+| lore.md | # 6. La regeneración ecológica | contexto | contexto | |
+| lore.md | ## 6.1. Principio fundamental | contexto | contexto | pilar 1 |
+| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo | pendiente | |
+| lore.md | ## 6.3. Sucesión ecológica | ecologia/vegetacion | pendiente | |
+| lore.md | ## 6.4. Relaciones ecológicas | ecologia/fauna, ecologia/vegetacion | pendiente | |
+| lore.md | ## 6.5. Intervención humana | ecologia/reforestacion | pendiente | |
+| lore.md | # 7. Desarrollo tecnológico | contexto | contexto | |
+| lore.md | ## 7.1. Filosofía | progresion/investigacion | pendiente | |
+| lore.md | ## 7.2. Etapas tecnológicas | progresion/tecnologias | pendiente | etapas V y VI fuera (D6, D27) |
+| lore.md | ## 7.3. Estética tecnológica | contexto | contexto | art-director |
+| lore.md | # 8. Exploración y arqueología | aplazado (D22) | aplazado | |
+| lore.md | ## 8.1. El mundo desconocido | aplazado (D22) | aplazado | |
+| lore.md | ## 8.2. Descubrimientos tecnológicos | progresion/ruinas | pendiente | libros sí, tecnología funcional no (D20) |
+| lore.md | ## 8.3. Instalaciones científicas | descartado (D20, lore 12.4) | descartado | |
+| lore.md | ## 8.4. Material biológico | aplazado (D22) | aplazado | |
+| lore.md | # 9. Filosofía y conflicto | contexto | contexto | |
+| lore.md | # 11. Dirección artística | contexto | contexto | art-director |
+| lore.md | ## 11.1. Tono | contexto | contexto | |
+| lore.md | ## 11.2. Paisaje | contexto | contexto | |
+| lore.md | ## 11.3. Arquitectura | contexto | contexto | orienta construccion/edificios |
+| lore.md | ## 11.4. Tecnología visual | contexto | contexto | |
+| lore.md | # 12. Principios de diseño para los agentes de desarrollo | contexto | contexto | |
+| lore.md | ## 12.1. Reglas generales | contexto | contexto | pilares.md |
+| lore.md | ## 12.2. Sistemas prioritarios | contexto | contexto | orden para /map-systems |
+| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico | pendiente | se aplican a todos los subsistemas de ecologia/ |
+| lore.md | ## 12.4. Restricciones narrativas | contexto | contexto | |
+| lore.md | # 13. Resumen canónico | contexto | contexto | |
+| lore.md | # 14. Declaración final de diseño | contexto | contexto | |
+
+## Transversal (→ 20-arquitectura, para el technical-director)
+
+Determinismo y semilla; rejilla del terreno compartida (R-01, R-04, R-06); render del terreno y de la vegetación (R-06, R-02); escala de cientos de colonos y pathfinding; formato del guardado; registro de contenido, IDs y esquemas de `data/`; mods (R-07); generación procedural común.
+
+## Preguntas abiertas
+
+- C14: ¿los biomas emergen de la simulación o se asignan en la generación? Se decide en `mundo/generacion-del-mapa` y `ecologia/vegetacion`.
+- C13 y C15: fórmulas de eficiencia y cifras de carencias distintas entre borradores. Se unifican en `colonos/trabajo` y `colonos/nutricion`.

@@ -1,0 +1,8 @@
+# Procesos y subproductos
+
+Catálogo único de procesos de transformación: entradas, salidas, subproductos y su destino, y las prioridades de producción. Nada desaparece.
+
+**Origen en la descripción:** §4 Zonas y producción; pilar 3.
+
+<!-- indice:inicio -->
+<!-- indice:fin -->

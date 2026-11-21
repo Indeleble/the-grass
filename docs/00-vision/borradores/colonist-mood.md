@@ -1,3 +1,8 @@
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - Un ánimo básico entra en el núcleo (decisión del usuario del 2026-11-21), pensado para hacerse más complejo después.
+> - La decoración autónoma es importante: los colonos, según su ánimo y su tiempo libre, actúan por su cuenta (decoran y quizá hacen otras cosas). Va a `colonos/animo`.
+> - Se aplazan (D9): afinidades («Personalidad y Tareas») y eventos sociales.
+
 ## Concepto Central
 
 El estado de ánimo de los colonos no es solo un número en un panel — es **visible en el mundo**. Un colono feliz que decora la entrada de su casa con flores talladas, o uno deprimido que arrastra los pies de camino al trabajo, comunican el estado de la colonia sin que el jugador tenga que abrir ningún menú.

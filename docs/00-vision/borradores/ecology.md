@@ -1,4 +1,10 @@
 
+> **Nota de actualización (2026-11-21).** Borrador de entrada. Donde choca con `docs/00-vision/descripcion-del-juego.md`, manda la descripción. El destino de cada sección está en `docs/10-sistemas/trazabilidad-borradores.md`. En este archivo:
+> - El ecosistema no determina cuánta lluvia cae (D14): el clima es regional; la vegetación solo cambia el microclima local (humedad, temperatura, evaporación y viento a ras de suelo).
+> - «Escala del Mapa y Credibilidad Ecológica» queda resuelta por D1 y D14: mapa local de 4 a 8 km; reforestar cambia el valle, no el clima.
+> - El radio de polinización lo fija la especificación de `ecologia/fauna` (D26).
+> - La fauna no ataca (D29).
+
 ## Concepto Central
 
 La ecología no es un sistema de decoración — es **la mecánica de victoria informal del juego**. El estado del ecosistema determina cuánta lluvia cae, qué recursos son renovables, qué tan saludables están los colonos, cuánto puede crecer la colonia a largo plazo, y — de forma directa — la **esperanza de vida** de la población (ver `medicine.md`).
@@ -380,7 +386,7 @@ Los polinizadores y aves insectívoras solo tienen efecto en cultivos si hay **e
 
 ## Dominio Tecnológico: Ecología
 
-> **Nota:** Este dominio debe añadirse al `tech-catalog.md` como **Dominio 11: Ecología**. Se define aquí porque su contenido depende de la mecánica del presente documento.
+> **Nota:** Este dominio ya está en `tech-catalog.md` como **Dominio 11: Ecología**. Se define aquí porque su contenido depende de la mecánica del presente documento.
 
 
 ## Escala del Mapa y Credibilidad Ecológica
