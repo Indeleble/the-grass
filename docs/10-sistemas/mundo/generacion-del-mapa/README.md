@@ -1,12 +1,12 @@
 # Generación del mapa
 
-Mapa local procedural de 4 a 8 km generado por semilla: relieve, inicio garantizado con terreno llano y un manantial coherente con el relieve, yacimientos, ruinas y la vegetación mínima de arranque. Al empezar, el valle es casi un erial salvo el entorno del manantial.
+Mapa local procedural de 4 a 8 km generado por semilla (4 km en el MVP): un antiguo valle fluvial cruzado por un río que hoy solo lleva un caudal mínimo, con su relieve, el sustrato, los afloramientos de roca, la vegetación inicial y un punto de inicio viable y centrado. Al empezar, el valle es casi un erial salvo las orillas del río.
 
-**Origen en la descripción:** §4 Terreno y agua; §5 (mapa local único, inicio garantizado, estado inicial, inicio configurable); D1, D10, D19.
+**Origen en la descripción:** §1; §4 Terreno y agua; §5 (mapa local único, inicio garantizado, estado inicial, inicio configurable); D1, D10, D19, D37, D38, D39.
 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-21 | 0 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-21 | 0 |
 <!-- indice:fin -->

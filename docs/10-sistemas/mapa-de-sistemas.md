@@ -17,7 +17,7 @@ relacionados:
 - 47 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario).
 - Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 7.
 - Prioridad: MVP 28, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
-- Ninguna especificación escrita todavía.
+- Especificaciones escritas: `mundo/generacion-del-mapa` (borrador, 2026-11-21).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
 
@@ -33,13 +33,13 @@ Las dependencias del bloque hacia fuera se cubren con contratos para que pueda v
 
 ## Sistemas y subsistemas
 
-Estado de la especificación leído de las cabeceras: no existe ningún `especificacion.md`.
+Estado de la especificación leído de las cabeceras.
 
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
 | 1 | partida/tiempo | Base | MVP | sin especificación | — |
 | 2 | produccion/recursos-y-materiales | Base | MVP | sin especificación | — |
-| 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | sin especificación | — (ciclo con hidrología, ver 1) |
+| 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | borrador | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | sin especificación | tiempo |
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | sin especificación | generación, clima, tiempo |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
@@ -126,6 +126,7 @@ Acoplamientos confirmados por el usuario (2026-11-21): generación y agua compar
 7. **Bloque fundacional ↔ obras, clima y tiempo.** Para que el bloque se valide primero (decisión del usuario, 2026-11-21):
    - Terraformación y caminos definen qué cambia en el terreno y piden la ejecución a `construccion/obras` mediante un contrato. Hasta que obras exista, el cambio se aplica directamente en un modo de validación.
    - Hidrología recibe lluvia y evaporación por estación mediante un contrato con clima y tiempo, con valores fijos en `data/` para validar.
+8. **Generación ↔ vegetación.** Generación coloca la vegetación inicial usando la viabilidad de cada especie, que es de vegetación; vegetación lee el terreno generado. Contrato provisional (usuario, 2026-11-21): una lista en `data/` de especies de arranque y dispersas, con condiciones simples de sustrato y distancia al cauce, hasta que vegetación tenga especificación.
 
 ## Cuellos de botella y riesgos
 
