@@ -32,7 +32,7 @@ La generación del mapa crea el valle donde empieza la partida a partir de una s
 
 El generador deja:
 - el relieve: laderas y mesetas en los márgenes, terrazas fluviales, el lecho seco con el cauce actual dentro, meandros abandonados y la llanura aluvial;
-- el sustrato de cada punto: roca, grava y cantos, arena, y limo y arcilla;
+- el sustrato de cada punto, en capa y fondo: roca, grava, arena, limo o arcilla;
 - los afloramientos de roca en colinas y laderas, de donde se pica la piedra;
 - la vegetación inicial: la de arranque junto al inicio y arbustos dispersos en el resto;
 - el punto de inicio.
@@ -63,19 +63,23 @@ Se aplican en este orden.
    - coloca a menos de `distancia_afloramiento_inicio_max_m` un afloramiento de roca, en cualquier orilla.
 4. **Relieve alrededor del esqueleto**, del centro hacia fuera (B: world-generation; lore 5.2). El ruido del relieve nunca modifica las piezas de las reglas 2 y 3:
    - el cauce actual, estrecho y con meandros;
-   - el lecho seco, ancho, plano, de grava y cantos (B: water, "Lechos secos");
-   - la llanura aluvial, de limo y arena, con otros meandros abandonados: depresiones curvas sin salida o con la salida alta, que pueden volver a encharcarse;
+   - el lecho seco, ancho, plano, de grava (B: water, "Lechos secos");
+   - la llanura aluvial, de limo con arena junto al cauce, con otros meandros abandonados: depresiones curvas sin salida o con la salida alta, que pueden volver a encharcarse;
    - de 1 a 3 niveles de terrazas fluviales;
    - las laderas erosionadas, cortadas por ramblas laterales: afluentes secos que bajan al río y llevan agua cuando llueve (elección del usuario, 2026-11-21). Las ramblas se desvían para no cruzar el rellano de inicio;
    - las mesetas y colinas de los márgenes.
-5. **Sustrato** de cada punto, según dónde esté:
-   - lecho y ramblas: grava y cantos;
-   - llanura: limo y arena;
-   - meandros: limo y arcilla;
-   - laderas: suelo pedregoso sobre roca;
-   - mesetas y colinas: roca.
+5. **Sustrato** de cada punto: una capa superficial y un fondo debajo de ella, cada uno de uno de los cinco sustratos del proyecto (roca, grava, arena, limo y arcilla; unificados el 2026-11-21). Según la forma del valle:
 
-   Este subsistema no define el suelo: `mundo/suelo` lo deriva del sustrato.
+   | Forma del valle | Capa | Fondo |
+   |---|---|---|
+   | Lecho seco, cauce y ramblas | grava | grava |
+   | Llanura aluvial | limo (arena junto al cauce) | grava |
+   | Terrazas fluviales | limo | grava |
+   | Meandros abandonados | arcilla | limo |
+   | Laderas | grava | roca |
+   | Mesetas y colinas | roca | roca |
+
+   El fondo es lo que aflora al excavar más hondo que la capa (`mundo/terraformacion`, regla 5). Este subsistema no define el suelo: `mundo/suelo` lo deriva del sustrato.
 6. **Otros afloramientos de roca** en laderas y colinas, de donde se pica la piedra (elección del usuario, 2026-11-21), además del que fija la regla 3.
 7. **Distancia del inicio al centro.** Como el cauce pasa cerca del centro (regla 2) y el inicio está en la primera terraza junto a él (regla 3), el punto de inicio queda a menos de `distancia_inicio_centro_max_m` del centro. La validación de datos al arrancar comprueba que los parámetros lo permiten (ver Casos límite).
 8. **Vegetación inicial.** Cada planta tiene especie, posición y edad. Solo se usan especies que `ecologia/vegetacion` considere viables en ese sitio (D24, D38). La cantidad de cada tipo viene de `data/`.

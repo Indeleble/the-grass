@@ -17,8 +17,8 @@ Los nombres entre comillas invertidas son parámetros de `data/` (ver la especif
 | CA-02 | GIVEN dos semillas distintas WHEN se generan THEN los hashes difieren | Regla 1 | automático |
 | CA-03 | GIVEN 100 semillas WHEN se generan THEN en todas el río entra por un borde, sale por el opuesto y pasa a ≤ `distancia_cauce_centro_max_m` del centro | Regla 2 | automático |
 | CA-04 | GIVEN 100 semillas WHEN se generan THEN cada par de puntos consecutivos del cauce cumple F2 | F2, reglas 2 y 9 | automático |
-| CA-05 | GIVEN un perfil transversal por el punto de inicio WHEN se recorre desde el cauce hacia fuera THEN el sustrato sigue el orden grava → limo y arena → terraza → pedregoso → roca, con `niveles_terraza` escalones en la orilla del inicio | Reglas 3 y 5 | automático |
-| CA-06 | GIVEN un valle generado WHEN se lee el sustrato THEN cada punto tiene exactamente uno de los 5 sustratos | Regla 5 | automático |
+| CA-05 | GIVEN un perfil transversal por el punto de inicio WHEN se recorre desde el cauce hacia fuera THEN la capa sigue el orden grava (lecho) → limo o arena (llanura) → limo (terrazas) → grava (laderas) → roca (mesetas), con `niveles_terraza` escalones en la orilla del inicio | Reglas 4 y 5 | automático |
+| CA-06 | GIVEN un valle generado WHEN se lee el sustrato THEN cada punto tiene una capa y un fondo, cada uno de los 5 sustratos, y el par coincide con la tabla de la regla 5 para su forma del valle | Regla 5 | automático |
 | CA-07 | GIVEN 100 semillas WHEN se generan THEN hay un meandro abandonado conectado al cauce a ≤ `distancia_charca_inicio_max_m` del inicio | Regla 3 | automático |
 | CA-08 | GIVEN 100 semillas WHEN se generan THEN hay un afloramiento de roca a ≤ `distancia_afloramiento_inicio_max_m` del inicio, en cualquier orilla | Regla 3, caso límite de la otra orilla | automático |
 | CA-09 | GIVEN el punto de inicio WHEN se mide THEN la pendiente (F1) dentro de `radio_inicio_llano_m` es < `pendiente_inicio_max_grados` y la distancia al centro es ≤ `distancia_inicio_centro_max_m` | Reglas 3 y 7, F1 | automático |

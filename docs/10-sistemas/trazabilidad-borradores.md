@@ -331,7 +331,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ## Cómo el jugador interactúa con el agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: incluido (regla 10 y reparto proporcional); queda pendiente para obras-hidraulicas |
 | water.md | ### Crecer un foco de agua existente | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: incluido (F4 sombra, F5 recarga); el dique y el canal quedan pendientes para obras-hidraulicas |
 | water.md | ### Encontrar nuevas fuentes de agua | agua/hidrologia, agua/obras-hidraulicas | pendiente | hidrología: exploración aplazada (D22), "la lluvia sube al reforestar" descartado (D14); pozos pendientes para obras-hidraulicas |
-| water.md | ### Redirigir el flujo | agua/obras-hidraulicas, mundo/terraformacion | pendiente | |
+| water.md | ### Redirigir el flujo | agua/obras-hidraulicas, mundo/terraformacion | pendiente | terraformación: incluido (Visión general, regla 3: una zanja actúa de canal); los canales construidos quedan pendientes para obras-hidraulicas |
 | water.md | ### Reducir o consumir el agua | agua/hidrologia, agua/riego | pendiente | hidrología: incluido (regla 10, casos límite); queda pendiente para riego |
 | water.md | ## Fuentes de Agua | agua/hidrologia | incluido | Visión general: río (D37), lluvia y acuífero |
 | water.md | ### Manantiales (fuentes subterráneas) | agua/hidrologia | descartado | D37; su recarga y agotamiento pasan al acuífero (regla 8, F5) |
@@ -351,7 +351,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ## Infraestructura Hídrica | agua/obras-hidraulicas | pendiente | |
 | water.md | ### Canales y Acequias | agua/obras-hidraulicas, interfaz/herramientas-de-trazado | pendiente | |
 | water.md | ### Embalses y Diques | agua/obras-hidraulicas | pendiente | rotura e inundación (D12) |
-| water.md | ### Terrazas | mundo/terraformacion, agua/obras-hidraulicas | pendiente | |
+| water.md | ### Terrazas | mundo/terraformacion, agua/obras-hidraulicas | incluido | terraformación: reglas 9 y 10 (muro de madera o piedra; retención por simulación); no son entidad, así que no queda nada para obras-hidraulicas |
 | water.md | ### Cisternas | agua/obras-hidraulicas | pendiente | |
 | water.md | ### Norias y Shadufs | agua/obras-hidraulicas | pendiente | |
 | water.md | ### Tuberías | agua/obras-hidraulicas | pendiente | |
@@ -374,10 +374,10 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ## Sistema de Biomas | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | C14 resuelta por D38: los biomas no son entidades; generación: descartado; queda pendiente para vegetación |
 | world-generation.md | ### Biomas del mundo | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | D38; generación: descartado; los umbrales de humedad de la tabla quedan para vegetación |
 | world-generation.md | ## Simulación Hídrica (integrada en el terreno) | agua/hidrologia | incluido | Reglas 3 a 9; las "zonas de alta infiltración" salen del sustrato (F2); "lluvia según cobertura" descartado (D14) |
-| world-generation.md | ## Terraformación | mundo/terraformacion | pendiente | |
-| world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | pendiente | |
-| world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | |
-| world-generation.md | ### Construir terrazas en pendientes | mundo/terraformacion | pendiente | |
+| world-generation.md | ## Terraformación | mundo/terraformacion | incluido | Visión general; reglas 1, 2, 9 y 12; requisitos de interfaz |
+| world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | incluido | Regla 1 (allanar); F3; el efecto sobre el agua en hidrología (regla 13) |
+| world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | terraformación: incluido (la zanja, regla 1); coste en herramientas aplazado a produccion/herramientas; bifurcaciones y compuertas pendientes para obras-hidraulicas; ribera, para vegetación |
+| world-generation.md | ### Construir terrazas en pendientes | mundo/terraformacion | incluido | Reglas 1, 9 y 10; Fantasía. Terraza como entidad: descartado por el usuario (2026-11-21); humedad y microclima por simulación |
 | world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | pendiente | C-6; sin carbón mineral (D35); generación: incluido (reglas 3, 5 y 6) |
 | world-generation.md | ### Canteras de piedra | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como afloramientos (reglas 3 y 6); cómo se agota, para recolección |
 | world-generation.md | ### Depósitos de arcilla | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como sustrato de los meandros (regla 5) |
