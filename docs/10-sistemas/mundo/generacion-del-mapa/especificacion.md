@@ -196,7 +196,7 @@ Las distancias de las reglas 2, 3 y 7 son límites directos, sin fórmula: se mi
 | ecologia/vegetacion | Fuerte para la regla 8 | Viabilidad de cada especie según sustrato, distancia al cauce y humedad | **Contrato provisional:** una lista en `data/` de especies de arranque y dispersas, con condiciones simples de sustrato y distancia al cauce |
 | partida/inicio-y-fin | Débil | Semilla y tamaño | Para validar, la semilla se pasa directamente (por ejemplo, desde SimCli) |
 
-**Dependen de generación:** agua/hidrologia, mundo/suelo, ecologia/vegetacion, mundo/terraformacion, logistica/caminos, produccion/zonas, construccion/obras, produccion/recoleccion, partida/inicio-y-fin, interfaz/camara-y-controles (límites del mapa) y, en el futuro, progresion/ruinas. Ninguno tiene especificación todavía. Cuando la tengan, cada uno tendrá que nombrar a generación en sus dependencias.
+**Dependen de generación:** agua/hidrologia, mundo/suelo, ecologia/vegetacion, mundo/terraformacion, logistica/caminos, produccion/zonas, construccion/obras, produccion/recoleccion, partida/inicio-y-fin, interfaz/camara-y-controles (límites del mapa) y, en el futuro, progresion/ruinas. Hidrología, terraformación, caminos y cámara y controles ya tienen especificación y nombran a generación en sus dependencias; los demás tendrán que nombrarla cuando la tengan.
 
 ## Parámetros (van a data/)
 
