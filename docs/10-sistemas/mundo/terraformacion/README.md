@@ -9,4 +9,5 @@ Allanar, excavar, elevar, terrazas y muros verticales, hechos por los colonos. E
 |---|---|---|---|
 | [Especificación](especificacion.md) | borrador | 2026-11-22 | 0 |
 | [Pruebas](pruebas.md) | borrador | 2026-11-21 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-22 | 0 |
 <!-- indice:fin -->

@@ -53,3 +53,11 @@ Por la segunda revisión de `interfaz/herramientas-de-trazado` (ver su `revision
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: ccc92f226a9f8203ff3801eadf852f20ea8d26b9
 - docs/10-sistemas/logistica/caminos/pruebas.md: aded289032119d73bb0776222ffd1e6ee4437e25
+
+## Cambios sin revisión — 2026-11-22 (segunda tanda)
+Por la tercera revisión de `interfaz/herramientas-de-trazado` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 12: sin "respetar caminos", la obra borra la parte del camino que pisa su huella (`mundo/terraformacion`, regla 8); un nodo suelto es solo el que deja así una obra, se marca hasta que se reúne o se borra.
+- Pendiente: la versión revisada en la primera revisión, más estas dos tandas de cambios, necesita un `/design-review` completo e independiente en una sesión nueva (decisión del usuario, 2026-11-22).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/logistica/caminos/especificacion.md: bcba6df3774920914eba6b069823f64c54f508c9
+- docs/10-sistemas/logistica/caminos/pruebas.md: aded289032119d73bb0776222ffd1e6ee4437e25

@@ -5,7 +5,7 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 24 |
+| borrador | 25 |
 | en-revision | 0 |
 | aprobado | 1 |
 | Preguntas abiertas | 13 |
@@ -92,7 +92,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas. Tampoco se cuentan las menciones en `revisiones.md` y `pruebas.md`, ni la repetición de cada pregunta en "Preguntas abiertas".
 7. **Mapa de sistemas**: corregida en esta pasada la columna "Estado" de cámara y controles y de herramientas de trazado (aprobado por el usuario, 2026-11-22).
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
-9. **Revisiones**: los `revisiones.md` de caminos, herramientas de trazado y cámara y controles se cuentan en el recuento general. Las tres especificaciones (y terraformación, cambiada por la revisión de herramientas) necesitan una nueva revisión independiente tras haberse revisado en la misma sesión.
+9. **Revisiones**: los `revisiones.md` de caminos, terraformación, herramientas de trazado y cámara y controles se cuentan en el recuento general. Cámara y controles y herramientas de trazado tuvieron su tercera revisión independiente (2026-11-22) y se revisaron en la misma sesión: queda una verificación acotada. Caminos y terraformación tienen cambios sin revisión y necesitan un `/design-review` completo en una sesión nueva.
 10. **Generación del mapa**: su lista "Dependen de generación" decía que ninguno tenía especificación; corregida en esta pasada (aprobado por el usuario, 2026-11-22).
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
