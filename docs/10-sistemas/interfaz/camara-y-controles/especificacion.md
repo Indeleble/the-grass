@@ -51,20 +51,20 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
 
 **A. Cámara**
 
-1. **Estado de la cámara.** Cuatro valores independientes (órbita libre):
-   - el **pivote**, un punto del suelo visible: el terreno o, donde hay agua visible (al menos `profundidad_visible_min_m` de hidrología), su superficie. El jugador fija su posición horizontal; su altura se deriva del suelo en cada momento;
+1. **Estado de la cámara.** Cuatro valores (órbita libre):
+   - el **pivote**, el punto del suelo visible en el centro de la vista (donde el eje de la cámara corta el suelo): el terreno o, donde hay agua visible (al menos `profundidad_visible_min_m` de hidrología), su superficie. Su posición horizontal cambia al desplazar; su altura se deriva del suelo en cada momento, suavizada;
    - la **distancia** al pivote;
    - la **rotación** alrededor de la vertical (0° = norte arriba; crece en el sentido de las agujas del reloj vista desde arriba);
    - la **inclinación**, de casi horizontal a cenital.
 
-   Cada valor tiene un **valor deseado**, el que fija el jugador con sus controles, y un **valor efectivo**, el que se ve. Son iguales salvo cuando un límite de la regla 5 obliga a corregir la vista. Cambiar un valor deseado no cambia los otros tres.
+   Cada valor tiene un **valor deseado**, el que fija el jugador con sus controles, y un **valor efectivo**, el que se ve. Son iguales salvo cuando un límite de la regla 5 obliga a corregir la vista. Cada control cambia los valores que su regla declara: las teclas cambian uno solo; la órbita y el zoom alrededor del cursor (reglas 3 y 4) cambian además el pivote y la distancia, porque mantienen fijo en la pantalla el punto agarrado (revisión del 2026-11-22).
 2. **Desplazar.** Mueve el pivote en horizontal.
    - Con el teclado (W, A, S, D o las flechas), en la dirección de la rotación (W hacia donde mira la cámara en planta), con la velocidad de F1. Dos direcciones a la vez forman una diagonal de la misma velocidad; dos teclas de la misma dirección (W y ↑) no suman, y dos opuestas se anulan.
    - Arrastrar con el botón derecho "agarra" el suelo: el punto que estaba bajo el cursor se queda bajo el cursor (elección del usuario, 2026-11-22). El arrastre se mide sobre un plano horizontal a la altura del punto agarrado. Si el cursor queda por encima del horizonte de ese plano o en un ángulo rasante (regla 10), el pivote deja de moverse hasta que vuelva. Si el arrastre empieza sin punto bajo el cursor (cielo o fuera del mapa), no desplaza.
    - Un movimiento del ratón con el botón pulsado menor que `umbral_arrastre_px` es un clic; igual o mayor, es un arrastre. Un clic derecho sigue siendo "volver".
    - Llevar el cursor al borde de la pantalla (a `margen_borde_px` o menos) desplaza la cámara solo si el jugador activa esa opción; por defecto está desactivada (elección del usuario, 2026-11-22).
 3. **Orbitar.**
-   - Arrastrar con el botón central rota (movimiento horizontal) e inclina (movimiento vertical) alrededor del punto del suelo donde empezó el arrastre, y ese punto pasa a ser el pivote, con la distancia que hay de la cámara a él (elección del usuario, 2026-11-22). La cámara no salta al empezar.
+   - Arrastrar con el botón central rota (movimiento horizontal) e inclina (movimiento vertical) alrededor del punto P del suelo donde empezó el arrastre (elección del usuario, 2026-11-22). Es un giro rígido de la cámara alrededor de P: P se queda bajo el mismo píxel, la cámara no salta, y el pivote (el centro de la vista) y la distancia se recalculan. Mientras se orbita, la marca se dibuja en P. Si el giro dejara el pivote fuera del mapa, se recorta al borde.
    - Si el arrastre empieza sin punto bajo el cursor (cielo, fuera del mapa o ángulo rasante), se orbita alrededor del pivote actual.
    - Mientras se sigue algo (regla 8), se orbita siempre alrededor de lo seguido.
    - Con el teclado, Q y E rotan y R y F inclinan, alrededor del pivote.
@@ -78,9 +78,11 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
    - El pivote nunca sale del mapa (`tamano_mapa_m`, de `mundo/generacion-del-mapa`).
    - La cámara nunca queda a menos de `altura_min_sobre_suelo_m` sobre el terreno o sobre la superficie del agua que tiene debajo, ni bajo el agua.
    - El terreno no se interpone entre la cámara y el pivote.
-   - **Corrección** (elección del usuario, 2026-11-22). Si los valores deseados incumplen uno de estos límites, la cámara corrige primero la inclinación efectiva: la sube hasta cumplirlos (F5). Si ni a 90° basta, acerca la distancia efectiva, nunca por debajo de `distancia_min_m`. La corrección es suave (`tiempo_suavizado_s`), nunca un salto.
-   - **Vuelta.** Cuando el límite deja de actuar, la inclinación y la distancia efectivas vuelven suavemente a las deseadas, en `tiempo_suavizado_s`. Para no oscilar al rodear una loma, no vuelven mientras la vista libre no tenga un margen de `histeresis_vista_m`.
-   - F1 usa la distancia efectiva, y el zoom parte de la distancia efectiva.
+   - A gran distancia, la inclinación efectiva no baja de la de F7, para que la vista lejana muestre el valle y no solo el horizonte (revisión del 2026-11-22).
+   - **Corrección** (elección del usuario, 2026-11-22; revisión del 2026-11-22). Si los valores deseados incumplen uno de estos límites, la cámara corrige primero la inclinación efectiva: la sube hasta cumplirlos (F5, F7). Si ni a 90° basta, acerca la distancia efectiva, nunca por debajo de `distancia_min_m`. Los límites son duros: la cámara nunca queda bajo el suelo, bajo el agua ni por debajo de `altura_min_sobre_suelo_m`, ni un solo fotograma, así que la corrección actúa en el mismo fotograma en que hace falta.
+   - **Vuelta.** Cuando el límite deja de actuar, la inclinación y la distancia efectivas vuelven a las deseadas con un movimiento suave, sin rebote, que termina en `tiempo_suavizado_s` y es igual con cualquier tasa de fotogramas. Para no oscilar al rodear una loma, no vuelven mientras la línea de vista a la inclinación deseada no pase al menos `histeresis_vista_m` por encima del terreno.
+   - Mientras un límite actúa, un indicador discreto dice "vista limitada por el suelo".
+   - F1 usa la distancia efectiva. El zoom y los controles de inclinación (R, F, arrastre central) parten de los valores efectivos, así que no hay zona muerta.
 6. **Inicio y carga.**
    - Al empezar una partida, el pivote está en el punto de inicio (`mundo/generacion-del-mapa`, requisitos de interfaz), con `distancia_inicial_m`, `inclinacion_inicial_grados` y `rotacion_inicial_grados`.
    - Al cargar una partida, la cámara vuelve a la posición guardada: los cuatro valores deseados (elección del usuario, 2026-11-22). Si alguno queda fuera de sus límites, se recorta a ellos (regla 5).
@@ -89,7 +91,8 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
    - La cámara vuela al punto conservando la rotación, la inclinación y la distancia deseadas. El vuelo es breve y su duración crece con el recorrido (F6).
    - Si el jugador mueve la cámara durante el vuelo (desplazar, orbitar, rotar, inclinar o hacer zoom, con ratón o teclado), el vuelo se interrumpe donde está.
 8. **Seguir** (elección del usuario, 2026-11-22).
-   - Con un colono o un animal seleccionado, la acción "seguir" (G) hace que el pivote lo acompañe. Volver a pulsar G deja de seguir.
+   - Con un colono o un animal seleccionado, la acción "seguir" (G) hace que el pivote lo acompañe. Si mientras se sigue a uno se selecciona otro y se pulsa G, se pasa a seguir al nuevo (revisión del 2026-11-22).
+   - La acción "dejar de seguir" (G, o el botón del indicador) es del contexto Cámara y actúa siempre que se esté siguiendo, aunque no haya nada seleccionado o haya una herramienta activa.
    - Mientras se sigue, orbitar y hacer zoom actúan alrededor de lo seguido, sin usar el cursor (reglas 3 y 4).
    - Desplazar la cámara (teclado o arrastre derecho), dejar de seguir, que llegue una petición de llevar la vista o que lo seguido desaparezca terminan el seguimiento.
    - Seleccionar otra cosa o "volver" sueltan la selección, pero no terminan el seguimiento: el indicador "Siguiendo a …" sigue a la vista.
@@ -121,40 +124,58 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
       | 2 | Cámara |
       | 3 | Selección (solo sin herramienta); Herramientas (común) y Terreno, o Herramientas (común) sola con la herramienta de caminos |
       | 4 | La subherramienta activa: Trazar, Editar o Sendero; nivelar, excavar, rellenar, plano inclinado, terraza o muro |
-      | Exclusivo | Campo de texto |
+      | Exclusivo | Campo de texto; diálogo o panel modal |
 
     - Los contextos activos a la vez forman un **perfil**, y los perfiles se declaran en `data/`: sin herramienta (Global, Cámara, Selección); herramienta de caminos (Global, Cámara, Herramientas, una subherramienta de caminos); herramienta de terreno (Global, Cámara, Herramientas, Terreno, una subherramienta de terreno); campo de texto (solo él).
-    - Con un campo de texto activo, solo actúan las teclas del campo (Intro, Esc, Tab). Esc no pasa a "volver".
-    - Si no, una entrada busca su acción del nivel más alto al más bajo, y la primera que la tiene y puede actuar se la queda. Así una acción de un nivel superior **tapa** a la de uno inferior con la misma entrada.
+    - Con un campo de texto activo, solo actúan las teclas del campo (Intro, Esc, Tab). Esc no pasa a "volver". Un clic fuera del campo solo le quita el foco (aplica el valor si es válido) y no hace nada más.
+    - Con un diálogo o un panel modal abierto (diálogos de las herramientas, ayuda de controles), solo actúan los suyos: Intro acepta, Esc o clic derecho cierra o cancela, y un clic fuera no hace nada. La cámara no se mueve.
+    - Si no, una entrada busca su acción del nivel de mayor número al de menor (del 4 al 1), y la primera que la tiene y puede actuar se la queda. Así una acción de un nivel superior **tapa** a la de uno inferior con la misma entrada.
+    - Dentro de un nivel y un perfil, cada asignación es de una sola acción. Cuando un mismo gesto hace cosas distintas según lo que hay bajo el cursor, es una sola acción que decide por dentro (por ejemplo, "clic en Editar": seleccionar, o añadir un nodo sobre un tramo del camino ya seleccionado).
+    - Una misma acción puede estar en varios contextos (por ejemplo, "volver"): cada uno resuelve su parte con su condición, y no cuenta como conflicto.
     - Una acción puede tener una **condición** (por ejemplo, "plano con problemas"). Si no se cumple, la búsqueda sigue hacia abajo. Así Tab lleva al siguiente problema del plano cuando lo hay y, si no, al siguiente aviso.
-    - **"Volver"** (Esc o clic derecho) es una sola acción que cada nivel resuelve con su condición, del más alto al más bajo: la cadena de la herramienta (`interfaz/herramientas-de-trazado`, regla 2) y, en Global, soltar la selección y cerrar la ficha.
-    - **Identidad de una asignación:** la entrada (tecla o botón), los modificadores exactos (Ctrl, Mayús, Alt) y el gesto (pulsar, mantener, clic, doble clic o arrastre). R y Ctrl+R son asignaciones distintas; con Ctrl o Mayús pulsado, la rueda no hace zoom. Un clic derecho y un arrastre derecho también son distintos.
-    - **Mantener** una tecla (por ejemplo, Alt para suspender el imán) es un estado y no un modificador: los clics de la herramienta actúan igual con ella pulsada.
+    - **"Volver"** (Esc o clic derecho) es una sola acción que cada nivel resuelve con su condición, del 4 al 1: primero cierra un diálogo o panel abierto; después, la cadena de la herramienta (`interfaz/herramientas-de-trazado`, regla 2b: la subherramienta suelta lo seleccionado, y Herramientas cancela el gesto, deshace puntos y sale); y, en Global, suelta la selección y cierra la ficha. Sin nada de eso, no hace nada; el menú del juego llegará con `partida/opciones-y-mods` (revisión del 2026-11-22).
+    - **Identidad de una asignación:** la entrada (tecla, botón o rueda), los modificadores exactos (Ctrl y Mayús) y el gesto. R y Ctrl+R son asignaciones distintas; con Ctrl o Mayús pulsado, la rueda no hace zoom. Las teclas de movimiento (W A S D, flechas, Q E R F) ignoran los modificadores, para poder moverse mientras se ajusta algo.
+    - **Gestos** (revisión del 2026-11-22):
+
+      | Gesto | Cuándo ocurre |
+      |---|---|
+      | Pulsar | Al bajar la tecla, sin repetición |
+      | Mantener | Estado mientras la tecla está pulsada; termina al soltarla o al perder el foco la ventana |
+      | Clic | Al soltar el botón, si desde la pulsación el cursor nunca se movió `umbral_arrastre_px` o más |
+      | Arrastre | Desde que el cursor llega a `umbral_arrastre_px`; empieza en el punto de la pulsación y ya no vuelve a ser clic |
+      | Doble clic | Segunda pulsación antes de `intervalo_doble_clic_s` y a menos de `umbral_arrastre_px` de la primera; el primer clic ya actuó como clic |
+      | Rueda | Cada paso, también fraccionario |
+
+      Los modificadores se leen al pulsar. Si el perfil no tiene acción para un doble clic, cuenta como un clic más; si no la tiene para un arrastre del botón izquierdo, al soltar cuenta como un clic en el punto de la pulsación. Un gesto de ratón a la vez: un botón nuevo durante un arrastre no hace nada.
+    - **Alt** no es un modificador: mantenerlo (suspender el imán) es un estado, y los clics actúan igual con él pulsado.
 16. **Asignación por defecto en `data/`.** Se valida al arrancar:
     - cada acción tiene al menos una asignación o un botón en pantalla;
     - en un mismo perfil no hay dos acciones del mismo nivel con la misma asignación. Que una acción tape a otra de un nivel inferior está permitido (regla 15).
 
-    Si la asignación base falla, el juego no arranca y dice qué acción y qué asignación fallan. Si falla la de un mod, sus acciones en conflicto se quedan sin tecla, el juego lo avisa al arrancar y lo anota en el registro de mods (elección del usuario, 2026-11-22). Un mod declara el contexto de cada acción dentro de los perfiles existentes.
+    Si la asignación base falla, el juego no arranca y dice qué acción y qué asignación fallan. Si falla la de un mod, sus acciones en conflicto se quedan sin tecla, el juego lo avisa al arrancar y lo anota en el registro de mods (elección del usuario, 2026-11-22). Una acción de un mod tampoco puede tapar una tecla de la base en otro nivel: se queda sin tecla y se avisa igual (revisión del 2026-11-22). Entre dos mods en conflicto, los dos se quedan sin esa tecla. Un mod declara el contexto de cada acción dentro de los perfiles existentes.
 17. **Sin reasignación en el MVP** (elección del usuario, 2026-11-22). El jugador usa la asignación por defecto. La reasignación llegará con `partida/opciones-y-mods`. Las acciones se resuelven por su nombre en cada entrada, así que un cambio de asignación actuaría desde la entrada siguiente.
 18. **Alternativas a mantener pulsado y a arrastrar** (accesibilidad; `interfaz/herramientas-de-trazado`, regla 2): el primer clic empieza y el segundo termina (trazo libre, rectángulo, mover un nodo). Orbitar y desplazar tienen teclas propias. Suspender el imán (mantener) tiene la alternativa de alternar el imán.
 19. **Asignación por defecto propuesta.** La tabla completa va en Parámetros (→ `data/`). Resumen:
 
     | Contexto (nivel) | Teclas |
     |---|---|
-    | Global (1) | Espacio: pausa · 1 2 3: velocidades (las define `partida/tiempo`) · C: herramienta de caminos · T: herramienta de terreno · L: capas · Tab: llevar la vista al siguiente aviso · B: norte arriba · F12: ayuda de controles · Esc o clic derecho: volver (soltar la selección y cerrar la ficha) |
-    | Cámara (2) | W A S D o flechas: desplazar · arrastre derecho: desplazar · Q E: rotar · R F: inclinar · arrastre central: orbitar · rueda, + − (y las del teclado numérico): zoom |
-    | Selección (3) | clic: seleccionar y recorrer lo superpuesto · G: seguir o dejar de seguir · Supr: cancelar el encargo o el camino seleccionado |
-    | Herramientas, común (3) | clic: colocar punto · doble clic o Intro: terminar trazo (el segundo clic del doble clic no coloca otro punto) · Ctrl+Intro: confirmar · Ctrl+Supr: descartar · Ctrl+Z / Ctrl+Y: deshacer / rehacer paso · Ctrl+Mayús+Z: cancelar el último plano confirmado · F1–F6: elegir la subherramienta n de la herramienta activa · I: alternar imán · Alt (mantener): suspender imán · P: cuentagotas (Mayús+P: superficie del agua) · N: escribir altura · AvPág RePág: subir y bajar un paso · Ctrl+rueda o Ctrl+AvPág/RePág: ancho · O: forma · U: borde · Tab (con problemas): siguiente problema · Esc o clic derecho: volver (cadena de la herramienta) |
-    | Terreno (3) | Ctrl+R: respetar caminos · Ins: colocar acopio |
-    | Trazar (4) | M: modo en planta · X: curva de tres puntos · H: modo en alzado · Mayús+rueda o Mayús+AvPág/RePág: límite de pendiente · V: cambiar el tipo del cruce bajo el cursor |
-    | Editar (4) | arrastrar o M: mover nodo · clic sobre un tramo: añadir nodo · Supr: borrar nodo · Mayús+Supr: borrar segmento · K: dividir · M y clic sobre otro nodo suelto: reunir · V: cambiar el tipo del cruce seleccionado |
+    | Global (1) | Espacio: pausa · 1 2 3: velocidades (las define `partida/tiempo`) · C: herramienta de caminos · T: herramienta de terreno · L: capas · Tab y Mayús+Tab: llevar la vista al siguiente aviso de la colonia · B: norte arriba · F12: ayuda de controles · Esc o clic derecho: volver (soltar la selección y cerrar la ficha) |
+    | Cámara (2) | W A S D o flechas: desplazar · arrastre derecho: desplazar · Q E: rotar · R F: inclinar · arrastre central: orbitar · rueda, + − (y las del teclado numérico): zoom · G (siguiendo): dejar de seguir |
+    | Selección (3) | clic: seleccionar y recorrer lo superpuesto · G (colono o animal seleccionado): seguir · Supr (encargo o camino sin terminar seleccionado): abrir el diálogo de cancelarlo |
+    | Herramientas, común (3) | clic (subherramienta de dibujo): colocar punto · doble clic o Intro: terminar trazo (el segundo clic del doble clic no coloca otro punto) · Ctrl+Intro: confirmar · Ctrl+Supr: descartar · Ctrl+Z / Ctrl+Y: deshacer / rehacer paso · Ctrl+Mayús+Z: cancelar el último plano confirmado (con diálogo) · F1–F6: elegir la subherramienta n de la herramienta activa · P: cuentagotas (Mayús+P: superficie del agua) · N: escribir altura · AvPág RePág: subir y bajar un paso · Ctrl+rueda o Ctrl+AvPág/RePág: ancho · Tab (plano con problemas o avisos): siguiente problema y, si no hay, siguiente aviso del plano · Esc o clic derecho: volver (regla 2b de herramientas) |
+    | Terreno (3) | Ctrl+R: respetar caminos · Ins: colocar acopio · O: forma · U: borde · Ctrl+clic (encargo bajo el cursor): seleccionar encargo y abrir su ficha |
+    | Trazar (4) | M: modo en planta · X: curva de tres puntos · H: modo en alzado · Mayús+rueda o Mayús+AvPág/RePág: límite de pendiente · V: cambiar el tipo del cruce bajo el cursor · I: alternar imán · Alt (mantener): suspender imán · Ctrl+clic (nodo del plano bajo el cursor): seleccionar nodo · arrastre izquierdo: trazo libre (en modo libre) · Esc o clic derecho: volver (soltar lo seleccionado) |
+    | Editar (4) | clic: clic en Editar (seleccionar; sobre un tramo del camino seleccionado, añadir nodo) · arrastre o M: mover nodo (soltarlo sobre otro nodo suelto lo reúne) · Supr: borrar nodo · Mayús+Supr: borrar segmento · K: dividir · V: cambiar el tipo del cruce seleccionado · Esc o clic derecho: volver (soltar lo seleccionado) |
+    | Subherramientas de terreno (4) | arrastre izquierdo: rectángulo (en modo área) |
     | Sendero (4) | clic: marcar punto de sendero |
     | Campo de texto (exclusivo) | Intro: aplicar · Esc: revertir · Tab: siguiente campo |
 
     "Elegir la subherramienta n" es una sola acción con un número: F1 es Trazar con la herramienta de caminos y nivelar con la de terreno.
 20. **Distribuciones de teclado** (elección del usuario, 2026-11-22).
     - Las teclas de movimiento (W A S D, Q E R F) se asignan por su posición física, para que caigan en el mismo sitio en QWERTY, AZERTY u otras.
-    - Las demás (C, T, L, G, I, P, N, M, X, H, K, O, U, V, B y las combinaciones con Ctrl) se asignan por su letra, para que el nombre se pueda recordar: Ctrl+Z es Z en cualquier distribución.
+    - Las demás letras (C, T, L, G, I, P, N, M, X, H, K, O, U, V, B y las combinaciones con Ctrl) se asignan por su letra, para que el nombre se pueda recordar: Ctrl+Z es Z en cualquier distribución.
+    - Los dígitos, + y −, las teclas F, Intro, Supr, Ins, Tab, AvPág y RePág se asignan por su posición física, sin contar el Mayús que algunas distribuciones necesitan para escribirlas.
+    - El MVP garantiza QWERTY, AZERTY y QWERTZ: la validación de arranque comprueba que en ellas no coinciden una tecla por posición y otra por letra. Otras distribuciones (Dvorak, Colemak) funcionan sin garantía; si coinciden, gana la asignada por posición (revisión del 2026-11-22).
     - La ayuda de controles y las indicaciones de los controles muestran el nombre de la tecla en la distribución del jugador.
 
 ### Estados y transiciones
@@ -169,7 +190,10 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
 | Siguiendo | Orbitando lo seguido | Empieza un arrastre con el botón central |
 | Orbitando lo seguido | Siguiendo | Se suelta el botón, o la ventana pierde el foco |
 | Siguiendo | Arrastrando | Empieza un arrastre con el botón derecho (termina el seguimiento) |
-| Siguiendo | Libre | Desplazar con el teclado, "seguir" otra vez, o lo seguido desaparece |
+| Siguiendo | Libre | Desplazar con el teclado, "dejar de seguir", o lo seguido desaparece |
+| Siguiendo | Siguiendo | "Seguir" con otro colono o animal seleccionado: pasa a seguir al nuevo |
+| Orbitando lo seguido | Libre | Lo seguido desaparece (termina también la órbita) |
+| Orbitando lo seguido | Orbitando lo seguido | Llega una petición de llevar la vista: se ignora mientras dura el arrastre |
 | Libre o Siguiendo | En vuelo | Otro sistema pide llevar la vista a un punto (termina el seguimiento) |
 | En vuelo | En vuelo | Llega otra petición: el vuelo cambia de destino desde donde está |
 | En vuelo | Libre | Termina el vuelo |
@@ -228,7 +252,7 @@ La fórmula distancia_deseada' se define como:
 | distancia_min_m | float | ver Parámetros | m | data/ | Límite inferior de la distancia |
 | distancia_max_m | float | ver F4 | m | calculado | Límite superior de la distancia |
 
-**Rango de salida:** de `distancia_min_m` a `distancia_max_m`. Con 1,25, ir de 5 a 6369 m son 32 pasos de rueda. El valor 1 dejaría el zoom sin efecto; por eso el mínimo del rango es 1,05. Tras un recorte el zoom no es reversible (6 → 5 → 6,25), y es aceptable.
+**Rango de salida:** de `distancia_min_m` a `distancia_max_m`. Con 1,25, ir de 5 a 6369 m son 33 pasos de rueda (el último, recortado). El valor 1 dejaría el zoom sin efecto; por eso el mínimo del rango es 1,05. Tras un recorte el zoom no es reversible (6 → 5 → 6,25), y es aceptable.
 **Ejemplo:** a 100 m, un paso hacia dentro deja la cámara a 80 m y uno hacia fuera a 125 m.
 
 ### F3. Metros por píxel en un punto
@@ -252,17 +276,18 @@ Es geometría de una cámara en perspectiva (constante universal). Da la escala 
 
 La fórmula distancia_max_m se define como:
 
-`distancia_max_m = margen_vista_completa × tamano_mapa_m × √2 / (2 × tan(campo_vision_min_grados / 2))`
+`distancia_max_m = min(distancia_max_tope_m, margen_vista_completa × tamano_mapa_m × √2 / (2 × tan(campo_vision_min_grados / 2)))`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | margen_vista_completa | float | 1–1,2 | — | data/ | Holgura para ver el borde del mapa alrededor del valle |
 | tamano_mapa_m | float | 4000–8000 | m | data/ (generación) | Lado del mapa |
-| campo_vision_min_grados | float | 30–90 | ° | calculado | El menor de los campos de visión vertical y horizontal de la vista |
+| campo_vision_min_grados | float | > 0 | ° | calculado | El menor de los campos de visión vertical y horizontal de la vista (con una ventana estrecha, el horizontal) |
+| distancia_max_tope_m | float | ver Parámetros | m | data/ | Tope absoluto, para ventanas estrechas o campos de visión pequeños |
 
-`√2` es la diagonal del cuadrado (constante universal): así el valle entero cabe en la vista cenital con cualquier rotación (elección del usuario, 2026-11-22).
-**Rango de salida:** con 50° en vertical, 16:9 y margen 1,05: 6369 m para 4 km y 12 738 m para 8 km. Con 30°: 11 084 m para 4 km. El coste de render a esa distancia es del spike R-06.
+`√2` es la diagonal del cuadrado (constante universal): así el valle entero cabe en la vista cenital con cualquier rotación (elección del usuario, 2026-11-22). Al cambiar el tamaño de la ventana, el recorte actúa sobre la distancia efectiva; la deseada y la guardada no cambian.
+**Rango de salida:** de `distancia_min_m` a `distancia_max_tope_m`. Con 50° en vertical, 16:9 y margen 1,05: 6369 m para 4 km y 12 738 m para 8 km. Con 30°: 11 084 m para 4 km; con 90°, 2970 m. Con 30° y una ventana vertical 9:16, unos 19 700 m: lo recorta el tope. El coste de render a esa distancia es del spike R-06; lo que se dibuja llega hasta `distancia_vision_m`.
 **Ejemplo:** mapa de 4000 m, 50°, 1,05: 6369 m.
 
 ### F5. Inclinación efectiva mínima sobre suelo llano
@@ -298,6 +323,22 @@ La fórmula t_vuelo se define como:
 **Rango de salida:** de 0,3 s a 1,0 s. Un recorrido de 0 m dura `duracion_vuelo_min_s`.
 **Ejemplo:** 1000 m con 0,3, 1,0 y 2000 m: 0,65 s.
 
+### F7. Inclinación mínima a distancia
+
+La fórmula se define como:
+
+`inclinacion_min_distancia = inclinacion_min_grados + (inclinacion_min_lejos_grados − inclinacion_min_grados) × clamp((distancia_efectiva − distancia_inclinacion_ref_m) / (distancia_max_m − distancia_inclinacion_ref_m), 0, 1)`
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|----------|------|-------|--------|--------|-------------|
+| inclinacion_min_lejos_grados | float | ≥ `inclinacion_min_grados`; ≤ 90 | ° | data/ | Inclinación mínima a `distancia_max_m` |
+| distancia_inclinacion_ref_m | float | < `distancia_max_m` | m | data/ | Distancia a partir de la cual la inclinación mínima empieza a crecer |
+| distancia_efectiva | float | ≥ `distancia_min_m` | m | calculado | Distancia actual al pivote |
+
+**Rango de salida:** de `inclinacion_min_grados` a `inclinacion_min_lejos_grados`. Lejos, la vista no puede quedar casi horizontal: se ve el valle y no solo el horizonte, y el coste de render queda acotado (revisión del 2026-11-22). Valores provisionales hasta el spike R-06.
+**Ejemplo:** con 5°, 30°, 1000 m y 6369 m: a 1000 m, 5°; a 3685 m, 17,5°; a 6369 m, 30°.
+
 Rotar e inclinar con el teclado y orbitar arrastrando son velocidades simples (grados por segundo o por píxel): van como parámetros, sin fórmula propia.
 
 ## Casos límite
@@ -307,9 +348,10 @@ Rotar e inclinar con el teclado y orbitar arrastrando son velocidades simples (g
 - **Si el pivote llega al borde del mapa:** se detiene en el borde; si el movimiento es diagonal, sigue deslizando por el borde en el otro eje. La cámara puede seguir rotando e inclinándose para mirar hacia fuera, donde se ve el entorno del mapa, pero no se puede trazar ni seleccionar fuera.
 - **Si la distancia deseada y la inclinación deseada dejarían la cámara bajo la altura mínima** (por ejemplo, 5 m y 5°): la inclinación efectiva sube a la de F5 (17,5°); al alejarse, vuelve a la deseada (regla 5).
 - **Si una loma se interpone al rotar:** la inclinación efectiva sube hasta ver el pivote; al pasar la loma, vuelve con histéresis, sin oscilar.
-- **Si ni a 90° se ve el pivote** (un saliente sobre él): la distancia efectiva baja, nunca por debajo de `distancia_min_m`.
-- **Si la superficie del agua sube bajo la cámara o bajo el pivote:** la cámara y el pivote suben con ella, suavizados; la cámara nunca queda bajo el agua.
-- **Si una terraformación sube o baja el terreno bajo la cámara o el pivote:** el pivote conserva su posición horizontal y su altura sigue al suelo; la cámara se corrige suavemente (regla 5).
+- **Si ni a 90° se ve el pivote** (un edificio o una planta altos sobre él; el terreno, que es un campo de alturas, no puede taparlo a 90°): la distancia efectiva baja, nunca por debajo de `distancia_min_m`.
+- **Si la superficie del agua sube bajo la cámara o bajo el pivote:** la cámara sube con ella en el mismo fotograma (límite duro, regla 5) y el pivote la sigue suavizado; la cámara nunca queda bajo el agua.
+- **Si una terraformación sube o baja el terreno bajo la cámara o el pivote:** el pivote conserva su posición horizontal y su altura sigue al suelo; si el terreno sube, la cámara sube en el mismo fotograma; si baja, vuelve suavemente (regla 5).
+- **Si la ventana se minimiza o su alto es 0:** la cámara y las consultas se congelan hasta que vuelve.
 - **Si se pide llevar la vista a un punto fuera del mapa:** el punto se recorta al borde.
 - **Si llegan dos peticiones de llevar la vista seguidas:** manda la última; el vuelo cambia de destino desde donde está, sin saltos.
 - **Si lo seguido entra en un edificio o queda oculto:** se sigue su posición. Si desaparece del mundo (muere o se retira), el seguimiento termina, la cámara se queda donde estaba y, si estaba seleccionado, la selección se suelta.
@@ -364,7 +406,13 @@ Generación y herramientas de trazado ya la nombran. Hidrología no: es una depe
 | `velocidad_rotacion_grados_s` | 90 | 30–360 | Giro incontrolable | Rotar es tedioso | Regla 3 |
 | `velocidad_inclinacion_grados_s` | 60 | 20–180 | Giro incontrolable | Inclinar es tedioso | Regla 3 |
 | `sensibilidad_orbita_grados_px` | 0,25 | 0,05–1 | Pequeños gestos giran mucho | Hay que arrastrar media pantalla | Regla 3 |
-| `umbral_arrastre_px` | 4 | 2–15 | Los arrastres cortos se toman por clics | Un clic tembloroso se toma por arrastre | Reglas 2 y 12 |
+| `umbral_arrastre_px` | 4 | 2–15 | Los arrastres cortos se toman por clics | Un clic tembloroso se toma por arrastre | Reglas 2, 12 y 15 |
+| `intervalo_doble_clic_s` | 0,4 | 0,2–0,8 | Dos clics lentos se toman por doble clic | Cuesta hacer un doble clic | Regla 15 |
+| `distancia_max_tope_m` | 15 000 | 5000–25 000; ≥ F4 con 50° y el mapa mayor | Coste de render sin control | Con 8 km no cabe el valle | F4 |
+| `distancia_vision_m` | 20 000 *(provisional, spike R-06)* | ≥ `distancia_max_tope_m` | Coste de render | Se corta el valle al fondo | F4, requisitos visuales |
+| `inclinacion_min_lejos_grados` | 30 *(provisional, spike R-06)* | `inclinacion_min_grados`–90 | Lejos solo se ve desde arriba | Horizonte vacío y coste de render | F7 |
+| `distancia_inclinacion_ref_m` | 1000 *(provisional, spike R-06)* | 100–`distancia_max_m` | La vista rasante llega lejos | Se pierde la vista rasante a media distancia | F7 |
+| `tamano_min_marca_px` | 12 *(provisional, con el arte)* | 6–32 | La marca tapa lo que señala | No se encuentra lo seleccionado | Requisitos visuales |
 | `angulo_rasante_min_grados` | 2 | 0,5–10 | Se pierde el punto bajo el cursor cerca del horizonte | Saltos de kilómetros al agarrar el horizonte | Reglas 2, 3, 4 y 10 |
 | `radio_seleccion_min_px` | 8 | 4–20 | Se selecciona lo que no se apuntaba | Lo lejano no se puede seleccionar | Regla 12 |
 | `duracion_vuelo_min_s` / `duracion_vuelo_max_s` | 0,3 / 1,0 | 0,1–2 | Esperar a la cámara | Salto que desorienta | Regla 7, F6 |
@@ -374,6 +422,8 @@ Generación y herramientas de trazado ya la nombran. Hidrología no: es una depe
 | Perfiles de contextos | Los de la regla 15 | Cada contexto en algún perfil | — | — | Reglas 15 y 16 |
 | Asignación por defecto de acciones | Tabla de la regla 19 | Sin conflictos en un mismo nivel de un perfil (regla 16) | — | — | Reglas 15–20 |
 
+**Validación al arrancar** (revisión del 2026-11-22): `altura_min_sobre_suelo_m` ≤ 0,5 × `distancia_min_m` (así F5 nunca pasa de 30° en el mínimo); `inclinacion_min_grados` ≤ `inclinacion_inicial_grados` y ≤ `inclinacion_min_lejos_grados`; `distancia_inicial_m` entre `distancia_min_m` y `distancia_max_m`; `distancia_inicial_m` × sen(`inclinacion_inicial_grados`) ≥ `altura_min_sobre_suelo_m`; `duracion_vuelo_min_s` ≤ `duracion_vuelo_max_s`. Si algo falla, el juego no arranca y dice qué parámetro.
+
 `distancia_max_m` no es un parámetro: sale de F4. Se usan sin duplicarlos `tamano_mapa_m` (`mundo/generacion-del-mapa`), `profundidad_visible_min_m` (`agua/hidrologia`) y `distancia_iman_px` (`interfaz/herramientas-de-trazado`).
 
 La sensibilidad, el desplazamiento por el borde y el campo de visión son candidatos a opciones del jugador cuando llegue `partida/opciones-y-mods`. La asignación por defecto es la que más interesa a los mods: un mod que añade acciones añade sus teclas a `data/`, con la validación de la regla 16.
@@ -381,7 +431,7 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 ## Requisitos visuales y sonoros
 
 - **Resaltado al pasar el cursor** (regla 11): un contorno alrededor de lo que se seleccionaría, que se lea sobre cualquier terreno y no dependa solo del color. Su grosor es constante en píxeles.
-- **Seleccionado:** un contorno más marcado que el del resaltado, más una marca en el suelo (un anillo bajo un colono o una planta) para encontrarlo al alejarse. La marca nunca mide menos de `tamano_min_marca_px` en pantalla [valor en Parámetros cuando se defina el arte; propuesta: 12 px].
+- **Seleccionado:** un contorno más marcado que el del resaltado, más una marca en el suelo (un anillo bajo un colono o una planta) para encontrarlo al alejarse. La marca nunca mide menos de `tamano_min_marca_px` en pantalla.
 - **Siguiendo:** un indicador fijo en pantalla ("Siguiendo a …") con la forma de salir de ese modo.
 - **Llevar la vista:** el vuelo se ve continuo, sin cortes. Al llegar, el punto de destino se marca un momento (un pulso en el suelo).
 - **Pivote:** mientras se orbita, se ve una marca discreta en el pivote, para saber alrededor de qué se gira.
@@ -391,7 +441,9 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 - **La cámara nunca se sumerge:** no hay vista bajo el agua.
 - **Cerca del borde del mapa:** fuera del mapa se ve el entorno (terreno de relleno y niebla a distancia, → ADR), y el borde se distingue para saber dónde termina lo jugable.
 - **Lo que necesita la vista:** la altura del terreno y la cota del agua bajo la cámara y bajo el pivote; qué objeto hay bajo el cursor (con el radio de la regla 12); la posición de lo seguido en cada fotograma.
-- **Rendimiento:** ver el valle entero a `distancia_max_m` (F4) depende del LOD del terreno, la vegetación y los caminos (→ ADR, spike R-06).
+- **Rendimiento:** ver el valle entero a `distancia_max_m` (F4) depende del LOD del terreno, la vegetación y los caminos (→ ADR, spike R-06). Equipo de referencia provisional: gama media actual, 1080p y 60 fps (elección del usuario, 2026-11-22). El caso que se mide es el peor: `distancia_max_m` con la inclinación de F7. Lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros.
+- **Lejos:** lo dibujado llega hasta `distancia_vision_m`, con niebla al final; dentro del mapa la niebla no resta legibilidad.
+- **Indicador "vista limitada por el suelo"** (regla 5): discreto, solo mientras un límite actúa.
 - **Sonido:** un clic de selección discreto. El sonido ambiente cambia con la distancia de la cámara (de cerca, el río y los colonos; de lejos, el viento). Lo especifica el sound-designer.
 
 ## Requisitos de interfaz
@@ -404,7 +456,7 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 - **Accesibilidad:** nada solo por color; todo arrastre o mantener tiene alternativa (regla 18); textos traducibles, también los nombres de las teclas.
 - **Opciones futuras** (`partida/opciones-y-mods`): reasignación, sensibilidad, invertir ejes y desplazamiento por el borde.
 
-📌 Interfaz: `partida/opciones-y-mods` debe especificar la pantalla de reasignación y las opciones de cámara cuando llegue su turno; `interfaz/avisos` y `interfaz/capas-de-informacion` deben declarar sus acciones con nombre, su contexto y sus condiciones para añadirlas a la asignación. `interfaz/herramientas-de-trazado` debe declarar las condiciones de sus acciones (por ejemplo, "plano con problemas"), y su imán usa la proyección a pantalla (regla 10).
+📌 Interfaz: `partida/opciones-y-mods` debe especificar la pantalla de reasignación y las opciones de cámara cuando llegue su turno; `interfaz/avisos` y `interfaz/capas-de-informacion` deben declarar sus acciones con nombre, su contexto y sus condiciones para añadirlas a la asignación. `interfaz/herramientas-de-trazado` ya declara sus acciones con contexto y condición (su regla 2) y su imán usa la proyección a pantalla (regla 10). Fuera del MVP, a valorar más adelante: un botón "Seleccionar" alternativo a Ctrl+clic y una tecla "ir al campamento" (revisión del 2026-11-22).
 
 ## Referencias cruzadas
 
@@ -412,11 +464,12 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 |---|---|---|
 | mundo/generacion-del-mapa | `tamano_mapa_m`; punto de inicio; requisitos de interfaz (cámara al empezar) | Reglas 5 y 6; F4 |
 | agua/hidrologia | Cota y profundidad del agua; `profundidad_visible_min_m` | Reglas 1 y 5 |
-| interfaz/herramientas-de-trazado | Tabla de acciones de la regla 2 y su cadena de "volver"; regla 11 (imán: `distancia_iman_px`, medido en la pantalla); regla 4 (siguiente problema) | Reglas 7, 10, 15 y 19 |
+| interfaz/herramientas-de-trazado | Regla 2 (acciones con contexto y condición) y 2b (cadena de "volver"); reglas 10–12, 17 y 26 (clic y Ctrl+clic); regla 11 (imán: `distancia_iman_px`, medido en la pantalla); regla 4 (siguiente problema y avisos del plano) | Reglas 7, 10, 15 y 19 |
 
 ## Pendiente de arquitectura (→ ADR)
 
-- **Proyección y picking:** punto del suelo bajo el cursor, proyección de puntos del mundo a la pantalla y metros por píxel (F3), compartidos con el imán de las herramientas de trazado. Rayo contra el terreno hasta `distancia_max_m`; selección con `radio_seleccion_min_px` contra el índice espacial de la simulación.
+- **Proyección y picking:** punto del suelo bajo el cursor, proyección de puntos del mundo a la pantalla y metros por píxel (F3), compartidos con el imán de las herramientas de trazado. Requisitos: se consultan por píxel, con la cámara efectiva del fotograma, y son estables dentro de él; la proyección dice si el punto está delante de la cámara; el picking va contra la rejilla de alturas, no contra la física.
+- **Entrada:** reconocedor de gestos de la regla 15 con tiempo inyectado, resolución por niveles y condiciones, contexto modal, captura del gesto hasta soltar, pérdida de foco y la cámara y la interfaz activas en pausa. Rayo contra el terreno hasta `distancia_max_m`; selección con `radio_seleccion_min_px` contra el índice espacial de la simulación.
 - **Asignación de acciones:** formato en `data/` (acciones, contextos, perfiles, condiciones) y su validación al arrancar; identidad de una asignación con modificadores exactos y gestos (clic, doble clic, arrastre, mantener), que el sistema de entrada de Godot no da por sí solo; teclas por posición física o por letra y el nombre de la tecla en la distribución del jugador; acciones añadidas por mods. Godot 4.7 permite cambiar el `InputMap` en tiempo de ejecución, pero no lo guarda: la persistencia es nuestra (comprobado en la documentación de Godot 4.7).
 - **Foco de la interfaz:** que los controles con foco no se queden con Espacio, Intro, Tab o las flechas, y cómo gana y pierde el foco un campo de texto.
 - **Cámara y terreno:** valores deseados y efectivos, corrección y vuelta suaves con terreno y agua que cambian; lectura de la cota del agua bajo la cámara y el pivote, suavizada.
@@ -427,4 +480,4 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 
 ## Preguntas abiertas
 
-Ninguna de diseño. Lo provisional va marcado en el texto: el guardado (`partida/guardado`, Vertical slice), las teclas de velocidad (dependen de cuántas velocidades defina `partida/tiempo`), los avisos (`interfaz/avisos`) y los tamaños mínimos en píxeles de la marca de selección, los caminos y el río (se fijan con el arte). Lo técnico está en "Pendiente de arquitectura".
+Ninguna de diseño. Lo provisional va marcado en el texto: el guardado (`partida/guardado`, Vertical slice), las teclas de velocidad (dependen de cuántas velocidades defina `partida/tiempo`), los avisos (`interfaz/avisos`), los tamaños mínimos en píxeles de la marca de selección, los caminos y el río (se fijan con el arte), los valores de F7, `distancia_vision_m` y el equipo de referencia (spike R-06), y el menú que abrirá Esc sin nada que soltar (`partida/opciones-y-mods`). Lo técnico está en "Pendiente de arquitectura".

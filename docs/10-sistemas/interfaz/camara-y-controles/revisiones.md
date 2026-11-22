@@ -43,3 +43,36 @@ Huellas (git hash-object, tras la revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-22 — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: L · Especialistas: ux-designer, ui-programmer, systems-designer, technical-artist, qa-tester; síntesis del creative-director
+Bloqueos: 6 · Recomendaciones: 9 grupos · Veredicto anterior resuelto: parcial (seguir y mods resueltos; 5 parciales)
+Resumen: Primera revisión independiente de la versión revisada, cruzada con herramientas de trazado tras su segunda revisión (commit 603ac64). Sin choques con los pilares; F1–F6 correctas salvo "32 pasos" (son 33). Los bloqueos eran contradicciones internas (órbita al cursor frente a la regla 1; "nunca" frente a "suave"), el validador de la regla 16 frente a la propia tabla, gestos sin definir, las peticiones de herramientas sin recoger y G sin poder dejar de seguir. Se revisó en la misma sesión (opción A) con las 10 decisiones recomendadas, aceptadas por el usuario.
+Hallazgos:
+- [BLOQUEO] Regla 1 y 3: órbita al cursor con el pivote como cuarto valor obligaba a saltar. → Pivote = centro de la vista; órbita = giro rígido alrededor de P, que no se mueve en pantalla; regla 1 reescrita; CA-01, CA-06, CA-08c.
+- [BLOQUEO] Regla 5: suavizado frente a "nunca". → Límites duros en el mismo fotograma; solo la vuelta es suave, sin rebote, independiente de la tasa de fotogramas; histéresis sobre la línea de vista deseada; CA-11 a CA-11d, CA-13b, CA-38.
+- [BLOQUEO] Regla 16 frente a Editar (clic y M) y "volver" en dos niveles; "nivel más alto" ambiguo. → Una asignación = una acción por nivel con despacho interno ("clic en Editar"); reunir al soltar un nodo sobre otro; una acción en varios contextos no es conflicto; del 4 al 1 (decisión 1).
+- [BLOQUEO] Gestos sin definir y Alt contradictorio. → Tabla de gestos, `intervalo_doble_clic_s`, degradación a clic, modificadores al pulsar, Alt solo estado, el movimiento ignora modificadores.
+- [BLOQUEO] Peticiones de herramientas sin recoger. → Regla 19: Ctrl+clic en Trazar y Terreno, Tab con problemas o avisos del plano y Mayús+Tab para la colonia (decisión 2), O y U e imán en sus contextos, clic de Editar, arrastres de trazo libre y rectángulo, Supr con diálogo; CA-27c a CA-27g.
+- [BLOQUEO] G no dejaba de seguir sin selección o con herramienta. → "Dejar de seguir" en Cámara; G con otro colono pasa a seguirlo (decisión 5); CA-18d, CA-18f, CA-18g.
+- [RECOMENDADO] Validaciones cruzadas (F5 insatisfacible con los rangos). → Validación al arrancar; CA-30e.
+- [RECOMENDADO] Contexto modal y Esc sin nada que soltar. → Contexto exclusivo de diálogo o panel; Esc sin nada no hace nada, menú diferido (decisión 6); CA-27e.
+- [RECOMENDADO] F4 acotaba la distancia, no lo que se ve. → `distancia_max_tope_m`, `distancia_vision_m`, F7 (inclinación mínima creciente con la distancia), recorte por ventana sobre la efectiva; valores provisionales hasta R-06 (decisión 3); equipo de referencia gama media, 1080p y 60 fps (decisión 4); CA-46d a CA-46f.
+- [RECOMENDADO] Inclinación con zona muerta. → Los controles parten del efectivo; indicador "vista limitada por el suelo".
+- [RECOMENDADO] Distribuciones y teclas sin clasificar. → Dígitos, +/− y teclas especiales por posición; QWERTY, AZERTY y QWERTZ garantizadas (decisión 7); CA-34c.
+- [RECOMENDADO] Mods que tapan teclas base. → No se permite (decisión 10); CA-30d.
+- [RECOMENDADO] Campo de texto. → Un clic fuera solo le quita el foco.
+- [RECOMENDADO] Proyección, entrada y render. → Pendiente de arquitectura ampliado (consulta por píxel con la cámara efectiva, picking sobre la rejilla, reconocedor de gestos); LOD en píxeles y niebla en requisitos visuales.
+- [RECOMENDADO] Criterios: CA-36 insatisfacible, CA-32 tautológico, CA-32b sin menú, CA-12b con saliente imposible en un campo de alturas, CA-47 con condiciones. → Reescritos o diferidos.
+- Diferido fuera del MVP: botón "Seleccionar" y tecla "ir al campamento" (decisiones 8 y 9). Va aparte, en un ADR: el proyecto de lógica de presentación y sus tests.
+- Sin aplicar (recomendaciones menores): objetos que tapan el pivote, color de la vegetación agregado a distancia, ancho mínimo en píxeles de caminos y río, relleno fuera del mapa sin dueño, tope de velocidad de F1, signos de los ejes, más fronteras de qa (CA-09, 16, 21, 23b/c, 43) y criterios visuales medibles.
+- Herramientas de trazado actualizada a la vez (regla 2: imán en Trazar, forma y borde en Terreno, clic de Editar, niveles de "volver").
+Huellas (git hash-object, tras la revisión):
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: e4e460957de617742092de67eb32afca744fff4e
+- docs/10-sistemas/interfaz/camara-y-controles/pruebas.md: 547ae09026f8e9655f62ccb517e5680fc6224e93
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: cbfafdcb97086d71d25d554025426943323e2b60
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: d269227ad5a061363ea8db7b40bc1c0c9fe49eb8
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445

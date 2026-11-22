@@ -74,16 +74,16 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Deshacer paso · Rehacer paso | Herramientas (3) | Hay algo que deshacer · que rehacer |
    | Cancelar último plano confirmado | Herramientas (3) | Existe un plano confirmado con esta herramienta que no ha empezado |
    | Siguiente problema | Herramientas (3) | El plano tiene algún problema o algún aviso (regla 4) |
-   | Alternar imán · Suspender imán (mantener) | Herramientas (3) | Subherramienta Trazar |
+   | Alternar imán · Suspender imán (mantener) | Trazar (4) | — |
    | Cuentagotas (lecho o superficie del agua) · Escribir altura · Subir y bajar un paso | Herramientas (3) | Nodo, borde u objetivo seleccionado o en entrada (reglas 12, 19, 20, 23) |
    | Ancho | Herramientas (3) | Trazar, Editar con algo seleccionado o forma lineal de terreno |
-   | Cambiar forma (polígono, rectángulo, lineal) · Borde (talud o muro) | Herramientas (3) | Herramienta de terreno |
-   | Volver | Herramientas (3) y Trazar/Editar (4) | La cadena de la regla 2b |
+   | Cambiar forma (polígono, rectángulo, lineal) · Borde (talud o muro) | Terreno (3) | — |
+   | Volver | Trazar y Editar (4): paso 1; Herramientas (3): pasos 1 (en terreno), 2, 3 y 4 | La cadena de la regla 2b |
    | Alternar "respetar caminos" · Colocar acopio · Seleccionar encargo (Ctrl+clic) | Terreno (3) | — · — · Hay un encargo bajo el cursor |
    | Modo en planta · Curva de tres puntos · Modo en alzado · Límite de pendiente | Trazar (4) | — |
    | Seleccionar nodo del plano (Ctrl+clic) | Trazar (4) | Hay un nodo del plano bajo el cursor |
    | Cambiar tipo de cruce | Trazar y Editar (4) | Hay un cruce bajo el cursor o seleccionado |
-   | Seleccionar · Mover nodo · Añadir nodo · Borrar nodo · Borrar segmento · Dividir · Reunir nodos | Editar (4) | — · nodo seleccionado · camino seleccionado · nodo seleccionado · segmento seleccionado · nodo seleccionado · nodo suelto seleccionado |
+   | Clic en Editar (seleccionar; sobre un tramo del camino seleccionado, añadir nodo) · Mover nodo (soltarlo sobre otro nodo suelto lo reúne) · Borrar nodo · Borrar segmento · Dividir | Editar (4) | — · nodo seleccionado · nodo seleccionado · segmento seleccionado · nodo seleccionado |
    | Marcar punto de sendero | Sendero (4) | — |
    | Cancelar encargo o camino seleccionado | Selección (3), solo sin herramienta | Lo seleccionado es un encargo o un camino sin terminar |
 
@@ -406,7 +406,7 @@ Caminos (regla 9: longitud del vado y uniones sobre cruces; regla 11: unión sob
 
 **Peticiones a otras especificaciones** (no bloquean esta):
 - `agua/hidrologia`: un nivel de referencia de crecida por cauce, para mostrar "ahora X m · crecida habitual Y m" en los cruces.
-- `interfaz/camara-y-controles` (se recogen en su segunda revisión): asignar Ctrl+clic a "seleccionar nodo del plano" (Trazar) y a "seleccionar encargo" (Terreno); condición de Tab "plano con problemas o avisos"; condiciones de forma y borde (O, U) solo con la herramienta de terreno; cadena de "volver" de la regla 2b.
+- `interfaz/camara-y-controles` recogió en su segunda revisión (2026-11-22) Ctrl+clic en Trazar y en Terreno, la condición de Tab, forma y borde en Terreno, el imán en Trazar, el clic de Editar y la cadena de "volver". Los avisos de la colonia tienen además Mayús+Tab.
 
 ## Parámetros (van a data/)
 
