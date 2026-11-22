@@ -64,6 +64,7 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
    - Un camino es una serie de nodos unidos por tramos. Cada tramo tiene tipo, ancho, modo en planta y modo en alzado.
    - Dos nodos no pueden estar a menos de `separacion_nodos_min_m`.
    - Cuando un camino nuevo toca o cruza otro, se crea solo un nodo de unión (T o X).
+   - [PREGUNTA] Límites de las uniones: ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho. El catálogo de uniones que se debe validar está en `interfaz/herramientas-de-trazado` (requisitos visuales).
    - **Prioridad de alturas en un plano** (de más a menos): la de un nodo existente al que se une; la que escribe el jugador; la del ajuste por límite (regla 4); la del terreno donde se hace clic. Así nunca hay saltos entre tramos.
    - Un ajuste de altura solo cambia los tramos del plano que se está dibujando, nunca los ya construidos, y el plano muestra la altura ajustada junto a la original.
 2. **Modos en planta** (cómo va el camino visto desde arriba; B: logistics, característica 1; elección del usuario, 2026-11-21). Se combinan libremente con los dos modos en alzado.
@@ -128,10 +129,10 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
     - Eliminar un tramo lo desmantela. Su desgaste se queda como sendero, que se borra con el tiempo si nadie lo usa.
 12. **Terreno.** Caminos nunca cambia la altura por su cuenta: todo cambio pasa por terraformación.
     - La terraformación que encarga un camino nunca lo borra.
-    - **Obra de terraformación ajena con la opción "respetar caminos"** (elección del usuario, 2026-11-22): el camino es un borde duro. La obra no cambia el terreno bajo el camino ni al otro lado. El camino conserva su posición y su altura, y los taludes, muros y rampas necesarios quedan del lado de la obra.
-    - **Sin esa opción:** la obra borra solo la parte del camino que pisa. El tramo se parte en dos, con un nodo suelto a cada lado, y se avisa en el mundo (`mundo/terraformacion`, regla 11).
+    - **Obra de terraformación ajena con la opción "respetar caminos"** (elección del usuario, 2026-11-22): el camino es un borde duro, también si está en obra (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). La obra no cambia el terreno bajo el camino ni al otro lado. El camino conserva su posición y su altura, y los taludes, muros y rampas necesarios quedan del lado de la obra.
+    - **Sin esa opción:** la obra borra solo la parte del camino que pisa. El tramo se parte en dos, con un nodo suelto a cada lado, y se avisa en el mundo (`mundo/terraformacion`, regla 11). Si la parte pisada incluye un nodo de unión, el nodo se borra y cada rama queda con un nodo suelto en el borde de la obra.
     - Dentro de `margen_borde_rio_m` de la entrada o la salida del río (`mundo/terraformacion`, regla 11), un tramo que necesite terraformación no es construible.
-13. **Ancho:** configurable entre `ancho_min_m` y `ancho_max_m` de su tipo. La validación de datos exige `radio_curva_min_m` ≥ `ancho_max_m` / 2 en cada tipo, para que el borde interior de una curva no se cruce consigo mismo.
+13. **Ancho:** configurable entre `ancho_min_m` y `ancho_max_m` de su tipo. La validación de datos exige `radio_curva_min_m` > `ancho_max_m` / 2 en cada tipo (con la igualdad, el borde interior acabaría en punta), para que el borde interior de una curva no se cruce consigo mismo.
 14. **Determinismo.** Los planos y las ediciones son comandos. Con el mismo estado y los mismos comandos, la red y el desgaste son los mismos.
 15. **Fuera del MVP:**
     - caminos compactado y pavimentado (elección del usuario, 2026-11-21);
@@ -346,7 +347,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 | `histeresis_agua_m` | 0,05 | 0,01–0,3 | Pasos cortados mucho tiempo | Los tramos parpadean | Estados |
 | `freno_veg_max` | 0,3 | 0–0,5 | El matorral es un muro | La vegetación no se nota | F1 |
 | `pendiente_max_grados` (tierra) | 15 | 5–30 | Caminos irreales | Casi nada es construible | F2 |
-| `radio_curva_min_m` (tierra) | 5 | 1–50; ≥ `ancho_max_m` / 2 | Curvas imposibles en ladera | Zigzags irreales | Reglas 2 y 13 |
+| `radio_curva_min_m` (tierra) | 5 | 1–50; > `ancho_max_m` / 2 | Curvas imposibles en ladera | Zigzags irreales | Reglas 2 y 13 |
 | `separacion_nodos_min_m` | 2 | 0,5–10 | Trazados toscos | Pendientes absurdas en tramos mínimos | Regla 1, F2 |
 | `longitud_suavizado_m` | 8 | 2–30 | El camino se separa del relieve | Camino abollado | Regla 3, F2 |
 | `ajuste_terreno_max_m` | 0,5 | 0–2 | Terraformación escondida | Seguir el terreno no sirve en ladera | Regla 3 |
@@ -441,3 +442,4 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 ## Preguntas abiertas
 
 - [PREGUNTA] Desgaste sobre campos de cultivo (Casos límite): se decide con `produccion/zonas`. **Aplazada por el usuario (2026-11-22)** a la especificación de zonas; no bloquea la aprobación de caminos.
+- [PREGUNTA] Límites de las uniones (regla 1): ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho. El usuario pide decidirlos cuando corresponda, junto con un sistema de validación extenso de uniones (2026-11-22). Afecta a reglas: impide la aprobación hasta que se decida o se aplace de forma explícita.

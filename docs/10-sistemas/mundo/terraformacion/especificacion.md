@@ -53,8 +53,9 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - **Allanar:** iguala un área a la altura objetivo.
    - **Excavar:** baja hasta la altura objetivo. Una zanja es una excavación alargada.
    - **Elevar:** sube hasta la altura objetivo.
-   - **Muro de contención:** una pared vertical en un borde.
+   - **Muro de contención:** una pared vertical en un borde. Un encargo de área puede llevar muro en su borde en vez de talud. Dibujado solo, es un escalón lineal: el mismo encargo incluye el muro y el corte o el relleno de sus dos lados (regla 9).
    - **Terrazas (atajo):** sobre una ladera, genera de una vez los encargos de allanar, elevar y muro para una serie de escalones con la altura que elija el jugador. Es solo una forma de dibujar más rápido (regla 10).
+   - **Plano inclinado (atajo):** un encargo cuya altura objetivo varía entre dos bordes (`interfaz/herramientas-de-trazado`, F1). Su superficie de tierra cumple la regla 8 como cualquier otra.
 
    La altura objetivo se toma de un punto del mapa y se ajusta a mano (B: world-generation).
 2. **Encargo.** Lo que el jugador dibuja es un encargo: un área con la altura objetivo de cada punto. Se ve como un plano sobre el terreno y no cambia nada hasta que se ejecuta. Lo ejecuta `construccion/obras` con colonos. En el modo de validación (ciclo 7 del mapa de sistemas) se aplica directamente, sin colonos.
@@ -83,7 +84,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
     - No se terraforma bajo un edificio: hay que demolerlo antes.
     - Sobre un camino sí se puede (elección del usuario, 2026-11-22; lo detalla `logistica/caminos`, regla 12):
       - la terraformación que encarga un camino nunca lo borra;
-      - con la opción **"respetar caminos"**, el camino es un borde duro: el encargo no cambia el terreno bajo el camino ni al otro lado, y los taludes, muros y rampas quedan del lado del encargo;
+      - con la opción **"respetar caminos"**, el camino, también si está en obra, es un borde duro: el encargo no cambia el terreno bajo el camino ni al otro lado, y los taludes, muros y rampas quedan del lado del encargo;
       - sin ella, el encargo borra solo la parte del camino que pisa, y el camino se parte.
     - No se toca el terreno a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, para que el agua siga entrando y saliendo del mapa.
     - No hay límite de profundidad ni de altura respecto al terreno original: solo limitan el trabajo y la tierra disponible (elección del usuario, 2026-11-21).
@@ -280,7 +281,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 ## Requisitos de interfaz
 
-- **Herramientas:** allanar, excavar, elevar, muro y terrazas (el atajo). Cada una con:
+- **Herramientas:** allanar, excavar, elevar, muro, terrazas y plano inclinado (los atajos). Cada una con:
   - un cuentagotas para tomar la altura objetivo y un ajuste numérico (B: world-generation);
   - modo de área y modo lineal, para zanjas;
   - la opción "respetar caminos" (regla 11).
