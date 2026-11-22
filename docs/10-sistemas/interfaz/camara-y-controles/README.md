@@ -7,6 +7,6 @@ Cómo se mueve el jugador por el mapa y cómo interactúa con él: cámara, sele
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-22 | 0 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-22 | 0 |
 <!-- indice:fin -->

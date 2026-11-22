@@ -1,11 +1,11 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-21. No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-22. No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 9 |
+| borrador | 23 |
 | en-revision | 0 |
 | aprobado | 1 |
 | Preguntas abiertas | 13 |
@@ -24,11 +24,11 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
-| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | pendiente | pendiente | — | — | 0 |
-| | terraformacion | pendiente | pendiente | — | — | 0 |
+| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [borrador](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 0 |
+| | terraformacion | [borrador](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
 | | suelo | pendiente | pendiente | — | — | 0 |
 | | clima | pendiente | pendiente | — | — | 0 |
-| [agua](10-sistemas/agua/README.md) | hidrologia | pendiente | pendiente | — | — | 0 |
+| [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 0 |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
@@ -53,7 +53,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | ganaderia | pendiente | pendiente | — | — | 0 |
 | [logistica](10-sistemas/logistica/README.md) | almacenamiento | pendiente | pendiente | — | — | 0 |
 | | transporte | pendiente | pendiente | — | — | 0 |
-| | caminos | pendiente | pendiente | — | — | 0 |
+| | caminos | [borrador](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 2 (aplazadas) |
 | [construccion](10-sistemas/construccion/README.md) | edificios | pendiente | pendiente | — | — | 0 |
 | | obras | pendiente | pendiente | — | — | 0 |
 | [energia](10-sistemas/energia/README.md) | mecanica | pendiente | pendiente | — | — | 0 |
@@ -67,9 +67,9 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
-| | herramientas-de-trazado | pendiente | pendiente | — | — | 0 |
+| | herramientas-de-trazado | [borrador](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 1 (aplazada) |
 | | avisos | pendiente | pendiente | — | — | 0 |
-| | camara-y-controles | pendiente | pendiente | — | — | 0 |
+| | camara-y-controles | [borrador](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
 
 ## Arquitectura
@@ -89,7 +89,10 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 3. **Carpetas sin README**: `00-vision/`, `00-vision/borradores/` (M-8 de la revisión), `90-referencias/` y `90-referencias/godot/`.
 4. **Descripción del juego**: su `titulo` y su primer párrafo aún dicen "propuesta" y remiten a sí misma; quedaron de la copia desde `descripcion-propuesta.md`. Es del usuario: solo se informa.
 5. **Preguntas en README**: `colonos/ciclo-de-vida` y `partida/tiempo` llevan una `[PREGUNTA]` en el texto manual; se cuentan en su sistema.
-6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas.
+6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas. Tampoco se cuentan las menciones en `revisiones.md` y `pruebas.md`, ni la repetición de cada pregunta en "Preguntas abiertas".
+7. **Mapa de sistemas desactualizado**: su columna "Estado" dice "sin especificación" para generación del mapa, hidrología, terraformación, caminos, herramientas de trazado y cámara y controles, que ya tienen especificación en borrador.
+8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
+9. **Revisiones**: `logistica/caminos/revisiones.md` e `interfaz/herramientas-de-trazado/revisiones.md` se cuentan en el recuento general; las dos especificaciones necesitan una nueva revisión independiente tras haberse revisado en la misma sesión.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
 <!-- indice:fin -->

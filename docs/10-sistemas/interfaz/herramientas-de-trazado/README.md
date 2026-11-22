@@ -7,6 +7,7 @@ Una herramienta común para dibujar sobre el terreno: caminos, canales y acequia
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-22 | 1 (aplazada) |
+| [Pruebas](pruebas.md) | borrador | 2026-11-22 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-22 | 0 |
 <!-- indice:fin -->

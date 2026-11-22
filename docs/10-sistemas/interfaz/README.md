@@ -8,8 +8,8 @@ Lo transversal de la interfaz: capas de información, herramientas de trazado, a
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [capas-de-informacion/](capas-de-informacion/README.md) | sin documentos | | 0 |
-| [herramientas-de-trazado/](herramientas-de-trazado/README.md) | sin documentos | | 0 |
+| [herramientas-de-trazado/](herramientas-de-trazado/README.md) | 3 borrador | | 1 |
 | [avisos/](avisos/README.md) | sin documentos | | 0 |
-| [camara-y-controles/](camara-y-controles/README.md) | sin documentos | | 0 |
+| [camara-y-controles/](camara-y-controles/README.md) | 2 borrador | | 0 |
 | [ayuda/](ayuda/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

@@ -7,8 +7,8 @@ El terreno físico del valle y su clima: cómo se genera el mapa, cómo lo trans
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [generacion-del-mapa/](generacion-del-mapa/README.md) | sin documentos | | 0 |
-| [terraformacion/](terraformacion/README.md) | sin documentos | | 0 |
+| [generacion-del-mapa/](generacion-del-mapa/README.md) | 2 borrador | | 0 |
+| [terraformacion/](terraformacion/README.md) | 2 borrador | | 0 |
 | [suelo/](suelo/README.md) | sin documentos | | 0 |
 | [clima/](clima/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->
