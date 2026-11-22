@@ -94,6 +94,7 @@ El cauce, además, está **corriente** o **cortado** (sin agua visible en algún
 | mundo/terraformacion, agua/obras-hidraulicas | Cambios de terreno y obras (comandos) | Redistribución del agua | Ellos (el cambio); hidrología (la respuesta) |
 | agua/riego, colonos/necesidades, energia/mecanica | Extracciones (comandos) | Agua disponible y caudal por sitio | Hidrología |
 | construccion/edificios, construccion/obras | — | Sitios inundados | Hidrología (el dato); construcción (los daños) |
+| logistica/caminos | `factor_infiltracion_camino` por sitio | Profundidad del agua; exceso de agua del día por sitio (`agua_disponible − I`, F2), para el barro | Hidrología (el dato); caminos (su factor y el barro) |
 | interfaz/capas-de-informacion | — | Humedad, profundidad, flujo, acuífero | Hidrología (el dato) |
 
 ## Fórmulas

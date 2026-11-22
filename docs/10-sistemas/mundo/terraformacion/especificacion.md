@@ -81,7 +81,10 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
 10. **Las terrazas no son una entidad (elección del usuario, 2026-11-21).** La herramienta de terrazas solo crea encargos normales de allanar, elevar y muro. Cuando terminan, el mundo no guarda que aquello fue una terraza: solo quedan alturas, sustrato, suelo y muros. Que un escalón retenga agua, tenga su propia humedad o su propio microclima sale de la simulación (hidrología, suelo, clima) por su forma plana y su borde, igual que en cualquier otro sitio llano (B: water, "Terrazas", reinterpretado).
 11. **Restricciones.**
     - No se terraforma bajo un edificio: hay que demolerlo antes.
-    - Sobre un camino sí se puede, y el camino se pierde en ese tramo (lo detalla `logistica/caminos`).
+    - Sobre un camino sí se puede (elección del usuario, 2026-11-22; lo detalla `logistica/caminos`, regla 12):
+      - la terraformación que encarga un camino nunca lo borra;
+      - con la opción **"respetar caminos"**, el camino es un borde duro: el encargo no cambia el terreno bajo el camino ni al otro lado, y los taludes, muros y rampas quedan del lado del encargo;
+      - sin ella, el encargo borra solo la parte del camino que pisa, y el camino se parte.
     - No se toca el terreno a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, para que el agua siga entrando y saliendo del mapa.
     - No hay límite de profundidad ni de altura respecto al terreno original: solo limitan el trabajo y la tierra disponible (elección del usuario, 2026-11-21).
 12. **Permanencia.** Lo terminado no se deshace. Para volver atrás hay que hacer otro encargo, con su coste. Cancelar un encargo deja los tramos terminados y la tierra ya acopiada.
@@ -279,7 +282,8 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 - **Herramientas:** allanar, excavar, elevar, muro y terrazas (el atajo). Cada una con:
   - un cuentagotas para tomar la altura objetivo y un ajuste numérico (B: world-generation);
-  - modo de área y modo lineal, para zanjas.
+  - modo de área y modo lineal, para zanjas;
+  - la opción "respetar caminos" (regla 11).
 - **Antes de confirmar:**
   - corte, relleno y balance de tierra (si sobra o falta);
   - piedra producida;
@@ -304,7 +308,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 | logistica/transporte (sin especificación) | Transporte de tierra | Regla 4 |
 | mundo/suelo (sin especificación) | Propiedades del suelo que viajan con la tierra | Regla 6 |
 | ecologia/vegetacion (sin especificación) | Producto de las plantas retiradas | Regla 13 |
-| logistica/caminos (sin especificación) | Caminos borrados por un tramo | Regla 11 |
+| logistica/caminos | Caminos como borde duro o borrados en parte (su regla 12) | Regla 11 |
 
 ## Pendiente de arquitectura (→ ADR)
 
