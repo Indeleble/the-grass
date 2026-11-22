@@ -44,3 +44,12 @@ Huellas (git hash-object, tras la revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-22
+Por la segunda revisión de `interfaz/herramientas-de-trazado` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 9: `longitud_vado_max_m` (15 m) y garantía de cruce también por vado; no hay uniones sobre el tablero de una pasarela ni dentro de un vado.
+- Regla 11: una unión nueva sobre un tramo en obra cuenta como editarlo.
+- Casos límite y Parámetros actualizados; `pruebas.md`: CA-20 ampliado, CA-40b, CA-40c y CA-48b nuevos.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/logistica/caminos/especificacion.md: ccc92f226a9f8203ff3801eadf852f20ea8d26b9
+- docs/10-sistemas/logistica/caminos/pruebas.md: aded289032119d73bb0776222ffd1e6ee4437e25

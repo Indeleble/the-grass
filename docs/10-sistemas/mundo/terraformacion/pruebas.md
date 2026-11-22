@@ -37,3 +37,6 @@ Los nombres entre comillas invertidas son parámetros de `data/` (ver la especif
 | CA-21 | GIVEN el mismo estado y los mismos comandos WHEN se ejecutan dos veces THEN el terreno resultante tiene el mismo hash | Regla 14 | automático |
 | CA-22 | GIVEN un encargo con corte, relleno y talud WHEN el usuario revisa la captura THEN se distinguen sin depender del color; y se ven la grava que aflora y los acopios | Requisitos visuales y sonoros | captura |
 | CA-23 | GIVEN un encargo con la altura objetivo igual a la actual WHEN se confirma THEN el trabajo es 0 y pasa a Terminado | Caso límite del encargo nulo | automático |
+| CA-24 | GIVEN un encargo cuya área está a 51 m de la entrada del río y cuyo talud llega a 49 m (`margen_borde_rio_m` = 50) WHEN se intenta confirmar THEN no se puede, porque la huella incluye el talud | Regla 8 (huella), regla 11 | automático |
+| CA-25 | GIVEN un plano inclinado en limo (25°) WHEN su superficie tiene 25,01° THEN esa parte no es construible; con 25,00°, sí; y una ladera natural de 30° que el encargo no toca no cuenta | Regla 8 | automático |
+| CA-26 | GIVEN un lote de terraza con encargos adyacentes WHEN se valida THEN no hay solape entre ellos; cada muro se ejecuta antes que el corte y el relleno de al lado; y cancelar uno cancela el lote | Regla 10 | automático |

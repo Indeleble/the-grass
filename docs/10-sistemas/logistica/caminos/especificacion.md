@@ -112,20 +112,21 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
 9. **Cruce de cauces: vado y pasarela (elección del usuario, 2026-11-21 y 2026-11-22).**
    - Un cauce es el cauce del río o una rambla, tal como los traza `mundo/generacion-del-mapa`, lleven agua o no. Se reconoce por la geometría, no por el agua.
    - Un camino nunca rellena un cauce, porque haría de dique. El tramo que lo cruza es un vado o una pasarela, a elección del jugador, sea cual sea el modo en alzado.
-   - **Vado:** va a ras del lecho, sin terraformar. Se pasa más despacio y se corta mientras el agua pase de `profundidad_vadeable_max_m`.
+   - **Vado:** va a ras del lecho, sin terraformar. Se pasa más despacio y se corta mientras el agua pase de `profundidad_vadeable_max_m`. Su longitud máxima es `longitud_vado_max_m`, para que un camino no recorra el lecho (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22).
    - **Pasarela:** un tablero de madera sobre pilares de madera, que no toca el lecho ni corta el flujo.
      - El jugador elige su altura entre `altura_pasarela_min_m` y `altura_pasarela_max_m`, medida sobre el punto más bajo del lecho que cruza. Más altura cuesta más madera y más trabajo (F5).
      - Su longitud máxima es `luz_pasarela_max_m`.
      - Los dos extremos del tablero se unen a los tramos vecinos a su altura. Esos tramos de acceso se tratan como rasante fija.
      - El paso se corta mientras el agua llegue al tablero. En el MVP no hay daños.
+   - No hay uniones sobre el tablero de una pasarela ni dentro de un vado: la red solo se une en tierra firme (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). Un cruce a distinto nivel queda fuera del MVP (regla 15).
    - El plano muestra la profundidad actual del agua y, en la pasarela, la altura del tablero sobre ella.
-   - **Garantía de cruce:** la validación de datos exige `ancho_cauce_m` (de generación) ≤ `luz_pasarela_max_m`, así que el cauce siempre se puede cruzar con una pasarela.
+   - **Garantía de cruce:** la validación de datos exige `ancho_cauce_m` (de generación) ≤ `luz_pasarela_max_m` y ≤ `longitud_vado_max_m`, así que el cauce siempre se puede cruzar con una pasarela o un vado.
    - Los puentes (pilares de piedra, más luz) están fuera del MVP.
 10. **Agua (elección del usuario, 2026-11-21).** En cada sitio, la infiltración se multiplica por `factor_infiltracion_camino`: el del camino si lo hay; si no, el del sendero si el sitio tiene sendero (regla 7); si no, 1. Es el contrato con `agua/hidrologia`, que lo aplica en su F2.
 11. **Edición** (B: logistics, característica 8).
     - Se pueden mover, añadir y eliminar nodos, cambiar el ancho o el tipo, dividir un camino y eliminar segmentos sin rehacer el resto.
     - Cambiar algo ya construido es un plano nuevo solo para lo que cambia, con su coste y las mismas reglas. Si es de rasante fija, la terraformación ya hecha se queda (es permanente) y se encarga solo la nueva.
-    - Editar un tramo en obra pide confirmación: lo pendiente se cancela y se planifica lo nuevo. Lo ya hecho y la tierra acopiada se quedan (`mundo/terraformacion`, regla 12).
+    - Editar un tramo en obra pide confirmación: lo pendiente se cancela y se planifica lo nuevo. Lo ya hecho y la tierra acopiada se quedan (`mundo/terraformacion`, regla 12). Una unión nueva sobre un tramo en obra lo parte, así que cuenta como editarlo (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22).
     - Eliminar un tramo lo desmantela. Su desgaste se queda como sendero, que se borra con el tiempo si nadie lo usa.
 12. **Terreno.** Caminos nunca cambia la altura por su cuenta: todo cambio pasa por terraformación.
     - La terraformación que encarga un camino nunca lo borra.
@@ -297,7 +298,8 @@ Las fórmulas se definen como:
 - **Si un camino nuevo cruza otro a distinta altura:** el nodo de unión toma la altura del camino existente y la rasante del nuevo se recalcula (regla 1). Si así se pasa de su pendiente máxima, no se puede cruzar a nivel: el tramo no es construible y no se crea el nodo. Los cruces a distinto nivel quedan fuera del MVP.
 - **Si una curva se dibuja más cerrada que su radio mínimo:** la herramienta la abre hasta `radio_curva_min_m` y lo muestra.
 - **Si un camino cruza un cauce o una rambla:** nunca se rellena, aunque esté seco. Ese tramo es un vado o una pasarela (regla 9).
-- **Si una pasarela supera su luz máxima o su altura está fuera de rango:** no es construible, y el plano lo avisa.
+- **Si una pasarela supera su luz máxima o su altura está fuera de rango, o un vado supera `longitud_vado_max_m`:** no es construible, y el plano lo avisa.
+- **Si una unión cae sobre el tablero de una pasarela o dentro de un vado:** no es construible (regla 9).
 - **Si el ancho pedido está fuera de rango:** la herramienta no deja salir de `ancho_min_m`–`ancho_max_m`.
 - **Si solo parte de un tramo "siguiendo el terreno" es demasiado empinada:** solo esa parte se marca como no construible, y el plano no se puede confirmar hasta corregirla. El jugador puede pasarla a rasante fija o cambiar el trazado.
 - **Si un tramo se solapa con otro sin compartir nodos:** no es construible, y el plano lo avisa.
@@ -355,6 +357,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 | `horas_camino_m2` (tierra) | 0,5 | 0,1–4 | Nadie construye caminos | Caminos gratis | F5 |
 | `altura_pasarela_min_m` / `altura_pasarela_max_m` | 0,5 / 4 | 0,3–6 | Pasarelas irreales | Se corta con cualquier subida del agua | Regla 9, F5 |
 | `luz_pasarela_max_m` | 15 | 3–40; ≥ `ancho_cauce_m` | — | El cauce no se puede cruzar | Regla 9 |
+| `longitud_vado_max_m` | 15 | 3–40; ≥ `ancho_cauce_m` | Caminos que recorren el lecho | El cauce no se puede vadear | Regla 9 |
 | `madera_tablero_m3_por_m` | 0,15 | 0,05–1 | Pasarelas carísimas | — | F5 |
 | `madera_pilares_m3_por_m2` | 0,05 | 0,01–0,5 | Solo pasarelas bajas | La altura sale gratis | F5 |
 | `horas_pasarela_m` | 4 | 1–20 | — | — | F5 |

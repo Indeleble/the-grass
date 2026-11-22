@@ -49,3 +49,47 @@ Huellas (git hash-object, tras la revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-22 — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: L · Especialistas: ux-designer, ui-programmer, systems-designer, technical-artist, world-builder, qa-tester; síntesis del creative-director
+Bloqueos: 15 · Recomendaciones: 10 grupos · Veredicto anterior resuelto: parcial (3 resueltos, 2 resueltos con choques nuevos, 7 parciales)
+Resumen: Segunda revisión, la primera independiente de la versión revisada, con el imán y el camino fantasma y con la especificación de cámara y controles ya escrita. Encaja con los pilares; los bloqueos eran contradicciones nuevas en clics, estados, fantasma y uniones, filas de la regla 3 que chocaban con caminos, y huecos físicos en plano inclinado, taludes y terraza. Se revisó en la misma sesión (opción A) con las 12 decisiones recomendadas, aceptadas por el usuario, y se recogieron los cambios pendientes de cámara y controles. La versión revisada necesita otra revisión independiente.
+Hallazgos:
+- [BLOQUEO] Clic sobre un nodo del propio plano (seleccionar frente a enlazar; no se podía prolongar). → El clic enlaza o prolonga según el imán; Ctrl+clic selecciona (reglas 10–12; D1).
+- [BLOQUEO] Terreno: clic sobre camino o encargo seleccionaba, contra cámara. → El clic siempre dibuja; Ctrl+clic selecciona el encargo (reglas 17 y 26; D2).
+- [BLOQUEO] Tabla de estados incompleta. → Rehecha: confirmar desde Dibujando, vaciar el trazo, selección, rechazos, salir; plano compartido por Trazar, Editar y Sendero con ediciones acumuladas (D5).
+- [BLOQUEO] Entrada del plano inclinado y del muro suelto sin secuencia. → Área, borde inicial, cota, borde final, cota; muro: línea, lado A, lado B o terreno natural (reglas 20 y 23; D8).
+- [BLOQUEO] "Volver" contradecía la regla 7 y los niveles de cámara. → Regla 2b por niveles y condiciones; deshace puntos hasta vaciar; salir conserva el plano; descartar es una acción aparte con confirmación (D3).
+- [BLOQUEO] Fantasma "exacto" frente a la consulta de 100 ms. → Punto resuelto y geometría en el mismo fotograma; validez y coste con "calculando"; clic sin esperar; confirmar espera un resultado fresco (D11).
+- [BLOQUEO] Revalidación con existencias que cambian cada tick. → Se comparan clase, motivos y coste necesario; las existencias no bloquean (regla 4; D12).
+- [BLOQUEO] Regla 3, fila de pendiente sobre el límite frente a caminos regla 3 y F3. → Partida en ajustada (rasante fija, nodo libre) y no construible (seguir el terreno, unión o altura escrita).
+- [BLOQUEO] I8 falsa con alturas o anchos distintos. → Topología y planta canónicas; alturas y anchos según la prioridad de caminos.
+- [BLOQUEO] CU-16 "limpia" con camino en obra. → Pide la confirmación aparte; "Cortado" pasa a CU-09.
+- [BLOQUEO] Imán: el mínimo se medía al cursor y una T podía quedar a 1,9 m de un nodo. → Radio con la proyección (px y topes en metros); el pie a menos de la separación engancha al nodo; desempate; último nodo excluido (D6).
+- [BLOQUEO] Tolerancia de 1 mm para "pasa por un nodo" y "coincide"; CU-15 frente a CU-07. → Ambos usan `separacion_nodos_min_m`; CU-15 limpia a 50 m y pendiente de límites a 10 m.
+- [BLOQUEO] F1 sin definir fuera de la franja. → Distancias con signo a las rectas de los bordes y cota constante fuera; pendiente máxima real; modo lineal por longitud del eje (D8).
+- [BLOQUEO] Huella del talud sin definir. → Fuera del polígono; todas las validaciones con la huella (regla 22b; D9).
+- [BLOQUEO] Terraza: encargos que se solapan y laderas sin definir. → Lote atómico; escalón = salto con plataforma; parcial arriba con mínimo; no construible con cauce o con ancho llano menor que `ancho_llano_min_m`; equilibrio solo con tierra (D10).
+- [RECOMENDADO] Cambios pendientes de cámara y controles. → Regla 2 con contexto y condición (cancelar seleccionado solo sin herramienta; último confirmado por herramienta); imán con la proyección; CA-31 y el caso límite diferidos; sin marcas de provisional.
+- [RECOMENDADO] Filas que faltaban en la regla 3 (talud que no cabe, relleno en cauce, terreno sobre cauce, plano sin cambios) y precedencia de clases. → Añadidas.
+- [RECOMENDADO] Respetar caminos con el camino dentro del área. → Obra a los dos lados con talud contra el camino (D7).
+- [RECOMENDADO] Render: partición de polígonos, patrones en píxeles, legibilidad lejana, encargo superpuesto, pasarela bajo el agua. → Requisitos visuales y Pendiente de arquitectura.
+- [RECOMENDADO] Pendiente de arquitectura incompleto. → Consulta (una en vuelo, descarte, hilo), confirmación atómica, precisión, dibujo incremental, lógica de presentación y sus tests (proyecto nuevo: lo decide el usuario).
+- [RECOMENDADO] F2: validaciones de parámetros y frontera de 3,8 m. → Añadidas; "sin aviso de margen".
+- [RECOMENDADO] Campo de texto, diálogos, mensajes de clics rechazados, controles en pantalla. → Requisitos de interfaz.
+- [RECOMENDADO] Criterios: varios THEN, sin fronteras, por texto, entradas no reproducibles. → `pruebas.md` rehecho; matriz con escenario base, "limpia" definida, I9–I10 y CU-20.
+- [RECOMENDADO] Decididas después por el usuario (todas las opciones recomendadas): F2 propone al menos la altura de la orilla más baja; la propuesta vado/pasarela queda fija al crearse el cruce; `longitud_vado_max_m` en caminos; cada lado del muro suelto ocupa medio ancho del trazo, con talud exterior en la huella; zanja referida al primer vértice, ancho de fondo y aviso "tramo sin excavar"; el plano pendiente se ve tenue sin su herramienta.
+- Desacuerdos: gravedad de la terraza y de los contornos (world-builder y technical-artist: bloqueo; creative-director: terraza bloqueo acotado, contornos recomendado más invariantes). Respetar caminos: world-builder ambos lados, qa-tester lado del primer punto; se eligió ambos lados. Test del fantasma: se compara con la consulta tras el clic, no consigo mismo.
+- [PREGUNTA] aplazada por el usuario (no bloquea): límites de las uniones. Dependen de ella, además de lo ya marcado, variantes de CU-04, CU-05, CU-06, CU-12, CU-13, CU-14 y CU-15, y el polígono de unión de las capturas.
+- Dependencias actualizadas, con aprobación del usuario: caminos (regla 9: longitud del vado y uniones sobre cruces; regla 11: unión sobre tramo en obra; CA-20, CA-40b, CA-40c, CA-48b) y terraformación (regla 8: huella y talud no construible; regla 10: lote de terraza; F5 "ajustada"; casos límite de solape y encargo nulo; formas por herramienta; CA-24 a CA-26). Terraformación no tiene registro de revisiones.
+- Pendiente para `interfaz/camara-y-controles` (en su segunda revisión): Ctrl+clic en Trazar y en Terreno; condición de Tab; O y U solo en terreno; cadena de "volver" de la regla 2b. Petición a hidrología (no bloquea): crecida por cauce.
+Huellas (git hash-object, tras la revisión):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 627c7dd9163d4c41baf99b6f551b30bae263f224
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: e3a57afa244c9ce75f8c4b379a5d413b47edc3df
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 36a512054b737445f9e12f7f9cf2bea3f42c6cae
+- docs/10-sistemas/logistica/caminos/especificacion.md: ccc92f226a9f8203ff3801eadf852f20ea8d26b9
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: a7add47b1d9df7439fe43c31bb9e7e14120df5e3
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445

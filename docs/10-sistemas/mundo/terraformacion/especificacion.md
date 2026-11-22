@@ -2,7 +2,7 @@
 titulo: Terraformación
 sistema: mundo/terraformacion
 estado: borrador
-fecha: 2026-11-21
+fecha: 2026-11-22
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -74,12 +74,14 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - Lo que sale es piedra, un recurso, y no tierra.
    - La piedra no sirve de relleno: sirve para construir, por ejemplo muros.
 8. **Taludes.** La tierra sin muro no puede tener más pendiente que `angulo_talud_max_grados` de su sustrato. El encargo añade solo el talud necesario en los bordes, y el plano lo muestra con su coste. La roca se sostiene en vertical.
+   - **Huella** (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22): los taludes y muros que añade un encargo quedan fuera del área dibujada. La huella del encargo es el área más esos taludes y muros, y las restricciones de la regla 11 y el solape se comprueban con la huella.
+   - Una superficie nueva de tierra (la del interior de un plano inclinado, por ejemplo) más empinada que `angulo_talud_max_grados` de su sustrato y sin muro no es construible. La ladera natural que el encargo no toca no cuenta.
 9. **Muros de contención (elección del usuario, 2026-11-21).**
    - Permiten un desnivel vertical de hasta `altura_muro_max_m` según su material (madera o piedra).
    - Cuestan material por metro cuadrado (`material_muro_por_m2`).
    - Se construyen antes que el corte o el relleno de al lado.
    - En el MVP no se deterioran.
-10. **Las terrazas no son una entidad (elección del usuario, 2026-11-21).** La herramienta de terrazas solo crea encargos normales de allanar, elevar y muro. Cuando terminan, el mundo no guarda que aquello fue una terraza: solo quedan alturas, sustrato, suelo y muros. Que un escalón retenga agua, tenga su propia humedad o su propio microclima sale de la simulación (hidrología, suelo, clima) por su forma plana y su borde, igual que en cualquier otro sitio llano (B: water, "Terrazas", reinterpretado).
+10. **Las terrazas no son una entidad (elección del usuario, 2026-11-21).** La herramienta de terrazas solo crea encargos normales de allanar, elevar y muro. Los crea como un **lote**: entre ellos no cuenta el solape, cada muro va antes que el corte y el relleno de al lado (regla 9), y se cancelan juntos (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). Cuando terminan, el mundo no guarda que aquello fue una terraza: solo quedan alturas, sustrato, suelo y muros. Que un escalón retenga agua, tenga su propia humedad o su propio microclima sale de la simulación (hidrología, suelo, clima) por su forma plana y su borde, igual que en cualquier otro sitio llano (B: water, "Terrazas", reinterpretado).
 11. **Restricciones.**
     - No se terraforma bajo un edificio: hay que demolerlo antes.
     - Sobre un camino sí se puede (elección del usuario, 2026-11-22; lo detalla `logistica/caminos`, regla 12):
@@ -214,13 +216,13 @@ La fórmula se define como:
 | altura_muro_max_m[material] | float | 0,5–5 | m | data/ | Altura máxima por material (madera, piedra) |
 | material_muro_por_m2[material] | float | 0,05–1 | m³/m² | data/ | Material por metro cuadrado de muro |
 
-**Rango de salida:** se cumple o no. Un desnivel mayor que el máximo se resuelve con talud encima o con varios escalones, y el plano lo avisa.
+**Rango de salida:** se cumple o no. Un desnivel mayor que el máximo se resuelve con talud encima o con varios escalones, y el plano lo muestra como un ajuste ("ajustada" en `interfaz/herramientas-de-trazado`, regla 3).
 **Ejemplo:** 30 m de muro de piedra de 1,5 m dan 45 m²; con 0,5 m³/m², son 22,5 m³ de piedra.
 
 ## Casos límite
 
-- **Si dos encargos se solapan:** no se permite. El plano avisa, y hay que cancelar el que está en curso o esperar a que termine (elección del usuario, 2026-11-21).
-- **Si un encargo no cambia nada** (altura objetivo igual a la actual): trabajo 0, y se da por terminado al confirmarlo.
+- **Si dos encargos se solapan** (sus huellas, regla 8): no se permite, salvo entre los encargos de un mismo lote de terraza (regla 10). El plano avisa, y hay que cancelar el que está en curso o esperar a que termine (elección del usuario, 2026-11-21).
+- **Si un encargo no cambia nada** (altura objetivo igual a la actual): trabajo 0, y se da por terminado al confirmarlo. La herramienta no deja confirmarlo (`interfaz/herramientas-de-trazado`, regla 5); este caso queda para encargos de un mod o del modo de validación.
 - **Si un tramo está bajo agua permanente** (por ejemplo, el cauce): no avanza nunca (tramo inundado). Para excavar en el cauce hay que desviar antes el agua. El plano avisa de los tramos que están bajo el agua.
 - **Si un tramo deja una depresión sin salida:** se convierte en charca por las reglas de `agua/hidrologia`.
 - **Si una excavación conecta con el río:** el agua entra al terminar el tramo que abre la conexión, y no antes.
@@ -283,7 +285,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 - **Herramientas:** allanar, excavar, elevar, muro, terrazas y plano inclinado (los atajos). Cada una con:
   - un cuentagotas para tomar la altura objetivo y un ajuste numérico (B: world-generation);
-  - modo de área y modo lineal, para zanjas;
+  - modo de área y modo lineal, para zanjas; terrazas solo de área y muro solo lineal (`interfaz/herramientas-de-trazado`, regla 18);
   - la opción "respetar caminos" (regla 11).
 - **Antes de confirmar:**
   - corte, relleno y balance de tierra (si sobra o falta);
