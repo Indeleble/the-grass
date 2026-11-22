@@ -42,7 +42,7 @@ Sin este subsistema, el jugador no puede ver ni tocar el juego. Es la puerta de 
 
 ## Fantasía del jugador
 
-El jugador usa la cámara directamente y todo el tiempo. Lo que debe sentir: **del valle al colono, sin cortes** (elección del usuario, 2026-11-22). Con un solo gesto se aleja hasta ver el valle entero (dónde verdea, por dónde corre el agua, dónde se han abierto caminos) y con otro se acerca hasta un colono que cruza el arroyo con el agua por las piernas. La cámara nunca estorba a esa curiosidad. No hay vistas bloqueadas, ni saltos de escala, ni paneles que sustituyan a mirar. El estado del mundo se lee en el mundo (principio transversal), y los efectos son locales y visibles (pilar 1): para saber por qué un campo amarillea, el jugador baja a mirarlo.
+El jugador usa la cámara directamente y todo el tiempo. Lo que debe sentir: **del valle al colono, sin cortes** (elección del usuario, 2026-11-22). Girando la rueda se aleja hasta ver el valle (dónde verdea, por dónde corre el agua, dónde se han abierto caminos), entero hasta donde llega la distancia máxima (F4), y con otro gesto se acerca hasta un colono que cruza el arroyo con el agua por las piernas. La cámara nunca estorba a esa curiosidad. No hay vistas bloqueadas, ni saltos de escala, ni paneles que sustituyan a mirar. El estado del mundo se lee en el mundo (principio transversal), y los efectos son locales y visibles (pilar 1): para saber por qué un campo amarillea, el jugador baja a mirarlo.
 
 Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha parda junto a la acequia. Se acerca sin soltar el ratón, rodea la ladera y descubre que la terraza de arriba desvía el agua. Gira para ver el perfil y traza la corrección allí mismo.
 
@@ -78,22 +78,23 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
    - El pivote nunca sale del mapa (`tamano_mapa_m`, de `mundo/generacion-del-mapa`).
    - La cámara nunca queda a menos de `altura_min_sobre_suelo_m` sobre el terreno o sobre la superficie del agua que tiene debajo, ni bajo el agua.
    - El terreno no se interpone entre la cámara y el pivote.
-   - A gran distancia, la inclinación efectiva no baja de la de F7, para que la vista lejana muestre el valle y no solo el horizonte (revisión del 2026-11-22).
-   - **Corrección** (elección del usuario, 2026-11-22; revisión del 2026-11-22). Si los valores deseados incumplen uno de estos límites, la cámara corrige primero la inclinación efectiva: la sube hasta cumplirlos (F5, F7). Si ni a 90° basta, acerca la distancia efectiva, nunca por debajo de `distancia_min_m`. Los límites son duros: la cámara nunca queda bajo el suelo, bajo el agua ni por debajo de `altura_min_sobre_suelo_m`, ni un solo fotograma, así que la corrección actúa en el mismo fotograma en que hace falta.
-   - **Vuelta.** Cuando el límite deja de actuar, la inclinación y la distancia efectivas vuelven a las deseadas con un movimiento suave, sin rebote, que termina en `tiempo_suavizado_s` y es igual con cualquier tasa de fotogramas. Para no oscilar al rodear una loma, no vuelven mientras la línea de vista a la inclinación deseada no pase al menos `histeresis_vista_m` por encima del terreno.
-   - Mientras un límite actúa, un indicador discreto dice "vista limitada por el suelo".
-   - F1 usa la distancia efectiva. El zoom y los controles de inclinación (R, F, arrastre central) parten de los valores efectivos, así que no hay zona muerta.
+   - A gran distancia, la inclinación efectiva tiende a la de F7, para que la vista lejana muestre el valle y no solo el horizonte (revisión del 2026-11-22). Es un límite **suave** (revisión del 2026-11-22, tercera): la inclinación efectiva se acerca a la de F7 con el mismo movimiento suave de la vuelta, en los dos sentidos, así que un paso de zoom no la hace saltar.
+   - **Corrección** (elección del usuario, 2026-11-22; revisión del 2026-11-22). Si los valores deseados incumplen uno de los tres primeros límites (pivote, altura sobre el suelo o el agua, terreno interpuesto), la cámara corrige primero la inclinación efectiva: la sube hasta cumplirlos (F5). Si ni a 90° basta, acerca la distancia efectiva, nunca por debajo de `distancia_min_m`. Esos tres límites son **duros**: la cámara nunca queda bajo el suelo, bajo el agua ni por debajo de `altura_min_sobre_suelo_m`, ni un solo fotograma, así que la corrección actúa en el mismo fotograma en que hace falta.
+   - **Prioridad y orden** (revisión del 2026-11-22, tercera). Los límites duros mandan sobre mantener un punto bajo el cursor (reglas 3 y 4): mientras uno actúa, el punto agarrado puede desplazarse en la pantalla. En cada fotograma, primero los controles cambian los valores deseados; después se calculan los efectivos (límites duros y F7); por último se deriva el pivote (regla 1).
+   - **Vuelta.** Cuando un límite duro deja de actuar, la inclinación y la distancia efectivas vuelven a las deseadas (o a la de F7, si es mayor) con un movimiento suave, sin rebote, que termina en `tiempo_suavizado_s` y es igual con cualquier tasa de fotogramas. Para no oscilar al rodear una loma, la vuelta por el terreno interpuesto no empieza mientras la línea de vista con una inclinación `histeresis_vista_grados` menor que la deseada (o 0°, si sale negativa) corte el terreno en algún punto que no sea el pivote. La altura mínima no lleva histéresis: F5 cambia de forma continua con la distancia.
+   - Mientras un límite duro actúa, un indicador discreto dice "vista limitada por el suelo". Mientras F7 mantiene la inclinación efectiva por encima de la deseada, dice "vista limitada por la distancia".
+   - F1 usa la distancia efectiva. Un control que se aleja del límite (subir la inclinación con R o el arrastre central, o alejarse con el zoom cuando la distancia está acortada) parte del valor efectivo, así que no hay zona muerta. Un control que va hacia el límite (bajar la inclinación con F) cambia solo el valor deseado; el efectivo no cambia mientras el límite actúe. Así la cámara siempre vuelve a lo último que pidió el jugador (revisión del 2026-11-22, tercera).
 6. **Inicio y carga.**
    - Al empezar una partida, el pivote está en el punto de inicio (`mundo/generacion-del-mapa`, requisitos de interfaz), con `distancia_inicial_m`, `inclinacion_inicial_grados` y `rotacion_inicial_grados`.
-   - Al cargar una partida, la cámara vuelve a la posición guardada: los cuatro valores deseados (elección del usuario, 2026-11-22). Si alguno queda fuera de sus límites, se recorta a ellos (regla 5).
+   - Al cargar una partida, la cámara vuelve a la posición guardada: los cuatro valores deseados (elección del usuario, 2026-11-22). Si alguno queda fuera de su rango, se recorta a él; los valores efectivos los calcula después la regla 5.
 7. **Llevar la vista a un punto** (elección del usuario, 2026-11-22).
    - Es un servicio que usan otros sistemas: siguiente problema, avisos.
    - La cámara vuela al punto conservando la rotación, la inclinación y la distancia deseadas. El vuelo es breve y su duración crece con el recorrido (F6).
    - Si el jugador mueve la cámara durante el vuelo (desplazar, orbitar, rotar, inclinar o hacer zoom, con ratón o teclado), el vuelo se interrumpe donde está.
 8. **Seguir** (elección del usuario, 2026-11-22).
-   - Con un colono o un animal seleccionado, la acción "seguir" (G) hace que el pivote lo acompañe. Si mientras se sigue a uno se selecciona otro y se pulsa G, se pasa a seguir al nuevo (revisión del 2026-11-22).
-   - La acción "dejar de seguir" (G, o el botón del indicador) es del contexto Cámara y actúa siempre que se esté siguiendo, aunque no haya nada seleccionado o haya una herramienta activa.
-   - Mientras se sigue, orbitar y hacer zoom actúan alrededor de lo seguido, sin usar el cursor (reglas 3 y 4).
+   - Con un colono o un animal seleccionado que no es el que ya se sigue, la acción "seguir" (G) lleva la vista hasta él con un vuelo de F6 (conservando la rotación, la inclinación y la distancia deseadas; el destino se actualiza con su posición mientras dura) y, desde que llega, el pivote lo acompaña (revisión del 2026-11-22, tercera). Si mientras se sigue a uno se selecciona otro y se pulsa G, se pasa a seguir al nuevo, con el mismo vuelo (revisión del 2026-11-22).
+   - La acción "dejar de seguir" (G, o el botón del indicador) es del contexto Cámara y actúa siempre que se esté siguiendo: sin nada seleccionado, con lo seguido aún seleccionado, con otra cosa que no es un colono ni un animal seleccionada o con una herramienta activa. Como "seguir" solo actúa con otro colono o animal, en esos casos G cae al nivel 2 (regla 15).
+   - Mientras se sigue, también durante el vuelo hasta lo seguido, orbitar y hacer zoom actúan alrededor de lo seguido, sin usar el cursor (reglas 3 y 4), y no interrumpen el vuelo.
    - Desplazar la cámara (teclado o arrastre derecho), dejar de seguir, que llegue una petición de llevar la vista o que lo seguido desaparezca terminan el seguimiento.
    - Seleccionar otra cosa o "volver" sueltan la selección, pero no terminan el seguimiento: el indicador "Siguiendo a …" sigue a la vista.
 9. **Tiempo real.** La cámara se mueve igual en pausa y a cualquier velocidad de juego. No usa el tiempo de la simulación.
@@ -133,8 +134,8 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     - Dentro de un nivel y un perfil, cada asignación es de una sola acción. Cuando un mismo gesto hace cosas distintas según lo que hay bajo el cursor, es una sola acción que decide por dentro (por ejemplo, "clic en Editar": seleccionar, o añadir un nodo sobre un tramo del camino ya seleccionado).
     - Una misma acción puede estar en varios contextos (por ejemplo, "volver"): cada uno resuelve su parte con su condición, y no cuenta como conflicto.
     - Una acción puede tener una **condición** (por ejemplo, "plano con problemas"). Si no se cumple, la búsqueda sigue hacia abajo. Así Tab lleva al siguiente problema del plano cuando lo hay y, si no, al siguiente aviso.
-    - **"Volver"** (Esc o clic derecho) es una sola acción que cada nivel resuelve con su condición, del 4 al 1: primero cierra un diálogo o panel abierto; después, la cadena de la herramienta (`interfaz/herramientas-de-trazado`, regla 2b: la subherramienta suelta lo seleccionado, y Herramientas cancela el gesto, deshace puntos y sale); y, en Global, suelta la selección y cierra la ficha. Sin nada de eso, no hace nada; el menú del juego llegará con `partida/opciones-y-mods` (revisión del 2026-11-22).
-    - **Identidad de una asignación:** la entrada (tecla, botón o rueda), los modificadores exactos (Ctrl y Mayús) y el gesto. R y Ctrl+R son asignaciones distintas; con Ctrl o Mayús pulsado, la rueda no hace zoom. Las teclas de movimiento (W A S D, flechas, Q E R F) ignoran los modificadores, para poder moverse mientras se ajusta algo.
+    - **"Volver"** (Esc o clic derecho). Con un diálogo o un panel modal abierto, lo cierra: es la acción del contexto exclusivo, no de la búsqueda por niveles. Si no, es una sola acción que cada nivel resuelve con su condición, del 4 al 1: primero la cadena de la herramienta (`interfaz/herramientas-de-trazado`, regla 2b), que es la que fija el orden entre soltar lo seleccionado, cancelar el gesto en curso, deshacer puntos y salir; y, en Global, suelta la selección y cierra la ficha. Sin nada de eso, no hace nada; el menú del juego llegará con `partida/opciones-y-mods` (revisión del 2026-11-22). Durante un arrastre, solo Esc puede cancelarlo: un clic derecho no hace nada, porque hay un solo gesto de ratón a la vez (tabla de gestos).
+    - **Identidad de una asignación:** la entrada (tecla, botón o rueda), los modificadores exactos (Ctrl y Mayús) y el gesto. R y Ctrl+R son asignaciones distintas; con Ctrl o Mayús pulsado, la rueda no hace zoom. Las teclas de movimiento (W A S D, flechas, Q E R F) ignoran los modificadores, para poder moverse mientras se ajusta algo, salvo cuando el perfil tiene una acción con esa tecla física y esos modificadores exactos: entonces la entrada es de esa acción, aunque su condición no se cumpla, y nunca cae al movimiento (por ejemplo, Ctrl+R en Terreno, o Ctrl+Z en AZERTY, que está en la tecla física de W) (revisión del 2026-11-22, tercera).
     - **Gestos** (revisión del 2026-11-22):
 
       | Gesto | Cuándo ocurre |
@@ -146,7 +147,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
       | Doble clic | Segunda pulsación antes de `intervalo_doble_clic_s` y a menos de `umbral_arrastre_px` de la primera; el primer clic ya actuó como clic |
       | Rueda | Cada paso, también fraccionario |
 
-      Los modificadores se leen al pulsar. Si el perfil no tiene acción para un doble clic, cuenta como un clic más; si no la tiene para un arrastre del botón izquierdo, al soltar cuenta como un clic en el punto de la pulsación. Un gesto de ratón a la vez: un botón nuevo durante un arrastre no hace nada.
+      Los modificadores se leen al pulsar. Si el perfil no tiene acción que pueda actuar (con su condición cumplida) para un doble clic, cuenta como un clic más. Con una herramienta activa, si no la tiene para un arrastre del botón izquierdo (la condición se evalúa al pulsar), al soltar cuenta como un clic en el punto de la pulsación. Sin herramienta, un arrastre izquierdo no hace nada (regla 12; revisión del 2026-11-22, tercera). Un gesto de ratón a la vez: un botón nuevo durante un arrastre no hace nada; la rueda y el teclado sí actúan.
     - **Alt** no es un modificador: mantenerlo (suspender el imán) es un estado, y los clics actúan igual con él pulsado.
 16. **Asignación por defecto en `data/`.** Se valida al arrancar:
     - cada acción tiene al menos una asignación o un botón en pantalla;
@@ -161,7 +162,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     |---|---|
     | Global (1) | Espacio: pausa · 1 2 3: velocidades (las define `partida/tiempo`) · C: herramienta de caminos · T: herramienta de terreno · L: capas · Tab y Mayús+Tab: llevar la vista al siguiente aviso de la colonia · B: norte arriba · F12: ayuda de controles · Esc o clic derecho: volver (soltar la selección y cerrar la ficha) |
     | Cámara (2) | W A S D o flechas: desplazar · arrastre derecho: desplazar · Q E: rotar · R F: inclinar · arrastre central: orbitar · rueda, + − (y las del teclado numérico): zoom · G (siguiendo): dejar de seguir |
-    | Selección (3) | clic: seleccionar y recorrer lo superpuesto · G (colono o animal seleccionado): seguir · Supr (encargo o camino sin terminar seleccionado): abrir el diálogo de cancelarlo |
+    | Selección (3) | clic: seleccionar y recorrer lo superpuesto · G (colono o animal seleccionado que no es el seguido): seguir · Supr (encargo o camino sin terminar seleccionado): abrir el diálogo de cancelarlo |
     | Herramientas, común (3) | clic (subherramienta de dibujo): colocar punto · doble clic o Intro: terminar trazo (el segundo clic del doble clic no coloca otro punto) · Ctrl+Intro: confirmar · Ctrl+Supr: descartar · Ctrl+Z / Ctrl+Y: deshacer / rehacer paso · Ctrl+Mayús+Z: cancelar el último plano confirmado (con diálogo) · F1–F6: elegir la subherramienta n de la herramienta activa · P: cuentagotas (Mayús+P: superficie del agua) · N: escribir altura · AvPág RePág: subir y bajar un paso · Ctrl+rueda o Ctrl+AvPág/RePág: ancho · Tab (plano con problemas o avisos): siguiente problema y, si no hay, siguiente aviso del plano · Esc o clic derecho: volver (regla 2b de herramientas) |
     | Terreno (3) | Ctrl+R: respetar caminos · Ins: colocar acopio · O: forma · U: borde · Ctrl+clic (encargo bajo el cursor): seleccionar encargo y abrir su ficha |
     | Trazar (4) | M: modo en planta · X: curva de tres puntos · H: modo en alzado · Mayús+rueda o Mayús+AvPág/RePág: límite de pendiente · V: cambiar el tipo del cruce bajo el cursor · I: alternar imán · Alt (mantener): suspender imán · Ctrl+clic (nodo del plano bajo el cursor): seleccionar nodo · arrastre izquierdo: trazo libre (en modo libre) · Esc o clic derecho: volver (soltar lo seleccionado) |
@@ -175,7 +176,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     - Las teclas de movimiento (W A S D, Q E R F) se asignan por su posición física, para que caigan en el mismo sitio en QWERTY, AZERTY u otras.
     - Las demás letras (C, T, L, G, I, P, N, M, X, H, K, O, U, V, B y las combinaciones con Ctrl) se asignan por su letra, para que el nombre se pueda recordar: Ctrl+Z es Z en cualquier distribución.
     - Los dígitos, + y −, las teclas F, Intro, Supr, Ins, Tab, AvPág y RePág se asignan por su posición física, sin contar el Mayús que algunas distribuciones necesitan para escribirlas.
-    - El MVP garantiza QWERTY, AZERTY y QWERTZ: la validación de arranque comprueba que en ellas no coinciden una tecla por posición y otra por letra. Otras distribuciones (Dvorak, Colemak) funcionan sin garantía; si coinciden, gana la asignada por posición (revisión del 2026-11-22).
+    - El MVP garantiza QWERTY, AZERTY y QWERTZ: la validación de arranque comprueba que en ellas no coinciden, en la misma tecla física y con los mismos modificadores, una asignación por posición y otra por letra (W y Ctrl+Z no coinciden: la regla 15 resuelve cuál actúa). Las tablas de esas tres distribuciones (tecla física → letra) van en `data/` (revisión del 2026-11-22, tercera). Otras distribuciones (Dvorak, Colemak) funcionan sin garantía; si coinciden, gana la asignada por posición (revisión del 2026-11-22).
     - La ayuda de controles y las indicaciones de los controles muestran el nombre de la tecla en la distribución del jugador.
 
 ### Estados y transiciones
@@ -186,12 +187,13 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
 |---|---|---|
 | Libre | Arrastrando | Empieza un arrastre con el botón derecho o el central (regla 2, umbral) |
 | Arrastrando | Libre | Se suelta el botón, o la ventana pierde el foco |
-| Libre | Siguiendo | "Seguir", con un colono o un animal seleccionado |
+| Libre | Siguiendo | "Seguir", con un colono o un animal seleccionado: la vista vuela hasta él (F6) y, desde que llega, lo acompaña |
+| En vuelo | Siguiendo | "Seguir": el vuelo cambia de destino a lo seguido, desde donde está |
 | Siguiendo | Orbitando lo seguido | Empieza un arrastre con el botón central |
 | Orbitando lo seguido | Siguiendo | Se suelta el botón, o la ventana pierde el foco |
 | Siguiendo | Arrastrando | Empieza un arrastre con el botón derecho (termina el seguimiento) |
 | Siguiendo | Libre | Desplazar con el teclado, "dejar de seguir", o lo seguido desaparece |
-| Siguiendo | Siguiendo | "Seguir" con otro colono o animal seleccionado: pasa a seguir al nuevo |
+| Siguiendo | Siguiendo | "Seguir" con otro colono o animal seleccionado: pasa a seguir al nuevo, con un vuelo hasta él |
 | Orbitando lo seguido | Libre | Lo seguido desaparece (termina también la órbita) |
 | Orbitando lo seguido | Orbitando lo seguido | Llega una petición de llevar la vista: se ignora mientras dura el arrastre |
 | Libre o Siguiendo | En vuelo | Otro sistema pide llevar la vista a un punto (termina el seguimiento) |
@@ -200,7 +202,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
 | En vuelo | Libre o Arrastrando | El jugador mueve la cámara: el vuelo se interrumpe donde está |
 | Arrastrando | Arrastrando | Llega una petición de llevar la vista: se ignora mientras dura el arrastre |
 
-Hacer zoom y rotar o inclinar con el teclado no cambian el estado. La corrección de la regla 5 actúa en cualquier estado.
+Hacer zoom y rotar o inclinar con el teclado no cambian el estado. La corrección de la regla 5 actúa en cualquier estado. El giro de la brújula (B) no es un vuelo de la regla 7: no cambia el estado (requisitos de interfaz).
 
 **Selección:** nada seleccionado → seleccionado con un clic sobre algo; seleccionado → lo siguiente superpuesto, con otro clic en el mismo punto (después del sitio, el primero); seleccionado → nada seleccionado, con "volver", con un clic fuera del mapa o en el cielo, al desaparecer lo seleccionado o al activar una herramienta.
 
@@ -278,6 +280,8 @@ La fórmula distancia_max_m se define como:
 
 `distancia_max_m = min(distancia_max_tope_m, margen_vista_completa × tamano_mapa_m × √2 / (2 × tan(campo_vision_min_grados / 2)))`
 
+Si el segundo término pasa del tope, manda el tope y el valle entero no cabe en la vista cenital: se ve hasta donde llega el tope (elección del usuario, 2026-11-22, tercera revisión). Con los valores iniciales pasa con el mapa de 8 km y un campo de visión mínimo por debajo de unos 43° (por ejemplo, 30° en 16:9, o 50° en una ventana vertical 9:16).
+
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
@@ -287,7 +291,7 @@ La fórmula distancia_max_m se define como:
 | distancia_max_tope_m | float | ver Parámetros | m | data/ | Tope absoluto, para ventanas estrechas o campos de visión pequeños |
 
 `√2` es la diagonal del cuadrado (constante universal): así el valle entero cabe en la vista cenital con cualquier rotación (elección del usuario, 2026-11-22). Al cambiar el tamaño de la ventana, el recorte actúa sobre la distancia efectiva; la deseada y la guardada no cambian.
-**Rango de salida:** de `distancia_min_m` a `distancia_max_tope_m`. Con 50° en vertical, 16:9 y margen 1,05: 6369 m para 4 km y 12 738 m para 8 km. Con 30°: 11 084 m para 4 km; con 90°, 2970 m. Con 30° y una ventana vertical 9:16, unos 19 700 m: lo recorta el tope. El coste de render a esa distancia es del spike R-06; lo que se dibuja llega hasta `distancia_vision_m`.
+**Rango de salida:** de unos 2828 m (90°, margen 1 y 4 km) a `distancia_max_tope_m`. Con 50° en vertical, 16:9 y margen 1,05: 6369 m para 4 km y 12 738 m para 8 km. Con 30°: 11 084 m para 4 km y 22 168 m para 8 km, que el tope deja en 15 000 m; con 90°, 2970 m. Con 30° y una ventana vertical 9:16, unos 19 700 m: lo recorta el tope. El coste de render a esa distancia es del spike R-06; lo que se dibuja llega hasta `distancia_vision_m`, y lo que queda más lejos se pierde en la niebla.
 **Ejemplo:** mapa de 4000 m, 50°, 1,05: 6369 m.
 
 ### F5. Inclinación efectiva mínima sobre suelo llano
@@ -327,17 +331,19 @@ La fórmula t_vuelo se define como:
 
 La fórmula se define como:
 
-`inclinacion_min_distancia = inclinacion_min_grados + (inclinacion_min_lejos_grados − inclinacion_min_grados) × clamp((distancia_efectiva − distancia_inclinacion_ref_m) / (distancia_max_m − distancia_inclinacion_ref_m), 0, 1)`
+`inclinacion_min_distancia = inclinacion_min_grados + (inclinacion_min_lejos_grados − inclinacion_min_grados) × clamp((distancia_efectiva − distancia_inclinacion_ref_m) / (distancia_inclinacion_lejos_m − distancia_inclinacion_ref_m), 0, 1)`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
-| inclinacion_min_lejos_grados | float | ≥ `inclinacion_min_grados`; ≤ 90 | ° | data/ | Inclinación mínima a `distancia_max_m` |
-| distancia_inclinacion_ref_m | float | < `distancia_max_m` | m | data/ | Distancia a partir de la cual la inclinación mínima empieza a crecer |
+| inclinacion_min_lejos_grados | float | ≥ `inclinacion_min_grados`; ≤ 90 | ° | data/ | Inclinación mínima a `distancia_inclinacion_lejos_m` y más lejos |
+| distancia_inclinacion_ref_m | float | < `distancia_inclinacion_lejos_m` | m | data/ | Distancia a partir de la cual la inclinación mínima empieza a crecer |
+| distancia_inclinacion_lejos_m | float | > `distancia_inclinacion_ref_m` | m | data/ | Distancia a la que la inclinación mínima llega a `inclinacion_min_lejos_grados` |
 | distancia_efectiva | float | ≥ `distancia_min_m` | m | calculado | Distancia actual al pivote |
 
+Las dos distancias son parámetros propios y no dependen de F4, así que cambiar la ventana o el campo de visión no mueve la curva (revisión del 2026-11-22, tercera). Si `distancia_max_m` queda por debajo de `distancia_inclinacion_lejos_m`, la inclinación mínima no llega a `inclinacion_min_lejos_grados`, y es aceptable. F7 es un límite suave (regla 5): la inclinación efectiva se acerca a su valor en `tiempo_suavizado_s`.
 **Rango de salida:** de `inclinacion_min_grados` a `inclinacion_min_lejos_grados`. Lejos, la vista no puede quedar casi horizontal: se ve el valle y no solo el horizonte, y el coste de render queda acotado (revisión del 2026-11-22). Valores provisionales hasta el spike R-06.
-**Ejemplo:** con 5°, 30°, 1000 m y 6369 m: a 1000 m, 5°; a 3685 m, 17,5°; a 6369 m, 30°.
+**Ejemplo:** con 5°, 30°, 1000 m y 6000 m: a 1000 m, 5°; a 3500 m, 17,5°; a 6000 m y más, 30°. Un paso de zoom de 3000 a 3750 m mueve el objetivo de 15° a 18,75°, y la inclinación efectiva lo alcanza suavemente.
 
 Rotar e inclinar con el teclado y orbitar arrastrando son velocidades simples (grados por segundo o por píxel): van como parámetros, sin fórmula propia.
 
@@ -401,17 +407,18 @@ Generación y herramientas de trazado ya la nombran. Hidrología no: es una depe
 | `rotacion_inicial_grados` | 0 (norte arriba) | 0–360 | — | — | Regla 6 |
 | `altura_min_sobre_suelo_m` | 1,5 | 0,5–5 | No se ve a la altura de un colono | La cámara roza el suelo | Regla 5, F5 |
 | `tiempo_suavizado_s` | 0,3 | 0,1–1 | La cámara tarda en apartarse del terreno | Correcciones bruscas | Regla 5 |
-| `histeresis_vista_m` | 2 | 0,5–10 | Tarda en volver tras una loma | Oscila al rodear una loma | Regla 5 |
+| `histeresis_vista_grados` | 2 | 0,5–5 | Tarda en volver tras una loma | Oscila al rodear una loma | Regla 5 |
 | `campo_vision_grados` | 50 | 30–90 | Deformación en los bordes | Efecto de teleobjetivo, poco contexto | F3, F4 |
 | `velocidad_rotacion_grados_s` | 90 | 30–360 | Giro incontrolable | Rotar es tedioso | Regla 3 |
 | `velocidad_inclinacion_grados_s` | 60 | 20–180 | Giro incontrolable | Inclinar es tedioso | Regla 3 |
 | `sensibilidad_orbita_grados_px` | 0,25 | 0,05–1 | Pequeños gestos giran mucho | Hay que arrastrar media pantalla | Regla 3 |
 | `umbral_arrastre_px` | 4 | 2–15 | Los arrastres cortos se toman por clics | Un clic tembloroso se toma por arrastre | Reglas 2, 12 y 15 |
 | `intervalo_doble_clic_s` | 0,4 | 0,2–0,8 | Dos clics lentos se toman por doble clic | Cuesta hacer un doble clic | Regla 15 |
-| `distancia_max_tope_m` | 15 000 | 5000–25 000; ≥ F4 con 50° y el mapa mayor | Coste de render sin control | Con 8 km no cabe el valle | F4 |
+| `distancia_max_tope_m` | 15 000 | 5000–25 000 | Coste de render sin control | El valle entero no cabe con más configuraciones (F4) | F4 |
 | `distancia_vision_m` | 20 000 *(provisional, spike R-06)* | ≥ `distancia_max_tope_m` | Coste de render | Se corta el valle al fondo | F4, requisitos visuales |
 | `inclinacion_min_lejos_grados` | 30 *(provisional, spike R-06)* | `inclinacion_min_grados`–90 | Lejos solo se ve desde arriba | Horizonte vacío y coste de render | F7 |
-| `distancia_inclinacion_ref_m` | 1000 *(provisional, spike R-06)* | 100–`distancia_max_m` | La vista rasante llega lejos | Se pierde la vista rasante a media distancia | F7 |
+| `distancia_inclinacion_ref_m` | 1000 *(provisional, spike R-06)* | 100–5000; < `distancia_inclinacion_lejos_m` | Se pierde la vista rasante a media distancia | La inclinación mínima crece demasiado cerca | F7 |
+| `distancia_inclinacion_lejos_m` | 6000 *(provisional, spike R-06)* | 1000–15 000; > `distancia_inclinacion_ref_m` | La vista lejana se acerca al horizonte | La inclinación crece de golpe con poca distancia | F7 |
 | `tamano_min_marca_px` | 12 *(provisional, con el arte)* | 6–32 | La marca tapa lo que señala | No se encuentra lo seleccionado | Requisitos visuales |
 | `angulo_rasante_min_grados` | 2 | 0,5–10 | Se pierde el punto bajo el cursor cerca del horizonte | Saltos de kilómetros al agarrar el horizonte | Reglas 2, 3, 4 y 10 |
 | `radio_seleccion_min_px` | 8 | 4–20 | Se selecciona lo que no se apuntaba | Lo lejano no se puede seleccionar | Regla 12 |
@@ -422,7 +429,7 @@ Generación y herramientas de trazado ya la nombran. Hidrología no: es una depe
 | Perfiles de contextos | Los de la regla 15 | Cada contexto en algún perfil | — | — | Reglas 15 y 16 |
 | Asignación por defecto de acciones | Tabla de la regla 19 | Sin conflictos en un mismo nivel de un perfil (regla 16) | — | — | Reglas 15–20 |
 
-**Validación al arrancar** (revisión del 2026-11-22): `altura_min_sobre_suelo_m` ≤ 0,5 × `distancia_min_m` (así F5 nunca pasa de 30° en el mínimo); `inclinacion_min_grados` ≤ `inclinacion_inicial_grados` y ≤ `inclinacion_min_lejos_grados`; `distancia_inicial_m` entre `distancia_min_m` y `distancia_max_m`; `distancia_inicial_m` × sen(`inclinacion_inicial_grados`) ≥ `altura_min_sobre_suelo_m`; `duracion_vuelo_min_s` ≤ `duracion_vuelo_max_s`. Si algo falla, el juego no arranca y dice qué parámetro.
+**Validación al arrancar** (revisión del 2026-11-22): `altura_min_sobre_suelo_m` ≤ 0,5 × `distancia_min_m` (así F5 nunca pasa de 30° en el mínimo); `inclinacion_min_grados` ≤ `inclinacion_inicial_grados` y ≤ `inclinacion_min_lejos_grados`; `distancia_inicial_m` entre `distancia_min_m` y `distancia_max_m`; `distancia_inicial_m` × sen(`inclinacion_inicial_grados`) ≥ `altura_min_sobre_suelo_m`; `duracion_vuelo_min_s` ≤ `duracion_vuelo_max_s`; `distancia_vision_m` ≥ `distancia_max_tope_m`; `distancia_inclinacion_ref_m` < `distancia_inclinacion_lejos_m`; `inclinacion_inicial_grados` ≥ F7 a `distancia_inicial_m` (revisión del 2026-11-22, tercera). Como `distancia_max_m` depende de la ventana, la comprobación de `distancia_inicial_m` se hace contra el menor valor posible de F4 (unos 2828 m con un mapa de 4 km). Si algo falla, el juego no arranca y dice qué parámetro.
 
 `distancia_max_m` no es un parámetro: sale de F4. Se usan sin duplicarlos `tamano_mapa_m` (`mundo/generacion-del-mapa`), `profundidad_visible_min_m` (`agua/hidrologia`) y `distancia_iman_px` (`interfaz/herramientas-de-trazado`).
 
@@ -435,22 +442,22 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 - **Siguiendo:** un indicador fijo en pantalla ("Siguiendo a …") con la forma de salir de ese modo.
 - **Llevar la vista:** el vuelo se ve continuo, sin cortes. Al llegar, el punto de destino se marca un momento (un pulso en el suelo).
 - **Pivote:** mientras se orbita, se ve una marca discreta en el pivote, para saber alrededor de qué se gira.
-- **Corrección de la cámara** (regla 5): suave, sin saltos.
+- **Corrección de la cámara** (regla 5): la vuelta y F7, suaves; la corrección por el suelo y el agua sigue al terreno en el mismo fotograma, sin saltos salvo que el terreno cambie de golpe.
 - **Sin saltos de escala:** al acercar y alejar no se ven cambios bruscos de detalle (cambios de nivel de detalle sin saltos perceptibles).
 - **Legible a distancia:** a cualquier distancia se distinguen el color del estado de la vegetación (la mancha parda junto a la acequia), los caminos y el río. Caminos y río nunca miden menos de 1 o 2 píxeles de ancho [valor al definir el arte].
 - **La cámara nunca se sumerge:** no hay vista bajo el agua.
 - **Cerca del borde del mapa:** fuera del mapa se ve el entorno (terreno de relleno y niebla a distancia, → ADR), y el borde se distingue para saber dónde termina lo jugable.
 - **Lo que necesita la vista:** la altura del terreno y la cota del agua bajo la cámara y bajo el pivote; qué objeto hay bajo el cursor (con el radio de la regla 12); la posición de lo seguido en cada fotograma.
-- **Rendimiento:** ver el valle entero a `distancia_max_m` (F4) depende del LOD del terreno, la vegetación y los caminos (→ ADR, spike R-06). Equipo de referencia provisional: gama media actual, 1080p y 60 fps (elección del usuario, 2026-11-22). El caso que se mide es el peor: `distancia_max_m` con la inclinación de F7. Lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros.
-- **Lejos:** lo dibujado llega hasta `distancia_vision_m`, con niebla al final; dentro del mapa la niebla no resta legibilidad.
-- **Indicador "vista limitada por el suelo"** (regla 5): discreto, solo mientras un límite actúa.
+- **Rendimiento:** ver el valle a `distancia_max_m` (F4) depende del LOD del terreno, la vegetación y los caminos (→ ADR, spike R-06). Equipo de referencia provisional: gama media actual, 1080p y 60 fps (elección del usuario, 2026-11-22). El caso que se mide es el peor: `distancia_max_m` con la inclinación de F7. Lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros.
+- **Lejos:** lo dibujado llega hasta `distancia_vision_m`, con niebla al final. Alrededor del pivote la niebla no resta legibilidad; cerca del tope, el fondo del valle puede quedar en la niebla (F4, elección del usuario, 2026-11-22, tercera revisión).
+- **Indicadores "vista limitada por el suelo" y "vista limitada por la distancia"** (regla 5): discretos, solo mientras el límite actúa.
 - **Sonido:** un clic de selección discreto. El sonido ambiente cambia con la distancia de la cámara (de cerca, el río y los colonos; de lejos, el viento). Lo especifica el sound-designer.
 
 ## Requisitos de interfaz
 
 - **Ayuda de controles:** una lista de las acciones que pueden actuar en el perfil activo, con el nombre de su tecla en la distribución del jugador (regla 20), que se abre con una tecla (F12) y sale de la asignación de `data/`, así nunca queda desactualizada. Una acción tapada por otra (regla 15) no aparece. Cada control de la interfaz muestra su atajo al pasar el cursor (`interfaz/herramientas-de-trazado`, requisitos de interfaz).
 - **Indicador de "Siguiendo"** con su botón para dejar de seguir (también G).
-- **Brújula**, que al pulsarla (o con B) pone el norte arriba (rotación 0°) con un vuelo de `duracion_vuelo_min_s`. Con rotación libre, ayuda a no perderse.
+- **Brújula**, que al pulsarla (o con B) pone el norte arriba (rotación 0°) con un giro de `duracion_vuelo_min_s` por el camino más corto. Con rotación libre, ayuda a no perderse. No es un vuelo de la regla 7: solo cambia la rotación, no mueve el pivote, no termina el seguimiento y se interrumpe, como un vuelo, si el jugador mueve la cámara (revisión del 2026-11-22, tercera).
 - **Ficha de lo seleccionado:** un sitio fijo en pantalla donde se abre. Si hay cosas superpuestas, dice cuál es de cuántas ("2 de 4"). Su contenido es de cada sistema.
 - **Avisos de mods** (regla 16): al arrancar, qué acciones de qué mod se han quedado sin tecla.
 - **Accesibilidad:** nada solo por color; todo arrastre o mantener tiene alternativa (regla 18); textos traducibles, también los nombres de las teclas.

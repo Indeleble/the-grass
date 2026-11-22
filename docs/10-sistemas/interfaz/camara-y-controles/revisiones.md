@@ -76,3 +76,31 @@ Huellas (git hash-object, tras la revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-22 — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: ux-designer, ui-programmer, systems-designer, technical-artist, qa-tester; síntesis del creative-director
+Bloqueos: 8 · Recomendaciones: 8 grupos · Veredicto anterior resuelto: sí (los 6 bloqueos de la segunda quedan resueltos; salen 8 nuevos de la interacción entre ellos)
+Resumen: Primera revisión independiente de la versión revisada tras la segunda (commit f8f9b03), en una sesión nueva. Sin choques con los pilares; F1–F6 correctas. Los bloqueos salían de cómo interactúan F4, F7, el tope y la distancia de visión, de la resolución por niveles (G, AZERTY) y de dos contradicciones internas (arrastre izquierdo, histéresis). Se revisó en la misma sesión (opción A) con cuatro decisiones del usuario; el resto, arreglos de redacción. Según el creative-director, tras esto basta una verificación acotada a B1–B8, no una cuarta revisión completa.
+Hallazgos:
+- [BLOQUEO] Regla 8/19: G "seguir" (nivel 3) tapaba "dejar de seguir" (nivel 2) con lo seguido aún seleccionado; CA-18c/f no pasaban. → "Seguir" solo con otro colono o animal; CA-18h.
+- [BLOQUEO] Regla 12 frente a 15 y CA-26 frente a CA-28e (arrastre izquierdo sin herramienta). → No hace nada (decisión del usuario); la degradación a clic solo en herramientas, condición evaluada al pulsar.
+- [BLOQUEO] Regla 5: histéresis incumplible (la línea de vista nace en el suelo), CA-40 contra F7, F7 dura con saltos de inclinación al hacer zoom, sin prioridad entre límites duros y el punto agarrado, controles que machacaban el deseado. → F7 suave en ambos sentidos (decisión del usuario); duros solo suelo y agua; orden deseados → efectivos → pivote; `histeresis_vista_grados` solo para la loma; indicadores "por el suelo" y "por la distancia"; regla 6 recorta deseados; CA-11c/d/e, CA-12, CA-40.
+- [BLOQUEO] F7 anclada a `distancia_max_m` (dinámica): división por 0 o curva invertida, rangos contradictorios. → `distancia_inclinacion_lejos_m` propio (decisión del usuario), validado; CA-46e.
+- [BLOQUEO] F4: con 8 km y 30° pide 22 168 m frente al tope de 15 000; el rango del tope contradecía su validación; la visión no llegaba a la esquina opuesta; la fantasía prometía el valle entero con un gesto. → El valle se ve hasta el tope, sin acción "ver el valle" (decisión del usuario); fantasía y F4 reescritas; niebla al fondo aceptada; CA-46d.
+- [BLOQUEO] Regla 20: en AZERTY Ctrl+Z (por letra) está en la tecla física de W y las teclas de movimiento ignoraban modificadores; la validación no arrancaba. → Movimiento ignora modificadores salvo acción con esa combinación exacta, aunque su condición no se cumpla; "coincidir" incluye modificadores; tablas de distribución en `data/`; CA-34.
+- [BLOQUEO] Regla 15, "volver": el diálogo no es de la búsqueda por niveles; el clic derecho no puede cancelar un arrastre. → Cerrar modal es del contexto exclusivo; el orden de la cadena es el de herramientas 2b; durante un arrastre solo Esc.
+- [BLOQUEO] Brújula: un "vuelo" que cambiaba la rotación contra la regla 7. → Giro por el camino más corto, no es vuelo, no termina el seguimiento; CA-48.
+- [RECOMENDADO] G salta o vuela. → Vuela con F6 (decisión del usuario); tabla de estados y CA-18.
+- [RECOMENDADO] Validación de arranque incompleta. → Visión ≥ tope, ref < lejos, inicial ≥ F7, `distancia_inicial_m` contra el peor caso de F4 (2828 m); CA-30e con una fila por regla.
+- [RECOMENDADO] Sin aplicar: tabla de estados (petición perdida durante un arrastre, desplazamiento por el borde); Tab/Mayús+Tab ("aviso del plano" frente a "alerta de la colonia", respuesta sin avisos); contexto modal (cerrar F12, teclas mantenidas, edición nativa del campo de texto, ¿corre el juego con un diálogo abierto?); caso de medida de R-06 (8 km, pivote en esquina, F7), orden de recortes, niebla y planos de recorte; renombrar F1–F7 por las teclas F; pivote derivado que salta y su altura suavizada; + y − por carácter; refuerzos de qa (CA-17, 27f, 27g, 46d, 06, 03b, 04, 08b, 13, 23, 16, 32) y colisión de IDs CA-32 con herramientas.
+- Desacuerdos: TA daba la distancia de visión como bloqueo aparte (dentro de B5); ui-programmer daba como bloqueo los estados armados y la degradación de gestos (recomendado aquí; van a herramientas); qa daba la oclusión por objetos como bloqueo (ya anotada por el usuario como no bloqueante).
+- Para `interfaz/herramientas-de-trazado`: despacho del "clic en Editar" (orden; seleccionar segmento inalcanzable; mover un nodo sin seleccionar; M), reunir (nodo suelto, radio, respuesta), orden de 2b con un gesto en curso, estados armados (P, M, clic-clic), O/U (ciclo; "modo área" frente a "forma rectángulo"), casos negativos de Ctrl+clic, doble clic de terminar trazo.
+Huellas (git hash-object, tras la revisión):
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 3713d650322d44c898a8936f10d9e357d57afdc5
+- docs/10-sistemas/interfaz/camara-y-controles/pruebas.md: 8088d9f119b41061539089e31f019df3e4f596f2
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: cbfafdcb97086d71d25d554025426943323e2b60
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 920dbf26542db7452fd9d1e1edd3c541a92e6882
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
