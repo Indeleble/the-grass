@@ -69,6 +69,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Elegir herramienta (caminos, terreno) | Global (1) | — |
    | Elegir subherramienta n (Trazar, Editar, Sendero; nivelar, excavar, rellenar, plano inclinado, terraza, muro) | Herramientas (3) | Existe la subherramienta n en la herramienta activa |
    | Colocar punto | Herramientas (3) | Subherramienta de dibujo (Trazar o cualquiera de terreno) |
+   | Armar trazo libre · Armar rectángulo (clic) | Trazar (4) · Subherramientas de terreno (4) | Modo libre · forma rectángulo (regla 2c) |
    | Terminar trazo | Herramientas (3) | Trazo con puntos |
    | Confirmar · Descartar | Herramientas (3) | Plano con contenido |
    | Deshacer paso · Rehacer paso | Herramientas (3) | Hay algo que deshacer · que rehacer |
@@ -77,23 +78,38 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Alternar imán · Suspender imán (mantener) | Trazar (4) | — |
    | Cuentagotas (lecho o superficie del agua) · Escribir altura · Subir y bajar un paso | Herramientas (3) | Nodo, borde u objetivo seleccionado o en entrada (reglas 12, 19, 20, 23) |
    | Ancho | Herramientas (3) | Trazar, Editar con algo seleccionado o forma lineal de terreno |
-   | Cambiar forma (polígono, rectángulo, lineal) · Borde (talud o muro) | Terreno (3) | — |
-   | Volver | Trazar y Editar (4): paso 1; Herramientas (3): pasos 1 (en terreno), 2, 3 y 4 | La cadena de la regla 2b |
+   | Cambiar forma (polígono, rectángulo, lineal) · Borde (talud o muro) | Terreno (3) | La subherramienta admite más de una forma, sin trazo en curso · modo área, sin trazo en curso |
+   | Volver (Esc) | Subherramienta (4): pasos 1 y 2; Herramientas (3): pasos 1 a 4 | La cadena de la regla 2b |
+   | Volver corto (clic derecho) | Subherramienta (4) y Herramientas (3): pasos 1 y 2 | La cadena de la regla 2b, sin deshacer puntos ni salir |
+   | Completar el gesto armado (clic) | Subherramienta activa (4) | Hay un gesto armado (regla 2c) |
    | Alternar "respetar caminos" · Colocar acopio · Seleccionar encargo (Ctrl+clic) | Terreno (3) | — · — · Hay un encargo bajo el cursor |
    | Modo en planta · Curva de tres puntos · Modo en alzado · Límite de pendiente | Trazar (4) | — |
-   | Seleccionar nodo del plano (Ctrl+clic) | Trazar (4) | Hay un nodo del plano bajo el cursor |
-   | Cambiar tipo de cruce | Trazar y Editar (4) | Hay un cruce bajo el cursor o seleccionado |
-   | Clic en Editar (seleccionar; sobre un tramo del camino seleccionado, añadir nodo) · Mover nodo (soltarlo sobre otro nodo suelto lo reúne) · Borrar nodo · Borrar segmento · Dividir | Editar (4) | — · nodo seleccionado · nodo seleccionado · segmento seleccionado · nodo seleccionado |
+   | Trazo libre (arrastre izquierdo) | Trazar (4) | Modo libre |
+   | Seleccionar nodo (Ctrl+clic) | Trazar (4) | Hay un nodo del plano o de lo construido bajo el cursor |
+   | Cambiar tipo de cruce | Trazar (4) · Editar (4) | Hay un cruce bajo el cursor · hay un cruce seleccionado |
+   | Clic en Editar (regla 15: selecciona según lo que hay bajo el cursor) · Añadir nodo (Ctrl+clic) · Mover nodo (arrastre o M) · Borrar nodo · Borrar segmento · Dividir | Editar (4) | — · hay un tramo del camino seleccionado bajo el cursor · hay un nodo bajo el cursor al pulsar (arrastre) o un nodo seleccionado (M) · nodo seleccionado · segmento seleccionado · nodo seleccionado |
+   | Rectángulo (arrastre izquierdo) | Subherramientas de terreno (4) | Forma rectángulo |
    | Marcar punto de sendero | Sendero (4) | — |
    | Cancelar encargo o camino seleccionado | Selección (3), solo sin herramienta | Lo seleccionado es un encargo o un camino sin terminar |
 
-   **2b. Volver** (Esc o clic derecho; elección del usuario, 2026-11-22). Se resuelve del nivel más específico al más general (`interfaz/camara-y-controles`, regla 15). La primera condición que se cumple actúa:
-   1. Hay un nodo, borde, objetivo o algo seleccionado (nivel 4): lo suelta.
-   2. Hay un gesto en curso (arrastre, cuentagotas armado, segundo punto de una curva de tres puntos o de un rectángulo): lo cancela.
-   3. El trazo en curso tiene puntos: deshace su último punto. Se repite con cada pulsación hasta vaciar el trazo. Es un paso de deshacer, así que se puede rehacer.
-   4. Si no: sale de la herramienta. El plano se conserva (regla 7). Descartar es siempre una acción aparte.
+   Un Ctrl+clic sin objetivo no cae al clic, porque Ctrl+clic es otra asignación (`interfaz/camara-y-controles`, regla 15): no hace nada y un mensaje breve dice por qué ("no hay ningún nodo aquí"). En Sendero no hay Ctrl+clic.
 
-   Sin herramienta activa, "volver" es el de Global (soltar la selección y cerrar la ficha).
+   **2b. Volver** (Esc o clic derecho; elección del usuario, 2026-11-22; orden y alcance del clic derecho: revisión del 2026-11-22, tercera). Se resuelve del nivel más específico al más general (`interfaz/camara-y-controles`, regla 15). La primera condición que se cumple actúa:
+   1. Hay un gesto en curso o armado (regla 2c): lo cancela, y lo seleccionado sigue seleccionado. Un nodo que se estaba moviendo vuelve a su sitio. Durante un arrastre solo lo cancela Esc; el clic derecho no hace nada (`interfaz/camara-y-controles`, regla 15).
+   2. Hay un nodo, segmento, borde, objetivo o algo seleccionado: lo suelta.
+   3. Solo Esc: el trazo en curso tiene puntos: deshace su último punto. Se repite con cada pulsación hasta vaciar el trazo. Es un paso de deshacer, así que se puede rehacer.
+   4. Solo Esc: si no, sale de la herramienta. El plano se conserva (regla 7). Descartar es siempre una acción aparte.
+
+   El clic derecho llega solo a los pasos 1 y 2, para que un clic derecho tembloroso no borre puntos ni saque de la herramienta (elección del usuario, 2026-11-22, tercera revisión). Sin herramienta activa, "volver" es el de Global (soltar la selección y cerrar la ficha).
+
+   **2c. Gestos armados** (revisión del 2026-11-22, tercera). Un gesto armado espera un clic que lo complete; mientras tanto el cursor lo indica con forma y texto, y el clic lo usa la acción "completar el gesto armado", que tapa a colocar punto y al clic en Editar:
+   - el cuentagotas (P o Mayús+P): el clic toma la altura (regla 12);
+   - mover con M: el nodo sigue al cursor y el clic lo deja (regla 15);
+   - la alternativa a mantener o arrastrar (`interfaz/camara-y-controles`, regla 18): en modo libre, el primer clic arma el trazo libre y el segundo lo termina; en forma rectángulo, el primer clic arma la esquina y el segundo cierra el rectángulo;
+   - el segundo punto de una curva de tres puntos;
+   - los pasos del plano inclinado (borde inicial, borde final) y del muro suelto (regla 20 y 23): cada paso arma el siguiente.
+
+   Un clic sin punto bajo el cursor no completa el gesto: sigue armado y un mensaje lo dice. Cambiar de subherramienta o de herramienta lo cancela.
 3. **Validez a la vista.** Cada parte del plano (tramo, unión, cruce o tramo de encargo) está en uno de cuatro estados:
    - **Construible.**
    - **Ajustada:** se dibuja sobre la forma original del jugador, que queda como silueta discontinua, con una etiqueta que dice qué se ha ajustado y por qué.
@@ -111,11 +127,14 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Unión sobre el tablero de una pasarela o dentro de un vado | No construible | Caminos, regla 9 |
    | Tramo de camino con terraformación dentro de `margen_borde_rio_m` | No construible | Caminos, regla 12 |
    | Relleno o talud de un plano de caminos dentro de un cauce o rambla | No construible | Caminos, regla 9 ("un camino nunca rellena un cauce") |
-   | Huella de un encargo (regla 22b) dentro del margen del río o bajo un edificio | No construible | Terraformación, reglas 8 y 11 |
+   | Huella de un encargo (regla 22b) a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, o bajo un edificio | No construible | Terraformación, reglas 8 y 11 |
+   | Nodos o uniones a menos de `separacion_nodos_min_m` sin enganche (`separacion_nodos`); anillo de menos de tres nodos (`anillo_minimo`); rama en "seguir el terreno" con la altura del nodo a más de `ajuste_terreno_max_m` del terreno (`ajuste_terreno`) | No construible | Esta especificación, regla 11; caminos, reglas 1 y 3 |
+   | Bordes de un plano inclinado que se cortan o quedan demasiado cerca (`bordes_se_cortan`); plano inclinado o muro suelto sin terminar de definir | No construible | Esta especificación, reglas 20 y 23 |
+   | Ctrl+clic sin objetivo, destino de reunir que no es suelto (`destino_no_suelto`), unión pedida desde demasiado lejos ("acércate para unir") | Clic rechazado (no entra en el plano) | Esta especificación, reglas 2, 11 y 15 |
    | Huella de un encargo que solapa otro encargo | No construible | Terraformación, casos límite (los encargos de un mismo lote de terraza no cuentan: regla 10) |
    | Superficie nueva de tierra más empinada que `angulo_talud_max_grados` de su sustrato, sin muro | No construible | Terraformación, regla 8 |
    | Talud que no cabe del lado de la obra con "respetar caminos" | No construible | Esta especificación, regla 22; terraformación, regla 11 |
-   | Terraza sin desnivel para un escalón; plataforma con ancho llano útil menor que `ancho_llano_min_m`; terraza con un cauce o rambla dentro | No construible | Esta especificación, regla 21 |
+   | Terraza sin desnivel para un escalón; plataforma con ancho llano útil menor que `ancho_llano_min_m`; terraza cuya huella toca un cauce o rambla | No construible | Esta especificación, regla 21 |
    | Plano que no cambia nada | No construible (del plano entero) | Esta especificación, regla 5 |
    | Tramo de encargo bajo el agua; tierra que falta | Construible con aviso | Terraformación, casos límite |
    | Tramo de zanja cuyo fondo queda sobre el terreno ("tramo sin excavar") | Construible con aviso | Esta especificación, regla 19 |
@@ -130,8 +149,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - El botón de confirmar está siempre activo. Si hay partes no construibles, dice cuántas son ("3 problemas") y, al pulsarlo, lleva la vista a la primera y la explica, sin enviar nada. Los avisos se cuentan aparte ("2 avisos") y no impiden confirmar.
    - Confirmar con un trazo en curso lo termina primero (como "terminar trazo") y después confirma.
    - **Siguiente problema** recorre las partes no construibles en el orden en que se crearon los trazos y, dentro de cada trazo, del primer al último punto, y vuelve a empezar. Si no hay ninguna, recorre las partes con aviso en el mismo orden. Una parte continua cuenta como una, y la vista va a su primer punto.
-   - Si la consulta de la vista previa está "calculando" (regla 11), confirmar espera a un resultado del estado actual.
-   - Al confirmar, el plano se valida otra vez con el estado de ese momento. Se compara con lo que el jugador tenía a la vista la clase y los motivos de cada parte y el coste necesario (trabajo y material necesario). Si algo de eso es distinto, no se envía: la vista se actualiza y se marca la diferencia para que confirme de nuevo. Las existencias (lo que hay en la colonia) se actualizan sin impedir la confirmación.
+   - **Revalidación** (revisión del 2026-11-22, tercera). Al pulsar confirmar se toma una instantánea del estado y el plano se valida contra ella (estado Confirmando, con el botón diciendo "comprobando…"). Se compara con lo último que el jugador tenía a la vista: la clase y el código de motivo de cada parte y el coste necesario (trabajo y material). Los números dentro de un motivo ("margen escaso: 0,7 m") no cuentan, para que el agua que sube y baja no impida confirmar. Si algo de eso es distinto, o si la vista estaba "calculando" al pulsar, no se envía: la vista se actualiza, va a la primera diferencia y la marca, y el mensaje sigue visible hasta que el jugador confirma de nuevo o cambia el plano. Las existencias (lo que hay en la colonia) se actualizan sin impedir la confirmación.
    - Confirmar envía un comando a la simulación con las elecciones literales del jugador (geometría, alturas, tipo y altura de cada cruce), en metros y con identificadores. La herramienta nunca cambia el estado directamente.
 5. **Resumen del plano.** Mientras se dibuja, un resumen fijo muestra:
    - el coste: trabajo, y cada material con lo que necesita y lo que hay ("madera: necesita 2,0 m³, hay 0,5 m³");
@@ -168,22 +186,28 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
     - **Editar:** selecciona y cambia lo construido, lo confirmado y lo que hay en el plano (regla 15).
     - **Sendero:** convierte un sendero en camino (regla 14).
 
-    En Trazar, el clic coloca un punto (enganchado por el imán) y Ctrl+clic selecciona un nodo del plano. En Editar, el clic selecciona. En Sendero, el clic marca un punto. El cursor cambia de forma según lo que hará.
+    En Trazar, el clic coloca un punto (enganchado por el imán; en modo libre arma el trazo libre, regla 2c) y Ctrl+clic selecciona un nodo del plano o de lo construido. En Editar, el clic selecciona y Ctrl+clic añade un nodo (regla 15). En Sendero, el clic marca un punto. El cursor cambia de forma según lo que hará.
 11. **Trazar.**
     - El primer clic empieza el trazo, sobre el terreno, sobre un nodo o sobre un camino existente.
     - **Punto resuelto.** En cada fotograma, la herramienta toma el punto del suelo bajo el cursor (`interfaz/camara-y-controles`, regla 10) y le aplica el imán. Si no hay punto bajo el cursor (fuera del mapa, cielo o ángulo rasante), no hay imán, ni fantasma, ni se coloca punto. El clic usa el punto resuelto de ese instante.
     - **Imán** (elección del usuario, 2026-11-22). Es una opción, "imán a nodos y tramos", activada por defecto y siempre activada al abrir la herramienta. Cerca de un nodo o de un camino (del mundo o del propio plano), el cursor se pega a él y el clic enlaza automáticamente, sin ningún paso más:
-      - Un candidato (un nodo, o el punto de un tramo más cercano al cursor) engancha si su distancia en pantalla al cursor es como mucho `distancia_iman_px` y su distancia en el suelo como mucho `distancia_iman_max_m`, o si su distancia en el suelo es como mucho `separacion_nodos_min_m`. La distancia en pantalla se mide con la proyección de la cámara (`interfaz/camara-y-controles`, regla 10), con cada candidato a su cota.
+      - Un candidato (un nodo, o el punto de un tramo más cercano al cursor) engancha si su distancia en pantalla al cursor es como mucho `distancia_iman_px` y su distancia en el suelo como mucho `distancia_iman_max_m`, o si su distancia en el suelo es menor que `separacion_nodos_min_m` (la misma frontera que las uniones y el invariante I5: a 2,00 m exactos no engancha por esta vía). La distancia en pantalla se mide con la proyección de la cámara (`interfaz/camara-y-controles`, regla 10), con cada candidato a su cota.
       - Si el punto de enganche sobre un tramo queda a menos de `separacion_nodos_min_m` de un nodo, engancha a ese nodo.
       - Entre varios candidatos: un nodo gana a un tramo; después, el más cercano en pantalla; después, el de identificador menor.
       - El último nodo del trazo en curso no es candidato. Un clic a menos de `separacion_nodos_min_m` de él no coloca punto y lo dice.
       - Mientras se mantiene "suspender imán", no se pega a nada (para trazar junto a un camino sin unirse). Con la opción desactivada, el clic coloca el punto donde está el cursor; si cae dentro de la banda de un camino, sigue creándose la unión (`logistica/caminos`, regla 1).
     - **Clic sobre lo propio.** Con el plano terminado, un clic enganchado al extremo de un trazo lo prolonga (vuelve a Dibujando), un clic enganchado a un nodo intermedio o a un tramo propio empieza un trazo nuevo unido a él. Para seleccionar un nodo del plano sin enlazar se usa Ctrl+clic (regla 12).
-    - **Camino fantasma** (elección del usuario, 2026-11-22). Mientras se traza, desde el último nodo hasta el punto resuelto se ve el camino que crearía el clic: su forma ya suavizada y ajustada, su ancho, su pendiente, su unión con lo que tenga el imán, lo que cambia en el camino existente y en el tramo anterior del trazo (en curva y en libre), y su validez. La geometría se actualiza en cada fotograma y es exactamente la del clic. La validez y el coste salen de la consulta de la vista previa (Requisitos visuales, respuesta): mientras no llega el resultado del punto actual, se ven los del anterior marcados "calculando". En modo libre, el fantasma es el trazo que se va dibujando.
+    - **Camino fantasma** (elección del usuario, 2026-11-22). Mientras se traza, desde el último nodo hasta el punto resuelto se ve el camino que crearía el clic: su forma ya suavizada y ajustada, su ancho, su pendiente, su unión con lo que tenga el imán, lo que cambia en el camino existente y en el tramo anterior del trazo (en curva y en libre), y su validez. La geometría (forma suavizada y ajustada, uniones y su partición en polígonos) se actualiza en cada fotograma y es exactamente la del clic. La validez y el coste salen de la consulta de la vista previa (Requisitos visuales, respuesta), que llega después (revisión del 2026-11-22, tercera):
+      - Cuando termina una consulta se lanza enseguida la última pendiente, así que con el cursor o la cámara en movimiento siempre llega algún resultado.
+      - Mientras no llega el del punto actual, se ve el último recibido marcado "calculando" con un icono y un texto, no solo atenuado. Sus motivos e iconos no se pegan a la geometría nueva: solo se ven el resumen y la clase de las partes que no han cambiado.
+      - Si la consulta falla, la vista lo dice ("no se ha podido comprobar el plano") con icono y texto, la validez queda desconocida y confirmar no envía nada hasta que una consulta tenga éxito.
+      - En modo libre, el fantasma es el trazo que se va dibujando.
+    - **Trazar desde lejos** (revisión del 2026-11-22, tercera). Si en el punto resuelto un píxel cubre más de `metros_por_pixel_max_trazado` (F3 de `interfaz/camara-y-controles`), el imán no engancha y un clic que crearía una unión no coloca punto: el anuncio dice "acércate para unir". Sobre el terreno libre se puede seguir trazando.
     - **Anuncio antes del clic:** el punto de enganche se marca y un texto con icono dice qué pasará: "unión en T", "cruce en X", "unión a nodo (3 → 4 ramas)", "prolongar camino", "cerrar anillo" o "no se puede unir aquí", con su motivo. El fantasma marca también las uniones que crea por el camino.
-    - Cada clic añade un nodo. En modo libre se dibuja manteniendo pulsado; el trazo se suaviza antes de buscar sus uniones (→ ADR). "Terminar trazo" cierra el trazo.
+    - Cada clic añade un nodo. En modo libre se dibuja manteniendo pulsado, o con dos clics (regla 2c); el trazo se suaviza antes de buscar sus uniones (→ ADR). "Terminar trazo" cierra el trazo; con el doble clic, actúa en la segunda pulsación y esa pulsación no coloca punto ni se rechaza por estar junto al último nodo. Un doble clic que termina un trazo de un solo punto lo descarta (casos límite) y un mensaje breve lo dice.
     - **Uniones especiales:**
-      - Un trazo que pasa a menos de `separacion_nodos_min_m` de un nodo existente se une a ese nodo; no crea uniones nuevas a su lado.
+      - Un trazo que pasa (sin terminar ni colocar un punto allí) a menos de `separacion_nodos_min_m` de un nodo existente o del propio plano se une a ese nodo y se desvía hasta él: esa parte es ajustada. No crea uniones nuevas a su lado.
+      - Un punto colocado o un extremo de trazo a menos de `separacion_nodos_min_m` de un nodo que no es el suyo, sin que el imán lo haya enganchado (imán suspendido o desactivado), no es construible (`separacion_nodos`).
       - Un trazo que va a lo largo de un camino existente, con su eje a menos de `separacion_nodos_min_m` del eje del camino, reutiliza esa parte, que se marca y no cuesta nada. Si el ancho o el tipo es distinto, esa parte es una edición del camino existente. Si va más lejos pero sus bandas se tocan, es un solape (no construible).
       - Un trazo que cruza varios caminos crea una unión en cada cruce. Los tramos que quedan entre uniones cumplen las mismas reglas que cualquier tramo.
       - No hay uniones sobre el tablero de una pasarela ni dentro de un vado (regla 3).
@@ -203,14 +227,22 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
 14. **Convertir un sendero** (elección del usuario, 2026-11-22). Con la subherramienta Sendero se marcan dos puntos sobre senderos. La herramienta añade al plano un trazo que sigue el desgaste entre ellos, con las reglas de caminos ya aplicadas, y se edita como cualquier trazo. Un clic fuera de un sendero no marca nada y lo dice.
 15. **Editar** (B: logistics, característica 8), con la subherramienta Editar.
     - Se edita lo construido, lo confirmado y lo que ya está en el plano. Al seleccionar un camino aparecen sus nodos y su ficha (con el botón de cancelar si está en obra).
+    - **Clic en Editar** (elección del usuario, 2026-11-22, tercera revisión). Solo selecciona. Lo que hay bajo el cursor (con el radio de selección de `interfaz/camara-y-controles`, regla 12) se resuelve en este orden; lo que está bajo el cursor se resalta antes del clic:
+      1. un nodo, o un punto de un tramo a menos de `separacion_nodos_min_m` de un nodo: selecciona el nodo;
+      2. un tramo del camino seleccionado: selecciona ese segmento (el tramo entre dos nodos);
+      3. otro camino: lo selecciona;
+      4. un cruce de cauce: lo selecciona;
+      5. nada: suelta la selección.
+
+      Un doble clic no tiene acción propia en Editar: cuenta como dos clics, que seleccionan lo mismo.
     - Se puede:
-      - mover un nodo arrastrando;
-      - añadir un nodo con clic sobre un tramo del camino seleccionado (el camino sigue siendo uno);
+      - **añadir un nodo** con Ctrl+clic sobre un tramo del camino seleccionado (el camino sigue siendo uno); a menos de `separacion_nodos_min_m` de un nodo se rechaza (`separacion_nodos`);
+      - **mover un nodo**: arrastrar desde cualquier nodo lo selecciona y lo mueve en un solo gesto; con un nodo seleccionado, M arma el movimiento y el siguiente clic lo deja (regla 2c; es la alternativa a arrastrar). Mientras se mueve, el nodo usa el imán de Trazar (regla 11, con su opción) para unirse a otro camino o reunirse;
       - borrar un nodo: si tiene dos ramas, sus vecinos se unen con un tramo; si es un nodo de unión, se borran los tramos que llegan a él;
       - dividir el camino en un nodo (quedan dos caminos que comparten ese nodo);
-      - borrar un segmento;
+      - borrar el segmento seleccionado;
       - cambiar el ancho o el tipo de lo seleccionado;
-      - reunir dos nodos sueltos arrastrando uno sobre otro;
+      - **reunir** dos nodos sueltos: soltar un nodo suelto (`logistica/caminos`, regla 12: el que deja una obra al partir un camino, no un extremo cualquiera) enganchado por el imán a otro nodo suelto los convierte en uno, con la altura del que no se ha movido. Mientras se mueve, el destino se marca y el anuncio dice "reunir" o "no se puede reunir" con su motivo. Soltar un nodo suelto enganchado a un nodo que no es suelto se rechaza (`destino_no_suelto`) y el nodo vuelve a su sitio;
       - cambiar el tipo de cruce de un vado o una pasarela.
     - Las ediciones se acumulan en el plano de caminos hasta confirmar, con su coste (`logistica/caminos`, regla 11): los tramos que llegan a los nodos tocados y los que se crean o se parten por cruces nuevos.
     - Si al borrar una rama un nodo queda con dos ramas del mismo tipo y ancho, el nodo desaparece y los dos tramos se unen. Si son distintos, el nodo se queda.
@@ -223,7 +255,8 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
 18. **Forma.**
     - Nivelar, excavar, rellenar y plano inclinado se dibujan en modo área (un polígono por clics, o un rectángulo arrastrando) o en modo lineal (una polilínea con ancho entre `ancho_trazo_min_m` y `ancho_trazo_max_m`).
     - Terraza se dibuja en modo área. Muro se dibuja en modo lineal.
-    - **Borde:** en modo área, el jugador elige si el borde del encargo lleva talud o muro (madera o piedra) (`mundo/terraformacion`, reglas 8 y 9).
+    - **Borde:** en modo área, el jugador elige si el borde del encargo lleva talud o muro (madera o piedra) (`mundo/terraformacion`, reglas 8 y 9). No es lo mismo que los bordes inicial y final del plano inclinado (regla 20).
+    - O pasa a la siguiente forma que admite la subherramienta (polígono → rectángulo → lineal → polígono) y U alterna talud y muro. Las dos actúan solo sin un trazo en curso y el valor actual se ve en la barra de opciones (revisión del 2026-11-22, tercera).
     - Mientras se dibuja, el área o la polilínea se cierra o se prolonga hasta el punto bajo el cursor (área fantasma).
 19. **Altura objetivo.**
     - En modo área, una cota única. Se toma con el cuentagotas y se ajusta escribiéndola o a pasos de `paso_altura_m`.
@@ -231,24 +264,27 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
     - Se muestra como cota absoluta y como diferencia con el terreno: la mínima y la máxima dentro del área.
     - Lo que cambia cada subherramienta lo define `mundo/terraformacion` (regla 1 y F1).
 20. **Plano inclinado** (elección del usuario, 2026-11-22).
-    - En modo área, la entrada es: el área; el borde inicial (un segmento, dos clics); su cota; el borde final; su cota. El campo de altura apunta en cada momento al borde que se está definiendo. Las rectas de los dos bordes no pueden cortarse dentro del área.
-    - En modo lineal, los bordes son el principio y el final de la polilínea, cada uno con su cota.
+    - En modo área, la entrada es: el área; el borde inicial (un segmento, dos clics); su cota; el borde final; su cota. El campo de altura apunta en cada momento al borde que se está definiendo. Mientras falte un paso, el plano no es construible ("plano inclinado sin terminar").
+    - Las rectas de los dos bordes no pueden cortarse dentro del área ni a menos de `separacion_bordes_min_m` de ella, y todo el área queda del lado de la recta inicial donde está el borde final y del lado de la recta final donde está el inicial (revisión del 2026-11-22, tercera). Si no, el segundo borde se rechaza con su motivo (`bordes_se_cortan`).
+    - En modo lineal, los bordes son el principio y el final de la polilínea, cada uno con su cota. La polilínea no se cruza consigo misma. Cada punto toma la posición del punto más cercano del eje y, si hay varios a la misma distancia (en el interior de un quiebro), la menor (F1).
     - La altura objetivo de cada punto sale de la F1. Más allá de cada borde, la cota es la de ese borde.
     - Se ve su pendiente máxima real. Si la superficie de tierra queda más empinada que `angulo_talud_max_grados` de su sustrato, esa parte no es construible (`mundo/terraformacion`, regla 8).
 21. **Terraza** (elección del usuario, 2026-11-22).
     - Sobre una ladera, el jugador dibuja el área y elige la altura de escalón (o el número de escalones) y el borde: muro (madera o piedra) o talud.
     - Un **escalón** es un salto de altura con la plataforma que queda encima. La altura de escalón va de `altura_escalon_min_m` a `altura_escalon_max_m` y, con muro, nunca pasa de `altura_muro_max_m` del material. Con "número de escalones", la altura resultante (desnivel ÷ número) se valida igual.
-    - **Generación:** los bordes de los escalones siguen las curvas de nivel del terreno dentro del área, suavizadas. La cota del primer escalón se elige para que el corte y el relleno de tierra (sin contar la roca, que no rellena: `mundo/terraformacion`, regla 7) se equilibren lo más posible. Si el desnivel no es múltiplo de la altura de escalón, el escalón más alto es parcial; si ese resto es menor que `altura_escalon_min_m`, no hay escalón parcial y el resto queda en el terreno natural.
+    - **Desnivel del área:** la cota más alta del terreno dentro del área menos la más baja (revisión del 2026-11-22, tercera).
+    - **Generación** (revisión del 2026-11-22, tercera, para que no sea circular): las cotas de los escalones son `c_k = c_0 + k × h`, con h la altura de escalón y `c_0` entre la cota más baja del área y esa cota menos h. Entre esos valores, la consulta elige el `c_0` que equilibra mejor el corte y el relleno de tierra (sin contar la roca, que no rellena: `mundo/terraformacion`, regla 7), con muestreo a la resolución de la rejilla del terreno; si dos empatan, el más bajo. Los bordes de los escalones siguen las curvas de nivel `c_k` del terreno dentro del área, suavizadas (→ ADR). Si una curva de nivel deja varias piezas separadas, cada pieza es un escalón aparte. El escalón más alto puede ser parcial; si su resto es menor que `altura_escalon_min_m`, no hay escalón parcial y el resto queda en el terreno natural. El cálculo lo hace la consulta de la simulación y el comando lleva su resultado literal (regla 4).
     - Hace falta al menos un escalón completo: si el desnivel del área es menor que la altura de escalón, el plano no es construible, con el motivo "no hay desnivel para escalones".
-    - En el MVP la terraza solo se hace en laderas que la admiten: no es construible si el área contiene un cauce o una rambla, ni la plataforma de un escalón cuyo ancho llano útil (lo que queda llano tras su talud o su muro) sea menor que `ancho_llano_min_m`, con su motivo.
-    - La herramienta genera los encargos de allanar, elevar y muro (`mundo/terraformacion`, regla 10) como un **lote**: entre ellos no hay solape, el muro de cada escalón va antes que el corte y el relleno de al lado (`mundo/terraformacion`, regla 9), y se cancelan juntos. La vista previa muestra cada escalón, su borde y su ancho llano útil.
+    - **Ancho llano útil** de un escalón: la menor anchura horizontal de su plataforma, medida perpendicular al borde, después de quitar su talud o su muro. En el MVP la terraza solo se hace en laderas que la admiten: no es construible si su huella (abajo) toca un cauce o una rambla, ni la plataforma de un escalón cuyo ancho llano útil sea menor que `ancho_llano_min_m`, con su motivo.
+    - La herramienta genera los encargos de allanar, elevar y muro (`mundo/terraformacion`, regla 10) como un **lote**: entre ellos no hay solape, el muro de cada escalón va antes que el corte y el relleno de al lado (`mundo/terraformacion`, regla 9), y se cancelan juntos. La **huella del lote** es la unión de las huellas de sus encargos, y con ella se valida todo lo de la regla 22b. El lote ha empezado cuando ha empezado cualquiera de sus encargos (regla 6). La vista previa muestra cada escalón, su borde y su ancho llano útil.
+    - En la interfaz el lote es una unidad: generarlo es un solo paso de deshacer, Ctrl+clic sobre cualquiera de sus encargos selecciona el lote entero ("terraza de N escalones"), y cada escalón con problemas cuenta como una parte en el contador y en "siguiente problema".
 22. **Respetar caminos.**
     - Viene activada siempre al abrir la herramienta (elección del usuario, 2026-11-22). Los caminos, también los que están en obra, hacen de borde duro (`logistica/caminos`, regla 12; `mundo/terraformacion`, regla 11).
     - Si un camino atraviesa el área, la obra se hace a los dos lados, cada uno con su talud o muro contra el camino (elección del usuario, 2026-11-22). Solo queda excluida la franja del camino, que se raya como "excluida".
     - Si un talud no cabe entre la obra y el camino, esa parte no es construible.
     - Al desactivarla, el plano raya las partes de camino que se perderían y dice cuántos metros son. Al confirmar, se pide una confirmación aparte: "se perderán N m de camino; no se recuperan".
 
-    **22b. Huella** (elección del usuario, 2026-11-22). La huella de un encargo es su polígono más los taludes y muros que añade, que quedan fuera del polígono dibujado. El margen del río, los edificios, el solape, "respetar caminos" y la pérdida de camino se validan con la huella. Petición a terraformación para que lo fije en su regla 8.
+    **22b. Huella** (elección del usuario, 2026-11-22; revisión del 2026-11-22, tercera). La huella de un encargo es su polígono más los taludes y muros que añade fuera de él. Hacia el terreno libre, los taludes y muros quedan fuera del polígono dibujado. Contra un camino con "respetar caminos" quedan dentro, del lado de la obra (regla 22): no amplían la huella y se descuentan de lo que queda nivelado, y la vista previa lo muestra. El margen del río (a los puntos de entrada y salida del río, `mundo/terraformacion`, regla 11), los edificios, el solape, "respetar caminos", la pérdida de camino y los cauces se validan con la huella. Terraformación lo recoge en su regla 8.
 23. **Muro suelto.**
     - Es un escalón lineal. La entrada es: la línea del muro; la cota de un lado; la cota del otro, o "terreno natural" para el lado que se queda a la altura del terreno. El campo de altura apunta al lado que se está definiendo.
     - Genera en un mismo encargo el muro y el corte o el relleno de sus dos lados (`mundo/terraformacion`, reglas 1 y 9). Cada lado ocupa la mitad del ancho del trazo, y su borde exterior lleva talud hasta el terreno, que forma parte de la huella (regla 22b; elección del usuario, 2026-11-22).
@@ -265,24 +301,27 @@ Estados de cada herramienta (cada una tiene los suyos y su propio plano; en cami
 
 | Estado | Pasa a | Cuándo |
 |---|---|---|
-| Sin plano | Dibujando | Colocar punto o marcar punto de sendero |
-| Sin plano o Plano | Seleccionando | En Editar, clic sobre un camino o un nodo; en terreno, Ctrl+clic sobre un encargo |
-| Dibujando | Dibujando | Colocar punto; "volver" o deshacer con más de un punto en el trazo |
+| Sin plano | Dibujando | Colocar punto, armar un trazo libre o un rectángulo, o marcar el primer punto de sendero |
+| Dibujando (sendero) | Plano | Marcar el segundo punto de sendero: el trazo propuesto entra en el plano (regla 14) |
+| Dibujando | Dibujando | Colocar punto; "volver" (Esc) o deshacer con más de un punto en el trazo |
 | Dibujando | Plano | "Terminar trazo" con un trazo válido; o el trazo queda vacío ("volver", deshacer o un trazo de un solo punto o un área menor que `area_min_m2` al terminar) y hay otros trazos |
 | Dibujando | Sin plano | El trazo queda vacío y no hay otros trazos |
-| Dibujando | Sin plano | Confirmar: termina el trazo y confirma (regla 4) |
 | Plano | Dibujando | Colocar punto (trazo nuevo, o prolongar un extremo: regla 11) |
-| Plano | Plano con nodo seleccionado | Ctrl+clic sobre un nodo del plano (Trazar) o selección de un borde u objetivo (terreno) |
-| Plano con nodo seleccionado | Plano | "Volver" |
-| Plano con nodo seleccionado | Dibujando | Colocar punto (suelta el nodo) |
-| Seleccionando | Plano | Mueve, añade, borra, divide, reúne o cambia algo (la edición entra en el plano) |
-| Seleccionando | Sin plano o Plano | "Volver" (vuelve al estado anterior a la selección) |
-| Plano (o Dibujando) | Sin plano | Confirmar, sin nada no construible y sin diferencias con lo visto (regla 4) |
-| Plano (o Dibujando) | Plano | Confirmar con problemas, o con diferencias tras revalidar: no se envía y la vista va al problema o marca la diferencia |
+| Sin plano, Plano o Dibujando | Seleccionando | En Editar, clic sobre algo (regla 15); en Trazar, Ctrl+clic sobre un nodo; en terreno, Ctrl+clic sobre un encargo o un lote, o selección de un borde u objetivo. Con un trazo en curso, el trazo se conserva |
+| Seleccionando | Seleccionando | Clic sobre otra cosa en Editar; Ctrl+clic sobre otro nodo o encargo |
+| Seleccionando | Moviendo | En Editar, arrastre desde un nodo (también desde Sin plano o Plano, que selecciona y mueve a la vez) o M con un nodo seleccionado |
+| Moviendo | Seleccionando | Se suelta el botón o el clic de M lo deja: el movimiento (y la reunión o unión, si la hay) entra en el plano y el nodo sigue seleccionado; o Esc: el nodo vuelve a su sitio; o se rechaza con su motivo |
+| Seleccionando | Seleccionando | Añade, borra, divide o cambia algo: la edición entra en el plano |
+| Seleccionando | El estado de debajo (Sin plano, Plano o Dibujando) | "Volver" suelta la selección (regla 2b, paso 2); clic en vacío en Editar; colocar punto en Trazar (suelta el nodo y sigue el trazo) |
+| Cualquiera menos Moviendo | Armado (sobre el mismo estado) | P o Mayús+P, M, primer clic de la alternativa a arrastrar, primer punto de una curva de tres puntos, un paso del plano inclinado o del muro (regla 2c) |
+| Armado | El estado de debajo | El clic que completa el gesto (lo aplica) o "volver" (lo cancela, regla 2b, paso 1) |
+| Plano, Dibujando o Seleccionando | Confirmando | Confirmar: termina el trazo en curso, toma la instantánea y espera su validación (regla 4) |
+| Confirmando | Sin plano | Sin nada no construible y sin diferencias con lo visto |
+| Confirmando | Plano | Con problemas, con diferencias o con la consulta fallida: no se envía y la vista va al problema o marca la diferencia |
 | Cualquiera con plano | Sin plano | Descartar, aceptado en su confirmación (regla 7) |
-| Cualquiera | Fuera de la herramienta | "Volver" sin nada más que hacer (regla 2b); el plano se conserva |
+| Cualquiera | Fuera de la herramienta | "Volver" con Esc sin nada más que hacer (regla 2b, paso 4); el plano se conserva |
 
-Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las dos (regla 7). Cambiar de subherramienta suelta la selección y cancela el gesto en curso; el plano no cambia.
+Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las dos (regla 7). Cambiar de subherramienta suelta la selección y cancela el gesto en curso o armado; el plano no cambia y el trazo en curso se termina como con "terminar trazo".
 
 **Plano confirmado** (lo guarda la simulación; la herramienta solo lo muestra):
 
@@ -320,19 +359,19 @@ La fórmula h(p) se define como:
 
 `h(p) = h_inicio + (h_fin − h_inicio) × t(p)`
 
-- En modo área: `t(p) = 0` si `s_ini(p) ≤ 0`; `t(p) = 1` si `s_fin(p) ≤ 0`; si no, `t(p) = s_ini(p) / (s_ini(p) + s_fin(p))`.
-- En modo lineal: `t(p) = s(p) / L`.
+- En modo área: `t(p) = 0` si `s_ini(p) ≤ 0`; `t(p) = 1` si `s_fin(p) ≤ 0`; si no, `t(p) = s_ini(p) / (s_ini(p) + s_fin(p))`. La regla 20 garantiza que dentro del área nunca son negativas las dos a la vez ni se acerca a 0 su suma.
+- En modo lineal: `t(p) = clamp(s(p) / L, 0, 1)`, con s(p) la posición a lo largo del eje del punto del eje más cercano a p (si hay varios, el de menor s).
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | h_inicio, h_fin | float | — | m | calculado | Cotas de los bordes inicial y final (cuentagotas o escritas) |
-| s_ini(p) | float | — | m | calculado | Distancia en planta de p a la recta del borde inicial, positiva hacia el borde final |
-| s_fin(p) | float | — | m | calculado | Distancia en planta de p a la recta del borde final, positiva hacia el borde inicial |
+| s_ini(p) | float | — | m | calculado | Distancia en planta de p a la recta del borde inicial, positiva en el semiplano que contiene el segmento del borde final |
+| s_fin(p) | float | — | m | calculado | Distancia en planta de p a la recta del borde final, positiva en el semiplano que contiene el segmento del borde inicial |
 | s(p), L | float | 0–L; L ≥ `separacion_bordes_min_m` | m | calculado | Modo lineal: posición de p proyectada sobre el eje de la polilínea, medida a lo largo del eje desde el principio, y longitud del eje |
 | separación de los bordes | float | ≥ `separacion_bordes_min_m` | m | calculado | Distancia mínima entre los dos segmentos de borde, que la herramienta exige al colocar el segundo |
 
-**Rango de salida:** entre h_inicio y h_fin, sin extrapolar: fuera de la franja entre los bordes, la cota es la del borde más cercano en ese sentido. Las rectas de los bordes no se cortan dentro del área (regla 20), así que dentro de la franja `s_ini + s_fin > 0`. Con bordes no paralelos la pendiente varía; la que se muestra y se valida es la máxima real.
+**Rango de salida:** entre h_inicio y h_fin, sin extrapolar: fuera de la franja entre los bordes, la cota es la del borde más cercano en ese sentido. Las rectas de los bordes no se cortan dentro del área ni cerca de ella (regla 20), así que dentro de la franja `s_ini + s_fin` queda lejos de 0 y la pendiente está acotada. Con bordes no paralelos la superficie no es plana y la pendiente varía; la que se muestra y se valida es la máxima real, muestreada a la resolución de la rejilla del terreno.
 **Ejemplo:** bordes paralelos de 120 m a 123 m a 30 m de distancia: a 10 m del inicio, s_ini = 10 y s_fin = 20, así que h = 121 m; la pendiente es atan(3/30) = 5,7° (10 %). A 5 m por detrás del borde inicial, h = 120 m.
 
 La pendiente se muestra en grados y en porcentaje: `pendiente_% = 100 × tan(pendiente_grados)` (conversión matemática, constante universal). Por encima de 85° solo se muestra en grados.
@@ -363,7 +402,7 @@ Las comparaciones se hacen con `tolerancia_geometrica_m`.
 
 - **Si se termina un trazo con un solo punto, o un área con superficie menor que `area_min_m2`:** ese trazo se descarta sin preguntar.
 - **Si no hay punto bajo el cursor** (fuera del mapa, cielo o ángulo rasante; `interfaz/camara-y-controles`, regla 10): no se coloca punto y el cursor lo indica con forma, no solo con color.
-- **Si un clic se rechaza** (a menos de `separacion_nodos_min_m` del último nodo, segundo borde a menos de `separacion_bordes_min_m`, fuera de un sendero en Sendero): no se coloca nada y un mensaje breve dice por qué.
+- **Si un clic se rechaza** (a menos de `separacion_nodos_min_m` del último nodo, segundo borde a menos de `separacion_bordes_min_m` o que corta al primero, fuera de un sendero en Sendero, Ctrl+clic sin objetivo, destino de reunir que no es suelto, unión pedida desde demasiado lejos): no se coloca nada y un mensaje breve dice por qué.
 - **Si el estado cambia mientras se dibuja** (sube el agua, termina otra obra o aparece un sendero): la vista previa se recalcula con el estado actual y la validez puede cambiar. Al confirmar se revalida (regla 4).
 - **Si un plano confirmado deja de ser construible antes de empezar** (por ejemplo, otra obra cambia el terreno): lo resuelve `construccion/obras`. La herramienta lo muestra en la ficha del plano.
 - **Si el jugador cancela justo cuando el plano acaba de empezar:** la simulación rechaza la cancelación y la herramienta muestra su motivo: "ya ha empezado: cancélalo desde su ficha; lo hecho se queda".
@@ -376,7 +415,7 @@ Las comparaciones se hacen con `tolerancia_geometrica_m`.
 - **Si el último punto de un trazo engancha con su primer nodo:** el trazo cierra un anillo. Un anillo necesita al menos tres nodos.
 - **Si los dos puntos de "convertir un sendero" no están unidos por desgaste continuo:** la propuesta sigue el desgaste donde lo hay, une los huecos con tramos rectos y los señala.
 - **Si el sendero sigue un cauce o una rambla:** la parte dentro del cauce es un tramo de cruce, con su límite de luz (regla 13).
-- **Si un plano inclinado tiene los dos bordes a la misma altura:** es válido y equivale a nivelar.
+- **Si un plano inclinado tiene los dos bordes a la misma altura:** es válido y equivale a nivelar (si no cambia nada, la regla 5 lo hace no construible, como a cualquier plano).
 - **Si no hay madera, piedra o tierra suficiente:** el plano lo avisa, pero no bloquea. Es un recurso que puede llegar después, y la espera la gestiona obras.
 - **Si se guarda a mano o se sale de la partida con un plano sin confirmar:** se pregunta antes (regla 7). Los planos sin confirmar no se guardan, porque son estado de la interfaz.
 - **Si se cambia de herramienta con un plano a medias y se vuelve:** el plano sigue igual, con su historial de pasos.
@@ -406,7 +445,7 @@ Caminos (regla 9: longitud del vado y uniones sobre cruces; regla 11: unión sob
 
 **Peticiones a otras especificaciones** (no bloquean esta):
 - `agua/hidrologia`: un nivel de referencia de crecida por cauce, para mostrar "ahora X m · crecida habitual Y m" en los cruces.
-- `interfaz/camara-y-controles` recogió en su segunda revisión (2026-11-22) Ctrl+clic en Trazar y en Terreno, la condición de Tab, forma y borde en Terreno, el imán en Trazar, el clic de Editar y la cadena de "volver". Los avisos de la colonia tienen además Mayús+Tab.
+- `interfaz/camara-y-controles` recogió en su segunda revisión (2026-11-22) Ctrl+clic en Trazar y en Terreno, la condición de Tab, forma y borde en Terreno, el imán en Trazar, el clic de Editar y la cadena de "volver". Los avisos de la colonia tienen además Mayús+Tab. En la tercera revisión de esta especificación (2026-11-22) se ajustaron en cámara las reglas 10, 15, 18 y 19 (clic derecho como "volver" corto, Ctrl+clic para añadir nodo, M y clic para mover, gestos armados), en caminos la regla 12 (nodo suelto, huella) y en terraformación las reglas 8 y 11 (huella contra un camino y del lote, margen del río con la huella).
 
 ## Parámetros (van a data/)
 
@@ -422,6 +461,7 @@ Caminos (regla 9: longitud del vado y uniones sobre cruces; regla 11: unión sob
 | `ancho_llano_min_m` | 2 | 1–10 | Pocas laderas admiten terraza | Plataformas inútiles | Regla 21 |
 | `area_min_m2` | 4 | 1–50 | No se pueden hacer encargos pequeños | Encargos degenerados por un clic doble | Casos límite |
 | `tolerancia_geometrica_m` | 0,001 | 0,0001–0,01 | Puntos distintos tratados como iguales | Falsos solapes por redondeo | Uniones (Requisitos visuales), F2 |
+| `metros_por_pixel_max_trazado` | 1 *(provisional)* | 0,2–5 | Uniones con error de metros | Hay que acercarse mucho para unir | Regla 11; F3 de `interfaz/camara-y-controles` |
 
 Se usan sin duplicarlos los parámetros de `logistica/caminos` (`profundidad_vadeable_max_m`, `altura_pasarela_min_m`, `altura_pasarela_max_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `histeresis_agua_m`, `radio_curva_min_m`, `separacion_nodos_min_m`…), de `mundo/terraformacion` (`altura_muro_max_m`, `angulo_talud_max_grados`, `margen_borde_rio_m`…), de `agua/hidrologia` (`profundidad_visible_min_m`) y de `interfaz/camara-y-controles` (asignación por defecto, `umbral_arrastre_px`).
 
@@ -444,7 +484,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 - **Patrones a escala de pantalla:** rayados, punteados, chevrones y contornos tienen un tamaño y un grosor mínimos en píxeles. Con la vista lejana, cuando un patrón ya no se lee, se sustituye por un contorno grueso y el icono. Es la única excepción a "lo dibujado es lo validado": se ensancha el trazo en pantalla, no la geometría.
 - **Pendiente:** marcas en forma de chevrón que apuntan cuesta arriba y cuyo número crece con la pendiente, para leerla de un vistazo sin números, y una leyenda breve. La etiqueta numérica se ve siempre en los tramos ajustados o con problema, y en los demás al pasar el cursor o al acercar la vista (para no saturar el plano).
 - **Cruces de cauce:** un icono distinto para vado y para pasarela, con su botón de cambio. En la pasarela se dibuja el nivel actual del agua bajo el tablero propuesto; si el tablero queda bajo el agua, el tablero se dibuja por encima y el solape se marca sin depender del color.
-- **Camino fantasma:** forma parte del mismo dibujo que el plano (mismos polígonos, sin relleno propio encima), con el borde animado o más tenue para distinguirlo de lo ya colocado, y con la misma marca de validez que tendrá al hacer clic. Mientras calcula, la marca de validez se ve atenuada con "calculando".
+- **Camino fantasma:** forma parte del mismo dibujo que el plano (mismos polígonos, sin relleno propio encima), con el borde animado o más tenue para distinguirlo de lo ya colocado, y con la misma marca de validez que tendrá al hacer clic. Mientras calcula, se ve un icono y el texto "calculando", no solo una atenuación, y no se ven motivos ni iconos de prohibido sobre la geometría nueva (regla 11). Si la consulta falla, se ve su propio icono y su texto.
 - **Imán y uniones:** antes del clic, el punto de enganche se marca con un anillo del radio real del imán y el anuncio de la regla 11 (icono y texto).
 - **Uniones, cruces e intersecciones (requisito del usuario, 2026-11-22).** Son el punto de mayor riesgo de la herramienta. Antes del clic, la vista previa muestra cómo quedará cada unión, incluido lo que cambia del camino existente, y cualquier unión que no se pueda resolver se marca como no construible con su motivo. La unión de la vista previa es la misma que se construye. El catálogo mínimo que se tiene que validar es este:
   - **Tipo:** T y X; unión en un nodo existente o a mitad de un tramo; unión sobre una curva; prolongación desde el extremo de un camino; cierre de un anillo; camino que se cruza consigo mismo; trazo que pasa por un nodo o cerca de él; trazo que va por encima de un camino existente; trazo que cruza varios caminos.
@@ -462,21 +502,22 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 - **Acopio:** una línea del encargo al acopio que recibirá el excedente.
 - **Plano confirmado pendiente:** una marca en el mundo hasta que empieza o se aplica (regla 8).
 - **Lo que necesita la vista:**
-  - la geometría del plano y del camino fantasma, con los polígonos de cada tramo y de cada unión, con su cota y un identificador estable;
-  - la clase de cada parte y sus motivos;
+  - la geometría del plano y del camino fantasma, con los polígonos de cada tramo y de cada unión, con la cota de cada vértice y un identificador estable;
+  - la huella de cada encargo, con la superficie de sus taludes y muros y su cota, y la superficie objetivo muestreada a la resolución de la rejilla del terreno;
+  - la clase de cada parte y sus motivos, y en terreno la región a la que se refiere cada motivo;
   - la forma original y la ajustada;
   - corte y relleno de cada punto;
   - costes, existencias y balance;
   - profundidad del agua en los cruces.
 
   Todo lo calcula la simulación (Interacción con otros sistemas).
-- **Respuesta:** la vista previa sigue al cursor sin retraso perceptible. Objetivo propuesto: el punto resuelto y la geometría del fantasma en el mismo fotograma (unos 16 ms); la validación y los costes de un plano de 1 km en menos de 100 ms, mostrando mientras tanto el resultado anterior marcado como "calculando" (→ ADR). Al mover el cursor solo se redibuja lo que cambia.
+- **Respuesta:** la vista previa sigue al cursor sin retraso perceptible. Son dos servicios (revisión del 2026-11-22, tercera): la **geometría** (punto resuelto, forma suavizada y ajustada, uniones y su partición en polígonos), en el mismo fotograma (unos 16 ms); y la **validación** (clase, motivos y costes), asíncrona, para un plano de 1 km en menos de 100 ms, mostrando mientras tanto el último resultado marcado "calculando" (regla 11; → ADR). Al mover el cursor con la cámara quieta solo se redibuja lo que cambia; si la cámara se mueve con el cursor quieto, el fantasma se recalcula en cada fotograma.
 - **Sonido:** colocar un nodo, engancharse a una unión, aparición de una parte no construible, confirmar, deshacer y descartar, cada uno con un sonido distinto y discreto; ninguno es la única señal de algo. Lo especifica el sound-designer.
 
 ## Requisitos de interfaz
 
 - **Selector de herramienta:** caminos y terreno, con la marca de plano pendiente (regla 7). Dentro de cada una, sus subherramientas y opciones (reglas 10 y 17–23) con el valor actual a la vista.
-- **Resumen del plano** fijo en pantalla (regla 5), con sus estados vacío, calculando y lleno, y el **botón de confirmar** con el contador de problemas y de avisos y "siguiente problema" (regla 4).
+- **Resumen del plano** fijo en pantalla (regla 5), con sus estados vacío, calculando, error ("no se ha podido comprobar el plano") y lleno, y el **botón de confirmar** (que dice "comprobando…" mientras confirma) con el contador de problemas y de avisos y "siguiente problema" (regla 4).
 - **Campo numérico de altura** para nodos, alturas objetivo, bordes, lados del muro y pasarelas (reglas 12, 13, 19, 20 y 23), con la cota absoluta y la diferencia con el terreno. La altura de una pasarela se escribe sobre el lecho.
   - Mientras tiene el foco, solo actúan sus teclas (`interfaz/camara-y-controles`, regla 15). Solo admite dígitos, signo y separador decimal.
   - Intro aplica el valor y Esc lo revierte, sin descartar el plano; los dos sueltan el foco. Un clic fuera aplica el valor si es válido y si no lo revierte.
@@ -501,8 +542,9 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 
 ## Pendiente de arquitectura (→ ADR)
 
-- **Consulta de la vista previa:** cómo pide la presentación a la simulación la validación y los costes de un plano sin cambiar el estado ni duplicar las reglas. Requisitos: es pura; devuelve la versión del estado sobre la que se calculó; los motivos son un código estable con parámetros (para traducirlos y probarlos); hay una sola consulta en vuelo y gana la última; se descartan los resultados de otro plano, otro punto resuelto u otra versión del estado; en qué hilo se calcula y cómo llega el resultado al hilo principal; qué se ve si falla. Objetivos de la sección de respuesta.
-- **Confirmación atómica:** el comando lleva la huella de lo que el jugador vio (clase, motivos y coste necesario) y la simulación lo rechaza de forma atómica, con el resultado nuevo, si no coincide (regla 4).
+- **Consulta de la vista previa:** cómo pide la presentación a la simulación la validación y los costes de un plano sin cambiar el estado ni duplicar las reglas. Requisitos: es pura; devuelve la versión del estado sobre la que se calculó; los motivos son un código estable con parámetros (para traducirlos y probarlos); hay una sola consulta en vuelo y, al terminar, se lanza la última pendiente (coalescencia); el último resultado recibido se muestra marcado "calculando" mientras no llega el del punto actual; los resultados de otro plano se descartan; en qué hilo se calcula y cómo llega el resultado al hilo principal; estado de error si falla (regla 11). Objetivos de la sección de respuesta.
+- **Geometría del fantasma:** servicio aparte de la consulta, síncrono y determinista, con el mismo cálculo que la simulación (partición, uniones, ajustes), y su coste medido en el peor plano.
+- **Confirmación atómica:** el comando lleva la huella de lo que el jugador vio (clase y código de motivo de cada parte y coste necesario) y la simulación lo rechaza de forma atómica, con el resultado nuevo, si no coincide con la instantánea tomada al confirmar (regla 4).
 - **Geometría de uniones robusta**, con una batería de tests automática propia: generación de casos del catálogo de uniones, `tolerancia_geometrica_m`, casos degenerados y cálculo en doble precisión (requisito del usuario, 2026-11-22). La simulación calcula los polígonos de tramos y uniones como una partición sin solape, con cota e identificador estable, y la presentación solo los dibuja, para que lo validado y lo dibujado sean lo mismo. El fantasma usa el mismo cálculo.
 - **Precisión:** las posiciones pasan de la presentación a la simulación en doble precisión y en una sola dirección.
 - **Historial de pasos** del plano en la presentación, y la cancelación de un plano confirmado como comando que la simulación puede rechazar.

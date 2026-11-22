@@ -74,7 +74,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - Lo que sale es piedra, un recurso, y no tierra.
    - La piedra no sirve de relleno: sirve para construir, por ejemplo muros.
 8. **Taludes.** La tierra sin muro no puede tener más pendiente que `angulo_talud_max_grados` de su sustrato. El encargo añade solo el talud necesario en los bordes, y el plano lo muestra con su coste. La roca se sostiene en vertical.
-   - **Huella** (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22): los taludes y muros que añade un encargo quedan fuera del área dibujada. La huella del encargo es el área más esos taludes y muros, y las restricciones de la regla 11 y el solape se comprueban con la huella.
+   - **Huella** (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22; precisada en su tercera revisión): hacia el terreno libre, los taludes y muros que añade un encargo quedan fuera del área dibujada. Contra un camino con "respetar caminos" (regla 11) quedan dentro del área, del lado del encargo, y se descuentan de lo que queda nivelado. La huella del encargo es el área más los taludes y muros que quedan fuera, y las restricciones de la regla 11 y el solape se comprueban con la huella. La huella de un lote de terraza es la unión de las de sus encargos (regla 10).
    - Una superficie nueva de tierra (la del interior de un plano inclinado, por ejemplo) más empinada que `angulo_talud_max_grados` de su sustrato y sin muro no es construible. La ladera natural que el encargo no toca no cuenta.
 9. **Muros de contención (elección del usuario, 2026-11-21).**
    - Permiten un desnivel vertical de hasta `altura_muro_max_m` según su material (madera o piedra).
@@ -87,8 +87,8 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
     - Sobre un camino sí se puede (elección del usuario, 2026-11-22; lo detalla `logistica/caminos`, regla 12):
       - la terraformación que encarga un camino nunca lo borra;
       - con la opción **"respetar caminos"**, el camino, también si está en obra, es un borde duro: el encargo no cambia el terreno bajo el camino ni al otro lado, y los taludes, muros y rampas quedan del lado del encargo;
-      - sin ella, el encargo borra solo la parte del camino que pisa, y el camino se parte.
-    - No se toca el terreno a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, para que el agua siga entrando y saliendo del mapa.
+      - sin ella, el encargo borra solo la parte del camino que pisa su huella (regla 8), y el camino se parte.
+    - No se toca el terreno a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, para que el agua siga entrando y saliendo del mapa. Se comprueba con la huella (regla 8).
     - No hay límite de profundidad ni de altura respecto al terreno original: solo limitan el trabajo y la tierra disponible (elección del usuario, 2026-11-21).
 12. **Permanencia.** Lo terminado no se deshace. Para volver atrás hay que hacer otro encargo, con su coste. Cancelar un encargo deja los tramos terminados y la tierra ya acopiada.
 13. **Plantas en el área (elección del usuario, 2026-11-21).** Se retiran antes de cavar y dejan el producto que defina `ecologia/vegetacion`, leña o biomasa (pilar 3). El plano avisa de cuántas hay.

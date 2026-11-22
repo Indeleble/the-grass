@@ -37,7 +37,8 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-06 | GIVEN un plano con un tramo recto de 20 m de 100 a 101 m WHEN el último punto se mueve a 102 m THEN la pendiente mostrada pasa de 2,86° a 5,71° | Regla 1 | automático |
 | CA-07 | GIVEN el cursor en P WHEN llegan 10 movimientos de ratón que dan el mismo punto resuelto THEN se lanzan 0 consultas; WHEN el punto resuelto pasa a P′ THEN 1; WHEN cambia una opción THEN 1; WHEN la cámara se mueve con el cursor quieto y cambia el punto bajo el cursor THEN 1 | Reglas 1 y 11 | automático |
 | CA-07b | GIVEN un plano a la vista WHEN sube el agua de un cruce del plano THEN se lanza 1 consulta y la vista muestra la validez nueva | Casos límite | automático |
-| CA-08 | GIVEN un plano terminado WHEN se hace Ctrl+clic sobre uno de sus nodos THEN queda seleccionado (estado "Plano con nodo seleccionado") y no se añade ningún punto | Reglas 11 y 12, estados | automático |
+| CA-08 | GIVEN un plano terminado WHEN se hace Ctrl+clic sobre uno de sus nodos THEN queda seleccionado (estado Seleccionando) y no se añade ningún punto; igual sobre un nodo de un camino construido | Reglas 11 y 12, estados | automático |
+| CA-08c | GIVEN Trazar sin nodo bajo el cursor, la herramienta de terreno sin encargo bajo el cursor, o Sendero WHEN se hace Ctrl+clic THEN no se coloca punto, no cambia la selección y, en Trazar y en terreno, un mensaje breve dice por qué (una fila por caso) | Regla 2 | automático |
 | CA-08b | GIVEN un plano terminado con un trazo de 3 nodos WHEN se hace clic (sin Ctrl) en su último nodo THEN el trazo se prolonga desde él (estado Dibujando, 3 nodos); WHEN se hace clic en su nodo central THEN empieza un trazo nuevo unido a él (nodo de 3 ramas) | Regla 11, estados | automático |
 | CA-09 | GIVEN un trazo de un solo punto y ningún otro trazo WHEN se termina THEN se descarta sin preguntar y el estado es Sin plano | Casos límite, estados | automático |
 | CA-09b | GIVEN un área de 3,99 m² y otra de 4,00 m² (`area_min_m2` = 4) WHEN se terminan THEN la primera se descarta y la segunda se conserva | Casos límite | automático |
@@ -57,9 +58,9 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-13d | GIVEN 3 tramos seguidos no construibles en el trazo 2 y 1 en el trazo 1 WHEN se cuentan THEN problemas = 2 y el primero es el del trazo 1 | Regla 4 | automático |
 | CA-13e | GIVEN un plano con 0 problemas y 2 avisos WHEN se pulsa "siguiente problema" 3 veces THEN la vista va al aviso 1, al 2 y al 1 | Regla 4 | automático |
 | CA-14 | GIVEN un plano sin partes no construibles, con 1 aviso, y la validez igual a la mostrada WHEN se confirma THEN se envía exactamente un comando con la geometría literal del jugador (radio 3 m sin ajustar), sus alturas y cruces, en metros y con identificadores y sin ningún valor en píxeles, y la herramienta queda sin plano | Regla 4, estados | automático |
-| CA-15 | GIVEN un plano válido a la vista WHEN entre la última vista y la confirmación cambia (a) la clase de un cruce por el agua, (b) el coste necesario o (c) los motivos de una parte THEN no se envía nada, la vista se actualiza y la diferencia se marca | Regla 4, casos límite | automático (parametrizado) |
+| CA-15 | GIVEN un plano válido a la vista WHEN entre la última vista y la confirmación cambia (a) la clase de un cruce por el agua, (b) el coste necesario o (c) el código de motivo de una parte THEN no se envía nada, la vista va a la primera diferencia y la marca, y el mensaje sigue hasta la siguiente confirmación; WHEN se confirma otra vez sin más cambios THEN se envía; WHEN solo cambia el número dentro de un motivo ("margen escaso: 0,7 m" → "0,8 m") THEN se envía a la primera | Regla 4, casos límite | automático (parametrizado) |
 | CA-15b | GIVEN un plano válido con el aviso "madera: necesita 2,0 m³, hay 0,5 m³" WHEN las existencias pasan a 0,8 m³ antes de confirmar THEN el comando se envía y el resumen muestra 0,8 | Regla 4 | automático |
-| CA-15c | GIVEN un plano con la consulta "calculando" (consulta falsa sin entregar) WHEN se pulsa confirmar THEN no se envía nada hasta que llega el resultado del estado actual; al llegar, se envía si no hay problemas | Regla 4 | automático |
+| CA-15c | GIVEN un plano con la vista "calculando" (consulta falsa sin entregar) WHEN se pulsa confirmar THEN el estado es Confirmando, el botón dice "comprobando…" y no se envía nada; al llegar el resultado de la instantánea, se muestra y no se envía (la vista estaba calculando); WHEN se confirma otra vez sin cambios THEN se envía; GIVEN la consulta falsa que falla WHEN se confirma THEN no se envía y se ve "no se ha podido comprobar el plano" | Reglas 4 y 11 | automático |
 | CA-16 | GIVEN 100 m de camino de tierra de 2 m más una pasarela de 10 m a 1 m de altura sobre un cauce cuyas orillas están 1 m sobre el lecho (110 m de trazo; los accesos no mueven tierra) WHEN se dibuja THEN el resumen muestra 150 h (± 0,01) y 2,0 m³ de madera (± 0,001), igual que la F5 de caminos con la misma entrada; con la pasarela a 3 m sobre un cauce de orillas a 3 m, 170 h y 3,0 m³ | Regla 5 | automático |
 | CA-17 | GIVEN el CA-16 con 0,5 m³ de madera en la colonia WHEN se dibuja THEN el resumen tiene la línea (madera, necesita 2,0, hay 0,5), el plano tiene un aviso y se puede confirmar; con 2,0 m³, sin aviso; con 1,999 m³, con aviso | Regla 5, casos límite | automático |
 | CA-17b | GIVEN un nivelar que corta 10 m³ de grava y 2 m³ de roca y retira 3 plantas WHEN se dibuja THEN el resumen muestra el balance por sustrato, la piedra producida y 3 plantas, con los valores de las pruebas de terraformación para la misma entrada | Regla 5 | automático |
@@ -72,12 +73,12 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-20 | GIVEN un trazo libre de 30 puntos WHEN se deshace 1 vez THEN desaparece el trazo entero | Regla 6 | automático |
 | CA-20b | GIVEN un trazo de ancho 2 m WHEN se cambia el ancho a 3 m y se colocan 2 puntos más THEN los tramos anteriores siguen de 2 m y los nuevos son de 3 m | Regla 6 | automático |
 | CA-21 | GIVEN un plano de caminos A confirmado sin empezar y un plano B en curso WHEN se pulsa "deshacer paso" THEN solo cambia B | Regla 6 | automático (doble de obras) |
-| CA-21b | GIVEN el CA-21 WHEN se pulsa "cancelar último plano confirmado" con la herramienta de caminos THEN muestra la longitud de A y envía su cancelación; con la herramienta de terreno, sin planos de terreno confirmados, no se ofrece | Regla 6 | automático (doble de obras) |
+| CA-21b | GIVEN el CA-21 WHEN se pulsa "cancelar último plano confirmado" con la herramienta de caminos THEN abre un diálogo con la longitud de A y, al aceptarlo, envía su cancelación (al rechazarlo, nada); con la herramienta de terreno, sin planos de terreno confirmados, no se ofrece | Regla 6 | automático (doble de obras) |
 | CA-22 | GIVEN un plano confirmado con una planta ya retirada WHEN se mira la herramienta THEN "cancelar último plano confirmado" no se ofrece | Regla 6 | automático (doble de obras) |
 | CA-22b | GIVEN el CA-22 WHEN se abre su ficha (en Editar, al seleccionar el camino) THEN ofrece cancelar con el texto `lo_hecho_se_queda` | Reglas 6 y 15 | automático (doble de obras) |
 | CA-23 | GIVEN un plano confirmado con un colono asignado y en camino, sin efectos irreversibles WHEN se cancela THEN la cancelación se envía y se acepta | Regla 6 | automático (doble de obras) |
 | CA-24 | GIVEN una cancelación enviada que la simulación rechaza porque el plano acaba de empezar WHEN llega el rechazo THEN se muestra el motivo `ya_empezado` | Regla 6, casos límite | automático (doble de obras) |
-| CA-24b | GIVEN un encargo sin terminar WHEN, sin herramienta, se selecciona y se pulsa Supr THEN se envía su cancelación; WHEN la herramienta de terreno está activa y se pulsa Supr THEN no se envía nada; WHEN se hace Ctrl+clic sobre él THEN se abre su ficha con el botón de cancelar | Reglas 2, 6 y 26 | automático (doble de obras) |
+| CA-24b | GIVEN un encargo sin terminar WHEN, sin herramienta, se selecciona y se pulsa Supr THEN se abre el diálogo de cancelarlo y, al aceptarlo, se envía su cancelación (al rechazarlo, nada); WHEN la herramienta de terreno está activa y se pulsa Supr THEN no se envía nada; WHEN se hace Ctrl+clic sobre él THEN se abre su ficha con el botón de cancelar | Reglas 2, 6 y 26 | automático (doble de obras) |
 | CA-25 | GIVEN el juego en pausa y obras activo WHEN se traza y se confirma un plano THEN el comando se acepta, el plano se ve "confirmado, pendiente" y no empieza hasta reanudar | Regla 8 | automático (doble de obras; tick de aplicación pendiente de ADR) |
 | CA-26 | GIVEN el modo de validación WHEN se confirma un plano THEN se aplica en el tick siguiente y no se ofrece cancelarlo | Regla 8 | automático |
 | CA-27 | GIVEN el modo de validación y el juego en pausa WHEN se confirma un plano THEN el estado no cambia hasta reanudar, y en el primer tick tras reanudar está aplicado | Regla 8 | automático |
@@ -90,12 +91,14 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-31 | *Diferido a `partida/opciones-y-mods`:* cambiar la asignación a mitad de un trazo. No se puede ejecutar en el MVP (cámara, regla 17). | Casos límite | — |
 | CA-32 | GIVEN Trazar con un trazo en curso de 3 puntos, sin otros trazos, y un nodo seleccionado WHEN se pulsa "volver" 5 veces THEN se suelta el nodo; se quita el punto 3; el 2; el 1 (Sin plano); y se sale de la herramienta | Regla 2b, estados | automático |
 | CA-32b | GIVEN un plano terminado con 2 trazos y nada seleccionado WHEN se pulsa "volver" THEN se sale de la herramienta sin diálogo; al volver a abrirla, el plano está igual | Reglas 2b y 7 | automático |
-| CA-32c | GIVEN el cuentagotas armado con un trazo de 2 puntos WHEN se pulsa "volver" THEN se desarma y el trazo sigue con 2 puntos | Regla 2b | automático |
+| CA-32c | GIVEN un trazo de 2 puntos, un nodo seleccionado y el cuentagotas armado WHEN se pulsa Esc 3 veces THEN la 1.ª desarma el cuentagotas (el nodo sigue seleccionado), la 2.ª suelta el nodo y la 3.ª quita el punto 2 | Reglas 2b y 2c | automático |
+| CA-32e | GIVEN un trazo de 2 puntos y un nodo seleccionado WHEN se hace clic derecho 3 veces (moviendo 3 px cada vez) THEN el 1.º suelta el nodo y los otros dos no hacen nada: el trazo sigue con 2 puntos y la herramienta sigue activa; con Esc, quitarían puntos | Regla 2b | automático |
+| CA-32f | GIVEN Editar con un nodo arrastrándose WHEN se pulsa Esc THEN el arrastre se cancela, el nodo vuelve a su posición, sigue seleccionado y no hay paso de deshacer; WHEN en su lugar se hace clic derecho THEN no pasa nada y el arrastre sigue | Reglas 2b y 15; cámara, regla 15 | automático |
 | CA-32d | GIVEN un plano con contenido WHEN se pulsa "descartar" THEN se pide confirmación; al aceptarla, Sin plano; al rechazarla, el plano sigue | Regla 7 | automático |
 | CA-33 | GIVEN el selector de tipo en el MVP WHEN se abre THEN las opciones ofrecidas son exactamente {camino de tierra} | Regla 10 | automático |
 | CA-34 | GIVEN el campo de altura con foco WHEN se escribe "120,5" e Intro THEN la altura es 120,50 y el campo suelta el foco; con "120.5", igual; con "−5", −5,00 | Requisitos de interfaz | automático |
 | CA-34b | GIVEN el campo con foco WHEN se pulsan C, Espacio y Ctrl+Z THEN ninguna acción se ejecuta y el texto no cambia (solo admite dígitos, signo y separador) | Requisitos de interfaz | automático |
-| CA-34c | GIVEN el campo con foco y el valor 100 WHEN se escribe "" o "1e400" y se pulsa Intro THEN se rechaza con un mensaje, el campo conserva el foco y el valor sigue en 100; WHEN se pulsa Esc THEN vuelve a 100, suelta el foco y el plano sigue | Requisitos de interfaz | automático |
+| CA-34c | GIVEN el campo con foco y el valor 100 WHEN se escribe "", "1,2,3" o se pega una cadena de 400 dígitos y se pulsa Intro THEN se rechaza con un mensaje, el campo conserva el foco y el valor sigue en 100; WHEN se pulsa Esc THEN vuelve a 100, suelta el foco y el plano sigue | Requisitos de interfaz | automático |
 | CA-34d | GIVEN un nodo sobre terreno a 100 m WHEN se escribe 5000 THEN se acepta y el resumen muestra su coste y sus taludes | Casos límite | automático |
 | **Herramienta de caminos** | | | |
 | CA-35 | GIVEN Trazar y un camino existente WHEN se hace clic sobre él THEN se empieza un trazo con unión en T | Regla 10 | automático |
@@ -115,7 +118,9 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-39f | GIVEN el imán desactivado WHEN se hace clic sobre el eje de un camino THEN se crea la unión en T | Regla 11 | automático |
 | CA-39d | GIVEN un trazo con su último nodo colocado, en cada modo en planta (recto, curva tangente, tres puntos, libre) y en cada modo en alzado WHEN el cursor pasa por 20 posiciones, con y sin enganche, y en cada una se hace clic en una copia del plano y se consulta THEN el fantasma coincide con el resultado de la consulta tras el clic: mismos polígonos (también los del tramo anterior y los del camino existente que cambian), la misma unión, la misma pendiente y la misma clase | Regla 11 | automático (modo libre pendiente del ADR de suavizado) |
 | CA-39e | GIVEN un camino fantasma construible, uno no construible y uno enganchado WHEN se toma una captura THEN se distinguen de los tramos ya colocados y muestran su marca de validez (qué se mira: contorno distinto, validez legible en escala de grises, sin zonas más oscuras donde el fantasma toca el plano) | Requisitos visuales | captura |
-| CA-39g | GIVEN la consulta falsa sin entregar WHEN el cursor se mueve THEN la geometría del fantasma se actualiza en el mismo fotograma y su validez se marca "calculando"; WHEN llega un resultado de un punto anterior THEN se descarta | Regla 11, requisitos visuales | automático |
+| CA-39g | GIVEN la consulta falsa sin entregar WHEN el cursor se mueve THEN la geometría del fantasma se actualiza en el mismo fotograma, se ve el icono y el texto "calculando" y no hay motivos ni iconos de prohibido sobre la geometría nueva; GIVEN una consulta falsa que tarda 3 fotogramas WHEN el cursor se mueve sin parar durante 60 fotogramas THEN se lanzan consultas solo cuando termina la anterior (nunca dos a la vez), cada una con el último punto, y llegan al menos 15 resultados; WHEN el cursor se para THEN el resultado del punto final llega en como mucho 2 consultas | Regla 11, requisitos visuales | automático |
+| CA-39i | GIVEN una consulta falsa que falla WHEN se mueve el cursor THEN la vista muestra "no se ha podido comprobar el plano" con icono, la validez queda desconocida y el resumen está en su estado de error | Regla 11, requisitos de interfaz | automático |
+| CA-39j | GIVEN Trazar con un camino bajo el cursor y la cámara a una distancia con 1,2 m por píxel en ese punto (`metros_por_pixel_max_trazado` = 1) WHEN se hace clic THEN no se coloca punto, no se crea unión y el anuncio dice "acércate para unir"; sobre terreno libre a esa distancia, el punto se coloca; con 0,9 m por píxel, se une | Regla 11 | automático |
 | CA-39h | GIVEN la consulta "calculando" WHEN se hace clic THEN se coloca el punto resuelto de ese instante sin esperar | Regla 11 | automático |
 | CA-40 | GIVEN el cursor enganchado a un tramo, a un nodo de 3 ramas, al extremo de un camino y al primer nodo del propio trazo (con 3 nodos o más) WHEN se mira el anuncio THEN es `union_T`, `union_nodo{3→4}`, `prolongar` y `cerrar_anillo` | Regla 11 | automático |
 | CA-40b | GIVEN un fantasma que atraviesa 2 tramos existentes WHEN se mira THEN marca 2 uniones `cruce_X` | Regla 11 | automático |
@@ -133,17 +138,20 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-47 | GIVEN la misma configuración WHEN el agua tiene 3,9 m THEN se proponen 4 m con "margen escaso: 0,1 m"; con 4,0 m y 4,5 m, 4 m con "nacerá Cortada"; en los tres casos el plano se puede confirmar | F2 | automático |
 | CA-46b | GIVEN una rambla seca con la orilla más baja a 3 m sobre el lecho WHEN se cruza THEN se propone una pasarela de 3,0 m; con la orilla a 5 m, de 4 m; y el cruce muestra la altura de la orilla | F2 | automático |
 | CA-47b | GIVEN una pasarela WHEN se escribe 0,49, 0,50, 4,00 y 4,01 m THEN la primera y la última son no construibles con el motivo `altura_pasarela`; las otras, construibles | Reglas 3 y 13 | automático |
-| CA-48 | GIVEN `luz_pasarela_max_m` = 15 WHEN un cruce deja 15,00 m de trazo dentro del cauce THEN la pasarela es construible; con 15,01 m, no construible con el motivo `luz_maxima`; si se cambia a vado, construible con aviso | Regla 13 | automático |
+| CA-48 | GIVEN `luz_pasarela_max_m` = 15 y `longitud_vado_max_m` = 20 WHEN un cruce deja 15,00 m de trazo dentro del cauce THEN la pasarela es construible; con 15,01 m, no construible con el motivo `luz_maxima`; si se cambia a vado, construible con aviso | Regla 13 | automático |
 | CA-48b | GIVEN `longitud_vado_max_m` = 15 WHEN un vado deja 15,00 m dentro del cauce THEN es construible con aviso; con 15,01 m, no construible con el motivo `longitud_vado` | Regla 13 | automático |
 | CA-49 | GIVEN un cauce de 10 m con el lecho a 99,00 y las orillas a 100,00, y un acceso de 20 m desde 100,00 WHEN la pasarela está a 1 m THEN el tablero está a 100,00 y el acceso tiene 0° y relleno 0; WHEN se sube a 3 m THEN el tablero está a 102,00, el acceso tiene 5,71° y relleno > 0 | Regla 13 | automático |
 | CA-50 | GIVEN un sendero recto de 8 celdas WHEN se marcan sus dos extremos THEN el trazo pasa por todas las celdas con sendero | Regla 14 | automático |
 | CA-50b | GIVEN un sendero con un quiebro de 90° WHEN se marcan sus extremos THEN todas las curvas tienen radio ≥ 5 m y el trazo pasa por todas las celdas con sendero a más de 5 m del quiebro | Regla 14 | automático |
 | CA-51 | GIVEN dos puntos sobre senderos con un hueco de 3 celdas sin sendero WHEN se convierten THEN el hueco es un tramo recto con la marca `hueco` y longitud de 3 celdas | Casos límite | automático |
 | CA-52 | GIVEN un camino A–B–C–D en línea, con nodos cada 20 m WHEN se borra B THEN el plano retira A–B y B–C y añade A–C, con el coste de A–C | Regla 15 | automático |
-| CA-52b | GIVEN el mismo camino WHEN se añade un nodo en el tramo B–C a 10 m de B THEN el plano tiene B–X y X–C, y sigue siendo un camino; a 1,9 m de B, se rechaza con el motivo `separacion_nodos` | Regla 15 | automático |
+| CA-52b | GIVEN el mismo camino, seleccionado WHEN se hace Ctrl+clic en el tramo B–C a 10 m de B THEN el plano tiene B–X y X–C, y sigue siendo un camino; con Ctrl+clic a 1,9 m de B, se rechaza con el motivo `separacion_nodos`; con un clic sin Ctrl a 1,9 m de B, se selecciona B; con Ctrl+clic sobre otro camino no seleccionado, no pasa nada y un mensaje lo dice | Regla 15 | automático |
+| CA-52e | GIVEN el mismo camino, sin nada seleccionado WHEN se hace clic en el tramo B–C, otra vez clic en el mismo punto y después Mayús+Supr THEN el 1.er clic selecciona el camino, el 2.º el segmento B–C y Mayús+Supr lo borra (CA-52d); un doble clic da lo mismo que los dos clics; un clic en vacío suelta la selección | Regla 15 (clic en Editar) | automático |
 | CA-52c | GIVEN el mismo camino WHEN se divide en C THEN hay dos caminos (A–B–C y C–D) que comparten C | Regla 15 | automático |
 | CA-52d | GIVEN el mismo camino WHEN se borra el segmento B–C THEN el plano solo retira B–C, y B y C quedan como extremos | Regla 15 | automático |
-| CA-53 | GIVEN dos nodos sueltos de un camino partido WHEN se arrastra uno sobre el otro THEN el plano de caminos los reúne en un nodo; si se suelta fuera del radio del imán, no los reúne | Regla 15 | automático |
+| CA-53 | GIVEN dos nodos sueltos de un camino partido por una obra, el izquierdo a 99 m y el derecho a 100 m WHEN se arrastra el izquierdo, sin seleccionarlo antes, hasta dentro del radio del imán del derecho THEN mientras se mueve se anuncia "reunir"; al soltar, el plano los reúne en un nodo a 100 m; si se suelta fuera del radio, el nodo queda movido y no se reúnen | Regla 15 | automático |
+| CA-53b | GIVEN un nodo suelto WHEN se arrastra sobre el extremo ordinario de otro camino THEN se anuncia "no se puede reunir", y al soltar se rechaza con `destino_no_suelto` y el nodo vuelve a su sitio | Regla 15 | automático |
+| CA-53c | GIVEN un nodo no seleccionado en Editar WHEN se arrastra 10 m THEN queda seleccionado y movido 10 m en un solo gesto (un paso de deshacer); GIVEN un nodo seleccionado WHEN se pulsa M, se mueve el cursor 10 m y se hace clic THEN el mismo resultado; con M y Esc, el nodo vuelve a su sitio | Reglas 2c y 15 | automático |
 | CA-54 | GIVEN un tramo en obra WHEN se confirma una edición que lo toca, o una unión sobre él THEN antes aparece una confirmación aparte que explica que lo pendiente se cancela; aceptar envía 1 comando y rechazar no envía ninguno; con un tramo terminado, no aparece | Regla 15 | automático (doble de obras) |
 | CA-55 | GIVEN un vado Cortado con 0,7 m de agua WHEN el cursor pasa por encima THEN la ficha muestra tipo, ancho, pendiente, el estado `cortado` y el motivo `agua_sobre_vado` (0,7) | Regla 16 | automático |
 | **Herramienta de terreno** | | | |
@@ -153,7 +161,8 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-57 | GIVEN un área con celdas a 99, 100 y 101 m y objetivo 100 m WHEN se previsualiza con excavar, rellenar y nivelar THEN cambian, respectivamente, solo la de 101; solo la de 99; las dos; la de 100 no cambia nunca | Regla 19 | automático |
 | CA-58 | GIVEN una altura objetivo de 120,00 m WHEN se pulsa 3 veces subir THEN es 120,75 m (`paso_altura_m` = 0,25); 3 veces bajar, 120,00 | Regla 19 | automático |
 | CA-59 | GIVEN una ladera plana que baja de 120 a 116 m en 40 m y una zanja lineal sobre ella con vértices cada 10 m, 1 m de profundidad relativa y pendiente de fondo que sigue el terreno WHEN se previsualiza THEN el fondo está 1,00 m (± 0,001) por debajo del terreno en los 5 vértices y en los puntos medios | Regla 19 | automático |
-| CA-59b | GIVEN una zanja lineal WHEN se pide un ancho de 0,99, 1,00, 20,00 y 20,01 m THEN se aceptan solo 1,00 y 20,00 | Regla 18 | automático |
+| CA-59b | GIVEN una zanja lineal con ancho 1,5 m WHEN se reduce el ancho con Ctrl+rueda hasta pasar del mínimo THEN se detiene en 1,00 m; desde 19,5 m, aumentándolo, se detiene en 20,00 m | Regla 18 | automático |
+| CA-59d | GIVEN la herramienta de terreno en nivelar, sin trazo en curso WHEN se pulsa O tres veces THEN la forma pasa a rectángulo, lineal y polígono; en muro, O no cambia nada (solo lineal); WHEN se pulsa U THEN el borde alterna entre talud y muro; con un trazo en curso, O y U no hacen nada | Regla 18 | automático |
 | CA-59c | GIVEN una zanja de 1 m de profundidad en el primer vértice, con fondo horizontal, que cruza una vaguada 2 m más baja WHEN se previsualiza THEN el tramo de la vaguada no se excava y lleva el aviso `tramo_sin_excavar`; los taludes quedan fuera del ancho del trazo | Regla 19 | automático |
 | CA-60 | GIVEN un plano inclinado con bordes paralelos de 120 y 123 m a 30 m WHEN se calcula a 10 m del inicio THEN h = 121,00 m (± 0,01) | F1, regla 20 | automático |
 | CA-60b | GIVEN el CA-60 WHEN se calcula en todos los puntos del área THEN ninguno pasa de 120 ni de 123, y se muestran 5,71° (10,0 %) | F1, regla 20 | automático |
@@ -167,7 +176,9 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-64b | GIVEN el CA-64 WHEN se mira cada vértice de borde de escalón THEN la diferencia entre el terreno y la cota de su escalón es ≤ 0,05 m | Regla 21 | automático |
 | CA-64c | GIVEN el CA-64 WHEN se calcula el balance THEN el corte y el relleno de tierra difieren menos de un 5 % | Regla 21 | automático |
 | CA-64d | GIVEN el CA-64 WHEN se confirma THEN se envía un lote de encargos normales de allanar, elevar y muro, sin ninguna entidad "terraza" y sin solape entre ellos; cada muro va antes que el corte y el relleno de al lado | Regla 21 | automático |
-| CA-64e | GIVEN el lote del CA-64 confirmado WHEN se cancela uno de sus encargos THEN se cancela el lote entero | Regla 21 | automático (doble de obras) |
+| CA-64e | GIVEN el lote del CA-64 confirmado WHEN se cancela uno de sus encargos THEN se cancela el lote entero; WHEN se hace Ctrl+clic sobre uno de sus encargos THEN se selecciona el lote ("terraza de N escalones") | Regla 21 | automático (doble de obras) |
+| CA-64f | GIVEN un área de terraza cuya huella (el talud del escalón más bajo) entra 1 m en una rambla que queda fuera del área dibujada WHEN se previsualiza THEN el plano es no construible por el cauce; con la rambla a 1 m de la huella, construible | Reglas 21 y 22b | automático |
+| CA-64g | GIVEN una ladera de pendiente uniforme entre las cotas 100 y 107 m dentro del área, escalón de 2 m WHEN se genera la terraza THEN `c_0` está entre 98 y 100 m, las cotas son `c_0 + 2k`, el resultado es el mismo en dos ejecuciones y, si dos `c_0` equilibran igual, se elige el más bajo | Regla 21 | automático |
 | CA-65 | GIVEN una ladera de 5 m de desnivel y escalón de 2 m WHEN se previsualiza THEN hay 2 escalones de 2 m y, encima, uno parcial de 1 m | Regla 21 | automático |
 | CA-65b | GIVEN una ladera de 4,3 m y escalón de 2 m (`altura_escalon_min_m` = 0,5) WHEN se previsualiza THEN hay 2 escalones de 2 m y ningún parcial | Regla 21 | automático |
 | CA-66 | GIVEN escalón de 2 m WHEN el área tiene 1,99 m de desnivel THEN el plano es no construible con el motivo `sin_desnivel`; con 2,00 m, 1 escalón | Regla 21 | automático |
@@ -177,7 +188,7 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | CA-67d | GIVEN una ladera que sube 6 m en 8 m, escalón de 2 m y borde de talud en grava (talud de 2,86 m por escalón) WHEN se previsualiza THEN las plataformas son no construibles con el motivo `ancho_llano` (`ancho_llano_min_m` = 2) | Regla 21 | automático |
 | CA-68 | GIVEN un camino de 2 m de ancho de este a oeste por y = 0 y un nivelar a 101 m sobre terreno a 100 m que cubre x ∈ [0, 20], y ∈ [−10, 10], con "respetar caminos" activada WHEN se previsualiza THEN cambian los dos lados; la franja \|y\| ≤ 1 no cambia y se marca como excluida; cada lado lleva su talud contra el camino | Regla 22 | automático + captura (qué se mira: la franja excluida rayada y los dos taludes con su forma) |
 | CA-69 | GIVEN el CA-68 con el camino en obra en lugar de construido WHEN se previsualiza THEN el plano es idéntico al del CA-68 | Regla 22 | automático |
-| CA-70 | GIVEN un nivelar en grava (35°) que deja 3 m de desnivel contra un camino (talud de 4,28 m) WHEN el espacio entre la obra y el camino es de 4,28 m THEN esa parte es no construible con el motivo `talud_no_cabe`; con 4,29 m, construible | Regla 22 | automático |
+| CA-70 | GIVEN un nivelar en grava (35°) que deja 3 m de desnivel contra un camino (talud de 3 / tan 35° = 4,2845 m), dentro del área dibujada (regla 22b) WHEN el espacio entre la parte nivelada y el camino es de 4,2835 m THEN esa parte es no construible con el motivo `talud_no_cabe`; con 4,2855 m, construible, y la huella no pasa del área dibujada por ese lado | Reglas 22 y 22b | automático |
 | CA-71 | GIVEN "respetar caminos" desactivada y 12 m de camino bajo el área WHEN se previsualiza THEN el plano raya 12,0 m (± 0,1) de camino | Regla 22 | automático |
 | CA-71b | GIVEN el CA-71 WHEN se confirma THEN antes de enviar se pide la confirmación con N = 12; aceptar envía 1 comando, rechazar ninguno; con 0 m de camino bajo el área, no se pide | Regla 22 | automático |
 | CA-71c | GIVEN un nivelar cuyo polígono está a 51 m del río y cuyo talud llega a 49 m (`margen_borde_rio_m` = 50) WHEN se previsualiza THEN es no construible con el motivo `margen_rio` | Regla 22b | automático |
@@ -195,7 +206,8 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 | **Casos límite** | | | |
 | CA-79 | GIVEN el cursor fuera del mapa, sobre el cielo o con ángulo rasante WHEN se hace clic THEN no se coloca punto y el cursor cambia de forma | Casos límite | automático (parametrizado) |
 | CA-80 | GIVEN un camino y un encargo en el mismo punto WHEN se hace clic en Editar THEN se selecciona el camino; con la herramienta de terreno, el clic empieza un área y Ctrl+clic selecciona el encargo | Casos límite | automático |
-| CA-81 | GIVEN un plano inclinado con los dos bordes a 100 m WHEN se previsualiza THEN es válido y su altura objetivo es 100 m en todos los puntos | Casos límite | automático |
+| CA-81 | GIVEN terreno llano a 98 m y un plano inclinado con los dos bordes a 100 m WHEN se previsualiza THEN es válido y su altura objetivo es 100 m en todos los puntos; sobre terreno llano a 100 m, no construible ("este plano no cambia nada", regla 5) | Casos límite, regla 5 | automático |
+| CA-81b | GIVEN un área de 30 × 30 m WHEN el segundo borde de un plano inclinado se coloca de modo que su recta corta a la del primero dentro del área, o a 1 m de ella (`separacion_bordes_min_m` = 2) THEN se rechaza con `bordes_se_cortan`; a 3 m, se acepta. GIVEN un plano inclinado lineal en L con 4 m de ancho WHEN se calcula h en un punto del interior del quiebro equidistante de las dos ramas THEN toma la menor s; para un punto 2 m antes del principio y 2 m después del final del eje, h es la del borde inicial y la del final | Regla 20, F1 | automático |
 | CA-82 | GIVEN un camino de rasante fija sin confirmar cuyos cortes ocupan una zona Z, y un nivelar sin confirmar que solapa Z WHEN se confirma el de caminos y después el de terreno THEN el primero se envía; el segundo se revalida, no se envía y marca la diferencia: ahora es no construible con el motivo `solape` | Casos límite, regla 4 | automático |
 | **Rendimiento** | | | |
 | CA-83 | GIVEN la semilla 42, un plano de caminos de 1 km con 40 nodos y 200 movimientos de cursor WHEN se mide la consulta de vista previa THEN el percentil 95 es menor de 100 ms en la máquina de referencia | Requisitos visuales (respuesta) | medición fuera de la integración continua (benchmark; objetivo provisional y máquina de referencia → ADR) |
@@ -204,42 +216,42 @@ Solo cubren la base (caminos y terreno). Las reglas de construcción se prueban 
 
 Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 - **automático:** el resultado esperado de la tabla y los invariantes;
-- **captura:** una por caso, con su primera variante, desde una cámara cenital fija a 30 m. Se mide en la imagen: dentro de la unión, el color no difiere más de 2/255 del interior de un tramo y no hay píxeles sin cubrir entre tramo y unión. En los no construibles se mira además que el rayado cubra solo el polígono de la unión, con su icono y su motivo. Los casos de orden y persistencia (CU-19) son solo automáticos.
+- **captura:** una por caso, con su primera variante, desde una cámara cenital fija a 30 m. Se mide en la imagen (1920 × 1080, escala de interfaz 1): a 3 px o más de cualquier borde, el color de la unión no difiere más de 2/255 del interior de un tramo, y entre tramo y unión no hay píxeles sin cubrir, sin contar el píxel de borde suavizado. En los no construibles se mira además que el rayado cubra solo el polígono de la unión, con su icono y su motivo. Los casos de orden y persistencia (CU-19) son solo automáticos.
 
 **Escenario base:** terreno llano de grava a 100,00 m. Camino existente recto de (0,0) a (60,0), de 2,00 m de ancho, en rasante fija a 100,00 m, con nodos solo en sus extremos. El trazo nuevo es recto, de 20 m, del mismo ancho y modo, con el imán suspendido salvo que la fila diga otra cosa. Cada fila da lo que cambia respecto a este escenario.
 
 **"Limpia"** significa: construible, sin avisos ni ajustes, con la topología indicada (nodos, tramos y ramas por nodo) y los invariantes en verde.
 
 **Invariantes**, que se comprueban en todas las variantes, también en las pendientes de límites. Si el resultado es "no construible", solo se exige I1:
-- **I1.** El resultado es una red válida o "no construible" con un código de motivo. Nunca una excepción, un valor no numérico ni una geometría degenerada.
+- **I1.** El resultado es una red válida o "no construible" con un código de motivo. Nunca una excepción, un valor no numérico ni una geometría degenerada (un tramo más corto que `tolerancia_geometrica_m` o un polígono de área ≤ `tolerancia_geometrica_m`²).
 - **I2.** Cada extremo de tramo coincide con un nodo, a menos de `tolerancia_geometrica_m`.
 - **I3.** No hay dos tramos que se solapen o se corten sin compartir un nodo.
 - **I4.** La altura es continua en cada nodo.
 - **I5.** No hay dos nodos a menos de `separacion_nodos_min_m`, salvo los nodos sueltos que deja una terraformación (`logistica/caminos`, regla 12; CU-18).
 - **I6.** Toda curva tiene radio ≥ `radio_curva_min_m`; un quiebro se redondea con ese radio.
-- **I7.** El mismo estado y el mismo plano dan el mismo hash de red, calculado sobre la topología y la geometría canónicas (sin identificadores).
+- **I7.** El mismo estado y el mismo plano dan el mismo hash de red, calculado sobre la topología y la geometría canónicas (sin identificadores), con las coordenadas cuantizadas a `tolerancia_geometrica_m`.
 - **I8.** Trazar A y luego B da la misma topología y la misma geometría en planta que B y luego A. Las alturas y los anchos siguen la prioridad de `logistica/caminos`, regla 1 (manda lo existente), así que pueden depender del orden.
-- **I9.** Los polígonos de tramos y uniones de un plano no se solapan (intersección con área ≤ `tolerancia_geometrica_m`²) y cubren exactamente la banda de cada tramo.
-- **I10.** Girar el caso 17° o 90°, o trasladarlo a (7999, 7999), da la misma topología y el mismo resultado.
+- **I9.** Los polígonos de tramos y uniones de un plano son disjuntos salvo en sus bordes (el área de la intersección de dos de ellos es ≤ `tolerancia_geometrica_m` × la suma de sus perímetros) y su unión es la unión de las bandas de los tramos y de los polígonos de unión (diferencia simétrica de área ≤ el mismo límite). La forma de la unión entre anchos distintos queda pendiente de límites.
+- **I10.** Girar el caso 17° o 90°, o trasladarlo a (3900, 3900), da la misma topología, la misma clase y los mismos motivos, y la misma geometría tras deshacer la transformación (± `tolerancia_geometrica_m`).
 
-**Pendiente de límites:** el resultado de estas variantes depende del ángulo mínimo, de las ramas máximas, de la distancia mínima entre uniones o de la forma de la unión entre anchos distintos (`[PREGUNTA]` aplazada por el usuario). Hasta que se decidan, solo se comprueban los invariantes.
+**Pendiente de límites:** el resultado de estas variantes depende del ángulo mínimo, de las ramas máximas, de la distancia mínima entre uniones o de la forma de la unión entre anchos distintos (`[PREGUNTA]` aplazada por el usuario). Hasta que se decidan, solo se comprueban los invariantes. Los casos "Limpia" dan por hecho solo que un nodo de 3 ramas con ángulos de 90° o más está dentro de los límites; todo lo que pase de eso (4 ramas o más, ángulos menores) es pendiente de límites (revisión del 2026-11-22, tercera).
 
 | ID | Caso | Variante | Resultado esperado |
 |----|------|----------|--------------------|
 | CU-01 | T a mitad de un tramo recto | 90°: trazo de (30,20) a (30,0) | Limpia: nodo de 3 ramas en (30,0); 3 tramos |
 | | | 60°, 30°, 15° y 5°, terminando en (30,0) | Pendiente de límites |
-| CU-02 | X entre dos tramos rectos | 90°: trazo de (30,−10) a (30,10) | Limpia: nodo de 4 ramas en (30,0); 4 tramos |
+| CU-02 | X entre dos tramos rectos | 90°: trazo de (30,−10) a (30,10) | Pendiente de límites (supone un máximo de al menos 4 ramas); con él, Limpia: nodo de 4 ramas en (30,0); 4 tramos |
 | | | 45°, 15° y 5° | Pendiente de límites |
 | CU-03 | Unión sobre una curva | Curva de radio 10 m; trazo a 90° de la tangente, por el interior y por el exterior | Limpia: nodo de 3 ramas |
 | | | Curva de radio 5,5 m | Pendiente de límites |
-| CU-04 | Unión en un nodo existente | Nodo de 2 o de 3 ramas, rama nueva a 90° de las existentes y a 45° de la más cercana como mínimo | Limpia: 3 o 4 ramas |
-| | | Nodo de 4 o de 5 ramas, más una nueva; o rama nueva a menos de 45° de otra | Pendiente de límites |
+| CU-04 | Unión en un nodo existente, con el imán activo | Nodo de 2 ramas en línea en (30,0), rama nueva a 90° | Limpia: 3 ramas |
+| | | Nodo de 3 o más ramas, más una nueva; o rama nueva a menos de 90° de otra | Pendiente de límites |
 | CU-05 | Prolongación desde un extremo | En línea y en curva tangente, desde (60,0) | Limpia: el extremo pasa a nodo de 2 ramas |
 | | | Con quiebro de 90° y de 45° | Ajustada: curva de radio mínimo en el quiebro (I6) |
 | | | Con quiebro de 170° (vuelve casi por encima) | Pendiente de límites |
 | CU-06 | Casi paralelos | Trazo de 4 m de ancho paralelo al camino, con su eje a 2,5 m | No construible: `solape` |
 | | | Eje a 2,1 m con 2 m de ancho (franja libre de 0,1 m) | Pendiente de límites |
-| CU-07 | Uniones próximas | Dos T a 1 m: en (30,0) y (31,0) | No construible: `separacion_nodos` |
+| CU-07 | Uniones próximas | Dos T a 1 m, con el imán suspendido: en (30,0) y (31,0) | No construible: `separacion_nodos` (el extremo del segundo trazo queda a menos de 2 m del nodo del primero sin enganche, regla 11). Con el imán activo, el segundo engancha al nodo (30,0) |
 | | | Dos T a 3 y a 10 m; una T y una X a 2 m; tres uniones en 5 m | Pendiente de límites |
 | CU-08 | Unión junto a una curva cerrada | A menos de un radio mínimo del final de una curva | Pendiente de límites |
 | CU-09 | Unión y cruce de cauce | Sobre el tablero de una pasarela, en su extremo exacto y dentro de un vado | No construible: `union_sobre_cruce` |
@@ -252,27 +264,29 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | | | Rama en "seguir el terreno" y rama en rasante fija, con \|altura del nodo − terreno\| ≤ `ajuste_terreno_max_m` | Limpia, con I4 |
 | | | Igual, con la diferencia mayor que `ajuste_terreno_max_m` | No construible: `ajuste_terreno` |
 | | | Anchos 1,5 y 4 m | Pendiente de límites (forma de la unión) |
-| CU-11 | Cruce consigo mismo y anillos | Trazo en modo recto con un lazo de 20 × 20 m que se cruza a 90° | Limpia: nodo X en el cruce |
-| | | Último punto enganchado al primer nodo, con 4 nodos | Limpia: anillo cerrado, sin X |
+| CU-11 | Cruce consigo mismo y anillos | Trazo en modo recto con un lazo de 20 × 20 m que se cruza a 90° | Ajustada: nodo X en el cruce y los quiebros redondeados con el radio mínimo (I6) |
+| | | Último punto enganchado al primer nodo (imán activo), con 4 nodos en modo curva | Limpia: anillo cerrado, sin X |
+| | | Anillo con 3 nodos (el primero no se cuenta dos veces) | Construible (Ajustada si tiene quiebros) |
 | | | Anillo con 2 nodos | No construible: `anillo_minimo` (un anillo necesita 3 nodos) |
 | | | Lazo pequeño o cruce agudo | Pendiente de límites |
-| CU-12 | Edición de uniones | Mover 5 m un nodo de 4 ramas sin cruzar nada, conservando ángulos ≥ 45° | Plano con los 4 tramos cambiados |
+| CU-12 | Edición de uniones | Mover 5 m un nodo de 3 ramas sin cruzar nada, conservando ángulos de 90° o más | Plano con los 3 tramos cambiados (con un nodo de 4 ramas, pendiente de límites) |
 | | | Mover el nodo dejando dos ramas a menos de 45° | Pendiente de límites |
 | | | Borrar una rama de un nodo de 3, con las otras dos alineadas, del mismo ancho y tipo | El nodo desaparece y sus dos tramos se unen |
 | | | Borrar una rama de un nodo de 3, con las otras dos de distinto ancho | El nodo se queda con 2 ramas; la forma de la unión, pendiente de límites |
 | | | Borrar un nodo de unión entero | Se borran los tramos que llegan a él |
 | | | Dividir un tramo a 1,99 m y a 2,00 m de una unión | 1,99: no construible, `separacion_nodos`; 2,00: limpia |
 | CU-13 | Trazar encima de un camino | Trazo a lo largo del eje, con desvío de 0, 1,0 y 1,99 m, del mismo ancho, coincidencia total y parcial, en los dos sentidos | Se reutiliza la parte coincidente, marcada y sin coste; en la parcial, sus extremos son nodos de 3 ramas |
+| | | Desvío de 2,00 m (± `tolerancia_geometrica_m`), mismo ancho de 2 m | No construible: `solape` (las bandas se tocan) |
 | | | Coincidencia con otro ancho | Esa parte es una edición del ancho del camino existente; la forma de la unión, pendiente de límites |
-| CU-14 | Pasar por un nodo | Trazo recto perpendicular a una rama de un nodo de 2 ramas, a 0, 1,0 y 1,99 m del nodo | Se une al nodo: 4 ramas, sin nodos nuevos |
-| | | A 2,01 m del nodo | Limpia: X nueva sobre la rama, a 2,01 m del nodo |
+| CU-14 | Pasar por un nodo | Trazo recto perpendicular a una rama de un nodo de 2 ramas, que pasa a 0, 1,0 y 1,99 m del nodo | Se une al nodo, sin nodos nuevos: a 0 m, Limpia; a 1,0 y 1,99 m, Ajustada (el trazo se desvía hasta el nodo). Con 4 ramas: pendiente de límites |
+| | | A 2,00 m y a 2,01 m del nodo | X nueva sobre la rama a esa distancia del nodo (pendiente de límites por las 4 ramas) |
 | | | Trazo que pasa casi paralelo a una rama | Pendiente de límites |
 | CU-15 | Un trazo cruza varios caminos | Tres caminos paralelos separados 50 m | Limpia: 3 uniones X |
 | | | Separados 10 m | Pendiente de límites |
 | | | Dos caminos de 1 m de ancho con los ejes a 1,5 m | No construible: `separacion_nodos` |
 | CU-16 | Unión con un camino en otro estado | T sobre un tramo en obra | Pide la confirmación aparte de la regla 15; al aceptarla, nodo de 3 ramas y lo pendiente de ese tramo cancelado |
 | | | Prolongación desde el extremo de un camino en obra | Pide la misma confirmación |
-| | | Clic con el imán junto a un nodo suelto | Se reúne con él |
+| | | En Trazar, clic con el imán a 1 m de un nodo suelto | Se une a él (prolonga desde el nodo suelto, que deja de serlo); reunir dos nodos sueltos es de Editar (CA-53) |
 | CU-17 | Mover un nodo hasta cruzar otro camino | Un tramo del nodo movido cruza un camino a 90° | El plano incluye la X nueva, los tramos del nodo movido y las dos mitades del camino cruzado |
 | | | Soltar el nodo a 1 m del otro camino, con el imán activado | Se engancha y se une a él |
 | CU-18 | Terraformación sin "respetar caminos" sobre un nodo de 3 ramas | El área cubre el nodo | El plano muestra las 3 ramas cortadas con su nodo suelto en el borde de la huella y los metros que se pierden; los nodos sueltos pueden quedar a menos de `separacion_nodos_min_m` (excepción de I5) |
