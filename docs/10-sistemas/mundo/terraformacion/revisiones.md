@@ -200,3 +200,11 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23 (tras la quinta revisión de caminos)
+Por la quinta revisión de `logistica/caminos` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 11: la exención de solape y el talud con la rasante prevista valen también contra un camino sin empezar, no solo en obra.
+- Regla 11: bajo una pasarela, la obra puede cambiar el terreno mientras deje la holgura de caminos (regla 9); si no, la pasarela cuenta como pisada y se borra entera, con aviso en el plano.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: f9924ce119663cfa87d0d68c34e285dc0b46ee10
+- docs/10-sistemas/logistica/caminos/especificacion.md: 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb

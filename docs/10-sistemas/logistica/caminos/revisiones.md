@@ -196,3 +196,34 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: 58193ba6dece569078971c58c562822885c3ba49
 - docs/10-sistemas/logistica/caminos/pruebas.md: 19fbb6367eff36e5c462437e2a27d785a88a9a1f
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4
+
+## Revisión — 2026-11-23 (quinta) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M-L · Especialistas: systems-designer, world-builder, ai-programmer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 8 · Recomendaciones: ~30 · Veredicto anterior resuelto: parcialmente (1 de 7 resuelto, exención de solape; 6 a medias)
+Resumen: sin choque con los pilares y fórmulas correctas (F1–F5 recalculadas). Con el río como orografía (T-D3) aparecían casos sin regla (obras bajo una pasarela), y faltaban pasarelas bajas sobre obras, el encargo que se queda sin apoyo, la tabla de Bloqueado alineada con terraformación, la definición de isla, la hondonada, los avisos de agua y varios criterios no medibles. Se revisó en la misma sesión con C-D1 y C-D3 elegidas por el usuario (opción b) y el resto recomendadas. Necesita una sexta revisión independiente, centrada en islas, Bloqueado, obras bajo el tablero y hondonada. Las [PREGUNTA] de uniones y cultivos siguen aplazadas.
+Hallazgos:
+- [BLOQUEO] Regla 9 y 12: obras ajenas bajo una pasarela sin regla. → C-D1 (b): se permite mientras quede `altura_pasarela_min_m` y no rebaje los extremos; si no, la pasarela cuenta como pisada y se borra, con aviso en el plano de la obra.
+- [BLOQUEO] Regla 9: pasarela baja sobre camino, vado, edificio o acopio. → No construible bajo `altura_libre_min_m`; pilares sin colisión.
+- [BLOQUEO] Regla 12: encargo sin empezar o en obra sin apoyo tras una obra ajena exenta. → Revalidación al terminar la obra ajena; Bloqueado; exención también sin empezar.
+- [BLOQUEO] Estados: Bloqueado desalineado con terraformación, sin disparador, filas que faltaban. → Entrada desde sin empezar o en obra; revalidación con cualquier encargo con huella en sus celdas; cancelar → Cancelado o Cerrando; editar; En reemplazo × Cortado; estados finales; aviso solo la primera vez.
+- [BLOQUEO] Regla 8: islas sin definición ni identidad. → Zona conectada, identidad por menor índice, aviso que lleva la vista, marca "atrapado", islas por agua por estación, destino inalcanzable aparte.
+- [BLOQUEO] Regla 9: hondonada sin definición; vado en llano. → `profundidad_hondonada_min_m`; vado y pasarela solo en cauce, zanja u hondonada.
+- [BLOQUEO] Regla 9: aviso de dique a cualquier camino que cruza; nivel de crecida solo en celdas estáticas. → Avisos de agua: dique solo con relleno o superficie elevada en un cauce (no vado ni tablero); crecida con la celda estática más cercana; "intransitable ahora". W1 descartado.
+- [BLOQUEO] pruebas.md: CA-40e imposible, CA-67/49 sin geometría, CA-13 disyuntivo, CA-53a/c/d y CA-51d mezclados, faltaban criterios. → Cabecera con convenciones y celdas del nodo; CA-13a/b, 39c/e, 40e, 51d–i, 53a/c–l, 60/60b, 61/61b/61c, 62/62b–d, 67/67b, 69/69b y CA-70 a CA-74.
+- [RECOMENDADO] Aplicado: rescate en la zona conectada del destino (C-D5); A_pilares por hueco real (C-D6); camino por agua profunda con aviso (C-D7); histéresis del agua en terreno abierto; "tick" en vez de "paso"; alturas sobre el terreno natural y tablero en todo su ancho; restos del alineado (nivel de crecida, avisos).
+- [RECOMENDADO] Sin aplicar: tierra firme sin agua visible se mantiene (C-D3 b, decisión del usuario); accesos que flotan en la pasarela suelta; madera sin productor y reparto entre muros y pasarelas (leña = madera); camino de tierra frente a sendero (SimCli); pasarela en obra visible; madera de una pasarela borrada en obra; acopios automáticos en el plano del camino; grupos visibles; garantía de generación sobre distancia entre tramos del cauce; unión en extremo de pasarela (uniones); validación de `longitud_suavizado_m`; "Pendiente de arquitectura" (cola de replanificación, LOD de marcas, hash de malla, presupuesto, tamaño de mapa y colonos).
+Decisiones del usuario (2026-11-23, quinta): C-D1 (b) obras bajo una pasarela con holgura; C-D2 pasarela baja sobre obras no construible; C-D3 (b) tierra firme sigue exigiendo sin agua visible al trazar; C-D4 hondonada definida, vado y pasarela solo en cauce, zanja u hondonada; C-D5 rescate en la zona del destino; C-D6 pilares por hueco real; C-D7 agua profunda con aviso; C-D8 W1 no se hace.
+Dependen de las [PREGUNTA] aplazadas: uniones → CA-01 a 05d, 16b, 36c, 40c/d, 45, 48b, 51b/c, 57, 60b, 67 (escenario), parte de 49, uniones sobre el tablero, unión en extremo de pasarela, malla de nodos T/X; cultivos → regla 7, F4, CA-24 a 28, 47 y el hash de CA-56. Ninguna impide aprobar.
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada por los especialistas): 58193ba6dece569078971c58c562822885c3ba49
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada por los especialistas): 19fbb6367eff36e5c462437e2a27d785a88a9a1f
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): 0377d27bc3f58276c6e011a6fa9e4e040dc6b782
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída: f5d7ccd5…; tras alinear): f9924ce119663cfa87d0d68c34e285dc0b46ee10
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída: 9d7cefa5…; tras alinear): a4f7ca305494598db487b477872351dcf9047834
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: e3c30ec6647003a27aa4f02ef9f1fe91a6ed55dc
+- docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445

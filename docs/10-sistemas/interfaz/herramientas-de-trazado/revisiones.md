@@ -217,3 +217,11 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 9d7cefa5275a907aa2b9355d02f0905edff07c24
 - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: a60fc494cb58b9cc8ead893ba6df176a003e99d5
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4
+
+## Cambios sin revisión — 2026-11-23 (tras la quinta revisión de caminos)
+Por la quinta revisión de `logistica/caminos` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 3 (tabla): fila de dique reescrita (solo relleno o superficie elevada en un cauce o una zanja; no un vado ni un tablero); filas nuevas: crecida ordinaria e "intransitable ahora" (construible con aviso); pasarela baja sobre obras y vado o pasarela fuera de cauce, zanja u hondonada (no construible); obra de terreno bajo una pasarela sin holgura (construible con aviso de pérdida).
+- Regla 13: el tramo de cruce se marca también en una hondonada; vado y pasarela solo sobre cauce, zanja u hondonada.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: a4f7ca305494598db487b477872351dcf9047834
+- docs/10-sistemas/logistica/caminos/especificacion.md: 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb
