@@ -102,3 +102,15 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23 (tras la segunda revisión)
+Por la tercera revisión de `logistica/caminos` (ver su `revisiones.md`), con aprobación del usuario:
+- Casos límite del solape y regla 4: los encargos de un mismo camino forman un grupo que comparte el balance de tierra como un lote, pero se cancela por tramo (antes: "sin compartir balance ni cancelación").
+- Regla 9: los muros terminados no bloquean los encargos del mismo camino.
+- Regla 11: contra un camino en obra, el talud se calcula con su rasante prevista; la huella del encargo del camino no cuenta como solape y, en las celdas compartidas fuera de la franja, manda el encargo ajeno.
+- Regla 12: los bordes que cubre el encargo nuevo de una edición de camino no se cierran.
+- `pruebas.md`: CA-50 con el balance compartido.
+- Caminos ya no protege los cauces (decide el jugador): el escalón abierto no necesita excluir cauces.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 6214625bccf290c4b1c37f4d35da4bcbd3ceb3b0
+- docs/10-sistemas/mundo/terraformacion/pruebas.md: 6da4fb6e5f87d4974d98ec599c1ad4602a0acefc

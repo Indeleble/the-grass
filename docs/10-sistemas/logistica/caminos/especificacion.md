@@ -17,7 +17,7 @@ relacionados:
 
 ## Resumen
 
-La red de caminos y el efecto del terreno en el desplazamiento. Los senderos nacen solos del desgaste por uso. Los caminos de tierra los traza el jugador con una herramienta versátil (recta, libre o en curva; siguiendo el terreno o con rasante fija) y los construyen los colonos, con la terraformación que haga falta. Los cauces se cruzan por vado o por pasarela, y los caminos infiltran menos agua.
+La red de caminos y el efecto del terreno en el desplazamiento. Los senderos nacen solos del desgaste por uso. Los caminos de tierra los traza el jugador con una herramienta versátil (recta, libre o en curva; siguiendo el terreno o con rasante fija) y los construyen los colonos, con la terraformación que haga falta. Los cauces se cruzan como decida el jugador (vado, pasarela o terraplén), y los caminos infiltran menos agua.
 
 > **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (bloque fundacional)` · Depende de: `mundo/generacion-del-mapa, mundo/terraformacion, agua/hidrologia, construccion/obras (modo de validación), ecologia/vegetacion (provisional), produccion/recursos-y-materiales (provisional)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -46,7 +46,7 @@ En el MVP hay dos tipos de camino:
 
 El camino compactado y el pavimentado llegan con los carros (elección del usuario, 2026-11-21).
 
-Al construirse, el camino retira las plantas de su superficie. Infiltra menos agua que el terreno de alrededor y por eso, sobre limo o arcilla, se embarra antes (pilar 1; elección del usuario, 2026-11-21 y 2026-11-22). Los cauces nunca se rellenan: se cruzan por un vado a ras del lecho, que se corta si el agua es mucha, o por una pasarela de madera sobre pilares, cuya altura elige el jugador (elección del usuario, 2026-11-22).
+Al construirse, el camino retira las plantas de su superficie. Infiltra menos agua que el terreno de alrededor y por eso, sobre limo o arcilla, se embarra antes (pilar 1; elección del usuario, 2026-11-21 y 2026-11-22). Un cauce o una hondonada se cruzan como decida el jugador: por un vado a ras del lecho, que se corta si el agua es mucha; por una pasarela de madera sobre pilares, cuya altura elige él y que puede construir antes que el camino; o con un terraplén de rasante fija. Que el terraplén haga de dique, o que el agua pase por encima del camino, es consecuencia de su decisión, y el plano lo avisa (elección del usuario, 2026-11-22 y 2026-11-23).
 
 La herramienta para dibujar caminos tiene que ser muy versátil y resolver la mayoría de situaciones (B: logistics, "MUY IMPORTANTE"; usuario). Su interfaz es de `interfaz/herramientas-de-trazado`. Aquí se define lo que produce y las reglas que respeta.
 
@@ -83,12 +83,13 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
    - El tramo sigue un perfil longitudinal: el del terreno a lo largo del eje del camino, muestreado cada `separacion_nodos_min_m` / 4 y suavizado sobre `longitud_suavizado_m`.
    - La pendiente del perfil, medida en el sentido del tramo (F2), no puede superar `min(pendiente_max_grados[tipo], límite del jugador)`.
    - De lado, la superficie del camino es horizontal.
-   - La diferencia entre la superficie del camino y el terreno se encarga a terraformación como pequeños cortes y rellenos, y en ningún punto puede pasar de `ajuste_terreno_max_m`. Cuenta todo: el suavizado, el aplanado lateral (en una ladera de pendiente lateral θ, la mitad del ancho × tan θ) y la diferencia entre la altura de un nodo impuesta (por una unión o escrita) y el terreno. Los taludes de esos cortes y rellenos no cuentan para el ajuste, pero sí para la huella (regla 9).
+   - La diferencia entre la superficie del camino y el terreno se encarga a terraformación como pequeños cortes y rellenos, y en ningún punto puede pasar de `ajuste_terreno_max_m`. Cuenta todo: el suavizado, el aplanado lateral (en una ladera de pendiente lateral θ, la mitad del ancho × tan θ) y la diferencia entre la altura de un nodo impuesta (por una unión o escrita) y el terreno. Los taludes de esos cortes y rellenos no cuentan para el ajuste, pero sí para la huella (`mundo/terraformacion`, regla 8).
    - La parte de un tramo que no cumple estas condiciones queda marcada como no construible en el plano.
 4. **Modo en alzado "rasante fija".**
    - La altura de cada nodo es la del terreno donde se hace clic, o la que el jugador escriba (con la prioridad de la regla 1).
    - El tramo es una rampa de pendiente uniforme entre sus dos nodos, también a lo largo de una curva. De lado, su superficie es horizontal.
    - El camino encarga a `mundo/terraformacion` los cortes, rellenos, taludes y muros que hagan falta. Se rigen por las reglas y fórmulas de terraformación.
+   - **Muros automáticos** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Donde el talud de un encargo del camino no aterriza (terraformación, regla 8 y F4), el encargo lleva muro en ese borde, del material `material_muro_camino` de `data/`, que el jugador puede cambiar en el plano. El plano muestra el muro, su material y su coste. Si ni con muro es construible (el talud que va encima no aterriza: terraformación, F5), esa parte no es construible.
    - Si el jugador ha fijado un límite de pendiente, la herramienta ajusta la altura del segundo nodo para no superarlo (F3) y lo muestra.
    - Sin límite, una rampa más empinada que el máximo de su tipo no es construible.
 5. **Política del plano (elección del usuario, 2026-11-22).**
@@ -98,6 +99,12 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
 6. **Construcción.**
    - El jugador confirma el plano y `construccion/obras` lo ejecuta. Caminos le pide como preferencia el orden desde el origen hacia el destino (B: logistics, "Construcción de caminos"), pero el orden lo decide obras, dentro del orden mínimo de `mundo/terraformacion` (regla 3). Si un tramo se termina fuera de orden, la continuidad de la regla 1 se garantiza al terminar el camino entero.
    - Cada tramo de camino que necesita terraformación la encarga como **un encargo propio** (revisión del 2026-11-23, segunda). En cada tramo, primero se termina su encargo y después la superficie.
+   - **Grupo del camino** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Los encargos de los tramos de un mismo camino forman un grupo (`mundo/terraformacion`, casos límite del solape):
+     - no se solapan entre sí; si dos comparten celdas junto a un nodo, cada celda es del encargo de menor identificador;
+     - comparten el balance de tierra, como un lote de terraza (terraformación, regla 4);
+     - sus muros terminados no bloquean los encargos del mismo camino (terraformación, regla 9);
+     - se cancelan por tramo, no juntos;
+     - "mismo camino" es la serie de tramos de la regla 1; una unión con otro camino no los junta, y al partirse (regla 12) o dividirse (regla 11), cada resto forma su propio grupo.
    - Se retiran las plantas de la superficie, que dejan su producto y cuestan su trabajo (F5).
    - Un tramo en obra se recorre como el terreno real que tenga en ese momento, con los escalones que deje la obra (`mundo/terraformacion`, regla 8), sin el efecto del camino.
    - Una obra de camino parada (bajo agua, esperando tierra o material) se ve en el mundo como en `mundo/terraformacion`, regla 15.
@@ -112,47 +119,50 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
    - El jugador convierte un sendero en camino con la herramienta.
 8. **Desplazamiento.** Caminos es dueño del efecto del terreno (mapa de sistemas; F1).
    - La velocidad de un colono depende de la superficie (tipo de camino, o sustrato si no hay camino), de la pendiente en el sentido de la marcha, del agua que pisa y de la vegetación densa. Ir y volver pueden costar distinto.
-   - La transitabilidad y el coste se dan **por paso** entre dos sitios vecinos y en su sentido, no por sitio (revisión del 2026-11-23, segunda; la vecindad → ADR). Un paso sin camino construido con una pendiente por encima de `pendiente_max_transitable_grados` no se puede dar; por debajo, la pendiente solo modula la velocidad (Tobler). Un sendero no exime de la pendiente.
+   - La transitabilidad y el coste se dan **por paso** entre dos sitios vecinos y en su sentido, no por sitio (revisión del 2026-11-23, segunda; la vecindad → ADR). Un paso con una pendiente por encima de `pendiente_max_transitable_grados` no se puede dar; por debajo, la pendiente solo modula la velocidad (Tobler). Un sendero no exime de la pendiente.
+   - **Pendiente de un paso** (revisión del 2026-11-23, tercera): se mide con la cota de la superficie por la que se camina, la del camino o el tablero si los hay y la del terreno si no. La exención del límite de pendiente solo vale cuando los dos sitios son del mismo camino construido, o de dos tramos unidos por un nodo.
+   - Un paso que cruza un muro terminado o una pared de roca (`mundo/terraformacion`, reglas 7 y 9) no se puede dar, salvo por un camino construido que pase por encima (revisión del 2026-11-23, tercera).
    - Fuera de vados y pasarelas, un sitio con agua más profunda que `profundidad_vadeable_max_m` no se puede recorrer. En vados y pasarelas manda el estado del tramo (regla 9).
-   - Un sitio se embarra cuando no puede absorber el agua que le llega (F1). Como un camino infiltra menos, sobre limo o arcilla se embarra antes que el terreno de alrededor (pilar 1; B: logistics, "barro en lluvia").
-   - **Rescate.** Si el sitio donde está un colono se vuelve intransitable (una obra, un camino borrado, el agua), el colono pasa al sitio transitable más cercano; si empatan, al de menor índice. Desde ahí replanifica.
+   - Un sitio se embarra cuando no puede absorber el agua que le llega (F1). Como un camino infiltra menos, sobre limo o arcilla se embarra antes que el terreno de alrededor (pilar 1; B: logistics, "barro en lluvia"). Un vado y una pasarela no se embarran.
+   - **Cruzar un vado o una pasarela** (revisión del 2026-11-23, tercera). Un vado o una pasarela solo se entran y se salen por sus dos extremos. Un colono entra al pisar el primer sitio del tramo y sale al pisar el primero de fuera, por cualquiera de los dos extremos; parar dentro no lo saca. Al entrar queda fijado su factor de agua, que conserva hasta salir aunque el tramo pase a Cortado. Para planificar rutas solo cuenta el estado del tramo, nunca el colono. Ningún destino ni parada voluntaria cae dentro de un vado o una pasarela.
+   - **Rescate** (revisión del 2026-11-23, tercera). Si un colono queda en un sitio sin ningún paso de salida que se pueda dar (una obra, un camino borrado, el agua), pasa al sitio más cercano, contado en pasos de vecindad, que tenga algún paso de salida que se pueda dar; si empatan, al de menor índice. Si no hay ninguno a `radio_rescate_max_m` o menos, se queda y lo vuelve a intentar cada día; se avisa una vez. El rescate se evalúa una vez por paso de la simulación, después de aplicar todos los cambios de ese paso. No se aplica a un colono que cruza un vado o una pasarela Cortados; sí si el tramo se borra con él dentro. Desde su sitio nuevo replanifica.
    - Los animales y los carros tendrán sus propias tablas cuando lleguen.
-9. **Cruce de cauces: vado y pasarela (elección del usuario, 2026-11-21 y 2026-11-22).**
-   - **Qué es un cauce** (revisión del 2026-11-23, segunda; elección del usuario, 2026-11-23): el cauce del río y las ramblas que traza `mundo/generacion-del-mapa`, los meandros abandonados, las depresiones con agua visible y las zanjas y canales que excava el jugador, lleven agua o no. Se reconoce por la geometría y por su origen, no por el agua del momento.
-   - Un camino nunca rellena un cauce, porque haría de dique. El tramo que lo cruza es un vado o una pasarela, a elección del jugador, sea cual sea el modo en alzado.
-   - **Huella:** la huella completa de los encargos de terraformación de un camino, taludes incluidos (`mundo/terraformacion`, regla 8), no puede tocar un cauce salvo en el tramo de cruce. Si lo toca, esa parte no es construible.
-   - **Vado:** va a ras del lecho, sin terraformar. Se pasa más despacio. Su longitud máxima es `longitud_vado_max_m`, para que un camino no recorra el lecho (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22).
-   - **Pasarela:** un tablero de madera sobre pilares de madera. Para el agua, los pilares no cuentan: la pasarela no corta el flujo.
-     - El jugador elige su altura entre `altura_pasarela_min_m` y `altura_pasarela_max_m`, medida sobre la orilla más alta del tramo de cruce (elección del usuario, 2026-11-23). Más altura cuesta más madera y más trabajo (F5).
+9. **Cruzar cauces y hondonadas: vado, pasarela o terraplén (elección del usuario, 2026-11-21, 2026-11-22 y 2026-11-23).**
+   - **Decide el jugador** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Para cruzar un cauce o cualquier hondonada, el jugador elige un vado, una pasarela, un camino de rasante fija con su terraplén o un camino que sigue el terreno y baja y sube con él. Ninguna regla de caminos protege los cauces: cuenta solo la forma del terreno, no el agua. Que un terraplén haga de dique, o que el agua cruce por encima del camino y lo haga intransitable mientras dure (regla 8), es consecuencia de su decisión.
+   - **Aviso de dique:** el plano avisa ("el relleno puede hacer de dique") cuando un relleno del camino supera `altura_relleno_aviso_m` sobre el terreno, o cuando cruza el cauce del río, una rambla o un meandro que traza `mundo/generacion-del-mapa`, o una zanja excavada por el jugador. Cuando hidrología exponga el nivel de crecida por cauce, avisará también si el camino o el tablero quedan por debajo.
+   - **Vado:** va a ras del lecho, sin terraformar, y su superficie sigue el lecho, también de lado. Se pasa más despacio, también seco. Su longitud máxima es `longitud_vado_max_m`, para que un camino no recorra el lecho (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). Como no terraforma, solo es construible donde el lecho y sus orillas no superan `pendiente_max_grados` de su tipo en el sentido del tramo (elección del usuario, 2026-11-23); si no, esa parte no es construible.
+   - **Pasarela:** un tablero de madera horizontal sobre pilares de madera. Para el agua, los pilares no cuentan: la pasarela no corta el flujo.
+     - El jugador elige su altura entre `altura_pasarela_min_m` y `altura_pasarela_max_m`, medida sobre el más alto de los terrenos de sus dos extremos (elección del usuario, 2026-11-23). La cota del tablero es esa altura más la de ese terreno. Más altura cuesta más madera y más trabajo (F5).
      - Su longitud máxima es `luz_pasarela_max_m`.
-     - Los dos extremos del tablero se unen a los tramos vecinos a su altura. Esos tramos de acceso se tratan como rasante fija, y su terraformación es parte del coste de la pasarela: el plano la muestra junto a ella.
-     - Los accesos pueden hacer de terraplén y retener agua como cualquier relleno (elección del usuario, 2026-11-23). El plano avisa cuando el relleno de un acceso supera `altura_acceso_aviso_m` sobre el terreno ("el acceso puede hacer de dique"), y, cuando hidrología exponga el nivel de crecida del cauce, avisará si el tablero queda por debajo.
+     - Los dos extremos del tablero son nodos en tierra firme. Los tramos que se unen a ellos toman su altura (regla 1), se tratan como rasante fija y su terraformación es el acceso: si se trazan con la pasarela, su coste se muestra junto a ella.
+     - **Pasarela suelta** (elección del usuario, 2026-11-23). El jugador puede construir una pasarela sola, como un camino de un tramo, y unir los caminos a sus extremos después. Hasta entonces, el escalón entre sus extremos y el terreno se recorre como el terreno real (regla 8).
+     - Los accesos pueden hacer de terraplén y retener agua como cualquier relleno, con el aviso de dique (elección del usuario, 2026-11-23).
    - **Paso cortado** (revisión del 2026-11-23, segunda). El estado del tramo de cruce lo decide la mayor profundidad del agua sobre él:
      - un vado se corta cuando esa profundidad pasa de `profundidad_vadeable_max_m`, y se reabre cuando baja a `profundidad_vadeable_max_m` − `histeresis_agua_m` o menos;
      - una pasarela se corta cuando la superficie del agua pasa de la cota del tablero, y se reabre cuando baja a esa cota − `histeresis_agua_m` o menos;
      - en el MVP no hay daños.
-   - Mientras un vado no está cortado, se recorre con `factor_vado`; mientras una pasarela no está cortada, su tablero se recorre como camino de tierra, sin efecto del agua. Un paso cortado no se puede empezar a cruzar, pero un colono que ya había entrado en el tramo antes del corte sigue con la velocidad que tenía hasta salir.
+   - Mientras un vado no está cortado, se recorre con `factor_vado`; mientras una pasarela no está cortada, su tablero se recorre como camino de tierra, sin efecto del agua. Un paso cortado no se puede empezar a cruzar, pero un colono que ya había entrado en el tramo antes del corte sigue con el factor de agua que tenía hasta salir (regla 8).
    - No hay uniones sobre el tablero de una pasarela ni dentro de un vado: la red solo se une en tierra firme (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). Un cruce a distinto nivel queda fuera del MVP (regla 15).
    - El plano muestra la profundidad actual del agua y, en la pasarela, la altura del tablero sobre ella.
-   - **Garantía de cruce:** la validación de datos exige `ancho_cauce_m` (de generación) ≤ `luz_pasarela_max_m` y ≤ `longitud_vado_max_m`, así que el cauce siempre se puede cruzar en perpendicular con una pasarela o un vado. Lo mismo para el ancho máximo de las ramblas, cuando generación lo exponga (pendiente: `mundo/generacion-del-mapa`).
+   - **Garantía de cruce:** la validación de datos exige `ancho_cauce_m` (de generación) ≤ `luz_pasarela_max_m`, así que el cauce siempre se puede cruzar en perpendicular con una pasarela. El vado no la da: depende de sus orillas (elección del usuario, 2026-11-23). Lo mismo para el ancho máximo de las ramblas, cuando generación lo exponga (pendiente: `mundo/generacion-del-mapa`).
    - Los puentes (pilares de piedra, más luz) están fuera del MVP.
 10. **Agua (elección del usuario, 2026-11-21).** En cada sitio, la infiltración se multiplica por `factor_infiltracion_camino`: el del camino construido si lo hay; si no, el del sendero si el sitio tiene sendero (regla 7); si no, 1. Un vado, una pasarela y un tramo en obra usan 1: no cambian la infiltración del sitio. Es el contrato con `agua/hidrologia`, que lo aplica en su F2.
 11. **Edición** (B: logistics, característica 8).
     - Se pueden mover, añadir y eliminar nodos, cambiar el ancho o el tipo, dividir un camino y eliminar segmentos sin rehacer el resto.
     - Cambiar algo ya construido es un plano nuevo solo para lo que cambia (los tramos que tocan los nodos movidos, sean dos o los de una unión), con su coste y las mismas reglas. Si es de rasante fija, la terraformación ya hecha se queda (es permanente) y se encarga solo la nueva.
     - Un tramo construido que se reemplaza sigue recorriéndose como construido hasta que la obra nueva sustituye su superficie.
-    - Editar un tramo en obra pide confirmación: su encargo se cancela (`mundo/terraformacion`, regla 12) y se planifica lo nuevo. Lo ya hecho y la tierra acopiada se quedan. Una unión nueva sobre un tramo en obra lo parte, así que cuenta como editarlo (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22).
+    - Editar un tramo en obra pide confirmación: su encargo se cancela (`mundo/terraformacion`, regla 12) y se planifica lo nuevo, en el mismo comando. Lo ya hecho y la tierra acopiada se quedan. El encargo nuevo entra en el grupo del camino (regla 6), así que no solapa con el que se cierra, y los cierres de los bordes que cubre lo nuevo no se encargan: lo nuevo los absorbe (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Una unión nueva sobre un tramo en obra lo parte, así que cuenta como editarlo (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22).
     - Eliminar un tramo lo desmantela. Su desgaste se queda como sendero, que se borra con el tiempo si nadie lo usa.
 12. **Terreno.** Caminos nunca cambia la altura por su cuenta: todo cambio pasa por terraformación.
     - La terraformación que encarga un camino nunca lo borra. El talud de cierre de un encargo cancelado nunca recorta un tramo de camino construido (`mundo/terraformacion`, regla 12).
-    - **Obra de terraformación ajena con la opción "respetar caminos"** (elección del usuario, 2026-11-22): el camino es un borde duro, también si está en obra (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). La obra no cambia el terreno de la franja del camino, que es su ancho. El camino conserva su posición y su altura. Si el camino atraviesa el área de la obra, la obra se hace a los dos lados, cada uno con su talud o muro contra el camino (`mundo/terraformacion`, regla 11; `interfaz/herramientas-de-trazado`, regla 22).
+    - **Obra de terraformación ajena con la opción "respetar caminos"** (elección del usuario, 2026-11-22): el camino es un borde duro, también si está en obra (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). La obra no cambia el terreno de la franja del camino, que es su ancho. El camino conserva su posición y su altura. Si el camino atraviesa el área de la obra, la obra se hace a los dos lados, cada uno con su talud o muro contra el camino (`mundo/terraformacion`, regla 11; `interfaz/herramientas-de-trazado`, regla 22). Contra un camino en obra, el talud de la obra ajena se calcula con la rasante prevista del camino, y la huella del encargo del camino no cuenta como solape para ella: en las celdas que comparten, fuera de la franja, manda la obra ajena (revisión del 2026-11-23, tercera).
     - **Sin esa opción:** la obra borra solo la parte del camino que pisa su huella (`mundo/terraformacion`, regla 8), al terminar el tramo de obra que la pisa:
-      - el tramo pisado se parte; cada resto es un camino aparte, como al dividir (regla 11), y queda con un **nodo suelto** en el borde de la obra;
+      - el tramo pisado se parte; cada resto es un camino aparte, como al dividir (regla 11), y queda con un **nodo suelto** en el borde de la obra. Lo borrado ocupa todo el ancho del camino, aunque la huella solo pise un lado, y nunca menos de `separacion_nodos_min_m` a lo largo del eje, así que dos nodos sueltos nunca quedan más cerca (revisión del 2026-11-23, tercera);
       - si la parte pisada incluye un nodo de unión, el nodo se borra y cada rama queda con un nodo suelto;
       - si la obra se come el extremo de un camino, el nuevo extremo es un nodo suelto; si se come el camino entero, desaparece;
       - un resto más corto que `separacion_nodos_min_m` se borra también;
       - un vado o una pasarela pisados se borran enteros;
-      - cada resto conserva el estado del tramo original; si estaba en obra, su encargo se cancela (`mundo/terraformacion`, regla 12) y el resto vuelve a "confirmado sin empezar" con un encargo nuevo;
+      - cada resto conserva el estado del tramo original; si estaba en obra, su encargo se cancela (`mundo/terraformacion`, regla 12) y el resto sigue En obra con un encargo nuevo para lo que le falta, que no solapa con la obra ajena que lo partió. Si ese encargo no es construible por otra causa, el resto sigue la fila "Lo que decida obras" de los estados y se avisa (revisión del 2026-11-23, tercera);
       - los identificadores nuevos se asignan en el orden del camino, desde su primer nodo;
       - lo que el camino borrado tenía (el trabajo y la madera de una pasarela) se pierde en el MVP (elección del usuario, 2026-11-23; qué deja al eliminarse cualquier construcción se decidirá más adelante);
       - se avisa en el mundo (regla 16).
@@ -160,7 +170,7 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
     - **Reunir** dos nodos sueltos crea un tramo nuevo entre ellos, sobre el hueco, con las reglas y el coste de cualquier tramo; no mueve ni rehace los tramos construidos (elección del usuario, 2026-11-23).
     - Dentro de `margen_borde_rio_m` de la entrada o la salida del río (`mundo/terraformacion`, regla 11), un tramo cuya terraformación tenga huella no es construible.
 13. **Ancho:** configurable entre `ancho_min_m` y `ancho_max_m` de su tipo. En el MVP el ancho solo cambia el coste y la vista; su efecto en la circulación llega con los carros. La validación de datos exige `radio_curva_min_m` > `ancho_max_m` / 2 en cada tipo (con la igualdad, el borde interior acabaría en punta), para que el borde interior de una curva no se cruce consigo mismo.
-14. **Determinismo.** Los planos y las ediciones son comandos. No hay azar. Los empates se resuelven por identificador, y el uso de un día se suma antes de aplicar el decaimiento, así que el orden de los colonos no cambia el resultado. Con el mismo estado y los mismos comandos, la red y el desgaste son los mismos.
+14. **Determinismo.** Los planos y las ediciones son comandos. No hay azar. Los empates se resuelven por identificador. Las travesías de un día se cuentan como un total por sitio y se suman después de decaer el uso acumulado (F4), así que el orden de los colonos no cambia el resultado. Una travesía es un paso completado hacia un sitio distinto; el rescate no cuenta. Con el mismo estado y los mismos comandos, la red y el desgaste son los mismos.
 15. **Fuera del MVP:**
     - caminos compactado y pavimentado (elección del usuario, 2026-11-21);
     - tablas de animales y carros;
@@ -188,6 +198,7 @@ El plano sin confirmar es de la herramienta (`interfaz/herramientas-de-trazado`,
 | Cortado | Construido | El agua baja `histeresis_agua_m` por debajo del umbral |
 | Construido | En reemplazo | Se confirma una edición que lo cambia: se sigue recorriendo como construido |
 | En reemplazo | — (sustituido) | La obra nueva sustituye su superficie |
+| En reemplazo | Construido | Se cancela la obra nueva antes de sustituir la superficie (lo que esa obra ya hizo se queda) |
 | En obra, Construido o Cortado | Partido | Una terraformación ajena sin "respetar caminos" pisa una parte: la parte pisada desaparece y los restos siguen la regla 12 |
 | Construido o Cortado | Desmantelado | El jugador lo elimina: queda el desgaste |
 
@@ -210,7 +221,7 @@ El plano sin confirmar es de la herramienta (`interfaz/herramientas-de-trazado`,
 | Sistema | Entra a caminos | Sale de caminos | Dueño |
 |---|---|---|---|
 | mundo/generacion-del-mapa | Terreno, sustrato, trazado del cauce y de las ramblas | — | Generación |
-| mundo/terraformacion | Encargos ejecutados; zanjas excavadas (cauces); partes de tramo que borra | Un encargo por tramo; bordes duros ("respetar caminos") | Terraformación: el terreno. Caminos: lo que pide y sus bordes |
+| mundo/terraformacion | Encargos ejecutados; zanjas excavadas (para el aviso de dique); partes de tramo que borra | Un encargo por tramo, en el grupo del camino; muros automáticos; bordes duros ("respetar caminos") | Terraformación: el terreno. Caminos: lo que pide y sus bordes |
 | agua/hidrologia | Profundidad del agua; exceso de agua del día (agua disponible menos infiltrada, F2); nivel de crecida por cauce (pendiente) | `factor_infiltracion_camino` por sitio | Hidrología: el agua. Caminos: su factor |
 | construccion/obras | Avance de los tramos; si un plano ha empezado | Encargos de camino; orden preferido | Obras |
 | colonos, logistica/transporte | Travesías de los colonos (uso) | Factores de desplazamiento por paso; pasos intransitables; rescate | Caminos (los factores) |
@@ -228,18 +239,18 @@ La fórmula se define como (por paso entre dos sitios, en su sentido):
 
 `v = v_base × f_superficie × f_pendiente × f_agua × f_veg`
 
-`f_pendiente = exp(−3,5 × |s + 0,05|) / exp(−3,5 × 0,05)` si `|s| ≤ tan(pendiente_max_transitable_grados)` o el paso va por un camino construido; si no, el paso es intransitable (función de senderismo de Tobler, 1993, normalizada para que en llano valga 1)
+`f_pendiente = exp(−3,5 × |s + 0,05|) / exp(−3,5 × 0,05)` si `|s| ≤ tan(pendiente_max_transitable_grados)` o los dos sitios del paso son del mismo camino construido o de tramos unidos por un nodo; si no, el paso es intransitable (función de senderismo de Tobler, 1993, normalizada para que en llano valga 1)
 
 `f_veg = 1 − freno_veg_max × densidad`
 
-`exceso = agua_disponible − I` (de hidrología, F2); hay barro si el exceso del día supera `exceso_barro_mm` en un camino de tierra o sobre limo o arcilla, y dura hasta `dias_secado_barro` días seguidos sin superarlo
+`exceso = agua_disponible − I` (de hidrología, F2); hay barro si el exceso del día supera `exceso_barro_mm` en un camino de tierra o sobre limo o arcilla, y dura hasta `dias_secado_barro` días seguidos sin superarlo. Un vado y una pasarela no se embarran
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | v_base | float | 0,5–2 | m/s | data/ | Velocidad a pie en llano (`velocidad_base_m_s`; provisional hasta que colonos defina la suya) |
-| f_superficie | float | 0,06–1,8 | — | data/ | `factor_superficie_camino[tipo]` si hay camino o sendero (un tablero de pasarela cuenta como camino de tierra); si no, `factor_superficie_sustrato[sustrato]`; por `factor_barro` si hay barro |
-| s | float | — | m/m | calculado | Pendiente del paso en el sentido de la marcha (positiva cuesta arriba), con la altura de los dos sitios |
+| f_superficie | float | 0,06–1,8 | — | data/ | `factor_superficie_camino[tipo]` si hay camino o sendero (un tablero de pasarela cuenta como camino de tierra); en un vado, y si no hay camino, `factor_superficie_sustrato[sustrato]` del sitio; por `factor_barro` si hay barro |
+| s | float | — | m/m | calculado | Pendiente del paso en el sentido de la marcha (positiva cuesta arriba), con la cota de la superficie por la que se camina en los dos sitios: camino o tablero si los hay, terreno si no (regla 8) |
 | 3,5 y 0,05 | float | — | — | constante universal | Coeficientes empíricos de Tobler (1993) |
 | f_agua | float | 0–1 | — | calculado | Fuera de vados y pasarelas: 1 con agua por debajo de `profundidad_visible_min_m` (hidrología); `factor_vado` hasta `profundidad_vadeable_max_m`; 0 por encima (intransitable). En un vado: `factor_vado` si no está cortado, 0 si lo está (salvo el colono que ya estaba dentro). En una pasarela: 1 si no está cortada, 0 si lo está (salvo el colono que ya estaba dentro) |
 | freno_veg_max | float | 0–0,5 | — | data/ | Freno máximo de la vegetación densa |
@@ -333,7 +344,9 @@ Las fórmulas se definen como:
 
 - **Si un camino nuevo cruza otro a distinta altura:** el nodo de unión toma la altura del camino existente y la rasante del nuevo se recalcula (regla 1). Si así se pasa de su pendiente máxima, no se puede cruzar a nivel: el tramo no es construible y no se crea el nodo. Los cruces a distinto nivel quedan fuera del MVP.
 - **Si una curva se dibuja más cerrada que su radio mínimo:** la herramienta la abre hasta `radio_curva_min_m` y lo muestra.
-- **Si un camino cruza un cauce (regla 9):** nunca se rellena, aunque esté seco. Ese tramo es un vado o una pasarela, y la huella de la terraformación del resto del camino no puede tocar el cauce.
+- **Si un camino cruza un cauce o una hondonada (regla 9):** el jugador elige vado, pasarela, terraplén de rasante fija o seguir el terreno. Un relleno alto o sobre un cauce trazado lleva el aviso de dique; si luego el agua pasa por encima, ese paso es intransitable mientras dure (regla 8).
+- **Si un vado cruza un lecho con orillas más empinadas que `pendiente_max_grados`:** esa parte no es construible; el jugador usa una pasarela o un terraplén (regla 9).
+- **Si una pasarela se construye suelta:** sus extremos quedan como nodos; los caminos que se unen después toman su altura y hacen de accesos (regla 9).
 - **Si una pasarela supera su luz máxima o su altura está fuera de rango, o un vado supera `longitud_vado_max_m`:** no es construible, y el plano lo avisa.
 - **Si el cauce se cruza en oblicuo y el tramo de cruce supera la luz o la longitud máxima:** no es construible; la garantía de cruce solo cubre el cruce perpendicular.
 - **Si una unión cae sobre el tablero de una pasarela o dentro de un vado:** no es construible (regla 9).
@@ -345,7 +358,7 @@ Las fórmulas se definen como:
 - **Si una terraformación ajena borra parte de un tramo:** el tramo se parte, y los nodos sueltos siguen ahí, con un aviso en el mundo. Se pueden reunir (regla 12).
 - **Si se desmantela un camino con rasante fija:** los cortes y rellenos que hizo terraformación se quedan, porque son permanentes. Solo desaparece la superficie.
 - **Si se edita un tramo que está en obra:** se pide confirmación; su encargo se cancela y se planifica lo nuevo. Lo ya hecho se queda.
-- **Si un colono está cruzando un vado o una pasarela cuando se corta:** termina de cruzar con la velocidad que tenía. Nadie empieza a cruzar un paso cortado.
+- **Si un colono está cruzando un vado o una pasarela cuando se corta:** termina de cruzar con el factor de agua que tenía al entrar, por cualquiera de los dos extremos, y no se le rescata. Nadie empieza a cruzar un paso cortado (regla 8).
 - **Si el agua oscila alrededor del umbral de un vado o una pasarela:** la histéresis (`histeresis_agua_m`) evita que el tramo cambie de estado a cada subida y bajada.
 - **Si un vado o una pasarela nace con el agua por encima de su umbral:** al terminar la obra queda Cortado (estados); la herramienta lo avisa antes de confirmar.
 - **Si la lluvia es la media fija de `data/` (sin clima):** casi nunca supera `exceso_barro_mm`, así que el barro aparece sobre todo con lámina de agua (charcas, inundación). Con tormentas de `mundo/clima` aparecerá más.
@@ -362,7 +375,7 @@ Las fórmulas se definen como:
 | Sistema | Tipo | Interfaz | Mientras no tenga especificación |
 |---|---|---|---|
 | mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, sustrato, trazado del cauce y de las ramblas; `ancho_cauce_m` y ancho máximo de las ramblas (garantía de cruce; el segundo, pendiente) | — |
-| mundo/terraformacion (borrador) | Fuerte | Un encargo por tramo; bordes duros ("respetar caminos"); partes de tramo borradas; zanjas que son cauce; `horas_retirar_planta` | — |
+| mundo/terraformacion (borrador) | Fuerte | Un encargo por tramo y grupo del camino; muros; bordes duros ("respetar caminos"); partes de tramo borradas; zanjas excavadas; `horas_retirar_planta` | — |
 | agua/hidrologia (borrador) | Fuerte | Profundidad del agua; exceso de agua del día (F2); nivel de crecida por cauce (pendiente) | — |
 | construccion/obras | Fuerte | Ejecuta los tramos | Modo de validación: aplica directamente (ciclo 7 del mapa de sistemas) |
 | ecologia/vegetacion | Débil | Densidad de vegetación; plantas retiradas; efecto del sendero sobre las plantas | Provisional: densidad 0, leña por planta en `data/` y sin efecto del sendero |
@@ -396,9 +409,11 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 | `ancho_min_m` / `ancho_max_m` (tierra) | 1,5 / 4 | 0,5–6; el primero ≤ el segundo | — | — | Regla 13 |
 | `horas_camino_m2` (tierra) | 0,5 | 0,1–4 | Nadie construye caminos | Caminos gratis | F5 |
 | `altura_pasarela_min_m` / `altura_pasarela_max_m` (sobre la orilla más alta) | 0,5 / 4 | 0,3–6; el primero ≤ el segundo | Pasarelas irreales | Se corta con cualquier subida del agua | Regla 9, F5 |
-| `altura_acceso_aviso_m` | 1 | 0,3–4 | Terraplenes altos sin aviso | Avisos por cualquier rampa | Regla 9 |
+| `altura_relleno_aviso_m` | 1 | 0,3–4 | Terraplenes altos sin aviso | Avisos por cualquier rampa | Regla 9 |
+| `material_muro_camino` | madera | madera / piedra (de `mundo/terraformacion`) | — | — | Regla 4 |
+| `radio_rescate_max_m` | 20 | 5–100 | Rescates que llevan lejos | Colonos que se quedan atrapados | Regla 8 |
 | `luz_pasarela_max_m` | 15 | 3–40; ≥ `ancho_cauce_m` | — | El cauce no se puede cruzar | Regla 9 |
-| `longitud_vado_max_m` | 15 | 3–40; ≥ `ancho_cauce_m` | Caminos que recorren el lecho | El cauce no se puede vadear | Regla 9 |
+| `longitud_vado_max_m` | 15 | 3–40 | Caminos que recorren el lecho | Pocos sitios vadeables | Regla 9 |
 | `madera_tablero_m3_por_m` | 0,15 | 0,05–1 | Pasarelas carísimas | — | F5 |
 | `madera_pilares_m3_por_m2` | 0,05 | 0,01–0,5 | Solo pasarelas bajas | La altura sale gratis | F5 |
 | `horas_pasarela_m` | 4 | 1–20 | — | — | F5 |
@@ -409,7 +424,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 
 ## Requisitos visuales y sonoros
 
-- **Sendero:** desgaste del terreno de debajo, con algunas piedras en los bordes (elección del usuario, 2026-11-21). Aparece y se desvanece de forma gradual: la intensidad sigue al uso del sitio (`uso / umbral_sendero`, como mucho 1), no al estado. Las piedras son solo vista: salen de la semilla y del sitio, no se guardan.
+- **Sendero:** desgaste del terreno de debajo, con algunas piedras en los bordes (elección del usuario, 2026-11-21). Solo se pinta donde el sitio está en estado sendero, y se desvanece de forma gradual: su intensidad es `(uso − umbral_borrado_sendero) / (umbral_sendero − umbral_borrado_sendero)`, entre 0 y 1 (revisión del 2026-11-23, tercera). Bajo un camino, un vado o una pasarela no se pinta. Las piedras son solo vista: salen de la semilla y del sitio, no se guardan.
 - **Camino de tierra:**
   - bordes irregulares, con variación natural y textura de la propia tierra (B: logistics, característica 6); la irregularidad es solo de la vista: el ancho del camino es el del dato;
   - "Los caminos no deberían parecer bandas geométricas artificiales" (lo juzga el usuario en captura);
@@ -417,7 +432,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 - **Continuidad:** las uniones, los cruces y los tramos curvos se ven sin huecos, solapes ni saltos. Los bordes se funden con la vegetación y el suelo de alrededor (B: logistics, característica 7). El camino nunca se ve flotando ni enterrado: sus bordes apoyan en el terreno o en un talud.
 - **Obra:** se ve avanzar tramo a tramo. Un tramo confirmado sin empezar se ve con la marca "confirmado, pendiente" (`interfaz/herramientas-de-trazado`, regla 8). Una obra parada lleva la marca de `mundo/terraformacion`, regla 15.
 - **Pasarela:** tablero y pilares de madera, visibles sobre el agua; la altura de los pilares se lee. **Vado:** se distingue de un camino normal aunque esté seco; con agua, se ven los colonos cruzando con el agua por las piernas.
-- **Estados críticos en el mundo (principio transversal):** un tramo Cortado se ve cortado (agua sobre el vado o el tablero); un camino partido deja sus extremos visiblemente interrumpidos, y cada nodo suelto lleva una marca propia; un tramo no construible del plano se marca con forma o rayado, no solo con color.
+- **Estados críticos en el mundo (principio transversal):** un tramo Cortado lleva una señal propia (una barrera o un hito), visible también de lejos y sin depender del color ni del nivel del agua, porque dentro de la histéresis el agua no basta para leerlo (revisión del 2026-11-23, tercera); un camino partido deja sus extremos visiblemente interrumpidos, y cada nodo suelto lleva una marca propia; un tramo no construible del plano se marca con forma o rayado, no solo con color.
 - **Lo que necesita la vista:** nodos (y cuáles son sueltos), tramos (forma, ancho, tipo, rasante y estado, con el progreso de la obra), pasarelas (altura), el uso de cada sitio, el barro y el agua visible.
 - **Coste de render de una red grande:** → ADR (B: logistics, característica 10).
 - **Sonido:** pasos que cambian según la superficie (tierra, grava, barro o agua). Lo especifica el sound-designer.
@@ -429,7 +444,9 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
   - modos en alzado: seguir el terreno o rasante fija, con la altura escrita a mano en un nodo;
   - límite de pendiente configurable;
   - tipo y ancho (en el MVP, solo camino de tierra);
-  - vado o pasarela en cada cruce de cauce, y la altura de la pasarela;
+  - vado o pasarela en un tramo, y la altura de la pasarela;
+  - construir una pasarela suelta, para unir caminos a ella después (regla 9; elección del usuario, 2026-11-23);
+  - el material de los muros automáticos (regla 4);
   - convertir un sendero en camino.
 - **Mientras se dibuja:** el resumen del plano de `interfaz/herramientas-de-trazado` (regla 5): trabajo, madera y material de los muros con lo que hay, balance de tierra, plantas que se retirarán, y cada problema y aviso con la clase de su regla 3. Además:
   - pendiente de cada tramo;
@@ -485,4 +502,4 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 ## Preguntas abiertas
 
 - [PREGUNTA] Desgaste sobre campos de cultivo (Casos límite): se decide con `produccion/zonas`. **Aplazada por el usuario (2026-11-22)** a la especificación de zonas; no bloquea la aprobación de caminos.
-- [PREGUNTA] Límites de las uniones (regla 1): ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho. El usuario pide decidirlos cuando corresponda, junto con un sistema de validación extenso de uniones (2026-11-22). Afecta a reglas (regla 1, nodos de unión borrados y reunidos, pruebas de uniones): impide la aprobación hasta que se decida o se aplace de forma explícita.
+- [PREGUNTA] Límites de las uniones (regla 1): ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho. El usuario pide decidirlos cuando corresponda, junto con un sistema de validación extenso de uniones (2026-11-22). **Aplazada por el usuario de forma explícita (2026-11-23):** los límites se fijarán al desarrollar la herramienta de caminos, probando hasta dónde se puede llegar; no bloquea la aprobación de caminos. Afecta a la regla 1, a los nodos de unión borrados y reunidos y a los criterios de uniones, que esperan a esa decisión.

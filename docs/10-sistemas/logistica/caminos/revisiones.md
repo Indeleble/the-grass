@@ -95,3 +95,38 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-23 (tercera) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: L · Especialistas: systems-designer, world-builder, ai-programmer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 8 · Recomendaciones: 14 · Veredicto anterior resuelto: sí en su enunciado (los 10); cinco dejaban residuo (vado y tramo de cruce, partido, cauce, rescate, criterios)
+Resumen: sin choque con los pilares; fallaban la definición del vado y la garantía de cruce, el grupo de encargos de un camino (solape, muros propios, edición en obra), los muros del camino, la definición de cauce, el camino partido, el desplazamiento (colono que cruza, rescate, exención de pendiente, muros) y el Cortado invisible en la histéresis. Se revisó en la misma sesión con las decisiones del usuario; la de cauce cambia el diseño: se elimina la protección de cauces y decide el jugador. Necesita una revisión independiente más; la [PREGUNTA] de uniones sigue impidiendo aprobar.
+Hallazgos:
+- [BLOQUEO] Regla 9 / F1: vado sin superficie ni pendiente definidas, inconstruible con orillas empinadas; garantía de cruce falsa para el vado; s medida con el terreno bajo el tablero; cota del tablero indefinida. → Vado solo donde el lecho cumple la pendiente (garantía solo con pasarela); s con la superficie transitable; tablero horizontal sobre el terreno más alto de sus extremos.
+- [BLOQUEO] Regla 6: grupo de solape citado por terraformación sin definir; muros propios que bloquean; edición en obra contra su propio cierre. → Grupo del camino (sin solape, balance compartido, muros propios no bloquean, cierres absorbidos, cancelación por tramo).
+- [BLOQUEO] Regla 4: "si hace falta, muros" sin dueño. → Muros automáticos con `material_muro_camino`, cambiable en el plano.
+- [BLOQUEO] Regla 9: cauce no implementable (charcos, crecidas, zanjas rellenadas). → Se elimina la protección: decide el jugador (vado, pasarela, terraplén o seguir el terreno), con aviso de dique; pasarela suelta.
+- [BLOQUEO] Regla 12: partido "conserva estado" contra "vuelve a sin empezar"; hueco menor que la separación de nodos; lado parcial. → Resto sigue En obra con encargo nuevo; borrado de todo el ancho y al menos `separacion_nodos_min_m`.
+- [BLOQUEO] Regla 8: colono que cruza sin definir (f_agua dependía del colono); rescate por sitio en vez de por salidas; exención de pendiente ambigua; muros transitables. → Entrada y salida por extremos y factor fijado; rescate por falta de salidas, con `radio_rescate_max_m`; exención solo entre sitios del mismo camino; muro o pared = paso imposible.
+- [BLOQUEO] Requisitos visuales: Cortado invisible dentro de la histéresis. → Señal propia.
+- [BLOQUEO] Regla 14 contra F4 y pruebas.md (CA-26, 27, 39, 41, 44, 53, 56). → Regla 14 alineada con F4; criterios reescritos; CA-32b/c, 33c, 35, 36, 36b/c, 39a/c/d, 48c, 49, 49b, 50b, 51e, 53a/b/c nuevos o reescritos.
+- [RECOMENDADO] Sendero pintado solo en estado sendero, con intensidad entre umbrales. Aplicado. En reemplazo → Construido al cancelar. Aplicado.
+- [RECOMENDADO] Sin aplicar: retorno del camino frente al sendero (~39.500 pasadas; objetivo con SimCli); accesos que dominan el coste de la pasarela (altura mínima dominante; `altura_acceso_max_m`); vado o pasarela decidido por el mapa sin clima; orden de la pasarela (madera tras accesos); ancho decorativo; tala barata.
+- [RECOMENDADO] Sin aplicar: orden de fases del tick; invalidación de rutas; escala del uso (disperso y decaimiento perezoso); Tobler cuantizado; coste por paso bajo demanda; núcleo del suavizado (→ ADR).
+- [RECOMENDADO] Sin aplicar: progreso de la obra por longitud; parámetros visuales a `data/`; LOD sin grietas; "lo que necesita la vista" ampliado; presupuesto de render.
+- [RECOMENDADO] Sin aplicar: tabla de estados (Cortado → En reemplazo, edición de un tramo sin empezar); comparadores en entero; suavizado en tramos cortos; validaciones de datos; empates del desvío; huella de la superficie del camino frente a edificios, acopios y muros.
+- [RECOMENDADO] Sin aplicar (pruebas): criterios aún mezclados (CA-03, 04, 05b/c, 09, 10, 16, 20, 21, 30, 31, 34, 40e, 42, 48, 51); CA-12 y 13 dependen del suavizado; guardado.
+- [RECOMENDADO] Pendiente de otros documentos: `interfaz/herramientas-de-trazado` (subherramienta o acción "construir pasarela suelta"; material de muro; aviso de dique en la tabla de la regla 3 en lugar de "relleno dentro de un cauce: no construible" y "cruce de cauce"; Cerrando y escalón abierto; diálogo de cancelar con el cierre previsto y pérdidas en cadena; "Reunir con…"; consulta de sitio); `agua/hidrologia` (F2 cita "caminos, regla 9": es la 10; nivel de crecida por cauce); `mundo/generacion-del-mapa` (ancho máximo de ramblas).
+Decisiones del usuario (2026-11-23, tercera): vado solo donde quepa; muros automáticos; grupo del camino; se elimina "un camino nunca rellena un cauce": cuenta la forma del terreno, no el agua, y decide el jugador; opción de construir una pasarela suelta para unir caminos después.
+Dependen de las [PREGUNTA] aplazadas: uniones → regla 1, nodos de unión borrados y reunidos, CA-01 a 05d, 16b, 40c/d, 45, 51b/c y 57 (aplazada de forma explícita por el usuario el 2026-11-23: se fijará al desarrollar la herramienta; ya no impide aprobar); cultivos → regla 7 y F4 (qué sitios cuentan), sin criterios aún.
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada por los especialistas): 39a52be5614fb993142c717a2232c922ef8fd74a
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada por los especialistas): c45efce24c9e64cf999d7f80bda5a0e8614466a5
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada, con el aplazamiento de uniones): 75d595d15db8309fb0dfc57b5213ba3e4e332c90
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): d6f4222e430cb6b3d71ee8cbac1b18d7c61f292e
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída: 79cd5055…; tras los cambios coordinados): 6214625bccf290c4b1c37f4d35da4bcbd3ceb3b0
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 920dbf26542db7452fd9d1e1edd3c541a92e6882
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f13a7927b00da45f3b87e8186a0df76ebf0451d3
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
