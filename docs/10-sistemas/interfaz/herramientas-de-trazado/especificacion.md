@@ -126,7 +126,10 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Tramo más empinado que el máximo de su tipo; solape de tramos sin nodo; unión imposible; pasarela fuera de luz o de altura; vado más largo que `longitud_vado_max_m` | No construible | Caminos, reglas 3–5 y 9, casos límite |
    | Unión sobre el tablero de una pasarela o dentro de un vado | No construible | Caminos, regla 9 |
    | Tramo de camino con terraformación dentro de `margen_borde_rio_m` | No construible | Caminos, regla 12 |
-   | Relleno o talud de un plano de caminos dentro de un cauce o rambla | No construible | Caminos, regla 9 ("un camino nunca rellena un cauce") |
+   | Relleno o talud de un plano de caminos dentro de un cauce (río, rambla, meandro, charca o zanja del jugador), fuera del tramo de cruce | No construible | Caminos, regla 9 ("un camino nunca rellena un cauce"; huella) |
+   | Talud que no aterriza (ladera tan empinada como el talud o más), sin muro | No construible | Terraformación, regla 8 y F4 |
+   | Huella de un encargo sobre un acopio | No construible | Terraformación, regla 5 |
+   | Acceso de pasarela con relleno de más de `altura_acceso_aviso_m` ("el acceso puede hacer de dique") | Construible con aviso | Caminos, regla 9 |
    | Huella de un encargo (regla 22b) a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, o bajo un edificio | No construible | Terraformación, reglas 8 y 11 |
    | Nodos o uniones a menos de `separacion_nodos_min_m` sin enganche (`separacion_nodos`); anillo de menos de tres nodos (`anillo_minimo`); rama en "seguir el terreno" con la altura del nodo a más de `ajuste_terreno_max_m` del terreno (`ajuste_terreno`) | No construible | Esta especificación, regla 11; caminos, reglas 1 y 3 |
    | Bordes de un plano inclinado que se cortan o quedan demasiado cerca (`bordes_se_cortan`); plano inclinado o muro suelto sin terminar de definir | No construible | Esta especificación, reglas 20 y 23 |
@@ -222,7 +225,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
     - Un vado más largo que `longitud_vado_max_m` no es construible (`logistica/caminos`, regla 9).
     - En una pasarela ajusta la altura arrastrando o escribiendo. La propuesta inicial sale de la F2.
     - Si el tramo de cruce es más largo que `luz_pasarela_max_m` (un cruce oblicuo o un trazo que sigue el cauce), la pasarela no es construible (`logistica/caminos`, casos límite) y el motivo lo dice.
-    - El cruce muestra la profundidad actual del agua, la altura de la orilla más baja, la altura del tablero sobre el agua, la madera y el aviso de que el nivel cambia con las estaciones.
+    - El cruce muestra la profundidad actual del agua, la altura de las dos orillas, la altura del tablero sobre la orilla más alta (que es como la mide `logistica/caminos`, regla 9) y sobre el agua, la madera, el coste de los accesos con sus avisos y el aviso de que el nivel cambia con las estaciones.
     - Los tramos de acceso de una pasarela son rasante fija (`logistica/caminos`, regla 9): al cambiar su altura, el plano recalcula y muestra sus pendientes y sus cortes.
 14. **Convertir un sendero** (elección del usuario, 2026-11-22). Con la subherramienta Sendero se marcan dos puntos sobre senderos. La herramienta añade al plano un trazo que sigue el desgaste entre ellos, con las reglas de caminos ya aplicadas, y se edita como cualquier trazo. Un clic fuera de un sendero no marca nada y lo dice.
 15. **Editar** (B: logistics, característica 8), con la subherramienta Editar.
@@ -242,7 +245,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
       - dividir el camino en un nodo (quedan dos caminos que comparten ese nodo);
       - borrar el segmento seleccionado;
       - cambiar el ancho o el tipo de lo seleccionado;
-      - **reunir** dos nodos sueltos: soltar un nodo suelto (`logistica/caminos`, regla 12: el que deja una obra al partir un camino, no un extremo cualquiera) enganchado por el imán a otro nodo suelto los convierte en uno, con la altura del que no se ha movido. Mientras se mueve, el destino se marca y el anuncio dice "reunir" o "no se puede reunir" con su motivo. Soltar un nodo suelto enganchado a un nodo que no es suelto se rechaza (`destino_no_suelto`) y el nodo vuelve a su sitio;
+      - **reunir** dos nodos sueltos: soltar un nodo suelto (`logistica/caminos`, regla 12: el que deja una obra al partir un camino, no un extremo cualquiera) enganchado por el imán a otro nodo suelto añade al plano un tramo nuevo entre los dos, sobre el hueco; el nodo arrastrado vuelve a su sitio y los tramos construidos no cambian (`logistica/caminos`, regla 12; revisión de caminos, 2026-11-23). Mientras se mueve, el destino se marca y el anuncio dice "reunir" o "no se puede reunir" con su motivo. Soltar un nodo suelto enganchado a un nodo que no es suelto se rechaza (`destino_no_suelto`) y el nodo vuelve a su sitio;
       - cambiar el tipo de cruce de un vado o una pasarela.
     - Las ediciones se acumulan en el plano de caminos hasta confirmar, con su coste (`logistica/caminos`, regla 11): los tramos que llegan a los nodos tocados y los que se crean o se parten por cruces nuevos.
     - Si al borrar una rama un nodo queda con dos ramas del mismo tipo y ancho, el nodo desaparece y los dos tramos se unen. Si son distintos, el nodo se queda.
@@ -293,7 +296,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
     - La acción "colocar acopio" pone un acopio a mano.
     - El plano señala a qué acopio irá el excedente. Si no hay ninguno, muestra dónde se creará el automático (`mundo/terraformacion`, casos límite).
 25. **Avisos y problemas del plano:** los de la tabla de la regla 3 (solape, margen del río, bajo un edificio, tramos bajo el agua, muro demasiado alto, tierra que falta, cauces), cada uno con su clase.
-26. **Encargos confirmados.** No se editan; se cancelan (`mundo/terraformacion`, regla 12). Con la herramienta de terreno, Ctrl+clic sobre un encargo lo selecciona y abre su ficha; sin herramienta, se selecciona con un clic. La ficha muestra el progreso por tramos, los estados "esperando tierra" e "inundado" y el botón de cancelar.
+26. **Encargos confirmados.** No se editan; se cancelan (`mundo/terraformacion`, regla 12). Con la herramienta de terreno, Ctrl+clic sobre un encargo lo selecciona y abre su ficha; sin herramienta, se selecciona con un clic. La ficha muestra el progreso por tramos, los estados "esperando tierra" y "bajo agua" (`mundo/terraformacion`, reglas 14 y 15) y el botón de cancelar.
 
 ### Estados y transiciones
 
@@ -380,23 +383,26 @@ La pendiente se muestra en grados y en porcentaje: `pendiente_% = 100 × tan(pen
 
 La fórmula altura_propuesta se define como:
 
-`altura_propuesta = min(altura_pasarela_max_m, max(altura_pasarela_min_m, profundidad_actual + holgura_pasarela_m, altura_orilla))`
+`altura_propuesta = min(altura_pasarela_max_m, max(altura_pasarela_min_m, cota_agua + holgura_pasarela_m − cota_orilla_alta))`
+
+`margen = cota_orilla_alta + altura − cota_agua`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
-| profundidad_actual | float | ≥ 0 | m | calculado | Agua sobre el punto más bajo del lecho que cruza, ahora (`agua/hidrologia`). La altura de la pasarela se mide sobre ese mismo punto (`logistica/caminos`, regla 9) |
-| altura_orilla | float | ≥ 0 | m | calculado | Cota de la más baja de las dos orillas donde el trazo cruza, menos la cota de ese punto del lecho. Con ella el tablero queda a ras de la orilla y los accesos no tienen que cavar |
+| cota_agua | float | — | m | calculado | Cota de la superficie del agua sobre el tramo de cruce, ahora (`agua/hidrologia`); sin agua, la del punto más bajo del lecho |
+| cota_orilla_alta | float | — | m | calculado | Cota de la más alta de las dos orillas donde el trazo cruza. La altura de la pasarela se mide sobre ella (`logistica/caminos`, regla 9; revisión de caminos, 2026-11-23) |
+| altura | float | `altura_pasarela_min_m`–`altura_pasarela_max_m` | m | calculado | La propuesta o la que elija el jugador |
 | holgura_pasarela_m | float | 0,1–1; > `histeresis_agua_m`; ≤ `altura_pasarela_max_m` − `altura_pasarela_min_m` | m | data/ | Margen sobre el agua actual en la propuesta |
 | altura_pasarela_min_m, altura_pasarela_max_m | float | min < max | m | data/ | Rango de altura, de `logistica/caminos` |
 
 **Rango de salida:** de `altura_pasarela_min_m` a `altura_pasarela_max_m`. Avisos de margen del cruce (construible con aviso, regla 3), además del aviso estacional que lleva todo cruce:
-- `profundidad_actual + holgura_pasarela_m ≤ altura_propuesta`: sin aviso de margen.
-- `profundidad_actual < altura_propuesta < profundidad_actual + holgura_pasarela_m`: "margen escaso: X m sobre el agua".
-- `profundidad_actual ≥ altura_propuesta`: "el tablero quedará bajo el agua actual: nacerá Cortada". Caminos permite construirla y estará Cortada mientras el agua llegue al tablero (`logistica/caminos`, regla 9 y estados).
+- `margen ≥ holgura_pasarela_m`: sin aviso de margen.
+- `0 ≤ margen < holgura_pasarela_m`: "margen escaso: X m sobre el agua".
+- `margen < 0`: "el tablero quedará bajo el agua actual: nacerá Cortada". Caminos permite construirla y estará Cortada mientras el agua pase del tablero (`logistica/caminos`, regla 9 y estados).
 
-Las comparaciones se hacen con `tolerancia_geometrica_m`.
-**Ejemplo:** con `holgura_pasarela_m` = 0,2, el rango de 0,5 a 4 m y las orillas a 0,5 m o menos sobre el lecho: con 0,3 m de agua, 0,5 m sin aviso de margen; con 0,1 m, el mínimo, 0,5 m; con 0,8 m, 1,0 m; con 3,8 m, 4 m sin aviso de margen; con 3,9 m, 4 m y "margen escaso: 0,1 m"; con 4,5 m, 4 m y "nacerá Cortada". En una rambla seca con la orilla más baja a 3 m sobre el lecho, 3,0 m; con 5 m, el máximo, 4 m.
+El tablero queda siempre por encima de las dos orillas, así que el acceso de la orilla más baja sube con un relleno: su coste y su aviso de dique se muestran con la pasarela (`logistica/caminos`, regla 9). Las comparaciones se hacen con `tolerancia_geometrica_m`.
+**Ejemplo:** con `holgura_pasarela_m` = 0,2, el rango de 0,5 a 4 m, el lecho a 99,0 y las dos orillas a 99,5: con 0,3 m de agua (cota 99,3), 0,5 m (tablero a 100,0, margen 0,7) sin aviso de margen; con 0,1 m y con 0,8 m, 0,5 m; con 1,5 m, 1,2 m; con 4,3 m, 4 m sin aviso de margen; con 4,4 m, 4 m y "margen escaso: 0,1 m"; con 4,6 m, 4 m y "nacerá Cortada". En una rambla seca con la orilla más alta a 3 m sobre el lecho, 0,5 m (tablero 3,5 m sobre el lecho).
 
 ## Casos límite
 
@@ -518,7 +524,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 
 - **Selector de herramienta:** caminos y terreno, con la marca de plano pendiente (regla 7). Dentro de cada una, sus subherramientas y opciones (reglas 10 y 17–23) con el valor actual a la vista.
 - **Resumen del plano** fijo en pantalla (regla 5), con sus estados vacío, calculando, error ("no se ha podido comprobar el plano") y lleno, y el **botón de confirmar** (que dice "comprobando…" mientras confirma) con el contador de problemas y de avisos y "siguiente problema" (regla 4).
-- **Campo numérico de altura** para nodos, alturas objetivo, bordes, lados del muro y pasarelas (reglas 12, 13, 19, 20 y 23), con la cota absoluta y la diferencia con el terreno. La altura de una pasarela se escribe sobre el lecho.
+- **Campo numérico de altura** para nodos, alturas objetivo, bordes, lados del muro y pasarelas (reglas 12, 13, 19, 20 y 23), con la cota absoluta y la diferencia con el terreno. La altura de una pasarela se escribe sobre la orilla más alta (`logistica/caminos`, regla 9).
   - Mientras tiene el foco, solo actúan sus teclas (`interfaz/camara-y-controles`, regla 15). Solo admite dígitos, signo y separador decimal.
   - Intro aplica el valor y Esc lo revierte, sin descartar el plano; los dos sueltan el foco. Un clic fuera aplica el valor si es válido y si no lo revierte.
   - Un valor que no es un número se rechaza con un mensaje (texto e icono) y el campo conserva el foco.

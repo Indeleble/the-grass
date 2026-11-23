@@ -104,3 +104,24 @@ Huellas (git hash-object, tras la revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Verificación acotada — 2026-11-23 — Verdict: APPROVED (B1–B8 resueltos)
+Modo: lean, sin especialistas, acotada a los bloqueos de la tercera revisión (decisión del usuario).
+- B1 (G seguir / dejar de seguir): regla 8 y tabla de la regla 19. Resuelto.
+- B2 (arrastre izquierdo sin herramienta): regla 12 y tabla de gestos de la regla 15. Resuelto.
+- B3 (histéresis, F7 suave, prioridad de límites, orden de cálculo, indicadores): regla 5 y regla 6. Resuelto.
+- B4 (F7 con `distancia_inclinacion_lejos_m` propio): F7. Resuelto.
+- B5 (F4 con tope; sin acción "ver el valle"): F4. Resuelto.
+- B6 (AZERTY, modificadores de las teclas de movimiento): reglas 15 y 20. Resuelto.
+- B7 ("volver": contexto exclusivo; el clic derecho no cancela un arrastre): regla 15. Resuelto.
+- B8 (brújula no es vuelo): requisitos de interfaz y estados. Resuelto.
+- Cambios que le hizo después la tercera revisión de herramientas (reglas 10, 15, 18 y 19): sin contradicciones.
+- Encaje con `logistica/caminos` y `mundo/terraformacion` revisadas el 2026-11-23: sin contradicciones (avisos y obra parada usan "llevar la vista"; los perfiles cubren las acciones de terreno).
+- [MENOR] El Resumen (l.18) habla del "valle de 4 km"; el proyecto contempla mapas de 4 a 8 km.
+- Siguen sin aplicar las recomendaciones de la tercera revisión (no bloquean).
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 1cdf103ff23bb4a4d09a788d3797e7acccf0352d
+- docs/10-sistemas/interfaz/camara-y-controles/pruebas.md: 26434d7c8d83a4a8c186ccba3d81e169c18f5ae3
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f664e86014549c7b6e08b04f3ac76e5d84922594
+- docs/10-sistemas/logistica/caminos/especificacion.md: 39a52be5614fb993142c717a2232c922ef8fd74a
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655

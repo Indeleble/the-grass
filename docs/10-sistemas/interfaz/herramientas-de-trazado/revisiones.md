@@ -124,3 +124,30 @@ Huellas (git hash-object, tras la revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Verificación acotada — 2026-11-23 — Verdict: APPROVED (B1–B7 resueltos), con alineación aplicada
+Modo: lean, sin especialistas, acotada a los bloqueos de la tercera revisión (decisión del usuario).
+- B1 (modelo de Editar, gestos armados, 2b, estados): reglas 2b, 2c y 15, tabla de estados. Resuelto.
+- B2 (reunir con imán en Editar; nodo suelto): regla 15 y `logistica/caminos` regla 12. Resuelto.
+- B3 ("calculando", dos servicios, revalidación, trazar desde lejos): reglas 4 y 11. Resuelto.
+- B4 (huella frente a "respetar caminos"; margen del río): reglas 22 y 22b; coincide con terraformación regla 8 revisada. Resuelto.
+- B5 (números y matriz; tabla de clases): regla 3 y `pruebas.md`. Resuelto.
+- B6 (F1 del plano inclinado): F1 y regla 20. Resuelto.
+- B7 (terraza: desnivel, generación, ancho llano útil, lote): regla 21. Resuelto.
+- Elecciones de la sesión anterior, confirmadas por el usuario (2026-11-23): cambiar de subherramienta con un trazo en curso lo termina; los casos "Limpia" de la matriz dan por hecho un nodo de 3 ramas a 90° o más (provisional hasta los límites de uniones); `metros_por_pixel_max_trazado` = 1, provisional.
+- Encaje con las revisiones del 2026-11-23 de terraformación y caminos: cinco desajustes, cuatro alineados como cambios sin revisión (abajo) y uno anotado.
+- [RECOMENDADO] Pendiente: la consulta de un sitio que pide `logistica/caminos` (requisitos de interfaz) no tiene acción en esta especificación.
+
+## Cambios sin revisión — 2026-11-23
+Por las revisiones del 2026-11-23 de `mundo/terraformacion` y `logistica/caminos`, con aprobación del usuario:
+- F2 y regla 13: la altura de la pasarela se mide sobre la orilla más alta (caminos regla 9); la propuesta y los avisos de margen comparan la cota del tablero con la del agua; el cruce muestra las dos orillas y el coste de los accesos. Requisitos de interfaz (campo de altura) ajustados.
+- Regla 15: reunir añade un tramo nuevo sobre el hueco; el nodo arrastrado vuelve a su sitio (caminos regla 12).
+- Regla 26: "inundado" pasa a "bajo agua" (terraformación regla 14).
+- Tabla de la regla 3: cauce según caminos regla 9 (meandros, charcas, zanjas); "talud que no aterriza" y "huella sobre un acopio" (no construibles); "el acceso puede hacer de dique" (con aviso).
+- `pruebas.md`: CA-16, CA-46, CA-46b, CA-47, CA-49, CA-53 y CA-78b.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f664e86014549c7b6e08b04f3ac76e5d84922594
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 6378620266dc6baa141d72c9d414451916eec5a5
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 1cdf103ff23bb4a4d09a788d3797e7acccf0352d
+- docs/10-sistemas/logistica/caminos/especificacion.md: 39a52be5614fb993142c717a2232c922ef8fd74a
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655
