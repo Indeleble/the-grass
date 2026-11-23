@@ -1,8 +1,8 @@
 ---
 titulo: Cámara y controles
 sistema: interfaz/camara-y-controles
-estado: borrador
-fecha: 2026-11-22
+estado: aprobado
+fecha: 2026-11-23
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
