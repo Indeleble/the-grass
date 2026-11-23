@@ -206,3 +206,14 @@ Huellas (git hash-object):
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23 (tras la cuarta revisión de terraformación)
+Por la cuarta revisión de `mundo/terraformacion` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 3 (tabla): se quitan las filas "Tramo de camino con terraformación dentro de `margen_borde_rio_m`" y "Corte dentro del cauce del río"; la fila de la huella ya no nombra el margen del río (T-D3: el río es orografía).
+- Reglas 22b y 25, notas y Referencias cruzadas: sin margen del río; se quita `margen_borde_rio_m` de los parámetros que se usan.
+- Tabla "Plano confirmado": Bloqueado → Cancelado o Cerrando (sin empezar, no deja nada; empezado, pasa por Cerrando), alineado con los estados de terraformación.
+- pruebas.md: CA-71c, CA-76 y CA-78d reescritos.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 9d7cefa5275a907aa2b9355d02f0905edff07c24
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: a60fc494cb58b9cc8ead893ba6df176a003e99d5
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4

@@ -42,3 +42,14 @@ Por la primera revisión de `agua/hidrologia` (ver su `revisiones.md`), con apro
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 4fc3ad8e118d2774f7c714fa1d2349896b2e1b37
 - docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1
+
+## Cambios sin revisión — 2026-11-23 (tras la cuarta revisión de terraformación)
+Por la cuarta revisión de `mundo/terraformacion` (ver su `revisiones.md`, decisiones T-D1 y T-D3 del usuario), con aprobación del usuario:
+- Regla 2: el tramo recto junto a los bordes usa un parámetro propio, `tramo_recto_borde_rio_m` (50), en lugar de `margen_borde_rio_m`, que desaparece; las orillas llanas se garantizan en todo el cauce.
+- Regla 7: el cauce del río es orografía que el jugador puede cortar o rellenar; sin orilla fija.
+- Interacción, Dependencias, Parámetros y Referencias cruzadas: sin `margen_borde_rio_m`; terraformación descuenta el volumen de los afloramientos que rebaja.
+- pruebas.md: CA-03c y CA-12d sin el margen.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: e3c30ec6647003a27aa4f02ef9f1fe91a6ed55dc
+- docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 84be25facbe1fdb357769ac09c5d1af336cd00f5
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4

@@ -184,3 +184,15 @@ Por la primera revisión de `agua/hidrologia` (ver su `revisiones.md`), con apro
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: f46191d44fbdca145d64c87395cd1895257b4cb1
 - docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1
+
+## Cambios sin revisión — 2026-11-23 (tras la cuarta revisión de terraformación)
+Por la cuarta revisión de `mundo/terraformacion` (ver su `revisiones.md`, decisión T-D3 del usuario: el río es orografía, sin ninguna protección), con aprobación del usuario:
+- Regla 9: se quita la excepción "el cauce del río no se corta"; no hay excepciones.
+- Regla 9 (garantía de cruce): se quita la salvedad del margen del río.
+- Regla 12: se quita el bullet de `margen_borde_rio_m` (tramo no construible junto a la entrada o la salida).
+- Referencias cruzadas: regla 11 de terraformación como "el río como orografía".
+- pruebas.md: CA-52 y CA-64 reescritos (construibles).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/logistica/caminos/especificacion.md: 58193ba6dece569078971c58c562822885c3ba49
+- docs/10-sistemas/logistica/caminos/pruebas.md: 19fbb6367eff36e5c462437e2a27d785a88a9a1f
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4

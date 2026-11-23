@@ -63,11 +63,11 @@ Se aplican en este orden.
 2. **Esqueleto: el río (D37).** Lo primero que se traza es el cauce:
    - entra por un punto de un borde y sale por un punto del borde opuesto, los dos a `distancia_esquina_rio_min_m` o más de las esquinas;
    - pasa a `distancia_cauce_centro_max_m` o menos del centro del mapa (con 0, pasa por el centro);
-   - sus primeros y últimos `margen_borde_rio_m` (de `mundo/terraformacion`) van rectos y perpendiculares al borde, para que el cauce no vuelva a acercarse al punto de entrada o de salida;
+   - sus primeros y últimos `tramo_recto_borde_rio_m` van rectos y perpendiculares al borde, para que el cauce no vuelva a acercarse al punto de entrada o de salida;
    - su longitud no pasa de `sinuosidad_max` veces la distancia en línea recta entre la entrada y la salida;
    - tiene un ancho constante `ancho_cauce_m` y su fondo queda `profundidad_cauce_m` por debajo del lecho seco que lo rodea;
    - se talla imponiendo el descenso continuo aguas abajo (F2) desde la salida, que es la cota más baja del cauce;
-   - a lo largo del cauce, el lecho seco que lo rodea es llano: en cada orilla, hasta `separacion_nodos_min_m` (de `logistica/caminos`), la pendiente no pasa de `pendiente_orilla_cruce_max_grados`, salvo dentro de `margen_borde_rio_m` de la entrada y la salida, donde no se construye (`mundo/terraformacion`, regla 11).
+   - a lo largo del cauce, el lecho seco que lo rodea es llano: en cada orilla, hasta `separacion_nodos_min_m` (de `logistica/caminos`), la pendiente no pasa de `pendiente_orilla_cruce_max_grados`.
 3. **Esqueleto: la zona de juego (D39).** Antes de generar el resto del relieve, el generador fija la zona de inicio:
    - **Terrazas.** Las terrazas fluviales se miden sobre el cauce local y siguen su pendiente: la terraza k (de 1 a `niveles_terraza`) está a `altura_llanura_sobre_cauce_m` + k × `altura_escalon_terraza_m` sobre el punto del cauce más cercano. Cada una tiene un ancho `ancho_terraza_m` y su superficie no pasa de `pendiente_terraza_max_grados`. Entre dos niveles hay un escarpe con una pendiente entre `pendiente_escarpe_min_grados` y `pendiente_natural_max_grados`.
    - **Punto de inicio.** Es el punto de la primera terraza más cercano al centro del mapa en el que cabe entero el rellano con su franja de fundido (`radio_inicio_llano_m` + `ancho_fundido_remate_m` sin salir de la terraza). Está por encima de la llanura de inundación: el campamento no se inunda en una crecida normal, aunque los campos de la llanura sí pueden (D12; elección del usuario, 2026-11-21).
@@ -108,13 +108,13 @@ Se aplican en este orden.
    - La roca nunca lleva suelo. Donde la capa es roca, la columna es un único estrato de roca sin límite hacia abajo.
    - El fondo es lo que aflora al excavar más hondo que la capa (`mundo/terraformacion`, regla 6). Este subsistema no define el suelo: `mundo/suelo` deriva la fertilidad del sustrato y de la marca de suelo.
 7. **Mapa estático del agua.** El generador entrega, y nunca cambia después, el conjunto de celdas de cada cuerpo de agua previsto:
-   - **cauce del río:** las celdas del cauce de `ancho_cauce_m`, no las del lecho seco. Su orilla son las celdas vecinas que quedan fuera de él (`mundo/terraformacion`, regla 14);
+   - **cauce del río:** las celdas del cauce de `ancho_cauce_m`, no las del lecho seco. Es orografía como cualquier otra: el jugador puede cortarlo o rellenarlo (`mundo/terraformacion`, regla 11);
    - **ramblas:** las celdas de cada rambla;
    - **meandros:** las de cada meandro abandonado;
    - **charca inicial:** las del meandro de la charca y su conexión con el cauce;
    - **puntos de entrada y salida del río:** las celdas del borde que ocupa el cauce al entrar y al salir. El agua entra por las de entrada (`agua/hidrologia`, regla 2) y solo sale del mapa por las de salida (`agua/hidrologia`, regla 13). Como el remate drena el terreno hacia el cauce, en ese borde no se forma un lago.
 
-   Es el mapa que usan terraformación (conexiones y cauce del río), caminos (tierra firme y aviso de dique) e hidrología. El agua que hay cada día la da hidrología, no este mapa.
+   Es el mapa que usan terraformación (conexiones), caminos (tierra firme y aviso de dique) e hidrología. El agua que hay cada día la da hidrología, no este mapa.
 8. **Vegetación inicial.** Cada planta tiene especie, posición y edad (dentro del rango de edades de su especie). Solo se usan especies que `ecologia/vegetacion` considere viables en ese sitio (D24, D38), con el contrato provisional de Dependencias.
    - **De arranque:** dentro de `radio_vegetacion_arranque_m` del punto de inicio o de la charca inicial, solo como ayuda de inicio (B: world-generation, "Punto de inicio garantizado"). Se colocan plantas hasta que la madera que dan sume `madera_arranque_min_m3`, sin pasar de `plantas_arranque_max` ni de `densidad_arranque_max_por_ha` en la zona de arranque (D10: sigue pareciendo casi un erial). La madera de cada planta la da la lista de especies (decisión del usuario, 2026-11-23).
    - **Dispersa:** arbustos xerófilos muy escasos en el resto del mapa, con una densidad de `xerofilas_dispersas_por_ha` medida sobre la superficie donde hay alguna especie viable (lore 5.2; elección del usuario, 2026-11-21). El valle sigue siendo casi un erial (D10).
@@ -143,7 +143,7 @@ Es determinista y se hace de una vez, antes de la partida: ni por tick ni por d�
 | agua/hidrologia | Altura, columna de estratos, mapa estático del agua (con puntos de entrada y salida) y punto de inicio | Agua asentada (arroyo y charca) | Generación: terreno y mapa estático. Hidrología: caudal y asentamiento |
 | mundo/suelo | Columna de estratos (sustrato y marca de suelo) | — | Suelo |
 | ecologia/vegetacion | Plantas iniciales (de arranque y dispersas) | Qué especies son viables en cada sitio y cuánta madera da cada una | Vegetación |
-| mundo/terraformacion | Altura y columna de estratos como estado editable inicial; mapa estático del agua; puntos de entrada y salida del río | `espesor_capa_m`, `margen_borde_rio_m` y `angulo_talud_max_grados` (para la validación) | Terraformación |
+| mundo/terraformacion | Altura y columna de estratos como estado editable inicial; mapa estático del agua; afloramientos | `espesor_capa_m` y `angulo_talud_max_grados` (para la validación); afloramientos rebajados | Terraformación |
 | logistica/caminos | Mapa estático del agua (tierra firme, aviso de dique); `ancho_cauce_m` y `ancho_rambla_max_m` (garantía de cruce) | `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (para la validación) | Caminos |
 | produccion/recoleccion | Afloramientos de roca (celdas y volumen) y columna de estratos | — | Recolección |
 | partida/inicio-y-fin | Punto de inicio | Semilla y tamaño | Inicio-y-fin |
@@ -279,7 +279,7 @@ Las demás distancias de las reglas 2 y 3 son límites directos, sin fórmula: s
 |---|---|---|---|
 | agua/hidrologia (borrador) | Fuerte (ciclo 1 del mapa de sistemas) | Generación entrega terreno, estratos, mapa estático del agua y punto de inicio; hidrología asienta el agua | — |
 | ecologia/vegetacion | Fuerte para la regla 8 | Viabilidad de cada especie según sustrato y distancia al agua del mapa estático; madera por planta | **Contrato provisional:** una lista en `data/` de especies de arranque y dispersas, con condiciones simples de sustrato y distancia al agua, rango de edades y madera por planta (m³) |
-| mundo/terraformacion (borrador) | Débil (parámetros compartidos) | `espesor_capa_m`, `margen_borde_rio_m`, `angulo_talud_max_grados` | — |
+| mundo/terraformacion (borrador) | Débil (parámetros compartidos) | `espesor_capa_m`, `angulo_talud_max_grados` | — |
 | logistica/caminos (borrador) | Débil (parámetros compartidos) | `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados`, `pendiente_max_grados` | — |
 | produccion/recursos-y-materiales | Débil | Unidad de la madera (m³) y si la leña de las plantas es madera | La madera por planta va en m³ en la lista de especies |
 | partida/inicio-y-fin | Débil | Semilla y tamaño | Para validar, la semilla se pasa directamente (por ejemplo, desde SimCli) |
@@ -296,6 +296,7 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `altura_max_m` (desnivel total) | 150 | 60–400 | Valle encajonado, laderas de roca | Valle plano, sin terrazas legibles | V4, laderas |
 | `distancia_cauce_centro_max_m` | 400 | 0–1000 | El río y el inicio acaban cerca del borde | Todos los valles iguales | Regla 2, V1, V5 |
 | `distancia_esquina_rio_min_m` | 600 | 300–1500 | El río entra siempre por el centro del borde | El valle se corta con un borde lateral | Regla 2, V13 |
+| `tramo_recto_borde_rio_m` | 50 | 20–200 | El cauce no serpentea cerca de los bordes | El cauce vuelve hacia el punto de entrada o de salida | Regla 2 |
 | `sinuosidad_max` | 1,5 | 1,0–2,5 | El cauce serpentea mucho y baja mucho | Cauce recto | Regla 2, F2, V4 |
 | `pendiente_cauce_min` | 0,0005 | 0,0002–0,005 | Torrente recto, sin meandros | El agua se estanca | F2, V4, hidrología |
 | `ancho_cauce_m` | 3 | 1–10 | Deja de leerse como "caudal mínimo" | No se ve | Hidrología, render, V11, V14 |
@@ -338,7 +339,7 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `xerofilas_dispersas_por_ha` | 2 | 0–10 | Deja de ser un erial | Paisaje muerto, contra lore 5.3 | Regla 8 |
 | `distancia_lectura_hilo_m` (render) | 800 | 400–1500 | Coste de render del agua a distancia | El hilo deja de verse pronto | Requisitos visuales |
 
-Se usan sin duplicarlos: `espesor_capa_m`, `margen_borde_rio_m` y `angulo_talud_max_grados` (`mundo/terraformacion`); `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (`logistica/caminos`); `dias_max_asentamiento` (`agua/hidrologia`).
+Se usan sin duplicarlos: `espesor_capa_m` y `angulo_talud_max_grados` (`mundo/terraformacion`); `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (`logistica/caminos`); `dias_max_asentamiento` (`agua/hidrologia`).
 
 La lista de especies de arranque y dispersas, con sus condiciones, su rango de edades y su madera por planta, es el contrato provisional con `ecologia/vegetacion` (ver Dependencias). Va a `data/`, pero es de vegetación y aquí solo se enlaza.
 
@@ -381,7 +382,7 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
 | agua/hidrologia (borrador) | Caudal que entra por el borde (regla 2), pico de crecida (regla 3), salida solo por las celdas de salida (regla 13), crecida ordinaria y nivel de crecida (regla 14, F6), asentamiento y `dias_max_asentamiento` (regla 16) | Reglas 2, 7 y 9, F3 |
-| mundo/terraformacion (borrador) | `espesor_capa_m`, fondo que aflora (regla 6), talud y `angulo_talud_max_grados` (regla 8, F4), `margen_borde_rio_m` (regla 11), cauce del río y su orilla (regla 14) | Reglas 2, 6 y 7, F4 (V6) |
+| mundo/terraformacion (borrador) | `espesor_capa_m`, fondo que aflora (regla 6), talud y `angulo_talud_max_grados` (regla 8, F4), el río como orografía (regla 11), afloramientos rebajados (regla 7) | Reglas 4, 6 y 7, F4 (V6) |
 | logistica/caminos (borrador) | `separacion_nodos_min_m`, `luz_pasarela_max_m` y garantía de cruce (regla 9), `pendiente_max_transitable_grados` e islas (regla 8), `pendiente_max_grados` | Reglas 2, 3 y 4, F4 (V7, V11, V12) |
 | interfaz/camara-y-controles (aprobada) | Cámara centrada en el punto de inicio, límites del mapa | Requisitos de interfaz |
 | ecologia/vegetacion (sin especificación) | Viabilidad de especies y madera por planta (contrato provisional) | Regla 8 |

@@ -130,12 +130,10 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Pendiente sobre el límite del jugador en "seguir el terreno", o en rasante fija con el segundo nodo de unión o con altura escrita | No construible | Caminos, regla 3 y F3 |
    | Tramo más empinado que el máximo de su tipo; solape de tramos sin nodo; unión imposible; pasarela fuera de luz o de altura; vado más largo que `longitud_vado_max_m`; vado sobre un lecho o una orilla más empinados que `pendiente_max_grados` de su tipo | No construible | Caminos, reglas 3–5 y 9, casos límite |
    | Unión sobre el tablero de una pasarela o dentro de un vado | No construible | Caminos, regla 9 |
-   | Tramo de camino con terraformación dentro de `margen_borde_rio_m` | No construible | Caminos, regla 12 |
    | Relleno de un camino de más de `altura_relleno_aviso_m` sobre el terreno, o que cruza el cauce del río, una rambla, un meandro o una zanja del jugador ("el relleno puede hacer de dique") | Construible con aviso | Caminos, regla 9 (decide el jugador) |
    | Talud que no aterriza (ladera tan empinada como el talud o más, o talud de más de `ancho_talud_max_m`), sin muro | No construible | Terraformación, regla 8 y F4 |
    | Huella de un encargo sobre un acopio | No construible | Terraformación, regla 5 |
-   | Huella de un encargo (regla 22b) a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, bajo un edificio, o sobre un muro terminado o una pared de roca ajenos (no cuentan los de su propio encargo, lote o camino, ni, dentro de un nodo, los de un camino que comparte ese nodo) | No construible | Terraformación, reglas 8, 9 y 11 |
-   | Corte dentro del cauce del río | No construible | Terraformación, regla 14 |
+   | Huella de un encargo (regla 22b) bajo un edificio, o sobre un muro terminado o una pared de roca ajenos (no cuentan los de su propio encargo, lote o camino, ni, dentro de un nodo, los de un camino que comparte ese nodo) | No construible | Terraformación, reglas 8, 9 y 11 |
    | Excavación que conecta con agua que ya existe ("el agua entrará al terminar el último corte") | Construible con aviso | Terraformación, regla 3 (conexión con el agua) |
    | Colocar un acopio sobre agua visible, un edificio, un camino o la huella de un encargo sin terminar | Clic rechazado (no entra en el plano) | Terraformación, regla 5 |
    | Nodos o uniones a menos de `separacion_nodos_min_m` sin enganche (`separacion_nodos`); anillo de menos de tres nodos (`anillo_minimo`); rama en "seguir el terreno" con la altura del nodo a más de `ajuste_terreno_max_m` del terreno (`ajuste_terreno`) | No construible | Esta especificación, regla 11; caminos, reglas 1 y 3 |
@@ -301,7 +299,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
     - Si un talud no cabe entre la obra y el camino, esa parte no es construible.
     - Al desactivarla, el plano raya las partes de camino que se perderían y dice cuántos metros son, con lo que cae por consecuencia (`logistica/caminos`, regla 12): los vados y las pasarelas pisados enteros, los restos más cortos que `separacion_nodos_min_m` y los nodos de unión. Al confirmar, se pide una confirmación aparte que lo desglosa: "se perderán N m de camino, K pasarelas (M m³ de madera) y J nodos de unión; no se recuperan".
 
-    **22b. Huella** (elección del usuario, 2026-11-22; revisión del 2026-11-22, tercera). La huella de un encargo es su polígono más los taludes y muros que añade fuera de él. Hacia el terreno libre, los taludes y muros quedan fuera del polígono dibujado. Contra un camino con "respetar caminos" quedan dentro, del lado de la obra (regla 22): no amplían la huella y se descuentan de lo que queda nivelado, y la vista previa lo muestra. El margen del río (a los puntos de entrada y salida del río, `mundo/terraformacion`, regla 11), los edificios, el solape, "respetar caminos", la pérdida de camino y los cauces se validan con la huella. Terraformación lo recoge en su regla 8.
+    **22b. Huella** (elección del usuario, 2026-11-22; revisión del 2026-11-22, tercera). La huella de un encargo es su polígono más los taludes y muros que añade fuera de él. Hacia el terreno libre, los taludes y muros quedan fuera del polígono dibujado. Contra un camino con "respetar caminos" quedan dentro, del lado de la obra (regla 22): no amplían la huella y se descuentan de lo que queda nivelado, y la vista previa lo muestra. Los edificios, el solape, "respetar caminos", la pérdida de camino y los cauces se validan con la huella. Terraformación lo recoge en su regla 8.
 23. **Muro suelto.**
     - Es un escalón lineal. La entrada es: la línea del muro; la cota de un lado; la cota del otro, o "terreno natural" para el lado que se queda a la altura del terreno. El campo de altura apunta al lado que se está definiendo.
     - Genera en un mismo encargo el muro y el corte o el relleno de sus dos lados (`mundo/terraformacion`, reglas 1 y 9). Cada lado ocupa la mitad del ancho del trazo, y su borde exterior lleva talud hasta el terreno, que forma parte de la huella (regla 22b; elección del usuario, 2026-11-22).
@@ -309,7 +307,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
 24. **Acopios.**
     - La acción "colocar acopio" pone un acopio a mano.
     - El plano señala a qué acopio irá el excedente. Si no hay ninguno, muestra dónde se creará el automático (`mundo/terraformacion`, casos límite).
-25. **Avisos y problemas del plano:** los de la tabla de la regla 3 (solape, margen del río, bajo un edificio, tramos bajo el agua, muro demasiado alto, tierra que falta, cauces), cada uno con su clase.
+25. **Avisos y problemas del plano:** los de la tabla de la regla 3 (solape, bajo un edificio, tramos bajo el agua, muro demasiado alto, tierra que falta, cauces), cada uno con su clase.
 26. **Encargos confirmados.** No se editan; se cancelan (`mundo/terraformacion`, regla 12). Con la herramienta de terreno, Ctrl+clic sobre un encargo lo selecciona y abre su ficha; sin herramienta, se selecciona con un clic. La ficha muestra el progreso por tramos, los estados "esperando tierra", "esperando material", "bajo agua", "cerrando" y "bloqueado" (con su motivo y la obra que lo impide), los bordes que quedaron como escalón abierto (`mundo/terraformacion`, reglas 12, 14 y 15) y el botón de cancelar (regla 6). Cuando el encargo ya está Cancelado, sus escalones abiertos se consultan con "consultar un sitio" (regla 16).
 
 ### Estados y transiciones
@@ -348,7 +346,7 @@ Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las dos 
 | Confirmado sin empezar | Empezado | Primer efecto irreversible (regla 6) |
 | Confirmado sin empezar o En obra (resto de un camino partido) | Bloqueado | Deja de ser construible (casos límite; `logistica/caminos`, regla 12); lleva su marca y su aviso (`mundo/terraformacion`, estados y regla 15) |
 | Bloqueado | El estado del que venía | Termina o se cancela la obra que lo impedía y vuelve a ser construible |
-| Bloqueado | Cancelado | Cancelar desde su ficha: lo hecho se queda |
+| Bloqueado | Cancelado o Cerrando | Cancelar desde su ficha: sin empezar, no deja nada; empezado, pasa por Cerrando con sus cierres (`mundo/terraformacion`, estados y regla 12) |
 | Empezado | Cerrando | Cancelar desde su ficha: lo hecho se queda y se cierran los bordes (`mundo/terraformacion`, regla 12) |
 | Cerrando | Cancelado | Terminan o se abandonan sus cierres; lo que no se pudo cerrar queda como escalón abierto |
 | Empezado | Terminado | Obras lo termina |
@@ -469,7 +467,7 @@ Caminos (regla 9: longitud del vado y uniones sobre cruces; regla 11: unión sob
 
 **Peticiones a otras especificaciones** (no bloquean esta):
 - `agua/hidrologia`: un nivel de referencia de crecida por cauce, para mostrar "ahora X m · crecida habitual Y m" en los cruces.
-- `interfaz/camara-y-controles` recogió en su segunda revisión (2026-11-22) Ctrl+clic en Trazar y en Terreno, la condición de Tab, forma y borde en Terreno, el imán en Trazar, el clic de Editar y la cadena de "volver". Los avisos de la colonia tienen además Mayús+Tab. En la tercera revisión de esta especificación (2026-11-22) se ajustaron en cámara las reglas 10, 15, 18 y 19 (clic derecho como "volver" corto, Ctrl+clic para añadir nodo, M y clic para mover, gestos armados), en caminos la regla 12 (nodo suelto, huella) y en terraformación las reglas 8 y 11 (huella contra un camino y del lote, margen del río con la huella).
+- `interfaz/camara-y-controles` recogió en su segunda revisión (2026-11-22) Ctrl+clic en Trazar y en Terreno, la condición de Tab, forma y borde en Terreno, el imán en Trazar, el clic de Editar y la cadena de "volver". Los avisos de la colonia tienen además Mayús+Tab. En la tercera revisión de esta especificación (2026-11-22) se ajustaron en cámara las reglas 10, 15, 18 y 19 (clic derecho como "volver" corto, Ctrl+clic para añadir nodo, M y clic para mover, gestos armados), en caminos la regla 12 (nodo suelto, huella) y en terraformación las reglas 8 y 11 (huella contra un camino y del lote).
 
 ## Parámetros (van a data/)
 
@@ -487,7 +485,7 @@ Caminos (regla 9: longitud del vado y uniones sobre cruces; regla 11: unión sob
 | `tolerancia_geometrica_m` | 0,001 | 0,0001–0,01 | Puntos distintos tratados como iguales | Falsos solapes por redondeo | Uniones (Requisitos visuales), F2 |
 | `metros_por_pixel_max_trazado` | 1 *(provisional)* | 0,2–5 | Uniones con error de metros | Hay que acercarse mucho para unir | Regla 11; F3 de `interfaz/camara-y-controles` |
 
-Se usan sin duplicarlos los parámetros de `logistica/caminos` (`profundidad_vadeable_max_m`, `altura_pasarela_min_m`, `altura_pasarela_max_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `histeresis_agua_m`, `radio_curva_min_m`, `separacion_nodos_min_m`…), de `mundo/terraformacion` (`altura_muro_max_m`, `angulo_talud_max_grados`, `margen_borde_rio_m`…), de `agua/hidrologia` (`profundidad_visible_min_m`) y de `interfaz/camara-y-controles` (asignación por defecto, `umbral_arrastre_px`).
+Se usan sin duplicarlos los parámetros de `logistica/caminos` (`profundidad_vadeable_max_m`, `altura_pasarela_min_m`, `altura_pasarela_max_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `histeresis_agua_m`, `radio_curva_min_m`, `separacion_nodos_min_m`…), de `mundo/terraformacion` (`altura_muro_max_m`, `angulo_talud_max_grados`…), de `agua/hidrologia` (`profundidad_visible_min_m`) y de `interfaz/camara-y-controles` (asignación por defecto, `umbral_arrastre_px`).
 
 `distancia_iman_px` está en píxeles de pantalla para que el imán se sienta igual con cualquier zoom, y sus topes en metros evitan nodos demasiado juntos o enganches lejanos. Con zoom muy cercano el mínimo en metros manda y el imán se ve más grande que 12 px; el anillo del imán se dibuja con su radio real. En el MVP no se puede cambiar desde el juego (no hay opciones: `interfaz/camara-y-controles`, regla 17); un modder sí, en `data/`.
 
@@ -560,7 +558,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
 | logistica/caminos | Reglas 1–5 (red, modos, prioridad de alturas, política del plano), 9, 11, 12 y 15; F2–F5; casos límite; `profundidad_vadeable_max_m`, `altura_pasarela_min_m`, `altura_pasarela_max_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `histeresis_agua_m`, `separacion_nodos_min_m`; requisitos de interfaz | Reglas 3, 4, 10–16 y 22; F2 |
-| mundo/terraformacion | Reglas 1, 2, 7–12; F1–F5; casos límite (solape, acopios, muro con talud, encargo sin cambios); `altura_muro_max_m`, `angulo_talud_max_grados`, `margen_borde_rio_m`; requisitos de interfaz | Reglas 3, 5 y 17–26; F1 |
+| mundo/terraformacion | Reglas 1, 2, 7–12; F1–F5; casos límite (solape, acopios, muro con talud, encargo sin cambios); `altura_muro_max_m`, `angulo_talud_max_grados`; el río como orografía (regla 11); requisitos de interfaz | Reglas 3, 5 y 17–26; F1 |
 | agua/hidrologia | Profundidad del agua, cota de su superficie, cauces y ramblas; `profundidad_visible_min_m` | Reglas 3, 13 y 21; F2; casos límite |
 | interfaz/camara-y-controles | Reglas 10 (punto bajo el cursor, proyección), 14 (selección con herramienta activa), 15–19 (contextos, niveles, condiciones, "volver", asignación, sin reasignación, alternativas); `umbral_arrastre_px` | Reglas 1, 2, 9, 11, 12 y 26; casos límite; requisitos de interfaz |
 | construccion/obras (sin especificación) | Si un plano ha empezado; rechazo de una cancelación | Reglas 6 y 8 |

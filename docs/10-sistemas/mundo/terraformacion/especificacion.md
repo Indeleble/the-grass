@@ -63,35 +63,37 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
 2. **Encargo y lote.** Lo que el jugador confirma es un encargo: un área con la altura objetivo de cada punto. Mientras no se confirma es un plano de la herramienta (`interfaz/herramientas-de-trazado`, regla 1), y la simulación no lo conoce. Lo ejecuta `construccion/obras` con colonos. En el modo de validación (ciclo 7 del mapa de sistemas) se aplica directamente, sin colonos, en el orden de la regla 3. Los encargos que genera la herramienta de terrazas forman un **lote** (regla 10).
 3. **Por tramos** (orden mínimo: revisión del 2026-11-23, primera; elección del usuario, 2026-11-23).
    - El encargo se divide en tramos de `tamano_tramo_m`, que es un múltiplo entero de la celda del terreno. Un tramo sin cambios no se crea. Un tramo con corte y relleno se trata como dos tramos, primero su corte y después su relleno.
-   - Cada tramo terminado cambia la altura de una vez, y hidrología responde en el mismo paso (`agua/hidrologia`, regla 15).
+   - Cada tramo terminado cambia la altura de una vez; hidrología recibe el cambio en ese paso y el agua responde desde el paso hidrológico siguiente (`agua/hidrologia`, regla 15).
    - Obras decide el orden de los tramos (quién y cuándo), dentro de este orden mínimo:
      1. Las plantas de un tramo se retiran antes de que cambie (regla 13).
-     2. Un muro va antes que los tramos cuyas celdas tocan su línea (regla 9). Excepción: si un muro de piedra espera piedra y la tiene un corte de roca de su mismo encargo, lote o grupo de camino, ese corte va antes que el muro (revisión del 2026-11-23, segunda; elección del usuario). Esta excepción manda sobre el punto 4: un corte que da piedra a un muro nunca es tramo de conexión (revisión del 2026-11-23, tercera).
+     2. Un muro va antes que los tramos cuyas celdas tocan su línea (regla 9). Excepción: si un muro de piedra espera piedra y hay un corte de roca pendiente de su mismo encargo, lote o grupo de camino, ese corte va antes que el muro, dé o no toda la piedra que el muro pide (revisión del 2026-11-23, segunda y cuarta; elección del usuario). Esta excepción manda sobre el punto 4: un corte que da piedra a un muro nunca es tramo de conexión, pero si al terminar deja entrar agua cuenta como apertura (punto 4) (revisión del 2026-11-23, tercera y cuarta).
      3. Un tramo de relleno solo empieza con su tierra reservada (regla 4). Mientras el encargo, su lote o su grupo de camino tenga tramos de corte pendientes, obras los ejecuta antes que los de relleno que esperan esa tierra.
      4. **Conexión con el agua** (revisión del 2026-11-23, segunda y tercera; elección del usuario, 2026-11-23).
-        - Un tramo de conexión es un tramo de corte con alguna celda vecina (también en diagonal) de una celda de agua fuera de la huella del encargo. Celdas de agua son, al confirmar, las del mapa estático del agua que entrega `mundo/generacion-del-mapa` (cauce del río, cauces, ramblas, meandros y charcas iniciales); y, durante la obra, también las que tengan agua visible (`profundidad_visible_min_m`, `agua/hidrologia`, regla 6). Un tramo que pasa a ser de conexión ya no deja de serlo. Un tramo de relleno nunca es de conexión.
-        - La conexión es el último de los tramos de corte del encargo, lote o grupo de camino, para que el agua no inunde lo que queda por cavar; si hay varios, van al final por identificador. Los rellenos que esperan su tierra van después: se puede rellenar bajo agua (regla 14).
-        - Desde que termina el primer tramo de conexión, los demás tramos de conexión del mismo encargo, lote o grupo ya no pasan a Bajo agua: el agua que les llega es la que abrió su propia obra (regla 14; elección del usuario, 2026-11-23).
+        - Un tramo de conexión es un tramo de corte con alguna celda vecina (también en diagonal) de una celda de agua fuera de la huella del encargo. Celdas de agua son, al confirmar, las del mapa estático del agua que entrega `mundo/generacion-del-mapa` (cauce del río, ramblas, meandros y charca inicial; su regla 7); y, durante la obra, también las que tengan agua visible (`profundidad_visible_min_m`, `agua/hidrologia`, regla 6). Un tramo que pasa a ser de conexión ya no deja de serlo; si ya estaba en ejecución, termina sin reordenarse. Un tramo de relleno nunca es de conexión.
+        - La conexión es el último de los tramos de corte ejecutables del encargo, lote o grupo de camino, para que el agua no inunde lo que queda por cavar: si los únicos cortes que quedan, además de las conexiones, están Bajo agua (una charca interior que solo la conexión puede vaciar, por ejemplo), la conexión va (revisión del 2026-11-23, cuarta). Si hay varias, van al final por identificador. Los rellenos que esperan su tierra van después: se puede rellenar bajo agua (regla 14).
+        - **Apertura.** Desde que termina el primer tramo del encargo, lote o grupo que deja entrar agua de fuera de su huella (un tramo de conexión, o el corte de roca del punto 2 si toca agua), sus demás tramos de corte ya no pasan a Bajo agua, y los que lo estaban salen de ese estado: el agua que les llega es la que abrió su propia obra (regla 14; elección del usuario, 2026-11-23; ampliada en la revisión del 2026-11-23, cuarta).
    - En el modo de validación, el orden es el mismo, y dentro de cada paso, por identificador de tramo.
 4. **Balance de tierra (pilar 3; elección del usuario, 2026-11-21).**
    - Excavar produce tierra, en metros cúbicos. La tierra de un tramo de corte está disponible al terminar ese tramo.
    - Elevar y rellenar consumen tierra.
    - Dentro de un mismo encargo, de un mismo lote de terraza o del grupo de un mismo camino, la tierra excavada va directamente a sus tramos de relleno (elección del usuario, 2026-11-23). Solo el excedente va al **acopio**.
-   - **Tierra comprometida** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). La tierra de un corte terminado queda comprometida con su encargo, lote o grupo de camino mientras les queden tramos de relleno sin reserva. Al terminar el corte, va al acopio solo lo que pasa de lo que esos tramos piden todavía; el resto espera junto a la obra, y ningún otro encargo puede reservarlo. Cuando ya no quedan tramos de relleno sin reserva (o el encargo se cancela o termina), lo que quede comprometido va al acopio.
+   - **Tierra comprometida** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). La tierra de un corte terminado queda comprometida con su encargo, lote o grupo de camino mientras les queden tramos de relleno sin reserva. Al terminar el corte, queda libre en el acopio solo lo que pasa de lo que esos tramos piden todavía; el resto espera en el acopio con sitio más cercano a la obra, o en uno automático junto a ella (regla 5), reservado para ellos: ocupa capacidad y se ve, pero ningún otro encargo puede reservarlo. Queda libre cuando ya no quedan tramos de relleno sin reserva, cuando el encargo se cancela o termina, o cuando sus tramos de relleno llevan `dias_atasco_aviso` días seguidos parados por una causa que no es un corte pendiente de su encargo, lote o grupo (decisión del usuario, 2026-11-23).
+   - **Piedra comprometida** (revisión del 2026-11-23, cuarta). La piedra de un corte de roca terminado queda comprometida, de la misma forma, con los muros de piedra de su encargo, lote o grupo de camino que aún no tienen su material reservado; solo lo que pasa de lo que piden queda libre.
    - Si falta tierra, el tramo de relleno espera ("esperando tierra") hasta que se le reserve tierra de un acopio o de otra excavación terminada.
    - **Reserva** (revisión del 2026-11-23, segunda y tercera; elección del usuario, 2026-11-23):
      - un tramo de relleno reserva de una vez todo su volumen, o nada; los tramos que esperan se sirven por orden de identificador;
      - puede juntar varias fuentes: primero la tierra comprometida de su encargo, lote o grupo, por identificador del corte; después los acopios, del más cercano al centro del tramo al más lejano, en línea recta, y si empatan por identificador (regla 5);
-     - qué tierra: en cada celda, los últimos `espesor_capa_m` del relleno (o todo, si es menos) piden tierra con suelo y el resto tierra sin suelo; si del tipo pedido no hay bastante, se completa con el otro. Dentro de cada grupo, por identificador de sustrato. Las celdas del tramo se sirven en un orden fijo, el mismo en todas las ejecuciones (→ ADR), así que, si la tierra con suelo no alcanza para todas, siempre la reciben las mismas. Así un dique no entierra la tierra fértil si hay otra.
+     - qué tierra: en cada celda, los últimos `espesor_capa_m` del relleno (o todo, si es menos) piden tierra con suelo y el resto tierra sin suelo; si del tipo pedido no hay bastante, contando todas las fuentes juntas, se completa con el otro. Dentro de cada grupo, por identificador de sustrato. Las celdas del tramo se sirven en un orden fijo, el mismo en todas las ejecuciones (→ ADR), así que, si la tierra con suelo no alcanza para todas, siempre la reciben las mismas. Así un dique no entierra la tierra fértil si hay otra.
    - Ni se crea ni se pierde tierra. El balance es exacto por sustrato y por tierra con suelo o sin él (→ ADR: unidades de volumen sin error acumulado).
    - El coste de llevar la tierra según la distancia no está en la F3: lo pone `logistica/transporte` (elección del usuario, 2026-11-23).
 5. **Acopios** (elección del usuario, 2026-11-23).
    - Un acopio es un montón visible en el suelo que guarda tierra, por sustrato y con suelo o sin él, piedra y la madera de los muros cancelados (regla 12; elección del usuario, 2026-11-23). Es un almacén, no terreno: no cambia el agua ni el agua lo cambia en el MVP.
    - Lo que guarda forma parte de las existencias de la colonia (`produccion/recursos-y-materiales`): la piedra y la madera de un acopio las puede reservar cualquier obra que las use, no solo los muros (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23).
-   - Tiene una capacidad total de `capacidad_acopio_m3`, para todo lo que guarda.
+   - Tiene una capacidad total de `capacidad_acopio_m3`, para todo lo que guarda, también lo comprometido (regla 4).
+   - **Coste y retirada** (decisión del usuario, 2026-11-23). Preparar un acopio cuesta `horas_preparar_acopio` de trabajo: el que coloca el jugador es una pequeña obra, y el automático suma ese trabajo al tramo que lo crea. El jugador puede vaciar un acopio (su contenido libre se lleva, con transporte, a los demás acopios por cercanía, o lo reservan los rellenos) y retirar uno vacío y sin reservas, que deja libre su sitio. Así la tierra que sobra tiene un coste y no se guarda gratis (pilar 3).
    - El jugador lo coloca donde quiera, salvo sobre agua visible, sobre un edificio o un camino, o dentro de la huella de un encargo sin terminar. Un acopio dentro de la huella de un encargo nuevo hace esa parte no construible, como un edificio.
    - El excedente va al acopio con sitio libre más cercano al centro del tramo que lo produce, en línea recta; si empatan, al de menor identificador. Si no cabe entero, se reparte por ese mismo orden. Una reserva se toma por el mismo orden de cercanía al tramo que la necesita y puede juntar varios acopios (regla 4).
-   - Lo que no cabe en ningún acopio va a uno automático nuevo, en el punto libre más cercano al centro del tramo que lo produce que esté fuera de la huella de cualquier encargo sin terminar, de edificios, de caminos y del agua visible. Es la única regla de creación (revisión del 2026-11-23, segunda).
+   - Lo que no cabe en ningún acopio va a uno automático nuevo, en el punto libre más cercano al centro del tramo que lo produce que esté fuera de la huella de cualquier encargo sin terminar, de edificios, de caminos y del agua visible. Es la única regla de creación (revisión del 2026-11-23, segunda); la tierra y la piedra comprometidas la usan igual (regla 4).
    - Un acopio automático que se queda sin contenido y sin reservas pendientes desaparece; uno colocado por el jugador se queda.
 6. **Columna de estratos y suelo** (elección del usuario, 2026-11-21; columna: elección del usuario, 2026-11-23).
    - Cada punto tiene una columna de estratos, de arriba abajo, cada uno con su sustrato, su espesor y si lleva suelo. Al empezar la partida es la que entrega generación (`mundo/generacion-del-mapa`, regla 6): una capa con suelo de `espesor_capa_m` y un fondo sin suelo, que no tiene límite hacia abajo (por ejemplo, limo sobre la grava del antiguo lecho en la llanura). Una capa de roca no lleva suelo (regla 7). Un fondo de tierra sin límite es deliberado: excavarlo solo cuesta trabajo y transporte.
@@ -101,10 +103,10 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - Un relleno de tierra con suelo forma capa fértil solo si la tierra con suelo desde la superficie suma al menos `espesor_capa_m`. Si no llega, la tierra conserva su suelo (vuelve a contar si se completa), pero `mundo/suelo` la trata como sin capa fértil.
 7. **Roca (elección del usuario, 2026-11-21).**
    - Se excava con `factor_trabajo_roca` veces más trabajo. En el MVP no exige herramienta; el requisito de herramienta de cantero entra con `produccion/herramientas` (elección del usuario, 2026-11-21).
-   - Lo que sale es piedra, un recurso, y no tierra. Va al acopio (regla 5), y de ahí se sirven los muros de piedra (elección del usuario, 2026-11-23).
+   - Lo que sale es piedra, un recurso, y no tierra. Va comprometida a los muros de piedra de su encargo, lote o grupo (regla 4) y el resto al acopio (regla 5), de donde se sirven los demás muros de piedra (elección del usuario, 2026-11-23).
    - La piedra no sirve de relleno: sirve para construir, por ejemplo muros.
-   - La roca no tiene fondo: se puede seguir excavando, al coste de la F3 (elección del usuario, 2026-11-23).
-   - La roca se sostiene en vertical. Una pared de roca excavada es una entidad del mundo, como un muro (regla 9), con el material "roca", sin coste de material (elección del usuario, 2026-11-23). Terminada, bloquea como un muro terminado (regla 9).
+   - La roca no tiene fondo: se puede seguir excavando (elección del usuario, 2026-11-23), pero cada metro cúbico cuesta más trabajo cuanto más hondo está bajo la superficie inicial de su celda (F3, `incremento_trabajo_roca_por_m`; decisión del usuario, 2026-11-23). Así la piedra nunca es gratis: la escasez la pone el trabajo, y los afloramientos de generación son el relieve que da la piedra más barata (`mundo/generacion-del-mapa`, regla 4). Rebajar un afloramiento descuenta su volumen, y cuando llega al terreno de alrededor desaparece.
+   - La roca se sostiene en vertical. Una pared de roca excavada es una entidad del mundo, como un muro (regla 9), con el material "roca", sin coste de material (elección del usuario, 2026-11-23). Terminada, bloquea como un muro terminado (regla 9). Solo es entidad la cara de roca que queda a la vista: la roca que atraviesa un corte a media altura y queda bajo un talud de tierra (F4) no lo es (revisión del 2026-11-23, cuarta).
 8. **Taludes.** La tierra sin muro no puede tener más pendiente que `angulo_talud_max_grados` de su sustrato. El encargo añade solo el talud necesario en los bordes, y el plano lo muestra con su coste.
    - **Forma del talud** (revisión del 2026-11-23, primera; elección del usuario, 2026-11-23). El talud sale del borde del encargo con su ángulo hasta encontrar el terreno actual (F4).
      - En un corte, cada estrato que atraviesa lleva su propio ángulo: el perfil se quiebra en cada cambio de estrato, y en la roca es vertical.
@@ -115,12 +117,12 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - **Cuándo se cumple.** La regla 8 se cumple al terminar el encargo. Mientras dura la obra, entre un tramo terminado y uno sin hacer puede haber un escalón vertical (elección del usuario, 2026-11-23). Al cancelar, ese escalón se cierra con un talud (regla 12).
 9. **Muros de contención (elección del usuario, 2026-11-21).**
    - Permiten un desnivel vertical de hasta `altura_muro_max_m` según su material (madera o piedra).
-   - Un muro es una entidad del mundo, no una altura del terreno: tiene su línea, el lado alto, la cota de su base y la de su coronación, su material y su estado. Ocupa en planta un espesor igual a `material_muro_por_m2` de su material, que forma parte de la huella.
+   - Un muro es una entidad del mundo, no una altura del terreno: tiene su línea, el lado alto, su material y su estado. Su línea se divide en segmentos de una celda, cada uno con la cota de su base y la de su coronación, porque en ladera el desnivel varía. En planta ocupa las celdas por las que pasa su línea, sea cual sea su espesor: esas celdas forman parte de la huella, y "tocar" un muro es compartir alguna de ellas (revisión del 2026-11-23, cuarta).
    - Cuestan material por metro cuadrado de cara (`material_muro_por_m2`) y trabajo (`horas_muro_m2`), los dos según el material. Donde el desnivel es 0 no hay muro.
    - **Material** (revisión del 2026-11-23, segunda y tercera; elección del usuario, 2026-11-23). Un tramo de muro reserva su material como un relleno reserva su tierra (regla 4): todo o nada, y si no lo hay espera ("esperando material"). Puede juntar varias fuentes, por este orden: la piedra de un corte de roca de su mismo encargo, lote o grupo de camino, que le llega directamente (regla 3, punto 2); los acopios, por cercanía (regla 5), para gastar primero lo recuperado; y el resto de las existencias de la colonia, que define `produccion/recursos-y-materiales` y lleva `logistica/transporte`.
    - Se construyen antes que los tramos que tocan su línea (regla 3). Es una simplificación de orden: en un corte, el muro se da por hecho antes de cavar a su lado.
    - Si el desnivel de un borde supera `altura_muro_max_m` del material, el muro se hace de la altura máxima y el resto lleva talud encima, con su coste y su huella (F5). En un corte, ese talud sube desde la coronación hacia el terreno de fuera y forma parte de la huella. En un relleno, el lado alto es el propio encargo: el talud queda dentro del área y se descuenta de lo que queda nivelado, como contra un camino (regla 8; el plano lo muestra como "ajustada"). Ahí no hay terreno que encontrar: el talud sube desde la coronación hasta la altura objetivo con el menor ángulo de tierra (F5). Si no cabe dentro del área o pasaría de `ancho_talud_max_m`, esa parte no es construible (revisión del 2026-11-23, tercera).
-   - **Terminados** (elección del usuario, 2026-11-23). Un muro terminado, y una pared de roca, bloquean como un edificio: un encargo cuya huella los toca (comparte alguna celda con el espesor del muro o con la pared) no es construible (regla 11). No cuentan los tramos de su propio encargo o lote, que se construyen contra ellos, ni los encargos del mismo camino, ni, dentro de un nodo, los de un camino que comparte ese nodo (`logistica/caminos`, regla 6). En el MVP no se demuelen.
+   - **Terminados** (elección del usuario, 2026-11-23). Un muro terminado, y una pared de roca, bloquean como un edificio: un encargo cuya huella los toca (comparte alguna celda con el muro o con la pared) no es construible (regla 11). No cuentan los tramos de su propio encargo o lote, que se construyen contra ellos, ni los encargos del mismo camino, ni, dentro de un nodo, los de un camino que comparte ese nodo (`logistica/caminos`, regla 6). En el MVP no se demuelen.
    - En el MVP no se deterioran.
 10. **Las terrazas no son una entidad (elección del usuario, 2026-11-21).** La herramienta de terrazas solo crea encargos normales de allanar, elevar y muro. Los crea como un **lote** (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22):
     - entre sus encargos no cuenta el solape;
@@ -137,8 +139,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
       - la terraformación que encarga un camino nunca lo borra;
       - con la opción **"respetar caminos"** (que la herramienta activa siempre al abrirse: `interfaz/herramientas-de-trazado`, regla 22), el camino, también si está en obra, es un borde duro: el encargo no cambia el terreno bajo el camino, y los taludes, muros y rampas quedan del lado del encargo. Si el camino atraviesa el área, la obra se hace a los dos lados, cada uno con su talud o muro contra el camino, y solo queda excluida la franja del camino (elección del usuario, 2026-11-22). Contra un camino en obra, el talud se calcula con la rasante prevista del camino, y la huella del encargo del camino no cuenta como solape: en las celdas que comparten, fuera de la franja, manda este encargo (`logistica/caminos`, regla 12);
       - sin ella, la huella del encargo de un camino en obra tampoco cuenta como solape, y en las celdas que comparten manda este encargo; el encargo borra solo la parte del camino que pisa su huella (regla 8), al terminar el tramo que la pisa, y el camino se parte (`logistica/caminos`, regla 12; revisión de caminos, 2026-11-23, cuarta). Lo que el camino borrado tenía se pierde en el MVP (`logistica/caminos`, regla 12; elección del usuario, 2026-11-23).
-    - No se toca el terreno a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, medidos en línea recta en planta. Se comprueba con la huella (regla 8): a `margen_borde_rio_m` exactos se permite.
-    - Fuera de ese margen, rellenar sobre el cauce del río está permitido, aunque haga de dique y el agua se embalse: lo decide el jugador, como en `logistica/caminos` (regla 9). El plano lo avisa como dique cuando el relleno cruza el cauce del río, una rambla, un meandro o una zanja del jugador (`interfaz/herramientas-de-trazado`, regla 3; revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23).
+    - **El río es orografía** (decisión del usuario, 2026-11-23, cuarta revisión; sustituye la de la tercera). Ni el río ni ninguna de sus partes están protegidos: su cauce, sus orillas, su entrada y su salida son terreno como cualquier otro. Cortarlos, excavarlos o rellenarlos está permitido, aunque haga de dique, embalse el agua o la deje sin salida: lo decide el jugador, como en `logistica/caminos` (regla 9). El plano avisa como dique cuando el relleno cruza el cauce del río, una rambla, un meandro o una zanja del jugador (`interfaz/herramientas-de-trazado`, regla 3; revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23).
     - No hay límite de profundidad ni de altura respecto al terreno original: solo limitan el trabajo y la tierra disponible (elección del usuario, 2026-11-21).
 12. **Permanencia y cancelación.** Lo terminado no se deshace. Para volver atrás hay que hacer otro encargo, con su coste.
     - Cancelar un encargo que no ha empezado (`interfaz/herramientas-de-trazado`, regla 6) no deja nada.
@@ -146,30 +147,30 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
       - los tramos terminados se quedan;
       - los pendientes se cancelan; el trabajo de un tramo en ejecución se pierde y su altura no cambia;
       - lo reservado que aún no ha salido de su origen vuelve a él, sin moverse: a su acopio, o a la tierra comprometida de su encargo (regla 4), que luego va al acopio. Lo que ya va en camino, también el material de un tramo de muro en ejecución, termina en el acopio más cercano al punto donde esté (regla 5) (revisión del 2026-11-23, tercera);
-      - **Muro sin lados** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Un muro terminado sin ningún tramo terminado a sus lados se retira y su material va al acopio, porque no sostiene nada. Es la única excepción a "lo terminado no se deshace". Un muro con algún lado hecho se queda;
+      - **Muro sin lados** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Un tramo de muro terminado sin ningún tramo terminado a sus lados se retira y su material va al acopio, porque no sostiene nada. Es la única excepción a "lo terminado no se deshace". Un tramo de muro con algún lado hecho se queda;
       - cada borde vertical entre lo hecho y lo no hecho se cierra con un talud de cierre automático, con su trabajo (elección del usuario, 2026-11-23). Los tramos de cierre son tramos del encargo, con sus estados.
-        - Los cierres se calculan después de devolver lo reservado, por orden de identificador de borde.
-        - Un borde con muro terminado, o cuyo lado alto es roca, no necesita cierre.
+        - Los cierres se calculan después de devolver lo reservado: primero los que cortan, que entregan su tierra al acopio, y después los que rellenan, cada grupo por orden de identificador de borde (revisión del 2026-11-23, cuarta). Sus tramos siguen el orden mínimo de la regla 3.
+        - Un borde con muro terminado, o cuya cara expuesta es toda de roca, no necesita cierre; si encima de la roca hay tierra, el cierre solo hace el talud de esa tierra.
         - El cierre corta el lado alto si no es un tramo terminado (un corte que quedó a medias, por ejemplo). La tierra que produce va al acopio.
         - Si el lado alto es un tramo terminado (un relleno hecho) o un tramo de camino construido o en obra, no se recorta: el cierre rellena el lado bajo (`logistica/caminos`, regla 12; revisión de caminos, 2026-11-23). Reserva toda su tierra al encargarse (regla 4) y nunca espera tierra.
       - **Escalón abierto** (revisión del 2026-11-23, segunda y tercera; elección del usuario, 2026-11-23). Un cierre que no se puede hacer no se encarga, y ese borde queda como escalón abierto:
-        - cuando el lado que habría que cortar está bajo agua (regla 14) o es cauce del río;
+        - cuando el lado que habría que cortar está bajo agua (regla 14);
         - cuando habría que rellenar y no hay tierra que reservar entera;
         - cuando los dos lados son caminos;
         - cuando el talud de cierre no aterriza (regla 8 y F4);
-        - cuando el talud pisaría un edificio, un camino, un muro, una pared de roca, un acopio, la huella de otro encargo que no sea de su lote ni de su grupo de camino, o el margen del río (regla 11).
+        - cuando el talud pisaría un edificio, un camino, un muro, una pared de roca, un acopio, o la huella de otro encargo que no sea de su lote ni de su grupo de camino (regla 11).
 
         Si un tramo de cierre ya encargado queda bajo agua, se abandona y su borde queda igual. Así Cerrando siempre termina.
-      - Un escalón abierto es un objeto del mundo: se puede consultar y dice su causa y su borde. Lleva su marca en el mundo y se avisa al quedar abierto (regla 15). Deja de existir, con su marca y su aviso, cuando un encargo posterior deja ese borde sin desnivel vertical o lo cubre con un muro (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23).
+      - Un escalón abierto es un objeto del mundo: se puede consultar y dice su causa y su borde. Lleva su marca en el mundo y se avisa al quedar abierto (regla 15). Deja de existir, con su marca y su aviso, cuando un encargo posterior deja ese borde sin desnivel vertical o lo cubre con un muro (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Un borde está sin desnivel vertical cuando su pendiente no pasa del menor `angulo_talud_max_grados` de tierra. Si otra obra cubre solo parte del borde, el escalón se parte y sigue en el resto. La consulta da la causa vigente, recalculada en ese momento, sin cambiar el estado (revisión del 2026-11-23, cuarta).
       - Mientras dura Cerrando, la huella del encargo es la de sus tramos terminados más la de sus cierres.
       - Si el encargo se cancela por una edición de su camino, los bordes que cubre el encargo nuevo no se cierran: lo nuevo los absorbe (`logistica/caminos`, regla 11). Si después se cancela el encargo nuevo, esos bordes se cierran con los suyos, por esta misma regla.
     - Cancelar un encargo de un lote cancela el lote entero: cada encargo se cancela según lo anterior.
 13. **Plantas en la huella (elección del usuario, 2026-11-21).** Las plantas de la huella se retiran antes de que cambie su tramo y dejan el producto que defina `ecologia/vegetacion`, leña o biomasa (pilar 3). Retirarlas cuesta `horas_retirar_planta` por planta (F3). El plano avisa de cuántas hay.
 14. **Agua sobre un tramo** (revisión del 2026-11-23, primera; elección del usuario, 2026-11-23).
-    - Un tramo de corte está **bajo agua** cuando alguna de sus celdas con corte pendiente tiene una lámina de al menos `profundidad_visible_min_m` + `histeresis_bajo_agua_m`, y deja de estarlo cuando todas esas celdas bajan de `profundidad_visible_min_m`, estrictamente (`agua/hidrologia`, regla 6). Las celdas del tramo que no se cortan no cuentan: el tramo de conexión (regla 3) que llega hasta la orilla no queda bajo agua por el agua de al lado (revisión del 2026-11-23, segunda). Tampoco pasa a Bajo agua un tramo de conexión cuando ya terminó otra conexión de su encargo, lote o grupo (regla 3, punto 4). La histéresis evita que el estado parpadee.
+    - Un tramo de corte está **bajo agua** cuando alguna de sus celdas con corte pendiente tiene una lámina de al menos `profundidad_visible_min_m` + `histeresis_bajo_agua_m`, y deja de estarlo cuando todas esas celdas bajan de `profundidad_visible_min_m`, estrictamente (`agua/hidrologia`, regla 6). Las celdas del tramo que no se cortan no cuentan: el tramo de conexión (regla 3) que llega hasta el agua no queda bajo agua por el agua de al lado (revisión del 2026-11-23, segunda). Tampoco pasa a Bajo agua, y sale de él, un tramo de corte cuyo encargo, lote o grupo ya tiene la apertura (regla 3, punto 4). La histéresis evita que el estado parpadee. Se lee la lámina de cada celda en cada paso, no el estado diario de hidrología, y cualquier agua cuenta: también una crecida que cubre celdas con corte pendiente.
     - Bajo agua no se excava. Rellenar, elevar y levantar muros sí se puede: así se levanta un dique en una charca.
     - El cauce no es agua permanente: se puede excavar cuando se seca. Desviar el agua antes de cavar es cosa de otro encargo.
-    - El río no se corta: cortar celdas del cauce del río que traza `mundo/generacion-del-mapa` en su mapa estático del agua no es construible, lleve agua o no ese día. Su orilla son las celdas vecinas de ese cauce que quedan fuera de él, así que no se mueve con el caudal. Una conexión con el río llega hasta su orilla (elección del usuario, 2026-11-23; revisión del 2026-11-23, tercera).
+    - El cauce del río es terreno como cualquier otro (regla 11): un tramo que lo corta espera Bajo agua mientras lleve agua visible, como en cualquier cauce, y no hay orilla fija (decisión del usuario, 2026-11-23, cuarta revisión).
 15. **Estados críticos** (principio transversal; elección del usuario, 2026-11-23). Un tramo bajo agua, uno esperando tierra y uno esperando material paran ese tramo y los que dependen de él. Se ven en el mundo, sobre el tramo, con un icono y un patrón propio de cada estado, no solo en la ficha; también un encargo en Cerrando, un encargo bloqueado (estados) y un escalón abierto (regla 12).
     - Si un tramo sigue en uno de esos estados más de `dias_atasco_aviso` días seguidos, se avisa a la colonia (`interfaz/avisos`). Un tramo que espera tierra no cuenta esos días mientras su encargo, lote o grupo de camino tenga cortes pendientes que puedan dársela: esa espera es la normal del orden de la regla 3 (revisión del 2026-11-23, tercera).
     - Si no hay tierra o material libre que alcance en ningún acopio, en las existencias ni en ningún corte pendiente que pueda llegar, se avisa en el acto, sin esperar los días.
@@ -189,7 +190,10 @@ El plano sin confirmar es de la herramienta (`interfaz/herramientas-de-trazado`,
 | Confirmado sin empezar | Empezado | Primer efecto irreversible: una planta retirada, material gastado, tierra movida o un tramo terminado (lo decide obras; `interfaz/herramientas-de-trazado`, regla 6) |
 | Confirmado sin empezar | Terminado | No cambia nada (encargo nulo, solo de un mod o del modo de validación) |
 | Confirmado sin empezar | Cancelado | Se cancela: no deja nada |
-| Confirmado sin empezar | Lo que decida obras, como **bloqueado** | Deja de ser construible antes de empezar. Edificios, acopios y otros encargos no pueden entrar en su huella (regla 11), así que solo pasa por causas de otros sistemas (el resto de un camino partido: `logistica/caminos`, regla 12) o de un mod. Mientras siga así, lleva su marca y se avisa (regla 15); se vuelve a validar cuando termina o se cancela la obra que lo impide, y se puede cancelar desde su ficha |
+| Confirmado sin empezar o Empezado | **Bloqueado** | Deja de ser construible. Edificios, acopios y otros encargos no pueden entrar en su huella (regla 11), así que solo pasa por causas de otros sistemas (el resto de un camino partido, que puede estar en obra: `logistica/caminos`, regla 12) o de un mod. Mientras siga así, lleva su marca y se avisa (regla 15) |
+| Bloqueado | El estado del que venía | Termina o se cancela la obra que lo impedía y vuelve a ser construible |
+| Bloqueado | Cancelado | Se cancela desde su ficha sin haber empezado: no deja nada |
+| Bloqueado | Cerrando | Se cancela desde su ficha habiendo empezado: como Empezado → Cerrando (regla 12) |
 | Empezado | Terminado | Todos sus tramos están terminados |
 | Empezado | Cerrando | Se cancela: los tramos sin terminar se cancelan, se retiran los muros sin lados y se encargan los taludes de cierre que se pueden hacer (regla 12) |
 | Cerrando | Cancelado | Sus tramos de cierre están terminados o abandonados; los bordes sin cierre quedan como escalón abierto |
@@ -211,15 +215,18 @@ Un encargo Terminado no cambia de estado aunque se cancele su lote. **Lote:** Em
 | Cualquiera menos Terminado | Cancelado | Se cancela su encargo: lo reservado vuelve a su origen o va al acopio (regla 12) |
 | Bajo agua (tramo de cierre) | Cancelado | Se abandona: su borde queda como escalón abierto (regla 12) |
 
+**Muro:** cada tramo de muro sigue la tabla de tramos; terminado, es una entidad del mundo que solo se retira si se queda sin lados al cancelar su encargo (regla 12).
+
 ### Interacción con otros sistemas
 
 | Sistema | Entra a terraformación | Sale de terraformación | Dueño |
 |---|---|---|---|
-| mundo/generacion-del-mapa | Altura y columna de estratos iniciales; mapa estático del agua (cauce del río, cauces, ramblas, meandros y charcas iniciales) y puntos de entrada y salida del río | — | Generación |
+| mundo/generacion-del-mapa | Altura y columna de estratos iniciales; mapa estático del agua (cauce del río, ramblas, meandros y charca inicial); afloramientos y su volumen | Afloramientos rebajados (descuenta su volumen) | Generación |
 | construccion/obras | Avance de los tramos (trabajo y colonos); si un encargo ha empezado | Encargos, lotes, tramos y su orden mínimo | Terraformación: qué cambia y el orden mínimo. Obras: quién y cuándo |
 | agua/hidrologia | Lámina de agua por celda (tramos bajo agua) | Cambios de altura | Terraformación: el cambio. Hidrología: la respuesta |
 | mundo/suelo | Propiedades del suelo que viajan con la tierra | Estratos con suelo y su espesor | Suelo |
-| produccion/recursos-y-materiales | Existencias de madera y piedra de la colonia | Tierra y piedra producidas; tierra, madera y piedra consumidas; lo guardado en acopios, que cuenta en las existencias | Recursos (definición) || logistica/transporte | Tierra, piedra y material entregados; coste de llevarlos | Pedidos entre tramos, acopios y muros | Transporte |
+| produccion/recursos-y-materiales | Existencias de madera y piedra de la colonia | Tierra y piedra producidas; tierra, madera y piedra consumidas; lo guardado en acopios, que cuenta en las existencias | Recursos (definición) |
+| logistica/transporte | Tierra, piedra y material entregados; coste de llevarlos | Pedidos entre tramos, acopios y muros | Transporte |
 | ecologia/vegetacion | Producto de las plantas retiradas | Plantas retiradas de la huella | Vegetación |
 | logistica/caminos, construccion/edificios | Dónde hay edificios y caminos | Tramos que borran caminos; huellas de encargos sin terminar, donde no se coloca un edificio (regla 11) | Ellos |
 | interfaz/herramientas-de-trazado | Dibujo del jugador | Validación, plano, coste, balance y estados | Interfaz (base de trazado) |
@@ -271,13 +278,15 @@ El total `Σ excedente[s]` dice si sobra o falta tierra. El reparto por tipo sal
 
 La fórmula se define como:
 
-`trabajo = V_corte_tierra × horas_excavar_m3 + V_corte_roca × horas_excavar_m3 × factor_trabajo_roca + V_relleno × horas_rellenar_m3 + A_muro × horas_muro_m2[material] + n_plantas × horas_retirar_planta`
+`trabajo = V_corte_tierra × horas_excavar_m3 + Σ_roca (1 + incremento_trabajo_roca_por_m × p) × dV × horas_excavar_m3 × factor_trabajo_roca + V_relleno × horas_rellenar_m3 + A_muro × horas_muro_m2[material] + n_plantas × horas_retirar_planta`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | horas_excavar_m3 | float | 0,5–8 | h/m³ | data/ | Trabajo por metro cúbico excavado en tierra |
-| factor_trabajo_roca | float | 2–20 | — | data/ | Cuántas veces cuesta más la roca |
+| factor_trabajo_roca | float | 2–20 | — | data/ | Cuántas veces cuesta más la roca en la superficie |
+| incremento_trabajo_roca_por_m | float | 0–1 | 1/m | data/ | Cuánto sube el trabajo de la roca por cada metro de profundidad (regla 7) |
+| p, dV | float | ≥ 0 | m, m³ | calculado | Profundidad de cada parte del corte en roca bajo la superficie inicial de su celda, y su volumen; la suma recorre todo `V_corte_roca` |
 | horas_rellenar_m3 | float | 0,2–4 | h/m³ | data/ | Trabajo por metro cúbico rellenado |
 | horas_muro_m2[material] | float | 1–20 | h/m² | data/ | Trabajo por metro cuadrado de muro, según el material |
 | A_muro | float | ≥ 0 | m² | calculado | Superficie de cara de muro del tramo |
@@ -285,7 +294,7 @@ La fórmula se define como:
 | n_plantas | int | ≥ 0 | — | calculado | Plantas en la huella del tramo |
 
 **Rango de salida:** ≥ 0 horas de trabajo de un colono. No incluye llevar la tierra (regla 4: lo cobra transporte). Lo que cambie el rendimiento de cada colono (habilidad, herramientas) es de `colonos/trabajo` y `construccion/obras`, no de aquí.
-**Ejemplos:** la zanja de F1 (207 m³ en tierra, 2 h/m³) cuesta unas 414 horas, unos 52 días-colono de 8 horas. Un tramo con 10 m³ de tierra, 5 m³ de roca, 20 m³ de relleno y 8 m² de muro de madera cuesta 20 + 60 + 20 + 16 = 116 h.
+**Ejemplos:** la zanja de F1 (207 m³ en tierra, 2 h/m³) cuesta unas 414 horas, unos 52 días-colono de 8 horas. Un tramo con 10 m³ de tierra, 5 m³ de roca en la superficie, 20 m³ de relleno y 8 m² de muro de madera cuesta 20 + 60 + 20 + 16 = 116 h. Un metro cúbico de roca a 10 m de hondo, con `incremento_trabajo_roca_por_m` 0,1, cuesta 2 × 6 × 2 = 24 h.
 
 ### F4. Talud sin muro
 
@@ -308,7 +317,7 @@ Casos:
 - **Relleno con muro** (el talud que va encima de un muro en un relleno, regla 9): está dentro del área y no busca el terreno; su ancho es `(Δh − h_muro) / tan(θ_min)`, con θ_min el menor ángulo de tierra (F5).
 
 **Rango de salida:** de 0 (roca, o Δh = 0) a `ancho_talud_max_m`; sin solución cuando el terreno es tan empinado como el talud o más, o cuando el ancho pasaría del máximo (no construible sin muro). El mínimo de 10° en `data/` evita los anchos desmesurados en llano.
-**Ejemplos:** 2 m de desnivel en limo a 25° dan 4,29 m de talud en llano; en un relleno sobre una ladera que baja a 20°, 19,5 m; sobre una que sube a 20°, 2,41 m. Sobre una ladera que baja a 30°, no aterriza; sobre una que baja a 24,99°, el ancho pasaría de 9000 m y tampoco aterriza. Con `ancho_talud_max_m` = 50, ese relleno aterriza si la ladera baja 23,08° (49,77 m) y no si baja 23,09° (50,03 m); el límite está en unos 23,089°.
+**Ejemplos:** 2 m de desnivel en limo a 25° dan 4,29 m de talud en llano; en un relleno sobre una ladera que baja a 20°, 19,5 m; sobre una que sube a 20°, 2,41 m. Sobre una ladera que baja a 30°, no aterriza; sobre una que baja a 24,99°, el ancho pasaría de 9000 m y tampoco aterriza. Con `ancho_talud_max_m` = 50, ese relleno aterriza si la ladera baja 23,08° (49,77 m) y no si baja 23,09° (50,03 m); el límite está en unos 23,089° para ese desnivel de 2 m. Como el ancho crece con Δh, el desnivel máximo que aterriza es `ancho_talud_max_m` × (tan θ − tan θ_terreno): sobre una ladera que baja 20° (la pendiente natural máxima de generación), unos 5,1 m.
 Un corte de 3 m (1 m de limo a 25° sobre grava a 35°) en una ladera que sube 20°: 2 / (0,7002 − 0,3640) = 5,95 m en la grava más 1 / (0,4663 − 0,3640) = 9,77 m en el limo, 15,72 m en total. En llano, con 1 m de limo, 1 m de roca y 1 m de grava de arriba abajo: 1,43 m en la grava, 0 en la roca (una pared de roca de 1 m a media altura) y 2,14 m en el limo, 3,57 m en total.
 
 ### F5. Muro
@@ -323,7 +332,7 @@ La fórmula se define como:
 | Δh_borde | float | ≥ 0 | m | calculado | Desnivel del borde |
 | h_muro | float | ≥ 0 | m | calculado | Altura del muro |
 | altura_muro_max_m[material] | float | 0,5–5 | m | data/ | Altura máxima por material (madera, piedra) |
-| material_muro_por_m2[material] | float | 0,05–1 | m³/m² | data/ | Material por metro cuadrado de cara; es también su espesor en planta (regla 9) |
+| material_muro_por_m2[material] | float | 0,05–1 | m³/m² | data/ | Material por metro cuadrado de cara |
 | A_muro | float | ≥ 0 | m² | calculado | Suma a lo largo de la línea de longitud × h_muro en cada punto (en ladera, el desnivel varía) |
 
 **Rango de salida:** si `Δh_borde − h_muro` > 0, ese resto lleva talud encima, medido desde la coronación, y el plano lo muestra como un ajuste ("ajustada" en `interfaz/herramientas-de-trazado`, regla 3).
@@ -331,17 +340,17 @@ La fórmula se define como:
 - En un relleno queda dentro del área (regla 9), con ancho `(Δh_borde − h_muro) / tan(θ_min)`; si no cabe en el área o pasa de `ancho_talud_max_m`, esa parte no es construible.
 
 Donde `Δh_borde` = 0 no hay muro.
-**Ejemplos:** 30 m de muro de piedra de 1,5 m dan 45 m²; con 0,5 m³/m², son 22,5 m³ de piedra. Con 4 m de desnivel en piedra (máximo 3 m), el muro mide 3 m y encima va 1 m de talud: 2,14 m de ancho en limo. Un relleno de 20 m con muro de piedra de 3 m pide 17 / tan 25° = 36,46 m de talud dentro del área: en un área de menos de 36,46 m de fondo, esa parte no es construible.
+**Ejemplos:** 30 m de muro de piedra de 1,5 m dan 45 m²; con 0,5 m³/m², son 22,5 m³ de piedra. Con 4 m de desnivel en piedra (máximo 3 m), el muro mide 3 m y encima va 1 m de talud: 2,14 m de ancho en limo. Un relleno de 20 m de desnivel con muro de piedra de 3 m pide 17 / tan 25° = 36,46 m de talud dentro del área: en un área de menos de 36,46 m de fondo, esa parte no es construible.
 
 ## Casos límite
 
 - **Si dos encargos se solapan** (sus huellas, regla 8): el segundo no es construible, salvo entre los encargos de un mismo lote de terraza (regla 10) o los de un mismo camino, que forman un grupo: comparten el balance de tierra como un lote, pero se cancelan por tramo (`logistica/caminos`, regla 6; elección del usuario, 2026-11-23). Tampoco solapan, en las celdas de un nodo, los encargos de dos caminos que lo comparten (`logistica/caminos`, regla 6). Hay que cancelar el que está en curso o esperar a que termine (elección del usuario, 2026-11-21). Huellas que se tocan sin compartir ninguna celda no se solapan. Un encargo en Cerrando solapa con su huella reducida (regla 12).
 - **Si un encargo no cambia nada** (altura objetivo igual a la actual): trabajo 0, y se da por terminado al confirmarlo. La herramienta no deja confirmarlo (`interfaz/herramientas-de-trazado`, regla 5); este caso queda para encargos de un mod o del modo de validación.
-- **Si un tramo de corte está en un cauce que no es el del río:** espera bajo agua mientras el cauce lleve agua visible, y se excava cuando se seca (regla 14). El plano avisa de los tramos que están bajo el agua.
+- **Si un tramo de corte está en un cauce (también el del río):** espera bajo agua mientras el cauce lleve agua visible, y se excava cuando se seca (regla 14). El plano avisa de los tramos que están bajo el agua.
 - **Si un tramo deja una depresión sin salida:** se convierte en charca por las reglas de `agua/hidrologia`.
-- **Si una excavación conecta con agua que ya existe:** el tramo que abre la conexión es el último de los cortes (regla 3), y el agua entra al terminarlo, no antes. Los rellenos que esperan su tierra van después, aunque queden bajo agua. Una conexión con el río llega hasta su orilla (regla 14). Con varias conexiones (un canal entre el río y una charca, por ejemplo), al terminar la primera las demás ya no pasan a Bajo agua y se excavan con el agua que entró (regla 3, punto 4).
+- **Si una excavación conecta con agua que ya existe:** el tramo que abre la conexión es el último de los cortes (regla 3), y el agua entra al terminarlo, no antes. Los rellenos que esperan su tierra van después, aunque queden bajo agua. Con varias conexiones (un canal entre el río y una charca, por ejemplo), al terminar la primera el resto de cortes ya no pasa a Bajo agua y se excava con el agua que entró (regla 3, punto 4).
 - **Si una charca que no se seca queda dentro del área de un corte:** sus tramos esperan bajo agua, con su marca y el aviso de la regla 15, hasta que se seque o el jugador cancele; desviar el agua es cosa de otro encargo (regla 14).
-- **Si un muro de piedra espera la piedra de un corte de su encargo:** ese corte va antes que el muro (regla 3, punto 2), aunque toque agua: nunca es tramo de conexión. Si la piedra no alcanza ni con los acopios y las existencias, el muro queda "esperando material" (reglas 9 y 15).
+- **Si un muro de piedra espera la piedra de un corte de su encargo:** ese corte va antes que el muro (regla 3, punto 2), aunque toque agua y aunque no dé toda la piedra: nunca es tramo de conexión, y si abre agua cuenta como apertura (regla 3, punto 4). Su piedra queda comprometida con el muro (regla 4). Si la piedra no alcanza ni con los acopios y las existencias, el muro queda "esperando material" (reglas 9 y 15).
 - **Si la huella de un encargo toca un muro terminado o una pared de roca ajenos:** no es construible (regla 9).
 - **Si el jugador no ha colocado ningún acopio:** se crea uno automático (regla 5).
 - **Si un acopio se llena:** lo que no cabe va al siguiente más cercano y, si no hay sitio en ninguno, a uno automático nuevo (regla 5).
@@ -352,8 +361,10 @@ Donde `Δh_borde` = 0 no hay muro.
 - **Si se cancela una terraza después de levantar sus muros y antes de cavar o rellenar a su lado:** esos muros se retiran y su material va al acopio (regla 12, muro sin lados).
 - **Si se quiere colocar un edificio en la huella de un encargo sin terminar:** no se puede (regla 11).
 - **Si se cancela un encargo a medias:** los bordes verticales se cierran con talud, cortando el lado alto sin terminar o rellenando el lado bajo (regla 12).
-- **Si un cierre no se puede hacer** (bajo agua o en el cauce del río, sin tierra, entre dos caminos, con un talud que no aterriza o sobre algo que no se puede pisar, también un acopio): el borde queda como escalón abierto, con su marca y su aviso, y el encargo termina de cancelarse (regla 12). El escalón se puede consultar y desaparece cuando otra obra deja el borde sin desnivel vertical.
-- **Si el encargo toca el margen de la entrada o la salida del río:** no es construible (regla 11).
+- **Si un cierre no se puede hacer** (bajo agua, sin tierra, entre dos caminos, con un talud que no aterriza o sobre algo que no se puede pisar, también un acopio): el borde queda como escalón abierto, con su marca y su aviso, y el encargo termina de cancelarse (regla 12). El escalón se puede consultar y desaparece cuando otra obra deja el borde sin desnivel vertical.
+- **Si un encargo cierra la entrada o la salida del río:** es construible; el agua se embalsa donde la orografía la deje (regla 11; `agua/hidrologia`, regla 13).
+- **Si se excava roca muy honda:** se puede, pero cada metro cúbico cuesta más (regla 7, F3).
+- **Si una tierra comprometida se queda parada:** queda libre tras `dias_atasco_aviso` días de su relleno parado por una causa ajena (regla 4).
 - **Si hay colonos sobre un tramo cuando cambia su altura:** se recolocan encima del terreno nuevo. Cómo, lo decide quien los mueve.
 - **Si un encargo se queda sin tierra y no hay de dónde traerla:** sus tramos de relleno siguen en "esperando tierra" hasta que la haya, con su marca en el mundo y el aviso de la regla 15. Nada se rellena con tierra inventada.
 - **Si el agua sube sobre un tramo de relleno:** sigue (regla 14).
@@ -364,7 +375,7 @@ Donde `Δh_borde` = 0 no hay muro.
 
 | Sistema | Tipo | Interfaz | Mientras no tenga especificación |
 |---|---|---|---|
-| mundo/generacion-del-mapa (borrador) | Fuerte | Altura y columna de estratos iniciales; mapa estático del agua y puntos de entrada y salida del río | — |
+| mundo/generacion-del-mapa (borrador) | Fuerte | Altura y columna de estratos iniciales; mapa estático del agua; afloramientos | — |
 | agua/hidrologia (borrador) | Fuerte | Cambios de altura → respuesta; lámina de agua → tramos bajo agua | — |
 | construccion/obras | Fuerte | Ejecuta los tramos dentro del orden mínimo | Modo de validación: aplica directamente, en el orden mínimo (ciclo 7 del mapa de sistemas) |
 | produccion/recursos-y-materiales | Fuerte | Tierra, piedra y madera; existencias de la colonia | Provisional: IDs `tierra`, `piedra` y `madera` en `data/`; en validación, las existencias son las que fija el escenario |
@@ -387,14 +398,15 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 | `horas_excavar_m3` | 2 | 0,5–8 | Terraformar es inviable | Deja de ser "lenta y costosa" | F3 |
 | `horas_rellenar_m3` | 1 | 0,2–4 | Rellenar cuesta más que excavar | — | F3 |
 | `factor_trabajo_roca` | 6 | 2–20 | La roca es intocable | Da igual excavar roca o tierra | F3, regla 7 |
+| `incremento_trabajo_roca_por_m` | 0,1 | 0–1 | Las canteras hondas son inviables | Piedra sin límite al mismo precio (contra D4 de generación) | F3, regla 7 |
 | `horas_muro_m2` (madera / piedra) | 2 / 4 | 1–20 | Nadie hace terrazas | Muros gratis | F3 |
 | `horas_retirar_planta` | 1 | 0,1–8 | Nadie terraforma en el bosque | Tala gratis con cualquier encargo | F3, regla 13 |
-| `angulo_talud_max_grados` (grava / arena / limo / arcilla / roca) | 35 / 30 / 25 / 40 / 90 | 10–89 en tierra; 90 solo en roca | Paredes de tierra irreales | Taludes enormes | F4, regla 8 |
+| `angulo_talud_max_grados` (grava / arena / limo / arcilla / roca) | 35 / 30 / 25 / 40 / 90 | En tierra, más que `pendiente_natural_max_grados` de generación (su V6) y hasta 89; 90 solo en roca | Paredes de tierra irreales | Taludes enormes | F4, regla 8 |
 | `ancho_talud_max_m` | 50 | 10–200 | Huellas enormes en ladera | Laderas suaves que piden muro | F4, regla 8 |
 | `altura_muro_max_m` (madera / piedra) | 1,5 / 3 | 0,5–5 | Muros irreales | Terrazas imposibles en ladera | F5 |
 | `material_muro_por_m2` (madera / piedra), en m³ | 0,1 / 0,5 | 0,05–1 | Muros carísimos y gruesos | Muros casi gratis | F5, regla 9 |
-| `margen_borde_rio_m` | 50 | 20–200 | Mucho terreno intocable | Se puede bloquear la entrada del río | Regla 11 |
 | `capacidad_acopio_m3` | 2000 | 200–20000 | Montones enormes | Acopios por todas partes | Regla 5 |
+| `horas_preparar_acopio` | 8 | 0–100 | Nadie coloca acopios | Acopios gratis | Regla 5, F3 |
 | `histeresis_bajo_agua_m` | 0,02 | 0,01–0,1 | Tramos que siguen parados con poca agua | Tramos que parpadean | Regla 14 |
 | `dias_atasco_aviso` | 5 | 1–30 | El jugador se entera tarde | Avisos por esperas normales | Regla 15 |
 
@@ -409,7 +421,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
   - un encargo en Cerrando, un encargo bloqueado y un escalón abierto llevan también su marca propia (reglas 12 y 15).
 - **Estratos a la vista:** en una zanja que pasa la capa se ve aparecer la grava del fondo, y la roca cortada se ve como roca.
 - **Muros y paredes de roca:** se distinguen por material (madera, piedra, roca) con forma o textura propia, no solo con color.
-- **Lo que necesita la vista:** altura y estrato superficial de cada punto; el encargo, con sus alturas objetivo, su huella y el estado de cada tramo; los acopios, con el volumen por tipo; los muros y paredes de roca, con su línea, sus cotas y su material; y los escalones abiertos, con su borde y su causa.
+- **Lo que necesita la vista:** altura y estrato superficial de cada punto, y la columna de estratos de las celdas junto a una cara vertical (escalón, muro o pared); el encargo, con sus alturas objetivo, su huella y el estado de cada tramo; los acopios, con el volumen por tipo; los muros y paredes de roca, con su línea, sus cotas y su material; y los escalones abiertos, con su borde y su causa.
 - **Sonido:** palas en tierra y picos en roca durante la obra. Lo especifica el sound-designer.
 
 ## Requisitos de interfaz
@@ -420,7 +432,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
   - la opción "respetar caminos" (regla 11), activada al abrir la herramienta.
 - **Antes de confirmar:** corte, relleno y balance de tierra por sustrato (si sobra o falta), piedra producida, trabajo estimado, material de los muros, plantas que se retirarán y el acopio al que irá el excedente. Cada problema y cada aviso con la clase de la tabla de `interfaz/herramientas-de-trazado`, regla 3.
 - **Durante la obra:** progreso por tramos, estados visibles en el mundo y en la ficha ("esperando tierra", "esperando material", "bajo agua", "cerrando" y "bloqueado") y botón de cancelar.
-- **Escalón abierto:** se puede consultar en el mundo; dice su causa (agua, cauce del río, sin tierra, entre caminos, talud que no aterriza o lo que pisaría) y que se resuelve con otro encargo (regla 12). La ficha de un lote muestra el progreso de cada escalón.
+- **Escalón abierto:** se puede consultar en el mundo; dice su causa (agua, sin tierra, entre caminos, talud que no aterriza o lo que pisaría) y que se resuelve con otro encargo (regla 12). La ficha de un lote muestra el progreso de cada escalón.
 - **Al cancelar un encargo empezado:** el diálogo dice qué cierre se encargará (metros de borde y trabajo estimado) y qué bordes quedarán como escalón abierto (regla 12), con una consulta que no cambia el estado.
 - **Acopios:** se pueden colocar a mano (regla 5). Su ficha muestra el volumen por sustrato, con suelo o sin él, y la piedra, en texto.
 
@@ -430,8 +442,8 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| mundo/generacion-del-mapa | Columna de estratos de cada punto (regla 6); altura inicial; mapa estático del agua y puntos de entrada y salida del río (regla 7); pendiente natural por debajo del menor ángulo de talud de tierra (F4, V6) | Reglas 3, 6, 7, 11 y 14 |
-| agua/hidrologia | Respuesta a los cambios de altura (regla 13); `profundidad_visible_min_m` (regla 5); acuífero (regla 8) | Reglas 3, 14 y 17 |
+| mundo/generacion-del-mapa | Columna de estratos de cada punto (regla 6); altura inicial; mapa estático del agua (regla 7); afloramientos finitos (regla 4); pendiente natural por debajo del menor ángulo de talud de tierra (F4, V6) | Reglas 3, 6, 7, 8 y 14 |
+| agua/hidrologia | Respuesta a los cambios de altura (regla 15); `profundidad_visible_min_m` (regla 6); acuífero (regla 10); salida del río (regla 13) | Reglas 3, 11, 14 y 17 |
 | logistica/caminos | Caminos como borde duro o borrados en parte (su regla 12) | Regla 11 |
 | interfaz/herramientas-de-trazado | Plano y estados (reglas 1 y 6), clases de validez (regla 3), subherramientas y formas (17–23), huella (22b) | Reglas 1, 2, 8, 11 y 12; Requisitos de interfaz |
 | construccion/obras (sin especificación) | Ejecución de los tramos | Reglas 2 y 3 |
@@ -452,10 +464,13 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 - **Unidades de volumen** que hagan exacto el balance de tierra.
 - **Clave canónica de los comandos de un mismo paso** (regla 16), para que el orden de llegada no cambie los identificadores.
 - **Huella del acopio** en planta según su capacidad.
+- **Prioridad entre reservas** de las existencias cuando varias obras piden lo mismo (antigüedad o identificador), con `logistica/transporte`.
+- **Rango y precisión de la altura** del mundo, porque la roca no tiene fondo.
+- **Tope de ediciones del terreno por fotograma** y cálculo incremental del plano fuera del hilo principal.
 - **Frontera con `agua/obras-hidraulicas`:** canales más finos que la celda como objetos sobre el terreno (R-04, R-06).
 - **Guardado del terreno editado:** semilla más ediciones, o cambios por zona. Lo comparte con `mundo/generacion-del-mapa`.
 - **Invalidación** de lo que depende del terreno al cambiar un tramo: plantas, colisión y rutas.
 
 ## Preguntas abiertas
 
-Ninguna. Las decisiones de las revisiones de diseño primera, segunda y tercera (2026-11-23) están en las reglas y en `revisiones.md`.
+Ninguna. Las decisiones de las revisiones de diseño primera a cuarta (2026-11-23) están en las reglas y en `revisiones.md`. De la cuarta: roca sin fondo con trabajo creciente con la profundidad (T-D1), acopios con coste, vaciado y retirada (T-D2), el río como orografía sin ninguna protección, tampoco en su entrada y su salida (T-D3), y tierra comprometida que queda libre si se para por una causa ajena (T-D4).

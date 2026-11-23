@@ -169,3 +169,34 @@ Por la primera revisión de `agua/hidrologia` (ver su `revisiones.md`), con apro
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 73301069b0d061269f038de6d75eb12cad41d9cc
 - docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1
+
+## Revisión — 2026-11-23 (cuarta) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: world-builder, systems-designer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 10 · Recomendaciones: ~40 · Veredicto anterior resuelto: parcialmente (3 de 10 resueltos: escalón abierto, F4/F5 y, con matices, material de muros; 7 a medias)
+Resumen: sin pilar roto (el 3 era el punto débil). Los arreglos G1, G3 y G4 abrían casos nuevos alrededor de la roca, el muro y la conexión: el corte de roca que abre el agua sin activar la exención, la piedra sin comprometer, la conexión que esperaba a cortes Bajo agua; además, "Bloqueado" con dos definiciones, el muro con una sola cota y espesor menor que la celda, piedra ilimitada frente a los afloramientos finitos de generación, acopios gratis y pruebas incompletas. Se revisó en la misma sesión con T-D1, T-D2 y T-D4 recomendadas y T-D3 decidida por el usuario: el río es orografía, sin ninguna protección. La versión revisada necesita una revisión independiente (quinta), centrada en la apertura, la piedra comprometida, la tabla de estados y el río como orografía.
+Hallazgos:
+- [BLOQUEO] Regla 3.2 y 3.4: el corte de roca que da piedra abría el agua sin activar la exención; el resto quedaba Bajo agua para siempre. → Apertura: el primer tramo que deja entrar agua (también ese corte) exime y saca de Bajo agua al resto de cortes.
+- [BLOQUEO] Regla 3.2: sin decir si el corte de roca debe dar toda la piedra (interbloqueo con 8 de 10 m³). → Va antes del muro dé o no toda la piedra.
+- [BLOQUEO] Reglas 4 y 9: la piedra de un corte iba libre al acopio y otra obra podía reservarla. → Piedra comprometida, como la tierra.
+- [BLOQUEO] Regla 3.4: la conexión esperaba a cortes Bajo agua por una charca que solo ella vaciaba. → "Último de los cortes ejecutables"; un tramo en ejecución que pasa a conexión termina sin reordenarse.
+- [BLOQUEO] Estados: "Bloqueado" distinto en herramientas; faltaban salidas. → Desde Sin empezar o Empezado; vuelve al estado anterior, a Cancelado o a Cerrando; herramientas alineada.
+- [BLOQUEO] Regla 9: una cota por muro en ladera; espesor menor que la celda. → Cotas por segmento de una celda; huella = celdas por las que pasa la línea; muro sin lados por tramo de muro.
+- [BLOQUEO] Regla 7 frente a generación D4: piedra ilimitada por excavación. → T-D1: trabajo creciente con la profundidad (`incremento_trabajo_roca_por_m`); rebajar un afloramiento descuenta su volumen.
+- [BLOQUEO] Regla 5: acopios sin coste ni retirada (sumidero E-6). → T-D2: `horas_preparar_acopio`, vaciar y retirar; la tierra comprometida ocupa capacidad en un acopio visible.
+- [BLOQUEO] Regla 14: el borde del corte contra el cauce del río no tenía salida (talud sobre celdas que no se podían cortar). → T-D3 (decisión del usuario, sustituye G1 en lo del río): el río y su cauce, su entrada y su salida son orografía sin protección; desaparecen "el río no se corta", la orilla fija y `margen_borde_rio_m`.
+- [BLOQUEO] pruebas.md: CA-37 sin umbrales, CA-02c (207,2), CA-05 sin tierra comprometida ni "Cerrando termina", reglas sin criterio, CA-46b no observable, filas con varias razones. → Convención de un caso por razón; CA-02c/d, CA-05a–d, CA-37, CA-40a/b, CA-41, CA-46/46b, CA-53b/c, CA-55, CA-64, CA-65a–c y CA-66 a CA-79.
+- [RECOMENDADO] Aplicado: T-D4 (tierra comprometida libre tras `dias_atasco_aviso` por causa ajena; "bastante" en total); orden de cierres (cortes y luego rellenos); cara expuesta toda de roca; escalón abierto con umbral, partición y causa vigente; Bajo agua por lámina, también en crecida; F4 con desnivel máximo según Δh; rango de `angulo_talud_max_grados` ligado a la V6 de generación; pared de roca bajo talud no es entidad; columna de estratos en caras verticales para la vista; tabla de interacción corregida; citas a hidrología; "Pendiente de arquitectura" (prioridad entre reservas, rango de altura, tope de ediciones).
+- [RECOMENDADO] Sin aplicar: tierra en tránsito reservable en su destino; corte de cierre sin acopio posible; cierres solapados en esquina; muro terminado con talud encima sin hacer; UX (escalón seleccionable con ficha, causa de la espera en la ficha, diálogo de cancelar con estados, plano y obra con la misma definición de agua, contorno de la huella, fila de dique del terreno en herramientas, resumen con capa fértil y pared permanente, catálogo de marcas, Mayús+clic con herramienta); render (huella del acopio, presupuesto de marcas, transición de altura, captura de muro y talud); leña de plantas como madera (recursos-y-materiales).
+Decisiones del usuario (2026-11-23, cuarta): T-D1 roca sin fondo con trabajo creciente con la profundidad; T-D2 acopios con coste, vaciado y retirada; T-D3 el río y ninguna de sus partes son entidades: todo su cauce es orografía y nada está protegido, tampoco el margen de entrada y salida; T-D4 tierra comprometida que queda libre si se para por una causa ajena.
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada por los especialistas): 73301069b0d061269f038de6d75eb12cad41d9cc
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada por los especialistas): c5213eb3da6353f7338c542d4fc35701e5753bb1
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): ea9312fdbcbc1c80cb3b3f9713b609141b0d4322
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída: 4fc3ad8e…; tras alinear): e3c30ec6647003a27aa4f02ef9f1fe91a6ed55dc
+- docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída: f46191d4…; tras alinear): 58193ba6dece569078971c58c562822885c3ba49
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída: 8988eabf…; tras alinear): 9d7cefa5275a907aa2b9355d02f0905edff07c24
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
