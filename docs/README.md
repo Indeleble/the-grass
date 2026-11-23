@@ -90,14 +90,17 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 4. **Descripción del juego**: su `titulo` y su primer párrafo aún dicen "propuesta" y remiten a sí misma; quedaron de la copia desde `descripcion-propuesta.md`. Es del usuario: solo se informa.
 5. **Preguntas en README**: `colonos/ciclo-de-vida` y `partida/tiempo` llevan una `[PREGUNTA]` en el texto manual; se cuentan en su sistema.
 6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas. Tampoco se cuentan las menciones en `revisiones.md` y `pruebas.md`, ni la repetición de cada pregunta en "Preguntas abiertas".
-7. **Mapa de sistemas**: corregida en esta pasada la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
+7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23): los `revisiones.md` se cuentan en el recuento general.
    - Cámara y controles: verificación acotada APPROVED y especificación aprobada por el usuario.
-   - Herramientas de trazado: verificación acotada APPROVED (B1–B7), con cambios de alineación sin revisión; no está lista para aprobar hasta que caminos y terraformación tengan revisión independiente.
-   - Terraformación (primera revisión) y caminos (segunda) dieron NEEDS REVISION y se revisaron en la misma sesión: necesitan un `/design-review` independiente en una sesión nueva. Terraformación tiene además cambios sin revisión derivados de caminos.
-10. **Fechas de cabecera**: corregidas en esta pasada a 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha.
-11. **Pendientes de otros documentos** (anotados en los registros): `mundo/generacion-del-mapa` (ancho máximo de las ramblas, para la garantía de cruce de caminos); `agua/hidrologia` (nivel de crecida por cauce); `interfaz/herramientas-de-trazado` (acción de consulta de un sitio).
+   - Herramientas de trazado: verificación acotada APPROVED (B1–B7), con cambios de alineación sin revisión; no está lista para aprobar: le faltan los cambios que piden la segunda revisión de terraformación y la tercera de caminos (punto 11).
+   - Terraformación (segunda revisión) y caminos (tercera) dieron NEEDS REVISION y se revisaron en la misma sesión: necesitan un `/design-review` independiente en una sesión nueva. Terraformación tiene además cambios sin revisión derivados de caminos. En caminos, la [PREGUNTA] de uniones está aplazada de forma explícita y ya no impide aprobar.
+10. **Fechas de cabecera**: corregidas el 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha.
+11. **Pendientes de otros documentos** (anotados en los registros de terraformación y caminos):
+   - `interfaz/herramientas-de-trazado`: construir una pasarela suelta; material de los muros automáticos; aviso de dique en lugar de "relleno dentro de un cauce: no construible"; Cerrando en su tabla "Plano confirmado" y escalón abierto; diálogo de cancelar con el cierre previsto y las pérdidas en cadena; "Reunir con…"; causas nuevas en la regla 3 (corte en el cauce del río, conexión con el agua al final, colocar acopio rechazado, muro terminado en la huella); aviso "bajo agua" fuera de la revalidación; acción de consulta de un sitio.
+   - `agua/hidrologia`: nivel de crecida por cauce; su F2 cita "caminos, regla 9" (es la 10); "supera" frente a "≥" en su regla 5; recibir el estrato superficial.
+   - `mundo/generacion-del-mapa`: ancho máximo de las ramblas; capa de roca sin suelo; `espesor_capa_m` compartido; su cita a "terraformación, regla 5" es ahora la 6.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
 <!-- indice:fin -->
