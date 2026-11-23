@@ -225,3 +225,24 @@ Por la quinta revisión de `logistica/caminos` (ver su `revisiones.md`), con apr
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: a4f7ca305494598db487b477872351dcf9047834
 - docs/10-sistemas/logistica/caminos/especificacion.md: 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb
+
+## Verificación acotada — 2026-11-23 — Verdict: NEEDS REVISION menor (revisada en la misma sesión)
+Modo: lean · Tamaño: S · Especialistas: ninguno (lentes aplicadas por la sesión principal)
+Bloqueos: 5 (todos de alineación con lo revisado hoy) · Recomendaciones: 1 · Veredicto anterior resuelto: sí (los 5 bloqueos de I1–I3)
+Resumen: los 5 bloqueos de la revisión anterior están resueltos (luz de extremo a extremo; revalidación con notas; excepción de nodo; Bloqueado y escalón abierto con "consultar un sitio"; CA-17, CU-09 y CA-48). La alineación de hoy con terraformación (cuarta) y caminos (quinta) dejaba cinco desajustes, todos de arreglo directo y sin decisiones de diseño, que se aplicaron en la misma sesión. Con cámara y controles (aprobada) no hay choque. Necesita una verificación independiente de estos cinco puntos.
+Hallazgos:
+- [BLOQUEO] Regla 13: extremos de la pasarela "a separacion_nodos_min_m del borde del cauce", sin borde en una hondonada. → En una hondonada, los extremos son los nodos del tramo marcado, en tierra firme; CA-48f.
+- [BLOQUEO] Regla 3 y regla 4: los avisos nuevos "se inundará en crecidas ordinarias" e "intransitable ahora" dependen del agua y contaban en la revalidación. → Notas; CA-17d.
+- [BLOQUEO] Estados del plano confirmado: Bloqueado solo por el resto partido y revalidación solo con "la obra que lo impedía". → Alineado con caminos (obra ajena que cambia celdas; revalidación con cualquier encargo con huella en sus celdas; aviso la primera vez).
+- [BLOQUEO] Regla 24: terraformación (T-D2) añadió coste de preparación, vaciar y retirar acopios sin acción en la interfaz. → Acciones y coste en el plano; CA-87.
+- [BLOQUEO] pruebas.md: CA-17b y CA-48b duplicados con contenido distinto. → CA-17c y CA-48e.
+- [RECOMENDADO] Sin aplicar: "consultar un sitio" solo sin herramienta, así que con la herramienta de terreno activa no se llega a un escalón abierto (ux-designer, cuarta revisión de terraformación).
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (verificada): a4f7ca305494598db487b477872351dcf9047834
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (verificada): a60fc494cb58b9cc8ead893ba6df176a003e99d5
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (tras arreglar): 9ddbcd0319c547e103515cd470a9517d53cb4031
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (tras arreglar): 67fde149861205f92dbeb250aa10a7f037147918
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: f9924ce119663cfa87d0d68c34e285dc0b46ee10
+- docs/10-sistemas/logistica/caminos/especificacion.md: 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
