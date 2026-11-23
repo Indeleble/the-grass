@@ -10,7 +10,7 @@ relacionados:
 
 # Revisiones — Terraformación
 
-Primera revisión de diseño: 2026-11-23 (abajo, después de los cambios sin revisión que la precedieron).
+Primera revisión de diseño: 2026-11-23 (abajo, después de los cambios sin revisión que la precedieron). Segunda: 2026-11-23, al final.
 
 ## Cambios sin revisión — 2026-11-22
 Por las revisiones segunda y tercera de `interfaz/herramientas-de-trazado` (ver su `revisiones.md`), con aprobación del usuario:
@@ -65,3 +65,40 @@ Por la segunda revisión de `logistica/caminos` (ver su `revisiones.md`), con ap
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655
 - docs/10-sistemas/mundo/terraformacion/pruebas.md: fafcfd920ec0cd9bdbf35e9aef2644d612482763
+
+## Revisión — 2026-11-23 (segunda) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: L · Especialistas: world-builder, systems-designer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 10 · Recomendaciones: 15 · Veredicto anterior resuelto: parcialmente (5 de 11 resueltos; 6 a medias, que abrieron casos nuevos)
+Resumen: la estructura aguanta y encaja con los pilares 1 y 2, pero los arreglos de la primera revisión abrieron interbloqueos (conexión con el agua frente a corte antes que relleno; muro de piedra frente a su propio corte), un Cerrando que podía no terminar, una reserva de tierra sin reglas y madera que desaparecía al cancelar (pilar 3). Se revisó en la misma sesión con las decisiones E1–E4 del usuario (todas las recomendadas). La versión revisada necesita una revisión independiente.
+Hallazgos:
+- [BLOQUEO] Regla 3.3 contra 3.4: interbloqueo si los rellenos esperan la tierra de la conexión; la conexión quedaba bajo agua para siempre ("alguna celda"). → E1: conexión = último de los cortes, rellenos después; bajo agua solo cuenta celdas con corte; cortar el cauce del río no es construible.
+- [BLOQUEO] Regla 12: Cerrando sin salida (lado alto bajo agua, camino, talud fuera de la huella); "nunca espera tierra" contradictorio; cortar un tramo terminado. → E2: escalón abierto con marca y aviso; cierre que corta solo lo no terminado o rellena el lado bajo; sin cierre con muro o roca; huella reducida en Cerrando.
+- [BLOQUEO] Regla 4: qué tierra se reserva y cómo; F2 circular. → E3: sin suelo abajo y con suelo en los últimos `espesor_capa_m`; todo o nada por identificador; primero la del propio encargo.
+- [BLOQUEO] Reglas 5, 9 y 12: madera cancelada sin destino; muro de piedra contra su propio corte; sin "esperando material". → E4: el acopio guarda madera; esperando material; el corte que da piedra puede ir antes.
+- [BLOQUEO] Regla 9: muro y pared terminados frente a encargos nuevos; talud sobre muro en relleno. → E4: bloquean como un edificio (salvo su propio encargo o lote); talud dentro del área.
+- [BLOQUEO] F4 sin tope (24,99° → ~9400 m) y estratos en ladera. → `ancho_talud_max_m`; fórmula por estrato.
+- [BLOQUEO] Regla 8: superficie de relleno validada con un sustrato desconocido. → Menor ángulo de tierra; en el corte, el estrato descubierto.
+- [BLOQUEO] Regla 16 contra CA-30 (orden de llegada). → Clave canónica por comando (→ ADR); CA-30 partido.
+- [BLOQUEO] Solape entre encargos de un mismo camino. → Grupo de solape (pendiente de confirmar en caminos, regla 6).
+- [BLOQUEO] pruebas.md: CA-24 y CA-22 contradecían reglas; "mide X m" no comprobable en rejilla; criterios mezclados; huecos. → Cabecera con doble y modos; CA-02, 12, 13, 19, 21, 22, 24, 26, 29, 30, 34, 35 y 38 reescritos; CA-39 a CA-52 nuevos.
+- [RECOMENDADO] Acopios: una sola regla de creación, reparto del excedente, automáticos vacíos desaparecen, capacidad total. Aplicado. Huella del acopio → ADR. Sin aplicar: retirar o vaciar acopios a mano.
+- [RECOMENDADO] Avisos: días seguidos, uno por encargo y causa; marca de Cerrando y escalón abierto; marca sobre el agua; diálogo de cancelar con el cierre previsto. Aplicado.
+- [RECOMENDADO] Sin aplicar: distinguir "esperando un corte" de "no hay tierra" en la marca; ficha del encargo y del acopio más completas; destino del excedente por tramo en el plano; aviso de pérdida de capa fértil.
+- [RECOMENDADO] Sin aplicar: el muro de madera cuesta menos trabajo que el talud en corte desde 0,93 m (D6 solo se cumple en piedra o relleno); `espesor_muro_m` separado de `material_muro_por_m2`.
+- [RECOMENDADO] Sin aplicar: roca sin fondo como cantera ilimitada (revisar con producción); tala barata por encargo (`horas_retirar_planta` frente a vegetación); `espesor_fertil_min_m` separado; fusionar estratos iguales.
+- [RECOMENDADO] Sin aplicar (render): muro por aristas de celda y por segmentos; pared de roca: creación y agrupación; escalón temporal visible; catálogo de marcas compartido y agregado a distancia; transición de altura y agrupación (R-06); LOD de muros y acopios.
+- [RECOMENDADO] Sin aplicar (pruebas): guardado y carga a media obra; resto de criterios mezclados (CA-04, 06, 10, 14, 16, 27).
+- [RECOMENDADO] Pendiente de otros documentos: generación (capa de roca sin suelo; `espesor_capa_m` compartido; su cita a "regla 5" es ahora la 6; pendiente natural máxima); hidrología ("supera" frente a "≥" en su regla 5; recibir el estrato superficial); herramientas (Cerrando en su tabla "Plano confirmado"; causas nuevas en la regla 3: corte en el cauce del río, conexión con el agua al final, colocar acopio rechazado, muro terminado en la huella; aviso "bajo agua" fuera de la comparación de la revalidación); caminos (grupo de solape en su regla 6; cierre contra camino en obra).
+Decisiones del usuario (2026-11-23, segunda): E1 conexión = último corte; E2 escalón abierto; E3 reserva automática; E4 acopio guarda madera, esperando material, muros y paredes terminados bloquean como un edificio. Por defecto, sin objeción: las plantas del talud se retiran (están en la huella); el fondo de tierra sin límite es deliberado; los acopios automáticos vacíos desaparecen; los encargos de un camino forman un grupo de solape.
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada por los especialistas): 65fa46045ea3cff3a5020da3e136c2309702b655
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada por los especialistas): fafcfd920ec0cd9bdbf35e9aef2644d612482763
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): 79cd505515afc18abbb9eaaa438d01fb5386d9b8
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): fe9bb803c92d2c3a326dbd06e9a0a675044236a0
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 920dbf26542db7452fd9d1e1edd3c541a92e6882
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/10-sistemas/logistica/caminos/especificacion.md: 39a52be5614fb993142c717a2232c922ef8fd74a
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f13a7927b00da45f3b87e8186a0df76ebf0451d3
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
