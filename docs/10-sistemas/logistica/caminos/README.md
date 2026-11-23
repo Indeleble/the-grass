@@ -7,7 +7,7 @@ Tipos de camino, cómo se forman o se construyen y su efecto en el desplazamient
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-22 | 2 (aplazadas) |
-| [Pruebas](pruebas.md) | borrador | 2026-11-22 | 0 |
-| [Revisiones](revisiones.md) | borrador | 2026-11-22 | 0 |
+| [Especificación](especificacion.md) | borrador | 2026-11-23 | 2 (aplazadas) |
+| [Pruebas](pruebas.md) | borrador | 2026-11-23 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-23 | 0 |
 <!-- indice:fin -->

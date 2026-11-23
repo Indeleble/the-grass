@@ -2,7 +2,7 @@
 titulo: Revisiones — Herramientas de trazado
 sistema: interfaz/herramientas-de-trazado
 estado: borrador
-fecha: 2026-11-22
+fecha: 2026-11-23
 relacionados:
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md

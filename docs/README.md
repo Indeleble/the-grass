@@ -1,13 +1,13 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-22. No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-23. No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 25 |
+| borrador | 24 |
 | en-revision | 0 |
-| aprobado | 1 |
+| aprobado | 2 |
 | Preguntas abiertas | 13 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
@@ -69,7 +69,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
 | | herramientas-de-trazado | [borrador](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 1 (aplazada) |
 | | avisos | pendiente | pendiente | — | — | 0 |
-| | camara-y-controles | [borrador](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
+| | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
 
 ## Arquitectura
@@ -90,10 +90,14 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 4. **Descripción del juego**: su `titulo` y su primer párrafo aún dicen "propuesta" y remiten a sí misma; quedaron de la copia desde `descripcion-propuesta.md`. Es del usuario: solo se informa.
 5. **Preguntas en README**: `colonos/ciclo-de-vida` y `partida/tiempo` llevan una `[PREGUNTA]` en el texto manual; se cuentan en su sistema.
 6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas. Tampoco se cuentan las menciones en `revisiones.md` y `pruebas.md`, ni la repetición de cada pregunta en "Preguntas abiertas".
-7. **Mapa de sistemas**: corregida en esta pasada la columna "Estado" de cámara y controles y de herramientas de trazado (aprobado por el usuario, 2026-11-22).
+7. **Mapa de sistemas**: corregida en esta pasada la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
-9. **Revisiones**: los `revisiones.md` de caminos, terraformación, herramientas de trazado y cámara y controles se cuentan en el recuento general. Cámara y controles y herramientas de trazado tuvieron su tercera revisión independiente (2026-11-22) y se revisaron en la misma sesión: queda una verificación acotada. Caminos y terraformación tienen cambios sin revisión y necesitan un `/design-review` completo en una sesión nueva.
-10. **Generación del mapa**: su lista "Dependen de generación" decía que ninguno tenía especificación; corregida en esta pasada (aprobado por el usuario, 2026-11-22).
+9. **Revisiones** (2026-11-23): los `revisiones.md` se cuentan en el recuento general.
+   - Cámara y controles: verificación acotada APPROVED y especificación aprobada por el usuario.
+   - Herramientas de trazado: verificación acotada APPROVED (B1–B7), con cambios de alineación sin revisión; no está lista para aprobar hasta que caminos y terraformación tengan revisión independiente.
+   - Terraformación (primera revisión) y caminos (segunda) dieron NEEDS REVISION y se revisaron en la misma sesión: necesitan un `/design-review` independiente en una sesión nueva. Terraformación tiene además cambios sin revisión derivados de caminos.
+10. **Fechas de cabecera**: corregidas en esta pasada a 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha.
+11. **Pendientes de otros documentos** (anotados en los registros): `mundo/generacion-del-mapa` (ancho máximo de las ramblas, para la garantía de cruce de caminos); `agua/hidrologia` (nivel de crecida por cauce); `interfaz/herramientas-de-trazado` (acción de consulta de un sitio).
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
 <!-- indice:fin -->

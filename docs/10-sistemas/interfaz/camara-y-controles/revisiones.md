@@ -2,7 +2,7 @@
 titulo: Revisiones — Cámara y controles
 sistema: interfaz/camara-y-controles
 estado: borrador
-fecha: 2026-11-22
+fecha: 2026-11-23
 relacionados:
   - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
   - docs/10-sistemas/interfaz/camara-y-controles/pruebas.md
