@@ -65,7 +65,7 @@ Momento de referencia: el primer verano en que el jugador comprueba que el agua 
 8. **Acuífero (elección del usuario, 2026-11-21).** Es un depósito por zona amplia del mapa. Lo recarga la percolación. Descarga despacio hacia el cauce y las zonas bajas, y descarga más cuanto más lleno está. Tiene un tope: lleno, ya no admite más y el agua sigue por la superficie. En el futuro expone el nivel freático para los pozos (`agua/obras-hidraulicas`).
 9. **Evaporación del agua libre:** según la estación, reducida por la vegetación de la orilla (B: water, "Crecer un foco de agua existente").
 10. **Consumo.** Beber, regar o mover un molino son comandos de otros sistemas que retiran agua de un sitio concreto. Nunca se retira más de la que hay.
-11. **Salida.** El agua sale del mapa solo por el borde aguas abajo. Los otros bordes no dejan pasar agua.
+11. **Salida.** El agua sale del mapa solo por los puntos de salida del río: las celdas del borde aguas abajo que ocupa el cauce (`mundo/generacion-del-mapa`, regla 7). El resto de los bordes no deja pasar agua; generación drena el terreno hacia el cauce para que no se forme un lago contra el borde.
 12. **Crecidas (D12).** Emergen de los picos de caudal de entrada y de la lluvia, sin guion. Una crecida ordinaria (el pico de un año normal) no puede subir el agua más de `altura_terraza_inicio_min_m` sobre el cauce: es el contrato F3 con generación. Las extraordinarias llegan con los años húmedos que defina clima. Hidrología marca qué sitios se inundan; los daños, si los hay, son de construcción.
 13. **Respuesta al terreno.** Cualquier cambio de altura (terraformación, canales, diques) entra en vigor de inmediato y el agua se redistribuye con estas mismas reglas. La simulación no distingue lo natural de lo construido (B: water, "El flujo sigue el terreno").
 14. **Asentamiento inicial.** La partida empieza en primavera (elección del usuario, 2026-11-21). Tras la generación, el valle se simula con las condiciones de primavera hasta que el volumen total de agua superficial varíe menos de `umbral_asentamiento` durante `dias_estables_asentamiento`. El acuífero no se simula hasta llenarse: empieza en `nivel_acuifero_inicial`, porque llenarlo de verdad llevaría años de juego.
@@ -87,7 +87,7 @@ El cauce, además, está **corriente** o **cortado** (sin agua visible en algún
 
 | Sistema | Entra a hidrología | Sale de hidrología | Dueño |
 |---|---|---|---|
-| mundo/generacion-del-mapa | Terreno, sustrato, cauce, ramblas, bordes | Agua asentada | Generación: terreno. Hidrología: asentamiento |
+| mundo/generacion-del-mapa | Terreno, columna de estratos, mapa estático del agua (con puntos de entrada y salida) y punto de inicio | Agua asentada | Generación: terreno. Hidrología: asentamiento |
 | mundo/clima, partida/tiempo | Lluvia y evaporación por estación, factor anual | — | Clima (contrato; fijo en `data/` mientras no exista) |
 | mundo/suelo | Retención y permeabilidad por sustrato (fijas en `data/` mientras no exista) | Humedad del suelo | Hidrología (humedad) |
 | ecologia/vegetacion | Aumento de infiltración, sombra, consumo de las plantas (fijos en `data/` mientras no exista) | Humedad del suelo, agua cercana | Vegetación (sus efectos); hidrología (la humedad) |
@@ -233,7 +233,7 @@ La condición se define como:
 
 | Sistema | Tipo | Interfaz | Mientras no tenga especificación |
 |---|---|---|---|
-| mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, sustrato, cauce, ramblas, bordes y punto de inicio (F6) | — |
+| mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, columna de estratos, mapa estático del agua (con puntos de entrada y salida) y punto de inicio (F6) | — |
 | mundo/clima | Fuerte | Lluvia y ET0 por estación; tipo de año | Contrato provisional: valores fijos en `data/` y sorteo por semilla (ciclo 7 del mapa de sistemas) |
 | partida/tiempo | Fuerte | Estaciones y día de juego | Provisional: `dias_por_estacion` en `data/` hasta el prototipo de D18 |
 | mundo/suelo | Fuerte | `k_infiltracion_mm_dia` y `retencion_mm` por sustrato | Provisional: fijos por sustrato en `data/` (ciclo 2 del mapa de sistemas) |
@@ -297,7 +297,7 @@ Propuestas para un mediterráneo semiárido de unos 300 mm de lluvia al año. Se
 
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| mundo/generacion-del-mapa | Terreno, sustrato, cauce, ramblas, bordes; `altura_terraza_inicio_min_m` | Reglas 2, 6, 11 y 14; F6 |
+| mundo/generacion-del-mapa | Terreno, columna de estratos, mapa estático del agua y puntos de entrada y salida (reglas 6 y 7); `altura_terraza_inicio_min_m` | Reglas 2, 6, 11 y 14; F6 |
 | mundo/clima (sin especificación) | Lluvia, ET0 y tipo de año | F1, F2, F4 |
 | partida/tiempo (sin especificación) | Estaciones y día de juego | Regla 15 |
 | mundo/suelo (sin especificación) | Infiltración y retención por sustrato | F2, F3 |

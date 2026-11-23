@@ -94,7 +94,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - Lo que no cabe en ningún acopio va a uno automático nuevo, en el punto libre más cercano al centro del tramo que lo produce que esté fuera de la huella de cualquier encargo sin terminar, de edificios, de caminos y del agua visible. Es la única regla de creación (revisión del 2026-11-23, segunda).
    - Un acopio automático que se queda sin contenido y sin reservas pendientes desaparece; uno colocado por el jugador se queda.
 6. **Columna de estratos y suelo** (elección del usuario, 2026-11-21; columna: elección del usuario, 2026-11-23).
-   - Cada punto tiene una columna de estratos, de arriba abajo, cada uno con su sustrato, su espesor y si lleva suelo. Al empezar la partida es la que entrega generación (`mundo/generacion-del-mapa`, regla 5): una capa con suelo de `espesor_capa_m` y un fondo sin suelo, que no tiene límite hacia abajo (por ejemplo, limo sobre la grava del antiguo lecho en la llanura). Una capa de roca no lleva suelo (regla 7). Un fondo de tierra sin límite es deliberado: excavarlo solo cuesta trabajo y transporte.
+   - Cada punto tiene una columna de estratos, de arriba abajo, cada uno con su sustrato, su espesor y si lleva suelo. Al empezar la partida es la que entrega generación (`mundo/generacion-del-mapa`, regla 6): una capa con suelo de `espesor_capa_m` y un fondo sin suelo, que no tiene límite hacia abajo (por ejemplo, limo sobre la grava del antiguo lecho en la llanura). Una capa de roca no lleva suelo (regla 7). Un fondo de tierra sin límite es deliberado: excavarlo solo cuesta trabajo y transporte.
    - Excavar quita estratos desde arriba. Cada metro cúbico conserva su sustrato y su suelo, y así llega al acopio o al relleno. Al excavar más hondo que la capa, aflora el fondo.
    - Rellenar añade estratos encima, con la tierra traída: primero la que no lleva suelo y encima la que sí, y dentro de cada grupo por orden de identificador de sustrato. Nunca se cambia el sustrato de un metro cúbico.
    - El suelo solo viaja con la tierra de los estratos que lo llevan; sus propiedades son de `mundo/suelo`, que las define. Lo excavado queda con lo que hay debajo, que es más pobre.
@@ -430,7 +430,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| mundo/generacion-del-mapa | Capa y fondo de cada punto (regla 5); altura inicial; mapa estático del agua y puntos de entrada y salida del río (pendiente de que generación lo exponga) | Reglas 3, 6, 7, 11 y 14 |
+| mundo/generacion-del-mapa | Columna de estratos de cada punto (regla 6); altura inicial; mapa estático del agua y puntos de entrada y salida del río (regla 7); pendiente natural por debajo del menor ángulo de talud de tierra (F4, V6) | Reglas 3, 6, 7, 11 y 14 |
 | agua/hidrologia | Respuesta a los cambios de altura (regla 13); `profundidad_visible_min_m` (regla 5); acuífero (regla 8) | Reglas 3, 14 y 17 |
 | logistica/caminos | Caminos como borde duro o borrados en parte (su regla 12) | Regla 11 |
 | interfaz/herramientas-de-trazado | Plano y estados (reglas 1 y 6), clases de validez (regla 3), subherramientas y formas (17–23), huella (22b) | Reglas 1, 2, 8, 11 y 12; Requisitos de interfaz |

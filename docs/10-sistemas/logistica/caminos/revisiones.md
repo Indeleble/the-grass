@@ -169,3 +169,11 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23 (tras la primera revisión de generación)
+Por la primera revisión de `mundo/generacion-del-mapa` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 9 (garantía de cruce): generación garantiza orillas con acceso a lo largo del cauce del río y en un tramo de cada rambla; las ramblas usan `ancho_rambla_max_m` (generación, F4, V11). Se quitan los dos "pendiente" de generación.
+- Dependencias y Referencias cruzadas: `ancho_rambla_max_m`, mapa estático del agua y tierra natural transitable (generación, V7).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/logistica/caminos/especificacion.md: ee06c3d4394cac165ac92b4b5c2f40e20d82606a
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: f023d46b9dd90e2daf974d5d2aa1a94ba7e0ddfb

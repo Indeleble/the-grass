@@ -155,3 +155,10 @@ Por la cuarta revisión de `logistica/caminos` (ver su `revisiones.md`), con apr
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: ae583059d87c144a23675447cafddc60eb8d19f2
 - docs/10-sistemas/logistica/caminos/especificacion.md: 5200e610ee823e4a84af9936d705d46d9f219fcb
+
+## Cambios sin revisión — 2026-11-23 (tras la primera revisión de generación)
+Por la primera revisión de `mundo/generacion-del-mapa` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 6 (columna de estratos) y Referencias cruzadas: la cita a generación pasa de la regla 5 a la 6; el mapa estático del agua y los puntos de entrada y salida ya los expone generación (su regla 7); generación garantiza la pendiente natural por debajo del menor ángulo de talud de tierra (su F4, V6).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 141a92158f084939ee00999bbd385d67921e1911
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: f023d46b9dd90e2daf974d5d2aa1a94ba7e0ddfb

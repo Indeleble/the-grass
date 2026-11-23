@@ -152,7 +152,7 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
    - Mientras un vado no está cortado, se recorre con `factor_vado`; mientras una pasarela no está cortada, su tablero se recorre como camino de tierra, sin efecto del agua. Un paso cortado no se puede empezar a cruzar, pero un colono que ya había entrado en el tramo antes del corte sigue con el factor de agua que tenía hasta salir (regla 8).
    - No hay uniones sobre el tablero de una pasarela ni dentro de un vado: la red solo se une en tierra firme (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). Un cruce a distinto nivel queda fuera del MVP (regla 15).
    - El plano muestra la profundidad actual del agua y, en la pasarela, la altura del tablero sobre ella.
-   - **Garantía de cruce:** la validación de datos exige `ancho_cauce_m` (de generación) + 2 × `separacion_nodos_min_m` ≤ `luz_pasarela_max_m`, para que los dos extremos queden en tierra firme (revisión del 2026-11-23, cuarta). Así el cauce siempre se puede cruzar en perpendicular con una pasarela, salvo dentro de `margen_borde_rio_m` (regla 12) o donde las orillas no admitan accesos (pendiente: que generación lo garantice en algún punto). El vado no la da: depende de sus orillas (elección del usuario, 2026-11-23). Lo mismo para el ancho máximo de las ramblas, cuando generación lo exponga (pendiente: `mundo/generacion-del-mapa`).
+   - **Garantía de cruce:** la validación de datos exige `ancho_cauce_m` (de generación) + 2 × `separacion_nodos_min_m` ≤ `luz_pasarela_max_m`, para que los dos extremos queden en tierra firme (revisión del 2026-11-23, cuarta). Así el cauce siempre se puede cruzar en perpendicular con una pasarela, salvo dentro de `margen_borde_rio_m` (regla 12). Generación garantiza orillas que admiten accesos a lo largo de todo el cauce del río y en un tramo de cada rambla (`mundo/generacion-del-mapa`, reglas 2 y 4). El vado no la da: depende de sus orillas (elección del usuario, 2026-11-23). Lo mismo para las ramblas, con `ancho_rambla_max_m` en lugar de `ancho_cauce_m` (`mundo/generacion-del-mapa`, F4, V11).
    - Los puentes (pilares de piedra, más luz) están fuera del MVP.
 10. **Agua (elección del usuario, 2026-11-21).** En cada sitio, la infiltración se multiplica por `factor_infiltracion_camino`: el del camino construido si lo hay; si no, el del sendero si el sitio tiene sendero (regla 7); si no, 1. Un vado, una pasarela y un tramo en obra usan 1: no cambian la infiltración del sitio. Es el contrato con `agua/hidrologia`, que lo aplica en su F2.
 11. **Edición** (B: logistics, característica 8).
@@ -392,7 +392,7 @@ Las fórmulas se definen como:
 
 | Sistema | Tipo | Interfaz | Mientras no tenga especificación |
 |---|---|---|---|
-| mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, sustrato, trazado del cauce y de las ramblas; `ancho_cauce_m` y ancho máximo de las ramblas (garantía de cruce; el segundo, pendiente) | — |
+| mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, sustrato, trazado del cauce y de las ramblas; `ancho_cauce_m` y `ancho_rambla_max_m` (garantía de cruce); mapa estático del agua | — |
 | mundo/terraformacion (borrador) | Fuerte | Un encargo por tramo y grupo del camino; muros; bordes duros ("respetar caminos"); partes de tramo borradas; zanjas excavadas; `horas_retirar_planta` | — |
 | agua/hidrologia (borrador) | Fuerte | Profundidad del agua; exceso de agua del día (F2); nivel de crecida por cauce (pendiente) | — |
 | construccion/obras | Fuerte | Ejecuta los tramos | Modo de validación: aplica directamente (ciclo 7 del mapa de sistemas) |
@@ -484,7 +484,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| mundo/generacion-del-mapa | Sustrato, trazado del cauce y de las ramblas, `ancho_cauce_m` | Reglas 8 y 9 |
+| mundo/generacion-del-mapa | Sustrato, mapa estático del agua, `ancho_cauce_m` y `ancho_rambla_max_m`; orillas con acceso (reglas 2 y 4); toda la tierra natural transitable (F4, V7) | Reglas 8 y 9 |
 | mundo/terraformacion | Encargos; F3 (trabajo), F4 y F5 (taludes y muros); regla 3 (orden mínimo); regla 8 (huella, escalones en obra); regla 11 (caminos y margen del río); regla 12 (cancelación y cierre); regla 15 (obra parada); `horas_retirar_planta` | Reglas 3, 4, 6, 9, 11 y 12; F5 |
 | agua/hidrologia | F2 (infiltración y exceso de agua), profundidad del agua, `profundidad_visible_min_m` | Reglas 7, 8, 9 y 10; F1 |
 | interfaz/herramientas-de-trazado | Plano y estados (reglas 1, 6 y 8), resumen (regla 5), clases (regla 3), trazar y editar (reglas 11 y 15) | Reglas 1, 5, 11 y 12; Requisitos de interfaz |
