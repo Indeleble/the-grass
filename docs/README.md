@@ -94,13 +94,15 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23): los `revisiones.md` se cuentan en el recuento general.
    - Cámara y controles: verificación acotada APPROVED y especificación aprobada por el usuario.
-   - Herramientas de trazado: verificación acotada APPROVED (B1–B7), con cambios de alineación sin revisión; no está lista para aprobar: le faltan los cambios que piden la segunda revisión de terraformación y la tercera de caminos (punto 11).
-   - Terraformación (segunda revisión) y caminos (tercera) dieron NEEDS REVISION y se revisaron en la misma sesión: necesitan un `/design-review` independiente en una sesión nueva. Terraformación tiene además cambios sin revisión derivados de caminos. En caminos, la [PREGUNTA] de uniones está aplazada de forma explícita y ya no impide aprobar.
+   - Terraformación (tercera revisión, decisiones G1–G7) y caminos (cuarta, H1–H3) dieron NEEDS REVISION y se revisaron en la misma sesión: necesitan un `/design-review` independiente en una sesión nueva. Cada una tiene además cambios sin revisión derivados de la otra. En caminos, las [PREGUNTA] de uniones y cultivos están aplazadas de forma explícita y no impiden aprobar.
+   - Herramientas de trazado: revisión completa tras sus tres tandas de cambios sin revisión, NEEDS REVISION (5 bloqueos), revisada en la misma sesión con las decisiones I1–I3. Basta una verificación acotada de lo tocado. La [PREGUNTA] de uniones está aplazada.
 10. **Fechas de cabecera**: corregidas el 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha.
 11. **Pendientes de otros documentos** (anotados en los registros de terraformación y caminos):
-   - `interfaz/herramientas-de-trazado`: los pendientes de terraformación y caminos ya están aplicados como cambios sin revisión (commits `28a365b` y `3e2ec3f`; ver su `revisiones.md`).
+   - `interfaz/herramientas-de-trazado`: los pendientes de terraformación y caminos están aplicados (revisión completa del 2026-11-23; ver su `revisiones.md`).
    - `agua/hidrologia`: nivel de crecida por cauce; su F2 cita "caminos, regla 9" (es la 10); "supera" frente a "≥" en su regla 5; recibir el estrato superficial.
-   - `mundo/generacion-del-mapa`: ancho máximo de las ramblas; capa de roca sin suelo; `espesor_capa_m` compartido; su cita a "terraformación, regla 5" es ahora la 6.
+   - `mundo/generacion-del-mapa`: ancho máximo de las ramblas; capa de roca sin suelo; `espesor_capa_m` compartido; su cita a "terraformación, regla 5" es ahora la 6; exponer el mapa estático del agua (cauce del río, cauces, ramblas, meandros, charcas iniciales) y los puntos de entrada y salida del río; garantizar en cada cauce algún punto con orillas que admitan accesos.
+   - `construccion/edificios` (sin especificación): rechazar edificios en la huella de un encargo de terraformación sin terminar.
+   - `produccion/recursos-y-materiales` (sin especificación): existencias de madera y piedra de la colonia, de las que se sirven muros y pasarelas.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
 <!-- indice:fin -->

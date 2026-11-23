@@ -179,3 +179,30 @@ Por la tercera revisión de `mundo/terraformacion` (ver su `revisiones.md`), con
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 504adde2b94b91f4fc45038312f636fc1dfebe9a
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: ff66580568f536a2533508961e73ca2f2abc99f3
+
+## Revisión — 2026-11-23 (completa, tras las tres tandas) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: ux-designer, systems-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 5 · Recomendaciones: ~35 · Veredicto anterior resuelto: sí (B1–B7 de la verificación acotada siguen en pie)
+Resumen: sin choque con los pilares ni con las teclas de cámara y controles. Las tres tandas dejaron la luz de la pasarela medida distinto que en caminos, una revalidación que rebotaba con el agua y las existencias, la excepción de nodo sin trasladar, el estado Bloqueado y el escalón abierto sin consulta, y dos criterios contradictorios. Se revisó en la misma sesión con las decisiones I1–I3 del usuario (todas las recomendadas). Aviso: la tercera tanda de cambios sin revisión se escribió en esta misma sesión. Basta una verificación acotada de lo tocado.
+Hallazgos:
+- [BLOQUEO] Regla 13 y CA-48: la luz se medía dentro del cauce y caminos la mide de extremo a extremo; sin regla de dónde caen los extremos. → I1: extremos a `separacion_nodos_min_m` del borde, en tierra firme; luz de extremo a extremo; filas "extremo fuera de tierra firme" y "tablero que toca el terreno"; F2 con `cota_terreno_max` (loma) y `cota_agua` como la más alta.
+- [BLOQUEO] Regla 4: la revalidación comparaba avisos que cambian con el agua y las existencias (rebote al confirmar). → I2: esos avisos son notas y no cuentan; solo los motivos estructurales.
+- [BLOQUEO] Regla 3: faltaba la excepción de las celdas de un nodo (muro ajeno y solape). → Añadida (caminos, regla 6).
+- [BLOQUEO] Reglas 16 y 26 y estados: Bloqueado sin ficha ni salidas; escalón abierto sin consulta tras cancelar. → I3: el escalón se consulta con "consultar un sitio" (causa y borde); ficha de Bloqueado con motivo, obra que lo impide y cancelar; estados Bloqueado desde sin empezar y En obra, con sus salidas; la ficha de sitio da las dos superficies bajo un tablero.
+- [BLOQUEO] pruebas.md: CA-17 imposible (toda pasarela lleva el aviso estacional); CU-09 contra la regla 10 (extremo de la pasarela). → Reescritos; CA-17b y CA-48b/c/d nuevos; CA-48 con la luz de extremo a extremo.
+- [RECOMENDADO] Aplicado: diálogo de cancelar con los muros sin lados y rotulado "estimado"; el material del resumen cuenta la piedra de un corte propio; fila del talud sobre muro con su sangría arreglada.
+- [RECOMENDADO] Sin aplicar: aviso estacional como nota fija sin contar ni recorrer; flujo de la pasarela suelta (queda seleccionada; campo "sobre orilla alta"); hondonada sin cauce: gesto de marcar vado o pasarela; motivo del cruce del río que nombre la salida; aviso de dique coherente con terraformación (l.134 y fila de cauces); cancelar camino entero o por tramo; Supr en Cerrando y Bloqueado; tabla única de marcas de estado (con el art-director); pérdidas con todo el ancho y el nodo suelto; talud sobre muro en relleno en 22b; terraza (fila de altura de escalón, n ≥ 1, tope); altura escrita absoluta frente a relativa; extremo enganchado a un nodo existente; acceso demasiado empinado a 4 m; F1 lineal en curvas cerradas; cruces múltiples y extremos dentro del cauce; "tres subherramientas" frente a cuatro (regla 1 y estados); Confirmando con ediciones; rayado de pérdidas igual al de no construible; imán sobre el tablero; marca del nodo suelto.
+- [RECOMENDADO] A arquitectura (technical-artist): presupuesto de geometría del fantasma por fotograma; recalcular solo si cambia el punto resuelto; LOD de anotaciones con umbral en `data/`; prioridad de patrones en el shader; z-fighting; animación del fantasma con el tiempo del shader.
+- [RECOMENDADO] Pruebas sin aplicar: CU-11, 15, 17 y 19 (nodos X) marcados "pendiente de límites"; criterios del cruce detectado (río, meandro, zanja, seca), aviso de dique completo, CA-78c partido con cifras, reunir con…, consultar un sitio con valores, CA-12 como tabla fila → código, fronteras de CA-45/55, CA-70 a ± 0,01 m, CA-13b y CA-22b por código.
+Decisiones del usuario (2026-11-23): I1 extremos de la pasarela a la separación mínima del cauce; I2 la revalidación ignora los avisos de agua y existencias; I3 escalón abierto consultable con "consultar un sitio".
+Depende de la [PREGUNTA] aplazada de uniones: CU-02, 04, 11, 12, 14, 15, 17 y 19; la forma de la unión en I9; el polígono de unión de las capturas.
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (revisada por los especialistas): 504adde2b94b91f4fc45038312f636fc1dfebe9a
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (revisada por los especialistas): 83b04bddd28ee50fc87bc66db5d938614ab77aef
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (revisada): 8988eabf27f5ee980e83502c2dc49eecf4a7a4b6
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (revisada): 9b917f787962d76e08f9f900642627e0e7a08639
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: ae583059d87c144a23675447cafddc60eb8d19f2
+- docs/10-sistemas/logistica/caminos/especificacion.md: 5200e610ee823e4a84af9936d705d46d9f219fcb
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
