@@ -123,7 +123,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
     - Sobre un camino sí se puede (elección del usuario, 2026-11-22; lo detalla `logistica/caminos`, regla 12):
       - la terraformación que encarga un camino nunca lo borra;
       - con la opción **"respetar caminos"** (que la herramienta activa siempre al abrirse: `interfaz/herramientas-de-trazado`, regla 22), el camino, también si está en obra, es un borde duro: el encargo no cambia el terreno bajo el camino, y los taludes, muros y rampas quedan del lado del encargo. Si el camino atraviesa el área, la obra se hace a los dos lados, cada uno con su talud o muro contra el camino, y solo queda excluida la franja del camino (elección del usuario, 2026-11-22);
-      - sin ella, el encargo borra solo la parte del camino que pisa su huella (regla 8), al terminar el tramo que la pisa, y el camino se parte. Lo que el camino borrado tenía de material recuperable va al acopio (pilar 3; lo concreta `logistica/caminos`).
+      - sin ella, el encargo borra solo la parte del camino que pisa su huella (regla 8), al terminar el tramo que la pisa, y el camino se parte. Lo que el camino borrado tenía se pierde en el MVP (`logistica/caminos`, regla 12; elección del usuario, 2026-11-23).
     - No se toca el terreno a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, medidos en línea recta en planta, para que el agua siga entrando y saliendo del mapa. Se comprueba con la huella (regla 8): a `margen_borde_rio_m` exactos se permite.
     - No hay límite de profundidad ni de altura respecto al terreno original: solo limitan el trabajo y la tierra disponible (elección del usuario, 2026-11-21).
 12. **Permanencia y cancelación.** Lo terminado no se deshace. Para volver atrás hay que hacer otro encargo, con su coste.
@@ -132,7 +132,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
       - los tramos terminados se quedan;
       - los pendientes se cancelan; el trabajo de un tramo en ejecución se pierde y su altura no cambia;
       - la tierra, la piedra y el material reservados o en camino terminan en el acopio;
-      - cada borde vertical entre lo hecho y lo no hecho se cierra con un talud de cierre automático, con su trabajo (elección del usuario, 2026-11-23). El cierre siempre se hace cortando el lado alto, del lado que no tiene muro, dentro de la huella, así que nunca espera tierra. La tierra que produce va al acopio.
+      - cada borde vertical entre lo hecho y lo no hecho se cierra con un talud de cierre automático, con su trabajo (elección del usuario, 2026-11-23). El cierre siempre se hace cortando el lado alto, del lado que no tiene muro, dentro de la huella, así que nunca espera tierra. La tierra que produce va al acopio. Si el lado alto es un tramo de camino construido, el cierre nunca lo recorta: se hace rellenando el lado bajo, y espera tierra como cualquier relleno (`logistica/caminos`, regla 12; revisión de caminos, 2026-11-23).
     - Cancelar un encargo de un lote cancela el lote entero: cada encargo se cancela según lo anterior.
 13. **Plantas en la huella (elección del usuario, 2026-11-21).** Las plantas de la huella se retiran antes de que cambie su tramo y dejan el producto que defina `ecologia/vegetacion`, leña o biomasa (pilar 3). Retirarlas cuesta `horas_retirar_planta` por planta (F3). El plano avisa de cuántas hay.
 14. **Agua sobre un tramo** (revisión del 2026-11-23, primera; elección del usuario, 2026-11-23).
@@ -182,7 +182,7 @@ El plano sin confirmar es de la herramienta (`interfaz/herramientas-de-trazado`,
 | produccion/recursos-y-materiales | — | Tierra y piedra producidas; tierra, madera y piedra consumidas | Recursos (definición) |
 | logistica/transporte | Tierra, piedra y material entregados; coste de llevarlos | Pedidos entre tramos, acopios y muros | Transporte |
 | ecologia/vegetacion | Producto de las plantas retiradas | Plantas retiradas de la huella | Vegetación |
-| logistica/caminos, construccion/edificios | Dónde hay edificios y caminos | Tramos que borran caminos; material recuperado al acopio | Ellos |
+| logistica/caminos, construccion/edificios | Dónde hay edificios y caminos | Tramos que borran caminos | Ellos |
 | interfaz/herramientas-de-trazado | Dibujo del jugador | Validación, plano, coste, balance y estados | Interfaz (base de trazado) |
 | interfaz/avisos | — | Avisos de obra parada (regla 15) | Avisos |
 

@@ -2,7 +2,7 @@
 titulo: Revisiones — Caminos
 sistema: logistica/caminos
 estado: borrador
-fecha: 2026-11-22
+fecha: 2026-11-23
 relacionados:
   - docs/10-sistemas/logistica/caminos/especificacion.md
   - docs/10-sistemas/logistica/caminos/pruebas.md
@@ -61,3 +61,37 @@ Por la tercera revisión de `interfaz/herramientas-de-trazado` (ver su `revision
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: bcba6df3774920914eba6b069823f64c54f508c9
 - docs/10-sistemas/logistica/caminos/pruebas.md: aded289032119d73bb0776222ffd1e6ee4437e25
+
+## Revisión — 2026-11-23 — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: systems-designer, world-builder, ai-programmer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 10 · Recomendaciones: 12 · Veredicto anterior resuelto: sí (los 10 bloqueos de la primera siguen resueltos; los nuevos vienen de los cambios sin revisión y del encaje con terraformación revisada)
+Resumen: primera revisión independiente de la versión revisada. Sin choque con pilares; dos contradicciones reales (regla 12 frente a terraformación y herramientas; F1 frente al estado Cortado), estados desalineados con herramientas y terraformación, nodo suelto sin ciclo de vida, huella y accesos de pasarela sobre cauces, y `pruebas.md` con tabla rota y fronteras erróneas. Se revisó en la misma sesión con las decisiones del usuario. Necesita una revisión independiente más.
+Hallazgos:
+- [BLOQUEO] Regla 12: "ni al otro lado" contra terraformación r.11 y herramientas r.22; CA-50 lo fijaba. → A los dos lados; franja = ancho del camino.
+- [BLOQUEO] F1 / regla 9: dos fuentes de verdad del agua; pasarela sin exención; "termina de cruzar" imposible. → El estado del tramo manda en vado y pasarela; el colono que ya cruza sigue hasta salir.
+- [BLOQUEO] Histéresis sin acotar (0,3 ≥ 0,2) y comparadores distintos. → Rango 0,01–0,1, validación, comparador único.
+- [BLOQUEO] Estados desalineados con herramientas y terraformación; "Borrado (en parte)" inestable; reemplazo sin transición. → Tabla nueva; un encargo por tramo; cierre que no recorta caminos.
+- [BLOQUEO] Nodo suelto y reunir. → Reunir crea un tramo sobre el hueco; casos de T, extremo, resto corto e IDs.
+- [BLOQUEO] Huella de la terraformación del camino sobre cauces. → No construible fuera del cruce.
+- [BLOQUEO] Accesos de pasarela (dique y coste oculto). → Altura sobre la orilla más alta, coste de accesos en el plano, aviso de dique.
+- [BLOQUEO] "Cauce" incompleto. → Incluye meandros, charcas y zanjas del jugador; ramblas pendientes de generación.
+- [BLOQUEO] Pendiente por sitio y colono atrapado. → Transitabilidad por paso y sentido; rescate.
+- [BLOQUEO] pruebas.md (tabla rota, CA-20, 24, 27, 41, 47, 50, 51, fronteras). → Reescrito (CA-01 a CA-59).
+- [RECOMENDADO] Plantas en F5; barro solo en limo y arcilla; vado y obra sin factor de infiltración; condición lateral en ladera; muestreo de F2; F3 con límite 0; definiciones que cita herramientas (desvío, reutilización, anillo, ajuste en el nodo); avisos (regla 16); consulta de sitio; ancho reservado para carros; vecindad e invalidación de rutas → ADR. Aplicado.
+- [RECOMENDADO] Retorno económico de un camino (~3.450 días con 4 travesías/día): cuestión de balance, sin cambio.
+- Decisiones del revisor anterior: confirmadas (tramo en obra = terreno real con sus escalones; colono que ya cruza termina, también en pasarela).
+- Preguntas aplazadas: límites de uniones (bloquea la aprobación: regla 1, nodos de unión borrados y reunidos, pruebas de uniones); desgaste sobre cultivos (solo un caso límite).
+Decisiones del usuario (2026-11-23): accesos de pasarela aceptados y mostrados; un canal o zanja del jugador es cauce; la madera de una pasarela borrada o desmantelada se pierde en el MVP (qué deja eliminar cualquier construcción se decidirá durante el desarrollo); arreglos del creative-director aceptados (franja = ancho, encargo por tramo, cierre sin recortar caminos, reunir sobre el hueco, rescate, decisiones del revisor confirmadas).
+Pendiente de otros documentos: `mundo/generacion-del-mapa` (ancho máximo de ramblas); `agua/hidrologia` (nivel de crecida por cauce); `interfaz/herramientas-de-trazado` (acción de consulta de sitio; F2 de la pasarela sobre la orilla más alta).
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): 39a52be5614fb993142c717a2232c922ef8fd74a
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): c45efce24c9e64cf999d7f80bda5a0e8614466a5
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada por los especialistas): bcba6df3774920914eba6b069823f64c54f508c9
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada por los especialistas): aded289032119d73bb0776222ffd1e6ee4437e25
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 920dbf26542db7452fd9d1e1edd3c541a92e6882
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 04c79fe8cd4922f51d007250ecbcbae9c2e09ca8
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445

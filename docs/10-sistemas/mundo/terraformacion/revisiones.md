@@ -56,3 +56,12 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23
+Por la segunda revisión de `logistica/caminos` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 11: lo que tenía un camino borrado se pierde en el MVP (antes: "al acopio").
+- Regla 12: el talud de cierre nunca recorta un tramo de camino construido; si el lado alto es un camino, rellena el lado bajo.
+- Interacción con otros sistemas y `pruebas.md` (CA-17d, CA-21) ajustados.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655
+- docs/10-sistemas/mundo/terraformacion/pruebas.md: fafcfd920ec0cd9bdbf35e9aef2644d612482763
