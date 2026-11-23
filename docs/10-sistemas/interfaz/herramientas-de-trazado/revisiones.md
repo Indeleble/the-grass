@@ -162,7 +162,8 @@ Por la segunda revisión de `mundo/terraformacion` y la tercera de `logistica/ca
 - Regla 15: "reunir con…" (acción y gesto armado); cambiar el tipo de un tramo; pérdidas desglosadas al editar. Regla 16: ficha de tramo en obra con sus estados; acción "consultar un sitio". Regla 22: pérdidas en cadena desglosadas. Regla 26: "esperando material", "cerrando" y escalón abierto.
 - F2: la altura se mide sobre el más alto de los terrenos de los dos extremos; tablero horizontal.
 - `pruebas.md`: CA-44, 44b, 45, 45b y 46b reescritos; CA-45c, 45d, 45e, 53d, 53e, 55b, 78c, 78d y 78e nuevos; I5 y CU-18 ajustados.
-- Pendiente: las acciones nuevas ("consultar un sitio", "reunir con…", subherramienta Pasarela) necesitan su tecla en `interfaz/camara-y-controles`, que está aprobada: el cambio va por `/propagate-design-change`.
+- Pendiente: las acciones nuevas ("consultar un sitio", "reunir con…", subherramienta Pasarela) necesitan su tecla en `interfaz/camara-y-controles`, que está aprobada: el cambio va por `/propagate-design-change` (propuesta redactada en `production/informes/cambios-de-diseno/impacto-2026-11-23-camara-y-controles.md`, con J y Mayús+clic).
+- Tabla de acciones de la regla 2: "alternar imán" y "suspender imán" también en Pasarela; la condición de altura incluye la regla 13 y la pasarela (propagación a cámara, 2026-11-23).
 - En `logistica/caminos` se actualizó la nota de interfaz sobre la consulta de un sitio.
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: d2a0a98f17ceb331d41a4d6adc7a5063bbb11319

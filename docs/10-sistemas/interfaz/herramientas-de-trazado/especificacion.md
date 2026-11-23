@@ -75,8 +75,8 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Deshacer paso · Rehacer paso | Herramientas (3) | Hay algo que deshacer · que rehacer |
    | Cancelar último plano confirmado | Herramientas (3) | Existe un plano confirmado con esta herramienta que no ha empezado |
    | Siguiente problema | Herramientas (3) | El plano tiene algún problema o algún aviso (regla 4) |
-   | Alternar imán · Suspender imán (mantener) | Trazar (4) | — |
-   | Cuentagotas (lecho o superficie del agua) · Escribir altura · Subir y bajar un paso | Herramientas (3) | Nodo, borde u objetivo seleccionado o en entrada (reglas 12, 19, 20, 23) |
+   | Alternar imán · Suspender imán (mantener) | Trazar (4) · Pasarela (4) | — |
+   | Cuentagotas (lecho o superficie del agua) · Escribir altura · Subir y bajar un paso | Herramientas (3) | Nodo, pasarela, borde u objetivo seleccionado o en entrada (reglas 12, 13, 19, 20, 23) |
    | Ancho | Herramientas (3) | Trazar, Editar con algo seleccionado o forma lineal de terreno |
    | Cambiar forma (polígono, rectángulo, lineal) · Borde (talud o muro) | Terreno (3) | La subherramienta admite más de una forma, sin trazo en curso · modo área, sin trazo en curso |
    | Volver (Esc) | Subherramienta (4): pasos 1 y 2; Herramientas (3): pasos 1 a 4 | La cadena de la regla 2b |
