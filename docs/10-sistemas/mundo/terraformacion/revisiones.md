@@ -146,3 +146,12 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23 (tras la tercera revisión)
+Por la cuarta revisión de `logistica/caminos` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 11: sin "respetar caminos", la huella del encargo de un camino en obra tampoco cuenta como solape y en las celdas compartidas manda el encargo ajeno.
+- Regla 9 y casos límite del solape: dentro de un nodo compartido por dos caminos, sus encargos no solapan y sus muros no se bloquean (caminos, regla 6, H2).
+- Estados del encargo: el bloqueado se vuelve a validar al terminar o cancelarse la obra que lo impide, y se puede cancelar desde su ficha.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: ae583059d87c144a23675447cafddc60eb8d19f2
+- docs/10-sistemas/logistica/caminos/especificacion.md: 5200e610ee823e4a84af9936d705d46d9f219fcb

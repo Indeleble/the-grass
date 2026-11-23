@@ -138,3 +138,34 @@ Por la tercera revisión de `mundo/terraformacion` (ver su `revisiones.md`, bloq
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: b8d1505f4ffe190f712a6c5c9c5fee9ca4f9e2ec
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: ff66580568f536a2533508961e73ca2f2abc99f3
+
+## Revisión — 2026-11-23 (cuarta) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: systems-designer, world-builder, ai-programmer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 7 · Recomendaciones: ~30 · Veredicto anterior resuelto: parcialmente (4 de 8 resueltos; 4 a medias)
+Resumen: sin choque con los pilares. Fallaban el coste y la geometría de la pasarela (pilares cobrados por la altura elegida, que anulaba la decisión de cruce), qué hay bajo el tablero, el resto partido sin salida, la exención de solape sin "respetar caminos", los grupos que comparten nodo, el rescate y los criterios. Se revisó en la misma sesión con las decisiones H1–H3 del usuario (todas las recomendadas). Aviso: las reglas 9 y 12 tenían dos frases alineadas en esta misma sesión (tras la tercera revisión de terraformación). La versión revisada necesita una revisión independiente.
+Hallazgos:
+- [BLOQUEO] Regla 9 y F5: pilares por la altura elegida (un barranco de 6 m salía más barato que cualquier otra opción); tablero que podía atravesar el terreno; "tierra firme" y "hondonada" sin definir; garantía de cruce sin sitio para los extremos. → Pilares por altura real (`A_pilares`), tablero al menos `altura_pasarela_min_m` sobre el terreno, tierra firme definida, garantía con `ancho_cauce_m` + 2 × `separacion_nodos_min_m`, la hondonada se cruza marcando vado o pasarela a mano.
+- [BLOQUEO] Regla 8/9: el terreno bajo el tablero (el lecho seco quedaba cerrado). → H1: se pasa por debajo con `altura_libre_min_m` (nuevo, 2 m); si no, pared; dos superficies por celda (→ ADR).
+- [BLOQUEO] Estados: el resto partido iba a una fila de "Confirmado sin empezar" y no salía. → Estado Bloqueado (desde sin empezar y En obra), revalidación al terminar la obra que lo impide, cancelar desde la ficha; Partido desde cualquier estado vivo; Desmantelado desde En reemplazo.
+- [BLOQUEO] Regla 12: sin "respetar caminos", la obra ajena solapaba con el encargo del camino en obra (partido inalcanzable). → La exención vale también sin la opción (y en terraformación, regla 11).
+- [BLOQUEO] Regla 6: grupos distintos que comparten celdas en un nodo, con muros que se bloqueaban. → H2: las celdas del nodo cuentan para los dos grupos (también en terraformación: solape y regla 9).
+- [BLOQUEO] Regla 8 (rescate): pasos frente a metros, destino dentro de un vado, aviso por colono, "una vez por paso" frente a reintento diario, islas. → Distancia en línea recta, sin vados ni pasarelas como destino, evaluación por paso y reintento diario, avisos agrupados; H3: islas sin rescate, con aviso por isla.
+- [BLOQUEO] pruebas.md: CA-12 y CA-13 dependían del suavizado; CA-39c usaba un estado prohibido; reglas nuevas sin criterio. → CA-12, 13, 20, 39c, 40, 42, 51d, 53a, 53c reescritos; CA-53d y CA-60 a CA-69 nuevos.
+- [RECOMENDADO] Aplicado: madera de la pasarela todo o nada, construida de una vez, devuelta al cancelar; avisos de tramo bloqueado, rescates e islas; lecho del vado = su franja; "Pendiente de arquitectura" con el contrato de "no hay ruta", la geometría del paso y las dos superficies.
+- [RECOMENDADO] Sin aplicar: aviso de dique por condición hidráulica (W1; choca con "sin protección de cauces", decidirlo el usuario); el vado seco es más lento que el terreno (S4); coste del muro automático y madera sin productor en el MVP (¿leña = madera?); tierra comprometida al dividir o partir el grupo y reserva por cercanía dentro del grupo; pérdida de una pasarela borrada mostrada antes de confirmar; pasarela suelta con accesos imposibles; muros automáticos que quedan tras desmantelar; exención de pendiente sin cota (S12); superficie sin terraformación sobre edificios, acopios o muros (S13); nodos sueltos de una unión borrada demasiado cerca (S14); tramos no contiguos del mismo camino; terraformación regla 11 frente a "respetar caminos" que cambia el encargo del camino tras confirmar (S11); UX (botón de cruce con 4 opciones y "camino" sobre el río; aviso de dique sin señal; sendero casi invisible en estado sendero; material del muro en Editar; texto de Cortado; Mayús+clic con la herramienta activa; selección de encargos del camino); agua suelta sin histéresis; acceso de obra; render (rejilla e interpolación del sendero, costura muro-talud, LOD de Cortado, pilares modulares, semilla de bordes); pruebas (CA-32 y CA-49 mezclados, CA-49b medible, fronteras del partido, estación sin clima, CA-56 en operaciones, CA-20 un caso por parámetro).
+- [RECOMENDADO] Pendiente de otros documentos: generación (orillas que admitan accesos en algún punto de cada cauce; mapa estático del agua); herramientas (pasarela que no toca el terreno y su coste por altura real en el resumen; estado Bloqueado; avisos de isla y rescate).
+Decisiones del usuario (2026-11-23, cuarta): H1 altura libre mínima bajo el tablero; H2 celdas del nodo comunes a los dos grupos; H3 islas sin rescate, con aviso.
+Dependen de las [PREGUNTA] aplazadas: uniones → regla 1, nodos de unión borrados y reunidos, CA-01, 02, 04, 05, 05b–d, 16b, 36c, 40c/d, 45, 48b, 51b/c y 57; cultivos → regla 7, F4, CA-24 a 28, 47 y el hash de CA-56. Ninguna impide aprobar.
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada por los especialistas): b8d1505f4ffe190f712a6c5c9c5fee9ca4f9e2ec
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada por los especialistas): d6f4222e430cb6b3d71ee8cbac1b18d7c61f292e
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): 5200e610ee823e4a84af9936d705d46d9f219fcb
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): ac019467da39bfe294c52d5625766a0039b1cf56
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída: ff665805…; tras alinear): ae583059d87c144a23675447cafddc60eb8d19f2
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 920dbf26542db7452fd9d1e1edd3c541a92e6882
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 504adde2b94b91f4fc45038312f636fc1dfebe9a
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
