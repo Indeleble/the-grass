@@ -459,7 +459,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 - **Avisos:** tramo cortado y camino partido por una terraformación (regla 16).
 - **Requisito del usuario:** la herramienta tiene que ser muy versátil y resolver la mayoría de situaciones.
 
-📌 Interfaz: la herramienta está especificada en `docs/10-sistemas/interfaz/herramientas-de-trazado/`. La consulta de un sitio aún no tiene acción en esa especificación.
+📌 Interfaz: la herramienta está especificada en `docs/10-sistemas/interfaz/herramientas-de-trazado/`. La consulta de un sitio es la acción "consultar un sitio" de esa especificación (regla 16).
 
 ## Referencias cruzadas
 

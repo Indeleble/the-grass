@@ -151,3 +151,21 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 1cdf103ff23bb4a4d09a788d3797e7acccf0352d
 - docs/10-sistemas/logistica/caminos/especificacion.md: 39a52be5614fb993142c717a2232c922ef8fd74a
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655
+
+## Cambios sin revisión — 2026-11-23 (segunda tanda)
+Por la segunda revisión de `mundo/terraformacion` y la tercera de `logistica/caminos` (ver sus `revisiones.md`), con aprobación del usuario:
+- Regla 10: subherramienta **Pasarela** para colocar una pasarela suelta (elección del usuario, 2026-11-23); opción de material de los muros en Trazar.
+- Regla 13: el cruce se detecta por la forma y el origen (cauce del río, rambla, meandro, zanja del jugador) y lleva un botón camino / vado / pasarela; por defecto, camino, sin propuesta por el agua (elección del usuario, 2026-11-23). Vado sobre lecho empinado no construible. Vado y pasarela también fuera de cauces.
+- Regla 3: "relleno en un cauce: no construible" y "el acceso puede hacer de dique" pasan a un solo aviso de dique; filas nuevas: muro añadido a un camino (ajustada), desvío a un nodo (ajustada), corte en el cauce del río (no construible), conexión con el agua (aviso), muro terminado o pared de roca en la huella (no construible), acopio rechazado (clic rechazado); talud que no aterriza con `ancho_talud_max_m`.
+- Regla 4: el aviso "bajo el agua" no cuenta para la revalidación.
+- Regla 6 y estados del plano confirmado: Cerrando; diálogo de cancelar con el cierre previsto y los escalones abiertos.
+- Regla 15: "reunir con…" (acción y gesto armado); cambiar el tipo de un tramo; pérdidas desglosadas al editar. Regla 16: ficha de tramo en obra con sus estados; acción "consultar un sitio". Regla 22: pérdidas en cadena desglosadas. Regla 26: "esperando material", "cerrando" y escalón abierto.
+- F2: la altura se mide sobre el más alto de los terrenos de los dos extremos; tablero horizontal.
+- `pruebas.md`: CA-44, 44b, 45, 45b y 46b reescritos; CA-45c, 45d, 45e, 53d, 53e, 55b, 78c, 78d y 78e nuevos; I5 y CU-18 ajustados.
+- Pendiente: las acciones nuevas ("consultar un sitio", "reunir con…", subherramienta Pasarela) necesitan su tecla en `interfaz/camara-y-controles`, que está aprobada: el cambio va por `/propagate-design-change`.
+- En `logistica/caminos` se actualizó la nota de interfaz sobre la consulta de un sitio.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: d2a0a98f17ceb331d41a4d6adc7a5063bbb11319
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 83b04bddd28ee50fc87bc66db5d938614ab77aef
+- docs/10-sistemas/logistica/caminos/especificacion.md: a3cda0a9cd450ed031b6f1ed86988b6268f68806
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 6214625bccf290c4b1c37f4d35da4bcbd3ceb3b0
