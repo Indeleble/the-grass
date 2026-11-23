@@ -177,3 +177,10 @@ Por la primera revisión de `mundo/generacion-del-mapa` (ver su `revisiones.md`)
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: ee06c3d4394cac165ac92b4b5c2f40e20d82606a
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: f023d46b9dd90e2daf974d5d2aa1a94ba7e0ddfb
+
+## Cambios sin revisión — 2026-11-23 (tras la primera revisión de hidrología)
+Por la primera revisión de `agua/hidrologia` (ver su `revisiones.md`), con aprobación del usuario:
+- Regla 9 (aviso de dique): la frase condicional "cuando hidrología exponga el nivel de crecida por cauce" pasa a citar el nivel de crecida ordinaria que hidrología ya expone por celda del mapa estático del agua (su regla 14 y F6). No es la recomendación W1 (aviso por condición hidráulica), que sigue pendiente de decisión del usuario.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/logistica/caminos/especificacion.md: f46191d44fbdca145d64c87395cd1895257b4cb1
+- docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1

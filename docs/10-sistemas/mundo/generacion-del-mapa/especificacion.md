@@ -112,13 +112,13 @@ Se aplican en este orden.
    - **ramblas:** las celdas de cada rambla;
    - **meandros:** las de cada meandro abandonado;
    - **charca inicial:** las del meandro de la charca y su conexión con el cauce;
-   - **puntos de entrada y salida del río:** las celdas del borde que ocupa el cauce al entrar y al salir. El agua entra por las de entrada (`agua/hidrologia`, regla 2) y solo sale del mapa por las de salida (`agua/hidrologia`, regla 11). Como el remate drena el terreno hacia el cauce, en ese borde no se forma un lago.
+   - **puntos de entrada y salida del río:** las celdas del borde que ocupa el cauce al entrar y al salir. El agua entra por las de entrada (`agua/hidrologia`, regla 2) y solo sale del mapa por las de salida (`agua/hidrologia`, regla 13). Como el remate drena el terreno hacia el cauce, en ese borde no se forma un lago.
 
    Es el mapa que usan terraformación (conexiones y cauce del río), caminos (tierra firme y aviso de dique) e hidrología. El agua que hay cada día la da hidrología, no este mapa.
 8. **Vegetación inicial.** Cada planta tiene especie, posición y edad (dentro del rango de edades de su especie). Solo se usan especies que `ecologia/vegetacion` considere viables en ese sitio (D24, D38), con el contrato provisional de Dependencias.
    - **De arranque:** dentro de `radio_vegetacion_arranque_m` del punto de inicio o de la charca inicial, solo como ayuda de inicio (B: world-generation, "Punto de inicio garantizado"). Se colocan plantas hasta que la madera que dan sume `madera_arranque_min_m3`, sin pasar de `plantas_arranque_max` ni de `densidad_arranque_max_por_ha` en la zona de arranque (D10: sigue pareciendo casi un erial). La madera de cada planta la da la lista de especies (decisión del usuario, 2026-11-23).
    - **Dispersa:** arbustos xerófilos muy escasos en el resto del mapa, con una densidad de `xerofilas_dispersas_por_ha` medida sobre la superficie donde hay alguna especie viable (lore 5.2; elección del usuario, 2026-11-21). El valle sigue siendo casi un erial (D10).
-9. **Asentamiento del agua.** El generador entrega a `agua/hidrologia` el terreno, la columna de estratos, el mapa estático del agua y el punto de inicio. Hidrología lo simula hasta que el agua se estabiliza o hasta `dias_max_asentamiento`, y la partida empieza con el agua como esté (`agua/hidrologia`, regla 14 y casos límite; decisión del usuario, 2026-11-23). El jugador no ve esa fase (D37). Cuánta agua entra por el borde lo define hidrología.
+9. **Asentamiento del agua.** El generador entrega a `agua/hidrologia` el terreno, la columna de estratos, el mapa estático del agua y el punto de inicio. Hidrología lo simula hasta que el agua se estabiliza o hasta `dias_max_asentamiento`, y la partida empieza con el agua como esté (`agua/hidrologia`, regla 16 y casos límite; decisión del usuario, 2026-11-23). El jugador no ve esa fase (D37). Cuánta agua entra por el borde lo define hidrología.
 10. **Fuera del MVP:** ruinas (D20), yacimientos metálicos (D21) y tamaños de 4 a 8 km (D19). El generador deja previsto dónde se añadirán: nuevas fases que no cambian el resultado de las anteriores con la misma semilla.
 
 ### Estados y transiciones
@@ -220,7 +220,7 @@ La condición inicio_seco se define como:
 
 **Rango de salida:** siempre se cumple: la primera terraza ya está a esa altura o más (F4, V3) y el rellano se allana sin bajar de ella (regla 3).
 **Ejemplo:** con un margen de 3 m, si el cauce está a 120 m, el punto más bajo del rellano tiene que estar a 123 m o más.
-**Contrato:** el margen tiene que superar la subida del agua en una crecida ordinaria, y esa la define `agua/hidrologia` (su regla 12 y F6). Esa comprobación queda en las pruebas de hidrología.
+**Contrato:** el margen tiene que superar la subida del agua en una crecida ordinaria, y esa la define `agua/hidrologia` (su regla 14 y F6). Esa comprobación queda en las pruebas de hidrología.
 
 ### F4. Restricciones entre parámetros (validación de datos)
 
@@ -380,7 +380,7 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
 
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| agua/hidrologia (borrador) | Caudal que entra por el borde (regla 2), salida solo por las celdas de salida (regla 11), crecida ordinaria (regla 12, F6), asentamiento y `dias_max_asentamiento` (regla 14) | Reglas 2, 7 y 9, F3 |
+| agua/hidrologia (borrador) | Caudal que entra por el borde (regla 2), pico de crecida (regla 3), salida solo por las celdas de salida (regla 13), crecida ordinaria y nivel de crecida (regla 14, F6), asentamiento y `dias_max_asentamiento` (regla 16) | Reglas 2, 7 y 9, F3 |
 | mundo/terraformacion (borrador) | `espesor_capa_m`, fondo que aflora (regla 6), talud y `angulo_talud_max_grados` (regla 8, F4), `margen_borde_rio_m` (regla 11), cauce del río y su orilla (regla 14) | Reglas 2, 6 y 7, F4 (V6) |
 | logistica/caminos (borrador) | `separacion_nodos_min_m`, `luz_pasarela_max_m` y garantía de cruce (regla 9), `pendiente_max_transitable_grados` e islas (regla 8), `pendiente_max_grados` | Reglas 2, 3 y 4, F4 (V7, V11, V12) |
 | interfaz/camara-y-controles (aprobada) | Cámara centrada en el punto de inicio, límites del mapa | Requisitos de interfaz |

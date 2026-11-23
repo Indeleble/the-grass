@@ -162,3 +162,10 @@ Por la primera revisión de `mundo/generacion-del-mapa` (ver su `revisiones.md`)
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 141a92158f084939ee00999bbd385d67921e1911
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: f023d46b9dd90e2daf974d5d2aa1a94ba7e0ddfb
+
+## Cambios sin revisión — 2026-11-23 (tras la primera revisión de hidrología)
+Por la primera revisión de `agua/hidrologia` (ver su `revisiones.md`), con aprobación del usuario:
+- Citas a hidrología con su numeración nueva: respuesta al terreno (regla 15, dos citas), acumulación y umbral visible (regla 6, dos citas), erosión (regla 18), acuífero (regla 10). Sin cambios de diseño: hidrología fija ahora en su regla 15 lo que recibe de terraformación (varios cambios por clave canónica, relleno bajo agua, corte, escalones, muros y paredes estancos).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 73301069b0d061269f038de6d75eb12cad41d9cc
+- docs/10-sistemas/agua/hidrologia/especificacion.md: c0e2890d7e66eb83458f1266bef79cd3939787d1
