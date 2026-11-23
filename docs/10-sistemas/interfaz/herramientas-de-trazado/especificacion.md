@@ -134,14 +134,14 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Relleno de un camino de más de `altura_relleno_aviso_m` sobre el terreno, o que cruza el cauce del río, una rambla, un meandro o una zanja del jugador ("el relleno puede hacer de dique") | Construible con aviso | Caminos, regla 9 (decide el jugador) |
    | Talud que no aterriza (ladera tan empinada como el talud o más, o talud de más de `ancho_talud_max_m`), sin muro | No construible | Terraformación, regla 8 y F4 |
    | Huella de un encargo sobre un acopio | No construible | Terraformación, regla 5 |
-   | Huella de un encargo (regla 22b) a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, bajo un edificio, o sobre un muro terminado o una pared de roca ajenos | No construible | Terraformación, reglas 8, 9 y 11 |
+   | Huella de un encargo (regla 22b) a menos de `margen_borde_rio_m` de los puntos de entrada y salida del río, bajo un edificio, o sobre un muro terminado o una pared de roca ajenos (no cuentan los de su propio encargo, lote o camino) | No construible | Terraformación, reglas 8, 9 y 11 |
    | Corte dentro del cauce del río | No construible | Terraformación, regla 14 |
    | Excavación que conecta con agua que ya existe ("el agua entrará al terminar el último corte") | Construible con aviso | Terraformación, regla 3 (conexión con el agua) |
    | Colocar un acopio sobre agua visible, un edificio, un camino o la huella de un encargo sin terminar | Clic rechazado (no entra en el plano) | Terraformación, regla 5 |
    | Nodos o uniones a menos de `separacion_nodos_min_m` sin enganche (`separacion_nodos`); anillo de menos de tres nodos (`anillo_minimo`); rama en "seguir el terreno" con la altura del nodo a más de `ajuste_terreno_max_m` del terreno (`ajuste_terreno`) | No construible | Esta especificación, regla 11; caminos, reglas 1 y 3 |
    | Bordes de un plano inclinado que se cortan o quedan demasiado cerca (`bordes_se_cortan`); plano inclinado o muro suelto sin terminar de definir | No construible | Esta especificación, reglas 20 y 23 |
    | Ctrl+clic sin objetivo, destino de reunir que no es suelto (`destino_no_suelto`), unión pedida desde demasiado lejos ("acércate para unir") | Clic rechazado (no entra en el plano) | Esta especificación, reglas 2, 11 y 15 |
-   | Huella de un encargo que solapa otro encargo | No construible | Terraformación, casos límite (los encargos de un mismo lote de terraza no cuentan: regla 10) |
+   | Huella de un encargo que solapa otro encargo | No construible | Terraformación, casos límite (no cuentan los encargos de un mismo lote de terraza, regla 10, ni los de un mismo camino, caminos regla 6) |
    | Superficie nueva de tierra más empinada que `angulo_talud_max_grados` de su sustrato, sin muro | No construible | Terraformación, regla 8 |
    | Talud que no cabe del lado de la obra con "respetar caminos" | No construible | Esta especificación, regla 22; terraformación, regla 11 |
    | Terraza sin desnivel para un escalón; plataforma con ancho llano útil menor que `ancho_llano_min_m`; terraza cuya huella toca un cauce o rambla | No construible | Esta especificación, regla 21 |
@@ -150,6 +150,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Tramo de zanja cuyo fondo queda sobre el terreno ("tramo sin excavar") | Construible con aviso | Esta especificación, regla 19 |
    | Madera, piedra u otro material insuficiente | Construible con aviso | Esta especificación, casos límite (la espera es de obras) |
    | Muro más alto que su máximo, con talud añadido encima | Ajustada | Terraformación, casos límite y F5 |
+| Talud encima de un muro que no aterriza (corte) o que no cabe dentro del área o pasa de `ancho_talud_max_m` (relleno) | No construible | Terraformación, regla 9 y F5 |
    | Pasarela con margen escaso; vado o pasarela que nacerá Cortado | Construible con aviso | F2; caminos, regla 9 y estados |
    | Vado o pasarela en un plano de caminos | Construible con aviso ("el nivel cambia con las estaciones") | Caminos, regla 9 |
    | Encargo de terreno que corta o rellena un cauce o rambla | Construible con aviso ("el agua del cauce se redistribuirá") | Hidrología (el terreno hace de dique) |
@@ -344,7 +345,7 @@ Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las dos 
 |---|---|---|
 | Confirmado sin empezar | Cancelado | "Cancelar último plano confirmado" o cancelar desde su ficha |
 | Confirmado sin empezar | Empezado | Primer efecto irreversible (regla 6) |
-| Confirmado sin empezar | Lo que decida obras | Deja de ser construible antes de empezar (casos límite) |
+| Confirmado sin empezar | Lo que decida obras, como bloqueado | Deja de ser construible antes de empezar (casos límite); lleva su marca y su aviso (`mundo/terraformacion`, estados y regla 15) |
 | Empezado | Cerrando | Cancelar desde su ficha: lo hecho se queda y se cierran los bordes (`mundo/terraformacion`, regla 12) |
 | Cerrando | Cancelado | Terminan o se abandonan sus cierres; lo que no se pudo cerrar queda como escalón abierto |
 | Empezado | Terminado | Obras lo termina |

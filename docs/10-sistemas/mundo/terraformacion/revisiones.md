@@ -10,7 +10,7 @@ relacionados:
 
 # Revisiones — Terraformación
 
-Primera revisión de diseño: 2026-11-23 (abajo, después de los cambios sin revisión que la precedieron). Segunda: 2026-11-23, al final.
+Primera revisión de diseño: 2026-11-23 (abajo, después de los cambios sin revisión que la precedieron). Segunda y tercera: 2026-11-23, al final.
 
 ## Cambios sin revisión — 2026-11-22
 Por las revisiones segunda y tercera de `interfaz/herramientas-de-trazado` (ver su `revisiones.md`), con aprobación del usuario:
@@ -114,3 +114,35 @@ Por la tercera revisión de `logistica/caminos` (ver su `revisiones.md`), con ap
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 6214625bccf290c4b1c37f4d35da4bcbd3ceb3b0
 - docs/10-sistemas/mundo/terraformacion/pruebas.md: 6da4fb6e5f87d4974d98ec599c1ad4602a0acefc
+
+## Revisión — 2026-11-23 (tercera) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: world-builder, systems-designer, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 10 · Recomendaciones: 25 · Veredicto anterior resuelto: parcialmente (3 de 10 resueltos; 7 a medias o no)
+Resumen: la estructura aguanta y sirve a los pilares 1 a 3, sin ningún pilar roto. Los arreglos de la segunda revisión dejaban un interbloqueo entre muro de piedra, corte de roca y conexión, varias conexiones que nunca terminaban, cierres sin salida, madera sin fuente y tierra de un corte terminado sin dueño. Se revisó en la misma sesión con las decisiones G1–G7 del usuario (todas las recomendadas). La versión revisada necesita una revisión independiente.
+Hallazgos:
+- [BLOQUEO] Regla 3.2 frente a 3.4: interbloqueo si el corte de roca que da piedra a su muro es también la conexión. → La excepción del punto 2 manda; ese corte nunca es conexión.
+- [BLOQUEO] Regla 3.4 y 14: varias conexiones (o una charca interior) dejaban la segunda bajo agua para siempre; conexión definida por el agua visible del momento; dos definiciones de orilla; "el río es agua permanente" contra hidrología regla 2. → G1: conexión fijada al confirmar con el mapa estático del agua de generación, solo se añade; tras la primera conexión, las demás no pasan a Bajo agua; el cauce del río no se corta lleve agua o no; orilla fija.
+- [BLOQUEO] Regla 12: Cerrando no siempre terminaba (faltaban talud que no aterriza, cauce del río, acopio, huella del grupo del camino) y un cierre podía esperar tierra. → Causas añadidas; el cierre reserva al encargarse y nunca espera; los cierres se calculan después de devolver lo reservado.
+- [BLOQUEO] Regla 12 y 15: el escalón abierto no tenía dueño ni fin. → G2: objeto del mundo consultable, con causa; desaparece cuando otro encargo deja el borde sin desnivel.
+- [BLOQUEO] Reglas 4, 5 y 9: el primer muro de madera esperaba para siempre (solo cortes y acopios). → G3: existencias de la colonia por transporte; lo del acopio lo reserva cualquiera; primero lo recuperado.
+- [BLOQUEO] Regla 4: la tierra de un corte terminado no tenía dueño; sin orden de celdas; reserva que no juntaba acopios. → G4: tierra comprometida con su encargo, lote o grupo; varias fuentes por cercanía; orden fijo de celdas (→ ADR).
+- [BLOQUEO] F4 y F5: supuesto de los estratos en ladera sin decir; talud sobre muro en relleno sin regla si no cabe. → F4 aclarada (estratos paralelos a la ladera; la regla 8 manda en lo irregular) con ejemplos; talud de relleno con muro `(Δh − h_muro)/tan θ_min`, no construible si no cabe. Desacuerdo: el systems-designer dio la fórmula por estratos como incorrecta; se comprobó que es correcta con estratos paralelos y solo faltaba decirlo.
+- [BLOQUEO] Estados y regla 11: se podía edificar en la huella de un encargo en curso y el encargo quedaba parado sin marca. → G5: no se edifica en una huella sin terminar; estado "bloqueado" con marca y aviso para lo que quede (camino partido, mods).
+- [BLOQUEO] Entre documentos: caminos "construido" frente a "construido o en obra"; herramientas sin la excepción del grupo del camino; "seguir el terreno" sobre el cauce del río. → Alineados en caminos (reglas 9 y 12) y herramientas (regla 3 y "Plano confirmado"); ver sus "Cambios sin revisión".
+- [BLOQUEO] pruebas.md: CA-50 contradecía la regla 11; CA-16 insatisfacible; CA-02c y CA-19 dependían de la coma flotante. → Reescritos; CA-50 partido en a–d; CA-41 con una causa por test; CA-53 a CA-65 nuevos.
+- [RECOMENDADO] Aplicado: muro sin lados que se retira al cancelar (G6); dique sobre el río lo decide el jugador, con aviso (G7); el aviso de esperar tierra no cuenta los días mientras haya cortes propios pendientes; lo reservado sin salir vuelve a su origen (cancelar no transporta gratis); grupo del camino en las reglas 3.2–3.4; edición de camino cancelada: sus bordes absorbidos se cierran; acopio automático con reservas no desaparece; "tocar" un muro es compartir celda; θ_terreno abierto; escalón vertical, mapa del agua, orden de celdas y guardado de entidades a "Pendiente de arquitectura".
+- [RECOMENDADO] Sin aplicar: cola de reservas estricta o con salto (S8); completar con el otro tipo antes de que acabe el corte fértil (S7); en el grupo del camino, servir por distancia; sumidero del excedente y retirar o mover acopios (E-6); cierres que cuentan con la tierra de otros cierres; cuándo reserva un tramo (al asignarse); muro colgando si otro encargo cambia la celda vecina al muro (T2); agua desplazada y humedad excavada (W4, de hidrología); cierre abandonado por agua pasajera (W5); contrato muro/pared con hidrología (W6); orden de relleno por identificador de sustrato (W8); terrazas en laderas de 20° (W9, spike); acopio sobre cauce seco; dos conexiones a distinta cota; conexión invisible en el plano; diálogo de cancelar de un lote y "previsto"; aviso al confirmar de una pared de roca permanente; piedra del propio corte en el resumen; acopio automático sin punto libre; render (costura de muro y talud, pared de roca a media ladera, acopios mixtos y su tope, transición frente al agua, marcas sobre el agua); pruebas (guardado a media obra, varios tramos en el mismo paso, CA-30b con ≥ 3 permutaciones, CA-35, CA-37 y CA-17b medibles, propiedad "Cerrando siempre termina" en las secuencias de CA-05).
+- [RECOMENDADO] Pendiente de otros documentos: generación debe exponer el mapa estático del agua (cauce del río, cauces, ramblas, meandros, charcas iniciales) y los puntos de entrada y salida del río; `construccion/edificios` rechazará edificios en la huella de un encargo sin terminar; `produccion/recursos-y-materiales`, existencias de madera y piedra.
+Decisiones del usuario (2026-11-23, tercera): G1 conexión con el mapa estático del agua y sin Bajo agua tras la primera conexión; G2 escalón abierto como objeto consultable; G3 material de muros de las existencias, acopios reservables por cualquiera; G4 tierra comprometida, varias fuentes y orden fijo de celdas; G5 sin edificios en huellas sin terminar; G6 muro sin lados se retira al cancelar; G7 dique sobre el río lo decide el jugador.
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada por los especialistas): 6214625bccf290c4b1c37f4d35da4bcbd3ceb3b0
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada por los especialistas): 6da4fb6e5f87d4974d98ec599c1ad4602a0acefc
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): ff66580568f536a2533508961e73ca2f2abc99f3
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): c5213eb3da6353f7338c542d4fc35701e5753bb1
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 920dbf26542db7452fd9d1e1edd3c541a92e6882
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 82b36bd1f48de5389ab18aa1b801b7aeb86c3867
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída): a3cda0a9cd450ed031b6f1ed86988b6268f68806; (tras alinear): b8d1505f4ffe190f712a6c5c9c5fee9ca4f9e2ec
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída): c8d26e1166c3b467f9c31b3ae73499d79543e502; (tras alinear): 504adde2b94b91f4fc45038312f636fc1dfebe9a
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445

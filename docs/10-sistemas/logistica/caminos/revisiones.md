@@ -130,3 +130,11 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Cambios sin revisión — 2026-11-23 (tras la tercera revisión)
+Por la tercera revisión de `mundo/terraformacion` (ver su `revisiones.md`, bloqueo de alineación entre documentos), con aprobación del usuario:
+- Regla 9: única excepción a "decide el jugador": el cauce del río no se corta (terraformación, regla 14); un camino que lo necesitaría cortar no es construible en esa parte, y quedan el relleno, el vado o la pasarela.
+- Regla 12: el talud de cierre tampoco recorta un tramo de camino en obra (antes: solo "construido").
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/logistica/caminos/especificacion.md: b8d1505f4ffe190f712a6c5c9c5fee9ca4f9e2ec
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: ff66580568f536a2533508961e73ca2f2abc99f3

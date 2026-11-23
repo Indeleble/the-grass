@@ -170,3 +170,12 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 83b04bddd28ee50fc87bc66db5d938614ab77aef
 - docs/10-sistemas/logistica/caminos/especificacion.md: a3cda0a9cd450ed031b6f1ed86988b6268f68806
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 6214625bccf290c4b1c37f4d35da4bcbd3ceb3b0
+
+## Cambios sin revisión — 2026-11-23 (tercera tanda)
+Por la tercera revisión de `mundo/terraformacion` (ver su `revisiones.md`), con aprobación del usuario:
+- Tabla de la regla 3: el muro terminado o la pared de roca en la huella no cuentan si son de su propio encargo, lote o camino; el solape tampoco cuenta entre encargos de un mismo camino; fila nueva "talud encima de un muro que no aterriza o no cabe en el área" (no construible).
+- Estados del plano confirmado: "lo que decida obras" se muestra como bloqueado, con marca y aviso.
+- Pendiente para la revisión de esta especificación: escalón abierto consultable (con su causa) mediante "consultar un sitio"; estado "bloqueado" en la regla 26; aviso de dique también en encargos de terreno sobre el cauce del río (ya cubierto por la fila de cauces y ramblas).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 504adde2b94b91f4fc45038312f636fc1dfebe9a
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: ff66580568f536a2533508961e73ca2f2abc99f3
