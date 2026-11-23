@@ -1,3 +1,13 @@
+---
+titulo: Revisiones — Hidrología
+sistema: agua/hidrologia
+estado: borrador
+fecha: 2026-11-23
+relacionados:
+  - docs/10-sistemas/agua/hidrologia/especificacion.md
+  - docs/10-sistemas/agua/hidrologia/pruebas.md
+---
+
 # Revisiones — Hidrología
 
 ## Cambios sin revisión — 2026-11-23 (antes de la primera revisión)

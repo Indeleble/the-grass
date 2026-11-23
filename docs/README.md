@@ -5,7 +5,7 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 24 |
+| borrador | 26 |
 | en-revision | 0 |
 | aprobado | 2 |
 | Preguntas abiertas | 13 |
@@ -92,17 +92,17 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas. Tampoco se cuentan las menciones en `revisiones.md` y `pruebas.md`, ni la repetición de cada pregunta en "Preguntas abiertas".
 7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
-9. **Revisiones** (2026-11-23): los `revisiones.md` se cuentan en el recuento general.
-   - Cámara y controles: verificación acotada APPROVED y especificación aprobada por el usuario.
-   - Terraformación (tercera revisión, decisiones G1–G7) y caminos (cuarta, H1–H3) dieron NEEDS REVISION y se revisaron en la misma sesión: necesitan un `/design-review` independiente en una sesión nueva. Cada una tiene además cambios sin revisión derivados de la otra. En caminos, las [PREGUNTA] de uniones y cultivos están aplazadas de forma explícita y no impiden aprobar.
-   - Herramientas de trazado: revisión completa tras sus tres tandas de cambios sin revisión, NEEDS REVISION (5 bloqueos), revisada en la misma sesión con las decisiones I1–I3. Basta una verificación acotada de lo tocado. La [PREGUNTA] de uniones está aplazada.
-10. **Fechas de cabecera**: corregidas el 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha.
-11. **Pendientes de otros documentos** (anotados en los registros de terraformación y caminos):
-   - `interfaz/herramientas-de-trazado`: los pendientes de terraformación y caminos están aplicados (revisión completa del 2026-11-23; ver su `revisiones.md`).
-   - `agua/hidrologia`: nivel de crecida por cauce; su F2 cita "caminos, regla 9" (es la 10); "supera" frente a "≥" en su regla 5; recibir el estrato superficial.
-   - `mundo/generacion-del-mapa`: ancho máximo de las ramblas; capa de roca sin suelo; `espesor_capa_m` compartido; su cita a "terraformación, regla 5" es ahora la 6; exponer el mapa estático del agua (cauce del río, cauces, ramblas, meandros, charcas iniciales) y los puntos de entrada y salida del río; garantizar en cada cauce algún punto con orillas que admitan accesos.
+9. **Revisiones** (2026-11-23, sesión del bloque fundacional). Las cinco dieron NEEDS REVISION y se revisaron en la misma sesión con decisiones del usuario, así que todas necesitan un `/design-review` independiente en una sesión nueva:
+   - Generación del mapa (primera, D1–D8) e hidrología (primera, H-D1–H-D8).
+   - Terraformación (cuarta, T-D1–T-D4; T-D3: el río es orografía, sin ninguna protección) y caminos (quinta, C-D1–C-D8; W1 descartado).
+   - Herramientas de trazado: verificación acotada de I1–I3 (resueltos) con cinco arreglos de alineación.
+   - Cámara y controles: aprobada, sin cambios. En caminos y herramientas, las [PREGUNTA] de uniones y cultivos siguen aplazadas.
+10. **Fechas de cabecera**: corregidas el 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha. Los `revisiones.md` de generación e hidrología recibieron su cabecera YAML después de escribirse, en el cierre de la sesión.
+11. **Pendientes de otros documentos**:
+   - Cerrados hoy: los de `mundo/generacion-del-mapa` (estratos, mapa estático del agua, ramblas, orillas, pendiente natural) y `agua/hidrologia` (nivel de crecida, "≥", estrato superficial, cita a caminos).
    - `construccion/edificios` (sin especificación): rechazar edificios en la huella de un encargo de terraformación sin terminar.
-   - `produccion/recursos-y-materiales` (sin especificación): existencias de madera y piedra de la colonia, de las que se sirven muros y pasarelas.
+   - `produccion/recursos-y-materiales` (sin especificación): existencias de madera y piedra; unidad de la madera y si la leña de las plantas es madera (generación, caminos y terraformación lo esperan).
+12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).
 <!-- indice:fin -->

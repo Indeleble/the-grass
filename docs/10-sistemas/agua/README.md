@@ -7,7 +7,7 @@ El agua del valle: de dónde sale, por dónde corre, dónde se acumula, cómo la
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [hidrologia/](hidrologia/README.md) | 2 borrador | | 0 |
+| [hidrologia/](hidrologia/README.md) | 3 borrador | | 0 |
 | [obras-hidraulicas/](obras-hidraulicas/README.md) | sin documentos | | 0 |
 | [riego/](riego/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

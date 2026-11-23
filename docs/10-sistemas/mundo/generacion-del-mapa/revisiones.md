@@ -1,3 +1,13 @@
+---
+titulo: Revisiones — Generación del mapa
+sistema: mundo/generacion-del-mapa
+estado: borrador
+fecha: 2026-11-23
+relacionados:
+  - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md
+  - docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md
+---
+
 # Revisiones — Generación del mapa
 
 ## Revisión — 2026-11-23 — Verdict: NEEDS REVISION (revisada en la misma sesión)
