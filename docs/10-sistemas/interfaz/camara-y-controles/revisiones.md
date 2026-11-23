@@ -125,3 +125,27 @@ Huellas (git hash-object):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f664e86014549c7b6e08b04f3ac76e5d84922594
 - docs/10-sistemas/logistica/caminos/especificacion.md: 39a52be5614fb993142c717a2232c922ef8fd74a
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: 65fa46045ea3cff3a5020da3e136c2309702b655
+
+## Cambio aprobado aplicado en modo admin — 2026-11-23
+Origen: informe de impacto `production/informes/cambios-de-diseno/impacto-2026-11-23-camara-y-controles.md`, aprobado con `/propagate-design-change` el 2026-11-23. Lo originan los commits `28a365b` (alineación de herramientas de trazado con terraformación y caminos) y `3e2ec3f` (propagación a cámara y controles).
+Cambios aplicados en `especificacion.md`:
+- Regla 15, nivel 4: añadido Pasarela.
+- Regla 19, línea de "Elegir la subherramienta n": con la herramienta de caminos, F1 Trazar, F2 Editar, F3 Sendero y F4 Pasarela.
+- Regla 19, Selección: Mayús+clic para consultar un sitio.
+- Regla 19, Trazar: V cambia entre camino, vado y pasarela.
+- Regla 19, Editar: la selección incluye vado, pasarela o cruce marcado; V cambia el tipo del tramo seleccionado; J, reunir con….
+- Regla 19, nueva fila Pasarela (4) tras Sendero.
+- Regla 20: J añadida a las letras que se asignan por su letra.
+
+Cambios en `pruebas.md`: CA-47 (perfil con Pasarela y Mayús+clic en la ayuda), CA-29b y CA-31 (validación con el contexto Pasarela) y tres criterios nuevos: CA-49 (F4 y Pasarela), CA-50 (J y reunir con…) y CA-51 (Mayús+clic y consultar un sitio).
+
+Decisiones del usuario (2026-11-23):
+- J para "reunir con…".
+- Mayús+clic para "consultar un sitio".
+- "Material de los muros" solo como botón en pantalla, no como tecla.
+
+Validación de la regla 19 tras el cambio: en ningún perfil hay dos acciones del mismo nivel con la misma asignación. I y Alt aparecen en Trazar y en Pasarela, pero son subherramientas distintas de la herramienta de caminos y ningún perfil las contiene a la vez. J solo está en Editar, y Mayús+clic solo en Selección. En QWERTY, AZERTY y QWERTZ, ninguna letra asignada por letra (incluida J) cae en la tecla física de una asignación por posición (W A S D Q E R F) con los mismos modificadores.
+
+Huellas (git hash-object, tras la edición):
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- docs/10-sistemas/interfaz/camara-y-controles/pruebas.md: 0f36fb4daf1c6be3894a05a5fb8144364423bed9

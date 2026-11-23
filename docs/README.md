@@ -99,7 +99,6 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 10. **Fechas de cabecera**: corregidas el 2026-11-23 las de la especificación, `pruebas.md` y `revisiones.md` de herramientas y el `revisiones.md` de cámara (con aprobación del usuario). Las huellas anotadas en sus registros son anteriores a ese cambio de fecha.
 11. **Pendientes de otros documentos** (anotados en los registros de terraformación y caminos):
    - `interfaz/herramientas-de-trazado`: los pendientes de terraformación y caminos ya están aplicados como cambios sin revisión (commits `28a365b` y `3e2ec3f`; ver su `revisiones.md`).
-   - `interfaz/camara-y-controles` (aprobada): falta aplicar en modo admin el cambio redactado en [el informe de impacto](../production/informes/cambios-de-diseno/impacto-2026-11-23-camara-y-controles.md) (contexto Pasarela, J para "reunir con…", Mayús+clic para "consultar un sitio").
    - `agua/hidrologia`: nivel de crecida por cauce; su F2 cita "caminos, regla 9" (es la 10); "supera" frente a "≥" en su regla 5; recibir el estrato superficial.
    - `mundo/generacion-del-mapa`: ancho máximo de las ramblas; capa de roca sin suelo; `espesor_capa_m` compartido; su cita a "terraformación, regla 5" es ahora la 6.
 
