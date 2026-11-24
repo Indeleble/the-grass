@@ -8,7 +8,7 @@
 | borrador | 29 |
 | en-revision | 0 |
 | aprobado | 2 |
-| Preguntas abiertas | 18 |
+| Preguntas abiertas | 17 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -68,7 +68,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
-| | herramientas-de-trazado | [borrador](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 2 (1 aplazada) |
+| | herramientas-de-trazado | [borrador](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 1 (aplazada) |
 | | avisos | pendiente | pendiente | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
@@ -91,8 +91,8 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 3. **Carpetas sin README**: resuelto el 2026-11-24 (`00-vision/`, `00-vision/borradores/`, `90-referencias/` y `90-referencias/godot/` ya tienen README).
 4. **Descripción del juego**: resuelto el 2026-11-24 a petición del usuario (título, encabezado, primer párrafo y leyenda ya no dicen "propuesta").
 5. **Preguntas en README**: `colonos/ciclo-de-vida` lleva una `[PREGUNTA]` en el texto manual; se cuenta en su sistema. El `[PREGUNTA 1]` de `partida/tiempo/README.md` se quitó el 2026-11-24, al cerrar el usuario la pregunta 1 de la descripción.
-13. **Revisiones de `partida/tiempo`** (2026-11-24: tres, todas NEEDS REVISION, tamaño L; registro en `revisiones.md`). La tercera fue en sesión independiente (6 bloqueos de precisión); se corrigió en esa misma sesión con decisiones del usuario, así que necesita otro `/design-review` en una sesión nueva. Propagada a `agua/hidrologia` e `interfaz/herramientas-de-trazado` (informes en `production/informes/cambios-de-diseno/`). Quedan 5 preguntas abiertas en hidrología y el cambio de Espacio en `interfaz/camara-y-controles` (aprobada), que se aplica en modo admin.
-6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-24: descripción 0 (su pregunta 1 la cerró el usuario ese día), mapa 3, hidrología 5, tiempo 4, caminos 3 (2 aplazadas), herramientas 2 (1 aplazada; la 2, retirar órdenes en cola, nueva del 2026-11-24) y ciclo de vida 1 (en su README); total 18. La del árbol del difunto está a la vez en el mapa y en ciclo de vida.
+13. **Revisiones de `partida/tiempo`** (2026-11-24: cuatro, todas NEEDS REVISION, tamaño L; registro en `revisiones.md`). La cuarta, en sesión independiente y degradada a lean por el límite de uso, dejó 2 bloqueos (sol a 50x y órdenes en cola); se corrigieron en esa misma sesión con decisiones del usuario, así que necesita otro `/design-review` en una sesión nueva. Propagada a `agua/hidrologia` e `interfaz/herramientas-de-trazado` (informes en `production/informes/cambios-de-diseno/`). Quedan 5 preguntas abiertas en hidrología y el cambio de Espacio en `interfaz/camara-y-controles` (aprobada), que se aplica en modo admin.
+6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-24: descripción 0 (su pregunta 1 la cerró el usuario ese día), mapa 3, hidrología 5, tiempo 4, caminos 3 (2 aplazadas), herramientas 1 (aplazada; la 2, retirar órdenes en cola, la cerró el usuario el 2026-11-24) y ciclo de vida 1 (en su README); total 17. La del árbol del difunto está a la vez en el mapa y en ciclo de vida.
 7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23, sesión del bloque fundacional). Las cinco dieron NEEDS REVISION y se revisaron en la misma sesión con decisiones del usuario, así que todas necesitan un `/design-review` independiente en una sesión nueva:
