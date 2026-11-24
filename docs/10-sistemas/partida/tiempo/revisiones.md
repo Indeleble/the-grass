@@ -137,3 +137,34 @@ Huellas (git hash-object):
 - docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-24 (quinta, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, world-builder, ux-designer, technical-artist, technical-director, creative-director (síntesis)
+Bloqueos: 6 · Recomendaciones: 7 grupos · Veredicto anterior resuelto: sí (los 2 bloqueos y las 7 recomendaciones de la cuarta)
+Resumen: Las decisiones del usuario están bien aplicadas y las cifras cuadran (CA-26, CA-30, CA-21c, CA-46, CA-52, F1–F4, totales de CA-40). Quedan bloqueos de precisión: tres criterios que una implementación correcta fallaría (CA-40 con Euler a 1/64, CA-35c, CA-32), comandos pendientes que el guardado pierde, el sol a 50x bajo el horizonte con la hora de día y la acción de Tab frente a cámara (aprobada).
+Hallazgos:
+- [BLOQUEO] CA-40: con la F3 literal de hidrología (P con la H del inicio del paso), Euler 1/64 → 1/128 cambia un 0,36 % (medido), no 0,13 %; la referencia a 1/64 sale P = 9,655, fuera de 9,59 ± 0,05. Basta 1/128 (frente a 1/256, 0,18 %) o la solución exacta. Por tormenta salen 4,78 y 4,81 mm.
+- [BLOQUEO] CA-35c: `umbral_velocidad_real_frac` = 0,99 no se puede aceptar con umbral < ocultar ≤ 0,99.
+- [BLOQUEO] CA-32: `1·5·101` da 606 pasos/s, por encima del `pasos_por_s_max` del test, y puede rechazarse por F4 nombrando otro dato.
+- [BLOQUEO] Interacción (guardado, líneas 146 y 426): un comando emitido al cerrar el día se aplica en el paso siguiente (regla 12) y se pierde si se guarda en pausa a las 00:00; solo se guarda la cola del jugador.
+- [BLOQUEO] Requisitos visuales (sol), CA-41b: a 50x el sol que se ve puede quedar bajo el horizonte con la hora de día (1,4–3,2 s con luz de día); el salto bajo el horizonte retrocede hasta ~13° frente a "nunca retrocede"; unidad del tope sin fijar.
+- [BLOQUEO] Requisitos de interfaz (línea 384): "la misma acción que Tab" no lleva al aviso causante (camara-y-controles, líneas 136 y 166).
+- [RECOMENDADO] Guardado y orden: contador de pasos e histéresis de avisos en el guardado; orden entre jugador, sistemas y mods; fases de suscriptores; "sin límite" frente a 2³¹; `paso_mundo_s` entero; sellado, secuencia y lote a Pendiente de arquitectura.
+- [RECOMENDADO] Sol y luz: pausa y carga del seguidor; sol adelantado tras bajar de 50x; tope mínimo ≥ 1,4; filtro de primer orden con τ; "no llega a oscurecer" (87 %) y umbral de CA-52; validez a 100x; `luz_minima_noche` 0,02 frente a "a las 6:00 se ve"; presupuesto de sombras.
+- [RECOMENDADO] CA-40 no detecta el mismo forzamiento (tormentas a 36,5 días naturales); f como fracción entera.
+- [RECOMENDADO] pruebas.md: CA-19 (estado dentro de la guarda, teclado y clic), CA-18d encadenado, "durante el paso" en CA-24/24b/24c/29, CA-18b, 21c, 21d, 35b, 41, 41b, 47, 50; cobertura del caso 15, `luz_minima_noche`, interpolación y textos.
+- [RECOMENDADO] Regla 5: "un año por año de calendario" vale desde el año 2 (el primer día parcial ya es decisión del usuario).
+- [RECOMENDADO] Cruces: línea 150 frente a la pregunta 2 de hidrología abierta; evaporación libre (su pregunta 5); "desde 92 días" (91 da 1,0034); rango 10–90 que es 14–90 con las tormentas propuestas. Fuera de tiempo: CA-05b y CA-18a de hidrología prueban contra su regla 3.
+- [RECOMENDADO] Interfaz: orden en cola que falla al reanudar y Ctrl+Mayús+Z sobre un plano en cola; celdas de En pausa automática; mensaje de guarda legible; velocidad real en pausa; "adaptado de WCAG"; avisos sin parpadeo; año de 6 cifras.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: e9492bf4a056f53ca4862dea18e592e388391bb5
+- docs/10-sistemas/partida/tiempo/pruebas.md: 365500deb228acf308dfd00f4e4eb09c0e480238
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 70a8b9379ec6e0831945d9d6a16d4331be5c7d52
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 02b748ca396a51b35bc460f98ac6c4bf73ff5f3d
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 778383df806238c0ff20a18d0bb36b0e504fbefb
+- docs/10-sistemas/logistica/caminos/especificacion.md: 31164b7a2b2d29ef4b550fe79251ee89d5ad3ca4
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
