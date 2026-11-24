@@ -190,9 +190,9 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - El autoguardado no pregunta y no guarda los planos sin confirmar.
 8. **Pausa** (elección del usuario, 2026-11-22).
    - Con el juego en pausa se puede trazar, editar, confirmar y cancelar. La obra empieza al reanudar.
-   - **Modo de validación** (sin `construccion/obras`): el plano confirmado se aplica en el tick siguiente de la simulación; en pausa, al reanudar. No se puede cancelar.
+   - **Modo de validación** (sin `construccion/obras`): el plano confirmado se aplica en el tick siguiente de la simulación; en pausa, al reanudar. Una vez aplicado, no se puede cancelar.
    - Un plano confirmado en pausa, cuya orden aún no se ha aplicado, se ve en el mundo con la marca "en cola" (`partida/tiempo`, regla 8). Uno ya aplicado cuya obra no ha empezado se ve con la marca "confirmado, sin empezar". "Pendiente" queda solo para el plano sin confirmar (regla 7).
-   - Si una orden en cola se puede retirar antes de reanudar es la pregunta abierta 2.
+   - **Retirar una orden en cola** (decisión del usuario, 2026-11-24): hasta reanudar, se puede retirar desde su plano o desde el contador de órdenes en cola. Al retirarla, el plano vuelve a estar sin confirmar. Como aún no se ha aplicado, no ha entrado en el registro de órdenes ni ha cambiado el estado (`partida/tiempo`, regla 10).
 9. **Opciones recordadas.** Cada herramienta recuerda sus últimas opciones (subherramienta, modo, límite, ancho, forma, borde y material del muro) mientras dura la partida; no se guardan. El imán (regla 11) y "respetar caminos" (regla 22) se activan cada vez que se abre la herramienta después de salir de ella; cambiar a la otra herramienta y volver no los toca (elección del usuario, 2026-11-22).
 
 **B. Herramienta de caminos** (reglas de construcción: `logistica/caminos`)
@@ -587,4 +587,4 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 ## Preguntas abiertas
 
 1. [PREGUNTA] Límites de las uniones: ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho (Requisitos visuales y sonoros). Son de `logistica/caminos`, que la repite. **Aplazada por el usuario (2026-11-22)** "para cuando corresponda", junto con el sistema de validación extenso de uniones; no bloquea esta especificación. Los criterios de `pruebas.md` que dependen de ellos están marcados "pendiente de límites".
-2. [PREGUNTA] Retirar una orden en cola (regla 8; `partida/tiempo`, regla 8; revisión de tiempo del 2026-11-24). La regla 8 dice que en pausa se puede cancelar, pero en el modo de validación lo confirmado "no se puede cancelar", aunque en pausa todavía no se ha aplicado. Mientras está en cola, retirarla es seguro: no ha entrado en el registro de órdenes ni ha cambiado el estado. Opciones: (a) se puede retirar desde el plano o desde el contador de órdenes en cola hasta reanudar (propuesta del ux-designer); (b) no se puede, como hoy en el modo de validación.
+2. ~~Retirar una orden en cola~~. Cerrada el 2026-11-24 (cuarta revisión de `partida/tiempo`): se puede retirar hasta reanudar, desde el plano o desde el contador (regla 8).
