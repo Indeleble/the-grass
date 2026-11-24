@@ -1,0 +1,16 @@
+<!--
+PROTOTIPO — NO PARA PRODUCCIÓN
+Pregunta: con trucos de tiempo, ¿se disfruta el día de un colono a 1x y avanzan estaciones y generaciones a velocidad alta?
+Fecha: 2026-11-23
+-->
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>DuracionDelDia</AssemblyName>
+    <RootNamespace>DuracionDelDia</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+</Project>
