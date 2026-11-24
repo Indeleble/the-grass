@@ -108,3 +108,32 @@ Huellas (git hash-object):
 - docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-24 (cuarta, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full degradado a lean (los seis especialistas se cortaron por el límite de uso; lentes aplicadas por la revisión) · Tamaño: L · Especialistas: ninguno con resultado (síntesis de la revisión)
+Bloqueos: 2 · Recomendaciones: 7 · Veredicto anterior resuelto: sí (los seis bloqueos de precisión); el arreglo del sol abre un hueco a 50x
+Resumen: Los seis bloqueos de la tercera revisión están resueltos y todas las cifras pedidas cuadran recalculadas a mano (CA-40 con 4,78–4,79 mm por tormenta y 9,586 por estación; CA-46; frontera de CA-30 en 11,0092 h; filtro a 50x con 1,43 h de desfase y 93 % de amplitud; sol a 13,8°/s). Quedan dos huecos que se cierran con decisión: qué sol cuenta para quitar el tope bajo el horizonte (a 50x hay un salto por día) y cuándo entra en el registro una orden en cola, si se guarda y si se puede retirar.
+Hallazgos:
+- [BLOQUEO] Requisitos visuales (sol, líneas 362–364), CA-41b: "bajo el horizonte" no dice si es el sol objetivo o el mostrado, ni si el seguidor avanza solo hacia delante; a 50x el sol mostrado salta una vez por día y CA-41b no lo detecta.
+- [BLOQUEO] Regla 10, Interacción (guardado), herramientas-de-trazado regla 8 y pregunta 2: guardar las órdenes en cola es una "Propuesta" sin decisión ni criterio; no se dice si una orden entra en el registro al sellarse o al aplicarse, y trazado la quiere retirable.
+- [RECOMENDADO] CA-40 y CA-28 de hidrología: con Euler, 1/64 → 1/128 cambia un 0,13 %, no < 0,1 %; alinear a `tolerancia_balance_frac` / 10 o nombrar el integrador.
+- [RECOMENDADO] CA-21c: el control negativo da 0,904, no "0,9 o menos".
+- [RECOMENDADO] Parámetros y CA-30: 11 h 1 min no es exacto en horas decimales; regla de redondeo a segundos enteros o formato hh:mm.
+- [RECOMENDADO] CA-52: retraso sin definición medible; la línea 360 ("1 s → 3,5 h") usa el modelo sinusoidal y CA-52, el de la rampa.
+- [RECOMENDADO] Hidrología: línea 93 (se recalibran) frente a línea 323 (valen sin recalibrar); CA-05a con "caudal × factor_pico_crecida"; "dos veces" en la línea 313.
+- [RECOMENDADO] camara-y-controles (líneas 163 y 491): propagar antes de aprobar tiempo.
+- [RECOMENDADO] Regla 4: ⌊f × días⌋ + 1 es el forzamiento de comparación, no cómo se colocan las tormentas en partida.
+- [MENOR] CA-26: 661 ± 0,1 % no lo da la franja de 11 h 1 min (660,2); caso 11 "tres valores" frente a cuatro; casos numerados 17, 20, 18, 19; CA-18d sin clic en un botón de velocidad durante la guarda.
+- Preguntas abiertas 1 y 2: remiten a otras especificaciones, pero falta que el usuario las aplace de forma explícita para APPROVED.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 022ee95cb83a17f3e7584478ab644bd9a25352f3
+- docs/10-sistemas/partida/tiempo/pruebas.md: 694fd50aac0958625884660bf6e9a639b856b767
+- docs/10-sistemas/agua/hidrologia/especificacion.md: bd2561ec0d9412077266c0e7fb675bad1f9ba203
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 7b2d90f312a2dd738c24d35cb91cf748aa4400db
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 918a5ccd7ce2db841107b5a5e8faff6bf387021e
+- docs/10-sistemas/logistica/caminos/especificacion.md: 31164b7a2b2d29ef4b550fe79251ee89d5ad3ca4
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
