@@ -156,7 +156,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 4 | logistica/caminos | MVP (fundacional) | Núcleo | economy-designer (+ world-builder) | M |
 | 5 | interfaz/herramientas-de-trazado (base: caminos y terreno) | MVP | Presentación | ux-designer | M |
 | 6 | interfaz/camara-y-controles | MVP | Presentación | ux-designer | S |
-| 7 | partida/tiempo (tras el `/prototype` de D18) | MVP | Base | systems-designer | S |
+| 7 | partida/tiempo (tras el `/prototype` de D18) | MVP | Base | systems-designer | L (revisión del 2026-11-24; era S) |
 | 8 | produccion/recursos-y-materiales | MVP | Base | economy-designer | M |
 | 9 | mundo/clima | MVP | Núcleo | world-builder | M |
 | 10 | mundo/suelo | MVP | Núcleo | world-builder | L |

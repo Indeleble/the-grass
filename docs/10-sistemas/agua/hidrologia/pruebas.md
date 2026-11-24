@@ -2,7 +2,7 @@
 titulo: Pruebas — Hidrología
 sistema: agua/hidrologia
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-24
 relacionados:
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md
@@ -17,6 +17,7 @@ Convenciones:
 - **Tolerancias:** volúmenes con ε_v = 1 × 10⁻⁹ × el volumen total de agua del escenario; alturas con ε_h = 1 × 10⁻⁶ m; humedad con ε_H = 1 × 10⁻⁶ %. Hasta que el ADR fije la aritmética.
 - **Unidades:** 1 día = 86.400 s; 1 mm sobre una celda = área de la celda / 1000 m³.
 - **Año de prueba:** 4 estaciones de `dias_por_estacion` días. Los tipos de año se fuerzan con la secuencia de prueba (por ejemplo, `prob_anio_seco` = 1) o con un doble del sorteo.
+- **Reloj:** los tests de Lógica inyectan `factor_calendario` = 1, así que un día de juego es un día natural, y los días de los criterios son naturales salvo que se diga "de juego". Solo los criterios de la regla 17 (CA-28 a CA-32) usan otro valor.
 - **Semillas:** las de la lista fija de `mundo/generacion-del-mapa/pruebas.md`.
 - **Tipos:** Lógica (automático), Integración (automático, con generación u otro sistema o su doble), Datos (validación al arrancar), Soak (fuera de la suite normal), Benchmark y Captura (revisión del usuario).
 
@@ -50,8 +51,8 @@ Convenciones:
 | CA-10c | GIVEN dos sitios iguales, uno con cobertura 0 y otro con cobertura 1, y cualquier T_plantas pedido WHEN se simula un año sin acuífero lleno THEN la percolación anual del sitio con vegetación es ≥ la del desnudo | F3 (garantía del pilar 1) | Lógica |
 | CA-10d | GIVEN H ≤ `humedad_campo_pct` WHEN se calcula el día THEN P = 0 | F3 | Lógica |
 | CA-10e | GIVEN el acuífero del tramo lleno WHEN se calcula el día THEN P = 0 y el agua se queda en el suelo | F3, regla 10 | Lógica |
-| CA-11 | GIVEN una charca permanente a mano en limo, sin lluvia ni ET0, con H inicial 0 WHEN pasan 30 días THEN los sitios a ≤ `alcance_humedad_lateral_m` tienen H ≥ `humedad_seco_max_pct` y los que están a 3 × esa distancia, no; y el volumen total se conserva | F7, regla 9 (calibración de `k_lateral_mm_dia`) | Lógica |
-| CA-12 | GIVEN un muro a mano entre una charca y un suelo seco WHEN pasan 30 días THEN el suelo del otro lado no recibe humedad lateral ni agua por debajo del muro | F7, regla 15 | Lógica |
+| CA-11 | GIVEN una charca permanente a mano en limo, sin lluvia ni ET0, con H inicial 0 WHEN pasan 30 días naturales THEN los sitios a ≤ `alcance_humedad_lateral_m` tienen H ≥ `humedad_seco_max_pct` y los que están a 3 × esa distancia, no; y el volumen total se conserva | F7, regla 9 (calibración de `k_lateral_mm_dia`) | Lógica |
+| CA-12 | GIVEN un muro a mano entre una charca y un suelo seco WHEN pasan 30 días naturales THEN el suelo del otro lado no recibe humedad lateral ni agua por debajo del muro | F7, regla 15 | Lógica |
 | CA-13a | GIVEN una charca en verano con ET0 = 7, sombra 0,4 y orilla al 50 % WHEN pasa el día THEN pierde 5,6 mm (± ε) | F4 (ejemplo) | Lógica |
 | CA-13b | GIVEN una lámina de 1 mm con E_libre de 5,6 WHEN pasa el día THEN la lámina queda en 0, no negativa | F4, regla 11 | Lógica |
 | CA-13c | GIVEN H = 0 sin lámina WHEN se calcula la evaporación THEN E_suelo = 0 | F4 | Lógica |
@@ -94,6 +95,13 @@ Convenciones:
 | CA-25 | GIVEN 10 años sin colonos y 3 semillas de prueba WHEN se ejecuta /soak-test THEN el balance de CA-02a cierra cada día, no hay NaN, infinitos, láminas negativas ni H fuera de 0–100, y dos ejecuciones dan el mismo hash | Soak | Soak |
 | CA-26 | GIVEN un valle de 4 km en el equipo de referencia (provisional: gama media) WHEN se mide la mediana de 5 asentamientos THEN el tiempo y el coste por tick quedan registrados (el umbral lo fija el ADR) | Pendiente de arquitectura | Benchmark |
 | CA-27 | GIVEN las tomas fijas de abajo WHEN el usuario revisa cada captura THEN marca sí en cada elemento de su lista | Requisitos visuales y sonoros | Captura |
+| CA-28 | GIVEN un cubo de suelo, un acuífero y una celda con lámina, cada uno aislado, con el mismo forzamiento (las tormentas en las mismas fracciones de la estación, sin pico y con la entrada del río dada) y `dias_por_estacion` = 10, 15 y 90 WHEN pasa una estación en pasos diarios con la solución del ADR THEN la evaporación, la percolación, la descarga del acuífero y la humedad lateral de cada ejecución se apartan de la referencia (la misma estación en subpasos de un día natural) como máximo `tolerancia_balance_frac` × máx(total de referencia, piso del test de la pregunta abierta 4); la lluvia total es idéntica en las tres (± ε_v); y el volumen que entra por el río es el mismo en las tres ejecuciones (± ε_v) | Regla 17 (invariante por proceso); `partida/tiempo`, regla 4 | Lógica |
+| CA-28b | GIVEN el valle de prueba entero, los tipos de año forzados, sin pico y `dias_por_estacion` = 10, 15 y 90 WHEN pasa un año de juego THEN se registran los totales de evaporación, percolación, lámina visible y días de tramo cortado de cada ejecución (no hay umbral: lo fija el spike R-04). Es la medida de cuánto cambia el valle entero, que no es invariante | Regla 17 (el valle entero no es invariante); pregunta abierta 5 | Benchmark |
+| CA-29 | GIVEN el ejemplo de F2 (limo, W = 100, tormenta de 70 mm) WHEN pasa el día con `dias_por_estacion` = 15 y con 90 THEN I = 62,5 mm y el exceso es 7,5 mm en los dos (± ε): la tormenta no se escala con `factor_calendario` | F2, regla 17 (eventos) | Lógica |
+| CA-30 | GIVEN un verano normal con `caudal_entrada_m3s` = 0,03 WHEN pasa un día de juego THEN el volumen que entra por el borde es 15.778,8 m³ (± ε_v) con `dias_por_estacion` = 15 (`factor_calendario` 6,0875) y 2.592 m³ con `factor_calendario` = 1 | F1, regla 2 (tasa lenta) | Lógica |
+| CA-31 | GIVEN un mapa a mano con `factor_calendario` = 6,0875 y otro con 1 WHEN se asienta cada uno THEN el del factor 6,0875 usa el caudal base de primavera por día de juego × 6,0875 desde el primer día del asentamiento, y los dos terminan por estabilidad; el primer día de la partida aplica (24 − `hora_inicio_h`) / 24 de las tasas lentas (0,75 × 6,0875 = 4,565625 días naturales con `hora_inicio_h` = 6) y su tormenta, entera (± ε_v) | Regla 16; F0; `partida/tiempo`, regla 3 | Lógica |
+| CA-32 | GIVEN el último día de primavera con una tormenta y un doble de tiempo que cierra el día con la fecha del anuncio y la actual ya en verano WHEN se ejecuta el paso diario THEN la evaporación usa la ET0 de primavera, la tormenta es la del día 15 de primavera, y el mismo caso al cerrar el invierno usa el tipo de año que se cierra (± ε) | F0 (fecha del anuncio); `partida/tiempo`, regla 12 | Lógica |
+| CA-33 | GIVEN `tormentas_por_estacion` = 7 con `dias_por_estacion` = 14 y con 13, y 5 con 10 y 6 con 10 WHEN arranca el juego THEN 7 con 14 se acepta, 7 con 13 se rechaza nombrando los dos, 5 con 10 se acepta y 6 con 10 se rechaza | Parámetros (validación); `partida/tiempo`, F2 | Datos |
 
 **Tomas fijas de CA-27** (semillas "valle-1" a "valle-3"; 1920 × 1080; rotación 0°; equipo de referencia; tipos de año forzados):
 
