@@ -50,14 +50,19 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
 3. **Inicio.** La partida empieza en el año 1, primavera, día 1, a las `hora_inicio_h`. Que empiece en primavera lo fija hidrología (su regla 16); la hora, tiempo.
    - Antes, durante la generación y el asentamiento del agua, el calendario está **detenido** (estado Detenido): la fecha, la hora, el contador de días naturales y la edad no avanzan. Las tasas lentas del asentamiento sí usan ya `factor_calendario`, para que el agua asentada sea la del mismo régimen que la partida (decisión del usuario, 2026-11-24).
    - Al terminar, la partida queda **En pausa** y el jugador la pone en marcha (elección del usuario, 2026-11-24).
-   - El primer día es más corto: de `hora_inicio_h` a las 24:00. Como el contador de días naturales avanza por paso (F2), ese día aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas y de edad: 0,75 × 6,0875 = 4,57 días naturales si empieza a las 6:00 (decisión del usuario, 2026-11-24). Los eventos de ese día caen enteros.
+   - El primer día es más corto: de `hora_inicio_h` a las 24:00. Como el contador de días naturales avanza por paso (F2), ese día aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas y de edad: 0,75 × 6,0875 = 4,57 días naturales si empieza a las 6:00 (decisión del usuario, 2026-11-24). Por eso el año 1 suma 365,25 − 0,25 × 6,0875 = 363,73 días naturales, y los demás, 365,25.
+   - Los eventos de ese día caen enteros (una tormenta lleva su lámina completa). El pico de crecida nunca empieza el día 1, porque entra en m³/s durante días de juego y en un día parcial no entraría entero (decisión del usuario, 2026-11-24; hidrología, regla 3).
 4. **Tres clases de procesos** (elección del usuario, 2026-11-24). Cada especificación dice a qué clase pertenece cada uno de sus procesos y parámetros.
    - **Reloj del día.** Lo que pasa dentro de un día, en tiempo de mundo y sin escalar: andar, trabajar, comer, dormir, el caducado de la comida, la dieta de los últimos días, y el movimiento del agua superficial.
    - **Tasas lentas (reloj natural).** Procesos continuos y lentos: evaporación (ET0), percolación, humedad lateral, acuífero, volumen del río que entra al valle, crecimiento de plantas y cultivos, sucesión, suelo, edad y aprendizaje por años. Se escriben por día natural, con cifras reales y citables, y se aplican multiplicadas por `factor_calendario` (F2): un día de juego equivale a `factor_calendario` días naturales, y un año de calendario, a un año natural.
+     - Tiempo da el contador de días naturales, que avanza con cada paso de simulación. Cada sistema aplica sus tasas lentas con su propia cadencia: hidrología, una vez por día de juego, en su paso diario (su F0). Un **paso diario** aplica, por tanto, `factor_calendario` días naturales de golpe; un **paso de simulación**, solo los segundos de mundo que avanza.
    - **Eventos (día de juego).** Cosas que ocurren unas veces por estación o duran unos días. No se escalan: ni su número, ni su duración, ni su cantidad. Su número por estación lo fija su especificación.
      - Las tormentas: cada una es un día de juego con su lámina.
      - El pico de crecida: un volumen de agua propio, en cifras reales, que entra durante `dias_pico_crecida` días de juego. No es un multiplicador del caudal escalado (decisión del usuario, 2026-11-24; su calibración es de hidrología y del spike R-04).
-   - **Invariante, por proceso.** Con el mismo forzamiento (la misma entrada y las tormentas en las mismas fracciones de la estación), el total de una estación de cada tasa lenta aplicada en pasos diarios no se aparta del de la referencia en más de `tolerancia_balance_frac` × máx(|total de referencia|, piso absoluto). La referencia es esa misma tasa aplicada en subpasos de un día natural como mucho. El piso absoluto lo fija cada sistema para su magnitud (hidrología, en mm por celda). Cómo se consigue (solución exacta, subpasos u otra) es de arquitectura (→ ADR).
+   - **Invariante, por proceso.** Con el mismo forzamiento, el total de una estación de cada tasa lenta aplicada en pasos diarios no se aparta del de la referencia en más de `tolerancia_balance_frac` × máx(|total de referencia|, piso absoluto).
+     - **Referencia** (decisión del usuario, 2026-11-24): la misma tasa integrada en subpasos tan finos que partirlos por la mitad cambia el total menos de `tolerancia_balance_frac` / 10. Es la solución convergida, no un esquema concreto: no depende de que los días naturales de un día de juego sean enteros.
+     - **Mismo forzamiento:** la misma entrada, y las tormentas en los mismos días. Una tormenta de fracción f de la estación cae en el día de juego ⌊f × `dias_por_estacion`⌋ + 1, calculado con enteros, y la referencia la aplica entera en el instante en que empieza ese día.
+     - El piso absoluto lo fija cada sistema para su magnitud (hidrología, en mm por celda). Cómo lo consigue el juego (solución exacta, subpasos u otra) es de arquitectura (→ ADR).
    - **El valle entero no es invariante.** El agua superficial va con el reloj del día, así que su área mojada y lo que evapora o pierde por el lecho cambian con el caudal por día de juego. Cuánto cambia el valle con `dias_por_estacion` lo mide el spike R-04.
    - El riego, el acarreo de agua y el consumo de los colonos van con el reloj del día, mientras que la demanda de agua de las plantas es una tasa lenta. Cuánto puede mover un colono frente a lo que pide un cultivo es la [PREGUNTA 2].
 5. **Edad acoplada al calendario** (prototipo D18). La edad avanza un año por cada año de calendario, con el contador de días naturales (regla 3, F2). La edad es de `colonos/ciclo-de-vida`; tiempo solo le da el reloj.
@@ -67,25 +72,31 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
    - A las demás velocidades no hay franjas: todas las horas duran lo mismo. Así se abarata la noche a velocidad alta (F4) y la luz no parpadea (requisitos visuales).
    - Las franjas dependen solo de la hora, no de lo que hagan los colonos, y ninguna regla de la simulación las lee: solo cambian cuántos pasos se hacen por segundo real. Se eligen para que coincidan con el horario por defecto que fije `colonos/necesidades`.
    - Cada franja es un intervalo [inicio, fin): contiene su hora de inicio y no la de fin. Sus límites son múltiplos de `paso_mundo_s`, así que un paso nunca cruza el límite de una franja y pertenece a la franja de su hora de inicio.
-7. **Velocidades** (elección del usuario, 2026-11-24). Pausa y tres velocidades, 1x, 5x y 50x, una por tecla (`interfaz/camara-y-controles`). Espacio alterna: en Corriendo pausa, y En pausa o En pausa automática reanuda a la velocidad elegida; en Detenido no hace nada. La velocidad divide el tiempo real que dura un día entero (F3). Con los valores propuestos:
+7. **Velocidades** (elección del usuario, 2026-11-24). Pausa y tres velocidades, 1x, 5x y 50x, una por tecla (`interfaz/camara-y-controles`). Espacio alterna: en Corriendo pausa, y En pausa o En pausa automática reanuda a la velocidad elegida; en Detenido no hace nada. Las teclas de tiempo actúan al pulsarse, no con la repetición de tecla. La velocidad divide el tiempo real que dura un día entero (F3). Con los valores propuestos:
    - a 1x, un día dura 4 min y un año, 4 h;
    - a 50x, un año dura 4,8 min, una generación (de 0 a 16 años) unas 1,3 h, un bosque maduro (20 años) 1,6 h y tres generaciones (unos 50 años), unas 4 h.
    Es lo que pedía el prototipo para que las generaciones (pilar 5) y la sucesión (pilar 1) se vean en una partida.
-8. **Pausa.** En pausa no avanza nada de la simulación. La cámara, la selección, la interfaz y las herramientas de trazado siguen funcionando (`interfaz/camara-y-controles`, regla 9; `interfaz/herramientas-de-trazado`, regla 8). Las órdenes dadas en pausa se aplican en el primer paso tras reanudar, en el orden en que se dieron; hasta entonces, la vista las marca como pendientes (con `interfaz/herramientas-de-trazado`).
+8. **Pausa.** En pausa no avanza nada de la simulación. La cámara, la selección, la interfaz y las herramientas de trazado siguen funcionando (`interfaz/camara-y-controles`, regla 9; `interfaz/herramientas-de-trazado`, regla 8). Las órdenes dadas en pausa se aplican en el primer paso tras reanudar, en el orden en que se dieron; hasta entonces están **en cola** y la vista las marca así (con `interfaz/herramientas-de-trazado`). "En cola" es una orden ya dada; un plano que aún no se ha confirmado no lo es.
 9. **Pausa automática** (elección del usuario, 2026-11-24). Si la opción está activa (por defecto sí), el juego se pone en pausa cuando **aparece** un aviso crítico nuevo. Qué avisos son críticos lo decide `interfaz/avisos`.
    - Salta por aparición, identificada por el aviso: un aviso que sigue activo no vuelve a pausar. Solo vuelve a pausar si se resuelve y aparece de nuevo.
-   - **Sin bucles** (decisión del usuario, 2026-11-24). `interfaz/avisos` debe dar histéresis a sus avisos críticos, para que un valor que oscila en torno a su umbral no los haga aparecer y desaparecer cada día. Además, un aviso que reaparece antes de `enfriamiento_pausa_auto_dias` días de juego desde la última pausa automática que causó no vuelve a pausar; se muestra igual. Ese valor se ajusta con un prototipo.
-   - La pausa se aplica al terminar el paso en que apareció el aviso, no al final del fotograma: aunque en un fotograma se ejecuten varios pasos, no se ejecuta ninguno más.
+   - **Sin bucles** (decisión del usuario, 2026-11-24). `interfaz/avisos` debe dar histéresis a sus avisos críticos, para que un valor que oscila en torno a su umbral no los haga aparecer y desaparecer cada día. Además, un aviso que reaparece menos de `enfriamiento_pausa_auto_dias` días de juego después de la última pausa automática que causó no vuelve a pausar; se muestra igual. A los `enfriamiento_pausa_auto_dias` días justos ya pausa. Ese valor se ajusta con un prototipo.
+   - El enfriamiento es de cada aviso, por su identificador: un aviso distinto pausa siempre. Solo lo abre una pausa automática que de verdad ocurre; si en el mismo paso gana Pausar (Estados), no se abre. Es un dato de la presentación: no se guarda, y al cargar no hay ninguno abierto.
+   - La pausa se aplica al terminar el paso en que apareció el aviso: después de ese paso no se ejecuta ninguno más, aunque el fotograma tuviera más previstos.
+   - **Guarda contra el reflejo** (decisión del usuario, 2026-11-24). Durante `guarda_reanudar_tras_pausa_auto_ms` reales desde que empieza la pausa automática, Espacio y las teclas de velocidad no reanudan; el indicador lo señala. Los clics en los botones sí reanudan, porque son deliberados.
    - Al reanudar, se vuelve a la velocidad elegida.
    - El jugador la desactiva en `partida/opciones-y-mods`.
 10. **La velocidad no cambia el resultado.**
-    - Cada orden queda registrada con el paso en que se aplica: la que se emite durante el paso k se aplica en el paso k + 1, y la que se da en pausa, en el primer paso tras reanudar.
-    - Con la misma semilla y el mismo registro de órdenes (cada una con su paso), la partida evoluciona igual a cualquier velocidad, con o sin franjas y con pausas en cualquier momento. La pausa no consume pasos ni números aleatorios.
+    - **El registro de órdenes** guarda solo lo que entra de fuera de la simulación: las órdenes del jugador. Los comandos que emiten los sistemas y los mods en respuesta al estado no se registran, porque al repetir la partida se vuelven a emitir igual; registrarlos los aplicaría dos veces.
+    - Un paso de simulación no se parte. Cada orden se sella con el número del **próximo paso que se va a ejecutar**, y se aplica al empezar ese paso: dada con el juego corriendo, en el paso siguiente; dada en pausa, en el primero tras reanudar.
+    - Dentro de un paso, las órdenes y los comandos se aplican en un orden total y estable, por origen y número de secuencia, nunca por el orden de llegada (→ ADR).
+    - Pausar, reanudar y elegir velocidad no son órdenes de la simulación ni entran en el registro: solo cambian cuándo se ejecutan los pasos.
+    - Con la misma semilla y el mismo registro de órdenes, la partida evoluciona igual a cualquier velocidad, con o sin franjas y con pausas en cualquier momento. La pausa no consume pasos ni números aleatorios.
     - En qué paso cae una orden del jugador depende de cuándo la da en tiempo real. Por eso la garantía es sobre el registro de órdenes, no sobre dos partidas jugadas a mano.
     - La simulación avanza en pasos fijos de tiempo de mundo; la velocidad y las franjas solo cambian cuántos pasos se hacen por segundo real (→ ADR).
 11. **Velocidad real limitada por el equipo.**
     - Si el equipo no puede mantener la velocidad pedida, el juego va más lento de lo pedido. Nunca se saltan pasos ni cambian los resultados, y el retraso no se recupera con ráfagas de pasos. El calendario avanza por pasos, nunca por el reloj de pared.
-    - La **velocidad real** es la pedida multiplicada por la razón entre los pasos ejecutados y los que tocaban, medida en los últimos `ventana_velocidad_real_s` segundos reales en Corriendo. Así no cambia por las franjas, solo por el equipo. La ventana empieza de cero al cambiar de velocidad, al pausar y al reanudar; mientras está vacía no se muestra nada.
+    - La **velocidad real** es la pedida multiplicada por la razón entre el tiempo de mundo que ha avanzado y el que tocaba avanzar, en los últimos `ventana_velocidad_real_s` segundos reales en Corriendo. Las dos cantidades se miden en tiempo de mundo continuo, incluida la parte del paso en curso, no contando pasos enteros: a 1x de día hay unos 10 pasos en la ventana, y contar pasos movería la razón un 10 % solo por la fase. Así no cambia por las franjas ni por el redondeo, solo por el equipo.
+    - La ventana empieza de cero al cambiar de velocidad, al pausar y al reanudar. Mientras no está llena no se publica un valor nuevo; si el indicador estaba visible, sigue con el texto "midiendo".
     - La interfaz la muestra cuando baja de `umbral_velocidad_real_frac` veces la pedida y la oculta cuando vuelve a superar `umbral_velocidad_real_ocultar_frac`, para que no parpadee.
     - Es un dato de la presentación: no se guarda ni cambia el estado de la simulación.
     - Por lento que vaya el equipo, la cámara y la interfaz siguen respondiendo: los pasos de un fotograma tienen un tope (→ ADR).
@@ -104,9 +115,9 @@ La **velocidad elegida** es la última que eligió el jugador. Empieza en 1x en 
 | Estado | Qué avanza | Pausar | Reanudar | Elegir velocidad i | Aviso crítico nuevo |
 |---|---|---|---|---|---|
 | Detenido | Nada del calendario (solo el asentamiento del agua) | Se ignora | Se ignora | Se ignora; la velocidad elegida no cambia | Sin cambio; se muestra |
-| Corriendo (a la velocidad elegida) | Todo | → En pausa | Sin cambio | → Corriendo a i | Con la opción activa y fuera del enfriamiento (regla 9) → En pausa automática; si no, sin cambio y se muestra |
+| Corriendo (a la velocidad elegida) | Todo | → En pausa | Sin cambio | → Corriendo a i | Con la opción activa y fuera del enfriamiento de ese aviso (regla 9) → En pausa automática; si no, sin cambio y se muestra |
 | En pausa | Nada de la simulación; la cámara y la interfaz, sí | Sin cambio | → Corriendo a la velocidad elegida | → Corriendo a i | Sin cambio; se muestra |
-| En pausa automática | Igual que En pausa | → En pausa | → Corriendo a la velocidad elegida | → Corriendo a i | Sin cambio; se muestra |
+| En pausa automática | Igual que En pausa | → En pausa | → Corriendo a la velocidad elegida (por teclado, solo pasada la guarda de la regla 9) | → Corriendo a i (por teclado, solo pasada la guarda) | Sin cambio; se muestra |
 
 - **Entradas:** una partida nueva empieza en Detenido, y al terminar el asentamiento pasa a En pausa. Cargar una partida no pasa por Detenido: entra directamente En pausa (caso 10).
 - **Espacio** es Pausar en Corriendo y Reanudar en En pausa o En pausa automática; en Detenido se ignora (regla 7).
@@ -115,7 +126,7 @@ La **velocidad elegida** es la última que eligió el jugador. Empieza en 1x en 
 - **Si en el mismo paso** llega Pausar y aparece un aviso crítico nuevo, gana Pausar: el estado es En pausa y el aviso se muestra.
 
 ### Interacción con otros sistemas
-Las órdenes al tiempo (pausar, reanudar, elegir velocidad, pausa automática) son comandos; nadie escribe la fecha directamente.
+Pausar, reanudar, elegir velocidad y la pausa automática son acciones del bucle de pasos, no órdenes de la simulación: no entran en el registro (regla 10). Nadie escribe la fecha directamente; solo avanza con los pasos.
 
 | Sistema | Entra al tiempo | Sale del tiempo | Dueño |
 |---|---|---|---|
@@ -129,15 +140,15 @@ Las órdenes al tiempo (pausar, reanudar, elegir velocidad, pausa automática) s
 | interfaz/herramientas-de-trazado | Comandos dados en pausa | Si está en pausa | Tiempo (el estado de pausa) |
 | interfaz/avisos | Aparición de un aviso crítico, con su identificador; avisos con histéresis (regla 9) | — | Avisos (qué es crítico, cuándo aparece y su histéresis); tiempo (la pausa y su enfriamiento) |
 | partida/opciones-y-mods | Opción de pausa automática; opción de luz fija; `data/` de los mods | — | Opciones |
-| partida/guardado | — | Fecha, hora, estado y calendario de la partida: `dias_por_estacion`, `duracion_dia_real_s` y las franjas (la velocidad elegida no se guarda: al cargar es 1x) | Guardado |
+| partida/guardado | — | Fecha, hora, estado y calendario de la partida: `dias_por_estacion`, `duracion_dia_real_s`, las franjas y `paso_mundo_s` o la versión de la simulación. La velocidad elegida y el enfriamiento de la pausa automática no se guardan (al cargar, 1x y sin enfriamiento). Propuesta: las órdenes en cola al guardar en pausa se guardan con la partida, para no perderlas en silencio | Guardado |
 | Presentación (luz, paisaje, interfaz) | — | Hora y estación como fases continuas, estado, velocidad elegida y real | Tiempo (el dato) |
 
-**Consecuencia para `agua/hidrologia`:** su regla 17 ya usa las tres clases de procesos. Esta revisión le cambia cinco cosas, que se aplican con `/propagate-design-change`:
-- el pico de crecida es un volumen propio, no `factor_pico_crecida` × caudal escalado (regla 3, F1, F6 y su pregunta abierta 2);
-- el asentamiento usa ya `factor_calendario`, y el primer día aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas (regla 16, F0 y su pregunta abierta 1);
-- el paso diario usa la fecha del anuncio, no la actual (F0);
-- el invariante es por proceso, con su piso absoluto en mm por celda, y su CA-28 se une con el CA-40 de tiempo;
-- `tormentas_por_estacion` no pasa de la mitad de `dias_por_estacion` (validación).
+**Contrato con `agua/hidrologia`** (ya propagado, commit 1fde0ab, y completado en la revisión del 2026-11-24 en sesión independiente):
+- el pico de crecida es un evento en cifras reales, no `factor_pico_crecida` × caudal escalado, y nunca empieza el día 1 (su regla 3, F1, F6; su pregunta abierta 2 sigue abierta);
+- el asentamiento usa ya `factor_calendario`, y el primer día aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas (su regla 16 y F0; su pregunta abierta 1 sigue abierta);
+- el paso diario usa la fecha del anuncio, no la actual (su F0);
+- el invariante es por proceso, con la referencia convergida de la regla 4 y su piso absoluto en mm por celda (su regla 17 y su CA-28; el piso es su pregunta abierta 4). El CA-40 de tiempo prueba el mecanismo con un doble; el CA-28 de hidrología, sus procesos reales;
+- las restricciones de sus parámetros que usan `dias_por_estacion` (tormentas, días del pico) las valida hidrología, que es su dueña.
 
 ## Fórmulas
 
@@ -158,7 +169,7 @@ donde `p(f, v)` es el peso de la franja f si v es la primera velocidad (1x), y 1
 | horas_f | float | 0,5–24 | h | data/ | Duración de cada franja; las franjas cubren las 24 h sin solaparse y sus límites son múltiplos de `paso_mundo_s` |
 | Σ_f (p(f, v) × horas_f) | float | 0,97–24 | h | calculado | Día ponderado (24 a las velocidades sin franjas) |
 
-**Rango de salida:**
+**Rango de salida** (con `franja_min_real_s` = 1; con su mínimo de 0,5, el de 1x baja a unos 0,07 s por hora):
 - **A 1x:** de unos 0,09 s por hora a unos 928 s.
   - El mínimo se da con una franja de peso 0,02 de unas 11 h en un día de 60 s, donde el resto pesa 1: es la más corta que todavía dura `franja_min_real_s` (1 s).
   - El máximo, con una franja de 0,5 h y peso 1 en un día de 900 s, donde el resto pesa 0,02.
@@ -181,7 +192,7 @@ La fórmula `factor_calendario` se define como:
 
 y de ella se derivan, solo para las tasas lentas (regla 4):
 - `tasa_por_dia_de_juego = tasa_por_dia_natural × factor_calendario`
-- `dias_naturales = pasos × paso_mundo_s / 86.400 × factor_calendario`, donde `pasos` es el contador de pasos desde el inicio de la partida (sin el asentamiento). Avanza por paso, así que el primer día parcial cuenta su parte (regla 3).
+- `dias_naturales = pasos × paso_mundo_s / 86.400 × factor_calendario`, donde `pasos` es el contador de pasos desde el inicio de la partida (sin el asentamiento). Avanza por paso, así que el primer día parcial cuenta su parte (regla 3) y el año 1 suma 363,73 días naturales con inicio a las 6:00.
 - Se calcula siempre de una vez desde el contador entero de pasos, nunca sumando un día tras otro. Así no se acumulan errores: `factor_calendario` = 1461 / (16 × `dias_por_estacion`) es un número racional. El tipo con que se representa es del ADR.
 
 **Variables:**
@@ -192,7 +203,7 @@ y de ella se derivan, solo para las tasas lentas (regla 4):
 | tasa_por_dia_natural | float | según el sistema | unidad/día | data/ (de cada sistema) | Tasa real del proceso lento |
 
 **Rango de salida:** de 1,01 (90 días por estación) a 9,13 (10 días).
-- **Mínimo de 10 días** (revisión del 2026-11-24): por debajo, un paso diario aplica más de 9 días naturales de golpe. Para que las tormentas no ocupen la estación, `tormentas_por_estacion` no pasa de la mitad de `dias_por_estacion` (decisión del usuario, 2026-11-24; validación en Parámetros). Con las tormentas que propone hidrología (hasta 7 por estación), eso exige al menos 14 días por estación; un mod que baje a 10 días tiene que bajar también las tormentas.
+- **Mínimo de 10 días** (revisión del 2026-11-24): por debajo, un paso diario aplica más de 9 días naturales de golpe. Para que las tormentas no ocupen la estación, `tormentas_por_estacion` no pasa de la mitad de `dias_por_estacion` (decisión del usuario, 2026-11-24; lo valida hidrología). Con las tormentas que propone hidrología (hasta 7 por estación), eso exige al menos 14 días por estación; un mod que baje a 10 días tiene que bajar también las tormentas.
 - **Máximo de 90 días:** desde 92 días el factor bajaría de 1, lo que no tiene sentido.
 
 **Ejemplo:** 365,25 / (4 × 15) = 6,0875. El ET0 de verano de hidrología (7 mm por día natural) aplica 42,6 mm por día de juego, y la estación suma lo mismo que 91,3 días reales. Esos 42,6 mm superan lo que retiene una capa activa de 1 m de grava (40 mm): cómo se aplica sin romper el invariante de la regla 4 es del ADR.
@@ -250,7 +261,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 ## Casos límite
 1. **Si aparece un aviso crítico con el juego ya en pausa (manual o automática):** el estado y la velocidad elegida no cambian. El aviso se muestra igual.
 2. **Si aparecen varios avisos críticos en el mismo paso:** una sola pausa automática; se muestran todos.
-3. **Si un aviso crítico sigue activo al reanudar:** no vuelve a pausar (regla 9). Solo pausa un aviso que aparece de nuevo, y solo si han pasado `enfriamiento_pausa_auto_dias` días de juego desde la última pausa automática que causó.
+3. **Si un aviso crítico sigue activo al reanudar:** no vuelve a pausar (regla 9). Solo pausa un aviso que aparece de nuevo, y solo si han pasado al menos `enfriamiento_pausa_auto_dias` días de juego desde la última pausa automática que causó ese mismo aviso.
 4. **Si el jugador cambia de velocidad a mitad de un paso:** el paso termina igual y la nueva velocidad se aplica a los siguientes. El resultado no cambia (regla 10).
 5. **Si en el mismo paso cambian el día, la estación y el año:** se anuncian en el orden día, estación, año (regla 12). Los sistemas diarios cierran su día con la fecha del anuncio (la estación y el año que se cierran) antes de que clima vea la estación nueva.
 6. **Si se pausa durante el último paso del día:** un paso no se parte. Se completa, se anuncia el cambio de día y después queda en pausa.
@@ -259,12 +270,13 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 9. **Si los colonos tienen tiempo libre dentro de una franja de trabajo** (por ejemplo, cuando D31 reduce sus horas de trabajo): a 1x, ese ocio pasa al ritmo de la franja (0,6). Se acepta, porque las franjas dependen solo de la hora (regla 6). Se revisa al especificar `colonos/necesidades` ([PREGUNTA 1]).
 10. **Si se carga una partida guardada:** se carga En pausa, con la fecha y la hora guardadas y la velocidad elegida en 1x (propuesta aceptada por el usuario, 2026-11-24). Los avisos que ya estaban activos al guardar no cuentan como nuevos.
 11. **Si un mod cambia `dias_por_estacion`, `duracion_dia_real_s` o las franjas:** solo afecta a las partidas nuevas. La partida guarda su calendario (esos tres valores) y, al cargarla, manda el guardado (regla 13; propuesta aceptada por el usuario, 2026-11-24; decisión del usuario sobre qué se guarda, 2026-11-24). Las `velocidades` no se guardan: solo cambian el ritmo real, y se validan con los datos actuales.
-12. **Si la partida dura muchísimo (años de 4 o 5 cifras):** el calendario no tiene límite. El contador de pasos pasa de 2³¹ hacia el año 25.000 con pasos de 60 s, así que necesita 64 bits; el tipo es del ADR.
+12. **Si la partida dura muchísimo (años de 5 o más cifras):** el calendario no tiene límite de años. Cuánto aguanta el contador depende de `paso_mundo_s` y de `dias_por_estacion` (con 2³¹ pasos de 60 s, hacia el año 24.900 con 15 días por estación y el 4.100 con 90); su tipo es del ADR.
 13. **Durante el asentamiento (estado Detenido):** la fecha y la hora se quedan en el año 1, primavera, día 1, a `hora_inicio_h`, y el contador de días naturales en 0. Tiempo no anuncia cambios de día. Hidrología cuenta sus días de asentamiento por su cuenta y dice en su especificación en qué reloj van; sus tasas lentas usan ya `factor_calendario` (regla 3). Las órdenes de tiempo se ignoran.
 14. **Si `hora_inicio_h` cae fuera de su rango (6 a 10 h):** se rechaza. El rango no depende de los pesos de las franjas (decisión del usuario, 2026-11-24). La partida empieza al amanecer o con el día ya hecho, y se ve a los colonos echar a andar. La curva de luz debe dejar ver el mundo desde las 6:00 (requisitos visuales).
 15. **Si los datos no validan:** la partida no se crea y el error nombra el parámetro o la franja. No hay estado de tiempo para ese caso.
 16. **Si alguien juega siempre a 50x:** no se rompe nada. Los colonos y el valle evolucionan igual (regla 10), y la pausa automática le avisa de lo crítico. Es una forma legítima de jugar.
-17. **Si un aviso crítico se resuelve y reaparece enseguida** (un valor que oscila en torno a su umbral): primero lo evita la histéresis de `interfaz/avisos`. Si aun así reaparece antes de `enfriamiento_pausa_auto_dias` días de juego, se muestra pero no vuelve a pausar (regla 9).
+17. **Si un aviso crítico se resuelve y reaparece enseguida** (un valor que oscila en torno a su umbral): primero lo evita la histéresis de `interfaz/avisos`. Si aun así reaparece antes de `enfriamiento_pausa_auto_dias` días de juego, se muestra con la misma prominencia que uno que pausa, con la marca de que no ha pausado (regla 9).
+20. **Si el jugador pulsa Espacio justo cuando salta una pausa automática:** dentro de `guarda_reanudar_tras_pausa_auto_ms`, la tecla no reanuda y el indicador lo señala (regla 9). Pasada la guarda, Espacio reanuda como siempre.
 18. **El primer día de la partida:** dura de `hora_inicio_h` a las 24:00 y aplica esa parte del día en tasas lentas y edad: 0,75 días de juego si empieza a las 6:00 (regla 3). Su cierre se anuncia como el de cualquier otro día, con la fecha año 1, primavera, día 1.
 19. **Si se cambia de velocidad a 5x de noche:** a 1x la noche dura 8,7 s, y a 5x, 16 s, porque a 5x no hay franjas. Es la consecuencia aceptada de la regla 6. La luz no salta: su valor depende solo de la hora (requisitos visuales).
 
@@ -283,7 +295,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 
 | Subsistema | Tipo | Qué usa | Lo lista en su especificación |
 |---|---|---|---|
-| agua/hidrologia | Fuerte | Fecha, estación, cambio de día con la fecha cerrada, reloj detenido, `factor_calendario`, contador de días naturales, clases de procesos (regla 4) | Sí. Pendiente de propagar los cinco cambios de esta revisión (Interacción con otros sistemas) |
+| agua/hidrologia | Fuerte | Fecha, estación, cambio de día con la fecha cerrada, reloj detenido, `factor_calendario`, contador de días naturales, clases de procesos (regla 4) | Sí (contrato en Interacción con otros sistemas) |
 | mundo/clima | Fuerte | Estación, año, `factor_calendario` | Sin especificación |
 | mundo/suelo, ecologia/vegetacion, agricultura/cultivos | Fuerte | Reloj natural, estación | Sin especificación |
 | colonos/necesidades | Fuerte | Hora del día, cambio de día | Sin especificación |
@@ -305,8 +317,9 @@ Validación al arrancar (las horas se comparan convertidas a segundos enteros de
 - cada peso está entre 0,02 y 1;
 - `velocidades` tiene exactamente 3 valores (uno por tecla, según `interfaz/camara-y-controles`), estrictamente crecientes, entre 1 y 100, y el primero es 1;
 - el máximo de F4 con estos datos no supera `pasos_por_s_max` (→ ADR);
-- `umbral_velocidad_real_frac` < `umbral_velocidad_real_ocultar_frac`;
-- las restricciones de hidrología que usan `dias_por_estacion` se mantienen: `dias_pico_crecida` no pasa de él, y `tormentas_por_estacion`, de su mitad.
+- `umbral_velocidad_real_frac` < `umbral_velocidad_real_ocultar_frac`.
+
+Las restricciones de otros sistemas que usan `dias_por_estacion` las valida su dueño con el valor de tiempo: hidrología, las de `tormentas_por_estacion` (no más de la mitad) y `dias_pico_crecida` (no más de `dias_por_estacion` − 1, para que el pico no empiece el día 1).
 
 Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el parámetro.
 
@@ -319,13 +332,15 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `velocidades` | 1 · 5 · 50 | de 1 a 100, 3 valores | Coste por paso (F4, regla 11) | Las generaciones no se ven en una partida | F1, F3, F4; cámara y controles |
 | `hora_inicio_h` | 6 | 6–10, múltiplo de `paso_mundo_s` (decisión del usuario, 2026-11-24) | Se pierde el primer amanecer | Empieza de noche | Regla 3, caso 14 |
 | `pausa_automatica_por_defecto` | sí | sí / no | — | — | Regla 9; opciones |
-| `enfriamiento_pausa_auto_dias` | 2 días de juego (propuesta; se ajusta con un prototipo, decisión del usuario, 2026-11-24) | 0–15 | Un aviso que de verdad vuelve no pausa | Pausas en bucle si avisos no tiene histéresis | Regla 9, caso 17; interfaz/avisos |
+| `enfriamiento_pausa_auto_dias` | 2 días de juego (propuesta; se ajusta con un prototipo a 1x y a 50x, decisión del usuario, 2026-11-24): 8 min reales a 1x y 9,6 s a 50x | 0–15 | Un aviso que de verdad vuelve no pausa | Pausas en bucle si avisos no tiene histéresis | Regla 9, caso 17; interfaz/avisos |
+| `guarda_reanudar_tras_pausa_auto_ms` | 500 (decisión del usuario, 2026-11-24; se ajusta con un prototipo) | 0–2000 | El jugador cree que la tecla no funciona | El reflejo de pausar reanuda sin ver el aviso | Regla 9, caso 20 |
 | `tolerancia_balance_frac` | 0,02 (hipótesis; la mide el spike R-04) | 0,005–0,05 | Los balances dependen de la duración de las estaciones | Exige subpasos caros (→ ADR) | Regla 4 (invariante por proceso); hidrología |
 | `ventana_velocidad_real_s` | 3 (revisión del 2026-11-24) | 1–10 | El indicador tarda en reaccionar | El indicador oscila | Regla 11; interfaz |
 | `umbral_velocidad_real_frac` | 0,9 (revisión del 2026-11-24) | 0,5–0,99 | Avisa por retrasos mínimos | No avisa de retrasos claros | Regla 11; interfaz |
-| `umbral_velocidad_real_ocultar_frac` | 0,95 (revisión del 2026-11-24) | mayor que el anterior, hasta 1 | El indicador tarda en irse | El indicador parpadea | Regla 11; interfaz |
-| `luz_minima_noche` | Lo fija el art-director con captura | 0–1 (fracción de la luz de mediodía) | La noche no se nota | No se distingue nada de noche | Requisitos visuales |
-| `velocidad_angular_sol_max_grados_s` | 10 (propuesta; se ajusta con captura) | 0–90 | Sombras que barren la pantalla a 50x | El sol no se mueve a 5x | Requisitos visuales (decisión del usuario, 2026-11-24) |
+| `umbral_velocidad_real_ocultar_frac` | 0,95 (revisión del 2026-11-24) | mayor que el anterior, hasta 0,99 (con 1 no se ocultaría nunca) | El indicador tarda en irse | El indicador parpadea | Regla 11; interfaz |
+| `luz_minima_noche` | Lo fija el art-director con captura; 0,1 como valor de prueba | 0,02–1 (fracción de la luz de mediodía; con 0 no se vería nada) | La noche no se nota | No se distingue nada de noche | Requisitos visuales |
+| `velocidad_angular_sol_max_grados_s` | 10 (propuesta; se ajusta con captura a 5x con el sol bajo) | 1–90 | Sombras que barren la pantalla a 50x | El sol va muy por detrás de la hora a 5x | Requisitos visuales (decisión del usuario, 2026-11-24) |
+| `filtro_luz_s` | 0,3 (revisión del 2026-11-24; se ajusta con captura) | 0–1 | La luz va por detrás de la hora a 50x (con 1 s, unas 3,5 h de mundo) y la noche no llega a oscurecer | La noche corta de 50x parpadea | Requisitos visuales (fotosensibilidad) |
 
 **Parámetros de otros que cambian:** `dias_por_estacion` es de tiempo; hidrología lo enlaza. Sus tasas lentas son por día natural (F2), y sus eventos, por día de juego (regla 4).
 
@@ -341,19 +356,27 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
   - La curva de luz es un dato de presentación. Con las franjas propuestas, las rampas del amanecer y del anochecer caen en franjas de peso 1 (6–7:30 y 17–22), para que se vean a 1x. A las 6:00 el mundo ya se ve (caso 14).
   - Los colonos, el agua y los estados críticos se distinguen de noche (principio transversal: ningún estado crítico se oculta). Con qué contraste es la [PREGUNTA 4].
   - La vista lee la hora como una fase continua y la interpola entre pasos cuando hay menos de un paso por fotograma (a 1x de día, unos 3,3 pasos por segundo), para que la luz y las sombras no avancen a saltos.
-- **Velocidades altas.** A velocidades mayores que 1x no hay franjas, así que la noche ocupa un tercio del día. A 50x el día dura 4,8 s, y la noche, 1,6 s; el amanecer, 0,3 s. Para que la noche corta no parpadee, la vista filtra en el tiempo los cambios de luz (del orden de 1 s real).
-- **El sol a velocidad alta** (decisión del usuario, 2026-11-24). Si el sol giraría más deprisa que `velocidad_angular_sol_max_grados_s` (a 50x serían 75° por segundo), su dirección queda fija y solo cambian la intensidad y el tono. Así las sombras no barren la pantalla. Con los valores propuestos, el sol gira a 1x y a 5x (7,5° por segundo) y queda fijo a 50x.
-- **Fotosensibilidad.** La luz no pasa de claro a oscuro más de 3 veces por segundo (criterio de destellos de WCAG 2.3.1) a ninguna velocidad. Cuenta como paso de claro a oscuro una bajada de la luminancia relativa de la escena de al menos un 10 % de su máximo. La opción de luz fija (`partida/opciones-y-mods`) deja la luz de media mañana constante, con el sol quieto; la hora se sigue leyendo en el reloj.
+- **Velocidades altas.** A velocidades mayores que 1x no hay franjas, así que la noche ocupa un tercio del día. A 50x el día dura 4,8 s, y la noche, 1,6 s; el amanecer, 0,3 s.
+  - Para que la noche corta no parpadee, la vista filtra en el tiempo los cambios de luz con `filtro_luz_s` reales. El filtro va siempre por detrás de la hora: a 50x, con 0,3 s, la luz se retrasa del orden de 1 a 1,5 h de mundo. Es una consecuencia aceptada; con 1 s el retraso sería de unas 3,5 h y la noche no llegaría a oscurecer.
+  - En pausa, la luz queda congelada (el filtro no sigue avanzando). Al empezar o cargar una partida, el filtro arranca en el valor de la curva, sin transitorio.
+- **El sol** (decisión del usuario, 2026-11-24). La dirección del sol **sigue** a la que corresponde a la hora, sin girar nunca más deprisa que `velocidad_angular_sol_max_grados_s`. Así las sombras no barren la pantalla y ningún cambio de velocidad las hace saltar.
+  - Con el sol bajo el horizonte no hay tope: su dirección no se ve. A 1x de noche (13,8° por segundo) no se queda atrás, y al amanecer sale donde toca.
+  - Con los valores propuestos, a 1x de día (como mucho 1,4° por segundo) y a 5x (7,5°) el sol va con la hora. A 50x (75°) se queda atrás y gira a 10° por segundo; la intensidad y el tono siguen la hora. Al volver a 1x o 5x alcanza la hora girando a ese tope, sin saltar.
+  - Con `duracion_dia_real_s` por debajo de 180 s, el sol también se queda atrás a 5x. Es una consecuencia de los datos.
+  - La opción de luz fija lleva el sol, con el mismo tope, a la dirección de media mañana y lo deja quieto.
+- **Fotosensibilidad.** La luz no destella más de 3 veces por segundo (criterio de destellos de WCAG 2.3.1) a ninguna velocidad. Un destello es un par de cambios opuestos de la luminancia relativa de la escena (una subida y una bajada) de al menos un 10 % de su máximo cada uno, entre extremos consecutivos. La opción de luz fija (`partida/opciones-y-mods`) deja la luz de media mañana constante, con el sol quieto; la hora se sigue leyendo en el reloj.
 - **Estación.** El paisaje cambia con la estación (suelo, vegetación, cultivos, caudal). El dato es de tiempo, pero cómo se ve lo deciden suelo, vegetación, cultivos e hidrología en sus especificaciones. El tono de la luz puede variar con la estación sin mover el amanecer (regla 2).
-- **Pausa.** El mundo se queda quieto y la luz, congelada. Se nota que está en pausa con un texto ("Pausa" o "Pausa automática"), no solo con un velo o un marco. La cámara se sigue moviendo. Las órdenes dadas en pausa se ven como pendientes hasta reanudar (regla 8).
+- **Pausa.** El mundo se queda quieto y la luz, congelada. Se nota que está en pausa con un texto ("Pausa" o "Pausa automática"), no solo con un velo o un marco. La cámara se sigue moviendo. Las órdenes dadas en pausa se ven como "en cola" hasta reanudar (regla 8).
 - **Sonido.** El ambiente sigue la hora y la estación: aves al amanecer, insectos de noche, viento en invierno. Lo especifica el sound-designer en audio. En pausa, el ambiente se atenúa. El cambio de estación puede llevar una señal sonora suave que nunca interrumpa.
 - **Coste.** El ciclo de luz es una variación de la iluminación global. Las sombras de una luz que se mueve, y la iluminación global dinámica si la hay, tienen un coste por fotograma que medirá el ADR de render.
 
 ## Requisitos de interfaz
-- **Reloj y calendario siempre visibles:** año, estación (con texto, no solo color), día de la estación ("día 3/15") y hora. El año puede tener 4 o 5 cifras. Los nombres de las estaciones y el formato de la hora son traducibles. A velocidades altas, donde los minutos son ilegibles, el reloj puede mostrar solo la hora entera.
+- **Reloj y calendario siempre visibles:** año, estación (con texto, no solo color), día de la estación ("día 3/15") y hora. El año puede tener 6 cifras o más (caso 12). Los nombres de las estaciones y el formato de la hora son traducibles. Donde los minutos son ilegibles (a velocidades altas, y a 1x en las franjas aceleradas, como la noche), el reloj puede mostrar solo la hora entera.
 - **Controles de velocidad:** botones de pausa y de las tres velocidades, con sus etiquetas leídas de `velocidades`. Marcan la velocidad elegida y el estado, y llevan sus teclas (Espacio, 1, 2, 3; `interfaz/camara-y-controles`). En pausa, los botones de velocidad dicen que reanudan a esa velocidad.
 - **Velocidad real:** si baja del umbral (regla 11), se indica junto a los controles con texto y número (por ejemplo, "37x de 50x"), actualizado como mucho dos veces por segundo.
-- **Pausa automática:** el indicador dice qué aviso la causó (o cuántos, si fueron varios) y lleva a él. Si el aviso ya se resolvió, lo dice. Reanudar vuelve a la velocidad elegida.
+- **Pausa automática:** el indicador dice qué aviso la causó (o cuántos, si fueron varios) y lleva a él con la misma acción que Tab (`interfaz/camara-y-controles`). Durante la guarda de la regla 9, si se pulsa Espacio o una velocidad, el indicador lo señala. Reanudar vuelve a la velocidad elegida.
+- **Tras reanudar:** el último aviso que causó una pausa automática queda accesible junto a los controles hasta que el jugador lo visita o hay otra pausa automática. Si ya se ha resuelto, lo dice.
+- **Órdenes en cola:** en pausa, junto al indicador, el número de órdenes en cola ("3 órdenes en cola"), con texto.
 - **Detenido:** mientras se genera y asienta el valle, la pantalla dice con texto que se está preparando, y los controles de tiempo se ven deshabilitados.
 - **Inicio:** al terminar el asentamiento, la partida está En pausa y el indicador dice cómo empezar, con la tecla asignada.
 - **Carga:** al cargar, el indicador dice que la partida está En pausa a 1x.
@@ -364,7 +387,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 ## Referencias cruzadas
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| agua/hidrologia | Regla 16 (inicio en primavera, asentamiento con calendario detenido); regla 17 (86.400 s por día, tres clases de procesos, mismo resultado a cualquier velocidad); F0 (paso diario); F1 (caudal y pico); `dias_por_estacion` y sus restricciones; ET0 de verano y retención de la grava (ejemplo de F2); tormentas y pico de crecida (eventos); CA-28 (invariante) | Reglas 3, 4, 10 y 12; F2; Parámetros |
+| agua/hidrologia | Regla 3 (pico de crecida, nunca el día 1); regla 16 (inicio en primavera, asentamiento con calendario detenido); regla 17 (86.400 s por día, tres clases de procesos, mismo resultado a cualquier velocidad); F0 (paso diario); F1 (caudal y pico); `dias_por_estacion` y sus restricciones; ET0 de verano y retención de la grava (ejemplo de F2); tormentas y pico de crecida (eventos); CA-28 (invariante) | Reglas 3, 4, 10 y 12; F2; Parámetros |
 | interfaz/camara-y-controles (aprobada) | Regla 9 (cámara en pausa); Espacio y las teclas 1, 2 y 3 | Reglas 7 y 8; Interfaz |
 | interfaz/herramientas-de-trazado | Regla 8 (trazar en pausa) | Regla 8 |
 | logistica/caminos | Procesos una vez por día de juego | Regla 12 |
@@ -372,28 +395,29 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 
 ## Pendiente de arquitectura (→ ADR)
 - **Paso fijo de simulación:**
-  - cuánto tiempo de mundo avanza cada paso (`paso_mundo_s`, divisor de 86.400);
+  - cuánto tiempo de mundo avanza cada paso (`paso_mundo_s`, divisor de 86.400 y de 1.800, para que las franjas por defecto, en medias horas, sean válidas);
   - cómo la velocidad y las franjas se traducen en pasos por segundo real (F4);
   - el límite `pasos_por_s_max` de la validación, como constante del juego (F4).
   La partida debe dar el mismo resultado a cualquier velocidad y con pausas en cualquier momento, con el mismo registro de órdenes (regla 10).
-- **Tasas de varios días naturales en un paso:** cómo se aplican (solución exacta, subpasos u otra) para cumplir el invariante por proceso de la regla 4. Un paso explícito no basta: con `factor_calendario` 6 a 9, el cubo de suelo sobreestima la percolación y es inestable en grava. Lo comparte con hidrología y el spike R-04, que mide también el valle entero y la hipótesis de `tolerancia_balance_frac`.
+- **Tasas de varios días naturales en un paso diario:** cómo se aplican (solución exacta, subpasos u otra) para acercarse a la referencia convergida de la regla 4 dentro de la tolerancia. Un paso explícito no basta: con `factor_calendario` 6 a 9, el cubo de suelo de grava se vacía por evaporación y deja la percolación en 0 (CA-40). Lo comparte con hidrología y el spike R-04, que mide también el valle entero y la hipótesis de `tolerancia_balance_frac`.
 - **Bucle de pasos y presentación:**
   - quién ejecuta los pasos y la pausa (la simulación o la presentación) y cómo la simulación emite el aviso crítico de un paso concreto;
   - cortar el lote de pasos del fotograma en el paso en que aparece un aviso crítico (regla 9);
   - la opción de pausa automática la lee la presentación, para que la simulación no dependa de opciones de interfaz.
-- **Cuando el equipo no llega (regla 11):** presupuesto por fotograma, tope de pasos por fotograma (es una garantía: la cámara y la interfaz siguen respondiendo) y cálculo de la velocidad real en la presentación.
+- **Cuando el equipo no llega (regla 11):** presupuesto por fotograma, tope de pasos por fotograma (es una garantía: la cámara y la interfaz siguen respondiendo) y cálculo de la velocidad real en la presentación, en tiempo de mundo continuo. `pasos_por_s_max` acota pasos por segundo, no el coste de cada paso: un mod con más colonos pasa la validación y puede ir más lento (regla 11).
 - **Representación del tiempo:**
-  - contador de pasos de 64 bits (caso 12), del que se derivan la hora, la fecha y los días naturales;
+  - contador de pasos sin límite práctico (caso 12), del que se derivan la hora, la fecha y los días naturales;
   - días naturales calculados de una vez desde ese contador, con aritmética exacta o racional (F2), nunca acumulando coma flotante;
   - franjas y horas validadas en segundos enteros.
 - **Órdenes y repetición:**
-  - registro de cada orden con su paso (regla 10), en una cola única con número de secuencia para las órdenes del jugador y los comandos de los mods;
-  - si la pausa y la velocidad entran en la repetición o se quedan fuera, ya que no cambian el resultado;
+  - registro de las órdenes del jugador, cada una sellada con el próximo paso a ejecutar (regla 10);
+  - cola única con orden total por origen y número de secuencia, para las órdenes del jugador y los comandos de sistemas y mods, que no se registran;
   - el orden estable de los suscriptores a los anuncios de calendario, incluidos los mods de código, por un identificador estable y no por el orden de carga;
   - los comandos emitidos durante un anuncio se aplican en el paso siguiente (regla 12).
   El paso en que se aplican los comandos dados en pausa lo comparte con `interfaz/herramientas-de-trazado`.
-- **Vista:** hora y estación como fases continuas, interpolación entre pasos cuando hay menos de un paso por fotograma, curva de luz con su filtro, tope de giro del sol y coste de las sombras y de la iluminación global.
-- **Guardado:** el calendario de la partida (`dias_por_estacion`, `duracion_dia_real_s` y las franjas) se guarda con ella y manda al cargar (caso 11).
+- **Vista:** hora y estación como fases continuas, interpolación entre pasos cuando hay menos de un paso por fotograma, curva de luz con su filtro, seguidor del sol con su tope (sobre acimut y elevación, a ajustar con captura) y coste de las sombras y de la iluminación global.
+- **Guardado:** el calendario de la partida (`dias_por_estacion`, `duracion_dia_real_s`, las franjas y `paso_mundo_s` o la versión de la simulación) se guarda con ella y manda al cargar (caso 11).
+- **Datos para mods:** `paso_mundo_s` y `pasos_por_s_max` se exponen en `TheGrass.ModApi`, con versión, para que un modder sepa qué datos validan.
 
 ## Preguntas abiertas
 1. **[PREGUNTA] Ocio dentro de una franja de trabajo** (caso 9). Cuando D31 reduzca las horas de trabajo, el ocio que caiga en una franja de trabajo pasará, a 1x, al ritmo de esa franja. Opciones: ajustar las franjas en `data/` o aceptar el efecto. Se decide al especificar `colonos/necesidades`.
@@ -401,4 +425,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 3. **[PREGUNTA] Objetivo de coste** (regla 11). Qué equipo de referencia y cuántos colonos activos deben sostener la velocidad máxima. Aplazada por el usuario (2026-11-24) hasta el spike de rendimiento.
 4. **[PREGUNTA] Contraste de noche** (requisitos visuales; CA-42). Cómo se distinguen de noche los colonos, el agua y los estados críticos: con un contraste mínimo de luminancia, con contornos o siluetas, o con luz propia (linternas, emisión). Un 3:1 como el de WCAG no es medible tal cual en una escena 3D, porque depende del color de los objetos más que de la luz. Se decide con el art-director sobre el greybox, con capturas revisadas por el usuario (decisión del usuario, 2026-11-24).
 
-**Acción pendiente (no es una pregunta):** propagar a `agua/hidrologia` los cinco cambios de esta revisión (Interacción con otros sistemas) con `/propagate-design-change`. Cierran sus preguntas abiertas 1 y 2 en lo que toca a tiempo; la calibración del volumen del pico queda para el spike R-04.
+**Acciones pendientes (no son preguntas):**
+- Aplicar en modo admin, con `/propagate-design-change`, el cambio de `interfaz/camara-y-controles` (aprobada): Espacio alterna pausar y reanudar (su línea 163), y quitar de lo provisional las teclas de velocidad (su línea 491).
+- En `interfaz/herramientas-de-trazado` ya se llaman "en cola" las órdenes confirmadas en pausa (su regla 8). Queda su pregunta abierta 2: si se pueden retirar antes de reanudar.
+- En hidrología siguen abiertas sus preguntas 1 a 5. La 2 (qué significa `factor_pico_crecida` y cómo se compone el pico con el caudal base) y la 5 (clase de la lámina permanente y de la evaporación libre) son clasificaciones que puede decidir el usuario antes del spike R-04; la 4 (piso) y la calibración van al spike.

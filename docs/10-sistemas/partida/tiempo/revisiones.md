@@ -72,3 +72,39 @@ Huellas (git hash-object):
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-24 (tercera, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, world-builder, technical-director, ux-designer, technical-artist, creative-director (síntesis)
+Bloqueos: 6 · Recomendaciones: 12 · Veredicto anterior resuelto: sí en lo estructural (invariante por proceso, pico como evento, primer día parcial, `hora_inicio_h`, fecha del anuncio, estados, noche independiente de la velocidad); quedan bloqueos de precisión
+Resumen: Las decisiones del usuario están bien aplicadas en tiempo y en hidrología, y todas las cifras cuadran recalculadas a mano. Los bloqueos son de precisión, pero dejan criterios que una implementación correcta no cumpliría: la referencia del invariante no es única, la velocidad real cuenta pasos enteros, el tope del sol lo congela de noche a 1x y el filtro de luz desfasa la luz a 50x. Además, el pico puede caer en el primer día parcial y el registro de órdenes no dice qué registra ni en qué orden.
+Hallazgos:
+- [BLOQUEO] Regla 4, CA-40 (y CA-28 de hidrología): la referencia "subpasos de un día natural como mucho" no es única. Con el doble de grava, la percolación tras una tormenta es de 10 mm con Euler y h = 1, 8,7 mm con h = 0,87 y 4,78 mm con la solución exacta. Falta además W inicial, fórmula literal de percolación, día entero de las tormentas (0,3 × 15 = 4,5) y un piso que actúe.
+- [BLOQUEO] Regla 3 frente a hidrología regla 3: el pico puede empezar el día 1 parcial y entregar 285.120 m³ en vez de 311.040.
+- [BLOQUEO] Regla 11, CA-21c: con pasos enteros, la velocidad real a 1x oscila entre 0,904 y 1,004 solo por la fase de la ventana.
+- [BLOQUEO] Requisitos visuales (sol): a 1x de noche gira 13,8°/s, por encima del tope, y se congela; salta ~120° al amanecer. Transición 5x↔50x sin definir.
+- [BLOQUEO] Requisitos visuales (filtro de ~1 s): a 50x mete un desfase de ~3,5 h de mundo y deja la amplitud en un 61 %.
+- [BLOQUEO] Regla 10: el registro de órdenes no dice si guarda solo entradas externas, el orden dentro de un paso ni cuándo se sella una orden; pausa y velocidad aparecen como comandos (línea 118 frente a 391).
+- [RECOMENDADO] "Paso" con dos sentidos (paso de simulación y paso diario).
+- [RECOMENDADO] Espacio por reflejo tras una pausa automática reanuda; guarda de ~500 ms y acciones solo al pulsar.
+- [RECOMENDADO] Texto obsoleto: líneas 135-140, 286 y 404 (propagación ya hecha; las preguntas 1 y 2 de hidrología siguen abiertas). camara-y-controles L163 y L491 sin aplicar.
+- [RECOMENDADO] Validación de tormentas y `dias_pico_crecida` con dos dueños (tiempo e hidrología).
+- [RECOMENDADO] Contador de 64 bits como cifra del ADR; `paso_mundo_s` divisor de 1.800 s; el guardado registra `paso_mundo_s` o versión.
+- [RECOMENDADO] Enfriamiento por aviso con frontera exacta; qué se guarda; "el aviso ya se resolvió" inalcanzable en pausa; tres sentidos de "pendiente"; cola de órdenes al guardar; ventana de velocidad real que se vacía.
+- [RECOMENDADO] Año 1 con 363,73 días naturales; CA-09 y CA-48 como override de test; CA-22 (305 pasos); cifras de F1 para `franja_min_real_s` = 1; año de 6 cifras en CA-39.
+- [RECOMENDADO] CA-41b ± 5 % sobre capturas insostenible; CA-41 por pares; separar CA-23, CA-24 y CA-30; fronteras en CA-18b; método en CA-25; CA-32 sin rama; tolerancia en CA-14; varias órdenes en pausa; control negativo de fecha actual.
+- [RECOMENDADO] `luz_minima_noche` sin valor de prueba y con 0 en el rango; tope de giro sobre acimut y elevación.
+- [RECOMENDADO] Hidrología: opción (b) de su pregunta 2 inviable; ambigüedad de `factor_pico_crecida` (311.040 o 233.280 m³); restos de "el pico con ese factor" (líneas 129 y 323).
+- [RECOMENDADO] Valores propuestos: ocultar 0,95 solo con medida fraccionaria y tope < 1; sol 10°/s solo con seguidor; piso de 1 mm casi inerte.
+- [RECOMENDADO] CA-42 queda NOT ASSESSED mientras siga abierta la pregunta 4.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 2c946951a2d71b98e95e34d3057410da88008fd5
+- docs/10-sistemas/partida/tiempo/pruebas.md: e57888fb8a51bd87e3e3dec67f675694538388a2
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 361a87ff6cab8a25789ac0e76f740de313309677
+- docs/10-sistemas/agua/hidrologia/pruebas.md: a67c5dee0dca1d754f5d9f86cba599a4ade0502c
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 2f5e8af148224345b780e8024f79624e1c022269
+- docs/10-sistemas/logistica/caminos/especificacion.md: 31164b7a2b2d29ef4b550fe79251ee89d5ad3ca4
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
