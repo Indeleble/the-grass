@@ -7,6 +7,6 @@ Calendario (día, estación, año), velocidades de simulación y pausa. La durac
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-24 | 1 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-24 | 0 |
 <!-- indice:fin -->
