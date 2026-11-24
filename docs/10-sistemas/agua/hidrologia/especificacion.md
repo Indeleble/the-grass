@@ -10,6 +10,7 @@ relacionados:
   - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md
   - docs/10-sistemas/mundo/terraformacion/especificacion.md
   - docs/10-sistemas/logistica/caminos/especificacion.md
+  - docs/10-sistemas/partida/tiempo/especificacion.md
 ---
 
 # Hidrología
@@ -85,7 +86,7 @@ Momento de referencia: el primer verano en que el jugador comprueba que el agua 
     - **Muros y paredes de roca:** sus celdas son estancas. Cuentan con la cota de su coronación, no infiltran y no dejan pasar humedad lateral; el agua que llega por encima de la coronación desborda.
     - **Pasarelas** (`logistica/caminos`): el agua las ignora y pasa por debajo. Si la superficie del agua llega al tablero, el tablero se marca como inundado; los daños son de construcción.
 16. **Asentamiento inicial.** La partida empieza en primavera (elección del usuario, 2026-11-21), antes del pico. Tras la generación, el valle se simula con las condiciones de primavera sin pico ni tormentas, con el calendario detenido, hasta que el volumen total de agua superficial y del suelo varíe menos de `umbral_asentamiento_frac_dia` (con un mínimo absoluto de `umbral_asentamiento_min_m3`) durante `dias_estables_asentamiento` días seguidos, o hasta `dias_max_asentamiento`; la partida empieza con el agua como esté (decisión del usuario, 2026-11-23; generación, regla 9). El suelo empieza con `humedad_suelo_inicial_pct` y se simula durante el asentamiento, así que las orillas ya están húmedas al empezar. El acuífero no se simula hasta llenarse: cada tramo empieza en `nivel_acuifero_inicial_frac`, porque llenarlo de verdad llevaría años de juego. Al terminar se calcula el nivel de crecida ordinaria inicial (F6).
-17. **Ritmos, unidades y determinismo.** El agua superficial avanza con el reloj hidrológico (→ ADR); la humedad del suelo, la humedad lateral y el acuífero, con paso diario (R-05), en el orden de F0. Un día de juego son siempre 86.400 s de mundo, sea cual sea su duración real (D18): los caudales en m³/s se convierten con ese valor y la duración del día no cambia los balances. Los mm se convierten en m³ con el área de la celda. Los estados se evalúan una vez al día, al cerrar el paso diario. Misma semilla y mismas órdenes dan el mismo agua en el mismo equipo, a cualquier velocidad de juego. Entre equipos distintos se admite una pequeña tolerancia (respuesta del usuario en R-04).
+17. **Ritmos, unidades y determinismo.** El agua superficial avanza con el reloj hidrológico (→ ADR); la humedad del suelo, la humedad lateral y el acuífero, con paso diario (R-05), en el orden de F0. Un día de juego son siempre 86.400 s de mundo, sea cual sea su duración real (D18): los caudales en m³/s se convierten con ese valor. Hay dos relojes (`partida/tiempo`, regla 4): el paso diario y el agua superficial usan el reloj del día; los procesos lentos usan el reloj natural, con tasas por día natural multiplicadas por `factor_calendario` (`partida/tiempo`, F2; ≈ 6,09 con 15 días por estación). Qué reloj usa cada parámetro está sin decidir (pregunta abierta 1). Los mm se convierten en m³ con el área de la celda. Los estados se evalúan una vez al día, al cerrar el paso diario. Misma semilla y mismas órdenes dan el mismo agua en el mismo equipo, a cualquier velocidad de juego. Entre equipos distintos se admite una pequeña tolerancia (respuesta del usuario en R-04).
 18. **Fuera del MVP:** erosión y sedimento (elección del usuario, 2026-11-21), contaminación (D12) y congelación (B: water H-21).
 
 ### Estados y transiciones
@@ -117,7 +118,7 @@ Cada tramo del cauce del río está además **corriente** o **cortado**. Un tram
 
 ## Fórmulas
 
-Especificación de intención (decisión del usuario, 2026-11-21): se formulan los balances, no el método numérico. Cómo se mueve el agua superficial celda a celda (tuberías virtuales, LISFLOOD-FP u otro) es del ADR del spike R-04. Los modelos de suelo simplifican el balance de "cubo" de FAO-56 (Allen et al., 1998). Todas las tasas son por día de juego (86.400 s de mundo). Ningún paso crea ni destruye agua: cada salida está limitada al agua que hay, y cada entrada al hueco que queda.
+Especificación de intención (decisión del usuario, 2026-11-21): se formulan los balances, no el método numérico. Cómo se mueve el agua superficial celda a celda (tuberías virtuales, LISFLOOD-FP u otro) es del ADR del spike R-04. Los modelos de suelo simplifican el balance de "cubo" de FAO-56 (Allen et al., 1998). Las cifras de F1 a F7 y de Parámetros están calibradas por día de juego (86.400 s de mundo) con estaciones de 90 días y todavía no se han recalibrado para los 15 días de `partida/tiempo` (regla 17 y pregunta abierta 1). Ningún paso crea ni destruye agua: cada salida está limitada al agua que hay, y cada entrada al hueco que queda.
 
 ### F0. Orden del paso diario
 
@@ -300,7 +301,7 @@ La fórmula q (agua que pasa de un sitio a a un vecino b cada día) se define co
 |---|---|---|---|
 | mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, columna de estratos, mapa estático del agua (con puntos de entrada y salida) y punto de inicio (F6) | — |
 | mundo/clima | Fuerte | Lluvia por estación en tormentas, ET0 por estación, tipo de año | Contrato provisional: valores fijos en `data/` y sorteo por semilla (ciclo 7 del mapa de sistemas) |
-| partida/tiempo | Fuerte | Estaciones y día de juego | Provisional: `dias_por_estacion` en `data/` hasta el prototipo de D18 |
+| partida/tiempo (borrador) | Fuerte | Fecha, estación, cambio de día, calendario detenido durante el asentamiento, `dias_por_estacion` (15) y `factor_calendario` | Contrato cerrado por el prototipo de D18; el valor es de tiempo |
 | mundo/suelo | Fuerte | `k_infiltracion_mm_dia`, `retencion_mm_por_m`, `k_percolacion_mm_dia`, `k_lateral_mm_dia` y `humedad_campo_pct` por sustrato | Provisional: fijos por sustrato en `data/` (ciclo 2 del mapa de sistemas) |
 | ecologia/vegetacion | Débil | Cobertura, `mejora_veg`, sombra y consumo de las plantas | Provisional: coeficientes fijos en `data/`, con la cobertura de las plantas iniciales |
 | mundo/terraformacion (borrador), agua/obras-hidraulicas | Débil | Cambios de terreno y de columna, muros y paredes (comandos); clave canónica de un mismo paso | Para validar, los cambios se aplican directamente (ciclo 7 del mapa de sistemas) |
@@ -310,7 +311,7 @@ La fórmula q (agua que pasa de un sitio a a un vecino b cada día) se define co
 
 ## Parámetros (van a data/)
 
-Propuestas para un mediterráneo semiárido de unos 300 mm de lluvia al año, calibradas para estaciones de 90 días. Si el prototipo de D18 cambia los días por estación, se recalibran los valores por día. Se revisan tras el spike R-04 y con las especificaciones de clima, suelo y vegetación.
+Propuestas para un mediterráneo semiárido de unos 300 mm de lluvia al año, calibradas para estaciones de 90 días. El prototipo de D18 fijó 15 días por estación (`partida/tiempo`), así que los valores por día están sin recalibrar hasta resolver la pregunta abierta 1 (qué reloj usa cada parámetro). Se revisan tras el spike R-04 y con las especificaciones de clima, suelo y vegetación.
 
 La validación de datos al arrancar comprueba el rango de cada parámetro, que las cuatro estaciones y los cinco sustratos tengan valor en cada tabla, y estas restricciones: `factor_anio_seco` < 1 < `factor_anio_humedo`; `prob_anio_seco` + `prob_anio_humedo` ≤ 1; algún `caudal_entrada_m3s` > 0; `dias_pico_crecida` ≤ `dias_por_estacion`; `tormentas_por_estacion` ≤ `dias_por_estacion`; `dias_estables_asentamiento` < `dias_max_asentamiento`; `histeresis_inundacion_m` < `margen_inundacion_m`; y `retencion_mm_por_m` × `espesor_capa_m` ≥ 5 mm en todos los sustratos. Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el parámetro.
 
@@ -352,7 +353,7 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que l
 | `dias_estables_asentamiento` | 5 | 1–30 | Asentamiento lento | Falsas estabilidades | Regla 16 |
 | `dias_max_asentamiento` | 365 | 30–1000 | Generación lenta (objetivo de 60 s, → ADR) | Agua sin asentar | Regla 16, generación |
 | `dias_franja_barro` | 10 | 1–60 | Barro que no se va | La franja no se ve | Requisitos visuales |
-| `dias_por_estacion` (provisional) | 90 | 5–90 | Años largos para la partida | Estaciones que no se notan; hay que recalibrar los valores por día | Contrato con tiempo, hasta el prototipo de D18 |
+| `dias_por_estacion` | Se define en `partida/tiempo` (15); aquí no se duplica | 5–90 | Lo fija tiempo | Lo fija tiempo | Las restricciones de validación de arriba; reglas 3 y 4 |
 
 ## Requisitos visuales y sonoros
 
@@ -422,4 +423,13 @@ Del spike R-04 (junto con R-01 y R-06):
 
 ## Preguntas abiertas
 
-Ninguna. Decisiones de la revisión del 2026-11-23: infiltración limitada por el hueco del suelo, percolación continua y tope al consumo de las plantas (H-D1), lluvia en tormentas (H-D2), pico de crecida cada primavera (H-D3), inundación por margen sobre la orilla del cauce (H-D4), acuífero por tramos del valle (H-D5), agua desplazada que sube la lámina conectada (H-D6), humedad lateral que conserva el agua (H-D7) y cauce que puede cortarse por su propia pérdida (H-D8). La duración de las estaciones depende del prototipo de D18 (pregunta 3 del mapa de sistemas); hasta entonces se usa `dias_por_estacion` = 90.
+1. **[PREGUNTA] Reloj de cada parámetro** (reglas 3, 4 y 17; Parámetros). Con estaciones de 15 días (`partida/tiempo`) un día de juego equivale a unos 6,09 días naturales. Hay que decidir, parámetro a parámetro, si va por día de juego o por día natural × `factor_calendario`:
+   - `caudal_entrada_m3s` (¿m³ por día de juego o por día natural?);
+   - `et0_mm_dia`, `k_percolacion_mm_dia`, `k_lateral_mm_dia`, `k_descarga_dia`;
+   - `k_infiltracion_mm_dia`, que es un evento de tormenta de un día y no una tasa lenta;
+   - `dias_pico_crecida` (3 de 15 días es el 20 % de la primavera; con 90 era el 3 %), `dias_franja_barro` y los días del asentamiento;
+   - CA-11 y CA-12 de `pruebas.md` ("tras 30 días": 30 días de juego son 183 naturales).
+
+   Propuesta de tiempo: los balances del agua por día natural. Se decide con el spike R-04 y el usuario.
+
+Decisiones de la revisión del 2026-11-23: infiltración limitada por el hueco del suelo, percolación continua y tope al consumo de las plantas (H-D1), lluvia en tormentas (H-D2), pico de crecida cada primavera (H-D3), inundación por margen sobre la orilla del cauce (H-D4), acuífero por tramos del valle (H-D5), agua desplazada que sube la lámina conectada (H-D6), humedad lateral que conserva el agua (H-D7) y cauce que puede cortarse por su propia pérdida (H-D8). La duración de las estaciones (15 días) la fijó el prototipo de D18 y es de `partida/tiempo`.

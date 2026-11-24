@@ -11,6 +11,7 @@ relacionados:
   - docs/10-sistemas/mundo/terraformacion/especificacion.md
   - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/revisiones.md
+  - docs/10-sistemas/partida/tiempo/especificacion.md
 ---
 
 # Herramientas de trazado
@@ -460,6 +461,7 @@ El tablero queda siempre por encima de las dos orillas, así que el acceso de la
 | construccion/obras | Débil | Si un plano ha empezado (efecto irreversible, regla 6); aceptar o rechazar una cancelación | Modo de validación: se aplica en el tick siguiente y no se cancela (regla 8) |
 | interfaz/capas-de-informacion | Débil | Capa de pendiente o de agua mientras se traza | Sin capa: la herramienta muestra solo su propia vista previa |
 | interfaz/avisos | Débil | Avisos de Cortado y de camino partido (los emite caminos) | — |
+| partida/tiempo (borrador) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar (regla 8) | — |
 
 **Dependen de herramientas de trazado:**
 - la extensión (orden 25): `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios`;

@@ -11,6 +11,7 @@ relacionados:
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/mundo/terraformacion/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
+  - docs/10-sistemas/partida/tiempo/especificacion.md
 ---
 
 # Caminos
@@ -411,6 +412,7 @@ Las fórmulas se definen como:
 | ecologia/vegetacion | Débil | Densidad de vegetación; plantas retiradas; efecto del sendero sobre las plantas | Provisional: densidad 0, leña por planta en `data/` y sin efecto del sendero |
 | produccion/recursos-y-materiales | Débil | Madera de las pasarelas | Provisional: ID `madera` |
 | interfaz/avisos | Débil | Tramo cortado, camino partido, tramo bloqueado, rescates fallidos, islas | Sin aviso; la señal en el mundo basta |
+| partida/tiempo (borrador) | Fuerte | Cambio de día, que dispara el uso, el decaimiento, el sendero y el barro (regla 12 de tiempo) | — |
 
 **Dependen de caminos:** logistica/transporte, colonos/trabajo y colonos/necesidades (al desplazarse), produccion/zonas, construccion/obras, agua/hidrologia (`factor_infiltracion_camino`), mundo/terraformacion ("respetar caminos"), interfaz/herramientas-de-trazado (base), interfaz/capas-de-informacion y la arquitectura de rutas. Hidrología, terraformación y herramientas de trazado ya la nombran; los demás tendrán que hacerlo cuando tengan especificación.
 
@@ -536,5 +538,6 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 
 ## Preguntas abiertas
 
+- [PREGUNTA] Reloj de `decaimiento_uso_dia` y de `dias_secado_barro` (F4 y barro; `partida/tiempo`, regla 4): ¿van por día de juego o por día natural × `factor_calendario`? Con 15 días por estación y 0,05 por día de juego, un sendero tiene una constante de tiempo de 20 días de juego (80 min reales a velocidad 1 y 3,2 min a 25x). El barro depende de la lluvia, así que se decide junto con la pregunta abierta 1 de `agua/hidrologia`.
 - [PREGUNTA] Desgaste sobre campos de cultivo (Casos límite): se decide con `produccion/zonas`. **Aplazada por el usuario (2026-11-22)** a la especificación de zonas; no bloquea la aprobación de caminos.
 - [PREGUNTA] Límites de las uniones (regla 1): ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho. El usuario pide decidirlos cuando corresponda, junto con un sistema de validación extenso de uniones (2026-11-22). **Aplazada por el usuario de forma explícita (2026-11-23):** los límites se fijarán al desarrollar la herramienta de caminos, probando hasta dónde se puede llegar; no bloquea la aprobación de caminos. Afecta a la regla 1, a los nodos de unión borrados y reunidos y a los criterios de uniones, que esperan a esa decisión.

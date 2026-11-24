@@ -17,7 +17,7 @@ relacionados:
 - 47 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario).
 - Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 7.
 - Prioridad: MVP 28, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
-- Especificaciones escritas: el bloque fundacional completo, `mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos` (borrador, 2026-11-21).
+- Especificaciones escritas: el bloque fundacional completo, `mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos` (borrador, 2026-11-21), y `partida/tiempo` (borrador, 2026-11-24, a partir del prototipo de D18).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
 
@@ -37,7 +37,7 @@ Estado de la especificación leído de las cabeceras.
 
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
-| 1 | partida/tiempo | Base | MVP | sin especificación | — |
+| 1 | partida/tiempo | Base | MVP | borrador | — |
 | 2 | produccion/recursos-y-materiales | Base | MVP | sin especificación | — |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | borrador | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | sin especificación | tiempo |
@@ -212,7 +212,7 @@ Notas del orden:
 
 1. **[PREGUNTA]** Planta libre de edificios (D8, R-03): queda como trabajo futuro sin nivel. ¿Cuándo se decide su nivel?
 2. **[PREGUNTA]** ¿Quién elige el lugar del árbol del difunto (D36)? Se decide en `colonos/ciclo-de-vida`.
-3. **[PREGUNTA]** Duración del día y del año y velocidades (D18): se decide con un `/prototype`, que se hará pronto (usuario, 2026-11-21), y afecta a `partida/tiempo`.
+3. Cerrada el 2026-11-24 (duración del día y del año, D18): ver "Cerradas" abajo. El número se conserva para no romper las referencias.
 4. **[PREGUNTA]** En el MVP, ¿la comida es genérica y la variedad de la dieta llega con `colonos/nutricion` en el vertical slice? (propuesta del mapa).
 
-Cerradas: validación del bloque fundacional con terraformación y caminos aplicados directamente, sin colonos, y con lluvia y evaporación fijas en `data/` hasta que existan obras, clima y tiempo (usuario, 2026-11-21; ver ciclo 7).
+Cerradas: duración del día y del año y velocidades (D18), con el prototipo `prototypes/duracion-del-dia` (PROCEED, 2026-11-24) y la especificación `partida/tiempo`. Validación del bloque fundacional con terraformación y caminos aplicados directamente, sin colonos, y con lluvia y evaporación fijas en `data/` hasta que existan obras, clima y tiempo (usuario, 2026-11-21; ver ciclo 7).
