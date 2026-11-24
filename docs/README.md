@@ -5,22 +5,23 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 28 |
+| borrador | 29 |
 | en-revision | 0 |
 | aprobado | 2 |
-| Preguntas abiertas | 16 |
+| Preguntas abiertas | 17 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
 ## Visión
-- [Descripción del juego](00-vision/descripcion-del-juego.md): del usuario (borrador, 3 preguntas)
+- [Visión](00-vision/README.md): índice de la carpeta
+- [Descripción del juego](00-vision/descripcion-del-juego.md): del usuario (borrador, sin preguntas abiertas)
 - [Pilares](00-vision/pilares.md): aprobado
 - [Lore](00-vision/lore.md): borrador
 - Glosario: pendiente
-- Borradores de entrada: `00-vision/borradores/` (15 `.md` y el PDF de referencias visuales); su destino está en la [trazabilidad](10-sistemas/trazabilidad-borradores.md)
+- [Borradores de entrada](00-vision/borradores/README.md) (15 `.md` y el PDF de referencias visuales); su destino está en la [trazabilidad](10-sistemas/trazabilidad-borradores.md)
 
 ## Sistemas
-[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 4 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
+[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 3 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
@@ -28,7 +29,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | terraformacion | [borrador](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
 | | suelo | pendiente | pendiente | — | — | 0 |
 | | clima | pendiente | pendiente | — | — | 0 |
-| [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 1 |
+| [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 5 |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
@@ -62,7 +63,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | [progresion](10-sistemas/progresion/README.md) | investigacion | pendiente | pendiente | — | — | 0 |
 | | tecnologias | pendiente | pendiente | — | — | 0 |
 | | ruinas | pendiente | pendiente | — | — | 0 |
-| [partida](10-sistemas/partida/README.md) | tiempo | [borrador](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 1 |
+| [partida](10-sistemas/partida/README.md) | tiempo | [borrador](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 4 |
 | | inicio-y-fin | pendiente | pendiente | — | — | 0 |
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
@@ -76,20 +77,22 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 - `20-arquitectura/`: aún no existe.
 
 ## Investigación
-- [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador (1 pregunta)
+- [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
 - [Revisión del árbol de sistemas](30-investigacion/revision-arbol-sistemas-2026-11-21.md): borrador
 - [Revisión de alcance del mapa de sistemas](30-investigacion/revision-alcance-2026-11-21.md): borrador
 
 ## Referencias
+- [Referencias](90-referencias/README.md): índice de la carpeta
 - [Ficha de versión del motor (Godot)](90-referencias/godot/version.md): borrador
 
 ## Problemas encontrados
 1. **Borradores sin cabecera YAML** (14): agriculture, colonist-attributes, colonist-mood, cooking, ecology, exploration, logistics, medicine, tech-catalog, tech-tree, tools, water, world-generation y zone-system. Son material de entrada del usuario.
 2. **Nombres fuera de la norma** en `00-vision/borradores/`: los borradores están en inglés y el PDF `The_Grass_Referencias_Visuales.pdf` usa mayúsculas y guiones bajos.
-3. **Carpetas sin README**: `00-vision/`, `00-vision/borradores/` (M-8 de la revisión), `90-referencias/` y `90-referencias/godot/`.
-4. **Descripción del juego**: su `titulo` y su primer párrafo aún dicen "propuesta" y remiten a sí misma; quedaron de la copia desde `descripcion-propuesta.md`. Es del usuario: solo se informa.
-5. **Preguntas en README**: `colonos/ciclo-de-vida` lleva una `[PREGUNTA]` en el texto manual; se cuenta en su sistema. (`partida/tiempo` ya no la tiene: su pregunta está en la especificación.)
-6. **Recuento de `pilares.md`**: Grep encuentra 2 `[PREGUNTA]`, pero son la leyenda de marcas y la referencia a una pregunta ya trasladada a ciclo-de-vida. No se cuentan como abiertas. Tampoco se cuentan las menciones en `revisiones.md` y `pruebas.md`, ni la repetición de cada pregunta en "Preguntas abiertas".
+3. **Carpetas sin README**: resuelto el 2026-11-24 (`00-vision/`, `00-vision/borradores/`, `90-referencias/` y `90-referencias/godot/` ya tienen README).
+4. **Descripción del juego**: resuelto el 2026-11-24 a petición del usuario (título, encabezado, primer párrafo y leyenda ya no dicen "propuesta").
+5. **Preguntas en README**: `colonos/ciclo-de-vida` lleva una `[PREGUNTA]` en el texto manual; se cuenta en su sistema. El `[PREGUNTA 1]` de `partida/tiempo/README.md` se quitó el 2026-11-24, al cerrar el usuario la pregunta 1 de la descripción.
+13. **Revisión de `partida/tiempo`** (2026-11-24, NEEDS REVISION, tamaño L; su registro está en `revisiones.md`). Se corrigió la especificación el mismo día con decisiones del usuario, así que necesita un `/design-review` independiente en una sesión nueva. La propagación a `agua/hidrologia` está hecha (informe en `production/informes/cambios-de-diseno/`); quedan tres preguntas abiertas en hidrología.
+6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-24: descripción 0 (su pregunta 1 la cerró el usuario ese día), mapa 3, hidrología 5, tiempo 4, caminos 3 (2 aplazadas), herramientas 1 (aplazada) y ciclo de vida 1 (en su README); total 17. La del árbol del difunto está a la vez en el mapa y en ciclo de vida.
 7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23, sesión del bloque fundacional). Las cinco dieron NEEDS REVISION y se revisaron en la misma sesión con decisiones del usuario, así que todas necesitan un `/design-review` independiente en una sesión nueva:
