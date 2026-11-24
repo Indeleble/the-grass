@@ -1,5 +1,5 @@
 ---
-titulo: The Grass, propuesta de descripción del juego
+titulo: The Grass, descripción del juego
 sistema: vision
 estado: borrador
 fecha: 2026-11-20
@@ -9,14 +9,14 @@ relacionados:
   - docs/00-vision/pilares.md
 ---
 
-# The Grass: propuesta de descripción del juego
+# The Grass: descripción del juego
 
-Propuesta del creative-director para que el usuario la acepte, la cambie o la reescriba. No sustituye a `docs/00-vision/descripcion-del-juego.md`, que es del usuario: si te convence, cópiala allí.
+Es del usuario. Partió de la propuesta del creative-director (`borradores/descripcion-propuesta.md`, 2026-11-20) y crece con las decisiones del usuario (D1 en adelante).
 
 **Leyenda de marcas**
 - `(B: archivo)`: sale de los borradores o del lore del usuario.
 - `(D#)`: sale de una decisión del usuario del 2026-11-20 (D1 a D18, listadas abajo).
-- `(P)`: propuesta mía, ni está en los borradores ni en las decisiones. Revisar con especial atención.
+- `(P)`: propuesta del creative-director, que no está en los borradores ni en las decisiones. Revisar con especial atención.
 - `[PREGUNTA N]`: sin decidir. Todas se recogen en la sección 10.
 
 **Decisiones del usuario (referencia)**
@@ -116,7 +116,7 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 - **Inicio garantizado (B: world-generation, D39).** El generador elige un punto de inicio viable y más o menos centrado: terreno llano junto al cauce del antiguo río (D37), con una vegetación mínima de arranque, solo como ayuda de inicio. El arroyo y la charca ya existen al empezar; después, su recorrido y su tamaño los decide la simulación.
 - **Estado inicial (D10, D37).** Casi un erial, salvo las orillas del antiguo río. El paisaje inicial debe permitir apreciar los cambios (B: lore 5.3).
 - **Escala ecológica (D1, D14).** Con un mapa de 4 a 8 km y un clima regional, la lección del mapa no es "reforestar cambia el clima" sino "reforestar cambia el valle": suelo, agua, microclima y vida. La nota de `ecology.md` sobre escala del mapa queda resuelta por D14.
-- **Tiempo.** Estaciones, años, generaciones. La duración del día y del año y las velocidades se deciden con un prototipo (D18). [PREGUNTA 1]
+- **Tiempo (D18).** Estaciones, años, generaciones. Un día de juego dura 4 minutos reales a velocidad 1, con la noche acelerada y el trabajo algo reducido; una estación tiene 15 días y un año, 60. Hay pausa y tres velocidades (1x, 5x y 50x): a 50x un año dura unos 5 minutos y una generación, algo más de una hora. La edad avanza con el calendario. El detalle está en `partida/tiempo`.
 - **Inicio configurable (D11, D19).** Al crear la partida, el jugador elige la semilla y el tamaño del mapa, dentro de 4 a 8 km. Lo demás (colonos, recursos, dureza del entorno) es fijo por ahora.
 
 ## 6. Colonos y población
@@ -178,6 +178,6 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 
 ## 10. Preguntas abiertas
 
-1. **[PREGUNTA 1] Tiempo.** Duración del día y del año, y velocidades de simulación. Se decide con un prototipo (D18).
+1. **Tiempo.** Cerrada el 2026-11-24 por el prototipo de D18 (PROCEED): ver §5.
 
 Las preguntas 2 a 12 de la primera versión de esta propuesta se cerraron el 2026-11-20 (D19 a D29).
