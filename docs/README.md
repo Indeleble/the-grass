@@ -5,9 +5,9 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 29 |
+| borrador | 27 |
 | en-revision | 0 |
-| aprobado | 5 |
+| aprobado | 7 |
 | Preguntas abiertas | 38 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
@@ -26,10 +26,10 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
 | [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [borrador](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 4 |
-| | terraformacion | [borrador](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 1 |
+| | terraformacion | [aprobado](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
 | | suelo | pendiente | pendiente | — | — | 0 |
 | | clima | pendiente | pendiente | — | — | 0 |
-| [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 7 |
+| [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |

@@ -41,7 +41,7 @@ Estado de la especificación leído de las cabeceras.
 | 2 | produccion/recursos-y-materiales | Base | MVP | sin especificación | — |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | borrador | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | sin especificación | tiempo |
-| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | borrador | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3) |
+| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3) |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
 | 7 | ecologia/vegetacion | Núcleo | MVP | sin especificación | suelo, hidrología, clima |
 | 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
@@ -56,7 +56,7 @@ Estado de la especificación leído de las cabeceras.
 | 17 | logistica/almacenamiento | Núcleo | MVP | sin especificación | recursos, zonas |
 | 18 | logistica/caminos | Núcleo | MVP (fundacional) | borrador | generación, terraformación, hidrología, obras |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | sin especificación | almacenamiento, caminos, trabajo |
-| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | borrador | obras, generación, hidrología |
+| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación, hidrología |
 | 21 | agua/obras-hidraulicas | Funcionalidad | MVP | sin especificación | hidrología, obras, terraformación |
 | 22 | agua/riego | Funcionalidad | MVP | sin especificación | obras hidráulicas, suelo |
 | 23 | agricultura/cultivos | Funcionalidad | MVP | sin especificación | suelo, hidrología, clima, zonas, trabajo (riego cuando exista) |

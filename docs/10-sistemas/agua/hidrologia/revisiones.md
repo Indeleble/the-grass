@@ -198,3 +198,8 @@ Huellas (git hash-object):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones y aprobación del usuario — 2026-11-25 (tras la cuarta revisión)
+- **`tolerancia_orilla_m` con la pendiente** (recomendación 1 de la cuarta): opción (a). Nueva restricción de validación: `pendiente_cauce_min` × `tolerancia_orilla_m` < `margen_inundacion_m` − `histeresis_inundacion_m`. El margen elegido (el margen menos la histéresis) es lectura de la sesión principal sobre «una fracción del margen».
+- **Qué cauce cuenta para la inundación** (recomendación 2): opción (a). En el MVP solo cuenta el cauce del río; ramblas, meandros abandonados y la depresión de la charca no se usan como orilla (regla 14).
+- **Aprobación:** con la cuarta revisión en «lista para aprobar» y estas dos decisiones aplicadas en la sesión principal, el usuario aprueba la especificación (estado: aprobado). Las preguntas 2, 4, 5 y 6 dependen del spike R-04. Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

@@ -364,3 +364,8 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisión y aprobación del usuario — 2026-11-25 (tras la octava revisión)
+- **Ficha de un tramo cuya reserva previa espera en un acopio con agua** (pregunta no bloqueante de la octava): opción (a). No lo dice la ficha del tramo; basta con el agua y la ficha del acopio.
+- **Interpretaciones vigentes** (sin objeción en la octava): la regla de saltarse los acopios con agua vale también para la piedra y la madera de los muros, y la tierra comprometida también se los salta.
+- **Aprobación:** con la octava revisión en «lista para aprobar», el usuario aprueba la especificación (estado: aprobado). Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin. Pendiente fuera de este documento: la revisión de reglas que no son física que se va a hacer en caminos, terraformación y herramientas puede proponer cambios aquí; irán por esa vía.
