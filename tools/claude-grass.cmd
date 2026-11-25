@@ -7,6 +7,8 @@ rem   Crea o reutiliza el worktree .claude\worktrees\<nombre>, en la rama sesion
 rem   sacada de main. Reglas: .claude\rules\sesiones.md.
 
 setlocal
+rem %~dp0 se guarda aquí: después del bucle de argumentos deja de ser la carpeta de este script.
+set "ROOT=%~dp0"
 
 set "CLAUDE_CONFIG_DIR=C:\GameDev\.claude-grass"
 set "GRASS_ADMIN="
@@ -28,13 +30,13 @@ if defined SESION if defined GRASS_ADMIN (
     exit /b 1
 )
 
-cd /d "%~dp0.."
+cd /d "%ROOT%.."
 
 if not defined SESION goto main
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0preparar-sesion.ps1" -Nombre "%SESION%"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%preparar-sesion.ps1" -Nombre "%SESION%"
 if errorlevel 1 exit /b 1
-cd /d "%~dp0..\.claude\worktrees\%SESION%"
+cd /d "%ROOT%..\.claude\worktrees\%SESION%"
 claude -n "grass-%SESION%" --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions
 goto end
 
