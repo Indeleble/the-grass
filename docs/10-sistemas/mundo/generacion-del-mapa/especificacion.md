@@ -116,7 +116,7 @@ Se aplican en este orden.
    - **charca inicial:** las del meandro de la charca y su conexión con el cauce;
    - **puntos de entrada y salida del río:** las celdas del borde que ocupa el cauce al entrar y al salir. El agua entra por las de entrada (`agua/hidrologia`, regla 2) y solo sale del mapa por las de salida (`agua/hidrologia`, regla 13). Como el remate drena el terreno hacia el cauce, en ese borde no se forma un lago.
 
-   Es el mapa que usan terraformación (conexiones), caminos (tierra firme y aviso de dique) e hidrología. El agua que hay cada día la da hidrología, no este mapa.
+   Es el mapa que usan terraformación (conexiones), caminos (orilla seca y aviso de dique) e hidrología. El agua que hay cada día la da hidrología, no este mapa.
 8. **Vegetación inicial.** Cada planta tiene especie, posición y edad (dentro del rango de edades de su especie). Solo se usan especies que `ecologia/vegetacion` considere viables en ese sitio (D24, D38), con el contrato provisional de Dependencias.
    - **De arranque:** dentro de la unión de los dos discos de radio `radio_vegetacion_arranque_m`, centrados en el punto de inicio y en la charca inicial (elección del usuario, 2026-11-25), solo como ayuda de inicio (B: world-generation, "Punto de inicio garantizado"). Se colocan plantas de la especie viable de mayor madera por planta de la zona (elección del usuario, 2026-11-25; así V16 se cumple tal cual) hasta que la madera que dan sume `madera_arranque_min_m3`, sin pasar de `plantas_arranque_max` ni de `densidad_arranque_max_por_ha` en la zona de arranque (D10: sigue pareciendo casi un erial). La madera de cada planta la da la lista de especies (decisión del usuario, 2026-11-23). Solo cuenta la madera: la leña no cuenta (elección del usuario, 2026-11-25). Las reservas iniciales quedan fuera del MVP (elección del usuario, 2026-11-25).
    - **Dispersa:** arbustos xerófilos muy escasos en el resto del mapa, con una densidad de `xerofilas_dispersas_por_ha` medida sobre la superficie donde hay alguna especie viable (lore 5.2; elección del usuario, 2026-11-21). El valle sigue siendo casi un erial (D10). Las xerófilas no dan madera ni se talan en el MVP; su uso queda para una fase posterior (elección del usuario, 2026-11-25).
@@ -147,7 +147,7 @@ Es determinista y se hace de una vez, antes de la partida: ni por tick ni por d�
 | mundo/suelo | Columna de estratos (sustrato y marca de suelo) | — | Suelo |
 | ecologia/vegetacion | Plantas iniciales (de arranque y dispersas) | Qué especies son viables en cada sitio y cuánta madera da cada una | Vegetación |
 | mundo/terraformacion | Altura y columna de estratos como estado editable inicial; mapa estático del agua; afloramientos | `espesor_capa_m` y `angulo_talud_max_grados` (para la validación); afloramientos rebajados | Terraformación |
-| logistica/caminos | Mapa estático del agua (tierra firme, aviso de dique); `ancho_cauce_m` y `ancho_rambla_max_m` (garantía de cruce) | `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (para la validación) | Caminos |
+| logistica/caminos | Mapa estático del agua (orilla seca, aviso de dique); `ancho_cauce_m` y `ancho_rambla_max_m` (garantía de cruce) | `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (para la validación) | Caminos |
 | produccion/recoleccion | Afloramientos de roca (celdas y volumen) y columna de estratos | — | Recolección |
 | partida/inicio-y-fin | Punto de inicio | Semilla y tamaño | Inicio-y-fin |
 | interfaz/camara-y-controles | `tamano_mapa_m`, punto de inicio y altura del terreno | — | Cámara y controles |
@@ -248,7 +248,7 @@ Valores derivados que usan:
 | V8 | `pendiente_drenaje_min_grados` ≤ `pendiente_inicio_max_grados` y `pendiente_drenaje_min_grados` ≤ `pendiente_terraza_max_grados` (elección del usuario, 2026-11-25) | El rellano y las terrazas drenan sin dejar de ser llanos |
 | V9 | `distancia_charca_inicio_max_m` ≥ `radio_inicio_llano_m` + `ancho_fundido_remate_m` + `ancho_escarpe` | La charca cabe al pie de la primera terraza |
 | V10 | `distancia_afloramiento_inicio_max_m` ≥ `niveles_terraza` × (`ancho_terraza_m` + `ancho_escarpe`) | La ladera más cercana está al alcance |
-| V11 | `ancho_cauce_m` + 2 × `separacion_nodos_min_m` ≤ `luz_pasarela_max_m`, y lo mismo con `ancho_rambla_max_m` (`logistica/caminos`) | El cauce y cualquier rambla se cruzan con una pasarela en tierra firme |
+| V11 | `ancho_cauce_m` + 2 × `separacion_nodos_min_m` ≤ `luz_pasarela_max_m`, y lo mismo con `ancho_rambla_max_m` (`logistica/caminos`) | El cauce y cualquier rambla se cruzan con una pasarela con los extremos en orilla seca |
 | V12 | `pendiente_orilla_cruce_max_grados` ≤ `pendiente_max_grados` de tierra (`logistica/caminos`) | Las orillas del tramo de cruce admiten accesos |
 | V13 | `distancia_esquina_rio_min_m` ≥ `ancho_lecho_seco_m` / 2 + `ancho_llanura_aluvial_m` | El lecho y la llanura no se cortan con un borde lateral al entrar o salir |
 | V14 | `ancho_cauce_m` ≥ 2 celdas y `ancho_rambla_max_m` ≥ 2 celdas (cuando el ADR fije la celda) | El cauce existe como zona de celdas, con orilla a cada lado |
@@ -434,6 +434,7 @@ Abiertas (todas [PREGUNTA]):
 - Cómo se detecta una curva exterior en la rejilla. Lo fija el ADR.
 - Escalones de la altura de la terraza entre meandros: el usuario acepta la referencia del cauce más cercano con este riesgo. Medir con SimCli.
 - Madera de arranque: 6 m³ se mantienen sin leña, y la pasarela y el muro gastan casi todo. Las reservas iniciales llegarán después; revisar cuando se decidan. (economía)
+- Afloramientos para terraformación (quinta revisión de terraformación, 2026-11-25): exponer qué celdas son de afloramiento y la cota de su base, fijas durante la partida; decidir quién mantiene el volumen del afloramiento (hoy dice recolección); mencionar `factor_trabajo_roca_macizo` junto a D4.
 - Propagar con `/propagate-design-change`: hidrología (la garantía de lectura del hilo a distancia) y terraformación (el sobrecoste por profundidad se mide desde la base del afloramiento).
 - Cerrado en la sesión «generacion-mapa» (2026-11-25), con el usuario: P4 (altura de la terraza sobre el cauce más cercano), P5 (igualdad aceptada en V8; V6 con «<»), P6 (D5 se mantiene; la garantía de lectura del hilo es de hidrología y render), P7 (1,5 afloramientos/km²), P8 (xerófilas no se talan en el MVP), P9 (densidad esperada, ±20 %, recuento ≥ 100), P10 (semilla en NFC y recortada), P11 (zona de arranque = unión de dos discos). Rangos: `ancho_ribera_m` 2–12 m, `densidad_ribera_por_ha` 2–25, `ancho_meandro_m` 3–12 m, `profundidad_rambla_m` 0,5–3 m. Pruebas: CA-05c y CA-05d con la referencia y la pendiente mínima punto a punto; CA-11c con la madera de arranque (sin leña).
 

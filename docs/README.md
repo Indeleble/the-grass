@@ -8,7 +8,7 @@
 | borrador | 31 |
 | en-revision | 0 |
 | aprobado | 3 |
-| Preguntas abiertas | 34 |
+| Preguntas abiertas | 38 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -25,11 +25,11 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
-| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [borrador](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 3 |
+| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [borrador](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 4 |
 | | terraformacion | [borrador](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 1 |
 | | suelo | pendiente | pendiente | — | — | 0 |
 | | clima | pendiente | pendiente | — | — | 0 |
-| [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 6 |
+| [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 7 |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
@@ -54,7 +54,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | ganaderia | pendiente | pendiente | — | — | 0 |
 | [logistica](10-sistemas/logistica/README.md) | almacenamiento | pendiente | pendiente | — | — | 0 |
 | | transporte | pendiente | pendiente | — | — | 0 |
-| | caminos | [borrador](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 3 (2 aplazadas) |
+| | caminos | [borrador](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 5 (2 aplazadas) |
 | [construccion](10-sistemas/construccion/README.md) | edificios | pendiente | pendiente | — | — | 0 |
 | | obras | pendiente | pendiente | — | — | 0 |
 | [energia](10-sistemas/energia/README.md) | mecanica | pendiente | pendiente | — | — | 0 |
