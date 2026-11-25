@@ -244,3 +244,30 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (sexta) — Verdict: NEEDS REVISION (independiente; revisada en la sesión solo en redacción y coherencia)
+Modo: lean (la quinta fue full y lo cambiado desde entonces es acotado; lentes de `design-system/references/lentes.md` aplicadas por la revisión) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 6 (4 de redacción o coherencia, corregidos; 2 que piden decisión del usuario) · Recomendaciones: 5 · Veredicto anterior resuelto: sí (T-D5 a T-D7, p desde la base y p = 0 por encima, pasarela fuera de las causas de Bloqueado y pregunta 3 están en las reglas; F3 y sus ejemplos cuadran: 24,6 h, 62,4 h, 25,2 h; CA-80 a CA-85 cuadran)
+Resumen: sin pilar roto. Lo de la quinta revisión está bien resuelto en las reglas y en F3. Quedaban la opción (a) de la pregunta 3 solo en "Preguntas abiertas", la regla 11 diciendo que la pasarela sin empezar bloquea "su encargo" (contra la tabla de estados y CA-65g) y la especificación sin alinear con `partida/tiempo`, aprobada (fases del paso y orden de los comandos). Se corrigieron en la sesión. No queda lista para aprobar: la pregunta 4 (zanja del jugador) sigue abierta y afecta a la regla 11 y a CA-64, y aparece una nueva (5: el coste de la roca por debajo de la base de un afloramiento).
+Hallazgos:
+- [BLOQUEO] Pregunta 3: la opción (a) del usuario no estaba en las reglas ni tenía criterio. → Regla 11 ("encargo del tramo partido"), regla 12 (absorción), fila de Bloqueado; CA-88a a CA-88d.
+- [BLOQUEO] Regla 11: "una pasarela sin empezar… su encargo pasa a Bloqueado" contradecía la fila de Bloqueado (bloquea su tramo de camino) y CA-65g lo probaba al revés. → Regla 11 y CA-65g: pasa a Bloqueado el tramo de camino, ningún encargo de terraformación.
+- [BLOQUEO] Contra `partida/tiempo` (aprobada, regla 12): sin decir en qué fase se aplica un tramo terminado, cuándo se evalúa Bajo agua ni en qué reloj cuentan los `dias_atasco_aviso`; "hidrología recibe el cambio en ese paso" era ambiguo. → Regla 3 y sección "Cadencias" (comandos en la fase 1; Bajo agua, proceso por paso de la fase 2 tras el agua; esperas en días de juego); dependencia y referencia cruzada a tiempo; CA-89 y CA-90.
+- [BLOQUEO] Regla 16 contra `partida/tiempo`, regla 10: dos órdenes para los comandos de un mismo paso (clave canónica propia y orden total de tiempo), con distinto ganador en un solape. → La clave canónica es el orden total de tiempo; el encargo que ya no es válido se rechaza como cualquier comando; CA-30b ajustado y CA-30d.
+- [BLOQUEO, decisión] Pregunta 4 (zanja del jugador): sin saber qué celdas son zanja no se implementan el aviso de dique de la regla 11 ni CA-64. Abierta; opciones en el informe de la sesión.
+- [BLOQUEO, decisión] Pregunta 5 (nueva): la roca por debajo de la base de un afloramiento paga `factor_trabajo_roca` (por celda), contra T-D6 ("la roca que no es de afloramiento") y D4 de generación. Opciones en la especificación; recomendada (b).
+- [RECOMENDADO] Sin aplicar: pilares de pasarela sobre la huella de un encargo (herramientas, regla 3, los prohíbe; la regla 11 no lo dice); revalidación por cualquier cambio de terreno y no solo al terminar el encargo ajeno (de la quinta); quién mantiene el volumen del afloramiento (generación dice recolección); "respetar caminos" bajo el tablero (pregunta abierta de caminos); pruebas con varias razones que siguen sin partir (CA-12, CA-13, CA-14).
+- [RECOMENDADO] Pendiente de otros documentos: caminos (regla 12 y nota de estados: "la parte de su obra nueva que le corresponde sigue con él" contradice la opción (a); su pregunta abierta "Regla 12 frente a terraformación" ya está resuelta aquí); herramientas (pilares sobre obras, ya dicho); generación (celdas de afloramiento y cota de su base, fijas, y lo que decida la pregunta 5).
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): 641e6420f5ff665c7acfe00f6336c8bfcaa92ad5
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): 23a6cad3654cbd55da8936edd782d78599f46865
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (tras corregir): 7dff5266b0140b8fa298ba870204d07082ff96db
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (tras corregir): 4a3f8db5e81d285889aceb307de1e52ca59aa9da
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: d246fffe264815548b5df110cd06cd33fca5b9a0
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 54d436a151f7d3c541b5ea2c0186c15efea3178a
+- docs/10-sistemas/logistica/caminos/especificacion.md: 2a91e0be373753f2e4dc098eb451ffaafe1ec332
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7f5f7080e932445613176a83d9897405c66630af
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
