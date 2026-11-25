@@ -78,6 +78,17 @@
               "-File",
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/alcance-de-agentes.ps1"
             ]
+          },
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/reclamos.ps1"
+            ]
           }
         ]
       }
