@@ -191,8 +191,8 @@ El plano sin confirmar es de la herramienta (`interfaz/herramientas-de-trazado`,
 | Confirmado sin empezar | Empezado | Primer efecto irreversible: una planta retirada, material gastado, tierra movida o un tramo terminado (lo decide obras; `interfaz/herramientas-de-trazado`, regla 6) |
 | Confirmado sin empezar | Terminado | No cambia nada (encargo nulo, solo de un mod o del modo de validación) |
 | Confirmado sin empezar | Cancelado | Se cancela: no deja nada |
-| Confirmado sin empezar o Empezado | **Bloqueado** | Deja de ser construible. Edificios, acopios y otros encargos no pueden entrar en su huella (regla 11), así que solo pasa por causas de otros sistemas (el resto de un camino partido, que puede estar en obra: `logistica/caminos`, regla 12) o de un mod. Mientras siga así, lleva su marca y se avisa (regla 15) |
-| Bloqueado | El estado del que venía | Termina o se cancela la obra que lo impedía y vuelve a ser construible |
+| Confirmado sin empezar o Empezado | **Bloqueado** | Deja de ser construible. Edificios, acopios y otros encargos no pueden entrar en su huella (regla 11), así que solo pasa por causas de otros sistemas: una obra ajena que cambia celdas que comparte con el encargo, el resto de un camino partido que no es construible, o el terreno bajo el tablero de una pasarela que le quita su holgura (`logistica/caminos`, reglas 9 y 12), o de un mod. Mientras siga así, lleva su marca y se avisa (regla 15) |
+| Bloqueado | El estado del que venía | Se vuelve a validar cada vez que termina o se cancela un encargo con huella en sus celdas; si ya es construible, vuelve (alineado con `logistica/caminos`, regla 12) |
 | Bloqueado | Cancelado | Se cancela desde su ficha sin haber empezado: no deja nada |
 | Bloqueado | Cerrando | Se cancela desde su ficha habiendo empezado: como Empezado → Cerrando (regla 12) |
 | Empezado | Terminado | Todos sus tramos están terminados |
@@ -474,6 +474,6 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 ## Preguntas abiertas
 
-1. **[PREGUNTA] Referencia de profundidad del coste de la roca** (T-D1; `mundo/generacion-del-mapa`, decisión del usuario de 2026-11-25). Generación fija que el sobrecoste de la roca por profundidad se mide desde la base del afloramiento. Esta especificación habla de trabajo creciente con la profundidad, pero no dice desde dónde se mide. Hay que decidir la referencia (superficie, base del afloramiento u otra) y reflejarla en la regla de roca y en `pruebas.md`.
+1. **[PREGUNTA] Referencia de profundidad del coste de la roca** (T-D1; `mundo/generacion-del-mapa`, decisión del usuario de 2026-11-25). Generación fija que el sobrecoste de la roca por profundidad se mide desde la base del afloramiento. La regla 4 ya la implica: la superficie que tendría el terreno sin el afloramiento. Hay que citarla aquí, reflejarla en la regla de roca y en `pruebas.md`.
 
 Las decisiones de las revisiones de diseño primera a cuarta (2026-11-23) están en las reglas y en `revisiones.md`. De la cuarta: roca sin fondo con trabajo creciente con la profundidad (T-D1), acopios con coste, vaciado y retirada (T-D2), el río como orografía sin ninguna protección, tampoco en su entrada y su salida (T-D3), y tierra comprometida que queda libre si se para por una causa ajena (T-D4).

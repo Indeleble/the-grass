@@ -220,7 +220,7 @@ El plano sin confirmar es de la herramienta (`interfaz/herramientas-de-trazado`,
 | Cualquiera menos Cancelado, Desmantelado o Partido | Partido | Una terraformación ajena sin "respetar caminos" pisa una parte: la parte pisada desaparece y los restos siguen la regla 12 (un vado o una pasarela se borran enteros) |
 | Construido, Cortado o En reemplazo | Desmantelado | El jugador lo elimina: queda el desgaste; si estaba En reemplazo, su obra nueva se cancela |
 
-Mientras está En reemplazo, un vado o una pasarela se cortan y se reabren con el agua como uno construido, sin salir de ese estado. Si la obra nueva de un tramo En reemplazo deja de ser construible, la obra pasa a Bloqueado y el tramo se sigue recorriendo como construido. Partido, Cancelado, Desmantelado y sustituido son estados finales.
+Mientras está En reemplazo, un vado o una pasarela se cortan y se reabren con el agua como uno construido, sin salir de ese estado. Si la obra nueva de un tramo En reemplazo deja de ser construible, la obra pasa a Bloqueado y el tramo se sigue recorriendo como construido. Si una obra ajena parte un tramo En reemplazo, la obra nueva hereda el estado de la original (decisión del usuario, 2026-11-25): se sigue en En reemplazo, con su obra nueva en el resto que quede. Partido, Cancelado, Desmantelado y sustituido son estados finales.
 
 **Desgaste de un sitio:** sin desgaste → sendero al superar `umbral_sendero`; sendero → sin desgaste al bajar de `umbral_borrado_sendero`.
 

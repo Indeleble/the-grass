@@ -135,6 +135,8 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Camino o tablero por debajo del nivel de crecida ordinaria ("se inundará en crecidas ordinarias"); camino por agua más profunda que `profundidad_vadeable_max_m` ("intransitable ahora") | Construible con aviso (nota: no cuenta en la revalidación, regla 4) | Caminos, regla 9 |
    | Pasarela que deja menos de `altura_libre_min_m` sobre un camino, un vado, un edificio o un acopio; vado o pasarela fuera de un cauce, una zanja o una hondonada | No construible | Caminos, regla 9 |
    | Obra de terreno bajo una pasarela que no le deja su holgura ("se perderá la pasarela y su madera") | Construible con aviso | Caminos, regla 9 |
+   | Pilar de pasarela sobre una obra, un camino, un edificio o un acopio | No construible (los pilares no caen sobre obras) | Caminos, regla 9 (revisión de caminos, 2026-11-25, sexta) |
+   | Pasarela sin empezar que una obra ajena deja sin holgura o sin apoyo: se revalida al terminar esa obra y, si ya no es construible, pasa a Bloqueado con su aviso | Pasa a Bloqueado (aviso la primera vez) | Caminos, regla 12 (revisión de caminos, 2026-11-25, sexta) |
    | Talud que no aterriza (ladera tan empinada como el talud o más, o talud de más de `ancho_talud_max_m`), sin muro | No construible | Terraformación, regla 8 y F4 |
    | Huella de un encargo sobre un acopio | No construible | Terraformación, regla 5 |
    | Huella de un encargo (regla 22b) bajo un edificio, o sobre un muro terminado o una pared de roca ajenos (no cuentan los de su propio encargo, lote o camino, ni, dentro de un nodo, los de un camino que comparte ese nodo) | No construible | Terraformación, reglas 8, 9 y 11 |
