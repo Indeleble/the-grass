@@ -343,3 +343,6 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisión del usuario — 2026-11-25 (tras la revisión herramientas-v)
+- **Aviso de obra parada bajo agua cuando la espera se alarga** (añadido por la revisión herramientas-v en «espera bajo agua»): el usuario lo confirma. Es un aviso del estado actual (la obra lleva tiempo parada), no una predicción. Sin cambios en la especificación.

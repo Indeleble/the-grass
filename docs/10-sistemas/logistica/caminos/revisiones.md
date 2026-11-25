@@ -416,3 +416,6 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisión del usuario — 2026-11-25 (tras la décima revisión)
+- **Vado sobre un cauce que nunca baja de la lámina de espera** (decisión que no bloqueaba de la décima): opción (a). Se deja así: la obra del vado espera mientras alguna de sus celdas tenga agua por encima del criterio de la regla 14 de terraformación, aunque eso haga que en un cauce con agua permanente no se termine nunca. Es la física y el jugador lo ve. Se mide en el spike R-04 si el río baja de esa lámina en verano. Sin cambios en la especificación.
