@@ -14,9 +14,12 @@ Dos criterios nuevos dentro del **principio transversal «El estado del mundo se
 > - **Se avisa del estado, no de la predicción** (decisión del usuario, 2026-11-25). Un aviso dice lo que ya pasa (un tramo cortado, un paso intransitable, colonos atrapados), nunca lo que podría pasar (una crecida, un dique, el margen de una pasarela). El jugador descubre cuánto crece un río cuando lo ve, y el mundo puede sorprenderle. Puede haber excepciones: un agente puede plantearlas como pregunta, y las decide el usuario.
 > - **Las marcas de trabajo son de la obra, no del mundo** (decisión del usuario, 2026-11-25). Se ven mientras se usa una herramienta o mientras una obra está en ejecución, como referencia visual. Sin obra, lo que queda es el terreno con sus capas, tal como lo dejó el trabajo: no hay marcas persistentes de «aquí se excavó» ni de «aquí se terraformó».
 
+> - **El agua no es una entidad** (decisión del usuario, 2026-11-25). Una charca, un río o un lago son lo que la simulación del agua hace sobre el terreno, no objetos del juego con nombre o avisos propios. El jugador lee el estado de la orografía y del agua y decide en consecuencia.
+> - **El juego valida la física, no el estado del agua** (decisión del usuario, 2026-11-25). Lo que la orografía permite se puede planificar; si el agua impide trabajar, los colonos no pueden construir, y eso es una consecuencia de la simulación, no un bloqueo del juego.
+
 ### 2. Sección «Principio transversal», «Prueba de diseño»: añadir al final
 
-> Entre avisar de lo que podría pasar y dejar que el mundo lo muestre cuando pasa, elegimos lo segundo.
+> Entre avisar de lo que podría pasar y dejar que el mundo lo muestre cuando pasa, elegimos lo segundo. Entre bloquear un plan por el estado del agua y dejar que la simulación decida si se puede ejecutar, elegimos lo segundo.
 
 ### 3. Sección «Principio transversal», «Cumple»: añadir
 
