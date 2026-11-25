@@ -8,7 +8,7 @@
 | borrador | 31 |
 | en-revision | 0 |
 | aprobado | 3 |
-| Preguntas abiertas | 36 |
+| Preguntas abiertas | 35 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -26,7 +26,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
 | [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [borrador](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 3 |
-| | terraformacion | [borrador](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 2 |
+| | terraformacion | [borrador](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 1 |
 | | suelo | pendiente | pendiente | — | — | 0 |
 | | clima | pendiente | pendiente | — | — | 0 |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [borrador](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 6 |

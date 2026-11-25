@@ -424,6 +424,7 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
 - **Generación en segundo plano** con indicador de progreso y cancelación.
 - **Guardado:** semilla más ediciones, o cambios por zona. Lo comparte con `mundo/terraformacion`. El agua asentada no entra en el hash del valle (hidrología admite tolerancia entre equipos).
 - **Mods:** cómo un mod de datos añade sustratos o rasgos del valle.
+- **Apertura del arco del meandro** (decisión del usuario, 2026-11-25): la fija el ADR de la técnica del esqueleto (spike R-01), junto con el radio y el ancho ya definidos.
 
 ## Preguntas abiertas
 

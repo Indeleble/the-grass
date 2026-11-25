@@ -287,7 +287,7 @@ La fórmula se define como:
 | horas_excavar_m3 | float | 0,5–8 | h/m³ | data/ | Trabajo por metro cúbico excavado en tierra |
 | factor_trabajo_roca | float | 2–20 | — | data/ | Cuántas veces cuesta más la roca en la superficie |
 | incremento_trabajo_roca_por_m | float | 0–1 | 1/m | data/ | Cuánto sube el trabajo de la roca por cada metro de profundidad (regla 7) |
-| p, dV | float | ≥ 0 | m, m³ | calculado | Profundidad de cada parte del corte en roca y su volumen; la suma recorre todo `V_corte_roca`. En un afloramiento, p se mide desde su base: la superficie que tendría el terreno sin él (`mundo/generacion-del-mapa`, regla 4; decisión del usuario, 2026-11-25). Fuera de un afloramiento, desde la superficie inicial de su celda. La roca por encima de la base: [PREGUNTA] (Preguntas abiertas, 2) |
+| p, dV | float | ≥ 0 | m, m³ | calculado | Profundidad de cada parte del corte en roca y su volumen; la suma recorre todo `V_corte_roca`. En un afloramiento, p se mide desde su base: la superficie que tendría el terreno sin él (`mundo/generacion-del-mapa`, regla 4; decisión del usuario, 2026-11-25). Fuera de un afloramiento, desde la superficie inicial de su celda. La roca por encima de la base cuenta con p = 0: solo `factor_trabajo_roca`, sin incremento por profundidad (decisión del usuario, 2026-11-25) |
 | horas_rellenar_m3 | float | 0,2–4 | h/m³ | data/ | Trabajo por metro cúbico rellenado |
 | horas_muro_m2[material] | float | 1–20 | h/m² | data/ | Trabajo por metro cuadrado de muro, según el material |
 | A_muro | float | ≥ 0 | m² | calculado | Superficie de cara de muro del tramo |
@@ -475,7 +475,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 ## Preguntas abiertas
 
 1. ~~Referencia de profundidad del coste de la roca~~ (T-D1). Cerrada el 2026-11-25: en un afloramiento, p se mide desde su base, la superficie que tendría el terreno sin él (`mundo/generacion-del-mapa`, regla 4); aplicado en F3. Falta reflejarlo en `pruebas.md`.
-2. **[PREGUNTA] Roca por encima de la base de un afloramiento** (F3). Con p medida desde la base, la roca del afloramiento queda por encima de ella: ¿cuenta como p = 0 (solo `factor_trabajo_roca`) o tiene otro coste? Lectura propuesta: p = 0.
+2. ~~Roca por encima de la base de un afloramiento~~ (F3). Cerrada el 2026-11-25 (decisión del usuario): cuenta con p = 0, solo `factor_trabajo_roca`. Falta reflejarlo en `pruebas.md` junto con la pregunta 1.
 3. **[PREGUNTA] Encargo de la obra nueva de un camino En reemplazo que se parte** (`logistica/caminos`, regla 12 y estados; séptima revisión, 2026-11-25). Caminos reparte la obra nueva entre los restos del tramo partido. Falta decidir cómo se parte un encargo de terraformación en curso: tramos hechos, tierra y piedra comprometidas, y su estado.
 
 Las decisiones de las revisiones de diseño primera a cuarta (2026-11-23) están en las reglas y en `revisiones.md`. De la cuarta: roca sin fondo con trabajo creciente con la profundidad (T-D1), acopios con coste, vaciado y retirada (T-D2), el río como orografía sin ninguna protección, tampoco en su entrada y su salida (T-D3), y tierra comprometida que queda libre si se para por una causa ajena (T-D4).
