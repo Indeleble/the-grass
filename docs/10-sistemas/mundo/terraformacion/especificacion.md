@@ -474,4 +474,6 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 ## Preguntas abiertas
 
-Ninguna. Las decisiones de las revisiones de diseño primera a cuarta (2026-11-23) están en las reglas y en `revisiones.md`. De la cuarta: roca sin fondo con trabajo creciente con la profundidad (T-D1), acopios con coste, vaciado y retirada (T-D2), el río como orografía sin ninguna protección, tampoco en su entrada y su salida (T-D3), y tierra comprometida que queda libre si se para por una causa ajena (T-D4).
+1. **[PREGUNTA] Referencia de profundidad del coste de la roca** (T-D1; `mundo/generacion-del-mapa`, decisión del usuario de 2026-11-25). Generación fija que el sobrecoste de la roca por profundidad se mide desde la base del afloramiento. Esta especificación habla de trabajo creciente con la profundidad, pero no dice desde dónde se mide. Hay que decidir la referencia (superficie, base del afloramiento u otra) y reflejarla en la regla de roca y en `pruebas.md`.
+
+Las decisiones de las revisiones de diseño primera a cuarta (2026-11-23) están en las reglas y en `revisiones.md`. De la cuarta: roca sin fondo con trabajo creciente con la profundidad (T-D1), acopios con coste, vaciado y retirada (T-D2), el río como orografía sin ninguna protección, tampoco en su entrada y su salida (T-D3), y tierra comprometida que queda libre si se para por una causa ajena (T-D4).
