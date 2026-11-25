@@ -285,3 +285,39 @@ Huellas (git hash-object, tras esta revisión):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (octava) — Verdict: NEEDS REVISION (corregida en la misma sesión; sesión independiente caminos-r8)
+Modo: full · Tamaño: M · Especialistas: systems-designer, world-builder, ai-programmer, ux-designer, economy-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 8 (corregidos; 3 con decisión del usuario y 1 de nombre) · Recomendaciones: ~40 (12 aplicadas) · Veredicto anterior resuelto: sí (los recomendados de la séptima, CA-53d, CA-53l, CA-40e y "tierra firme", aplicados; Bloqueado ya alineado por terraformación)
+Resumen: sin choque con pilares, descripción ni con C-D1 a C-D8 y las decisiones del 2026-11-25. Las fórmulas están bien (F1 a F5 y los criterios numéricos recalculados). Los fallos se concentraban en la regla 8: una isla de un solo sitio anulaba el rescate, no se decía cuándo se evalúan las islas, la isla del agua sin tramo Cortado no tenía aviso, el destino inalcanzable contradecía CA-53m y "tierra firme" tenía dos sentidos. Además, los pilares no tenían posición y dos criterios eran imposibles. Se corrigió con las decisiones del usuario.
+Hallazgos:
+- [BLOQUEO, corregido] Regla 8 y 9: "tierra firme" con dos definiciones. → Tierra firme = zona conectada más grande (regla 8); los extremos de pasarela pasan a "orilla seca" (decisión del usuario). Propagar a herramientas-de-trazado (l.158, CA-48f) y generación (l.119, l.150, V11).
+- [BLOQUEO, corregido] Regla 8: un colono sin salida forma una isla de un sitio y no se rescataba. → Primero el rescate; un sitio sin salidas no se evalúa como isla; rescate fallido por radio da solo su aviso. CA-53v.
+- [BLOQUEO, corregido] Cadencias: no decía cuándo se evalúan zonas, islas y destinos. → Por evento, fase 2, tras Cortado/Construido y el agua de los sitios, antes del rescate. Zona conectada en los dos sentidos.
+- [BLOQUEO, corregido] Regla 8: isla del agua sin tramo Cortado, sin aviso; causa sin regla. → Decisión del usuario: aviso de isla normal con la vista en el sitio inundado más cercano, una vez por estación. Causa: la obra del paso (menor identificador); con obra y agua, la obra. CA-53s, 53t, 53u.
+- [BLOQUEO, corregido] Regla 8 frente a CA-53m: destino inalcanzable. → Decisión del usuario: destino de algún colono de tierra firme fuera de ella; uno por destino, vuelve a avisar si deja de serlo y vuelve a serlo. CA-53l y CA-53r. Un solo nombre, "destino inalcanzable".
+- [BLOQUEO, corregido] Regla 9: pilares sin posición (CA-62f no calculable). → Decisión del usuario: uno en cada extremo y los mínimos para no pasar de `separacion_pilares_m` (nuevo, 3 m; 1–10), a distancias iguales, centrados. CA-62f y CA-62g.
+- [BLOQUEO, corregido] pruebas.md: CA-62e (cancelar una obra terminada) y CA-53k (entrar andando en una isla) imposibles. → Reescritos.
+- [BLOQUEO, corregido] Dependencias: "la señal en el mundo basta" con avisos, falso para islas y destinos. → Fuerte para islas y destinos: no se implementan hasta que `interfaz/avisos` tenga especificación.
+- [RECOMENDADO, corregido] En reemplazo cancelado vuelve a Construido o Cortado; Bloqueado o sin empezar editado → Cancelado sin Cerrando si no había empezado; regla 10 (vado, pasarela y obra no anulan el sendero); barro de la regla 8 igual que F1; estado de agua de un sitio con histéresis (estados, F1, guardado); regla 16 con causa, orden determinista y aviso de la obra nueva bloqueada; ejemplo de F5 y convención "sobre llano" en pruebas (C-D4); CA-40e separado (CA-40f); CA-53d separado (53q, 53r) y completado; CA-53o con tierra firme; CA-53f en metros; CA-73 con frontera exacta; CA-76 a CA-82 (En reemplazo, reinicio de Cortado por estación, Bloqueado una vez, Bloqueado editado); coste de zonas a Pendiente de arquitectura.
+- [RECOMENDADO, sin aplicar] Economía (medir con SimCli): el vado siempre sale peor que un camino por el cauce; el camino en llano apenas compensa frente al sendero (~600 días a 50 travesías); sendero ≤ tierra en validación; coste de una edición (Δárea); tala barata con un camino cancelado; reserva de madera de pasarelas grandes frente a muros (obras).
+- [RECOMENDADO, sin aplicar] Fórmulas y datos: "/4" del muestreo como parámetro y validación con `longitud_suavizado_m`; `ajuste_terreno_max_m` mínimo 0,1; rango de `umbral_sendero × decaimiento_uso_dia` y rango propio de `umbral_borrado_sendero`; travesía "entra" frente a "paso completado"; tolerancia de umbrales en coma flotante (→ ADR); cota inferior de F1; colono sin destino ("mayor zona a su alcance" sin definir); exención de pendiente en En reemplazo.
+- [RECOMENDADO, sin aplicar] Visual: sendero que aparece de golpe y en escalera de rejilla; irregularidad de bordes dentro de la huella; parámetros visuales en data/; presupuesto de render y CA de rendimiento; "la altura de los pilares se lee" y "cuando se embarra, se nota" sin criterio; vado con agua por las piernas depende de colonos.
+- [RECOMENDADO, sin aplicar] Mundo: garantía de cruce con desborde de primavera (medir en R-04); aviso de crecida con "la celda más cercana"; V11 en celdas; franja de una pasarela con "respetar caminos"; pasarela Bloqueada sin encargo (es del tramo).
+- [DESACUERDO] world-builder: la zanja del jugador bloquea (nadie la entrega). creative-director: propuesta a terraformación, no bloquea caminos. Se queda como propuesta.
+Decisiones del usuario (2026-11-25, octava): isla del agua sin tramo Cortado → aviso de isla con vista al sitio inundado más cercano, una vez por estación; destino inalcanzable → desde tierra firme; pilares → fijos por `separacion_pilares_m`; "tierra firme" queda para la zona más grande y los extremos de pasarela pasan a "orilla seca".
+Dependen de las [PREGUNTA] aplazadas: uniones y cultivos (sin cambio); reloj del desgaste (abierta, no bloquea).
+Pendiente de otros documentos: `mundo/terraformacion` (zanja del jugador como marca persistente por celda; pregunta 3, encargo de En reemplazo partido; pasarela fuera de las causas de Bloqueado del encargo); `interfaz/herramientas-de-trazado` y `mundo/generacion-del-mapa` ("orilla seca"); `agua/hidrologia` (nivel de crecida para el aviso de crecida, no de dique; Cortado de caminos como fuente del tablero inundado; excepciones de la regla 10); `interfaz/avisos` (marcas, datos de cada aviso, agrupación por obra); `colonos` (momento del cambio de destino; destino con varios accesos).
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada por los especialistas): 5c3e789864ccc24c1ea822224488020f37824c78
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada por los especialistas): ec82a3b19baa703e00015f8c2956597a8ec8046e
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): 52818c5af3fac384c06153609e2f79c474549e24
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): c418760200ebe4e8f8540a8812c5df12ddccb3c1
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída): e3be7e53a5275ace4de6b15e5cbc6c22a9601c2b
+- docs/10-sistemas/partida/tiempo/especificacion.md (leída): b2d501ef288ce6b54ce9edf1f3e46bfc38b444b4
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída): 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): 9f9a42a006c8f39ffef8e843bb29bed41f528ac4
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída): da5d220d9b2ce4275ccbcd18e8fc76407ca60fa3
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
