@@ -91,3 +91,19 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/agua/hidrologia/especificacion.md: 9e3f7c4ee4c5570f42ee68bdc251cbe187f74815
 - docs/10-sistemas/agua/hidrologia/pruebas.md: a8064d036e81a8f44b986069f1ef60a77065a98d
 - docs/10-sistemas/partida/tiempo/especificacion.md (aprobada, leída): bde5633c452f12fc73c5f3441a1c16987a1375b7
+
+## Cambios sin revisión — 2026-11-25 (criterio sin avisos predictivos)
+Sesión hidrologia-cri. Aplica el criterio del usuario del 2026-11-25 (cerrado): se avisa del estado, no de la predicción; no hay "zanja del jugador" como concepto propio. No cambia el estado del documento.
+- Regla 14: el nivel de crecida ordinaria pasa a ser un dato interno para las garantías de generación (rellano de inicio, F6); ya no alimenta el aviso de crecida de `logistica/caminos` ni la altura propuesta de las pasarelas, y nunca se muestra ni se avisa.
+- Origen en la descripción: caminos ya no pide el nivel de crecida.
+- Interacción: generación recibe el nivel de crecida inicial (dueño: hidrología); la fila de caminos pierde el nivel de crecida y el aviso de crecida; la de interfaz deja explícito que solo publica el estado actual.
+- F6: dato interno; se quita "no incluye una obra que se está trazando" (era de la vista previa de la herramienta de trazado); la actualización en cada pico queda como [PREGUNTA] sin lector (pregunta 14 nueva).
+- Dependencias y Referencias cruzadas: generación como único lector del nivel de crecida; caminos sin el aviso de crecida (regla 9) y sin la regla 14.
+- Requisitos de interfaz: avisos críticos solo del estado actual; "charca a punto de secarse" (predicción) pasa a "charca que se ha secado"; sin avisos de crecida, de dique ni de nivel de crecida.
+- Pregunta 7: (a) y (d) quedan sin efecto; sigue abierta (b); la orilla en los meandros se mantiene como problema del estado Inundado, sin relación con los avisos.
+- Pruebas: CA-18b condicionado a la pregunta 14; CA-18d nuevo (no se publica el nivel de crecida ni otra previsión; marcas solo cuando el agua llega); CA-22a con la nota de la pregunta 14; tomas sin marcas del nivel de crecida; los avisos solo del estado actual.
+- Se mantienen: estados Inundado y Cortado, tableros inundados de pasarelas, aviso crítico de agua, sonido de la crecida y `longitud_corte_min_m` (todo estado actual).
+- Interpretación que conviene confirmar: "charca a punto de secarse" se trató como aviso predictivo.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/agua/hidrologia/especificacion.md: bad90e30a8342fcc273926437b078f109cb64f1f
+- docs/10-sistemas/agua/hidrologia/pruebas.md: aaf250df0d4314669c65d65e5771bf6160fad000
