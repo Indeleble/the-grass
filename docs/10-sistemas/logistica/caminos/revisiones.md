@@ -321,3 +321,37 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (novena) — Verdict: NEEDS REVISION (redacción corregida en la sesión; faltan 2 decisiones nuevas y 2 preguntas abiertas; sesión independiente caminos-r9)
+Modo: lean (lentes aplicadas por la sesión; desde la octava, que fue full, solo había cambiado una línea) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 7 (5 corregidos; 2 piden decisión del usuario) · Recomendaciones: 6 · Veredicto anterior resuelto: sí (los 8 bloqueos de la octava están bien aplicados; «orilla seca» ya propagado a herramientas-de-trazado y generación)
+Resumen: sin choque con pilares, descripción, C-D1 a C-D8 ni las decisiones del 2026-11-25; coherente con `partida/tiempo` aprobada (fases, rescate como último proceso de la fase 2, órdenes en la fase 1 del paso siguiente). Fórmulas F1 a F5 y CA-11, 16, 24, 26, 29-31, 53f, 60, 62g recalculados sin error. Los fallos estaban en la causa de una isla (cualquier obra del mapa, y sin caso para un colono que cambia de destino), en la identidad de la isla del agua para «una vez por estación», en los pilares sobre los propios accesos, en la herencia de En reemplazo frente a la decisión de terraformación y en el momento del reintento del rescate en las pruebas.
+Hallazgos:
+- [BLOQUEO, corregido] Regla 8, causa de una isla: contaba cualquier obra que terminase en el paso, aunque estuviera en otra parte del mapa, y no contaba el tramo desmantelado o borrado. → Solo la obra o el tramo que cambia algún paso entre la isla y el resto; el agua solo si cambia un sitio del borde. CA-53w nuevo.
+- [BLOQUEO, decisión] Regla 8: una isla que aparece sin obra ni agua en su paso (un colono de una zona ya separada cambia su destino; la primera evaluación de la partida, por ejemplo con el río partiendo el mapa) no tiene causa ni vista. [PREGUNTA] nueva.
+- [BLOQUEO, decisión] Regla 8 y 16: «isla del agua, como mucho una vez por estación» necesita una identidad que el índice no da. [PREGUNTA] nueva.
+- [BLOQUEO, corregido] Regla 9: el pilar de un extremo cae siempre sobre el camino que se une allí, así que una pasarela unida a un camino existente no era construible. → Los accesos no cuentan para la holgura ni para los pilares. CA-62h. Desempate de celda en el borde (menor índice), CA-62i.
+- [BLOQUEO, corregido] Regla 12 y estados: «la parte de su obra nueva sigue con él» frente a la decisión del usuario en `mundo/terraformacion` (pregunta 3, opción a: el encargo se cancela y cada resto recibe uno nuevo). → Alineado; obra nueva no construible → Bloqueado y el resto sigue En reemplazo. CA-51k ampliado, CA-51l nuevo.
+- [BLOQUEO, corregido] Cadencias: las zonas iban «después de Cortado y antes del rescate», sin orden respecto a los procesos que terminan obras. → Justo antes del rescate, después de todos los demás procesos por paso. La estación de la isla del agua es la de la fecha del inicio del paso, como Cortado.
+- [BLOQUEO, corregido] pruebas.md, CA-53c y CA-53j: «al empezar cada día» contradecía el reintento «al cerrar cada día» (fase 3). → Corregido; convención «tick» = paso de la simulación, para no confundirlo con el paso entre sitios.
+- [RECOMENDADO, sin aplicar] Isla de Cortado (CA-53t): «solo la marca de Cortado» no dice si sus colonos llevan «atrapado»; una isla cerrada por agua en terreno abierto con un tramo ya Cortado de antes se lee como isla del agua (conviene decirlo).
+- [RECOMENDADO, sin aplicar] «Paso» significa paso de la simulación y paso entre sitios en la misma regla (l. 233: «los pasos en que cambia algún paso»); valorar «paso de la simulación» en todo el texto.
+- [RECOMENDADO, propuesta] `partida/tiempo` (aprobada): sus referencias a líneas de caminos (L132, L234, L235, L239) se han desplazado; mejor citar secciones. Su fase 3 y su fila de dependencias nombran solo el reinicio del aviso de Cortado; falta el de isla del agua.
+- [RECOMENDADO, propuesta] `mundo/terraformacion`: ya dice que la obra nueva de un tramo En reemplazo no cuenta como solape, que es la opción «sí» de la [PREGUNTA] (a) de la regla 12 de caminos; el usuario solo tiene que confirmarla.
+- [RECOMENDADO] Las [PREGUNTA] del reloj del desgaste (F4, barro) y de la regla 12 frente a terraformación afectan a reglas y criterios: impiden la aprobación salvo que el usuario las decida o las aplace de forma explícita.
+- [RECOMENDADO, sin aplicar] Las recomendaciones de la octava sin aplicar (economía, datos, visual, mundo) siguen en pie; ninguna bloquea.
+Decisiones del usuario: ninguna nueva en esta sesión (lanzada sin ventana).
+Dependen de las [PREGUNTA] aplazadas: uniones y cultivos (sin cambio). Abiertas sin aplazar: reloj del desgaste; regla 12 frente a terraformación; isla sin causa; identidad de la isla del agua.
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída): 2a91e0be373753f2e4dc098eb451ffaafe1ec332
+- docs/10-sistemas/logistica/caminos/pruebas.md (leída): c418760200ebe4e8f8540a8812c5df12ddccb3c1
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): eeeaa2a441d1e24eb1b17222724580be958250e0
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): 54cbc627ae13329d2c778e4c21f796a662e2aadf
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída): 641e6420f5ff665c7acfe00f6336c8bfcaa92ad5
+- docs/10-sistemas/partida/tiempo/especificacion.md (leída, aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 54d436a151f7d3c541b5ea2c0186c15efea3178a
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): d246fffe264815548b5df110cd06cd33fca5b9a0
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída): 7f5f7080e932445613176a83d9897405c66630af
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
