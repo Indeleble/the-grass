@@ -526,3 +526,12 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios sin revisión — 2026-11-25 (tras la decimoctava revisión)
+Hechos en la sesión principal, con decisiones del usuario.
+- **Comprobación de la pregunta 5** (sesión tiempo-r19, solo lectura): el atraso que el tope no permite recuperar no rompe el determinismo. El calendario avanza solo con los pasos ejecutados y el reloj de pasos salta sin ejecutar ninguno, así que la secuencia de pasos es la misma en cualquier equipo; lo que se pierde es tiempo real. CA-20 y CA-21 comparan el hash por tiempo de mundo y no cambian.
+- **Decisión del usuario (2026-11-25):** acepta el resultado. La opción (a) de la decimoctava (retirar la garantía de hash con atraso) queda sin efecto. La regla 10, CA-20 y CA-21 se quedan como están.
+- **Regla 11:** aclara que lo que se pierde es tiempo real, no pasos, y que la secuencia de pasos es la misma en cualquier equipo. Pregunta 5 cerrada.
+- **CA-22:** tope de prueba de 10 pasos por fotograma fijado en el doble (el valor real lo fija el ADR); el atraso que supera el tope se pierde como tiempo real, sin saltar pasos.
+- **Sin resolver de los recomendados de CA-22:** la velocidad real publicada puede superar la efectiva durante una ráfaga de recuperación. Falta decidir si se muestra tal cual o se acota. Lo debe ver la próxima revisión.
+Siguiente: revisión independiente de estos cambios.
