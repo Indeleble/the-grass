@@ -115,3 +115,34 @@ Pendientes de la revisión del 2026-11-25, resueltos en una sesión en paralelo.
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 5e4591caacbcc5675eb6153271aac1143e456f24
 - docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 7a6c241f1de0fe2429a9830c7bab3b914ceb7d53
+
+## Revisión — 2026-11-25 — Verdict: NEEDS REVISION (corregida en la misma sesión; falta revisión independiente)
+Modo: lean (sin subagentes; lentes aplicadas por la sesión) · Tamaño: M · Especialistas: ninguno · Sesión: generacion-r3 (`/design-review`, sin escribir la especificación sin decisión del usuario)
+Bloqueos: 8 (todos corregidos aquí) · Recomendaciones: 5 · Veredicto anterior resuelto: parcial (ver abajo)
+Resumen: la revisión se centra en lo que cambió desde el 2026-11-25 (rangos nuevos, CA-05c/05d, CA-11c, P4–P11), pero el documento cambió, así que se leyó entero. Los bloqueos de la revisión anterior de P1 a P3 (inicio, ribera, terrazas con caída) y de la pendiente mínima punto a punto quedan resueltos. Fallaban tres cosas: el rellano (franja de fundido dentro y fuera de la pieza, y sin dirección de drenaje), el relieve sin tope en `altura_max_m` y los criterios CA-20, CA-26, CA-03e, CA-09a y CA-19, que contradecían la especificación o usaban un valor que no existe. Con tres decisiones del usuario (fundido fuera de la pieza, rellano con caída hacia el escarpe, recorte a `altura_max_m`) y las correcciones de texto se cierran. La versión corregida necesita una revisión independiente.
+Hallazgos:
+- [BLOQUEO] Regla 3 y regla 5.1: la franja de fundido del rellano era pieza (regla 3) y se corregía fuera de ella (regla 5.1). → Decisión: fuera de la pieza; el rellano es un disco de `radio_inicio_llano_m`; el remate corrige la franja. Regla 5.1 y CA-13d ajustados.
+- [BLOQUEO] Regla 3: el rellano, pieza sin dirección de drenaje, podía quedar como cubeta; CA-09a medía su pendiente mínima como rango. → Decisión: caída transversal hacia el escarpe, como las terrazas (P3); pendiente máxima ≤ `pendiente_inicio_max_grados` y mínimo punto a punto (CA-09a).
+- [BLOQUEO] Regla 4 y F1/F2: el relieve libre no tenía tope en `altura_max_m` (mesetas por encima del máximo). → Decisión: recorte a `altura_max_m` antes del remate; no toca piezas (V4, V18); CA-13e nuevo.
+- [BLOQUEO] CA-26: pedía pendiente ≤ `pendiente_natural_max_grados` en toda la franja, pero la regla 5.3 deja las celdas de roca más empinadas. → CA-26 mide solo tierra; «detalle fino» = > ε.
+- [BLOQUEO] CA-20: cubría V1–V17 (faltaban V18 y V19, añadidas tras P-decisiones) y aceptaba la igualdad en V6, contra P5 («<» en V6). → V1–V19; V6 rechaza la igualdad.
+- [BLOQUEO] CA-03e: «la celda del centro» no existe con un número par de celdas (punto abierto de la revisión del 2026-11-25). → «a menos de media diagonal de celda del punto central»; regla 2 ajustada igual.
+- [BLOQUEO] CA-19a y CA-19b: usaban `profundidad_visible_min_m`, que no está en Parámetros; es de `agua/hidrologia` (regla 6). → Etiquetado como parámetro de hidrología.
+- [BLOQUEO] ε = 1 × 10⁻⁶ m no es representable en float32 a 150 m (resolución ≈ 1,5 × 10⁻⁵ m). → Propuesta 1 × 10⁻⁴ m en pruebas.md; el ADR la fija.
+- [RECOMENDADO] CA-11: la ribera (`ancho_ribera_m`, `densidad_ribera_por_ha`, P-decisión del 2026-11-25) no tenía criterio. → CA-11g nuevo (distancia al agua permanente, sin justificar por ramblas ni meandros, densidad ±20 %).
+- [RECOMENDADO] CA-08b: «redondeado según el ADR» → round() al entero más cercano.
+- [RECOMENDADO] Sin criterio: `ancho_meandro_m` (3–12 m), `radio_meandro_m` y `profundidad_rambla_m` (0,5–3 m), con rangos nuevos del 2026-11-25. Pendiente de criterio propio.
+- [RECOMENDADO] CA-24: «equipo de referencia (provisional: gama media)» depende del ADR; no es comprobable hasta que lo fije.
+- [RECOMENDADO] Propagación: la pregunta T-D1 de `mundo/terraformacion` dice que generación fija que el sobrecoste de roca se mide desde la base del afloramiento. La base ya está implícita en la regla 4 (la superficie que tendría el terreno sin él); falta citarla en terraformación.
+- [RECOMENDADO] `agua/hidrologia` y `mundo/terraformacion` cambiaron tras el 2026-11-25 (commit 75c1f84). Solo se han cruzado sus citas a generación (regla 2, 6, 7, 13, 14, 16; F3); no se ha releído su contenido completo.
+- [PREGUNTA, no bloquea] Curva exterior en la rejilla (ADR); escalón de terraza entre meandros (SimCli); madera de arranque frente a la economía. Siguen abiertas, como acordó el usuario.
+Decisiones del usuario (2026-11-25, `/design-review`): D-F1 franja de fundido del rellano fuera de la pieza; D-F2 rellano con caída hacia el escarpe; D-F3 relieve libre recortado a `altura_max_m`.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 304c391436a20696ae43256abe58d22d7f5047da
+- docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 5c91592f14bb825e180639e0e6637ba682ca554a
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída, solo citas): 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída, solo citas): 481d1cad55b1235cb6a7a3ee21f067d9bbe7a900
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída): 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
