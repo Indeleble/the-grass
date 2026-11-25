@@ -387,3 +387,28 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (decimocuarta, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, ux-designer, creative-director (síntesis)
+Bloqueos: 2 · Recomendaciones: 9 · Veredicto anterior resuelto: sí (los dos bloqueos de CA-43d de la decimotercera)
+Resumen: Revisión de confirmación. CA-43d(d)/(d1) tiene resultado único, (e3)-(e6) casan con (e8)(e9), y L157 es coherente con «gana Pausar» y CA-19b. La descripción del juego solo cambió `estado:` a aprobado, sin contenido. Los bloqueos nuevos salen de que L142 cambió el sentido de «velocidad elegida» mientras el resto del documento la seguía usando como velocidad de los pasos; el creative-director propone un único bloque de definiciones (estado efectivo, estado pedido, velocidad elegida) del que salga lo demás.
+Hallazgos:
+- [BLOQUEO] Requisitos de interfaz L410 («la precisión depende solo de la velocidad elegida») + Estados L142 («cambia al pulsar») frente a L416, CA-18g(h2) y CA-43d(e6): dos implementaciones fieles dan resultados distintos. Lo mismo en la regla 11 (L108-111, «velocidad pedida»: la velocidad real caería al 2 % durante el paso pendiente), L147 y el contrato de datos (L177, L343, L392). Unánime.
+- [BLOQUEO] CA-18g(d) frente a L419, L93 y CA-18d(c)(d)(g): no está definido si el botón de pausa alterna (con un «botón Reanudar» que no existe). Desacuerdo: bloqueo para qa-tester y creative-director; recomendado para systems-designer.
+- [RECOMENDADO] CA-18g(a2) y CA-43d(e9): «Pausa» está contenido en «Pausando…»; la aserción debe ser sobre el estado efectivo. Desacuerdo: bloqueo para qa-tester, menor para ux-designer; recomendado obligatorio para creative-director.
+- [RECOMENDADO] L142 y L154 frente a la guarda (CA-18d(b3)); L416, L417 y L419: el indicador cambia dos veces; «velocidad pedida» en el indicador se confunde con la efectiva; marca de lo pedido cuando gana la pausa automática ((g3)); aserción de la marca de velocidad; CA-18g(c)(g) sin enfriamiento; CA-18g sin instantes de las pulsaciones; CA-43d con entradas sintéticas incompletas y sin tipo de test en (a)-(d).
+- [MENOR] CA-43d(e7) frontera en coma flotante; (e10) con dos aserciones y «hasta (e9)»; (e8) «Pausar» sin entrada; aserciones dobles en CA-18g; «igual que (b)»; falta el caso «3, Espacio y X»; «en ningún fotograma» sin límite; L157 «queda en i» redundante; acción pendiente L482 incompleta.
+Aplicado en la misma sesión (decisiones del usuario, 2026-11-25): bloque «Definiciones» al principio de Estados (estado efectivo y velocidad efectiva, estado pedido, velocidad elegida aceptada salvo en Detenido y con la guarda, y qué lee cada parte), con remisiones en la tabla (Corriendo a la velocidad efectiva), las notas, la regla 7, la regla 9 (guarda: el botón de pausa no reanuda), la regla 11 y el caso 7 (velocidad efectiva; la ventana se reinicia al hacer efecto, no con una acción anulada: cierra el menor de L110 de la decimotercera), el contrato de datos y los requisitos visuales; el reloj depende del estado y la velocidad efectivos; el botón de pausa solo pausa; el indicador dice «Cambiando a 50x…»; L416-L419 con el doble cambio del indicador y la marca cuando gana la pausa automática; acción pendiente para `interfaz/camara-y-controles` desglosada. pruebas.md: CA-18d con el botón de 5x y (b4); CA-18g reescrito (test integrado, fotogramas fijados, casos (a)-(i), aserciones simples, enfriamiento); CA-21b con la velocidad efectiva; CA-43d con el tipo de test, entradas por fotograma, fotogramas de 20 ms en (e7), (e9) sobre el estado efectivo, (e10a)(e10b), (e11)(e12). Quedan como menores de la decimotercera: la frontera 23:59 → 00:00 con la pausa pendiente, la redacción de CA-19 y CA-19b, y CA-24 en 00:00. Siguiente: decimoquinta revisión, acotada al bloque de Definiciones, sus remisiones, CA-18d, CA-18g y CA-43d.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 5a8ab35c0b841cea2c7558a3ed19f59bf375b7ba
+- docs/10-sistemas/partida/tiempo/pruebas.md: c71d653ff77bc7f748ffd8ee06170352bce149bb
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
