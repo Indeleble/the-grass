@@ -152,3 +152,22 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios sin revisión — 2026-11-25 (decisiones tras la tercera)
+Sesión hidrologia-d2. Aplica las decisiones del usuario del 2026-11-25 sobre las preguntas de la tercera revisión, todas la opción recomendada. No reabre los principios ni las decisiones anteriores ni cambia el estado del documento. Siguen abiertas, sin bloquear, las preguntas 2, 4, 5 y 6 (spike R-04).
+- W6 (pregunta 7 b): hidrología publica solo la cota de la superficie del agua; el estado del tablero de una pasarela es el Cortado de `logistica/caminos` (su regla 9). Se quita el tablero "inundado" de la regla 15, Interacción (construcción y caminos) y Casos límite; Referencias cruzadas. Pruebas: CA-18d y CA-19g reescritos.
+- W7 (pregunta 7, orilla en los meandros): la cota de orilla de un sitio es la más alta entre los puntos del cauce cercanos. Regla 14, Casos límite y parámetro nuevo `tolerancia_orilla_m` (60 m, rango 0–300). Pruebas: CA-17d nuevo.
+- W8 (pregunta 12, opción a): el agua del suelo cortado llena primero el hueco de la nueva capa activa y solo el exceso pasa a la lámina, como con una columna cambiada. Regla 15 y Casos límite. Pruebas: CA-19d reescrito con cifras (limo sobre limo y sobre grava).
+- W9 (pregunta 13): (a) los pozos se aplazan a `agua/obras-hidraulicas`: el acuífero no atiende extracciones (regla 12, F0 paso 6, F5 sin X, Dependencias); CA-14b retirado. (b) Una celda de entrada cerrada por un muro, una pared de roca o un relleno recibe el caudal por su superficie, y el agua sigue la gravedad (regla 2, Casos límite; terraformación, regla 11); CA-16c nuevo. (c) El tramo del cauce es el mismo tramo fijo que el del acuífero; una sección está sin agua si ninguna de sus celdas tiene lámina visible, y el corte se mide a lo largo de la línea central (Estados y transiciones, Parámetros, Requisitos visuales). Pruebas: CA-20a y CA-20b reescritos, CA-20f nuevo.
+- W10 (pregunta 3): `dias_franja_barro` en días de juego sin escalar. Regla 17, Estados, Parámetros, Requisitos visuales, Dependencias (tiempo). Pruebas: CA-20d sin la nota de la pregunta, CA-20e nuevo y convención de reloj.
+- W11 (pregunta 15, opción a): saldo por sistema sin traspaso; `agua/riego` y `colonos/necesidades` declararán que devuelven el agua con el mismo sistema que la retiró. Regla 12, Interacción, Casos límite, Dependencias. Pruebas: CA-15f (cita) y CA-15i nuevo.
+- W12: confirmada la corrección de F6 de la tercera revisión (copia del valle asentado; el agua inicial no cambia). F6 lo cita; CA-18a ya lo comprueba.
+- Se cierran las preguntas 3, 7, 12, 13 y 15 con su decisión y fecha, y se añaden W6–W12 al párrafo de decisiones.
+- Interpretaciones que conviene confirmar en la próxima revisión: (1) "puntos del cauce cercanos" (W7) son los que no están más lejos que el más cercano más `tolerancia_orilla_m`, un parámetro nuevo con valor propuesto de la mitad de `ancho_lecho_seco_m`; (2) "como los del acuífero" (W9 c) se lee como los mismos tramos, no solo del mismo tipo; (3) una racha de corte se mide sobre el cauce entero y corta todos los tramos que toca, con su punto de corte en la primera sección aguas arriba; (4) la sección del cauce se toma en cada punto de la línea central que entrega generación; (5) la entrada cerrada vale también para un relleno, no solo para muros y paredes; (6) el corte conserva el agua total de la celda (lo que queda más lo cortado), sin suponer cómo se reparte en la columna.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 59aa39863352aa7cfe92bf514b8602b24dc7d570
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 548cfbc95ea0981320287b4039ae459f843f051a
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada, leída): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída): 1c841b016a7c0a7841cf07a58c43b1304cfb283a
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída): 3f34f06622fe2dd573f313706fb7a58386a724c5
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): 7a6056f356b610904e24f64c32b83fd03e4312c1
