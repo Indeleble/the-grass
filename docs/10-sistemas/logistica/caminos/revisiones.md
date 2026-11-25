@@ -256,3 +256,32 @@ Huellas (git hash-object, tras esta revisión):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída): 7a46e9dfc6d59e66537928ddf3341bf3c743c071
 - docs/10-sistemas/agua/hidrologia/especificacion.md (leída): 8d09999d08995c18a0ae98bc64165de8c0054df6
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): 5e4591caacbcc5675eb6153271aac1143e456f24
+
+## Revisión — 2026-11-25 (séptima) — Verdict: NEEDS REVISION (corregida en la misma sesión; necesita una revisión independiente más)
+Modo: lean (lentes aplicadas por la sesión, sin especialistas) · Tamaño: M · Revisión completa de `design-review`, sesión independiente caminos-r7 (no escribió la especificación).
+Bloqueos: 4 corregidos · 1 propuesta pendiente a otro documento · Recomendaciones: 4 · Veredicto anterior resuelto: parcialmente (islas, sí; herencia de En reemplazo y hondonada, no)
+Resumen: sin choque con pilares ni con C-D1 a C-D8 ni con las decisiones de hoy. Fallaban la definición de isla (la frase decía lo contrario de la decisión de hoy), la identidad de la isla por índice, la herencia de En reemplazo (la tabla decía Partido y el texto, que el resto sigue En reemplazo; sin criterio de prueba) y la condición de hondonada (regla 9 hablaba de celdas, la definición y CA-73 de tramos). Se corrigió con las decisiones del usuario del 2026-11-25: tierra firme = zona conectada más grande (empate, menor índice); original Partido y restos En reemplazo; hondonada es propiedad del tramo.
+Hallazgos:
+- [BLOQUEO, corregido] Regla 8: la definición de isla marcaba como isla a tierra firme cuando un colono tiene destino en una isla. → Criterio de tierra firme (zona más grande; empate, menor índice). CA-53o ajustado al criterio.
+- [BLOQUEO, corregido] Regla 8: la identidad de una isla por menor índice contradecía "una isla distinta vuelve a avisar". → El índice no identifica una isla; la identidad es la zona resultante.
+- [BLOQUEO, corregido] Regla 12 y tabla de estados: En reemplazo → Partido frente a "se sigue en En reemplazo". Sin criterio de prueba. → El original pasa a Partido; cada resto queda En reemplazo con la parte de su obra nueva que le corresponde. Fila nueva; CA-51k nuevo.
+- [BLOQUEO, corregido] Regla 9: "celda de hondonada" frente a hondonada como propiedad del tramo (CA-73). → La condición de hondonada es del tramo; CA-75 con caso positivo de hondonada.
+- [BLOQUEO, propuesta] Estados, Bloqueado frente a `mundo/terraformacion` (arrastrado de la sexta): la terraformación no menciona En reemplazo ni Partido. Propuesta a `mundo/terraformacion`; bloquea hasta que se alinee.
+- [RECOMENDADO, sin aplicar] CA-53d y CA-53l: no dice si el destino de la plataforma está en tierra firme; si lo está, debe dar aviso de destino inalcanzable también.
+- [RECOMENDADO, sin aplicar] "Tierra firme" aparece en la regla 9 (extremos de pasarela) y en CA-53m; con el criterio nuevo ya está definida por la regla 8, pero conviene citarla allí.
+- [RECOMENDADO, sin aplicar] Avisos de "destino que nadie alcanza" (regla 16) y "destino inalcanzable" (CA-53l): mismo concepto con dos nombres.
+- [RECOMENDADO, sin aplicar] CA-40e: "a 1,00 m" con `altura_relleno_aviso_m` = 1: aclarar "más de 1,00 m".
+Decisiones del usuario (2026-11-25, séptima): tierra firme = zona conectada más grande, empate por menor índice; herencia de En reemplazo: original Partido, restos En reemplazo; hondonada: condición del tramo.
+Dependen de las [PREGUNTA] aplazadas: uniones (sin cambio); cultivos (sin cambio). Islas: sin preguntas abiertas.
+Pendiente de otros documentos: `mundo/terraformacion` (estados: Bloqueado y En reemplazo/Partido); `interfaz/herramientas-de-trazado` (estados En reemplazo y Partido, si los muestra).
+Huellas (git hash-object, tras esta revisión):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): f89ea0e0a23c36633946f9e6ca50474601b5eb06
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): 11e10518d455f7394771e62cfd2744f48754d091
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída): b16b1b8a98de59d3d978e103ca1f25ba402770fa
+- docs/10-sistemas/partida/tiempo/especificacion.md (leída): 0218e272f7ebbf46912e28c51754203a99ebd1f9
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída): 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): 304c391436a20696ae43256abe58d22d7f5047da
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída): c7c61355b5bd230c609abbe63a16edc0ad02c266
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
