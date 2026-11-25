@@ -315,3 +315,31 @@ Respuestas del usuario (2026-11-25) a las preguntas 1-3 de la entrada anterior, 
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: b16f1bcde7b79a419f6fe2109e1357c2b51794dd
 - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: d7cf8f4e8f5f9c64fa2b17ec6cd4cf417a00f715
+
+## Revisión — 2026-11-25 (independiente, sesión herramientas-v) — Verdict: APPROVED (tras corregir en la sesión los bloqueos de coherencia)
+Modo: lean (la sesión se lanzó sin ventana; lentes aplicadas por la revisión, sin especialistas) · Tamaño: L · Especialistas: ninguno
+Bloqueos: 4 (todos de coherencia o de alineación mecánica, corregidos en la sesión; ninguno pide decisión) · Recomendaciones: 4 · Veredicto anterior resuelto: sí (preguntas 5, 6 y 7 de herramientas-r2 cerradas por el usuario; 8, 9 y 10 también)
+Resumen: revisión independiente de lo cambiado desde herramientas-r2 (H1, H2, H3 sin efecto, criterio sin marcas ni avisos predictivos, respuestas 1-3 y validación por la física). Sin choque con los principios del usuario del 2026-11-25 ni con `partida/tiempo` y `interfaz/camara-y-controles` (aprobadas, sin cambios desde herramientas-r2). La retirada de avisos predictivos se había llevado también el aviso de conexión que el usuario mantuvo, y quedaba la transición Empezado → Cortado que caminos ya retiró; corregidos. Lista para aprobar.
+Hallazgos:
+- [BLOQUEO] Regla 3: faltaba el aviso de conexión ("el agua entrará al terminar el último corte"), que el usuario mantuvo (terraformación, regla 3, punto 4): solo con agua visible hoy junto al tramo de conexión; es el efecto seguro del plan, no una predicción. → Fila nueva (construible con aviso, `conexion_agua`, nota que no cuenta en la revalidación); nota bajo la tabla, «Se valida la física», regla 4 (lista de notas) y regla 25 alineadas. pruebas.md: CA-78d con la hondonada seca hoy (sin aviso) y CA-78f nuevo (con agua, con 0,04 m, en un camino y en la revalidación). Corregido.
+- [BLOQUEO] Estados del plano confirmado y nota de la regla 3: "Empezado → Cortado" y "si se termina con el agua por encima, nace Cortado" chocaban con caminos (estados: un vado o una pasarela no terminan con el agua por encima; su obra espera bajo agua; sustituye "En obra → Cortado"). → Fila quitada; nota de la regla 3 reescrita. Corregido.
+- [BLOQUEO] Marcas de obra: no recogían la espera «bajo agua» de una obra de camino o de terreno (caminos, regla 6; terraformación, reglas 14 y 15). → Nota bajo la tabla del plano confirmado (obra parada, no estado del plano; sin aviso previo; aviso solo si se alarga) y punto en «Marcas de obra, no del mundo»; «Se valida la física» enlaza a ella. pruebas.md: CA-78g nuevo. Corregido.
+- [BLOQUEO] Casos límite: "si un plano confirmado deja de ser construible antes de empezar, lo resuelve obras" no coincidía con Bloqueado de la tabla del plano confirmado. → Pasa a Bloqueado; el agua del momento nunca lo deja Bloqueado. Corregido.
+- Comprobado sin cambios: la fila del extremo de pasarela fuera de orilla seca depende solo de la orografía ("dentro de un cauce del mapa estático"), sin agua visible; regla 13 y CA-48b coinciden. Caminos ya no exige "sin agua visible al trazar" (deja sin efecto C-D3 b) y terraformación, regla 5, acepta el acopio sobre agua: lo pendiente de la entrada anterior quedó resuelto fuera de estas rutas.
+- [RECOMENDADO] `interfaz/camara-y-controles` (aprobada): siguen sin recoger Supr sobre un plano en cola (retirar, también en Editar: pregunta 6) y Ctrl+Mayús+Z. Propuesta para /propagate-design-change desde la principal.
+- [RECOMENDADO] Siguen sin aplicar las recomendaciones de herramientas-r2 para el art-director (forma de las marcas "en cola", "confirmado, sin empezar", nodo suelto, Bloqueado y Cortado; lista de rayados), fichas de plano en cola, en reemplazo y partido, acción que produce Desmantelado y planos en cola tras cargar. No bloquean.
+- [RECOMENDADO] Caminos, regla 6, deja "a confirmar por el usuario" que el agua bajo el tablero no para una pasarela (solo sus extremos). Esta especificación remite a caminos; si el usuario lo confirma o lo cambia, no hay que tocarla.
+- [RECOMENDADO] `agua/hidrologia` sigue sin nombrar esta especificación entre quienes leen el agua por celda (petición ya anotada en Dependencias).
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (revisada): b16f1bcde7b79a419f6fe2109e1357c2b51794dd
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (revisada): d7cf8f4e8f5f9c64fa2b17ec6cd4cf417a00f715
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (tras corregir): b127b1700e428f3c4f798b3f879eba62b3e3194b
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (tras corregir): 68bbabb030b22c6f55b6deec3696b7281db99c91
+- docs/10-sistemas/logistica/caminos/especificacion.md: 121e79c9ca626707e72a11a70d0308621df307c6
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: d7eb585e1d49aa406ec6edc36ff2b2b5d4bed325
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f6366f16b8d4a0cc75fbabcf6ef8c4ec8b5fc3f6
+- docs/10-sistemas/partida/tiempo/especificacion.md: bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
