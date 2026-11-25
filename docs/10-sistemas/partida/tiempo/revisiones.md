@@ -438,3 +438,34 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (decimosexta, sesión independiente) — Verdict: NEEDS REVISION
+Modo: acotado (lo que pide la decimoquinta: «Cuándo termina un paso», guarda por tiempo, CA-18d(n)-(p), CA-18g, CA-21d(e)-(h)) · Tamaño: S · Especialistas: ninguno; revisión directa de la sesión
+Bloqueos: 2 · Recomendaciones: 2 · Veredicto anterior resuelto: en lo revisado (Definiciones, Estados, CA-18d, CA-18g y CA-21d son coherentes entre sí). F1, F3 y F4 no se han vuelto a comprobar en esta sesión
+Resumen: «Cuándo termina un paso» no define cuándo empieza el paso k+1. Si se toma el primer fotograma tras el fin del paso k como inicio del k+1, a 50x hay un paso por fotograma (unos 10x en lugar de 50x), y eso contradice el lote de varios pasos por fotograma de la regla 11, CA-16 y CA-21. La guarda tampoco dice desde qué instante corre ni con qué instante se mide la pulsación, así que CA-18d(a) y (f) no se pueden decidir a 60 fps.
+Hallazgos:
+- [BLOQUEO] Estados, «Cuándo termina un paso», y regla 11 (lote de pasos): el inicio del paso k+1 no está definido. Con la lectura de cadena (k+1 empieza al publicarse k), a 50x con fotogramas de 16,7 ms y pasos de 3,33 ms se ejecuta un paso por fotograma: 60 pasos/s en lugar de 300 (CA-21 pide 1.440 pasos en 4,8 s). Corregido: reloj de pasos con s_{k+1} = s_k + d_k, ejecución en el primer fotograma con t ≥ s_k y publicación en el primer fotograma con t ≥ s_k + d_k. El atraso se pierde y no se recupera (regla 11), según el tope de pasos por fotograma (→ ADR).
+- [BLOQUEO] Regla 9 (guarda) y CA-18d: «desde que empieza la pausa automática» no fija el instante de inicio (¿detección o publicación?), y la guarda podía medirse con el fotograma que procesa la pulsación. CA-18d(a) (499 ms) y (f) (500 ms) dependen de eso a 60 fps. Corregido: la guarda corre desde t_efecto (publicación del paso que pausa) y se mide con el instante de cada pulsación.
+- [RECOMENDADO] Orden dentro de un fotograma: ni la publicación ni la acción de ese fotograma tenían precedencia. Corregido: se publican primero los pasos terminados y luego se procesan las acciones; una acción pertenece al paso cuyo tramo contiene su instante.
+- [RECOMENDADO] Regla 11: «el que tocaba avanzar» podía leerse como el tiempo del reloj de pasos y ocultar el atraso. Corregido: la velocidad efectiva por el tiempo real de la ventana.
+- Pruebas: nuevo CA-16b (300 pasos en 1 s a 50x, lote de 5 o más por fotograma, y el orden de la pulsación en el fotograma de publicación). CA-18d, CA-18g y CA-21d usan s_k = t(f_k) y t_efecto en lugar de «empieza en el fotograma».
+- Verificado sin cambios: CA-18d(a)-(p) frente a Estados y la guarda; CA-18g (0,1807 s a 1x en franja de trabajo = 10,84 fotogramas a 60 fps, publicación en f_k + 11, reloj de 10 min que muestra 14:40 en todo el paso); CA-21d(e)-(h) frente a la ventana.
+Aplicado en la misma sesión: reloj de pasos y orden dentro de un fotograma en «Cuándo termina un paso»; guarda desde t_efecto y medida con el instante de la pulsación; regla 11 con la definición de «tocaba avanzar». pruebas.md: CA-16b nuevo; CA-18d, CA-18g y CA-21d con s_k y t_efecto.
+Pendiente (propuestas, fuera de la sesión):
+- El usuario debe confirmar que el atraso se pierde (la lectura que da la regla 11 «el retraso no se recupera»). Es el único punto nuevo que no viene de una decisión explícita.
+- El tope de pasos por fotograma, el reloj de pasos en el paso de ADR: pendiente de arquitectura.
+- `interfaz/camara-y-controles` y `interfaz/herramientas-de-trazado` citan «al terminar el paso» y la orden dentro del fotograma. No se han revisado en esta sesión (fuera de mis rutas) y pueden necesitar la misma precisión.
+- Menores de la decimotercera (frontera 23:59 → 00:00, CA-19, CA-19b, CA-24): sin cambios; no se han convertido en bloqueo.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 044e82d754d21bf7fe0c76959411c0a135c2af4c
+- docs/10-sistemas/partida/tiempo/pruebas.md: 69365a59e21e45b0fd264abac5372c12a8234866
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
