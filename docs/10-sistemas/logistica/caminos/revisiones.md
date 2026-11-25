@@ -227,3 +227,32 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (sexta) — Verdict: NEEDS REVISION (revisada en la misma sesión; sesión independiente caminos-r6)
+Modo: design-review · Alcance: islas, Bloqueado, obras bajo una pasarela (C-D1), pasarela baja (C-D2), hondonada (C-D4), criterios nuevos de la quinta y regla 8 (rescate) frente al reloj de pasos de `partida/tiempo`.
+Bloqueos: 4 corregidos aquí, 1 pregunta abierta para el usuario, 1 bloqueo cruzado con terraformación · Recomendaciones: 3 aplicadas, 4 propuestas a otros documentos
+Resumen: sin choque con pilares ni con C-D1 a C-D8 (no reabiertas). Las fórmulas siguen bien (F1 a F5 recalculadas; CA-16, 24, 26, 29, 30, 31, 42 y 61c comprobados). Las obras bajo una pasarela y la pasarela baja están cubiertas, con dos huecos: la pasarela confirmada sin empezar no se revalidaba y los pilares podían caer sobre un camino. Falla la definición de isla: la zona de un colono de tierra firme con destino en una isla queda marcada como isla, y eso es un destino inalcanzable. Además, el rescate escribía la posición de un colono desde la fase 2, y partida/tiempo exige que eso vaya como orden.
+Hallazgos:
+- [BLOQUEO] Islas (regla 8): la definición etiqueta como isla la zona de un colono cuyo destino está en otra zona, sea atrapado o no. La identidad por menor índice cambia al unir o partir zonas. → **Pendiente de decisión del usuario**: [PREGUNTA] nueva en la regla 8 y en Preguntas abiertas (bloquea la aprobación). Sin test de la tierra firme; se añadirá con la decisión.
+- [BLOQUEO] Estado Bloqueado frente a terraformación: su regla de estados solo admite Bloqueado por el resto de un camino partido o por un mod; caminos pide además la obra ajena (regla 12) y la revalidación con cualquier encargo con huella en sus celdas, y terraformación revalida solo "la obra que lo impedía". Avisos: caminos "la primera vez"; terraformación "un aviso por encargo y causa". → Caminos mantiene su texto (decisión de la quinta revisión) y lo deja explícito en la tabla; **propuesta a `mundo/terraformacion`** (sección de estados) para que la alinee. Bloquea hasta entonces.
+- [BLOQUEO, corregido] Regla 8, rescate (línea del "último proceso por paso"): el rescate cambia la posición de un colono, y `partida/tiempo` regla 12 dice que lo que escribe otro sistema va como comando aplicado en la fase 1 del paso siguiente. Además "acaban de quedarse" no estaba definido. → El rescate es una orden que se aplica en la fase 1 del paso siguiente; quién escribe la posición lo declara `colonos` (acción pendiente); una orden que ya no sirve se descarta y espera al reintento diario. CA-53a, CA-53j y CA-53n ajustados. Comprobado sin cambio: el orden dentro de un fotograma (`partida/tiempo`, decimosexta) no afecta al rescate, porque una acción del jugador en el fotograma de un paso k es un comando para k+1.
+- [BLOQUEO, corregido] Pasarela confirmada sin empezar: la holgura bajo su tablero solo se revalidaba si estaba construida o en obra. → Revalidación al terminar una obra ajena que cambie celdas bajo su tablero; Bloqueado (regla 9, estados). CA-62e nuevo.
+- [BLOQUEO, corregido] Pilares sobre obras: la regla de pasarela baja no decía que los pilares no pueden caer sobre un camino, vado, edificio o acopio (quinta: "pilares sin colisión", no llegó al texto). → Regla 9. CA-62f nuevo.
+- [BLOQUEO, corregido] Vado y pasarela "solo en cauce, zanja u hondonada": no había criterio de cruce. → Se fija: el tramo tiene que cruzar alguna celda de cauce, zanja u hondonada (lectura de esta revisión, a confirmar). CA-75 nuevo.
+- [RECOMENDADO, corregido] Cadencias: el reinicio del aviso de Cortado por estación lo asigna `partida/tiempo` (regla 12, fase 3) a caminos y no estaba en la tabla. → Fila nueva.
+- [RECOMENDADO, corregido] pruebas.md: CA-51e aparecía dos veces (la segunda pasa a CA-51j); CA-51b contaba "3 nodos sueltos" donde son cuatro (tres de la unión y el nuevo extremo).
+- [RECOMENDADO, corregido] Pendiente de un camino de rasante fija de 1,5 m: "unos 34°" → "unos 33,7°" (0,5 = 0,75 · tan θ).
+- [RECOMENDADO, propuesta] `interfaz/avisos`: partida/tiempo regla 9 deja a avisos decidir qué avisos son críticos (pausan). Caminos debe proponer cuáles (Cortado, isla).
+- [RECOMENDADO, propuesta] `interfaz/herramientas-de-trazado`: códigos de consulta para pasarela sin empezar revalidada, pilar sobre obra y cruce sin cauce; el aviso de Bloqueado.
+- [RECOMENDADO, propuesta] `colonos` (sin especificación): dueño de la posición al rescatar y de la orden de movimiento.
+- [RECOMENDADO, sin aplicar] "En reemplazo" partido por una obra ajena: no dice qué pasa con la obra nueva; "Bloqueado" editado sin empezar: la fila de Cerrando sugiere que siempre hay Cerrando.
+Decisiones del usuario: ninguna nueva en esta sesión. Pendiente: decisión sobre islas (regla 8, [PREGUNTA]).
+Dependen de las [PREGUNTA] aplazadas: uniones (sin cambio); cultivos (sin cambio); islas (nueva).
+Huellas (git hash-object, tras esta revisión):
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): 8716fd14a63152a1bad8f2c7ff8057062eb119a2
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): 9fb242022222b649f0d490c910600b522fb928fe
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída; propuesta pendiente): 481d1cad55b1235cb6a7a3ee21f067d9bbe7a900
+- docs/10-sistemas/partida/tiempo/especificacion.md (leída): 42c923805b151f2f54597f63ae23c58c2a6fee24
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída): 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída): 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): 5e4591caacbcc5675eb6153271aac1143e456f24
