@@ -350,9 +350,9 @@ La fórmula se define como:
 | uso | float | ≥ 0 | travesías | calculado | Uso acumulado del sitio |
 | decaimiento_uso_dia | float | 0,01–0,5 | 1/día de juego | data/ | Fracción del uso que se olvida cada día de juego, sin `factor_calendario` |
 | travesias_del_dia | int | ≥ 0 | travesías | calculado | Veces que la ruta de un colono ha entrado en el sitio ese día de juego |
-
-**Reloj** (decisión del usuario, 2026-11-25, la misma que para la franja de barro de `agua/hidrologia`): F4 y el secado del barro (`dias_secado_barro`) cuentan días de juego, sin escalar por `factor_calendario` (`partida/tiempo`, regla 4). Con 0,05, un sendero tiene una constante de tiempo de 20 días de juego, sea cual sea `dias_por_estacion`; con 15 días por estación son 80 min reales a velocidad 1 y 1,6 min a 50x.
 | umbral_sendero, umbral_borrado_sendero | float | > 0 | travesías | data/ | Aparece por encima del primero; se borra por debajo del segundo. La validación de datos exige que el segundo sea menor |
+
+**Reloj** (decisión del usuario, 2026-11-25, la misma que para la franja de barro de `agua/hidrologia`, su W10): F4 y el secado del barro (`dias_secado_barro`) cuentan días de juego, sin escalar por `factor_calendario`; en las clases de `partida/tiempo`, regla 4, van con el reloj del día, como esa franja. Con 0,05, un sendero tiene una constante de tiempo de unos 20 días de juego, sea cual sea `dias_por_estacion`; con el día de 4 min reales de `partida/tiempo` son unos 80 min reales a velocidad 1 y 1,6 min a 50x.
 
 **Rango de salida:** ≥ 0. En equilibrio, `uso = travesías diarias / decaimiento_uso_dia`, al que se llega sin superarlo. Para que salga un sendero hacen falta más de `umbral_sendero × decaimiento_uso_dia` travesías diarias sostenidas.
 **Ejemplo:** (días de juego) con 0,05 de decaimiento y un umbral de 100, 5 travesías diarias no bastan (el uso tiende a 100 sin pasarlo). Con 6, `uso = 120 × (1 − 0,95ⁿ)` es 99,02 el día 34 y supera 100 el día 35 (100,07). Sin uso, un sendero de 100 baja de 40 el día 18.
