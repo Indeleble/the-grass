@@ -1,7 +1,7 @@
 ---
 titulo: The Grass, descripción del juego
 sistema: vision
-estado: borrador
+estado: aprobado
 fecha: 2026-11-20
 relacionados:
   - docs/00-vision/lore.md
