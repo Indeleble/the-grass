@@ -158,12 +158,12 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
      - **Madera** (revisión del 2026-11-23, cuarta). Una pasarela reserva toda su madera o nada, como el material de un muro (`mundo/terraformacion`, regla 9), y si no la hay espera ("esperando material"). Se construye de una vez: hasta terminarla no hay tablero, y si se cancela antes, su madera vuelve como en `mundo/terraformacion`, regla 12.
      - Su longitud máxima es `luz_pasarela_max_m`.
      - **Obras bajo el tablero** (decisión del usuario, 2026-11-23, quinta revisión). Con la opción "respetar caminos", una terraformación ajena no cambia el terreno bajo el tablero (regla 12; decisión del usuario, 2026-11-25, tras la novena revisión), así que lo que sigue solo se aplica sin esa opción. Una terraformación ajena sin esa opción puede cambiar el terreno bajo una pasarela construida o en obra mientras deje en toda ella al menos `altura_pasarela_min_m` entre el terreno y el tablero y no rebaje el terreno bajo sus extremos; al terminar, se recalcula qué celdas de debajo son pared (`altura_libre_min_m`). Si no lo cumple, la pasarela cuenta como pisada y se borra entera (regla 12), y el plano de esa obra avisa de que se pierden la pasarela y su madera. Este aviso se mantiene: es el efecto seguro del plan del jugador, no una predicción (decisión D del usuario, 2026-11-25). Una pasarela confirmada sin empezar se vuelve a validar con el mismo criterio al terminar una obra ajena que cambie celdas bajo su tablero: si ya no lo cumple, pasa a Bloqueado (regla 12).
-     - Los dos extremos del tablero son nodos en **orilla seca**: celdas fuera de los cauces del mapa estático del agua (`mundo/generacion-del-mapa`) (antes llamada "tierra firme"; renombrada en la octava revisión para no confundirla con la tierra firme de la regla 8; decisión del usuario, 2026-11-25). La orilla seca se valida solo por la orografía (la forma del terreno y el mapa estático del agua), nunca por el agua del momento: con el río crecido, la pasarela se puede trazar y confirmar, y si hay agua en un extremo espera bajo agua (regla 6) (principio del usuario, 2026-11-25). Esto deja sin efecto la decisión C-D3 (b) del 2026-11-23, que exigía "sin agua visible al trazar". Los tramos que se unen a ellos toman su altura (regla 1), se tratan como rasante fija y su terraformación es el acceso: si se trazan con la pasarela, su coste se muestra junto a ella.
+     - Los dos extremos del tablero son nodos en **orilla seca**: celdas fuera de las formas del mapa estático del agua (`mundo/generacion-del-mapa`): el cauce, las ramblas, los meandros y la depresión de la charca inicial, no solo los cauces (alineación con generación, 2026-11-25) (antes llamada "tierra firme"; renombrada en la octava revisión para no confundirla con la tierra firme de la regla 8; decisión del usuario, 2026-11-25). La orilla seca se valida solo por la orografía (la forma del terreno y el mapa estático del agua), nunca por el agua del momento: con el río crecido, la pasarela se puede trazar y confirmar, y si hay agua en un extremo espera bajo agua (regla 6) (principio del usuario, 2026-11-25). Esto deja sin efecto la decisión C-D3 (b) del 2026-11-23, que exigía "sin agua visible al trazar". Los tramos que se unen a ellos toman su altura (regla 1), se tratan como rasante fija y su terraformación es el acceso: si se trazan con la pasarela, su coste se muestra junto a ella.
      - **Pasarela suelta** (elección del usuario, 2026-11-23). El jugador puede construir una pasarela sola, como un camino de un tramo, y unir los caminos a sus extremos después. Hasta entonces, el escalón entre sus extremos y el terreno se recorre como el terreno real (regla 8).
      - Los accesos pueden hacer de terraplén y retener agua como cualquier relleno (elección del usuario, 2026-11-23), sin aviso previo (criterio del usuario, 2026-11-25).
    - **Paso cortado** (revisión del 2026-11-23, segunda). El estado del tramo de cruce lo decide la mayor profundidad del agua sobre él:
      - un vado se corta cuando esa profundidad pasa de `profundidad_vadeable_max_m`, y se reabre cuando baja a `profundidad_vadeable_max_m` − `histeresis_agua_m` o menos;
-     - una pasarela se corta cuando la superficie del agua pasa de la cota del tablero, y se reabre cuando baja a esa cota − `histeresis_agua_m` o menos;
+     - una pasarela se corta cuando la superficie del agua (la cota que publica hidrología) pasa de la cota del tablero, y se reabre cuando baja a esa cota − `histeresis_agua_m` o menos;
      - en el MVP no hay daños.
    - Mientras un vado no está cortado, se recorre con `factor_vado`; mientras una pasarela no está cortada, su tablero se recorre como camino de tierra, sin efecto del agua. Un paso cortado no se puede empezar a cruzar, pero un colono que ya había entrado en el tramo antes del corte sigue con el factor de agua que tenía hasta salir (regla 8).
    - No hay uniones sobre el tablero de una pasarela ni dentro de un vado: la red solo se une fuera de ellos (revisión de `interfaz/herramientas-de-trazado`, 2026-11-22). Un cruce a distinto nivel queda fuera del MVP (regla 15).
@@ -237,7 +237,7 @@ Mientras está En reemplazo, un vado o una pasarela se cortan y se reabren con e
 
 **Desgaste de un sitio:** sin desgaste → sendero al superar `umbral_sendero`; sendero → sin desgaste al bajar de `umbral_borrado_sendero`.
 
-**Barro de un sitio:** seco → embarrado cuando el exceso de agua del día supera `exceso_barro_mm` en un camino de tierra o sobre limo o arcilla (F1); embarrado → seco tras `dias_secado_barro` días seguidos sin superarlo.
+**Barro de un sitio:** seco → embarrado cuando el exceso de agua del día supera `exceso_barro_mm` en un camino de tierra o sobre limo o arcilla (F1); embarrado → seco tras `dias_secado_barro` días de juego seguidos sin superarlo (F4, reloj).
 
 **Agua de un sitio** (fuera de vados y pasarelas; regla 8): transitable → intransitable cuando el agua pasa de `profundidad_vadeable_max_m`; intransitable → transitable cuando baja a `profundidad_vadeable_max_m` − `histeresis_agua_m` o menos. Se guarda por sitio.
 
@@ -247,8 +247,8 @@ Mientras está En reemplazo, un vado o una pasarela se cortan y se reabren con e
 
 | Qué | Cuándo avanza |
 |---|---|
-| Uso, decaimiento y sendero (F4) | Una vez por día de juego |
-| Barro | Una vez por día de juego, tras la humedad del suelo (hidrología, F3) |
+| Uso, decaimiento y sendero (F4) | Una vez por día de juego (sin `factor_calendario`; F4, reloj) |
+| Barro | Una vez por día de juego (sin `factor_calendario`), tras la humedad del suelo (hidrología, F3) |
 | Cortado y Construido; agua de un sitio | Con el reloj hidrológico, al cruzar los umbrales (fase 2, antes del rescate) |
 | Zonas, islas y destinos inalcanzables | Por evento (arriba), en la fase 2, justo antes del rescate: después de todos los demás procesos por paso (Cortado y Construido, el agua de los sitios y los que terminan obras) |
 | Reinicio del aviso de Cortado y del de isla del agua por estación (se borra la lista de islas del agua avisadas) | Fase 3, al cambiar la estación (`partida/tiempo`, regla 12) |
@@ -264,7 +264,7 @@ Los procesos de "una vez por día de juego" (uso, decaimiento, sendero, barro y 
 |---|---|---|---|
 | mundo/generacion-del-mapa | Terreno, sustrato, trazado del cauce y de las ramblas | — | Generación |
 | mundo/terraformacion | Encargos ejecutados; partes de tramo que borra | Un encargo por tramo, en el grupo del camino; muros automáticos; bordes duros ("respetar caminos") | Terraformación: el terreno. Caminos: lo que pide y sus bordes |
-| agua/hidrologia | Profundidad del agua por sitio (estado del agua, Cortado, espera bajo agua de la obra; en el plano, solo como dato y para el aviso de estado "intransitable ahora", nunca para validarlo); exceso de agua del día (lo que no se infiltró, F2) | `factor_infiltracion_camino` por sitio | Hidrología: el agua. Caminos: su factor |
+| agua/hidrologia | Profundidad y cota del agua por sitio (estado del agua, Cortado, espera bajo agua de la obra; en el plano, solo como dato y para el aviso de estado "intransitable ahora", nunca para validarlo); exceso de agua del día (lo que no se infiltró, F2) | `factor_infiltracion_camino` por sitio | Hidrología: el agua (solo publica su cota y su profundidad, sin estado del tablero). Caminos: su factor y el estado del tablero, que es el Cortado de la pasarela (regla 9; decisión W6 del usuario, 2026-11-25) |
 | construccion/obras | Avance de los tramos; si un plano ha empezado | Encargos de camino; orden preferido | Obras |
 | colonos, logistica/transporte | Travesías de los colonos (uso) | Factores de desplazamiento por paso; pasos intransitables; rescate | Caminos (los factores) |
 | ecologia/vegetacion | Densidad de vegetación; producto de las plantas retiradas | Plantas retiradas | Vegetación |
@@ -285,7 +285,7 @@ La fórmula se define como (por paso entre dos sitios, en su sentido):
 
 `f_veg = 1 − freno_veg_max × densidad`
 
-`exceso = agua_disponible − I` (de hidrología, F2); hay barro si el exceso del día supera `exceso_barro_mm` en un camino de tierra o sobre limo o arcilla, y dura hasta `dias_secado_barro` días seguidos sin superarlo. Un vado y una pasarela no se embarran
+`exceso = agua_disponible − I` (de hidrología, F2); hay barro si el exceso del día supera `exceso_barro_mm` en un camino de tierra o sobre limo o arcilla, y dura hasta `dias_secado_barro` días de juego seguidos sin superarlo (F4, reloj). Un vado y una pasarela no se embarran
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -348,12 +348,14 @@ La fórmula se define como:
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | uso | float | ≥ 0 | travesías | calculado | Uso acumulado del sitio |
-| decaimiento_uso_dia | float | 0,01–0,5 | 1/día | data/ | Fracción del uso que se olvida cada día |
-| travesias_del_dia | int | ≥ 0 | travesías | calculado | Veces que la ruta de un colono ha entrado en el sitio ese día |
+| decaimiento_uso_dia | float | 0,01–0,5 | 1/día de juego | data/ | Fracción del uso que se olvida cada día de juego, sin `factor_calendario` |
+| travesias_del_dia | int | ≥ 0 | travesías | calculado | Veces que la ruta de un colono ha entrado en el sitio ese día de juego |
+
+**Reloj** (decisión del usuario, 2026-11-25, la misma que para la franja de barro de `agua/hidrologia`): F4 y el secado del barro (`dias_secado_barro`) cuentan días de juego, sin escalar por `factor_calendario` (`partida/tiempo`, regla 4). Con 0,05, un sendero tiene una constante de tiempo de 20 días de juego, sea cual sea `dias_por_estacion`; con 15 días por estación son 80 min reales a velocidad 1 y 1,6 min a 50x.
 | umbral_sendero, umbral_borrado_sendero | float | > 0 | travesías | data/ | Aparece por encima del primero; se borra por debajo del segundo. La validación de datos exige que el segundo sea menor |
 
 **Rango de salida:** ≥ 0. En equilibrio, `uso = travesías diarias / decaimiento_uso_dia`, al que se llega sin superarlo. Para que salga un sendero hacen falta más de `umbral_sendero × decaimiento_uso_dia` travesías diarias sostenidas.
-**Ejemplo:** con 0,05 de decaimiento y un umbral de 100, 5 travesías diarias no bastan (el uso tiende a 100 sin pasarlo). Con 6, `uso = 120 × (1 − 0,95ⁿ)` es 99,02 el día 34 y supera 100 el día 35 (100,07). Sin uso, un sendero de 100 baja de 40 el día 18.
+**Ejemplo:** (días de juego) con 0,05 de decaimiento y un umbral de 100, 5 travesías diarias no bastan (el uso tiende a 100 sin pasarlo). Con 6, `uso = 120 × (1 − 0,95ⁿ)` es 99,02 el día 34 y supera 100 el día 35 (100,07). Sin uso, un sendero de 100 baja de 40 el día 18.
 **Extremo:** con decaimiento 0 nunca se borraría un sendero; por eso el mínimo es mayor que 0.
 
 ### F5. Trabajo y madera de construcción
@@ -396,7 +398,7 @@ Las fórmulas se definen como:
 - **Si una pasarela cruza un barranco hondo:** sus pilares se cobran por la altura real hasta el fondo (F5); si el terreno entre los extremos sube hasta menos de `altura_pasarela_min_m` del tablero, no es construible (regla 9).
 - **Si un colono camina por el lecho bajo una pasarela:** pasa por debajo si la altura libre llega a `altura_libre_min_m`; si no, el tablero es una pared para él (regla 9).
 - **Si una obra deja a colonos en una isla:** no se les rescata; se avisa una vez por isla, con la vista en la obra (regla 8).
-- **Si el agua aísla una zona con colonos:** si lo hace cortando un vado o una pasarela, solo se avisa el Cortado; si no hay ningún tramo Cortado, se da el aviso de isla con la vista en el sitio inundado más cercano, una vez por estación; una isla del agua que comparte algún sitio con otra ya avisada esa estación no se avisa (regla 8).
+- **Si el agua aísla una zona con colonos:** si lo hace cortando un vado o una pasarela, solo se avisa el Cortado; si no hay ningún tramo Cortado, se da el aviso de isla con la vista en el sitio intransitable por el agua más cercano, una vez por estación; una isla del agua que comparte algún sitio con otra ya avisada esa estación no se avisa (regla 8).
 - **Si una isla aparece sin obra ni cambio del agua en su paso** (un cambio de destino, la primera evaluación de la partida): con algún sitio de su borde intransitable por el agua, se avisa como isla del agua; si no, se avisa una vez mientras exista, con la vista en la propia isla (regla 8).
 - **Si un colono se queda sin ninguna salida y su destino está fuera:** primero se intenta el rescate; ese sitio solo no es una isla (regla 8).
 - **Si una pasarela supera su luz máxima o su altura está fuera de rango, o un vado supera `longitud_vado_max_m`:** no es construible, y el plano lo avisa.
@@ -413,7 +415,7 @@ Las fórmulas se definen como:
 - **Si un colono está cruzando un vado o una pasarela cuando se corta:** termina de cruzar con el factor de agua que tenía al entrar, por cualquiera de los dos extremos, y no se le rescata. Nadie empieza a cruzar un paso cortado (regla 8).
 - **Si el agua oscila alrededor del umbral de un vado o una pasarela:** la histéresis (`histeresis_agua_m`) evita que el tramo cambie de estado a cada subida y bajada.
 - **Si se traza un vado o una pasarela con el agua por encima de su umbral:** es construible y se puede confirmar; el plano solo muestra la profundidad actual como dato, sin aviso (regla 9; decisión B del usuario, 2026-11-25). Al ejecutarse, mientras haya agua donde hay que trabajar, la obra espera bajo agua con su marca de obra parada, y sigue cuando baja (regla 6). Si el agua sube justo después de terminar, pasa a Cortado y entonces se avisa del Cortado (regla 16).
-- **Si se traza una pasarela con el río crecido y agua en un extremo:** sus extremos son orilla seca si están fuera de los cauces del mapa estático del agua, se tenga el agua que se tenga: es construible y se puede confirmar. La pasarela no empieza mientras algún extremo esté bajo agua, y empieza sola cuando baja (reglas 6 y 9; principio del usuario, 2026-11-25).
+- **Si se traza una pasarela con el río crecido y agua en un extremo:** sus extremos son orilla seca si están fuera de las formas del mapa estático del agua (regla 9), se tenga el agua que se tenga: es construible y se puede confirmar. La pasarela no empieza mientras algún extremo esté bajo agua, y empieza sola cuando baja (reglas 6 y 9; principio del usuario, 2026-11-25).
 - **Si la lluvia es la media fija de `data/` (sin clima):** casi nunca supera `exceso_barro_mm`, así que el barro aparece sobre todo donde hay lámina de agua sobre el terreno. Con tormentas de `mundo/clima` aparecerá más.
 - **Si un camino va sobre grava o arena:** casi nunca se embarra, porque esos sustratos infiltran mucho aun con el factor del camino.
 - **Si un vado está bajo agua:** ahí no crece el uso ni se forma sendero.
@@ -433,7 +435,7 @@ Las fórmulas se definen como:
 |---|---|---|---|
 | mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, sustrato, trazado del cauce y de las ramblas; `ancho_cauce_m` y `ancho_rambla_max_m` (garantía de cruce); mapa estático del agua | — |
 | mundo/terraformacion (borrador) | Fuerte | Un encargo por tramo y grupo del camino; muros; bordes duros ("respetar caminos"); partes de tramo borradas; `horas_retirar_planta` | — |
-| agua/hidrologia (borrador) | Fuerte | Profundidad del agua; exceso de agua del día (F2). Caminos ya no lee el nivel de crecida ordinaria por celda (F6): solo lo usaba para el aviso de crecida, retirado con el criterio del usuario del 2026-11-25. Hidrología lo sigue necesitando para su contrato con generación (rellano del punto de inicio) | — |
+| agua/hidrologia (borrador) | Fuerte | Profundidad y cota del agua; exceso de agua del día (F2). Hidrología no tiene estado «inundado» del tablero de una pasarela: publica solo la cota del agua, y el estado del tablero es el Cortado de caminos (regla 9; decisión W6 del usuario, 2026-11-25). Caminos ya no lee el nivel de crecida ordinaria por celda (F6): solo lo usaba para el aviso de crecida, retirado con el criterio del usuario del 2026-11-25. Hidrología lo sigue necesitando para su contrato con generación (rellano del punto de inicio) | — |
 | construccion/obras | Fuerte | Ejecuta los tramos | Modo de validación: aplica directamente (ciclo 7 del mapa de sistemas) |
 | ecologia/vegetacion | Débil | Densidad de vegetación; plantas retiradas; efecto del sendero sobre las plantas | Provisional: densidad 0, leña por planta en `data/` y sin efecto del sendero |
 | produccion/recursos-y-materiales | Débil | Madera de las pasarelas | Provisional: ID `madera` |
@@ -453,7 +455,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 | `factor_superficie_sustrato` (grava / arena / limo / arcilla / roca) | 0,9 / 0,7 / 0,9 / 0,85 / 0,8 | 0,3–1 | — | El campo a través es impracticable | F1 |
 | `pendiente_max_transitable_grados` | 30 | 20–45 | Se suben acantilados | Las laderas son muros | F1, regla 8 |
 | `exceso_barro_mm` | 2 | 0,5–20 | Nunca hay barro | Barro casi siempre | F1, hidrología F2 |
-| `dias_secado_barro` | 2 | 1–10 | El barro dura semanas | El barro no se nota | F1 |
+| `dias_secado_barro` (días de juego, sin escalar) | 2 | 1–10 | El barro dura semanas | El barro no se nota | F1 |
 | `factor_barro` | 0,6 | 0,2–1 | La lluvia no se nota | La lluvia paraliza la colonia | F1 |
 | `profundidad_vadeable_max_m` | 0,5 | 0,2–1 | Se cruza cualquier río | El arroyo es una barrera | Reglas 8 y 9 |
 | `factor_vado` | 0,4 | 0,1–0,8 | Vadear es gratis | — | F1 |
@@ -479,7 +481,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 | `horas_pasarela_m` | 4 | 1–20 | — | — | F5 |
 | `horas_pilares_m2` | 1 | 0,2–10 | Solo pasarelas bajas | La altura sale gratis | F5 |
 | `factor_infiltracion_camino` (sendero / tierra) | 0,7 / 0,5 | 0–1 | Los caminos no afectan al agua | Escorrentía exagerada | Regla 10, hidrología F2 |
-| `decaimiento_uso_dia` | 0,05 | 0,01–0,5 | Senderos efímeros | Senderos eternos | F4 |
+| `decaimiento_uso_dia` (por día de juego, sin escalar) | 0,05 | 0,01–0,5 | Senderos efímeros | Senderos eternos | F4 |
 | `umbral_sendero` / `umbral_borrado_sendero` | 100 / 40 | 10–1000; el segundo menor | No salen senderos | Senderos por todas partes | F4 |
 
 ## Requisitos visuales y sonoros
@@ -566,12 +568,12 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 
 ## Preguntas abiertas
 
-- [PREGUNTA] Reloj de `decaimiento_uso_dia` y de `dias_secado_barro` (F4 y barro; `partida/tiempo`, regla 4): ¿van por día de juego o por día natural × `factor_calendario`? Con 15 días por estación y 0,05 por día de juego, un sendero tiene una constante de tiempo de 20 días de juego (80 min reales a velocidad 1 y 1,6 min a 50x). El barro depende de la lluvia, así que se decide junto con la pregunta abierta 3 de `agua/hidrologia`. **Aplazada por el usuario de forma explícita (2026-11-25, tras la novena revisión)** hasta que se decida la pregunta 3 de `agua/hidrologia`; no bloquea la aprobación de caminos. Mientras tanto, F4, el barro y sus criterios (CA-24 a CA-27b, CA-34) se expresan en "días" del reloj que se elija: sus cifras no cambian, solo cuánto dura un día.
+- **Reloj de `decaimiento_uso_dia` y de `dias_secado_barro`** (F4 y barro; `partida/tiempo`, regla 4): cerrada por decisión del usuario (2026-11-25): la franja de barro de `agua/hidrologia` (su pregunta 3) se cuenta en días de juego, y caminos hace lo mismo: los dos parámetros van por día de juego, sin `factor_calendario`. Aplicado en F4 (reloj), en el barro de un sitio, en Parámetros y en CA-24 y CA-34 (y la nota de los días en `pruebas.md`). Ya no es pregunta abierta.
 - [PREGUNTA] Desgaste sobre campos de cultivo (Casos límite): se decide con `produccion/zonas`. **Aplazada por el usuario (2026-11-22)** a la especificación de zonas; no bloquea la aprobación de caminos.
 - [PREGUNTA] Límites de las uniones (regla 1): ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho. El usuario pide decidirlos cuando corresponda, junto con un sistema de validación extenso de uniones (2026-11-22). **Aplazada por el usuario de forma explícita (2026-11-23):** los límites se fijarán al desarrollar la herramienta de caminos, probando hasta dónde se puede llegar; no bloquea la aprobación de caminos. Afecta a la regla 1, a los nodos de unión borrados y reunidos y a los criterios de uniones, que esperan a esa decisión.
 - Islas (regla 8): resueltas el 2026-11-25 y, en la séptima revisión, con el criterio de tierra firme (la zona conectada más grande; empate, menor índice). En la octava (2026-11-25), el usuario decidió también la isla del agua sin tramo Cortado, el destino inalcanzable (desde tierra firme), la posición de los pilares y el nombre "orilla seca" para los extremos de pasarela. Ya no son pregunta abierta.
 - **Regla 12 frente a terraformación** (quinta revisión de terraformación, 2026-11-25): cerrada por decisión del usuario (2026-11-25, tras la novena revisión): (a) la exención de solape se aplica también al encargo de la obra nueva de un tramo En reemplazo; (b) «respetar caminos» protege el terreno bajo el tablero de una pasarela. Aplicado en las reglas 9 y 12 y en CA-50c, CA-50d y CA-66b. Ya no es pregunta abierta.
-- **Isla sin causa en su paso** (regla 8; novena revisión): cerrada por decisión del usuario (2026-11-25, tras la novena revisión): si algún sitio de su borde es intransitable por el agua, se trata como isla del agua (vista al sitio inundado más cercano, una vez por estación); si no, aviso de isla con la vista en la propia isla, una vez mientras exista. Aplicado en las reglas 8 y 16 y en CA-53x y CA-53y. Ya no es pregunta abierta.
+- **Isla sin causa en su paso** (regla 8; novena revisión): cerrada por decisión del usuario (2026-11-25, tras la novena revisión): si algún sitio de su borde es intransitable por el agua, se trata como isla del agua (vista al sitio intransitable por el agua más cercano, una vez por estación); si no, aviso de isla con la vista en la propia isla, una vez mientras exista. Aplicado en las reglas 8 y 16 y en CA-53x y CA-53y. Ya no es pregunta abierta.
 - **Preguntas A-D del criterio sin marcas ni avisos predictivos** (sesión caminos-cri, 2026-11-25): cerradas por decisión del usuario (2026-11-25). A: la señal de Cortado en el mundo se mantiene, como aviso del estado actual (requisitos visuales). B: al trazar un vado o una pasarela con el agua por encima de su umbral, el plano solo muestra la profundidad actual como dato, sin aviso (regla 9, casos límite). C: las marcas "en cola" y "confirmado, sin empezar" se ven mientras la obra existe (requisitos visuales). D: el aviso de que una obra ajena borrará una pasarela y su madera se mantiene, porque es el efecto seguro del plan del jugador (regla 9). Ya no son preguntas abiertas.
 - **Orilla seca y agua del momento** (principio del usuario, 2026-11-25: el juego valida la física, no el estado del agua): los extremos de una pasarela se validan solo por la orografía; con agua donde hay que trabajar, la obra espera bajo agua (reglas 6 y 9). Deja sin efecto la decisión C-D3 (b) del 2026-11-23. El agua que corre bajo el tablero no para una pasarela; solo la para un extremo bajo agua (decisión del usuario, 2026-11-25). Ya no es pregunta abierta.
 - **Qué isla del agua es «la misma»** (regla 8; novena revisión): cerrada por decisión del usuario (2026-11-25, tras la novena revisión): una isla del agua nueva no se avisa si comparte algún sitio con una isla del agua ya avisada esa estación. Aplicado en las reglas 8 y 16, en Cadencias y en CA-53s y CA-53z. Ya no es pregunta abierta.
