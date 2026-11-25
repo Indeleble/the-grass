@@ -59,7 +59,7 @@ Momento de referencia: la primera vez que el jugador traza un canal siguiendo el
 
 Se aplican en este orden.
 
-1. **Entrada.** Semilla de texto, tamaño del mapa (`tamano_mapa_m`, 4 km de lado en el MVP) y los datos activos, incluidos los mods. La semilla se usa tal cual, quitando solo los espacios en blanco del principio y del final: cualquier otra diferencia, mayúsculas incluidas, da otra semilla. Con la misma semilla, el mismo tamaño y los mismos datos, el valle es idéntico (CLAUDE.md: simulación determinista).
+1. **Entrada.** Semilla de texto, tamaño del mapa (`tamano_mapa_m`, 4 km de lado en el MVP) y los datos activos, incluidos los mods. La semilla se normaliza a Unicode NFC y se le quitan los espacios en blanco del principio y del final (elección del usuario, 2026-11-25): cualquier otra diferencia, mayúsculas incluidas, da otra semilla. Con la misma semilla, el mismo tamaño y los mismos datos, el valle es idéntico (CLAUDE.md: simulación determinista).
 2. **Esqueleto: el río (D37).** Lo primero que se traza es el cauce:
    - entra por un punto de un borde y sale por un punto del borde opuesto, los dos a `distancia_esquina_rio_min_m` o más de las esquinas;
    - pasa a `distancia_cauce_centro_max_m` o menos del centro del mapa (con 0, pasa por el centro);
@@ -67,11 +67,12 @@ Se aplican en este orden.
    - su longitud no pasa de `sinuosidad_max` veces la distancia en línea recta entre la entrada y la salida;
    - tiene un ancho constante `ancho_cauce_m` y su fondo queda `profundidad_cauce_m` por debajo del lecho seco que lo rodea;
    - se talla imponiendo el descenso continuo aguas abajo (F2) desde la salida, que es la cota más baja del cauce;
+   - el cauce, el lecho y cada rambla exponen su eje como polilínea ordenada de aguas arriba abajo; las distancias y los pares consecutivos se miden sobre ella (elección del usuario, 2026-11-25);
    - a lo largo del cauce, el lecho seco que lo rodea es llano: en cada orilla, hasta `separacion_nodos_min_m` (de `logistica/caminos`), la pendiente no pasa de `pendiente_orilla_cruce_max_grados`.
 3. **Esqueleto: la zona de juego (D39).** Antes de generar el resto del relieve, el generador fija la zona de inicio:
-   - **Terrazas.** Las terrazas fluviales se miden sobre el cauce local y siguen su pendiente: la terraza k (de 1 a `niveles_terraza`) está a `altura_llanura_sobre_cauce_m` + k × `altura_escalon_terraza_m` sobre el punto del cauce más cercano. Cada una tiene un ancho `ancho_terraza_m` y su superficie no pasa de `pendiente_terraza_max_grados`. Entre dos niveles hay un escarpe con una pendiente entre `pendiente_escarpe_min_grados` y `pendiente_natural_max_grados`.
-   - **Punto de inicio.** Es el punto de la primera terraza más cercano al centro del mapa en el que cabe entero el rellano con su franja de fundido (`radio_inicio_llano_m` + `ancho_fundido_remate_m` sin salir de la terraza). Está por encima de la llanura de inundación: el campamento no se inunda en una crecida normal, aunque los campos de la llanura sí pueden (D12; elección del usuario, 2026-11-21).
-   - **Rellano.** Se allana un rellano de radio `radio_inicio_llano_m`, con una pendiente entre `pendiente_drenaje_min_grados` (para que no encharque) y `pendiente_inicio_max_grados`, y con su punto más bajo a `altura_terraza_inicio_min_m` o más sobre el cauce (F3).
+   - **Terrazas.** Las terrazas fluviales se miden sobre el cauce local y siguen su pendiente: la terraza k (de 1 a `niveles_terraza`) está a `altura_llanura_sobre_cauce_m` + k × `altura_escalon_terraza_m` sobre el punto del cauce más cercano. Cada una tiene un ancho `ancho_terraza_m`. Su altura exacta se fija en el borde superior de su escarpe, dentro de la zona del rellano (elección del usuario, 2026-11-25). El resto de su superficie tiene una caída transversal hacia el escarpe entre `pendiente_drenaje_min_grados` y `pendiente_terraza_max_grados` (elección del usuario, 2026-11-25); así drena sin invertir el escarpe. La referencia de altura es el cauce más cercano (elección del usuario, 2026-11-25), con el escalón que puede aparecer entre meandros señalado en la revisión del 2026-11-25. Entre dos niveles hay un escarpe con una pendiente entre `pendiente_escarpe_min_grados` y `pendiente_natural_max_grados`.
+   - **Punto de inicio.** Es el punto de la primera terraza más cercano al centro del mapa en el que cabe entero el rellano con su franja de fundido (`radio_inicio_llano_m` + `ancho_fundido_remate_m` sin salir de la terraza). Solo se buscan puntos en la orilla exterior de una curva del cauce, donde el escarpe llega al lecho (elección del usuario, 2026-11-25). Está por encima de la llanura de inundación: el campamento no se inunda en una crecida normal, aunque los campos de la llanura sí pueden (D12; elección del usuario, 2026-11-21). [PREGUNTA] Cómo se detecta una curva exterior en la rejilla: lo fija el ADR.
+   - **Rellano.** Se allana un rellano de radio `radio_inicio_llano_m`, con una pendiente entre `pendiente_drenaje_min_grados` (para que no encharque) y `pendiente_inicio_max_grados`, y con su punto más bajo a `altura_terraza_inicio_min_m` o más sobre el cauce (F3). Son piezas el rellano y su franja de fundido; el resto de la terraza 1 sí se corrige en el remate (elección del usuario, 2026-11-25).
    - **Charca inicial.** Se talla en la llanura, al pie de la primera terraza y a `distancia_charca_inicio_max_m` o menos del punto de inicio, el meandro de la charca: una depresión curva cuyo fondo queda `profundidad_charca_m` por debajo del fondo del cauce, unida al cauce por una conexión del mismo ancho y fondo que el cauce. Como el fondo de la charca está por debajo del cauce, el agua del río la llena con cualquier caudal que entre (D37: el arroyo y la charca existen al empezar). Es el único meandro conectado; los demás son abandonados (regla 4).
    - **Afloramiento de inicio.** Se coloca en la ladera más cercana al punto de inicio, en cualquier orilla, un afloramiento de roca con un volumen de `volumen_afloramiento_inicio_min_m3` o más, a `distancia_afloramiento_inicio_max_m` o menos del punto de inicio.
    - **Accesos.** Como toda la tierra natural queda por debajo de `pendiente_natural_max_grados`, y ese valor no pasa de `pendiente_max_transitable_grados` (F4), desde el rellano se llega a pie al cauce, a la charca y al pie del afloramiento sin cruzar roca: el rellano nunca es una isla (`logistica/caminos`, regla 8).
@@ -86,9 +87,9 @@ Se aplican en este orden.
    - los demás afloramientos de roca en laderas y colinas, a razón de `afloramientos_por_km2`, de donde se pica la piedra (elección del usuario, 2026-11-21).
 
    Un **afloramiento** es un relieve de roca que sobresale del terreno de alrededor. Su volumen es la roca que hay por encima de la superficie que tendría el terreno sin él, entre `volumen_afloramiento_min_m3` y `volumen_afloramiento_max_m3` (el de inicio, al menos `volumen_afloramiento_inicio_min_m3`). Es finito: picarlo lo rebaja hasta el terreno de alrededor, y cuando se agota desaparece (pilar 3; decisión del usuario, 2026-11-23).
-5. **Remate** (decisión del usuario, 2026-11-23). Corrige el terreno de fuera de las piezas en este orden fijo:
+5. **Remate** (decisión del usuario, 2026-11-23). Corrige el terreno de fuera de las piezas en este orden fijo. Las salidas del drenaje son el cauce, la charca y los meandros (elección del usuario, 2026-11-25):
    1. **Fundido:** el relieve se une a cada pieza en una franja de `ancho_fundido_remate_m` alrededor de ella. El fundido allana solo las formas grandes y conserva el detalle fino del ruido, para que la corrección no se lea como una mancha lisa. No supera `pendiente_natural_max_grados`.
-   2. **Drenaje:** toda depresión sin salida que no sea un meandro abandonado ni la charca se rellena hasta su punto de desagüe, con `pendiente_drenaje_min_grados` hacia él. Así la llanura, las terrazas y las laderas drenan al cauce, y hidrología no encuentra charcas que nadie ha previsto. Solo sube el terreno.
+   2. **Drenaje:** toda depresión sin salida que no sea un meandro abandonado ni la charca se rellena hasta su punto de desagüe, con `pendiente_drenaje_min_grados` hacia él, punto a punto: cada celda tiene un vecino más bajo con esa pendiente (elección del usuario, 2026-11-25). Así la llanura, las terrazas y las laderas drenan al cauce, y hidrología no encuentra charcas que nadie ha previsto. Solo sube el terreno.
    3. **Pendientes:** toda superficie de tierra que supere `pendiente_natural_max_grados` pasa a ser roca (se marca para la regla 6), sin cambiar su altura.
 
    El remate nunca toca las celdas de las piezas, y ninguna corrección deshace una anterior: el fundido no crea depresiones que el drenaje no recoja, y el drenaje y el marcado de roca no cambian la pendiente de las piezas. Termina siempre y es determinista. Guarda un registro de correcciones (tipo, zona y celdas tocadas) que se puede consultar.
@@ -116,8 +117,9 @@ Se aplican en este orden.
 
    Es el mapa que usan terraformación (conexiones), caminos (tierra firme y aviso de dique) e hidrología. El agua que hay cada día la da hidrología, no este mapa.
 8. **Vegetación inicial.** Cada planta tiene especie, posición y edad (dentro del rango de edades de su especie). Solo se usan especies que `ecologia/vegetacion` considere viables en ese sitio (D24, D38), con el contrato provisional de Dependencias.
-   - **De arranque:** dentro de `radio_vegetacion_arranque_m` del punto de inicio o de la charca inicial, solo como ayuda de inicio (B: world-generation, "Punto de inicio garantizado"). Se colocan plantas hasta que la madera que dan sume `madera_arranque_min_m3`, sin pasar de `plantas_arranque_max` ni de `densidad_arranque_max_por_ha` en la zona de arranque (D10: sigue pareciendo casi un erial). La madera de cada planta la da la lista de especies (decisión del usuario, 2026-11-23).
-   - **Dispersa:** arbustos xerófilos muy escasos en el resto del mapa, con una densidad de `xerofilas_dispersas_por_ha` medida sobre la superficie donde hay alguna especie viable (lore 5.2; elección del usuario, 2026-11-21). El valle sigue siendo casi un erial (D10).
+   - **De arranque:** dentro de la unión de los dos discos de radio `radio_vegetacion_arranque_m`, centrados en el punto de inicio y en la charca inicial (elección del usuario, 2026-11-25), solo como ayuda de inicio (B: world-generation, "Punto de inicio garantizado"). Se colocan plantas hasta que la madera que dan sume `madera_arranque_min_m3`, sin pasar de `plantas_arranque_max` ni de `densidad_arranque_max_por_ha` en la zona de arranque (D10: sigue pareciendo casi un erial). La madera de cada planta la da la lista de especies (decisión del usuario, 2026-11-23). Solo cuenta la madera: la leña no cuenta (elección del usuario, 2026-11-25). Las reservas iniciales quedan fuera del MVP (elección del usuario, 2026-11-25).
+   - **Dispersa:** arbustos xerófilos muy escasos en el resto del mapa, con una densidad de `xerofilas_dispersas_por_ha` medida sobre la superficie donde hay alguna especie viable (lore 5.2; elección del usuario, 2026-11-21). El valle sigue siendo casi un erial (D10). Las xerófilas no dan madera ni se talan en el MVP; su uso queda para una fase posterior (elección del usuario, 2026-11-25).
+   - **Ribera:** franja escasa de especies de ribera de clima seco a lo largo del cauce y de la charca, con los parámetros `ancho_ribera_m` y `densidad_ribera_por_ha` (elección del usuario, 2026-11-25; valores 6 m y 10 plantas/ha). Su viabilidad se mide solo contra el agua permanente (cauce y charca), nunca contra ramblas ni meandros (D24, D10). Va en la lista de especies de arranque.
 9. **Asentamiento del agua.** El generador entrega a `agua/hidrologia` el terreno, la columna de estratos, el mapa estático del agua y el punto de inicio. Hidrología lo simula hasta que el agua se estabiliza o hasta `dias_max_asentamiento`, y la partida empieza con el agua como esté (`agua/hidrologia`, regla 16 y casos límite; decisión del usuario, 2026-11-23). El jugador no ve esa fase (D37). Cuánta agua entra por el borde lo define hidrología.
 10. **Fuera del MVP:** ruinas (D20), yacimientos metálicos (D21) y tamaños de 4 a 8 km (D19). El generador deja previsto dónde se añadirán: nuevas fases que no cambian el resultado de las anteriores con la misma semilla.
 
@@ -161,6 +163,9 @@ El generador no envía comandos: crea el estado inicial antes de que la partida 
 | Mapa estático del agua y puntos de entrada y salida (regla 7) | Celda | No | Nadie |
 | Afloramientos (identificador, celdas, volumen) | Afloramiento | Sí (al picarlos) | Recolección |
 | Plantas (especie, posición, edad) | Planta | Sí | Vegetación |
+| Identificador estable por planta y por afloramiento (elección del usuario, 2026-11-25) | Planta, afloramiento | No | Nadie |
+| Línea central ordenada del cauce, lecho y ramblas (polilínea; elección del usuario, 2026-11-25) | Cuerpo de agua o rambla | No | Nadie |
+| Aviso de zona modificada, para reconstruir solo el trozo afectado (elección del usuario, 2026-11-25) | Zona | Sí | Terraformación |
 | Punto de inicio y rellano | Valle | No | Nadie |
 | Registro de correcciones del remate | Valle | No | Nadie |
 | Semilla, tamaño y estado de la generación | Valle | No | Nadie |
@@ -184,7 +189,7 @@ La fórmula pendiente_grados se define como:
 
 **Rango de salida:** de 0 a menos de 90°. d_ab nunca es 0, porque los puntos son distintos.
 **Ejemplo:** 0,5 m de desnivel en 10 m dan 2,9°.
-**Uso:** "la pendiente de una zona" es siempre la mayor F1 entre puntos vecinos de esa zona, nunca una media.
+**Uso:** "la pendiente de una zona" es siempre la mayor F1 entre puntos vecinos de esa zona, nunca una media. Para un mínimo (drenaje, escarpe, rellano), la comprobación es punto a punto: cada celda tiene un vecino más bajo con F1 ≥ el mínimo (elección del usuario, 2026-11-25).
 
 ### F2. Descenso continuo de un cauce (reglas 2 y 4)
 
@@ -224,7 +229,7 @@ La condición inicio_seco se define como:
 
 ### F4. Restricciones entre parámetros (validación de datos)
 
-La validación al arrancar el juego comprueba cada parámetro dentro de su rango seguro y estas restricciones. Si alguna falla, el juego no arranca con esos datos y el mensaje nombra la restricción y los parámetros con sus valores. En cada una, la igualdad se acepta.
+La validación al arrancar el juego comprueba cada parámetro dentro de su rango seguro y estas restricciones. Si alguna falla, el juego no arranca con esos datos y el mensaje nombra la restricción y los parámetros con sus valores. En cada una, la igualdad se acepta, salvo en V6, donde un talud apoyado justo en su límite no se considera seguro (elección del usuario, 2026-11-25).
 
 Valores derivados que usan:
 - `ancho_escarpe = altura_escalon_terraza_m / tan(pendiente_escarpe_min_grados)`: el escarpe más ancho posible.
@@ -239,7 +244,7 @@ Valores derivados que usan:
 | V5 | `tamano_mapa_m` / 2 ≥ `distancia_cauce_centro_max_m` + `ancho_lecho_seco_m` / 2 + `ancho_llanura_aluvial_m` + `niveles_terraza` × (`ancho_escarpe` + `ancho_terraza_m`) + `ancho_ladera_min_m` | El valle cabe en el mapa por los dos lados |
 | V6 | `pendiente_escarpe_min_grados` ≤ `pendiente_natural_max_grados` < el menor `angulo_talud_max_grados` de los sustratos de tierra (`mundo/terraformacion`) | Un talud de tierra puede apoyarse en cualquier pendiente natural |
 | V7 | `pendiente_natural_max_grados` ≤ `pendiente_max_transitable_grados` (`logistica/caminos`) | Toda la tierra natural es transitable: el rellano nunca es una isla |
-| V8 | `pendiente_drenaje_min_grados` < `pendiente_inicio_max_grados` y `pendiente_drenaje_min_grados` < `pendiente_terraza_max_grados` | El rellano y las terrazas drenan sin dejar de ser llanos |
+| V8 | `pendiente_drenaje_min_grados` ≤ `pendiente_inicio_max_grados` y `pendiente_drenaje_min_grados` ≤ `pendiente_terraza_max_grados` (elección del usuario, 2026-11-25) | El rellano y las terrazas drenan sin dejar de ser llanos |
 | V9 | `distancia_charca_inicio_max_m` ≥ `radio_inicio_llano_m` + `ancho_fundido_remate_m` + `ancho_escarpe` | La charca cabe al pie de la primera terraza |
 | V10 | `distancia_afloramiento_inicio_max_m` ≥ `niveles_terraza` × (`ancho_terraza_m` + `ancho_escarpe`) | La ladera más cercana está al alcance |
 | V11 | `ancho_cauce_m` + 2 × `separacion_nodos_min_m` ≤ `luz_pasarela_max_m`, y lo mismo con `ancho_rambla_max_m` (`logistica/caminos`) | El cauce y cualquier rambla se cruzan con una pasarela en tierra firme |
@@ -249,6 +254,8 @@ Valores derivados que usan:
 | V15 | `plantas_arranque_max` ≤ `densidad_arranque_max_por_ha` × π × `radio_vegetacion_arranque_m`² / 10 000 | La ayuda de inicio no parece un bosque (D10) |
 | V16 | Con las especies de arranque viables en la zona de arranque (limo de terraza y arcilla de la charca, a la distancia del cauce que da `w_inicio`), `plantas_arranque_max` × la mayor madera por planta ≥ `madera_arranque_min_m3` | El objetivo de madera de arranque es alcanzable |
 | V17 | `volumen_afloramiento_min_m3` ≤ `volumen_afloramiento_inicio_min_m3` ≤ `volumen_afloramiento_max_m3` | El afloramiento de inicio es un afloramiento posible |
+| V18 | La cota mínima de salida, max(`profundidad_charca_m`, `profundidad_meandro_m` − `altura_llanura_sobre_cauce_m`), más el desnivel de V4, cabe en `altura_max_m` | Ninguna cota junto a la salida queda bajo 0 (elección del usuario, 2026-11-25) |
+| V19 | 2 × `profundidad_cauce_m` / tan(`pendiente_natural_max_grados`) ≤ `ancho_cauce_m` | Las paredes del cauce caben dentro de su ancho (elección del usuario, 2026-11-25) |
 
 **Ejemplo con los valores propuestos:** `ancho_escarpe` = 4 / tan 12° = 18,8 m; `w_inicio` = 60 + 250 + 18,8 + 60 + 30 = 418,8 m. V1: max(418,8; 400 + 60 − 418,8 = 41,2) = 418,8 ≤ 600. V4: 0,0005 × 1,5 × 1,414 × 4000 + 1 + 2 × 4 = 13,2 ≤ 150. V5: 400 + 60 + 250 + 2 × 268,8 + 200 = 1447,6 ≤ 2000. V6: 12 ≤ 20 < 25. V11: 3 + 4 = 7 y 8 + 4 = 12, ≤ 15. Todas se cumplen.
 **Ejemplo rechazado:** `distancia_inicio_centro_max_m` = 400 incumple V1 (418,8 > 400).
@@ -258,7 +265,7 @@ Las demás distancias de las reglas 2 y 3 son límites directos, sin fórmula: s
 ## Casos límite
 
 - **Si la semilla llega vacía:** no puede pasar. `partida/inicio-y-fin` propone una semilla aleatoria visible, que el jugador puede cambiar, así que el generador siempre recibe un texto. Se usa tal cual, quitando solo los espacios en blanco del principio y del final (regla 1).
-- **Si dos puntos candidatos a inicio están igual de cerca del centro:** gana el de menor distancia al cuadrado medida en celdas; si empatan, el de menor fila y, después, el de menor columna. Con el río por el centro el empate es frecuente, y así siempre se resuelve igual.
+- **Si dos puntos candidatos a inicio están igual de cerca del centro:** gana el de menor distancia exacta en metros al centro; si empatan, el de menor fila y, después, el de menor columna, contadas desde la esquina fija de la rejilla (elección del usuario, 2026-11-25). Así siempre se resuelve igual.
 - **Si una rambla iba a cruzar el rellano de inicio:** se desvía al generarla (regla 4) para pasar a `distancia_rambla_rellano_min_m` o más, porque una crecida repentina lo inundaría. Desviada, sigue cumpliendo F2.
 - **Si el ruido del relieve rompe una garantía:** no puede, porque nunca toca las piezas (regla 4). Lo que deja fuera de ellas (bordes bruscos, hondonadas, laderas demasiado empinadas) lo corrige el remate (regla 5). Nunca se reintenta ni se devuelve un error.
 - **Si los parámetros de `data/` son incompatibles entre sí:** el error salta al validar los datos al arrancar el juego, nunca al generar (F4). Protege también frente a un mod mal hecho.
@@ -282,7 +289,7 @@ Las demás distancias de las reglas 2 y 3 son límites directos, sin fórmula: s
 | mundo/terraformacion (borrador) | Débil (parámetros compartidos) | `espesor_capa_m`, `angulo_talud_max_grados` | — |
 | logistica/caminos (borrador) | Débil (parámetros compartidos) | `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados`, `pendiente_max_grados` | — |
 | produccion/recursos-y-materiales | Débil | Unidad de la madera (m³) y si la leña de las plantas es madera | La madera por planta va en m³ en la lista de especies |
-| partida/inicio-y-fin | Débil | Semilla y tamaño | Para validar, la semilla se pasa directamente (por ejemplo, desde SimCli) |
+| partida/inicio-y-fin (sin especificación) | Débil en el MVP | Semilla y tamaño | Las reservas iniciales (combustible, comida y madera) quedan fuera del MVP y se configurarán después (elección del usuario, 2026-11-25). Para validar, la semilla se pasa directamente (por ejemplo, desde SimCli) |
 
 **Dependen de generación:** agua/hidrologia, mundo/suelo, ecologia/vegetacion, mundo/terraformacion, logistica/caminos, produccion/zonas, construccion/obras, produccion/recoleccion, partida/inicio-y-fin, interfaz/camara-y-controles (límites del mapa) y, en el futuro, progresion/ruinas. Hidrología, terraformación, caminos y cámara y controles ya tienen especificación y nombran a generación en sus dependencias; los demás tendrán que nombrarla cuando la tengan.
 
@@ -317,9 +324,12 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `ancho_ladera_min_m` | 200 | 100–600 | El valle no cabe (V5) | Mesetas pegadas a las terrazas | Regla 4, V5 |
 | `meandros_abandonados` (además del de la charca) | 2 | 0–5 | Llanura llena de charcas | Llanura sin depresiones que encharcar | Regla 4 |
 | `profundidad_meandro_m` | 1,5 | 0,5–3 | Hoyos en la llanura | No se leen | Regla 4 |
+| `radio_meandro_m` (elección del usuario, 2026-11-25) | 45 | 30–60 | Meandros que ocupan la llanura | Meandros que no se leen | Regla 4 |
+| `ancho_meandro_m` (elección del usuario, 2026-11-25) | 6 | [PREGUNTA: rango] | Meandros anchos y confusos con el cauce | Meandros que no se leen | Regla 4 |
 | `profundidad_charca_m` | 1 | 0,3–3 | Charca honda difícil de bordear | Se seca en el primer verano | Regla 3, hidrología |
 | `ramblas_laterales` | 6 | 2–12 | Laderas troceadas, poco llano | Escorrentía concentrada en el río | Regla 4, hidrología |
 | `ancho_rambla_max_m` | 8 | 2–11 | No se cruza con una pasarela (V11) | No se leen | Regla 4, V11, caminos |
+| `profundidad_rambla_m` (elección del usuario, 2026-11-25) | 1 | [PREGUNTA: rango] | Barranco | Surco sin lectura | Regla 4 |
 | `pendiente_rambla_min` | 0,002 | 0,001–0,02 | Ramblas rectas | Ramblas que encharcan | F2, regla 4 |
 | `distancia_rambla_rellano_min_m` | 30 | 10–100 | Desvíos largos | Crecida repentina junto al campamento | Regla 4 |
 | `distancia_charca_inicio_max_m` | 500 | 150–1000 | Agua lejos del campamento | Todos los inicios se parecen (V9) | Regla 3, V9 |
@@ -337,6 +347,8 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `densidad_arranque_max_por_ha` | 15 | 5–40 | Bosque junto al inicio (D10) | Se diluye la ayuda | Regla 8, V15 |
 | `radio_vegetacion_arranque_m` | 150 | 50–400 | Se diluye la ayuda | Mancha artificial | Regla 8, V15 |
 | `xerofilas_dispersas_por_ha` | 2 | 0–10 | Deja de ser un erial | Paisaje muerto, contra lore 5.3 | Regla 8 |
+| `ancho_ribera_m` (elección del usuario, 2026-11-25) | 6 | [PREGUNTA: rango] | La ribera tapa el cauce | Orillas peladas (§1, §5) | Regla 8 |
+| `densidad_ribera_por_ha` (elección del usuario, 2026-11-25) | 10 | [PREGUNTA: rango] | Bosque en la orilla (D10) | Orillas sin vida (§1, §5) | Regla 8 |
 | `distancia_lectura_hilo_m` (render) | 800 | 400–1500 | Coste de render del agua a distancia | El hilo deja de verse pronto | Requisitos visuales |
 
 Se usan sin duplicarlos: `espesor_capa_m` y `angulo_talud_max_grados` (`mundo/terraformacion`); `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (`logistica/caminos`); `dias_max_asentamiento` (`agua/hidrologia`).
@@ -356,7 +368,7 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
   | Arcilla con agua (charca) | — | lámina de agua (de `agua/hidrologia`) |
   | Roca (mesetas, afloramientos) | gris | facetas y pendiente fuerte |
 
-- **El hilo de agua dentro del lecho** es el contraste central (lore 5.3). Se garantiza que se lee hasta `distancia_lectura_hilo_m` de cámara. Más lejos, el cauce se lee por el lecho de grava, que tiene `ancho_lecho_seco_m` (decisión del usuario, 2026-11-23).
+- **El hilo de agua dentro del lecho** es el contraste central (lore 5.3). La garantía de lectura a distancia pasa a hidrología y render (elección del usuario, 2026-11-25); generación entrega la línea central del cauce. Más lejos, el cauce se lee por el lecho de grava, que tiene `ancho_lecho_seco_m` (decisión del usuario, 2026-11-23).
 - **Las terrazas** se leen como escalones: superficie casi llana (hasta `pendiente_terraza_max_grados`) y escarpe de `pendiente_escarpe_min_grados` o más, con el quiebro de pendiente en el borde. **Las ramblas**, como surcos de grava que bajan al lecho.
 - **El remate** no se lee como una mancha lisa ni como un corte: el fundido conserva el detalle fino del relieve (regla 5).
 - **Vegetación inicial:** una mancha verde escasa junto al inicio y la charca, y arbustos sueltos en el resto. Tiene que parecer casi un erial (D10).
@@ -396,7 +408,7 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
 - **Del spike conjunto R-01, R-04 y R-06:**
   - resolución de celda y rejilla compartida con el agua (fija V14);
   - resolución vertical de la altura: el paso mínimo representable tiene que ser bastante menor que `pendiente_cauce_min` × celda, o F2 se formula por tramos de longitud mínima;
-  - tiempo de generación real en 4 km. Objetivo del usuario (2026-11-21): **hasta 60 s**, incluido el asentamiento del agua, medido como benchmark por fases (generación, remate, asentamiento) en el equipo de referencia;
+  - tiempo de generación real en 4 km. Objetivo del usuario (2026-11-21): **hasta 60 s**, medidos por fases (generación, remate, asentamiento del agua y construcción de la vista) en un equipo de referencia que fija el ADR (elección del usuario, 2026-11-25); el objetivo de carga de partida va en un ADR aparte;
   - hipótesis a medir: la infiltración en la grava del cauce podría comerse el caudal de verano;
   - doble precisión por encima de unos 8 km.
 - **Técnica del esqueleto (spike R-01):** cómo se talla el cauce con descenso impuesto, cómo se enmascara el ruido en las piezas, cómo se hacen el fundido con detalle fino y el drenaje. Referencia: mapgen4 y los ríos de Red Blob Games (paquete, R-01).
@@ -414,4 +426,14 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
 
 ## Preguntas abiertas
 
-Ninguna. Decisiones de la revisión del 2026-11-23: remate explícito y acotado (D1), llanura medida por lado (D2), pendiente natural por debajo del talud de tierra (D3), afloramientos finitos (D4), hilo legible hasta `distancia_lectura_hilo_m` (D5), objetivo de madera de arranque (D6), charca tallada por debajo del cauce y salida por las celdas del cauce (D7), y agua como esté si no se estabiliza (D8). La unidad de la madera queda para `produccion/recursos-y-materiales`, y no impide implementar con la madera por planta en m³.
+Decididas en la revisión del 2026-11-25 (el usuario): inicio en la orilla exterior de una curva; ribera a cargo del generador (6 m y 10 plantas/ha); terrazas con caída hacia el cauce y altura en el borde del escarpe, referida al cauce más cercano; V6 con «<» y V8 con «≤»; salidas del drenaje en cauce, charca y meandros; cota mínima de salida (V18); paredes del cauce (V19); pendientes mínimas punto a punto; pieza = rellano con su fundido; solo madera, la leña no cuenta; semilla en NFC; zona de arranque = unión de dos discos; xerófilas fuera del MVP; densidad esperada ±20 % con recuento ≥ 100; contrato de datos de la vista completo; 60 s por fases con la vista; eje como polilínea; desempate en metros y luego fila y columna; meandros y ramblas con los valores propuestos; reservas iniciales fuera del MVP; hilo de agua a hidrología y render.
+
+Abiertas (todas [PREGUNTA]):
+- Cómo se detecta una curva exterior en la rejilla. Lo fija el ADR.
+- Rango seguro de `ancho_ribera_m`, `densidad_ribera_por_ha`, `ancho_meandro_m` y `profundidad_rambla_m`.
+- Escalones de la altura de la terraza entre meandros: el usuario acepta la referencia del cauce más cercano con este riesgo. Medir con SimCli.
+- Madera de arranque: 6 m³ se mantienen sin leña, y la pasarela y el muro gastan casi todo. Las reservas iniciales llegarán después; revisar cuando se decidan. (economía)
+- Propagar con `/propagate-design-change`: hidrología (la garantía de lectura del hilo a distancia) y terraformación (el sobrecoste por profundidad se mide desde la base del afloramiento).
+- Pruebas: CA-05c y CA-05d con la referencia de altura y la caída transversal; el criterio de pendiente mínima de CA-05d; y los criterios de madera de arranque (CA-11c) por adaptar a la regla de solo madera.
+
+Decisiones de la revisión del 2026-11-23: remate explícito y acotado (D1), llanura medida por lado (D2), pendiente natural por debajo del talud de tierra (D3), afloramientos finitos (D4), hilo legible hasta `distancia_lectura_hilo_m` (D5), objetivo de madera de arranque (D6), charca tallada por debajo del cauce y salida por las celdas del cauce (D7), y agua como esté si no se estabiliza (D8). La unidad de la madera queda para `produccion/recursos-y-materiales`, y no impide implementar con la madera por planta en m³.

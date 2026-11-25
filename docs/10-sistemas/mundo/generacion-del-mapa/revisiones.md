@@ -63,3 +63,43 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: e3c30ec6647003a27aa4f02ef9f1fe91a6ed55dc
 - docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 84be25facbe1fdb357769ac09c5d1af336cd00f5
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: f5d7ccd528b87aa4f75893b4f9a23d3416fdc7b4
+
+## Revisión — 2026-11-25 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: world-builder, systems-designer, qa-tester, technical-artist, economy-designer; síntesis: creative-director
+Bloqueos: 13 · Recomendaciones: 9 · Veredicto anterior resuelto: no (la revisión del 2026-11-23 se aplicó a una versión anterior; esta es revisión completa)
+Resumen: la idea sirve a la fantasía y ningún pilar se rompe, pero "nunca falla por construcción" no se sostiene donde las piezas tocan el relieve: terrazas planas frente al drenaje, rellano como cubeta, fundido dentro de piezas, remate sin salidas definidas, cotas negativas, sección de cauce imposible y madera de arranque sin garantía. pruebas.md tiene unos 20 criterios no comprobables y F4 se contradice con V6 y V8.
+Decisiones del usuario (2026-11-25): P1 inicio en la orilla exterior de una curva del río (queda "junto al cauce" de la descripción); P2 la ribera la coloca el generador; P3 las terrazas nacen con caída hacia el cauce.
+Hallazgos:
+- [BLOQUEO] §5 y Fantasía, regla 3: "junto al cauce" frente a la primera terraza a ~400 m. → P1 resuelta: inicio en la curva.
+- [BLOQUEO] §1, §5, regla 8: orillas peladas, sin vegetación de ribera. → P2 resuelta: franja de ribera escasa a cargo del generador; viabilidad contra agua permanente.
+- [BLOQUEO] Regla 3, regla 5.2, V8, CA-05c: terraza plana frente al drenaje mínimo; con 1° invierte escarpes. → P3 resuelta: caída transversal hacia el escarpe.
+- [BLOQUEO] Regla 3, regla 5: rellano puede quedar como cubeta; su franja de fundido cae dentro de una pieza. Falta acotar la zona del rellano.
+- [BLOQUEO] Regla 5 (remate) y "nunca falla": salidas sin definir, mesetas planas por encima de altura_max_m, fundido que no salva 20° con 10,9 m de desnivel, drenaje que borra el detalle de CA-26.
+- [BLOQUEO] F2, V4: cotas negativas cerca de la salida (charca y meandro).
+- [BLOQUEO] Regla 2, regla 4: sección del cauce imposible con pendiente natural válida; las ramblas no tienen profundidad.
+- [BLOQUEO] F1 y CA-05d, CA-09a: una pendiente mínima se cumple con un solo par de celdas empinado.
+- [BLOQUEO] Regla 8, V16: la madera de arranque no está garantizada (menor madera por planta, arcilla bajo el agua).
+- [BLOQUEO] F4: igualdad aceptada frente a "<" en V6 y V8; V1, V5 y V9 con peores casos sin cubrir; V1, V4 y V5 dependen de tamano_mapa_m; V14 sin celda; V16 sin especies.
+- [BLOQUEO] Casos límite, regla 1, CA-14, CA-03e: desempate del inicio en celdas, contra "todo en metros"; centro indefinido con número par de celdas; normalización de la semilla contradicha (regla 1 frente al ADR).
+- [BLOQUEO] pruebas.md: unos 20 criterios no comprobables (CA-03c, 03d, 05a, 05c, 05d, 07b, 08a, 08b, 09a, 11b, 11d, 12e–h, 13a, 13c, 14, 15a, 16, 18c, 19, 24, 26); ningún CA demuestra que una garantía falla cuando debe; ε = 1e-6 m no es representable en float32 a 150 m.
+- [BLOQUEO] Eje del cauce, lecho y ramblas sin definir; meandros sin ancho ni radio; referencia de profundidad (fondo o lecho) ambigua. [world-builder]
+- [RECOMENDADO] Contrato con la vista: vértices o centros de celda, línea central del cauce, identificador estable por planta y afloramiento, aviso de zona modificada. [technical-artist G3]
+- [RECOMENDADO] Hilo de agua a 800 m no garantizable por generación: 4 px de frente, LOD que tapa la zanja. La garantía sería de hidrología o render. [technical-artist G1; D5 del usuario]
+- [RECOMENDADO] Señales sin color del lecho seco y las terrazas a distancia de LOD. [technical-artist G2]
+- [RECOMENDADO] Presupuesto de 60 s: por fases, con la construcción de la vista y equipo de referencia. Cargar partida no debe regenerar sin decirlo. [technical-artist G4]
+- [RECOMENDADO] Madera de arranque: la pasarela y el muro gastan casi todo el margen; decidir si la leña cuenta; medir con SimCli. Madera por edad de la planta, no fija por especie. `afloramientos_por_km2` ambiguo. [economy-designer]
+- [RECOMENDADO] Charca: surco recto de ~300 m, se lee como zanja; con la curva debe ser brazo muerto. [world-builder]
+- [RECOMENDADO] Ramblas que entran en meandros o en la charca: definir qué pasa. Ramblas y agua efímera no cuentan como agua permanente para vegetación (D24). [world-builder]
+- [RECOMENDADO] Dependencias: partida/inicio-y-fin pasa a dependencia fuerte (reservas iniciales); ecologia/vegetacion, mundo/suelo, produccion/recoleccion y produccion/recursos-y-materiales sin especificación; ADR del spike R-01/R-04/R-06 sin escribir (docs/20-arquitectura vacío).
+- [DETALLE] Regla 3 y parámetro niveles_terraza: el rango "Con 0…" confunde.
+Preguntas abiertas pendientes: P4 altura de referencia de la terraza (sale de P3 y del eje); P5 igualdad en F4 (recomendado: aceptar igualdad en V8 y mantener "<" en V6); P6 ¿se reabre D5?; P7 escasez de piedra; P8 ¿xerófilas talables?; P9 densidad exacta o esperada; P10 NFC o tal cual; P11 zona de arranque como unión de discos.
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: e3c30ec6647003a27aa4f02ef9f1fe91a6ed55dc
+- docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 84be25facbe1fdb357769ac09c5d1af336cd00f5
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: f9924ce119663cfa87d0d68c34e285dc0b46ee10
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
