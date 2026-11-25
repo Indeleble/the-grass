@@ -1,5 +1,8 @@
 .claude/settings.local.json
 
+# Worktrees of the parallel sessions (tools\claude-grass.cmd <nombre>; .claude/rules/sesiones.md)
+.claude/worktrees/
+
 # .NET
 bin/
 obj/

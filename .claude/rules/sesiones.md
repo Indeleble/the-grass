@@ -1,0 +1,46 @@
+# Reglas: sesiones en paralelo
+
+Se aplican siempre, en todas las sesiones y en sus subagentes. El hook `reclamos.ps1` las hace cumplir.
+
+## Quién es quién
+- **Sesión principal** (`tools\claude-grass.cmd`, en `C:\GameDev\The Grass`, rama `main`): reparte el trabajo y da al usuario los prompts de las demás sesiones (`/repartir`), integra sus ramas (`/integrar`) y es la única que escribe lo compartido. El modo admin solo existe en ella.
+- **Sesión en paralelo** (`tools\claude-grass.cmd <nombre>`): trabaja en su worktree `.claude/worktrees/<nombre>`, en la rama `sesion/<nombre>` sacada de `main`. Hace una tarea acotada y termina con un informe para la principal.
+- La sesión se identifica por la ruta de su worktree. Ver en qué sesión estás: `git branch --show-current`.
+
+## Reclamos
+- Antes de escribir, la sesión reclama las rutas que va a tocar. Normalmente la principal las ha reclamado ya en su nombre al repartir.
+  `powershell -NoProfile -File "C:\GameDev\The Grass\.claude\worktrees\<nombre>\tools\reclamos.ps1" -Accion reclamar -Tarea "<tarea>" -Rutas '<patron>,<patron>'`, ejecutado desde el propio worktree: la sesión se deduce del directorio actual.
+- Los patrones deben ser lo más concretos posible: la carpeta del subsistema (`docs/10-sistemas/mundo/terraformacion/*`), `data/<sistema>/*` y las rutas de `src/` y `tests/` de la historia. `*` abarca también `/`.
+- Una sesión en paralelo no escribe nada que no haya reclamado. Nadie escribe lo que ha reclamado otra sesión, tampoco la principal.
+- Si hace falta tocar algo reclamado por otra sesión o reservado a la principal, no se rodea: se para y se avisa al usuario, o se deja como propuesta en el informe final.
+- `tools/reclamos.ps1 -Accion listar` muestra los reclamos y los worktrees. Los reclamos se liberan al integrar.
+
+## Lo que solo hace la sesión principal
+- Escribir los índices y agregados: los `README.md` de `docs/`, `mapa-de-sistemas.md`, `trazabilidad-borradores.md`, el registro TR (`requisitos-tecnicos.md`) y el manifiesto de control.
+- Escribir `docs/00-vision/`, `CLAUDE.md`, `.claude/`, `tools/`, `.mcp.json` y `.gitignore`.
+- Escribir la memoria compartida.
+- Ejecutar `/indexar-docs`, `/propagate-design-change` (y su informe en `production/informes/cambios-de-diseno/`), `/desglosar-vision`, `/map-systems`, `/create-control-manifest` y `/review-all-gdds`.
+- Editar documentos aprobados (modo admin).
+- Fusionar en `main`.
+
+## Git en una sesión en paralelo
+- Commits solo en su rama, de sus rutas: `git commit -- <rutas>`. Nunca `git add .` ni `git add -A`.
+- No fusiona en `main` ni hace push, rebase o reset. Solo trae `main` (`git merge main`) si la principal se lo pide.
+- Termina con el árbol limpio: todo en commits o descartado con el usuario.
+
+## Herramientas en un worktree
+- `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
+- El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.
+
+## Informe final de una sesión en paralelo
+Al terminar, la sesión responde con este bloque, que el usuario pega en la principal:
+```
+## Informe de sesión: <nombre>
+Rama: sesion/<nombre> · Commits: <n> (<primero>..<último>) · Árbol limpio: sí/no
+Hecho: <2-4 líneas>
+Para la principal:
+- Índices o agregados: <qué hay que regenerar o cambiar>
+- Propagaciones: <qué documentos dependientes hay que pasar por /propagate-design-change>
+- Memoria: <qué conviene recordar>
+- Pendiente: <lo que queda para otra tarea>
+```

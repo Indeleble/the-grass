@@ -41,6 +41,11 @@ GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done
 - Si una tarea toca más de 6 archivos o sale del alcance de la historia: para y consulta.
 - Haz /clear entre historias.
 
+## Sesiones en paralelo
+- La sesión principal (`tools\claude-grass.cmd`, en `main`) reparte el trabajo con `/repartir`, da los prompts de las demás sesiones, integra sus ramas con `/integrar` y es la única que escribe lo compartido: índices, agregados, visión, configuración y memoria.
+- Cada sesión en paralelo (`tools\claude-grass.cmd <nombre>`) trabaja en su worktree y su rama `sesion/<nombre>`, reclama antes de escribir y termina con un informe para la principal.
+- Reglas completas: `.claude/rules/sesiones.md`. Las hace cumplir el hook `reclamos.ps1`.
+
 ## Definición de hecho
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia la simulación: /soak-test con semilla fija sin regresiones.
