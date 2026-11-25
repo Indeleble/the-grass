@@ -296,3 +296,32 @@ Sesión en paralelo `terraformacion-c2`. Aplica las respuestas del usuario del 2
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: d7eb585e1d49aa406ec6edc36ff2b2b5d4bed325
 - docs/10-sistemas/mundo/terraformacion/pruebas.md: 9e20c614c29465fae2d6ac45c3a96b2b4c4fdefc
+
+## Revisión — 2026-11-25 (séptima) — Verdict: NEEDS REVISION (independiente; revisada en la sesión solo en redacción y coherencia)
+Modo: lean (sesión en paralelo `terraformacion-v`, sin especialistas; lentes de `design-system/references/lentes.md` aplicadas por la revisión) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 7 (6 de redacción o coherencia, corregidos; 1 que pide decisión del usuario) · Recomendaciones: 5 · Veredicto anterior resuelto: sí (preguntas 4 y 5 de la sexta cerradas; la 4, revocada por el criterio del usuario, sin restos de la marca de zanja en reglas, estados, interfaz ni pruebas)
+Resumen: sin pilar roto y coherente con los cuatro principios del 2026-11-25 y con `partida/tiempo` (aprobada). La regla 14 («consecuencia, no bloqueo») es sólida: el agua no aparece en ninguna causa de Bloqueado ni de no construible. Quedaban la regla 5 enviando el excedente a un acopio donde no se puede dejar nada, el acopio con agua sin histéresis ni cadencia, el aviso de conexión inexacto («al terminar el último corte») y sin cubrir el corte de roca que abre agua, la regla 14 negando «avisos del agua» frente a ese aviso, el escalón abierto por agua sin criterio y la espera bajo agua de la obra de un camino sin recoger en la regla 15. Corregidos en la sesión. No queda lista para aprobar: la pregunta 8 (nueva) pide decisión.
+Hallazgos:
+- [BLOQUEO] Regla 5: «no dejan nada» en un acopio con agua contra el excedente, lo comprometido, el vaciado y lo devuelto al cancelar, que iban al más cercano. → Lo que se deja salta el acopio con agua por cercanía; caso límite nuevo; CA-93g.
+- [BLOQUEO] Regla 5: acopio con agua con el umbral sin histéresis (parpadeo) y sin fase. → Criterio de lámina de la regla 14; fila en Cadencias; CA-93f.
+- [BLOQUEO] Regla 3, aviso de conexión: el agua entra con la apertura (con varias conexiones, la primera; con un corte de roca del punto 2, antes del muro), no «al terminar el último corte»; el corte de roca que abre agua quedaba sin aviso; sin decir que es una nota fuera de la revalidación (herramientas, regla 4). → Aviso por tramo que abre el agua, con la apertura, nota fuera de la revalidación, uno por encargo o lote; fila en Cadencias; interfaz alineada; CA-93c ampliado y CA-93h.
+- [BLOQUEO] Regla 14: «sin avisos propios del agua» contra el aviso de conexión. → Sin avisos sobre lo que haga una masa de agua; los avisos que tocan el agua son estados de la obra o el efecto seguro de la propia obra.
+- [BLOQUEO] Regla 12: escalón abierto «bajo agua» sin criterio para un cierre que no existe, y leído como validación por el agua. → Criterio de entrada de la regla 14 sobre las celdas que cortaría; es la misma consecuencia que encargarlo y abandonarlo; CA-93i.
+- [BLOQUEO] Regla 15 frente a `logistica/caminos` (regla 6): la espera bajo agua de la obra de un camino usa el criterio de la regla 14 y la marca de obra parada, y aquí no constaba. → Regla 14 («criterio compartido»), regla 15 («obra de camino parada»), fila de caminos en Interacción. La regla 15 dice además que el agua nunca da el aviso de bloqueado.
+- [BLOQUEO, decisión] Pregunta 8 (nueva): reservar de un acopio con agua deja un relleno parado sin estado visible mientras otro acopio seco tiene tierra (contra el principio transversal). Opciones en la especificación; recomendada (a).
+- [RECOMENDADO] Sin aplicar: si un acopio colocado recibe antes de estar preparado (no se dice, ya antes de esta revisión); pruebas con varias razones que siguen sin partir (CA-12, CA-13, CA-14).
+- [RECOMENDADO] Pendiente de otros documentos: `interfaz/herramientas-de-trazado` (regla 3, nota «una excavación que … se abre al agua no lleva aviso» contra el aviso de conexión decidido por el usuario; añadir el aviso a su tabla como nota fuera de la revalidación; regla 16, causa «cauce del río» del escalón abierto, que ya no existe); `logistica/caminos` («tick» por «paso» en la regla 6 y en Cadencias, como pide `partida/tiempo`); `docs/00-vision/pilares.md` (la propuesta de principios del 2026-11-25 sigue sin aplicar; esta especificación la cita como criterio del usuario).
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): d7eb585e1d49aa406ec6edc36ff2b2b5d4bed325
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): 9e20c614c29465fae2d6ac45c3a96b2b4c4fdefc
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (tras corregir): 3f34f06622fe2dd573f313706fb7a58386a724c5
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (tras corregir): 9543fba602a0fcf9802a1cb0135eff3b9a1f5b7c
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 31b232e6e5a954cbdc2df101b14f096623300965
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f6366f16b8d4a0cc75fbabcf6ef8c4ec8b5fc3f6
+- docs/10-sistemas/logistica/caminos/especificacion.md: 121e79c9ca626707e72a11a70d0308621df307c6
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: b16f1bcde7b79a419f6fe2109e1357c2b51794dd
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
