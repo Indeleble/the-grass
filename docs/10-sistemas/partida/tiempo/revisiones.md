@@ -168,3 +168,170 @@ Huellas (git hash-object):
 - docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-24 (sexta, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, world-builder, ux-designer, technical-artist, technical-director, creative-director (síntesis)
+Bloqueos: 4 · Recomendaciones: 8 grupos · Veredicto anterior resuelto: sí (los 6 bloqueos de la quinta)
+Resumen: Los arreglos de la quinta se sostienen y todas las cifras cuadran (CA-40 simulado: exacta P = 9,587 y E = 50,207/50,292; Euler 1/64 → 1/128 un 0,35 % y 1/128 → 1/256 un 0,18–0,19 %; CA-52, regla 5, F1–F4, CA-46). Quedan dos contradicciones del sol (el salto desde el horizonte y la luz fija), una ambigüedad de orden en la regla 12 y el CA-28 de hidrología sin propagar.
+Hallazgos:
+- [BLOQUEO] CA-41b y requisitos visuales (L370–371): la excepción al tope exige los dos soles bajo el horizonte en los dos fotogramas, pero el salto sale del sol que se ve en el horizonte (elevación 0); falta «< 0» o «≤ 0». El escenario (9,6 s a 50x) no llega nunca a la espera en poniente y el control negativo 2 no se ejercita. «Puede retroceder unos grados» está obsoleto.
+- [BLOQUEO] Luz fija (L375–376) frente a las reglas del sol: avanzar solo hacia delante hasta media mañana pasa bajo el horizonte con luz de día o espera en poniente para siempre; «media mañana» sin hora.
+- [BLOQUEO] Regla 12 (L112): no dice si el paso diario de hidrología y caminos cambia su estado en el paso k o va como comando en k+1; el caso 5 y CA-23d presuponen k.
+- [BLOQUEO] Cruce: CA-28 de hidrología (su pruebas.md L98) dice «basta 1/64» frente al CA-40 de tiempo (1/128).
+- [RECOMENDADO] Regla 10 y Pendiente de arquitectura: orden rechazada al aplicarse (¿registro?, qué ve el jugador); estado que el guardado necesita para el mismo hash (secuencias, registro, RNG, histéresis, mods con estado); fases de suscriptores.
+- [RECOMENDADO] pruebas.md: gancho de test para «durante el paso» (CA-19b, CA-24*, CA-29); CA-19 Detenido con 5x inalcanzable y celdas de la guarda; CA-35c 0,99/0,99 y cifras «fuera de rango»; CA-36b comando acumulativo; CA-41 no discrimina; CA-27 orden de recorrido; CA-52 «profundidad»; margen de CA-40; invariante en el primer día parcial y tormenta que desborda W_max; huecos de cobertura.
+- [RECOMENDADO] Parámetros: `umbral_velocidad_real_frac` 0,98 en el ruido de CA-21c; mínimo de 1,4°/s solo con día de 240 s (validación derivada); `filtro_luz_s` = 0 y `luz_minima_noche` = 1 dividen por cero; `luz_minima_noche` 0,02 frente a «a las 6:00 ya se ve».
+- [RECOMENDADO] Regla 4: referencia con total 0 (piso); f ∈ [0, 1) racional; «mismo forzamiento» no es el mismo instante natural con 15 días.
+- [RECOMENDADO] Sol: espera en poniente al bajar de 50x a 1x (hasta ~159 s); disco y cielo; seguidor en pausa y al cargar; 87 % según la forma de la curva (87–89 %, 80 % con escalón).
+- [RECOMENDADO] Interfaz: Pausar en En pausa automática pierde el aviso; mensaje de la guarda ilegible; acción propia del indicador en cámara y controles; Ctrl+Mayús+Z sobre un plano en cola.
+- [RECOMENDADO] Hidrología: validar tormentas con `dias_por_estacion` del guardado; pico bajo el caudal base escalado (su pregunta 2); F7 y `k_descarga` con factor 9,13.
+- [RECOMENDADO] Arquitectura: coste de un paso diario pesado frente a la interfaz que responde; interpolación de posiciones.
+- [MENOR] `paso_mundo_s` y `dias_anio_natural` como float; 2³¹ frente a 64 bits; «más de 9» (9,13); 660 frente a 852 pasos/s; 50 frente a 55 años; CA-30 0,9958; CA-47 circular; CA-40 «la diferencia»; hidrología L93 «la mitad».
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 342a48adbd61b433f4b940c8347338b503857ea5
+- docs/10-sistemas/partida/tiempo/pruebas.md: 06ce226cfe11ce1782de878059da4090543eedc2
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 70a8b9379ec6e0831945d9d6a16d4331be5c7d52
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 02b748ca396a51b35bc460f98ac6c4bf73ff5f3d
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 778383df806238c0ff20a18d0bb36b0e504fbefb
+- docs/10-sistemas/logistica/caminos/especificacion.md: 31164b7a2b2d29ef4b550fe79251ee89d5ad3ca4
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (séptima, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, world-builder, ux-designer, technical-artist, technical-director, creative-director (síntesis)
+Bloqueos: 3 · Recomendaciones: 6 grupos · Veredicto anterior resuelto: sí (los 4 bloqueos de la sexta)
+Resumen: Las cifras y los cruces con hidrología, caminos y generación del mapa cuadran (F1–F4, reglas 3 y 5, CA-06 a CA-46, tránsito de la luz fija en 30 s). Quedan tres bloqueos: la regla 12 no distingue el paso diario interno del suscriptor que emite comandos ni dice qué fecha leen los procesos por paso; el bloque del sol y la luz vuelve a contradecirse con datos válidos y deja CA-41b y CA-41d imposibles; y una orden en cola invalidada al reanudar no tiene regla. El creative-director propone sacar el sol y la luz a una especificación de presentación, porque afinarlo otra vez no converge.
+Hallazgos:
+- [BLOQUEO] Regla 12 (L110–114): «paso diario» y «suscriptor que emite comandos» sin definir; mods de código sin posición frente a los pasos diarios internos (L427 frente a L428); fecha que leen los procesos por paso (entrada del río) dentro del paso que cierra el día: con la del día nuevo, el pico pierde 1/1440 de volumen. Caminos (L234) exige el orden hidrología → caminos.
+- [BLOQUEO] Sol y luz (L362–379), CA-41b, CA-41d: con 100x y día de 60 s el sol que se ve pasa ~18 s de cada 80 días bajo el suelo con luz de día; desactivar la luz fija a mitad del tránsito da 15 s de luz de día con el sol bajo el suelo; CA-41d ±1 % falla con el filtro (desvío 13–18 %); CA-41b sin curva de referencia (salida y puesta) y con ~12 causas; mínimo de 1,4°/s y `luz_minima_noche` 0,02 sin resolver desde la sexta.
+- [BLOQUEO] Regla 8 y regla 10: orden en cola que una anterior invalida al reanudar (qué ve el jugador, si entra en el registro); retirar una orden con dependientes. Era recomendado en la sexta.
+- [RECOMENDADO] Guardado y determinismo: estado para el mismo hash (RNG, secuencias, estado de sistemas y mods, hash de data/, mods y versiones, guardar en Detenido); orden entre orígenes; RNG inyectado en ModApi; cargar con mods distintos.
+- [RECOMENDADO] Rendimiento (→ ADR): paso diario pesado frente a la regla 11; F2 racional desborda int64 hacia 2⁴⁰ pasos; latencia de pausa hasta 15,5 s con datos extremos (validar F1 × `paso_mundo_s` / 3600 ≤ 1 s); tope de pasos por fotograma.
+- [RECOMENDADO] Redacción: L58 frente a L53 (primer paso diario 4,5656); L20 falso en el año 1; entrada del río fuera del paso diario; sellado duplicado (regla 10 y L425–426); mecanismo a Pendiente de arquitectura; dominio de f; constantes de validación sin declarar; 660 frente a 852 pasos/s.
+- [RECOMENDADO] Interfaz: Pausar en En pausa automática pierde la causa; acción del indicador sin tecla en cámara y controles; mensaje de la guarda efímero; marca «no ha pausado» falsa en pausa; aviso sin pausa sin rastro; «midiendo» en pausa; pantallas de Detenido y error; Ctrl+Mayús+Z sobre un plano en cola; contador de órdenes sin lista.
+- [RECOMENDADO] pruebas.md: CA-35b/35c sin fixture exacto ni frontera de 0,03 en coma flotante; CA-18d en una ejecución; CA-07, 01, 08, 10 y 49 sin override de las 00:00 (verificar); CA-28 de hidrología y CA-40 sin recorte a W_max; criterios con varias causas; CA-47 circular; cobertura de llegada cruzada, Δ del primer día, edad del año 1, casos 11 y 15, sol en pausa y carga.
+- [RECOMENDADO] Hidrología y caminos: CA-05b y CA-18a de hidrología frente a su F1; relojes de caminos (su L541) abiertos; rescate «al empezar cada día» de caminos fuera de la regla 12.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 6ac06a1d962bc665f6fc02485cf8267d354c71e3
+- docs/10-sistemas/partida/tiempo/pruebas.md: d090e3cf06d21a01c2d2b71d8a49da0d4ece8d77
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 70a8b9379ec6e0831945d9d6a16d4331be5c7d52
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 778383df806238c0ff20a18d0bb36b0e504fbefb
+- docs/10-sistemas/logistica/caminos/especificacion.md: 31164b7a2b2d29ef4b550fe79251ee89d5ad3ca4
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (octava, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, world-builder, ux-designer, technical-director, creative-director (síntesis)
+Bloqueos: 7 · Recomendaciones: 6 grupos · Veredicto anterior resuelto: sí (los 3 bloqueos de la séptima)
+Resumen: Las fases de la regla 12 y el traslado de la luz se sostienen; los valores cruzados con hidrología y caminos coinciden y las cifras de la latencia (L113, CA-21e) cuadran. Fallan los bordes de las fases (fase 2 sin orden, rescate de caminos sin fase, clima frente a la fecha en la fase 4, guardado limitado a la fase 4) y varios criterios que los datos propuestos hacen falsos o no verificables.
+Hallazgos:
+- [BLOQUEO] Regla 12, fase 2 (L121): sin orden fijo; sin él no hay orden total de comandos.
+- [BLOQUEO] Regla 12 y caminos (L122, L419; caminos L132, L239): el rescate por paso no cabe en ninguna fase y el reintento «al empezar cada día» no es la fase 3; el rescate mueve colonos frente a «escribe solo su propio estado».
+- [BLOQUEO] Regla 12 y caso 5: clima cambia de estación en la fase 3 y la fecha en la fase 5; los mods de la fase 4 ven clima nuevo con fecha vieja.
+- [BLOQUEO] L127 y L163 frente a L449: el guardado solo lleva los comandos de la fase 4; los emitidos en las fases 2 y 3 se pierden.
+- [BLOQUEO] CA-35 y CA-35c, Parámetros: 900 s da 1,13 s por paso y 60 s a 50x da 1.200 pasos/s; el mínimo 0,25 de `paso_real_max_s` rechaza la propuesta (0,301 s); F1 conserva 928 s/h.
+- [BLOQUEO] Interfaz y CA-43d: reloj de 10 en 10 min a 1x cambia ~5,5 veces/s de noche; a 50x la hora entera, 5 veces/s.
+- [BLOQUEO] CA-23e (escritura rechazada no observable, 4 causas, comparador sin fijar, sin criterio de fase 3) y CA-23f (ε_v sin definir).
+- [RECOMENDADO] Tiempo: fase 6 Simulation/Game; latencia en enteros; primer día sin cierre anterior; origen de suscriptores no mod; factor fijo en el asentamiento; guarda que cuenta desde el primer fotograma visible.
+- [RECOMENDADO] Guarda: texto que cambia a «ya puedes reanudar»; solo las acciones que reanudan disparan la guarda; texto redactado para camara-y-controles choca con su L369 y L482.
+- [RECOMENDADO] pruebas.md: CA-15f (aviso de O1), CA-18b a CA-18f, CA-21, CA-22, CA-22b NOT ASSESSED, CA-53 binario, fase 6 sin criterio, latencia sin criterio de efecto, carga con otro calendario.
+- [RECOMENDADO] ADR: clasificación del estado para el hash; validación pura; hash de control por día; motivo como código; `paso_mundo_s` < 199 s con el día de 240 s.
+- [RECOMENDADO] Hidrología: instantánea publicada al final de la fase 3; tormenta sumada a las 24:00. Interfaz: lista de la cola, Pausar en En pausa automática, Detenido, datos no válidos, Supr en Editar.
+- [MENOR] L437 desbordamiento (≈ 1,05·10¹⁴ pasos, no 2⁴⁰); `dias_anio_natural` float; L74 luz; «tick»/«paso»; CA-02; CA-51 23:59–00:00; 24:00/24:01; ms frente a s. CA-30 0,9957 es correcto.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 2e93bf906fd5da4e99222f7fe5c4045de1cd10e1
+- docs/10-sistemas/partida/tiempo/pruebas.md: 1da0a0afb7cdc55bb9a30ffa0eed2af360445033
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 16dcc90796899498627a1a5f3b226390e9974ce6
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: b5c85462ad97ca27388bb55159b1a28e9402749d
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: cc8b5888dc94e7d77d3dc73a6965a98f724c8eb7
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (novena, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, technical-director, ux-designer, world-builder, creative-director (síntesis)
+Bloqueos: 2 · Recomendaciones: 4 grupos · Veredicto anterior resuelto: sí (los 7 bloqueos de la octava)
+Resumen: Revisión de confirmación. Los 7 arreglos de la octava cierran sin abrir bloqueos de diseño graves; las cifras nuevas (796,8 s, 199,2 s, 0,625 s, 0,301 s, 1.200 pasos/s, CA-21e, CA-35, CA-35b) y los cruces con hidrología y caminos cuadran, y no quedan restos de «clima en fase 3» ni de «comando en el mismo paso». Quedan un criterio que no aísla su causa y el orden de entrega de la fase 4.
+Hallazgos:
+- [BLOQUEO] pruebas.md CA-34 (L100) y CA-30(e) (L96): con día de 240 s y `paso_mundo_s` = 1.800 el paso dura 9,04 s y también se rechaza por latencia (regla 11); el test no aísla «no es múltiplo del paso».
+- [BLOQUEO] Regla 12, fase 4 (L119, L125): con día, estación y año en el mismo paso y varios suscriptores, no se fija si se entrega por anuncio o por suscriptor; cambia el orden de los comandos y el hash.
+- [RECOMENDADO] Regla 12: contador de pasos frente a la fecha en la fase 3 (4,565625 × 1079/1080 si no incluye el paso k); L130 «nadie ve la fecha nueva» falso para la fase 6; L128 «el rescate mueve colonos» frente a «escribe solo su estado»; cambios de estación de suelo, vegetación, cultivos y caminos sin fase; comandos de sistemas y mods que dejan de valer en k + 1; orden total de procesos (el technical-director lo da como bloqueo; L453 lo deja al ADR).
+- [RECOMENDADO] Interfaz: a 50x el reloj no da la hora frente a L388 (luz fija); a qué sitio lleva el aviso agrupado; vida del aviso informativo (de interfaz/avisos); formato exacto de `duracion_dia_real_s` y `paso_real_max_s`.
+- [RECOMENDADO] pruebas.md: CA-23g nuevo (fase 2 con orden fijo y rescate último); CA-23e(c) y CA-23e2 sin comparador del error; CA-15f(b) sin pausa automática activa en el GIVEN; dato que nombra el rechazo por F4 (CA-32, CA-35); CA-21e frontera exacta y `pasos_por_s_max`; dividir CA-18d, CA-23c, CA-23d (más el cambio de año) y CA-43d (más el truncado a 5x); CA-36b y CA-36c con comando que cambie el hash y comando de fase 3.
+- [RECOMENDADO] Hidrología y caminos: «paso hidrológico» sin definir y «se ve desde el paso siguiente» falso para caminos en la fase 3 (hidrología L142, L144); «Cortado y Construido» sin fase (caminos L235).
+- [MENOR] 0,30 frente a 0,3012; «796 s» sin condición; Σ mínimo inalcanzable; L442 solo fase 3; tablas L161, L324 y L328; citas a caminos L234 en vez de L239; L124 sin el decaimiento; reloj que retrocede al reanudar; hidrología «ocho revisiones» y «tick» en su L425.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 398d327facb18d17edcfad0195b502d4661c9e81
+- docs/10-sistemas/partida/tiempo/pruebas.md: 27ff8f565bdb353f04859f7bc71bd2af555fa96b
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 7e9e83a6e98f9adec83b3c53c202ae6a8c893823
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 0242369bd78ecae41bd45d790999fd580063f4d8
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 67c0c0346b7752a202e7cfcbef6ed23911045ee3
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (décima, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, technical-director, world-builder, ux-designer, creative-director (síntesis)
+Bloqueos: 2 · Recomendaciones: 4 grupos · Veredicto anterior resuelto: sí (los 2 bloqueos de la novena)
+Resumen: Revisión de confirmación. CA-30(e) y CA-34 aíslan ya «no es múltiplo del paso» (1,25 s por paso, 40 pasos/s a 50x) y la fase 4 entrega por anuncio y dentro por identificador (CA-23e(e)). No se abre ningún bloqueo de diseño; quedan dos criterios mal escritos y la relación entre el contador y la fecha dentro del paso.
+Hallazgos:
+- [BLOQUEO] pruebas.md CA-43d(d) (L119): «se elige 5x en pausa» reanuda según la tabla de estados (L142); el criterio es imposible.
+- [BLOQUEO] pruebas.md CA-15f(d) (L60): «después vuelve a O1» impone un ciclo que L412 no decide; «orden de cola» no vale para órdenes rechazadas dadas corriendo (L412; trazado L198).
+- [RECOMENDADO] Regla 12: el contador cuenta el paso k desde la fase 3 (L125) frente a fecha y hora derivadas del contador (L168, L445); sin regla para los pasos que no cierran el día; sin criterio de lo que lee un paso diario interno (CA-23d(f)).
+- [RECOMENDADO] Propagación: caminos no declara el reinicio del aviso por estación (sin año, un corte en primavera del año 2 no avisaría; islas, su L134); orden de suelo, vegetación y cultivos frente a hidrología en la fase 3; extracciones de hidrología en fase 1, fase 2 o F0 (su L142, L144, L139); trazado sin rechazo de órdenes dadas corriendo ni tecla del aviso agrupado.
+- [RECOMENDADO] Mods y ADR: mods solo en la fase 4; identificadores únicos entre mods y suscriptores; rechazo atómico y error de emisor fuera del hash.
+- [RECOMENDADO] pruebas.md: una causa por test en CA-23d, CA-15f, CA-18d, CA-23g (13:00 sin THEN) y CA-23e(e); CA-23d(e) sin cambio de año; CA-34 primera parte sin `paso_mundo_s`.
+- [MENOR] L116 «< 199 s» frente a ≤ 199,2 y divisor de 1.800 (180 s); L409 «si se pulsa una tecla»; dos avisos de rechazo en un fotograma a 50x; reloj de noche a 1x hasta ~27 min atrasado; CA-21e 1,0218; CA-30(g), CA-23h(c), CA-43d(e), CA-36b con dos aserciones; hidrología L315 «nueve revisiones»; «Cortado» con dos sentidos.
+Huellas (git hash-object):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 500da59118ae8b3ede952be2a401f2af7c9dc004
+- docs/10-sistemas/partida/tiempo/pruebas.md: 1cccd572f9f8ee05f0eeb34c5400b8ea6644ef53
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f12f9193586711f7bf5d6e50ed6f90ee7e0242a3
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (undécima, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, ux-designer, creative-director (síntesis)
+Bloqueos: 1 · Recomendaciones: 3 grupos · Veredicto anterior resuelto: sí (los 2 bloqueos de la décima)
+Resumen: Revisión de confirmación. CA-43d(d1–d3) y el ciclo de CA-15f(d1–d3) y CA-27 cierran los dos bloqueos de la décima. La regla 12 «Contador y fecha dentro del paso» no se contradice con el resto, y sus cifras (4,565625; 7,86302083; 7,86724826) cuadran. Solo CA-48b choca con ella.
+Hallazgos:
+- [BLOQUEO] pruebas.md CA-48b (L126): en la fase 2 el paso que termina a las 06:00 del año 2 lee 86.399 pasos (edad 0); el criterio solo vale si la edad se lee entre pasos, y la regla 5 no lo decía.
+- [RECOMENDADO] Regla 12: faltan criterios de las fases 1, 4 y del paso de cierre con las fases 2 y 3; la fase 5 sin lectura declarada; la fecha de las fases 3-4 no se deriva del contador (ADR); prohibir la diferencia del contador en procesos por paso; F2 sin remisión.
+- [RECOMENDADO] pruebas.md: ciclo con 3 elementos y posiciones distintas, acción en el componente real y regla del «primero» de las causas de la pausa automática (CA-15f(d), CA-27); CA-15f(f) solo con el gancho de L33, sin 50x ni pausa manual en el GIVEN; CA-15f(g) con O3 y O4 sin definir; utilidad de CA-39 que no llega a las 23:59 ni a las 00:00 desde las 6:00 ni fija el cierre anterior; CA-23g(e) con 3 aserciones; CA-27 con un tercer aviso sin GIVEN.
+- [RECOMENDADO] Interfaz: salto de precisión del reloj al pausar y reanudar frente al límite de 2 cambios por segundo; contrato de dos avisos de rechazo en un mismo fotograma (apilar); botón con foco por teclado frente a clic durante la guarda.
+- [MENOR] CA-21e 1,021 s (no 1,022); L115 796,8 s; L450 «64 bits» frente al tipo del ADR; casos 5 y 18 sin remisión a L125; aserciones múltiples en CA-15f(b1), (e), CA-15g, CA-43d(d3) y CA-23d(b1); «reanuda» sin guarda en CA-16 y CA-18; CA-15e «llegan»; emisores de CA-23h; mensaje de «6,5» en CA-34; reinicio del plazo del texto de la guarda; ciclo con una causa ya resuelta.
+Aplicado en la misma sesión (decisiones del usuario, 2026-11-25): la edad se deriva del contador al leerla, entre pasos (regla 5; CA-48b); los cambios de precisión del reloj al pausar y reanudar no cuentan para el límite (Interfaz; CA-43d(e3), (e4)). También: fase 5 en la lectura del final del paso; procesos por paso sin diferencia del contador; remisión de F2; L450 (tipo como propuesta y fecha de las fases 3-4); 796,8 s; CA-21e 1,021; CA-15f(g1–g3) con O3 y O4 definidas; CA-23g(e1–e3); CA-23d(g) (4,561397569 en la fase 2 del cierre del día 1); CA-23e(h) (4,565625 en la fase 4). Quedan como recomendados los demás.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: fb6e9eadfa0c2324d3d84e9dafde8183647f3950
+- docs/10-sistemas/partida/tiempo/pruebas.md: ddfa3f26b0a49a1bc457b7491d9983fd22576e12
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445

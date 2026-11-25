@@ -14,9 +14,9 @@ relacionados:
 
 ## Resumen
 
-- 47 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario).
-- Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 7.
-- Prioridad: MVP 28, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
+- 48 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario).
+- Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 8.
+- Prioridad: MVP 29, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Especificaciones escritas: el bloque fundacional completo, `mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos` (borrador, 2026-11-21), y `partida/tiempo` (borrador, 2026-11-24, a partir del prototipo de D18).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
@@ -84,6 +84,7 @@ Estado de la especificación leído de las cabeceras.
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
+| 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (material trasladado de tiempo, pendiente de `/design-system`) | tiempo |
 
 ### Partes aplazadas dentro de un subsistema
 

@@ -130,7 +130,7 @@ Especificación de intención (decisión del usuario, 2026-11-21): se formulan l
 
 ### F0. Orden del paso diario
 
-Cada día de juego, en cada sitio y en el orden fijo de celdas (→ ADR). Las tasas lentas de los pasos 3 a 6 se aplican por día natural × `factor_calendario`. El paso se engancha al anuncio de cambio de día y usa **la fecha del anuncio**, no la actual (`partida/tiempo`, regla 12): la ET0, la tormenta y el tipo de año son los de la estación y el día que se cierran, también en su último día. El primer día de la partida es parcial (de `hora_inicio_h` a las 24:00): aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas y su tormenta cae entera (`partida/tiempo`, regla 3):
+Cada día de juego, en cada sitio y en el orden fijo de celdas (→ ADR). Las tasas lentas de los pasos 3 a 6 se aplican por día natural × `factor_calendario`. El paso es un paso diario interno: corre en la fase 3 del paso que cierra el día, antes que los de caminos, y usa **la fecha del anuncio** (`partida/tiempo`, regla 12): la ET0, la tormenta y el tipo de año son los de la estación y el día que se cierran, también en su último día. El primer día de la partida es parcial (de `hora_inicio_h` a las 24:00): aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas y su tormenta cae entera (`partida/tiempo`, regla 3):
 1. La lluvia de la tormenta del día, si la hay, se suma a la lámina (regla 4).
 2. Infiltración (F2): pasa de la lámina al suelo.
 3. Evaporación y consumo de las plantas (F4 y F3), limitados al agua que hay.
@@ -139,7 +139,9 @@ Cada día de juego, en cada sitio y en el orden fijo de celdas (→ ADR). Las ta
 6. Acuífero (F5): suma la percolación, descarga en el cauce del tramo y atiende las extracciones de pozos.
 7. Estados, tramos cortados, días sin lámina y nivel de crecida (F6).
 
-Entre dos pasos diarios, el agua superficial se mueve con el reloj hidrológico. Las extracciones y los cambios de terreno se aplican al empezar cada paso hidrológico (reglas 12 y 15).
+Entre dos pasos diarios, el agua superficial se mueve con el reloj hidrológico: un **paso hidrológico** es la parte de agua de cada paso de simulación (fase 2 de `partida/tiempo`, regla 12); si el agua superficial necesita subpasos dentro de él, es del ADR. Las extracciones y los cambios de terreno llegan como comandos y se aplican en la fase 1 de cada paso de simulación (reglas 12 y 15; `partida/tiempo`, regla 12); el agua de la fase 2 ya los ve.
+
+Los procesos por paso del agua corren en la fase 2 de `partida/tiempo` (regla 12), con la fecha y la hora del inicio del paso, en este orden: extracciones (retiran el agua de las que están activas tras la fase 1), agua superficial (con la entrada del río y el pico de F1, con la estación del inicio del paso) e instantánea. Los colonos que andan leen la instantánea del paso anterior; los procesos por paso de caminos que van detrás en la fase 2 (Cortado y Construido, y el rescate, el último) leen la de este paso. Lo que cambia el paso diario (la lámina de la tormenta, los tramos cortados, los estados) lo ven en la misma fase 3 los pasos diarios internos que corren después (los de caminos: barro y reintento del rescate), y el resto de procesos desde el paso siguiente: la tormenta del día se suma al cerrarlo, y el agua superficial la mueve a partir del primer paso del día nuevo (octava y novena revisión de `partida/tiempo`, 2026-11-25).
 
 ### F1. Caudal de entrada
 
@@ -310,7 +312,7 @@ La fórmula q (agua que pasa de un sitio a a un vecino b cada día) se define co
 |---|---|---|---|
 | mundo/generacion-del-mapa (borrador) | Fuerte | Terreno, columna de estratos, mapa estático del agua (con puntos de entrada y salida) y punto de inicio (F6) | — |
 | mundo/clima | Fuerte | Lluvia por estación en tormentas, ET0 por estación, tipo de año | Contrato provisional: valores fijos en `data/` y sorteo por semilla (ciclo 7 del mapa de sistemas) |
-| partida/tiempo (borrador) | Fuerte | Fecha, estación, cambio de día, calendario detenido durante el asentamiento, `dias_por_estacion` (15; mínimo 10), `factor_calendario` y las tres clases de procesos (regla 4) | Contrato en borrador: lo abrió el prototipo de D18 y lo revisó `partida/tiempo` el 2026-11-24 (cuatro revisiones). Quedan abiertas las preguntas de esta especificación 1 a 5 |
+| partida/tiempo (borrador) | Fuerte | Fecha, estación, cambio de día, calendario detenido durante el asentamiento, `dias_por_estacion` (15; mínimo 10), `factor_calendario`, las tres clases de procesos (regla 4) y las fases del paso que cierra el día (regla 12) | Contrato en borrador: lo abrió el prototipo de D18 y lo revisó `partida/tiempo` en nueve revisiones (2026-11-24 y 25). Quedan abiertas las preguntas de esta especificación 1 a 5 |
 | mundo/suelo | Fuerte | `k_infiltracion_mm_dia`, `retencion_mm_por_m`, `k_percolacion_mm_dia`, `k_lateral_mm_dia` y `humedad_campo_pct` por sustrato | Provisional: fijos por sustrato en `data/` (ciclo 2 del mapa de sistemas) |
 | ecologia/vegetacion | Débil | Cobertura, `mejora_veg`, sombra y consumo de las plantas | Provisional: coeficientes fijos en `data/`, con la cobertura de las plantas iniciales |
 | mundo/terraformacion (borrador), agua/obras-hidraulicas | Débil | Cambios de terreno y de columna, muros y paredes (comandos); clave canónica de un mismo paso | Para validar, los cambios se aplican directamente (ciclo 7 del mapa de sistemas) |
@@ -420,7 +422,7 @@ Del spike R-04 (junto con R-01 y R-06):
   - canales finos por debajo de la celda, junto con `agua/obras-hidraulicas`;
   - hipótesis a medir: capacidad del cauce frente al pico, pérdida del cauce por su lecho y calibración del acuífero (CA-10).
 - **Publicación del estado:**
-  - orden de las fases del tick (comandos, extracciones, agua, instantánea) y lectura de la instantánea anterior por el desplazamiento de colonos;
+  - orden de las fases del paso (comandos, extracciones, agua, instantánea; `partida/tiempo`, regla 12) y lectura de la instantánea anterior por el desplazamiento de colonos;
   - cadencia y forma de lo que lee caminos (bandas de transitabilidad con histéresis, lista de sitios que cambian) para no invalidar rutas en masa;
   - contrato con la vista: resolución, versión por trozo, interpolación entre pasos, pausa y velocidades altas;
   - lectura de valores para la capa hídrica y la consulta.

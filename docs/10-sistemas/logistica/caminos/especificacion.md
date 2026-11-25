@@ -129,10 +129,10 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
    - **Cruzar un vado o una pasarela** (revisión del 2026-11-23, tercera). Un vado o una pasarela solo se entran y se salen por sus dos extremos. Un colono entra al pisar el primer sitio del tramo y sale al pisar el primero de fuera, por cualquiera de los dos extremos; parar dentro no lo saca. Al entrar queda fijado su factor de agua, que conserva hasta salir aunque el tramo pase a Cortado. Para planificar rutas solo cuenta el estado del tramo, nunca el colono. Ningún destino ni parada voluntaria cae dentro de un vado o una pasarela.
    - **Rescate** (revisión del 2026-11-23, tercera y cuarta).
      - Si un colono queda en un sitio sin ningún paso de salida que se pueda dar (una obra, un camino borrado, el agua), pasa al sitio más cercano en línea recta, en planta y de centro a centro, que tenga algún paso de salida que se pueda dar, no esté dentro de un vado ni de una pasarela y esté en la misma zona conectada que su destino (o, si no tiene destino, en la mayor zona conectada a su alcance); si empatan, al de menor índice. Desde su sitio nuevo replanifica (decisión del usuario, 2026-11-23, quinta revisión). Si hay sitios con salida a su alcance pero ninguno en la zona de su destino, el colono no se mueve y queda en una isla (abajo).
-     - Se evalúa en cada tick de la simulación, después de aplicar todos los cambios de ese tick, para los colonos que acaban de quedarse sin salida. Si no hay ningún sitio con salida a `radio_rescate_max_m` o menos, el colono se queda y lo vuelve a intentar al empezar cada día; el aviso de rescate fallido sale solo la primera vez.
+     - Se evalúa en cada paso de la simulación, como último proceso por paso (fase 2 de `partida/tiempo`, regla 12), después de los cambios de la fase 1 y del agua de ese paso, para los colonos que acaban de quedarse sin salida. Si no hay ningún sitio con salida a `radio_rescate_max_m` o menos, el colono se queda y lo vuelve a intentar en el reintento diario, que corre al cerrar cada día (fase 3, después de hidrología); el aviso de rescate fallido sale solo la primera vez.
      - No se aplica a un colono que cruza un vado o una pasarela Cortados; sí si el tramo se borra con él dentro.
      - **Islas** (elección del usuario, 2026-11-23; definida en la revisión del 2026-11-23, quinta). Una **zona conectada** es un conjunto de sitios unidos por pasos que se pueden dar. Una **isla** es una zona conectada con algún colono dentro cuyo destino está fuera de ella (una plataforma rodeada de escalones, una orilla aislada por una zanja). Sus colonos no se rescatan: es consecuencia de la obra o del agua (pilar 3). Su identidad es el menor índice de sitio de la zona. Se avisa una vez mientras exista con colonos, y el aviso lleva la vista a ella; si deja de ser isla y vuelve a serlo, se avisa de nuevo. Una isla que crea el agua se avisa como Cortado, solo la primera vez de cada estación (regla 16). Sus colonos llevan en el mundo la marca "atrapado" (principio transversal). Un destino al que no puede llegar ningún colono se avisa aparte, uno por destino. Detectarlo es parte del contrato de "no hay ruta" (→ ADR).
-     - Los rescates fallidos de un mismo tick se avisan juntos, en un solo aviso.
+     - Los rescates fallidos de un mismo paso se avisan juntos, en un solo aviso.
    - Los animales y los carros tendrán sus propias tablas cuando lleguen.
 9. **Cruzar cauces y hondonadas: vado, pasarela o terraplén (elección del usuario, 2026-11-21, 2026-11-22 y 2026-11-23).**
    - **Decide el jugador** (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Para cruzar un cauce o cualquier hondonada, el jugador elige un vado, una pasarela, un camino de rasante fija con su terraplén o un camino que sigue el terreno y baja y sube con él. La herramienta ofrece esa elección por sí sola en los cauces que detecta (`interfaz/herramientas-de-trazado`, regla 13); y en las hondonadas (revisión del 2026-11-23, cuarta y quinta). Una **hondonada** es un tramo cuyo terreno queda en algún punto más de `profundidad_hondonada_min_m` por debajo de la recta entre sus dos extremos. Fuera de un cauce del mapa estático del agua, de una zanja del jugador o de una hondonada no se puede poner un vado ni una pasarela (decisión del usuario, 2026-11-23). Ninguna regla de caminos protege los cauces: cuenta solo la forma del terreno, no el agua. Que un terraplén haga de dique, o que el agua cruce por encima del camino y lo haga intransitable mientras dure (regla 8), es consecuencia de su decisión. No hay excepciones: el río y su cauce, con su entrada y su salida, son orografía y se pueden cortar o rellenar como cualquier terreno (`mundo/terraformacion`, regla 11; decisión del usuario, 2026-11-23).
@@ -192,7 +192,7 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
     - puentes;
     - cruces a distinto nivel;
     - recuperar material al eliminar una construcción.
-16. **Avisos.** Un tramo que pasa a cortado, un camino partido por una obra, un tramo que se bloquea (la primera vez, no cada vez que vuelve a fallar su validación), los rescates fallidos de un tick (juntos), cada isla y cada destino que nadie alcanza (regla 8) se avisan a la colonia (`interfaz/avisos`). Un paso que se corta y se reabre con las estaciones solo se avisa la primera vez de cada estación.
+16. **Avisos.** Un tramo que pasa a cortado, un camino partido por una obra, un tramo que se bloquea (la primera vez, no cada vez que vuelve a fallar su validación), los rescates fallidos de un paso (juntos), cada isla y cada destino que nadie alcanza (regla 8) se avisan a la colonia (`interfaz/avisos`). Un paso que se corta y se reabre con las estaciones solo se avisa la primera vez de cada estación.
 
 ### Estados y transiciones
 
@@ -232,9 +232,11 @@ Mientras está En reemplazo, un vado o una pasarela se cortan y se reabren con e
 |---|---|
 | Uso, decaimiento y sendero (F4) | Una vez por día de juego |
 | Barro | Una vez por día de juego, tras la humedad del suelo (hidrología, F3) |
-| Cortado y Construido | Con el reloj hidrológico, al cruzar los umbrales |
+| Cortado y Construido | Con el reloj hidrológico, al cruzar los umbrales (fase 2, antes del rescate) |
 | Obra | Con el trabajo de los colonos (obras) |
 | Planos y ediciones | Por comando |
+
+Los procesos de "una vez por día de juego" (uso, decaimiento, sendero, barro y el reintento diario del rescate) son pasos diarios internos: corren en la fase 3 del paso que cierra el día, después del paso diario de hidrología y con la fecha del anuncio (`partida/tiempo`, regla 12), y leen lo que hidrología acaba de escribir en esa misma fase. Cortado y Construido es un proceso por paso de la fase 2: corre después de los del agua de hidrología, con su instantánea de ese paso y con la fecha del inicio del paso, que decide de qué estación es un aviso de Cortado (regla 16). El rescate por paso (regla 8) es el último proceso por paso de la fase 2, después de Cortado y Construido (novena revisión de `partida/tiempo`, 2026-11-25).
 
 ### Interacción con otros sistemas
 
@@ -412,7 +414,7 @@ Las fórmulas se definen como:
 | ecologia/vegetacion | Débil | Densidad de vegetación; plantas retiradas; efecto del sendero sobre las plantas | Provisional: densidad 0, leña por planta en `data/` y sin efecto del sendero |
 | produccion/recursos-y-materiales | Débil | Madera de las pasarelas | Provisional: ID `madera` |
 | interfaz/avisos | Débil | Tramo cortado, camino partido, tramo bloqueado, rescates fallidos, islas | Sin aviso; la señal en el mundo basta |
-| partida/tiempo (borrador) | Fuerte | Cambio de día, que dispara el uso, el decaimiento, el sendero y el barro (regla 12 de tiempo) | — |
+| partida/tiempo (borrador) | Fuerte | Cambio de día, que dispara el uso, el decaimiento, el sendero, el barro y el reintento diario del rescate como pasos diarios internos, después de hidrología (regla 12 de tiempo, fase 3); el rescate por paso, último proceso de la fase 2 | — |
 
 **Dependen de caminos:** logistica/transporte, colonos/trabajo y colonos/necesidades (al desplazarse), produccion/zonas, construccion/obras, agua/hidrologia (`factor_infiltracion_camino`), mundo/terraformacion ("respetar caminos"), interfaz/herramientas-de-trazado (base), interfaz/capas-de-informacion y la arquitectura de rutas. Hidrología, terraformación y herramientas de trazado ya la nombran; los demás tendrán que hacerlo cuando tengan especificación.
 

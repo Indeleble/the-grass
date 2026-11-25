@@ -190,9 +190,12 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - El autoguardado no pregunta y no guarda los planos sin confirmar.
 8. **Pausa** (elección del usuario, 2026-11-22).
    - Con el juego en pausa se puede trazar, editar, confirmar y cancelar. La obra empieza al reanudar.
-   - **Modo de validación** (sin `construccion/obras`): el plano confirmado se aplica en el tick siguiente de la simulación; en pausa, al reanudar. Una vez aplicado, no se puede cancelar.
+   - **Modo de validación** (sin `construccion/obras`): el plano confirmado se aplica en el paso siguiente de la simulación; en pausa, al reanudar. Una vez aplicado, no se puede cancelar.
    - Un plano confirmado en pausa, cuya orden aún no se ha aplicado, se ve en el mundo con la marca "en cola" (`partida/tiempo`, regla 8). Uno ya aplicado cuya obra no ha empezado se ve con la marca "confirmado, sin empezar". "Pendiente" queda solo para el plano sin confirmar (regla 7).
    - **Retirar una orden en cola** (decisión del usuario, 2026-11-24): hasta reanudar, se puede retirar desde su plano o desde el contador de órdenes en cola. Al retirarla, el plano vuelve a estar sin confirmar. Como aún no se ha aplicado, no ha entrado en el registro de órdenes ni ha cambiado el estado (`partida/tiempo`, regla 10).
+     - Con teclado (decisión del usuario, 2026-11-25): Supr sobre un plano en cola seleccionado lo retira sin diálogo, porque es reversible. Ctrl+Mayús+Z actúa sobre el último plano confirmado: si está en cola, lo retira; si ya se aplicó, abre el diálogo de cancelar de la regla 6.
+     - Retirar una orden solo quita esa. Si otra de la cola dependía de ella, se rechazará al aplicarse (punto siguiente).
+   - **Orden en cola rechazada al aplicarse** (`partida/tiempo`, regla 8; decisión del usuario, 2026-11-25). Al reanudar, cada orden se valida otra vez. Si ya no es válida (por ejemplo, se une a un nodo que una orden anterior no llegó a crear), la simulación la rechaza sin cambiar el estado, con su motivo. Su plano vuelve a estar sin confirmar, con el problema marcado y el motivo del rechazo, para que el jugador lo corrija y lo confirme de nuevo, o lo descarte. Un aviso informativo, que no pausa, lo nombra y lleva la vista a él; si se rechazan varias en el mismo paso, un solo aviso las agrupa: su acción lleva la vista a la primera en orden de aplicación (el del registro, `partida/tiempo`, regla 10) y, repetida, recorre las demás; tras la última vuelve a la primera (`partida/tiempo`, regla 8 y requisitos de interfaz, octava, novena y décima revisión).
 9. **Opciones recordadas.** Cada herramienta recuerda sus últimas opciones (subherramienta, modo, límite, ancho, forma, borde y material del muro) mientras dura la partida; no se guardan. El imán (regla 11) y "respetar caminos" (regla 22) se activan cada vez que se abre la herramienta después de salir de ella; cambiar a la otra herramienta y volver no los toca (elección del usuario, 2026-11-22).
 
 **B. Herramienta de caminos** (reglas de construcción: `logistica/caminos`)
@@ -459,10 +462,10 @@ El tablero queda siempre por encima de las dos orillas, así que el acceso de la
 | mundo/terraformacion (borrador) | Fuerte | Validación, balance, coste, avisos y estados de los encargos; recibe los comandos de terreno | — |
 | interfaz/camara-y-controles (borrador) | Fuerte | Asignación y resolución de las acciones por contexto y condición; punto del suelo bajo el cursor; proyección a pantalla; llevar la vista a un punto | — |
 | agua/hidrologia (borrador) | Débil | Profundidad del agua, cota de su superficie, cauces y ramblas (cruces, cuentagotas, avisos) | — |
-| construccion/obras | Débil | Si un plano ha empezado (efecto irreversible, regla 6); aceptar o rechazar una cancelación | Modo de validación: se aplica en el tick siguiente y no se cancela (regla 8) |
+| construccion/obras | Débil | Si un plano ha empezado (efecto irreversible, regla 6); aceptar o rechazar una cancelación | Modo de validación: se aplica en el paso siguiente y no se cancela (regla 8) |
 | interfaz/capas-de-informacion | Débil | Capa de pendiente o de agua mientras se traza | Sin capa: la herramienta muestra solo su propia vista previa |
 | interfaz/avisos | Débil | Avisos de Cortado y de camino partido (los emite caminos) | — |
-| partida/tiempo (borrador) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar (regla 8) | — |
+| partida/tiempo (borrador) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar; órdenes en cola, retirar y rechazo al aplicarse (regla 8) | — |
 
 **Dependen de herramientas de trazado:**
 - la extensión (orden 25): `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios`;
