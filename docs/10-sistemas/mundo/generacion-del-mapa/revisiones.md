@@ -103,3 +103,15 @@ Huellas (git hash-object):
 - docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios sin revisión — 2026-11-25 (sesión «generacion-mapa»)
+Pendientes de la revisión del 2026-11-25, resueltos en una sesión en paralelo. Sin `/design-review`: la revisión la hará otra sesión.
+- Rangos de los valores que tenían `[PREGUNTA: rango]` (propuestos, a revisar con SimCli): `ancho_ribera_m` 2–12 m; `densidad_ribera_por_ha` 2–25; `ancho_meandro_m` 3–12 m; `profundidad_rambla_m` 0,5–3 m. Tabla de parámetros.
+- CA-05c: la altura de cada terraza se mide sobre el cauce más cercano (P4, elección del usuario). Se quita la referencia abierta.
+- CA-05d: la pendiente mínima de drenaje es punto a punto (F1, «Uso»): en cada celda de la superficie de la terraza, fuera del escarpe, hay un vecino más bajo hacia el escarpe con F1 ≥ `pendiente_drenaje_min_grados`. Ya no se cumple con un solo par de celdas empinado.
+- CA-11c: la madera de arranque es la suma de la madera por planta de la lista de especies (sin leña); el recuento se detiene al alcanzar `madera_arranque_min_m3`; la densidad se mide sobre la unión de los dos discos.
+- Preguntas P4 a P11 resueltas con el usuario, con la opción recomendada en todas: P4 cauce más cercano; P5 igualdad en V8 y «<» en V6; P6 D5 se mantiene; P7 1,5 afloramientos/km²; P8 xerófilas no se talan en el MVP; P9 densidad esperada ±20 %; P10 semilla en NFC y recortada; P11 zona de arranque = unión de dos discos. Registro en «Preguntas abiertas» de la especificación.
+- Quedan como [PREGUNTA]: curva exterior en la rejilla (ADR), escalón de terraza entre meandros (medir con SimCli), madera de arranque frente a la economía, y las propagaciones a hidrología y terraformación.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 5e4591caacbcc5675eb6153271aac1143e456f24
+- docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 7a6c241f1de0fe2429a9830c7bab3b914ceb7d53

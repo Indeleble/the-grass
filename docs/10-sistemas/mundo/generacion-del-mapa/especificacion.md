@@ -325,11 +325,11 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `meandros_abandonados` (además del de la charca) | 2 | 0–5 | Llanura llena de charcas | Llanura sin depresiones que encharcar | Regla 4 |
 | `profundidad_meandro_m` | 1,5 | 0,5–3 | Hoyos en la llanura | No se leen | Regla 4 |
 | `radio_meandro_m` (elección del usuario, 2026-11-25) | 45 | 30–60 | Meandros que ocupan la llanura | Meandros que no se leen | Regla 4 |
-| `ancho_meandro_m` (elección del usuario, 2026-11-25) | 6 | [PREGUNTA: rango] | Meandros anchos y confusos con el cauce | Meandros que no se leen | Regla 4 |
+| `ancho_meandro_m` (elección del usuario, 2026-11-25) | 6 | 3–12 | Meandros anchos y confusos con el cauce | Meandros que no se leen | Regla 4 |
 | `profundidad_charca_m` | 1 | 0,3–3 | Charca honda difícil de bordear | Se seca en el primer verano | Regla 3, hidrología |
 | `ramblas_laterales` | 6 | 2–12 | Laderas troceadas, poco llano | Escorrentía concentrada en el río | Regla 4, hidrología |
 | `ancho_rambla_max_m` | 8 | 2–11 | No se cruza con una pasarela (V11) | No se leen | Regla 4, V11, caminos |
-| `profundidad_rambla_m` (elección del usuario, 2026-11-25) | 1 | [PREGUNTA: rango] | Barranco | Surco sin lectura | Regla 4 |
+| `profundidad_rambla_m` (elección del usuario, 2026-11-25) | 1 | 0,5–3 | Barranco | Surco sin lectura | Regla 4 |
 | `pendiente_rambla_min` | 0,002 | 0,001–0,02 | Ramblas rectas | Ramblas que encharcan | F2, regla 4 |
 | `distancia_rambla_rellano_min_m` | 30 | 10–100 | Desvíos largos | Crecida repentina junto al campamento | Regla 4 |
 | `distancia_charca_inicio_max_m` | 500 | 150–1000 | Agua lejos del campamento | Todos los inicios se parecen (V9) | Regla 3, V9 |
@@ -347,8 +347,8 @@ Valores propuestos para un mapa de 4 km. Se revisan tras el spike conjunto R-01,
 | `densidad_arranque_max_por_ha` | 15 | 5–40 | Bosque junto al inicio (D10) | Se diluye la ayuda | Regla 8, V15 |
 | `radio_vegetacion_arranque_m` | 150 | 50–400 | Se diluye la ayuda | Mancha artificial | Regla 8, V15 |
 | `xerofilas_dispersas_por_ha` | 2 | 0–10 | Deja de ser un erial | Paisaje muerto, contra lore 5.3 | Regla 8 |
-| `ancho_ribera_m` (elección del usuario, 2026-11-25) | 6 | [PREGUNTA: rango] | La ribera tapa el cauce | Orillas peladas (§1, §5) | Regla 8 |
-| `densidad_ribera_por_ha` (elección del usuario, 2026-11-25) | 10 | [PREGUNTA: rango] | Bosque en la orilla (D10) | Orillas sin vida (§1, §5) | Regla 8 |
+| `ancho_ribera_m` (elección del usuario, 2026-11-25) | 6 | 2–12 | La ribera tapa el cauce | Orillas peladas (§1, §5) | Regla 8 |
+| `densidad_ribera_por_ha` (elección del usuario, 2026-11-25) | 10 | 2–25 | Bosque en la orilla (D10) | Orillas sin vida (§1, §5) | Regla 8 |
 | `distancia_lectura_hilo_m` (render) | 800 | 400–1500 | Coste de render del agua a distancia | El hilo deja de verse pronto | Requisitos visuales |
 
 Se usan sin duplicarlos: `espesor_capa_m` y `angulo_talud_max_grados` (`mundo/terraformacion`); `separacion_nodos_min_m`, `luz_pasarela_max_m`, `pendiente_max_transitable_grados` y `pendiente_max_grados` (`logistica/caminos`); `dias_max_asentamiento` (`agua/hidrologia`).
@@ -430,10 +430,9 @@ Decididas en la revisión del 2026-11-25 (el usuario): inicio en la orilla exter
 
 Abiertas (todas [PREGUNTA]):
 - Cómo se detecta una curva exterior en la rejilla. Lo fija el ADR.
-- Rango seguro de `ancho_ribera_m`, `densidad_ribera_por_ha`, `ancho_meandro_m` y `profundidad_rambla_m`.
 - Escalones de la altura de la terraza entre meandros: el usuario acepta la referencia del cauce más cercano con este riesgo. Medir con SimCli.
 - Madera de arranque: 6 m³ se mantienen sin leña, y la pasarela y el muro gastan casi todo. Las reservas iniciales llegarán después; revisar cuando se decidan. (economía)
 - Propagar con `/propagate-design-change`: hidrología (la garantía de lectura del hilo a distancia) y terraformación (el sobrecoste por profundidad se mide desde la base del afloramiento).
-- Pruebas: CA-05c y CA-05d con la referencia de altura y la caída transversal; el criterio de pendiente mínima de CA-05d; y los criterios de madera de arranque (CA-11c) por adaptar a la regla de solo madera.
+- Cerrado en la sesión «generacion-mapa» (2026-11-25), con el usuario: P4 (altura de la terraza sobre el cauce más cercano), P5 (igualdad aceptada en V8; V6 con «<»), P6 (D5 se mantiene; la garantía de lectura del hilo es de hidrología y render), P7 (1,5 afloramientos/km²), P8 (xerófilas no se talan en el MVP), P9 (densidad esperada, ±20 %, recuento ≥ 100), P10 (semilla en NFC y recortada), P11 (zona de arranque = unión de dos discos). Rangos: `ancho_ribera_m` 2–12 m, `densidad_ribera_por_ha` 2–25, `ancho_meandro_m` 3–12 m, `profundidad_rambla_m` 0,5–3 m. Pruebas: CA-05c y CA-05d con la referencia y la pendiente mínima punto a punto; CA-11c con la madera de arranque (sin leña).
 
 Decisiones de la revisión del 2026-11-23: remate explícito y acotado (D1), llanura medida por lado (D2), pendiente natural por debajo del talud de tierra (D3), afloramientos finitos (D4), hilo legible hasta `distancia_lectura_hilo_m` (D5), objetivo de madera de arranque (D6), charca tallada por debajo del cauce y salida por las celdas del cauce (D7), y agua como esté si no se estabiliza (D8). La unidad de la madera queda para `produccion/recursos-y-materiales`, y no impide implementar con la madera por planta en m³.
