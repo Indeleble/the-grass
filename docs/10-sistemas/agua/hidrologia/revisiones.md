@@ -171,3 +171,30 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md (leída): 1c841b016a7c0a7841cf07a58c43b1304cfb283a
 - docs/10-sistemas/mundo/terraformacion/especificacion.md (leída): 3f34f06622fe2dd573f313706fb7a58386a724c5
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída): 7a6056f356b610904e24f64c32b83fd03e4312c1
+
+## Revisión — 2026-11-25 — Verdict: APPROVED (cuarta revisión, verificación acotada, sesión independiente hidrologia-v2)
+Modo: lean acotado (sin especialistas; revisa los cambios W6-W12 y sus cruces) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 0 · Recomendaciones: 3 · Veredicto anterior resuelto: sí (los bloqueos de decisión de la tercera revisión quedaron cerrados con W6-W12, bien aplicados en reglas, estados, casos límite, parámetros, preguntas y pruebas)
+Resumen: W6-W12 están aplicados con coherencia y cuadran con `logistica/caminos` (regla 9: Cortado de la pasarela con `histeresis_agua_m`; regla 10; barro y su reloj en días de juego), `mundo/terraformacion` (regla 11: el río es orografía y la entrada se puede cerrar; regla 16 y fases), `mundo/generacion-del-mapa` (`ancho_lecho_seco_m` = 120, línea central del cauce, regla 7) y `partida/tiempo` (aprobada, sin cambios desde la tercera). Se recomprobaron las cifras de CA-17d, CA-19d, CA-20e y CA-08d. Las cuatro interpretaciones vigentes no causan problemas con los valores por defecto. Quedan abiertas solo las preguntas 2, 4, 5 y 6, que dependen del spike R-04 y no afectan a lo que se aprueba ahora. La especificación queda lista para aprobar.
+Hallazgos:
+- [CORREGIDO] CA-19b: "un cambio en el paso t … responde en t + 1" contradecía CA-19h, terraformación (regla 3/cadencias) y F0, donde el cambio se aplica en la fase 1 y el agua de la fase 2 del mismo paso ya lo ve. Reescrito con las fases.
+- [CORREGIDO] CA-20f: "un único punto de corte, en el tramo 2" suponía una numeración no dicha; ahora numerados de aguas arriba a aguas abajo.
+- [CORREGIDO] Pregunta 3: la pregunta de caminos sobre su reloj ya está cerrada en `logistica/caminos` (mismo reloj); preguntas 14 y 15 reordenadas; sangría suelta en Estados y transiciones.
+- [RECOMENDADO] Regla 14 y `tolerancia_orilla_m`: en un tramo recto, la tolerancia también mete en la orilla puntos del mismo cauce aguas arriba, más altos en `pendiente_cauce_min` × distancia. Con los valores por defecto son unos 0,035 m (0,0005 × 70 m), muy por debajo de `margen_inundacion_m`; en el extremo de los rangos (0,005 × 300 m) es 1,5 m y la inundación dejaría de contar. Propuesta de restricción de validación, a decidir por el usuario.
+- [RECOMENDADO] Regla 14: sigue sin decir si la orilla de ramblas, meandros abandonados y charca inicial cuenta como "cauce" (su profundidad no la da la regla 2 de generación). Arrastrado de la tercera revisión; a decidir por el usuario.
+- [RECOMENDADO] Las preguntas 2, 4, 5 y 6 dependen del spike R-04; la 6 sigue siendo la de más riesgo para el estado Cortado y su aviso.
+- Detalle menor: en `pruebas.md` algunos ID van fuera de orden (CA-15i antes de CA-15g, CA-17d antes de CA-17c, CA-20f antes de CA-20c); se dejan para no mover filas.
+- Para otros documentos: `mundo/terraformacion`, caso límite "Si un encargo cierra la entrada o la salida del río", cita solo la regla 13 de hidrología; conviene citar también la 2 (entrada cerrada, W9 b). Siguen pendientes las de la tercera revisión (`partida/tiempo` l.531 y l.535; `logistica/caminos` cita tiempo en borrador; `pilares.md` sin el criterio del agua que no es una entidad).
+Huellas (git hash-object):
+- docs/10-sistemas/agua/hidrologia/especificacion.md (revisada): 59aa39863352aa7cfe92bf514b8602b24dc7d570
+- docs/10-sistemas/agua/hidrologia/pruebas.md (revisada): 548cfbc95ea0981320287b4039ae459f843f051a
+- docs/10-sistemas/agua/hidrologia/especificacion.md (tras las correcciones): 63c7fcc29c57b68c92bd3276663b7368a92cf511
+- docs/10-sistemas/agua/hidrologia/pruebas.md (tras las correcciones): 9b1550744546e21cca9f36e03bd3edade75e1d85
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/logistica/caminos/especificacion.md: 6660da31189c07b2f84330033bc4aec765502877
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: df7fc610cc7e446096cca5ae386f206fc49fd30c
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 7a4fb0f26cd07483fbe0d39337eae05d65a9ae32
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
