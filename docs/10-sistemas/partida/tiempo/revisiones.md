@@ -533,5 +533,5 @@ Hechos en la sesión principal, con decisiones del usuario.
 - **Decisión del usuario (2026-11-25):** acepta el resultado. La opción (a) de la decimoctava (retirar la garantía de hash con atraso) queda sin efecto. La regla 10, CA-20 y CA-21 se quedan como están.
 - **Regla 11:** aclara que lo que se pierde es tiempo real, no pasos, y que la secuencia de pasos es la misma en cualquier equipo. Pregunta 5 cerrada.
 - **CA-22:** tope de prueba de 10 pasos por fotograma fijado en el doble (el valor real lo fija el ADR); el atraso que supera el tope se pierde como tiempo real, sin saltar pasos.
-- **Sin resolver de los recomendados de CA-22:** la velocidad real publicada puede superar la efectiva durante una ráfaga de recuperación. Falta decidir si se muestra tal cual o se acota. Lo debe ver la próxima revisión.
+- **Velocidad real durante una ráfaga** (recomendado de CA-22): decidido por el usuario (2026-11-25), la velocidad real publicada nunca supera la efectiva; aplicado en la regla 11 y en CA-22.
 Siguiente: revisión independiente de estos cambios.
