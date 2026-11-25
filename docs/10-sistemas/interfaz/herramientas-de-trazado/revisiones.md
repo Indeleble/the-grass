@@ -288,3 +288,17 @@ Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 3e19378a8c5fc5d3d561453ce6636b4d6e6826c9
 - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 67b37cf9898f56ac36fb59038d99143c2f2e6954
 - docs/10-sistemas/agua/hidrologia/especificacion.md: a225bf76c528d73496f25a253988e58d57cb1399
+
+## Cambios sin revisión — 2026-11-25 (criterio sin marcas ni avisos predictivos)
+Criterio de diseño del usuario (2026-11-25), aplicado en la sesión herramientas-cri: se avisa del estado, no de la predicción; las marcas son de la obra, no del mundo; no hay «zanja del jugador» como concepto propio.
+- Regla 3: la clase «construible con aviso» dice lo que ya pasa, nunca lo que podría pasar. Quitadas las filas de dique («el relleno puede hacer de dique»), crecida («se inundará en crecidas ordinarias»), margen de la pasarela («margen escaso», «nacerá Cortada»), vado que «nacerá Cortado», nivel según las estaciones, «el agua entrará al terminar el último corte» y «el agua del cauce se redistribuirá». Se mantiene «intransitable ahora» (agua de hoy). Nota nueva bajo la tabla: sin avisos predictivos.
+- Regla 4: la lista de notas que no cuentan en la revalidación queda en «bajo el agua», «tierra que falta», material insuficiente e «intransitable ahora»; ejemplo de número dentro de un motivo cambiado.
+- Regla 13: el cruce es un cauce o una hondonada por su forma; una excavación del jugador cuenta solo si su forma la hace hondonada. El cruce muestra el agua de hoy y la altura del tablero sobre ella como datos, sin avisos. Quitada «zanja» de la fila de vado o pasarela fuera de cauce (regla 3) y del último punto de la regla 13. Regla 25: «cauces» sustituido por «terraza que toca un cauce», con la nota de que cortar o rellenar un cauce no lleva aviso.
+- F2: la propuesta sale del terreno que el jugador ve hoy (`altura_pasarela_min_m` sobre la orilla alta y sobre la loma más alta bajo el tablero). Sin `cota_crecida`, sin `margen` y sin avisos; el ejemplo se rehace. Quitado el parámetro `holgura_pasarela_m`. La medida contra la crecida ordinaria de H3 (pregunta 7) queda sin efecto; la pregunta 7 lo dice.
+- Interacción con hidrología, referencias cruzadas, requisitos visuales (cruces y lo que necesita la vista) y petición a hidrología: sin nivel de crecida.
+- Fantasía: «sin sorpresas» acotado a la obra; el mundo puede sorprender.
+- Marcas: «Cómo se ven reemplazo, partido e islas» y la tabla del plano confirmado: las marcas de reemplazo, hueco de un Partido y nodo suelto se ven solo con una herramienta de trazado abierta o mientras la obra que las causa está en ejecución; sin herramienta ni obra, sin marcas persistentes; la ficha y «consultar un sitio» siguen dando el estado. Requisito visual nuevo «Marcas de obra, no del mundo». Las marcas de isla, «atrapado», «nadie llega» y Cortado se quedan (avisos de estado de `interfaz/avisos` y caminos). Pregunta 4 cerrada.
+- pruebas.md: CA-15, CA-17, CA-17b, CA-17d, CA-44, CA-44b, CA-45, CA-48, CA-48e, CA-48p, CA-77b y CA-78d ajustados; CA-45d, CA-46, CA-47, CA-47c y CA-48m reescritos; CA-46b sin crecida.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 71b82cca5ac5196bbcf0f036ca92ee3388bd6d43
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 7e23493955cfd86c3316a379b4289c000ff16316
