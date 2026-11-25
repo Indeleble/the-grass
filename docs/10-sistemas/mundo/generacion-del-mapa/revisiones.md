@@ -146,3 +146,30 @@ Huellas (git hash-object, tras los cambios):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 — Verdict: NEEDS REVISION (corregida en generacion-r4; falta revisión independiente)
+Modo: lean (sin subagentes; lentes aplicadas por la sesión) · Tamaño: M · Especialistas: ninguno · Sesión: generacion-r4 (`/design-review` independiente sobre la versión de generacion-r3)
+Bloqueos: 6 (corregidos aquí, 4 con decisiones del usuario) · Recomendaciones: 4 · Veredicto anterior resuelto: parcial (P1–P11 y D1–D8 no reabiertos)
+Resumen: la versión corregida cierra el núcleo (inicio, ribera de la curva, terrazas con caída, pendiente mínima punto a punto en drenaje y rellano, P4–P11). Quedaban huecos de criterio: parámetros de meandro y rambla sin regla ni CA, escarpe medido con máximo frente a «Uso», altura de la terraza fuera de sitio para k ≥ 2, la madera de arranque sin especie definida (V16 no se sostenía) y la ribera sin conjunto propio (CA-11b y CA-11d chocaban). Con cuatro decisiones del usuario y las correcciones de texto se cierran. La versión corregida necesita revisión independiente antes de aprobar.
+Hallazgos:
+- [BLOQUEO] Regla 4, Parámetros, pruebas: `radio_meandro_m`, `ancho_meandro_m` y `profundidad_rambla_m` no los usaba ninguna regla y no tenían CA. → Decisión: meandro en arco de radio `radio_meandro_m` y ancho `ancho_meandro_m`, con `profundidad_meandro_m` bajo la llanura; rambla con `profundidad_rambla_m` bajo la superficie, a media anchura. CA-07d y CA-07e nuevos. Apertura del arco como [PREGUNTA].
+- [BLOQUEO] CA-05d: el escarpe se medía con la mayor F1 de la zona, pero «Uso» lo lista entre los mínimos punto a punto. → Decisión: punto a punto.
+- [BLOQUEO] Regla 3, CA-05c: «dentro de la zona del rellano» no existe para k ≥ 2 (el rellano solo está en la terraza 1). → Corrección: altura en cualquier punto del borde superior del escarpe, sobre el cauce más cercano a ese punto.
+- [BLOQUEO] Regla 8, V16, CA-11c: la regla no decía qué especie se coloca, y V16 usa la mayor madera por planta. → Decisión: especie viable de mayor madera por planta; CA-11c lo comprueba.
+- [BLOQUEO] Regla 8, CA-11b, CA-11d: la ribera «iba en la lista de arranque» pero se coloca fuera de la zona. → Decisión: conjunto propio, fuera de la madera, el número y la densidad de arranque y de las dispersas; CA-11d excluye la ribera.
+- [BLOQUEO] Regla 4, terraformación T-D1: la base del afloramiento estaba implícita y no citada. → Corrección: definida como «base» (la superficie que tendría el terreno sin él) y citada para el coste de roca de terraformación (T-D1, decisión del usuario de 2026-11-25).
+- [RECOMENDADO] CA-11g: sin guarda de recuento; «ninguna se justifica solo por una rambla» no era comprobable. → Reescrito: distancia a una celda del cauce o de la charca; ±20 % solo con recuento ≥ 100 (propuesta, misma guarda que CA-11d).
+- [RECOMENDADO] Propagación a `mundo/terraformacion`: su T-D1 debe citar la base del afloramiento (ahora citada en generación). Pendiente de /propagate-design-change.
+- [RECOMENDADO] Propagación a `agua/hidrologia`: la garantía de lectura del hilo a distancia sigue en P6 (hidrología y render).
+- [DETALLE] Dependencias sin especificación (`ecologia/vegetacion`, `mundo/suelo`, `produccion/recoleccion`, `produccion/recursos-y-materiales`, `partida/inicio-y-fin`): existen carpeta y README; correcto como «sin especificación», no son referencias rotas. `data/` no existe en el repositorio.
+Decisiones del usuario (2026-11-25, generacion-r4): ribera como conjunto propio; madera de arranque con la especie de mayor madera; meandros en arco con radio y ancho; rambla con profundidad a media anchura; escarpe punto a punto.
+Preguntas abiertas nuevas: apertura del arco del meandro (¿la fija el ADR?).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 7f14fc3be68983ba8118d3dd43a581a02d6c8a33
+- docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md: 59f86dc609fb1633286e0896ef257b6c25b65114
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída, solo citas): 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída, solo citas): b16b1b8a98de59d3d978e103ca1f25ba402770fa
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída, solo citas): a0e761a4f248606c29ea1531eb8ca3ae21de046a
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
