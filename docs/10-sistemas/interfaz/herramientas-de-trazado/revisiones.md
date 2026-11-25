@@ -302,3 +302,16 @@ Criterio de diseño del usuario (2026-11-25), aplicado en la sesión herramienta
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 71b82cca5ac5196bbcf0f036ca92ee3388bd6d43
 - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 7e23493955cfd86c3316a379b4289c000ff16316
+
+## Cambios sin revisión — 2026-11-25 (respuestas 1-3 y validación por la física)
+Respuestas del usuario (2026-11-25) a las preguntas 1-3 de la entrada anterior, todas con la opción (a), y su principio «el juego valida la física, no el estado del agua» (propuesta-pilares-2026-11-25), aplicados en la sesión herramientas-c2:
+- Pregunta 1: regla 7: un plano sin confirmar solo se ve con alguna herramienta de trazado abierta; el de la otra herramienta, tenue y "pendiente". Requisitos visuales: punto nuevo «Plano sin confirmar»; en «Marcas de obra», el fantasma y el plano sin confirmar solo con herramienta.
+- Pregunta 2: regla 8 y requisito visual «Plano confirmado»: «en cola» y «confirmado, sin empezar» se ven mientras la obra existe, con o sin herramienta.
+- Pregunta 3: reglas 3 y 13: un vado con el agua de hoy por encima de su umbral no lleva aviso (tampoco «intransitable ahora», que queda para caminos que no son vado ni pasarela); el cruce solo muestra la profundidad actual como dato.
+- Validación por la física: regla 3, párrafo nuevo «Se valida la física, no el agua del momento»: ninguna clase depende del agua de hoy; se puede trazar y confirmar con el río crecido y la obra espera por la simulación (caminos y terraformación). Quitado «con agua visible» de la fila «extremo de pasarela fuera de orilla seca» y «agua visible» de la fila del acopio. Regla 13: la orilla seca se valida solo por la orografía (fuera de los cauces del mapa estático). F2: el agua de hoy no mueve la propuesta, tampoco con el río por encima de las orillas. Casos límite: el agua no cambia la clase de una parte. Interacción con hidrología: agua por celda, sin tratar ninguna masa de agua como entidad.
+- Preguntas abiertas 8, 9 y 10 añadidas y cerradas con la decisión y la fecha.
+- pruebas.md: CA-03e, CA-25m y CA-45g nuevos; CA-07b, CA-15, CA-48b y CA-48g reescritos o ampliados para que el agua no cambie la clase; CA-44 y CA-78d sin «charca» (el agua no es entidad), CA-78d con el acopio sobre agua aceptado.
+- Pendiente fuera de estas rutas (propuesto en el informe): caminos define la orilla seca con «sin agua visible al trazar»; terraformación, regla 5, rechaza el acopio sobre agua visible.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: b16f1bcde7b79a419f6fe2109e1357c2b51794dd
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: d7cf8f4e8f5f9c64fa2b17ec6cd4cf417a00f715
