@@ -1,8 +1,8 @@
 ---
 titulo: Herramientas de trazado
 sistema: interfaz/herramientas-de-trazado
-estado: borrador
-fecha: 2026-11-23
+estado: aprobado
+fecha: 2026-11-25
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md

@@ -5,9 +5,9 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 30 |
+| borrador | 29 |
 | en-revision | 0 |
-| aprobado | 4 |
+| aprobado | 5 |
 | Preguntas abiertas | 38 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
@@ -68,7 +68,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
-| | herramientas-de-trazado | [borrador](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 2 (1 aplazada) |
+| | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 1 (aplazada) |
 | | avisos | pendiente | pendiente | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |

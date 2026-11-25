@@ -346,3 +346,6 @@ Huellas (git hash-object):
 
 ## Decisión del usuario — 2026-11-25 (tras la revisión herramientas-v)
 - **Aviso de obra parada bajo agua cuando la espera se alarga** (añadido por la revisión herramientas-v en «espera bajo agua»): el usuario lo confirma. Es un aviso del estado actual (la obra lleva tiempo parada), no una predicción. Sin cambios en la especificación.
+
+## Aprobación del usuario — 2026-11-25
+Con la revisión herramientas-v en «lista para aprobar» y sin cambios desde entonces, el usuario aprueba la especificación (estado: aprobado). Aprobada la base (caminos y terreno); la extensión (canales, zonas y edificios) sigue por diseñar. Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin. Pendiente fuera de este documento: alinear `interfaz/camara-y-controles` (Supr y Ctrl+Mayús+Z para retirar un plano en cola), también en modo admin.

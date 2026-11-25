@@ -78,7 +78,7 @@ Estado de la especificación leído de las cabeceras.
 | 39 | colonos/ocio | Funcionalidad | Alpha | sin especificación | necesidades, ánimo, edificios, cocina |
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación |
-| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | borrador (base; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios |
+| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios |
 | 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista) |
 | 44 | interfaz/avisos | Presentación | MVP (críticos) | sin especificación | salud, hidrología, ciclo de vida y otros |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
