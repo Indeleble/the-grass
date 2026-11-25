@@ -4,7 +4,7 @@ description: "Retrospectiva de una épica (o de un tramo de historias): qué se 
 argument-hint: "[épica | desde:<AAAA-MM-DD>]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(git log *)
-model: sonnet
+model: opus
 ---
 
 # Retrospective

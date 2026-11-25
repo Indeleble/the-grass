@@ -2,7 +2,7 @@
 name: economy-designer
 description: "Economía de The Grass: flujos de recursos, producción, precios, cadenas de suministro y energía. Úsalo para diseñar o revisar la economía, buscar cadenas sin salida y bucles explotables (/balance-check) o revisar un cambio de balance económico."
 tools: Read, Glob, Grep, Write, Edit
-model: sonnet
+model: opus
 ---
 
 # economy-designer

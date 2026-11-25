@@ -4,7 +4,7 @@ description: "Plan de pruebas de una épica o historia antes de implementarla: c
 argument-hint: "[épica | historia: ruta | sistema: nombre]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: sonnet
+model: opus
 ---
 
 # QA Plan

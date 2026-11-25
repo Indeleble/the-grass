@@ -5,7 +5,7 @@ argument-hint: "<ruta-de-historia>"
 user-invocable: true
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(dotnet build *), Bash(dotnet test *), Bash(dotnet format *), Bash(git status*), Bash(git log *), Bash(git diff *), Bash(git branch*), Bash(git add *), Bash(git commit *), Bash(git switch *), Bash(git merge *)
-model: sonnet
+model: opus
 ---
 
 # Story Done

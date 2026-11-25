@@ -4,7 +4,7 @@ description: "Revisa una especificación (y su pruebas.md): si está completa, s
 argument-hint: "<ruta-de-especificacion.md> [--review full|lean]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(git hash-object *)
-model: sonnet
+model: opus
 ---
 
 # Design Review

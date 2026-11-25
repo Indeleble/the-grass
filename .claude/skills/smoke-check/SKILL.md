@@ -4,7 +4,7 @@ description: "Comprobación rápida de salud del proyecto entero: build sin warn
 argument-hint: "[rapido]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(dotnet *), Bash(git rev-parse *), Bash(git status*), Bash(git branch*), Bash(git log *), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
-model: sonnet
+model: opus
 ---
 
 # Smoke Check

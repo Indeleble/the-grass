@@ -2,7 +2,7 @@
 name: lead-programmer
 description: "Revisión de código de The Grass (/revisar-codigo), estándares de código limpio y deuda técnica. Solo hace refactors acotados y aprobados. Úsalo para revisar cambios, juzgar si una historia o arquitectura se puede implementar con TDD en ≤6 archivos, o planificar un refactor."
 tools: Read, Glob, Grep, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # lead-programmer

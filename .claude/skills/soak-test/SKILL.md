@@ -4,7 +4,7 @@ description: "Prueba de resistencia headless de la simulación: SimCli con semil
 argument-hint: "[--seed <n>] [--days <n>] [linea-base | comparar]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(dotnet run --project tools/SimCli *), Bash(dotnet build *), Bash(git rev-parse *), Bash(git log *)
-model: sonnet
+model: opus
 ---
 
 # Soak test (headless)

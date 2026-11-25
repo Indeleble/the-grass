@@ -2,7 +2,7 @@
 name: producer
 description: "Alcance, orden de trabajo y estado de The Grass. Convierte diseños aprobados en épicas e historias y juzga si son realistas. Úsalo para revisar la estructura de épicas, el tamaño de una historia, el crecimiento del alcance o el panel de una puerta de fase."
 tools: Read, Glob, Grep, Write, Edit
-model: sonnet
+model: opus
 ---
 
 # producer

@@ -2,7 +2,7 @@
 name: technical-artist
 description: "Pipeline de assets y generación procedural de mallas de The Grass: vegetación, edificios, canales, LOD y MultiMesh en src/Game. Úsalo para historias de generadores de mallas, revisar el presupuesto de render o la lente de render de una especificación o ADR."
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # technical-artist

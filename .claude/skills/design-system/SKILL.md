@@ -4,7 +4,7 @@ description: "Redacta, sección a sección y con el usuario, la especificación 
 argument-hint: "<sistema>/<subsistema> | retrofit <ruta-de-especificacion.md>"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: sonnet
+model: opus
 ---
 
 # Design System

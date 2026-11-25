@@ -4,7 +4,7 @@ description: "Fase B: monta la infraestructura de tests sobre el esqueleto de /s
 argument-hint: "[force]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, WebFetch, Bash(dotnet *), Bash(git status*), Bash(git remote -v)
-model: sonnet
+model: opus
 ---
 
 # Test Setup

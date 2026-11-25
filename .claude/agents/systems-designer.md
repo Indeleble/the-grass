@@ -2,7 +2,7 @@
 name: systems-designer
 description: "Especificaciones de sistemas de The Grass: reglas, fórmulas, estados, casos límite y balance base en data/. Úsalo para redactar o revisar una especificación o su pruebas.md, probar fórmulas con valores de frontera o revisar un cambio de balance."
 tools: Read, Glob, Grep, Write, Edit, WebSearch
-model: sonnet
+model: opus
 ---
 
 # systems-designer

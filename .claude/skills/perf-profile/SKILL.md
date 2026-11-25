@@ -4,7 +4,7 @@ description: "Perfil de rendimiento: mide la simulación con SimCli (coste por t
 argument-hint: "[sistema | full] [--seed <n>] [--days <n>]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(dotnet run --project tools/SimCli *), Bash(dotnet build *), Bash(git rev-parse *)
-model: sonnet
+model: opus
 ---
 
 # Performance Profile

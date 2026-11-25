@@ -4,7 +4,7 @@ description: "Comprueba si una historia está lista para implementarse: criterio
 argument-hint: "<ruta-de-historia> | <épica> | todas"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, AskUserQuestion
-model: sonnet
+model: opus
 ---
 
 # Story Readiness

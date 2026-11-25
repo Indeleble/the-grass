@@ -4,7 +4,7 @@ description: "Mantiene la suite de regresión: cruza los criterios de pruebas.md
 argument-hint: "[update | audit | report]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(dotnet test *)
-model: sonnet
+model: opus
 ---
 
 # Regression Suite

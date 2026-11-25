@@ -4,7 +4,7 @@ description: "Primera sesión o vuelta tras una pausa: comprueba el entorno de T
 argument-hint: "[sin argumentos]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(dotnet --list-sdks), Bash(dotnet --version), Bash(git status*), Bash(git branch*), Bash(git log *), Bash(git remote -v), Bash(printenv GRASS_ADMIN), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe --version)
-model: sonnet
+model: opus
 ---
 
 # Start

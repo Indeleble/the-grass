@@ -2,7 +2,7 @@
 name: ux-designer
 description: "Experiencia de usuario de The Grass: flujos, pantallas e información en pantalla, incluidas las capas de suelo y agua. Úsalo para especificar o revisar la interfaz en docs/10-sistemas/interfaz/ o la sección de interfaz de otra especificación."
 tools: Read, Glob, Grep, Write, Edit
-model: sonnet
+model: opus
 ---
 
 # ux-designer

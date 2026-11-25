@@ -2,7 +2,7 @@
 name: ui-programmer
 description: "Implementa la interfaz de The Grass en Godot (src/Game, UI) a partir de las especificaciones del ux-designer: paneles, capas de información, avisos. Úsalo para historias de UI o para revisar la viabilidad de una pantalla."
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # ui-programmer

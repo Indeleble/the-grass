@@ -2,7 +2,7 @@
 name: art-director
 description: "Estilo visual y coherencia de The Grass. Mientras se use greybox y Kenney, decide qué assets se usan y cómo se leen. Úsalo para definir o revisar estándares de arte, la respuesta visual de una especificación o la legibilidad de una captura."
 tools: Read, Glob, Grep, Write, Edit, WebSearch
-model: sonnet
+model: opus
 ---
 
 # art-director

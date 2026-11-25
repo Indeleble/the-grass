@@ -2,7 +2,7 @@
 name: godot-shaders-specialist
 description: "Shaders y materiales de The Grass en Godot 4.7: agua, terreno, vegetación y efectos. Lee el estado de la simulación, nunca lo modifica. Úsalo para historias de shaders o para revisar el coste de render de un efecto."
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # godot-shaders-specialist

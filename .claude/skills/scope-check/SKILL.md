@@ -4,7 +4,7 @@ description: "¿Ha crecido el alcance? Compara lo planificado en una épica, his
 argument-hint: "[épica | ruta-de-historia | sistema/subsistema]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(git log *), Bash(git diff --stat *)
-model: haiku
+model: opus
 ---
 
 # Scope Check

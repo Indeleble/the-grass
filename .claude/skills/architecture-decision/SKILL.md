@@ -4,7 +4,7 @@ description: "Redacta un ADR con el usuario: contexto, requisitos TR que lo moti
 argument-hint: "<título> [--sistema <sistema>/<subsistema>] | retrofit <ruta> | aprobar ADR-NNNN"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion
-model: sonnet
+model: opus
 ---
 
 # Architecture Decision

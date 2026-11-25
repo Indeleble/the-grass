@@ -4,7 +4,7 @@ description: "Informe de bug estructurado a partir de una descripción o del an�
 argument-hint: "[descripción] | analyze <ruta> | verify <BUG-ID> | close <BUG-ID>"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(dotnet test *), Bash(dotnet run --project tools/SimCli *), Bash(git log *), Bash(git rev-parse *)
-model: sonnet
+model: opus
 ---
 
 # Bug Report

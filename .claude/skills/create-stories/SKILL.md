@@ -4,7 +4,7 @@ description: "Divide una épica en historias implementables: cada una con sus cr
 argument-hint: "<slug-de-épica>"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion
-model: sonnet
+model: opus
 ---
 
 # Create Stories

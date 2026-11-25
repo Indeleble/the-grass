@@ -4,7 +4,7 @@ description: "Regenera el índice maestro docs/README.md y el bloque de índice 
 argument-hint: "[sin argumento | comprobar]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: haiku
+model: opus
 ---
 
 # Indexar docs

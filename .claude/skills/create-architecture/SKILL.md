@@ -4,7 +4,7 @@ description: "Fase de arquitectura (ยง15a del paquete): extrae los requisitos tร
 argument-hint: "[full | requisitos | capas | flujo | fronteras | adrs] "
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent
-model: sonnet
+model: opus
 ---
 
 # Create Architecture

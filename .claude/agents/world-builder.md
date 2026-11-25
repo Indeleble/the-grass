@@ -2,7 +2,7 @@
 name: world-builder
 description: "Mundo físico de The Grass: mapa procedural, terreno, hidrología y agua, suelo, vegetación y su generación. Coordina R-01, R-04 y R-05. Úsalo para especificar o revisar subsistemas de docs/10-sistemas/mundo/ o fijar el alcance de un fenómeno."
 tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch
-model: sonnet
+model: opus
 ---
 
 # world-builder

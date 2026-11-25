@@ -2,7 +2,7 @@
 name: qa-tester
 description: "Calidad de The Grass: criterios de aceptación comprobables, casos de prueba, tests de regresión, /soak-test, informes de bugs y de playtest. Prueba, no arregla. Úsalo para revisar pruebas.md o los criterios de las historias, escribir casos de prueba o reproducir un bug con semilla."
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # qa-tester

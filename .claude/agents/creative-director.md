@@ -2,7 +2,7 @@
 name: creative-director
 description: "Guarda los pilares de The Grass y arbitra conflictos entre diseños. Úsalo para revisar si una especificación, un prototipo o un recorte encaja con la descripción del juego y los pilares, o cuando dos diseños chocan. Escribe solo pilares y glosario, en borrador."
 tools: Read, Glob, Grep, Write, Edit
-model: sonnet
+model: opus
 ---
 
 # creative-director

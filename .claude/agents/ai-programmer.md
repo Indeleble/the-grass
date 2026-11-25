@@ -2,7 +2,7 @@
 name: ai-programmer
 description: "Ciudadanos de The Grass: comportamiento, necesidades, pathfinding y planificación, todo dentro de src/Simulation, determinista y a escala de miles de agentes. Úsalo para implementar historias de ciudadanos o revisar el coste y el determinismo del comportamiento."
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # ai-programmer

@@ -4,7 +4,7 @@ description: "Mapa de sistemas: dependencias entre sistemas y subsistemas, capas
 argument-hint: "[siguiente | <sistema>]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: sonnet
+model: opus
 ---
 
 # Map Systems
