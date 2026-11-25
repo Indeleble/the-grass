@@ -535,3 +535,33 @@ Hechos en la sesión principal, con decisiones del usuario.
 - **CA-22:** tope de prueba de 10 pasos por fotograma fijado en el doble (el valor real lo fija el ADR); el atraso que supera el tope se pierde como tiempo real, sin saltar pasos.
 - **Velocidad real durante una ráfaga** (recomendado de CA-22): decidido por el usuario (2026-11-25), la velocidad real publicada nunca supera la efectiva; aplicado en la regla 11 y en CA-22.
 Siguiente: revisión independiente de estos cambios.
+
+## Revisión — 2026-11-25 (decimonovena, sesión independiente tiempo-r20) — Verdict: NEEDS REVISION → corregida en la sesión
+Modo: acotado (los cambios tras la decimoctava: regla 11, «Cuándo termina un paso», «Orden dentro de un fotograma», guarda desde s_k + d_k, CA-16b, CA-18d(q), CA-20, CA-21, CA-21c, CA-22) · Tamaño: S · Especialistas: ninguno; revisión directa de la sesión
+Bloqueos: 6 (todos corregidos en esta sesión; 2 con decisión del usuario) · Recomendaciones: 1 (aplicada) · Veredicto anterior resuelto: sí (la pregunta 5 está cerrada y la regla 11, CA-20 y CA-21 son coherentes con ella)
+Resumen: La regla 11, la pregunta 5 cerrada, CA-16b, CA-18d(q), CA-20, CA-21 y CA-21c cuadran con el reloj de pasos. Fallaban: «Cuándo termina un paso» seguía diciendo que los pendientes «se pierden» (pasos, contra la regla 11); el reloj de pasos no decía dónde empieza al reanudar, de modo que cada pausa dejaba atraso y una ráfaga; la publicación «en el primer fotograma con t ≥ s_k + d_k» era imposible con atraso, y con ella la guarda y la latencia de pausar; CA-22 no podía detectar una recuperación completa del atraso; y «durante una ráfaga se publica la efectiva» se podía leer como publicar 50 aunque la medida siguiera por debajo.
+Hallazgos:
+- [BLOQUEO, corregido] «Cuándo termina un paso»: «los pendientes anteriores se pierden» decía pasos, contra la regla 11 («nunca se saltan pasos») y CA-21. Corregido: se pierde el tiempo real de los N − T primeros tramos; el paso k toma el antiguo s_{k+N−T} y sigue siendo el siguiente que se ejecuta.
+- [BLOQUEO, corregido] Reloj de pasos sin inicio: con s_{k+1} = s_k + d_k y sin reinicio, al reanudar tras una pausa todo el tiempo de pausa quedaría pendiente: ráfaga hasta el tope, atraso perdido y velocidad real por debajo de 1 tras cada pausa. Corregido: al pasar a Corriendo desde una pausa (también la primera vez y tras cargar), s = t(f) del fotograma en que hace efecto; un cambio de velocidad corriendo no reinicia el reloj. CA-16c(a) nuevo. CA-21d ya lo suponía (s_k = t(f_k)).
+- [BLOQUEO, corregido] Publicación con atraso: un paso ejecutado después de s_k + d_k no puede publicarse en «el primer fotograma con t ≥ s_k + d_k», que ya pasó. Corregido: se publica en el fotograma de su ejecución (también en la regla 9).
+- [BLOQUEO, corregido con decisión del usuario] Guarda con atraso: desde s_k + d_k, la guarda se podía gastar antes de que la pausa se viera (a 1x con un tope de 10, hasta unos 3 s). Decisión del usuario (2026-11-25): si el paso se publica con atraso, la guarda termina en t_f + guarda; sin atraso no cambia. CA-18d(r) nuevo; (a)-(q) sin cambios.
+- [BLOQUEO, corregido con decisión del usuario] Acciones con atraso: con pasos pendientes, la acción pertenecía al paso del tramo que contiene t, todavía sin ejecutar, y la pausa esperaba a los pendientes (latencia de hasta el tope, contra la latencia acotada). Decisión del usuario (2026-11-25): hace efecto tras el último paso ejecutado; los pendientes no se ejecutan y su tiempo real se pierde. Sin atraso no cambia (CA-16b igual). CA-16c(b) nuevo.
+- [BLOQUEO, corregido] CA-22: «300 pasos más lo que el tope permite» era 300 + 600 (o 300 + 300), por encima de lo que el propio tope deja ejecutar, así que no detectaba una recuperación completa del atraso. Reescrito con aserciones separadas: ≤ 10 pasos por fotograma, ≤ 311 en el primer segundo tras normalizarse (control negativo: unos 600), sin huecos en los números de paso, y velocidad real publicada ≤ 50.
+- [RECOMENDADO, aplicado] Regla 11: «durante una ráfaga se publica la efectiva» se reescribe como el mínimo entre la medida y la efectiva (la decisión del usuario, sin cambio). Se define el tiempo de mundo avanzado con el reloj de pasos (no con la hora publicada), para que el retraso de publicación no mueva la razón de CA-21c en los cambios de franja.
+Verificado sin cambios: CA-16b (300 pasos/s, 5 por fotograma), CA-18d(a)-(q) frente a [t_efecto, t_efecto + guarda), CA-20 y CA-21 (hash por tiempo de mundo; 25 ± 1 con medio presupuesto), CA-21c (0,904; 9,2 y 0,92).
+Dependencias: `logistica/caminos` e `interfaz/herramientas-de-trazado` cambiaron desde la decimoctava; no citan «al terminar el paso», el fotograma ni la guarda, así que no cruzan con estos cambios. Hidrología, cámara y controles, ciclo de luz, pilares y descripción sin cambios.
+Veredicto tras los arreglos: sin bloqueos abiertos en lo revisado; las preguntas 1 a 3 están aplazadas y no bloquean. Como los arreglos son nuevos (dos con decisión del usuario), conviene una lectura independiente corta de «Cuándo termina un paso», la guarda, CA-16c, CA-18d(r) y CA-22 antes de aprobar.
+Propuestas fuera de la sesión: `interfaz/camara-y-controles` (aprobada): al propagar la duodécima a decimoquinta, incluir que con atraso la guarda se alarga hasta el fotograma de efecto visible + guarda y que pausar hace efecto tras el último paso ejecutado. Pendiente de arquitectura: el tope de pasos por fotograma y el presupuesto, como ya estaba.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: b2d501ef288ce6b54ce9edf1f3e46bfc38b444b4
+- docs/10-sistemas/partida/tiempo/pruebas.md: 5e013aa6f9214a7ffd1ccd313558a826c709b380
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: da5d220d9b2ce4275ccbcd18e8fc76407ca60fa3
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 5c3e789864ccc24c1ea822224488020f37824c78
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
