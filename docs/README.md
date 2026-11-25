@@ -5,16 +5,16 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 31 |
+| borrador | 30 |
 | en-revision | 0 |
-| aprobado | 2 |
+| aprobado | 3 |
 | Preguntas abiertas | 24 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
-- [Descripción del juego](00-vision/descripcion-del-juego.md): del usuario (borrador, sin preguntas abiertas)
+- [Descripción del juego](00-vision/descripcion-del-juego.md): del usuario (aprobado, sin preguntas abiertas)
 - [Pilares](00-vision/pilares.md): aprobado
 - [Lore](00-vision/lore.md): borrador
 - Glosario: pendiente
