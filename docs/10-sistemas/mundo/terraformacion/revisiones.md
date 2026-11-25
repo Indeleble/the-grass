@@ -334,3 +334,33 @@ Sesión en paralelo `terraformacion-d2`. Aplica la decisión del usuario del 202
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: df7fc610cc7e446096cca5ae386f206fc49fd30c
 - docs/10-sistemas/mundo/terraformacion/pruebas.md: f5e5284b45e9eed9ae2ea7a792b490734fc70e1b
+
+## Revisión — 2026-11-25 (octava) — Verdict: APPROVED (independiente; revisada en la sesión solo en redacción y coherencia)
+Modo: lean, acotado (sesión en paralelo `terraformacion-v2`, sin especialistas): los cambios de la entrada «Cambios sin revisión — 2026-11-25 (pregunta 8 y referencia de F3)», las correcciones de la séptima y los cruces con caminos, generación, hidrología, herramientas de trazado (aprobada) y tiempo (aprobada) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 0 · Recomendaciones: 4 (4 correcciones de redacción o coherencia aplicadas aparte) · Veredicto anterior resuelto: sí (pregunta 8 cerrada con la opción a y aplicada en las reglas 4, 5, 9 y 15, estados, Cadencias, casos límite y CA-93j a CA-93n; las siete correcciones de la séptima siguen en pie)
+Resumen: la pregunta 8 queda aplicada de forma coherente: la reserva nueva se salta los acopios con agua en la tierra, la tierra comprometida y el material de los muros; el tramo pasa a Esperando tierra o material con su marca y el aviso en el acto, y vuelve a reservar en la fase 1 siguiente a la fase 2 que deja el acopio seco; la reserva previa se mantiene. La referencia fija de F3 cuadra con la tabla «Datos que expone la generación» (la altura cambia y la mantiene terraformación; la base del afloramiento es fija) y CA-83b da 32,4 h y 44,4 h con F3. Sin [PREGUNTA] abiertas; ninguna decisión ni principio reabierto. Lista para que el usuario decida su aprobación.
+Correcciones aplicadas (redacción y coherencia):
+- Regla 15: el punto «Todos los avisos…» estaba pegado al de «Obra de camino parada»; separado.
+- F2: el balance que muestra el plano no cuenta lo que guardan los acopios con agua, como el aviso en el acto de la regla 15.
+- Requisitos de interfaz: la ficha del acopio muestra la madera (regla 5 la guarda) y el estado «con agua», que la regla 14 nombra como estado de la obra y no tenía dónde verse más que el agua misma.
+- Resumen de decisiones: el aviso de conexión decía «al terminar el último corte»; ahora «con la apertura», como la regla 3 tras la séptima.
+- `pruebas.md`: CA-83b sin atribuir a generación la altura de después del relleno (la mantiene terraformación); CA-93n comprueba también el aviso en el acto.
+Hallazgos:
+- [RECOMENDADO] Regla 5, reserva previa: el tramo cuya reserva espera en un acopio con agua sigue Pendiente, sin marca propia; lo que se ve es el agua sobre el acopio y su ficha. Es lo decidido (opción a); se anota por si el usuario quiere que la ficha del tramo diga que espera al acopio.
+- [RECOMENDADO] Regla 4 (T-D4) con la interpretación vigente sobre la tierra comprometida: si espera en un acopio con agua más de `dias_atasco_aviso` días, queda libre (causa ajena) y otro relleno con menor identificador puede reservarla antes que el suyo cuando el acopio se seca. Coherente con T-D4; no se ve problema real, solo se señala.
+- [RECOMENDADO] Otras obras: la regla 5 deja reservar la piedra y la madera de un acopio a cualquier obra; que no se reserve de un acopio con agua lo dice esta especificación para sus reservas, pero `construccion/obras` y `produccion/recursos-y-materiales` (sin especificación) tendrán que heredarlo.
+- [RECOMENDADO] Siguen de la séptima, sin aplicar: si un acopio colocado recibe antes de estar preparado; CA-12, CA-13 y CA-14 con varias razones.
+- Propuestas para otros documentos: `interfaz/herramientas-de-trazado` (aprobada; por /propagate-design-change): «el agua entrará al terminar el último corte» en la tabla de la regla 3 y en los párrafos siguientes → «con la apertura»; filas «tierra que falta» y «material insuficiente» sin contar los acopios con agua; causa «cauce del río» del escalón abierto en la ficha (ya no existe). `logistica/caminos`: la madera de una pasarela reserva «como el material de un muro», así que ya hereda saltarse los acopios con agua; conviene decirlo.
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): df7fc610cc7e446096cca5ae386f206fc49fd30c
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): f5e5284b45e9eed9ae2ea7a792b490734fc70e1b
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (tras corregir): 9e0eafd65123d5173e0d682a0139cdf69af31f2c
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (tras corregir): bbc294f7589b0ecf81e738a333555eb653703390
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 7a4fb0f26cd07483fbe0d39337eae05d65a9ae32
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 59aa39863352aa7cfe92bf514b8602b24dc7d570
+- docs/10-sistemas/logistica/caminos/especificacion.md: 6660da31189c07b2f84330033bc4aec765502877
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (aprobada): 5674c7e136e05bfa7bde47034333eb2ce2099d42
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
