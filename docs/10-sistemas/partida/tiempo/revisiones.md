@@ -469,3 +469,32 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (decimoséptima, sesión independiente) — Verdict: NEEDS REVISION
+Modo: acotado (lo que pide la decimosexta: reloj de pasos, orden dentro de un fotograma, guarda desde t_efecto, «tocaba avanzar», CA-16b, CA-18d, CA-18g, CA-21d y CA-21c) · Tamaño: S · Especialistas: ninguno; revisión directa de la sesión
+Bloqueos: 2 · Recomendaciones: 2 · Veredicto anterior resuelto: sí en lo revisado (CA-16b, CA-18d, CA-18g y CA-21d casan con el orden de fotograma y con t_efecto); los dos bloqueos son de la regla 11, que la decimosexta dejó abierta o mal redactada
+Resumen: La regla 11 decía «el retraso no se recupera con ráfagas de pasos», pero el reloj de pasos de «Cuándo termina un paso» recupera en ráfaga cualquier atraso que quepa en el tope por fotograma. El usuario eligió que se recupere dentro del tope; lo que el tope no permite se pierde. «Tocaba avanzar» se leía como velocidad efectiva por tiempo real, que a 1x daría 9,2 de noche y 0,92 en el trabajo; se fija como el tiempo de mundo que F1 asigna a ese tiempo real. Ambos cambios se propagan a CA-22 y CA-21c. La dependencia hidrología cambió en 75c1f84 sin tocar el contrato con tiempo.
+Hallazgos:
+- [BLOQUEO] Regla 11 y «Cuándo termina un paso» frente a CA-22: «el retraso no se recupera con ráfagas» contradecía el reloj de pasos. Decisión del usuario: se recupera dentro del tope; lo que el tope no permite se pierde. Aplicado en regla 11, en «Cuándo termina un paso» y en CA-22 (el tope es → ADR).
+- [BLOQUEO] Regla 11, «tocaba avanzar»: con la velocidad efectiva por el tiempo real (v × tiempo real), el cociente a 1x sería 9,2 de noche y 0,92 en el trabajo, y CA-21c (1 ± 0,02 con franjas) fallaría. Aplicado: tocaba = tiempo de mundo que F1 asigna a ese tiempo real a la velocidad efectiva. Lectura adoptada de F1 y CA-21c; el usuario puede corregirla. Control negativo añadido en CA-21c.
+- [RECOMENDADO] «Orden dentro de un fotograma»: «una acción pertenece al paso cuyo tramo contiene su instante» podía leerse con el instante de la pulsación. CA-16b y Definiciones usan el del fotograma en que se procesa, y así es coherente. Aplicado: se dice explícitamente; la guarda sigue con el de la pulsación.
+- [RECOMENDADO] Guarda (regla 9): el intervalo no estaba definido y t_efecto no se identificaba con el fotograma de publicación. Aplicado: [t_efecto, t_efecto + guarda), con t_efecto el fotograma de publicación (CA-18d(a)/(f) y CA-21d(e)).
+- [MENOR, sin cambio] CA-16b, CA-18g y CA-21d: sin cambios de texto; el instante del fotograma y t_efecto ya casan con los cambios. Los menores de la decimotercera (frontera 23:59 → 00:00, CA-19, CA-19b, CA-24) siguen anotados y no han pasado a bloqueo.
+Dependencias: hidrología cambió en 75c1f84 (pregunta 5 nueva sobre el hilo de agua; renumeración de las demás). No cruza con el contrato de tiempo (su regla 17, su CA-28 y su CA-40 siguen igual). Descripción del juego y pilares sin cambios.
+Aplicado en la misma sesión (decisión del usuario, 2026-11-25, sobre el atraso; la lectura de «tocaba» y las dos recomendaciones son de la revisión): regla 11 (atraso recuperable dentro del tope; «tocaba avanzar» con F1); «Cuándo termina un paso» (t_efecto; el atraso que el tope no permite se pierde); «Orden dentro de un fotograma» (instante del fotograma); regla 9 (guarda en intervalo semiabierto). pruebas.md: CA-22 (tope de recuperación, el atraso que lo supera se pierde) y CA-21c (control negativo sin F1: 9,2 de noche y 0,92 en el trabajo).
+Propuestas fuera de la sesión (rutas de otras sesiones o reservadas a la principal):
+- `interfaz/camara-y-controles` (aprobada) y `interfaz/herramientas-de-trazado`: citan «al terminar el paso» y el orden dentro del fotograma; revisar si necesitan el instante del fotograma y t_efecto. Sin cambio de regla en tiempo.
+- `docs/10-sistemas/partida/tiempo/revisiones.md` y `pruebas.md` CA-22: el tope de recuperación por fotograma es de `pendiente de arquitectura` (ADR), como ya estaba.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 42c923805b151f2f54597f63ae23c58c2a6fee24
+- docs/10-sistemas/partida/tiempo/pruebas.md: 88eb78f83d01f8d8bb88e10ba3e87ab56f884bd4
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
