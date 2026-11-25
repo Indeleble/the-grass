@@ -48,3 +48,33 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 924c127f86e63e4a8068623a9f51e1dbd149d815
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 — Verdict: NEEDS REVISION (segunda revisión, sesión independiente hidrologia-r2)
+Modo: full · Tamaño: M · Especialistas: world-builder, systems-designer, qa-tester, technical-artist; síntesis: creative-director
+Bloqueos: 5 de decisión (más ~20 de redacción y coherencia, corregidos en la sesión) · Recomendaciones: ~25 · Veredicto anterior resuelto: sí (los 10 bloqueos del 2026-11-23 siguen resueltos; los nuevos salen de los cambios posteriores y de una lectura más fina)
+Resumen: la estructura, los pilares y el contrato con `partida/tiempo` (aprobada) se sostienen: fecha del anuncio, primer día parcial, pico nunca el día 1, fases y ejemplos con `factor_calendario` 6,0875 cuadran. Quedan cinco decisiones de diseño, dos de ellas contra el pilar 3 (el acuífero durante el asentamiento y el agua del riego y del molino), además del significado del pico y del instante en que se evalúan los estados. La sesión corrigió la redacción y la coherencia sin cambiar ninguna decisión del usuario y añadió las decisiones pendientes como preguntas 8 a 13.
+Hallazgos:
+- [BLOQUEO] Pregunta 2 (significado): F1 y su ejemplo leen el pico como aporte extra y CA-05b/CA-18a como caudal total; F6 (contrato con generación) depende de ello. Bloquea el significado, no el número (del spike). Desacuerdo: el world-builder lo dejaba al spike. Incluye el pico en año seco (pregunta 11).
+- [BLOQUEO] Pregunta 8 (nueva): el acuífero durante el asentamiento (activo, fijo o congelado); congelado sin recibir rompe la conservación.
+- [BLOQUEO] Pregunta 9 (nueva): riego y acarreo solo retiran agua y el molino la destruye (pilar 3); falta un comando de aporte.
+- [BLOQUEO] Pregunta 10 (nueva): los estados se evalúan tras los golpes diarios (42,6 mm de evaporación frente a 50 mm visibles) y "lo que se ve nunca contradice el estado diario" es incumplible. Desacuerdo entre el technical-artist (coinciden al cerrar el día) y el world-builder (evaluar con la instantánea del último paso, antes del paso diario); el creative-director prefiere el instante del world-builder con la regla de dibujo del technical-artist.
+- [BLOQUEO] Pregunta 1: no depende del spike y CA-21 no se puede escribir sin ella; recomendación unánime: días de juego sin escalar y umbrales por día natural.
+- [BLOQUEO, corregido] Coherencia: tiempo citado como borrador; pregunta "5" por 6 en la regla 17 y CA-28b; "aviso de dique" por aviso de crecida (7a); F2 sin las excepciones de la regla 10 de caminos (7c); regla 2 "puede llegar a 0".
+- [BLOQUEO, corregido] F3 dejaba percolar por debajo de la capacidad de campo (contra la regla 8): el término pasa a max(0, W − E − T − W_campo); ejemplo con tres decimales.
+- [BLOQUEO, corregido] pruebas.md: toma A (el día 10 podía caer en el pico), toma C (día 80 inexistente con 15 días), toma E (año 1 siempre normal), CA-10a (cifras fuera de ± 0,01), CA-14b (sin k), CA-05b/CA-18a condicionados a la pregunta 2, CA-32 (estado imposible con la regla 12 de tiempo).
+- [RECOMENDADO, corregido] Garantía del pilar 1 enunciada sobre la referencia convergida y exigida al ADR; F7 conservativa con varios vecinos y `agua_a` en mm; F5 escrita como tasa (el paso explícito se aparta un 3 %); rango de W_max frente a `espesor_capa_m` (0,3–3 m); f ∈ [0, 1); rangos y ejemplos de F3 y F4 por día natural; ejemplo de F5 con la superficie del tramo; convención de reloj; CA-03a/CA-04 con `prob_anio_humedo` = 0; CA-07a, CA-17b (fronteras), CA-21a; nuevos CA-10f y CA-20d.
+- [RECOMENDADO] Decisiones menores como preguntas: corte frente a columna cambiada (12); pozos, muro en la entrada del río y definición de "tramo del cauce" (13); orilla en meandros (añadido a la 7d).
+- [RECOMENDADO] Sin aplicar: pregunta 5 (producto 1D del hilo: línea central, mojado coherente con corriente/cortado, ancho mojado, cota y caudal; la garantía visual a R-04/R-06; no bloquea); 7b (la cota la expone hidrología y el estado del tablero es de caminos); datos de la vista con su cadencia (cota de superficie, vector de flujo, caudal por tramo, caída por escalón); reparto a prorrata del hueco del acuífero; descarga sobre celdas rellenadas; CA-23b (10 % sin base), CA-26 (objetivo de 60 s), CA-31 partido, CA-11 con datos reales, CA-18b (bajada), CA-19b/c/d con cifras, criterios de F7 con números, de la columna cambiada y de la charca aislada.
+- Para otros documentos: `mundo/terraformacion` regla 16 ("recibe en ese mismo paso" frente a la fase 1 del paso siguiente; clave canónica de encargos frente al identificador de tramos); `partida/tiempo` (aprobada) l.535 llama "pregunta 5" a la de la lámina permanente (es la 6) y dice "preguntas 1 a 5".
+Huellas (git hash-object):
+- docs/10-sistemas/agua/hidrologia/especificacion.md (revisada por los especialistas): 54d436a151f7d3c541b5ea2c0186c15efea3178a
+- docs/10-sistemas/agua/hidrologia/pruebas.md (revisada por los especialistas): 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/agua/hidrologia/especificacion.md (tras las correcciones): a225bf76c528d73496f25a253988e58d57cb1399
+- docs/10-sistemas/agua/hidrologia/pruebas.md (tras las correcciones): 1dd6601e75c54def953f9ec355a048443075dce4
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: d246fffe264815548b5df110cd06cd33fca5b9a0
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 641e6420f5ff665c7acfe00f6336c8bfcaa92ad5
+- docs/10-sistemas/logistica/caminos/especificacion.md: 2a91e0be373753f2e4dc098eb451ffaafe1ec332
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
