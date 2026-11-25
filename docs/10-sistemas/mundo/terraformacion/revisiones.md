@@ -208,3 +208,39 @@ Por la quinta revisión de `logistica/caminos` (ver su `revisiones.md`), con apr
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/mundo/terraformacion/especificacion.md: f9924ce119663cfa87d0d68c34e285dc0b46ee10
 - docs/10-sistemas/logistica/caminos/especificacion.md: 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb
+
+## Cambios sin revisión — 2026-11-25 (sesión principal)
+Por las decisiones del usuario del 2026-11-25 y la séptima revisión de caminos: estado Bloqueado alineado con `logistica/caminos` (causas y revalidación con cualquier encargo con huella en sus celdas); F3 con p desde la base del afloramiento y p = 0 por encima de ella; preguntas abiertas 1 a 3. Revisados en la quinta revisión (abajo).
+
+## Revisión — 2026-11-25 (quinta) — Verdict: NEEDS REVISION (revisada en la misma sesión)
+Modo: full · Tamaño: M · Especialistas: systems-designer, world-builder, economy-designer, ux-designer, technical-artist, qa-tester; síntesis: creative-director
+Bloqueos: 11 · Recomendaciones: ~20 · Veredicto anterior resuelto: sí en lo que revisaba la cuarta (apertura, piedra comprometida, tabla de estados, río como orografía); los bloqueos nuevos vienen de los cambios del 2026-11-25
+Resumen: sin ningún pilar roto. Los cambios del 2026-11-25 dejaban la regla 7 contra F3, un salto de coste al desaparecer un afloramiento, p sin punto de medida, paredes de roca que impedían seguir picando, mesetas casi tan baratas como un afloramiento, tramos de un encargo Bloqueado sin regla, la pasarela y la obra nueva En reemplazo sin alinear con caminos y pruebas sin criterio. Se revisó en la misma sesión con T-D5 a T-D7 (las recomendadas). La pregunta 3 sigue abierta y bloquea ese caso. La versión revisada necesita una revisión independiente (sexta).
+Hallazgos:
+- [BLOQUEO] Regla 7 contra F3 (profundidad bajo la superficie inicial). → Regla 7 con la referencia de F3.
+- [BLOQUEO] F3: el coste saltaba al desaparecer el afloramiento (p pasaba a medirse desde su cima). → Referencia fija por celda desde la generación (`ref`); el afloramiento que desaparece deja de ser entidad, no terreno.
+- [BLOQUEO] F3: sin decir dónde se mide p en cada parte. → En el centro, partiendo en la referencia; ejemplos corregidos (24,6 h; 62,4 h).
+- [BLOQUEO] Regla 7 y 9: la pared de roca bloqueaba el siguiente corte del mismo afloramiento o cantera. → T-D5: no bloquea a un encargo que solo corta roca en sus celdas; se recalcula.
+- [BLOQUEO] F3 y regla 7: mesetas y colinas daban piedra casi al precio del afloramiento (contra D4 de generación). → T-D6: `factor_trabajo_roca_macizo`.
+- [BLOQUEO] Estados: tramos de un encargo Bloqueado sin regla; momento de entrada. → T-D7: pausa; recálculo al volver; entra al terminar el encargo ajeno.
+- [BLOQUEO] Regla 11: pasarela sin la condición de los extremos y contra la tabla de estados. → Construida o en obra se borra con aviso; sin empezar, Bloqueado.
+- [BLOQUEO] Regla 11: la exención de solape no cubría la obra nueva de un tramo En reemplazo. → Añadida.
+- [BLOQUEO] Regla 15 y estados: Bloqueado sin motivo, obra causante ni marca situada; aviso repetido. → Aviso la primera vez, marca en la huella y en las celdas causantes, ficha con motivo y obra.
+- [BLOQUEO] Pregunta 3 (camino En reemplazo que se parte): abierta, bloquea ese caso. → Opciones en la especificación; decide el usuario en la principal.
+- [BLOQUEO] pruebas.md: sin criterio para p desde la base, p = 0, causas de Bloqueado, revalidación al cancelar, exención contra camino sin empezar y pasarela; CA-10, CA-25 y CA-67 sin decir dónde está la roca. → CA-10a–c, CA-25, CA-67, CA-68b, CA-80 a CA-85, CA-86a/b, CA-65d–j, CA-50c (parametrizado), CA-50e–g, CA-87a/b, CA-35 ampliado.
+- [RECOMENDADO] Aplicado: absorción de bordes también tras un partido (regla 12); volumen solo por encima de la base; ficha del bloqueado; orden de CA-34.
+- [RECOMENDADO] Sin aplicar: revalidación por cualquier cambio de terreno en las celdas (no solo por huella) y la causa "mod" sin disparador propio; quién mantiene el volumen del afloramiento (generación dice recolección); el mapa estático del agua rellenado sigue contando para la conexión; qué se ve al desaparecer un afloramiento; tierra comprometida visible en el montón; desglose del coste de la roca en el plano y aviso "dejará bloqueado el encargo N"; marca de prohibido común; "respetar caminos" bajo el tablero de una pasarela; madera más barata que piedra hasta 1,5 m; sumidero de tierra casi gratis; pasarela en la invalidación; pruebas con varias razones (CA-12, 13, 15, 17b, 30c), CA-14 y CA-51 ambiguos, tolerancia de CA-02d, umbral de memoria de CA-37.
+- [RECOMENDADO] Pendiente de otros documentos: generación (exponer qué celdas son de afloramiento y la cota de su base, fijas; quién mantiene el volumen; la roca de meseta con su factor); caminos (exención de solape con la obra nueva En reemplazo en su regla 12; "respetar caminos" bajo el tablero; pasarela en obra); herramientas (Empezado frente a En obra en su tabla de plano confirmado; las cuatro causas de Bloqueado; extremos de la pasarela en su regla 3).
+Decisiones del usuario (2026-11-25, quinta): T-D5 la pared de roca no bloquea a un encargo que solo corta roca en sus celdas; T-D6 `factor_trabajo_roca_macizo` para la roca que no es de afloramiento; T-D7 tramos en pausa en un encargo Bloqueado. Sin decisión, por alineación: referencia fija por celda, p en el centro, pasarela y exención En reemplazo como en caminos.
+Huellas (git hash-object):
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada por los especialistas): e3be7e53a5275ace4de6b15e5cbc6c22a9601c2b
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada por los especialistas): ea9312fdbcbc1c80cb3b3f9713b609141b0d4322
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (revisada): 58fdd47ba92b4731ca5b3976cb396c97d1b481f3
+- docs/10-sistemas/mundo/terraformacion/pruebas.md (revisada): 23a6cad3654cbd55da8936edd782d78599f46865
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 9f9a42a006c8f39ffef8e843bb29bed41f528ac4
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/logistica/caminos/especificacion.md: 5c3e789864ccc24c1ea822224488020f37824c78
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: da5d220d9b2ce4275ccbcd18e8fc76407ca60fa3
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
