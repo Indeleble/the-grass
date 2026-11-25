@@ -427,3 +427,26 @@ Sesión caminos-d2. Sin /design-review; el estado no cambia.
 - **Estado del tablero (decisión W6 del usuario sobre hidrología):** hidrología publica solo la cota del agua y no tiene estado «inundado» del tablero; el estado del tablero es el Cortado de caminos. Dicho en la regla 9 (la cota que publica hidrología), en Interacción y en Dependencias. «Sitio inundado» de los casos límite y de Preguntas abiertas pasa a «sitio intransitable por el agua», el término de la regla 8.
 - **Terminología:** la regla 6 y Cadencias ya decían «paso»; en `pruebas.md`, «tick» pasa a «paso» en todos los criterios, con la convención reescrita (el paso de la simulación frente al paso entre sitios). `partida/tiempo` ya figuraba como aprobada en Dependencias; la convención de pruebas la cita como aprobada.
 Preguntas abiertas: 2, aplazadas de forma explícita por el usuario (campos de cultivo, límites de las uniones).
+
+## Revisión — 2026-11-25 (undécima) — Verdict: APPROVED (tras corregir en la sesión 1 bloqueo de redacción; sesión independiente caminos-v2)
+Modo: lean, acotado (sin especialistas; revisa solo la entrada «Cambios sin revisión — 2026-11-25 (reloj del desgaste y alineaciones)», diff a9ea160..de58982) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 1 (corregido) · Recomendaciones: 3 · Veredicto anterior resuelto: sí (décima APPROVED; C3 cerrada por decisión del usuario)
+Resumen: los cuatro cambios están bien aplicados y son coherentes con `agua/hidrologia` (W6: solo publica la cota y la profundidad, el estado del tablero es el Cortado de caminos; W10: la franja de barro en días de juego sin escalar), con `partida/tiempo` aprobada (regla 4, F2: el día dura 4 min reales, sin depender de `dias_por_estacion`) y con `mundo/generacion-del-mapa`, regla 7 (las cuatro formas del mapa estático del agua y la orilla seca). No queda «tick» en la especificación ni en `pruebas.md`, ni «inundado» en caminos, ni «fuera de los cauces». CA-24, CA-34 y CA-69g son comprobables por sí solos. El fallo era de redacción: el bloque «Reloj» partía la tabla de variables de F4.
+Hallazgos:
+- [BLOQUEO, corregido] F4: el párrafo «Reloj» estaba entre dos filas de la tabla de variables, de modo que la fila `umbral_sendero, umbral_borrado_sendero` quedaba fuera de la tabla (Markdown roto: la variable perdía tipo, rango, unidad y origen). → Fila devuelta a la tabla y el párrafo, después.
+- [RECOMENDADO, corregido] F4, «Reloj»: «con 15 días por estación son 80 min reales» condicionaba la cifra a `dias_por_estacion`, pero el día de juego dura 4 min reales sea cual sea (`partida/tiempo`, D18 y F2). → «con el día de 4 min reales de `partida/tiempo`». Se dice además la clase de la regla 4 de tiempo (reloj del día, sin escalar, como la franja de barro de hidrología) y se cita W10; «20 días» pasa a «unos 20» (1/0,05; la constante exacta de 0,95ⁿ es 19,5).
+- [RECOMENDADO, propuesta] `interfaz/herramientas-de-trazado` (aprobada), regla 3, l. 157: «extremo de pasarela fuera de orilla seca (dentro de un cauce del mapa estático del agua, regla 13)» se ha quedado más estrecho que caminos (regla 9: cualquiera de las cuatro formas). La clase y su dueño (caminos) no cambian; conviene alinear el paréntesis con /propagate-design-change.
+- [RECOMENDADO, observación, no bloquea] Garantía de cruce y charca inicial: la forma «charca inicial» incluye su conexión con el cauce (`mundo/generacion-del-mapa`, regla 7), así que una pasarela perpendicular al cauce justo donde llega la conexión tiene un extremo fuera de orilla seca y no es construible, aunque la regla 9 de caminos diga que generación garantiza accesos «a lo largo de todo el cauce». El cauce sigue cruzándose en cualquier otro punto, y la interpretación vigente (la garantía cubre cauce y ramblas, no meandros ni charca) no causa un problema real. Opciones: (a) dejarlo así (recomendada); (b) que generación diga en sus reglas 2 y 4 que la garantía excluye el tramo del cauce donde llega la conexión de la charca.
+Decisiones del usuario: ninguna nueva en esta sesión (lanzada sin ventana).
+Preguntas abiertas: 2, aplazadas de forma explícita por el usuario (campos de cultivo, límites de las uniones); ninguna impide la aprobación.
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída): 6660da31189c07b2f84330033bc4aec765502877
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): c5b97b7d65f0b516159bfdae7f2f13abaa753a91
+- docs/10-sistemas/logistica/caminos/pruebas.md (leída, sin cambios): 2f6c818eaccd0bcd7eb00b7941cb291faf8f30ac
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída, W6, W10, Interacción): 59aa39863352aa7cfe92bf514b8602b24dc7d570
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída, aprobada, regla 3): 5674c7e136e05bfa7bde47034333eb2ce2099d42
+- docs/10-sistemas/partida/tiempo/especificacion.md (leída, aprobada, regla 4 y F2): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md (leída, regla 7): 7a4fb0f26cd07483fbe0d39337eae05d65a9ae32
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
