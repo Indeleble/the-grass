@@ -107,3 +107,18 @@ Sesión hidrologia-cri. Aplica el criterio del usuario del 2026-11-25 (cerrado):
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/agua/hidrologia/especificacion.md: bad90e30a8342fcc273926437b078f109cb64f1f
 - docs/10-sistemas/agua/hidrologia/pruebas.md: aaf250df0d4314669c65d65e5771bf6160fad000
+
+## Cambios sin revisión — 2026-11-25 (el agua no es una entidad; crecida solo inicial)
+Sesión hidrologia-c2. Aplica los principios del usuario del 2026-11-25 (cerrados; `production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md`): se avisa del estado, no de la predicción; el agua no es una entidad; el juego valida la física, no el estado del agua. Y la decisión del usuario sobre la pregunta 14 (opción a). No cambia el estado del documento.
+- Visión general y regla 6: la depresión es una forma del terreno (conjunto de celdas bajo su borde); charca o lago son el conjunto de celdas con agua visible de una depresión, sin identidad, nombre, ciclo de vida ni avisos propios. El agua solo tiene estado por celda y por tramo del cauce. El desbordamiento se expresa por el punto más bajo del borde de la depresión.
+- Regla 10 y F5: la descarga del acuífero va a las celdas del tramo que el mapa estático del agua marca como cauce o charca inicial (la depresión del meandro y su conexión de generación, regla 7), tengan agua o no.
+- Regla 15: hidrología no valida ni rechaza un cambio de terreno por el estado del agua.
+- Requisitos de interfaz: se quita el aviso "charca que se ha secado" (y queda explícito que no hay avisos de una masa de agua como objeto); quedan tramo cortado e Inundado. Interacción: la fila de interfaz no publica estados de charcas ni lagos.
+- Casos límite: el "aviso crítico de agua" deja de ser de hidrología; si los colonos se quedan sin agua, es de `colonos/necesidades` e `interfaz/avisos`. La depresión que se vacía o la que crea la terraformación no son sucesos ni objetos. Relleno o muro "en celdas con agua conectadas".
+- Pregunta 14 (opción a), cerrada: el nivel de crecida ordinaria se calcula solo al terminar el asentamiento; se quitan F6 "Después", el nivel en F0 paso 7, su guardado y su presencia en el estado de la partida. Reglas 14 y 16, F6, Interacción, Dependencias, Pendiente de arquitectura.
+- Pruebas: CA-14a y CA-21d con las celdas del mapa estático; CA-18b retirado; CA-18e nuevo (no se publica la depresión como objeto ni el suceso de secarse); CA-18f nuevo (el nivel de crecida no cambia el guardado ni el hash); CA-19c con celdas conectadas; CA-22a sin el nivel de crecida; nota de avisos sin "charca que se ha secado".
+- Se mantienen como lenguaje descriptivo, no como objetos: "charca" y "lago" en la Fantasía, los ejemplos de F4, los mapas a mano de las pruebas y las listas de las tomas de CA-27.
+- Interpretación que conviene confirmar: los estados por tramo del cauce (corriente o cortado) y su aviso de tramo cortado no tratan el río como entidad, porque el tramo es del cauce (terreno y mapa estático), no del agua.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f6366f16b8d4a0cc75fbabcf6ef8c4ec8b5fc3f6
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 40080cad491004ab00f82522e8eb9229d07361a2
