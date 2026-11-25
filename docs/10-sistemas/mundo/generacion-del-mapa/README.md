@@ -7,7 +7,7 @@ Mapa local procedural de 4 a 8 km generado por semilla (4 km en el MVP): un anti
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-23 | 0 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-23 | 0 |
+| [Especificación](especificacion.md) | borrador | 2026-11-25 | 3 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-25 | 0 |
 | [Revisiones](revisiones.md) | borrador | 2026-11-23 | 0 |
 <!-- indice:fin -->
