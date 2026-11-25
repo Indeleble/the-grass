@@ -1,7 +1,7 @@
 ---
 titulo: Tiempo de juego
 sistema: partida/tiempo
-estado: borrador
+estado: aprobado
 fecha: 2026-11-25
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
@@ -93,7 +93,8 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
    - **Guarda contra el reflejo** (decisión del usuario, 2026-11-24). La guarda es el intervalo [t_efecto, t_fin) reales:
      - t_efecto es el instante en que termina el tramo del paso que pausa (s_k + d_k, «Cuándo termina un paso»); el fotograma en que la pausa se ve, t_f, es posterior o igual;
      - t_fin = t_efecto + `guarda_reanudar_tras_pausa_auto_ms`; si el paso se publica con atraso (en un fotograma posterior al primero con t ≥ s_k + d_k), t_fin = t_f + `guarda_reanudar_tras_pausa_auto_ms`, para que la guarda no se gaste antes de que la pausa se vea (decisión del usuario, 2026-11-25, decimonovena revisión);
-     - cada pulsación se mide con su propio instante, no con el del fotograma que la procesa.
+     - cada pulsación se mide con su propio instante, no con el del fotograma que la procesa;
+     - excepción: una pulsación procesada en el fotograma t_f en que la pausa se ve cuenta como dentro de la guarda y no reanuda, aunque su instante sea anterior a t_efecto. Así la pausa siempre llega a verse y su enfriamiento se abre (decisión del usuario, 2026-11-25, vigésima revisión, opción a; CA-18d(s)).
 
      Dentro de la guarda, ninguna acción de teclado que reanude actúa: ni Espacio, ni las teclas de velocidad, ni la activación por teclado de un botón de velocidad (el de pausa no reanuda: requisitos de interfaz). Durante la guarda solo reanuda un clic de puntero en un botón de velocidad, porque es deliberado; pasada la guarda, el teclado reanuda como siempre (propuesta de la séptima revisión). Las teclas que no reanudan (mover la cámara, Ctrl+Tab, aceptar un diálogo) funcionan igual y no cuentan como intento. Si se intenta reanudar por teclado durante la guarda, el indicador lo dice con texto, que se mantiene al menos `aviso_guarda_visible_s` reales.
      - La guarda va por tiempo, no por estado (decisión del usuario, 2026-11-25, decimoquinta revisión): si durante ella el jugador pasa a En pausa con el botón de pausa (clic o activación por teclado, que no reanudan y actúan), la guarda sigue hasta su plazo y el teclado no reanuda antes. Una pausa manual sin pausa automática previa no tiene guarda.

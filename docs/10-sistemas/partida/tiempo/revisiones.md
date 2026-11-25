@@ -593,3 +593,8 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisión y aprobación del usuario — 2026-11-25 (tras la vigésima revisión)
+- **Espacio justo antes de una pausa automática** (pendiente de la vigésima): el usuario elige la opción (a). Una pulsación procesada en el fotograma t_f en que la pausa se ve cuenta como dentro de la guarda y no reanuda, aunque su instante sea anterior a t_efecto. Aplicado en la regla 9 y en CA-18d(s).
+- **Aprobación:** con la vigésima revisión en APPROVED y esta decisión aplicada, el usuario aprueba la especificación (estado: aprobado). Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+- **Pendiente fuera de este documento:** propagar a `interfaz/camara-y-controles` (aprobada) lo acumulado de las revisiones duodécima a vigésima, en modo admin. El tope de pasos por fotograma y el presupuesto, en su ADR.

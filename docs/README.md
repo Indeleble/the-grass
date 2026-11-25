@@ -5,9 +5,9 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 31 |
+| borrador | 30 |
 | en-revision | 0 |
-| aprobado | 3 |
+| aprobado | 4 |
 | Preguntas abiertas | 38 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
@@ -63,7 +63,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | [progresion](10-sistemas/progresion/README.md) | investigacion | pendiente | pendiente | — | — | 0 |
 | | tecnologias | pendiente | pendiente | — | — | 0 |
 | | ruinas | pendiente | pendiente | — | — | 0 |
-| [partida](10-sistemas/partida/README.md) | tiempo | [borrador](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 3 (3 aplazadas) |
+| [partida](10-sistemas/partida/README.md) | tiempo | [aprobado](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 3 (3 aplazadas) |
 | | inicio-y-fin | pendiente | pendiente | — | — | 0 |
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |

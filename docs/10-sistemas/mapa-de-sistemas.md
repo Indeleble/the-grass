@@ -37,7 +37,7 @@ Estado de la especificación leído de las cabeceras.
 
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
-| 1 | partida/tiempo | Base | MVP | borrador | — |
+| 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
 | 2 | produccion/recursos-y-materiales | Base | MVP | sin especificación | — |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | borrador | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | sin especificación | tiempo |
