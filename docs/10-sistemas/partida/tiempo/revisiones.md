@@ -361,3 +361,29 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (decimotercera, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, ux-designer, creative-director (síntesis)
+Bloqueos: 2 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los dos bloqueos de la duodécima)
+Resumen: Revisión de confirmación. El estado pedido es coherente con la tabla de estados, la guarda de la regla 9, el caso 6 y CA-19, y la exención casa con la latencia de un paso. Los dos bloqueos nuevos están en CA-43d, que el propio arreglo dejó en contradicción con L415; se corrigen con texto. El estado pedido dejaba huecos que se cierran con decisiones del usuario.
+Hallazgos:
+- [BLOQUEO] pruebas.md CA-43d(d)/(d1): «se pausa a 1x a las 14:47 → muestra 14:47» sin resultado único; pulsada durante el paso 14:47–14:48, L415 y (e8) piden 14:48.
+- [BLOQUEO] pruebas.md CA-43d(e3)-(e6) «fotograma siguiente» frente a L415 y (e8)(e9) «el fotograma en que hace efecto»: un formateador un fotograma tarde pasa (e3) y falla (e8).
+- [RECOMENDADO] Estados L153 y Interfaz L415: lo pedido no se ve hasta que hace efecto (≤ 0,301 s con los valores propuestos, hasta `paso_real_max_s` con datos válidos) y repetir la tecla lo anula. Desacuerdo: bloqueo para ux-designer; recomendado para systems-designer y creative-director (ya anotado en la duodécima, recuperable, L415 decidida por el usuario).
+- [RECOMENDADO] Estados: velocidad pendiente y aviso crítico en el mismo paso, con dos destinos en la tabla; botones fuera de L153; cuándo cambia la velocidad elegida (L142, L154).
+- [RECOMENDADO] pruebas.md: faltaba la velocidad anulada (3 y luego 1); CA-43d(e8)(e9) no eran test del formateador.
+- [MENOR] Ventana de velocidad real (L110): si se reinicia al pulsar o al hacer efecto, y con una acción anulada; CA-18g(a2) sin hora fijada; frontera 23:59 → 00:00 con la pausa pendiente; redacción de CA-19 (cuándo se comprueba en Corriendo) y CA-19b; frontera de fotograma de CA-43d(e7); CA-24 no comprueba el reloj en 00:00.
+Aplicado en la misma sesión (decisiones del usuario, 2026-11-25): todas las acciones de pausa y velocidad, por cualquier entrada, actúan sobre el estado pedido; la velocidad elegida cambia al pulsar; con una velocidad pedida y un aviso crítico en el mismo paso gana la pausa automática y la elegida queda en i; los botones marcan lo pedido desde el fotograma de la acción («Pausando…»), y el reloj y el indicador de estado cambian al hacer efecto (Estados L142, L153, nota nueva tras L156; Interfaz L415 y viñeta nueva). pruebas.md: CA-43d(d) con la pausa que hace efecto al terminar el paso de 14:46 a 14:47; (e3)-(e6) «en el fotograma en que recibe el estado»; (e7) con la frontera de fotograma; (e8)-(e10) como test integrado, con la marca de lo pedido; CA-18g con la hora fijada y los casos (d)-(h). Acción pendiente nueva para `interfaz/camara-y-controles` (modo admin). Quedan como menores: la ventana de L110, la frontera 23:59 → 00:00, CA-19, CA-19b y CA-24.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 50dcf7ac24c333de6610e623e0c623d71dd3062c
+- docs/10-sistemas/partida/tiempo/pruebas.md: b1c6ab6d7a864332623057b8916148a226c1d888
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29

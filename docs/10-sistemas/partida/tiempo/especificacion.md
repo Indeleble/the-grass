@@ -139,7 +139,7 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
 13. **Lo que el jugador no puede hacer:** retroceder el tiempo, saltar a una fecha, o cambiar la duración del día o de las estaciones durante una partida. Estos dos últimos valores viven en `data/` y los mods pueden cambiarlos antes de empezar.
 
 ### Estados y transiciones
-La **velocidad elegida** es la última que eligió el jugador. Empieza en 1x en una partida nueva y al cargar una guardada.
+La **velocidad elegida** es la última que eligió el jugador, y cambia al pulsar, aunque el cambio aún no haya hecho efecto (estado pedido, abajo). Empieza en 1x en una partida nueva y al cargar una guardada.
 
 | Estado | Qué avanza | Pausar | Reanudar | Elegir velocidad i | Aviso crítico nuevo |
 |---|---|---|---|---|---|
@@ -150,10 +150,11 @@ La **velocidad elegida** es la última que eligió el jugador. Empieza en 1x en 
 
 - **Entradas:** una partida nueva empieza en Detenido, y al terminar el asentamiento pasa a En pausa. Cargar una partida no pasa por Detenido: entra directamente En pausa (caso 10).
 - **Espacio** es Pausar en Corriendo y Reanudar en En pausa o En pausa automática; en Detenido se ignora (regla 7).
-- **Estado pedido** (decisión del usuario, 2026-11-25, duodécima revisión). Pausar y Elegir velocidad dados corriendo hacen efecto al terminar el paso en curso (regla 11). Hasta entonces, Espacio y las teclas de velocidad actúan sobre el último estado pedido, no sobre el efectivo: Espacio pulsado dos veces antes de que la pausa haga efecto la anula, y la partida sigue corriendo, sin pausa ni cambio del reloj; Pausar y después Elegir velocidad i deja la partida Corriendo a i. Una pausa anulada no cuenta como Pausar en la nota de abajo.
+- **Estado pedido** (decisión del usuario, 2026-11-25, duodécima revisión). Pausar y Elegir velocidad dados corriendo hacen efecto al terminar el paso en curso (regla 11). Hasta entonces, todas las acciones de pausa y velocidad, por cualquier entrada (Espacio, las teclas de velocidad, un clic en un botón o su activación por teclado), actúan sobre el último estado pedido, no sobre el efectivo (decisión del usuario, 2026-11-25, decimotercera revisión): Espacio pulsado dos veces antes de que la pausa haga efecto la anula, y la partida sigue corriendo, sin pausa ni cambio del reloj; Pausar y después Elegir velocidad i deja la partida Corriendo a i; Elegir velocidad i y después Pausar deja la partida En pausa con la velocidad elegida i. Una pausa anulada no cuenta como Pausar en la nota de abajo. Lo pedido se marca en los botones desde el fotograma de la acción (requisitos de interfaz).
 - **Elegir velocidad i** cambia también la velocidad elegida, salvo en Detenido.
 - **Avisos que ya estaban activos** al terminar el asentamiento o al cargar no cuentan como nuevos.
 - **Si en el mismo paso** llega Pausar y aparece un aviso crítico nuevo, gana Pausar: el estado es En pausa y el aviso se muestra.
+- **Si en el mismo paso** hay pedido Corriendo a i (Elegir velocidad dada corriendo, o una pausa anulada) y aparece un aviso crítico nuevo que pausa (regla 9), gana la pausa automática: el estado es En pausa automática y la velocidad elegida queda en i, así que al reanudar va a i (decisión del usuario, 2026-11-25, decimotercera revisión).
 - **Pausar en En pausa automática** pasa a En pausa, pero el indicador sigue diciendo qué aviso causó la pausa automática hasta que el jugador lo visita o reanuda (requisitos de interfaz).
 
 ### Interacción con otros sistemas
@@ -412,7 +413,8 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
   - el texto del reloj no cambia más de 2 veces por segundo real: si la hora avanza más deprisa (a 1x de noche), se muestra el último valor al refrescar;
   - en pausa, el reloj muestra los minutos a cualquier velocidad. Al reanudar vuelve a la precisión de la velocidad: 14:47 en pausa pasa a 14:40 a 1x. Es el truncado, no un retroceso del tiempo;
   - los cambios de precisión por pausar, reanudar, elegir velocidad (también corriendo) y la pausa automática no cuentan para el límite de 2 cambios por segundo (decisión del usuario, 2026-11-25, undécima y duodécima revisión);
-  - ese cambio se ve en el fotograma en que la acción hace efecto, no en el de la tecla. Pausar y elegir velocidad corriendo hacen efecto al terminar el paso en curso (regla 11, caso 6), así que el reloj muestra ya la hora del final de ese paso, sin un cambio intermedio: pausar a mitad del paso de 14:47 a 14:48 muestra 14:48. El reloj, el indicador de estado y los botones cambian en ese mismo fotograma (decisión del usuario, 2026-11-25, duodécima revisión);
+  - ese cambio se ve en el fotograma en que la acción hace efecto, no en el de la tecla. Pausar y elegir velocidad corriendo hacen efecto al terminar el paso en curso (regla 11, caso 6), así que el reloj muestra ya la hora del final de ese paso, sin un cambio intermedio: pausar a mitad del paso de 14:47 a 14:48 muestra 14:48. El reloj y el indicador de estado cambian en ese mismo fotograma (decisión del usuario, 2026-11-25, duodécima revisión);
+  - mientras la acción está pedida y aún no ha hecho efecto (Estados, «estado pedido»), los botones la marcan desde el fotograma de la acción: el de pausa o el de la velocidad pedida se resalta y el indicador dice «Pausando…» o la velocidad pedida, para que el jugador sepa que se ha recogido y no la repita. Si se anula, la marca desaparece en el fotograma de la anulación. Al hacer efecto, los botones pasan a marcar el estado efectivo, a la vez que el reloj y el indicador (decisión del usuario, 2026-11-25, decimotercera revisión);
   - un cambio exento reinicia el plazo: el siguiente cambio normal espera al menos 0,5 s reales desde él, para que el reloj no parpadee al reanudar de noche a 1x (decisión del usuario, 2026-11-25, duodécima revisión).
 - **Controles de velocidad:** botones de pausa y de las tres velocidades, con sus etiquetas leídas de `velocidades`. Marcan la velocidad elegida y el estado, y llevan sus teclas (Espacio, 1, 2, 3; `interfaz/camara-y-controles`). En pausa, los botones de velocidad dicen que reanudan a esa velocidad.
 - **Jerarquía:** junto a los controles pueden coincidir el estado, la causa de la pausa automática, la guarda, las órdenes en cola, la velocidad real y el último aviso. Primero se ven el estado y la causa; lo demás es secundario y se puede plegar.
@@ -477,6 +479,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 4. *Trasladada a `interfaz/ciclo-de-luz` (su pregunta 1) en la séptima revisión:* contraste de noche.
 
 **Acciones pendientes (no son preguntas):**
+- Duodécima y decimotercera revisión (2026-11-25): **pendiente de aplicar en modo admin**, en `interfaz/camara-y-controles` (aprobada): Espacio, las teclas 1-3 y los botones de tiempo actúan sobre el estado pedido (Estados), y los botones marcan lo pedido desde el fotograma de la acción (requisitos de interfaz). Se lleva con `/propagate-design-change` cuando tiempo esté aprobada.
 - Novena revisión (2026-11-25):
   - `logistica/caminos` y `colonos` (sin especificación): declarar quién escribe la posición de un colono al rescatarlo, porque cada proceso de las fases 2 y 3 escribe solo su estado (regla 12).
   - `interfaz/ciclo-de-luz` (contrato de luz fija, su L45): a 50x la hora exacta se lee en pausa; valorar un indicador de fase del día a 50x.
