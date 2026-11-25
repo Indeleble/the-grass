@@ -387,3 +387,32 @@ Pendiente de otros documentos: `interfaz/herramientas-de-trazado` (tabla de la r
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/logistica/caminos/especificacion.md: 121e79c9ca626707e72a11a70d0308621df307c6
 - docs/10-sistemas/logistica/caminos/pruebas.md: 04cd3ed2a58a87ad68396a98c5a3e356954cebd1
+
+## Revisión — 2026-11-25 (décima) — Verdict: APPROVED (tras corregir en la sesión 3 bloqueos de redacción y coherencia; sesión independiente caminos-v)
+Modo: lean (lentes aplicadas por la sesión; revisa las tres entradas «Cambios sin revisión» posteriores a la novena) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 3 (corregidos) · Recomendaciones: 5 · Veredicto anterior resuelto: sí (las 4 decisiones pendientes de la novena están aplicadas: C1 y C2 en las reglas 8 y 16, C3 aplazada de forma explícita, C4 en las reglas 9 y 12)
+Resumen: C1-C4, el criterio sin marcas ni avisos predictivos, las respuestas A-D y la validación por la física están bien aplicados y son coherentes con los cuatro principios del 2026-11-25 (estado y no predicción; marcas de la obra; el agua no es una entidad; se valida la física) y con `partida/tiempo` aprobada (fases sin cambio; tiempo no ha cambiado desde la novena). Ningún texto lee el agua del momento para validar, no queda ningún aviso predictivo, ni marca fuera de la obra o de un estado actual, ni masa de agua con identidad. Los fallos eran de redacción: la histéresis «celda a celda» de la espera bajo agua no era la de terraformación, la decisión del agua bajo el tablero seguía «a confirmar» y la convención del agua del momento en pruebas chocaba con la clase «construible con aviso».
+Hallazgos:
+- [BLOQUEO, corregido] Regla 6, espera bajo agua: decía «el mismo criterio que terraformación, regla 14 … celda a celda», pero la regla 14 es por tramo (entra si alguna celda llega a `profundidad_visible_min_m` + `histeresis_bajo_agua_m`; sale cuando todas bajan de `profundidad_visible_min_m`). Con histéresis por celda, una celda entre los dos valores que nunca entró no retiene el tramo, y con la de terraformación sí. → Por tramo, sobre sus celdas de trabajo (superficie de un camino o un vado; los dos extremos de una pasarela), leída en cada paso de la simulación. CA-69f ampliado con el caso que distingue los dos criterios; Cadencias y guardado (la espera bajo agua tiene estado por su histéresis) alineados.
+- [BLOQUEO, corregido] Regla 6, Preguntas abiertas y CA-69e: «el agua bajo el tablero no para una pasarela» seguía como lectura «a confirmar por el usuario». → Decisión del usuario (2026-11-25): solo la para un extremo bajo agua. Se dice además que para una pasarela el sitio donde hay que trabajar son sus extremos.
+- [BLOQUEO, corregido] pruebas.md, convención «Agua del momento»: «la clase … es la misma con cualquier doble de hidrología» choca con que «intransitable ahora» es de clase «construible con aviso» (`interfaz/herramientas-de-trazado`, regla 3). → Lo invariante es lo que decide si se puede confirmar (no construible y ajustada, con sus códigos) y el coste; «intransitable ahora» no cambia si se puede confirmar. Interacción con hidrología precisada igual.
+- [RECOMENDADO, corregido] Regla 6: la obra nueva de un tramo En reemplazo también espera bajo agua sin cambiar de estado. Dependencias: `partida/tiempo` figuraba como borrador; está aprobada.
+- [RECOMENDADO, decisión, no bloquea] Regla 6 con el vado: su superficie espera con más de `profundidad_visible_min_m` en alguna celda, así que un vado sobre un cauce que nunca baja de esa lámina (el río con su caudal mínimo de verano, si su lámina no baja de 0,05 m) no se termina nunca: queda como obra parada, con su aviso de atasco. Es coherente con el principio cerrado; se plantea por si no es la intención. Opciones: (a) dejarlo así y medir en R-04 si el río baja de la lámina visible en verano (recomendada: es la física y el jugador lo ve); (b) para la superficie de un vado, esperar solo por encima de `profundidad_vadeable_max_m` (si se puede cruzar, se puede construir).
+- [RECOMENDADO, propuesta] `interfaz/herramientas-de-trazado`, regla 3 (l. 158): «si se termina con el agua por encima, nace Cortado» contradice caminos (un vado o una pasarela no terminan con el agua por encima de su umbral: esperan bajo agua; estados). Y su l. 160 dice que los avisos de agua de hoy «no cambian la clase», mientras su fila de «intransitable ahora» le da la clase «construible con aviso»: conviene decir que no cambia si se puede confirmar.
+- [RECOMENDADO, propuesta] `partida/tiempo` (aprobada): sigue citando líneas de caminos (L132, L234, L235, L239) y su fase 3 nombra solo el reinicio del aviso de Cortado, no el de isla del agua (ya pedido en la novena).
+- [RECOMENDADO, sin aplicar] Las recomendaciones de la octava sin aplicar (economía, datos, visual, mundo) y las de la novena (isla de Cortado y «atrapado»; «paso» con dos sentidos en la regla 8) siguen en pie; ninguna bloquea.
+Decisiones del usuario: ninguna nueva en esta sesión (lanzada sin ventana).
+Preguntas abiertas: 3, todas aplazadas de forma explícita por el usuario (reloj del desgaste, campos de cultivo, límites de las uniones); ninguna impide la aprobación.
+Huellas (git hash-object):
+- docs/10-sistemas/logistica/caminos/especificacion.md (leída): 121e79c9ca626707e72a11a70d0308621df307c6
+- docs/10-sistemas/logistica/caminos/pruebas.md (leída): 04cd3ed2a58a87ad68396a98c5a3e356954cebd1
+- docs/10-sistemas/logistica/caminos/especificacion.md (revisada): 1c841b016a7c0a7841cf07a58c43b1304cfb283a
+- docs/10-sistemas/logistica/caminos/pruebas.md (revisada): f9ccaf75f8e369cac7d794414e703432a26193d1
+- docs/10-sistemas/mundo/terraformacion/especificacion.md (leída, reglas 14 y 15): d7eb585e1d49aa406ec6edc36ff2b2b5d4bed325
+- docs/10-sistemas/partida/tiempo/especificacion.md (leída, aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/agua/hidrologia/especificacion.md (leída, caudal mínimo y el agua no es una entidad): f6366f16b8d4a0cc75fbabcf6ef8c4ec8b5fc3f6
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (leída, regla 3): b16f1bcde7b79a419f6fe2109e1357c2b51794dd
+- production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
