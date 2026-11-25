@@ -78,3 +78,16 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios sin revisión — 2026-11-25 (decisiones tras la segunda)
+Sesión hidrologia-dec. Aplica las decisiones del usuario sobre las preguntas de la segunda revisión; no reabre ninguna ni cambia el estado.
+- W1 (pregunta 2, significado, y pregunta 11): el pico es un aporte extra de `factor_pico_crecida` × `caudal_entrada_m3s[primavera]`, en cifras reales y sin `factor_calendario`, sumado al caudal base escalado, con el factor del año (también `factor_anio_seco`). Regla 3, F1 (fórmula de `aporte_pico`, variables, rango, ejemplo con año seco: 0,6 m³/s y 155.520 m³; 1,66 / 1,44 / ~5 veces el base con 15 / 10 / 90 días), F6 inicial, Parámetros. La pregunta 2 queda abierta solo para el número (spike R-04); la 11, cerrada. Pruebas: CA-05a, CA-05b reescrito con cifras, CA-05c nuevo (normal y seco con 10, 15 y 90 días), CA-18a y CA-18c.
+- W2 (pregunta 8, opción a): acuífero fijo en su nivel inicial durante el asentamiento (descarga y absorbe hasta el hueco fijo); el asentamiento no conserva el agua y CA-02 cuenta desde el inicio de la partida. Resumen, regla 16, F5, Casos límite. Pruebas: CA-02a y CA-21e nuevo.
+- W3 (pregunta 9): comando de aporte (lámina o suelo, con el exceso del suelo a la lámina), limitado al saldo de agua retirada y no devuelta de cada sistema, en la fase 2 justo después de las extracciones; el molino solo lee el caudal. Visión general, regla 12, F0, Interacción (fila de energía/mecánica separada), Casos límite, Pendiente de arquitectura. Pruebas: CA-02a, CA-15d a CA-15h nuevos.
+- W4 (pregunta 10): estados, tramos cortados, días sin lámina y nivel de crecida con la foto del último paso del día (instantánea de la fase 2 del paso que cierra el día), antes de los cambios del paso diario; la lámina se dibuja por paso con el mismo umbral y las señales de estado con el último estado diario. Regla 17, Estados y transiciones, F0 paso 7, F6 (cota observada en las fotos), Casos límite, Requisitos visuales, Pendiente de arquitectura; la pregunta 6 se ajusta (el golpe diario aún cuenta al día siguiente). Pruebas: CA-08d y CA-08e nuevos, CA-20d, nota de CA-27, CA-28b.
+- W5 (pregunta 1): `dias_max_asentamiento`, `dias_estables_asentamiento`, `umbral_asentamiento_frac_dia` (y `umbral_asentamiento_min_m3`) en días de juego sin escalar. Regla 16, regla 17, Parámetros, Dependencias. Pruebas: CA-21a y CA-21b reescritos, CA-21f nuevo, convención de reloj.
+- Interpretaciones que conviene confirmar en la próxima revisión: el saldo por sistema del aporte y su recorte al saldo (W3, lectura de "siempre de agua retirada antes"); la humedad de la foto es la del paso diario anterior (W4); el nivel de crecida se observa en las fotos diarias (W4); `umbral_asentamiento_min_m3` también por día de juego (W5).
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 9e3f7c4ee4c5570f42ee68bdc251cbe187f74815
+- docs/10-sistemas/agua/hidrologia/pruebas.md: a8064d036e81a8f44b986069f1ef60a77065a98d
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada, leída): bde5633c452f12fc73c5f3441a1c16987a1375b7
