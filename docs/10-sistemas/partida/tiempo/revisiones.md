@@ -498,3 +498,31 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (decimoctava, sesión independiente) — Verdict: NEEDS REVISION
+Modo: acotado (lo que pide la decimoséptima: regla 11, «Cuándo termina un paso», «Orden dentro de un fotograma», CA-16b, CA-21c, CA-22 y la guarda desde t_efecto) · Tamaño: S · Especialistas: ninguno; revisión directa de la sesión
+Bloqueos: 3 (2 corregidos en esta sesión, 1 abierto) · Recomendaciones: 3 · Veredicto anterior resuelto: en lo revisado (CA-16b, CA-18d, CA-18g, CA-21c y el orden dentro del fotograma casan entre sí); el mecanismo del tope de la regla 11 no cerraba
+Resumen: El orden dentro del fotograma, la publicación en f_k + 11 de CA-18g, el 0,1807 s de F1, los 300 pasos/s de CA-16b y los 0,904 y 9,2/0,92 de CA-21c cuadran. Fallan dos puntos: el mecanismo de «s se pone en el instante del fotograma» descarta también el atraso que cabe en el tope, contra la decisión confirmada (corregido), y la guarda medida desde el fotograma de publicación deja fuera las pulsaciones de hasta un fotograma antes de él (corregido). Queda abierto un choque entre la pérdida de atraso y el determinismo de la regla 10, CA-20 y CA-21, que requiere decisión del usuario.
+Hallazgos:
+- [BLOQUEO, corregido] Regla 11 y «Cuándo termina un paso»: el mecanismo descartaba todo el atraso al superar el tope, aunque la decisión confirmada dice que lo que cabe se recupera. Corregido: s se adelanta al primero de los pasos pendientes que cabe en el tope; los anteriores se pierden.
+- [BLOQUEO, corregido] Regla 9 (guarda): con t_efecto como fotograma de publicación, una pulsación con instante entre s_k + d_k y ese fotograma se procesa después de la pausa y queda fuera de [t_efecto, …): reanuda sin guarda. Corregido: t_efecto = s_k + d_k (instante); el fotograma queda para la vista y la ventana de velocidad real. CA-18d con el caso (q) nuevo; CA-21d(e) con t_f para el fotograma.
+- [BLOQUEO, abierto → [PREGUNTA 5]] Regla 11 frente a regla 10, CA-20 y CA-21: si el atraso perdido depende del equipo, el hash de una partida con atraso no es reproducible; CA-20 (coste inflado) y CA-21 (ningún paso saltado, mismo hash) no pueden cumplirse con la pérdida confirmada. No se reabre la decisión: el usuario elige entre (a) mantener la pérdida y retirar la garantía de hash con atraso, o (b) el reloj espera al equipo. Hasta entonces, no es aprobable.
+- [RECOMENDADO] CA-22: «300 pasos más lo que el tope permite» no se puede comprobar sin el tope (pendiente de ADR); fijar un tope de prueba.
+- [RECOMENDADO] CA-22: durante la ráfaga de recuperación la velocidad real publicada puede pasar de la efectiva; el criterio «vuelve a 50 (± 1)» no dice si esos valores cuentan.
+- [RECOMENDADO] Dependencias: `logistica/caminos` y `interfaz/herramientas-de-trazado` cambiaron desde la decimoséptima (huellas distintas). No se han releído en esta sesión; el cruce de sus citas de «al terminar el paso» queda pendiente.
+Aplicado en esta sesión (sin decisión nueva del usuario: implementa la decisión confirmada y la coherencia de la guarda): regla 11 (mecanismo del tope); «Cuándo termina un paso» (t_efecto instante, fotograma de efecto visible); regla 9 (guarda desde s_k + d_k); regla 11 con [PREGUNTA 5]; Preguntas abiertas, pregunta 5. pruebas.md: CA-18d con t_efecto = s_k + d_k y caso (q); CA-21d(e) con t_f.
+Pendiente de decisión: [PREGUNTA 5] (ver Preguntas abiertas de la especificación).
+Propuestas fuera de la sesión (rutas de otras sesiones): `interfaz/camara-y-controles` (aprobada) y `interfaz/herramientas-de-trazado`: revisar sus citas «al terminar el paso» y la guarda, para que usen el fotograma de efecto visible y el instante s_k + d_k de la guarda.
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 0218e272f7ebbf46912e28c51754203a99ebd1f9
+- docs/10-sistemas/partida/tiempo/pruebas.md: 4a40750358dadf28ac2ca4f70c68f18b006da0c5
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 8d09999d08995c18a0ae98bc64165de8c0054df6
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: c7c61355b5bd230c609abbe63a16edc0ad02c266
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: a0e761a4f248606c29ea1531eb8ca3ae21de046a
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
