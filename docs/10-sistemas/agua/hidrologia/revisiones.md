@@ -122,3 +122,33 @@ Sesión hidrologia-c2. Aplica los principios del usuario del 2026-11-25 (cerrado
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/agua/hidrologia/especificacion.md: f6366f16b8d4a0cc75fbabcf6ef8c4ec8b5fc3f6
 - docs/10-sistemas/agua/hidrologia/pruebas.md: 40080cad491004ab00f82522e8eb9229d07361a2
+
+## Revisión — 2026-11-25 — Verdict: NEEDS REVISION (tercera revisión, sesión independiente hidrologia-v)
+Modo: lean (lentes aplicadas por la sesión, sin especialistas) · Tamaño: M · Especialistas: ninguno
+Bloqueos: 7 de decisión (preguntas abiertas que no dependen del spike R-04) más 3 de redacción y coherencia, corregidos en la sesión · Recomendaciones: 6 · Veredicto anterior resuelto: sí (los cinco bloqueos de decisión de la segunda revisión quedaron cerrados con W1-W5 y están bien aplicados)
+Resumen: los cambios desde la segunda revisión (W1-W5, sin avisos predictivos, el agua no es una entidad, crecida solo inicial) están aplicados con coherencia en reglas, fórmulas, estados, interfaz y pruebas, y cuadran con `partida/tiempo` (aprobada), generación (F3, asentamiento, charca inicial como depresión), caminos y terraformación. Las cifras de F1, CA-05b, CA-05c, CA-08d y F5 se recomprobaron. No queda nada estructural: lo que impide aprobar son preguntas abiertas que afectan a reglas y criterios y que no dependen del spike R-04 (3, 7b, 7-orilla, 12, 13a-c), más la nueva 15. Si el usuario las decide o las aplaza de forma explícita, la especificación queda lista para aprobar.
+Interpretaciones de hidrologia-dec: se confirman el saldo por sistema (con la pregunta 15 para el traspaso entre sistemas), la humedad del paso diario anterior en los estados (coherente con `partida/tiempo`, regla 12) y `umbral_asentamiento_min_m3` por día de juego. La del nivel de crecida "observado en las fotos diarias" quedó sin efecto con la pregunta 14 (a): F6 es un estacionario calculado una vez. La de hidrologia-c2 (el tramo cortado es del cauce) la confirmó el usuario.
+Hallazgos:
+- [BLOQUEO, corregido] Regla 6: "el agua solo tiene estado por celda y por tramo del cauce" contradecía el acuífero por tramo y el saldo por sistema; y citaba `pilares.md` para un criterio que aún está en la propuesta del 2026-11-25 sin aplicar. Reescrito y cita corregida.
+- [BLOQUEO, corregido] F6: el régimen estacionario no decía con qué condiciones (suelo, acuífero, ET0) ni que no cambia el agua de la partida. Ahora: copia del valle asentado, condiciones del asentamiento (acuífero fijo), y el método al ADR. CA-18a lo comprueba. A confirmar por el usuario.
+- [BLOQUEO, corregido] Regla 15 (el juego valida la física) sin criterio: CA-19h nuevo.
+- [BLOQUEO] Pregunta 7 (b): el tablero "inundado" de hidrología ("llega", sin histéresis) y el Cortado de caminos ("pasa de", con `histeresis_agua_m`) son dos estados del mismo tablero. Anotado en la pregunta.
+- [BLOQUEO] Pregunta 7 (orilla en meandros), 12 (corte), 13 (a pozos, b entrada cerrada, c "tramo del cauce" y corte por sección), 3 (reloj de la franja de barro, que caminos espera): afectan a reglas o criterios y no dependen de R-04.
+- [BLOQUEO] Pregunta 15 (nueva): saldo del aporte cuando un sistema retira y otro devuelve.
+- [RECOMENDADO] Regla 14: "un cauce del mapa estático" no dice si cuenta la orilla de ramblas, meandros y charca inicial (la profundidad citada es la del cauce del río).
+- [RECOMENDADO] CA-19b: "un cambio en el paso t" no distingue el paso en que llega el comando del paso en cuya fase 1 se aplica.
+- [RECOMENDADO] Las preguntas 2, 4, 5 y 6 dependen del spike R-04 y no bloquean la revisión de diseño; la 6 sigue siendo la de más riesgo para el estado Cortado.
+- Para otros documentos: `partida/tiempo` (aprobada) l.531 y l.535 siguen con las preguntas de hidrología antiguas (CA-05b/CA-18a ya alineados; "preguntas 1 a 5"); `logistica/caminos` l.441 cita `partida/tiempo (borrador)`; `docs/00-vision/pilares.md` aún sin los criterios de la propuesta del 2026-11-25, que hidrología ya cita.
+Huellas (git hash-object):
+- docs/10-sistemas/agua/hidrologia/especificacion.md (revisada): f6366f16b8d4a0cc75fbabcf6ef8c4ec8b5fc3f6
+- docs/10-sistemas/agua/hidrologia/pruebas.md (revisada): 40080cad491004ab00f82522e8eb9229d07361a2
+- docs/10-sistemas/agua/hidrologia/especificacion.md (tras las correcciones): fe396ce39a757336d2e37a84b3d846698147e597
+- docs/10-sistemas/agua/hidrologia/pruebas.md (tras las correcciones): 817c160be4c5d90e2b7fcda7a22ed3d61dabd4e2
+- docs/10-sistemas/partida/tiempo/especificacion.md (aprobada): bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 31b232e6e5a954cbdc2df101b14f096623300965
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: d7eb585e1d49aa406ec6edc36ff2b2b5d4bed325
+- docs/10-sistemas/logistica/caminos/especificacion.md: 121e79c9ca626707e72a11a70d0308621df307c6
+- production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
