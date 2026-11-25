@@ -1,0 +1,16 @@
+<!--
+PROTOTIPO — NO PARA PRODUCCIÓN
+Pregunta: ¿la guarda de 500 ms y el enfriamiento de 2 días de la pausa automática evitan que el jugador reanude a ciegas y que un aviso que oscila pause en bucle, a 1x y a 50x?
+Fecha: 2026-11-25
+-->
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>GuardaPausaAuto</AssemblyName>
+    <RootNamespace>GuardaPausaAuto</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+</Project>
