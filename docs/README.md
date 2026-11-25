@@ -8,7 +8,7 @@
 | borrador | 31 |
 | en-revision | 0 |
 | aprobado | 3 |
-| Preguntas abiertas | 29 |
+| Preguntas abiertas | 30 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -75,7 +75,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | ciclo-de-luz | [borrador](10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | [borrador](10-sistemas/interfaz/ciclo-de-luz/pruebas.md) | — | — | 8 |
 
 ## Arquitectura
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 4 preguntas abiertas. Falta el resto de la arquitectura (capas, flujo, ADR).
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 5 preguntas abiertas. Falta el resto de la arquitectura (capas, flujo, ADR).
 
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
