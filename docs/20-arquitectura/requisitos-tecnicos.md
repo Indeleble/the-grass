@@ -31,7 +31,7 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 | TR-tiempo-004 | Paso diario pesado no partible: presupuesto, hilo propio con estado doble u otra opción | [partida/tiempo, Pendiente](../10-sistemas/partida/tiempo/especificacion.md#pendiente-de-arquitectura-→-adr) | Tiempo | [PREGUNTA] |
 | TR-tiempo-005 | Tasas de varios días naturales en un paso diario (solución exacta o subpasos), compartidas con hidrología | [partida/tiempo](../10-sistemas/partida/tiempo/especificacion.md#pendiente-de-arquitectura-→-adr), [hidrología](../10-sistemas/agua/hidrologia/especificacion.md#pendiente-de-arquitectura-→-adr) | Tiempo | [PREGUNTA] |
 | TR-tiempo-006 | Quién ejecuta los pasos y la pausa (simulación o presentación); el lote de pasos se corta en un aviso crítico | [partida/tiempo, Pendiente](../10-sistemas/partida/tiempo/especificacion.md#pendiente-de-arquitectura-→-adr) | Tiempo | activo |
-| TR-tiempo-007 | Velocidades 1x, 5x y 50x y su relación con el paso (la descripción D18 las lista así) | [descripción §5 Tiempo](../00-vision/descripcion-del-juego.md) | Tiempo | [PREGUNTA] verificar con partida/tiempo |
+| TR-tiempo-007 | Velocidades 1x, 5x y 50x y su relación con el paso (la descripción D18 las lista así) | [descripción §5 Tiempo](../00-vision/descripcion-del-juego.md) | Tiempo | activo (verificado: `partida/tiempo`, parámetro `velocidades` = 1 · 5 · 50) |
 | TR-agua-001 | Agua simulada en todo el mapa; método, orden fijo y nivel de detalle (red 1D global + 2D local, o rejilla única) | [hidrología, Pendiente](../10-sistemas/agua/hidrologia/especificacion.md#pendiente-de-arquitectura-→-adr) | Agua | [PREGUNTA] |
 | TR-agua-002 | Resolución del agua frente a la del terreno, con área de celda para las conversiones | [hidrología, Pendiente](../10-sistemas/agua/hidrologia/especificacion.md#pendiente-de-arquitectura-→-adr) | Agua | activo |
 | TR-agua-003 | Agua en CPU o GPU, con referencia en CPU para tests y soak | [hidrología, Pendiente](../10-sistemas/agua/hidrologia/especificacion.md#pendiente-de-arquitectura-→-adr) | Agua | [PREGUNTA] |
@@ -87,7 +87,7 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 
 ## Preguntas abiertas
 1. [PREGUNTA] Tiempo de generación para mapas de 8 km (TR-mapa-002): el objetivo de 60 s es para 4 km.
-2. [PREGUNTA] Velocidades: la descripción (D18) lista 1x, 5x y 50x; `partida/tiempo` usa 1x y 50x en sus franjas. Hay que verificar que son las mismas (TR-tiempo-007).
+2. ~~Velocidades~~ (TR-tiempo-007). Cerrada el 2026-11-25: `partida/tiempo` define `velocidades` = 1 · 5 · 50, igual que la descripción (D18).
 3. [PREGUNTA] Dónde vive la lógica de presentación probable sin Godot (TR-trazado-008).
 4. [PREGUNTA] Los TR marcados arriba como [PREGUNTA] (agua, tiempo, render, caminos, mods de datos del valle).
 5. [PREGUNTA] Presupuesto de coste de las sombras con luz móvil (TR-luz-003; ciclo de luz, pregunta 8).
