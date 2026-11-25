@@ -360,7 +360,18 @@ Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las dos 
 | Bloqueado | Cancelado o Cerrando | Cancelar desde su ficha: sin empezar, no deja nada; empezado, pasa por Cerrando con sus cierres (`mundo/terraformacion`, estados y regla 12) |
 | Empezado | Cerrando | Cancelar desde su ficha: lo hecho se queda y se cierran los bordes (`mundo/terraformacion`, regla 12) |
 | Cerrando | Cancelado | Terminan o se abandonan sus cierres; lo que no se pudo cerrar queda como escalón abierto |
-| Empezado | Terminado | Obras lo termina |
+| Empezado | Construido | Obras lo termina (el nombre es el de `logistica/caminos`; unificado el 2026-11-25, decisión del usuario) |
+| Construido o Cortado | En reemplazo | Se confirma una edición que lo cambia. Se sigue recorriendo como construido: el tramo actual se dibuja como siempre y encima va la obra nueva, translúcida, con doble contorno, el icono de reemplazo (dos flechas en círculo) y la etiqueta «en reemplazo · sigue abierto» |
+| En reemplazo | Sustituido | La obra nueva sustituye su superficie |
+| En reemplazo | Construido | Se cancela la obra nueva, desde su ficha o con "Cancelar último plano confirmado" (decisión del usuario, 2026-11-25). Lo que esa obra ya hizo se queda |
+| En reemplazo | En reemplazo, con la obra Bloqueada | La obra nueva deja de ser construible: lleva el icono de prohibido con su motivo. El tramo actual no se raya, porque se sigue recorriendo |
+| Cualquiera menos Cancelado, Desmantelado, Partido o En reemplazo | Partido | Una obra ajena sin "respetar caminos" pisa una parte: el hueco se marca con rayado de borrado e icono de tijera, cada resto acaba en la marca de nodo suelto, y su ficha enlaza a la obra que lo partió. Se avisa (`logistica/caminos`, reglas 12 y 16) |
+| En reemplazo | Partido | Lo mismo; cada resto sigue En reemplazo con su parte de la obra nueva (`logistica/caminos`, estados) |
+| Construido, Cortado o En reemplazo | Desmantelado | El jugador lo elimina. Si estaba En reemplazo, su obra nueva se cancela |
+
+**Cómo se ven reemplazo, partido e islas** (opción A del ux-designer, elegida por el usuario el 2026-11-25). Todo se ve en el mundo y la ficha solo lo confirma (principio transversal). Las marcas se distinguen sin color: doble contorno, rayado de borrado, contorno discontinuo e iconos con texto. A distancia se cambian por contorno grueso más icono.
+- La superposición entera de la obra nueva de un reemplazo se ve con la herramienta de caminos abierta; fuera de ella, solo el icono de reemplazo.
+- **Islas y destinos inalcanzables:** sus marcas las dibuja `interfaz/avisos` (decisión del usuario, 2026-11-25), no esta herramienta: contorno grueso discontinuo con «isla · N atrapados», icono «atrapado» en los colonos y marca «nadie llega» sobre el destino. El aviso de isla lleva la vista a la obra que la causó. Una isla que crea el agua no lleva contorno de isla: solo la marca de Cortado (`logistica/caminos`, regla 8).
 
 ### Interacción con otros sistemas
 
@@ -593,4 +604,5 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 
 1. [PREGUNTA] Límites de las uniones: ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho (Requisitos visuales y sonoros). Son de `logistica/caminos`, que la repite. **Aplazada por el usuario (2026-11-22)** "para cuando corresponda", junto con el sistema de validación extenso de uniones; no bloquea esta especificación. Los criterios de `pruebas.md` que dependen de ellos están marcados "pendiente de límites".
 2. ~~Retirar una orden en cola~~. Cerrada el 2026-11-24 (cuarta revisión de `partida/tiempo`): se puede retirar hasta reanudar, desde el plano o desde el contador (regla 8).
-3. [PREGUNTA] **Alinear con la séptima revisión de caminos** (2026-11-25). La tabla del plano confirmado no recoge los estados En reemplazo y Partido de `logistica/caminos` (un tramo En reemplazo que una obra ajena parte pasa a Partido y sus restos siguen En reemplazo), ni el aviso de isla con el criterio de tierra firme (la zona conectada más grande; la zona de un colono con destino en una isla no es isla). Falta decidir cómo los muestra la herramienta.
+3. ~~Alinear con la séptima revisión de caminos~~. Cerrada el 2026-11-25: opción A del ux-designer, elegida por el usuario (tabla del plano confirmado y «Cómo se ven reemplazo, partido e islas»).
+4. [PREGUNTA] **Cuánto dura la marca del hueco de un Partido** (rayado de borrado e icono de tijera). Las marcas de nodo suelto ya duran hasta que se reúnen; la del hueco no tiene duración fijada.
