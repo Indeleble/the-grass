@@ -246,3 +246,33 @@ Huellas (git hash-object):
 - docs/10-sistemas/logistica/caminos/especificacion.md: 9e23e4e7ac925d715ad383b8cfddd47ed804b9eb
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (completa, sesión herramientas-r2) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: ux-designer, systems-designer, qa-tester; síntesis: creative-director
+Bloqueos: 11 (8 de redacción, corregidos en la sesión; 3 piden decisión del usuario) · Recomendaciones: ~15 · Veredicto anterior resuelto: sí (los 5 de la verificación acotada del 2026-11-23 siguen resueltos)
+Resumen: revisión independiente de los cambios del 2026-11-25 (pilar y pasarela Bloqueada, regla 8 con cola, retirar y rechazo, tabla del plano confirmado con la opción A, «orilla seca», «durante el paso k»). Sin choque con los pilares. Los cambios no trasladaban del todo caminos y `partida/tiempo`, y `pruebas.md` no tenía criterios para lo nuevo; se corrigió la redacción en la sesión. Quedan tres decisiones de diseño, anotadas como preguntas 5, 6 y 7: hasta decidirlas no está lista para aprobar.
+Hallazgos:
+- [BLOQUEO] Regla 3: la fila "Pasa a Bloqueado" no era una clase de parte del plano y "sin apoyo" no estaba definido. → Fuera de la tabla (nota debajo); el criterio es el de caminos regla 9 ("rebaja el terreno bajo un extremo"); la fuente es la regla 9. Fila del pilar alineada con caminos (camino, vado, edificio o acopio existentes). Aviso de pérdida de la pasarela solo si está construida o en obra. Corregido.
+- [BLOQUEO] Estados del plano confirmado: faltaban En cola, Empezado → Cortado y Construido ↔ Cortado; En reemplazo → Construido no recogía Cortado y chocaba con la regla 6 (solo sin empezar; si empezó, Cerrando); Partido desde Sustituido y Cerrando; editar como forma de cancelar. → Corregido.
+- [BLOQUEO] Regla 2: faltaban "Retirar orden en cola" y la condición de Ctrl+Mayús+Z (en cola / aplicado sin empezar / empezado o modo de validación). → Filas añadidas; regla 6 y 8 alineadas. Corregido.
+- [BLOQUEO] Regla 8: "en cola" no cubría la orden dada con el juego corriendo y pausada antes de su paso (`partida/tiempo`, regla 8); retirar en modo de validación. → Corregido.
+- [BLOQUEO] Requisitos visuales: Bloqueado usaba el icono de prohibido del plano sin confirmar. → Marca propia (forma concreta, art-director). Corregido.
+- [BLOQUEO] Regla 20: "todo el área queda del lado…" prohibía puntos detrás de un borde y chocaba con F1, su ejemplo y CA-60c. → Condición sobre los segmentos de borde. Corregido.
+- [BLOQUEO] Dependencias: cámara y controles y `partida/tiempo` figuraban en borrador; la fila de avisos estaba incompleta. → Corregido.
+- [BLOQUEO] pruebas.md: CA-48b con el código viejo y dos casos; sin criterios para pilar, pasarela Bloqueada, obra bajo pasarela, retirar, rechazo, reemplazo, partido, desmantelado y superposición; "tick" en CA-26/27. → CA-48b partido (CA-48g); CA-25b–i, CA-45f, CA-48h, CA-48j–p, CA-53f nuevos; CA-24b, CA-21b, CA-22, CA-25, CA-26, CA-27 ajustados; CA-46 y CA-47 marcados pendientes de la pregunta 7. Corregido.
+- [BLOQUEO, decisión] Pregunta 5: plano retirado o rechazado con otro plano de la misma herramienta (un solo plano por herramienta). Opciones en la especificación; recomendada (a) fusionar como trazos nuevos.
+- [BLOQUEO, decisión] Pregunta 6: Supr en Editar es "borrar nodo" y tapa la retirada sin diálogo. Opciones; recomendada (a) en Editar, Supr sobre un nodo de un plano en cola retira el plano entero.
+- [BLOQUEO, decisión] Pregunta 7: F2 contra la orilla seca: el ejemplo, CA-46 y CA-47 ponen los extremos bajo agua; con orilla seca el término del agua y los avisos de margen no se dan al trazar. Opciones; recomendada (a) medir contra el nivel de crecida ordinaria.
+- [RECOMENDADO] Sin aplicar: forma de las marcas "en cola", "confirmado, sin empezar", nodo suelto y Cortado, y lista de los cinco rayados (art-director); la sección de islas fija el aspecto de marcas de `interfaz/avisos` y su "contorno discontinuo" se parece a la silueta de Ajustada; fichas de plano en cola, en reemplazo y partido, lista del contador (¿la dibuja tiempo o trazado?) y diálogo de cancelar sin empezar; acción que produce Desmantelado; planos en cola tras cargar (sin historial); "un mod" como causa de Bloqueado de un tramo (no está en caminos) y su vuelta; rango de altura de pasarela min < max frente a ≤ en caminos; holgura frente a histéresis en 0,1; sentido de la tolerancia en F2; CA-12 sin valores; códigos en lugar de texto en CA-45/47; IDs desordenados (reordenar sin renumerar).
+- Propuestas a otras especificaciones: `interfaz/camara-y-controles` (aprobada) necesita retirar con Supr y Ctrl+Mayús+Z (ya pendiente desde `partida/tiempo`) y lo que se decida en la pregunta 6.
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (revisada): 7f5f7080e932445613176a83d9897405c66630af
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (revisada): e736900a27c611963729387c3c56a25faa8f3cf3
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md (tras corregir): c75091cb2585f3dbba983ca163aa60803a2d4e2a
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md (tras corregir): 6e382b7df70afee56b1a235db01159e52926bac5
+- docs/10-sistemas/logistica/caminos/especificacion.md: 2a91e0be373753f2e4dc098eb451ffaafe1ec332
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 641e6420f5ff665c7acfe00f6336c8bfcaa92ad5
+- docs/10-sistemas/partida/tiempo/especificacion.md: bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
