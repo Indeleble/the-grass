@@ -335,3 +335,29 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 75e27321a5b7b6673c290710648b7da59035a445
+
+## Revisión — 2026-11-25 (duodécima, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, ux-designer, creative-director (síntesis)
+Bloqueos: 2 · Recomendaciones: 4 grupos · Veredicto anterior resuelto: sí (el bloqueo de CA-48b de la undécima)
+Resumen: Revisión de confirmación. La regla 5 (edad derivada del contador al leerla) cierra el bloqueo de CA-48b y es coherente con la regla 12 y F2; todas las cifras nuevas cuadran. Los dos bloqueos nuevos salen de la regla del reloj al pausar y reanudar (L413), añadida en la undécima.
+Hallazgos:
+- [BLOQUEO] pruebas.md CA-43d(e3)(e4) (L119): imposible en una ejecución real; a 1x a las 14:47 (franja de trabajo) el texto no pudo cambiar a 14:40 hace 100 ms (~1,26 s), y de día, 100 ms después de un cambio, pausar no cambia el texto.
+- [BLOQUEO] Requisitos de interfaz L413 frente a la regla 11 (L114) y el caso 6 (L300): «el texto cambia en el fotograma siguiente a la acción» sin decir qué hora muestra, si la pausa solo hace efecto al terminar el paso en curso (14:47 → 14:48; 23:59 → día siguiente 00:00).
+- [RECOMENDADO] Reloj: si un cambio exento reinicia el plazo de 0,5 s; CA-43d(e2) frente a (e3)(e4); pausa automática y cambio de velocidad corriendo sin exención; sincronía reloj, indicador y botones. Desacuerdo: Espacio repetido dentro de la latencia de la pausa (L147, L152), bloqueo para ux-designer, recomendado para creative-director (anterior al arreglo, ≤ 0,301 s, recuperable).
+- [RECOMENDADO] Edad: L58-59 la lista entre las tasas con cadencia, contra L70; efectos de la edad (adulto, muerte) sin fase; el requisito no llega a ciclo-de-vida (L335, acciones pendientes); CA-48 y CA-48b circulares con un doble que ya deriva la edad.
+- [RECOMENDADO] pruebas.md: CA-48b con la frontera 365,25 en coma flotante (comparación exacta); CA-23e(h) no distingue contador y anuncio el día 1 (medir el día 2: 10,653125 frente a 6,0875); ModApi sin acceso declarado al contador.
+- [MENOR] L54, L312, L21 «aplica edad»; L70 desfase solo de los colonos iniciales; L134 cadencias de N pasos en fase 2; CA-48b «hasta el año 2», «paso anterior» y dos aserciones; CA-23d(g) y CA-23g(e2) con dobles fuera del GIVEN; CA-21e franjas ambiguas; ancho del reloj a 50x; pausar sin cambio de texto.
+Aplicado en la misma sesión (decisiones del usuario, 2026-11-25): el cambio del reloj se ve en el fotograma en que la acción hace efecto, con la hora del final del paso, a la vez que el indicador y los botones (Interfaz; CA-43d(e8), (e9)); la exención cubre pausar, reanudar, elegir velocidad corriendo y la pausa automática, y reinicia el plazo de 0,5 s (Interfaz; CA-43d(e2) acotado a (a)-(c), (e5)-(e7)); CA-43d(e3)-(e7) pasan a test del formateador con entradas sintéticas; Espacio y las teclas de velocidad actúan sobre el estado pedido, y una pausa anulada no gana a un aviso crítico (Estados; CA-18g). Quedan como recomendados los demás (edad, CA-48b, CA-23e(h), menores).
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: f919bf7c716c9afca712c48945d35cda09d3f311
+- docs/10-sistemas/partida/tiempo/pruebas.md: e2a0ea354dfff21c7478f012c7dcb4cb469b9e83
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 5374363725992a0829c2d24b5806eb385b29c1b2
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29

@@ -150,6 +150,7 @@ La **velocidad elegida** es la última que eligió el jugador. Empieza en 1x en 
 
 - **Entradas:** una partida nueva empieza en Detenido, y al terminar el asentamiento pasa a En pausa. Cargar una partida no pasa por Detenido: entra directamente En pausa (caso 10).
 - **Espacio** es Pausar en Corriendo y Reanudar en En pausa o En pausa automática; en Detenido se ignora (regla 7).
+- **Estado pedido** (decisión del usuario, 2026-11-25, duodécima revisión). Pausar y Elegir velocidad dados corriendo hacen efecto al terminar el paso en curso (regla 11). Hasta entonces, Espacio y las teclas de velocidad actúan sobre el último estado pedido, no sobre el efectivo: Espacio pulsado dos veces antes de que la pausa haga efecto la anula, y la partida sigue corriendo, sin pausa ni cambio del reloj; Pausar y después Elegir velocidad i deja la partida Corriendo a i. Una pausa anulada no cuenta como Pausar en la nota de abajo.
 - **Elegir velocidad i** cambia también la velocidad elegida, salvo en Detenido.
 - **Avisos que ya estaban activos** al terminar el asentamiento o al cargar no cuentan como nuevos.
 - **Si en el mismo paso** llega Pausar y aparece un aviso crítico nuevo, gana Pausar: el estado es En pausa y el aviso se muestra.
@@ -410,7 +411,9 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
   - la hora se trunca, no se redondea (14:59 se muestra 14:50 a 1x y 14 h a 5x);
   - el texto del reloj no cambia más de 2 veces por segundo real: si la hora avanza más deprisa (a 1x de noche), se muestra el último valor al refrescar;
   - en pausa, el reloj muestra los minutos a cualquier velocidad. Al reanudar vuelve a la precisión de la velocidad: 14:47 en pausa pasa a 14:40 a 1x. Es el truncado, no un retroceso del tiempo;
-  - los cambios de precisión al pausar y al reanudar no cuentan para el límite de 2 cambios por segundo: el texto cambia en el fotograma siguiente a la acción, porque la provoca el jugador (decisión del usuario, 2026-11-25, undécima revisión).
+  - los cambios de precisión por pausar, reanudar, elegir velocidad (también corriendo) y la pausa automática no cuentan para el límite de 2 cambios por segundo (decisión del usuario, 2026-11-25, undécima y duodécima revisión);
+  - ese cambio se ve en el fotograma en que la acción hace efecto, no en el de la tecla. Pausar y elegir velocidad corriendo hacen efecto al terminar el paso en curso (regla 11, caso 6), así que el reloj muestra ya la hora del final de ese paso, sin un cambio intermedio: pausar a mitad del paso de 14:47 a 14:48 muestra 14:48. El reloj, el indicador de estado y los botones cambian en ese mismo fotograma (decisión del usuario, 2026-11-25, duodécima revisión);
+  - un cambio exento reinicia el plazo: el siguiente cambio normal espera al menos 0,5 s reales desde él, para que el reloj no parpadee al reanudar de noche a 1x (decisión del usuario, 2026-11-25, duodécima revisión).
 - **Controles de velocidad:** botones de pausa y de las tres velocidades, con sus etiquetas leídas de `velocidades`. Marcan la velocidad elegida y el estado, y llevan sus teclas (Espacio, 1, 2, 3; `interfaz/camara-y-controles`). En pausa, los botones de velocidad dicen que reanudan a esa velocidad.
 - **Jerarquía:** junto a los controles pueden coincidir el estado, la causa de la pausa automática, la guarda, las órdenes en cola, la velocidad real y el último aviso. Primero se ven el estado y la causa; lo demás es secundario y se puede plegar.
 - **Velocidad real:** si baja del umbral (regla 11), se indica junto a los controles con texto y número, también a 1x (por ejemplo, "37x de 50x" o "0,8x de 1x"), actualizado como mucho dos veces por segundo. En pausa no se muestra.
