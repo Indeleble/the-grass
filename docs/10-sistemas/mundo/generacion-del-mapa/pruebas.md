@@ -2,7 +2,7 @@
 titulo: Pruebas — Generación del mapa
 sistema: mundo/generacion-del-mapa
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-25
 relacionados:
   - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md
 ---
@@ -13,7 +13,7 @@ Convenciones:
 - Los nombres entre comillas invertidas son parámetros de `data/` (ver la especificación).
 - **Lista fija de semillas:** los criterios "sobre las semillas de prueba" usan una lista fija de 100 semillas guardada junto a los tests, siempre la misma. El barrido largo usa otra lista fija de 1000.
 - **Garantías:** el conjunto de comprobaciones de CA-03 a CA-12 se agrupa en una sola función de comprobación que usan los criterios de semillas y el barrido.
-- **Tolerancia:** las comparaciones de altura usan una tolerancia ε declarada en el test (propuesta: 1 × 10⁻⁶ m) hasta que el ADR fije la resolución vertical. Los casos de frontera exacta usan alturas representables sin error (múltiplos de 0,25 m) en mapas de prueba construidos a mano.
+- **Tolerancia:** las comparaciones de altura usan una tolerancia ε declarada en el test (propuesta: 1 × 10⁻⁴ m, unas seis veces la resolución de float32 a 150 m; 1 × 10⁻⁶ m no es representable a esa altura) hasta que el ADR fije la resolución vertical. Los casos de frontera exacta usan alturas representables sin error (múltiplos de 0,25 m) en mapas de prueba construidos a mano.
 - **Pendiente de una zona:** la mayor F1 entre puntos vecinos de la zona, con la vecindad que fije el ADR.
 - **Tipos:** Lógica (automático), Integración (automático, con otro sistema o su doble), Datos (validación al arrancar), Benchmark/soak (fuera de la suite normal) y Captura (revisión del usuario).
 
@@ -23,9 +23,9 @@ Convenciones:
 | CA-02 | GIVEN las semillas de prueba WHEN se generan THEN sus 100 hashes son distintos entre sí | Regla 1 | Lógica |
 | CA-03a | GIVEN las semillas de prueba WHEN se generan THEN el punto de entrada y el de salida del río están en bordes opuestos | Regla 2 | Lógica |
 | CA-03b | GIVEN las semillas de prueba WHEN se generan THEN la menor distancia del centro del mapa a una celda del cauce es ≤ `distancia_cauce_centro_max_m` | Regla 2 | Lógica |
-| CA-03c | GIVEN las semillas de prueba WHEN se generan THEN la entrada y la salida están a ≥ `distancia_esquina_rio_min_m` de las esquinas, y los primeros y últimos `tramo_recto_borde_rio_m` del cauce son rectos y perpendiculares al borde | Regla 2 | Lógica |
+| CA-03c | GIVEN las semillas de prueba WHEN se generan THEN la entrada y la salida están a ≥ `distancia_esquina_rio_min_m` de las esquinas, y los primeros y últimos `tramo_recto_borde_rio_m` del cauce son rectos y perpendiculares al borde (con la tolerancia de la rejilla del ADR) | Regla 2 | Lógica |
 | CA-03d | GIVEN las semillas de prueba WHEN se generan THEN la longitud del cauce es ≤ `sinuosidad_max` × la distancia en línea recta entre la entrada y la salida, y ninguna celda del cauce toca otra de un tramo no consecutivo | Regla 2, caso límite del cauce que se acerca a sí mismo | Lógica |
-| CA-03e | GIVEN `distancia_cauce_centro_max_m` = 0 WHEN se genera THEN el cauce pasa por la celda del centro | Regla 2 | Lógica |
+| CA-03e | GIVEN `distancia_cauce_centro_max_m` = 0 WHEN se genera THEN el cauce pasa a menos de media diagonal de celda del punto central del mapa (la rejilla puede no tener celda central) | Regla 2 | Lógica |
 | CA-04a | GIVEN las semillas de prueba WHEN se recorre el fondo del cauce de la entrada a la salida THEN cada par consecutivo cumple F2 con `pendiente_cauce_min` (con ε) | F2 | Lógica |
 | CA-04b | GIVEN `pendiente_cauce_min` = 0,0002 y, en otra ejecución, 0,005 WHEN se genera THEN se cumple CA-04a | F2, extremos | Lógica |
 | CA-04c | GIVEN las semillas de prueba WHEN se recorre cada rambla desde su cabecera THEN cada par consecutivo cumple F2 con `pendiente_rambla_min` y la última celda toca el lecho seco | F2, regla 4 | Lógica |
@@ -42,9 +42,9 @@ Convenciones:
 | CA-07b | GIVEN las semillas de prueba WHEN se mide la charca THEN su fondo está `profundidad_charca_m` por debajo del fondo del cauce en la conexión (con ε), y la conexión tiene el ancho y el fondo del cauce | Regla 3 | Lógica |
 | CA-07c | GIVEN `meandros_abandonados` = 0, 2 y 5 en tres ejecuciones WHEN se genera THEN hay exactamente ese número de meandros abandonados, además de la charca, y ninguno toca el cauce | Regla 4 | Lógica |
 | CA-08a | GIVEN las semillas de prueba WHEN se generan THEN existe un afloramiento en una ladera, en cualquier orilla, con volumen ≥ `volumen_afloramiento_inicio_min_m3` y alguna celda a ≤ `distancia_afloramiento_inicio_max_m` del punto de inicio | Regla 3, caso límite de la otra orilla | Lógica |
-| CA-08b | GIVEN las semillas de prueba WHEN se cuentan los afloramientos THEN su número es `afloramientos_por_km2` × la superficie de laderas y colinas en km² (redondeado según el ADR), están solo en laderas y colinas y el volumen de cada uno está entre `volumen_afloramiento_min_m3` y `volumen_afloramiento_max_m3` | Regla 4 | Lógica |
+| CA-08b | GIVEN las semillas de prueba WHEN se cuentan los afloramientos THEN su número es round(`afloramientos_por_km2` × la superficie de laderas y colinas en km²) (redondeo al entero más cercano), están solo en laderas y colinas y el volumen de cada uno está entre `volumen_afloramiento_min_m3` y `volumen_afloramiento_max_m3` | Regla 4 | Lógica |
 | CA-08c | GIVEN un afloramiento WHEN se mide su volumen THEN es el volumen de roca por encima de la superficie que tendría el terreno sin él | Regla 4 (definición de afloramiento) | Lógica |
-| CA-09a | GIVEN las semillas de prueba WHEN se mide el rellano THEN su pendiente está entre `pendiente_drenaje_min_grados` y `pendiente_inicio_max_grados`, y el rellano con su franja de fundido está dentro de la primera terraza | Regla 3, F1 | Lógica |
+| CA-09a | GIVEN las semillas de prueba WHEN se mide el rellano THEN su pendiente máxima (F1 de la zona) es ≤ `pendiente_inicio_max_grados`; en cada celda del rellano hay un vecino más bajo hacia el escarpe con F1 ≥ `pendiente_drenaje_min_grados` (mínimo punto a punto, F1 «Uso»; elección del usuario, 2026-11-25); y el rellano con la franja de fundido del remate está dentro de la primera terraza | Regla 3, F1 | Lógica |
 | CA-09b | GIVEN las semillas de prueba WHEN se mide THEN la distancia del punto de inicio al centro es ≤ `distancia_inicio_centro_max_m` | Regla 3, F4 (V1) | Lógica |
 | CA-09c | GIVEN `radio_inicio_llano_m` = 30 y, en otra ejecución, 150 (con el resto de datos compatibles) WHEN se genera THEN se cumplen CA-09a y CA-09b | Regla 3, extremos | Lógica |
 | CA-10a | GIVEN las semillas de prueba WHEN se mide THEN h_rellano_min ≥ h_cauce_cercano + `altura_terraza_inicio_min_m` (con ε) | F3 | Lógica |
@@ -55,6 +55,7 @@ Convenciones:
 | CA-11d | GIVEN las semillas de prueba WHEN se cuentan las plantas dispersas sobre la superficie con alguna especie viable fuera de la zona de arranque THEN el recuento es round(`xerofilas_dispersas_por_ha` × hectáreas viables) ± 20 % cuando ese recuento es ≥ 100 (densidad esperada, elección del usuario, 2026-11-25) | Regla 8 | Lógica |
 | CA-11e | GIVEN `xerofilas_dispersas_por_ha` = 0 WHEN se genera THEN no hay plantas dispersas | Regla 8, extremo | Lógica |
 | CA-11f | GIVEN un contrato sin ninguna especie viable sobre roca WHEN se genera THEN no hay plantas sobre roca y la generación termina en Listo | Caso límite de vegetación sin especie viable | Lógica |
+| CA-11g | GIVEN las semillas de prueba WHEN se miden las plantas de ribera THEN cada una está a ≤ `ancho_ribera_m` del agua permanente (cauce o charca), ninguna se justifica solo por una rambla o un meandro, y su densidad en la franja de ribera está dentro del ±20 % de `densidad_ribera_por_ha` (elección del usuario, 2026-11-25) | Regla 8 (ribera, D24, D10) | Lógica |
 | CA-12a | GIVEN las semillas de prueba WHEN se generan THEN el mapa estático del agua contiene el cauce del río, las ramblas, los meandros y la charca; las celdas del cauce del río son las del cauce de `ancho_cauce_m`, no las del lecho seco; y cada celda del cauce tiene celdas de orilla fuera de él a los dos lados | Regla 7 | Lógica |
 | CA-12b | GIVEN las semillas de prueba WHEN se generan THEN los puntos de entrada y de salida son las celdas del borde que ocupa el cauce, y están en el mapa estático del agua | Regla 7 | Lógica |
 | CA-12c | GIVEN las semillas de prueba WHEN se mide el ancho del cauce perpendicular a su eje en cada celda THEN es `ancho_cauce_m` (con la tolerancia de la rejilla del ADR), y el de cada rambla es ≤ `ancho_rambla_max_m` | Reglas 2 y 4 | Lógica |
@@ -66,7 +67,8 @@ Convenciones:
 | CA-13a | GIVEN un relieve de prueba que deja una contrapendiente junto al borde de la franja del cauce, un bulto junto al rellano y una hondonada sin salida (uno por test) WHEN se ejecuta el remate THEN el registro tiene la corrección esperada, ninguna celda de pieza cambia y se cumplen las garantías | Regla 5 | Lógica |
 | CA-13b | GIVEN el relieve de prueba de CA-13a WHEN se ejecuta el remate dos veces THEN las correcciones y el valle son idénticos | Regla 5 (determinista) | Lógica |
 | CA-13c | GIVEN un relieve de prueba con una ladera de tierra de 30° WHEN se ejecuta el remate THEN esas celdas pasan a roca sin cambiar su altura | Regla 5 (pendientes) | Lógica |
-| CA-13d | GIVEN un relieve de prueba con una corrección WHEN se ejecuta el remate THEN ninguna celda a más de `ancho_fundido_remate_m` de una pieza cambia por el fundido | Regla 5 (fundido) | Lógica |
+| CA-13d | GIVEN un relieve de prueba con una corrección WHEN se ejecuta el remate THEN ninguna celda a más de `ancho_fundido_remate_m` de una pieza cambia por el fundido, y ninguna celda de la pieza (el rellano incluido) cambia | Regla 5 (fundido) | Lógica |
+| CA-13e | GIVEN un relieve de prueba con una meseta por encima de `altura_max_m` WHEN se recorta el relieve libre THEN ninguna celda queda por encima de `altura_max_m`, ninguna pieza cambia y el registro anota el recorte | Regla 4 (recorte a altura máxima) | Lógica |
 | CA-14 | GIVEN un mapa de prueba simétrico con dos candidatos a inicio a la misma distancia del centro WHEN se elige el punto de inicio THEN gana el de menor distancia exacta en metros y, si empatan, el de menor fila y después menor columna, contadas desde la esquina fija de la rejilla (elección del usuario, 2026-11-25) | Regla 3, caso límite del empate | Lógica |
 | CA-15a | GIVEN las semillas "  valle-1 " y "valle-1" WHEN se generan THEN dan el mismo valle | Regla 1, caso límite de la semilla | Lógica |
 | CA-15b | GIVEN las semillas "valle-1" y "Valle-1", y "valle-1" y "valle 1" WHEN se generan THEN cada par da valles distintos | Regla 1 | Lógica |
@@ -76,16 +78,16 @@ Convenciones:
 | CA-18a | GIVEN una generación WHEN termina THEN pasó por Sin generar, Esqueleto, Relieve, Remate, Estratos y vegetación, Asentando agua y Listo, en ese orden y sin saltarse ninguno | Estados | Lógica |
 | CA-18b | GIVEN un valle en Listo WHEN se pide generar de nuevo sobre él THEN se rechaza y el valle no cambia | Estados | Lógica |
 | CA-18c | GIVEN una generación en Relieve WHEN el jugador cancela THEN pasa a Cancelado y no queda ningún dato del valle | Estados, caso límite de la cancelación | Lógica |
-| CA-19a | GIVEN un valle generado y un doble de hidrología con el caudal de primavera fijo WHEN termina el asentamiento THEN cada celda del cauce del río tiene una profundidad de agua ≥ `profundidad_visible_min_m` | Regla 9, interacción con hidrología | Integración |
-| CA-19b | GIVEN lo mismo que CA-19a WHEN termina el asentamiento THEN todas las celdas de la charca inicial tienen profundidad ≥ `profundidad_visible_min_m` | Regla 3 (charca), regla 9 | Integración |
+| CA-19a | GIVEN un valle generado y un doble de hidrología con el caudal de primavera fijo WHEN termina el asentamiento THEN cada celda del cauce del río tiene una profundidad de agua ≥ `profundidad_visible_min_m` (de `agua/hidrologia`) | Regla 9, interacción con hidrología | Integración |
+| CA-19b | GIVEN lo mismo que CA-19a WHEN termina el asentamiento THEN todas las celdas de la charca inicial tienen profundidad ≥ `profundidad_visible_min_m` (de `agua/hidrologia`) | Regla 3 (charca), regla 9 | Integración |
 | CA-19c | GIVEN un doble de hidrología que nunca se estabiliza WHEN se genera THEN el asentamiento termina a `dias_max_asentamiento` y la generación pasa a Listo | Regla 9, caso límite del agua | Integración |
-| CA-20 | GIVEN cada restricción V1 a V17 de F4 (un test por restricción) WHEN arranca el juego con datos que la cumplen justo con igualdad THEN se aceptan; y con datos que la incumplen por el valor mínimo representable, se rechazan con un error que identifica la restricción y los parámetros con sus valores, sin llegar a generar | F4, caso límite de parámetros incompatibles | Datos |
+| CA-20 | GIVEN cada restricción V1 a V19 de F4 (un test por restricción) WHEN arranca el juego con datos que la cumplen justo con igualdad THEN se aceptan, salvo en V6, donde la igualdad se rechaza y el caso justo es `pendiente_natural_max_grados` en el paso representable inmediatamente inferior al talud (elección del usuario, 2026-11-25); y con datos que la incumplen por el valor mínimo representable, se rechazan con un error que identifica la restricción y los parámetros con sus valores, sin llegar a generar | F4, caso límite de parámetros incompatibles | Datos |
 | CA-21 | GIVEN cada parámetro de la tabla (un test por parámetro) WHEN arranca el juego con un valor fuera de su rango seguro (por ejemplo `niveles_terraza` = 0 o 4, `pendiente_cauce_min` = 0) THEN se rechaza con un error que nombra el parámetro | Parámetros | Datos |
 | CA-22 | GIVEN los datos por defecto y la lista fija de 1000 semillas WHEN se generan todas THEN ninguna lanza una excepción, todas terminan en Listo y todas pasan la función de garantías; si una falla, el informe guarda su semilla | "Nunca falla" | Soak |
 | CA-23 | GIVEN la matriz de extremos (cada parámetro en su mínimo y su máximo, con el resto en valores compatibles) y 10 semillas fijas por combinación WHEN se generan THEN todas pasan la función de garantías | "Nunca falla", F4 | Soak |
 | CA-24 | GIVEN un valle de 4 km en el equipo de referencia (provisional: gama media) WHEN se mide la mediana de 5 generaciones, por fases (generación, remate, asentamiento) THEN el total es ≤ 60 s | Pendiente de arquitectura (objetivo del usuario) | Benchmark |
 | CA-25 | GIVEN las tomas fijas de abajo WHEN el usuario revisa cada captura THEN marca sí en cada elemento de su lista | Requisitos visuales y sonoros | Captura |
-| CA-26 | GIVEN una semilla con correcciones de fundido en el registro WHEN se mide la franja de fundido THEN la pendiente máxima entre vecinos no supera `pendiente_natural_max_grados`, y su detalle fino (diferencia de altura con el terreno suavizado) no es nulo; y el usuario revisa la captura de esa zona y no ve un corte ni una mancha lisa | Regla 5 (fundido), requisitos visuales | Lógica + captura |
+| CA-26 | GIVEN una semilla con correcciones de fundido en el registro WHEN se mide la franja de fundido THEN la pendiente máxima entre vecinos de sus celdas de tierra no supera `pendiente_natural_max_grados` (las celdas marcadas como roca por la regla 5.3 quedan fuera), y su detalle fino (diferencia de altura con el terreno suavizado) es > ε en al menos una celda; y el usuario revisa la captura de esa zona y no ve un corte ni una mancha lisa | Regla 5 (fundido), requisitos visuales | Lógica + captura |
 
 **Tomas fijas de CA-25** (semillas "valle-1", "valle-2" y "valle-3"; 1920 × 1080; rotación 0°; la luz por defecto):
 
