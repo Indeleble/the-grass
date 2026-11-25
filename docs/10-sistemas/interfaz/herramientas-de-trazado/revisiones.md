@@ -276,3 +276,15 @@ Huellas (git hash-object):
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios sin revisión — 2026-11-25 (decisiones tras herramientas-r2)
+Decisiones del usuario (2026-11-25) sobre las preguntas 5, 6 y 7 de la revisión herramientas-r2, todas con la opción (a), aplicadas en la sesión herramientas-dec:
+- H1 (pregunta 5): regla 8, punto nuevo «Plano que vuelve»: un plano retirado o rechazado pasa a ser el plano de su herramienta o, si ya tiene uno, se le añade como trazos nuevos con sus problemas marcados, en un solo paso de deshacer y sin su historial previo; sin interrumpir el trazo en curso ni la selección; varios de la misma herramienta en un mismo paso, uno tras otro en orden de aplicación, cada uno en su paso. Regla 6 (el plano que vuelve es un paso), tabla de estados de la herramienta (dos filas nuevas) y tabla del plano confirmado (En cola → sin confirmar) alineadas.
+- H2 (pregunta 6): reglas 2, 8 y 15: en Editar, Supr sobre un nodo de un plano en cola retira el plano entero sin diálogo y "borrar nodo" no actúa sobre planos en cola.
+- H3 (pregunta 7): F2 se mide contra `cota_crecida` (el más alto de los niveles de crecida ordinaria de las celdas del tramo de cruce, hidrología regla 14 y F6; fuera del mapa estático, la celda más cercana, como el aviso de crecida de caminos), en lugar del agua actual. Ejemplo rehecho con el agua bajo las orillas; nota de la pregunta quitada. Ajustados: textos de "margen escaso" y "nacerá Cortada", `holgura_pasarela_m` (variable y parámetro), regla 3 (fila de margen), regla 13 (el cruce muestra la altura sobre la crecida), requisitos visuales (nivel de crecida dibujado bajo el tablero y en lo que necesita la vista), interacción y referencias cruzadas con hidrología, petición a hidrología (cubierta por F6).
+- Preguntas abiertas 5, 6 y 7 cerradas con la decisión y la fecha.
+- pruebas.md: CA-25i escrito; CA-25j, CA-25k, CA-25l y CA-47c nuevos; CA-46, CA-47, CA-46b y CA-17b reescritos con el nivel de crecida ordinaria.
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 3e19378a8c5fc5d3d561453ce6636b4d6e6826c9
+- docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md: 67b37cf9898f56ac36fb59038d99143c2f2e6954
+- docs/10-sistemas/agua/hidrologia/especificacion.md: a225bf76c528d73496f25a253988e58d57cb1399
