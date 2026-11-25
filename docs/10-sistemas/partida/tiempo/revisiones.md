@@ -412,3 +412,29 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-25 (decimoquinta, sesión independiente) — Verdict: NEEDS REVISION
+Modo: full · Tamaño: S · Especialistas: systems-designer, qa-tester, ux-designer, creative-director (síntesis)
+Bloqueos: 4 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los dos bloqueos de la decimocuarta)
+Resumen: Revisión de confirmación. El bloque de Definiciones cierra los dos bloqueos de la decimocuarta; CA-18g (a)-(i), CA-43d (e3)-(e12), la regla 11 con CA-21-21c y «el botón de pausa solo pausa» con la tabla, CA-18g(d), CA-27b y el caso 20 son coherentes. Los bloqueos son remisiones que no se propagaron (F1, F3) y dos huecos de tiempo que salen a la luz al fijar fotogramas en CA-18g. Las dependencias no han cambiado desde la decimocuarta.
+Hallazgos:
+- [BLOQUEO] F1 L210, F3 L267 y F4 (por F1): v «velocidad elegida» frente a Definiciones (L142, L145, L150) y el caso 4; una implementación fiel a F1 acorta el paso en curso al pulsar y falla CA-29 y CA-18g(f1)(h1)(h2)(h4)(i1)(i3). Desacuerdo: recomendado para systems-designer (las pruebas lo resuelven).
+- [BLOQUEO] Estados/regla 9: no se dice en qué fotograma se publica el resultado del paso k (al calcularlo o al terminar su tramo real); con un bucle que calcula al principio, la pausa automática hace efecto en f_k y fallan CA-18g(g2)(g3)(i1)-(i3). Nuevo, visible desde que CA-18g fija fotogramas.
+- [BLOQUEO] Regla 9 L93 frente a la fila En pausa (L158): pausa automática, botón de pausa en t + 50 ms (→ En pausa) y Espacio en t + 100 ms; la guarda por tiempo bloquea y la fila En pausa reanuda. Desacuerdo: bloqueo para ux-designer y creative-director; recomendado para systems-designer y la revisión.
+- [BLOQUEO] Interfaz L423 («no más de 2 veces por segundo») frente a CA-43d(e2) (≥ 0,5 s entre cambios). Desacuerdo: bloqueo para creative-director; recomendado para qa-tester.
+- [RECOMENDADO] Tabla L150-151: «el indicador de estado» lee lo efectivo, pero L427 le hace decir «Pausando…»; el botón de pausa no se prueba (CA-18d sin caso; CA-27b sin entrada); L110 sin prueba (reinicio de la ventana al hacer efecto, no con una acción anulada); «en pausa» sin calificar en trazado y cola (L182, L350, L434); el botón de pausa mudo En pausa.
+- [MENOR] L143 no excluía el aviso crítico; velocidad efectiva fuera de Corriendo; «velocidad pedida» sin definir; L162 sin «sobre el estado pedido»; elegir la velocidad efectiva no reinicia la ventana; tres marcas sin distinción sin color; aserciones dobles en CA-18g y CA-43d(e9); CA-18g(c2)(g5) sin enfriamiento fijado; CA-43d(e8)-(e12) sin fotograma; CA-43d(a)-(c) sin estado inicial; (b4) solo en (b); luz y sonido «en pausa» sin calificar.
+Aplicado en la misma sesión (decisiones del usuario, 2026-11-25): F1, F3 y F4 con la velocidad efectiva en el bucle y cada valor de `velocidades` en la validación; Definiciones con «Cuándo termina un paso» (el resultado del paso k se publica en el primer fotograma con t ≥ t(f_k) + su duración real; una acción anterior es «en el mismo paso»), el aviso crítico entre las transiciones al terminar el paso, sin velocidad efectiva fuera de Corriendo, la velocidad pedida definida y la tabla con el texto de estado y el de lo pedido del indicador, el sonido y la cola; regla 9 con la publicación del aviso y la guarda por tiempo aunque se pase a En pausa con el botón (fila En pausa con la salvedad); regla 11 remite a «Cuándo termina un paso»; Espacio sobre el estado pedido; elegir la velocidad efectiva no reinicia la ventana; L423 con al menos 0,5 s entre cambios; botón de pausa con ayuda «Reanudar: Espacio o un botón de velocidad» y marcas distinguibles sin color; «estado efectivo» en trazado, ciclo de luz, sonido y cola; acción pendiente de `interfaz/camara-y-controles` con la guarda por tiempo. pruebas.md: CA-18d con (a4)(c4) y los casos (n)(o)(p) del botón de pausa; CA-18g con la publicación al final del tramo, el enfriamiento fijado y aserciones separadas; CA-21d con (c1)(c2) y (e)-(h); CA-27b con el clic en el botón de pausa; CA-43d con el estado inicial de (a)-(c), la tecla en f_k + 4 y (e9b). Siguen anotados los menores de la decimotercera (frontera 23:59 → 00:00, CA-19, CA-19b, CA-24). Siguiente: decimosexta revisión, acotada a «Cuándo termina un paso», la guarda por tiempo, CA-18d(n)-(p), CA-18g y CA-21d(e)-(h).
+Huellas (git hash-object, antes de aplicar los arreglos):
+- docs/10-sistemas/partida/tiempo/especificacion.md: 2346cef600e4c9c2b07a56c3c704fb00195b47d6
+- docs/10-sistemas/partida/tiempo/pruebas.md: c12b9b5a34ad9614a1de19f62a5d3e5f7e973d48
+- docs/10-sistemas/agua/hidrologia/especificacion.md: f2053869a7a50815a3e22ac606d62335ab7f5cfe
+- docs/10-sistemas/agua/hidrologia/pruebas.md: 76207780ea300b9d5431c3a39b864eaae9f03f04
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 7a46e9dfc6d59e66537928ddf3341bf3c743c071
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2b96bb8f7da6f669c325bf878a0ce6ee48d7dd96
+- docs/10-sistemas/logistica/caminos/especificacion.md: 537b37e518aa45b6d9c7061fe8f0fd33de574958
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- prototypes/duracion-del-dia/INFORME.md: e23d67e434c8073022015afc4b9258a477e0db88
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
