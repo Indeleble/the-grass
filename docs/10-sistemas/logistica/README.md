@@ -9,5 +9,5 @@ Almacenes locales y globales, transportistas que los unen y caminos. El jugador 
 |---|---|---|---|
 | [almacenamiento/](almacenamiento/README.md) | sin documentos | | 0 |
 | [transporte/](transporte/README.md) | sin documentos | | 0 |
-| [caminos/](caminos/README.md) | 1 aprobado · 2 borrador | | 4 |
+| [caminos/](caminos/README.md) | 1 aprobado · 2 borrador | | 2 |
 <!-- indice:fin -->
