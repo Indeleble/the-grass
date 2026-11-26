@@ -36,3 +36,7 @@ Huellas (git hash-object, versiones revisadas):
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - docs/10-sistemas/partida/tiempo/especificacion.md: 3fb1d64a5000bbc0dced6467b8265f3c2172e702
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios de la sesión principal — 2026-11-26
+- [PREGUNTA 6]: cita a `interfaz/capas-de-informacion` como dueña del panel y de la lista de colonos (decisión del usuario).
+- [PREGUNTA 5] resuelta por el usuario: el desplazamiento de colonos es de un subsistema nuevo, `colonos/transporte`, que lee la Velocidad efectiva (requisito 7). Actualizados Interacción, Requisitos para otros sistemas, Dependencias y la respuesta visual.

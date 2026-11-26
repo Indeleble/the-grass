@@ -130,7 +130,7 @@ Este sistema es el dueño de los innatos, las ganancias por práctica y las habi
 | partida/tiempo | — | Contador de días naturales, `factor_calendario`, cambio de día (fase 3) | Tiempo (el reloj); este sistema (sus tasas) |
 | colonos/ciclo-de-vida | Edad de cada colono; nacimiento con sus dos padres; muerte | Valores efectivos (la Salud, para el riesgo de muerte) | Ciclo de vida (edad, nacimiento, muerte); este sistema (los valores) |
 | colonos/trabajo | Al cerrar el día, por colono: horas sumadas por (categoría, atributo principal, atributo secundario) | Valores efectivos y habilidad base por categoría (para la eficiencia y la asignación); Velocidad efectiva | Trabajo (puestos, horas, eficiencia, asignación, B: §Fórmulas de eficiencia); este sistema (los valores) |
-| Desplazamiento de colonos ([PREGUNTA 5]) | — | Velocidad efectiva (tiempo de viaje y andar visible) | Quien sea dueño del desplazamiento |
+| `colonos/transporte` (desplazamiento de colonos; decisión del usuario, 2026-11-26) | — | Velocidad efectiva (tiempo de viaje y andar visible) | `colonos/transporte` |
 | colonos/salud | — | Salud efectiva | Salud (enfermar y recuperarse) |
 | progresion/investigacion, produccion/herramientas, colonos/animo | — | Valores efectivos (Inteligencia, Destreza, Carisma…) | Cada uno (sus efectos) |
 | partida/inicio-y-fin | Número y edades de los colonos iniciales | Innatos y oficio previo | Inicio (número y edades); este sistema (los valores) |
@@ -140,7 +140,7 @@ Este sistema es el dueño de los innatos, las ganancias por práctica y las habi
 Contratos provisionales: trabajo, ciclo de vida, salud, inicio y fin no tienen especificación todavía. Lo que este sistema les pide (las horas con su categoría y atributos, la edad, la edad congelada al morir, el nacimiento con dos padres y los requisitos de abajo) se marca como provisional y se confirma al especificarlos.
 
 ### Requisitos para otros sistemas
-Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de este sistema depende de ellos: sin ellos, ni la colonia se vuelve buena en lo que hace ni se nota en el mundo. Cada sistema los confirma o los discute al especificarse ([PREGUNTA 2], [PREGUNTA 4] y [PREGUNTA 5]).
+Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de este sistema depende de ellos: sin ellos, ni la colonia se vuelve buena en lo que hace ni se nota en el mundo. Cada sistema los confirma o los discute al especificarse ([PREGUNTA 2] y [PREGUNTA 4]; el requisito 7, `colonos/transporte`).
 
 **A `colonos/trabajo`, para que haya oficio y relevo**
 1. **La asignación pondera la habilidad base** de la categoría, con peso suficiente para que un maestro con un atributo físico en declive conserve su puesto frente a un joven medio.
@@ -151,7 +151,7 @@ Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de
 
 **Efectos visibles en el mundo** (el sistema no tiene señales propias; se ve por ellos)
 6. **`colonos/trabajo`:** la diferencia de eficiencia entre aprendiz y maestro se ve en el ritmo de trabajo (cadencia de la animación o lo que sale del puesto) y se percibe a la distancia normal de cámara.
-7. **Desplazamiento de colonos:** la Velocidad efectiva cambia la velocidad al andar de forma perceptible. Quién es su dueño es la [PREGUNTA 5].
+7. **Desplazamiento de colonos:** la Velocidad efectiva cambia la velocidad al andar de forma perceptible. Su dueño es `colonos/transporte` (decisión del usuario, 2026-11-26).
 8. **`colonos/ciclo-de-vida`:** al menos tres etapas de edad (joven, adulto, anciano) se distinguen por la silueta o la postura, no solo por el color.
 
 ## Fórmulas
@@ -394,7 +394,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 | Subsistema | Tipo | Qué usa | Lo lista |
 |---|---|---|---|
 | colonos/trabajo | Fuerte | Valores efectivos, habilidad base por categoría, la lista de atributos con `practicable` y la lista de categorías. Recibe los requisitos 1 a 6 de «Requisitos para otros sistemas» | Sin especificación (el mapa sí lo lista) |
-| Desplazamiento de colonos ([PREGUNTA 5]) | Fuerte | Velocidad efectiva: tiempo de viaje (es simulación, no solo presentación) y andar visible (requisito 7) | Sin dueño claro en el mapa: `logistica/caminos` define el efecto del terreno y el algoritmo de rutas va a arquitectura (propuesta para la principal) |
+| `colonos/transporte` | Fuerte | Velocidad efectiva: tiempo de viaje (es simulación, no solo presentación) y andar visible (requisito 7) | Sin especificación. Es la dueña del desplazamiento de colonos (decisión del usuario, 2026-11-26); `logistica/caminos` define el efecto del terreno y los caminos, y el algoritmo de rutas va a arquitectura |
 | colonos/ciclo-de-vida | Fuerte | Salud efectiva (riesgo de muerte); el cálculo de los innatos al nacer (F3). Recibe el requisito 8 (etapas de edad visibles) | Sin especificación (el mapa sí lo lista) |
 | colonos/salud | Fuerte | Salud efectiva (enfermar y recuperarse) | Sin especificación; el mapa no lo lista (propuesta para la principal) |
 | progresion/investigacion | Fuerte | Inteligencia (y la habilidad de Investigación cuando exista) | Sin especificación (el mapa sí lo lista) |
@@ -458,7 +458,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 ## Requisitos visuales y sonoros
 Sin señales propias en el mundo ni sonido (elección del usuario, 2026-11-26). No es un estado crítico, así que el principio transversal es aquí de preferencia, y el sistema se ve en el mundo por sus efectos. Son requisitos para sus dueños («Requisitos para otros sistemas», 6 a 8):
 - el ritmo de trabajo de un maestro frente al de un aprendiz (lo dibuja `colonos/trabajo` con la eficiencia);
-- el andar más lento de un anciano (Velocidad efectiva, que lee el desplazamiento, [PREGUNTA 5]);
+- el andar más lento de un anciano (Velocidad efectiva, que lee `colonos/transporte`);
 - la edad visible de los colonos (`colonos/ciclo-de-vida`).
 
 Así se lee también la muerte de un maestro: el árbol del difunto (ciclo de vida) y, después, un ritmo más lento en su puesto.
@@ -507,5 +507,5 @@ Las preguntas 1 a 3 están **aplazadas de forma explícita** por el usuario (rev
 2. **[PREGUNTA] (aplazada a `colonos/trabajo`)** Contrato con trabajo: las horas por colono y día sumadas por (categoría, principal, secundario), los atributos de cada puesto y su categoría, la validación de que son practicables (caso 5) y los requisitos 1 a 3, 5 y 6 de «Requisitos para otros sistemas».
 3. **[PREGUNTA] (aplazada a `colonos/trabajo` y `colonos/ciclo-de-vida`)** Orden del paso diario de este sistema en la fase 3 de tiempo respecto a ciclo de vida (nacimientos y muertes) y a trabajo. Propuesta: después de que trabajo cierre las horas del día y antes de los nacimientos y las muertes, para que un recién nacido herede las ganancias de sus padres con el día ya aplicado y un colono que muere ese día conserve lo que aprendió en sus horas.
 4. **[PREGUNTA] (para `colonos/trabajo`; decisión del usuario de dejarla abierta, 2026-11-26)** Aprendices: cómo entran los jóvenes en un oficio en el que ya hay alguien mejor. Propuesta: una política por zona o edificio (por ejemplo, una fracción de plazas para jóvenes, o puntuar el potencial con el factor de edad de F2), nunca una orden por colono (corolario del pilar 2).
-5. **[PREGUNTA] (para la sesión principal)** Quién es dueño del desplazamiento de colonos y lee la Velocidad efectiva para el tiempo de viaje y el andar visible (requisito 7). El mapa de sistemas lo reparte entre `logistica/caminos` y arquitectura.
+5. **Resuelta (usuario, 2026-11-26).** El dueño del desplazamiento de colonos, que lee la Velocidad efectiva para el tiempo de viaje y el andar visible (requisito 7), es un subsistema nuevo: `colonos/transporte`.
 6. **[PREGUNTA] (para `interfaz/capas-de-informacion`, dueña del panel y de la lista de colonos por decisión del usuario, 2026-11-26)** ¿Una vista agregada por oficio (colonos por tramo de nivel y edad del mejor de cada categoría) para leer el relevo sin mirar colono por colono? ¿Se pueden consultar los fallecidos en la lista, con su oficio y su habilidad, para unir la muerte de un maestro con lo que pierde la colonia?

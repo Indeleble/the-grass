@@ -85,6 +85,7 @@ Estado de la especificación leído de las cabeceras.
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (2026-11-26) | tiempo |
+| 49 | colonos/transporte | Núcleo | MVP | sin especificación (subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
 
 ### Partes aplazadas dentro de un subsistema
 
@@ -105,12 +106,12 @@ Estado de la especificación leído de las cabeceras.
 - Humo y polvo locales (D32): `mundo/clima`, como parte del microclima local. Lo leen salud y ánimo.
 - Residuos acumulados (D33): `produccion/procesos-y-subproductos`. Lo leen salud, suelo, fauna (plagas) y ánimo.
 - Panel del colono y lista de colonos: `interfaz/capas-de-informacion` (decisión del usuario, 2026-11-26, a petición de `colonos/atributos-y-habilidades`). Atributos y los demás subsistemas de colonos le entregan lo que se muestra; no definen esas pantallas.
-- Desplazamiento de colonos: `logistica/caminos` define el efecto del terreno y de los caminos; el algoritmo de rutas va a arquitectura.
+- Desplazamiento de colonos: `colonos/transporte` (decisión del usuario, 2026-11-26, a petición de `colonos/atributos-y-habilidades`). Lee la Velocidad efectiva de atributos; `logistica/caminos` define el efecto del terreno y de los caminos; el algoritmo de rutas va a arquitectura. Frontera con `logistica/transporte` (mercancías), por fijar.
 
 ## Dependencias (por capas)
 
 - **Base:** tiempo, recursos y materiales, generación del mapa (relieve, manantial, yacimientos).
-- **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, procesos, recolección, almacenamiento, caminos, transporte; atributos, necesidades, trabajo, ciclo de vida.
+- **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, procesos, recolección, almacenamiento, caminos, transporte; atributos, necesidades, trabajo, ciclo de vida, transporte de colonos.
 - **Funcionalidad:** lo que se apoya en el núcleo: terraformación, obras hidráulicas, riego, cultivos, ganadería, reforestación, fauna, estado ecológico; nutrición, cocina, salud, ánimo, ocio, herramientas; energía; progresión; inicio y fin.
 - **Presentación:** cámara y controles, herramientas de trazado, capas de información, avisos, ayuda, guardado, opciones y mods.
 - **Pulido:** ningún subsistema propio; cada especificación lo recoge en su sección de respuesta visual.
@@ -177,6 +178,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 20 | produccion/recoleccion | MVP | Núcleo | economy-designer | M |
 | 21 | logistica/almacenamiento | MVP | Núcleo | economy-designer | S |
 | 22 | logistica/transporte | MVP | Núcleo | economy-designer | M |
+| 22b | colonos/transporte (junto con 22, para fijar la frontera) | MVP | Núcleo | systems-designer (+ ai-programmer) | M |
 | 23 | agua/obras-hidraulicas | MVP | Funcionalidad | world-builder | L |
 | 24 | agua/riego | MVP | Funcionalidad | world-builder | M |
 | 25 | interfaz/herramientas-de-trazado (extensión: canales, zonas y edificios) | MVP | Presentación | ux-designer | M |
