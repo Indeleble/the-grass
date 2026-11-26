@@ -138,3 +138,12 @@ Huellas (git hash-object, versiones revisadas, antes de las correcciones):
 Huellas tras las correcciones:
 - docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 637432b0913d912036dd5fcc596266442ad4a21a
 - docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 617dd9963495dfd97b6bd6514fba7a4e3429e904
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la tercera revisión)
+Sesión aplicar-rev3. El usuario eligió la opción recomendada en todas las decisiones. El documento sigue en borrador y no cambia de estado.
+- **Decisión 1 (PREGUNTA 8), opción (a).** Con `edad_aprendizaje_pleno_anios` (16) años o menos, un colono inicial no tiene oficio previo. Se valida `fraccion_jornada_vida_previa` > 0 y `suelo_desuso` > 0. «Oficio previo» es «habilidad mayor que 0 sin ningún día de práctica» y no se guarda ninguna lista. Aplicado en la regla 13, F7 (rango de I y de salida), Parámetros (validación y rangos), Requisitos de interfaz y pregunta 8, que pasa a «Resuelta (usuario, 2026-11-26)». CA-27 y CA-67 ajustados; CA-61 con las nuevas fronteras; CA-71 y CA-72 nuevos.
+- **Decisión 2 (PREGUNTA 9), opción (a).** Un Fallecido no muestra estado de práctica, todo congelado a la muerte. Pregunta 9 «Resuelta»; CA-73 nuevo.
+- **Decisión 3 (plaza vacía).** Solo colonos sin puesto la cubren al momento. Anotado en el requisito 2 para `colonos/trabajo` y en CA-69.
+- **Decisión 4.** Aplicada ya: la vida previa cuenta desde `edad_aprendizaje_pleno_anios`; se deja constancia en la regla 13 y se cierra el subcaso en Preguntas abiertas.
+- Preguntas abiertas en la especificación: 6 (1 a 4, 6 y 7, aplazadas o de otros sistemas); la 5, la 8 y la 9 están resueltas.
+- No hay propagaciones a otros borradores. Propuestas para `interfaz/capas-de-informacion` (desempate de la lista y filtro por rango) siguen sin tocar.

@@ -135,3 +135,20 @@ Huellas (git hash-object, tras las correcciones):
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la tercera revisión)
+Sesión aplicar-rev3. El usuario eligió la opción recomendada en las doce decisiones. El documento sigue en borrador. No cambia ningún número de criterio que cite hidrología.
+1. **Suelo desnudo bajo el agua (1a).** F7: `desnudo = max(0, 1 − cob − agua) × (1 − H/100)`; regla 11, variable y ejemplos. CA-22 pasa a 3,28 °C y CA-47 a 26,53 °C; CA-72 nuevo.
+2. **Horas del mundo (2a).** El art-director fija las franjas de escarcha y reverberación, nunca antes de `hora_muestra_minima` ni de `hora_muestra_maxima`. CA-42 captura la reverberación a las 15:00; CA-40 comprueba que la escarcha no sale antes de la hora de la consulta.
+3. **Polvo (3a).** Parámetro de presentación `desnudo_polvo` en `data/` (lo fija el art-director con captura); CA-42 reescrito con coberturas, humedades y vientos dados.
+4. **Solana plena y V22 (4a).** Quitada la afirmación en regla 11 y F6; medición añadida al spike R-04 (CA-76).
+5. **Escarcha sin luz directa (5a).** Se lee por textura y blanqueado con luz ambiente; CA-40 añade un día cubierto y una captura en escala de grises.
+6. **Ficha entre las 06:00 y las 14:00 (6a).** «Helada: no» y «Calor: —»; «sin helada ni calor» solo desde las 14:00 (CA-67, CA-73).
+7. **Cota de un muro (7a).** La del terreno sin muros, como terraformación (regla 11, F7, casos límite, CA-44).
+8. **Tolerancia (8a).** ± 1e-6 y `double` exigido al ADR (Pendiente de arquitectura; CA-75).
+9. **Salto de la ET0 (9a).** Caso límite declarado, contrato aprobado de hidrología (CA-74).
+10. **Cobertura 0 en muros y roca (10a).** Contrato de vegetación; CA-44 solo exige que no haya NaN.
+11. **Interfaz (11a).** Versión fija de cada señal con «reducir movimiento» (vegetación incluida), «se sabrá a las 06:00» en el «—» y viento «del NO, 3 m/s» con flecha y texto (CA-68, CA-73).
+12. **Restricciones redundantes (12a).** `variacion_microclima_max_c` con rango de 4 a 20; las restricciones se dejan como protección, sin casos frontera en CA-38. Nota: con el tope por debajo de 18 alguna suma sí puede incumplirlo; el texto lo recoge.
+Propagación entre borradores: la lluvia y las nubes no tapan ninguna marca, las críticas van encima y la parte tapada de una marca crítica se dibuja con trazo distinto (Requisitos visuales, CA-77; misma decisión que la 9(a) de ciclo de luz y la de avisos).
+Pendiente: en la tabla de Interacción de hidrología, «Lámina y humedad del suelo» debería decir «Estado (Con agua o Inundado) y humedad del suelo» (documento aprobado, lo hace la sesión admin). Los recomendados que no estaban entre las doce decisiones (CA-39, CA-56, CA-21, noche) no se han tocado.
