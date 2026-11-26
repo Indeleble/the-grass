@@ -91,3 +91,43 @@ Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en 
 - **7(a) Interfaz** (pregunta 15): si el menú pausa, de opciones-y-mods, con la ayuda que anticipa el tránsito (caso 18); mensaje al cargar de opciones-y-mods con frase llana (regla 9); la ayuda dice que los colonos siguen el reloj; «un momento» todo el enfriamiento; luminancia de los tonos ± 0,1 % (regla 2, validación).
 - **Pruebas:** se ajustan CA-42b, CA-55, CA-60, CA-68, CA-70, CA-73 y CA-74; nuevos CA-80 (reparto con día cubierto), CA-81 (captura del día cubierto) y CA-82 (caso 19).
 - **Pregunta nueva 16:** cómo cambia el reparto al empezar o acabar un día cubierto con el sol sobre el horizonte (de golpe a las 00:00 o con la fracción de luz directa filtrada). No se decide aquí.
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, ux-designer, technical-artist, creative-director (síntesis)
+Bloqueos: 5 de diseño (más 3 de pruebas y orden del fotograma, ya corregidos) · Recomendaciones: 21 · Veredicto anterior resuelto: sí (los 5 bloqueos de la segunda: orden del fotograma, fin del Tránsito de vuelta, criterios que fallaban, día cubierto y qué es L; no se reabren)
+Resumen: Sesión independiente (luz-rev3), sin ventana. Las cifras de F1 a F4, de los casos y de los criterios cuadran con las franjas de tiempo, y la regla 14 es coherente con las reglas 3, 4, 5, 11 y 13. Lo que cambió en tiempo y clima desde la segunda revisión no choca con nada. Quedan cinco decisiones cortas y locales (preguntas 16 a 20); ninguna rompe un pilar ni una decisión tomada. Las correcciones de una sola lectura están aplicadas (abajo).
+Hallazgos:
+- [BLOQUEO] Estados y regla 8 [systems-designer]: el orden del fotograma no decía qué pasa fuera de Corriendo; en pausa, desactivar con el sol bajo el horizonte terminaba el tránsito y saltaba, contra «quedan congelados» y CA-77. **Corregido** (fuera de Corriendo solo se aplica el cambio; CA-58 c).
+- [BLOQUEO] CA-50 [systems-designer, qa-tester]: fallaba con una implementación correcta en el fotograma del cambio desde 50x (0,05 a las 06:30). **Corregido** (cota de pendiente de CA-72 en ese fotograma).
+- [BLOQUEO] CA-55 [qa-tester, systems-designer]: el día de 900 s lo rechaza tiempo (máximo 796,8 s con las franjas propuestas). **Corregido** (600 s).
+- [BLOQUEO] Regla 14 [creative-director]: pregunta 16 abierta y sin aplazar. Decisión pendiente.
+- [BLOQUEO] Regla 1, regla 7, F1 y validación [systems-designer]: con `salida_sol` = 07:30 o `puesta_sol` = 17:00 (validan) el crepúsculo es 1 y hay luz de día con el sol bajo el suelo; rangos fijos o según la curva. Decisión pendiente (pregunta 17).
+- [BLOQUEO] F2, F3 y Parámetros [systems-designer]: `delta_fotograma_max_s` mínimo 0,02 < 1/30 s rompe F2 y CA-62 a 30 fps. Decisión pendiente (pregunta 18).
+- [BLOQUEO] Reglas 1 y 13, F4 [technical-artist, qa-tester]: el color del cielo no está normalizado y puede cambiar la luminancia sin que F4 lo cuente. La hora y el filtro, **corregidos** (regla 2); la luminancia, decisión pendiente (pregunta 19).
+- [BLOQUEO] Regla 14 [ux-designer, technical-artist, creative-director]: sin luz directa (día cubierto, espera en poniente) el relieve no se lee, contra el principio transversal y el pilar 1. Decisión pendiente (pregunta 20).
+- [RECOMENDADO] Regla 6.2 y caso 1 [systems-designer]: volver a 1x durante una espera en poniente con la hora de día la mantiene hasta unos 173 s sin luz directa. Texto **corregido** («sombras largas» contradecía la regla 13; el caso 1 no lo contemplaba); la duración, decisión pendiente (aceptar).
+- [RECOMENDADO] Regla 9 [systems-designer]: al cargar, rampas fuera de franjas de peso 1 del calendario guardado. Decisión pendiente (cargar y avisar, como D5).
+- [RECOMENDADO] Requisitos visuales y CA-41c [technical-artist, qa-tester]: escala y área de la luminancia de pantalla para la captura de fotosensibilidad. Decisión pendiente.
+- [RECOMENDADO] Regla 10 [ux-designer]: entre marcas, las críticas encima; lluvia y nubes de clima sobre las marcas no críticas; trazo distinto de la parte tapada de una marca crítica fuera de avisos. Decisión pendiente.
+- [RECOMENDADO] Requisitos de interfaz [ux-designer]: «un momento» y «se aplica al reanudar» a la vez; dos cambios en pausa; cambio desde el menú principal; la ayuda no avisa de la vuelta. Decisión pendiente (de opciones-y-mods).
+- [RECOMENDADO] Regla 13 [technical-artist]: lo llano se oscurece al aparecer la luz directa (≈ 0,5 a 10° frente a 1 todo ambiente); faltan capturas del amanecer a 1x y de la llegada a poniente a 50x. Decisión pendiente (capturas y ajuste del art-director, sin reabrir la decisión 10).
+- [RECOMENDADO] Render [technical-artist]: titileo de las sombras al girar (al ADR; escalonar la dirección choca con la hora de la vista); resplandor que no se pueda excluir de las marcas; Coste lista técnicas que van a Pendiente; faltan en Pendiente la iluminación global, la captura a 60 fps fijos y el reparto ambiente/cielo; CA-42 sin distancia de cámara; CA-71 sin los dos horizontes; CA-75 sin la degradación concreta.
+- [RECOMENDADO] Regla 13 [technical-artist]: el disco, el halo y el brillo del sol en el agua no seguían a la luz directa (el sol esperando en levante se dibujaría toda la noche). **Corregido.**
+- [RECOMENDADO] Dependencias [ux-designer]: «el agua no tapa ninguna» no está en caminos, herramientas ni cámara; terraformación solo garantiza su marca de tramo bajo agua; herramientas llama crítica a «nadie llega» contra avisos. Tabla **corregida** (pendiente de propagar); la propagación es de la principal.
+- [RECOMENDADO] Pruebas [qa-tester]: sin criterio para activar en el fotograma en que termina el Tránsito de vuelta (**CA-83 nuevo**); CA-60 débil; frontera del enfriamiento en coma flotante; CA-54 sin control de p_min_día; CA-67 (a) sin arranque y letras mezcladas; CA-68 (c) no automatizable; CA-70 sin dirección. **Corregidos.** Quedan: CA-41f con el peor caso de datos válidos, CA-41f (e) frágil, interpolación cíclica por las 00:00, CA-42b con vegetación y edificios.
+- [MENOR] Definiciones (pasos por segundo 3,3 a 5,5), regla 3 (el objetivo no depende de la velocidad; la luz filtrada sí se retrasa), regla 13 (d(e) y la elevación de sombra), regla 9 (filtros del tono y del cielo al cargar), F2 (rango con tope alto), F4 (extremos en meseta), ejemplo del mensaje al cargar, 📌 de la casilla. **Corregidos.** CA-41, CA-41b, CA-41e, CA-53, CA-62, CA-69 y CA-82 (37 s). **Corregidos.** Quedan: tono de estación en Fija y en qué punto de la estación cae cada tono; tirón dentro del enfriamiento.
+Correcciones aplicadas por la sesión (una sola lectura, sin cambiar el diseño): Definiciones; reglas 2, 3, 6.2, 9 y 13; Estados (orden fuera de Corriendo); F2; F4; caso 1; fila de herramientas, cámara, caminos y terraformación en Dependencias; requisitos de interfaz (📌); preguntas 17 a 20. En pruebas: reglas comunes (reloj entero, IDs, pregunta 16), CA-41, CA-41b, CA-41e, CA-50, CA-53, CA-54, CA-55, CA-58, CA-60, CA-62, CA-67, CA-68, CA-69, CA-70, CA-82 y CA-83 nuevo. Commits `90c4570` y `52b0fb1`.
+Huellas (git hash-object; especificación y pruebas, antes → después de las correcciones):
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 699013d2deb22e2b895a67afbc23516cf305773e → 06e11316cd4161f0afcc780d5a7a520759a1be31
+- docs/10-sistemas/interfaz/ciclo-de-luz/pruebas.md: f16fa4c54022af31ecb7ee7cca29f08d4eadf3c6 → f7383a03fba0a837aa8801eaebe7645788d0faa5
+- docs/10-sistemas/partida/tiempo/especificacion.md: 8439c6ecb02b25e1537715617aa44e88e3e5d7b1
+- docs/10-sistemas/interfaz/avisos/especificacion.md: 02e3d8743eef59eb35dcacdcb7517ad963f6e480
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f522ec4049c02f2b4608e7ae7ab6f0f281724301
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 05894283d0eab3b4f36f689efaba2e9a218e5b44
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 7ee1758ef66b1d11a3e8f835307364ec2a56d828
+- docs/10-sistemas/logistica/caminos/especificacion.md: b65d178498137cf8bb7d6baad4ea02907d5f4074
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 4e7e5bec3307a0323f6d979f057d00af74dab441
+- docs/10-sistemas/mundo/clima/especificacion.md: ddcc8983817e23d7b400bf37ed41fc10c3062e34
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
