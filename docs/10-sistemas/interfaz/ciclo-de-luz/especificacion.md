@@ -2,16 +2,27 @@
 titulo: Ciclo de luz
 sistema: interfaz/ciclo-de-luz
 estado: borrador
-fecha: 2026-11-25
+fecha: 2026-11-26
 relacionados:
+  - docs/00-vision/descripcion-del-juego.md
+  - docs/00-vision/pilares.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/partida/tiempo/revisiones.md
-  - docs/00-vision/pilares.md
+  - docs/10-sistemas/interfaz/avisos/especificacion.md
+  - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
+  - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
+  - production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md
 ---
 
 # Ciclo de luz
 
-> **Material trasladado, pendiente de `/design-system`.** Este documento nace en la séptima revisión de `partida/tiempo` (2026-11-25, decisión del usuario): el bloque del sol y de la luz sale de tiempo porque, tras tres revisiones con decisiones del usuario, seguía abriendo contradicciones. El texto de «Trasladado de tiempo» es el de tiempo tal cual, con las decisiones del usuario de la cuarta, quinta y sexta revisión. No está completo ni revisado: le faltan las secciones de la plantilla, y sus contradicciones están en Preguntas abiertas.
+## Resumen
+[Por diseñar]
+
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `[Por diseñar]` · Pilares: `[Por diseñar]`
+
+## Origen en la descripción
+[Por diseñar]
 
 ## Contrato con `partida/tiempo`
 Tiempo garantiza, y esta especificación respeta:
@@ -23,7 +34,70 @@ Tiempo garantiza, y esta especificación respeta:
 - en pausa la luz queda congelada;
 - a las 6:00 (el `hora_inicio_h` más temprano) el mundo ya se ve (caso 14 de tiempo).
 
-## Trasladado de tiempo (requisitos visuales, versión de la sexta revisión)
+## Visión general
+El ciclo de luz es la luz del valle a lo largo del día: amanecer, día, anochecer y noche, con el sol que se ve y sus sombras. Es solo presentación: lee de `partida/tiempo` la hora, la estación y el estado efectivo, y nunca cambia la simulación.
+
+El jugador no lo maneja. Lo único que puede hacer es activar la luz fija en las opciones.
+
+Tiene que servir a los dos ritmos de tiempo:
+- a 1x, un amanecer y un anochecer que se ven, y sombras que se mueven con la hora;
+- a las velocidades altas, días de pocos segundos sin parpadeo y sin sombras que barren la pantalla.
+
+La noche nunca oculta nada: los colonos, el agua y los estados críticos se leen a cualquier hora (principio transversal). Sin este subsistema, el día del colono no se leería en el mundo y la hora solo existiría en el reloj.
+
+## Fantasía del jugador
+[Por diseñar]
+
+## Diseño detallado
+### Reglas
+[Por diseñar]
+### Estados y transiciones
+[Por diseñar]
+### Interacción con otros sistemas
+[Por diseñar]
+
+## Fórmulas
+[Por diseñar]
+
+## Casos límite
+[Por diseñar]
+
+## Dependencias
+[Por diseñar]
+
+## Parámetros (van a data/)
+[Por diseñar]
+
+## Requisitos visuales y sonoros
+[Por diseñar]
+
+## Requisitos de interfaz
+[Por diseñar]
+
+## Referencias cruzadas
+[Por diseñar]
+
+## Pendiente de arquitectura (→ ADR)
+[Por diseñar]
+
+## Preguntas abiertas
+Ninguna abierta. Las ocho preguntas del material trasladado se cerraron con el usuario el 2026-11-26:
+1. ~~Contraste de noche~~ (antes pregunta 4 de tiempo; CA-42). **Por capas:** las marcas y los avisos críticos se dibujan sin sombreado, así que la luz no les afecta; los colonos y el agua se leen gracias a un suelo de legibilidad (`luz_minima_noche`, fijado con captura sobre el greybox), y el agua refleja el cielo. Se comprueba con capturas a la hora más oscura, a 1x y a 50x, revisadas por el usuario.
+2. ~~Sol bajo el suelo con datos rápidos~~. **Esperar en levante:** en el salto nocturno, el sol que se ve va al punto de salida (elevación 0) y espera allí hasta que sale el de la hora. Siguiendo a la hora, el sol que se ve nunca está bajo el horizonte.
+3. ~~Desactivar la luz fija a mitad del tránsito~~. **Tránsito de vuelta:** al desactivarla, el sol que se ve sigue en tránsito, hacia delante y con el tope, con la luz de su dirección, hasta que coincide con el de la hora. El cambio de lo que sigue la luz pasa por el filtro, y la opción tiene un enfriamiento (`enfriamiento_luz_fija_s`).
+4. ~~Tope del sol con días cortos~~. **Validación derivada:** se rechazan los datos en los que el tope es menor que la velocidad máxima de la hora a 1x entre la salida y la puesta.
+5. ~~Luz a las 6:00 frente a `luz_minima_noche`~~. **Suelo de legibilidad:** el mínimo del rango de `luz_minima_noche` es el suelo de legibilidad que fija el art-director con captura, y la curva nunca baja de `luz_minima_noche`. A las 6:00 el mundo se ve porque la noche se ve.
+6. ~~Curva de referencia y luz filtrada en la luz fija~~. **Salida a las 06:45 y puesta a las 19:30** con los datos propuestos (los puntos medios de las rampas), con 15° de trayectoria por hora. **La luz siempre pasa por el filtro**, también en el tránsito; la regla «nunca luz de día con el sol bajo el suelo» se comprueba sobre el objetivo de luz, antes del filtro.
+7. ~~Cómo se cuentan los destellos~~. **Pares disjuntos y umbral global:** un destello son dos cambios opuestos consecutivos, sin compartir ninguno con otro destello, de al menos el 10 % de la luz de mediodía cada uno (como WCAG 2.3.1).
+8. ~~Presupuesto de coste~~. **Aplazado con límites:** el umbral en ms va al spike de render (R-06) y al ADR, con el equipo de referencia (pregunta 3 de tiempo). La especificación fija qué se puede degradar y qué no.
+
+---
+
+## Material trasladado de tiempo (se vacía al redactar)
+
+> Bloque de la séptima revisión de `partida/tiempo` (2026-11-25), tal cual. Cada punto se lleva a su sección con las decisiones del 2026-11-26, y el bloque se quita al final, tras revisar la cobertura con el usuario.
+
+### Trasladado de tiempo (requisitos visuales, versión de la sexta revisión)
 
 - **Ciclo de luz.**
   - La luz es función solo de la hora de mundo (y del tono de la estación), nunca de la velocidad, así que cambiar de velocidad no la hace saltar.
@@ -45,7 +119,7 @@ Tiempo garantiza, y esta especificación respeta:
 - **Fotosensibilidad.** La luz no destella más de 3 veces por segundo a ninguna velocidad (adaptado del criterio de destellos de WCAG 2.3.1, que se define sobre la pantalla). Un destello es un par de cambios opuestos de la luminancia relativa de la escena (una subida y una bajada) de al menos un 10 % de su máximo cada uno, entre extremos consecutivos. La opción de luz fija (`partida/opciones-y-mods`) deja constante la luz de `hora_luz_fija`, con el sol quieto, tras el tránsito descrito en «El sol»; la hora se sigue leyendo en el reloj.
 - **Coste.** El ciclo de luz es una variación de la iluminación global. Las sombras de una luz que se mueve, y la iluminación global dinámica si la hay, tienen un coste por fotograma que medirá el ADR de render.
 
-## Parámetros trasladados (van a data/)
+### Parámetros trasladados (van a data/)
 
 | Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
 |---|---|---|---|---|---|
@@ -55,13 +129,3 @@ Tiempo garantiza, y esta especificación respeta:
 | `filtro_luz_s` | 0,3 (revisión del 2026-11-24; se ajusta con captura) | 0–1 (0 es sin filtro: la luz es la de la curva) | La luz va por detrás de la hora a 50x (con 1 s, unas 3,5 h de mundo) y la noche no llega a toda su profundidad | La noche corta de 50x parpadea | Fotosensibilidad |
 
 Validación trasladada: `hora_luz_fija` en hh:mm, convertida a segundos enteros de mundo, y dentro de la luz plena de la curva, fuera de sus rampas.
-
-## Preguntas abiertas
-1. **[PREGUNTA] Contraste de noche** (antes pregunta 4 de tiempo; CA-42). Cómo se distinguen de noche los colonos, el agua y los estados críticos: con un contraste mínimo de luminancia, con contornos o siluetas, o con luz propia (linternas, emisión). Un 3:1 como el de WCAG no es medible tal cual en una escena 3D, porque depende del color de los objetos más que de la luz. Se decide con el art-director sobre el greybox, con capturas revisadas por el usuario (decisión del usuario, 2026-11-24).
-2. **[PREGUNTA] Sol bajo el suelo con datos rápidos** (séptima revisión de tiempo, technical-artist). Con 100x y un día de 60 s, datos válidos en tiempo, el salto nocturno deja el sol que se ve hasta 10° bajo el horizonte al amanecer y la noche (0,2 s) vuelve antes de que suba: unos 18 s de cada 80 días con luz de día y el sol bajo el suelo, contra la regla «nunca hay luz de día con el sol bajo el suelo». Opciones: que el salto nunca deje el sol que se ve por debajo del horizonte cuando la hora está por salir (saltar a máx(hora, salida)); o restringir los datos. A 50x pasa lo mismo durante 0,1–0,25 s cada amanecer.
-3. **[PREGUNTA] Desactivar la luz fija a mitad del tránsito** (séptima revisión). Si se desactiva con el sol que se ve en la noche y la hora de día, ninguna regla lo sube: 15 s de luz de día con el sol bajo el suelo (activar a las 14:00 a 1x y desactivar a los 12 s). Si se desactiva con el sol por delante de la hora, espera en poniente 83–98 s con luz de día. Pulsar la opción repetidamente puede superar 3 destellos por segundo. Falta la regla de la desactivación y si la opción tiene enfriamiento.
-4. **[PREGUNTA] Tope del sol con días cortos** (sexta y séptima revisión). El mínimo de 1,4°/s solo vale con un día de 240 s: el general es 15 × Σ / (`duracion_dia_real_s` × peso de la franja diurna más lenta), 5,5°/s con un día de 60 s. Falta una validación derivada o un rango que dependa de los datos de tiempo.
-5. **[PREGUNTA] Luz a las 6:00 frente a `luz_minima_noche`** (sexta y séptima revisión). A las 6:00 empieza la rampa y la luz vale `luz_minima_noche`; con 0,02 «a las 6:00 el mundo ya se ve» no se cumple. Falta un suelo o una validación contra `hora_inicio_h`.
-6. **[PREGUNTA] Curva de referencia y luz filtrada en la luz fija** (séptima revisión, qa-tester). Los criterios necesitan las horas de salida y puesta del sol y la relación hora-ángulo (propuesta del qa-tester: 06:45 y 19:30, puntos medios de las rampas). Durante el tránsito de la luz fija, ¿la luz pasa por el filtro? Con filtro, la desviación frente a la curva llega al 13–18 %.
-7. **[PREGUNTA] Cómo se cuentan los destellos** (séptima revisión). Con pares solapados, a 100x y día de 60 s salen 3,3 por segundo (máximo 4 por ventana); con pares disjuntos, 1,67. La definición debe fijar uno. Y «10 % de su máximo»: ¿máximo global o de la ventana?
-8. **[PREGUNTA] Presupuesto de coste** (séptima revisión, technical-artist). Un sol que gira impide cachear las sombras; con luz fija o con el sol quieto sí se podría. Falta el umbral de coste para el ADR de render.
