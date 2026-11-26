@@ -79,7 +79,7 @@ Estado de la especificación leído de las cabeceras.
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación |
 | 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios |
-| 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista) |
+| 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista); atributos (es la dueña del panel del colono y de la lista de colonos; decisión del usuario, 2026-11-26) |
 | 44 | interfaz/avisos | Presentación | MVP (críticos) | borrador (2026-11-26) | salud, hidrología, ciclo de vida y otros |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
@@ -104,6 +104,7 @@ Estado de la especificación leído de las cabeceras.
 
 - Humo y polvo locales (D32): `mundo/clima`, como parte del microclima local. Lo leen salud y ánimo.
 - Residuos acumulados (D33): `produccion/procesos-y-subproductos`. Lo leen salud, suelo, fauna (plagas) y ánimo.
+- Panel del colono y lista de colonos: `interfaz/capas-de-informacion` (decisión del usuario, 2026-11-26, a petición de `colonos/atributos-y-habilidades`). Atributos y los demás subsistemas de colonos le entregan lo que se muestra; no definen esas pantallas.
 - Desplazamiento de colonos: `logistica/caminos` define el efecto del terreno y de los caminos; el algoritmo de rutas va a arquitectura.
 
 ## Dependencias (por capas)
