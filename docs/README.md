@@ -1,5 +1,5 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-26 (última pasada: tras las propagaciones del 2026-11-26 y el subsistema nuevo `colonos/transporte`). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-26 (última pasada: tras el cierre de pendientes del 2026-11-26 en recursos, clima, atributos y herramientas). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
@@ -8,7 +8,7 @@
 | borrador | 41 |
 | en-revision | 0 |
 | aprobado | 9 |
-| Preguntas abiertas | 29 |
+| Preguntas abiertas | 32 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -28,7 +28,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [aprobado](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 4 |
 | | terraformacion | [aprobado](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
 | | suelo | pendiente | pendiente | — | — | 0 |
-| | clima | [borrador](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 (las 5 suposiciones, resueltas) |
+| | clima | [borrador](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 (la 6 y la 7, cerradas el 2026-11-26) |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
@@ -36,7 +36,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | vegetacion | pendiente | pendiente | — | — | 0 |
 | | fauna | pendiente | pendiente | — | — | 0 |
 | | reforestacion | pendiente | pendiente | — | — | 0 |
-| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [borrador](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 5 (1 a 3 aplazadas) |
+| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [borrador](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones) |
 | | ciclo-de-vida | pendiente | pendiente | — | — | 1 |
 | | necesidades | pendiente | pendiente | — | — | 0 |
 | | trabajo | pendiente | pendiente | — | — | 0 |
@@ -70,10 +70,10 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
 | | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 1 (aplazada) |
-| | avisos | [borrador](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 0 |
+| | avisos | [borrador](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 1 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
-| | ciclo-de-luz | [borrador](10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | [borrador](10-sistemas/interfaz/ciclo-de-luz/pruebas.md) | — | — | 0 |
+| | ciclo-de-luz | [borrador](10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | [borrador](10-sistemas/interfaz/ciclo-de-luz/pruebas.md) | — | — | 1 |
 
 ## Arquitectura
 - [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 4 preguntas abiertas. Falta el resto de la arquitectura (capas, flujo, ADR).
@@ -95,7 +95,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 5. **Preguntas en README**: `colonos/ciclo-de-vida` y `colonos/transporte` (subsistema nuevo del 2026-11-26: frontera con `logistica/transporte`) llevan una `[PREGUNTA]` cada uno en el texto manual; se cuentan en su sistema. El `[PREGUNTA 1]` de `partida/tiempo/README.md` se quitó el 2026-11-24, al cerrar el usuario la pregunta 1 de la descripción.
 13. **Revisiones de `partida/tiempo`** (2026-11-24: cuatro, todas NEEDS REVISION, tamaño L; registro en `revisiones.md`). La cuarta, en sesión independiente y degradada a lean por el límite de uso, dejó 2 bloqueos (sol a 50x y órdenes en cola); se corrigieron en esa misma sesión con decisiones del usuario, así que necesita otro `/design-review` en una sesión nueva. Propagada a `agua/hidrologia` e `interfaz/herramientas-de-trazado` (informes en `production/informes/cambios-de-diseno/`). Quedan 5 preguntas abiertas en hidrología y el cambio de Espacio en `interfaz/camara-y-controles` (aprobada), que se aplica en modo admin.
 14. **Séptima revisión de `partida/tiempo`** (2026-11-25, sesión independiente, NEEDS REVISION, tamaño M, 3 bloqueos). Se corrigió en la misma sesión con decisiones del usuario, así que necesita una octava `/design-review` en una sesión nueva. El sol y la luz pasaron a `interfaz/ciclo-de-luz` (subsistema nuevo, n.º 48 del mapa; redactado con `/design-system` el 2026-11-26 en la sesión luz-ds, borrador completo sin preguntas abiertas, pendiente de `/design-review`). Propagada a hidrología, caminos y herramientas de trazado (informe `impacto-2026-11-25-partida-tiempo-revision-7.md`). En `interfaz/camara-y-controles` (aprobada) queda pendiente de aplicar en modo admin: Ctrl+Tab, la guarda con Intro, y Supr y Ctrl+Mayús+Z sobre un plano en cola.
-6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-25: descripción 0, mapa 3, hidrología 5, tiempo 3 (las 3 aplazadas; la 4, contraste de noche, pasó a ciclo de luz), ciclo de luz 8, caminos 3 (2 aplazadas), herramientas 1 (aplazada) y ciclo de vida 1 (en su README); total 24. La del árbol del difunto está a la vez en el mapa y en ciclo de vida. El 2026-11-26 ciclo de luz cerró sus 8 (sesión luz-ds): el total baja en 8. Al propagar recursos-rev (2026-11-26) se abren 1 en terraformación (madera de un montón y el acopio) y 2 en caminos (dónde nace la madera de una pasarela borrada; pasarela eliminada por el jugador): caminos 4 (2 aplazadas), total 36. Las tres se cierran el mismo día con las decisiones del usuario (opción a en las tres): terraformación 0, caminos 2 (aplazadas), total 33. **Recuento completo del 2026-11-26** (tras las propagaciones de ese día): descripción 0, mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas y la nueva de cancelar un desmantelamiento y su espera bajo agua), herramientas 1 (aplazada), atributos 5 (1 a 3 aplazadas, 4 y 6 de otras especificaciones; la 5 se cerró con `colonos/transporte`), ciclo de vida 1 y transporte 1 (en sus README) y el registro TR 4; total 29 (25 sin el registro TR). El total anterior (33) no cuadraba con sus propias filas (atributos figuraba con 3 en el índice); este recuento lo sustituye.
+6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-25: descripción 0, mapa 3, hidrología 5, tiempo 3 (las 3 aplazadas; la 4, contraste de noche, pasó a ciclo de luz), ciclo de luz 8, caminos 3 (2 aplazadas), herramientas 1 (aplazada) y ciclo de vida 1 (en su README); total 24. La del árbol del difunto está a la vez en el mapa y en ciclo de vida. El 2026-11-26 ciclo de luz cerró sus 8 (sesión luz-ds): el total baja en 8. Al propagar recursos-rev (2026-11-26) se abren 1 en terraformación (madera de un montón y el acopio) y 2 en caminos (dónde nace la madera de una pasarela borrada; pasarela eliminada por el jugador): caminos 4 (2 aplazadas), total 36. Las tres se cierran el mismo día con las decisiones del usuario (opción a en las tres): terraformación 0, caminos 2 (aplazadas), total 33. **Recuento completo del 2026-11-26** (tras las propagaciones de ese día): descripción 0, mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas y la nueva de cancelar un desmantelamiento y su espera bajo agua), herramientas 1 (aplazada), atributos 5 (1 a 3 aplazadas, 4 y 6 de otras especificaciones; la 5 se cerró con `colonos/transporte`), ciclo de vida 1 y transporte 1 (en sus README) y el registro TR 4; total 29 (25 sin el registro TR). El total anterior (33) no cuadraba con sus propias filas (atributos figuraba con 3 en el índice); este recuento lo sustituye. **Recuento completo tras el cierre de pendientes (2026-11-26):** recursos cierra su 4 y clima sus 6 y 7 (las tres se habían abierto después del recuento anterior y no figuraban en el índice); atributos abre la 7 (dueño del panel de zona); y aparecen dos que el índice no contaba: avisos 1 (la 23, embalse con aviso ya crítico) y ciclo de luz 1 (la 16, reparto al empezar o acabar un día cubierto). Quedan: mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones), avisos 1, ciclo de luz 1, ciclo de vida 1 y transporte 1 (en sus README) y el registro TR 4; total 32 (28 sin el registro TR).
 7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas") se puso al día en modo admin el 2026-11-26, con las filas 2, 4, 9 y 44.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23, sesión del bloque fundacional). Las cinco dieron NEEDS REVISION y se revisaron en la misma sesión con decisiones del usuario, así que todas necesitan un `/design-review` independiente en una sesión nueva:
@@ -108,6 +108,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
    - Cerrados hoy: los de `mundo/generacion-del-mapa` (estratos, mapa estático del agua, ramblas, orillas, pendiente natural) y `agua/hidrologia` (nivel de crecida, "≥", estrato superficial, cita a caminos).
    - `construccion/edificios` (sin especificación): rechazar edificios en la huella de un encargo de terraformación sin terminar.
 15. **README reclamados sin regenerar**: resuelto el 2026-11-26. Los bloques de índice de `mundo/clima/`, `produccion/recursos-y-materiales/` y `colonos/atributos-y-habilidades/` ya listan su especificación, pruebas y revisiones; `interfaz/ciclo-de-luz/` lista también su `revisiones.md`, y `00-vision/` muestra la descripción como aprobada, como dice su cabecera.
+16. **Fila de clima en Dependencias de herramientas de trazado** (aprobada): sigue diciendo «viento local», mientras que su regla 16 ya dice «viento a ras de suelo» (cierre de pendientes, 2026-11-26). Propuesta de redacción para otra tanda de admin; solo se informa.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

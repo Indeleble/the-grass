@@ -12,7 +12,7 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [mundo/](mundo/README.md) | 4 subsistemas · 2 aprobado · 7 borrador | | 4 |
 | [agua/](agua/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 4 |
 | [ecologia/](ecologia/README.md) | 4 subsistemas, sin especificaciones | | 0 |
-| [colonos/](colonos/README.md) | 9 subsistemas · 3 borrador | | 7 |
+| [colonos/](colonos/README.md) | 9 subsistemas · 3 borrador | | 8 |
 | [produccion/](produccion/README.md) | 6 subsistemas · 3 borrador | | 0 |
 | [agricultura/](agricultura/README.md) | 2 subsistemas, sin especificaciones | | 0 |
 | [logistica/](logistica/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 3 |
@@ -20,5 +20,5 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [energia/](energia/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [progresion/](progresion/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [partida/](partida/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 3 |
-| [interfaz/](interfaz/README.md) | 6 subsistemas · 2 aprobado · 10 borrador | | 1 |
+| [interfaz/](interfaz/README.md) | 6 subsistemas · 2 aprobado · 10 borrador | | 3 |
 <!-- indice:fin -->
