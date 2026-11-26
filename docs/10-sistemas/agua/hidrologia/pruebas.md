@@ -2,7 +2,7 @@
 titulo: Pruebas — Hidrología
 sistema: agua/hidrologia
 estado: borrador
-fecha: 2026-11-25
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md
@@ -85,6 +85,7 @@ Convenciones:
 | CA-18c | GIVEN las semillas de prueba y generación WHEN termina el asentamiento THEN el nivel de crecida ordinaria junto al punto de inicio es ≤ h_rellano_min, con 10, 15 y 90 días por estación. El valor de `factor_pico_crecida` es provisional hasta el spike R-04 (pregunta abierta 2) | F6, contrato con generación | Integración |
 | CA-18d | GIVEN un valle a mano asentado, con un camino y una pasarela en la llanura que cubriría la crecida ordinaria, antes del pico WHEN se leen los datos que hidrología publica para `logistica/caminos`, `interfaz/capas-de-informacion` e `interfaz/avisos` THEN ninguno incluye el nivel de crecida ordinaria ni otra previsión, ni un estado propio del tablero de la pasarela; ningún sitio del camino está Inundado mientras el agua no llega, y al llegar el pico y cubrirlos, sí lo está; bajo la pasarela, hidrología solo publica la cota de la superficie del agua de cada paso | Regla 14 (solo estado actual; criterio del usuario, 2026-11-25), regla 15 (W6) | Lógica |
 | CA-18e | GIVEN un valle a mano con una depresión con agua visible y sin entrada, con ET0 alta, hasta que todas sus celdas quedan sin lámina visible WHEN se leen, cada día, los datos que hidrología publica para `interfaz/capas-de-informacion` e `interfaz/avisos` THEN solo hay datos por celda (lámina, humedad, estado, días sin lámina), por tramo del cauce (corriente o cortado) y por tramo del acuífero; ninguno identifica la depresión ni su agua como objeto (sin identificador, nombre ni estado de "charca"), y el día en que la última celda pierde la lámina no se publica ningún suceso, solo el cambio de estado de esas celdas | Regla 6 (el agua no es una entidad; decisión del usuario, 2026-11-25), Requisitos de interfaz | Lógica |
+| CA-18g | GIVEN el cauce de CA-20a con un tramo cortado, y aparte un dique a mano que corta el cauce entero WHEN se leen, cada día, los datos que hidrología publica para `interfaz/avisos` THEN no incluyen ningún tramo cortado ni ningún suceso de corte (solo estados por sitio, como Inundado); los publicados para `interfaz/capas-de-informacion` sí incluyen el tramo cortado y su punto de corte | Requisitos de interfaz (el tramo cortado no se avisa: decisión del usuario, 2026-11-26), Interacción | Lógica |
 | CA-18f | GIVEN un valle a mano asentado con un dique construido después WHEN pasa el pico de un año normal, se guarda la partida y se compara con la misma partida en la que el nivel de crecida calculado al terminar el asentamiento se sustituye por otro valor (doble) THEN el guardado y el hash del agua son idénticos en las dos: el nivel de crecida no se actualiza ni forma parte del estado de la partida | Regla 14, F6 (pregunta abierta 14, opción a) | Lógica |
 | CA-19a | GIVEN dos tramos de terraformación que cambian la altura en el mismo paso WHEN se aplican en los dos órdenes de llegada THEN el estado del agua tras el paso siguiente es idéntico y la masa se conserva | Regla 15 (varios cambios) | Lógica |
 | CA-19b | GIVEN un cambio de altura cuyo comando se aplica en la fase 1 del paso de simulación t WHEN se simula THEN el agua de la fase 2 del paso t (el paso hidrológico siguiente) ya mueve el agua con la altura nueva, y la de la fase 2 del paso t − 1 no la vio | Regla 15; F0 (fases del paso); `partida/tiempo`, regla 12 | Lógica |
@@ -140,4 +141,4 @@ En todas las tomas, la lámina se dibuja con la profundidad del paso y el umbral
 
 En ninguna toma se dibuja una línea, marca o sombreado del nivel de crecida ordinaria ni de otra previsión: solo el agua y los estados actuales (criterio del usuario, 2026-11-25).
 
-Fuera de esta lista: los avisos y la capa hídrica se prueban cuando exista su especificación de interfaz. Solo pueden avisar del estado actual (tramo cortado, Inundado), nunca de lo que podría pasar (CA-18d), y nunca de una masa de agua como objeto (ni "charca a punto de secarse" ni "charca que se ha secado"; CA-18e).
+Fuera de esta lista: los avisos y la capa hídrica se prueban cuando exista su especificación de interfaz. Solo pueden avisar del estado actual (Inundado; el tramo cortado no se avisa nunca: decisión del usuario, 2026-11-26), nunca de lo que podría pasar (CA-18d), y nunca de una masa de agua como objeto (ni "charca a punto de secarse" ni "charca que se ha secado"; CA-18e).
