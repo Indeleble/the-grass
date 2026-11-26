@@ -37,11 +37,11 @@ if not defined SESION goto main
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%preparar-sesion.ps1" -Nombre "%SESION%"
 if errorlevel 1 exit /b 1
 cd /d "%ROOT%..\.claude\worktrees\%SESION%"
-claude -n "grass-%SESION%" --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions
+claude -n "grass-%SESION%" --model sonnet --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions
 goto end
 
 :main
-claude -n "grass-main" --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions
+claude -n "grass-main" --model sonnet --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions
 
 :end
 endlocal

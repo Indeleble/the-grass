@@ -4,6 +4,7 @@ description: "Revisión cruzada de todas las especificaciones: contradicciones e
 argument-hint: "[full | consistencia | diseno | desde-la-ultima]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Agent, Bash(git log *)
+model: opus
 ---
 
 # Review All GDDs (revisión cruzada de especificaciones)
