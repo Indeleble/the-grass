@@ -368,3 +368,9 @@ Decisión del usuario (2026-11-26, tomada en la revisión de diseño de `interfa
 ## Cambios en modo admin — 2026-11-26 (propagación de recursos-y-materiales)
 Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-materiales` (borrador, 2026-11-26; su sección Dependencias). Sin /design-review; el estado no cambia.
 - Referencia rápida, Dependencias y Referencias cruzadas: añade `produccion/recursos-y-materiales` (débil): existencias por recurso y variante y lo reservable (su regla 7 y F3) para el resumen del plano. Regla 5 lo cita: «lo que hay» es lo reservable. El resumen y su aviso de «falta» no cambian. `relacionados` lo añade. Sin cambios en pruebas.md.
+
+## Cambios en modo admin — 2026-11-26 (propagación de ciclo-de-luz)
+Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrador completo, 2026-11-26, sesión luz-ds; su regla 10 y su sección Dependencias). Sin /design-review; el estado no cambia.
+- Requisitos visuales: nuevo punto «Sin sombreado»: las marcas de obra y de plano de esta herramienta se dibujan sin sombreado y no les afectan la luz ni el tono (ciclo de luz, regla 10).
+- Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil). `relacionados` lo añade.
+- `pruebas.md`: nuevo CA-78h (captura: las marcas iguales a mediodía, de noche y con la luz fija); `relacionados` añade las pruebas de ciclo de luz.

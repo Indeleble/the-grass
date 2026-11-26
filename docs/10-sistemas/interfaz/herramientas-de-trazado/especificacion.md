@@ -13,6 +13,7 @@ relacionados:
   - docs/10-sistemas/interfaz/herramientas-de-trazado/revisiones.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
+  - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
 ---
 
 # Herramientas de trazado
@@ -23,7 +24,7 @@ Esta especificación tiene dos partes (mapa de sistemas): la **base** (orden 5: 
 
 Las dos herramientas de la base con las que el jugador dibuja caminos y cambios de terreno. Se dibuja un plano sobre el valle, con vista previa en vivo de pendientes, ajustes, cortes y rellenos, pasarelas, uniones, coste y problemas, y solo pasa a obra al confirmarlo. Es fluida por defecto y precisa cuando se pide. Esta especificación define la interacción y la respuesta al jugador; las reglas de construcción son de caminos y terraformación.
 
-> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP (base; extensión en el orden 25)` · Depende de: `logistica/caminos, mundo/terraformacion, interfaz/camara-y-controles, agua/hidrologia, produccion/recursos-y-materiales (débil), construccion/obras (modo de validación)` · Pilares: `Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP (base; extensión en el orden 25)` · Depende de: `logistica/caminos, mundo/terraformacion, interfaz/camara-y-controles, agua/hidrologia, produccion/recursos-y-materiales (débil), interfaz/ciclo-de-luz (débil), construccion/obras (modo de validación)` · Pilares: `Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
 ## Origen en la descripción
 
@@ -497,6 +498,7 @@ El tablero propuesto queda por encima de los dos extremos, así que cada acceso 
 | interfaz/avisos | Débil | Avisos de Cortado, de camino partido y de tramo o encargo bloqueado (los emiten caminos y terraformación); aviso agrupado de órdenes rechazadas al aplicarse (lo emite `partida/tiempo`); marcas de isla, "atrapado" y destino inalcanzable | — |
 | partida/tiempo (aprobada) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar; órdenes en cola, retirar y rechazo al aplicarse (regla 8) | — |
 | produccion/recursos-y-materiales (borrador) | Débil | Existencias de la colonia por recurso y variante, y lo reservable (su regla 7 y F3), para el resumen del plano (regla 5); IDs y unidades de los materiales (su regla 12) (propagación del 2026-11-26) | — |
+| interfaz/ciclo-de-luz (borrador) | Débil | Garantía de noche: la luz y el tono no afectan a las marcas de obra y de plano, que se dibujan sin sombreado (su regla 10; propagación del 2026-11-26) | — |
 
 **Dependen de herramientas de trazado:**
 - la extensión (orden 25): `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios`;
@@ -567,6 +569,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 - **Plano sin confirmar:** solo se ve con alguna herramienta de trazado abierta; el de la herramienta no activa, tenue y con la marca "pendiente" (regla 7; decisión del usuario, 2026-11-25, pregunta 1).
 - **Bloqueado:** una marca propia sobre la del plano confirmado, con icono y el texto "bloqueado: <motivo>". No usa el icono de prohibido ni el rayado de no construible, que quedan para el plano sin confirmar (la forma concreta la propone el art-director).
 - **Marcas de obra, no del mundo** (criterio del usuario, 2026-11-25). Las marcas de obra que dibuja esta herramienta (reemplazo, hueco de un Partido, nodo suelto, en cola, confirmado sin empezar, Bloqueado) se ven solo con una herramienta de trazado abierta o mientras la obra a la que pertenecen existe y no ha terminado ni se ha cancelado. El fantasma y el plano sin confirmar no son obra todavía: se ven solo con una herramienta abierta (regla 7). Una obra de camino o de terreno parada (bajo agua, esperando tierra o esperando material) lleva sobre el tramo la marca de obra parada que definen `mundo/terraformacion` (regla 15 y requisitos visuales) y `logistica/caminos` (regla 6), con o sin herramienta, mientras la obra existe; esta herramienta no dibuja otra ni avisa antes de que pase: la espera bajo agua se ve cuando pasa. Sin herramienta y sin obra queda el terreno natural y lo construido, sin marcas persistentes («Cómo se ven reemplazo, partido e islas»). Las marcas de isla, «atrapado» y «nadie llega» y la de Cortado son avisos de estado de `interfaz/avisos` y de `logistica/caminos`, no de esta herramienta.
+- **Sin sombreado** (`interfaz/ciclo-de-luz`, regla 10; propagación del 2026-11-26). Las marcas de obra y de plano que dibuja esta herramienta (el plano sin confirmar y el fantasma, sus marcas de validez, en cola, confirmado sin empezar, Bloqueado, reemplazo, hueco de un Partido y nodo suelto) se dibujan sin sombreado: la luz y el tono del ciclo de luz no les afectan, así que se leen igual de día, de noche y con la luz fija.
 - **Lo que necesita la vista:**
   - la geometría del plano y del camino fantasma, con los polígonos de cada tramo y de cada unión, con la cota de cada vértice y un identificador estable;
   - la huella de cada encargo, con la superficie de sus taludes y muros y su cota, y la superficie objetivo muestreada a la resolución de la rejilla del terreno;
@@ -607,6 +610,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 | interfaz/camara-y-controles | Reglas 10 (punto bajo el cursor, proyección), 14 (selección con herramienta activa), 15–19 (contextos, niveles, condiciones, "volver", asignación, sin reasignación, alternativas); `umbral_arrastre_px` | Reglas 1, 2, 9, 11, 12 y 26; casos límite; requisitos de interfaz |
 | produccion/recursos-y-materiales (borrador) | Existencias y lo reservable (regla 7, F3); IDs y unidades (reglas 3 y 12) | Regla 5 |
 | construccion/obras (sin especificación) | Si un plano ha empezado; rechazo de una cancelación | Reglas 6 y 8 |
+| interfaz/ciclo-de-luz (borrador) | Regla 10 (marcas sin sombreado) | Requisitos visuales («Sin sombreado») |
 
 ## Pendiente de arquitectura (→ ADR)
 
