@@ -102,3 +102,8 @@ Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en 
 - **Arreglos de pruebas.md:** columnas rotas de CA-17e, CA-17g, CA-18c y CA-18d.
 - **Tras traer main (admin8):** la propiedad `tipo` (`tierra` | `roca`) de generación, la nueva regla 12 de caminos, `horas_retirar_planta` compartido y `lena_arranque_min_m3` ya están en las aprobadas; la especificación los cita así y deja de marcarlos como «falta propagar».
 - **Pregunta nueva 4:** montón sin celda libre en la huella de una obra.
+
+## Cierre de pendientes — 2026-11-26
+Sesión principal, modo admin, sin ventana. El usuario eligió la opción recomendada. El estado no cambia.
+- **Pregunta 4 cerrada:** si no queda ninguna celda libre y la celda de origen del montón está en la huella de una obra, el montón se queda ahí y los tramos de la obra que tocan esa celda esperan, como con un montón Bajo agua; el resto de la obra sigue (regla 9, Casos límite, Preguntas abiertas). Nuevo CA-32b (integración con terraformación).
+- Preguntas abiertas en la especificación: 0.
