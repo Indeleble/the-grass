@@ -622,3 +622,13 @@ Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrad
 ## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre la propagación de recursos y clima)
 Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26. Sin /design-review; el estado no cambia. Ningún texto de la especificación cambia.
 - **Confirmado por el usuario:** en la tabla de dependientes (e Interacción), `mundo/clima` depende de `dias_por_estacion` y no de `factor_calendario` (propagación de clima, commit b54c0b2). La especificación ya lo dice; queda cerrado.
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las segundas revisiones)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 sobre las segundas revisiones de `mundo/clima` (decisión 4a), `interfaz/avisos`, `colonos/atributos-y-habilidades` y `produccion/recursos-y-materiales`. Sin /design-review; el estado no cambia.
+- Regla 4 (clima 4a): pasa a cuatro clases de procesos. La cuarta, la **muestra por día de juego**, es un valor que se fija una vez por día de juego y vale todo el día; no se escala ni entra en el invariante. Es el tiempo del día de clima (temperatura, viento y humedad). Se acepta que con otro `dias_por_estacion` cambien la duración de las rachas en días naturales y los días de Helada o Calor por estación, que se cuentan en días de juego. Resumen al día.
+- Las tormentas son de `mundo/clima` (desde la propagación del 2026-11-26): regla 4 (eventos y «mismo forzamiento»), caso del mínimo de 10 días, Parámetros (validación de `tormentas_por_estacion`), contrato con hidrología e Interacción dejan de atribuírselas a hidrología, que solo aplica su lámina.
+- Dependencias: la fila de `interfaz/avisos` deja de decir «sin especificación» (borrador, fija la histéresis y el historial).
+- Tabla de dependientes: `colonos/atributos-y-habilidades` (borrador; contador de días naturales, `factor_calendario`, paso diario interno) se separa de `colonos/ciclo-de-vida`, que sigue sin especificación; se añaden `produccion/recursos-y-materiales` (borrador, débil: orden de los comandos y fases del paso) e `interfaz/avisos` (borrador). La fila de clima nombra la muestra por día de juego. Interacción añade recursos.
+- Acciones pendientes: la de clima («fase 5») queda aplicada; la de avisos ya no dice «sin especificación».
+- Referencias cruzadas (clima: reglas 4 y 6 a 8) y `relacionados` (avisos, atributos, recursos).
+- pruebas.md: CA-33 dice quién prueba cada restricción (las tormentas, clima). No se añade criterio para la cuarta clase: la clase de cada proceso la declara y la prueba la especificación que lo tiene (clima).
