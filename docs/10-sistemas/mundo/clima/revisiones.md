@@ -152,3 +152,30 @@ Sesión aplicar-rev3. El usuario eligió la opción recomendada en las doce deci
 12. **Restricciones redundantes (12a).** `variacion_microclima_max_c` con rango de 4 a 20; las restricciones se dejan como protección, sin casos frontera en CA-38. Nota: con el tope por debajo de 18 alguna suma sí puede incumplirlo; el texto lo recoge.
 Propagación entre borradores: la lluvia y las nubes no tapan ninguna marca, las críticas van encima y la parte tapada de una marca crítica se dibuja con trazo distinto (Requisitos visuales, CA-77; misma decisión que la 9(a) de ciclo de luz y la de avisos).
 Pendiente: en la tabla de Interacción de hidrología, «Lámina y humedad del suelo» debería decir «Estado (Con agua o Inundado) y humedad del suelo» (documento aprobado, lo hace la sesión admin). Los recomendados que no estaban entre las doce decisiones (CA-39, CA-56, CA-21, noche) no se han tocado.
+
+## Revisión — 2026-11-26 — Verdict: APPROVED (comprobación ligera, sesión clima-rev4, sin el usuario)
+Modo: lean (re-revisión por decisión del usuario del 2026-11-26) · Tamaño: L · Especialistas: ninguno (la sesión hizo sola la comprobación, sin subagentes) · Bloqueos: 0 · Veredicto anterior resuelto: sí
+Alcance: solo los bloqueos de la tercera revisión, la coherencia de las doce decisiones aplicadas después y las cifras tocadas. El `estado:` no cambia (lo decide el usuario).
+Resumen: los cinco bloqueos de la tercera revisión están resueltos. Las doce decisiones son coherentes entre sí y con las especificaciones aprobadas (tiempo, generación, herramientas de trazado, hidrología) y con ciclo de luz. Las cifras tocadas se recalcularon y cuadran.
+Bloqueos de la tercera revisión:
+- [RESUELTO] `desnudo` descuenta el agua visible (F7, regla 11); CA-22 (3,28 °C), CA-47 (26,53 °C) y CA-72 recalculados a mano.
+- [RESUELTO] Escarcha y reverberación nunca antes de las horas de la consulta (Requisitos visuales); CA-40 a 07:00 y CA-42 a 15:00 son posteriores a 06:00 y 14:00.
+- [RESUELTO] Umbral `desnudo_polvo` en `data/` (Parámetros, Requisitos visuales). Quedaba una contradicción residual en CA-42 (la vegetación de una loma sin cobertura): corregida.
+- [RESUELTO] Afirmación de la solana plena quitada (regla 11, F6) y medida en R-04 (CA-76). Quedaba la misma afirmación en la tabla de variables de F6 (`pendiente_solana_ref_grados`): corregida.
+- [RESUELTO] Escarcha por textura y blanqueado con luz ambiente (CA-40, con día cubierto y escala de grises).
+Cifras verificadas: F2 (6,37 y 4,43 mm; 2,16 mm), F3 (6,2; 18,73; 18,85 °C; máxima pendiente 0,733 °C/día), F6 (0,757; 0,75; 1,5), F7 (−1,1; 3,28; 33,91; 26,53 °C; amplitud 12 > 11,5; las cuatro sumas de la variación física, la de bajada de la máxima justo en 10), F8 (58, 88 y 100 %), F9 (9,52; 1,77; 3,40 m/s), F5 (3,99 m/s; 6,83 m/s), CA-54 (2,467; 52,0; 79,67; 6,0; 186,0; 12°/día), CA-39 (0,085 y 0,076 son 3σ con 200 años), CA-53 (cada violación rompe solo la suma que dice), CA-57, CA-61, CA-65, CA-66, CA-72.
+Correcciones de lectura única aplicadas por la sesión:
+- pruebas, CA-69: faltaban las columnas «Cubre» y «Tipo» (la fila tenía solo dos celdas).
+- pruebas, CA-42: la vegetación se compara en una loma con cobertura inyectada y el polvo se mide en la loma desnuda y seca.
+- especificación, F6 (variables): `pendiente_solana_ref_grados` ya no afirma que alguna ladera natural cuente entera.
+Recomendaciones menores (no bloquean; las aplica la historia correspondiente o la próxima edición del documento):
+- [MENOR] CA-39: dos medidas en un criterio (coste y memoria); usar medianas y el tamaño del estado serializado (sin tocar desde la tercera revisión).
+- [MENOR] CA-56 y CA-21: fijar la altura del muro y la extensión del plano.
+- [MENOR] Noche sin especificar: lectura de lluvia, escarcha y polvo con `luz_minima_noche`.
+- [MENOR] Desfase de un día entre H y agua visible: confirmar con hidrología (su F0, paso 7) con qué foto evalúa los estados.
+- [MENOR] «06:00, el amanecer» (Parámetros y Requisitos de interfaz): el amanecer cambia con la estación y la hora es fija; decir «hora fija provisional».
+- [MENOR] Formato de la ficha (unidades) y fuentes con enlace de Murcia y Almería (pendiente, sin bloquear).
+Decisiones pendientes para el usuario: ninguna.
+Huellas (git hash-object, tras las correcciones):
+- docs/10-sistemas/mundo/clima/especificacion.md: 3724cd8e86cb2a4992b0940d9c62d09fa49cfbd8
+- docs/10-sistemas/mundo/clima/pruebas.md: 66c796f885d0d0ca0e1ac8c48f884066f7fa10da
