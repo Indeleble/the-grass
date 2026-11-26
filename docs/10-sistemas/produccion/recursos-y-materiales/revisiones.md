@@ -166,3 +166,25 @@ Sesión aplicar-rev3. El usuario eligió la opción recomendada en todas las dec
 11. **Decisión 11 (a).** El destino de un deterioro en una carga en tránsito lo decide `logistica/transporte`. Regla 11.
 Preguntas abiertas en la especificación: ninguna (5, 6 y 7 pasan a «Resuelta»).
 Para la sesión admin (documentos aprobados, no se tocan aquí): terraformación (regla 5: lámina ≥ `profundidad_visible_min_m`; regla 11: madera de una pasarela borrada; regla 13: tramos que esperan sin celda libre, y que lo de una planta retirada viaja con el traslado; acopio que admita la madera de cualquier obra cancelada); caminos (regla 12: «ya había entrado en el juego»; que borrar una pasarela con una obra mínima suma el trabajo de desmantelar); mapa de sistemas con las dependencias de recursos. Para `logistica/almacenamiento`: prioridad o filtro por recurso y dueño del factor de apilado. Para `logistica/transporte`: destino de un deterioro en tránsito.
+
+## Comprobación ligera — 2026-11-26 — Verdict: APPROVED
+Modo: lean · Sesión recursos-rev4, sin ventana · Revisor: comprobación única (sin especialistas: no hacían falta) · Bloqueos: 0 · Veredicto anterior resuelto: sí
+Resumen: los cinco bloqueos de la tercera revisión están resueltos y las diez decisiones aplicadas son coherentes entre sí y con las aprobadas. No se buscaron hallazgos nuevos. El `estado:` sigue en `borrador`: lo decide el usuario.
+
+Comprobado:
+- Regla 14: la redacción coincide con `partida/tiempo` (reglas 10 y 12) y con la decisión 1(a); entradas, salidas y traspasos son una operación. CA-31 y CA-31b.
+- CA-26b: ya no describe una pasarela en obra con madera consumida (caminos, regla 9). Coherente con regla 6d, Estados y Casos límite.
+- Preguntas 5, 6 y 7: resueltas y recogidas en regla 9, Casos límite y CA-18c, 18e y 32c. Terraformación ya incluye la aclaración de agua visible (su regla 5), el acopio con la madera de cualquier obra cancelada, la pregunta 4 y la regla 11 alineada con caminos; caminos ya dice «ya había entrado» y el trabajo de desmantelar al borrar.
+- Cifras: F1 = 5; F2 = 5200 kg y 90 kg; F3 (E = 15, libre = 12 y 10, reservable = 7, 5 y 7); F4 (120 − 80 = 40 = 30 + 4 + 6 + 0). Masas iniciales dentro de los rangos de la decisión 10; CA-38 con las fronteras correctas.
+
+Corregido (una sola lectura):
+- Dependencias, fila de terraformación: «Falta propagar» estaba obsoleto; queda solo lo que sigue pendiente (regla 13: lo de una planta retirada nace en tránsito).
+- Regla 9, excepción de la pasarela: el paréntesis «(las celdas bajo su tablero)» se leía como una exclusión también al borrar; ahora remite a la pregunta 6.
+
+Recomendaciones menores (las aplica la historia o la sesión que corresponda):
+- Terraformación, regla 13 (admin): «directamente como montón suelto» debe pasar a «en tránsito, con el tramo de traslado de la obra» (decisión 6).
+- Mapa de sistemas (principal): dependencias de vegetación, recolección, transporte, terraformación y caminos hacia recursos (aún en la lista de la sesión admin).
+- `logistica/almacenamiento`: prioridad o filtro por recurso y dueño del factor de apilado; `logistica/transporte`: destino de un deterioro en tránsito. Se recogen al especificarlos.
+- `colonos/necesidades` y `ecologia/vegetacion` tendrán que listar a recursos como dependencia al especificarse.
+
+Decisiones pendientes para el usuario: ninguna.
