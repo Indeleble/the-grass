@@ -400,3 +400,11 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 - Nueva [PREGUNTA] 13: a qué hora exacta empiezan «el amanecer» y «las horas centrales», que ninguna especificación fija. Recomendada: dos horas fijas en `data/` de clima.
 - Dependencias y Referencias cruzadas: añaden `mundo/clima` (borrador, débil); `relacionados` lo añade.
 - pruebas.md: nuevos CA-55c (qué se ve de la sección de clima antes y después de cada hora, con un doble de clima) y CA-55d («sin helada ni calor» y las dos condiciones a la vez).
+
+## Cambios en modo admin — 2026-11-26 (horas de la consulta de clima)
+Sesión principal en modo admin, con la decisión del usuario del 2026-11-26 sobre la [PREGUNTA] 13 (opción a). Sin /design-review; el estado no cambia.
+- Regla 16, «Cuándo se ve cada dato»: la mínima y la Helada se ven desde `hora_muestra_minima`, y la máxima y el Calor desde `hora_muestra_maxima`, dos parámetros de `mundo/clima` en `data/` (06:00 y 14:00, provisionales), horas fijas del reloj, independientes de la luz y de las franjas. Se quita la [PREGUNTA].
+- Parámetros: la lista de parámetros que se usan sin duplicar añade los dos de `mundo/clima`; son de clima, no de esta herramienta.
+- Preguntas abiertas: la 13 queda cerrada.
+- pruebas.md: CA-55c define H_a y H_c como esos dos parámetros leídos de `data/`; CA-55d cita `hora_muestra_maxima`.
+- Para fuera de esta carpeta: `mundo/clima` debe recoger los dos parámetros en su tabla y en `data/`.
