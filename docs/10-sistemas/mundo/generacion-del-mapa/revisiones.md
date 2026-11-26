@@ -356,3 +356,7 @@ Sesión principal en modo admin, con la primera revisión de `produccion/recurso
 - Regla 8, Interacción, Dependencias, Parámetros y Referencias cruzadas: la lista de especies lleva madera, leña y residuo vegetal por planta, en m³; cualquiera puede ser 0, nunca los tres (regla 2 de recursos). La leña y el residuo vegetal no cuentan para la madera de arranque.
 - Regla 8, dispersa (decisión del usuario): las xerófilas tienen 0 de madera y residuo vegetal > 0. «No se talan en el MVP» no impide que una obra las retire de su huella.
 - pruebas.md: nuevos CA-11h (validación de la lista de especies: tres cantidades, xerófilas sin madera y con residuo, rechazo de una especie que no da nada) y CA-11i (una xerófila en la huella de una obra se retira y deja residuo vegetal). Sin cambios en la generación.
+
+## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre las preguntas de admin5)
+Sesión principal en modo admin. Sin /design-review; el estado no cambia.
+- pruebas.md: la fecha de la cabecera pasa a 2026-11-26, porque cambió en la propagación de recursos-rev (commit 0e97d6d).
