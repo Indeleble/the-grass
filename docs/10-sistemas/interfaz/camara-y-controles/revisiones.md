@@ -176,3 +176,8 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 - Controles, panel de avisos con foco: ← → mueven entre los botones de la entrada seleccionada.
 - Requisitos visuales, «Sin sombreado»: el agua, la lluvia y las nubes de clima no tapan esas marcas; las críticas van encima y su parte tapada lleva trazo distinto.
 - pruebas.md: CA-45c (marcas bajo agua, lluvia y nubes) y CA-45d (← → entre botones) nuevos.
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones, 3)
+Sesión principal en modo admin. Sin /design-review; el estado no cambia.
+- Controles, panel de avisos con foco: Supr, en el historial, devuelve el aviso a la lista si se puede (avisos, decisión 4a de la tercera revisión; reglas 18 y 20).
+- pruebas.md: CA-27l nuevo (Supr en el historial).

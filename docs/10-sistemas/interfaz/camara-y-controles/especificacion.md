@@ -173,7 +173,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     | Subherramientas de terreno (4) | arrastre izquierdo, o clic y clic (forma rectángulo): rectángulo · clic (gesto armado): completarlo · Esc o clic derecho: volver (cancelar el gesto armado, soltar lo seleccionado) |
     | Sendero (4) | clic: marcar punto de sendero |
     | Pasarela (4) | clic: marcar un extremo (el primero arma el segundo) · I: alternar imán · Alt (mantener): suspender imán · clic (gesto armado): completarlo · Esc o clic derecho: volver (cancelar el gesto armado, soltar lo seleccionado) |
-    | Panel de avisos con foco (5) | ↑ ↓: seleccionar la entrada anterior o siguiente · ← →: moverse entre los botones de la entrada seleccionada (`interfaz/avisos`, decisión 4a; decisión del usuario, 2026-11-26) · Intro: visitar la entrada seleccionada · Supr: descartarla (`interfaz/avisos`, regla 18) · Esc: devolver el foco al mundo sin cerrar el panel |
+    | Panel de avisos con foco (5) | ↑ ↓: seleccionar la entrada anterior o siguiente · ← →: moverse entre los botones de la entrada seleccionada (`interfaz/avisos`, decisión 4a; decisión del usuario, 2026-11-26) · Intro: visitar la entrada seleccionada · Supr: descartarla; en el historial, devolver el aviso a la lista si se puede (`interfaz/avisos`, reglas 18 y 20; decisión 4a de la tercera revisión de avisos) · Esc: devolver el foco al mundo sin cerrar el panel |
     | Campo de texto (exclusivo) | Intro: aplicar · Esc: revertir · Tab: siguiente campo |
 
     "Elegir la subherramienta n" es una sola acción con un número: con la herramienta de caminos, F1 es Trazar, F2 Editar, F3 Sendero, F4 Pasarela; con la de terreno, F1 es nivelar.
