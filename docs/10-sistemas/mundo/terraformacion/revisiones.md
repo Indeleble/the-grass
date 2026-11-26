@@ -430,3 +430,11 @@ Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-
 - Requisitos visuales (obra en curso): la marca de un tramo bajo agua se dibuja sin sombreado: no le afectan la luz, el tono, la niebla ni el procesado de pantalla. No es una marca de estado crítico, así que el terreno, la vegetación y los edificios la pueden tapar (regla 10 de ciclo de luz: las demás marcas, con oclusión).
 - Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
 - pruebas.md: nuevo CA-38b (captura de la marca bajo agua a mediodía, de noche y con la luz fija).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las segundas revisiones)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 sobre las segundas revisiones de `produccion/recursos-y-materiales` (2a, 5a y 8a) y `mundo/clima` (dependientes que no la nombraban). Sin /design-review; el estado no cambia.
+- Regla 13 (recursos 5a): `horas_retirar_planta` es el único parámetro de trabajo por planta, compartido con la tala de `produccion/recoleccion`: retirar cuesta lo mismo que talar. F3 y Parámetros lo anotan.
+- Regla 7 (recursos 8a): qué es roca lo dice la propiedad `tipo` del sustrato en el catálogo de generación (su regla 6), nunca el nombre; vale para los sustratos de mods.
+- Regla 11 (pasarela bajo una obra; recursos 2a): la madera de una pasarela construida nace como recuperada; la que estaba en la obra de una pasarela en obra pasa a montón sin contar como entrada (`logistica/caminos`, regla 12).
+- Dependencias: generación e hidrología figuraban como borrador y están aprobadas; la fila de generación añade el `tipo` de sustrato. «Dependen de terraformación» añade `mundo/clima` (lee el relieve para el microclima) y `produccion/recoleccion` (comparte el parámetro). `relacionados` añade clima.
+- pruebas.md: CA-87b con la madera de la pasarela en obra; nuevo CA-10d (sustrato de mod de tipo roca).

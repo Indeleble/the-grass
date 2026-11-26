@@ -39,7 +39,7 @@ Estado de la especificación leído de las cabeceras.
 |---|---|---|---|---|---|
 | 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
 | 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos) |
-| 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
+| 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8); recursos (débil: leña de arranque `lena_arranque_min_m3`) |
 | 4 | mundo/clima | Núcleo | MVP | borrador (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3); ciclo de luz (débil, su vista) |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
@@ -56,7 +56,7 @@ Estado de la especificación leído de las cabeceras.
 | 17 | logistica/almacenamiento | Núcleo | MVP | sin especificación | recursos, zonas |
 | 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | sin especificación | almacenamiento, caminos, trabajo |
-| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación, hidrología; ciclo de luz (débil: marca de tramo bajo agua) |
+| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación (tipo tierra o roca del sustrato), hidrología; ciclo de luz (débil: marca de tramo bajo agua); comparte `horas_retirar_planta` con recolección |
 | 21 | agua/obras-hidraulicas | Funcionalidad | MVP | sin especificación | hidrología, obras, terraformación |
 | 22 | agua/riego | Funcionalidad | MVP | sin especificación | obras hidráulicas, suelo |
 | 23 | agricultura/cultivos | Funcionalidad | MVP | sin especificación | suelo, hidrología, clima, zonas, trabajo (riego cuando exista) |
@@ -84,7 +84,7 @@ Estado de la especificación leído de las cabeceras.
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
-| 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (2026-11-26) | tiempo |
+| 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | sin especificación (subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
 
 ### Partes aplazadas dentro de un subsistema
@@ -99,6 +99,8 @@ Estado de la especificación leído de las cabeceras.
 | progresion/tecnologias | Pocas tecnologías que muestren el pilar 4 (Vertical slice) | Catálogo completo hasta la electricidad temprana y la química básica |
 | produccion/procesos-y-subproductos | Procesos mínimos, sin subproductos (MVP) | El compost como primer subproducto con destino, más adelante (decisión del usuario, 2026-11-21); red completa de subproductos y residuos (D33) |
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
+| logistica/almacenamiento | MVP: guarda también madera, leña y residuo vegetal, para que la leña llegue al calor mínimo (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
+| ecologia/vegetacion | MVP: con crecimiento o rebrote, para que la leña no sea una reserva que se agota (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
 | colonos/necesidades | Comida genérica y calor mínimo (MVP): el calor quema leña con el frío del clima y deja ceniza; es el sumidero de la leña en el MVP (decisión del usuario, 2026-11-26, en la revisión de `produccion/recursos-y-materiales`) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 4 |
 
 ### Dueños de condiciones transversales

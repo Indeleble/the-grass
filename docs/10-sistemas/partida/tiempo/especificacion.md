@@ -13,13 +13,16 @@ relacionados:
   - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
   - docs/10-sistemas/logistica/caminos/especificacion.md
   - docs/10-sistemas/mundo/clima/especificacion.md
+  - docs/10-sistemas/interfaz/avisos/especificacion.md
+  - docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md
+  - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
   - docs/10-sistemas/partida/tiempo/revisiones.md
 ---
 
 # Tiempo de juego
 
 ## Resumen
-El reloj y el calendario de la partida. Un día de 24 horas dura 4 minutos reales a 1x; a 1x la noche pasa rápido y el trabajo algo más deprisa. Una estación tiene 15 días y un año, 60. El jugador pausa o elige 1x, 5x o 50x, y hay pausa automática cuando aparece un aviso crítico nuevo. Separa el reloj del día (lo que hacen los colonos) del reloj natural (los procesos lentos) y de los eventos: con `factor_calendario`, un año de calendario vale un año natural para las tasas del agua, las plantas y la edad (salvo el año 1, algo más corto porque empieza a `hora_inicio_h`). La luz del día la especifica `interfaz/ciclo-de-luz` a partir de la hora que da tiempo.
+El reloj y el calendario de la partida. Un día de 24 horas dura 4 minutos reales a 1x; a 1x la noche pasa rápido y el trabajo algo más deprisa. Una estación tiene 15 días y un año, 60. El jugador pausa o elige 1x, 5x o 50x, y hay pausa automática cuando aparece un aviso crítico nuevo. Separa el reloj del día (lo que hacen los colonos) del reloj natural (los procesos lentos), de los eventos y de las muestras por día de juego (el tiempo del día de clima): con `factor_calendario`, un año de calendario vale un año natural para las tasas del agua, las plantas y la edad (salvo el año 1, algo más corto porque empieza a `hora_inicio_h`). La luz del día la especifica `interfaz/ciclo-de-luz` a partir de la hora que da tiempo.
 
 > **Referencia rápida** — Capa: `Base` · Prioridad: `MVP` · Depende de: `Ninguno (débil: colonos/necesidades, interfaz/avisos, partida/opciones-y-mods)` · Pilares: `Pilar 5. Una comunidad de generaciones; Pilar 1. El ecosistema es la infraestructura; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -54,17 +57,18 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
    - Al terminar, la partida queda **En pausa** y el jugador la pone en marcha (elección del usuario, 2026-11-24).
    - El primer día es más corto: de `hora_inicio_h` a las 24:00. Como el contador de días naturales avanza por paso (F2), ese día aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas y de edad: 0,75 × 6,0875 = 4,57 días naturales si empieza a las 6:00 (decisión del usuario, 2026-11-24). Por eso el año 1 suma 365,25 − 0,25 × 6,0875 = 363,73 días naturales, y los demás, 365,25.
    - Los eventos de ese día caen enteros (una tormenta lleva su lámina completa). El pico de crecida nunca empieza el día 1, porque entra en m³/s durante días de juego y en un día parcial no entraría entero (decisión del usuario, 2026-11-24; hidrología, regla 3).
-4. **Tres clases de procesos** (elección del usuario, 2026-11-24). Cada especificación dice a qué clase pertenece cada uno de sus procesos y parámetros.
+4. **Cuatro clases de procesos** (elección del usuario, 2026-11-24; la cuarta, la muestra por día de juego, por decisión del usuario del 2026-11-26 en la segunda revisión de `mundo/clima`). Cada especificación dice a qué clase pertenece cada uno de sus procesos y parámetros.
    - **Reloj del día.** Lo que pasa dentro de un día, en tiempo de mundo y sin escalar: andar, trabajar, comer, dormir, el caducado de la comida, la dieta de los últimos días, y el movimiento del agua superficial.
    - **Tasas lentas (reloj natural).** Procesos continuos y lentos: evaporación (ET0), percolación, humedad lateral, acuífero, volumen del río que entra al valle, crecimiento de plantas y cultivos, sucesión, suelo, edad y aprendizaje por años. Se escriben por día natural, con cifras reales y citables, y se aplican multiplicadas por `factor_calendario` (F2): un día de juego equivale a `factor_calendario` días naturales, y un año de calendario, a un año natural.
      - Tiempo da el contador de días naturales, que avanza con cada paso de simulación. Cada sistema aplica sus tasas lentas con su propia cadencia: hidrología, la mayoría una vez por día de juego, en su paso diario (su F0). Un **paso diario** aplica la diferencia del contador desde el cierre anterior (el primer día, desde el inicio de la partida, con el contador en 0): `factor_calendario` días naturales de golpe, salvo el primer día, que es parcial (regla 3: 4,565625 con inicio a las 6:00). Un **paso de simulación** aplica solo los segundos de mundo que avanza.
      - Una tasa lenta también puede aplicarse por paso de simulación, escalada por `factor_calendario`. Es el caso de la entrada del río (hidrología F1): entra en cada paso como caudal × `factor_calendario` × `paso_mundo_s`, y el primer día parcial sale solo.
    - **Eventos (día de juego).** Cosas que ocurren unas veces por estación o duran unos días. No se escalan: ni su número, ni su duración, ni su cantidad. Su número por estación lo fija su especificación.
-     - Las tormentas: cada una es un día de juego con su lámina.
+     - Las tormentas (de `mundo/clima`, su regla 4): cada una es un día de juego con su lámina, que aplica hidrología.
      - El pico de crecida: un volumen de agua propio, en cifras reales, que entra durante `dias_pico_crecida` días de juego. No es un multiplicador del caudal escalado (decisión del usuario, 2026-11-24; su calibración es de hidrología y del spike R-04).
+   - **Muestra por día de juego** (decisión del usuario, 2026-11-26). Un valor que se fija una vez por día de juego y vale todo ese día. No es una tasa lenta ni un evento: no se escala con `factor_calendario`, y su persistencia va de un día de juego al siguiente. Es el tiempo del día de `mundo/clima` (temperatura, viento y humedad; sus reglas 6 a 8). Por eso, con otro `dias_por_estacion`, cambian cuántos días naturales dura una racha y cuántos días de una condición (Helada, Calor) tiene una estación, y se acepta; quien cuente esos días los cuenta en días de juego. No entra en el invariante de abajo, que es solo de las tasas lentas.
    - **Invariante, por proceso.** Con el mismo forzamiento, el total de una estación de cada tasa lenta aplicada en pasos diarios no se aparta del de la referencia en más de `tolerancia_balance_frac` × máx(|total de referencia|, piso absoluto).
      - **Referencia** (decisión del usuario, 2026-11-24): la misma tasa integrada en subpasos tan finos que partirlos por la mitad cambia el total menos de `tolerancia_balance_frac` / 10. Es la solución convergida, no un esquema concreto: no depende de que los días naturales de un día de juego sean enteros.
-     - **Mismo forzamiento:** la misma entrada, y las tormentas en los mismos días. Una tormenta de fracción f de la estación (f racional, 0 ≤ f < 1) cae en el día de juego ⌊f × `dias_por_estacion`⌋ + 1, calculado con enteros, y la referencia la aplica entera en el instante en que empieza ese día. Es la regla para comparar calendarios distintos; en una partida, hidrología sortea los días de las tormentas con la semilla (su regla 4).
+     - **Mismo forzamiento:** la misma entrada, y las tormentas en los mismos días. Una tormenta de fracción f de la estación (f racional, 0 ≤ f < 1) cae en el día de juego ⌊f × `dias_por_estacion`⌋ + 1, calculado con enteros, y la referencia la aplica entera en el instante en que empieza ese día. Es la regla para comparar calendarios distintos; en una partida, `mundo/clima` sortea los días de las tormentas con la semilla (su regla 4).
      - El piso absoluto lo fija cada sistema para su magnitud (hidrología, en mm por celda). Cómo lo consigue el juego (solución exacta, subpasos u otra) es de arquitectura (→ ADR).
    - **El valle entero no es invariante.** El agua superficial va con el reloj del día, así que su área mojada y lo que evapora o pierde por el lecho cambian con el caudal por día de juego. Cuánto cambia el valle con `dias_por_estacion` lo mide el spike R-04.
    - El riego, el acarreo de agua y el consumo de los colonos van con el reloj del día, mientras que la demanda de agua de las plantas es una tasa lenta. Cuánto puede mover un colono frente a lo que pide un cultivo es la [PREGUNTA 2].
@@ -186,11 +190,12 @@ Pausar, reanudar, elegir velocidad y la pausa automática son acciones del bucle
 
 | Sistema | Entra al tiempo | Sale del tiempo | Dueño |
 |---|---|---|---|
-| agua/hidrologia | Petición de reloj detenido durante el asentamiento | Fecha, estación, cambio de día con la fecha cerrada, `factor_calendario`, contador de días naturales | Tiempo (calendario y clases de procesos); hidrología (sus tasas, sus eventos y la clase de cada parámetro) |
+| agua/hidrologia | Petición de reloj detenido durante el asentamiento | Fecha, estación, cambio de día con la fecha cerrada, `factor_calendario`, contador de días naturales | Tiempo (calendario y clases de procesos); hidrología (sus tasas, el pico de crecida y la clase de cada parámetro); las tormentas son de `mundo/clima` |
 | mundo/clima | — | Fecha, estación, año, cambio de día y cambios de estación y año; `dias_por_estacion`. Clima cambia en la fase 5 de la regla 12, a la vez que la fecha, en cada paso que cierra el día (estación y año nuevos, sorteos, tiempo regional del día nuevo y foto del microclima); no tiene procesos por paso | Tiempo (calendario y fases); clima (tipo de año, tormentas, tiempo del día y microclima) |
 | mundo/suelo, ecologia/vegetacion, agricultura/cultivos | — | Reloj natural, estación; cambios de estación y año (sus reacciones son pasos diarios internos, fase 3 de la regla 12) | Tiempo (calendario y fases); ellos (sus tasas) |
 | colonos/necesidades | Horario por defecto (para elegir las franjas) | Hora del día, cambio de día | Necesidades (el horario); tiempo (las franjas) |
 | colonos/ciclo-de-vida, colonos/atributos-y-habilidades | — | Reloj natural (edad y aprendizaje por años) | Ellos (la edad y el aprendizaje) |
+| produccion/recursos-y-materiales | — | Orden de los comandos y fases del paso (entradas, salidas y reservas); día de juego, para el deterioro cuando exista | Tiempo (el orden y las fases); recursos (sus existencias) |
 | logistica/caminos | Orden de su paso diario: después del de hidrología (su «Cadencias»); el rescate por paso, último de la fase 2 | Fecha del inicio del paso (procesos por paso y rescate, fase 2); cambio de día y de estación (sus procesos diarios, el reintento del rescate y el reinicio por estación de los avisos de Cortado y de isla del agua, fase 3 de la regla 12) | Tiempo (las fases); caminos (sus procesos y su orden) |
 | interfaz/camara-y-controles | Acciones de pausa y velocidad (Espacio, 1, 2, 3) | — | Cámara y controles (teclas); tiempo (lo que hacen) |
 | interfaz/herramientas-de-trazado | Comandos dados en pausa; retirar una orden en cola | Si el estado efectivo es de pausa (con la pausa solo pedida, una orden se sella para el paso siguiente y no queda en cola hasta que la pausa hace efecto; regla 8); órdenes rechazadas al aplicarse, con su motivo (regla 8) | Tiempo (el estado de pausa y la cola); trazado (qué se valida y cómo se retira) |
@@ -205,7 +210,7 @@ Pausar, reanudar, elegir velocidad y la pausa automática son acciones del bucle
 - el asentamiento usa ya `factor_calendario`, y el primer día aplica (24 − `hora_inicio_h`) / 24 días de juego de tasas lentas (su regla 16 y F0; su pregunta abierta 1 sigue abierta);
 - el paso diario usa la fecha del anuncio, no la actual (su F0);
 - el invariante es por proceso, con la referencia convergida de la regla 4 y su piso absoluto en mm por celda (su regla 17 y su CA-28; el piso es su pregunta abierta 4). El CA-40 de tiempo prueba el mecanismo con un doble; el CA-28 de hidrología, sus procesos reales;
-- las restricciones de sus parámetros que usan `dias_por_estacion` (tormentas, días del pico) las valida hidrología, que es su dueña.
+- las restricciones de sus parámetros que usan `dias_por_estacion` las valida su dueño: los días del pico, hidrología; las tormentas, `mundo/clima`, que es su dueño desde el 2026-11-26 (hidrología la comprueba también).
 
 ## Fórmulas
 
@@ -261,7 +266,7 @@ y de ella se derivan, solo para las tasas lentas (regla 4):
 | tasa_por_dia_natural | float | según el sistema | unidad/día | data/ (de cada sistema) | Tasa real del proceso lento |
 
 **Rango de salida:** de 1,01 (90 días por estación) a 9,13 (10 días).
-- **Mínimo de 10 días** (revisión del 2026-11-24): por debajo, un paso diario aplica más de 9 días naturales de golpe. Para que las tormentas no ocupen la estación, `tormentas_por_estacion` no pasa de la mitad de `dias_por_estacion` (decisión del usuario, 2026-11-24; lo valida hidrología). Con las tormentas que propone hidrología (hasta 7 por estación), eso exige al menos 14 días por estación; un mod que baje a 10 días tiene que bajar también las tormentas.
+- **Mínimo de 10 días** (revisión del 2026-11-24): por debajo, un paso diario aplica más de 9 días naturales de golpe. Para que las tormentas no ocupen la estación, `tormentas_por_estacion` no pasa de la mitad de `dias_por_estacion` (decisión del usuario, 2026-11-24; lo valida `mundo/clima`, su dueño, y también hidrología). Con las tormentas que propone clima (hasta 7 por estación), eso exige al menos 14 días por estación; un mod que baje a 10 días tiene que bajar también las tormentas.
 - **Máximo de 90 días:** desde 92 días el factor bajaría de 1, lo que no tiene sentido, y con 91 sería 1,003. El tope de 90 deja el factor por encima de 1 con un margen redondo.
 
 **Ejemplo:** 365,25 / (4 × 15) = 6,0875. El ET0 de verano de hidrología (7 mm por día natural) aplica 42,6 mm por día de juego, y la estación suma lo mismo que 91,3 días reales. Esos 42,6 mm superan lo que retiene una capa activa de 1 m de grava (40 mm): cómo se aplica sin romper el invariante de la regla 4 es del ADR.
@@ -349,7 +354,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 |---|---|---|---|
 | Ninguno (fuerte) | — | Tiempo es de la capa Base: funciona solo | — |
 | colonos/necesidades | Débil | Su horario por defecto sirve para elegir las franjas (regla 6) | Sin especificación; hasta entonces, las franjas propuestas en `data/` |
-| interfaz/avisos | Débil | Aparición o escalada a crítico de un aviso, con su clave de identidad, que dispara la pausa automática (regla 9); histéresis en sus avisos críticos; historial de avisos críticos (caso 17) | Sin especificación; sin avisos, no hay pausa automática. Al especificarla debe fijar la histéresis y el historial |
+| interfaz/avisos | Débil | Aparición o escalada a crítico de un aviso, con su clave de identidad, que dispara la pausa automática (regla 9); histéresis en sus avisos críticos; historial de avisos críticos (caso 17) | Especificada (borrador, 2026-11-26): fija la histéresis y el historial (sus reglas 13 y 20). Sin avisos, no hay pausa automática |
 | partida/opciones-y-mods | Débil | Opciones de pausa automática (activa por defecto) y de luz fija | Sin especificación |
 
 **Qué depende de tiempo**
@@ -357,10 +362,13 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 | Subsistema | Tipo | Qué usa | Lo lista en su especificación |
 |---|---|---|---|
 | agua/hidrologia | Fuerte | Fecha, estación, cambio de día con la fecha cerrada, reloj detenido, `factor_calendario`, contador de días naturales, clases de procesos (regla 4) | Sí (contrato en Interacción con otros sistemas) |
-| mundo/clima | Fuerte | Fecha, estación, año y sus cambios, `dias_por_estacion`; cambia cada día en la fase 5 de la regla 12 (también la estación y el año), sin procesos por paso | Sí (borrador, 2026-11-26) |
+| mundo/clima | Fuerte | Fecha, estación, año y sus cambios, `dias_por_estacion`; cambia cada día en la fase 5 de la regla 12 (también la estación y el año), sin procesos por paso; el tiempo del día es una muestra por día de juego (regla 4) | Sí (borrador, 2026-11-26) |
 | mundo/suelo, ecologia/vegetacion, agricultura/cultivos | Fuerte | Reloj natural, estación; reaccionan al cambio de estación en la fase 3 | Sin especificación |
 | colonos/necesidades | Fuerte | Hora del día, cambio de día | Sin especificación |
-| colonos/ciclo-de-vida, colonos/atributos-y-habilidades | Fuerte | Reloj natural | Sin especificación |
+| colonos/ciclo-de-vida | Fuerte | Reloj natural | Sin especificación |
+| colonos/atributos-y-habilidades | Fuerte | Contador de días naturales, `factor_calendario`, cambio de día y paso diario interno (fase 3 de la regla 12) | Sí (borrador, 2026-11-26) |
+| produccion/recursos-y-materiales | Débil | Orden de los comandos y fases del paso, en los que caen las entradas, las salidas y las reservas; día de juego, para el deterioro cuando exista | Sí (borrador, 2026-11-26) |
+| interfaz/avisos | Fuerte | Fecha, tiempo de mundo y estado efectivo; aviso de orden rechazada (regla 8); pausa automática (regla 9) | Sí (borrador, 2026-11-26) |
 | logistica/caminos | Fuerte | Fecha del inicio del paso (rescate por paso, último de la fase 2); cambio de día y de estación (uso, decaimiento, sendero, barro, reintento del rescate y reinicio por estación de los avisos de Cortado y de isla del agua, fase 3) | Sí |
 | interfaz/camara-y-controles | Débil | Acciones de pausa y velocidades (Espacio, 1, 2, 3) | Sí |
 | interfaz/herramientas-de-trazado | Débil | Estado efectivo de pausa (trazar en pausa) | Sí |
@@ -385,7 +393,7 @@ Validación al arrancar:
 - `umbral_velocidad_real_ocultar_frac` − `umbral_velocidad_real_frac` ≥ 0,03, para que la histéresis supere el ruido de medida de la velocidad real (± 0,02, CA-21c). El 0,03 es una constante de validación, no de balance: es ese ruido más un margen de 0,01;
 - todo decimal de `data/` de tiempo (duraciones como `duracion_dia_real_s` y `paso_real_max_s`, pesos, fracciones y velocidades) se lee como decimal exacto en milésimas, y la validación (latencia, F4, umbrales, separaciones) compara sin coma flotante, para que una frontera exacta (0,9 y 0,93; un paso de 0,5 s justos) se acepte siempre.
 
-Las restricciones de otros sistemas que usan `dias_por_estacion` las valida su dueño con el valor de tiempo: hidrología, las de `tormentas_por_estacion` (no más de la mitad) y `dias_pico_crecida` (no más de `dias_por_estacion` − 1, para que el pico no empiece el día 1).
+Las restricciones de otros sistemas que usan `dias_por_estacion` las valida su dueño con el valor de tiempo: `mundo/clima`, la de `tormentas_por_estacion` (no más de la mitad; hidrología la comprueba también), e hidrología, la de `dias_pico_crecida` (no más de `dias_por_estacion` − 1, para que el pico no empiece el día 1).
 
 Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el parámetro.
 
@@ -460,8 +468,8 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 ## Referencias cruzadas
 | Especificación | Qué se usa (regla, valor o fórmula) | Sección |
 |---|---|---|
-| agua/hidrologia | Regla 3 (pico de crecida, nunca el día 1); regla 16 (inicio en primavera, asentamiento con calendario detenido); regla 17 (86.400 s por día, tres clases de procesos, mismo resultado a cualquier velocidad); F0 (paso diario); F1 (caudal y pico); `dias_por_estacion` y sus restricciones; ET0 de verano y retención de la grava (ejemplo de F2); tormentas y pico de crecida (eventos); CA-28 (invariante) | Reglas 3, 4, 10 y 12; F2; Parámetros |
-| mundo/clima (borrador) | Regla 15 (todo cambia en la fase 5, cada día: estación y año, sorteos, tiempo del día y microclima; sin procesos por paso); regla 16 (antes de la partida) | Regla 12; Interacción |
+| agua/hidrologia | Regla 3 (pico de crecida, nunca el día 1); regla 16 (inicio en primavera, asentamiento con calendario detenido); regla 17 (86.400 s por día, la clase de cada proceso, mismo resultado a cualquier velocidad); F0 (paso diario); F1 (caudal y pico); `dias_por_estacion` y sus restricciones; ET0 de verano y retención de la grava (ejemplo de F2); tormentas y pico de crecida (eventos); CA-28 (invariante) | Reglas 3, 4, 10 y 12; F2; Parámetros |
+| mundo/clima (borrador) | Regla 4 (tormentas, eventos); reglas 6 a 8 (tiempo del día, muestra por día de juego); regla 15 (todo cambia en la fase 5, cada día: estación y año, sorteos, tiempo del día y microclima; sin procesos por paso); regla 16 (antes de la partida) | Regla 12; Interacción |
 | interfaz/camara-y-controles (aprobada) | Regla 9 (cámara en pausa); Espacio y las teclas 1, 2 y 3 | Reglas 7 y 8; Interfaz |
 | interfaz/herramientas-de-trazado | Regla 8 (trazar en pausa, órdenes en cola, retirar) | Regla 8; Interfaz |
 | interfaz/ciclo-de-luz | Curva de luz, sol, filtro y luz fija (trasladados de tiempo) | Requisitos visuales; caso 14 |
@@ -517,14 +525,14 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 - Novena revisión (2026-11-25):
   - `logistica/caminos` y `colonos` (sin especificación): declarar quién escribe la posición de un colono al rescatarlo, porque cada proceso de las fases 2 y 3 escribe solo su estado (regla 12).
   - **Resuelto el 2026-11-26** en `interfaz/ciclo-de-luz` (borrador; requisitos de interfaz, «Sin indicador propio en pantalla»): a 50x la hora exacta se lee en pausa, y el indicador de fase del día a 50x queda como mejora de interfaz.
-  - `interfaz/avisos` (sin especificación): vida y historial del aviso informativo de orden rechazada.
+  - `interfaz/avisos` (borrador, 2026-11-26): vida y historial del aviso informativo de orden rechazada.
   - Aplicado en `agua/hidrologia`, `logistica/caminos` e `interfaz/herramientas-de-trazado` (informe `impacto-2026-11-25-partida-tiempo-revision-9.md`).
 - Octava revisión (2026-11-25), propagada el mismo día (informe `impacto-2026-11-25-partida-tiempo-revision-8.md`):
   - Aplicado en `logistica/caminos`: el rescate por paso es el último proceso de la fase 2 y su reintento diario va en la fase 3; «tick» pasa a «paso».
   - Aplicado en `agua/hidrologia`: sus procesos por paso en la fase 2 (extracciones, agua superficial, instantánea); los cambios del paso diario se ven en el paso siguiente.
   - Aplicado en `interfaz/herramientas-de-trazado`: el aviso de orden rechazada es informativo y agrupado.
   - **Aplicado en modo admin el 2026-11-26**, en `interfaz/camara-y-controles`: el texto de la guarda reformulado en el informe de la octava sustituye al de la séptima («ni Intro o Espacio sobre un botón con foco» chocaba con su regla 15, campo con foco, y con su «Pendiente de arquitectura»).
-  - `mundo/clima` (sin especificación): su cambio de estación y de año va en la fase 5, no como paso diario interno.
+  - **Aplicado** en `mundo/clima` (borrador, 2026-11-26; su regla 15): su cambio de estación y de año va en la fase 5, no como paso diario interno.
 - Séptima revisión (2026-11-25), propagada el mismo día (informe `impacto-2026-11-25-partida-tiempo-revision-7.md`):
   - **Aplicado en modo admin el 2026-11-26**, en `interfaz/camara-y-controles` (aprobada): Ctrl+Tab lleva la vista al aviso que causó la pausa automática; la guarda bloquea también Intro y Espacio sobre un botón con foco; Supr retira un plano en cola seleccionado; Ctrl+Mayús+Z retira el último plano confirmado si está en cola. El texto está redactado en el informe.
   - Aplicado en `interfaz/herramientas-de-trazado`: retirar con Supr y Ctrl+Mayús+Z, y el plano de una orden rechazada vuelve a estar sin confirmar, con el motivo.
