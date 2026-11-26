@@ -374,3 +374,10 @@ Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrad
 - Requisitos visuales: nuevo punto «Sin sombreado»: las marcas de obra y de plano de esta herramienta se dibujan sin sombreado y no les afectan la luz ni el tono (ciclo de luz, regla 10).
 - Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil). `relacionados` lo añade.
 - `pruebas.md`: nuevo CA-78h (captura: las marcas iguales a mediodía, de noche y con la luz fija); `relacionados` añade las pruebas de ciclo de luz.
+
+## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre las preguntas de admin5)
+Sesión principal en modo admin, con las opciones recomendadas que el usuario aceptó el 2026-11-26 para `logistica/caminos` (madera de una pasarela borrada o desmantelada). Sin /design-review; el estado no cambia.
+- Regla 3 (tabla del plano, obra bajo una pasarela): el aviso dice que se perderá la pasarela, ya no «y su madera»; la madera se recupera entera, como montón suelto en la celda libre más cercana al centro de la pasarela fuera de la huella de la obra.
+- Regla 22: el diálogo de confirmar de una edición que destruye una pasarela desglosa la madera que se recupera, no la que se pierde; la confirmación aparte al desactivar «respetar caminos» dice «se recuperan M m³ de madera de las pasarelas» en lugar de «no se recuperan».
+- pruebas.md: CA-53e (la madera aparece como recuperada) y CA-53f (el aviso dice que la madera se recupera).
+- Sin aplicar (en el informe a la principal): la tabla de estados de la obra (Construido → Desmantelado, «el jugador lo elimina») no refleja que desmantelar una pasarela terminada es ahora una obra que cuesta trabajo; falta decidir su estado y su marca mientras dura.
