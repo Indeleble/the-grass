@@ -393,3 +393,10 @@ Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-
 - Requisitos visuales, «Sin sombreado»: ampliado a sin niebla ni procesado de pantalla. Las marcas de esta herramienta no son críticas y quedan con oclusión; las críticas que van siempre encima (Cortado, islas, «atrapado», «nadie llega») son de `logistica/caminos` y de `interfaz/avisos`.
 - Dependencias y Referencias cruzadas: la fila de `interfaz/ciclo-de-luz` recoge la ampliación. Ya estaba en la Referencia rápida y en `relacionados`.
 - pruebas.md: CA-78h comprueba también que no hay niebla ni procesado y que un edificio tapa una marca no crítica.
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las segundas revisiones)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 sobre la segunda revisión de `mundo/clima` (12a, 13 y la consulta de clima como sección de «consultar un sitio»). Sin /design-review; el estado no cambia.
+- Regla 16: la ficha de un sitio añade una **sección de clima** con el clima de hoy en ese sitio: mínima y máxima local, humedad del aire local y viento local con su dirección. Helada y Calor son **condiciones**, no marcas; sin ninguna, «sin helada ni calor». La mínima y la Helada se ven desde el amanecer, y la máxima y el Calor desde las horas centrales; antes, «—» (clima 12a). Solo hoy, sin aviso ni marca.
+- Nueva [PREGUNTA] 13: a qué hora exacta empiezan «el amanecer» y «las horas centrales», que ninguna especificación fija. Recomendada: dos horas fijas en `data/` de clima.
+- Dependencias y Referencias cruzadas: añaden `mundo/clima` (borrador, débil); `relacionados` lo añade.
+- pruebas.md: nuevos CA-55c (qué se ve de la sección de clima antes y después de cada hora, con un doble de clima) y CA-55d («sin helada ni calor» y las dos condiciones a la vez).
