@@ -404,7 +404,7 @@ La fórmula v_loc se define como:
 - **Si una loma queda por debajo de la media del valle** (tpi_loc > 0, tpi_valle < 0): el término del valle no cuenta, y su hondonada es 0 (F6).
 - **Si un sitio es un muro o un talud, o se aterraza una umbría:** la solana se mide sobre el relieve suavizado en `radio_ladera_m`, así que un muro no es una solana plena y la terraza conserva la orientación de la ladera (F6).
 - **Si cambia la estación:** `a_sol_c`, la humedad regional y la dirección dominante se interpolan como la temperatura (F3), sin saltos.
-- **Si la consulta se abre antes del amanecer o de las horas centrales:** muestra «—» en la mínima y la Helada antes de `hora_consulta_minima`, y en la máxima y el Calor antes de `hora_consulta_maxima` (Requisitos de interfaz). La foto ya existe; solo no se enseña lo que aún no ha pasado.
+- **Si la consulta se abre antes del amanecer o de las horas centrales:** muestra «—» en la mínima y la Helada antes de `hora_muestra_minima`, y en la máxima y el Calor antes de `hora_muestra_maxima` (Requisitos de interfaz). Justo a esa hora ya se muestran. La foto ya existe; solo no se enseña lo que aún no ha pasado.
 - **Si vegetación publica cobertura en un sitio con agua visible:** clima la lee como 0 (regla 11).
 - **Si los `data/` rompen la amplitud mínima de F7, la variación física de ± `variacion_microclima_max_c`, la tormenta mínima de F2, o una magnitud que divide vale 0** (`profundidad_hondonada_m`, `profundidad_valle_m`, `desnivel_exposicion_m` o `v_mezcla_ms`): la validación los rechaza al arrancar, con un mensaje que nombra el parámetro, y no los recorta.
 - **Si el jugador llena el llano de bosque y charcas para librarse de las heladas:** puede hacerlo, y es el bucle que se busca (pilar 1). Su límite es físico: como cob + agua ≤ 1, la vegetación y el agua suben la mínima como mucho máx(`b_veg_c`, `b_agua_c`) (1,5 °C), y además quitan el frío del suelo desnudo (`b_desnudo_c`, 1,5 °C), así que un día muy frío hiela igual. Las charcas pierden agua por evaporación (hidrología).
@@ -441,7 +441,8 @@ No hay ningún ciclo en el tiempo. El clima regional no depende de nada del vall
 | colonos/salud (Vertical slice) | Fuerte | Humo y polvo locales (regla 20) | El mapa sí |
 | logistica/caminos (aprobado) | Débil | Tormentas, a través de la lámina que aplica hidrología (barro) | Nombra a `mundo/clima` en un caso límite |
 | interfaz/ciclo-de-luz | Débil | Si el día está cubierto (los días de tormenta) | Sí (borrador; su regla 14, desde las decisiones del 2026-11-26) |
-| interfaz/herramientas-de-trazado (consulta de un sitio), interfaz/capas-de-informacion, interfaz/avisos y la presentación | Débil | Clima del día y foto del microclima | No; lo recogen los Requisitos visuales y sonoros y los Requisitos de interfaz |
+| interfaz/herramientas-de-trazado | Débil | Foto del microclima del día por sitio y condiciones Helada y Calor, para la sección de clima de «consultar un sitio»; `hora_muestra_minima` y `hora_muestra_maxima` | Sí (propagado en modo admin, 2026-11-26: su regla 16, sección de clima) |
+| interfaz/capas-de-informacion, interfaz/avisos y la presentación | Débil | Clima del día y foto del microclima | No; lo recogen los Requisitos visuales y sonoros y los Requisitos de interfaz |
 
 ## Parámetros (van a data/)
 
@@ -449,7 +450,8 @@ La validación al arrancar comprueba el rango de cada parámetro, que cada tabla
 - `prob_anio_seco` y `prob_anio_humedo` en su rango válido, 0–1 (F1), y `prob_anio_seco` + `prob_anio_humedo` ≤ 1. Para estos dos, el rango seguro de la tabla es una guía de balance: un valor fuera de él y dentro del válido se acepta (decisión del usuario, 2026-11-26, tras la segunda revisión);
 - en cada estación con tormentas, `lluvia_mm_estacion[e]` × `factor_lluvia_anio_seco` × (1 − `variacion_tormenta`) / `tormentas_por_estacion[e]` ≥ 1 unidad discreta de lámina (F2);
 - las cuatro sumas de la variación física de F7, cada una ≤ `variacion_microclima_max_c`;
-- `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` de `mundo/generacion-del-mapa` (F6);
+- `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` de `mundo/generacion-del-mapa` (F6). Es la restricción **V22** de generación: la valida clima, su dueño, con el valor de generación (generación, sus Validaciones y Parámetros);
+- `hora_muestra_minima` < `hora_muestra_maxima` (Requisitos de interfaz);
 - `factor_lluvia_anio_seco` < 1 < `factor_lluvia_anio_humedo`;
 - `tormentas_por_estacion[e]` = 0 si y solo si `lluvia_mm_estacion[e]` = 0;
 - `tormentas_por_estacion[e]` ≤ ⌊`dias_por_estacion` / 2⌋ (de hidrología);
@@ -528,8 +530,10 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
 |---|---|---|---|---|---|
 | `viento_polvo_ms` | Lo fija el art-director con captura | 0–`viento_max_ms` | Nunca se levanta polvo | Polvo con cualquier brisa | Requisitos visuales (viento) |
-| `hora_consulta_minima` (hh:mm) | 06:45 (provisional: el amanecer, la `salida_sol` propuesta de `interfaz/ciclo-de-luz`) | 00:00–12:00 | La helada de hoy se ve tarde | Se enseña la helada antes de que pase | Requisitos de interfaz (consulta) |
-| `hora_consulta_maxima` (hh:mm) | 12:00 (provisional: las horas centrales) | 10:00–16:00 | El calor de hoy se ve tarde | Se enseña el calor antes de que pase | Requisitos de interfaz (consulta) |
+| `hora_muestra_minima` (hh:mm, hora del reloj de la partida) | 06:00 (provisional: el amanecer; decisión del usuario, 2026-11-26) | 00:00–12:00 | La helada de hoy se ve tarde | Se enseña la helada antes de que pase | Requisitos de interfaz (consulta); `interfaz/herramientas-de-trazado`, regla 16 |
+| `hora_muestra_maxima` (hh:mm, hora del reloj de la partida) | 14:00 (provisional: las horas centrales; decisión del usuario, 2026-11-26) | 10:00–16:00 | El calor de hoy se ve tarde | Se enseña el calor antes de que pase | Requisitos de interfaz (consulta); `interfaz/herramientas-de-trazado`, regla 16 |
+
+Las dos horas son fijas del reloj de la partida, independientes de la luz (`interfaz/ciclo-de-luz`) y de las franjas. La validación exige `hora_muestra_minima` < `hora_muestra_maxima`, para que la mínima nunca se enseñe después que la máxima.
 
 `dias_por_estacion` se define en `partida/tiempo` y aquí no se duplica.
 
@@ -564,8 +568,9 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
 
 ## Requisitos de interfaz
 - **Sin indicador permanente del tiempo** (elección del usuario, 2026-11-26). El clima se lee en el mundo (principio transversal).
-- **Consulta de un sitio:** una sección de «consultar un sitio» (`interfaz/herramientas-de-trazado`, regla 16) con la temperatura mínima y máxima local de hoy, la humedad del aire local, el viento local y su dirección, y las condiciones Helada y Calor (o «sin helada ni calor» si no tiene ninguna). Solo hoy: nunca el día de mañana, ni el tipo de año, ni las tormentas que quedan (regla 17).
-  - **Lo que aún no ha pasado no se enseña** (decisión del usuario, 2026-11-26, tras la segunda revisión; «el mundo sorprende»). La mínima y la condición Helada se muestran desde `hora_consulta_minima` (el amanecer), y la máxima y la condición Calor, desde `hora_consulta_maxima` (las horas centrales). Antes de esas horas, la consulta muestra «—» en su lugar. La humedad y el viento se muestran todo el día. La foto existe desde las 00:00 (regla 10); solo cambia lo que la consulta enseña.
+- **Consulta de un sitio:** la sección de clima de «consultar un sitio» (`interfaz/herramientas-de-trazado`, regla 16, que ya la recoge) con la temperatura mínima y máxima local de hoy, la humedad del aire local, el viento local y su dirección, y las condiciones Helada y Calor (o «sin helada ni calor» si no tiene ninguna). Solo hoy: nunca el día de mañana, ni el tipo de año, ni las tormentas que quedan (regla 17).
+  - **Qué viento enseña:** el viento local **a ras de suelo** (regla 13), que es el que lee la presentación y el que se ve en la vegetación y el polvo. El viento a la altura de un rotor solo lo lee `energia/mecanica` (Alpha). [PREGUNTA] Si, cuando haya molinos, la consulta debe enseñar también el viento a la altura de un rotor (pregunta 7).
+  - **Lo que aún no ha pasado no se enseña** (decisión del usuario, 2026-11-26, tras la segunda revisión; «el mundo sorprende»). La mínima y la condición Helada se muestran desde `hora_muestra_minima` (06:00 provisional, el amanecer), y la máxima y la condición Calor, desde `hora_muestra_maxima` (14:00 provisional, las horas centrales): dos parámetros de clima en `data/`, horas fijas del reloj de la partida (decisión del usuario, 2026-11-26). Antes de esas horas, la consulta muestra «—» en su lugar. La humedad y el viento se muestran todo el día. La foto existe desde las 00:00 (regla 10); solo cambia lo que la consulta enseña.
 - **Sin capa de microclima en el MVP** (decisión del usuario, 2026-11-26, tras la segunda revisión): basta la consulta. Si más adelante hay capa, lo decide `interfaz/capas-de-informacion`, y seguiría las mismas horas de la consulta.
 - **Sin avisos propios** (elección del usuario, 2026-11-26). Clima no avisa de heladas, calor, tormentas ni años secos. Las consecuencias (un cultivo helado, colonos con calor) las avisan sus sistemas si son críticas, siempre del estado actual.
 
@@ -600,7 +605,7 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
   - **Tormentas poco torrenciales:** con los valores propuestos, la mayor tormenta ronda 38 mm, el limo nunca escurre y el 35 % de los días son de tormenta. Hidrología cita esos números, así que no se cambian aquí; se mide en el spike.
 
 ## Preguntas abiertas
-Una `[PREGUNTA]` abierta, la 6 (al final de esta sección). Las cinco suposiciones provisionales del borrador las resolvió el usuario en la primera revisión (2026-11-26):
+Dos `[PREGUNTA]` abiertas, la 6 y la 7 (al final de esta sección). Las cinco suposiciones provisionales del borrador las resolvió el usuario en la primera revisión (2026-11-26):
 1. **Cota de referencia:** la del punto de inicio al terminar la generación, fija y guardada; los valores de `data/` son los de un llano abierto a esa cota (regla 1; F7).
 2. **Humedad de un día de tormenta:** por estación, 85 / 75 / 85 / 90 %, y nunca menor que la de la estación (regla 8; F8).
 3. **Helada y Calor:** dos condiciones independientes (antes «marcas»); un sitio puede tener las dos (regla 14; Estados).
@@ -613,5 +618,8 @@ Segunda revisión (2026-11-26, sesión clima-rev2): el usuario eligió la opció
 
 Abierta tras aplicar las decisiones:
 6. [PREGUNTA] **Interpolación de la dirección dominante entre direcciones opuestas** (F3, F5): con la propuesta (270 / 90 / 90 / 270) cada cambio de primavera a verano y de otoño a invierno es de 180°, y el arco más corto no está definido. Hay que elegir el sentido de giro, u otra forma de interpolar.
+
+Tras traer `main` (modo admin, 2026-11-26): las horas de la consulta son `hora_muestra_minima` (06:00) y `hora_muestra_maxima` (14:00), provisionales (decisión del usuario; Parámetros, Requisitos de interfaz). Abierta:
+7. [PREGUNTA] **Viento de la consulta cuando haya molinos** (Requisitos de interfaz; regla 13): la consulta enseña el viento a ras de suelo; falta decidir si, con `energia/mecanica` (Alpha), enseña también el de la altura de un rotor.
 
 Pendiente, sin bloquear: citar con enlace las fuentes de los valores del interior de Murcia y Almería (Fórmulas, introducción).

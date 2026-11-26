@@ -78,8 +78,14 @@ Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en 
 - **9(a) Interpolación** de `a_sol_c`, la humedad y la dirección dominante como F3 (reglas 7, 8 y 11; F3, F5, F7). CA-20 y CA-54. La dirección entre estaciones opuestas queda como pregunta 6.
 - **10(a) Loma:** el valle solo cuenta con tpi_loc ≤ 0 (regla 11, F6, casos límite). CA-55.
 - **11(a) Tormentas poco torrenciales:** riesgo para el spike R-04 (Pendiente de arquitectura).
-- **12(a) Consulta:** la mínima y Helada desde `hora_consulta_minima` (06:45 provisional), la máxima y Calor desde `hora_consulta_maxima` (12:00 provisional); antes, «—» (Requisitos de interfaz, Parámetros, casos límite). CA-67.
+- **12(a) Consulta:** la mínima y Helada desde el amanecer, la máxima y Calor desde las horas centrales; antes, «—» (Requisitos de interfaz, Parámetros, casos límite). CA-67. Las horas, ajustadas tras traer `main` (abajo).
 - **13 Interfaz y nombres:** sin capa de microclima en el MVP; sin relámpagos, solo trueno, con la opción «reducir movimiento»; Helada y Calor son «condiciones»; «templado» pasa a «sin helada ni calor»; `viento_polvo_ms` en `data/`, que fija el art-director. CA-22, CA-29, CA-40 a CA-43 y CA-68.
 - **14 Otros contratos:** clima pone a 0 la cobertura de un sitio con agua visible al leerla; agua visible es Con agua o Inundado de hidrología; núcleo equivalente y rejilla gruesa para `radio_valle_m` con tolerancia declarada en el ADR. CA-58.
 - **Huecos de cobertura del qa-tester:** z_ref (CA-61), anomalía igual en la mínima y la máxima (CA-59), ET0 independiente (CA-60), radio interior (CA-62), cultivos por fase (CA-63), viento 0 (CA-64), exposición mínima (CA-65) y límite del bucle del bosque (CA-66). CA-24 cambia su caso de rechazo para que solo rompa la amplitud.
 - **Pregunta nueva 6:** cómo se interpola la dirección dominante entre estaciones con direcciones opuestas (180°, como en la propuesta). No se decide aquí.
+- **Tras traer `main` (modo admin admin8, 2026-11-26):**
+  - Nueva decisión del usuario: las horas de la consulta son dos parámetros de clima en `data/`, `hora_muestra_minima` = 06:00 y `hora_muestra_maxima` = 14:00 (provisionales), horas fijas del reloj de la partida; sustituyen a `hora_consulta_minima` (06:45) y `hora_consulta_maxima` (12:00). Se añade la validación mínima < máxima. CA-43 pasa a las 15:00; CA-67 prueba las fronteras; CA-69 las validaciones.
+  - Clima declara que valida **V22** de generación (`pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados`), su dueño. CA-69.
+  - La consulta es la sección de clima de «consultar un sitio» de herramientas de trazado, regla 16, que ya la recoge; herramientas pasa a figurar en Dependientes como «Sí».
+  - «Agua visible» = estado Con agua o Inundado de hidrología del día: ya estaba en la regla 11.
+  - Viento de la consulta: el de a ras de suelo, porque la regla 13 lo asigna a la presentación. Si con molinos debe enseñar también el de la altura de un rotor queda como **pregunta 7**.
