@@ -95,11 +95,11 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
 
     Usa el clima regional del día, el relieve, y la vegetación y el agua tal como quedaron al cerrar el día anterior. La foto no cambia durante el día.
 11. **Factores de la temperatura local** (elección del usuario, 2026-11-26). Todos son físicos y se suman a la regional (F7):
-    - **Altitud:** el gradiente térmico, aplicado a la diferencia de cota con la de referencia.
-    - **Solana y umbría:** la pendiente y la orientación suben o bajan la máxima. Se miden sobre el relieve suavizado en un radio `radio_ladera_m`, no en la celda, para que un muro o un talud no cuenten como una solana plena y aterrazar una umbría no borre su efecto (F6; decisión del usuario, 2026-11-26, tras la segunda revisión). A partir de `pendiente_solana_ref_grados` la ladera cuenta entera, así que las laderas naturales más empinadas ya tienen solana y umbría plenas. El efecto es de cada estación (`a_sol_c`), interpolado entre estaciones como la temperatura (F3): mayor en invierno, con el sol bajo (decisión del usuario, 2026-11-26, revisión y segunda revisión).
+    - **Altitud:** el gradiente térmico, aplicado a la diferencia de cota con la de referencia. La cota de un sitio con muro es la del terreno sin muros, como la usa terraformación (decisión del usuario, 2026-11-26, tras la tercera revisión), no la coronación del muro.
+    - **Solana y umbría:** la pendiente y la orientación suben o bajan la máxima. Se miden sobre el relieve suavizado en un radio `radio_ladera_m`, no en la celda, para que un muro o un talud no cuenten como una solana plena y aterrazar una umbría no borre su efecto (F6; decisión del usuario, 2026-11-26, tras la segunda revisión). A partir de `pendiente_solana_ref_grados` la ladera cuenta entera. Que una ladera natural llegue a la solana plena no se afirma aquí: se mide sobre el relieve suavizado y se comprueba en el spike R-04 (decisión del usuario, 2026-11-26, tras la tercera revisión). El efecto es de cada estación (`a_sol_c`), interpolado entre estaciones como la temperatura (F3): mayor en invierno, con el sol bajo (decisión del usuario, 2026-11-26, revisión y segunda revisión).
     - **Hondonadas frías:** en los fondos, las cubetas y los llanos bajos entre laderas, el aire frío de la noche baja la mínima. Cuenta a dos escalas: la hondonada local y el fondo de valle, y manda la mayor (F6; decisión del usuario, 2026-11-26, revisión). El fondo de valle solo cuenta en un sitio que no está por encima de su media local, así que una loma no acumula el aire frío del valle (decisión del usuario, 2026-11-26, tras la segunda revisión). El efecto se debilita con el viento del día, porque un día ventoso mezcla el aire. Un día de tormenta no se forma la inversión, porque el cielo cubierto no deja enfriarse el suelo.
     - **Vegetación y agua:** la cobertura vegetal y el agua cercana amortiguan: bajan la máxima y suben la mínima.
-    - **Suelo desnudo y seco:** sube la máxima de día y baja la mínima de noche, por el frío radiativo (decisión del usuario, 2026-11-26, revisión). Un día de tormenta no hay frío radiativo, por la misma razón que no hay inversión (decisión del usuario, 2026-11-26, tras la segunda revisión).
+    - **Suelo desnudo y seco:** sube la máxima de día y baja la mínima de noche, por el frío radiativo (decisión del usuario, 2026-11-26, revisión). Solo cuenta el suelo que no está cubierto por vegetación ni por agua visible: `desnudo = max(0, 1 − cob − agua) × (1 − H/100)` (decisión del usuario, 2026-11-26, tras la tercera revisión; así una charca con la humedad del suelo baja no calienta como un erial). Un día de tormenta no hay frío radiativo, por la misma razón que no hay inversión (decisión del usuario, 2026-11-26, tras la segunda revisión).
     - **Nubes de tormenta:** un día de tormenta, el cielo cubierto baja la máxima (decisión del usuario, 2026-11-26, revisión).
 
     Los factores de vegetación, agua y suelo son el canal por el que el jugador cambia el microclima (pilar 1). La cobertura y el agua cuentan como medias en un radio `radio_microclima_m` alrededor del sitio, así que un bosque refresca también su entorno. La cobertura incluye los cultivos según su fase: un campo verde cuenta y uno segado o en barbecho no (decisión del usuario, 2026-11-26, revisión; lo publica `ecologia/vegetacion` con `agricultura/cultivos`).
@@ -281,7 +281,7 @@ Las fórmulas se definen como:
 
 La hondonada mira dos escalas (decisión del usuario, 2026-11-26, revisión): la local, para las cubetas y los fondos pequeños, y la del valle, para que un llano bajo y ancho entre laderas también acumule el aire frío aunque sea plano. Manda la mayor. El término del valle solo cuenta si el sitio no está por encima de su media local (tpi_loc ≤ 0): una loma por debajo de la media del valle no es un fondo (decisión del usuario, 2026-11-26, tras la segunda revisión).
 
-La solana se mide sobre el relieve suavizado (decisión del usuario, 2026-11-26, tras la segunda revisión): la pendiente y la orientación son las del relieve suavizado en un radio `radio_ladera_m` alrededor del sitio, con el mismo reflejo impar en el borde que z̄ (el núcleo de suavizado, → ADR; en un plano inclinado uniforme da su misma pendiente y orientación). Así un muro o un talud de una celda no son una solana plena, y aterrazar una umbría deja su orientación de ladera. La solana se normaliza con una pendiente de referencia: a partir de ella la ladera cuenta entera, y las laderas naturales más empinadas, las de `pendiente_natural_max_grados` (`mundo/generacion-del-mapa`), ya tienen solana y umbría plenas; las más suaves, una parte (una de 15° da 0,757).
+La solana se mide sobre el relieve suavizado (decisión del usuario, 2026-11-26, tras la segunda revisión): la pendiente y la orientación son las del relieve suavizado en un radio `radio_ladera_m` alrededor del sitio, con el mismo reflejo impar en el borde que z̄ (el núcleo de suavizado, → ADR; en un plano inclinado uniforme da su misma pendiente y orientación). Así un muro o un talud de una celda no son una solana plena, y aterrazar una umbría deja su orientación de ladera. La solana se normaliza con una pendiente de referencia: a partir de ella la ladera suavizada cuenta entera; las más suaves, una parte (una de 15° da 0,757). La restricción V22 (`pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados`, de `mundo/generacion-del-mapa`) compara con la pendiente sin suavizar, así que no garantiza que una ladera natural llegue a la solana plena medida sobre el relieve suavizado. No se afirma en esta especificación y se mide en el spike R-04 (decisión del usuario, 2026-11-26, tras la tercera revisión).
 
 **Cota media en el borde** (decisión del usuario, 2026-11-26, revisión). Para z̄, los sitios de la ventana que quedan fuera del mapa toman una cota reflejada en el borde que continúa su pendiente (reflejo impar): `z_fuera = 2 × z_borde − z_reflejado`, con z_borde la cota del punto del borde más cercano y z_reflejado la del sitio simétrico dentro del mapa. Así el borde no crea hondonadas ni lomas falsas. Con la ventana cortada, un fondo cualquiera junto a la salida del río saldría como hondonada; con un espejo simple, una ladera que baja hacia el borde se doblaría en V y también.
 
@@ -314,7 +314,7 @@ Las fórmulas se definen como:
 
 `T_min_loc = T_min_reg + Δ_alt − a_hond × hond × (1 − min(1, v_reg / v_mezcla)) × (1 − tormenta) + b_veg × cob + b_agua × agua − b_desnudo × desnudo × (1 − tormenta)`
 
-con `Δ_alt = −gradiente_termico_c_km × (z − z_ref) / 1000` y `desnudo = (1 − cob) × (1 − H/100)`
+con `Δ_alt = −gradiente_termico_c_km × (z − z_ref) / 1000` y `desnudo = max(0, 1 − cob − agua) × (1 − H/100)`; z es la cota del terreno sin muros (regla 11)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -324,7 +324,7 @@ con `Δ_alt = −gradiente_termico_c_km × (z − z_ref) / 1000` y `desnudo = (1
 | cob | float | 0–1 | — | calculado | Cobertura media de vegetación, con los cultivos según su fase, en `radio_microclima_m` (regla 11) |
 | agua | float | 0–1 | — | calculado | Fracción de sitios con agua visible (estado Con agua o Inundado de hidrología, cerrado en la fase 3) en `radio_microclima_m`. Como clima pone a 0 la cobertura de un sitio con agua visible, cob + agua ≤ 1 |
 | H | float | 0–100 | % | calculado | Humedad del suelo del sitio (hidrología) |
-| desnudo | float | 0–1 | — | calculado | Cuánto de suelo desnudo y seco hay: 1 en un erial seco sin vegetación, 0 con cobertura plena o con el suelo saturado |
+| desnudo | float | 0–1 | — | calculado | Cuánto de suelo desnudo y seco hay, descontando la cobertura y el agua visible del radio: 1 en un erial seco sin vegetación ni agua, 0 con cobertura y agua que suman 1 o con el suelo saturado |
 | tormenta | int | 0 o 1 | — | calculado | 1 si el día es de tormenta (regla 4) |
 | a_sol = `a_sol_c` | float | 0–6 | °C | data/ | Efecto de la solana y la umbría sobre la máxima, por estación (mayor en invierno) e interpolado entre los centros de las estaciones (F3) |
 | a_nube = `a_nube_c` | float | 0–6 | °C | data/ | Cuánto baja la máxima el cielo cubierto de un día de tormenta |
@@ -347,11 +347,11 @@ Como cob + agua ≤ 1, la vegetación y el agua no suman sus efectos enteros a l
 
 **Ejemplo** (el momento de referencia). Noche de primavera temprana sin tormenta, con T_min_reg = 2,2 °C (día 1 de primavera con A = −4, F3) y viento de 1,5 m/s, a la cota de referencia:
 - El llano desnudo y seco (hond = 0,75, cob = 0, agua = 0, H = 20): 2,2 − 4 × 0,75 × 0,7 − 1,5 × 1 × 0,8 = 2,2 − 2,1 − 1,2 = −1,1 °C: Helada.
-- La ladera arbolada junto a la charca (cob = 0,6, agua = 0,2, hond = 0, H = 60): 2,2 + 0,9 + 0,3 − 1,5 × 0,4 × 0,4 = 3,16 °C: sin helada ni calor.
+- La ladera arbolada junto a la charca (cob = 0,6, agua = 0,2, hond = 0, H = 60; desnudo = max(0; 1 − 0,6 − 0,2) × 0,4 = 0,08): 2,2 + 0,9 + 0,3 − 1,5 × 0,08 = 3,28 °C: sin helada ni calor.
 
 **Ejemplo de la máxima.** Centro del verano (día 8 con D = 15, `a_sol_c` = 2), T_max_reg = 30 °C, a la cota de referencia y sin tormenta:
 - Solana de 15° (sol = 0,757, `a_sol_c` de verano 2), erial con H = 20: 30 + 1,51 + 3 × 0,8 = 33,91 °C.
-- Umbría (sol = −0,757) con cob = 0,6, agua = 0,2 y H = 60: 30 − 1,51 − 1,8 − 0,4 + 3 × 0,4 × 0,4 = 26,77 °C.
+- Umbría (sol = −0,757) con cob = 0,6, agua = 0,2 y H = 60 (desnudo = 0,08): 30 − 1,51 − 1,8 − 0,4 + 3 × 0,08 = 26,53 °C.
 
 ### F8. Humedad ambiental local
 
@@ -396,7 +396,7 @@ La fórmula v_loc se define como:
 - **El primer día de la partida es parcial:** tiene el tiempo regional de un día entero, y si le toca tormenta, la tormenta cae entera (`partida/tiempo`, regla 3; regla 16).
 - **Si el jugador planta, tala, terraforma o el agua cambia a mitad del día:** el microclima no cambia hasta la foto del día siguiente (regla 10). Plantar nunca cambia la lluvia (D14).
 - **Si el radio del microclima o del relieve sale del mapa** (decisión del usuario, 2026-11-26, revisión): la cobertura y el agua se promedian solo con los sitios del mapa; fuera del mapa no hay valle que contar. La cota media z̄ se calcula con el relieve del borde reflejado de forma que continúe su pendiente (reflejo impar), para que el borde no cree hondonadas ni lomas falsas (F6).
-- **Si un sitio es un muro, una pared de roca o tiene lámina de agua:** se le calcula el microclima igual, con su cota y su entorno. Su propia cobertura es 0, y con lámina su H es la de hidrología. Que alguien lo use es cosa de ese sistema.
+- **Si un sitio es un muro, una pared de roca o tiene lámina de agua:** se le calcula el microclima igual, con la cota del terreno sin muros y su entorno. Que su cobertura sea 0 en un muro o en roca lo garantiza vegetación (contrato de vegetación; clima solo pone a 0 la de un sitio con agua visible, regla 11), y con lámina su H es la de hidrología. Que alguien lo use es cosa de ese sistema.
 - **Si la mínima local queda justo en `umbral_helada_c`:** no tiene la condición Helada, porque la comparación es estrictamente menor. Si la máxima es justo `umbral_calor_c`, tiene la condición Calor (≥). Si se cumplen las dos, el sitio tiene las dos condiciones (regla 14).
 - **Si el viento del día es 0:** la hondonada tiene su efecto entero, el viento local es 0 en todo el mapa y los molinos leen 0.
 - **Si el viento local pasaría de `viento_max_ms`** (una cresta expuesta un día de viento fuerte): se recorta a `viento_max_ms`, a ras de suelo y a la altura de un rotor (F9).
@@ -416,6 +416,8 @@ La fórmula v_loc se define como:
 - **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, la anomalía y los flujos aleatorios van en el guardado. La foto del microclima se guarda o se recalcula, pero tiene que dar el mismo resultado (→ ADR).
 - **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días naturales dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Por eso, con los valores propuestos (7 tormentas en otoño), D tiene que ser al menos 14; con menos, el mod tiene que bajar también las tormentas (`partida/tiempo`, Fórmulas: «Mínimo de 10 días»). Durante la partida no se cambia (`partida/tiempo`, regla 13).
 - **Si llueve con temperatura bajo cero:** la lluvia es líquida igual (regla 2; §9).
+- **Si cambia la estación, la ET0 salta** (decisión del usuario, 2026-11-26, tras la tercera revisión): `et0_mm_dia` no se interpola, porque es el contrato aprobado de hidrología (su F3 y su F4 la leen por estación). Es una excepción declarada a «sin saltos» de la temperatura, la humedad, `a_sol_c` y la dirección. No se propone nada a hidrología.
+- **Si vegetación publica cobertura mayor que 0 en un muro o en roca:** es contrato de vegetación, no de clima (decisión del usuario, 2026-11-26, tras la tercera revisión). Clima no la fuerza a 0, y CA-44 solo exige que no haya NaN.
 
 ## Dependencias
 
@@ -450,7 +452,7 @@ No hay ningún ciclo en el tiempo. El clima regional no depende de nada del vall
 La validación al arrancar comprueba el rango de cada parámetro, que cada tabla por estación tenga sus cuatro valores, y estas restricciones:
 - `prob_anio_seco` y `prob_anio_humedo` en su rango válido, 0–1 (F1), y `prob_anio_seco` + `prob_anio_humedo` ≤ 1. Para estos dos, el rango seguro de la tabla es una guía de balance: un valor fuera de él y dentro del válido se acepta (decisión del usuario, 2026-11-26, tras la segunda revisión);
 - en cada estación con tormentas, `lluvia_mm_estacion[e]` × `factor_lluvia_anio_seco` × (1 − `variacion_tormenta`) / `tormentas_por_estacion[e]` ≥ 1 unidad discreta de lámina (F2);
-- las cuatro sumas de la variación física de F7, cada una ≤ `variacion_microclima_max_c`;
+- las cuatro sumas de la variación física de F7, cada una ≤ `variacion_microclima_max_c`. `variacion_microclima_max_c` tiene rango de 4 a 20, y las restricciones se dejan como protección, sin casos frontera en CA-38 (decisión del usuario, 2026-11-26, tras la tercera revisión). Con el tope en su máximo de 20, ninguna suma puede incumplirlo con los rangos de los demás parámetros (el peor caso, la máxima hacia abajo, suma como mucho 18);
 - `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` de `mundo/generacion-del-mapa` (F6). Es la restricción **V22** de generación: la valida clima, su dueño, con el valor de generación (generación, sus Validaciones y Parámetros);
 - `hora_muestra_minima` < `hora_muestra_maxima` (Requisitos de interfaz);
 - `factor_lluvia_anio_seco` < 1 < `factor_lluvia_anio_humedo`;
@@ -524,13 +526,14 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `abrigo_veg` | 0,6 | 0–0,9 | El bosque anula el viento | El bosque no abriga | F9 |
 | `umbral_helada_c` | 0 | −5–3 | Heladas que no lo son | Heladas que no se ven | Regla 14 |
 | `umbral_calor_c` | 35 | 25–45 | El calor no se ve | Calor cada día de verano | Regla 14 |
-| `variacion_microclima_max_c` (nuevo) | 10 (decisión del usuario, 2026-11-26) | — (un mod puede cambiarlo) | El microclima deja de ser creíble | Los factores no caben con sus valores propuestos | Regla 11; F7 (validación) |
+| `variacion_microclima_max_c` (nuevo) | 10 (decisión del usuario, 2026-11-26) | 4–20 (decisión del usuario, 2026-11-26, tras la tercera revisión; un mod puede cambiarlo dentro del rango) | El microclima deja de ser creíble | Los factores no caben con sus valores propuestos | Regla 11; F7 (validación) |
 
 **Presentación e interfaz** (nuevos; no cambian la simulación)
 
 | Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
 |---|---|---|---|---|---|
 | `viento_polvo_ms` | Lo fija el art-director con captura | 0–`viento_max_ms` | Nunca se levanta polvo | Polvo con cualquier brisa | Requisitos visuales (viento) |
+| `desnudo_polvo` | Lo fija el art-director con captura | 0–1 | Nunca se levanta polvo | Polvo en suelo que casi no está desnudo | Requisitos visuales (viento); F7 (`desnudo`) |
 | `hora_muestra_minima` (hh:mm, hora del reloj de la partida) | 06:00 (provisional: el amanecer; decisión del usuario, 2026-11-26) | 00:00–12:00 | La helada de hoy se ve tarde | Se enseña la helada antes de que pase | Requisitos de interfaz (consulta); `interfaz/herramientas-de-trazado`, regla 16 |
 | `hora_muestra_maxima` (hh:mm, hora del reloj de la partida) | 14:00 (provisional: las horas centrales; decisión del usuario, 2026-11-26) | 10:00–16:00 | El calor de hoy se ve tarde | Se enseña el calor antes de que pase | Requisitos de interfaz (consulta); `interfaz/herramientas-de-trazado`, regla 16 |
 
@@ -548,12 +551,14 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
   - **Sin relámpagos visuales:** la tormenta se oye (trueno), pero no destella (decisión del usuario, 2026-11-26, tras la segunda revisión).
 - **Lluvia:** cae sobre todo el mapa a la vez, porque es regional (regla 2), y siempre es líquida, aunque haga frío.
 - **Helada:** los sitios con la condición Helada se ven con escarcha en las primeras horas del día, y se funde hacia el mediodía. Un sitio con las dos condiciones muestra la escarcha por la mañana y la reverberación a mediodía.
-  - La señal no depende solo del color: brillo y textura blanquecina sobre el suelo y las plantas.
+  - **Franjas del mundo frente a la consulta** (decisión del usuario, 2026-11-26, tras la tercera revisión). El art-director fija con captura las franjas de la escarcha y de la reverberación, sin empezar nunca la escarcha antes de `hora_muestra_minima` ni la reverberación antes de `hora_muestra_maxima`: el mundo no enseña lo que la consulta aún oculta («el mundo sorprende», pero no por delante de la ficha).
+  - La señal no depende solo del color ni del brillo: se lee por la **textura y el blanqueado del suelo y las plantas con luz ambiente**, porque a las 07:00 o en un día cubierto no hay luz directa (decisión del usuario, 2026-11-26, tras la tercera revisión). El brillo puede añadirse, pero no se cuenta con él.
   - El agua visible nunca muestra hielo, aunque su sitio tenga la condición Helada (§9: no hay congelación del agua).
   - Así se lee el momento de referencia: el llano blanco y la ladera arbolada verde.
 - **Calor:** en los sitios con la condición Calor, reverberación del aire en las horas centrales, sobre todo encima del suelo desnudo.
-- **Viento:** se lee en la vegetación, que se mueve con el viento local, y en el polvo que se levanta del suelo desnudo y seco cuando el viento local a ras de suelo alcanza `viento_polvo_ms`, un umbral de presentación en `data/` que fija el art-director con captura (decisión del usuario, 2026-11-26, tras la segunda revisión). Ese polvo es solo presentación: el polvo como condición de salud (D32) llegará más adelante (regla 20). La dirección se lee igual en todo el mapa.
-- **Reducir movimiento** (decisión del usuario, 2026-11-26, tras la segunda revisión): una opción de `partida/opciones-y-mods` que atenúa el movimiento de la lluvia, la reverberación y el polvo. Cuánto, lo fija el art-director con captura; las señales se siguen leyendo.
+- **Viento:** se lee en la vegetación, que se mueve con el viento local, y en el polvo que se levanta del suelo desnudo y seco cuando el viento local a ras de suelo alcanza `viento_polvo_ms` y el sitio tiene `desnudo` ≥ `desnudo_polvo` (F7), dos umbrales de presentación en `data/` que fija el art-director con captura (decisión del usuario, 2026-11-26, tras la segunda y la tercera revisión; así «desnudo y seco» tiene un umbral y no contradice a F7). Ese polvo es solo presentación: el polvo como condición de salud (D32) llegará más adelante (regla 20). La dirección se lee igual en todo el mapa.
+- **Reducir movimiento** (decisión del usuario, 2026-11-26, tras la segunda revisión): una opción de `partida/opciones-y-mods` que atenúa el movimiento de la lluvia, la reverberación, el polvo y el de la vegetación con el viento (tercera revisión). Cada señal tiene una versión fija con la opción activada, que fija el art-director con captura; las señales se siguen leyendo.
+- **Lluvia y nubes frente a las marcas** (decisión del usuario, 2026-11-26, tras la tercera revisión; la misma que la 9(a) de `interfaz/ciclo-de-luz`): la lluvia y las nubes de clima no tapan ninguna marca (de obra, de herramienta o de aviso). Las marcas críticas se dibujan encima de las demás, y la parte tapada de una marca crítica se dibuja con trazo distinto.
 - **Temperatura y humedad del aire** no tienen señal propia más allá de la helada y el calor. Sus efectos se ven en la vegetación y los cultivos, que son de sus sistemas.
 - **Lo que necesita la vista:**
   - del día: si hay tormenta, la temperatura regional, y la velocidad y dirección del viento;
@@ -569,9 +574,11 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
 
 ## Requisitos de interfaz
 - **Sin indicador permanente del tiempo** (elección del usuario, 2026-11-26). El clima se lee en el mundo (principio transversal).
-- **Consulta de un sitio:** la sección de clima de «consultar un sitio» (`interfaz/herramientas-de-trazado`, regla 16, que ya la recoge) con la temperatura mínima y máxima local de hoy, la humedad del aire local, el viento local y su dirección, y las condiciones Helada y Calor (o «sin helada ni calor» si no tiene ninguna). Solo hoy: nunca el día de mañana, ni el tipo de año, ni las tormentas que quedan (regla 17).
+- **Consulta de un sitio:** la sección de clima de «consultar un sitio» (`interfaz/herramientas-de-trazado`, regla 16, que ya la recoge) con la temperatura mínima y máxima local de hoy, la humedad del aire local, el viento local y su dirección, y las condiciones Helada y Calor (o «sin helada ni calor» si no tiene ninguna, y solo desde `hora_muestra_maxima`; ver abajo). Solo hoy: nunca el día de mañana, ni el tipo de año, ni las tormentas que quedan (regla 17).
   - **Qué viento enseña:** el viento local **a ras de suelo** (regla 13), que es el que lee la presentación y el que se ve en la vegetación y el polvo. El viento a la altura de un rotor solo lo lee `energia/mecanica` (Alpha). La consulta del MVP solo enseña el viento a ras de suelo; si, cuando haya molinos, debe enseñar también el de la altura de un rotor lo decide `energia/mecanica` (Alpha) (decisión del usuario, 2026-11-26; cierra la pregunta 7 aplazándola).
-  - **Lo que aún no ha pasado no se enseña** (decisión del usuario, 2026-11-26, tras la segunda revisión; «el mundo sorprende»). La mínima y la condición Helada se muestran desde `hora_muestra_minima` (06:00 provisional, el amanecer), y la máxima y la condición Calor, desde `hora_muestra_maxima` (14:00 provisional, las horas centrales): dos parámetros de clima en `data/`, horas fijas del reloj de la partida (decisión del usuario, 2026-11-26). Antes de esas horas, la consulta muestra «—» en su lugar. La humedad y el viento se muestran todo el día. La foto existe desde las 00:00 (regla 10); solo cambia lo que la consulta enseña.
+  - **Lo que aún no ha pasado no se enseña** (decisión del usuario, 2026-11-26, tras la segunda revisión; «el mundo sorprende»). La mínima y la condición Helada se muestran desde `hora_muestra_minima` (06:00 provisional, el amanecer), y la máxima y la condición Calor, desde `hora_muestra_maxima` (14:00 provisional, las horas centrales): dos parámetros de clima en `data/`, horas fijas del reloj de la partida (decisión del usuario, 2026-11-26). Antes de esas horas, la consulta muestra «—» en su lugar, con el texto «se sabrá a las 06:00» (o a las 14:00 en la máxima y el Calor; las horas salen de los parámetros) (decisión del usuario, 2026-11-26, tras la tercera revisión). La humedad y el viento se muestran todo el día. La foto existe desde las 00:00 (regla 10); solo cambia lo que la consulta enseña.
+  - **Ficha entre `hora_muestra_minima` y `hora_muestra_maxima`** (decisión del usuario, 2026-11-26, tras la tercera revisión): dos líneas, «Helada: no» (o «Helada: sí») y «Calor: —». «Sin helada ni calor» solo aparece desde `hora_muestra_maxima`, cuando las dos condiciones ya se conocen. Antes de `hora_muestra_minima`, las dos líneas llevan «—».
+  - **Viento:** se escribe «del NO, 3 m/s» (de dónde viene y su velocidad), con flecha y texto, nunca solo con la flecha (decisión del usuario, 2026-11-26, tras la tercera revisión). El texto de las ocho direcciones sale de claves de traducción.
 - **Sin capa de microclima en el MVP** (decisión del usuario, 2026-11-26, tras la segunda revisión): basta la consulta. Si más adelante hay capa, lo decide `interfaz/capas-de-informacion`, y seguiría las mismas horas de la consulta.
 - **Sin avisos propios** (elección del usuario, 2026-11-26). Clima no avisa de heladas, calor, tormentas ni años secos. Las consecuencias (un cultivo helado, colonos con calor) las avisan sus sistemas si son críticas, siempre del estado actual.
 
@@ -598,11 +605,13 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
 - **Cantidades discretas:** la suma exacta de las tormentas de una estación (F2).
 - **Resolución del microclima:** por celda del terreno o en una rejilla más gruesa; cálculo de las medias en `radio_microclima_m`, `radio_relieve_m` y `radio_valle_m` (con el reflejo impar del borde), y cómo se recalcula F6 tras una terraformación para que la foto siguiente ya la refleje.
 - **Medias en radios grandes** (decisión del usuario, 2026-11-26, tras la segunda revisión): `radio_valle_m` = 1.000 m en un mapa de 4 km es caro por celda. Se admite un núcleo equivalente y una rejilla gruesa para z̄(`radio_valle_m`), con una tolerancia declarada en el ADR frente al cálculo exacto; los criterios usan esa tolerancia. El núcleo de suavizado de `radio_ladera_m` (F6) también va al ADR.
+- **Tolerancia y tipo numérico** (decisión del usuario, 2026-11-26, tras la tercera revisión): se mantiene la tolerancia por defecto de ± 1e-6 de los criterios, y el ADR exige `double` (o equivalente determinista) para las fórmulas de clima; con `float` de 32 bits no se cumpliría.
 - **Coste de la foto diaria:** todo el mapa en la fase 5 de un solo paso, el que cierra el día. A 50x es un pico de coste que puede no caber en el tope de pasos por fotograma (`partida/tiempo`, regla 11). Hay que decidir si se reparte o se precalcula, sin cambiar el resultado.
 - **Guardado:** qué estado de clima se guarda (cota de referencia, tipo de año, tormentas de la estación, anomalía, flujos) y si la foto del microclima se guarda o se recalcula al cargar con el mismo resultado.
 - **Publicación a la vista y render:** lluvia en todo el mapa, escarcha, reverberación, viento en la vegetación y el polvo, y la opción «reducir movimiento». Presupuesto con el technical-artist.
 - **Riesgos para el spike R-04** (decisiones del usuario, 2026-11-26, tras la segunda revisión):
   - **Referencia de F7:** el clima regional es el de un suelo desnudo saturado a la cota de referencia. Con datos de estaciones reales, el erial y el aire frío podrían contar dos veces, y el punto de inicio ya sale como hondonada. Se mantiene F7 y se comprueba la calibración en el spike.
+  - **Solana plena sobre el relieve suavizado** (tercera revisión): medir cuántas laderas naturales llegan a la solana plena con `radio_ladera_m` y V22, ya que V22 compara con la pendiente sin suavizar (F6).
   - **Tormentas poco torrenciales:** con los valores propuestos, la mayor tormenta ronda 38 mm, el limo nunca escurre y el 35 % de los días son de tormenta. Hidrología cita esos números, así que no se cambian aquí; se mide en el spike.
 
 ## Preguntas abiertas
@@ -622,5 +631,7 @@ Abierta tras aplicar las decisiones:
 
 Tras traer `main` (modo admin, 2026-11-26): las horas de la consulta son `hora_muestra_minima` (06:00) y `hora_muestra_maxima` (14:00), provisionales (decisión del usuario; Parámetros, Requisitos de interfaz). Se confirma la validación `hora_muestra_minima` < `hora_muestra_maxima` (usuario, 2026-11-26; CA-69).
 7. ~~Viento de la consulta cuando haya molinos~~. **Aplazada a `energia/mecanica` (Alpha) (usuario, 2026-11-26):** la consulta del MVP solo enseña el viento a ras de suelo (Requisitos de interfaz).
+
+Tercera revisión (2026-11-26, sesión clima-rev3): el usuario eligió la opción recomendada en las doce decisiones (aplicadas en la sesión aplicar-rev3; registro en `revisiones.md`): `desnudo` descuenta el agua visible (F7); franjas de escarcha y reverberación nunca antes de las horas de la consulta; umbral `desnudo_polvo`; solana plena sin afirmar y medida en R-04; escarcha por textura y blanqueado con luz ambiente; ficha con «Helada: no» y «Calor: —» entre las dos horas; cota de un muro sin muros; tolerancia de 1e-6 con `double`; salto de la ET0 como caso límite; cobertura de muros y roca como contrato de vegetación; versiones fijas de «reducir movimiento», «se sabrá a las 06:00» y viento «del NO, 3 m/s»; y rango de 4 a 20 del tope de variación. No quedan preguntas abiertas.
 
 Pendiente, sin bloquear: citar con enlace las fuentes de los valores del interior de Murcia y Almería (Fórmulas, introducción).
