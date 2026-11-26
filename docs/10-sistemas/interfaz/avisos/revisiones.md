@@ -102,3 +102,8 @@ Sesión avisos-rev. Aplica las decisiones del usuario sobre los hallazgos de la 
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/avisos/especificacion.md: abac270b8b74fd31f510a9042e130d4adb425bbb
 - docs/10-sistemas/interfaz/avisos/pruebas.md: c9da4fe3e6a7ebc6f1ff50e22c82a5e53f5cfecd
+
+## Cambios en modo admin — 2026-11-26 (propagación de ciclo-de-luz)
+Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrador completo, 2026-11-26, sesión luz-ds; su regla 10 y su sección Dependencias). Sin /design-review; el estado no cambia. Las huellas de la entrada anterior ya no corresponden a `especificacion.md`.
+- Dependencias: la fila de `interfaz/ciclo-de-luz` deja de decir «No la lista: propuesta en el informe»; ciclo de luz ya la lista. Añade su regla 10 (marcas sin sombreado).
+- Requisitos visuales («Se ven de noche») y Referencias cruzadas: citan la regla 10 de ciclo de luz: las marcas de avisos se dibujan sin sombreado y no les afectan la luz ni el tono. Sin cambios en pruebas.md.
