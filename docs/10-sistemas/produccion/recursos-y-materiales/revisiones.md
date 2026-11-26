@@ -85,3 +85,20 @@ Huellas (git hash-object, de lo leído para la revisión, antes de corregir):
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la segunda revisión)
+Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en las diez decisiones. El estado no cambia.
+- **1(a) Traspasos indivisibles:** cada traspaso entre E, T, O y S es una sola operación, aplicada en la fase 1 del paso siguiente en el orden de tiempo; quién guarda el estado, ADR (regla 14, Pendiente de arquitectura). CA-31.
+- **2(a) Madera en obra de una pasarela borrada:** pasa a montón sin contar como entrada; solo la consumida se recupera (regla 6d, regla 9, Estados, Casos límite). CA-26b deja de estar bloqueado.
+- **3(a) Circuito del MVP:** `logistica/almacenamiento` guarda madera, leña y residuo vegetal en el MVP, como dependencia del circuito (Economía, Dependencias). CA-26h.
+- **4(a) Rebrote** exigido en el MVP (Economía; requisito a `ecologia/vegetacion`). CA-26j.
+- **5(a) Un solo parámetro de trabajo por planta** para talar y retirar (regla 10, Economía). CA-26i.
+- **6(a) `lena_arranque_min_m3`** en generación (Economía, Dependencias). CA-26k.
+- **7(a) Residuo vegetal:** volumen sólido y masa 800 kg/m³ (provisional) con rango 600–1100 (Parámetros).
+- **8(a) Propiedad tierra o roca** por sustrato (reglas 2, 4 y 12). CA-03c, CA-10.
+- **9(a) Celda libre sin límite de distancia;** si no hay ninguna, la celda de origen (regla 9). CA-32. La regla aparte para cuando esa celda está en la huella de una obra no está fijada: pregunta 4.
+- **10(a) Deterioro:** el destino nace libre en el mismo sitio, la reserva o el compromiso del original bajan; la validación exige los valores discretos del destino y prohíbe las piezas (reglas 2, 8 y 11). CA-24, CA-36 (diferido).
+- **Recomendaciones menores:** sin sumidero del residuo vegetal ni de la ceniza en el MVP, seguidos por el soak (CA-12b); almacén destruido con compromisos (CA-22b); producto que solo cabe en parte (CA-33); variante fijada en parte (CA-35); umbrales de montón por unidad y frontera de los escalones (CA-34); «Recuperada» deja de ser un estado.
+- **Arreglos de pruebas.md:** columnas rotas de CA-17e, CA-17g, CA-18c y CA-18d.
+- **Tras traer main (admin8):** la propiedad `tipo` (`tierra` | `roca`) de generación, la nueva regla 12 de caminos, `horas_retirar_planta` compartido y `lena_arranque_min_m3` ya están en las aprobadas; la especificación los cita así y deja de marcarlos como «falta propagar».
+- **Pregunta nueva 4:** montón sin celda libre en la huella de una obra.

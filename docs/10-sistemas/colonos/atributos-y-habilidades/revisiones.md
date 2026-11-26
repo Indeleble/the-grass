@@ -80,3 +80,19 @@ Huellas (git hash-object, versiones revisadas, antes de las correcciones):
 Huellas tras las correcciones:
 - docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 82540471eb7a9c7c22f323195a20a64a9ff1ae6f
 - docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 01e8e4d3eba0000518bdeb19c97bcf90cad2e4bf
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la segunda revisión)
+Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en las once decisiones, con los desempates del creative-director en la 2, la 9 y la 10. El estado no cambia.
+- **1 Desglose en partes enteras:** innato ⌊i⌋, práctica ⌊i + g⌋ − ⌊i⌋ y la edad por diferencia; el ejemplo queda en «−16» (Requisitos de interfaz). CA-35, CA-64.
+- **2 Oficio previo en el panel:** «Oficio previo» hasta la primera práctica y «Oficio previo · sin practicar desde hace N días» si sigue sin practicar; el último día de práctica queda vacío hasta entonces. CA-66.
+- **3 N en días de juego:** días cerrados sin horas desde el último día con práctica; desde un año, «desde ‹estación› del año A». CA-65.
+- **4 «Practicando»** incluye las horas de hoy, que da trabajo (requisito 10, nuevo). CA-65.
+- **5 Valor efectivo al leer:** se quita la propuesta de fijarlo durante el día (regla 12; Pendiente de arquitectura 3). CA-68.
+- **6 Desuso en forma cerrada retirado:** F5 diaria es la única forma; el último día de práctica solo sirve para la vista (Pendiente de arquitectura 4; Datos que lee la vista).
+- **7 Requisito 2:** umbral **y** tiempo mínimo, salvo los cambios forzados; una vez al día solo para los voluntarios; cubrir una plaza vacía es inmediato. CA-69 (pendiente de trabajo).
+- **8 Requisito 1 con cifras:** el ejemplo de F1 (60 años, habilidad 80 y Fuerza 54,6 frente a 20 años, habilidad 0 y Fuerza 50). CA-69.
+- **9 Oficio previo con mods:** marca `oficio_previo` por categoría en `data/` (las seis del MVP, sí); reparto uniforme en cuántos y en cuáles, sin repetir; la validación cuenta solo las marcadas (regla 13, F7, Parámetros). CA-48, CA-52, CA-67.
+- **10 Ver a los padres:** requisito 9 para `colonos/ciclo-de-vida`, no de este panel.
+- **11 Bucle del maestro:** nombrado como intencionado, con el freno en trabajo y la PREGUNTA 4 (caso 20 nuevo; los casos 20 y 21 pasan a 21 y 22).
+- **PREGUNTA 3:** anotados sus tres subcasos sin decidirlos (regla 12 y Preguntas abiertas).
+- Sin aplicar (no estaban entre las decisiones): la entrada [RECOMENDADO] de interfaz de la segunda revisión (requisito 5, umbrales de los requisitos 6 y 7, dueño del panel de zona y colonos de prueba fijos de CA-35).

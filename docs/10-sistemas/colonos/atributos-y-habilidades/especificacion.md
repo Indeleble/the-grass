@@ -86,12 +86,13 @@ Referencias: Banished (los colonos ganan oficio con el tiempo) y la comunidad pe
     - Con una jornada más corta (D31), se aprende menos: es la tensión aceptada entre tiempo libre y oficio (elección del usuario, 2026-11-26). El ocio ligado al oficio podrá sumar práctica cuando exista `colonos/ocio`.
 12. **Cadencia.** Las horas se acumulan durante el día, porque son del reloj del día. Las acumula `colonos/trabajo`, que al cerrar el día entrega, por colono, las horas sumadas por (categoría, atributo principal, atributo secundario); las horas del día en curso son estado de trabajo, no de este sistema. El crecimiento y el desuso se aplican una vez al día en el **paso diario interno** (tiempo, regla 12, fase 3), con la edad del contador al cierre del día (tiempo, regla 12, «Contador y fecha dentro del paso»). Su orden en esa fase respecto a ciclo de vida y trabajo es la [PREGUNTA 3]. Es una tasa lenta (tiempo, regla 4).
     - **Foto del día.** Todos los Δ del paso diario (F2 y F4) se calculan con los valores de antes de aplicar ninguno: innato + ganancia, habilidad y valores efectivos de ese momento, con la edad del cierre. Así el resultado no depende del orden de las entradas.
-    - El valor efectivo se puede leer en cualquier momento: el declive se evalúa con la edad que tiene el colono al leerlo. Un Fallecido se evalúa con la edad que tenía al morir.
+    - El valor efectivo se puede leer en cualquier momento: el declive se evalúa con la edad que tiene el colono al leerlo, **al leer** (decisión del usuario, 2026-11-26, tras la segunda revisión). La especificación no lo fija durante el día: hacerlo sería una regla de diseño que cambia el hash. Un Fallecido se evalúa con la edad que tenía al morir.
+    - [PREGUNTA 3] La pregunta del orden tiene tres subcasos anotados sin decidir: quién escribe los innatos del recién nacido, las horas de quien muere antes del cierre y cuándo se ponen a cero las horas y en qué orden va la asignación (Preguntas abiertas, 3).
 
 **Colonos iniciales**
 13. **Generación** (elección del usuario, 2026-11-26). Cuántos son y qué edades tienen lo decide `partida/inicio-y-fin` (B: 12 colonos de 16 a 45 años). Este sistema les da:
     - un innato por atributo, sacado con la semilla de una distribución de `data/` (propuesta: media 50 y desviación 15, acotada a 1–100);
-    - un **oficio previo**: entre 1 y 2 categorías del MVP, distintas y elegidas con la semilla. Su habilidad es la que habría ganado con F4 trabajando `fraccion_jornada_vida_previa` de la jornada (propuesta: 0,5, porque fue una vida de desplazamientos) desde los 16 años hasta su edad, repartida a partes iguales entre sus oficios. Un colono de 40 años ya sabe algo.
+    - un **oficio previo**: entre `oficios_previos_min` y `oficios_previos_max` categorías (propuesta: 1 y 2), distintas y elegidas con la semilla entre las que llevan en `data/` la marca `oficio_previo` (decisión del usuario, 2026-11-26, tras la segunda revisión; así un mod decide si su categoría puede ser oficio previo). El reparto es **uniforme**: cuántos oficios, por igual entre el mínimo y el máximo; cuáles, por igual entre las categorías marcadas, sin repetir. Su habilidad es la que habría ganado con F4 trabajando `fraccion_jornada_vida_previa` de la jornada (propuesta: 0,5, porque fue una vida de desplazamientos) desde los 16 años hasta su edad, repartida a partes iguales entre sus oficios. Un colono de 40 años ya sabe algo.
     - la **ganancia por práctica de esa vida previa** en el atributo de referencia de cada oficio, con la misma fracción y el mismo reparto (F7; revisión del 2026-11-26, decisión del usuario). Los demás atributos empiezan con la ganancia a 0.
 
 **Lo que el jugador no puede hacer:** cambiar atributos o habilidades, elegir qué aprende un colono, mandarlo a formarse ni decidir la herencia. Este sistema no tiene órdenes del jugador ni da avisos: no hay estado crítico, y la regla de los avisos es dar el estado, nunca la predicción.
@@ -129,7 +130,7 @@ Este sistema es el dueño de los innatos, las ganancias por práctica y las habi
 |---|---|---|---|
 | partida/tiempo | — | Contador de días naturales, `factor_calendario`, cambio de día (fase 3) | Tiempo (el reloj); este sistema (sus tasas) |
 | colonos/ciclo-de-vida | Edad de cada colono; nacimiento con sus dos padres; muerte | Valores efectivos (la Salud, para el riesgo de muerte) | Ciclo de vida (edad, nacimiento, muerte); este sistema (los valores) |
-| colonos/trabajo | Al cerrar el día, por colono: horas sumadas por (categoría, atributo principal, atributo secundario) | Valores efectivos y habilidad base por categoría (para la eficiencia y la asignación); Velocidad efectiva | Trabajo (puestos, horas, eficiencia, asignación, B: §Fórmulas de eficiencia); este sistema (los valores) |
+| colonos/trabajo | Al cerrar el día, por colono: horas sumadas por (categoría, atributo principal, atributo secundario). En cualquier momento, si lleva horas hoy en cada categoría (solo para la vista, requisito 10) | Valores efectivos y habilidad base por categoría (para la eficiencia y la asignación); Velocidad efectiva | Trabajo (puestos, horas, eficiencia, asignación, B: §Fórmulas de eficiencia); este sistema (los valores) |
 | `colonos/transporte` (desplazamiento de colonos; decisión del usuario, 2026-11-26) | — | Velocidad efectiva (tiempo de viaje y andar visible) | `colonos/transporte` |
 | colonos/salud | — | Salud efectiva | Salud (enfermar y recuperarse) |
 | progresion/investigacion, produccion/herramientas, colonos/animo | — | Valores efectivos (Inteligencia, Destreza, Carisma…) | Cada uno (sus efectos) |
@@ -140,12 +141,12 @@ Este sistema es el dueño de los innatos, las ganancias por práctica y las habi
 Contratos provisionales: trabajo, ciclo de vida, salud, inicio y fin no tienen especificación todavía. Lo que este sistema les pide (las horas con su categoría y atributos, la edad, la edad congelada al morir, el nacimiento con dos padres y los requisitos de abajo) se marca como provisional y se confirma al especificarlos.
 
 ### Requisitos para otros sistemas
-Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de este sistema depende de ellos: sin ellos, ni la colonia se vuelve buena en lo que hace ni se nota en el mundo. Cada sistema los confirma o los discute al especificarse ([PREGUNTA 2] y [PREGUNTA 4]; el requisito 7, `colonos/transporte`).
+Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de este sistema depende de ellos: sin ellos, ni la colonia se vuelve buena en lo que hace ni se nota en el mundo. Cada sistema los confirma o los discute al especificarse ([PREGUNTA 2] y [PREGUNTA 4]; el requisito 7, `colonos/transporte`; los 8 y 9, `colonos/ciclo-de-vida`).
 
 **A `colonos/trabajo`, para que haya oficio y relevo**
-1. **La asignación pondera la habilidad base** de la categoría, con peso suficiente para que un maestro con un atributo físico en declive conserve su puesto frente a un joven medio.
-2. **Estabilidad.** Un colono cambia de puesto solo si la mejora supera un umbral o si lleva un tiempo mínimo en el actual, los dos en `data/` de trabajo. La asignación se recalcula como mucho una vez al día.
-3. **Sin rotación degenerada.** Que nadie rote de puesto solo para no perder habilidad por desuso (caso 20) es un criterio de aceptación de trabajo.
+1. **La asignación pondera la habilidad base** de la categoría, con peso suficiente para que un maestro con un atributo físico en declive conserve su puesto frente a un joven medio. Cifra de referencia (el ejemplo de F1; decisión del usuario, 2026-11-26, tras la segunda revisión): un colono de 60 años con habilidad 80 y Fuerza efectiva 54,6 conserva un puesto de Fuerza frente a uno de 20 años con habilidad 0 y Fuerza 50.
+2. **Estabilidad** (decisión del usuario, 2026-11-26, tras la segunda revisión). Un colono cambia de puesto por su cuenta solo si la mejora supera un umbral **y** lleva un tiempo mínimo en el actual, los dos en `data/` de trabajo. Los cambios forzados (el puesto desaparece o se cierra, el colono no puede seguir en él) no esperan a ninguna de las dos condiciones. El límite de recalcular como mucho una vez al día vale solo para los cambios voluntarios: cubrir una plaza vacía es inmediato.
+3. **Sin rotación degenerada.** Que nadie rote de puesto solo para no perder habilidad por desuso (caso 21) es un criterio de aceptación de trabajo.
 4. **Aprendices.** Cómo entran los jóvenes en un oficio en el que ya hay alguien mejor (por ejemplo, una política por zona o edificio, no una orden por colono) es la [PREGUNTA 4].
 5. **Puesto y motivo a la vista.** El panel del colono muestra su puesto actual y por qué se le asignó, para que el jugador entienda por qué la mejor carpintera trabaja en el campo.
 
@@ -153,6 +154,12 @@ Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de
 6. **`colonos/trabajo`:** la diferencia de eficiencia entre aprendiz y maestro se ve en el ritmo de trabajo (cadencia de la animación o lo que sale del puesto) y se percibe a la distancia normal de cámara.
 7. **Desplazamiento de colonos:** la Velocidad efectiva cambia la velocidad al andar de forma perceptible. Su dueño es `colonos/transporte` (decisión del usuario, 2026-11-26).
 8. **`colonos/ciclo-de-vida`:** al menos tres etapas de edad (joven, adulto, anciano) se distinguen por la silueta o la postura, no solo por el color.
+
+**A `colonos/ciclo-de-vida`, para que la herencia se lea**
+9. **Ver a los padres** (decisión del usuario, 2026-11-26, tras la segunda revisión). Para que el jugador lea «una hija hereda la destreza de su madre» (Fantasía), ciclo de vida da una forma de ver los padres de un colono, también los fallecidos. Es requisito de ciclo de vida, no de este sistema: el panel de atributos no enlaza a la familia.
+
+**A `colonos/trabajo`, para el estado de práctica**
+10. **Horas de hoy.** El panel muestra «Practicando» también por las horas del día en curso (Requisitos de interfaz), así que trabajo expone, por colono y categoría, si lleva horas hoy. Son estado de trabajo; este sistema solo las lee para la vista (decisión del usuario, 2026-11-26, tras la segunda revisión).
 
 ## Fórmulas
 Todos los procesos son tasas lentas del reloj natural (tiempo, regla 4) y se aplican en el paso diario interno (regla 12), salvo F1, que se evalúa al leer. Los valores iniciales son propuestas; su lugar es `data/` (ver Parámetros).
@@ -335,6 +342,7 @@ Solo crece el atributo de referencia, como principal; no hay secundario porque l
 | `fraccion_jornada_vida_previa` | real | 0–1 | — | data/ | Parte de la jornada que trabajaron antes del valle (propuesta: 0,5) |
 | `oficios_previos_min`, `oficios_previos_max` | int | 0–3 | categorías | data/ | Cuántos oficios previos (propuesta: 1 y 2) |
 | `atributo_referencia` (por categoría) | ID | uno de los diez | — | data/ | Atributo con que se calcula el oficio previo |
+| `oficio_previo` (por categoría) | sí o no | — | — | data/ | Si la categoría puede salir como oficio previo (regla 13) |
 | I | real | 0–21,2 (edades de 16 a 45) | años | calculado | Integral del factor de edad |
 
 **Rango de salida:** de 0 (16 años) a menos de 100.
@@ -375,8 +383,9 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 17. **Si un colono trabaja más que la jornada de referencia (por ejemplo, 12 h frente a 8 h):** aprende 1,5 × `factor_calendario` días naturales de práctica (9,13). No se acota: la jornada la decide `colonos/necesidades`.
 18. **Si un mod cambia `dias_por_estacion`:** F6 y F5 usan `factor_calendario`, así que un año de calendario a tiempo completo sigue siendo un año de práctica y un año de desuso.
 19. **Si un mod añade un atributo o una categoría y se carga una partida que no lo tenía** (decisión del usuario, 2026-11-26): cada colono vivo recibe el atributo nuevo con F8, usando la semilla, el ID del colono y el ID del atributo para que sea determinista, con ganancia 0; una categoría nueva empieza en 0. Un Fallecido no lo recibe: si hace falta para F3, cuenta como en el caso 13 (innato `media_poblacion`, ganancia 0). Si el mod quita uno, sus valores se conservan en el guardado y se ignoran mientras falte.
-20. **Estrategias degeneradas:** el jugador no actúa sobre este sistema, así que no puede explotarlo directamente. La forma legítima de influir es dar estabilidad a la producción, que es la fantasía. Si trabajo permitiera algo degenerado, como rotar puestos solo para que nadie decaiga, el problema es de trabajo, y queda como su criterio de aceptación («Requisitos para otros sistemas», 3).
-21. **Partidas muy largas:** todos los valores están acotados (1–100 y 0–100). La precisión de las sumas diarias pequeñas, alrededor de 0,01 por día durante cientos de años, es del ADR (tipo numérico determinista).
+20. **El maestro conserva el puesto y mejora más** (decisión del usuario, 2026-11-26, tras la segunda revisión). Como la asignación pondera la habilidad (requisito 1) y solo se aprende trabajando, el mejor de un oficio se queda en él y sigue mejorando, y los demás no tienen dónde practicar. Es un bucle **intencionado**: es la fantasía del maestro. Su freno no es de este sistema: lo ponen la estabilidad y los aprendices de trabajo (requisitos 2 y 4, [PREGUNTA 4]) y la vejez (regla 6).
+21. **Estrategias degeneradas:** el jugador no actúa sobre este sistema, así que no puede explotarlo directamente. La forma legítima de influir es dar estabilidad a la producción, que es la fantasía. Si trabajo permitiera algo degenerado, como rotar puestos solo para que nadie decaiga, el problema es de trabajo, y queda como su criterio de aceptación («Requisitos para otros sistemas», 3).
+22. **Partidas muy largas:** todos los valores están acotados (1–100 y 0–100). La precisión de las sumas diarias pequeñas, alrededor de 0,01 por día durante cientos de años, es del ADR (tipo numérico determinista).
 
 ## Dependencias
 
@@ -394,9 +403,9 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 
 | Subsistema | Tipo | Qué usa | Lo lista |
 |---|---|---|---|
-| colonos/trabajo | Fuerte | Valores efectivos, habilidad base por categoría, la lista de atributos con `practicable` y la lista de categorías. Recibe los requisitos 1 a 6 de «Requisitos para otros sistemas» | Sin especificación (el mapa sí lo lista) |
+| colonos/trabajo | Fuerte | Valores efectivos, habilidad base por categoría, la lista de atributos con `practicable` y la lista de categorías. Recibe los requisitos 1 a 6 y 10 de «Requisitos para otros sistemas» | Sin especificación (el mapa sí lo lista) |
 | `colonos/transporte` | Fuerte | Velocidad efectiva: tiempo de viaje (es simulación, no solo presentación) y andar visible (requisito 7) | Sin especificación. Es la dueña del desplazamiento de colonos (decisión del usuario, 2026-11-26); `logistica/caminos` define el efecto del terreno y los caminos, y el algoritmo de rutas va a arquitectura |
-| colonos/ciclo-de-vida | Fuerte | Salud efectiva (riesgo de muerte); el cálculo de los innatos al nacer (F3). Recibe el requisito 8 (etapas de edad visibles) | Sin especificación (el mapa sí lo lista) |
+| colonos/ciclo-de-vida | Fuerte | Salud efectiva (riesgo de muerte); el cálculo de los innatos al nacer (F3). Recibe los requisitos 8 (etapas de edad visibles) y 9 (ver a los padres) | Sin especificación (el mapa sí lo lista) |
 | colonos/salud | Fuerte | Salud efectiva (enfermar y recuperarse) | Sin especificación; el mapa no lo lista (propuesta para la principal) |
 | progresion/investigacion | Fuerte | Inteligencia (y la habilidad de Investigación cuando exista) | Sin especificación (el mapa sí lo lista) |
 | produccion/herramientas | Débil | Destreza del fabricante (B: tools §Atributos del colono) | Sin especificación; el mapa no lo lista (propuesta para la principal) |
@@ -411,7 +420,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 - los IDs de atributos y de categorías son únicos;
 - `edad_declive_fuerte_anios` ≥ `edad_inicio_declive_anios`;
 - `edad_fin_aprendizaje_anios` ≥ `edad_aprendizaje_pleno_anios` + 10;
-- `oficios_previos_min` ≤ `oficios_previos_max` ≤ número de categorías;
+- `oficios_previos_min` ≤ `oficios_previos_max` ≤ número de categorías con `oficio_previo` = sí;
 - `heredabilidad` × `fraccion_practica_heredada` ≤ 0,25 (freno del bucle, F3);
 - el `atributo_referencia` de cada categoría existe y es practicable;
 - hay al menos un atributo practicable.
@@ -421,7 +430,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 | Definición | Campos | Valor inicial propuesto |
 |---|---|---|
 | `atributos` | `id`, `grupo` (físico, mental o social), `practicable` (sí o no), `declina_con_edad` (sí o no) | Los diez de la regla 1. Practicables: todos menos la Salud. Declinan: Fuerza, Velocidad, Resistencia y Salud |
-| `categorias_habilidad` | `id`, `atributo_referencia` | madera → Fuerza; piedra → Fuerza; agricultura → Conocimiento natural; construccion → Fuerza; logistica → Resistencia; recoleccion → Conocimiento natural |
+| `categorias_habilidad` | `id`, `atributo_referencia`, `oficio_previo` (sí o no: si puede ser oficio previo de un colono inicial; regla 13) | madera → Fuerza; piedra → Fuerza; agricultura → Conocimiento natural; construccion → Fuerza; logistica → Resistencia; recoleccion → Conocimiento natural. Las seis con `oficio_previo` = sí, como hasta ahora (propuesta) |
 
 **Valores**
 
@@ -469,8 +478,16 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 
 **Panel del colono** (al seleccionarlo; B: colonist-attributes §Visibilidad, colonist-mood §Panel de colono)
 - Los diez atributos agrupados en físicos, mentales y sociales, con su valor efectivo en número entero (la parte entera) y una barra. Nunca solo por color.
-- Al pasar el puntero o con el foco del teclado, un desglose: innato, ganancia por práctica y efecto de la edad, que es (innato + ganancia) × (1 − factor de edad) (por ejemplo, Fuerza 55 + 15 a los 60 años: «−15 por la edad»). El desglose siempre suma el valor que se muestra, y dice «mínimo» si el clamp de F1 sube el valor a 1 (es el único lado en que actúa). Explica la trayectoria del colono como el desglose del ánimo.
-- Las habilidades base que se han practicado alguna vez, de mayor a menor, con número y barra, y su estado en texto (revisión del 2026-11-26, decisión del usuario): «Practicando» si tuvo horas el último día cerrado, o «Sin practicar desde hace N días», con el último día de práctica. Es estado, no predicción, y no necesita ventana ni depende del color ni de un glifo.
+- Al pasar el puntero o con el foco del teclado, un desglose en **partes enteras** que siempre suma el valor que se muestra (decisión del usuario, 2026-11-26, tras la segunda revisión), con i el innato y g la ganancia:
+  - innato: ⌊i⌋;
+  - práctica: ⌊i + g⌋ − ⌊i⌋;
+  - edad: lo que falta hasta el valor mostrado, ⌊valor efectivo⌋ − ⌊i + g⌋ (0 o negativo). Por ejemplo, Fuerza 55 + 15 a los 60 años (54,6, se ve 54): «55 innato, +15 práctica, −16 por la edad».
+  
+  Si el clamp de F1 sube el valor a 1 (es el único lado en que actúa), la edad sale por la misma diferencia y el desglose dice «mínimo». Explica la trayectoria del colono como el desglose del ánimo.
+- Las habilidades base que se han practicado alguna vez, de mayor a menor, con número y barra, y su estado en texto (revisión del 2026-11-26 y decisiones del usuario tras la segunda revisión). Es estado, no predicción, y no necesita ventana ni depende del color ni de un glifo:
+  - **«Practicando»** si tiene horas hoy en la categoría (dato de trabajo, requisito 10) o las tuvo el último día cerrado;
+  - si no, **«Sin practicar desde hace N días»**, con N el número de días de juego cerrados sin horas desde el último día con práctica. A partir de un año de calendario sin practicar (4 × `dias_por_estacion` días de juego), **«Sin practicar desde ‹estación› del año A»**, con la estación y el año A del último día con práctica.
+  - **Oficio previo de los colonos iniciales** (regla 13). Tienen habilidad sin ningún día de práctica en la partida. Hasta su primera práctica en esa categoría, el estado es **«Oficio previo»**; si sigue sin practicar cuando ya se ha cerrado algún día de la partida, **«Oficio previo · sin practicar desde hace N días»**, con N contado desde el inicio de la partida y, a partir de un año, «Oficio previo · sin practicar desde ‹estación› del año A», con la estación y el año del inicio. Con la primera práctica pasa a «Practicando», como cualquier otra. El panel no dice que se practicó algo que no ha pasado en la partida.
 - Estados vacíos: un colono que nunca ha trabajado muestra «Aún no ha trabajado» en lugar de habilidades.
 - Nunca solo por color, tampoco en habilidades ni en la lista. Los nombres visibles de atributos y categorías salen de claves de traducción, no del ID de `data/` (también los que añade un mod).
 
@@ -480,7 +497,7 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 
 **Aplazado:** la vista de tarjetas (B: §Vista de tarjetas), al vertical slice (elección del usuario, 2026-11-26). La afinidad y la familia del panel del borrador son de ánimo (aplazada por D9) y de ciclo de vida.
 
-**Datos que lee la vista:** valores efectivos, innatos, ganancias, factor de edad de cada atributo, habilidades por categoría y el **último día de práctica de cada categoría**. Este último es estado de este sistema que existe para el estado de práctica en texto (y para el desuso en forma cerrada, si arquitectura lo elige), y se guarda.
+**Datos que lee la vista:** valores efectivos, innatos, ganancias, factor de edad de cada atributo, habilidades por categoría, el **último día de práctica de cada categoría** (vacío en el oficio previo hasta su primera práctica), si hay horas hoy en cada categoría (de trabajo) y la fecha de inicio de la partida (de tiempo). El último día de práctica es estado de este sistema que existe solo para el estado de práctica en texto, y se guarda; el desuso no lo usa (F5 diaria es su única forma; decisión del usuario, 2026-11-26, tras la segunda revisión).
 
 📌 Interfaz: el ux-designer debe especificar estas pantallas en `interfaz/capas-de-informacion`, dueña del panel y de la lista de colonos (decisión del usuario, 2026-11-26), antes de las historias.
 
@@ -495,18 +512,23 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 | `partida/tiempo` | Franjas de trabajo (8 h) | `jornada_referencia_h` |
 
 ## Pendiente de arquitectura (→ ADR)
-1. **Tipo numérico determinista** para valores reales con sumas diarias pequeñas durante cientos de años (caso 21), para `exp` en F7 y para las funciones que piden las normales de F3, F8 y el caso 19 (logaritmo, raíz, coseno o una tabla inversa). F7 solo se usa al empezar la partida, así que su `exp` se puede tabular o implementar de forma propia. Cifra para el ADR: el Δ más pequeño de F2 con los valores propuestos es del orden de 1e-5 por día (factor de edad 0,05, secundario, poco margen), así que el tipo debe resolver 1e-7 o menos con valores cercanos a 100; un `float` de 32 bits (unos 7,6e-6 a 70) no basta.
+1. **Tipo numérico determinista** para valores reales con sumas diarias pequeñas durante cientos de años (caso 22), para `exp` en F7 y para las funciones que piden las normales de F3, F8 y el caso 19 (logaritmo, raíz, coseno o una tabla inversa). F7 solo se usa al empezar la partida, así que su `exp` se puede tabular o implementar de forma propia. Cifra para el ADR: el Δ más pequeño de F2 con los valores propuestos es del orden de 1e-5 por día (factor de edad 0,05, secundario, poco margen), así que el tipo debe resolver 1e-7 o menos con valores cercanos a 100; un `float` de 32 bits (unos 7,6e-6 a 70) no basta.
 2. **Azar con semilla.** Las normales de F3 y F8 y las del caso 19. Propuesta de la revisión del 2026-11-26: cada tirada se deriva de una clave (semilla, ID del colono, ID del atributo, propósito) en vez de un flujo secuencial, para que no dependa del orden de los nacimientos dentro de la fase 3 ni se desplace si un mod añade un atributo.
-3. **Almacenamiento** de cientos de colonos × 10 atributos × N categorías, y si el valor efectivo se calcula al leerlo o se guarda en caché (F1 depende de la edad, que se evalúa al leer). Propuesta: para lo que se lee fuera del paso diario (eficiencia, asignación), un valor constante durante el día, que evita que la asignación oscile dentro de un día y se cachea fácil. Va con el ADR del ECS.
-4. **Desuso en forma cerrada.** F5 es lineal, así que equivale a `max(min(suelo, h0), h0 − tasa × días naturales desde la última práctica)`, con h0 el valor tras el último día con práctica. Se puede calcular al leer, sin recorrer cada día las categorías ociosas. El ADR fija cuál de las dos formas es la canónica, porque en coma flotante no dan exactamente lo mismo.
+3. **Almacenamiento** de cientos de colonos × 10 atributos × N categorías, y cómo se implementa que el valor efectivo se evalúe al leer (F1 depende de la edad en ese momento; regla 12). Una caché solo vale si da exactamente lo mismo que evaluar al leer: fijar el valor durante el día sería diseño y cambiaría el hash, y queda descartado (decisión del usuario, 2026-11-26, tras la segunda revisión). Va con el ADR del ECS.
+4. ~~Desuso en forma cerrada~~. Retirado (decisión del usuario, 2026-11-26, tras la segunda revisión): F5 aplicada cada día es la única forma del desuso, y el último día de práctica sirve solo para la vista.
 5. **Validación cruzada de `data/`:** trabajo comprueba sus puestos contra la lista de atributos practicables de este sistema (caso 5). Hay que decidir en qué orden se validan los datos de varios sistemas.
 
 ## Preguntas abiertas
 Las preguntas 1 a 3 están **aplazadas de forma explícita** por el usuario (revisión del 2026-11-26): dependen de especificaciones que no existen y no impiden aprobar esta. Cuando se especifiquen ciclo de vida y trabajo, se confirman o se cambian, y esta especificación se revalida por `/propagate-design-change`. Las 4 a 6 son de otras especificaciones y no cambian reglas ni fórmulas de esta.
 
+Segunda revisión (2026-11-26, sesión atributos-rev2): el usuario eligió la opción recomendada en las once decisiones, con los desempates del creative-director (aplicadas en la sesión aplicar-rev2; registro en `revisiones.md`): desglose en partes enteras; «Oficio previo» en el panel; N en días de juego y, desde un año, «desde ‹estación› del año A»; «Practicando» con las horas de hoy; valor efectivo al leer; sin desuso en forma cerrada; estabilidad con umbral y tiempo mínimo salvo los cambios forzados; cifras del requisito 1; marca `oficio_previo` en `data/` con reparto uniforme; ver a los padres como requisito de ciclo de vida; y el bucle del maestro, intencionado (caso 20).
+
 1. **[PREGUNTA] (aplazada a `colonos/ciclo-de-vida`)** Contrato con ciclo de vida: la edad que se lee en cualquier momento, la edad congelada al morir, el nacimiento con dos padres y si puede darse un solo padre (caso 13; propuesta: el que falta cuenta como `media_poblacion` con ganancia 0).
-2. **[PREGUNTA] (aplazada a `colonos/trabajo`)** Contrato con trabajo: las horas por colono y día sumadas por (categoría, principal, secundario), los atributos de cada puesto y su categoría, la validación de que son practicables (caso 5) y los requisitos 1 a 3, 5 y 6 de «Requisitos para otros sistemas».
-3. **[PREGUNTA] (aplazada a `colonos/trabajo` y `colonos/ciclo-de-vida`)** Orden del paso diario de este sistema en la fase 3 de tiempo respecto a ciclo de vida (nacimientos y muertes) y a trabajo. Propuesta: después de que trabajo cierre las horas del día y antes de los nacimientos y las muertes, para que un recién nacido herede las ganancias de sus padres con el día ya aplicado y un colono que muere ese día conserve lo que aprendió en sus horas.
+2. **[PREGUNTA] (aplazada a `colonos/trabajo`)** Contrato con trabajo: las horas por colono y día sumadas por (categoría, principal, secundario), los atributos de cada puesto y su categoría, la validación de que son practicables (caso 5), los requisitos 1 a 3, 5 y 6 de «Requisitos para otros sistemas» (el 1 y el 2 ya con cifras y condiciones; decisiones del usuario, 2026-11-26, tras la segunda revisión) y el 10 (horas de hoy por categoría, para la vista).
+3. **[PREGUNTA] (aplazada a `colonos/trabajo` y `colonos/ciclo-de-vida`)** Orden del paso diario de este sistema en la fase 3 de tiempo respecto a ciclo de vida (nacimientos y muertes) y a trabajo. Propuesta: después de que trabajo cierre las horas del día y antes de los nacimientos y las muertes, para que un recién nacido herede las ganancias de sus padres con el día ya aplicado y un colono que muere ese día conserve lo que aprendió en sus horas. Subcasos anotados en la segunda revisión, **sin decidir** (regla 12):
+   - quién escribe los innatos del recién nacido dentro de la fase 3: este sistema con F3, o ciclo de vida al registrar el nacimiento;
+   - las horas de un colono que muere antes del cierre del día: si se aplican en su último paso diario o se descartan;
+   - cuándo pone trabajo a cero las horas del día y en qué orden va su asignación respecto a este paso diario.
 4. **[PREGUNTA] (para `colonos/trabajo`; decisión del usuario de dejarla abierta, 2026-11-26)** Aprendices: cómo entran los jóvenes en un oficio en el que ya hay alguien mejor. Propuesta: una política por zona o edificio (por ejemplo, una fracción de plazas para jóvenes, o puntuar el potencial con el factor de edad de F2), nunca una orden por colono (corolario del pilar 2).
 5. **Resuelta (usuario, 2026-11-26).** El dueño del desplazamiento de colonos, que lee la Velocidad efectiva para el tiempo de viaje y el andar visible (requisito 7), es un subsistema nuevo: `colonos/transporte`.
 6. **[PREGUNTA] (para `interfaz/capas-de-informacion`, dueña del panel y de la lista de colonos por decisión del usuario, 2026-11-26)** ¿Una vista agregada por oficio (colonos por tramo de nivel y edad del mejor de cada categoría) para leer el relevo sin mirar colono por colono? ¿Se pueden consultar los fallecidos en la lista, con su oficio y su habilidad, para unir la muerte de un maestro con lo que pierde la colonia?

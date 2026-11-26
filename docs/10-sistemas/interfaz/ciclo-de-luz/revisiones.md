@@ -79,3 +79,15 @@ Huellas (git hash-object; especificación y pruebas, antes → después de las c
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la segunda revisión)
+Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en las siete decisiones; las preguntas 9 a 15 quedan resueltas. El estado no cambia.
+- **1(a) Día cubierto** (pregunta 9; la misma decisión que la 3(a) de `mundo/clima`): regla 14 nueva. La luz directa pasa a ambiente, sin sombras ni bajar la luz total; respeta `luz_minima_noche`, el filtro y los destellos; también con la luz fija; sin relámpagos visuales. Regla 3, regla 13, caso 20, requisitos visuales, Interacción, Dependencias (clima, débil), Referencias cruzadas, cabecera y Pendiente de arquitectura.
+- **2(a) Qué es L** (pregunta 10): L es la intensidad de las fuentes; la captura decide (Definiciones).
+- **3(a) Tránsito de vuelta de madrugada** (pregunta 11): aceptado y documentado (regla 7, caso 19 nuevo).
+- **4(a) El agua nunca tapa ninguna marca** (pregunta 12): regla 10, Interacción, Dependencias y Referencias cruzadas. Propagado a `interfaz/avisos` en esta misma sesión.
+- **5(a) Requisito de aspecto** (pregunta 13): regla 10 y requisitos visuales; el cómo, en Pendiente de arquitectura; CA-42b compara el interior de la máscara sin bordes.
+- **6(a) Rangos y tirones** (pregunta 14): validación de las elevaciones mínimas frente a la máxima; Δt acotado con `delta_fotograma_max_s` (nuevo, 0,1 s provisional, rango 0,02–0,25) en F2 y F3; caso 12.
+- **7(a) Interfaz** (pregunta 15): si el menú pausa, de opciones-y-mods, con la ayuda que anticipa el tránsito (caso 18); mensaje al cargar de opciones-y-mods con frase llana (regla 9); la ayuda dice que los colonos siguen el reloj; «un momento» todo el enfriamiento; luminancia de los tonos ± 0,1 % (regla 2, validación).
+- **Pruebas:** se ajustan CA-42b, CA-55, CA-60, CA-68, CA-70, CA-73 y CA-74; nuevos CA-80 (reparto con día cubierto), CA-81 (captura del día cubierto) y CA-82 (caso 19).
+- **Pregunta nueva 16:** cómo cambia el reparto al empezar o acabar un día cubierto con el sol sobre el horizonte (de golpe a las 00:00 o con la fracción de luz directa filtrada). No se decide aquí.
