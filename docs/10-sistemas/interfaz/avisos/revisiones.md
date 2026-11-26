@@ -158,3 +158,22 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la segunda revisión)
+Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en las catorce decisiones, con todos los desempates de la decisión 4 tal como los proponía el informe, y pidió que esta sesión aplicara también los pendientes menores (14a). El estado no cambia.
+- **1(a) Fusión:** sobrevive el aviso vivo más grave; si empatan, el de menor identificador; los Cerrados solo aportan sitios y marca (regla 13, Estados, casos límite). CA-69.
+- **2(a) Herencia:** el aviso conserva su identificador y su clave pasa a ser la de la isla; el tramo queda libre (regla 14, Estados, casos límite). CA-70.
+- **3(a) Embalse:** vuelve a entrar sin la marca y solo con los sitios que siguen Inundados (regla 13, casos límite). CA-66n y CA-68 ajustados.
+- **4 Desempates:** dos tramos (regla 6; CA-71); inundaciones nuevas por menor índice de sitio (regla 13; CA-72); crítico ordenado como informativo que vuelve (regla 2, Estados; CA-73); dos islas en espera (regla 13; CA-74); isla heredada sin agua con F3 (regla 14; CA-75); corte e inundación críticos del mismo camino en pasos distintos del mismo día, dos pausas, y se dice así (regla 6; CA-76).
+- **5(a) «Cubrir» un colono:** se mantiene la decisión 14, con la nota de que es raro (regla 13). CA-89.
+- **6(a) «Nadie llega»:** marca no crítica, con oclusión del terreno, la vegetación y los edificios; se ve de noche (regla 16, requisitos visuales). CA-56.
+- **Propagación de ciclo de luz 4(a):** el agua nunca tapa ninguna marca; se quita «sí queda tapada» de los requisitos visuales (Interacción, Dependencias, Referencias cruzadas). CA-52b.
+- **7(a) Tab:** recorre avisos, también dentro de los grupos; la posición cuenta avisos (reglas 11 y 17, casos límite). CA-41 a CA-43a ajustados; CA-77 y CA-85.
+- **8(a) Panel con foco:** al tomar el foco, la última visitada o la primera; Intro y Supr nunca pasan a otros controles (regla 17, Acciones con nombre). CA-78.
+- **9(a) Anuncio:** uno solo agrupado, con `destaque_critico_s` (nuevo, 6 s provisional) (requisitos de interfaz, Parámetros). CA-61 reescrito.
+- **10(a) Historial:** del más reciente al más antiguo, con «devolver a la lista» (reglas 18 y 20, Estados de la entrada). CA-79.
+- **11(a) Marca detrás de una loma:** la parte tapada, con otro trazo (requisitos visuales). CA-52b y CA-90.
+- **12(a) Sucesos:** se ordenan como activos mientras están en la lista (regla 11). CA-80.
+- **13(a) Registro de la estación:** se guarda; formato y tope, ADR y spike R-04 (regla 20, Pendiente de arquitectura). CA-88.
+- **14(a) Pendientes menores:** estados vacíos de la lista y el historial (CA-81); «legible» con `texto_min_px` (nuevo, lo fija el ux-designer) y contraste 4,5:1 (CA-86); «crítico» en el crítico ordenado como informativo (CA-87); avisos de la pausa junto a los controles, todos sus causantes (CA-84); descartar resueltos (CA-82); filtro del historial (CA-83); escalada que reinicia Tab (CA-42a); vía de las visitas repetidas (CA-09, CA-34, CA-37); CA-04 deja de repetir a CA-03; el registro de tramos avisados es de caminos (Pendiente de arquitectura). No se aplica «el agua de tormenta en una hondonada no da aviso» (casos límite): con hidrología, ese agua puede ser Inundado y dar un aviso informativo; queda para la tercera revisión.
+- **Pregunta nueva 23:** embalse con aviso ya crítico que en la estación nueva vuelve a cubrir algo de la colonia: escalada con anuncio y entrega, o solo vuelta a ordenarse como crítico. No se decide aquí.
