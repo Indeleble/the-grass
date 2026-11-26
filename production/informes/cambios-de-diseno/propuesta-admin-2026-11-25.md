@@ -3,6 +3,11 @@
 > **Nota de la sesión principal (antes de aplicar).** Esta propuesta la preparó la sesión admin-prop sobre `main` en `bc32ced`, antes de integrar caminos-reg (`187043b`). caminos-reg retiró `altura_pasarela_min_m` y `altura_pasarela_max_m` y puso en su lugar `altura_pilar_max_m` (8 m, altura máxima de cualquier pilar; altura elegida por extremo de 0 a 8 m), y formuló el caso simétrico de un camino nuevo bajo una pasarela. Al aplicar, hay que sustituir en A1, A27, A29, A31, B3, B9, CA-88 y C7 el rango `altura_pasarela_min_m`–`altura_pasarela_max_m` por `altura_pilar_max_m`, y contrastar cada cambio con el texto vigente de `logistica/caminos`. La sección «Coherencia revisada» describe caminos tal como estaba en `bc32ced`: buena parte de lo que dice que «tiene que cambiar» ya cambió en caminos-reg. Las preguntas P-H2 y P-H3 coinciden con las de caminos-reg; P-H1 queda resuelta por `altura_pilar_max_m` por extremo.
 >
 > **Respuestas del usuario (2026-11-25):** acepta todas las opciones recomendadas de las preguntas P-H2 a P-T7. Al aplicar, cada `[P-xx]` se resuelve con su opción (a) y no pasa a «Preguntas abiertas».
+>
+> **Correcciones tras la duodécima revisión de caminos (decisiones del usuario, 2026-11-26), que hay que aplicar al usar esta propuesta:**
+> - **CA-45f (B1, herramientas):** los pilares siguen la regla 9 de caminos: siempre un pilar a cada lado del camino que pasa por debajo, y el vano sobre el camino no pasa de `separacion_pilares_m`. Reescribir el caso «con el eje en x = 4,5, pilares a 0, 3, 6 y 9 m y sin ajuste» en ese sentido.
+> - **Acopio vacío (C2 y C13, terraformación; CA-94f):** sus celdas son transitables en cuanto se vacía, no «al retirarlo». Y un acopio corta el paso en cualquier sitio, no solo sobre un camino: «esas celdas del camino» pasa a «sus celdas».
+> - **Terraformación, regla 3 (l. 152 del documento):** quitar la referencia a la hondonada de caminos, que ya no existe.
 
 **Origen.** Decisiones del usuario del 2026-11-25 sobre las reglas que no son física: «la única limitación es la física». Siguen vigentes los principios ya cerrados: los avisos dicen el estado y no la predicción, las marcas son solo de la obra, el agua no es una entidad y se valida la física, no el agua del momento.
 

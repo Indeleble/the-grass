@@ -511,3 +511,9 @@ Huellas (git hash-object):
 - docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones y aprobación del usuario — 2026-11-26 (tras la duodécima revisión)
+- **Acopio vacío** (decisión 1 de la duodécima): opción (a). Sus celdas son transitables en cuanto se vacía; sin montón no hay obstáculo. Es lo que ya dice la especificación; la propuesta admin de terraformación (CA-94f) se alinea.
+- **Isla creada por un acopio** (decisión 2): opción (a). La causa es la obra que lo coloca o lo llena, y el aviso lleva la vista al acopio. Pendiente de reflejar donde haga falta en una próxima edición, por `/propagate-design-change`.
+- **Pilares bajo una pasarela** (decisión 3): opción (a). Se mantiene la regla 9 (un pilar a cada lado del camino de debajo); se corrige CA-45f de la propuesta admin de herramientas.
+- **Aprobación:** con la duodécima revisión en «lista para aprobar», el usuario aprueba la especificación (estado: aprobado). Siguen aplazadas las preguntas de campos de cultivo y de límites de las uniones. Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

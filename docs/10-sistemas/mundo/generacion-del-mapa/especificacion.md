@@ -1,8 +1,8 @@
 ---
 titulo: Generación del mapa
 sistema: mundo/generacion-del-mapa
-estado: borrador
-fecha: 2026-11-25
+estado: aprobado
+fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md

@@ -339,3 +339,7 @@ Huellas (git hash-object):
 - docs/10-sistemas/logistica/caminos/especificacion.md (leída: reglas 6 y 9, casos límite, Dependencias, Parámetros, Referencias cruzadas y Preguntas abiertas): e3ae0688071d56b69848c11e5cc091a64ad5439c
 - docs/10-sistemas/partida/tiempo/especificacion.md (aprobada; sin cambios): bde5633c452f12fc73c5f3441a1c16987a1375b7
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisión y aprobación del usuario — 2026-11-26 (tras generacion-v3)
+- **Paredes de una rambla estrecha y honda** (recomendación de generacion-v3): opción (a). Se deja así: es física, y el remate las convierte en roca. Se reabre si las capturas muestran ramblas de roca.
+- **Aprobación:** con la revisión generacion-v3 en «lista para aprobar», el usuario aprueba la especificación (estado: aprobado). Siguen abiertos sin bloquear: la forma de la curva del inicio (ADR del spike R-01), el escalón de las terrazas entre meandros (medir con SimCli), la madera de arranque frente a la economía y el volumen de los afloramientos (aplazado a `produccion/recoleccion`). Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
