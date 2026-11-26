@@ -7,7 +7,7 @@ Catálogo único de recursos, ítems y materiales del juego (materias primas, pr
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-26 | 0 |
+| [Especificación](especificacion.md) | aprobado | 2026-11-26 | 0 |
 | [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
 | [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->
