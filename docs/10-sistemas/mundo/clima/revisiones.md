@@ -89,3 +89,10 @@ Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en 
   - La consulta es la sección de clima de «consultar un sitio» de herramientas de trazado, regla 16, que ya la recoge; herramientas pasa a figurar en Dependientes como «Sí».
   - «Agua visible» = estado Con agua o Inundado de hidrología del día: ya estaba en la regla 11.
   - Viento de la consulta: el de a ras de suelo, porque la regla 13 lo asigna a la presentación. Si con molinos debe enseñar también el de la altura de un rotor queda como **pregunta 7**.
+
+## Cierre de pendientes — 2026-11-26
+Sesión principal, modo admin, sin ventana. El usuario eligió la opción recomendada. El estado no cambia.
+- **Pregunta 6 cerrada:** la dirección dominante se interpola por el arco más corto; con direcciones exactamente opuestas, en sentido horario (grados crecientes), determinista. Fórmula escrita junto a F3 (Δ llevado a (−180, 180]). CA-54 prueba las transiciones de la propuesta (6,0 y 186,0 el día 1 del verano y del invierno) y el arco corto entre 350 y 10.
+- **Pregunta 7 cerrada (aplazada):** la decide `energia/mecanica` (Alpha); la consulta del MVP solo enseña el viento a ras de suelo (Requisitos de interfaz).
+- **Validación confirmada:** `hora_muestra_minima` < `hora_muestra_maxima`, estricta; CA-69 añade el caso de las dos horas iguales.
+- Preguntas abiertas en la especificación: 0.
