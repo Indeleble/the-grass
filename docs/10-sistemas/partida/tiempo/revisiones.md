@@ -613,3 +613,8 @@ Sesión principal en modo admin, con las decisiones de `mundo/clima` (borrador, 
 - Regla 12, fase 5: clima cambia en cada paso que cierra el día, no solo con la estación y el año: estación y año nuevos, sorteos de tipo de año y tormentas, tiempo regional del día nuevo y foto del microclima, en el orden de su regla 15. No tiene procesos por paso. Las fases 1 a 4 ven el clima del día que se cierra; la fase 6, el nuevo.
 - Interacción y tabla de dependientes: clima usa fecha, estación, año, cambio de día y `dias_por_estacion` (no `factor_calendario`: ninguna fórmula de clima se escala); ya tiene especificación (borrador). Referencias cruzadas y `relacionados` lo añaden.
 - pruebas.md: nuevo CA-23i (clima cambia solo en la fase 5 del paso que cierra el día, también un día sin cambio de estación, y nunca como proceso por paso); la nota de dobles dice que clima está en borrador.
+
+## Cambios en modo admin — 2026-11-26 (propagación de ciclo-de-luz)
+Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrador completo, 2026-11-26, sesión luz-ds; su sección Dependencias y sus requisitos de interfaz). Sin /design-review; el estado no cambia. Ninguna regla cambia.
+- Dependientes: la fila de `interfaz/ciclo-de-luz` deja de decir «Sin especificación»; está especificada (borrador) y cumple el contrato de requisitos visuales.
+- Acciones pendientes: la de la séptima revisión («redactarla con `/design-system` y resolver sus preguntas 2 a 8») y la de la novena («valorar un indicador de fase del día a 50x») quedan resueltas. El indicador queda como mejora de interfaz (ciclo de luz, «Sin indicador propio en pantalla»). Sin cambios en pruebas.md.

@@ -365,7 +365,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 | interfaz/camara-y-controles | Débil | Acciones de pausa y velocidades (Espacio, 1, 2, 3) | Sí |
 | interfaz/herramientas-de-trazado | Débil | Estado efectivo de pausa (trazar en pausa) | Sí |
 | partida/guardado | Fuerte | Fecha, hora, estado y calendario de la partida; cola de órdenes y comandos pendientes | Sin especificación. Decide si se puede guardar en Detenido |
-| interfaz/ciclo-de-luz | Fuerte | Hora, estación y estado efectivo (luz del día, sol, luz fija) | Sin especificación: material trasladado desde tiempo en la séptima revisión |
+| interfaz/ciclo-de-luz | Fuerte | Hora, estación y estado efectivo (luz del día, sol, luz fija) | Especificada (borrador, 2026-11-26): recoge el material trasladado desde tiempo en la séptima revisión y cumple el contrato de requisitos visuales |
 | Presentación (paisaje estacional, reloj en pantalla) | Fuerte | Hora, estación, estado efectivo y pedido, velocidad efectiva, elegida y real | — |
 
 ## Parámetros (van a data/)
@@ -516,7 +516,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
   - Verificación: CA-18d, CA-18g y CA-43d(e8)-(e12) de tiempo.
 - Novena revisión (2026-11-25):
   - `logistica/caminos` y `colonos` (sin especificación): declarar quién escribe la posición de un colono al rescatarlo, porque cada proceso de las fases 2 y 3 escribe solo su estado (regla 12).
-  - `interfaz/ciclo-de-luz` (contrato de luz fija, su L45): a 50x la hora exacta se lee en pausa; valorar un indicador de fase del día a 50x.
+  - **Resuelto el 2026-11-26** en `interfaz/ciclo-de-luz` (borrador; requisitos de interfaz, «Sin indicador propio en pantalla»): a 50x la hora exacta se lee en pausa, y el indicador de fase del día a 50x queda como mejora de interfaz.
   - `interfaz/avisos` (sin especificación): vida y historial del aviso informativo de orden rechazada.
   - Aplicado en `agua/hidrologia`, `logistica/caminos` e `interfaz/herramientas-de-trazado` (informe `impacto-2026-11-25-partida-tiempo-revision-9.md`).
 - Octava revisión (2026-11-25), propagada el mismo día (informe `impacto-2026-11-25-partida-tiempo-revision-8.md`):
@@ -531,7 +531,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
   - Aplicado en `logistica/caminos` y `agua/hidrologia`: sus procesos diarios son pasos internos de la fase 3, primero hidrología y después caminos.
   - Aplicado en `mapa-de-sistemas.md`: fila 48, `interfaz/ciclo-de-luz`.
   - En `agua/hidrologia`, el significado de `factor_pico_crecida` quedó cerrado (decisión W1, 2026-11-25) y CA-05b sigue su F1; de su pregunta 2 solo queda el valor del pico, que da el spike R-04.
-  - Sigue abierto en `interfaz/ciclo-de-luz`: redactarla con `/design-system` y resolver sus preguntas 2 a 8.
+  - **Resuelto el 2026-11-26** en `interfaz/ciclo-de-luz`: redactada con `/design-system` (borrador completo, sesión luz-ds), con sus preguntas 1 a 8 cerradas por el usuario.
 - Aplicado en modo admin el 2026-11-24 en `interfaz/camara-y-controles` (aprobada): Espacio alterna pausar y reanudar, las teclas actúan al pulsarse y respetan la guarda, y las teclas de velocidad ya no son provisionales (informe `impacto-2026-11-24-camara-y-controles-tiempo.md`).
 - En `interfaz/herramientas-de-trazado` ya se llaman "en cola" las órdenes confirmadas en pausa, y se pueden retirar hasta reanudar (su regla 8; su pregunta 2 se cerró el 2026-11-24).
 - En hidrología siguen abiertas solo sus preguntas 2 (valor del pico de crecida), 4 (piso absoluto del invariante), 5 (lectura del hilo de agua a distancia) y 6 (clase de la lámina permanente y evaporación libre); las demás están cerradas (comprobado el 2026-11-26). La 2 y la 4 van al spike R-04.
