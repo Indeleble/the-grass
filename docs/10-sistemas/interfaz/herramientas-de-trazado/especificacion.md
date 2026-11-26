@@ -12,6 +12,7 @@ relacionados:
   - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/revisiones.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
+  - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
 ---
 
 # Herramientas de trazado
@@ -22,7 +23,7 @@ Esta especificación tiene dos partes (mapa de sistemas): la **base** (orden 5: 
 
 Las dos herramientas de la base con las que el jugador dibuja caminos y cambios de terreno. Se dibuja un plano sobre el valle, con vista previa en vivo de pendientes, ajustes, cortes y rellenos, pasarelas, uniones, coste y problemas, y solo pasa a obra al confirmarlo. Es fluida por defecto y precisa cuando se pide. Esta especificación define la interacción y la respuesta al jugador; las reglas de construcción son de caminos y terraformación.
 
-> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP (base; extensión en el orden 25)` · Depende de: `logistica/caminos, mundo/terraformacion, interfaz/camara-y-controles, agua/hidrologia, construccion/obras (modo de validación)` · Pilares: `Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP (base; extensión en el orden 25)` · Depende de: `logistica/caminos, mundo/terraformacion, interfaz/camara-y-controles, agua/hidrologia, produccion/recursos-y-materiales (débil), construccion/obras (modo de validación)` · Pilares: `Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
 ## Origen en la descripción
 
@@ -170,7 +171,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - **Revalidación** (revisión del 2026-11-22, tercera). Al pulsar confirmar se toma una instantánea del estado y el plano se valida contra ella (estado Confirmando, con el botón diciendo "comprobando…"). Se compara con lo último que el jugador tenía a la vista: la clase y el código de motivo de cada parte y el coste necesario (trabajo y material). Los números dentro de un motivo ("tierra que falta: 3 m³") no cuentan, para que el agua que sube y baja o las existencias que cambian no impidan confirmar. Tampoco cuentan los avisos que dependen del agua o de las existencias del momento, que se muestran como notas: "tramo de encargo bajo el agua", "el agua entrará con la apertura", "tierra que falta", material insuficiente e "intransitable ahora" (revisión de terraformación, 2026-11-23, segunda; revisión del 2026-11-23, completa; elección del usuario, 2026-11-23; avisos predictivos retirados por el criterio del usuario, 2026-11-25). Solo cuentan los motivos estructurales: lo no construible, lo ajustado y los demás avisos. Si algo de eso es distinto, o si la vista estaba "calculando" al pulsar, no se envía: la vista se actualiza, va a la primera diferencia y la marca, y el mensaje sigue visible hasta que el jugador confirma de nuevo o cambia el plano. Las existencias (lo que hay en la colonia) se actualizan sin impedir la confirmación.
    - Confirmar envía un comando a la simulación con las elecciones literales del jugador (geometría, alturas, tipo de cada tramo y altura de cada extremo de pasarela), en metros y con identificadores. La herramienta nunca cambia el estado directamente.
 5. **Resumen del plano.** Mientras se dibuja, un resumen fijo muestra:
-   - el coste: trabajo, y cada material con lo que necesita y lo que hay, sin lo que guardan los acopios con agua, que no se puede reservar (`mundo/terraformacion`, regla 5) ("madera: necesita 2,0 m³, hay 0,5 m³");
+   - el coste: trabajo, y cada material con lo que necesita y lo que hay, sin lo que guardan los acopios con agua, que no se puede reservar (`mundo/terraformacion`, regla 5): «lo que hay» es lo reservable de las existencias de la colonia (`produccion/recursos-y-materiales`, regla 7 y F3) ("madera: necesita 2,0 m³, hay 0,5 m³");
    - el balance de tierra por sustrato y la piedra producida;
    - las plantas que se retirarán y los acopios que la obra vaciará, con lo que guardan y adónde irá (`mundo/terraformacion`, regla 5);
    - el número de problemas y de avisos.
@@ -495,6 +496,7 @@ El tablero propuesto queda por encima de los dos extremos, así que cada acceso 
 | interfaz/capas-de-informacion | Débil | Capa de pendiente o de agua mientras se traza | Sin capa: la herramienta muestra solo su propia vista previa |
 | interfaz/avisos | Débil | Avisos de Cortado, de camino partido y de tramo o encargo bloqueado (los emiten caminos y terraformación); aviso agrupado de órdenes rechazadas al aplicarse (lo emite `partida/tiempo`); marcas de isla, "atrapado" y destino inalcanzable | — |
 | partida/tiempo (aprobada) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar; órdenes en cola, retirar y rechazo al aplicarse (regla 8) | — |
+| produccion/recursos-y-materiales (borrador) | Débil | Existencias de la colonia por recurso y variante, y lo reservable (su regla 7 y F3), para el resumen del plano (regla 5); IDs y unidades de los materiales (su regla 12) (propagación del 2026-11-26) | — |
 
 **Dependen de herramientas de trazado:**
 - la extensión (orden 25): `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios`;
@@ -603,6 +605,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 | mundo/terraformacion | Reglas 1, 2, 7–12; F1–F5; casos límite (solape, acopios, muro con talud, encargo sin cambios); `altura_muro_max_m`, `angulo_talud_max_grados`; el río como orografía (regla 11); requisitos de interfaz | Reglas 3, 5 y 17–26; F1 |
 | agua/hidrologia | Profundidad del agua y cota de su superficie; `profundidad_visible_min_m` | Reglas 3 y 13; F2; casos límite |
 | interfaz/camara-y-controles | Reglas 10 (punto bajo el cursor, proyección), 14 (selección con herramienta activa), 15–19 (contextos, niveles, condiciones, "volver", asignación, sin reasignación, alternativas); `umbral_arrastre_px` | Reglas 1, 2, 9, 11, 12 y 26; casos límite; requisitos de interfaz |
+| produccion/recursos-y-materiales (borrador) | Existencias y lo reservable (regla 7, F3); IDs y unidades (reglas 3 y 12) | Regla 5 |
 | construccion/obras (sin especificación) | Si un plano ha empezado; rechazo de una cancelación | Reglas 6 y 8 |
 
 ## Pendiente de arquitectura (→ ADR)

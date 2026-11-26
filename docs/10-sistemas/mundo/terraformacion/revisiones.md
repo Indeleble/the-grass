@@ -2,7 +2,7 @@
 titulo: Revisiones — Terraformación
 sistema: mundo/terraformacion
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/mundo/terraformacion/especificacion.md
   - docs/10-sistemas/mundo/terraformacion/pruebas.md
@@ -382,3 +382,10 @@ Sesión principal en modo admin. Aplica `production/informes/cambios-de-diseno/p
 - `pruebas.md`: reescritos CA-48, CA-86b, CA-65g, CA-87a y CA-87b; ajustados CA-35, CA-41, CA-72 y CA-78; nuevos CA-94a a CA-94h (CA-94f con el acopio vacío transitable y el acopio fuera de un camino; CA-94h, cierre sobre un acopio).
 Pendiente fuera de este documento: `data/` y el registro TR, si existen: añadir `horas_demoler_muro_m2`. Caminos (decisión del 2026-11-26) pide reflejar que la causa de una isla creada por un acopio es la obra que lo coloca o lo llena.
 - Sin vados (decisión del usuario, 2026-11-26): la regla 11 («Sin marcas en el terreno») y la regla 14 ya no nombran el vado.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-y-materiales)
+Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-materiales` (borrador, 2026-11-26; su sección Dependencias). Sin /design-review; el estado no cambia.
+- Referencia rápida y Dependencias: `produccion/recursos-y-materiales` deja de ser provisional (sigue provisional `logistica/transporte`). Fila de Dependencias, Interacción y Referencias cruzadas con IDs `tierra`, `piedra`, `madera` y `lena`, existencias y reservas (F3) y montones sueltos; `relacionados` lo añade.
+- Regla 13: la planta retirada da madera y leña (dos recursos, cantidades de la lista de especies), que van a un almacenamiento con sitio o quedan como montón suelto en su celda. Nueva viñeta: la obra traslada los montones sueltos de su huella antes de cambiar la celda (a un almacenamiento o a la celda libre más cercana fuera de la huella); un montón no hace el encargo no construible ni corta el paso, y con agua encima no se mueve, así que la celda espera. Regla 3, punto 1, lo incluye en el orden mínimo.
+- Dependencias, `ecologia/vegetacion`: el contrato provisional pasa a madera y leña por planta en la lista de especies.
+- pruebas.md: CA-24 con madera y leña en m³ y un almacenamiento; nuevos CA-24b (montón suelto sin almacenamiento), CA-24c (traslado antes del cambio) y CA-24d (montón con agua); CA-05c cuenta la madera y la leña de las plantas.

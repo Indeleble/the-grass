@@ -2,7 +2,7 @@
 titulo: Revisiones — Caminos
 sistema: logistica/caminos
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/logistica/caminos/especificacion.md
   - docs/10-sistemas/logistica/caminos/pruebas.md
@@ -529,3 +529,9 @@ Pendiente fuera de este documento: `mundo/generacion-del-mapa`, `interfaz/herram
 Sesión principal en modo admin, con las decisiones del usuario de la revisión avisos-rev (`interfaz/avisos/revisiones.md`). Sin /design-review.
 - Regla 16: el aviso de «tramo cortado por el agua» vale también para un tramo de camino con algún sitio intransitable por el agua, con la señal de Cortado sobre el tramo; un tramo ya avisado en la estación se vuelve a avisar, como crítico, la primera vez en esa estación que su corte aísla colonos (una sola vez). CA-80b.
 - Regla 8: una pasarela Cortada en el borde de una isla cuenta como intransitable por el agua (isla del agua; también como causa). La isla que sigue tras reabrirse un tramo es la misma: caminos publica que hereda el aviso, sin aviso nuevo; contorno e iconos solo si ya no le queda tramo cortado. CA-53t3 y CA-53t4.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-y-materiales)
+Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-materiales` (borrador, 2026-11-26; su sección Dependencias). Sin /design-review; el estado no cambia.
+- Referencia rápida y Dependencias: `produccion/recursos-y-materiales` deja de ser provisional; Interacción, Dependencias y Referencias cruzadas con el ID `madera`, las existencias (F3) y los montones sueltos; `relacionados` lo añade.
+- Regla 8: nueva viñeta «Montón suelto»: no es un acopio, no corta el paso y el camino no cambia. Comprobado que no choca con el acopio, que sí lo corta: son objetos distintos (un acopio es un almacenamiento de terraformación; un montón suelto, lo que no tiene sitio en ninguno).
+- pruebas.md: nuevo CA-83c (un montón suelto no corta el paso ni recalcula las zonas).

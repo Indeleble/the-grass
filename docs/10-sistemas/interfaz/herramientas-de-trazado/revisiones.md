@@ -2,7 +2,7 @@
 titulo: Revisiones — Herramientas de trazado
 sistema: interfaz/herramientas-de-trazado
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md
@@ -364,3 +364,7 @@ Pendiente fuera de este documento: `interfaz/camara-y-controles` (subherramienta
 
 ## Cambios en modo admin — 2026-11-26 (sin vados)
 Decisión del usuario (2026-11-26, tomada en la revisión de diseño de `interfaz/avisos` y confirmada en esta sesión): el vado deja de existir. Se quita la subherramienta Vado que la entrada anterior había añadido por error. La regla 13 pasa a llamarse «Pasarelas»: un camino que cruza un cauce sin pasarela es un camino normal, que se cruza a pie mientras el agua es poca (`logistica/caminos`, reglas 8 y 9). Se quitan las demás menciones del vado (reglas 2, 2c, 3, 10, 11, 15, 16, 22, estados, casos límite, dependencias, requisitos visuales). `pruebas.md`: CA-07b, CA-44, CA-44b, CA-45, CA-45g, CA-45h, CA-47, CA-47c, CA-45f, CA-48, CA-48k, CA-55, CA-78g, CA-89 y CU-09 ajustados; CA-45b y CA-48e retirados.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-y-materiales)
+Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-materiales` (borrador, 2026-11-26; su sección Dependencias). Sin /design-review; el estado no cambia.
+- Referencia rápida, Dependencias y Referencias cruzadas: añade `produccion/recursos-y-materiales` (débil): existencias por recurso y variante y lo reservable (su regla 7 y F3) para el resumen del plano. Regla 5 lo cita: «lo que hay» es lo reservable. El resumen y su aviso de «falta» no cambian. `relacionados` lo añade. Sin cambios en pruebas.md.

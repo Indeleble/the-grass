@@ -12,6 +12,7 @@ relacionados:
   - docs/10-sistemas/mundo/terraformacion/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
+  - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
 ---
 
 # Caminos
@@ -20,7 +21,7 @@ relacionados:
 
 La red de caminos y el efecto del terreno en el desplazamiento. Los senderos nacen solos del desgaste por uso. Los caminos de tierra los traza el jugador con una herramienta versátil (recta, libre o en curva; siguiendo el terreno o con rasante fija) y los construyen los colonos, con la terraformación que haga falta. Los cauces se cruzan como decida el jugador (pasarela, terraplén o un camino que sigue el terreno), y los caminos infiltran menos agua.
 
-> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (bloque fundacional)` · Depende de: `mundo/generacion-del-mapa, mundo/terraformacion, agua/hidrologia, construccion/obras (modo de validación), ecologia/vegetacion (provisional), produccion/recursos-y-materiales (provisional)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
+> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (bloque fundacional)` · Depende de: `mundo/generacion-del-mapa, mundo/terraformacion, agua/hidrologia, construccion/obras (modo de validación), ecologia/vegetacion (provisional), produccion/recursos-y-materiales` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
 ## Origen en la descripción
 
@@ -131,6 +132,7 @@ Momento de referencia: el jugador sustituye el sendero que serpentea por la lade
    - **Pendiente de un paso** (revisión del 2026-11-23, tercera): se mide con la cota de la superficie por la que se camina, la del camino o el tablero si los hay y la del terreno si no. La exención del límite de pendiente solo vale cuando los dos sitios son del mismo camino construido, o de dos tramos unidos por un nodo.
    - Un paso que cruza un muro terminado o una pared de roca (`mundo/terraformacion`, reglas 7 y 9) no se puede dar, salvo por un camino construido que pase por encima (revisión del 2026-11-23, tercera).
    - **Acopio** (decisión del usuario, 2026-11-25: es consecuencia, no prohibición; confirmada para cualquier sitio el mismo día). Un paso hacia una celda ocupada por un acopio (`mundo/terraformacion`, regla 5), sobre un camino o fuera de él, no se puede dar mientras el acopio esté allí: el montón corta el paso. Un camino bajo un acopio sigue existiendo y no cambia de estado; cuando el acopio se vacía, sus celdas vuelven a recorrerse. Dónde se puede poner un acopio es de `mundo/terraformacion`.
+   - **Montón suelto** (propagación de `produccion/recursos-y-materiales`, 2026-11-26). Un montón suelto (`produccion/recursos-y-materiales`, regla 9) no es un acopio ni un almacenamiento: no corta el paso, ni sobre un camino ni fuera de él, y el camino no cambia (su caso límite «Si un montón está sobre un camino»).
    - Fuera de las pasarelas, un sitio con agua más profunda que `profundidad_vadeable_max_m` no se puede recorrer, y vuelve a poder recorrerse cuando baja a `profundidad_vadeable_max_m` − `histeresis_agua_m` o menos, para que las rutas no oscilen (revisión del 2026-11-23, quinta). En una pasarela manda el estado del tramo (regla 9).
    - Un sitio con camino de tierra, o sobre limo o arcilla, se embarra cuando no puede absorber el agua que le llega (F1). Como un camino infiltra menos, sobre limo o arcilla se embarra antes que el terreno de alrededor (pilar 1; B: logistics, "barro en lluvia"). Una pasarela no se embarra.
    - **Cruzar una pasarela** (revisión del 2026-11-23, tercera). Una pasarela solo se entra y se sale por sus dos extremos. Un colono entra al pisar el primer sitio del tramo y sale al pisar el primero de fuera, por cualquiera de los dos extremos; parar dentro no lo saca. Al entrar queda fijado su factor de agua, que conserva hasta salir aunque el tramo pase a Cortado. Para planificar rutas solo cuenta el estado del tramo, nunca el colono. Ningún destino ni parada voluntaria cae dentro de una pasarela.
@@ -274,7 +276,7 @@ Los procesos de "una vez por día de juego" (uso, decaimiento, sendero, barro y 
 | construccion/obras | Avance de los tramos; si un plano ha empezado | Encargos de camino; orden preferido | Obras |
 | colonos, logistica/transporte | Travesías de los colonos (uso) | Factores de desplazamiento por paso; pasos intransitables; rescate | Caminos (los factores) |
 | ecologia/vegetacion | Densidad de vegetación; producto de las plantas retiradas | Plantas retiradas | Vegetación |
-| produccion/recursos-y-materiales | — | Madera de las pasarelas | Recursos |
+| produccion/recursos-y-materiales | ID `madera`; existencias (lo reservable, su F3) | Madera de las pasarelas | Recursos |
 | interfaz/herramientas-de-trazado | El dibujo del jugador | Validación, ajustes, avisos y coste | Interfaz |
 | interfaz/avisos | — | Tramo cortado, camino partido, tramo bloqueado, rescates fallidos, islas, destinos inalcanzables; cada uno con su causa y lo que señala (regla 16) | Avisos (también las marcas de isla, "atrapado" y destino inalcanzable) |
 | Arquitectura (rutas) | — | Red y coste de desplazamiento por paso y sentido | ADR |
@@ -446,7 +448,7 @@ Las fórmulas se definen como:
 | agua/hidrologia (aprobada) | Fuerte | Profundidad y cota del agua; exceso de agua del día (F2). Hidrología no tiene estado «inundado» del tablero de una pasarela: publica solo la cota del agua, y el estado del tablero es el Cortado de caminos (regla 9; decisión W6 del usuario, 2026-11-25). Caminos ya no lee el nivel de crecida ordinaria por celda (F6): solo lo usaba para el aviso de crecida, retirado con el criterio del usuario del 2026-11-25. Hidrología lo sigue necesitando para su contrato con generación (rellano del punto de inicio) | — |
 | construccion/obras | Fuerte | Ejecuta los tramos | Modo de validación: aplica directamente (ciclo 7 del mapa de sistemas) |
 | ecologia/vegetacion | Débil | Densidad de vegetación; plantas retiradas; efecto del sendero sobre las plantas | Provisional: densidad 0, leña por planta en `data/` y sin efecto del sendero |
-| produccion/recursos-y-materiales | Débil | Madera de las pasarelas | Provisional: ID `madera` |
+| produccion/recursos-y-materiales (borrador) | Débil | ID `madera` (m³ de volumen real) y existencias, para la madera de las pasarelas; los montones sueltos no cortan el paso (su regla 9) | — |
 | interfaz/avisos | Fuerte para islas y destinos; débil para el resto | Avisos de tramo cortado, camino partido, tramo bloqueado, rescates fallidos, islas y destinos inalcanzables; marcas de isla, "atrapado" y destino inalcanzable en el mundo | Cortado, partido y bloqueado tienen su señal en el mundo (la del Cortado, el hueco del partido y la marca de obra del bloqueado) y bastan sin aviso. Islas y destinos inalcanzables no tienen señal sin `interfaz/avisos`: no se implementan hasta que tenga especificación (principio transversal; octava revisión) |
 | partida/tiempo (aprobada) | Fuerte | Cambio de día, que dispara el uso, el decaimiento, el sendero, el barro y el reintento diario del rescate como pasos diarios internos, después de hidrología (regla 12 de tiempo, fase 3); el rescate por paso, último proceso de la fase 2 | — |
 
@@ -543,7 +545,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
 | interfaz/herramientas-de-trazado | Plano y estados (reglas 1, 6 y 8), resumen (regla 5), clases (regla 3), trazar y editar (reglas 11 y 15) | Reglas 1, 5, 11 y 12; Requisitos de interfaz |
 | construccion/obras (sin especificación) | Ejecución y orden de los tramos | Regla 6 |
 | ecologia/vegetacion (sin especificación) | Densidad; producto de las plantas retiradas; efecto del sendero | Reglas 6 y 7; F1 |
-| produccion/recursos-y-materiales (sin especificación) | Madera de las pasarelas | Regla 9; F5 |
+| produccion/recursos-y-materiales (borrador) | ID `madera` y unidad (reglas 3 y 12); existencias y reservas (reglas 7 y 8, F3); montones sueltos que no cortan el paso (regla 9) | Reglas 8 y 9; F5 |
 
 ## Pendiente de arquitectura (→ ADR)
 

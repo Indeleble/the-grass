@@ -2,7 +2,7 @@
 titulo: Revisiones — Generación del mapa
 sistema: mundo/generacion-del-mapa
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md
   - docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md
@@ -346,3 +346,7 @@ Huellas (git hash-object):
 
 ## Cambios en modo admin — 2026-11-26 (sin vados)
 Decisión del usuario (2026-11-26, revisión de diseño de `interfaz/avisos`, propagada en modo admin): el vado deja de existir. Las orillas llanas son para los accesos a una pasarela o a un camino que cruza el cauce; el mapa estático del agua no condiciona dónde va una pasarela (reglas 2, 4 y 7, Interacción y Dependencias). Sin cambios en la generación.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-y-materiales)
+Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-materiales` (borrador, 2026-11-26; su sección Dependencias). Sin /design-review; el estado no cambia.
+- Regla 8, Interacción, Dependencias, Parámetros y Referencias cruzadas: la lista de especies (contrato provisional con `ecologia/vegetacion`) lleva madera y leña por planta, en m³ cada una. La leña sigue sin contar para la madera de arranque. `produccion/recursos-y-materiales` pasa a borrador en Dependencias, sin contrato provisional; `relacionados` lo añade. Sin cambios en la generación ni en pruebas.md.

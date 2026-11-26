@@ -12,6 +12,7 @@ relacionados:
   - docs/10-sistemas/logistica/caminos/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
+  - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
 ---
 
 # Terraformación
@@ -20,7 +21,7 @@ relacionados:
 
 Permite al jugador allanar, excavar, elevar y levantar muros (con atajos para terrazas y planos inclinados) mediante encargos que los colonos ejecutan por tramos. Cada tramo terminado cambia el relieve para siempre y el agua lo sigue. La tierra ni se crea ni se pierde: se excava, se acopia y se rellena con su sustrato y su suelo, estrato a estrato. La roca sale como piedra.
 
-> **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP (bloque fundacional, completa)` · Depende de: `mundo/generacion-del-mapa, agua/hidrologia, construccion/obras (modo de validación), produccion/recursos-y-materiales y logistica/transporte (provisional)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal`
+> **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP (bloque fundacional, completa)` · Depende de: `mundo/generacion-del-mapa, agua/hidrologia, construccion/obras (modo de validación), produccion/recursos-y-materiales, logistica/transporte (provisional)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal`
 
 ## Origen en la descripción
 
@@ -66,7 +67,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - El encargo se divide en tramos de `tamano_tramo_m`, que es un múltiplo entero de la celda del terreno. Un tramo sin cambios no se crea. Un tramo con corte y relleno se trata como dos tramos, primero su corte y después su relleno.
    - Cada tramo terminado cambia la altura de una vez. El cambio se aplica en la fase 1 de un paso y el agua de la fase 2 de ese mismo paso, que es el paso hidrológico siguiente, ya lo ve (`agua/hidrologia`, regla 15; `partida/tiempo`, regla 12; ver "Cadencias").
    - Obras decide el orden de los tramos (quién y cuándo), dentro de este orden mínimo:
-     1. Las plantas de un tramo se retiran antes de que cambie (regla 13), y los acopios que pisa su huella se vacían antes con su tramo de vaciado (regla 5).
+     1. Las plantas de un tramo se retiran antes de que cambie (regla 13), los montones sueltos de su huella se trasladan antes (regla 13), y los acopios que pisa su huella se vacían antes con su tramo de vaciado (regla 5).
      2. Un muro va antes que los tramos cuyas celdas tocan su línea (regla 9). Excepción: si un muro de piedra espera piedra y hay un corte de roca pendiente de su mismo encargo, lote o grupo de camino, ese corte va antes que el muro, dé o no toda la piedra que el muro pide (revisión del 2026-11-23, segunda y cuarta; elección del usuario). Esta excepción manda sobre el punto 4: un corte que da piedra a un muro nunca es tramo de conexión, pero si al terminar deja entrar agua cuenta como apertura (punto 4) (revisión del 2026-11-23, tercera y cuarta).
      3. Un tramo de relleno solo empieza con su tierra reservada (regla 4). Mientras el encargo, su lote o su grupo de camino tenga tramos de corte pendientes, obras los ejecuta antes que los de relleno que esperan esa tierra.
      4. **Conexión con el agua** (revisión del 2026-11-23, segunda y tercera; elección del usuario, 2026-11-23).
@@ -205,7 +206,9 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
       - Mientras dura Cerrando, la huella del encargo es la de sus tramos terminados más la de sus cierres.
       - Si el encargo se cancela por una edición de su camino, o porque una obra ajena parte su camino (un tramo en obra o la obra nueva de un tramo En reemplazo, regla 11) y el resto sigue con un encargo nuevo, los bordes que cubre el encargo nuevo no se cierran: lo nuevo los absorbe (`logistica/caminos`, reglas 11 y 12; revisión del 2026-11-25, quinta). Si después se cancela el encargo nuevo, esos bordes se cierran con los suyos, por esta misma regla.
     - Cancelar un encargo de un lote cancela el lote entero: cada encargo se cancela según lo anterior.
-13. **Plantas en la huella (elección del usuario, 2026-11-21).** Las plantas de la huella se retiran antes de que cambie su tramo y dejan el producto que defina `ecologia/vegetacion`, leña o biomasa (pilar 3). Retirarlas cuesta `horas_retirar_planta` por planta (F3). El plano avisa de cuántas hay.
+13. **Plantas en la huella (elección del usuario, 2026-11-21).** Las plantas de la huella se retiran antes de que cambie su tramo. Retirarlas cuesta `horas_retirar_planta` por planta (F3). El plano avisa de cuántas hay.
+    - **Lo que dejan** (pilar 3; propagación de `produccion/recursos-y-materiales`, 2026-11-26). Cada planta retirada da madera y leña, dos recursos distintos, en las cantidades por planta de la lista de especies (`produccion/recursos-y-materiales`, regla 10; cantidades de `ecologia/vegetacion`). Van a un almacenamiento con sitio o, si no hay ninguno, quedan como montón suelto en la celda de la planta (`produccion/recursos-y-materiales`, regla 9).
+    - **Montones sueltos en la huella** (propagación de `produccion/recursos-y-materiales`, 2026-11-26). Antes de que cambie una celda con un montón suelto, la obra lo traslada como trabajo de transporte: primero a un almacenamiento con sitio y, si no hay ninguno, a la celda libre más cercana fuera de la huella, como hace con las plantas. Va antes del cambio de su tramo (regla 3, punto 1). Un montón no hace el encargo no construible ni corta el paso. Mientras tiene agua encima (criterio de lámina de la regla 14) no se recoge ni se mueve (`produccion/recursos-y-materiales`, Casos límite), así que la celda no cambia hasta que se pueda trasladar.
 14. **Agua sobre un tramo** (revisión del 2026-11-23, primera; elección del usuario, 2026-11-23).
     - Un tramo de corte está **bajo agua** cuando alguna de sus celdas con corte pendiente tiene una lámina de al menos `profundidad_visible_min_m` + `histeresis_bajo_agua_m`, y deja de estarlo cuando todas esas celdas bajan de `profundidad_visible_min_m`, estrictamente (`agua/hidrologia`, regla 6). Las celdas del tramo que no se cortan no cuentan: el tramo de conexión (regla 3) que llega hasta el agua no queda bajo agua por el agua de al lado (revisión del 2026-11-23, segunda). Tampoco pasa a Bajo agua, y sale de él, un tramo de corte cuyo encargo, lote o grupo ya tiene la apertura (regla 3, punto 4). La histéresis evita que el estado parpadee. Se lee la lámina de cada celda en cada paso, no el estado diario de hidrología, y cualquier agua cuenta: también una crecida que cubre celdas con corte pendiente.
     - Bajo agua no se excava, ni se vacía un acopio con agua: su tramo de vaciado está Bajo agua mientras el acopio lo esté (regla 5). Rellenar, elevar y levantar muros sí se puede: así se levanta un dique dentro del agua.
@@ -284,7 +287,7 @@ Un encargo Terminado no cambia de estado aunque se cancele su lote. **Lote:** Em
 | construccion/obras | Avance de los tramos (trabajo y colonos); si un encargo ha empezado | Encargos, lotes, tramos y su orden mínimo | Terraformación: qué cambia y el orden mínimo. Obras: quién y cuándo |
 | agua/hidrologia | Lámina de agua por celda (tramos bajo agua) | Cambios de altura | Terraformación: el cambio. Hidrología: la respuesta |
 | mundo/suelo | Propiedades del suelo que viajan con la tierra | Estratos con suelo y su espesor | Suelo |
-| produccion/recursos-y-materiales | Existencias de madera y piedra de la colonia | Tierra y piedra producidas; tierra, madera y piedra consumidas; lo guardado en acopios, que cuenta en las existencias | Recursos (definición) |
+| produccion/recursos-y-materiales | Catálogo (IDs `tierra`, `piedra`, `madera`, `lena` y atributos de la tierra); existencias libres y reservadas de la colonia | Tierra y piedra producidas; madera y leña de las plantas retiradas (regla 13); tierra, madera y piedra consumidas; lo guardado en acopios, que cuenta en las existencias; montones sueltos trasladados fuera de la huella (regla 13) | Recursos: catálogo y existencias. Terraformación: acopios y orden de reservas |
 | logistica/transporte | Tierra, piedra y material entregados; coste de llevarlos | Pedidos entre tramos, acopios y muros | Transporte |
 | ecologia/vegetacion | Producto de las plantas retiradas | Plantas retiradas de la huella | Vegetación |
 | logistica/caminos, construccion/edificios | Dónde hay edificios y caminos | Tramos que borran caminos; acopios, que dejan sus celdas sin poder recorrerse mientras guardan algo, sobre un camino o fuera de él (regla 5); huellas de encargos sin terminar, donde no se coloca un edificio (regla 11); el terreno que deja cada tramo, sin marca de qué obra lo hizo (regla 11); criterio de lámina de bajo agua y marca de obra parada, que caminos usa para su obra (reglas 14 y 15) | Ellos |
@@ -451,10 +454,10 @@ Donde `Δh_borde` = 0 no hay muro.
 | agua/hidrologia (borrador) | Fuerte | Cambios de altura → respuesta; lámina de agua → tramos bajo agua | — |
 | partida/tiempo (aprobada) | Fuerte | Fases del paso y orden total de los comandos (reglas 10 y 12); día de juego (regla 1) | — |
 | construccion/obras | Fuerte | Ejecuta los tramos dentro del orden mínimo | Modo de validación: aplica directamente, en el orden mínimo (ciclo 7 del mapa de sistemas) |
-| produccion/recursos-y-materiales | Fuerte | Tierra, piedra y madera; existencias de la colonia | Provisional: IDs `tierra`, `piedra` y `madera` en `data/`; en validación, las existencias son las que fija el escenario |
+| produccion/recursos-y-materiales (borrador) | Fuerte | IDs `tierra`, `piedra`, `madera` y `lena`; atributos de la tierra; existencias y reservas (su F3); montones sueltos (su regla 9) | — (en validación, las existencias las fija el escenario: su regla 6c) |
 | logistica/transporte | Fuerte | Llevar la tierra, la piedra y el material, con su coste | En validación, se mueven sin transporte ni coste |
 | mundo/suelo | Débil | Propiedades que viajan con la tierra; capa fértil | Hasta que exista, solo viajan el sustrato y la marca "con suelo" |
-| ecologia/vegetacion | Débil | Producto de las plantas retiradas | Provisional: leña por planta en `data/` |
+| ecologia/vegetacion | Débil | Madera y leña por planta retirada | Provisional: madera y leña por planta en la lista de especies de `data/` (`mundo/generacion-del-mapa`) |
 | logistica/caminos, construccion/edificios | Débil | Restricciones de la regla 11 | — |
 | interfaz/avisos | Débil | Avisos de obra parada (regla 15) | Sin aviso; la marca en el mundo basta |
 
@@ -527,7 +530,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 | partida/tiempo | Fases del paso (regla 12), orden total de los comandos (regla 10), día de juego (regla 1) | Reglas 3 y 16; Cadencias |
 | interfaz/herramientas-de-trazado | Plano y estados (reglas 1 y 6), clases de validez (regla 3), subherramientas y formas (17–23), huella (22b) | Reglas 1, 2, 8, 11 y 12; Requisitos de interfaz |
 | construccion/obras (sin especificación) | Ejecución de los tramos | Reglas 2 y 3 |
-| produccion/recursos-y-materiales (sin especificación) | Tierra, piedra y madera | Reglas 4, 7 y 9 |
+| produccion/recursos-y-materiales (borrador) | Tierra, piedra, madera y leña (regla 12); existencias y reservas (regla 7, F3); montones sueltos (regla 9); madera y leña (regla 10) | Reglas 4, 5, 7, 9 y 13 |
 | logistica/transporte (sin especificación) | Transporte y su coste | Regla 4 |
 | mundo/suelo (sin especificación) | Propiedades del suelo que viajan con la tierra; capa fértil | Regla 6 |
 | ecologia/vegetacion (sin especificación) | Producto de las plantas retiradas | Regla 13 |
