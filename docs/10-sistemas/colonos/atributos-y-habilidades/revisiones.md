@@ -96,3 +96,13 @@ Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en 
 - **11 Bucle del maestro:** nombrado como intencionado, con el freno en trabajo y la PREGUNTA 4 (caso 20 nuevo; los casos 20 y 21 pasan a 21 y 22).
 - **PREGUNTA 3:** anotados sus tres subcasos sin decidirlos (regla 12 y Preguntas abiertas).
 - Sin aplicar (no estaban entre las decisiones): la entrada [RECOMENDADO] de interfaz de la segunda revisión (requisito 5, umbrales de los requisitos 6 y 7, dueño del panel de zona y colonos de prueba fijos de CA-35).
+
+## Cierre de pendientes — 2026-11-26
+Sesión principal, modo admin, sin ventana. El usuario eligió la opción recomendada. El estado no cambia.
+- **Lecturas confirmadas:** el oficio previo cuenta su «desde ‹estación› del año A» desde el inicio de la partida; «Practicando» vale también con horas el último día cerrado aunque hoy aún no haya ninguna (Requisitos de interfaz, Preguntas abiertas).
+- **[RECOMENDADO] de interfaz de la segunda revisión, aplicado:**
+  - Requisito 5: separa el dato (trabajo expone puesto y motivo) de dónde se muestra (`interfaz/capas-de-informacion`).
+  - Requisitos 6 y 7: el umbral perceptible lo fija en su `data/` el sistema dueño y se comprueba por captura con revisión del usuario.
+  - CA-35: tres colonos de prueba fijos (A, B y C) con cifras, que cubren además las dos lecturas confirmadas.
+  - Dueño del panel de zona: exige una elección nueva (`interfaz/capas-de-informacion` o `produccion/zonas`); queda como **[PREGUNTA 7]** y CA-36, pendiente de ese dueño.
+- Preguntas abiertas en la especificación: 6 (1 a 3 aplazadas a otros sistemas; 4, 6 y 7 de otras especificaciones).
