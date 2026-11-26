@@ -387,3 +387,9 @@ Sesión principal en modo admin, con las opciones recomendadas que el usuario ac
 - Estados del plano confirmado: estado nuevo **Desmantelando**. Filas nuevas Construido, Cortado o En reemplazo → Desmantelando (eliminar una pasarela terminada encarga su desmantelamiento) y Desmantelando → Desmantelado; la fila → Desmantelado queda para los tramos que no son pasarela. Nota: la pasarela se sigue recorriendo hasta que termina, se corta con el agua sin salir del estado y una obra ajena la puede partir; si el desmantelamiento se puede cancelar depende de una pregunta abierta de caminos.
 - Requisitos visuales: punto nuevo «Desmantelando» (marca de obra con icono y texto, sin color, solo mientras dura la obra, con la pasarela dibujada debajo como construida); «desmantelando» añadido a las listas de «Marcas de obra, no del mundo» y «Sin sombreado».
 - pruebas.md: CA-48o acotado a un tramo que no es pasarela; nuevos CA-48q (pasarela Construida o En reemplazo eliminada → Desmantelando → Desmantelado) y CA-78i (captura de la marca, sin herramienta y con ella, sin color e igual en las tres luces).
+
+## Cambios en modo admin — 2026-11-26 (propagación de luz-rev y clima-rev)
+Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-luz` (luz-rev, decisiones del usuario del 2026-11-26: D2 y D3). De clima-rev no hay nada que propagar aquí. Sin /design-review; el estado no cambia.
+- Requisitos visuales, «Sin sombreado»: ampliado a sin niebla ni procesado de pantalla. Las marcas de esta herramienta no son críticas y quedan con oclusión; las críticas que van siempre encima (Cortado, islas, «atrapado», «nadie llega») son de `logistica/caminos` y de `interfaz/avisos`.
+- Dependencias y Referencias cruzadas: la fila de `interfaz/ciclo-de-luz` recoge la ampliación. Ya estaba en la Referencia rápida y en `relacionados`.
+- pruebas.md: CA-78h comprueba también que no hay niebla ni procesado y que un edificio tapa una marca no crítica.
