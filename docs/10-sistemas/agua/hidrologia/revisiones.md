@@ -238,3 +238,10 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 e
 - De clima-rev. Pendiente de arquitectura (spike R-04): la recalibración de los parámetros con el factor de lluvia del año.
 - pruebas.md: tomas nuevas G (A de noche y con la luz fija: el agua se distingue del terreno sin depender del reflejo) y H (E de noche: Inundado se distingue del agua normal) en CA-27.
 - Comprobado sin cambios: con cobertura 0 en un sitio con agua visible, F2 y F4 siguen dentro de rango y la garantía del pilar 1 no cambia (compara sitios con el mismo forzamiento).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las segundas revisiones)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 sobre la segunda revisión de `mundo/clima` (decisión 14 y dependientes que no la nombraban) y la cuarta clase de procesos de `partida/tiempo` (clima 4a). Sin /design-review; el estado no cambia. Ningún número ni fórmula cambia.
+- F2 y F4 (variable cobertura): «agua visible» es el estado Con agua o Inundado del sitio ese día (clima 14). Vegetación publica la cobertura de las plantas, y quien la lee la pone a 0 en esos sitios: clima al leerla (clima 14) e hidrología en sus F2 a F4, como ya decía su definición.
+- Dependencias: generación, terraformación y caminos figuraban como borrador y están aprobadas. La fila de tiempo dice que hidrología usa tres de las cuatro clases de la regla 4; la cuarta, la muestra por día de juego, es del tiempo del día de clima. La regla 17 y Referencias cruzadas, igual.
+- «Dependen de hidrología»: añade `mundo/clima` (débil, microclima: estado Con agua o Inundado del día y humedad del suelo, cerrados en la fase 3), que ya nombra a hidrología.
+- pruebas.md: sin cambios; la lectura del «agua visible» por clima la prueba clima.
