@@ -618,3 +618,7 @@ Sesión principal en modo admin, con las decisiones de `mundo/clima` (borrador, 
 Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrador completo, 2026-11-26, sesión luz-ds; su sección Dependencias y sus requisitos de interfaz). Sin /design-review; el estado no cambia. Ninguna regla cambia.
 - Dependientes: la fila de `interfaz/ciclo-de-luz` deja de decir «Sin especificación»; está especificada (borrador) y cumple el contrato de requisitos visuales.
 - Acciones pendientes: la de la séptima revisión («redactarla con `/design-system` y resolver sus preguntas 2 a 8») y la de la novena («valorar un indicador de fase del día a 50x») quedan resueltas. El indicador queda como mejora de interfaz (ciclo de luz, «Sin indicador propio en pantalla»). Sin cambios en pruebas.md.
+
+## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre la propagación de recursos y clima)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26. Sin /design-review; el estado no cambia. Ningún texto de la especificación cambia.
+- **Confirmado por el usuario:** en la tabla de dependientes (e Interacción), `mundo/clima` depende de `dias_por_estacion` y no de `factor_calendario` (propagación de clima, commit b54c0b2). La especificación ya lo dice; queda cerrado.
