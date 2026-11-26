@@ -2,7 +2,7 @@
 titulo: Revisiones — Cámara y controles
 sistema: interfaz/camara-y-controles
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
   - docs/10-sistemas/interfaz/camara-y-controles/pruebas.md
@@ -164,3 +164,9 @@ Pendiente fuera de este documento: la tabla completa de la asignación en `data/
 ## Cambios en modo admin — 2026-11-26 (sin vados)
 Decisión del usuario (2026-11-26): el vado deja de existir. Se retiran la subherramienta Vado (F5) y su fila de la regla 19 que la entrada anterior había añadido; V en Editar cambia el tipo entre camino y pasarela; el resumen ya no habla del agua de un vado. `pruebas.md`: CA-49 y CA-29b sin Vado.
 - Decisiones de avisos-rev (usuario, 2026-11-26): se declaran las acciones de `interfaz/avisos` en la regla 19. **º** (la tecla de debajo de Esc, por posición física) abre o pliega la lista de avisos y **Mayús+º** abre o cierra el historial. Contexto nuevo **Panel de avisos con foco** (nivel 5, no modal): ↑ ↓ seleccionan, Intro visita, Supr descarta y Esc devuelve el foco al mundo sin cerrar el panel; las demás teclas siguen por niveles. Regla 15 (tabla de niveles y búsqueda del 5 al 1), regla 19 y regla 20. CA-27k nuevo.
+
+## Cambios en modo admin — 2026-11-26 (propagación de luz-rev y clima-rev)
+Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-luz` (luz-rev, decisiones del usuario del 2026-11-26). De clima-rev no hay nada que propagar aquí. Sin /design-review; el estado no cambia.
+- Requisitos visuales, punto nuevo «Sin sombreado»: el pulso de llegada, el contorno y la marca de lo seleccionado y el resaltado se dibujan sin sombreado: no les afectan la luz, el tono, la niebla ni el procesado de pantalla.
+- Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
+- pruebas.md: nuevo CA-45b (captura de esas marcas a mediodía, de noche y con la luz fija).

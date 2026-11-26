@@ -9,6 +9,7 @@ relacionados:
   - docs/10-sistemas/mapa-de-sistemas.md
   - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
+  - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
 ---
 
 # Cámara y controles
@@ -17,7 +18,7 @@ relacionados:
 
 La cámara de órbita libre con la que el jugador recorre el valle de 4 km, desde el valle entero hasta un colono a ras de suelo; la selección de un objeto con un clic; y la asignación de teclas y botones a todas las acciones del juego, por contextos y validada desde `data/`. Es solo presentación: no cambia el estado de la simulación.
 
-> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `mundo/generacion-del-mapa, agua/hidrologia (débil), sistemas con ficha (débil), partida/guardado (provisional)` · Pilares: `Principio transversal. El estado del mundo se ve en el mundo; Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes`
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `mundo/generacion-del-mapa, agua/hidrologia (débil), sistemas con ficha (débil), partida/guardado (provisional), interfaz/ciclo-de-luz (débil)` · Pilares: `Principio transversal. El estado del mundo se ve en el mundo; Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes`
 
 ## Origen en la descripción
 
@@ -388,6 +389,7 @@ Rotar e inclinar con el teclado y orbitar arrastrando son velocidades simples (g
 | agua/hidrologia (borrador) | Débil | Cota y profundidad del agua (pivote, altura mínima) | — |
 | Sistemas con ficha (colonos, vegetación, caminos, terraformación, obras…) | Débil | Qué objeto hay en un punto; su ficha | Sin ficha: se selecciona y se muestra su nombre |
 | partida/guardado | Débil | Guardar y cargar la posición de la cámara | *Provisional:* sin guardado en el MVP, la cámara arranca en el punto de inicio |
+| interfaz/ciclo-de-luz (borrador) | Débil | Garantía de noche para el pulso de llegada, la selección y el resalte: sin sombreado, sin niebla ni procesado de pantalla (su regla 10; propagación de luz-rev, 2026-11-26) | — |
 
 **Dependen de cámara y controles:**
 - `interfaz/herramientas-de-trazado` (borrador): asignación de sus acciones, llevar la vista, punto bajo el cursor y proyección a pantalla;
@@ -455,6 +457,7 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 - **Rendimiento:** ver el valle a `distancia_max_m` (F4) depende del LOD del terreno, la vegetación y los caminos (→ ADR, spike R-06). Equipo de referencia provisional: gama media actual, 1080p y 60 fps (elección del usuario, 2026-11-22). El caso que se mide es el peor: `distancia_max_m` con la inclinación de F7. Lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros.
 - **Lejos:** lo dibujado llega hasta `distancia_vision_m`, con niebla al final. Alrededor del pivote la niebla no resta legibilidad; cerca del tope, el fondo del valle puede quedar en la niebla (F4, elección del usuario, 2026-11-22, tercera revisión).
 - **Indicadores "vista limitada por el suelo" y "vista limitada por la distancia"** (regla 5): discretos, solo mientras el límite actúa.
+- **Sin sombreado** (`interfaz/ciclo-de-luz`, regla 10; propagación de luz-rev, 2026-11-26). El pulso de llegada, el contorno y la marca de lo seleccionado y el resaltado al pasar el cursor se dibujan sin sombreado: la luz y el tono del ciclo de luz no les afectan, ni la niebla ni el procesado de pantalla, así que se leen igual de día, de noche y con la luz fija.
 - **Sonido:** un clic de selección discreto. El sonido ambiente cambia con la distancia de la cámara (de cerca, el río y los colonos; de lejos, el viento). Lo especifica el sound-designer.
 
 ## Requisitos de interfaz
@@ -475,6 +478,7 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 |---|---|---|
 | mundo/generacion-del-mapa | `tamano_mapa_m`; punto de inicio; requisitos de interfaz (cámara al empezar) | Reglas 5 y 6; F4 |
 | agua/hidrologia | Cota y profundidad del agua; `profundidad_visible_min_m` | Reglas 1 y 5 |
+| interfaz/ciclo-de-luz (borrador) | Regla 10 (lo de interfaz en el mundo, sin sombreado, sin niebla ni procesado de pantalla) | Requisitos visuales («Sin sombreado») |
 | interfaz/herramientas-de-trazado | Regla 2 (acciones con contexto y condición) y 2b (cadena de "volver"); reglas 10–12, 17 y 26 (clic y Ctrl+clic); regla 11 (imán: `distancia_iman_px`, medido en la pantalla); regla 4 (siguiente problema y avisos del plano) | Reglas 7, 10, 15 y 19 |
 
 ## Pendiente de arquitectura (→ ADR)
