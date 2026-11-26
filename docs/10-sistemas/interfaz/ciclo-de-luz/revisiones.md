@@ -131,3 +131,20 @@ Huellas (git hash-object; especificación y pruebas, antes → después de las c
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la tercera revisión)
+Sesión aplicar-rev3. El usuario eligió la opción recomendada en todas las decisiones. El documento sigue en borrador y no cambia de estado.
+1. **Pregunta 16 (1a).** La fracción de luz directa pasa por el filtro al empezar o acabar un día cubierto, sin escalón (regla 14, caso 20; CA-84).
+2. **Pregunta 17 (2a).** Rangos fijos 06:00–07:30 y 17:00–22:00; salida y puesta estrictamente dentro de las rampas; `hora_luz_fija` dentro del arco de día (regla 1, F1, Parámetros y validación; CA-54, CA-55, CA-85).
+3. **Pregunta 18 (3a).** Mínimo de `delta_fotograma_max_s` = 0,05 (1 / fps mínimos del ADR de render) (F2, Parámetros; CA-55).
+4. **Pregunta 19 (4a).** El color del cielo se normaliza a luminancia 1, como los tonos (regla 2, validación; CA-55, CA-87).
+5. **Pregunta 20 (5a).** Requisito de que el relieve y los cauces se leen sin luz directa, con captura (regla 13, regla 14; CA-81 y pasada de día cubierto en CA-42); la hora se lee en el reloj en la meseta de un día cubierto.
+6. **Espera en poniente a 1x (6a).** Se acepta y se documenta, hasta unos 173 s sin luz directa (caso 21; CA-86).
+7. **Rampas sin peso 1 al cargar (7a).** Cargar y avisar, como D5 (regla 9, caso 17; CA-68 d).
+8. **Captura de fotosensibilidad (8a).** Luminancia relativa de la pantalla con umbral absoluto de 0,1 y rejilla de cuartos de pantalla (requisitos visuales; CA-41c).
+9. **Regla 10 y marcas (9a).** La lluvia y las nubes de clima no tapan ninguna marca; las críticas van encima; la parte tapada de una marca crítica se dibuja con trazo distinto, en todos los sistemas (regla 10 y 14, Dependencias; CA-42b). Es la misma propagación que se hace en `mundo/clima` e `interfaz/avisos`.
+10. **Textos de la casilla (10a).** «un momento» y «se aplica al reanudar» a la vez; «se aplica al cargar» en el menú principal (requisitos de interfaz; CA-73). Los decide `partida/opciones-y-mods`.
+11. **Amanecer a 50x (11a).** Capturas del amanecer y de la llegada a poniente a 50x; el art-director ajusta `d(e)` y `fraccion_luz_directa` (requisitos visuales; CA-88).
+12. **Render.** El titileo de las sombras pasa al ADR de render (Pendiente de arquitectura, requisitos visuales); el resplandor se quita o su umbral queda por encima de la luz máxima (exposición fija; CA-42b, CA-75).
+Preguntas abiertas en la especificación: ninguna (la 16 a la 20 quedan «Resuelta»).
+Pendiente para la sesión admin (documentos aprobados, no se tocan aquí): propagar «el agua, la lluvia y las nubes no tapan ninguna marca, las críticas encima y trazo distinto de la parte tapada» a `logistica/caminos`, `interfaz/herramientas-de-trazado`, `interfaz/camara-y-controles` y `mundo/terraformacion` (esta última, además, solo garantiza su marca de tramo bajo agua), y corregir en `herramientas-de-trazado` (línea 582) que «nadie llega» no es crítica según `interfaz/avisos`. Sin decidir (recomendaciones sin decisión de esta ronda): mover las técnicas de «Coste» a «Pendiente de arquitectura», completar esa sección (iluminación global, captura a 60 fps fijos, reparto ambiente/cielo), fijar la distancia de cámara en CA-42 y probar en CA-41f el peor caso de datos válidos.
