@@ -12,6 +12,7 @@ relacionados:
   - docs/10-sistemas/logistica/caminos/especificacion.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/mundo/clima/especificacion.md
+  - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
 ---
 
 # Hidrología
@@ -20,7 +21,7 @@ relacionados:
 
 Simula todo el agua del valle de forma continua: el río que entra por el borde, con años secos y húmedos y un pico de crecida cada primavera; la lluvia, que cae en tormentas; el agua superficial, que sigue la gravedad y forma charcas y crecidas; la humedad del suelo, que leen suelo, vegetación y cultivos; y un acuífero por tramos del valle que devuelve al cauce lo que se infiltró. Desde que empieza la partida, el agua nunca se crea ni se pierde dentro del valle (el asentamiento inicial es la única excepción, regla 16). El jugador no la maneja: cambia el terreno y la vegetación, y el agua responde. La única forma de tener más agua es retenerla (D14).
 
-> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (bloque fundacional)` · Depende de: `mundo/generacion-del-mapa, mundo/clima, partida/tiempo, mundo/suelo y ecologia/vegetacion (contrato provisional), mundo/terraformacion y logistica/caminos (contratos)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
+> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (bloque fundacional)` · Depende de: `mundo/generacion-del-mapa, mundo/clima, partida/tiempo, mundo/suelo y ecologia/vegetacion (contrato provisional), mundo/terraformacion y logistica/caminos (contratos), interfaz/ciclo-de-luz (débil, vista de noche)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
 ## Origen en la descripción
 
@@ -67,7 +68,7 @@ Momento de referencia: el primer verano en que el jugador comprueba que el agua 
 7. **Suelo e infiltración.** Cada sitio tiene una **capa activa**: los primeros `espesor_capa_m` de su columna de estratos (`mundo/terraformacion`, regla 6), sean de uno o de varios sustratos. Su capacidad de infiltrar, su retención y su percolación salen de esos estratos (F2 y F3), así que cambian cuando la terraformación cambia la columna. El agua pasa al suelo según la capa activa (grava y arena mucho, limo medio, arcilla poco, roca casi nada) y según la vegetación, que la aumenta; nunca entra más agua de la que cabe (decisión del usuario, 2026-11-23).
 8. **Humedad del suelo (de 0 a 100, D3).**
    - Sube con la infiltración y con el agua que llega de lado.
-   - Baja con la evaporación, que depende de la estación y del microclima; la vegetación da sombra y la reduce.
+   - Baja con la evaporación, que depende de la ET0 de la estación (`mundo/clima`, regla 5) y de la sombra de la vegetación, que la reduce (F4). Del microclima, lo único que cuenta en la evaporación es esa sombra, y la calcula hidrología, no clima (clima, regla 5; propagación de clima-rev, 2026-11-26).
    - Baja también con lo que consumen las plantas, que es dato de vegetación, y que nunca pasa de una parte de la evaporación que su sombra ahorra (F3).
    - Por encima de la capacidad de campo, el agua percola de forma continua al acuífero de su tramo, al ritmo que deja el estrato de debajo de la capa activa (F3).
 9. **Humedad lateral** (decisión del usuario, 2026-11-23). El agua del suelo y de la lámina pasa de lado entre sitios vecinos, de más húmedo a menos húmedo, y sale del agua que tiene el sitio de origen (F7). Con los valores por defecto, junto a un agua permanente el suelo se humedece hasta unos `alcance_humedad_lateral_m` (B: world-generation, "Simulación hídrica"; B: water H-13). No pasa a través de muros, paredes de roca ni escalones verticales (regla 15).
@@ -198,7 +199,7 @@ La fórmula I se define como:
 | k_capa | float | 1–1000 | mm/día | calculado | Capacidad de infiltración de la capa activa: `espesor_capa_m / Σ(e_i / k_infiltracion_mm_dia[sustrato_i])` sobre sus estratos (el más impermeable manda) |
 | factor_infiltracion_camino | float | 0–1 | — | data/ (de caminos) | El que da caminos para el sitio (`logistica/caminos`, regla 10): el del camino construido; si no hay, el del sendero; si no, 1. Una pasarela y un tramo en obra no aportan factor propio (cuenta el del sendero o 1). 0 es un camino impermeable |
 | mejora_veg | float | 0–1 | — | data/ | Cuánto aumenta la infiltración la vegetación (de vegetación; provisional) |
-| cobertura | float | 0–1 | — | calculado | Cobertura vegetal del sitio (de vegetación) |
+| cobertura | float | 0–1 | — | calculado | Cobertura vegetal del sitio (de vegetación), con los cultivos según su fase; 0 en un sitio con agua visible (la misma que usa `mundo/clima`, su regla 11; propagación de clima-rev, 2026-11-26) |
 | W, W_max | float | ≥ 0 | mm | calculado | F3 |
 
 **Rango de salida:** de 0 a la menor de las tres. La tormenta es un evento de un día de juego, así que `capacidad` no se multiplica por `factor_calendario` (`partida/tiempo`, regla 4). Lo que no se infiltra es el **exceso de agua del día** del sitio, que sigue por la superficie (escorrentía) y que lee caminos para el barro.
@@ -243,7 +244,7 @@ Las fórmulas se definen como:
 |----------|------|-------|--------|--------|-------------|
 | ET0[e] = `et0_mm_dia`[e] | float | 0–10 | mm/día | `mundo/clima` | Demanda de evaporación de la estación (clima, regla 5); tasa lenta, por día natural |
 | sombra_veg, sombra_orilla | float | 0–0,8 | — | data/ | Cuánto reduce la evaporación la vegetación (de vegetación; provisional) |
-| cobertura, cobertura_orilla | float | 0–1 | — | calculado | Cobertura vegetal del sitio o de la orilla |
+| cobertura, cobertura_orilla | float | 0–1 | — | calculado | Cobertura vegetal del sitio o de la orilla, con los cultivos según su fase; la de un sitio con agua visible es 0 (F2; `mundo/clima`, regla 11) |
 | H | float | 0–100 | % | calculado | F3 |
 | lámina | float | ≥ 0 | mm | calculado | Agua sobre el sitio |
 
@@ -348,7 +349,8 @@ La fórmula q (agua que pasa de un sitio a a un vecino b cada día) se define co
 | mundo/clima (borrador) | Fuerte | Tipo de año en curso (su regla 3, F1); la tormenta del día y su lámina (su regla 4, F2); ET0 de la estación (su regla 5); en el asentamiento, la ET0 de primavera sin tormentas (su regla 16) | — |
 | partida/tiempo (aprobado, 2026-11-25) | Fuerte | Fecha, estación, cambio de día, calendario detenido durante el asentamiento, `dias_por_estacion` (15; mínimo 10), `factor_calendario`, las tres clases de procesos (regla 4) y las fases del paso (regla 12) | — (contrato aprobado; de él dependen las preguntas abiertas 2 (el valor del pico), 4 y 6 de esta especificación; la 1 y la 3 se cerraron el 2026-11-25) |
 | mundo/suelo | Fuerte | `k_infiltracion_mm_dia`, `retencion_mm_por_m`, `k_percolacion_mm_dia`, `k_lateral_mm_dia` y `humedad_campo_pct` por sustrato | Provisional: fijos por sustrato en `data/` (ciclo 2 del mapa de sistemas) |
-| ecologia/vegetacion | Débil | Cobertura, `mejora_veg`, sombra y consumo de las plantas | Provisional: coeficientes fijos en `data/`, con la cobertura de las plantas iniciales |
+| ecologia/vegetacion | Débil | Cobertura, `mejora_veg`, sombra y consumo de las plantas. La cobertura incluye los cultivos según su fase (los publica `agricultura/cultivos`) y vale 0 en los sitios con agua visible; es la misma que usa `mundo/clima` (su regla 11; propagación de clima-rev, 2026-11-26) | Provisional: coeficientes fijos en `data/`, con la cobertura de las plantas iniciales |
+| interfaz/ciclo-de-luz (borrador) | Débil | Garantía de noche (su regla 10): el agua se distingue del terreno de noche y con la luz fija, y el agua turbia de Inundado se distingue de noche del agua normal; que la lámina refleje el cielo es aspecto, no la garantía. La luz ambiente y el cielo que refleja la lámina son suyos (propagación de luz-rev, 2026-11-26) | — |
 | mundo/terraformacion (borrador), agua/obras-hidraulicas | Débil | Cambios de terreno y de columna, muros y paredes (comandos); clave canónica de un mismo paso. Los pozos (extracción del acuífero) se especificarán en `agua/obras-hidraulicas` (regla 12; W9 a) | Para validar, los cambios se aplican directamente (ciclo 7 del mapa de sistemas); sin pozos |
 | logistica/caminos (borrador) | Débil | `factor_infiltracion_camino` por sitio (F2); pasarelas | — |
 
@@ -412,6 +414,7 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que l
   | Franja de barro | oscura | brillo húmedo en las celdas que perdieron la lámina hace `dias_franja_barro` días de juego o menos (W10) |
   | Tramo cortado | — | lecho a la vista entre dos tramos con agua; el punto de corte se distingue |
 
+- **De noche** (`interfaz/ciclo-de-luz`, regla 10; propagación de luz-rev, 2026-11-26). El agua se distingue del terreno de noche y con la luz fija, y el agua turbia de Inundado se distingue de noche del agua normal (es un estado crítico que es el propio mundo). El reflejo del cielo en la lámina es aspecto, no la garantía: de noche el cielo es oscuro, así que la lectura no puede depender solo del reflejo. Se comprueba con captura (tomas G y H de CA-27).
 - **Borde del agua:** la lámina aparece al alcanzar `profundidad_visible_min_m` y se funde en el borde, sin un corte duro.
 - **Lámina por paso, señales por día** (decisión del usuario W4, 2026-11-25). La lámina se dibuja paso a paso, con la profundidad de cada paso y el mismo umbral `profundidad_visible_min_m` que los estados. Las señales de estado (franja de barro, grietas, Inundado, tramo cortado y su punto de corte) se dibujan con el último estado diario. Así lo que se ve no contradice el estado diario: el estado se evalúa con la foto del último paso del día, que es la misma lámina que se dibuja en ese paso, de modo que al cerrar cada día una celda muestra lámina si y solo si su estado es Con agua o Inundado.
 - **Flujo:** su dirección y velocidad se leen en la superficie del agua (técnica de flow map, R-04). El agua quieta se ve quieta.
@@ -438,7 +441,8 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que l
 | mundo/clima (borrador) | Tipo de año (regla 3, F1); tormentas y lluvia de la estación con el factor del año (regla 4, F2); ET0 (regla 5); asentamiento (regla 16); fase 5 (regla 15) | Reglas 2, 4 y 16; F0, F1 y F4 |
 | partida/tiempo (aprobado) | Estaciones, día de juego, calendario detenido, primer día parcial (regla 3), `factor_calendario` (F2), las tres clases de procesos y el invariante (regla 4) y las fases del paso con la fecha del anuncio (regla 12) | Reglas 2, 3, 4, 16 y 17; F0, F1, F2, F3, F5 y F7 |
 | mundo/suelo (sin especificación) | Infiltración, retención, percolación, humedad lateral y capacidad de campo por sustrato | F2, F3, F7 |
-| ecologia/vegetacion (sin especificación) | Cobertura, mejora de la infiltración, sombra y consumo | F2, F3, F4 |
+| ecologia/vegetacion (sin especificación) | Cobertura (con los cultivos según su fase; 0 con agua visible), mejora de la infiltración, sombra y consumo | F2, F3, F4 |
+| interfaz/ciclo-de-luz (borrador) | Regla 10 (legibilidad de noche: agua frente a terreno, Inundado frente a agua normal; el reflejo es aspecto) | Requisitos visuales («De noche») |
 
 ## Pendiente de arquitectura (→ ADR)
 
@@ -451,7 +455,8 @@ Del spike R-04 (junto con R-01 y R-06):
   - CPU o GPU, con referencia en CPU para los tests y /soak-test;
   - activación dispersa por zonas, coherente con lo que leen otros sistemas;
   - canales finos por debajo de la celda, junto con `agua/obras-hidraulicas`;
-  - hipótesis a medir: capacidad del cauce frente al pico, pérdida del cauce por su lecho y calibración del acuífero (CA-10).
+  - hipótesis a medir: capacidad del cauce frente al pico, pérdida del cauce por su lecho y calibración del acuífero (CA-10);
+  - recalibración de los parámetros de hidrología con el factor de lluvia del año (`factor_lluvia_anio_seco` y `factor_lluvia_anio_humedo` de `mundo/clima`, su F2): la calibración se hizo con la lluvia fija de la estación (propagación de clima-rev, 2026-11-26).
 - **Publicación del estado:**
   - orden de las fases del paso (comandos, extracciones, aportes, agua, instantánea; `partida/tiempo`, regla 12) y lectura de la instantánea anterior por el desplazamiento de colonos;
   - conservar la foto del último paso del día hasta que el paso diario evalúe con ella los estados (W4);

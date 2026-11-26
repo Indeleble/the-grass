@@ -136,6 +136,8 @@ Convenciones:
 | D | Igual que C | Pivote en el punto de corte, a `distancia_lectura_hilo_m` (`mundo/generacion-del-mapa`) | Se distingue un tramo con agua de uno cortado. La garantía de lectura del hilo a esa distancia es la pregunta abierta 5 |
 | E | Año 2 forzado húmedo, último día del pico | Media distancia sobre la llanura | Agua inundada sobre suelo que no es cauce, con los objetos (y la vegetación, si la hay) asomando; se distingue de la charca permanente |
 | F | Escenario a mano con un dique, un muro y una pasarela con agua | Cerca | Sin agua dentro del muro; agua que cae por un escalón; agua bajo el tablero |
+| G | Igual que A, a la hora más oscura de la noche y, en otra toma, con la luz fija | Igual que A | El agua (cauce y charca) se distingue del terreno, también en escala de grises; la lectura no depende solo del reflejo del cielo (`interfaz/ciclo-de-luz`, regla 10) |
+| H | Igual que E, a la hora más oscura de la noche | Igual que E | El agua turbia de Inundado se distingue de la charca permanente y del cauce normal (`interfaz/ciclo-de-luz`, regla 10) |
 
 En todas las tomas, la lámina se dibuja con la profundidad del paso y el umbral `profundidad_visible_min_m`, y las señales de estado (franja de barro, grietas, Inundado, tramo cortado y punto de corte) con el último estado diario (decisión del usuario W4, 2026-11-25). Las tomas son a las 12:00, a mitad del día, así que la lámina puede haber cambiado desde el último cierre; la coincidencia exacta entre lámina y estado al cerrar el día la prueba CA-08e.
 

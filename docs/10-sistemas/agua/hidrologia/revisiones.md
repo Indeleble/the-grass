@@ -229,3 +229,12 @@ Sesión principal en modo admin, con la primera revisión de `produccion/recurso
 - Casos límite: nuevo caso; los montones sueltos, como los acopios, no cambian el agua (no desplazan lámina, no frenan el flujo ni cambian la infiltración) y en el MVP el agua no los mueve. Hidrología solo publica la lámina de su celda.
 - Interacción: nueva fila `produccion/recursos-y-materiales` (lámina por celda para los montones). «Dependen de hidrología»: recursos, débil, y ya la nombra en sus dependencias.
 - Sin cambios en el agua ni en pruebas.md: no cambia ningún proceso; el criterio de lámina de los montones lo prueba recursos.
+
+## Cambios en modo admin — 2026-11-26 (propagación de luz-rev y clima-rev)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 en la revisión de `interfaz/ciclo-de-luz` (luz-rev: regla 10 ampliada) y en la de `mundo/clima` (clima-rev). Sin /design-review; el estado no cambia.
+- De luz-rev. Requisitos visuales, punto nuevo «De noche»: el agua se distingue del terreno de noche y con la luz fija, y el agua turbia de Inundado se distingue de noche del agua normal; el reflejo del cielo es aspecto, no la garantía. Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
+- De clima-rev. Regla 8: la evaporación depende de la ET0 de la estación y de la sombra de la vegetación; del microclima solo cuenta esa sombra, que calcula hidrología (clima, regla 5). Sustituye «depende de la estación y del microclima».
+- De clima-rev. F2 y F4 (variables), Dependencias y Referencias cruzadas: la cobertura incluye los cultivos según su fase y vale 0 en los sitios con agua visible; es la misma que usa clima (su regla 11).
+- De clima-rev. Pendiente de arquitectura (spike R-04): la recalibración de los parámetros con el factor de lluvia del año.
+- pruebas.md: tomas nuevas G (A de noche y con la luz fija: el agua se distingue del terreno sin depender del reflejo) y H (E de noche: Inundado se distingue del agua normal) en CA-27.
+- Comprobado sin cambios: con cobertura 0 en un sitio con agua visible, F2 y F4 siguen dentro de rango y la garantía del pilar 1 no cambia (compara sitios con el mismo forzamiento).
