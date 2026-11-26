@@ -11,6 +11,7 @@ relacionados:
   - docs/10-sistemas/interfaz/avisos/especificacion.md
   - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
+  - docs/10-sistemas/mundo/clima/especificacion.md
   - production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md
   - docs/10-sistemas/interfaz/ciclo-de-luz/revisiones.md
 ---
@@ -20,7 +21,7 @@ relacionados:
 ## Resumen
 La luz del valle a lo largo del día: una curva de luz y tono por horas y estaciones, el sol que se ve (que sigue a la hora con un tope de giro, espera en poniente y en levante y nunca está bajo el horizonte siguiendo a la hora), una luz directa que se apaga al acercarse el sol al horizonte, un filtro contra el parpadeo a velocidad alta y la opción de luz fija con su tránsito. Es solo presentación: lee la hora de `partida/tiempo`, y la noche nunca oculta los colonos, el agua ni lo crítico.
 
-> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `partida/tiempo (débil: partida/opciones-y-mods, interfaz/camara-y-controles)` · Pilares: `Principio transversal. El estado del mundo se ve en el mundo; Pilar 5. Una comunidad de generaciones`
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `partida/tiempo (débil: partida/opciones-y-mods, interfaz/camara-y-controles, mundo/clima)` · Pilares: `Principio transversal. El estado del mundo se ve en el mundo; Pilar 5. Una comunidad de generaciones`
 
 ## Origen en la descripción
 - §5 Mundo y escala, Tiempo (D18): «un día de juego dura 4 minutos reales a velocidad 1, con la noche acelerada […] tres velocidades (1x, 5x y 50x)». La descripción no habla de la luz; este subsistema sale de cumplir ese ritmo a la vista.
@@ -69,7 +70,7 @@ Pilares: el principio transversal (el estado del mundo se ve en el mundo, absolu
   - La hora de una dirección es h(θ) = (`salida_sol` + θ / 15) mod 24.
   - **Día** es θ en [0, θ_puesta); **noche**, el resto. Avanzar es siempre en el sentido de la trayectoria, nunca hacia atrás ni por el camino más corto (decisión del usuario, 2026-11-24, cuarta revisión de tiempo).
 - **Sol de la hora:** la dirección θ(hora de la vista). **Sol que se ve:** la dirección que ilumina la escena y proyecta las sombras (decisión del usuario, 2026-11-24).
-- **Luz:** la luminancia relativa de referencia de la escena (la de una superficie llana sin sombra), como fracción de la de mediodía (1). El **objetivo de luz** es lo que pide la regla 4; la **luz que se ve** es el objetivo después del filtro (regla 5). La luz que se ve se reparte entre la **luz directa** del sol que se ve y la **luz ambiente** (cielo, ambiente y niebla) según la regla 13.
+- **Luz:** la intensidad relativa del conjunto de las fuentes de luz de la escena (luz directa más luz ambiente), como fracción de la de mediodía (1). No es la luminancia de una superficie: una luz direccional sobre lo llano da su intensidad × sen(elevación), y cómo se ve cada superficie lo decide la captura (pregunta 10, decisión del usuario, 2026-11-26). El **objetivo de luz** es lo que pide la regla 4; la **luz que se ve** es el objetivo después del filtro (regla 5). La luz que se ve se reparte entre la **luz directa** del sol que se ve y la **luz ambiente** (cielo, ambiente y niebla) según la regla 13.
 - **Coinciden** (el sol que se ve y el de la hora): en el fotograma en que el de la hora alcanza o pasa al que se ve, o el que se ve llega al de la hora, medido sobre la trayectoria en el sentido de avance.
 
 1. **Curva de luz.** Es un dato de presentación: da la luz, el tono y el color del cielo de cada hora, por puntos en hh:mm.
@@ -80,9 +81,9 @@ Pilares: el principio transversal (el estado del mundo se ve en el mundo, absolu
 2. **Tono** (decisión del usuario, 2026-11-26; revisión de diseño del 2026-11-26).
    - **Tono de estación:** uno por estación en `data/`. Se interpola con la fase continua de la estación que da tiempo, sin saltos. Con el valor neutro, no hay tono. La salida y la puesta no cambian con la estación (regla 2 de tiempo).
    - **Tono por hora:** el de la curva (regla 1). Su hora es la misma que la de la luz según el estado (regla 4) y pasa por el mismo filtro (regla 5).
-   - Los dos tonos están normalizados para que no cambien la luminancia (luminancia relativa de Rec. 709 en espacio lineal igual a 1). Un tono que no lo cumple se rechaza al validar. Los dos se combinan multiplicando componente a componente, y el resultado se renormaliza a luminancia 1, porque el producto de dos tonos de luminancia 1 no la conserva (segunda revisión de diseño, 2026-11-26). Por eso no cuentan para los destellos (regla 11). Su saturación roja la revisa la captura de fotosensibilidad (requisitos visuales).
+   - Los dos tonos están normalizados para que no cambien la luminancia (luminancia relativa de Rec. 709 en espacio lineal igual a 1, con una tolerancia de ± 0,1 %; pregunta 15, decisión del usuario, 2026-11-26). Un tono que no lo cumple se rechaza al validar. Los dos se combinan multiplicando componente a componente, y el resultado se renormaliza a luminancia 1, porque el producto de dos tonos de luminancia 1 no la conserva (segunda revisión de diseño, 2026-11-26). Por eso no cuentan para los destellos (regla 11). Su saturación roja la revisa la captura de fotosensibilidad (requisitos visuales).
    - El tono es el color de la luz directa, la luz ambiente y el cielo, no un filtro sobre la pantalla: no tiñe lo que se dibuja sin sombreado (regla 10).
-3. **La luz no depende de la velocidad.** Depende solo de la hora (o, en tránsito, de la dirección del sol que se ve) y de la estación, así que cambiar de velocidad no la hace saltar (caso 19 de tiempo).
+3. **La luz no depende de la velocidad.** Depende solo de la hora (o, en tránsito, de la dirección del sol que se ve) y de la estación, así que cambiar de velocidad no la hace saltar (caso 19 de tiempo). El día cubierto de `mundo/clima` no cambia la luz, solo cómo se reparte (regla 14).
 4. **Objetivo de luz según el estado** (Estados y transiciones):
    - en Siguiendo, la curva en la hora de la vista;
    - en Tránsito a la fija y en Tránsito de vuelta, la curva en h(θ del sol que se ve);
@@ -95,27 +96,35 @@ Pilares: el principio transversal (el estado del mundo se ve en el mundo, absolu
    4. Por tanto, en Siguiendo el sol que se ve nunca está bajo el horizonte. La intensidad y el tono siguen la hora aunque las sombras vayan por detrás. En las esperas de poniente y de levante, la luz que pide la curva la da la luz ambiente (regla 13).
 7. **Luz fija** (decisión del usuario, 2026-11-24, sexta revisión de tiempo; preguntas 3 y 6, 2026-11-26).
    - **Activarla** lleva a Tránsito a la fija: el sol que se ve avanza hacia θ(`hora_luz_fija`), con el tope, sin esperas ni saltos y pasando por la noche si hace falta. Al llegar pasa a Fija: el sol y la luz quedan quietos aunque la hora avance. Con el tope propuesto, el tránsito dura como mucho 36 s (360° a 10°/s) y es un único ciclo lento, sin destellos.
-   - **Desactivarla** lleva a Tránsito de vuelta: igual, pero hacia el sol de la hora, que se mueve. Termina cuando coinciden (Definiciones) o cuando el de la hora está de noche y el que se ve, en el horizonte o por debajo (incluido el punto de salida, θ = 0; segunda revisión de diseño, 2026-11-26). Entonces pasa a Siguiendo, y la regla 6.3 lo lleva al punto de salida en ese mismo fotograma. Con los datos propuestos, a 1x dura como mucho unos 42 s (360° a unos 8,6°/s netos).
+   - **Desactivarla** lleva a Tránsito de vuelta: igual, pero hacia el sol de la hora, que se mueve. Termina cuando coinciden (Definiciones) o cuando el de la hora está de noche y el que se ve, en el horizonte o por debajo (incluido el punto de salida, θ = 0; segunda revisión de diseño, 2026-11-26). Entonces pasa a Siguiendo, y la regla 6.3 lo lleva al punto de salida en ese mismo fotograma. Con los datos propuestos, a 1x dura como mucho unos 42 s (360° a unos 8,6°/s netos). Si se desactiva con la hora de noche y el sol que se ve sobre el horizonte, el tránsito recorre el arco de día con su luz aunque la hora sea de madrugada: es el coste aceptado de que el sol avance solo hacia delante (pregunta 11, decisión del usuario, 2026-11-26; caso 19).
    - En los dos tránsitos, la luz es la de la dirección del sol que se ve. Si pasa por la noche, se ve de noche: con el sol que se ve bajo el horizonte no hay luz directa (regla 13), y el objetivo nunca pasa del valor de la curva en la salida o en la puesta (el crepúsculo). Nunca hay luz de día con el sol bajo el suelo (revisión de diseño del 2026-11-26, decisión del usuario).
    - Al terminar el Tránsito de vuelta con la hora de noche y el que se ve en el horizonte o por debajo, el objetivo pasa de la curva en h(θ visto) a la curva en la hora de la vista. Puede dar un escalón de hasta (1 − `luz_minima_noche`) × el mayor valor de la curva en la salida o la puesta (0,45 con la propuesta). El filtro lo suaviza y cuenta en los destellos (F4).
    - **Enfriamiento:** tras un cambio de la opción, otro cambio no se acepta hasta pasados `enfriamiento_luz_fija_s` reales; un cambio en el instante exacto en que termina sí se acepta. Así, pulsar la opción una y otra vez no puede hacer destellar la luz.
 8. **Pausa y estados sin pasos.** El sol que se ve y el filtro solo avanzan mientras el estado efectivo de tiempo es Corriendo. En En pausa, En pausa automática y Detenido quedan congelados (contrato con tiempo). La opción de luz fija se puede cambiar en pausa: el estado cambia y el tránsito empieza al reanudar. El enfriamiento cuenta en tiempo real, también en pausa.
 9. **Inicio y carga.** Al empezar o cargar una partida, el sol que se ve empieza en el de la hora (si es de noche, en el punto de salida) y el filtro empieza en el objetivo, sin transitorio. Con la luz fija activa, se empieza directamente en Fija, con el sol en θ(`hora_luz_fija`), también en Detenido (decisiones del usuario, 2026-11-26).
-   - Si al cargar, el calendario guardado de la partida (su `duracion_dia_real_s` y sus franjas) y el tope actual no pasan la validación de F2, la partida se carga igual, y un mensaje al cargar nombra el tope, la franja y `duracion_dia_real_s`. En esa partida, a 1x, el sol que se ve puede ir por detrás del de la hora (decisión del usuario, revisión de diseño del 2026-11-26). Una partida nueva con esos datos no se crea (caso 15).
+   - Si al cargar, el calendario guardado de la partida (su `duracion_dia_real_s` y sus franjas) y el tope actual no pasan la validación de F2, la partida se carga igual, y un mensaje al cargar lo dice. El mensaje lo muestra `partida/opciones-y-mods`: una frase llana para el jugador (por ejemplo, «Con la luz de los mods activos, el sol puede ir algo por detrás de la hora en esta partida») y, en el detalle, el tope, la franja y `duracion_dia_real_s` (pregunta 15, decisión del usuario, 2026-11-26). En esa partida, a 1x, el sol que se ve puede ir por detrás del de la hora (decisión del usuario, revisión de diseño del 2026-11-26). Una partida nueva con esos datos no se crea (caso 15).
 10. **Legibilidad de noche, por capas** (pregunta 1, decisión del usuario, 2026-11-26; alcance ampliado en la revisión de diseño del 2026-11-26). Los colonos, el agua y los estados críticos se distinguen de noche y con la luz fija (principio transversal: ningún estado crítico se oculta).
-    - **Todo lo de interfaz que se dibuja en el mundo** se dibuja sin sombreado: la luz y el tono no le afectan, y tampoco la niebla ni el procesado de pantalla. Eso incluye las marcas de estado y de aviso de todos los sistemas (`interfaz/avisos`; la señal de Cortado de `logistica/caminos`; la marca de tramo bajo agua de `mundo/terraformacion`; las marcas de obra y de plano de `interfaz/herramientas-de-trazado`), la selección y el resalte, el pulso de llegada de la cámara (`interfaz/camara-y-controles`) y las etiquetas del mundo, que llevan contorno o fondo propio para leerse igual sobre una escena clara y sobre una oscura.
-    - **Las marcas de estados críticos se ven siempre encima:** el agua, el terreno, la vegetación y los edificios no las tapan (como en `interfaz/avisos`). Las demás marcas sí quedan tapadas (decisión del usuario, revisión de diseño del 2026-11-26).
+    - **Todo lo de interfaz que se dibuja en el mundo** se dibuja sin sombreado: su aspecto no depende de la luz, el tono, la niebla ni la hora. Es un requisito de aspecto; cómo se consigue (pasada aparte, exclusión del procesado u otra) lo decide el ADR de render (pregunta 13, decisión del usuario, 2026-11-26). Eso incluye las marcas de estado y de aviso de todos los sistemas (`interfaz/avisos`; la señal de Cortado de `logistica/caminos`; la marca de tramo bajo agua de `mundo/terraformacion`; las marcas de obra y de plano de `interfaz/herramientas-de-trazado`), la selección y el resalte, el pulso de llegada de la cámara (`interfaz/camara-y-controles`) y las etiquetas del mundo, que llevan contorno o fondo propio para leerse igual sobre una escena clara y sobre una oscura.
+    - **Las marcas de estados críticos se ven siempre encima:** el agua, el terreno, la vegetación y los edificios no las tapan (como en `interfaz/avisos`). Las demás marcas sí quedan tapadas por el terreno, la vegetación y los edificios (decisión del usuario, revisión de diseño del 2026-11-26).
+    - **El agua nunca tapa ninguna marca,** crítica o no: una marca bajo la lámina (por ejemplo, la de tramo bajo agua de `mundo/terraformacion`) se lee sobre el agua (pregunta 12, decisión del usuario, 2026-11-26).
     - **Los estados críticos que son el propio mundo** (el agua turbia de Inundado, `agua/hidrologia`) se distinguen de noche frente a su estado normal; se comprueba con captura (CA-42).
     - Los colonos y el agua se leen gracias a `luz_minima_noche`, que es el suelo de legibilidad y lo fija el art-director con captura sobre el greybox. El agua se distingue del terreno de noche; que refleje el cielo es aspecto, no la garantía.
     - A las 6:00 el mundo se ve porque la noche se ve (pregunta 5, decisión del usuario, 2026-11-26; caso 14 de tiempo).
 11. **Fotosensibilidad** (pregunta 7, decisión del usuario, 2026-11-26). En ninguna ventana de 1 s real hay más de 3 destellos de la luz que se ve, a ninguna velocidad ni en ningún estado. Un destello son dos cambios opuestos consecutivos (una subida y una bajada, entre extremos), de al menos 0,1 cada uno; dos destellos no comparten ningún cambio (F4). Se adapta del criterio de WCAG 2.3.1, que se define sobre la pantalla: el criterio automático cuenta sobre la luz que se ve, y la captura de fotosensibilidad, sobre la pantalla, es la que decide (requisitos visuales).
 12. **Lo que el jugador no puede hacer:** mover la luz ni el sol a mano, ni elegir `hora_luz_fija` en las opciones. La hora se sigue leyendo en el reloj de tiempo. `hora_luz_fija` es un dato que los mods pueden cambiar.
 13. **Reparto de la luz** (revisión de diseño del 2026-11-26, decisión del usuario). La luz que se ve L, ya filtrada, se reparte así:
-    - **luz directa** = L × `fraccion_luz_directa` × d(e), donde e es la elevación del sol que se ve y d(e) es el factor de luz directa (F1): 0 con el sol en el horizonte o por debajo, sube de forma lineal hasta 1 en `elevacion_luz_directa_min_grados`, y vale 1 por encima;
-    - **luz ambiente** (cielo, ambiente y niebla) = L − luz directa. De noche y en las esperas de poniente y de levante, toda la luz es ambiente.
+    - **luz directa** = L × `fraccion_luz_directa` × d(e), donde e es la elevación del sol que se ve y d(e) es el factor de luz directa (F1): 0 con el sol en el horizonte o por debajo, sube de forma lineal hasta 1 en `elevacion_luz_directa_min_grados`, y vale 1 por encima; con el día cubierto, 0 (regla 14);
+    - **luz ambiente** (cielo, ambiente y niebla) = L − luz directa. De noche, en las esperas de poniente y de levante y con el día cubierto, toda la luz es ambiente.
     - Las sombras las proyecta la luz directa, con su misma intensidad y su misma dirección: con el sol en el horizonte no hay sombras. La dirección de la luz directa, y por tanto la de sus sombras, usa una elevación de al menos `elevacion_sombra_min_grados`, para que no haya sombras paralelas al suelo; con d(e) eso no cambia nada visible cerca del horizonte. El signo de la elevación que usan las reglas no cambia.
     - El cielo, la niebla y la luz ambiente siguen a la luz que se ve y a su tono, con el color de cielo de la curva. Así el cielo de noche es oscuro y el agua lo refleja.
     - Todo sale de la luz ya filtrada, así que lo que cuenta F4 es lo que reciben todas las fuentes juntas.
+14. **Día cubierto** (`mundo/clima`; pregunta 9, decisión del usuario, 2026-11-26). Clima dice si el día de juego está cubierto (los días de tormenta).
+    - Con el día cubierto, la luz directa pasa a luz ambiente: luz directa = 0 y luz ambiente = L. No hay sombras del sol. La luz total L no baja: sigue siendo la de la regla 4 pasada por el filtro, así que se respetan `luz_minima_noche`, el filtro (regla 5) y el límite de destellos (regla 11).
+    - Vale en todos los estados, también con la luz fija: con la luz fija, un día cubierto se ve cubierto.
+    - El sol que se ve sigue su camino (reglas 6 y 7) aunque no dé luz directa; solo cambia el reparto.
+    - Sin relámpagos visuales: la tormenta solo suena (trueno; `mundo/clima`).
+    - Las nubes y la lluvia las dibuja la presentación de clima; el cielo de la curva sigue a la luz y al tono (regla 13).
+    - [PREGUNTA] Cómo cambia el reparto al empezar o acabar un día cubierto con el sol que se ve sobre el horizonte (con la luz fija, o a 50x con el sol por detrás de la hora): de golpe a las 00:00, o pasando la fracción de luz directa por el filtro de la regla 5. La luz total no cambia en ningún caso (pregunta 16).
 
 ### Estados y transiciones
 Estos son los estados de lo que sigue el sol que se ve. La pausa los congela todos (regla 8).
@@ -141,8 +150,9 @@ Todo avanza por fotograma, en tiempo real; nada va por paso de simulación. El c
 | Sistema | Entra al ciclo de luz | Sale del ciclo de luz | Dueño |
 |---|---|---|---|
 | partida/tiempo | Hora y estación como fases continuas; estado efectivo | — | Tiempo (el dato); ciclo de luz (curva, sol, filtro y luz fija) |
-| partida/opciones-y-mods | Opción de luz fija | Si la casilla está en enfriamiento y cuánto le queda | Opciones (la casilla); ciclo de luz (el enfriamiento) |
-| interfaz/avisos, interfaz/herramientas-de-trazado, interfaz/camara-y-controles, logistica/caminos, mundo/terraformacion | — | Garantía: la luz, el tono, la niebla y el procesado de pantalla no afectan a sus marcas, que se dibujan sin sombreado; las de estados críticos, siempre encima (regla 10) | Ellos (sus marcas) |
+| partida/opciones-y-mods | Opción de luz fija | Si la casilla está en enfriamiento y cuánto le queda; el mensaje al cargar (regla 9) | Opciones (la casilla, si el menú pausa y el mensaje); ciclo de luz (el enfriamiento y la condición del mensaje) |
+| mundo/clima | Si el día de juego está cubierto | — | Clima (el dato); ciclo de luz (el reparto, regla 14) |
+| interfaz/avisos, interfaz/herramientas-de-trazado, interfaz/camara-y-controles, logistica/caminos, mundo/terraformacion | — | Garantía: el aspecto de sus marcas no depende de la luz, el tono, la niebla ni la hora; las de estados críticos, siempre encima; el agua no tapa ninguna (regla 10) | Ellos (sus marcas) |
 | Vista del agua (agua/hidrologia) | — | La luz ambiente y el cielo que refleja el agua; requisito de que el agua turbia de Inundado se distinga de noche (regla 10) | Hidrología (cómo se ve el agua) |
 | Presentación (escena) | — | Luz directa y su dirección, luz ambiente, color del cielo y tono (regla 13) | Ciclo de luz |
 
@@ -197,7 +207,8 @@ donde p_min_día es el peso más bajo entre las franjas que se solapan con [`sal
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | velocidad_angular_sol_max_grados_s | float | 1–90 | °/s | data/ | Tope de giro del sol que se ve |
-| Δt | float | ≥ 0 | s reales | calculado | Tiempo real del fotograma; 0 fuera de Corriendo (regla 8) |
+| Δt | float | 0–`delta_fotograma_max_s` | s reales | calculado | Tiempo real del fotograma, acotado: min(tiempo real, `delta_fotograma_max_s`); 0 fuera de Corriendo (regla 8) |
+| delta_fotograma_max_s | float | 0,02–0,25 | s reales | data/ | Tope del tiempo de fotograma que usan el seguidor del sol y el filtro (pregunta 14, decisión del usuario, 2026-11-26) |
 | duracion_dia_real_s | float | 60–900 | s reales | data/ (tiempo) | Lo que dura un día a 1x |
 | Σ | float | 0,97–24 | h | calculado (tiempo, F1) | Día ponderado |
 | p_f, p_min_día | float | 0,02–1 | — | data/ (tiempo) | Peso de la franja; el más bajo de las franjas de día |
@@ -205,7 +216,7 @@ donde p_min_día es el peso más bajo entre las franjas que se solapan con [`sal
 **Rango de salida:**
 - A 1x de día, el máximo de ω_1x es 1,38°/s con los datos propuestos y 5,5°/s con un día de 60 s y las mismas franjas. Con franjas diurnas de peso muy bajo crece mucho más, y esos datos la validación los rechaza.
 - Sin franjas, `ω_v = 360 × v / duracion_dia_real_s`: a 5x, 7,5°/s; a 50x, 75°/s. Con días de menos de 180 s, el sol que se ve se queda atrás a 5x: es una consecuencia aceptada de los datos.
-- Con Δt = 0 el sol queda quieto. Un fotograma largo (un tirón) solo avanza hasta el tope × Δt, sin saltar.
+- Con Δt = 0 el sol queda quieto. Un fotograma largo (un tirón) cuenta como `delta_fotograma_max_s`, así que el sol avanza como mucho tope × `delta_fotograma_max_s` (con la propuesta y el tope de 90°/s, 9°), sin saltar; tras el tirón alcanza la hora girando con el tope.
 
 **Ejemplo:** con los datos propuestos, 10 × 240 × 0,6 = 1.440 ≥ 15 × 13,28 = 199,2, así que valida. Con un día de 60 s, 10 × 60 × 0,6 = 360 ≥ 199,2, también. Con un tope de 1: 1 × 240 × 0,6 = 144 < 199,2, y se rechaza.
 
@@ -221,7 +232,7 @@ La fórmula del filtro se define como:
 | L_k | float | luz_minima_noche–1 | fracción de la luz de mediodía | calculado | Luz que se ve en el fotograma k |
 | O_k | float | luz_minima_noche–1 | fracción de la luz de mediodía | calculado | Objetivo de luz (regla 4) |
 | filtro_luz_s | float | 0–1 | s reales | data/ | Constante de tiempo del filtro |
-| Δt | float | ≥ 0 | s reales | calculado | 0 fuera de Corriendo, así que la luz queda congelada (regla 8) |
+| Δt | float | 0–`delta_fotograma_max_s` | s reales | calculado | El mismo Δt acotado de F2; 0 fuera de Corriendo, así que la luz queda congelada (regla 8) |
 
 **Rango de salida:** L_k queda siempre entre L_{k−1} y O_k, así que nunca sale de [`luz_minima_noche`, 1]. Con el objetivo constante, la forma exponencial hace que el resultado no dependa de los fotogramas por segundo. Con el objetivo en rampa depende poco: el retraso crece en torno a medio fotograma (entre 30 y 144 fps, en la rampa de 50x, unos 0,04 de luz). Al empezar o cargar, L_0 = O_0 (regla 9). El tono por hora pasa por el mismo filtro (regla 2).
 **Ejemplo** (cifras de la séptima revisión de tiempo): a 50x, con un día de 240 s y 0,3 s, una rampa se retrasa como mucho 0,3 s (1,5 h de mundo), la noche llega a casi toda su profundidad y la componente diaria conserva un 93 % de su amplitud. Con 1 s, el desfase sería de unas 3,5 h y la noche llegaría solo al 87 % (88,8 % con la curva que simuló el technical-artist). A 100x con un día de 60 s, la luz queda entre unos 0,38 y 0,75: la noche solo llega al 69 % de su profundidad, (1 − L_mín) / (1 − `luz_minima_noche`) (la definición de CA-52), y la amplitud diaria es un 41 % de la completa. Es una consecuencia de esos datos.
@@ -262,13 +273,15 @@ Un escalón a mitad de una rampa puede añadir hasta dos cambios, no uno. Pasar 
 9. **Si se desactiva la luz fija a 50x:** la hora (75° por segundo) alcanza al sol que se ve en menos de 6 s, o antes queda de noche con el que se ve en el horizonte o por debajo. Entonces pasa a Siguiendo.
 10. **Si se carga con la luz fija activa:** empieza en Fija, sin tránsito (regla 9). Al cargar no hay ningún enfriamiento abierto.
 11. **En Detenido (generación y asentamiento del valle):** la luz y el sol son los de `hora_inicio_h` (el sol en el punto de salida si es de noche) o, con la luz fija activa, los de `hora_luz_fija`; quietos en los dos casos (regla 9). A las 06:00 se ve gracias al suelo de legibilidad (regla 10).
-12. **Si hay un tirón** (un fotograma de 2 s, por ejemplo): el sol avanza como mucho tope × Δt y el filtro se acerca al objetivo (F2, F3). Es un solo cambio, así que no da un destello.
+12. **Si hay un tirón** (un fotograma de 2 s, por ejemplo): cuenta como `delta_fotograma_max_s` (0,1 s con la propuesta). El sol avanza como mucho tope × 0,1 s (1° con el tope propuesto, 9° con el de 90°/s) y el filtro se acerca al objetivo lo que corresponde a 0,1 s (F2, F3). Es un solo cambio, así que no da un destello. Después, el sol y la luz alcanzan a la hora con el tope y el filtro.
 13. **Si el equipo no llega a la velocidad** (regla 11 de tiempo): la hora avanza más despacio, nunca a saltos, porque lo que se pierde es tiempo real y no pasos. La luz sigue a la hora sin saltar.
 14. **Si `filtro_luz_s` = 0:** no hay filtro y la luz es la de la curva. Los destellos siguen por debajo del límite (F4); el parpadeo a 50x se juzga con captura.
 15. **Si los datos no validan** (una curva con más de una subida o bajada al día, `hora_luz_fija` en una rampa, un tope por debajo de F2, la salida o la puesta fuera de sus rampas): la partida no se crea y el error nombra el parámetro, como en tiempo (su caso 15).
 16. **Si el sol que se ve llega a la puesta en el mismo fotograma en que se pone la hora:** salta en ese fotograma, por el orden de la regla 6.3.
 17. **Si se carga una partida cuyo calendario guardado, con el tope actual, no pasa F2** (por ejemplo, tras cambiar un mod de luz): se carga igual, con un mensaje al cargar que nombra el tope, la franja y `duracion_dia_real_s`. A 1x, el sol que se ve puede ir por detrás del de la hora; la luz sigue a la hora igual (regla 9).
-18. **Si se cambia la opción en pausa:** el estado cambia, nada se mueve, y la casilla dice «se aplica al reanudar» hasta que se reanuda (regla 8; requisitos de interfaz).
+18. **Si se cambia la opción en pausa:** el estado cambia, nada se mueve, y la casilla dice «se aplica al reanudar» hasta que se reanuda (regla 8; requisitos de interfaz). Si el menú de opciones pausa el juego lo decide `partida/opciones-y-mods`; si pausa, todo cambio hecho desde él es un cambio en pausa.
+19. **Si se activa la luz fija de madrugada y se desactiva enseguida** (a las 02:00 a 1x, con el sol esperando en levante, desactivándola a 1 s): el sol que se ve está unos 10° sobre el horizonte y la hora sigue de noche, así que el Tránsito de vuelta no termina. Recorre el arco de día con la luz de su dirección (unos 18 s de luz de día mientras la hora pasa de la madrugada al amanecer) y sigue hacia delante hasta coincidir con la hora, como mucho unos 42 s (regla 7). Es el coste aceptado de que el sol avance solo hacia delante (pregunta 11, decisión del usuario, 2026-11-26).
+20. **Si el día es cubierto** (`mundo/clima`): no hay luz directa ni sombras; la luz total es la misma que sin cubierto, también de noche, con la luz fija y en los tránsitos (regla 14). Sin relámpagos visuales.
 
 ## Dependencias
 
@@ -279,12 +292,13 @@ Un escalón a mitad de una rampa puede añadir hasta dos cambios, no uno. Pasar 
 | partida/tiempo | Fuerte | Hora y estación como fases continuas; estado efectivo; `duracion_dia_real_s`, franjas y Σ (para F2) | Aprobada; la lista |
 | partida/opciones-y-mods | Débil (sin ella, todo funciona salvo la luz fija) | Opción de luz fija; enfriamiento de la casilla | Sin especificación; al especificarla debe listarla |
 | interfaz/camara-y-controles | Débil | Norte de la brújula, para el azimut (F1) | Aprobada; la lista en el otro sentido (abajo) |
+| mundo/clima | Débil (sin ella, ningún día es cubierto) | Si el día de juego está cubierto (regla 14) | Borrador; la lista entre sus dependientes |
 
 **Qué depende del ciclo de luz**
 
 | Subsistema | Tipo | Qué usa | Lo lista en su especificación |
 |---|---|---|---|
-| interfaz/avisos | Débil | Garantía de noche: sus marcas se dibujan sin sombreado y se ven de noche y con la luz fija; las críticas, siempre encima, también sin niebla ni procesado de pantalla (regla 10) | Sí (borrador; ampliación recogida en la propagación del 2026-11-26, `58dfaad`) |
+| interfaz/avisos | Débil | Garantía de noche: sus marcas se dibujan sin sombreado y se ven de noche y con la luz fija; las críticas, siempre encima; el agua no tapa ninguna (regla 10) | Sí (borrador; ampliación recogida en la propagación del 2026-11-26, `58dfaad`; «el agua no tapa ninguna» recogido al aplicar las decisiones de la segunda revisión) |
 | interfaz/herramientas-de-trazado | Débil | La misma garantía para sus marcas de obra y de plano | Sí (aprobada; ampliación sin niebla ni procesado recogida el 2026-11-26, `10aae60`) |
 | interfaz/camara-y-controles | Débil | La garantía para el pulso de llegada, la selección y el resalte (regla 10) | Sí (aprobada; propagación del 2026-11-26, `6aa1f37`) |
 | logistica/caminos | Débil | La garantía para la señal de Cortado, crítica y siempre encima, y para sus marcas de obra, sin sombreado y con oclusión (regla 10) | Sí (aprobada; propagación del 2026-11-26, `e7175fd`) |
@@ -309,13 +323,15 @@ Un escalón a mitad de una rampa puede añadir hasta dos cambios, no uno. Pasar 
 | `hora_luz_fija` (hh:mm) | 10:00 (sexta revisión de tiempo) | Dentro de la luz plena de la curva (con la propuesta, 07:30–17:00) | Sombras largas de tarde | Luz de amanecer | Regla 7 |
 | `velocidad_angular_sol_max_grados_s` | 10 (se ajusta con captura a 5x con el sol bajo) | 1–90, y la validación de F2 | Sombras que barren la pantalla a 50x | El sol va muy por detrás de la hora a 5x | Regla 6; F2 |
 | `filtro_luz_s` | 0,3 (revisión del 2026-11-24; se ajusta con captura) | 0–1 (0 es sin filtro) | La luz va por detrás de la hora a 50x (con 1 s, unas 3,5 h de mundo) y la noche no llega a toda su profundidad | La noche corta de 50x parpadea | Regla 5; F3, F4 |
+| `delta_fotograma_max_s` | 0,1 (provisional; se ajusta con captura y en el ADR de render) | 0,02–0,25 | Un tirón gira el sol y mueve la luz de golpe | Con pocos fotogramas por segundo, el sol y la luz se quedan atrás | F2, F3; caso 12 |
 | `enfriamiento_luz_fija_s` | 1 (pregunta 3) | 0,5–5 (el mínimo es un margen que comprueba CA-41f; ver F4) | La opción parece que no responde | Pulsarla seguido podría hacer destellar la luz | Regla 7; F4 |
 
 Validación al arrancar:
 - las horas (`salida_sol`, `puesta_sol`, `hora_luz_fija` y los puntos de la curva) se escriben en hh:mm y se convierten a segundos enteros de mundo;
 - la curva tiene puntos ordenados que cubren de 00:00 a 24:00, valores de 0 a 1, algún tramo a 1, y una sola subida y una sola bajada al día (F4);
 - las rampas de la curva caen en franjas de peso 1 de tiempo (regla 1);
-- los tonos (por hora y por estación) tienen luminancia 1 (regla 2), y hay uno por estación;
+- los tonos (por hora y por estación) tienen luminancia 1 ± 0,1 % (regla 2), y hay uno por estación;
+- `elevacion_luz_directa_min_grados` < `elevacion_sol_max_grados` y `elevacion_sombra_min_grados` < `elevacion_sol_max_grados`, para que la luz directa llegue a su valor pleno y la elevación de sombra no sea la misma todo el día (pregunta 14, decisión del usuario, 2026-11-26);
 - `salida_sol` y `puesta_sol` caen dentro de las rampas de `curva_luz` (con la propuesta, 06:00–07:30 y 17:00–22:00, extremos incluidos), y `hora_luz_fija`, donde la curva vale 1 (con la propuesta, 07:30–17:00, extremos incluidos);
 - el tope cumple la validación de F2 con los datos de tiempo de la partida nueva. Al cargar, la validación de F2 con el calendario guardado no impide la carga (regla 9, caso 17).
 
@@ -330,11 +346,12 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 - **Noche legible** (regla 10):
   - el art-director fija `luz_minima_noche` con capturas sobre el greybox a la hora más oscura, a 1x y a 50x, con colonos, agua, un estado crítico, un tramo Cortado y un sitio Inundado en el encuadre; las prepara el art-director y las aprueba el usuario con una lista sí/no por elemento;
   - el agua se distingue del terreno de noche; además refleja el cielo nocturno, que sigue a la luz (regla 13);
-  - lo de interfaz que se dibuja en el mundo va sin sombreado, sin niebla ni procesado de pantalla; las marcas de estados críticos, siempre encima (regla 10);
+  - el aspecto de lo de interfaz que se dibuja en el mundo no depende de la luz, el tono, la niebla ni la hora; las marcas de estados críticos, siempre encima, y el agua no tapa ninguna marca (regla 10);
   - las etiquetas del mundo llevan contorno o fondo propio.
 - **Exposición fija** (propuesta aceptada por el usuario, 2026-11-26): la cámara no adapta la exposición a la luz, y el resplandor (glow) tampoco se adapta. Si se adaptaran, la noche se aclararía sola y la exposición podría oscilar y destellar.
 - **Luz directa, ambiente y cielo** (regla 13): la luz directa se apaga al acercarse el sol al horizonte, así que el salto de la regla 6.3 y las esperas no se ven. El cielo, la niebla y el ambiente siguen a la luz y al tono.
 - **Sombras:** las proyecta la luz directa del sol que se ve. Son largas al amanecer y al anochecer y cortas a mediodía, y se desvanecen con el sol en el horizonte. A 50x dan una vuelta lenta (caso 2).
+- **Día cubierto** (regla 14): sin luz directa ni sombras del sol, con la misma luz total; se ve igual con la luz fija. Sin relámpagos. Las nubes y la lluvia son de la presentación de clima.
 - **Tono:** el de la curva por horas (por ejemplo, dorado al anochecer) y el de la estación (regla 2), como color de la luz y del cielo, no como filtro de pantalla. Los propone el art-director con captura, que comprueba también que las marcas (por ejemplo, iconos amarillos o naranjas) se siguen distinguiendo con el dorado del anochecer y con cada tono de estación.
 - **Fotosensibilidad:** además del criterio automático (F4), el contador de F4 se aplica a la luminancia media de cada fotograma de una captura a 50x, que mide la pantalla de verdad y es el que decide. El usuario la revisa además: sin destellos, sin sombras que barren la pantalla, sin destellos rojos saturados, y el día y la noche se distinguen.
 - **Coste** (pregunta 8, decisión del usuario, 2026-11-26). El ciclo de luz es una variación de la iluminación global; el umbral en ms lo fijan el spike R-06 y el ADR de render.
@@ -343,8 +360,10 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 - **Sonido:** el ciclo de luz no suena. El ambiente sigue la hora y la estación, no la luz (`partida/tiempo`; lo especifica el sound-designer), así que con la luz fija los pájaros del amanecer suenan al amanecer de la hora.
 
 ## Requisitos de interfaz
-- **Casilla de luz fija,** en `partida/opciones-y-mods`. Su ayuda dice con texto que la luz se queda a la hora de `hora_luz_fija`, con el valor de los datos (con la propuesta, «La luz se queda a las 10:00; la hora sigue en el reloj»; un mod puede cambiarla, regla 12) y que el sol llega a ella poco a poco, y puede pasar por una noche hasta llegar.
-- **Enfriamiento:** mientras dura, la casilla no se deshabilita (para no mover el foco del teclado o del mando): ignora la pulsación y muestra un texto breve («un momento»), no solo un color.
+- **Casilla de luz fija,** en `partida/opciones-y-mods`. Su ayuda dice con texto que la luz se queda a la hora de `hora_luz_fija`, con el valor de los datos (con la propuesta, «La luz se queda a las 10:00; la hora sigue en el reloj»; un mod puede cambiarla, regla 12) y que el sol llega a ella poco a poco, y puede pasar por una noche hasta llegar. Dice también que los colonos siguen el reloj, no la luz (pregunta 15, decisión del usuario, 2026-11-26). Con la propuesta: «La luz se queda a las 10:00. El sol llega poco a poco y puede pasar por una noche. La hora sigue en el reloj, y los colonos siguen la hora.»
+- **Si el menú de opciones pausa** lo decide `partida/opciones-y-mods`. La ayuda anticipa el tránsito en los dos casos: el cambio se ve al volver al juego.
+- **Enfriamiento:** mientras dura, la casilla no se deshabilita (para no mover el foco del teclado o del mando): ignora la pulsación y muestra un texto breve («un momento») durante todo el enfriamiento, no solo al pulsar y no solo con un color (pregunta 15, decisión del usuario, 2026-11-26).
+- **Mensaje al cargar** (regla 9): lo muestra `partida/opciones-y-mods`, con la frase llana y el detalle técnico.
 - **Cambio en pausa:** mientras haya un cambio de la opción sin aplicar por estar en pausa, la casilla muestra con texto «se aplica al reanudar» (regla 8; caso 18).
 - **Sin indicador propio en pantalla.** La luz es la indicación de la hora, y el reloj de tiempo da la hora exacta. Con la luz fija a 50x, la hora exacta se lee en pausa (decisión del usuario en tiempo, 2026-11-25, novena revisión). Un indicador de fase del día a 50x queda como mejora de interfaz.
 
@@ -356,17 +375,19 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 | partida/tiempo (aprobada) | Contrato (requisitos visuales); F1 (`seg_por_hora`); regla 2 (la salida y la puesta no cambian con la estación); regla 11 (atraso); estados efectivos; casos 14, 15 y 19 | Contrato; reglas 3 y 8 a 10; F2; casos 1, 11, 13 y 15 |
 | interfaz/avisos (borrador) | Reglas 14 a 16 (marcas) y sus requisitos visuales (se ven de noche, no más de 3 destellos por segundo) | Regla 10; Dependencias |
 | interfaz/herramientas-de-trazado (aprobada) | Sus marcas de obra y de plano | Regla 10 |
+| mundo/clima (borrador) | Día cubierto en los días de tormenta; sin relámpagos visuales | Regla 14; caso 20 |
 | interfaz/camara-y-controles (aprobada) | Norte de la brújula; pulso de llegada | F1; regla 10 |
 | agua/hidrologia (aprobada) | Lámina con reflejo; agua turbia de Inundado | Reglas 10 y 13 |
 | logistica/caminos (aprobada) | Señal de Cortado | Regla 10 |
-| mundo/terraformacion (aprobada) | Marca de tramo bajo agua | Regla 10 |
+| mundo/terraformacion (aprobada) | Marca de tramo bajo agua, que se lee sobre el agua (su CA-38b) | Regla 10 |
 | docs/00-vision/pilares.md y production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md | Principio transversal; sin marcas persistentes (la noche no añade marcas al mundo) | Fantasía; regla 10 |
 
 ## Pendiente de arquitectura (→ ADR)
 - **Render** (spike R-06 y ADR de render): coste de las sombras de un sol que gira; reutilizarlas con el sol quieto y su frecuencia de actualización; iluminación global dinámica, sí o no; el umbral en ms y el equipo de referencia (pregunta 3 de tiempo).
 - **Sombras direccionales:** si se pueden reutilizar con el sol quieto o se vuelven a dibujar cada fotograma y al mover la cámara; el titileo de las cascadas mientras el sol gira; la distancia de sombra frente a la vista de 8 km y el zum estratégico; las sombras de miles de colonos y de la vegetación (MultiMesh) a distancia.
 - **Reparto de la luz** (regla 13): cómo se reparten la luz directa, el ambiente, el cielo y la niebla en el entorno de render; el coste de actualizar la radiancia del cielo cada fotograma y su efecto en el reflejo del agua.
-- **Marcas sin sombreado:** su material, su exclusión de la niebla y del procesado de pantalla, y su orden de dibujo; las críticas sin oclusión.
+- **Marcas sin sombreado:** cómo se cumple el requisito de aspecto de la regla 10 (material, pasada aparte o exclusión de la niebla y del procesado de pantalla) y su orden de dibujo; las críticas sin oclusión; ninguna marca tapada por el agua.
+- **Día cubierto** (regla 14): cómo pasa la luz directa al ambiente en el entorno de render.
 - **Exposición fija** en el entorno de render, con el resplandor sin adaptación.
 - **Dónde vive la lógica:** la curva, el seguidor del sol, el filtro y el recuento de destellos son lógica pura que se prueba con el reloj inyectado y sin render (CA-41). Dónde vive dentro de `src/Game`.
 - **Datos de presentación:** cómo se leen y se validan en `data/`, incluida la validación de F2, que necesita los datos de tiempo de la partida.
@@ -374,7 +395,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 - **Viabilidad no comprobada contra la documentación de Godot** (luz direccional, sombras, entorno): se apunta para la arquitectura.
 
 ## Preguntas abiertas
-Siete abiertas (9 a 15, de la segunda revisión de diseño, al final de esta sección). Las ocho preguntas del material trasladado se cerraron con el usuario el 2026-11-26:
+Una abierta (16, al final de esta sección); las 9 a 15 de la segunda revisión se resolvieron el 2026-11-26. Las ocho preguntas del material trasladado se cerraron con el usuario el 2026-11-26:
 1. ~~Contraste de noche~~ (antes pregunta 4 de tiempo; CA-42). **Por capas:** las marcas y los avisos críticos se dibujan sin sombreado, así que la luz no les afecta; los colonos y el agua se leen gracias a un suelo de legibilidad (`luz_minima_noche`, fijado con captura sobre el greybox), y el agua refleja el cielo. Se comprueba con capturas a la hora más oscura, a 1x y a 50x, revisadas por el usuario.
 2. ~~Sol bajo el suelo con datos rápidos~~. **Esperar en levante:** en el salto nocturno, el sol que se ve va al punto de salida (elevación 0) y espera allí hasta que sale el de la hora. Siguiendo a la hora, el sol que se ve nunca está bajo el horizonte.
 3. ~~Desactivar la luz fija a mitad del tránsito~~. **Tránsito de vuelta:** al desactivarla, el sol que se ve sigue en tránsito, hacia delante y con el tope, con la luz de su dirección, hasta que coincide con el de la hora. El cambio de lo que sigue la luz pasa por el filtro, y la opción tiene un enfriamiento (`enfriamiento_luz_fija_s`).
@@ -393,11 +414,14 @@ Revisión de diseño (2026-11-26, sesión luz-rev; registro en `revisiones.md`).
 - D4. **Fija también en Detenido** si la luz fija está activa (regla 9, caso 11).
 - D5. **Cargar y avisar** si el calendario guardado no pasa F2 con el tope actual (regla 9, caso 17).
 
-Segunda revisión de diseño (2026-11-26, sesión luz-rev2; registro en `revisiones.md`): NEEDS REVISION. Las correcciones de una sola lectura ya están aplicadas. Quedan para el usuario:
-9. [PREGUNTA] **Día cubierto de `mundo/clima`:** qué hace con la luz (clima dice que solo le dice al ciclo de luz si el día está cubierto, y la regla 3 no tiene esa entrada), si se ve con la luz fija y si hay relámpagos visuales.
-10. [PREGUNTA] **Qué es L:** la luminancia de una superficie llana (definición actual) o la intensidad de las fuentes (la luz directa sobre lo llano da energía × sen(e)).
-11. [PREGUNTA] **Tránsito de vuelta de noche con el sol ya sobre el horizonte** (activar a las 02:00 a 1x y desactivar 1 s después): ~18 s de luz de día de madrugada.
-12. [PREGUNTA] **El agua frente a las marcas no críticas** (`interfaz/avisos` dice que las tapa; `mundo/terraformacion` CA-38b pide leer sobre el agua la marca de tramo bajo agua).
-13. [PREGUNTA] **«Sin niebla ni procesado de pantalla»** como requisito de aspecto o como exclusión del procesado; y cómo se compara CA-42b con resplandor y antialiasing.
-14. [PREGUNTA] **Rangos cruzados de F1 y tirones con tope alto** (luz directa inerte con elevación máxima baja; 180° en un fotograma de 2 s con tope 90).
-15. [PREGUNTA] **Interfaz:** si el menú de opciones pausa (de `partida/opciones-y-mods`); dueño y texto llano del mensaje al cargar (D5); aviso en la ayuda de que los colonos siguen el reloj; «un momento» todo el enfriamiento o solo al pulsar; tolerancia de «luminancia 1» al validar.
+Segunda revisión de diseño (2026-11-26, sesión luz-rev2; registro en `revisiones.md`): NEEDS REVISION. Las preguntas 9 a 15 las resolvió el usuario el 2026-11-26 con la opción recomendada en todas (aplicadas en la sesión aplicar-rev2):
+9. ~~Día cubierto de `mundo/clima`~~. **Resuelta (usuario, 2026-11-26):** con el día cubierto, la luz directa pasa a ambiente, sin sombras y sin bajar la luz total; respeta `luz_minima_noche`, el filtro y el límite de destellos; también con la luz fija; sin relámpagos visuales (regla 14). Es la misma decisión que la 3(a) de clima.
+10. ~~Qué es L~~. **Resuelta (usuario, 2026-11-26):** L es la intensidad de las fuentes, y la captura decide cómo se ve cada superficie (Definiciones).
+11. ~~Tránsito de vuelta de noche con el sol ya sobre el horizonte~~. **Resuelta (usuario, 2026-11-26):** se acepta como coste de que el sol avance solo hacia delante (regla 7, caso 19).
+12. ~~El agua frente a las marcas no críticas~~. **Resuelta (usuario, 2026-11-26):** el agua nunca tapa ninguna marca (regla 10); se propaga a `interfaz/avisos`.
+13. ~~«Sin niebla ni procesado de pantalla»~~. **Resuelta (usuario, 2026-11-26):** es un requisito de aspecto; el cómo va al ADR; CA-42b compara solo el interior de la máscara, sin los bordes (regla 10).
+14. ~~Rangos cruzados de F1 y tirones con tope alto~~. **Resuelta (usuario, 2026-11-26):** se valida que las elevaciones mínimas de luz directa y de sombra queden por debajo de la máxima, y se acota el tiempo de fotograma (`delta_fotograma_max_s`, F2).
+15. ~~Interfaz~~. **Resuelta (usuario, 2026-11-26):** si el menú pausa lo decide `partida/opciones-y-mods` y la ayuda anticipa el tránsito; el mensaje al cargar lo muestra opciones-y-mods con una frase llana; la ayuda dice que los colonos siguen el reloj; «un momento» todo el enfriamiento; luminancia de los tonos con ± 0,1 % (requisitos de interfaz; regla 2).
+
+Abierta tras aplicar las decisiones:
+16. [PREGUNTA] **Cambio del reparto al empezar o acabar un día cubierto** con el sol que se ve sobre el horizonte (luz fija, o 50x con el sol por detrás): de golpe a las 00:00 o con la fracción de luz directa pasada por el filtro (regla 14). La luz total no cambia en ningún caso.
