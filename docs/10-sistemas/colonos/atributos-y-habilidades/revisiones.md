@@ -147,3 +147,22 @@ Sesión aplicar-rev3. El usuario eligió la opción recomendada en todas las dec
 - **Decisión 4.** Aplicada ya: la vida previa cuenta desde `edad_aprendizaje_pleno_anios`; se deja constancia en la regla 13 y se cierra el subcaso en Preguntas abiertas.
 - Preguntas abiertas en la especificación: 6 (1 a 4, 6 y 7, aplazadas o de otros sistemas); la 5, la 8 y la 9 están resueltas.
 - No hay propagaciones a otros borradores. Propuestas para `interfaz/capas-de-informacion` (desempate de la lista y filtro por rango) siguen sin tocar.
+
+## Revisión — 2026-11-26 — Verdict: APPROVED
+Modo: lean (comprobación ligera por decisión del usuario) · Tamaño: M · Sesión atributos-rev4, sin ventana. Un solo revisor leyó especificación y pruebas completas; no se lanzaron especialistas, porque no quedaba nada que exigiera dominio o síntesis. El estado del documento no cambia: lo decide el usuario.
+Bloqueos: 0 · Veredicto anterior resuelto: sí (los dos bloqueos de la tercera revisión)
+Comprobado:
+- **Bloqueo «oficio previo invisible» (colono B de CA-35):** resuelto. Los estados vacíos, «practicadas alguna vez o de oficio previo», «Aún no ha trabajado» (solo sin práctica ni oficio previo), CA-35, CA-66 y CA-72 dicen lo mismo.
+- **Bloqueo «oficio previo con habilidad 0» (PREGUNTA 8, opción a):** resuelto y coherente en regla 13, F7 (I > 0 siempre que se evalúa; rango de salida), Parámetros (validación y rangos de `fraccion_jornada_vida_previa` y `suelo_desuso`), interfaz y CA-27, CA-61, CA-67, CA-71, CA-72. No queda ninguna lista de oficios previos guardada: la tabla de guardado no la pide.
+- **Decisiones posteriores entre sí:** PREGUNTA 9 (Fallecido sin estado de práctica; CA-73), plaza vacía solo con colonos sin puesto (requisito 2; CA-69; subcaso de la PREGUNTA 2) y vida previa desde `edad_aprendizaje_pleno_anios` (regla 13 = F7) no se contradicen. Preguntas abiertas: 1 a 4, 6 y 7 aplazadas o de otros sistemas; 5, 8 y 9 resueltas.
+- **Dependencia aprobada `partida/tiempo`:** las referencias (reglas 3, 4, 5 y 12, «Contador y fecha dentro del paso», `factor_calendario`, rango de `dias_por_estacion` 10–90) siguen existiendo y dicen lo mismo. Desde la tercera revisión solo cambió en tiempo una línea sobre avisos (cd20e08), que no afecta.
+- **Cifras recalculadas, todas cuadran:** F1 (0,78; 54,6; −16; el «mínimo» 3 / 0 / −2 / 1), factor de edad de F2, calibración de F2 (70,3; 61,5; 46,5), día de F2 (0,0167) y de F4 (0,146), tabla de F4 (89,7; 61,2; 38,5; 76,7; 98,6; 93,6), F3 (58,47; D ≈ 15; d ≈ 7,5; 77,8 y ≈ 70), F5, F6, F7 (I = 18,67 y 21,2 máximo; 69,2; 44,5; 8,03; 4,2), F8, y CA-03, 05, 08, 14, 22, 24, 25, 28, 29, 35, 59, 65, 66, 67 y 70.
+Hallazgos:
+- [CORREGIDO, una lectura] CA-48 decía que cada colono inicial tiene 1 o 2 oficios previos, lo que contradice la regla 13 y CA-67/CA-72 (los de 16 años o menos no tienen ninguno). Ahora dice «cada uno de más de 16 años».
+- [MENOR] El rango de `oficios_previos_min` admite 0: entonces un colono de más de 16 años puede salir sin oficio previo con la distribución uniforme (una probabilidad que CA-67 no prueba porque fija el mínimo en 1). Es coherente con la regla 13; solo conviene que la historia de generación de colonos lo trate como caso propio.
+- [MENOR] La calibración «real» de F4 y CA-09 usan 70,3 y 61,4–61,5 («unos 61» en F2): diferencia de redondeo dentro de la tolerancia ± 0,5. Sin cambio.
+- Para la historia correspondiente: ningún pendiente nuevo. Siguen abiertos, sin bloquear, los de otras especificaciones (trabajo, ciclo de vida, transporte, `interfaz/capas-de-informacion`).
+Huellas (git hash-object, versiones revisadas, antes de la corrección de CA-48):
+- docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 421d54d45bd512b3985397690b9bddce4186350a
+- docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 651d60b826a2f08dc15f665bc36551c466ee045c
+- docs/10-sistemas/partida/tiempo/especificacion.md: e659bacf6a0b0924a43d53bccce063f1c02e0de4
