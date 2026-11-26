@@ -2,6 +2,8 @@
 
 Todo lo que queda por aplicar en documentos aprobados tras las decisiones del 2026-11-25 y 2026-11-26. Solo se puede hacer en modo admin.
 
+> **Aplicado el 2026-11-26** en la sesión admin (commits `e0d8899` a `df7b3a2`). Decisiones nuevas del usuario en esa sesión: sin detección de cruces, F2 con `margen_propuesta_pasarela_m`, sin vados (propagado a todos los documentos salvo `interfaz/avisos`, que ya no los usa), «tramo cortado por el agua» con el criterio de avisos, y el sitio del árbol muerto como elemento del mundo (pilar 5).
+
 ## Pasos
 1. En el PC, abre una terminal en `C:\GameDev\The Grass` y ejecuta `tools\claude-grass.cmd admin`.
 2. Comprueba que no hay sesiones en paralelo escribiendo en estos documentos (`tools\reclamos.ps1 -Accion listar`). Las sesiones en paralelo del 2026-11-26 (avisos, recursos, clima, ciclo de luz, atributos) no tocan ninguno: no se tocan sus carpetas.
