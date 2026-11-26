@@ -389,3 +389,12 @@ Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-ma
 - Regla 13: la planta retirada da madera y leña (dos recursos, cantidades de la lista de especies), que van a un almacenamiento con sitio o quedan como montón suelto en su celda. Nueva viñeta: la obra traslada los montones sueltos de su huella antes de cambiar la celda (a un almacenamiento o a la celda libre más cercana fuera de la huella); un montón no hace el encargo no construible ni corta el paso, y con agua encima no se mueve, así que la celda espera. Regla 3, punto 1, lo incluye en el orden mínimo.
 - Dependencias, `ecologia/vegetacion`: el contrato provisional pasa a madera y leña por planta en la lista de especies.
 - pruebas.md: CA-24 con madera y leña en m³ y un almacenamiento; nuevos CA-24b (montón suelto sin almacenamiento), CA-24c (traslado antes del cambio) y CA-24d (montón con agua); CA-05c cuenta la madera y la leña de las plantas.
+
+## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre la propagación de recursos y clima)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 (aceptó las recomendadas). Sin /design-review; el estado no cambia. Sustituye el «almacenamiento con sitio» de la entrada anterior (commit 74e47bf).
+- Regla 13, «Lo que dejan»: la madera y la leña de una planta retirada van adonde decida `logistica/almacenamiento` (sin especificación todavía); mientras tanto quedan como montón suelto en la celda de la planta. No van al acopio.
+- Regla 13, «Montones sueltos en la huella»: la obra los traslada adonde decida `logistica/almacenamiento`; mientras tanto, a la celda libre más cercana fuera de la huella, donde siguen como montón suelto.
+- Regla 5: el acopio solo guarda materiales de obra (tierra, piedra y la madera de los muros cancelados); no guarda madera ni leña de plantas.
+- **Confirmado por el usuario:** un montón suelto con agua encima no se traslada y la obra espera a que baje el agua (regla 13; CA-24d).
+- Dependencias, Interacción y Referencias cruzadas: nueva fila `logistica/almacenamiento` (sin especificación, débil; provisional: montón suelto).
+- pruebas.md: CA-24 sin almacenamiento; CA-24b pasa a comprobar que el acopio no recibe madera ni leña y que quedan como montón suelto; CA-24c, traslado a la celda libre más cercana y el acopio no lo recibe; CA-24d anota la confirmación; CA-05c sin «otros almacenamientos» y la madera de las plantas nunca entra en un acopio.
