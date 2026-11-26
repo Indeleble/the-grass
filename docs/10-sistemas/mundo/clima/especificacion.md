@@ -82,7 +82,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
    - Salen de la media de la estación, interpolada entre estaciones para que no haya saltos, más una **anomalía** del día. La misma anomalía se suma a la mínima y a la máxima.
    - La anomalía se sortea cada día y conserva parte de la del día anterior (F4), así que los días fríos y los calurosos llegan en rachas.
    - Son valores de ese día de juego: no se multiplican por `factor_calendario` ni se suman entre días.
-   - **Clase de proceso** (`partida/tiempo`, regla 4; decisión del usuario, 2026-11-26, revisión). El tiempo del día (temperatura, viento y humedad) es una **muestra por día de juego**: ni tasa lenta ni evento. Es una cuarta clase de proceso, que se propaga a la regla 4 de `partida/tiempo` (decisión del usuario tras la segunda revisión, 2026-11-26; propagación en modo admin). Cada día de juego tiene la suya, y la persistencia de F4 es de un día de juego al siguiente. Se acepta que, con otro `dias_por_estacion`, cambien cuántos días naturales dura una racha y cuántos días de Helada o Calor tiene una estación. Quien cuente días de Helada o Calor los cuenta en días de juego (`agricultura/cultivos` lo tendrá en cuenta).
+   - **Clase de proceso** (`partida/tiempo`, regla 4; decisión del usuario, 2026-11-26, revisión). El tiempo del día (temperatura, viento y humedad) es una **muestra por día de juego**: ni tasa lenta ni evento. Es la cuarta clase de proceso de la regla 4 de `partida/tiempo`, que ya la recoge (decisión del usuario tras la segunda revisión, 2026-11-26; propagada en modo admin). Cada día de juego tiene la suya, y la persistencia de F4 es de un día de juego al siguiente. Se acepta que, con otro `dias_por_estacion`, cambien cuántos días naturales dura una racha y cuántos días de Helada o Calor tiene una estación. Quien cuente días de Helada o Calor los cuenta en días de juego (`agricultura/cultivos` lo tendrá en cuenta).
 7. **Viento regional del día.** Cada día de juego tiene una velocidad, sorteada de la distribución de su estación (F5), y una dirección: la dominante de la estación más una desviación sorteada, en [0, 360). La dirección dominante se interpola entre los centros de las estaciones como la temperatura (F3), para que no salte al cambiar de estación (decisión del usuario, 2026-11-26, tras la segunda revisión). Los días de calma y los de viento fuerte salen del propio sorteo.
 8. **Humedad ambiental regional del día:** la de la estación, interpolada entre los centros de las estaciones como la temperatura (F3; decisión del usuario, 2026-11-26, tras la segunda revisión). Un día de tormenta es la `humedad_tormenta_pct`, interpolada igual, que nunca es menor que la humedad de un día sin tormenta (decisión del usuario, 2026-11-26, revisión).
 9. **Extremos sin eventos** (elección del usuario, 2026-11-26). No hay olas de calor, heladas ni vendavales con nombre. Los extremos salen de las colas del sorteo diario (reglas 6 y 7) y de la persistencia de la anomalía (regla 6), y la sequía sale del año seco (regla 3). Ninguno es un objeto del juego ni tiene aviso propio.
@@ -156,8 +156,8 @@ Nadie le envía comandos a clima: su estado solo cambia en la fase 5, con los so
 | Sistema | Entra a clima | Sale de clima | Dueño |
 |---|---|---|---|
 | partida/tiempo | Fecha, estación, año, cambios de estación y año, fase 5 | — | Tiempo (calendario y fases); clima (su cambio en la fase 5) |
-| agua/hidrologia | Lámina y humedad del suelo por sitio, cerradas en la fase 3 (para F7 y F8) | Tipo de año en curso; la tormenta del día y su lámina; ET0 de la estación | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
-| mundo/generacion-del-mapa, mundo/terraformacion | Cota, pendiente, orientación y forma del relieve por sitio; punto de inicio (cota de referencia) | — | Ellos (el terreno); clima (lo que deriva de él) |
+| agua/hidrologia | Estado (Con agua o Inundado: agua visible) y humedad del suelo por sitio, cerrados en la fase 3 (para F7 y F8) | Tipo de año en curso; la tormenta del día y su lámina; ET0 de la estación | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
+| mundo/generacion-del-mapa, mundo/terraformacion | Cota por sitio, de la que clima deriva la pendiente, la orientación y la forma del relieve (F6); punto de inicio (cota de referencia) | — | Ellos (el terreno); clima (lo que deriva de él) |
 | ecologia/vegetacion | Cobertura vegetal por sitio, con los cultivos según su fase (regla 11) | Temperatura, humedad ambiental y viento locales | Vegetación (cobertura, viabilidad); clima (el microclima) |
 | mundo/suelo, agricultura/cultivos, ecologia/estado-ecologico | — | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor | Clima (el dato); ellos (sus umbrales y efectos; cultivos, también la cobertura de sus campos según su fase) |
 | colonos/necesidades | — | Temperatura local (el frío, para el calor mínimo) | Clima (el dato); necesidades (el umbral y el consumo de leña) |
@@ -199,14 +199,14 @@ Las fórmulas se definen como:
 |----------|------|-------|--------|--------|-------------|
 | `lluvia_mm_estacion[e]` | float | 0–500 | mm | data/ | Lluvia de un año normal en la estación |
 | f_lluvia | float | 0,2–2 | — | calculado | 1 en año normal, `factor_lluvia_anio_seco` en año seco y `factor_lluvia_anio_humedo` en año húmedo |
-| N = `tormentas_por_estacion[e]` | int | 0–30 | — | data/ | Validación (de hidrología): N ≤ ⌊`dias_por_estacion` / 2⌋; y N = 0 si y solo si `lluvia_mm_estacion[e]` = 0 |
+| N = `tormentas_por_estacion[e]` | int | 0–30 | — | data/ | Validación (de clima, su dueño; hidrología la comprueba también): N ≤ ⌊`dias_por_estacion` / 2⌋; y N = 0 si y solo si `lluvia_mm_estacion[e]` = 0 |
 | v = `variacion_tormenta` | float | 0–0,9 | — | data/ | Desviación máxima de cada tormenta respecto al reparto igual |
 | u_i | float | −1–1 | — | calculado | Sorteos del flujo de tormentas |
 | d_i | float | −v a v | — | calculado | Suman 0, así que Σ lámina_i = L exacta |
 
 **Rango de salida:** cada tormenta lleva entre (1 − v) × L/N y (1 + v) × L/N, y la estación suma L. Con N = 0 la fórmula no se evalúa: no hay tormentas, y la validación garantiza que entonces L = 0. Con N = 1, d = 0. La suma exacta con cantidades discretas, con la última tormenta llevándose el resto, va al ADR.
 
-**Validación de la tormenta mínima** (decisión del usuario, 2026-11-26, tras la segunda revisión). En cada estación con N > 0 se exige `lluvia_mm_estacion[e]` × `factor_lluvia_anio_seco` × (1 − v) / N ≥ 1 unidad discreta de lámina (la del ADR). Así, ni en el peor año ninguna tormenta queda sin agua. Con los valores propuestos, el peor caso es el verano: 18 × 0,6 × 0,4 / 2 = 2,16 mm.
+**Validación de la tormenta mínima** (decisión del usuario, 2026-11-26, tras la segunda revisión). En cada estación con N > 0 se exige `lluvia_mm_estacion[e]` × `factor_lluvia_anio_seco` × (1 − v) / N ≥ 1 unidad discreta de lámina (la del ADR). Así, ni en el peor año ninguna tormenta queda sin agua. Con los valores propuestos, el peor caso es el verano: 18 × 0,6 × 0,4 / 2 = 2,16 mm. El factor (1 − v) es una cota conservadora: la menor tormenta posible es algo mayor, (1 − v × (1 − 1/N)) × L/N.
 **Ejemplo:** verano seco, 18 × 0,6 = 10,8 mm en 2 tormentas con v = 0,6 y u = (0,8; −0,4): ū = 0,2, d = (0,18; −0,18), láminas 6,37 y 4,43 mm.
 
 ### F3. Temperatura regional del día
@@ -264,7 +264,7 @@ Las fórmulas se definen como:
 | `direccion_dominante_grados[e]` | float | [0, 360) | ° | data/ | Dirección de la que viene el viento en la estación |
 | δ = `dispersion_direccion_grados` | float | 0–180 | ° | data/ | Dispersión de la dirección |
 
-**Rango de salida:** velocidad de 0 a v_max, a 10 m sobre un llano abierto (regla 1); la media es λ × Γ(1 + 1/k) (0,886 λ con k = 2). Con λ = 0 hay calma total. Dirección en [0, 360).
+**Rango de salida:** velocidad de 0 a v_max, a 10 m sobre un llano abierto (regla 1); la media antes del recorte es λ × Γ(1 + 1/k) (0,886 λ con k = 2). Con λ = 0 hay calma total. Dirección en [0, 360).
 **Ejemplo:** λ = 4,5 y u = 0,9: v = 4,5 × √2,303 = 6,8 m/s.
 
 ### F6. Posición en el relieve
@@ -277,7 +277,7 @@ Las fórmulas se definen como:
 
 `expo = clamp(1 + tpi_loc / desnivel_exposicion_m, expo_min, expo_max)`
 
-`sol = min(1, sin(pendiente_s) / sin(pendiente_solana_ref_grados)) × cos(orientación_s − orientacion_solana_grados)`, con pendiente_s y orientación_s las del relieve suavizado en `radio_ladera_m`
+`sol = min(1, sin(pendiente_s) / sin(pendiente_solana_ref_grados)) × cos(orientación_s − orientacion_solana_grados)`, con pendiente_s y orientación_s las del relieve suavizado en `radio_ladera_m`; si pendiente_s = 0, la orientación no está definida y sol = 0
 
 La hondonada mira dos escalas (decisión del usuario, 2026-11-26, revisión): la local, para las cubetas y los fondos pequeños, y la del valle, para que un llano bajo y ancho entre laderas también acumule el aire frío aunque sea plano. Manda la mayor. El término del valle solo cuenta si el sitio no está por encima de su media local (tpi_loc ≤ 0): una loma por debajo de la media del valle no es un fondo (decisión del usuario, 2026-11-26, tras la segunda revisión).
 
@@ -298,7 +298,7 @@ La solana se mide sobre el relieve suavizado (decisión del usuario, 2026-11-26,
 | `pendiente_solana_ref_grados` | float | 5–60 | ° | data/ | Pendiente a partir de la cual una solana o una umbría cuenta entera. Validación: ≤ `pendiente_natural_max_grados` (`mundo/generacion-del-mapa`), para que alguna ladera natural cuente entera |
 | `desnivel_exposicion_m` | float | 1–100 | m | data/ | Desnivel que dobla o anula la exposición. La validación exige > 0 |
 | expo_min = `exposicion_min`, expo_max = `exposicion_max` | float | 0–1 / 1–3 | — | data/ | Topes del factor de exposición |
-| `orientacion_solana_grados` | float | 0–360 | ° | data/ | 180 en el hemisferio norte (laderas hacia el sur) |
+| `orientacion_solana_grados` | float | [0, 360) | ° | data/ | 180 en el hemisferio norte (laderas hacia el sur) |
 
 **Rango de salida:** hond en [0, 1], expo en [expo_min, expo_max], sol en [−1, 1]: +1 es una solana de `pendiente_solana_ref_grados` o más, −1 una umbría igual y 0 el llano o una ladera al este o al oeste. El relieve solo cambia con la terraformación, y la foto siguiente a la obra ya lo refleja (casos límite; → ADR: cómo se recalcula).
 **Ejemplos** (`profundidad_hondonada_m` 20, `profundidad_valle_m` 40, `desnivel_exposicion_m` 30, `pendiente_solana_ref_grados` 20):
@@ -349,7 +349,7 @@ Como cob + agua ≤ 1, la vegetación y el agua no suman sus efectos enteros a l
 - El llano desnudo y seco (hond = 0,75, cob = 0, agua = 0, H = 20): 2,2 − 4 × 0,75 × 0,7 − 1,5 × 1 × 0,8 = 2,2 − 2,1 − 1,2 = −1,1 °C: Helada.
 - La ladera arbolada junto a la charca (cob = 0,6, agua = 0,2, hond = 0, H = 60): 2,2 + 0,9 + 0,3 − 1,5 × 0,4 × 0,4 = 3,16 °C: sin helada ni calor.
 
-**Ejemplo de la máxima.** Verano, T_max_reg = 30 °C, a la cota de referencia y sin tormenta:
+**Ejemplo de la máxima.** Centro del verano (día 8 con D = 15, `a_sol_c` = 2), T_max_reg = 30 °C, a la cota de referencia y sin tormenta:
 - Solana de 15° (sol = 0,757, `a_sol_c` de verano 2), erial con H = 20: 30 + 1,51 + 3 × 0,8 = 33,91 °C.
 - Umbría (sol = −0,757) con cob = 0,6, agua = 0,2 y H = 60: 30 − 1,51 − 1,8 − 0,4 + 3 × 0,4 × 0,4 = 26,77 °C.
 
@@ -357,7 +357,7 @@ Como cob + agua ≤ 1, la vegetación y el agua no suman sus efectos enteros a l
 
 La fórmula HR_loc se define como:
 
-`HR_loc = min(100, HR_reg + c_agua × agua + c_veg × cob)`, con HR_reg = `humedad_ambiental_pct[e]`, o `humedad_tormenta_pct[e]` el día de tormenta.
+`HR_loc = min(100, HR_reg + c_agua × agua + c_veg × cob)`, con HR_reg la `humedad_ambiental_pct` del día, o la `humedad_tormenta_pct` del día el día de tormenta, interpoladas entre los centros de las estaciones como en F3 (regla 8).
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -368,7 +368,7 @@ La fórmula HR_loc se define como:
 | agua, cob | float | 0–1 | — | calculado | F7 |
 
 **Rango de salida:** de 0 a 100.
-**Ejemplos:** verano con 45 % regional, agua 0,2 y cob 0,6: 45 + 4 + 9 = 58 %. Día de tormenta de verano (75 %) en el mismo sitio: 75 + 4 + 9 = 88 %. Día de tormenta de primavera (85 %) en la orilla, con agua = 1: 85 + 20 = 105, que se queda en 100.
+**Ejemplos:** centro del verano (día 8 con D = 15) con 45 % regional, agua 0,2 y cob 0,6: 45 + 4 + 9 = 58 %. Día de tormenta de verano (75 %) en el mismo sitio: 75 + 4 + 9 = 88 %. Día de tormenta de primavera (85 %) en la orilla, con agua = 1: 85 + 20 = 105, que se queda en 100.
 
 ### F9. Viento local
 
@@ -404,6 +404,7 @@ La fórmula v_loc se define como:
 - **Si una loma queda por debajo de la media del valle** (tpi_loc > 0, tpi_valle < 0): el término del valle no cuenta, y su hondonada es 0 (F6).
 - **Si un sitio es un muro o un talud, o se aterraza una umbría:** la solana se mide sobre el relieve suavizado en `radio_ladera_m`, así que un muro no es una solana plena y la terraza conserva la orientación de la ladera (F6).
 - **Si cambia la estación:** `a_sol_c`, la humedad regional y la dirección dominante se interpolan como la temperatura (F3), sin saltos.
+- **Si el relieve suavizado es llano** (pendiente_s = 0): la orientación no está definida y sol = 0 (F6).
 - **Si la consulta se abre antes del amanecer o de las horas centrales:** muestra «—» en la mínima y la Helada antes de `hora_muestra_minima`, y en la máxima y el Calor antes de `hora_muestra_maxima` (Requisitos de interfaz). Justo a esa hora ya se muestran. La foto ya existe; solo no se enseña lo que aún no ha pasado.
 - **Si vegetación publica cobertura en un sitio con agua visible:** clima la lee como 0 (regla 11).
 - **Si los `data/` rompen la amplitud mínima de F7, la variación física de ± `variacion_microclima_max_c`, la tormenta mínima de F2, o una magnitud que divide vale 0** (`profundidad_hondonada_m`, `profundidad_valle_m`, `desnivel_exposicion_m` o `v_mezcla_ms`): la validación los rechaza al arrancar, con un mensaje que nombra el parámetro, y no los recorta.
@@ -413,7 +414,7 @@ La fórmula v_loc se define como:
 - **Si un sistema o la interfaz piden el tiempo de un día futuro o el tipo de año:** no hay dato que dar (regla 17). El tipo de año solo lo lee hidrología, para el año en curso.
 - **Si el juego está en pausa o cambia de velocidad:** el clima solo cambia en la fase 5 del paso que cierra un día, así que la velocidad no cambia el resultado (`partida/tiempo`, regla 10).
 - **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, la anomalía y los flujos aleatorios van en el guardado. La foto del microclima se guarda o se recalcula, pero tiene que dar el mismo resultado (→ ADR).
-- **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días naturales dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Durante la partida no se cambia (`partida/tiempo`, regla 13).
+- **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días naturales dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Por eso, con los valores propuestos (7 tormentas en otoño), D tiene que ser al menos 14; con menos, el mod tiene que bajar también las tormentas (`partida/tiempo`, Fórmulas: «Mínimo de 10 días»). Durante la partida no se cambia (`partida/tiempo`, regla 13).
 - **Si llueve con temperatura bajo cero:** la lluvia es líquida igual (regla 2; §9).
 
 ## Dependencias
@@ -423,7 +424,7 @@ La fórmula v_loc se define como:
 | Sistema | Tipo | Interfaz | Mientras no tenga especificación |
 |---|---|---|---|
 | partida/tiempo (aprobado) | Fuerte | Fecha, estación, año y sus cambios; fase 5 (regla 12); `dias_por_estacion` (F3) | — |
-| mundo/generacion-del-mapa (aprobado), mundo/terraformacion (aprobado) | Fuerte (microclima) | Cota, pendiente y orientación por sitio; punto de inicio al terminar la generación (cota de referencia, regla 1); `pendiente_natural_max_grados`, para validar `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` (F6, F7) | — |
+| mundo/generacion-del-mapa (aprobado), mundo/terraformacion (aprobado) | Fuerte (microclima) | Cota por sitio (clima deriva la pendiente y la orientación suavizadas, F6); punto de inicio al terminar la generación (cota de referencia, regla 1); `pendiente_natural_max_grados`, para validar `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` (F6, F7) | — |
 | agua/hidrologia (aprobado) | Débil (microclima) | Agua visible por sitio (estados Con agua o Inundado) y humedad del suelo, cerradas en la fase 3 (F7, F8). El clima regional no depende de hidrología | — |
 | ecologia/vegetacion | Débil (microclima) | Cobertura vegetal por sitio, con los cultivos según su fase; clima la pone a 0 en los sitios con agua visible al leerla (regla 11; F7 a F9) | Contrato provisional: la cobertura de las plantas iniciales, la misma que usa hidrología (ciclo 3 del mapa: vegetación publica la cobertura y clima solo la lee) |
 
@@ -434,7 +435,7 @@ No hay ningún ciclo en el tiempo. El clima regional no depende de nada del vall
 | Sistema | Tipo | Qué lee | ¿Lo declara? |
 |---|---|---|---|
 | agua/hidrologia | Fuerte | Tipo de año, tormenta del día con su lámina, ET0 de la estación | Sí (propagación del 2026-11-26). Sus parámetros se recalibran con el factor de lluvia del año en el spike R-04 |
-| partida/tiempo | — | Nada: solo le da el calendario. Su tabla nombra a clima | Sí. Falta la cuarta clase de proceso, «muestra por día de juego», en su regla 4 (propagación en modo admin, decisión del usuario del 2026-11-26) |
+| partida/tiempo | — | Nada: solo le da el calendario. Su tabla nombra a clima | Sí. Su regla 4 recoge la cuarta clase de proceso, «muestra por día de juego» (propagada en modo admin, decisión del usuario del 2026-11-26) |
 | ecologia/vegetacion, mundo/suelo, agricultura/cultivos, ecologia/estado-ecologico | Fuerte | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor, contadas en días de juego (regla 6). Vegetación y cultivos publican además la cobertura, con los cultivos según su fase (regla 11) | El mapa sí; sus especificaciones aún no existen |
 | colonos/necesidades | Fuerte | Temperatura local: el frío, para el calor mínimo (mapa de sistemas, decisión del usuario del 2026-11-26) | El mapa sí; su especificación aún no existe |
 | energia/mecanica (Alpha), energia/vapor-y-carbon (Alpha) | Fuerte / débil | Viento local a la altura de un rotor (regla 13); el calor residual será un factor de clima (regla 20) | El mapa sí |
@@ -509,7 +510,7 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `pendiente_solana_ref_grados` (≤ `pendiente_natural_max_grados`) | 20 (la `pendiente_natural_max_grados` de generación) | 5–60 | Solo las paredes tienen solana y umbría (D24) | Cualquier bache es una solana | F6 |
 | `desnivel_exposicion_m` | 30 | 1–100 | El relieve no cambia el viento | Exposición extrema | F6, F9 |
 | `exposicion_min` / `exposicion_max` | 0,5 / 1,5 | 0–1 / 1–3 | — | — | F6, F9 |
-| `orientacion_solana_grados` | 180 | 0–360 | — | — | F6 (hemisferio) |
+| `orientacion_solana_grados` | 180 | [0, 360) | — | — | F6 (hemisferio) |
 | `gradiente_termico_c_km` | 6,5 | 4–10 | Las alturas se hielan | La altura no cuenta | F7 |
 | `a_sol_c` (p / v / o / i; mayor con el sol bajo) | 3 / 2 / 3 / 4 | 0–6 | Las umbrías no tienen verano | La orientación no cuenta (D24) | F7 |
 | `a_nube_c` | 3 | 0–6 | Los días de tormenta son de invierno | La tormenta no refresca | F7 |
