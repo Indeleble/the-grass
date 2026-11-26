@@ -38,7 +38,7 @@ Estado de la especificación leído de las cabeceras.
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
 | 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
-| 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil) |
+| 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos) |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | borrador (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3) |
@@ -46,7 +46,7 @@ Estado de la especificación leído de las cabeceras.
 | 7 | ecologia/vegetacion | Núcleo | MVP | sin especificación | suelo, hidrología, clima |
 | 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
 | 9 | colonos/atributos-y-habilidades | Núcleo | MVP | borrador (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
-| 10 | colonos/necesidades | Núcleo | MVP | sin especificación | tiempo, recursos |
+| 10 | colonos/necesidades | Núcleo | MVP | sin especificación | tiempo, recursos, clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26) |
 | 11 | colonos/trabajo | Núcleo | MVP | sin especificación | zonas, atributos, necesidades |
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | sin especificación | atributos, necesidades, tiempo |
 | 13 | construccion/obras | Núcleo | MVP | sin especificación | recursos, trabajo, generación |
@@ -98,7 +98,7 @@ Estado de la especificación leído de las cabeceras.
 | progresion/tecnologias | Pocas tecnologías que muestren el pilar 4 (Vertical slice) | Catálogo completo hasta la electricidad temprana y la química básica |
 | produccion/procesos-y-subproductos | Procesos mínimos, sin subproductos (MVP) | El compost como primer subproducto con destino, más adelante (decisión del usuario, 2026-11-21); red completa de subproductos y residuos (D33) |
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
-| colonos/necesidades | Comida genérica (MVP) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 4 |
+| colonos/necesidades | Comida genérica y calor mínimo (MVP): el calor quema leña con el frío del clima y deja ceniza; es el sumidero de la leña en el MVP (decisión del usuario, 2026-11-26, en la revisión de `produccion/recursos-y-materiales`) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 4 |
 
 ### Dueños de condiciones transversales
 
