@@ -163,3 +163,4 @@ Pendiente fuera de este documento: la tabla completa de la asignación en `data/
 
 ## Cambios en modo admin — 2026-11-26 (sin vados)
 Decisión del usuario (2026-11-26): el vado deja de existir. Se retiran la subherramienta Vado (F5) y su fila de la regla 19 que la entrada anterior había añadido; V en Editar cambia el tipo entre camino y pasarela; el resumen ya no habla del agua de un vado. `pruebas.md`: CA-49 y CA-29b sin Vado.
+- Decisiones de avisos-rev (usuario, 2026-11-26): se declaran las acciones de `interfaz/avisos` en la regla 19. **º** (la tecla de debajo de Esc, por posición física) abre o pliega la lista de avisos y **Mayús+º** abre o cierra el historial. Contexto nuevo **Panel de avisos con foco** (nivel 5, no modal): ↑ ↓ seleccionan, Intro visita, Supr descarta y Esc devuelve el foco al mundo sin cerrar el panel; las demás teclas siguen por niveles. Regla 15 (tabla de niveles y búsqueda del 5 al 1), regla 19 y regla 20. CA-27k nuevo.

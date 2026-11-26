@@ -606,3 +606,4 @@ Sesión principal en modo admin. Sin /design-review; el estado no cambia. Solo c
 - Preguntas de `agua/hidrologia`: siguen abiertas solo la 2, la 4, la 5 y la 6; la nota sobre CA-05b y CA-18a se actualiza (el significado de `factor_pico_crecida` está cerrado).
 - Caminos ya usa «paso» y no «tick» (comprobado).
 - Acciones pendientes: lo acumulado de las revisiones duodécima a vigésima, la guarda de la octava y Ctrl+Tab, Supr y Ctrl+Mayús+Z de la séptima quedan aplicados en `interfaz/camara-y-controles` (mismo día).
+- Decisiones de avisos-rev (usuario, 2026-11-26), regla 9: que un aviso pase a crítico (escalada) cuenta como aparición para la pausa automática; el enfriamiento va por la clave de identidad del aviso (`interfaz/avisos`, regla 4), no por el identificador de cada aparición. Interacción y Dependencias ajustadas; CA-18c2 nuevo en `pruebas.md`.
