@@ -93,7 +93,7 @@ Referencias: Banished (los colonos ganan oficio con el tiempo) y la comunidad pe
 **Colonos iniciales**
 13. **Generación** (elección del usuario, 2026-11-26). Cuántos son y qué edades tienen lo decide `partida/inicio-y-fin` (B: 12 colonos de 16 a 45 años). Este sistema les da:
     - un innato por atributo, sacado con la semilla de una distribución de `data/` (propuesta: media 50 y desviación 15, acotada a 1–100);
-    - un **oficio previo**: entre `oficios_previos_min` y `oficios_previos_max` categorías (propuesta: 1 y 2), distintas y elegidas con la semilla entre las que llevan en `data/` la marca `oficio_previo` (decisión del usuario, 2026-11-26, tras la segunda revisión; así un mod decide si su categoría puede ser oficio previo). El reparto es **uniforme**: cuántos oficios, por igual entre el mínimo y el máximo; cuáles, por igual entre las categorías marcadas, sin repetir. Su habilidad es la que habría ganado con F4 trabajando `fraccion_jornada_vida_previa` de la jornada (propuesta: 0,5, porque fue una vida de desplazamientos) desde `edad_aprendizaje_pleno_anios` (propuesta: 16 años) hasta su edad, repartida a partes iguales entre sus oficios. Un colono de 40 años ya sabe algo.
+    - un **oficio previo**, solo si su edad es mayor que `edad_aprendizaje_pleno_anios`: con esa edad o menos no tiene ninguno (decisión del usuario, 2026-11-26, tras la tercera revisión; así «oficio previo» es siempre «habilidad mayor que 0 sin ningún día de práctica» y no hace falta guardar nada más; la validación exige además `fraccion_jornada_vida_previa` > 0 y `suelo_desuso` > 0). Si lo tiene, son entre `oficios_previos_min` y `oficios_previos_max` categorías (propuesta: 1 y 2), distintas y elegidas con la semilla entre las que llevan en `data/` la marca `oficio_previo` (decisión del usuario, 2026-11-26, tras la segunda revisión; así un mod decide si su categoría puede ser oficio previo). El reparto es **uniforme**: cuántos oficios, por igual entre el mínimo y el máximo; cuáles, por igual entre las categorías marcadas, sin repetir. Su habilidad es la que habría ganado con F4 trabajando `fraccion_jornada_vida_previa` de la jornada (propuesta: 0,5, porque fue una vida de desplazamientos) desde `edad_aprendizaje_pleno_anios` (propuesta: 16 años; también la edad desde la que cuenta la vida previa, decisión del usuario, 2026-11-26, tras la tercera revisión: la misma que calcula F7, sin parámetro nuevo) hasta su edad, repartida a partes iguales entre sus oficios. Un colono de 40 años ya sabe algo.
     - la **ganancia por práctica de esa vida previa** en el atributo de referencia de cada oficio, con la misma fracción y el mismo reparto (F7; revisión del 2026-11-26, decisión del usuario). Los demás atributos empiezan con la ganancia a 0.
 
 **Lo que el jugador no puede hacer:** cambiar atributos o habilidades, elegir qué aprende un colono, mandarlo a formarse ni decidir la herencia. Este sistema no tiene órdenes del jugador ni da avisos: no hay estado crítico, y la regla de los avisos es dar el estado, nunca la predicción.
@@ -146,7 +146,7 @@ Provisionales (revisión del 2026-11-26, decisión del usuario). La fantasía de
 
 **A `colonos/trabajo`, para que haya oficio y relevo**
 1. **La asignación pondera la habilidad base** de la categoría, con peso suficiente para que un maestro con un atributo físico en declive conserve su puesto frente a un joven medio. Cifra de referencia (el ejemplo de F1; decisión del usuario, 2026-11-26, tras la segunda revisión): un colono de 60 años con habilidad 80 y Fuerza efectiva 54,6 conserva un puesto de Fuerza frente a uno de 20 años con habilidad 0 y Fuerza 50.
-2. **Estabilidad** (decisión del usuario, 2026-11-26, tras la segunda revisión). Un colono cambia de puesto por su cuenta solo si la mejora supera un umbral **y** lleva un tiempo mínimo en el actual, los dos en `data/` de trabajo. Los cambios forzados (el puesto desaparece o se cierra, el colono no puede seguir en él) no esperan a ninguna de las dos condiciones. El límite de recalcular como mucho una vez al día vale solo para los cambios voluntarios: cubrir una plaza vacía es inmediato, es decir, no espera a ese recálculo diario; en qué paso se cubre lo fija trabajo dentro de la regla 12 de tiempo (los comandos se aplican en el paso siguiente).
+2. **Estabilidad** (decisión del usuario, 2026-11-26, tras la segunda revisión). Un colono cambia de puesto por su cuenta solo si la mejora supera un umbral **y** lleva un tiempo mínimo en el actual, los dos en `data/` de trabajo. Los cambios forzados (el puesto desaparece o se cierra, el colono no puede seguir en él) no esperan a ninguna de las dos condiciones. El límite de recalcular como mucho una vez al día vale solo para los cambios voluntarios: cubrir una plaza vacía es inmediato, es decir, no espera a ese recálculo diario, y la cubren **solo colonos sin puesto** (decisión del usuario, 2026-11-26, tras la tercera revisión): los que ya trabajan cambian por la vía voluntaria, así que no hay cambios en cadena; en qué paso se cubre lo fija trabajo dentro de la regla 12 de tiempo (los comandos se aplican en el paso siguiente).
 3. **Sin rotación degenerada.** Que nadie rote de puesto solo para no perder habilidad por desuso (caso 21) es un criterio de aceptación de trabajo.
 4. **Aprendices.** Cómo entran los jóvenes en un oficio en el que ya hay alguien mejor (por ejemplo, una política por zona o edificio, no una orden por colono) es la [PREGUNTA 4].
 5. **Puesto y motivo.** Trabajo expone, por colono, su puesto actual y por qué se le asignó, para que el jugador entienda por qué la mejor carpintera trabaja en el campo. Dónde y cómo se muestran lo decide `interfaz/capas-de-informacion`, dueña del panel del colono (cierre de pendientes, 2026-11-26).
@@ -295,7 +295,7 @@ donde `dias_naturales_del_dia` es lo que suma ese día el contador de tiempo (`f
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | `decaimiento_desuso_por_anio` | real | 0–10 | puntos/año | data/ | Propuesta: 1 (B) |
-| `suelo_desuso` | real | 0–30 | puntos | data/ | Propuesta: 5 (B) |
+| `suelo_desuso` | real | mayor que 0 hasta 30 | puntos | data/ | Propuesta: 5 (B). Mayor que 0 (regla 13) |
 | dias_naturales_del_dia | real | 0–9,13125 | días naturales | tiempo (F2, regla 4) | Días naturales que suma el día |
 
 **Rango de salida:** de `min(suelo_desuso, habilidad)` a la habilidad anterior; nunca sube.
@@ -327,7 +327,7 @@ La fórmula `habilidad_inicial` se define, para cada uno de los `n_oficios` del 
 
 `k = tasa_habilidad_por_anio × fraccion_jornada_vida_previa / n_oficios × (referencia_efectivo / 100) × factor_inteligencia / 100`
 
-`I = ∫ factor_aprendizaje_edad(t) dt` entre `edad_aprendizaje_pleno_anios` y la edad (0 si es menor).
+`I = ∫ factor_aprendizaje_edad(t) dt` entre `edad_aprendizaje_pleno_anios` y la edad. Con una edad menor o igual que `edad_aprendizaje_pleno_anios`, el colono no tiene oficio previo (`n_oficios` = 0, regla 13) y F7 no se evalúa; así I > 0 siempre que se evalúa.
 
 `referencia_efectivo` es el **innato** del **atributo de referencia** que cada categoría declara en `data/` (por ejemplo, Madera → Fuerza): una categoría no tiene puesto, así que hace falta uno para el oficio previo. Se usa el innato, sin la ganancia de la vida previa ni el factor de edad, para no aplicar hacia atrás el declive de hoy ni crear una dependencia circular; es una aproximación algo conservadora. Por la misma razón, `factor_inteligencia` se calcula aquí con el innato de Inteligencia. Con `n_oficios` = 0 no se evalúa.
 
@@ -342,13 +342,13 @@ Solo crece el atributo de referencia, como principal; no hay secundario porque l
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
-| `fraccion_jornada_vida_previa` | real | 0–1 | — | data/ | Parte de la jornada que trabajaron antes del valle (propuesta: 0,5) |
+| `fraccion_jornada_vida_previa` | real | mayor que 0 hasta 1 | — | data/ | Parte de la jornada que trabajaron antes del valle (propuesta: 0,5) |
 | `oficios_previos_min`, `oficios_previos_max` | int | 0–3 | categorías | data/ | Cuántos oficios previos (propuesta: 1 y 2) |
 | `atributo_referencia` (por categoría) | ID | uno de los diez | — | data/ | Atributo con que se calcula el oficio previo |
 | `oficio_previo` (por categoría) | sí o no | — | — | data/ | Si la categoría puede salir como oficio previo (regla 13) |
-| I | real | 0–21,2 (edades de 16 a 45, con los valores propuestos) | años | calculado | Integral del factor de edad |
+| I | real | mayor que 0 hasta 21,2 (edades mayores que 16 y hasta 45, con los valores propuestos) | años | calculado | Integral del factor de edad |
 
-**Rango de salida:** de 0 (16 años) a menos de 100.
+**Rango de salida:** mayor que 0 y menor que 100 (con 16 años o menos no se evalúa: sin oficio previo).
 **Ejemplo:** 40 años, innato de Fuerza 60, Inteligencia 50, un oficio (Madera): I = 18,67; k × I = 21 × 0,5 × 0,6 × 1 × 18,67 / 100 = 1,176; habilidad = 100 × (1 − e^(−1,176)) = **69**. Con dos oficios, 44,5 en cada uno. Ganancia de Fuerza con un oficio: 40 × (1 − e^(−2,4 × 0,5 × 18,67 / 100)) = 40 × (1 − e^(−0,224)) = **8,0**, y la Fuerza empieza en 68. Con Madera y Piedra (las dos de Fuerza), E = 0,5 y la ganancia es la misma; con Madera y Agricultura, E = 0,25 para Fuerza y la ganancia es 4,2.
 
 ### F8. Innato de los colonos iniciales
@@ -426,6 +426,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 - `oficios_previos_min` ≤ `oficios_previos_max` ≤ número de categorías con `oficio_previo` = sí;
 - `heredabilidad` × `fraccion_practica_heredada` ≤ 0,25 (freno del bucle, F3);
 - el `atributo_referencia` de cada categoría existe y es practicable;
+- `fraccion_jornada_vida_previa` > 0 y `suelo_desuso` > 0, para que un oficio previo tenga siempre habilidad mayor que 0 (decisión del usuario, 2026-11-26, tras la tercera revisión);
 - hay al menos un atributo practicable.
 
 **Contenido**
@@ -457,9 +458,9 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 | `factor_int_min` | 0,7 | 0,3–1 | La Inteligencia apenas importa | Los poco inteligentes no aprenden | F4 |
 | `factor_int_rango` | 0,6 | 0–1 | La Inteligencia domina el aprendizaje | La Inteligencia no importa | F4 |
 | `decaimiento_desuso_por_anio` | 1 | 0–10 | Perder un maestro un par de años lo arruina | El desuso no se nota | F5 |
-| `suelo_desuso` | 5 | 0–30 | Un desuso eterno no se nota | — | F5 |
+| `suelo_desuso` | 5 | mayor que 0 hasta 30 | Un desuso eterno no se nota | — (0 no se admite: el oficio previo quedaría con habilidad 0) | F5; regla 13 |
 | `jornada_referencia_h` | 8 | 4–12 | Se aprende poco por hora | Se aprende mucho por hora | F6; necesidades (horario); tiempo (franjas) |
-| `fraccion_jornada_vida_previa` | 0,5 | 0–1 | Colonos iniciales casi maestros y con atributos ya crecidos | Adultos sin oficio | F7 (habilidad y ganancia de la vida previa) |
+| `fraccion_jornada_vida_previa` | 0,5 | mayor que 0 hasta 1 | Colonos iniciales casi maestros y con atributos ya crecidos | Adultos con oficios casi sin práctica (0 no se admite) | F7 (habilidad y ganancia de la vida previa) |
 | `oficios_previos_min` / `oficios_previos_max` | 1 / 2 | 0–3 | Oficios repartidos y poco profundos | Colonos sin oficio previo | F7 |
 | `media_inicial` | 50 | 30–70 | Inicio demasiado fácil | Inicio demasiado duro | F8 |
 | `desviacion_inicial` | 15 | 5–25 | Colonos extremos | Colonos casi iguales (rompe el pilar 5) | F8; `desviacion_herencia` |
@@ -492,9 +493,9 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 - Las habilidades base que se han practicado alguna vez o que son de oficio previo (regla 13), de mayor a menor, con número y barra, y su estado en texto (revisión del 2026-11-26 y decisiones del usuario tras la segunda revisión). Es estado, no predicción, y no necesita ventana ni depende del color ni de un glifo:
   - **«Practicando»** si tiene horas hoy en la categoría (dato de trabajo, requisito 10) o las tuvo el último día cerrado; vale también cuando las tuvo el último día cerrado aunque hoy aún no tenga ninguna (lectura confirmada por el usuario, 2026-11-26);
   - si no, **«Sin practicar desde hace N días»**, con N el número de días de juego cerrados sin horas desde el último día con práctica. A partir de un año de calendario sin practicar (4 × `dias_por_estacion` días de juego), **«Sin practicar desde ‹estación› del año A»**, con la estación y el año A del último día con práctica.
-  - **Oficio previo de los colonos iniciales** (regla 13). Tienen habilidad sin ningún día de práctica en la partida. Hasta su primera práctica en esa categoría, el estado es **«Oficio previo»**; si sigue sin practicar cuando ya se ha cerrado algún día de la partida, **«Oficio previo · sin practicar desde hace N días»**, con N contado desde el inicio de la partida y, a partir de un año, «Oficio previo · sin practicar desde ‹estación› del año A», con la estación y el año del inicio de la partida (lectura confirmada por el usuario, 2026-11-26). Con la primera práctica pasa a «Practicando», como cualquier otra. El panel no dice que se practicó algo que no ha pasado en la partida.
-- Estados vacíos: un colono que nunca ha trabajado y no tiene oficio previo muestra «Aún no ha trabajado» en lugar de habilidades. Un colono inicial con oficio previo muestra sus habilidades de oficio previo, aunque no haya trabajado en la partida. [PREGUNTA 8] Cómo sabe el panel qué categoría es de oficio previo cuando su habilidad es 0 (colono inicial de 16 años) (pregunta 8).
-- [PREGUNTA 9] Qué muestra el estado de práctica de un Fallecido (pregunta 9).
+  - **Oficio previo de los colonos iniciales** (regla 13). Tienen habilidad mayor que 0 sin ningún día de práctica en la partida: ese es el criterio, y no hace falta guardar una lista de oficios previos (decisión del usuario, 2026-11-26, tras la tercera revisión; un colono de 16 años o menos no tiene ninguno). Hasta su primera práctica en esa categoría, el estado es **«Oficio previo»**; si sigue sin practicar cuando ya se ha cerrado algún día de la partida, **«Oficio previo · sin practicar desde hace N días»**, con N contado desde el inicio de la partida y, a partir de un año, «Oficio previo · sin practicar desde ‹estación› del año A», con la estación y el año del inicio de la partida (lectura confirmada por el usuario, 2026-11-26). Con la primera práctica pasa a «Practicando», como cualquier otra. El panel no dice que se practicó algo que no ha pasado en la partida.
+- Estados vacíos: un colono que nunca ha trabajado y no tiene oficio previo muestra «Aún no ha trabajado» en lugar de habilidades. Un colono inicial con oficio previo muestra sus habilidades de oficio previo, aunque no haya trabajado en la partida. El panel reconoce el oficio previo por «habilidad mayor que 0 sin ningún día de práctica» (pregunta 8, resuelta).
+- **Fallecido** (pregunta 9, resuelta; decisión del usuario, 2026-11-26): el panel no muestra estado de práctica, y todo queda congelado en el momento de la muerte. Las habilidades se muestran con su valor y su barra.
 - Nunca solo por color, tampoco en habilidades ni en la lista. Los nombres visibles de atributos y categorías salen de claves de traducción, no del ID de `data/` (también los que añade un mod). Los textos de estado también, con sus formas de plural («hace 1 día», «hace 3 días»).
 
 **Vista de lista** (MVP; B: §Vista de lista): todos los colonos como filas, ordenables por cualquier atributo o habilidad (también con el teclado) y filtrables por categoría o por rango de valor. Las columnas de estado y rol son de otros sistemas. Sirve para responder preguntas de la colonia («¿quién sabe de piedra?», «¿hay relevo?»), no para asignar. Una vista agregada por oficio y si se pueden consultar los fallecidos son la [PREGUNTA 6].
@@ -525,7 +526,7 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 5. **Validación cruzada de `data/`:** trabajo comprueba sus puestos contra la lista de atributos practicables de este sistema (caso 5). Hay que decidir en qué orden se validan los datos de varios sistemas.
 
 ## Preguntas abiertas
-Las preguntas 1 a 3 están **aplazadas de forma explícita** por el usuario (revisión del 2026-11-26): dependen de especificaciones que no existen y no impiden aprobar esta. Cuando se especifiquen ciclo de vida y trabajo, se confirman o se cambian, y esta especificación se revalida por `/propagate-design-change`. Las 4, 6 y 7 son de otras especificaciones y no cambian reglas ni fórmulas de esta. La 8 y la 9 son de la tercera revisión y esperan decisión del usuario; la 8 impide aprobar.
+Las preguntas 1 a 3 están **aplazadas de forma explícita** por el usuario (revisión del 2026-11-26): dependen de especificaciones que no existen y no impiden aprobar esta. Cuando se especifiquen ciclo de vida y trabajo, se confirman o se cambian, y esta especificación se revalida por `/propagate-design-change`. Las 4, 6 y 7 son de otras especificaciones y no cambian reglas ni fórmulas de esta. La 8 y la 9 son de la tercera revisión y las resolvió el usuario el 2026-11-26 (aplicadas en la sesión aplicar-rev3).
 
 Segunda revisión (2026-11-26, sesión atributos-rev2): el usuario eligió la opción recomendada en las once decisiones, con los desempates del creative-director (aplicadas en la sesión aplicar-rev2; registro en `revisiones.md`): desglose en partes enteras; «Oficio previo» en el panel; N en días de juego y, desde un año, «desde ‹estación› del año A»; «Practicando» con las horas de hoy; valor efectivo al leer; sin desuso en forma cerrada; estabilidad con umbral y tiempo mínimo salvo los cambios forzados; cifras del requisito 1; marca `oficio_previo` en `data/` con reparto uniforme; ver a los padres como requisito de ciclo de vida; y el bucle del maestro, intencionado (caso 20).
 
@@ -540,9 +541,9 @@ Segunda revisión (2026-11-26, sesión atributos-rev2): el usuario eligió la op
 6. **[PREGUNTA] (para `interfaz/capas-de-informacion`, dueña del panel y de la lista de colonos por decisión del usuario, 2026-11-26)** ¿Una vista agregada por oficio (colonos por tramo de nivel y edad del mejor de cada categoría) para leer el relevo sin mirar colono por colono? ¿Se pueden consultar los fallecidos en la lista, con su oficio y su habilidad, para unir la muerte de un maestro con lo que pierde la colonia?
 7. **[PREGUNTA] (cierre de pendientes, 2026-11-26)** Dueño del panel de zona (Requisitos de interfaz; CA-36): `interfaz/capas-de-informacion`, como el panel y la lista de colonos, o `produccion/zonas`, dueño de las zonas. No cambia reglas ni fórmulas de esta especificación; mientras, CA-36 queda pendiente de ese dueño.
 
-8. **[PREGUNTA] (tercera revisión, 2026-11-26; afecta a la regla 13 y a la interfaz)** Un colono inicial con la edad de inicio de la vida previa (16 años) saca oficios previos con habilidad 0 (I = 0 en F7), y lo mismo con `fraccion_jornada_vida_previa` 0 o con `suelo_desuso` 0 tras el desuso. El panel no puede distinguirlos de una categoría sin práctica, y el guardado no lista los oficios previos. Opciones: (a) con esa edad o menos, 0 oficios previos, y validar `fraccion_jornada_vida_previa` > 0 y `suelo_desuso` > 0, de modo que «oficio previo» sea «habilidad mayor que 0 sin ningún día de práctica» sin guardar nada más (recomendada por el creative-director); (b) guardar la lista de oficios previos de cada colono (y en el guardado) y mostrar «Oficio previo» también con 0 (recomendada por el ai-programmer); (c) ocultar las habilidades a 0.
-9. **[PREGUNTA] (tercera revisión, 2026-11-26; para la interfaz)** Estado de práctica de un Fallecido: hoy mostraría «Practicando» si trabajó su último día, o un N que sigue creciendo tras morir. Opciones: (a) sin estado de práctica, con todo congelado a la muerte (recomendada); (b) «Hasta ‹estación› del año A», la fecha de la muerte; (c) dejarlo a `interfaz/capas-de-informacion` (PREGUNTA 6).
+8. **Resuelta (usuario, 2026-11-26).** Opción (a): con 16 años o menos (`edad_aprendizaje_pleno_anios`) un colono inicial no tiene oficio previo; se valida `fraccion_jornada_vida_previa` > 0 y `suelo_desuso` > 0, de modo que «oficio previo» es «habilidad mayor que 0 sin ningún día de práctica» y no se guarda nada más. Ajusta la regla 13, F7, los Parámetros, CA-27 y CA-67.
+9. **Resuelta (usuario, 2026-11-26).** Opción (a): un Fallecido no muestra estado de práctica, con todo congelado en el momento de la muerte.
 
-Subcaso anotado en la tercera revisión para la PREGUNTA 2 (requisito 2), sin decidir: si una plaza vacía la pueden cubrir al momento colonos que ya tienen puesto (saltándose umbral y tiempo mínimo, con posibles cascadas) o solo colonos sin puesto.
+Subcaso de la PREGUNTA 2 (requisito 2), resuelto por el usuario el 2026-11-26: una plaza vacía solo la cubren colonos sin puesto, que se anota como requisito para `colonos/trabajo` (decisión 3 de la tercera revisión). La regla 13 cuenta la vida previa desde `edad_aprendizaje_pleno_anios` (decisión 4, aplicada).
 
 Lecturas confirmadas por el usuario (2026-11-26, cierre de pendientes): el oficio previo cuenta su «desde ‹estación› del año A» desde el inicio de la partida; «Practicando» vale también cuando hubo horas el último día cerrado aunque hoy aún no haya ninguna (Requisitos de interfaz).
