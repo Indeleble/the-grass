@@ -170,3 +170,9 @@ Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-
 - Requisitos visuales, punto nuevo «Sin sombreado»: el pulso de llegada, el contorno y la marca de lo seleccionado y el resaltado se dibujan sin sombreado: no les afectan la luz, el tono, la niebla ni el procesado de pantalla.
 - Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
 - pruebas.md: nuevo CA-45b (captura de esas marcas a mediodía, de noche y con la luz fija).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones)
+Sesión principal en modo admin, con las decisiones del usuario sobre las terceras revisiones (luz-rev3 9a y avisos-rev3 4a). Sin /design-review; el estado no cambia.
+- Controles, panel de avisos con foco: ← → mueven entre los botones de la entrada seleccionada.
+- Requisitos visuales, «Sin sombreado»: el agua, la lluvia y las nubes de clima no tapan esas marcas; las críticas van encima y su parte tapada lleva trazo distinto.
+- pruebas.md: CA-45c (marcas bajo agua, lluvia y nubes) y CA-45d (← → entre botones) nuevos.

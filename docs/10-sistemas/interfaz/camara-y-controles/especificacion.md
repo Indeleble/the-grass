@@ -173,7 +173,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     | Subherramientas de terreno (4) | arrastre izquierdo, o clic y clic (forma rectángulo): rectángulo · clic (gesto armado): completarlo · Esc o clic derecho: volver (cancelar el gesto armado, soltar lo seleccionado) |
     | Sendero (4) | clic: marcar punto de sendero |
     | Pasarela (4) | clic: marcar un extremo (el primero arma el segundo) · I: alternar imán · Alt (mantener): suspender imán · clic (gesto armado): completarlo · Esc o clic derecho: volver (cancelar el gesto armado, soltar lo seleccionado) |
-    | Panel de avisos con foco (5) | ↑ ↓: seleccionar la entrada anterior o siguiente · Intro: visitar la entrada seleccionada · Supr: descartarla (`interfaz/avisos`, regla 18) · Esc: devolver el foco al mundo sin cerrar el panel |
+    | Panel de avisos con foco (5) | ↑ ↓: seleccionar la entrada anterior o siguiente · ← →: moverse entre los botones de la entrada seleccionada (`interfaz/avisos`, decisión 4a; decisión del usuario, 2026-11-26) · Intro: visitar la entrada seleccionada · Supr: descartarla (`interfaz/avisos`, regla 18) · Esc: devolver el foco al mundo sin cerrar el panel |
     | Campo de texto (exclusivo) | Intro: aplicar · Esc: revertir · Tab: siguiente campo |
 
     "Elegir la subherramienta n" es una sola acción con un número: con la herramienta de caminos, F1 es Trazar, F2 Editar, F3 Sendero, F4 Pasarela; con la de terreno, F1 es nivelar.
@@ -457,7 +457,7 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 - **Rendimiento:** ver el valle a `distancia_max_m` (F4) depende del LOD del terreno, la vegetación y los caminos (→ ADR, spike R-06). Equipo de referencia provisional: gama media actual, 1080p y 60 fps (elección del usuario, 2026-11-22). El caso que se mide es el peor: `distancia_max_m` con la inclinación de F7. Lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros.
 - **Lejos:** lo dibujado llega hasta `distancia_vision_m`, con niebla al final. Alrededor del pivote la niebla no resta legibilidad; cerca del tope, el fondo del valle puede quedar en la niebla (F4, elección del usuario, 2026-11-22, tercera revisión).
 - **Indicadores "vista limitada por el suelo" y "vista limitada por la distancia"** (regla 5): discretos, solo mientras el límite actúa.
-- **Sin sombreado** (`interfaz/ciclo-de-luz`, regla 10; propagación de luz-rev, 2026-11-26). El pulso de llegada, el contorno y la marca de lo seleccionado y el resaltado al pasar el cursor se dibujan sin sombreado: la luz y el tono del ciclo de luz no les afectan, ni la niebla ni el procesado de pantalla, así que se leen igual de día, de noche y con la luz fija.
+- **Sin sombreado** (`interfaz/ciclo-de-luz`, regla 10; propagación de luz-rev, 2026-11-26). El pulso de llegada, el contorno y la marca de lo seleccionado y el resaltado al pasar el cursor se dibujan sin sombreado: la luz y el tono del ciclo de luz no les afectan, ni la niebla ni el procesado de pantalla, así que se leen igual de día, de noche y con la luz fija. Tampoco las tapan el agua, la lluvia ni las nubes de clima (ciclo de luz, regla 10, 9a; decisión del usuario, 2026-11-26): las marcas críticas van encima de las demás, y la parte tapada de una marca crítica se dibuja con un trazo distinto.
 - **Sonido:** un clic de selección discreto. El sonido ambiente cambia con la distancia de la cámara (de cerca, el río y los colonos; de lejos, el viento). Lo especifica el sound-designer.
 
 ## Requisitos de interfaz
