@@ -107,3 +107,46 @@ Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en 
 Sesión principal, modo admin, sin ventana. El usuario eligió la opción recomendada. El estado no cambia.
 - **Pregunta 4 cerrada:** si no queda ninguna celda libre y la celda de origen del montón está en la huella de una obra, el montón se queda ahí y los tramos de la obra que tocan esa celda esperan, como con un montón Bajo agua; el resto de la obra sigue (regla 9, Casos límite, Preguntas abiertas). Nuevo CA-32b (integración con terraformación).
 - Preguntas abiertas en la especificación: 0.
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: M · Especialistas: economy-designer, systems-designer, world-builder, qa-tester; síntesis de creative-director
+Bloqueos: 5 (2 corregidos en esta sesión, 3 a decidir por el usuario como preguntas 5-7) · Recomendaciones: 11 a decidir, más las correcciones de una sola lectura · Veredicto anterior resuelto: sí (las diez decisiones de la segunda y la pregunta 4 se sostienen; la regla 14 se completa aquí)
+Resumen: tercera revisión independiente, en la sesión en paralelo recursos-rev3, sin el usuario delante. El modelo (catálogo, conservación, existencias, montones) y las decisiones anteriores se sostienen, y no se reabre ninguna. Fallaban dos cosas con una sola corrección: la primera frase de la regla 14 contradecía a `partida/tiempo` (aprobada) y CA-26b describía un estado que caminos (aprobada) no permite. Quedan tres ambigüedades de la regla 9 que exigen elegir (preguntas 5-7). Con ellas decididas y las correcciones de esta sesión, el creative-director no ve necesaria una cuarta revisión completa: basta comprobar las respuestas.
+
+Hallazgos:
+- [BLOQUEO, corregido] Regla 14: «las existencias cambian dentro del paso y la fase del sistema que causa el cambio» contradecía la regla 12 de tiempo (todo comando del paso k se aplica en la fase 1 de k + 1) y la decisión 1(a); y los traspasos indivisibles no cubrían entradas ni salidas, que también tocan dos cuentas (el acumulado de F4 y el sitio) (systems). → Toda entrada, salida o traspaso es una operación indivisible en la fase 1 de k + 1, en el orden total de tiempo (reglas 10 y 12); una operación que ya no es posible se rechaza sin cambios. CA-31 y CA-31b.
+- [BLOQUEO, corregido] CA-26b, segundo caso: una pasarela en obra con 0,5 m³ consumidos es imposible, porque caminos la construye de una vez (su regla 9) (qa, systems). → Reescrito: O = 1 sin consumir, 0,5 reservados en un almacenamiento; no entra nada recuperado.
+- [BLOQUEO, decisión] Regla 9, celda libre: «agua visible» tiene dos lecturas en las aprobadas (estado del día de hidrología o lámina ≥ `profundidad_visible_min_m` de cámara), y con la del día una celda con un montón con agua contaría como libre (world, systems H20). El creative-director cree que hay una sola lectura; la revisión encontró las dos. → Pregunta 5.
+- [BLOQUEO, decisión] Regla 9: celdas bajo el tablero de una pasarela borrada, libres o no (world). → Pregunta 6.
+- [BLOQUEO, decisión] Regla 9: el excedente y la tierra comprometida van al acopio con sitio más cercano (terraformación, regla 5), que puede estar lejos y no es ninguna de las tres maneras de nacer (systems H12). → Pregunta 7.
+- [RECOMENDADO, decisión] Borrar una pasarela con una obra mínima (rebajar un pilar) recupera toda su madera sin el trabajo de desmantelar (economy). Toca caminos y terraformación.
+- [RECOMENDADO, decisión] El residuo vegetal sin sumidero llena el almacenamiento y puede desplazar la leña del calor (economy). Requisito para `logistica/almacenamiento`.
+- [RECOMENDADO, decisión] Lo que deja una planta retirada llega a la celda libre, quizá a 3 km, sin coste de transporte (economy). Matiza terraformación, regla 13.
+- [RECOMENDADO, decisión] Al cancelar una pasarela, su madera vuelve a un acopio que solo admite la de los muros cancelados (economy; choque entre caminos y terraformación, aprobadas).
+- [RECOMENDADO, decisión] CA-26j: qué comprueba el rebrote (economy R2).
+- [RECOMENDADO, decisión] Factor de apilado de la leña y la madera, sin dueño desde la primera revisión (economy, world).
+- [RECOMENDADO, decisión] Rangos seguros de las masas más anchos que los físicos del propio texto (economy M1).
+- [RECOMENDADO, decisión, fuera del MVP] Destino de un deterioro en una carga en tránsito (systems H7).
+- [RECOMENDADO, propagación] Terraformación, regla 11: «la madera de una pasarela borrada, en obra o terminada, vuelve como recuperada» contradice su propia frase de las obras bajo el tablero, caminos (regla 12) y la decisión 2(a) (systems H3).
+- [RECOMENDADO, propagación] Terraformación, regla 13: no recoge que los tramos esperen si el montón no tiene celda libre (pregunta 4) (systems H17).
+- [RECOMENDADO, propagación] Caminos, regla 12: «porque ya estaba en las existencias» debe decir «porque ya había entrado en el juego» (lo que está en obra no cuenta en las existencias) (systems H5).
+- [RECOMENDADO, propagación] Mapa de sistemas: dependencias de vegetación, recolección, transporte, terraformación y caminos hacia recursos, y las débiles nuevas de recursos hacia generación y terraformación (economy R7, world).
+- [DESCARTADO] Un parámetro de trabajo por especie (reabriría la decisión 5(a)); el sitio de la ceniza (lo resuelve la regla 9 y lo elige `colonos/necesidades`).
+
+Correcciones aplicadas en esta sesión (una sola lectura posible, sin cambio de diseño):
+- Especificación: regla 14 (operaciones indivisibles para entradas, salidas y traspasos; comando que ya no es posible; vida útil en días de juego); regla 2 (vida útil en días; «una especie que no da nada al talarla o retirarla»); regla 8 (cancelación o liberación durante cualquier viaje; vaciado del jugador frente a acopio pisado, terraformación, regla 5); regla 9 («y fuera de las celdas con acopio»; origen «la del montón que se traslada»; lo que no cabe nace en la celda donde se produce; preguntas 5-7); regla 10 («raíces» fuera, por el rebrote de cepa; `horas_retirar_planta` es uno para todas las especies, como en terraformación); regla 12 (sin «las xerófilas, sobre todo»); Estados (deterioro desde comprometida, reservada, en tránsito y suelta; reservada y comprometida → suelta al destruirse un almacén; vaciado solo del acopio pisado; cancelado durante el viaje; nacer en obra o consumida en validación); Interacción (generación: el `tipo` entra a recursos); Casos límite (vaciado del jugador frente a acopio pisado; sin celda libre y con montón con agua o en el cauce, se junta: decisión 9(a); caminos, regla 8); Economía (residuo y ceniza en una sola entrada; tabla de fuentes y sumideros del MVP; leña de las plantas de arranque, como generación); Dependencias (generación y terraformación, débiles de datos y criterios compartidos; terraformación con lo que falta propagar); Parámetros (sin «antes 500»; `profundidad_visible_min_m` es de hidrología); Requisitos visuales (una pila por sustrato); Referencias cruzadas al día; Pendiente de arquitectura (redondeo del deterioro, reparto de Σ q·a al partir un lote, cadencia del deterioro); Preguntas abiertas 5-7.
+- pruebas.md: nota de cabecera (IDs de Integración; igualdad exacta según el ADR); orden de CA-11b, 11c y 11d y de CA-26k, 26l y 32b; reescritos CA-12b (E y S), 17e (almacenamiento del dueño), 17g (con cifras y reserva en el GIVEN), 18 (sin el paréntesis), 18c (agua visible espera a la pregunta 5), 25 (sustratos de un mod), 26b, 26f (piedra que no cabe), 26h (cifras y bloqueado por necesidades), 26j (espera a vegetación), 26k (plantas de arranque), 29 (pila por sustrato), 31 (entrada y salida), 32 (qué hace nacer el montón) y 33 (una sola respuesta); nuevos CA-17h (cancelar durante el viaje), 31b (orden y operación que ya no es posible), 37 (transiciones de Estados sin criterio) y 26l (un montón no cambia el agua).
+
+Huellas (git hash-object, de lo leído para la revisión, antes de corregir):
+- docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md: 61c0008256d447a68edf48e82b35f064adb41c1a
+- docs/10-sistemas/produccion/recursos-y-materiales/pruebas.md: 5aec41a0f12cab549bc5376a86edbed817f892cf
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 4e7e5bec3307a0323f6d979f057d00af74dab441
+- docs/10-sistemas/logistica/caminos/especificacion.md: b65d178498137cf8bb7d6baad4ea02907d5f4074
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 777090c27c0e03fde6acdcbb24688844594ead09
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 7ee1758ef66b1d11a3e8f835307364ec2a56d828
+- docs/10-sistemas/partida/tiempo/especificacion.md: 8439c6ecb02b25e1537715617aa44e88e3e5d7b1
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f522ec4049c02f2b4608e7ae7ab6f0f281724301
+- docs/10-sistemas/mapa-de-sistemas.md: 923fd622f8048aa63f444b862154d79c38f43efa
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
