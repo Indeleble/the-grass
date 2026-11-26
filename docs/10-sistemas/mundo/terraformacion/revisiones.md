@@ -414,3 +414,8 @@ Sesión principal en modo admin, con la primera revisión de `produccion/recurso
 Sesión principal en modo admin, con la decisión del usuario del 2026-11-26 aplicada en `logistica/caminos`, regla 12 (la madera de una pasarela borrada, en obra o terminada, vuelve como recuperada). Sin /design-review; el estado no cambia.
 - Regla 11: lo que se pierde de un camino borrado es su trabajo; la madera de una pasarela borrada vuelve como recuperada. El aviso del plano dice que se pierde la pasarela, ya no «y su madera».
 - pruebas.md: CA-87b sin «y su madera» y con la madera recuperada (remite a CA-62f de caminos).
+
+## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre las preguntas de admin5)
+Sesión principal en modo admin, con las opciones recomendadas que el usuario aceptó el 2026-11-26. Sin /design-review; el estado no cambia.
+- Pregunta 10, opción (a): un acopio colocado sobre un montón solo absorbe tierra y piedra, si caben; nunca la madera (un montón no guarda su origen), ni la leña ni el residuo vegetal, que se trasladan fuera como cualquier montón de una huella. Regla 5 reescrita; pregunta 10 cerrada.
+- pruebas.md: nuevo CA-24g (montón con tierra, madera y residuo vegetal bajo un acopio: absorbe solo la tierra).
