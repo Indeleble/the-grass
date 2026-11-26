@@ -2,7 +2,7 @@
 titulo: Revisiones — Tiempo de juego
 sistema: partida/tiempo
 estado: borrador
-fecha: 2026-11-24
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/partida/tiempo/pruebas.md
@@ -607,3 +607,9 @@ Sesión principal en modo admin. Sin /design-review; el estado no cambia. Solo c
 - Caminos ya usa «paso» y no «tick» (comprobado).
 - Acciones pendientes: lo acumulado de las revisiones duodécima a vigésima, la guarda de la octava y Ctrl+Tab, Supr y Ctrl+Mayús+Z de la séptima quedan aplicados en `interfaz/camara-y-controles` (mismo día).
 - Decisiones de avisos-rev (usuario, 2026-11-26), regla 9: que un aviso pase a crítico (escalada) cuenta como aparición para la pausa automática; el enfriamiento va por la clave de identidad del aviso (`interfaz/avisos`, regla 4), no por el identificador de cada aparición. Interacción y Dependencias ajustadas; CA-18c2 nuevo en `pruebas.md`.
+
+## Cambios en modo admin — 2026-11-26 (propagación de clima)
+Sesión principal en modo admin, con las decisiones de `mundo/clima` (borrador, 2026-11-26; su sección Dependencias) y la elección del usuario del factor de lluvia del año (0,6 / 1,4). Sin /design-review; el estado no cambia.
+- Regla 12, fase 5: clima cambia en cada paso que cierra el día, no solo con la estación y el año: estación y año nuevos, sorteos de tipo de año y tormentas, tiempo regional del día nuevo y foto del microclima, en el orden de su regla 15. No tiene procesos por paso. Las fases 1 a 4 ven el clima del día que se cierra; la fase 6, el nuevo.
+- Interacción y tabla de dependientes: clima usa fecha, estación, año, cambio de día y `dias_por_estacion` (no `factor_calendario`: ninguna fórmula de clima se escala); ya tiene especificación (borrador). Referencias cruzadas y `relacionados` lo añaden.
+- pruebas.md: nuevo CA-23i (clima cambia solo en la fase 5 del paso que cierra el día, también un día sin cambio de estación, y nunca como proceso por paso); la nota de dobles dice que clima está en borrador.

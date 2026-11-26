@@ -2,7 +2,7 @@
 titulo: Revisiones — Hidrología
 sistema: agua/hidrologia
 estado: borrador
-fecha: 2026-11-23
+fecha: 2026-11-26
 relacionados:
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/agua/hidrologia/pruebas.md
@@ -212,3 +212,14 @@ Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 - `pruebas.md`: nota de avisos ajustada; CA-18g nuevo (no se publica el tramo cortado para avisos).
 - Sin vados (decisión del usuario, 2026-11-26): F2 ya no nombra el vado entre lo que no aporta factor de infiltración.
 - Regla 14 y Estados (petición de avisos-rev, 2026-11-26): una celda del cauce del río nunca está Inundado; con agua está Con agua. Es lo que ya fijaba CA-17a; ahora lo dice el texto.
+
+## Cambios en modo admin — 2026-11-26 (propagación de clima)
+Sesión principal en modo admin, con las decisiones de `mundo/clima` (borrador, 2026-11-26; su sección Dependencias) y la elección del usuario del factor de lluvia del año (0,6 / 1,4). Sin /design-review; el estado no cambia.
+- Clima deja de ser contrato provisional: Referencia rápida, Interacción (fila propia de clima y de tiempo), Dependencias y Referencias cruzadas; `relacionados` lo añade.
+- Regla 2: el tipo de año lo sortea clima con su propio flujo; hidrología lee el del año en curso. El factor del caudal por tipo de año (`factor_anio_seco`, `factor_anio_humedo`) sigue aquí. El año 1 normal lo garantiza clima.
+- Regla 4: las tormentas las sortea clima con su propio flujo y le da a hidrología la del día. La lluvia de la estación es `lluvia_mm_estacion` × el factor de lluvia del año (`factor_lluvia_anio_seco` 0,6, `factor_lluvia_anio_humedo` 1,4): ya no es siempre la de un año normal.
+- F1, fila `tipo_año`: origen `mundo/clima`. F4, fila ET0: origen `mundo/clima`.
+- Parámetros: `prob_anio_seco`, `prob_anio_humedo`, `max_anios_secos_seguidos`, `lluvia_mm_estacion`, `tormentas_por_estacion`, `variacion_tormenta` y `et0_mm_dia` salen de la tabla y se enlazan a clima, con los dos factores de lluvia nuevos. La restricción `prob_anio_seco` + `prob_anio_humedo` ≤ 1 pasa a clima; `tormentas_por_estacion` ≤ `dias_por_estacion` / 2 se sigue comprobando aquí (y en clima).
+- Casos límite, año seco tras otro: el sorteo es de clima; en un año seco baja también la lluvia.
+- Comprobado: la garantía del pilar 1 (F2, F3), el invariante por proceso (regla 17) y las restricciones de validación no dependen de que la lluvia de la estación sea fija; los ~300 mm anuales de Parámetros son los de un año normal.
+- pruebas.md: CA-03a pasa a probar que hidrología usa el tipo que publica clima sin sortearlo; CA-03d y CA-04 retirados (los cubren CA-01, CA-03 a CA-05 y CA-11 de clima; la secuencia exacta de CA-04 se propone a clima); CA-06a pasa a probar la lluvia aplicada con el factor del año (80, 48 y 112 mm); CA-33 anota que `tormentas_por_estacion` es de clima.
