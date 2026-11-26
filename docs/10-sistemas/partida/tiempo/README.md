@@ -8,6 +8,6 @@ Calendario (día, estación, año), velocidades de simulación y pausa. La durac
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [Especificación](especificacion.md) | aprobado | 2026-11-26 | 3 (3 aplazadas) |
-| [Pruebas](pruebas.md) | borrador | 2026-11-25 | 0 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
 | [Revisiones](revisiones.md) | borrador | 2026-11-24 | 0 |
 <!-- indice:fin -->
