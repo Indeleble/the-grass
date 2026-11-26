@@ -149,3 +149,14 @@ Validación de la regla 19 tras el cambio: en ningún perfil hay dos acciones de
 Huellas (git hash-object, tras la edición):
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4e15a76fa99cd67f6c8429caf125e600218bed33
 - docs/10-sistemas/interfaz/camara-y-controles/pruebas.md: 0f36fb4daf1c6be3894a05a5fb8144364423bed9
+
+## Cambios en modo admin — 2026-11-26 (lo pendiente de herramientas y de partida/tiempo)
+Sesión principal en modo admin. Sin /design-review; el estado no cambia. Regla 19 (asignación por defecto) y nivel 4 de la regla 15:
+- **Global:** Espacio alterna sobre el estado pedido de `partida/tiempo` (dos pulsaciones antes del efecto se anulan); 1 2 3 actúan sobre el estado pedido y cambian la velocidad elegida al aceptarse, salvo en Detenido y en la guarda; corriendo, pausar y cambiar de velocidad hacen efecto al terminar el paso o, con pasos pendientes, en el fotograma de la acción; la guarda contra el reflejo se alarga si el paso se publica con atraso, y durante ella ninguna acción de teclado que reanude actúa (texto del informe de la octava revisión de tiempo, que sustituye al de la séptima); **Ctrl+Tab** lleva la vista al aviso que causó la pausa automática (no choca con ninguna otra asignación de `docs/`). Revisiones duodécima a vigésima de `partida/tiempo`.
+- **Selección:** Supr es una sola acción con dos ramas (cancelar un encargo o camino aplicado, con diálogo; retirar un plano en cola, sin diálogo).
+- **Herramientas, común:** Ctrl+Mayús+Z retira el último plano confirmado si está en cola, abre el diálogo de cancelar si está aplicado sin empezar, y no actúa si ha empezado.
+- **Editar:** Supr sobre un nodo de un plano en cola retira el plano entero (pregunta 6 de herramientas); el clic ya no selecciona «cruces marcados».
+- **Vados y pasarelas sin detección** (decisión del usuario, 2026-11-26, en `interfaz/herramientas-de-trazado`): se quita V en Trazar (cambiar el tipo del cruce); V queda en Editar. Nueva subherramienta **Vado** (F5) con la misma fila que Pasarela.
+- **Terreno:** Ctrl+clic selecciona también un muro terminado, cuya ficha ofrece «demoler muro».
+- `pruebas.md`: CA-49 (F5 Vado; V no actúa en Trazar) y CA-29b ajustados; nuevos CA-27h (Supr y Ctrl+Mayús+Z sobre planos en cola), CA-27i (Ctrl+Tab y guarda) y CA-27j (estado pedido).
+Pendiente fuera de este documento: la tabla completa de la asignación en `data/`, cuando exista.
