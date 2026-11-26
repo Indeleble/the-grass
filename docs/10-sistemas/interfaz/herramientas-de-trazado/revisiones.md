@@ -413,3 +413,9 @@ Sesión principal en modo admin, con la decisión del usuario del 2026-11-26 sob
 Sesión principal en modo admin, sin ventana, con la aprobación explícita del usuario. Sin /design-review; el estado no cambia.
 - Regla 16, sección de clima: «viento local» pasa a «viento a ras de suelo», como dice `mundo/clima` (regla 13 y Requisitos de interfaz). El viento a la altura de un rotor no se enseña en el MVP; si se enseña con molinos lo decide `energia/mecanica` (Alpha).
 - Sin tocar: la fila de `mundo/clima` en Dependencias sigue diciendo «viento local»; queda como propuesta de redacción para otra tanda de admin.
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones)
+Sesión principal en modo admin, con las decisiones del usuario sobre las terceras revisiones (luz-rev3 9a y avisos-rev3). Sin /design-review; el estado no cambia.
+- Requisitos visuales, «Sin sombreado»: «nadie llega» deja de figurar entre las marcas críticas (no lo es, `interfaz/avisos`). Punto nuevo: el agua, la lluvia y las nubes de clima no tapan ninguna marca; las críticas van encima de las demás y la parte tapada de una crítica se dibuja con trazo distinto (ciclo de luz, regla 10, 9a).
+- Dependencias, fila de `mundo/clima`: «viento local» pasa a «viento a ras de suelo» (cierra la propuesta pendiente de la tanda anterior).
+- pruebas.md: CA-78j nuevo (marcas no tapadas por agua, lluvia ni nubes; crítica encima con trazo distinto).
