@@ -13,6 +13,7 @@ relacionados:
   - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
+  - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
 ---
 
 # Terraformación
@@ -21,7 +22,7 @@ relacionados:
 
 Permite al jugador allanar, excavar, elevar y levantar muros (con atajos para terrazas y planos inclinados) mediante encargos que los colonos ejecutan por tramos. Cada tramo terminado cambia el relieve para siempre y el agua lo sigue. La tierra ni se crea ni se pierde: se excava, se acopia y se rellena con su sustrato y su suelo, estrato a estrato. La roca sale como piedra.
 
-> **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP (bloque fundacional, completa)` · Depende de: `mundo/generacion-del-mapa, agua/hidrologia, construccion/obras (modo de validación), produccion/recursos-y-materiales, logistica/transporte (provisional)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal`
+> **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP (bloque fundacional, completa)` · Depende de: `mundo/generacion-del-mapa, agua/hidrologia, construccion/obras (modo de validación), produccion/recursos-y-materiales, logistica/transporte (provisional), interfaz/ciclo-de-luz (débil, marcas de noche)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal`
 
 ## Origen en la descripción
 
@@ -465,6 +466,7 @@ Donde `Δh_borde` = 0 no hay muro.
 | ecologia/vegetacion | Débil | Madera, leña y residuo vegetal por planta retirada | Provisional: madera, leña y residuo vegetal por planta en la lista de especies de `data/` (`mundo/generacion-del-mapa`) |
 | logistica/caminos, construccion/edificios | Débil | Restricciones de la regla 11 | — |
 | interfaz/avisos | Débil | Avisos de obra parada (regla 15) | Sin aviso; la marca en el mundo basta |
+| interfaz/ciclo-de-luz (borrador) | Débil | Garantía de noche para la marca de tramo bajo agua: sin sombreado, sin niebla ni procesado de pantalla (su regla 10; propagación de luz-rev, 2026-11-26) | — |
 
 **Dependen de terraformación:** agua/hidrologia (responde a los cambios), agua/obras-hidraulicas, logistica/caminos, produccion/zonas, construccion/edificios, mundo/suelo, interfaz/herramientas-de-trazado (base) e interfaz/capas-de-informacion. Generación, hidrología, caminos y herramientas de trazado ya la nombran; los demás tendrán que hacerlo cuando tengan especificación.
 
@@ -502,7 +504,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
   - los tramos terminados cambian de altura de una vez en la simulación; la vista puede suavizar el cambio con una transición corta (el coste de render lo decide el spike R-06);
   - los colonos cavan;
   - los montones de acopio crecen y menguan según su volumen;
-  - un tramo bajo agua, uno esperando tierra y uno esperando material llevan en el mundo su icono y su patrón propios (regla 15); la marca de un tramo bajo agua se dibuja por encima del agua;
+  - un tramo bajo agua, uno esperando tierra y uno esperando material llevan en el mundo su icono y su patrón propios (regla 15); la marca de un tramo bajo agua se dibuja por encima del agua y sin sombreado: la luz y el tono del ciclo de luz no le afectan, ni la niebla ni el procesado de pantalla, así que se lee igual de día, de noche y con la luz fija (`interfaz/ciclo-de-luz`, regla 10; propagación de luz-rev, 2026-11-26). No es una marca de estado crítico: como las demás marcas, el terreno, la vegetación y los edificios la pueden tapar;
   - un encargo en Cerrando y un encargo bloqueado llevan también su marca propia (regla 15); al terminar o cancelarse del todo, desaparecen.
 - **Con una herramienta de terreno abierta:** además de su plano, cada escalón abierto lleva su marca con su causa (regla 12).
 - **Estratos a la vista:** en una zanja que pasa la capa se ve aparecer la grava del fondo, y la roca cortada se ve como roca.
@@ -537,6 +539,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 | construccion/obras (sin especificación) | Ejecución de los tramos | Reglas 2 y 3 |
 | produccion/recursos-y-materiales (borrador) | Tierra, piedra, madera, leña y residuo vegetal (regla 12); existencias, reservas y compromisos (reglas 7 y 8, F3); montones sueltos, celda libre y excepción de las plantas retiradas por una obra (regla 9); madera, leña y residuo vegetal (regla 10); montón con agua en una huella (Casos límite) | Reglas 4, 5, 7, 9, 13 y 14 |
 | logistica/transporte (sin especificación) | Transporte y su coste | Regla 4 |
+| interfaz/ciclo-de-luz (borrador) | Regla 10 (marcas sin sombreado, sin niebla ni procesado de pantalla) | Requisitos visuales (obra en curso) |
 | logistica/almacenamiento (sin especificación) | Destino de la madera, la leña, el residuo vegetal y los montones sueltos | Regla 13 |
 | mundo/suelo (sin especificación) | Propiedades del suelo que viajan con la tierra; capa fértil | Regla 6 |
 | ecologia/vegetacion (sin especificación) | Producto de las plantas retiradas | Regla 13 |

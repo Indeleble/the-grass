@@ -424,3 +424,9 @@ Sesión principal en modo admin, con las opciones recomendadas que el usuario ac
 ## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre el desmantelamiento)
 Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 - pruebas.md: CA-87b remite a CA-62o de `logistica/caminos` (antes CA-62f, renumerado porque caminos tenía dos criterios con ese número). Sin cambios de contenido.
+
+## Cambios en modo admin — 2026-11-26 (propagación de luz-rev y clima-rev)
+Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-luz` (luz-rev, decisiones del usuario del 2026-11-26). De clima-rev no hay nada que propagar aquí. Sin /design-review; el estado no cambia.
+- Requisitos visuales (obra en curso): la marca de un tramo bajo agua se dibuja sin sombreado: no le afectan la luz, el tono, la niebla ni el procesado de pantalla. No es una marca de estado crítico, así que el terreno, la vegetación y los edificios la pueden tapar (regla 10 de ciclo de luz: las demás marcas, con oclusión).
+- Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
+- pruebas.md: nuevo CA-38b (captura de la marca bajo agua a mediodía, de noche y con la luz fija).
