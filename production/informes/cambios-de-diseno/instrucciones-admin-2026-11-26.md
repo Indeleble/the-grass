@@ -16,7 +16,8 @@ Estás en modo admin (sesión principal). Aplica en documentos aprobados los cam
 2. Pilares: production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md (principio transversal: avisos del estado y no de la predicción; marcas de trabajo de la obra; el agua no es una entidad; se valida la física, no el agua). Comprueba el punto del pilar 5 sobre el sitio marcado del árbol muerto.
 3. Cámara y controles: Supr y Ctrl+Mayús+Z retiran un plano en cola; en Editar, Supr sobre un nodo de un plano en cola retira el plano entero; y lo acumulado de partida/tiempo de las revisiones duodécima a vigésima (Espacio y teclas 1-3 sobre el estado pedido; guarda contra el reflejo alargada con atraso; con pasos pendientes, pausar y cambiar de velocidad hacen efecto en el fotograma de la acción). Ver «Acciones pendientes» de partida/tiempo y los revisiones.md de herramientas-de-trazado.
 4. Partida/tiempo: citas a logistica/caminos por sección en lugar de por número de línea; la fase 3 y sus dependencias nombran el reinicio por estación del aviso de isla del agua; las preguntas de agua/hidrologia que cita (l. 531 y 535) ya están cerradas salvo 2, 4, 5 y 6; caminos ya usa «paso» y no «tick».
-5. Al terminar: actualiza fecha y revisiones.md de cada documento, ejecuta /indexar-docs y actualiza la memoria (project_estado_sesiones_2026_11_25).
+5. Agua/hidrologia: el tramo del cauce cortado no se avisa nunca (decisión del usuario, 2026-11-26: un cauce no es una entidad, es orografía más agua; cortarlo para una presa o acumular agua es normal). Quita el aviso de tramo cortado (y su condición de aviso crítico) de la especificación y de pruebas.md; el estado interno del tramo puede quedarse si otra regla lo necesita. Deja sin efecto la confirmación anterior de «el aviso de tramo cortado se queda». Las inundaciones se siguen avisando, como mucho una vez por estación (interfaz/avisos).
+6. Al terminar: actualiza fecha y revisiones.md de cada documento, ejecuta /indexar-docs y actualiza la memoria (project_estado_sesiones_2026_11_25).
 ```
 
 ## Documentos afectados
@@ -25,3 +26,4 @@ Estás en modo admin (sesión principal). Aplica en documentos aprobados los cam
 - `docs/00-vision/pilares.md`
 - `interfaz/camara-y-controles`
 - `partida/tiempo`
+- `agua/hidrologia` (especificación y pruebas)
