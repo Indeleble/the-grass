@@ -4,7 +4,7 @@ description: "Revisión de código escrito: arquitectura Simulation/Game, determ
 argument-hint: "[ruta-de-archivo-o-carpeta] [ruta-de-historia opcional]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(git log *), Bash(git diff *), Bash(dotnet build *), Bash(dotnet test *), Bash(dotnet format *), Agent, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Revisar código

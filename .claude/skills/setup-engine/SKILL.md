@@ -4,7 +4,7 @@ description: "Fase B: verifica Godot 4.7.2 mono y el SDK de .NET que exige, crea
 argument-hint: "[refresh | upgrade <version-nueva>]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, AskUserQuestion, Bash(dotnet *), Bash(git status*), Bash(git log *), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
-model: opus
+model: sonnet
 ---
 
 # Setup Engine

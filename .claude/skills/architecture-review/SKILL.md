@@ -4,6 +4,7 @@ description: "Revisa la arquitectura completa: matriz de trazabilidad (requisito
 argument-hint: "[full | cobertura | consistencia | motor | sistema <sistema>/<subsistema> | rtm]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(git hash-object *), Bash(git log *)
+model: opus
 ---
 
 # Architecture Review

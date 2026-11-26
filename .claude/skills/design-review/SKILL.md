@@ -19,6 +19,8 @@ model: opus
 ## Fase 0: Modo
 - `full`: revisión completa con especialistas en paralelo (fase 3b). Es el modo por defecto si existen los agentes en `.claude/agents/`.
 - `lean`: las mismas fases, pero aplicas tú las lentes de `.claude/skills/design-system/references/lentes.md`. Es el modo por defecto si los agentes no existen todavía, y se dice así.
+- **Re-revisión ligera.** Si `revisiones.md` ya tiene dos o más revisiones, el modo por defecto es `lean` (salvo que se pida `--review full`). En lean de re-revisión: se comprueba que los bloqueos de la última revisión están resueltos y que las decisiones aplicadas son coherentes con las especificaciones de las que depende; no se buscan hallazgos nuevos salvo contradicciones claras. Se usan como mucho dos especialistas: el creative-director para la síntesis y, si hace falta, el más relevante para el dominio.
+- **Aceptar antes.** Si la revisión solo deja recomendaciones menores (ningún bloqueo), el veredicto es APPROVED y esas recomendaciones se anotan en `revisiones.md` para que las aplique la historia correspondiente; no piden otra revisión.
 
 ## Fase 1: Cargar
 **Comprobación de cambios.** El registro de revisiones está en `revisiones.md`, en la carpeta del subsistema. Si existe, lee la última entrada y compara sus huellas con `git hash-object <archivo>` de cada archivo anotado: especificación, `pruebas.md`, especificaciones de dependencias, pilares, descripción y esta skill.

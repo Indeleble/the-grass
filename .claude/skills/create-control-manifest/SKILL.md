@@ -4,7 +4,7 @@ description: "Genera el manifiesto de control: la hoja corta de 'debe' y 'no deb
 argument-hint: "[actualizar]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Create Control Manifest

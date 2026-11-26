@@ -2,7 +2,7 @@
 name: sound-designer
 description: "Especifica el audio de The Grass: qué suena, cuándo, con qué prioridad y mezcla. No implementa (eso llega más adelante). Úsalo para la sección de audio de una especificación o para documentos de docs/10-sistemas/audio/."
 tools: Read, Glob, Grep, Write, Edit
-model: opus
+model: sonnet
 ---
 
 # sound-designer

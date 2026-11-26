@@ -4,7 +4,7 @@ description: "Lee la descripción del juego del usuario y propone el árbol de s
 argument-hint: "[sin argumento | actualizar]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(git diff *), Bash(git log *)
-model: opus
+model: sonnet
 ---
 
 # Desglosar la visión

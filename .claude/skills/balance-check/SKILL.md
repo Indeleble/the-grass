@@ -4,7 +4,7 @@ description: "Revisa el balance de data/ contra las especificaciones: valores fu
 argument-hint: "[sistema | ruta-de-archivo-de-data]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(dotnet run --project tools/SimCli *)
-model: opus
+model: sonnet
 ---
 
 # Balance Check

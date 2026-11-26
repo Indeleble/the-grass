@@ -4,7 +4,7 @@ description: "Dice el siguiente paso concreto del proyecto según la fase (visi�
 argument-hint: "[opcional: lo que acabas de terminar o dónde te has atascado]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(git log *), Bash(git status*), Bash(git branch*)
-model: opus
+model: sonnet
 ---
 
 # Next Step

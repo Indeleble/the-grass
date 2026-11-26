@@ -2,7 +2,7 @@
 name: godot-csharp-specialist
 description: "Implementador por defecto de The Grass (/dev-story): C# en src/Simulation (sin Godot), src/Game (Godot 4.7 mono) y tools/, con TDD. También revisa si un código o un ADR es idiomático en Godot 4 y C#. Úsalo para implementar historias o revisar código que toca APIs de Godot."
 tools: Read, Glob, Grep, Write, Edit, Bash
-model: opus
+model: sonnet
 ---
 
 # godot-csharp-specialist

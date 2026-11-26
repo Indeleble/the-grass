@@ -4,7 +4,7 @@ description: "Solo en la sesión principal. Integra en main la rama de una sesi�
 argument-hint: "<nombre de la sesión> [--mantener]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git *), PowerShell, Skill, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Integrar

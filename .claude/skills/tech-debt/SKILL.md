@@ -4,7 +4,7 @@ description: "Registro de deuda técnica: busca indicios en src/, tests/ y tools
 argument-hint: "[scan | add | prioritize | report]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Tech Debt

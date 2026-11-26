@@ -4,7 +4,7 @@ description: "Audita assets/: licencia y fuente anotadas, nombres, tamaños y fo
 argument-hint: "[categoría | all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(stat *), Bash(file *), Bash(od *), Bash(wc *), Bash(du *)
-model: opus
+model: sonnet
 ---
 
 # Asset Audit

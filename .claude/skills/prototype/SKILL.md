@@ -4,7 +4,7 @@ description: "Prototipo desechable que responde a una pregunta de diseño o de s
 argument-hint: "[qué probar] [--papel]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(dotnet build *), Bash(git status*), Bash(git log *), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
-model: opus
+model: sonnet
 ---
 
 # Prototype

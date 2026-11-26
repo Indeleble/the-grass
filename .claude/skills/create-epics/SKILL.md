@@ -4,7 +4,7 @@ description: "Convierte las especificaciones aprobadas y la arquitectura en épi
 argument-hint: "[<sistema>/<subsistema> | capa: base|nucleo|funcionalidad|presentacion | todo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Create Epics

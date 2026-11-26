@@ -4,7 +4,7 @@ description: "Explora ideas con el usuario: para el juego entero, un sistema o u
 argument-hint: "[tema: juego | <sistema> | <sistema>/<subsistema> | idea libre]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, WebSearch, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Brainstorm

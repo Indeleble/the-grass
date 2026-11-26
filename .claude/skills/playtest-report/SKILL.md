@@ -4,7 +4,7 @@ description: "Plantilla de informe de playtest, o convierte notas sueltas de una
 argument-hint: "[new | analyze <ruta-de-notas>]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Playtest Report

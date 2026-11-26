@@ -4,7 +4,7 @@ description: "Cuando cambia la descripción del juego o una especificación (o s
 argument-hint: "descripcion | <ruta-de-especificacion.md> [--propuesta]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(git diff *), Bash(git log *), Bash(git show *)
-model: opus
+model: sonnet
 ---
 
 # Propagate Design Change

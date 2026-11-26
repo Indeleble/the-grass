@@ -4,7 +4,7 @@ description: "Especificación ligera para cambios pequeños sobre un subsistema 
 argument-hint: "[descripción breve del cambio]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Quick Design

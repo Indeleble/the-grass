@@ -4,7 +4,7 @@ description: "Solo en la sesión principal. Mira el estado del proyecto y de las
 argument-hint: "[opcional: número de sesiones, o tareas concretas que quieres repartir]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(git *), PowerShell
-model: opus
+model: sonnet
 ---
 
 # Repartir
@@ -22,6 +22,7 @@ Reparte trabajo entre sesiones en paralelo según `.claude/rules/sesiones.md`. S
 - Son independientes si no comparten rutas (los reclamos no se solapan) y si ninguna depende del resultado de otra. Por ejemplo, no se revisa una especificación mientras se propaga un cambio hacia ella.
 - No se reparte lo que es de la principal (lista de `sesiones.md`): `/indexar-docs`, `/propagate-design-change`, el modo admin, la memoria, los índices y los agregados. Eso lo hace la principal, entre integraciones.
 - Una revisión de diseño (`/design-review`) va en una sesión distinta de la que escribió el documento. Una sesión en paralelo cuenta como sesión independiente.
+- Las revisiones de diseño no se reparten todas a la vez: primero las de los subsistemas que bloquean a otros (según los cuellos de botella de `mapa-de-sistemas.md`) y las demás después.
 - Una tarea cabe en una sesión: una historia, una revisión con sus correcciones o una especificación. Si no cabe, pártela.
 - Presenta la propuesta en una tabla: sesión (nombre kebab-case), tarea, rutas a reclamar y por qué no choca con las demás. Pide confirmación con AskUserQuestion antes de reservar.
 
