@@ -350,3 +350,9 @@ Decisión del usuario (2026-11-26, revisión de diseño de `interfaz/avisos`, pr
 ## Cambios en modo admin — 2026-11-26 (propagación de recursos-y-materiales)
 Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-materiales` (borrador, 2026-11-26; su sección Dependencias). Sin /design-review; el estado no cambia.
 - Regla 8, Interacción, Dependencias, Parámetros y Referencias cruzadas: la lista de especies (contrato provisional con `ecologia/vegetacion`) lleva madera y leña por planta, en m³ cada una. La leña sigue sin contar para la madera de arranque. `produccion/recursos-y-materiales` pasa a borrador en Dependencias, sin contrato provisional; `relacionados` lo añade. Sin cambios en la generación ni en pruebas.md.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-rev)
+Sesión principal en modo admin, con la primera revisión de `produccion/recursos-y-materiales` (NEEDS REVISION, decisiones del usuario del 2026-11-26; commit bd852d0). Amplía lo aplicado en 74e47bf. Sin /design-review; el estado no cambia.
+- Regla 8, Interacción, Dependencias, Parámetros y Referencias cruzadas: la lista de especies lleva madera, leña y residuo vegetal por planta, en m³; cualquiera puede ser 0, nunca los tres (regla 2 de recursos). La leña y el residuo vegetal no cuentan para la madera de arranque.
+- Regla 8, dispersa (decisión del usuario): las xerófilas tienen 0 de madera y residuo vegetal > 0. «No se talan en el MVP» no impide que una obra las retire de su huella.
+- pruebas.md: nuevos CA-11h (validación de la lista de especies: tres cantidades, xerófilas sin madera y con residuo, rechazo de una especie que no da nada) y CA-11i (una xerófila en la huella de una obra se retira y deja residuo vegetal). Sin cambios en la generación.
