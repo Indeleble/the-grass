@@ -1,0 +1,27 @@
+# Instrucciones para la sesión admin — 2026-11-26
+
+Todo lo que queda por aplicar en documentos aprobados tras las decisiones del 2026-11-25 y 2026-11-26. Solo se puede hacer en modo admin.
+
+## Pasos
+1. En el PC, abre una terminal en `C:\GameDev\The Grass` y ejecuta `tools\claude-grass.cmd admin`.
+2. Comprueba que no hay sesiones en paralelo escribiendo en estos documentos (`tools\reclamos.ps1 -Accion listar`). `interfaz/avisos` puede estar en marcha: no se toca.
+3. Pega el prompt de abajo.
+4. Revisa los cambios que proponga antes de cada commit.
+
+## Prompt para pegar
+```
+Estás en modo admin (sesión principal). Aplica en documentos aprobados los cambios que el usuario ya ha decidido, en este orden, con /propagate-design-change cuando haga falta y pidiendo confirmación antes de cada commit:
+
+1. Herramientas de trazado y terraformación: production/informes/cambios-de-diseno/propuesta-admin-2026-11-25.md. Lee primero las notas del principio: hay correcciones obligatorias (altura_pilar_max_m en lugar de altura_pasarela_min/max_m; CA-45f con un pilar a cada lado del camino; acopio transitable al vaciarse y que corta el paso en cualquier sitio; quitar la hondonada de la regla 3 de terraformación). Contrasta cada cambio con el texto vigente de logistica/caminos (aprobada, 2026-11-26). Las preguntas [P-xx] se resuelven con su opción (a). Añade también en terraformación, caso límite de la entrada o la salida del río cerrada, la cita a la regla 2 de agua/hidrologia.
+2. Pilares: production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md (principio transversal: avisos del estado y no de la predicción; marcas de trabajo de la obra; el agua no es una entidad; se valida la física, no el agua). Comprueba el punto del pilar 5 sobre el sitio marcado del árbol muerto.
+3. Cámara y controles: Supr y Ctrl+Mayús+Z retiran un plano en cola; en Editar, Supr sobre un nodo de un plano en cola retira el plano entero; y lo acumulado de partida/tiempo de las revisiones duodécima a vigésima (Espacio y teclas 1-3 sobre el estado pedido; guarda contra el reflejo alargada con atraso; con pasos pendientes, pausar y cambiar de velocidad hacen efecto en el fotograma de la acción). Ver «Acciones pendientes» de partida/tiempo y los revisiones.md de herramientas-de-trazado.
+4. Partida/tiempo: citas a logistica/caminos por sección en lugar de por número de línea; la fase 3 y sus dependencias nombran el reinicio por estación del aviso de isla del agua; las preguntas de agua/hidrologia que cita (l. 531 y 535) ya están cerradas salvo 2, 4, 5 y 6; caminos ya usa «paso» y no «tick».
+5. Al terminar: actualiza fecha y revisiones.md de cada documento, ejecuta /indexar-docs y actualiza la memoria (project_estado_sesiones_2026_11_25).
+```
+
+## Documentos afectados
+- `interfaz/herramientas-de-trazado` (especificación y pruebas)
+- `mundo/terraformacion` (especificación y pruebas)
+- `docs/00-vision/pilares.md`
+- `interfaz/camara-y-controles`
+- `partida/tiempo`
