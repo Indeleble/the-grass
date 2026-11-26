@@ -223,3 +223,9 @@ Sesión principal en modo admin, con las decisiones de `mundo/clima` (borrador, 
 - Casos límite, año seco tras otro: el sorteo es de clima; en un año seco baja también la lluvia.
 - Comprobado: la garantía del pilar 1 (F2, F3), el invariante por proceso (regla 17) y las restricciones de validación no dependen de que la lluvia de la estación sea fija; los ~300 mm anuales de Parámetros son los de un año normal.
 - pruebas.md: CA-03a pasa a probar que hidrología usa el tipo que publica clima sin sortearlo; CA-03d y CA-04 retirados (los cubren CA-01, CA-03 a CA-05 y CA-11 de clima; la secuencia exacta de CA-04 se propone a clima); CA-06a pasa a probar la lluvia aplicada con el factor del año (80, 48 y 112 mm); CA-33 anota que `tormentas_por_estacion` es de clima.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-rev)
+Sesión principal en modo admin, con la primera revisión de `produccion/recursos-y-materiales` (NEEDS REVISION, decisiones del usuario del 2026-11-26; commit bd852d0). Sin /design-review; el estado no cambia.
+- Casos límite: nuevo caso; los montones sueltos, como los acopios, no cambian el agua (no desplazan lámina, no frenan el flujo ni cambian la infiltración) y en el MVP el agua no los mueve. Hidrología solo publica la lámina de su celda.
+- Interacción: nueva fila `produccion/recursos-y-materiales` (lámina por celda para los montones). «Dependen de hidrología»: recursos, débil, y ya la nombra en sus dependencias.
+- Sin cambios en el agua ni en pruebas.md: no cambia ningún proceso; el criterio de lámina de los montones lo prueba recursos.
