@@ -113,3 +113,48 @@ Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-
 - Requisitos visuales: las marcas de esta especificación (contorno de isla, «atrapado», «sin salida», «nadie llega») tampoco llevan niebla ni procesado de pantalla, y como son críticas se ven siempre encima: el agua, el terreno, la vegetación y los edificios no las tapan. Sustituye «por encima del agua y de la vegetación, como la marca de un tramo bajo agua de terraformación», que no es crítica.
 - Interacción, Dependencias y Referencias cruzadas: la fila de `interfaz/ciclo-de-luz` recoge la ampliación. Ya estaba en la Referencia rápida y en `relacionados`.
 - pruebas.md: CA-52 añade al encuadre de noche una pasarela Cortada con su señal y terreno Inundado junto a agua normal; nuevo CA-52b (siempre encima de un árbol y un edificio, e iguales a mediodía, de noche y con la luz fija).
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, ux-designer, world-builder; síntesis de creative-director
+Bloqueos: 5 · Recomendaciones: 15 · Veredicto anterior resuelto: sí (9 de 11 del todo; el 2 y el 4 dejan los huecos nuevos de la fusión y de la herencia)
+Resumen: segunda revisión independiente (sesión avisos-rev2, sin ventana: las decisiones quedan para el usuario en la principal). Ningún hallazgo rompe un pilar ni los principios del usuario (sin predicciones, el agua no es una entidad, marcas solo de herramienta u obra en curso); la propagación de luz-rev está bien aplicada salvo «nadie llega». Tres bloqueos tocan la identidad del aviso de inundación y de la isla heredada y conviene decidirlos juntos; dos son de teclado.
+Hallazgos:
+- [BLOQUEO] Regla 13, fusión: sobrevive el aviso de menor identificador sin mirar gravedad ni estado; un informativo puede absorber un crítico Activo (queda la colonia cubierta con solo un informativo) y un Cerrado puede ser el superviviente. [systems-designer, world-builder, qa-tester]
+- [BLOQUEO] Regla 14 y Estados, herencia de la isla: no se dice qué clave lleva el aviso heredado; el fin del tramo lo resolvería, el fin de la isla se ignoraría y el tramo cortado en otra estación se emparejaría con él. [systems-designer]
+- [BLOQUEO] Regla 13, cambio de estación: el embalse con la marca vuelve a entrar cada estación con toda su unión; una crecida futura que toque esos sitios y cubra la aldea no se avisa nunca (choca con «una vez por identidad y estación», regla 2). [world-builder; systems-designer]
+- [BLOQUEO] Regla 17 frente a reglas 9 y 10: Tab recorre entradas y nunca llega al segundo aviso de un grupo; «aviso 3 de 7» cuenta entradas y el contador cuenta avisos. [ux-designer]
+- [BLOQUEO] Acciones con nombre, panel con foco: Intro y Supr con condición «hay una entrada seleccionada» caen a otros niveles si no la hay (Supr retira un plano en cola; Intro termina un trazo); no se dice qué entrada queda seleccionada al tomar el foco. [ux-designer]
+- [RECOMENDADO] Requisitos visuales: «nadie llega» (aviso informativo) se declara marca crítica «siempre encima»; ciclo de luz, regla 10, solo pone encima las críticas. [revisión; creative-director]
+- [RECOMENDADO] Regla 11: falta dónde se ordenan los sucesos (Cerrados al aparecer) en «activos antes que resueltos». [qa-tester]
+- [RECOMENDADO] Requisitos de interfaz: el anuncio del crítico no tiene duración ni apilado; «el último aviso que la causó» frente a Ctrl+Tab, que recorre todos. [ux-designer]
+- [RECOMENDADO] Historial: sin orden ni forma de devolver a la lista un descarte por error. [ux-designer]
+- [RECOMENDADO] Siempre encima detrás de una loma: la marca parece estar en otro sitio; CA-52b no prueba el terreno. [ux-designer]
+- [RECOMENDADO] Regla 13, «cubrir» un colono: casi nunca ocurre (el rescate llega antes de la evaluación diaria); el creative-director propone mantener la decisión 14 y decirlo. [world-builder, systems-designer]
+- [RECOMENDADO] Reglas 6 y 14: dos tramos que juntos aíslan una zona; cuál es crítico y cuál hereda. [world-builder]
+- [RECOMENDADO] Regla 13: orden de varias inundaciones nuevas de una evaluación (decide sus identificadores). [world-builder]
+- [RECOMENDADO] Regla 20 y Pendiente de arquitectura: el registro de la estación decide avisos y pausas, pero el diseño solo dice que se guardan la lista y el historial. [world-builder]
+- [RECOMENDADO] Estados: falta la vuelta de un crítico ordenado como informativo que vuelve a cumplir su condición. [systems-designer]
+- [RECOMENDADO] Regla 13: dos islas de la misma obra en Resuelto en espera y una nueva que comparte sitios con las dos. [systems-designer]
+- [RECOMENDADO] Regla 14: punto de vista tras la herencia si la isla sigue por escalones, sin agua en su borde. [systems-designer]
+- [RECOMENDADO] Casos límite: corte crítico e inundación crítica del mismo camino en pasos distintos del mismo día dan dos pausas; el agua de tormenta en una hondonada no da aviso. [world-builder]
+- [RECOMENDADO] Pruebas: requisitos sin criterio (descartar resueltos, filtro del historial, teclas del panel, aviso de la pausa junto a los controles, escalada que reinicia Tab, grupo del agua mixto, inundación y corte en el mismo paso); CA-36a y visitas repetidas sin vía. [qa-tester]
+- [RECOMENDADO] Sin aplicar desde la primera revisión: estados vacíos de lista e historial; «legible» medible. [ux-designer]
+- [MENOR] Pendiente de arquitectura: el registro de tramos avisados se describe en avisos y en caminos (dueño: caminos). La palabra «crítico» en un crítico ordenado como informativo. CA-52b: «mismo contraste» debe ser «mismos valores de píxel de la marca». CA-52b sin CA-52a; CA-04 repite a CA-03. [systems-designer, ux-designer, qa-tester]
+Correcciones evidentes aplicadas en esta sesión (sin cambio de diseño):
+- Cambios sin commit de una ejecución anterior cortada: verificados contra caminos, tiempo, cámara y controles e hidrología, todos ciertos; se conservan (reglas 4, 6, 8, 13, 14 y 21, Interacción, Acciones con nombre, Dependencias).
+- Referencias cruzadas de cámara y controles (Ctrl+Tab, º, Mayús+º, contexto 5); preguntas 13 y 17: «propagada a caminos».
+- F2: con 0, el aviso se cierra al principio del paso siguiente, no en el mismo (la regla 13 evalúa F2 al principio del paso).
+- Regla 6 (`inundacion`) y regla 13: «la misma» y el fin del estado se miden con la unión de sitios, como dice la regla 13 (Identidad, Partición).
+- Regla 10: el rótulo del grupo del agua es «Agua: 5 caminos cortados», no «Crecida» (hidrología: no hay avisos de crecida).
+- Pruebas: CA-45, CA-55a, CA-55c y CA-55d dejan de estar diferidos; CA-01a, CA-10, CA-11a, CA-19, CA-30, CA-37 (orden de la regla 11), CA-40, CA-49a, CA-52, CA-60, CA-66k («transitables») y CA-68 reescritos medibles; `destaque_nuevo_s` = 3 en Valores.
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/avisos/especificacion.md: da0b99d689d01d81d9c14708b3935e04a19b1d78
+- docs/10-sistemas/interfaz/avisos/pruebas.md: 880f089b2f90f87779d76e2425fe7c9f2bb0c10a
+- docs/10-sistemas/logistica/caminos/especificacion.md: f709d188b495bccc22817ead13bc2af1bdf61068
+- docs/10-sistemas/partida/tiempo/especificacion.md: e6010dc8060d3635a2945af981c94d0704425e78
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 6d2bfea51cd179422d5f857a02d6d0be64dc0665
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 05894283d0eab3b4f36f689efaba2e9a218e5b44
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2e6fe4f6ff2c7dfc4bdc698bbea4238c04a2f4bb
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
