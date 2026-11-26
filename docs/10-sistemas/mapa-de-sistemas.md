@@ -38,7 +38,7 @@ Estado de la especificación leído de las cabeceras.
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
 | 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
-| 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos) |
+| 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos); generación (débil: catálogo de sustratos y su `tipo`); terraformación (débil: criterio de lámina para la celda libre y acopio automático). Lo leen vegetación, recolección, transporte, terraformación y caminos |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8); recursos (débil: leña de arranque `lena_arranque_min_m3`) |
 | 4 | mundo/clima | Núcleo | MVP | borrador (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3); ciclo de luz (débil, su vista) |
