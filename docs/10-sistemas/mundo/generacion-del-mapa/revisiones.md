@@ -360,3 +360,12 @@ Sesión principal en modo admin, con la primera revisión de `produccion/recurso
 ## Cambios en modo admin — 2026-11-26 (decisiones del usuario sobre las preguntas de admin5)
 Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 - pruebas.md: la fecha de la cabecera pasa a 2026-11-26, porque cambió en la propagación de recursos-rev (commit 0e97d6d).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las segundas revisiones)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 sobre las segundas revisiones de `produccion/recursos-y-materiales` (6a y 8a) y `mundo/clima` (8a y dependientes que no la nombraban). Sin /design-review; el estado no cambia.
+- Regla 8 (recursos 6a): el arranque garantiza también leña para el primer invierno. Si al llegar a la madera mínima la leña no suma `lena_arranque_min_m3`, se siguen colocando plantas de la misma especie, con los mismos topes. La madera y la leña cuentan por separado (la leña sigue sin contar como madera). Nuevo parámetro `lena_arranque_min_m3` (3 m³, 0–30; provisional, pendiente de fijar en `data/` con el calor mínimo de `colonos/necesidades`) y nueva restricción V21. Caso límite de especies sin viabilidad, al día.
+- Regla 6 (recursos 8a): cada sustrato declara si es tierra o roca con una propiedad propia (`tipo`), obligatoria y validada; quien necesite saberlo usa la propiedad, nunca el nombre. Un sustrato de roca de un mod se trata como roca.
+- Clima 8a: V22, `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados`, anotada en F4 y junto al parámetro; la valida clima, su dueño.
+- Interacción y «Dependen de generación»: añaden `mundo/clima` (relieve, punto de inicio, V22) y el tipo de sustrato para recursos y terraformación.
+- pruebas.md: CA-11c exige también la leña mínima; nuevos CA-11j (se siguen colocando plantas por la leña) y CA-11k (propiedad tierra o roca, con un sustrato de mod); CA-20 cubre V1 a V21 (V22, clima).
+- Elección de lectura (en el informe a la principal): la leña de arranque sale de la misma especie que la madera; la alternativa sería una especie aparte para la leña.
