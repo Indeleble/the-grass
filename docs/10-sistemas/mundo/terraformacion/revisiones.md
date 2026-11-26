@@ -446,3 +446,8 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 - Regla 5: «agua visible» de la celda libre = lámina del paso >= `profundidad_visible_min_m` (recursos 5a); el excedente y la tierra comprometida que van a un acopio lejano nacen «en tránsito hacia el almacenamiento que declare su dueño» (7a); el acopio admite la madera de cualquier obra cancelada al cancelar una pasarela (7a).
 - Requisitos visuales y Dependencias: ninguna marca de obra de terraformación la tapan el agua, la lluvia ni las nubes; las críticas van encima y su parte tapada lleva trazo distinto (luz 9a).
 - pruebas.md: CA-24h, CA-24i, CA-24j y CA-38c nuevos.
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones, 3)
+Sesión principal en modo admin. Sin /design-review; el estado no cambia.
+- Regla 13, «Dónde quedan»: «directamente como montón suelto» pasa a «en tránsito, con el tramo de traslado de la obra» (decisión 6a de la tercera revisión de recursos: lo que deja una planta retirada llega a la celda libre con el traslado de la obra, no sin coste). No contradice la regla 5 (cuarta manera de nacer, «en tránsito hacia el almacenamiento que declare su dueño»): aquí el destino provisional es la celda libre mientras no exista `logistica/almacenamiento`.
+- pruebas.md: CA-24b ajustado (van en tránsito con el tramo de traslado).
