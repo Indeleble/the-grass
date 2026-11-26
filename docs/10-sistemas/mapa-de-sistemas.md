@@ -38,14 +38,14 @@ Estado de la especificación leído de las cabeceras.
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
 | 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
-| 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos); generación (débil: catálogo de sustratos y su `tipo`); terraformación (débil: criterio de lámina para la celda libre y acopio automático). Lo leen vegetación, recolección, transporte, terraformación y caminos |
+| 2 | produccion/recursos-y-materiales | Base | MVP | aprobado (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos); generación (débil: catálogo de sustratos y su `tipo`); terraformación (débil: criterio de lámina para la celda libre y acopio automático). Lo leen vegetación, recolección, transporte, terraformación y caminos |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8); recursos (débil: leña de arranque `lena_arranque_min_m3`) |
-| 4 | mundo/clima | Núcleo | MVP | borrador (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
+| 4 | mundo/clima | Núcleo | MVP | aprobado (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3); ciclo de luz (débil, su vista) |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
 | 7 | ecologia/vegetacion | Núcleo | MVP | sin especificación | suelo, hidrología, clima |
 | 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
-| 9 | colonos/atributos-y-habilidades | Núcleo | MVP | borrador (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
+| 9 | colonos/atributos-y-habilidades | Núcleo | MVP | aprobado (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
 | 10 | colonos/necesidades | Núcleo | MVP | sin especificación | tiempo, recursos, clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26) |
 | 11 | colonos/trabajo | Núcleo | MVP | sin especificación | zonas, atributos, necesidades |
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | sin especificación | atributos, necesidades, tiempo |
@@ -80,11 +80,11 @@ Estado de la especificación leído de las cabeceras.
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación; ciclo de luz (débil: pulso, selección y resalte) |
 | 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
 | 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista); atributos (es la dueña del panel del colono y de la lista de colonos; decisión del usuario, 2026-11-26) |
-| 44 | interfaz/avisos | Presentación | MVP (críticos) | borrador (2026-11-26) | salud, hidrología, ciclo de vida y otros; ciclo de luz (débil: marcas críticas) |
+| 44 | interfaz/avisos | Presentación | MVP (críticos) | aprobado (2026-11-26) | salud, hidrología, ciclo de vida y otros; ciclo de luz (débil: marcas críticas) |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
-| 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (2026-11-26) | tiempo; clima (débil: día cubierto) |
+| 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | sin especificación (subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
 
 ### Partes aplazadas dentro de un subsistema
