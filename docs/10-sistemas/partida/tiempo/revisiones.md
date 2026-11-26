@@ -632,3 +632,8 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 - Acciones pendientes: la de clima («fase 5») queda aplicada; la de avisos ya no dice «sin especificación».
 - Referencias cruzadas (clima: reglas 4 y 6 a 8) y `relacionados` (avisos, atributos, recursos).
 - pruebas.md: CA-33 dice quién prueba cada restricción (las tormentas, clima). No se añade criterio para la cuarta clase: la clase de cada proceso la declara y la prueba la especificación que lo tiene (clima).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones, 2)
+Sesión principal en modo admin, con la decisión recomendada de `interfaz/avisos` (menores, tercera revisión). Sin /design-review; el estado no cambia.
+- Regla 12, fase 3: se nombra el reinicio por estación del registro de inundaciones avisadas de `interfaz/avisos` entre las reacciones al cambio de estación; corre después de la evaluación de Inundado de hidrología del paso que cierra la estación, con la estación de la fecha del inicio del paso (avisos, regla 13).
+- pruebas.md: CA-23d añade la letra (h), que comprueba ese orden con un doble de avisos y otro de hidrología.
