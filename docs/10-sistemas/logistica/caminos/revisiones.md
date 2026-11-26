@@ -577,3 +577,11 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 - Casos límite: la «lluvia media fija de `data/` (sin clima)» pasa a citar a `mundo/clima`, que da la lluvia y las tormentas a través de la lámina de hidrología.
 - Dependencias: nueva fila `mundo/clima` (borrador, débil); `relacionados` lo añade.
 - pruebas.md: CA-62o, el caso de la pasarela en obra: sus 0,8 m³ pasan a montón sin entrada recuperada y F4 cuadra sin doble recuento. CA-62m, CA-62n y CA-62s no cambian (la madera de una pasarela terminada o desmantelada sigue siendo recuperada).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones)
+Sesión principal en modo admin, con las decisiones del usuario sobre las terceras revisiones (recursos-rev3, avisos-rev3 y luz-rev3). Sin /design-review; el estado no cambia.
+- Regla 12: «porque ya estaba en las existencias» pasa a «porque ya había entrado en el juego» (recursos-rev3, 6a y 4 a 11).
+- Regla 12, lista de la obra ajena: el tramo que borra una pasarela terminada suma el trabajo de desmantelar (F5), aunque sea una obra mínima (recursos 4a).
+- Regla 8, islas (avisos 2a, 8a y 9a): mientras viva su `camino_cortado`, la isla cuenta como ya avisada y al reaparecer solo vuelve a ordenarse como crítica (el aviso heredado se empareja como isla); con dos tramos que juntos aíslan solo se reavisa el que completa el aislamiento; el sitio intransitable más cercano de la isla del agua sin tramo cortado se mide desde el punto de F3 y, si empatan, el de menor índice. No se ha tocado nada más de lo que avisos-rev3 pide propagar.
+- Requisitos visuales: las marcas no las tapan el agua, la lluvia ni las nubes; las críticas van encima y su parte tapada lleva trazo distinto (luz 9a).
+- pruebas.md: CA-86 a CA-90 nuevos.
