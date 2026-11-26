@@ -2,7 +2,7 @@
 titulo: Pilares de diseño de The Grass
 sistema: vision
 estado: aprobado
-fecha: 2026-11-21
+fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/lore.md
@@ -160,7 +160,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - Un ánimo básico entra en el núcleo y se amplía por fases (D30).
 - El tiempo libre es un eje de progreso (D31): al principio casi todo es trabajo, y una buena gestión reduce las horas necesarias. Con tiempo libre y buen ánimo, los colonos actúan por su cuenta: decoran su entorno, buscan sitios agradables, cuidan plantas, socializan y practican un ocio ligado a su oficio, su especialidad o sus intereses, con nuevas formas de ocio que se van abriendo.
 - Límite de la autonomía (D31): toda actividad autónoma deja huella en el mundo o lee el mundo, y nunca exige la atención del jugador. Es lo que separa el "sistema vivo" de un simulador de vida de colonos.
-- La muerte se nota: por cada difunto se planta un árbol, y los bosques funerarios dan algo de ánimo y de ecología (D15, D28). Es un detalle de ambiente, no la identidad del juego (D15). El árbol se elige entre especies viables para el sitio; puede morir, y entonces el lugar queda marcado y se puede replantar (D36). Quién elige el lugar lo decide la especificación de `colonos/ciclo-de-vida`.
+- La muerte se nota: por cada difunto se planta un árbol, y los bosques funerarios dan algo de ánimo y de ecología (D15, D28). Es un detalle de ambiente, no la identidad del juego (D15). El árbol se elige entre especies viables para el sitio; puede morir, y entonces el sitio se reconoce en el mundo (el árbol muerto o su tocón), sin marca de interfaz, y se puede replantar (D36; decisión del usuario, 2026-11-26: es un elemento del mundo, no una marca de trabajo). Quién elige el lugar lo decide la especificación de `colonos/ciclo-de-vida`.
 - La esperanza de vida es una estadística emergente de las condiciones de la colonia, no un número fijo (Desc §6).
 - Una colonia que no cuida a sus jóvenes puede colapsar (Desc §3, Generacional). La única derrota es la extinción (D4).
 
@@ -169,7 +169,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **Cumple.**
 - Una hija hereda la destreza de su madre, y si la colonia no la dejó trabajar de joven, no la desarrolla.
 - Un colono contento decora su puerta con flores; uno angustiado arrastra los pies al trabajo (B: `colonist-mood.md`).
-- El árbol de un difunto crece, o muere, según el valle donde se plantó; si muere, el sitio queda marcado y se puede replantar (D36).
+- El árbol de un difunto crece, o muere, según el valle donde se plantó; si muere, el árbol muerto o su tocón deja ver el sitio y se puede replantar (D36).
 - Una alfarera que en su tiempo libre modela piezas que acaban en las ventanas del barrio (D31).
 
 **No cumple.**
@@ -192,15 +192,23 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - Los paneles y las capas de información son una consulta, no el lugar donde se juega (Desc §9). Los parámetros por zona se pueden consultar; no son el juego.
 - Es una regla de presentación que protege a los pilares 1 y 5, no un sexto pilar (decisión del usuario, 2026-11-21).
 - Es absoluta para los estados críticos: ningún estado crítico existe solo en un panel. Para el resto es un criterio de preferencia.
+- **Se avisa del estado, no de la predicción** (decisión del usuario, 2026-11-25). Un aviso dice lo que ya pasa (un tramo cortado, un paso intransitable, colonos atrapados), nunca lo que podría pasar (una crecida, un dique, el margen de una pasarela). El jugador descubre cuánto crece un río cuando lo ve, y el mundo puede sorprenderle. Puede haber excepciones: un agente puede plantearlas como pregunta, y las decide el usuario.
+- **Las marcas de trabajo son de la obra, no del mundo** (decisión del usuario, 2026-11-25). Se ven mientras se usa una herramienta o mientras una obra está en ejecución, como referencia visual. Sin obra, lo que queda es el terreno con sus capas, tal como lo dejó el trabajo: no hay marcas persistentes de «aquí se excavó» ni de «aquí se terraformó».
+- **El agua no es una entidad** (decisión del usuario, 2026-11-25). Una charca, un río o un lago son lo que la simulación del agua hace sobre el terreno, no objetos del juego con nombre o avisos propios. El jugador lee el estado de la orografía y del agua y decide en consecuencia.
+- **El juego valida la física, no el estado del agua** (decisión del usuario, 2026-11-25). Lo que la orografía permite se puede planificar; si el agua impide trabajar, los colonos no pueden construir, y eso es una consecuencia de la simulación, no un bloqueo del juego.
 
-**Prueba de diseño.** Entre mostrar un estado en un panel o en una señal visible en el mundo, elegimos la señal en el mundo; el panel confirma lo que el mundo ya sugiere. Si el estado es crítico, la señal en el mundo es obligatoria.
+**Prueba de diseño.** Entre mostrar un estado en un panel o en una señal visible en el mundo, elegimos la señal en el mundo; el panel confirma lo que el mundo ya sugiere. Si el estado es crítico, la señal en el mundo es obligatoria. Entre avisar de lo que podría pasar y dejar que el mundo lo muestre cuando pasa, elegimos lo segundo. Entre bloquear un plan por el estado del agua y dejar que la simulación decida si se puede ejecutar, elegimos lo segundo.
 
 **Cumple.**
 - Un campo mal regado amarillea antes de que salte un aviso.
 - Una zona con ánimo bajo se ve en los colonos que la cruzan.
+- Una primavera, el río baja crecido y corta un vado sin aviso previo; el aviso llega cuando el vado ya está cortado.
+- Una ladera aterrazada se lee por sus escalones y sus muros, no por una marca que diga dónde hubo obra.
 
 **No cumple.**
 - Un estado crítico que solo existe en un número de un panel.
+- Un aviso «esta pasarela se inundará en crecidas ordinarias» al trazarla.
+- Una marca permanente sobre las celdas de una zanja ya terminada.
 
 **Origen.** Desc §2 Transversal, §8 Procedural y legible, §9 (parámetros por zona); Lore 12.1.12; B: `colonist-mood.md` (Concepto central).
 
@@ -261,7 +269,7 @@ Ninguna. Las nueve preguntas de la primera versión se cerraron el 2026-11-21:
 2. Orden de protección: 1 > 3 > 2 > 5 > 4.
 3. Humo y polvo, condiciones locales; se elimina la contaminación residual (D32).
 4. Residuos no recogidos: se acumulan donde se producen, con efectos por higiene, suelo, plagas y ánimo (D33).
-5. Árbol del difunto: especies viables, puede morir, sitio marcado y replantable (D36). Quién elige el lugar pasa a `colonos/ciclo-de-vida` como [PREGUNTA] de su especificación.
+5. Árbol del difunto: especies viables, puede morir, sitio reconocible en el mundo (el árbol muerto o su tocón) y replantable (D36; 2026-11-26). Quién elige el lugar pasa a `colonos/ciclo-de-vida` como [PREGUNTA] de su especificación.
 6. Tecnología: mejora el rendimiento, no cierra el balance de agua o suelo, siempre cuesta (D34).
 7. Combustible: leña y carbón vegetal; mineral como ampliación (D35).
 8. Autonomía: decorar, buscar un sitio agradable, cuidar plantas y ocio (D31), integrado en la fantasía central y el pilar 5, sin sexto pilar.

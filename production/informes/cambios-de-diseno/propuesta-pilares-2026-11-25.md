@@ -2,7 +2,7 @@
 
 Documento afectado: `docs/00-vision/pilares.md` (**aprobado**; se aplica en modo admin con el OK del usuario).
 Origen: decisiones del usuario del 2026-11-25, al rechazar los avisos predictivos de las pasarelas y la marca persistente de zanja.
-Estado de la propuesta: pendiente de aplicar.
+Estado de la propuesta: aplicada en modo admin el 2026-11-26. Pilar 5: la marca del sitio del árbol muerto es un elemento del mundo (el árbol muerto o su tocón), no una marca de interfaz (decisión del usuario, 2026-11-26).
 
 ## Qué cambia
 Dos criterios nuevos dentro del **principio transversal «El estado del mundo se ve en el mundo»**. No es un sexto pilar: protege a los pilares 1 y 2 y precisa el principio transversal.
