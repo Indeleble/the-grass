@@ -161,3 +161,8 @@ El `estado:` sigue en `borrador`; lo decide el usuario.
 Huellas (git hash-object, después de las correcciones):
 - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: ec261de8d9520bddb04d4b536df34e54c835d66c
 - docs/10-sistemas/interfaz/ciclo-de-luz/pruebas.md: 5db601480ac305f9b38c1592b25f260cd055f699
+
+## Aprobación del usuario — 2026-11-26 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
+- Quedan para la historia y el art-director: capturas del suelo de `luz_minima_noche`, de `elevacion_sol_max_grados` y de los tonos; completar «Pendiente de arquitectura»; confirmar el valor de 173 s del caso 21 al implementar CA-86.
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

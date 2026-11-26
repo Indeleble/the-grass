@@ -1,7 +1,7 @@
 ---
 titulo: Ciclo de luz
 sistema: interfaz/ciclo-de-luz
-estado: borrador
+estado: aprobado
 fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md

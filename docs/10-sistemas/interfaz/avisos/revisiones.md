@@ -266,3 +266,8 @@ Huellas (git hash-object, tras la corrección):
 - docs/10-sistemas/agua/hidrologia/especificacion.md: ac4de2bf19d74909cbb41d0de2ef3b58e57d5ebb
 - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 1065a047e4f3e51e7ecab2b08b39141e86ad5db8
 - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 885d29cb5df146727dd7a902ce089f333661f288
+
+## Aprobación del usuario — 2026-11-26 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
+- Quedan para la historia de la lista: Tab cuando el último aviso visitado vino del historial, el superviviente descartado de una fusión y los requisitos sin criterio de prueba (ver el registro de la comprobación ligera).
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

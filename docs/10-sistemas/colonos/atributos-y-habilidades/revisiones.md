@@ -166,3 +166,9 @@ Huellas (git hash-object, versiones revisadas, antes de la corrección de CA-48)
 - docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 421d54d45bd512b3985397690b9bddce4186350a
 - docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 651d60b826a2f08dc15f665bc36551c466ee045c
 - docs/10-sistemas/partida/tiempo/especificacion.md: e659bacf6a0b0924a43d53bccce063f1c02e0de4
+
+## Aprobación del usuario — 2026-11-26 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
+- Siguen abiertas, sin bloquear, las preguntas 1 a 4, 6 y 7: son de `colonos/ciclo-de-vida`, `colonos/trabajo` e `interfaz/capas-de-informacion`.
+- Para la historia de generación de colonos: con `oficios_previos_min` en 0, un colono de más de 16 años puede salir sin oficio previo; CA-67 no lo prueba.
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

@@ -1,7 +1,7 @@
 ---
 titulo: Atributos y habilidades
 sistema: colonos/atributos-y-habilidades
-estado: borrador
+estado: aprobado
 fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md

@@ -1,7 +1,7 @@
 ---
 titulo: Recursos y materiales
 sistema: produccion/recursos-y-materiales
-estado: borrador
+estado: aprobado
 fecha: 2026-11-26
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md, ./revisiones.md]
 ---

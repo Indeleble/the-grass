@@ -188,3 +188,8 @@ Recomendaciones menores (las aplica la historia o la sesión que corresponda):
 - `colonos/necesidades` y `ecologia/vegetacion` tendrán que listar a recursos como dependencia al especificarse.
 
 Decisiones pendientes para el usuario: ninguna.
+
+## Aprobación del usuario — 2026-11-26 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
+- Quedan para otros subsistemas: filtro por recurso y factor de apilado (`logistica/almacenamiento`), destino de un deterioro en tránsito (`logistica/transporte`), y listar a recursos como dependencia en `colonos/necesidades` y `ecologia/vegetacion`.
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

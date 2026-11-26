@@ -179,3 +179,8 @@ Decisiones pendientes para el usuario: ninguna.
 Huellas (git hash-object, tras las correcciones):
 - docs/10-sistemas/mundo/clima/especificacion.md: 3724cd8e86cb2a4992b0940d9c62d09fa49cfbd8
 - docs/10-sistemas/mundo/clima/pruebas.md: 66c796f885d0d0ca0e1ac8c48f884066f7fa10da
+
+## Aprobación del usuario — 2026-11-26 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
+- Quedan para la historia: CA-39 mezcla coste y memoria; CA-56 y CA-21 no fijan la altura del muro ni la extensión del plano; confirmar con hidrología con qué foto evalúa los estados; fuentes con enlace de Murcia y Almería.
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

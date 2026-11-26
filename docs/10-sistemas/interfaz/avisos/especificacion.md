@@ -1,7 +1,7 @@
 ---
 titulo: Avisos
 sistema: interfaz/avisos
-estado: borrador
+estado: aprobado
 fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
