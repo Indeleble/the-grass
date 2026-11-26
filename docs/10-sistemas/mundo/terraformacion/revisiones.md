@@ -438,3 +438,11 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 - Regla 11 (pasarela bajo una obra; recursos 2a): la madera de una pasarela construida nace como recuperada; la que estaba en la obra de una pasarela en obra pasa a montón sin contar como entrada (`logistica/caminos`, regla 12).
 - Dependencias: generación e hidrología figuraban como borrador y están aprobadas; la fila de generación añade el `tipo` de sustrato. «Dependen de terraformación» añade `mundo/clima` (lee el relieve para el microclima) y `produccion/recoleccion` (comparte el parámetro). `relacionados` añade clima.
 - pruebas.md: CA-87b con la madera de la pasarela en obra; nuevo CA-10d (sustrato de mod de tipo roca).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones)
+Sesión principal en modo admin, con las decisiones del usuario sobre las terceras revisiones (recursos-rev3 y luz-rev3). Sin /design-review; el estado no cambia.
+- Regla 11: la madera de una pasarela borrada solo entra como recuperada si ya estaba consumida (la de una pasarela terminada); la de una pasarela en obra no cuenta como entrada (caminos, regla 12).
+- Regla 13: si un montón no tiene ninguna celda libre, los tramos de la obra que tocan su celda esperan (recursos, pregunta 4).
+- Regla 5: «agua visible» de la celda libre = lámina del paso >= `profundidad_visible_min_m` (recursos 5a); el excedente y la tierra comprometida que van a un acopio lejano nacen «en tránsito hacia el almacenamiento que declare su dueño» (7a); el acopio admite la madera de cualquier obra cancelada al cancelar una pasarela (7a).
+- Requisitos visuales y Dependencias: ninguna marca de obra de terraformación la tapan el agua, la lluvia ni las nubes; las críticas van encima y su parte tapada lleva trazo distinto (luz 9a).
+- pruebas.md: CA-24h, CA-24i, CA-24j y CA-38c nuevos.
