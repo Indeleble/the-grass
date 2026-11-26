@@ -245,3 +245,8 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 - Dependencias: generación, terraformación y caminos figuraban como borrador y están aprobadas. La fila de tiempo dice que hidrología usa tres de las cuatro clases de la regla 4; la cuarta, la muestra por día de juego, es del tiempo del día de clima. La regla 17 y Referencias cruzadas, igual.
 - «Dependen de hidrología»: añade `mundo/clima` (débil, microclima: estado Con agua o Inundado del día y humedad del suelo, cerrados en la fase 3), que ya nombra a hidrología.
 - pruebas.md: sin cambios; la lectura del «agua visible» por clima la prueba clima.
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las terceras revisiones)
+Sesión principal en modo admin, con las decisiones del usuario sobre las terceras revisiones (avisos-rev3, decisión 10a: sin cambios en el agua). Sin /design-review; el estado no cambia.
+- Interacción, fila de `mundo/clima`: «Lámina y humedad del suelo» pasa a «Estado (Con agua o Inundado) y humedad del suelo», como ya dicen las reglas.
+- Nada más: la charca conectada con el río por una rambla se acepta como caso límite de avisos y no se propone nada a hidrología. Sin cambios en pruebas.md.

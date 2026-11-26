@@ -135,7 +135,7 @@ Además, cada celda guarda los días de juego que lleva sin lámina visible desd
 | Sistema | Entra a hidrología | Sale de hidrología | Dueño |
 |---|---|---|---|
 | mundo/generacion-del-mapa | Terreno, columna de estratos, mapa estático del agua (con puntos de entrada y salida) y punto de inicio | Agua asentada; nivel de crecida ordinaria, calculado una vez al terminar el asentamiento, por celda del mapa estático del agua (F6), para el contrato del rellano de inicio | Generación: terreno y rellano. Hidrología: asentamiento y nivel de crecida |
-| mundo/clima | Tipo de año en curso; la tormenta del día y su lámina, solo el día en que cae; ET0 de la estación (`et0_mm_dia`) | Lámina y humedad del suelo por sitio, cerradas en la fase 3 (para el microclima) | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
+| mundo/clima | Tipo de año en curso; la tormenta del día y su lámina, solo el día en que cae; ET0 de la estación (`et0_mm_dia`) | Estado (Con agua o Inundado) y humedad del suelo por sitio, cerrados en la fase 3 (para el microclima) | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
 | partida/tiempo | Fecha, estación, cambio de día, fases del paso, `factor_calendario` | — | Tiempo |
 | mundo/suelo | Infiltración, retención y percolación por sustrato (fijas en `data/` mientras no exista) | Humedad del suelo | Hidrología (humedad) |
 | ecologia/vegetacion | Cobertura, aumento de infiltración, sombra, consumo de las plantas (fijos en `data/` mientras no exista) | Humedad del suelo, agua cercana | Vegetación (sus efectos); hidrología (la humedad y el tope del consumo) |
