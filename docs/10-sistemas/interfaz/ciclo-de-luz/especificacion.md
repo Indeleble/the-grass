@@ -396,7 +396,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 - **Viabilidad no comprobada contra la documentación de Godot** (luz direccional, sombras, entorno): se apunta para la arquitectura.
 
 ## Preguntas abiertas
-Una abierta (16, al final de esta sección); las 9 a 15 de la segunda revisión se resolvieron el 2026-11-26. Las ocho preguntas del material trasladado se cerraron con el usuario el 2026-11-26:
+Cinco abiertas (16 a 20, al final de esta sección); las 9 a 15 de la segunda revisión se resolvieron el 2026-11-26. Las ocho preguntas del material trasladado se cerraron con el usuario el 2026-11-26:
 1. ~~Contraste de noche~~ (antes pregunta 4 de tiempo; CA-42). **Por capas:** las marcas y los avisos críticos se dibujan sin sombreado, así que la luz no les afecta; los colonos y el agua se leen gracias a un suelo de legibilidad (`luz_minima_noche`, fijado con captura sobre el greybox), y el agua refleja el cielo. Se comprueba con capturas a la hora más oscura, a 1x y a 50x, revisadas por el usuario.
 2. ~~Sol bajo el suelo con datos rápidos~~. **Esperar en levante:** en el salto nocturno, el sol que se ve va al punto de salida (elevación 0) y espera allí hasta que sale el de la hora. Siguiendo a la hora, el sol que se ve nunca está bajo el horizonte.
 3. ~~Desactivar la luz fija a mitad del tránsito~~. **Tránsito de vuelta:** al desactivarla, el sol que se ve sigue en tránsito, hacia delante y con el tope, con la luz de su dirección, hasta que coincide con el de la hora. El cambio de lo que sigue la luz pasa por el filtro, y la opción tiene un enfriamiento (`enfriamiento_luz_fija_s`).
@@ -426,3 +426,10 @@ Segunda revisión de diseño (2026-11-26, sesión luz-rev2; registro en `revisio
 
 Abierta tras aplicar las decisiones:
 16. [PREGUNTA] **Cambio del reparto al empezar o acabar un día cubierto** con el sol que se ve sobre el horizonte (luz fija, o 50x con el sol por detrás): de golpe a las 00:00 o con la fracción de luz directa pasada por el filtro (regla 14). La luz total no cambia en ningún caso.
+
+Tercera revisión de diseño (2026-11-26, sesión luz-rev3; registro en `revisiones.md`): NEEDS REVISION. Abiertas para el usuario:
+
+17. [PREGUNTA] **Salida y puesta con datos extremos** (regla 1, regla 7, F1, validación): con `salida_sol` = 07:30 o `puesta_sol` = 17:00, que hoy validan, el crepúsculo vale 1 y en los tránsitos hay luz de día con el sol bajo el suelo; con `hora_luz_fija` = 07:30 la luz fija queda sin luz directa. Y no está claro si sus rangos son fijos o dependen de la curva. Recomendada: rangos fijos (06:00–07:30 y 17:00–22:00) que las rampas contienen, salida y puesta estrictamente dentro de las rampas y `hora_luz_fija` dentro del arco de día.
+18. [PREGUNTA] **Mínimo de `delta_fotograma_max_s`** (F2, F3, Parámetros): con 0,02 s, a 30 fps se recortan todos los fotogramas, el sol gira al 60 % del tope y la validación de F2 deja de garantizar nada. Recomendada: mínimo igual o mayor que 1 / los fps mínimos que fije el ADR de render (por ejemplo, 0,05).
+19. [PREGUNTA] **Luminancia del color del cielo** (reglas 1 y 13, F4): no está normalizado, así que puede cambiar la luminancia de la pantalla sin que F4 lo cuente. Recomendada: normalizarlo a luminancia 1, como los tonos, y que lo oscuro lo ponga L.
+20. [PREGUNTA] **Relieve sin luz directa** (regla 14 y esperas de poniente): con el día cubierto, o al esperar en poniente con L alta, toda la luz es ambiente y el relieve no se lee (la fila de `fraccion_luz_directa` ya lo da como riesgo). Recomendada: requisito «el relieve y los cauces se leen sin luz directa», comprobado con captura (CA-81 y una pasada cubierta de CA-42), y aceptar que en la meseta de un día cubierto la hora se lea en el reloj.
