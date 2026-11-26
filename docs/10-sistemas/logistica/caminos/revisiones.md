@@ -562,3 +562,10 @@ Sesión principal en modo admin, con las opciones recomendadas que el usuario ac
 - Renumeración: el CA-62f de la madera recuperada pasa a **CA-62o**, el primer número libre; el CA-62f de los pilares sobre un camino conserva el suyo (lo cita CA-62h). Citas actualizadas: Preguntas abiertas («Dónde nace la madera…») y `mundo/terraformacion/pruebas.md` (CA-87b). Las entradas anteriores de este registro se dejan como estaban.
 - pruebas.md: nuevos CA-62p (se recorre mientras se desmantela; desaparece y recalcula zonas al terminar), CA-62q (Desmantelando con agua), CA-62r (colono dentro al terminar: rescate), CA-62s (obra ajena que la borra mientras se desmantela: Partido, madera una sola vez) y CA-62t (captura de la marca, sin color e igual en las tres luces); CA-78 con el caso de la pasarela En reemplazo.
 - Sin decidir: si un desmantelamiento se puede cancelar y cuáles son sus celdas de trabajo para la espera bajo agua. `[PREGUNTA]` en la regla 11 y en Preguntas abiertas, con opciones y recomendación.
+
+## Cambios en modo admin — 2026-11-26 (propagación de luz-rev y clima-rev)
+Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-luz` (luz-rev, decisiones del usuario del 2026-11-26: D2 todo lo crítico y lo de interfaz en el mundo; D3 las marcas críticas, siempre encima). De clima-rev no hay nada que propagar aquí. Sin /design-review; el estado no cambia.
+- Requisitos visuales (estados críticos): la señal de Cortado, que es crítica, se dibuja sin sombreado, sin niebla ni procesado de pantalla, y siempre encima: el terreno, la vegetación y los edificios no la tapan. Ya cubría el tramo de camino cortado por el agua, que lleva la misma señal.
+- Requisitos visuales (obra): las marcas de obra, que ya decían «sin sombreado» desde la entrada anterior, tampoco llevan niebla ni procesado de pantalla; no son críticas y quedan con oclusión (también en Dependencias).
+- Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
+- pruebas.md: nuevo CA-59d (captura de la señal de Cortado a mediodía, de noche y con la luz fija, y por encima de un árbol y un edificio).
