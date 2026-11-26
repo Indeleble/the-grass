@@ -409,3 +409,8 @@ Sesión principal en modo admin, con la primera revisión de `produccion/recurso
 - Interacción, Dependencias y Referencias cruzadas: `residuos_vegetales`, compromisos (regla 8 y F3 de recursos), celda libre y excepción de las plantas (regla 9), montón con agua (Casos límite de recursos); el contrato provisional con `ecologia/vegetacion` y `logistica/almacenamiento` pasa a madera, leña y residuo vegetal.
 - pruebas.md: CA-24 con residuo vegetal; nuevo CA-24a (planta sin madera ni leña, como una xerófila); CA-24b, el producto va fuera de la huella y ninguna celda de la huella tiene montón; CA-24c, con tramo de traslado; CA-24d reescrito (tramo de traslado Bajo agua con las fronteras del criterio de lámina); nuevos CA-24e (solo esperan los tramos que dependen del montón) y CA-24f (acopio sobre un montón); CA-05c cuenta también el residuo vegetal.
 - Sin decidir: si la madera de un montón (que no guarda su origen) cuenta como «lo que el acopio admite» al colocar un acopio encima. Queda como `[PREGUNTA]` en la regla 5 y en Preguntas abiertas (10), con opciones. CA-24f usa piedra y leña para no depender de ella.
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-rev: pasarela borrada)
+Sesión principal en modo admin, con la decisión del usuario del 2026-11-26 aplicada en `logistica/caminos`, regla 12 (la madera de una pasarela borrada, en obra o terminada, vuelve como recuperada). Sin /design-review; el estado no cambia.
+- Regla 11: lo que se pierde de un camino borrado es su trabajo; la madera de una pasarela borrada vuelve como recuperada. El aviso del plano dice que se pierde la pasarela, ya no «y su madera».
+- pruebas.md: CA-87b sin «y su madera» y con la madera recuperada (remite a CA-62f de caminos).

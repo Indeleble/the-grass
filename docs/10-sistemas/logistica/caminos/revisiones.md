@@ -535,3 +535,12 @@ Sesión principal en modo admin, con las decisiones de `produccion/recursos-y-ma
 - Referencia rápida y Dependencias: `produccion/recursos-y-materiales` deja de ser provisional; Interacción, Dependencias y Referencias cruzadas con el ID `madera`, las existencias (F3) y los montones sueltos; `relacionados` lo añade.
 - Regla 8: nueva viñeta «Montón suelto»: no es un acopio, no corta el paso y el camino no cambia. Comprobado que no choca con el acopio, que sí lo corta: son objetos distintos (un acopio es un almacenamiento de terraformación; un montón suelto, lo que no tiene sitio en ninguno).
 - pruebas.md: nuevo CA-83c (un montón suelto no corta el paso ni recalcula las zonas).
+
+## Cambios en modo admin — 2026-11-26 (propagación de recursos-rev)
+Sesión principal en modo admin, con la primera revisión de `produccion/recursos-y-materiales` (NEEDS REVISION, decisiones del usuario del 2026-11-26; commit bd852d0). Sin /design-review; el estado no cambia. Ya estaba aplicado (admin2): recursos sin «provisional» en la Referencia rápida y Dependencias.
+- Regla 12 (decisión del usuario): la madera de una pasarela borrada, en obra o terminada, ya no se pierde: la que estaba en la obra y la de la pasarela terminada entran como recuperadas (entrada d de recursos), y la reservada que no había llegado vuelve como al cancelar. Nace donde dice la regla 9 de recursos, como montón suelto. Lo que se sigue perdiendo es el trabajo. Sustituye la elección del 2026-11-23 («se pierde en el MVP») para la madera de una pasarela borrada.
+- Regla 9 (obras bajo el tablero) y Casos límite: el aviso del plano dice que se pierde la pasarela; su madera se recupera. Regla 15: la recuperación de material sigue fuera del MVP, salvo esta madera.
+- Interacción, Dependencias y Referencias cruzadas: madera recuperada, entrada d y regla 9 de recursos.
+- pruebas.md: CA-62d sin «y su madera»; nuevo CA-62f (madera recuperada de una pasarela terminada y de una en obra; F4 cuadra).
+- Sin decidir (dos `[PREGUNTA]` nuevas en Preguntas abiertas, con opciones): en qué celda o celdas nace la madera de una pasarela borrada, y qué pasa con la madera de una pasarela que el jugador elimina (la elección del 2026-11-23 decía «borrada o desmantelada se pierde»; la decisión nueva solo habla de borrada).
+- Pendiente fuera de este documento: `interfaz/herramientas-de-trazado` (aprobada) dice todavía que se pierde la madera de una pasarela destruida por una edición (regla 22, l.140 y l.275; CA-53e); depende de la segunda pregunta.
