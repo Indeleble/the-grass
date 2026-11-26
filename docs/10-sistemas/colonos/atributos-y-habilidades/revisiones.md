@@ -106,3 +106,35 @@ Sesión principal, modo admin, sin ventana. El usuario eligió la opción recome
   - CA-35: tres colonos de prueba fijos (A, B y C) con cifras, que cubren además las dos lecturas confirmadas.
   - Dueño del panel de zona: exige una elección nueva (`interfaz/capas-de-informacion` o `produccion/zonas`); queda como **[PREGUNTA 7]** y CA-36, pendiente de ese dueño.
 - Preguntas abiertas en la especificación: 6 (1 a 3 aplazadas a otros sistemas; 4, 6 y 7 de otras especificaciones).
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, ai-programmer, ux-designer; creative-director (síntesis)
+Bloqueos: 1 (con decisión) + 1 (corregido) · Recomendaciones: 2 decisiones que no bloquean + ~30 correcciones de una sola lectura · Veredicto anterior resuelto: sí (los dos bloqueos de la segunda; el del oficio previo, a medias)
+Resumen: Tercera revisión independiente, en la sesión en paralelo atributos-rev3, sin ventana. Todas las cifras de F1–F8 y de los CA, incluidos CA-64 a CA-69, se recalcularon y cuadran; el desglose en partes enteras suma siempre lo mostrado y la edad sale siempre 0 o negativa. La dependencia aprobada `partida/tiempo` cambió (cuatro clases de procesos) sin chocar con este sistema. El bloqueo del oficio previo invisible volvía por el texto de los estados vacíos (corregido); queda una decisión que impide aprobar: cómo se reconoce un oficio previo con habilidad 0 (PREGUNTA 8). Según el creative-director, tras esa decisión puede pasar a APPROVED sin otra revisión completa.
+Hallazgos:
+- [BLOQUEO] Requisitos de interfaz: «Aún no ha trabajado» y «practicadas alguna vez» ocultaban el «Oficio previo» (colono B de CA-35). [ux, ai, systems] → corregido (ejecuta la decisión 2 de la segunda revisión).
+- [BLOQUEO] Regla 13 e interfaz: un colono inicial de 16 años saca oficios previos con habilidad 0; el panel no puede distinguirlos y el guardado no lista los oficios previos. [systems, ai; el creative-director discrepa de la opción del ai-programmer] → decisión pendiente, PREGUNTA 8.
+- [RECOMENDADO] Interfaz: estado de práctica de un Fallecido («Practicando» o un N que crece tras morir). [ux] → decisión pendiente, PREGUNTA 9 (no bloquea).
+- [RECOMENDADO] Requisito 2: si una plaza vacía la pueden cubrir al momento colonos que ya tienen puesto (cascadas). [ai] → subcaso anotado en la PREGUNTA 2 (no bloquea; es de trabajo).
+- [RECOMENDADO] Regla 13 «desde los 16 años» frente a F7 «desde `edad_aprendizaje_pleno_anios`». [systems recomendaba un parámetro nuevo; el creative-director, alinear la regla con la fórmula] → corregido como alineación (la fórmula manda); el parámetro nuevo queda como opción para el usuario.
+- [MENOR] Desempate al ordenar la lista y si el filtro por rango usa el valor mostrado o el real. [ux; el creative-director propone valor real y después ID] → propuesta para `interfaz/capas-de-informacion`, sin tocar.
+Correcciones aplicadas en esta revisión (una sola lectura, sin cambio de diseño; commit e0290c5):
+- Requisitos de interfaz: habilidades «practicadas alguna vez o de oficio previo»; «Aún no ha trabajado» solo sin práctica ni oficio previo; textos de estado por clave de traducción con plurales; número, barra y desglose de una sola lectura; ejemplo de «mínimo» con edad negativa (3 / 0 / −2 / 1); efecto aceptado de las partes enteras cerca de un entero, anotado.
+- Regla 12: edad de lectura por fase, citando tiempo (regla 5 y «Contador y fecha dentro del paso»); cuándo se escribe el último día de práctica (paso diario, categorías con horas > 0, fecha del anuncio).
+- Regla 13: la vida previa cuenta desde `edad_aprendizaje_pleno_anios` (propuesta: 16), como ya calcula F7.
+- Estados de la habilidad: «En el suelo» sin hueco (incluye el 0 de una categoría practicada, posible con `factor_aprendizaje_min` 0).
+- Requisito 2: «inmediato» = sin esperar al recálculo diario; el paso lo fija trabajo dentro de la regla 12 de tiempo.
+- F4: `tasa_habilidad_por_anio` definida con `factor_inteligencia` 1; rango general del factor de Inteligencia; «1,11 a los 10» con los valores propuestos. F7: `n_oficios` de mínimo a máximo; rango de I con los valores propuestos. Parámetros: `factor_edad_min` 1 anula las pendientes.
+- Pendiente de arquitectura 2: sorteo de los oficios previos por clave y en orden fijo de ID. Pendiente de arquitectura 3: escala, Fallecidos que crecen sin límite y formato del último día de práctica.
+- Preguntas abiertas: nuevas PREGUNTAS 8 y 9 y el subcaso de la PREGUNTA 2.
+- pruebas.md: cabecera de pendientes completa (CA-29, 34, 35, 36, 56, 59); casos 20–21 y requisitos 3–9 en sus dueños; «justo por debajo» = ± 0,001 / ± 1; CA-16 con [30, 60) y con 80/80; CA-20 con la frontera 5; CA-35 con edad exacta, habilidades de A, color y claves; CA-48 inyecta el oficio; CA-54 con [30, 60); CA-61 con sus excepciones listadas; CA-63 sin empates y con atributo de mod; CA-64 con el caso 3 / 0 / −2 / 1; CA-65 y CA-66 con día y texto fijos y la escritura del último día; CA-68 con la edad al inicio del día; CA-69 sin «en el mismo paso» y con el cambio forzado; CA-70 nuevo (caso 22, soak de 100 años).
+Huellas (git hash-object, versiones revisadas, antes de las correcciones):
+- docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 6a57feed14710250970ae7f92bf7a5f700bbf682
+- docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 5932c0f0522ce944eb6ec798474c2809c8a05ab9
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- docs/10-sistemas/partida/tiempo/especificacion.md: 8439c6ecb02b25e1537715617aa44e88e3e5d7b1
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+Huellas tras las correcciones:
+- docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 637432b0913d912036dd5fcc596266442ad4a21a
+- docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 617dd9963495dfd97b6bd6514fba7a4e3429e904
