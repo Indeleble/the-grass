@@ -17,12 +17,14 @@ relacionados:
 # Ciclo de luz
 
 ## Resumen
-[Por diseñar]
+La luz del valle a lo largo del día: una curva de luz y tono por horas y estaciones, el sol que se ve (que sigue a la hora con un tope de giro, espera en poniente y en levante y nunca está bajo el horizonte con luz de día), un filtro contra el parpadeo a velocidad alta y la opción de luz fija con su tránsito. Es solo presentación: lee la hora de `partida/tiempo`, y la noche nunca oculta los colonos, el agua ni lo crítico.
 
-> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `[Por diseñar]` · Pilares: `[Por diseñar]`
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP` · Depende de: `partida/tiempo (débil: partida/opciones-y-mods, interfaz/camara-y-controles)` · Pilares: `Principio transversal. El estado del mundo se ve en el mundo; Pilar 5. Una comunidad de generaciones`
 
 ## Origen en la descripción
-[Por diseñar]
+- §5 Mundo y escala, Tiempo (D18): «un día de juego dura 4 minutos reales a velocidad 1, con la noche acelerada […] tres velocidades (1x, 5x y 50x)». La descripción no habla de la luz; este subsistema sale de cumplir ese ritmo a la vista.
+- §2, Transversal (pilares): el estado del mundo se ve en el mundo, y ningún estado crítico existe solo en un panel.
+- Séptima revisión de `partida/tiempo` (2026-11-25): el usuario sacó de tiempo el bloque del sol y la luz, con sus decisiones de la cuarta a la sexta revisión.
 
 ## Contrato con `partida/tiempo`
 Tiempo garantiza, y esta especificación respeta:
@@ -281,16 +283,47 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 **Para los modders:** todos son razonables de cambiar. Son de presentación: ninguno cambia la simulación.
 
 ## Requisitos visuales y sonoros
-[Por diseñar]
+Mientras se use greybox, esto describe qué debe leerse, no el arte final.
+
+- **Lo que necesita la vista:** de tiempo, la hora y la estación como fases continuas y el estado efectivo; de las opciones, la luz fija.
+- **Noche legible** (regla 10):
+  - el art-director fija `luz_minima_noche` con capturas sobre el greybox a la hora más oscura, a 1x y a 50x, con colonos, agua y un estado crítico en el encuadre; las revisa el usuario;
+  - el agua refleja el cielo nocturno;
+  - las marcas de avisos y de herramientas se dibujan sin sombreado, por encima de la escena.
+- **Exposición fija** (propuesta aceptada por el usuario, 2026-11-26): la cámara no adapta la exposición a la luz. Si la adaptara, la noche se aclararía sola y la exposición podría oscilar y destellar.
+- **Sombras:** las proyecta el sol que se ve. Son largas al amanecer y al anochecer y cortas a mediodía. A 50x dan una vuelta lenta (caso 2).
+- **Tono:** el de la curva por horas (por ejemplo, dorado al anochecer) y el de la estación (regla 2). Los propone el art-director con captura.
+- **Fotosensibilidad:** además del criterio automático (F4), una captura a 50x revisada por el usuario: sin destellos ni sombras que barren la pantalla, y el día y la noche se distinguen.
+- **Coste** (pregunta 8, decisión del usuario, 2026-11-26). El ciclo de luz es una variación de la iluminación global; el umbral en ms lo fijan el spike R-06 y el ADR de render.
+  - Se puede degradar sin romper el diseño: reutilizar las sombras con el sol quieto (Fija, esperas en poniente y levante, pausa), actualizarlas con menos frecuencia mientras el giro por fotograma esté por debajo de un umbral visual, y prescindir de la iluminación global dinámica.
+  - No se puede degradar: el tope del sol, la curva, el filtro ni la legibilidad nocturna.
+- **Sonido:** el ciclo de luz no suena. El ambiente sigue la hora y la estación, no la luz (`partida/tiempo`; lo especifica el sound-designer), así que con la luz fija los pájaros del amanecer suenan al amanecer de la hora.
 
 ## Requisitos de interfaz
-[Por diseñar]
+- **Casilla de luz fija,** en `partida/opciones-y-mods`. Su ayuda dice con texto que la luz se queda a la hora de `hora_luz_fija` («La luz se queda a las 10:00; la hora sigue en el reloj») y que el sol llega a ella poco a poco.
+- **Enfriamiento:** mientras dura, la casilla se ve deshabilitada, con un texto breve («un momento»), no solo con color.
+- **Sin indicador propio en pantalla.** La luz es la indicación de la hora, y el reloj de tiempo da la hora exacta. Con la luz fija a 50x, la hora exacta se lee en pausa (decisión del usuario en tiempo, 2026-11-25, novena revisión). Un indicador de fase del día a 50x queda como mejora de interfaz.
+
+📌 Interfaz: el ux-designer debe especificar la casilla en `docs/10-sistemas/interfaz/` antes de las historias.
 
 ## Referencias cruzadas
-[Por diseñar]
+| Especificación | Qué se usa (regla, valor o fórmula) | Sección |
+|---|---|---|
+| partida/tiempo (aprobada) | Contrato (requisitos visuales); F1 (`seg_por_hora`); regla 2 (la salida y la puesta no cambian con la estación); regla 11 (atraso); estados efectivos; casos 14, 15 y 19 | Contrato; reglas 3 y 8 a 10; F2; casos 1, 11, 13 y 15 |
+| interfaz/avisos (borrador) | Reglas 14 a 16 (marcas) y sus requisitos visuales (se ven de noche, no más de 3 destellos por segundo) | Regla 10; Dependencias |
+| interfaz/herramientas-de-trazado (aprobada) | Sus marcas de obra y de plano | Regla 10 |
+| interfaz/camara-y-controles (aprobada) | Norte de la brújula | F1 |
+| agua/hidrologia (aprobada) | Lámina con reflejo | Regla 10 |
+| docs/00-vision/pilares.md y production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md | Principio transversal; sin marcas persistentes (la noche no añade marcas al mundo) | Fantasía; regla 10 |
 
 ## Pendiente de arquitectura (→ ADR)
-[Por diseñar]
+- **Render** (spike R-06 y ADR de render): coste de las sombras de un sol que gira; reutilizarlas con el sol quieto y su frecuencia de actualización; iluminación global dinámica, sí o no; el umbral en ms y el equipo de referencia (pregunta 3 de tiempo).
+- **Marcas sin sombreado:** su material y su orden de dibujo, por encima del agua y de la vegetación.
+- **Exposición fija** en el entorno de render.
+- **Dónde vive la lógica:** la curva, el seguidor del sol, el filtro y el recuento de destellos son lógica pura que se prueba con el reloj inyectado y sin render (CA-41). Dónde vive dentro de `src/Game`.
+- **Datos de presentación:** cómo se leen y se validan en `data/`, incluida la validación de F2, que necesita los datos de tiempo de la partida.
+- **Interpolación de la hora** entre pasos (compartida con `partida/tiempo`).
+- **Viabilidad no comprobada contra la documentación de Godot** (luz direccional, sombras, entorno): se apunta para la arquitectura.
 
 ## Preguntas abiertas
 Ninguna abierta. Las ocho preguntas del material trasladado se cerraron con el usuario el 2026-11-26:
@@ -303,41 +336,4 @@ Ninguna abierta. Las ocho preguntas del material trasladado se cerraron con el u
 7. ~~Cómo se cuentan los destellos~~. **Pares disjuntos y umbral global:** un destello son dos cambios opuestos consecutivos, sin compartir ninguno con otro destello, de al menos el 10 % de la luz de mediodía cada uno (como WCAG 2.3.1).
 8. ~~Presupuesto de coste~~. **Aplazado con límites:** el umbral en ms va al spike de render (R-06) y al ADR, con el equipo de referencia (pregunta 3 de tiempo). La especificación fija qué se puede degradar y qué no.
 
----
-
-## Material trasladado de tiempo (se vacía al redactar)
-
-> Bloque de la séptima revisión de `partida/tiempo` (2026-11-25), tal cual. Cada punto se lleva a su sección con las decisiones del 2026-11-26, y el bloque se quita al final, tras revisar la cobertura con el usuario.
-
-### Trasladado de tiempo (requisitos visuales, versión de la sexta revisión)
-
-- **Ciclo de luz.**
-  - La luz es función solo de la hora de mundo (y del tono de la estación), nunca de la velocidad, así que cambiar de velocidad no la hace saltar.
-  - Amanecer y anochecer graduales, y una noche más oscura pero legible, que nunca baja de `luz_minima_noche`. Ese único valor sirve a todas las velocidades.
-  - La curva de luz es un dato de presentación. Con las franjas propuestas, las rampas del amanecer y del anochecer caen en franjas de peso 1 (6–7:30 y 17–22), para que se vean a 1x. A las 6:00 el mundo ya se ve (caso 14 de tiempo).
-  - Los colonos, el agua y los estados críticos se distinguen de noche (principio transversal: ningún estado crítico se oculta). Con qué contraste es la [PREGUNTA 1].
-  - La vista lee la hora como una fase continua y la interpola entre pasos cuando hay menos de un paso por fotograma (a 1x de día, unos 3,3 pasos por segundo), para que la luz y las sombras no avancen a saltos.
-- **Velocidades altas.** A velocidades mayores que 1x no hay franjas, así que la noche ocupa un tercio del día. A 50x el día dura 4,8 s, y la noche, 1,6 s; el amanecer, 0,3 s.
-  - Para que la noche corta no parpadee, la vista filtra en el tiempo los cambios de luz con un filtro de primer orden, de constante de tiempo `filtro_luz_s` reales. El filtro va siempre por detrás de la hora: a 50x, con 0,3 s, la luz se retrasa de 1 a 1,5 h de mundo (como mucho 0,3 s en una rampa), la noche llega a casi toda su profundidad y la componente diaria de la luz conserva un 93 % de su amplitud. Es una consecuencia aceptada; con 1 s el desfase del ciclo sería de unas 3,5 h y la noche solo llegaría a un 87 % de su profundidad (88,8 % con la curva que simuló el technical-artist en la séptima revisión). Estas cifras son para 50x con un día de 240 s; con datos más rápidos (100x y un día de 60 s) el filtro aplana más la noche (31 % de profundidad, séptima revisión).
-  - En pausa, la luz queda congelada (el filtro no sigue avanzando). Al empezar o cargar una partida, el filtro arranca en el valor de la curva, sin transitorio.
-- **El sol** (decisión del usuario, 2026-11-24). Hay dos direcciones: la **del sol de la hora** y la **del sol que se ve**. La del sol que se ve **sigue** a la de la hora, sin girar nunca más deprisa que `velocidad_angular_sol_max_grados_s`. El tope se mide sobre la trayectoria del día: 360° en 24 h de mundo, es decir 15° por hora. Así las sombras no barren la pantalla y ningún cambio de velocidad las hace saltar.
-  - El sol que se ve avanza solo hacia delante, por la trayectoria del día, nunca hacia atrás ni por el camino más corto (decisión del usuario, 2026-11-24, cuarta revisión).
-  - Cuando el sol de la hora está bajo el horizonte (elevación < 0) y el que se ve está en él o por debajo (elevación ≤ 0), no hay tope: el que se ve pasa directamente a la dirección de la hora, en ese mismo fotograma y siempre hacia delante por la trayectoria (decisión del usuario, 2026-11-24, sexta revisión). Ese salto nunca se ve y es la única excepción al tope. A 1x de noche (13,8° por segundo) el sol no se queda atrás, y al amanecer sale donde toca.
-  - **Mientras el sol de la hora está sobre el horizonte, el que se ve no baja de él** (decisión del usuario, 2026-11-24, quinta revisión). Si llega antes al horizonte de poniente, espera allí, con las sombras largas, hasta que el de la hora se pone, y entonces salta. Así nunca hay luz de día con el sol bajo el suelo.
-  - Con los valores propuestos, a 1x de día (como mucho 1,4° por segundo) y a 5x (7,5°) el sol va con la hora. A 50x (75°) se queda atrás y avanza a 10° por segundo. La intensidad y el tono siguen la hora, aunque las sombras vayan por detrás. Cuando el sol que se ve llega al horizonte, espera al de la hora si hace falta y, con los dos abajo, lo alcanza. Al volver a 1x o 5x alcanza la hora girando a ese tope, sin saltar.
-  - Las horas a las que el sol cruza el horizonte las fija la curva de luz, que es un dato de presentación, dentro de sus rampas (6–7:30 y 17–22).
-  - Con `duracion_dia_real_s` por debajo de 180 s, el sol también se queda atrás a 5x. Es una consecuencia de los datos.
-  - **Luz fija** (decisión del usuario, 2026-11-24, sexta revisión). Al activarla, el objetivo del sol que se ve deja de ser el sol de la hora y pasa a ser la dirección de `hora_luz_fija`, quieta. El sol que se ve avanza hacia ella solo hacia delante y con el tope. Mientras avanza, la luz no sigue a la hora sino al sol que se ve: es la de la curva en la hora que corresponde a su dirección. Si pasa por la noche, se ve de noche, así que nunca hay luz de día con el sol bajo el suelo; por eso no espera en poniente. Al llegar, el sol y la luz se quedan quietos. Con el tope propuesto, el tránsito dura como mucho unos 36 s (una vuelta a 10° por segundo) y es un único ciclo lento, sin destellos. Al desactivarla, el objetivo vuelve a ser el sol de la hora, con las reglas de arriba.
-- **Fotosensibilidad.** La luz no destella más de 3 veces por segundo a ninguna velocidad (adaptado del criterio de destellos de WCAG 2.3.1, que se define sobre la pantalla). Un destello es un par de cambios opuestos de la luminancia relativa de la escena (una subida y una bajada) de al menos un 10 % de su máximo cada uno, entre extremos consecutivos. La opción de luz fija (`partida/opciones-y-mods`) deja constante la luz de `hora_luz_fija`, con el sol quieto, tras el tránsito descrito en «El sol»; la hora se sigue leyendo en el reloj.
-- **Coste.** El ciclo de luz es una variación de la iluminación global. Las sombras de una luz que se mueve, y la iluminación global dinámica si la hay, tienen un coste por fotograma que medirá el ADR de render.
-
-### Parámetros trasladados (van a data/)
-
-| Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
-|---|---|---|---|---|---|
-| `luz_minima_noche` | Lo fija el art-director con captura; 0,1 como valor de prueba | 0,02–0,9 (fracción de la luz de mediodía; con 0 no se vería nada y con 1 no habría noche) | La noche no se nota | No se distingue nada de noche | Ciclo de luz; [PREGUNTA 5] |
-| `hora_luz_fija` (hh:mm) | 10:00 (sexta revisión de tiempo) | dentro de la luz plena de la curva (con la propuesta, 07:30–17:00) | Sombras largas de tarde | Luz de amanecer | Luz fija |
-| `velocidad_angular_sol_max_grados_s` | 10 (propuesta; se ajusta con captura a 5x con el sol bajo) | 1,4–90 (sobre la trayectoria del día; por debajo de 1,4 el sol se queda atrás a 1x de día con las franjas propuestas) | Sombras que barren la pantalla a 50x | El sol va muy por detrás de la hora a 5x | El sol (decisión del usuario, 2026-11-24); [PREGUNTA 4] |
-| `filtro_luz_s` | 0,3 (revisión del 2026-11-24; se ajusta con captura) | 0–1 (0 es sin filtro: la luz es la de la curva) | La luz va por detrás de la hora a 50x (con 1 s, unas 3,5 h de mundo) y la noche no llega a toda su profundidad | La noche corta de 50x parpadea | Fotosensibilidad |
-
-Validación trasladada: `hora_luz_fija` en hh:mm, convertida a segundos enteros de mundo, y dentro de la luz plena de la curva, fuera de sus rampas.
+Revisión de pilares al cierre (2026-11-26): un hallazgo menor, aceptado por el usuario. Al desactivar la luz fija a 1x puede verse hasta unos 38 s de noche en plena tarde (casos 6 y 7); es el precio de que el sol avance solo hacia delante.
