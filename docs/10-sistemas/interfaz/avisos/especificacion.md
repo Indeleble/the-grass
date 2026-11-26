@@ -236,7 +236,7 @@ Esta especificación es de presentación: no cambia el estado de la simulación 
 | agua/hidrologia | Estados por sitio (Inundado); solo el estado actual. El tramo del cauce cortado no se lee: no se avisa (regla 1) | — | Hidrología: el dato. Avisos: el aviso `inundacion`, su gravedad y su cadencia por estación (reglas 6 y 13) |
 | interfaz/camara-y-controles | Asignación de teclas (Tab, Mayús+Tab, Ctrl+Tab); fin del vuelo | Peticiones de llevar la vista (su regla 7); acciones con nombre, contexto y condición (abajo) | Avisos: las acciones. Cámara y controles: la asignación y el vuelo |
 | interfaz/herramientas-de-trazado | Ninguna: sus avisos del plano, también los efectos seguros del plan, no dan aviso de la colonia (Visión general) | — | Herramientas |
-| interfaz/ciclo-de-luz | Contrato de noche (estados críticos legibles de noche) | Las marcas de esta especificación se ven de noche | Ciclo de luz |
+| interfaz/ciclo-de-luz | Contrato de noche (estados críticos legibles de noche; su regla 10) | Las marcas de esta especificación se ven de noche y siempre encima | Ciclo de luz |
 | partida/opciones-y-mods | Opción de pausa automática (de tiempo); volumen y opciones de accesibilidad de los avisos (requisitos de interfaz) | — | Opciones |
 | partida/guardado | — | La lista y el historial (los últimos `historial_max_avisos`; regla 20) y lo demás que fije la arquitectura (Pendiente de arquitectura) | Guardado |
 | Sistemas futuros (necesidades, salud, ciclo de vida, construcción, agricultura) y mods | Sus avisos, con el contrato de las reglas 3, 4 y 7 | — | Cada emisor: cuándo. Avisos: presentación |
@@ -362,7 +362,7 @@ La fórmula `punto_isla` se define como:
 | mundo/terraformacion (aprobada) | Fuerte (es emisor) | Avisos de la regla 15 | La lista como débil («la marca en el mundo basta»), coherente: sus avisos son informativos |
 | agua/hidrologia (aprobada) | Fuerte (es emisor) | Inundado (el tramo del cauce cortado no se avisa) | La lista. Aún nombra el aviso de tramo cortado: quitarlo está pendiente en modo admin. Falta que diga si una celda del cauce puede estar Inundada (propuesta en el informe; la regla 13 no la usa para unir orillas) |
 | interfaz/herramientas-de-trazado (aprobada) | Ninguna en esta dirección | Remite a avisos las marcas de isla, «atrapado» y «nadie llega» | La lista como débil |
-| interfaz/ciclo-de-luz (borrador) | Débil | Contrato de noche de `partida/tiempo`; sus marcas se dibujan sin sombreado (su regla 10) | La lista (sus Dependencias y Referencias cruzadas, 2026-11-26) |
+| interfaz/ciclo-de-luz (borrador) | Débil | Contrato de noche de `partida/tiempo`; sus marcas se dibujan sin sombreado, sin niebla ni procesado de pantalla, y, como son críticas, siempre encima (su regla 10; ampliada con la propagación de luz-rev, 2026-11-26) | La lista (sus Dependencias y Referencias cruzadas, 2026-11-26) |
 | partida/opciones-y-mods (sin especificación) | Débil | Opción de pausa automática; volumen de avisos; opciones de accesibilidad | Provisional |
 | partida/guardado (sin especificación) | Débil | La lista y el historial (regla 20) | Provisional |
 | colonos/necesidades, colonos/salud, colonos/ciclo-de-vida, construccion/obras, construccion/edificios, agricultura (sin especificación) | Débil (emisores futuros) | Sus avisos, con las reglas 3, 4 y 7 | Lo declararán al especificarse (mapa de sistemas, fila 44) |
@@ -386,9 +386,9 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 - **Marcas de estado que dibuja esta especificación** (reglas 14 a 16): contorno de isla, icono «atrapado» (con «sin salida» para el rescate fallido) y «nadie llega».
   - Se distinguen sin color: el contorno de isla es **grueso y discontinuo con etiqueta**; los iconos llevan forma propia y texto. El contorno de isla no se debe confundir con la silueta discontinua de una parte Ajustada del plano (`interfaz/herramientas-de-trazado`, regla 3): la de Ajustada es fina, sin etiqueta y solo con una herramienta abierta; la de isla es gruesa, con etiqueta y se ve siempre. La forma concreta la propone el art-director.
   - Siguen la convención de herramientas para la distancia: a lo lejos, cuando un patrón ya no se lee, se cambia por un contorno grueso más el icono, con tamaños mínimos en píxeles.
-  - Se ven de noche: cumplen el contrato de `partida/tiempo` (requisitos visuales) que recoge `interfaz/ciclo-de-luz`: los estados críticos se distinguen de noche y con la luz fija. Las marcas de esta especificación se dibujan sin sombreado: la luz y el tono del ciclo de luz no les afectan (`interfaz/ciclo-de-luz`, regla 10).
+  - Se ven de noche: cumplen el contrato de `partida/tiempo` (requisitos visuales) que recoge `interfaz/ciclo-de-luz`: los estados críticos se distinguen de noche y con la luz fija. Las marcas de esta especificación se dibujan sin sombreado: la luz y el tono del ciclo de luz no les afectan, ni la niebla ni el procesado de pantalla (`interfaz/ciclo-de-luz`, regla 10; ampliada con la propagación de luz-rev, 2026-11-26).
   - No destellan más de 3 veces por segundo; el pulso de llegada de la cámara tampoco.
-  - Se dibujan por encima del agua y de la vegetación, como la marca de un tramo bajo agua de terraformación.
+  - Son marcas de estados críticos y se ven **siempre encima**: el agua, el terreno, la vegetación y los edificios no las tapan (`interfaz/ciclo-de-luz`, regla 10; decisión del usuario, revisión de diseño de ciclo de luz, 2026-11-26; propagación de luz-rev). Sustituye «por encima del agua y de la vegetación, como la marca de un tramo bajo agua de terraformación», que no es crítica y sí queda tapada.
 - **Señales que no dibuja esta especificación** y que sus avisos nombran: la señal de Cortado (caminos), las marcas de obra (terraformación, herramientas), el agua turbia de Inundado (hidrología).
 - **Llegada de la vista:** el pulso de cámara y controles (su requisito visual) y el resalte de lo señalado mientras dura.
 - **Lo que necesita la vista:** de caminos, por isla, sus sitios (para el contorno), su causa y los tramos cortados por el agua de su borde (la isla del agua con alguno no lleva contorno ni iconos; regla 14), sus colonos con destino fuera y N; los colonos sin salida; los destinos inalcanzables. De cada aviso, los datos de la regla 4. Del tiempo, la fecha y el estado efectivo.
@@ -426,7 +426,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 | agua/hidrologia | Regla 6 (el agua no es una entidad); regla 14 y Estados (Inundado; el tramo del cauce cortado no se avisa); requisitos de interfaz (avisos solo del estado actual) | Reglas 1, 6, 13 |
 | interfaz/herramientas-de-trazado | Regla 3 (avisos del plano, fuera de aquí; silueta de Ajustada); «Cómo se ven reemplazo, partido e islas»; convención de distancia de las marcas | Visión general; regla 14; requisitos visuales |
 | interfaz/camara-y-controles | Regla 7 (llevar la vista, pulso de llegada); regla 15 (contextos y condiciones); regla 19 (Tab y Mayús+Tab); casos límite (dos peticiones seguidas) | Reglas 9, 17; Interacción |
-| interfaz/ciclo-de-luz | Contrato de noche y de luz fija; regla 10 (marcas sin sombreado) | Requisitos visuales |
+| interfaz/ciclo-de-luz | Contrato de noche y de luz fija; regla 10 (marcas sin sombreado, sin niebla ni procesado de pantalla; las críticas, siempre encima) | Requisitos visuales |
 
 ## Pendiente de arquitectura (→ ADR)
 

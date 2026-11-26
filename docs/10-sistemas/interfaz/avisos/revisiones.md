@@ -107,3 +107,9 @@ Huellas (git hash-object, tras los cambios):
 Sesión principal en modo admin, con lo que deja `interfaz/ciclo-de-luz` (borrador completo, 2026-11-26, sesión luz-ds; su regla 10 y su sección Dependencias). Sin /design-review; el estado no cambia. Las huellas de la entrada anterior ya no corresponden a `especificacion.md`.
 - Dependencias: la fila de `interfaz/ciclo-de-luz` deja de decir «No la lista: propuesta en el informe»; ciclo de luz ya la lista. Añade su regla 10 (marcas sin sombreado).
 - Requisitos visuales («Se ven de noche») y Referencias cruzadas: citan la regla 10 de ciclo de luz: las marcas de avisos se dibujan sin sombreado y no les afectan la luz ni el tono. Sin cambios en pruebas.md.
+
+## Cambios en modo admin — 2026-11-26 (propagación de luz-rev y clima-rev)
+Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-luz` (luz-rev, decisiones del usuario del 2026-11-26: D2 y D3). De clima-rev no hay nada que propagar aquí. Sin /design-review; el estado no cambia.
+- Requisitos visuales: las marcas de esta especificación (contorno de isla, «atrapado», «sin salida», «nadie llega») tampoco llevan niebla ni procesado de pantalla, y como son críticas se ven siempre encima: el agua, el terreno, la vegetación y los edificios no las tapan. Sustituye «por encima del agua y de la vegetación, como la marca de un tramo bajo agua de terraformación», que no es crítica.
+- Interacción, Dependencias y Referencias cruzadas: la fila de `interfaz/ciclo-de-luz` recoge la ampliación. Ya estaba en la Referencia rápida y en `relacionados`.
+- pruebas.md: CA-52 añade al encuadre de noche una pasarela Cortada con su señal y terreno Inundado junto a agua normal; nuevo CA-52b (siempre encima de un árbol y un edificio, e iguales a mediodía, de noche y con la luz fija).
