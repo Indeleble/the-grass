@@ -598,3 +598,11 @@ Huellas (git hash-object, antes de aplicar los arreglos):
 - **Espacio justo antes de una pausa automática** (pendiente de la vigésima): el usuario elige la opción (a). Una pulsación procesada en el fotograma t_f en que la pausa se ve cuenta como dentro de la guarda y no reanuda, aunque su instante sea anterior a t_efecto. Aplicado en la regla 9 y en CA-18d(s).
 - **Aprobación:** con la vigésima revisión en APPROVED y esta decisión aplicada, el usuario aprueba la especificación (estado: aprobado). Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
 - **Pendiente fuera de este documento:** propagar a `interfaz/camara-y-controles` (aprobada) lo acumulado de las revisiones duodécima a vigésima, en modo admin. El tope de pasos por fotograma y el presupuesto, en su ADR.
+
+## Cambios en modo admin — 2026-11-26 (alineaciones con caminos, hidrología y cámara)
+Sesión principal en modo admin. Sin /design-review; el estado no cambia. Solo cambian citas y el estado de lo pendiente; ninguna regla cambia.
+- Las citas a `logistica/caminos` por número de línea (L132, L234, L235, L239) pasan a citar sección («Cadencias», regla 8 «Rescate», regla 9 «Paso cortado»); las de `interfaz/camara-y-controles` (L163, L369, L482), a su regla 19 y su regla 15.
+- La fase 3 (regla 12), Interacción y Dependencias nombran el reinicio por estación del aviso de isla del agua junto al de Cortado (caminos, «Cadencias»).
+- Preguntas de `agua/hidrologia`: siguen abiertas solo la 2, la 4, la 5 y la 6; la nota sobre CA-05b y CA-18a se actualiza (el significado de `factor_pico_crecida` está cerrado).
+- Caminos ya usa «paso» y no «tick» (comprobado).
+- Acciones pendientes: lo acumulado de las revisiones duodécima a vigésima, la guarda de la octava y Ctrl+Tab, Supr y Ctrl+Mayús+Z de la séptima quedan aplicados en `interfaz/camara-y-controles` (mismo día).
