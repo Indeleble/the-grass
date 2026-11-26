@@ -419,3 +419,4 @@ Sesión principal en modo admin, con la decisión del usuario del 2026-11-26 apl
 Sesión principal en modo admin, con las opciones recomendadas que el usuario aceptó el 2026-11-26. Sin /design-review; el estado no cambia.
 - Pregunta 10, opción (a): un acopio colocado sobre un montón solo absorbe tierra y piedra, si caben; nunca la madera (un montón no guarda su origen), ni la leña ni el residuo vegetal, que se trasladan fuera como cualquier montón de una huella. Regla 5 reescrita; pregunta 10 cerrada.
 - pruebas.md: nuevo CA-24g (montón con tierra, madera y residuo vegetal bajo un acopio: absorbe solo la tierra).
+- Regla 11 (decisión del usuario sobre `logistica/caminos`): la madera de una pasarela borrada nace entera, como montón suelto, en la celda libre más cercana al centro de la pasarela fuera de la huella de la obra que la borra.
