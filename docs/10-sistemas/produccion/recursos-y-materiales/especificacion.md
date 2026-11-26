@@ -64,9 +64,9 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
    - una etiqueta o un atributo no declarados;
    - un valor de atributo fuera de los que declara su recurso;
    - una referencia de otros datos (especies, procesos, obras) a un ID que no existe;
-   - un deterioro con vida útil ≤ 0, sin recurso de destino, con un destino que no existe, con un destino que se mide en piezas, sin un valor para cada atributo discreto del destino, o que forma un ciclo (A caduca a B y B a A, o A a sí mismo);
+   - un deterioro con vida útil (en días de juego, regla 14) ≤ 0, sin recurso de destino, con un destino que no existe, con un destino que se mide en piezas, sin un valor para cada atributo discreto del destino, o que forma un ciclo (A caduca a B y B a A, o A a sí mismo);
    - un sustrato del catálogo de generación sin su propiedad `tipo` (`tierra` | `roca`) (regla 4; la valida también generación, su regla 6);
-   - una especie que se puede talar o retirar y no da nada: de madera, leña y residuo vegetal por planta, al menos una cantidad tiene que ser > 0 (regla 10).
+   - una especie que no da nada al talarla o retirarla (una obra puede retirar cualquier planta: terraformación, regla 13): de madera, leña y residuo vegetal por planta, al menos una cantidad tiene que ser > 0 (regla 10).
 3. **Unidades** (elección del usuario, 2026-11-26).
    - Cada recurso declara una sola unidad: m³, kg, l o pieza.
    - Los m³ son volumen real, sin esponjamiento: un metro cúbico excavado es un metro cúbico en el acopio y en el relleno, como ya supone el balance exacto de terraformación (regla 4).
@@ -104,8 +104,8 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
    - Un consumidor puede reservar una cantidad reservable (F3), que pasa a reservada. Nunca se reserva más de lo reservable.
    - Un grupo reserva su propio comprometido sin que pase por libre: ningún otro consumidor puede tomarlo entre medias.
    - Quién va primero, si la reserva es de todo o nada y de qué almacenamiento se toma lo decide cada consumidor (por ejemplo, terraformación, reglas 4 y 5).
-   - Cancelar una reserva devuelve la cantidad a lo que era antes (libre o comprometida) en el almacenamiento donde esté la cantidad. Si la cantidad va de viaje entre almacenamientos, la cancelación se aplica al llegar.
-   - Una cantidad reservada o comprometida que su dueño traslada a otro almacenamiento (vaciar un acopio: terraformación, regla 5) conserva su reserva o su compromiso durante el viaje y al llegar. Mientras viaja cuenta en tránsito, no en las existencias.
+   - Cancelar una reserva devuelve la cantidad a lo que era antes (libre o comprometida) en el almacenamiento donde esté la cantidad. Si la cantidad va de viaje, la cancelación se aplica cuando llega a un almacenamiento (el que declare quien la lleva; por ejemplo, el acopio más cercano al cancelar una obra: terraformación, regla 12). Igual si se cancela o se libera un compromiso durante el viaje (terraformación, regla 4).
+   - Una cantidad reservada o comprometida que su dueño traslada a otro almacenamiento conserva su reserva o su compromiso durante el viaje y al llegar. Mientras viaja cuenta en tránsito, no en las existencias. En el MVP solo lo hace el acopio que pisa una obra, que se lleva todo lo que guarda (terraformación, regla 5); el vaciado que pide el jugador solo lleva lo libre (tercera revisión, 2026-11-26).
    - Si una cantidad reservada o comprometida se pierde por deterioro (regla 11), la reserva o el compromiso bajan en la misma cantidad y su consumidor o su grupo vuelven a reservar. El destino nace libre.
    - **Variantes sin fijar.** Una reserva que fija solo algunos valores discretos (tierra de limo, con suelo o sin él) cuenta con todas las variantes que coinciden en esos valores (F3). Qué variantes toma, como de qué almacenamiento, lo decide el consumidor (segunda revisión, 2026-11-26).
 9. **Dónde nace lo nuevo y montones sueltos** (elección del usuario, 2026-11-26).
@@ -113,10 +113,13 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
      - en el almacenamiento del propio sitio, si su dueño lo declara: el acopio de la obra que lo produce (terraformación, reglas 4 y 5) o el almacén de su edificio o zona;
      - en tránsito directo a su consumidor (la tierra de un corte que va a los rellenos de su encargo: terraformación, regla 4);
      - si no, como **montón suelto** en la celda donde se produce. Por ejemplo, la leña de una planta talada, o un residuo que nadie recoge (D33).
-     - Si solo cabe una parte en el almacenamiento del sitio, lo que no cabe nace como montón suelto, con el mismo criterio (segunda revisión, 2026-11-26).
+     - Si solo cabe una parte en el almacenamiento del sitio, lo que no cabe nace como montón suelto en la celda donde se produce, con el mismo criterio (segunda revisión, 2026-11-26).
+     - [PREGUNTA 7] Terraformación manda el excedente y la tierra comprometida al acopio con sitio más cercano (su regla 5), que puede no ser el de la obra y estar lejos, y no dice que viaje. Ninguna de las tres maneras de arriba lo cubre si ese acopio está lejos. Ver Preguntas abiertas.
    - **Excepción, plantas retiradas por una obra** (decisión del usuario, 2026-11-26). Lo que deja una planta retirada de la huella de una obra no queda en su celda ni va al acopio, que solo guarda materiales de obra (terraformación, reglas 5 y 13). Va adonde decida `logistica/almacenamiento`; mientras no tenga especificación, como montón a la celda libre más cercana a la planta fuera de la huella.
    - **Excepción, pasarela borrada o desmantelada** (decisiones del usuario, 2026-11-26; `logistica/caminos`, reglas 11 y 12). Su madera recuperada, junto con la que aún estaba en obra (que pasa a suelta sin ser una entrada), queda entera como un solo montón en la celda libre más cercana al centro de la pasarela fuera de la huella de la obra que la borra o del desmantelamiento (las celdas bajo su tablero).
-   - **Celda libre:** el criterio del acopio automático (terraformación, regla 5: fuera de la huella de cualquier encargo sin terminar, de edificios, de caminos y del agua visible), más las celdas con acopio. La más cercana se mide en línea recta desde el punto de origen (la celda donde se produce, la de la planta o el centro de la pasarela), como el acopio automático. Si empatan, la de menor identificador. Si ya tiene un montón, se junta con él.
+   - **Celda libre:** el criterio del acopio automático (terraformación, regla 5: fuera de la huella de cualquier encargo sin terminar, de edificios, de caminos y del agua visible), y fuera de las celdas con acopio. La más cercana se mide en línea recta desde el punto de origen (la celda donde se produce, la de la planta, el centro de la pasarela o la del montón que se traslada), como el acopio automático. Si empatan, la de menor identificador. Si ya tiene un montón, se junta con él.
+     - [PREGUNTA 5: agua visible] Qué es «agua visible» en este criterio. Las aprobadas tienen dos lecturas: el estado Con agua o Inundado del día (hidrología, F2) o la lámina del paso ≥ `profundidad_visible_min_m` (cámara, pivote). Con la del día, una celda con un montón con agua (Casos límite) podría contar como libre. Ver Preguntas abiertas.
+     - [PREGUNTA 6] En una pasarela borrada por una obra, si las celdas bajo su tablero pueden ser la celda libre (se busca después de borrarla) o se excluyen, como al desmantelarla. Ver Preguntas abiertas.
    - **Sin límite de distancia** (decisión del usuario, 2026-11-26, tras la segunda revisión). La búsqueda de la celda libre más cercana no tiene radio máximo. Si en todo el mapa no queda ninguna, el montón se queda en su celda de origen.
      - Si esa celda de origen está en la huella de una obra (una planta retirada sin ninguna celda libre en el mapa), el montón se queda ahí y los tramos de la obra que tocan esa celda esperan, como con un montón Bajo agua, hasta que el montón se pueda trasladar o deje de existir (decisión del usuario, 2026-11-26; cierra la pregunta 4).
    - Hay como mucho un montón por celda, y puede tener varios recursos y variantes. No hay montón en una celda con acopio.
@@ -124,9 +127,9 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
    - Sigue ahí hasta que `logistica/transporte` lo lleva a un almacenamiento.
    - Los efectos de un residuo acumulado (higiene, suelo, plagas, ánimo) son de `produccion/procesos-y-subproductos`, que según el mapa es el dueño de D33.
 10. **Madera, leña y residuo vegetal** (elección del usuario, 2026-11-26; cierra el problema 11).
-    - Son recursos distintos. La **madera** son los troncos que sirven para construir. La **leña** son las ramas y la madera menuda, y es combustible. El **residuo vegetal** es la biomasa que no sirve ni para construir ni para quemar: matorral, hojas, raíces.
+    - Son recursos distintos. La **madera** son los troncos que sirven para construir. La **leña** son las ramas y la madera menuda, y es combustible. El **residuo vegetal** es la biomasa que no sirve ni para construir ni para quemar: matorral y hojas.
     - Una planta talada o retirada da los tres, en las cantidades por planta que fija la lista de especies (contrato provisional con `ecologia/vegetacion`). Cualquiera puede ser 0, nunca los tres (regla 2). Las xerófilas, que no dan madera en el MVP (`mundo/generacion-del-mapa`, regla 8), dan residuo vegetal (decisión del usuario, 2026-11-26).
-    - Talar y retirar una planta de la misma especie dan lo mismo y cuestan el mismo trabajo, un solo parámetro por planta que comparten `produccion/recoleccion` y `mundo/terraformacion` (decisión del usuario, 2026-11-26, tras la segunda revisión). Solo cambia quién hace el trabajo.
+    - Talar y retirar una planta de la misma especie dan lo mismo y cuestan el mismo trabajo: un solo parámetro, `horas_retirar_planta`, el mismo para todas las especies, que comparten `produccion/recoleccion` y `mundo/terraformacion` (decisión del usuario, 2026-11-26, tras la segunda revisión; así lo define terraformación, aprobada). Solo cambia quién hace el trabajo.
     - La madera se puede trocear y convertir en leña mediante un proceso de `produccion/procesos-y-subproductos`. La leña nunca se convierte en madera.
     - La madera no lleva la etiqueta combustible: para quemarla, primero se trocea (elección del usuario, 2026-11-26). Así quemar siempre pasa por la leña, y la tensión de D35 se lee en una sola pila.
 11. **Deterioro** (elección del usuario, 2026-11-26).
@@ -143,14 +146,15 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     | `piedra` | m³ | construcción | — | Picar roca (terraformación) | Muros de piedra (terraformación, caminos) |
     | `madera` | m³ | construcción | — | Plantas taladas o retiradas; muros y pasarelas recuperados | Pasarelas y muros de madera (caminos, terraformación) |
     | `lena` | m³ | combustible | — | Plantas taladas o retiradas; trocear madera | Calor mínimo de `colonos/necesidades` en el MVP (decisión del usuario, 2026-11-26); más adelante, cocina y procesos |
-    | `residuos_vegetales` | m³ | — | — | Plantas taladas o retiradas (las xerófilas, sobre todo) | Ninguno en el MVP: se acumula en almacenamientos o montones. Más adelante, compost (procesos) |
+    | `residuos_vegetales` | m³ | — | — | Plantas taladas o retiradas (también las xerófilas, que no dan madera) | Ninguno en el MVP: se acumula en almacenamientos o montones. Más adelante, compost (procesos) |
 
     - La roca excavada nunca es tierra: sale como `piedra` (terraformación, regla 7). Es roca todo sustrato con `tipo` = `roca` en el catálogo de generación, no por su nombre (regla 4). Los sustratos de la tierra son los de `tipo` = `tierra`; hoy, los cinco menos `roca`, el único de tipo roca.
     - La grava, la arena y la arcilla que se sacan de una cantera, de un pozo o de un depósito no son recursos aparte: son `tierra` con ese sustrato, normalmente sin suelo (elección del usuario, 2026-11-26). Un proceso que pida arcilla pide `tierra` con `sustrato` = arcilla.
     - Quemar leña deja `ceniza`. La define con este esquema quien queme: `colonos/necesidades` en el MVP (inventario).
 13. **Lo que el jugador no puede hacer:** crear ni borrar recursos, ni moverlos a mano (Desc §3). Actúa con zonas, obras, almacenamientos y prioridades, y los colonos mueven los recursos.
-14. **Ritmo.** En el MVP no hay nada que avance por tick ni por día en este subsistema. Las existencias cambian por evento, dentro del paso y la fase del sistema que causa el cambio (`partida/tiempo`), y en el mismo orden determinista que él: entre sistemas, por el orden de las fases; dentro de un sistema, por su propio orden (comandos u orden por identificador). Cuando haya deterioro, avanzará por día de juego.
-    - **Traspasos indivisibles** (decisión del usuario, 2026-11-26, tras la segunda revisión). Cada traspaso de una cantidad entre E, T, O y S (de un almacenamiento al transporte, del transporte a una obra o a otro almacenamiento, de un montón al transporte…) es **una sola operación indivisible** de recursos: sale de un sitio y entra en el otro a la vez, aunque los dos sitios sean de sistemas distintos. Los traspasos que piden los comandos del paso k se aplican en la fase 1 del paso k + 1 (`partida/tiempo`, regla 12), en el orden de tiempo. Así F4 cuadra al final de cada fase y nada se cuenta dos veces. Quién guarda el estado de cada sitio lo decide un ADR.
+14. **Ritmo.** En el MVP no hay nada que avance por tick ni por día en este subsistema. Las existencias cambian por comando: lo que piden los comandos emitidos en el paso k se aplica en la fase 1 del paso k + 1, en el orden total de los comandos de `partida/tiempo` (sus reglas 10 y 12), nunca dentro de la fase del sistema que causa el cambio (tercera revisión, 2026-11-26: la redacción anterior contradecía la regla 12 de tiempo). Cuando haya deterioro, avanzará por día de juego, y su vida útil se mide en días de juego (regla 11).
+    - **Operaciones indivisibles** (decisión del usuario, 2026-11-26, tras la segunda revisión; la tercera revisión la extiende a entradas y salidas, la única lectura compatible con `partida/tiempo`). Cada traspaso de una cantidad entre E, T, O y S (de un almacenamiento al transporte, del transporte a una obra o a otro almacenamiento, de un montón al transporte…) es **una sola operación indivisible** de recursos: sale de un sitio y entra en el otro a la vez, aunque los dos sitios sean de sistemas distintos. Igual cada entrada y cada salida (regla 6): el acumulado de F4 y la cantidad de su sitio cambian a la vez, en la misma operación. Así F4 cuadra al final de cada fase y nada se cuenta dos veces. Quién guarda el estado de cada sitio lo decide un ADR.
+    - Si al aplicarse un comando su operación ya no es posible (la obra de destino se canceló antes en la misma fase 1, o la cantidad ya no está), se rechaza sin cambios, como una salida mayor que lo que hay (regla 3): la cantidad sigue en su sitio y el emisor lo resuelve. No es un fallo de F4.
 
 ### Estados y transiciones
 Estados de una cantidad de recurso:
@@ -163,22 +167,28 @@ Estados de una cantidad de recurso:
 | | | Suelta | El almacenamiento se destruye con contenido (fuera del MVP; Casos límite) |
 | Comprometida | Sí, como comprometida | Reservada | Su grupo la reserva (regla 8) |
 | | | Libre | Su grupo ya no la necesita, se cancela o se atasca (terraformación, regla 4) |
-| | | En tránsito, comprometida | Su dueño vacía el almacenamiento |
+| | | En tránsito, comprometida | Una obra pisa su acopio y su dueño lo vacía (terraformación, regla 5); el vaciado que pide el jugador no la mueve |
+| | | Otro recurso, libre | Caduca (regla 11; fuera del MVP): el compromiso baja en esa cantidad |
+| | | Suelta | El almacenamiento se destruye con contenido: el compromiso se cancela (fuera del MVP; Casos límite) |
 | Reservada | Sí, como reservada | Libre o comprometida | Se cancela o se libera la reserva (vuelve a lo que era) |
 | | | En tránsito, hacia su consumidor | Transporte la saca para entregarla |
-| | | En tránsito, reservada | Su dueño vacía el almacenamiento: conserva la reserva |
+| | | En tránsito, reservada | Una obra pisa su acopio y su dueño lo vacía: conserva la reserva (terraformación, regla 5) |
 | | | En obra o consumida | En el modo de validación, sin transporte (terraformación, regla 2) |
+| | | Otro recurso, libre | Caduca (regla 11; fuera del MVP): la reserva baja en esa cantidad |
+| | | Suelta | El almacenamiento se destruye con contenido: la reserva se cancela (fuera del MVP; Casos límite) |
 | En tránsito | No (cuenta en T) | En obra o consumida | Se entrega a su consumidor |
-| | | Libre, reservada o comprometida | Llega a un almacenamiento, con lo que llevaba |
+| | | Libre, reservada o comprometida | Llega a un almacenamiento, con lo que llevaba, salvo la reserva o el compromiso que se hayan cancelado durante el viaje, que vuelven a lo que eran antes (regla 8) |
 | | | Suelta | Quien la lleva no puede dejarla en ningún sitio (provisional; lo confirma `logistica/transporte`) |
+| | | Otro recurso, en la misma carga | Caduca (regla 11; fuera del MVP): sin reserva |
 | Suelta (montón) | No (cuenta en S) | En tránsito | Transporte la recoge, o una obra la traslada fuera de su huella |
+| | | Otro recurso, en el mismo montón | Caduca (regla 11; fuera del MVP) |
 | | | Libre | Se prepara un acopio sobre su celda: absorbe, si cabe, solo la tierra y la piedra; el resto pasa a tránsito y se traslada como un montón de una huella (terraformación, regla 5) |
 | En obra | No (cuenta en O) | Consumida o devuelta | A medida que avanza la obra o al terminar, según declare su dueño |
 | | | En tránsito | La obra se cancela y devuelve lo no gastado al acopio más cercano (terraformación, regla 12) |
 | | | Suelta | La construcción se borra estando en obra (pasarela pisada): la madera que estaba en obra pasa a montón sin contar como entrada, porque nunca salió (decisión del usuario, 2026-11-26, tras la segunda revisión) |
 | Consumida | No (ya no es un recurso) | Libre, en tránsito o suelta, como entrada recuperada | Se demuele, se retira, se desmantela o se borra la construcción (regla 6d): solo lo consumido entra como recuperado y nace según la regla 9 |
 
-Las cantidades nuevas (extraídas, producidas, iniciales o recuperadas) nacen como libres o comprometidas en el almacenamiento del sitio, en tránsito hacia su consumidor o sueltas (regla 9). «Recuperada» no es un estado sino un tipo de entrada (regla 6d): por eso no tiene fila propia (segunda revisión, 2026-11-26).
+Las cantidades nuevas (extraídas, producidas, iniciales o recuperadas) nacen como libres o comprometidas en el almacenamiento del sitio, en tránsito hacia su consumidor o sueltas (regla 9). En el modo de validación, sin transporte, la tierra de un corte que va a los rellenos de su encargo puede nacer directamente en obra o consumida, porque el encargo se aplica directamente (terraformación, regla 2); su dueño lo declara, y F4 cuadra igual. «Recuperada» no es un estado sino un tipo de entrada (regla 6d): por eso no tiene fila propia (segunda revisión, 2026-11-26).
 
 ### Interacción con otros sistemas
 Todo cambio llega como comando o evento. Ningún sistema escribe en las existencias de otro.
@@ -187,7 +197,7 @@ Todo cambio llega como comando o evento. Ningún sistema escribe en las existenc
 |---|---|---|---|
 | mundo/terraformacion (aprobada) | Tierra y piedra extraídas, con lo comprometido; material de muros demolidos o sin lados (recuperado); madera, leña y residuo de las plantas retiradas; consumos de tierra, piedra y madera; los acopios como almacenamientos, y cuáles están con agua | Catálogo (IDs `tierra`, `piedra`, `madera`, atributos); existencias libres, reservadas y comprometidas | Recursos: catálogo y existencias. Terraformación: acopios, compromisos y orden de reservas |
 | logistica/caminos (aprobada) | Madera consumida por las pasarelas; madera recuperada al borrar o desmantelar una pasarela (sus reglas 11 y 12), y la que estaba en obra, que pasa a montón sin ser una entrada | ID `madera` y existencias | Recursos |
-| mundo/generacion-del-mapa (aprobada) | — | Unidad de la madera (m³); la leña no es madera; los sustratos de la tierra y su `tipo` (`tierra` o `roca`); `lena_arranque_min_m3` | Recursos (generación, el catálogo de sustratos) |
+| mundo/generacion-del-mapa (aprobada) | Catálogo de sustratos y su `tipo` (`tierra` o `roca`), del que salen los valores de `sustrato` de la tierra (regla 4) | Unidad de la madera (m³); la leña no es madera; IDs `madera`, `lena` y `residuos_vegetales` para la lista de especies y `lena_arranque_min_m3` | Recursos (catálogo de recursos); generación (catálogo de sustratos y `lena_arranque_min_m3`) |
 | agua/hidrologia (aprobada) | Lámina de agua por celda, para los montones (Casos límite) | Nada: un montón no cambia el agua | Hidrología |
 | ecologia/vegetacion | Madera, leña y residuo vegetal por planta (lista de especies) | IDs `madera`, `lena` y `residuos_vegetales` | Vegetación: cantidades por planta |
 | colonos/necesidades | Leña consumida por el calor; ceniza producida | ID `lena`; existencias | Necesidades |
@@ -293,7 +303,7 @@ Se define como, para cada recurso r y cada variante v:
 
 **Almacenamientos**
 - **Si un almacenamiento pasa a no disponible con reservas hechas** (un acopio que queda con agua): las reservas se mantienen y su transporte espera. No se hacen reservas nuevas sobre él (terraformación, regla 5, generalizada a cualquier almacenamiento).
-- **Si un almacenamiento se vacía con reservas o compromisos** (terraformación, regla 5): lo reservado y lo comprometido viajan con su reserva y llegan con ella (regla 8). E_libre nunca baja de 0.
+- **Si un almacenamiento se vacía con reservas o compromisos:** el vaciado que pide el jugador solo lleva lo libre, y lo reservado y lo comprometido se quedan (terraformación, regla 5). Cuando una obra pisa un acopio, se lleva todo, y lo reservado y lo comprometido viajan con su reserva y llegan con ella (regla 8). E_libre nunca baja de 0.
 - **Si un almacenamiento deja de existir con contenido:** solo se puede retirar uno vacío y sin reservas (terraformación, regla 5). Si en el futuro algo lo destruye con contenido (por ejemplo, un edificio derribado, fuera del MVP), lo que guardaba queda como montón suelto en sus celdas y sus reservas y compromisos se cancelan, porque lo suelto no se reserva (regla 7). Nunca desaparece (pilar 3). Cómo se reparte entre sus celdas lo decidirá quien lo destruya (segunda revisión, 2026-11-26).
 
 **Montones sueltos**
@@ -303,7 +313,8 @@ Se define como, para cada recurso r y cada variante v:
 - **Si ese montón tiene agua encima:** su traslado es un tramo Bajo agua, con el criterio de lámina de terraformación (regla 14) sobre su celda, como el vaciado de un acopio con agua (terraformación, regla 5). Mientras dura, solo esperan los tramos que dependen de él (decisión del usuario, 2026-11-26).
 - **Si un montón tiene agua encima fuera de una huella:** el mismo criterio de lámina que un acopio con agua (terraformación, reglas 5 y 14). Mientras dura, nadie lo recoge ni deja nada en él: lo que se produzca en esa celda va a la celda libre más cercana. Sigue existiendo y no se mueve (elección del usuario, 2026-11-26). Un montón en un sitio que queda bajo agua para siempre (un embalse) se queda ahí: es una consecuencia aceptada. También lo es que, mientras siga con agua, los tramos de una obra que tocan su celda esperan, también un relleno o un dique, porque su traslado va antes y está Bajo agua (terraformación, reglas 13 y 14).
 - **Si un montón de una huella no tiene ninguna celda libre adonde ir:** se queda en su celda y los tramos de la obra que tocan esa celda esperan, como con un montón Bajo agua; el resto de la obra sigue. En cuanto aparece una celda libre (o `logistica/transporte` lo recoge), se traslada y esos tramos siguen (regla 9; decisión del usuario, 2026-11-26).
-- **Si un montón está sobre un camino:** no corta el paso (regla 9) y el camino no cambia.
+- **Si no queda ninguna celda libre en el mapa y la celda de origen tiene un montón con agua** (o es el centro de una pasarela sobre el cauce): lo nuevo se queda en su celda de origen, como dice la regla 9 sin excepción, y se junta con ese montón, que sigue sin recogerse mientras tenga agua. Es un caso extremo y una consecuencia aceptada (tercera revisión, 2026-11-26).
+- **Si un montón está sobre un camino:** no corta el paso (regla 9; caminos, regla 8) y el camino no cambia.
 
 **Conservación y datos**
 - **Si F4 no cuadra:** es un error de la simulación. Se registra y no se corrige ningún valor para que cuadre. Los tests y el soak lo comprueban.
@@ -316,9 +327,18 @@ Se define como, para cada recurso r y cada variante v:
 - **El sumidero de la leña en el MVP** es el calor mínimo de `colonos/necesidades`, que la consume con el frío del clima y deja ceniza (decisión del usuario, 2026-11-26; ya en el mapa de sistemas; `colonos/necesidades` lo especificará). Mientras no esté especificado, la leña se acumula en almacenamientos o montones.
 - **El circuito de la madera y la leña en el MVP** (decisión del usuario, 2026-11-26, tras la segunda revisión). Lo que dejan las plantas y las pasarelas nace como montón, que no se reserva, y el acopio no lo admite. Para que la leña llegue al calor y la madera a las pasarelas, `logistica/almacenamiento` guarda en el MVP madera, leña y residuo vegetal: es una dependencia del circuito, no del catálogo, que sigue siendo Base. `logistica/transporte` lleva los montones a ese almacenamiento (regla 9) y desde allí se reservan (regla 8).
 - **Rebrote** (decisión del usuario, 2026-11-26, tras la segunda revisión). Sin crecimiento ni rebrote de la vegetación, la leña sería una cantidad fija y el calor un temporizador. Se exige en el MVP que la vegetación crezca o rebrote (`ecologia/vegetacion` y el mapa de sistemas; pilar 3: los recursos naturales se regeneran cuando corresponde).
-- **Leña para el primer invierno** (decisión del usuario, 2026-11-26, tras la segunda revisión): la generación del mapa garantiza también una leña mínima alcanzable al empezar, `lena_arranque_min_m3`, como ya hace con la madera (`madera_arranque_min_m3`): ya en `mundo/generacion-del-mapa` (regla 8, V21), con valor provisional hasta que el calor mínimo de `colonos/necesidades` fije cuánta pide el primer invierno.
-- **El residuo vegetal y la ceniza no tienen sumidero en el MVP** (segunda revisión, 2026-11-26): se acumulan a la vista. `logistica/almacenamiento` dirá dónde se guardan; `colonos/necesidades` fija cuánta ceniza deja cada m³ de leña; el soak sigue S (los montones) para ver cuánto crece.
-- **El residuo vegetal no tiene destino en el MVP:** se acumula a la vista hasta que exista el compost (procesos). Es coherente con D33: no se borra.
+- **Leña para el primer invierno** (decisión del usuario, 2026-11-26, tras la segunda revisión): la generación del mapa garantiza también que la leña de las plantas de arranque sume al menos `lena_arranque_min_m3`, como ya hace con la madera (`madera_arranque_min_m3`): ya en `mundo/generacion-del-mapa` (regla 8, V21), con valor provisional hasta que el calor mínimo de `colonos/necesidades` fije cuánta pide el primer invierno.
+- **El residuo vegetal y la ceniza no tienen sumidero en el MVP** (segunda revisión, 2026-11-26): se acumulan a la vista hasta que exista el compost (procesos), coherente con D33: no se borran. `logistica/almacenamiento` dirá dónde se guardan; `colonos/necesidades` fija cuánta ceniza deja cada m³ de leña; el soak sigue E y S por recurso para ver cuánto crecen.
+- **Fuentes y sumideros del MVP** (resumen de la regla 12 y de esta sección; los ritmos los fijarán vegetación y necesidades):
+
+  | Recurso | Entra por | Sale por | Balance |
+  |---|---|---|---|
+  | `tierra` | Excavar | Rellenar y elevar | Exacto (terraformación) |
+  | `piedra` | Picar roca; muros recuperados | Muros de piedra | Lo pide la obra |
+  | `madera` | Plantas taladas o retiradas; muros y pasarelas recuperados | Muros y pasarelas; trocear a leña (irreversible) | Lo pide la obra |
+  | `lena` | Plantas taladas o retiradas, con rebrote; trocear madera | Calor mínimo | Depende del rebrote y del frío |
+  | `residuos_vegetales` | Plantas taladas o retiradas | Ninguno | Crece siempre |
+  | `ceniza` (la define necesidades) | Calor mínimo | Ninguno | Crece siempre |
 - **Si se trocea toda la madera:** no se puede deshacer (regla 10). Para construir otra vez hace falta talar, y esa tensión con el bosque es la que se busca (D35).
 - **Retirar en vez de talar:** retirar plantas con una obra da lo mismo que talarlas (regla 10). Para que encargar una obra mínima sobre un soto, o trazarla y cancelarla, no sea una tala barata, el trabajo por planta es **un solo parámetro**, `horas_retirar_planta`, que comparten la retirada de `mundo/terraformacion` y la tala de `produccion/recoleccion` (decisión del usuario, 2026-11-26, tras la segunda revisión; ya en terraformación, regla 13 y Parámetros; recolección lo usará cuando tenga especificación).
 - **Estrategias degeneradas:** mover recursos entre almacenamientos no crea nada y cuesta trabajo y transporte. Mezclar no sube el total de un atributo continuo (F1 conserva Σ q·a). Trocear madera es irreversible. Recuperar una construcción no da más de lo que costó. Que una conversión no cree masa lo decide `produccion/procesos-y-subproductos`.
@@ -331,8 +351,10 @@ Se define como, para cada recurso r y cada variante v:
 |---|---|---|---|
 | partida/tiempo (aprobada) | Débil | Orden de los comandos y fases del paso, en los que caen las entradas, las salidas y las reservas (regla 14). Día de juego, para el deterioro cuando exista | — |
 | agua/hidrologia (aprobada) | Débil | Lámina de agua por celda, para el criterio de lámina de los montones (Casos límite) | — |
+| mundo/generacion-del-mapa (aprobada) | Débil (datos compartidos) | Catálogo de sustratos y su `tipo`, del que salen los valores de `sustrato` de la tierra y qué excavación es piedra (reglas 2, 4 y 12) | — |
+| mundo/terraformacion (aprobada) | Débil (criterios compartidos) | Criterio de lámina (su regla 14, `histeresis_bajo_agua_m`) para los montones con agua, y criterio del acopio automático (su regla 5) para la celda libre (regla 9) | — |
 
-Por lo demás no depende de nada: es Base (mapa de sistemas). Las reglas que tocan almacenamientos, transporte y obras definen qué necesita recursos de ellos, pero el catálogo y la conservación funcionan sin ellos. En validación, las existencias iniciales las fija el escenario (regla 6c).
+Por lo demás no depende de nada: es Base (mapa de sistemas). Las dos dependencias de datos y criterios compartidos no cambian su capa: recursos cita esos datos y criterios en vez de copiarlos (tercera revisión, 2026-11-26). Las reglas que tocan almacenamientos, transporte y obras definen qué necesita recursos de ellos, pero el catálogo y la conservación funcionan sin ellos. En validación, las existencias iniciales las fija el escenario (regla 6c).
 
 El **circuito** de la madera y la leña del MVP (de la planta al calor y a las pasarelas) sí depende de `logistica/almacenamiento`, que en el MVP guarda madera, leña y residuo vegetal, y de `logistica/transporte`, que lleva los montones hasta allí (Casos límite, Economía; decisión del usuario, 2026-11-26, tras la segunda revisión). Es una dependencia del circuito, no del catálogo.
 
@@ -340,7 +362,7 @@ El **circuito** de la madera y la leña del MVP (de la planta al calor y a las p
 
 | Sistema | Tipo | Qué usa | Estado | ¿Lo lista? |
 |---|---|---|---|---|
-| mundo/terraformacion | Fuerte | IDs `tierra`, `piedra`, `madera`; atributos de la tierra; existencias, reservas y compromisos; acopios como almacenamientos | Aprobada | Sí (propagado el 2026-11-26): madera, leña y residuo vegetal por planta retirada (su regla 13); el acopio solo guarda materiales de obra y lo que dejan las plantas va fuera de la huella (sus reglas 5 y 13); tramo de traslado de los montones de la huella, Bajo agua con agua encima (reglas 13 y 14); acopio sobre un montón (regla 5) |
+| mundo/terraformacion | Fuerte | IDs `tierra`, `piedra`, `madera`; atributos de la tierra; existencias, reservas y compromisos; acopios como almacenamientos | Aprobada | Sí (propagado el 2026-11-26): madera, leña y residuo vegetal por planta retirada (su regla 13); el acopio solo guarda materiales de obra y lo que dejan las plantas va fuera de la huella (sus reglas 5 y 13); tramo de traslado de los montones de la huella, Bajo agua con agua encima (reglas 13 y 14); acopio sobre un montón (regla 5). **Falta propagar:** que los tramos que tocan la celda de un montón sin celda libre esperan (pregunta 4, cerrada el 2026-11-26; su regla 13), y, dentro de su regla 11, alinear la frase de la pasarela borrada «en obra o terminada, vuelve como recuperada» con la de las obras bajo el tablero y con caminos, regla 12 (la madera de una pasarela en obra borrada no entra como recuperada) |
 | logistica/caminos | Débil | ID `madera`; existencias; entrada recuperada, dónde nace y celda libre (reglas 6d y 9) | Aprobada | Sí (propagado el 2026-11-26): la madera de una pasarela borrada o desmantelada vuelve como recuperada y nace entera en la celda libre más cercana a su centro (sus reglas 11 y 12); solo la ya consumida entra como recuperada y la que estaba en la obra pasa a montón sin contar como entrada (su regla 12; propagado en modo admin, 2026-11-26) |
 | mundo/generacion-del-mapa | Débil | Unidad de la madera (m³); la leña no es madera; catálogo de sustratos con su propiedad `tipo` (`tierra` o `roca`); leña de arranque | Aprobada | Sí (propagado el 2026-11-26): madera, leña y residuo vegetal por planta en la lista de especies; xerófilas con 0 de madera y residuo vegetal > 0, que una obra puede retirar (su regla 8); `tipo` de cada sustrato (su regla 6); `lena_arranque_min_m3` (su regla 8, V21) |
 | partida/tiempo | Débil | Orden de los comandos y fases del paso (regla 14); día de juego, para el deterioro cuando exista | Aprobada | Sí (propagado en modo admin, 2026-11-26) |
@@ -367,14 +389,14 @@ Masas en volumen real, sin esponjamiento (regla 3). Son valores de carga para el
 | `masa_por_unidad_kg` de `piedra` (kg/m³) | 2600 | 2000–3000 | Los muros de piedra lejos del afloramiento no se hacen | La distancia al afloramiento no importa (contra `distancia_afloramiento_inicio_max_m` de generación) | F2; transporte |
 | `masa_por_unidad_kg` de `madera` (kg/m³) | 600 | 400–1000 | Pasarelas lejanas carísimas de acarrear | Acarrear madera es trivial | F2; transporte |
 | `masa_por_unidad_kg` de `lena` (kg/m³) | 600 | 400–1000 | La leña lejana no compensa: se tala junto al campamento | Talar lejos sale gratis; la presión sobre el bosque cercano desaparece | F2; transporte; D35 |
-| `masa_por_unidad_kg` de `residuos_vegetales` (kg/m³) | 800 (provisional, dentro de 700–1000; antes 500) | 600–1100 | Retirar matorral lejos de un almacén deja montones por todas partes | Recoger el residuo no cuesta nada | F2; transporte |
+| `masa_por_unidad_kg` de `residuos_vegetales` (kg/m³) | 800 (provisional, dentro de 700–1000) | 600–1100 | Retirar matorral lejos de un almacén deja montones por todas partes | Recoger el residuo no cuesta nada | F2; transporte |
 | `umbrales_monton_m3` (escalones del aspecto de un montón de recursos en m³) | 1, 10 | cada umbral 0,1–100, crecientes | Todos los montones se ven pequeños | Todos se ven grandes; no se lee cuánto hay | Requisitos visuales |
 
 Un recurso que se mida en kg, l o piezas declarará sus propios umbrales de montón en su unidad al definirse; en el MVP los cinco van en m³ (segunda revisión, 2026-11-26).
 
 **Contenido en `data/` (sin rango de balance):** la definición de los cinco recursos del MVP (regla 12: ID, nombre, unidad, etiquetas, atributos discretos y sus valores), la lista de etiquetas de uso (construcción, combustible, relleno) y la lista de formas de devolución al mundo (terreno). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
 
-**Parámetros de otras especificaciones que se enlazan y no se duplican:** `material_muro_por_m2`, `capacidad_acopio_m3` y `horas_retirar_planta` (terraformación), `madera_tablero_m3_por_m` y `madera_pilares_m3_por_m2` (caminos), `madera_arranque_min_m3` y `lena_arranque_min_m3` (generación), `profundidad_visible_min_m` e `histeresis_bajo_agua_m` (criterio de lámina de terraformación), y la madera, la leña y el residuo vegetal por planta (lista de especies, `ecologia/vegetacion`).
+**Parámetros de otras especificaciones que se enlazan y no se duplican:** `material_muro_por_m2`, `capacidad_acopio_m3` y `horas_retirar_planta` (terraformación), `madera_tablero_m3_por_m` y `madera_pilares_m3_por_m2` (caminos), `madera_arranque_min_m3` y `lena_arranque_min_m3` (generación), `profundidad_visible_min_m` (hidrología) e `histeresis_bajo_agua_m` (terraformación), que forman el criterio de lámina de terraformación, y la madera, la leña y el residuo vegetal por planta (lista de especies, `ecologia/vegetacion`).
 
 **Para el modder:** puede añadir recursos, etiquetas, formas de devolución y atributos, y ajustar las masas. Las unidades son un conjunto cerrado: un mod no crea unidades nuevas.
 
@@ -386,7 +408,7 @@ Un recurso que se mida en kg, l o piezas declarará sus propios umbrales de mont
   - piedra, bloques grises;
   - tierra, un cono del color de su sustrato, el mismo que usa el terreno para ese sustrato.
 
-  El tamaño crece con la cantidad por escalones, no de forma continua: tres tamaños, con los umbrales de `umbrales_monton_m3`; el último es el máximo. Una cantidad igual a un umbral ya tiene el tamaño siguiente: con 1 y 10, menos de 1 m³ es el pequeño, de 1 a menos de 10 el mediano, y 10 o más el grande (segunda revisión, 2026-11-26). Si un montón tiene varios recursos, se ven varias pilas en la celda.
+  El tamaño crece con la cantidad por escalones, no de forma continua: tres tamaños, con los umbrales de `umbrales_monton_m3`; el último es el máximo. Una cantidad igual a un umbral ya tiene el tamaño siguiente: con 1 y 10, menos de 1 m³ es el pequeño, de 1 a menos de 10 el mediano, y 10 o más el grande (segunda revisión, 2026-11-26). Si un montón tiene varios recursos, o tierra de varios sustratos, se ve una pila por recurso y, en la tierra, por sustrato.
 - **Almacenamientos.** Es un requisito para `logistica/almacenamiento` y `mundo/terraformacion` (acopios). El contenido de un almacenamiento se ve en proporción a lo que guarda, por recurso. La pila de leña que baja en invierno (Fantasía) tiene que leerse desde la cámara normal.
 - **Datos que necesita la vista:** por montón y por almacenamiento, la lista de (recurso, variante, cantidad). Por recurso, su aspecto, que se declara en `data/` como referencia a un recurso visual. Un mod de recursos puede dar el suyo (→ ADR: cómo se enlazan los datos con los recursos visuales).
 - **Presupuesto.** Al despejar un soto pueden quedar cientos de montones, y tienen que verse sin caída de rendimiento. La técnica y la cifra máxima se fijan con el presupuesto de render (→ ADR).
@@ -409,16 +431,17 @@ Un recurso que se mida en kg, l o piezas declarará sus propios umbrales de mont
 ## Referencias cruzadas
 | Especificación | Qué se usa | Sección |
 |---|---|---|
-| mundo/terraformacion | Regla 2 (modo de validación); regla 4 (balance exacto, tierra y piedra comprometidas, reserva todo o nada, con suelo o sin él); regla 5 (acopios, con agua, vaciado con reservas, acopio automático); regla 7 (la roca sale como piedra); regla 9 (demoler muros); regla 12 (devolución al cancelar, muro sin lados); regla 13 (plantas retiradas); reglas 14 y 15 (criterio de lámina, esperando material) | Reglas 3, 6–10, 12; Estados; Casos límite |
-| logistica/caminos | F5 y regla 9 (madera de las pasarelas, `madera_tablero_m3_por_m`, `madera_pilares_m3_por_m2`); reglas 11 y 12 (madera de una pasarela desmantelada o borrada, y dónde nace) | Reglas 6, 9, 12; Casos límite; Parámetros |
-| mundo/generacion-del-mapa | Regla 6 (los cinco sustratos); regla 8 (madera de arranque en m³, la leña no cuenta; xerófilas sin madera); `madera_arranque_min_m3`, `distancia_afloramiento_inicio_max_m` | Reglas 4, 10, 12; Parámetros |
+| mundo/terraformacion | Regla 2 (modo de validación); regla 4 (balance exacto, tierra y piedra comprometidas, reserva todo o nada, con suelo o sin él); regla 5 (acopios, con agua, vaciado del jugador y del acopio pisado, acopio automático); regla 6 (el suelo viaja con su tierra); regla 7 (la roca sale como piedra); regla 9 (demoler muros); regla 12 (devolución al cancelar, muro sin lados); regla 13 (plantas retiradas, `horas_retirar_planta`, traslado de los montones de la huella); reglas 14 y 15 (criterio de lámina, esperando material) | Reglas 3, 6–10, 12; Estados; F4; Casos límite |
+| logistica/caminos | Regla 8 (un montón suelto no corta el paso); F5 y regla 9 (madera de las pasarelas, `madera_tablero_m3_por_m`, `madera_pilares_m3_por_m2`; la pasarela se construye de una vez); reglas 11 y 12 (madera de una pasarela desmantelada o borrada, y dónde nace) | Reglas 6, 9, 12; Casos límite; Parámetros |
+| mundo/generacion-del-mapa | Regla 6 (catálogo de sustratos y su `tipo`); regla 8 y V21 (madera de arranque en m³, la leña no cuenta; leña de arranque; xerófilas sin madera); `madera_arranque_min_m3`, `lena_arranque_min_m3`, `distancia_afloramiento_inicio_max_m` | Reglas 2, 4, 10, 12; Economía; Parámetros |
 | agua/hidrologia | Lámina de agua por celda | Casos límite (montones) |
 | interfaz/herramientas-de-trazado | Regla 5 (resumen del plano frente a lo que hay) | Requisitos de interfaz |
 | partida/tiempo | Orden de los comandos y fases del paso | Regla 14; Casos límite |
 
 ## Pendiente de arquitectura (→ ADR)
 - **Traspasos indivisibles** (regla 14). Quién guarda el estado de cada sitio (almacenamiento, tránsito, obra, montón) y cómo se aplica cada traspaso como una sola operación en la fase 1 del paso siguiente.
-- **Cantidades exactas.** Cómo se representan las cantidades para que sumar y restar no acumulen error y F4 cuadre exactamente; F1 guarda Σ q y Σ q·a (F1). Ya lo pide terraformación (regla 4).
+- **Cantidades exactas.** Cómo se representan las cantidades para que sumar y restar no acumulen error y F4 cuadre exactamente; F1 guarda Σ q y Σ q·a (F1). Ya lo pide terraformación (regla 4). Cuando existan, también: cómo se redondea la cantidad del destino de un deterioro (q × masa del original / masa del destino, regla 11) y cómo se reparte Σ q·a al partir un lote con atributos continuos, de modo que cada parte conserve el valor medio y la suma se conserve exactamente (tercera revisión, 2026-11-26; fuera del MVP).
+- **Cadencia del deterioro.** En qué proceso de `partida/tiempo` avanza el deterioro (por día de juego, regla 14) y cómo llega como comando si el sitio es de otro sistema (fuera del MVP).
 - **Formato y validación del catálogo.** El formato de los IDs (ASCII, sin tildes: `lena`), el esquema de `data/` y cómo se convierte en estructuras tipadas al arrancar (regla 2).
 - **Registro de dueños.** Cómo se declara qué sistema es dueño de cada tipo de entrada y salida para cada recurso, también para los mods (regla 6).
 - **Mods.** Si un mod puede sustituir la definición de un recurso de otro y qué pasa con un guardado que cita un ID que ya no existe (Casos límite).
@@ -434,6 +457,11 @@ De la segunda revisión (2026-11-26, `revisiones.md`). El usuario eligió la opc
 
 Abierta tras aplicar las decisiones:
 4. ~~Montón sin celda libre en la huella de una obra~~. **Resuelta (usuario, 2026-11-26):** el montón se queda en su celda de origen y los tramos de la obra que tocan esa celda esperan, como con un montón Bajo agua (regla 9, Casos límite). CA-32b.
+
+De la tercera revisión (2026-11-26, `revisiones.md`), sin decidir:
+5. [PREGUNTA] **Agua visible en la celda libre** (regla 9). Opciones: (a, recomendada) la lámina del paso ≥ `profundidad_visible_min_m` de hidrología, como el pivote de la cámara; así una celda con un montón con agua nunca es libre (con la histéresis, un montón con agua siempre tiene lámina ≥ ese mínimo), y se propone la misma aclaración para la regla 5 de terraformación; (b) el estado Con agua o Inundado del día (hidrología), con la excepción de que una celda con un montón con agua nunca es libre.
+6. [PREGUNTA] **Celdas bajo el tablero de una pasarela borrada** (regla 9). Opciones: (a, recomendada) se busca la celda libre después de borrar la pasarela, y esas celdas son libres si no tienen agua visible: es la lectura literal de caminos, regla 12, y no cambia ninguna aprobada; (b) se excluyen, como al desmantelarla, con una propuesta a caminos, regla 12.
+7. [PREGUNTA] **Excedente y tierra comprometida que van a un acopio lejano** (regla 9; terraformación, reglas 4 y 5). Opciones: (a, recomendada) añadir a la regla 9 una cuarta manera de nacer, «en tránsito hacia el almacenamiento que declare su dueño», que es lo que hace ya el vaciado de un acopio; (b) contar como «acopio de la obra» cualquier acopio que elija terraformación, aceptando que nace allí sin viajar.
 
 Decisiones del usuario del 2026-11-26:
 - alcance (esquema + MVP + inventario);
