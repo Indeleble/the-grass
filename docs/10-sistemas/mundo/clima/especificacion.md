@@ -295,7 +295,7 @@ La solana se mide sobre el relieve suavizado (decisión del usuario, 2026-11-26,
 | `radio_valle_m` | float | 300–3000 | m | data/ | Escala del fondo de valle. Validación: > `radio_relieve_m` |
 | `profundidad_hondonada_m` | float | 1–100 | m | data/ | Profundidad a la que una hondonada local cuenta entera. La validación exige > 0 |
 | `profundidad_valle_m` | float | 1–200 | m | data/ | Profundidad bajo la media del valle a la que un fondo de valle cuenta entero. La validación exige > 0 |
-| `pendiente_solana_ref_grados` | float | 5–60 | ° | data/ | Pendiente a partir de la cual una solana o una umbría cuenta entera. Validación: ≤ `pendiente_natural_max_grados` (`mundo/generacion-del-mapa`), para que alguna ladera natural cuente entera |
+| `pendiente_solana_ref_grados` | float | 5–60 | ° | data/ | Pendiente a partir de la cual una solana o una umbría cuenta entera. Validación: ≤ `pendiente_natural_max_grados` (`mundo/generacion-del-mapa`), para que la referencia no pida más pendiente que la natural; que alguna ladera suavizada llegue a ella no se afirma y se mide en el spike R-04 |
 | `desnivel_exposicion_m` | float | 1–100 | m | data/ | Desnivel que dobla o anula la exposición. La validación exige > 0 |
 | expo_min = `exposicion_min`, expo_max = `exposicion_max` | float | 0–1 / 1–3 | — | data/ | Topes del factor de exposición |
 | `orientacion_solana_grados` | float | [0, 360) | ° | data/ | 180 en el hemisferio norte (laderas hacia el sur) |
