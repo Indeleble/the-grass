@@ -70,7 +70,7 @@ Pilares: el principio transversal (el estado del mundo se ve en el mundo, absolu
 
 1. **Curva de luz.** Es un dato de presentación: da la luz y el tono de cada hora, por puntos en hh:mm.
    - Sus rampas del amanecer y del anochecer caen en franjas de peso 1 de tiempo (06:00–07:30 y 17:00–22:00), para que se vean a 1x.
-   - Nunca baja de `luz_minima_noche` ni pasa de 1.
+   - La curva da un valor de 0 (noche) a 1 (luz plena), y la luz es `luz_minima_noche + (1 − luz_minima_noche) × valor` (decisión del usuario, 2026-11-26). Así nunca baja de `luz_minima_noche` ni pasa de 1, y subir el suelo no obliga a cambiar la curva.
    - La salida y la puesta del sol (`salida_sol`, `puesta_sol`) son datos de la curva, dentro de sus rampas.
 2. **Tono de estación** (decisión del usuario, 2026-11-26). Un tono por estación en `data/`, normalizado para que no cambie la luminancia (no cuenta para los destellos). Se interpola con la fase continua de la estación que da tiempo, sin saltos. Con el valor neutro, no hay tono. La salida y la puesta no cambian con la estación (regla 2 de tiempo).
 3. **La luz no depende de la velocidad.** Depende solo de la hora (o, en tránsito, de la dirección del sol que se ve) y de la estación, así que cambiar de velocidad no la hace saltar (caso 19 de tiempo).
@@ -81,8 +81,8 @@ Pilares: el principio transversal (el estado del mundo se ve en el mundo, absolu
 5. **Filtro** (pregunta 6, decisión del usuario, 2026-11-26). La luz que se ve es siempre el objetivo pasado por un filtro de primer orden, con constante de tiempo `filtro_luz_s` reales (F3). Eso incluye los cambios de estado, que por eso no hacen saltar la luz. Evita que la noche corta de las velocidades altas parpadee; el retraso que introduce es una consecuencia aceptada (F3).
 6. **El sol que se ve en Siguiendo.**
    1. Avanza hacia el sol de la hora, como mucho `velocidad_angular_sol_max_grados_s` por segundo real sobre la trayectoria (F2), y nunca lo pasa. Así las sombras no barren la pantalla y ningún cambio de velocidad las hace saltar.
-   2. Mientras el sol de la hora está de día, el que se ve nunca pasa del punto de puesta. Si llega antes, espera allí, con las sombras largas, hasta que el de la hora se pone (decisión del usuario, 2026-11-24, quinta revisión de tiempo).
-   3. Con el sol de la hora de noche, si el que se ve está en el horizonte o por debajo, pasa en ese mismo fotograma al punto de salida, hacia delante y sin tope. Espera allí hasta que sale el de la hora (pregunta 2, decisión del usuario, 2026-11-26). Es la única excepción al tope, y nunca se ve, porque la luz es la de la noche.
+   2. El que se ve nunca pasa del punto de puesta. Si llega con el sol de la hora de día, espera allí, con las sombras largas, hasta que el de la hora se pone (decisión del usuario, 2026-11-24, quinta revisión de tiempo).
+   3. Con el sol de la hora de noche, si el que se ve está en el horizonte o por debajo, pasa en ese mismo fotograma al punto de salida, hacia delante y sin tope. Espera allí hasta que sale el de la hora (pregunta 2, decisión del usuario, 2026-11-26). Es la única excepción al tope, y nunca se ve, porque la luz es la de la noche. Orden dentro del fotograma: primero avanza (6.1 y 6.2); después, si se cumple la condición, salta. Así salta en el mismo fotograma en que llega a la puesta o en que se pone el de la hora.
    4. Por tanto, en Siguiendo el sol que se ve nunca está bajo el horizonte. La intensidad y el tono siguen la hora aunque las sombras vayan por detrás.
 7. **Luz fija** (decisión del usuario, 2026-11-24, sexta revisión de tiempo; preguntas 3 y 6, 2026-11-26).
    - **Activarla** lleva a Tránsito a la fija: el sol que se ve avanza hacia θ(`hora_luz_fija`), con el tope, sin esperas ni saltos y pasando por la noche si hace falta. Al llegar pasa a Fija: el sol y la luz quedan quietos aunque la hora avance. Con el tope propuesto, el tránsito dura como mucho unos 36 s y es un único ciclo lento, sin destellos.
@@ -125,16 +125,160 @@ Todo avanza por fotograma, en tiempo real; nada va por paso de simulación. El c
 | Presentación (escena) | — | Luz que se ve, tono y dirección del sol que se ve | Ciclo de luz |
 
 ## Fórmulas
-[Por diseñar]
+
+### F1. Trayectoria del sol
+
+La fórmula de la trayectoria se define como:
+
+`θ(h) = 15 × (h − salida_sol) mod 360` · `h(θ) = salida_sol + θ / 15` · `θ_puesta = 15 × (puesta_sol − salida_sol)`
+
+y, para el aspecto de las sombras, la dirección en azimut y elevación:
+- `azimut(θ) = azimut_salida_grados + θ`, en sentido horario desde el norte de la brújula (`interfaz/camara-y-controles`): levante, sur, poniente;
+- de día (θ en [0, θ_puesta)): `elevación(θ) = elevacion_sol_max_grados × sen(180° × θ / θ_puesta)`;
+- de noche: `elevación(θ) = −elevacion_sol_max_grados × sen(180° × (θ − θ_puesta) / (360° − θ_puesta))`.
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|----------|------|-------|--------|--------|-------------|
+| h | float | 0–24 | h de mundo | calculado (tiempo) | Hora de la vista |
+| salida_sol | hh:mm | 06:00–07:30 | h | data/ | Hora a la que sale el sol, dentro de la rampa del amanecer |
+| puesta_sol | hh:mm | 17:00–22:00 | h | data/ | Hora a la que se pone, dentro de la rampa del anochecer |
+| azimut_salida_grados | float | 0–360 | ° | data/ | Por dónde sale el sol respecto al norte del mapa |
+| elevacion_sol_max_grados | float | 10–90 | ° | data/ | Altura del sol a mediodía y profundidad bajo el horizonte de noche |
+| 15 | — | — | °/h | constante universal | 360° en 24 h |
+
+**Rango de salida:** θ_puesta va de 142,5° (07:30 a 17:00) a 240° (06:00 a 22:00). La elevación va de −`elevacion_sol_max_grados` a +`elevacion_sol_max_grados`, y vale 0 justo en la salida y en la puesta. Solo el signo de la elevación (día o noche) entra en las reglas; la forma es aspecto y la ajusta el art-director con captura.
+**Ejemplo:** con 06:45 y 19:30, θ_puesta = 191,25°. A las 10:00, θ = 48,75°. Con 55° de máximo, la elevación es 55 × sen(45,9°) = 39,5°; con `azimut_salida_grados` = 90, el azimut es 138,75°, al sureste.
+
+### F2. Tope del sol y su validación
+
+La fórmula del tope se define como:
+
+`Δθ_max = velocidad_angular_sol_max_grados_s × Δt` (por fotograma, sobre la trayectoria)
+
+y la velocidad de la hora a 1x en la franja f de tiempo (de su F1) como:
+
+`ω_1x(f) = 15 × Σ / (duracion_dia_real_s × p_f)`
+
+**Validación** (pregunta 4, decisión del usuario, 2026-11-26): se rechazan los datos en los que
+
+`velocidad_angular_sol_max_grados_s × duracion_dia_real_s × p_min_día < 15 × Σ`
+
+donde p_min_día es el peso más bajo entre las franjas que se solapan con [`salida_sol`, `puesta_sol`). Se compara de forma exacta, en milésimas, como en tiempo. El mensaje nombra el tope, la franja y `duracion_dia_real_s`.
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|----------|------|-------|--------|--------|-------------|
+| velocidad_angular_sol_max_grados_s | float | 1–90 | °/s | data/ | Tope de giro del sol que se ve |
+| Δt | float | ≥ 0 | s reales | calculado | Tiempo real del fotograma; 0 fuera de Corriendo (regla 8) |
+| duracion_dia_real_s | float | 60–900 | s reales | data/ (tiempo) | Lo que dura un día a 1x |
+| Σ | float | 0,97–24 | h | calculado (tiempo, F1) | Día ponderado |
+| p_f, p_min_día | float | 0,02–1 | — | data/ (tiempo) | Peso de la franja; el más bajo de las franjas de día |
+
+**Rango de salida:**
+- A 1x de día, ω_1x va de 1,38°/s (datos propuestos) a 5,5°/s (día de 60 s). Llega a 166°/s con una franja diurna de peso 0,02, datos que la validación rechaza.
+- Sin franjas, `ω_v = 360 × v / duracion_dia_real_s`: a 5x, 7,5°/s; a 50x, 75°/s. Con días de menos de 180 s, el sol que se ve se queda atrás a 5x: es una consecuencia aceptada de los datos.
+- Con Δt = 0 el sol queda quieto. Un fotograma largo (un tirón) solo avanza hasta el tope × Δt, sin saltar.
+
+**Ejemplo:** con los datos propuestos, 10 × 240 × 0,6 = 1.440 ≥ 15 × 13,28 = 199,2, así que valida. Con un día de 60 s, 10 × 60 × 0,6 = 360 ≥ 199,2, también. Con un tope de 1: 1 × 240 × 0,6 = 144 < 199,2, y se rechaza.
+
+### F3. Filtro de luz
+
+La fórmula del filtro se define como:
+
+`L_k = L_{k−1} + (O_k − L_{k−1}) × (1 − e^(−Δt / filtro_luz_s))`; con `filtro_luz_s` = 0, `L_k = O_k`.
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|----------|------|-------|--------|--------|-------------|
+| L_k | float | luz_minima_noche–1 | fracción de la luz de mediodía | calculado | Luz que se ve en el fotograma k |
+| O_k | float | luz_minima_noche–1 | fracción de la luz de mediodía | calculado | Objetivo de luz (regla 4) |
+| filtro_luz_s | float | 0–1 | s reales | data/ | Constante de tiempo del filtro |
+| Δt | float | ≥ 0 | s reales | calculado | 0 fuera de Corriendo, así que la luz queda congelada (regla 8) |
+
+**Rango de salida:** L_k queda siempre entre L_{k−1} y O_k, así que nunca sale de [`luz_minima_noche`, 1]. La forma exponencial hace que el resultado no dependa de los fotogramas por segundo. Al empezar o cargar, L_0 = O_0 (regla 9).
+**Ejemplo** (cifras de la séptima revisión de tiempo): a 50x, con un día de 240 s y 0,3 s, una rampa se retrasa como mucho 0,3 s (1,5 h de mundo), la noche llega a casi toda su profundidad y la componente diaria conserva un 93 % de su amplitud. Con 1 s, el desfase sería de unas 3,5 h y la noche llegaría solo al 87 % (88,8 % con la curva que simuló el technical-artist). A 100x con un día de 60 s, la noche solo llega al 31 % de su profundidad: es una consecuencia de esos datos.
+
+### F4. Destellos
+
+La fórmula de los destellos se define como:
+
+`destellos(ventana) = ⌊cambios(ventana) / 2⌋ ≤ 3`, en cada ventana de 1 s real
+
+donde un **cambio** es el paso de un extremo de L al siguiente extremo opuesto, con |ΔL| ≥ 0,1. Los extremos se buscan con esa histéresis: una oscilación menor de 0,1 no crea extremos. Dos destellos no comparten ningún cambio (regla 11).
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|----------|------|-------|--------|--------|-------------|
+| L | float | luz_minima_noche–1 | fracción | calculado (F3) | Serie de la luz que se ve, por fotograma |
+| 0,1 | — | — | fracción de la luz de mediodía | constante universal (norma WCAG 2.3.1) | Umbral de un cambio |
+| 3 | — | — | destellos por segundo | constante universal (norma WCAG 2.3.1) | Máximo |
+
+**Rango de salida:** de 0 a 3 por ventana. Para que se cumpla con cualquier dato válido, la curva de luz sube una sola vez y baja una sola vez por día (validación en Parámetros).
+**Ejemplo:** el peor caso de los datos válidos (100x, día de 60 s) da 2 cambios cada 0,6 s: 3,33 cambios y 1,67 destellos por segundo. Un cambio de la opción de luz fija añade como mucho un cambio por cada `enfriamiento_luz_fija_s`; con 1 s, el peor caso sube a 4,33 cambios y 2,17 destellos por segundo.
 
 ## Casos límite
-[Por diseñar]
+1. **Si se pasa de 1x a 50x de día:** la luz sigue a la hora, filtrada, sin saltar (regla 3). El sol que se ve se queda atrás y gira a `velocidad_angular_sol_max_grados_s`. Al volver a 1x o 5x alcanza la hora girando a ese tope, sin saltar.
+2. **Si a 50x el sol que se ve llega a poniente con la hora de día (ya de otro día):** espera en el punto de puesta hasta que la hora se pone. Entonces salta al punto de salida y espera a que la hora salga (reglas 6.2 y 6.3). Las sombras dan una vuelta lenta, de unos 20 s, mientras la luz sigue los días de 4,8 s.
+3. **Si se juega a 100x con un día de 60 s:** la hora gira 10° por fotograma. El sol que se ve espera en levante, así que nunca está bajo el horizonte con la hora de día (pregunta 2). La noche solo llega al 31 % de su profundidad (F3) y salen 1,67 destellos por segundo (F4).
+4. **Si se pausa a mitad de un tránsito:** el sol y la luz quedan congelados. Al reanudar, el tránsito sigue desde donde estaba (regla 8).
+5. **Si se activa o se desactiva la luz fija en pausa:** cambia el estado, pero nada se mueve hasta reanudar (regla 8).
+6. **Si se desactiva la luz fija con el sol que se ve en la noche y la hora de día** (activarla a las 14:00 a 1x y desactivarla a los 12 s): el sol que se ve está en θ ≈ 229°, de noche, y la hora en las 14:40. En el tránsito de vuelta, la luz es la de la noche y después la del amanecer mientras el sol da la vuelta, unos 29 s, hasta coincidir con la hora. Es el coste aceptado de avanzar solo hacia delante: nunca hay luz de día con el sol bajo el suelo (pregunta 3).
+7. **Si se desactiva con el sol que se ve por delante de la hora** (en Fija a las 10:00 y la hora a las 08:00): da la vuelta, unos 330° a unos 8,6° por segundo netos, en unos 38 s, pasando por una noche.
+8. **Si se pulsa la opción una y otra vez:** solo se acepta un cambio por cada `enfriamiento_luz_fija_s`. El resto no hace nada, y la casilla lo dice (Requisitos de interfaz).
+9. **Si se desactiva la luz fija a 50x:** la hora (75° por segundo) alcanza al sol que se ve en menos de 6 s, o los dos quedan de noche antes. Entonces pasa a Siguiendo.
+10. **Si se carga con la luz fija activa:** empieza en Fija, sin tránsito (regla 9). Al cargar no hay ningún enfriamiento abierto.
+11. **En Detenido (generación y asentamiento del valle):** la luz y el sol son los de `hora_inicio_h`, quietos. A las 06:00 se ve gracias al suelo de legibilidad (regla 10).
+12. **Si hay un tirón** (un fotograma de 2 s, por ejemplo): el sol avanza como mucho tope × Δt y el filtro se acerca al objetivo (F2, F3). Es un solo cambio, así que no da un destello.
+13. **Si el equipo no llega a la velocidad** (regla 11 de tiempo): la hora avanza más despacio, nunca a saltos, porque lo que se pierde es tiempo real y no pasos. La luz sigue a la hora sin saltar.
+14. **Si `filtro_luz_s` = 0:** no hay filtro y la luz es la de la curva. Los destellos siguen por debajo del límite (F4); el parpadeo a 50x se juzga con captura.
+15. **Si los datos no validan** (una curva con más de una subida o bajada al día, `hora_luz_fija` en una rampa, un tope por debajo de F2, la salida o la puesta fuera de sus rampas): la partida no se crea y el error nombra el parámetro, como en tiempo (su caso 15).
+16. **Si el sol que se ve llega a la puesta en el mismo fotograma en que se pone la hora:** salta en ese fotograma, por el orden de la regla 6.3.
 
 ## Dependencias
-[Por diseñar]
+
+**De qué depende el ciclo de luz**
+
+| Subsistema | Tipo | Interfaz | Estado |
+|---|---|---|---|
+| partida/tiempo | Fuerte | Hora y estación como fases continuas; estado efectivo; `duracion_dia_real_s`, franjas y Σ (para F2) | Aprobada; la lista |
+| partida/opciones-y-mods | Débil (sin ella, todo funciona salvo la luz fija) | Opción de luz fija; enfriamiento de la casilla | Sin especificación; al especificarla debe listarla |
+| interfaz/camara-y-controles | Débil | Norte de la brújula, para el azimut (F1) | Aprobada; no hace falta que la liste |
+
+**Qué depende del ciclo de luz**
+
+| Subsistema | Tipo | Qué usa | Lo lista en su especificación |
+|---|---|---|---|
+| interfaz/avisos | Débil | Garantía de noche: sus marcas se dibujan sin sombreado y se ven de noche y con la luz fija (regla 10) | Sí (borrador) |
+| interfaz/herramientas-de-trazado | Débil | La misma garantía para sus marcas de obra y de plano | No (aprobada): propuesta en el informe de la sesión, para que diga que sus marcas se dibujan sin sombreado |
+| agua/hidrologia (su vista) | Débil | La luz y el cielo que refleja su lámina | No (aprobada); encaja con su «lámina con reflejo», sin cambios |
+| Presentación (paisaje, colonos) | Fuerte | Luz que se ve, tono y dirección del sol que se ve | — |
 
 ## Parámetros (van a data/)
-[Por diseñar]
+
+| Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
+|---|---|---|---|---|---|
+| `luz_minima_noche` | 0,1 (provisional) | 0,1–0,9, provisional: el mínimo es el suelo de legibilidad, que fija el art-director con captura (preguntas 1 y 5). Fracción de la luz de mediodía | La noche no se nota | No se distingue nada de noche; a las 6:00 no se ve | Reglas 1 y 10; F3 |
+| `curva_luz` (puntos hh:mm → valor 0–1 y tono) | 00:00–06:00: 0 · 06:00–07:30: de 0 a 1 · 07:30–17:00: 1 · 17:00–22:00: de 1 a 0 · 22:00–24:00: 0. Los tonos los propone el art-director | Una subida y una bajada al día; algún tramo a 1 | — | — | Reglas 1 y 4; F4 |
+| `salida_sol` (hh:mm) | 06:45 (pregunta 6) | Dentro de la rampa de subida | El sol sale con el día ya hecho | El sol sale de noche | F1, F2 |
+| `puesta_sol` (hh:mm) | 19:30 (pregunta 6) | Dentro de la rampa de bajada | Hay sol con la luz ya de noche | Se pone en plena luz | F1, F2 |
+| `azimut_salida_grados` | 90 (levante, al este) | 0–360 | — | — | F1 |
+| `elevacion_sol_max_grados` | 55 (propuesta; la ajusta el art-director con captura) | 10–90 | Sombras cortas todo el día; el relieve se lee peor | Sombras muy largas; el terreno se ve oscuro | F1 |
+| `tono_estacion` (uno por estación) | Neutro hasta la captura | Normalizado: no cambia la luminancia | — | — | Regla 2 |
+| `hora_luz_fija` (hh:mm) | 10:00 (sexta revisión de tiempo) | Dentro de la luz plena de la curva (con la propuesta, 07:30–17:00) | Sombras largas de tarde | Luz de amanecer | Regla 7 |
+| `velocidad_angular_sol_max_grados_s` | 10 (se ajusta con captura a 5x con el sol bajo) | 1–90, y la validación de F2 | Sombras que barren la pantalla a 50x | El sol va muy por detrás de la hora a 5x | Regla 6; F2 |
+| `filtro_luz_s` | 0,3 (revisión del 2026-11-24; se ajusta con captura) | 0–1 (0 es sin filtro) | La luz va por detrás de la hora a 50x (con 1 s, unas 3,5 h de mundo) y la noche no llega a toda su profundidad | La noche corta de 50x parpadea | Regla 5; F3, F4 |
+| `enfriamiento_luz_fija_s` | 1 (pregunta 3) | 0,5–5 (con menos de 0,5, el peor caso de F4 pasa de 3 destellos por segundo) | La opción parece que no responde | Pulsarla seguido podría hacer destellar la luz | Regla 7; F4 |
+
+Validación al arrancar:
+- las horas (`salida_sol`, `puesta_sol`, `hora_luz_fija` y los puntos de la curva) se escriben en hh:mm y se convierten a segundos enteros de mundo;
+- la curva tiene valores de 0 a 1, algún tramo a 1, y una sola subida y una sola bajada al día (F4);
+- `salida_sol` y `puesta_sol` caen dentro de sus rampas, y `hora_luz_fija`, en la luz plena (valor 1), fuera de las rampas;
+- el tope cumple la validación de F2 con los datos de tiempo de la partida.
+
+Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el parámetro (caso 15).
+
+**Para los modders:** todos son razonables de cambiar. Son de presentación: ninguno cambia la simulación.
 
 ## Requisitos visuales y sonoros
 [Por diseñar]
