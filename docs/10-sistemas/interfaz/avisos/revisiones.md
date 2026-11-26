@@ -37,3 +37,68 @@ Sesión avisos-d2. Aplica dos decisiones cerradas del usuario sobre los puntos q
 Huellas (git hash-object, tras los cambios):
 - docs/10-sistemas/interfaz/avisos/especificacion.md: 31b7907a7a787f1f01b29555d4c1a010cb10a80e
 - docs/10-sistemas/interfaz/avisos/pruebas.md: f04cd662e0a6875f5397cbffde83cf5109e9b2fc
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, ux-designer, world-builder; síntesis de creative-director
+Bloqueos: 11 · Recomendaciones: 15 · Veredicto anterior resuelto: primera
+Resumen: primera revisión independiente (sesión avisos-rev). La especificación respeta los principios del usuario (estado y no predicción, el agua no es una entidad, ningún crítico solo en un panel) y aplica bien las decisiones del 2026-11-26; los fallos están en los bordes: la identidad de la inundación y de la isla en el tiempo, los contratos con caminos y tiempo, y criterios de pruebas que no se podían comprobar. Las tres interpretaciones de avisos-d2 se preguntaron al usuario: (a) se mantiene con orden de informativo; (b) se sustituye por un aviso que escala; (c) no se sostenía físicamente y se sustituye por la herencia del aviso.
+Hallazgos:
+- [BLOQUEO] Regla 13: la inundación como cálculo sin definir (vecindad, si el cauce une orillas, qué es una publicación, quién publica el fin, coste en 8 km).
+- [BLOQUEO] Regla 13: el registro frente a los avisos vivos (fusión con dos avisos vivos, partición, cambio de estación con aviso Activo: reglas 8 y 13 se contradecían; embalse reavisado cada estación).
+- [BLOQUEO] Reglas 4, 8 y 21: identidad e identificador confundidos; tiempo enfría «por su identificador» y el reaviso compartía identidad con un aviso activo.
+- [BLOQUEO] Regla 14, interpretación (c): al reabrirse el tramo la zona se une con el otro lado; quedaba contorno sin aviso activo y el contador bajaba con atrapados en el mundo.
+- [BLOQUEO] Reglas 6 y 13: un tramo que se vuelve a cortar en la estación y ahora aísla no se avisaba (caminos, regla 16: una vez por estación).
+- [BLOQUEO] Reglas 6, 14 y 21: caminos (aprobada) no clasifica como isla del agua la que solo tiene un tramo Cortado en su borde (en pasarelas manda el estado del tramo, no el del sitio).
+- [BLOQUEO] Regla 6, «cubrir»: un colono que vadea 5 cm de Inundado o una obra trazada sobre agua disparaban una pausa crítica; vados, pasarelas y senderos sin decir.
+- [BLOQUEO] Regla 17: Tab volvía a la primera entrada tras cualquier cambio de la lista; a 50x no se llegaba a la tercera.
+- [BLOQUEO] Regla 18 / requisitos de interfaz: CA-30 no contaba un crítico descartado y «Carga» exigía que el contador coincidiera con el indicador de tiempo.
+- [BLOQUEO] Pruebas: CA-40 falso (F1 usa tiempo real); CA-34 contradecía la regla 10; grupo sin gravedad ni posición definidas; CA-68 no reproducible sin emisores.
+- [BLOQUEO] Regla 20: el historial podía expulsar un aviso descartado vivo y romper su histéresis; orden de F2 en el paso sin fijar.
+- [RECOMENDADO] Regla 2: gravedad fijada en la aparición escrita solo para la inundación; generalizar.
+- [RECOMENDADO] Regla 14: ficha del colono de la isla que crea un corte sin definir; señal por variante en el catálogo.
+- [RECOMENDADO] Regla 10: agrupar los avisos del agua por día, no por paso.
+- [RECOMENDADO] Acciones con nombre: la lista no tiene tecla (propuesta a cámara y controles); «legible» no es medible.
+- [RECOMENDADO] F1: rango de `vida_lista_min_s` (0–600 frente a 10–600); «en pausa ninguna caduca» falso con `vida_lista_dias` = 0; recuento tras una segunda resolución; Δt_real al cargar.
+- [RECOMENDADO] Estados: «nuevo» y «visitado» son de la entrada; falta el estado al cargar.
+- [RECOMENDADO] F3: empates con coma flotante.
+- [RECOMENDADO] Pruebas: fronteras por paso (CA-20, CA-23), sonido no capturable (CA-12, CA-61), juicios semánticos (CA-03, CA-04), diferido mal justificado (CA-45), menor identificador entre categorías (CA-66), coordenadas (CA-49), distancias sin magnitud (CA-52, CA-56), destellos (CA-58), idioma único (CA-62), unos 10 casos límite sin criterio.
+- [RECOMENDADO] Visitado: al pedir o al llegar; historial: al aparecer o al salir de la lista.
+- [RECOMENDADO] Hidrología (aprobada): no dice si una celda del cauce puede ser Inundado.
+- [RECOMENDADO] Casos límite: la isla del agua puede llegar un día antes que la `inundacion` de la misma crecida.
+- [RECOMENDADO] Regla 9: si una visita interrumpida cuenta como visitada.
+- [RECOMENDADO] Interpretación (a): una crítica que ya no cubre nada estorba arriba de la lista.
+- [RECOMENDADO] Interpretación (b): dos entradas confunden; un solo aviso que escala es más simple.
+- [RECOMENDADO] Estados de pantalla vacíos (lista y historial) sin definir.
+Huellas (git hash-object):
+- docs/10-sistemas/interfaz/avisos/especificacion.md: 31b7907a7a787f1f01b29555d4c1a010cb10a80e
+- docs/10-sistemas/interfaz/avisos/pruebas.md: f04cd662e0a6875f5397cbffde83cf5109e9b2fc
+- docs/10-sistemas/logistica/caminos/especificacion.md: e0818005acd64a819922cb5562f6065f1a79a61a
+- docs/10-sistemas/partida/tiempo/especificacion.md: bde5633c452f12fc73c5f3441a1c16987a1375b7
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 3be97988ff9e2600711f50254f0da2348822bf2b
+- docs/10-sistemas/interfaz/camara-y-controles/especificacion.md: 4698148073fd28fa9349fe9a066d64f3ab48dcbf
+- docs/00-vision/pilares.md: c4334aa77ccad10c50a2a4264fc95693438da6e9
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md: 67beacd7d2eec85a2838f080abbf6ab072eb265a
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Cambios tras la revisión — 2026-11-26 (decisiones del usuario)
+Sesión avisos-rev. Aplica las decisiones del usuario sobre los hallazgos de la revisión. No cambia el estado del documento; hace falta una re-revisión en otra sesión.
+- Interpretación (a): la gravedad se fija en la aparición o la escalada y no baja, para toda variante; la crítica que ya no cumple su condición lo dice en el texto y se ordena como informativa. Reglas 2 y 11, Estados, Casos límite, Requisitos de interfaz. Pruebas: CA-07b, CA-39, CA-59, CA-66m.
+- Interpretación (b), sustituida: un solo aviso que escala (misma identidad e identificador), se anuncia, se entrega a tiempo y vuelve a la lista si se había descartado; se quita «pasó a crítico». Reglas 2, 8, 13, 18 y 21, Estados. Pruebas: CA-66c, CA-66g, CA-66i.
+- Interpretación (c), sustituida: la isla que sigue tras reabrirse un tramo hereda el aviso que la cubría, sin pausa, con «tramo reabierto; sigue aislada»; contorno e iconos solo si ya no le queda tramo cortado. Regla 14, Estados, Casos límite. Pruebas: CA-55c.
+- «Cubrir»: solo lo que queda cubierto porque sus sitios pasan a Inundado; un colono solo si su sitio queda intransitable por el agua; sin pasarelas ni senderos. Regla 13. Pruebas: CA-66k, CA-66l.
+- Embalse: al cambiar de estación, las inundaciones de aviso vivo vuelven a entrar en el registro. Regla 13, Cadencias. Pruebas: CA-66n.
+- Sin vados (decisión del usuario): `camino_cortado` pasa a ser «tramo cortado por el agua» (pasarela Cortada o camino con algún sitio intransitable por el agua). Resumen, Visión general, Fantasía, reglas 1, 4, 6, 13, 14 y 21, Casos límite. Pruebas: CA-07a, CA-37, CA-55, CA-55a.
+- Corte que vuelve a cortarse y ahora aísla: una única escalada a crítico por tramo y estación. Reglas 6, 13 y 21. Pruebas: CA-55d.
+- Contador: los críticos de la lista y, aparte, los descartados; el indicador de tiempo usa la misma cuenta. Regla 18, Requisitos de interfaz. Pruebas: CA-30, CA-59.
+- Tab: recuerda la última visitada; vuelve a la primera solo si ha aparecido o escalado un crítico; «aviso 3 de 7». Regla 17, Casos límite. Pruebas: CA-41, CA-42, CA-42a, CA-42b.
+- Grupos por obra: una línea por tipo con recuento; gravedad y posición por su aviso más grave y activo. Regla 10. Pruebas: CA-34, CA-35, CA-36a.
+- Historial al aparecer, con un registro aparte de avisos vivos; visitado al pedir la visita. Reglas 9, 19 y 20, Estados, Pendiente de arquitectura. Pruebas: CA-29a, CA-32, CA-46.
+- Agua agrupada por tipo y día. Regla 10. Pruebas: CA-37, CA-38, CA-38a.
+- Aclaraciones de la revisión sin decisión de diseño: identificador propio frente a clave de identidad (regla 4); inundación como componente de sitios Inundados, el cauce no une, fusión (sobrevive el de menor identificador) y partición (regla 13); F2 al principio del paso; vida en la lista tras segunda resolución y con `vida_lista_dias` = 0; F3 con orden fijo; estado al cargar; ficha del colono aislado por un corte; señal por variante; orden camino, obra, acopio, colono para el punto de vista de la inundación (P). Pruebas reescritas con fronteras por paso, sonido de oído, pseudo-idioma, CA-13b, CA-20a, CA-39a, CA-46a, CA-49a, CA-66o y CA-68 con registro sintético.
+- Preguntas abiertas: se añaden cerradas las 11 a 22.
+- Sin aplicar (para la principal o para otra sesión): estados de pantalla vacíos de la lista y el historial; tecla para la lista (cámara y controles); «legible» medible.
+
+Huellas (git hash-object, tras los cambios):
+- docs/10-sistemas/interfaz/avisos/especificacion.md: abac270b8b74fd31f510a9042e130d4adb425bbb
+- docs/10-sistemas/interfaz/avisos/pruebas.md: c9da4fe3e6a7ebc6f1ff50e22c82a5e53f5cfecd
