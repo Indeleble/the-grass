@@ -96,3 +96,42 @@ Sesión principal, modo admin, sin ventana. El usuario eligió la opción recome
 - **Pregunta 7 cerrada (aplazada):** la decide `energia/mecanica` (Alpha); la consulta del MVP solo enseña el viento a ras de suelo (Requisitos de interfaz).
 - **Validación confirmada:** `hora_muestra_minima` < `hora_muestra_maxima`, estricta; CA-69 añade el caso de las dos horas iguales.
 - Preguntas abiertas en la especificación: 0.
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION (tercera revisión, sesión clima-rev3, sin el usuario)
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, world-builder, ux-designer; síntesis del creative-director
+Bloqueos: 5 · Recomendaciones: 15 · Veredicto anterior resuelto: sí (los 4 bloqueos de la segunda revisión están resueltos y las catorce decisiones, aplicadas; tiempo y ciclo de luz ya recogen la cuarta clase de proceso y el día cubierto)
+Resumen: el diseño encaja con los pilares 1 a 5 y con el principio transversal, y todas las cuentas de F1 a F9 y de los criterios cuadran (verificadas de nuevo). Falla en sitios concretos: una fórmula que contradice su propia regla (el agua cuenta como erial), un criterio que contradice su GIVEN, un desfase entre las horas del mundo y las de la consulta que dejó el cambio de 12:00 a 14:00, una afirmación de la solana que V22 no garantiza y una escarcha que depende del brillo. No hace falta una revisión mayor. La sesión corrigió lo que tenía una lectura única; lo que exige elegir queda para el usuario.
+Hallazgos:
+- [BLOQUEO] F7 `desnudo` (regla 11): con cob forzada a 0 en un sitio con agua visible y H bajo (charca sobre roca, muro con lámina), la lámina calienta como un erial (+2,4 °C) y enfría la noche (−1,2 °C); y un sitio seco junto a una charca cuenta su parte de agua como desnuda. Pendiente de decisión. [systems-designer, world-builder]
+- [BLOQUEO] Requisitos visuales frente a Requisitos de interfaz; CA-40, CA-42: la escarcha no tiene hora de inicio (puede verse antes de `hora_muestra_minima`) y CA-42 captura la reverberación a las 13:00, antes de `hora_muestra_maxima` (14:00). El mundo enseña lo que la consulta oculta. Pendiente de decisión. [ux-designer, qa-tester, revisión]
+- [BLOQUEO] CA-42: la loma es «desnuda» y se le pide que su vegetación se mueva más; «desnudo y seco» no tiene umbral para el polvo. Pendiente de decisión. [qa-tester]
+- [BLOQUEO] F6 y V22: sol se mide sobre el relieve suavizado en `radio_ladera_m`, y V22 compara con la pendiente sin suavizar; la frase «las laderas naturales más empinadas ya tienen solana plena» no está garantizada. Pendiente de decisión. [systems-designer, world-builder]
+- [BLOQUEO] Requisitos visuales (Helada): la escarcha se lee con «brillo y textura», pero a las 07:00 o con el día cubierto la luz directa es 0, y la Helada es un estado crítico para los cultivos. El creative-director lo sube a bloqueo. Pendiente de decisión. [ux-designer, creative-director]
+- [RECOMENDADO] Ficha entre las dos horas: sin Helada y con Calor en «—», «sin helada ni calor» no vale. [ux-designer]
+- [RECOMENDADO] Cota de un muro en z̄, tpi y solana (terraformación: entidad, no altura del terreno; hidrología: coronación). [world-builder]
+- [RECOMENDADO] Tolerancia por defecto ± 1e-6 en °C frágil con float32. [qa-tester]
+- [RECOMENDADO] Reducir movimiento sin versión fija de cada señal; vegetación sin decir. Formato de la ficha (unidades, sentido del viento) y «—» sin explicación. Noche sin especificar (lectura de lluvia, escarcha y polvo con `luz_minima_noche`). [ux-designer]
+- [RECOMENDADO] La ET0 salta entre estaciones mientras todo lo demás se interpola. [world-builder]
+- [RECOMENDADO] CA-44: la cobertura 0 en muro y roca es contrato de vegetación o la fuerza clima. [qa-tester]
+- [RECOMENDADO] Desfase de un día entre H y agua visible: hidrología evalúa los estados (su F0, paso 7) con la foto del último paso, antes de la tormenta y del paso diario. [world-builder]
+- [RECOMENDADO] CA-39: coste y memoria con una sola medida; usar medianas y el tamaño del estado serializado. [qa-tester]
+- [RECOMENDADO] Restricciones redundantes con los rangos (`umbral_helada_c` < `umbral_calor_c`, `factor_lluvia_anio_seco` < 1 < `factor_lluvia_anio_humedo`, `exposicion_min` ≤ 1 ≤ `exposicion_max`): no se pueden violar solas. `variacion_microclima_max_c` sin rango. [revisión, systems-designer]
+- [RECOMENDADO] CA-56 y CA-21: altura del muro y extensión del plano sin fijar. [qa-tester]
+- [RECOMENDADO] Hidrología, su tabla de Interacción (l. 138), dice «lámina» donde clima lee el estado (propagación). [world-builder]
+- [MENOR] «06:00, el amanecer»: el amanecer cambia con la estación; la hora es fija. Pregunta 16 de ciclo de luz (paso a día cubierto) sin citar. Con D par, ningún día cae exacto en el centro de la estación. [ux-designer, systems-designer]
+Correcciones aplicadas por la sesión (lectura única, sin cambiar el diseño ni ningún número que cite hidrología): commits c98d677 (especificación) y 66d4dd8 (pruebas).
+- Especificación: sol = 0 con el relieve suavizado llano (orientación indefinida; F6 y caso límite); F8 con la humedad del día interpolada (contradecía la regla 8); regla 6 y Dependientes: tiempo ya recoge la cuarta clase; F2: la validación N ≤ ⌊D/2⌋ es de clima, y (1 − v) es una cota conservadora; `orientacion_solana_grados` en [0, 360); D ≥ 14 con los valores propuestos (caso límite del mod); Interacción: estado (no lámina) de hidrología; clima deriva la pendiente y la orientación de la cota (Interacción, Dependencias); media de Weibull «antes del recorte»; ejemplos de F7 y F8 en el día 8 del verano.
+- Pruebas: CA-17 (dominante 350 en las cuatro estaciones), CA-27 y CA-47 (día 8 del verano), CA-67 (foto inyectada: con 0 y 35 °C ningún sitio tiene las dos condiciones), CA-58 (Húmedo con H = 100; Seco con H = 100 es imposible en hidrología), CA-38 (N = 8 en otoño; radios a 500), CA-31 (proveedor de cobertura de prueba), CA-07, CA-37, CA-56 y CA-62 con «(ADR)», CA-30 y CA-46 con la tolerancia y el soporte del ADR, CA-25 (mezcla lineal a 2,5 m/s), CA-40 (agua sin hielo), CA-69 (dirección 360, orientación 360, polvo sobre el tope); nuevos CA-70 (la anomalía no se reinicia) y CA-71 (sol en llano).
+Huellas (git hash-object, tras las correcciones):
+- docs/10-sistemas/mundo/clima/especificacion.md: ba3159234f40496e093d2b8a019eb97161464bf7
+- docs/10-sistemas/mundo/clima/pruebas.md: c0aef280ec254589f4cf164c6e92ffecee70b462
+- docs/10-sistemas/partida/tiempo/especificacion.md: 8439c6ecb02b25e1537715617aa44e88e3e5d7b1
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 7ee1758ef66b1d11a3e8f835307364ec2a56d828
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: 777090c27c0e03fde6acdcbb24688844594ead09
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 4e7e5bec3307a0323f6d979f057d00af74dab441
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 699013d2deb22e2b895a67afbc23516cf305773e
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: f522ec4049c02f2b4608e7ae7ab6f0f281724301
+- docs/10-sistemas/mapa-de-sistemas.md: 923fd622f8048aa63f444b862154d79c38f43efa
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
