@@ -41,7 +41,7 @@ Estado de la especificación leído de las cabeceras.
 | 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos) |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
 | 4 | mundo/clima | Núcleo | MVP | borrador (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
-| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3) |
+| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3); ciclo de luz (débil, su vista) |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
 | 7 | ecologia/vegetacion | Núcleo | MVP | sin especificación | suelo, hidrología, clima |
 | 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
@@ -54,9 +54,9 @@ Estado de la especificación leído de las cabeceras.
 | 15 | produccion/procesos-y-subproductos | Núcleo | MVP (mínimo) | sin especificación | recursos, zonas |
 | 16 | produccion/recoleccion | Núcleo | MVP | sin especificación | generación, vegetación, zonas, trabajo |
 | 17 | logistica/almacenamiento | Núcleo | MVP | sin especificación | recursos, zonas |
-| 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras |
+| 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | sin especificación | almacenamiento, caminos, trabajo |
-| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación, hidrología |
+| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación, hidrología; ciclo de luz (débil: marca de tramo bajo agua) |
 | 21 | agua/obras-hidraulicas | Funcionalidad | MVP | sin especificación | hidrología, obras, terraformación |
 | 22 | agua/riego | Funcionalidad | MVP | sin especificación | obras hidráulicas, suelo |
 | 23 | agricultura/cultivos | Funcionalidad | MVP | sin especificación | suelo, hidrología, clima, zonas, trabajo (riego cuando exista) |
@@ -77,10 +77,10 @@ Estado de la especificación leído de las cabeceras.
 | 38 | energia/vapor-y-carbon | Funcionalidad | Alpha | sin especificación | recolección (leña), procesos, clima, salud |
 | 39 | colonos/ocio | Funcionalidad | Alpha | sin especificación | necesidades, ánimo, edificios, cocina |
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
-| 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación |
-| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios |
+| 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación; ciclo de luz (débil: pulso, selección y resalte) |
+| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
 | 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista); atributos (es la dueña del panel del colono y de la lista de colonos; decisión del usuario, 2026-11-26) |
-| 44 | interfaz/avisos | Presentación | MVP (críticos) | borrador (2026-11-26) | salud, hidrología, ciclo de vida y otros |
+| 44 | interfaz/avisos | Presentación | MVP (críticos) | borrador (2026-11-26) | salud, hidrología, ciclo de vida y otros; ciclo de luz (débil: marcas críticas) |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |

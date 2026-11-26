@@ -277,12 +277,12 @@ donde un **cambio** es el paso de un extremo de L al siguiente extremo opuesto, 
 
 | Subsistema | Tipo | Qué usa | Lo lista en su especificación |
 |---|---|---|---|
-| interfaz/avisos | Débil | Garantía de noche: sus marcas se dibujan sin sombreado y se ven de noche y con la luz fija; las críticas, siempre encima, también sin niebla ni procesado de pantalla (regla 10) | Sí (borrador); la ampliación del 2026-11-26 (siempre encima, sin niebla) está por recoger: propuesta en el informe |
-| interfaz/herramientas-de-trazado | Débil | La misma garantía para sus marcas de obra y de plano | Sí (aprobada; propagación del 2026-11-26). La ampliación (sin niebla ni procesado) queda como propuesta en el informe |
-| interfaz/camara-y-controles | Débil | La garantía para el pulso de llegada, la selección y el resalte (regla 10) | No (aprobada): propuesta en el informe |
-| logistica/caminos | Débil | La garantía para la señal de Cortado, crítica y siempre encima (regla 10) | No (aprobada): propuesta en el informe |
-| mundo/terraformacion | Débil | La garantía para la marca de tramo bajo agua (regla 10) | No (aprobada): propuesta en el informe |
-| agua/hidrologia (su vista) | Débil | La luz ambiente y el cielo que refleja su lámina; que el agua se distinga del terreno de noche y que el agua turbia de Inundado se distinga de noche de la normal (regla 10) | No (aprobada): propuesta en el informe; su «lámina con reflejo» encaja |
+| interfaz/avisos | Débil | Garantía de noche: sus marcas se dibujan sin sombreado y se ven de noche y con la luz fija; las críticas, siempre encima, también sin niebla ni procesado de pantalla (regla 10) | Sí (borrador; ampliación recogida en la propagación del 2026-11-26, `58dfaad`) |
+| interfaz/herramientas-de-trazado | Débil | La misma garantía para sus marcas de obra y de plano | Sí (aprobada; ampliación sin niebla ni procesado recogida el 2026-11-26, `10aae60`) |
+| interfaz/camara-y-controles | Débil | La garantía para el pulso de llegada, la selección y el resalte (regla 10) | Sí (aprobada; propagación del 2026-11-26, `6aa1f37`) |
+| logistica/caminos | Débil | La garantía para la señal de Cortado, crítica y siempre encima (regla 10) | Sí (aprobada; propagación del 2026-11-26, `e7175fd`) |
+| mundo/terraformacion | Débil | La garantía para la marca de tramo bajo agua (regla 10) | Sí (aprobada; propagación del 2026-11-26, `8be3228`) |
+| agua/hidrologia (su vista) | Débil | La luz ambiente y el cielo que refleja su lámina; que el agua se distinga del terreno de noche y que el agua turbia de Inundado se distinga de noche de la normal (regla 10) | Sí (aprobada; propagación del 2026-11-26, `ee58488`); el reflejo es aspecto |
 | Presentación (paisaje, colonos) | Fuerte | Luz que se ve, tono y dirección del sol que se ve | — |
 
 ## Parámetros (van a data/)
