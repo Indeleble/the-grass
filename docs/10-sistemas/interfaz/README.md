@@ -12,5 +12,5 @@ Lo transversal de la interfaz: capas de información, herramientas de trazado, a
 | [avisos/](avisos/README.md) | 3 borrador | 2026-11-26 | 0 |
 | [camara-y-controles/](camara-y-controles/README.md) | 1 aprobado · 2 borrador | | 0 |
 | [ayuda/](ayuda/README.md) | sin documentos | | 0 |
-| [ciclo-de-luz/](ciclo-de-luz/README.md) | 2 borrador | 2026-11-25 | 8 |
+| [ciclo-de-luz/](ciclo-de-luz/README.md) | 2 borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->

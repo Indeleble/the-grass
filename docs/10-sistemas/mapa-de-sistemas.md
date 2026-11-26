@@ -84,7 +84,7 @@ Estado de la especificación leído de las cabeceras.
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
-| 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (material trasladado de tiempo, pendiente de `/design-system`) | tiempo |
+| 48 | interfaz/ciclo-de-luz | Presentación | MVP | borrador (2026-11-26) | tiempo |
 
 ### Partes aplazadas dentro de un subsistema
 

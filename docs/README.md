@@ -1,5 +1,5 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-26 (última pasada: modo admin, tras integrar recursos-ds, clima-ds y atributos-ds). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-26 (última pasada: modo admin, tras integrar luz-ds y propagar ciclo de luz). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
@@ -8,7 +8,7 @@
 | borrador | 34 |
 | en-revision | 0 |
 | aprobado | 9 |
-| Preguntas abiertas | 41 |
+| Preguntas abiertas | 33 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -72,7 +72,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | avisos | [borrador](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
-| | ciclo-de-luz | [borrador](10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | [borrador](10-sistemas/interfaz/ciclo-de-luz/pruebas.md) | — | — | 8 |
+| | ciclo-de-luz | [borrador](10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | [borrador](10-sistemas/interfaz/ciclo-de-luz/pruebas.md) | — | — | 0 |
 
 ## Arquitectura
 - [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 4 preguntas abiertas. Falta el resto de la arquitectura (capas, flujo, ADR).
@@ -93,8 +93,8 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 4. **Descripción del juego**: resuelto el 2026-11-24 a petición del usuario (título, encabezado, primer párrafo y leyenda ya no dicen "propuesta").
 5. **Preguntas en README**: `colonos/ciclo-de-vida` lleva una `[PREGUNTA]` en el texto manual; se cuenta en su sistema. El `[PREGUNTA 1]` de `partida/tiempo/README.md` se quitó el 2026-11-24, al cerrar el usuario la pregunta 1 de la descripción.
 13. **Revisiones de `partida/tiempo`** (2026-11-24: cuatro, todas NEEDS REVISION, tamaño L; registro en `revisiones.md`). La cuarta, en sesión independiente y degradada a lean por el límite de uso, dejó 2 bloqueos (sol a 50x y órdenes en cola); se corrigieron en esa misma sesión con decisiones del usuario, así que necesita otro `/design-review` en una sesión nueva. Propagada a `agua/hidrologia` e `interfaz/herramientas-de-trazado` (informes en `production/informes/cambios-de-diseno/`). Quedan 5 preguntas abiertas en hidrología y el cambio de Espacio en `interfaz/camara-y-controles` (aprobada), que se aplica en modo admin.
-14. **Séptima revisión de `partida/tiempo`** (2026-11-25, sesión independiente, NEEDS REVISION, tamaño M, 3 bloqueos). Se corrigió en la misma sesión con decisiones del usuario, así que necesita una octava `/design-review` en una sesión nueva. El sol y la luz pasaron a `interfaz/ciclo-de-luz` (subsistema nuevo, n.º 48 del mapa, borrador pendiente de `/design-system`). Propagada a hidrología, caminos y herramientas de trazado (informe `impacto-2026-11-25-partida-tiempo-revision-7.md`). En `interfaz/camara-y-controles` (aprobada) queda pendiente de aplicar en modo admin: Ctrl+Tab, la guarda con Intro, y Supr y Ctrl+Mayús+Z sobre un plano en cola.
-6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-25: descripción 0, mapa 3, hidrología 5, tiempo 3 (las 3 aplazadas; la 4, contraste de noche, pasó a ciclo de luz), ciclo de luz 8, caminos 3 (2 aplazadas), herramientas 1 (aplazada) y ciclo de vida 1 (en su README); total 24. La del árbol del difunto está a la vez en el mapa y en ciclo de vida.
+14. **Séptima revisión de `partida/tiempo`** (2026-11-25, sesión independiente, NEEDS REVISION, tamaño M, 3 bloqueos). Se corrigió en la misma sesión con decisiones del usuario, así que necesita una octava `/design-review` en una sesión nueva. El sol y la luz pasaron a `interfaz/ciclo-de-luz` (subsistema nuevo, n.º 48 del mapa; redactado con `/design-system` el 2026-11-26 en la sesión luz-ds, borrador completo sin preguntas abiertas, pendiente de `/design-review`). Propagada a hidrología, caminos y herramientas de trazado (informe `impacto-2026-11-25-partida-tiempo-revision-7.md`). En `interfaz/camara-y-controles` (aprobada) queda pendiente de aplicar en modo admin: Ctrl+Tab, la guarda con Intro, y Supr y Ctrl+Mayús+Z sobre un plano en cola.
+6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-25: descripción 0, mapa 3, hidrología 5, tiempo 3 (las 3 aplazadas; la 4, contraste de noche, pasó a ciclo de luz), ciclo de luz 8, caminos 3 (2 aplazadas), herramientas 1 (aplazada) y ciclo de vida 1 (en su README); total 24. La del árbol del difunto está a la vez en el mapa y en ciclo de vida. El 2026-11-26 ciclo de luz cerró sus 8 (sesión luz-ds): el total baja en 8.
 7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas") se puso al día en modo admin el 2026-11-26, con las filas 2, 4, 9 y 44.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23, sesión del bloque fundacional). Las cinco dieron NEEDS REVISION y se revisaron en la misma sesión con decisiones del usuario, así que todas necesitan un `/design-review` independiente en una sesión nueva:
