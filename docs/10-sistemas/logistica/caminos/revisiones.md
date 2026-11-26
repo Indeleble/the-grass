@@ -569,3 +569,11 @@ Sesión principal en modo admin, con la regla 10 ampliada de `interfaz/ciclo-de-
 - Requisitos visuales (obra): las marcas de obra, que ya decían «sin sombreado» desde la entrada anterior, tampoco llevan niebla ni procesado de pantalla; no son críticas y quedan con oclusión (también en Dependencias).
 - Referencia rápida, Dependencias y Referencias cruzadas: añade `interfaz/ciclo-de-luz` (débil); `relacionados` lo añade.
 - pruebas.md: nuevo CA-59d (captura de la señal de Cortado a mediodía, de noche y con la luz fija, y por encima de un árbol y un edificio).
+
+## Cambios en modo admin — 2026-11-26 (decisiones de las segundas revisiones)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 sobre las segundas revisiones de `produccion/recursos-y-materiales` (decisión 2a) y `mundo/clima` (dependientes que no la nombraban). Sin /design-review; el estado no cambia.
+- Regla 12 (madera de una pasarela borrada; recursos 2a): solo la madera ya consumida entra como recuperada, que es la de una pasarela terminada (se consume al terminarse, regla 9). La que estaba en la obra de una pasarela en obra pasa a montón suelto sin contar como entrada, porque nunca salió de las existencias; así no se cuenta dos veces. La reservada que no había llegado vuelve como al cancelar, como antes. Dónde nace no cambia.
+- Interacción (fila de recursos), Casos límite (obra bajo una pasarela) y Dependencias (recursos): la misma distinción.
+- Casos límite: la «lluvia media fija de `data/` (sin clima)» pasa a citar a `mundo/clima`, que da la lluvia y las tormentas a través de la lámina de hidrología.
+- Dependencias: nueva fila `mundo/clima` (borrador, débil); `relacionados` lo añade.
+- pruebas.md: CA-62o, el caso de la pasarela en obra: sus 0,8 m³ pasan a montón sin entrada recuperada y F4 cuadra sin doble recuento. CA-62m, CA-62n y CA-62s no cambian (la madera de una pasarela terminada o desmantelada sigue siendo recuperada).
