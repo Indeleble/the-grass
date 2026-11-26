@@ -78,7 +78,7 @@ Referencias: Banished (los colonos ganan oficio con el tiempo) y la comunidad pe
    - Exploración queda fuera (D22).
    - Las especializaciones están aplazadas (D9).
 9. **Aprendizaje** (elección del usuario, 2026-11-26). Cada hora trabajada en un puesto hace crecer la habilidad base de su categoría. La velocidad depende de la edad, del atributo principal del puesto y de la Inteligencia, y es menor cerca de 100 (F4, a partir de B: §Curva de aprendizaje por edad). Joven y bien dotado aprende antes; mayor, más despacio. Empezar joven y quedarse en el oficio es el camino normal hacia la maestría: un colono medio que empieza a los 16 llega a 90 o más a los 46, y uno que empieza a los 30 se queda entre 77 y 81 a los 60 (F4, Calibración). Un colono muy dotado puede llegar empezando tarde (con principal e Inteligencia en 80, de 30 a 60 años, llega a 94). Ninguna regla lo prohíbe: sale de la curva (B: §Curva de aprendizaje; revisión del 2026-11-26, decisión del usuario).
-10. **Desuso.** Un día natural sin práctica en una categoría resta `decaimiento_desuso_por_anio` / 365,25 a su habilidad (propuesta: 1 punto al año). Nunca baja de `suelo_desuso` (propuesta: 5), y si ya estaba por debajo de ese suelo, no baja (F5; B: §Decaimiento por desuso). Un colono que ha dejado de trabajar, como un anciano, pierde habilidad despacio.
+10. **Desuso.** Cada día de juego sin práctica en una categoría resta `decaimiento_desuso_por_anio` / 365,25 por cada día natural que suma ese día a su habilidad (propuesta: 1 punto al año). Nunca baja de `suelo_desuso` (propuesta: 5), y si ya estaba por debajo de ese suelo, no baja (F5; B: §Decaimiento por desuso). Un colono que ha dejado de trabajar, como un anciano, pierde habilidad despacio.
 
 **Práctica y tiempo**
 11. **Qué es práctica.** Son las horas de mundo que el colono trabaja en un puesto, según `colonos/trabajo`.
@@ -117,8 +117,8 @@ Sin trabajar y Activo son etiquetas, no lógica distinta: las fórmulas dan lo m
 |---|---|---|
 | Sin práctica | 0 y nunca practicada | Nada |
 | Practicada hoy | Con horas en la categoría ese día | Crece (F4) |
-| En desuso | Mayor que 0 y sin horas ese día | Baja (F5) hasta el suelo |
-| En el suelo | En desuso y en el mínimo `min(suelo_desuso, valor)` | Nada |
+| En desuso | Mayor que `suelo_desuso` y sin horas ese día | Baja (F5) hasta el suelo |
+| En el suelo | Mayor que 0, menor o igual que `suelo_desuso` y sin horas ese día | Nada |
 
 Se pasa de un estado a otro cada día según haya o no horas en la categoría.
 
@@ -134,8 +134,8 @@ Este sistema es el dueño de los innatos, las ganancias por práctica y las habi
 | colonos/salud | — | Salud efectiva | Salud (enfermar y recuperarse) |
 | progresion/investigacion, produccion/herramientas, colonos/animo | — | Valores efectivos (Inteligencia, Destreza, Carisma…) | Cada uno (sus efectos) |
 | partida/inicio-y-fin | Número y edades de los colonos iniciales | Innatos y oficio previo | Inicio (número y edades); este sistema (los valores) |
-| partida/guardado | — | Innatos, ganancias, habilidades y último día de práctica de cada categoría (las horas del día en curso las guarda trabajo) | Guardado |
-| Interfaz (panel del colono, lista) | — | Los datos de «Requisitos de interfaz» | Interfaz |
+| partida/guardado | — | Innatos, ganancias, habilidades, último día de práctica de cada categoría, edad al morir de los Fallecidos (si no la guarda ciclo de vida) y las listas de atributos y categorías (caso 19); las horas del día en curso las guarda trabajo | Guardado |
+| `interfaz/capas-de-informacion` (panel del colono, lista) | — | Los datos de «Requisitos de interfaz» | `interfaz/capas-de-informacion` |
 
 Contratos provisionales: trabajo, ciclo de vida, salud, inicio y fin no tienen especificación todavía. Lo que este sistema les pide (las horas con su categoría y atributos, la edad, la edad congelada al morir, el nacimiento con dos padres y los requisitos de abajo) se marca como provisional y se confirma al especificarlos.
 
@@ -208,7 +208,7 @@ que es la curva del borrador, (70 − edad) / 54 (B: §Curva de aprendizaje por 
 | `factor_aprendizaje_min` | real | 0–0,5 | — | data/ | Suelo del factor (propuesta: 0,05) |
 
 **Rango de salida:** Δ ≥ 0, e innato + ganancia nunca pasa de 100 porque el crecimiento tiende a 0 al acercarse. El factor de edad vale 1,04 a los 14, 1 a los 16, 0,83 a los 25, 0,46 a los 45, 0,28 a los 55 y 0,05 desde los 67,3.
-**Calibración:** un colono con innato 50 que trabaja a tiempo completo de los 16 a los 46 llega a unos **70** en su atributo principal (∫ del factor de edad = 21,67 años; 50 × e^(−2,4 × 0,2167) = 29,7 de margen) y a unos **61** en el secundario. Con innato 10, llega a 46: el que parte bajo crece más.
+**Calibración:** un colono con innato 50 que trabaja a tiempo completo de los 16 a los 46 llega a unos **70** en su atributo principal (∫ del factor de edad = 21,67 años; 50 × e^(−2,4 × 0,2167) = 29,7 de margen) y a unos **61** en el secundario. Con innato 10, llega a 46,5: el que parte bajo crece más.
 **Ejemplo de un día:** jornada completa (6,0875 días naturales), 25 años (factor 0,833), principal con innato + ganancia de 50: 2,4 / 365,25 × 6,0875 × 0,833 × 1 × 0,5 = **0,0167** puntos.
 
 ### F3. Innato heredado
@@ -236,7 +236,7 @@ Validación cruzada: `heredabilidad` × `fraccion_practica_heredada` ≤ 0,25 (f
 **Por qué 0,7 y 13** (revisión del 2026-11-26, decisión del usuario): la herencia tiene que verse en una familia, no solo en la estadística de la colonia (pilar 5: «una hija hereda la destreza de su madre»). Con h = 0,7, la correlación entre un padre y su hijo es h/2 = 0,35 (con 0,5 era 0,25, y el ruido la tapaba). Con padres que no se parecen entre sí, la diversidad de la población se estabiliza en D = √(σ² / (1 − h²/2)). Con σ = 13 y h = 0,7, D ≈ 15, la misma que la de los colonos iniciales (F8). Con σ = 10 bajaría a 11,5 y los colonos se irían pareciendo con las generaciones.
 **Freno del bucle:** si cada generación practica el mismo oficio hasta tener hijos, gana G = (100 − innato) × c en su atributo, con c = 1 − e^(−`tasa_atributo_por_anio` × J / 100) y J la integral del factor de edad de F2 en ese tramo. La desviación del innato sobre la media tiende a
 `d = 50 × h × f × c / (1 − h + h × f × c)` (con `media_poblacion` 50).
-Con los valores propuestos y el tramo de los 16 a los 30 (J = 12,2, c ≈ 0,254, G ≈ 12,7 al principio), d ≈ 7,5: una colonia que vive del campo se estabiliza hacia **57,5** de innato en Conocimiento natural, y algo más de un tercio de esa subida llega en la primera generación. En el peor caso que permite la validación (h = 0,8, h × f = 0,25, tasa 6) se queda en unos 70, notable pero no excepcional (regla 2).
+Con los valores propuestos y el tramo de los 16 a los 30 (J = 12,2, c ≈ 0,254, G ≈ 12,7 al principio), d ≈ 7,5: una colonia que vive del campo se estabiliza hacia **57,5** de innato en Conocimiento natural, y algo más de un tercio de esa subida llega en la primera generación. En el peor caso que permite la validación (h = 0,8, h × f = 0,25) la cota es 77,8, con c → 1; con tasa 6 y el tramo de 16 a 30, unos 70. Notable, pero no excepcional (regla 2).
 **Ejemplo:** madre con innato 70 y ganancia 14, padre con innato 50 y ganancia 0: m = 60 + 0,3 × 7 = 62,1; innato del hijo = 50 + 0,7 × 12,1 + ruido = 58,47 + ruido (desviación 13).
 
 ### F4. Aprendizaje de la habilidad base
@@ -261,16 +261,17 @@ con
 | `factor_int_rango` | real | 0–1 | — | data/ | Propuesta: 0,6 (B) |
 | habilidad | real | 0–100 | puntos | calculado | Valor antes del día |
 
-**Rango de salida:** factor de Inteligencia entre 0,706 y 1,3. Con jornada completa, Δ va de 0 a unos 0,47 puntos por día de juego (14 años, principal 100, Inteligencia 100, habilidad 0). La habilidad tiende a 100 sin llegar.
-**Calibración** (a tiempo completo, desde habilidad 0; B: §Curva de aprendizaje por edad). La columna «fijos» evalúa F4 con el principal y la Inteligencia efectivos fijados en 50, sin aplicar F2: es la calibración de la fórmula. La columna «real» deja crecer el principal con F2 desde un innato de 50, con un principal que no declina (por ejemplo Conocimiento natural) y la Inteligencia en 50; es lo que se verá en la partida.
+**Rango de salida:** factor de Inteligencia entre 0,706 y 1,3. Con jornada completa y 15 días por estación, Δ va de 0 a unos 0,47 puntos por día de juego (14 años, principal 100, Inteligencia 100, habilidad 0). La habilidad tiende a 100 sin llegar.
+**Calibración** (a tiempo completo, desde habilidad 0; B: §Curva de aprendizaje por edad). La columna «fijos» evalúa F4 con el principal y la Inteligencia efectivos fijados en 50, sin aplicar F2: es la calibración de la fórmula. La columna «real» deja crecer el principal con F2 desde un innato de 50, con un principal que no declina (por ejemplo Conocimiento natural) y la Inteligencia en 50; es lo que daría la partida con jornada completa todos los días.
 | Colono | Tramo | Borrador | Fijos | Real |
 |---|---|---|---|---|
 | A | de 16 a 46 | 90 o más | 89,7 | 93,8 |
 | B | de 30 a 45 | ~45 | 61,2 | 64,8 |
 | C | de 40 a 50 | ~18 | 38,5 | 40,1 |
+| D | de 30 a 60 | — | 76,7 | 81,3 |
 
-Con un principal físico, C pierde unos 0,3 por el declive desde los 46. Con la curva saturante, el que empieza tarde se pone al día más deprisa que en los ejemplos del borrador; es la elección del usuario. Un colono con principal e Inteligencia fijos en 80 que empieza a los 16 llega a 98,6 a los 46; si empieza a los 30, a 93,6 a los 60 (regla 9).
-**Ejemplo de un día:** jornada completa, 25 años, principal 50, Inteligencia 50, habilidad 0: 21 / 365,25 × 6,0875 × 0,833 × 0,5 × 1 × 1 = **0,146** puntos; unos 8,7 en su primer año.
+Con un principal físico, C pierde unos 0,2 por el declive desde los 46. Con la curva saturante, el que empieza tarde se pone al día más deprisa que en los ejemplos del borrador; es la elección del usuario. Un colono con principal e Inteligencia fijos en 80 que empieza a los 16 llega a 98,6 a los 46; si empieza a los 30, a 93,6 a los 60 (regla 9).
+**Ejemplo de un día:** jornada completa, 25 años, principal 50, Inteligencia 50, habilidad 0: 21 / 365,25 × 6,0875 × 0,833 × 0,5 × 1 × 1 = **0,146** puntos; unos 8,3 en su primer año.
 
 ### F5. Desuso
 
@@ -285,7 +286,7 @@ donde `dias_naturales_del_dia` es lo que suma ese día el contador de tiempo (`f
 |----------|------|-------|--------|--------|-------------|
 | `decaimiento_desuso_por_anio` | real | 0–10 | puntos/año | data/ | Propuesta: 1 (B) |
 | `suelo_desuso` | real | 0–30 | puntos | data/ | Propuesta: 5 (B) |
-| dias_naturales_del_dia | real | 0–9,13 | días naturales | tiempo (F2, regla 4) | Días naturales que suma el día |
+| dias_naturales_del_dia | real | 0–9,13125 | días naturales | tiempo (F2, regla 4) | Días naturales que suma el día |
 
 **Rango de salida:** de `min(suelo_desuso, habilidad)` a la habilidad anterior; nunca sube.
 **Ejemplo:** un maestro de 80 que pasa cinco años sin trabajar en su oficio baja a 75.
@@ -296,14 +297,14 @@ La fórmula `dias_practica` se define, por entrada de horas y día, como:
 
 `dias_practica = horas_trabajadas / jornada_referencia_h × factor_calendario`
 
-Usa `factor_calendario` y no los días que suma el día: una hora de trabajo vale siempre lo mismo, también el primer día parcial, en el que la jornada cabe entera (decisión del usuario, 2026-11-26; caso límite 16). El desuso (F5) sí usa los días que suma el día, porque mide el tiempo que pasa.
+Usa `factor_calendario` y no los días que suma el día: una hora de trabajo vale siempre lo mismo, también el primer día parcial (decisión del usuario, 2026-11-26; caso límite 16). El desuso (F5) sí usa los días que suma el día, porque mide el tiempo que pasa.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | horas_trabajadas | real | 0–24 | h de mundo | calculado (`colonos/trabajo`) | Horas del día en esa entrada (categoría, principal, secundario) |
 | `jornada_referencia_h` | real | 4–12 | h | data/ | Jornada completa (propuesta: 8, la de las franjas de trabajo de tiempo) |
-| factor_calendario | racional | 1,01–9,13 | días naturales / día de juego | tiempo (F2) | 6,0875 con 15 días por estación |
+| factor_calendario | racional | 1,01–9,13125 | días naturales / día de juego | tiempo (F2) | 6,0875 con 15 días por estación |
 
 **Rango de salida:** de 0 a 24 / `jornada_referencia_h` × `factor_calendario`: 3 × `factor_calendario` con jornada de 8 h; con 9,13 de factor (10 días por estación), hasta 27,4; con jornada de 4 h y ese factor, hasta 54,8.
 **Ejemplo:** 6 h → 0,75 × 6,0875 = 4,57 días naturales de práctica.
@@ -318,7 +319,7 @@ La fórmula `habilidad_inicial` se define, para cada uno de los `n_oficios` (1 o
 
 `I = ∫ factor_aprendizaje_edad(t) dt` entre `edad_aprendizaje_pleno_anios` y la edad (0 si es menor).
 
-`referencia_efectivo` es el **innato** del **atributo de referencia** que cada categoría declara en `data/` (por ejemplo, Madera → Fuerza): una categoría no tiene puesto, así que hace falta uno para el oficio previo. Se usa el innato, sin la ganancia de la vida previa ni el factor de edad, para no aplicar hacia atrás el declive de hoy ni crear una dependencia circular; es una aproximación algo conservadora. Con `n_oficios` = 0 no se evalúa.
+`referencia_efectivo` es el **innato** del **atributo de referencia** que cada categoría declara en `data/` (por ejemplo, Madera → Fuerza): una categoría no tiene puesto, así que hace falta uno para el oficio previo. Se usa el innato, sin la ganancia de la vida previa ni el factor de edad, para no aplicar hacia atrás el declive de hoy ni crear una dependencia circular; es una aproximación algo conservadora. Por la misma razón, `factor_inteligencia` se calcula aquí con el innato de Inteligencia. Con `n_oficios` = 0 no se evalúa.
 
 **Ganancia de la vida previa** (revisión del 2026-11-26, decisión del usuario). Es la forma cerrada de F2 con la misma vida. Para cada atributo que es de referencia de al menos uno de los oficios previos del colono:
 
@@ -362,7 +363,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 5. **Si un puesto declara el mismo atributo como principal y secundario, o declara un atributo no practicable (la Salud):** la validación de `data/` lo rechaza con un mensaje que nombra el puesto y el atributo. La comprobación la hace trabajo con la lista de este sistema (Parámetros: `practicable`).
 6. **Si un colono trabaja en dos puestos de la misma categoría el mismo día:** la habilidad suma los Δ de las dos entradas (F4), cada uno con su atributo principal. Un atributo que es principal en una entrada y secundario en otra suma los dos Δ (F2). Todos se calculan con la foto del día, así que el orden no cambia el resultado.
 7. **Orden dentro del paso diario:** para cada colono se toma la foto del día (regla 12): innato + ganancia, habilidades y valores efectivos con la edad del contador al cierre del día. Con ella se calculan F4, F5 y F2, y después se aplican. Los colonos se procesan en orden estable de ID; como cada uno solo escribe lo suyo, el orden no cambia el resultado.
-8. **Si el colono tiene 67,3 años o más:** el factor de edad está en su suelo, `factor_aprendizaje_min` (0,05), y sigue aprendiendo muy despacio. Nunca es 0.
+8. **Si el colono tiene 67,3 años o más:** el factor de edad está en su suelo, `factor_aprendizaje_min` (0,05), y sigue aprendiendo muy despacio. Con el valor propuesto, nunca es 0.
 9. **Si un colono trabaja antes de los 16** (adolescentes, si ciclo de vida y trabajo lo permiten): el factor de edad pasa de 1 (1,04 a los 14 y 1,11 a los 10). No se acota: quién puede trabajar y desde qué edad lo decide `colonos/ciclo-de-vida`.
 10. **Si el atributo principal efectivo es muy bajo (1):** el colono aprende al 1 % de la tasa, prácticamente nada. Es lo que dice el borrador: hay trabajos que un colono «directamente no puede hacer de forma eficiente». Evitarlo es tarea de la asignación de trabajo.
 11. **Si el declive baja el atributo principal de un colono mayor:** aprende más despacio en los trabajos físicos. Es intencionado: el veterano sabe, pero ya no progresa como el joven.
@@ -371,9 +372,9 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 14. **Si el ruido de F3 o de F8 da un valor fuera de 1–100:** se acota (clamp). Con las desviaciones propuestas pasa en torno al 0,1 % de los casos.
 15. **Si un colono muere:** pasa a Fallecido y ya no cambia. Sus valores se conservan para la herencia (caso 12) y para lo que la interfaz quiera mostrar de él.
 16. **El primer día de la partida:** F6 usa `factor_calendario`, así que una jornada completa da la práctica de un día entero; F5 usa los días que suma ese día (4,57 con inicio a las 6:00) (decisión del usuario, 2026-11-26).
-17. **Si un colono trabaja más que la jornada de referencia (12 h):** aprende 1,5 × `factor_calendario` días naturales de práctica (9,13). No se acota: la jornada la decide `colonos/necesidades`.
+17. **Si un colono trabaja más que la jornada de referencia (por ejemplo, 12 h frente a 8 h):** aprende 1,5 × `factor_calendario` días naturales de práctica (9,13). No se acota: la jornada la decide `colonos/necesidades`.
 18. **Si un mod cambia `dias_por_estacion`:** F6 y F5 usan `factor_calendario`, así que un año de calendario a tiempo completo sigue siendo un año de práctica y un año de desuso.
-19. **Si un mod añade un atributo o una categoría y se carga una partida que no lo tenía** (decisión del usuario, 2026-11-26): cada colono vivo recibe el atributo nuevo con F8, usando la semilla y el ID del atributo para que sea determinista, con ganancia 0; una categoría nueva empieza en 0. Un Fallecido no lo recibe: si hace falta para F3, cuenta como en el caso 13 (innato `media_poblacion`, ganancia 0). Si el mod quita uno, sus valores se conservan en el guardado y se ignoran mientras falte.
+19. **Si un mod añade un atributo o una categoría y se carga una partida que no lo tenía** (decisión del usuario, 2026-11-26): cada colono vivo recibe el atributo nuevo con F8, usando la semilla, el ID del colono y el ID del atributo para que sea determinista, con ganancia 0; una categoría nueva empieza en 0. Un Fallecido no lo recibe: si hace falta para F3, cuenta como en el caso 13 (innato `media_poblacion`, ganancia 0). Si el mod quita uno, sus valores se conservan en el guardado y se ignoran mientras falte.
 20. **Estrategias degeneradas:** el jugador no actúa sobre este sistema, así que no puede explotarlo directamente. La forma legítima de influir es dar estabilidad a la producción, que es la fantasía. Si trabajo permitiera algo degenerado, como rotar puestos solo para que nadie decaiga, el problema es de trabajo, y queda como su criterio de aceptación («Requisitos para otros sistemas», 3).
 21. **Partidas muy largas:** todos los valores están acotados (1–100 y 0–100). La precisión de las sumas diarias pequeñas, alrededor de 0,01 por día durante cientos de años, es del ADR (tipo numérico determinista).
 
@@ -402,7 +403,7 @@ La fórmula `innato_inicial` se define, por colono y atributo, como:
 | colonos/animo | Débil | Carisma y Empatía, si las usa | Sin especificación |
 | partida/guardado | Fuerte | Innatos, ganancias, habilidades, último día de práctica de cada categoría, edad al morir de los Fallecidos (si la guarda ciclo de vida, de ellos) y las listas de atributos y categorías (caso 19). Las horas del día en curso las guarda trabajo | Sin especificación |
 | partida/opciones-y-mods | Débil | Las listas de atributos y categorías y los parámetros, que se pueden cambiar con mods (caso 19) | Sin especificación |
-| Interfaz (panel del colono, lista) | Fuerte | Valores efectivos e innatos, habilidades | Sin especificación |
+| `interfaz/capas-de-informacion` (panel del colono, lista; decisión del usuario, 2026-11-26) | Fuerte | Valores efectivos e innatos, habilidades | Sin especificación |
 
 ## Parámetros (van a data/)
 
@@ -468,7 +469,7 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 
 **Panel del colono** (al seleccionarlo; B: colonist-attributes §Visibilidad, colonist-mood §Panel de colono)
 - Los diez atributos agrupados en físicos, mentales y sociales, con su valor efectivo en número entero (la parte entera) y una barra. Nunca solo por color.
-- Al pasar el puntero, un desglose: innato, ganancia por práctica y efecto de la edad, que es (innato + ganancia) × (1 − factor de edad) (por ejemplo, Fuerza 55 + 15 a los 60 años: «−15 por la edad»). El desglose siempre suma el valor que se muestra, y dice «tope» si el clamp de F1 actúa. Explica la trayectoria del colono como el desglose del ánimo.
+- Al pasar el puntero o con el foco del teclado, un desglose: innato, ganancia por práctica y efecto de la edad, que es (innato + ganancia) × (1 − factor de edad) (por ejemplo, Fuerza 55 + 15 a los 60 años: «−15 por la edad»). El desglose siempre suma el valor que se muestra, y dice «mínimo» si el clamp de F1 sube el valor a 1 (es el único lado en que actúa). Explica la trayectoria del colono como el desglose del ánimo.
 - Las habilidades base que se han practicado alguna vez, de mayor a menor, con número y barra, y su estado en texto (revisión del 2026-11-26, decisión del usuario): «Practicando» si tuvo horas el último día cerrado, o «Sin practicar desde hace N días», con el último día de práctica. Es estado, no predicción, y no necesita ventana ni depende del color ni de un glifo.
 - Estados vacíos: un colono que nunca ha trabajado muestra «Aún no ha trabajado» en lugar de habilidades.
 - Nunca solo por color, tampoco en habilidades ni en la lista. Los nombres visibles de atributos y categorías salen de claves de traducción, no del ID de `data/` (también los que añade un mod).
@@ -481,7 +482,7 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 
 **Datos que lee la vista:** valores efectivos, innatos, ganancias, factor de edad de cada atributo, habilidades por categoría y el **último día de práctica de cada categoría**. Este último es estado de este sistema que existe para el estado de práctica en texto (y para el desuso en forma cerrada, si arquitectura lo elige), y se guarda.
 
-📌 Interfaz: el ux-designer debe especificar las pantallas en `docs/10-sistemas/interfaz/` antes de las historias. Hoy no hay ningún subsistema de interfaz dueño del panel del colono ni de la lista de colonos (propuesta para la principal).
+📌 Interfaz: el ux-designer debe especificar estas pantallas en `interfaz/capas-de-informacion`, dueña del panel y de la lista de colonos (decisión del usuario, 2026-11-26), antes de las historias.
 
 ## Referencias cruzadas
 | Especificación | Qué se usa | Sección |
@@ -494,7 +495,7 @@ Todo es consulta: el jugador no tiene acciones en este sistema y no hay avisos (
 | `partida/tiempo` | Franjas de trabajo (8 h) | `jornada_referencia_h` |
 
 ## Pendiente de arquitectura (→ ADR)
-1. **Tipo numérico determinista** para valores reales con sumas diarias pequeñas, del orden de 0,01, durante cientos de años, y para `exp` en F7 (caso 21). F7 solo se usa al empezar la partida, así que su `exp` se puede tabular o implementar de forma propia.
+1. **Tipo numérico determinista** para valores reales con sumas diarias pequeñas durante cientos de años (caso 21), para `exp` en F7 y para las funciones que piden las normales de F3, F8 y el caso 19 (logaritmo, raíz, coseno o una tabla inversa). F7 solo se usa al empezar la partida, así que su `exp` se puede tabular o implementar de forma propia. Cifra para el ADR: el Δ más pequeño de F2 con los valores propuestos es del orden de 1e-5 por día (factor de edad 0,05, secundario, poco margen), así que el tipo debe resolver 1e-7 o menos con valores cercanos a 100; un `float` de 32 bits (unos 7,6e-6 a 70) no basta.
 2. **Azar con semilla.** Las normales de F3 y F8 y las del caso 19. Propuesta de la revisión del 2026-11-26: cada tirada se deriva de una clave (semilla, ID del colono, ID del atributo, propósito) en vez de un flujo secuencial, para que no dependa del orden de los nacimientos dentro de la fase 3 ni se desplace si un mod añade un atributo.
 3. **Almacenamiento** de cientos de colonos × 10 atributos × N categorías, y si el valor efectivo se calcula al leerlo o se guarda en caché (F1 depende de la edad, que se evalúa al leer). Propuesta: para lo que se lee fuera del paso diario (eficiencia, asignación), un valor constante durante el día, que evita que la asignación oscile dentro de un día y se cachea fácil. Va con el ADR del ECS.
 4. **Desuso en forma cerrada.** F5 es lineal, así que equivale a `max(min(suelo, h0), h0 − tasa × días naturales desde la última práctica)`, con h0 el valor tras el último día con práctica. Se puede calcular al leer, sin recorrer cada día las categorías ociosas. El ADR fija cuál de las dos formas es la canónica, porque en coma flotante no dan exactamente lo mismo.
