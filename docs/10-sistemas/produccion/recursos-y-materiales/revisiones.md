@@ -150,3 +150,19 @@ Huellas (git hash-object, de lo leído para la revisión, antes de corregir):
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la tercera revisión)
+Sesión aplicar-rev3. El usuario eligió la opción recomendada en todas las decisiones. El documento sigue en borrador y no cambia de estado.
+1. **P5, agua visible (a).** La lámina del paso ≥ `profundidad_visible_min_m`; una celda con un montón con agua nunca es libre. Regla 9; CA-18c. Propuesta a terraformación (regla 5).
+2. **P6, pasarela borrada (a).** La celda libre se busca después de borrar la pasarela y las celdas bajo su tablero valen si no tienen agua. Regla 9; CA-32c.
+3. **P7, acopio lejano (a).** Cuarta manera de nacer: «en tránsito hacia el almacenamiento que declare su dueño». Regla 9; CA-18e.
+4. **Decisión 4 (a).** El tramo que borra una pasarela suma el trabajo de desmantelar (F5 de caminos). Regla 9; CA-26m. Propuesta a caminos y terraformación.
+5. **Decisión 5 (a).** Prioridad o filtro por recurso como requisito para `logistica/almacenamiento` (el residuo vegetal no desplaza la leña). Regla 10.
+6. **Decisión 6 (a).** Lo que deja una planta retirada nace en tránsito y la obra lo lleva con su tramo de traslado. Regla 9 (excepción); CA-18f. Propuesta a terraformación (regla 13).
+7. **Decisión 7 (a).** Propuesta a terraformación: el acopio admite la madera de cualquier obra cancelada. Regla 9; CA-26n.
+8. **Decisión 8 (a).** CA-26j comprueba que la colonia inicial sostiene un ritmo de tala.
+9. **Decisión 9 (a).** El factor de apilado de la leña y la madera es de `logistica/almacenamiento`. Regla 10.
+10. **Decisión 10 (a).** Rangos seguros de las masas ceñidos a los físicos del texto: tierra 1300–1900, piedra 2500–2700, madera y leña 450–800, residuo 700–1000. Parámetros; CA-38.
+11. **Decisión 11 (a).** El destino de un deterioro en una carga en tránsito lo decide `logistica/transporte`. Regla 11.
+Preguntas abiertas en la especificación: ninguna (5, 6 y 7 pasan a «Resuelta»).
+Para la sesión admin (documentos aprobados, no se tocan aquí): terraformación (regla 5: lámina ≥ `profundidad_visible_min_m`; regla 11: madera de una pasarela borrada; regla 13: tramos que esperan sin celda libre, y que lo de una planta retirada viaja con el traslado; acopio que admita la madera de cualquier obra cancelada); caminos (regla 12: «ya había entrado en el juego»; que borrar una pasarela con una obra mínima suma el trabajo de desmantelar); mapa de sistemas con las dependencias de recursos. Para `logistica/almacenamiento`: prioridad o filtro por recurso y dueño del factor de apilado. Para `logistica/transporte`: destino de un deterioro en tránsito.
