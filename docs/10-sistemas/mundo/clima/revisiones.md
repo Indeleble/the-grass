@@ -34,3 +34,33 @@ Huellas (git hash-object, tras las correcciones; tiempo e hidrología, de la ram
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION (segunda revisión, sesión clima-rev2, sin el usuario)
+Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, world-builder, ux-designer; síntesis del creative-director
+Bloqueos: 4 · Recomendaciones: 24 · Veredicto anterior resuelto: sí (los 5 bloqueos de la primera revisión están corregidos)
+Resumen: el diseño respeta los pilares y todas las decisiones del usuario. Las cuentas de F1 a F9 y de todos los ejemplos y criterios cuadran, la validación de amplitud de F7 es correcta y los valores compartidos con hidrología coinciden. Fallan tres criterios imposibles (CA-05, CA-38 con CA-48, y CA-50) y dos contratos que las otras especificaciones no recogen: el día cubierto (ciclo de luz) y la «muestra por día de juego» (tiempo, regla 4). La sesión corrigió solo lo que tenía una lectura única; lo que exige elegir queda para el usuario en la sesión principal.
+Hallazgos:
+- [BLOQUEO] pruebas, CA-05: falso con p = 0,5; un año no forzado con tope 1 puede forzarse con tope 4. → Corregido (años no forzados en ninguna de las dos secuencias).
+- [BLOQUEO] pruebas, CA-38 y CA-48: aceptan p_s + p_h = 1 y p_s = 1, imposibles con los rangos 0–0,5 y 0–0,4; además «umbral_helada = umbral_calor» y «t_max = t_min» no violan una sola restricción. → CA-48 corregido (función pura); CA-38 pendiente de decisión (corregir el criterio o separar rango válido y rango seguro).
+- [BLOQUEO] pruebas, CA-50: imposible (N tormentas de al menos una unidad no suman menos de N unidades). → Pendiente de decisión.
+- [BLOQUEO] Requisitos visuales (día cubierto) y regla 6 (clase de proceso): ciclo de luz no recoge el día cubierto, y tiempo (aprobado) solo tiene tres clases de proceso. → Pendiente de decisión y propagación.
+- [RECOMENDADO] Contradicción en F6 y CA-31 («cuándo» al ADR) frente al caso límite (la foto siguiente). → Corregido: la foto siguiente lo refleja; el ADR decide cómo.
+- [RECOMENDADO] Regla 17: «ninguna capa lo deja intuir» choca con el caudal visible. → Corregido: no se muestra ni se deduce; sus efectos presentes sí se ven.
+- [RECOMENDADO] CA-18 frágil (H sin fijar), CA-21 (cresta sin tpi_valle), CA-46 (agua sin aislar), CA-51 (D = 10 no valida), CA-32 y CA-33 («se ven» las tormentas futuras), CA-36 (se guarda entre pasos), CA-35 sin duración, CA-39 a 2,5σ, CA-07 sin el resto discreto, CA-15 con datos inválidos. → Corregidos.
+- [RECOMENDADO] Pendientes de decisión: variación física de ±10 °C no escrita (los rangos permiten +12/−18); `b_desnudo_c` actúa el día de tormenta; validar `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados`; loma bajo la media del valle con hond = 1; referencia del regional = suelo desnudo saturado (doble cuenta con los datos de estaciones); solana por celda (muros y bancales); saltos entre estaciones de `a_sol_c`, humedad y dirección; tormentas poco torrenciales y 35 % de días de tormenta; quién pone la cobertura a 0 con agua; definición de «agua visible»; coste de `radio_valle_m`; consulta de la helada a las 00:30; capa de microclima en el MVP; relámpagos y reducir movimiento; término «marca»; «templado»; umbral del polvo; huecos de cobertura de criterios.
+- [RECOMENDADO] Interfaz: la consulta es una sección de «consultar un sitio» (herramientas de trazado, regla 16); lluvia, polvo y reverberación no tapan las marcas críticas; reverberación en el mundo; horas de escarcha y reverberación en hora del mundo y señal sin luz directa; captura de noche de tormenta; capturas en escala de grises.
+- [MENOR] Corregidos: columnas de `v_mezcla_ms` invertidas; «días de juego» → «naturales» en el caso límite del mod; solana plena solo en las laderas más empinadas; regla 9 (el viento no tiene persistencia); u' en [0, 1); Dependencias citaba solo los Requisitos de interfaz; sin hielo sobre el agua visible (§9); colonos/necesidades entre los dependientes (mapa de sistemas); tolerancia por defecto y nota de numeración en pruebas.
+Correcciones aplicadas por la sesión (lectura única, sin cambiar el diseño ni ningún número citado por hidrología): commits 32bcaa7 (especificación) y c12589b (pruebas).
+Huellas (git hash-object, tras las correcciones):
+- docs/10-sistemas/mundo/clima/especificacion.md: 3a435d7834f7a5dd9d060fdc8d76051267cc05cc
+- docs/10-sistemas/mundo/clima/pruebas.md: eacd68548782e4e5638e9f1c829ea40cbf38a64c
+- docs/10-sistemas/partida/tiempo/especificacion.md: e6010dc8060d3635a2945af981c94d0704425e78
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 6d2bfea51cd179422d5f857a02d6d0be64dc0665
+- docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: a4b11fb64a5f82cac9de2ba4949aeb7719ab3ff4
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: 2a802b586d2b0844dfd3af0a257001011d979815
+- docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md: 2e6fe4f6ff2c7dfc4bdc698bbea4238c04a2f4bb
+- docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md: 9a1e18a5266f2b9c4c819bb069624e6fc337c6ae
+- docs/10-sistemas/mapa-de-sistemas.md: 4f7baeb7b6e7659217eba218c867d81fcf25d577
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29

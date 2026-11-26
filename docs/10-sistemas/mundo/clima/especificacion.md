@@ -84,7 +84,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
    - **Clase de proceso** (`partida/tiempo`, regla 4; decisión del usuario, 2026-11-26, revisión). El tiempo del día (temperatura, viento y humedad) es una **muestra por día de juego**: ni tasa lenta ni evento. Cada día de juego tiene la suya, y la persistencia de F4 es de un día de juego al siguiente. Se acepta que, con otro `dias_por_estacion`, cambien cuántos días naturales dura una racha y cuántos días de Helada o Calor tiene una estación. Quien cuente días de Helada o Calor los cuenta en días de juego (`agricultura/cultivos` lo tendrá en cuenta).
 7. **Viento regional del día.** Cada día de juego tiene una velocidad, sorteada de la distribución de su estación (F5), y una dirección: la dominante de la estación más una desviación sorteada, en [0, 360). Los días de calma y los de viento fuerte salen del propio sorteo.
 8. **Humedad ambiental regional del día:** la de la estación. Un día de tormenta es la `humedad_tormenta_pct` de la estación, que nunca es menor que la humedad de un día sin tormenta (decisión del usuario, 2026-11-26, revisión).
-9. **Extremos sin eventos** (elección del usuario, 2026-11-26). No hay olas de calor, heladas ni vendavales con nombre. Los extremos salen de las colas del sorteo diario y de su persistencia (reglas 6 y 7), y la sequía sale del año seco (regla 3). Ninguno es un objeto del juego ni tiene aviso propio.
+9. **Extremos sin eventos** (elección del usuario, 2026-11-26). No hay olas de calor, heladas ni vendavales con nombre. Los extremos salen de las colas del sorteo diario (reglas 6 y 7) y de la persistencia de la anomalía (regla 6), y la sequía sale del año seco (regla 3). Ninguno es un objeto del juego ni tiene aviso propio.
 
 **Microclima local**
 10. **Una foto por sitio y por día** (elección del usuario, 2026-11-26). Cada día, clima calcula en cada sitio:
@@ -120,7 +120,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
     Las fases 1 a 4 de ese paso ven todavía el clima del día que se cierra, y la fase 6 (avisos) ve ya el nuevo. Dentro del día, el clima no cambia. Clima no tiene procesos por paso ni pasos diarios internos.
 16. **Antes de la partida.** Durante el asentamiento, clima solo da las condiciones de primavera que pide hidrología: la ET0 de primavera, sin tormentas (su regla 16). Al terminar el asentamiento, clima calcula el año 1 (normal), las tormentas de su primavera, el tiempo del día 1 y su microclima. El día 1 es parcial (`partida/tiempo`, regla 3), pero tiene el tiempo de un día entero.
 17. **Nada se anuncia** (criterio del usuario, 2026-11-25). Clima publica solo el presente: el clima del día, la estación y el año en curso, y la foto del microclima.
-    - Lo sorteado por adelantado (el tipo de año y los días de tormenta que quedan en la estación) es interno. No se muestra, no lo lee ningún otro sistema y ninguna capa ni aviso lo deja intuir.
+    - Lo sorteado por adelantado (el tipo de año y los días de tormenta que quedan en la estación) es interno. No se muestra, no lo lee ningún otro sistema y ninguna capa, consulta ni aviso lo muestra ni lo deduce. Sus efectos en el presente (el caudal del río, la lámina de la tormenta del día) sí se ven, porque son el mundo.
     - El tipo de año tampoco se muestra al jugador. Solo sus efectos están en el mundo (Fantasía).
     - Hidrología lee el tipo de año en curso para calcular el caudal del río, y la tormenta solo el día en que cae.
 18. **Determinismo.** Clima usa flujos de números aleatorios propios, separados para el tipo de año, las tormentas, la temperatura y el viento. Así, cambiar un parámetro de uno no desplaza los sorteos de los demás. Con la misma semilla y los mismos `data/`, el clima regional de la partida entera es el mismo y no depende de nada que haga el jugador. El microclima, en cambio, sí depende del valle (→ ADR: los flujos y su derivación).
@@ -155,6 +155,7 @@ Nadie le envía comandos a clima: su estado solo cambia en la fase 5, con los so
 | mundo/generacion-del-mapa, mundo/terraformacion | Cota, pendiente, orientación y forma del relieve por sitio; punto de inicio (cota de referencia) | — | Ellos (el terreno); clima (lo que deriva de él) |
 | ecologia/vegetacion | Cobertura vegetal por sitio, con los cultivos según su fase (regla 11) | Temperatura, humedad ambiental y viento locales | Vegetación (cobertura, viabilidad); clima (el microclima) |
 | mundo/suelo, agricultura/cultivos, ecologia/estado-ecologico | — | Temperatura, humedad ambiental y viento a ras de suelo locales; marcas Helada y Calor | Clima (el dato); ellos (sus umbrales y efectos; cultivos, también la cobertura de sus campos según su fase) |
+| colonos/necesidades | — | Temperatura local (el frío, para el calor mínimo) | Clima (el dato); necesidades (el umbral y el consumo de leña) |
 | energia/mecanica (Alpha) | — | Viento local a la altura de un rotor, sin abrigo de la vegetación, con su dirección (regla 13) | Clima (el dato); energía (el molino) |
 | colonos/salud (Vertical slice) | — | Más adelante, humo y polvo locales (regla 20) | Clima |
 | interfaz/capas-de-informacion, interfaz/avisos | — | El clima del día y la foto del microclima. Nunca el tipo de año ni las tormentas futuras (regla 17) | Clima (el dato) |
@@ -249,7 +250,7 @@ Las fórmulas se definen como:
 | λ = `escala_viento_ms[e]` | float | 0–15 | m/s | data/ | Escala de Weibull de la estación |
 | k = `forma_viento` | float | 1–4 | — | data/ | Forma de Weibull: con 2 es Rayleigh, típico del viento |
 | v_max = `viento_max_ms` | float | 5–40 | m/s | data/ | Tope |
-| u, u' | float | 0–1 | — | calculado | Sorteos del flujo de viento (u < 1) |
+| u, u' | float | [0, 1) | — | calculado | Sorteos del flujo de viento (u < 1 y u' < 1) |
 | `direccion_dominante_grados[e]` | float | [0, 360) | ° | data/ | Dirección de la que viene el viento en la estación |
 | δ = `dispersion_direccion_grados` | float | 0–180 | ° | data/ | Dispersión de la dirección |
 
@@ -268,7 +269,7 @@ Las fórmulas se definen como:
 
 `sol = min(1, sin(pendiente) / sin(pendiente_solana_ref_grados)) × cos(orientación − orientacion_solana_grados)`
 
-La hondonada mira dos escalas (decisión del usuario, 2026-11-26, revisión): la local, para las cubetas y los fondos pequeños, y la del valle, para que un llano bajo y ancho entre laderas también acumule el aire frío aunque sea plano. Manda la mayor. La solana se normaliza con una pendiente de referencia: a partir de ella la ladera cuenta entera, y las laderas naturales, que no pasan de `pendiente_natural_max_grados` (`mundo/generacion-del-mapa`), ya tienen solana y umbría plenas.
+La hondonada mira dos escalas (decisión del usuario, 2026-11-26, revisión): la local, para las cubetas y los fondos pequeños, y la del valle, para que un llano bajo y ancho entre laderas también acumule el aire frío aunque sea plano. Manda la mayor. La solana se normaliza con una pendiente de referencia: a partir de ella la ladera cuenta entera, y las laderas naturales más empinadas, las de `pendiente_natural_max_grados` (`mundo/generacion-del-mapa`), ya tienen solana y umbría plenas; las más suaves, una parte (una de 15° da 0,757).
 
 **Cota media en el borde** (decisión del usuario, 2026-11-26, revisión). Para z̄, los sitios de la ventana que quedan fuera del mapa toman una cota reflejada en el borde que continúa su pendiente (reflejo impar): `z_fuera = 2 × z_borde − z_reflejado`, con z_borde la cota del punto del borde más cercano y z_reflejado la del sitio simétrico dentro del mapa. Así el borde no crea hondonadas ni lomas falsas. Con la ventana cortada, un fondo cualquiera junto a la salida del río saldría como hondonada; con un espejo simple, una ladera que baja hacia el borde se doblaría en V y también.
 
@@ -286,7 +287,7 @@ La hondonada mira dos escalas (decisión del usuario, 2026-11-26, revisión): la
 | expo_min = `exposicion_min`, expo_max = `exposicion_max` | float | 0–1 / 1–3 | — | data/ | Topes del factor de exposición |
 | `orientacion_solana_grados` | float | 0–360 | ° | data/ | 180 en el hemisferio norte (laderas hacia el sur) |
 
-**Rango de salida:** hond en [0, 1], expo en [expo_min, expo_max], sol en [−1, 1]: +1 es una solana de `pendiente_solana_ref_grados` o más, −1 una umbría igual y 0 el llano o una ladera al este o al oeste. El relieve solo cambia con la terraformación, y entonces se recalcula (→ ADR: cuándo).
+**Rango de salida:** hond en [0, 1], expo en [expo_min, expo_max], sol en [−1, 1]: +1 es una solana de `pendiente_solana_ref_grados` o más, −1 una umbría igual y 0 el llano o una ladera al este o al oeste. El relieve solo cambia con la terraformación, y la foto siguiente a la obra ya lo refleja (casos límite; → ADR: cómo se recalcula).
 **Ejemplos** (`profundidad_hondonada_m` 20, `profundidad_valle_m` 40, `desnivel_exposicion_m` 30, `pendiente_solana_ref_grados` 20):
 - Un fondo 15 m por debajo de la media local y 10 m por debajo de la del valle: hond = max(0,75; 0,25) = 0,75, y expo = clamp(1 − 15/30) = 0,5.
 - El centro de un llano ancho, a la media local (tpi_loc = 0) pero 30 m por debajo de la media del valle: hond = max(0; 0,75) = 0,75, y expo = 1.
@@ -386,7 +387,7 @@ La fórmula v_loc se define como:
 - **Si un sistema o la interfaz piden el tiempo de un día futuro o el tipo de año:** no hay dato que dar (regla 17). El tipo de año solo lo lee hidrología, para el año en curso.
 - **Si el juego está en pausa o cambia de velocidad:** el clima solo cambia en la fase 5 del paso que cierra un día, así que la velocidad no cambia el resultado (`partida/tiempo`, regla 10).
 - **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, la anomalía y los flujos aleatorios van en el guardado. La foto del microclima se guarda o se recalcula, pero tiene que dar el mismo resultado (→ ADR).
-- **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días de juego dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Durante la partida no se cambia (`partida/tiempo`, regla 13).
+- **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días naturales dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Durante la partida no se cambia (`partida/tiempo`, regla 13).
 - **Si llueve con temperatura bajo cero:** la lluvia es líquida igual (regla 2; §9).
 
 ## Dependencias
@@ -409,10 +410,11 @@ No hay ningún ciclo en el tiempo. El clima regional no depende de nada del vall
 | agua/hidrologia | Fuerte | Tipo de año, tormenta del día con su lámina, ET0 de la estación | Sí (propagación del 2026-11-26). Sus parámetros se recalibran con el factor de lluvia del año en el spike R-04 |
 | partida/tiempo | — | Nada: solo le da el calendario. Su tabla nombra a clima | Sí |
 | ecologia/vegetacion, mundo/suelo, agricultura/cultivos, ecologia/estado-ecologico | Fuerte | Temperatura, humedad ambiental y viento a ras de suelo locales; marcas Helada y Calor, contadas en días de juego (regla 6). Vegetación y cultivos publican además la cobertura, con los cultivos según su fase (regla 11) | El mapa sí; sus especificaciones aún no existen |
+| colonos/necesidades | Fuerte | Temperatura local: el frío, para el calor mínimo (mapa de sistemas, decisión del usuario del 2026-11-26) | El mapa sí; su especificación aún no existe |
 | energia/mecanica (Alpha), energia/vapor-y-carbon (Alpha) | Fuerte / débil | Viento local a la altura de un rotor (regla 13); el calor residual será un factor de clima (regla 20) | El mapa sí |
 | colonos/salud (Vertical slice) | Fuerte | Humo y polvo locales (regla 20) | El mapa sí |
 | logistica/caminos (aprobado) | Débil | Tormentas, a través de la lámina que aplica hidrología (barro) | Nombra a `mundo/clima` en un caso límite |
-| interfaz/capas-de-informacion, interfaz/avisos, interfaz/ciclo-de-luz y la presentación | Débil | Clima del día y foto del microclima | No; lo recogen los Requisitos de interfaz |
+| interfaz/capas-de-informacion, interfaz/avisos, interfaz/ciclo-de-luz y la presentación | Débil | Clima del día y foto del microclima | No; lo recogen los Requisitos visuales y sonoros y los Requisitos de interfaz |
 
 ## Parámetros (van a data/)
 
@@ -483,7 +485,7 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `a_agua_c` / `b_agua_c` | 2 / 1,5 | 0–4 / 0–4 | Ídem con el agua | El agua no templa | F7 |
 | `a_desnudo_c` | 3 | 0–6 | El erial es un horno | El erial no se distingue | F7 |
 | `a_hondonada_c` | 4 | 0–8 | Heladas en cualquier fondo | Sin heladas de llano | F7 |
-| `v_mezcla_ms` | 5 | 1–15 | Casi nunca hay inversión | Siempre hay inversión | F7 |
+| `v_mezcla_ms` | 5 | 1–15 | Siempre hay inversión | Casi nunca hay inversión | F7 |
 | `c_agua_pct` / `c_veg_pct` | 20 / 15 | 0–50 | Aire saturado junto a cualquier charco | El agua no humedece el aire | F8 |
 | `abrigo_veg` | 0,6 | 0–0,9 | El bosque anula el viento | El bosque no abriga | F9 |
 | `umbral_helada_c` | 0 | −5–3 | Heladas que no lo son | Heladas que no se ven | Regla 14 |
@@ -501,6 +503,7 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
 - **Lluvia:** cae sobre todo el mapa a la vez, porque es regional (regla 2), y siempre es líquida, aunque haga frío.
 - **Helada:** los sitios con la marca Helada se ven con escarcha en las primeras horas del día, y se funde hacia el mediodía. Un sitio con las dos marcas muestra la escarcha por la mañana y la reverberación a mediodía.
   - La señal no depende solo del color: brillo y textura blanquecina sobre el suelo y las plantas.
+  - El agua visible nunca muestra hielo, aunque su sitio tenga la marca Helada (§9: no hay congelación del agua).
   - Así se lee el momento de referencia: el llano blanco y la ladera arbolada verde.
 - **Calor:** en los sitios con la marca Calor, reverberación del aire en las horas centrales, sobre todo encima del suelo desnudo.
 - **Viento:** se lee en la vegetación, que se mueve con el viento local, y en el polvo que se levanta del suelo desnudo y seco. Ese polvo es solo presentación: el polvo como condición de salud (D32) llegará más adelante (regla 20). La dirección se lee igual en todo el mapa.
@@ -542,7 +545,7 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
   - flujos propios de clima (tipo de año, tormentas, temperatura y viento) derivados de la semilla, de forma que el tipo del año n dependa solo de la semilla y de n, y las tormentas solo de la semilla, el año y la estación (reglas 3, 4 y 18);
   - normal y Weibull reproducibles entre equipos (log, raíz, trigonometría) (F4, F5).
 - **Cantidades discretas:** la suma exacta de las tormentas de una estación (F2).
-- **Resolución del microclima:** por celda del terreno o en una rejilla más gruesa; cálculo de las medias en `radio_microclima_m`, `radio_relieve_m` y `radio_valle_m` (con el reflejo impar del borde), y cuándo se recalcula F6 tras una terraformación.
+- **Resolución del microclima:** por celda del terreno o en una rejilla más gruesa; cálculo de las medias en `radio_microclima_m`, `radio_relieve_m` y `radio_valle_m` (con el reflejo impar del borde), y cómo se recalcula F6 tras una terraformación para que la foto siguiente ya la refleje.
 - **Coste de la foto diaria:** todo el mapa en la fase 5 de un solo paso, el que cierra el día. A 50x es un pico de coste que puede no caber en el tope de pasos por fotograma (`partida/tiempo`, regla 11). Hay que decidir si se reparte o se precalcula, sin cambiar el resultado.
 - **Guardado:** qué estado de clima se guarda (cota de referencia, tipo de año, tormentas de la estación, anomalía, flujos) y si la foto del microclima se guarda o se recalcula al cargar con el mismo resultado.
 - **Publicación a la vista y render:** lluvia en todo el mapa, escarcha, reverberación, viento en la vegetación y el polvo. Presupuesto con el technical-artist.
