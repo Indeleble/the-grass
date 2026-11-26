@@ -20,5 +20,5 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [energia/](energia/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [progresion/](progresion/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [partida/](partida/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 3 |
-| [interfaz/](interfaz/README.md) | 6 subsistemas · 2 aprobado · 10 borrador | | 3 |
+| [interfaz/](interfaz/README.md) | 6 subsistemas · 2 aprobado · 10 borrador | | 1 |
 <!-- indice:fin -->

@@ -7,7 +7,7 @@ La luz del día y de la noche, el sol que se ve y sus sombras, el filtro contra 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [especificacion.md](especificacion.md) | borrador | 2026-11-26 | 1 |
+| [especificacion.md](especificacion.md) | borrador | 2026-11-26 | 0 |
 | [pruebas.md](pruebas.md) | borrador | 2026-11-26 | 0 |
 | [revisiones.md](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->
