@@ -64,3 +64,22 @@ Huellas (git hash-object, tras las correcciones):
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+
+## Decisiones del usuario aplicadas — 2026-11-26 (tras la segunda revisión)
+Sesión aplicar-rev2, sin ventana. El usuario eligió la opción recomendada en las catorce decisiones, con los desempates del creative-director. No cambia ningún número de criterio que cita hidrología ni ningún valor que comparte con ella. El estado no cambia.
+- **1(a) CA-38:** rango válido (0–1, suma ≤ 1) separado del rango seguro de la tabla en `prob_anio_seco` y `prob_anio_humedo` (F1, Parámetros). CA-38 queda como está; CA-53 prueba un valor fuera del seguro y dentro del válido.
+- **2(a) CA-50:** validación de la tormenta mínima en el peor año (F2, Parámetros); CA-50 reescrito para probar el rechazo.
+- **3(a) Día cubierto:** se ven nubes y lluvia, sin luz directa ni sombras y sin bajar la luz total, también con la luz fija (Requisitos visuales, caso del día de tormenta, Dependientes, Referencias cruzadas). Aplicado a la vez en `interfaz/ciclo-de-luz` (su regla 14). CA-41 lo captura.
+- **4(a) Clase de proceso:** la muestra por día de juego como cuarta clase de la regla 4 de `partida/tiempo` (regla 6). La propagación a tiempo, aprobada, queda para modo admin.
+- **5(a) Variación física de ± 10 °C** (`variacion_microclima_max_c`, nuevo): escrita en la regla 11 y en F7, con las cuatro sumas validadas; la altitud no cuenta dentro. CA-53.
+- **6(a) Frío radiativo:** el término de `b_desnudo_c` × (1 − tormenta) (regla 11, F7, casos límite). CA-25 y CA-57.
+- **7(a) Referencia de F7:** se mantiene; riesgo para el spike R-04 (Pendiente de arquitectura).
+- **8(a) Solana:** sobre el relieve suavizado en `radio_ladera_m` (nuevo, 30 m provisional) y validación `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` (regla 11, F6, Parámetros). CA-53 y CA-56.
+- **9(a) Interpolación** de `a_sol_c`, la humedad y la dirección dominante como F3 (reglas 7, 8 y 11; F3, F5, F7). CA-20 y CA-54. La dirección entre estaciones opuestas queda como pregunta 6.
+- **10(a) Loma:** el valle solo cuenta con tpi_loc ≤ 0 (regla 11, F6, casos límite). CA-55.
+- **11(a) Tormentas poco torrenciales:** riesgo para el spike R-04 (Pendiente de arquitectura).
+- **12(a) Consulta:** la mínima y Helada desde `hora_consulta_minima` (06:45 provisional), la máxima y Calor desde `hora_consulta_maxima` (12:00 provisional); antes, «—» (Requisitos de interfaz, Parámetros, casos límite). CA-67.
+- **13 Interfaz y nombres:** sin capa de microclima en el MVP; sin relámpagos, solo trueno, con la opción «reducir movimiento»; Helada y Calor son «condiciones»; «templado» pasa a «sin helada ni calor»; `viento_polvo_ms` en `data/`, que fija el art-director. CA-22, CA-29, CA-40 a CA-43 y CA-68.
+- **14 Otros contratos:** clima pone a 0 la cobertura de un sitio con agua visible al leerla; agua visible es Con agua o Inundado de hidrología; núcleo equivalente y rejilla gruesa para `radio_valle_m` con tolerancia declarada en el ADR. CA-58.
+- **Huecos de cobertura del qa-tester:** z_ref (CA-61), anomalía igual en la mínima y la máxima (CA-59), ET0 independiente (CA-60), radio interior (CA-62), cultivos por fase (CA-63), viento 0 (CA-64), exposición mínima (CA-65) y límite del bucle del bosque (CA-66). CA-24 cambia su caso de rechazo para que solo rompa la amplitud.
+- **Pregunta nueva 6:** cómo se interpola la dirección dominante entre estaciones con direcciones opuestas (180°, como en la propuesta). No se decide aquí.
