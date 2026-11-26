@@ -343,3 +343,6 @@ Huellas (git hash-object):
 ## Decisión y aprobación del usuario — 2026-11-26 (tras generacion-v3)
 - **Paredes de una rambla estrecha y honda** (recomendación de generacion-v3): opción (a). Se deja así: es física, y el remate las convierte en roca. Se reabre si las capturas muestran ramblas de roca.
 - **Aprobación:** con la revisión generacion-v3 en «lista para aprobar», el usuario aprueba la especificación (estado: aprobado). Siguen abiertos sin bloquear: la forma de la curva del inicio (ADR del spike R-01), el escalón de las terrazas entre meandros (medir con SimCli), la madera de arranque frente a la economía y el volumen de los afloramientos (aplazado a `produccion/recoleccion`). Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambios en modo admin — 2026-11-26 (sin vados)
+Decisión del usuario (2026-11-26, revisión de diseño de `interfaz/avisos`, propagada en modo admin): el vado deja de existir. Las orillas llanas son para los accesos a una pasarela o a un camino que cruza el cauce; el mapa estático del agua no condiciona dónde va una pasarela (reglas 2, 4 y 7, Interacción y Dependencias). Sin cambios en la generación.

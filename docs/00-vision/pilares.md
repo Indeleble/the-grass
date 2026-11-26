@@ -202,7 +202,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **Cumple.**
 - Un campo mal regado amarillea antes de que salte un aviso.
 - Una zona con ánimo bajo se ve en los colonos que la cruzan.
-- Una primavera, el río baja crecido y corta un vado sin aviso previo; el aviso llega cuando el vado ya está cortado.
+- Una primavera, el río baja crecido y corta el camino del llano sin aviso previo; el aviso llega cuando el camino ya está cortado.
 - Una ladera aterrazada se lee por sus escalones y sus muros, no por una marca que diga dónde hubo obra.
 
 **No cumple.**

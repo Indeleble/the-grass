@@ -61,7 +61,7 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 | TR-cam-002 | Invalidación de rutas: replanificar ya o en la siguiente planificación | [caminos, Pendiente](../10-sistemas/logistica/caminos/especificacion.md#pendiente-de-arquitectura-→-adr) | Rutas | activo |
 | TR-cam-003 | Contrato «no hay ruta»: componentes conexas y caché negativa | [caminos, Pendiente](../10-sistemas/logistica/caminos/especificacion.md#pendiente-de-arquitectura-→-adr) | Rutas | activo |
 | TR-cam-004 | Malla del camino: actualización localizada, uniones y LOD (R-06) | [caminos, Pendiente](../10-sistemas/logistica/caminos/especificacion.md#pendiente-de-arquitectura-→-adr) | Render | [PREGUNTA] |
-| TR-cam-005 | Dos superficies bajo un tablero y el cruce de vado y pasarela | [caminos, Pendiente](../10-sistemas/logistica/caminos/especificacion.md#pendiente-de-arquitectura-→-adr) | Rutas | activo |
+| TR-cam-005 | Dos superficies bajo un tablero y el cruce de una pasarela | [caminos, Pendiente](../10-sistemas/logistica/caminos/especificacion.md#pendiente-de-arquitectura-→-adr) | Rutas | activo |
 | TR-cam-006 | Prioridad entre reservas de existencias cuando varias obras piden lo mismo | [caminos, Pendiente](../10-sistemas/logistica/caminos/especificacion.md#pendiente-de-arquitectura-→-adr) | Economía | [PREGUNTA] |
 | TR-colonos-001 | Hasta unos cientos de colonos, cada uno simulado como individuo, con viabilidad técnica a decidir por ADR | [descripción §colonos, Escala (D2)](../00-vision/descripcion-del-juego.md) | Rendimiento | activo |
 | TR-mods-001 | Mods de datos, de recursos y de código; carga y versionado a través de `TheGrass.ModApi` | [descripción, Transversal técnico](../00-vision/descripcion-del-juego.md) | Mods | activo |

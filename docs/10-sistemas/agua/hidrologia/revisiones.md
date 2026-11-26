@@ -210,3 +210,4 @@ Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 - **Inundación** (`interfaz/avisos`, reglas 6 y 13): como mucho una vez por estación; crítica solo si cubre algo de la colonia (camino, obra, acopio o colono); una inundación ya avisada que pasa de cubrir solo terreno a cubrir algo de la colonia escala a crítica una sola vez por inundación y estación.
 - El criterio «el agua no es una entidad» ya está aplicado en `docs/00-vision/pilares.md` (cita actualizada); `logistica/caminos` figura como aprobada.
 - `pruebas.md`: nota de avisos ajustada; CA-18g nuevo (no se publica el tramo cortado para avisos).
+- Sin vados (decisión del usuario, 2026-11-26): F2 ya no nombra el vado entre lo que no aporta factor de infiltración.

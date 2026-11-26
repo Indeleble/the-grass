@@ -193,7 +193,7 @@ La fórmula I se define como:
 |----------|------|-------|--------|--------|-------------|
 | lámina | float | ≥ 0 | mm | calculado | Agua sobre el sitio al empezar el paso 2 de F0 (incluida la lluvia del día) |
 | k_capa | float | 1–1000 | mm/día | calculado | Capacidad de infiltración de la capa activa: `espesor_capa_m / Σ(e_i / k_infiltracion_mm_dia[sustrato_i])` sobre sus estratos (el más impermeable manda) |
-| factor_infiltracion_camino | float | 0–1 | — | data/ (de caminos) | El que da caminos para el sitio (`logistica/caminos`, regla 10): el del camino construido; si no hay, el del sendero; si no, 1. Un vado, una pasarela y un tramo en obra no aportan factor propio (cuenta el del sendero o 1). 0 es un camino impermeable |
+| factor_infiltracion_camino | float | 0–1 | — | data/ (de caminos) | El que da caminos para el sitio (`logistica/caminos`, regla 10): el del camino construido; si no hay, el del sendero; si no, 1. Una pasarela y un tramo en obra no aportan factor propio (cuenta el del sendero o 1). 0 es un camino impermeable |
 | mejora_veg | float | 0–1 | — | data/ | Cuánto aumenta la infiltración la vegetación (de vegetación; provisional) |
 | cobertura | float | 0–1 | — | calculado | Cobertura vegetal del sitio (de vegetación) |
 | W, W_max | float | ≥ 0 | mm | calculado | F3 |

@@ -381,3 +381,4 @@ Sesión principal en modo admin. Aplica `production/informes/cambios-de-diseno/p
 - Preguntas abiertas: entrada 9 (reglas que no son física), cerrada. D2 (excavar bajo agua somera) sigue sin decisión.
 - `pruebas.md`: reescritos CA-48, CA-86b, CA-65g, CA-87a y CA-87b; ajustados CA-35, CA-41, CA-72 y CA-78; nuevos CA-94a a CA-94h (CA-94f con el acopio vacío transitable y el acopio fuera de un camino; CA-94h, cierre sobre un acopio).
 Pendiente fuera de este documento: `data/` y el registro TR, si existen: añadir `horas_demoler_muro_m2`. Caminos (decisión del 2026-11-26) pide reflejar que la causa de una isla creada por un acopio es la obra que lo coloca o lo llena.
+- Sin vados (decisión del usuario, 2026-11-26): la regla 11 («Sin marcas en el terreno») y la regla 14 ya no nombran el vado.

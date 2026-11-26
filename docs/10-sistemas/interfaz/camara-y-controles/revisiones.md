@@ -160,3 +160,6 @@ Sesión principal en modo admin. Sin /design-review; el estado no cambia. Regla 
 - **Terreno:** Ctrl+clic selecciona también un muro terminado, cuya ficha ofrece «demoler muro».
 - `pruebas.md`: CA-49 (F5 Vado; V no actúa en Trazar) y CA-29b ajustados; nuevos CA-27h (Supr y Ctrl+Mayús+Z sobre planos en cola), CA-27i (Ctrl+Tab y guarda) y CA-27j (estado pedido).
 Pendiente fuera de este documento: la tabla completa de la asignación en `data/`, cuando exista.
+
+## Cambios en modo admin — 2026-11-26 (sin vados)
+Decisión del usuario (2026-11-26): el vado deja de existir. Se retiran la subherramienta Vado (F5) y su fila de la regla 19 que la entrada anterior había añadido; V en Editar cambia el tipo entre camino y pasarela; el resumen ya no habla del agua de un vado. `pruebas.md`: CA-49 y CA-29b sin Vado.
