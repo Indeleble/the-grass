@@ -2,7 +2,7 @@
 titulo: Mapa de sistemas
 sistema: transversal
 estado: borrador
-fecha: 2026-11-21
+fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -17,7 +17,7 @@ relacionados:
 - 48 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario).
 - Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 8.
 - Prioridad: MVP 29, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
-- Especificaciones escritas: el bloque fundacional completo, `mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos` (borrador, 2026-11-21), y `partida/tiempo` (borrador, 2026-11-24, a partir del prototipo de D18).
+- Especificaciones escritas: aprobadas, el bloque fundacional completo (`mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos`), `partida/tiempo`, `interfaz/herramientas-de-trazado` (base) e `interfaz/camara-y-controles`; en borrador, `interfaz/avisos`, `interfaz/ciclo-de-luz`, `produccion/recursos-y-materiales`, `mundo/clima` y `colonos/atributos-y-habilidades` (estado al 2026-11-26; el detalle, en la tabla).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
 
@@ -38,14 +38,14 @@ Estado de la especificación leído de las cabeceras.
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
 | 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
-| 2 | produccion/recursos-y-materiales | Base | MVP | sin especificación | — |
+| 2 | produccion/recursos-y-materiales | Base | MVP | borrador (2026-11-26) | tiempo (débil) |
 | 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8) |
-| 4 | mundo/clima | Núcleo | MVP | sin especificación | tiempo |
+| 4 | mundo/clima | Núcleo | MVP | borrador (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación por contrato provisional (ciclos 2 y 3) |
 | 6 | mundo/suelo | Núcleo | MVP | sin especificación | hidrología, clima, recursos |
 | 7 | ecologia/vegetacion | Núcleo | MVP | sin especificación | suelo, hidrología, clima |
 | 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
-| 9 | colonos/atributos-y-habilidades | Núcleo | MVP | sin especificación | tiempo |
+| 9 | colonos/atributos-y-habilidades | Núcleo | MVP | borrador (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
 | 10 | colonos/necesidades | Núcleo | MVP | sin especificación | tiempo, recursos |
 | 11 | colonos/trabajo | Núcleo | MVP | sin especificación | zonas, atributos, necesidades |
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | sin especificación | atributos, necesidades, tiempo |
@@ -66,9 +66,9 @@ Estado de la especificación leído de las cabeceras.
 | 27 | ecologia/estado-ecologico | Funcionalidad | Vertical slice | sin especificación | suelo, vegetación, fauna, clima, hidrología |
 | 28 | colonos/nutricion | Funcionalidad | Vertical slice | sin especificación | recursos |
 | 29 | produccion/cocina | Funcionalidad | Vertical slice | sin especificación | procesos, nutrición |
-| 30 | colonos/salud | Funcionalidad | Vertical slice | sin especificación | necesidades, nutrición, edificios, clima (humo y polvo), procesos (residuos) |
+| 30 | colonos/salud | Funcionalidad | Vertical slice | sin especificación | necesidades, nutrición, edificios, clima (humo y polvo), procesos (residuos), atributos (Salud efectiva) |
 | 31 | colonos/animo | Funcionalidad | Vertical slice | sin especificación | necesidades, edificios, estado ecológico |
-| 32 | produccion/herramientas | Funcionalidad | Vertical slice | sin especificación | recursos, procesos, trabajo |
+| 32 | produccion/herramientas | Funcionalidad | Vertical slice | sin especificación | recursos, procesos, trabajo, atributos (Destreza) |
 | 33 | progresion/investigacion | Funcionalidad | Vertical slice | sin especificación | trabajo, atributos, edificios |
 | 34 | progresion/tecnologias | Funcionalidad | Vertical slice | sin especificación | investigación, recursos |
 | 35 | progresion/ruinas | Funcionalidad | Vertical slice | sin especificación | generación, recolección, investigación |
@@ -80,7 +80,7 @@ Estado de la especificación leído de las cabeceras.
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación |
 | 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios |
 | 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista) |
-| 44 | interfaz/avisos | Presentación | MVP (críticos) | sin especificación | salud, hidrología, ciclo de vida y otros |
+| 44 | interfaz/avisos | Presentación | MVP (críticos) | borrador (2026-11-26) | salud, hidrología, ciclo de vida y otros |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
@@ -120,14 +120,17 @@ Acoplamientos confirmados por el usuario (2026-11-21): generación y agua compar
 
 1. **Generación ↔ hidrología** (R-01, R-04). Los ríos y lagos generados son el estado inicial del agua. Se diseñan juntos y se fija qué entrega el generador a la hidrología.
 2. **Hidrología ↔ suelo** (R-05). El agua da infiltración al suelo y la humedad del suelo frena la escorrentía. No se diseñan a la vez (usuario, 2026-11-21): hidrología define la humedad del suelo como parámetro del contrato "infiltración y humedad", y suelo, que se diseña después, la lee. Lo que el suelo aporte de vuelta (por ejemplo, la permeabilidad) entra en el contrato como parámetro con valor fijo en `data/` hasta que suelo exista.
-3. **Vegetación ↔ suelo ↔ microclima.** La vegetación publica cobertura y materia orgánica; suelo y clima solo la leen.
+3. **Vegetación ↔ suelo ↔ microclima.** La vegetación publica cobertura y materia orgánica; suelo y clima solo la leen. El microclima (`mundo/clima`, borrador 2026-11-26) lee la cobertura que vegetación cerró en la fase 3 del día y publica su foto en la fase 5; vegetación la lee en los pasos siguientes. No hay ciclo dentro del paso.
 4. **Salud ↔ ciclo de vida.** Ciclo de vida es dueño de la edad y de la muerte; salud le entrega un riesgo de muerte.
 5. **Ánimo ↔ trabajo.** Ánimo publica un modificador de eficiencia; trabajo lo lee sin definir sus reglas.
 6. **Tecnologías ↔ casi todo.** Cada subsistema declara qué contenido requiere qué tecnología (por ID de texto); `tecnologias` se diseña al final del grupo de progresión.
 7. **Bloque fundacional ↔ obras, clima y tiempo.** Para que el bloque se valide primero (decisión del usuario, 2026-11-21):
    - Terraformación y caminos definen qué cambia en el terreno y piden la ejecución a `construccion/obras` mediante un contrato. Hasta que obras exista, el cambio se aplica directamente en un modo de validación.
-   - Hidrología recibe lluvia y evaporación por estación mediante un contrato con clima y tiempo, con valores fijos en `data/` para validar.
+   - Hidrología recibe lluvia y evaporación por estación mediante un contrato con clima y tiempo, con valores fijos en `data/` para validar. Desde el 2026-11-26 clima tiene especificación (borrador): el clima regional es fijo en `data/` y no depende del valle, así que el bloque se sigue validando con él tal cual (tipo de año, tormentas y ET0 de clima).
 8. **Generación ↔ vegetación.** Generación coloca la vegetación inicial usando la viabilidad de cada especie, que es de vegetación; vegetación lee el terreno generado. Contrato provisional (usuario, 2026-11-21): una lista en `data/` de especies de arranque y dispersas, con condiciones simples de sustrato y distancia al cauce, hasta que vegetación tenga especificación.
+9. **Hidrología ↔ clima (microclima)** (2026-11-26). Hidrología lee de clima el tipo de año, la tormenta del día y la ET0; el microclima de clima lee la lámina y la humedad del suelo que hidrología cerró en la fase 3. Se rompe por el orden del paso (`partida/tiempo`, regla 12): clima cambia en la fase 5 con lo cerrado en la fase 3, e hidrología lo lee en los pasos siguientes. El clima regional no depende del valle.
+10. **Atributos ↔ ciclo de vida** (2026-11-26). Ciclo de vida es dueño de la edad, el nacimiento y la muerte; atributos, de los valores (innatos, ganancia y declive) y de la Salud efectiva que ciclo de vida lee para el riesgo de muerte. Contrato provisional en `colonos/atributos-y-habilidades` hasta que ciclo de vida tenga especificación.
+11. **Atributos ↔ trabajo** (2026-11-26). Trabajo es dueño de las horas y los puestos, y entrega a atributos las horas por puesto y día; atributos es dueño de los valores y la habilidad base, que trabajo lee para la eficiencia. Contrato provisional en `colonos/atributos-y-habilidades` hasta que trabajo tenga especificación.
 
 ## Cuellos de botella y riesgos
 

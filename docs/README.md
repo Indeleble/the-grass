@@ -1,14 +1,14 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-26. No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-26 (última pasada: modo admin, tras integrar recursos-ds, clima-ds y atributos-ds). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 28 |
+| borrador | 34 |
 | en-revision | 0 |
 | aprobado | 9 |
-| Preguntas abiertas | 38 |
+| Preguntas abiertas | 41 |
 
 Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -28,7 +28,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [aprobado](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 4 |
 | | terraformacion | [aprobado](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
 | | suelo | pendiente | pendiente | — | — | 0 |
-| | clima | pendiente | pendiente | — | — | 0 |
+| | clima | [borrador](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 (5 suposiciones provisionales) |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
@@ -36,7 +36,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | vegetacion | pendiente | pendiente | — | — | 0 |
 | | fauna | pendiente | pendiente | — | — | 0 |
 | | reforestacion | pendiente | pendiente | — | — | 0 |
-| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | pendiente | pendiente | — | — | 0 |
+| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [borrador](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 3 |
 | | ciclo-de-vida | pendiente | pendiente | — | — | 1 |
 | | necesidades | pendiente | pendiente | — | — | 0 |
 | | trabajo | pendiente | pendiente | — | — | 0 |
@@ -44,7 +44,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 | | nutricion | pendiente | pendiente | — | — | 0 |
 | | animo | pendiente | pendiente | — | — | 0 |
 | | ocio | pendiente | pendiente | — | — | 0 |
-| [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | pendiente | pendiente | — | — | 0 |
+| [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | [borrador](10-sistemas/produccion/recursos-y-materiales/especificacion.md) | [borrador](10-sistemas/produccion/recursos-y-materiales/pruebas.md) | — | — | 0 |
 | | zonas | pendiente | pendiente | — | — | 0 |
 | | procesos-y-subproductos | pendiente | pendiente | — | — | 0 |
 | | recoleccion | pendiente | pendiente | — | — | 0 |
@@ -95,7 +95,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 13. **Revisiones de `partida/tiempo`** (2026-11-24: cuatro, todas NEEDS REVISION, tamaño L; registro en `revisiones.md`). La cuarta, en sesión independiente y degradada a lean por el límite de uso, dejó 2 bloqueos (sol a 50x y órdenes en cola); se corrigieron en esa misma sesión con decisiones del usuario, así que necesita otro `/design-review` en una sesión nueva. Propagada a `agua/hidrologia` e `interfaz/herramientas-de-trazado` (informes en `production/informes/cambios-de-diseno/`). Quedan 5 preguntas abiertas en hidrología y el cambio de Espacio en `interfaz/camara-y-controles` (aprobada), que se aplica en modo admin.
 14. **Séptima revisión de `partida/tiempo`** (2026-11-25, sesión independiente, NEEDS REVISION, tamaño M, 3 bloqueos). Se corrigió en la misma sesión con decisiones del usuario, así que necesita una octava `/design-review` en una sesión nueva. El sol y la luz pasaron a `interfaz/ciclo-de-luz` (subsistema nuevo, n.º 48 del mapa, borrador pendiente de `/design-system`). Propagada a hidrología, caminos y herramientas de trazado (informe `impacto-2026-11-25-partida-tiempo-revision-7.md`). En `interfaz/camara-y-controles` (aprobada) queda pendiente de aplicar en modo admin: Ctrl+Tab, la guarda con Intro, y Supr y Ctrl+Mayús+Z sobre un plano en cola.
 6. **Criterio de recuento** (usuario, 2026-11-24): se cuentan las preguntas abiertas únicas de la lista "Preguntas abiertas" de cada documento. No cuentan las leyendas de marcas (`pilares.md`, la descripción y la síntesis), las menciones en el texto, en `revisiones.md` o en `pruebas.md`, ni las preguntas cerradas. Recuento del 2026-11-25: descripción 0, mapa 3, hidrología 5, tiempo 3 (las 3 aplazadas; la 4, contraste de noche, pasó a ciclo de luz), ciclo de luz 8, caminos 3 (2 aplazadas), herramientas 1 (aplazada) y ciclo de vida 1 (en su README); total 24. La del árbol del difunto está a la vez en el mapa y en ciclo de vida.
-7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas… borrador, 2026-11-21") es texto de estado anterior: solo se informa.
+7. **Mapa de sistemas**: corregida el 2026-11-23 la columna "Estado" de cámara y controles, que pasa a aprobado (con aprobación del usuario, 2026-11-23). Su línea 20 ("especificaciones escritas") se puso al día en modo admin el 2026-11-26, con las filas 2, 4, 9 y 44.
 8. **README de herramientas de trazado**: su texto manual habla de "una herramienta común"; la especificación define dos (caminos y terreno). Es texto manual: solo se informa.
 9. **Revisiones** (2026-11-23, sesión del bloque fundacional). Las cinco dieron NEEDS REVISION y se revisaron en la misma sesión con decisiones del usuario, así que todas necesitan un `/design-review` independiente en una sesión nueva:
    - Generación del mapa (primera, D1–D8) e hidrología (primera, H-D1–H-D8).
@@ -106,7 +106,7 @@ Cuenta los documentos con cabecera YAML. Los 14 borradores de entrada de `00-vis
 11. **Pendientes de otros documentos**:
    - Cerrados hoy: los de `mundo/generacion-del-mapa` (estratos, mapa estático del agua, ramblas, orillas, pendiente natural) y `agua/hidrologia` (nivel de crecida, "≥", estrato superficial, cita a caminos).
    - `construccion/edificios` (sin especificación): rechazar edificios en la huella de un encargo de terraformación sin terminar.
-   - `produccion/recursos-y-materiales` (sin especificación): existencias de madera y piedra; unidad de la madera y si la leña de las plantas es madera (generación, caminos y terraformación lo esperan).
+15. **README reclamados sin regenerar** (2026-11-26): los bloques de índice de `mundo/clima/`, `produccion/recursos-y-materiales/` y `colonos/atributos-y-habilidades/` siguen en «pendiente» aunque ya tienen especificación y pruebas en borrador, porque sus carpetas están reclamadas por las sesiones `clima-rev`, `recursos-rev` y `atributos-rev`. Se regeneran al integrar esas sesiones.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

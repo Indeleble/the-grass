@@ -2,7 +2,7 @@
 titulo: Trazabilidad de los borradores de visión
 sistema: sistemas
 estado: borrador
-fecha: 2026-11-21
+fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/borradores/
@@ -26,7 +26,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | Borrador | Sección | Destino | Estado | Nota |
 |---|---|---|---|---|
 | agriculture.md | ## Concepto Central | agricultura/cultivos, agricultura/ganaderia | pendiente | |
-| agriculture.md | ## Ciclo Agrícola Estacional | agricultura/cultivos, mundo/clima | pendiente | |
+| agriculture.md | ## Ciclo Agrícola Estacional | agricultura/cultivos, mundo/clima | pendiente | clima: incluido (temperatura, lluvia, heladas y sequía: reglas 3, 4, 6, 11 y 14; F2, F3 y F7, 2026-11-26); calendario, crecimiento, plagas, hongos y rangos, aplazados a agricultura/cultivos |
 | agriculture.md | ### Efectos de cada estación en los cultivos | agricultura/cultivos | pendiente | |
 | agriculture.md | ## Agricultura | agricultura/cultivos | pendiente | |
 | agriculture.md | ### Ciclo de Cultivo | agricultura/cultivos | pendiente | |
@@ -39,40 +39,40 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | agriculture.md | ### Animales Disponibles | agricultura/ganaderia | pendiente | polinización de la abeja: radio lo fija ecologia/fauna (D26); sin fauna hostil (D29) |
 | agriculture.md | ### Mecánicas de Manejo del Ganado | agricultura/ganaderia | pendiente | |
 | agriculture.md | ### Ganadería Regenerativa | agricultura/ganaderia, mundo/suelo | pendiente | |
-| agriculture.md | ### Productos Animales y Cadenas de Procesado | agricultura/ganaderia, produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6: los productos van al catálogo |
+| agriculture.md | ### Productos Animales y Cadenas de Procesado | agricultura/ganaderia, produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6: los productos van al catálogo; recursos-y-materiales: incluido (inventario sin definir; los definirá el subsistema que lo produzca, 2026-11-26) |
 | agriculture.md | ## Integración Agricultura–Ganadería: El Ciclo Cerrado | agricultura/cultivos, agricultura/ganaderia | pendiente | |
 | agriculture.md | ## Zonas Agrícolas: Estructura Típica | agricultura/cultivos, produccion/zonas | pendiente | |
 | agriculture.md | ### Huerto / Bancales (early–mid game) | agricultura/cultivos | pendiente | |
 | agriculture.md | ### Granja Mixta (mid–late game) | agricultura/ganaderia | pendiente | |
 | agriculture.md | ## Colono Especializado: El Agricultor / Ganadero | colonos/trabajo | pendiente | M-1: solo la habilidad base de la categoría (D9); la especialización se aplaza |
-| colonist-attributes.md | ## Concepto Central | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ## Atributos | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Atributos físicos | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Atributos mentales | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Atributos sociales | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ## Escala y Valores | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Rangos orientativos | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ## Desarrollo de Atributos | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Reglas de desarrollo | colonos/atributos-y-habilidades | pendiente | M-1: el crecimiento con la práctica y el efecto de la edad son núcleo (D9); el desarrollo durante la infancia se aplaza (ver «Sistema de Educación») |
-| colonist-attributes.md | ### Herencia | colonos/atributos-y-habilidades | pendiente | núcleo (D9) |
+| colonist-attributes.md | ## Concepto Central | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ## Atributos | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Atributos físicos | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Atributos mentales | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Atributos sociales | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ## Escala y Valores | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Rangos orientativos | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ## Desarrollo de Atributos | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Reglas de desarrollo | colonos/atributos-y-habilidades | incluido | M-1: el crecimiento con la práctica y el efecto de la edad son núcleo (D9); el desarrollo durante la infancia se aplaza (ver «Sistema de Educación»); atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Herencia | colonos/atributos-y-habilidades | incluido | núcleo (D9); atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ## Atributos y Puestos de Trabajo | colonos/trabajo | pendiente | |
 | colonist-attributes.md | ### Efecto en la eficiencia | colonos/trabajo | pendiente | C13 |
 | colonist-attributes.md | ## Afinidad y Satisfacción Laboral | aplazado (D9) | aplazado | afinidades |
-| colonist-attributes.md | ## Visibilidad para el Jugador | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Visibilidad para el Jugador | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26): panel de zona solo informativo; afinidad aplazada |
 | colonist-attributes.md | ## Techo Genético | aplazado (D9) | aplazado | |
 | colonist-attributes.md | ## Rasgos | aplazado (D9) | aplazado | |
 | colonist-attributes.md | ### Rasgos innatos (al nacer) | aplazado (D9) | aplazado | |
 | colonist-attributes.md | ### Rasgos adquiridos (por experiencia) | aplazado (D9) | aplazado | |
-| colonist-attributes.md | ## Vista de Colonos | colonos/atributos-y-habilidades | pendiente | sección de interfaz de la especificación |
-| colonist-attributes.md | ### Vista de lista (funcional) | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Vista de tarjetas (visual) | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ## Vista de Colonos | colonos/atributos-y-habilidades | incluido | sección de interfaz de la especificación; atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Vista de lista (funcional) | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Vista de tarjetas (visual) | colonos/atributos-y-habilidades | aplazado | aplazada al vertical slice (decisión del usuario, 2026-11-26) |
 | colonist-attributes.md | ## Ciclo de Vida | colonos/ciclo-de-vida | pendiente | |
-| colonist-attributes.md | ## Sistema de Habilidades | colonos/atributos-y-habilidades | pendiente | solo la habilidad base (D9) |
-| colonist-attributes.md | ### Estructura: Habilidad Base + Especialización | colonos/atributos-y-habilidades | pendiente | M-1: la habilidad base por categoría es núcleo; las especializaciones y sus umbrales de acceso se aplazan (D9) |
+| colonist-attributes.md | ## Sistema de Habilidades | colonos/atributos-y-habilidades | incluido | solo la habilidad base (D9); atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Estructura: Habilidad Base + Especialización | colonos/atributos-y-habilidades | incluido | M-1: la habilidad base por categoría es núcleo; las especializaciones y sus umbrales de acceso se aplazan (D9); atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ### Fórmulas de Eficiencia | colonos/trabajo | pendiente | C13; M-1: solo la fórmula sin especialización es núcleo |
-| colonist-attributes.md | ### Curva de Aprendizaje por Edad | colonos/atributos-y-habilidades | pendiente | M-1: la curva aplica a la habilidad base (núcleo); los ejemplos de especialización se aplazan (D9) |
-| colonist-attributes.md | ### Escala de Habilidades | colonos/atributos-y-habilidades | pendiente | |
-| colonist-attributes.md | ### Decaimiento por Desuso | colonos/atributos-y-habilidades | pendiente | |
+| colonist-attributes.md | ### Curva de Aprendizaje por Edad | colonos/atributos-y-habilidades | incluido | M-1: la curva aplica a la habilidad base (núcleo); los ejemplos de especialización se aplazan (D9); atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Escala de Habilidades | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
+| colonist-attributes.md | ### Decaimiento por Desuso | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26): solo la habilidad base |
 | colonist-attributes.md | ## Sistema de Educación | aplazado (D9) | aplazado | educación completa |
 | colonist-attributes.md | ### Desarrollo de atributos durante la infancia: simulación por entorno | aplazado (D9) | aplazado | decisión del usuario, 2026-11-21 |
 | colonist-attributes.md | ### Zona de Educación | aplazado (D9) | aplazado | |
@@ -96,7 +96,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | colonist-mood.md | ## Decoración por el Jugador | colonos/animo | pendiente | |
 | colonist-mood.md | ## Visibilidad para el Jugador | colonos/animo | pendiente | |
 | colonist-mood.md | ### Iconos en el mundo | colonos/animo | pendiente | |
-| colonist-mood.md | ### Panel de colono (al hacer clic) | colonos/animo, colonos/atributos-y-habilidades | pendiente | |
+| colonist-mood.md | ### Panel de colono (al hacer clic) | colonos/animo, colonos/atributos-y-habilidades | pendiente | atributos y habilidades: incluido (2026-11-26); afinidad aplazada |
 | colonist-mood.md | ## Efecto del Ánimo en el Rendimiento | colonos/animo, colonos/trabajo | pendiente | |
 | colonist-mood.md | ### Lado negativo (Triste y Angustiado): lineal | colonos/animo | pendiente | |
 | colonist-mood.md | ### Lado positivo (Contento y Feliz): por umbral | colonos/animo | pendiente | |
@@ -118,7 +118,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | cooking.md | ### Recetas de Energía | produccion/cocina | pendiente | |
 | cooking.md | ### Recetas con Proteína | produccion/cocina | pendiente | |
 | cooking.md | ### Recetas Completas (todas las categorías) | produccion/cocina | pendiente | |
-| cooking.md | ### Conservas y Elaborados (sin receta de cocina activa) | produccion/cocina, produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6 |
+| cooking.md | ### Conservas y Elaborados (sin receta de cocina activa) | produccion/cocina, produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6; recursos-y-materiales: incluido (inventario sin definir; los definirá el subsistema que lo produzca, 2026-11-26) |
 | cooking.md | ## Fermentación | produccion/cocina | pendiente | |
 | cooking.md | ### Fermentación Láctica | produccion/cocina | pendiente | |
 | cooking.md | ### Fermentación Alcohólica | produccion/cocina | pendiente | |
@@ -152,7 +152,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | ecology.md | ### 2. Biodiversidad (0–100) | ecologia/fauna, ecologia/estado-ecologico | pendiente | |
 | ecology.md | ### 3. Humedad del Suelo (0–100) | mundo/suelo | pendiente | |
 | ecology.md | ### 4. Salud del Suelo (0–100) | mundo/suelo | pendiente | |
-| ecology.md | ### 5. Temperatura Local (−40 a +60 °C, relativo a la media regional) | mundo/clima | pendiente | microclima (D14) |
+| ecology.md | ### 5. Temperatura Local (−40 a +60 °C, relativo a la media regional) | mundo/clima | incluido | microclima (D14); mundo/clima: F7 (2026-11-26); calor de la industria aplazado (regla 20); cubiertas vegetales, a construccion/edificios y progresion/tecnologias; confort, a colonos/necesidades o colonos/animo; rango −40/+60 y calor por CO₂ local, descartados por el usuario (2026-11-26) |
 | ecology.md | ### Nota sobre simplificación del modelo | ecologia/estado-ecologico | pendiente | |
 | ecology.md | ## Estratos Vegetales y Sucesión Ecológica | ecologia/vegetacion | pendiente | |
 | ecology.md | ### Los Cinco Estratos | ecologia/vegetacion | pendiente | |
@@ -229,7 +229,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | logistics.md | ## Notas de Implementación Futura | descartado (descripción §9) | descartado | comercio fuera de alcance |
 | medicine.md | ## Concepto Central | colonos/salud | pendiente | |
 | medicine.md | ## Dos Conceptos de Salud | colonos/salud | pendiente | |
-| medicine.md | ### Atributo Salud (1–100) — capacidad innata | colonos/atributos-y-habilidades, colonos/salud | pendiente | |
+| medicine.md | ### Atributo Salud (1–100) — capacidad innata | colonos/atributos-y-habilidades, colonos/salud | pendiente | atributos: incluido en la parte de atributos (Salud efectiva, 2026-11-26) |
 | medicine.md | ### Estado de Salud Actual — condición día a día | colonos/salud | pendiente | |
 | medicine.md | ## Factores de Riesgo | colonos/salud | pendiente | |
 | medicine.md | ### Lo que aumenta el riesgo de enfermar | colonos/salud, construccion/edificios | pendiente | hacinamiento → vivienda. C-3: el «agua de fuente contaminada» no existe (D12, D13); queda la falta de acceso al agua. Residuos acumulados y humo o polvo locales sí (D32, D33) |
@@ -335,7 +335,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ### Reducir o consumir el agua | agua/hidrologia, agua/riego | pendiente | hidrología: incluido (regla 10, casos límite); queda pendiente para riego |
 | water.md | ## Fuentes de Agua | agua/hidrologia | incluido | Visión general: río (D37), lluvia y acuífero |
 | water.md | ### Manantiales (fuentes subterráneas) | agua/hidrologia | descartado | D37; su recarga y agotamiento pasan al acuífero (regla 8, F5) |
-| water.md | ### Lluvia | mundo/clima, agua/hidrologia | pendiente | la reforestación no cambia la lluvia (D14); hidrología: incluido (regla 3); queda pendiente para clima |
+| water.md | ### Lluvia | mundo/clima, agua/hidrologia | incluido | la reforestación no cambia la lluvia (D14); hidrología: incluido (regla 3); clima: incluido (regla 2 y tipo de año, 2026-11-26); lo modificable por reforestación, descartado (D14) |
 | water.md | ### Pozos | agua/obras-hidraulicas | pendiente | |
 | water.md | ## Cuerpos de Agua | agua/hidrologia | incluido | Regla 5, estados |
 | water.md | ### Ríos | agua/hidrologia | incluido | Desbordes (D12, regla 12); cauce cortado y lecho visible (estados, requisitos visuales) |
@@ -343,8 +343,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | incluido | generación: reglas 4 y 5 (el lecho es de grava y la arcilla va a los meandros); hidrología: reactivación sin regla especial (regla 5) |
 | water.md | ### Mar Seco | mundo/generacion-del-mapa | descartado | el usuario (2026-11-21): no es un rasgo de un antiguo río |
 | water.md | ## Agua → Humedad → Bioma → Vegetación | mundo/suelo, ecologia/vegetacion | pendiente | |
-| water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | pendiente | hidrología: incluido (reglas 3 a 9); "transpirar trae más lluvia" descartado (D14); queda pendiente para clima |
-| water.md | ### Balances Estacionales | agua/hidrologia, mundo/clima | pendiente | hidrología: incluido (F1 y parámetros por estación, con el río en lugar de los manantiales); queda pendiente para clima |
+| water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | incluido | hidrología: incluido (reglas 3 a 9); clima: incluido (lluvia, 2026-11-26); «menos viento en el suelo», cubierto por la sombra de hidrología; transpiración y lluvia descartadas (D14); manantiales descartados (D37) |
+| water.md | ### Balances Estacionales | agua/hidrologia, mundo/clima | incluido | hidrología: incluido (F1 y parámetros por estación, con el río en lugar de los manantiales); clima: incluido (`lluvia_mm_estacion`, `et0_mm_dia`, 2026-11-26) |
 | water.md | ## El Agua como Recurso de Consumo | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
 | water.md | ### Fuentes de agua potable | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
 | water.md | ### Gestión de la necesidad de agua | colonos/necesidades | pendiente | |
@@ -378,7 +378,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | incluido | Regla 1 (allanar); F3; el efecto sobre el agua en hidrología (regla 13) |
 | world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | terraformación: incluido (la zanja, regla 1); coste en herramientas aplazado a produccion/herramientas; bifurcaciones y compuertas pendientes para obras-hidraulicas; ribera, para vegetación |
 | world-generation.md | ### Construir terrazas en pendientes | mundo/terraformacion | incluido | Reglas 1, 9 y 10; Fantasía. Terraza como entidad: descartado por el usuario (2026-11-21); humedad y microclima por simulación |
-| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | pendiente | C-6; sin carbón mineral (D35); generación: incluido (reglas 3, 5 y 6) |
+| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | pendiente | C-6; sin carbón mineral (D35); generación: incluido (reglas 3, 5 y 6); recursos-y-materiales: incluido (piedra, madera, leña y tierra con su sustrato: grava, arena y arcilla son `tierra`, regla 12; resto en el inventario, 2026-11-26) |
 | world-generation.md | ### Canteras de piedra | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como afloramientos (reglas 3 y 6); cómo se agota, para recolección |
 | world-generation.md | ### Depósitos de arcilla | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como sustrato de los meandros (regla 5) |
 | world-generation.md | ### Depósitos metálicos | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | D21; generación: aplazado, fuera del MVP (regla 11) |
@@ -396,7 +396,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | zone-system.md | ### Ejemplo completo: Zona maderera | produccion/zonas | pendiente | |
 | zone-system.md | ## Flujos de Producción y Subproductos | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Principio | produccion/procesos-y-subproductos | pendiente | |
-| zone-system.md | ### Subproductos y su valor | produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6; residuos no recogidos se acumulan in situ (D33) |
+| zone-system.md | ### Subproductos y su valor | produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6; residuos no recogidos se acumulan in situ (D33); recursos-y-materiales: incluido (inventario sin definir; los definirá el subsistema que lo produzca, 2026-11-26); montón suelto de residuos (regla 9) |
 | zone-system.md | ### Captura de subproductos | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Ejemplo de red: del serrín al compost | produccion/procesos-y-subproductos, mundo/suelo | pendiente | |
 | zone-system.md | ## Escala Física de las Subzonas | produccion/zonas | pendiente | |
@@ -448,7 +448,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | ## 5.3. Identidad ambiental | contexto | contexto | |
 | lore.md | # 6. La regeneración ecológica | contexto | contexto | |
 | lore.md | ## 6.1. Principio fundamental | contexto | contexto | pilar 1 |
-| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo, agua/hidrologia, mundo/clima | pendiente | C-8; hidrología: incluido (procesos del agua); el resto, pendiente |
+| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo, agua/hidrologia, mundo/clima | pendiente | C-8; hidrología: incluido (procesos del agua); el resto, pendiente; clima: incluido (reglas 3 a 14, 2026-11-26) |
 | lore.md | ## 6.3. Sucesión ecológica | ecologia/vegetacion | pendiente | |
 | lore.md | ## 6.4. Relaciones ecológicas | ecologia/fauna, ecologia/vegetacion | pendiente | |
 | lore.md | ## 6.5. Intervención humana | ecologia/reforestacion | pendiente | M-3: «introducir microorganismos» solo como prácticas sin biotecnología (compost, estiércol, inóculo de suelo sano); nada de cultivos de laboratorio (D6) |
@@ -470,7 +470,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | # 12. Principios de diseño para los agentes de desarrollo | contexto | contexto | |
 | lore.md | ## 12.1. Reglas generales | contexto | contexto | pilares.md |
 | lore.md | ## 12.2. Sistemas prioritarios | contexto | contexto | orden para /map-systems |
-| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico, ecologia/vegetacion, ecologia/fauna, ecologia/reforestacion, agua/hidrologia, mundo/suelo, mundo/clima | pendiente | C-8: se aplican a toda la simulación ambiental (lore 12.2, prioridad 1); hidrología: cumplidos; el resto, pendiente |
+| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico, ecologia/vegetacion, ecologia/fauna, ecologia/reforestacion, agua/hidrologia, mundo/suelo, mundo/clima | pendiente | C-8: se aplican a toda la simulación ambiental (lore 12.2, prioridad 1); hidrología: cumplidos; el resto, pendiente; clima: cumplido (2026-11-26) |
 | lore.md | ## 12.4. Restricciones narrativas | contexto | contexto | |
 | lore.md | # 13. Resumen canónico | contexto | contexto | |
 | lore.md | # 14. Declaración final de diseño | contexto | contexto | |
