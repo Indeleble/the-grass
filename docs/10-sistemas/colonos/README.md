@@ -7,7 +7,7 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [atributos-y-habilidades/](atributos-y-habilidades/README.md) | 2 borrador | 2026-11-26 | 3 |
+| [atributos-y-habilidades/](atributos-y-habilidades/README.md) | 3 borrador | 2026-11-26 | 5 (1 a 3 aplazadas) |
 | [ciclo-de-vida/](ciclo-de-vida/README.md) | sin documentos | | 1 (en el README) |
 | [necesidades/](necesidades/README.md) | sin documentos | | 0 |
 | [trabajo/](trabajo/README.md) | sin documentos | | 0 |
@@ -15,4 +15,5 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 | [nutricion/](nutricion/README.md) | sin documentos | | 0 |
 | [animo/](animo/README.md) | sin documentos | | 0 |
 | [ocio/](ocio/README.md) | sin documentos | | 0 |
+| [transporte/](transporte/README.md) | sin documentos | | 1 (en el README) |
 <!-- indice:fin -->

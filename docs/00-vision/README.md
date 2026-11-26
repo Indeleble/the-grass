@@ -5,7 +5,7 @@ Qué es The Grass y por qué: la descripción del juego, los pilares de diseño 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Descripción del juego](descripcion-del-juego.md) | borrador (del usuario) | 2026-11-20 | 0 |
+| [Descripción del juego](descripcion-del-juego.md) | aprobado (del usuario) | 2026-11-20 | 0 |
 | [Pilares](pilares.md) | aprobado | 2026-11-26 | 0 |
 | [Lore](lore.md) | borrador | 2026-11-20 | 0 |
 | Glosario | pendiente | | |

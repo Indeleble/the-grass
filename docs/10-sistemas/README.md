@@ -9,16 +9,16 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 |---|---|---|---|
 | [Mapa de sistemas](mapa-de-sistemas.md) | borrador | 2026-11-26 | 3 |
 | [Trazabilidad de los borradores](trazabilidad-borradores.md) | borrador | 2026-11-26 | 0 |
-| [mundo/](mundo/README.md) | 4 subsistemas · 2 aprobado · 6 borrador | | 0 |
-| [agua/](agua/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 5 |
+| [mundo/](mundo/README.md) | 4 subsistemas · 2 aprobado · 7 borrador | | 4 |
+| [agua/](agua/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 4 |
 | [ecologia/](ecologia/README.md) | 4 subsistemas, sin especificaciones | | 0 |
-| [colonos/](colonos/README.md) | 8 subsistemas · 2 borrador | | 4 |
-| [produccion/](produccion/README.md) | 6 subsistemas · 2 borrador | | 0 |
+| [colonos/](colonos/README.md) | 9 subsistemas · 3 borrador | | 7 |
+| [produccion/](produccion/README.md) | 6 subsistemas · 3 borrador | | 0 |
 | [agricultura/](agricultura/README.md) | 2 subsistemas, sin especificaciones | | 0 |
-| [logistica/](logistica/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 2 |
+| [logistica/](logistica/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 3 |
 | [construccion/](construccion/README.md) | 2 subsistemas, sin especificaciones | | 0 |
 | [energia/](energia/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [progresion/](progresion/README.md) | 3 subsistemas, sin especificaciones | | 0 |
-| [partida/](partida/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 4 |
-| [interfaz/](interfaz/README.md) | 6 subsistemas · 2 aprobado · 9 borrador | | 1 |
+| [partida/](partida/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 3 |
+| [interfaz/](interfaz/README.md) | 6 subsistemas · 2 aprobado · 10 borrador | | 1 |
 <!-- indice:fin -->

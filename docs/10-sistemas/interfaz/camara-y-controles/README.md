@@ -9,5 +9,5 @@ Cómo se mueve el jugador por el mapa y cómo interactúa con él: cámara, sele
 |---|---|---|---|
 | [Especificación](especificacion.md) | aprobado | 2026-11-26 | 0 |
 | [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
-| [Revisiones](revisiones.md) | borrador | 2026-11-23 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->

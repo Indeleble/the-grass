@@ -9,5 +9,5 @@ Fuentes (el caudal mínimo del antiguo río que entra por el borde del mapa, D37
 |---|---|---|---|
 | [Especificación](especificacion.md) | aprobado | 2026-11-26 | 4 (spike R-04) |
 | [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
-| [Revisiones](revisiones.md) | borrador | 2026-11-23 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->

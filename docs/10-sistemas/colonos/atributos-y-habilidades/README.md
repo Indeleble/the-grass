@@ -7,6 +7,7 @@ Núcleo de la primera versión: atributos con herencia parcial de los padres que
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-26 | 5 (1 a 3 aplazadas) |
+| [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->

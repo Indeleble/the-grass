@@ -9,5 +9,5 @@ Calendario (día, estación, año), velocidades de simulación y pausa. La durac
 |---|---|---|---|
 | [Especificación](especificacion.md) | aprobado | 2026-11-26 | 3 (3 aplazadas) |
 | [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
-| [Revisiones](revisiones.md) | borrador | 2026-11-24 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->

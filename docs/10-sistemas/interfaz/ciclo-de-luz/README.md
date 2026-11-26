@@ -9,4 +9,5 @@ La luz del día y de la noche, el sol que se ve y sus sombras, el filtro contra 
 |---|---|---|---|
 | [especificacion.md](especificacion.md) | borrador | 2026-11-26 | 0 |
 | [pruebas.md](pruebas.md) | borrador | 2026-11-26 | 0 |
+| [revisiones.md](revisiones.md) | borrador | 2026-11-26 | 0 |
 <!-- indice:fin -->
