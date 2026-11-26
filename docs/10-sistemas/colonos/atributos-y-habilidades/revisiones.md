@@ -40,3 +40,43 @@ Huellas (git hash-object, versiones revisadas):
 ## Cambios de la sesión principal — 2026-11-26
 - [PREGUNTA 6]: cita a `interfaz/capas-de-informacion` como dueña del panel y de la lista de colonos (decisión del usuario).
 - [PREGUNTA 5] resuelta por el usuario: el desplazamiento de colonos es de un subsistema nuevo, `colonos/transporte`, que lee la Velocidad efectiva (requisito 7). Actualizados Interacción, Requisitos para otros sistemas, Dependencias y la respuesta visual.
+
+## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
+Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, ai-programmer, ux-designer; creative-director (síntesis)
+Bloqueos: 2 · Recomendaciones: 11 (con decisión) + ~35 correcciones de una sola lectura · Veredicto anterior resuelto: sí (los 9 bloqueos)
+Resumen: Segunda revisión independiente, en una sesión en paralelo sin ventana. Las reglas y las fórmulas F1–F8 se sostienen: todas las cifras de la especificación y de los CA se recalcularon y cuadran, salvo cuatro redondeos de ejemplos. Los dos bloqueos están en lo que ve el jugador: el desglose del panel no suma lo que se muestra, y el oficio previo de los colonos iniciales no se ve. Las correcciones con una sola lectura se aplicaron (abajo); lo que exige elegir queda para el usuario en la sesión principal. Las PREGUNTAS 1–3 siguen aplazadas y no bloquean.
+Hallazgos:
+- [BLOQUEO] Requisitos de interfaz (desglose): «siempre suma el valor que se muestra» es falso con su propio ejemplo (55 + 15 − 15 = 55, se muestra 54; el efecto real es 15,4) y con innato y ganancia con decimales. Falta fijar el redondeo de cada término. [ux, ai, systems, qa] → decisión pendiente.
+- [BLOQUEO] Colonos iniciales e interfaz: tienen habilidad de oficio previo (regla 13, F7) pero ningún último día de práctica; el panel solo muestra habilidades «practicadas alguna vez» y «Aún no ha trabajado» las ocultaría. Los doce paneles del primer minuto quedan sin definir (pilar 5). [ux, ai, systems; creative-director discrepa en la opción] → decisión pendiente.
+- [RECOMENDADO] Interfaz: unidad de «N días» (de juego o naturales) y si el día siguiente a la práctica cuenta como 0 o 1. [ux, systems, ai] → decisión.
+- [RECOMENDADO] Interfaz: «Practicando» solo mira el último día cerrado; un colono visto trabajando hoy puede leer «Sin practicar desde hace 1 día». [ux] → decisión.
+- [RECOMENDADO] Pendiente de arquitectura 3: la propuesta de «valor efectivo constante durante el día» contradice la regla 12 y F1 («al leer») y cambia el hash: es diseño, no arquitectura. [ai] → decisión.
+- [RECOMENDADO] Pendiente de arquitectura 4: el desuso en forma cerrada no ahorra nada que importe y trae dos versiones de F5. [ai, creative-director] → decisión (retirarlo).
+- [RECOMENDADO] Requisito 2 a trabajo: «umbral o tiempo mínimo» con «o» permite cambiar por mejoras mínimas; «una vez al día» deja vacía la plaza de un maestro que muere. [ai] → decisión.
+- [RECOMENDADO] Requisito 1 a trabajo: sin cifras comprobables. [ai] → decisión (usar el ejemplo de F1).
+- [RECOMENDADO] Regla 13: «categorías del MVP» no funciona con mods; y no se dice cómo se reparten los oficios previos (cuántos y cuáles). [ai, creative-director] → decisión.
+- [RECOMENDADO] Fantasía «una hija hereda de su madre»: depende de ver a los padres, también fallecidos. [ux; creative-director discrepa del dueño] → decisión.
+- [RECOMENDADO] Bucle «el maestro conserva el puesto y mejora más»: no está nombrado; su freno es de trabajo y de la PREGUNTA 4. [systems] → decisión.
+- [RECOMENDADO] PREGUNTA 3: faltan subcasos (quién escribe los innatos del recién nacido dentro de la fase 3; horas de quien muere antes del cierre; cuándo se ponen a cero las horas y orden con la asignación). [ai] → anotarlos sin decidir, en la sesión principal con el resto.
+- [RECOMENDADO] Interfaz: el requisito 5 mezcla el dato (trabajo) con dónde se muestra; requisitos 6 y 7 sin umbral; CA-36 prueba un panel de zona sin dueño nombrado; CA-35 sin colonos de prueba fijos. [ux] → se cierran con las decisiones de interfaz.
+- [MENOR] Caso 7: «orden estable de ID» es detalle de implementación. [ai] Sin tocar.
+Correcciones aplicadas en esta revisión (una sola lectura, sin cambio de diseño; commit 07e0dad):
+- Regla 10: «un día natural sin práctica» → cada día de juego sin práctica resta la tasa por cada día natural que suma (como ya calcula F5).
+- Estados de la habilidad: «En desuso» y «En el suelo» definidos con `suelo_desuso`, sin círculo (lo que ya hace F5).
+- Interacción y Dependencias: el guardado lista también la edad al morir y las listas de atributos y categorías (como en «Qué depende de él»); el panel y la lista son de `interfaz/capas-de-informacion` (decisión del usuario ya tomada); 📌 de interfaz reescrito, ya no contradice la PREGUNTA 6.
+- F2: el innato 10 llega a 46,5 (no 46). F3: el peor caso de la validación es 77,8 con c → 1 (unos 70 con tasa 6 y el tramo de 16 a 30). F4: Δ máximo «con 15 días por estación»; columna «real» = «con jornada completa todos los días»; fila D (de 30 a 60: 76,7 y 81,3), que cita la regla 9; C pierde unos 0,2 (no 0,3); primer año unos 8,3 (no 8,7). F5 y F6: máximo 9,13125. F6: quitado «en el que la jornada cabe entera» (falso con inicio a las 10:00).
+- F7: `factor_inteligencia` con el innato de Inteligencia, por la misma razón que ya da para el atributo de referencia.
+- Casos 8 («con el valor propuesto, nunca es 0»), 17 («por ejemplo, 12 h frente a 8 h») y 19 (la clave incluye el ID del colono).
+- Desglose: «tope» → «mínimo» (el clamp solo actúa por abajo); también con el foco del teclado.
+- Pendiente de arquitectura 1: funciones de las normales y cifra de resolución (≤ 1e-7; `float` de 32 bits no basta).
+- pruebas.md: convención del arnés y de las dependencias; CA-02 reformulado; CA-07 sin «estado» guardado; CA-13 con 10.000 individuos (con 1.000 fallaba con una semilla de cada cuatro); CA-23 y CA-39 con cifras; CA-31 por parámetro; CA-48 con arnés; CA-50 con el clamp por abajo; CA-51 con tolerancia; CA-54 ± 0,3; nuevos CA-57 (F2 y F4 con declive), CA-58 (Fallecido a su edad), CA-59 (caso 19 con Fallecido), CA-60 (F7 con dos oficios y con ninguno), CA-61 (fronteras aceptadas), CA-62 (clamp de F8) y CA-63 (vista de lista).
+Huellas (git hash-object, versiones revisadas, antes de las correcciones):
+- docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: b5116e052b3d3100f03ad471f3e41d8190296dad
+- docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 4997c5207c8a79175905a0eddb910659fb691de2
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- docs/10-sistemas/partida/tiempo/especificacion.md: e6010dc8060d3635a2945af981c94d0704425e78
+- .claude/skills/design-review/SKILL.md: 382fbdd32c3ec748ff1610eff3ab71d7ba528b29
+Huellas tras las correcciones:
+- docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md: 82540471eb7a9c7c22f323195a20a64a9ff1ae6f
+- docs/10-sistemas/colonos/atributos-y-habilidades/pruebas.md: 01e8e4d3eba0000518bdeb19c97bcf90cad2e4bf
