@@ -408,3 +408,8 @@ Sesión principal en modo admin, con la decisión del usuario del 2026-11-26 sob
 - Preguntas abiertas: la 13 queda cerrada.
 - pruebas.md: CA-55c define H_a y H_c como esos dos parámetros leídos de `data/`; CA-55d cita `hora_muestra_maxima`.
 - Para fuera de esta carpeta: `mundo/clima` debe recoger los dos parámetros en su tabla y en `data/`.
+
+## Cierre de pendientes — 2026-11-26
+Sesión principal en modo admin, sin ventana, con la aprobación explícita del usuario. Sin /design-review; el estado no cambia.
+- Regla 16, sección de clima: «viento local» pasa a «viento a ras de suelo», como dice `mundo/clima` (regla 13 y Requisitos de interfaz). El viento a la altura de un rotor no se enseña en el MVP; si se enseña con molinos lo decide `energia/mecanica` (Alpha).
+- Sin tocar: la fila de `mundo/clima` en Dependencias sigue diciendo «viento local»; queda como propuesta de redacción para otra tanda de admin.
