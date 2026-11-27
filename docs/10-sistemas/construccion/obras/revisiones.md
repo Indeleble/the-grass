@@ -39,6 +39,15 @@ Resumen: la especificación está completa (10/10 obligatorias, más Requisitos 
 2. **Cuándo un tramo pasa a En ejecución**: (a) al primer colono en el sitio (obras); (b) al asignarle colonos (terraformación). **Recomendada: (a)**, coherente con «Empezado» y con «sin colonos»; propagar a terraformación (Estados, fila Pendiente → En ejecución) en modo admin.
 3. **Propagaciones pendientes** (no cambian su sentido): enlace a obras en `produccion/recursos-y-materiales` (Dependencias), `interfaz/herramientas-de-trazado` (Referencias cruzadas) y `produccion/zonas` (Interacción). **Recomendada: aplicarlas** en la próxima pasada de la principal.
 
+## Decisiones del usuario (2026-11-27)
+El usuario eligió la recomendación en las tres decisiones. Aplicado por la sesión `aplicar-zon-obr`:
+1. **Marca «sin colonos» por encargo (OB1):** solo cuando ningún tramo ejecutable tiene colonos; los tramos que esperan turno no llevan marca y la ficha da el detalle. Especificación: Estados (nota), caso límite 1 y 2, Requisitos visuales, pregunta 12. Pruebas: CA-36 y CA-49 reescritos, CA-54 nuevo.
+2. **En ejecución al llegar el primer colono al sitio (OB2):** cuadro de estados (Pendiente → En ejecución y En ejecución → Pendiente), pregunta 13. Pruebas: CA-55 nuevo.
+3. **Propagaciones:** el enlace a obras en recursos, herramientas y zonas; la de zonas ya está aplicada. Quedan para la principal (documentos aprobados): recursos (Dependencias), herramientas (Referencias cruzadas) y terraformación (Estados, fila Pendiente → En ejecución: «llega el primer colono al sitio»).
+4. **Pruebas ampliadas:** CA-31 con la pausa de la preparación con agua; CA-20 con la apertura (los cortes no cuentan tras ella).
+
+Estado: borrador.
+
 Huellas (git hash-object, tras las correcciones):
 - docs/10-sistemas/construccion/obras/especificacion.md: d9f0ceee1afbf03e69effe440de24f12968e85d2
 - docs/10-sistemas/construccion/obras/pruebas.md: a1371c95c3d053c4f5e92218cf81b99ee1c5be77

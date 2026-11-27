@@ -70,6 +70,23 @@ Observación (no se reabre, decisión 7 del usuario): en una zona etiquetada «v
 ### Síntesis (revisión)
 Buen documento: delimita bien qué es de zonas y qué deja a cada sistema, respeta los pilares 2 y 3 y el principio transversal, y no tiene `[PREGUNTA]` abiertas. Los cuatro bloqueos son huecos de una regla cada uno, no problemas de diseño; con D1 a D4 resueltos y los criterios reescritos (D11), la segunda revisión puede ser ligera y aprobar.
 
+## Decisiones del usuario (2026-11-27)
+El usuario eligió la recomendación en las doce decisiones. Aplicado por la sesión `aplicar-zon-obr` (estado: borrador):
+- **D1** orden fijo ancla → capacidad → plazas → detenido; «Sin plazas» = `plazas_zona = 0`: regla 7, F2. Pruebas: CA-17 con valor esperado, CA-40.
+- **D2** el ancla cuenta terminada (edificio) o desde que se delimita (subzona) y se compara por tipo: regla 7, F2. CA-38, CA-41.
+- **D3** edificio sobre subzona se rechaza nombrándola: reglas 3 y 6, casos límite. CA-42.
+- **D4** contigüidad de 4 vecinos: regla 1 y casos límite. CA-43 y CA-08. **Para la principal:** `logistica/almacenamiento` (aprobada, regla 1) debe decir lo mismo por `/propagate-design-change`.
+- **D5** superficie interior = planta a ras de suelo en celdas enteras: regla 6, F1.
+- **D6** subzona En retirada: sin capacidades desde que empieza, cuenta para local/general hasta desaparecer: reglas 7 y 9, casos límite. CA-41, CA-44.
+- **D7** reducir a 0 celdas se rechaza: regla 4. CA-45.
+- **D8** superficie mínima solo al delimitar: regla 3. CA-46.
+- **D9** aviso del validador si el edificio mínimo es menor que `m2_por_plaza`: Parámetros, casos límite. CA-47.
+- **D10** local/general y plazas se calculan al leer, sin guardar: reglas 9 y 11. CA-48; «publicar» queda como notificación (lo concreta el ADR).
+- **D11** `pruebas.md`: reescritos CA-19, CA-21, CA-22, CA-26, CA-28, CA-29, CA-30, CA-31 y CA-35 (tabla de 4 pasos); la regla de flujo pasa a CI-01 y lo de «confirmar» a CI-07; casos nuevos de F2: CA-36 (dos pilas), CA-37 (edificio no de trabajo con capacidad), CA-38 (edificio en obra), CA-39 (proceso sin requisitos).
+- **D12** «plaza de trabajo» en zonas; `colonos/trabajo` unificará con los puestos de obras: regla 8.
+
+Con esto quedan resueltos los 4 bloqueos y las 8 recomendaciones; la segunda revisión puede ser ligera.
+
 ### Huellas (git hash-object, tras las correcciones de esta revisión)
 - docs/10-sistemas/produccion/zonas/especificacion.md: cfc56bd384f38894d89b7919bc6543ea5dd0471a
 - docs/10-sistemas/produccion/zonas/pruebas.md: 39dc2d78cb3d3fa3041ef97382aa152a3617face
