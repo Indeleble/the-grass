@@ -97,7 +97,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 13. **Agua.** La fuente es una celda con agua visible de `agua/hidrologia` (estado Con agua o Inundado): el colono acude a su orilla y bebe. El litro que bebe es una extracción de hidrología sobre esa celda (hidrología, regla 12): nunca más de la que hay. Cada día el colono devuelve el agua que ha bebido con un aporte a la celda de su hogar, con este mismo sistema, porque el saldo de hidrología es por sistema (regla 12 de hidrología, W11). El agua que se bebe y vuelve no se pierde (pilar 3). Los pozos y el agua acarreada llegan con `agua/obras-hidraulicas` (decisión del usuario, 2026-11-27); la calidad del agua, con `colonos/salud`.
 14. **Comida.** La necesidad es genérica: cualquier recurso con la etiqueta `alimento` la cubre; en el MVP solo existe `comida` (regla 27). La fuente es un almacenamiento con existencias libres de comida. El colono reserva la ración (F2), va al almacenamiento y la consume allí. No hay cocina ni mesa en el MVP (`produccion/cocina`, Vertical slice). La variedad de la dieta (qué comida da qué nutrientes) es de `colonos/nutricion`: este sistema solo cubre el hambre.
 15. **Calor mínimo** (decisión del usuario, 2026-11-26).
-    - El frío del día es la diferencia entre `temp_confort_c` y la temperatura mínima local del día en el sitio del hogar del colono (reglas 10 y 16 de `mundo/clima`, F7). Sin frío, el calor no baja (F4).
+    - El frío del día es la diferencia entre `temp_confort_c` y la temperatura mínima local del día en el sitio del hogar del colono (reglas 10 y 11 de `mundo/clima`, F7). Sin frío, el calor no baja (F4).
     - El nivel de calor baja con el frío del día y por el hogar (el doble de leña sin refugio, F4).
     - Para recuperarlo, el colono acude a un almacenamiento con leña libre, la reserva y la quema allí (F2). Quemar es un solo comando: sale la leña, consumida por una necesidad, y entra la ceniza (F5).
     - La **ceniza** nace como montón en la celda libre más cercana al punto donde se quema (`produccion/recursos-y-materiales`, regla 9): no cuenta en las existencias y se acumula a la vista. En el MVP no tiene sumidero (el suelo la aprovechará con la tasa de `produccion/procesos-y-subproductos`: `mundo/suelo`, regla 8).
@@ -125,7 +125,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 23. **Consumo y conservación.** Cada litro, kilo o metro cúbico que sale es un comando con su tipo (consumido por una necesidad) y su sistema emisor, y la ceniza entra como producida por un proceso que consume leña (`produccion/recursos-y-materiales`, regla 6). Nada aparece ni desaparece sin un comando (pilar 3).
 
 **F. Avisos y mundo**
-24. **Avisos** (`interfaz/avisos`, regla 7): este sistema propone dos tipos, de estado y no de predicción (decisión del usuario, 2026-11-27; propuesta a `interfaz/avisos`):
+24. **Avisos** (`interfaz/avisos`, regla 7): este sistema propone dos tipos, de estado y no de predicción (decisión del usuario, 2026-11-27; ya en el catálogo de `interfaz/avisos`, regla 6):
     - `colono_en_carencia`: crítico. Hay colonos En carencia o Agotados de una necesidad con nivel; su señal en el mundo es un icono con texto sobre cada colono afectado. Con él hay pausa automática (`partida/tiempo`, regla 9).
     - `sin_existencias`: informativo. Hay colonos con la necesidad Urgente y no hay existencias libres del recurso (comida o leña), o no hay agua visible alcanzable. No pausa.
 
@@ -186,7 +186,7 @@ Este sistema es dueño de los niveles, del horario, de la jornada, de las plazas
 | Sistema | Entra a necesidades | Sale de necesidades | Dueño |
 |---|---|---|---|
 | partida/tiempo | Hora del día, paso, cambio de día (fase 3), franjas de ritmo | El horario (para que las franjas coincidan, regla 6) | Tiempo (el reloj); necesidades (el horario) |
-| produccion/recursos-y-materiales | Existencias de `comida` y `leña` libres; reservas | Comandos de reservar y consumir (comida, leña); entrada de ceniza; los IDs `comida` y `ceniza` | Recursos (conservación); necesidades (cuánto se consume) |
+| produccion/recursos-y-materiales | Existencias de `comida` y `lena` libres; reservas | Comandos de reservar y consumir (comida, leña); entrada de ceniza; los IDs `comida` y `ceniza` | Recursos (conservación); necesidades (cuánto se consume) |
 | mundo/clima | Temperatura mínima local del día en el sitio del hogar | — | Clima (el dato); necesidades (el umbral de confort y el consumo) |
 | agua/hidrologia | Agua visible por celda (para elegir fuente) | Comando de extracción al beber; aporte diario del agua bebida | Hidrología (el agua); necesidades (cuánto beben) |
 | logistica/almacenamiento | Almacenamientos con comida y leña libres; dónde están | Reservas y consumos (a través de recursos); dónde se pide que haya leña y comida | Almacenamiento (el hueco y los límites); necesidades (quién consume) |
@@ -223,17 +223,17 @@ Provisionales: cada sistema los confirma al especificarse.
 **A `partida/inicio-y-fin`**
 8. Da el campamento de la colonia (un punto) y las existencias iniciales de comida y leña. Comida suficiente para `dias_comida_inicial` días de la colonia entera (decisión del usuario, 2026-11-27).
 
-**A `logistica/almacenamiento` (documento aprobado: propuesta)**
+**A `logistica/almacenamiento` (aplicado en el documento aprobado, 2026-11-27)**
 9. La comida debe poder guardarse en el MVP: `pila_exterior` admite `comida` (decisión del usuario, 2026-11-27). La ceniza no se guarda: queda en montón.
 10. La leña y la comida se reservan solo en almacenamientos no marcados como no disponibles; un almacenamiento en retirada sigue siendo fuente.
 
-**A `produccion/recursos-y-materiales` (documento aprobado: propuesta)**
+**A `produccion/recursos-y-materiales` (aplicado en el documento aprobado, regla 12, 2026-11-27)**
 11. Añadir `comida` y `ceniza` al catálogo del MVP (regla 26) y la ceniza a la tabla de fuentes y sumideros; quemar leña es un comando que consume y produce a la vez.
 
-**A `mundo/generacion-del-mapa` (documento aprobado: propuesta)**
-12. `lena_arranque_min_m3` provisional 3: con los valores propuestos, el primer invierno de 12 colonos pide 3,0 m³ con todos alojados y 4,5 m³ al raso (F4, calibración). Decisión del usuario, 2026-11-27: 5 (la principal aplica el cambio en generación del mapa, en modo admin).
+**A `mundo/generacion-del-mapa` (aplicado en el documento aprobado, 2026-11-27)**
+12. `lena_arranque_min_m3` provisional 3: con los valores propuestos, el primer invierno de 12 colonos pide 3,0 m³ con todos alojados y 4,5 m³ al raso (F4, calibración). Decisión del usuario, 2026-11-27: 5 (ya en generación del mapa, Parámetros).
 
-**A `interfaz/avisos` (documento aprobado: propuesta)** — añadir a su catálogo (reglas 6 y 7):
+**A `interfaz/avisos` (aplicado en el documento aprobado, 2026-11-27)** — en su catálogo (reglas 6 y 7):
 
 | ID | Emisor y regla | Clase | Gravedad | Identidad | Causa · lo que señala | Punto de vista | Señal en el mundo |
 |---|---|---|---|---|---|---|---|
@@ -327,7 +327,7 @@ donde `Tmin_hogar` es la mínima local del día en el sitio del hogar del colono
 
 **Rango de salida:** 0 con Tmin_hogar ≥ `temp_confort_c`. Con −5 °C y al raso: 0,6 × 15 × 1,5 = 13,5 puntos/h.
 **Ejemplo:** Tmin 3 °C con plaza: 0,6 × 7 = 4,2 puntos/h = 100,8 al día, que son 0,0168 m³ de leña por colono y día (100,8 / 6.000).
-**Calibración (primer invierno, 15 días, Tmin constante en 3 °C):** 12 colonos con plaza: 12 × 15 × 0,0168 = **3,024 m³**; al raso (× 1,5): **4,536 m³**. La ceniza es el 2 % (F5): 0,060 m³ y 0,091 m³. Con la media de la mínima de invierno de `mundo/clima` (3 °C), las anomalías y las hondonadas frías suben la cifra; por eso `lena_arranque_min_m3` = 5 (decisión del usuario, 2026-11-27).
+**Calibración (primer invierno, 15 días, Tmin constante en 3 °C):** 12 colonos con plaza: 12 × 15 × 0,0168 = **3,024 m³**; al raso (× 1,5): **4,536 m³**. La ceniza es el 2 % (F5): 0,060 m³ y 0,091 m³. Con la mínima del centro del invierno de `mundo/clima` (3 °C; clima, F3), las anomalías y las hondonadas frías suben la cifra; por eso `lena_arranque_min_m3` = 5 (decisión del usuario, 2026-11-27).
 
 ### F5. Ceniza
 La fórmula `ceniza` se define, por quema, como:
@@ -338,7 +338,7 @@ La fórmula `ceniza` se define, por quema, como:
 |---|---|---|---|---|---|
 | `ceniza_m3_por_m3_lena` | real | 0,001–0,1 | — | data/ | Propuesta: 0,02 |
 
-**Rango de salida:** ≥ 0; una quema de 0,0168 m³ deja 0,000336 m³. Es una cantidad exacta (recursos, regla 3; → ADR).
+**Rango de salida:** ≥ 0; la leña de un día de 3 °C con plaza (0,0168 m³, en varias quemas) deja 0,000336 m³; una quema de 0,015 m³, 0,0003 m³. Es una cantidad exacta (recursos, regla 3; → ADR).
 
 ### F6. Consumo del día (calibración y consulta de ayer)
 `consumo_dia = desgaste_dia / pts_por_unidad`, con el desgaste del día de F1 y F4. Con los valores propuestos, un adulto consume **3 l** de agua (4 × 24 / 32) y **1,5 kg** de comida (2 × 24 / 32) al día, y un niño la mitad. El consumo ya hecho de ayer, por recurso, es el dato de interfaz (Requisitos de interfaz); el consumo futuro no se calcula ni se muestra (regla 20).
@@ -353,8 +353,8 @@ La fórmula `ceniza` se define, por quema, como:
 7. **Si un colono muere:** sus niveles se congelan, su plaza se libera, y sus reservas pendientes se cancelan (recursos, regla 8).
 8. **Si un colono nace:** sus niveles empiezan en `nivel_inicial` (100), y nace con la plaza de sus padres si ciclo de vida publica la familia; si no, sin plaza.
 9. **Si el colono es un niño:** consume `factor_consumo_nino` de agua y comida (F1); no trabaja, lo decide ciclo de vida. Su frío y su descanso son los de un adulto.
-10. **Si un colono tiene el calor Agotado y no hay leña:** acumula horas de agotamiento y muere al pasar `horas_agotado_letal` (regla 19). Con 3 °C y plaza, el calor pasa de 100 a 0 en unas 24 h y la muerte llega a las 96 h, unos 4 días; sin plaza, a las 88 h. Es la consecuencia de que la leña se acabe con frío.
-11. **Si el frío del día baja a −10 °C:** el desgaste (F4) sube a 12 puntos/h con plaza y el colono se queda a 0 en unas 8 h si no se sirve; sirve más de una vez al día porque el nivel baja del umbral de servicio y luego del de urgencia (reglas 10 y 11). Sale de la fórmula, sin regla especial.
+10. **Si un colono tiene el calor Agotado y no hay leña:** acumula horas de agotamiento y muere al pasar `horas_agotado_letal` (regla 19). Con 3 °C y plaza, el calor pasa de 100 a 0 en 23,8 h y la muerte llega hacia las 96 h, unos 4 días; sin plaza, el calor llega a 0 en 15,9 h y la muerte hacia las 88 h. Es la consecuencia de que la leña se acabe con frío.
+11. **Si la mínima del día baja a −10 °C (frío 20):** el desgaste (F4) sube a 12 puntos/h con plaza y el colono se queda a 0 en unas 8 h si no se sirve; sirve más de una vez al día porque el nivel baja del umbral de servicio y luego del de urgencia (reglas 10 y 11). Sale de la fórmula, sin regla especial.
 12. **Si no hay frío (Tmin ≥ `temp_confort_c`):** el desgaste del calor es 0, el colono no quema leña y no deja ceniza. La leña no es entonces un coste de vivir, solo de calentarse.
 13. **Si la franja de servicio es demasiado corta para el camino:** el colono no llega a tiempo; no hay penalización aparte: sigue yendo y atiende la necesidad al llegar o en la siguiente franja.
 14. **Si el horario deja menos de 8 h de sueño o el descanso no se sostiene con plaza:** la validación rechaza los datos (Parámetros).
@@ -373,10 +373,10 @@ La fórmula `ceniza` se define, por quema, como:
 | Subsistema | Tipo | Interfaz | Estado |
 |---|---|---|---|
 | partida/tiempo | Fuerte | Hora, paso, fases 1 a 3, franjas de ritmo | Aprobada; nos lista (horario, regla 6) |
-| produccion/recursos-y-materiales | Fuerte | Reservas y consumos de comida y leña; entrada de ceniza | Aprobada; nos lista (leña, ceniza); no lista comida |
+| produccion/recursos-y-materiales | Fuerte | Reservas y consumos de comida y leña; entrada de ceniza | Aprobada; nos lista (leña, comida y ceniza, regla 12) |
 | mundo/clima | Fuerte | Mínima local del día en el sitio del hogar | Aprobada; nos lista |
 | agua/hidrologia | Fuerte | Agua visible por celda; extracción y aporte | Aprobada; nos lista (W11) |
-| logistica/almacenamiento | Fuerte | Almacenamientos con comida y leña libres | Aprobada; nos lista (leña); no lista comida |
+| logistica/almacenamiento | Fuerte | Almacenamientos con comida y leña libres | Aprobada; nos lista (leña; `comida` admitida en `pila_exterior`, regla 2) |
 | colonos/ciclo-de-vida | Fuerte | Edad, nacimiento, muerte, familia | Sin especificación. Contrato provisional (muerte por privación y edad adulta: decisiones del usuario, 2026-11-27) |
 | colonos/trabajo | Fuerte | Franjas de trabajo, disponibilidad, rendimiento | Sin especificación. Contrato provisional |
 | colonos/transporte | Fuerte | Coste de camino, intención de ir, llegada | Sin especificación. Contrato provisional (decisión del usuario, 2026-11-27) |
@@ -395,11 +395,11 @@ La fórmula `ceniza` se define, por quema, como:
 | colonos/ocio | Fuerte | El hueco libre | Sin especificación (el mapa sí lo lista) |
 | colonos/nutricion | Fuerte | La necesidad de comida (qué cubre) y el consumo | Sin especificación; el mapa lo lista con recursos |
 | produccion/cocina | Débil | La comida y la franja de servicio | Sin especificación |
-| interfaz/avisos | Fuerte | Los dos tipos de aviso | Aprobada: hay que añadirlos |
+| interfaz/avisos | Fuerte | Los dos tipos de aviso | Aprobada: los tiene en su catálogo (regla 6) |
 | interfaz/capas-de-informacion | Fuerte | Panel del colono, resumen | Sin especificación |
 | partida/guardado | Fuerte | Niveles, horas de agotamiento, plazas | Sin especificación |
 
-El mapa de sistemas no lista a recursos como dependencia de necesidades ni a hidrología, almacenamiento, edificios, ciclo de vida, trabajo y transporte, y lista a tiempo, recursos y clima. Propuesta para la principal: completar la fila 10 (Informe).
+El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabla (tiempo, recursos, avisos, generación, atributos, clima, hidrología, almacenamiento, edificios, ciclo de vida, trabajo y transporte).
 
 ## Parámetros (van a data/)
 **Validación al arrancar.** Un valor fuera de rango se rechaza, sin recortarlo, con un mensaje que nombra el parámetro y la franja. Además:
@@ -499,17 +499,17 @@ Todo es consulta; el jugador no tiene acciones en este sistema. Textos de claves
 ## Preguntas abiertas
 Todas resueltas por el usuario el 2026-11-27 (la recomendación).
 
-1. **Resuelta (usuario, 2026-11-27): cómo se acorta la jornada** (D31; es también la pregunta 1 de `partida/tiempo`: la principal aplica el otro lado en modo admin). El MVP trae la jornada fija (8 h, regla 7). Cuando llegue D31, se recorta siempre por el final de una franja de trabajo (nunca por el principio) y tiempo acepta el ritmo de esa hora libre (peso 0,6, su caso 9); el disparador se decide con ánimo y ocio.
+1. **Resuelta (usuario, 2026-11-27): cómo se acorta la jornada** (D31; es también la pregunta 1 de `partida/tiempo`, ya aplicada allí, caso 9). El MVP trae la jornada fija (8 h, regla 7). Cuando llegue D31, se recorta siempre por el final de una franja de trabajo (nunca por el principio) y tiempo acepta el ritmo de esa hora libre (peso 0,6, su caso 9); el disparador se decide con ánimo y ocio.
 2. **Resuelta (usuario, 2026-11-27): dónde duermen al empezar.** `partida/inicio-y-fin` da un campamento (un punto del valle) y los doce duermen al raso con `factor_descanso_al_raso` = 0,6 (el séptimo anochecer llegan a carencia: CA-18).
 3. **Resuelta (usuario, 2026-11-27): asignación de plazas de vivienda.** Estable: nadie con plaza la pierde; cada plaza nueva va al colono sin plaza de menor identificador, con las familias juntas si ciclo de vida publica quién es familia de quién. Una vivienda por colono; hasta entonces, por identificador.
-4. **Resuelta (usuario, 2026-11-27): dónde se guarda la comida en el MVP.** `pila_exterior` admite `comida` (sin tope por defecto); no se crea un tipo nuevo ahora. Es un cambio a `logistica/almacenamiento` (aprobada): lo aplica la principal.
+4. **Resuelta (usuario, 2026-11-27): dónde se guarda la comida en el MVP.** `pila_exterior` admite `comida` (sin tope por defecto); no se crea un tipo nuevo ahora. Es un cambio a `logistica/almacenamiento` (aprobada), ya aplicado (su regla 2).
 5. **Resuelta (usuario, 2026-11-27): quién define `comida` y `ceniza`.** Esta especificación, como mínimos (regla 26); `colonos/nutricion` añade alimentos con la etiqueta `alimento`. La ceniza no se guarda en el MVP (queda en montón).
 6. **Resuelta (usuario, 2026-11-27): muerte por privación.** Este sistema emite el comando de muerte al superar `horas_agotado_letal` (determinista, sin azar); cuando ciclo de vida tenga su riesgo, el umbral se convierte en un riesgo ponderado sin cambiar las horas.
 7. **Resuelta (usuario, 2026-11-27): fuente de agua en el MVP.** El agua visible del valle (Con agua o Inundado), sin calidad; pozos y agua acarreada con `agua/obras-hidraulicas`; calidad con `colonos/salud`; el colono devuelve el agua con un aporte diario a su hogar (W11).
 8. **Resuelta (usuario, 2026-11-27): qué temperatura mide el frío.** La mínima local del día en el sitio del hogar (una lectura por colono y día, F4).
-9. **Resuelta (usuario, 2026-11-27): `lena_arranque_min_m3` de generación.** Subirlo de 3 a 5. Es un cambio de `mundo/generacion-del-mapa` (aprobada): lo aplica la principal en modo admin.
+9. **Resuelta (usuario, 2026-11-27): `lena_arranque_min_m3` de generación.** Subirlo de 3 a 5. Es un cambio de `mundo/generacion-del-mapa` (aprobada), ya aplicado (Parámetros).
 10. **Resuelta (usuario, 2026-11-27): niños y edad adulta.** `edad_adulta_anios` = 14 y `factor_consumo_nino` = 0,5, provisionales hasta que ciclo de vida los confirme.
-11. **Resuelta (usuario, 2026-11-27): avisos de la regla 24.** Adoptar `colono_en_carencia` (crítico, icono con texto) y `sin_existencias` (informativo), como propuesta a `interfaz/avisos` (aprobada). Sin aviso de falta de refugio.
+11. **Resuelta (usuario, 2026-11-27): avisos de la regla 24.** Adoptar `colono_en_carencia` (crítico, icono con texto) y `sin_existencias` (informativo), ya añadidos al catálogo de `interfaz/avisos` (aprobada). Sin aviso de falta de refugio.
 12. **Resuelta (usuario, 2026-11-27): quién mueve al colono hacia la fuente.** Este sistema emite la intención (destino y motivo); `colonos/transporte` la ejecuta; trabajo cede al colono mientras dure. Contrato provisional.
 13. **Resuelta (usuario, 2026-11-27): existencias iniciales.** `partida/inicio-y-fin` da comida para `dias_comida_inicial` = 30 días de la colonia (540 kg con 12 colonos) y la leña de arranque de generación; el soak lo calibra.
 14. **Resuelta (usuario, 2026-11-27): trabajo extra y descanso.** Nada en el MVP: el descanso baja igual trabajando que no (F1); si el trabajo duro hubiera de cansar más, entra con `colonos/animo`.
