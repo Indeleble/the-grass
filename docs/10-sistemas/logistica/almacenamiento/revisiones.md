@@ -42,3 +42,16 @@ Propagaciones que haría falta pedir a la sesión principal (documentos aprobado
 - `logistica/caminos`, regla 8 y trazado: solo si se elige 2b; obra de camino que pisa un almacenamiento si se elige 4a.
 
 Huellas: no se calcularon (la redacción se hizo sin shell); las tomará la primera /design-review.
+
+## Decisiones del usuario aplicadas — 2026-11-27
+Sesión: aplicar-sve (rama `sesion/aplicar-sve`) · Estado de la especificación: borrador (sin cambio).
+Resumen: el usuario eligió la opción recomendada en las siete preguntas. Ninguna cambia una regla ya escrita (la redacción las tenía como propuesta); se quitan las marcas de pregunta y propuesta en el texto, y las preguntas pasan a «Resuelta (usuario, 2026-11-27)», con su número, porque otros documentos las citan.
+- 1: residuo vegetal con límite por defecto 0 en `pila_exterior`.
+- 2: el almacenamiento no corta el paso, ni vacío ni lleno; no se toca `logistica/caminos` por esto.
+- 3: lo que dejan las plantas retiradas y los montones de la huella va al más cercano entre la celda libre y un almacenamiento con hueco; empate, el almacenamiento.
+- 4: una obra que pisa un almacenamiento es construible, con tramo de vaciado.
+- 5: prioridad por defecto, local baja y general normal.
+- 6: preparar un almacenamiento es una obra por m² sin material.
+- 7: la pila no admite tierra ni piedra sueltas; las lleva transporte al acopio (provisional: propuesta a transporte y terraformación).
+Pruebas: se quitan las dependencias de pregunta de CA-07, CA-08, CA-22, CA-41, CA-42 y CA-47 y se añaden CA-32 (tierra y piedra), CA-33 (paso), CA-34 (residuo vegetal) y CA-35 (prioridades por defecto).
+Sigue provisional: todo lo que depende de `produccion/zonas`, `logistica/transporte` y `construccion/obras` (sin especificación). Propagaciones para la principal: las de la lista anterior, ya sin condicional (recursos regla 9; terraformación reglas 3, 5, 13 y la de obras que pisan; caminos solo para obras que pisan). No cambia ningún `estado`.

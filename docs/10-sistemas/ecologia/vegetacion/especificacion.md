@@ -49,7 +49,7 @@ Vegetación es un sistema de simulación con efecto visible: es "ambos".
 Fuera del MVP: viveros y plantación por zonas (`ecologia/reforestacion`), fauna, plagas y polinización (`ecologia/fauna`), pastoreo (`agricultura/ganaderia`), fuego, especies descubiertas fuera del valle (exploración, D22) y el uso medicinal de las plantas (`colonos/salud`). La especificación deja preparado dónde entran (Interacción con otros sistemas).
 
 ## Fantasía del jugador
-Propuesta (el usuario no ha elegido entre enfoques: [PREGUNTA] 1). El jugador no cuida plantas: cuida sitios, y la vegetación le contesta.
+Elegida por el usuario el 2026-11-27 (pregunta 1): la fantasía de cuidar sitios y que el verde siga al agua. El jugador no cuida plantas: cuida sitios, y la vegetación le contesta.
 
 Al principio el valle es ocre. Solo la orilla del arroyo y la charca tienen chopos y tarays, y en el erial hay matas de retama y tomillo muy separadas. La primera primavera, tras las tormentas, el suelo se cubre de un verde ralo que el verano quema: el jugador ve que el verde sigue al agua y que no dura (pilar 1; principio transversal).
 
@@ -57,7 +57,7 @@ Al principio el valle es ocre. Solo la orilla del arroyo y la charca tienen chop
 
 La tensión de D35 también se ve: talar el soto junto al campamento da leña para el invierno, y la primavera siguiente las cepas brotan. Si se tala demasiado a menudo, o se seca la orilla, las cepas dejan de brotar y el soto se convierte en tocones (pilar 3: nada desaparece; los recursos se regeneran cuando corresponde).
 
-Alternativas para que elija el usuario (Preguntas abiertas, 1): (b) el foco en el bosque funerario (pilar 5), donde el árbol de cada difunto crece o muere según el valle; (c) el foco en la leña y la tensión industria-bosque (D35).
+Alternativas descartadas por el usuario (pregunta 1): el foco en el bosque funerario (pilar 5) y el foco en la leña y la tensión industria-bosque (D35). Ambos siguen presentes como efectos del sistema, no como foco.
 
 ## Diseño detallado
 
@@ -66,19 +66,19 @@ Alternativas para que elija el usuario (Preguntas abiertas, 1): (b) el foco en e
 **Qué se simula (alcance)**
 1. **Dos representaciones** (R-02; B: ecology, «Plantación en el Mapa», densidades: árboles y arbustos por unidad, herbáceas por área).
    - **Plantas individuales:** árboles, arbustos, el nopal y las matas (el junco). Cada una tiene identificador estable, especie, posición, edad, tamaño, vigor, estado y su humedad efectiva (reglas 6 a 13). Son las que genera la generación (su regla 8) y las que se talan, se retiran y se plantan.
-   - **Herbácea espontánea:** una capa por celda, sin individuos, con su cobertura verde y su biomasa seca (regla 15). [PREGUNTA] 2: si la herbácea entra en el MVP. Recomendada: sí; es la forma más barata de que "el verde siga al agua" y es el primer paso de la sucesión (B: ecology, «Condiciones de Transición»: suelo → herbáceas).
+   - **Herbácea espontánea:** una capa por celda, sin individuos, con su cobertura verde y su biomasa seca (regla 15). La herbácea entra en el MVP (decisión del usuario, 2026-11-27, pregunta 2): es la forma más barata de que "el verde siga al agua" y es el primer paso de la sucesión (B: ecology, «Condiciones de Transición»: suelo → herbáceas).
 2. **Catálogo de especies en `data/`** (CLAUDE.md, D17). Cada especie es un ID de texto estable con sus parámetros (Parámetros, «Esquema de especie»). Los mods añaden especies con el mismo esquema. Las especies no llevan lógica: el comportamiento es el mismo para todas y lo cambian sus valores.
-   - **Catálogo del MVP:** [PREGUNTA] 3. Propuesta: chopo (`chopo`), sauce (`sauce`), taray (`taray`, el tamarisco del borrador), retama (`retama`), romero (`romero`), tomillo (`tomillo`), nopal (`nopal`) y junco (`junco`), más la herbácea espontánea (`herbacea_espontanea`). Salen de los árboles del oasis inicial (B: ecology, «Árboles del Oasis Inicial»), de los arbustos de reforestación que viven en un erial (B: ecology, «Arbustos y Plantas de Reforestación»), del nopal naturalizado (D23) y de la vegetación inicial del lore (lore 5.2: arbustos xerófilos, pequeñas comunidades de ribera). Las especies húmedas (haya, roble, aliso, morera) y las del bosque seco (encina, algarrobo, olivo, pino, espino albar) quedan en el catálogo como datos sin colocar: no hay semillas en el valle hasta que la reforestación o la exploración las traigan (D24, D22). [PREGUNTA] 4: si el nopal es especie silvestre de vegetación además de cultivo (recomendada: sí, por D23 "naturalizado").
+   - **Catálogo del MVP** (decisión del usuario, 2026-11-27, pregunta 3): chopo (`chopo`), sauce (`sauce`), taray (`taray`, el tamarisco del borrador), retama (`retama`), romero (`romero`), tomillo (`tomillo`), nopal (`nopal`) y junco (`junco`), más la herbácea espontánea (`herbacea_espontanea`). Salen de los árboles del oasis inicial (B: ecology, «Árboles del Oasis Inicial»), de los arbustos de reforestación que viven en un erial (B: ecology, «Arbustos y Plantas de Reforestación»), del nopal naturalizado (D23) y de la vegetación inicial del lore (lore 5.2: arbustos xerófilos, pequeñas comunidades de ribera). Las especies húmedas (haya, roble, aliso, morera) y las del bosque seco (encina, algarrobo, olivo, pino, espino albar) quedan en el catálogo como datos sin colocar: no hay semillas en el valle hasta que la reforestación o la exploración las traigan (D24, D22). El nopal es especie silvestre de vegetación además de cultivo (decisión del usuario, 2026-11-27, pregunta 4; D23 «naturalizado»).
 3. **Sin biomas ni sucesión asignada** (D38; descarta la tabla «Biomas Objetivo» del borrador, que asignaba un bioma potencial en la generación). La sucesión emerge: cada especie tiene sus condiciones (reglas 6 a 8), y las plantas de un estrato cambian las condiciones del sitio para el siguiente con su sombra (luz), su materia orgánica (suelo), su cobertura (microclima e infiltración) y su consumo de agua. Las condiciones de transición del borrador (B: ecology, «Condiciones de Transición») se traducen en las condiciones de cada especie y en sus tiempos de crecimiento, y sus tiempos naturales (1–2 estaciones, 3–5 estaciones, 5–10 años, 15–30 años) son objetivos de calibración (pruebas, soak).
 4. **Nada de lluvia** (D14). La vegetación nunca cambia la lluvia regional, la ET0 ni el tipo de año. Cambia el agua del suelo (a través de hidrología), el microclima (a través de clima) y el suelo (a través de suelo).
-5. **Fuera del MVP** (Preguntas abiertas 8 y 9): el fuego (B: ecology, «Regresión»: «Fuego»), el pastoreo y el ramoneo, las plagas, la polinización, la lluvia de semillas de fuera del valle y la poda o la recogida de leña muerta sin talar (que será de `produccion/recoleccion`).
+5. **Fuera del MVP** (decisión del usuario, 2026-11-27, preguntas 8 y 9): el fuego (B: ecology, «Regresión»: «Fuego»), el pastoreo y el ramoneo, las plagas, la polinización, la lluvia de semillas de fuera del valle y la poda o la recogida de leña muerta sin talar (que será de `produccion/recoleccion`).
 
 **Condiciones de una especie en un sitio**
 6. **Humedad efectiva.** Cada planta lee la humedad del suelo (H, de hidrología) en la celda más húmeda al alcance de sus raíces: las celdas cuyo centro está a `alcance_raiz_m` × S o menos de la planta (S es su tamaño, regla 10), y siempre la suya. Una celda con lámina cuenta como H = 100, como en la humedad lateral de hidrología (su F7). La planta no reacciona a la humedad del día, sino a una media con memoria, la **humedad efectiva** H_ef, que sigue a esa H con un tiempo `tau_humedad_dias` propio de la especie (F1): una herbácea nota la sequía en días; un chopo, en semanas. Así un verano mediterráneo no mata a una retama, y un verano seco sí mata a un chopo lejos del agua (B: ecology, «Regresión», sequía prolongada).
 7. **Viabilidad.** La viabilidad v de una especie en un sitio es un número de 0 a 1 que resume si las condiciones de hoy le sirven (F3). Es el producto de cuatro factores:
    - **sustrato:** 1 si el sustrato de la capa de la celda (`mundo/generacion-del-mapa`, regla 6; `mundo/terraformacion`, regla 6) está entre los `sustratos` de la especie, y 0 si no. Un sustrato de tipo roca nunca está (contrato con `mundo/clima`: cobertura 0 en roca);
    - **humedad:** cuánto cae H_ef dentro del rango `h_min_pct`–`h_max_pct` de la especie, con una rampa de `margen_humedad_pct` a cada lado (F2). Los rangos salen del borrador (B: ecology, «Árboles» y «Arbustos»: álamo > 40, sauce > 50, tamarisco < 30, retama 15–40, romero 15–35, tomillo 10–30, junco > 70);
-   - **suelo:** la fertilidad de la celda que publica `mundo/suelo`, entre la `fertilidad_min` y la `fertilidad_opt` de la especie (F3; B: ecology, «Salud del Suelo»: por debajo de 20 las plantas no arraigan, de 40 a 70 crecen normal). Hasta que suelo tenga especificación, la fertilidad es un valor fijo por sustrato y por marca de suelo en `data/` (contrato provisional, Dependencias);
+   - **suelo:** la fertilidad de la celda, que es la **salud del suelo** (0–100) que publica `mundo/suelo` (su regla 6), entre la `fertilidad_min` y la `fertilidad_opt` de la especie (F3; B: ecology, «Salud del Suelo»: por debajo de 20 las plantas no arraigan, de 40 a 70 crecen normal; las especies del catálogo se calibran a la escala de suelo, pregunta 20). Suelo es un borrador: el contrato (requisitos S1 a S6) vale entre los dos borradores hasta que se aprueben;
    - **luz:** la sombra que le hacen las copas más altas que ella, atenuada por su `tolerancia_sombra` (F3; B: ecology, «Estratos»: cada estrato cambia la luz para el siguiente).
    - La temperatura no entra en v: daña el vigor por días (regla 9), porque una helada es un suceso, no una condición media.
 8. **Viabilidad de colocación** (para la generación). La generación coloca las plantas antes de que exista agua (su regla 8, antes del asentamiento de la regla 9), así que no puede usar v. Usa en su lugar la **condición de colocación** de cada especie, que solo mira datos fijos del terreno: el sustrato de la capa (los mismos `sustratos` de la regla 7) y la distancia en planta a la celda más cercana del cauce del río o de la charca inicial del mapa estático del agua, entre `distancia_agua_min_m` y `distancia_agua_max_m` (F4). Sustituye al contrato provisional de la generación con la misma forma (lista de especies con sustrato y distancia al agua). Es una aproximación conservadora de v: las especies que piden agua solo se colocan junto al agua, y la prueba de que la aproximación es buena es que las plantas iniciales sobreviven al primer año normal (pruebas, soak).
@@ -97,29 +97,29 @@ Alternativas para que elija el usuario (Preguntas abiertas, 1): (b) el foco en e
 
 **Reproducción y rebrote** (decisión del usuario, 2026-11-26: el MVP exige crecimiento o rebrote)
 14. **Rebrote.** Las especies con `rebrota` = sí (chopo, sauce, taray, retama, nopal, junco) brotan de cepa o de raíz cuando se talan vivas: la planta conserva su identificador, su edad y su vigor, y su tamaño vuelve a `s_rebrote`; crece con su tasa por `factor_rebrote`, porque la raíz ya está hecha, hasta llegar a `s_madurez`. Si las condiciones no le sirven, pierde vigor y muere como cualquier planta. Las especies sin rebrote (romero, tomillo; el borrador no lo dice, análisis propio: son germinadoras obligadas) pasan a tocón al talarlas. Una planta muerta nunca rebrota.
-15. **Herbácea espontánea.** En cada celda de tierra libre (regla 18) hay una cobertura verde h, de 0 a 1, y una biomasa seca. La h tiende a un objetivo que dan la humedad efectiva de la celda (con el `tau_humedad_dias` corto de la herbácea), la fertilidad y la luz que dejan las copas (F8). Cuando sube, sube despacio; cuando baja (el verano), la parte que se pierde pasa a herbácea seca, que se pudre y va al suelo (F8, F10). No necesita semillas que lleguen: se supone un banco de semillas en todo el suelo de tierra (lore 5.3: el valle no está muerto). [PREGUNTA] 15: si una celda excavada hasta un fondo sin suelo también tiene banco de semillas.
-16. **Dispersión y germinación** (lore 6.2: reproducción y dispersión; B: ecology, «Crecimiento autónomo»: los maduros dispersan semillas a zonas adyacentes). [PREGUNTA] 5: si entra en el MVP. Recomendada: sí; sin ella, en el MVP el valle solo puede perder plantas, y la fantasía (el verde que sigue al agua sin que nadie lo plante) no se cumple.
+15. **Herbácea espontánea.** En cada celda de tierra libre (regla 18) hay una cobertura verde h, de 0 a 1, y una biomasa seca. La h tiende a un objetivo que dan la humedad efectiva de la celda (con el `tau_humedad_dias` corto de la herbácea), la fertilidad y la luz que dejan las copas (F8). Cuando sube, sube despacio; cuando baja (el verano), la parte que se pierde pasa a herbácea seca, que se pudre y va al suelo (F8, F10). No necesita semillas que lleguen: se supone un banco de semillas en todo el suelo de tierra (lore 5.3: el valle no está muerto). También lo hay en una celda excavada hasta un fondo sin suelo, frenado por su fertilidad baja (decisión del usuario, 2026-11-27, pregunta 15).
+16. **Dispersión y germinación** (lore 6.2: reproducción y dispersión; B: ecology, «Crecimiento autónomo»: los maduros dispersan semillas a zonas adyacentes). Entra en el MVP (decisión del usuario, 2026-11-27, pregunta 5): sin ella el valle solo podría perder plantas, y la fantasía (el verde que sigue al agua sin que nadie lo plante) no se cumpliría.
     - Una vez al año, al empezar su `estacion_dispersion`, cada planta adulta viva lanza `propagulos_por_anio` × σ propágulos (redondeado hacia abajo) a puntos sorteados en un círculo de `radio_dispersion_m` (F12).
     - Un propágulo germina si cae en una celda libre para germinar (regla 18), a `distancia_min_m` o más de cualquier tronco o tocón de otra planta individual, en una celda donde la especie tiene v ≥ `v_germinacion`, y si un sorteo da menos que `prob_establecimiento` × v.
     - La planta nueva nace como plántula, con S = `s_plantula`, σ = 1 y edad 0, y recibe un identificador nuevo.
-    - En el MVP solo dispersan las especies que hay en el valle: no llegan semillas de fuera (Preguntas abiertas, 9).
+    - En el MVP solo dispersan las especies que hay en el valle: no llegan semillas de fuera del valle (decisión del usuario, 2026-11-27, pregunta 9).
 17. **Plantar** (comando para otros sistemas). Crea una planta de una especie en una posición, como plántula, si la celda está libre para germinar y se cumple `distancia_min_m`; si no, el comando se rechaza y no crea nada. No mira la viabilidad: se puede plantar donde la especie morirá, y morirá (pilar 2: plantar es poner una causa; D36: el árbol del difunto puede morir). Lo usan en el MVP `colonos/ciclo-de-vida` (el árbol del difunto) y después `ecologia/reforestacion`.
 
 **Dónde puede haber vegetación**
-18. **Celda libre para germinar.** Una celda donde puede nacer una planta o crecer la herbácea: su capa es de tierra (no de tipo roca); no es de un muro, una pared de roca, un edificio, un camino construido, un acopio ni la huella de una obra en curso; no tiene un montón suelto ([PREGUNTA] 12); y no tiene agua visible (estado Con agua o Inundado), salvo para las especies con `germina_en_agua` (el junco). La herbácea de una celda que deja de ser libre tiende a 0 (F8), y la de una celda terraformada se pierde por la regla 21.
+18. **Celda libre para germinar.** Una celda donde puede nacer una planta o crecer la herbácea: su capa es de tierra (no de tipo roca); no es de un muro, una pared de roca, un edificio, un camino construido, un acopio ni la huella de una obra en curso; no tiene un montón suelto (el montón tapa el suelo y no germina nada; decisión del usuario, 2026-11-27, pregunta 12); y no tiene agua visible (estado Con agua o Inundado), salvo para las especies con `germina_en_agua` (el junco). La herbácea de una celda que deja de ser libre tiende a 0 (F8), y la de una celda terraformada se pierde por la regla 21.
 19. **Cobertura** (F7). Cada día, vegetación publica en cada celda la cobertura vegetal, de 0 a 1: la unión de la de las copas vivas que cubren la celda, la de la herbácea verde y la de los cultivos según su fase, que publica `agricultura/cultivos` (decisión del usuario, 2026-11-26: el campo verde cuenta, el segado no; clima, regla 11).
     - La copa de una planta viva cubre las celdas cuyo centro queda a menos de su radio, que crece con el tamaño (F7). Las plantas muertas y los tocones no cuentan.
     - En una celda de muro, de pared de roca o de capa de roca, la cobertura publicada es siempre 0, aunque una copa vecina pase por encima (contrato con clima: «que su cobertura sea 0 en un muro o en roca lo garantiza vegetación»).
-    - En una celda con agua visible, vegetación publica la cobertura tal cual y la ponen a 0 quienes la leen, clima e hidrología (clima, regla 11; hidrología, F2 a F4; contexto decidido). La cobertura de la orilla de un sitio con lámina (hidrología, F4) la calcula hidrología con las celdas vecinas ([PREGUNTA] 11).
-    - Las especies caducifolias (chopo, sauce, taray) cubren `cobertura_invierno_frac` en invierno ([PREGUNTA] 7).
-20. **Agua que consumen las plantas** (F9). Cada día, vegetación publica por celda T_plantas, el consumo que piden las plantas (hidrología, F3), con la ET0 de la estación y el `kc` de lo que cubre la celda (método del coeficiente de cultivo de FAO-56, Allen et al., 1998, simplificado: un solo coeficiente por especie). Hidrología decide cuánto se consume de verdad (su tope de F3). El consumo de los cultivos lo suma vegetación con el que publique `agricultura/cultivos`, como la cobertura ([PREGUNTA] 19).
+    - En una celda con agua visible, vegetación publica la cobertura tal cual y la ponen a 0 quienes la leen, clima e hidrología (clima, regla 11; hidrología, F2 a F4; contexto decidido). La cobertura de la orilla de un sitio con lámina (hidrología, F4) la calcula hidrología con las celdas vecinas: la media de la cobertura publicada en las celdas sin agua visible a `radio_orilla_m` o menos (aceptada por el usuario el 2026-11-27, pregunta 11; `radio_orilla_m` es parámetro nuevo de hidrología, propagación).
+    - Las especies caducifolias (chopo, sauce, taray) cubren `cobertura_invierno_frac` en invierno (decisión del usuario, 2026-11-27, pregunta 7). Cómo se distingue en la vista una caducifolia en invierno de una planta muerta lo fija el art-director (requisito visual, abajo).
+20. **Agua que consumen las plantas** (F9). Cada día, vegetación publica por celda T_plantas, el consumo que piden las plantas (hidrología, F3), con la ET0 de la estación y el `kc` de lo que cubre la celda (método del coeficiente de cultivo de FAO-56, Allen et al., 1998, simplificado: un solo coeficiente por especie). Hidrología decide cuánto se consume de verdad (su tope de F3). El consumo de los cultivos lo suma vegetación con el que publique `agricultura/cultivos`, como la cobertura (vegetación suma el de los cultivos y publica un solo T_plantas; decisión del usuario, 2026-11-27, pregunta 19).
 
 **Cambios que vienen de fuera**
 21. **Talar, retirar y cambios del terreno** (terraformación, regla 13; recursos, regla 10).
     - **Talar** (comando de `produccion/recoleccion`): la planta entrega su madera, su leña y su residuo vegetal (F11). Si está viva y rebrota, rebrota (regla 14); si está viva y no rebrota, pasa a tocón; si está muerta en pie, pasa a tocón. Un tocón no se tala.
-    - **Retirar** (comando de `mundo/terraformacion`, o de quien despeje una huella): la planta entrega lo mismo que al talarla (F11; si es un tocón, lo que le quede) y **desaparece con su raíz**: no rebrota ni deja tocón, porque la obra cambia la capa donde está ([PREGUNTA] 6). El trabajo de talar y de retirar es el mismo parámetro, `horas_retirar_planta`, que no es de vegetación (terraformación, regla 13).
+    - **Retirar** (comando de `mundo/terraformacion`, o de quien despeje una huella): la planta entrega lo mismo que al talarla (F11; si es un tocón, lo que le quede) y **desaparece con su raíz**: no rebrota ni deja tocón, porque la obra cambia la capa donde está (decisión del usuario, 2026-11-27, pregunta 6). El trabajo de talar y de retirar es el mismo parámetro, `horas_retirar_planta`, que no es de vegetación (terraformación, regla 13).
     - Vegetación entrega las cantidades a quien envió el comando; no crea montones ni lotes. Dónde nacen lo decide quien tala o retira, con la regla 9 de recursos (montón en su sitio o en tránsito).
-    - **Cambio de una celda** (aviso de zona modificada de terraformación): la herbácea verde y seca de esa celda pasa entera al aporte de materia orgánica de la celda en ese paso y se pone a 0 ([PREGUNTA] 15 y requisito S4 para suelo).
+    - **Cambio de una celda** (aviso de zona modificada de terraformación): la herbácea verde y seca de esa celda pasa entera al aporte de materia orgánica de la celda en ese paso y se pone a 0 (requisito S4, aceptado por suelo en su regla 15).
 22. **Lo que el jugador no puede hacer:** ordenar que una planta crezca, elegir su tamaño, curarla, moverla, ni cambiar la lluvia plantando (D14). Solo cambia las condiciones (agua, relieve, tala, en el futuro plantar) y la vegetación responde.
 23. **Sin avisos ni predicciones** (criterio del usuario, 2026-11-25). La muerte de una planta, de un soto o de un bosque no genera aviso: se ve en el mundo. Vegetación no publica previsiones (cuánto crecerá, cuándo morirá); solo el estado actual.
 
@@ -130,7 +130,7 @@ Alternativas para que elija el usuario (Preguntas abiertas, 1): (b) el foco en e
     3. pudre las plantas muertas y los tocones;
     4. actualiza la herbácea de cada celda;
     5. calcula y publica la cobertura, el consumo de las plantas y el aporte de materia orgánica del día.
-    - Hidrología, que corre antes en la fase 3, usa la cobertura del día anterior; clima, en la fase 5, la de hoy (mapa de sistemas, ciclo 3). Suelo decide su propio orden ([PREGUNTA] 18).
+    - Hidrología, que corre antes en la fase 3, usa la cobertura del día anterior; clima, en la fase 5, la de hoy (mapa de sistemas, ciclo 3). Suelo corre **entre hidrología y vegetación**: orden hidrología → suelo → vegetación → cultivos (decisión del usuario, 2026-11-27, pregunta 18; declararlo en `partida/tiempo` es propagación). Vegetación lee la salud que suelo cerró hoy, y suelo lee el aporte y la cobertura que vegetación publicó el día anterior.
     - Los comandos (talar, retirar, plantar) se aplican en la fase 1 del paso siguiente al que se emiten (`partida/tiempo`, regla 12), en el orden total de comandos.
 25. **Clases de procesos** (`partida/tiempo`, regla 4):
     - **Tasas lentas** (por día natural, × `factor_calendario` en cada paso diario): la humedad efectiva, el vigor por estrés y por anegamiento, el crecimiento, la edad, la herbácea, la descomposición y la hojarasca.
@@ -168,13 +168,13 @@ Vegetación cambia solo su propio estado. Los demás sistemas le mandan comandos
 | Sistema | Entra a vegetación | Sale de vegetación | Dueño de la interfaz |
 |---|---|---|---|
 | partida/tiempo | Contador de días naturales, `factor_calendario`, estación y cambio de estación, fase 3 (regla 12) | — | Tiempo |
-| agua/hidrologia | Humedad del suelo H y estado (Con agua, Inundado) por celda, cerrados en la fase 3 de hoy | Cobertura por celda (la del día anterior, en su F0); T_plantas por celda; `mejora_veg`, `sombra_veg` y `sombra_orilla` (pasan a vegetación con los mismos valores; [PREGUNTA] 10) | Hidrología (la humedad y el tope del consumo); vegetación (cobertura, consumo y coeficientes) |
+| agua/hidrologia | Humedad del suelo H y estado (Con agua, Inundado) por celda, cerrados en la fase 3 de hoy | Cobertura por celda (la del día anterior, en su F0); T_plantas por celda; `mejora_veg`, `sombra_veg` y `sombra_orilla` (pasan a vegetación con los mismos valores, globales en el MVP; decisión del usuario, 2026-11-27, pregunta 10; propagación a hidrología); `cobertura_orilla` según la regla 19 (pregunta 11) | Hidrología (la humedad y el tope del consumo); vegetación (cobertura, consumo y coeficientes) |
 | mundo/clima | Foto del microclima del día (mínima y máxima locales); ET0 de la estación (F9) | Cobertura por celda (la de hoy, en la fase 5) | Clima (el microclima); vegetación (la cobertura, y que sea 0 en muro y roca) |
 | mundo/generacion-del-mapa | Plantas iniciales (identificador, especie, posición, edad); sustrato de la capa; mapa estático del agua | Condición de colocación de cada especie (regla 8, F4); madera, leña y residuo vegetal por planta adulta; rango de edades de colocación | Vegetación (las condiciones y las cantidades); generación (dónde coloca) |
 | mundo/terraformacion | Comando retirar (plantas de la huella); aviso de zona modificada; sustrato de la capa, muros y paredes | Madera, leña y residuo vegetal de cada planta retirada (F11); plantas de una huella (para su F3) | Terraformación (la obra y su coste); vegetación (lo que da cada planta) |
 | produccion/recoleccion | Comando talar | Madera, leña y residuo vegetal de la planta talada (F11); qué plantas hay y en qué estado | Recolección (el trabajo y el destino); vegetación (lo que da y lo que pasa con la planta) |
 | produccion/recursos-y-materiales | IDs `madera`, `lena`, `residuos_vegetales`; `masa_por_unidad_kg` de cada uno (F10); celdas con montón (regla 18) | Cantidades por planta (m³) | Recursos (catálogo); vegetación (cantidades) |
-| mundo/suelo | Fertilidad por celda (contrato provisional: por sustrato y marca de suelo en `data/`) | Aporte de materia orgánica por celda y paso (kg); presencia de fijadoras de nitrógeno por celda (requisitos S1–S6) | Suelo (la fertilidad y qué hace con la materia orgánica); vegetación (el aporte) |
+| mundo/suelo | Salud del suelo 0–100 por celda, cerrada en la fase 3 de hoy (la fertilidad de F3); `MO` y `pH` en bruto (sin uso por especie en el MVP) | Aporte de materia orgánica por celda, en kg por celda y día natural (promedio del paso; F10), con las fijadoras ya incluidas en su valor (requisitos S1–S6, contrato con suelo, su regla 15) | Suelo (la salud y qué hace con la materia orgánica); vegetación (el aporte) |
 | agricultura/cultivos | Cobertura y consumo de agua de sus campos por celda, según su fase (provisional: 0) | — (vegetación los suma a lo que publica) | Cultivos (sus valores); vegetación (la suma publicada) |
 | colonos/ciclo-de-vida | Comando plantar (el árbol del difunto) | Viabilidad de cada especie en un sitio (para elegir una viable, D36) | Ciclo de vida (dónde y qué); vegetación (la planta y su suerte) |
 | ecologia/reforestacion (Vertical slice) | Comando plantar | Viabilidad; más adelante, semillas producidas | Reforestación |
@@ -186,10 +186,10 @@ Vegetación cambia solo su propio estado. Los demás sistemas le mandan comandos
 
 ## Fórmulas
 
-Especificación de intención: se formulan las respuestas de una planta a su sitio con funciones simples y acotadas, no un modelo fisiológico. Las tasas son por día natural (`partida/tiempo`, regla 4) y en un paso diario se aplican Δ = días naturales del paso (`factor_calendario`, ≈ 6,0875 con 15 días por estación; 4,565625 el primer día con inicio a las 6:00). Los valores de los ejemplos son los propuestos en Parámetros, que son análisis propio sin fuente citada salvo donde se dice ([PREGUNTA] 14).
+Especificación de intención: se formulan las respuestas de una planta a su sitio con funciones simples y acotadas, no un modelo fisiológico. Las tasas son por día natural (`partida/tiempo`, regla 4) y en un paso diario se aplican Δ = días naturales del paso (`factor_calendario`, ≈ 6,0875 con 15 días por estación; 4,565625 el primer día con inicio a las 6:00). Los valores de los ejemplos son los propuestos en Parámetros, que son análisis propio sin fuente citada salvo donde se dice (pregunta 14, decidida: se calibran con el soak y se citan después).
 
 ### F0. Orden del paso diario
-Es el de la regla 24. Cada paso usa la H y los estados de hidrología de hoy, la foto del microclima del día que se cierra y la fertilidad que suelo cerró por última vez.
+Es el de la regla 24. Cada paso usa la H y los estados de hidrología de hoy, la foto del microclima del día que se cierra y la salud del suelo que suelo cerró hoy (suelo corre antes en la fase 3).
 
 ### F1. Humedad efectiva
 
@@ -239,7 +239,7 @@ La fórmula v se define como:
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | adm_sustrato | int | 0 o 1 | — | calculado | 1 si el sustrato de la capa está en los `sustratos` de la especie (regla 7) |
-| F | float | 0–100 | — | mundo/suelo (provisional: data/) | Fertilidad de la celda |
+| F | float | 0–100 | — | mundo/suelo | Fertilidad de la celda = salud del suelo (su regla 6), la de hoy |
 | fert_min = `fertilidad_min`, fert_opt = `fertilidad_opt` | float | 0–100 | — | data/ | Fertilidad mínima y óptima de la especie; fert_min < fert_opt (validación: divide) |
 | densidad_copa_j = `densidad_copa` | float | 0–1 | — | data/ | Cuánta luz intercepta la copa de j |
 | fen_j | float | 0–1 | — | calculado | 1, o `cobertura_invierno_frac` de j en invierno si es caducifolia |
@@ -247,7 +247,7 @@ La fórmula v se define como:
 | altura | float | ≥ 0 | m | calculado | `altura_adulta_m` × S; «más alta» es estrictamente mayor |
 
 **Rango de salida:** 0 a 1. Cada factor está en [0, 1], así que el producto también. No hay bonificación por encima de 1: una fertilidad alta no hace crecer más deprisa que el óptimo (la mejora del suelo se ve en F).
-**Ejemplo:** chopo joven con f_H = 0,5 en suelo con F = 45 (fertilidad 20–40: f_suelo = 1), bajo un chopo adulto (densidad 0,6), fuera del invierno: sombra = 0,6; con tolerancia 0,1, f_luz = 1 − 0,6 × 0,9 = 0,46; v = 0,5 × 1 × 0,46 = 0,23.
+**Ejemplo:** chopo joven con f_H = 0,5 en suelo con F = 45 (fertilidad 5–30: f_suelo = 1), bajo un chopo adulto (densidad 0,6), fuera del invierno: sombra = 0,6; con tolerancia 0,1, f_luz = 1 − 0,6 × 0,9 = 0,46; v = 0,5 × 1 × 0,46 = 0,23.
 
 ### F4. Condición de colocación (para la generación)
 
@@ -371,7 +371,9 @@ La fórmula T_plantas se define como:
 Las fórmulas se definen como:
 
 `X ← X × e^(−k_X × Δ)`, `k_X = ln(10) / (anios_descomposicion_X × 365)`, para X = madera, leña y residuo de cada planta muerta o tocón, y para la biomasa seca de la herbácea
-`aporte_mo = Σ (X_antes − X_después) × masa_por_unidad_kg[X] + (seca_antes − seca_después) × área_celda + Σ_j hojarasca_kg_m2_anio_j × área_copa_j_en_la_celda × Δ / 365`
+`aporte_mo = Σ (X_antes − X_después) × masa_por_unidad_kg[X] + (seca_antes − seca_después) × área_celda + Σ_j hojarasca_kg_m2_anio_j × f_fij_j × área_copa_j_en_la_celda × Δ / 365`, con `f_fij_j = factor_aporte_fijadora` si la especie de j es `fijadora` y 1 si no
+
+`aporte_publicado = aporte_mo / Δ` (kg por celda y día natural: la unidad del contrato con suelo, S2)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -381,9 +383,11 @@ Las fórmulas se definen como:
 | masa_por_unidad_kg[X] | float | > 0 | kg/m³ | produccion/recursos-y-materiales | 600, 600 y 800 propuestos |
 | `hojarasca_kg_m2_anio` | float | 0–2 | kg/m² y año | data/ | Hojas y ramillas que suelta una copa viva, por m² de copa |
 | área_copa_j_en_la_celda | float | ≥ 0 | m² | calculado | Área de la copa de j repartida a partes iguales entre las celdas que cubre (F7); si no cubre ninguna, entera en la celda de su tronco |
+| `factor_aporte_fijadora` | float | 1–5 | — | data/ (global) | Cuánto más aporta la hojarasca de una fijadora de nitrógeno (la retama): así actúan las fijadoras sobre el suelo, que no guarda nitrógeno (suelo, pregunta 2) |
 | aporte_mo | float | ≥ 0 | kg | calculado | Materia orgánica que recibe el suelo de la celda en el paso (la de una planta muerta, en la celda de su tronco) |
+| aporte_publicado | float | ≥ 0 | kg por celda y día natural | calculado | Lo que lee suelo, con un día de retraso; suelo lo multiplica por sus días naturales (conserva la masa) |
 
-**Rango de salida:** aporte ≥ 0. Conservación (pilar 3): lo que pierde una planta muerta o la herbácea seca es exactamente lo que recibe el suelo; cuando la planta desaparece, lo que le queda va entero al aporte de ese paso. La hojarasca de las plantas vivas sale de su crecimiento (fotosíntesis), no de sus existencias de madera, leña y residuo. Simplificación declarada: la raíz no se cuenta.
+**Rango de salida:** aporte ≥ 0. Conservación (pilar 3): lo que pierde una planta muerta o la herbácea seca es exactamente lo que recibe el suelo; cuando la planta desaparece, lo que le queda va entero al aporte de ese paso. La hojarasca de las plantas vivas sale de su crecimiento (fotosíntesis), no de sus existencias de madera, leña y residuo. Simplificación declarada: la raíz no se cuenta. Suelo no aplica el aporte en un sitio sin suelo o con agua visible (su regla 7): esa parte del flujo no llega al suelo.
 **Ejemplo:** un chopo muerto con 0,4 m³ de madera y `anios_descomposicion_madera` 15: k = 4,21 × 10⁻⁴; en un día de juego pierde 0,4 × (1 − e^(−0,00256)) = 0,00102 m³, 0,61 kg al suelo. Un chopo adulto vivo (copa de 50,3 m², 0,4 kg/m² y año) suelta 20,1 kg al año, 0,335 kg por día de juego, repartidos por su copa.
 
 ### F11. Lo que da una planta al talarla o retirarla
@@ -432,12 +436,12 @@ La fórmula se define como:
 - **Si una plántula es más pequeña que una celda:** su copa puede no cubrir el centro de ninguna celda y no aporta cobertura hasta que crece (F7; → ADR). Su hojarasca va a la celda de su tronco (F10).
 - **Si se tala una planta rebrotadora con poco vigor en un sitio malo:** rebrota (regla 14) y, si v sigue baja, pierde vigor y muere: queda muerta en pie con lo poco que tenía (F11). Talar en un verano seco puede matar el soto. Es física, sin aviso.
 - **Si se tala una muerta en pie:** da lo que le queda (F11) y pasa a tocón. Un tocón no se tala; sí se retira, y da lo que le quede.
-- **Si se retira una planta cuyas tres cantidades ya son 0** (un tocón agotado): se retira y no entrega nada. «Nunca las tres a 0» de recursos (regla 2) es una regla de la lista de especies, no de cada planta ([PREGUNTA] 16).
+- **Si se retira una planta cuyas tres cantidades ya son 0** (un tocón agotado): se retira y no entrega nada. «Nunca las tres a 0» de recursos (regla 2) es una regla de la lista de especies, no de cada planta (confirmado por el usuario el 2026-11-27, pregunta 16: se retira sin entregar nada).
 - **Si un comando de talar o retirar llega para una planta que ya no existe** (otro comando del mismo paso la quitó antes en el orden total): se ignora y no entrega nada. El primero en el orden total se la lleva.
 - **Si un comando de plantar cae en una celda no libre o a menos de `distancia_min_m` de otra planta:** se rechaza y no crea nada (regla 17). Quien lo envió decide qué hacer.
 - **Si un propágulo cae fuera del mapa, en una celda ocupada o con agua:** se pierde (F12).
 - **Si dos especies dispersan en el mismo paso:** se resuelven por orden de ID de especie, y dentro de cada una por identificador de planta; las germinaciones anteriores cuentan para la distancia mínima de las siguientes (regla 26). El resultado no depende del orden de carga.
-- **Si la partida empieza en primavera, día 1:** la dispersión de las especies de primavera no ocurre ese año, porque el cambio a primavera no se anuncia. Empieza el año 2 ([PREGUNTA] 17).
+- **Si la partida empieza en primavera, día 1:** la dispersión de las especies de primavera no ocurre ese año, porque el cambio a primavera no se anuncia. Empieza el año 2 (decisión del usuario, 2026-11-27, pregunta 17).
 - **Si una especie tiene `propagulos_por_anio` = 0 y no rebrota:** sus plantas solo envejecen y mueren. Es válido (una especie relicta).
 - **Si una planta llega a su edad máxima el mismo paso en que se tala:** el comando se aplica en la fase 1, antes del paso diario; se tala viva y, si rebrota, la edad máxima la mata en la fase 3 de ese mismo paso.
 - **Si la generación coloca una especie de arranque con una edad que da S < `s_madurez`:** no puede pasar; la validación de datos exige que su rango de edades de colocación empiece en la adulta (regla 27). Así V16 y V21 de la generación siguen valiendo con la cantidad de la lista.
@@ -459,22 +463,22 @@ La fórmula se define como:
 | agua/hidrologia (aprobado) | Fuerte | H y estado (Con agua, Inundado) por celda, cerrados en la fase 3 | — |
 | mundo/clima (aprobado) | Fuerte | Foto del microclima (mínima y máxima locales); ET0 de la estación | — |
 | mundo/generacion-del-mapa (aprobado) | Fuerte | Plantas iniciales; sustrato de la capa; mapa estático del agua (cauce y charca, F4) | — |
-| mundo/suelo | Fuerte | Fertilidad por celda (F3) | **Contrato provisional:** `fertilidad_provisional` por sustrato y marca de suelo en `data/` (Parámetros). Requisitos S1–S6, abajo |
+| mundo/suelo (borrador) | Fuerte | Salud del suelo 0–100 por celda como fertilidad (F3); `MO` y `pH` en bruto | Contrato entre dos borradores (requisitos S1–S6, abajo; regla 15 de suelo) hasta que los dos se aprueben. Sin suelo, el valor de F sería fijo por sustrato en `data/` (ya no hace falta `fertilidad_provisional`) |
 | mundo/terraformacion (aprobado) | Débil | Comando retirar; aviso de zona modificada; sustrato de la capa; muros y paredes; acopios y obras en curso (regla 18) | — |
 | produccion/recursos-y-materiales (aprobado) | Débil | IDs `madera`, `lena`, `residuos_vegetales`; `masa_por_unidad_kg` (F10); celdas con montón (regla 18) | — |
 | agricultura/cultivos | Débil | Cobertura y consumo de sus campos por celda (F7, F9) | Provisional: 0 |
 | logistica/caminos (aprobado), construccion/edificios | Débil | Celdas con camino construido o edificio (regla 18) | Edificios: ninguna celda ocupada |
 | produccion/recoleccion, colonos/ciclo-de-vida, ecologia/reforestacion | Débil (le envían comandos) | Talar, plantar | Sin comandos: para validar, se envían desde SimCli |
 
-**Dependen de vegetación:** mundo/generacion-del-mapa (condición de colocación y cantidades por planta), agua/hidrologia (cobertura, T_plantas, coeficientes), mundo/clima (cobertura), mundo/suelo (aporte de materia orgánica y fijadoras), mundo/terraformacion (lo que da cada planta retirada), produccion/recursos-y-materiales (cantidades por planta), produccion/recoleccion (talar), colonos/ciclo-de-vida (viabilidad y plantar), agricultura/cultivos (sombra y competencia, más adelante), agricultura/ganaderia, ecologia/reforestacion, ecologia/estado-ecologico, ecologia/fauna, interfaz/herramientas-de-trazado e interfaz/capas-de-informacion. Generación, hidrología, clima, terraformación y recursos ya nombran a vegetación; los demás tendrán que hacerlo cuando tengan especificación.
+**Dependen de vegetación:** mundo/generacion-del-mapa (condición de colocación y cantidades por planta), agua/hidrologia (cobertura, T_plantas, coeficientes), mundo/clima (cobertura), mundo/suelo (aporte de materia orgánica en kg por celda y día, con las fijadoras incluidas), mundo/terraformacion (lo que da cada planta retirada), produccion/recursos-y-materiales (cantidades por planta), produccion/recoleccion (talar), colonos/ciclo-de-vida (viabilidad y plantar), agricultura/cultivos (sombra y competencia, más adelante), agricultura/ganaderia, ecologia/reforestacion, ecologia/estado-ecologico, ecologia/fauna, interfaz/herramientas-de-trazado e interfaz/capas-de-informacion. Generación, hidrología, clima, terraformación y recursos ya nombran a vegetación; los demás tendrán que hacerlo cuando tengan especificación.
 
-**Requisitos para `mundo/suelo`** (contrato propuesto; se coordina solo por escrito):
-- S1. Publicar por celda una **fertilidad** de 0 a 100 que vegetación lee (F3), con el significado del borrador (B: ecology, «Salud del Suelo»: < 20 no arraigan; 40–70 normal). Si suelo usa otro índice (materia orgánica y pH, paquete R-05), que publique uno equivalente o diga cómo se combinan.
-- S2. Leer el **aporte de materia orgánica** por celda y por paso diario, en kg (F10), y decidir qué hace con él ([PREGUNTA] 6b).
-- S3. Leer por celda la **presencia de fijadoras de nitrógeno** (fracción de la celda bajo copa viva de una especie con `fijadora` = sí; la retama en el MVP) y decidir su efecto (B: ecology, «Fijadoras»: +3 de salud del suelo por estación).
-- S4. Decir si la materia orgánica de la herbácea de una celda terraformada (regla 21) la recibe como aporte en esa celda (propuesta) o si viaja con la tierra con suelo.
-- S5. Decir su orden en la fase 3 respecto a vegetación (antes: vegetación lee la fertilidad de hoy; después: suelo lee el aporte de hoy).
-- S6. Si suelo modela salinidad o pH, vegetación añadirá tolerancias por especie (el taray tolera la sal; B: ecology).
+**Contrato con `mundo/suelo`** (los requisitos S1 a S6, ya alineados con la regla 15 de suelo; vigente entre los dos borradores y decidido por el usuario el 2026-11-27):
+- S1. Suelo publica por celda la **salud del suelo** (0–100), que vegetación lee como su fertilidad (F3), con el significado del borrador (B: ecology, «Salud del Suelo»). Suelo la deriva de `MO` y `pH` (su F2); vegetación no lee otra cosa en el MVP.
+- S2. Vegetación publica el **aporte de materia orgánica** por celda y día natural, en **kg por celda y día** (F10, `aporte_publicado`; pregunta 6b). Suelo lo lee con un día de retraso y lo convierte a su `mo_pct` (su F3).
+- S3. **No hay lectura de presencia de fijadoras.** Las fijadoras (la retama en el MVP) actúan con `factor_aporte_fijadora` en el aporte de su hojarasca (F10); suelo no guarda nitrógeno (su pregunta 2). El «+3 de salud por estación» del borrador (B: ecology, «Fijadoras») se calibra con ese factor.
+- S4. La materia orgánica de la herbácea de una celda terraformada (regla 21) la recibe suelo como aporte en esa celda, en ese paso.
+- S5. Orden en la fase 3: hidrología → suelo → vegetación → cultivos (regla 24). Vegetación lee la salud de hoy; suelo lee el aporte y la cobertura de ayer.
+- S6. Suelo modela pH pero no salinidad. En el MVP vegetación no usa tolerancias de pH ni de sal por especie (el pH actúa en la salud). Tolerancia por especie al pH y a la sal: aplazada ([PREGUNTA] 21).
 
 ## Parámetros (van a data/)
 
@@ -501,7 +505,9 @@ La validación al arrancar comprueba el rango de cada parámetro y estas restric
 | `anios_tocon` | 5 | 0,5–30 | Tocones eternos | El sitio del difunto se pierde pronto (D36) | Regla 13 |
 | `mejora_veg` (de hidrología; pasa aquí con su valor) | 0,5 | 0–1 | La vegetación es una solución mágica | Plantar no cambia el agua (pilar 1) | Hidrología F2 |
 | `sombra_veg`, `sombra_orilla` (de hidrología; pasan aquí) | 0,4 | 0–0,8 | Anula la evaporación (D34) | Plantar en la orilla no ayuda | Hidrología F3, F4 |
-| `fertilidad_provisional` (por sustrato y marca de suelo; hasta que exista suelo) | con suelo: grava 10, arena 15, limo 35, arcilla 30; sin suelo: 5; roca 0 | 0–100 | El erial es fértil (contra lore 5.2) | Nada arraiga | F3; suelo |
+| `factor_aporte_fijadora` | 2 | 1–5 | Las fijadoras enriquecen de golpe el suelo | Fijar nitrógeno no se nota (B: ecology, «Fijadoras») | F10; suelo (S3) |
+
+`fertilidad_provisional` desaparece: la fertilidad es la salud del suelo (suelo, su regla 6). Con los valores propuestos de suelo, el erial arranca con salud 2,5 (grava), 7,5 (arena), 20 (limo) y 25 (arcilla).
 
 `f_transpiracion_max` sigue siendo de hidrología (su garantía del pilar 1). `horas_retirar_planta` es de terraformación (regla 13) y no se duplica. `masa_por_unidad_kg` es de recursos.
 
@@ -535,20 +541,20 @@ La validación al arrancar comprueba el rango de cada parámetro y estas restric
 | `hojarasca_kg_m2_anio` | kg/m² y año | 0–2 | F10 |
 | Solo la herbácea: `crecimiento_herb_dia`, `agostamiento_herb_dia`, `biomasa_herb_kg_m2` | 1/día natural; kg/m² | 0,001–0,5; 0–2 | F8 |
 
-**Catálogo propuesto del MVP** ([PREGUNTA] 3 y 14). Los rangos de humedad marcados (B) salen de `ecology.md`; el resto es análisis propio, sin fuente, para calibrar en el soak y citar después.
+**Catálogo del MVP** (decisión del usuario, 2026-11-27, pregunta 3; los valores son propuestas, pregunta 14). Fertilidad recalibrada a la escala de suelo el 2026-11-27 ([PREGUNTA] 20): chopo y sauce de 20–40 a 5–30, junco de 10–30 a 5–25 y romero de 5–20 a 0–20, para que las plantas de arranque no mueran de entrada en el limo (salud inicial 20) ni en la arena. Los rangos de humedad marcados (B) salen de `ecology.md`; el resto es análisis propio, sin fuente, para calibrar en el soak y citar después.
 
 Condiciones y crecimiento:
 
 | Especie | Forma / estrato | Sustratos | H (%) y margen | τ (días) | Raíz (m) | Fertilidad mín–ópt | Tol. sombra | Años a adulta / edad máx. | Helada letal / calor máx. (°C) | Anegamiento (/día) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `chopo` | individual / árbol | grava, arena, limo, arcilla | 40–100 (B), 10 | 60 | 15 | 20–40 | 0,1 | 12 / 100 | −25 / 45 | 0,005 |
-| `sauce` | individual / árbol bajo | grava, arena, limo, arcilla | 50–100 (B), 10 | 45 | 8 | 20–40 | 0,2 | 6 / 60 | −25 / 42 | 0 |
-| `taray` | individual / arbusto | grava, arena, limo, arcilla | 5–100 (B: «< 30, tolera extrema sequedad», leído como tolerancia; [PREGUNTA] 13), 5 | 90 | 10 | 0–10 | 0,1 | 6 / 80 | −15 / 50 | 0,002 |
+| `chopo` | individual / árbol | grava, arena, limo, arcilla | 40–100 (B), 10 | 60 | 15 | 5–30 | 0,1 | 12 / 100 | −25 / 45 | 0,005 |
+| `sauce` | individual / árbol bajo | grava, arena, limo, arcilla | 50–100 (B), 10 | 45 | 8 | 5–30 | 0,2 | 6 / 60 | −25 / 42 | 0 |
+| `taray` | individual / arbusto | grava, arena, limo, arcilla | 5–100 (B: «< 30, tolera extrema sequedad», leído como tolerancia; decidido por el usuario, 2026-11-27, pregunta 13), 5 | 90 | 10 | 0–10 | 0,1 | 6 / 80 | −15 / 50 | 0,002 |
 | `retama` | individual / arbusto | grava, arena, limo | 15–40 (B), 10 | 90 | 6 | 0–10 | 0,3 | 4 / 40 | −10 / 50 | 0,01 |
-| `romero` | individual / arbusto | grava, arena, limo | 15–35 (B), 10 | 60 | 2 | 5–20 | 0,3 | 3 / 25 | −10 / 45 | 0,02 |
+| `romero` | individual / arbusto | grava, arena, limo | 15–35 (B), 10 | 60 | 2 | 0–20 | 0,3 | 3 / 25 | −10 / 45 | 0,02 |
 | `tomillo` | individual / arbusto | grava, arena, limo | 10–30 (B), 8 | 30 | 1 | 0–10 | 0,2 | 2 / 15 | −12 / 48 | 0,02 |
 | `nopal` | individual / arbusto | grava, arena, limo | 5–50, 10 | 120 | 3 | 0–15 | 0,2 | 4 / 50 | −6 / 55 | 0,02 |
-| `junco` | individual / herbácea | arena, limo, arcilla | 70–100 (B), 10 | 20 | 1 | 10–30 | 0,4 | 1 / 20 | −20 / 45 | 0 |
+| `junco` | individual / herbácea | arena, limo, arcilla | 70–100 (B), 10 | 20 | 1 | 5–25 | 0,4 | 1 / 20 | −20 / 45 | 0 |
 | `herbacea_espontanea` | capa / herbácea | grava, arena, limo, arcilla | 15–100 (B: «Suelo → Herbáceas: humedad > 15»), 5 | 10 | 0 | 0–20 (B: «salud > 20», leído como óptimo) | 0,5 | crece 0,05 / se agosta 0,03 por día natural | — | — |
 
 Forma, dispersión, colocación y lo que dan:
@@ -583,7 +589,7 @@ Mientras se use greybox y Kenney, se describe qué debe leerse, no el arte final
   | Plántula, joven, adulta | — | Tamaño (S) y forma por etapa |
   | Herbácea verde | Verde | Textura de hierba sobre el suelo |
   | Herbácea agostada (seca) | Pajizo | Textura de paja, más rala |
-  | Caducifolia en invierno | Ramas pardas | Silueta sin hojas con su forma entera, distinta de la muerta ([PREGUNTA] 7) |
+  | Caducifolia en invierno | Ramas pardas | Silueta sin hojas con su forma entera, distinta de la muerta: **requisito visual que fija el art-director** (decisión del usuario, 2026-11-27, pregunta 7); no se decide aquí |
 
 - **Respuesta a cada evento:** la tala deja la cepa o el tocón en el sitio; el rebrote se ve desde la tala si el sitio sirve; una muerte por sed se ve primero como copa rala (vigor) y luego como planta muerta en pie; nada desaparece de golpe salvo una retirada por obra, que se ve con la obra.
 - **Representación (R-02):** las especies `etapas` usan unas pocas mallas o variantes por etapa, escaladas con S; las `procedural` (el nopal, §8) se generan con parámetros y una semilla visual que es su identificador estable, en caché por especie, etapa y parámetros. Todo cambio visual sale del paso diario, nunca por fotograma (paquete R-02, análisis propio; → ADR).
@@ -596,7 +602,7 @@ Mientras se use greybox y Kenney, se describe qué debe leerse, no el arte final
 - **Consultar un sitio o una planta** (`interfaz/herramientas-de-trazado`, regla 16, «consultar un sitio»): especie, etapa, estado y, si sufre hoy, por qué (falta de agua, exceso de agua, sombra, suelo pobre, helada o calor del día), en texto. Es estado actual, no previsión: no dice cuánto vivirá ni cuánto crecerá (regla 23).
 - **Capa de cobertura** (`interfaz/capas-de-informacion`): cobertura por celda, y la herbácea verde y seca.
 - **Sin avisos** (regla 23): la muerte de plantas no genera aviso en `interfaz/avisos`.
-- **Viabilidad para el jugador:** si al plantar (árbol del difunto, reforestación) se muestra si la especie sirve en el sitio lo deciden esas especificaciones; vegetación solo da el dato ([PREGUNTA] 13b).
+- **Viabilidad para el jugador:** si al plantar (árbol del difunto, reforestación) se muestra si la especie sirve en el sitio lo deciden esas especificaciones; vegetación solo da el dato (pregunta 13b: **contrato provisional**, depende de `colonos/ciclo-de-vida` y `ecologia/reforestacion`, sin especificar).
 
 📌 Interfaz: el ux-designer debe especificar las pantallas en `docs/10-sistemas/interfaz/` antes de las historias.
 
@@ -627,20 +633,26 @@ Mientras se use greybox y Kenney, se describe qué debe leerse, no el arte final
 
 1. **Fantasía del jugador** (Fantasía): (a) cuidar sitios y que el verde siga al agua (Recomendada, la escrita); (b) el bosque funerario como foco (pilar 5); (c) la leña y la tensión industria-bosque (D35).
 2. **Herbácea espontánea en el MVP** (regla 1): (a) sí, como capa por celda (Recomendada); (b) no; la cobertura del MVP sería solo de copas.
-3. **Catálogo del MVP** (regla 2; Parámetros): (a) chopo, sauce, taray, retama, romero, tomillo, nopal, junco y herbácea (Recomendada); (b) menos (chopo, taray, retama, nopal y herbácea); (c) añadir especies de bosque seco ya colocadas por la generación.
-4. **Nopal silvestre** (regla 2): (a) especie de vegetación naturalizada, además de cultivo (Recomendada, D23); (b) solo cultivo.
-5. **Dispersión y germinación en el MVP** (regla 16): (a) sí (Recomendada); (b) solo crecimiento y rebrote (cumple la decisión del 2026-11-26, pero en el MVP el valle solo puede perder plantas).
-6. **Retirada por obra** (regla 21): (a) la planta desaparece con su raíz y no rebrota (Recomendada: la obra cambia la capa); (b) deja la cepa y rebrota si la celda sigue siendo de tierra. **6b. Unidad de la materia orgánica** para suelo (requisito S2): kg por celda y paso (propuesta) u otra que fije suelo.
-7. **Caducifolias en el MVP** (regla 19): (a) sí, con `cobertura_invierno_frac` (Recomendada: el chopo desnudo en invierno es lectura del año); (b) todas perennes. Y cómo se distingue en la vista una caducifolia en invierno de una planta muerta (Requisitos visuales).
-8. **Fuego** (regla 5): (a) fuera del MVP (Recomendada); (b) dentro.
-9. **Semillas de fuera del valle** (reglas 5 y 16): (a) no en el MVP (Recomendada; las especies nuevas llegan con reforestación o exploración); (b) una lluvia de semillas lenta desde los bordes (lore 1.3.3: hay ecosistemas supervivientes fuera).
-10. **Coeficientes de hidrología** (Interacción; Parámetros): (a) `mejora_veg`, `sombra_veg` y `sombra_orilla` pasan a vegetación con los mismos valores y siguen siendo globales en el MVP (Recomendada; propagación a hidrología, aprobada); (b) por especie, ponderados por la copa (cambia F2–F4 de hidrología). Nota para el spike R-04: con los valores de hidrología, su tope de F3 casi siempre manda sobre T_plantas.
-11. **Cobertura de la orilla** (regla 19): hidrología usa `cobertura_orilla` en su F4 sin definirla. Propuesta a hidrología: la media de la cobertura publicada en las celdas sin agua visible a `radio_orilla_m` o menos (parámetro nuevo de hidrología).
-12. **Germinación bajo un montón suelto** (regla 18): (a) no germina (Recomendada: el montón tapa el suelo); (b) sí.
-13. **Taray** (Parámetros): el borrador dice «humedad < 30»; se ha leído como tolerancia a la sequía (5–100), no como límite superior, porque la generación lo usa como ribera de clima seco. (a) Tolerancia (Recomendada); (b) límite superior 30. **13b. Viabilidad visible para el jugador** al plantar: la deciden ciclo de vida y reforestación.
-14. **Valores sin fuente** (Parámetros): los rangos de humedad son del borrador; el resto es análisis propio (tiempos de crecimiento, cantidades de madera, kc de FAO-56, umbrales de helada y calor). Hay que citarlos con enlace o calibrarlos en el soak.
-15. **Banco de semillas de la herbácea** (reglas 15 y 21): (a) en toda celda de tierra libre, también la excavada sin suelo, frenada por su fertilidad baja (Recomendada); (b) solo con suelo, y la excavada se coloniza desde las vecinas.
-16. **Planta sin existencias al retirarla** (Casos límite): se retira sin entregar nada. Confirmar que no choca con la regla 2 de recursos, que es de la lista de especies.
-17. **Primera dispersión de primavera** (Casos límite): (a) no hay el año 1 (Recomendada: la partida empieza en primavera sin anuncio); (b) se dispara al empezar la partida.
-18. **Orden de suelo en la fase 3** (requisito S5): lo decide suelo.
-19. **Consumo de los cultivos** (regla 20): (a) vegetación suma el de cultivos y publica un solo T_plantas (Recomendada, como la cobertura); (b) cultivos lo publica aparte e hidrología suma los dos.
+Las preguntas 1 a 19 (con 6b y 13b) están **resueltas por el usuario el 2026-11-27, con la opción recomendada en todas**; se conservan numeradas porque otros documentos las citan. Quedan dos preguntas nuevas, surgidas al aplicar las decisiones (20 y 21).
+
+1. **Resuelta (usuario, 2026-11-27): fantasía del jugador.** (a) Cuidar sitios y que el verde siga al agua.
+2. **Resuelta (usuario, 2026-11-27): herbácea espontánea en el MVP.** Sí, como capa por celda.
+3. **Resuelta (usuario, 2026-11-27): catálogo del MVP.** Chopo, sauce, taray, retama, romero, tomillo, nopal, junco y herbácea.
+4. **Resuelta (usuario, 2026-11-27): nopal silvestre.** Especie de vegetación naturalizada, además de cultivo (D23).
+5. **Resuelta (usuario, 2026-11-27): dispersión y germinación en el MVP.** Sí; no llegan semillas de fuera del valle (pregunta 9).
+6. **Resuelta (usuario, 2026-11-27): retirada por obra.** La planta desaparece con su raíz y no rebrota. **6b. Resuelta: unidad de la materia orgánica para suelo (S2):** kg por celda y día natural, la de vegetación; suelo la convierte a su `mo_pct` (F3 de suelo).
+7. **Resuelta (usuario, 2026-11-27): caducifolias en el MVP.** Sí, con `cobertura_invierno_frac` (cobertura reducida en invierno). Cómo se distingue en la vista una caducifolia en invierno de una planta muerta lo fija el art-director (requisito visual, no se decide aquí).
+8. **Resuelta (usuario, 2026-11-27): fuego.** Fuera del MVP.
+9. **Resuelta (usuario, 2026-11-27): semillas de fuera del valle.** No en el MVP; las especies nuevas llegan con reforestación o exploración.
+10. **Resuelta (usuario, 2026-11-27): coeficientes de hidrología.** `mejora_veg`, `sombra_veg` y `sombra_orilla` pasan a vegetación con los mismos valores y siguen siendo globales en el MVP (propagación a hidrología, aprobada). Nota para el spike R-04: con los valores de hidrología, su tope de F3 casi siempre manda sobre T_plantas.
+11. **Resuelta (usuario, 2026-11-27): cobertura de la orilla.** Se acepta la propuesta a hidrología: `cobertura_orilla` es la media de la cobertura publicada en las celdas sin agua visible a `radio_orilla_m` o menos (parámetro nuevo de hidrología; propagación).
+12. **Resuelta (usuario, 2026-11-27): germinación bajo un montón suelto.** No germina: el montón tapa el suelo.
+13. **Resuelta (usuario, 2026-11-27): taray.** Tolerancia a la sequía (5–100), no límite superior 30. **13b. Resuelta: viabilidad visible para el jugador al plantar**: la deciden ciclo de vida y reforestación; vegetación solo da el dato (contrato provisional, sin esas especificaciones).
+14. **Resuelta (usuario, 2026-11-27): valores sin fuente.** Los rangos de humedad son del borrador; el resto es análisis propio, que se calibra con el soak y se cita después.
+15. **Resuelta (usuario, 2026-11-27): banco de semillas de la herbácea.** En toda celda de tierra libre, también la excavada sin suelo, frenada por su fertilidad baja.
+16. **Resuelta (usuario, 2026-11-27): planta sin existencias al retirarla.** Se retira sin entregar nada; no choca con la regla 2 de recursos, que es de la lista de especies.
+17. **Resuelta (usuario, 2026-11-27): primera dispersión de primavera.** No hay el año 1 (la partida empieza en primavera sin anuncio).
+18. **Resuelta (usuario, 2026-11-27): orden de suelo en la fase 3.** Hidrología → suelo → vegetación → cultivos (S5); declararlo en `partida/tiempo` es propagación.
+19. **Resuelta (usuario, 2026-11-27): consumo de los cultivos.** Vegetación suma el de cultivos y publica un solo T_plantas, como la cobertura.
+20. **[PREGUNTA] Fertilidad de las especies frente a la escala de suelo.** Al alinear el contrato, la fertilidad de vegetación es la salud del suelo (0–100), y con los valores propuestos de suelo el erial arranca con salud 2,5 (grava), 7,5 (arena), 20 (limo) y 25 (arcilla); el borrador de ecología dice que bajo 20 no arraigan las plantas, y el chopo y el sauce pedían 20 como mínimo (las plantas de ribera habrían muerto en el limo, f_suelo = 0). Para no bloquear, se bajaron como propuesta `fertilidad_min`/`fertilidad_opt` de chopo, sauce, junco y romero (Parámetros). Alternativas: (a) mantener la bajada (propuesta actual); (b) subir `mo_inicial_pct` por sustrato en suelo, con lo que el erial arranca con más salud (afecta a suelo, pregunta 10 y D10); (c) un bonus de suelo cerca del agua (descartado por el usuario en suelo, pregunta 10). Hay que decidirlo o calibrarlo con el soak (CA-36).
+21. **[PREGUNTA] Tolerancia por especie al pH y a la sal** (requisito S6). En el MVP vegetación solo lee la salud del suelo (que ya incluye el pH) y ninguna especie tiene tolerancia propia; el taray tolera la sal (B: ecology) y no se modela. Hay que decidir si llega con cultivos o con el estado ecológico.
