@@ -3,6 +3,9 @@
 
 Solo la sesión principal edita este fichero y la base. Una versión nueva cambia `VERSION`.
 
+## v1.1 — 2026-11-27
+`scripts/nuevo-spike.ps1`: `-Partes banco,valle,godot` acepta también una cadena separada por comas (con `powershell -File` la lista llegaba como una sola cadena y fallaba la validación). Propuesto por el spike `spike-agua-gpu-multirresolucion`. Sin otros cambios; las demás piezas siguen en v1.
+
 ## v1 — 2026-11-27
 Primera versión, extraída y generalizada de los spikes y prototipos existentes.
 

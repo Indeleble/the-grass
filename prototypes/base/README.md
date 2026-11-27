@@ -1,7 +1,7 @@
 <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1 -->
 # Base de spikes y prototipos
 
-**Versión: v1** (ver `VERSION` y `CAMBIOS.md`). Código desechable: no entra en `src/`, sin TDD, no referencia `src/`. Cada pieza lleva en su cabecera `SPIKE — NO PARA PRODUCCIÓN / Pieza de la base vN`. Catálogo de todas las piezas (también las que no están aquí): `../catalogo.md`.
+**Versión: v1.1** (ver `VERSION` y `CAMBIOS.md`). Código desechable: no entra en `src/`, sin TDD, no referencia `src/`. Cada pieza lleva en su cabecera `SPIKE — NO PARA PRODUCCIÓN / Pieza de la base vN`. Catálogo de todas las piezas (también las que no están aquí): `../catalogo.md`.
 
 ## Qué contiene
 | Carpeta | Pieza |

@@ -1,13 +1,18 @@
-# SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1
+# SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1.1
 # Copia la base (o las partes pedidas) a prototypes/<slug>/ y anota la versión en BASE-VERSION.txt.
 # Se copia, nunca se referencia en vivo. Uso (ruta literal del script, desde cualquier sitio):
 #   powershell -NoProfile -File "C:\GameDev\The Grass\prototypes\base\scripts\nuevo-spike.ps1" -Slug spike-xxx -Partes banco,valle,godot
 # Estructura resultante: <slug>/sim (banco), <slug>/sim/valle (carga del valle), <slug>/godot (plantilla Godot).
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[a-z0-9][a-z0-9-]*$')][string]$Slug,
-    [ValidateSet('banco', 'valle', 'godot')][string[]]$Partes = @('banco', 'valle', 'godot')
+    [string[]]$Partes = @('banco', 'valle', 'godot')
 )
 $ErrorActionPreference = 'Stop'
+# Con "powershell -File" una lista con comas llega como una sola cadena: se divide.
+$Partes = @($Partes | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($parte in $Partes) {
+    if (@('banco', 'valle', 'godot') -notcontains $parte) { throw "Parte desconocida '$parte': usa banco, valle o godot." }
+}
 $base = Split-Path -Parent $PSScriptRoot
 $destino = Join-Path (Split-Path -Parent $base) $Slug
 $version = (Get-Content -Raw (Join-Path $base 'VERSION')).Trim()
