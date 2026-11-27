@@ -1,0 +1,3 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=det dispatch=indirect lists=separate out=../resultados/G-det-indirect-separate.txt
+# compute lists: one per dispatch; dispatch: indirect
+GPU-DET 1 km 60 steps: run0=0x1AD7E966F8D0FE03(imb=22843)  run1=0xDFA9EF640D68FD90(imb=27441)  run2=0x97613116F1D9FE26(imb=18669) -> DIFFERENT

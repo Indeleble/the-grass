@@ -1,0 +1,7 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=storm kernel=fused groups-factor=2 agg=4 out=../resultados/G-tormenta-8m.txt
+# kernel: fused (faces + volume in one dispatch, ping-pong, even substeps)
+# compute lists: one per activation window; dispatch: direct, groups = min(tiles, 2*active + 256) with early exit
+GPU-TORMENTA map=4000 m cell=8 m (aggregated from 2 m) rain=20 mm in one step steps=120
+GPU-TORMENTA runoff=1: ms_per_step first10_median=1.99 median=1.79 max=4.86 | max_speed median=22.40x worst_step=8.24x | at_worst substeps=20 active_tiles=1024 wait=1.17 read=1.54 | end active_tiles=1018 imbalance_units=0
+GPU-TORMENTA runoff=0,25: ms_per_step first10_median=1.78 median=1.77 max=2.26 | max_speed median=22.61x worst_step=17.66x | at_worst substeps=44 active_tiles=1024 wait=1.17 read=1.03 | end active_tiles=1014 imbalance_units=0
+GPU-TORMENTA runoff=0,05: ms_per_step first10_median=1.33 median=1.05 max=2.14 | max_speed median=37.93x worst_step=18.65x | at_worst substeps=20 active_tiles=909 wait=1.64 read=0.45 | end active_tiles=911 imbalance_units=0

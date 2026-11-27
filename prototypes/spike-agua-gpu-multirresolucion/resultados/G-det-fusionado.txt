@@ -1,0 +1,4 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=det kernel=fused groups-factor=2 out=../resultados/G-det-fusionado.txt
+# kernel: fused (faces + volume in one dispatch, ping-pong, even substeps)
+# compute lists: one per activation window; dispatch: direct, groups = min(tiles, 2*active + 256) with early exit
+GPU-DET 1 km 60 steps: run0=0x86940D07D782911E(imb=0)  run1=0x86940D07D782911E(imb=0)  run2=0x86940D07D782911E(imb=0) -> IDENTICAL

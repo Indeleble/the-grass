@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1, ampliada por spike-agua-gpu-multirresolucion: enlaza la gemela de CPU y la carga del valle de ../sim -->
+  <!-- El nombre debe ser <assembly_name>.csproj o Godot no lo compila (docs/90-referencias/godot/version.md). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>SpikeGodot</RootNamespace>
+    <AssemblyName>SpikeGodot</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\sim\AguaParams.cs;..\sim\IWater.cs;..\sim\Grid.cs;..\sim\IntWater.cs;..\sim\Args.cs;..\sim\Json.cs;..\sim\Registro.cs;..\sim\Medida.cs;..\sim\Rng.cs;..\sim\valle\Terrain.cs;..\sim\valle\ValleParams.cs" Link="sim\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

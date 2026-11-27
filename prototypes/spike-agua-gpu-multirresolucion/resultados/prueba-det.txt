@@ -1,0 +1,5 @@
+# prueba-det det --name prueba-det --out resultados/prueba-det.txt
+# 2026-11-27 14:24 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+DET int 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x11A789106125FB5C(imb=0)  16t_b=0x11A789106125FB5C(imb=0)  8t=0x11A789106125FB5C(imb=0)  1t=0x11A789106125FB5C(imb=0) -> IDENTICAL
+DET mr 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x3019CB32E9ADCC26(imb=0)  16t_b=0x3019CB32E9ADCC26(imb=0)  8t=0x3019CB32E9ADCC26(imb=0)  1t=0x3019CB32E9ADCC26(imb=0) -> IDENTICAL

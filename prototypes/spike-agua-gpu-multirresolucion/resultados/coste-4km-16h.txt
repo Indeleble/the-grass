@@ -1,0 +1,10 @@
+# coste-4km coste --methods int,mr --name coste-4km --out resultados/coste-4km-16h.txt
+# 2026-11-27 14:33 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+COSTE map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20x5 threads=16 budget_cpu=250 ms per real s -> ms_per_step at 10x <= 4.17
+COSTE int estiaje q=0.183: ms_per_step median=41.11 max=60.32 warm_s=9.8 | max_speed median=1.01x with_max=0.69x | substeps_last=87 cell_substeps_last=11,514,624 active_tiles=517 imbalance_units=0
+COSTE int primavera q=1.826: ms_per_step median=152.78 max=173.12 warm_s=26.0 | max_speed median=0.27x with_max=0.24x | substeps_last=163 cell_substeps_last=32,043,008 active_tiles=768 imbalance_units=0
+COSTE int pico q=3.026: ms_per_step median=181.94 max=207.87 warm_s=29.9 | max_speed median=0.23x with_max=0.20x | substeps_last=166 cell_substeps_last=35,909,120 active_tiles=845 imbalance_units=0
+COSTE mr estiaje q=0.183: ms_per_step median=14.55 max=16.57 warm_s=3.7 | max_speed median=2.86x with_max=2.51x | substeps_last=87 K=8 fine_blocks=924/250,000 cell_updates_last_step=1,925,484 active_tiles=517 refined=925 coarsened=1 imbalance_units=0
+COSTE mr primavera q=1.826: ms_per_step median=92.61 max=109.81 warm_s=13.7 | max_speed median=0.45x with_max=0.38x | substeps_last=157 K=8 fine_blocks=2,890/250,000 cell_updates_last_step=8,622,126 active_tiles=723 refined=2891 coarsened=1 imbalance_units=0
+COSTE mr pico q=3.026: ms_per_step median=123.84 max=137.82 warm_s=17.8 | max_speed median=0.34x with_max=0.30x | substeps_last=173 K=8 fine_blocks=4,144/250,000 cell_updates_last_step=13,001,296 active_tiles=812 refined=4145 coarsened=1 imbalance_units=0

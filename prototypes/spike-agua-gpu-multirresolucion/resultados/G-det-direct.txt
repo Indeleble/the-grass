@@ -1,0 +1,3 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=det out=../resultados/G-det-direct.txt
+# compute lists: one per activation window; dispatch: direct, groups = all tiles with early exit
+GPU-DET 1 km 60 steps: run0=0x3C8E63BB398E4AFF(imb=0)  run1=0x3C8E63BB398E4AFF(imb=0)  run2=0x3C8E63BB398E4AFF(imb=0) -> IDENTICAL

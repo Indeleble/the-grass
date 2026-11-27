@@ -1,0 +1,33 @@
+# tormenta-fid tormenta-fid --methods int,mr,int8 --out resultados/tormenta-fid.txt
+# 2026-11-27 15:07 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm runoff=1 hours=3 faces=248/496/752/992 thresholds=0.05/0.01 m
+REF ms_per_step median=4909 volume_end_m3=5168 cells_processed=1,918,464 substeps_total=108623 closure=-8.6e-9
+REF face x=248: peak=1.640 at_min=4
+REF face x=496: peak=2.285 at_min=22
+REF face x=752: peak=2.356 at_min=39
+REF face x=992: peak=3.916 at_min=2
+CAND int: ms_per_step median=139.6 max=264.8 volume_end_m3=2246 substeps_last=120 cell_substeps_last=21,686,272 active_tiles=705 imbalance_units=0
+  face x=248: peak=1.611 err=-1.7% at_min=25
+  face x=496: peak=2.763 err=21.0% at_min=23
+  face x=752: peak=2.968 err=26.0% at_min=38
+  face x=992: peak=3.600 err=-8.1% at_min=2
+  extent >0.05 m: IoU_1h=0.809 (cand 12443 / ref 15337) IoU_end=0.188 (cand 1090 / ref 5762)
+  extent >0.01 m: IoU_1h=0.903 (cand 22799 / ref 24948) IoU_end=0.240 (cand 2830 / ref 11720)
+  -> max|peak_err|=26.0% IoU_1h(visible)=0.809: FAILS
+CAND mr: ms_per_step median=45.0 max=94.0 volume_end_m3=2297 substeps_last=111 K=8 fine_blocks=502/15,625 cell_updates_last_step=2,017,758 active_tiles=688 refined=5960 coarsened=5458 imbalance_units=0
+  face x=248: peak=1.862 err=13.5% at_min=10
+  face x=496: peak=2.646 err=15.8% at_min=25
+  face x=752: peak=2.890 err=22.7% at_min=43
+  face x=992: peak=3.239 err=-17.3% at_min=36
+  extent >0.05 m: IoU_1h=0.843 (cand 13109 / ref 15337) IoU_end=0.183 (cand 1091 / ref 5762)
+  extent >0.01 m: IoU_1h=0.720 (cand 27512 / ref 24948) IoU_end=0.216 (cand 3187 / ref 11720)
+  -> max|peak_err|=22.7% IoU_1h(visible)=0.843: FAILS
+CAND int8: ms_per_step median=2.9 max=6.3 volume_end_m3=4957 substeps_last=24 cell_substeps_last=393,216 active_tiles=64 imbalance_units=0
+  face x=248: peak=1.573 err=-4.1% at_min=24
+  face x=496: peak=2.649 err=16.0% at_min=23
+  face x=752: peak=2.888 err=22.6% at_min=39
+  face x=992: peak=3.431 err=-12.4% at_min=2
+  extent >0.05 m: IoU_1h=0.948 (cand 15186 / ref 15337) IoU_end=0.638 (cand 3896 / ref 5762)
+  extent >0.01 m: IoU_1h=0.796 (cand 27375 / ref 24948) IoU_end=0.726 (cand 9801 / ref 11720)
+  -> max|peak_err|=22.6% IoU_1h(visible)=0.948: FAILS
