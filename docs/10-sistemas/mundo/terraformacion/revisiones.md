@@ -465,3 +465,8 @@ Sesión principal en modo admin (admin15), con las decisiones del usuario del 20
 - Regla 13: nueva viñeta «Aviso de zona modificada». Cuando un tramo cambia el terreno de una celda con plantas o herbácea, terraformación publica el aviso de esa celda (el dato técnico de `mundo/generacion-del-mapa`, que lee `ecologia/vegetacion`, regla 21). No es un aviso al jugador.
 - Tabla de interacción con vegetación: nombra el aviso.
 - pruebas.md: CA-24n (el aviso se publica por celda con plantas o herbácea, en el paso en que cambia el terreno).
+
+## Cambio aprobado por el usuario (2026-11-27)
+Sesión principal en modo admin, consecuencia de las decisiones del usuario sobre el borrador de `construccion/obras`. Sin /design-review; el estado sigue siendo aprobado.
+- Tabla de dependencias: `construccion/obras` pasa de «sin especificación» a enlace (`construccion/obras/especificacion.md`), donde figura el borrador.
+- Por qué: obras ya tiene especificación (borrador) y las reglas 2 y 3 de terraformación se ejecutan allí.

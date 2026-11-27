@@ -465,7 +465,7 @@ Donde `Δh_borde` = 0 no hay muro.
 | mundo/generacion-del-mapa (aprobada) | Fuerte | Altura y columna de estratos iniciales; mapa estático del agua; afloramientos; `tipo` tierra o roca de cada sustrato (su regla 6; regla 7) | — |
 | agua/hidrologia (aprobada) | Fuerte | Cambios de altura → respuesta; lámina de agua → tramos bajo agua | — |
 | partida/tiempo (aprobada) | Fuerte | Fases del paso y orden total de los comandos (reglas 10 y 12); día de juego (regla 1) | — |
-| construccion/obras | Fuerte | Ejecuta los tramos dentro del orden mínimo | Modo de validación: aplica directamente, en el orden mínimo (ciclo 7 del mapa de sistemas) |
+| construccion/obras | Fuerte | Ejecuta los tramos dentro del orden mínimo | Especificación en `construccion/obras` (borrador); en modo de validación, aplica directamente, en el orden mínimo (ciclo 7 del mapa de sistemas) |
 | produccion/recursos-y-materiales (borrador) | Fuerte | IDs `tierra`, `piedra`, `madera`, `lena` y `residuos_vegetales`; atributos de la tierra; existencias, reservas y compromisos (su F3); montones sueltos y celda libre (su regla 9) | — (en validación, las existencias las fija el escenario: su regla 6c) |
 | logistica/transporte | Fuerte | Llevar la tierra, la piedra y el material, con su coste | En validación, se mueven sin transporte ni coste |
 | logistica/almacenamiento (borrador) | Débil | Adónde van la madera, la leña y el residuo vegetal de las plantas retiradas y los montones sueltos de la huella: al más cercano entre la celda libre y un almacenamiento con hueco (su regla 13); vaciado de un almacenamiento pisado por una obra (su regla 14; regla 5 de aquí) | Hasta su implementación: montón suelto en la celda libre más cercana fuera de la huella (decisión del usuario, 2026-11-26) |
@@ -544,7 +544,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 | logistica/caminos | Caminos como borde duro o borrados en parte (su regla 12); pasarela: tablero que no corta el terreno y pilares con apoyo (regla 9); celdas que no se pueden recorrer bajo un acopio (regla 8); estados Bloqueado y En reemplazo | Reglas 11 y 12; estados |
 | partida/tiempo | Fases del paso (regla 12), orden total de los comandos (regla 10), día de juego (regla 1) | Reglas 3 y 16; Cadencias |
 | interfaz/herramientas-de-trazado | Plano y estados (reglas 1 y 6), clases de validez (regla 3), subherramientas y formas (17–23), huella (22b) | Reglas 1, 2, 8, 11 y 12; Requisitos de interfaz |
-| construccion/obras (sin especificación) | Ejecución de los tramos | Reglas 2 y 3 |
+| construccion/obras (`construccion/obras/especificacion.md`, borrador) | Ejecución de los tramos | Reglas 2 y 3 |
 | produccion/recursos-y-materiales (borrador) | Tierra, piedra, madera, leña y residuo vegetal (regla 12); existencias, reservas y compromisos (reglas 7 y 8, F3); montones sueltos, celda libre y excepción de las plantas retiradas por una obra (regla 9); madera, leña y residuo vegetal (regla 10); montón con agua en una huella (Casos límite) | Reglas 4, 5, 7, 9, 13 y 14 |
 | logistica/transporte (sin especificación) | Transporte y su coste | Regla 4 |
 | interfaz/ciclo-de-luz (borrador) | Regla 10 (marcas sin sombreado, sin niebla ni procesado de pantalla; ni agua, ni lluvia ni nubes las tapan) | Requisitos visuales (obra en curso) |
