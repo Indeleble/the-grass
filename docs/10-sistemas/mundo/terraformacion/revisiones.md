@@ -451,3 +451,11 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 - Regla 13, «Dónde quedan»: «directamente como montón suelto» pasa a «en tránsito, con el tramo de traslado de la obra» (decisión 6a de la tercera revisión de recursos: lo que deja una planta retirada llega a la celda libre con el traslado de la obra, no sin coste). No contradice la regla 5 (cuarta manera de nacer, «en tránsito hacia el almacenamiento que declare su dueño»): aquí el destino provisional es la celda libre mientras no exista `logistica/almacenamiento`.
 - pruebas.md: CA-24b ajustado (van en tránsito con el tramo de traslado).
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (opción recomendada en todas las preguntas de `mundo/suelo`, `ecologia/vegetacion` y `logistica/almacenamiento`). Sin /design-review; el estado no cambia.
+- Regla 6: las propiedades que define suelo son `mo_pct` y `ph` (atributos continuos de la tierra con suelo).
+- Regla 5: nueva viñeta «Almacenamiento pisado por una obra»: construible, con un tramo de vaciado antes de los tramos que lo tocan (regla 3, punto 1), con agua Bajo agua, y las celdas dejan de ser del almacenamiento al terminar. Un acopio no se coloca sobre un almacenamiento (regla 5, «Dónde se coloca»).
+- Regla 13: el destino de las plantas retiradas y de los montones de la huella pasa a ser el más cercano entre la celda libre y un almacenamiento con hueco (si empatan, el almacenamiento; lo que no cabe, a la celda libre), según la regla 13 de almacenamiento. Las cantidades de una planta dependen de su tamaño y estado (F11 de vegetación).
+- Interacción, Dependencias y Referencias cruzadas: suelo, almacenamiento y vegetación figuran como borrador, no «sin especificación».
+- pruebas.md: CA-94i (almacenamiento pisado), CA-94j (con agua), CA-24k (destino al almacenamiento más cercano), CA-24l (acopio no sobre almacenamiento) y CA-24m (cantidad según tamaño y estado).
