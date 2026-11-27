@@ -103,3 +103,8 @@ Resumen: el usuario eligió la opción recomendada en las tres decisiones de la 
 - **[PREGUNTA 17] nueva:** con el aporte realista el erial tarda décadas en ser fértil con vegetación sola; el objetivo de la pregunta 11 (unos 10 años) solo se alcanza con enmiendas. Tres opciones en la especificación; no se elige.
 Pruebas: CA-04a, CA-04b, CA-04g, CA-04i y CA-04k ajustados; nuevos CA-04n, CA-06g y CA-11d; cabecera de pruebas.md al día.
 Propagaciones para la principal (no tocadas): ninguna a documentos aprobados. Vegetación (borrador) comparte el contrato y se actualiza en esta misma sesión. Memoria: anotar la pregunta 17 abierta.
+
+## Decisiones del usuario aplicadas — 2026-11-27 (preguntas tras la primera revisión)
+Sesión: principal, modo admin · Estado de la especificación: borrador (sin cambio).
+- **17 (ritmo de recuperación), opción (a):** se mantiene el aporte realista. El objetivo de pasar de erial a fértil en unos 10 años solo vale con enmiendas; con vegetación sola tarda décadas (≈ 1,55 % de MO a los 40 años). Consecuencia: en el MVP la única enmienda es la ceniza, así que el suelo mejora despacio hasta que lleguen el compost y los procesos. Cerrada como «Resuelta (usuario, 2026-11-27)»; ajustados la cita de F3 y las notas de pruebas.md (CA-11d). CA-11a y CA-11b no cambian.
+- Preguntas abiertas de suelo: 0.
