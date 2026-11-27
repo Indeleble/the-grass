@@ -5,12 +5,12 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 46 |
+| borrador | 50 |
 | en-revision | 0 |
 | aprobado | 17 |
-| Preguntas abiertas | 37 |
+| Preguntas abiertas | 43 |
 
-Cuenta los 63 documentos con cabecera YAML (los 57 anteriores más la especificación y las pruebas de `produccion/zonas`, `construccion/obras` y `colonos/necesidades`, en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
+Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisiones.md` de `produccion/zonas`, `construccion/obras` y `colonos/necesidades` y la ficha del spike del método único del agua, todos en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -83,6 +83,7 @@ Cuenta los 63 documentos con cabecera YAML (los 57 anteriores más la especifica
 - [Revisión del árbol de sistemas](30-investigacion/revision-arbol-sistemas-2026-11-21.md): borrador
 - [Revisión de alcance del mapa de sistemas](30-investigacion/revision-alcance-2026-11-21.md): borrador
 - [Spike — terreno, agua y caminos juntos (R-01, R-04, R-06)](30-investigacion/spike-terreno-agua-caminos.md): borrador, resultado parcial, 7 preguntas abiertas
+- [Spike — método único del agua](30-investigacion/spike-agua-metodo-unico.md): borrador, 6 preguntas abiertas (lista «Preguntas nuevas»)
 
 ## Referencias
 - [Referencias](90-referencias/README.md): índice de la carpeta
@@ -115,6 +116,7 @@ Cuenta los 63 documentos con cabecera YAML (los 57 anteriores más la especifica
 19. **Recuento tras las decisiones de la tercera pasada (2026-11-27):** suelo cierra la 17 (aporte realista; el objetivo de 10 años solo con enmiendas, y en el MVP la única es la ceniza) y vegetación cierra la 29, 30 y 31 (recuperación lenta del vigor tras la tala, `recuperacion_vigor_tala_dia`); ambos índices ya contaban 0, que ahora coincide con sus especificaciones. Generación recibe la banda de agua del chopo (0–12 m) sin cambios de texto en su especificación. Se suma la ficha del spike de terreno, agua y caminos con 7 preguntas nuevas en su lista «Preguntas nuevas». Quedan: mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README), ficha del spike 7 y el registro TR 5; total 38 (33 sin el registro TR).
 20. **Aprobación de tres especificaciones (2026-11-27)**: suelo, vegetación y almacenamiento pasan a `aprobado`; sus `pruebas.md` y `revisiones.md` siguen en borrador. Quedan aprobadas 15 especificaciones y 2 documentos de visión (17 en total). El recuento de preguntas abiertas no cambia (38; 33 sin el registro TR).
 21. **Zonas, obras y necesidades (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario (9, 11 y 13), propagadas a ocho documentos aprobados (informe `impacto-2026-11-27-zonas-obras-necesidades.md`). Las decisiones del usuario sobre los puntos que dejó la propagación (masa de la ceniza, sin umbral mínimo de montón, etiquetas, avisos y criterios nuevos de pruebas) se aplicaron el mismo día en modo admin. Recuento: el mapa de sistemas pasa de 3 a 2 preguntas (la 4, cerrada); zonas, obras y necesidades 0. Quedan: mapa 2, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README), ficha del spike 7 y el registro TR 5; total 37 (32 sin el registro TR). Las tres especificaciones nuevas necesitan `/design-review` en una sesión independiente. `produccion/zonas` y `construccion/obras` aún no tienen `revisiones.md`.
+22. **Pasada del 2026-11-27 (tras zonas-obras-necesidades)**: `produccion/zonas`, `construccion/obras` y `colonos/necesidades` ya tienen `revisiones.md` (borrador). Se suma la ficha del spike del método único del agua con 6 preguntas nuevas. Total: 43 (38 sin el registro TR). Los README de `produccion/zonas` y `colonos/necesidades` están reclamados por las sesiones `zonas-rev2` y `necesidades-rev2` y no se han regenerado: su bloque aún no lista el `revisiones.md` (pasar `/indexar-docs` tras integrarlas). Los recuentos de la fila de cada sistema y de los puntos 6 a 21 son históricos.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

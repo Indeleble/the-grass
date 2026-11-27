@@ -9,4 +9,5 @@ Cómo se construye cualquier cosa: encargo, materiales, trabajo de los colonos, 
 |---|---|---|---|
 | [Especificación](especificacion.md) | borrador | 2026-11-27 | 0 |
 | [Pruebas](pruebas.md) | borrador | 2026-11-27 | — |
+| [Revisiones](revisiones.md) | borrador | 2026-11-27 | — |
 <!-- indice:fin -->

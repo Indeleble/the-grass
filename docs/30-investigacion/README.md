@@ -9,4 +9,5 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Revisión del árbol de sistemas](revision-arbol-sistemas-2026-11-21.md) | borrador | 2026-11-21 | 0 |
 | [Revisión de alcance del mapa de sistemas](revision-alcance-2026-11-21.md) | borrador | 2026-11-21 | 0 |
 | [Spike — terreno, agua y caminos juntos (R-01, R-04, R-06)](spike-terreno-agua-caminos.md) | borrador | 2026-11-27 | 7 |
+| [Spike — método único del agua](spike-agua-metodo-unico.md) | borrador | 2026-11-27 | 6 |
 <!-- indice:fin -->
