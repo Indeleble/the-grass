@@ -1,16 +1,16 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-26 (última pasada: tras aprobar avisos, recursos y materiales, clima, atributos y habilidades y ciclo de luz). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-27 (última pasada: tras integrar los borradores de suelo, vegetación y almacenamiento con sus decisiones del usuario). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 33 |
+| borrador | 42 |
 | en-revision | 0 |
 | aprobado | 14 |
-| Preguntas abiertas | 30 |
+| Preguntas abiertas | 33 |
 
-Cuenta los 47 documentos con cabecera YAML (recontados el 2026-11-26: el índice anterior decía 41 borradores, 3 de más). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
+Cuenta los 56 documentos con cabecera YAML (47 del 2026-11-26 más los nueve de suelo, vegetación y almacenamiento: especificación, pruebas y revisiones de cada uno; las tres especificaciones nuevas están en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -27,13 +27,13 @@ Cuenta los 47 documentos con cabecera YAML (recontados el 2026-11-26: el índice
 |---|---|---|---|---|---|---|
 | [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [aprobado](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 4 |
 | | terraformacion | [aprobado](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
-| | suelo | pendiente | pendiente | — | — | 0 |
+| | suelo | [borrador](10-sistemas/mundo/suelo/especificacion.md) | [borrador](10-sistemas/mundo/suelo/pruebas.md) | — | — | 0 (las 13, resueltas el 2026-11-27) |
 | | clima | [aprobado](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 (la 6 y la 7, cerradas el 2026-11-26) |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
-| | vegetacion | pendiente | pendiente | — | — | 0 |
+| | vegetacion | [borrador](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 2 (la 20 y la 21, nuevas; las 19 anteriores, resueltas el 2026-11-27) |
 | | fauna | pendiente | pendiente | — | — | 0 |
 | | reforestacion | pendiente | pendiente | — | — | 0 |
 | [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones) |
@@ -53,7 +53,7 @@ Cuenta los 47 documentos con cabecera YAML (recontados el 2026-11-26: el índice
 | | cocina | pendiente | pendiente | — | — | 0 |
 | [agricultura](10-sistemas/agricultura/README.md) | cultivos | pendiente | pendiente | — | — | 0 |
 | | ganaderia | pendiente | pendiente | — | — | 0 |
-| [logistica](10-sistemas/logistica/README.md) | almacenamiento | pendiente | pendiente | — | — | 0 |
+| [logistica](10-sistemas/logistica/README.md) | almacenamiento | [borrador](10-sistemas/logistica/almacenamiento/especificacion.md) | [borrador](10-sistemas/logistica/almacenamiento/pruebas.md) | — | — | 0 (las 7, resueltas el 2026-11-27) |
 | | transporte | pendiente | pendiente | — | — | 0 |
 | | caminos | [aprobado](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 3 (2 aplazadas) |
 | [construccion](10-sistemas/construccion/README.md) | edificios | pendiente | pendiente | — | — | 0 |
@@ -76,7 +76,7 @@ Cuenta los 47 documentos con cabecera YAML (recontados el 2026-11-26: el índice
 | | ciclo-de-luz | [aprobado](10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | [borrador](10-sistemas/interfaz/ciclo-de-luz/pruebas.md) | — | — | 0 |
 
 ## Arquitectura
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 4 preguntas abiertas. Falta el resto de la arquitectura (capas, flujo, ADR).
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 5 preguntas abiertas (22 TR nuevos el 2026-11-27: suelo, vegetación, almacenamiento y el orden de la fase 3). Falta el resto de la arquitectura (capas, flujo, ADR).
 
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
@@ -110,6 +110,7 @@ Cuenta los 47 documentos con cabecera YAML (recontados el 2026-11-26: el índice
 15. **README reclamados sin regenerar**: resuelto el 2026-11-26. Los bloques de índice de `mundo/clima/`, `produccion/recursos-y-materiales/` y `colonos/atributos-y-habilidades/` ya listan su especificación, pruebas y revisiones; `interfaz/ciclo-de-luz/` lista también su `revisiones.md`, y `00-vision/` muestra la descripción como aprobada, como dice su cabecera.
 16. **Fila de clima en Dependencias de herramientas de trazado** (aprobada): sigue diciendo «viento local», mientras que su regla 16 ya dice «viento a ras de suelo» (cierre de pendientes, 2026-11-26). Propuesta de redacción para otra tanda de admin; solo se informa.
 17. **Aprobación de cinco especificaciones (2026-11-26)**: avisos, recursos y materiales, clima, atributos y habilidades y ciclo de luz pasan a `aprobado`. Sus `pruebas.md` y `revisiones.md` siguen en borrador. Quedan aprobadas 12 especificaciones y 2 documentos de visión (14 en total).
+18. **Suelo, vegetación y almacenamiento (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario con la opción recomendada, sin `/design-review` independiente y propagadas a los documentos aprobados. Recuento tras la pasada: suelo 0, vegetación 2 (la 20, fertilidad de las especies frente a la escala de suelo, y la 21, tolerancia al pH y a la sal), almacenamiento 0 y el registro TR 5 (se añade la pregunta 6, los TR de ADR sin decidir); total 33 (28 sin el registro TR). Problemas menores: la sección «Preguntas abiertas» de vegetación conserva al principio las preguntas 1 y 2 con su texto original antes del resumen de las resueltas (texto duplicado, sin `[PREGUNTA]`); y el informe de revisiones de suelo no trae apartado de cobertura de `medicine.md` aunque se esperaba (ninguna fila de medicine apunta a suelo). Aviso de calibración de suelo y vegetación: el aporte de materia orgánica sale muy por debajo del objetivo (erial a fértil en unos 10 años); se calibra con el soak.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

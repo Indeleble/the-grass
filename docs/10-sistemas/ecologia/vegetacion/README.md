@@ -7,6 +7,7 @@ Flora mediterránea semiárida real con el nopal naturalizado: especies, germina
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-27 | 2 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-27 | — |
+| [Revisiones](revisiones.md) | borrador | 2026-11-27 | — |
 <!-- indice:fin -->
