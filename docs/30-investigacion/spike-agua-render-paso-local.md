@@ -226,11 +226,13 @@ NO MEDIDO: L en GPU; GPU objetivo; Terrain3D en la escena (se usó la plantilla 
 - **ADR de asentamiento** (TR-agua-010): sin datos nuevos.
 
 ## Preguntas nuevas
-- S7. ¿Se acepta que en la GPU mínima (estimada) el pico no llegue a 10x y se pierda tiempo real en crecidas, o se sube la GPU mínima, o se rebaja el objetivo en crecida? `[PREGUNTA]`
-- S8. ¿Se adopta L (paso local) para la tormenta pese a ganar solo ~2,4x y costar un 10–12 % en el cauce? `[PREGUNTA]`
-- S9. ¿Se mide la tormenta con un hietograma (lluvia repartida en horas) en vez de 20 mm en un paso? `[PREGUNTA]`
-- S10. ¿Se repiten las medidas de S4 en una máquina de sobremesa y en una GPU de la gama objetivo antes del ADR del método? `[PREGUNTA]`
-- S11. R = 2 o R = 3 (R = 2 sin esperas aquí, menos margen en máquinas lentas; R = 3 sube el pico de la tormenta un 4,9 %). `[PREGUNTA]`
+Respondidas por el usuario el 2026-11-27:
+- S7. Se acepta perder tiempo real en las crecidas que no lleguen a 10x (como S1). Optimizar G sigue abierto como investigación.
+- S8. Tormenta, de momento con G sola perdiendo tiempo real; L no se adopta por ahora. Se sigue investigando cómo simular el agua.
+- S9. Sí: la tormenta se mide también con la lluvia repartida en horas.
+- S10. No se mide en otras máquinas: este portátil (RTX 4070 Laptop) es la única referencia. La GPU mínima queda como estimación.
+- S11. R = 3, en datos.
+- Indicación del usuario: seguir investigando cómo simular el agua y lanzar las investigaciones técnicas que puedan servir.
 
 ## Preguntas abiertas
 S7–S11 (arriba).
