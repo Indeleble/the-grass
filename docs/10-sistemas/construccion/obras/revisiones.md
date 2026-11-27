@@ -1,0 +1,52 @@
+---
+titulo: Revisiones — Obras
+sistema: construccion/obras
+estado: borrador
+fecha: 2026-11-27
+relacionados: [./especificacion.md, ./pruebas.md]
+---
+
+# Revisiones — Obras
+
+## Revisión — 2026-11-27 — Verdict: APPROVED (con recomendaciones)
+Modo: lean (sesión en paralelo `obras-rev1`, sin usuario delante) · Tamaño: M · Especialistas: ninguno (lentes aplicadas por la revisión)
+Bloqueos: 0 (uno corregido en la revisión) · Recomendaciones: 3 · Veredicto anterior resuelto: primera
+
+Resumen: la especificación está completa (10/10 obligatorias, más Requisitos visuales y Referencias cruzadas) y las 11 preguntas están resueltas por el usuario; no se reabren. La revisión corrigió un choque con `mundo/terraformacion` (aprobada) sobre los tramos de un encargo Bloqueado, varias omisiones de una sola lectura en la espera bajo el agua y referencias que ya no eran ciertas tras los cambios en `main`. Quedan dos decisiones de diseño menores y una propagación, que no piden otra revisión.
+
+### Corregido en la revisión (errores de una sola lectura)
+- [BLOQUEO, corregido] Estados: «En pausa» era un estado propio del tramo, y `mundo/terraformacion` («Tramos de un encargo Bloqueado») dice que los tramos se quedan en pausa **en el estado en que estaban** y siguen entrando y saliendo de Bajo agua. Ahora «en pausa» es lo que se ve, no un estado; regla 8 y CA-24 alineados.
+- Regla 7: faltaba en la lista de quién espera bajo el agua el vaciado de un acopio o almacenamiento con agua, el traslado de un montón con agua (terraformación, reglas 5 y 13; almacenamiento, regla 14) y la pausa de la preparación con agua (almacenamiento, regla 11, pregunta 11). También la apertura (terraformación, reglas 3 y 14): tras ella, los cortes no cuentan.
+- Regla 1: F2 y F3 suponen una sola unidad con material por tramo; ahora la regla lo dice.
+- Regla 12: la preparación vale también para las celdas nuevas de una ampliación (almacenamiento, regla 12).
+- Caso límite 3: citaba las franjas de `partida/tiempo` (regla 6) como horario de los colonos; tiempo dice que ninguna regla de la simulación las lee. Ahora cita el horario de necesidades y trabajo.
+- Interacción, Dependencias y Referencias: faltaba `produccion/zonas` (borrador), que espera de obras las preparaciones de subzonas y le pide las celdas de las obras en curso.
+- Frases que ya no eran ciertas: regla 7 y pregunta 6 («la cierra la principal en modo admin»: ya está en caminos, regla 11); Dependencias de almacenamiento («provisional» en el mapa: ya enlaza obras); avisos («emisor futuro»: ya la declara sin aviso propio, regla 6) y ciclo de luz («borrador»: aprobada). Las «Propuestas para documentos aprobados» ya aplicadas se quitan; quedan las tres que siguen pendientes.
+- pruebas.md: CA-35 (el área 0 iba en el THEN), CA-36 (citaba la regla 11, que no trata de eso).
+
+### Cruces
+- Dependencias: todas las especificaciones citadas existen, salvo `colonos/trabajo`, `logistica/transporte`, `construccion/edificios` y `agua/obras-hidraulicas`, que la especificación ya declara sin especificación (contratos provisionales).
+- Se buscaron en terraformación, caminos, almacenamiento, tiempo, zonas, avisos, recursos, herramientas y el mapa las menciones de `construccion/obras`, «sin especificación» y «provisional»: 3 siguen desfasadas fuera de las rutas de esta sesión (recursos, herramientas, zonas: ver Propuestas en la especificación).
+- Valores: `m2_por_colono_en_obra` = 4 coincide con la decisión del usuario; los ejemplos de F1, F2 y F3 y CA-01, CA-03, CA-04, CA-06 y CA-31 dan lo que dicen.
+
+### Hallazgos que siguen abiertos
+- [RECOMENDADO] Requisitos visuales: la marca «sin colonos» por tramo se pondría en todos los tramos ejecutables de una obra grande que esperan turno (caso 2), con mucho ruido. Ver decisión 1.
+- [RECOMENDADO] Estados: Pendiente → En ejecución es «al primer colono en el sitio» aquí y «obras le asigna colonos» en terraformación (aprobada). Ver decisión 2.
+- [RECOMENDADO] pruebas.md: no hay criterio para la pausa de la preparación con agua (regla 7, almacenamiento regla 11) ni para la apertura. Ampliar CA-31 y CA-20 al escribir las historias.
+
+### Decisiones pendientes para el usuario
+1. **Marca «sin colonos»**: (a) por tramo, como ahora; (b) por encargo, solo cuando ningún tramo ejecutable del encargo tiene colonos, y los tramos que esperan turno no llevan marca (la ficha da el detalle). **Recomendada: (b)**: dice lo mismo sin llenar el valle de marcas en una obra grande.
+2. **Cuándo un tramo pasa a En ejecución**: (a) al primer colono en el sitio (obras); (b) al asignarle colonos (terraformación). **Recomendada: (a)**, coherente con «Empezado» y con «sin colonos»; propagar a terraformación (Estados, fila Pendiente → En ejecución) en modo admin.
+3. **Propagaciones pendientes** (no cambian su sentido): enlace a obras en `produccion/recursos-y-materiales` (Dependencias), `interfaz/herramientas-de-trazado` (Referencias cruzadas) y `produccion/zonas` (Interacción). **Recomendada: aplicarlas** en la próxima pasada de la principal.
+
+Huellas (git hash-object, tras las correcciones):
+- docs/10-sistemas/construccion/obras/especificacion.md: d9f0ceee1afbf03e69effe440de24f12968e85d2
+- docs/10-sistemas/construccion/obras/pruebas.md: a1371c95c3d053c4f5e92218cf81b99ee1c5be77
+- docs/10-sistemas/mundo/terraformacion/especificacion.md: ae755f61951589341abe7b03df9d1606e36895d8
+- docs/10-sistemas/logistica/caminos/especificacion.md: 5203d23a6c090f46b975cce7eb457535647946d9
+- docs/10-sistemas/logistica/almacenamiento/especificacion.md: 51d63339229639612b8ddb4dfc0a759dae1d1dfa
+- docs/10-sistemas/partida/tiempo/especificacion.md: d15888237932bea0693d35711d90470507e92349
+- docs/10-sistemas/produccion/zonas/especificacion.md: 3b8285d4aa33cf0c15c564c4d150120f75228bbf
+- docs/10-sistemas/interfaz/avisos/especificacion.md: 82e73474de3d315e0d75a896325df62d4efd8601
+- docs/10-sistemas/mapa-de-sistemas.md: 00a25b03acdf38178de4ae8e30907553a49d85a6
+- .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
