@@ -43,6 +43,34 @@ Propagaciones que haría falta pedir a la sesión principal (documentos aprobado
 
 Huellas: no se calcularon (la redacción se hizo sin shell); las tomará la primera /design-review.
 
+## Primera /design-review (lean) — 2026-11-27 — APPROVED
+Sesión: almacenamiento-rev1 (rama `sesion/almacenamiento-rev1`) · Skill: /design-review `--review lean`, sin ventana, sin especialistas lanzados (la lectura la hizo la propia sesión: síntesis de creative-director y lente de systems-designer/qa-tester) · Estado de la especificación: borrador (sin cambio; lo decide el usuario).
+**Veredicto: APPROVED.** Sin bloqueos de diseño. Quedan 4 decisiones menores para el usuario (abajo), que conviene cerrar antes de crear historias.
+
+Comprobado:
+- Fórmulas con los valores de los ejemplos: F1 (150 y 60), F2 (90 y 110), F3 (30, 10, 40, 26,7, 20), F4 (20 y 5 ofrecidos, exc_cap 30 = 15 m³ de leña o 20 de madera) y Parámetros (75/100/37,5 m³; 16,7 y 214 m³; 5 h por 100 m²) son correctos. CA-03 a CA-05, CA-11 y CA-13 cuadran con ellas.
+- Encaje con lo aprobado: recursos (reglas 6c, 7, 8, 9, 10, 11), terraformación (reglas 3.1, 5, 13, 14; `histeresis_bajo_agua_m`, `horas_preparar_acopio` = 8 h) y caminos (regla 8: la pila no corta el paso; obras que pisan) ya recogen lo de aquí. Las tres propagaciones están aplicadas.
+- Preguntas: ninguna `[PREGUNTA]` abierta; las 7 constan como resueltas. Valores sin fuente marcados como provisionales (no bloquean).
+
+Correcciones aplicadas (una sola lectura):
+1. F1: A(s) excluía solo las celdas en retirada, pero la regla 12 dice que las celdas añadidas por una ampliación suman capacidad al terminar su preparación. A(s) las excluye también; rango de A y de V_cap, de > 0 a ≥ 0.
+2. F2 (rango) y CA-30: decían que V_ocup puede pasar de V_cap «con una llegada ya apartada»; el sitio apartado ya cuenta en V_ocup, así que su llegada no lo cambia. Solo pasa por una reducción.
+3. Estados: faltaban Activo→Activo más grande (ampliación), y desde «Activo con celdas en retirada», pasar a En retirada (retirar o reducir hasta quitar todas las celdas) y a Con agua.
+4. Referencias a propagaciones ya hechas (marcas de la cabecera, «¿Lo lista?» de Dependencias, bloque de propagaciones en Preguntas abiertas, notas de CA-24 y CA-41), actualizadas a «aplicadas».
+5. Pruebas: añadidos CA-36 (ampliar), CA-37 (reducir hasta quitar todas las celdas) y CA-38 (delimitar sobre un montón con agua), que cubrían reglas y casos límite sin criterio.
+
+Decisiones pendientes para el usuario (la sesión principal las presenta):
+1. **Pila sobre un camino.** Caminos (caso límite, «se deja una pila sobre un camino») la da por posible; la regla 8 de aquí y CA-21 la prohíben. (a) Recomendada: permitirla, como un acopio o un montón (decisión 2026-11-25): se quita «un camino» de la regla 8 y de CA-21 y caminos no cambia. (b) Mantener la prohibición y corregir esa línea de caminos con `/propagate-design-change`.
+2. **CA-01 y CA-31 frente a la validación.** La validación solo rechaza v_ap < 1 (y altura fuera de rango), pero CA-31 rechaza «justo fuera» de los rangos seguros de v_ap y de horas, y CA-01 acepta v_ap = 1,0, fuera del rango de la leña (1,4). (a) Recomendada: los rangos seguros son guía de balance; la validación rechaza solo los límites duros (altura 0,5–3,0, v_ap ≥ 1, horas ≥ 0) y CA-31 se reduce a esos. (b) Validar también los rangos seguros y cambiar CA-01.
+3. **Contigüidad.** La regla 1 pide celdas contiguas, pero reducir y el vaciado de una obra pueden partir el almacenamiento. (a) Recomendada: la contigüidad se exige solo al delimitar o ampliar; después puede quedar en trozos que siguen siendo un solo almacenamiento. (b) Prohibir reducir o pisar si lo parte. (c) Que cada trozo sea un almacenamiento nuevo, con límites y prioridad heredados.
+4. **Preparación con agua.** Terraformación dice que un acopio con agua no se prepara; aquí falta qué hace un almacenamiento En preparación cuando le llega el agua. (a) Recomendada: la preparación se pausa mientras está Con agua y el estado de antes es En preparación. (b) La preparación sigue, porque despejar a mano no depende del agua.
+
+Propuestas para la principal (documentos aprobados, no tocados):
+- `produccion/recursos-y-materiales`, regla 8 («En el MVP solo lo hace el acopio que pisa una obra»): añadir el almacenamiento pisado (su regla 14); regla 9 («No hay montón en una celda con acopio»): añadir las celdas de almacenamiento; el párrafo de plantas retiradas aún dice «Propuesta a terraformación», ya aplicada.
+- Índices: la cuenta de criterios de pruebas.md pasa de 35 a 38 propios (CA-36 a CA-38). Sin cambios en mapa ni memoria salvo anotar el veredicto.
+
+Huellas: no se calcularon.
+
 ## Decisiones del usuario aplicadas — 2026-11-27
 Sesión: aplicar-sve (rama `sesion/aplicar-sve`) · Estado de la especificación: borrador (sin cambio).
 Resumen: el usuario eligió la opción recomendada en las siete preguntas. Ninguna cambia una regla ya escrita (la redacción las tenía como propuesta); se quitan las marcas de pregunta y propuesta en el texto, y las preguntas pasan a «Resuelta (usuario, 2026-11-27)», con su número, porque otros documentos las citan.
