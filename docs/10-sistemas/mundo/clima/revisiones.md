@@ -184,3 +184,8 @@ Huellas (git hash-object, tras las correcciones):
 - La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
 - Quedan para la historia: CA-39 mezcla coste y memoria; CA-56 y CA-21 no fijan la altura del muro ni la extensión del plano; confirmar con hidrología con qué foto evalúa los estados; fuentes con enlace de Murcia y Almería.
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (suelo, pregunta 8, opción a; vegetación). Sin /design-review; el estado no cambia. Ningún número ni regla cambia.
+- Interacción, Dependencias y Referencias cruzadas: la tabla de dependientes recoge a suelo (lee la temperatura local solo en el futuro; en el MVP no la usa) y a vegetación (lee el microclima y publica la cobertura, que es la misma que usan hidrología y suelo); ambos figuran como borrador.
+- pruebas.md: sin cambios; que suelo no lea clima en el MVP lo prueba suelo.

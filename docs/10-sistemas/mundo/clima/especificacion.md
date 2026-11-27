@@ -158,8 +158,9 @@ Nadie le envía comandos a clima: su estado solo cambia en la fase 5, con los so
 | partida/tiempo | Fecha, estación, año, cambios de estación y año, fase 5 | — | Tiempo (calendario y fases); clima (su cambio en la fase 5) |
 | agua/hidrologia | Estado (Con agua o Inundado: agua visible) y humedad del suelo por sitio, cerrados en la fase 3 (para F7 y F8) | Tipo de año en curso; la tormenta del día y su lámina; ET0 de la estación | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
 | mundo/generacion-del-mapa, mundo/terraformacion | Cota por sitio, de la que clima deriva la pendiente, la orientación y la forma del relieve (F6); punto de inicio (cota de referencia) | — | Ellos (el terreno); clima (lo que deriva de él) |
-| ecologia/vegetacion | Cobertura vegetal por sitio, con los cultivos según su fase (regla 11) | Temperatura, humedad ambiental y viento locales | Vegetación (cobertura, viabilidad); clima (el microclima) |
-| mundo/suelo, agricultura/cultivos, ecologia/estado-ecologico | — | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor | Clima (el dato); ellos (sus umbrales y efectos; cultivos, también la cobertura de sus campos según su fase) |
+| ecologia/vegetacion (borrador) | Cobertura vegetal por sitio, con los cultivos según su fase (regla 11); la misma que usan hidrología y suelo | Temperatura, humedad ambiental y viento a ras de suelo locales (el microclima, que vegetación lee para su viabilidad y su vigor) | Vegetación (cobertura, viabilidad); clima (el microclima) |
+| mundo/suelo (borrador) | — | Temperatura local a ras de suelo, solo en el futuro: en el MVP suelo no la usa (la mineralización depende de la humedad y de la cobertura; suelo, pregunta 8, opción a; decisión del usuario, 2026-11-27) | Clima (el dato); suelo (si lo lee, más adelante) |
+| agricultura/cultivos, ecologia/estado-ecologico | — | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor | Clima (el dato); ellos (sus umbrales y efectos; cultivos, también la cobertura de sus campos según su fase) |
 | colonos/necesidades | — | Temperatura local (el frío, para el calor mínimo) | Clima (el dato); necesidades (el umbral y el consumo de leña) |
 | energia/mecanica (Alpha) | — | Viento local a la altura de un rotor, sin abrigo de la vegetación, con su dirección (regla 13) | Clima (el dato); energía (el molino) |
 | colonos/salud (Vertical slice) | — | Más adelante, humo y polvo locales (regla 20) | Clima |
@@ -428,7 +429,7 @@ La fórmula v_loc se define como:
 | partida/tiempo (aprobado) | Fuerte | Fecha, estación, año y sus cambios; fase 5 (regla 12); `dias_por_estacion` (F3) | — |
 | mundo/generacion-del-mapa (aprobado), mundo/terraformacion (aprobado) | Fuerte (microclima) | Cota por sitio (clima deriva la pendiente y la orientación suavizadas, F6); punto de inicio al terminar la generación (cota de referencia, regla 1); `pendiente_natural_max_grados`, para validar `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` (F6, F7) | — |
 | agua/hidrologia (aprobado) | Débil (microclima) | Agua visible por sitio (estados Con agua o Inundado) y humedad del suelo, cerradas en la fase 3 (F7, F8). El clima regional no depende de hidrología | — |
-| ecologia/vegetacion | Débil (microclima) | Cobertura vegetal por sitio, con los cultivos según su fase; clima la pone a 0 en los sitios con agua visible al leerla (regla 11; F7 a F9) | Contrato provisional: la cobertura de las plantas iniciales, la misma que usa hidrología (ciclo 3 del mapa: vegetación publica la cobertura y clima solo la lee) |
+| ecologia/vegetacion (borrador) | Débil (microclima) | Cobertura vegetal por sitio, con los cultivos según su fase; clima la pone a 0 en los sitios con agua visible al leerla (regla 11; F7 a F9). Vegetación lee a cambio el microclima | Hasta su implementación, contrato provisional: la cobertura de las plantas iniciales, la misma que usa hidrología (ciclo 3 del mapa: vegetación publica la cobertura y clima solo la lee) |
 
 No hay ningún ciclo en el tiempo. El clima regional no depende de nada del valle. El microclima del día lee lo que hidrología y vegetación cerraron en la fase 3, y ellos leen la foto en los pasos siguientes.
 
@@ -438,7 +439,8 @@ No hay ningún ciclo en el tiempo. El clima regional no depende de nada del vall
 |---|---|---|---|
 | agua/hidrologia | Fuerte | Tipo de año, tormenta del día con su lámina, ET0 de la estación | Sí (propagación del 2026-11-26). Sus parámetros se recalibran con el factor de lluvia del año en el spike R-04 |
 | partida/tiempo | — | Nada: solo le da el calendario. Su tabla nombra a clima | Sí. Su regla 4 recoge la cuarta clase de proceso, «muestra por día de juego» (propagada en modo admin, decisión del usuario del 2026-11-26) |
-| ecologia/vegetacion, mundo/suelo, agricultura/cultivos, ecologia/estado-ecologico | Fuerte | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor, contadas en días de juego (regla 6). Vegetación y cultivos publican además la cobertura, con los cultivos según su fase (regla 11) | El mapa sí; sus especificaciones aún no existen |
+| ecologia/vegetacion (borrador), agricultura/cultivos, ecologia/estado-ecologico | Fuerte | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor, contadas en días de juego (regla 6). Vegetación y cultivos publican además la cobertura, con los cultivos según su fase (regla 11) | Vegetación está especificada (borrador); las demás aún no existen |
+| mundo/suelo (borrador) | Débil (futuro) | Temperatura local a ras de suelo, solo en el futuro; en el MVP suelo no lee nada de clima (decisión del usuario, 2026-11-27) | Especificado (borrador) |
 | colonos/necesidades | Fuerte | Temperatura local: el frío, para el calor mínimo (mapa de sistemas, decisión del usuario del 2026-11-26) | El mapa sí; su especificación aún no existe |
 | energia/mecanica (Alpha), energia/vapor-y-carbon (Alpha) | Fuerte / débil | Viento local a la altura de un rotor (regla 13); el calor residual será un factor de clima (regla 20) | El mapa sí |
 | colonos/salud (Vertical slice) | Fuerte | Humo y polvo locales (regla 20) | El mapa sí |
@@ -592,7 +594,8 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
 | mundo/generacion-del-mapa (aprobado) | Cota, pendiente y orientación del terreno; punto de inicio | Regla 1; F6, F7 |
 | mundo/terraformacion (aprobado) | Cambios de relieve que recalculan F6 | Regla 19; F6; casos límite |
 | logistica/caminos (aprobado) | Barro por la lámina de las tormentas (a través de hidrología) | Dependencias |
-| ecologia/vegetacion (sin especificación) | Cobertura vegetal por sitio (contrato provisional) | F7 a F9 |
+| ecologia/vegetacion (borrador) | Cobertura vegetal por sitio (la misma que usan hidrología y suelo); vegetación lee el microclima | F7 a F9 |
+| mundo/suelo (borrador) | Temperatura local, solo en el futuro (en el MVP no la usa) | F7 |
 | interfaz/ciclo-de-luz (borrador) | Día cubierto en los días de tormenta (su regla 14): sin luz directa ni sombras, misma luz total, también con la luz fija; sin relámpagos | Requisitos visuales |
 | interfaz/herramientas-de-trazado (aprobado) | «Consultar un sitio» (regla 16), donde va la sección de clima | Requisitos de interfaz |
 | interfaz/capas-de-informacion, interfaz/avisos (sin especificación o en revisión) | Sin capa de microclima en el MVP (lo decide capas); clima no tiene avisos | Requisitos de interfaz |
