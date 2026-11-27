@@ -5,12 +5,12 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 44 |
+| borrador | 45 |
 | en-revision | 0 |
 | aprobado | 23 |
-| Preguntas abiertas | 43 |
+| Preguntas abiertas | 44 |
 
-Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisiones.md` de `produccion/zonas`, `construccion/obras` y `colonos/necesidades` y la ficha del spike del método único del agua, todos en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
+Cuenta los 68 documentos con cabecera YAML (los 63 anteriores más el `revisiones.md` de `produccion/zonas`, `construccion/obras` y `colonos/necesidades` y las fichas de los spikes del método único del agua y de la GPU dispersa y multirresolución, todos en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -84,6 +84,7 @@ Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisione
 - [Revisión de alcance del mapa de sistemas](30-investigacion/revision-alcance-2026-11-21.md): borrador
 - [Spike — terreno, agua y caminos juntos (R-01, R-04, R-06)](30-investigacion/spike-terreno-agua-caminos.md): borrador, resultado parcial, 7 preguntas abiertas
 - [Spike — método único del agua](30-investigacion/spike-agua-metodo-unico.md): borrador, 6 preguntas abiertas (lista «Preguntas nuevas»)
+- [Spike — agua a 10x: GPU dispersa y multirresolución](30-investigacion/spike-agua-gpu-multirresolucion.md): borrador, resultado parcial, 1 pregunta abierta (hardware objetivo, R-04); S1–S6 respondidas el 2026-11-27
 
 ## Referencias
 - [Referencias](90-referencias/README.md): índice de la carpeta
