@@ -2,8 +2,11 @@
 titulo: Registro de requisitos técnicos (TR)
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-25
+fecha: 2026-11-27
 relacionados:
+  - docs/10-sistemas/mundo/suelo/especificacion.md
+  - docs/10-sistemas/ecologia/vegetacion/especificacion.md
+  - docs/10-sistemas/logistica/almacenamiento/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
@@ -21,7 +24,7 @@ Requisitos técnicos sacados de la descripción del juego y de las especificacio
 
 Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección `## Requisitos que cubre` de los ADRs. Este registro no tiene columna de ADRs.
 
-**Estado de la lista:** borrador. Las especificaciones de los sistemas núcleo no están aprobadas, así que cada fila puede cambiar. Lo leído: la descripción del juego, la sección «Pendiente de arquitectura» de hidrología, partida/tiempo, generación, terraformación, caminos y herramientas de trazado. La cámara está aprobada y no aporta requisitos nuevos. Pendiente de leer: el resto de especificaciones (aún en borrador o sin escribir).
+**Estado de la lista:** borrador. Las especificaciones de los sistemas núcleo no están aprobadas, así que cada fila puede cambiar. Lo leído: la descripción del juego, la sección «Pendiente de arquitectura» de hidrología, partida/tiempo, generación, terraformación, caminos y herramientas de trazado. La cámara está aprobada y no aporta requisitos nuevos. Añadido el 2026-11-27: la sección «Pendiente de arquitectura» de los borradores de suelo, vegetación y almacenamiento (TR-suelo, TR-veg, TR-alm) y el orden de la fase 3 (TR-tiempo-008). Pendiente de leer: el resto de especificaciones (aún en borrador o sin escribir).
 
 | TR-ID | Requisito | Origen (enlace a la sección) | Dominio | Estado |
 |---|---|---|---|---|
@@ -84,6 +87,28 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 | TR-luz-001 | La luz es función de la hora de mundo, nunca de la velocidad; el filtro de primer orden corre en tiempo real y se congela en pausa | [ciclo de luz](../10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | Presentación | activo |
 | TR-luz-002 | El sol tiene tope de velocidad angular, con un salto permitido solo de noche | [ciclo de luz](../10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | Presentación | activo |
 | TR-luz-003 | Presupuesto de coste de las sombras con luz móvil; sin él no hay ADR de render | [ciclo de luz, Preguntas abiertas 8](../10-sistemas/interfaz/ciclo-de-luz/especificacion.md) | Render | [PREGUNTA] |
+| TR-tiempo-008 | Orden fijo de la fase 3 del paso diario: hidrología → suelo → vegetación → cultivos, con el orden parcial declarado por cada sistema; suelo lee de vegetación el aporte y la cobertura del día anterior (sin ciclo dentro del paso). Lo reúne el ADR de `partida/tiempo` junto con TR-tiempo-004 y TR-tiempo-005 | [suelo, regla 15 y Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr), [vegetación, S5 y Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Tiempo / orden de fases | activo |
+| TR-suelo-001 | Almacenamiento del estado del suelo: `mo_pct` y `ph` por estrato con suelo o por columna (media de F1 al leer), sobre la rejilla de capas compartida con agua; guardado del estado | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / terreno / guardado | activo |
+| TR-suelo-002 | Integración de las tasas lentas de F3 y F5 con `factor_calendario` (solución exacta o subpasos), de acuerdo con TR-tiempo-005 | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / tiempo | [PREGUNTA] |
+| TR-suelo-003 | Orden del paso diario de suelo dentro de la fase 3 y cómo se reúne con el de hidrología, vegetación y cultivos (ver TR-tiempo-008) | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / tiempo | activo |
+| TR-suelo-004 | Datos del suelo: dónde viven las propiedades por sustrato (ficha del sustrato de generación o archivo propio de suelo) y las fichas de enmienda; validación al arrancar; mods de datos | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / datos / mods | [PREGUNTA] |
+| TR-suelo-005 | Exactitud y tipo numérico de las cantidades de enmienda y de `mo_pct`, junto con las cantidades exactas de recursos (ver TR-terra-003) | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / economía | activo |
+| TR-suelo-006 | Comando `AplicarEnmienda` con clave canónica y respuesta de la cantidad realmente aplicada (ver TR-terra-004) | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / comandos | activo |
+| TR-suelo-007 | Coste de la actualización diaria de todo el mapa con capa fértil; activación dispersa por zonas coherente con hidrología (ver TR-agua-004) | [suelo, Pendiente](../10-sistemas/mundo/suelo/especificacion.md#pendiente-de-arquitectura-→-adr) | Suelo / rendimiento | activo |
+| TR-veg-001 | Representación de las plantas en `Simulation` (almacenamiento y índice espacial para raíz, sombra, copa, distancia mínima y dispersión); el ECS lo elige el ADR, no se fija aquí | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / ECS | activo |
+| TR-veg-002 | Rasterizado de las copas sobre la rejilla (resolución del ADR del spike R-01, R-04 y R-06): con qué celdas cuenta una copa, también la menor que una celda | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / terreno | activo |
+| TR-veg-003 | Coste a escala: cientos de miles de plantas en un valle restaurado; si el paso diario cabe en el presupuesto del cierre del día o hay que repartirlo (ver TR-tiempo-004) | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / rendimiento | [PREGUNTA] |
+| TR-veg-004 | Flujos aleatorios de vegetación y su derivación (por año y especie), separados de los de clima (ver TR-determinismo-001) | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / determinismo | activo |
+| TR-veg-005 | Orden fijo de vegetación en la fase 3 frente a suelo y caminos (ver TR-tiempo-008) | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / tiempo | activo |
+| TR-veg-006 | Guardado del estado de las plantas, de la herbácea y del flujo aleatorio (ver TR-guardado-001) | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / guardado | activo |
+| TR-veg-007 | Render de la vegetación (R-02): MultiMesh por trozos con rango de visibilidad, escenas reales cerca, generador procedural del nopal con caché, LOD o billboards y cambio de estación de las caducifolias; viabilidad no comprobada contra la documentación de Godot 4.7 (ver TR-render-001) | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Render | [PREGUNTA] |
+| TR-veg-008 | Comandos talar, retirar y plantar: formato y lugar en el orden total (ver TR-terra-004, TR-trazado-006) | [vegetación, Pendiente](../10-sistemas/ecologia/vegetacion/especificacion.md#pendiente-de-arquitectura-→-adr) | Vegetación / comandos | activo |
+| TR-alm-001 | Estado de cada almacenamiento (celdas, límites, prioridad, estado, sitio apartado) y su coordinación con el estado de las cantidades, que es de recursos (traspasos indivisibles, regla 14) | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / economía | activo |
+| TR-alm-002 | Cantidades exactas en el hueco (F3 divide por v_ap): apartar el hueco entero y llenarlo deja exactamente 0 de hueco, sin error acumulado (ADR de cantidades exactas; ver TR-terra-003, TR-suelo-005) | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / economía | activo |
+| TR-alm-003 | Consulta de huecos para transporte sin recorrer todos los almacenamientos en cada paso (índice por recurso y prioridad, recalculado por evento) | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / rendimiento | activo |
+| TR-alm-004 | Esquema de `data/` de almacenamiento: tipos, condiciones de guarda, prioridades, límites por defecto y factores de apilado; validación al arrancar y conversión a estructuras tipadas | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / datos | activo |
+| TR-alm-005 | Dibujo de las pilas por recurso y su escalonado, con la técnica de los montones | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Render | [PREGUNTA] |
+| TR-alm-006 | Mods y guardado: un tipo de almacenamiento añadido por un mod que desaparece de un guardado; IDs estables de los almacenamientos en el guardado (ver TR-mods-001, TR-guardado-001) | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / mods / guardado | [PREGUNTA] |
 
 ## Preguntas abiertas
 1. [PREGUNTA] Tiempo de generación para mapas de 8 km (TR-mapa-002): el objetivo de 60 s es para 4 km.
@@ -91,3 +116,4 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 3. [PREGUNTA] Dónde vive la lógica de presentación probable sin Godot (TR-trazado-008).
 4. [PREGUNTA] Los TR marcados arriba como [PREGUNTA] (agua, tiempo, render, caminos, mods de datos del valle).
 5. [PREGUNTA] Presupuesto de coste de las sombras con luz móvil (TR-luz-003; ciclo de luz, pregunta 8).
+6. [PREGUNTA] Los TR de suelo, vegetación y almacenamiento marcados arriba como [PREGUNTA] (TR-suelo-002, TR-suelo-004, TR-veg-003, TR-veg-007, TR-alm-005, TR-alm-006): decisiones de ADR sin tomar (tasas lentas, lugar de los datos, coste a escala, render, mods y guardado).
