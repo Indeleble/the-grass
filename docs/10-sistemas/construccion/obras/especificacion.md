@@ -259,7 +259,7 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 | partida/tiempo | Débil | Fases del paso y orden de comandos | Aprobada | Sí: reglas 4, 10 y 12 |
 | mundo/generacion-del-mapa | Débil | Terreno | Aprobada | Sí |
 | interfaz/herramientas-de-trazado | Débil | Confirmar, cancelar, ficha | Aprobada | Sí: reglas 4 y 6 («lo decide construccion/obras») |
-| produccion/zonas | Débil | Obras de preparación de subzonas; celdas de obras en curso | Borrador | Sí: Interacción y Dependencias (la cita aún como «sin especificación») |
+| produccion/zonas | Débil | Obras de preparación de subzonas; celdas de obras en curso | Borrador | Sí: Interacción, Dependencias y Referencias cruzadas |
 | interfaz/avisos, interfaz/ciclo-de-luz | Débil | Marcas de obra: ver Requisitos visuales | Aprobadas | Avisos: regla 6, «Emisores sin aviso propio» (obras no emite avisos en el MVP); ciclo de luz: reglas 9 y 10 |
 | construccion/edificios, agua/obras-hidraulicas | Dependen de obras | Tramos de edificio, canal, pozo o dique | Sin especificación | No: el mapa los lista |
 
