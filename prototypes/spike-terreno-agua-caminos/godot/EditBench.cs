@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using Godot;
 using Spike;
+using TokisanGames;
 using static SpikeGodot.Bench;
 
 namespace SpikeGodot;
@@ -69,6 +70,7 @@ public static class EditBench
             dirtyTotal = 0;
         }
         Log($"edit fps_monitor={Engine.GetFramesPerSecond()} objects_in_frame={Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame)} verts_in_frame={Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} static_mem_mb={Performance.GetMonitor(Performance.Monitor.MemoryStatic) / 1048576:0}");
+        if (view is T3dView tv) { await Frames(host, 5); await tv.Verify(host); }
         (view as IDisposable)?.Dispose();
     }
 
@@ -157,8 +159,9 @@ public sealed class T3dView : ITerrainView
         var sw = Stopwatch.StartNew();
         _t3d = Terrain3D.Instantiate();
         _t3d.VertexSpacing = cell;
-        _t3d.RegionSize = Terrain3D.RegionSizeEnum.Size1024;
         host.AddChild(_t3d);
+        _t3d.RegionSize = Terrain3D.RegionSizeEnum.Size1024; // set after entering the tree: before it the value was ignored (stayed 256)
+        _t3d.VertexSpacing = cell;
         _t3d.SetCamera(cam);
         _t3d.CollisionMode = Terrain3DCollision.CollisionMode.DynamicGame;
         var data = _t3d.Data;
@@ -174,9 +177,10 @@ public sealed class T3dView : ITerrainView
             }
             img.SetData(rs, rs, false, Image.Format.Rf, bytes);
             var region = Terrain3DRegion.Instantiate(); region.Location = new Vector2I(rx, ry); region.SetMap(Terrain3DRegion.MapType.Height, img);
-            data.AddRegion(region, false);
+            var err = data.AddRegion(region, rx == regionsX - 1 && ry == regionsY - 1);
+            if (err != Error.Ok) Log($"t3d AddRegion({rx},{ry}) error={err}");
         }
-        data.UpdateMaps(Terrain3DRegion.MapType.Max, true, false);
+        Log($"t3d region_size={_t3d.RegionSize} spacing={_t3d.VertexSpacing} regions_in_data={data.GetRegionCount()} has_region_at_870_1602={data.HasRegionp(new Vector3(870, 0, 1602))} map_loc_of_pos={data.GetRegionLocation(new Vector3(870, 0, 1602))}");
         Log($"t3d regions={regionsX * regionsY} setup_ms={F(sw.Elapsed.TotalMilliseconds, "0")} version=1.1.0-stable");
     }
 
@@ -186,8 +190,44 @@ public sealed class T3dView : ITerrainView
         foreach (var p in patches) for (int y = p.Y; y < p.Y + p.H; y++) for (int x = p.X; x < p.X + p.W; x++)
             data.SetHeight(new Vector3(x * _cell, 0, y * _cell), _t.Z[(long)y * _t.Nx + x]);
         stage[0] += sw.Elapsed.TotalMilliseconds; sw.Restart();
-        data.UpdateMaps(Terrain3DRegion.MapType.Height, false, false);
+        data.UpdateMaps(Terrain3DRegion.MapType.Height, Arg("t3dall", "0") == "1", false);
         stage[1] += sw.Elapsed.TotalMilliseconds;
+        _last = patches[^1];
         return patches.Count;
+    }
+
+    private Patch _last;
+
+    /// <summary>Checks that the edit reached the data and the physics collision (what a ray sees must match the simulation height).</summary>
+    public async Task Verify(Node3D host)
+    {
+        var data = _t3d.Data; var p = _last;
+        var pos = new Vector3(p.X * _cell, 0, p.Y * _cell);
+        // Dynamic collision only exists near its target: move the target onto the edited spot, wait, then edit again and look at the ray.
+        var marker = new Node3D { Position = pos }; host.AddChild(marker); _t3d.CollisionTarget = marker;
+        for (int i = 0; i < 20; i++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        double before = Ray(host, pos);
+        for (int y = p.Y; y < p.Y + p.H; y++) for (int x = p.X; x < p.X + p.W; x++) { _t.Z[(long)y * _t.Nx + x] -= 1.0f; data.SetHeight(new Vector3(x * _cell, 0, y * _cell), _t.Z[(long)y * _t.Nx + x]); }
+        var sw = Stopwatch.StartNew(); data.UpdateMaps(Terrain3DRegion.MapType.Height, false, false); double msUpd = sw.Elapsed.TotalMilliseconds;
+        int framesToSee = -1; double expected = _t.Z[(long)p.Y * _t.Nx + p.X], after = before;
+        for (int i = 1; i <= 30; i++)
+        {
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            after = Ray(host, pos); if (Math.Abs(after - expected) < 0.02) { framesToSee = i; break; }
+        }
+        double msCol = 0; double afterCol = after;
+        if (framesToSee < 0)
+        {
+            var sc = Stopwatch.StartNew(); _t3d.Collision.Update(default, true); msCol = sc.Elapsed.TotalMilliseconds;
+            for (int i = 1; i <= 10; i++) { await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame); afterCol = Ray(host, pos); if (Math.Abs(afterCol - expected) < 0.02) break; }
+            Log($"t3d verify_after_collision_update(rebuild) ms={F(msCol, "0.00")} collision_ray={F(afterCol, "0.000")} ok={Math.Abs(afterCol - expected) < 0.02}");
+        }
+        Log($"t3d verify expected_z={F(expected, "0.000")} data_height={F(data.GetHeight(pos), "0.000")} collision_ray_before={F(before, "0.000")} collision_ray_after={F(after, "0.000")} physics_frames_until_collision_updated={framesToSee} (-1 = not updated within 30) update_maps_ms={F(msUpd, "0.00")}");
+    }
+
+    private static double Ray(Node3D host, Vector3 pos)
+    {
+        var hit = host.GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(pos + Vector3.Up * 500f, pos + Vector3.Down * 500f));
+        return hit.Count > 0 ? ((Vector3)hit["position"]).Y : double.NaN;
     }
 }

@@ -28,7 +28,7 @@ public partial class Bench : Node3D
         if (outPath.Length > 0) _out = new StreamWriter(outPath, false);
         string mode = Arg("mode", "info");
         Log($"# SpikeGodot mode={mode} args={string.Join(' ', Args.Select(kv => kv.Key + '=' + kv.Value))}");
-        Log($"# godot={Engine.GetVersionInfo()["string"]} adapter={RenderingServer.GetRenderingDevice()?.GetDeviceName()} driver={RenderingServer.GetCurrentRenderingDriverName()} dotnet={Environment.Version}");
+        Log($"# godot={Engine.GetVersionInfo()["string"]} adapter={RenderingServer.GetRenderingDevice()?.GetDeviceName()} driver={RenderingServer.GetCurrentRenderingDriverName()} dotnet={System.Environment.Version}");
         try
         {
             switch (mode)

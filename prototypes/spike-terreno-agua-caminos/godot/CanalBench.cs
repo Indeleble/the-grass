@@ -29,23 +29,26 @@ public static class CanalBench
         host.AddChild(env);
         var cam = new Camera3D { Current = true, Fov = 30 }; host.AddChild(cam);
         string dir = Arg("dir", ProjectSettings.GlobalizePath("res://") + "../resultados");
-        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.6f, 0.55f, 0.4f) };
+        var mat = new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         var water = new StandardMaterial3D { AlbedoColor = new Color(0.2f, 0.45f, 0.8f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         foreach (float w in new[] { 0.5f, 1f, 2f, 3f })
         {
-            var root = new Node3D(); host.AddChild(root);
-            AddPanel(root, 0f, GridMesh(1.5f, (x, y) => Carved(x, y, w), null), mat);
-            AddPanel(root, -50f, GridMesh(1.0f, (x, y) => Carved(x, y, w), null), mat);
-            // separate geometry: smooth terrain with the quads near the channel removed, and a trough mesh of exact width
-            AddPanel(root, -100f, GridMesh(1.5f, (x, y) => 0f, (x, y) => MathF.Abs(y - Centre(x)) < w * 0.5f + 1.5f * 1.1f), mat);
-            AddPanel(root, -100f, Trough(w), water);
-            cam.Position = new Vector3(Len * 0.5f, 85f, 40f); cam.LookAt(new Vector3(Len * 0.5f, 0f, -50f + Wid * 0.5f));
-            for (int i = 0; i < 4; i++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
-            var img = host.GetViewport().GetTexture().GetImage();
-            string path = $"{dir}/B4-canal-w{w.ToString(System.Globalization.CultureInfo.InvariantCulture)}.png";
-            img.SavePng(path); Log($"canal saved {path} size={img.GetWidth()}x{img.GetHeight()}");
-            root.QueueFree();
-            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+            string ws = w.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var (name, build) in new (string, Action<Node3D>)[] {
+                ("carved-1.5m", r => AddPanel(r, 0f, GridMesh(1.5f, (x, y) => Carved(x, y, w), null), mat)),
+                ("carved-1.0m", r => AddPanel(r, 0f, GridMesh(1.0f, (x, y) => Carved(x, y, w), null), mat)),
+                // separate geometry: smooth terrain with the quads near the channel removed, and a trough mesh of exact width
+                ("geometry-aparte-1.5m", r => { AddPanel(r, 0f, GridMesh(1.5f, (x, y) => 0f, (x, y) => MathF.Abs(y - Centre(x)) < w * 0.5f + 1.5f * 1.1f), mat); AddPanel(r, 0f, Trough(w), water); }) })
+            {
+                var root = new Node3D(); host.AddChild(root); build(root);
+                cam.Position = new Vector3(Len * 0.25f, 40f, Wid * 0.5f + 28f); cam.LookAt(new Vector3(Len * 0.25f, 0f, Wid * 0.5f));
+                for (int i = 0; i < 4; i++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+                var img = host.GetViewport().GetTexture().GetImage();
+                string path = $"{dir}/B4-canal-w{ws}-{name}.png";
+                img.SavePng(path); Log($"canal saved {path} size={img.GetWidth()}x{img.GetHeight()}");
+                root.QueueFree();
+                await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
         }
     }
 
@@ -70,6 +73,8 @@ public static class CanalBench
         }
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = v; arr[(int)Mesh.ArrayType.Normal] = n; arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
+        // colour by depth so a carved channel is visible without relying on shading (dark = lower than the bank)
+        arr[(int)Mesh.ArrayType.Color] = v.Select(p => new Color(0.75f + p.Y * 1.0f, 0.65f + p.Y * 0.9f, 0.45f + p.Y * 0.5f)).ToArray();
         var m = new ArrayMesh(); m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr); return m;
     }
 
