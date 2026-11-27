@@ -18,6 +18,13 @@ Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), con
 - Menores: en F1 el calor solo deja de bajar al dormir en el hogar durante la franja `dormir` (el sueño de día por descanso agotado gasta calor); requisito 14 sin «pendiente» y sin pedir a recursos `calor_pts_por_unidad`.
 No queda ninguna `[PREGUNTA]` abierta.
 
+## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
+Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene.
+- **Regla 12:** excepción para la comida de la jornada: un colono con puesto come en el edificio de trabajadores de la zona urbana de su puesto (o en el campamento), de la fuente más cercana a ese edificio; sin puesto o sin edificio, la regla general.
+- **Regla 28.5 (tabla):** servicio en el edificio de trabajadores; un genérico en ocio está en su hogar y conserva el puesto.
+- **Requisito 4a a `colonos/trabajo`** (publicar zona urbana y sitio de cada colono con puesto) y requisito visual (a mediodía, los trabajadores entran y salen de su edificio).
+- **Pruebas:** nuevos CA-82 (comida de la jornada), CA-83 (ocio) y CA-84 (captura).
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)
