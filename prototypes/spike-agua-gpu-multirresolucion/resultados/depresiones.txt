@@ -1,0 +1,27 @@
+# dep dep --methods int,mr --out resultados/depresiones.txt
+# 2026-11-27 15:04 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+DEP 1 km cell=2 m rain=20 mm (100 % runoff, inflow estiaje, 6 h): non-explicit fill-spill 127 ms, 91 depressions, capacity 4336 m3, captured 1213 m3, wet>5cm cells 902
+  pond 0 (r=10 m, depth 0.8 m): pool=72 capacity=107.0 m3 captured_nonexplicit=14.3 m3
+  pond 1 (r=18 m, depth 1.5 m): pool=41 capacity=568.7 m3 captured_nonexplicit=49.3 m3
+  pond 2 (r=30 m, depth 2 m): pool=64 capacity=2462.1 m3 captured_nonexplicit=628.6 m3
+  int: explicit 61.5 s; water in all depressions explicit=1424 m3 vs non-explicit=1213 m3 (ratio 1.174); IoU(>5 cm) over depression cells=0.873; imbalance=0
+    pond 0: volume explicit=107.1 non-explicit=14.3 m3 (diff 648 %); level explicit=41.405 non-explicit=40.942
+    pond 1: volume explicit=67.5 non-explicit=49.3 m3 (diff 37 %); level explicit=40.062 non-explicit=39.997
+    pond 2: volume explicit=698.2 non-explicit=628.6 m3 (diff 11 %); level explicit=40.609 non-explicit=40.557
+  mr: explicit 16.1 s; water in all depressions explicit=1439 m3 vs non-explicit=1213 m3 (ratio 1.186); IoU(>5 cm) over depression cells=0.791; imbalance=0
+    pond 0: volume explicit=106.9 non-explicit=14.3 m3 (diff 647 %); level explicit=41.405 non-explicit=40.942
+    pond 1: volume explicit=98.3 non-explicit=49.3 m3 (diff 100 %); level explicit=40.171 non-explicit=39.997
+    pond 2: volume explicit=705.3 non-explicit=628.6 m3 (diff 12 %); level explicit=40.616 non-explicit=40.557
+DEP 1 km cell=2 m rain=60 mm (100 % runoff, inflow estiaje, 6 h): non-explicit fill-spill 141 ms, 91 depressions, capacity 4336 m3, captured 3187 m3, wet>5cm cells 1712
+  pond 0 (r=10 m, depth 0.8 m): pool=72 capacity=107.0 m3 captured_nonexplicit=43.0 m3
+  pond 1 (r=18 m, depth 1.5 m): pool=41 capacity=568.7 m3 captured_nonexplicit=147.8 m3
+  pond 2 (r=30 m, depth 2 m): pool=64 capacity=2462.1 m3 captured_nonexplicit=1885.9 m3
+  int: explicit 87.7 s; water in all depressions explicit=3580 m3 vs non-explicit=3187 m3 (ratio 1.123); IoU(>5 cm) over depression cells=0.895; imbalance=0
+    pond 0: volume explicit=107.2 non-explicit=43.0 m3 (diff 150 %); level explicit=41.406 non-explicit=41.138
+    pond 1: volume explicit=234.9 non-explicit=147.8 m3 (diff 59 %); level explicit=40.453 non-explicit=40.280
+    pond 2: volume explicit=2126.6 non-explicit=1885.9 m3 (diff 13 %); level explicit=41.354 non-explicit=41.250
+  mr: explicit 27.9 s; water in all depressions explicit=3574 m3 vs non-explicit=3187 m3 (ratio 1.122); IoU(>5 cm) over depression cells=0.896; imbalance=0
+    pond 0: volume explicit=107.1 non-explicit=43.0 m3 (diff 149 %); level explicit=41.405 non-explicit=41.138
+    pond 1: volume explicit=261.6 non-explicit=147.8 m3 (diff 77 %); level explicit=40.516 non-explicit=40.280
+    pond 2: volume explicit=2133.3 non-explicit=1885.9 m3 (diff 13 %); level explicit=41.354 non-explicit=41.250
