@@ -250,3 +250,11 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 Sesión principal en modo admin, con las decisiones del usuario sobre las terceras revisiones (avisos-rev3, decisión 10a: sin cambios en el agua). Sin /design-review; el estado no cambia.
 - Interacción, fila de `mundo/clima`: «Lámina y humedad del suelo» pasa a «Estado (Con agua o Inundado) y humedad del suelo», como ya dicen las reglas.
 - Nada más: la charca conectada con el río por una rambla se acepta como caso límite de avisos y no se propone nada a hidrología. Sin cambios en pruebas.md.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (opción recomendada en todas las preguntas de `mundo/suelo`, `ecologia/vegetacion` y `logistica/almacenamiento`; suelo P12, vegetación P10a y P11). Sin /design-review; el estado no cambia.
+- `mejora_veg`, `sombra_veg` y `sombra_orilla` pasan de dueño a vegetación con los mismos valores; aquí quedan enlazados (F2, F4, Parámetros, Interacción, Dependencias).
+- Define `cobertura_orilla` (F4): media de la cobertura publicada en las celdas sin agua visible a `radio_orilla_m` o menos. `radio_orilla_m` es un parámetro nuevo de hidrología; su valor (4 m) es una propuesta por calibrar: pregunta abierta 16 con opciones.
+- Las propiedades hidráulicas por sustrato pasan de «provisional, de suelo» a «de suelo». `humedad_campo_pct` pasa a ser por sustrato (50 en todos; sin cambio de comportamiento). F3: `W_campo` es la suma ponderada por la retención de cada estrato y `H_campo = 100 × W_campo / W_max` (forma elegida por coherencia con `W_max`; con valores iguales es `humedad_campo_pct`).
+- La materia orgánica no cambia la hidráulica en el MVP (regla 7). La cobertura que se lee incluye lo que publica vegetación, con los cultivos sumados en un solo T_plantas (F3).
+- pruebas.md: CA-10g (capacidad de campo por sustrato), CA-13d (`cobertura_orilla`) y CA-13e (materia orgánica sin efecto); CA-10d cita H_campo.
