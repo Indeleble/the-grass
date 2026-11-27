@@ -12,11 +12,11 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [mundo/](mundo/README.md) | 4 subsistemas · 4 aprobado · 8 borrador | | 4 |
 | [agua/](agua/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 4 |
 | [ecologia/](ecologia/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 0 |
-| [colonos/](colonos/README.md) | 9 subsistemas · 1 aprobado · 4 borrador | | 8 |
-| [produccion/](produccion/README.md) | 6 subsistemas · 1 aprobado · 4 borrador | | 0 |
+| [colonos/](colonos/README.md) | 9 subsistemas · 3 aprobado · 7 borrador | | 9 |
+| [produccion/](produccion/README.md) | 7 subsistemas · 3 aprobado · 7 borrador | | 25 |
 | [agricultura/](agricultura/README.md) | 2 subsistemas, sin especificaciones | | 0 |
 | [logistica/](logistica/README.md) | 3 subsistemas · 2 aprobado · 4 borrador | | 3 |
-| [construccion/](construccion/README.md) | 2 subsistemas · 2 borrador | | 0 |
+| [construccion/](construccion/README.md) | 2 subsistemas · 2 aprobado · 3 borrador | | 1 |
 | [energia/](energia/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [progresion/](progresion/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [partida/](partida/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 3 |
