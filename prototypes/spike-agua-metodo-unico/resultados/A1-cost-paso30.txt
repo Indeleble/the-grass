@@ -1,0 +1,7 @@
+# SpikeAgua cost --paso 30 --methods exp,c1:0 --flows estiaje,pico --out resultados/A1-cost-paso30.txt
+# 2026-11-27 12:13 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+cost map=4000 m cell=2 m cells=4,000,000 seed=42 step=30s warm=4h measured=20 steps x 5 reps threads=16
+COST exp estiaje q=0.183 step=30s: ms_per_step median=22.56 max=28.20 warm_ms=10953 | cpu_share_of_16_threads(median) 1x=27% 5x=135% 10x=271% 20x=541% 50x=1353% | max_speed_median=0.92x max_speed_using_max=0.74x | cells_processed=258,560 substeps_total=22463
+COST exp pico q=3.026 step=30s: ms_per_step median=79.55 max=82.67 warm_ms=33857 | cpu_share_of_16_threads(median) 1x=95% 5x=477% 10x=955% 20x=1909% 50x=4773% | max_speed_median=0.26x max_speed_using_max=0.25x | cells_processed=356,352 substeps_total=44034
+COST c1:0 estiaje q=0.183 step=30s: ms_per_step median=0.15 max=0.21 warm_ms=79 | cpu_share_of_16_threads(median) 1x=0% 5x=1% 10x=2% 20x=3% 50x=9% | max_speed_median=143.58x max_speed_using_max=99.68x | reaches=0 reach_sections=0/399 cells_2d=0 activations=0 deactivations=0
+COST c1:0 pico q=3.026 step=30s: ms_per_step median=105.40 max=108.42 warm_ms=49977 | cpu_share_of_16_threads(median) 1x=126% 5x=632% 10x=1265% 20x=2530% 50x=6324% | max_speed_median=0.20x max_speed_using_max=0.19x | reaches=1 reach_sections=399/399 cells_2d=403,168 activations=1 deactivations=0

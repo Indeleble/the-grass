@@ -1,0 +1,5 @@
+# SpikeAgua cost --methods exp,int --flows pico --out resultados/C-cost-int-vs-float.txt
+# 2026-11-27 11:31 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+cost map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20 steps x 5 reps threads=16
+COST exp pico q=3.026 step=60s: ms_per_step median=160.78 max=179.27 warm_ms=32939 | cpu_share_of_16_threads(median) 1x=96% 5x=482% 10x=965% 20x=1929% 50x=4824% | max_speed_median=0.26x max_speed_using_max=0.23x | cells_processed=363,008 substeps_total=51463
+COST int pico q=3.026 step=60s: ms_per_step median=228.54 max=252.19 warm_ms=46326 | cpu_share_of_16_threads(median) 1x=137% 5x=686% 10x=1371% 20x=2742% 50x=6856% | max_speed_median=0.18x max_speed_using_max=0.17x | cells_processed=367,616 imbalance_units=-11919712

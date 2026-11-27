@@ -1,0 +1,19 @@
+# SpikeAgua embalse --out resultados/A3-embalse.txt
+# 2026-11-27 11:11 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+embalse wall x=800 m width=6 m crest=1.6 m above bed inflow=1.826 m3/s hours=3; static 2D zone for candidate 1: [100,900] m
+EMBALSE ref cell=0.5 ms_per_step median=1998.65 max=2807.38 cells_processed=730,624 substeps_total=116394
+   t=1.0h level_at_760m=39.494 wet_area_100_900m_m2=48362 stored_V=8762 m3
+   t=2.0h level_at_760m=39.660 wet_area_100_900m_m2=77253 stored_V=15326 m3
+   t=3.0h level_at_760m=39.897 wet_area_100_900m_m2=91479 stored_V=21898 m3
+EMBALSE exp cell=2 ms_per_step median=51.12 max=68.11 cells_processed=94,720 substeps_total=27622
+   t=1.0h level_at_760m=39.621 wet_area_100_900m_m2=50140 stored_V=8767 m3
+   t=2.0h level_at_760m=39.718 wet_area_100_900m_m2=75156 stored_V=15321 m3
+   t=3.0h level_at_760m=39.966 wet_area_100_900m_m2=88224 stored_V=21891 m3
+EMBALSE imp cell=2 ms_per_step median=58.47 max=188.21 cells_processed=94,720 cg_per_step=320.3
+   t=1.0h level_at_760m=39.630 wet_area_100_900m_m2=48732 stored_V=8788 m3
+   t=2.0h level_at_760m=39.623 wet_area_100_900m_m2=75884 stored_V=15332 m3
+   t=3.0h level_at_760m=40.311 wet_area_100_900m_m2=91948 stored_V=21902 m3
+EMBALSE c1:0.3 cell=2 ms_per_step median=55.80 max=70.10 reaches=2 reach_sections=87/99 cells_2d=81,632 activations=181 deactivations=179
+   t=1.0h level_at_760m=39.764 wet_area_100_900m_m2=78552 stored_V=15910 m3
+   t=2.0h level_at_760m=39.842 wet_area_100_900m_m2=89128 stored_V=22474 m3
+   t=3.0h level_at_760m=39.885 wet_area_100_900m_m2=96876 stored_V=29046 m3

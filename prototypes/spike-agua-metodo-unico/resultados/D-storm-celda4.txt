@@ -1,0 +1,9 @@
+# SpikeAgua storm --celda 4 --methods exp --steps 60 --out resultados/D-storm-celda4.txt
+# 2026-11-27 12:26 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+STORM map=4000 m cell=4 m cells=1,000,000 rain=20 mm steps measured=60 x 60s threads=16 budget_1x_ms_per_step=41.7
+STORM exp runoff_fraction=1 spread_steps=1: ms_per_step first_10_median=480.4 median=375.8 max=491.7 total_s=23.7 | share_at_1x(median)=225% share_at_1x(max)=295% | max_speed_for_peak_step=0.08x | cells_processed=999,680 substeps_total=6427
+STORM exp runoff_fraction=1 spread_steps=24: ms_per_step first_10_median=299.2 median=423.7 max=562.1 total_s=25.3 | share_at_1x(median)=254% share_at_1x(max)=337% | max_speed_for_peak_step=0.07x | cells_processed=999,744 substeps_total=5566
+STORM exp runoff_fraction=0.25 spread_steps=1: ms_per_step first_10_median=267.9 median=249.2 max=281.8 total_s=15.0 | share_at_1x(median)=150% share_at_1x(max)=169% | max_speed_for_peak_step=0.15x | cells_processed=998,656 substeps_total=5287
+STORM exp runoff_fraction=0.25 spread_steps=24: ms_per_step first_10_median=151.8 median=258.7 max=299.2 total_s=14.7 | share_at_1x(median)=155% share_at_1x(max)=180% | max_speed_for_peak_step=0.14x | cells_processed=999,424 substeps_total=4531
+STORM exp runoff_fraction=0.05 spread_steps=1: ms_per_step first_10_median=120.6 median=114.4 max=132.4 total_s=6.9 | share_at_1x(median)=69% share_at_1x(max)=79% | max_speed_for_peak_step=0.31x | cells_processed=926,976 substeps_total=3353
+STORM exp runoff_fraction=0.05 spread_steps=24: ms_per_step first_10_median=72.9 median=117.3 max=129.2 total_s=6.7 | share_at_1x(median)=70% share_at_1x(max)=78% | max_speed_for_peak_step=0.32x | cells_processed=937,472 substeps_total=3054

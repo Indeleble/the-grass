@@ -1,0 +1,5 @@
+# SpikeAgua cost --threads 1 --reps 2 --methods exp --flows estiaje,pico --out resultados/A1-cost-1hilo.txt
+# 2026-11-27 12:22 logical_processors=24 threads_used=1 affinity=0xFFFF runtime=8.0.34 server_gc=False
+cost map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20 steps x 2 reps threads=1
+COST exp estiaje q=0.183 step=60s: ms_per_step median=189.85 max=197.26 warm_ms=45935 | cpu_share_of_16_threads(median) 1x=114% 5x=570% 10x=1139% 20x=2278% 50x=5695% | max_speed_median=0.22x max_speed_using_max=0.21x | cells_processed=258,560 substeps_total=21432
+COST exp pico q=3.026 step=60s: ms_per_step median=790.88 max=816.20 warm_ms=164011 | cpu_share_of_16_threads(median) 1x=475% 5x=2373% 10x=4745% 20x=9491% 50x=23726% | max_speed_median=0.05x max_speed_using_max=0.05x | cells_processed=353,792 substeps_total=42277

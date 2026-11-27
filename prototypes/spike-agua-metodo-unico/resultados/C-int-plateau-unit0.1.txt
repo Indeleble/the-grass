@@ -1,0 +1,8 @@
+# SpikeAgua int --norain --skip-det --unit 0.1 --out resultados/C-int-plateau-unit0.1.txt
+# 2026-11-27 12:35 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+INT map=1000 m cell=2 m unit=0.1 L (depth resolution 0.03 mm) steps=330 rain 20 mm = 800 units per cell at step 165
+C1 integer vs float32 at the end of the plateau: max_abs_depth_diff_m=0.0093 mean_abs_diff_on_union_m=0.0001 IoU_wet=1.000 volume_float=16508 m3 volume_int=16508 m3
+C1 float32: balance error = 19999.999532 m3 (relative to the water that went through 3.7e-1)  total in+rain=54327 m3
+C1 integer : imbalance = -8987883 units (exact balance is 0)  in_units=343271244 rain_units=0 out_units=309423613 stored_units=42835514 (initial units included in stored)
+C1 integer : imbalance counting the 8987883 initial units = 0
+C1 integer vs float32 results: max_abs_depth_diff_m=0.0087 IoU_wet=1.000 ms_per_step float=32.0 int=41.5 (includes rain step)

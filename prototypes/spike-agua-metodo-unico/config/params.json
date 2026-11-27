@@ -1,0 +1,114 @@
+{
+  "_nota": "SPIKE — valores copiados de las especificaciones aprobadas (propuestas) o fijados con el usuario el 2026-11-27. Manning, g y los umbrales numéricos son técnicos del spike, no de balance.",
+  "valle": {
+    "altura_max_m": 150,
+    "ancho_cauce_m": 3,
+    "profundidad_cauce_m": 0.5,
+    "ancho_lecho_seco_m": 120,
+    "ancho_llanura_aluvial_m": 250,
+    "altura_llanura_sobre_cauce_m": 1,
+    "niveles_terraza": 2,
+    "altura_escalon_terraza_m": 4,
+    "ancho_terraza_m": 250,
+    "pendiente_escarpe_grados": 12,
+    "pendiente_ladera_grados": 20,
+    "pendiente_cauce": 0.0008,
+    "pendiente_drenaje_min_grados": 0.3,
+    "sinuosidad_amplitud_m": 120,
+    "sinuosidad_longitud_onda_m": 700,
+    "ruido_amplitud_m": 0.6,
+    "ruido_escala_m": 40,
+    "jitter_centro_m": 800
+  },
+  "agua": {
+    "g": 9.81,
+    "manning_n": 0.035,
+    "alfa_cfl": 0.7,
+    "dt_min_s": 0.02,
+    "dt_max_s": 4.0,
+    "profundidad_min_flujo_m": 0.0001,
+    "profundidad_activa_m": 0.0005,
+    "tamano_trozo": 32,
+    "paso_mundo_s": 60,
+    "caudal_primavera_m3s": 0.3,
+    "caudal_verano_m3s": 0.03,
+    "factor_pico_crecida": 4,
+    "dias_por_estacion": 15,
+    "dias_naturales_por_anio": 365.25,
+    "estaciones_por_anio": 4,
+    "lamina_tormenta_mm": 20,
+    "profundidad_visible_min_m": 0.05,
+    "unidad_agua_l": 1,
+    "k_infiltracion_mm_dia": [500, 300, 50, 10, 1]
+  },
+  "tiempo": {
+    "duracion_dia_real_s": 240,
+    "velocidades": [1, 5, 10, 20, 50],
+    "pasos_mundo_s_barrido": [30, 60, 120, 180]
+  },
+  "presupuesto": {
+    "fraccion_cpu_max": 0.25,
+    "hilos_referencia": 16,
+    "mascara_afinidad": 65535
+  },
+  "implicito": {
+    "iteraciones_picard": 2,
+    "tolerancia_cg": 0.0001,
+    "max_iteraciones_cg": 300,
+    "pendiente_min": 0.001
+  },
+  "acoplado": {
+    "umbrales_activacion_2d_m": [0.0, 0.3, 1000.0],
+    "buffer_secciones": 2,
+    "zancada_columnas": 5,
+    "banda_2d_m": 250,
+    "histeresis_m": 0.05,
+    "paso_tabla_m": 0.01,
+    "altura_max_tabla_m": 4.0,
+    "paso_perfil_m": 0.25,
+    "alcance_perfil_m": 600
+  },
+  "fidelidad": {
+    "lado_m": 1000,
+    "celda_ref_m": 0.5,
+    "celda_cand_m": 2,
+    "ruido_amplitud_m": 0.1,
+    "jitter_centro_m": 0,
+    "puntos_control_x_m": [250, 500, 750],
+    "horas_calentamiento": 0.5,
+    "horas_subida": 1,
+    "horas_meseta": 2,
+    "horas_bajada": 1,
+    "horas_final": 1,
+    "margen_borde_m": 150,
+    "banda_inundacion_m": 220
+  },
+  "charca": {
+    "x_m": 500,
+    "dy_m": 150,
+    "radio_m": 18,
+    "profundidad_m": 1.5,
+    "nivel_inicial_m": 1.0,
+    "horas": 2
+  },
+  "embalse": {
+    "x_m": 800,
+    "ancho_m": 6,
+    "altura_sobre_lecho_m": 1.6,
+    "horas": 3,
+    "zona_2d_x0_m": 100,
+    "zona_2d_x1_m": 900,
+    "punto_nivel_x_m": 760
+  },
+  "coste": {
+    "lado_m": 4000,
+    "celda_m": 2,
+    "horas_calentamiento": 4,
+    "pasos_medidos": 20
+  },
+  "tormenta": {
+    "fracciones_escorrentia": [1.0, 0.25, 0.05],
+    "repartos_pasos": [1, 24],
+    "escala_parche_m": 60
+  }
+}
