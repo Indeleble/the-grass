@@ -10,7 +10,7 @@ relacionados:
 
 # Registro de revisiones — Vegetación
 
-Una revisión independiente (2026-11-27, NEEDS REVISION, seis bloqueos que necesitan decisión del usuario; entrada al final). Tras decidir, volver a ejecutar `/design-review docs/10-sistemas/ecologia/vegetacion/especificacion.md`.
+Dos revisiones independientes (2026-11-27): la primera, NEEDS REVISION con seis bloqueos que decidió el usuario; la segunda, ligera (lean), **APPROVED** (entrada al final). El `estado:` lo cambia el usuario.
 
 ## Redacción inicial — 2026-11-27 — sin veredicto de revisión
 Modo: `/design-system` sin usuario interactivo (sesión en paralelo `vegetacion`), lentes de world-builder, systems-designer, economy-designer, technical-artist, qa-tester y creative-director aplicadas por el autor.
@@ -107,4 +107,28 @@ Sesión: principal, modo admin · Estado de la especificación: borrador (sin ca
 - **31:** cerrada tal como la dejó la sesión: sin tope de plantas y coste de la herbácea al ADR; rol de especie de la lista de generación; consumo de leña de colonos de `colonos/necesidades`.
 Pruebas: CA-57 ajustado (recuperación de 500 días naturales) y nuevo CA-61 (monte bajo anual frente a turnos); cabecera de pruebas.md al día.
 Nota: el parámetro nuevo lo recoge `data/` cuando se cree; vegetación no tiene `data/` todavía. Propagación pendiente (la principal, ya prevista): generación, banda de agua del chopo 15 → 12 m (hecha en el commit siguiente).
+
+## Revisión — 2026-11-27 — Verdict: APPROVED
+Modo: lean (comprobación ligera por decisión del usuario) · Tamaño: L · Especialistas: ninguno (comprobación de coherencia hecha por la sesión `vegetacion-rev2`, sin buscar hallazgos nuevos) · Re-revisión: sí (de la primera, NEEDS REVISION) · Veredicto anterior resuelto: sí (6 de 6)
+Bloqueos: 0 · Recomendaciones: 0 nuevas
+Alcance: solo que los seis bloqueos de la primera revisión estén aplicados, que las decisiones posteriores (suelo 17; vegetación 29 a 31; viabilidad continua; contrato en kg por celda y paso) sean coherentes entre sí y con suelo y las aprobadas, y que las cifras tocadas cuadren.
+Bloqueos de la primera revisión:
+- Plantas de arranque que mueren (reglas 7–8, F3–F4, catálogo): resuelto por la viabilidad continua (pregunta 22): v mínima 0,25 frente a `v_estres` 0,15 en grava y arena (tabla «Comprobación de las plantas de arranque», recalculada celda por celda: cuadra); validación de F4 con `v_germinacion` 0,2 pasa para todas las especies colocables y sustratos.
+- Suelo que se empobrece (regla 3, F10): resuelto (pregunta 23): `k_mineralizacion` 0,00005 en suelo, equilibrio ≈ 3 % de MO con cobertura plena, igual en las dos especificaciones; el «erial a fértil en 10 años» solo con enmiendas (suelo 17).
+- Tala anual (reglas 14 y 21, F11): resuelto (24 y 30b): `dano_tala`, `s_base`, recuperación lenta. Recalculado el ejemplo del monte bajo (4 talas de 0,086, 0,071, 0,055 y 0,038 m³, agotamiento en la quinta; turnos de 2 a 5 años de 0,088 a 0,063 m³ al año; esperar 0,033): cuadra, y coincide con CA-57 y CA-61 y con el caso límite de la estrategia degenerada.
+- F10 y Δ (S2, CA-43): resuelto (25): `aporte_publicado` = `aporte_mo`, kg por celda y paso; idéntico en suelo (regla 15, F3, pregunta 15) y en el ejemplo de conversión de suelo.
+- Raíz del rebrote (regla 14, F1): resuelto (26): `S_raiz`; CA-58 coincide.
+- Herbácea sin suelo (regla 15, F8): resuelto (27): `f_suelo_min_herb` 0,05; CA-59 coincide.
+Decisiones posteriores: 29a (no encoge, V16 y V21 de generación se cumplen con la edad mínima del chopo, S = 0,944), 30b y 31 son coherentes con reglas 10, 14, 27, F5, F6, F11, tabla de parámetros y casos límite. Cifras recalculadas sin discrepancias: F1 a F12, tabla de S a 12 años (0,900 / 0,772 / 0,147), 66 años en la grava, rebrote 0,959 / 0,236, cobertura del chopo pobre (0,498), hojarasca (20,1 kg al año; 6,7 veces menos), CA-54 (22 años), CA-57 (500 días naturales = 82 de juego).
+Correcciones aplicadas (una única lectura, sin cambio de diseño):
+- Dependencias, «Dependen de vegetación»: «kg por celda y día» → «kg por celda y paso» (contradecía S2).
+- Pregunta 6b: la unidad antigua (kg por celda y día natural) queda marcada «Superada por la 25».
+- Calibración conjunta (l. 547) y pregunta 23: la pregunta 17 de suelo figuraba como abierta; está resuelta (aporte realista, 10 años solo con enmiendas).
+Para la principal (fuera de mis rutas): `docs/10-sistemas/mapa-de-sistemas.md` l. 129 aún dice «kg por celda y día»; debe decir «kg por celda y paso».
+Recomendaciones que siguen pendientes de la primera revisión (no bloquean; no se buscaron de nuevo): `dias_anio_natural` en lugar de 365, recorte único de σ en F5, foto de S al inicio del paso, sorteos de dispersión siempre completos, H_ef inicial de las plantas plantadas, `d_agua` = 0, propuestas a terraformación, clima y recursos, tabla de leña sostenible y huecos de pruebas.md. Se tratan antes de la ADR o con el soak.
+Desacuerdos entre especialistas: no aplica.
+Huellas (git hash-object):
+- docs/10-sistemas/ecologia/vegetacion/especificacion.md: 86e56d6def3bd9ecd8b1093ced6386d67f3b472b (tras las correcciones)
+- docs/10-sistemas/ecologia/vegetacion/pruebas.md: 0520667deb2f57878d6cf5a91e1ea483497aae04
+- docs/10-sistemas/mundo/suelo/especificacion.md: f71d4d731091d63866e751372c12bcad84cab814
 
