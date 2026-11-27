@@ -16,8 +16,10 @@ $scopes = @{
                                    'prototypes/spike-*')
     'producer'                 = @('production/*')
     'systems-designer'         = @('docs/10-sistemas/*/especificacion.md', 'docs/10-sistemas/*/pruebas.md', 'data/*')
-    'economy-designer'         = @('docs/10-sistemas/economia*', 'data/*')
-    'world-builder'            = @('docs/10-sistemas/mundo/*')
+    'economy-designer'         = @('docs/10-sistemas/produccion/*', 'docs/10-sistemas/logistica/*',
+                                   'docs/10-sistemas/construccion/*', 'data/*')
+    'world-builder'            = @('docs/10-sistemas/mundo/*', 'docs/10-sistemas/agua/*',
+                                   'docs/10-sistemas/ecologia/*', 'docs/10-sistemas/agricultura/*')
     'ux-designer'              = @('docs/10-sistemas/interfaz/*')
     'lead-programmer'          = @('src/*', 'tests/*', 'docs/20-arquitectura/*')
     'godot-csharp-specialist'  = @('src/*', 'tests/*', 'tools/*')
