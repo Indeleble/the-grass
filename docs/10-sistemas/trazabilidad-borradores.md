@@ -412,7 +412,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | zone-system.md | ### Proceso de asignación automática | colonos/trabajo | pendiente | |
 | zone-system.md | ## Distribución Interna de Trabajadores | colonos/trabajo | pendiente | |
 | zone-system.md | ### Ajuste manual (opcional) | colonos/trabajo | pendiente | |
-| zone-system.md | ## Almacenamiento: Local y Global | logistica/almacenamiento | incluido | almacenamiento (borrador 2026-11-27): regla 4, misma mecánica y distinta prioridad por defecto; contrato provisional con zonas. «Sin almacén de serrín, el serrín se pierde»: descartado por el pilar 3 (queda como montón suelto, recursos regla 9) |
+| zone-system.md | ## Almacenamiento: Local y Global | logistica/almacenamiento | incluido | almacenamiento (borrador 2026-11-27): regla 4, misma mecánica y distinta prioridad por defecto; contrato con zonas confirmado por produccion/zonas (2026-11-27). «Sin almacén de serrín, el serrín se pierde»: descartado por el pilar 3 (queda como montón suelto, recursos regla 9) |
 | zone-system.md | ### Almacenamiento local (dentro de la zona) | logistica/almacenamiento | incluido | almacenamiento: nace en él lo que produce su zona; prioridad por defecto baja (pregunta 5) |
 | zone-system.md | ### Almacenamiento global (almacenes centrales de la colonia) | logistica/almacenamiento | incluido | almacenamiento: prioridad por defecto normal (pregunta 5) |
 | zone-system.md | ### Flujo típico | logistica/almacenamiento, logistica/transporte | pendiente | almacenamiento: la regla de flujo (de menos prioridad a más; el exceso a cualquiera) incluida; quién, cuándo y por dónde, pendiente para transporte (frontera propuesta) |
