@@ -193,3 +193,11 @@ Decisiones pendientes para el usuario: ninguna.
 - La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
 - Quedan para otros subsistemas: filtro por recurso y factor de apilado (`logistica/almacenamiento`), destino de un deterioro en tránsito (`logistica/transporte`), y listar a recursos como dependencia en `colonos/necesidades` y `ecologia/vegetacion`.
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (opción recomendada en todas las preguntas de `mundo/suelo`, `ecologia/vegetacion` y `logistica/almacenamiento`; suelo P5). Sin /design-review; el estado no cambia.
+- Regla 4, catálogo, Interacción, Dependencias y F1: el «atributo `suelo`» de la tierra pasa a dos atributos continuos, `mo_pct` y `ph`, con mezcla por media ponderada (el pH, por la media aritmética como aproximación).
+- Catálogo: la `ceniza` lleva la etiqueta `enmienda`.
+- Regla 9: la celda libre excluye también las celdas de un almacenamiento; la excepción de las plantas retiradas cita la regla 13 de `logistica/almacenamiento` (al más cercano entre la celda libre y un almacenamiento con hueco; si empatan, el almacenamiento). Igual en el caso límite de los montones de una huella.
+- Regla 10: las cantidades de una planta (madera, leña, residuo) dependen de su tamaño y estado, según F11 de vegetación; ya no es un contrato provisional.
+- pruebas.md: CA-08c y CA-08d (atributos continuos y etiqueta), CA-18g y CA-18h (destino y cantidades de las plantas), CA-21d (celda libre sin almacenamientos).
