@@ -8,6 +8,64 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Revisión 2 — 2026-11-27 — Verdict: APPROVED
+Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
+Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)
+Sesión: `necesidades-rev2`, sin el usuario delante. No se reabre ninguna decisión del usuario.
+
+Resumen: las once decisiones de la primera revisión están aplicadas y son coherentes entre sí y con las especificaciones aprobadas (hidrología, recursos, tiempo, almacenamiento, avisos). La aritmética de los criterios nuevos cuadra con cálculo exacto; tres criterios tenían un error de una sola lectura (corregidos abajo). Quedan las preguntas 17 y 18 y tres puntos de redacción, que el usuario confirma o aplaza antes de pasar el documento a `aprobado`.
+
+### Comprobación de los bloqueos de la 1.ª revisión
+| Bloqueo | Resuelto en | Estado |
+|---|---|---|
+| Agua escasa contra hidrología (D1) | Regla 13, caso 3, CA-30 (fracción 0,5: 0,75 / 0,5 / 0,25 l; niveles 64, 84, 92) | ✓ |
+| Leña al empezar (D3) | Requisito 8, `lena_inicial_campamento_m3`, CA-76 | ✓ |
+| Reglas del horario (D11) | Regla 28 (seis puntos), CA-63 a CA-68, CA-77 | ✓ |
+| Descanso y urgencia (D5) | Reglas 11 y 18, CA-54, CA-57, CA-58 | ✓ |
+| Reservas (D2) | Regla 29, regla 21, caso 3, CA-22, CA-69 a CA-71 | ✓ (compatible con recursos, regla 8: el orden y la cantidad los decide el consumidor) |
+| `duracion_servicio_h` sin regla | Regla 28.6, validación, CA-68 | ✓ |
+| Frontera letal (D7) | Regla 19, convención de pasos, CA-34 a CA-36 | ✓ |
+| `pruebas.md` (CA-19, 20, 22, 25, 26, 38, 50) | Reescritos | ✓ |
+
+Las recomendaciones D4, D6, D8, D9 y D10 también están aplicadas (regla 15, F1, F2, F4, caso 14, regla 24).
+
+### Aritmética verificada (cálculo exacto)
+- **CA-45 / caso 10.** Con plaza, 4,2 puntos/h = 0,07 por paso: 960 pasos despierto → 32,8; 480 dormido sin gasto; 32,8 / 0,07 = 468,57 → 0 en el paso 1.909 (13:49 del día 2; en el 1.908 vale 0,04). Muerte en 1.909 + 4.320 = **6.229** (13:49 del día 5; 103,8 h). Al raso, 0,105 por paso: 100 / 0,105 = 952,38 → 0 en el paso 953 (21:53 del día 1); muerte en **5.273** (21:53 del día 4; 87,9 h). ✓
+- **CA-58 / regla 18.** 15 / (12,5 / 60) = 72 pasos exactos; 15 / (7,5 / 60) = 120. El paso 73 termina en 15,2083 y el 121 en 15,125. ✓ (el paso en que retoma, corregido: ver abajo).
+- **CA-76.** Al raso con frío 3,8: 0,6 × 3,8 × 1,5 = 3,42 puntos/h = 82,08 al día; 5 × 12 × 82,08 / 6.000 = 513/625 = **0,8208 m³**. Sin pila: 54,72 en el día 1 → 45,28; 45,28 / 0,057 = 794,4 → 0 en el paso 960 + 480 + 795 = **2.235** (19:15 del día 2). ✓
+- **CA-72.** 4,2 × 8 = 33,6 puntos = 0,0056 m³; ceniza 0,02 × 0,0056 = 0,000112 m³. ✓
+- **CA-73.** 12 × 8 = 96; 60 + 96 = 156 puntos = 0,01 + 0,01 + 0,006 = 0,026 m³. ✓
+- También: caso 11 (500 pasos), CA-18, CA-22, CA-26 (5 h 49 min se rechaza, 5 h 50 min se acepta), CA-32/33 (3,024 y 0,06048 m³), CA-65 (con el desgaste desactivado). ✓
+
+### Corregido en esta revisión (errores de una sola lectura, en `pruebas.md`)
+- **CA-58:** decía que retoma su franja en el paso 73 (y 121). Con la convención de que se decide con el nivel al empezar el paso, en el 73 todavía empieza con 15,0 (no supera 15): retoma en el **74** con plaza y en el **122** al raso.
+- **CA-65:** la segunda quema de exactamente 0,005 m³ solo sale si no hay desgaste durante el servicio de 0,25 h (con 3 °C se pierden 1,05 puntos). Se añade «el desgaste de calor desactivado durante la franja» y la convención lo cita.
+- **CA-76:** solo fijaba la mínima del día 1; el 0,8208 exige 6,2 °C los cinco días. Se fija para los cinco.
+
+### Hallazgos
+- [RECOMENDADO] F1 y regla 18 · el calor no baja mientras el colono «duerme en su hogar», y eso incluye el sueño de día por descanso agotado, que nadie paga con el fuego de la noche (de 1,2 a 2 h de calor gratis). Propuesta: «0 si duerme en su hogar durante una franja `dormir`». Menor.
+- [RECOMENDADO] Requisito 14 · lo pendiente de comprobar está comprobado: recursos, regla 8, deja al consumidor el orden, la cantidad y la cancelación, y `lena` ya tiene la etiqueta `combustible` (regla 12). Pero `calor_pts_por_unidad` está en los Parámetros de este sistema: el requisito no debe pedir a recursos que lo declare. Quitar «pendiente» y esa frase.
+- [RECOMENDADO] Requisito 15 · la frase del día 38 no cuadra con el cálculo (ver decisiones pendientes).
+- [RECOMENDADO] Siguen pendientes de la 1.ª revisión (no bloquean; para la historia o el ADR): lectura de `Tmin_hogar` en la fase 2 del primer paso del día; celda del aporte de agua en el campamento; plazas asignadas a medianoche; identificador de una celda de orilla; validar `umbral_servicio` < 100 y el tope por servicio frente al hueco de desgaste; nota de decisiones por eventos en el ADR.
+- [RECOMENDADO] Preguntas 17 y 18: abiertas. La 18 toca la regla 28.5 y CA-67 y tiene respuesta provisional; la 17 no afecta al MVP. El usuario las confirma o las aplaza de forma explícita antes de pasar a `aprobado`.
+
+### Decisiones pendientes para el usuario
+- **P17. Varios combustibles.** (a) Aplazarla a la especificación del carbón vegetal (D35), anotada; en el MVP solo hay `lena` y no cambia ninguna regla. **Recomendada.** (b) Decidir ya, p. ej., el de más puntos por unidad o el de menor identificador.
+- **P18. Franja de servicio sin nada que atender.** (a) Confirmar la provisional: en su hogar, como en `libre`; es tiempo libre (regla 8) y no se pierde trabajo. **Recomendada.** (b) En su puesto, esperando la franja de trabajo.
+- **Orden de las reservas.** (a) Mantener (nivel, identificador): es el orden de emisión dentro del origen `colonos/necesidades`, y de él salen los números de secuencia, así que encaja con tiempo, regla 10 (origen y secuencia), y con recursos, regla 8 (el orden lo decide el consumidor). Basta con lo que ya dice la regla 21. **Recomendada.** (b) Orden por identificador, que vuelve a hacer que pierdan siempre los mismos.
+- **`calor_noche_pendiente` (D4).** (a) Fijarlo una vez al empezar la franja previa al sueño, con el `Tmin_hogar` de ese día (constante hasta que acaba la franja `dormir`), y decir que la velada sigue gastando calor despierto aparte (por eso, tras la última quema el nivel puede bajar algo de 100). **Recomendada**; los criterios ya lo suponen (CA-72, CA-73, CA-76). (b) Recalcularlo en cada paso con las horas de sueño que quedan.
+- **Requisito 15, el día 38.** Con 540 kg y 12 colonos, la comida inicial se acaba al final del día 30 (paso 43.201, el día 31 a las 06:00); el primer colono entra en carencia hacia el día 32,8, llega a 0 hacia el 33,1 y muere hacia el 41,1. «Antes del día 38» no sale del cálculo y «las existencias no llegan más allá» es falso. (a) Reescribirlo: «la comida inicial dura unos 30 días; hace falta una primera fuente antes del día 31 para que no haya hambre; sin ella, la colonia muere hacia el día 41». **Recomendada.** (b) Mantener el día 38 como plazo con margen y quitar solo «no llegan más allá».
+
+### Huellas (git hash-object; pruebas tras las correcciones de esta revisión)
+- docs/10-sistemas/colonos/necesidades/especificacion.md: c89e98de934ea0e27a1afba1cdbdc7ac5dd78155
+- docs/10-sistemas/colonos/necesidades/pruebas.md: 4b1be1313f4a28a7dd4a0b64c12f8c2d7aad8976
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+- docs/10-sistemas/partida/tiempo/especificacion.md: 22dac227b46ef5d896827ef0cd7b080cb40ad41e
+- docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md: 558ed10dfb5c73308923e8568806c49e1c667c94
+- docs/10-sistemas/agua/hidrologia/especificacion.md: 167b52d9926c8a57546b722ed32c95345713b96e
+
 ## Decisiones del usuario (2026-11-27)
 Sesión `aplicar-nec`. El usuario eligió la recomendación en las once decisiones (D1 a D11) de la revisión siguiente (la de abajo). Aplicadas en `especificacion.md` y `pruebas.md`; el estado sigue en borrador y falta la segunda `/design-review`.
 
