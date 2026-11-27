@@ -1,0 +1,10 @@
+sim/bin/
+sim/bin-check/
+sim/obj/
+godot/.godot/
+godot/.mono/
+godot/obj/
+godot/bin/
+godot/*.sln
+godot/addons/terrain_3d/
+godot/**/*.uid
