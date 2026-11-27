@@ -119,7 +119,7 @@ Una zona **no tiene estados propios**: existe o no existe, y lo demás se deriva
 |---|---|---|
 | Zona | Desde que se aplica el comando de delimitar | El jugador la borra, estando sin subzonas ni edificios (regla 4) |
 | Subzona | Desde que se aplica el comando de delimitar | Su dueño la termina de retirar (para almacenamiento: queda vacía, sin reservas ni compromisos, tras «retirar»), o la reducción le quita todas sus celdas y termina su retirada |
-| Plaza | Mientras el edificio de trabajo está terminado | El edificio se desmantela o deja de estar terminado |
+| Plaza | Mientras el edificio de trabajo está terminado | Termina el desmantelamiento del edificio (mientras dura, el edificio sigue funcionando: `construccion/obras`, regla 10) o deja de estar terminado |
 
 Estado **derivado** de un proceso en una zona: ver regla 7.
 
@@ -132,7 +132,7 @@ Todo cambio llega como comando o evento. Zonas no escribe en las existencias.
 | produccion/recursos-y-materiales (aprobada) | Nada | La zona donde se produce (el productor la declara), para «el almacén de su edificio o zona» (regla 9) | Recursos: nacimiento y existencias |
 | mundo/generacion-del-mapa (aprobada) | La rejilla de celdas y los límites del mapa (para validar que las celdas existen) | — | Generación |
 | construccion/edificios (sin especificación) | Zona, tipo, función, superficie interior, terminado, capacidades de cada edificio | Qué zona contiene un edificio; rechazo si cruza zonas (regla 6) | Edificios: forma, función y construcción. Zonas: dónde está |
-| construccion/obras (sin especificación) | Obras de preparación de las subzonas y estado de las obras de edificios | Las celdas de las obras en curso | Obras |
+| construccion/obras (borrador) | Obras de preparación de las subzonas y estado de las obras de edificios | Las celdas de las obras en curso | Obras |
 | produccion/recoleccion, produccion/procesos-y-subproductos (sin especificación) | Sus tipos de subzona, sus procesos con requisitos, su estado «detenido por el productor» y su zona al producir | Capacidades de la zona, plazas, estado de cada proceso, zona de producción | Ellos: producir y parar. Zonas: dónde y con qué se puede |
 | colonos/trabajo (sin especificación) | Quién ocupa cada plaza | Plazas totales por zona y los procesos operativos | Trabajo: asignación y reparto. Zonas: plazas |
 | colonos/atributos-y-habilidades (aprobada) | Habilidad por categoría de los ocupantes, para el panel | — | Atributos (el dato); zonas (el panel; decisión del usuario, 2026-11-27) |
@@ -143,7 +143,7 @@ Todo cambio llega como comando o evento. Zonas no escribe en las existencias.
 | interfaz/herramientas-de-trazado (extensión; por diseñar), interfaz/avisos | Comandos del jugador | Estado de zonas, subzonas y procesos | Interfaz |
 
 ### Contrato con `logistica/almacenamiento`
-**Confirmado**; sustituye al contrato provisional de almacenamiento (que pasa a definitivo). Zonas no reabre ninguna de sus decisiones (límites, prioridades, preparación, paso, destino de lo retirado).
+**Confirmado**; sustituye al contrato provisional de almacenamiento, que ya lo recoge como confirmado (su sección «Contrato con `produccion/zonas`», cambio aprobado por el usuario el 2026-11-27). Zonas no reabre ninguna de sus decisiones (límites, prioridades, preparación, paso, destino de lo retirado).
 - **Subzona de almacenamiento = almacenamiento.** Delimitar en una zona una subzona de un tipo de almacenamiento (MVP: `pila_exterior`), ampliarla, reducirla o borrarla son comandos de zonas que se pasan a almacenamiento con su regla 8 y su regla 12. Cada una es un almacenamiento con **identificador estable** (el mismo que el de la subzona).
 - **Restricciones.** Zonas aplica al delimitar las suyas (reglas 3 y 5) junto con las de la regla 8 de almacenamiento (no sobre un edificio, una pasarela, un acopio, otro almacenamiento ni la huella de un encargo sin terminar; sí sobre camino, agua o montones). Las de zonas **no** reducen las de almacenamiento.
 - **Local o general.** Regla 9; lo publica cuando cambia.
@@ -187,7 +187,7 @@ Zonas **no diseña** estos sistemas; les deja lo que necesita. Cada uno los conf
 | 6×8 m | 48 | 12 |
 | 5×5 m | 25 | 6 (floor 6,25) |
 
-Dos edificios de 14 m² (3 plazas cada uno) dan 6; uno de 28 m², 7: partir un edificio **no** gana plazas, y el redondeo hacia abajo lo hace perder alguna.
+Dos edificios de 18 m² (4 plazas cada uno) dan 8; uno de 36 m², 9: partir un edificio **no** gana plazas, y el redondeo hacia abajo lo hace perder alguna.
 
 ### F2. Capacidades y proceso operativo
 `capacidades(z) = ⋃ capacidades(x)` para cada subzona y cada edificio terminado *x* de *z* (subzona: desde que se delimita, salvo lo que diga su dueño).
@@ -210,7 +210,7 @@ Dos edificios de 14 m² (3 plazas cada uno) dan 6; uno de 28 m², 7: partir un e
 
 **Edificios y plazas**
 - **Si un edificio cruza dos zonas o sale de la suya:** se rechaza al colocarlo o al ampliarlo (regla 6).
-- **Si un edificio de trabajo está en obra:** no da plazas hasta terminarse; sí cuenta para «local» (regla 9). Si se desmantela, las plazas bajan en el mismo paso y `colonos/trabajo` reasigna a quien sobre; zonas no hace nada más.
+- **Si un edificio de trabajo está en obra:** no da plazas hasta terminarse; sí cuenta para «local» (regla 9). Si se desmantela, las plazas bajan en el mismo paso en que termina el desmantelamiento (obras, regla 10) y `colonos/trabajo` reasigna a quien sobre; zonas no hace nada más.
 - **Si hay más colonos que plazas:** los sobrantes no trabajan en esa zona; si hay más plazas que colonos libres, hay plazas vacías. Ninguna de las dos cosas es un fallo ni un aviso (principio transversal).
 - **Si una zona tiene un edificio de trabajo pero ninguna subzona ni capacidad que sus procesos pidan:** sus procesos están *Falta el elemento ancla* o *Falta una capacidad*; las plazas existen y trabajo no tiene tarea que darles.
 
@@ -244,7 +244,7 @@ Dos edificios de 14 m² (3 plazas cada uno) dan 6; uno de 28 m², 7: partir un e
 | produccion/recursos-y-materiales (aprobada) | Fuerte (conceptual) | La zona de producción y «almacén de su edificio o zona» (regla 9) | — |
 | logistica/almacenamiento (aprobada) | Fuerte | Subzona de almacenamiento, estado y celdas; local o general | Contrato confirmado (arriba) |
 | construccion/edificios | Fuerte | Edificio: zona, superficie, función, terminado, capacidades | En validación, edificios de prueba declarados por comando |
-| construccion/obras | Débil | Obras de preparación y de edificios | Preparación aplicada directamente, como en almacenamiento |
+| construccion/obras (borrador) | Débil | Obras de preparación (su regla 12) y de edificios; demolición (su regla 10) | En el modo de validación (su regla 14), la preparación termina en el paso siguiente |
 | produccion/recoleccion, produccion/procesos-y-subproductos | Fuerte | Tipos de subzona, procesos, requisitos | Tipos y procesos de prueba |
 | colonos/trabajo | Fuerte | Ocupantes de las plazas | Un doble de prueba que ocupa plazas |
 | partida/tiempo (aprobada) | Débil | Orden de comandos y fases | — |
@@ -253,7 +253,7 @@ Dos edificios de 14 m² (3 plazas cada uno) dan 6; uno de 28 m², 7: partir un e
 
 | Sistema | Tipo | Qué usa | Estado | ¿Lo lista? |
 |---|---|---|---|---|
-| logistica/almacenamiento | Fuerte | Subzona, zona dueña, local o general | Aprobada | Sí (contrato provisional; pasa a definitivo con esta especificación: **propuesta, para la principal**) |
+| logistica/almacenamiento | Fuerte | Subzona, zona dueña, local o general | Aprobada | Sí (contrato confirmado, 2026-11-27) |
 | produccion/recoleccion, produccion/procesos-y-subproductos | Fuerte | Capacidades, plazas, zona de producción | Sin especificación | Tendrán que listarlo |
 | colonos/trabajo | Fuerte | Plazas, procesos operativos | Sin especificación | Tendrá que listarlo |
 | construccion/edificios | Fuerte | Zona del edificio y restricciones | Sin especificación | Tendrá que listarlo |
@@ -328,9 +328,9 @@ Todas resueltas por el usuario el 2026-11-27 (la recomendación); ninguna cambia
 3. **Resuelta (usuario, 2026-11-27): borrar una zona con contenido** (regla 4). Se rechaza mientras contenga subzonas o edificios; la interfaz ofrece «retirar todo» para las subzonas y los edificios se desmantelan con obras.
 4. **Resuelta (usuario, 2026-11-27): plazas por subzona** (regla 8). Solo edificios en el MVP; el esquema admite que un tipo de subzona declare `m2_por_plaza` propio, apagado por defecto.
 5. **Resuelta (usuario, 2026-11-27): reparto manual de trabajadores entre procesos.** No: reparto automático por cuellos de botella y prioridades por proceso.
-6. **Resuelta (usuario, 2026-11-27): dueño del panel de zona** (regla 12; pregunta 7 de `colonos/atributos-y-habilidades`). `produccion/zonas`; `interfaz/capas-de-informacion` solo lo presenta y el dato de habilidad lo da atributos. La principal aplica el otro lado en modo admin.
+6. **Resuelta (usuario, 2026-11-27): dueño del panel de zona** (regla 12; pregunta 7 de `colonos/atributos-y-habilidades`). `produccion/zonas`; `interfaz/capas-de-informacion` solo lo presenta y el dato de habilidad lo da atributos. Atributos ya lo recoge (su pregunta 7 y su sección de interfaz).
 7. **Resuelta (usuario, 2026-11-27): qué cuenta como «algo que no sea almacenamiento»** (regla 9). Todo lo colocado: un edificio desde que se coloca (aunque esté en obra) y una subzona de otro tipo desde que se delimita.
 8. **Resuelta (usuario, 2026-11-27): «ver qué falta» y sugerencias** (regla 7). El panel dice qué le falta a cada proceso presente (estado), sin sugerencias proactivas ni avisos.
 9. **Resuelta (usuario, 2026-11-27): superficie mínima de `pila_exterior`** (Parámetros). 4 m², sin lado mínimo.
 
-Contra almacenamiento (aprobada) no hay preguntas: **se confirma** su contrato tal cual (propuesta de cierre en el informe de la sesión).
+Contra almacenamiento (aprobada) no hay preguntas: **se confirma** su contrato tal cual, y almacenamiento ya lo da por confirmado.
