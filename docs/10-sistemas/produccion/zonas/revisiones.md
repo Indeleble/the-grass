@@ -99,3 +99,45 @@ Con esto quedan resueltos los 4 bloqueos y las 8 recomendaciones; la segunda rev
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+
+## Revisión — 2026-11-27 — Verdict: APPROVED
+Modo: lean (re-revisión ligera, por encargo) · Tamaño: M · Especialistas: ninguno; síntesis: revisión (sesión `zonas-rev2`)
+Bloqueos: 0 · Recomendaciones: 2 (menores) · Veredicto anterior resuelto: sí
+Resumen: los cuatro bloqueos (D1–D4) y las ocho recomendaciones (D5–D12) de la primera revisión están aplicados de forma coherente en reglas, F1, F2, casos límite, parámetros y `pruebas.md`. CA-21 usa el mismo orden que la regla 4 de almacenamiento (aprobada): prioridad → distancia en línea recta a la celda donde se produce → menor identificador; se hace explícito en la regla 10 y CA-21 prueba ahora también el paso de la distancia. Solo quedan correcciones de una lectura (aplicadas) y dos recomendaciones menores. Se propone para aprobación.
+
+### Comprobación de la primera revisión
+- D1 (orden fijo y «Sin plazas» = `plazas_zona = 0`): regla 7, F2 (`plazas_zona ≥ 1`), casos límite, CA-17, CA-40. ✓
+- D2 (ancla que cuenta, por tipo): regla 7, F2, CA-37, CA-38, CA-41. ✓
+- D3 (edificio sobre subzona, rechazo): reglas 3 y 6, casos límite, CA-42. ✓
+- D4 (4 vecinos): regla 1, casos límite, CA-08, CA-43; almacenamiento, regla 1, ya dice lo mismo (línea 54). ✓
+- D5–D12: aplicadas donde dice la entrada «Decisiones del usuario». ✓
+- Cruce con almacenamiento (aprobada): reglas 1, 4, 6, 8, 12, 14 y contrato, sin conflictos. El residuo de la primera revisión (líneas 54 y 86 con «contrato provisional») ya está corregido allí.
+- Sin `[PREGUNTA]` abiertas.
+
+### Correcciones de una sola lectura aplicadas en esta revisión
+- Regla 1 y Preguntas abiertas (13): D4 ya no es «propuesta a almacenamiento por `/propagate-design-change`»: almacenamiento ya lo recoge.
+- Regla 8 (D12): obras no «llama puestos» a sus plazas; las publica a trabajo como «puestos de obra» (obras, regla 4).
+- Regla 10: se escribe el orden de elección entre locales de la regla 4 de almacenamiento (prioridad → distancia → identificador) para que CA-21 tenga regla que lo cubra.
+- F1, variables: `A(e)` y `m2_por_plaza` decían «float», en contra de D5 (aritmética exacta): pasan a «decimal (aritmética exacta: ADR)».
+- Pendiente de arquitectura: «cálculo de local o general como evento» se ajusta a D10 (se calcula al leer; el ADR fija el coste y la notificación).
+- Referencias cruzadas: faltaba `construccion/obras` (borrador), que Dependencias nombra.
+- `pruebas.md`: CA-21 añade el caso en que la distancia desempata (L3 a 5 m); CA-40 dice de qué tipo es el edificio de 3 m² (el de CA-47).
+
+### Hallazgos
+- [RECOMENDADO] `pruebas.md`, CA-17 y CA-40 se solapan (desmantelar el único edificio → Falta el elemento ancla). Puede quedarse CA-17 solo con «Detenido por el productor» al implementarse. [revisión]
+- [RECOMENDADO] `construccion/obras` (borrador), Dependencias (línea 262): dice que zonas la cita «aún como "sin especificación"»; ya no es así. Lo corrige obras o la principal. [revisión]
+
+### Decisiones pendientes para el usuario
+1. **Aprobar la especificación** (cambiar `estado:` a `aprobado` en `especificacion.md` y `pruebas.md`). Recomendada: sí; las dos recomendaciones son menores y las aplica la historia o la siguiente pasada de obras.
+
+### Síntesis (revisión)
+El documento ya se puede implementar sin adivinar: precedencia de estados, ancla, solapes con edificios y vecindad están fijados y probados, y el contrato con almacenamiento cuadra en todo, incluido el orden de colocación de lo producido. No se reabrió ninguna decisión del usuario.
+
+### Huellas (git hash-object, tras las correcciones de esta revisión)
+- docs/10-sistemas/produccion/zonas/especificacion.md: febc807131222c5fbd59a5b70716062c8b3d06a2
+- docs/10-sistemas/produccion/zonas/pruebas.md: 34693e91bfceaeb020eafc0d32255ee9f6a1d519
+- docs/10-sistemas/logistica/almacenamiento/especificacion.md: 53c65749519cd39bf7473651a234b6bab0f0a1e4
+- docs/10-sistemas/construccion/obras/especificacion.md: a8354d54cc467baa47219eca9f8c8f6f5655c182
+- docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
+- docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
+- .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
