@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Necesidades
 sistema: colonos/necesidades
-estado: borrador
+estado: aprobado
 fecha: 2026-11-27
 relacionados: [./especificacion.md]
 ---

@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Zonas
 sistema: produccion/zonas
-estado: borrador
+estado: aprobado
 fecha: 2026-11-27
 relacionados: [./especificacion.md, docs/10-sistemas/logistica/almacenamiento/pruebas.md]
 ---

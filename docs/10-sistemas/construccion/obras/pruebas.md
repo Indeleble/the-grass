@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Obras
 sistema: construccion/obras
-estado: borrador
+estado: aprobado
 fecha: 2026-11-27
 relacionados: [./especificacion.md]
 ---

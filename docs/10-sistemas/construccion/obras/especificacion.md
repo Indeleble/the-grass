@@ -1,7 +1,7 @@
 ---
 titulo: Obras
 sistema: construccion/obras
-estado: borrador
+estado: aprobado
 fecha: 2026-11-27
 relacionados:
   - docs/00-vision/descripcion-del-juego.md

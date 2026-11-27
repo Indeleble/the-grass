@@ -8,6 +8,16 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Aprobación (2026-11-27)
+Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), con las recomendaciones de la Revisión 2 elegidas y aplicadas en `especificacion.md` y `pruebas.md`, que pasan a `estado: aprobado`:
+- **N1 (pregunta 17, varios combustibles):** aplazada hasta la especificación del carbón vegetal; en el MVP solo hay leña.
+- **N2 (pregunta 18):** confirmada la provisional: en una franja de servicio sin nada que atender, el colono está en su hogar (regla 28.5, CA-67).
+- **N3:** se mantiene el orden de reservas (nivel, identificador), explícito en la regla 29.
+- **N4:** `calor_noche_pendiente` se fija una vez al empezar la velada con la mínima de ese día; la velada sigue gastando calor aparte (regla 15).
+- **N5:** requisito 15 reescrito: la comida inicial dura unos 30 días; primera fuente antes del día 31; sin ella la colonia muere hacia el día 41.
+- Menores: en F1 el calor solo deja de bajar al dormir en el hogar durante la franja `dormir` (el sueño de día por descanso agotado gasta calor); requisito 14 sin «pendiente» y sin pedir a recursos `calor_pts_por_unidad`.
+No queda ninguna `[PREGUNTA]` abierta.
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)

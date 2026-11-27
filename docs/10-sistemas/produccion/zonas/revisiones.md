@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Zonas
 
+## Aprobación (2026-11-27)
+Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la segunda revisión ligera (APPROVED). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sin `[PREGUNTA]` abiertas. Sesión auxiliar de la principal, en modo admin.
+
 ## Revisión — 2026-11-27 — Verdict: NEEDS REVISION
 Modo: lean (primera revisión, ligera por encargo) · Tamaño: M · Especialistas: systems-designer, qa-tester; síntesis: revisión (sesión `zonas-rev1`)
 Bloqueos: 4 · Recomendaciones: 8 · Veredicto anterior resuelto: primera

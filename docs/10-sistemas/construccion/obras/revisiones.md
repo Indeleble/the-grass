@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Obras
 
+## Aprobación (2026-11-27)
+Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la revisión APPROVED (con recomendaciones). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sesión auxiliar de la principal, en modo admin.
+
 ## Revisión — 2026-11-27 — Verdict: APPROVED (con recomendaciones)
 Modo: lean (sesión en paralelo `obras-rev1`, sin usuario delante) · Tamaño: M · Especialistas: ninguno (lentes aplicadas por la revisión)
 Bloqueos: 0 (uno corregido en la revisión) · Recomendaciones: 3 · Veredicto anterior resuelto: primera
