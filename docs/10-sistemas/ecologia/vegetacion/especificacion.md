@@ -130,7 +130,7 @@ Alternativas descartadas por el usuario (pregunta 1): el foco en el bosque funer
     3. pudre las plantas muertas y los tocones;
     4. actualiza la herbácea de cada celda;
     5. calcula y publica la cobertura, el consumo de las plantas y el aporte de materia orgánica del día.
-    - Hidrología, que corre antes en la fase 3, usa la cobertura del día anterior; clima, en la fase 5, la de hoy (mapa de sistemas, ciclo 3). Suelo corre **entre hidrología y vegetación**: orden hidrología → suelo → vegetación → cultivos (decisión del usuario, 2026-11-27, pregunta 18; declararlo en `partida/tiempo` es propagación). Vegetación lee la salud que suelo cerró hoy, y suelo lee el aporte y la cobertura que vegetación publicó el día anterior.
+    - Hidrología, que corre antes en la fase 3, usa la cobertura del día anterior; clima, en la fase 5, la de hoy (mapa de sistemas, ciclo 3). Suelo corre **entre hidrología y vegetación**: orden hidrología → suelo → vegetación → cultivos (decisión del usuario, 2026-11-27, pregunta 18; ya declarado en `partida/tiempo`, regla 12 y tabla de dependencias). Vegetación lee la salud que suelo cerró hoy, y suelo lee el aporte y la cobertura que vegetación publicó el día anterior.
     - Los comandos (talar, retirar, plantar) se aplican en la fase 1 del paso siguiente al que se emiten (`partida/tiempo`, regla 12), en el orden total de comandos.
 25. **Clases de procesos** (`partida/tiempo`, regla 4):
     - **Tasas lentas** (por día natural, × `factor_calendario` en cada paso diario): la humedad efectiva, el vigor por estrés y por anegamiento, el crecimiento, la edad, la herbácea, la descomposición y la hojarasca.
@@ -650,7 +650,7 @@ Todas las preguntas (1 a 21, con 6b y 13b) están **resueltas por el usuario el 
 15. **Resuelta (usuario, 2026-11-27): banco de semillas de la herbácea.** En toda celda de tierra libre, también la excavada sin suelo, frenada por su fertilidad baja.
 16. **Resuelta (usuario, 2026-11-27): planta sin existencias al retirarla.** Se retira sin entregar nada; no choca con la regla 2 de recursos, que es de la lista de especies.
 17. **Resuelta (usuario, 2026-11-27): primera dispersión de primavera.** No hay el año 1 (la partida empieza en primavera sin anuncio).
-18. **Resuelta (usuario, 2026-11-27): orden de suelo en la fase 3.** Hidrología → suelo → vegetación → cultivos (S5); declararlo en `partida/tiempo` es propagación.
+18. **Resuelta (usuario, 2026-11-27): orden de suelo en la fase 3.** Hidrología → suelo → vegetación → cultivos (S5); ya declarado en `partida/tiempo` (regla 12).
 19. **Resuelta (usuario, 2026-11-27): consumo de los cultivos.** Vegetación suma el de cultivos y publica un solo T_plantas, como la cobertura.
 20. **Resuelta (usuario, 2026-11-27): fertilidad de las especies frente a la escala de suelo.** Opción (a): se mantiene la bajada de `fertilidad_min`/`fertilidad_opt` de chopo (5–30), sauce (5–30), junco (5–25) y romero (0–20). Motivo: la fertilidad de vegetación es la salud del suelo (0–100) y el erial arranca con salud 2,5 (grava), 7,5 (arena), 20 (limo) y 25 (arcilla). CA-36 lo comprueba.
 21. **Resuelta (usuario, 2026-11-27): tolerancia por especie al pH y a la sal** (requisito S6). Aplazada a `agricultura/cultivos` o `ecologia/estado-ecologico`; en el MVP las especies actúan solo por la salud del suelo (que ya incluye el pH) y el taray no modela su tolerancia a la sal.
