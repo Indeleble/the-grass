@@ -9,6 +9,7 @@ relacionados:
   - docs/00-vision/borradores/zone-system.md
   - docs/10-sistemas/construccion/obras/especificacion.md
   - docs/10-sistemas/produccion/zonas/especificacion.md
+  - docs/10-sistemas/produccion/zonas/propuesta-modelo-de-trabajo.md
   - docs/10-sistemas/colonos/necesidades/especificacion.md
   - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
   - docs/10-sistemas/logistica/almacenamiento/especificacion.md
@@ -23,7 +24,7 @@ relacionados:
 
 ## Resumen
 
-Un edificio es una estructura cerrada que el jugador coloca dibujando su planta dentro de una zona; el juego genera sus muros, su tejado y su aspecto, y los colonos lo construyen en tres etapas (cimientos, muros, tejado) con el material y las horas que declara su tipo. En el MVP la planta es un **rectángulo** de una sola planta; las reglas se formulan sobre una **huella** (conjunto de celdas) para no cerrar el camino a la planta libre de D8. Su tamaño manda: da `floor(m² / m²_por_plaza)` plazas de trabajo a su zona (las lee `produccion/zonas`) o plazas de vivienda a la colonia (las asigna `colonos/necesidades`: refugio y calor del hogar). Edificios decide **qué** se construye, cuánto cuesta y qué da; obras decide quién y cuándo; zonas decide dónde.
+Un edificio es una estructura cerrada que el jugador coloca dibujando su planta dentro de una zona; el juego genera sus muros, su tejado y su aspecto, y los colonos lo construyen en tres etapas (cimientos, muros, tejado) con el material y las horas que declara su tipo. En el MVP la planta es un **rectángulo** de una sola planta; las reglas se formulan sobre una **huella** (conjunto de celdas) para no cerrar el camino a la planta libre de D8. Su tamaño manda: un **edificio de trabajadores** da `floor(m² / m²_por_plaza)` de **aforo** a su zona urbana (el número total de trabajadores que la zona puede emplear, y su comedor durante la jornada; lo lee `produccion/zonas`), un **edificio de proceso** trae sus propios **puestos de proceso**, que se descuentan de ese aforo, y una vivienda da plazas de vivienda a la colonia (las asigna `colonos/necesidades`: refugio y calor del hogar). Un edificio está siempre en una **zona urbana**; el edificio de trabajadores tiene además un botón «crear zona» que crea una **zona de explotación** asignada a él (modelo de trabajo, decidido por el usuario el 2026-11-27: `produccion/zonas/propuesta-modelo-de-trabajo.md`). Edificios decide **qué** se construye, cuánto cuesta y qué da; obras decide quién y cuándo; zonas decide dónde.
 
 > **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (planta rectangular)` · Depende de: `construccion/obras (fuerte), produccion/zonas (fuerte), produccion/recursos-y-materiales (fuerte), mundo/terraformacion (fuerte: restricciones del terreno), colonos/necesidades (vivienda), agua/hidrologia (fuerte: el edificio es obstáculo del agua y la lámina lo anega), mundo/generacion-del-mapa (débil: terreno y celda), logistica/caminos y logistica/almacenamiento (débiles: ocupación)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Pilar 5. Una comunidad de generaciones; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -45,7 +46,7 @@ Edificios es el dueño de **las estructuras cerradas**: qué tipos hay, qué cue
 1. **Colocar:** validar la huella (zona, tamaño, ocupación, desnivel) y crear el encargo.
 2. **Construir:** partir el encargo en tramos para obras, con sus horas y su material.
 3. **Existir:** estados del edificio, su aparición por etapas, su vida (funcional, anegado) y su efecto de obstáculo sobre el agua.
-4. **Dar:** plazas de trabajo a su zona (zonas), plazas de vivienda y sitio de hogar (necesidades), capacidades.
+4. **Dar:** aforo (edificio de trabajadores) o puestos de proceso (edificio de proceso) a su zona urbana (zonas), comedor de la jornada (necesidades), plazas de vivienda y sitio de hogar (necesidades), capacidades.
 5. **Despejar y deshacer:** cancelar lo empezado, demoler, recuperar material.
 6. **Tipos:** el catálogo de `data/`, ampliable por mods.
 
@@ -60,20 +61,20 @@ El jugador abre la zona, elige «vivienda básica» y arrastra un rectángulo ju
 ### Reglas
 
 1. **Qué es un edificio.**
-   - Una **huella** es un conjunto de celdas de 4 vecinos; el edificio tiene una huella, un **tipo** (de `data/`, regla 2), una **zona** (la de todas sus celdas), un identificador estable de texto y un estado (regla 7).
+   - Una **huella** es un conjunto de celdas de 4 vecinos; el edificio tiene una huella, un **tipo** (de `data/`, regla 2), una **zona urbana** (la de todas sus celdas; nunca una zona de explotación, que no contiene edificios), un identificador estable de texto y un estado (regla 7).
    - **MVP:** la huella es un **rectángulo alineado con la rejilla**, de una sola planta. La superficie `A` es el área de las celdas de la huella (el «área de la planta interior a ras de suelo» que lee zonas, regla 6). Los muros son delgados y van en el borde de la huella, sin ocupar celdas: un edificio de 4 × 4 m tiene 16 m² (B: zone-system). El perímetro `P` es la longitud del borde exterior de la huella.
    - Todo lo de abajo usa `huella`, `A` y `P`, no «ancho» y «alto», para que la planta libre (D8) sea un cambio de la regla 3 y no de todo el sistema (mapa de sistemas, fila 14; decisión 17).
    - Un edificio **no tiene interior navegable** en el MVP (`colonos/necesidades`, Requisitos visuales): los colonos entran por la puerta y la vista deja de dibujarlos hasta que salen.
    - Sin plantas altas en el MVP. Zonas deja como requisito a edificios lo que cuenta de las plantas altas (su regla 6): hasta que existan, la superficie es la de la única planta.
 2. **Tipos de edificio** (`data/tipos_de_edificio`; ID estable de texto; los valores iniciales son propuesta, tabla de Parámetros). Cada tipo declara:
-   - su **función**: `trabajo` (da plazas de trabajo a su zona), `vivienda` (da plazas de vivienda) u otras que añada un mod;
-   - sus **capacidades** (IDs de la lista de zonas, regla 7: `trabajar` para el de trabajo, `alojar` para la vivienda; las demás las definen los sistemas dueños) y `m2_por_plaza` (trabajo, el de zonas F1) o `m2_por_plaza_vivienda`;
+   - su **función**: `trabajadores` (da **aforo** a su zona urbana y es el comedor de la jornada de sus trabajadores), `proceso` (trae `puestos_proceso`, que se descuentan del aforo de su zona urbana; lo declara `produccion/procesos-y-subproductos`), `vivienda` (da plazas de vivienda) u otras que añada un mod;
+   - sus **capacidades** (IDs de la lista de zonas, regla 7: `trabajar` para el de trabajadores, `alojar` para la vivienda; las demás las definen los sistemas dueños) y `m2_por_plaza` (aforo, el de zonas F1) o `m2_por_plaza_vivienda`;
    - su **tamaño**: `superficie_min_m2`, `lado_min_m` y `lado_max_m` (regla 3);
    - sus **componentes** de obra (regla 5): para cada uno, su tipo de tramo, su base de cálculo (`perimetro` o `area`), las horas por unidad de base y el material por unidad de base (recurso y cantidad);
    - la `fraccion_material_recuperado` por recurso y la `fraccion_trabajo_demoler` (regla 12);
    - su categoría y atributos de trabajo, a través del tipo de tramo (obras, regla 6).
-   - **MVP:** `vivienda_basica` y `edificio_de_trabajadores` (el «edificio de trabajadores» del borrador). Los almacenes cubiertos (almacenamiento) y el taller son tipos futuros, no del MVP.
-   - La **validación al arrancar** rechaza: un recurso o un tipo de tramo que no existe, un `lado_min_m` > `lado_max_m`, una `superficie_min_m2` imposible con esos lados, `m2_por_plaza` ≤ 0, un componente sin horas ni material, una capacidad no declarada y una fracción fuera de 0–1. Avisa (no rechaza) de un tipo de trabajo cuya `superficie_min_m2` da 0 plazas (zonas, Parámetros).
+   - **MVP:** `vivienda_basica` y `edificio_de_trabajadores`, el edificio mínimo de 4 plazas (4 × 4 m = 16 m² = 4 de aforo), que ya es el «edificio de trabajadores» del modelo de trabajo y no un edificio de trabajo genérico. Los almacenes cubiertos (almacenamiento) y los edificios de proceso (serrería, horno, taller: los define `produccion/procesos-y-subproductos`) son tipos futuros, no del MVP; la función `proceso` y sus `puestos_proceso` quedan especificadas aquí para que esos tipos no cambien el sistema.
+   - La **validación al arrancar** rechaza: un recurso o un tipo de tramo que no existe, un `lado_min_m` > `lado_max_m`, una `superficie_min_m2` imposible con esos lados, `m2_por_plaza` ≤ 0, un componente sin horas ni material, una capacidad no declarada, una fracción fuera de 0–1 y un tipo de función `proceso` sin `puestos_proceso` ≥ 1. Avisa (no rechaza) de un tipo de trabajadores cuya `superficie_min_m2` da 0 de aforo (zonas, Parámetros).
 3. **Colocar un edificio** (herramienta de edificios; comando del jugador o de un mod, regla 15).
    - Se elige tipo, se dibuja la huella dentro de **una** zona y, opcionalmente, se orienta la puerta (regla 9). El comando se emite al confirmar.
    - **Se rechaza**, con un error que nombra la celda y la causa, si:
@@ -81,6 +82,7 @@ El jugador abre la zona, elige «vivienda básica» y arrastra un rectángulo ju
      - la huella pisa una subzona (zonas, regla 6), un almacenamiento o un acopio, la huella de un encargo sin terminar (terraformación, regla 11), otro edificio, o un camino, una pasarela bajo su tablero, un muro o una pared de roca (ocupación física: decisión 2);
      - el rectángulo no cumple `superficie_min_m2`, `lado_min_m` o `lado_max_m` de su tipo (decisión 7);
      - el desnivel de la huella supera `desnivel_max_huella_m` (regla 4, decisión 1).
+   - **Zonas de explotación:** colocar un edificio nunca se rechaza por una zona de explotación. Las celdas de su huella dejan de contar para ella (superficie útil y trabajo) mientras el edificio esté, y vuelven a contar al demolerlo (decidido por el usuario, 2026-11-27: propuesta del modelo de trabajo, pregunta 11, opción recomendada).
    - **No se valida ni se avisa de:** el agua (con agua en la huella se construye cuando baje: regla 6; criterio del usuario, el juego valida la física, no el estado del agua), la vegetación (se retira: regla 6), los montones (se trasladan: regla 6), la fertilidad ni ningún estado ecológico del sitio. Se puede construir sobre el cauce del río: es orografía (terraformación, regla 11).
    - **Dos comandos que quieren las mismas celdas en el mismo paso:** gana el primero en el orden total de `partida/tiempo` (regla 10); el otro se rechaza sin cambios.
    - Al aplicarse, el edificio nace en estado Proyectado y se crea su encargo de obras, confirmado, con prioridad normal.
@@ -102,14 +104,17 @@ El jugador abre la zona, elige «vivienda básica» y arrastra un rectángulo ju
    - **Montones:** los de la huella se trasladan con un tramo de traslado (obras, regla 5) al almacenamiento o celda libre que fija almacenamiento (su regla 13), y los demás tramos dependen de él (obras, regla 12). Con agua encima, ese tramo espera Bajo agua (terraformación, regla 5).
    - **Agua:** los tramos de edificio esperan Bajo agua (cimientos, muros, tejado, despeje y demolición): la huella entera son sus celdas de trabajo, con los umbrales de obras, regla 7. Los edificios se construyen en seco, así que al terminar cimientos y muros la huella está seca y no hay agua que desplazar (regla 10); el jugador no recibe aviso de que «va a subir el agua» y la colocación nunca se rechaza por el agua.
 7. **Estados del edificio y aparición por etapas** (ver Estados). El edificio es **una entidad con etapas visibles**: cada tramo terminado aparece de una vez, entero, en el mundo (obras, «una obra terminada se ve de una vez»): cimientos, muros y tejado. Mientras un tramo está en obra no hay geometría a medias: solo marca de obra, colonos trabajando y material llegado como montón de obra (obras, requisitos visuales). Solo cuenta como **Terminado** cuando el tejado ha terminado.
-   - **Funcional** = Terminado y no Anegado (regla 10). Es lo que cuenta para zonas (capacidades y plazas) y para necesidades (plazas de vivienda).
+   - **Funcional** = Terminado y no Anegado (regla 10). Es lo que cuenta para zonas (capacidades, aforo y puestos de proceso), para necesidades (plazas de vivienda y comedor de la jornada) y para el botón «crear zona» (regla 8).
    - Un edificio en obra, Proyectado o Inacabado cuenta para «local o general» de almacenamiento desde que se coloca (zonas, regla 9), pero no da capacidades ni plazas.
-8. **Plazas de trabajo** (zonas, reglas 6 y 8 y F1).
-   - Edificios publica a zonas, por edificio: su zona, su tipo, su función, su superficie `A` (aritmética exacta: ADR), si está funcional y las capacidades de su tipo. Zonas calcula `plazas = floor(A / m2_por_plaza)` y las suma.
-   - **Tamaño mínimo del edificio de trabajo** (lo que zonas dejó a edificios): `edificio_de_trabajadores` tiene `superficie_min_m2` = 16 y `lado_min_m` = 4 (B: zone-system, 4×4 m = 4 plazas). Ningún tipo de trabajo declara una `superficie_min_m2` menor que su `m2_por_plaza` (aviso de validación, regla 2).
-   - Partir un edificio no gana plazas y ampliarlo sí (F de zonas): la palanca del jugador es el tamaño. El `lado_max_m` (regla 3) impide el edificio único gigante, que por redondeo daría más plazas que varios.
-   - Quién ocupa cada plaza y qué hace lo reparte `colonos/trabajo`; edificios no asigna colonos.
-   - El **sitio de trabajo** de los ocupantes es la celda de acceso del edificio (regla 9): el colono llega a la puerta, entra y la vista deja de dibujarlo.
+8. **Aforo, puestos de proceso, comedor y «crear zona»** (zonas, reglas 6 y 8 y F1; modelo de trabajo, M5 a M8, decidido por el usuario el 2026-11-27).
+   - **Edificio de trabajadores.** Edificios publica a zonas, por edificio: su zona urbana, su tipo, su función, su superficie `A` (aritmética exacta: ADR), si está funcional y las capacidades de su tipo. Zonas calcula `aforo = floor(A / m2_por_plaza)` y suma el de todos los edificios de trabajadores funcionales de la zona urbana. El aforo es el número total de trabajadores, genéricos y no genéricos, que la zona puede emplear.
+   - **Tamaño mínimo del edificio de trabajadores:** `superficie_min_m2` = 16 y `lado_min_m` = 4 (B: zone-system, 4×4 m = 4 de aforo): es el edificio mínimo de 4 plazas. Ningún tipo de trabajadores declara una `superficie_min_m2` menor que su `m2_por_plaza` (aviso de validación, regla 2).
+   - **Edificio de proceso** (función `proceso`). Trae `puestos_proceso` (de `data/`, por tipo; lo declara `produccion/procesos-y-subproductos`). Esos puestos **se descuentan del aforo** de su zona urbana: no lo suben. Sin edificio de trabajadores no hay aforo, así que un edificio de proceso solo no emplea a nadie. Un edificio de proceso es siempre de proceso: no da aforo ni es comedor.
+   - **Comedor de la jornada.** El edificio de trabajadores es donde comen sus trabajadores durante la jornada (la franja de servicio de mediodía: `colonos/necesidades`, regla 12, excepción propuesta). Edificios solo publica su **celda de acceso** y que es comedor; de dónde sale la comida lo decide necesidades (la fuente más cercana al edificio, decisión del usuario sobre la pregunta 9 del modelo). Como no hay interior navegable (regla 1), el comedor no limita cuántos comen a la vez en el MVP.
+   - **Botón «crear zona».** La ficha de un edificio de trabajadores **funcional** tiene un botón «crear zona» que crea una **zona de explotación ya asignada a ese edificio** (decisión del usuario). El tipo de explotación es el del **dominio** de su zona urbana (madera: tala; recolección: recolección; minería: extracción…). El botón no está disponible en una zona urbana sin dominio. Aun así, el jugador puede quitar o añadir otros edificios de trabajadores a esa zona después (`produccion/zonas`, regla de asignación). Cómo se dibuja y qué pasa con el solape: `[PREGUNTA 19]`. El botón es un comando de zonas, no de edificios: edificios no es dueño de la zona de explotación.
+   - Partir un edificio no gana aforo y ampliarlo sí (F de zonas): la palanca del jugador es el tamaño. El `lado_max_m` (regla 3) impide el edificio único gigante, que por redondeo daría más aforo que varios.
+   - Quién ocupa cada plaza y qué hace lo reparte `colonos/trabajo` (automático, con cupos y fijaciones manuales opcionales); edificios no asigna colonos.
+   - El **sitio de trabajo** de un puesto de proceso es la celda de acceso del edificio de proceso (regla 9): el colono llega a la puerta, entra y la vista deja de dibujarlo. El de un **genérico** ya no es la puerta del edificio de trabajadores sino su **zona de explotación**: el edificio es su comedor y su base, no su lugar de trabajo.
 9. **Vivienda, acceso y hacinamiento** (necesidades, reglas 16, 25 y «A construccion/edificios»).
    - Una vivienda **funcional** publica a `colonos/necesidades`: su identificador, `plazas_vivienda = floor(A / m2_por_plaza_vivienda)` (F2), su **sitio** (la celda de la huella más cercana al centro de la huella; en empate, la de menor identificador) para la mínima local del hogar (clima, F7), y su **celda de acceso**. Necesidades asigna las plazas, una por colono, y no desaloja a nadie.
    - **Cuándo deja de ofrecer plazas:** al terminar su demolición (regla 12) o al quedar Anegada (regla 10). Edificios lo publica a necesidades en el paso en que ocurre; necesidades pasa a los afectados a sin plaza en su paso diario (fase 3: su regla 16). Mientras se demuele, sigue funcionando (obras, regla 10).
@@ -128,23 +133,23 @@ El jugador abre la zona, elige «vivienda básica» y arrastra un rectángulo ju
     - **Infiltración y humedad lateral:** no cambian por el edificio (el obstáculo es de superficie; el suelo bajo la huella sigue siendo suelo). Hidrología decide si la humedad lateral debe quedar frenada por cimientos y muros (su regla 9 ya la frena en muros de terraformación): se deja como propuesta.
     - **Cuándo cambian las celdas:** las cotas cambian al aplicarse el efecto de cada tramo (cimientos, muros) y al terminar la demolición, siempre en la fase 1 de un paso; hidrología las ve en el mismo paso, antes de sus procesos. Es un requisito técnico del método del agua: **las celdas obstáculo cambian en tiempo de juego**, en cantidad de cientos de edificios, sin recalcular todo el mapa (→ ADR).
     - **Anegado** (decisión 5, ajustada al decidir 6): como el interior está protegido por el muro, medir la lámina media sobre la huella ya no dice nada. Un edificio terminado está **Anegado** cuando el agua **rodea** el edificio hasta la cota de su suelo: `nivel_exterior` (F7), la media sobre el anillo de celdas exteriores adyacentes al perímetro del nivel del agua por encima de `cota_suelo`, llega a `profundidad_anegado_edificio_m`; deja de estarlo cuando baja de ese valor menos `histeresis_anegado_m`, estrictamente. Se evalúa por paso con la cota de la superficie del agua por celda (hidrología la publica, también bajo pasarelas), como la espera bajo el agua de obras (obras, Cadencias; no el estado diario de hidrología). Es la misma pregunta de siempre («¿el agua está en el suelo del edificio y los colonos no pueden entrar ni salir?») medida donde ocurre: en su entorno, con el muro de por medio. Si el agua supera la coronación, `nivel_exterior` ya es mayor que el umbral y el edificio está Anegado (el interior inundado es un caso particular).
-    - **Anegado no daña:** el edificio no se deteriora ni se pierde; solo deja de ser funcional mientras dure (sin plazas de vivienda ni de trabajo, sin capacidades: decisión 15). Cuando el agua baja, vuelve a serlo. Sin deterioro en el MVP.
+    - **Anegado no daña:** el edificio no se deteriora ni se pierde; solo deja de ser funcional mientras dure (sin plazas de vivienda, sin aforo ni puestos de proceso, sin comedor, sin capacidades: decisión 15). Cuando el agua baja, vuelve a serlo. Sin deterioro en el MVP.
     - Anegado es **estado**, no predicción: no hay aviso de «se anegará» ni margen. El mundo muestra el agua alrededor, o entre los muros; no hay aviso propio de vivienda anegada (necesidades: sin aviso por falta de refugio).
     - **Los edificios no se ponen a salvo solos:** un edificio no sabe que lo van a rodear; el jugador ve el agua frenada por los muros y decide (pilar 2). Colocar un edificio puede cambiar por dónde va el agua y anegar a un vecino: es consecuencia física, sin aviso (principio transversal).
 11. **Cancelar un encargo de edificio y obra Inacabada** (decisión 3).
     - Cancelar sigue la regla 8 de obras: sin empezar no deja nada (el material llegado vuelve a donde indica edificios: el almacenamiento con hueco más cercano al sitio del edificio); empezado, lo terminado **no se deshace**.
-    - Un edificio cancelado con tramos terminados queda **Inacabado**: lo que se terminó (cimientos, muros) sigue en el mundo, sin función, sin plazas y sin capacidades. Sigue ocupando su huella (nadie la pisa) y cuenta como contenido de la zona.
+    - Un edificio cancelado con tramos terminados queda **Inacabado**: lo que se terminó (cimientos, muros) sigue en el mundo, sin función, sin aforo ni plazas y sin capacidades. Sigue ocupando su huella (nadie la pisa) y cuenta como contenido de la zona urbana.
     - Del estado Inacabado se sale de dos maneras, ambas con su coste: **continuar** (el jugador confirma un encargo nuevo con los tramos que faltan; vuelve a Proyectado) o **demoler** (regla 12). Continuar conserva el tipo y la huella: para otro tipo o forma hay que demoler.
     - El material ya consumido de lo terminado no vuelve salvo por demolición (recursos, regla 6).
 12. **Demolición** (obras, regla 10; recursos, regla 6 d).
     - Es una obra normal con un tramo `demolicion_edificio`: horas = `fraccion_trabajo_demoler × Σ horas de los tramos terminados` (F6), sin material, área de trabajo `A`, esperando Bajo agua como el resto (regla 6).
     - Mientras dura, el edificio **sigue existiendo y funcionando** con la marca «desmantelando» (obras, regla 10). Al terminar, desaparece entero de una vez.
     - **Recuperación** (pilar 3): al terminar entra como **recuperado**, por recurso, `fraccion_material_recuperado × material consumido de los tramos terminados` (F6). Nace entero como **un solo montón suelto** en la celda libre más cercana al centro de la huella, fuera de ella y fuera de otras obras (recursos, regla 9). Lo no recuperado queda consumido; la parte que no pasó por la obra (material llegado y no usado) vuelve como dice obras, regla 8.
-    - **Con colonos dentro:** no hay interior (regla 1): sus ocupantes (vivienda) pasan a sin plaza al terminar la demolición y duermen donde les toque, y los puestos de trabajo desaparecen en el mismo paso (zonas, Estados: Plaza). No hay evacuación que gestionar.
+    - **Con colonos dentro:** no hay interior (regla 1): sus ocupantes (vivienda) pasan a sin plaza al terminar la demolición y duermen donde les toque, y el aforo o los puestos de proceso del edificio desaparecen en el mismo paso (zonas, Estados: Aforo); los genéricos que sobren de la zona urbana pierden su puesto como cambio forzado, y si el edificio era el comedor de sus trabajadores comen en otro edificio de trabajadores de la zona o, sin él, en la fuente más cercana. Una zona de explotación asignada solo a ese edificio **no se borra**: queda sin zona urbana asignada con aforo (estado, sin aviso de edificios) y puede reasignarse a mano. No hay evacuación que gestionar.
     - Cancelar una demolición: obras, regla 7 (caso de la pasarela): el edificio sigue como estaba, el trabajo hecho se pierde.
     - Terraformación pide demoler antes de terraformar bajo un edificio (su regla 11): sale por esta regla.
-13. **Ampliar o reformar** (decisión 8). En el MVP no existe «ampliar»: para un edificio mayor se demuele y se construye otro, o se construye uno nuevo al lado (zonas: partir un edificio pierde plazas por redondeo). Zonas ya prevé que ampliar un edificio fuera de su zona se rechaza; esa regla se aplicará cuando exista la ampliación.
-14. **Lo que el jugador no puede hacer:** elegir qué colonos construyen o viven en un edificio, mover o crear recursos, acelerar una obra, ni forzar que un edificio «sea» de un oficio concreto (pilar 2). Sí puede: colocar, demoler, continuar un Inacabado, cancelar, orientar la puerta, cambiar la prioridad de su obra (obras, regla 9).
+13. **Ampliar o reformar** (decisión 8). En el MVP no existe «ampliar»: para un edificio mayor se demuele y se construye otro, o se construye uno nuevo al lado (zonas: partir un edificio pierde aforo por redondeo). Esto coincide con la opción recomendada de la pregunta 18 de la propuesta del modelo de trabajo («el aforo se sube construyendo más»; ampliar llega con la planta libre), que el usuario aceptó. Zonas ya prevé que ampliar un edificio fuera de su zona se rechaza; esa regla se aplicará cuando exista la ampliación.
+14. **Lo que el jugador no puede hacer:** elegir qué colonos construyen o viven en un edificio, mover o crear recursos, acelerar una obra, ni forzar que un edificio «sea» de un oficio concreto (pilar 2): un edificio no tiene oficio; la zona urbana sí tiene un **dominio** (`produccion/zonas`) que fija qué hacen sus genéricos. Sí puede: colocar, demoler, continuar un Inacabado, cancelar, orientar la puerta, cambiar la prioridad de su obra (obras, regla 9) y pulsar «crear zona» en un edificio de trabajadores (regla 8). Fijar a mano cupos o colonos en un edificio de proceso es asignación manual **opcional** de zonas y trabajo (sin microgestión obligatoria), no una acción de edificios.
 15. **Ritmo y determinismo.**
     - Colocar, demoler, continuar, cancelar y orientar son **comandos** emitidos en el paso *k* y aplicados en la fase 1 del paso *k* + 1, en el orden total de `partida/tiempo`, regla 10. Un comando que ya no es posible al aplicarse se rechaza sin cambios (zonas, regla 11).
     - **Por paso, fase 2:** evaluar Anegado de cada edificio terminado, después de los procesos del agua (hidrología); y la reserva de material del tramo siguiente. **Por evento:** la aparición de cada etapa, el estado de Terminado y las publicaciones a zonas y necesidades. **Sin azar:** ningún sorteo; el aspecto sale del identificador del edificio y de la semilla de partida solo en la presentación (no es estado de simulación).
@@ -181,7 +186,7 @@ Todo cambio llega como comando o evento; edificios no escribe en las existencias
 | Sistema | Entra a edificios | Sale de edificios | Dueño |
 |---|---|---|---|
 | construccion/obras (borrador) | Estado de cada tramo, tramo terminado, «Empezado», cancelación, prioridad | Encargo con tramos (horas, material, área y celdas de trabajo, dependencias, efecto), reserva de material, orden de aplicar efectos | Edificios: qué se construye. Obras: quién y cuándo |
-| produccion/zonas | Zona de la huella; rechazo si cruza zonas o pisa subzonas; celdas | Por edificio: zona, tipo, función, `A`, funcional, capacidades; «hay un edificio colocado» (local o general) | Zonas: dónde. Edificios: forma y función |
+| produccion/zonas | Zona urbana de la huella; rechazo si cruza zonas urbanas o pisa subzonas; celdas; comando «crear zona» (zona de explotación asignada al edificio) | Por edificio: zona urbana, tipo, función, `A`, funcional, capacidades, `puestos_proceso` (procesos) y celda de acceso; «hay un edificio colocado» (local o general); celdas bajo el edificio, que no cuentan para zonas de explotación | Zonas: dónde y la zona de explotación. Edificios: forma y función |
 | colonos/necesidades | Plazas ocupadas (para hacinamiento); mínima local del hogar (a través de su sitio) | Viviendas funcionales: identificador, plazas, sitio y celda de acceso; cuándo se demuelen o se anegan | Edificios: la vivienda. Necesidades: la asignación |
 | produccion/recursos-y-materiales | Existencias libres (para reservar) | Consumo por tramo (declarado por edificios) y material recuperado al demoler | Recursos: existencias. Edificios: cuándo se gasta y recupera |
 | mundo/terraformacion | Qué huellas no se pisan (regla 11), reglas de plantas (13) y montones (5) | Huella de cada edificio (donde no se terraforma); plantas de la huella; tramos de demolición | Terraformación: el terreno. Edificios: la huella |
@@ -189,7 +194,8 @@ Todo cambio llega como comando o evento; edificios no escribe en las existencias
 | agua/hidrologia | Lámina y cota de la superficie del agua por celda | Cota de superficie de cada celda de la huella (obstáculo: cimientos y muros, regla 10); cambios de esas celdas en tiempo de juego | Hidrología: el agua y su respuesta al obstáculo. Edificios: la forma del obstáculo y lo que el agua hace al edificio (Anegado) |
 | logistica/caminos | Dónde hay caminos y pasarelas (ocupación; hacia dónde mirar la puerta) | Huella de edificio (una pasarela no pasa sobre ella) | Caminos |
 | logistica/almacenamiento | Hueco de almacenamientos (traslado de montones; destino del material devuelto) | Que un edificio cuenta como contenido «local»; tipos de almacén cubierto (futuro) | Almacenamiento |
-| colonos/trabajo (provisional) | Colonos que trabajan una obra de edificio | Plazas de trabajo vía zonas; sitio de trabajo (celda de acceso) | Trabajo |
+| colonos/trabajo (borrador) | Colonos que trabajan una obra de edificio (constructores: propuesta del modelo de trabajo, pregunta 1) | Aforo y puestos de proceso vía zonas; sitio de un puesto de proceso (celda de acceso); el de un genérico es su zona de explotación | Trabajo |
+| colonos/necesidades | (ver arriba) | Edificio de trabajadores como comedor de la jornada: su celda de acceso | Necesidades: dónde y qué se come |
 | interfaz/herramientas-de-trazado | Comandos de colocar, demoler, continuar, orientar | Validación y causas de rechazo; coste y plazas de la vista previa | Herramientas: el dibujo. Edificios: la validación |
 | interfaz/avisos | — | Ningún aviso propio en el MVP | Avisos |
 | colonos/salud, colonos/animo (futuros) | — | `A`, plazas y ocupación de cada vivienda (hacinamiento) | Salud y ánimo: el efecto |
@@ -211,14 +217,14 @@ Todo cambio llega como comando o evento; edificios no escribe en las existencias
 
 ### F2. Plazas de vivienda
 
-`plazas_vivienda = floor( A / m2_por_plaza_vivienda[t] )` si es una vivienda funcional; 0 si no. (Las plazas de trabajo son la F1 de `produccion/zonas`: `floor(A / m2_por_plaza[t])`.)
+`plazas_vivienda = floor( A / m2_por_plaza_vivienda[t] )` si es una vivienda funcional; 0 si no. (El aforo de un edificio de trabajadores es la F1 de `produccion/zonas`: `floor(A / m2_por_plaza[t])`; los puestos de proceso de un edificio de proceso son un número de `data/` por tipo, no dependen de `A` en el MVP.)
 
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | `A` | decimal exacto | > 0 | m² | F1 | Superficie |
 | `m2_por_plaza_vivienda[t]` | decimal exacto | > 0; 3–12 seguro | m²/plaza | data/ | Espacio vital por colono (propuesta: 6) |
 
-**Rango de salida:** entero ≥ 0, sin cota superior salvo `lado_max_m`. Aritmética entera (ADR): la frontera exacta nunca da una plaza menos por coma flotante. **Ejemplo** (6 m²/plaza): 9 m² → 1; 16 → 2; 36 → 6; 72 (6 × 12) → 12, la colonia inicial entera. Con 4 m²/plaza de trabajo, 16 m² → 4 y 36 m² → 9 (zonas, F1).
+**Rango de salida:** entero ≥ 0, sin cota superior salvo `lado_max_m`. Aritmética entera (ADR): la frontera exacta nunca da una plaza menos por coma flotante. **Ejemplo** (6 m²/plaza): 9 m² → 1; 16 → 2; 36 → 6; 72 (6 × 12) → 12, la colonia inicial entera. Con 4 m²/plaza de aforo, 16 m² → 4 y 36 m² → 9 (zonas, F1).
 
 ### F3. Zócalo y cimientos
 
@@ -284,8 +290,12 @@ El `anillo` son las celdas de 4 vecinos exteriores a la huella y adyacentes a su
 
 1. **Se coloca un edificio de 4 × 4 en una zona de 3 × 8:** se rechaza nombrando las celdas fuera de la zona; no se amplía la zona sola (zonas, regla 6).
 2. **El rectángulo cumple la superficie mínima pero un lado es menor que `lado_min_m`** (2 × 8 = 16 m²): se rechaza nombrando el lado; los dos criterios son del tipo.
-3. **Frontera de plazas:** 16 m² con 4 m²/plaza dan 4 y 15,9 m² darían 3 (aritmética exacta, ADR). Una vivienda de 9 m² con 6 m²/plaza da 1; de 11,9 m², 1.
-4. **Edificio de trabajo menor que `m2_por_plaza`** (por un mod): 0 plazas; los procesos quedan *Sin plazas* (zonas); el validador avisa al arrancar.
+3. **Frontera de aforo y plazas:** 16 m² con 4 m²/plaza dan un aforo de 4 y 15,9 m² darían 3 (aritmética exacta, ADR). Una vivienda de 9 m² con 6 m²/plaza da 1; de 11,9 m², 1.
+4. **Edificio de trabajadores menor que `m2_por_plaza`** (por un mod): aforo 0; los procesos quedan *Sin aforo* (zonas); el validador avisa al arrancar.
+4b. **Edificio de proceso sin edificio de trabajadores en su zona urbana:** aforo 0, así que sus `puestos_proceso` no se pueden ocupar (*Sin aforo*); se coloca igual (la física es el único límite).
+4c. **Botón «crear zona» en una zona urbana sin dominio, o en un edificio no funcional** (Anegado, Desmantelando sin ser funcional, Proyectado, Inacabado): no está disponible; en una zona urbana sin dominio el edificio de trabajadores da aforo solo a puestos de proceso (propuesta del modelo de trabajo, pregunta 15).
+4d. **Se demuele el edificio de trabajadores al que está asignada una zona de explotación:** la zona de explotación no se borra; queda sin zona urbana asignada con aforo hasta que se reasigne (regla 12).
+4e. **Se coloca un edificio sobre celdas de una zona de explotación:** se acepta; esas celdas dejan de contar para ella mientras el edificio esté (regla 3).
 5. **Huella con agua al colocar:** se acepta; el despeje y los cimientos esperan Bajo agua; no hay aviso previo (principio transversal). Al terminar, las celdas ya están secas: no hay agua que desplazar.
 6. **El agua sube con el edificio en obra:** el tramo en ejecución pasa a Bajo agua, conserva su avance, y lo terminado no se deshace; el edificio no es funcional de todos modos. Las etapas ya terminadas (cimientos, muros) sí frenan el agua (regla 10).
 7. **Edificio Anegado con colonos viviendo:** necesidades los pasa a sin plaza en su paso diario; al bajar el agua recuperan su plaza con la regla de estabilidad (a quien ya la tenía no se le quita; a la plaza liberada va el colono sin plaza de menor identificador: puede no ser el mismo, regla 16 de necesidades).
@@ -312,14 +322,14 @@ El `anillo` son las celdas de 4 vecinos exteriores a la huella y adyacentes a su
 23. **Partida sin colonos (extinción):** las obras se paran con sus marcas; los edificios terminados siguen en pie, sin deterioro.
 24. **Pausa y velocidad:** no cambian el resultado (`partida/tiempo`, regla 10): Anegado, reservas y aparición de etapas dependen solo de pasos.
 25. **Terreno con desnivel justo en el límite:** `desnivel` = `desnivel_max_huella_m` se acepta; un milímetro más, se rechaza (aritmética exacta).
-26. **Zona reducida, o borrada, con un edificio dentro:** se rechaza (zonas, regla 4); los edificios se demuelen primero.
+26. **Zona urbana reducida, o borrada, con un edificio dentro:** se rechaza (zonas, regla 4); los edificios se demuelen primero. Una zona de explotación sí puede reducirse o borrarse con un edificio en sus celdas: no lo contiene.
 
 ## Dependencias
 
 | Sistema | Fuerza | Qué se recibe / qué se da | Estado | ¿Contrato en su especificación? |
 |---|---|---|---|---|
 | construccion/obras | Fuerte | Ejecuta los tramos; edificios da encargo, horas, material y efecto | Borrador | Sí: edificios aparece como emisor de tramos (reglas 1, 10, 12; Interacción) |
-| produccion/zonas | Fuerte | Zona y no solape; edificios da zona, tipo, función, `A`, funcional, capacidades; tamaño mínimo del de trabajo | Aprobada | Sí: regla 6, Requisitos que deja a otros sistemas |
+| produccion/zonas | Fuerte | Zona urbana y no solape; edificios da zona, tipo, función, `A`, funcional, capacidades; tamaño mínimo del de trabajadores; aforo y puestos de proceso; «crear zona» | Aprobada (el modelo de trabajo con zonas urbanas y de explotación es propuesta pendiente de propagar) | Parcial: regla 6 y Requisitos; el aforo, los puestos de proceso y «crear zona» son propuesta (`propuesta-modelo-de-trabajo.md`, §4.1) |
 | produccion/recursos-y-materiales | Fuerte | Reservas y consumo; edificios declara consumo y recuperación | Aprobada | Sí: reglas 6 a 9; no nombra a edificios como dueño (propuesta) |
 | mundo/terraformacion | Fuerte | No se terraforma bajo un edificio; huella de encargos sin terminar; plantas y montones | Aprobada | Sí: regla 11 («lo comprueba edificios») |
 | colonos/necesidades | Fuerte para la vivienda | Viviendas con plazas y sitio; da la asignación | Aprobada | Sí: regla 16 y «A construccion/edificios» |
@@ -327,13 +337,13 @@ El `anillo` son las celdas de 4 vecinos exteriores a la huella y adyacentes a su
 | mundo/generacion-del-mapa | Débil | Cota del terreno; celda | Aprobada | Sí |
 | logistica/caminos | Débil | Ocupación; pasarela no sobre edificio | Aprobada | Sí: regla 9 (pasarela). El camino bajo la huella, propuesta |
 | logistica/almacenamiento | Débil | Montones de la huella; tipos de almacén cubierto (futuro) | Aprobada | Sí: regla 13 (traslado) y Dependencias |
-| colonos/trabajo | Fuerte (indirecto) | Colonos de las obras y de las plazas | Sin especificación: contrato provisional (obras, regla 4) | No |
+| colonos/trabajo | Fuerte (indirecto) | Colonos de las obras y del aforo | Borrador: contrato por completar con el modelo de trabajo | Parcial |
 | logistica/transporte | Fuerte (indirecto) | Material y traslado de montones | Sin especificación: contrato provisional (obras, regla 5) | No |
 | interfaz/herramientas-de-trazado | Débil | Herramienta de edificios (extensión, orden 25) | Aprobada la base; extensión por diseñar | Sí: «Extensión: canales, zonas y edificios» |
 | interfaz/avisos, interfaz/ciclo-de-luz | Débil | Sin avisos propios; marcas de obra | Aprobadas | Sí (avisos: sin emisor; ciclo de luz: reglas 9 y 10) |
 | colonos/salud, colonos/animo, produccion/herramientas | Dependen de edificios | Hacinamiento (medida), almacén de herramientas | Sin especificación | No: hay que avisarles al especificarse |
 
-**Dependen de edificios:** `produccion/zonas` (tamaño, función), `colonos/necesidades` (vivienda), `produccion/recoleccion` y `produccion/procesos-y-subproductos` (el edificio como elemento ancla), `colonos/trabajo`, `logistica/transporte` (alojamiento de transportistas), `produccion/herramientas`, `colonos/salud`, `colonos/animo`, `progresion/investigacion` (edificios de investigación). Hay que avisarles al especificarse.
+**Dependen de edificios:** `produccion/zonas` (tamaño, función), `colonos/necesidades` (vivienda), `produccion/recoleccion` y `produccion/mineria` (su edificio de trabajadores, ya sin ancla de proceso), `produccion/procesos-y-subproductos` (los puestos de proceso y el edificio como elemento ancla), `colonos/trabajo`, `logistica/transporte` (alojamiento de transportistas), `produccion/herramientas`, `colonos/salud`, `colonos/animo`, `progresion/investigacion` (edificios de investigación). Hay que avisarles al especificarse.
 
 ## Parámetros (van a data/)
 
@@ -353,8 +363,8 @@ Casi todo el balance de la construcción de un edificio es de su tipo (`data/tip
 
 | Campo | `edificio_de_trabajadores` | `vivienda_basica` | Rango seguro | Qué se rompe si es muy alto / muy bajo |
 |---|---|---|---|---|
-| función; capacidades | `trabajo`; `trabajar` | `vivienda`; `alojar` | — | — |
-| `m2_por_plaza` / `m2_por_plaza_vivienda` | 4 | 6 | 2–8 / 3–12 | Pocas plazas (el tamaño no se nota) / demasiadas (se amontona) |
+| función; capacidades | `trabajadores`; `trabajar` | `vivienda`; `alojar` | — | — |
+| `m2_por_plaza` (aforo) / `m2_por_plaza_vivienda` | 4 | 6 | 2–8 / 3–12 | Poco aforo (el tamaño no se nota) / demasiado (se amontona) |
 | `superficie_min_m2`; `lado_min_m` | 16; 4 | 9; 3 | 4–36; 2–6 | El primer edificio no se puede pagar / edificios triviales |
 | `lado_max_m` | 12 | 12 | 6–20 | Un edificio único da plazas sin límite / el tamaño deja de ser palanca |
 | Cimientos, por m de `P` | 1,5 h; 0,2 m³ piedra | igual | — | Construir es instantáneo / imposible al inicio |
@@ -364,11 +374,13 @@ Casi todo el balance de la construcción de un edificio es de su tipo (`data/tip
 | `fraccion_trabajo_demoler` | 0,5 | 0,5 | 0,1–1 | Demoler no cuesta / demoler es peor que construir |
 | `fraccion_material_recuperado` | piedra 0,8, madera 0,6, tierra 0 | igual | 0–1 | Construir y demoler es un bucle gratis |
 
+**Edificios de proceso** (función `proceso`): un tipo de proceso declara `puestos_proceso` (entero ≥ 1; MVP propuesto: lo fija `produccion/procesos-y-subproductos`, por ejemplo 2 para una serrería), además de tamaño y componentes de obra como los demás. Sus puestos se descuentan del aforo de su zona urbana. No hay tipo de proceso en el MVP de edificios.
+
 Estos tipos requieren que `data/` valide que la tierra del muro es la variante sin suelo (atributos de recursos, regla 4; nombre exacto → ADR de datos).
 
 **Tipos de tramo que añade edificios** (propuesta a la tabla de obras, que la aplica su dueño): `cimientos_edificio` (Construcción; Fuerza, Resistencia; material: piedra), `muros_edificio` (Construcción; Destreza, Fuerza; material: tierra y madera), `tejado_edificio` (Construcción; Destreza, Fuerza; material: madera), `demolicion_edificio` (Construcción; Fuerza, Destreza; sin material). Los despejes usan `retirar_planta` y `traslado` de obras.
 
-**Para el modder:** puede añadir tipos de edificio (función, capacidades, tamaños, componentes y fracciones) y ajustar los valores. Un tipo nuevo solo sirve para producir si un proceso lo pide como elemento ancla (zonas, regla 7). Un mod de código coloca y demuele con los mismos comandos que el jugador.
+**Para el modder:** puede añadir tipos de edificio (función, capacidades, tamaños, componentes y fracciones) y ajustar los valores. Un tipo nuevo solo sirve para producir si un proceso lo pide como elemento ancla (zonas, regla 7) y declara `puestos_proceso`; el aforo lo da siempre un edificio de trabajadores. Un mod de código coloca y demuele con los mismos comandos que el jugador.
 
 ## Requisitos visuales y sonoros
 
@@ -387,13 +399,13 @@ Estos tipos requieren que `data/` valide que la tierra del muro es la variante s
 
 📌 Interfaz: el ux-designer debe especificar la **extensión de edificios** de `interfaz/herramientas-de-trazado` (orden 25) antes de las historias. Lo que pide esta especificación:
 
-- **Herramienta de edificios:** elegir tipo (paleta ordenada por la etiqueta de la zona, de `data/`), dibujar la huella (rectángulo; planta libre después) dentro de una zona, orientar la puerta con un clic opcional, y confirmar. Los cambios se emiten al confirmar (zonas, regla 11).
-- **Vista previa:** muestra, como dato y no como predicción: superficie, **plazas** que daría, material y horas por etapa (F4), el desnivel y el volumen de zócalo (F3), y las celdas inválidas con su causa (regla 3). **Sin avisar del agua** (principio transversal). Las plantas y montones que se retirarán se señalan como el plano de terraformación señala las plantas (regla 13).
-- **Ficha del edificio** (clic sin herramienta): tipo, estado, tamaño, etapas terminadas, tramos con material llegado frente al pedido, el motivo de espera, prioridad de su obra, y los botones: demoler, continuar (si Inacabado) y cancelar. Para vivienda, los colonos que viven; para trabajo, la zona (cuyo panel muestra las plazas). Estados siempre con texto.
+- **Herramienta de edificios:** elegir tipo (paleta ordenada por la etiqueta de la zona, de `data/`), dibujar la huella (rectángulo; planta libre después) dentro de una zona urbana, orientar la puerta con un clic opcional, y confirmar. Los cambios se emiten al confirmar (zonas, regla 11).
+- **Vista previa:** muestra, como dato y no como predicción: superficie, **aforo** (trabajadores) o **plazas de vivienda** o **puestos de proceso** que daría, material y horas por etapa (F4), el desnivel y el volumen de zócalo (F3), y las celdas inválidas con su causa (regla 3). **Sin avisar del agua** (principio transversal). Las plantas y montones que se retirarán se señalan como el plano de terraformación señala las plantas (regla 13).
+- **Ficha del edificio** (clic sin herramienta): tipo, estado, tamaño, etapas terminadas, tramos con material llegado frente al pedido, el motivo de espera, prioridad de su obra, y los botones: demoler, continuar (si Inacabado) y cancelar. Para vivienda, los colonos que viven; para trabajadores, su zona urbana (cuyo panel muestra el aforo y su desglose), el botón **«crear zona»** (regla 8) y las zonas de explotación asignadas a él; para proceso, sus puestos y quién los ocupa. Estados siempre con texto.
 - **Demoler:** diálogo que dice qué material se recupera y cuántas horas cuesta (datos de F6).
 - **Avisos:** edificios no emite ninguno en el MVP: ni «vivienda anegada» ni «obra parada» (el estado de sus tramos alimenta los de obras y terraformación). Se revisa si el playtest muestra casas olvidadas. 
 - **Lista de obras:** los encargos de edificio aparecen en la de obras.
-- **No hay:** asignar colonos a un edificio, elegir quién vive dónde, acelerar una obra ni mover material.
+- **No hay:** asignar colonos a un edificio desde la ficha (cupos y fijaciones, opcionales, están en los paneles de zonas: `produccion/zonas`), elegir quién vive dónde, acelerar una obra ni mover material.
 
 ## Referencias cruzadas
 
@@ -427,7 +439,7 @@ Estos tipos requieren que `data/` valide que la tierra del muro es la variante s
 
 ## Preguntas abiertas
 
-El usuario decidió las 17 preguntas el 2026-11-27: las recomendadas, **excepto la 6** (el edificio sí altera el agua). Cada una queda cerrada como «Decidido por el usuario (2026-11-27)»; se conservan las opciones como registro. Queda **una pregunta nueva** (18).
+El usuario decidió las 17 preguntas el 2026-11-27: las recomendadas, **excepto la 6** (el edificio sí altera el agua). Cada una queda cerrada como «Decidido por el usuario (2026-11-27)»; se conservan las opciones como registro. Siguen abiertas **dos preguntas**: la 18 (puerta y agua) y la 19 (nueva, «crear zona»). El rediseño del modelo de trabajo (2026-11-27) se aplica con las decisiones del usuario de `produccion/zonas/propuesta-modelo-de-trabajo.md`.
 
 1. **Desnivel bajo la huella** (regla 4; F3). **Decidido por el usuario (2026-11-27): (c), la recomendada.** Opciones: (a) rechazar si el desnivel supera un umbral y no más; (b) la obra de edificios encarga a terraformación el allanado de la huella; (c) **zócalo con coste creciente** y un tope físico `desnivel_max_huella_m`. **Recomendada: (c)**: el límite es la física (pilar «avisar sí, prohibir no»), el coste sube con el desnivel y el jugador ve la causa en la vista previa; (b) abre un sistema nuevo de terraformación automática.
 2. **Ocupación de la huella: camino, pasarela, muro y pared de roca** (regla 3). **Decidido por el usuario (2026-11-27): (a).** Opciones: (a) **se rechaza por ocupación física**, nombrando el elemento; el jugador retira antes lo que hay (simétrico a «edificio sobre subzona»); (b) el edificio borra o parte el camino al terminar, como la terraformación (regla 11 de terraformación); (c) se permite y el camino pasa por dentro. **Recomendada: (a).** Requiere una propuesta a caminos y a terraformación.
@@ -448,10 +460,13 @@ El usuario decidió las 17 preguntas el 2026-11-27: las recomendadas, **excepto 
 17. **Cuándo entra la planta libre** (regla 17; mapa de sistemas, pregunta 1). **Decidido por el usuario (2026-11-27): (a).** Opciones: (a) **vertical slice**, tras el MVP de edificios; (b) junto al spike R-03 de generación procedural; (c) sin fecha. **Recomendada: (a)**, con la huella como conjunto de celdas ya en el MVP para no rehacer nada.
 18. **[PREGUNTA 18] Puerta y agua** (regla 10; nueva, derivada de la decisión 6). ¿Deja la puerta pasar el agua? Opciones: (a) **no: la puerta está sellada para el agua en el MVP**, y el interior solo se moja si el agua rebasa la coronación; (b) sí: con agua exterior por encima de `cota_suelo`, entra por la celda de acceso y llena el interior (más realista, pero obliga a modelar una abertura en el obstáculo y a distinguir la celda de acceso en hidrología). **Recomendada: (a)**: Anegado ya se mide fuera, así que el interior no cambia el resultado funcional; (b) cuando haya compuertas o diques.
 
+19. **[PREGUNTA 19] Botón «crear zona»** (regla 8; nueva, derivada del modelo de trabajo). El usuario decidió que el edificio de trabajadores crea una zona de explotación asignada a él; no está cerrado cómo. Opciones: (a, **recomendada**) el botón abre la **herramienta de zonas de explotación** con el tipo del dominio de la zona urbana ya elegido y la asignación al edificio fijada; el jugador dibuja la zona y confirma (un comando); si el dominio tiene varios tipos de explotación, la herramienta los ofrece; las celdas que ya están en otra zona de explotación se rechazan (no hay solape nunca); (b) el botón crea una zona de explotación **automática** de un tamaño inicial de `data/` alrededor del edificio, que el jugador ajusta luego (más rápido, pero pisa terreno que quizá no quería y puede chocar con otras zonas); (c) el botón solo **asigna** una zona de explotación ya dibujada, elegida de una lista (no crea nada; contradice «crea»). **Recomendada: (a)**: el jugador decide dónde se trabaja (pilar 2, condiciones) y no hay solape que resolver a escondidas.
+
 ### Propuestas para otros documentos
 
 Las aplica la sesión principal (en los aprobados, en modo admin; no cambian su sentido).
 
+- **Modelo de trabajo** (propuesta de `produccion/zonas/propuesta-modelo-de-trabajo.md`, §4.1): edificios depende de que zonas pase a tener aforo, puestos de proceso, zona urbana frente a zona de explotación y la regla de «crear zona»; los textos de zonas que dicen «plazas de trabajo» y «edificio de trabajo» (reglas 6, 7, 8, F1) cambian en modo admin. Faltaría también en zonas el comando «crear zona desde un edificio de trabajadores», la celda de acceso del edificio como comedor (necesidades, regla 12) y la regla de que colocar un edificio nunca se rechaza por una zona de explotación.
 - **`construccion/obras`** (borrador): su tabla de tipos de tramo añade `cimientos_edificio`, `muros_edificio`, `tejado_edificio` y `demolicion_edificio` (Parámetros); su fila de Dependencias «construccion/edificios: sin especificación» pasa a su enlace.
 - **`produccion/zonas`** (aprobada): Dependencias y Requisitos «construccion/edificios (sin especificación)» pasan a su enlace; por la decisión 15 (aceptada), zonas lee «funcional» (terminado y no anegado) en las capacidades, las plazas y los estados.
 - **`colonos/necesidades`** (aprobada): el contrato de vivienda deja de ser provisional (regla 9; su Dependencias dice «sin especificación»); «sitio del hogar» = celda más cercana al centro de la huella.
