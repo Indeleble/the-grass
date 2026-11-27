@@ -8,6 +8,29 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Decisiones del usuario (2026-11-27)
+Sesión `aplicar-nec`. El usuario eligió la recomendación en las once decisiones (D1 a D11) de la revisión siguiente (la de abajo). Aplicadas en `especificacion.md` y `pruebas.md`; el estado sigue en borrador y falta la segunda `/design-review`.
+
+| Decisión | Elegido | Dónde queda |
+|---|---|---|
+| D1 agua escasa | Reparto proporcional de hidrología: misma fracción de lo pedido, sin rechazo | Regla 13, caso 3, CA-30 |
+| D2 comida y combustible escasos | Servicio parcial; prioridad al nivel más bajo, desempate por identificador; latencia de un paso, cantidad fija al reservar, liberación, espera sin reintentos | Reglas 12, 21 y 29; casos 3 y 4; CA-22, CA-69 a CA-71 |
+| D3 leña al empezar | Pila de ~1 m³ ya almacenada en el campamento (`lena_inicial_campamento_m3`); requisito a `partida/inicio-y-fin` | Requisito 8, Parámetros, CA-76 |
+| D4 calor de noche | Fuego de la noche en la velada; el calor no baja durmiendo en el hogar | Reglas 5 y 15, F1, F2, F4, casos 10 y 11, CA-32, CA-45, CA-72 a CA-74 |
+| D5 descanso y urgencia | La regla 11 no se aplica al descanso; con el descanso agotado vuelve a casa a dormir hasta superar `umbral_carencia` | Reglas 11 y 18, CA-54, CA-57, CA-58 |
+| D6 qué cubre el calor | Etiqueta `combustible` con puntos por unidad (`calor_pts_por_unidad`) | Regla 15, F2, Parámetros, CA-01, CA-47 |
+| D7 frontera letal | «Más de» `horas_agotado_letal`, contado en pasos | Regla 19, CA-34 a CA-36, CA-45 |
+| D8 mínimo de sueño | Solo la desigualdad del descanso (5,82 h); fuera «menos de 8 h» | Caso 14, validación, CA-26 |
+| D9 `m3_max_quema` | 0,01 m³ (60 puntos) | F2, F5, Parámetros, CA-11, CA-65, CA-73 |
+| D10 `sin_existencias` | «Sin fuente alcanzable» | Regla 24, caso 1, CA-38 |
+| D11 reglas del horario | Las seis del creative-director (servicio empezado se termina; varias necesidades por nivel más bajo; repetición; franja libre con servicio; tabla de destino; duración desde la llegada) | Regla 28, CA-63 a CA-68, CA-77 |
+
+También: requisito de comida a `produccion/recoleccion` o `agricultura/cultivos` (unos 18 kg/día para 12 colonos, primera fuente antes del día 38; requisito 15). `pruebas.md`: reescritos CA-01, 11, 19, 20, 21, 22, 25, 26, 30, 31, 32, 34 a 40, 43, 45, 47, 48 y 50 (los demás, sin cambios) y añadidos CA-51 a CA-81 (reglas 5, 9, 11, 13, 17, 18, 21, 23, 25, 26, 28 y 29; casos 2, 12, 13, 15, 17, 18 y 19); no se renumera.
+
+Dos preguntas nuevas, sin resolver y marcadas como `[PREGUNTA]` en la especificación: 17 (qué combustible si hay varios) y 18 (destino en una franja de servicio sin nada que atender; provisional: el hogar).
+
+Recomendaciones de la revisión que no eran decisiones D y siguen pendientes: lectura de `Tmin_hogar` en la fase 2 del primer paso del día, celda del aporte de agua en el campamento, plazas asignadas a medianoche, identificador de una celda de orilla, validar `umbral_servicio` < 100 y tope por servicio frente al hueco de desgaste, y la nota de decisiones por eventos en el ADR.
+
 ## Revisión — 2026-11-27 — Verdict: NEEDS REVISION
 Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, ai-programmer, economy-designer; síntesis del creative-director
 Bloqueos: 8 · Recomendaciones: 14 · Veredicto anterior resuelto: primera
