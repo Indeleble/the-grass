@@ -110,3 +110,9 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 ## Cambio aprobado por el usuario (2026-11-27), pruebas de la propagación de zonas, obras y necesidades
 Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especificación no cambia.
 - pruebas.md: CA-64 (la comida entra y se reserva en `pila_exterior`; la ceniza no se guarda).
+
+## Cambio aprobado por el usuario (2026-11-27), contigüidad y enlaces
+Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
+- Regla 1: contigüidad de 4 vecinos (celdas que comparten lado), como `produccion/zonas` D4.
+- «Contrato provisional con `produccion/zonas`» pasa a «contrato confirmado» donde seguía (regla 1, regla 8, marcas).
+- `colonos/necesidades` pasa de «sin especificación» a enlace (tabla de interacción).

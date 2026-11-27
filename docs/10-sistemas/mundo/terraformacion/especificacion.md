@@ -267,7 +267,7 @@ Un encargo Terminado no cambia de estado aunque se cancele su lote. **Lote:** Em
 | Esperando tierra | Pendiente | Se le reserva toda su tierra |
 | Pendiente | Esperando material | Es de muro y no hay material que reservarle entero (regla 9), sin contar los acopios con agua (regla 5) |
 | Esperando material | Pendiente | Se le reserva todo su material |
-| Pendiente | En ejecución | Obras le asigna colonos (si rellena o es de muro, con lo suyo reservado) |
+| Pendiente | En ejecución | Llega el primer colono al sitio del tramo (obras, OB2; si rellena o es de muro, con lo suyo reservado). Asignarle colonos no basta |
 | Pendiente o En ejecución | Bajo agua | Es de corte y queda bajo agua (regla 14), es de vaciado y su acopio está con agua (regla 5), o es de traslado y su montón tiene agua encima con el mismo criterio (regla 13) |
 | Bajo agua | Pendiente | Deja de estar bajo agua; el trabajo hecho se conserva |
 | En ejecución | Terminado | Se completa su trabajo: la altura cambia de una vez |

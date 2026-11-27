@@ -470,3 +470,7 @@ Sesión principal en modo admin (admin15), con las decisiones del usuario del 20
 Sesión principal en modo admin, consecuencia de las decisiones del usuario sobre el borrador de `construccion/obras`. Sin /design-review; el estado sigue siendo aprobado.
 - Tabla de dependencias: `construccion/obras` pasa de «sin especificación» a enlace (`construccion/obras/especificacion.md`), donde figura el borrador.
 - Por qué: obras ya tiene especificación (borrador) y las reglas 2 y 3 de terraformación se ejecutan allí.
+
+## Cambio aprobado por el usuario (2026-11-27) — tramo En ejecución
+Sesión principal en modo admin, decisión del usuario («recomendadas en todas»), según obras OB2. Sin /design-review; el estado sigue siendo aprobado.
+- Estados, tramo: la fila Pendiente → En ejecución pasa de «obras le asigna colonos» a «llega el primer colono al sitio del tramo».
