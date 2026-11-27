@@ -209,3 +209,10 @@ Sesión principal en modo admin (admin15), con las decisiones del usuario del 20
 - Regla 9 (nuevo): el residuo de una tala que queda en un montón se pudre y devuelve su materia orgánica al suelo. La tasa es de `ecologia/vegetacion`. No es un deterioro (regla 11): sale como «devuelto al mundo» en una forma de la lista de `data/` que añade vegetación. Se actualizan la tabla de recursos y el caso límite del residuo sin sumidero.
 - pruebas.md: CA-39 (pudrición del residuo en un montón) y CA-40 (almacenamiento pisado por una obra).
 - Para la principal: la forma de devolución nueva (nombre e ID) y la tasa de pudrición las fija vegetación; el residuo guardado en un almacenamiento sigue sin sumidero en el MVP (no se ha decidido otra cosa).
+
+## Cambio aprobado por el usuario (2026-11-27)
+Sesión principal en modo admin, consecuencia de las decisiones del usuario («recomendadas en todas») sobre el borrador de `colonos/necesidades` (preguntas 4 y 5). Sin /design-review; el estado sigue siendo aprobado.
+- Regla 12: se añaden `comida` (kg, etiqueta `alimento`) y `ceniza` (m³, etiqueta `enmienda`) como recursos mínimos del MVP que define necesidades. Quemar leña es un solo comando que consume leña y produce ceniza; la ceniza queda en montón suelto, sin almacenarse.
+- Resumen, regla 11, tabla de fuentes y sumideros, inventario y dependencias: ajustados a los dos recursos nuevos.
+- Por qué: necesidades los necesita para el hambre y el calor, y recursos pide que los defina quien los usa.
+- Queda sin fijar: la masa de la ceniza y los umbrales de montón de `comida` y ceniza (ver el informe de propagación).

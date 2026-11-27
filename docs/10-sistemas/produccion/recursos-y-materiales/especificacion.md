@@ -14,7 +14,7 @@ Catálogo único de los recursos del juego, en `data/` y con IDs estables. Fija 
 - las existencias de la colonia: lo almacenado, libre, reservado o comprometido;
 - las variantes por atributos.
 
-Define los cinco recursos del MVP (tierra, piedra, madera, leña y residuo vegetal, todos en m³ de volumen real) y los montones sueltos de lo que no tiene sitio.
+Define los recursos del MVP (tierra, piedra, madera, leña y residuo vegetal, en m³ de volumen real, y los mínimos que define `colonos/necesidades`: comida, en kg, y ceniza, en m³) y los montones sueltos de lo que no tiene sitio.
 
 > **Referencia rápida** — Capa: `Base` · Prioridad: `MVP` · Depende de: `partida/tiempo (débil), agua/hidrologia (débil)` · Pilares: `Pilar 3. Nada desaparece; Pilar 1. El ecosistema es la infraestructura; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -144,7 +144,7 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     - **Dónde nace el destino** (decisión del usuario, 2026-11-26, tras la segunda revisión). El recurso en que se convierte nace **libre en el mismo sitio** que el original: en un almacenamiento, libre en él; en un montón, en ese montón; en tránsito, en la misma carga. No hereda la reserva ni el compromiso del original: los de este bajan en la cantidad perdida, y su consumidor o su grupo vuelven a reservar (regla 8). Lo que está en obra lo declara el dueño de la obra.
     - **Deterioro en una carga en tránsito** (fuera del MVP; decisión del usuario, 2026-11-26, tras la tercera revisión): el destino lo decide `logistica/transporte`. Aquí solo se garantiza la conservación de la masa (F2, F4).
     - El deterioro declara los valores de los atributos discretos de su destino, y el destino no puede medirse en piezas (la cantidad que conserva la masa no tiene por qué ser entera). La validación lo exige (regla 2).
-    - En el MVP, ninguno de los cinco recursos se deteriora.
+    - En el MVP, ninguno de los recursos se deteriora (tampoco `comida` ni `ceniza`; el deterioro de la comida llega con `produccion/cocina` y los almacenes cubiertos).
 12. **Recursos del MVP.**
 
     | ID | Unidad | Etiquetas | Atributos discretos | Origen | Destino |
@@ -154,6 +154,12 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     | `madera` | m³ | construcción | — | Plantas taladas o retiradas; muros y pasarelas recuperados | Pasarelas y muros de madera (caminos, terraformación) |
     | `lena` | m³ | combustible | — | Plantas taladas o retiradas; trocear madera | Calor mínimo de `colonos/necesidades` en el MVP (decisión del usuario, 2026-11-26); más adelante, cocina y procesos |
     | `residuos_vegetales` | m³ | — | — | Plantas taladas o retiradas (también las xerófilas, que no dan madera) | En un montón se pudre y vuelve al suelo (regla 9); en un almacenamiento no tiene sumidero en el MVP y se acumula. Más adelante, compost (procesos) |
+    | `comida` | kg (masa 1) | alimento | — | Cultivos y recolección (sin especificar); existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida de `colonos/necesidades` |
+    | `ceniza` | m³ | enmienda | — | Quemar leña (calor mínimo de `colonos/necesidades`) | Enmienda del suelo (`mundo/suelo`); sin sumidero en el MVP |
+
+    - `comida` y `ceniza` los define `colonos/necesidades` como recursos mínimos del MVP (cambio aprobado por el usuario, 2026-11-27, con su pregunta 5). La comida es genérica: cualquier recurso con la etiqueta `alimento` cubre el hambre; `colonos/nutricion` añadirá alimentos concretos sin tocar `comida`.
+    - **Quemar leña es un solo comando** (necesidades, regla 15 y F5): sale la leña, consumida por una necesidad, y entra la ceniza, producida por un proceso que consume leña (regla 6 b). Es una sola operación indivisible (regla 14).
+    - **La ceniza queda en montón suelto**, en la celda libre más cercana al punto donde se quema (regla 9); no se guarda en un almacenamiento en el MVP (ningún tipo la admite) y, como montón suelto, no cuenta en las existencias.
 
     - La roca excavada nunca es tierra: sale como `piedra` (terraformación, regla 7). Es roca todo sustrato con `tipo` = `roca` en el catálogo de generación, no por su nombre (regla 4). Los sustratos de la tierra son los de `tipo` = `tierra`; hoy, los cinco menos `roca`, el único de tipo roca.
     - La grava, la arena y la arcilla que se sacan de una cantera, de un pozo o de un depósito no son recursos aparte: son `tierra` con ese sustrato, normalmente sin suelo (elección del usuario, 2026-11-26). Un proceso que pida arcilla pide `tierra` con `sustrato` = arcilla.
@@ -221,7 +227,7 @@ Recursos que aparecen en los borradores. Tienen un ID propuesto, pero ni unidad 
 
 | ID propuesto | Recurso | Borrador | Lo definirá |
 |---|---|---|---|
-| `ceniza` | Lo que deja quemar leña | D33, D35 | colonos/necesidades (calor, MVP); después, procesos |
+| `ceniza` | Lo que deja quemar leña (ya definida en la regla 12, 2026-11-27) | D33, D35 | colonos/necesidades (calor, MVP); después, procesos |
 | `piedra_labrada` | Piedra trabajada | zone-system §Flujos; world-generation §Ruinas | produccion/procesos-y-subproductos |
 | `chatarra`, `vidrio` | Material de ruinas | world-generation §Ruinas; D20, D21 | ruinas (fuera del MVP) |
 | `metal_en_bruto`, `escoria` | Fundición | zone-system §Subproductos | procesos (con tecnología) |
@@ -346,6 +352,7 @@ Se define como, para cada recurso r y cada variante v:
   | `lena` | Plantas taladas o retiradas, con rebrote; trocear madera | Calor mínimo | Depende del rebrote y del frío |
   | `residuos_vegetales` | Plantas taladas o retiradas | En un montón, su pudrición (vegetación); en un almacenamiento, ninguno | En un almacenamiento crece siempre |
   | `ceniza` (la define necesidades) | Calor mínimo | Ninguno | Crece siempre |
+  | `comida` (la define necesidades) | Cultivos y recolección (sin especificar); existencias iniciales | Necesidad de comida | Lo pide el hambre; sin productor especificado, se acaba (necesidades, pregunta 13) |
 - **Si se trocea toda la madera:** no se puede deshacer (regla 10). Para construir otra vez hace falta talar, y esa tensión con el bosque es la que se busca (D35).
 - **Retirar en vez de talar:** retirar plantas con una obra da lo mismo que talarlas (regla 10). Para que encargar una obra mínima sobre un soto, o trazarla y cancelarla, no sea una tala barata, el trabajo por planta es **un solo parámetro**, `horas_retirar_planta`, que comparten la retirada de `mundo/terraformacion` y la tala de `produccion/recoleccion` (decisión del usuario, 2026-11-26, tras la segunda revisión; ya en terraformación, regla 13 y Parámetros; recolección lo usará cuando tenga especificación).
 - **Estrategias degeneradas:** mover recursos entre almacenamientos no crea nada y cuesta trabajo y transporte. Mezclar no sube el total de un atributo continuo (F1 conserva Σ q·a). Trocear madera es irreversible. Recuperar una construcción no da más de lo que costó. Que una conversión no cree masa lo decide `produccion/procesos-y-subproductos`.
@@ -375,7 +382,7 @@ El **circuito** de la madera y la leña del MVP (de la planta al calor y a las p
 | partida/tiempo | Débil | Orden de los comandos y fases del paso (regla 14); día de juego, para el deterioro cuando exista | Aprobada | Sí (propagado en modo admin, 2026-11-26) |
 | agua/hidrologia | Débil | Nada: lee recursos solo para saber que un montón no cambia el agua | Aprobada | Sí (propagado el 2026-11-26: su caso límite de acopios y montones) |
 | interfaz/herramientas-de-trazado | Débil | Existencias, para el resumen del plano | Aprobada | Sí (propagado el 2026-11-26) |
-| colonos/necesidades | Fuerte en el MVP | Consumo de leña por el calor mínimo, ceniza (la define, con cuánta deja cada m³ de leña); comida, si la declara | Sin especificación | Tendrá que listarlo. El mapa ya recoge el calor mínimo y su dependencia de `mundo/clima` (decisión del usuario, 2026-11-26) |
+| colonos/necesidades | Fuerte en el MVP | Consumo de leña por el calor mínimo, ceniza (la define, con cuánta deja cada m³ de leña); comida y ceniza, que define (regla 12) | Borrador (`colonos/necesidades`), que lista a recursos | Sí. El mapa ya recoge el calor mínimo y su dependencia de `mundo/clima` (decisión del usuario, 2026-11-26) |
 | ecologia/vegetacion | Fuerte | IDs `madera`, `lena` y `residuos_vegetales`; cantidades por planta. Requisito del MVP: la vegetación crece o rebrota (Economía; decisión del usuario del 2026-11-26) | Sin especificación | Tendrá que listarlo |
 | produccion/recoleccion | Fuerte | IDs de lo que se tala, se pica o se cosecha; la grava, la arena y la arcilla son `tierra` (regla 12); mismo rendimiento y el mismo parámetro de trabajo por planta que retirar (regla 10) | Sin especificación | Ídem |
 | logistica/almacenamiento, produccion/zonas | Fuerte | Catálogo, unidad, masa, existencias, disponibilidad, deterioro. Requisito del MVP: guardar madera, leña y residuo vegetal (Economía; decisión del usuario del 2026-11-26) | Sin especificación | Ídem |
@@ -399,9 +406,9 @@ Masas en volumen real, sin esponjamiento (regla 3). Son valores de carga para el
 | `masa_por_unidad_kg` de `residuos_vegetales` (kg/m³) | 800 (provisional, dentro de 700–1000) | 700–1000 | Retirar matorral lejos de un almacén deja montones por todas partes | Recoger el residuo no cuesta nada | F2; transporte |
 | `umbrales_monton_m3` (escalones del aspecto de un montón de recursos en m³) | 1, 10 | cada umbral 0,1–100, crecientes | Todos los montones se ven pequeños | Todos se ven grandes; no se lee cuánto hay | Requisitos visuales |
 
-Un recurso que se mida en kg, l o piezas declarará sus propios umbrales de montón en su unidad al definirse; en el MVP los cinco van en m³ (segunda revisión, 2026-11-26).
+Un recurso que se mida en kg, l o piezas declarará sus propios umbrales de montón en su unidad al definirse; los cinco recursos originales van en m³ (segunda revisión, 2026-11-26). `comida` (kg) y la ceniza (m³) no declaran todavía umbrales propios (ver «Decisiones pendientes», informe del 2026-11-27).
 
-**Contenido en `data/` (sin rango de balance):** la definición de los cinco recursos del MVP (regla 12: ID, nombre, unidad, etiquetas, atributos discretos y sus valores), la lista de etiquetas de uso (construcción, combustible, relleno) y la lista de formas de devolución al mundo (terreno). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
+**Contenido en `data/` (sin rango de balance):** la definición de los recursos del MVP (regla 12, incluidos `comida` y `ceniza`: ID, nombre, unidad, etiquetas, atributos discretos y sus valores), la lista de etiquetas de uso (construcción, combustible, relleno) y la lista de formas de devolución al mundo (terreno). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
 
 **Parámetros de otras especificaciones que se enlazan y no se duplican:** `material_muro_por_m2`, `capacidad_acopio_m3` y `horas_retirar_planta` (terraformación), `madera_tablero_m3_por_m` y `madera_pilares_m3_por_m2` (caminos), `madera_arranque_min_m3` y `lena_arranque_min_m3` (generación), `profundidad_visible_min_m` (hidrología) e `histeresis_bajo_agua_m` (terraformación), que forman el criterio de lámina de terraformación, y la madera, la leña y el residuo vegetal por planta (lista de especies, `ecologia/vegetacion`).
 
