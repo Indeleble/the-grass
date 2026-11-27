@@ -283,3 +283,9 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 Sesión principal en modo admin, decisión del usuario del 2026-11-27. Sin /design-review; el estado sigue siendo aprobado.
 - Confirmado: `colono_en_carencia` y `sin_existencias` usan la regla 13 general (repetición e histéresis), sin cadencia propia.
 - pruebas.md: CA-106 (`colono_en_carencia`) y CA-107 (`sin_existencias`).
+
+## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
+Sesión auxiliar de la principal en modo admin, decisión 7 del usuario sobre `propuesta-modelo-de-trabajo.md`. Sin /design-review; el estado sigue siendo aprobado.
+- Catálogo (regla 6): tipo nuevo `edificio_sin_explotacion` (estado, informativo, un aviso por edificio): un edificio de trabajadores sin zona de explotación o con la explotación agotada, con genéricos en ocio. Estado, nunca predicción. La gravedad informativa es (P): el usuario no la fijó.
+- Dependencias: `produccion/zonas` pasa a emisor del catálogo.
+- pruebas.md: CA-108 (colocado antes de CA-107 por proximidad temática; sin renumerar).
