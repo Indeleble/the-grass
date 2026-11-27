@@ -54,6 +54,12 @@ public static class Water2
         return (h & 0xFFFFFF) / (float)0x1000000 < fraction;
     };
 
+    // spike-agua-optimizacion-tormenta (S9): block hyetogram. A cell that gets `total` units over `steps` world steps receives
+    // floor(total·(k+1)/steps) − floor(total·k/steps) in step k: whole units, and exactly `total` in the end.
+    public static int HyetoUnits(int total, int steps, int k) => k < 0 || k >= steps ? 0 : (int)((long)total * (k + 1) / steps - (long)total * k / steps);
+    /// <summary>Steps of a storm of `hours` (0 = all the rain in one step).</summary>
+    public static int StormSteps(double hours, float worldDt) => Math.Max(1, (int)Math.Round(hours * 3600 / worldDt));
+
     public static ulong Fnv(ulong h, ReadOnlySpan<byte> b) { foreach (byte x in b) { h ^= x; h *= 1099511628211UL; } return h; }
     public static ulong Fnv<T>(ulong h, T[] a) where T : struct => Fnv(h, System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(a));
     public const ulong FnvSeed = 14695981039346656037UL;

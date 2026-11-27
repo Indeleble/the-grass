@@ -1,0 +1,21 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=p0 scenario=pico steps=840 at=240,840 out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-5\prototypes\spike-agua-optimizacion-tormenta\resultados\P0-pico.txt
+# kernel: split (faces, then volume)
+# compute lists: one per activation window; dispatch: direct, groups = all tiles with early exit
+P0 scenario=pico map=4000 m cell=2 q=3.026 storm_h=-1 frac=0 rain_units_per_cell=800 lag=3 steps=840 quiet: speed<eps_v (eps_v=0,01/0,03/0,1 m/s); +slope<0,0002 for the 2nd criterion
+P0 step 240: substeps_used=166 h_max=1.399 m at (59,1060) bed=39.30 speed=1.002 m/s slope=5,8e-1 -> substeps(h_max)=170
+  eps_v=0,01: h_max of moving cells=1.399 m at (59,1060) -> substeps=170 (x1.00) | criterion speed+slope: h_max=1.399 -> substeps=170 (x1.00) | quiet & deep (>0.3 m): cells=1 (>1 m: 0) volume=0.0 % | deepest 0.1 % of wet cells quiet: 0/54
+  eps_v=0,03: h_max of moving cells=1.399 m at (59,1060) -> substeps=170 (x1.00) | criterion speed+slope: h_max=1.399 -> substeps=170 (x1.00) | quiet & deep (>0.3 m): cells=59 (>1 m: 0) volume=0.2 % | deepest 0.1 % of wet cells quiet: 0/54
+  eps_v=0,1: h_max of moving cells=1.399 m at (59,1060) -> substeps=170 (x1.00) | criterion speed+slope: h_max=1.399 -> substeps=170 (x1.00) | quiet & deep (>0.3 m): cells=2.603 (>1 m: 0) volume=8.9 % | deepest 0.1 % of wet cells quiet: 0/54
+  wet cells (> 0,0005 m) = 54.894; depth histogram cells/vol%: <=0,05:11.442/2.1 <=0,1:4.712/3.0 <=0,3:27.199/44.9 <=1:11.502/49.6 <=2:39/0.4 <=4:0/0.0 >4:0/0.0
+  face flow depth: hf_max=1.398 m at (59,1060) -> substeps=170 (x1.00 vs cell h_max)
+  wet-cell depth percentiles: p99=0.751 m (substeps 126) p99,9=0.946 m (substeps 142) p99,99=1.147 m (substeps 154) | cells deeper than 1/2/3 m: 39/0/0
+  CFL band (h > 0.8 h_max): cells=8 speed p10=0.558 median=0.881 p90=1.379 max=1.379 m/s
+P0 step 840: substeps_used=164 h_max=1.379 m at (54,1061) bed=39.36 speed=0.646 m/s slope=4,5e-1 -> substeps(h_max)=170
+  eps_v=0,01: h_max of moving cells=1.379 m at (54,1061) -> substeps=170 (x1.00) | criterion speed+slope: h_max=1.379 -> substeps=170 (x1.00) | quiet & deep (>0.3 m): cells=2 (>1 m: 0) volume=0.0 % | deepest 0.1 % of wet cells quiet: 0/109
+  eps_v=0,03: h_max of moving cells=1.379 m at (54,1061) -> substeps=170 (x1.00) | criterion speed+slope: h_max=1.379 -> substeps=170 (x1.00) | quiet & deep (>0.3 m): cells=195 (>1 m: 0) volume=0.3 % | deepest 0.1 % of wet cells quiet: 0/109
+  eps_v=0,1: h_max of moving cells=1.379 m at (54,1061) -> substeps=170 (x1.00) | criterion speed+slope: h_max=1.379 -> substeps=170 (x1.00) | quiet & deep (>0.3 m): cells=7.185 (>1 m: 0) volume=11.5 % | deepest 0.1 % of wet cells quiet: 0/109
+  wet cells (> 0,0005 m) = 109.697; depth histogram cells/vol%: <=0,05:7.590/0.7 <=0,1:8.711/2.7 <=0,3:70.620/52.8 <=1:22.731/43.6 <=2:45/0.2 <=4:0/0.0 >4:0/0.0
+  face flow depth: hf_max=1.379 m at (54,1060) -> substeps=170 (x1.00 vs cell h_max)
+  wet-cell depth percentiles: p99=0.749 m (substeps 126) p99,9=0.885 m (substeps 136) p99,99=1.145 m (substeps 154) | cells deeper than 1/2/3 m: 45/0/0
+  CFL band (h > 0.8 h_max): cells=17 speed p10=0.405 median=0.635 p90=1.149 max=1.188 m/s
+P0 END steps=840 imbalance_units=0

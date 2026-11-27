@@ -214,38 +214,52 @@ public static class Escenarios
         var f = c.fidelidad; var s0 = c.tormenta; uint seed = a.UInt("seed", 42);
         var v = c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m);
         var specs = a.Str("methods", "int,mr,int8").Split(',');
-        float dt = c.agua.paso_mundo_s, rain = c.agua.lamina_tormenta_mm * 1e-3f; int steps = (int)(s0.horas_fidelidad * 3600 / dt);
+        float dt = c.agua.paso_mundo_s, rain = c.agua.lamina_tormenta_mm * 1e-3f;
+        // spike-agua-optimizacion-tormenta (S9): rain spread over `--horas` (block hyetogram; 0 = one step, the old scenario). The
+        // run lasts horas + horas_fidelidad; the "1 h" extent is taken 1 h after the end of the rain, and also at the end of the rain.
+        double hours = a.Dbl("horas", 0), refHours = a.Dbl("ref-horas", hours);
+        int Steps(double h) => (int)Math.Round((h + s0.horas_fidelidad) * 3600 / dt);
+        int steps = Steps(Math.Max(hours, refHours));
         float[] faces = f.caras_control_x_m.Concat(new[] { s0.lado_fidelidad_m - 8 }).ToArray();
         var gc = Valley(s0.lado_fidelidad_m, f.celda_cand_m, seed, v, th);
         int r = (int)MathF.Round(f.celda_cand_m / f.celda_ref_m), cx0 = (int)(f.margen_borde_m / f.celda_cand_m), cx1 = (int)((s0.lado_fidelidad_m - f.margen_borde_m) / f.celda_cand_m);
         var thr = new[] { c.agua.profundidad_visible_min_m, 0.01f };
-        log.Line($"TORMENTA-FID 1 km rain={c.agua.lamina_tormenta_mm} mm runoff={s0.fraccion_fidelidad} hours={s0.horas_fidelidad} faces={string.Join('/', faces)} thresholds={string.Join('/', thr)} m");
-        (double[][] q, bool[][] w1h, bool[][] wEnd, double v1, string info, List<double> ms) RunOne(IWater m, int rr)
+        double frac = a.Dbl("frac", s0.fraccion_fidelidad);
+        log.Line($"TORMENTA-FID 1 km rain={c.agua.lamina_tormenta_mm} mm over {hours} h (reference over {refHours} h; 0 = one step) runoff={frac} run_steps={steps} faces={string.Join('/', faces)} thresholds={string.Join('/', thr)} m");
+        (double[][] q, bool[][] w1h, bool[][] wEnd, double v1, string info, List<double> ms, bool[] wRainEnd) RunOne(IWater m, int rr, double h)
         {
-            var q = faces.Select(_ => new double[steps]).ToArray(); bool[][] w1 = Array.Empty<bool[]>(); var ms = new List<double>();
+            var q = faces.Select(_ => new double[steps]).ToArray(); bool[][] w1 = Array.Empty<bool[]>(); bool[] wr = Array.Empty<bool>(); var ms = new List<double>();
             m.InitChannel(c.agua.QEstiaje);
-            var mask = Water2.RunoffMask(rr == 1 ? f.celda_cand_m : f.celda_ref_m, s0.fraccion_fidelidad, s0.escala_parche_m, seed);
-            m.Rain((x, y) => mask(x, y) ? rain : 0f);
+            float cell = rr == 1 ? f.celda_cand_m : f.celda_ref_m;
+            var mask = Water2.RunoffMask(cell, (float)frac, s0.escala_parche_m, seed);
+            double area = (double)cell * cell; int total = (int)Math.Round(rain * area / c.agua.UnitM3);
+            int nRain = Water2.StormSteps(h, dt);
+            // snapshots at the same absolute times for candidate and reference (those of the candidate's rain)
+            int candRain = Water2.StormSteps(hours, dt), at1h = (hours > 0 ? candRain : 0) + (int)(3600 / dt) - 1;
             for (int s = 0; s < steps; s++)
             {
+                int u = h > 0 ? Water2.HyetoUnits(total, nRain, s) : (s == 0 ? total : 0);
+                if (u > 0) { float d = (float)(u * c.agua.UnitM3 / area); m.Rain((x, y) => mask(x, y) ? d : 0f); }
                 var t0 = Stopwatch.GetTimestamp(); m.Advance(dt, c.agua.QEstiaje); ms.Add(Stopwatch.GetElapsedTime(t0).TotalMilliseconds);
                 for (int k = 0; k < faces.Length; k++) q[k][s] = m.QAt(k);
-                if (s == (int)(3600 / dt) - 1) w1 = thr.Select(t => Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, t)).ToArray();
+                if (s == at1h) w1 = thr.Select(t => Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, t)).ToArray();
+                if (hours > 0 && s == candRain - 1) wr = Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, thr[0]);
             }
             var we = thr.Select(t => Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, t)).ToArray();
-            return (q, w1, we, m.TotalVolumeM3(), m.Info(), ms);
+            return (q, w1, we, m.TotalVolumeM3(), m.Info() + $" rain_units_per_cell={total} rain_steps={nRain}", ms, wr);
         }
         string refSpec = a.Str("ref", "ref"); // spike-agua-render-paso-local: S2/S5 measure the storm against the 2 m global (int)
         if (refSpec != "ref") r = 1;
         var gr = refSpec == "ref" ? Valley(s0.lado_fidelidad_m, f.celda_ref_m, seed, v, th) : gc;
-        var rf = RunOne(Make(refSpec, gr, c, th, faces), r);
-        log.Line($"(reference = {refSpec} on a {gr.Cell} m grid)");
+        var rf = RunOne(Make(refSpec, gr, c, th, faces), r, refHours);
+        log.Line($"(reference = {refSpec} on a {gr.Cell} m grid, rain over {refHours} h)");
         log.Line($"REF ms_per_step median={F(Banco.Mediana(rf.ms), "0")} volume_end_m3={F(rf.v1, "0")} {rf.info}");
         for (int k = 0; k < faces.Length; k++) log.Line($"REF face x={faces[k]}: peak={F(rf.q[k].Max(), "0.000")} at_min={Array.IndexOf(rf.q[k], rf.q[k].Max())}");
         foreach (var spec in specs)
         {
-            var cr = RunOne(Make(spec, gc, c, th, faces), 1);
+            var cr = RunOne(Make(spec, gc, c, th, faces), 1, hours);
             log.Line($"CAND {spec}: ms_per_step median={F(Banco.Mediana(cr.ms), "0.0")} max={F(cr.ms.Max(), "0.0")} volume_end_m3={F(cr.v1, "0")} {cr.info}");
+            if (hours > 0) log.Line($"  extent >{thr[0]} m at the end of the rain: IoU={F(Iou(cr.wRainEnd, rf.wRainEnd), "0.000")} (cand {Count(cr.wRainEnd)} / ref {Count(rf.wRainEnd)})");
             double worst = 0;
             for (int k = 0; k < faces.Length; k++)
             {

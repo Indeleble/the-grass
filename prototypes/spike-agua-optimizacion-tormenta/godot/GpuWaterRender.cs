@@ -35,7 +35,32 @@ void main() {
     imageStore(outImg, o, vec4(zm + dm, dmax, zm, 0.0));
 }";
 
+    // spike-agua-optimizacion-tormenta (S9): rain of one world step, added at its start to the cells of the runoff mask (1 bit per
+    // cell) in buffer A, with the tile max updated. Same as IntWater.Rain on the twin.
+    private const string RainSrc = @"#version 450
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+layout(set = 0, binding = 0, std430) restrict buffer VB { int v[]; };
+layout(set = 0, binding = 1, std430) restrict buffer TMB { int tileMax[]; };
+layout(set = 0, binding = 2, std430) restrict readonly buffer MB { uint mask[]; };
+layout(push_constant, std430) uniform P { int nx; int ny; int tilesX; int u; } p;
+shared int smax;
+void main() {
+    ivec2 c = ivec2(gl_GlobalInvocationID.xy);
+    if (gl_LocalInvocationIndex == 0u) smax = 0;
+    barrier();
+    if (c.x < p.nx && c.y < p.ny) {
+        int i = c.y * p.nx + c.x;
+        if (((mask[i >> 5] >> uint(i & 31)) & 1u) != 0u) { int nv = v[i] + p.u; v[i] = nv; atomicMax(smax, nv); }
+    }
+    barrier();
+    if (gl_LocalInvocationIndex == 0u && smax > 0) atomicMax(tileMax[gl_WorkGroupID.y * uint(p.tilesX) + gl_WorkGroupID.x], smax);
+}";
+
     public sealed record Summary(int MaxU, long Sink, int Active);
+
+    /// <summary>Kernel variant for the next instances: fused (G of the fourth spike), noreset, empty (profile), tb2, tb4.</summary>
+    public static string Kernel = "fused";
+    private readonly string _variant; private readonly int _tbK; private long _win;
 
     private const int TS = 16;
     private readonly RenderingDevice _rd;
@@ -71,7 +96,14 @@ void main() {
         MaxSub = (int)Math.Ceiling(p.paso_mundo_s / p.dt_min_s) + 2;
         _local = rd == null;
         _rd = rd ?? RenderingServer.CreateLocalRenderingDevice(); Device = _rd.GetDeviceName();
-        _shR = Compile(GpuIntWaterFused.ResetSrc); _shA = Compile(GpuIntWaterFused.ActivateSrc); _shS = Compile(GpuIntWaterFused.StepSrc);
+        // spike-agua-optimizacion-tormenta (P2): kernel variant (GVariants). fused = the fourth spike's G.
+        _variant = Kernel;
+        _tbK = _variant.StartsWith("tb") ? int.Parse(_variant[2..]) : 1;
+        if (_tbK > 1 && (A % 2 != 0 || _tbK > TS)) throw new ArgumentException("TB needs K <= 16");
+        string stepNoReset = GpuIntWaterFused.StepSrc.Replace("if (gl_WorkGroupID.x >= args[0]) return;", "if (gl_WorkGroupID.x >= args[p.pad1 == 0 ? 0 : 3]) return;");
+        _shR = Compile(GpuIntWaterFused.ResetSrc);
+        _shA = Compile(_variant == "fused" ? GpuIntWaterFused.ActivateSrc : GVariants.ActivateNoResetSrc);
+        _shS = Compile(_variant switch { "fused" => GpuIntWaterFused.StepSrc, "noreset" => stepNoReset, "empty" => GVariants.StepEmptySrc, _ => GVariants.StepTbSrc(_tbK) });
         _pR = _rd.ComputePipelineCreate(_shR); _pA = _rd.ComputePipelineCreate(_shA); _pS = _rd.ComputePipelineCreate(_shS);
         long n = (long)Nx * Ny;
         var tileMax = new int[_nt]; var forced = new uint[_nt];
@@ -107,6 +139,72 @@ void main() {
         return _tex;
     }
 
+    private Rid _shRain, _pRain, _sRain, _maskBuf; private long _rainCells; private long _forceAllUntil = -1;
+    public long UnitsRain;
+
+    /// <summary>Runoff mask (cells that receive rain). Must be set before the first rainy step.</summary>
+    public void SetRainMask(Func<int, int, bool> mask)
+    {
+        var bits = new uint[((long)Nx * Ny + 31) / 32]; _rainCells = 0;
+        for (int y = 0; y < Ny; y++) for (int x = 0; x < Nx; x++) if (mask(x, y)) { long i = (long)y * Nx + x; bits[i >> 5] |= 1u << (int)(i & 31); _rainCells++; }
+        _maskBuf = Buf(Bytes(bits));
+        _shRain = Compile(RainSrc); _pRain = _rd.ComputePipelineCreate(_shRain);
+        var u = new Godot.Collections.Array<RDUniform>();
+        foreach (var (b, rid) in new[] { (0, _buf[1]), (1, _buf[11]), (2, _maskBuf) }) { var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(rid); u.Add(ru); }
+        _sRain = _rd.UniformSetCreate(u, _shRain, 0);
+    }
+    public long RainCells => _rainCells;
+
+    // spike-agua-optimizacion-tormenta (P3): buildings as obstacles = raised surface height of their footprint cells (construccion/
+    // edificios, regla 10, «cota elevada»). An edit is a list of (cell, new z) scattered into the bed buffer at the start of the next
+    // world step, before its substeps. The water already in a cell stays there (its depth does not change, so neither does the CFL)
+    // and leaves over the new top by the same face rule: the balance is exact by construction. Removing = writing the old z back.
+    private const string EditZSrc = @"#version 450
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+layout(set = 0, binding = 0, std430) restrict buffer ZB { float z[]; };
+layout(set = 0, binding = 1, std430) restrict readonly buffer EB { uvec2 e[]; };
+layout(push_constant, std430) uniform P { int n; int pad0; int pad1; int pad2; } p;
+void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k].x] = uintBitsToFloat(e[k].y); }";
+    private Rid _shEdit, _pEdit, _sEdit, _editBuf; private int _pendingEdits; private const int MaxEdits = 1 << 16;
+
+    /// <summary>Queues new bed heights for the next recorded step (call outside a compute list, before RecordStep).</summary>
+    public void EditZ(int[] cells, float[] zNew)
+    {
+        if (!_editBuf.IsValid)
+        {
+            _editBuf = Buf(new byte[MaxEdits * 8]); _shEdit = Compile(EditZSrc); _pEdit = _rd.ComputePipelineCreate(_shEdit);
+            var u = new Godot.Collections.Array<RDUniform>();
+            foreach (var (b, rid) in new[] { (0, _buf[0]), (1, _editBuf) }) { var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(rid); u.Add(ru); }
+            _sEdit = _rd.UniformSetCreate(u, _shEdit, 0);
+        }
+        if (cells.Length > MaxEdits) throw new ArgumentException("too many edits in one step");
+        var e = new uint[cells.Length * 2];
+        for (int k = 0; k < cells.Length; k++) { e[2 * k] = (uint)cells[k]; e[2 * k + 1] = BitConverter.SingleToUInt32Bits(zNew[k]); }
+        _rd.BufferUpdate(_editBuf, 0, (uint)(e.Length * 4), Bytes(e));
+        _pendingEdits = cells.Length;
+    }
+
+    private void RecordEdits(long cl)
+    {
+        var pc = new byte[16]; BitConverter.TryWriteBytes(pc.AsSpan(0), _pendingEdits);
+        _rd.ComputeListBindComputePipeline(cl, _pEdit); _rd.ComputeListBindUniformSet(cl, _sEdit, 0); _rd.ComputeListSetPushConstant(cl, pc, (uint)pc.Length);
+        _rd.ComputeListDispatch(cl, (uint)((_pendingEdits + 63) / 64), 1, 1); _rd.ComputeListAddBarrier(cl);
+        _pendingEdits = 0;
+    }
+
+    /// <summary>Launch every tile for the next Lag steps: rain (or an edit) can activate tiles the lagged summary does not know about.
+    /// Launching more groups never changes the result (early exit); launching fewer than the active list would.</summary>
+    public void ForceAllTiles() => _forceAllUntil = StepIndex + Lag;
+
+    private void RecordRain(long cl, int u)
+    {
+        var pc = new byte[16];
+        BitConverter.TryWriteBytes(pc.AsSpan(0), Nx); BitConverter.TryWriteBytes(pc.AsSpan(4), Ny); BitConverter.TryWriteBytes(pc.AsSpan(8), TilesX); BitConverter.TryWriteBytes(pc.AsSpan(12), u);
+        _rd.ComputeListBindComputePipeline(cl, _pRain); _rd.ComputeListBindUniformSet(cl, _sRain, 0); _rd.ComputeListSetPushConstant(cl, pc, (uint)pc.Length);
+        _rd.ComputeListDispatch(cl, (uint)TilesX, (uint)TilesY, 1); _rd.ComputeListAddBarrier(cl);
+        UnitsRain += (long)u * _rainCells;
+    }
+
     /// <summary>Writes the latest water state into the render texture (buffer A holds it after every even world step).</summary>
     public void Paint()
     {
@@ -140,8 +238,9 @@ void main() {
         return _rd.UniformSetCreate(u, shader, 0);
     }
 
-    private void Push(float dt, int k, bool first)
+    private void Push(float dt, int k, bool first, int kSub = 1, int counter = 0)
     {
+        BitConverter.TryWriteBytes(_push.AsSpan(68), kSub); BitConverter.TryWriteBytes(_push.AsSpan(72), counter);
         var s = new Span<byte>(_push);
         BitConverter.TryWriteBytes(s[0..], Nx); BitConverter.TryWriteBytes(s[4..], Ny); BitConverter.TryWriteBytes(s[8..], TilesX); BitConverter.TryWriteBytes(s[12..], TilesY);
         BitConverter.TryWriteBytes(s[16..], dt); BitConverter.TryWriteBytes(s[20..], Dx); BitConverter.TryWriteBytes(s[24..], P.g); BitConverter.TryWriteBytes(s[28..], P.manning_n * P.manning_n);
@@ -160,7 +259,7 @@ void main() {
     public bool CanRecord => StepIndex < Lag || _ready.ContainsKey(StepIndex - Lag);
 
     /// <summary>Records one world step. Main device: into the current frame, summary requested asynchronously. Local: submit, sync, read.</summary>
-    public void RecordStep(float worldDt, float q)
+    public void RecordStep(float worldDt, float q, int rainUnits = 0)
     {
         var sw = Stopwatch.StartNew();
         int maxU = _maxU0, active = 0;
@@ -169,20 +268,41 @@ void main() {
         var units = new int[n];
         for (int k = 0; k < n; k++) if (q > 0) { _inCarry += (double)q * dt / _unit; long u = (long)Math.Floor(_inCarry); _inCarry -= u; units[k] = (int)u; UnitsIn += u; }
         _rd.BufferUpdate(_buf[16], 0, (uint)(n * 4), Bytes(units));
-        _groups = GpuIntWater.GroupsFactor <= 0 || active == 0 ? _nt : Math.Min(_nt, (int)(GpuIntWater.GroupsFactor * active) + GpuIntWater.GroupsMargin);
+        if (rainUnits > 0) ForceAllTiles();
+        _groups = GpuIntWater.GroupsFactor <= 0 || active == 0 || StepIndex < _forceAllUntil ? _nt : Math.Min(_nt, (int)(GpuIntWater.GroupsFactor * active) + GpuIntWater.GroupsMargin);
         _groupsLog[StepIndex] = _groups;
-        if (!_local) _rd.CaptureTimestamp("agua_ini");
+        if (!_local) _rd.CaptureTimestamp($"agua_ini:{StepIndex}");
         long cl = _rd.ComputeListBegin();
-        for (int k = 0; k < n; k++)
-        {
-            bool first = k % A == 0; Push(dt, k, first);
-            if (first) { Dispatch(cl, _pR, _sR, 1); Dispatch(cl, _pA, _sA, (uint)((_nt + 63) / 64)); }
-            Dispatch(cl, _pS, (k & 1) == 0 ? _sS0 : _sS1, (uint)_groups);
-        }
+        if (_pendingEdits > 0) RecordEdits(cl);
+        if (rainUnits > 0) RecordRain(cl, rainUnits);
+        int cur = 0;
+        if (_variant == "fused")
+            for (int k = 0; k < n; k++)
+            {
+                bool first = k % A == 0; Push(dt, k, first);
+                if (first) { Dispatch(cl, _pR, _sR, 1); Dispatch(cl, _pA, _sA, (uint)((_nt + 63) / 64)); }
+                Dispatch(cl, _pS, (k & 1) == 0 ? _sS0 : _sS1, (uint)_groups);
+            }
+        else
+            for (int k = 0; k < n;)
+            {
+                // one activation window: no reset dispatch (alternating counters), then an EVEN number of dispatches of ≤ _tbK substeps
+                // each, so the window ends in buffer A as in the fused kernel
+                int len = Math.Min(A, n - k); cur = (int)(_win++ & 1);
+                Push(dt, k, true, 0, cur); Dispatch(cl, _pA, _sA, (uint)((_nt + 63) / 64));
+                int c = (len + _tbK - 1) / _tbK; if (c % 2 == 1) c++;
+                int kk = k;
+                for (int j = 0; j < c; j++)
+                {
+                    int sz = len / c + (j < len % c ? 1 : 0);
+                    Push(dt, kk, j == 0, sz, cur); Dispatch(cl, _pS, j % 2 == 0 ? _sS0 : _sS1, (uint)_groups); kk += sz;
+                }
+                k += len;
+            }
         _rd.ComputeListEnd();
         _rd.BufferCopy(_buf[11], _sum, 0, 0, (uint)(_nt * 4));
         _rd.BufferCopy(_buf[15], _sum, 0, (uint)(_nt * 4), (uint)(_nt * 4));
-        _rd.BufferCopy(_buf[14], _sum, 0, (uint)(_nt * 8), 4);
+        _rd.BufferCopy(_buf[14], _sum, (uint)(cur * 12), (uint)(_nt * 8), 4);
         _rd.BufferClear(_buf[15], 0, (uint)(_nt * 4));
         long step = StepIndex;
         LastRecordMs = sw.Elapsed.TotalMilliseconds;
@@ -217,14 +337,19 @@ void main() {
     public void RequestFullAsync(Action<byte[]> done) => _rd.BufferGetDataAsync(_buf[1], Callable.From((byte[] d) => done(d)));
 
     public int[] ReadV() { var b = _rd.BufferGetData(_buf[1]); var v = new int[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
+    /// <summary>Face discharges of the current state (m²/s): x faces (cell i → i+1) and y faces (i → i+Nx).</summary>
+    public float[] ReadQx() => ReadF(3);
+    public float[] ReadQy() => ReadF(5);
     private float[] ReadF(int buf) { var b = _rd.BufferGetData(_buf[buf]); var v = new float[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
     public ulong Hash() => Water2.Fnv(Water2.Fnv(Water2.Fnv(Water2.FnvSeed, ReadV()), ReadF(3)), ReadF(5));
-    public long Imbalance() { var v = ReadV(); long s = 0; foreach (var x in v) s += x; return UnitsStart + UnitsIn - UnitsOut - s; }
+    public long Imbalance() { var v = ReadV(); long s = 0; foreach (var x in v) s += x; return UnitsStart + UnitsIn + UnitsRain - UnitsOut - s; }
 
     public void Dispose()
     {
         foreach (var r in new[] { _sR, _sA, _sS0, _sS1, _pR, _pA, _pS, _shR, _shA, _shS }) _rd.FreeRid(r);
         if (_tex.IsValid) foreach (var r in new[] { _sP, _pP, _shP, _tex }) _rd.FreeRid(r);
+        if (_sRain.IsValid) foreach (var r in new[] { _sRain, _pRain, _shRain, _maskBuf }) _rd.FreeRid(r);
+        if (_sEdit.IsValid) foreach (var r in new[] { _sEdit, _pEdit, _shEdit, _editBuf }) _rd.FreeRid(r);
         foreach (var b in _buf) _rd.FreeRid(b);
         _rd.FreeRid(_sum);
         if (_local) _rd.Dispose();

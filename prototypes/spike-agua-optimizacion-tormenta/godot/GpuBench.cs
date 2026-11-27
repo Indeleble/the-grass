@@ -26,6 +26,7 @@ public static class GpuBench
             case "equiv": Equiv(a, c, log); break;
             case "det": Det(a, c, log); break;
             case "debug": Debug(a, c, log); break;
+            case "p0": P0Bench.Run(a, c, log); break; // spike-agua-optimizacion-tormenta
             default: log("modes: cost storm equiv det"); break;
         }
     }

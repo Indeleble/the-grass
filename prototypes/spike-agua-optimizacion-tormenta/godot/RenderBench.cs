@@ -35,11 +35,12 @@ public partial class RenderBench : Node3D
         _warm = _a.Int("warm", 240); _steps = _a.Int("steps", 600); _spf = _a.Int("spf", 1); _lamEvery = _a.Int("lamina-every", 300);
         _sim = _a.Str("sim", "on") == "on";
         int lag = _a.Int("lag", 3); GpuIntWater.GroupsFactor = _a.Dbl("groups-factor", 2);
+        GpuWaterRender.Kernel = _a.Str("kernel", "fused"); // spike-agua-optimizacion-tormenta (P2)
         float side = (float)_a.Dbl("lado", _c.coste.lado_m), cell = (float)_a.Dbl("celda", _c.coste.celda_m);
         var sw = Stopwatch.StartNew();
         _g = Grid.From(new Terrain(side, cell, seed, _c.valle, 16));
         var twin = new IntWater("twin", _g, _c.agua, 16, Array.Empty<int>()); twin.InitChannel(_q);
-        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
+        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} kernel={GpuWaterRender.Kernel} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
 
         if (_a.Str("rd", "main") == "local") { RunLocal(twin.V, lag); return; }
 
@@ -53,6 +54,8 @@ public partial class RenderBench : Node3D
             var rd = RenderingServer.GetRenderingDevice();
             _w = new GpuWaterRender(rd, _g, _c.agua, twin.V, lag);
             var tex = _w.CreatePaintTarget(vf);
+            SetupStorm();
+            SetupObstacles();
             _waterMat!.SetShaderParameter("water_tex", new Texture2Drd { TextureRdRid = tex });
             _log($"# device='{_w.Device}' video_adapter='{RenderingServer.GetVideoAdapterName()}' tiles={_w.TilesX * _w.TilesY}");
         }
@@ -96,6 +99,57 @@ void fragment() {
         AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.75f, 0.82f, 0.9f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.4f } });
         float zc = h[(n / 2) * n + n / 2];
         AddChild(new OrbitCamera { Target = new Vector3(side * (float)_a.Dbl("cam-x", 0.5), zc, side * (float)_a.Dbl("cam-y", 0.5)), Distance = (float)_a.Dbl("cam-d", side * 0.6), Yaw = (float)_a.Dbl("cam-yaw", 0.6), Pitch = (float)_a.Dbl("cam-pitch", 0.6) });
+    }
+
+    // spike-agua-optimizacion-tormenta (S9): storm of 20 mm spread over storm-h hours (block hyetogram; 0 = one step), on the runoff
+    // patches of fraction `frac`, starting at step `warm` (the start of the measurement). The measured window is the rain + 1 h.
+    private int _rainSteps, _rainTotal; private bool _storm;
+    private void SetupStorm()
+    {
+        double h = _a.Dbl("storm-h", -1); if (h < 0 || _w == null) return;
+        _storm = true; float frac = (float)_a.Dbl("frac", 1);
+        _rainSteps = Water2.StormSteps(h, _dt); _rainTotal = (int)Math.Round(_c.agua.lamina_tormenta_mm * 1e-3 * _g.Cell * _g.Cell / _c.agua.UnitM3);
+        if (!_a.Flag("steps")) _steps = _rainSteps + (int)(3600 / _dt);
+        _w.SetRainMask(Water2.RunoffMask(_g.Cell, frac, _c.tormenta.escala_parche_m, _a.UInt("seed", 42)));
+        _log($"# STORM {_c.agua.lamina_tormenta_mm} mm over {h} h = {_rainSteps} steps, {_rainTotal} units per cell, runoff={frac} cells={_w.RainCells:N0} measured_steps={_steps}");
+    }
+    private int RainUnitsAt(long step) => !_storm ? 0 : Water2.HyetoUnits(_rainTotal, _rainSteps, (int)(step - _warm));
+
+    // spike-agua-optimizacion-tormenta (P3): obstacle block of `obst` cells (square) centred on the channel at mid map, raised to
+    // max(footprint z) + obst-h (the wall height proposed in construccion/edificios, altura_muro_m = 2.5 m), placed at warm + obst-at and
+    // removed at warm + obst-off (step indices, not frames: the same at any speed).
+    private readonly Dictionary<long, double> _stepGpuMs = new();
+    private int[] _obstCells = Array.Empty<int>(); private float[] _obstZ = Array.Empty<float>(), _obstZ0 = Array.Empty<float>();
+    private int _obstAt, _obstOff; private readonly List<string> _obstLog = new();
+    private void SetupObstacles()
+    {
+        int n = _a.Int("obst", 0); if (n <= 0 || _w == null) return;
+        int side = (int)Math.Round(Math.Sqrt(n)); int x0 = _g.Nx / 2 - side / 2;
+        var ys = Enumerable.Range(0, _g.Ny).Where(y => _g.IsChannel(_g.Nx / 2, y)).ToList(); int yc = ys[ys.Count / 2], y0 = yc - side / 2;
+        var cells = new List<int>(); for (int y = y0; y < y0 + side; y++) for (int x = x0; x < x0 + side; x++) cells.Add(y * _g.Nx + x);
+        _obstCells = cells.ToArray(); _obstZ0 = cells.Select(i => _g.Z[i]).ToArray();
+        float top = _obstZ0.Max() + (float)_a.Dbl("obst-h", 2.5); _obstZ = cells.Select(_ => top).ToArray();
+        _obstAt = _warm + _a.Int("obst-at", 300); _obstOff = _warm + _a.Int("obst-off", 400);
+        _log($"# OBSTACLE {side}x{side} = {cells.Count} cells at ({x0},{y0}) on the channel (channel cells in column: {ys.Count}); top z={F(top)} (bed {F(_obstZ0.Min())}-{F(_obstZ0.Max())}); on at step {_obstAt}, off at {_obstOff}");
+    }
+    private void ApplyObstacles(GpuWaterRender w)
+    {
+        if (_obstCells.Length == 0) return;
+        if (w.StepIndex != _obstAt && w.StepIndex != _obstOff) return;
+        var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+        w.EditZ(_obstCells, w.StepIndex == _obstAt ? _obstZ : _obstZ0);
+        _obstLog.Add($"step {w.StepIndex} {(w.StepIndex == _obstAt ? "ON" : "OFF")}: CPU order (list + upload) {F(System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds, "0.000")} ms");
+    }
+    private void LogObstacles()
+    {
+        if (_obstCells.Length == 0) return;
+        foreach (var l in _obstLog) _log("OBSTACLE " + l);
+        var all = _stepGpuMs.Where(kv => kv.Key >= _measureStartStep).Select(kv => kv.Value).ToList();
+        string Around(long s) => string.Join(' ', Enumerable.Range(-2, 8).Select(d => s + d).Select(k => _stepGpuMs.TryGetValue(k, out var v) ? $"{k - s:+0;-0;0}:{F(v)}" : $"{k - s}:-"));
+        double Med(long a, long b) => Banco.Mediana(_stepGpuMs.Where(kv => kv.Key >= a && kv.Key < b).Select(kv => kv.Value).ToList());
+        _log($"OBSTACLE water GPU ms per step around ON (step offset:ms): {Around(_obstAt)}");
+        _log($"OBSTACLE water GPU ms per step around OFF: {Around(_obstOff)}");
+        _log($"OBSTACLE median GPU ms: before ON {F(Med(_measureStartStep, _obstAt))} | with obstacle {F(Med(_obstAt, _obstOff))} | after OFF {F(Med(_obstOff, long.MaxValue))} | all {F(Banco.Mediana(all))}");
     }
 
     private bool Measuring => _measureStartStep >= 0;
@@ -142,7 +196,8 @@ void fragment() {
         for (int s = 0; s < _spf; s++)
         {
             if (!w.CanRecord) { _stalls++; if (Measuring) _stallsMeasure++; break; }
-            w.RecordStep(_dt, _q);
+            ApplyObstacles(w);
+            w.RecordStep(_dt, _q, RainUnitsAt(w.StepIndex));
             if (Measuring) { _recordMs.Add(w.LastRecordMs); _substeps.Add(w.LastN); }
             if (Measuring && _lamEvery > 0 && (w.StepIndex - _measureStartStep) % _lamEvery == 0)
             {
@@ -166,11 +221,12 @@ void fragment() {
         var rd = RenderingServer.GetRenderingDevice();
         ulong fr = rd.GetCapturedTimestampsFrame(); if (fr == _lastTsFrame) return; _lastTsFrame = fr;
         uint cnt = rd.GetCapturedTimestampsCount();
-        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false;
+        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false; long aStep = -1;
         for (uint i = 0; i < cnt; i++)
         {
             string nm = rd.GetCapturedTimestampName(i); ulong t = rd.GetCapturedTimestampGpuTime(i);
-            if (nm == "agua_ini") a = t; else if (nm == "agua_fin" && a > 0) { wsum += t - a; anyW = true; a = 0; }
+            if (nm.StartsWith("agua_ini:")) { a = t; aStep = long.Parse(nm[9..]); }
+            else if (nm == "agua_fin" && a > 0) { wsum += t - a; anyW = true; _stepGpuMs[aStep] = (t - a) / 1e6; a = 0; }
             else if (nm == "pinta_ini") p0 = t; else if (nm == "pinta_fin" && p0 > 0) { _paintGpuMs.Add((t - p0) / 1e6); p0 = 0; }
         }
         if (anyW) _waterGpuMs.Add(wsum / 1e6); // GPU timestamps come in ns (checked: µs would give 2 s per step)
@@ -206,6 +262,7 @@ void fragment() {
             for (int i = 0; i < _frameMs.Count; i++) if (_lamFrames.Contains(_measureStartFrame + i + 1)) lamFrameMs.Add(_frameMs[i]);
             _log($"FULL SHEET async read ({(long)_g.Nx * _g.Ny * 4 / 1048576} MB) x{_lam.Count}: latency_frames={string.Join(',', _lam.Select(l => l.doneFrame - l.reqFrame))} callback_copy_ms={string.Join(',', _lam.Select(l => F(l.cbMs)))} | frame ms on request/arrival frames: {Stat(lamFrameMs)}");
         }
+        LogObstacles();
         var w = _w;
         RenderingServer.CallOnRenderThread(Callable.From(() =>
         {
