@@ -643,3 +643,10 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (
 - Regla 12, fase 3: declara el orden de los pasos diarios internos hidrología → suelo → vegetación → cultivos, con un día de retraso en lo que suelo lee de vegetación (cobertura y aporte de materia orgánica del día anterior).
 - Interacción y Dependencias: suelo y vegetación figuran como especificados (borrador); cultivos sigue sin especificación.
 - pruebas.md: CA-23j (orden y retraso de un día, con dobles).
+
+## Cambio aprobado por el usuario (2026-11-27)
+Sesión principal en modo admin, consecuencia de las decisiones del usuario («recomendadas en todas») sobre el borrador de `colonos/necesidades` (su pregunta 1). Sin /design-review; el estado sigue siendo aprobado.
+- Pregunta 1 resuelta: la jornada es fija en el MVP; con D31 se recorta siempre por el final de una franja de trabajo y el ocio de esa hora pasa al ritmo de la franja (0,6), como ya aceptaba el caso 9. Aplicado en el caso 9 y en Preguntas abiertas.
+- Dependencias: el horario de necesidades pasa de «sin especificación» a borrador, con la validación cruzada con las franjas de tiempo (`dormir` y `trabajo` en límites de franja; límites múltiplos de `paso_mundo_s`).
+- Comprobación: las franjas `dormir` (22:00–06:00) y `trabajo` (07:30–12:00 y 13:30–17:00) del horario propuesto por necesidades coinciden con las franjas de `data/` de tiempo.
+- Por qué: así lo recomendaba necesidades y el usuario aprobó la opción recomendada.
