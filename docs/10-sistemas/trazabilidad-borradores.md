@@ -2,7 +2,7 @@
 titulo: Trazabilidad de los borradores de visión
 sistema: sistemas
 estado: borrador
-fecha: 2026-11-26
+fecha: 2026-11-27
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/borradores/
@@ -32,13 +32,13 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | agriculture.md | ### Ciclo de Cultivo | agricultura/cultivos | pendiente | |
 | agriculture.md | ### Rendimiento y Calidad de la Cosecha | agricultura/cultivos, colonos/trabajo | pendiente | C13: unificar la fórmula de eficiencia en colonos/trabajo |
 | agriculture.md | ### Catálogo de Cultivos | agricultura/cultivos | pendiente | nopal (D23) |
-| agriculture.md | ### Gestión del Suelo | mundo/suelo, agricultura/cultivos | pendiente | |
+| agriculture.md | ### Gestión del Suelo | mundo/suelo, agricultura/cultivos | pendiente | suelo: parcial (borrador 2026-11-27): enmiendas incluidas (regla 8, F4, fichas; la «salud» pasa a materia orgánica); rotación, monocultivo y barbecho, aplazados a cultivos (publican su aporte, regla 7) |
 | agriculture.md | ### Irrigación | agua/riego | pendiente | |
 | agriculture.md | ### Plagas y Enfermedades de Cultivos | agricultura/cultivos, ecologia/fauna | pendiente | |
 | agriculture.md | ## Ganadería | agricultura/ganaderia | pendiente | |
 | agriculture.md | ### Animales Disponibles | agricultura/ganaderia | pendiente | polinización de la abeja: radio lo fija ecologia/fauna (D26); sin fauna hostil (D29) |
 | agriculture.md | ### Mecánicas de Manejo del Ganado | agricultura/ganaderia | pendiente | |
-| agriculture.md | ### Ganadería Regenerativa | agricultura/ganaderia, mundo/suelo | pendiente | |
+| agriculture.md | ### Ganadería Regenerativa | agricultura/ganaderia, mundo/suelo | pendiente | suelo: estiércol como enmienda, incluido (fichas); compactación por pastoreo, ±salud y humedad que baja, aplazados a ganadería (regla 12 de suelo) |
 | agriculture.md | ### Productos Animales y Cadenas de Procesado | agricultura/ganaderia, produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6: los productos van al catálogo; recursos-y-materiales: incluido (inventario sin definir; los definirá el subsistema que lo produzca, 2026-11-26) |
 | agriculture.md | ## Integración Agricultura–Ganadería: El Ciclo Cerrado | agricultura/cultivos, agricultura/ganaderia | pendiente | |
 | agriculture.md | ## Zonas Agrícolas: Estructura Típica | agricultura/cultivos, produccion/zonas | pendiente | |
@@ -148,25 +148,25 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | descripcion-propuesta.md | ## 10. Preguntas abiertas | contexto | contexto | |
 | ecology.md | ## Concepto Central | ecologia/estado-ecologico | pendiente | la lluvia no depende de la vegetación (D14). C-4: no hay «victoria informal» ni «hito» (D4); el inicio es un erial con manantial, no un «planeta muerto» (D10). C-3: sin «contaminación residual» (D32); humo y polvo, locales |
 | ecology.md | ## Parámetros del Ecosistema | ecologia/estado-ecologico | pendiente | modelo híbrido (D3) |
-| ecology.md | ### 1. Cobertura Vegetal (0–100%) | ecologia/vegetacion, ecologia/estado-ecologico | pendiente | sin efecto en la lluvia (D14) |
+| ecology.md | ### 1. Cobertura Vegetal (0–100%) | ecologia/vegetacion, ecologia/estado-ecologico | pendiente | sin efecto en la lluvia (D14); vegetación: incluido (F7, cobertura por celda con los cultivos según su fase; borrador 2026-11-27); el parámetro por zona, pendiente para estado-ecologico |
 | ecology.md | ### 2. Biodiversidad (0–100) | ecologia/fauna, ecologia/estado-ecologico | pendiente | |
-| ecology.md | ### 3. Humedad del Suelo (0–100) | mundo/suelo | pendiente | |
-| ecology.md | ### 4. Salud del Suelo (0–100) | mundo/suelo | pendiente | |
+| ecology.md | ### 3. Humedad del Suelo (0–100) | mundo/suelo | incluido | suelo (borrador 2026-11-27): dato de hidrología que suelo lee y publica (reglas 7 y 11); los tramos y sus efectos son de vegetación y cultivos |
+| ecology.md | ### 4. Salud del Suelo (0–100) | mundo/suelo | incluido | suelo (borrador 2026-11-27): F2, derivada de materia orgánica y pH; los tramos de efecto en rendimiento y reforestación, aplazados a cultivos y vegetación; calibración, pregunta 11 de suelo |
 | ecology.md | ### 5. Temperatura Local (−40 a +60 °C, relativo a la media regional) | mundo/clima | incluido | microclima (D14); mundo/clima: F7 (2026-11-26); calor de la industria aplazado (regla 20); cubiertas vegetales, a construccion/edificios y progresion/tecnologias; confort, a colonos/necesidades o colonos/animo; rango −40/+60 y calor por CO₂ local, descartados por el usuario (2026-11-26) |
 | ecology.md | ### Nota sobre simplificación del modelo | ecologia/estado-ecologico | pendiente | |
-| ecology.md | ## Estratos Vegetales y Sucesión Ecológica | ecologia/vegetacion | pendiente | |
-| ecology.md | ### Los Cinco Estratos | ecologia/vegetacion | pendiente | |
-| ecology.md | ### Condiciones de Transición | ecologia/vegetacion | pendiente | |
-| ecology.md | ### Regresión del Ecosistema | ecologia/vegetacion | pendiente | |
-| ecology.md | ## Catálogo de Especies | ecologia/vegetacion | pendiente | |
-| ecology.md | ### Árboles | ecologia/vegetacion | pendiente | especies húmedas solo en su microhábitat (D24) |
-| ecology.md | ### Arbustos y Plantas de Reforestación | ecologia/vegetacion | pendiente | |
-| ecology.md | ### Plantas Especiales: Fijadoras de Nitrógeno | ecologia/vegetacion, mundo/suelo | pendiente | |
+| ecology.md | ## Estratos Vegetales y Sucesión Ecológica | ecologia/vegetacion | incluido | vegetación (borrador 2026-11-27): sin estratos ni etapas como entidades (D38); la sucesión sale de las condiciones de cada especie |
+| ecology.md | ### Los Cinco Estratos | ecologia/vegetacion | incluido | vegetación: la luz que cada estrato deja al siguiente es la sombra de F3 |
+| ecology.md | ### Condiciones de Transición | ecologia/vegetacion | incluido | vegetación: suelo → herbácea (F8) y preparación del sitio por unas especies para otras |
+| ecology.md | ### Regresión del Ecosistema | ecologia/vegetacion | pendiente | vegetación: mortalidad por estrés, muerte en pie y descomposición, incluidas; el fuego, fuera del MVP (decisión del usuario, 2026-11-27, pregunta 8) |
+| ecology.md | ## Catálogo de Especies | ecologia/vegetacion | incluido | vegetación: chopo, sauce, taray, retama, romero, tomillo, nopal, junco y herbácea (pregunta 3); valores sin fuente, a calibrar con el soak |
+| ecology.md | ### Árboles | ecologia/vegetacion | incluido | especies húmedas solo en su microhábitat (D24); vegetación: sin semillas de fuera del valle en el MVP (pregunta 9) |
+| ecology.md | ### Arbustos y Plantas de Reforestación | ecologia/vegetacion | incluido | vegetación: arbustos del MVP incluidos; la plantación por zonas es de reforestación |
+| ecology.md | ### Plantas Especiales: Fijadoras de Nitrógeno | ecologia/vegetacion, mundo/suelo | incluido | vegetación: la retama actúa con `factor_aporte_fijadora` en su aporte (F10); suelo: sin nitrógeno explícito (pregunta 2), el «+3 de salud» se calibra con ese factor |
 | ecology.md | ## Mecánicas de Reforestación | ecologia/reforestacion | pendiente | |
 | ecology.md | ### Viveros | ecologia/reforestacion | pendiente | |
 | ecology.md | ### Plantación en el Mapa | ecologia/reforestacion | pendiente | |
-| ecology.md | ### Compostaje | mundo/suelo, produccion/procesos-y-subproductos | pendiente | residuos no recogidos: se acumulan in situ (D33) |
-| ecology.md | ### Biomas Objetivo y Compatibilidad de Especies | ecologia/vegetacion | pendiente | C14: ¿biomas emergentes o asignados? |
+| ecology.md | ### Compostaje | mundo/suelo, produccion/procesos-y-subproductos | pendiente | residuos no recogidos: se acumulan in situ (D33); suelo: fichas de compost, humus, estiércol y ceniza incluidas (F4; borrador 2026-11-27); el proceso y la vermicultura, pendientes para procesos |
+| ecology.md | ### Biomas Objetivo y Compatibilidad de Especies | ecologia/vegetacion | incluido | C14 cerrada para vegetación por D38: los biomas no son entidades; la compatibilidad es la viabilidad de cada especie en cada sitio (F3; borrador 2026-11-27) |
 | ecology.md | ## La Dicotomía Ecológica: Carbón y Vapor | energia/vapor-y-carbon | pendiente | leña y carbón vegetal; el mineral, ampliación futura (D35) |
 | ecology.md | ### Impactos del Carbón / Vapor | energia/vapor-y-carbon, colonos/salud | pendiente | impacto local (D14); humo local (D32); cenizas in situ (D33) |
 | ecology.md | ### La Decisión que Nunca Termina | energia/vapor-y-carbon | pendiente | |
@@ -248,7 +248,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | medicine.md | ### Hospital (mid-late game) | colonos/salud | pendiente | |
 | medicine.md | ### Letrina e Higiene | colonos/salud | pendiente | sin agua contaminada (D13) |
 | medicine.md | ## Herboristería y Plantas Medicinales | colonos/salud | pendiente | |
-| medicine.md | ### Plantas disponibles en el oasis inicial | colonos/salud, ecologia/vegetacion | pendiente | |
+| medicine.md | ### Plantas disponibles en el oasis inicial | colonos/salud, ecologia/vegetacion | pendiente | vegetación: las especies del MVP (tomillo, romero, etc.) existen como plantas; su uso medicinal queda fuera del MVP y es de colonos/salud |
 | medicine.md | ### Plantas descubribles en expedición | aplazado (D22) | aplazado | M-7: la amapola (MD-12) roza las adicciones fuera de alcance (§9); si vuelve, sin mecánica de adicción |
 | medicine.md | ### Preparación de remedios | colonos/salud | pendiente | |
 | medicine.md | ## El Médico | colonos/salud, colonos/trabajo | pendiente | |
@@ -299,7 +299,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | tools.md | ## Concepto Central | produccion/herramientas | pendiente | |
 | tools.md | ## Ciclo de Vida de una Herramienta | produccion/herramientas | pendiente | |
 | tools.md | ### Durabilidad y reparación | produccion/herramientas | pendiente | |
-| tools.md | ## Propiedad y Almacenamiento | produccion/herramientas, logistica/almacenamiento | pendiente | |
+| tools.md | ## Propiedad y Almacenamiento | produccion/herramientas, logistica/almacenamiento | pendiente | almacenamiento: solo como extensibilidad (esquema de tipos por datos; borrador 2026-11-27); el almacén de herramientas, pendiente para herramientas y edificios |
 | tools.md | ### Sin herramienta disponible | produccion/herramientas | pendiente | |
 | tools.md | ## Especialización: Una Herramienta por Tarea | produccion/herramientas | pendiente | |
 | tools.md | ### Categorías y herramientas por trabajo | produccion/herramientas | pendiente | |
@@ -339,10 +339,10 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ### Pozos | agua/obras-hidraulicas | pendiente | |
 | water.md | ## Cuerpos de Agua | agua/hidrologia | incluido | Regla 5, estados |
 | water.md | ### Ríos | agua/hidrologia | incluido | Desbordes (D12, regla 12); cauce cortado y lecho visible (estados, requisitos visuales) |
-| water.md | ### Lagos y Charcas | agua/hidrologia | incluido | Regla 5; la ribera de las orillas es de vegetación |
+| water.md | ### Lagos y Charcas | agua/hidrologia, ecologia/vegetacion | incluido | Regla 5; la ribera de las orillas es de vegetación: incluido (`cobertura_orilla`, `radio_orilla_m`; borrador 2026-11-27) |
 | water.md | ### Lechos Secos | agua/hidrologia, mundo/generacion-del-mapa | incluido | generación: reglas 4 y 5 (el lecho es de grava y la arcilla va a los meandros); hidrología: reactivación sin regla especial (regla 5) |
 | water.md | ### Mar Seco | mundo/generacion-del-mapa | descartado | el usuario (2026-11-21): no es un rasgo de un antiguo río |
-| water.md | ## Agua → Humedad → Bioma → Vegetación | mundo/suelo, ecologia/vegetacion | pendiente | |
+| water.md | ## Agua → Humedad → Bioma → Vegetación | mundo/suelo, ecologia/vegetacion | incluido | suelo: humedad incluida, bioma aplazado (pregunta 13: una etiqueta sería de estado-ecologico); vegetación: viabilidad por humedad (F1–F3), sin biomas (D38); borradores 2026-11-27 |
 | water.md | ## El Ciclo del Agua | agua/hidrologia, mundo/clima | incluido | hidrología: incluido (reglas 3 a 9); clima: incluido (lluvia, 2026-11-26); «menos viento en el suelo», cubierto por la sombra de hidrología; transpiración y lluvia descartadas (D14); manantiales descartados (D37) |
 | water.md | ### Balances Estacionales | agua/hidrologia, mundo/clima | incluido | hidrología: incluido (F1 y parámetros por estación, con el río en lugar de los manantiales); clima: incluido (`lluvia_mm_estacion`, `et0_mm_dia`, 2026-11-26) |
 | water.md | ## El Agua como Recurso de Consumo | colonos/necesidades, agua/obras-hidraulicas | pendiente | |
@@ -360,7 +360,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | water.md | ### Acequias de campo (irrigación interna) | agua/riego | pendiente | |
 | water.md | ### Eficiencia del riego | agua/riego | pendiente | |
 | water.md | ## Molinos de Agua | energia/mecanica, agua/obras-hidraulicas | pendiente | M-2: la obra (azud, caz) es de obras-hidraulicas |
-| water.md | ## Efectos sobre la Ecología | mundo/suelo, ecologia/vegetacion | pendiente | |
+| water.md | ## Efectos sobre la Ecología | mundo/suelo, ecologia/vegetacion | pendiente | suelo: sin cambio, los efectos sobre infiltración y evaporación son de hidrología (regla 11); vegetación: incluido (consumo de agua F9, `mejora_veg`, `sombra_veg`, `sombra_orilla`); borradores 2026-11-27 |
 | water.md | ## Visibilidad para el Jugador | agua/hidrologia | incluido | Requisitos visuales y sonoros, requisitos de interfaz |
 | water.md | ### Lo que se ve sin herramientas | agua/hidrologia | incluido | Requisitos visuales y sonoros |
 | water.md | ### Overlay hídrico | interfaz/capas-de-informacion | pendiente | |
@@ -371,8 +371,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ## Estructura del Mundo | mundo/generacion-del-mapa | incluido | Visión general |
 | world-generation.md | ### Escala | mundo/generacion-del-mapa | incluido | Visión general (1:1, 4 km en el MVP); la unidad mínima, a Pendiente de arquitectura |
 | world-generation.md | ### Punto de inicio garantizado | mundo/generacion-del-mapa, partida/inicio-y-fin | pendiente | generación: incluido (reglas 3, 7, 8 y 9; el manantial, sustituido por D37); queda pendiente para inicio-y-fin |
-| world-generation.md | ## Sistema de Biomas | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | C14 resuelta por D38: los biomas no son entidades; generación: descartado; queda pendiente para vegetación |
-| world-generation.md | ### Biomas del mundo | mundo/generacion-del-mapa, ecologia/vegetacion | pendiente | D38; generación: descartado; los umbrales de humedad de la tabla quedan para vegetación |
+| world-generation.md | ## Sistema de Biomas | mundo/generacion-del-mapa, ecologia/vegetacion | incluido | C14 cerrada por D38: los biomas no son entidades; generación: descartado; vegetación: sin biomas, la vegetación está o no según las condiciones del sitio (borrador 2026-11-27) |
+| world-generation.md | ### Biomas del mundo | mundo/generacion-del-mapa, ecologia/vegetacion | incluido | D38; generación: descartado; vegetación: los umbrales de humedad de la tabla pasan a los rangos por especie (`h_min_pct`, `h_max_pct`; borrador 2026-11-27) |
 | world-generation.md | ## Simulación Hídrica (integrada en el terreno) | agua/hidrologia | incluido | Reglas 3 a 9; las "zonas de alta infiltración" salen del sustrato (F2); "lluvia según cobertura" descartado (D14) |
 | world-generation.md | ## Terraformación | mundo/terraformacion | incluido | Visión general; reglas 1, 2, 9 y 12; requisitos de interfaz |
 | world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | incluido | Regla 1 (allanar); F3; el efecto sobre el agua en hidrología (regla 13) |
@@ -398,7 +398,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | zone-system.md | ### Principio | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Subproductos y su valor | produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6; residuos no recogidos se acumulan in situ (D33); recursos-y-materiales: incluido (inventario sin definir; los definirá el subsistema que lo produzca, 2026-11-26); montón suelto de residuos (regla 9) |
 | zone-system.md | ### Captura de subproductos | produccion/procesos-y-subproductos | pendiente | |
-| zone-system.md | ### Ejemplo de red: del serrín al compost | produccion/procesos-y-subproductos, mundo/suelo | pendiente | |
+| zone-system.md | ### Ejemplo de red: del serrín al compost | produccion/procesos-y-subproductos, mundo/suelo | pendiente | suelo: la aplicación del compost al campo, incluida (regla 8; borrador 2026-11-27); el resto de la red, para procesos |
 | zone-system.md | ## Escala Física de las Subzonas | produccion/zonas | pendiente | |
 | zone-system.md | ## Capacidad y Eficiencia | produccion/zonas, colonos/trabajo | pendiente | C13 |
 | zone-system.md | ## Flujos de Producción a Diseñar | produccion/procesos-y-subproductos | pendiente | |
@@ -406,22 +406,22 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | zone-system.md | ### Piedra y minerales | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Agricultura | agricultura/cultivos | pendiente | |
 | zone-system.md | ### Ganadería | agricultura/ganaderia | pendiente | |
-| zone-system.md | ### Ciclos ecológicos | produccion/procesos-y-subproductos, mundo/suelo | pendiente | |
+| zone-system.md | ### Ciclos ecológicos | produccion/procesos-y-subproductos, mundo/suelo | pendiente | suelo: define el efecto en el suelo de compost y humus (borrador 2026-11-27); su producción como recursos, para procesos |
 | zone-system.md | ## Asignación de Trabajadores | colonos/trabajo | pendiente | |
 | zone-system.md | ### Priorización por atributos | colonos/trabajo | pendiente | |
 | zone-system.md | ### Proceso de asignación automática | colonos/trabajo | pendiente | |
 | zone-system.md | ## Distribución Interna de Trabajadores | colonos/trabajo | pendiente | |
 | zone-system.md | ### Ajuste manual (opcional) | colonos/trabajo | pendiente | |
-| zone-system.md | ## Almacenamiento: Local y Global | logistica/almacenamiento | pendiente | |
-| zone-system.md | ### Almacenamiento local (dentro de la zona) | logistica/almacenamiento | pendiente | |
-| zone-system.md | ### Almacenamiento global (almacenes centrales de la colonia) | logistica/almacenamiento | pendiente | |
-| zone-system.md | ### Flujo típico | logistica/almacenamiento, logistica/transporte | pendiente | |
+| zone-system.md | ## Almacenamiento: Local y Global | logistica/almacenamiento | incluido | almacenamiento (borrador 2026-11-27): regla 4, misma mecánica y distinta prioridad por defecto; contrato provisional con zonas. «Sin almacén de serrín, el serrín se pierde»: descartado por el pilar 3 (queda como montón suelto, recursos regla 9) |
+| zone-system.md | ### Almacenamiento local (dentro de la zona) | logistica/almacenamiento | incluido | almacenamiento: nace en él lo que produce su zona; prioridad por defecto baja (pregunta 5) |
+| zone-system.md | ### Almacenamiento global (almacenes centrales de la colonia) | logistica/almacenamiento | incluido | almacenamiento: prioridad por defecto normal (pregunta 5) |
+| zone-system.md | ### Flujo típico | logistica/almacenamiento, logistica/transporte | pendiente | almacenamiento: la regla de flujo (de menos prioridad a más; el exceso a cualquiera) incluida; quién, cuándo y por dónde, pendiente para transporte (frontera propuesta) |
 | zone-system.md | ## Transportistas | logistica/transporte | pendiente | |
 | zone-system.md | ### Responsabilidades | logistica/transporte | pendiente | |
 | zone-system.md | ### Sin transportistas, el flujo se rompe | logistica/transporte | pendiente | |
 | zone-system.md | ## Prioridades de Producción | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### 1. Prioridad por proceso | produccion/procesos-y-subproductos | pendiente | |
-| zone-system.md | ### 2. Límites de stock | logistica/almacenamiento | pendiente | |
+| zone-system.md | ### 2. Límites de stock | logistica/almacenamiento | incluido | almacenamiento (borrador 2026-11-27): un solo mecanismo, el límite por recurso (0 = filtro; regla 5) |
 | lore.md | # THE GRASS | contexto | contexto | |
 | lore.md | ## Biblia del universo y fundamentos de diseño | contexto | contexto | |
 | lore.md | # 1. Concepto general | contexto | contexto | |
@@ -444,13 +444,13 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | ## 4.3. Motivación | contexto | contexto | |
 | lore.md | # 5. El territorio inicial: el Valle de las Aguas Dormidas | contexto | contexto | |
 | lore.md | ## 5.1. Descripción | contexto | contexto | |
-| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa, agua/hidrologia, ecologia/vegetacion | pendiente | estado inicial (D10, D37); generación: incluido (reglas 4, 5 y 8), formaciones minerales aplazadas (regla 11); hidrología: incluido (acuífero, escorrentía, caudal limitado, zonas de infiltración); vegetación pendiente |
+| lore.md | ## 5.2. Características iniciales | mundo/generacion-del-mapa, agua/hidrologia, ecologia/vegetacion | incluido | estado inicial (D10, D37); generación: incluido (reglas 4, 5 y 8), formaciones minerales aplazadas (regla 11); hidrología: incluido (acuífero, escorrentía, caudal limitado, zonas de infiltración); vegetación: incluido (plantas de arranque: condición de colocación F4 y edades de colocación adulto; borrador 2026-11-27) |
 | lore.md | ## 5.3. Identidad ambiental | contexto | contexto | |
 | lore.md | # 6. La regeneración ecológica | contexto | contexto | |
 | lore.md | ## 6.1. Principio fundamental | contexto | contexto | pilar 1 |
-| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo, agua/hidrologia, mundo/clima | pendiente | C-8; hidrología: incluido (procesos del agua); el resto, pendiente; clima: incluido (reglas 3 a 14, 2026-11-26) |
-| lore.md | ## 6.3. Sucesión ecológica | ecologia/vegetacion | pendiente | |
-| lore.md | ## 6.4. Relaciones ecológicas | ecologia/fauna, ecologia/vegetacion | pendiente | |
+| lore.md | ## 6.2. Procesos fundamentales | ecologia/estado-ecologico, ecologia/vegetacion, mundo/suelo, agua/hidrologia, mundo/clima | pendiente | C-8; hidrología: incluido (procesos del agua); clima: incluido (reglas 3 a 14, 2026-11-26); suelo (borrador 2026-11-27): composición (sustrato), materia orgánica, fertilidad, humedad y retención incluidas, erosión y compactación aplazadas (regla 12), actividad biológica aplazada; vegetación (borrador 2026-11-27): germinación, crecimiento, competencia, mortalidad, dispersión, consumo de agua y biomasa incluidos; estado-ecologico, pendiente |
+| lore.md | ## 6.3. Sucesión ecológica | ecologia/vegetacion | incluido | vegetación (borrador 2026-11-27): la sucesión emerge de las condiciones por especie, sin etapas como entidades (D38) |
+| lore.md | ## 6.4. Relaciones ecológicas | ecologia/fauna, ecologia/vegetacion | pendiente | vegetación (borrador 2026-11-27): competencia por luz y agua, preparación del sitio y relación con suelo y agua, incluidas; polinización y fauna, pendientes para fauna |
 | lore.md | ## 6.5. Intervención humana | ecologia/reforestacion | pendiente | M-3: «introducir microorganismos» solo como prácticas sin biotecnología (compost, estiércol, inóculo de suelo sano); nada de cultivos de laboratorio (D6) |
 | lore.md | # 7. Desarrollo tecnológico | contexto | contexto | |
 | lore.md | ## 7.1. Filosofía | progresion/investigacion | pendiente | |
@@ -470,7 +470,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | lore.md | # 12. Principios de diseño para los agentes de desarrollo | contexto | contexto | |
 | lore.md | ## 12.1. Reglas generales | contexto | contexto | pilares.md |
 | lore.md | ## 12.2. Sistemas prioritarios | contexto | contexto | orden para /map-systems |
-| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico, ecologia/vegetacion, ecologia/fauna, ecologia/reforestacion, agua/hidrologia, mundo/suelo, mundo/clima | pendiente | C-8: se aplican a toda la simulación ambiental (lore 12.2, prioridad 1); hidrología: cumplidos; el resto, pendiente; clima: cumplido (2026-11-26) |
+| lore.md | ## 12.3. Criterios de aceptación del diseño ecológico | ecologia/estado-ecologico, ecologia/vegetacion, ecologia/fauna, ecologia/reforestacion, agua/hidrologia, mundo/suelo, mundo/clima | pendiente | C-8: se aplican a toda la simulación ambiental (lore 12.2, prioridad 1); hidrología: cumplidos; clima: cumplido (2026-11-26); suelo y vegetación: pendiente, se comprueban con el soak al implementar (CA-11 de suelo; calibración de la pregunta 20 de vegetación); el resto, pendiente |
 | lore.md | ## 12.4. Restricciones narrativas | contexto | contexto | |
 | lore.md | # 13. Resumen canónico | contexto | contexto | |
 | lore.md | # 14. Declaración final de diseño | contexto | contexto | |
@@ -481,6 +481,6 @@ Determinismo y semilla; rejilla del terreno compartida (R-01, R-04, R-06); rende
 
 ## Preguntas abiertas
 
-- C14: ¿los biomas emergen de la simulación o se asignan en la generación? Se decide en `mundo/generacion-del-mapa` y `ecologia/vegetacion`.
+- C14: cerrada por D38 (los biomas no son entidades; emergen de las condiciones de cada sitio). Aplicada en `mundo/generacion-del-mapa` y, desde el 2026-11-27, en `ecologia/vegetacion` (borrador).
 - C13 y C15: fórmulas de eficiencia y cifras de carencias distintas entre borradores. Se unifican en `colonos/trabajo` y `colonos/nutricion`.
 - D36: ¿quién elige el lugar del árbol del difunto (el jugador, la familia, una regla)? Se decide en `colonos/ciclo-de-vida`.
