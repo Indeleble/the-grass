@@ -110,7 +110,7 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
    - **Variantes sin fijar.** Una reserva que fija solo algunos valores discretos (tierra de limo, con suelo o sin él) cuenta con todas las variantes que coinciden en esos valores (F3). Qué variantes toma, como de qué almacenamiento, lo decide el consumidor (segunda revisión, 2026-11-26).
 9. **Dónde nace lo nuevo y montones sueltos** (elección del usuario, 2026-11-26).
    - Lo que entra o se deja nace en su sitio o en tránsito, nunca en un almacenamiento lejano sin que nada lo lleve (hay cuatro maneras):
-     - en el almacenamiento del propio sitio, si su dueño lo declara: el acopio de la obra que lo produce (terraformación, reglas 4 y 5) o el almacén de su edificio o zona;
+     - en el almacenamiento del propio sitio, si su dueño lo declara: el acopio de la obra que lo produce (terraformación, reglas 4 y 5) o el almacén de su edificio o zona (la zona urbana del trabajador que produce; una zona de explotación no tiene almacén; decisión del usuario, 2026-11-27, modelo de trabajo);
      - en tránsito directo a su consumidor (la tierra de un corte que va a los rellenos de su encargo: terraformación, regla 4);
      - en tránsito hacia el almacenamiento que declare su dueño (cuarta manera, abajo);
      - si no, como **montón suelto** en la celda donde se produce. Por ejemplo, la leña de una planta talada, o un residuo que nadie recoge (D33).
