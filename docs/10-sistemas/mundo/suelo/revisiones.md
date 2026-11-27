@@ -91,3 +91,15 @@ Veredicto: **APPROVED** (el `estado:` no cambia; lo decide el usuario). Revisió
 **Hallazgos que exigen elegir (en el informe de la sesión):** `dosis_ref` de la ceniza sin fijar (único recurso de enmienda del MVP); reparto del aporte de F3 cuando la capa activa tiene suelo solo en parte; rango de `aporte` incoherente con el de `aporte_kg_dia`.
 
 **Observaciones menores, sin acción:** CA-04a y CA-07c usan `factor_calendario` 1, fuera del rango real (1,01–9,13); vale como test unitario. Los valores de especie, factores de apilado y parámetros de suelo son provisionales y marcados como tales: no bloquean (calibración por soak).
+
+## Decisiones del usuario aplicadas — 2026-11-27 (tras la primera revisión)
+Sesión: aplicar-rev1 (rama `sesion/aplicar-rev1`) · Estado de la especificación: borrador (sin cambio).
+Resumen: el usuario eligió la opción recomendada en las tres decisiones de la revisión de suelo y en las que la revisión de vegetación (decisiones 2a y 4a) trasladó a suelo. Entran como preguntas 14 a 19 de «Preguntas abiertas».
+- **14 (suelo, decisión 2):** el aporte se convierte con la masa de los estratos con suelo de la capa activa (`e_suelo`), de modo que los kg se conservan. F3 y CA-04i.
+- **15 (vegetación, decisión 4a):** el contrato S2 publica **kg por celda y paso, el total**; suelo no lo multiplica por días. F3, regla 7, regla 15, tablas de interacción y CA-04n.
+- **16 (vegetación, decisión 2a):** `k_mineralizacion` 0,0004 → 0,00005 (rango 0–0,0005) y `factor_aporte_fijadora` con rango 1–10 y valor 3 (en vegetación); contrato S2b y criterio conjunto de soak CA-11d. Ejemplos de F3 recalculados (neto +0,001175; pérdida desnuda 0,0001; equilibrios 3,1 % con cob 1 y 2,3 % con cob 0,5; 40 años: 1,55 %). CA-04a, CA-04b y CA-04g recalculados.
+- **18 (suelo, decisión 1):** `dosis_ref` de la `ceniza` = 0,25 por m² provisional. CA-06g.
+- **19 (suelo, decisión 3):** el rango de `aporte_paso` (%) queda como derivado (−0,01–0,05 % por paso) y el de kg baja a −2–10 por celda y paso.
+- **[PREGUNTA 17] nueva:** con el aporte realista el erial tarda décadas en ser fértil con vegetación sola; el objetivo de la pregunta 11 (unos 10 años) solo se alcanza con enmiendas. Tres opciones en la especificación; no se elige.
+Pruebas: CA-04a, CA-04b, CA-04g, CA-04i y CA-04k ajustados; nuevos CA-04n, CA-06g y CA-11d; cabecera de pruebas.md al día.
+Propagaciones para la principal (no tocadas): ninguna a documentos aprobados. Vegetación (borrador) comparte el contrato y se actualiza en esta misma sesión. Memoria: anotar la pregunta 17 abierta.
