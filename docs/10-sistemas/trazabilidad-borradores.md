@@ -383,23 +383,23 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ### Depósitos de arcilla | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como sustrato de los meandros (regla 5) |
 | world-generation.md | ### Depósitos metálicos | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | D21; generación: aplazado, fuera del MVP (regla 11) |
 | world-generation.md | ### Ruinas del mundo antiguo | progresion/ruinas, mundo/generacion-del-mapa | pendiente | D20; generación: aplazado, fuera del MVP (regla 11) |
-| zone-system.md | # Sistema de Zonas, Subzonas y Flujos de Producción | produccion/zonas | pendiente | |
-| zone-system.md | ## Concepto Central | produccion/zonas | pendiente | |
-| zone-system.md | ## Jerarquía: Zona → Subzona / Edificio | produccion/zonas, construccion/edificios | pendiente | |
-| zone-system.md | ### Zona | produccion/zonas | pendiente | |
-| zone-system.md | ### Subzona | produccion/zonas | pendiente | |
-| zone-system.md | ### Edificio | construccion/edificios, produccion/zonas | pendiente | |
-| zone-system.md | ## Capacidad de Trabajadores | produccion/zonas, construccion/edificios | pendiente | |
-| zone-system.md | ### Fórmula base | produccion/zonas | pendiente | |
-| zone-system.md | ## Cómo Abre el Jugador el Editor de Zona | produccion/zonas, interfaz/herramientas-de-trazado | pendiente | M-2 |
-| zone-system.md | ## Funcionalidad Emergente | produccion/zonas | pendiente | |
-| zone-system.md | ### Ejemplo completo: Zona maderera | produccion/zonas | pendiente | |
+| zone-system.md | # Sistema de Zonas, Subzonas y Flujos de Producción | produccion/zonas | incluido | zonas (borrador 2026-11-27): contenedor e índice; la función sale del contenido |
+| zone-system.md | ## Concepto Central | produccion/zonas | incluido | zonas (borrador 2026-11-27) |
+| zone-system.md | ## Jerarquía: Zona → Subzona / Edificio | produccion/zonas, construccion/edificios | pendiente | zonas: incluido (borrador 2026-11-27); el edificio en sí, para edificios |
+| zone-system.md | ### Zona | produccion/zonas | incluido | zonas (borrador 2026-11-27) |
+| zone-system.md | ### Subzona | produccion/zonas | incluido | zonas (borrador 2026-11-27) |
+| zone-system.md | ### Edificio | construccion/edificios, produccion/zonas | pendiente | zonas: su papel dentro de la zona, incluido (borrador 2026-11-27); el resto, para edificios |
+| zone-system.md | ## Capacidad de Trabajadores | produccion/zonas, construccion/edificios | pendiente | zonas: F1 = floor(m²/4), solo edificios terminados (borrador 2026-11-27); el resto, para edificios |
+| zone-system.md | ### Fórmula base | produccion/zonas | incluido | zonas (borrador 2026-11-27): F1 |
+| zone-system.md | ## Cómo Abre el Jugador el Editor de Zona | produccion/zonas, interfaz/herramientas-de-trazado | pendiente | M-2; zonas: requisitos de interfaz incluidos (borrador 2026-11-27); la extensión de trazado, pendiente |
+| zone-system.md | ## Funcionalidad Emergente | produccion/zonas | incluido | zonas (borrador 2026-11-27): suma de capacidades y procesos operativos; sin sugerencias de qué añadir (sin predicciones) |
+| zone-system.md | ### Ejemplo completo: Zona maderera | produccion/zonas | incluido | zonas (borrador 2026-11-27) |
 | zone-system.md | ## Flujos de Producción y Subproductos | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Principio | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Subproductos y su valor | produccion/procesos-y-subproductos, produccion/recursos-y-materiales | pendiente | C-6; residuos no recogidos se acumulan in situ (D33); recursos-y-materiales: incluido (inventario sin definir; los definirá el subsistema que lo produzca, 2026-11-26); montón suelto de residuos (regla 9) |
 | zone-system.md | ### Captura de subproductos | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Ejemplo de red: del serrín al compost | produccion/procesos-y-subproductos, mundo/suelo | pendiente | suelo: la aplicación del compost al campo, incluida (regla 8; borrador 2026-11-27); el resto de la red, para procesos |
-| zone-system.md | ## Escala Física de las Subzonas | produccion/zonas | pendiente | |
+| zone-system.md | ## Escala Física de las Subzonas | produccion/zonas | incluido | zonas (borrador 2026-11-27); superficie mínima de pila_exterior, pregunta 9 |
 | zone-system.md | ## Capacidad y Eficiencia | produccion/zonas, colonos/trabajo | pendiente | C13 |
 | zone-system.md | ## Flujos de Producción a Diseñar | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Madera | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | |

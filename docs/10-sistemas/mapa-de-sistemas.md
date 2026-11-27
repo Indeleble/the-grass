@@ -44,12 +44,12 @@ Estado de la especificación leído de las cabeceras.
 | 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación (borradores, contrato entre especificaciones; ciclos 2 y 3); ciclo de luz (débil, su vista) |
 | 6 | mundo/suelo | Núcleo | MVP | aprobado (2026-11-27) | generación y terraformación (columna de estratos, capa fértil); hidrología (humedad del suelo, fase 3); vegetación (aporte y cobertura del día anterior; contrato entre borradores, ciclo 3); tiempo; recursos (débil: etiqueta `enmienda`, atributos `mo_pct` y `ph`); procesos (débil). Sin lectura de clima en el MVP. Lo leen hidrología (propiedades hidráulicas), vegetación, cultivos, ganadería, riego, estado ecológico y capas de información |
 | 7 | ecologia/vegetacion | Núcleo | MVP | aprobado (2026-11-27) | hidrología, clima, tiempo, generación (fuertes); suelo (salud como fertilidad; contrato entre borradores); terraformación, recursos, cultivos, caminos y edificios (débiles). Publica cobertura, consumo de agua y aporte de materia orgánica que leen hidrología, clima y suelo |
-| 8 | produccion/zonas | Núcleo | MVP | sin especificación | generación, recursos |
+| 8 | produccion/zonas | Núcleo | MVP | borrador (2026-11-27; 9 preguntas) | generación, recursos; almacenamiento (contrato que zonas confirma); edificios, recolección, procesos, trabajo, transporte y la extensión de trazado leen sus requisitos («Requisitos que deja a otros sistemas») |
 | 9 | colonos/atributos-y-habilidades | Núcleo | MVP | aprobado (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
 | 10 | colonos/necesidades | Núcleo | MVP | sin especificación | tiempo, recursos, clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26) |
 | 11 | colonos/trabajo | Núcleo | MVP | sin especificación | zonas, atributos, necesidades |
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | sin especificación | atributos, necesidades, tiempo |
-| 13 | construccion/obras | Núcleo | MVP | sin especificación | recursos, trabajo, generación |
+| 13 | construccion/obras | Núcleo | MVP | borrador (2026-11-27; 11 preguntas) | recursos; trabajo y transporte (contratos provisionales); generación e hidrología (débiles). Ejecuta los tramos de terraformación, caminos y almacenamiento (y luego edificios y obras hidráulicas) |
 | 14 | construccion/edificios | Núcleo | MVP (rectangular) | sin especificación | obras, zonas |
 | 15 | produccion/procesos-y-subproductos | Núcleo | MVP (mínimo) | sin especificación | recursos, zonas |
 | 16 | produccion/recoleccion | Núcleo | MVP | sin especificación | generación, vegetación, zonas, trabajo |
