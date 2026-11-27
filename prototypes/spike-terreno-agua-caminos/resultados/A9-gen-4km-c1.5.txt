@@ -1,0 +1,3 @@
+# SpikeSim gen --size-km 4 --cell 1.5 --reps 3 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A9-gen-4km-c1.5.txt
+# 2026-11-27 09:09 threads=24 runtime=8.0.34 server_gc=False
+gen size=4000m cell=1.5m cells=7,112,889 median_ms=70 max_ms=74 hashZ=30D64FA085D242FA z_mb=27

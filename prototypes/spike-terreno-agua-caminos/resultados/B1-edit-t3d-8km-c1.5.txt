@@ -1,0 +1,13 @@
+# SpikeGodot mode=edit args=mode=edit system=t3d size-km=8 cell=1.5 out=C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\B1-edit-t3d-8km-c1.5.txt
+# godot=4.7.2-stable (official) adapter=NVIDIA GeForce RTX 4070 Laptop GPU driver=vulkan dotnet=10.0.15
+edit terrain cells=28.440.889 gen_ms=447 system=t3d
+t3d region_size=Size1024 spacing=1,5 regions_in_data=36 has_region_at_870_1602=True map_loc_of_pos=(0, 1)
+t3d regions=36 setup_ms=1035 version=1.1.0-stable
+edit view=t3d built_ms=1486
+edit t3d edits_per_frame=0 patch=8x8cells frame_ms_median=1.09 frame_ms_p95=1.18 frame_ms_max=1.41 apply_ms_median=0.00 apply_ms_max=0.00 dirty_chunks_per_frame=0.0 set_height_ms_per_frame=0.000 update_maps_ms_per_frame=0.000
+edit t3d edits_per_frame=1 patch=8x8cells frame_ms_median=1.05 frame_ms_p95=1.16 frame_ms_max=1.20 apply_ms_median=0.13 apply_ms_max=0.15 dirty_chunks_per_frame=1.0 set_height_ms_per_frame=0.113 update_maps_ms_per_frame=0.014
+edit t3d edits_per_frame=4 patch=8x8cells frame_ms_median=1.02 frame_ms_p95=1.07 frame_ms_max=1.08 apply_ms_median=0.42 apply_ms_max=0.47 dirty_chunks_per_frame=4.0 set_height_ms_per_frame=0.394 update_maps_ms_per_frame=0.010
+edit t3d edits_per_frame=16 patch=8x8cells frame_ms_median=2.01 frame_ms_p95=2.16 frame_ms_max=2.42 apply_ms_median=1.75 apply_ms_max=1.99 dirty_chunks_per_frame=16.0 set_height_ms_per_frame=1.713 update_maps_ms_per_frame=0.011
+edit t3d edits_per_frame=64 patch=8x8cells frame_ms_median=6.76 frame_ms_p95=7.47 frame_ms_max=7.52 apply_ms_median=6.38 apply_ms_max=7.05 dirty_chunks_per_frame=64.0 set_height_ms_per_frame=6.408 update_maps_ms_per_frame=0.013
+edit fps_monitor=271 objects_in_frame=80 verts_in_frame=226376 static_mem_mb=569
+t3d verify expected_z=40.049 data_height=40.049 collision_ray_y=NaN (NaN = no collision found)

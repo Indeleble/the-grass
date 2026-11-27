@@ -1,0 +1,14 @@
+# SpikeSim chan --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\B4-chan-metrics.txt
+# 2026-11-27 09:33 threads=24 runtime=8.0.34 server_gc=False
+chan width_m=0.5 cell_m=1.5 columns_without_channel_pct=69.8 carved_width_mean_m=0.45 carved_width_sd_m=0.69 section_area_ratio_vs_exact=0.91
+chan width_m=0.5 cell_m=1 columns_without_channel_pct=39.9 carved_width_mean_m=0.60 carved_width_sd_m=0.49 section_area_ratio_vs_exact=1.28
+chan width_m=0.5 cell_m=0.5 columns_without_channel_pct=0.0 carved_width_mean_m=0.55 carved_width_sd_m=0.15 section_area_ratio_vs_exact=1.03
+chan width_m=1 cell_m=1.5 columns_without_channel_pct=20.0 carved_width_mean_m=1.20 carved_width_sd_m=0.60 section_area_ratio_vs_exact=1.17
+chan width_m=1 cell_m=1 columns_without_channel_pct=0.0 carved_width_mean_m=1.07 carved_width_sd_m=0.25 section_area_ratio_vs_exact=1.02
+chan width_m=1 cell_m=0.5 columns_without_channel_pct=0.0 carved_width_mean_m=1.05 carved_width_sd_m=0.22 section_area_ratio_vs_exact=0.99
+chan width_m=2 cell_m=1.5 columns_without_channel_pct=0.0 carved_width_mean_m=1.95 carved_width_sd_m=0.69 section_area_ratio_vs_exact=1.00
+chan width_m=2 cell_m=1 columns_without_channel_pct=0.0 carved_width_mean_m=2.07 carved_width_sd_m=0.51 section_area_ratio_vs_exact=0.98
+chan width_m=2 cell_m=0.5 columns_without_channel_pct=0.0 carved_width_mean_m=2.05 carved_width_sd_m=0.28 section_area_ratio_vs_exact=1.00
+chan width_m=3 cell_m=1.5 columns_without_channel_pct=0.0 carved_width_mean_m=3.00 carved_width_sd_m=0.48 section_area_ratio_vs_exact=0.98
+chan width_m=3 cell_m=1 columns_without_channel_pct=0.0 carved_width_mean_m=3.20 carved_width_sd_m=0.54 section_area_ratio_vs_exact=1.01
+chan width_m=3 cell_m=0.5 columns_without_channel_pct=0.0 carved_width_mean_m=3.10 carved_width_sd_m=0.31 section_area_ratio_vs_exact=1.00

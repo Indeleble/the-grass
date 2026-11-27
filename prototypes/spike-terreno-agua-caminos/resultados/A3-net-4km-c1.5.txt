@@ -1,0 +1,9 @@
+# SpikeSim net --size-km 4 --cell 1.5 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A3-net-4km-c1.5.txt
+# 2026-11-27 09:44 threads=24 runtime=8.0.34 server_gc=False
+net1d sections=533 stride=5 steps=267 ms_total=23.66 ms_per_60s_step=0.0886 volume_closure_err=3.8e-5
+net2d cells=7,112,889 spin_ms=10114 step_ms_total=40051 ms_per_60s_world=150.2
+fidelity qOut_before: 2D=0.0000 1D=0.1825   qOut_end: 2D=0.2035 1D=1.8250  (inflow 0.1825 -> 1.8250)
+fidelity arrival_10pct delay_2D_s=11600 delay_1D_s=9800 diff_s=-1800
+fidelity arrival_50pct delay_2D_s=11660 delay_1D_s=10040 diff_s=-1620
+fidelity arrival_90pct delay_2D_s=12620 delay_1D_s=10220 diff_s=-2400
+fidelity rms_normalised_hydrograph=0.311

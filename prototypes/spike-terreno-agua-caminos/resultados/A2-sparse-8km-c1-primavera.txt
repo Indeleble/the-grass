@@ -1,0 +1,6 @@
+# SpikeSim water --size-km 8 --cell 1 --scenario primavera --warm-s 3000 --substeps 200 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A2-sparse-8km-c1-primavera.txt
+# 2026-11-27 09:30 threads=24 runtime=8.0.34 server_gc=False
+water scenario=primavera Q=1.825m3/s size=8000 cell=1 cells=64,000,000 dense=False threads=24
+warm world_s=3000 substeps=11,241 wall_s=7.255 active_tiles=98/62500
+state wet_cells=37,365 wet_frac=0.0006
+result fixed_substeps=200 dt=0.265 ms_per_substep=0.925 substeps_per_paso=226.2 ms_per_paso_derived=209 processed_frac=0.0029

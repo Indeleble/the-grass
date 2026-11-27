@@ -1,0 +1,15 @@
+# SpikeSim mass --size-km 4 --cell 1.5 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A6-A7-mass-4km-c1.5.txt
+# 2026-11-27 09:43 threads=24 runtime=8.0.34 server_gc=False
+  t=1203 outflow_m3s=0.0000 volume_m3=3640
+  t=2410 outflow_m3s=0.0000 volume_m3=7291
+  t=3616 outflow_m3s=0.0000 volume_m3=10940
+  t=4823 outflow_m3s=0.0000 volume_m3=14589
+  t=6026 outflow_m3s=0.0000 volume_m3=18150
+  t=7230 outflow_m3s=0.0000 volume_m3=18150
+  t=8434 outflow_m3s=0.0000 volume_m3=18150
+  t=9637 outflow_m3s=0.0000 volume_m3=20077
+  t=10841 outflow_m3s=0.0000 volume_m3=23720
+  t=12046 outflow_m3s=0.0000 volume_m3=27363
+  t=13249 outflow_m3s=0.0000 volume_m3=31004
+mass A6 volume=33274.748 ledger=33274.748 rel_err=1.4e-8 negative_cells=0 minDepth=0.0e+0
+stability A7 sign_changes_after_reopen=0 max_rate_step_m3s=0.0e+0

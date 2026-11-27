@@ -1,0 +1,9 @@
+# SpikeSim det --size-km 4 --cell 1.5 --world-s 3000 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A8-det-4km-c1.5.txt
+# 2026-11-27 09:33 threads=24 runtime=8.0.34 server_gc=False
+det run=1h-a hashZ=30D64FA085D242FA hashWater=FD973A123116B6DA volume=9075.222
+det run=1h-b hashZ=30D64FA085D242FA hashWater=FD973A123116B6DA volume=9075.222
+det run=Nh-a hashZ=30D64FA085D242FA hashWater=FD973A123116B6DA volume=9075.222
+det run=Nh-b hashZ=30D64FA085D242FA hashWater=FD973A123116B6DA volume=9075.222
+det run=Nh-dense hashZ=30D64FA085D242FA hashWater=2259F5F9C33E3C1F volume=9075.222
+det run=1h-dense hashZ=30D64FA085D242FA hashWater=2259F5F9C33E3C1F volume=9075.222
+det result: same-config-repeat+threads(sparse)=True dense 1h==Nh=True sparse==dense=False

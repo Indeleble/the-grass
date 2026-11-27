@@ -1,0 +1,10 @@
+# SpikeGodot mode=gpu args=mode=gpu size-km=4 cell=0.5 steps=300 out=C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A5-gpu-4km-c0.5.txt
+# godot=4.7.2-stable (official) adapter=NVIDIA GeForce RTX 4070 Laptop GPU driver=vulkan dotnet=10.0.15
+gpu setup cells=64.000.000 steps=300 dt=0,4 q=1,825
+gpu adapter=NVIDIA GeForce RTX 4070 Laptop GPU inlet_rows=[4035,4046) outlet_rows=[3649,3656)
+gpu result steps=300 gpu_ms_total=6564.9 gpu_ms_per_substep=21.8829 cpu_dense_ms_total=56922.9 cpu_dense_ms_per_substep=189.743 speedup=8.7x
+gpu readback_full_ms=156.1 (28 MB x 244 MB)
+gpu readback_partial_64KB_ms=70.542
+gpu readback_partial_1024KB_ms=66.018
+gpu readback_partial_16384KB_ms=80.940
+gpu compare volume_cpu=219.000 volume_gpu=219.000 rel_vol_diff=9.7e-7 cpu_ledger=219.000 max_abs_depth_diff_m=2.3e-1 cells_over_0.1mm=2.473 rel_l2=1.2e-2
