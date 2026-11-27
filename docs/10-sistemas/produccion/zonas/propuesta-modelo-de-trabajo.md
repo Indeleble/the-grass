@@ -23,6 +23,17 @@ relacionados:
 
 # Propuesta: zonas urbanas, zonas de explotación y trabajadores
 
+## Decisiones del usuario (2026-11-27)
+Mandan sobre el resto del documento donde lo contradigan.
+- **Pilares:** el pilar 2 y el anti-pilar pasan a «sin microgestión **obligatoria**» (§4.7 y §4.8). La descripción del juego no se toca.
+- **Preguntas 1–19:** las recomendadas, salvo:
+  - **7.** Un genérico sin zona de explotación, o con la explotación agotada, entra en estado de **ocio**: no tiene nada que hacer, pero **no se desasigna** de su puesto. El juego **avisa** de que un edificio no tiene zona de explotación o de que se ha acabado (aviso de estado, nunca predicción; propuesta a `interfaz/avisos`).
+  - **10.** Las zonas de explotación **no se solapan nunca**.
+  - **12.** Una zona de explotación se asigna **siempre a mano**, a **edificios de trabajadores** (no a la zona urbana entera). Excepción: el botón «crear zona» del edificio de trabajadores crea una zona de explotación ya asignada a ese edificio; aun así se pueden quitar o añadir otros edificios a esa zona.
+  - **13.** Si el aforo no alcanza: por prioridad y, en empate, el proceso; pero **siempre queda como mínimo 1 genérico**.
+  - **14.** El Bosque de difuntos es un **tercer tipo de zona** (ni urbana ni de explotación).
+- **Minería:** las 25 preguntas, las recomendadas (M5: edificio de trabajadores en zona urbana de dominio minería).
+
 ## Resumen
 
 Esta propuesta formaliza el modelo de trabajo que decidió el usuario el 2026-11-27 y no lo reabre. **No edita ninguna especificación**: dice qué habría que cambiar en las aprobadas (sección 4, por `/propagate-design-change` en la sesión principal) y en los borradores (sección 5).
