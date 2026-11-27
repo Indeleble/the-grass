@@ -7,7 +7,7 @@ Humedad y salud del suelo, nutrientes, erosión y enmiendas (compost, estiércol
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-27 | 0 |
+| [Especificación](especificacion.md) | aprobado | 2026-11-27 | 0 |
 | [Pruebas](pruebas.md) | borrador | 2026-11-27 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-27 | — |
 <!-- indice:fin -->
