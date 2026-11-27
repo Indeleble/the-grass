@@ -93,3 +93,8 @@ Resumen: el usuario eligió la opción recomendada en las cuatro decisiones pend
 - 11: la preparación se pausa mientras está Con agua (regla 11, Estados y casos límite). Nuevo CA-38b.
 Propagaciones para la principal (documentos aprobados, no tocados): las tres de `produccion/recursos-y-materiales` anotadas en la primera revisión (regla 8, regla 9 y el párrafo «Propuesta a terraformación»). La cuenta de criterios propios pasa de 38 a 40 (CA-38b y CA-39). Nada más en índices.
 Huellas: no se calcularon.
+
+## Aprobación del usuario — 2026-11-27 (tras la primera revisión)
+- La revisión ligera dio APPROVED y sus cuatro decisiones están aplicadas. El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en las demás aprobadas.
+- Siguen provisionales: el contrato con `produccion/zonas` y la frontera con `logistica/transporte`, que confirmarán sus especificaciones; los factores de apilado y la altura de pila (estimaciones sin fuente); el residuo vegetal guardado sigue sin sumidero en el MVP. La ficha y la edición de límites y prioridad son del ux-designer.
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

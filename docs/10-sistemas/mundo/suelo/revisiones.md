@@ -120,3 +120,8 @@ Veredicto: **APPROVED** (el `estado:` no cambia; lo decide el usuario). Comproba
 **Para la principal (propuesta; no es de suelo):** en `ecologia/vegetacion/especificacion.md`, la decisión 6b (línea 699) todavía dice «kg por celda y día natural»; la sustituye la 25 (kg por celda y paso, el total). Conviene añadir en esa línea «sustituida por la 25». No afecta a la lógica ni a las fórmulas.
 
 **Observaciones menores, sin acción:** el rango de `aporte_kg_paso` admite negativos (cultivos y ganado) aunque vegetación solo publica ≥ 0; es coherente, porque lo negativo llegará de cultivos. Los valores provisionales (fichas de enmienda, `dosis_ref` de la ceniza, densidad, `k_*`) se calibran con el soak y no bloquean.
+
+## Aprobación del usuario — 2026-11-27 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos ni preguntas abiertas). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en las demás aprobadas.
+- Queda para el soak: la calibración de los valores provisionales, junto con vegetación (CA-11d ↔ CA-60). Sin erosión en el MVP: el ejemplo del pilar 1 «talar la ladera sube la erosión» sigue siendo deseable más adelante.
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.

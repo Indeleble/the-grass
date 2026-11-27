@@ -1,7 +1,7 @@
 ---
 titulo: Almacenamiento
 sistema: logistica/almacenamiento
-estado: borrador
+estado: aprobado
 fecha: 2026-11-27
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/mapa-de-sistemas.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, ./pruebas.md, ./revisiones.md]
 ---

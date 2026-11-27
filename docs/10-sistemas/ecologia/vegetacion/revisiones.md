@@ -132,3 +132,8 @@ Huellas (git hash-object):
 - docs/10-sistemas/ecologia/vegetacion/pruebas.md: 0520667deb2f57878d6cf5a91e1ea483497aae04
 - docs/10-sistemas/mundo/suelo/especificacion.md: f71d4d731091d63866e751372c12bcad84cab814
 
+## Aprobación del usuario — 2026-11-27 (tras la comprobación ligera)
+- La comprobación ligera dio APPROVED (sin bloqueos ni preguntas abiertas). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en las demás aprobadas.
+- Quedan para antes del ADR o el soak las recomendaciones menores de la primera revisión que no eran decisiones (`dias_anio_natural`, recorte único de σ, foto de S al inicio del paso, sorteos de dispersión, H_ef inicial al plantar, `d_agua` = 0, tabla de leña sostenible, huecos de pruebas.md), la calibración conjunta con suelo y la lectura de una caducifolia en invierno frente a una planta muerta (art-director). ADRs de representación, copa, rendimiento y render (R-02).
+- Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
