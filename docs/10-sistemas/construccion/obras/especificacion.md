@@ -59,7 +59,7 @@ El jugador traza una zanja y confirma. No elige quién cava ni cuándo: ve a los
    - Cada tramo declara a obras:
      - un identificador estable y su dueño, y el encargo, lote o grupo al que pertenece;
      - su **tipo** (de `data/`: ver regla 6);
-     - una secuencia de **unidades de trabajo**, cada una con sus **horas** y, opcionalmente, un efecto al completarse (por ejemplo, una por cada planta que hay que retirar y la última con el cambio principal). Las horas son horas de colono de referencia (regla 4);
+     - una secuencia de **unidades de trabajo**, cada una con sus **horas** y, opcionalmente, un efecto al completarse (por ejemplo, una por cada planta que hay que retirar y la última con el cambio principal). Como mucho una unidad consume material, la del cambio principal (F2 y F3). Las horas son horas de colono de referencia (regla 4);
      - su **área de trabajo** en m² (para las plazas, regla 3) y sus **celdas de trabajo** (donde hay que estar y donde se mide el agua);
      - sus **dependencias**: los tramos que deben estar terminados antes (el orden mínimo del dueño, por ejemplo `mundo/terraformacion`, regla 3) y las condiciones de espera que el dueño ya lleva (esperando tierra o material);
      - el **material** reservado y de dónde sale;
@@ -96,8 +96,8 @@ El jugador traza una zanja y confirma. No elige quién cava ni cuándo: ve a los
 6. **Tipos de tramo y quién trabaja** (tabla de Parámetros: decisión del usuario, 2026-11-27). Cada tipo se declara en `data/` con su categoría de trabajo, su atributo principal y su secundario, para `colonos/atributos-y-habilidades` y `colonos/trabajo`. Los valores iniciales son una propuesta (tabla de Parámetros). Mientras `colonos/trabajo` no se especifique, obras los declara; después, el contrato lo ajusta trabajo, que es el dueño de los puestos.
 
 7. **Espera bajo el agua** (`mundo/terraformacion`, regla 14; `logistica/caminos`, reglas 6 y 9; criterio del usuario, 2026-11-25: el juego valida la física, no el estado del agua).
-   - Obras es quien **detiene el trabajo**. El dueño dice qué celdas cuentan (las celdas con corte pendiente, la superficie de un camino, los dos extremos de una pasarela) y obras mide la lámina de cada una en cada paso con el criterio compartido: un tramo pasa a Bajo agua cuando alguna celda de trabajo llega a `profundidad_visible_min_m` + `histeresis_bajo_agua_m` y sale cuando todas bajan de `profundidad_visible_min_m`, estrictamente (`agua/hidrologia`, regla 6). Esos parámetros son de terraformación e hidrología: obras los lee.
-   - Qué tipos esperan bajo el agua lo fija el dueño: los cortes sí; los rellenos, los muros y la elevación no (se levanta un dique dentro del agua); la superficie de un camino y los extremos de una pasarela, sí; el desmantelamiento de una pasarela, por sus extremos. Se puede **cancelar** un desmantelamiento de pasarela: no se ha deshecho nada, así que la pasarela sigue como construida o cortada según el agua y el trabajo hecho se pierde; sus celdas de trabajo son sus dos extremos, como al construirla (decisión del usuario, 2026-11-27; la regla 11 de `logistica/caminos` la cierra la principal en modo admin).
+   - Obras es quien **detiene el trabajo**. El dueño dice qué celdas cuentan (las celdas con corte pendiente, la superficie de un camino, los dos extremos de una pasarela) y obras mide la lámina de cada una en cada paso con el criterio compartido (tras la apertura de un encargo, lote o grupo, sus cortes ya no cuentan: `mundo/terraformacion`, reglas 3 y 14): un tramo pasa a Bajo agua cuando alguna celda de trabajo llega a `profundidad_visible_min_m` + `histeresis_bajo_agua_m` y sale cuando todas bajan de `profundidad_visible_min_m`, estrictamente (`agua/hidrologia`, regla 6). Esos parámetros son de terraformación e hidrología: obras los lee.
+   - Qué tipos esperan bajo el agua lo fija el dueño: los cortes sí; los rellenos, los muros y la elevación no (se levanta un dique dentro del agua); la superficie de un camino y los extremos de una pasarela, sí; el desmantelamiento de una pasarela, por sus extremos; el vaciado de un acopio o de un almacenamiento con agua y el traslado de un montón con agua encima, sí (`mundo/terraformacion`, reglas 5 y 13; `logistica/almacenamiento`, regla 14); la preparación de un almacenamiento se pausa mientras está Con agua (`logistica/almacenamiento`, regla 11). Se puede **cancelar** un desmantelamiento de pasarela: no se ha deshecho nada, así que la pasarela sigue como construida o cortada según el agua y el trabajo hecho se pierde; sus celdas de trabajo son sus dos extremos, como al construirla (decisión del usuario, 2026-11-27; `logistica/caminos`, regla 11).
    - **Es una consecuencia, no una validación.** El agua nunca hace un encargo no construible ni lo cancela, y obras no la mira al confirmar (herramientas, regla 4). **No hay vados** (`logistica/caminos`, regla 9; decisión del usuario, 2026-11-26): un camino que cruza el agua es una obra normal que espera bajo agua mientras la haya, y un tramo cortado por el agua es un tramo parado, no un estado de error.
    - Los colonos de un tramo Bajo agua se liberan en el paso siguiente (trabajo los reasigna), el avance se conserva y el tramo vuelve a ser ejecutable al salir de ese estado. Nada se predice: no hay aviso de «el agua va a subir» ni margen.
    - El agua no es una entidad (principio transversal): obras solo lee la lámina de cada celda y no nombra masas de agua.
@@ -106,7 +106,7 @@ El jugador traza una zanja y confirma. No elige quién cava ni cuándo: ve a los
    - **Empezado** (lo decide obras; herramientas, regla 6, y terraformación y caminos, estados). Un encargo ha empezado cuando alguno de sus tramos ha producido un efecto irreversible: una planta retirada, un tramo de traslado o vaciado con carga ya movida, material consumido, tierra movida o un tramo terminado. **Un colono asignado, en camino o trabajando sin haber completado una unidad no cuenta**, ni tampoco material llegado, porque todo eso se puede devolver. Mientras no ha empezado, cancelar no deja nada.
    - **Terminar.** Un tramo termina en el paso en que su avance alcanza todas sus horas (F2). En la fase 1 del paso siguiente, obras entrega al dueño la orden de aplicar su efecto, y el dueño lo aplica según sus cadencias (`mundo/terraformacion`, Cadencias: el cambio de altura entra como comando en la fase 1 y el agua de la fase 2 de ese paso ya lo ve). Los colonos del tramo se liberan al terminar y trabajo los reasigna. Las unidades intermedias que traen un efecto (una planta retirada) se aplican igual, cada una en la fase 1 del paso siguiente al que se completó.
    - **Cancelar** es una orden del dueño, que sabe qué hacer con lo hecho. Obras la ejecuta así: los tramos sin terminar pasan a Cancelado; sus colonos se liberan; el avance del tramo que estaba en ejecución se pierde (el efecto final nunca se había aplicado, así que no cambia nada); lo reservado y lo llegado vuelve o va donde dice el dueño (`mundo/terraformacion`, regla 12). Los tramos de cierre y de escalón abierto son del dueño y, una vez creados, se ejecutan con esta misma lógica. **Lo terminado no se deshace**: para volver atrás hay otro encargo, con su coste.
-   - **Encargo Bloqueado** (`mundo/terraformacion`, estados). Sus tramos sin terminar se pausan: salen de los puestos publicados, sus colonos se liberan y no avanzan; el trabajo hecho y el material llegado se conservan. Al volver al estado anterior, el dueño recalcula el tramo con el terreno actual y obras reanuda.
+   - **Encargo Bloqueado** (`mundo/terraformacion`, estados, «Tramos de un encargo Bloqueado»). Sus tramos sin terminar se pausan en el estado en que estaban: salen de los puestos publicados, sus colonos se liberan y no avanzan; el trabajo hecho y el material llegado se conservan. Un tramo en pausa sigue pasando a Bajo agua y saliendo de él, sin avanzar. Al volver al estado anterior, el dueño recalcula el tramo con el terreno actual y obras reanuda.
 
 9. **Prioridad de obra** (decisión del usuario, 2026-11-27: orden de confirmación más prioridad de tres niveles). Cada encargo, lote o grupo de camino lleva una prioridad de tres niveles (baja, normal, alta), normal por defecto, que el jugador cambia desde su ficha. Es una política, no una orden sobre colonos (pilar 2): cambia el orden de la regla 2 en el paso siguiente. No cancela ni deshace el trabajo en curso: los colonos que ya trabajan en un tramo se reasignan según las plazas que publique obras. La prioridad de los encargos de un mod es normal.
 
@@ -119,7 +119,7 @@ El jugador traza una zanja y confirma. No elige quién cava ni cuándo: ve a los
 11. **Qué no hace obras.** No crea ni destruye recursos, no cambia el terreno ni el estado de un camino o de un almacenamiento, no mueve material por su cuenta ni decide la habilidad de un colono. Todo cambio le llega a otro sistema como una orden de obras que ese sistema valida y aplica (`CLAUDE.md`: un mod no modifica el estado directamente, envía comandos).
 
 12. **Preparar un almacenamiento y despejar un acopio** (`logistica/almacenamiento`, reglas 8 y 14; `mundo/terraformacion`, regla 5; decisión del usuario, 2026-11-27, pregunta 6).
-    - Delimitar un almacenamiento encarga una **obra de preparación**: un tramo de `horas_preparar_almacenamiento_por_m2` por metro cuadrado, **sin material**, con el área de las celdas como área de trabajo. Mientras dura, el almacenamiento está En preparación y no recibe nada; al terminar, su dueño absorbe los montones de sus celdas. Obras no cambia esos valores: los pone almacenamiento.
+    - Delimitar un almacenamiento, o ampliarlo (sus celdas nuevas: `logistica/almacenamiento`, regla 12), encarga una **obra de preparación**: un tramo de `horas_preparar_almacenamiento_por_m2` por metro cuadrado, **sin material**, con el área de las celdas como área de trabajo. Mientras dura, el almacenamiento está En preparación y no recibe nada; al terminar, su dueño absorbe los montones de sus celdas. Obras no cambia esos valores: los pone almacenamiento.
     - Colocar un acopio a mano es una pequeña obra de `horas_preparar_acopio` (terraformación, regla 5); el automático suma sus horas al tramo que lo crea. Se tratan igual.
     - **Obra que pisa un almacenamiento o un acopio.** El dueño crea antes un tramo de **vaciado** (regla 5, traslado) y los tramos que tocan esas celdas lo tienen como dependencia, para que obras no los ejecute antes. Con agua en el almacenamiento, el tramo de vaciado está Bajo agua (terraformación, reglas 5 y 14) y solo esperan los que dependen de él.
 
@@ -142,9 +142,9 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 | En ejecución | Pendiente | Se queda sin colonos asignados (de noche, un colono que enferma o muere, trabajo los reasigna a otro puesto o el tramo deja de ser el primero en el orden). Conserva el avance |
 | En ejecución | Terminado | El avance alcanza todas sus horas (F2): el efecto se aplica en la fase 1 del paso siguiente (regla 8) |
 | Cualquiera menos Terminado | Cancelado | El dueño cancela su encargo (regla 8) |
-| Pendiente o En ejecución | En pausa | Su encargo está Bloqueado: sin colonos, avance y material conservados (regla 8). Vuelve al estado que tenía al desbloquearse |
+| Cualquiera menos Terminado y Cancelado | (en pausa) | Su encargo está Bloqueado: el tramo se queda en su estado, sin colonos, con avance y material conservados (regla 8); sigue entrando y saliendo de Bajo agua. Al desbloquearse sigue en el estado en que esté |
 
-«En pausa» es el estado visible de un tramo cuyo encargo está Bloqueado; el estado Bloqueado es del encargo, de su dueño. «Sin colonos» no es un estado: es la ficha del tramo Pendiente que no tiene ninguna plaza ocupada, y se ve (requisitos visuales).
+«En pausa» no es un estado del tramo: es lo que se ve de un tramo cuyo encargo está Bloqueado, que se queda en el estado en que estaba (`mundo/terraformacion`, «Tramos de un encargo Bloqueado»); el estado Bloqueado es del encargo, de su dueño. «Sin colonos» no es un estado: es la ficha del tramo Pendiente que no tiene ninguna plaza ocupada, y se ve (requisitos visuales).
 
 **Encargo** (el de cada dueño; obras solo lee y decide «Empezado»): Confirmado sin empezar → Empezado cuando se cumple la regla 8; los demás pasos son del dueño.
 
@@ -175,6 +175,7 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 | logistica/transporte (contrato provisional) | Llegada de material; fin de traslados y vaciados | Pedidos de entrega; encargos de traslado y vaciado | Transporte: quién lleva y cuánto cuesta. Obras: cuándo y adónde |
 | agua/hidrologia | Lámina de agua por celda | — | Hidrología: el agua. Obras: lo que el agua hace al trabajo |
 | partida/tiempo | Fases del paso, reloj del día, orden total de comandos | Procesos por paso en la fase 2 | Tiempo |
+| produccion/zonas (borrador) | Obras de preparación que declare un tipo de subzona al delimitarse (como almacenamiento); obras de edificios, a través de `construccion/edificios` | Las celdas de las obras en curso | Zonas: dónde. Obras: ejecución |
 | interfaz/herramientas-de-trazado | Comandos de confirmar, cancelar y prioridad | Si un plano ha empezado; progreso para la ficha | Herramientas: el dibujo. Obras: «Empezado» |
 | interfaz/avisos | — | Ningún aviso propio en el MVP (decisión del usuario, 2026-11-27); el estado de sus tramos alimenta los avisos de los dueños | Avisos |
 | interfaz/ciclo-de-luz | Contrato de noche y aspecto de las marcas (regla 10) | Sus marcas de obra, que lo cumplen | Ciclo de luz |
@@ -224,7 +225,7 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 
 1. **Ningún colono disponible:** nada avanza; no es un error. La ficha dice que no hay colonos asignados y la marca «sin colonos» se ve mientras la obra existe. Los colonos sueltos son de trabajo.
 2. **Más plazas que colonos:** se llenan por el orden de la regla 2; los tramos siguientes quedan Pendientes sin colonos.
-3. **De noche y fuera del horario de trabajo:** los colonos no están en el sitio (`partida/tiempo`, regla 6: franjas), así que no suman horas. El tramo sigue En ejecución o vuelve a Pendiente, según el cuadro de estados, sin perder avance, y no se avisa de nada.
+3. **De noche y fuera del horario de trabajo:** los colonos no están en el sitio (el horario es de `colonos/necesidades` y `colonos/trabajo`; las franjas de `partida/tiempo`, regla 6, no las lee la simulación), así que no suman horas. El tramo sigue En ejecución o vuelve a Pendiente, según el cuadro de estados, sin perder avance, y no se avisa de nada.
 4. **Un colono enferma, muere o es reasignado a mitad de un tramo:** sale del tramo; su avance se conserva y el tramo sigue con los demás.
 5. **Un tramo queda Bajo agua con colonos dentro:** se liberan al paso siguiente, el avance se conserva y el tramo vuelve a Pendiente cuando el agua baja de `profundidad_visible_min_m` (regla 7). Si el agua vuelve a subir, vuelve a esperar. Con la histéresis no parpadea.
 6. **Material llegado parcialmente y el tramo pasa a Bloqueado o se cancela:** lo llegado se conserva (Bloqueado) o va donde fija el dueño (cancelado: `mundo/terraformacion`, regla 12, acopio más cercano al punto donde esté).
@@ -249,7 +250,7 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 |---|---|---|---|---|
 | mundo/terraformacion | Fuerte | Tramos con horas, material, celdas de trabajo y orden mínimo; obras da «Empezado», el estado de cada tramo y la espera bajo el agua | Aprobada | Sí: reglas 2, 3, 12, 14 y 15, y Estados; dice que obras decide «quién y cuándo» |
 | logistica/caminos | Fuerte | Encargos de camino, pasarela y desmantelamiento; obras da el avance y la espera bajo el agua | Aprobada | Sí: reglas 6, 9 y 11, F5 y Estados |
-| logistica/almacenamiento | Fuerte (preparación y vaciados) | Obra de preparación por m² sin material; tramos de vaciado | Aprobada | Sí: reglas 8 y 14; la marca como «provisional» en el mapa |
+| logistica/almacenamiento | Fuerte (preparación y vaciados) | Obra de preparación por m² sin material; tramos de vaciado | Aprobada | Sí: reglas 8, 11 (preparación con agua), 12 y 14; enlaza esta especificación |
 | produccion/recursos-y-materiales | Fuerte | Reservas, consumo, recuperado | Aprobada | Sí: reglas 6, 8 y 9 |
 | colonos/trabajo | Fuerte | Puestos de obra; colonos, horas en sitio y eficiencia | **Sin especificación: contrato provisional** (regla 4) | No |
 | logistica/transporte | Fuerte para el material y los traslados | Pedidos de entrega, llegada y fin de traslado | **Sin especificación: contrato provisional** (regla 5) | No |
@@ -258,7 +259,8 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 | partida/tiempo | Débil | Fases del paso y orden de comandos | Aprobada | Sí: reglas 4, 10 y 12 |
 | mundo/generacion-del-mapa | Débil | Terreno | Aprobada | Sí |
 | interfaz/herramientas-de-trazado | Débil | Confirmar, cancelar, ficha | Aprobada | Sí: reglas 4 y 6 («lo decide construccion/obras») |
-| interfaz/avisos, interfaz/ciclo-de-luz | Débil | Marcas de obra: ver Requisitos visuales | Avisos y ciclo de luz: aprobada y borrador | Avisos: lista a `construccion/obras` como emisor futuro; ciclo de luz: reglas 9 y 10 |
+| produccion/zonas | Débil | Obras de preparación de subzonas; celdas de obras en curso | Borrador | Sí: Interacción y Dependencias (la cita aún como «sin especificación») |
+| interfaz/avisos, interfaz/ciclo-de-luz | Débil | Marcas de obra: ver Requisitos visuales | Aprobadas | Avisos: regla 6, «Emisores sin aviso propio» (obras no emite avisos en el MVP); ciclo de luz: reglas 9 y 10 |
 | construccion/edificios, agua/obras-hidraulicas | Dependen de obras | Tramos de edificio, canal, pozo o dique | Sin especificación | No: el mapa los lista |
 
 **Dependen de obras:** `construccion/edificios`, `agua/obras-hidraulicas`, `agua/riego` (a través de las anteriores), `ecologia/reforestacion` (obras de plantar, si las hay), `produccion/zonas`. Hay que avisarles al especificarse.
@@ -317,7 +319,8 @@ Parámetros que obras **lee** y no define: `tamano_tramo_m`, `horas_*`, `profund
 - `produccion/recursos-y-materiales` (aprobada): reglas 6 (entradas y salidas, recuperado), 7 a 9 (existencias, reservas y montones).
 - `colonos/atributos-y-habilidades` (aprobada): categorías, atributos principal y secundario por puesto; horas por día.
 - `interfaz/herramientas-de-trazado` (aprobada): reglas 4, 6 y 8 (confirmar, cancelar, cola y modo de validación).
-- `interfaz/avisos` y `interfaz/ciclo-de-luz`: marcas de obra y contrato de noche.
+- `interfaz/avisos` (aprobada): regla 6, «Emisores sin aviso propio». `interfaz/ciclo-de-luz` (aprobada): reglas 9 y 10, marcas de obra y contrato de noche.
+- `logistica/almacenamiento` (aprobada) y `produccion/zonas` (borrador): obras de preparación de subzonas (almacenamiento, reglas 8, 11, 12 y 14; zonas, la obra de preparación que declara cada tipo de subzona).
 - `partida/tiempo` (aprobada): reglas 4, 10 y 12.
 - `docs/10-sistemas/mapa-de-sistemas.md`, fila 13.
 
@@ -339,15 +342,14 @@ Todas resueltas por el usuario el 2026-11-27 (la recomendación).
 3. **Resuelta (usuario, 2026-11-27): prioridad entre encargos** (reglas 2 y 9). Opción (b): orden de confirmación más prioridad de tres niveles por encargo, normal por defecto.
 4. **Resuelta (usuario, 2026-11-27): material en la obra y transporte** (regla 5). El avance de una unidad con material no pasa de lo llegado; traslados y vaciados son trabajo de transporte; se confirma al especificar transporte.
 5. **Resuelta (usuario, 2026-11-27): avisos de obras.** Sin avisos propios en el MVP; «sin colonos» es estado y marca; se revisa si el playtest muestra obras olvidadas.
-6. **Resuelta (usuario, 2026-11-27): cancelar un desmantelamiento de pasarela y sus celdas de trabajo** (regla 7; la deja abierta `logistica/caminos`, regla 11). Se puede cancelar (la pasarela sigue como construida o cortada según el agua y el trabajo hecho se pierde) y las celdas de trabajo son sus dos extremos. La principal aplica el otro lado en modo admin.
+6. **Resuelta (usuario, 2026-11-27): cancelar un desmantelamiento de pasarela y sus celdas de trabajo** (regla 7; la deja abierta `logistica/caminos`, regla 11). Se puede cancelar (la pasarela sigue como construida o cortada según el agua y el trabajo hecho se pierde) y las celdas de trabajo son sus dos extremos. Aplicado en `logistica/caminos`, regla 11.
 7. **Resuelta (usuario, 2026-11-27): plazas por área física** (regla 3), `m2_por_colono_en_obra` = 4.
 8. **Resuelta (usuario, 2026-11-27): modo de validación tras existir obras** (regla 14). Se conserva como modo técnico para pruebas y SimCli, no jugable.
 9. **Resuelta (usuario, 2026-11-27): lista de obras en curso** (interfaz). Una consulta simple de los encargos activos con su estado; la define el ux-designer.
 10. **Resuelta (usuario, 2026-11-27): material llegado visible como montón de obra en el sitio** (requisitos visuales). Sí; lo concreta el art-director.
 11. **Resuelta (usuario, 2026-11-27): tramo terminado cuyo efecto se rechaza** (caso límite 8). El dueño decide; obras no reintenta; el rechazo vuelve a validar el encargo, que pasa a Bloqueado si ya no es construible.
 
-**Propuestas para documentos aprobados** (las aplica la sesión principal en modo admin; no cambian su sentido):
-- `logistica/caminos`, regla 11: cerrar su pregunta sobre el desmantelamiento con la respuesta 6.
-- `mundo/terraformacion` y `logistica/caminos`: sustituir «construccion/obras (sin especificación)» por su enlace; en Parámetros de terraformación, «se revisan con las especificaciones de obras y trabajo» pasa a «con las de obras (esta) y trabajo».
-- `logistica/almacenamiento`: sustituir «construccion/obras (provisional)» por «aprobada», y los avisos de su lista, cuando obras se apruebe.
-- `docs/10-sistemas/mapa-de-sistemas.md`, fila 13: «borrador (2026-11-27)»; dependencias: «recursos, trabajo (contrato provisional), transporte (contrato provisional), generación (débil), hidrología (débil)».
+**Propuestas para otros documentos** (las aplica la sesión principal; en los aprobados, en modo admin; no cambian su sentido). Ya aplicadas en `main`: la regla 11 de `logistica/caminos` (respuesta 6), los enlaces de terraformación, caminos y almacenamiento a esta especificación y la fila 13 del mapa. Quedan:
+- `produccion/recursos-y-materiales` (aprobada), Dependencias: `construccion/obras` dice «Sin especificación»; pasa a su enlace (borrador).
+- `interfaz/herramientas-de-trazado` (aprobada), Referencias cruzadas: «construccion/obras (sin especificación)» pasa a su enlace (borrador).
+- `produccion/zonas` (borrador), Interacción con otros sistemas: «construccion/obras (sin especificación)» pasa a su enlace.
