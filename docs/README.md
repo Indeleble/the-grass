@@ -1,16 +1,16 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-27 (última pasada: tras aprobar las especificaciones de suelo, vegetación y almacenamiento). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-27 (última pasada: tras las decisiones del usuario sobre zonas, obras y necesidades). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 40 |
+| borrador | 46 |
 | en-revision | 0 |
 | aprobado | 17 |
-| Preguntas abiertas | 38 |
+| Preguntas abiertas | 37 |
 
-Cuenta los 57 documentos con cabecera YAML (los 56 anteriores más la ficha del spike de terreno, agua y caminos, en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
+Cuenta los 63 documentos con cabecera YAML (los 57 anteriores más la especificación y las pruebas de `produccion/zonas`, `construccion/obras` y `colonos/necesidades`, en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -21,7 +21,7 @@ Cuenta los 57 documentos con cabecera YAML (los 56 anteriores más la ficha del 
 - [Borradores de entrada](00-vision/borradores/README.md) (15 `.md` y el PDF de referencias visuales); su destino está en la [trazabilidad](10-sistemas/trazabilidad-borradores.md)
 
 ## Sistemas
-[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 3 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
+[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 2 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador)
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
@@ -38,7 +38,7 @@ Cuenta los 57 documentos con cabecera YAML (los 56 anteriores más la ficha del 
 | | reforestacion | pendiente | pendiente | — | — | 0 |
 | [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones) |
 | | ciclo-de-vida | pendiente | pendiente | — | — | 1 |
-| | necesidades | pendiente | pendiente | — | — | 0 |
+| | necesidades | [borrador](10-sistemas/colonos/necesidades/especificacion.md) | [borrador](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (las 13, resueltas el 2026-11-27) |
 | | trabajo | pendiente | pendiente | — | — | 0 |
 | | salud | pendiente | pendiente | — | — | 0 |
 | | nutricion | pendiente | pendiente | — | — | 0 |
@@ -46,7 +46,7 @@ Cuenta los 57 documentos con cabecera YAML (los 56 anteriores más la ficha del 
 | | ocio | pendiente | pendiente | — | — | 0 |
 | | transporte | pendiente | pendiente | — | — | 1 (en el README) |
 | [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | [aprobado](10-sistemas/produccion/recursos-y-materiales/especificacion.md) | [borrador](10-sistemas/produccion/recursos-y-materiales/pruebas.md) | — | — | 0 |
-| | zonas | pendiente | pendiente | — | — | 0 |
+| | zonas | [borrador](10-sistemas/produccion/zonas/especificacion.md) | [borrador](10-sistemas/produccion/zonas/pruebas.md) | — | — | 0 (las 9, resueltas el 2026-11-27) |
 | | procesos-y-subproductos | pendiente | pendiente | — | — | 0 |
 | | recoleccion | pendiente | pendiente | — | — | 0 |
 | | herramientas | pendiente | pendiente | — | — | 0 |
@@ -57,7 +57,7 @@ Cuenta los 57 documentos con cabecera YAML (los 56 anteriores más la ficha del 
 | | transporte | pendiente | pendiente | — | — | 0 |
 | | caminos | [aprobado](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 3 (2 aplazadas) |
 | [construccion](10-sistemas/construccion/README.md) | edificios | pendiente | pendiente | — | — | 0 |
-| | obras | pendiente | pendiente | — | — | 0 |
+| | obras | [borrador](10-sistemas/construccion/obras/especificacion.md) | [borrador](10-sistemas/construccion/obras/pruebas.md) | — | — | 0 (las 11, resueltas el 2026-11-27) |
 | [energia](10-sistemas/energia/README.md) | mecanica | pendiente | pendiente | — | — | 0 |
 | | vapor-y-carbon | pendiente | pendiente | — | — | 0 |
 | | electricidad | pendiente | pendiente | — | — | 0 |
@@ -114,6 +114,7 @@ Cuenta los 57 documentos con cabecera YAML (los 56 anteriores más la ficha del 
 18. **Suelo, vegetación y almacenamiento (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario con la opción recomendada, sin `/design-review` independiente y propagadas a los documentos aprobados. Recuento tras la pasada: suelo 0, vegetación 2 (la 20 y la 21), almacenamiento 0 y el registro TR 5 (se añade la pregunta 6, los TR de ADR sin decidir); total 33 (28 sin el registro TR). **Recuento tras las decisiones del usuario sobre las preguntas nuevas (2026-11-27):** vegetación cierra la 20 (se mantiene la bajada de fertilidad de las especies) y la 21 (tolerancia al pH y a la sal aplazada a cultivos o estado ecológico) y deja de duplicar las preguntas 1 y 2: vegetación 0; hidrología cierra la 16 (`radio_orilla_m` = 4 m provisional), que el recuento anterior no contaba (hidrología queda en 4: la 2, 4, 5 y 6). Quedan: mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README) y el registro TR 5; total 31 (26 sin el registro TR). Problema menor que sigue: el informe de revisiones de suelo no trae apartado de cobertura de `medicine.md` aunque se esperaba (ninguna fila de medicine apunta a suelo). Aviso de calibración de suelo y vegetación: el aporte de materia orgánica sale muy por debajo del objetivo (erial a fértil en unos 10 años); se calibra con el soak.
 19. **Recuento tras las decisiones de la tercera pasada (2026-11-27):** suelo cierra la 17 (aporte realista; el objetivo de 10 años solo con enmiendas, y en el MVP la única es la ceniza) y vegetación cierra la 29, 30 y 31 (recuperación lenta del vigor tras la tala, `recuperacion_vigor_tala_dia`); ambos índices ya contaban 0, que ahora coincide con sus especificaciones. Generación recibe la banda de agua del chopo (0–12 m) sin cambios de texto en su especificación. Se suma la ficha del spike de terreno, agua y caminos con 7 preguntas nuevas en su lista «Preguntas nuevas». Quedan: mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README), ficha del spike 7 y el registro TR 5; total 38 (33 sin el registro TR).
 20. **Aprobación de tres especificaciones (2026-11-27)**: suelo, vegetación y almacenamiento pasan a `aprobado`; sus `pruebas.md` y `revisiones.md` siguen en borrador. Quedan aprobadas 15 especificaciones y 2 documentos de visión (17 en total). El recuento de preguntas abiertas no cambia (38; 33 sin el registro TR).
+21. **Zonas, obras y necesidades (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario (9, 11 y 13), propagadas a ocho documentos aprobados (informe `impacto-2026-11-27-zonas-obras-necesidades.md`). Las decisiones del usuario sobre los puntos que dejó la propagación (masa de la ceniza, sin umbral mínimo de montón, etiquetas, avisos y criterios nuevos de pruebas) se aplicaron el mismo día en modo admin. Recuento: el mapa de sistemas pasa de 3 a 2 preguntas (la 4, cerrada); zonas, obras y necesidades 0. Quedan: mapa 2, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README), ficha del spike 7 y el registro TR 5; total 37 (32 sin el registro TR). Las tres especificaciones nuevas necesitan `/design-review` en una sesión independiente. `produccion/zonas` y `construccion/obras` aún no tienen `revisiones.md`.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

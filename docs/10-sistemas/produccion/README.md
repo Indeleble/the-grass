@@ -8,7 +8,7 @@ Zonas que delimita el jugador y cuya función emerge de lo que contienen, catál
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [recursos-y-materiales/](recursos-y-materiales/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
-| [zonas/](zonas/README.md) | sin documentos | | 0 |
+| [zonas/](zonas/README.md) | 2 borrador | 2026-11-27 | 0 |
 | [procesos-y-subproductos/](procesos-y-subproductos/README.md) | sin documentos | | 0 |
 | [recoleccion/](recoleccion/README.md) | sin documentos | | 0 |
 | [herramientas/](herramientas/README.md) | sin documentos | | 0 |
