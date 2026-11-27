@@ -32,3 +32,11 @@ Resumen: el usuario eligió la opción recomendada en las 19 preguntas (y en 6b 
 - **Sigue provisional:** viabilidad visible al plantar (13b) con ciclo de vida y reforestación; comandos talar, retirar y plantar con recolección, terraformación y ciclo de vida; cultivos (cobertura y consumo = 0 hasta que exista).
 - Propagaciones para la principal: hidrología (los tres coeficientes, `cobertura_orilla` y `radio_orilla_m`, `humedad_campo_pct` por sustrato), `partida/tiempo` (orden de la fase 3 con suelo), clima (cobertura 0 en muro y roca), generación y recursos (F11). No cambia ningún `estado`.
 
+## Decisiones del usuario aplicadas — 2026-11-27 (preguntas nuevas de suelo, vegetación y almacenamiento)
+Estado de la especificación: borrador (sin cambio).
+- **Pregunta 20 → Resuelta, opción (a):** se mantiene la bajada de `fertilidad_min`/`fertilidad_opt` de chopo (5–30), sauce (5–30), junco (5–25) y romero (0–20); CA-36 lo comprueba.
+- **Pregunta 21 → Resuelta:** tolerancia por especie al pH y a la sal aplazada a `agricultura/cultivos` o `ecologia/estado-ecologico`; en el MVP las especies actúan solo por la salud del suelo.
+- «Preguntas abiertas»: las preguntas 1 y 2 estaban duplicadas con su texto original; queda una sola vez cada una, resuelta. Total de preguntas abiertas: 0.
+- Pruebas: la nota inicial y CA-36 citan 20 y 21 como resueltas.
+- Sigue pendiente la calibración del aporte de materia orgánica con el soak (ver aviso anterior).
+

@@ -78,7 +78,7 @@ Alternativas descartadas por el usuario (pregunta 1): el foco en el bosque funer
 7. **Viabilidad.** La viabilidad v de una especie en un sitio es un número de 0 a 1 que resume si las condiciones de hoy le sirven (F3). Es el producto de cuatro factores:
    - **sustrato:** 1 si el sustrato de la capa de la celda (`mundo/generacion-del-mapa`, regla 6; `mundo/terraformacion`, regla 6) está entre los `sustratos` de la especie, y 0 si no. Un sustrato de tipo roca nunca está (contrato con `mundo/clima`: cobertura 0 en roca);
    - **humedad:** cuánto cae H_ef dentro del rango `h_min_pct`–`h_max_pct` de la especie, con una rampa de `margen_humedad_pct` a cada lado (F2). Los rangos salen del borrador (B: ecology, «Árboles» y «Arbustos»: álamo > 40, sauce > 50, tamarisco < 30, retama 15–40, romero 15–35, tomillo 10–30, junco > 70);
-   - **suelo:** la fertilidad de la celda, que es la **salud del suelo** (0–100) que publica `mundo/suelo` (su regla 6), entre la `fertilidad_min` y la `fertilidad_opt` de la especie (F3; B: ecology, «Salud del Suelo»: por debajo de 20 las plantas no arraigan, de 40 a 70 crecen normal; las especies del catálogo se calibran a la escala de suelo, pregunta 20). Suelo es un borrador: el contrato (requisitos S1 a S6) vale entre los dos borradores hasta que se aprueben;
+   - **suelo:** la fertilidad de la celda, que es la **salud del suelo** (0–100) que publica `mundo/suelo` (su regla 6), entre la `fertilidad_min` y la `fertilidad_opt` de la especie (F3; B: ecology, «Salud del Suelo»: por debajo de 20 las plantas no arraigan, de 40 a 70 crecen normal; las especies del catálogo se calibran a la escala de suelo, pregunta 20, resuelta). Suelo es un borrador: el contrato (requisitos S1 a S6) vale entre los dos borradores hasta que se aprueben;
    - **luz:** la sombra que le hacen las copas más altas que ella, atenuada por su `tolerancia_sombra` (F3; B: ecology, «Estratos»: cada estrato cambia la luz para el siguiente).
    - La temperatura no entra en v: daña el vigor por días (regla 9), porque una helada es un suceso, no una condición media.
 8. **Viabilidad de colocación** (para la generación). La generación coloca las plantas antes de que exista agua (su regla 8, antes del asentamiento de la regla 9), así que no puede usar v. Usa en su lugar la **condición de colocación** de cada especie, que solo mira datos fijos del terreno: el sustrato de la capa (los mismos `sustratos` de la regla 7) y la distancia en planta a la celda más cercana del cauce del río o de la charca inicial del mapa estático del agua, entre `distancia_agua_min_m` y `distancia_agua_max_m` (F4). Sustituye al contrato provisional de la generación con la misma forma (lista de especies con sustrato y distancia al agua). Es una aproximación conservadora de v: las especies que piden agua solo se colocan junto al agua, y la prueba de que la aproximación es buena es que las plantas iniciales sobreviven al primer año normal (pruebas, soak).
@@ -478,7 +478,7 @@ La fórmula se define como:
 - S3. **No hay lectura de presencia de fijadoras.** Las fijadoras (la retama en el MVP) actúan con `factor_aporte_fijadora` en el aporte de su hojarasca (F10); suelo no guarda nitrógeno (su pregunta 2). El «+3 de salud por estación» del borrador (B: ecology, «Fijadoras») se calibra con ese factor.
 - S4. La materia orgánica de la herbácea de una celda terraformada (regla 21) la recibe suelo como aporte en esa celda, en ese paso.
 - S5. Orden en la fase 3: hidrología → suelo → vegetación → cultivos (regla 24). Vegetación lee la salud de hoy; suelo lee el aporte y la cobertura de ayer.
-- S6. Suelo modela pH pero no salinidad. En el MVP vegetación no usa tolerancias de pH ni de sal por especie (el pH actúa en la salud). Tolerancia por especie al pH y a la sal: aplazada ([PREGUNTA] 21).
+- S6. Suelo modela pH pero no salinidad. En el MVP vegetación no usa tolerancias de pH ni de sal por especie (el pH actúa en la salud). Tolerancia por especie al pH y a la sal: aplazada a `agricultura/cultivos` o `ecologia/estado-ecologico` (pregunta 21, resuelta).
 
 ## Parámetros (van a data/)
 
@@ -541,7 +541,7 @@ La validación al arrancar comprueba el rango de cada parámetro y estas restric
 | `hojarasca_kg_m2_anio` | kg/m² y año | 0–2 | F10 |
 | Solo la herbácea: `crecimiento_herb_dia`, `agostamiento_herb_dia`, `biomasa_herb_kg_m2` | 1/día natural; kg/m² | 0,001–0,5; 0–2 | F8 |
 
-**Catálogo del MVP** (decisión del usuario, 2026-11-27, pregunta 3; los valores son propuestas, pregunta 14). Fertilidad recalibrada a la escala de suelo el 2026-11-27 ([PREGUNTA] 20): chopo y sauce de 20–40 a 5–30, junco de 10–30 a 5–25 y romero de 5–20 a 0–20, para que las plantas de arranque no mueran de entrada en el limo (salud inicial 20) ni en la arena. Los rangos de humedad marcados (B) salen de `ecology.md`; el resto es análisis propio, sin fuente, para calibrar en el soak y citar después.
+**Catálogo del MVP** (decisión del usuario, 2026-11-27, pregunta 3; los valores son propuestas, pregunta 14). Fertilidad recalibrada a la escala de suelo el 2026-11-27 (pregunta 20, resuelta por el usuario): chopo y sauce de 20–40 a 5–30, junco de 10–30 a 5–25 y romero de 5–20 a 0–20, para que las plantas de arranque no mueran de entrada en el limo (salud inicial 20) ni en la arena. Los rangos de humedad marcados (B) salen de `ecology.md`; el resto es análisis propio, sin fuente, para calibrar en el soak y citar después.
 
 Condiciones y crecimiento:
 
@@ -631,9 +631,7 @@ Mientras se use greybox y Kenney, se describe qué debe leerse, no el arte final
 
 ## Preguntas abiertas
 
-1. **Fantasía del jugador** (Fantasía): (a) cuidar sitios y que el verde siga al agua (Recomendada, la escrita); (b) el bosque funerario como foco (pilar 5); (c) la leña y la tensión industria-bosque (D35).
-2. **Herbácea espontánea en el MVP** (regla 1): (a) sí, como capa por celda (Recomendada); (b) no; la cobertura del MVP sería solo de copas.
-Las preguntas 1 a 19 (con 6b y 13b) están **resueltas por el usuario el 2026-11-27, con la opción recomendada en todas**; se conservan numeradas porque otros documentos las citan. Quedan dos preguntas nuevas, surgidas al aplicar las decisiones (20 y 21).
+Todas las preguntas (1 a 21, con 6b y 13b) están **resueltas por el usuario el 2026-11-27, con la opción recomendada en todas**; se conservan numeradas porque otros documentos las citan.
 
 1. **Resuelta (usuario, 2026-11-27): fantasía del jugador.** (a) Cuidar sitios y que el verde siga al agua.
 2. **Resuelta (usuario, 2026-11-27): herbácea espontánea en el MVP.** Sí, como capa por celda.
@@ -654,5 +652,5 @@ Las preguntas 1 a 19 (con 6b y 13b) están **resueltas por el usuario el 2026-11
 17. **Resuelta (usuario, 2026-11-27): primera dispersión de primavera.** No hay el año 1 (la partida empieza en primavera sin anuncio).
 18. **Resuelta (usuario, 2026-11-27): orden de suelo en la fase 3.** Hidrología → suelo → vegetación → cultivos (S5); declararlo en `partida/tiempo` es propagación.
 19. **Resuelta (usuario, 2026-11-27): consumo de los cultivos.** Vegetación suma el de cultivos y publica un solo T_plantas, como la cobertura.
-20. **[PREGUNTA] Fertilidad de las especies frente a la escala de suelo.** Al alinear el contrato, la fertilidad de vegetación es la salud del suelo (0–100), y con los valores propuestos de suelo el erial arranca con salud 2,5 (grava), 7,5 (arena), 20 (limo) y 25 (arcilla); el borrador de ecología dice que bajo 20 no arraigan las plantas, y el chopo y el sauce pedían 20 como mínimo (las plantas de ribera habrían muerto en el limo, f_suelo = 0). Para no bloquear, se bajaron como propuesta `fertilidad_min`/`fertilidad_opt` de chopo, sauce, junco y romero (Parámetros). Alternativas: (a) mantener la bajada (propuesta actual); (b) subir `mo_inicial_pct` por sustrato en suelo, con lo que el erial arranca con más salud (afecta a suelo, pregunta 10 y D10); (c) un bonus de suelo cerca del agua (descartado por el usuario en suelo, pregunta 10). Hay que decidirlo o calibrarlo con el soak (CA-36).
-21. **[PREGUNTA] Tolerancia por especie al pH y a la sal** (requisito S6). En el MVP vegetación solo lee la salud del suelo (que ya incluye el pH) y ninguna especie tiene tolerancia propia; el taray tolera la sal (B: ecology) y no se modela. Hay que decidir si llega con cultivos o con el estado ecológico.
+20. **Resuelta (usuario, 2026-11-27): fertilidad de las especies frente a la escala de suelo.** Opción (a): se mantiene la bajada de `fertilidad_min`/`fertilidad_opt` de chopo (5–30), sauce (5–30), junco (5–25) y romero (0–20). Motivo: la fertilidad de vegetación es la salud del suelo (0–100) y el erial arranca con salud 2,5 (grava), 7,5 (arena), 20 (limo) y 25 (arcilla). CA-36 lo comprueba.
+21. **Resuelta (usuario, 2026-11-27): tolerancia por especie al pH y a la sal** (requisito S6). Aplazada a `agricultura/cultivos` o `ecologia/estado-ecologico`; en el MVP las especies actúan solo por la salud del suelo (que ya incluye el pH) y el taray no modela su tolerancia a la sal.
