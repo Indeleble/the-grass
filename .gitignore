@@ -11,5 +11,15 @@ obj/
 # Godot (.godot/mono is regenerated; the rest of .godot is cache)
 .godot/
 
+# Base de spikes: artefactos de compilación y addons de terceros descargados (Terrain3D, ver prototypes/base/scripts/instalar-terrain3d.ps1)
+prototypes/base/**/bin/
+prototypes/base/**/obj/
+prototypes/base/**/.godot/
+prototypes/base/**/addons/
+prototypes/base/**/.descarga-terrain3d/
+prototypes/base/banco/resultados/*
+!prototypes/base/banco/resultados/.gitkeep
+prototypes/*/godot/addons/terrain_3d/
+
 # godot-mcp-runtime working files (bridge state, screenshots)
 .mcp/
