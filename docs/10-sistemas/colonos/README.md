@@ -9,7 +9,7 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 |---|---|---|---|
 | [atributos-y-habilidades/](atributos-y-habilidades/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones) |
 | [ciclo-de-vida/](ciclo-de-vida/README.md) | sin documentos | | 1 (en el README) |
-| [necesidades/](necesidades/README.md) | 2 borrador | 2026-11-27 | 0 |
+| [necesidades/](necesidades/README.md) | 2 aprobado · 1 borrador | 2026-11-27 | 0 |
 | [trabajo/](trabajo/README.md) | sin documentos | | 0 |
 | [salud/](salud/README.md) | sin documentos | | 0 |
 | [nutricion/](nutricion/README.md) | sin documentos | | 0 |

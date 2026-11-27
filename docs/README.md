@@ -1,13 +1,13 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-27 (última pasada: tras las decisiones del usuario sobre zonas, obras y necesidades). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-27 (última pasada: tras la aprobación de zonas, obras y necesidades). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 50 |
+| borrador | 44 |
 | en-revision | 0 |
-| aprobado | 17 |
+| aprobado | 23 |
 | Preguntas abiertas | 43 |
 
 Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisiones.md` de `produccion/zonas`, `construccion/obras` y `colonos/necesidades` y la ficha del spike del método único del agua, todos en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
@@ -38,7 +38,7 @@ Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisione
 | | reforestacion | pendiente | pendiente | — | — | 0 |
 | [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones) |
 | | ciclo-de-vida | pendiente | pendiente | — | — | 1 |
-| | necesidades | [borrador](10-sistemas/colonos/necesidades/especificacion.md) | [borrador](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (las 13, resueltas el 2026-11-27) |
+| | necesidades | [aprobado](10-sistemas/colonos/necesidades/especificacion.md) | [aprobado](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (las 13, resueltas el 2026-11-27) |
 | | trabajo | pendiente | pendiente | — | — | 0 |
 | | salud | pendiente | pendiente | — | — | 0 |
 | | nutricion | pendiente | pendiente | — | — | 0 |
@@ -46,7 +46,7 @@ Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisione
 | | ocio | pendiente | pendiente | — | — | 0 |
 | | transporte | pendiente | pendiente | — | — | 1 (en el README) |
 | [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | [aprobado](10-sistemas/produccion/recursos-y-materiales/especificacion.md) | [borrador](10-sistemas/produccion/recursos-y-materiales/pruebas.md) | — | — | 0 |
-| | zonas | [borrador](10-sistemas/produccion/zonas/especificacion.md) | [borrador](10-sistemas/produccion/zonas/pruebas.md) | — | — | 0 (las 9, resueltas el 2026-11-27) |
+| | zonas | [aprobado](10-sistemas/produccion/zonas/especificacion.md) | [aprobado](10-sistemas/produccion/zonas/pruebas.md) | — | — | 0 (las 9, resueltas el 2026-11-27) |
 | | procesos-y-subproductos | pendiente | pendiente | — | — | 0 |
 | | recoleccion | pendiente | pendiente | — | — | 0 |
 | | herramientas | pendiente | pendiente | — | — | 0 |
@@ -57,7 +57,7 @@ Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisione
 | | transporte | pendiente | pendiente | — | — | 0 |
 | | caminos | [aprobado](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 3 (2 aplazadas) |
 | [construccion](10-sistemas/construccion/README.md) | edificios | pendiente | pendiente | — | — | 0 |
-| | obras | [borrador](10-sistemas/construccion/obras/especificacion.md) | [borrador](10-sistemas/construccion/obras/pruebas.md) | — | — | 0 (las 11, resueltas el 2026-11-27) |
+| | obras | [aprobado](10-sistemas/construccion/obras/especificacion.md) | [aprobado](10-sistemas/construccion/obras/pruebas.md) | — | — | 0 (las 11, resueltas el 2026-11-27) |
 | [energia](10-sistemas/energia/README.md) | mecanica | pendiente | pendiente | — | — | 0 |
 | | vapor-y-carbon | pendiente | pendiente | — | — | 0 |
 | | electricidad | pendiente | pendiente | — | — | 0 |
@@ -117,6 +117,7 @@ Cuenta los 67 documentos con cabecera YAML (los 63 anteriores más el `revisione
 20. **Aprobación de tres especificaciones (2026-11-27)**: suelo, vegetación y almacenamiento pasan a `aprobado`; sus `pruebas.md` y `revisiones.md` siguen en borrador. Quedan aprobadas 15 especificaciones y 2 documentos de visión (17 en total). El recuento de preguntas abiertas no cambia (38; 33 sin el registro TR).
 21. **Zonas, obras y necesidades (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario (9, 11 y 13), propagadas a ocho documentos aprobados (informe `impacto-2026-11-27-zonas-obras-necesidades.md`). Las decisiones del usuario sobre los puntos que dejó la propagación (masa de la ceniza, sin umbral mínimo de montón, etiquetas, avisos y criterios nuevos de pruebas) se aplicaron el mismo día en modo admin. Recuento: el mapa de sistemas pasa de 3 a 2 preguntas (la 4, cerrada); zonas, obras y necesidades 0. Quedan: mapa 2, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README), ficha del spike 7 y el registro TR 5; total 37 (32 sin el registro TR). Las tres especificaciones nuevas necesitan `/design-review` en una sesión independiente. `produccion/zonas` y `construccion/obras` aún no tienen `revisiones.md`.
 22. **Pasada del 2026-11-27 (tras zonas-obras-necesidades)**: `produccion/zonas`, `construccion/obras` y `colonos/necesidades` ya tienen `revisiones.md` (borrador). Se suma la ficha del spike del método único del agua con 6 preguntas nuevas. Total: 43 (38 sin el registro TR). Los README de `produccion/zonas` y `colonos/necesidades` están reclamados por las sesiones `zonas-rev2` y `necesidades-rev2` y no se han regenerado: su bloque aún no lista el `revisiones.md` (pasar `/indexar-docs` tras integrarlas). Los recuentos de la fila de cada sistema y de los puntos 6 a 21 son históricos.
+23. **Aprobación de tres especificaciones (2026-11-27)**: zonas, obras y necesidades pasan a `aprobado` (con sus `pruebas.md`); sus `revisiones.md` siguen en borrador. Necesidades cierra las preguntas 17 (aplazada al carbón vegetal) y 18 (confirmada): ya no queda ninguna `[PREGUNTA]` en las tres. Quedan aprobadas 18 especificaciones, 3 `pruebas.md` más y 2 documentos de visión (23 aprobados en total, 44 borradores). Los README de `zonas` y `necesidades` ya listan su `revisiones.md`. El recuento de preguntas abiertas no cambia (43; 38 sin el registro TR).
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

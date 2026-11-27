@@ -7,7 +7,7 @@ Cómo se construye cualquier cosa: encargo, materiales, trabajo de los colonos, 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-27 | 0 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-27 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-11-27 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-11-27 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-27 | — |
 <!-- indice:fin -->
