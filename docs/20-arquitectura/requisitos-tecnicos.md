@@ -7,6 +7,9 @@ relacionados:
   - docs/10-sistemas/mundo/suelo/especificacion.md
   - docs/10-sistemas/ecologia/vegetacion/especificacion.md
   - docs/10-sistemas/logistica/almacenamiento/especificacion.md
+  - docs/10-sistemas/produccion/zonas/especificacion.md
+  - docs/10-sistemas/construccion/obras/especificacion.md
+  - docs/10-sistemas/colonos/necesidades/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
@@ -24,7 +27,7 @@ Requisitos técnicos sacados de la descripción del juego y de las especificacio
 
 Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección `## Requisitos que cubre` de los ADRs. Este registro no tiene columna de ADRs.
 
-**Estado de la lista:** borrador. Las especificaciones de los sistemas núcleo no están aprobadas, así que cada fila puede cambiar. Lo leído: la descripción del juego, la sección «Pendiente de arquitectura» de hidrología, partida/tiempo, generación, terraformación, caminos y herramientas de trazado. La cámara está aprobada y no aporta requisitos nuevos. Añadido el 2026-11-27: la sección «Pendiente de arquitectura» de los borradores de suelo, vegetación y almacenamiento (TR-suelo, TR-veg, TR-alm) y el orden de la fase 3 (TR-tiempo-008). Pendiente de leer: el resto de especificaciones (aún en borrador o sin escribir).
+**Estado de la lista:** borrador. Las especificaciones de los sistemas núcleo no están aprobadas, así que cada fila puede cambiar. Lo leído: la descripción del juego, la sección «Pendiente de arquitectura» de hidrología, partida/tiempo, generación, terraformación, caminos y herramientas de trazado. La cámara está aprobada y no aporta requisitos nuevos. Añadido el 2026-11-27: la sección «Pendiente de arquitectura» de los borradores de suelo, vegetación y almacenamiento (TR-suelo, TR-veg, TR-alm) y el orden de la fase 3 (TR-tiempo-008). Añadido el 2026-11-27: lo pendiente de arquitectura de los borradores de zonas, obras y necesidades (TR-zonas, TR-obras, TR-nec; solo lo que el usuario pidió registrar). Pendiente de leer: el resto de especificaciones (aún en borrador o sin escribir).
 
 | TR-ID | Requisito | Origen (enlace a la sección) | Dominio | Estado |
 |---|---|---|---|---|
@@ -109,6 +112,17 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 | TR-alm-004 | Esquema de `data/` de almacenamiento: tipos, condiciones de guarda, prioridades, límites por defecto y factores de apilado; validación al arrancar y conversión a estructuras tipadas | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / datos | activo |
 | TR-alm-005 | Dibujo de las pilas por recurso y su escalonado, con la técnica de los montones | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Render | [PREGUNTA] |
 | TR-alm-006 | Mods y guardado: un tipo de almacenamiento añadido por un mod que desaparece de un guardado; IDs estables de los almacenamientos en el guardado (ver TR-mods-001, TR-guardado-001) | [almacenamiento, Pendiente](../10-sistemas/logistica/almacenamiento/especificacion.md#pendiente-de-arquitectura-→-adr) | Almacenamiento / mods / guardado | [PREGUNTA] |
+| TR-zonas-001 | Representación por celda de zona y subzona (por ejemplo, una capa de identificadores por celda): consulta «celdas de una zona», actualización cuando almacenamiento cambia celdas y coste con zonas grandes | [zonas, Pendiente](../10-sistemas/produccion/zonas/especificacion.md#pendiente-de-arquitectura-→-adr) | Zonas / rendimiento | [PREGUNTA] |
+| TR-zonas-002 | Cálculo de local o general como evento, sin recorrer toda la zona (contador de elementos que no son almacenamiento por zona) | [zonas, Pendiente](../10-sistemas/produccion/zonas/especificacion.md#pendiente-de-arquitectura-→-adr) | Zonas / rendimiento | activo |
+| TR-zonas-003 | Identificadores estables de zonas y subzonas en el guardado, y mods que quitan un tipo usado por un guardado (ver TR-guardado-001, TR-mods-001, TR-alm-006) | [zonas, Pendiente](../10-sistemas/produccion/zonas/especificacion.md#pendiente-de-arquitectura-→-adr) | Zonas / mods / guardado | [PREGUNTA] |
+| TR-obras-001 | Unidades de trabajo y avance exactos, sin error acumulado (enteros en milésimas de hora o de segundo), con el mismo criterio que las unidades de volumen de terraformación (ver TR-terra-003) | [obras, Pendiente](../10-sistemas/construccion/obras/especificacion.md#pendiente-de-arquitectura-→-adr) | Obras / economía | activo |
+| TR-obras-002 | Publicación y asignación de puestos de obra a `colonos/trabajo` a escala: solo las plazas de los primeros tramos ejecutables, hasta cubrir los colonos asignables, sin recorrer todos los tramos en cada paso | [obras, Pendiente](../10-sistemas/construccion/obras/especificacion.md#pendiente-de-arquitectura-→-adr) | Obras / rendimiento | [PREGUNTA] |
+| TR-obras-003 | Interfaz del emisor de tramos en `TheGrass.ModApi`: comandos de encargo, cancelación y prioridad, y eventos de tramo terminado; un mod no modifica el estado directamente (ver TR-mods-001) | [obras, Pendiente](../10-sistemas/construccion/obras/especificacion.md#pendiente-de-arquitectura-→-adr) | Obras / mods | [PREGUNTA] |
+| TR-obras-004 | Registro de dueños de cada efecto y de cada entrada o salida de recursos que obras entrega (recursos, regla 6) | [obras, Pendiente](../10-sistemas/construccion/obras/especificacion.md#pendiente-de-arquitectura-→-adr) | Obras / economía | activo |
+| TR-nec-001 | Coste por paso de N colonos × 4 necesidades más la decisión de servicio, a 50x (unos 300 pasos/s con los valores de tiempo): O(N) por paso | [necesidades, Pendiente](../10-sistemas/colonos/necesidades/especificacion.md#pendiente-de-arquitectura-→-adr) | Necesidades / rendimiento | [PREGUNTA] |
+| TR-nec-002 | Cantidades exactas para niveles y consumos pequeños (ceniza 0,000336 m³, leña 0,0168 m³) con sumas por paso durante cientos de años (ver TR-alm-002, TR-obras-001) | [necesidades, Pendiente](../10-sistemas/colonos/necesidades/especificacion.md#pendiente-de-arquitectura-→-adr) | Necesidades / economía | activo |
+| TR-nec-003 | Elección de la fuente más cercana y reparto cuando muchos colonos piden lo mismo: estructura espacial por recurso (con transporte; ver TR-alm-003) | [necesidades, Pendiente](../10-sistemas/colonos/necesidades/especificacion.md#pendiente-de-arquitectura-→-adr) | Necesidades / rendimiento | [PREGUNTA] |
+| TR-nec-004 | Validación cruzada del horario de necesidades con las franjas de tiempo: en qué orden se validan los datos de los dos sistemas (ver TR-tiempo-001) | [necesidades, Pendiente](../10-sistemas/colonos/necesidades/especificacion.md#pendiente-de-arquitectura-→-adr) | Necesidades / tiempo / datos | activo |
 
 ## Preguntas abiertas
 1. [PREGUNTA] Tiempo de generación para mapas de 8 km (TR-mapa-002): el objetivo de 60 s es para 4 km.
@@ -117,3 +131,4 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 4. [PREGUNTA] Los TR marcados arriba como [PREGUNTA] (agua, tiempo, render, caminos, mods de datos del valle).
 5. [PREGUNTA] Presupuesto de coste de las sombras con luz móvil (TR-luz-003; ciclo de luz, pregunta 8).
 6. [PREGUNTA] Los TR de suelo, vegetación y almacenamiento marcados arriba como [PREGUNTA] (TR-suelo-002, TR-suelo-004, TR-veg-003, TR-veg-007, TR-alm-005, TR-alm-006): decisiones de ADR sin tomar (tasas lentas, lugar de los datos, coste a escala, render, mods y guardado).
+7. [PREGUNTA] Los TR de zonas, obras y necesidades marcados arriba como [PREGUNTA] (TR-zonas-001, TR-zonas-003, TR-obras-002, TR-obras-003, TR-nec-001, TR-nec-003): decisiones de ADR sin tomar (representación por celda, guardado y mods, publicación de puestos, ModApi de tramos, coste por paso y fuente más cercana).
