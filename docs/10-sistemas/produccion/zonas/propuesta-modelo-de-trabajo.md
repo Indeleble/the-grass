@@ -33,6 +33,7 @@ Mandan sobre el resto del documento donde lo contradigan.
   - **13.** Si el aforo no alcanza: por prioridad y, en empate, el proceso; pero **siempre queda como mínimo 1 genérico**.
   - **14.** El Bosque de difuntos es un **tercer tipo de zona** (ni urbana ni de explotación).
 - **Minería:** las 25 preguntas, las recomendadas (M5: edificio de trabajadores en zona urbana de dominio minería).
+- **Aplicado a los aprobados el 2026-11-27** (commits 6c61bd4 zonas, 667ba88 necesidades, 06883a0 obras, b08bf03 almacenamiento y recursos, ea3889d avisos, a67630c pilares, 83c835f atributos). Informe: `production/informes/cambios-de-diseno/impacto-2026-11-27-modelo-de-trabajo.md`. Preguntas que ha abierto la aplicación: P-A, P-B y P-C en la especificación de zonas, «Por confirmar».
 
 ## Resumen
 
