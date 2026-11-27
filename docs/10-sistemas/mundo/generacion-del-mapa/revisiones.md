@@ -369,3 +369,10 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 - Interacción y «Dependen de generación»: añaden `mundo/clima` (relieve, punto de inicio, V22) y el tipo de sustrato para recursos y terraformación.
 - pruebas.md: CA-11c exige también la leña mínima; nuevos CA-11j (se siguen colocando plantas por la leña) y CA-11k (propiedad tierra o roca, con un sustrato de mod); CA-20 cubre V1 a V21 (V22, clima).
 - Elección de lectura (en el informe a la principal): la leña de arranque sale de la misma especie que la madera; la alternativa sería una especie aparte para la leña.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (opciones recomendadas en `mundo/suelo` y `ecologia/vegetacion`). Sin /design-review; el estado no cambia.
+- Regla 8: cita la condición de colocación de vegetación (F4: sustrato admitido y banda de distancia al agua), y las especies de arranque se colocan con edad adulta (tamaño ≥ `s_madurez`), de modo que V16 y V21 se cumplen con la cantidad entera de la lista (vegetación, regla 27).
+- Regla 6: la propiedad `tipo` del sustrato va junto a las propiedades hidráulicas (de suelo, leídas por hidrología).
+- Interacción, Dependencias y Referencias cruzadas: suelo y vegetación figuran como borrador y como dependientes que ya nombran a generación; el contrato provisional de vegetación sigue valiendo hasta su implementación.
+- pruebas.md: CA-11l (arranque adulto) y CA-11m (ficha del sustrato validada); CA-11a cita F4.
