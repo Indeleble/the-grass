@@ -1,0 +1,6 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=equiv kernel=fused groups-factor=2 out=../resultados/G-equiv-fusionado.txt
+# kernel: fused (faces + volume in one dispatch, ping-pong, even substeps)
+# compute lists: one per activation window; dispatch: direct, groups = min(tiles, 2*active + 256) with early exit
+GPU-EQUIV 1 km hydrograph device='NVIDIA GeForce RTX 4070 Laptop GPU' steps=330: steps with a different substep count CPU/GPU = 0; GPU imbalance_units=0 CPU imbalance_units=0; bitwise equal V = False
+EQUIV end of plateau: volume_gpu=16501.508 volume_cpu=16501.495 rel_diff=7,9e-7 IoU(>5cm)=0.9998 max_abs_depth_diff_m=0.0106 cells_different=24.117/250.000
+EQUIV end: volume_gpu=4274.226 volume_cpu=4274.224 rel_diff=6,1e-7 IoU(>5cm)=0.9993 max_abs_depth_diff_m=0.0092 cells_different=9.965/250.000

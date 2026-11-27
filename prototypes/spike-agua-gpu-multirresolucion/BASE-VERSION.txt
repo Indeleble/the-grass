@@ -1,0 +1,4 @@
+base=prototypes/base
+version=v1
+partes=banco,valle,godot
+copiada=2026-11-27

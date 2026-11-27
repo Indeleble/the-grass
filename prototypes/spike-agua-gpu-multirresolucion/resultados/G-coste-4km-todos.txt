@@ -1,0 +1,6 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=cost out=../resultados/G-coste-4km-todos.txt
+# compute lists: one per activation window; dispatch: direct, groups = all tiles with early exit
+GPU-COSTE map=4000 m cell=2 cells=4.000.000 budget=240 ms GPU per real s -> ms_per_step at 10x <= 4.00 (incl. read-back of the tile summary)
+GPU-COSTE estiaje q=0.183 device='NVIDIA GeForce RTX 4070 Laptop GPU': ms_per_step median=4.87 max=6.8 (record=0.25 submit+wait=3.85 summary_read=0.64) warm_s=1.1 substeps=87 active_tiles=517 cells_per_substep=132.352 | full V read-back 9.32 ms | max_speed median=8.21x with_max=5.88x | imbalance_units=0
+GPU-COSTE primavera q=1.826 device='NVIDIA GeForce RTX 4070 Laptop GPU': ms_per_step median=8.42 max=9.81 (record=0.41 submit+wait=7.2 summary_read=0.69) warm_s=1.9 substeps=161 active_tiles=768 cells_per_substep=196.608 | full V read-back 9.45 ms | max_speed median=4.75x with_max=4.08x | imbalance_units=0
+GPU-COSTE pico q=3.026 device='NVIDIA GeForce RTX 4070 Laptop GPU': ms_per_step median=9.09 max=10.89 (record=0.47 submit+wait=7.73 summary_read=0.8) warm_s=1.9 substeps=165 active_tiles=845 cells_per_substep=216.320 | full V read-back 9.34 ms | max_speed median=4.40x with_max=3.67x | imbalance_units=0

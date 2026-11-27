@@ -1,0 +1,7 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=cost kernel=fused groups-factor=2 out=../resultados/G-coste-4km-fusionado.txt
+# kernel: fused (faces + volume in one dispatch, ping-pong, even substeps)
+# compute lists: one per activation window; dispatch: direct, groups = min(tiles, 2*active + 256) with early exit
+GPU-COSTE map=4000 m cell=2 cells=4.000.000 budget=240 ms GPU per real s -> ms_per_step at 10x <= 4.00 (incl. read-back of the tile summary)
+GPU-COSTE estiaje q=0.183 device='NVIDIA GeForce RTX 4070 Laptop GPU': ms_per_step median=1.52 max=3.07 (record=0.09 submit+wait=1.13 summary_read=0.22) warm_s=0.4 substeps=88 active_tiles=517 cells_per_substep=132.352 | full V read-back 8.92 ms | max_speed median=26.33x with_max=13.04x | imbalance_units=0
+GPU-COSTE primavera q=1.826 device='NVIDIA GeForce RTX 4070 Laptop GPU': ms_per_step median=2.89 max=4.83 (record=0.17 submit+wait=2.41 summary_read=0.22) warm_s=0.6 substeps=150 active_tiles=768 cells_per_substep=196.608 | full V read-back 9.35 ms | max_speed median=13.85x with_max=8.27x | imbalance_units=0
+GPU-COSTE pico q=3.026 device='NVIDIA GeForce RTX 4070 Laptop GPU': ms_per_step median=3.1 max=4.72 (record=0.17 submit+wait=2.64 summary_read=0.22) warm_s=0.6 substeps=166 active_tiles=845 cells_per_substep=216.320 | full V read-back 7.95 ms | max_speed median=12.90x with_max=8.48x | imbalance_units=0
