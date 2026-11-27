@@ -57,3 +57,19 @@ Ningún punto de los borradores asignados se omite en silencio.
 - `mundo/clima` (aprobada): su Dependencias da a suelo como consumidor fuerte de temperatura, viento y humedad locales; el MVP de suelo no lee nada de clima (pregunta 8).
 - `partida/tiempo` (aprobado): declarar el orden hidrología → suelo → vegetación en la fase 3 (pregunta 9).
 - `docs/10-sistemas/mundo/suelo/README.md`, `mapa-de-sistemas.md`, `trazabilidad-borradores.md`, `requisitos-tecnicos.md` y los índices de `docs/`: los regenera la sesión principal.
+
+## Decisiones del usuario aplicadas — 2026-11-27
+Sesión: aplicar-sve (rama `sesion/aplicar-sve`) · Estado de la especificación: borrador (sin cambio).
+Resumen: el usuario eligió la opción recomendada en las 13 preguntas. Todas pasan a «Resuelta (usuario, 2026-11-27)», con su número, porque otros documentos las citan.
+- **Cambios de contenido:**
+  - Regla 15 nueva, el contrato con vegetación (S1 a S6): suelo publica la salud 0–100 que vegetación lee como fertilidad; el aporte de materia orgánica es en **kg por celda y día natural** (unidad de vegetación) y suelo lo convierte a `mo_pct` con la masa de la capa activa (F3, parámetro nuevo `densidad_suelo_kg_m3` = 1300, valor técnico propuesto); las fijadoras actúan por más aporte, sin lectura de presencia; la herbácea de una celda terraformada entra como aporte de la celda; el orden de la fase 3 es hidrología → suelo → vegetación → cultivos. Sustituye al contrato provisional `aporte_mo_pct_dia` × cobertura.
+  - Pregunta 4: sin erosión en el MVP; el ejemplo del pilar 1 «talar la ladera sube la erosión» queda sin soporte en el MVP y sigue siendo deseable más adelante (regla 12).
+  - Pregunta 7: un montón de ceniza o de residuo vegetal aplica su enmienda de forma pasiva y lenta con la misma ficha; la tasa es de procesos (provisional) (regla 8).
+  - Pregunta 12: `humedad_campo_pct` por sustrato (50 en todos), propiedades hidráulicas adoptadas de hidrología.
+  - Pregunta 5: dos atributos continuos; la etiqueta `enmienda` es de la ceniza en el MVP.
+  - Caso límite nuevo: aporte en un sitio sin suelo o con agua visible, no se aplica (simplificación declarada).
+- **Sin cambio de regla** (la redacción ya recogía la recomendada): preguntas 1, 2, 3, 6, 8, 9, 10, 11 y 13.
+- **Pruebas:** nuevos CA-04i a CA-04m, CA-10e a CA-10i; CA-10d y CA-11a ajustados a «decidida».
+- **Provisional:** montón pasivo y unidades de los recursos de enmienda que aún no existen (procesos-y-subproductos); contrato con vegetación hasta que vegetación se apruebe.
+- **Aviso de calibración (no es decisión nueva):** con la hojarasca y las biomasas propuestas por vegetación, el aporte sale muy por debajo del objetivo de la pregunta 11 (erial a fértil en unos 10 años). Se calibra con el soak; ver Preguntas nuevas del informe.
+- Propagaciones para la principal: las listadas arriba, ya sin condicional (hidrología: `humedad_campo_pct` por sustrato; recursos: dos atributos y etiqueta `enmienda` a `ceniza`; terraformación regla 6; clima: sin lectura; tiempo: orden de la fase 3 con cultivos).

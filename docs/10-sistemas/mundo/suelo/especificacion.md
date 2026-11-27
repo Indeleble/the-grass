@@ -57,7 +57,7 @@ Momento de referencia: el primer otoño en que el bancal que lleva tres años re
 1. **Qué es suelo.** Suelo es la tierra de los estratos marcados «con suelo» en la columna (`mundo/terraformacion`, regla 6). La roca nunca lleva suelo (`mundo/generacion-del-mapa`, regla 6) y el fondo de tierra tampoco. Suelo lee la marca, nunca el nombre del sustrato; la propiedad `tipo` (`tierra` | `roca`) del catálogo solo sirve para saber qué sustratos exigen las propiedades de la regla 2 (validación de datos).
 
 2. **Propiedades por sustrato (catálogo en `data/`).** Cada sustrato declara, además de lo que declara generación:
-   - **Hidráulicas** (todos, incluida la roca): `k_infiltracion_mm_dia`, `retencion_mm_por_m`, `k_percolacion_mm_dia`, `k_lateral_mm_dia` y `humedad_campo_pct`. Son las que lee hidrología (su F2, F3 y F7). Esta especificación **adopta con los mismos valores** los que hidrología tenía como provisionales (Parámetros). Cambiarlos es una propagación a hidrología.
+   - **Hidráulicas** (todos, incluida la roca): `k_infiltracion_mm_dia`, `retencion_mm_por_m`, `k_percolacion_mm_dia`, `k_lateral_mm_dia` y `humedad_campo_pct`. Son las que lee hidrología (su F2, F3 y F7). Esta especificación **adopta con los mismos valores** los que hidrología tenía como provisionales (Parámetros), y `humedad_campo_pct` pasa a ser **por sustrato** (50 en todos; decisión del usuario, 2026-11-27, pregunta 12). Cambiarlos es una propagación a hidrología.
    - **Químicas** (los de `tipo` = `tierra`): `ph_base` (el pH natural de ese sustrato, al que el suelo vuelve) y `mo_inicial_pct` (materia orgánica con la que arranca la partida).
 
 3. **Propiedades por estrato con suelo** (viajan con la tierra, regla 9):
@@ -72,7 +72,9 @@ Momento de referencia: el primer otoño en que el bancal que lleva tres años re
 6. **Salud del suelo (0–100, D3).** Es un valor **derivado**, no guardado: sale de la materia orgánica y del pH del sitio (F2) y es 0 sin capa fértil. Es el parámetro que consultan el jugador, cultivos, vegetación y estado ecológico. Los efectos de cada tramo de salud (rendimiento, establecimiento de plántulas) son de cultivos y vegetación, que leen el valor y fijan sus umbrales (B: ecology §4, tabla de efectos). Suelo publica además `MO` y `pH` en bruto, porque cada especie tiene su propio pH preferido.
 
 7. **Materia orgánica: dinámica** (F3). Cada día de juego, en cada sitio con estratos con suelo:
-   - **Sube** con el **aporte de la vegetación** (hojarasca y raíces: un flujo en % por día natural que publica vegetación, y que en los cultivos y el ganado puede ser menor o negativo según su manejo; contrato provisional, Parámetros) y con las enmiendas (regla 8). La subida se frena al acercarse a `mo_max_pct`.
+   - **Sube** con el **aporte de la vegetación** y con las enmiendas (regla 8). La subida se frena al acercarse a `mo_max_pct`. El aporte es un flujo de **kg de materia orgánica por celda y día natural** que publica vegetación (hojarasca, planta muerta y herbácea que se pudren; en los cultivos y el ganado puede ser menor o negativo según su manejo). Suelo lo convierte a su `mo_pct` (F3, `aporte_pct_dia`) con la masa de suelo de la capa activa de la celda. Es la unidad de vegetación y el contrato vale entre los dos borradores hasta que se aprueben (regla 15).
+   - **Fijadoras de nitrógeno:** suelo no guarda nitrógeno (pregunta 2, decidida). Las fijadoras actúan por un aporte mayor que publica vegetación (su `factor_aporte_fijadora`); suelo no lee «presencia de fijadoras».
+   - Un aporte sobre un sitio sin tierra con suelo en su capa activa no se aplica (suelo no se crea: regla 9), y en un sitio con agua visible no se aplica ese día (regla 7, último punto). Simplificación declarada: esa parte del flujo de vegetación no llega al suelo.
    - **Baja** con la mineralización, proporcional a la materia orgánica y a la humedad del suelo (sin agua, no se descompone), y mayor cuanto más desnudo está el sitio (`k_desnudo`).
    - Es una **tasa lenta** (`partida/tiempo`, regla 4): se aplica por día natural × `factor_calendario`.
    - Un sitio con **agua visible** (estado Con agua o Inundado de hidrología, el mismo criterio que usan clima y vegetación) no cambia su materia orgánica ese día: se congela. Su cobertura cuenta 0, como en hidrología y clima.
@@ -81,23 +83,33 @@ Momento de referencia: el primer otoño en que el bancal que lleva tres años re
    - Cada recurso con la etiqueta `enmienda` (`produccion/recursos-y-materiales`, regla 5) tiene una ficha en `data/` con su `efecto_mo_pct`, su `efecto_ph` y su `dosis_ref` (F4). Sin valores en el código.
    - Suelo devuelve la **cantidad realmente aplicada**; solo esa se consume. Lo que no se aplica (por el tope de dosis o por rechazo) no se consume ni se destruye: sigue en el almacén o en la carga del colono (pilar 3).
    - Se rechaza, sin cambios, el comando sobre un sitio sin suelo en su capa activa o con agua visible.
+   - **Montón de ceniza o de residuo vegetal sin recoger** (D33; decisión del usuario, 2026-11-27, pregunta 7): aplica su enmienda de forma pasiva y lenta al suelo bajo él, con la misma ficha. Suelo pone el efecto; la tasa y la regla del montón son de `procesos-y-subproductos` (provisional: sin especificar, así que en el MVP la ceniza y el residuo en montón no cambian el suelo hasta que procesos fije la tasa). No hay contaminación global (D32).
    - **No cambia la humedad:** el agua del compost mojado o del riego entra por el aporte de hidrología (su regla 12), no por suelo.
 
 9. **El suelo viaja con la tierra** (`mundo/terraformacion`, regla 6; recursos, regla 4). La tierra «con suelo» es un recurso con dos atributos continuos, `mo_pct` y `ph`, cuyo rango declara esta especificación. Excavar saca estratos con sus valores; el relleno crea estratos con los valores del lote, en el orden de terraformación (sin suelo primero, con suelo encima). La materia orgánica total (Σ volumen × `mo_pct`) se conserva al mover tierra, y el sitio donde se excavó queda con lo que hay debajo, que es más pobre: no hay forma de crear suelo moviendo tierra.
 
 10. **pH: dinámica** (F5). El pH solo cambia por enmiendas (regla 8) y vuelve despacio a `ph_base` de su sustrato (tasa lenta). Un exceso de ceniza o de cal lo sube y baja la salud (F2): consecuencia local, no un aviso.
 
-11. **Lo que suelo da a hidrología.** Las propiedades hidráulicas de la regla 2, por sustrato y fijas durante la partida. En el MVP **la materia orgánica no cambia la hidráulica** (ni la retención ni la infiltración): lo que hace la vegetación en el agua sale de `mejora_veg` y `sombra_veg` de hidrología. Que la materia orgánica y la compactación entren en F2 y F3 es la pregunta abierta 3 (exige propagación a hidrología, aprobada).
+11. **Lo que suelo da a hidrología.** Las propiedades hidráulicas de la regla 2, por sustrato y fijas durante la partida. En el MVP **la materia orgánica no cambia la hidráulica** (ni la retención ni la infiltración): lo que hace la vegetación en el agua sale de `mejora_veg` y `sombra_veg` de hidrología. Que la materia orgánica y la compactación entren en F2 y F3 queda aplazado a la Vertical slice con ganadería (decisión del usuario, 2026-11-27, pregunta 3): exigirá propagación a hidrología (aprobada).
 
 12. **Aplazado de forma explícita** (no se diseña aquí):
-    - **Erosión y deposición:** hidrología no erosiona en el MVP (elección del usuario, 2026-11-21).
+    - **Erosión y deposición:** hidrología no erosiona y suelo tampoco en el MVP (elección del usuario, 2026-11-21; confirmada para suelo el 2026-11-27, pregunta 4): el suelo desnudo se empobrece solo por mineralización (F3, `k_desnudo`). **El ejemplo del pilar 1 «talar la ladera sube la erosión justo debajo» queda sin soporte en el MVP**; sigue siendo deseable para más adelante y no se descarta.
     - **Compactación** por pastoreo y tránsito: llega con `agricultura/ganaderia` (Vertical slice).
-    - **Nutrientes explícitos** (nitrógeno, fósforo, potasio), salinidad y nivel freático: R-05 los cita como ampliaciones; B: ecology los lleva a «salud del suelo». Las fijadoras de nitrógeno actúan por su aporte de materia orgánica (vegetación).
+    - **Nutrientes explícitos** (nitrógeno, fósforo, potasio), salinidad y nivel freático: R-05 los cita como ampliaciones; B: ecology los lleva a «salud del suelo». Las fijadoras de nitrógeno actúan por su aporte de materia orgánica mayor (vegetación; decisión del usuario, 2026-11-27, pregunta 2).
+    - **Temperatura en la mineralización:** la mineralización no usa la temperatura local de clima (decisión del usuario, 2026-11-27, pregunta 8).
     - **Maduración del estiércol fresco y la vermicultura:** de `produccion/procesos-y-subproductos`.
 
 13. **Sin avisos.** Suelo no avisa de nada: ni de «suelo agotándose» ni de lo que podría pasar (principio transversal). El suelo pobre se ve en el mundo y en la capa de suelo.
 
 14. **Determinismo.** Suelo no usa números aleatorios. El estado es función del inicio, de las órdenes y de lo que leen de hidrología y vegetación; mismo resultado a cualquier velocidad de juego (la integración de las tasas lentas es del ADR de `partida/tiempo`, regla 4).
+
+15. **Contrato con vegetación** (el mismo texto, por los dos lados; requisitos S1 a S6 de `ecologia/vegetacion`). Vigente entre los dos borradores:
+    - **S1 · Fertilidad.** Suelo publica por celda la **salud del suelo** (0–100, regla 6), que vegetación lee como su «fertilidad» (F3 de vegetación) con el significado de la regla 6. Vegetación lee además `MO` y `pH` en bruto; en el MVP no usa tolerancias de pH por especie (actúan por la salud).
+    - **S2 · Aporte.** Vegetación publica por celda, en el cierre de su paso diario, el aporte de materia orgánica en **kg por celda y día natural** (promedio del paso). Suelo lo lee con un día de retraso y lo convierte (F3). La unidad es la de vegetación.
+    - **S3 · Fijadoras.** No hay lectura de presencia: las fijadoras publican más aporte (`factor_aporte_fijadora` de vegetación).
+    - **S4 · Herbácea de una celda terraformada.** Vegetación la entrega entera como aporte de esa celda en ese paso (regla 7 de aquí aplica si queda tierra con suelo); no viaja con la tierra.
+    - **S5 · Orden.** En la fase 3: hidrología → suelo → vegetación → cultivos. Suelo lee la humedad del cierre de hoy y el aporte y la cobertura del cierre de ayer; vegetación y cultivos leen la salud que suelo cerró hoy.
+    - **S6 · pH y salinidad.** Suelo modela pH (regla 10); salinidad no. Tolerancia por especie al pH: aplazada (en vegetación, pregunta 21).
 
 ### Estados y transiciones
 
@@ -110,7 +122,7 @@ El suelo no tiene estados enumerados propios, salvo si el sitio tiene capa fért
 
 Los valores de `MO` y `pH` no «pasan» a otro estado: cambian de forma continua (reglas 7 y 10).
 
-**Orden del paso diario de suelo** (fase 3 de `partida/tiempo`, regla 12; propuesta, pregunta 9):
+**Orden del paso diario de suelo** (fase 3 de `partida/tiempo`, regla 12; decisión del usuario, 2026-11-27, pregunta 9; declararlo en `partida/tiempo` es propagación):
 1. Se recalculan capa fértil, `MO` y `pH` del sitio con los cambios de columna de la fase 1.
 2. Se aplica F3 (materia orgánica) con la humedad que hidrología cerró en esta misma fase 3 (corre **antes**) y con el aporte y la cobertura que vegetación publicó en el cierre del día anterior.
 3. Se aplica F5 (retorno del pH).
@@ -125,7 +137,7 @@ Suelo no lee nada de lo que vegetación publica en el mismo paso: la lectura lle
 | mundo/generacion-del-mapa | Columna de estratos, marca de suelo, catálogo de sustratos y su `tipo` | `mo_inicial_pct` y `ph_base` por sustrato (para la columna inicial) | Generación: la columna y el catálogo; suelo: las propiedades de la regla 2 |
 | mundo/terraformacion | Cambios de la columna (corte, relleno), espesor de la capa fértil | Atributos `mo_pct` y `ph` de la tierra con suelo; capa fértil por sitio | Terraformación (el cambio); suelo (qué viaja y qué es capa fértil) |
 | agua/hidrologia | Humedad del suelo por sitio y estado Con agua o Inundado, cerrados en la fase 3 | Propiedades hidráulicas por sustrato | Hidrología (humedad); suelo (propiedades) |
-| ecologia/vegetacion | Aporte de materia orgánica y cobertura por sitio (cierre del día anterior) | `MO`, `pH`, salud y capa fértil por sitio | Vegetación (aporte, cobertura, viabilidad); suelo (estado) |
+| ecologia/vegetacion | Aporte de materia orgánica (kg por celda y día natural) y cobertura por sitio (cierre del día anterior) | `MO`, `pH`, salud (que vegetación lee como fertilidad) y capa fértil por sitio | Vegetación (aporte, cobertura, viabilidad); suelo (estado). Contrato de la regla 15 |
 | agricultura/cultivos, agricultura/ganaderia | Su aporte (rotación, barbecho, estiércol, extracción) por el mismo canal que vegetación, o comandos de enmienda | `MO`, `pH`, salud | Ellos (su aporte y los efectos de la salud); suelo (estado) |
 | produccion/recursos-y-materiales | Recursos con etiqueta `enmienda`; atributos continuos de la tierra | Cantidad realmente aplicada de una enmienda; rango de `mo_pct` y `ph` | Recursos (el catálogo); suelo (la ficha de enmienda y los rangos) |
 | produccion/procesos-y-subproductos | Compost, humus y estiércol maduro como recursos con etiqueta `enmienda`; efectos de los residuos acumulados (D33) | Fichas de enmienda (`data/`) | Procesos (la producción y D33); suelo (el efecto en el suelo) |
@@ -175,13 +187,18 @@ La fórmula S se define como:
 
 La fórmula MO' se define como:
 
+`aporte = aporte_kg_dia × 100 / (área × espesor_capa_m × densidad_suelo_kg_m3)` (conversión de kg por celda y día natural a % de la masa de la capa activa)
+
 `MO' = clamp(MO + (aporte × (1 − MO / mo_max_pct) − k_mineralizacion × MO × (1 + k_desnudo × (1 − cob)) × H / 100) × días_naturales, 0, mo_max_pct)`, con `días_naturales = factor_calendario` (en el primer día parcial, la fracción de `partida/tiempo`, regla 3)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | MO | float | 0–`mo_max_pct` | % | calculado | Materia orgánica de un estrato con suelo, al empezar el paso |
-| aporte | float | −0,01–0,02 | % por día natural | calculado (vegetación) | Aporte de vegetación, cultivos y ganado. Contrato provisional: `aporte_mo_pct_dia` × `cob`. Puede ser negativo (extracción de un cultivo) |
+| aporte_kg_dia | float | −5–50 por celda | kg por celda y día natural | calculado (vegetación, cierre de ayer) | Aporte de vegetación, cultivos y ganado (regla 15, S2). Puede ser negativo (extracción de un cultivo) |
+| aporte | float | −0,01–0,02 | % por día natural | calculado | El anterior convertido a % de la masa de suelo de la capa activa |
+| área | float | > 0 | m² | calculado | Área de la celda (→ ADR: resolución de la rejilla) |
+| densidad_suelo_kg_m3 | float | 800–1800 | kg/m³ | data/ | Densidad aparente del suelo de la capa activa; valor técnico para convertir masa a % |
 | mo_max_pct | float | 5–25 | % | data/ | Tope físico de la materia orgánica |
 | k_mineralizacion | float | 0–0,002 | 1/día natural | data/ | Fracción de la materia orgánica que se mineraliza por día con el suelo húmedo y cubierto |
 | k_desnudo | float | 0–3 | — | data/ | Cuánto más rápido se mineraliza un suelo sin cobertura |
@@ -191,7 +208,8 @@ La fórmula MO' se define como:
 
 **Rango de salida:** de 0 a `mo_max_pct`, sin recortes salvo el `clamp`. Con aporte = 0 y cobertura 0, decae hacia 0. Con aporte alto y suelo húmedo, se acerca al equilibrio `aporte (1 − MO/mo_max) = k_min × MO × (1 + k_desnudo (1 − cob)) × H/100`, que es menor que `mo_max_pct`. Con H = 0 no hay mineralización (sin agua no se descompone) y la materia orgánica solo sube. Un sitio con agua visible no se calcula (regla 7).
 **Es una tasa:** con `factor_calendario` de 6,09 el paso explícito se aparta del balance continuo por el término de pérdida (`k × 6,09` ≈ 0,0024 con los valores propuestos, muy pequeño); el invariante por proceso de `partida/tiempo` (regla 4) se cumple con holgura, y cómo se integra (explícito o con la solución exacta) es del ADR.
-**Ejemplo** (por día natural): limo con MO = 2 %, cob = 0,5, H = 50, `aporte_mo_pct_dia` 0,003 (aporte = 0,0015), `mo_max_pct` 12, `k_mineralizacion` 0,0004, `k_desnudo` 1: subida = 0,0015 × (1 − 2/12) = 0,00125; pérdida = 0,0004 × 2 × 1,5 × 0,5 = 0,0006; neto = +0,00065 por día natural, +0,0040 por día de juego con 15 días por estación (≈ 0,24 puntos por año de juego de 60 días). Sin cobertura y con H = 50, la pérdida es 0,0008 y no hay subida: el suelo desnudo pierde 0,0008 por día natural.
+**Conversión del aporte (ejemplo):** vegetación publica 0,5 kg por día natural en una celda de 16 m² con `espesor_capa_m` 1 y `densidad_suelo_kg_m3` 1300: aporte = 0,5 × 100 / (16 × 1 × 1300) = 0,0024 % por día natural. **Calibración pendiente:** con los valores de hojarasca de vegetación el aporte sale mucho menor que el objetivo de la pregunta 11 (erial a fértil en unos 10 años); hay que calibrar con el soak (vegetación y esta especificación) antes de fijar los dos juegos de valores.
+**Ejemplo** (por día natural; aporte ya convertido): limo con MO = 2 %, cob = 0,5, H = 50, aporte = 0,0015 % por día natural, `mo_max_pct` 12, `k_mineralizacion` 0,0004, `k_desnudo` 1: subida = 0,0015 × (1 − 2/12) = 0,00125; pérdida = 0,0004 × 2 × 1,5 × 0,5 = 0,0006; neto = +0,00065 por día natural, +0,0040 por día de juego con 15 días por estación (≈ 0,24 puntos por año de juego de 60 días). Sin cobertura y con H = 50, la pérdida es 0,0008 y no hay subida: el suelo desnudo pierde 0,0008 por día natural.
 **Equilibrio de referencia:** con cob = 0,5 y H = 40, el equilibrio sale en torno a 4 %; con cob = 1, en torno a 7 %; con cob = 0, en 0. Por eso la vegetación y el suelo húmedo sostienen la materia orgánica y el erial desnudo la pierde.
 
 ### F4. Enmienda aplicada
@@ -243,6 +261,7 @@ La fórmula se define como:
 - **Si se aplica ceniza hasta superar `ph_optimo_max`:** la salud baja por f_ph. Es el efecto de pasarse; no hay aviso. El pH vuelve a su base despacio (F5).
 - **Si se aplica una enmienda a un suelo con MO = `mo_optima_pct` o más:** la salud no sube (F2); el efecto sobre `MO` sigue frenado por F4. El jugador puede malgastar recursos: es su decisión.
 - **Si el aporte de vegetación es negativo (cultivo que extrae):** F3 resta; `MO` nunca baja de 0 (`clamp`).
+- **Si vegetación publica aporte en un sitio sin tierra con suelo en su capa activa, o con agua visible:** no se aplica y no se acumula (regla 7; simplificación declarada). No se crea suelo.
 - **Si llegan dos cambios de columna y una enmienda en el mismo paso:** primero los cambios de columna (clave canónica de terraformación), después las enmiendas (clave canónica de los comandos), y el paso diario recalcula con el resultado. No depende del orden de llegada.
 - **Si un mod añade un sustrato de tierra sin `ph_base`, `mo_inicial_pct` o alguna propiedad hidráulica:** la validación de datos lo rechaza al arrancar, con un mensaje que nombra el sustrato y la propiedad. Un sustrato de tipo roca solo necesita las hidráulicas.
 - **Si un mod añade un recurso de enmienda sin ficha:** el recurso no es aplicable; la validación avisa de la etiqueta sin ficha.
@@ -258,7 +277,7 @@ La fórmula se define como:
 | mundo/generacion-del-mapa (aprobada) | Fuerte | Columna de estratos con marca de suelo, catálogo de sustratos y su propiedad `tipo` (regla 6) | — |
 | mundo/terraformacion (aprobada) | Fuerte | Cambios de columna; regla 6 (suelo viaja con la tierra, capa fértil) | — |
 | agua/hidrologia (aprobada) | Fuerte | Humedad del suelo y estado Con agua o Inundado por sitio, cerrados en la fase 3 | — |
-| ecologia/vegetacion | Fuerte | Cobertura y aporte de materia orgánica por sitio (cierre del día anterior); misma cobertura que usan hidrología y clima | Provisional: aporte de materia orgánica de las plantas iniciales en `data/` (`aporte_mo_pct_dia` × cobertura) |
+| ecologia/vegetacion (borrador) | Fuerte | Cobertura y aporte de materia orgánica en kg por celda y día natural por sitio (cierre del día anterior); misma cobertura que usan hidrología y clima (regla 15) | Contrato provisional entre borradores hasta que vegetación se apruebe |
 | partida/tiempo (aprobado) | Fuerte | Cambio de día, `factor_calendario`, clases de procesos (regla 4) y fases del paso (regla 12) | — |
 | produccion/recursos-y-materiales (aprobada) | Débil | Recursos con etiqueta `enmienda`; atributos continuos de la tierra (regla 4, F1) | — |
 | produccion/procesos-y-subproductos | Débil | Compost, humus y estiércol maduro como enmiendas; efecto de los residuos acumulados (D33) | Sin especificación: en el MVP solo hay enmiendas de recursos existentes (`ceniza`) |
@@ -279,7 +298,7 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que t
 | `retencion_mm_por_m` | 40 / 60 / 180 / 200 / 5 | 5–300 | La humedad no baja nunca | Se seca en un día | Hidrología F3 |
 | `k_percolacion_mm_dia` | 20 / 15 / 5 / 1 / 0,5 | 0,1–200 | El cauce se pierde por su lecho | El acuífero no se recarga | Hidrología F3 |
 | `k_lateral_mm_dia` | 10 / 10 / 10 / 5 / 0 | 0–50 | El riego deja de hacer falta | Solo se humedece el borde del agua | Hidrología F7 |
-| `humedad_campo_pct` | 50 / 50 / 50 / 50 / 50 | 20–90 | Casi nunca percola | Percola hasta secarse | Hidrología F3 (hoy global; por sustrato, según su Dependencias) |
+| `humedad_campo_pct` | 50 / 50 / 50 / 50 / 50 | 20–90 | Casi nunca percola | Percola hasta secarse | Hidrología F3 (por sustrato desde 2026-11-27, pregunta 12; con 50 en todos no cambia el comportamiento) |
 
 **Propiedades químicas por sustrato** (propuestas para un mediterráneo semiárido sobre materiales calcáreos).
 
@@ -300,10 +319,10 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que t
 | `k_mineralizacion` | 0,0004 | 0–0,002 | El suelo no guarda materia orgánica | La materia orgánica no se pierde nunca | F3 |
 | `k_desnudo` | 1 | 0–3 | El suelo desnudo se agota en meses | Dejar el suelo pelado no cuesta | F3 |
 | `k_retorno_ph` | 0,002 | 0–0,02 | Las enmiendas de pH no duran | Duran para siempre | F5 |
-| `aporte_mo_pct_dia` (contrato provisional; de vegetación) | 0,003 por unidad de cobertura | −0,01–0,02 | La vegetación enriquece de golpe | Plantar no mejora el suelo (rompe el pilar 1) | F3 |
+| `densidad_suelo_kg_m3` | 1300 | 800–1800 | La materia orgánica de la vegetación pesa poco en el %: plantar casi no mejora el suelo | La vegetación enriquece de golpe | F3 (conversión del aporte) |
 | `dosis_max_frac` | 2 | 1–4 | Se tira todo el stock en un sitio | Hay que aplicar muchas veces | F4 |
 
-**Fichas de enmienda** (propuestas; convertidas de B: agriculture «Enmiendas al suelo», a 1 punto de salud = 0,04 puntos de MO; los recursos no existentes en el MVP son contenido de `procesos-y-subproductos`). La unidad de cada recurso y la `dosis_ref` definitiva dependen de esa especificación (pregunta 6).
+**Fichas de enmienda** (propuestas; convertidas de B: agriculture «Enmiendas al suelo», a 1 punto de salud = 0,04 puntos de MO; los recursos no existentes en el MVP son contenido de `procesos-y-subproductos`). En el MVP solo la `ceniza` lleva la etiqueta `enmienda` (decisión del usuario, 2026-11-27, pregunta 5). La unidad de cada recurso y la `dosis_ref` definitiva de los demás dependen de esa especificación (pregunta 6, decidida: valores de B: agriculture traducidos a materia orgánica; contrato provisional con procesos).
 
 | Enmienda (recurso) | `efecto_mo_pct` | `efecto_ph` | `dosis_ref` | Origen |
 |---|---|---|---|---|
@@ -347,7 +366,7 @@ El jugador lee el suelo en el suelo (principio transversal). Mientras se use gre
 | mundo/clima (aprobada) | Regla 11: cobertura con agua visible = 0; misma cobertura que hidrología | Regla 7; F3 |
 | produccion/recursos-y-materiales (aprobada) | Regla 4 (atributos continuos de la tierra) y F1 (mezcla); etiqueta `enmienda` (regla 5); `ceniza` y `residuos_vegetales` del catálogo | Reglas 8 y 9; F1, F4 |
 | partida/tiempo (aprobado) | Clases de procesos (regla 4), fases del paso (regla 12), `factor_calendario` (F2), primer día parcial (regla 3) | Reglas 7, 8 y 14; F3, F5 |
-| ecologia/vegetacion (sin especificación) | Cobertura y aporte de materia orgánica por sitio; viabilidad por pH y salud | Reglas 6 y 7; F2, F3 |
+| ecologia/vegetacion (borrador) | Cobertura y aporte de materia orgánica por sitio (kg por celda y día); fertilidad = salud | Reglas 6, 7 y 15; F2, F3 |
 | agricultura/cultivos, agricultura/ganaderia (sin especificación) | Aporte, extracción y rotación; efectos de la salud | Reglas 7 y 12 |
 
 ## Pendiente de arquitectura (→ ADR)
@@ -363,16 +382,31 @@ El jugador lee el suelo en el suelo (principio transversal). Mientras se use gre
 
 ## Preguntas abiertas
 
-1. **[PREGUNTA] Dueño de la materia orgánica** (reglas 3 y 7; mapa de sistemas, ciclo 3). El mapa dice que «la vegetación publica cobertura y materia orgánica; suelo y clima solo la leen». Este borrador lo interpreta así: **suelo guarda la materia orgánica** (el stock, R-05: propiedad inicial del suelo) y **vegetación, cultivos y ganado publican el aporte diario** (flujo, puede ser negativo). La alternativa: que vegetación guarde la materia orgánica y suelo solo la lea. Recomendación: la primera, porque la materia orgánica viaja con la tierra al excavar (terraformación, regla 6) y eso solo lo puede hacer quien guarda el stock.
-2. **[PREGUNTA] Qué propiedades guarda el suelo** (reglas 3 y 6). El borrador guarda `mo_pct` y `ph` (las de R-05) y deriva la salud (0–100, D3). Opciones: (a) esas dos (recomendado); (b) añadir un nutriente explícito (nitrógeno), que da sentido a las fijadoras y a la rotación, a costa de otra propiedad por estrato y otra fórmula. B: ecology lleva NPK a «salud del suelo» y la fija a futuro. Con (a), las fijadoras actúan con un aporte de materia orgánica mayor (vegetación) y la rotación y el monocultivo, con el aporte negativo o positivo de cultivos.
-3. **[PREGUNTA] Efecto hidráulico de la materia orgánica y la compactación** (regla 11). El borrador no los incluye en el MVP: la hidráulica es fija por sustrato y la vegetación afecta al agua por `mejora_veg` y `sombra_veg`. Opciones: (a) no en el MVP, aplazar a la Vertical slice con ganadería (recomendado); (b) una retención y una infiltración efectivas con la materia orgánica en hidrología F2 y F3, lo que exige `/propagate-design-change` sobre hidrología (aprobada) y complica su invariante de la regla 17.
-4. **[PREGUNTA] Erosión** (regla 12). Hidrología no erosiona en el MVP (2026-11-21). El pilar 1 usa como ejemplo «talar la ladera sube la erosión justo debajo». Opciones: (a) sin erosión en el MVP, y el suelo desnudo solo se empobrece por mineralización (recomendado: F3 ya lo hace con `k_desnudo`); (b) un lavado de materia orgánica del suelo desnudo en pendiente, que sería una erosión simplificada sin transporte de sedimento. No se toca la hidrología aprobada.
-5. **[PREGUNTA] Mezcla del pH y atributos de la tierra** (reglas 3 y 9; F1). La tierra con suelo lleva dos atributos continuos, `mo_pct` y `ph`, y recursos los mezcla con la media ponderada. El pH es logarítmico; la media aritmética es una aproximación. Además, recursos habla de un solo «atributo `suelo`» (Interacción, `produccion/recursos-y-materiales`): hay que actualizarlo a dos atributos. Propuesta: aceptar la aproximación y propagar el cambio a recursos.
-6. **[PREGUNTA] Unidades y fichas de las enmiendas** (regla 8; F4 y Parámetros). La `dosis_ref` está en «unidad del recurso por m²» porque los recursos compost, humus, estiércol y polvo de hueso no existen en el MVP y sus unidades las fijará `produccion/procesos-y-subproductos`. Los valores salen de B: agriculture traducidos a materia orgánica (1 punto de salud = 0,04 puntos de MO); la maduración del estiércol fresco y la humedad del compost quedan fuera.
-7. **[PREGUNTA] Residuos acumulados bajo un montón** (regla 8; D33). D33 dice que los residuos no recogidos tienen efectos sobre el suelo, y recursos y mapa lo asignan a `procesos-y-subproductos`. Propuesta: un montón de ceniza o de residuo vegetal aplica su enmienda de forma pasiva y lenta al suelo bajo él, con la misma ficha de enmienda (suelo pone el efecto; procesos, la tasa). Hay que decidir si el suelo bajo un montón se enriquece, se empobrece o se contamina (D32: no hay contaminación global; sí efectos locales).
-8. **[PREGUNTA] Temperatura en la mineralización** (regla 7; F3). El borrador no usa la temperatura local de clima: la mineralización depende solo de la humedad y de la cobertura. Opciones: (a) no en el MVP (recomendado); (b) factor de temperatura, que añade una lectura de clima (el mapa ya cuenta a suelo entre los consumidores de la temperatura local).
-9. **[PREGUNTA] Orden del paso diario** (Estados y transiciones). Propuesta: hidrología → suelo → vegetación → cultivos, con la lectura de vegetación a suelo con un día de retraso. Hay que declararlo en `partida/tiempo` (regla 12), que reúne el orden parcial de cada sistema.
-10. **[PREGUNTA] Materia orgánica y pH iniciales** (regla 2; Parámetros). El borrador los da por sustrato (`mo_inicial_pct`, `ph_base`): el erial empieza con salud entre 2,5 (grava) y 25 (arcilla), y las orillas del antiguo río (D10) lo mejoran por la vegetación inicial, no por un bonus del suelo. Opciones: (a) uniforme por sustrato (recomendado, sin bonus); (b) un bonus de materia orgánica cerca del agua o de la charca inicial, que habría que colocar en generación.
-11. **[PREGUNTA] Valores de calibración.** `mo_optima_pct`, `k_mineralizacion`, `k_desnudo`, `aporte_mo_pct_dia`, los efectos de las enmiendas y las franjas de pH son propuestas. Se calibran con vegetación y cultivos (cuánta salud necesitan, cuántos años debe tardar el erial en ser fértil) y con el soak. Objetivo de partida: del erial (salud ≈ 20) a fértil (salud ≈ 70+) en unos 10 años de juego con vegetación y compost; sin vegetación y sin enmiendas, que no llegue a ser fértil.
-12. **[PREGUNTA] Propiedades hidráulicas.** Suelo adopta los valores de hidrología tal cual, y pasa `humedad_campo_pct` de un valor global a uno por sustrato (con 50 en todos, sin cambio de comportamiento). Si se acepta, hidrología marca «provisional, de suelo» como «de suelo» (propagación menor, F3). Si se quiere que `humedad_campo_pct` siga global, se quita de la ficha del sustrato.
-13. **[PREGUNTA] Bioma.** La cadena «agua → humedad → bioma → vegetación» (B: water) nombra un bioma que cambia (erial, fértil, ribera). El borrador no define biomas en suelo: la viabilidad de cada especie la decide vegetación con la humedad, la salud, el pH y la capa fértil. Si se quiere una etiqueta de bioma, es de `ecologia/estado-ecologico`.
+**Las 13 preguntas están resueltas por el usuario el 2026-11-27, con la opción recomendada en todas** (se conservan numeradas porque otros documentos las citan). El texto de cada una queda como registro de las opciones; la decisión está aplicada en las reglas. Resumen:
+1. Suelo guarda la materia orgánica; vegetación, cultivos y ganado publican el aporte (kg por celda y día natural; regla 15).
+2. Dos propiedades, `mo_pct` y `ph`; sin nutrientes explícitos; las fijadoras actúan por más aporte.
+3. Sin efecto hidráulico de la materia orgánica ni de la compactación en el MVP.
+4. **Sin erosión en el MVP**; el suelo desnudo se empobrece por mineralización. El ejemplo del pilar 1 «talar la ladera sube la erosión» queda sin soporte en el MVP y sigue siendo deseable más adelante.
+5. Dos atributos continuos, `mo_pct` y `ph`, con media aritmética del pH; propagar a recursos (un solo atributo `suelo` pasa a dos); la etiqueta `enmienda` va a la ceniza.
+6. Fichas de enmienda y `dosis_ref` como están; las unidades de los recursos aún inexistentes son contrato provisional con `procesos-y-subproductos`.
+7. Un montón de ceniza o de residuo vegetal aplica su enmienda de forma pasiva y lenta al suelo bajo él con la misma ficha (suelo pone el efecto; procesos, la tasa). **Provisional**: depende de `procesos-y-subproductos`, sin especificar.
+8. Sin temperatura en la mineralización.
+9. Orden de la fase 3: hidrología → suelo → vegetación → cultivos; propagar a `partida/tiempo`.
+10. MO y pH iniciales uniformes por sustrato, sin bonus cerca del agua.
+11. Valores de calibración como propuestas, a calibrar con el soak y con vegetación (ver nota de F3 sobre la magnitud del aporte).
+12. Suelo adopta las propiedades hidráulicas de hidrología; `humedad_campo_pct` por sustrato (50 en todos).
+13. Sin biomas en suelo; una etiqueta de bioma sería de `ecologia/estado-ecologico`.
+
+1. **Resuelta (usuario, 2026-11-27): dueño de la materia orgánica** (reglas 3 y 7; mapa de sistemas, ciclo 3). El mapa dice que «la vegetación publica cobertura y materia orgánica; suelo y clima solo la leen». Este borrador lo interpreta así: **suelo guarda la materia orgánica** (el stock, R-05: propiedad inicial del suelo) y **vegetación, cultivos y ganado publican el aporte diario** (flujo, puede ser negativo). La alternativa: que vegetación guarde la materia orgánica y suelo solo la lea. Recomendación: la primera, porque la materia orgánica viaja con la tierra al excavar (terraformación, regla 6) y eso solo lo puede hacer quien guarda el stock.
+2. **Resuelta (usuario, 2026-11-27): qué propiedades guarda el suelo** (reglas 3 y 6). El borrador guarda `mo_pct` y `ph` (las de R-05) y deriva la salud (0–100, D3). Opciones: (a) esas dos (recomendado); (b) añadir un nutriente explícito (nitrógeno), que da sentido a las fijadoras y a la rotación, a costa de otra propiedad por estrato y otra fórmula. B: ecology lleva NPK a «salud del suelo» y la fija a futuro. Con (a), las fijadoras actúan con un aporte de materia orgánica mayor (vegetación) y la rotación y el monocultivo, con el aporte negativo o positivo de cultivos.
+3. **Resuelta (usuario, 2026-11-27): efecto hidráulico de la materia orgánica y la compactación** (regla 11). El borrador no los incluye en el MVP: la hidráulica es fija por sustrato y la vegetación afecta al agua por `mejora_veg` y `sombra_veg`. Opciones: (a) no en el MVP, aplazar a la Vertical slice con ganadería (recomendado); (b) una retención y una infiltración efectivas con la materia orgánica en hidrología F2 y F3, lo que exige `/propagate-design-change` sobre hidrología (aprobada) y complica su invariante de la regla 17.
+4. **Resuelta (usuario, 2026-11-27): erosión** (regla 12). Hidrología no erosiona en el MVP (2026-11-21). El pilar 1 usa como ejemplo «talar la ladera sube la erosión justo debajo». Opciones: (a) sin erosión en el MVP, y el suelo desnudo solo se empobrece por mineralización (recomendado: F3 ya lo hace con `k_desnudo`); (b) un lavado de materia orgánica del suelo desnudo en pendiente, que sería una erosión simplificada sin transporte de sedimento. No se toca la hidrología aprobada.
+5. **Resuelta (usuario, 2026-11-27): mezcla del pH y atributos de la tierra** (reglas 3 y 9; F1). La tierra con suelo lleva dos atributos continuos, `mo_pct` y `ph`, y recursos los mezcla con la media ponderada. El pH es logarítmico; la media aritmética es una aproximación. Además, recursos habla de un solo «atributo `suelo`» (Interacción, `produccion/recursos-y-materiales`): hay que actualizarlo a dos atributos. Propuesta: aceptar la aproximación y propagar el cambio a recursos.
+6. **Resuelta (usuario, 2026-11-27): unidades y fichas de las enmiendas** (regla 8; F4 y Parámetros). La `dosis_ref` está en «unidad del recurso por m²» porque los recursos compost, humus, estiércol y polvo de hueso no existen en el MVP y sus unidades las fijará `produccion/procesos-y-subproductos`. Los valores salen de B: agriculture traducidos a materia orgánica (1 punto de salud = 0,04 puntos de MO); la maduración del estiércol fresco y la humedad del compost quedan fuera.
+7. **Resuelta (usuario, 2026-11-27; contrato provisional con procesos): residuos acumulados bajo un montón** (regla 8; D33). D33 dice que los residuos no recogidos tienen efectos sobre el suelo, y recursos y mapa lo asignan a `procesos-y-subproductos`. Propuesta: un montón de ceniza o de residuo vegetal aplica su enmienda de forma pasiva y lenta al suelo bajo él, con la misma ficha de enmienda (suelo pone el efecto; procesos, la tasa). Hay que decidir si el suelo bajo un montón se enriquece, se empobrece o se contamina (D32: no hay contaminación global; sí efectos locales).
+8. **Resuelta (usuario, 2026-11-27): temperatura en la mineralización** (regla 7; F3). El borrador no usa la temperatura local de clima: la mineralización depende solo de la humedad y de la cobertura. Opciones: (a) no en el MVP (recomendado); (b) factor de temperatura, que añade una lectura de clima (el mapa ya cuenta a suelo entre los consumidores de la temperatura local).
+9. **Resuelta (usuario, 2026-11-27): orden del paso diario** (Estados y transiciones). Propuesta: hidrología → suelo → vegetación → cultivos, con la lectura de vegetación a suelo con un día de retraso. Hay que declararlo en `partida/tiempo` (regla 12), que reúne el orden parcial de cada sistema.
+10. **Resuelta (usuario, 2026-11-27): materia orgánica y pH iniciales** (regla 2; Parámetros). El borrador los da por sustrato (`mo_inicial_pct`, `ph_base`): el erial empieza con salud entre 2,5 (grava) y 25 (arcilla), y las orillas del antiguo río (D10) lo mejoran por la vegetación inicial, no por un bonus del suelo. Opciones: (a) uniforme por sustrato (recomendado, sin bonus); (b) un bonus de materia orgánica cerca del agua o de la charca inicial, que habría que colocar en generación.
+11. **Resuelta (usuario, 2026-11-27): valores de calibración.** `mo_optima_pct`, `k_mineralizacion`, `k_desnudo`, `aporte_mo_pct_dia`, los efectos de las enmiendas y las franjas de pH son propuestas. Se calibran con vegetación y cultivos (cuánta salud necesitan, cuántos años debe tardar el erial en ser fértil) y con el soak. Objetivo de partida: del erial (salud ≈ 20) a fértil (salud ≈ 70+) en unos 10 años de juego con vegetación y compost; sin vegetación y sin enmiendas, que no llegue a ser fértil.
+12. **Resuelta (usuario, 2026-11-27): propiedades hidráulicas.** Suelo adopta los valores de hidrología tal cual, y pasa `humedad_campo_pct` de un valor global a uno por sustrato (con 50 en todos, sin cambio de comportamiento). Si se acepta, hidrología marca «provisional, de suelo» como «de suelo» (propagación menor, F3). Si se quiere que `humedad_campo_pct` siga global, se quita de la ficha del sustrato.
+13. **Resuelta (usuario, 2026-11-27): bioma.** La cadena «agua → humedad → bioma → vegetación» (B: water) nombra un bioma que cambia (erial, fértil, ribera). El borrador no define biomas en suelo: la viabilidad de cada especie la decide vegetación con la humedad, la salud, el pH y la capa fértil. Si se quiere una etiqueta de bioma, es de `ecologia/estado-ecologico`.
