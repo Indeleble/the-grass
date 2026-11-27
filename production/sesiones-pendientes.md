@@ -56,6 +56,40 @@ Límites: escribe solo en tus rutas. Commits con `git commit -- <rutas>` en tu r
 
 **Interpretación de «sin pasarse».** Se ha leído como «con precisión, sin desviarse». Si el usuario quería decir otra cosa, ajustar la hipótesis del prototipo de alineación antes de lanzarlo.
 
+## Base reutilizable de spikes y prototipos (aprobada por el usuario, 2026-11-27)
+
+**Cuándo:** después de integrar `spike-agua-2`, para extraer de los dos spikes a la vez, y **antes** de lanzar los prototipos de caminos, que serán sus primeros usuarios. La lanza la principal sin ventana, con Sonnet, en `main` (escribe `.claude/skills/` y `prototypes/base/`, que solo escribe la principal).
+
+**Decisión:** opción C + D del estudio del 2026-11-27. Una base con versión que **se copia** al crear cada spike (nunca se referencia en vivo) y un catálogo de piezas. Se comparten la infraestructura (banco de medida, andamiaje Godot) y las cargas de prueba (valle mínimo); **no** las soluciones candidatas (agua 2D, red 1D, caminos), que solo se copian a propósito desde el catálogo, sabiendo sus defectos.
+
+Prompt (para `claude -p --model sonnet`, en `C:\GameDev\The Grass`):
+
+```
+Eres la sesión principal de The Grass, en main, sin ventana. El usuario ha aprobado esta tarea (2026-11-27): aplícala sin pedir confirmación. No toques docs/ (salvo lo que se dice abajo), src/, data/ ni la memoria. Escribe los ficheros solo con Edit o Write, nunca con cat, echo, heredoc ni redirecciones por shell.
+
+Tarea: crear la base reutilizable de spikes y prototipos y el catálogo de piezas, y ajustar las skills `spike` y `prototype` para usarlos.
+
+1. prototypes/base/ (código desechable de prototipo: no entra en src/, sin TDD, cada fichero con la cabecera «SPIKE — NO PARA PRODUCCIÓN / Pieza de la base vN»):
+   - README.md: qué contiene, versión (v1), cómo se usa (se copia con scripts/nuevo-spike.ps1, nunca se referencia en vivo), reglas (un spike no modifica la base; la ficha anota la versión; una carga de prueba no se usa si el spike mide esa carga), limitaciones conocidas de cada pieza.
+   - CAMBIOS.md: v1, de dónde sale cada pieza.
+   - banco/: arnés de medida para consola .NET 8 sin Godot, extraído y generalizado de prototypes/spike-terreno-agua-caminos/sim y de prototypes/spike-agua-metodo-unico (si existe): lectura de argumentos, registro con los datos de la máquina (hilos, runtime, GC), calentamiento, repeticiones, mediana y máximo, salida en resultados/ con fecha, hash de determinismo de arrays, RNG con semilla inyectada (sin Random ni DateTime globales en la simulación), carga de parámetros desde JSON. Un .csproj y un Directory.Build.props propios que no importen el de la raíz.
+   - cargas/valle/: el generador mínimo de valle (Terrain.cs y sus parámetros) en la versión más correcta de los dos spikes, con sus límites escritos en el README (por ejemplo, cauce de pocas celdas y lecho no monótono si sigue así).
+   - godot/: plantilla de proyecto Godot 4.7.2 mono (versión en docs/90-referencias/godot/version.md): project.godot, .csproj con Godot.NET.Sdk, Directory.Build.props sin TreatWarningsAsErrors ni analizadores, escena con terreno de altura, cámara orbital sencilla y utilidad de captura, y ejecución sin pantalla con el _console.exe. Toma lo común de prototypes/duracion-del-dia, prototypes/guarda-pausa-auto y prototypes/spike-terreno-agua-caminos/godot. Compila con dotnet build y comprueba que importa sin pantalla.
+   - scripts/nuevo-spike.ps1 (copia la base, o las partes pedidas, a prototypes/<slug>/ y escribe en un BASE-VERSION.txt la versión copiada; rutas literales, sin variables construidas en la ruta salvo el parámetro del slug) y scripts/instalar-terrain3d.ps1 (descarga la versión fijada de Terrain3D a la carpeta del spike; no se versiona).
+   Comprueba que banco y la plantilla Godot compilan (dotnet build -c Release).
+2. prototypes/catalogo.md: una fila por pieza reutilizable de los spikes y prototipos existentes (incluidas las soluciones candidatas que NO entran en la base: agua 2D, red 1D, agua en GPU, caminos, banco de edición de Terrain3D, canal): qué es, ruta, spike de origen, en qué es fiable, defectos conocidos y si está en la base.
+3. .claude/skills/spike/SKILL.md y .claude/skills/prototype/SKILL.md: añade, sin quitar nada, que antes de construir se lee prototypes/catalogo.md y se arranca con prototypes/base/scripts/nuevo-spike.ps1 (copia, nunca referencia); la ficha o el informe anota la versión de la base; un spike no modifica la base y, si mejora una pieza, lo propone en su informe para que la principal la promocione (versión nueva en CAMBIOS.md); y la regla de no usar una carga de prueba que el propio spike mide.
+4. .gitignore: que no se versionen los bin/, obj/ ni .godot/ de prototypes/base ni addons de terceros descargados.
+Commits pequeños con git commit -- <rutas> (ficheros nuevos: git add -- <ruta> antes), terminando el mensaje con:
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SdWVFBxTEvaDzr1jSjNP8E
+
+Informe breve en español: commits, qué piezas entraron en la base y cuáles quedaron solo en el catálogo, y si compila.
+```
+
+**Después:** la principal añade a los prompts de `proto-uniones` y `proto-alineacion` que arranquen desde la base (plantilla Godot) y lean el catálogo.
+
 ## Segundo spike del agua: método único (decisión del usuario, 2026-11-27)
 
 **Contexto.** El primer spike (`docs/30-investigacion/spike-terreno-agua-caminos.md`, resultado PARCIAL) mostró que el agua 2D en rejilla dispersa cabe justa a 1x en un portátil de gama alta, no cabe a 5x ni a 50x, y que el asentamiento explícito tarda 340 s frente a los 60 s pedidos. Usar un método de agua distinto según la velocidad chocaría con `partida/tiempo` (aprobada): la partida debe dar el mismo resultado a cualquier velocidad. Por eso este spike busca **un solo método para todas las velocidades**.
