@@ -1,0 +1,14 @@
+# SpikeGodot mode=canal args=mode=canal out=C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-log.txt dir=C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados
+# godot=4.7.2-stable (official) adapter=NVIDIA GeForce RTX 4070 Laptop GPU driver=vulkan dotnet=10.0.15
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w0.5-carved-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w0.5-carved-1.0m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w0.5-geometry-aparte-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w1-carved-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w1-carved-1.0m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w1-geometry-aparte-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w2-carved-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w2-carved-1.0m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w2-geometry-aparte-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w3-carved-1.5m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w3-carved-1.0m.png size=1280x720
+canal saved C:/GameDev/The Grass/.claude/worktrees/spike-terreno/prototypes/spike-terreno-agua-caminos/resultados/B4-canal-w3-geometry-aparte-1.5m.png size=1280x720

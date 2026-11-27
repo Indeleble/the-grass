@@ -1,0 +1,4 @@
+# SpikeSim settle --size-km 8 --cell 1.5 --budget-s 300 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A9-settle-8km-c1.5.txt
+# 2026-11-27 09:50 threads=24 runtime=8.0.34 server_gc=False
+  day=1 volume=127131 delta=127131.4 stable_days=0 wall_s=461.0
+settle size=8000 cell=1.5 gen_s=0.255 settle_days=1 converged=False wall_s=460.955 substeps=234,281 ms_per_substep=1.968 hash=DBAF4765DE96C7C4

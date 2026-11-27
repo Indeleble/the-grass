@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿pueden terreno, agua y caminos funcionar juntos? / Fecha: 2026-11-27 -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>SpikeGodot</RootNamespace>
+    <AssemblyName>SpikeGodot</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same simulation sources as the console spike (copied by reference inside the spike folder): CPU reference for the GPU comparison. -->
+    <Compile Include="..\sim\Water.cs" Link="sim\Water.cs" />
+    <Compile Include="..\sim\Terrain.cs" Link="sim\Terrain.cs" />
+    <Compile Include="..\sim\Params.cs" Link="sim\Params.cs" />
+  </ItemGroup>
+</Project>

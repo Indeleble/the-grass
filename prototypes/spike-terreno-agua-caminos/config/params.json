@@ -1,0 +1,40 @@
+{
+  "_nota": "SPIKE — valores copiados de las especificaciones aprobadas (propuestas). Manning y g son físicos o técnicos del spike, no de balance.",
+  "valle": {
+    "altura_max_m": 150,
+    "ancho_cauce_m": 3,
+    "profundidad_cauce_m": 0.5,
+    "ancho_lecho_seco_m": 120,
+    "ancho_llanura_aluvial_m": 250,
+    "altura_llanura_sobre_cauce_m": 1,
+    "niveles_terraza": 2,
+    "altura_escalon_terraza_m": 4,
+    "ancho_terraza_m": 250,
+    "pendiente_escarpe_grados": 12,
+    "pendiente_ladera_grados": 20,
+    "pendiente_cauce": 0.0008,
+    "sinuosidad_amplitud_m": 120,
+    "sinuosidad_longitud_onda_m": 700,
+    "ruido_amplitud_m": 0.6,
+    "ruido_escala_m": 40
+  },
+  "agua": {
+    "g": 9.81,
+    "manning_n": 0.035,
+    "alfa_cfl": 0.7,
+    "dt_min_s": 0.02,
+    "dt_max_s": 4.0,
+    "profundidad_min_flujo_m": 0.0001,
+    "profundidad_activa_m": 0.0005,
+    "tamano_trozo": 32,
+    "paso_mundo_s": 60,
+    "caudal_primavera_m3s": 0.3,
+    "caudal_verano_m3s": 0.03,
+    "factor_pico_crecida": 4,
+    "lamina_tormenta_mm": 20
+  },
+  "tiempo": {
+    "duracion_dia_real_s": 240,
+    "velocidades": [1, 5, 50]
+  }
+}

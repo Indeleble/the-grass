@@ -1,0 +1,10 @@
+# SpikeSim water --size-km 4 --cell 1.5 --scenario tormenta --warm-s 12000 --measure-s 600 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A2-sparse-4km-c1.5-tormenta-24h.txt
+# 2026-11-27 09:10 threads=24 runtime=8.0.34 server_gc=False
+water scenario=tormenta Q=1.825m3/s size=4000 cell=1.5 cells=7,112,889 dense=False threads=24
+warm world_s=12000 substeps=75,439 wall_s=920.481 active_tiles=3772/7056
+state wet_cells=766,011 wet_frac=0.1077
+result ms_per_paso_60s median=4054.6 max=4058.6 substeps_per_paso=380.0 ms_per_substep=10.670 cells_per_s=558,487,940 processed_frac=0.8378 maxDepth=4.507 dt=0.158
+  speed=1x needs 6.0 pasos/s -> water budget at median = 2432.7% of the second
+  speed=5x needs 30.0 pasos/s -> water budget at median = 12163.7% of the second
+  speed=50x needs 300.0 pasos/s -> water budget at median = 121637.5% of the second
+mass volume_m3=317087.81 ledger_m3=317241.37 rel_err=4.8e-4 hash=A39D05DDB7ACFBA7

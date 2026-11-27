@@ -1,0 +1,10 @@
+# SpikeSim quant --size-km 4 --cell 0.5 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A10-quant-4km-c0.5.txt
+# 2026-11-27 09:33 threads=24 runtime=8.0.34 server_gc=False
+quant thalweg_cells=8000 mean_step_m=0.00040 min_slope_x_cell_m=0.00040
+quant NOTE sampled_centre_cell_bed (float32) uphill_steps=3454 of 7999: sampling the carved profile at the centre cell is not monotone, so the quantisation test below uses the analytic bed along the centreline
+quant format=float32 flat_steps=0 uphill_steps=0 of 7999 max_err_m=0.0e+0
+quant format=half16 flat_steps=7897 uphill_steps=0 of 7999 max_err_m=1.6e-2
+quant format=int16_cm flat_steps=7679 uphill_steps=0 of 7999 max_err_m=5.0e-3
+quant format=int16_mm(range+-32m) flat_steps=7999 uphill_steps=0 of 7999 max_err_m=6.7e+0
+quant format=int32_mm flat_steps=4799 uphill_steps=0 of 7999 max_err_m=4.0e-4
+quant format=int32_0.1mm flat_steps=0 uphill_steps=0 of 7999 max_err_m=3.8e-6

@@ -1,0 +1,15 @@
+# SpikeSim roads --size-km 4 --cell 1.5 --tramos 1000 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\C-roads-4km-c1.5-t1000.txt
+# 2026-11-27 09:58 threads=24 runtime=8.0.34 server_gc=False
+roads size=4000 cell=1.5 tramos=1000 tramo_cells=5 water_state=pico warm=12000s
+roads built cells=4,994 edges=1,892
+C1 eval_all_tramos median_ms=0.016 max_ms=0.953 cortados=4 of 1000
+C1 inundado_bfs ms=14.0 wet_cells=85,115 flooded_cells=85,115
+C1 daily_change tramos_changed=8 cortados_after=12
+C1 eval_dirty_tiles median_ms=0.014 max_ms=0.599
+C1 components_tramo_graph median_ms=0.149 max_ms=3.373 components=21 islands_not_main=20
+C3 full_grid_labelling ms=273 cells=7,112,889 components=1 largest=7,109,720
+C3 partition_check wall_gap=True connected=False visited_cells=7,104,389 ms=247.2
+C3 partition_check wall_gap=False connected=False visited_cells=7,104,389 ms=211.7
+C2 routes=500 len=60 changed_tramos=8 invalidated_scan=138 scan_ms=0.058 invalidated_index=138 index_ms=0.011
+C2 routes=5000 len=60 changed_tramos=8 invalidated_scan=1430 scan_ms=0.167 invalidated_index=1430 index_ms=0.049
+C2 routes=50000 len=60 changed_tramos=8 invalidated_scan=14557 scan_ms=1.627 invalidated_index=14557 index_ms=0.041

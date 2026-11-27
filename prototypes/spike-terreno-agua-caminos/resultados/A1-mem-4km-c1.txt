@@ -1,0 +1,3 @@
+# SpikeSim mem --size-km 4 --cell 1 --out C:\GameDev\The Grass\.claude\worktrees\spike-terreno\prototypes\spike-terreno-agua-caminos\resultados\A1-mem-4km-c1.txt
+# 2026-11-27 09:09 threads=24 runtime=8.0.34 server_gc=False
+mem size=4000m cell=1m cells=16,000,000 bytes_per_cell=16 managed_mb=244 working_set_mb=91 gen_s=0.165 tiles=15625
