@@ -172,3 +172,9 @@ Huellas (git hash-object, versiones revisadas, antes de la corrección de CA-48)
 - Siguen abiertas, sin bloquear, las preguntas 1 a 4, 6 y 7: son de `colonos/ciclo-de-vida`, `colonos/trabajo` e `interfaz/capas-de-informacion`.
 - Para la historia de generación de colonos: con `oficios_previos_min` en 0, un colono de más de 16 años puede salir sin oficio previo; CA-67 no lo prueba.
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambio aprobado por el usuario (2026-11-27)
+Sesión principal en modo admin, consecuencia de las decisiones del usuario («recomendadas en todas») sobre los borradores de `produccion/zonas` y `colonos/necesidades`. Sin /design-review; el estado sigue siendo aprobado.
+- Pregunta 7 resuelta: el panel de zona es de `produccion/zonas`; `interfaz/capas-de-informacion` solo lo presenta. CA-36 depende ahora de zonas.
+- Dependencia con `colonos/necesidades` confirmada: la jornada vigente (8 h) es igual a `jornada_referencia_h`.
+- Por qué: zonas y necesidades lo definen así en sus borradores y el usuario aprobó las opciones recomendadas.
