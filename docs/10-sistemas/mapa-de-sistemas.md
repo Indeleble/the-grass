@@ -14,9 +14,9 @@ relacionados:
 
 ## Resumen
 
-- 48 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario).
-- Capas: Base 3, Núcleo 16, Funcionalidad 21, Presentación 8.
-- Prioridad: MVP 29, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
+- 50 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario; `colonos/transporte`, el 2026-11-26, y `produccion/mineria`, el 2026-11-27, por decisión del usuario).
+- Capas: Base 3, Núcleo 18, Funcionalidad 21, Presentación 8.
+- Prioridad: MVP 31 (mineria provisional), Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Especificaciones escritas: aprobadas, el bloque fundacional completo (`mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos`), `partida/tiempo`, `interfaz/herramientas-de-trazado` (base) e `interfaz/camara-y-controles`; en borrador, `mundo/suelo`, `ecologia/vegetacion` y `logistica/almacenamiento` (2026-11-27, con sus preguntas resueltas por el usuario con la opción recomendada; quedan abiertas solo las preguntas 20 y 21 de vegetación; sin `/design-review`); el resto del estado (avisos, ciclo de luz, recursos, clima y atributos) al 2026-11-26; el detalle, en la tabla.
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
@@ -47,12 +47,12 @@ Estado de la especificación leído de las cabeceras.
 | 8 | produccion/zonas | Núcleo | MVP | aprobado (2026-11-27) | generación, recursos; almacenamiento (contrato que zonas confirma); edificios, recolección, procesos, trabajo, transporte y la extensión de trazado leen sus requisitos («Requisitos que deja a otros sistemas») |
 | 9 | colonos/atributos-y-habilidades | Núcleo | MVP | aprobado (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
 | 10 | colonos/necesidades | Núcleo | MVP | aprobado (2026-11-27) | tiempo (horario validado con sus franjas), recursos (comida y ceniza, que define), avisos (dos tipos nuevos), generación (`lena_arranque_min_m3` = 5), atributos (jornada), clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26); hidrología (agua visible como fuente); almacenamiento (comida); edificios (vivienda); ciclo de vida, trabajo y transporte (contratos provisionales) |
-| 11 | colonos/trabajo | Núcleo | MVP | sin especificación | zonas, atributos, necesidades |
-| 12 | colonos/ciclo-de-vida | Núcleo | MVP | sin especificación | atributos, necesidades, tiempo |
+| 11 | colonos/trabajo | Núcleo | MVP | borrador (2026-11-27), preguntas decididas por el usuario | zonas, obras, atributos, necesidades, tiempo; ciclo de vida y transporte de colonos (contratos provisionales); recolección y procesos (débiles: reciben las horas); ánimo, herramientas y edificios (débiles: modificadores de eficiencia) |
+| 12 | colonos/ciclo-de-vida | Núcleo | MVP | borrador (2026-11-27), preguntas decididas por el usuario, con 2 preguntas nuevas abiertas (13 y 14) | tiempo, atributos, necesidades, vegetación (el árbol del difunto), zonas (zona Bosque de difuntos, propuesta), avisos; trabajo, salud e inicio y fin (débiles, contratos provisionales) |
 | 13 | construccion/obras | Núcleo | MVP | aprobado (2026-11-27) | recursos; trabajo y transporte (contratos provisionales); generación e hidrología (débiles). Ejecuta los tramos de terraformación, caminos y almacenamiento (y luego edificios y obras hidráulicas) |
-| 14 | construccion/edificios | Núcleo | MVP (rectangular) | sin especificación | obras, zonas |
+| 14 | construccion/edificios | Núcleo | MVP (rectangular) | borrador (2026-11-27), preguntas decididas por el usuario, con 1 pregunta nueva abierta (18) | obras, zonas, recursos, terraformación, necesidades (vivienda), hidrología (fuerte: el edificio es obstáculo de cota elevada); generación, caminos, almacenamiento y herramientas de trazado (débiles); trabajo y transporte (indirectos) |
 | 15 | produccion/procesos-y-subproductos | Núcleo | MVP (mínimo) | sin especificación | recursos, zonas |
-| 16 | produccion/recoleccion | Núcleo | MVP | sin especificación | generación, vegetación, zonas, trabajo. Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
+| 16 | produccion/recoleccion | Núcleo | MVP | borrador (2026-11-27), preguntas decididas por el usuario | generación, vegetación, zonas, recursos, almacenamiento, trabajo, transporte, edificios; terraformación, atributos, necesidades y tiempo (débiles). Recolección es la superficie y lo suelto (plantas); el subsuelo es de `produccion/mineria`. Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
 | 17 | logistica/almacenamiento | Núcleo | MVP | aprobado (2026-11-27) | recursos (fuerte); zonas (contrato confirmado por su borrador); obras (preparación y vaciados; borrador); comida admitida en la pila exterior (decisión del usuario, 2026-11-27); hidrología (débil: lámina); terraformación y tiempo (débiles). Frontera propuesta con transporte (`logistica/almacenamiento`, «Frontera propuesta») |
 | 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | sin especificación | almacenamiento, caminos, trabajo |
@@ -86,6 +86,7 @@ Estado de la especificación leído de las cabeceras.
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | sin especificación (subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
+| 50 | produccion/mineria | Núcleo | MVP (provisional, a falta de la pregunta 1 de minería) | borrador (2026-11-27), 25 preguntas | terraformación, generación, zonas, recursos, almacenamiento, trabajo, transporte (colonos y mercancías), edificios; suelo, hidrología, atributos, tecnologías, herramientas y tiempo (débiles). Subsistema nuevo por decisión del usuario (2026-11-27): canteras y arcilla dejan de ser de terraformación y de recolección |
 
 ### Partes aplazadas dentro de un subsistema
 
@@ -180,6 +181,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 18 | construccion/edificios | MVP | Núcleo | systems-designer | M |
 | 19 | produccion/procesos-y-subproductos | MVP | Núcleo | economy-designer | M |
 | 20 | produccion/recoleccion | MVP | Núcleo | economy-designer | M |
+| 20b | produccion/mineria (junto con 20, para fijar la frontera) | MVP (provisional) | Núcleo | economy-designer (+ world-builder) | M |
 | 21 | logistica/almacenamiento | MVP | Núcleo | economy-designer | S |
 | 22 | logistica/transporte | MVP | Núcleo | economy-designer | M |
 | 22b | colonos/transporte (junto con 22, para fijar la frontera) | MVP | Núcleo | systems-designer (+ ai-programmer) | M |
@@ -211,7 +213,8 @@ Esfuerzo relativo de diseño: S, M, L.
 | 48 | energia/electricidad | Visión completa | Funcionalidad | economy-designer | M |
 
 Notas del orden:
-- 48 filas para 47 subsistemas: `interfaz/herramientas-de-trazado` se diseña en dos partes (base en el 5, extensión en el 25) dentro de la misma carpeta y especificación.
+- Un subsistema nuevo, `produccion/mineria` (20b), por decisión del usuario del 2026-11-27: las canteras y la arcilla no son de terraformación ni de recolección.
+- Una fila de más que de subsistemas: `interfaz/herramientas-de-trazado` se diseña en dos partes (base en el 5, extensión en el 25) dentro de la misma carpeta y especificación.
 - 1 a 4 son el bloque fundacional. Se escriben como intención y contratos; después va el spike conjunto de R-01, R-04 y R-06, y sus resultados cierran las cifras antes de aprobar las especificaciones.
 - La base de las herramientas de trazado (5) va justo detrás porque terraformación y caminos se dibujan con ella. La extensión (25) espera a obras hidráulicas, zonas y edificios.
 - El `/prototype` de la duración del día y del año (D18) se hace pronto, en paralelo con el bloque fundacional, para que `partida/tiempo` (7) no bloquee a clima, suelo y cultivos.
