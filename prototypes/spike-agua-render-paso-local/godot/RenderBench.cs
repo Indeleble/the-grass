@@ -1,0 +1,222 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿cabe G (agua GPU fusionada, despacho directo) con el render del juego, con lectura asíncrona, a 10x? / Fecha: 2026-11-27
+// Scene: the 4 km valley drawn with the base template (TerrainView, 1 vertex per 4 m) plus a water sheet whose vertex shader reads the
+// texture painted by the water kernels (Texture2Drd, same main RenderingDevice). Each frame records `spf` world steps of G into the
+// frame (1 step per frame at 60 fps = 10x) when the lagged summary is there, paints the texture, and measures: frame time, viewport GPU
+// time, water and paint GPU time (RenderingDevice timestamps), stalls, the asynchronous full read-back of the sheet, hash and balance.
+// rd=local runs the same steps on a local device with no render (isolated, for the determinism comparison) and quits.
+using System.Diagnostics;
+using Base;
+using Base.Valle;
+using Godot;
+
+namespace SpikeGodot;
+
+public partial class RenderBench : Node3D
+{
+    private Base.Args _a = null!; private Cfg _c = null!; private Action<string> _log = null!;
+    private GpuWaterRender? _w; private Grid _g = null!;
+    private float _q, _dt; private int _warm, _steps, _spf, _lamEvery; private bool _sim;
+    private long _frame; private Stopwatch _clock = new(), _frameClock = new(); private long _measureStartStep = -1; private double _measureStartS;
+    private readonly List<double> _frameMs = new(), _vpGpuMs = new(), _waterGpuMs = new(), _paintGpuMs = new(), _recordMs = new(), _substeps = new();
+    private int _stalls, _stallsMeasure; private ulong _lastTsFrame;
+    private readonly List<(long reqFrame, long doneFrame, double cbMs)> _lam = new(); private int _lamPending;
+    private readonly HashSet<long> _lamFrames = new();
+    private int _drainFrames; private bool _done;
+
+    public static void Start(Node parent, Base.Args a, Cfg c, Action<string> log)
+    {
+        var b = new RenderBench { _a = a, _c = c, _log = log };
+        parent.AddChild(b);
+    }
+
+    public override void _Ready()
+    {
+        uint seed = _a.UInt("seed", 42); _dt = _c.agua.paso_mundo_s; _q = _c.agua.Flow(_a.Str("flow", "pico"));
+        _warm = _a.Int("warm", 240); _steps = _a.Int("steps", 600); _spf = _a.Int("spf", 1); _lamEvery = _a.Int("lamina-every", 300);
+        _sim = _a.Str("sim", "on") == "on";
+        int lag = _a.Int("lag", 3); GpuIntWater.GroupsFactor = _a.Dbl("groups-factor", 2);
+        float side = (float)_a.Dbl("lado", _c.coste.lado_m), cell = (float)_a.Dbl("celda", _c.coste.celda_m);
+        var sw = Stopwatch.StartNew();
+        _g = Grid.From(new Terrain(side, cell, seed, _c.valle, 16));
+        var twin = new IntWater("twin", _g, _c.agua, 16, Array.Empty<int>()); twin.InitChannel(_q);
+        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
+
+        if (_a.Str("rd", "main") == "local") { RunLocal(twin.V, lag); return; }
+
+        Engine.MaxFps = _a.Int("fps", 60);
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+        int vf = _a.Int("view-f", 2);
+        BuildScene(vf);
+        if (_sim)
+        {
+            var rd = RenderingServer.GetRenderingDevice();
+            _w = new GpuWaterRender(rd, _g, _c.agua, twin.V, lag);
+            var tex = _w.CreatePaintTarget(vf);
+            _waterMat!.SetShaderParameter("water_tex", new Texture2Drd { TextureRdRid = tex });
+            _log($"# device='{_w.Device}' video_adapter='{RenderingServer.GetVideoAdapterName()}' tiles={_w.TilesX * _w.TilesY}");
+        }
+        _clock.Start();
+    }
+
+    private ShaderMaterial? _waterMat;
+
+    private void BuildScene(int f)
+    {
+        int n = _g.Nx / f; float cell = _g.Cell * f;
+        var h = new float[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) h[y * n + x] = _g.Z[(y * f) * _g.Nx + x * f];
+        var terrain = new TerrainView(); AddChild(terrain); terrain.Build(h, n, cell);
+        float side = n * cell;
+        var sh = new Shader
+        {
+            Code = @"shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D water_tex : filter_nearest;
+uniform vec2 map_size;
+varying float depth;
+void vertex() {
+    vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    vec4 s = textureLod(water_tex, w.xz / map_size, 0.0);
+    depth = s.g;
+    VERTEX.y = depth > 0.01 ? s.r + 0.02 : s.b - 3.0;
+}
+void fragment() {
+    if (depth < 0.05) discard;
+    ALBEDO = mix(vec3(0.25, 0.5, 0.65), vec3(0.03, 0.12, 0.3), clamp(depth / 1.5, 0.0, 1.0));
+    ROUGHNESS = 0.08; METALLIC = 0.0; ALPHA = 0.85;
+}"
+        };
+        _waterMat = new ShaderMaterial { Shader = sh };
+        _waterMat.SetShaderParameter("map_size", new Vector2(side, side));
+        var plane = new PlaneMesh { Size = new Vector2(side, side), SubdivideWidth = n - 2, SubdivideDepth = n - 2 };
+        var water = new MeshInstance3D { Mesh = plane, MaterialOverride = _waterMat, Position = new Vector3(side * 0.5f, 0, side * 0.5f), ExtraCullMargin = 500 };
+        AddChild(water);
+        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-50, 30, 0), ShadowEnabled = true });
+        AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.75f, 0.82f, 0.9f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.4f } });
+        float zc = h[(n / 2) * n + n / 2];
+        AddChild(new OrbitCamera { Target = new Vector3(side * (float)_a.Dbl("cam-x", 0.5), zc, side * (float)_a.Dbl("cam-y", 0.5)), Distance = (float)_a.Dbl("cam-d", side * 0.6), Yaw = (float)_a.Dbl("cam-yaw", 0.6), Pitch = (float)_a.Dbl("cam-pitch", 0.6) });
+    }
+
+    private bool Measuring => _measureStartStep >= 0;
+
+    public override void _Process(double delta)
+    {
+        if (_done) return;
+        _frame++;
+        ReadTimestamps();
+        double sinceLast = _frameClock.Elapsed.TotalMilliseconds; // own clock: Godot smooths `delta`
+        long stepNow = _w?.StepIndex ?? _frame * _spf;
+        if (Measuring && _endFrame < 0)
+        {
+            _frameMs.Add(sinceLast);
+            _vpGpuMs.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(GetViewport().GetViewportRid()));
+        }
+        _frameClock.Restart();
+        if (!Measuring && stepNow >= _warm) { _measureStartStep = stepNow; _measureStartS = _clock.Elapsed.TotalSeconds; _measureStartFrame = _frame; }
+        bool finished = stepNow >= _warm + _steps;
+        if (!finished && _w != null) RenderingServer.CallOnRenderThread(Callable.From(StepFrame));
+        if (finished)
+        {
+            if (_endFrame < 0)
+            {
+                _endFrame = _frame; _endS = _clock.Elapsed.TotalSeconds;
+                string cap = _a.Str("capture", "");
+                if (cap.Length > 0) { _capturing = true; _ = CaptureThen(cap); }
+            }
+            if (!_capturing) Finish();
+        }
+    }
+    private long _measureStartFrame, _endFrame = -1; private double _endS; private bool _capturing;
+    private async Task CaptureThen(string path) { path = ProjectSettings.GlobalizePath(path); await Capture.SaveAfterFrames(this, path, 3); _log($"captured {path}"); _capturing = false; }
+
+    private void StepFrame()
+    {
+        var w = _w!; var rd = RenderingServer.GetRenderingDevice();
+        for (int s = 0; s < _spf; s++)
+        {
+            if (!w.CanRecord) { _stalls++; if (Measuring) _stallsMeasure++; break; }
+            w.RecordStep(_dt, _q);
+            if (Measuring) { _recordMs.Add(w.LastRecordMs); _substeps.Add(w.LastN); }
+            if (Measuring && _lamEvery > 0 && (w.StepIndex - _measureStartStep) % _lamEvery == 0)
+            {
+                long req = _frame; _lamPending++; _lamFrames.Add(req);
+                w.RequestFullAsync(d =>
+                {
+                    var t0 = Stopwatch.GetTimestamp();
+                    var v = new int[d.Length / 4]; Buffer.BlockCopy(d, 0, v, 0, d.Length);
+                    _lam.Add((req, _frame, Stopwatch.GetElapsedTime(t0).TotalMilliseconds)); _lamFrames.Add(_frame); _lamPending--;
+                });
+            }
+        }
+        rd.CaptureTimestamp("pinta_ini");
+        w.Paint();
+        rd.CaptureTimestamp("pinta_fin");
+    }
+
+    private void ReadTimestamps()
+    {
+        if (_w == null || !Measuring) return;
+        var rd = RenderingServer.GetRenderingDevice();
+        ulong fr = rd.GetCapturedTimestampsFrame(); if (fr == _lastTsFrame) return; _lastTsFrame = fr;
+        uint cnt = rd.GetCapturedTimestampsCount();
+        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false;
+        for (uint i = 0; i < cnt; i++)
+        {
+            string nm = rd.GetCapturedTimestampName(i); ulong t = rd.GetCapturedTimestampGpuTime(i);
+            if (nm == "agua_ini") a = t; else if (nm == "agua_fin" && a > 0) { wsum += t - a; anyW = true; a = 0; }
+            else if (nm == "pinta_ini") p0 = t; else if (nm == "pinta_fin" && p0 > 0) { _paintGpuMs.Add((t - p0) / 1e6); p0 = 0; }
+        }
+        if (anyW) _waterGpuMs.Add(wsum / 1e6); // GPU timestamps come in ns (checked: µs would give 2 s per step)
+    }
+
+    private static double Pct(List<double> v, double p) { if (v.Count == 0) return 0; var s = v.OrderBy(x => x).ToList(); return s[Math.Min(s.Count - 1, (int)Math.Ceiling(p * s.Count) - 1)]; }
+    private static string F(double v, string f = "0.00") => Registro.F(v, f);
+    private static string Stat(List<double> v) => $"median={F(Banco.Mediana(v))} p95={F(Pct(v, 0.95))} p99={F(Pct(v, 0.99))} max={F(v.Count == 0 ? 0 : v.Max())} n={v.Count}";
+
+    private void Finish()
+    {
+        if (_w != null && (_w.Received < _w.StepIndex || _lamPending > 0) && _drainFrames++ < 120) return;
+        _done = true;
+        double realS = _endS - _measureStartS; long frames = _endFrame - _measureStartFrame;
+        long stepsMeasured = (_w?.StepIndex ?? _frame * _spf) - _measureStartStep;
+        double stepsPerS = stepsMeasured / realS, steps1x = _c.tiempo.PasosPorSegundo(_dt, 1);
+        _log($"FRAME ms: {Stat(_frameMs)} -> fps median={F(1000 / Math.Max(1e-6, Banco.Mediana(_frameMs)), "0.0")} frames={frames} real_s={F(realS, "0.0")}");
+        _log($"VIEWPORT GPU ms (render of terrain + water sheet): {Stat(_vpGpuMs)}");
+        if (_w == null) { _log("RESULT sim=off (render only)"); GetTree().Quit(); return; }
+        _log($"WATER GPU ms per frame (timestamps, {_spf} step/frame, incl. summary copies + async request): {Stat(_waterGpuMs)}");
+        _log($"PAINT GPU ms per frame: {Stat(_paintGpuMs)}");
+        _log($"RECORD CPU ms per step: {Stat(_recordMs)} | substeps median={F(Banco.Mediana(_substeps), "0")} max={F(_substeps.Count == 0 ? 0 : _substeps.Max(), "0")}");
+        _log($"STALLS (lagged summary not yet arrived; step not recorded this frame): measure={_stallsMeasure} total={_stalls} | overflows={_w.Overflows}");
+        double wm = Banco.Mediana(_waterGpuMs), wmax = _waterGpuMs.Count == 0 ? 0 : _waterGpuMs.Max();
+        double budget = _c.presupuesto.GpuMsPorSegundo;
+        _log($"SPEED achieved: steps/s={F(stepsPerS, "0.0")} -> {F(stepsPerS / steps1x, "0.00")}x | by GPU budget ({_c.presupuesto.gpu_ms_por_fotograma} ms/frame): median={F(budget / (wm / _spf * steps1x), "0.00")}x worst={F(budget / (wmax / _spf * steps1x), "0.00")}x");
+        if (_lam.Count > 0)
+        {
+            var lamFrameMs = new List<double>();
+            for (int i = 0; i < _frameMs.Count; i++) if (_lamFrames.Contains(_measureStartFrame + i + 1)) lamFrameMs.Add(_frameMs[i]);
+            _log($"FULL SHEET async read ({(long)_g.Nx * _g.Ny * 4 / 1048576} MB) x{_lam.Count}: latency_frames={string.Join(',', _lam.Select(l => l.doneFrame - l.reqFrame))} callback_copy_ms={string.Join(',', _lam.Select(l => F(l.cbMs)))} | frame ms on request/arrival frames: {Stat(lamFrameMs)}");
+        }
+        var w = _w;
+        RenderingServer.CallOnRenderThread(Callable.From(() =>
+        {
+            _log($"RESULT steps={w.StepIndex} hash=0x{w.Hash():X16} imbalance_units={w.Imbalance()} received={w.Received}");
+            GetTree().Quit(); // RIDs are left to the engine at exit (the material still samples the texture)
+        }));
+    }
+
+    private void RunLocal(int[] v0, int lag)
+    {
+        using var w = new GpuWaterRender(null, _g, _c.agua, v0, lag);
+        var ms = new List<double>(); var wait = new List<double>();
+        for (int s = 0; s < _warm + _steps; s++)
+        {
+            var t0 = Stopwatch.GetTimestamp(); w.RecordStep(_dt, _q); double e = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+            if (s >= _warm) { ms.Add(e); wait.Add(w.LastGpuWaitMs); }
+        }
+        double steps1x = _c.tiempo.PasosPorSegundo(_dt, 1), budget = _c.presupuesto.GpuMsPorSegundo, med = Banco.Mediana(ms);
+        _log($"LOCAL device='{w.Device}' ms_per_step {Stat(ms)} (submit+wait median={F(Banco.Mediana(wait))}) -> {F(budget / (med * steps1x))}x median, {F(budget / (ms.Max() * steps1x))}x worst | overflows={w.Overflows}");
+        _log($"RESULT steps={w.StepIndex} hash=0x{w.Hash():X16} imbalance_units={w.Imbalance()} received={w.Received}");
+        GetTree().Quit();
+    }
+}

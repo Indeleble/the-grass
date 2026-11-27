@@ -1,0 +1,232 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿cabe G (agua GPU fusionada, despacho directo) con el render del juego, con lectura asíncrona, a 10x? / Fecha: 2026-11-27
+// Candidate G (fused kernel of spike-agua-gpu-multirresolucion, same shader text) running either on the MAIN RenderingDevice (shares the
+// frame with the game render; compute lists go into the frame graph, no Submit/Sync) or on a LOCAL one (isolated, as in spike 3).
+// Read-back without blocking: each world step copies its tile summary (tile max, tile outflow, active count) into one buffer and asks
+// for it with BufferGetDataAsync. Determinism does not depend on when the data arrives: step k fixes its substep count (and the number
+// of workgroups launched) from the summary of step k − Lag, never from "the latest that arrived". If that summary is not there yet the
+// step is not recorded in this frame (real time is lost, the result is the same). The local device runs the same rule with a sync read.
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Base;
+using Godot;
+
+namespace SpikeGodot;
+
+public sealed class GpuWaterRender : IDisposable
+{
+    private const string PaintSrc = @"#version 450
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+layout(set = 0, binding = 0, std430) restrict readonly buffer ZB { float z[]; };
+layout(set = 0, binding = 1, std430) restrict readonly buffer VB { int v[]; };
+layout(set = 0, binding = 2, rgba32f) uniform restrict writeonly image2D outImg;
+layout(push_constant, std430) uniform P { int nx; int ny; int f; float uToD; } p;
+void main() {
+    ivec2 o = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 sz = imageSize(outImg);
+    if (o.x >= sz.x || o.y >= sz.y) return;
+    float zs = 0.0, ds = 0.0, dmax = 0.0; int c = 0;
+    for (int j = 0; j < p.f; j++) for (int i = 0; i < p.f; i++) {
+        int x = o.x * p.f + i, y = o.y * p.f + j;
+        if (x >= p.nx || y >= p.ny) continue;
+        int k = y * p.nx + x; float d = float(v[k]) * p.uToD;
+        zs += z[k]; ds += d; dmax = max(dmax, d); c++;
+    }
+    float zm = zs / float(max(c, 1)), dm = ds / float(max(c, 1));
+    imageStore(outImg, o, vec4(zm + dm, dmax, zm, 0.0));
+}";
+
+    public sealed record Summary(int MaxU, long Sink, int Active);
+
+    private const int TS = 16;
+    private readonly RenderingDevice _rd;
+    private readonly bool _local;
+    private readonly Rid[] _buf = new Rid[18];
+    private readonly Rid _sum, _shR, _shA, _shS, _pR, _pA, _pS, _sR, _sA, _sS0, _sS1;
+    private Rid _shP, _pP, _sP, _tex;
+    public readonly int Nx, Ny, TilesX, TilesY, A, InY0, InY1, MaxSub, Lag;
+    private readonly float Dx; private readonly AguaP P; private readonly double _unit, _area; private readonly int _activeU, _maxU0, _nt;
+    private readonly byte[] _push = new byte[80];
+    private double _inCarry; private int _groups, _paintF, _texW, _texH;
+    private readonly ConcurrentDictionary<long, Summary> _ready = new();
+    public string Device { get; }
+    public long UnitsIn, UnitsStart, StepIndex;
+    private long _unitsOut, _received;
+    public long UnitsOut => Interlocked.Read(ref _unitsOut);
+    public long Received => Interlocked.Read(ref _received);
+    public int LastN { get; private set; }
+    public int LastActive { get; private set; }
+    public int Overflows { get; private set; }
+    public double LastRecordMs { get; private set; }
+    public double LastGpuWaitMs { get; private set; }
+    public Rid PaintTexture => _tex;
+
+    /// <param name="rd">null = local device (isolated); otherwise the main RenderingDevice.</param>
+    public GpuWaterRender(RenderingDevice? rd, Grid g, AguaP p, int[] v0, int lag)
+    {
+        P = p; Nx = g.Nx; Ny = g.Ny; Dx = g.Cell; A = p.activacion_cada_subpasos; Lag = Math.Max(1, lag);
+        if (p.tamano_trozo != TS || A % 2 != 0) throw new ArgumentException("GPU tile is 16 and A must be even");
+        TilesX = (Nx + TS - 1) / TS; TilesY = (Ny + TS - 1) / TS; _nt = TilesX * TilesY;
+        _unit = p.UnitM3; _area = (double)Dx * Dx; _activeU = (int)Math.Ceiling(p.profundidad_activa_m * _area / _unit);
+        var inlet = Water2.InletCells(g); InY0 = inlet.Min() / Nx; InY1 = inlet.Max() / Nx + 1;
+        MaxSub = (int)Math.Ceiling(p.paso_mundo_s / p.dt_min_s) + 2;
+        _local = rd == null;
+        _rd = rd ?? RenderingServer.CreateLocalRenderingDevice(); Device = _rd.GetDeviceName();
+        _shR = Compile(GpuIntWaterFused.ResetSrc); _shA = Compile(GpuIntWaterFused.ActivateSrc); _shS = Compile(GpuIntWaterFused.StepSrc);
+        _pR = _rd.ComputePipelineCreate(_shR); _pA = _rd.ComputePipelineCreate(_shA); _pS = _rd.ComputePipelineCreate(_shS);
+        long n = (long)Nx * Ny;
+        var tileMax = new int[_nt]; var forced = new uint[_nt];
+        for (long i = 0; i < n; i++) { int t = (int)((i / Nx / TS) * TilesX + (i % Nx) / TS); if (v0[i] > tileMax[t]) tileMax[t] = v0[i]; }
+        foreach (int c in inlet) forced[(c / Nx / TS) * TilesX + (c % Nx) / TS] = 1;
+        _buf[0] = Buf(Bytes(g.Z)); _buf[1] = Buf(Bytes(v0)); _buf[2] = Buf(Bytes(v0));
+        for (int b = 3; b <= 10; b++) _buf[b] = Buf(new byte[n * 4]);
+        _buf[11] = Buf(Bytes(tileMax)); _buf[12] = Buf(new byte[_nt * 4]); _buf[13] = Buf(new byte[_nt * 4]);
+        _buf[14] = Buf(Bytes(new uint[] { 0, 1, 1, 0 })); _buf[15] = Buf(new byte[_nt * 4]); _buf[16] = Buf(new byte[MaxSub * 4]); _buf[17] = Buf(Bytes(forced));
+        _sum = Buf(new byte[_nt * 8 + 16]);
+        _sR = Set(_shR, false); _sA = Set(_shA, false); _sS0 = Set(_shS, false); _sS1 = Set(_shS, true);
+        foreach (var u in v0) UnitsStart += u;
+        _maxU0 = tileMax.Max();
+    }
+
+    /// <summary>Creates the render texture (RGBA32F, one texel per f×f cells: surface, max depth, bed) and its paint kernel.</summary>
+    public Rid CreatePaintTarget(int f)
+    {
+        _paintF = f; _texW = (Nx + f - 1) / f; _texH = (Ny + f - 1) / f;
+        var fmt = new RDTextureFormat
+        {
+            Format = RenderingDevice.DataFormat.R32G32B32A32Sfloat, Width = (uint)_texW, Height = (uint)_texH, Depth = 1, ArrayLayers = 1, Mipmaps = 1,
+            TextureType = RenderingDevice.TextureType.Type2D,
+            UsageBits = RenderingDevice.TextureUsageBits.StorageBit | RenderingDevice.TextureUsageBits.SamplingBit | RenderingDevice.TextureUsageBits.CanUpdateBit
+        };
+        _tex = _rd.TextureCreate(fmt, new RDTextureView());
+        _shP = Compile(PaintSrc); _pP = _rd.ComputePipelineCreate(_shP);
+        var u = new Godot.Collections.Array<RDUniform>();
+        var u0 = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = 0 }; u0.AddId(_buf[0]); u.Add(u0);
+        var u1 = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = 1 }; u1.AddId(_buf[1]); u.Add(u1);
+        var u2 = new RDUniform { UniformType = RenderingDevice.UniformType.Image, Binding = 2 }; u2.AddId(_tex); u.Add(u2);
+        _sP = _rd.UniformSetCreate(u, _shP, 0);
+        return _tex;
+    }
+
+    /// <summary>Writes the latest water state into the render texture (buffer A holds it after every even world step).</summary>
+    public void Paint()
+    {
+        var pc = new byte[16];
+        BitConverter.TryWriteBytes(pc.AsSpan(0), Nx); BitConverter.TryWriteBytes(pc.AsSpan(4), Ny); BitConverter.TryWriteBytes(pc.AsSpan(8), _paintF); BitConverter.TryWriteBytes(pc.AsSpan(12), (float)(_unit / _area));
+        long cl = _rd.ComputeListBegin();
+        _rd.ComputeListBindComputePipeline(cl, _pP); _rd.ComputeListBindUniformSet(cl, _sP, 0); _rd.ComputeListSetPushConstant(cl, pc, (uint)pc.Length);
+        _rd.ComputeListDispatch(cl, (uint)((_texW + 7) / 8), (uint)((_texH + 7) / 8), 1);
+        _rd.ComputeListEnd();
+    }
+
+    private Rid Compile(string src)
+    {
+        var s = new RDShaderSource { Language = RenderingDevice.ShaderLanguage.Glsl, SourceCompute = src };
+        var spirv = _rd.ShaderCompileSpirVFromSource(s);
+        if (!string.IsNullOrEmpty(spirv.CompileErrorCompute)) throw new InvalidOperationException(spirv.CompileErrorCompute);
+        return _rd.ShaderCreateFromSpirV(spirv);
+    }
+    private Rid Buf(byte[] data) => _rd.StorageBufferCreate((uint)data.Length, data);
+    private static byte[] Bytes<T>(T[] a) where T : struct => System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(a).ToArray();
+
+    private Rid Set(Rid shader, bool swapped)
+    {
+        var u = new Godot.Collections.Array<RDUniform>();
+        for (int b = 0; b < _buf.Length; b++)
+        {
+            int src = b;
+            if (swapped && b >= 1 && b <= 10) src = (b % 2 == 1) ? b + 1 : b - 1;
+            var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(_buf[src]); u.Add(ru);
+        }
+        return _rd.UniformSetCreate(u, shader, 0);
+    }
+
+    private void Push(float dt, int k, bool first)
+    {
+        var s = new Span<byte>(_push);
+        BitConverter.TryWriteBytes(s[0..], Nx); BitConverter.TryWriteBytes(s[4..], Ny); BitConverter.TryWriteBytes(s[8..], TilesX); BitConverter.TryWriteBytes(s[12..], TilesY);
+        BitConverter.TryWriteBytes(s[16..], dt); BitConverter.TryWriteBytes(s[20..], Dx); BitConverter.TryWriteBytes(s[24..], P.g); BitConverter.TryWriteBytes(s[28..], P.manning_n * P.manning_n);
+        BitConverter.TryWriteBytes(s[32..], P.profundidad_min_flujo_m); BitConverter.TryWriteBytes(s[36..], (float)(Dx * dt / _unit)); BitConverter.TryWriteBytes(s[40..], (float)(_unit / _area)); BitConverter.TryWriteBytes(s[44..], (float)_area);
+        BitConverter.TryWriteBytes(s[48..], _activeU); BitConverter.TryWriteBytes(s[52..], k); BitConverter.TryWriteBytes(s[56..], InY0); BitConverter.TryWriteBytes(s[60..], InY1);
+        BitConverter.TryWriteBytes(s[64..], first ? 1 : 0);
+    }
+
+    private void Dispatch(long cl, Rid pipe, Rid set, uint gx)
+    {
+        _rd.ComputeListBindComputePipeline(cl, pipe); _rd.ComputeListBindUniformSet(cl, set, 0);
+        _rd.ComputeListSetPushConstant(cl, _push, (uint)_push.Length); _rd.ComputeListDispatch(cl, gx, 1, 1); _rd.ComputeListAddBarrier(cl);
+    }
+
+    /// <summary>The summary that fixes step StepIndex has arrived (or is not needed yet).</summary>
+    public bool CanRecord => StepIndex < Lag || _ready.ContainsKey(StepIndex - Lag);
+
+    /// <summary>Records one world step. Main device: into the current frame, summary requested asynchronously. Local: submit, sync, read.</summary>
+    public void RecordStep(float worldDt, float q)
+    {
+        var sw = Stopwatch.StartNew();
+        int maxU = _maxU0, active = 0;
+        if (StepIndex >= Lag) { var s = _ready[StepIndex - Lag]; maxU = s.MaxU; active = s.Active; _ready.TryRemove(StepIndex - Lag - 1, out _); }
+        int n = P.Substeps(worldDt, Dx, (float)(maxU * _unit / _area)); n += n & 1; float dt = worldDt / n;
+        var units = new int[n];
+        for (int k = 0; k < n; k++) if (q > 0) { _inCarry += (double)q * dt / _unit; long u = (long)Math.Floor(_inCarry); _inCarry -= u; units[k] = (int)u; UnitsIn += u; }
+        _rd.BufferUpdate(_buf[16], 0, (uint)(n * 4), Bytes(units));
+        _groups = GpuIntWater.GroupsFactor <= 0 || active == 0 ? _nt : Math.Min(_nt, (int)(GpuIntWater.GroupsFactor * active) + GpuIntWater.GroupsMargin);
+        _groupsLog[StepIndex] = _groups;
+        if (!_local) _rd.CaptureTimestamp("agua_ini");
+        long cl = _rd.ComputeListBegin();
+        for (int k = 0; k < n; k++)
+        {
+            bool first = k % A == 0; Push(dt, k, first);
+            if (first) { Dispatch(cl, _pR, _sR, 1); Dispatch(cl, _pA, _sA, (uint)((_nt + 63) / 64)); }
+            Dispatch(cl, _pS, (k & 1) == 0 ? _sS0 : _sS1, (uint)_groups);
+        }
+        _rd.ComputeListEnd();
+        _rd.BufferCopy(_buf[11], _sum, 0, 0, (uint)(_nt * 4));
+        _rd.BufferCopy(_buf[15], _sum, 0, (uint)(_nt * 4), (uint)(_nt * 4));
+        _rd.BufferCopy(_buf[14], _sum, 0, (uint)(_nt * 8), 4);
+        _rd.BufferClear(_buf[15], 0, (uint)(_nt * 4));
+        long step = StepIndex;
+        LastRecordMs = sw.Elapsed.TotalMilliseconds;
+        if (_local)
+        {
+            sw.Restart(); _rd.Submit(); _rd.Sync(); LastGpuWaitMs = sw.Elapsed.TotalMilliseconds;
+            OnSummary(step, _rd.BufferGetData(_sum));
+        }
+        else
+        {
+            _rd.BufferGetDataAsync(_sum, Callable.From((byte[] d) => OnSummary(step, d)));
+            _rd.CaptureTimestamp("agua_fin");
+        }
+        LastN = n; LastActive = active; StepIndex++;
+    }
+
+    private void OnSummary(long step, byte[] d)
+    {
+        var ints = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, int>(d);
+        int mx = 0; for (int t = 0; t < _nt; t++) if (ints[t] > mx) mx = ints[t];
+        long sink = 0; for (int t = _nt; t < 2 * _nt; t++) sink += ints[t];
+        int active = ints[2 * _nt];
+        if (_groupsLog.TryRemove(step, out int launched) && active > launched) Overflows++;
+        _ready[step] = new Summary(mx, sink, active);
+        Interlocked.Add(ref _unitsOut, sink); Interlocked.Increment(ref _received);
+    }
+
+    // workgroups launched per step, to detect a launch smaller than the active list (tiles would be skipped)
+    private readonly ConcurrentDictionary<long, int> _groupsLog = new();
+
+    /// <summary>Asks for the full water sheet (V, 4 bytes per cell) without blocking; the callback gets the bytes some frames later.</summary>
+    public void RequestFullAsync(Action<byte[]> done) => _rd.BufferGetDataAsync(_buf[1], Callable.From((byte[] d) => done(d)));
+
+    public int[] ReadV() { var b = _rd.BufferGetData(_buf[1]); var v = new int[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
+    private float[] ReadF(int buf) { var b = _rd.BufferGetData(_buf[buf]); var v = new float[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
+    public ulong Hash() => Water2.Fnv(Water2.Fnv(Water2.Fnv(Water2.FnvSeed, ReadV()), ReadF(3)), ReadF(5));
+    public long Imbalance() { var v = ReadV(); long s = 0; foreach (var x in v) s += x; return UnitsStart + UnitsIn - UnitsOut - s; }
+
+    public void Dispose()
+    {
+        foreach (var r in new[] { _sR, _sA, _sS0, _sS1, _pR, _pA, _pS, _shR, _shA, _shS }) _rd.FreeRid(r);
+        if (_tex.IsValid) foreach (var r in new[] { _sP, _pP, _shP, _tex }) _rd.FreeRid(r);
+        foreach (var b in _buf) _rd.FreeRid(b);
+        _rd.FreeRid(_sum);
+        if (_local) _rd.Dispose();
+    }
+}
