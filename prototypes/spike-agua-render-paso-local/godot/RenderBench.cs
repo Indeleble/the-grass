@@ -113,7 +113,12 @@ void fragment() {
             _vpGpuMs.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(GetViewport().GetViewportRid()));
         }
         _frameClock.Restart();
-        if (!Measuring && stepNow >= _warm) { _measureStartStep = stepNow; _measureStartS = _clock.Elapsed.TotalSeconds; _measureStartFrame = _frame; }
+        if (!Measuring && stepNow >= _warm)
+        {
+            if (_a.Str("gc", "") == "low") { GC.Collect(); GC.WaitForPendingFinalizers(); System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency; }
+            _gc0 = new[] { GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2) };
+            _measureStartStep = stepNow; _measureStartS = _clock.Elapsed.TotalSeconds; _measureStartFrame = _frame;
+        }
         bool finished = stepNow >= _warm + _steps;
         if (!finished && _w != null) RenderingServer.CallOnRenderThread(Callable.From(StepFrame));
         if (finished)
@@ -127,6 +132,7 @@ void fragment() {
             if (!_capturing) Finish();
         }
     }
+    private int[] _gc0 = new int[3];
     private long _measureStartFrame, _endFrame = -1; private double _endS; private bool _capturing;
     private async Task CaptureThen(string path) { path = ProjectSettings.GlobalizePath(path); await Capture.SaveAfterFrames(this, path, 3); _log($"captured {path}"); _capturing = false; }
 
@@ -182,6 +188,9 @@ void fragment() {
         long stepsMeasured = (_w?.StepIndex ?? _frame * _spf) - _measureStartStep;
         double stepsPerS = stepsMeasured / realS, steps1x = _c.tiempo.PasosPorSegundo(_dt, 1);
         _log($"FRAME ms: {Stat(_frameMs)} -> fps median={F(1000 / Math.Max(1e-6, Banco.Mediana(_frameMs)), "0.0")} frames={frames} real_s={F(realS, "0.0")}");
+        var longF = _frameMs.Select((ms, i) => (ms, i)).Where(f => f.ms > 20).ToList();
+        _log($"GC during measure: gen0={GC.CollectionCount(0) - _gc0[0]} gen1={GC.CollectionCount(1) - _gc0[1]} gen2={GC.CollectionCount(2) - _gc0[2]} heap_mb={GC.GetTotalMemory(false) / 1048576} mode={System.Runtime.GCSettings.LatencyMode} server={System.Runtime.GCSettings.IsServerGC}");
+        _log($"FRAME sum_ms={F(_frameMs.Sum(), "0")} frames_over_20ms={longF.Count} longest={string.Join(',', longF.OrderByDescending(f => f.ms).Take(8).Select(f => $"#{f.i}:{F(f.ms, "0")}"))}");
         _log($"VIEWPORT GPU ms (render of terrain + water sheet): {Stat(_vpGpuMs)}");
         if (_w == null) { _log("RESULT sim=off (render only)"); GetTree().Quit(); return; }
         _log($"WATER GPU ms per frame (timestamps, {_spf} step/frame, incl. summary copies + async request): {Stat(_waterGpuMs)}");

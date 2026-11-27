@@ -41,9 +41,13 @@ public sealed class LtsWater : IWater
     public long CellFaceEvalsLastStep, CellSubstepsEquivLastStep;
     private readonly long[] _levelHist;
 
-    public LtsWater(string name, Grid t, AguaP p, int levels, int threads, int[] ctl)
+    /// <summary>Absolute CFL margin (m) used for the tile levels; the global count keeps margen_cfl_m.</summary>
+    public readonly float LevelMarginM;
+
+    public LtsWater(string name, Grid t, AguaP p, int levels, int threads, int[] ctl, float? levelMarginM = null)
     {
         Name = name; _t = t; P = p; Threads = threads; Nx = t.Nx; Ny = t.Ny; Dx = t.Cell; Z = t.Z; T = p.tamano_trozo; Lmax = levels;
+        LevelMarginM = levelMarginM ?? p.margen_cfl_m;
         A = 1 << Lmax;
         if (T < A) throw new ArgumentException("tile must be >= activation window 2^Lmax");
         _unitM3 = p.UnitM3; _area = (double)Dx * Dx;
@@ -147,8 +151,10 @@ public sealed class LtsWater : IWater
         for (int k = 0; k < _pcount; k++)
         {
             int t = _plist[k];
-            int sub = P.Substeps(dtFine * A, Dx, DepthOfUnits(_tileMaxU[t])); // fine-equivalent: how many of its own steps fit in one window
-            int allowed = A / Math.Max(1, sub);                               // fine substeps per own step (A / sub, floor)
+            // own CFL step with the same formula as the global count; the absolute margin can be set apart (sensitivity run)
+            float h = MathF.Max(DepthOfUnits(_tileMaxU[t]) * (1f + P.margen_cfl_relativo) + LevelMarginM, 0.02f);
+            float dtOwn = Math.Clamp(P.alfa_cfl * Dx / MathF.Sqrt(P.g * h), P.dt_min_s, P.dt_max_s);
+            int allowed = (int)MathF.Floor(dtOwn / dtFine);                   // fine substeps per own step
             int lv = 0; while (lv < Lmax && (2 << lv) <= allowed) lv++;
             _lvRaw[t] = (byte)lv;
         }

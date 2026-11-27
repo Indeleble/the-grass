@@ -35,7 +35,8 @@
   "lts": {
     "_nota": "spike-agua-render-paso-local (2026-11-27): paso local en el tiempo (S5) y retardo de la lectura asíncrona (S4). Técnicos del spike.",
     "niveles_max": 3,
-    "retardo_subpasos_gpu": 3
+    "retardo_subpasos_gpu": 3,
+    "margen_nivel_sensibilidad_m": 0.01
   },
   "tiempo": {
     "duracion_dia_real_s": 240,

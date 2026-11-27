@@ -18,6 +18,14 @@ $runs = [ordered]@{
     'R-pico-libre'            = 'flow=pico fps=0'
     'R-pico-60-pesado'        = 'flow=pico fps=60 view-f=1'
     'R-solo-render-60-pesado' = 'sim=off fps=60 view-f=1 warm=240 steps=600'
+    'R-pico-60-c'             = 'flow=pico fps=60'
+    'R-pico-60-d'             = 'flow=pico fps=60'
+    'R-pico-60-e'             = 'flow=pico fps=60'
+    'R-primavera-60-b'        = 'flow=primavera fps=60'
+    'R-pico-60-gclow'         = 'flow=pico fps=60 gc=low'
+    'R-solo-render-60-gclow'  = 'sim=off fps=60 warm=240 steps=600 gc=low'
+    'R-pico-60-lag1'          = 'flow=pico fps=60 lag=1'
+    'R-pico-60-lag2'          = 'flow=pico fps=60 lag=2'
 }
 $sel = if ($Only) { $Only.Split(',') } else { $runs.Keys }
 foreach ($name in $sel) {

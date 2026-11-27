@@ -68,6 +68,8 @@ public sealed class LtsP
     public int niveles_max { get; set; }
     /// <summary>Substep lag of the GPU with asynchronous read-back (step k uses the summary of step k − lag).</summary>
     public int retardo_subpasos_gpu { get; set; }
+    /// <summary>Absolute CFL margin for the tile levels in the sensitivity variant lts-m1 (the default uses margen_cfl_m).</summary>
+    public float margen_nivel_sensibilidad_m { get; set; }
 }
 
 public sealed class TiempoP

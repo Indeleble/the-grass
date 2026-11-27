@@ -50,6 +50,7 @@ public static class Escenarios
             // spike-agua-render-paso-local: twin of G with the asynchronous read-back lag, and local time stepping (S5)
             case "intlag": return new IntWater("intlag", g, c.agua, th, Ctl(g.Cell)) { EvenSubsteps = true, SubstepLag = c.lts.retardo_subpasos_gpu };
             case "lts": return new LtsWater("lts", g, c.agua, c.lts.niveles_max, th, Ctl(g.Cell));
+            case "lts-m1": return new LtsWater("lts-m1", g, c.agua, c.lts.niveles_max, th, Ctl(g.Cell), c.lts.margen_nivel_sensibilidad_m); // sensitivity
             case "int8":
                 {
                     int f = (int)MathF.Round(8f / g.Cell); var gc = g.Aggregate(f);
