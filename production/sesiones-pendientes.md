@@ -55,3 +55,43 @@ Límites: escribe solo en tus rutas. Commits con `git commit -- <rutas>` en tu r
 ```
 
 **Interpretación de «sin pasarse».** Se ha leído como «con precisión, sin desviarse». Si el usuario quería decir otra cosa, ajustar la hipótesis del prototipo de alineación antes de lanzarlo.
+
+## Segundo spike del agua: método único (decisión del usuario, 2026-11-27)
+
+**Contexto.** El primer spike (`docs/30-investigacion/spike-terreno-agua-caminos.md`, resultado PARCIAL) mostró que el agua 2D en rejilla dispersa cabe justa a 1x en un portátil de gama alta, no cabe a 5x ni a 50x, y que el asentamiento explícito tarda 340 s frente a los 60 s pedidos. Usar un método de agua distinto según la velocidad chocaría con `partida/tiempo` (aprobada): la partida debe dar el mismo resultado a cualquier velocidad. Por eso este spike busca **un solo método para todas las velocidades**.
+
+**Decisión del usuario:** la velocidad 50x no es crítica. Se puede eliminar, o poner otro tope, si los datos lo piden. El cambio de velocidades en `partida/tiempo` irá después por `/propagate-design-change`.
+
+**Propuestas a confirmar con el usuario al fijar los criterios** (fase 4 de la skill):
+- máquina de referencia: un PC de gama media actual, de unos 8 núcleos y 16 hilos, con una gráfica media. Se puede medir en el portátil del usuario limitando los hilos;
+- presupuesto del agua: como mucho un 25 % de la CPU a la velocidad máxima;
+- la duración del paso del mundo (`paso_mundo_s`, sin decidir; el primer spike supuso 60 s).
+
+### Sesión spike-agua-2
+
+Arranque: `tools\claude-grass.cmd spike-agua-2`
+
+```
+Eres la sesión en paralelo «spike-agua-2» (.claude/rules/sesiones.md). Primero reclama tus rutas desde tu worktree:
+powershell -NoProfile -File "C:\GameDev\The Grass\.claude\worktrees\spike-agua-2\tools\reclamos.ps1" -Accion reclamar -Tarea "Segundo spike del agua: método único para todas las velocidades" -Rutas 'docs/30-investigacion/spike-agua-metodo-unico.md,prototypes/spike-agua-metodo-unico/*'
+
+Tarea: /spike "¿Qué método de agua, el mismo a cualquier velocidad de juego, cabe en el presupuesto en la máquina de referencia, con qué fidelidad, y cuál es la velocidad máxima que permite?" (spike transversal: ficha en docs/30-investigacion/spike-agua-metodo-unico.md y código en prototypes/spike-agua-metodo-unico/). Sigue las fases de la skill, incluida la aprobación de las métricas y del plan antes de medir; el tiempo máximo lo fija el usuario.
+
+Punto de partida obligatorio: lee la ficha del primer spike, docs/30-investigacion/spike-terreno-agua-caminos.md (resultado PARCIAL), y su código en prototypes/spike-terreno-agua-caminos/. Puedes copiar de allí lo que necesites a tu carpeta (no lo referencies). No repitas lo ya medido salvo para comparar en la máquina de referencia.
+
+Restricción de diseño que manda: `partida/tiempo` (aprobada) exige que la partida dé el mismo resultado a cualquier velocidad. Por eso no vale un método de agua distinto por velocidad: el método es uno solo y la velocidad solo cambia cuántos pasos se simulan por segundo real. Decisión del usuario (2026-11-27): la velocidad 50x no es crítica; se puede eliminar o poner otro tope si los datos lo piden. Tu resultado debe decir qué velocidad máxima cabe con cada opción.
+
+Partes, en este orden (la primera puede descartar opciones de las demás):
+A. Método único. Candidatas: (1) red 1D en todo el mapa más 2D solo donde el agua se desborda o se embalsa (la opción de TR-agua-001 de hidrología); (2) rejilla 2D dispersa con celda de 2 m; (3) 2D con paso de tiempo mayor o esquema implícito, si hay base. Mide el coste por paso y la velocidad máxima que cabe en el presupuesto (1x, 5x, 10x, 20x y 50x). Mide la fidelidad frente a una referencia 2D fina: corrige antes el defecto del primer spike (el cauce de 2 celdas con lecho no monótono que retenía agua), con un cauce de al menos 3 celdas o un lecho monótono. Fidelidad: caudal en los puntos de control, extensión inundada en una crecida y nivel de una charca y de un embalse tras un terraplén.
+B. Asentamiento no explícito. Calcular el estado inicial del agua sin simular día a día: llenado de depresiones (por ejemplo, priority-flood) más el caudal base, en 60 s o menos en un mapa de 4 km (TR-agua-010), y comparar el resultado con el asentamiento explícito del primer spike.
+C. Cantidades enteras. Conservación exacta del agua con cantidades discretas enteras (TR-agua-007), su coste frente a float32 y el determinismo (mismo hash entre ejecuciones y con distinto número de hilos).
+D. Tormenta sobre todo el mapa. Coste con el método elegido y estrategias para que quepa (activación, reparto entre pasos) sin romper el mismo resultado a cualquier velocidad.
+E. GPU dispersa: solo si ninguna candidata de A cabe; si no, NO MEDIDO con su motivo.
+
+Criterios que debes fijar con el usuario antes de medir (propuestas: confírmalas o cámbialas con él): máquina de referencia, un PC de gama media actual de unos 8 núcleos y 16 hilos con una gráfica media (puedes medir en su portátil limitando los hilos y anotarlo); presupuesto del agua, como mucho un 25 % de la CPU a la velocidad máxima; duración del paso del mundo (`paso_mundo_s`, sin decidir; el primer spike supuso 60 s). Si alguno queda sin decidir, informa el dato medido y deja el criterio como [PREGUNTA].
+
+Requisitos que lo motivan: TR-agua-001, 003, 004, 007, 009 y 010, TR-mapa-001 y 002, TR-determinismo-001. Lee antes las secciones «Pendiente de arquitectura», «Fórmulas» y «Parámetros» de agua/hidrologia y la regla de velocidades de partida/tiempo. Las especificaciones aprobadas no se editan: lo que el spike demuestre que hay que cambiar (velocidades de tiempo, asentamiento de hidrología, resolución de generación) va en el informe como hallazgo con su dato.
+
+Restricciones: código de simulación en un proyecto de consola .NET sin referencia a Godot; nada entra en src/; sin valores de balance en el código; el spike informa y no decide.
+Límites: escribe solo en tus rutas; lo compartido o aprobado, como propuesta en el informe. Instalar un paquete pide OK. Commits con `git commit -- <rutas>` en tu rama; los resultados en bruto, en commits aparte. Al terminar: árbol limpio e «Informe de sesión» de sesiones.md, con el resultado (CONCLUYENTE, PARCIAL o NO CONCLUYENTE) por parte, la velocidad máxima que cabe con cada candidata, la recomendación, los ADR que propone y los cambios de diseño que piden los datos.
+```
