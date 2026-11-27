@@ -1,0 +1,50 @@
+# SpikeAgua fid --methods exp,imp,c1:0,c1:0.1,c1:0.2,c1:0.3,c1:1000 --out ../resultados/A3-fid-4.txt
+# 2026-11-27 11:04 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+fid domain=1000 m ref_cell=0.5 cand_cell=2 noise=0.1 seed=42 step=60s Qlow=0.183 Qpeak=3.026 m3/s
+bed_check ref: counter-slope steps along the centre line = 0 of 2000; channel cells across at 0.5 m = 6
+REF ms_per_step median=1215.5 max=2214.6 closure=1.7e-8 wet_plateau_cells=16750 wet_end_cells=9225 cells_processed=603,648 substeps_total=160849
+REF control x=250 m: base=0.182 peak=3.024 plateau_mean=3.023 t50_min_from_rise=57.0
+REF control x=500 m: base=0.181 peak=3.020 plateau_mean=3.009 t50_min_from_rise=76.0
+REF control x=750 m: base=0.176 peak=3.009 plateau_mean=2.945 t50_min_from_rise=101.0
+CAND exp: ms_per_step median=35.91 max=44.23 closure=6.0e-10 cells_processed=81,024 substeps_total=36493
+  control x=250 m: peak_err=0.0% plateau_err=0.0% t50_min_from_rise=58.0 rms_rel=0.074
+  control x=500 m: peak_err=0.1% plateau_err=0.1% t50_min_from_rise=77.0 rms_rel=0.104
+  control x=750 m: peak_err=0.2% plateau_err=0.6% t50_min_from_rise=104.0 rms_rel=0.149
+  extent plateau: wet_cells_cand=18043 wet_cells_ref=16750 area_cand_m2=72172 area_ref_m2=67000 IoU=0.928
+  extent end (after recession): area_cand_m2=15916 area_ref_m2=36900 IoU=0.431
+CAND imp: ms_per_step median=53.65 max=108.18 closure=2.5e-2 cells_processed=88,192 cg_per_step=311.8
+  control x=250 m: peak_err=0.6% plateau_err=-1.3% t50_min_from_rise=63.0 rms_rel=0.105
+  control x=500 m: peak_err=-0.9% plateau_err=-3.9% t50_min_from_rise=86.0 rms_rel=0.141
+  control x=750 m: peak_err=-3.0% plateau_err=-10.1% t50_min_from_rise=122.0 rms_rel=0.189
+  extent plateau: wet_cells_cand=20193 wet_cells_ref=16750 area_cand_m2=80772 area_ref_m2=67000 IoU=0.824
+  extent end (after recession): area_cand_m2=41724 area_ref_m2=36900 IoU=0.871
+CAND c1:0: ms_per_step median=53.66 max=69.39 closure=4.1e-9 reaches=1 reach_sections=99/99 cells_2d=82,272 activations=38 deactivations=37
+  control x=250 m: peak_err=6.1% plateau_err=0.5% t50_min_from_rise=67.0 rms_rel=0.087
+  control x=500 m: peak_err=5.4% plateau_err=2.0% t50_min_from_rise=82.0 rms_rel=0.118
+  control x=750 m: peak_err=1.2% plateau_err=2.0% t50_min_from_rise=111.0 rms_rel=0.157
+  extent plateau: wet_cells_cand=18667 wet_cells_ref=16750 area_cand_m2=74668 area_ref_m2=67000 IoU=0.897
+  extent end (after recession): area_cand_m2=24868 area_ref_m2=36900 IoU=0.656
+CAND c1:0.1: ms_per_step median=53.39 max=67.76 closure=1.1e-8 reaches=1 reach_sections=99/99 cells_2d=85,344 activations=15 deactivations=14
+  control x=250 m: peak_err=6.3% plateau_err=2.9% t50_min_from_rise=60.0 rms_rel=0.090
+  control x=500 m: peak_err=8.1% plateau_err=2.5% t50_min_from_rise=84.0 rms_rel=0.128
+  control x=750 m: peak_err=2.7% plateau_err=1.4% t50_min_from_rise=117.0 rms_rel=0.166
+  extent plateau: wet_cells_cand=19103 wet_cells_ref=16750 area_cand_m2=76412 area_ref_m2=67000 IoU=0.876
+  extent end (after recession): area_cand_m2=25692 area_ref_m2=36900 IoU=0.690
+CAND c1:0.2: ms_per_step median=47.48 max=74.86 closure=4.9e-8 reaches=1 reach_sections=76/99 cells_2d=66,944 activations=28 deactivations=27
+  control x=250 m: peak_err=9.1% plateau_err=3.5% t50_min_from_rise=62.0 rms_rel=0.103
+  control x=500 m: peak_err=10.7% plateau_err=6.0% t50_min_from_rise=82.0 rms_rel=0.136
+  control x=750 m: peak_err=6.2% plateau_err=4.2% t50_min_from_rise=111.0 rms_rel=0.174
+  extent plateau: wet_cells_cand=19388 wet_cells_ref=16750 area_cand_m2=77552 area_ref_m2=67000 IoU=0.864
+  extent end (after recession): area_cand_m2=35796 area_ref_m2=36900 IoU=0.808
+CAND c1:0.3: ms_per_step median=0.03 max=0.04 closure=9.6e-7 reaches=0 reach_sections=0/99 cells_2d=0 activations=0 deactivations=0
+  control x=250 m: peak_err=0.1% plateau_err=0.1% t50_min_from_rise=63.0 rms_rel=0.116
+  control x=500 m: peak_err=0.2% plateau_err=0.6% t50_min_from_rise=86.0 rms_rel=0.164
+  control x=750 m: peak_err=0.6% plateau_err=2.7% t50_min_from_rise=118.0 rms_rel=0.223
+  extent plateau: wet_cells_cand=19456 wet_cells_ref=16750 area_cand_m2=77824 area_ref_m2=67000 IoU=0.860
+  extent end (after recession): area_cand_m2=14588 area_ref_m2=36900 IoU=0.385
+CAND c1:1000: ms_per_step median=0.03 max=0.04 closure=9.6e-7 reaches=0 reach_sections=0/99 cells_2d=0 activations=0 deactivations=0
+  control x=250 m: peak_err=0.1% plateau_err=0.1% t50_min_from_rise=63.0 rms_rel=0.116
+  control x=500 m: peak_err=0.2% plateau_err=0.6% t50_min_from_rise=86.0 rms_rel=0.164
+  control x=750 m: peak_err=0.6% plateau_err=2.7% t50_min_from_rise=118.0 rms_rel=0.223
+  extent plateau: wet_cells_cand=19456 wet_cells_ref=16750 area_cand_m2=77824 area_ref_m2=67000 IoU=0.860
+  extent end (after recession): area_cand_m2=14588 area_ref_m2=36900 IoU=0.385

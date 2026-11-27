@@ -1,0 +1,23 @@
+# SpikeAgua charca --out resultados/A3-charca.txt
+# 2026-11-27 11:11 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+charca radius=18 m depth=1.5 m initial_level_above_bottom=1 m (west half filled) hours=2 step=60s
+CHARCA ref cell=0.5 V0=172.5 m3 Vend=172.5 m3 (loss 0.00%) level_end=40.6015 analytic_level_for_V0=40.6018 error_vs_analytic_cm=-0.0 sd_cm=10.63 ms_per_step=57.12
+   t=30min level=40.6010 sd=0.1242 wet=1824 V=172.5
+   t=60min level=40.6020 sd=0.1265 wet=1823 V=172.5
+   t=90min level=40.6014 sd=0.1330 wet=1809 V=172.5
+   t=120min level=40.6015 sd=0.1063 wet=1807 V=172.5
+CHARCA exp cell=2 V0=173.5 m3 Vend=173.5 m3 (loss 0.00%) level_end=40.6022 analytic_level_for_V0=40.6033 error_vs_analytic_cm=-0.1 sd_cm=7.02 ms_per_step=4.13
+   t=30min level=40.6026 sd=0.1221 wet=120 V=173.5
+   t=60min level=40.6128 sd=0.1736 wet=114 V=173.5
+   t=90min level=40.6024 sd=0.1108 wet=117 V=173.5
+   t=120min level=40.6022 sd=0.0702 wet=118 V=173.5
+CHARCA imp cell=2 V0=173.5 m3 Vend=173.5 m3 (loss 0.00%) level_end=40.6033 analytic_level_for_V0=40.6033 error_vs_analytic_cm=0.0 sd_cm=11.59 ms_per_step=3.56
+   t=30min level=40.6034 sd=0.1028 wet=113 V=173.5
+   t=60min level=40.6031 sd=0.0841 wet=114 V=173.5
+   t=90min level=40.6032 sd=0.0825 wet=114 V=173.5
+   t=120min level=40.6033 sd=0.1159 wet=113 V=173.5
+CHARCA c1 cell=2 V0=173.5 m3 Vend=173.5 m3 (loss 0.00%) level_end=40.6022 analytic_level_for_V0=40.6033 error_vs_analytic_cm=-0.1 sd_cm=7.02 ms_per_step=2.10
+   t=30min level=40.6026 sd=0.1221 wet=120 V=173.5
+   t=60min level=40.6128 sd=0.1736 wet=114 V=173.5
+   t=90min level=40.6024 sd=0.1108 wet=117 V=173.5
+   t=120min level=40.6022 sd=0.0702 wet=118 V=173.5

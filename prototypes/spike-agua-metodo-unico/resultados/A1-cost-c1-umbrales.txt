@@ -1,0 +1,7 @@
+# SpikeAgua cost --methods c1:0.1,c1:0.2 --flows primavera,pico --out resultados/A1-cost-c1-umbrales.txt
+# 2026-11-27 12:08 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+cost map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20 steps x 5 reps threads=16
+COST c1:0.1 primavera q=1.826 step=60s: ms_per_step median=187.27 max=198.04 warm_ms=44365 | cpu_share_of_16_threads(median) 1x=112% 5x=562% 10x=1124% 20x=2247% 50x=5618% | max_speed_median=0.22x max_speed_using_max=0.21x | reaches=1 reach_sections=399/399 cells_2d=384,736 activations=1 deactivations=0
+COST c1:0.1 pico q=3.026 step=60s: ms_per_step median=209.85 max=218.53 warm_ms=49024 | cpu_share_of_16_threads(median) 1x=126% 5x=630% 10x=1259% 20x=2518% 50x=6296% | max_speed_median=0.20x max_speed_using_max=0.19x | reaches=1 reach_sections=399/399 cells_2d=403,168 activations=1 deactivations=0
+COST c1:0.2 primavera q=1.826 step=60s: ms_per_step median=228.81 max=258.09 warm_ms=52550 | cpu_share_of_16_threads(median) 1x=137% 5x=686% 10x=1373% 20x=2746% 50x=6864% | max_speed_median=0.18x max_speed_using_max=0.16x | reaches=1 reach_sections=315/399 cells_2d=309,568 activations=2449 deactivations=2448
+COST c1:0.2 pico q=3.026 step=60s: ms_per_step median=274.85 max=322.61 warm_ms=62335 | cpu_share_of_16_threads(median) 1x=165% 5x=825% 10x=1649% 20x=3298% 50x=8245% | max_speed_median=0.15x max_speed_using_max=0.13x | reaches=1 reach_sections=399/399 cells_2d=402,816 activations=474 deactivations=473

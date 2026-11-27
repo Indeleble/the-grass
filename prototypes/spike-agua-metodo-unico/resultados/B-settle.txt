@@ -1,0 +1,21 @@
+# SpikeAgua settle --out resultados/B-settle.txt
+# 2026-11-27 11:25 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+SETTLE-B1 map=4000 m cell=2 m cells=4,000,000 q=1.826 m3/s
+  phase generate_terrain_ms=67 (not part of the settlement; the generator of this spike is a lower bound)
+  phase priority_flood_ms=584 depressions=2,888 deeper_than_0.05m=1,359 volume_deep_m3=1222806 max_depth_m=7.60
+  phase base_flow_1d_and_flood_map_ms=30 sections=399 wet_cells=96,896 wet_area_m2=387584 water_volume_m3=86072
+  TOTAL settlement (priority-flood + base flow) = 0.61 s on 1 thread for the flood-fill and priority-flood (sequential code); criterion <= 60 s (TR-agua-010)
+  pond: bottom=38.189 spill_level_from_priority_flood=39.507 depth_to_spill_m=1.318 (bowl depth 1.5 m on a ground that rises 1.785 m)
+  explicit t=1h V=7325 dV_h=4626 Q750=0.638
+  explicit t=2h V=10945 dV_h=3621 Q750=1.610
+  explicit t=3h V=11690 dV_h=745 Q750=1.779
+  explicit t=4h V=11798 dV_h=107 Q750=1.839
+  explicit t=5h V=11767 dV_h=-31 Q750=1.810
+  explicit t=6h V=11812 dV_h=46 Q750=1.833
+  explicit t=7h V=11779 dV_h=-33 Q750=1.820
+  explicit t=8h V=11792 dV_h=13 Q750=1.833
+SETTLE-B2 1 km, 8 h of explicit water at q=1.826 vs non-explicit map: explicit_ms=23223 map_ms=3.0 IoU_wet=0.869 mean_abs_depth_diff_on_union_m=0.021 volume_map_m3=8814 volume_explicit_m3=8684 ratio=1.015 wet_area_map_m2=81644
+  level at x=250 m: explicit=39.999 map=40.013 diff_cm=1.4
+  level at x=500 m: explicit=39.793 map=39.773 diff_cm=-2.1
+  level at x=750 m: explicit=39.561 map=39.579 diff_cm=1.8
+SETTLE-B2 explicit cost reference: 4 km explicit settlement needs one day = 1440 steps x ms_per_step (see COST exp primavera); the criterion of regla 16 needs at least dias_estables_asentamiento = 5 days.

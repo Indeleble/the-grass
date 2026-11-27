@@ -1,0 +1,9 @@
+# SpikeAgua int --out resultados/C-int.txt
+# 2026-11-27 11:26 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+INT map=1000 m cell=2 m unit=1 L (depth resolution 0.25 mm) steps=330 rain 20 mm = 80 units per cell at step 165
+C1 float32: balance error = -0.000007 m3 (relative to the water that went through 1.4e-10)  total in+rain=54327 m3
+C1 integer : imbalance = -898688 units (exact balance is 0)  in_units=34327123 rain_units=20000000 out_units=46685760 stored_units=8540051 (initial units included in stored)
+C1 integer : imbalance counting the 898688 initial units = 0
+C1 integer vs float32 results: max_abs_depth_diff_m=0.6156 IoU_wet=0.560 ms_per_step float=67.0 int=152.4 (includes rain step)
+C3 exp hashes after 120 steps with rain: run1_16t=0x31138236931079CE  run2_16t=0x31138236931079CE  run3_8t=0x31138236931079CE  run4_1t=0x31138236931079CE  -> IDENTICAL
+C3 int hashes after 120 steps with rain: run1_16t=0x387F0993954760E4  run2_16t=0x387F0993954760E4  run3_8t=0x387F0993954760E4  run4_1t=0x387F0993954760E4  -> IDENTICAL

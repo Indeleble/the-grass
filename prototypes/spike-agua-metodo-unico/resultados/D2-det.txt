@@ -1,0 +1,4 @@
+# SpikeAgua storm --only-det --det --lado 1000 --out resultados/D2-det.txt
+# 2026-11-27 11:58 logical_processors=24 threads_used=16 affinity=0xFFFF runtime=8.0.34 server_gc=False
+STORM map=1000 m cell=2 m cells=250,000 rain=20 mm steps measured=120 x 60s threads=16 budget_1x_ms_per_step=41.7
+D2 hashes (storm 25 % runoff spread over 24 steps, 48 steps): 16t_single=0x4569F4DD1EDACB27  16t_burst12=0x4569F4DD1EDACB27  8t=0x4569F4DD1EDACB27  1t=0x4569F4DD1EDACB27  -> IDENTICAL
