@@ -195,6 +195,7 @@ void fragment() {
         var w = _w!; var rd = RenderingServer.GetRenderingDevice();
         for (int s = 0; s < _spf; s++)
         {
+            if (w.StepIndex >= _warm + _steps) break; // spike-agua-optimizacion-tormenta: same step count at any steps per frame
             if (!w.CanRecord) { _stalls++; if (Measuring) _stallsMeasure++; break; }
             ApplyObstacles(w);
             w.RecordStep(_dt, _q, RainUnitsAt(w.StepIndex));

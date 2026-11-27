@@ -1,0 +1,21 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-5\prototypes\spike-agua-optimizacion-tormenta\resultados\O-10000-spf2.txt flow=pico fps=30 spf=2 obst=10000
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=2 kernel=fused fps_cap=30 sim=True rd=main terrain_gen_s=0.1
+# OBSTACLE 100x100 = 10000 cells at (950,1088) on the channel (channel cells in column: 1); top z=42.98 (bed 37.82-40.48); on at step 540, off at 640
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=33.33 p95=33.44 p99=33.64 max=34.29 n=400 -> fps median=30.0 frames=400 real_s=13.3
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=525 mode=Interactive server=False
+FRAME sum_ms=13332 frames_over_20ms=400 longest=#2:34,#0:34,#168:34,#324:34,#330:34,#32:34,#156:34,#384:34
+VIEWPORT GPU ms (render of terrain + water sheet): median=2.65 p95=3.18 p99=3.19 max=3.20 n=400
+WATER GPU ms per frame (timestamps, 2 step/frame, incl. summary copies + async request): median=10.93 p95=13.14 p99=13.63 max=14.06 n=401
+PAINT GPU ms per frame: median=0.20 p95=0.33 p99=0.33 max=0.33 n=401
+RECORD CPU ms per step: median=0.20 p95=0.23 p99=0.26 max=0.35 n=600 | substeps median=168 max=200
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=200 total=279 | overflows=0
+SPEED achieved: steps/s=45.0 -> 7.50x | by GPU budget (4 ms/frame): median=7.32x worst=5.69x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=2.30,2.27 | frame ms on request/arrival frames: median=33.33 p95=33.34 p99=33.34 max=33.34 n=4
+OBSTACLE step 540 ON: CPU order (list + upload) 2.115 ms
+OBSTACLE step 640 OFF: CPU order (list + upload) 0.101 ms
+OBSTACLE water GPU ms per step around ON (step offset:ms): -2:6.00 -1:6.00 0:6.09 +1:5.97 +2:6.21 +3:6.14 +4:6.09 +5:6.18
+OBSTACLE water GPU ms per step around OFF: -2:6.72 -1:7.13 0:7.22 +1:7.03 +2:6.94 +3:6.67 +4:6.87 +5:6.08
+OBSTACLE median GPU ms: before ON 5.92 | with obstacle 6.59 | after OFF 6.27 | all 6.08
+RESULT steps=841 hash=0xEE5C658DB011EC00 imbalance_units=0 received=841
+GPU-STATE samples=42 temp_median=45 temp_max=46 clock_median=1065 clock_min=600

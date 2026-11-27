@@ -2,7 +2,7 @@
 # Runs the Godot measurements (window, real driver). Each run writes resultados/<name>.txt and, while it runs, the nvidia-smi log
 # resultados/<name>.gpu.csv (every 500 ms: temperature, clocks, power, throttle reasons); the median temperature and clock are appended.
 # Usage: powershell -NoProfile -File "<worktree>\prototypes\spike-agua-optimizacion-tormenta\scripts\run-render.ps1" -Only name1,name2 [-Extra 'k=v k=v'] [-Suffix -a]
-param([string]$Only = '', [string]$Extra = '', [string]$Suffix = '')
+param([string]$Only = '', [string]$Extra = '', [string]$Suffix = '', [switch]$NoSmi)
 $ErrorActionPreference = 'Continue' # Godot prints RID-leak warnings on stderr at exit
 $root = Split-Path -Parent $PSScriptRoot
 $godot = 'C:\GameDev\Godot_4.7\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
@@ -43,6 +43,7 @@ foreach ($name in $sel) {
     Write-Host "== $tag : $spec"
     # one nvidia-smi query every 500 ms from a job (nvidia-smi -f loses its buffer when it is killed: short runs had no samples)
     if (Test-Path $csv) { Remove-Item $csv }
+    if ($NoSmi) { & $godot @argList 2>&1 | Out-Null; Add-Content -Path $out -Value 'GPU-STATE no nvidia-smi (P4)'; Get-Content $out | Select-Object -Last 14; continue }
     $job = Start-Job -ArgumentList $csv -ScriptBlock { param($f) while ($true) { nvidia-smi --query-gpu=timestamp,temperature.gpu,clocks.gr,clocks.mem,power.draw,clocks_event_reasons.active --format=csv,noheader,nounits | Add-Content -Path $f; Start-Sleep -Milliseconds 500 } }
     Start-Sleep -Seconds 2 # GPU state before the run
     & $godot @argList 2>&1 | Out-Null

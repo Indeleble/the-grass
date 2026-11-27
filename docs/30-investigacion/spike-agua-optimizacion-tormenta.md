@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-11-27
 relacionados: [docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-gpu-multirresolucion.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
 origen: quinto spike del agua (S9 del cuarto, optimización de G abierta en S7, decisión del usuario de que los edificios alteran el agua)
-resultado: pendiente
+resultado: PARCIAL
 ---
 
 # Spike: ¿cabe la tormenta repartida en horas con G, se puede bajar G a ≤ 3 ms en el pico y cuánto cuestan los edificios como obstáculos?
@@ -55,9 +55,17 @@ Primero se perfila (qué parte del paso es lanzamiento y barreras, activación, 
 - La más simple: no optimizar (3,1–4,1 ms, el cuarto spike).
 
 ### Parte 3 — obstáculos
-Un búfer de bits (1 bit por celda, 512 KB a 4 km) que anula las caras de una celda obstáculo (q = 0, resto = 0, movimiento 0). Una orden de edición, al principio de un paso, sube las palabras cambiadas y lanza un núcleo que **desplaza el agua** de cada celda que pasa a obstáculo a la celda libre más cercana (búsqueda en anillos, orden fijo, radio máximo en datos; `atomicAdd` entero, conmutativo: determinista) y actualiza el máximo del trozo. Quitar un obstáculo solo borra el bit. La gemela hace lo mismo en CPU.
+**Opción que se mide (cambio del 2026-11-27, antes de medir P3):** tras fusionar `main`, `construccion/edificios` regla 10 ya fija el obstáculo como **cota elevada** de la huella (rebasable), y la huella se construye en seco (regla 6). Se mide eso:
+- Una orden de edición sube al empezar el paso una lista (celda, cota nueva) y un núcleo la escribe en el búfer de cotas, antes de los subpasos.
+- El agua que hubiera en la celda se queda en ella (su lámina no cambia, así que el CFL tampoco) y sale por encima con la regla de cara de siempre: el balance es exacto por construcción.
+- Quitar el obstáculo es escribir la cota antigua. No hay sobrecoste sin obstáculos, porque el núcleo ya lee la cota.
+- Bloque cuadrado sobre el cauce en mitad del mapa, a máx(cota de la huella) + 2,5 m (`altura_muro_m` propuesta en edificios).
+
+La opción del búfer de bits con desplazamiento, descrita abajo, queda como alternativa no medida: es un obstáculo infinito (la regla 10 lo rechaza) y tiene un núcleo de desplazamiento.
+
+Alternativa (no medida): un búfer de bits (1 bit por celda, 512 KB a 4 km) que anula las caras de una celda obstáculo (q = 0, resto = 0, movimiento 0). Una orden de edición, al principio de un paso, sube las palabras cambiadas y lanza un núcleo que **desplaza el agua** de cada celda que pasa a obstáculo a la celda libre más cercana (búsqueda en anillos, orden fijo, radio máximo en datos; `atomicAdd` entero, conmutativo: determinista) y actualiza el máximo del trozo. Quitar un obstáculo solo borra el bit. La gemela hace lo mismo en CPU.
 - Regla del agua desplazada: **[PREGUNTA]** es de diseño (hidrología/edificios); el spike usa «a la celda libre más cercana» porque es la más cara y exacta de medir; la alternativa barata (el agua queda atrapada e inmóvil bajo el edificio) tiene coste nulo de desplazamiento y se anota como opción.
-- La más simple: un obstáculo como lecho muy alto. Se descarta sin medir: el agua que ya está en la celda saldría con una pendiente enorme (análisis del núcleo de cara).
+- La más simple: un obstáculo como lecho muy alto. Antes se descartó porque el agua de la celda saldría con una pendiente enorme. Revisión: con la huella construida en seco no hay agua, y si la hubiera bajaría como en un salto del terreno (las pozas de P0 ya lo hacen, con el tope de 1/4 del donante). Es la opción que se mide.
 
 ### Parte 4 — tirones
 Pasadas sin agua con distintas condiciones (ventana con foco y sin él, sin sombras, `--disable-vsync`, sin la lámina) y la traza de fotogramas largos de la base; si se puede, el perfilador de Godot.
@@ -89,7 +97,7 @@ Notas de medida (no cambian umbrales):
 3. Velocidad por presupuesto = 240 ms de GPU por segundo real ÷ (ms por paso × 6 pasos por segundo a 1x), como en el cuarto spike.
 4. Estado térmico: cada pasada de GPU guarda su registro de `nvidia-smi` (`resultados/<nombre>.gpu.csv`); en la tabla va la temperatura y el reloj medianos.
 
-Cambios posteriores a los criterios: ninguno en los umbrales. P0 se añadió el 2026-11-27 (encargo de la sesión principal) con el criterio que el estado del arte ya había fijado. Su sonda es sin reloj. Las filas de las palancas baratas del CFL (lámina de cara y percentiles) se añadieron tras la primera lectura de P0, como dato.
+Cambios posteriores a los criterios: ninguno en los umbrales. P3 mide la cota elevada de la regla 10 de edificios en vez del búfer de bits (antes de medir P3); la exactitud se comprueba con el balance y con el hash entre dos pasadas y con 2 pasos por fotograma (otra velocidad); «0 unidades en obstáculos» no aplica (el agua puede estar encima del muro). P2 añade el perfil `empty` (solo despachos) y la variante `noreset`, también exacta. P0 se añadió el 2026-11-27 (encargo de la sesión principal) con el criterio que el estado del arte ya había fijado. Su sonda es sin reloj. Las filas de las palancas baratas del CFL (lámina de cara y percentiles) se añadieron tras la primera lectura de P0, como dato.
 
 ## Plan
 - Se construye: copia de la base v1.1 y de las piezas del cuarto spike (`GpuWaterRender.cs`, `RenderBench.cs`, `GpuIntWaterFused.cs`, `GpuIntWater.cs`, `GpuBench.cs`, `IntWater.cs`, `LtsWater.cs`, `RefWater.cs`, `MultiResWater.cs`, `Escenarios.cs`, `Depresiones.cs`, el valle y la referencia de 0,5 m en caché) sin tocar su carpeta; núcleo de lluvia, hietograma en la gemela y en `tormenta-fid`; variantes del núcleo de G; obstáculos en G y en la gemela; `scripts/run-render.ps1` con registro de `nvidia-smi`.
@@ -110,6 +118,12 @@ Cambios posteriores a los criterios: ninguno en los umbrales. P0 se añadió el 
 ## Registro de ejecución
 | Fecha | Commit | Comando | Resultado (`resultados/`) |
 |---|---|---|---|
+| 2026-11-27 | cfffc5f (código de P0) | `bench=gpu mode=p0 scenario=pico` y `scenario=storm frac=1 storm-h=0` | `P0-pico.txt`, `P0-tormenta-100-0h.txt` |
+| 2026-11-27 | cfffc5f | `scripts/run-render.ps1 -Only T-*` (12 casos) y `-Only T-100-1h -Suffix -b` | `T-*.txt`, `T-*.gpu.csv` |
+| 2026-11-27 | cfffc5f | `scripts/run-cpu.ps1` (F-0h … F-6h-vs-0h) | `2026-11-27-F-*.txt` |
+| 2026-11-27 | cfffc5f | `scripts/run-p2.ps1` (5 variantes × 3 pasadas) y la comprobación de tb4 | `P-pico-p2-*.txt`, `P-pico-tb4-check.txt` |
+| 2026-11-27 | commit de cierre (arnés corregido para 2 pasos por fotograma) | `scripts/run-render.ps1 -Only O-1,O-100,O-10000,O-10000-spf2` y `-Only O-10000,O-10000-spf2 -Suffix -b` | `O-*.txt` |
+| 2026-11-27 | commit de cierre | `-Only T-5-1h -Suffix -p4-nosmi-a -NoSmi` y `-Suffix -p4-smi-a` | `T-5-1h-p4-*.txt` |
 
 ## Resultados
 
@@ -155,31 +169,130 @@ Lectura:
 - **Repartir la lluvia no abarata la tormenta; la encarece un poco.** Con el 100 % la mediana pasa de 138 ms (en un paso) a 145–165 ms (1–6 h). Con el 25 % y el 5 % no cambia. Causa: el umbral de actividad es de 0,5 mm, así que la primera lluvia (0,06–0,33 mm por paso) activa casi todos los trozos en 2–9 pasos, y los subpasos (180–270) los siguen fijando las pozas de P0, que se llenan igual. Lo que cambia es que la tormenta dura más pasos (6 h + 1 h = 420 pasos lentos en vez de ~60).
 - Ninguna cabe a 10x. Con el presupuesto de 4 ms: el 100 % ~0,25x, el 25 % ~0,42x y el 5 % ~1,0x. Ninguno cabe a 1x con el 100 % ni con el 25 %.
 
+**Fidelidad** (`scripts/run-cpu.ps1`, `resultados/2026-11-27-F-*.txt`): 1 km, 100 %, gemela de G (`intlag`, R = 3, subpasos pares) frente a la 2D de 2 m global (`int`) con el mismo hietograma.
+
+| Lluvia en | Error máx. del pico (4 caras) | IoU visible 1 h tras la lluvia | IoU al final de la lluvia | Criterio S2 |
+|---|---|---|---|---|
+| 1 paso | 4,9 % | 0,981 | — | CUMPLE |
+| 1 h | 0,0 % | 0,997 | — | CUMPLE |
+| 3 h | 0,0 % | 0,992 | 0,998 | CUMPLE |
+| 6 h | 0,8 % | 0,981 | 0,991 | CUMPLE |
+
+- Con la lluvia repartida, la gemela de G es casi idéntica a la referencia: el error que tenía en un paso (4,9 %) venía del frente brusco con el retardo R = 3, y desaparece con intensidades realistas.
+- **Dato (otra tormenta, no error del método):** la 2D de 2 m con la lluvia repartida frente a la misma con todo en un paso da picos un 13–23 % menores con 1 h, un 46–61 % menores con 3 h y un 69–77 % menores con 6 h. Echar los 20 mm en un paso exagera mucho la avenida.
+
+### P2 — G en el pico: perfil y palancas
+`scripts/run-p2.ps1`: pico, 240 + 600 pasos, 60 fps, 1 paso por fotograma; 5 variantes × 3 pasadas intercaladas (A B C D E ×3); `resultados/P-pico-p2-<variante>-<n>.txt` y `.gpu.csv`.
+
+| Variante | Qué cambia | Agua GPU ms, mediana de cada pasada | Mediana (mín.–máx.) | Hash tras 840 pasos | Balance | Reloj GPU (mediana por pasada) |
+|---|---|---|---|---|---|---|
+| `fused` (G del cuarto spike) | — | 4,10 / 4,09 / 4,09 | **4,09** (4,09–4,10) | `0xAF7FE9579E4F922E` = G | 0 | 1650 / 1515 / 1560 MHz |
+| `noreset` | la activación pone a cero el otro contador (se alternan); desaparece el despacho de reinicio: 9 despachos por ventana en vez de 10 | 4,06 / 3,93 / 4,08 | **4,06** (3,93–4,08) | = G | 0 | 1530 / 1635 / 1545 |
+| `tb2` | bloqueo temporal: 2 subpasos por despacho en memoria compartida (halo 2), activación sin reinicio | 4,44 / 4,44 / 4,44 | **4,44** | = G | 0 | 1875 / 1875 / 1875 |
+| `tb4` | ídem con 4 subpasos por despacho (halo 4; 2 despachos por ventana de 8) | 4,54 / 4,54 / 4,53 | **4,54** | = G | 0 | 1965 / 2055 / 2025 |
+| `empty` (perfil) | mismos despachos y barreras, el núcleo de paso sale al instante | 1,21 / 1,21 / 1,20 | **1,21** | (otro: no calcula) | — | 720 / 825 / 780 |
+
+Temperaturas: 43–51 °C (sin limitación térmica).
+
+- **Perfil:** lanzar los ~208 despachos de un paso de pico (166 subpasos + 21 ventanas × 2) con sus barreras cuesta ~1,2 ms (~6 µs cada uno). El cálculo de caras y volúmenes es ~2,9 ms (**~70 %**). La hipótesis «lo mandan los lanzamientos y las barreras» queda refutada.
+- **noreset:** exacto, −0,03 ms de mediana (−0,7 %), dentro de la dispersión entre pasadas. Gana poco porque el despacho que quita es de un solo hilo.
+- **Bloqueo temporal (T):** exacto (mismo hash en las 6 pasadas), pero **un 9–11 % más lento**, y eso que su reloj fue más alto. El halo repite trabajo (×1,5 con K = 2 y ×1,74 con K = 4 en celdas·subpaso), la memoria compartida (8 vectores, 18 KB con K = 4) baja la ocupación, y el ahorro solo toca la parte de lanzamientos, que es la menor. Con A = 8 y la regla de paridad, K > 4 no reduce más despachos.
+- **Objetivo ≤ 3 ms no alcanzado** con palancas exactas. Ninguna variante cambia de régimen.
+- **Hallazgo de medida:** el reloj de la GPU lo fija su gestor de energía según la carga, no la temperatura. Con 4 ms de agua en un fotograma de 16,7 ms va a 1500–2050 MHz; en la tormenta (fotogramas llenos), a 2460–2475; con 2 pasos por fotograma a 30 fps baja a ~1080 MHz y el mismo paso pasa de 4,1 a 6,0 ms (P3). Los ms del pico son, por tanto, ms a reloj reducido. Fijar el reloj (`nvidia-smi -lgc`, con administrador) no se ha hecho: cambia la configuración del sistema.
+- **No medidas, con lo que ganarían y a qué renunciarían:**
+  - **Trozo de 8×8 o activación cada 16 subpasos:** el cauce del pico es estrecho (~110 000 celdas mojadas en trozos de 256), así que trozos menores quitan celdas secas del cálculo. Renuncia: cambian el conjunto activo y, con él, el resultado (el hash deja de ser el de G). Sigue siendo determinista y exacto en balance, pero pide volver a medir la fidelidad.
+  - **q y resto en `half`:** menos tráfico. Renuncia: otro resultado y menos precisión en el caudal; ídem.
+  - **Datos intercalados por celda (v, q, r juntos):** sería exacto (misma aritmética). Ganancia incierta, porque el conjunto de trabajo ya cabe en la L2 (32 MB).
+  - **Lista de celdas mojadas en vez de trozos:** sería exacta si se escriben los ceros de las caras secas. Es la que más ataca el ~70 % de cálculo, pero es compleja.
+
+### P3 — edificios como obstáculos: cota elevada de la huella
+`scripts/run-render.ps1 -Only O-*`: pico; bloque cuadrado sobre el cauce en mitad del mapa (x = 1000), cota = máx(huella) + 2,5 m; puesto en el paso 540 (300 tras la medida) y quitado en el 640; `resultados/O-*.txt`.
+
+| Celdas | Orden en CPU (lista + subida) al poner / quitar | Agua GPU ms del paso de la edición y de los 5 siguientes (poner) | Mediana antes / con obstáculo / después | Hash | Balance |
+|---|---|---|---|---|---|
+| 1 | 12,6 ms (incluye compilar el núcleo la primera vez) / 0,008 ms | 4,14 · 3,99 · 4,14 · 4,09 · 4,05 · 4,09 | 4,02 / 4,17 / 4,12 | `0xC613B573D297A4F7` | 0 |
+| 100 | 2,06 / 0,018 ms | 4,19 · 4,04 · 4,19 · 4,14 · 4,10 · 4,04 | 4,02 / 4,15 / 4,12 | `0x820EB04EEC8E401D` | 0 |
+| 10 000 (100×100: presa que corta el valle) | 1,93 / 0,11 ms | 4,18 · 4,08 · 4,25 · 4,22 · 4,17 · 4,22 | 4,02 / **4,36** / 4,03 | `0x5C8E0C20EAC61094` | 0 |
+| 10 000, repetición | 2,20 / 0,11 ms | 4,19 · 4,08 · 4,23 · 4,19 · 4,15 · 4,21 | 4,02 / 4,36 / 4,06 | `0x5C8E0C20EAC61094` (= ) | 0 |
+| 10 000, 2 pasos por fotograma a 30 fps (otra velocidad) | 2,17 / 0,18 ms | 6,13 · 5,98 · 6,25 · 6,17 · 6,13 · 6,21 (a ~1080 MHz) | 5,80 / 6,61 / 6,26 | `0x5C8E0C20EAC61094` (= ) | 0 |
+
+- **El coste de la edición en GPU no se distingue del ruido** (+0,05–0,1 ms en el paso de la edición, dentro de la dispersión) con 1, 100 o 10 000 celdas. Un despacho que escribe ≤ 10 000 cotas es despreciable frente a los ~208 del paso.
+- **Sin obstáculos, el sobrecoste es 0 por construcción:** el núcleo ya lee la cota.
+- La orden en CPU cuesta ~2 ms al poner (se construye la lista y se sube; en un juego real la lista ya existiría) y 0,01–0,2 ms al quitar.
+- **Lo que sí cuesta es la física:** la presa de 10 000 celdas embalsa el río, el agua más profunda sube los subpasos (máx. 200 frente a 186) y la mediana con la presa sube un 8 %. Al quitarla, la ola de vaciado cuesta 4,4–4,7 ms durante ~6 pasos.
+- **Exacta y determinista:** balance 0 en todas las pasadas; el mismo hash en dos pasadas y con 2 pasos por fotograma (las ediciones van por número de paso, no por fotograma). Para que el número de pasos fuera el mismo con 2 pasos por fotograma se corrigió el arnés, que se pasaba un paso; la primera pasada con 2 pasos por fotograma registró 841 pasos y no cuenta para el hash.
+- No medido: la equivalencia GPU–gemela con obstáculos (la gemela usaría la misma cota en su `Z`; no hay código nuevo en el núcleo que pueda divergir).
+
+### P4 — tirones de ~440 ms
+De los registros que ya había, más dos pasadas del 5 % 1 h con y sin `nvidia-smi` (`resultados/T-5-1h-p4-*.txt`):
+- Son fotogramas de 420–515 ms que aparecen **por pasadas enteras**: en todas las de la tormenta de la primera tanda, en la primera ronda de P2 (las 5 variantes, **también `empty`**, que no calcula agua) y en la comprobación de tb4. En las rondas 2 y 3 de P2, en P3 y en las dos pasadas finales del 5 % no hay ninguno.
+- Dentro de una pasada afectada son **periódicos**: cada ~38 fotogramas a 60 fps (~0,63 s) en el pico.
+- **No son del agua:** salen con el núcleo vacío, y el mismo caso da el mismo hash con y sin tirones.
+- **No son de `nvidia-smi`:** la pasada sin él y la pasada con él, seguidas, no tienen tirones.
+- No hubo recolecciones de .NET durante la medida (gen0 = gen1 = gen2 = 0).
+- **Sin atribuir.** Candidatos que no se han podido separar: otra sesión en paralelo usando la máquina (durante la sesión había un `Banco` de spike-agua-6 en marcha, aunque en la última pasada, también con él, no hubo tirones), el planificador de la GPU de Windows y el gestor de energía. El perfilador de Godot no se ha usado.
+- Consecuencia para las medidas: los ms de GPU (marcas de tiempo) no se ven afectados; la «velocidad lograda» por reloj de pared sí (el 5 % 1 h dio 2,91x con tirones y 4,30x sin ellos).
+
 ## Hallazgos
-(pendiente)
+1. **P0 descarta B.** La h_max que fija el CFL está en agua que corre: en el pico, el escalón del cauce cerca de la entrada; en la tormenta, pozas al pie de saltos con 0,5–1,5 m/s. Agregar el agua quieta da ×1,00.
+2. **Pocas celdas fijan el CFL.** Excluir las 15 más profundas daría ×1,2 en la tormenta; el 1 % más profundo, ×2. Es una pista para un paso local por celda o por zona pequeña, o para la candidata A/C, no para B.
+3. **Repartir la lluvia en horas no hace caber la tormenta:** el 100 % queda a 0,24–0,29x, el 25 % a ~0,42x y el 5 % a ~1,0x. La lluvia fina activa casi todo el mapa y los subpasos los siguen fijando las pozas. Sí mejora la física (la avenida es un 13–77 % menor que con todo en un paso) y la fidelidad de la gemela de G frente a la 2D de 2 m (≤ 0,8 %).
+4. **G en el pico es ~70 % cálculo y ~30 % despachos.** Las palancas exactas medidas no bajan de ~4,06 ms (noreset) y el bloqueo temporal es más lento. ≤ 3 ms no se alcanza sin cambiar el resultado (trozos menores, otro formato) o sin una reescritura con lista de celdas.
+5. **La cota elevada de la regla 10 de edificios cuesta ~0 en la GPU**, y su balance y su hash son exactos a cualquier velocidad. El coste real del edificio es el del agua que desvía o embalsa.
+6. **El reloj de la GPU depende de la carga** (1080–2475 MHz): una misma pasada cuesta 4,1 o 6,0 ms por paso según los pasos por fotograma. Cualquier presupuesto en ms debe fijar la carga a la que se mide.
+7. **Los tirones de ~440 ms no son del agua** (salen con el núcleo vacío) y van y vienen por pasadas enteras. Siguen sin atribuir.
 
 ## Hipótesis
 | Hipótesis | Estado | Dato |
 |---|---|---|
-| Con la lluvia repartida en horas, G cabe a ≥ 1x en la tormenta | NO PROBADA | |
-| Con la lluvia repartida en horas, la gemela de G cumple S2 frente a la 2D de 2 m | NO PROBADA | |
-| El coste de G en el pico lo mandan los lanzamientos y las barreras, no el cálculo | NO PROBADA | |
-| El bloqueo temporal da el mismo hash que G | NO PROBADA | |
-| Los obstáculos cuestan poco en el paso y la edición es exacta y determinista | NO PROBADA | |
+| (P0) Excluir el agua quieta multiplica Δt por ≥ 2 en la tormenta y ≥ 1,2 en el pico | REFUTADA | ×1,00 en todos los pasos medidos; la h_max está en agua que corre (0,5–1,5 m/s) |
+| Con la lluvia repartida en horas, G cabe a ≥ 1x en la tormenta | REFUTADA con el 100 % y el 25 %; CONFIRMADA con el 5 % | por presupuesto: 0,24–0,29x, 0,41–0,43x y 1,00–1,05x |
+| Con la lluvia repartida en horas, la gemela de G cumple S2 frente a la 2D de 2 m | CONFIRMADA | pico ≤ 0,8 %, IoU ≥ 0,981 |
+| El coste de G en el pico lo mandan los lanzamientos y las barreras, no el cálculo | REFUTADA | despachos ~1,2 ms de 4,1 (~30 %) |
+| El bloqueo temporal da el mismo hash que G | CONFIRMADA | tb2 y tb4: `0xAF7FE9579E4F922E` en 6 pasadas; pero un 9–11 % más lento |
+| G en el pico baja a ≤ 3 ms con una palanca exacta | REFUTADA (con las medidas) | mejor: noreset, 4,06 ms |
+| Los obstáculos cuestan poco en el paso y la edición es exacta y determinista | CONFIRMADA | edición en el ruido (≤ 0,1 ms) con ≤ 10 000 celdas; balance 0; mismo hash en 2 pasadas y a 2 pasos por fotograma |
 
 ## Conclusión
-(pendiente)
+**Resultado: PARCIAL.** Lo que se puede decir con datos:
+- **P0:** la candidata B (agregar el agua quieta) **no tiene recorrido** con este valle: ×1,00. El CFL lo fijan pocas celdas de agua que corre.
+- **P1 (S9):** con G a 2 m y la lluvia repartida en 1–6 h, la tormenta del 100 % y la del 25 % **no caben a 1x** con 4 ms (0,24–0,43x); la del 5 % cabe justo a ~1x. Ninguna llega a 10x. La gemela de G **cumple S2** frente a la 2D de 2 m con los tres hietogramas. Repartir la lluvia cambia mucho la avenida (picos un 13–77 % menores), no el coste.
+- **P2:** G en el pico queda en **~4,1 ms** (a 1500–2000 MHz) con las palancas exactas medidas. El bloqueo temporal es exacto pero más lento. Lo que queda para ≤ 3 ms cambia el resultado (trozos menores, `half`) o es una reescritura (lista de celdas).
+- **P3:** los edificios como cota elevada **cuestan ~0 en la GPU** y son exactos y deterministas. Cuesta la física que provocan (presas: +8 % de mediana en el pico con 10 000 celdas).
+- **P4:** tirones sin atribuir; no son del agua.
+
+Qué gana y a qué se renuncia (sin decidir):
+
+| Opción | Gana | Renuncia |
+|---|---|---|
+| G tal cual (fused) | Exacta, determinista, fiel; ~10x en el pico (justa) | La tormenta del 100 % y del 25 % a < 1x con 4 ms; margen nulo en el pico |
+| G + noreset | −0,7 %, exacta | Nada (cambio pequeño) |
+| G + bloqueo temporal | — | +9–11 % de coste: no conviene |
+| Trozo 8×8 o activación cada 16 subpasos (no medidas) | Probablemente menos cálculo en cauces estrechos | Hash distinto del de G; hay que volver a medir la fidelidad |
+| Lluvia repartida en horas (hietograma) | Física más realista (avenidas un 13–77 % menores) y una gemela más fiel | Más pasos lentos: la tormenta dura 6 h + 1 h en vez de ~1 h |
+| Obstáculo por cota elevada (regla 10) | Coste ~0, exacto, rebasable | Nada en el método; el coste es el de la física (presas) |
+| Obstáculo por bits + desplazamiento (no medida) | — | Infinito (la regla 10 lo rechaza) y con núcleo de desplazamiento |
 
 ## ADR propuesto
-(pendiente)
+Sin cambiar de método (lo decide el usuario), estos datos alimentan:
+- **ADR del método del agua:** B queda descartada por P0. La tormenta sigue fuera de presupuesto con G a 2 m aun con la lluvia repartida; las vías que quedan son A (subrejilla, en spike-agua-6), C (semiimplícita) o un paso local por celda o zona pequeña (hallazgo 2).
+- **ADR de obstáculos del agua:** la cota elevada por celda, aplicada al empezar el paso con un despacho que la escribe, como mecanismo para edificios y muros. Sin sobrecoste y con el hash a cualquier velocidad.
+- **ADR de tiempo o presupuesto:** los ms de GPU deben medirse a una carga fija (el reloj varía entre 1080 y 2475 MHz según la carga).
 
 ## Preguntas nuevas
-(pendiente)
+- [PREGUNTA] ¿Se mide la variante con trozos de 8×8 (o activación cada 16 subpasos)? Cambia el hash de G y pide volver a medir la fidelidad. Es la palanca que queda para ≤ 3 ms en el pico.
+- [PREGUNTA] ¿Se prueba un paso local por celda o por zona pequeña sobre las pocas celdas que fijan el CFL (p99,99: ×1,2; p99: ×2 en la tormenta)? L (trozos de 16×16) ya se midió y no se adoptó (S8).
+- [PREGUNTA] ¿Qué forma tiene el hietograma de diseño (bloque, triangular) y en cuántas horas cae la tormenta de 20 mm? Cambia mucho la avenida (dato de P1) y es de `clima`.
+- [PREGUNTA] ¿Con qué carga se fija el presupuesto de 4 ms? El reloj de la GPU depende de ella (hallazgo 6).
 
 ## Preguntas abiertas
 - [PREGUNTA] falta el TR de los obstáculos del agua (edificios) para `/create-architecture`.
 - [PREGUNTA] regla del agua que ocupa una celda cuando se construye encima (desplazada o atrapada): es de diseño.
-- [PREGUNTA] presupuesto de coste de una edición de obstáculos: no hay ninguno aprobado.
+- [PREGUNTA] presupuesto de coste de una edición de obstáculos: no hay ninguno aprobado (medido: ~0 en GPU).
+- [PREGUNTA] ¿Se mide la variante con trozos de 8×8 o activación cada 16 subpasos (cambia el hash de G)?
+- [PREGUNTA] ¿Se prueba un paso local por celda o por zona pequeña sobre las celdas que fijan el CFL?
+- [PREGUNTA] Forma y duración del hietograma de diseño (dato de `clima`).
+- [PREGUNTA] Carga con la que se fija el presupuesto de 4 ms (el reloj de la GPU depende de ella).
 
 ## Revisión
 (pendiente)
