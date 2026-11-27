@@ -84,22 +84,23 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
    - **Dormir:** el colono está en su hogar y recupera descanso.
    - **Servicio:** el colono atiende las necesidades que la franja cubre.
    - **Trabajo:** el colono está disponible para su puesto (`colonos/trabajo`).
-   - **Libre:** en el MVP, el colono está en su hogar. Qué hace con ese tiempo es de `colonos/animo` y `colonos/ocio`.
+   - **Libre:** en el MVP, el colono está en su hogar, y sale a servirse si la franja cubre una necesidad suya (`tarde`, `velada`; regla 28). Qué hace con el resto de ese tiempo es de `colonos/animo` y `colonos/ocio`.
 6. **Coherencia con tiempo.** `partida/tiempo` (regla 6) eligió sus franjas de ritmo para que coincidan con este horario. Se exige al validar los datos que cada franja `dormir` y cada franja `trabajo` empiece y acabe en un límite de franja de tiempo, y que todos los límites del horario sean múltiplos de `paso_mundo_s`. Así el ritmo a 1x (0,06 de peso de noche, 0,6 de trabajo) sigue el reparto real del día.
 7. **Jornada vigente.** Es la suma de las horas de las franjas `trabajo` del horario: 8 h con el horario propuesto. Es la misma que `jornada_referencia_h` de `colonos/atributos-y-habilidades` (8 h) y el dato con el que trabajo reparte el tiempo de oficio. La jornada no cambia durante la partida en el MVP. Cómo se acorta para ganar tiempo libre (D31) queda aplazado: el MVP trae la jornada fija y, cuando llegue D31, se recortará siempre por el final de una franja de trabajo (decisión del usuario, 2026-11-27; el disparador se decide con ánimo y ocio).
 8. **Tiempo libre.** Es la suma de las horas `libre` (4 h con el horario propuesto) más lo que quede de los servicios. Es el hueco que ánimo y ocio llenarán. En el MVP no tiene más efecto que mantener al colono en casa.
 9. **Nadie trabaja fuera de las franjas de trabajo.** No hay horas extra ni turnos de noche: el jugador no decide el horario (regla 25).
 
 **C. Cómo se cubre cada necesidad**
-10. **Servicio.** En una franja que cubre la necesidad N, un colono con nivel(N) ≤ `umbral_servicio` va a la fuente de N más cercana (regla 12), la usa y vuelve a lo que hacía. Con un nivel mayor no acude: no se pierde tiempo por una carencia pequeña. Si no hay fuente alcanzable, no hace nada especial: no vaga ni se queda parado (el nivel sigue bajando, regla 17).
-11. **Urgencia.** En una franja de trabajo, un colono con una necesidad Urgente (nivel ≤ `umbral_urgente`) interrumpe su trabajo para atenderla, si hay una fuente alcanzable, y vuelve a su puesto. Conserva el puesto: no es un cambio de puesto (`colonos/atributos-y-habilidades`, requisito 2) y el tiempo del servicio y del camino no cuenta como hora trabajada. En el sueño no hay urgencia: un colono dormido no se levanta.
-12. **Fuente más cercana.** La elige el colono entre las fuentes alcanzables de la necesidad, por el menor coste de camino (`colonos/transporte`; en su defecto, `logistica/caminos`) y, si empatan, por menor identificador. La fuente se reserva al decidir (comandos, regla 21), y si al aplicarse ya no es posible (alguien tomó lo último), el colono vuelve a elegir en el paso siguiente.
-13. **Agua.** La fuente es una celda con agua visible de `agua/hidrologia` (estado Con agua o Inundado): el colono acude a su orilla y bebe. El litro que bebe es una extracción de hidrología sobre esa celda (hidrología, regla 12): nunca más de la que hay. Cada día el colono devuelve el agua que ha bebido con un aporte a la celda de su hogar, con este mismo sistema, porque el saldo de hidrología es por sistema (regla 12 de hidrología, W11). El agua que se bebe y vuelve no se pierde (pilar 3). Los pozos y el agua acarreada llegan con `agua/obras-hidraulicas` (decisión del usuario, 2026-11-27); la calidad del agua, con `colonos/salud`.
-14. **Comida.** La necesidad es genérica: cualquier recurso con la etiqueta `alimento` la cubre; en el MVP solo existe `comida` (regla 27). La fuente es un almacenamiento con existencias libres de comida. El colono reserva la ración (F2), va al almacenamiento y la consume allí. No hay cocina ni mesa en el MVP (`produccion/cocina`, Vertical slice). La variedad de la dieta (qué comida da qué nutrientes) es de `colonos/nutricion`: este sistema solo cubre el hambre.
+10. **Servicio.** En una franja que cubre la necesidad N (de servicio o libre), un colono con nivel(N) ≤ `umbral_servicio` va a la fuente de N más cercana (regla 12), la usa y vuelve a lo que hacía, con las reglas de transición de la regla 28 (el servicio empezado se termina; varias necesidades por nivel más bajo primero; se repite mientras el nivel siga en el umbral y la franja esté abierta). Con un nivel mayor no acude: no se pierde tiempo por una carencia pequeña. Si no hay fuente alcanzable, no hace nada especial: no vaga ni se queda parado (el nivel sigue bajando, regla 17). El descanso no se sirve así: se duerme en la franja `dormir` y, si se agota, según la regla 18.
+11. **Urgencia.** En una franja de trabajo, un colono con una necesidad Urgente (nivel ≤ `umbral_urgente`) de agua, comida o calor interrumpe su trabajo para atenderla, si hay una fuente alcanzable, y vuelve a su puesto. Conserva el puesto: no es un cambio de puesto (`colonos/atributos-y-habilidades`, requisito 2) y el tiempo del servicio y del camino no cuenta como hora trabajada. **El descanso no genera urgencia** (decisión del usuario, 2026-11-27): al raso, el descanso está Urgente en horas de trabajo desde el día 8 y no manda al colono a dormir a media tarde; su único efecto en el día es la carencia (regla 17) y, agotado, la regla 18. En el sueño no hay urgencia: un colono dormido no se levanta.
+12. **Fuente más cercana.** La elige el colono entre las fuentes alcanzables de la necesidad, por el menor coste de camino (`colonos/transporte`; en su defecto, `logistica/caminos`) y, si empatan, por menor identificador. Para la comida y el combustible la fuente se reserva al decidir con la cantidad ya fijada (regla 29); el agua no se reserva (regla 13). Si al aplicarse el comando la fuente ya no es posible, el colono vuelve a elegir en el paso siguiente.
+13. **Agua.** La fuente es una celda con agua visible de `agua/hidrologia` (estado Con agua o Inundado): el colono acude a su orilla y bebe. El litro que bebe es una extracción de hidrología sobre esa celda (hidrología, regla 12): nunca más de la que hay. **Agua escasa** (decisión del usuario, 2026-11-27: se adopta la regla de hidrología, aprobada): si varios colonos piden a la vez a la misma celda y no hay para todos, cada uno recibe la misma fracción de lo que pidió, sin depender del orden, y su nivel sube en proporción a lo recibido; si no hay agua, recibe 0 y elige de nuevo en el paso siguiente. El agua no se reserva ni se rechaza. Cada día el colono devuelve el agua que ha bebido con un aporte a la celda de su hogar, con este mismo sistema, porque el saldo de hidrología es por sistema (regla 12 de hidrología, W11). El agua que se bebe y vuelve no se pierde (pilar 3). Los pozos y el agua acarreada llegan con `agua/obras-hidraulicas` (decisión del usuario, 2026-11-27); la calidad del agua, con `colonos/salud`.
+14. **Comida.** La necesidad es genérica: cualquier recurso con la etiqueta `alimento` la cubre; en el MVP solo existe `comida` (regla 27). La fuente es un almacenamiento con existencias libres de comida. El colono reserva la ración (F2, regla 29: puede ser parcial si queda poco), va al almacenamiento y la consume allí. No hay cocina ni mesa en el MVP (`produccion/cocina`, Vertical slice). La variedad de la dieta (qué comida da qué nutrientes) es de `colonos/nutricion`: este sistema solo cubre el hambre.
 15. **Calor mínimo** (decisión del usuario, 2026-11-26).
     - El frío del día es la diferencia entre `temp_confort_c` y la temperatura mínima local del día en el sitio del hogar del colono (reglas 10 y 11 de `mundo/clima`, F7). Sin frío, el calor no baja (F4).
-    - El nivel de calor baja con el frío del día y por el hogar (el doble de leña sin refugio, F4).
-    - Para recuperarlo, el colono acude a un almacenamiento con leña libre, la reserva y la quema allí (F2). Quemar es un solo comando: sale la leña, consumida por una necesidad, y entra la ceniza (F5).
+    - El nivel de calor baja con el frío del día y por el hogar (más leña sin refugio, F4), mientras el colono está despierto. **Mientras duerme en su hogar el calor no baja** (decisión del usuario, 2026-11-27, «fuego de la noche»): su coste se paga antes de dormir (ver abajo).
+    - **Qué lo cubre** (decisión del usuario, 2026-11-27): cualquier recurso con la etiqueta `combustible`, con sus **puntos por unidad** en `data/` (`calor_pts_por_unidad`, F2), como `alimento` con la comida. En el MVP solo existe `lena` (6.000 puntos/m³). Para recuperarlo, el colono acude a un almacenamiento con combustible libre, lo reserva (regla 29) y lo quema allí (F2). Quemar es un solo comando: sale el combustible, consumido por una necesidad, y entra la ceniza (F5).
+    - **Fuego de la noche.** En la última franja que cubre el calor antes de una franja `dormir` (la `velada`), la necesidad de calor incluye además lo que el colono perdería durmiendo: `calor_noche_pendiente` = desgaste de calor por hora (F4) × horas de la franja `dormir` siguiente. Cada quema sube primero el nivel hasta 100 y quema el resto del tope por servicio contra ese pendiente, que no sube el nivel (ya está en 100); se repite (regla 28) hasta cubrir ambos o hasta que acabe la franja. En esa franja el colono se sirve de calor si su nivel es ≤ `umbral_servicio` **o** su pendiente es > 0 (regla 10). Con frío 0 el pendiente es 0. Si la franja se acaba sin quemarlo todo, lo que falta no se quema: el calor no baja mientras duerme igualmente. En la velada se ve un resplandor en la casa o en el campamento.
     - La **ceniza** nace como montón en la celda libre más cercana al punto donde se quema (`produccion/recursos-y-materiales`, regla 9): no cuenta en las existencias y se acumula a la vista. En el MVP no tiene sumidero (el suelo la aprovechará con la tasa de `produccion/procesos-y-subproductos`: `mundo/suelo`, regla 8).
     - Así es como el invierno vacía la pila de leña y obliga a talar (D35, pilar 1).
 16. **Descanso y refugio.**
@@ -111,14 +112,14 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 **D. Efectos de una necesidad sin cubrir**
 17. **Rendimiento.** Un colono con alguna necesidad En carencia o Agotada trabaja con un factor de rendimiento menor que 1 (F3), que trabajo aplica a su eficiencia. No cambia las horas que cuentan como práctica: no hay un castigo en la formación (`colonos/atributos-y-habilidades`, F6).
 18. **Agotada.**
-    - El descanso agotado impide trabajar: el colono no está disponible para su puesto hasta que su descanso supera `umbral_carencia` (cuando recupera durmiendo).
+    - El descanso agotado impide trabajar (decisión del usuario, 2026-11-27): el colono no está disponible para su puesto y, en cualquier franja que no sea `dormir`, termina el servicio que tuviera empezado (regla 28), vuelve a su hogar y **duerme hasta que su descanso supera `umbral_carencia`**; entonces retoma lo que le toca en la franja vigente. Mientras tanto no atiende otras necesidades (con los valores propuestos, desde 0 hasta superar 15: 1,2 h con plaza, 15 / 12,5, y 2 h al raso, 15 / 7,5; ver CA-58).
     - El agua, la comida y el calor agotados no impiden trabajar por sí mismos, pero acumulan **horas de agotamiento** (regla 19).
-19. **Privación letal** (decisión del usuario, 2026-11-27). Las necesidades que `data/` marca como `letal` (agua, comida y calor) llevan por colono las horas seguidas que lleva agotadas. Si superan `horas_agotado_letal`, este sistema emite a `colonos/ciclo-de-vida` el comando de muerte por privación (con la necesidad como causa). Si el colono sale de Agotada, las horas vuelven a 0. No hay azar: el umbral es determinista hasta que ciclo de vida tenga su riesgo de muerte.
+19. **Privación letal** (decisión del usuario, 2026-11-27). Las necesidades que `data/` marca como `letal` (agua, comida y calor) llevan por colono las horas seguidas que lleva agotadas, **contadas en pasos**: al terminar cada paso con el nivel en 0 se suma uno. Si pasan de `horas_agotado_letal` («más de», no «al llegar a»: `pasos × paso_mundo_s > horas_agotado_letal × 3.600`; con 72 h y pasos de 60 s, el paso 4.321), este sistema emite a `colonos/ciclo-de-vida` el comando de muerte por privación (con la necesidad como causa). Si el colono sale de Agotada, las horas vuelven a 0. No hay azar: el umbral es determinista hasta que ciclo de vida tenga su riesgo de muerte.
 20. **Sin predicciones** (criterio del usuario, 2026-11-25). Este sistema publica lo que ya pasa: niveles, estados, existencias, consumo ya hecho. Ningún texto, panel o aviso dice cuánto durará la comida, la leña o el agua, ni cuándo se agotará algo («para 12 días»). El jugador deduce el ritmo viendo la pila bajar (principio transversal).
 
 **E. Ritmo y orden**
 21. **Reloj del día** (`partida/tiempo`, regla 4: «comer, dormir»). Todo lo de este sistema va con el tiempo de mundo sin escalar, no con `factor_calendario`.
-    - Los niveles, las actividades y las decisiones de servicio corren en la **fase 2** de cada paso, con la hora del inicio del paso, en el orden de colono por identificador. Cada colono solo escribe lo suyo.
+    - Los niveles, las actividades y las decisiones de servicio corren en la **fase 2** de cada paso, con la hora del inicio del paso, en el orden de colono por identificador. Cada colono solo escribe lo suyo. Los comandos de reserva de un mismo recurso emitidos en el mismo paso se emiten ordenados por nivel de la necesidad (más bajo primero) y, si empatan, por identificador del colono (regla 29); el número de secuencia de `partida/tiempo` (regla 10) sale de ese orden de emisión.
     - Lo que quiera cambiar de otro sistema es un comando: beber (extracción de hidrología), consumir comida o leña y producir ceniza (recursos), y el comando de muerte por privación. Se aplica en la fase 1 del paso siguiente, en el orden total de comandos de `partida/tiempo`, y el nivel sube cuando se aplica con éxito. Si se rechaza, el colono lo reintenta (regla 12).
     - El paso diario interno (**fase 3**) asigna las plazas de vivienda, hace el aporte diario de agua (regla 13) y cierra el consumo del día (F6) para la interfaz. Corre después de la evaluación de Inundado de hidrología.
 22. **Determinismo.** Este sistema no usa azar. Con la misma semilla y los mismos comandos da lo mismo, a cualquier velocidad y con pausas en cualquier momento (`partida/tiempo`, regla 10). Los empates se resuelven por identificador.
@@ -127,7 +128,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 **F. Avisos y mundo**
 24. **Avisos** (`interfaz/avisos`, regla 7): este sistema propone dos tipos, de estado y no de predicción (decisión del usuario, 2026-11-27; ya en el catálogo de `interfaz/avisos`, regla 6):
     - `colono_en_carencia`: crítico. Hay colonos En carencia o Agotados de una necesidad con nivel; su señal en el mundo es un icono con texto sobre cada colono afectado. Con él hay pausa automática (`partida/tiempo`, regla 9).
-    - `sin_existencias`: informativo. Hay colonos con la necesidad Urgente y no hay existencias libres del recurso (comida o leña), o no hay agua visible alcanzable. No pausa.
+    - `sin_existencias`: informativo. Hay colonos con la necesidad Urgente y **no hay fuente alcanzable** (decisión del usuario, 2026-11-27; es lo que dice la tabla de avisos, aprobada): sin existencias libres del recurso (comida o leña), con existencias que nadie puede alcanzar, o sin agua visible alcanzable. No pausa.
 
     La tabla completa está en «Requisitos para otros sistemas» (a `interfaz/avisos`). La falta de refugio no da aviso: es el estado inicial de toda partida y se ve en el panel del colono.
 25. **Lo que el jugador no puede hacer:** mandar a un colono a comer, beber, dormir o calentarse; cambiar el horario, la jornada o las plazas de vivienda; ni crear o mover comida, leña o agua a mano (Desc §3). Es una consecuencia de §9 y del pilar 2.
@@ -149,15 +150,39 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 
 27. **Comida genérica.** El MVP no distingue entre alimentos: `comida` cubre el hambre por kilo (F2). Un alimento nuevo, de nutrición o de un mod, con la etiqueta `alimento` también la cubre (con un valor por kilo propio cuando exista nutrición).
 
+28. **Reglas del horario** (decisión del usuario, 2026-11-27; propuesta del creative-director):
+    1. **Un servicio empezado se termina.** Un colono que ha salido hacia una fuente, o está en ella, cuando cambia la franja, termina el servicio aunque pise la franja siguiente. El tiempo que pisa una franja de trabajo no cuenta como trabajado (requisito 2). Un servicio nuevo no urgente solo empieza si la franja vigente cubre la necesidad.
+    2. **Varias necesidades:** se atienden por nivel más bajo primero (empate: por ID de necesidad), encadenadas sin volver al hogar ni al puesto entre una y otra.
+    3. **Repetición:** terminado un servicio, se repite mientras el nivel siga en `umbral_servicio` o por debajo y la franja siga abierta en ese momento (el tope por servicio, F2, hace que a veces haga falta más de uno). El fuego de la noche (regla 15) cuenta como nivel pendiente.
+    4. **Franja libre que cubre algo** (`tarde`, `velada`): el colono sale a servirse y vuelve a su hogar.
+    5. **Destino por actividad:**
+
+       | Actividad | Dónde está el colono |
+       |---|---|
+       | Dormir | En su hogar (vivienda o campamento) |
+       | Servicio | En la fuente de la necesidad que atiende; sin nada que atender, en su hogar (`[PREGUNTA]` 18) |
+       | Trabajo | En su puesto (`colonos/trabajo`); sin puesto, en su hogar |
+       | Libre | En su hogar, salvo para servirse (punto 4) |
+       | Descanso agotado fuera de `dormir` | En su hogar, durmiendo (regla 18) |
+
+    6. **Duración:** el servicio dura `duracion_servicio_h` desde la llegada a la fuente. El comando de consumo se emite al llegar; el nivel sube cuando se aplica (regla 21). Al cumplirse la duración, el colono pasa al siguiente servicio o a su destino.
+29. **Comida y combustible escasos: servicio parcial** (decisión del usuario, 2026-11-27).
+    - **Latencia de un paso.** El colono decide en la fase 2 del paso t y el comando de reserva se aplica en la fase 1 del t + 1 (regla 21).
+    - **La cantidad se fija al reservar:** `min(cantidad de F2, existencias libres que quedan)`, contando las reservas ya emitidas en ese mismo paso por colonos de mayor prioridad. Lo que se consume es lo reservado, aunque sea menos que la ración; el nivel sube en proporción.
+    - **Prioridad:** nivel más bajo de la necesidad primero; empate por identificador del colono. Con existencias para uno solo, lo recibe quien está peor.
+    - **Sin nada que reservar,** el colono no reserva ni vaga: espera, y vuelve a evaluar cuando cambian las existencias libres o la franja (sin reintentos sin fin).
+    - **Liberación:** la reserva se libera si el colono muere o aborta el servicio; un almacenamiento en retirada sigue siendo fuente (almacenamiento, regla 12). Una reserva rechazada por una carrera con otro sistema deja al colono eligiendo de nuevo en el paso siguiente (regla 12).
+    - El agua no se reserva (regla 13).
+
 ### Estados y transiciones
 **Una necesidad con nivel, por colono**
 
 | Estado | Condición | Qué pasa | Pasa a |
 |---|---|---|---|
 | Cubierta | nivel > `umbral_urgente` | En franja de servicio que la cubre, acude si nivel ≤ `umbral_servicio` | Urgente, al bajar |
-| Urgente | `umbral_carencia` < nivel ≤ `umbral_urgente` | Interrumpe el trabajo para atenderla (regla 11) | Cubierta al servirla; En carencia al bajar |
+| Urgente | `umbral_carencia` < nivel ≤ `umbral_urgente` | Interrumpe el trabajo para atenderla (regla 11; el descanso no) | Cubierta al servirla; En carencia al bajar |
 | En carencia | 0 < nivel ≤ `umbral_carencia` | Rendimiento reducido (F3); cuenta para el aviso `colono_en_carencia` | Urgente o Cubierta al servirla; Agotada al llegar a 0 |
-| Agotada | nivel = 0 | Descanso: no trabaja. Agua, comida y calor: acumula horas de agotamiento (regla 19) | En carencia, al servirla |
+| Agotada | nivel = 0 | Descanso: no trabaja y vuelve a casa a dormir (regla 18). Agua, comida y calor: acumula horas de agotamiento (regla 19) | En carencia, al servirla |
 
 Un colono puede estar a la vez en distintos estados de distintas necesidades. Los umbrales son por necesidad. No hay histéresis aquí: el nivel sube a saltos al servirlo y la histéresis de los avisos es de `interfaz/avisos` (regla 13).
 
@@ -165,9 +190,9 @@ Un colono puede estar a la vez en distintos estados de distintas necesidades. Lo
 
 | Actividad | Entra | Sale |
 |---|---|---|
-| Dormir | Franja `dormir`, y el colono llega a su hogar | Termina la franja |
-| Trabajo | Franja `trabajo`, con puesto y disponible (`colonos/trabajo`) | Termina la franja; urgencia |
-| Servicio | Franja de servicio con una necesidad por atender, o urgencia en trabajo | Necesidad servida, o sin fuente alcanzable |
+| Dormir | Franja `dormir`, y el colono llega a su hogar; o descanso agotado fuera de la franja (regla 18) | Termina la franja; o el descanso supera `umbral_carencia` |
+| Trabajo | Franja `trabajo`, con puesto y disponible (`colonos/trabajo`) | Termina la franja; urgencia (el servicio empezado se termina, regla 28) |
+| Servicio | Franja de servicio o libre con una necesidad por atender, o urgencia en trabajo | Necesidad servida y `duracion_servicio_h` cumplida (se encadena o se repite, regla 28), o sin fuente alcanzable |
 | Libre | Franja `libre` | Termina la franja; servicio |
 | Camino a la fuente o al hogar | El colono decide ir | Llega (lo mueve `colonos/transporte`) |
 
@@ -210,9 +235,10 @@ Provisionales: cada sistema los confirma al especificarse.
 2. Un colono que atiende una necesidad urgente conserva su puesto; el tiempo del servicio y del camino no cuenta como hora trabajada.
 3. Multiplica la eficiencia por el factor de rendimiento (F3).
 4. La plaza vacía que deja un colono que atiende una necesidad no es un puesto sin cubrir.
+4b. El tiempo de un servicio empezado que pisa una franja de trabajo no cuenta como trabajado (regla 28), y un colono con el descanso agotado deja el puesto y duerme en su hogar hasta superar `umbral_carencia` (regla 18).
 
 **A `colonos/transporte`**
-5. Recoge la intención de ir (destino y motivo) de los colonos y los mueve; da el coste de camino a una fuente y avisa de la llegada.
+5. Recoge la intención de ir (destino y motivo) de los colonos y los mueve; da el coste de camino a una fuente y avisa de la llegada. Acepta intenciones encadenadas (varias necesidades sin volver al hogar, regla 28).
 
 **A `colonos/ciclo-de-vida`**
 6. Recibe el comando de muerte por privación (regla 19) y confirma su causa; da la edad, quién es familia de quién y la edad en que un colono deja de ser niño (`edad_adulta_anios`, F1).
@@ -221,7 +247,7 @@ Provisionales: cada sistema los confirma al especificarse.
 7. Publica las viviendas con su número de plazas, su sitio y cuándo se demuelen o se anegan.
 
 **A `partida/inicio-y-fin`**
-8. Da el campamento de la colonia (un punto) y las existencias iniciales de comida y leña. Comida suficiente para `dias_comida_inicial` días de la colonia entera (decisión del usuario, 2026-11-27).
+8. Da el campamento de la colonia (un punto) y las existencias iniciales de comida y leña. Comida suficiente para `dias_comida_inicial` días de la colonia entera (decisión del usuario, 2026-11-27). **Leña:** una pila de unos 1 m³ de leña (`lena_inicial_campamento_m3`, provisional, la ajusta el soak) ya almacenada en el campamento, como existencia que se puede reservar y quemar desde el primer día (decisión del usuario, 2026-11-27; los árboles de `lena_arranque_min_m3` de generación son árboles en pie y no cuentan como existencias). Requisito a un sistema sin especificar; incluye que el campamento tenga un almacenamiento donde esté la pila.
 
 **A `logistica/almacenamiento` (aplicado en el documento aprobado, 2026-11-27)**
 9. La comida debe poder guardarse en el MVP: `pila_exterior` admite `comida` (decisión del usuario, 2026-11-27). La ceniza no se guarda: queda en montón.
@@ -232,6 +258,12 @@ Provisionales: cada sistema los confirma al especificarse.
 
 **A `mundo/generacion-del-mapa` (aplicado en el documento aprobado, 2026-11-27)**
 12. `lena_arranque_min_m3` provisional 3: con los valores propuestos, el primer invierno de 12 colonos pide 3,0 m³ con todos alojados y 4,5 m³ al raso (F4, calibración). Decisión del usuario, 2026-11-27: 5 (ya en generación del mapa, Parámetros).
+
+**A `produccion/recursos-y-materiales` (pendiente de comprobar contra el documento aprobado; no aplicado)**
+14. Las reservas de comida y combustible se piden por una cantidad exacta que se fija al reservar, y se liberan si el colono muere o aborta (regla 29). El combustible se declara con la etiqueta `combustible` y un valor de calor por unidad, como `alimento` (regla 14, D6).
+
+**A `produccion/recoleccion` o `agricultura/cultivos` (sin especificar)**
+15. Comida: el consumo de 12 colonos es de unos 18 kg al día (1,5 kg por colono, F6) y hace falta una primera fuente de comida antes del día 38 (decisión del usuario, 2026-11-27; con `dias_comida_inicial` = 30, 540 kg, las existencias iniciales no llegan más allá). Sin ella la colonia muere de hambre hacia el día 40.
 
 **A `interfaz/avisos` (aplicado en el documento aprobado, 2026-11-27)** — en su catálogo (reglas 6 y 7):
 
@@ -254,7 +286,7 @@ La fórmula `nivel'` se define, por paso y por necesidad con nivel, como:
 con `desgaste_efectivo`:
 - **agua y comida:** `desgaste_h × factor_consumo_edad`, siempre;
 - **descanso:** `descanso_desgaste_h` si el colono está despierto; 0 si duerme en su hogar;
-- **calor:** F4.
+- **calor:** F4, solo si el colono está despierto o duerme fuera de su hogar; **0 si duerme en su hogar** (fuego de la noche, regla 15).
 
 `factor_consumo_edad` = `factor_consumo_nino` si edad < `edad_adulta_anios`, y 1 en otro caso.
 
@@ -276,23 +308,23 @@ La fórmula `cantidad` se define, por servicio, como la cantidad de recurso que 
 
 - **agua:** `litros = min(litros_max_bebida, (100 − nivel) / agua_pts_por_l)`;
 - **comida:** `kg = min(kg_max_comida, (100 − nivel) / comida_pts_por_kg)`;
-- **calor:** `m³ = min(m3_max_quema, (100 − nivel) / calor_pts_por_m3_lena)`;
+- **calor:** `m³ = min(m3_max_quema, (100 − nivel + calor_noche_pendiente) / calor_pts_por_unidad)`, con `calor_noche_pendiente` = 0 fuera de la franja previa al sueño (regla 15). El nivel sube `min(100 − nivel, m³ × calor_pts_por_unidad)` y el resto quemado descuenta el pendiente;
 - **descanso** (sin recurso): `nivel' = min(100, nivel + descanso_recuperacion_h × factor_refugio_descanso × dt_h)`, solo si duerme en su hogar. `factor_refugio_descanso` = 1 con plaza y `factor_descanso_al_raso` al raso.
 
-El nivel sube cuando se aplica el comando de consumo: `nivel' = min(100, nivel + cantidad_consumida × pts_por_unidad)`.
+El nivel sube cuando se aplica el comando de consumo: `nivel' = min(100, nivel + cantidad_consumida × pts_por_unidad)`. La cantidad es la reservada, que con existencias escasas puede ser menor (regla 29); con agua escasa, la fracción recibida (regla 13).
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | `agua_pts_por_l` | real | 5–100 | puntos/l | data/ | Propuesta: 32 (3 l al día, F6) |
 | `comida_pts_por_kg` | real | 5–100 | puntos/kg | data/ | Propuesta: 32 (1,5 kg al día, F6) |
-| `calor_pts_por_m3_lena` | real | 500–50.000 | puntos/m³ | data/ | Propuesta: 6.000 |
-| `litros_max_bebida`, `kg_max_comida`, `m3_max_quema` | real | > 0 | l, kg, m³ | data/ | Tope por servicio (propuesta: 1,5 l, 1 kg, 0,02 m³) |
+| `calor_pts_por_unidad` (por recurso `combustible`; `lena`) | real | 500–50.000 | puntos/unidad (m³) | data/ | Propuesta: `lena` 6.000 |
+| `litros_max_bebida`, `kg_max_comida`, `m3_max_quema` | real | > 0 | l, kg, m³ | data/ | Tope por servicio (propuesta: 1,5 l, 1 kg, 0,01 m³ = 60 puntos) |
 | `descanso_recuperacion_h` | real | 1–40 | puntos/h | data/ | Propuesta: 12,5 |
 | `factor_descanso_al_raso` | real | 0,3–1 | — | data/ | Propuesta: 0,6 |
 
 **Rango de salida:** el nivel sube hasta 100 como mucho; una cantidad nunca es negativa ni mayor que lo que hay (recursos, regla 3).
-**Ejemplo:** comida con nivel 70: 30 / 32 = 0,9375 kg. Con nivel 40: 60 / 32 = 1,875, que el tope deja en 1 kg: sube a 72. Beber con nivel 60: 1,25 l.
+**Ejemplo:** comida con nivel 70: 30 / 32 = 0,9375 kg. Con nivel 40: 60 / 32 = 1,875, que el tope deja en 1 kg: sube a 72. Beber con nivel 60: 1,25 l. Calor con nivel 40: 60 / 6.000 = 0,01 m³, justo el tope (sube a 100); con nivel 10: 90 / 6.000 = 0,015, que el tope deja en 0,01 m³ (sube a 70) y obliga a una segunda quema.
 
 ### F3. Rendimiento por carencia
 La fórmula `factor_rendimiento` se define, por colono, como el peor de los factores de sus necesidades:
@@ -325,7 +357,8 @@ donde `Tmin_hogar` es la mínima local del día en el sitio del hogar del colono
 | `calor_desgaste_por_grado_h` | real | 0–5 | puntos/(°C·h) | data/ | Propuesta: 0,6 |
 | `factor_calor_al_raso` | real | 1–3 | — | data/ | Propuesta: 1,5 |
 
-**Rango de salida:** 0 con Tmin_hogar ≥ `temp_confort_c`. Con −5 °C y al raso: 0,6 × 15 × 1,5 = 13,5 puntos/h.
+**Rango de salida:** 0 con Tmin_hogar ≥ `temp_confort_c`. Con −5 °C y al raso: 0,6 × 15 × 1,5 = 13,5 puntos/h. Este desgaste solo corre con el colono despierto o fuera de su hogar (F1); el de las horas de sueño se quema en la velada (regla 15), de modo que la leña de un día es la misma que si el calor bajase las 24 h.
+**Fuego de la noche:** `calor_noche_pendiente` = `desgaste_calor_h` × horas de la franja `dormir` (8 h). Con 3 °C y plaza: 4,2 × 8 = 33,6 puntos = 0,0056 m³; con −10 °C: 12 × 8 = 96 puntos = 0,016 m³ (dos quemas más, con el tope de 0,01).
 **Ejemplo:** Tmin 3 °C con plaza: 0,6 × 7 = 4,2 puntos/h = 100,8 al día, que son 0,0168 m³ de leña por colono y día (100,8 / 6.000).
 **Calibración (primer invierno, 15 días, Tmin constante en 3 °C):** 12 colonos con plaza: 12 × 15 × 0,0168 = **3,024 m³**; al raso (× 1,5): **4,536 m³**. La ceniza es el 2 % (F5): 0,060 m³ y 0,091 m³. Con la mínima del centro del invierno de `mundo/clima` (3 °C; clima, F3), las anomalías y las hondonadas frías suben la cifra; por eso `lena_arranque_min_m3` = 5 (decisión del usuario, 2026-11-27).
 
@@ -338,26 +371,26 @@ La fórmula `ceniza` se define, por quema, como:
 |---|---|---|---|---|---|
 | `ceniza_m3_por_m3_lena` | real | 0,001–0,1 | — | data/ | Propuesta: 0,02 |
 
-**Rango de salida:** ≥ 0; la leña de un día de 3 °C con plaza (0,0168 m³, en varias quemas) deja 0,000336 m³; una quema de 0,015 m³, 0,0003 m³. Es una cantidad exacta (recursos, regla 3; → ADR).
+**Rango de salida:** ≥ 0; la leña de un día de 3 °C con plaza (0,0168 m³, en varias quemas) deja 0,000336 m³; una quema de 0,01 m³ (el tope), 0,0002 m³. Es una cantidad exacta (recursos, regla 3; → ADR).
 
 ### F6. Consumo del día (calibración y consulta de ayer)
 `consumo_dia = desgaste_dia / pts_por_unidad`, con el desgaste del día de F1 y F4. Con los valores propuestos, un adulto consume **3 l** de agua (4 × 24 / 32) y **1,5 kg** de comida (2 × 24 / 32) al día, y un niño la mitad. El consumo ya hecho de ayer, por recurso, es el dato de interfaz (Requisitos de interfaz); el consumo futuro no se calcula ni se muestra (regla 20).
 
 ## Casos límite
-1. **Si no hay existencias de comida o leña libres:** el colono no puede servirse; sigue su rutina y su nivel baja (regla 10). Se dispara `sin_existencias` si el nivel está Urgente (regla 24).
+1. **Si no hay fuente alcanzable de comida o leña** (sin existencias libres, o existencias que nadie puede alcanzar): el colono no puede servirse; sigue su rutina y su nivel baja (regla 10). Se dispara `sin_existencias` si el nivel está Urgente (regla 24).
 2. **Si no hay agua visible alcanzable:** igual que el anterior para el agua. Una sequía que seca el valle y no deja agua visible acaba en `colono_en_carencia` con agua: es el estado, visto por quien lo vive.
-3. **Si dos colonos piden lo último de un recurso en el mismo paso:** gana el de menor identificador en el orden de comandos; el otro se rechaza sin cambios y elige de nuevo (regla 12). Es determinista.
-4. **Si la fuente elegida ya no está al llegar** (el almacenamiento se vació, el agua bajó): el comando se rechaza y el colono elige otra en el paso siguiente.
+3. **Si dos colonos piden lo último de comida o leña en el mismo paso:** servicio parcial (regla 29): se entrega lo que queda, primero al de nivel más bajo y, si empatan, al de menor identificador; el otro no reserva nada, espera a que cambien las existencias o la franja. Con agua, cada uno recibe la misma fracción (regla 13). Es determinista.
+4. **Si la fuente elegida ya no está al llegar** (el almacenamiento se vació por otro sistema, el agua bajó): la reserva o el comando se rechaza (o el agua da 0) y el colono elige otra en el paso siguiente.
 5. **Si el hogar queda bajo el agua o desaparece:** el colono queda sin plaza (regla 16) en el paso diario siguiente; mientras, duerme en el campamento si no tiene dónde.
 6. **Si un colono llega a su hogar a mitad de la franja de dormir:** solo recupera descanso desde que llega.
 7. **Si un colono muere:** sus niveles se congelan, su plaza se libera, y sus reservas pendientes se cancelan (recursos, regla 8).
 8. **Si un colono nace:** sus niveles empiezan en `nivel_inicial` (100), y nace con la plaza de sus padres si ciclo de vida publica la familia; si no, sin plaza.
 9. **Si el colono es un niño:** consume `factor_consumo_nino` de agua y comida (F1); no trabaja, lo decide ciclo de vida. Su frío y su descanso son los de un adulto.
-10. **Si un colono tiene el calor Agotado y no hay leña:** acumula horas de agotamiento y muere al pasar `horas_agotado_letal` (regla 19). Con 3 °C y plaza, el calor pasa de 100 a 0 en 23,8 h y la muerte llega hacia las 96 h, unos 4 días; sin plaza, el calor llega a 0 en 15,9 h y la muerte hacia las 88 h. Es la consecuencia de que la leña se acabe con frío.
-11. **Si la mínima del día baja a −10 °C (frío 20):** el desgaste (F4) sube a 12 puntos/h con plaza y el colono se queda a 0 en unas 8 h si no se sirve; sirve más de una vez al día porque el nivel baja del umbral de servicio y luego del de urgencia (reglas 10 y 11). Sale de la fórmula, sin regla especial.
+10. **Si un colono tiene el calor Agotado y no hay leña:** acumula horas de agotamiento y muere al pasar `horas_agotado_letal` (regla 19). Con 3 °C y plaza, desde las 06:00 con calor 100, el calor baja solo despierto (el sueño no gasta): llega a 0 en el paso 1.909 (13:49 del día 2) y el comando de muerte se emite 4.320 pasos después, en el paso 6.229 (13:49 del día 5, unas 103,8 h desde el inicio). Sin plaza, desde las 06:00 el calor llega a 0 en el paso 953 (21:53 del día 1) y el comando se emite en el paso 5.273 (21:53 del día 4, unas 87,9 h). Es la consecuencia de que la leña se acabe con frío.
+11. **Si la mínima del día baja a −10 °C (frío 20):** el desgaste (F4) sube a 12 puntos/h con plaza y, despierto y sin servirse, el colono llega a 0 en 500 pasos (8 h 20 min). Con el tope de 60 puntos por quema, sirve más de una vez: entre `trabajo_manana` y `velada` no hay franja de calor (12,5 h × 12 = 150 puntos), así que llega al umbral de urgencia antes de acabar el día y la regla 11 lo interrumpe en `trabajo_tarde`; en la velada quema además 96 puntos de noche (regla 15). Sale de las fórmulas y de las reglas 11 y 28, sin regla especial.
 12. **Si no hay frío (Tmin ≥ `temp_confort_c`):** el desgaste del calor es 0, el colono no quema leña y no deja ceniza. La leña no es entonces un coste de vivir, solo de calentarse.
-13. **Si la franja de servicio es demasiado corta para el camino:** el colono no llega a tiempo; no hay penalización aparte: sigue yendo y atiende la necesidad al llegar o en la siguiente franja.
-14. **Si el horario deja menos de 8 h de sueño o el descanso no se sostiene con plaza:** la validación rechaza los datos (Parámetros).
+13. **Si la franja de servicio es demasiado corta para el camino:** el colono no llega a tiempo; no hay penalización aparte: sigue yendo y termina el servicio empezado al llegar, aunque pise la franja siguiente (regla 28, punto 1).
+14. **Si el descanso no se sostiene con plaza:** la validación rechaza los datos (Parámetros). Es solo la desigualdad del descanso (con los valores propuestos, al menos 5,82 h de sueño); no hay otro mínimo (decisión del usuario, 2026-11-27).
 15. **Si un mod cambia el horario o el número de colonos:** solo afecta a partidas nuevas. Los umbrales y la jornada que guarda la partida mandan al cargarla (propuesta; → ADR de guardado y mods).
 16. **El primer día de la partida** (empieza a `hora_inicio_h`, entre 6 y 10 h): el colono sigue el horario desde esa hora, con los niveles en 100. A las 6:00 empieza en `manana`.
 17. **Si el calor no tiene fuente (sin almacenamiento con leña) y no hay frío:** no pasa nada: sin frío no hay necesidad (caso 12).
@@ -405,7 +438,9 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 **Validación al arrancar.** Un valor fuera de rango se rechaza, sin recortarlo, con un mensaje que nombra el parámetro y la franja. Además:
 - el horario cubre las 24 h, sin solapes ni huecos, con las franjas recorridas de forma cíclica (la noche cruza la medianoche);
 - cada franja declara una actividad de la lista cerrada (dormir, servicio, trabajo, libre) y solo cubre necesidades que existen;
-- hay al menos una franja `dormir` y su duración, por `descanso_recuperacion_h`, sostiene el descanso con plaza: `descanso_recuperacion_h × horas_dormir ≥ descanso_desgaste_h × (24 − horas_dormir)`;
+- hay al menos una franja `dormir` y su duración, por `descanso_recuperacion_h`, sostiene el descanso con plaza: `descanso_recuperacion_h × horas_dormir ≥ descanso_desgaste_h × (24 − horas_dormir)` (con los valores propuestos, `horas_dormir` ≥ 5,82 h; es la única condición sobre el sueño);
+- `duracion_servicio_h` es múltiplo de `paso_mundo_s`;
+- todo recurso con la etiqueta `combustible` declara `calor_pts_por_unidad` > 0;
 - cada franja `dormir` y `trabajo` coincide en sus límites con una franja de tiempo (regla 6); todos los límites son múltiplos de `paso_mundo_s`;
 - `umbral_carencia` < `umbral_urgente` ≤ `umbral_servicio` ≤ 100 en cada necesidad;
 - toda necesidad cubierta por una franja tiene una fuente definida (un recurso con la etiqueta de uso, el agua o el descanso);
@@ -428,7 +463,8 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 | `descanso_recuperacion_h` | 12,5 | 1–40 | Dormir no cuesta nada | Nadie descansa: carencia general | F2; validación del horario |
 | `factor_descanso_al_raso` | 0,6 | 0,3–1 | El refugio no importa | Los doce colapsan antes de la primera casa | F2; refugio |
 | `agua_pts_por_l`, `comida_pts_por_kg` | 32 / 32 | 5–100 | Consumo mínimo, sin tensión de producción | Consumo disparado | F2; F6 |
-| `calor_pts_por_m3_lena` | 6.000 | 500–50.000 | La leña casi no pesa | El invierno vacía la pila en días | F2; F4 |
+| `calor_pts_por_unidad` de `lena` | 6.000 | 500–50.000 | La leña casi no pesa | El invierno vacía la pila en días | F2; F4 |
+| `lena_inicial_campamento_m3` (para inicio y fin) | 1 (provisional; lo ajusta el soak) | > 0 | Sin presión de talar al empezar | Muertes por frío los primeros días | Requisito 8; F4 |
 | `temp_confort_c` | 10 | 0–25 | Se quema leña todo el año | Solo hay calor en los inviernos más duros | F4; clima |
 | `calor_desgaste_por_grado_h` | 0,6 | 0–5 | Cada helada es una crisis | El frío no se nota | F4 |
 | `factor_calor_al_raso` | 1,5 | 1–3 | Vivir al raso es imposible | El refugio no se nota | F4 |
@@ -436,10 +472,10 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 | `umbral_urgente` | 30 | 10–60 | El trabajo se interrumpe a cada rato | El colono llega a la carencia sin atender | Regla 11 |
 | `umbral_carencia` | 15 | 1–50 | Rinden mal casi siempre | El rendimiento no cae hasta casi 0 | F3; avisos |
 | `factor_carencia` agua / comida / descanso / calor | 0,6 / 0,6 / 0,7 / 0,7 | 0–1 | La carencia no se nota | Un colono en carencia no produce | F3 |
-| `horas_agotado_letal` agua / comida / calor | 72 / 192 / 72 (descanso: no letal) | > 0 | La privación no mata | Un descuido mata a todos | Regla 19; ciclo de vida |
+| `horas_agotado_letal` agua / comida / calor | 72 / 192 / 72 (descanso: no letal); mata con «más de», contado en pasos | > 0 | La privación no mata | Un descuido mata a todos | Regla 19; ciclo de vida |
 | `ceniza_m3_por_m3_lena` | 0,02 | 0,001–0,1 | La ceniza invade | Sin ceniza | F5; suelo |
 | `masa_por_unidad_kg` de `ceniza` (kg/m³) | 600 (provisional hasta el soak) | 400–900 | Transportar ceniza pesa demasiado | Acarrear ceniza sale gratis | F2 de recursos; transporte |
-| `litros_max_bebida`, `kg_max_comida`, `m3_max_quema` | 1,5 / 1 / 0,02 | > 0 | Un solo viaje cubre un día | Muchos viajes pequeños | F2 |
+| `litros_max_bebida`, `kg_max_comida`, `m3_max_quema` | 1,5 / 1 / 0,01 | > 0 | Un solo viaje cubre un día | Muchos viajes pequeños | F2 |
 | `factor_consumo_nino`, `edad_adulta_anios` | 0,5 / 14 | 0,2–1 / 10–18 | Los niños no pesan | Los niños comen como adultos | F1 |
 | `nivel_inicial` | 100 | 50–100 | — | Empiezan con hambre | Regla 2 |
 | `duracion_servicio_h` agua / comida / calor | 0,1 / 0,3 / 0,25 | 0,02–1 | Los servicios devoran el día | Ningún coste por servir | Reglas 10 y 11 |
@@ -451,7 +487,7 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 
 ## Requisitos visuales y sonoros
 - **El día se ve en los colonos** (principio transversal): salen de casa a la mañana, beben en la orilla, comen donde está la comida, vuelven al anochecer y duermen en su vivienda. Al raso se ve a los colonos tumbados junto al campamento (no hay interior de casa en el MVP).
-- **La pila de leña es el calendario del invierno**: baja con el frío, con colonos que se detienen a su lado y un resplandor pequeño mientras queman. La ceniza se ve como un montón gris junto a ella.
+- **La pila de leña es el calendario del invierno**: baja con el frío, con colonos que se detienen a su lado y un resplandor pequeño mientras queman. En la velada, el fuego de la noche (regla 15) se ve como un resplandor en la casa o en el campamento. La ceniza se ve como un montón gris junto a ella.
 - **Carencia:** icono con texto sobre el colono («sed», «hambre», «agotamiento», «frío»), a cualquier distancia y de noche; nunca solo por color ni por forma. Es el estado crítico del aviso `colono_en_carencia`: la señal es del mundo, no del panel (principio transversal).
 - **Rendimiento reducido:** el ritmo de trabajo del colono en carencia es más lento (lo dibuja `colonos/trabajo`).
 - **Sonido (sin especificar, P):** crepitar de la leña al quemarla (sonido de entorno, nunca el único indicador). El sound-designer lo fija más adelante.
@@ -497,7 +533,10 @@ Todo es consulta; el jugador no tiene acciones en este sistema. Textos de claves
 6. **Validación cruzada del horario con las franjas de tiempo** (regla 6): en qué orden se validan los datos de los dos sistemas.
 
 ## Preguntas abiertas
-Todas resueltas por el usuario el 2026-11-27 (la recomendación).
+Las 16 primeras, resueltas por el usuario el 2026-11-27 (la recomendación). La primera revisión (D1 a D11) también la resolvió el usuario el 2026-11-27, con la recomendación en todas y aplicada en el texto (ver `revisiones.md`). Quedan dos preguntas nuevas, derivadas de esas decisiones, sin resolver.
+
+17. **[PREGUNTA] Varios combustibles.** D6 declara la etiqueta `combustible` con puntos por unidad, pero en el MVP solo hay `lena`. Cuando exista un segundo (carbón vegetal, D35), ¿qué combustible usa el colono si hay varios en el almacenamiento más cercano? No se inventa: se decide con ese recurso.
+18. **[PREGUNTA] Destino en una franja de servicio sin nada que atender.** D11 da la tabla de destino por actividad (servicio: la fuente) y no dice dónde está el colono en `manana`, `mediodia` o `cena` si no le falta nada. Provisional (regla 28): en su hogar, como en `libre`. ¿Confirmar, o debe estar en su puesto?
 
 1. **Resuelta (usuario, 2026-11-27): cómo se acorta la jornada** (D31; es también la pregunta 1 de `partida/tiempo`, ya aplicada allí, caso 9). El MVP trae la jornada fija (8 h, regla 7). Cuando llegue D31, se recorta siempre por el final de una franja de trabajo (nunca por el principio) y tiempo acepta el ritmo de esa hora libre (peso 0,6, su caso 9); el disparador se decide con ánimo y ocio.
 2. **Resuelta (usuario, 2026-11-27): dónde duermen al empezar.** `partida/inicio-y-fin` da un campamento (un punto del valle) y los doce duermen al raso con `factor_descanso_al_raso` = 0,6 (el séptimo anochecer llegan a carencia: CA-18).
