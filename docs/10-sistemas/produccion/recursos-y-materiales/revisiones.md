@@ -201,3 +201,11 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (
 - Regla 9: la celda libre excluye también las celdas de un almacenamiento; la excepción de las plantas retiradas cita la regla 13 de `logistica/almacenamiento` (al más cercano entre la celda libre y un almacenamiento con hueco; si empatan, el almacenamiento). Igual en el caso límite de los montones de una huella.
 - Regla 10: las cantidades de una planta (madera, leña, residuo) dependen de su tamaño y estado, según F11 de vegetación; ya no es un contrato provisional.
 - pruebas.md: CA-08c y CA-08d (atributos continuos y etiqueta), CA-18g y CA-18h (destino y cantidades de las plantas), CA-21d (celda libre sin almacenamientos).
+
+## Cambios en modo admin — 2026-11-27 (decisiones de las primeras revisiones)
+Sesión principal en modo admin (admin15), con las decisiones del usuario del 2026-11-27 sobre las primeras revisiones de suelo, vegetación y almacenamiento (opción recomendada en todas). Sin /design-review; el estado no cambia.
+- Regla 8: el traslado de lo reservado o comprometido lo hace el acopio **o el almacenamiento** que pisa una obra (regla 14 de `logistica/almacenamiento`).
+- Regla 9: no hay montón en una celda con acopio ni en una celda de un almacenamiento. El párrafo de las plantas retiradas dice «Aplicado en `mundo/terraformacion`, regla 13».
+- Regla 9 (nuevo): el residuo de una tala que queda en un montón se pudre y devuelve su materia orgánica al suelo. La tasa es de `ecologia/vegetacion`. No es un deterioro (regla 11): sale como «devuelto al mundo» en una forma de la lista de `data/` que añade vegetación. Se actualizan la tabla de recursos y el caso límite del residuo sin sumidero.
+- pruebas.md: CA-39 (pudrición del residuo en un montón) y CA-40 (almacenamiento pisado por una obra).
+- Para la principal: la forma de devolución nueva (nombre e ID) y la tasa de pudrición las fija vegetación; el residuo guardado en un almacenamiento sigue sin sumidero en el MVP (no se ha decidido otra cosa).
