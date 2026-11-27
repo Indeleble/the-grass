@@ -459,3 +459,9 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (
 - Regla 13: el destino de las plantas retiradas y de los montones de la huella pasa a ser el más cercano entre la celda libre y un almacenamiento con hueco (si empatan, el almacenamiento; lo que no cabe, a la celda libre), según la regla 13 de almacenamiento. Las cantidades de una planta dependen de su tamaño y estado (F11 de vegetación).
 - Interacción, Dependencias y Referencias cruzadas: suelo, almacenamiento y vegetación figuran como borrador, no «sin especificación».
 - pruebas.md: CA-94i (almacenamiento pisado), CA-94j (con agua), CA-24k (destino al almacenamiento más cercano), CA-24l (acopio no sobre almacenamiento) y CA-24m (cantidad según tamaño y estado).
+
+## Cambios en modo admin — 2026-11-27 (decisiones de las primeras revisiones)
+Sesión principal en modo admin (admin15), con las decisiones del usuario del 2026-11-27 sobre las primeras revisiones de suelo, vegetación y almacenamiento (opción recomendada en todas; propagación de la primera revisión de vegetación). Sin /design-review; el estado no cambia.
+- Regla 13: nueva viñeta «Aviso de zona modificada». Cuando un tramo cambia el terreno de una celda con plantas o herbácea, terraformación publica el aviso de esa celda (el dato técnico de `mundo/generacion-del-mapa`, que lee `ecologia/vegetacion`, regla 21). No es un aviso al jugador.
+- Tabla de interacción con vegetación: nombra el aviso.
+- pruebas.md: CA-24n (el aviso se publica por celda con plantas o herbácea, en el paso en que cambia el terreno).
