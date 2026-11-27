@@ -258,3 +258,10 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (
 - Las propiedades hidráulicas por sustrato pasan de «provisional, de suelo» a «de suelo». `humedad_campo_pct` pasa a ser por sustrato (50 en todos; sin cambio de comportamiento). F3: `W_campo` es la suma ponderada por la retención de cada estrato y `H_campo = 100 × W_campo / W_max` (forma elegida por coherencia con `W_max`; con valores iguales es `humedad_campo_pct`).
 - La materia orgánica no cambia la hidráulica en el MVP (regla 7). La cobertura que se lee incluye lo que publica vegetación, con los cultivos sumados en un solo T_plantas (F3).
 - pruebas.md: CA-10g (capacidad de campo por sustrato), CA-13d (`cobertura_orilla`) y CA-13e (materia orgánica sin efecto); CA-10d cita H_campo.
+
+## Decisiones del usuario aplicadas — 2026-11-27 (preguntas nuevas de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin; el estado no cambia (aprobada).
+- **Pregunta 16 cerrada, opción (a):** `radio_orilla_m` = 4 m, provisional, por calibrar con el spike R-04 y CA-13. Actualizadas la pregunta, la fila de `radio_orilla_m` en Parámetros y su descripción en F4.
+- **Confirmada** la combinación de `humedad_campo_pct` por sustrato en una capa mixta: suma ponderada por la retención de cada estrato (`W_campo`, `H_campo = 100 × W_campo / W_max`); con 50 en todos no cambia nada. Ya estaba escrita en F3 y la cubre CA-10g.
+- pruebas.md: sin cambios.
+- Preguntas abiertas de hidrología tras el cambio: 4 (2, 4, 5 y 6).
