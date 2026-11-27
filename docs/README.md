@@ -1,5 +1,5 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-27 (última pasada: tras integrar los borradores de suelo, vegetación y almacenamiento con sus decisiones del usuario). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-27 (última pasada: tras las decisiones del usuario sobre las preguntas nuevas de suelo, vegetación y almacenamiento). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
@@ -8,7 +8,7 @@
 | borrador | 42 |
 | en-revision | 0 |
 | aprobado | 14 |
-| Preguntas abiertas | 33 |
+| Preguntas abiertas | 31 |
 
 Cuenta los 56 documentos con cabecera YAML (47 del 2026-11-26 más los nueve de suelo, vegetación y almacenamiento: especificación, pruebas y revisiones de cada uno; las tres especificaciones nuevas están en borrador). Los 14 borradores de entrada de `00-vision/borradores/` no la tienen (ver "Problemas encontrados").
 
@@ -33,7 +33,7 @@ Cuenta los 56 documentos con cabecera YAML (47 del 2026-11-26 más los nueve de 
 | | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
 | | riego | pendiente | pendiente | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
-| | vegetacion | [borrador](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 2 (la 20 y la 21, nuevas; las 19 anteriores, resueltas el 2026-11-27) |
+| | vegetacion | [borrador](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 0 (las 21, resueltas el 2026-11-27) |
 | | fauna | pendiente | pendiente | — | — | 0 |
 | | reforestacion | pendiente | pendiente | — | — | 0 |
 | [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 6 (1 a 3 aplazadas; 4, 6 y 7 de otras especificaciones) |
@@ -110,7 +110,7 @@ Cuenta los 56 documentos con cabecera YAML (47 del 2026-11-26 más los nueve de 
 15. **README reclamados sin regenerar**: resuelto el 2026-11-26. Los bloques de índice de `mundo/clima/`, `produccion/recursos-y-materiales/` y `colonos/atributos-y-habilidades/` ya listan su especificación, pruebas y revisiones; `interfaz/ciclo-de-luz/` lista también su `revisiones.md`, y `00-vision/` muestra la descripción como aprobada, como dice su cabecera.
 16. **Fila de clima en Dependencias de herramientas de trazado** (aprobada): sigue diciendo «viento local», mientras que su regla 16 ya dice «viento a ras de suelo» (cierre de pendientes, 2026-11-26). Propuesta de redacción para otra tanda de admin; solo se informa.
 17. **Aprobación de cinco especificaciones (2026-11-26)**: avisos, recursos y materiales, clima, atributos y habilidades y ciclo de luz pasan a `aprobado`. Sus `pruebas.md` y `revisiones.md` siguen en borrador. Quedan aprobadas 12 especificaciones y 2 documentos de visión (14 en total).
-18. **Suelo, vegetación y almacenamiento (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario con la opción recomendada, sin `/design-review` independiente y propagadas a los documentos aprobados. Recuento tras la pasada: suelo 0, vegetación 2 (la 20, fertilidad de las especies frente a la escala de suelo, y la 21, tolerancia al pH y a la sal), almacenamiento 0 y el registro TR 5 (se añade la pregunta 6, los TR de ADR sin decidir); total 33 (28 sin el registro TR). Problemas menores: la sección «Preguntas abiertas» de vegetación conserva al principio las preguntas 1 y 2 con su texto original antes del resumen de las resueltas (texto duplicado, sin `[PREGUNTA]`); y el informe de revisiones de suelo no trae apartado de cobertura de `medicine.md` aunque se esperaba (ninguna fila de medicine apunta a suelo). Aviso de calibración de suelo y vegetación: el aporte de materia orgánica sale muy por debajo del objetivo (erial a fértil en unos 10 años); se calibra con el soak.
+18. **Suelo, vegetación y almacenamiento (2026-11-27)**: tres especificaciones en borrador, con todas sus preguntas resueltas por el usuario con la opción recomendada, sin `/design-review` independiente y propagadas a los documentos aprobados. Recuento tras la pasada: suelo 0, vegetación 2 (la 20 y la 21), almacenamiento 0 y el registro TR 5 (se añade la pregunta 6, los TR de ADR sin decidir); total 33 (28 sin el registro TR). **Recuento tras las decisiones del usuario sobre las preguntas nuevas (2026-11-27):** vegetación cierra la 20 (se mantiene la bajada de fertilidad de las especies) y la 21 (tolerancia al pH y a la sal aplazada a cultivos o estado ecológico) y deja de duplicar las preguntas 1 y 2: vegetación 0; hidrología cierra la 16 (`radio_orilla_m` = 4 m provisional), que el recuento anterior no contaba (hidrología queda en 4: la 2, 4, 5 y 6). Quedan: mapa 3, generación 4, hidrología 4, tiempo 3 (aplazadas), caminos 3 (2 aplazadas), herramientas 1 (aplazada), atributos 6, ciclo de vida 1 y transporte 1 (en sus README) y el registro TR 5; total 31 (26 sin el registro TR). Problema menor que sigue: el informe de revisiones de suelo no trae apartado de cobertura de `medicine.md` aunque se esperaba (ninguna fila de medicine apunta a suelo). Aviso de calibración de suelo y vegetación: el aporte de materia orgánica sale muy por debajo del objetivo (erial a fértil en unos 10 años); se calibra con el soak.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa ahora `tramo_recto_borde_rio_m`.
 
 Enlaces rotos: ninguno. Profundidad bajo `10-sistemas/`: correcta (2 niveles).

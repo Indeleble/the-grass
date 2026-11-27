@@ -11,7 +11,7 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [Trazabilidad de los borradores](trazabilidad-borradores.md) | borrador | 2026-11-27 | 0 |
 | [mundo/](mundo/README.md) | 4 subsistemas · 3 aprobado · 9 borrador | | 4 |
 | [agua/](agua/README.md) | 3 subsistemas · 1 aprobado · 2 borrador | | 4 |
-| [ecologia/](ecologia/README.md) | 4 subsistemas · 3 borrador | | 2 |
+| [ecologia/](ecologia/README.md) | 4 subsistemas · 3 borrador | | 0 |
 | [colonos/](colonos/README.md) | 9 subsistemas · 1 aprobado · 2 borrador | | 8 |
 | [produccion/](produccion/README.md) | 6 subsistemas · 1 aprobado · 2 borrador | | 0 |
 | [agricultura/](agricultura/README.md) | 2 subsistemas, sin especificaciones | | 0 |
