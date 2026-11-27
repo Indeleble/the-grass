@@ -59,35 +59,38 @@ Lo que nunca debe sentir: que tiene que asignar colonos a mano o repartirlos ent
 
 1. **Qué es una zona.**
    - Una zona es un conjunto de **celdas** del mapa con un identificador de texto estable, un nombre opcional puesto por el jugador y una **etiqueta de tipo** (regla 2). Es una **delimitación, no una obra**: no cambia el terreno, no cuesta nada ni tarda, y no tiene aspecto en el mundo (Requisitos visuales). Las obras que haya dentro (preparación de una pila, construcción de un edificio) son de quien las encarga.
-   - **Contigüidad** (P; mismo criterio que `logistica/almacenamiento`, regla 1: decisión del usuario, 2026-11-27): las celdas deben ser contiguas **solo al delimitar o ampliar**. Después, reducir (regla 4) puede dejarla en trozos: sigue siendo una sola zona con el mismo contenido.
+   - **Contigüidad** (P; mismo criterio que `logistica/almacenamiento`, regla 1: decisión del usuario, 2026-11-27): las celdas deben ser contiguas **solo al delimitar o ampliar**, y contiguas quiere decir **de 4 vecinos**: dos celdas son vecinas si comparten un lado; la diagonal no cuenta (decisión del usuario, 2026-11-27, D4; la propuesta a almacenamiento, aprobada, va por `/propagate-design-change`). Después, reducir (regla 4) puede dejarla en trozos: sigue siendo una sola zona con el mismo contenido.
    - **Una celda pertenece como mucho a una zona** (decisión del usuario, 2026-11-27). Una zona nueva o una ampliación que incluye celdas de otra zona se rechaza con un error que las nombra.
    - **Sin restricción física propia** (P). Una zona puede incluir cualquier celda del mapa: con agua (el juego valida la física, no el estado del agua: principio transversal), en pendiente, con un camino, con plantas, con un montón, con un acopio u obras en curso. Lo que se pueda hacer **dentro** lo decide cada contenido con sus reglas (regla 5 para subzonas, regla 6 para edificios). Una zona no corta el paso ni cambia nada de lo que contiene o cruza (caminos, agua).
 2. **Tipo de zona** (decisión del usuario, 2026-11-27). Cada zona lleva una etiqueta de tipo de una lista en `data/`: producción, vivienda, almacenamiento, social, genérica (borrador, §Zona). Es **orientativa**: da color y nombre a la zona en la capa de zonas y ordena la paleta de subzonas y edificios que le ofrece la herramienta; **no tiene ningún efecto en la simulación** (ni en capacidades, plazas ni en local o general). Cambiarla es un comando sin consecuencias. Un mod puede añadir etiquetas.
 3. **Subzonas.**
    - Una subzona es un conjunto de celdas **exteriores** (sin muros ni tejado) dentro de **una** zona, con un **tipo de subzona** de `data/`. Es la «subzona» del borrador.
    - Cada tipo declara: un ID de texto estable; un nombre visible; el **sistema dueño** de su comportamiento (almacenamiento, recolección, procesos…); su `superficie_minima_m2`; las **capacidades** que otorga a la zona (regla 7); las **restricciones de colocación** propias (por ejemplo, las de la regla 8 de almacenamiento); y, si la hay, la obra de preparación que encarga al delimitarse (como en almacenamiento, regla 8). Zonas define el esquema; los valores de cada tipo los pone su dueño.
-   - **Contención y no solape** (P): todas las celdas de una subzona están en su zona; dos subzonas no comparten celda; una subzona no se coloca sobre un edificio. Un mod puede añadir tipos.
-   - **Contigüidad**: al delimitar o ampliar, como la zona (regla 1).
+   - **Contención y no solape** (P): todas las celdas de una subzona están en su zona; dos subzonas no comparten celda; una subzona no se coloca sobre un edificio. Un mod puede añadir tipos. El caso inverso, colocar un edificio sobre una subzona existente, se rechaza (regla 6).
+   - **Contigüidad**: al delimitar o ampliar, como la zona (regla 1: 4 vecinos).
+   - **Superficie mínima**: `superficie_minima_m2` se exige **solo al delimitar**, como la contigüidad (decisión del usuario, 2026-11-27, D8). Una reducción posterior o el vaciado de celdas por una obra pueden dejar la subzona por debajo; sigue existiendo mientras tenga alguna celda.
    - **MVP.** Zonas solo cierra el tipo `pila_exterior` (el único de almacenamiento, aprobado). Los tipos de recolección y de procesos los declarará cada sistema cuando se especifique (requisitos más abajo); las pruebas usan tipos de prueba.
 4. **Editar y borrar** (todo son comandos del jugador; regla 11).
    - **Ampliar** una zona o una subzona: celdas nuevas contiguas a alguna celda y libres de la zona ajena (reglas 1 y 3). La ampliación de una subzona de almacenamiento sigue la regla 12 de almacenamiento (preparación de las celdas nuevas).
-   - **Reducir** una zona: **no se pueden quitar celdas que sean de una subzona o de un edificio**; el comando se rechaza nombrándolas. El jugador reduce o retira antes lo que hay. Así la zona nunca deja huérfano a su contenido ni tira nada (pilar 3). Reducir una subzona es de su dueño (para almacenamiento, regla 12 de almacenamiento: celdas en retirada).
+   - **Reducir** una zona: **no se pueden quitar celdas que sean de una subzona o de un edificio**; el comando se rechaza nombrándolas. El jugador reduce o retira antes lo que hay. Así la zona nunca deja huérfano a su contenido ni tira nada (pilar 3). **Reducir una zona hasta 0 celdas se rechaza**; para quitarla entera se usa «borrar» (decisión del usuario, 2026-11-27, D7). Los trozos vacíos que deja una reducción se quitan reduciendo. Reducir una subzona es de su dueño (para almacenamiento, regla 12 de almacenamiento: celdas en retirada).
    - **Borrar una subzona**: la retira su dueño (para almacenamiento, «retirar», regla 12 de almacenamiento: contrato). La subzona sigue siendo de la zona mientras existe.
    - **Borrar una zona** (decisión del usuario, 2026-11-27): solo si no contiene **ninguna** subzona ni edificio; si no, se rechaza diciendo qué contiene. La interfaz ofrece «retirar todo el contenido» como un gesto que emite los comandos de retirada de cada subzona (Requisitos de interfaz); los edificios se desmantelan con `construccion/obras`.
    - Cambiar la etiqueta de tipo o el nombre: sin condiciones.
 5. **Dónde se pone una subzona.** Al delimitar, zonas aplica **sus** reglas (contención, no solape, contigüidad, `superficie_minima_m2`) **junto con** las restricciones de colocación del tipo (contrato con almacenamiento: su regla 8). Si falla alguna, se rechaza con un error que nombra la celda y la causa. Zonas **no** valida el estado del agua, la pendiente ni la vegetación por su cuenta: lo que el tipo exija lo dice el tipo.
 6. **Edificios en una zona.**
-   - Un edificio colocado pertenece a la zona en la que se coloca. **Todas** sus celdas deben estar en esa zona; un edificio a caballo de dos zonas, o de una zona y suelo sin zona, se rechaza (P). Cómo es el edificio, cómo se construye y qué función tiene son de `construccion/edificios` y `construccion/obras`.
+   - Un edificio colocado pertenece a la zona en la que se coloca. **Todas** sus celdas deben estar en esa zona; un edificio a caballo de dos zonas, o de una zona y suelo sin zona, se rechaza (P). **Un edificio no se coloca sobre una subzona existente**: se rechaza nombrando la subzona, simétrico a la regla 3; el jugador reduce o retira antes la subzona (decisión del usuario, 2026-11-27, D3). Cómo es el edificio, cómo se construye y qué función tiene son de `construccion/edificios` y `construccion/obras`.
    - Ampliar un edificio hasta salir de su zona se rechaza hasta que se amplíe la zona (P; propuesta a edificios).
-   - Zonas lee de cada edificio: su zona, su tipo, su **función** (de trabajo o no), su superficie interior en m², si está terminado, y las capacidades que otorga (regla 7). No le dice cómo se construye.
+   - Zonas lee de cada edificio: su zona, su tipo, su **función** (de trabajo o no), su superficie interior en m² (el área de la **planta interior a ras de suelo**, contada en celdas enteras por el área de la celda; las plantas altas quedan como requisito a `construccion/edificios`; la aritmética exacta, en enteros, la fija el ADR; decisión del usuario, 2026-11-27, D5), si está terminado, y las capacidades que otorga (regla 7). No le dice cómo se construye.
 7. **Función emergente: capacidades y procesos operativos** (P).
    - Cada tipo de subzona y cada tipo de edificio declara en `data/` las **capacidades** que otorga a su zona: IDs de texto de una lista cerrada y ampliable por mods (`almacenar`, `cortar`, `recolectar`…; las define el sistema dueño).
-   - **Capacidades de la zona** = unión de las capacidades de todo lo que contiene (F2). Una subzona cuenta desde que se delimita si su dueño no dice otra cosa (En preparación cuenta como presente pero su dueño puede declararla no funcional); un edificio cuenta cuando está **terminado**.
-   - Cada **proceso** (recolección, procesos y subproductos: los define cada uno) declara sus **requisitos**: su elemento ancla (el tipo de edificio o de subzona donde ocurre) y las capacidades que necesita. Un proceso está **operativo** en una zona cuando se cumplen todos sus requisitos y la zona tiene al menos una plaza (F2).
+   - **Capacidades de la zona** = unión de las capacidades de todo lo que contiene (F2). Una subzona cuenta desde que se delimita si su dueño no dice otra cosa (En preparación cuenta como presente pero su dueño puede declararla no funcional); un edificio cuenta cuando está **terminado**. Una subzona **En retirada deja de contar** sus capacidades desde que empieza la retirada (su dueño la declara no funcional); para local o general sigue contando hasta que desaparezca (regla 9; decisión del usuario, 2026-11-27, D6).
+   - **El elemento ancla cuenta con la misma regla** que las capacidades (un edificio, cuando está terminado; una subzona, desde que se delimita salvo lo que diga su dueño, y no mientras está En retirada) y se compara **por tipo**: «hay en *z* algún elemento del tipo `ancla(p)` que cuenta» (decisión del usuario, 2026-11-27, D2).
+   - Cada **proceso** (recolección, procesos y subproductos: los define cada uno) declara sus **requisitos**: su elemento ancla (el tipo de edificio o de subzona donde ocurre) y las capacidades que necesita. Un proceso está **operativo** en una zona cuando se cumplen todos sus requisitos y la zona tiene al menos una plaza de trabajo (F2).
    - El proceso **no** exige «tener dónde guardar» salvo que su dueño lo declare como requisito. El hueco para lo producido lo lee el productor de almacenamiento (regla 5, almacenamiento) y decide si para.
-   - **Estado de un proceso en una zona** (solo consulta, para el panel): *Operativo*; *Falta el elemento ancla* (no hay el edificio o subzona del proceso); *Falta una capacidad* (cuál); *Sin plazas* (no hay edificio de trabajo terminado); *Detenido por el productor* (lo decide su dueño; por ejemplo, sin hueco). Los estados dicen lo que es ahora, nunca lo que podría pasar.
+   - **Estado de un proceso en una zona** (solo consulta, para el panel): *Operativo*; *Falta el elemento ancla* (no hay en la zona un elemento del tipo del ancla que cuente); *Falta una capacidad* (cuál); *Sin plazas* (`plazas_zona(z) = 0`: ningún edificio de trabajo terminado da al menos una plaza, también un edificio terminado menor que `m2_por_plaza`); *Detenido por el productor* (lo decide su dueño; por ejemplo, sin hueco). Los estados dicen lo que es ahora, nunca lo que podría pasar.
+   - **Orden fijo** (decisión del usuario, 2026-11-27, D1): *Falta el elemento ancla* → *Falta una capacidad* → *Sin plazas* → *Detenido por el productor*. El estado es **el primero que falla**; el panel lista, además, todo lo que falta.
    - La **prioridad entre procesos** de una zona (baja, normal, alta; borrador §Prioridades de producción) es una condición por proceso y por zona, y la define y aplica `produccion/procesos-y-subproductos`. Zonas solo da el sitio donde se fija: el panel de la zona (regla 12).
-8. **Plazas de trabajo** (borrador §Capacidad de trabajadores; Desc §4: «el tamaño condiciona la capacidad de trabajo»).
+8. **Plazas de trabajo** (borrador §Capacidad de trabajadores; Desc §4: «el tamaño condiciona la capacidad de trabajo»). **Término** (decisión del usuario, 2026-11-27, D12): en este documento «plaza» es siempre **plaza de trabajo** de una zona; no es la plaza de vivienda de `colonos/necesidades` ni la plaza de un tramo de obra (`construccion/obras`, F1), que obras llama «puestos». `colonos/trabajo` unificará plazas de obras y de zonas como puestos al especificarse.
    - Cada edificio de trabajo **terminado** da `floor(A / m2_por_plaza)` plazas a su zona (F1), con `m2_por_plaza` de su tipo (P: 4 m² por plaza, del borrador). La zona suma las de todos sus edificios.
    - Una **plaza** es capacidad de empleo de la zona, **no** un puesto concreto: qué tarea hace en cada momento quien la ocupa (talar, cortar, llevar) lo reparte `colonos/trabajo` entre los procesos operativos de la zona según sus prioridades y los cuellos de botella (borrador §Distribución interna). Zonas **no** reparte ni asigna.
    - **Asignación.** Los colonos libres ocupan las plazas **solos** (Desc §6), por `colonos/trabajo`, con el atributo principal del tipo de trabajo (que declara el proceso: `colonos/atributos-y-habilidades`). Zonas publica las plazas totales y quién las ocupa lo publica trabajo.
@@ -96,10 +99,10 @@ Lo que nunca debe sentir: que tiene que asignar colonos a mano o repartirlos ent
 9. **Local y general** (contrato con `logistica/almacenamiento`, regla 4; **confirmado sin cambios**).
    - Para cada almacenamiento (subzona de tipo de almacenamiento) de la zona *z*: es **local** si *z* contiene algo que no sea almacenamiento, y **general** si *z* solo contiene almacenamientos.
    - «Algo que no sea almacenamiento» (decisión del usuario, 2026-11-27): cualquier **edificio colocado** (aunque su obra no haya terminado) o **subzona de otro tipo** (desde que se delimita). Lo decide el contenido, **no** la etiqueta de tipo de la zona (regla 2): una zona etiquetada «almacenamiento» con un edificio de trabajadores es local.
-   - Zonas lo **publica** a almacenamiento por cada almacenamiento y lo recalcula **en el mismo paso** en que cambia el contenido (se coloca o se quita un edificio, se delimita o se retira una subzona), como un evento. Pasar de local a general, o al revés, **no cambia la prioridad ya fijada**: la prioridad por defecto solo se aplica al crearse (almacenamiento, regla 6 y contrato).
+   - Es **estado derivado que se calcula al leerse, sin guardarse** (decisión del usuario, 2026-11-27, D10): no hay paso de retraso, porque quien lo lee ve siempre el contenido vigente. «Publicarlo» a almacenamiento es una **notificación** de que ha podido cambiar (se coloca o se quita un edificio, se delimita o se retira una subzona); cómo se concreta lo fija el ADR. Una subzona En retirada cuenta como contenido hasta que desaparece (D6). Pasar de local a general, o al revés, **no cambia la prioridad ya fijada**: la prioridad por defecto solo se aplica al crearse (almacenamiento, regla 6 y contrato).
 10. **Producción «en una zona»** (contrato con almacenamiento, regla 4, y recursos, regla 9). Un productor (recolección, procesos) declara su **zona** al producir. Zonas no mueve ni crea nada: da a almacenamiento la lista de sus locales de esa zona (por identificador) y el productor y almacenamiento hacen el resto. Lo que se produce en una zona sin local con hueco queda como montón en su celda: nada se pierde.
 11. **Ritmo y determinismo.**
-    - Zonas **no avanza por tick ni por día**: su estado cambia solo con comandos y eventos. Capacidades, plazas y local o general se calculan **a partir del estado** al consultarlos o al cambiar el contenido.
+    - Zonas **no avanza por tick ni por día**: su estado cambia solo con comandos y eventos. Capacidades, plazas y local o general se calculan **a partir del estado, al leerse, y no se guardan** (regla 9, D10).
     - Todo cambio (delimitar, ampliar, reducir, etiquetar, borrar, delimitar o editar subzonas, colocar edificios) es un **comando** emitido en el paso *k* y aplicado en la fase 1 del paso *k* + 1, en el orden total de `partida/tiempo`. Un comando que ya no es posible al aplicarse (dos zonas que quieren la misma celda en el mismo paso) se rechaza sin cambios: gana el primero en el orden.
     - **Confirmar** (borrador §Cómo abre el jugador el editor): la herramienta acumula los cambios y emite sus comandos al confirmar. Hasta entonces nada se envía a la simulación.
     - Los empates y las listas se ordenan por identificador: zonas, subzonas, edificios, celdas.
@@ -167,7 +170,7 @@ Zonas **no diseña** estos sistemas; les deja lo que necesita. Cada uno los conf
 ## Fórmulas
 
 ### F1. Plazas de un edificio de trabajo
-`plazas(e) = floor( A(e) / m2_por_plaza[t(e)] )` si *e* está terminado y es de trabajo; 0 si no. `plazas_zona(z) = Σ_e∈z plazas(e)`.
+`plazas(e) = floor( A(e) / m2_por_plaza[t(e)] )` si *e* está terminado y es de trabajo; 0 si no. `plazas_zona(z) = Σ_e∈z plazas(e)`. `A(e)` es el área de la planta interior a ras de suelo, en celdas enteras por el área de la celda (regla 6); la aritmética es entera (ADR), de modo que la frontera exacta (16 m² con `m2_por_plaza` = 4) da 4 y nunca 3 por coma flotante.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -190,8 +193,8 @@ Zonas **no diseña** estos sistemas; les deja lo que necesita. Cada uno los conf
 Dos edificios de 18 m² (4 plazas cada uno) dan 8; uno de 36 m², 9: partir un edificio **no** gana plazas, y el redondeo hacia abajo lo hace perder alguna.
 
 ### F2. Capacidades y proceso operativo
-`capacidades(z) = ⋃ capacidades(x)` para cada subzona y cada edificio terminado *x* de *z* (subzona: desde que se delimita, salvo lo que diga su dueño).
-`operativo(p, z) = ancla(p) ∈ contenido(z) ∧ requisitos(p) ⊆ capacidades(z) ∧ plazas_zona(z) ≥ 1 ∧ ¬detenido_por_productor(p, z)`
+`capacidades(z) = ⋃ capacidades(x)` para cada subzona y cada edificio terminado *x* de *z* que cuenta (subzona: desde que se delimita, salvo lo que diga su dueño y salvo En retirada).
+`operativo(p, z) = hay x ∈ z que cuenta con tipo(x) = ancla(p) ∧ requisitos(p) ⊆ capacidades(z) ∧ plazas_zona(z) ≥ 1 ∧ ¬detenido_por_productor(p, z)`. El estado mostrado es el primero que falla en el orden de la regla 7.
 
 **Rango de salida:** `capacidades` es un conjunto (no hay cuenta: dos pilas dan `almacenar` una vez); `operativo` es verdadero o falso. La cantidad de trabajo que hace un proceso es de trabajo y de procesos, no de esta fórmula.
 **Ejemplo (borrador, zona maderera):** solo una pila → capacidades {almacenar}, plazas 0, ningún proceso operativo (nadie tala, pero si alguien talara, la leña nacería en la pila: regla 10). Añade un edificio 4×4 → plazas 4; con un área de recolección con capacidad `recolectar` y el proceso `talar` que la pide, `talar` es operativo. Añade una subzona con `cortar`: operativo `cortar`; los 4 colonos se reparten entre `talar` y `cortar` (de trabajo).
@@ -202,6 +205,10 @@ Dos edificios de 18 m² (4 plazas cada uno) dan 8; uno de 36 m², 9: partir un e
 - **Si dos zonas quieren la misma celda en el mismo paso:** gana la primera en el orden de `partida/tiempo`; la segunda se rechaza sin cambios nombrando la celda (regla 11).
 - **Si se reduce una zona quitando celdas que contienen una subzona o un edificio:** se rechaza nombrando el contenido; no se quita nada (regla 4).
 - **Si una zona queda partida en trozos** (por reducir): sigue siendo una zona; se vuelve a exigir contigüidad solo al ampliar.
+- **Si se reduce una zona hasta 0 celdas:** se rechaza; para quitarla se borra (regla 4).
+- **Si una reducción o una obra deja una subzona por debajo de su superficie mínima:** sigue existiendo; la mínima solo se exige al delimitar (regla 3).
+- **Si dos celdas se tocan solo por una esquina:** no son contiguas (4 vecinos, regla 1).
+- **Si se coloca un edificio sobre una subzona existente:** se rechaza nombrándola (regla 6).
 - **Si una zona incluye celdas con agua, un camino, plantas o montones:** se acepta (regla 1). El agua que llega o se va no cambia la zona.
 - **Si se delimita una zona vacía:** existe, no se ve en el mundo y no hace nada; se puede borrar al instante.
 - **Si se borra una zona con una subzona En preparación o En retirada:** se rechaza (tiene contenido). Hay que esperar a que su dueño termine.
@@ -211,13 +218,15 @@ Dos edificios de 18 m² (4 plazas cada uno) dan 8; uno de 36 m², 9: partir un e
 **Edificios y plazas**
 - **Si un edificio cruza dos zonas o sale de la suya:** se rechaza al colocarlo o al ampliarlo (regla 6).
 - **Si un edificio de trabajo está en obra:** no da plazas hasta terminarse; sí cuenta para «local» (regla 9). Si se desmantela, las plazas bajan en el mismo paso en que termina el desmantelamiento (obras, regla 10) y `colonos/trabajo` reasigna a quien sobre; zonas no hace nada más.
+- **Si un edificio de trabajo terminado es menor que `m2_por_plaza`:** da 0 plazas y no es inerte por un fallo: sus procesos están *Sin plazas* si todo lo demás cumple. El validador avisa al arrancar de los tipos cuyo tamaño mínimo es menor que su `m2_por_plaza` (Parámetros).
+- **Si faltan varias cosas a la vez** (por ejemplo, se desmantela el único edificio, que es ancla y da las plazas): el estado es el primero que falla en el orden de la regla 7 (*Falta el elemento ancla*); el panel lista todo lo que falta.
 - **Si hay más colonos que plazas:** los sobrantes no trabajan en esa zona; si hay más plazas que colonos libres, hay plazas vacías. Ninguna de las dos cosas es un fallo ni un aviso (principio transversal).
 - **Si una zona tiene un edificio de trabajo pero ninguna subzona ni capacidad que sus procesos pidan:** sus procesos están *Falta el elemento ancla* o *Falta una capacidad*; las plazas existen y trabajo no tiene tarea que darles.
 
 **Local y general**
 - **Si la zona de una pila pasa de general a local** (el jugador coloca un edificio): la pila no cambia su prioridad (contrato). Si la pila se creó primero y era general (normal) y luego se coloca el edificio, la pila local queda en normal, y lo que se produce en la zona nace en ella y **no** se mueve a la pila general si esta también es normal (almacenamiento, Casos límite: misma prioridad). Es una consecuencia del orden en que el jugador construye y la puede arreglar con una condición: bajar la prioridad de la pila. La ficha dice «local» o «general» y su prioridad.
 - **Si una zona tiene solo almacenamientos En retirada:** sigue siendo general hasta que desaparezcan.
-- **Si la única subzona no de almacenamiento se retira:** los almacenamientos pasan a general en el mismo paso, con la prioridad que tuvieran.
+- **Si la única subzona no de almacenamiento se retira:** mientras está En retirada sigue contando para local (y ya no da capacidades); cuando desaparece, los almacenamientos pasan a general en el mismo paso (se calcula al leer), con la prioridad que tuvieran (D6, D10).
 - **Si una zona tiene un edificio pero no pilas:** lo que produce nace como montón en su celda (recursos, regla 9). Es el estado que ve el jugador; no hay aviso.
 
 **Obras y otros sistemas**
@@ -273,7 +282,7 @@ La carpeta o el fichero concreto los fija el ADR del esquema de datos. Todos los
 
 **Rangos y validación.** Límites duros (rechazan el arranque): `m2_por_plaza` ≤ 0; `superficie_minima_m2` < 0. Los rangos seguros son guía de balance (`/balance-check`), como en almacenamiento (decisión del usuario, 2026-11-27, pregunta 9).
 
-**Validación al arrancar** rechaza: un tipo de subzona sin sistema dueño o con un dueño que no existe; con una capacidad que no está en la lista; con `superficie_minima_m2` negativa; un tipo de edificio de trabajo sin `m2_por_plaza` o con uno ≤ 0; un tipo de zona o de subzona duplicado; un proceso que pide una capacidad que ningún tipo otorga (aviso, no error: lo puede dar un mod); una etiqueta de zona sin nombre.
+**Validación al arrancar** rechaza: un tipo de subzona sin sistema dueño o con un dueño que no existe; con una capacidad que no está en la lista; con `superficie_minima_m2` negativa; un tipo de edificio de trabajo sin `m2_por_plaza` o con uno ≤ 0; un tipo de zona o de subzona duplicado; un proceso que pide una capacidad que ningún tipo otorga (aviso, no error: lo puede dar un mod); una etiqueta de zona sin nombre. **Aviso del validador** (no error; decisión del usuario, 2026-11-27, D9): un tipo de edificio de trabajo cuyo tamaño mínimo (de `construccion/edificios`) es menor que su `m2_por_plaza`, porque sus edificios darían 0 plazas.
 
 **Contenido en `data/` (sin rango de balance):** las etiquetas de zona (ID, nombre, color: producción, vivienda, almacenamiento, social, genérica); la lista de capacidades; los tipos de subzona (para el MVP, solo `pila_exterior`, que declara almacenamiento) con su dueño, restricciones y capacidades.
 
@@ -332,5 +341,19 @@ Todas resueltas por el usuario el 2026-11-27 (la recomendación); ninguna cambia
 7. **Resuelta (usuario, 2026-11-27): qué cuenta como «algo que no sea almacenamiento»** (regla 9). Todo lo colocado: un edificio desde que se coloca (aunque esté en obra) y una subzona de otro tipo desde que se delimita.
 8. **Resuelta (usuario, 2026-11-27): «ver qué falta» y sugerencias** (regla 7). El panel dice qué le falta a cada proceso presente (estado), sin sugerencias proactivas ni avisos.
 9. **Resuelta (usuario, 2026-11-27): superficie mínima de `pila_exterior`** (Parámetros). 4 m², sin lado mínimo.
+
+Tras la primera revisión (`revisiones.md`), el usuario resolvió el 2026-11-27 (la recomendación) las decisiones D1 a D12; ya están aplicadas en las reglas, F1, F2, casos límite y parámetros:
+10. **Resuelta (usuario, 2026-11-27): D1** estado de un proceso, orden fijo (regla 7).
+11. **Resuelta: D2** el ancla cuenta terminada y por tipo (regla 7, F2).
+12. **Resuelta: D3** edificio sobre subzona, se rechaza nombrándola (reglas 3 y 6).
+13. **Resuelta: D4** contigüidad de 4 vecinos (regla 1; propuesta a almacenamiento, aprobada).
+14. **Resuelta: D5** superficie interior = planta a ras de suelo en celdas enteras (regla 6, F1).
+15. **Resuelta: D6** subzona En retirada: sin capacidades desde que empieza; cuenta para local/general hasta desaparecer (reglas 7 y 9).
+16. **Resuelta: D7** reducir a 0 celdas se rechaza (regla 4).
+17. **Resuelta: D8** superficie mínima solo al delimitar (regla 3).
+18. **Resuelta: D9** aviso del validador si el edificio mínimo es menor que `m2_por_plaza` (Parámetros).
+19. **Resuelta: D10** local/general y plazas se calculan al leer, sin guardar (reglas 9 y 11).
+20. **Resuelta: D11** criterios de `pruebas.md` reescritos y casos nuevos de F2.
+21. **Resuelta: D12** «plaza de trabajo»; `colonos/trabajo` unifica con los puestos de obras (regla 8).
 
 Contra almacenamiento (aprobada) no hay preguntas: **se confirma** su contrato tal cual, y almacenamiento ya lo da por confirmado.

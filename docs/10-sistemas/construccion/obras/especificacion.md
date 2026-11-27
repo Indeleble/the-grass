@@ -135,16 +135,16 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 
 | Estado | Pasa a | Cuándo |
 |---|---|---|
-| Pendiente | En ejecución | Es ejecutable (regla 2) y `colonos/trabajo` le asigna un colono: obras lo marca al primer colono en el sitio |
+| Pendiente | En ejecución | Es ejecutable (regla 2) y llega **el primer colono al sitio** (a sus celdas de trabajo; decisión del usuario, 2026-11-27). Con colonos asignados pero aún en camino, sigue Pendiente |
 | Pendiente | Esperando tierra / material | Lo decide el dueño (terraformación): le falta su reserva. Obras no lo cambia |
 | Pendiente o En ejecución | Bajo agua | Alguna celda de trabajo supera el umbral de entrada (regla 7) |
 | Bajo agua | Pendiente | Todas las celdas de trabajo bajan del umbral de salida. El avance se conserva |
-| En ejecución | Pendiente | Se queda sin colonos asignados (de noche, un colono que enferma o muere, trabajo los reasigna a otro puesto o el tramo deja de ser el primero en el orden). Conserva el avance |
+| En ejecución | Pendiente | Se queda sin ningún colono en el sitio (de noche, un colono que enferma o muere, trabajo los reasigna a otro puesto o el tramo deja de ser el primero en el orden). Conserva el avance |
 | En ejecución | Terminado | El avance alcanza todas sus horas (F2): el efecto se aplica en la fase 1 del paso siguiente (regla 8) |
 | Cualquiera menos Terminado | Cancelado | El dueño cancela su encargo (regla 8) |
 | Cualquiera menos Terminado y Cancelado | (en pausa) | Su encargo está Bloqueado: el tramo se queda en su estado, sin colonos, con avance y material conservados (regla 8); sigue entrando y saliendo de Bajo agua. Al desbloquearse sigue en el estado en que esté |
 
-«En pausa» no es un estado del tramo: es lo que se ve de un tramo cuyo encargo está Bloqueado, que se queda en el estado en que estaba (`mundo/terraformacion`, «Tramos de un encargo Bloqueado»); el estado Bloqueado es del encargo, de su dueño. «Sin colonos» no es un estado: es la ficha del tramo Pendiente que no tiene ninguna plaza ocupada, y se ve (requisitos visuales).
+«En pausa» no es un estado del tramo: es lo que se ve de un tramo cuyo encargo está Bloqueado, que se queda en el estado en que estaba (`mundo/terraformacion`, «Tramos de un encargo Bloqueado»); el estado Bloqueado es del encargo, de su dueño. «Sin colonos» no es un estado del tramo: es una **marca del encargo** que se pone solo cuando **ningún tramo ejecutable** del encargo tiene colonos (ninguna plaza ocupada); los tramos que esperan turno no llevan marca, y la ficha da el detalle por tramo (decisión del usuario, 2026-11-27; requisitos visuales).
 
 **Encargo** (el de cada dueño; obras solo lee y decide «Empezado»): Confirmado sin empezar → Empezado cuando se cumple la regla 8; los demás pasos son del dueño.
 
@@ -223,8 +223,8 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 
 ## Casos límite
 
-1. **Ningún colono disponible:** nada avanza; no es un error. La ficha dice que no hay colonos asignados y la marca «sin colonos» se ve mientras la obra existe. Los colonos sueltos son de trabajo.
-2. **Más plazas que colonos:** se llenan por el orden de la regla 2; los tramos siguientes quedan Pendientes sin colonos.
+1. **Ningún colono disponible:** nada avanza; no es un error. La ficha dice que no hay colonos asignados y la marca «sin colonos» del encargo se ve mientras la obra existe. Los colonos sueltos son de trabajo.
+2. **Más plazas que colonos:** se llenan por el orden de la regla 2; los tramos siguientes quedan Pendientes sin colonos y **sin marca**, porque el encargo ya tiene colonos en algún tramo ejecutable; la ficha dice cuáles esperan turno.
 3. **De noche y fuera del horario de trabajo:** los colonos no están en el sitio (el horario es de `colonos/necesidades` y `colonos/trabajo`; las franjas de `partida/tiempo`, regla 6, no las lee la simulación), así que no suman horas. El tramo sigue En ejecución o vuelve a Pendiente, según el cuadro de estados, sin perder avance, y no se avisa de nada.
 4. **Un colono enferma, muere o es reasignado a mitad de un tramo:** sale del tramo; su avance se conserva y el tramo sigue con los demás.
 5. **Un tramo queda Bajo agua con colonos dentro:** se liberan al paso siguiente, el avance se conserva y el tramo vuelve a Pendiente cuando el agua baja de `profundidad_visible_min_m` (regla 7). Si el agua vuelve a subir, vuelve a esperar. Con la histéresis no parpadea.
@@ -295,7 +295,7 @@ Parámetros que obras **lee** y no define: `tamano_tramo_m`, `horas_*`, `profund
 
 - **Marcas de obra, no del mundo** (criterio del usuario, 2026-11-25; principio transversal): las marcas de trabajo solo se ven mientras la obra existe sin terminar (confirmada sin empezar, empezada, en pausa por Bloqueado o cerrando) o mientras hay una herramienta de trazado abierta. Terminada o cancelada la obra, no queda ninguna: solo el terreno, el camino o el almacenamiento tal como los dejó el trabajo. No hay marca persistente de «aquí se excavó».
 - **Marcas que dibuja obras** (de estado, no críticas; (P) para el art-director):
-  - **Sin colonos:** sobre un tramo ejecutable sin ninguna plaza ocupada;
+  - **Sin colonos:** **por encargo** (decisión del usuario, 2026-11-27), solo cuando ningún tramo ejecutable del encargo tiene una plaza ocupada; se pone sobre el encargo, no sobre cada tramo, y los tramos que esperan turno no llevan marca (el detalle por tramo está en la ficha);
   - **En ejecución:** un tramo con colonos, con su avance como fracción (relleno de una barra o de un contorno), no como tiempo restante: no hay ninguna estimación de cuándo terminará (principio transversal: se avisa del estado, no de la predicción).
   Las marcas de esperando tierra o material, Bajo agua, Cerrando y Bloqueado son de terraformación y caminos (`mundo/terraformacion`, regla 15; `logistica/caminos`, regla 6).
 - **Aspecto de las marcas** (`interfaz/ciclo-de-luz`, reglas 9 y 10; decisión del usuario, 2026-11-26): sin sombreado, de modo que la luz, el tono, la niebla ni la hora cambian su aspecto; se ven de noche; **el agua, la lluvia y las nubes de clima no las tapan nunca**; el terreno, la vegetación y los edificios sí pueden taparlas, porque no son críticas. Obras no tiene ningún estado crítico en el MVP.
@@ -348,8 +348,11 @@ Todas resueltas por el usuario el 2026-11-27 (la recomendación).
 9. **Resuelta (usuario, 2026-11-27): lista de obras en curso** (interfaz). Una consulta simple de los encargos activos con su estado; la define el ux-designer.
 10. **Resuelta (usuario, 2026-11-27): material llegado visible como montón de obra en el sitio** (requisitos visuales). Sí; lo concreta el art-director.
 11. **Resuelta (usuario, 2026-11-27): tramo terminado cuyo efecto se rechaza** (caso límite 8). El dueño decide; obras no reintenta; el rechazo vuelve a validar el encargo, que pasa a Bloqueado si ya no es construible.
+12. **Resuelta (usuario, 2026-11-27): marca «sin colonos»** (revisiones, OB1). Por encargo, solo cuando ningún tramo ejecutable tiene colonos; la ficha da el detalle.
+13. **Resuelta (usuario, 2026-11-27): cuándo un tramo pasa a En ejecución** (revisiones, OB2). Al llegar el primer colono al sitio; terraformación lo ajustará (propuesta abajo).
 
 **Propuestas para otros documentos** (las aplica la sesión principal; en los aprobados, en modo admin; no cambian su sentido). Ya aplicadas en `main`: la regla 11 de `logistica/caminos` (respuesta 6), los enlaces de terraformación, caminos y almacenamiento a esta especificación y la fila 13 del mapa. Quedan:
 - `produccion/recursos-y-materiales` (aprobada), Dependencias: `construccion/obras` dice «Sin especificación»; pasa a su enlace (borrador).
 - `interfaz/herramientas-de-trazado` (aprobada), Referencias cruzadas: «construccion/obras (sin especificación)» pasa a su enlace (borrador).
-- `produccion/zonas` (borrador), Interacción con otros sistemas: «construccion/obras (sin especificación)» pasa a su enlace.
+- `mundo/terraformacion` (aprobada), Estados, fila Pendiente → En ejecución: dice «obras le asigna colonos»; pasa a «llega el primer colono al sitio» (decisión OB2, 2026-11-27).
+- `produccion/zonas`: ya aplicada en la pasada de 2026-11-27.
