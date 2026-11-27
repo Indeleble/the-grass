@@ -51,7 +51,7 @@ Lo que nunca debe sentir: que un recurso aparece en una pila sin que nadie lo tr
 ### Reglas
 
 1. **Qué es un almacenamiento.**
-   - Un almacenamiento es un conjunto de celdas del terreno, contiguas, con un **tipo** de almacenamiento, que pertenece a una zona (contrato provisional con `produccion/zonas`, más abajo). Es un sitio de recursos en el sentido de `produccion/recursos-y-materiales` (regla 4): lo que guarda forma lotes, cuenta en las existencias de la colonia y se divide en libre, reservado y comprometido (sus reglas 7 y 8).
+   - Un almacenamiento es un conjunto de celdas del terreno con un **tipo** de almacenamiento, que pertenece a una zona (contrato provisional con `produccion/zonas`, más abajo). **Contigüidad** (decisión del usuario, 2026-11-27; pregunta 10): las celdas deben ser contiguas solo al delimitar o ampliar. Después, reducir o el vaciado de una obra pueden dejarlo en trozos sin conexión: sigue siendo un solo almacenamiento, con los mismos límites y prioridad, y lo que guarda sigue contando entero. Es un sitio de recursos en el sentido de `produccion/recursos-y-materiales` (regla 4): lo que guarda forma lotes, cuenta en las existencias de la colonia y se divide en libre, reservado y comprometido (sus reglas 7 y 8).
    - No es el **acopio** de `mundo/terraformacion`, que solo guarda materiales de obra (tierra, piedra y la madera de obras canceladas: su regla 5), lo crea terraformación y tiene sus propias reglas. Los dos son almacenamientos de recursos, pero ninguno sustituye al otro: un acopio nunca recibe madera, leña ni residuo vegetal de plantas o montones, y una pila exterior nunca recibe tierra (regla 3).
    - Un almacenamiento es un almacén, no terreno: no cambia el agua (no desplaza lámina, no frena el flujo, no cambia la infiltración), y el agua no lo cambia ni lo mueve en el MVP, como un acopio o un montón (`produccion/recursos-y-materiales`, regla 9; terraformación, regla 5).
 2. **Tipos de almacenamiento** (en `data/`).
@@ -83,7 +83,7 @@ Lo que nunca debe sentir: que un recurso aparece en una pila sin que nadie lo tr
    - La capacidad es compartida: todos los recursos de un almacenamiento ocupan el mismo volumen aparente (F2). En la pila se ven separados por recurso (Requisitos visuales).
    - Lo reservado y lo comprometido ocupan sitio igual que lo libre, como en el acopio (terraformación, regla 5).
 8. **Dónde se pone y preparación.**
-   - El jugador delimita un almacenamiento con la herramienta de zonas (contrato provisional con `produccion/zonas` y la extensión de `interfaz/herramientas-de-trazado`). No se puede delimitar (P) sobre: un edificio; un camino o una pasarela, ni bajo su tablero; un acopio; otro almacenamiento; la huella de un encargo sin terminar. Sí sobre montones sueltos (abajo) y sobre celdas con agua: el juego valida la física, no el estado del agua (principio transversal); el agua solo hará que esté con agua (regla 11).
+   - El jugador delimita un almacenamiento con la herramienta de zonas (contrato provisional con `produccion/zonas` y la extensión de `interfaz/herramientas-de-trazado`). No se puede delimitar (P) sobre: un edificio; una pasarela, ni bajo su tablero; un acopio; otro almacenamiento; la huella de un encargo sin terminar. **Sí sobre un camino** (decisión del usuario, 2026-11-27; pregunta 8): una pila sobre un camino es posible, como un acopio o un montón, y `logistica/caminos` no cambia (su caso límite «se deja una pila sobre un camino» ya la da por posible). Sí sobre montones sueltos (abajo) y sobre celdas con agua: el juego valida la física, no el estado del agua (principio transversal); el agua solo hará que esté con agua (regla 11).
    - **Preparación** (decisión del usuario, 2026-11-27; pregunta 6). Delimitar un almacenamiento encarga una pequeña obra de preparación (`construccion/obras`) de `horas_preparar_almacenamiento_por_m2` por metro cuadrado, sin material en el MVP: despejar y allanar a mano el suelo de la pila. Mientras dura, el almacenamiento está En preparación y no recibe nada. Así guardar tiene un coste (pilar 3), como el acopio (terraformación, regla 5, `horas_preparar_acopio`).
    - **Sobre montones sueltos.** Al terminar la preparación, el almacenamiento absorbe de cada montón de sus celdas lo que admite y le cabe (F3), por orden de identificador de celda y, dentro de cada montón, por identificador de recurso. El resto se traslada como un montón de la huella de una obra (terraformación, regla 13), con el destino de la regla 13 de aquí, porque no hay montón en una celda de almacenamiento (abajo). Es lo que hace un acopio sobre un montón (terraformación, regla 5).
    - **No hay montón en una celda de almacenamiento** (P). Lo que se produce en una de sus celdas y no entra en él nace en la celda libre más cercana (`produccion/recursos-y-materiales`, regla 9). Para eso la celda libre tiene que excluir también las celdas de almacenamiento: propuesta a recursos (aprobada).
@@ -108,6 +108,7 @@ Lo que nunca debe sentir: que un recurso aparece en una pila sin que nadie lo tr
       - es **no disponible** en el sentido de `produccion/recursos-y-materiales` (regla 7): lo que guarda sigue contando, pero no se hacen reservas nuevas sobre él; las hechas se mantienen y su transporte espera (sus Casos límite);
       - el sitio apartado se mantiene; si la carga espera o se va a otro sitio lo decide `logistica/transporte`.
       Es una consecuencia de la simulación del agua, no un bloqueo ni una validación (principio transversal).
+    - **Preparación con agua** (decisión del usuario, 2026-11-27; pregunta 11). Un almacenamiento En preparación al que llega el agua pasa a Con agua y su preparación se **pausa** mientras dure, como un acopio (terraformación, regla 5); el «estado de antes» al salir es En preparación y las horas ya hechas se conservan. Lo mismo vale para las celdas añadidas por una ampliación: su preparación se pausa mientras el almacenamiento está Con agua.
     - **Condiciones de guarda** (`produccion/recursos-y-materiales`, regla 11). Cada tipo declara una condición de guarda de una lista cerrada en `data/`; en el MVP solo existe «al aire libre». La vida útil de un recurso con deterioro podrá depender de la condición de guarda del sitio donde está: cómo, lo dirá la especificación que defina el primer recurso con deterioro, con esta lista. En el MVP ningún recurso se deteriora.
 12. **Cambiar, ampliar, reducir y retirar.**
     - El jugador puede, en cualquier momento y con comandos: cambiar límites y prioridad; ampliar el almacenamiento (las celdas nuevas se preparan como en la regla 8 y suman capacidad al terminar); reducirlo; o retirarlo entero.
@@ -141,6 +142,7 @@ Estados de un almacenamiento:
 |---|---|---|---|---|
 | En preparación | No (hueco 0) | — (vacío) | Activo | Termina su obra de preparación (absorbe los montones de sus celdas: regla 8) |
 | | | | Deja de existir | Se cancela la preparación |
+| | | | Con agua | Criterio de lámina de entrada (regla 11); la preparación se pausa y sale al «estado de antes», En preparación |
 | Activo | Sí, según F3 | Sí | Con agua | Criterio de lámina de entrada (regla 11) |
 | | | | En retirada | El jugador lo retira (regla 12) |
 | | | | Activo con celdas en retirada | El jugador lo reduce y lo que guarda no cabe en lo que queda |
@@ -275,6 +277,7 @@ Se define como:
 **Agua**
 - **Si un almacenamiento pasa a con agua con reservas hechas:** se mantienen y su transporte espera; no se hacen reservas nuevas (`produccion/recursos-y-materiales`, Casos límite; regla 11).
 - **Si un almacenamiento queda bajo agua para siempre** (un embalse que el jugador inunda): lo que guarda sigue ahí, cuenta y no se puede usar. Es una consecuencia aceptada, como un acopio o un montón con agua (recursos, Casos límite). El jugador puede retirarlo, pero no sale nada hasta que se vaya el agua.
+- **Si llega el agua a un almacenamiento En preparación:** pasa a Con agua y la preparación se pausa; al irse el agua sigue con las horas hechas (regla 11, decidido).
 - **Si la lámina oscila alrededor del umbral:** la histéresis del criterio evita que el estado parpadee (regla 11).
 
 **Delimitar, reducir y retirar**
@@ -283,6 +286,7 @@ Se define como:
 - **Si se retira un almacenamiento lleno y ningún otro tiene hueco:** se queda En retirada, con todo lo que guarda reservable, hasta que haya hueco en otro sitio, se consuma o el jugador anule la retirada. Nunca pasa a montón por decisión del jugador.
 - **Si se retira un almacenamiento con reservas o compromisos:** se mantienen; su consumidor o su grupo los toman desde ahí. El almacenamiento no deja de existir mientras quede algo.
 - **Si se reduce un almacenamiento hasta quitarle todas sus celdas:** es una retirada.
+- **Si reducir o el vaciado de una obra parten el almacenamiento en trozos:** sigue siendo uno solo (regla 1, decidido); la contigüidad no se vuelve a exigir. Ampliar sí exige que las celdas nuevas sean contiguas a alguna celda del almacenamiento.
 
 **Obras y otros sistemas**
 - **Si una obra pisa un almacenamiento:** ver regla 14 (decidido).
@@ -348,7 +352,9 @@ Los factores de apilado son estimaciones sin fuente de esta redacción, por órd
 
 Con los valores propuestos, una pila de 100 m² cuesta 5 horas de preparación, del orden de un acopio (8 h), y guarda 150 m³ aparentes: 100 m³ de madera, 75 de leña o 37,5 de residuo vegetal. En los extremos: con `altura_pila_m` 0,5 y leña a 3,0, los mismos 100 m² guardan 16,7 m³ de leña; con 3,0 y 1,4, 214 m³.
 
-La validación al arrancar rechaza: un tipo con `altura_pila_m` fuera de su rango; un recurso admisible que no existe en el catálogo; un recurso admisible en algún tipo sin `volumen_apilado_m3_por_unidad`; un `volumen_apilado_m3_por_unidad` < 1 en un recurso en m³, o ≤ 0 en uno en otra unidad; una condición de guarda que no está en la lista; un límite por defecto negativo o de un recurso no admisible; una prioridad por defecto que no está en la lista.
+**Rangos seguros y validación** (decisión del usuario, 2026-11-27; pregunta 9). Los «rangos seguros» de la tabla son guía de balance, no una condición de arranque: la validación rechaza solo los **límites duros** (`altura_pila_m` fuera de 0,5–3,0; `volumen_apilado_m3_por_unidad` < 1 en un recurso en m³, o ≤ 0 en otra unidad; `horas_preparar_almacenamiento_por_m2` < 0). Un valor dentro de los límites duros pero fuera del rango seguro (por ejemplo, v_ap = 1,0 para la leña) se acepta; `/balance-check` lo señala.
+
+La validación al arrancar rechaza: un tipo con `altura_pila_m` fuera de su rango (límite duro 0,5–3,0); un recurso admisible que no existe en el catálogo; un recurso admisible en algún tipo sin `volumen_apilado_m3_por_unidad`; un `volumen_apilado_m3_por_unidad` < 1 en un recurso en m³, o ≤ 0 en uno en otra unidad; una condición de guarda que no está en la lista; un límite por defecto negativo o de un recurso no admisible; una prioridad por defecto que no está en la lista.
 
 **Contenido en `data/` (sin rango de balance):** el tipo `pila_exterior` (ID, nombre, recursos admisibles, condición de guarda «al aire libre»); la lista de condiciones de guarda (en el MVP, «al aire libre»); la lista ordenada de prioridades (baja, normal, alta); los límites por defecto por tipo y recurso (madera y leña sin límite, residuo vegetal 0, decisión del usuario 2026-11-27); la prioridad por defecto por ámbito (local baja, general normal, decisión del usuario 2026-11-27).
 
@@ -393,7 +399,7 @@ La validación al arrancar rechaza: un tipo con `altura_pila_m` fuera de su rang
 - **Mods y guardado.** Un tipo añadido por un mod que desaparece de un guardado; IDs estables de los almacenamientos en el guardado.
 
 ## Preguntas abiertas
-Las siete preguntas están **resueltas por el usuario el 2026-11-27**, con la opción recomendada en todas. Se conservan numeradas porque otros documentos las citan. Lo que sigue pendiente es la propagación a los documentos de otros sistemas (abajo) y lo que depende de especificaciones que no existen (zonas, transporte, obras).
+Las once preguntas (las siete de la redacción y las cuatro de la primera revisión) están **resueltas por el usuario el 2026-11-27**, con la opción recomendada en todas. Se conservan numeradas porque otros documentos las citan. Lo que sigue pendiente es la propagación a los documentos de otros sistemas (abajo) y lo que depende de especificaciones que no existen (zonas, transporte, obras).
 
 1. **Resuelta (usuario, 2026-11-27): residuo vegetal por defecto** (regla 5). Límite por defecto 0 en `pila_exterior`: el residuo se queda en montones hasta que el jugador le dé un sitio. Descartadas: admitido sin límite; admitido con un límite por defecto.
 2. **Resuelta (usuario, 2026-11-27): ¿un almacenamiento corta el paso?** (regla 8). No, como un montón suelto: los pasillos están en el factor de apilado y no se toca `logistica/caminos`. Descartada: cortar el paso mientras guarde algo.
@@ -403,10 +409,18 @@ Las siete preguntas están **resueltas por el usuario el 2026-11-27**, con la op
 6. **Resuelta (usuario, 2026-11-27): preparar un almacenamiento** (regla 8). Una obra de `horas_preparar_almacenamiento_por_m2` por m², sin material. Descartada: gratis e inmediato.
 7. **Resuelta (usuario, 2026-11-27): tierra y piedra sueltas en el MVP** (regla 3). La pila exterior no las admite; un montón de tierra o de piedra lo lleva transporte al acopio con sitio más cercano. Descartada: admitir piedra en la pila. **Provisional**: que transporte y terraformación lo recojan como regla propia es una propuesta a esas especificaciones.
 
+Decisiones tomadas tras la primera `/design-review` (2026-11-27), con la opción recomendada en las cuatro:
+
+8. **Resuelta (usuario, 2026-11-27, tras la primera revisión): pila sobre un camino** (regla 8). Permitida, como un acopio o un montón; se quita «un camino» de la regla 8 y de CA-21, y `logistica/caminos` no cambia. Descartada: mantener la prohibición y corregir caminos.
+9. **Resuelta (usuario, 2026-11-27, tras la primera revisión): rangos seguros y validación** (Parámetros). Los rangos seguros son guía de balance; la validación rechaza solo los límites duros (altura 0,5–3,0, v_ap ≥ 1, horas ≥ 0). CA-01 y CA-31 se ajustan. Descartada: validar también los rangos seguros.
+10. **Resuelta (usuario, 2026-11-27, tras la primera revisión): contigüidad** (regla 1). Solo se exige al delimitar o ampliar; después puede quedar en trozos que siguen siendo un solo almacenamiento. Descartadas: prohibir reducir o pisar si lo parte; que cada trozo sea un almacenamiento nuevo.
+11. **Resuelta (usuario, 2026-11-27, tras la primera revisión): preparación con agua** (regla 11). La preparación se pausa mientras el almacenamiento está Con agua. Descartada: que siga.
+
 **Propagaciones que esta especificación necesita en documentos de otros sistemas.** Las de recursos, terraformación y caminos **ya están aplicadas** (comprobado en la primera revisión, 2026-11-27); queda lo de transporte y lo anotado en `revisiones.md`. Se conserva la lista como registro:
 - `produccion/recursos-y-materiales` (aprobada): la celda libre más cercana excluye las celdas de almacenamiento (regla 8 de aquí); el destino de las plantas retiradas es el de la regla 13 de aquí; el factor de apilado y la prioridad o filtro (límite 0) son de este subsistema.
 - `mundo/terraformacion` (aprobada): la obra que pisa un almacenamiento lo vacía con un tramo de vaciado (regla 14); el destino de lo que dejan sus plantas y los montones de la huella (regla 13); el montón suelto de tierra o piedra va a un acopio.
-- `logistica/caminos` (aprobada): la obra de camino que pisa un almacenamiento (regla 14). El paso no cambia.
+- `logistica/caminos` (aprobada): la obra de camino que pisa un almacenamiento (regla 14). El paso no cambia. Tampoco cambia por la decisión 8: una pila sobre un camino ya la da por posible.
+- `produccion/recursos-y-materiales` (aprobada), propuestas de la primera revisión, **para la principal**: regla 8 («En el MVP solo lo hace el acopio que pisa una obra») debe incluir el almacenamiento pisado (regla 14 de aquí); regla 9 («No hay montón en una celda con acopio») debe incluir las celdas de almacenamiento; el párrafo de plantas retiradas aún dice «Propuesta a terraformación», ya aplicada.
 - `logistica/transporte` (sin especificación): la frontera propuesta de este documento y el traslado de tierra y piedra sueltas al acopio.
 
 Decisiones del usuario que esta especificación aplica y no reabre (2026-11-26): almacenamiento guarda en el MVP madera, leña y residuo vegetal, para que la leña llegue al calor mínimo; prioridad o filtro por recurso para que el residuo no desplace a la leña; el factor de apilado de la leña y la madera es de este subsistema; el destino de un deterioro en tránsito es de `logistica/transporte`; el acopio solo guarda materiales de obra; lo que terraformación manda en tránsito a un almacenamiento llega a un almacenamiento de este subsistema; un montón suelto no se reserva.
