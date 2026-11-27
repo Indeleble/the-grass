@@ -73,3 +73,21 @@ Resumen: el usuario eligió la opción recomendada en las 13 preguntas. Todas pa
 - **Provisional:** montón pasivo y unidades de los recursos de enmienda que aún no existen (procesos-y-subproductos); contrato con vegetación hasta que vegetación se apruebe.
 - **Aviso de calibración (no es decisión nueva):** con la hojarasca y las biomasas propuestas por vegetación, el aporte sale muy por debajo del objetivo de la pregunta 11 (erial a fértil en unos 10 años). Se calibra con el soak; ver Preguntas nuevas del informe.
 - Propagaciones para la principal: las listadas arriba, ya sin condicional (hidrología: `humedad_campo_pct` por sustrato; recursos: dos atributos y etiqueta `enmienda` a `ceniza`; terraformación regla 6; clima: sin lectura; tiempo: orden de la fase 3 con cultivos).
+
+## Primera /design-review (lean) — 2026-11-27 (sesión en paralelo «suelo-rev1»)
+Veredicto: **APPROVED** (el `estado:` no cambia; lo decide el usuario). Revisión ligera por decisión del usuario: sin especialistas, lectura directa del revisor contra las especificaciones aprobadas.
+
+**Comprobado y correcto:**
+- Fórmulas con los valores de los ejemplos: F2 (20 y 50), F3 (subida 0,00125, pérdida 0,0006, neto +0,00065; +0,0040 por día de juego; 0,24 por año; sin cobertura 0,0008; conversión del aporte 0,0024038), F4 (frac 0,5; MO' 1,275; salud 31,875; tope de 5 unidades), F5 (8,05 y 7,87), F1 (1,6 y 7,7) y las medias de CA-08a e CA-10i. La calibración de F4 (10–20, 20–30, 12–15, 4–6 y 5 puntos de salud) sale con 0,04 de MO por punto.
+- Encaje con las aprobadas: propiedades hidráulicas idénticas a la tabla de hidrología (CA-10a); `H_campo` ponderado por sustrato; `espesor_capa_m` y regla 6 de terraformación; atributos `mo_pct` y `ph` y etiqueta `enmienda` en recursos; clima sin lectura de suelo; orden de la fase 3 en tiempo; contrato S1–S6 idéntico en vegetación (kg por celda y día natural, fertilidad = salud).
+- `pruebas.md` cubre las reglas 1 a 15, F1 a F5 y los casos límite con criterios comprobables.
+
+**Correcciones aplicadas (una sola lectura):**
+1. F3, «Equilibrio de referencia»: con cob = 1 el equilibrio no es ≈ 7 %, sino ≈ 5,3 % con el aporte del ejemplo (0,0015); el de cob = 0,5 es 4,1 %. Se añaden los supuestos y la cuenta. (Con ningún aporte único salían a la vez 4 y 7.)
+2. CA-04g: se fija el aporte (0,0015) y el resultado ≈ 5,3 %; el segundo sitio, con aporte 0.
+3. F3, variable `días_naturales`: el rango 1,01–9,13 no cubría el primer día parcial de `partida/tiempo` (hasta 0,59); pasa a 0,59–9,13.
+4. CA-11b: indica que el compost es provisional (procesos; en el MVP solo hay ceniza), que el aporte es el del soak, y cita la pregunta 11 como decidida (decía «abierta»).
+
+**Hallazgos que exigen elegir (en el informe de la sesión):** `dosis_ref` de la ceniza sin fijar (único recurso de enmienda del MVP); reparto del aporte de F3 cuando la capa activa tiene suelo solo en parte; rango de `aporte` incoherente con el de `aporte_kg_dia`.
+
+**Observaciones menores, sin acción:** CA-04a y CA-07c usan `factor_calendario` 1, fuera del rango real (1,01–9,13); vale como test unitario. Los valores de especie, factores de apilado y parámetros de suelo son provisionales y marcados como tales: no bloquean (calibración por soak).
