@@ -108,3 +108,15 @@ Propagaciones para la principal (no tocadas): ninguna a documentos aprobados. Ve
 Sesión: principal, modo admin · Estado de la especificación: borrador (sin cambio).
 - **17 (ritmo de recuperación), opción (a):** se mantiene el aporte realista. El objetivo de pasar de erial a fértil en unos 10 años solo vale con enmiendas; con vegetación sola tarda décadas (≈ 1,55 % de MO a los 40 años). Consecuencia: en el MVP la única enmienda es la ceniza, así que el suelo mejora despacio hasta que lleguen el compost y los procesos. Cerrada como «Resuelta (usuario, 2026-11-27)»; ajustados la cita de F3 y las notas de pruebas.md (CA-11d). CA-11a y CA-11b no cambian.
 - Preguntas abiertas de suelo: 0.
+
+## Segunda /design-review (lean, comprobación ligera) — 2026-11-27 (sesión en paralelo «suelo-rev2»)
+Veredicto: **APPROVED** (el `estado:` no cambia; lo decide el usuario). Comprobación ligera por decisión del usuario: sin especialistas, lectura directa contra la revisión anterior, la especificación de vegetación y las aprobadas. Sin hallazgos nuevos ni bloqueos.
+
+**Comprobado y correcto:**
+- Las tres decisiones de la primera revisión (preguntas 14, 18 y 19) y las trasladadas desde vegetación (15 y 16) están aplicadas en las reglas 7 y 15, F3, F4, Parámetros y `pruebas.md` (CA-04i, CA-04n, CA-06g, CA-11d). La pregunta 17 (opción a) está recogida en F3, en las preguntas y en CA-11a, CA-11b, CA-11d y la cabecera de `pruebas.md`. Preguntas abiertas: 0.
+- Cifras recalculadas a mano, todas cuadran: conversión del aporte (0,0015 %; 0,0024038 %; 0,0048 % con `e_suelo` 0,5), ejemplo de F3 (+0,001175; pérdida desnuda 0,0001, 0,036 al año), equilibrios (3,1 % con cob 1 y 2,3 % con cob 0,5, salud 78 y 57), constante de tiempo ≈ 100 años, 1,55 % a los 40 años (salud ≈ 39) y 0,45 % del sitio desnudo, F4 (1,275; 1,0917; pH 7,65), F2 (20 y 50), calibración de fichas (compost 15, humus 25, estiércol 13,75, ceniza 5 puntos de salud), derivación de los rangos de `aporte_paso` (−0,01–0,05 %) desde −2–10 kg en 16 m², y la salud inicial por sustrato (2,5 / 7,5 / 20 / 25) que cita vegetación.
+- Coherencia con vegetación: S1 a S6 idénticos en ambos lados (kg por celda y paso, el total; sin multiplicar por días; fertilidad = salud; fijadoras por `factor_aporte_fijadora`; orden de la fase 3; CA-11d ↔ CA-60 conjunto). Con las aprobadas (hidrología, terraformación, generación, recursos, clima, tiempo): sin contradicción nueva.
+
+**Para la principal (propuesta; no es de suelo):** en `ecologia/vegetacion/especificacion.md`, la decisión 6b (línea 699) todavía dice «kg por celda y día natural»; la sustituye la 25 (kg por celda y paso, el total). Conviene añadir en esa línea «sustituida por la 25». No afecta a la lógica ni a las fórmulas.
+
+**Observaciones menores, sin acción:** el rango de `aporte_kg_paso` admite negativos (cultivos y ganado) aunque vegetación solo publica ≥ 0; es coherente, porque lo negativo llegará de cultivos. Los valores provisionales (fichas de enmienda, `dosis_ref` de la ceniza, densidad, `k_*`) se calibran con el soak y no bloquean.
