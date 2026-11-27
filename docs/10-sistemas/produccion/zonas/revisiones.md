@@ -11,6 +11,15 @@ relacionados: [./especificacion.md, ./pruebas.md]
 ## Aprobación (2026-11-27)
 Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la segunda revisión ligera (APPROVED). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sin `[PREGUNTA]` abiertas. Sesión auxiliar de la principal, en modo admin.
 
+## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
+El usuario aprobó `propuesta-modelo-de-trabajo.md` (sección «Decisiones del usuario»). Aplicado a `especificacion.md` y `pruebas.md` por la sesión auxiliar de la principal (modo admin); ambas siguen `estado: aprobado`. Cambios:
+- **Resumen, Origen, Visión general, Fantasía:** tres clases de zona (urbana, de explotación, Bosque de difuntos); asignación automática y manual opcional.
+- **Reglas:** 1 (una celda, una zona urbana y una de explotación); 2 (tipo y dominio con efecto); 3 (áreas de recolección y extracción pasan a zonas de explotación); 6 (edificios en zona urbana); 7 (*Sin aforo*, procesos de explotación sin ancla); 8 (aforo, puestos de proceso, genéricos, mínimo 1 genérico, ocio sin desasignar); 9 (explotación no cuenta para local); 10 (zona urbana del trabajador); 11 y 12 (comandos, guardado, panel); 13 (asignación automática y manual); **nuevas** 14 (zonas de explotación, sin solape), 15 (asignación a mano a edificios de trabajadores; «crear zona»), 16 (campamento), 17 (Bosque de difuntos).
+- **Fórmulas:** F1 (aforo), F2 (+ `operativo_explotacion`); nuevas F3 (genéricos), F4 (capacidad de explotación), F5 (reparto, contrato con trabajo), F6 (aforo del campamento).
+- **Parámetros, interfaz, dependencias, casos límite, economía y arquitectura** adaptados.
+- **Pruebas:** reescritos CA-01, 03, 05, 07, 13–17, 26, 27, 29, 30, 33–35, 37–40, 47, 48; nuevos CA-49 a CA-72 y CI-08 a CI-12.
+- **Por confirmar** (propuestas, no cubiertas por las decisiones): P-A (genéricos por edificio), P-B (campamento sin edificio), P-C (solape del Bosque de difuntos). Ver especificación, «Por confirmar».
+
 ## Revisión — 2026-11-27 — Verdict: NEEDS REVISION
 Modo: lean (primera revisión, ligera por encargo) · Tamaño: M · Especialistas: systems-designer, qa-tester; síntesis: revisión (sesión `zonas-rev1`)
 Bloqueos: 4 · Recomendaciones: 8 · Veredicto anterior resuelto: primera
