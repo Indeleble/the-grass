@@ -189,3 +189,8 @@ Huellas (git hash-object, tras las correcciones):
 Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (suelo, pregunta 8, opción a; vegetación). Sin /design-review; el estado no cambia. Ningún número ni regla cambia.
 - Interacción, Dependencias y Referencias cruzadas: la tabla de dependientes recoge a suelo (lee la temperatura local solo en el futuro; en el MVP no la usa) y a vegetación (lee el microclima y publica la cobertura, que es la misma que usan hidrología y suelo); ambos figuran como borrador.
 - pruebas.md: sin cambios; que suelo no lea clima en el MVP lo prueba suelo.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de las primeras revisiones)
+Sesión principal en modo admin (admin15), con la primera revisión de `ecologia/vegetacion` y la decisión del usuario del 2026-11-27. Sin /design-review; el estado no cambia. Ningún número ni regla cambia.
+- Interacción (tabla de dependientes) y Dependencias: vegetación lee solo las temperaturas mínima y máxima locales a ras de suelo, no la humedad ambiental ni el viento (decía que leía las tres). La fila se separa de la de cultivos y estado ecológico, que siguen leyendo las tres.
+- pruebas.md: sin cambios; ningún criterio exige que vegetación lea humedad ni viento.
