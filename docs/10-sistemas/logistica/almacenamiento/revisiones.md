@@ -83,3 +83,13 @@ Resumen: el usuario eligió la opción recomendada en las siete preguntas. Ningu
 - 7: la pila no admite tierra ni piedra sueltas; las lleva transporte al acopio (provisional: propuesta a transporte y terraformación).
 Pruebas: se quitan las dependencias de pregunta de CA-07, CA-08, CA-22, CA-41, CA-42 y CA-47 y se añaden CA-32 (tierra y piedra), CA-33 (paso), CA-34 (residuo vegetal) y CA-35 (prioridades por defecto).
 Sigue provisional: todo lo que depende de `produccion/zonas`, `logistica/transporte` y `construccion/obras` (sin especificación). Propagaciones para la principal: las de la lista anterior, ya sin condicional (recursos regla 9; terraformación reglas 3, 5, 13 y la de obras que pisan; caminos solo para obras que pisan). No cambia ningún `estado`.
+
+## Decisiones del usuario aplicadas — 2026-11-27 (tras la primera revisión)
+Sesión: aplicar-rev1 (rama `sesion/aplicar-rev1`) · Estado de la especificación: borrador (sin cambio).
+Resumen: el usuario eligió la opción recomendada en las cuatro decisiones pendientes de la primera `/design-review`. Se numeran 8 a 11 en «Preguntas abiertas» como «Resuelta (usuario, 2026-11-27, tras la primera revisión)».
+- 8: pila sobre un camino permitida, como un acopio o un montón. Se quita «un camino» de la regla 8 y de CA-21; caminos no cambia.
+- 9: los rangos seguros son guía de balance; la validación rechaza solo los límites duros (altura 0,5–3,0, v_ap ≥ 1, horas ≥ 0). Se ajustan CA-01 y CA-31 y el párrafo de validación de Parámetros.
+- 10: la contigüidad se exige solo al delimitar o ampliar (regla 1 y casos límite). Nuevo CA-39.
+- 11: la preparación se pausa mientras está Con agua (regla 11, Estados y casos límite). Nuevo CA-38b.
+Propagaciones para la principal (documentos aprobados, no tocados): las tres de `produccion/recursos-y-materiales` anotadas en la primera revisión (regla 8, regla 9 y el párrafo «Propuesta a terraformación»). La cuenta de criterios propios pasa de 38 a 40 (CA-38b y CA-39). Nada más en índices.
+Huellas: no se calcularon.
