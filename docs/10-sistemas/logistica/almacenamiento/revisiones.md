@@ -98,3 +98,11 @@ Huellas: no se calcularon.
 - La revisión ligera dio APPROVED y sus cuatro decisiones están aplicadas. El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en las demás aprobadas.
 - Siguen provisionales: el contrato con `produccion/zonas` y la frontera con `logistica/transporte`, que confirmarán sus especificaciones; los factores de apilado y la altura de pila (estimaciones sin fuente); el residuo vegetal guardado sigue sin sumidero en el MVP. La ficha y la edición de límites y prioridad son del ux-designer.
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambio aprobado por el usuario (2026-11-27)
+Sesión principal en modo admin, consecuencia de las decisiones del usuario («recomendadas en todas») sobre los borradores de `produccion/zonas`, `construccion/obras` y `colonos/necesidades`. Sin /design-review; el estado sigue siendo aprobado.
+- El contrato con `produccion/zonas` deja de ser provisional: zonas lo confirma. Cuenta todo lo colocado para local o general (un edificio desde que se coloca, aunque esté en obra). «Mientras no exista zonas» queda solo como modo de validación.
+- El enlace a `construccion/obras` sustituye a «sin especificación» (tablas de interacción y dependencias).
+- `pila_exterior` admite `comida` (decisión N4 de `colonos/necesidades`, límite sin tope por defecto), para que la comida se pueda guardar y reservar en el MVP.
+- Por qué: las tres especificaciones nuevas confirmaban o necesitaban estos puntos.
+- Sigue provisional: la frontera con `logistica/transporte`.

@@ -13,7 +13,7 @@ Los almacenamientos son los sitios donde la colonia guarda lo que produce para p
 
 En el MVP hay un solo tipo, la **pila exterior**, que guarda madera, leña y residuo vegetal (decisión del usuario, 2026-11-26), para que la leña llegue al calor mínimo de `colonos/necesidades`. El esquema admite más tipos y más recursos por datos.
 
-> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `produccion/recursos-y-materiales (aprobada), produccion/zonas (contrato provisional), construccion/obras (provisional: preparación), agua/hidrologia (débil), mundo/terraformacion (débil: criterios compartidos), partida/tiempo (débil)` · Pilares: `Pilar 3. Nada desaparece; Pilar 2. Condiciones, no órdenes; Principio transversal. El estado del mundo se ve en el mundo`
+> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `produccion/recursos-y-materiales (aprobada), produccion/zonas (contrato confirmado), construccion/obras (preparación; enlazada), agua/hidrologia (débil), mundo/terraformacion (débil: criterios compartidos), partida/tiempo (débil)` · Pilares: `Pilar 3. Nada desaparece; Pilar 2. Condiciones, no órdenes; Principio transversal. El estado del mundo se ve en el mundo`
 
 **Marcas.** «(decisión del usuario, fecha)»: decidido por el usuario. `(P)`: propuesta de esta especificación, para revisar con atención. `[PREGUNTA n]`: sin decidir; todas se repiten en «Preguntas abiertas». **Provisional**: contrato con un sistema que aún no tiene especificación. El 2026-11-27 el usuario resolvió las siete preguntas con la opción recomendada: donde el texto dice «(decisión del usuario, 2026-11-27)» ya no es propuesta; lo que sigue siendo provisional es lo que depende de `produccion/zonas`, `logistica/transporte`, y `construccion/obras`. La propagación a recursos, terraformación y caminos ya está aplicada en esas especificaciones (comprobado en la primera revisión, 2026-11-27).
 
@@ -57,12 +57,12 @@ Lo que nunca debe sentir: que un recurso aparece en una pila sin que nadie lo tr
 2. **Tipos de almacenamiento** (en `data/`).
    - Cada tipo declara: un ID de texto estable; un nombre visible; la **altura de pila** (`altura_pila_m`); los **recursos admisibles** (lista de IDs del catálogo de recursos); su **condición de guarda** (de una lista cerrada en `data/`, regla 11); su prioridad y sus límites por defecto (reglas 5 y 6), y su coste de preparación (regla 8).
    - Un mod de datos puede añadir tipos y ampliar la lista de condiciones de guarda.
-   - **MVP: un solo tipo, `pila_exterior`** (P): una superficie al aire libre, sin muros ni tejado, donde se apila; recursos admisibles `madera`, `lena` y `residuos_vegetales` (decisión del usuario, 2026-11-26); condición de guarda «al aire libre». Es la subzona de almacenamiento exterior del borrador (`zone-system.md`, §Subzona: «pila de troncos», «almacén de serrín / residuos»). Los almacenes cubiertos llegarán con `construccion/edificios` como otro tipo.
+   - **MVP: un solo tipo, `pila_exterior`** (P): una superficie al aire libre, sin muros ni tejado, donde se apila; recursos admisibles `madera`, `lena`, `residuos_vegetales` (decisión del usuario, 2026-11-26) y `comida` (decisión N4 de `colonos/necesidades`, aprobada por el usuario el 2026-11-27, con límite sin tope por defecto); condición de guarda «al aire libre». Es la subzona de almacenamiento exterior del borrador (`zone-system.md`, §Subzona: «pila de troncos», «almacén de serrín / residuos»). Los almacenes cubiertos llegarán con `construccion/edificios` como otro tipo.
 3. **Recursos admisibles; tierra y piedra.**
    - Un almacenamiento solo admite los recursos admisibles de su tipo. Para los demás su hueco es 0 (F3), aunque el jugador no los haya limitado.
    - En el MVP, la tierra y la piedra solo se guardan en acopios (terraformación, regla 5): la pila exterior no admite tierra ni piedra sueltas (decisión del usuario, 2026-11-27; pregunta 7). Un montón suelto de tierra o de piedra lo lleva transporte al acopio con sitio más cercano (contrato provisional: propuesta a `logistica/transporte` y a `mundo/terraformacion`, que no tienen aún esa regla).
 4. **Local y general** (Desc §4; P).
-   - Un almacenamiento es **local** si su zona tiene algo más que almacenamientos (un edificio de trabajadores, un puesto de tala…) y **general** si su zona solo tiene almacenamientos. Lo decide `produccion/zonas` a partir de lo que contiene la zona, como el resto de su función (contrato provisional).
+   - Un almacenamiento es **local** si su zona tiene algo más que almacenamientos (un edificio de trabajadores, un puesto de tala…) y **general** si su zona solo tiene almacenamientos. Lo decide `produccion/zonas` a partir de lo que contiene la zona, como el resto de su función (contrato confirmado): cuenta todo lo colocado, un edificio desde que se coloca aunque esté en obra.
    - Lo que produce una zona nace en un almacenamiento local de esa misma zona que lo admita y tenga hueco: es «el almacén de su edificio o zona» de `produccion/recursos-y-materiales`, regla 9. Lo que no cabe nace como montón suelto en la celda donde se produce (su regla 9, «cabe en parte»). Si hay varios locales con hueco, el de mayor prioridad; si empatan, el más cercano en línea recta a la celda donde se produce; si empatan, el de menor identificador.
    - Por lo demás, local y general se comportan igual: los dos cuentan en las existencias de la colonia y lo que guardan lo puede reservar cualquiera (`produccion/recursos-y-materiales`, regla 7). Solo cambia la prioridad por defecto al crearse (regla 6; decisión del usuario, 2026-11-27).
 5. **Límite por recurso** (Desc §3, «límites de stock»; pilar 2).
@@ -164,12 +164,12 @@ Todo cambio llega como comando o evento. Almacenamiento no escribe en las existe
 | Sistema | Almacenamiento recibe | Almacenamiento da | Dueño de la interfaz |
 |---|---|---|---|
 | produccion/recursos-y-materiales (aprobada) | Catálogo (IDs, unidad); operaciones de entrada, salida y traslado sobre sus sitios; existencias por sitio | Sus almacenamientos como sitios; cuáles están no disponibles (con agua); condiciones de guarda; factor de apilado | Recursos: cantidades, reservas, conservación. Almacenamiento: capacidad, límites, prioridad, disponibilidad |
-| produccion/zonas (sin especificación; contrato provisional) | Delimitación de celdas, zona dueña, local o general, cambios de celdas y borrado | Restricciones de dónde se puede poner (regla 8) | Zonas: delimitación y función. Almacenamiento: reglas del almacenamiento |
+| produccion/zonas (contrato confirmado) | Delimitación de celdas, zona dueña, local o general, cambios de celdas y borrado | Restricciones de dónde se puede poner (regla 8) | Zonas: delimitación y función. Almacenamiento: reglas del almacenamiento |
 | logistica/transporte (sin especificación; frontera propuesta) | Comandos de apartar y cancelar sitio, llegadas y salidas | Hueco por recurso, exceso, prioridad, regla de flujo, disponibilidad | Almacenamiento: qué quiere y qué sobra. Transporte: quién, cuándo, cuánto y por dónde |
 | mundo/terraformacion (aprobada) | Plantas retiradas y montones de su huella (regla 13); encargos que pisan almacenamientos (regla 14) | Destino de lo que dejan sus plantas y montones; vaciado de celdas pisadas | Terraformación: la obra y sus tramos. Almacenamiento: el destino y el vaciado |
 | logistica/caminos (aprobada) | Obras de camino que pisan almacenamientos (regla 14) | Un almacenamiento no corta el paso (regla 8, decidido) | Caminos |
 | agua/hidrologia (aprobada) | Lámina de agua por celda | Nada: un almacenamiento no cambia el agua | Hidrología |
-| construccion/obras (sin especificación) | Ejecución de la preparación y de los vaciados | Obra de preparación (horas por m²) | Obras |
+| construccion/obras (`construccion/obras/especificacion.md`) | Ejecución de la preparación y de los vaciados | Obra de preparación (horas por m²) | Obras |
 | colonos/necesidades (sin especificación) | Reservas y consumos de leña (a través de recursos) | Nada propio: la leña reservable está en las existencias | Necesidades |
 | produccion/recoleccion, produccion/procesos-y-subproductos (sin especificación) | Lo que producen en una zona con almacenamiento local (nace en él) | Hueco, para decidir si paran (regla 5) | Ellos: producir y parar |
 | construccion/edificios (sin especificación; fuera del MVP para esto) | Almacenes cubiertos como tipos nuevos | El esquema de tipos | Edificios |
@@ -189,13 +189,13 @@ El borrador mezcla almacenes y transportistas (`zone-system.md`, `logistics.md`)
 
 `colonos/transporte` (desplazamiento de los colonos) no toca este subsistema: el andar de un transportista es suyo, y lo usa `logistica/transporte`.
 
-### Contrato provisional con `produccion/zonas`
-**Provisional** mientras zonas no tenga especificación; zonas lo confirmará o ajustará.
+### Contrato con `produccion/zonas`
+**Confirmado** por `produccion/zonas` (cambio aprobado por el usuario, 2026-11-27): deja de ser provisional. Zonas cuenta todo lo colocado para decidir local o general: un edificio desde que se coloca, aunque esté en obra, y una subzona de otro tipo desde que se delimita.
 - Zonas permite al jugador delimitar dentro de una zona una **subzona de almacenamiento** con un tipo de almacenamiento (en el MVP, `pila_exterior`), y ampliarla, reducirla o borrarla. Cada subzona de almacenamiento es un almacenamiento de esta especificación, con identificador estable. Borrarla es retirarla (regla 12).
 - Zonas aplica al delimitar las restricciones de la regla 8 junto con las suyas.
 - Zonas dice si cada almacenamiento es local o general según lo que contiene su zona (regla 4) y lo publica cuando cambia. Pasar de local a general, o al revés, no cambia la prioridad ya fijada: la prioridad por defecto solo se aplica al crearse.
 - Lo que se produce «en una zona» (regla 4) lo declara el productor (recolección, procesos) con su zona.
-- **Mientras no exista zonas:** en el modo de validación, los almacenamientos se crean por comando con sus celdas, su tipo y si son locales (de una zona de prueba) o generales; el resto de reglas no cambia.
+- **Modo de validación:** en el modo de validación, los almacenamientos se crean por comando con sus celdas, su tipo y si son locales (de una zona de prueba) o generales; el resto de reglas no cambia.
 
 ## Fórmulas
 
@@ -319,8 +319,8 @@ Se define como:
 | Sistema | Tipo | Interfaz | Mientras no tenga especificación |
 |---|---|---|---|
 | produccion/recursos-y-materiales (aprobada) | Fuerte | Catálogo, sitios, lotes, existencias, reservas, compromisos, operaciones indivisibles, no disponible, montones y celda libre (reglas 3, 4, 6–9, 14) | — |
-| produccion/zonas | Fuerte | Delimitación de subzonas de almacenamiento, zona dueña, local o general | Contrato provisional (arriba); en validación, por comando |
-| construccion/obras | Fuerte para la preparación | Obra de preparación y tramos de vaciado | En validación, la preparación se aplica directamente, como los encargos de terraformación (su regla 2) |
+| produccion/zonas | Fuerte | Delimitación de subzonas de almacenamiento, zona dueña, local o general | Contrato confirmado (arriba); solo en validación, por comando |
+| construccion/obras | Fuerte para la preparación | Obra de preparación y tramos de vaciado | Especificación en `construccion/obras`; en validación, la preparación se aplica directamente, como los encargos de terraformación (su regla 2) |
 | agua/hidrologia (aprobada) | Débil | Lámina por celda (regla 11) | — |
 | mundo/terraformacion (aprobada) | Débil (criterios compartidos) | Criterio de lámina de un acopio (sus reglas 5 y 14); traslado de los montones de una huella (su regla 13) | — |
 | partida/tiempo (aprobada) | Débil | Orden de los comandos y fases (regla 16) | — |
@@ -335,7 +335,7 @@ Se define como:
 | logistica/caminos | Débil | Obras de camino que pisan un almacenamiento (regla 14); paso (regla 8: no corta) | Aprobada | Sí: regla 8 (la pila no corta el paso) y obras que pisan un almacenamiento (regla 14) |
 | colonos/necesidades | Fuerte en el MVP (circuito) | Leña reservable en almacenamientos | Sin especificación | Tendrá que listarlo |
 | produccion/recoleccion, produccion/procesos-y-subproductos | Fuerte | Almacenamiento local de su zona; hueco | Sin especificación | Ídem |
-| produccion/zonas | Fuerte | Reglas del almacenamiento como subzona | Sin especificación | Ídem |
+| produccion/zonas | Fuerte | Reglas del almacenamiento como subzona | Borrador (contrato confirmado) | Sí |
 | construccion/edificios | Débil (fuera del MVP) | Esquema de tipos para almacenes cubiertos | Sin especificación | Ídem |
 | interfaz/herramientas-de-trazado (extensión), paneles | Débil | Estado, límites, prioridad, contenido | Base aprobada; extensión por diseñar | Ídem |
 
