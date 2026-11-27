@@ -106,3 +106,7 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - `pila_exterior` admite `comida` (decisión N4 de `colonos/necesidades`, límite sin tope por defecto), para que la comida se pueda guardar y reservar en el MVP.
 - Por qué: las tres especificaciones nuevas confirmaban o necesitaban estos puntos.
 - Sigue provisional: la frontera con `logistica/transporte`.
+
+## Cambio aprobado por el usuario (2026-11-27), pruebas de la propagación de zonas, obras y necesidades
+Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especificación no cambia.
+- pruebas.md: CA-64 (la comida entra y se reserva en `pila_exterior`; la ceniza no se guarda).

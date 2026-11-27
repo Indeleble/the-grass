@@ -48,3 +48,15 @@ Además, como principal: `mapa-de-sistemas.md` (pregunta 4 cerrada; dependencias
 4. **Ceniza sin tipo de almacenamiento.** Ningún tipo la admite, así que nunca es existencia ni reservable; si algún día se quiere recogerla, hace falta un tipo o una regla de procesos.
 5. **Histéresis y cadencia de los dos avisos nuevos** (regla 13 de avisos, «Cambio de estación», enfriamiento de pausa): `colono_en_carencia` es crítico y de estado, pero necesidades no dice cuándo se repite ni cuánto dura su histéresis. Se aplica la regla general; confirmar.
 6. **Pruebas de los aprobados** (ver «Revisar»): decidir quién las escribe.
+
+## Decisiones del usuario aplicadas (2026-11-27)
+Sesión principal en modo admin. Los seis primeros puntos de arriba, resueltos así:
+1. **Masa de la ceniza:** 600 kg/m³, provisional hasta el soak. Definida en `colonos/necesidades` (parámetros y regla 26) y en la tabla de parámetros de `produccion/recursos-y-materiales`.
+2. **Umbrales de montón:** decisión del usuario, distinta de la recomendación: sin umbral mínimo; cualquier cantidad > 0 forma un montón visible, para todos los recursos. En recursos, el parámetro `umbrales_monton_m3` pasa a `escalones_monton_m3` (solo gradúa el tamaño). Ningún otro documento citaba umbrales de montón; nada queda sin resolver. `comida` y ceniza usan el escalón pequeño hasta declarar los suyos.
+3. **Etiquetas `alimento` y `enmienda`:** añadidas a la lista de etiquetas de uso de `data/` en recursos.
+4. **Ceniza sin almacenamiento ni reserva:** aceptado; anotado en recursos y necesidades («su uso llegará con procesos o el compost»).
+5. **Avisos nuevos:** usan la regla 13 general de avisos; anotado en necesidades y en la entrada de revisiones de avisos.
+6. **Criterios nuevos en `pruebas.md`:** almacenamiento CA-64; caminos CA-93; avisos CA-106 y CA-107; recursos CA-41 y CA-42 (y CA-29 y CA-34 con el nombre nuevo del parámetro); tiempo CA-54.
+
+Sin aplicar, por decisión del usuario: la pregunta 7 del encargo queda para las `/design-review` de los borradores.
+Documentos aprobados con entrada «Cambio aprobado por el usuario (2026-11-27)» nueva en su `revisiones.md`: recursos-y-materiales, almacenamiento, caminos, avisos y tiempo.

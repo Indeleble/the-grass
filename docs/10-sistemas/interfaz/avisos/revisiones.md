@@ -278,3 +278,8 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - Regla 6, «Emisores sin aviso propio»: `construccion/obras` no emite avisos en el MVP; no hay aviso por falta de refugio.
 - Regla 7 y Dependencias: necesidades pasa de emisor futuro a emisor del catálogo; obras figura sin aviso propio.
 - Por qué: lo proponían las dos especificaciones nuevas y el usuario aprobó las opciones recomendadas.
+
+## Cambio aprobado por el usuario (2026-11-27), decisiones de la propagación de zonas, obras y necesidades
+Sesión principal en modo admin, decisión del usuario del 2026-11-27. Sin /design-review; el estado sigue siendo aprobado.
+- Confirmado: `colono_en_carencia` y `sin_existencias` usan la regla 13 general (repetición e histéresis), sin cadencia propia.
+- pruebas.md: CA-106 (`colono_en_carencia`) y CA-107 (`sin_existencias`).

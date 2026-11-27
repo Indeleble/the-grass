@@ -596,3 +596,7 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - Regla 11: cerrada la [PREGUNTA] del desmantelamiento de pasarela. Se puede cancelar; no se ha deshecho nada, así que la pasarela vuelve a Construido o Cortado según el agua y el trabajo hecho se pierde. Sus celdas de trabajo, para la espera bajo agua (regla 6), son los dos extremos, como al construirla.
 - Los «sin especificación» de `construccion/obras` pasan a enlace.
 - Por qué: obras lo recomendaba y el usuario lo aprobó.
+
+## Cambio aprobado por el usuario (2026-11-27), pruebas de la propagación de zonas, obras y necesidades
+Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especificación no cambia.
+- pruebas.md: CA-93 (cancelar el desmantelamiento de una pasarela: vuelve a Construido o Cortado y el trabajo se pierde).

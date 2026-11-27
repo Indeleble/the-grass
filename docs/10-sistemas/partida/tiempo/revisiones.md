@@ -650,3 +650,7 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - Dependencias: el horario de necesidades pasa de «sin especificación» a borrador, con la validación cruzada con las franjas de tiempo (`dormir` y `trabajo` en límites de franja; límites múltiplos de `paso_mundo_s`).
 - Comprobación: las franjas `dormir` (22:00–06:00) y `trabajo` (07:30–12:00 y 13:30–17:00) del horario propuesto por necesidades coinciden con las franjas de `data/` de tiempo.
 - Por qué: así lo recomendaba necesidades y el usuario aprobó la opción recomendada.
+
+## Cambio aprobado por el usuario (2026-11-27), pruebas de la propagación de zonas, obras y necesidades
+Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especificación no cambia.
+- pruebas.md: CA-54 (caso 9, jornada fija y recorte por el final de una franja de trabajo).

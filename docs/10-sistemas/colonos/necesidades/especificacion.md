@@ -143,6 +143,10 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 
     Ninguno se deteriora en el MVP (recursos, regla 11); el deterioro de la comida llega con `produccion/cocina` y los almacenes cubiertos.
 
+    - **Masa de la ceniza:** 600 kg/m³ (`masa_por_unidad_kg` de `ceniza`), provisional hasta el soak (decisión del usuario, 2026-11-27). La de `comida` es 1 kg por kg.
+    - **Ceniza sin almacenamiento ni reserva en el MVP** (aceptado por el usuario, 2026-11-27): ningún tipo de almacenamiento la admite, así que nunca es existencia ni se reserva. Su uso llegará con procesos o el compost.
+    - **Avisos nuevos:** `colono_en_carencia` y `sin_existencias` usan la regla 13 general de `interfaz/avisos` (repetición e histéresis), sin cadencia propia (decisión del usuario, 2026-11-27).
+
 27. **Comida genérica.** El MVP no distingue entre alimentos: `comida` cubre el hambre por kilo (F2). Un alimento nuevo, de nutrición o de un mod, con la etiqueta `alimento` también la cubre (con un valor por kilo propio cuando exista nutrición).
 
 ### Estados y transiciones
@@ -434,6 +438,7 @@ El mapa de sistemas no lista a recursos como dependencia de necesidades ni a hid
 | `factor_carencia` agua / comida / descanso / calor | 0,6 / 0,6 / 0,7 / 0,7 | 0–1 | La carencia no se nota | Un colono en carencia no produce | F3 |
 | `horas_agotado_letal` agua / comida / calor | 72 / 192 / 72 (descanso: no letal) | > 0 | La privación no mata | Un descuido mata a todos | Regla 19; ciclo de vida |
 | `ceniza_m3_por_m3_lena` | 0,02 | 0,001–0,1 | La ceniza invade | Sin ceniza | F5; suelo |
+| `masa_por_unidad_kg` de `ceniza` (kg/m³) | 600 (provisional hasta el soak) | 400–900 | Transportar ceniza pesa demasiado | Acarrear ceniza sale gratis | F2 de recursos; transporte |
 | `litros_max_bebida`, `kg_max_comida`, `m3_max_quema` | 1,5 / 1 / 0,02 | > 0 | Un solo viaje cubre un día | Muchos viajes pequeños | F2 |
 | `factor_consumo_nino`, `edad_adulta_anios` | 0,5 / 14 | 0,2–1 / 10–18 | Los niños no pesan | Los niños comen como adultos | F1 |
 | `nivel_inicial` | 100 | 50–100 | — | Empiezan con hambre | Regla 2 |

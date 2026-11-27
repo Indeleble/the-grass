@@ -216,3 +216,11 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - Resumen, regla 11, tabla de fuentes y sumideros, inventario y dependencias: ajustados a los dos recursos nuevos.
 - Por qué: necesidades los necesita para el hambre y el calor, y recursos pide que los defina quien los usa.
 - Queda sin fijar: la masa de la ceniza y los umbrales de montón de `comida` y ceniza (ver el informe de propagación).
+
+## Cambio aprobado por el usuario (2026-11-27), decisiones de la propagación de zonas, obras y necesidades
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 sobre los puntos que dejó el informe de propagación. Sin /design-review; el estado sigue siendo aprobado.
+- Masa de la ceniza: 600 kg/m³, provisional hasta el soak (nueva fila en Parámetros; regla 12).
+- **Sin umbral mínimo de montón** (decisión del usuario, distinta de la recomendación: «cualquier cosa, por mínima que sea, ya forma montón, para que el jugador siempre tenga feedback visual de lo que ocurre»): para todos los recursos, cualquier cantidad > 0 forma un montón visible. El parámetro `umbrales_monton_m3` pasa a llamarse `escalones_monton_m3`: solo gradúa el tamaño y nunca decide si hay montón. `comida` y ceniza usan el escalón pequeño hasta declarar los suyos. Ajustados Parámetros y Requisitos visuales; CA-29 y CA-34 usan el nombre nuevo.
+- Las etiquetas `alimento` y `enmienda` se añaden a la lista de etiquetas de uso de `data/`.
+- Ceniza sin almacenamiento ni reserva en el MVP, aceptado: su uso llegará con procesos o el compost.
+- pruebas.md: CA-41 (comida y ceniza en el catálogo; masa de la ceniza) y CA-42 (montón con cualquier cantidad).
