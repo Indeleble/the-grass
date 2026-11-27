@@ -585,3 +585,8 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 - Regla 8, islas (avisos 2a, 8a y 9a): mientras viva su `camino_cortado`, la isla cuenta como ya avisada y al reaparecer solo vuelve a ordenarse como crítica (el aviso heredado se empareja como isla); con dos tramos que juntos aíslan solo se reavisa el que completa el aislamiento; el sitio intransitable más cercano de la isla del agua sin tramo cortado se mide desde el punto de F3 y, si empatan, el de menor índice. No se ha tocado nada más de lo que avisos-rev3 pide propagar.
 - Requisitos visuales: las marcas no las tapan el agua, la lluvia ni las nubes; las críticas van encima y su parte tapada lleva trazo distinto (luz 9a).
 - pruebas.md: CA-86 a CA-90 nuevos.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 sobre `logistica/almacenamiento` (opciones recomendadas). Sin /design-review; el estado no cambia.
+- Regla 8: la pila de un almacenamiento no corta el paso (como un montón suelto), y una obra de camino que pisa un almacenamiento es construible, con su tramo de vaciado (terraformación, regla 5). Casos límite y Dependencias, igual; vegetación figura como borrador.
+- pruebas.md: CA-91 (la pila no corta el paso) y CA-92 (obra que pisa un almacenamiento, con y sin agua).
