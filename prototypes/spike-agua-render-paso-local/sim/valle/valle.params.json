@@ -1,0 +1,22 @@
+{
+  "_nota": "SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1. Valores copiados de spike-agua-metodo-unico/config/params.json (propuestas de las especificaciones de hidrología y terreno; no son balance).",
+  "altura_max_m": 150,
+  "ancho_cauce_m": 3,
+  "profundidad_cauce_m": 0.5,
+  "ancho_lecho_seco_m": 120,
+  "ancho_llanura_aluvial_m": 250,
+  "altura_llanura_sobre_cauce_m": 1,
+  "niveles_terraza": 2,
+  "altura_escalon_terraza_m": 4,
+  "ancho_terraza_m": 250,
+  "pendiente_escarpe_grados": 12,
+  "pendiente_ladera_grados": 20,
+  "pendiente_cauce": 0.0008,
+  "pendiente_drenaje_min_grados": 0.3,
+  "sinuosidad_amplitud_m": 120,
+  "sinuosidad_longitud_onda_m": 700,
+  "ruido_amplitud_m": 0.6,
+  "ruido_escala_m": 40,
+  "jitter_centro_m": 800,
+  "cota_origen_m": 40
+}

@@ -1,0 +1,12 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-4\prototypes\spike-agua-render-paso-local\resultados\R-pico-60-pesado.txt flow=pico fps=60 view-f=1
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.69 p99=16.84 max=487.18 n=600 -> fps median=60.0 frames=600 real_s=10.5
+VIEWPORT GPU ms (render of terrain + water sheet): median=4.77 p95=4.85 p99=4.89 max=4.90 n=600
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=3.16 p95=3.38 p99=3.61 max=3.67 n=601
+PAINT GPU ms per frame: median=0.55 p95=0.56 p99=0.57 max=0.58 n=601
+RECORD CPU ms per step: median=0.22 p95=0.25 p99=0.29 max=0.37 n=600 | substeps median=166 max=180
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+SPEED achieved: steps/s=57.4 -> 9.57x | by GPU budget (4 ms/frame): median=12.67x worst=10.90x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=4.21,2.70 | frame ms on request/arrival frames: median=16.66 p95=16.67 p99=16.67 max=16.67 n=4
+RESULT steps=840 hash=0xAF7FE9579E4F922E imbalance_units=0 received=840

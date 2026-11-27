@@ -1,0 +1,10 @@
+# S5-coste-4km coste --methods int,lts --config sim/agua.params.json --valle sim/valle/valle.params.json --name S5-coste-4km
+# 2026-11-27 17:01 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+COSTE map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20x5 threads=16 budget_cpu=250 ms per real s -> ms_per_step at 10x <= 4.17
+COSTE int estiaje q=0.183: ms_per_step median=41.32 max=43.04 warm_s=10.0 | max_speed median=1.01x with_max=0.97x | substeps_last=87 cell_substeps_last=11,514,624 active_tiles=517 imbalance_units=0
+COSTE int primavera q=1.826: ms_per_step median=151.13 max=170.18 warm_s=25.5 | max_speed median=0.28x with_max=0.24x | substeps_last=163 cell_substeps_last=32,043,008 active_tiles=768 imbalance_units=0
+COSTE int pico q=3.026: ms_per_step median=178.75 max=213.29 warm_s=29.4 | max_speed median=0.23x with_max=0.20x | substeps_last=166 cell_substeps_last=35,909,120 active_tiles=845 imbalance_units=0
+COSTE lts estiaje q=0.183: ms_per_step median=46.32 max=51.48 warm_s=11.4 | max_speed median=0.90x with_max=0.81x | substeps_last=88 face_evals_last=22,978,560 cell_substeps_equiv_last=11,646,976 active_tiles=517 levels%(0..3)=100/0/0/0 imbalance_units=0
+COSTE lts primavera q=1.826: ms_per_step median=166.32 max=181.02 warm_s=28.7 | max_speed median=0.25x with_max=0.23x | substeps_last=168 face_evals_last=62,992,768 cell_substeps_equiv_last=31,747,584 active_tiles=767 levels%(0..3)=96/3.3/0.7/0 imbalance_units=0
+COSTE lts pico q=3.026: ms_per_step median=199.93 max=224.70 warm_s=33.1 | max_speed median=0.21x with_max=0.19x | substeps_last=176 face_evals_last=72,441,216 cell_substeps_equiv_last=36,471,296 active_tiles=845 levels%(0..3)=95.9/3.4/0.7/0 imbalance_units=0
