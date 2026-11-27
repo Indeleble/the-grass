@@ -365,7 +365,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 | mundo/clima | Fuerte | Fecha, estación, año y sus cambios, `dias_por_estacion`; cambia cada día en la fase 5 de la regla 12 (también la estación y el año), sin procesos por paso; el tiempo del día es una muestra por día de juego (regla 4) | Sí (borrador, 2026-11-26) |
 | mundo/suelo (borrador), ecologia/vegetacion (borrador) | Fuerte | Reloj natural, estación; reaccionan al cambio de estación en la fase 3; orden hidrología → suelo → vegetación → cultivos (regla 12) | Especificados en borrador |
 | agricultura/cultivos | Fuerte | Reloj natural, estación; reacciona al cambio de estación en la fase 3, después de vegetación | Sin especificación |
-| colonos/necesidades | Fuerte | Hora del día, cambio de día | Sin especificación |
+| colonos/necesidades | Fuerte | Hora del día, cambio de día | `colonos/necesidades/especificacion.md` (borrador) |
 | colonos/ciclo-de-vida | Fuerte | Reloj natural | Sin especificación |
 | colonos/atributos-y-habilidades | Fuerte | Contador de días naturales, `factor_calendario`, cambio de día y paso diario interno (fase 3 de la regla 12) | Sí (borrador, 2026-11-26) |
 | produccion/recursos-y-materiales | Débil | Orden de los comandos y fases del paso, en los que caen las entradas, las salidas y las reservas; día de juego, para el deterioro cuando exista | Sí (borrador, 2026-11-26) |

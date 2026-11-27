@@ -620,7 +620,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 | agua/hidrologia | Profundidad del agua y cota de su superficie; `profundidad_visible_min_m` | Reglas 3 y 13; F2; casos límite |
 | interfaz/camara-y-controles | Reglas 10 (punto bajo el cursor, proyección), 14 (selección con herramienta activa), 15–19 (contextos, niveles, condiciones, "volver", asignación, sin reasignación, alternativas); `umbral_arrastre_px` | Reglas 1, 2, 9, 11, 12 y 26; casos límite; requisitos de interfaz |
 | produccion/recursos-y-materiales (borrador) | Existencias y lo reservable (regla 7, F3); IDs y unidades (reglas 3 y 12) | Regla 5 |
-| construccion/obras (sin especificación) | Si un plano ha empezado; rechazo de una cancelación | Reglas 6 y 8 |
+| construccion/obras (`construccion/obras/especificacion.md`) | Si un plano ha empezado; rechazo de una cancelación | Reglas 6 y 8 |
 | mundo/clima (borrador) | Reglas 10 a 14 (foto del microclima; Helada y Calor como condiciones) y 17 (solo hoy); consulta de un sitio (sus requisitos de interfaz) | Regla 16 |
 | interfaz/ciclo-de-luz (borrador) | Regla 10 (marcas sin sombreado, sin niebla ni procesado de pantalla; las no críticas, con oclusión) | Requisitos visuales («Sin sombreado») |
 

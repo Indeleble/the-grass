@@ -419,3 +419,7 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 - Requisitos visuales, «Sin sombreado»: «nadie llega» deja de figurar entre las marcas críticas (no lo es, `interfaz/avisos`). Punto nuevo: el agua, la lluvia y las nubes de clima no tapan ninguna marca; las críticas van encima de las demás y la parte tapada de una crítica se dibuja con trazo distinto (ciclo de luz, regla 10, 9a).
 - Dependencias, fila de `mundo/clima`: «viento local» pasa a «viento a ras de suelo» (cierra la propuesta pendiente de la tanda anterior).
 - pruebas.md: CA-78j nuevo (marcas no tapadas por agua, lluvia ni nubes; crítica encima con trazo distinto).
+
+## Cambio aprobado por el usuario (2026-11-27), enlace a obras
+Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
+- Referencias cruzadas: `construccion/obras` pasa de «sin especificación» a enlace (borrador).

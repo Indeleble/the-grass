@@ -137,3 +137,7 @@ Huellas (git hash-object):
 - Quedan para antes del ADR o el soak las recomendaciones menores de la primera revisión que no eran decisiones (`dias_anio_natural`, recorte único de σ, foto de S al inicio del paso, sorteos de dispersión, H_ef inicial al plantar, `d_agua` = 0, tabla de leña sostenible, huecos de pruebas.md), la calibración conjunta con suelo y la lectura de una caducifolia en invierno frente a una planta muerta (art-director). ADRs de representación, copa, rendimiento y render (R-02).
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
 
+## Cambio aprobado por el usuario (2026-11-27), enlace a necesidades
+Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
+- Pendientes de datos: `colonos/necesidades` pasa de «sin especificar» a enlace (borrador).
+

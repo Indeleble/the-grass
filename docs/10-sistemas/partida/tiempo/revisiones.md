@@ -654,3 +654,7 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 ## Cambio aprobado por el usuario (2026-11-27), pruebas de la propagación de zonas, obras y necesidades
 Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especificación no cambia.
 - pruebas.md: CA-54 (caso 9, jornada fija y recorte por el final de una franja de trabajo).
+
+## Cambio aprobado por el usuario (2026-11-27), enlace a necesidades
+Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
+- Dependencias, fila de `colonos/necesidades`: «Sin especificación» pasa a enlace (`colonos/necesidades/especificacion.md`, borrador).

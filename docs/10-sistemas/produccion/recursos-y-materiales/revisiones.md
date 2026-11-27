@@ -224,3 +224,7 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 s
 - Las etiquetas `alimento` y `enmienda` se añaden a la lista de etiquetas de uso de `data/`.
 - Ceniza sin almacenamiento ni reserva en el MVP, aceptado: su uso llegará con procesos o el compost.
 - pruebas.md: CA-41 (comida y ceniza en el catálogo; masa de la ceniza) y CA-42 (montón con cualquier cantidad).
+
+## Cambio aprobado por el usuario (2026-11-27), enlaces de dependencias
+Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
+- Dependencias: `construccion/obras` pasa de «Sin especificación» a enlace (borrador); la fila de `logistica/almacenamiento` y `produccion/zonas` enlaza sus especificaciones (almacenamiento aprobada; zonas borrador).
