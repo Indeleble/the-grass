@@ -3,7 +3,7 @@ name: spike
 description: "Investigación técnica con medición: una pregunta técnica (rendimiento, determinismo, elección de ECS, Terrain3D, carga de mods…), sus requisitos TR, restricciones, opciones, métricas y criterios fijados antes de medir, un prototipo desechable en prototypes/spike-<slug>/ y una conclusión que propone el ADR. Nunca decide ni escribe el ADR. Las preguntas de diseño o de sensación son de /prototype."
 argument-hint: "R-0N | \"<pregunta>\" [--sistema <sistema>/<subsistema>] | continuar <ruta> | cerrar <ruta>"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, AskUserQuestion, Agent, Bash(dotnet *), Bash(git rev-parse *), Bash(git status*), Bash(git log *), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
+allowed-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, AskUserQuestion, Agent, Bash(dotnet *), Bash(git rev-parse *), Bash(git status*), Bash(git log *), Bash(powershell -NoProfile -File *nuevo-spike.ps1*), Bash(powershell -NoProfile -File *instalar-terrain3d.ps1*), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
 model: opus
 ---
 

@@ -3,7 +3,7 @@ name: prototype
 description: "Prototipo desechable que responde a una pregunta de diseño o de sensación de juego (¿es divertido?, ¿se entiende?), en Godot C# o en papel. Hipótesis falsable, alcance de una mecánica, como mucho un día, informe y veredicto PROCEED / PIVOT / KILL. Nunca entra en src/. Las preguntas técnicas (¿rinde?, ¿qué ECS?) son de /spike."
 argument-hint: "[qué probar] [--papel]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(dotnet build *), Bash(git status*), Bash(git log *), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(dotnet build *), Bash(git status*), Bash(git log *), Bash(powershell -NoProfile -File *nuevo-spike.ps1*), Bash(powershell -NoProfile -File *instalar-terrain3d.ps1*), Bash(C:/GameDev/Godot_4.7/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe *)
 model: sonnet
 ---
 
