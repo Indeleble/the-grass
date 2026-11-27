@@ -637,3 +637,9 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-26 s
 Sesión principal en modo admin, con la decisión recomendada de `interfaz/avisos` (menores, tercera revisión). Sin /design-review; el estado no cambia.
 - Regla 12, fase 3: se nombra el reinicio por estación del registro de inundaciones avisadas de `interfaz/avisos` entre las reacciones al cambio de estación; corre después de la evaluación de Inundado de hidrología del paso que cierra la estación, con la estación de la fecha del inicio del paso (avisos, regla 13).
 - pruebas.md: CA-23d añade la letra (h), que comprueba ese orden con un doble de avisos y otro de hidrología.
+
+## Cambios en modo admin — 2026-11-27 (decisiones de suelo, vegetación y almacenamiento)
+Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (contrato suelo-vegetación: orden de la fase 3). Sin /design-review; el estado no cambia.
+- Regla 12, fase 3: declara el orden de los pasos diarios internos hidrología → suelo → vegetación → cultivos, con un día de retraso en lo que suelo lee de vegetación (cobertura y aporte de materia orgánica del día anterior).
+- Interacción y Dependencias: suelo y vegetación figuran como especificados (borrador); cultivos sigue sin especificación.
+- pruebas.md: CA-23j (orden y retraso de un día, con dobles).
