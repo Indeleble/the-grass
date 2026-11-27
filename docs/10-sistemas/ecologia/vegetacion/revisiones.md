@@ -84,3 +84,19 @@ Huellas (git hash-object):
 - docs/10-sistemas/partida/tiempo/especificacion.md: 58e1ee4a93c3aa5ca909660fcce30846cc8a57d2
 - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md: a5a04821f1d1eed7df22693a95d6484c5748f025
 
+## Decisiones del usuario aplicadas — 2026-11-27 (tras la primera revisión)
+Sesión: aplicar-rev1 (rama `sesion/aplicar-rev1`) · Estado de la especificación: borrador (sin cambio) · Re-revisión: pendiente (lean, tras estas decisiones).
+Resumen: el usuario eligió la opción recomendada en todas las decisiones pendientes de la primera revisión (6 bloqueos), con una ampliación de diseño en la 1: el **paradigma de la viabilidad continua**. Entran como preguntas 22 a 28; las 29 a 31 son nuevas y quedan abiertas.
+- **22 · paradigma y plantas de arranque (decisión 1a + ampliación).** La viabilidad es el mínimo de los factores (F3) y escala la tasa de crecimiento (factor v) y el tamaño potencial S_pot = mín(1, v / `v_pleno`) (F6); `v_estres` baja a 0,15 y `v_germinacion` a 0,2; F4 exige f_suelo ≥ `v_germinacion` con la salud inicial. Reglas 7, 9, 10, 8, 15 y 27 reescritas. Catálogo recalculado: fertilidad mín 0 en todo y máx 5–15 (chopo, sauce y romero 10; taray, retama y tomillo 5; nopal 8; junco 15), márgenes de humedad 10–20 (chopo, sauce, retama y romero 20; tomillo 15), banda de agua del chopo 0–12 m y del sauce 0–6 m. **Comprobación con cifras** (tabla de la especificación): todas las plantas de arranque viven en grava y arena, con v mínima 0,25 frente a `v_estres` 0,15 (antes, v = 0 y 0,06–0,17); S a los 12 años de un chopo plántula: 0,900 / 0,772 / 0,147 con v = 1 / 0,75 / 0,25.
+- **23 · decisión 2a.** `factor_aporte_fijadora` 3 (rango 1–10); `k_mineralizacion` baja en suelo (0,00005); criterio conjunto de soak CA-60 (suelo CA-11d).
+- **24 · decisión 3a.** `dano_tala` 0,5 (σ), `s_base` y solo se paga lo crecido desde el rebrote (F11), `S ← mín(S, s_rebrote)`. Estados y casos límite.
+- **25 · decisión 4a.** `aporte_publicado` = `aporte_mo`, kg por celda y paso (F10, S2).
+- **26 · decisión 5a.** `S_raiz` (F1, regla 6).
+- **27 · decisión 6a.** `f_suelo_min_herb` 0,05 (F8, regla 15).
+- **28 · decisión 7.** Cobertura por fracción del área de la celda (F7, regla 19; la hojarasca sigue la intersección de la copa, F10); viabilidad como mínimo (F3); umbrales binarios para CA-37 y CA-38.
+Cambios coherentes con el paradigma: cobertura (menor tamaño, menos cobertura), madera, leña y residuo por planta (F11: g = lo crecido), aporte de materia orgánica (hojarasca ∝ área de copa), rebrote y tala, herbácea (F8, mínimo de factores).
+Pruebas: recalculados CA-04, CA-07, CA-08, CA-11, CA-15, CA-19, CA-29, CA-30, CA-36 a CA-39, CA-43, CA-44 y CA-47; nuevos CA-53 a CA-60 (viabilidad de arranque, crecimiento y tamaño potencial, tala de lo crecido, `dano_tala`, `S_raiz`, herbácea, soak conjunto).
+**Preguntas nuevas, sin elegir:** 29 (tamaño inicial de las plantas generadas en sitios pobres), 30 (el monte bajo anual rinde unas 3,6 veces más que esperar) y 31 (tope de plantas y coste de la herbácea, rol de especie y consumo de leña, que es de `colonos/necesidades`).
+**Siguen pendientes, sin tocar** (recomendaciones de la revisión que no eran decisiones del usuario): `dias_anio_natural` en lugar de 365, recorte único de σ, foto de S al inicio del paso, sorteos de dispersión y de edad máxima, H_ef inicial de las plantas plantadas, `d_agua` = 0, propuestas a terraformación, clima y recursos, tabla de leña sostenible y varias de pruebas.md. Propagaciones a documentos aprobados (para la principal): generación (banda de agua del chopo, 15 → 12 m), terraformación (nombrar el aviso de zona modificada), clima (línea 161), recursos (que el residuo de una tala se pudra).
+Huellas: no se calcularon (sin shell de hash; las tomará la re-revisión).
+
