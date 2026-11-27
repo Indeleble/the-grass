@@ -46,14 +46,14 @@ Estado de la especificación leído de las cabeceras.
 | 7 | ecologia/vegetacion | Núcleo | MVP | aprobado (2026-11-27) | hidrología, clima, tiempo, generación (fuertes); suelo (salud como fertilidad; contrato entre borradores); terraformación, recursos, cultivos, caminos y edificios (débiles). Publica cobertura, consumo de agua y aporte de materia orgánica que leen hidrología, clima y suelo |
 | 8 | produccion/zonas | Núcleo | MVP | borrador (2026-11-27; 9 preguntas) | generación, recursos; almacenamiento (contrato que zonas confirma); edificios, recolección, procesos, trabajo, transporte y la extensión de trazado leen sus requisitos («Requisitos que deja a otros sistemas») |
 | 9 | colonos/atributos-y-habilidades | Núcleo | MVP | aprobado (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
-| 10 | colonos/necesidades | Núcleo | MVP | borrador (2026-11-27; 16 preguntas) | tiempo, recursos, clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26); hidrología (agua visible como fuente); almacenamiento (comida); edificios (vivienda); ciclo de vida, trabajo y transporte (contratos provisionales) |
+| 10 | colonos/necesidades | Núcleo | MVP | borrador (2026-11-27; 16 preguntas) | tiempo (horario validado con sus franjas), recursos (comida y ceniza, que define), avisos (dos tipos nuevos), generación (`lena_arranque_min_m3` = 5), atributos (jornada), clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26); hidrología (agua visible como fuente); almacenamiento (comida); edificios (vivienda); ciclo de vida, trabajo y transporte (contratos provisionales) |
 | 11 | colonos/trabajo | Núcleo | MVP | sin especificación | zonas, atributos, necesidades |
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | sin especificación | atributos, necesidades, tiempo |
 | 13 | construccion/obras | Núcleo | MVP | borrador (2026-11-27; 11 preguntas) | recursos; trabajo y transporte (contratos provisionales); generación e hidrología (débiles). Ejecuta los tramos de terraformación, caminos y almacenamiento (y luego edificios y obras hidráulicas) |
 | 14 | construccion/edificios | Núcleo | MVP (rectangular) | sin especificación | obras, zonas |
 | 15 | produccion/procesos-y-subproductos | Núcleo | MVP (mínimo) | sin especificación | recursos, zonas |
 | 16 | produccion/recoleccion | Núcleo | MVP | sin especificación | generación, vegetación, zonas, trabajo |
-| 17 | logistica/almacenamiento | Núcleo | MVP | aprobado (2026-11-27) | recursos (fuerte); zonas (contrato provisional); obras (provisional: preparación y vaciados); hidrología (débil: lámina); terraformación y tiempo (débiles). Frontera propuesta con transporte (`logistica/almacenamiento`, «Frontera propuesta») |
+| 17 | logistica/almacenamiento | Núcleo | MVP | aprobado (2026-11-27) | recursos (fuerte); zonas (contrato confirmado por su borrador); obras (preparación y vaciados; borrador); comida admitida en la pila exterior (decisión del usuario, 2026-11-27); hidrología (débil: lámina); terraformación y tiempo (débiles). Frontera propuesta con transporte (`logistica/almacenamiento`, «Frontera propuesta») |
 | 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | sin especificación | almacenamiento, caminos, trabajo |
 | 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación (tipo tierra o roca del sustrato), hidrología; ciclo de luz (débil: marca de tramo bajo agua); comparte `horas_retirar_planta` con recolección |
@@ -101,7 +101,7 @@ Estado de la especificación leído de las cabeceras.
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
 | logistica/almacenamiento | MVP: guarda también madera, leña y residuo vegetal, para que la leña llegue al calor mínimo (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
 | ecologia/vegetacion | MVP: con crecimiento o rebrote, para que la leña no sea una reserva que se agota (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
-| colonos/necesidades | Comida genérica y calor mínimo (MVP): el calor quema leña con el frío del clima y deja ceniza; es el sumidero de la leña en el MVP (decisión del usuario, 2026-11-26, en la revisión de `produccion/recursos-y-materiales`) | La variedad de la dieta llega con nutrición (Vertical slice); ver pregunta 4 |
+| colonos/necesidades | Comida genérica y calor mínimo (MVP): el calor quema leña con el frío del clima y deja ceniza; es el sumidero de la leña en el MVP (decisión del usuario, 2026-11-26, en la revisión de `produccion/recursos-y-materiales`) | La variedad de la dieta llega con nutrición (Vertical slice; pregunta 4, cerrada el 2026-11-27) |
 
 ### Dueños de condiciones transversales
 
@@ -224,6 +224,6 @@ Notas del orden:
 1. **[PREGUNTA]** Planta libre de edificios (D8, R-03): queda como trabajo futuro sin nivel. ¿Cuándo se decide su nivel?
 2. **[PREGUNTA]** ¿Quién elige el lugar del árbol del difunto (D36)? Se decide en `colonos/ciclo-de-vida`.
 3. Cerrada el 2026-11-24 (duración del día y del año, D18): ver "Cerradas" abajo. El número se conserva para no romper las referencias.
-4. **[PREGUNTA]** En el MVP, ¿la comida es genérica y la variedad de la dieta llega con `colonos/nutricion` en el vertical slice? (propuesta del mapa).
+4. Cerrada el 2026-11-27 (usuario, confirmado con las decisiones recomendadas sobre `colonos/necesidades`): en el MVP la comida es genérica y la variedad de la dieta llega con `colonos/nutricion` (vertical slice). El número se conserva para no romper las referencias.
 
 Cerradas: duración del día y del año y velocidades (D18), con el prototipo `prototypes/duracion-del-dia` (PROCEED, 2026-11-24) y la especificación `partida/tiempo`. Validación del bloque fundacional con terraformación y caminos aplicados directamente, sin colonos, y con lluvia y evaporación fijas en `data/` hasta que existan obras, clima y tiempo (usuario, 2026-11-21; ver ciclo 7).
