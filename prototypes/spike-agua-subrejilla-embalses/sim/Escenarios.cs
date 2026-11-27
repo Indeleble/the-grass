@@ -1,0 +1,544 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿subrejilla (8/4 m sobre relieve de 2 m) y embalses de nivel horizontal automáticos? / Fecha: 2026-11-27
+// Scenario runners copied from prototypes/spike-agua-render-paso-local/sim/Escenarios.cs (catalogue: «Escenarios de fidelidad»,
+// «Escenarios de tormenta»; known defects there apply). Changes for this spike:
+//  - NO wall-clock results (another session measures time on this machine): cost is counted (substeps, cells·substep, strips·substep)
+//    and turned into an ESTIMATE with G's measured throughput (Estimate);
+//  - storm spread over hours (exact integer schedule per cell), steady flows, diagonal meander, edits and obstacles.
+using Base.Valle;
+
+namespace Base;
+
+/// <summary>A coarse single-resolution IntWater seen on the fine raster (depth by a volume-preserving level fill per coarse cell).</summary>
+public sealed class Upscaled : IWater
+{
+    private readonly IntWater _w; private readonly Grid _fine; private readonly int _f;
+    public Upscaled(IntWater w, Grid fine, int f) { _w = w; _fine = fine; _f = f; }
+    public IntWater Inner => _w;
+    public string Name => _w.Name; public int Threads { get => _w.Threads; set => _w.Threads = value; }
+    public void InitChannel(float q) => _w.InitChannel(q);
+    public void Advance(float dt, float q) => _w.Advance(dt, q);
+    public double QAt(int k) => _w.QAt(k);
+    public double TotalVolumeM3() => _w.TotalVolumeM3();
+    public long Imbalance() => _w.Imbalance();
+    public ulong Hash() => _w.Hash();
+    public string Info() => _w.Info();
+    public void Rain(Func<int, int, float> f)
+    {
+        _w.Rain((x, y) => { float s = 0; for (int j = 0; j < _f; j++) for (int i = 0; i < _f; i++) s += f(x * _f + i, y * _f + j); return s / (_f * _f); });
+    }
+    public float DepthAt(int x, int y)
+    {
+        int cx = x / _f, cy = y / _f; float d = _w.DepthAt(cx, cy); if (d <= 0) return 0;
+        var z = new float[_f * _f]; for (int j = 0; j < _f; j++) for (int i = 0; i < _f; i++) z[j * _f + i] = _fine.Z[(cy * _f + j) * _fine.Nx + cx * _f + i];
+        Array.Sort(z); double vol = d * _f * _f, sum = 0, level = z[^1];
+        for (int m = 1; m <= z.Length; m++) { sum += z[m - 1]; double l = (vol + sum) / m; if (m == z.Length || l <= z[m]) { level = l; break; } }
+        return (float)Math.Max(0, level - _fine.Z[y * _fine.Nx + x]);
+    }
+}
+
+public static class Escenarios
+{
+    public static string F(double v, string fmt = "0.###") => Registro.F(v, fmt);
+
+    public static IWater Make(string spec, Grid g, Cfg c, int th, float[] ctlFacesX)
+    {
+        int[] Ctl(float cell) => ctlFacesX.Length == 0 ? Array.Empty<int>() : Water2.ControlColumns(cell, ctlFacesX);
+        SubWater Sub(string name, int f, bool lakes) => new(name, g, c.agua, f, th, Ctl(g.Cell * f), lakes ? c.lagos : null);
+        switch (spec)
+        {
+            case "ref": return new RefWater("ref", g, c.agua, th, Ctl(g.Cell));
+            case "int": return new IntWater("int", g, c.agua, th, Ctl(g.Cell));
+            case "int8":
+                {
+                    int f = (int)MathF.Round(8f / g.Cell); var gc = g.Aggregate(f);
+                    return new Upscaled(new IntWater("int8", gc, c.agua, th, Ctl(gc.Cell)), g, f);
+                }
+            case "sg2": return Sub("sg2", 1, false);   // F = 1: must equal int
+            case "sg4": return Sub("sg4", 2, false);   // A, 4 m
+            case "sg8": return Sub("sg8", 4, false);   // A, 8 m
+            case "lag2": return Sub("lag2", 1, true);  // B on 2 m
+            case "lag4": return Sub("lag4", 2, true);  // C (A 4 m + B)
+            case "lag8": return Sub("lag8", 4, true);  // C (A 8 m + B)
+            default: throw new ArgumentException(spec);
+        }
+    }
+
+    public static Grid Valley(float side, float cell, uint seed, ValleParams v, int th) => Grid.From(new Terrain(side, cell, seed, v, th));
+
+    // ------------------------------------------------------------------ algorithmic cost and its GPU ESTIMATE
+    /// <summary>Work of one step: substeps, cells·substep the kernel visits (tiles × T², minus node-interior cells), strips per face.</summary>
+    public readonly record struct Work(int Substeps, long Cells, long Open, int F, float Hmax, string Extra)
+    {
+        /// <summary>Equivalent 2 m cells·substep of G: a coarse cell does 2F strip faces + 1 volume + 1 table look-up against 2 + 1 of a
+        /// 2 m cell, so k = (2F + 3)/3 (1 for F = 1). Fixed before measuring.</summary>
+        public double Equivalent => F == 0 ? Cells : F == 1 ? Open : Open * (2.0 * F + 3.0) / 3.0;
+    }
+
+    public static Work WorkOf(IWater m) => m switch
+    {
+        IntWater w => new Work(w.SubstepsLastStep, w.CellSubstepsLastStep, w.CellSubstepsLastStep, 0, w.DepthOfUnits(w.MaxUnits()), ""),
+        Upscaled u => new Work(u.Inner.SubstepsLastStep, u.Inner.CellSubstepsLastStep, u.Inner.CellSubstepsLastStep, 0, 0, "(8 m aggregated: 1 coarse cell = 1 unit of work)"),
+        SubWater s => new Work(s.SubstepsLastStep, s.CellSubstepsLastStep, s.OpenCellSubstepsLastStep, s.F, s.HmaxLastStep,
+            s.St.Nodes > 0 || s.Name.StartsWith("lag") ? $"nodes={s.St.Nodes} node_cells={s.St.NodeCells} transitions={s.St.Transitions} broken={s.St.Broken} hmax_all={F(s.St.HmaxIfAllCells, "0.00")} node_ops={s.St.NodeOpsLastStep}" : ""),
+        _ => default
+    };
+
+    /// <summary>ESTIMATE, not measured: G ≈ 5·10⁹ cells·substep/s (storm, spike 3/4); band ×1–×1.5 for table look-ups and strips.</summary>
+    public static string Estimate(double equivalent)
+    {
+        double ms = equivalent / 5e9 * 1000, msHi = ms * 1.5;
+        return $"EST_gpu_ms={F(ms, "0.00")}-{F(msHi, "0.00")} EST_speed={F(40 / msHi, "0.0")}-{F(40 / ms, "0.0")}x";
+    }
+
+    private static string Summ(List<Work> w, string label)
+    {
+        if (w.Count == 0) return "";
+        var eq = w.Select(x => x.Equivalent).ToList(); var ss = w.Select(x => (double)x.Substeps).ToList();
+        int iMax = eq.IndexOf(eq.Max());
+        return $"{label}: substeps median={F(Banco.Mediana(ss), "0")} max={F(ss.Max(), "0")} | cells·substep median={F(Banco.Mediana(w.Select(x => (double)x.Cells).ToList()), "0")} | equivalent G work median={F(Banco.Mediana(eq) / 1e6, "0.00")} M max={F(eq.Max() / 1e6, "0.00")} M | median {Estimate(Banco.Mediana(eq))} | worst {Estimate(eq.Max())} | at_worst: substeps={w[iMax].Substeps} hmax={F(w[iMax].Hmax, "0.000")} {w[iMax].Extra}";
+    }
+
+    public static void Coste(Args a, Cfg c, Registro log, int th)
+    {
+        var k = c.coste; uint seed = a.UInt("seed", 42);
+        var specs = a.Str("methods", "sg8,sg4").Split(',');
+        var flows = a.Str("flows", "estiaje,primavera,pico").Split(',');
+        int steps = a.Int("steps", k.pasos_medidos);
+        double warmH = a.Dbl("warm-h", k.horas_calentamiento);
+        float side = (float)a.Dbl("lado", k.lado_m), dt = c.agua.paso_mundo_s;
+        var g = Valley(side, k.celda_m, seed, c.valle, th);
+        log.Line($"COSTE map={side} m fine cell={k.celda_m} m cells={(long)g.Nx * g.Ny:N0} seed={seed} step={dt}s warm={warmH}h measured={steps} threads={th} (counts, no wall clock)");
+        foreach (var spec in specs)
+            foreach (var flow in flows)
+            {
+                float q = c.agua.Flow(flow);
+                var m = Make(spec, g, c, th, Array.Empty<float>());
+                if (m is SubWater sw0) log.Line($"  tables {spec}: cpu_bytes={sw0.MemoryBytes():N0} gpu_bytes(sorted beds + strip beds)={sw0.TableBytesGpu():N0}");
+                m.InitChannel(q);
+                int warm = (int)(warmH * 3600 / dt);
+                for (int s = 0; s < warm; s++) m.Advance(dt, q);
+                var w = new List<Work>();
+                for (int s = 0; s < steps; s++) { m.Advance(dt, q); w.Add(WorkOf(m)); }
+                log.Line($"COSTE {spec} {flow} q={F(q, "0.000")} " + Summ(w, "") + $" | balance={m.Imbalance()} hash=0x{m.Hash():X16}");
+            }
+    }
+
+    // ------------------------------------------------------------------ hydrograph fidelity against the 0.5 m reference (1 km valley)
+    private static float Hydro(FidelidadP f, AguaP a, double h)
+    {
+        double t1 = f.horas_calentamiento, t2 = t1 + f.horas_subida, t3 = t2 + f.horas_meseta, t4 = t3 + f.horas_bajada;
+        float lo = a.QEstiaje, hi = a.QPico;
+        if (h < t1) return lo; if (h < t2) return lo + (hi - lo) * (float)((h - t1) / f.horas_subida);
+        if (h < t3) return hi; if (h < t4) return hi - (hi - lo) * (float)((h - t3) / f.horas_bajada);
+        return lo;
+    }
+
+    public sealed class Run { public double[][] Q = Array.Empty<double[]>(); public bool[] WetA = Array.Empty<bool>(), WetB = Array.Empty<bool>(), WetA1 = Array.Empty<bool>(); public double V1, VA; public string Info = ""; public long Imbalance; public ulong Hash; }
+
+    public static bool[] Raster(IWater m, int r, int nx, int ny, int x0, int x1, float thr)
+    {
+        var ras = new bool[(x1 - x0) * ny];
+        Parallel.For(0, ny, new ParallelOptions { MaxDegreeOfParallelism = 4 }, y =>
+        {
+            for (int x = x0; x < x1; x++)
+            {
+                int n = 0; for (int j = 0; j < r; j++) for (int i = 0; i < r; i++) if (m.DepthAt(x * r + i, y * r + j) > thr) n++;
+                ras[y * (x1 - x0) + x - x0] = n * 2 >= r * r;
+            }
+        });
+        return ras;
+    }
+
+    public static double Iou(bool[] a, bool[] b) { long i = 0, u = 0; for (int k = 0; k < a.Length; k++) { if (a[k] && b[k]) i++; if (a[k] || b[k]) u++; } return u == 0 ? 1 : (double)i / u; }
+    public static long Count(bool[] a) => a.LongCount(x => x);
+
+    private static ValleParams FidValley(Args a, Cfg c, out string tag)
+    {
+        var f = c.fidelidad; float? amp = a.Flag("amp") ? (float)a.Dbl("amp", 0) : null, lam = a.Flag("lambda") ? (float)a.Dbl("lambda", 0) : null;
+        float jit = (float)a.Dbl("jitter", f.jitter_centro_m);
+        tag = (amp.HasValue ? $"-a{amp}" : "") + (lam.HasValue ? $"-l{lam}" : "") + (jit != f.jitter_centro_m ? $"-j{jit}" : "");
+        return c.valle.With(f.ruido_amplitud_m, jit, amp, lam);
+    }
+
+    public static void Fidelidad(Args a, Cfg c, Registro log, int th)
+    {
+        var f = c.fidelidad; uint seed = a.UInt("seed", 42);
+        var v = FidValley(a, c, out string tag);
+        var specs = a.Str("methods", "int,int8,sg8,sg4").Split(',');
+        float dt = c.agua.paso_mundo_s;
+        int steps = (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta + f.horas_bajada + f.horas_final) * 3600 / dt);
+        int warm = (int)Math.Round(f.horas_calentamiento * 3600 / dt), platEnd = (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta) * 3600 / dt);
+        int riseEnd = (int)Math.Round((f.horas_calentamiento + f.horas_subida) * 3600 / dt);
+        var gc = Valley(f.lado_m, f.celda_cand_m, seed, v, th);
+        int r = (int)MathF.Round(f.celda_cand_m / f.celda_ref_m), cx0 = (int)(f.margen_borde_m / f.celda_cand_m), cx1 = (int)((f.lado_m - f.margen_borde_m) / f.celda_cand_m);
+        log.Line($"FID 1 km valley seed={seed} amp={v.sinuosidad_amplitud_m} lambda={v.sinuosidad_longitud_onda_m} jitter={v.jitter_centro_m} ref={f.celda_ref_m} m faces={string.Join('/', f.caras_control_x_m)} m Qlow={F(c.agua.QEstiaje, "0.000")} Qpeak={F(c.agua.QPico, "0.000")} steps={steps} criteria: IoU>={f.iou_min} peak_err<={f.error_pico_max * 100}%");
+        Run RunOne(IWater m, int rr, int nx, int ny)
+        {
+            var res = new Run { Q = f.caras_control_x_m.Select(_ => new double[steps]).ToArray() };
+            m.InitChannel(c.agua.QEstiaje);
+            for (int s = 0; s < steps; s++)
+            {
+                float q = Hydro(f, c.agua, (s + 0.5) * dt / 3600.0);
+                m.Advance(dt, q);
+                for (int k = 0; k < res.Q.Length; k++) res.Q[k][s] = m.QAt(k);
+                if (s == riseEnd - 1) res.WetA1 = Raster(m, rr, nx, ny, cx0, cx1, c.agua.profundidad_visible_min_m);
+                if (s == platEnd - 1) { res.WetA = Raster(m, rr, nx, ny, cx0, cx1, c.agua.profundidad_visible_min_m); res.VA = m.TotalVolumeM3(); }
+            }
+            res.WetB = Raster(m, rr, nx, ny, cx0, cx1, c.agua.profundidad_visible_min_m);
+            res.V1 = m.TotalVolumeM3(); res.Info = m.Info(); res.Imbalance = m.Imbalance(); res.Hash = m.Hash();
+            return res;
+        }
+        string cache = Path.Combine("resultados", "cache", $"ref-fid-{seed}-{f.celda_ref_m}-{f.ruido_amplitud_m}-{dt}{tag}.json");
+        Run rr;
+        var jo = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        string refSpec = a.Str("ref", "ref");
+        if (refSpec != "ref") { rr = RunOne(Make(refSpec, gc, c, th, f.caras_control_x_m), 1, gc.Nx, gc.Ny); log.Line($"(reference = {refSpec} on the {f.celda_cand_m} m grid)"); }
+        else if (File.Exists(cache) && !a.Flag("no-cache")) { rr = System.Text.Json.JsonSerializer.Deserialize<Run>(File.ReadAllText(cache), jo)!; log.Line($"(reference from cache {cache})"); }
+        else
+        {
+            var gr = Valley(f.lado_m, f.celda_ref_m, seed, v, th);
+            rr = RunOne(Make("ref", gr, c, th, f.caras_control_x_m), r, gc.Nx, gc.Ny);
+            Directory.CreateDirectory(Path.GetDirectoryName(cache)!); File.WriteAllText(cache, System.Text.Json.JsonSerializer.Serialize(rr, jo));
+        }
+        log.Line($"REF wet_plateau={Count(rr.WetA)} wet_end={Count(rr.WetB)} vol_plateau_m3={F(rr.VA, "0")} vol_end_m3={F(rr.V1, "0")} {rr.Info}");
+        var baseQ = rr.Q.Select(q => q.Skip(warm - 5).Take(5).Average()).ToArray(); var peakQ = rr.Q.Select(q => q.Max()).ToArray();
+        int Cross(double[] q, double lv) { for (int i = 0; i < q.Length; i++) if (q[i] >= lv) return i; return -1; }
+        for (int k = 0; k < rr.Q.Length; k++) log.Line($"REF face x={f.caras_control_x_m[k]}: base={F(baseQ[k], "0.000")} peak={F(peakQ[k], "0.000")} t50_min={F((Cross(rr.Q[k], baseQ[k] + 0.5 * (peakQ[k] - baseQ[k])) - warm) * dt / 60, "0")}");
+        foreach (var spec in specs)
+        {
+            var m = Make(spec, gc, c, th, f.caras_control_x_m);
+            var cr = RunOne(m, 1, gc.Nx, gc.Ny);
+            double worst = 0;
+            log.Line($"CAND {spec}: balance={cr.Imbalance} hash=0x{cr.Hash:X16} vol_plateau_m3={F(cr.VA, "0")} vol_end_m3={F(cr.V1, "0")} {cr.Info}");
+            for (int k = 0; k < cr.Q.Length; k++)
+            {
+                double pk = cr.Q[k].Max(), err = (pk - peakQ[k]) / peakQ[k]; worst = Math.Max(worst, Math.Abs(err));
+                int cs = Cross(cr.Q[k], baseQ[k] + 0.5 * (peakQ[k] - baseQ[k]));
+                log.Line($"  face x={f.caras_control_x_m[k]}: peak_err={F(100 * err, "0.0")}% t50_min={F(cs < 0 ? double.NaN : (cs - warm) * dt / 60, "0")}");
+            }
+            double iouA = Iou(cr.WetA, rr.WetA), iouB = Iou(cr.WetB, rr.WetB);
+            string rise = rr.WetA1.Length == cr.WetA1.Length && rr.WetA1.Length > 0 ? $" | end of rise IoU={F(Iou(cr.WetA1, rr.WetA1), "0.000")}" : "";
+            log.Line($"  extent plateau IoU={F(iouA, "0.000")} (cand {Count(cr.WetA)} / ref {Count(rr.WetA)} cells){rise} | after recession IoU={F(iouB, "0.000")} (cand {Count(cr.WetB)} / ref {Count(rr.WetB)}) | max|peak_err|={F(100 * worst, "0.0")}% -> {(iouA >= f.iou_min && worst <= f.error_pico_max ? "MEETS" : "FAILS")} the fidelity criteria");
+        }
+    }
+
+    // ------------------------------------------------------------------ steady flow (estiaje, primavera) against the 0.5 m reference
+    public static void FidFlujo(Args a, Cfg c, Registro log, int th)
+    {
+        var f = c.fidelidad; uint seed = a.UInt("seed", 42);
+        var v = c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m);
+        var specs = a.Str("methods", "int,int8,sg8,sg4").Split(',');
+        float dt = c.agua.paso_mundo_s; float hours = (float)a.Dbl("horas", c.subrejilla.flujo_horas);
+        int steps = (int)Math.Round(hours * 3600 / dt), last = (int)Math.Round(3600 / dt);
+        var gc = Valley(f.lado_m, f.celda_cand_m, seed, v, th);
+        int r = (int)MathF.Round(f.celda_cand_m / f.celda_ref_m), cx0 = (int)(f.margen_borde_m / f.celda_cand_m), cx1 = (int)((f.lado_m - f.margen_borde_m) / f.celda_cand_m);
+        var thr = new[] { c.agua.profundidad_visible_min_m, 0.01f };
+        var jo = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        foreach (var flow in a.Str("flows", "estiaje,primavera").Split(','))
+        {
+            float q = c.agua.Flow(flow);
+            log.Line($"FLUJO {flow} q={F(q, "0.000")} constant for {hours} h from the in-bank state, 1 km, extent at the end");
+            (bool[][] wet, double vol, double[] qm, string info, long imb) RunOne(IWater m, int rr)
+            {
+                var acc = new double[f.caras_control_x_m.Length];
+                m.InitChannel(q);
+                for (int s = 0; s < steps; s++) { m.Advance(dt, q); if (s >= steps - last) for (int k = 0; k < acc.Length; k++) acc[k] += m.QAt(k) / last; }
+                return (thr.Select(t => Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, t)).ToArray(), m.TotalVolumeM3(), acc, m.Info(), m.Imbalance());
+            }
+            string cache = Path.Combine("resultados", "cache", $"ref-flujo-{seed}-{flow}-{f.ruido_amplitud_m}-{hours}.json");
+            (bool[][] wet, double vol, double[] qm, string info, long imb) rf;
+            if (File.Exists(cache)) { var o = System.Text.Json.JsonSerializer.Deserialize<FlujoRef>(File.ReadAllText(cache), jo)!; rf = (o.Wet, o.Vol, o.Qm, o.Info, 0); log.Line($"(reference from cache {cache})"); }
+            else
+            {
+                var gr = Valley(f.lado_m, f.celda_ref_m, seed, v, th);
+                rf = RunOne(Make("ref", gr, c, th, f.caras_control_x_m), r);
+                Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
+                File.WriteAllText(cache, System.Text.Json.JsonSerializer.Serialize(new FlujoRef { Wet = rf.wet, Vol = rf.vol, Qm = rf.qm, Info = rf.info }, jo));
+            }
+            log.Line($"REF vol_m3={F(rf.vol, "0")} q_last_hour={string.Join('/', rf.qm.Select(x => F(x, "0.000")))} wet>5cm={Count(rf.wet[0])} wet>1cm={Count(rf.wet[1])} {rf.info}");
+            foreach (var spec in specs)
+            {
+                var cr = RunOne(Make(spec, gc, c, th, f.caras_control_x_m), 1);
+                double i5 = Iou(cr.wet[0], rf.wet[0]), i1 = Iou(cr.wet[1], rf.wet[1]);
+                log.Line($"CAND {spec} {flow}: IoU>5cm={F(i5, "0.000")} ({Count(cr.wet[0])}/{Count(rf.wet[0])}) IoU>1cm={F(i1, "0.000")} ({Count(cr.wet[1])}/{Count(rf.wet[1])}) vol_m3={F(cr.vol, "0")} ({F(100 * (cr.vol - rf.vol) / rf.vol, "0.0")}%) q_last_hour={string.Join('/', cr.qm.Select(x => F(x, "0.000")))} balance={cr.imb} -> {(i5 >= f.iou_min ? "MEETS" : "FAILS")} IoU>={f.iou_min} | {cr.info}");
+            }
+        }
+    }
+    public sealed class FlujoRef { public bool[][] Wet = Array.Empty<bool[]>(); public double Vol; public double[] Qm = Array.Empty<double>(); public string Info = ""; }
+
+    // ------------------------------------------------------------------ storm rain: in one step or spread over hours (exact integers per 2 m cell)
+    /// <summary>Depth per fine cell for step s: all of it at s = 0, or an exact integer schedule of the 2 m cell's units over n steps.</summary>
+    public static Func<int, int, float>? RainAt(int s, int n, float rainM, float cell, double unitM3, Func<int, int, bool> mask)
+    {
+        if (s >= n) return null;
+        if (n == 1) return (x, y) => mask(x, y) ? rainM : 0f;
+        double area = (double)cell * cell; long u = (long)Math.Round(rainM * area / unitM3);
+        long du = (s + 1) * u / n - s * u / n;
+        if (cell < 1f) { float d = rainM / n; return (x, y) => mask(x, y) ? d : 0f; } // the float 0.5 m reference
+        float dd = (float)(du * unitM3 / area);
+        return (x, y) => mask(x, y) ? dd : 0f;
+    }
+
+    public static void TormentaCoste(Args a, Cfg c, Registro log, int th)
+    {
+        var k = c.coste; var s0 = c.tormenta; uint seed = a.UInt("seed", 42);
+        var specs = a.Str("methods", "sg8,sg4").Split(',');
+        var fracs = a.Str("fracs", string.Join(',', s0.fracciones_escorrentia.Select(x => F(x)))).Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        float dt = c.agua.paso_mundo_s, side = (float)a.Dbl("lado", k.lado_m);
+        double spreadH = a.Dbl("reparto-h", 0);
+        int nRain = spreadH > 0 ? (int)Math.Round(spreadH * 3600 / dt) : 1;
+        int steps = a.Int("steps", spreadH > 0 ? c.subrejilla.pasos_coste_reparto : s0.pasos_coste);
+        var g = Valley(side, k.celda_m, seed, c.valle, th);
+        float rain = c.agua.lamina_tormenta_mm * 1e-3f;
+        log.Line($"TORMENTA-COSTE map={side} m rain={c.agua.lamina_tormenta_mm} mm over {nRain} step(s), inflow=estiaje, steps={steps}, threads={th} (counts, no wall clock)");
+        foreach (var spec in specs)
+            foreach (var frac in fracs)
+            {
+                var m = Make(spec, g, c, th, Array.Empty<float>());
+                m.InitChannel(c.agua.QEstiaje);
+                var mask = Water2.RunoffMask(g.Cell, frac, s0.escala_parche_m, seed);
+                var w = new List<Work>();
+                var diag = new List<string>();
+                if (m is SubWater sd && a.Flag("diag")) sd.Diag = true;
+                for (int s = 0; s < steps; s++)
+                {
+                    var rf = RainAt(s, nRain, rain, g.Cell, c.agua.UnitM3, mask); if (rf != null) m.Rain(rf);
+                    m.Advance(dt, c.agua.QEstiaje); w.Add(WorkOf(m));
+                    if (m is SubWater sw && sw.Diag && (s < 3 || s % 10 == 9)) diag.Add($"s{s + 1}:hmax={F(sw.St.DiagHmax, "0.00")}(u={F(sw.St.DiagUAtHmax, "0.00")})/moving={F(sw.St.DiagHmaxMoving, "0.00")}");
+                    if (a.Flag("trace") && (s < 5 || s % 10 == 9)) log.Line($"  step {s + 1}: {m.Info()}");
+                }
+                log.Line($"TORMENTA {spec} runoff={frac} " + Summ(w, "all") + $" | balance={m.Imbalance()} hash=0x{m.Hash():X16}");
+                log.Line($"  first 10 steps: " + Summ(w.Take(10).ToList(), "first10"));
+                if (diag.Count > 0) log.Line($"  P0 (deepest cell, its speed, deepest moving cell): {string.Join(' ', diag)}");
+            }
+    }
+
+    // ------------------------------------------------------------------ storm fidelity on 1 km (S2: against the 2 m global int; optional 0.5 m)
+    public static void TormentaFidelidad(Args a, Cfg c, Registro log, int th)
+    {
+        var f = c.fidelidad; var s0 = c.tormenta; uint seed = a.UInt("seed", 42);
+        var v = c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m);
+        var specs = a.Str("methods", "int8,sg8,sg4").Split(',');
+        float dt = c.agua.paso_mundo_s, rain = c.agua.lamina_tormenta_mm * 1e-3f;
+        double spreadH = a.Dbl("reparto-h", 0);
+        int nRain = spreadH > 0 ? (int)Math.Round(spreadH * 3600 / dt) : 1;
+        double hours = a.Dbl("horas", spreadH > 0 ? spreadH + 1 : s0.horas_fidelidad);
+        int steps = (int)Math.Round(hours * 3600 / dt);
+        int snap = spreadH > 0 ? nRain : (int)(3600 / dt); // extent: 1 h after the burst, or at the end of the spread rain
+        float frac = (float)a.Dbl("frac", s0.fraccion_fidelidad);
+        float[] faces = f.caras_control_x_m.Concat(new[] { s0.lado_fidelidad_m - 8 }).ToArray();
+        var gc = Valley(s0.lado_fidelidad_m, f.celda_cand_m, seed, v, th);
+        int r = (int)MathF.Round(f.celda_cand_m / f.celda_ref_m), cx0 = (int)(f.margen_borde_m / f.celda_cand_m), cx1 = (int)((s0.lado_fidelidad_m - f.margen_borde_m) / f.celda_cand_m);
+        var thr = new[] { c.agua.profundidad_visible_min_m, 0.01f };
+        log.Line($"TORMENTA-FID 1 km rain={c.agua.lamina_tormenta_mm} mm over {nRain} step(s) runoff={frac} hours={hours} snapshot_step={snap} faces={string.Join('/', faces)} thresholds={string.Join('/', thr)} m");
+        (double[][] q, bool[][] wS, bool[][] wEnd, double v1, string info, long imb, ulong hash) RunOne(IWater m, int rr, float cell)
+        {
+            var q = faces.Select(_ => new double[steps]).ToArray(); bool[][] w1 = Array.Empty<bool[]>();
+            m.InitChannel(c.agua.QEstiaje);
+            var mask = Water2.RunoffMask(cell, frac, s0.escala_parche_m, seed);
+            for (int s = 0; s < steps; s++)
+            {
+                var rf = RainAt(s, nRain, rain, cell, c.agua.UnitM3, mask); if (rf != null) m.Rain(rf);
+                m.Advance(dt, c.agua.QEstiaje);
+                for (int k = 0; k < faces.Length; k++) q[k][s] = m.QAt(k);
+                if (s == snap - 1) w1 = thr.Select(t => Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, t)).ToArray();
+            }
+            var we = thr.Select(t => Raster(m, rr, gc.Nx, gc.Ny, cx0, cx1, t)).ToArray();
+            return (q, w1, we, m.TotalVolumeM3(), m.Info(), m.Imbalance(), m.Hash());
+        }
+        string refSpec = a.Str("ref", "int");
+        var jo = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        (double[][] q, bool[][] wS, bool[][] wEnd, double v1, string info, long imb, ulong hash) rf;
+        string cache = Path.Combine("resultados", "cache", $"ref-tormenta-{refSpec}-{seed}-{frac}-{nRain}-{hours}.json");
+        if (File.Exists(cache)) { var o = System.Text.Json.JsonSerializer.Deserialize<TormentaRef>(File.ReadAllText(cache), jo)!; rf = (o.Q, o.WS, o.WEnd, o.V1, o.Info, 0, 0); log.Line($"(reference from cache {cache})"); }
+        else
+        {
+            var gr = refSpec == "ref" ? Valley(s0.lado_fidelidad_m, f.celda_ref_m, seed, v, th) : gc;
+            rf = RunOne(Make(refSpec, gr, c, th, faces), refSpec == "ref" ? r : 1, gr.Cell);
+            Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
+            File.WriteAllText(cache, System.Text.Json.JsonSerializer.Serialize(new TormentaRef { Q = rf.q, WS = rf.wS, WEnd = rf.wEnd, V1 = rf.v1, Info = rf.info }, jo));
+        }
+        log.Line($"REF {refSpec} on {(refSpec == "ref" ? f.celda_ref_m : f.celda_cand_m)} m: volume_end_m3={F(rf.v1, "0")} {rf.info}");
+        for (int k = 0; k < faces.Length; k++) log.Line($"REF face x={faces[k]}: peak={F(rf.q[k].Max(), "0.000")} at_min={Array.IndexOf(rf.q[k], rf.q[k].Max())}");
+        foreach (var spec in specs)
+        {
+            var cr = RunOne(Make(spec, gc, c, th, faces), 1, gc.Cell);
+            log.Line($"CAND {spec}: balance={cr.imb} hash=0x{cr.hash:X16} volume_end_m3={F(cr.v1, "0")} {cr.info}");
+            double worst = 0;
+            for (int k = 0; k < faces.Length; k++)
+            {
+                double pk = cr.q[k].Max(), pr = rf.q[k].Max(), err = (pk - pr) / pr; worst = Math.Max(worst, Math.Abs(err));
+                log.Line($"  face x={faces[k]}: peak={F(pk, "0.000")} err={F(100 * err, "0.0")}% at_min={Array.IndexOf(cr.q[k], pk)}");
+            }
+            for (int t = 0; t < thr.Length; t++)
+                log.Line($"  extent >{thr[t]} m: IoU_snap={F(Iou(cr.wS[t], rf.wS[t]), "0.000")} (cand {Count(cr.wS[t])} / ref {Count(rf.wS[t])}) IoU_end={F(Iou(cr.wEnd[t], rf.wEnd[t]), "0.000")} (cand {Count(cr.wEnd[t])} / ref {Count(rf.wEnd[t])})");
+            double iou = Iou(cr.wS[0], rf.wS[0]);
+            log.Line($"  -> max|peak_err|={F(100 * worst, "0.0")}% IoU_snap(visible)={F(iou, "0.000")}: {(iou >= f.iou_min && worst <= f.error_pico_max ? "MEETS" : "FAILS")}");
+        }
+    }
+    public sealed class TormentaRef { public double[][] Q = Array.Empty<double[]>(); public bool[][] WS = Array.Empty<bool[]>(), WEnd = Array.Empty<bool[]>(); public double V1; public string Info = ""; }
+
+    // ------------------------------------------------------------------ determinism: runs and threads (with lakes forming and breaking)
+    public static void Determinismo(Args a, Cfg c, Registro log, int th)
+    {
+        uint seed = a.UInt("seed", 42); float dt = c.agua.paso_mundo_s, rain = c.agua.lamina_tormenta_mm * 1e-3f;
+        var g = Valley(1000, 2, seed, c.valle, th);
+        var mask = Water2.RunoffMask(g.Cell, 0.25f, c.tormenta.escala_parche_m, seed);
+        foreach (var spec in a.Str("methods", "int,sg2,sg8,sg4,lag2,lag8").Split(','))
+        {
+            var res = new List<string>();
+            foreach (var (label, t) in new[] { ("4t_a", 4), ("4t_b", 4), ("2t", 2), ("1t", 1) })
+            {
+                var m = Make(spec, g, c, t, Array.Empty<float>());
+                m.InitChannel(c.agua.QEstiaje);
+                for (int s = 0; s < 60; s++) { if (s == 5) m.Rain((x, y) => mask(x, y) ? rain : 0f); m.Advance(dt, s < 30 ? c.agua.QPico : c.agua.QEstiaje); }
+                res.Add($"{label}=0x{m.Hash():X16}(imb={m.Imbalance()})");
+            }
+            bool same = res.Select(x => x[(x.IndexOf('=') + 1)..x.IndexOf('(')]).Distinct().Count() == 1;
+            log.Line($"DET {spec} 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): {string.Join("  ", res)} -> {(same ? "IDENTICAL" : "DIFFERENT")}");
+        }
+    }
+
+    // ------------------------------------------------------------------ edits: cost of rebuilding the tables, balance and determinism with edits
+    private static List<(int fx, int fy, float z)> Square(SubWater w, int fx0, int fy0, int side, Func<float, float> z)
+    {
+        var l = new List<(int, int, float)>();
+        for (int y = fy0; y < fy0 + side && y < w.NyF; y++) for (int x = fx0; x < fx0 + side && x < w.NxF; x++) l.Add((x, y, z(w.FineZ(x, y))));
+        return l;
+    }
+
+    public static void Editar(Args a, Cfg c, Registro log, int th)
+    {
+        uint seed = a.UInt("seed", 42); float dt = c.agua.paso_mundo_s; var e = c.subrejilla;
+        var g = Valley(1000, 2, seed, c.valle, th);
+        foreach (var spec in a.Str("methods", "sg2,sg4,sg8,lag8").Split(','))
+        {
+            var hashes = new List<string>();
+            foreach (int t in new[] { 4, 4, 1 })
+            {
+                var m = (SubWater)Make(spec, g, c, t, Array.Empty<float>());
+                m.InitChannel(c.agua.QPico);
+                var rng = new Rng(seed ^ 0xB01DFACEu);
+                var lines = new List<string>();
+                int side = (int)MathF.Round(e.edificio_lado_m / g.Cell);
+                for (int s = 0; s < 40; s++)
+                {
+                    if (s == 10 || s == 11)
+                        foreach (int nb in e.edificios_por_paso)
+                        {
+                            var all = new List<(int, int, float)>();
+                            for (int b = 0; b < nb; b++)
+                            {
+                                int fx = (int)(rng.NextFloat() * (m.NxF - side)), fy = (int)(rng.NextFloat() * (m.NyF - side));
+                                all.AddRange(Square(m, fx, fy, side, z => z + e.edificio_altura_m));
+                            }
+                            var cost = m.SetFine(all);
+                            if (s == 10) lines.Add($"{nb} building(s) of {e.edificio_lado_m} m: coarse_tables={cost.CoarseCells} values_sorted={cost.ValuesSorted} strips={cost.Strips}");
+                        }
+                    if (s == 20)
+                        foreach (float lado in e.terraformacion_lado_m)
+                        {
+                            int sd = (int)MathF.Round(lado / g.Cell);
+                            var cost = m.SetFine(Square(m, m.NxF / 2 - sd / 2, m.NyF / 2 - sd / 2, sd, z => z + e.terraformacion_desnivel_m));
+                            lines.Add($"terraform {lado}x{lado} m ({e.terraformacion_desnivel_m} m): coarse_tables={cost.CoarseCells} values_sorted={cost.ValuesSorted} strips={cost.Strips}");
+                        }
+                    m.Advance(dt, c.agua.QPico);
+                }
+                hashes.Add($"{t}t=0x{m.Hash():X16}(imb={m.Imbalance()})");
+                if (hashes.Count == 1) foreach (var l in lines) log.Line($"EDIT {spec} (F={m.F}, cell {m.Dx} m): {l}");
+            }
+            bool same = hashes.Select(x => x[(x.IndexOf('=') + 1)..x.IndexOf('(')]).Distinct().Count() == 1;
+            log.Line($"EDIT-DET {spec}: 40 pico steps with edits at steps 10, 11, 20: {string.Join("  ", hashes)} -> {(same ? "IDENTICAL" : "DIFFERENT")}");
+        }
+    }
+
+    // ------------------------------------------------------------------ thin wall (1 fine cell, level crest) across the valley: does it hold?
+    /// <summary>
+    /// A wall one 2 m cell thick across the whole valley (dam), straight at each of the F positions inside a coarse cell, or diagonal
+    /// (45°). Leak = water that ends downstream of the wall (stored, on the 2 m raster) plus what left the domain. Reference: sg2 (2 m).
+    /// </summary>
+    public static void Muro(Args a, Cfg c, Registro log, int th)
+    {
+        var f = c.fidelidad; var e = c.subrejilla; uint seed = a.UInt("seed", 42);
+        var v = c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m);
+        var gc = Valley(f.lado_m, f.celda_cand_m, seed, v, th);
+        float dt = c.agua.paso_mundo_s;
+        int steps = (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta) * 3600 / dt);
+        int xw = (int)MathF.Round(e.muro_x_m / gc.Cell);
+        float crest = v.cota_origen_m - v.pendiente_cauce * e.muro_x_m - v.profundidad_cauce_m + e.muro_altura_m;
+        var cases = new List<(string name, Func<int, int, bool> wall, Func<int, int, bool> down)>();
+        foreach (int off in new[] { 0, 1, 2, 3 }) { int x = xw - xw % 4 + off; cases.Add(($"straight x={x * gc.Cell} m (fine column {x % 4} of 4)", (fx, fy) => fx == x, (fx, fy) => fx > x)); }
+        cases.Add(("diagonal 45°", (fx, fy) => fx - fy == xw - gc.Ny / 2, (fx, fy) => fx - fy > xw - gc.Ny / 2));
+        log.Line($"MURO 1 km, wall 1 cell thick, level crest {F(crest, "0.00")} m ({e.muro_altura_m} m above the channel bed at {e.muro_x_m} m), hydrograph rise + plateau ({steps} steps); leak = water downstream of the wall + water out");
+        foreach (var (name, wall, down) in cases)
+        {
+            var parts = new List<string>(); double refLeak = double.NaN;
+            foreach (var spec in a.Str("methods", "sg2,sg4,sg8").Split(','))
+            {
+                var m = (SubWater)Make(spec, gc, c, th, Array.Empty<float>());
+                var cells = new List<(int, int, float)>();
+                for (int fy = 0; fy < gc.Ny; fy++) for (int fx = 0; fx < gc.Nx; fx++) if (wall(fx, fy)) cells.Add((fx, fy, MathF.Max(m.FineZ(fx, fy), crest)));
+                m.SetFine(cells);
+                m.InitChannel(c.agua.QEstiaje);
+                double down0 = DownVolume(m, down, gc);
+                for (int s = 0; s < steps; s++) m.Advance(dt, Hydro(f, c.agua, (s + 0.5) * dt / 3600.0));
+                double leak = DownVolume(m, down, gc) + m.UnitsOut() * c.agua.UnitM3 - down0;
+                if (spec == "sg2") refLeak = leak;
+                parts.Add($"{spec} leak={F(leak, "0")} m3 (in {F(m.UnitsIn * c.agua.UnitM3, "0")} m3) balance={m.Imbalance()}");
+            }
+            log.Line($"MURO {name}: {string.Join(" | ", parts)}");
+        }
+    }
+
+    private static double DownVolume(SubWater m, Func<int, int, bool> down, Grid g)
+    {
+        double s = 0; for (int fy = 0; fy < g.Ny; fy++) for (int fx = 0; fx < g.Nx; fx++) if (down(fx, fy)) s += m.DepthAt(fx, fy);
+        return s * g.Cell * g.Cell;
+    }
+
+    // ------------------------------------------------------------------ obstacles: buildings on the floodplain, coarse candidates against the same buildings at 2 m
+    public static void ObstFid(Args a, Cfg c, Registro log, int th)
+    {
+        var f = c.fidelidad; var e = c.subrejilla; uint seed = a.UInt("seed", 42);
+        var v = c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m);
+        var terr = new Terrain(f.lado_m, f.celda_cand_m, seed, v, th); var gc = Grid.From(terr);
+        int side = (int)MathF.Round(e.edificio_lado_m / gc.Cell);
+        var rng = new Rng(seed ^ 0x0B57AC1Eu); var sites = new List<(int, int)>();
+        while (sites.Count < e.obstaculos_n)
+        {
+            int fx = (int)(rng.NextFloat() * (gc.Nx - side)), fy = (int)(rng.NextFloat() * (gc.Ny - side));
+            float sd = MathF.Abs(terr.SignedDistance(fx + side / 2, fy + side / 2));
+            bool clear = true; for (int j = 0; j < side && clear; j++) for (int i = 0; i < side && clear; i++) if (gc.IsChannel(fx + i, fy + j)) clear = false;
+            if (clear && sd < e.obstaculos_banda_m) sites.Add((fx, fy));
+        }
+        float[] faces = f.caras_control_x_m; float dt = c.agua.paso_mundo_s;
+        int steps = (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta + f.horas_bajada + f.horas_final) * 3600 / dt);
+        int platEnd = (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta) * 3600 / dt);
+        int cx0 = (int)(f.margen_borde_m / f.celda_cand_m), cx1 = (int)((f.lado_m - f.margen_borde_m) / f.celda_cand_m);
+        log.Line($"OBST {sites.Count} buildings {e.edificio_lado_m} m (+{e.edificio_altura_m} m) within {e.obstaculos_banda_m} m of the channel, hydrograph of FID; reference = sg2 (2 m) with the same buildings");
+        (double[][] q, bool[] wet, double vol) RunOne(string spec, bool build)
+        {
+            var m = (SubWater)Make(spec, gc, c, th, faces);
+            if (build) { var all = new List<(int, int, float)>(); foreach (var (fx, fy) in sites) all.AddRange(Square(m, fx, fy, side, z => z + e.edificio_altura_m)); m.SetFine(all); }
+            var q = faces.Select(_ => new double[steps]).ToArray(); bool[] wet = Array.Empty<bool>();
+            m.InitChannel(c.agua.QEstiaje);
+            for (int s = 0; s < steps; s++)
+            {
+                m.Advance(dt, Hydro(f, c.agua, (s + 0.5) * dt / 3600.0));
+                for (int k = 0; k < faces.Length; k++) q[k][s] = m.QAt(k);
+                if (s == platEnd - 1) wet = Raster(m, 1, gc.Nx, gc.Ny, cx0, cx1, c.agua.profundidad_visible_min_m);
+            }
+            if (m.Imbalance() != 0) log.Line($"  !! balance {spec} = {m.Imbalance()}");
+            return (q, wet, m.TotalVolumeM3());
+        }
+        var r0 = RunOne("sg2", false); var rb = RunOne("sg2", true);
+        log.Line($"REF sg2 without buildings: wet_plateau={Count(r0.wet)}; with buildings: wet_plateau={Count(rb.wet)} (IoU between them {F(Iou(r0.wet, rb.wet), "0.000")}) peaks={string.Join('/', rb.q.Select(x => F(x.Max(), "0.000")))}");
+        foreach (var spec in a.Str("methods", "sg8,sg4").Split(','))
+        {
+            var cr = RunOne(spec, true); var c0 = RunOne(spec, false);
+            double worst = 0; for (int k = 0; k < faces.Length; k++) worst = Math.Max(worst, Math.Abs(cr.q[k].Max() - rb.q[k].Max()) / rb.q[k].Max());
+            long diffRef = r0.wet.Zip(rb.wet).LongCount(p => p.First != p.Second), diffCand = c0.wet.Zip(cr.wet).LongCount(p => p.First != p.Second);
+            log.Line($"CAND {spec} with buildings: IoU={F(Iou(cr.wet, rb.wet), "0.000")} (cand {Count(cr.wet)} / ref {Count(rb.wet)}) max|peak_err|={F(100 * worst, "0.0")}% | cells changed by the buildings: ref {diffRef}, cand {diffCand}");
+        }
+    }
+}

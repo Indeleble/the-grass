@@ -1,0 +1,7 @@
+# det det --methods sg8,sg4,lag2,lag8 --out resultados/tmp-det2.txt
+# 2026-11-27 19:44 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+DET sg8 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 4t_a=0x1F225A953BA9BF93(imb=0)  4t_b=0x1F225A953BA9BF93(imb=0)  2t=0x1F225A953BA9BF93(imb=0)  1t=0x1F225A953BA9BF93(imb=0) -> IDENTICAL
+DET sg4 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 4t_a=0xE3BCDE580ADC167F(imb=0)  4t_b=0xE3BCDE580ADC167F(imb=0)  2t=0xE3BCDE580ADC167F(imb=0)  1t=0xE3BCDE580ADC167F(imb=0) -> IDENTICAL
+DET lag2 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 4t_a=0xDA7678D97D7A3A7D(imb=0)  4t_b=0xDA7678D97D7A3A7D(imb=0)  2t=0xDA7678D97D7A3A7D(imb=0)  1t=0xDA7678D97D7A3A7D(imb=0) -> IDENTICAL
+DET lag8 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 4t_a=0xCAB37D182295111A(imb=0)  4t_b=0xCAB37D182295111A(imb=0)  2t=0xCAB37D182295111A(imb=0)  1t=0xCAB37D182295111A(imb=0) -> IDENTICAL
