@@ -31,7 +31,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | agriculture.md | ## Agricultura | agricultura/cultivos | pendiente | |
 | agriculture.md | ### Ciclo de Cultivo | agricultura/cultivos | pendiente | |
 | agriculture.md | ### Rendimiento y Calidad de la Cosecha | agricultura/cultivos, colonos/trabajo | pendiente | C13: unificar la fórmula de eficiencia en colonos/trabajo |
-| agriculture.md | ### Catálogo de Cultivos | agricultura/cultivos | pendiente | nopal (D23) |
+| agriculture.md | ### Catálogo de Cultivos | agricultura/cultivos | pendiente | nopal (D23); recolección (borrador 2026-11-27): la tuna silvestre del nopal como primera comida |
 | agriculture.md | ### Gestión del Suelo | mundo/suelo, agricultura/cultivos | pendiente | suelo: parcial (borrador 2026-11-27): enmiendas incluidas (regla 8, F4, fichas; la «salud» pasa a materia orgánica); rotación, monocultivo y barbecho, aplazados a cultivos (publican su aporte, regla 7) |
 | agriculture.md | ### Irrigación | agua/riego | pendiente | |
 | agriculture.md | ### Plagas y Enfermedades de Cultivos | agricultura/cultivos, ecologia/fauna | pendiente | |
@@ -55,8 +55,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | colonist-attributes.md | ## Desarrollo de Atributos | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ### Reglas de desarrollo | colonos/atributos-y-habilidades | incluido | M-1: el crecimiento con la práctica y el efecto de la edad son núcleo (D9); el desarrollo durante la infancia se aplaza (ver «Sistema de Educación»); atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ### Herencia | colonos/atributos-y-habilidades | incluido | núcleo (D9); atributos-y-habilidades (2026-11-26) |
-| colonist-attributes.md | ## Atributos y Puestos de Trabajo | colonos/trabajo | pendiente | |
-| colonist-attributes.md | ### Efecto en la eficiencia | colonos/trabajo | pendiente | C13 |
+| colonist-attributes.md | ## Atributos y Puestos de Trabajo | colonos/trabajo | incluido | trabajo (borrador 2026-11-27): puestos con categoría y atributos principal y secundario |
+| colonist-attributes.md | ### Efecto en la eficiencia | colonos/trabajo | incluido | C13: trabajo (borrador 2026-11-27) unifica la fórmula de eficiencia (F1, F2) |
 | colonist-attributes.md | ## Afinidad y Satisfacción Laboral | aplazado (D9) | aplazado | afinidades |
 | colonist-attributes.md | ## Visibilidad para el Jugador | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26): panel de zona solo informativo; afinidad aplazada |
 | colonist-attributes.md | ## Techo Genético | aplazado (D9) | aplazado | |
@@ -69,7 +69,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | colonist-attributes.md | ## Ciclo de Vida | colonos/ciclo-de-vida | pendiente | |
 | colonist-attributes.md | ## Sistema de Habilidades | colonos/atributos-y-habilidades | incluido | solo la habilidad base (D9); atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ### Estructura: Habilidad Base + Especialización | colonos/atributos-y-habilidades | incluido | M-1: la habilidad base por categoría es núcleo; las especializaciones y sus umbrales de acceso se aplazan (D9); atributos-y-habilidades (2026-11-26) |
-| colonist-attributes.md | ### Fórmulas de Eficiencia | colonos/trabajo | pendiente | C13; M-1: solo la fórmula sin especialización es núcleo |
+| colonist-attributes.md | ### Fórmulas de Eficiencia | colonos/trabajo | incluido | C13: trabajo (borrador 2026-11-27) unifica la fórmula de eficiencia; M-1: solo la fórmula sin especialización es núcleo |
 | colonist-attributes.md | ### Curva de Aprendizaje por Edad | colonos/atributos-y-habilidades | incluido | M-1: la curva aplica a la habilidad base (núcleo); los ejemplos de especialización se aplazan (D9); atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ### Escala de Habilidades | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26) |
 | colonist-attributes.md | ### Decaimiento por Desuso | colonos/atributos-y-habilidades | incluido | atributos-y-habilidades (2026-11-26): solo la habilidad base |
@@ -152,7 +152,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | ecology.md | ### 2. Biodiversidad (0–100) | ecologia/fauna, ecologia/estado-ecologico | pendiente | |
 | ecology.md | ### 3. Humedad del Suelo (0–100) | mundo/suelo | incluido | suelo (borrador 2026-11-27): dato de hidrología que suelo lee y publica (reglas 7 y 11); los tramos y sus efectos son de vegetación y cultivos |
 | ecology.md | ### 4. Salud del Suelo (0–100) | mundo/suelo | incluido | suelo (borrador 2026-11-27): F2, derivada de materia orgánica y pH; los tramos de efecto en rendimiento y reforestación, aplazados a cultivos y vegetación; calibración, pregunta 11 de suelo |
-| ecology.md | ### 5. Temperatura Local (−40 a +60 °C, relativo a la media regional) | mundo/clima | incluido | microclima (D14); mundo/clima: F7 (2026-11-26); calor de la industria aplazado (regla 20); cubiertas vegetales, a construccion/edificios y progresion/tecnologias; confort, a colonos/necesidades o colonos/animo; rango −40/+60 y calor por CO₂ local, descartados por el usuario (2026-11-26) |
+| ecology.md | ### 5. Temperatura Local (−40 a +60 °C, relativo a la media regional) | mundo/clima | incluido | microclima (D14); mundo/clima: F7 (2026-11-26); calor de la industria aplazado (regla 20); cubiertas vegetales, a construccion/edificios y progresion/tecnologias (edificios, borrador 2026-11-27: aplazadas); confort, a colonos/necesidades o colonos/animo; rango −40/+60 y calor por CO₂ local, descartados por el usuario (2026-11-26) |
 | ecology.md | ### Nota sobre simplificación del modelo | ecologia/estado-ecologico | pendiente | |
 | ecology.md | ## Estratos Vegetales y Sucesión Ecológica | ecologia/vegetacion | incluido | vegetación (borrador 2026-11-27): sin estratos ni etapas como entidades (D38); la sucesión sale de las condiciones de cada especie |
 | ecology.md | ### Los Cinco Estratos | ecologia/vegetacion | incluido | vegetación: la luz que cada estrato deja al siguiente es la sombra de F3 |
@@ -232,7 +232,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | medicine.md | ### Atributo Salud (1–100) — capacidad innata | colonos/atributos-y-habilidades, colonos/salud | pendiente | atributos: incluido en la parte de atributos (Salud efectiva, 2026-11-26) |
 | medicine.md | ### Estado de Salud Actual — condición día a día | colonos/salud | pendiente | |
 | medicine.md | ## Factores de Riesgo | colonos/salud | pendiente | |
-| medicine.md | ### Lo que aumenta el riesgo de enfermar | colonos/salud, construccion/edificios | pendiente | hacinamiento → vivienda. C-3: el «agua de fuente contaminada» no existe (D12, D13); queda la falta de acceso al agua. Residuos acumulados y humo o polvo locales sí (D32, D33) |
+| medicine.md | ### Lo que aumenta el riesgo de enfermar | colonos/salud, construccion/edificios | pendiente | edificios: incluido (borrador 2026-11-27, regla 9: publica superficie, plazas y ocupación; el efecto es de salud); hacinamiento → vivienda. C-3: el «agua de fuente contaminada» no existe (D12, D13); queda la falta de acceso al agua. Residuos acumulados y humo o polvo locales sí (D32, D33) |
 | medicine.md | ### Lo que reduce el riesgo de enfermar | colonos/salud | pendiente | |
 | medicine.md | ## Tipos de Afecciones | colonos/salud | pendiente | |
 | medicine.md | ### Lesiones (traumáticas) | colonos/salud | pendiente | |
@@ -313,8 +313,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | tools.md | ### El rol del artesano | produccion/herramientas, colonos/trabajo | pendiente | |
 | tools.md | ## Herramientas y el Early Game (Bootstrapping) | produccion/herramientas | pendiente | |
 | tools.md | ## Integración con Otros Sistemas | produccion/herramientas | pendiente | |
-| tools.md | ### Eficiencia de zona (ver `zone-system.md`) | produccion/herramientas, colonos/trabajo | pendiente | C13 |
-| tools.md | ### Almacén de herramientas (ver `construccion/edificios`) | produccion/herramientas, construccion/edificios | pendiente | antes citaba `building-system.md`, que no existe |
+| tools.md | ### Eficiencia de zona (ver `zone-system.md`) | produccion/herramientas, colonos/trabajo | pendiente | C13: trabajo (borrador 2026-11-27) unifica la eficiencia; herramientas, pendiente |
+| tools.md | ### Almacén de herramientas (ver `construccion/edificios`) | produccion/herramientas, construccion/edificios | pendiente | antes citaba `building-system.md`, que no existe; edificios (borrador 2026-11-27): aplazado a `produccion/herramientas`, fuera del MVP |
 | tools.md | ### Atributos del colono (ver `colonist-attributes.md`) | produccion/herramientas, colonos/trabajo | pendiente | |
 | tools.md | ## Herramientas en Expediciones | aplazado (D22) | aplazado | |
 | tools.md | ## Herramientas del Mundo Antiguo (Ruinas) | progresion/ruinas, produccion/herramientas | pendiente | C11: nunca tecnología funcional (D20) |
@@ -378,9 +378,9 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | world-generation.md | ### Nivelar / aplanar zonas | mundo/terraformacion | incluido | Regla 1 (allanar); F3; el efecto sobre el agua en hidrología (regla 13) |
 | world-generation.md | ### Cavar canales y acequias | mundo/terraformacion, agua/obras-hidraulicas | pendiente | terraformación: incluido (la zanja, regla 1); coste en herramientas aplazado a produccion/herramientas; bifurcaciones y compuertas pendientes para obras-hidraulicas; ribera, para vegetación |
 | world-generation.md | ### Construir terrazas en pendientes | mundo/terraformacion | incluido | Reglas 1, 9 y 10; Fantasía. Terraza como entidad: descartado por el usuario (2026-11-21); humedad y microclima por simulación |
-| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | pendiente | C-6; sin carbón mineral (D35); generación: incluido (reglas 3, 5 y 6); recursos-y-materiales: incluido (piedra, madera, leña y tierra con su sustrato: grava, arena y arcilla son `tierra`, regla 12; resto en el inventario, 2026-11-26) |
-| world-generation.md | ### Canteras de piedra | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como afloramientos (reglas 3 y 6); cómo se agota, para recolección |
-| world-generation.md | ### Depósitos de arcilla | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | generación: incluido como sustrato de los meandros (regla 5) |
+| world-generation.md | ## Recursos en Superficie | produccion/recoleccion, mundo/generacion-del-mapa, produccion/recursos-y-materiales | incluido | recolección (borrador 2026-11-27): plantas, tala y frutos (D23, D29, D33, D35); caza y pesca, aplazadas a fauna (D29); el subsuelo, a `produccion/mineria`; C-6; sin carbón mineral (D35); generación: incluido (reglas 3, 5 y 6); recursos-y-materiales: incluido (piedra, madera, leña y tierra con su sustrato: grava, arena y arcilla son `tierra`, regla 12; resto en el inventario, 2026-11-26) |
+| world-generation.md | ### Canteras de piedra | produccion/mineria, mundo/generacion-del-mapa | pendiente | generación: incluido como afloramientos (reglas 3 y 6); cómo se agota, para minería (borrador 2026-11-27; decisión del usuario: no es de recolección ni de terraformación) |
+| world-generation.md | ### Depósitos de arcilla | produccion/mineria, mundo/generacion-del-mapa | pendiente | generación: incluido como sustrato de los meandros (regla 5); su extracción, para minería (borrador 2026-11-27) |
 | world-generation.md | ### Depósitos metálicos | produccion/recoleccion, mundo/generacion-del-mapa | pendiente | D21; generación: aplazado, fuera del MVP (regla 11) |
 | world-generation.md | ### Ruinas del mundo antiguo | progresion/ruinas, mundo/generacion-del-mapa | pendiente | D20; generación: aplazado, fuera del MVP (regla 11) |
 | zone-system.md | # Sistema de Zonas, Subzonas y Flujos de Producción | produccion/zonas | incluido | zonas (borrador 2026-11-27): contenedor e índice; la función sale del contenido |
@@ -388,8 +388,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | zone-system.md | ## Jerarquía: Zona → Subzona / Edificio | produccion/zonas, construccion/edificios | pendiente | zonas: incluido (borrador 2026-11-27); el edificio en sí, para edificios |
 | zone-system.md | ### Zona | produccion/zonas | incluido | zonas (borrador 2026-11-27) |
 | zone-system.md | ### Subzona | produccion/zonas | incluido | zonas (borrador 2026-11-27) |
-| zone-system.md | ### Edificio | construccion/edificios, produccion/zonas | pendiente | zonas: su papel dentro de la zona, incluido (borrador 2026-11-27); el resto, para edificios |
-| zone-system.md | ## Capacidad de Trabajadores | produccion/zonas, construccion/edificios | pendiente | zonas: F1 = floor(m²/4), solo edificios terminados (borrador 2026-11-27); el resto, para edificios |
+| zone-system.md | ### Edificio | construccion/edificios, produccion/zonas | incluido | zonas: su papel dentro de la zona (borrador 2026-11-27); edificios (borrador 2026-11-27): estructura cerrada, huella rectangular, etapas |
+| zone-system.md | ## Capacidad de Trabajadores | produccion/zonas, construccion/edificios | incluido | zonas: F1 = floor(m²/4), solo edificios terminados (borrador 2026-11-27); edificios (borrador 2026-11-27): tamaño mínimo 4×4 m y `m2_por_plaza` por tipo |
 | zone-system.md | ### Fórmula base | produccion/zonas | incluido | zonas (borrador 2026-11-27): F1 |
 | zone-system.md | ## Cómo Abre el Jugador el Editor de Zona | produccion/zonas, interfaz/herramientas-de-trazado | pendiente | M-2; zonas: requisitos de interfaz incluidos (borrador 2026-11-27); la extensión de trazado, pendiente |
 | zone-system.md | ## Funcionalidad Emergente | produccion/zonas | incluido | zonas (borrador 2026-11-27): suma de capacidades y procesos operativos; sin sugerencias de qué añadir (sin predicciones) |
@@ -400,17 +400,17 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | zone-system.md | ### Captura de subproductos | produccion/procesos-y-subproductos | pendiente | |
 | zone-system.md | ### Ejemplo de red: del serrín al compost | produccion/procesos-y-subproductos, mundo/suelo | pendiente | suelo: la aplicación del compost al campo, incluida (regla 8; borrador 2026-11-27); el resto de la red, para procesos |
 | zone-system.md | ## Escala Física de las Subzonas | produccion/zonas | incluido | zonas (borrador 2026-11-27); superficie mínima de pila_exterior, pregunta 9 |
-| zone-system.md | ## Capacidad y Eficiencia | produccion/zonas, colonos/trabajo | pendiente | C13 |
+| zone-system.md | ## Capacidad y Eficiencia | produccion/zonas, colonos/trabajo | incluido | C13: zonas (F1, F2) y trabajo (borrador 2026-11-27, eficiencia unificada) |
 | zone-system.md | ## Flujos de Producción a Diseñar | produccion/procesos-y-subproductos | pendiente | |
-| zone-system.md | ### Madera | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | |
-| zone-system.md | ### Piedra y minerales | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | |
+| zone-system.md | ### Madera | produccion/recoleccion, produccion/procesos-y-subproductos | pendiente | recolección: incluido (borrador 2026-11-27, `talar`); el procesado, para procesos |
+| zone-system.md | ### Piedra y minerales | produccion/mineria, produccion/procesos-y-subproductos | pendiente | la extracción, para minería (borrador 2026-11-27; antes en recolección); el procesado, para procesos |
 | zone-system.md | ### Agricultura | agricultura/cultivos | pendiente | |
 | zone-system.md | ### Ganadería | agricultura/ganaderia | pendiente | |
 | zone-system.md | ### Ciclos ecológicos | produccion/procesos-y-subproductos, mundo/suelo | pendiente | suelo: define el efecto en el suelo de compost y humus (borrador 2026-11-27); su producción como recursos, para procesos |
-| zone-system.md | ## Asignación de Trabajadores | colonos/trabajo | pendiente | |
-| zone-system.md | ### Priorización por atributos | colonos/trabajo | pendiente | |
-| zone-system.md | ### Proceso de asignación automática | colonos/trabajo | pendiente | |
-| zone-system.md | ## Distribución Interna de Trabajadores | colonos/trabajo | pendiente | |
+| zone-system.md | ## Asignación de Trabajadores | colonos/trabajo | incluido | trabajo (borrador 2026-11-27): asignación automática por encaje |
+| zone-system.md | ### Priorización por atributos | colonos/trabajo | incluido | trabajo (borrador 2026-11-27): idoneidad y prioridad |
+| zone-system.md | ### Proceso de asignación automática | colonos/trabajo | incluido | trabajo (borrador 2026-11-27): cobertura voraz por parejas (F4) |
+| zone-system.md | ## Distribución Interna de Trabajadores | colonos/trabajo | incluido | trabajo (borrador 2026-11-27): reparto entre procesos |
 | zone-system.md | ### Ajuste manual (opcional) | colonos/trabajo | pendiente | |
 | zone-system.md | ## Almacenamiento: Local y Global | logistica/almacenamiento | incluido | almacenamiento (borrador 2026-11-27): regla 4, misma mecánica y distinta prioridad por defecto; contrato con zonas confirmado por produccion/zonas (2026-11-27). «Sin almacén de serrín, el serrín se pierde»: descartado por el pilar 3 (queda como montón suelto, recursos regla 9) |
 | zone-system.md | ### Almacenamiento local (dentro de la zona) | logistica/almacenamiento | incluido | almacenamiento: nace en él lo que produce su zona; prioridad por defecto baja (pregunta 5) |
