@@ -69,6 +69,12 @@ Pide OK al plan. Escribe entonces la ficha (`references/plantilla.md`) con `esta
 - transversal (ECS, formato de datos…): `docs/30-investigacion/spike-<slug>.md`.
 
 ## 6. Construir y medir
+**Antes de construir** lee `prototypes/catalogo.md` (piezas reutilizables de spikes anteriores, con sus defectos conocidos y si están en la base) y `prototypes/base/README.md` (limitaciones de cada pieza). Arranca con `prototypes/base/scripts/nuevo-spike.ps1 -Slug spike-<slug> [-Partes banco,valle,godot]`: **copia** la base a la carpeta del spike y escribe `BASE-VERSION.txt`; nunca se referencia en vivo.
+- La ficha anota la **versión de la base** copiada (la de `BASE-VERSION.txt`).
+- **Un spike no modifica `prototypes/base/`.** Si mejora o corrige una pieza, lo propone en su informe para que la sesión principal la promocione (versión nueva en `prototypes/base/CAMBIOS.md`).
+- **Una carga de prueba que el propio spike mide no se usa como entrada** (p. ej. el generador de terreno de la base no sirve si la pregunta es sobre el generador de terreno): se construye otra o se valida aparte, y la ficha lo dice.
+- Una pieza del catálogo marcada "no entra en la base" se puede copiar de su spike de origen, pero se anotan sus defectos conocidos en la ficha.
+
 Carpeta: `prototypes/spike-<slug>/` (aprobada por el usuario el 2026-11-19), fuera de la solución y con su propio `Directory.Build.props` que no importe el de la raíz.
 - Candidatas de simulación: proyecto de consola .NET **sin referencia a Godot** (así lo medido vale para `Simulation`).
 - Candidatas de render o de motor (Terrain3D, compute shaders, carga de `.pck`): proyecto Godot propio, con la versión de `docs/90-referencias/godot/version.md`, ejecutado con el `_console.exe`.

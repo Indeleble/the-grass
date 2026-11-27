@@ -39,6 +39,11 @@ Una sola mecánica. Tope: **un día** de trabajo. Si crece, se recorta la pregun
 Pide OK al plan.
 
 ## 4. Construir
+**Antes de construir** lee `prototypes/catalogo.md` y, si el prototipo es de Godot, arranca con `prototypes/base/scripts/nuevo-spike.ps1 -Slug <slug> -Partes godot` (o las partes que necesite): **copia** la plantilla Godot de la base (terreno de altura, cámara orbital, captura, ejecución sin pantalla), nunca la referencia en vivo.
+- El informe anota la **versión de la base** copiada (`BASE-VERSION.txt`).
+- Un prototipo no modifica `prototypes/base/`: si mejora una pieza, lo propone en su informe para que la principal la promocione (versión nueva en `prototypes/base/CAMBIOS.md`).
+- No se usa como entrada una carga de prueba que el propio prototipo mide.
+
 Cada archivo empieza con, en la sintaxis de comentario de su lenguaje (`//` en C#, `#` en `.gd`/`.cfg`, `<!-- -->` en Markdown; JSON y archivos generados por Godot quedan exentos):
 ```
 PROTOTIPO — NO PARA PRODUCCIÓN
