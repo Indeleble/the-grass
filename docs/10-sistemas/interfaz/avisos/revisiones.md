@@ -271,3 +271,10 @@ Huellas (git hash-object, tras la corrección):
 - La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
 - Quedan para la historia de la lista: Tab cuando el último aviso visitado vino del historial, el superviviente descartado de una fusión y los requisitos sin criterio de prueba (ver el registro de la comprobación ligera).
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambio aprobado por el usuario (2026-11-27)
+Sesión principal en modo admin, consecuencia de las decisiones del usuario («recomendadas en todas») sobre los borradores de `construccion/obras` (pregunta 5) y `colonos/necesidades` (pregunta 11). Sin /design-review; el estado sigue siendo aprobado.
+- Catálogo (regla 6): dos tipos nuevos de `colonos/necesidades`, tal como los define su regla 24: `colono_en_carencia` (estado, crítico, con icono con texto sobre cada colono afectado) y `sin_existencias` (estado, informativo).
+- Regla 6, «Emisores sin aviso propio»: `construccion/obras` no emite avisos en el MVP; no hay aviso por falta de refugio.
+- Regla 7 y Dependencias: necesidades pasa de emisor futuro a emisor del catálogo; obras figura sin aviso propio.
+- Por qué: lo proponían las dos especificaciones nuevas y el usuario aprobó las opciones recomendadas.
