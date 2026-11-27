@@ -1,0 +1,42 @@
+# S5-tormenta-fid-vs-int tormenta-fid --ref int --methods lts,lts-m1,intlag,intpar --config sim/agua.params.json --valle sim/valle/valle.params.json --name S5-tormenta-fid-vs-int
+# 2026-11-27 16:59 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm runoff=1 hours=3 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = int on a 2 m grid)
+REF ms_per_step median=142 volume_end_m3=2246 substeps_last=120 cell_substeps_last=21,686,272 active_tiles=705 imbalance_units=0
+REF face x=248: peak=1.611 at_min=25
+REF face x=496: peak=2.763 at_min=23
+REF face x=752: peak=2.968 at_min=38
+REF face x=992: peak=3.600 at_min=2
+CAND lts: ms_per_step median=103.6 max=267.6 volume_end_m3=2242 substeps_last=128 face_evals_last=25,132,672 cell_substeps_equiv_last=13,160,448 active_tiles=705 levels%(0..3)=23.7/67.3/9.1/0 imbalance_units=0
+  face x=248: peak=1.610 err=-0.1% at_min=25
+  face x=496: peak=2.766 err=0.1% at_min=23
+  face x=752: peak=2.968 err=0.0% at_min=38
+  face x=992: peak=3.550 err=-1.4% at_min=2
+  extent >0.05 m: IoU_1h=0.996 (cand 12461 / ref 12443) IoU_end=0.979 (cand 1087 / ref 1090)
+  extent >0.01 m: IoU_1h=0.998 (cand 22784 / ref 22799) IoU_end=0.996 (cand 2827 / ref 2830)
+  -> max|peak_err|=1.4% IoU_1h(visible)=0.996: MEETS
+CAND lts-m1: ms_per_step median=86.0 max=155.4 volume_end_m3=2240 substeps_last=128 face_evals_last=21,065,472 cell_substeps_equiv_last=11,053,568 active_tiles=705 levels%(0..3)=22.5/25.4/52/0 imbalance_units=0
+  face x=248: peak=1.607 err=-0.3% at_min=25
+  face x=496: peak=2.764 err=0.0% at_min=23
+  face x=752: peak=2.968 err=-0.0% at_min=38
+  face x=992: peak=3.509 err=-2.5% at_min=3
+  extent >0.05 m: IoU_1h=0.996 (cand 12466 / ref 12443) IoU_end=0.986 (cand 1089 / ref 1090)
+  extent >0.01 m: IoU_1h=0.997 (cand 22783 / ref 22799) IoU_end=0.996 (cand 2825 / ref 2830)
+  -> max|peak_err|=2.5% IoU_1h(visible)=0.996: MEETS
+CAND intlag: ms_per_step median=145.1 max=315.5 volume_end_m3=2250 substeps_last=118 cell_substeps_last=21,325,824 active_tiles=708 imbalance_units=0
+  face x=248: peak=1.690 err=4.9% at_min=24
+  face x=496: peak=2.827 err=2.3% at_min=25
+  face x=752: peak=3.026 err=1.9% at_min=39
+  face x=992: peak=3.507 err=-2.6% at_min=2
+  extent >0.05 m: IoU_1h=0.981 (cand 12655 / ref 12443) IoU_end=0.978 (cand 1092 / ref 1090)
+  extent >0.01 m: IoU_1h=0.992 (cand 22962 / ref 22799) IoU_end=0.995 (cand 2826 / ref 2830)
+  -> max|peak_err|=4.9% IoU_1h(visible)=0.981: MEETS
+CAND intpar: ms_per_step median=142.6 max=244.2 volume_end_m3=2245 substeps_last=116 cell_substeps_last=20,964,352 active_tiles=705 imbalance_units=0
+  face x=248: peak=1.611 err=0.0% at_min=25
+  face x=496: peak=2.763 err=-0.0% at_min=23
+  face x=752: peak=2.968 err=-0.0% at_min=38
+  face x=992: peak=3.602 err=0.1% at_min=2
+  extent >0.05 m: IoU_1h=0.997 (cand 12454 / ref 12443) IoU_end=0.976 (cand 1089 / ref 1090)
+  extent >0.01 m: IoU_1h=0.999 (cand 22796 / ref 22799) IoU_end=0.997 (cand 2829 / ref 2830)
+  -> max|peak_err|=0.1% IoU_1h(visible)=0.997: MEETS

@@ -1,0 +1,29 @@
+# S5-fid-ref05 fid --methods lts,lts-m1,intlag,intpar --config sim/agua.params.json --valle sim/valle/valle.params.json --name S5-fid-ref05
+# 2026-11-27 16:57 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+FID 1 km valley ref=0.5 m cand=2 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference from cache resultados\cache\ref-fid-42-0.5-0.1-60.json)
+REF ms_per_step median=1160 wet_plateau=16750 wet_end=9259 cells_processed=605,696 substeps_total=161006 closure=-2.5e-2
+REF face x=248: base=0.181 peak=3.024 t50_min=56
+REF face x=496: base=0.175 peak=3.020 t50_min=76
+REF face x=752: base=0.164 peak=3.008 t50_min=101
+CAND lts: ms_per_step median=46.16 max=73.78 imbalance_units=0 substeps_last=120 face_evals_last=10,752,000 cell_substeps_equiv_last=5,544,960 active_tiles=201 levels%(0..3)=80.6/19.2/0.2/0 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18038 / ref 16750 cells) | after recession IoU=0.429 | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND lts-m1: ms_per_step median=45.92 max=54.06 imbalance_units=0 substeps_last=120 face_evals_last=10,412,280 cell_substeps_equiv_last=5,360,640 active_tiles=201 levels%(0..3)=75.4/21.3/3.4/0 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18036 / ref 16750 cells) | after recession IoU=0.429 | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND intlag: ms_per_step median=43.33 max=55.44 imbalance_units=0 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18039 / ref 16750 cells) | after recession IoU=0.429 | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND intpar: ms_per_step median=43.19 max=56.55 imbalance_units=0 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18039 / ref 16750 cells) | after recession IoU=0.429 | max|peak_err|=0.2% -> MEETS the fidelity criteria

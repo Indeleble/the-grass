@@ -1,0 +1,4 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-4\prototypes\spike-agua-render-paso-local\resultados\R-pico-local.txt flow=pico rd=local
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 fps_cap=60 sim=True rd=local terrain_gen_s=0.1
+LOCAL device='NVIDIA GeForce RTX 4070 Laptop GPU' ms_per_step median=4.12 p95=4.54 p99=4.70 max=6.52 n=600 (submit+wait median=3.57) -> 9.71x median, 6.14x worst | overflows=0
+RESULT steps=840 hash=0xAF7FE9579E4F922E imbalance_units=0 received=840

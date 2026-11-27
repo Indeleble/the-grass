@@ -1,0 +1,5 @@
+# S5-tormenta-coste-4km-int-5 tormenta --methods int --fracs 0.05 --config sim/agua.params.json --valle sim/valle/valle.params.json --name S5-tormenta-coste-4km-int-5
+# 2026-11-27 16:51 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-COSTE map=4000 m rain=20 mm in one step, inflow=estiaje, steps=120, threads=16
+TORMENTA int runoff=0.05: ms_per_step first10_median=942.0 median=809.2 max=1005.6 | max_speed median=0.05x worst_step=0.04x | at_worst: substeps_last=129 cell_substeps_last=220,559,104 active_tiles=6671 imbalance_units=0 | end: substeps_last=147 cell_substeps_last=190,881,792 active_tiles=5072 imbalance_units=0

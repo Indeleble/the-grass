@@ -1,0 +1,6 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-4\prototypes\spike-agua-render-paso-local\resultados\R-solo-render-60.txt sim=off fps=60 warm=240 steps=600
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 fps_cap=60 sim=False rd=main terrain_gen_s=0.1
+FRAME ms: median=16.66 p95=16.76 p99=17.18 max=443.97 n=600 -> fps median=60.0 frames=600 real_s=10.8
+FRAME sum_ms=10801 frames_over_20ms=2 longest=#28:444,#66:430
+VIEWPORT GPU ms (render of terrain + water sheet): median=4.70 p95=4.95 p99=9.31 max=9.52 n=600
+RESULT sim=off (render only)
