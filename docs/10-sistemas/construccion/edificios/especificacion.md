@@ -1,0 +1,440 @@
+---
+titulo: Edificios
+sistema: construccion/edificios
+estado: borrador
+fecha: 2026-11-27
+relacionados:
+  - docs/00-vision/descripcion-del-juego.md
+  - docs/00-vision/pilares.md
+  - docs/00-vision/borradores/zone-system.md
+  - docs/10-sistemas/construccion/obras/especificacion.md
+  - docs/10-sistemas/produccion/zonas/especificacion.md
+  - docs/10-sistemas/colonos/necesidades/especificacion.md
+  - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
+  - docs/10-sistemas/logistica/almacenamiento/especificacion.md
+  - docs/10-sistemas/logistica/caminos/especificacion.md
+  - docs/10-sistemas/mundo/terraformacion/especificacion.md
+  - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md
+  - docs/10-sistemas/agua/hidrologia/especificacion.md
+  - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
+---
+
+# Edificios
+
+## Resumen
+
+Un edificio es una estructura cerrada que el jugador coloca dibujando su planta dentro de una zona; el juego genera sus muros, su tejado y su aspecto, y los colonos lo construyen en tres etapas (cimientos, muros, tejado) con el material y las horas que declara su tipo. En el MVP la planta es un **rectángulo** de una sola planta; las reglas se formulan sobre una **huella** (conjunto de celdas) para no cerrar el camino a la planta libre de D8. Su tamaño manda: da `floor(m² / m²_por_plaza)` plazas de trabajo a su zona (las lee `produccion/zonas`) o plazas de vivienda a la colonia (las asigna `colonos/necesidades`: refugio y calor del hogar). Edificios decide **qué** se construye, cuánto cuesta y qué da; obras decide quién y cuándo; zonas decide dónde.
+
+> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP (planta rectangular)` · Depende de: `construccion/obras (fuerte), produccion/zonas (fuerte), produccion/recursos-y-materiales (fuerte), mundo/terraformacion (fuerte: restricciones del terreno), colonos/necesidades (vivienda), agua/hidrologia (débil: lámina), mundo/generacion-del-mapa (débil: terreno y celda), logistica/caminos y logistica/almacenamiento (débiles: ocupación)` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Pilar 5. Una comunidad de generaciones; Principio transversal. El estado del mundo se ve en el mundo`
+
+## Origen en la descripción
+
+- §4, Edificios (D8): «Planta libre dibujada por el jugador; el juego genera muros, tejado y aspecto. El tamaño condiciona la capacidad de trabajo (B: zone-system). Los detalles del editor y de la generación procedural se resuelven en su especificación».
+- §4, Zonas y producción: «su función emerge de las subzonas y edificios que contiene».
+- §6, Necesidades y trabajo: un colono necesita refugio y calor. Vivienda dentro de edificios por decisión del usuario (2026-11-21).
+- §8, Arquitectura (B: lore 7.3, 11.3, 11.4): orgánica, funcional, reparable y modular; primera etapa, refugios de madera, piedra, barro y fibras.
+- (B: zone-system §Edificio y §Capacidad de Trabajadores): estructura cerrada generada proceduralmente; tamaño mínimo 4×4 m; `trabajadores = m² / 4`.
+- (B: tools §Almacén de herramientas): asset externo del edificio de trabajadores. **Aplazado** a `produccion/herramientas` (fuera del MVP).
+- (B: medicine, colonist-mood): hacinamiento. Su efecto es de `colonos/salud` y `colonos/animo`; aquí solo se publica la medida (regla 9).
+- Mapa de sistemas, fila 14 y su nota sobre la planta libre: «diseñar los edificios rectangulares sin cerrar el camino a la planta libre (D8)».
+
+## Visión general
+
+Edificios es el dueño de **las estructuras cerradas**: qué tipos hay, qué cuesta cada uno, cómo se valida su colocación, en qué estados vive y qué publica a los demás. Se reduce a seis responsabilidades:
+
+1. **Colocar:** validar la huella (zona, tamaño, ocupación, desnivel) y crear el encargo.
+2. **Construir:** partir el encargo en tramos para obras, con sus horas y su material.
+3. **Existir:** estados del edificio, su aparición por etapas y su vida (funcional, anegado).
+4. **Dar:** plazas de trabajo a su zona (zonas), plazas de vivienda y sitio de hogar (necesidades), capacidades.
+5. **Despejar y deshacer:** cancelar lo empezado, demoler, recuperar material.
+6. **Tipos:** el catálogo de `data/`, ampliable por mods.
+
+Lo que **no** es de edificios: quién construye y cuándo (obras), a qué zona pertenece y qué procesos son operativos (zonas), qué se produce dentro (recolección, procesos), a quién se asigna cada plaza (trabajo y necesidades), el terreno (terraformación) ni el agua (hidrología).
+
+## Fantasía del jugador
+
+El jugador abre la zona, elige «vivienda básica» y arrastra un rectángulo junto al camino. La vista previa dice lo que pasa hoy (cuántas plazas da, qué material y horas pide, si algo lo impide y por qué); confirma. Sin más órdenes, ve llegar el material, los cimientos de piedra, los muros que se levantan de golpe cuando se acaban y, después, el tejado. A la noche siguiente los colonos que dormían al raso entran por la puerta. Para más gente, dibuja una casa más grande: el tamaño es la palanca (pilar 2), no una orden sobre nadie. Un día de crecida ve el agua entre sus muros y a los vecinos de nuevo al raso: el mundo se lo cuenta, sin aviso previo ni predicción (principio transversal).
+
+## Diseño detallado
+
+### Reglas
+
+1. **Qué es un edificio.**
+   - Una **huella** es un conjunto de celdas de 4 vecinos; el edificio tiene una huella, un **tipo** (de `data/`, regla 2), una **zona** (la de todas sus celdas), un identificador estable de texto y un estado (regla 7).
+   - **MVP:** la huella es un **rectángulo alineado con la rejilla**, de una sola planta. La superficie `A` es el área de las celdas de la huella (el «área de la planta interior a ras de suelo» que lee zonas, regla 6). Los muros son delgados y van en el borde de la huella, sin ocupar celdas: un edificio de 4 × 4 m tiene 16 m² (B: zone-system). El perímetro `P` es la longitud del borde exterior de la huella.
+   - Todo lo de abajo usa `huella`, `A` y `P`, no «ancho» y «alto», para que la planta libre (D8) sea un cambio de la regla 3 y no de todo el sistema (mapa de sistemas, fila 14; [PREGUNTA 17]).
+   - Un edificio **no tiene interior navegable** en el MVP (`colonos/necesidades`, Requisitos visuales): los colonos entran por la puerta y la vista deja de dibujarlos hasta que salen.
+   - Sin plantas altas en el MVP. Zonas deja como requisito a edificios lo que cuenta de las plantas altas (su regla 6): hasta que existan, la superficie es la de la única planta.
+2. **Tipos de edificio** (`data/tipos_de_edificio`; ID estable de texto; los valores iniciales son propuesta, tabla de Parámetros). Cada tipo declara:
+   - su **función**: `trabajo` (da plazas de trabajo a su zona), `vivienda` (da plazas de vivienda) u otras que añada un mod;
+   - sus **capacidades** (IDs de la lista de zonas, regla 7: `trabajar` para el de trabajo, `alojar` para la vivienda; las demás las definen los sistemas dueños) y `m2_por_plaza` (trabajo, el de zonas F1) o `m2_por_plaza_vivienda`;
+   - su **tamaño**: `superficie_min_m2`, `lado_min_m` y `lado_max_m` (regla 3);
+   - sus **componentes** de obra (regla 5): para cada uno, su tipo de tramo, su base de cálculo (`perimetro` o `area`), las horas por unidad de base y el material por unidad de base (recurso y cantidad);
+   - la `fraccion_material_recuperado` por recurso y la `fraccion_trabajo_demoler` (regla 12);
+   - su categoría y atributos de trabajo, a través del tipo de tramo (obras, regla 6).
+   - **MVP:** `vivienda_basica` y `edificio_de_trabajadores` (el «edificio de trabajadores» del borrador). Los almacenes cubiertos (almacenamiento) y el taller son tipos futuros, no del MVP.
+   - La **validación al arrancar** rechaza: un recurso o un tipo de tramo que no existe, un `lado_min_m` > `lado_max_m`, una `superficie_min_m2` imposible con esos lados, `m2_por_plaza` ≤ 0, un componente sin horas ni material, una capacidad no declarada y una fracción fuera de 0–1. Avisa (no rechaza) de un tipo de trabajo cuya `superficie_min_m2` da 0 plazas (zonas, Parámetros).
+3. **Colocar un edificio** (herramienta de edificios; comando del jugador o de un mod, regla 15).
+   - Se elige tipo, se dibuja la huella dentro de **una** zona y, opcionalmente, se orienta la puerta (regla 9). El comando se emite al confirmar.
+   - **Se rechaza**, con un error que nombra la celda y la causa, si:
+     - alguna celda queda fuera de la zona o a caballo de dos zonas, o sobre suelo sin zona (zonas, regla 6);
+     - la huella pisa una subzona (zonas, regla 6), un almacenamiento o un acopio, la huella de un encargo sin terminar (terraformación, regla 11), otro edificio, o un camino, una pasarela bajo su tablero, un muro o una pared de roca (ocupación física: [PREGUNTA 2]);
+     - el rectángulo no cumple `superficie_min_m2`, `lado_min_m` o `lado_max_m` de su tipo ([PREGUNTA 7]);
+     - el desnivel de la huella supera `desnivel_max_huella_m` (regla 4, [PREGUNTA 1]).
+   - **No se valida ni se avisa de:** el agua (con agua en la huella se construye cuando baje: regla 6; criterio del usuario, el juego valida la física, no el estado del agua), la vegetación (se retira: regla 6), los montones (se trasladan: regla 6), la fertilidad ni ningún estado ecológico del sitio. Se puede construir sobre el cauce del río: es orografía (terraformación, regla 11).
+   - **Dos comandos que quieren las mismas celdas en el mismo paso:** gana el primero en el orden total de `partida/tiempo` (regla 10); el otro se rechaza sin cambios.
+   - Al aplicarse, el edificio nace en estado Proyectado y se crea su encargo de obras, confirmado, con prioridad normal.
+4. **Terreno bajo el edificio** (terraformación, regla 11: «no se terraforma bajo un edificio»; [PREGUNTA 1]).
+   - El edificio **no cambia la altura del terreno** ni lo marca: se apoya en él. Su suelo está a `cota_suelo` = la cota más alta del terreno de la huella. Donde el terreno es más bajo, los cimientos levantan un **zócalo** hasta `cota_suelo` (F3).
+   - El desnivel de la huella (cota más alta menos más baja) no puede pasar de `desnivel_max_huella_m`: es un límite físico (un zócalo más alto no se sostiene), como la pendiente máxima de un camino. Dentro del límite no se avisa: el coste ya sube con el desnivel y la vista previa lo muestra (F3). Para allanar antes, el jugador usa terraformación; después, la regla 11 de terraformación impide tocar la huella: para volver a terraformar hay que demoler.
+   - La obra de terraformación aprobada **no** se cambia: edificios solo comprueba, al colocar, que la huella no pisa un encargo sin terminar, y terraformación comprueba lo suyo contra la huella de un edificio (su regla 11).
+5. **El encargo y sus tramos** (contrato con obras, regla 1). Al aplicarse la colocación, edificios crea un encargo con estos tramos, en este orden mínimo (cada uno depende del anterior):
+   1. **Despeje:** un tramo de traslado por cada montón suelto en la huella y una unidad `retirar_planta` por cada planta (regla 6). Sin este paso si no hay nada que despejar.
+   2. **Cimientos** (`cimientos_edificio`): horas y material por perímetro y por m³ de zócalo (F3, F4). Área de trabajo: `A`.
+   3. **Muros** (`muros_edificio`): horas y material por perímetro. Área de trabajo: `P × franja_trabajo_muro_m`.
+   4. **Tejado** (`tejado_edificio`): horas y material por área. Área de trabajo: `A`. Al terminar, el edificio pasa a Terminado (regla 7).
+   - Cada tramo con material tiene **una sola unidad que lo consume** (obras, regla 1), la del cambio principal; el despeje no consume material.
+   - **Reserva de material** (obras, regla 5; recursos, reglas 7 y 8): edificios reserva el material de **un tramo a la vez**, todo o nada, cuando ese tramo pasa a ser el siguiente de su cadena (sus dependencias terminadas). Si falta, el tramo está *Esperando material* (estado del dueño, obras, Estados) hasta que las existencias libres lo permitan. Entre encargos manda el orden de obras (confirmación y prioridad). No se reserva para tramos que aún esperan a otros: evita acaparar material para obras sin empezar ([PREGUNTA 13]).
+   - Las **categorías y atributos** de cada tipo de tramo están en Parámetros; son una propuesta a la tabla de tipos de obras.
+   - El efecto de cada tramo (aparece una etapa) lo aplica edificios en la fase 1 del paso siguiente al que termina (obras, regla 8 y Cadencias). El material de cada tramo se consume al terminarlo, por edificios como dueño, sin hacerlo a medias (recursos, regla 6).
+6. **Despejar la huella, y el agua** (obras, regla 7; terraformación, reglas 5, 13 y 14; [PREGUNTA 11] y [PREGUNTA 16]).
+   - **Plantas:** cada planta de la huella se retira con una unidad de trabajo `retirar_planta` en el tramo de despeje, y lo que deja (madera, leña, residuo) nace **en tránsito** y no hace esperar a la unidad siguiente, igual que en terraformación (regla 13; recursos, regla 9, excepción de las plantas retiradas). Las horas por planta son las de terraformación (se leen, no se duplican). Edificios no ofrece sacar el material de un sitio sin retirar la planta.
+   - **Montones:** los de la huella se trasladan con un tramo de traslado (obras, regla 5) al almacenamiento o celda libre que fija almacenamiento (su regla 13), y los demás tramos dependen de él (obras, regla 12). Con agua encima, ese tramo espera Bajo agua (terraformación, regla 5).
+   - **Agua:** los tramos de edificio esperan Bajo agua (cimientos, muros, tejado, despeje y demolición): la huella entera son sus celdas de trabajo, con los umbrales de obras, regla 7. Los edificios se construyen en seco; el jugador no recibe aviso de que «va a subir el agua» y la colocación nunca se rechaza por el agua.
+7. **Estados del edificio y aparición por etapas** (ver Estados). El edificio es **una entidad con etapas visibles**: cada tramo terminado aparece de una vez, entero, en el mundo (obras, «una obra terminada se ve de una vez»): cimientos, muros y tejado. Mientras un tramo está en obra no hay geometría a medias: solo marca de obra, colonos trabajando y material llegado como montón de obra (obras, requisitos visuales). Solo cuenta como **Terminado** cuando el tejado ha terminado.
+   - **Funcional** = Terminado y no Anegado (regla 10). Es lo que cuenta para zonas (capacidades y plazas) y para necesidades (plazas de vivienda).
+   - Un edificio en obra, Proyectado o Inacabado cuenta para «local o general» de almacenamiento desde que se coloca (zonas, regla 9), pero no da capacidades ni plazas.
+8. **Plazas de trabajo** (zonas, reglas 6 y 8 y F1).
+   - Edificios publica a zonas, por edificio: su zona, su tipo, su función, su superficie `A` (aritmética exacta: ADR), si está funcional y las capacidades de su tipo. Zonas calcula `plazas = floor(A / m2_por_plaza)` y las suma.
+   - **Tamaño mínimo del edificio de trabajo** (lo que zonas dejó a edificios): `edificio_de_trabajadores` tiene `superficie_min_m2` = 16 y `lado_min_m` = 4 (B: zone-system, 4×4 m = 4 plazas). Ningún tipo de trabajo declara una `superficie_min_m2` menor que su `m2_por_plaza` (aviso de validación, regla 2).
+   - Partir un edificio no gana plazas y ampliarlo sí (F de zonas): la palanca del jugador es el tamaño. El `lado_max_m` (regla 3) impide el edificio único gigante, que por redondeo daría más plazas que varios.
+   - Quién ocupa cada plaza y qué hace lo reparte `colonos/trabajo`; edificios no asigna colonos.
+   - El **sitio de trabajo** de los ocupantes es la celda de acceso del edificio (regla 9): el colono llega a la puerta, entra y la vista deja de dibujarlo.
+9. **Vivienda, acceso y hacinamiento** (necesidades, reglas 16, 25 y «A construccion/edificios»).
+   - Una vivienda **funcional** publica a `colonos/necesidades`: su identificador, `plazas_vivienda = floor(A / m2_por_plaza_vivienda)` (F2), su **sitio** (la celda de la huella más cercana al centro de la huella; en empate, la de menor identificador) para la mínima local del hogar (clima, F7), y su **celda de acceso**. Necesidades asigna las plazas, una por colono, y no desaloja a nadie.
+   - **Cuándo deja de ofrecer plazas:** al terminar su demolición (regla 12) o al quedar Anegada (regla 10). Edificios lo publica a necesidades en el paso en que ocurre; necesidades pasa a los afectados a sin plaza en su paso diario (fase 3: su regla 16). Mientras se demuele, sigue funcionando (obras, regla 10).
+   - **Acceso** ([PREGUNTA 9]): la puerta es una celda del borde de la huella y su celda exterior adyacente. Por defecto la fija el juego hacia el camino más cercano a la huella (distancia en línea recta entre centros de celda; sin camino, el lado norte: empate por identificador de celda); el jugador puede elegir el lado al colocarlo. Es parte del diseño de la planta (D8), no una orden sobre colonos.
+   - **Hacinamiento** ([PREGUNTA 10]): en el MVP una vivienda nunca aloja más colonos que sus plazas, así que no se hacina por dentro: lo que falta se vive al raso (necesidades, F2 y F4). Edificios publica además, por vivienda, `A` y las plazas ocupadas (el dato lo da necesidades) para que `colonos/salud` y `colonos/animo` calculen el hacinamiento cuando existan. Edificios no define ningún efecto de enfermedad.
+   - **Refugio y calor** son los de necesidades (condición «con plaza»: descanso a tasa completa, calor con `factor_calor_al_raso` = 1). Los materiales no cambian el calor en el MVP ([PREGUNTA 12]).
+10. **El agua sobre el edificio** (hidrología, regla 14: «los daños, si los hay, son de construcción»; [PREGUNTA 4], [PREGUNTA 5], [PREGUNTA 6]).
+    - Un edificio terminado está **Anegado** cuando la lámina media sobre su huella (F7) llega a `profundidad_anegado_edificio_m`, y deja de estarlo cuando baja de ese valor menos `histeresis_anegado_m`, estrictamente. Se evalúa por paso con la lámina de cada celda, como la espera bajo el agua de obras (obras, Cadencias; no el estado diario de hidrología).
+    - **Anegado no daña:** el edificio no se deteriora ni se pierde; solo deja de ser funcional mientras dure (sin plazas de vivienda ni de trabajo, sin capacidades). Cuando el agua baja, vuelve a serlo. Sin deterioro en el MVP.
+    - **El edificio no altera el agua:** no desplaza lámina, no frena el flujo ni cambia la infiltración, como un montón o un acopio (recursos, regla 9). El agua pasa «por» él.
+    - Anegado es **estado**, no predicción: no hay aviso de «se anegará» ni margen. El mundo muestra el agua entre los muros; no hay aviso propio de vivienda anegada (necesidades: sin aviso por falta de refugio).
+11. **Cancelar un encargo de edificio y obra Inacabada** ([PREGUNTA 3]).
+    - Cancelar sigue la regla 8 de obras: sin empezar no deja nada (el material llegado vuelve a donde indica edificios: el almacenamiento con hueco más cercano al sitio del edificio); empezado, lo terminado **no se deshace**.
+    - Un edificio cancelado con tramos terminados queda **Inacabado**: lo que se terminó (cimientos, muros) sigue en el mundo, sin función, sin plazas y sin capacidades. Sigue ocupando su huella (nadie la pisa) y cuenta como contenido de la zona.
+    - Del estado Inacabado se sale de dos maneras, ambas con su coste: **continuar** (el jugador confirma un encargo nuevo con los tramos que faltan; vuelve a Proyectado) o **demoler** (regla 12). Continuar conserva el tipo y la huella: para otro tipo o forma hay que demoler.
+    - El material ya consumido de lo terminado no vuelve salvo por demolición (recursos, regla 6).
+12. **Demolición** (obras, regla 10; recursos, regla 6 d).
+    - Es una obra normal con un tramo `demolicion_edificio`: horas = `fraccion_trabajo_demoler × Σ horas de los tramos terminados` (F6), sin material, área de trabajo `A`, esperando Bajo agua como el resto (regla 6).
+    - Mientras dura, el edificio **sigue existiendo y funcionando** con la marca «desmantelando» (obras, regla 10). Al terminar, desaparece entero de una vez.
+    - **Recuperación** (pilar 3): al terminar entra como **recuperado**, por recurso, `fraccion_material_recuperado × material consumido de los tramos terminados` (F6). Nace entero como **un solo montón suelto** en la celda libre más cercana al centro de la huella, fuera de ella y fuera de otras obras (recursos, regla 9). Lo no recuperado queda consumido; la parte que no pasó por la obra (material llegado y no usado) vuelve como dice obras, regla 8.
+    - **Con colonos dentro:** no hay interior (regla 1): sus ocupantes (vivienda) pasan a sin plaza al terminar la demolición y duermen donde les toque, y los puestos de trabajo desaparecen en el mismo paso (zonas, Estados: Plaza). No hay evacuación que gestionar.
+    - Cancelar una demolición: obras, regla 7 (caso de la pasarela): el edificio sigue como estaba, el trabajo hecho se pierde.
+    - Terraformación pide demoler antes de terraformar bajo un edificio (su regla 11): sale por esta regla.
+13. **Ampliar o reformar** ([PREGUNTA 8]). En el MVP no existe «ampliar»: para un edificio mayor se demuele y se construye otro, o se construye uno nuevo al lado (zonas: partir un edificio pierde plazas por redondeo). Zonas ya prevé que ampliar un edificio fuera de su zona se rechaza; esa regla se aplicará cuando exista la ampliación.
+14. **Lo que el jugador no puede hacer:** elegir qué colonos construyen o viven en un edificio, mover o crear recursos, acelerar una obra, ni forzar que un edificio «sea» de un oficio concreto (pilar 2). Sí puede: colocar, demoler, continuar un Inacabado, cancelar, orientar la puerta, cambiar la prioridad de su obra (obras, regla 9).
+15. **Ritmo y determinismo.**
+    - Colocar, demoler, continuar, cancelar y orientar son **comandos** emitidos en el paso *k* y aplicados en la fase 1 del paso *k* + 1, en el orden total de `partida/tiempo`, regla 10. Un comando que ya no es posible al aplicarse se rechaza sin cambios (zonas, regla 11).
+    - **Por paso, fase 2:** evaluar Anegado de cada edificio terminado, después de los procesos del agua (hidrología); y la reserva de material del tramo siguiente. **Por evento:** la aparición de cada etapa, el estado de Terminado y las publicaciones a zonas y necesidades. **Sin azar:** ningún sorteo; el aspecto sale del identificador del edificio y de la semilla de partida solo en la presentación (no es estado de simulación).
+    - Los empates se resuelven por identificador: edificios, celdas, tramos. Edificios no guarda nada fuera de su estado: tipo, huella, zona, puerta, estado, tramos terminados, material consumido y Anegado van al guardado (`partida/guardado`).
+16. **Datos y mods.** Los tipos de edificio, sus componentes y sus tipos de tramo viven en `data/`; un mod de datos añade tipos y un mod de código los coloca con **comandos**, nunca tocando el estado ni la huella (`CLAUDE.md`). Un guardado registra los tipos usados; qué pasa si un mod quita un tipo con edificios es del ADR de guardado y mods (→ ADR).
+17. **Planta libre (D8) sin cerrar el camino** ([PREGUNTA 17]). Lo que cambia entre el MVP y la planta libre: la regla 3 (la forma de la huella, la contigüidad de 4 vecinos y la validación de esquinas), el cálculo de `P` y de las áreas de trabajo, y la generación de muros y tejado en la presentación. No cambian: tipos, plazas por superficie, estados, tramos, demolición, Anegado ni las interfaces con zonas y necesidades. Sin decidir cuándo entra (mapa de sistemas, pregunta 1).
+
+### Estados y transiciones
+
+**Edificio**
+
+| Estado | Pasa a | Cuándo |
+|---|---|---|
+| (no existe) | Proyectado | Se aplica el comando de colocar (regla 3) |
+| Proyectado | Terminado | Termina el tramo de tejado (regla 5): en la fase 1 del paso siguiente se aplica su efecto |
+| Proyectado | (no existe) | Se cancela su encargo sin que haya empezado (obras, regla 8): no deja nada |
+| Proyectado | Inacabado | Se cancela su encargo ya empezado y alguna etapa está terminada (regla 11) |
+| Proyectado | (no existe) | Se cancela con algo empezado pero sin etapa terminada: ver caso límite 9 |
+| Inacabado | Proyectado | El jugador confirma el encargo de lo que falta (regla 11) |
+| Inacabado, Terminado | Desmantelando | Se aplica el comando de demoler (regla 12). Sigue funcionando si estaba Terminado |
+| Desmantelando | Terminado o Inacabado | Se cancela la demolición: vuelve al estado previo (obras, regla 7) |
+| Desmantelando | (no existe) | Termina el tramo de demolición: desaparece entero de una vez |
+| Terminado (funcional) | Anegado | La lámina media de la huella llega a `profundidad_anegado_edificio_m` (F7) |
+| Anegado | Terminado (funcional) | Baja de `profundidad_anegado_edificio_m` − `histeresis_anegado_m`, estrictamente |
+
+«Anegado» y «Desmantelando» pueden ocurrir a la vez; un edificio Anegado no es funcional, y uno Desmantelando sí lo es si no está Anegado. Proyectado e Inacabado nunca son funcionales.
+
+**Etapas construidas** (lo que ven el jugador y la vista): ninguna → cimientos → muros → tejado, una por tramo terminado, de una vez. Una etapa terminada no se deshace salvo por demolición.
+
+### Interacción con otros sistemas
+
+Todo cambio llega como comando o evento; edificios no escribe en las existencias ni en el terreno.
+
+| Sistema | Entra a edificios | Sale de edificios | Dueño |
+|---|---|---|---|
+| construccion/obras (borrador) | Estado de cada tramo, tramo terminado, «Empezado», cancelación, prioridad | Encargo con tramos (horas, material, área y celdas de trabajo, dependencias, efecto), reserva de material, orden de aplicar efectos | Edificios: qué se construye. Obras: quién y cuándo |
+| produccion/zonas | Zona de la huella; rechazo si cruza zonas o pisa subzonas; celdas | Por edificio: zona, tipo, función, `A`, funcional, capacidades; «hay un edificio colocado» (local o general) | Zonas: dónde. Edificios: forma y función |
+| colonos/necesidades | Plazas ocupadas (para hacinamiento); mínima local del hogar (a través de su sitio) | Viviendas funcionales: identificador, plazas, sitio y celda de acceso; cuándo se demuelen o se anegan | Edificios: la vivienda. Necesidades: la asignación |
+| produccion/recursos-y-materiales | Existencias libres (para reservar) | Consumo por tramo (declarado por edificios) y material recuperado al demoler | Recursos: existencias. Edificios: cuándo se gasta y recupera |
+| mundo/terraformacion | Qué huellas no se pisan (regla 11), reglas de plantas (13) y montones (5) | Huella de cada edificio (donde no se terraforma); plantas de la huella; tramos de demolición | Terraformación: el terreno. Edificios: la huella |
+| mundo/generacion-del-mapa | Cota del terreno por celda, tamaño de celda | — | Generación |
+| agua/hidrologia | Lámina por celda | — (el edificio no cambia el agua) | Hidrología: el agua. Edificios: lo que el agua hace al edificio |
+| logistica/caminos | Dónde hay caminos y pasarelas (ocupación; hacia dónde mirar la puerta) | Huella de edificio (una pasarela no pasa sobre ella) | Caminos |
+| logistica/almacenamiento | Hueco de almacenamientos (traslado de montones; destino del material devuelto) | Que un edificio cuenta como contenido «local»; tipos de almacén cubierto (futuro) | Almacenamiento |
+| colonos/trabajo (provisional) | Colonos que trabajan una obra de edificio | Plazas de trabajo vía zonas; sitio de trabajo (celda de acceso) | Trabajo |
+| interfaz/herramientas-de-trazado | Comandos de colocar, demoler, continuar, orientar | Validación y causas de rechazo; coste y plazas de la vista previa | Herramientas: el dibujo. Edificios: la validación |
+| interfaz/avisos | — | Ningún aviso propio en el MVP | Avisos |
+| colonos/salud, colonos/animo (futuros) | — | `A`, plazas y ocupación de cada vivienda (hacinamiento) | Salud y ánimo: el efecto |
+
+## Fórmulas
+
+### F1. Huella, superficie y perímetro
+
+`A = n_celdas_huella × area_celda_m2` · `P = longitud_borde_exterior_m` (rectángulo de *w* × *h* celdas: `P = 2 (w + h) × lado_celda_m`)
+
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `n_celdas_huella` | entero | ≥ 1 | celdas | calculado | Celdas de la huella |
+| `area_celda_m2`, `lado_celda_m` | decimal (exacto: ADR) | > 0 | m², m | ADR del spike R-01/R-04/R-06 | Tamaño de la celda (generación: «todo se expresa en metros») |
+| `A` | decimal exacto | > 0 | m² | calculado | Superficie interior (a ras de suelo) |
+| `P` | decimal exacto | > 0 | m | calculado | Perímetro del borde exterior |
+
+**Rango de salida:** `A` entre `superficie_min_m2` y `lado_max_m²`. **Ejemplo** (celda de 1 m): 4 × 4 celdas → `A` = 16 m², `P` = 16 m; 6 × 8 → 48 m² y 28 m.
+
+### F2. Plazas de vivienda
+
+`plazas_vivienda = floor( A / m2_por_plaza_vivienda[t] )` si es una vivienda funcional; 0 si no. (Las plazas de trabajo son la F1 de `produccion/zonas`: `floor(A / m2_por_plaza[t])`.)
+
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `A` | decimal exacto | > 0 | m² | F1 | Superficie |
+| `m2_por_plaza_vivienda[t]` | decimal exacto | > 0; 3–12 seguro | m²/plaza | data/ | Espacio vital por colono (propuesta: 6) |
+
+**Rango de salida:** entero ≥ 0, sin cota superior salvo `lado_max_m`. Aritmética entera (ADR): la frontera exacta nunca da una plaza menos por coma flotante. **Ejemplo** (6 m²/plaza): 9 m² → 1; 16 → 2; 36 → 6; 72 (6 × 12) → 12, la colonia inicial entera. Con 4 m²/plaza de trabajo, 16 m² → 4 y 36 m² → 9 (zonas, F1).
+
+### F3. Zócalo y cimientos
+
+`cota_suelo = max_c cota_terreno(c)` · `desnivel = cota_suelo − min_c cota_terreno(c)` · `V_zocalo = Σ_c ( cota_suelo − cota_terreno(c) ) × area_celda_m2`
+
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `cota_terreno(c)` | decimal exacto | — | m | generación y terraformación | Altura del terreno en la celda *c* de la huella, al colocar |
+| `desnivel` | decimal exacto | 0 – `desnivel_max_huella_m` | m | calculado | Se rechaza al colocar si pasa del máximo |
+| `V_zocalo` | decimal exacto | ≥ 0 | m³ | calculado | Volumen que levantan los cimientos bajo el suelo del edificio |
+
+**Rango de salida:** 0 en terreno llano. **Ejemplo** (celda 1 m, 4 × 4, un lado 0,5 m más bajo en 4 celdas): `V_zocalo` = 4 × 0,5 × 1 = 2 m³; `desnivel` = 0,5 m. La cota se mide **al colocar**; si otro encargo cambia el terreno antes de empezar el tramo de cimientos, la regla 11 de terraformación impide pisar la huella, así que no cambia.
+
+### F4. Material y horas de un tramo
+
+`cantidad_r(tramo) = Σ_componentes ( coef_r × base )` · `horas(tramo) = Σ ( horas_por_unidad × base )`, con `base` = `P`, `A` o `V_zocalo` según el componente.
+
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `coef_r` | decimal exacto | ≥ 0 | m³/m, m³/m² o m³/m³ | data/ (tipo de edificio) | Recurso *r* por unidad de base |
+| `horas_por_unidad` | decimal exacto | ≥ 0 | h de referencia por unidad | data/ | Trabajo por unidad de base (obras, regla 4) |
+| `base` | decimal exacto | ≥ 0 | m, m² o m³ | F1, F3 | `P` (muros, cimientos), `A` (tejado), `V_zocalo` |
+
+**Rango de salida:** ≥ 0. Los pedidos cuadran con F3 de obras (`fracción_llegada`). **Ejemplo** (`edificio_de_trabajadores`, 4 × 4 m, llano, valores de la tabla de Parámetros): cimientos 0,2 × 16 = 3,2 m³ de piedra y 1,5 × 16 = 24 h; muros 0,6 × 16 = 9,6 m³ de tierra, 0,02 × 16 = 0,32 m³ de madera y 3 × 16 = 48 h; tejado 0,04 × 16 = 0,64 m³ de madera y 1 × 16 = 16 h. Total: 88 h, 3,2 m³ de piedra, 9,6 m³ de tierra, 0,96 m³ de madera. Con 4 colonos de eficiencia 1 en el sitio (4 plazas por tramo, obras F1), 22 h de trabajo en el sitio. Con `V_zocalo` = 2 m³ y 0,4 m³ de piedra y 2 h por m³, los cimientos suben a 4,0 m³ y 28 h.
+
+### F5. Plazas de obra de cada tramo
+
+`plazas(tramo) = max(1, ⌊area_trabajo_m2 / m2_por_colono_en_obra⌋)` (obras, F1), con `area_trabajo_m2` = `A` (cimientos y tejado), `P × franja_trabajo_muro_m` (muros) o el área de la huella (demolición).
+
+**Ejemplo** (4 m²/colono): 16 m² → 4 plazas; muros de 16 m de perímetro y franja de 1 m → 16 m² → 4 plazas; un edificio de 3 × 3 (`A` = 9) → 2 plazas en cimientos y tejado.
+
+### F6. Demolición y material recuperado
+
+`horas_demolicion = fraccion_trabajo_demoler[t] × Σ horas(tramos terminados)` (no cuenta el despeje) · `recuperado_r = fraccion_material_recuperado[t, r] × consumido_r(tramos terminados)`
+
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `fraccion_trabajo_demoler[t]` | decimal exacto | 0–1 | — | data/ | Trabajo de demoler frente al de construir (propuesta: 0,5) |
+| `fraccion_material_recuperado[t, r]` | decimal exacto | 0–1 | — | data/ | Lo que se recupera de cada recurso (propuesta: 0,5; piedra 0,8; madera 0,6; tierra 0) |
+| `consumido_r` | decimal exacto | ≥ 0 | unidad de *r* | estado de edificios | Material que consumieron los tramos terminados |
+
+**Rango de salida:** `recuperado_r` ≤ `consumido_r`: nunca se recupera lo no gastado (recursos, regla 6 d). **Ejemplo:** un edificio de trabajadores terminado, 88 h y 3,2 / 9,6 / 0,96 m³: demoler cuesta 44 h y devuelve 2,56 m³ de piedra, 0,576 m³ de madera y nada de tierra (el adobe se deshace en tierra suelta que el jugador puede reutilizar si quiere, pero no entra como recuperado: [PREGUNTA 14]). Un Inacabado con solo cimientos: 12 h y 2,56 m³ de piedra.
+
+### F7. Anegado
+
+`lamina_media = ( Σ_c lamina(c) ) / n_celdas_huella` · Anegado si `lamina_media ≥ profundidad_anegado_edificio_m`, hasta `lamina_media < profundidad_anegado_edificio_m − histeresis_anegado_m`.
+
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `lamina(c)` | decimal exacto | ≥ 0 | m | hidrología | Lámina de agua de la celda *c* en el paso |
+| `profundidad_anegado_edificio_m` | decimal | 0,02–1 | m | data/ | Umbral de entrada (propuesta: 0,10) |
+| `histeresis_anegado_m` | decimal | 0 – umbral | m | data/ | Evita el parpadeo (propuesta: 0,05) |
+
+**Rango de salida:** estado booleano por paso. **Ejemplo:** huella de 16 celdas con 1 m de lámina en 2 celdas y 0 en el resto: media 0,125 m ≥ 0,10 → Anegado; sale cuando la media baja de 0,05 m. Una celda con 1 m en una huella de 100 celdas: media 0,01 → no Anegado.
+
+## Casos límite
+
+1. **Se coloca un edificio de 4 × 4 en una zona de 3 × 8:** se rechaza nombrando las celdas fuera de la zona; no se amplía la zona sola (zonas, regla 6).
+2. **El rectángulo cumple la superficie mínima pero un lado es menor que `lado_min_m`** (2 × 8 = 16 m²): se rechaza nombrando el lado; los dos criterios son del tipo.
+3. **Frontera de plazas:** 16 m² con 4 m²/plaza dan 4 y 15,9 m² darían 3 (aritmética exacta, ADR). Una vivienda de 9 m² con 6 m²/plaza da 1; de 11,9 m², 1.
+4. **Edificio de trabajo menor que `m2_por_plaza`** (por un mod): 0 plazas; los procesos quedan *Sin plazas* (zonas); el validador avisa al arrancar.
+5. **Huella con agua al colocar:** se acepta; el despeje y los cimientos esperan Bajo agua; no hay aviso previo (principio transversal).
+6. **El agua sube con el edificio en obra:** el tramo en ejecución pasa a Bajo agua, conserva su avance, y lo terminado no se deshace; el edificio no es funcional de todos modos.
+7. **Edificio Anegado con colonos viviendo:** necesidades los pasa a sin plaza en su paso diario; al bajar el agua recuperan su plaza con la regla de estabilidad (a quien ya la tenía no se le quita; a la plaza liberada va el colono sin plaza de menor identificador: puede no ser el mismo, regla 16 de necesidades).
+8. **Anegado parpadeante** (lámina oscilando en el umbral): la histéresis lo evita; con `histeresis_anegado_m` = 0 el estado puede cambiar cada paso (aviso del validador).
+9. **Se cancela el encargo con colonos que ya retiraron una planta pero sin etapa terminada:** ha empezado (obras, regla 8: planta retirada es un efecto irreversible), pero no hay nada construido: el edificio desaparece (no hay Inacabado sin etapa) y la planta no vuelve; es lo de terraformación (su regla 12) y no deja marca.
+10. **Se cancela con cimientos terminados** (Inacabado): se conserva la huella; zonas lo cuenta como contenido; no se puede borrar la zona (zonas, regla 4) hasta demolerlo.
+11. **Continuar un Inacabado cuando el terreno cambió:** no puede, porque terraformación no pisa la huella (su regla 11). Si falta material, el tramo espera.
+12. **Material insuficiente para el tramo siguiente:** *Esperando material*; no se reserva parcialmente; el jugador ve el estado y lo que falta. Sin existencias nunca se levanta nada a medias (pilar 3).
+13. **Dos edificios compiten por el mismo material en el mismo paso:** manda el orden de obras (prioridad y confirmación); el segundo espera.
+14. **El material llegado a un tramo cuando se demuele o cancela:** vuelve como dice obras (regla 8) al almacenamiento con hueco más cercano al sitio; si no cabe, nace como montón suelto en la celda libre más cercana (recursos, regla 9). Nunca desaparece.
+15. **Demolición con la huella Bajo agua:** la demolición espera Bajo agua; el edificio sigue funcionando (si no está Anegado) hasta que termine.
+16. **Se demuele una vivienda con 2 de sus 4 plazas ocupadas:** al terminar, esos 2 colonos pasan a sin plaza; si otra vivienda tiene plaza libre, necesidades se la da en su paso diario (regla 16).
+17. **Colocar un edificio sobre un camino, una pasarela o un muro:** se rechaza por ocupación (regla 3). Una pasarela ya trazada no se coloca sobre un edificio (caminos, regla 9): simétrico.
+18. **Un edificio sobre el cauce del río:** permitido (orografía). El agua lo anega; no lo frena.
+19. **La huella contiene un montón sin celdas libres en todo el mapa:** el montón se queda en su celda y los tramos de la huella esperan, como en terraformación (recursos, regla 9, sin límite de distancia).
+20. **Sin ningún colono ni material:** no pasa nada; el encargo lleva la marca «sin colonos» de obras; ningún aviso propio.
+21. **Un tipo de edificio cuyo recurso desaparece por un mod:** la validación al arrancar rechaza el dato; con un guardado, lo decide el ADR de guardado y mods.
+22. **Guardado con un edificio a medias:** se restauran tipo, huella, puerta, etapas terminadas y material consumido; el estado de obras lo restaura obras (obras, caso 15).
+23. **Partida sin colonos (extinción):** las obras se paran con sus marcas; los edificios terminados siguen en pie, sin deterioro.
+24. **Pausa y velocidad:** no cambian el resultado (`partida/tiempo`, regla 10): Anegado, reservas y aparición de etapas dependen solo de pasos.
+25. **Terreno con desnivel justo en el límite:** `desnivel` = `desnivel_max_huella_m` se acepta; un milímetro más, se rechaza (aritmética exacta).
+26. **Zona reducida, o borrada, con un edificio dentro:** se rechaza (zonas, regla 4); los edificios se demuelen primero.
+
+## Dependencias
+
+| Sistema | Fuerza | Qué se recibe / qué se da | Estado | ¿Contrato en su especificación? |
+|---|---|---|---|---|
+| construccion/obras | Fuerte | Ejecuta los tramos; edificios da encargo, horas, material y efecto | Borrador | Sí: edificios aparece como emisor de tramos (reglas 1, 10, 12; Interacción) |
+| produccion/zonas | Fuerte | Zona y no solape; edificios da zona, tipo, función, `A`, funcional, capacidades; tamaño mínimo del de trabajo | Aprobada | Sí: regla 6, Requisitos que deja a otros sistemas |
+| produccion/recursos-y-materiales | Fuerte | Reservas y consumo; edificios declara consumo y recuperación | Aprobada | Sí: reglas 6 a 9; no nombra a edificios como dueño (propuesta) |
+| mundo/terraformacion | Fuerte | No se terraforma bajo un edificio; huella de encargos sin terminar; plantas y montones | Aprobada | Sí: regla 11 («lo comprueba edificios») |
+| colonos/necesidades | Fuerte para la vivienda | Viviendas con plazas y sitio; da la asignación | Aprobada | Sí: regla 16 y «A construccion/edificios» |
+| agua/hidrologia | Débil | Lámina por celda; los daños son de construcción | Aprobada | Sí: regla 14 y Interacción |
+| mundo/generacion-del-mapa | Débil | Cota del terreno; celda | Aprobada | Sí |
+| logistica/caminos | Débil | Ocupación; pasarela no sobre edificio | Aprobada | Sí: regla 9 (pasarela). El camino bajo la huella, propuesta |
+| logistica/almacenamiento | Débil | Montones de la huella; tipos de almacén cubierto (futuro) | Aprobada | Sí: regla 13 (traslado) y Dependencias |
+| colonos/trabajo | Fuerte (indirecto) | Colonos de las obras y de las plazas | Sin especificación: contrato provisional (obras, regla 4) | No |
+| logistica/transporte | Fuerte (indirecto) | Material y traslado de montones | Sin especificación: contrato provisional (obras, regla 5) | No |
+| interfaz/herramientas-de-trazado | Débil | Herramienta de edificios (extensión, orden 25) | Aprobada la base; extensión por diseñar | Sí: «Extensión: canales, zonas y edificios» |
+| interfaz/avisos, interfaz/ciclo-de-luz | Débil | Sin avisos propios; marcas de obra | Aprobadas | Sí (avisos: sin emisor; ciclo de luz: reglas 9 y 10) |
+| colonos/salud, colonos/animo, produccion/herramientas | Dependen de edificios | Hacinamiento (medida), almacén de herramientas | Sin especificación | No: hay que avisarles al especificarse |
+
+**Dependen de edificios:** `produccion/zonas` (tamaño, función), `colonos/necesidades` (vivienda), `produccion/recoleccion` y `produccion/procesos-y-subproductos` (el edificio como elemento ancla), `colonos/trabajo`, `logistica/transporte` (alojamiento de transportistas), `produccion/herramientas`, `colonos/salud`, `colonos/animo`, `progresion/investigacion` (edificios de investigación). Hay que avisarles al especificarse.
+
+## Parámetros (van a data/)
+
+Casi todo el balance de la construcción de un edificio es de su tipo (`data/tipos_de_edificio`). Valores iniciales propuestos; se calibran con `colonos/trabajo` y con el soak de producción. `tamano_tramo_m`, `horas_retirar_planta`, `profundidad_visible_min_m`, `histeresis_bajo_agua_m` y `m2_por_colono_en_obra` son de terraformación, hidrología y obras: se leen, no se duplican.
+
+**Parámetros generales**
+
+| Parámetro | Valor inicial | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
+|---|---|---|---|---|---|
+| `desnivel_max_huella_m` | 2,0 | 0,5–4 | Zócalos enormes que cuestan más que el edificio | Cualquier ladera exige terraformar antes | F3, regla 4 |
+| `franja_trabajo_muro_m` | 1,0 | 0,5–3 | Los muros admiten demasiados colonos | Un solo colono en muros de un edificio pequeño | F5, obras F1 |
+| `profundidad_anegado_edificio_m` | 0,10 | 0,02–1 | El edificio nunca se anega | Se anega con un charco | F7 |
+| `histeresis_anegado_m` | 0,05 | 0–umbral | El edificio tarda en volver a ser funcional | Parpadea | F7 |
+
+**Tipos de edificio del MVP** (`tipos_de_edificio`, valores iniciales)
+
+| Campo | `edificio_de_trabajadores` | `vivienda_basica` | Rango seguro | Qué se rompe si es muy alto / muy bajo |
+|---|---|---|---|---|
+| función; capacidades | `trabajo`; `trabajar` | `vivienda`; `alojar` | — | — |
+| `m2_por_plaza` / `m2_por_plaza_vivienda` | 4 | 6 | 2–8 / 3–12 | Pocas plazas (el tamaño no se nota) / demasiadas (se amontona) |
+| `superficie_min_m2`; `lado_min_m` | 16; 4 | 9; 3 | 4–36; 2–6 | El primer edificio no se puede pagar / edificios triviales |
+| `lado_max_m` | 12 | 12 | 6–20 | Un edificio único da plazas sin límite / el tamaño deja de ser palanca |
+| Cimientos, por m de `P` | 1,5 h; 0,2 m³ piedra | igual | — | Construir es instantáneo / imposible al inicio |
+| Cimientos, por m³ de zócalo | 2 h; 0,4 m³ piedra | igual | — | Las laderas no cuestan / se vuelven impracticables |
+| Muros, por m de `P` | 3 h; 0,6 m³ tierra y 0,02 m³ madera | igual | — | La casa es gratis / no sale la primera |
+| Tejado, por m² de `A` | 1 h; 0,04 m³ madera | igual | — | Idem; la madera inicial es escasa |
+| `fraccion_trabajo_demoler` | 0,5 | 0,5 | 0,1–1 | Demoler no cuesta / demoler es peor que construir |
+| `fraccion_material_recuperado` | piedra 0,8, madera 0,6, tierra 0 | igual | 0–1 | Construir y demoler es un bucle gratis |
+
+Estos tipos requieren que `data/` valide que la tierra del muro es la variante sin suelo (atributos de recursos, regla 4; nombre exacto → ADR de datos).
+
+**Tipos de tramo que añade edificios** (propuesta a la tabla de obras, que la aplica su dueño): `cimientos_edificio` (Construcción; Fuerza, Resistencia; material: piedra), `muros_edificio` (Construcción; Destreza, Fuerza; material: tierra y madera), `tejado_edificio` (Construcción; Destreza, Fuerza; material: madera), `demolicion_edificio` (Construcción; Fuerza, Destreza; sin material). Los despejes usan `retirar_planta` y `traslado` de obras.
+
+**Para el modder:** puede añadir tipos de edificio (función, capacidades, tamaños, componentes y fracciones) y ajustar los valores. Un tipo nuevo solo sirve para producir si un proceso lo pide como elemento ancla (zonas, regla 7). Un mod de código coloca y demuele con los mismos comandos que el jugador.
+
+## Requisitos visuales y sonoros
+
+- **Greybox (de momento):** caja con muros, puerta y tejado, generada desde la huella, el tipo y el identificador del edificio (el aspecto no es estado de simulación). El aspecto sigue lore 11.3: refugios de madera, piedra y barro; orgánico, funcional y reparable, sin decoración mecánica. Lo concreta el art-director; la generación procedural de mallas, el technical-artist (R-03; planta libre aplazada).
+- **Etapas:** cada tramo terminado aparece de una vez: cimientos (zócalo y base de muros), muros (todo el perímetro con puerta) y tejado. Mientras un tramo está en obra: marca de obra, colonos trabajando (palas, picos, martillos) y el material llegado como montón de obra (obras, requisitos visuales). Un Inacabado se ve como cimientos o muros sin tejado, sin marca de obra si no hay encargo (no hay marcas persistentes: principio transversal); el estado se lee por la forma, no por un cartel.
+- **Desmantelando:** marca de obra «desmantelando» con icono y texto (como la pasarela); el edificio sigue dibujado entero hasta que desaparece de una vez; el material recuperado aparece como un montón.
+- **Anegado:** se lee en el mundo: agua entre los muros, y los colonos ya no entran ni salen. Sin marca de estado ni aviso propio (principio transversal; no es un estado crítico nuevo).
+- **Marcas de obra:** sin sombreado; no las tapan el agua, la lluvia ni las nubes; el terreno y los edificios sí (ciclo de luz, reglas 9 y 10; obras, requisitos visuales). Ninguna marca crítica.
+- **Colonos:** entran por la puerta y se dejan de dibujar; de noche, la ocupación no tiene luz de ventana en el MVP (el art-director decide si se añade).
+- **Lo que necesita la vista por edificio:** tipo, huella, puerta, `cota_suelo` y zócalo, etapas terminadas, estado (Proyectado, Inacabado, Terminado, Desmantelando, Anegado), y la ocupación (viviendas) y plazas.
+- **Presupuesto:** cientos de edificios con una malla por etapa y por tipo, instanciada; la técnica es del ADR (→ ADR).
+- **Sonido:** trabajo en el sitio por material (madera, piedra, tierra), posicional, sin exigir atención; el derrumbe de una demolición, un solo sonido breve. Lo especifica el sound-designer.
+
+## Requisitos de interfaz
+
+📌 Interfaz: el ux-designer debe especificar la **extensión de edificios** de `interfaz/herramientas-de-trazado` (orden 25) antes de las historias. Lo que pide esta especificación:
+
+- **Herramienta de edificios:** elegir tipo (paleta ordenada por la etiqueta de la zona, de `data/`), dibujar la huella (rectángulo; planta libre después) dentro de una zona, orientar la puerta con un clic opcional, y confirmar. Los cambios se emiten al confirmar (zonas, regla 11).
+- **Vista previa:** muestra, como dato y no como predicción: superficie, **plazas** que daría, material y horas por etapa (F4), el desnivel y el volumen de zócalo (F3), y las celdas inválidas con su causa (regla 3). **Sin avisar del agua** (principio transversal). Las plantas y montones que se retirarán se señalan como el plano de terraformación señala las plantas (regla 13).
+- **Ficha del edificio** (clic sin herramienta): tipo, estado, tamaño, etapas terminadas, tramos con material llegado frente al pedido, el motivo de espera, prioridad de su obra, y los botones: demoler, continuar (si Inacabado) y cancelar. Para vivienda, los colonos que viven; para trabajo, la zona (cuyo panel muestra las plazas). Estados siempre con texto.
+- **Demoler:** diálogo que dice qué material se recupera y cuántas horas cuesta (datos de F6).
+- **Avisos:** edificios no emite ninguno en el MVP: ni «vivienda anegada» ni «obra parada» (el estado de sus tramos alimenta los de obras y terraformación). Se revisa si el playtest muestra casas olvidadas. 
+- **Lista de obras:** los encargos de edificio aparecen en la de obras.
+- **No hay:** asignar colonos a un edificio, elegir quién vive dónde, acelerar una obra ni mover material.
+
+## Referencias cruzadas
+
+| Especificación | Qué se usa (regla, valor o fórmula) | Sección |
+|---|---|---|
+| `construccion/obras` | Reglas 1 (tramo), 3 y F1 (plazas), 5 y F3 (material), 7 (bajo agua), 8 (empezar, cancelar), 9 (prioridad), 10 (demolición), 12 (obras que pisan); Estados y Cadencias | Reglas 3, 5, 6, 11, 12; F4, F5 |
+| `produccion/zonas` | Regla 6 (edificios, no solape, superficie), 7 (capacidades y ancla), 8 y F1 (plazas), 9 (local o general), 4 (borrar y reducir); Requisitos que deja a otros sistemas | Reglas 2, 3, 7, 8, 13; F2 |
+| `colonos/necesidades` | Regla 16 (plazas de vivienda y hogar), regla 25, F2 y F4 (refugio y calor), «A construccion/edificios» | Reglas 9, 10; F2 |
+| `produccion/recursos-y-materiales` | Reglas 6 (consumido, recuperado), 7 y 8 (reservas), 9 (dónde nace lo nuevo, celda libre, plantas retiradas), 4 (variantes de tierra) | Reglas 5, 6, 12; F4, F6 |
+| `mundo/terraformacion` | Reglas 11 (no se terraforma bajo un edificio; huella de encargos sin terminar), 5 (montones, acopios), 13 (plantas), 14 (bajo agua), 12 (cancelar) | Reglas 3, 4, 6, 11 |
+| `mundo/generacion-del-mapa` | Cota del terreno y resolución de celda (todo en metros) | Reglas 1, 4; F1, F3 |
+| `agua/hidrologia` | Regla 14 (inundado y los daños de construcción), lámina por celda, `profundidad_visible_min_m` | Regla 10; F7 |
+| `logistica/caminos` | Regla 9 (la pasarela no pasa sobre edificios ni acopios); regla 12 | Reglas 3, 12; caso 17 |
+| `logistica/almacenamiento` | Reglas 4 y 13 (local, traslado de lo de la huella); Dependencias (almacén cubierto: futuro) | Reglas 6, 7, 11 |
+| `interfaz/herramientas-de-trazado` | Extensión «canales, zonas y edificios» (orden 25); reglas 4, 6 y 8 (confirmar, cancelar, cola) | Requisitos de interfaz |
+| `interfaz/avisos`, `interfaz/ciclo-de-luz`, `partida/tiempo` | Sin emisores propios; reglas 9 y 10 (marcas); reglas 10 y 12 (orden y fases) | Reglas 10, 15; Requisitos visuales |
+| `docs/00-vision/pilares.md` | Pilares 1, 2, 3, 5 y principio transversal | Fantasía; reglas 3, 6, 10, 12 |
+| `docs/10-sistemas/mapa-de-sistemas.md` | Fila 14 (MVP, planta rectangular) y nota sobre la planta libre | Regla 17 |
+
+## Pendiente de arquitectura (→ ADR)
+
+- Representación exacta de `A`, `P`, volúmenes, cotas y fracciones (enteros en las unidades mínimas), compartida con zonas (F1), obras y terraformación; el tamaño de celda lo fija el ADR del spike R-01/R-04/R-06 y de él depende cuántas celdas tiene un 4 × 4 m.
+- Esquema de `data/tipos_de_edificio`: componentes, bases, recursos, fracciones y la validación al arrancar (regla 2); registro de las capacidades.
+- Registro de dueños de entradas y salidas de recursos que edificios declara (consumo por tramo y recuperado): `produccion/recursos-y-materiales`, regla 6.
+- Evaluación por paso de Anegado a escala (cientos de edificios) y su orden en la fase 2 (después del agua, antes de las publicaciones a necesidades).
+- Estructura de la huella para la planta libre: conjunto de celdas, perímetro y generación de muros y tejado (R-03), sin cambiar las interfaces (regla 17).
+- Generación de mallas de edificios (instanciación, LOD, variantes por identificador) con el technical-artist.
+- Guardado de edificios, etapas y tipos junto con los mods activos y sus versiones; qué pasa si un mod quita un tipo usado.
+- Interfaz de `TheGrass.ModApi` para colocar y demoler con comandos y para declarar tipos.
+
+## Preguntas abiertas
+
+Todas las `[PREGUNTA]` del documento, con su sección y la opción recomendada. Las decide el usuario; ninguna está resuelta.
+
+1. **Desnivel bajo la huella** (regla 4; F3). Opciones: (a) rechazar si el desnivel supera un umbral y no más; (b) la obra de edificios encarga a terraformación el allanado de la huella; (c) **zócalo con coste creciente** y un tope físico `desnivel_max_huella_m`. **Recomendada: (c)**: el límite es la física (pilar «avisar sí, prohibir no»), el coste sube con el desnivel y el jugador ve la causa en la vista previa; (b) abre un sistema nuevo de terraformación automática.
+2. **Ocupación de la huella: camino, pasarela, muro y pared de roca** (regla 3). Opciones: (a) **se rechaza por ocupación física**, nombrando el elemento; el jugador retira antes lo que hay (simétrico a «edificio sobre subzona»); (b) el edificio borra o parte el camino al terminar, como la terraformación (regla 11 de terraformación); (c) se permite y el camino pasa por dentro. **Recomendada: (a).** Requiere una propuesta a caminos y a terraformación.
+3. **Cancelar un edificio ya empezado** (regla 11). Opciones: (a) **queda Inacabado**, continuable o demolible; (b) solo se puede demoler; (c) lo hecho desaparece. **Recomendada: (a)**: respeta «lo terminado no se deshace» de obras y el pilar 3; (c) rompe el pilar 3.
+4. **Daños por agua** (regla 10; hidrología, regla 14). Opciones: (a) **sin daños, solo deja de ser funcional mientras está Anegado**; (b) deterioro por días anegado (reparación con obra). **Recomendada: (a)** en el MVP; (b) pide un sistema de reparación y deterioro que no existe aún.
+5. **Qué mide Anegado** (regla 10; F7). Opciones: (a) **lámina media sobre la huella**; (b) alguna celda con agua; (c) la celda de acceso. **Recomendada: (a)**: un charco en una esquina no anega la casa y no depende de una celda.
+6. **El edificio y el agua** (regla 10). Opciones: (a) **el edificio no altera el agua** (como un montón o un acopio); (b) los muros frenan el agua. **Recomendada: (a)**; (b) obligaría a cambiar hidrología y la rejilla.
+7. **Tamaño máximo por tipo** (regla 3; Parámetros). Opciones: (a) **`lado_max_m` por tipo** (luz máxima del tejado, límite físico); (b) sin límite, el coste lo frena; (c) límite de superficie. **Recomendada: (a)**: sin tope, un solo edificio enorme da más plazas que varios por el redondeo (zonas, F1) y el tamaño deja de ser una decisión.
+8. **Ampliar un edificio** (regla 13). Opciones: (a) **no existe en el MVP**: se demuele y se hace otro; (b) ampliación como obra que añade celdas (muros y tejado nuevos, el edificio sigue funcionando con el tamaño antiguo). **Recomendada: (a)** en el MVP; (b) después, junto a la planta libre. El borrador de zonas habla de «ampliar o reformar».
+9. **Puerta y acceso** (regla 9). Opciones: (a) siempre automática hacia el camino más cercano; (b) **automática por defecto y el jugador puede elegir el lado al colocar**; (c) cambiable luego con un comando. **Recomendada: (b)**: es diseño de la planta (D8), no microgestión.
+10. **Hacinamiento** (regla 9). Opciones: (a) **una vivienda nunca aloja más que sus plazas; se publica la medida (superficie, plazas, ocupación) y el efecto es de salud y ánimo**; (b) una vivienda acepta sobreocupación hasta un factor, con penalización; (c) no existe en el MVP. **Recomendada: (a)**: respeta «una plaza por colono» de necesidades; (b) cambiaría ese contrato.
+11. **Despejar la huella** (regla 6). Opciones: (a) **las obras retiran las plantas y trasladan los montones de la huella** (como terraformación); (b) la huella debe estar libre para poder colocarlo. **Recomendada: (a)**: (b) sería una prohibición artificial y un trabajo extra para el jugador.
+12. **Calidad o aislamiento del hogar** (regla 9). Opciones: (a) **sin variación por material en el MVP** (refugio binario, como necesidades); (b) un factor de calor por tipo (requiere cambiar F4 de necesidades). **Recomendada: (a)**; (b) cuando haya materiales diferentes de verdad.
+13. **Cuándo reservar el material** (regla 5). Opciones: (a) **por tramo, cuando es el siguiente**; (b) todo el edificio al confirmar. **Recomendada: (a)**: (b) acapara material para obras sin empezar y bloquea a otras.
+14. **Qué recupera cada material al demoler** (F6). Opciones: (a) **por recurso en `data/`** (piedra 0,8; madera 0,6; tierra 0); (b) una sola fracción para todo el edificio. **Recomendada: (a)**: la tierra del muro no es un recurso reutilizable y cada material se conserva distinto. Los valores se calibran con el soak.
+15. **Anegado y plazas de trabajo** (regla 7). Opciones: (a) **Anegado quita las plazas de trabajo además de las de vivienda** (zonas lee «funcional» en lugar de «terminado»: propuesta a zonas); (b) solo afecta a la vivienda, el trabajo sigue. **Recomendada: (a)**: es la misma física.
+16. **Qué tramos esperan Bajo agua** (regla 6). Opciones: (a) **todos los de edificio, con la huella entera como celdas de trabajo**; (b) solo los cimientos, y muros y tejado se levantan con agua. **Recomendada: (a)**: se construye en seco; coherente con cortes y pasarela.
+17. **Cuándo entra la planta libre** (regla 17; mapa de sistemas, pregunta 1). Opciones: (a) **vertical slice**, tras el MVP de edificios; (b) junto al spike R-03 de generación procedural; (c) sin fecha. **Recomendada: (a)**, con la huella como conjunto de celdas ya en el MVP para no rehacer nada.
+
+### Propuestas para otros documentos
+
+Las aplica la sesión principal (en los aprobados, en modo admin; no cambian su sentido).
+
+- **`construccion/obras`** (borrador): su tabla de tipos de tramo añade `cimientos_edificio`, `muros_edificio`, `tejado_edificio` y `demolicion_edificio` (Parámetros); su fila de Dependencias «construccion/edificios: sin especificación» pasa a su enlace.
+- **`produccion/zonas`** (aprobada): Dependencias y Requisitos «construccion/edificios (sin especificación)» pasan a su enlace; si se acepta la pregunta 15, zonas lee «funcional» (terminado y no anegado) en las capacidades, las plazas y los estados.
+- **`colonos/necesidades`** (aprobada): el contrato de vivienda deja de ser provisional (regla 9; su Dependencias dice «sin especificación»); «sitio del hogar» = celda más cercana al centro de la huella.
+- **`produccion/recursos-y-materiales`** (aprobada): Dependencias de edificios a su enlace; entradas «recuperado» y consumos con edificios como dueño (regla 6 d).
+- **`mundo/terraformacion`** (aprobada): Referencias: la regla 11 («lo comprueba construccion/edificios») queda cumplida; la regla 13 (plantas) vale también para los despejes de edificios.
+- **`logistica/caminos`** (aprobada): según la pregunta 2, un edificio sobre un camino no se coloca; su regla 9 ya impide la pasarela sobre un edificio.
+- **`agua/hidrologia`** (aprobada): Interacción, fila «construccion/edificios»: se concreta como Anegado (F7) y que el edificio no cambia el agua (preguntas 5 y 6).
+- **`interfaz/herramientas-de-trazado`** (aprobada): «extensión de edificios» pasa a tener esta especificación como entrada.
+- **`docs/10-sistemas/mapa-de-sistemas.md`**: fila 14, estado `borrador`; y filas de `colonos/salud`, `colonos/animo` y `produccion/herramientas` para que lean la medida de hacinamiento y el almacén de herramientas.
+- **`docs/10-sistemas/trazabilidad-borradores.md`**: filas de zone-system (§Edificio, §Capacidad de Trabajadores), medicine (hacinamiento), tools (almacén de herramientas) y ecology (cubiertas vegetales, aplazadas).
+- **Registro TR** (`requisitos-tecnicos.md`): los TR derivados de los puntos de «Pendiente de arquitectura».
