@@ -206,12 +206,13 @@ NO MEDIDO: GM; 8 km; terreno del generador real; GPU con el render del juego a l
 - **ADR de asentamiento** (TR-agua-010): llenado y desbordamiento no explícito (0,13 s a 1 km) con su desviación del 12–19 %, o un asentamiento explícito corto en GPU (no medido).
 
 ## Preguntas nuevas
-- [PREGUNTA] ¿Se acepta la mediana como criterio de 10x (G cumple) o se exige el peor paso (G da 8,5x en pico)? Si es el peor paso, ¿se reparte un paso en dos fotogramas o se pierde tiempo real en esos pasos?
-- [PREGUNTA] ¿El criterio de fidelidad frente a 0,5 m aplica a la tormenta, si ni la 2D de 2 m lo cumple (pico +26 %)?
-- [PREGUNTA] ¿Se acepta un tope de velocidad durante la tormenta (0,2–0,9x con G a 2 m) o se prefiere una celda gruesa temporal (8 m, 22x, menos fiel)?
-- [PREGUNTA] ¿Se mide G con el render del juego a la vez y con lectura asíncrona antes del ADR?
-- [PREGUNTA] ¿Merece un spike el paso local en el tiempo por profundidad (la palanca que queda para la tormenta)?
-- [PREGUNTA] Hardware objetivo de GPU (R-04): todo lo de G está medido en una RTX 4070 Laptop.
+Respondidas por el usuario el 2026-11-27 (las recomendadas):
+- S1. Criterio de 10x: la mediana. En los pasos que no caben se pierde tiempo real (regla 11 de `partida/tiempo`); no se reparte un paso en dos fotogramas.
+- S2. El criterio de fidelidad frente a 0,5 m no aplica a la tormenta. La tormenta se mide frente a la 2D de 2 m.
+- S3. Tormenta: se decide tras medir el paso local en el tiempo (S5). Mientras tanto, provisional: se pierde tiempo real (0,2–0,9x con G a 2 m); no hay celda gruesa temporal.
+- S4. Sí: se mide G con el render del juego a la vez y con lectura asíncrona antes del ADR (cuarto spike).
+- S5. Sí: el paso local en el tiempo por profundidad se mide en el mismo cuarto spike.
+- S6. GPU objetivo mínima: gama media de unos 4 años (RTX 3060 de sobremesa o RX 6600). Las medidas siguen en la RTX 4070 Laptop como máquina de referencia.
 
 ## Revisión
 No se ha lanzado el agente `technical-director` (sesión sin usuario; no se pidió). Autorrevisión:
