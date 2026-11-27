@@ -15,7 +15,7 @@ En el MVP hay un solo tipo, la **pila exterior**, que guarda madera, leña y res
 
 > **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `produccion/recursos-y-materiales (aprobada), produccion/zonas (contrato provisional), construccion/obras (provisional: preparación), agua/hidrologia (débil), mundo/terraformacion (débil: criterios compartidos), partida/tiempo (débil)` · Pilares: `Pilar 3. Nada desaparece; Pilar 2. Condiciones, no órdenes; Principio transversal. El estado del mundo se ve en el mundo`
 
-**Marcas.** «(decisión del usuario, fecha)»: decidido por el usuario. `(P)`: propuesta de esta especificación, para revisar con atención. `[PREGUNTA n]`: sin decidir; todas se repiten en «Preguntas abiertas». **Provisional**: contrato con un sistema que aún no tiene especificación. El 2026-11-27 el usuario resolvió las siete preguntas con la opción recomendada: donde el texto dice «(decisión del usuario, 2026-11-27)» ya no es propuesta; lo que sigue siendo provisional es lo que depende de `produccion/zonas`, `logistica/transporte`, `construccion/obras` y de la propagación a recursos, terraformación y caminos.
+**Marcas.** «(decisión del usuario, fecha)»: decidido por el usuario. `(P)`: propuesta de esta especificación, para revisar con atención. `[PREGUNTA n]`: sin decidir; todas se repiten en «Preguntas abiertas». **Provisional**: contrato con un sistema que aún no tiene especificación. El 2026-11-27 el usuario resolvió las siete preguntas con la opción recomendada: donde el texto dice «(decisión del usuario, 2026-11-27)» ya no es propuesta; lo que sigue siendo provisional es lo que depende de `produccion/zonas`, `logistica/transporte`, y `construccion/obras`. La propagación a recursos, terraformación y caminos ya está aplicada en esas especificaciones (comprobado en la primera revisión, 2026-11-27).
 
 ## Origen en la descripción
 - §4 Zonas y producción: «El jugador delimita zonas; su función emerge de las subzonas y edificios que contiene. Cada proceso deja subproductos con destino. El almacenamiento es local y global.»
@@ -145,7 +145,10 @@ Estados de un almacenamiento:
 | | | | En retirada | El jugador lo retira (regla 12) |
 | | | | Activo con celdas en retirada | El jugador lo reduce y lo que guarda no cabe en lo que queda |
 | | | | Activo, más pequeño | Una obra termina el vaciado de sus celdas pisadas (regla 14) |
+| | | | Activo, más grande | Termina la preparación de las celdas añadidas (regla 12); hasta entonces no suman capacidad (F1) |
 | Activo con celdas en retirada | Sí, pero el exceso de capacidad deja el hueco en 0 hasta que cabe (F3) | Sí | Activo | Lo que guarda cabe en las celdas que quedan: se liberan las quitadas |
+| | | | En retirada | El jugador lo retira, o lo reduce hasta quitarle todas sus celdas (regla 12) |
+| | | | Con agua | Criterio de lámina de entrada (regla 11); sale al «estado de antes» |
 | Con agua | No (hueco 0) | No las nuevas; las hechas se mantienen | El estado de antes | Criterio de lámina de salida (regla 11) |
 | En retirada | No (hueco 0; sitio apartado cancelado) | Sí | Deja de existir | Queda vacío, sin reservas ni compromisos |
 | | | | Activo | El jugador anula la retirada |
@@ -202,10 +205,10 @@ La fórmula `V_cap` se define como:
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
-| A(s) | float | > 0 | m² | calculado | Superficie de las celdas del almacenamiento s que no están en retirada (número de celdas × área de la celda; la celda la fija el ADR del spike R-01/R-04/R-06) |
+| A(s) | float | ≥ 0 | m² | calculado | Superficie de las celdas del almacenamiento s que no están en retirada ni en preparación por una ampliación (regla 12: las celdas nuevas suman capacidad al terminar) (número de celdas × área de la celda; la celda la fija el ADR del spike R-01/R-04/R-06) |
 | altura_pila_m[t] | float | 0,5–3,0 | m | data/ | Altura de pila del tipo t |
 
-**Rango de salida:** > 0 m³ aparentes, sin cota superior (crece con la superficie). Por metro cuadrado, de 0,5 a 3 m³ aparentes en los extremos del rango.
+**Rango de salida:** ≥ 0 m³ aparentes (0 si aún no hay celdas activas), sin cota superior (crece con la superficie). Por metro cuadrado, de 0,5 a 3 m³ aparentes en los extremos del rango.
 **Ejemplo:** una pila exterior de 100 m² con `altura_pila_m` = 1,5: V_cap = 150 m³ aparentes.
 
 ### F2. Ocupación
@@ -220,7 +223,7 @@ La fórmula `V_ocup` se define como:
 | a_s(r) | cantidad exacta | ≥ 0 | unidad de r | calculado | Sitio apartado en s para cargas de r que vienen de camino (regla 10) |
 | v_ap[r] | float | ≥ 1 en recursos en m³ (Parámetros) | m³ aparentes por unidad de r | data/ | `volumen_apilado_m3_por_unidad` de r (regla 7) |
 
-**Rango de salida:** ≥ 0. Solo pasa de V_cap por exceso de capacidad (regla 9: al reducir, o con una llegada ya apartada), nunca por una entrada nueva.
+**Rango de salida:** ≥ 0. Solo pasa de V_cap por exceso de capacidad (regla 9: al reducir, con o sin sitio apartado), nunca por una entrada nueva: el sitio apartado ya cuenta en V_ocup y su llegada no lo cambia.
 **Ejemplo:** 30 m³ de leña (v_ap 2,0) y 20 m³ de madera (v_ap 1,5), sin nada de camino: V_ocup = 60 + 30 = 90 m³ aparentes.
 
 ### F3. Hueco
@@ -323,9 +326,9 @@ Se define como:
 | Sistema | Tipo | Qué usa | Estado | ¿Lo lista? |
 |---|---|---|---|---|
 | logistica/transporte | Fuerte | Hueco, exceso, prioridad, regla de flujo, sitio apartado, disponibilidad | Sin especificación | Tendrá que listarlo (frontera propuesta) |
-| produccion/recursos-y-materiales | Débil (requisitos) | Almacenamientos como sitios; factor de apilado; condiciones de guarda; destino de las plantas retiradas | Aprobada | Lo cita como «adonde decida `logistica/almacenamiento`»; hay propuestas (celda libre) |
-| mundo/terraformacion | Débil | Destino de lo que dejan las plantas y los montones de la huella (regla 13); obras que pisan un almacenamiento (regla 14) | Aprobada | Lo cita como «adonde decida»; falta la regla 14 (propuesta) |
-| logistica/caminos | Débil | Obras de camino que pisan un almacenamiento (regla 14); paso (regla 8: no corta) | Aprobada | No; propagación por la regla 14 (el paso no exige cambio) |
+| produccion/recursos-y-materiales | Débil (requisitos) | Almacenamientos como sitios; factor de apilado; condiciones de guarda; destino de las plantas retiradas | Aprobada | Sí: reglas 9 (celda libre sin celdas de almacenamiento; plantas retiradas, regla 13) y 10 (filtro, factor de apilado) |
+| mundo/terraformacion | Débil | Destino de lo que dejan las plantas y los montones de la huella (regla 13); obras que pisan un almacenamiento (regla 14) | Aprobada | Sí: reglas 3 (punto 1), 5 (almacenamiento pisado; el acopio no se coloca sobre un almacenamiento) y 13 |
+| logistica/caminos | Débil | Obras de camino que pisan un almacenamiento (regla 14); paso (regla 8: no corta) | Aprobada | Sí: regla 8 (la pila no corta el paso) y obras que pisan un almacenamiento (regla 14) |
 | colonos/necesidades | Fuerte en el MVP (circuito) | Leña reservable en almacenamientos | Sin especificación | Tendrá que listarlo |
 | produccion/recoleccion, produccion/procesos-y-subproductos | Fuerte | Almacenamiento local de su zona; hueco | Sin especificación | Ídem |
 | produccion/zonas | Fuerte | Reglas del almacenamiento como subzona | Sin especificación | Ídem |
@@ -400,7 +403,7 @@ Las siete preguntas están **resueltas por el usuario el 2026-11-27**, con la op
 6. **Resuelta (usuario, 2026-11-27): preparar un almacenamiento** (regla 8). Una obra de `horas_preparar_almacenamiento_por_m2` por m², sin material. Descartada: gratis e inmediato.
 7. **Resuelta (usuario, 2026-11-27): tierra y piedra sueltas en el MVP** (regla 3). La pila exterior no las admite; un montón de tierra o de piedra lo lleva transporte al acopio con sitio más cercano. Descartada: admitir piedra en la pila. **Provisional**: que transporte y terraformación lo recojan como regla propia es una propuesta a esas especificaciones.
 
-**Propagaciones que esta especificación necesita en documentos de otros sistemas** (no las hace esta sesión; las hace la principal o `/propagate-design-change`):
+**Propagaciones que esta especificación necesita en documentos de otros sistemas.** Las de recursos, terraformación y caminos **ya están aplicadas** (comprobado en la primera revisión, 2026-11-27); queda lo de transporte y lo anotado en `revisiones.md`. Se conserva la lista como registro:
 - `produccion/recursos-y-materiales` (aprobada): la celda libre más cercana excluye las celdas de almacenamiento (regla 8 de aquí); el destino de las plantas retiradas es el de la regla 13 de aquí; el factor de apilado y la prioridad o filtro (límite 0) son de este subsistema.
 - `mundo/terraformacion` (aprobada): la obra que pisa un almacenamiento lo vacía con un tramo de vaciado (regla 14); el destino de lo que dejan sus plantas y los montones de la huella (regla 13); el montón suelto de tierra o piedra va a un acopio.
 - `logistica/caminos` (aprobada): la obra de camino que pisa un almacenamiento (regla 14). El paso no cambia.
