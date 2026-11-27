@@ -204,13 +204,13 @@ La fórmula MO' se define como:
 | k_desnudo | float | 0–3 | — | data/ | Cuánto más rápido se mineraliza un suelo sin cobertura |
 | cob | float | 0–1 | — | calculado (vegetación) | Cobertura del sitio; 0 con agua visible (misma regla que hidrología y clima) |
 | H | float | 0–100 | % | calculado (hidrología) | Humedad del suelo del sitio, la del cierre de hoy |
-| días_naturales | float | 1,01–9,13 | días | calculado | `factor_calendario` (`partida/tiempo`, F2) |
+| días_naturales | float | 0,59–9,13 | días | calculado | `factor_calendario` (`partida/tiempo`, F2); el primer día parcial (regla 3) lo reduce hasta (24 − 10)/24 × 1,01 |
 
 **Rango de salida:** de 0 a `mo_max_pct`, sin recortes salvo el `clamp`. Con aporte = 0 y cobertura 0, decae hacia 0. Con aporte alto y suelo húmedo, se acerca al equilibrio `aporte (1 − MO/mo_max) = k_min × MO × (1 + k_desnudo (1 − cob)) × H/100`, que es menor que `mo_max_pct`. Con H = 0 no hay mineralización (sin agua no se descompone) y la materia orgánica solo sube. Un sitio con agua visible no se calcula (regla 7).
 **Es una tasa:** con `factor_calendario` de 6,09 el paso explícito se aparta del balance continuo por el término de pérdida (`k × 6,09` ≈ 0,0024 con los valores propuestos, muy pequeño); el invariante por proceso de `partida/tiempo` (regla 4) se cumple con holgura, y cómo se integra (explícito o con la solución exacta) es del ADR.
 **Conversión del aporte (ejemplo):** vegetación publica 0,5 kg por día natural en una celda de 16 m² con `espesor_capa_m` 1 y `densidad_suelo_kg_m3` 1300: aporte = 0,5 × 100 / (16 × 1 × 1300) = 0,0024 % por día natural. **Calibración pendiente:** con los valores de hojarasca de vegetación el aporte sale mucho menor que el objetivo de la pregunta 11 (erial a fértil en unos 10 años); hay que calibrar con el soak (vegetación y esta especificación) antes de fijar los dos juegos de valores.
 **Ejemplo** (por día natural; aporte ya convertido): limo con MO = 2 %, cob = 0,5, H = 50, aporte = 0,0015 % por día natural, `mo_max_pct` 12, `k_mineralizacion` 0,0004, `k_desnudo` 1: subida = 0,0015 × (1 − 2/12) = 0,00125; pérdida = 0,0004 × 2 × 1,5 × 0,5 = 0,0006; neto = +0,00065 por día natural, +0,0040 por día de juego con 15 días por estación (≈ 0,24 puntos por año de juego de 60 días). Sin cobertura y con H = 50, la pérdida es 0,0008 y no hay subida: el suelo desnudo pierde 0,0008 por día natural.
-**Equilibrio de referencia:** con cob = 0,5 y H = 40, el equilibrio sale en torno a 4 %; con cob = 1, en torno a 7 %; con cob = 0, en 0. Por eso la vegetación y el suelo húmedo sostienen la materia orgánica y el erial desnudo la pierde.
+**Equilibrio de referencia** (con aporte = 0,0015 % por día natural, `mo_max_pct` 12, `k_mineralizacion` 0,0004, `k_desnudo` 1 y H = 40): con cob = 0,5 sale en torno a 4,1 % (0,0015 / (0,0015/12 + 0,00024)); con cob = 1, en torno a 5,3 % (0,0015 / (0,0015/12 + 0,00016)); con cob = 0, en 0 si el aporte es 0. Por eso la vegetación y el suelo húmedo sostienen la materia orgánica y el erial desnudo la pierde.
 
 ### F4. Enmienda aplicada
 
