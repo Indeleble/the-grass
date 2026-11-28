@@ -1,0 +1,118 @@
+---
+titulo: Spike — subrejilla de 8 m con refinado local automático a 2 m donde hay obras más finas que la celda
+sistema: transversal
+estado: borrador
+fecha: 2026-11-28
+relacionados: [docs/30-investigacion/spike-agua-subrejilla-embalses.md, docs/30-investigacion/agua-realismo-y-renuncias.md, docs/30-investigacion/estado-del-arte-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md]
+origen: octavo spike del agua, sesión en paralelo spike-agua-8 (sin usuario delante)
+resultado: EN CURSO
+---
+
+# Spike: ¿subrejilla de 8 m con refinado local automático a 2 m?
+
+## Pregunta
+El sexto spike (`spike-agua-subrejilla-embalses.md`) midió que la subrejilla de 8 m reproduce la 2 m en el cauce, la tormenta repartida, el meandro y las casas sueltas, pero **falla con obras más finas que la celda gruesa en posición interior o diagonal**: un muro dentro de la celda deja pasar el 72 % (64–67 % en diagonal), una fila de casas interior no hace remanso (2 m³ frente a 275) y unos bancales con pretil guardan el 6 % de la lluvia frente al 72 % de la 2 m. Ninguna mitigación barata lo arregló todo. La opción 2 de `agua-realismo-y-renuncias.md` §2.1 (refinar a 2 m, de forma automática, las celdas gruesas con obra) quedó sin medir.
+
+Este spike mide, en CPU y **sin reloj** (spike-agua-7 mide tiempos a la vez en esta máquina):
+1. la subrejilla de 8 m con **refinado local automático a 2 m** (y la de 4 m con refinado a 2 m): cómo se detecta, interfaz exacta en balance, determinismo, cuántas celdas se refinan en una colonia grande, coste algorítmico y velocidad estimada, y fidelidad en las obras de riesgo y en el cauce;
+2. el coste de rehacer el refinado cuando el jugador construye o terraforma (1, 100 y 10 000 celdas), con hash idéntico;
+3. por qué en el meandro cerrado la 2 m se aparta de la 0,5 m (IoU 0,70, pico +36 %) y si algo barato lo corrige;
+4. si sobra tiempo, la k real del calado de recorrido.
+
+Para cada opción: qué gana, a qué renuncia, riesgos y complejidad. Sin decidir.
+
+## Requisitos que lo motivan
+| TR | Requisito | Origen |
+|---|---|---|
+| TR-agua-001 | Método del agua | hidrología, «Pendiente de arquitectura» |
+| TR-agua-004 | Activación dispersa coherente con lo que leen otros sistemas | ídem |
+| TR-agua-007 | Determinismo del agua: orden estable, cantidades discretas | ídem |
+| TR-agua-009 | Presupuesto de coste por tick | ídem |
+| TR-determinismo-001 | Mundo determinista por semilla | premisas |
+| — | Edificios y obras como obstáculos de cota elevada que cambian durante la partida (regla 10 de edificios, regla 15 de hidrología, caso 8b de edificios) | estado del arte, sexto spike |
+
+## Decisiones que alimenta
+ADR del método del agua (resolución de cálculo frente a resolución publicada; malla no uniforme); ADR de obstáculos del agua (cómo se representan las obras finas); ADR de determinismo y unidades. Pregunta abierta del sexto spike: «¿se mide el refinado local a 2 m de las celdas gruesas con obra?».
+
+## Restricciones
+- Decisiones vigentes que no se reabren: agua 2D en todo el mapa (4 km), **sin zonas declaradas por el jugador**, mismo resultado a cualquier velocidad, determinista, enteros de 0,1 L con balance exacto; edificios como obstáculo de cota elevada.
+- **Sin medidas de reloj como resultado.** Se cuenta el trabajo (subpasos gruesos y finos, celdas·subpaso de cada nivel, franjas de interfaz·subpaso) y se **estima** la velocidad con el rendimiento medido de G (≈ 5·10⁹ celdas·subpaso/s). Máximo 4 hilos, fijados en 4 núcleos de eficiencia (máscara 0xF00000).
+- Máquina del cuarto spike (i7-13700HX, RTX 4070 Laptop, Windows 11 10.0.26300), consola .NET 8 `Release`.
+- Base de spikes **v1.1** (`prototypes/spike-agua-refinado-local/BASE-VERSION.txt`), partes `banco,valle`; piezas del sexto spike copiadas sin tocar su carpeta.
+- Sesión sin usuario delante: lo que no fija el encargo se marca como aclaración de medida.
+
+## Opciones
+### R. Subrejilla con refinado local (`rl8`: 8 m → 2 m; `rl4`: 4 m → 2 m)
+- **Dos estados por celda gruesa.** Una celda gruesa sin refinar es la de `sg8`: volumen entero V, nivel por su tabla de 16 cotas, F franjas por cara. Una celda **refinada** guarda el volumen en sus F² celdas de 2 m (como G); su V grueso es 0.
+- **Detección automática (sin zonas del jugador), solo con el relieve de 2 m:** para cada celda gruesa, se inunda desde su celda fina más baja (camino minimax por caras dentro de la celda gruesa) y se calcula la **barrera interior** B = máx (cota de paso − cota propia) de sus celdas finas: la altura del umbral que separa una parte de la celda de su punto más bajo. Si B ≥ `umbral_barrera_m`, la celda se refina. Lo detecta todo obstáculo que **parte** la celda gruesa (muro interior o diagonal, pretil, fila de casas, caballón de acequia). No lo detecta lo que ya representa la subrejilla: una obra sobre la cara (la franja toma la cota mayor), una casa suelta que el agua rodea dentro de la celda, una ladera o un escalón sin cubeta. No se refinan las columnas del borde de entrada y salida.
+- **Variante `e` (cambio brusco de cota):** refina además si dos celdas finas vecinas dentro de la celda gruesa difieren ≥ `umbral_escalon_m`. Se mide cuántas celdas añade y si mejora los bancales sin pretil.
+- **Caras.** Gruesa–gruesa: la de `sg8`, sin cambios. Fina–fina (dentro de una celda refinada o entre dos refinadas): la cara de G (`IntWater.Face`, mismas cuentas). **Interfaz gruesa–refinada:** cada una de las F franjas une el nivel η de la celda gruesa con **una** celda fina de la refinada; cota de la franja = la mayor de las dos celdas finas a ambos lados de la cara (regla de `sg8`); distancia entre centros (Δx + Δx_f)/2 = 5 m; caudal inercial local con su propio arrastre y su movimiento entero.
+- **Balance exacto en la interfaz:** cada franja mueve unidades enteras de V grueso a la celda fina o al revés. Tope del donante: una celda fina, 1/4 por cara y subpaso (como G); una celda gruesa, un **presupuesto** por cara de 1/4 de su V al empezar el subpaso grueso, que gastan sus franjas en orden fijo. La suma de topes de las 4 caras no pasa de V: nunca hay volumen negativo.
+- **Paso en el tiempo, dos niveles (subciclado):** las celdas gruesas fijan n_c subpasos con el CFL a 8 m; las refinadas (y las gruesas que tocan la interfaz) fijan n_f con el CFL a 2 m. Cada subpaso grueso hace r = ⌈n_f / n_c⌉ subpasos finos de las celdas refinadas y de las franjas de interfaz. Orden fijo: caras gruesas → volumen grueso → r × (caras finas y de interfaz → volumen fino y de la interfaz). **Variante `g` (sin subciclado):** todo el mapa con n = máx(n_c, n_f), para medir lo que cuesta no tener dos niveles.
+- **Editar:** al cambiar cotas finas se rehacen la tabla y las franjas (como en `sg8`) y se vuelve a detectar la celda. Al refinar, el V grueso se reparte a las celdas finas por nivel (unidades enteras; el resto, a las más bajas por cota e índice); al desrefinar, se suman. Exacto.
+- **Comprobación del marco:** sin ninguna celda refinada, `rl8` es `sg8` y debe dar su mismo hash. Con todo refinado (`rl8all`), debe parecerse a la 2 m (`int`).
+
+### Opción más simple que podría bastar
+`sg8s` (mitigación 1 del sexto spike): arregla los muros rectos y las filas, no los diagonales ni los bancales. Es la línea de base de las obras.
+
+### Meandro cerrado (pregunta 3): candidatas a explicar y corregir la 2 m
+- `int@1`: la 2 m entera a 1 m (convergencia con la resolución).
+- `ref@2`, `ref@1`: la 2D de referencia (float) a 2 y 1 m (separa el entero de la resolución).
+- `sg@0.5x4`: subrejilla **dentro** de la 2 m: celdas de 2 m con tablas y franjas sacadas del relieve de 0,5 m (conductancia de cara de 0,5 m). Coste por celda como `sg2` con F = 4.
+- `rl@0.5x4e`: celdas de 2 m con refinado local a 0,5 m donde hay cambios bruscos de cota (las orillas del cauce).
+
+## Métricas y criterios (fijados antes de medir)
+| # | Métrica | Unidad | Cómo se mide | Escala | Criterio | Origen |
+|---|---|---|---|---|---|---|
+| 1 | Marco | hash | `rl8` sin obras frente a `sg8` (`det`); `rl8all` frente a `int` en el hidrograma | 1 km | Hash idéntico; `rl8all`: IoU ≥ 0,99 y pico ≤ 1 % frente a `int` (aclaración: no idénticos porque los trozos de activación son de 16 celdas gruesas, no finas) | sexto spike (marco) |
+| 2 | Falsos positivos de la detección | celdas gruesas refinadas en el valle natural sin obras | `detectar` en el valle de 4 km (ruido 0,6 m, el de `coste`) y en el de 1 km (ruido 0,1 m, el de `fid`) para B ≥ 0,10 / 0,15 / 0,20 / 0,25 m | 4 km, 1 km | **`umbral_barrera_m` = el menor de esos valores que refine < 1 % de las celdas gruesas del valle de 4 km**; se fija con este dato antes de medir la fidelidad | aclaración de medida |
+| 3 | Muro (recto en las 4 columnas finas, diagonal 45°) | fuga en % del agua entrada | `riesgo --casos muro`, como en el sexto spike | 1 km | \|fuga − fuga de la 2 m\| ≤ 5 % del agua entrada | regla 10 de edificios |
+| 4 | Bancal con pretil (y sin pretil) | retenido a 1 h y al final; IoU > 1 cm en los bancales | `riesgo --casos bancal-pretil,bancal` | 1 km | \|retenido − retenido en la 2 m\| ≤ 5 % de la lluvia e IoU ≥ 0,9 (con pretil); sin pretil, el volumen | terraformación; sexto spike |
+| 5 | Fila de casas con hueco de 12 m (4 posiciones) | remanso, IoU, pico | `riesgo --casos fila` | 1 km | IoU ≥ 0,9, pico ≤ 5 % **y remanso dentro de ±20 % del de la 2 m** (aclaración: el sexto spike lo dejó como dato y mostró que IoU y pico no ven la fila; se fija ahora, antes de medir) | edificios 8b |
+| 6 | Casas sueltas | IoU, pico | `riesgo --casos casas` | 1 km | IoU ≥ 0,9, pico ≤ 5 % | regla 10 de edificios |
+| 7 | Cauce | IoU meseta y pico frente a la 0,5 m; tormenta repartida 3 h frente a `int` | `fid`, `tormenta-fid --reparto-h 3` | 1 km | IoU ≥ 0,9, pico ≤ 5 % | usuario (S2) |
+| 8 | Balance | unidades | entradas − salidas − almacenado | todas | 0 exacto | usuario |
+| 9 | Determinismo | hash FNV-1a de V, v fino, caudales | `det-rl`: 1 km con muro diagonal, bancales con pretil y fila, pico + tormenta del 25 %, 4, 4, 2 y 1 hilos; `editar-rl` con ediciones a mitad, 4, 4 y 1 hilos | 1 km | Idéntico | usuario |
+| 10 | Celdas refinadas en una colonia grande | celdas gruesas refinadas y % del mapa; por tipo de obra | `colonia`: valle de 4 km con colonia sintética (abajo), escenarios pequeño y grande | 4 km | Dato | encargo |
+| 11 | Coste algorítmico con la colonia | n_c, r, celdas gruesas abiertas·subpaso, celdas finas·subpaso, franjas de interfaz·subpaso | `colonia --coste`: pico (4 h de calentamiento + 20 pasos) y tormenta del 100 % (120 pasos), `rl8`, `rl8g`, `sg8` | 4 km | Dato | encargo |
+| 12 | Velocidad estimada en GPU | ms por paso y x | **ESTIMACIÓN:** trabajo equivalente de G = celdas gruesas abiertas·subpaso × (2F + 3)/3 + celdas finas·subpaso × 1 + franjas de interfaz·subpaso × 1/3; tiempo = trabajo ÷ 5·10⁹/s, banda × 1–1,5 (tablas, lista de bloques refinados); velocidad = 40 ms ÷ tiempo | 4 km | 10x ⇔ ≤ 20 M equivalentes por paso (mediana); dato | usuario (S1, S7) |
+| 13 | Coste de editar el refinado | celdas gruesas que se vuelven a detectar, transiciones, unidades repartidas, caras puestas a cero, operaciones de la detección | `editar-rl`: 1, 100 y 10 000 celdas finas cambiadas en un paso (edificio, fila de edificios, terraformación de 200 × 200 m) | 1 km (no depende del mapa) | Dato; hipótesis < 1 ms (ESTIMACIÓN) | encargo |
+| 14 | Meandro: qué explica la 2 m | IoU meseta, pico, IoU tras la bajada, celdas mojadas, volumen | `fid --amp 200 --lambda 400 --jitter 6 --seed 42` con las candidatas de arriba, frente a la 0,5 m en caché | 1 km | Dato; «corrige» si cumple IoU ≥ 0,9 y pico ≤ 5 % frente a la 0,5 m | encargo |
+
+**Colonia sintética (fijada antes de medir; datos en `sim/agua.params.json`, `refinado.colonia_*`):** en el valle de 4 km, entre x = 1000 y 3000 m y a menos de 400 m del cauce, sin tocar el cauce:
+- edificios: 50 (pequeña) o 200 (grande), de 6 a 16 m de lado (+3 m); la mitad sueltos y la mitad en filas de 4 a 8 con 2 m entre ellos;
+- muros: 1 o 5 km, tramos rectos de 20 a 100 m con orientación aleatoria, 1 celda de grueso, +1,5 m;
+- acequias: 1 o 5 km, zanja de 1 celda, 0,5 m bajo el terreno, con caballón de 1 celda y +0,3 m en el lado de abajo, en tramos de 50 a 200 m;
+- bancales con pretil: 5 o 20 ha de ladera en rectángulos de 100 × 100 m, como los del sexto spike (6 m, 0,75 m, pretil de 0,3 m).
+
+## Plan
+- Se construye: copia de la base v1.1; piezas del sexto spike (`SubWater`, `Escenarios`, `IntWater`, `RefWater`, `Grid`, valle, caché de referencias); refinado local en `SubWater` (modo activado solo para `rl*`, para que `rl8` sin refinar sea `sg8` por construcción); escenarios `detectar`, `colonia`, `det-rl`, `editar-rl` y las candidatas del meandro en `fid`.
+- Se corta: GPU (estimada), render, reloj, 8 km, compuertas, infiltración; la referencia de 0,5 m de la semilla 7 solo si cabe.
+- Orden: marco → detección y umbral → obras de riesgo → cauce → colonia (celdas y coste) → editar → meandro → k del calado de recorrido.
+- Código: `prototypes/spike-agua-refinado-local/` · Salidas: `prototypes/spike-agua-refinado-local/resultados/`
+
+## Piezas copiadas del catálogo y sus defectos conocidos
+| Pieza | Origen | Uso aquí | Defectos que se heredan |
+|---|---|---|---|
+| Base v1.1 (banco, valle) | `prototypes/base` | Arnés y terreno | Valle sintético de un cauce sin afluentes |
+| Subrejilla (`SubWater`) | sexto spike | `sg8`, `sg8s` y la base de `rl*` | Lámina fina y secado peores que la 2 m; tormenta de golpe (+130 %) sin calado de recorrido |
+| Gemela entera (`IntWater`) | cuarto spike | 2 m de referencia de las obras (`sg2`) y caras finas | Subpasos globales; retiene la mitad del agua de la 0,5 m en relieve fino |
+| Agua 2D de referencia (`RefWater`) | cuarto spike (de S2) | 0,5 m del hidrograma y del meandro | float32 |
+| Escenarios de riesgo, fidelidad y tormenta | sexto spike | Muro, bancales, casas, fila, hidrograma, tormenta | La escorrentía es una fracción, no infiltración |
+| Referencias de 0,5 m en caché | sexto spike | Hidrograma y meandro de la semilla 42 | Las de su `fid` |
+
+## Registro de ejecución
+| Fecha | Commit | Orden | Salida |
+|---|---|---|---|
+
+## Resultados
+_Pendiente._
+
+## Hallazgos
+_Pendiente._
+
+## Conclusión
+_Pendiente._
+
+## Preguntas abiertas
+_Pendiente._
