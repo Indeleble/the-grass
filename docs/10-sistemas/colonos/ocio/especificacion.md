@@ -24,7 +24,7 @@ relacionados:
 # Ocio
 
 ## Resumen
-El ocio es lo que hace un colono cuando no tiene que cubrir una necesidad ni trabajar. Hay dos clases: el **ocio general**, en el tiempo libre del horario, y el **ocio laboral**, cuando un colono tiene puesto pero su puesto no tiene trabajo (un genérico sin zona de explotación o con ella agotada), que no se desasigna ni cambia de puesto. En la visión completa el ocio es un catálogo de actividades visibles (pasear, plantar, esculpir, socializar, acudir a zonas y edificios de ocio, eventos sociales) que dejan huella en el mundo o lo leen, alimentan el ánimo y nunca piden la atención del jugador. **En el MVP solo se pasea:** un algoritmo determinista lleva al colono de un sitio a otro alrededor de su ancla (su hogar o su edificio de trabajadores), con paradas, eligiendo destinos que leen el mundo (el agua, el verde, las alturas) con preferencias propias de cada colono, hasta que una necesidad, el trabajo o el final de la franja lo reclaman.
+El ocio es lo que hace un colono cuando no tiene que cubrir una necesidad ni trabajar. Hay dos clases: el **ocio general**, en el tiempo libre del horario, y el **ocio laboral**, cuando un colono tiene puesto pero su puesto no tiene trabajo (un genérico sin zona de explotación o con ella agotada), que no se desasigna ni cambia de puesto. En la visión completa el ocio es un catálogo de actividades visibles (pasear, plantar, esculpir, socializar, acudir a zonas y edificios de ocio, eventos sociales) que dejan huella en el mundo o lo leen, alimentan el ánimo y nunca piden la atención del jugador. **En el MVP solo se pasea:** un algoritmo determinista lleva al colono de un sitio a otro alrededor de su ancla (su hogar o su edificio de trabajadores), con paradas, eligiendo destinos que leen el mundo (el agua, el verde, las alturas) con preferencias propias de cada colono (visibles en su ficha, fijas de por vida), hasta que una necesidad, el trabajo o el final de la franja lo reclaman. **En tiempo de ocio el colono siempre sale a pasear**: solo entra en casa para cubrir una necesidad. Su tiempo libre sale de la **jornada de su puesto**, que cada edificio puede configurar (regla 25).
 
 > **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP (solo paseo); Alpha (ocio básico y socializar); Visión completa (variedad de formas de ocio)` · Depende de: `colonos/necesidades, colonos/trabajo, colonos/transporte, logistica/caminos, partida/tiempo (fuertes); agua/hidrologia, ecologia/vegetacion, mundo/terraformacion, colonos/ciclo-de-vida, produccion/zonas, partida/inicio-y-fin (débiles)` · Pilares: `Pilar 5. Una comunidad de generaciones; Pilar 2. Condiciones, no órdenes; Principio transversal. El estado del mundo se ve en el mundo; Pilar 1. El ecosistema es la infraestructura`
 
@@ -34,9 +34,10 @@ El ocio es lo que hace un colono cuando no tiene que cubrir una necesidad ni tra
 - Pilar 5 (comunidad de generaciones) y su límite de autonomía; anti-pilar «sin actividades autónomas que exijan la atención del jugador»; mapa de sistemas, riesgo «la decoración autónoma y el ocio pueden derivar en un simulador de vida de colonos».
 - **Decisión del usuario (2026-11-27, modelo de trabajo, pregunta 7):** un genérico sin zona de explotación, o con la explotación agotada, entra en estado de **ocio**: no tiene nada que hacer, pero no se desasigna de su puesto.
 - **Decisión del usuario (2026-11-28, modelo de trabajo, Q5 y Q6):** «El ocio hay que tratarlo a fondo ya que va a tener muchas partes. Tiene que haber ocio general y ocio laboral. Hay que hacer un sistema complejo para ello ya que quiero que se vea a los colonos hacer cosas: plantarán, esculpirán, irán de paseo, acudirán a zonas de ocio… Para el MVP simplemente pasearán: debe haber un algoritmo que los haga pasear hasta que tengan que cubrir una necesidad o cumplir su trabajo.» Un genérico en ocio laboral **no** cambia de puesto.
+- **Decisiones del usuario (2026-11-28, ronda sobre este borrador):** las opciones recomendadas en las 13 preguntas, **salvo tres**: **O6**, las preferencias de paseo de cada colono son **visibles** (en su ficha), fijas de por vida y salen siempre igual con la semilla; **O8**, en tiempo de ocio **siempre** salen a pasear (el colono no entra en casa en tiempo de ocio salvo para cubrir una necesidad; el descanso urgente es una necesidad), sin probabilidad por franja; **O12**, los **edificios** (de trabajadores y de proceso) podrán **configurar su jornada laboral**, y el tiempo libre de cada colono sale de la jornada de su puesto. Cada pregunta se ha cerrado en su sitio como «Decidido por el usuario (2026-11-28)».
 - Borradores (trazabilidad): `colonist-mood.md` §Afinidades posibles (preliminar), §Indirecta (mejora de condiciones: infraestructura social), §Eventos Sociales; `cooking.md` §La Taberna, §Estructura como zona, §Mecánica de suministro, §La Taberna sin Alcohol, §Festín de Cosecha. Todos son de la visión completa (sección «Visión completa» del diseño detallado); ninguno entra en el MVP.
 
-**Marcas.** `(U)`: decidido por el usuario. `(B: archivo §sección)`: sale de un borrador. `(P)`: propuesta de este documento, para revisar con atención. `[PREGUNTA n]`: sin decidir; todas se repiten en «Preguntas abiertas».
+**Marcas.** `(U)`: decidido por el usuario. `(B: archivo §sección)`: sale de un borrador. `(P)`: propuesta de este documento, para revisar con atención. `[PREGUNTA n]`: sin decidir; todas se repiten en «Preguntas abiertas». Las preguntas 1 a 13 están **decididas** (2026-11-28); en este documento no queda ninguna abierta (la jornada de los genéricos es la `[PREGUNTA 18]` de `colonos/trabajo`).
 
 ## Visión general
 Un colono no está siempre ocupado. El horario de `colonos/necesidades` le deja horas libres cada día (la tarde y la velada), y el modelo de trabajo deja a veces a un genérico con puesto y sin nada que hacer. Hasta ahora, en los dos casos, el colono estaba «en su hogar». Este sistema llena ese hueco con **actividades visibles**: el colono sale, anda, se para a mirar el agua, vuelve.
@@ -67,12 +68,12 @@ Referencias: Banished (el pueblo que se mueve a su ritmo), RimWorld (el «deambu
 2. **Dos clases de ocio** (U, 2026-11-28).
    - **Ocio general:** el colono está en una franja de **tiempo libre** del horario de necesidades y no tiene un servicio que atender (regla 4).
    - **Ocio laboral:** el colono está en una franja `trabajo`, tiene puesto y `colonos/trabajo` lo publica **en ocio** (genérico sin zona de explotación, con la explotación agotada o con capacidad cero: trabajo, reglas 14 y 17; causas `sin_zona_de_explotacion`, `explotacion_agotada`, `capacidad_cero`). Conserva su puesto: **no se desasigna ni cambia de puesto** (U, 2026-11-27 pregunta 7 y 2026-11-28 Q6). No suma horas ni práctica (trabajo, regla 14).
-   Un colono no está en ocio mientras duerme, mientras atiende o va a atender una necesidad, mientras trabaja o va a su puesto, con el descanso agotado (necesidades, regla 18), si es No asignable por salud cuando exista `colonos/salud`, o si está muerto.
-3. **Ocio de colonos sin puesto y niños.** Un adulto asignable **sin puesto** en una franja `trabajo` y un **niño** (etapa de infancia de `colonos/ciclo-de-vida`, sin capacidad laboral) en una franja `trabajo` no están en ninguna de las dos clases de la regla 2. Qué hacen: `[PREGUNTA 2]` y `[PREGUNTA 3]` (recomendado: pasean como ocio general, anclados a su hogar; los niños con su propio radio).
-4. **Franjas de ocio general** (P). Son ocio general:
-   - las franjas de actividad `libre` (con el horario de necesidades, `tarde` 17:00–19:00 y `velada` 20:00–22:00), y
-   - las franjas de `servicio` mientras el colono no tiene nada que atender (necesidades, regla 28.5 y pregunta 18, resuelta: «es tiempo libre»).
-   En los dos casos, el colono que tiene una necesidad que la franja cubre con nivel ≤ `umbral_servicio` sale a servirse según necesidades (reglas 10 y 28) y el ocio cede. Si se pasea también en las franjas de servicio: `[PREGUNTA 1]`.
+   Un colono no está en ocio mientras duerme, mientras atiende o va a atender una **necesidad que cubrir** (incluido el **descanso Urgente o peor**: necesidades, regla 3; el colono cansado va a descansar a su hogar porque es una necesidad, no una excepción del ocio), mientras trabaja o va a su puesto, con el descanso agotado (necesidades, regla 18), si es No asignable por salud cuando exista `colonos/salud`, o si está muerto.
+3. **Ocio de colonos sin puesto y niños** (Decidido por el usuario, 2026-11-28, O2 y O3, opciones (a)). Un adulto asignable **sin puesto** en una franja `trabajo` de la jornada por defecto y un **niño** (etapa de infancia de `colonos/ciclo-de-vida`, sin capacidad laboral) en una franja `trabajo` pasean como **ocio general**, anclados a su hogar: el adulto con el contexto `sin_puesto` (la señal en el mundo de que faltan puestos) y el niño con el contexto `nino` (radio corto; con la visión completa, juegan). Su jornada es la **jornada por defecto de la colonia** (regla 25).
+4. **Franjas de ocio general** (P; Decidido por el usuario, 2026-11-28, O1, opción (a)). Son ocio general, **según la jornada del colono** (regla 25):
+   - las franjas de actividad `libre` de su jornada (con la jornada por defecto, `tarde` 17:00–19:00 y `velada` 20:00–22:00), y
+   - las franjas de `servicio` mientras el colono no tiene nada que atender (necesidades, regla 28.5 y pregunta 18, resuelta: «es tiempo libre»), con su propio contexto y radio corto.
+   En los dos casos, el colono que tiene una necesidad que la franja cubre con nivel ≤ `umbral_servicio` sale a servirse según necesidades (reglas 10 y 28) y el ocio cede.
 5. **Prioridad de las actividades** (P). En cada paso manda, por este orden: (1) dormir o el descanso agotado; (2) un servicio de necesidades (también la urgencia y el servicio empezado, necesidades, reglas 11 y 28); (3) el trabajo (ir al puesto o estar en él); (4) el ocio. El ocio **nunca retrasa** a las tres primeras: cuando alguna reclama al colono, el ocio termina **en ese mismo paso**, sin acabar el tramo ni la parada, y el colono sale hacia lo que le reclama desde donde está (regla 14). No existe «un paseo empezado se termina».
 6. **Catálogo de actividades** (P; visión completa en la sección «Visión completa»). Las actividades de ocio se definen en `data/` con un ID de texto estable (D17). **En el MVP el catálogo tiene una sola: `pasear`**, válida para las dos clases y para todas las edades. Es la **actividad por defecto**: cuando lleguen otras, `pasear` es la que se hace si ninguna otra cumple sus condiciones, así que el MVP no se tira cuando el catálogo crezca. Un mod puede añadir actividades (→ ADR de mods: qué comportamientos declarables ofrece el sistema).
 
@@ -80,17 +81,15 @@ Referencias: Banished (el pueblo que se mueve a su ritmo), RimWorld (el «deambu
 
 7. **Ancla** (P). Todo paseo gira alrededor de un **ancla**, el sitio al que el colono vuelve:
    - en ocio general, su **hogar** (vivienda o campamento: necesidades, regla 16);
-   - en ocio laboral, el **edificio de trabajadores** de su puesto (el comedor de la jornada: necesidades, regla 12, el más cercano a su zona si hay varios; empate por identificador), o el **campamento** si su puesto es del campamento (`[PREGUNTA 4]`).
-   El ancla se fija al empezar cada paseo y no cambia durante él. Si el ancla deja de existir durante el paseo (la vivienda se anega y el colono queda sin plaza, la caseta se demuele), el paseo termina y empieza otro con el ancla nueva en el paso siguiente, si sigue en ocio.
-8. **Si sale o se queda** (P). Al entrar en ocio (al empezar la franja o al terminar un servicio o el trabajo que lo interrumpió), el colono decide una vez si pasea:
-   - **No sale** si su **descanso** está Urgente o peor (necesidades, regla 3): se queda en su ancla (`[PREGUNTA 7]`). Un colono cansado descansa en casa; se ve en el mundo.
-   - **No sale** si queda menos de `tiempo_minimo_paseo_h` hasta el final de la franja.
-   - Si no, sale con probabilidad `probabilidad_paseo` de su **contexto** (la franja de ocio general o el ocio laboral, Parámetros), con una tirada por clave (F6; `[PREGUNTA 8]`).
-   - Quien no sale va a su ancla y se queda allí hasta el final de la franja o hasta que algo lo reclame (regla 5). **No vuelve a tirar en esa franja**, salvo que vuelva a entrar en ocio después de un servicio o de un trabajo (una nueva entrada, nueva tirada).
+   - en ocio laboral, el **edificio de trabajadores** de su puesto, la **caseta**, que es su **punto de vuelta** (Decidido por el usuario, 2026-11-28, O4, opción (a)): es el comedor de la jornada (necesidades, regla 12), el más cercano a su zona si hay varios; empate por identificador. Si su puesto es del campamento, el **campamento**.
+   El ancla es un **sitio al aire libre** (la puerta de la vivienda o de la caseta, el claro del campamento): el colono en ocio no entra en el edificio salvo para cubrir una necesidad (regla 8). El ancla se fija al empezar cada paseo y no cambia durante él. Si el ancla deja de existir durante el paseo (la vivienda se anega y el colono queda sin plaza, la caseta se demuele), el paseo termina y empieza otro con el ancla nueva en el paso siguiente, si sigue en ocio.
+8. **En ocio, siempre sale** (Decidido por el usuario, 2026-11-28, O8; sustituye a la probabilidad por franja y a la opción (a) de O7). Al entrar en ocio (al empezar la franja o al terminar un servicio o el trabajo que lo interrumpió), el colono **pasea siempre**: pasa a elegir su primer destino en ese mismo paso. No hay tirada de «si sale», ni probabilidad por contexto, ni tiempo mínimo para salir: el colono **no entra en casa en tiempo de ocio**.
+   - **Única razón para estar en casa: una necesidad que cubrir.** El **descanso Urgente o peor** (necesidades, regla 3) es una necesidad como la sed: sale de ocio (regla 2) y necesidades lo lleva a su hogar a descansar (O7, redactado como cubrir la necesidad). Al cubrirla, si la franja sigue siendo de ocio, vuelve a entrar en ocio y sale a pasear.
+   - Si **no cabe ningún tramo** (queda poco de franja o ningún candidato es válido), el colono hace la **vuelta**: va a su ancla y espera **fuera** (regla 7) hasta el final de la franja o hasta que algo lo reclame (regla 5). No es «quedarse en casa»: se ve en la puerta.
 9. **Tramo y parada.** Un paseo es una sucesión de:
    - **Tramo:** el colono elige un **destino** (regla 10) y emite a transporte la intención de ir, con el motivo `paseo` (regla 13). El tramo acaba al llegar.
    - **Parada:** al llegar, se queda en el destino una duración de F5 (entre `parada_min_h` y `parada_max_h`), redondeada a pasos enteros. Al acabar la parada, elige el tramo siguiente.
-   - **Vuelta:** si ningún candidato cabe (F4), el colono emite la intención de ir a su **ancla** y, al llegar, se queda allí hasta el final de la franja. La vuelta es lo único que el paseo hace sin elegir.
+   - **Vuelta:** si ningún candidato cabe (F4), el colono emite la intención de ir a su **ancla** y, al llegar, espera allí, fuera del edificio, hasta el final de la franja. La vuelta es lo único que el paseo hace sin elegir.
 10. **Elección del destino** (P; algoritmo determinista, F1 a F4).
     1. **Candidatos.** Se toman `candidatos_por_eleccion` puntos con tiradas por clave (F3): cada uno en un ángulo y una distancia al **ancla** entre `radio_min_m` y `radio_max_m` de su contexto, repartidos de forma uniforme en el área del anillo. Cada punto cae en una **celda de paseo** (una rejilla gruesa de lado `lado_celda_paseo_m`, regla 11); el candidato es el **punto de paseo** de esa celda.
     2. **Se descartan** (sin reemplazo) los candidatos cuya celda no tiene punto de paseo; los que no están en la **misma zona conectada** que el colono (`logistica/caminos`, regla 8: unidos por pasos que se pueden dar en los dos sentidos); el punto donde ya está el colono; y los que no caben en el tiempo que queda (F4). Los candidatos repetidos (dos tiradas en la misma celda) cuentan una vez.
@@ -99,9 +98,9 @@ Referencias: Banished (el pueblo que se mueve a su ritmo), RimWorld (el «deambu
     Así el paseo no es un vagar al azar (los destinos leen el mundo y las costumbres del colono) ni un recorrido fijo (el sorteo, la novedad y la concurrencia lo varían), y nunca manda a nadie a un sitio al que no puede llegar.
 11. **Celdas y puntos de paseo** (P). El mapa se divide en celdas de paseo de `lado_celda_paseo_m` (un valor de diseño en `data/`, no un detalle técnico: fija el grano de los destinos). En el **paso diario** (fase 3) el sistema calcula, para cada celda:
     - su **punto de paseo**: el sitio transitable de la celda donde se para un paseante. Es el sitio transitable de mayor atractivo local (orilla sobre el agua, después el más alto), con empate por menor índice de sitio. Una celda sin ningún sitio transitable (toda agua, roca, edificios o acopios) **no tiene punto de paseo**. Ningún punto de paseo está en un sitio con agua por encima de `profundidad_visible_min_m` (hidrología): el paseante mira el agua desde la orilla;
-    - sus tres **rasgos**, de 0 a 1, que leen el mundo de ese día: **agua** (hay agua visible en la celda o en sus 8 vecinas), **verde** (la cobertura vegetal media de la celda, de `ecologia/vegetacion`) y **vista** (cuánto más alta está que su entorno; F1). Qué rasgos lee el MVP: `[PREGUNTA 5]`.
+    - sus tres **rasgos**, de 0 a 1, que leen el mundo de ese día: **agua** (hay agua visible en la celda o en sus 8 vecinas), **verde** (la cobertura vegetal media de la celda, de `ecologia/vegetacion`) y **vista** (cuánto más alta está que su entorno; F1). El MVP lee los tres (Decidido por el usuario, 2026-11-28, O5, opción (a)): los caminos no tienen peso propio, la ruta ya los sigue por coste.
     Lo que cambia durante el día (una charca que se seca a media tarde) no cambia los rasgos hasta el día siguiente; la transitabilidad, sí, porque la comprueba transporte al andar (regla 14 y caso límite 6).
-12. **Preferencias de cada colono** (P; `[PREGUNTA 6]`). Cada colono tiene una **preferencia** por cada rasgo (agua, verde, vista), un número entre `preferencia_min` y `preferencia_max`, que sale de una tirada por clave (semilla, colono, rasgo, `preferencia_paseo`) y no cambia en toda su vida. No se guarda: se recalcula siempre igual. Es lo que hace que unos acaben siempre en la orilla y otros en el cerro. Cuando existan los intereses de ocio (visión completa) o el ánimo, las preferencias podrán derivarse de ellos.
+12. **Preferencias de cada colono** (Decidido por el usuario, 2026-11-28, O6: **visibles**, no ocultas). Cada colono tiene una **preferencia** por cada rasgo (agua, verde, vista), un número entre `preferencia_min` y `preferencia_max`, que sale de una tirada por clave (semilla, colono, rasgo, `preferencia_paseo`), es **fija de por vida** y **sale siempre igual con la semilla**. No se guarda: se recalcula siempre igual. Es lo que hace que unos acaben siempre en la orilla y otros en el cerro. **Son visibles en la ficha del colono** (Requisitos de interfaz): cada preferencia se muestra en texto con un nivel (baja, media, alta) por umbrales de `data/`; leerlas no predice nada (son un rasgo del colono, no un aviso). Cuando existan los intereses de ocio (visión completa) o el ánimo, las preferencias podrán derivarse de ellos.
 13. **El paseo anda despacio** (P). La intención de ir de un tramo o de la vuelta lleva el motivo `paseo` y el factor `factor_velocidad_paseo` (< 1): el paseante anda más despacio que quien va a trabajar o a beber. La ruta, el coste del terreno y de los caminos y el andar visible son de `colonos/transporte` y `logistica/caminos` (requisitos 1 y 2). Por eso los paseos siguen los caminos cuando el camino es más barato que el campo a través, sin regla propia.
 14. **Interrupción** (regla 5). El paseo termina en el paso en que:
     - necesidades decide un servicio, una urgencia o dormir (o el descanso se agota);
@@ -119,7 +118,7 @@ Referencias: Banished (el pueblo que se mueve a su ritmo), RimWorld (el «deambu
     - no depende del orden en que se procesan los colonos ni de cuántos hay;
     - no depende de la velocidad ni de las pausas: los pasos son los mismos (`partida/tiempo`, regla 10);
     - no hay estado del azar que guardar.
-    El número de decisión del colono sube en uno cada vez que hace una tirada de la regla 8 o una elección de la regla 10.
+    El número de decisión del colono sube en uno cada vez que hace una elección de la regla 10 (la regla 8 ya no tira).
 18. **Concurrencia sin orden** (P). El factor de concurrencia (F2) cuenta los paseantes cuyo destino es cada celda **al empezar el paso** (la foto del paso anterior), no los que eligen en este mismo paso. Dos colonos que eligen a la vez no se ven entre sí: el resultado no depende de quién se procesa primero.
 19. **Coste acotado** (P; → ADR). Para que miles de colonos paseen sin coste desbocado:
     - cada colono hace **como mucho una decisión por paso**, y solo al empezar un ocio o al acabar una parada (no en cada paso del tramo);
@@ -135,6 +134,14 @@ Referencias: Banished (el pueblo que se mueve a su ritmo), RimWorld (el «deambu
 22. **Sin órdenes de ocio** (pilar 2; §9). El jugador no manda a nadie a pasear, no elige destinos y no fija el ocio. Influye con condiciones: dónde están las viviendas y las casetas, los caminos (los paseos los siguen), el agua y el verde del valle (los destinos los buscan) y, en el ocio laboral, asignando zonas de explotación (trabajo). Un mod de código no tiene comandos de ocio en el MVP.
 23. **Sin avisos propios** (principio transversal). El ocio no emite avisos. El ocio laboral ya tiene el aviso de estado de trabajo (`sin_zona_de_explotacion`, `explotacion_agotada`: trabajo, regla 24); el paseo de los genéricos junto a su caseta en horas de trabajo es su **señal en el mundo**. Ningún texto del ocio predice nada («pasea porque se agotará el soto»): solo dice lo que pasa.
 24. **El paseo nunca crea avisos de otros sistemas.** Como el destino está siempre en la zona conectada del colono (regla 10.2), el paseo no produce «destino inalcanzable» ni «isla» por sí mismo; solo los produce el mundo (el agua o una obra que corta el paso), y entonces son el estado verdadero (caminos, regla 8).
+
+**E. Jornada y tiempo libre** (Decidido por el usuario, 2026-11-28, O12)
+25. **La jornada sale del puesto, y los edificios la configuran.** Los **edificios** (de trabajadores y de proceso) pueden **configurar su jornada laboral**: el conjunto de franjas `trabajo` (y por tanto las horas) de quienes trabajan en ellos. Cada colono tiene la **jornada de su puesto**; su **tiempo libre** es el resto del día que no es sueño, servicio ni trabajo de esa jornada, así que dos colonos de edificios distintos pueden tener ocio a horas distintas.
+    - **Colonos sin puesto y niños:** la **jornada por defecto de la colonia** (regla 3).
+    - **Genéricos:** la del edificio de trabajadores de su zona urbana, con la regla de `colonos/trabajo` (regla 35 y su `[PREGUNTA 18]`).
+    - **Límites:** las jornadas posibles y sus límites (horas mínimas y máximas de la jornada, franjas que debe respetar: comidas y sueño) están en `data/` y se validan al arrancar (Parámetros). Un edificio solo puede elegir una jornada de las que `data/` permite.
+    - **Cuándo cambia:** una jornada nueva de un edificio rige desde el **primer paso del día siguiente** (00:00, con los colonos durmiendo); cada colono guarda la jornada de su día desde ese paso (provisional hasta que `colonos/necesidades` y `partida/tiempo` fijen su contrato; requisito 13).
+    - **Lo que el ocio lee:** la jornada del colono ese día (sus franjas `libre` y de `servicio`, y la franja `trabajo` para el ocio laboral). El ocio no escribe la jornada ni el horario: más horas libres son más ocio general, sin regla nueva (V6).
 
 ### Visión completa (posterior al MVP)
 Lo que sigue fija la forma del sistema completo para que el MVP no la cierre. No se implementa en el MVP; cada punto deja requisitos a sistemas futuros («Requisitos para otros sistemas») y las decisiones abiertas como `[PREGUNTA]`.
@@ -153,8 +160,8 @@ La elección sigue el patrón del paseo: candidatos acotados, peso por condicion
 | Actividad | Clase | Lee o deja | Necesita | Sistema que la habilita |
 |---|---|---|---|---|
 | Pasear (MVP) | Ambas | Lee agua, verde, vista y caminos | Nada | Este |
-| Sentarse en un sitio agradable | General | Lee el sitio | Ánimo | `colonos/animo` (frontera: `[PREGUNTA 9]`) |
-| Plantar (flores, un árbol junto a casa) | General, laboral (recolectores, agricultores) | Deja una planta real que vive o muere | Semilla o esqueje del almacén; suelo y agua viables | `ecologia/vegetacion`, `agricultura/*`; frontera con «cuidar plantas» de ánimo (`[PREGUNTA 9]`) |
+| Sentarse en un sitio agradable | General | Lee el sitio | Ánimo | `colonos/animo` (frontera decidida: el ocio es el marco; O9) |
+| Plantar (flores, un árbol junto a casa) | General, laboral (recolectores, agricultores) | Deja una planta real que vive o muere | Semilla o esqueje del almacén; suelo y agua viables | `ecologia/vegetacion`, `agricultura/*`; «cuidar plantas» de ánimo cae bajo el marco del ocio (O9) |
 | Esculpir, tallar, modelar barro | General, laboral (leñadores, mineros, alfareros) | Deja un objeto decorativo que se deteriora | Madera, piedra o arcilla del almacén; a veces herramienta | `produccion/herramientas`, `produccion/procesos-y-subproductos`; deterioro de ánimo (B: colonist-mood §Deterioro) |
 | Apilar piedras, palos decorativos | General, laboral | Deja un montón decorativo | Material suelto | Este (B: colonist-mood §Tipos de elementos) |
 | Socializar (charlar en grupo, visitas) | General | Lee la presencia de otros colonos | Coincidencia en tiempo y sitio | Este (Alpha, mapa de sistemas) |
@@ -165,34 +172,34 @@ La elección sigue el patrón del paseo: candidatos acotados, peso por condicion
 
 Del borrador se conservan (B: colonist-mood §Eventos Sociales): **sin la infraestructura necesaria, el evento no ocurre** (los colonos no improvisan) y el jugador no activa un evento a mano; puede inhibirlo con las condiciones (cerrar el acceso al almacén, reducir la bebida: B: cooking §Festín de Cosecha). Ningún evento interrumpe al jugador para pedirle una decisión (pilar 5, «No cumple»). Los efectos de ánimo y vínculos los define `colonos/animo`.
 
-**V3. Intereses y oficio** (D31; B: colonist-mood §Afinidades posibles, aplazado por D9). El ocio ligado al oficio o la especialidad sale de la **práctica acumulada** de cada colono (las horas por categoría de `colonos/atributos-y-habilidades`): quien más horas tiene en Madera tiende a tallar; en Recolección, a plantar. Las categorías del borrador (`Agricultor`, `Constructor`, `Explorador`, `Artesano`, `Cuidador`, `Investigador`, `Pastor`, `Recolector`) son el punto de partida de los **intereses de ocio**; no son fijos y cambian con la experiencia (B). Cómo se derivan: `[PREGUNTA 10]`.
+**V3. Intereses y oficio** (D31; B: colonist-mood §Afinidades posibles, aplazado por D9). El ocio ligado al oficio o la especialidad sale de la **práctica acumulada** de cada colono (las horas por categoría de `colonos/atributos-y-habilidades`): quien más horas tiene en Madera tiende a tallar; en Recolección, a plantar. Las categorías del borrador (`Agricultor`, `Constructor`, `Explorador`, `Artesano`, `Cuidador`, `Investigador`, `Pastor`, `Recolector`) son el punto de partida de los **intereses de ocio**; no son fijos y cambian con la experiencia (B). **Decidido por el usuario (2026-11-28, O10, opción (a)):** salen de la **práctica acumulada por categoría** (atributos) más una tirada por clave al nacer; el oficio se nota en el ocio y cambia con los años. Las preferencias de paseo (regla 12) podrán derivarse de ellos.
 
-**V4. Ocio laboral ampliado.** En el MVP solo hay ocio laboral para los genéricos (trabajo, regla 14), incluidos los constructores sin obras y los porteadores sin acarreo (trabajo, regla 29). Si se extiende a los puestos de **proceso detenido** (sin insumos, sin hueco): `[PREGUNTA 11]`. En la visión completa, el ocio laboral prefiere actividades del oficio cerca del sitio de trabajo (el leñador talla junto a la caseta), **sin producir** recursos del proceso: si produjera, sería trabajo.
+**V4. Ocio laboral ampliado.** En el MVP solo hay ocio laboral para los genéricos (trabajo, regla 14), incluidos los constructores sin obras y los porteadores sin acarreo (trabajo, regla 29). **Decidido por el usuario (2026-11-28, O11, opción (a)):** no se extiende a los puestos de **proceso detenido** en el MVP; sí en la visión completa, cuando `produccion/procesos-y-subproductos` publique «detenido» por puesto. En la visión completa, el ocio laboral prefiere actividades del oficio cerca del sitio de trabajo (el leñador talla junto a la caseta), **sin producir** recursos del proceso: si produjera, sería trabajo.
 
 **V5. Ánimo, salud y cultura.**
-- **Ánimo.** El ocio es la vía principal de recuperar ánimo en el tiempo libre (D30, D31). Este sistema entrega a ánimo «qué actividad hizo cada colono, cuánto tiempo, dónde y con quién»; ánimo decide el efecto y devuelve la condición (ánimo mínimo para decorar, B: colonist-mood §Condición de activación). El colono Angustiado no tiene ocio activo (B: colonist-mood §Colono Angustiado: «se queda parado»): lo decide ánimo.
+- **Ánimo.** El ocio es la vía principal de recuperar ánimo en el tiempo libre (D30, D31). Este sistema entrega a ánimo «qué actividad hizo cada colono, cuánto tiempo, dónde y con quién»; ánimo decide el efecto y devuelve la condición (ánimo mínimo para decorar, B: colonist-mood §Condición de activación). **Frontera decidida (2026-11-28, O9, opción (a)):** el ocio es el **marco de todas las actividades de tiempo libre** (cuándo, dónde, cuánto, qué deja), incluidas «buscar un sitio agradable», «cuidar plantas» y «decorar»; ánimo define las condiciones de ánimo y los efectos, y es dueño de los elementos decorativos y su deterioro. El colono Angustiado no tiene ocio activo (B: colonist-mood §Colono Angustiado: «se queda parado»): lo decide ánimo.
 - **Salud.** Las actividades físicas (pasear, juegos) pueden aportar a la salud cuando exista `colonos/salud`; el ocio solo declara la actividad física de cada una.
-- **Cultura.** Si se crea un sistema de cultura o de identidad de la colonia (no existe en el mapa de sistemas: `[PREGUNTA 13]`), los objetos y eventos del ocio son su materia prima: lugares con nombre propio (B: colonist-mood §Eventos Sociales, «puede dar nombre especial al lugar»), tradiciones de la colonia.
+- **Cultura.** No hace falta un sistema de cultura por ahora (Decidido por el usuario, 2026-11-28, O13, opción (a)): los lugares con nombre y las tradiciones se quedan como huella del ocio y de ánimo, y se revisa con `/map-systems` si crecen. Si algún día existe, los objetos y eventos del ocio son su materia prima: lugares con nombre propio (B: colonist-mood §Eventos Sociales, «puede dar nombre especial al lugar»), tradiciones de la colonia.
 
-**V6. Ganar tiempo libre** (D31; necesidades, regla 7 y pregunta 1 resuelta: la jornada se recorta por el final de una franja de trabajo; «el disparador se decide con ánimo y ocio»). Qué acorta la jornada: `[PREGUNTA 12]`. El ocio solo lee el horario resultante: más horas libres son más ocio general, sin regla nueva.
+**V6. Ganar tiempo libre** (D31; necesidades, regla 7 y pregunta 1 resuelta: la jornada se recorta por el final de una franja de trabajo; «el disparador se decide con ánimo y ocio»). **Decidido por el usuario (2026-11-28, O12):** los **edificios** (de trabajadores y de proceso) pueden configurar su jornada laboral (regla 25), y el tiempo libre de cada colono sale de la jornada de su puesto. Eso es la vía de ganar tiempo libre en el MVP: una jornada más corta en un edificio da más ocio general a sus trabajadores. Si además una condición automática (producción cubierta, tecnología) acorta jornadas o desbloquea jornadas nuevas, se decide al especificar `colonos/animo`. El ocio solo lee la jornada resultante: más horas libres son más ocio general, sin regla nueva.
 
-**V7. Huella persistente y deterioro.** Lo que deja el ocio es un elemento del mundo con material real que se deteriora (orgánico en 1–3 estaciones, arcilla en años, piedra y metal permanentes: B: colonist-mood §Deterioro de Decoraciones) y vuelve al suelo o queda como residuo (pilar 3). Quién es dueño de esos elementos (ánimo, este sistema o un sistema de decoración): `[PREGUNTA 9]`.
+**V7. Huella persistente y deterioro.** Lo que deja el ocio es un elemento del mundo con material real que se deteriora (orgánico en 1–3 estaciones, arcilla en años, piedra y metal permanentes: B: colonist-mood §Deterioro de Decoraciones) y vuelve al suelo o queda como residuo (pilar 3). Dueño de esos elementos (Decidido por el usuario, 2026-11-28, O9, opción (a)): **ánimo**, con el ocio como marco de la actividad que los crea.
 
 ### Estados y transiciones
 **Colono, respecto al ocio**
 
 | Estado | Condición / qué hace | Pasa a |
 |---|---|---|
-| Fuera de ocio | Duerme, atiende una necesidad, trabaja o va a su puesto, descanso agotado, muerto (regla 2) | Decidiendo, al entrar en ocio (regla 8) |
-| Decidiendo | Un solo paso: tirada de la regla 8 y, si sale, primera elección de la regla 10 | Tramo (sale y hay destino); Vuelta (sale y no hay destino); En el ancla (no sale) |
+| Fuera de ocio | Duerme, cubre una necesidad (también el descanso Urgente), trabaja o va a su puesto, descanso agotado, muerto (regla 2) | Decidiendo, al entrar en ocio (regla 8) |
+| Decidiendo | Un solo paso: primera elección de la regla 10 (siempre sale: regla 8) | Tramo (hay destino); Vuelta (no cabe ningún destino) |
 | Tramo | Anda hacia el destino con el motivo `paseo` | Parada, al llegar; Vuelta, si pierde la zona conectada del destino; Fuera de ocio, por interrupción (regla 14) |
 | Parada | Quieto en el destino hasta el paso fijado por F5 | Tramo (nueva elección con destino); Vuelta (sin destino que quepa); Fuera de ocio, por interrupción |
 | Vuelta | Anda hacia el ancla | En el ancla, al llegar; Fuera de ocio, por interrupción |
-| En el ancla | En su hogar o junto a su edificio de trabajadores, sin paseo, hasta el final de la franja | Fuera de ocio (fin de franja o interrupción) |
+| En el ancla | Fuera, a la puerta de su hogar o de su caseta (o en el campamento), sin paseo, porque no cabe otro tramo, hasta el final de la franja | Fuera de ocio (fin de franja o interrupción) |
 
 Al terminar la franja o al interrumpirse, cualquier estado pasa a Fuera de ocio en ese paso. Al volver a entrar en ocio en la misma franja (tras un servicio), pasa por Decidiendo otra vez. El estado se guarda (regla 21).
 
-**Contexto del paseo** (para los parámetros): `general_<franja>` (una entrada por cada franja libre o de servicio del horario, p. ej. `general_tarde`, `general_velada`), `laboral`, y, según `[PREGUNTA 2]` y `[PREGUNTA 3]`, `sin_puesto` y `nino`.
+**Contexto del paseo** (para los parámetros): `general_<franja>` (una entrada por cada franja libre o de servicio de cada jornada permitida en `data/`, p. ej. `general_tarde`, `general_velada`), `laboral`, `sin_puesto` y `nino`.
 
 ### Interacción con otros sistemas
 Este sistema es dueño de la actividad de ocio, su destino y su estado. Nadie más los escribe; el ocio no escribe el estado de nadie.
@@ -200,7 +207,8 @@ Este sistema es dueño de la actividad de ocio, su destino y su estado. Nadie m�
 | Sistema | Entra al ocio | Sale del ocio | Dueño |
 |---|---|---|---|
 | colonos/necesidades | Horario y franjas (actividad de cada franja); si el colono duerme, atiende o va a atender una necesidad; estados de las necesidades (descanso Urgente); hogar | — (el ocio solo cede) | Necesidades (el día, los niveles, el hogar) |
-| colonos/trabajo | Si el colono tiene puesto, si está en ocio y por qué causa; si trabaja o va a su puesto; la zona urbana de su puesto | — | Trabajo (puestos, ocio laboral) |
+| colonos/trabajo | Si el colono tiene puesto, si está en ocio y por qué causa; si trabaja o va a su puesto; la zona urbana de su puesto; la jornada de su puesto (regla 25) | — | Trabajo (puestos, ocio laboral, jornada del puesto) |
+| construccion/edificios | La jornada configurada de cada edificio de trabajadores y de proceso | — | Edificios (la configuración de su jornada) |
 | colonos/transporte | Posición del colono; si ha llegado | Intención de ir (destino, motivo `paseo`, `factor_velocidad_paseo`) con prioridad de ocio | Transporte (el movimiento y las rutas) |
 | logistica/caminos | Zona conectada de cada sitio; transitabilidad de los sitios | — | Caminos |
 | agua/hidrologia | Agua visible por sitio (rasgo agua, puntos de paseo en la orilla) | — | Hidrología |
@@ -223,14 +231,15 @@ Provisionales: cada sistema los confirma al especificarse o, si está aprobado, 
 
 **A `colonos/necesidades` (aprobada; cambio por `/propagate-design-change`)**
 3. Regla 5 («Libre: en el MVP, el colono está en su hogar») y regla 28.5 (tabla de destinos): en las franjas `libre` y en las de servicio sin nada que atender, el destino del colono lo decide `colonos/ocio` (paseo o ancla) en lugar de «en su hogar»; en la fila Trabajo, «un genérico en ocio […] está en su hogar» pasa a «lo decide `colonos/ocio` (ocio laboral: paseo alrededor de su edificio de trabajadores)». Regla 8 («En el MVP no tiene más efecto que mantener al colono en casa») pasa a «en el MVP, el colono pasea (`colonos/ocio`)». Requisitos visuales: «un genérico en ocio se ve en su casa a media mañana» pasa a «se ve paseando junto a su caseta». Ninguna regla de niveles cambia: el paseo no modifica el desgaste.
-4. Que necesidades publique en cada paso, como estado legible por el ocio, si el colono duerme, atiende o va a atender una necesidad (ya lo publica para trabajo: su tabla de interacción).
+4. Que necesidades publique en cada paso, como estado legible por el ocio, si el colono duerme, atiende o va a atender una necesidad (ya lo publica para trabajo: su tabla de interacción), y que trate el **descanso Urgente o peor** como una necesidad que cubrir en el hogar (O7/O8: el colono cansado va a descansar; el ocio no le deja pasear).
+13. **Jornada por edificio** (O12; la otra sesión, en modo admin, ya cambia estas reglas: este documento se refiere a ella y no la repite). Necesidades y `partida/tiempo` deben admitir que el horario de un colono dependa de la **jornada de su puesto** (franjas `trabajo` distintas por colono, fijadas al empezar el día) y que el resto del día sea tiempo libre; el ocio lee las franjas del colono, no un horario único. Contrato provisional: la jornada del día de cada colono se publica desde el primer paso del día.
 
 **A `colonos/trabajo` (borrador; otra sesión lo ajusta: propuesta)**
-5. La pregunta 13 de trabajo (dónde está un colono en ocio): pasa a «lo decide `colonos/ocio`: pasea alrededor de su edificio de trabajadores (o del campamento)». La pregunta 14 de trabajo (si un genérico en ocio cambia de puesto): **no**, por decisión del usuario del 2026-11-28 (Q6); la regla 11 debe excluir a los genéricos en ocio de los cambios voluntarios. Caso 26: «no suma horas ni práctica; conserva el puesto; come en el edificio de trabajadores; **pasea**». Requisitos visuales: «un colono sin puesto está en su hogar» según `[PREGUNTA 2]`.
-6. Publicar en cada paso, como estado, si el colono está en ocio laboral y su causa (ya en regla 17), y si va a su puesto o está en él.
+5. La pregunta 13 de trabajo (dónde está un colono en ocio): pasa a «lo decide `colonos/ocio`: pasea alrededor de su edificio de trabajadores (o del campamento)». La pregunta 14 de trabajo (si un genérico en ocio cambia de puesto): **no**, por decisión del usuario del 2026-11-28 (Q6); la regla 11 debe excluir a los genéricos en ocio de los cambios voluntarios. Caso 26: «no suma horas ni práctica; conserva el puesto; come en el edificio de trabajadores; **pasea**». Requisitos visuales: un colono sin puesto **pasea** como ocio general (O2). **Aplicado** en `colonos/trabajo` el 2026-11-28 (reglas 14 y 35).
+6. Publicar en cada paso, como estado, si el colono está en ocio laboral y su causa (ya en regla 17), si va a su puesto o está en él y **la jornada de su puesto** (regla 35 de trabajo).
 
 **A `colonos/animo` (sin especificación)**
-7. Recibir del ocio la actividad hecha, su duración, el sitio y la compañía, y definir sus efectos; publicar las condiciones de ánimo de las actividades. Resolver con el ocio la frontera de `[PREGUNTA 9]`. En el MVP el paseo no tiene efecto de ánimo.
+7. Recibir del ocio la actividad hecha, su duración, el sitio y la compañía, y definir sus efectos; publicar las condiciones de ánimo de las actividades. La frontera está decidida (O9, opción (a)): el ocio es el marco; ánimo es dueño de los elementos decorativos y su deterioro (cambia el README de los dos: la principal). En el MVP el paseo no tiene efecto de ánimo.
 
 **A `logistica/caminos` (aprobada; solo lectura)**
 8. Publicar, para cualquier sitio, su zona conectada (la de la regla 8, que ya calcula por evento) de forma que se pueda consultar en O(1). No cambia ninguna regla de caminos.
@@ -243,9 +252,10 @@ Provisionales: cada sistema los confirma al especificarse o, si está aprobado, 
 
 **A `produccion/cocina`, `construccion/edificios`, `produccion/zonas` (visión completa)**
 11. Taberna como lugar de ocio con existencias de bebida (B: cooking §La Taberna); edificios y elementos de ocio (hoguera comunal, plaza, mirador, bancos); zonas urbanas sin dominio `social` como zonas de ocio. Cada uno declara en sus datos qué actividades de ocio habilita.
+14. **`construccion/edificios`:** cada edificio de trabajadores y de proceso declara su **jornada configurable** (una de las permitidas en `data/`; por defecto, la de la colonia) y la publica a trabajo (O12).
 
 **A `colonos/ciclo-de-vida` (borrador)**
-12. Publicar la etapa de cada colono (para el contexto `nino`, `[PREGUNTA 3]`).
+12. Publicar la etapa de cada colono (para el contexto `nino`, regla 3).
 
 ## Fórmulas
 
@@ -330,7 +340,7 @@ Un candidato g cabe si:
 - `t_ida(g) = d(posición, g) × factor_rodeo_estimado / v_paseo / 3.600`
 - `t_vuelta(g) = d(g, ancla) × factor_rodeo_estimado / v_paseo / 3.600`
 - `v_paseo = velocidad_base_m_s × factor_velocidad_paseo`
-- `t_restante` = horas desde el inicio del paso hasta el final de la franja de ocio vigente (en ocio laboral, hasta el final de la franja `trabajo`).
+- `t_restante` = horas desde el inicio del paso hasta el final de la franja de ocio vigente **de la jornada del colono** (regla 25; en ocio laboral, hasta el final de su franja `trabajo`).
 
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
@@ -359,18 +369,13 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 
 **Ejemplo** (0,1 a 0,5 h, pasos de 60 s): u = 0,5 → 0,3 h = 18 min = **18 pasos**. u = 0,99 → 0,496 h = 29,76 min → **29 pasos**. u = 0 → 6 pasos.
 
-### F6. ¿Sale a pasear?
+### F6. ¿Sale a pasear? (eliminada)
 
-`sale = (descanso no Urgente ni peor) ∧ (t_restante ≥ tiempo_minimo_paseo_h) ∧ (u(…, salir, 0) < probabilidad_paseo[contexto])`
+Decidido por el usuario (2026-11-28, O8): **en ocio siempre se sale**. No hay probabilidad por contexto ni tiempo mínimo: F6 desaparece y el colono pasa directamente a la primera elección de la regla 10. Lo único que se mantiene de la antigua condición es que un colono con una **necesidad que cubrir** (incluido el descanso Urgente o peor, necesidades, regla 3) **no está en ocio** (regla 2): no hay «no sale», sino «no está en ocio». Si no cabe ningún tramo (F4), el colono hace la vuelta y espera fuera, junto al ancla.
 
-| Variable | Tipo | Rango | Unidad | Origen | Descripción |
-|---|---|---|---|---|---|
-| probabilidad_paseo[contexto] | real | 0–1 | — | data/ | Probabilidad de salir en ese contexto |
-| tiempo_minimo_paseo_h | real | 0–2 | h | data/ | Por debajo, no merece la pena salir |
+**Ejemplo:** a las 18:50 en la `tarde` (t_restante 0,1667 h): ningún tramo cabe (F4: parada mínima y margen ya superan lo que queda) → Vuelta al ancla y espera fuera hasta las 19:00. Con el descanso en 30 (Urgente, `umbral_urgente` 30) a las 17:00 → no está en ocio: va a su hogar a descansar; no se hace ninguna tirada.
 
-**Ejemplo:** contexto `general_tarde` (0,8): u = 0,79 → sale; u = 0,80 → no sale (desigualdad estricta). Con el descanso en 30 (Urgente con `umbral_urgente` 30, necesidades, regla 3) → no sale, sin tirada (la tirada no se consume: `n_decision` no sube).
-
-**Calibración de partida.** Con los valores propuestos, en una tarde de 2 h un colono que sale hace unas 3 o 4 paradas (tramos de 2–5 min a 0,9 m/s y paradas de 6–30 min) y vuelve a casa hacia las 18:40; en la velada de 2 h, con radio menor, unos paseos cortos cerca de casa. Con 12 colonos, unos 9 salen por la tarde y 6 en la velada. Son objetivos de sensación, a revisar con una captura a 1x (pruebas).
+**Calibración de partida.** Con los valores propuestos, en una tarde de 2 h todos los colonos en ocio salen y hacen unas 3 o 4 paradas (tramos de 2–5 min a 0,9 m/s y paradas de 6–30 min) y vuelven a su puerta hacia las 18:40; en la velada de 2 h, con radio menor, unos paseos cortos cerca de casa. Con 12 colonos, los 12 salen (salvo los que cubren una necesidad). Son objetivos de sensación, a revisar con una captura a 1x (pruebas).
 
 ## Casos límite
 1. **Ningún candidato válido** (todo agua, roca o fuera de la zona conectada; ancla en una isla pequeña): vuelta al ancla, o se queda en ella si ya está allí. No vaga ni se queda parado en mitad del campo.
@@ -382,19 +387,23 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 7. **Servicio a mitad de paseo:** el paseo termina en ese paso; el colono va a la fuente desde donde está (necesidades, regla 12). Al terminar, si la franja sigue siendo de ocio, vuelve a decidir (regla 14) desde la fuente: a veces sigue paseando por la orilla donde ha bebido.
 8. **El genérico recupera trabajo a mitad de paseo** (el jugador asigna una zona de explotación; recuento de la franja): trabajo emite la intención de ir al sitio y el paseo termina en ese paso (regla 14). La intención de ocio de ese paso, si la hubiera, la descarta transporte (requisito 1).
 9. **La franja termina con el colono lejos** (la estimación de F4 se quedó corta): el ocio termina; la franja siguiente lo lleva a la fuente o a dormir desde donde está. Llega más tarde y duerme algo menos (necesidades, caso 6). No hay penalización propia.
-10. **Ancla sin edificio de trabajadores** (un genérico cuya zona urbana perdió su caseta): sin aforo no hay puesto (trabajo, regla 25), así que deja de ser genérico en ocio y pasa a sin puesto; su ancla pasa a ser el hogar en la decisión siguiente (`[PREGUNTA 2]`).
+10. **Ancla sin edificio de trabajadores** (un genérico cuya zona urbana perdió su caseta): sin aforo no hay puesto (trabajo, regla 25), así que deja de ser genérico en ocio y pasa a sin puesto; su ancla pasa a ser el hogar en la decisión siguiente y su contexto, `sin_puesto` (regla 3).
 11. **Colono sin hogar** (al raso): su ancla es el campamento (necesidades, regla 16).
 12. **Muchos colonos con el mismo ancla** (todos en el campamento al empezar): la concurrencia (F2) y las preferencias (F1) los reparten. Sin rasgos en ninguna celda (erial uniforme), los pesos son casi iguales y el reparto es el de las tiradas: un pueblo que se dispersa, no una fila.
 13. **Un solo colono en el mapa:** pasea igual y su concurrencia es siempre 1. Su propio destino vigente no le afecta: al acabar una parada es el punto donde está, que se descarta (regla 10.2).
 14. **El colono muere a mitad de paseo:** su estado de ocio se congela y deja de contar en la concurrencia desde el paso siguiente.
 15. **Mapa con radio mayor que el mapa** (ancla junto al borde): los candidatos fuera del mapa se descartan; quedan menos candidatos por decisión, nunca más.
-16. **`probabilidad_paseo` = 0 en un contexto:** nadie pasea en él; todos quedan en su ancla (el comportamiento de hoy). = 1: todos salen si cabe un tramo.
+16. **Un contexto con `radio_max_m` que no deja candidatos válidos** (todo agua o roca alrededor del ancla): la vuelta y la espera fuera, junto al ancla (casos 1 y 2). Con la decisión O8 ya no existe un contexto «en el que nadie pasea»: en ocio se sale siempre.
 17. **`candidatos_por_eleccion` = 1:** cada tramo va al único candidato si es válido; si no, vuelta. Paseos más cortos y menos variados; sigue siendo determinista.
 18. **Velocidades y pausas:** pausar a mitad de parada, cambiar de 1x a 50x y volver no cambia ni destinos ni duraciones (regla 20): todo se cuenta en pasos.
 19. **Cargar una partida a mitad de paseo:** el estado guardado (regla 21) y las celdas recalculadas antes del primer paso dan el mismo hash que sin guardar.
 20. **Un mod añade un rasgo o una actividad:** las tiradas por clave de los rasgos existentes no cambian (la clave lleva el ID del rasgo), así que las preferencias de agua, verde y vista de cada colono se mantienen.
 21. **Estrategias degeneradas:** el paseo no da nada medible (regla 15), así que no hay forma de explotarlo. Poner las casas junto al río hace los paseos más cortos y bonitos, no más productivos. Un aforo enorme sin zonas de explotación llena el pueblo de paseantes en horas de trabajo: es la señal de que sobra aforo (trabajo, caso de aforo grande «por si acaso»).
 22. **Partidas largas:** la memoria de destinos está acotada (`memoria_destinos`), el contador de decisiones vuelve a 0 cada día y las celdas se recalculan: no hay crecimiento de estado.
+23. **Un edificio cambia su jornada** (regla 25): rige desde el primer paso del día siguiente. A mitad de día, los colonos de ese edificio conservan la jornada que fijaron a las 00:00; no se corta un paseo ni una franja de trabajo por el cambio.
+24. **Dos colonos de la misma casa con jornadas distintas** (uno en una caseta de jornada corta y otro en un taller de jornada larga): sus franjas de ocio no coinciden; cada uno pasea cuando le toca, con su ancla (el hogar compartido) y la concurrencia de F2 (regla 18) sin tratamiento especial.
+25. **El colono pierde el puesto a mitad de día** (cambio forzado): conserva la jornada de su día hasta las 00:00; desde entonces, la del nuevo puesto o la de la colonia si no tiene.
+26. **Preferencias visibles y semilla:** dos partidas con la misma semilla muestran las mismas preferencias en la ficha del mismo colono; que sean visibles no las cambia ni las guarda (regla 12).
 
 ## Dependencias
 
@@ -402,15 +411,15 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 
 | Subsistema | Tipo | Interfaz | Estado |
 |---|---|---|---|
-| colonos/necesidades | Fuerte | Horario, actividad del colono, servicio en curso, estado del descanso, hogar | Aprobada. Necesita el cambio del requisito 3 (destino en `libre` y en ocio laboral) |
-| colonos/trabajo | Fuerte | Puesto, ocio laboral y su causa, ir al puesto, zona urbana del puesto | Borrador (otra sesión lo ajusta). Propuesta del requisito 5 |
+| colonos/necesidades | Fuerte | Horario y jornada del colono, actividad del colono, servicio en curso, estado del descanso, hogar | Aprobada. Necesita el cambio del requisito 3 (destino en `libre` y en ocio laboral) y el 13 (jornada por edificio, que cambia otra sesión en modo admin) |
+| colonos/trabajo | Fuerte | Puesto, ocio laboral y su causa, ir al puesto, zona urbana del puesto, jornada del puesto | Borrador (aplicadas las decisiones del 2026-11-28: reglas 14 y 35) |
 | colonos/transporte | Fuerte | Intención de ir con motivo y prioridad; posición; llegada; destino inalcanzable | Sin especificación. Contrato provisional (requisitos 1 y 2) |
 | logistica/caminos | Fuerte | Zona conectada de un sitio; transitabilidad; `velocidad_base_m_s` | Aprobada; solo lectura (requisito 8) |
 | partida/tiempo | Fuerte | Paso, hora, día, fases | Aprobada |
 | agua/hidrologia | Débil | Agua visible por sitio | Aprobada; solo lectura |
 | ecologia/vegetacion | Débil | Cobertura por celda | Aprobada; solo lectura (requisito 9) |
 | mundo/terraformacion | Débil | Cota del terreno por sitio | Aprobada; solo lectura |
-| produccion/zonas, construccion/edificios | Débil | Edificio de trabajadores de cada zona urbana; sitios ocupados | Zonas aprobada; edificios borrador |
+| produccion/zonas, construccion/edificios | Débil (jornada: fuerte) | Edificio de trabajadores de cada zona urbana; sitios ocupados; jornada configurada de cada edificio (requisito 14) | Zonas aprobada; edificios borrador |
 | partida/inicio-y-fin | Débil | Campamento | Sin especificación (el campamento ya es contrato de necesidades) |
 | colonos/ciclo-de-vida | Débil | Etapa de edad | Borrador |
 
@@ -427,8 +436,8 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 
 ## Parámetros (van a data/)
 **Validación al arrancar.** Un valor fuera de rango se rechaza, sin recortarlo, con un mensaje que nombra el parámetro y el contexto. Además:
-- hay una entrada de contexto por cada franja `libre` y `servicio` del horario de necesidades (`general_<id de franja>`), y `laboral` (y, según `[PREGUNTA 2]` y `[PREGUNTA 3]`, `sin_puesto` y `nino`);
-- en cada contexto, `radio_min_m` < `radio_max_m`; `parada_min_h` ≤ `parada_max_h`; `preferencia_min` ≤ `preferencia_max`;
+- hay una entrada de contexto por cada franja `libre` y `servicio` de **cada jornada permitida** (la por defecto y las que un edificio puede elegir: `general_<id de franja>`), y `laboral`, `sin_puesto` y `nino`;
+- en cada contexto, `radio_min_m` < `radio_max_m`; `parada_min_h` ≤ `parada_max_h`; `preferencia_min` ≤ `preferencia_max`; los umbrales de texto de las preferencias (bajo/medio/alto) están ordenados y dentro de [`preferencia_min`, `preferencia_max`];
 - el catálogo de actividades contiene `pasear` y está marcada como actividad por defecto;
 - `lado_celda_paseo_m` es múltiplo del lado de sitio del mapa (→ ADR de la rejilla).
 
@@ -437,19 +446,22 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 | Definición | Campos | Valor inicial propuesto |
 |---|---|---|
 | `actividades_ocio` | `id`, `clases` (general, laboral), `por_defecto` | Solo `pasear` (ambas clases, por defecto) |
-| `contextos_paseo` | `id`, `probabilidad_paseo`, `radio_min_m`, `radio_max_m` | Tabla de abajo |
+| `contextos_paseo` | `id`, `radio_min_m`, `radio_max_m` | Tabla de abajo |
 | `rasgos_paseo` | `id`, `peso` | `agua` 2, `verde` 1,5, `vista` 1 |
+| `niveles_preferencia` | `bajo_hasta`, `medio_hasta` (para el texto de la ficha) | Los tercios del rango: 0,75 y 1,25 |
 
-**Contextos (P)**
+La **jornada por defecto**, las jornadas permitidas y sus límites (horas mínimas y máximas, franjas obligatorias) no son de este sistema: son de `colonos/necesidades` y `partida/tiempo` (otra sesión) y de `colonos/trabajo` (regla 35). El ocio solo exige un contexto por cada franja libre y de servicio que declaren.
 
-| Contexto | `probabilidad_paseo` | `radio_min_m` | `radio_max_m` | Por qué |
-|---|---|---|---|---|
-| `general_tarde` | 0,8 | 30 | 250 | La tarde larga y con luz: el paseo bueno del día |
-| `general_velada` | 0,5 | 15 | 80 | Oscurece y hace frío: paseo corto junto a casa |
-| `general_manana`, `general_mediodia`, `general_cena` (si `[PREGUNTA 1]` lo confirma) | 0,4 | 15 | 100 | Ratos sueltos entre servicios |
-| `laboral` | 0,9 | 20 | 150 | Junto a la caseta, a la vista (señal en el mundo) |
-| `sin_puesto` (`[PREGUNTA 2]`) | 0,7 | 20 | 200 | Como la tarde, algo menos |
-| `nino` (`[PREGUNTA 3]`) | 0,9 | 5 | 60 | Cerca de casa |
+**Contextos (P).** Ya no hay probabilidad de salir (O8): solo radios.
+
+| Contexto | `radio_min_m` | `radio_max_m` | Por qué |
+|---|---|---|---|
+| `general_tarde` | 30 | 250 | La tarde larga y con luz: el paseo bueno del día |
+| `general_velada` | 15 | 80 | Oscurece y hace frío: paseo corto junto a casa |
+| `general_manana`, `general_mediodia`, `general_cena` (franjas de servicio sin nada que atender: O1 (a)) | 15 | 100 | Ratos sueltos entre servicios |
+| `laboral` | 20 | 150 | Junto a la caseta, a la vista (señal en el mundo) |
+| `sin_puesto` | 20 | 200 | Como la tarde, algo menos |
+| `nino` | 5 | 60 | Cerca de casa |
 
 **Valores**
 
@@ -469,7 +481,6 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 | `factor_rodeo_estimado` | 1,4 | 1–3 | Paseos que vuelven muy pronto | Llegan tarde a cenar o a dormir | F4 |
 | `parada_min_h` / `parada_max_h` | 0,1 / 0,5 | 0–2 | Un solo destino por tarde | Nerviosismo: andar sin pararse | F4, F5 |
 | `margen_vuelta_h` | 0,25 | 0–1 | Vuelven a casa demasiado pronto | Llegan tarde a lo siguiente | F4 |
-| `tiempo_minimo_paseo_h` | 0,5 | 0–2 | Casi nadie sale | Salidas de dos minutos | F6 |
 
 `velocidad_base_m_s` no es de este sistema: se lee de `logistica/caminos` (1,2 m/s) mientras transporte no tenga la suya.
 
@@ -485,17 +496,18 @@ Es una **estimación** barata y determinista, no la ruta real (la ruta es de tra
 
 ## Requisitos de interfaz
 Todo es consulta; el jugador no tiene acciones en este sistema. Textos con claves de traducción y plurales.
-- **Panel del colono** (`interfaz/capas-de-informacion`): la actividad en texto, «Paseando», «De paseo, parado» o «En casa (tiempo libre)»; en ocio laboral, «Paseando (sin trabajo: sin zona de explotación)» o «(sin trabajo: explotación agotada)», con la causa de trabajo (regla 17). Nada del destino elegido ni de cuánto durará.
+- **Panel del colono** (`interfaz/capas-de-informacion`): la actividad en texto, «Paseando», «De paseo, parado» o «Esperando a la puerta (tiempo libre)»; en ocio laboral, «Paseando (sin trabajo: sin zona de explotación)» o «(sin trabajo: explotación agotada)», con la causa de trabajo (regla 17). Nada del destino elegido ni de cuánto durará.
 - **Lista de colonos:** el valor «en ocio» ya previsto por trabajo; filtrable. El ocio general no tiene columna propia.
 - **Resumen de la colonia:** nada nuevo en el MVP.
-- Sin preferencias visibles en el MVP (regla 12; `[PREGUNTA 6]`): son una costumbre que se descubre mirando.
+- **Ficha del colono: preferencias de paseo visibles** (regla 12; O6): tres líneas de texto, «Agua: alta», «Verde: media», «Vista: baja» (nivel por los umbrales de `niveles_preferencia`; nunca solo color ni barra sin texto). Es un rasgo fijo del colono, no un aviso ni una predicción: no dice adónde irá hoy. La costumbre se sigue pudiendo descubrir mirando, y la ficha la confirma.
+- **Ficha del colono: jornada** (regla 25): la jornada de su puesto (sus horas de trabajo y su tiempo libre) en texto. La configuración de la jornada de un edificio es del panel del edificio (`construccion/edificios` e interfaz).
 
 📌 Interfaz: el ux-designer incorpora estos textos en `interfaz/capas-de-informacion`.
 
 ## Referencias cruzadas
 | Especificación | Qué se usa | Sección |
 |---|---|---|
-| `colonos/necesidades` | Regla 5 (horario y franjas `libre`), regla 8 (tiempo libre), reglas 10, 11, 18 y 28 (servicios, urgencia, descanso agotado, destinos), regla 16 (hogar, campamento), regla 12 (edificio de trabajadores como comedor) | Reglas 2, 4, 5, 7, 8, 14; requisito 3 |
+| `colonos/necesidades` | Regla 5 (horario y franjas `libre`), regla 8 (tiempo libre), reglas 10, 11, 18 y 28 (servicios, urgencia, descanso agotado, destinos), regla 16 (hogar, campamento), regla 12 (edificio de trabajadores como comedor); jornada por edificio (cambio en modo admin por otra sesión) | Reglas 2, 4, 5, 7, 8, 14, 25; requisitos 3 y 13 |
 | `colonos/trabajo` | Reglas 14, 17, 24, 27 y 29 (ocio laboral, causa, aviso, recuento, constructores sin obras), regla 20 (ir al puesto), sus preguntas 13 y 14 | Reglas 2, 7, 14, 23; requisito 5 |
 | `produccion/zonas` y su propuesta de modelo de trabajo | Decisiones 7 (2026-11-27) y Q5, Q6 (2026-11-28); M5, M6 (edificio de trabajadores) | Origen; regla 7 |
 | `partida/tiempo` | Reglas 10 y 12 (determinismo a cualquier velocidad, fases) | Reglas 16, 17, 20 |
@@ -514,53 +526,56 @@ Todo es consulta; el jugador no tiene acciones en este sistema. Textos con clave
 4. **Zona conectada en O(1)** (requisito 8): cómo publica caminos la zona de un sitio.
 5. **Orden de la fase 2**: el ocio después de necesidades y trabajo, antes de emitir comandos; va en el ADR del orden de procesos.
 6. **Guardado** del estado del ocio (regla 21) y recálculo de las celdas al cargar.
-7. **Tipo numérico** de F1 a F6 (comparaciones de u con probabilidades y del sorteo con sumas de pesos, exactas en todas las máquinas).
+7. **Tipo numérico** de F1 a F5 (el sorteo con sumas de pesos, exacto en todas las máquinas; F6 ya no existe).
+9. **Jornada por colono:** cómo se guarda y se publica la jornada del día de cada colono (regla 25) sin multiplicar el coste por paso (por ejemplo, un índice de jornada por colono fijado a las 00:00); va en el ADR del horario.
 8. **Catálogo extensible por mods** (visión completa): qué parte de una actividad es dato y qué comportamiento declarable ofrece el sistema.
 
 ## Preguntas abiertas
-1. **[PREGUNTA 1] ¿Se pasea también en las franjas de servicio sin nada que atender?** (regla 4)
+**Ninguna `[PREGUNTA]` abierta.** Las 13 están **decididas por el usuario el 2026-11-28**: la opción recomendada en cada una, salvo **O6** (preferencias visibles), **O8** (siempre salen, sin probabilidad) y **O12** (jornada configurable por edificio, el tiempo libre sale de la jornada del puesto), que sustituyen a las opciones listadas. Se conservan las opciones como registro. La única duda nueva, la jornada de los **genéricos** (que son de la zona urbana, no de un edificio), es la `[PREGUNTA 18]` de `colonos/trabajo`.
+
+1. **Decidido por el usuario (2026-11-28): (a), sí, con su propio contexto y radio corto. ¿Se pasea también en las franjas de servicio sin nada que atender?** (regla 4)
    - **(a, recomendada) Sí**, con su propio contexto y radio corto: necesidades ya decidió que ese rato «es tiempo libre» (su pregunta 18), y así no hay colonos quietos en casa entre la mañana y el trabajo.
    - (b) No: solo en las franjas `libre`; en las de servicio, en el hogar como hoy.
-2. **[PREGUNTA 2] ¿Qué hace un adulto sin puesto en una franja de trabajo?** (regla 3)
+2. **Decidido por el usuario (2026-11-28): (a), pasea como ocio general anclado a su hogar (`sin_puesto`). ¿Qué hace un adulto sin puesto en una franja de trabajo?** (regla 3)
    - **(a, recomendada) Pasea como ocio general**, anclado a su hogar, con el contexto `sin_puesto`: se ve gente desocupada por el pueblo, que es la señal de que faltan puestos (trabajo, caso 1).
    - (b) Se queda en su hogar, como hoy: solo pasean el ocio general y el laboral del usuario.
    - (c) Ocio laboral anclado al campamento.
-3. **[PREGUNTA 3] ¿Qué hacen los niños en las franjas de trabajo?** (regla 3)
+3. **Decidido por el usuario (2026-11-28): (a), pasean cerca de su hogar (`nino`). ¿Qué hacen los niños en las franjas de trabajo?** (regla 3)
    - **(a, recomendada) Pasean** cerca de su hogar con el contexto `nino` (radio corto); con la visión completa, juegan.
    - (b) Solo pasean en las franjas libres, como los adultos; en las de trabajo, en casa.
    - (c) En casa siempre (el ocio de niños, en la visión completa).
-4. **[PREGUNTA 4] ¿Cuál es el ancla del ocio laboral?** (regla 7)
+4. **Decidido por el usuario (2026-11-28): (a), el edificio de trabajadores de su puesto (la caseta) como punto de vuelta; el campamento si es del campamento. ¿Cuál es el ancla del ocio laboral?** (regla 7)
    - **(a, recomendada) El edificio de trabajadores de su puesto** (el campamento si es del campamento): se ve junto a la caseta y en el mismo sitio donde come a mediodía.
    - (b) Su hogar: igual que el ocio general, pero en horas de trabajo.
    - (c) Su zona de explotación asignada, si la hay (agotada); si no, la caseta.
-5. **[PREGUNTA 5] ¿Qué rasgos del mundo lee el paseo en el MVP?** (regla 11, F1)
+5. **Decidido por el usuario (2026-11-28): (a), agua, verde y vista. ¿Qué rasgos del mundo lee el paseo en el MVP?** (regla 11, F1)
    - **(a, recomendada) Agua, verde y vista**, los tres ya publicados por sistemas aprobados (hidrología, vegetación, terreno): el paseo lee el mundo (D31) y el valle que el jugador hace verde atrae a la gente (pilar 1).
    - (b) Ninguno: destinos uniformes en el anillo. Más barato, pero es vagar al azar.
    - (c) Los tres más los caminos (más peso a las celdas con camino), aunque la ruta ya los sigue por coste.
-6. **[PREGUNTA 6] ¿Cómo son las preferencias de cada colono?** (regla 12)
-   - **(a, recomendada) Una por rasgo, por clave, fija de por vida y no visible**: costumbres estables que se descubren mirando (pilar 5), sin estado que guardar.
+6. **Decidido por el usuario (2026-11-28): (a) con un cambio: una por rasgo, por clave, fija de por vida y siempre igual con la semilla, pero VISIBLE en la ficha del colono (no oculta). ¿Cómo son las preferencias de cada colono?** (regla 12)
+   - **(a, recomendada; la ocultación queda descartada) Una por rasgo, por clave, fija de por vida y no visible**: costumbres estables que se descubren mirando (pilar 5), sin estado que guardar.
    - (b) Sin preferencias: todos ponderan igual el mundo; la variedad viene solo del sorteo.
    - (c) Derivadas de atributos (p. ej. Conocimiento natural → verde) desde el MVP. Da sentido a los atributos, pero adelanta un diseño de intereses que es de la visión completa.
-7. **[PREGUNTA 7] ¿Sale a pasear un colono con el descanso Urgente o peor?** (regla 8)
+7. **Decidido por el usuario (2026-11-28): (a), redactado como cubrir la necesidad: el descanso Urgente o peor es una necesidad y el colono va a casa a descansar (reglas 2 y 8). ¿Sale a pasear un colono con el descanso Urgente o peor?**
    - **(a, recomendada) No**: se queda en su ancla. Un colono cansado descansa en casa, y se ve.
    - (b) Sí: el paseo no cambia el descanso (necesidades, F1), así que no le cuesta nada.
-8. **[PREGUNTA 8] ¿Salen todos o con probabilidad?** (regla 8, F6)
-   - **(a, recomendada) Con probabilidad por contexto, con tirada por clave**: unos salen y otros no, cada día distinto.
-   - (b) Todos salen si cabe un tramo.
-9. **[PREGUNTA 9] Frontera con `colonos/animo`: «buscar un sitio agradable», «cuidar plantas» y «decorar»** (V2, V7; README de los dos subsistemas). El paseo del MVP ya es, en la práctica, «buscar un sitio agradable».
+8. **Decidido por el usuario (2026-11-28): en tiempo de ocio SIEMPRE salen a pasear; el colono no entra en casa en tiempo de ocio salvo para cubrir una necesidad. Se quita la probabilidad por franja (F6 eliminada; regla 8). La opción (a), recomendada, queda descartada. ¿Salen todos o con probabilidad?**
+   - (a, recomendada; descartada) Con probabilidad por contexto, con tirada por clave: unos salen y otros no, cada día distinto.
+   - (b) Todos salen si cabe un tramo. *Es lo más próximo a lo decidido; sin la condición «si cabe un tramo»: si no cabe, vuelta y espera fuera, junto al ancla.*
+9. **Decidido por el usuario (2026-11-28): (a), el ocio es el marco de todas las actividades de tiempo libre; ánimo define condiciones y efectos y es dueño de los elementos decorativos y su deterioro. Hay que cambiar el README de los dos subsistemas (la principal). Frontera con `colonos/animo`: «buscar un sitio agradable», «cuidar plantas» y «decorar»** (V2, V7; README de los dos subsistemas). El paseo del MVP ya es, en la práctica, «buscar un sitio agradable».
    - **(a, recomendada) El ocio es el marco de todas las actividades de tiempo libre** (cuándo, dónde, cuánto, qué deja), incluidas las de ánimo; ánimo define las condiciones de ánimo y los efectos, y es dueño de los elementos decorativos y su deterioro. Cambia el README de los dos (la principal).
    - (b) Mantener la frontera actual: ánimo define y ejecuta sus tres actividades aparte; el ocio el resto, y se coordinan por prioridad.
    - (c) Todo el ocio pasa a ánimo.
-10. **[PREGUNTA 10] ¿De dónde salen los intereses de ocio?** (V3; visión completa)
+10. **Decidido por el usuario (2026-11-28): (a), de la práctica acumulada por categoría más una tirada por clave al nacer. ¿De dónde salen los intereses de ocio?** (V3; visión completa)
     - **(a, recomendada) De la práctica acumulada por categoría** (atributos) más una tirada por clave al nacer: el oficio se nota en el ocio y cambia con los años (B: afinidades no fijas).
     - (b) De los atributos innatos (Creatividad → esculpir; Carisma → socializar).
     - (c) De la familia (herencia de intereses), con ciclo de vida.
-11. **[PREGUNTA 11] ¿Hay ocio laboral para los puestos de proceso detenidos?** (V4)
+11. **Decidido por el usuario (2026-11-28): (a), no en el MVP; sí en la visión completa. ¿Hay ocio laboral para los puestos de proceso detenidos?** (V4)
     - **(a, recomendada) No en el MVP; sí en la visión completa**, cuando `produccion/procesos-y-subproductos` publique «detenido» por puesto: el MVP solo cubre lo que el usuario decidió (genéricos).
     - (b) Sí desde el MVP, con el mismo paseo, para todo puesto sin trabajo.
-12. **[PREGUNTA 12] ¿Qué acorta la jornada para ganar tiempo libre?** (V6; D31; necesidades, pregunta 1)
+12. **Decidido por el usuario (2026-11-28): los EDIFICIOS podrán configurar su jornada laboral (de trabajadores y de proceso) y el tiempo libre de cada colono sale de la jornada de su puesto (regla 25; V6). Sustituye a (a) y (b). Aplicado en `colonos/trabajo` (regla 35); `colonos/necesidades` y `partida/tiempo` lo cambia otra sesión en modo admin. ¿Qué acorta la jornada para ganar tiempo libre?** (V6; D31; necesidades, pregunta 1)
     - **(a, recomendada) Se decide al especificar `colonos/animo`**, con estas opciones de partida: (i) una política de la colonia que el jugador elige entre jornadas que el progreso desbloquea (condición, pilar 2); (ii) automática, cuando la producción cubre un margen de reservas (el ejemplo del pilar 2: «mejorando la producción, en vez de ordenar descanso»); (iii) por tecnología o edificios. No afecta al MVP (jornada fija).
     - (b) Decidirlo ya, en esta especificación, por (ii).
-13. **[PREGUNTA 13] ¿Hace falta un sistema de cultura o identidad de la colonia?** (V5)
+13. **Decidido por el usuario (2026-11-28): (a), no por ahora. ¿Hace falta un sistema de cultura o identidad de la colonia?** (V5)
     - **(a, recomendada) No por ahora**: los lugares con nombre y las tradiciones se quedan como huella del ocio y de ánimo; se revisa con `/map-systems` si crecen.
     - (b) Sí: proponer a la principal un subsistema nuevo (`colonos/cultura`) que reciba objetos, eventos y lugares del ocio.
