@@ -1,0 +1,41 @@
+# A-tormenta-fid-3h tormenta-fid --methods sg8,sg4,sg8v,sg4v --reparto-h 3 --name A-tormenta-fid-3h
+# 2026-11-28 09:33 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+TORMENTA-FID 1 km rain=20 mm over 180 step(s) runoff=1 hours=4 snapshot_step=180 faces=248/496/752/992 thresholds=0.05/0.01 m
+REF int on 2 m: volume_end_m3=5733 substeps_last=123 cell_substeps_last=28,151,552 active_tiles=893 imbalance_units=0
+REF face x=248: peak=0.637 at_min=183
+REF face x=496: peak=1.090 at_min=181
+REF face x=752: peak=1.538 at_min=179
+REF face x=992: peak=1.931 at_min=179
+CAND sg8: balance=0 hash=0x399BE70FB0526F5B volume_end_m3=3785 F=4 cell=8m substeps_last=29 hmax_last=0.625 cell_substeps_last=475,136 open_cell_substeps_last=475,136 strip_substeps_last=3,801,088 active_tiles=64 imbalance_units=0
+  face x=248: peak=0.657 err=3.1% at_min=181
+  face x=496: peak=1.103 err=1.2% at_min=180
+  face x=752: peak=1.559 err=1.4% at_min=179
+  face x=992: peak=1.971 err=2.1% at_min=179
+  extent >0.05 m: IoU_snap=0.960 (cand 8848 / ref 9075) IoU_end=0.564 (cand 2484 / ref 4394)
+  extent >0.01 m: IoU_snap=0.695 (cand 23238 / ref 31406) IoU_end=0.536 (cand 6567 / ref 12233)
+  -> max|peak_err|=3.1% IoU_snap(visible)=0.960: MEETS
+CAND sg4: balance=0 hash=0x4278D4AD01131112 volume_end_m3=4580 F=2 cell=4m substeps_last=59 hmax_last=0.635 cell_substeps_last=3,702,528 open_cell_substeps_last=3,702,528 strip_substeps_last=14,810,112 active_tiles=245 imbalance_units=0
+  face x=248: peak=0.648 err=1.7% at_min=183
+  face x=496: peak=1.096 err=0.6% at_min=181
+  face x=752: peak=1.549 err=0.7% at_min=179
+  face x=992: peak=1.952 err=1.1% at_min=179
+  extent >0.05 m: IoU_snap=0.985 (cand 8974 / ref 9075) IoU_end=0.788 (cand 3470 / ref 4394)
+  extent >0.01 m: IoU_snap=0.831 (cand 27458 / ref 31406) IoU_end=0.714 (cand 8745 / ref 12233)
+  -> max|peak_err|=1.7% IoU_snap(visible)=0.985: MEETS
+CAND sg8v: balance=0 hash=0x730FAAC660A2BC15 volume_end_m3=6463 F=4 cell=8m substeps_last=30 hmax_last=0.658 cell_substeps_last=491,520 open_cell_substeps_last=491,520 strip_substeps_last=3,932,160 active_tiles=64 imbalance_units=0
+  face x=248: peak=0.636 err=-0.2% at_min=180
+  face x=496: peak=1.094 err=0.4% at_min=181
+  face x=752: peak=1.547 err=0.6% at_min=179
+  face x=992: peak=1.944 err=0.7% at_min=179
+  extent >0.05 m: IoU_snap=0.839 (cand 10777 / ref 9075) IoU_end=0.736 (cand 5919 / ref 4394)
+  extent >0.01 m: IoU_snap=0.636 (cand 38196 / ref 31406) IoU_end=0.658 (cand 15838 / ref 12233)
+  -> max|peak_err|=0.7% IoU_snap(visible)=0.839: FAILS
+CAND sg4v: balance=0 hash=0x200C2DD2DEBC8424 volume_end_m3=5466 F=2 cell=4m substeps_last=59 hmax_last=0.642 cell_substeps_last=3,836,416 open_cell_substeps_last=3,836,416 strip_substeps_last=15,345,664 active_tiles=254 imbalance_units=0
+  face x=248: peak=0.638 err=0.0% at_min=184
+  face x=496: peak=1.091 err=0.2% at_min=181
+  face x=752: peak=1.542 err=0.2% at_min=179
+  face x=992: peak=1.937 err=0.3% at_min=179
+  extent >0.05 m: IoU_snap=0.987 (cand 9017 / ref 9075) IoU_end=0.935 (cand 4126 / ref 4394)
+  extent >0.01 m: IoU_snap=0.801 (cand 33394 / ref 31406) IoU_end=0.838 (cand 12348 / ref 12233)
+  -> max|peak_err|=0.3% IoU_snap(visible)=0.987: MEETS

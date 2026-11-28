@@ -1,0 +1,23 @@
+# A-editar editar --methods sg2,sg4,sg8,sg8s --name A-editar
+# 2026-11-28 09:32 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+EDIT sg2 (F=1, cell 2 m): 1 building(s) of 10 m: coarse_tables=25 values_sorted=25 strips=70
+EDIT sg2 (F=1, cell 2 m): 100 building(s) of 10 m: coarse_tables=2493 values_sorted=2493 strips=6960
+EDIT sg2 (F=1, cell 2 m): terraform 50x50 m (-1 m): coarse_tables=625 values_sorted=625 strips=1350
+EDIT sg2 (F=1, cell 2 m): terraform 200x200 m (-1 m): coarse_tables=10000 values_sorted=10000 strips=20400
+EDIT-DET sg2: 40 pico steps with edits at steps 10, 11, 20: 4t=0xAC04D165922BFAA4(imb=0)  4t=0xAC04D165922BFAA4(imb=0)  1t=0xAC04D165922BFAA4(imb=0) -> IDENTICAL
+EDIT sg4 (F=2, cell 4 m): 1 building(s) of 10 m: coarse_tables=9 values_sorted=36 strips=56
+EDIT sg4 (F=2, cell 4 m): 100 building(s) of 10 m: coarse_tables=895 values_sorted=3580 strips=4652
+EDIT sg4 (F=2, cell 4 m): terraform 50x50 m (-1 m): coarse_tables=169 values_sorted=676 strips=776
+EDIT sg4 (F=2, cell 4 m): terraform 200x200 m (-1 m): coarse_tables=2500 values_sorted=10000 strips=10400
+EDIT-DET sg4: 40 pico steps with edits at steps 10, 11, 20: 4t=0x68ABB692B078D672(imb=0)  4t=0x68ABB692B078D672(imb=0)  1t=0x68ABB692B078D672(imb=0) -> IDENTICAL
+EDIT sg8 (F=4, cell 8 m): 1 building(s) of 10 m: coarse_tables=4 values_sorted=64 strips=40
+EDIT sg8 (F=4, cell 8 m): 100 building(s) of 10 m: coarse_tables=396 values_sorted=6336 strips=3376
+EDIT sg8 (F=4, cell 8 m): terraform 50x50 m (-1 m): coarse_tables=49 values_sorted=784 strips=384
+EDIT sg8 (F=4, cell 8 m): terraform 200x200 m (-1 m): coarse_tables=625 values_sorted=10000 strips=5400
+EDIT-DET sg8: 40 pico steps with edits at steps 10, 11, 20: 4t=0x5381EA51DCCAD7A5(imb=0)  4t=0x5381EA51DCCAD7A5(imb=0)  1t=0x5381EA51DCCAD7A5(imb=0) -> IDENTICAL
+EDIT sg8s (F=4, cell 8 m): 1 building(s) of 10 m: coarse_tables=4 values_sorted=64 strips=40
+EDIT sg8s (F=4, cell 8 m): 100 building(s) of 10 m: coarse_tables=396 values_sorted=6336 strips=3376
+EDIT sg8s (F=4, cell 8 m): terraform 50x50 m (-1 m): coarse_tables=49 values_sorted=784 strips=384
+EDIT sg8s (F=4, cell 8 m): terraform 200x200 m (-1 m): coarse_tables=625 values_sorted=10000 strips=5400
+EDIT-DET sg8s: 40 pico steps with edits at steps 10, 11, 20: 4t=0x5381EA51DCCAD7A5(imb=0)  4t=0x5381EA51DCCAD7A5(imb=0)  1t=0x5381EA51DCCAD7A5(imb=0) -> IDENTICAL
