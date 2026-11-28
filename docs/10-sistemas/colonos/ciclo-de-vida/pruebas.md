@@ -8,7 +8,7 @@ relacionados: [./especificacion.md]
 
 # Pruebas — Ciclo de vida
 
-Con los valores propuestos en «Parámetros» de la especificación, salvo que el criterio diga otros. Las cifras salen de las fórmulas F1 a F8. Los criterios prueban las decisiones del usuario del 2026-11-27 (preguntas 1 a 12 de la especificación). Las preguntas 13 y 14 siguen abiertas y se prueban con su **opción recomendada**; si el usuario elige otra, cambian los criterios que las citan (ver al final).
+Con los valores propuestos en «Parámetros» de la especificación, salvo que el criterio diga otros. Las cifras salen de las fórmulas F1 a F8. Los criterios prueban las decisiones del usuario del 2026-11-27 (preguntas 1 a 12 de la especificación). Las preguntas 13 y 14 siguen abiertas (y se añade la 15, solape) y se prueban con su **opción recomendada**; si el usuario elige otra, cambian los criterios que las citan (ver al final).
 
 Convenciones:
 - «Arnés» es un test que ejecuta este sistema directamente, con colonos, Salud efectiva, estados de necesidades, plazas y vegetación de entrada (un mapa de viabilidad `v` por especie y celda, y de celdas libres) y las celdas de las zonas Bosque de difuntos que declara el propio test (sin `produccion/zonas` real), sin trabajo, salud, ánimo, transporte ni inicio y fin, que todavía no tienen especificación. El arnés aplica los comandos emitidos en el paso siguiente, como el orden de fases de `partida/tiempo` (regla 12).
@@ -16,7 +16,7 @@ Convenciones:
 - Un «día de juego completo» suma 6,0875 días naturales (15 días por estación): la probabilidad diaria es el riesgo anual dividido entre 60. El primer día de la partida es parcial (tiempo, regla 3) y se dice cuando importa.
 - Las edades se dan en años; 1 año = 365,25 días naturales. «Justo por debajo» y «justo por encima»: ± 0,001 en los reales. Las igualdades «exactas» se comprueban con ± 1e-9, o con exactitud si el tipo del ADR lo permite.
 - Los criterios de captura son de presentación pura y se verifican con captura de godot-mcp-runtime y revisión del usuario (CLAUDE.md, definición de hecho).
-- Los criterios que necesitan trabajo, salud, ánimo, transporte, inicio y fin o guardado se ejecutan en el arnés hasta que existan esas especificaciones: CA-13, CA-33, CA-52 y CA-66 quedan pendientes de ellas para su versión final. Los criterios de la zona Bosque de difuntos (CA-37, CA-38, CA-41, CA-71 a CA-77) dependen además de la propuesta de tipo de zona nuevo en `produccion/zonas` (requisito 20) y se ejecutan en el arnés hasta que se apruebe.
+- Los criterios que necesitan trabajo, salud, ánimo, transporte, inicio y fin o guardado se ejecutan en el arnés hasta que existan esas especificaciones: CA-13, CA-33, CA-52 y CA-66 quedan pendientes de ellas para su versión final. Los criterios de la zona Bosque de difuntos (CA-37, CA-38, CA-41, CA-71 a CA-78) dependen además de la propuesta de tercer tipo de zona (ni urbana ni de explotación) en `produccion/zonas` (requisito 20) y se ejecutan en el arnés hasta que se apruebe.
 - Los ID no se renumeran.
 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre (regla, fórmula o caso límite) | Tipo: automático / captura / soak |
@@ -96,7 +96,8 @@ Convenciones:
 | CA-73 | GIVEN una zona cuyas celdas libres tienen todas v por debajo de `v_min_funeraria` (chopo 0,3, taray 0,4) WHEN muere un colono THEN se planta el taray en la mejor celda de la zona; la zona no se rechaza, no hay aviso ni texto de previsión, y el árbol puede acabar en tocón (D36) | Regla 20, casos 6 y 24 | automático |
 | CA-74 | GIVEN dos zonas Bosque de difuntos, A con su mejor celda en v 0,7 y B con 0,9, y A con celdas libres y B llena WHEN muere un colono THEN se planta en A; con B con celda libre de v 0,9, se planta en B, aunque A esté más cerca del hogar del difunto; el empate de v lo resuelve la celda de menor índice (según P14, opción a) | Regla 20, F7, caso 26 | automático |
 | CA-75 | GIVEN una zona con 5 árboles de difuntos vivos WHEN el jugador la borra o la reduce THEN los 5 árboles siguen existiendo y los difuntos conservan su sitio funerario; la siguiente muerte se planta en las zonas que queden o queda pendiente si no hay ninguna | Regla 19 (zona), regla 21, caso 23 | automático |
-| CA-76 | GIVEN una zona Bosque de difuntos de 100 celdas junto a una zona de producción con puestos WHEN trabajo reparte plazas y puestos THEN la zona Bosque de difuntos no aporta plazas, procesos, puestos ni demanda, y ningún colono se asigna a ella (arnés de zonas y de trabajo) | Regla 19; requisito 20 | automático |
+| CA-76 | GIVEN una zona Bosque de difuntos de 100 celdas junto a una zona urbana de madera con aforo y una zona de explotación de tala con capacidad WHEN trabajo reparte aforo, genéricos y puestos THEN el Bosque de difuntos (tercer tipo de zona, ni urbana ni de explotación) no aporta aforo, dominio, genéricos, procesos, puestos, capacidad ni contenido, no se le puede asignar ninguna zona urbana ni ningún colono, y no cambia ningún reparto (arnés de zonas y de trabajo) (decisión del usuario, 2026-11-27, modelo de trabajo, pregunta 14) | Regla 19; requisito 20 | automático |
+| CA-78 | GIVEN una zona Bosque de difuntos que se solapa con una zona urbana (con un edificio y una pila dentro del contorno) y con una zona de tala WHEN muere un colono THEN, con la opción recomendada de la pregunta 15 (a), las celdas del edificio y de la pila no son candidatas, las demás celdas solapadas con la zona urbana sí, y se rechaza al delimitarlo (o no se permite solapar) con la zona de tala; con la (b), se rechaza también el solape con la zona urbana; con la (c) se permite todo y el árbol del difunto no es elegible para talar (según P15; los criterios dependen de la opción) | Regla 19, `[PREGUNTA 15]` | automático |
 | CA-77 | GIVEN una colonia con una zona Bosque de difuntos delimitada junto al agua y otra muerte sin zona WHEN se toman capturas a 1x THEN en el primer caso aparece el plantón dentro de la zona y en el segundo no aparece ningún árbol y la ficha del difunto lo dice en texto («sin árbol: pendiente»), sin marca, aviso ni previsión sobre el mundo | Reglas 19 y 20; requisitos visuales | captura |
 
 ## Casos límite sin criterio propio
@@ -107,9 +108,11 @@ Convenciones:
 - Caso 22 (primer día: fundadores vivos, sin parejas ni gestaciones): lo cubre CA-02 y el arnés de CA-55.
 
 ## Preguntas abiertas que cambian criterios
-Las preguntas 1 a 12 están **decididas** (2026-11-27; la 1, con la zona Bosque de difuntos en lugar de las opciones propuestas) y los criterios las prueban tal como se decidieron. Quedan abiertas dos, probadas con su opción recomendada:
+Las preguntas 1 a 12 están **decididas** (2026-11-27; la 1, con la zona Bosque de difuntos en lugar de las opciones propuestas) y los criterios las prueban tal como se decidieron. Quedan abiertas tres (13, 14 y la nueva 15), probadas con su opción recomendada:
 - Pregunta 13 (espera sin sitio en el Bosque de difuntos): con la opción (a) (solo esperar), CA-41 y CA-71. Con la (b) o la (c) cambian CA-41, CA-71 y CA-72 y hacen falta criterios nuevos del respaldo (radio o días de espera).
 - Pregunta 14 (varias zonas): con la opción (a) (mayor viabilidad de todas juntas), CA-74. Con la (b) o la (c) cambian CA-74 y el ejemplo de F7.
+- Pregunta 15 (nueva, 2026-11-27: solape del Bosque de difuntos con zonas urbanas y de explotación): con la opción (a) (solape con zona urbana sí, con explotación no), CA-78. Con la (b) o la (c) cambia CA-78.
+- Modelo de trabajo (2026-11-27): el Bosque de difuntos es un tercer tipo de zona, ni urbana ni de explotación; lo prueba CA-76.
 
 Si el usuario cambia una decisión ya tomada, cambian los criterios que cita su columna «Cubre»:
 - Pregunta 1 (lugar): CA-37, CA-38, CA-41, CA-71 a CA-77.

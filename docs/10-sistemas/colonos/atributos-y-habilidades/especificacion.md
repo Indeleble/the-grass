@@ -72,7 +72,7 @@ Referencias: Banished (los colonos ganan oficio con el tiempo) y la comunidad pe
    El declive por edad de los padres no se hereda. Por la vuelta a la media, una colonia que lleva generaciones en el campo llega a un equilibrio con más Conocimiento natural, pero no sube sin límite (B: §Herencia, con freno).
 
 **Habilidad base**
-8. **Categorías** (elección del usuario, 2026-11-26). Cada categoría de trabajo tiene una habilidad base, de 0 a 100. Las categorías viven en `data/` con un ID estable, y cada puesto declara la suya (`colonos/trabajo`).
+8. **Categorías** (elección del usuario, 2026-11-26). Cada categoría de trabajo tiene una habilidad base, de 0 a 100. Las categorías viven en `data/` con un ID estable, y cada puesto declara la suya (`colonos/trabajo`). Los **dominios** de `produccion/zonas` agrupan procesos y **no son categorías**: un genérico conserva la categoría y los atributos de su proceso (decisión del usuario, 2026-11-27, modelo de trabajo).
    - En el MVP: Madera, Piedra, Agricultura, Construcción, Logística y Recolección. Recolección es nueva, para `produccion/recoleccion`.
    - Metales, Artesanía, Ganadería, Cocina, Medicina, Investigación y Minería se añaden con sus sistemas.
    - Exploración queda fuera (D22).

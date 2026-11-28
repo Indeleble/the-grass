@@ -69,9 +69,9 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **Qué significa.**
 - Se ordenan causas (un canal, una zona, un vivero, una prioridad, un límite de stock), no efectos ("que haya bosque", "que este colono esté contento").
 - Plantar o regar es poner una causa; que la planta prospere, se reproduzca o muera es de la simulación.
-- Los colonos se asignan solos al puesto que mejor encaja y el jugador no mueve recursos a mano (Desc §3, §6). El jugador no microgestiona colonos individuales (§9).
+- Los colonos se asignan solos al puesto que mejor encaja y el jugador no mueve recursos a mano (Desc §3, §6). El jugador no **necesita** microgestionar colonos individuales: la asignación es automática; si quiere, puede fijar cupos y colonos a mano (decisión del usuario, 2026-11-27).
 - Las herramientas de trazado (caminos, canales, terrazas, zonas, plantas de edificio) son la forma principal de actuar y son parte fundamental del juego (Desc §4).
-- (P) Una orden sobre un colono concreto es excepcional (emergencia sanitaria, por ejemplo) y nunca la vía normal de jugar.
+- (P) Asignar un colono a mano es opcional y nunca necesario para que la colonia funcione (decisión del usuario, 2026-11-27).
 
 **Prueba de diseño.** Entre dar una orden directa y crear las condiciones para que ocurra, elegimos las condiciones (Desc §2). Corolario (P): entre una opción por colono y una política por zona, edificio o prioridad, elegimos la política.
 
@@ -83,7 +83,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 
 **No cumple.**
 - Un botón "plantar bosque aquí" que genera el bosque.
-- Marcar a un colono "en descanso" o reasignarlo a mano a su tarea preferida (`colonist-mood.md`, "Intervención directa": ver C-2 de la revisión).
+- Marcar a un colono "en descanso", o que la colonia **exija** reasignaciones a mano para funcionar (`colonist-mood.md`, "Intervención directa": ver C-2 de la revisión; decisión del usuario, 2026-11-27).
 - Una acción "regar el mapa".
 
 **Origen.** Desc §2 pilar 2, §3 Día a día, §6 Necesidades y trabajo, §9; B: `logistics.md`, `ecology.md`, `colonist-mood.md`, `agriculture.md`; Lore 12.1.3 (sin soluciones mágicas).
@@ -164,7 +164,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 - La esperanza de vida es una estadística emergente de las condiciones de la colonia, no un número fijo (Desc §6).
 - Una colonia que no cuida a sus jóvenes puede colapsar (Desc §3, Generacional). La única derrota es la extinción (D4).
 
-**Prueba de diseño.** Entre un colono intercambiable y un individuo con trayectoria, elegimos el individuo (Desc §2). Corolario (P): entre una mecánica que trata a la población como un número y otra que deja huella en personas concretas, elegimos la segunda, siempre que el jugador pueda gestionarla sin microgestión (pilar 2).
+**Prueba de diseño.** Entre un colono intercambiable y un individuo con trayectoria, elegimos el individuo (Desc §2). Corolario (P): entre una mecánica que trata a la población como un número y otra que deja huella en personas concretas, elegimos la segunda, siempre que el jugador pueda gestionarla sin microgestión obligatoria (pilar 2).
 
 **Cumple.**
 - Una hija hereda la destreza de su madre, y si la colonia no la dejó trabajar de joven, no la desarrolla.
@@ -225,7 +225,7 @@ Fuente: Desc §9 y Lore 12.1 y 12.4. Cada uno con el pilar al que protege.
 | Sin indicadores ecológicos globales que sustituyan a la simulación. | Pilar 1 | Lore 12.1.4; Desc §9 |
 | Sin objetivo impuesto, hitos ni victoria (sandbox puro). | Pilares 1 y 5 | D4; Lore 14 |
 | Sin soluciones mágicas que regeneren el ecosistema de golpe. | Pilares 1 y 3 | Lore 12.1.3, 12.4 |
-| Sin microgestión de colonos individuales. | Pilares 2 y 5 | B: `colonist-mood.md`; Desc §9 |
+| Sin microgestión **obligatoria** de colonos individuales. | Pilares 2 y 5 | B: `colonist-mood.md`; Desc §9; decisión del usuario, 2026-11-27 |
 | Sin árbol tecnológico lineal por edades. | Pilar 4 | Lore 7.2; Desc §9 |
 | Sin física de fluidos real: un modelo simplificado y creíble. | Alcance | B: `water.md` H-01 |
 | Sin que reforestar cambie la lluvia regional. | Pilar 1 | D14 |
@@ -274,3 +274,5 @@ Ninguna. Las nueve preguntas de la primera versión se cerraron el 2026-11-21:
 7. Combustible: leña y carbón vegetal; mineral como ampliación (D35).
 8. Autonomía: decorar, buscar un sitio agradable, cuidar plantas y ocio (D31), integrado en la fantasía central y el pilar 5, sin sexto pilar.
 9. La descripción recoge D30 a D36 (tercera ronda).
+
+**Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores.** El pilar 2 y el anti-pilar «sin microgestión de colonos individuales» pasan a «sin microgestión **obligatoria**»: la asignación es automática y el jugador puede, si quiere, fijar cupos y colonos a mano (`produccion/zonas`, regla 13). Texto propuesto en `produccion/zonas/propuesta-modelo-de-trabajo.md`, §4.7. La descripción del juego (§4, §6, §9) no se ha tocado: sigue diciendo «no microgestiona»; la edición, si el usuario la pide, es de la sesión principal (propuesta en §4.8).

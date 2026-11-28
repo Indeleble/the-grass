@@ -1,0 +1,18 @@
+# F-0h tormenta-fid --ref int --methods intlag --horas 0 --config sim/agua.params.json --valle sim/valle/valle.params.json --name F-0h
+# 2026-11-27 19:36 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm over 0 h (reference over 0 h; 0 = one step) runoff=1 run_steps=180 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = int on a 2 m grid, rain over 0 h)
+REF ms_per_step median=156 volume_end_m3=2246 substeps_last=120 cell_substeps_last=21,686,272 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=1
+REF face x=248: peak=1.611 at_min=25
+REF face x=496: peak=2.763 at_min=23
+REF face x=752: peak=2.968 at_min=38
+REF face x=992: peak=3.600 at_min=2
+CAND intlag: ms_per_step median=156.7 max=425.0 volume_end_m3=2250 substeps_last=118 cell_substeps_last=21,325,824 active_tiles=708 imbalance_units=0 rain_units_per_cell=800 rain_steps=1
+  face x=248: peak=1.690 err=4.9% at_min=24
+  face x=496: peak=2.827 err=2.3% at_min=25
+  face x=752: peak=3.026 err=1.9% at_min=39
+  face x=992: peak=3.507 err=-2.6% at_min=2
+  extent >0.05 m: IoU_1h=0.981 (cand 12655 / ref 12443) IoU_end=0.978 (cand 1092 / ref 1090)
+  extent >0.01 m: IoU_1h=0.992 (cand 22962 / ref 22799) IoU_end=0.995 (cand 2826 / ref 2830)
+  -> max|peak_err|=4.9% IoU_1h(visible)=0.981: MEETS

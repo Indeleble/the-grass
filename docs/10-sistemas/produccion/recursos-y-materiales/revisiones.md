@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recursos y materiales
 
+## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
+Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. **Regla 9:** «el almacén de su edificio o zona» es el de la zona urbana del trabajador que produce; una zona de explotación no tiene almacén. Sin cambios en `pruebas.md`.
+
 ## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
 Modo: full · Tamaño: M · Especialistas: economy-designer, systems-designer, world-builder, qa-tester; síntesis de creative-director
 Bloqueos: 10 · Recomendaciones: 17 · Veredicto anterior resuelto: primera
