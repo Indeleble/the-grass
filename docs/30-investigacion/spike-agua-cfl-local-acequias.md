@@ -245,8 +245,9 @@ La tabla anterior usa retardo 1 para aislar la fricción. G fija los subpasos co
 | `cfl2` α = 0,8 / 0,85 | 0,5 % / 0,996 · 0,0 % / 0,900 | — | **22,1 % / 0,762 · 13,3 % / 0,801** | No |
 | `cfl2` + implícita α = 0,7 / 0,8 / 0,9 | 0,1 % / 0,995 · 0,3 % / 0,996 · **11,2 % / 0,691** | — | 0,2 % / 0,928 · **21,2 % / 0,756** · **15,1 % / 0,905** | Solo α = 0,7 |
 
+- **Tormenta en un solo paso** (20 mm de golpe, `G8s-tfid-0h`, la prueba más dura): α = 0,7 da pico 4,9 % / IoU 0,981 (cumple, igual que `intlag`); **α = 0,85 da 11,0 % / 0,984 (no cumple)**. α = 0,8 y 0,75: en marcha (`G80-tfid-0h`).
 - **Con R = 3, α = 0,9 ya no se sostiene** ni con fricción implícita (pico 11,9 % en la tormenta). La conclusión de P3 con retardo 1 (α = 0,9 implícita cumple) no se traslada a G.
-- **α = 0,85 con la fricción semiimplícita de siempre cumple todo lo medido**: hidrograma y tormentas de 1 y 3 h, con la misma agua retenida tras la bajada que α = 0,7 (4295 frente a 4274 m³). En ese margen, la fricción implícita no aporta nada (mismos subpasos y mismas cifras). Falta la tormenta en un solo paso (en marcha, ver abajo).
+- **α = 0,85 con la fricción semiimplícita de siempre cumple el hidrograma y las tormentas repartidas de 1 y 3 h**, con la misma agua retenida tras la bajada que α = 0,7 (4295 frente a 4274 m³), **pero no la tormenta en un solo paso** (11,0 %). En ese margen, la fricción implícita no aporta nada (mismos subpasos y mismas cifras).
 - **El CFL local no admite subir α**: con α ≥ 0,8, `cfl2` falla el hidrograma (pico −13 % a −22 %). Las dos ganancias no se suman: el CFL local ya lleva las caras gruesas al límite del tope de 1/4 del donante.
 
 ### P3 en G: coste con el render
@@ -256,7 +257,7 @@ La tabla anterior usa retardo 1 para aislar la fricción. G fija los subpasos co
 |---|---|---|---|---|---|---|---|
 | `fused` (G, α = 0,7) | 4,09 / 4,08 / 4,08 · 4,05 / 4,07 / 4,07 → **4,07** | 166 | 1545–1815 MHz | 145,2 / 190 | 93,9 / 115 | 39,5 / 47 | Sí |
 | `fi`, α = 0,7 | 4,15 / 4,15 / 4,13 → 4,15 (+2 %) | 166 | 1545–1605 | — | — | — | Sí (equivalente a la gemela: 3e-4, IoU 0,999) |
-| **`fused`, α = 0,85** | 3,67 / 3,69 / 3,73 → **3,69 (−9 %)** | 140 | 1350–1440 | **125,6 / 167 (−13,5 %)** | **79,1 / 98 (−16 %)** | **32,5 / 38 (−18 %)** | **Sí** |
+| **`fused`, α = 0,85** | 3,67 / 3,69 / 3,73 → **3,69 (−9 %)** | 140 | 1350–1440 | **125,6 / 167 (−13,5 %)** | **79,1 / 98 (−16 %)** | **32,5 / 38 (−18 %)** | Hidrograma y tormentas repartidas sí; tormenta en un solo paso no (11,0 %) |
 | `fused`, α = 0,8 | 3,84 / 3,80 / 3,86 → 3,84 (−6 %) | 144 | 1425–1470 | — | — | — | Sí |
 | `fi`, α = 0,9 | 3,86 / 3,86 / 3,87 → 3,86 (−5 %) | 136 | 1380–1410 | 121,1 / 156 (−17 %) | 77,8 / 96 | 30,9 / 37 | **No** |
 | `cfl2fi`, α = 0,9 | 4,57 × 3 → 4,57 (+12 %) | 78 gruesos | 1950–1980 | 66,6 / 84 (−54 %) | 42,1 / 51 | 18,7 / 21 | **No** |
@@ -265,7 +266,7 @@ La tabla anterior usa retardo 1 para aislar la fricción. G fija los subpasos co
 
 Hash idéntico entre pasadas en todas; balance 0; 0 desbordes de lista.
 
-- **Subir α de 0,7 a 0,85 es la ganancia más barata del spike**: es un dato y no cambia el código. Baja el pico un 9 % (4,07 → 3,69 ms) y las tormentas un 13–18 %, y cumple S2 en la gemela con el retardo de G.
+- **Subir α de 0,7 a 0,85 es la ganancia más barata del spike**: es un dato y no cambia el código. Baja el pico un 9 % (4,07 → 3,69 ms) y las tormentas un 13–18 %. Cumple S2 en la gemela con el retardo de G, salvo en la tormenta en un solo paso.
 - **En el pico, el ahorro de trabajo se convierte solo en parte en milisegundos.** Con α = 0,85 hay un 16 % menos de subpasos, pero el reloj de la GPU baja de ~1590 a ~1390 MHz: con el tope de 60 fps, menos carga lleva a menos reloj (hallazgo 6 del quinto spike). Por eso el pico no llega a ≤ 3 ms con ninguna variante (la mejor, 3,69 ms).
 - Con el CFL local pasa al revés: más despachos suben el reloj (1950–2175 MHz) y aun así el pico sale más caro.
 - Equivalencia G–gemela con fricción implícita: con α = 0,7, equivalentes (volumen 3e-4, IoU 0,999). Con α = 0,9 divergen en la bajada (44–47 pasos con distinto número de subpasos, 2–3 % de volumen, IoU 0,91–0,95): con el α al límite del tope, G y la gemela se separan más (`E-*-fi09`, `E-rain-cfl2fi09`).
@@ -313,8 +314,34 @@ Hash idéntico entre pasadas en todas; balance 0; 0 desbordes de lista.
 - **Con lluvia y con obstáculos, G y su gemela son equivalentes** (como en el hidrograma de los spikes 3 y 4): diferencias de volumen ≤ 1,5e-7 e IoU ≥ 0,998. No es igual bit a bit (`pow` frente a `Cbrt`).
 - **Con el CFL local, la equivalencia se pierde en la bajada** (IoU 0,868 al final; a mitad, 0,9995): la diferencia de `pow` frente a `Cbrt` cambia qué caras son finas en el borde del umbral y el número de subpasos de 25 pasos, y la lámina fina de la llanura es sensible a eso (la misma zona que la gemela retiene frente a `int`). El volumen sigue casi igual (6,9e-4).
 
+### P6 — tirones de ~440 ms
+No se usó el perfilador de Godot: una cadena de pasadas cortas, cambiando una cosa cada vez, bastó para descartar las causas internas (`*-p6-*`). Cada pasada dura 600 fotogramas.
+
+| Pasada | Fotogramas > 20 ms | Duración (ms) | Tiempo real (s; ideal 10) |
+|---|---|---|---|
+| Pico `fused`, sin `nvidia-smi` | 17 | 421–461 | 16,8 |
+| Solo render (sin agua, sin GC: 0 colecciones), sin `nvidia-smi` | 18 | 433–477 | 17,2 |
+| Solo render, sin tope de fps (6000 fotogramas, ~680 fps) | 13 en 15 s | 498–518 | 15,4 (ideal 8,8) |
+| Solo render con D3D12 en lugar de Vulkan | 19 | 459–463 | 18,0 |
+| Solo render con el ejecutable sin consola (sin tubería de salida) | 21 | 434–464 | 18,4 |
+| Todas las pasadas `p8` (19:45–19:53; pico, 12 pasadas) | **0** | — | 10,0 |
+| Pasadas `p7`/`p7b` (10:40–11:03) · `p9` (20:09–20:13) | 1–17 · 17–26 | 415–486 | 10,8–12,4 · — |
+
+- **El tirón no lo provoca nada del juego ni del arnés**: aparece sin simulación de agua, sin recolección de basura, sin `nvidia-smi`, sin tope de fps, con Vulkan y con D3D12, y sin la tubería de la consola. Durante el tirón no sube el tiempo de GPU del render ni el del agua (máximos de 1,5 y 5–7 ms): el hilo principal se queda bloqueado fuera de la GPU.
+- **Es intermitente y periódico**: un tirón de ~450–520 ms cada ~1 s (38 fotogramas a 60 fps más el propio tirón) durante unos ratos, y ninguno durante otros (las 12 pasadas `p8`). No depende de `spike-agua-8`: estaba activa en las `p8` sin tirones y en las `p9` con tirones.
+- Candidatos, sin confirmar: un proceso del sistema con contexto en la GPU (`nvidia-smi` lista Steam y LM Studio; LM Studio, como proceso de cómputo) o la presentación con Optimus (la pantalla va por la gráfica integrada: `Disp.A Off`). No se cerraron programas del usuario. Siguiente paso posible: Windows Performance Recorder durante un rato con tirones, o repetir con Steam y LM Studio cerrados.
+- **Efecto en las medidas**: no cambia el tiempo de GPU por paso (la métrica de los criterios). Sí cambia el tiempo real y la velocidad conseguida: una pasada de 10 s ideales tarda 17–18 s cuando hay tirones, y eso explica las velocidades conseguidas bajas de algunos archivos (p. ej. 5,9x con un presupuesto de 10,3x).
+
 ## Hallazgos
-(pendiente)
+1. **El CFL local por caras (m = 2) casi divide por dos la tormenta de G** (−40 % a −47 %; 145 → 77 ms en la del 100 %) y cumple S2 en las tormentas repartidas, **pero encarece el pico un 19 %** (más despachos por subpaso) y retiene agua en las láminas finas y rápidas (tormenta en un solo paso: pico 20,9 %; bajada del hidrograma: +51 % de volumen). La primera regla escrita (solo lámina, grueso y después fino) falla S2. Para cumplir hacen falta el intercalado de los movimientos gruesos en partes por paso fino y, opcionalmente, la regla de velocidad. Con m = 4, el pico cuesta un 69 % más.
+2. **Con el retardo de G (R = 3) el margen de α es menor que con retardo 1.** α = 0,85 con la fricción de siempre cumple el hidrograma y las tormentas repartidas (pico −9 %, tormentas −13 % a −18 % en G), pero no la tormenta en un solo paso. α = 0,9 falla incluso con la fricción totalmente implícita. Con R = 3, la fricción implícita no aporta nada frente a la semiimplícita.
+3. **Las dos ganancias no se suman**: el CFL local solo cumple con α = 0,7. Con α ≥ 0,8 falla el hidrograma (pico −13 % a −22 %). El límite común es el tope de 1/4 del donante, que actúa como un CFL de velocidad (u·Δt ≤ Δx/4).
+4. **Ninguna variante baja el pico a ≤ 3 ms.** Trozo de 8×8: 4,04; A = 16: 4,03; α = 0,85: 3,69; CFL local: 4,86. En el pico, el ahorro de trabajo se convierte solo en parte en milisegundos: con el tope de 60 fps, menos carga hace que la GPU baje el reloj (con α = 0,85 hay un 16 % menos de subpasos y el tiempo baja un 9 %).
+5. **El trozo de 8×8 calcula un 36 % menos de celdas y no ahorra tiempo**, salvo con la escorrentía dispersa del 5 % (−24 %). Con A = 16 el pico da exactamente el hash de G.
+6. **Una acequia de 0,5–1 m cabe en una celda de 2 m como canal en sus caras**: caudal en régimen con error ≤ 1,3 % y llegada con 0–3 min de retraso, sin bajar la celda. Tallar la zanja en la celda lleva el caudal, pero como un canal de 2 m (llega un 40–80 % más tarde y almacena 1,4–1,8 veces más). Sin zanja, la acequia no funciona.
+7. **G equivale a su gemela con lluvia y con obstáculos** (volumen ≤ 1,5e-7, IoU ≥ 0,998). Con el CFL local, o con α al límite (0,9), la equivalencia se pierde en la bajada (IoU 0,87–0,95). Las láminas finas cerca del umbral amplifican la diferencia entre `pow` y `Cbrt`.
+8. **Los tirones de ~450 ms son del sistema, no del juego** (P6). Son intermitentes, de ~1 por segundo durante ratos, y no afectan al tiempo de GPU por paso.
+9. Arreglo de método: las listas finas de G dimensionadas con el máximo del paso k − R desbordaron en la subida de la tormenta (balance roto). Con capacidad fija y bucle de paso de rejilla no pueden desbordar, sin coste medible.
 
 ## Hipótesis
 | Hipótesis | Estado | Dato |
@@ -322,7 +349,7 @@ Hash idéntico entre pasadas en todas; balance 0; 0 desbordes de lista.
 | (P1) El CFL local con m = 2 baja la tormenta del 100 % en G un ≥ 30 % con la misma fidelidad (S2) | **Parcial** | −47 % en la mediana (145 → 77 ms) y cumple S2 en las tormentas repartidas de 1 y 3 h; no cumple en la tormenta en un solo paso (pico 20,9 %) ni en la bajada del hidrograma (retiene un 51 % más de agua) |
 | (P1) El CFL local no empeora el pico más de un 5 % | **Refutada** | +19 % con m = 2 (4,08 → 4,86 ms) y +69 % con m = 4 |
 | (P2) El trozo de 8×8 o A = 16 llevan el pico a ≤ 3 ms | **Refutada** | 4,04 y 4,03 ms (G: 4,03). El trozo de 8×8 solo gana con la escorrentía del 5 % (−24 %) |
-| (P3) La fricción totalmente implícita admite α > 0,7 con la misma fidelidad | **Confirmada con retardo 1, sin valor práctico con R = 3** | Con retardo 1: α = 0,9 implícita cumple y la semiimplícita no. Con R = 3: α = 0,9 falla con las dos y α = 0,85 cumple también con la semiimplícita (sin código nuevo) |
+| (P3) La fricción totalmente implícita admite α > 0,7 con la misma fidelidad | **Confirmada con retardo 1, sin valor práctico con R = 3** | Con retardo 1: α = 0,9 implícita cumple y la semiimplícita no. Con R = 3: α = 0,9 falla con las dos; α = 0,85 cumple también con la semiimplícita (sin código nuevo), salvo la tormenta en un solo paso |
 | (P4) El canal de cara de 0,5 y 1 m lleva el caudal con error ≤ 5 % e IoU ≥ 0,9 frente a la 0,5 m | **Confirmada** (el IoU no discrimina) | Error en régimen ≤ 1,3 %; retraso de 0–3 min en la recta y de hasta 9 min en la diagonal de 1 m |
 
 ## Conclusión

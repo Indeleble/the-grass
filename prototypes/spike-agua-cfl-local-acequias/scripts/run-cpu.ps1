@@ -49,7 +49,8 @@ $runs = [ordered]@{
     'G8s-tfid-1h'  = 'tormenta-fid --ref int --horas 1 --methods cfl1@0.85,cfl1-fi@0.85'
     'C85-fid'      = 'fid --methods cfl2-i-k0@0.85,cfl2-i-k0@0.8'
     'C85-tfid-1h'  = 'tormenta-fid --ref int --horas 1 --methods cfl2-i-k0@0.85,cfl2-i-k0@0.8'
-    'G8s-tfid-0h'  = 'tormenta-fid --ref int --horas 0 --methods cfl1@0.85,cfl1@0.7'
+    'G80-tfid-0h'  = 'tormenta-fid --ref int --horas 0 --methods cfl1@0.8,cfl1@0.75'
+    'G8s-tfid-0h'  ='tormenta-fid --ref int --horas 0 --methods cfl1@0.85,cfl1@0.7'
     'G8s-tfid-3h'  ='tormenta-fid --ref int --horas 3 --methods cfl1@0.8,cfl1-fi@0.8'
     'F-tfid-1h'    = 'tormenta-fid --ref int --horas 1 --methods cfl1-r1@0.7,cfl1-fi-r1@0.7,cfl1-r1@0.9,cfl1-fi-r1@0.9,cfl1-r1@1.0,cfl1-fi-r1@1.0,cfl1-r1@1.2,cfl1-fi-r1@1.2,cfl1-r1@1.5,cfl1-fi-r1@1.5'
 }
