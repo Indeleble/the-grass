@@ -171,6 +171,8 @@ public static class Refinado
             if (!a.Flag("coste")) continue;
             foreach (var spec in a.Str("coste-methods", "sg8,rl8,rl8g").Split(','))
             {
+                if (!a.Flag("no-pico"))
+                {
                 // peak: warm-up + measured steps
                 var m = (SubWater)Escenarios.Make(spec, g, c, th, Array.Empty<float>()); Apply(m, obras);
                 float q = c.agua.QPico; m.InitChannel(q);
@@ -179,17 +181,20 @@ public static class Refinado
                 var w = new List<Escenarios.Work>();
                 for (int s = 0; s < a.Int("steps", c.coste.pasos_medidos); s++) { m.Advance(dt, q); w.Add(Escenarios.WorkOf(m)); }
                 log.Line($"COLONIA-COSTE {label} {spec} pico: " + SummPublic(w) + $" | refined={m.RefinedCount} balance={m.Imbalance()} hash=0x{m.Hash():X16}");
+                }
                 // storm 100 % runoff in one step, estiaje inflow
                 var ms = (SubWater)Escenarios.Make(spec, g, c, th, Array.Empty<float>()); Apply(ms, obras);
                 ms.InitChannel(c.agua.QEstiaje);
                 var mask = Water2.RunoffMask(g.Cell, 1f, c.tormenta.escala_parche_m, seed); float rain = c.agua.lamina_tormenta_mm * 1e-3f;
                 var ws = new List<Escenarios.Work>();
-                for (int s = 0; s < c.tormenta.pasos_coste; s++)
+                double spreadH = a.Dbl("reparto-h", 0); int nRain = spreadH > 0 ? (int)Math.Round(spreadH * 3600 / dt) : 1;
+                int stSteps = spreadH > 0 ? c.subrejilla.pasos_coste_reparto : c.tormenta.pasos_coste;
+                for (int s = 0; s < stSteps; s++)
                 {
-                    var rf = Escenarios.RainAt(s, 1, rain, g.Cell, c.agua.UnitM3, mask); if (rf != null) ms.Rain(rf);
+                    var rf = Escenarios.RainAt(s, nRain, rain, g.Cell, c.agua.UnitM3, mask); if (rf != null) ms.Rain(rf);
                     ms.Advance(dt, c.agua.QEstiaje); ws.Add(Escenarios.WorkOf(ms));
                 }
-                log.Line($"COLONIA-COSTE {label} {spec} tormenta 100 %: " + SummPublic(ws) + $" | balance={ms.Imbalance()} hash=0x{ms.Hash():X16}");
+                log.Line($"COLONIA-COSTE {label} {spec} tormenta 100 % over {nRain} step(s): " + SummPublic(ws) + $" | balance={ms.Imbalance()} hash=0x{ms.Hash():X16}");
                 log.Line($"  first 10 steps: " + SummPublic(ws.Take(10).ToList()));
             }
         }
