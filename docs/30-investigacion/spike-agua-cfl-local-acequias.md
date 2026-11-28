@@ -319,11 +319,11 @@ Hash idéntico entre pasadas en todas; balance 0; 0 desbordes de lista.
 ## Hipótesis
 | Hipótesis | Estado | Dato |
 |---|---|---|
-| (P1) El CFL local con m = 2 baja la tormenta del 100 % en G un ≥ 30 % con la misma fidelidad (S2) | (pendiente) | |
-| (P1) El CFL local no empeora el pico más de un 5 % | (pendiente) | |
-| (P2) El trozo de 8×8 o A = 16 llevan el pico a ≤ 3 ms | (pendiente) | |
-| (P3) La fricción totalmente implícita admite α > 0,7 con la misma fidelidad | (pendiente) | |
-| (P4) El canal de cara de 0,5 y 1 m lleva el caudal con error ≤ 5 % e IoU ≥ 0,9 frente a la 0,5 m | (pendiente) | |
+| (P1) El CFL local con m = 2 baja la tormenta del 100 % en G un ≥ 30 % con la misma fidelidad (S2) | **Parcial** | −47 % en la mediana (145 → 77 ms) y cumple S2 en las tormentas repartidas de 1 y 3 h; no cumple en la tormenta en un solo paso (pico 20,9 %) ni en la bajada del hidrograma (retiene un 51 % más de agua) |
+| (P1) El CFL local no empeora el pico más de un 5 % | **Refutada** | +19 % con m = 2 (4,08 → 4,86 ms) y +69 % con m = 4 |
+| (P2) El trozo de 8×8 o A = 16 llevan el pico a ≤ 3 ms | **Refutada** | 4,04 y 4,03 ms (G: 4,03). El trozo de 8×8 solo gana con la escorrentía del 5 % (−24 %) |
+| (P3) La fricción totalmente implícita admite α > 0,7 con la misma fidelidad | **Confirmada con retardo 1, sin valor práctico con R = 3** | Con retardo 1: α = 0,9 implícita cumple y la semiimplícita no. Con R = 3: α = 0,9 falla con las dos y α = 0,85 cumple también con la semiimplícita (sin código nuevo) |
+| (P4) El canal de cara de 0,5 y 1 m lleva el caudal con error ≤ 5 % e IoU ≥ 0,9 frente a la 0,5 m | **Confirmada** (el IoU no discrimina) | Error en régimen ≤ 1,3 %; retraso de 0–3 min en la recta y de hasta 9 min en la diagonal de 1 m |
 
 ## Conclusión
 (pendiente)
