@@ -32,12 +32,17 @@ public static class GCfl
     precise float fa = p.g * p.dt * p.n2 / (hf * hf * pow(hf, 1.0 / 3.0));
     precise float fab = fa * abs(fb);
     precise float qn = fab < 1e-6 ? fb : sign(fb) * (sqrt(1.0 + 4.0 * fab) - 1.0) / (2.0 * fa);";
-    public static string FusedStepImplicit(int ts)
+    public static string FusedStepImplicit(int ts) => WithImplicitFriction(FusedStep(ts));
+
+    /// <summary>Any face kernel (fused, CflStep, FineFace) with the fully implicit friction instead of Bates' semi-implicit one.</summary>
+    public static string WithImplicitFriction(string src)
     {
-        string s = FusedStep(ts);
-        if (!s.Contains(SemiFriction)) throw new InvalidOperationException("friction line not found");
-        return s.Replace(SemiFriction, ImplicitFriction);
+        if (!src.Contains(SemiFriction)) throw new InvalidOperationException("friction line not found");
+        return src.Replace(SemiFriction, ImplicitFriction);
     }
+
+    /// <summary>Local-CFL factor m of a kernel name cfl&lt;m&gt;[fi][v]; 1 if it is not a local-CFL kernel.</summary>
+    public static int CflFactor(string kernel) => kernel.StartsWith("cfl") ? int.Parse(new string(kernel.Skip(3).TakeWhile(char.IsDigit).ToArray())) : 1;
 
     public static string Rain(int ts) => @"#version 450
 layout(local_size_x = " + ts + ", local_size_y = " + ts + @", local_size_z = 1) in;

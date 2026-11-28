@@ -25,13 +25,13 @@ public static class GEquiv
     {
         var f = c.fidelidad; uint seed = a.UInt("seed", 42); float dt = c.agua.paso_mundo_s;
         string scen = a.Str("scenario", "hydro"); string kernel = a.Str("kernel", "fused"); GpuWaterRender.Kernel = kernel;
-        int m = kernel.StartsWith("cfl") ? int.Parse(kernel[3..].TrimEnd('v')) : 1; int lag = a.Int("lag", c.lts.retardo_subpasos_gpu);
+        int m = GCfl.CflFactor(kernel); int lag = a.Int("lag", c.lts.retardo_subpasos_gpu);
         float kappa = kernel.EndsWith("v") ? 1f : 0f; // G cfl<m> = twin cfl<m>-i-k0; cfl<m>v = cfl<m>-i
         var g = Grid.From(new Terrain(f.lado_m, f.celda_cand_m, seed, c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m), 16));
         var gt = g.Clone();
         int steps = scen == "rain" ? Water2.StormSteps(1, dt) + (int)(3600 / dt) : (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta + f.horas_bajada + f.horas_final) * 3600 / dt);
         // kernel fi = fused with fully implicit friction (alpha from alfa=, default the data value) = twin with FullyImplicit
-        var cpu = new CflWater("twin", gt, c.agua, 16, Array.Empty<int>(), m, lag, null, kernel == "fi") { Interleave = m > 1, Kappa = kappa }; // G's local CFL is always interleaved
+        var cpu = new CflWater("twin", gt, c.agua, 16, Array.Empty<int>(), m, lag, null, kernel == "fi" || (m > 1 && kernel.Contains("fi"))) { Interleave = m > 1, Kappa = kappa }; // G's local CFL is always interleaved
         cpu.InitChannel(c.agua.QEstiaje);
         using var gpu = new GpuWaterRender(null, g, c.agua, (int[])cpu.V.Clone(), lag);
         double unit = c.agua.UnitM3, area = (double)g.Cell * g.Cell;

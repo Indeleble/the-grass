@@ -65,7 +65,7 @@ void main() {
 
     // spike-agua-cfl-local-acequias: the tile (= workgroup) is a parameter (8 or 16); local CFL factor m (1 = off)
     private readonly int TS;
-    private readonly int _cflM; private readonly bool _cflVel;
+    private readonly int _cflM; private readonly bool _cflVel, _cflImplicit;
     // list capacity = cells (touched list, cm4) and 2·cells (fine faces): no overflow possible. The fine kernels loop over their list
     // (grid stride) with a fixed launch of FineGroups × 64 threads (2026-11-28, after the overflows of the lagged-size launch).
     private int FineCap;
@@ -104,7 +104,8 @@ void main() {
         TS = p.tamano_trozo;
         if ((TS != 16 && TS != 8) || A % 2 != 0 || A > TS) throw new ArgumentException("GPU tile is 8 or 16, A even and <= tile");
         // cfl<m> = local CFL, interleaved, depth rule only; cfl<m>v = plus the velocity rule (twin: cfl<m>-i-k0 / cfl<m>-i)
-        _cflM = Kernel.StartsWith("cfl") ? int.Parse(Kernel[3..].TrimEnd('v')) : 1; _cflVel = Kernel.StartsWith("cfl") && Kernel.EndsWith("v");
+        // cfl<m>fi = local CFL with the fully implicit friction (parts 1 + 3)
+        _cflM = GCfl.CflFactor(Kernel); _cflImplicit = _cflM > 1 && Kernel.Contains("fi"); _cflVel = Kernel.StartsWith("cfl") && Kernel.EndsWith("v");
         _buf = new Rid[_cflM > 1 ? 24 : 18];
         if (TS != 16 && Kernel is not ("fused" or "fi") && _cflM == 1) throw new ArgumentException("tile 8 only with fused or cfl kernels");
         TilesX = (Nx + TS - 1) / TS; TilesY = (Ny + TS - 1) / TS; _nt = TilesX * TilesY;
@@ -120,8 +121,8 @@ void main() {
         string stepNoReset = GpuIntWaterFused.StepSrc.Replace("if (gl_WorkGroupID.x >= args[0]) return;", "if (gl_WorkGroupID.x >= args[p.pad1 == 0 ? 0 : 3]) return;");
         if (_cflM > 1)
         {
-            _shR = Compile(GCfl.OnCflHeader(GpuIntWaterFused.ResetSrc)); _shA = Compile(GCfl.OnCflHeader(GpuIntWaterFused.ActivateSrc)); _shS = Compile(GCfl.CflStep(TS));
-            _shFa = Compile(GCfl.FineFace); _shFb = Compile(GCfl.FineCell(TS));
+            _shR = Compile(GCfl.OnCflHeader(GpuIntWaterFused.ResetSrc)); _shA = Compile(GCfl.OnCflHeader(GpuIntWaterFused.ActivateSrc)); _shS = Compile(_cflImplicit ? GCfl.WithImplicitFriction(GCfl.CflStep(TS)) : GCfl.CflStep(TS));
+            _shFa = Compile(_cflImplicit ? GCfl.WithImplicitFriction(GCfl.FineFace) : GCfl.FineFace); _shFb = Compile(GCfl.FineCell(TS));
             _pFa = _rd.ComputePipelineCreate(_shFa); _pFb = _rd.ComputePipelineCreate(_shFb);
         }
         else
