@@ -1,0 +1,225 @@
+---
+titulo: Spike — CFL local por caras, trozos menores en G, fricción implícita y acequias como canal de cara
+sistema: transversal
+estado: borrador
+fecha: 2026-11-28
+relacionados: [docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/agua-realismo-y-renuncias.md, docs/30-investigacion/estado-del-arte-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/10-sistemas/agua/hidrologia/especificacion.md]
+origen: séptimo spike del agua (preguntas nuevas del quinto spike: paso local sobre las celdas que fijan el CFL y trozos de 8×8; medidas baratas de agua-realismo-y-renuncias.md)
+resultado: (pendiente)
+---
+
+# Spike: ¿cuánto ganan G y su gemela con un CFL local por caras, trozos menores y fricción implícita, y puede una celda de 2 m llevar una acequia de 0,5–1 m en sus caras?
+
+## Pregunta
+Seis partes, en este orden (orden del encargo; la 6 solo si queda tiempo):
+1. **CFL local por caras.** El paso global lo fija la lámina más profunda, y P0 del quinto spike mostró que pocas celdas lo fijan (excluir el 1 % más profundo daría ×2 en la tormenta y ×1,35 en el pico). Si solo las caras de esas celdas se subciclan (m pasos finos dentro de cada subpaso grueso) con balance entero exacto y determinismo, ¿cuánto bajan el coste en el pico y en la tormenta, en la gemela de CPU y en G con el render, y cuánto se pierde de fidelidad?
+2. **Trozo de 8×8 y activación cada 16 subpasos en G.** Cambian el hash de G. ¿Llevan la mediana del pico a **≤ 3 ms** y mantienen la fidelidad?
+3. **Fricción totalmente implícita** (Tanaka y Yoshioka 2017) en la gemela: ¿permite un α mayor que 0,7 de forma estable y fiel?
+4. **Acequia como canal en las caras de la celda** (ancho y cota del canal por cara, sin bajar la celda): acequias de 0,5 y 1 m sobre celdas de 2 m frente a una referencia de 0,5 m. ¿Llevan el caudal con fidelidad y cuánto cuestan?
+5. **Equivalencia G–gemela** con obstáculos (cota elevada) y con lluvia repartida.
+6. **Tirones de ~440 ms** con el perfilador de Godot.
+
+## Requisitos que lo motivan
+| TR | Requisito | Origen |
+|---|---|---|
+| TR-agua-001 | Método del agua | hidrología, «Pendiente de arquitectura» |
+| TR-agua-003 | CPU o GPU, con referencia en CPU | ídem |
+| TR-agua-004 | Activación dispersa coherente con lo que leen otros sistemas | ídem |
+| TR-agua-007 | Determinismo del agua: orden estable, cantidades discretas | ídem |
+| TR-agua-009 | Presupuesto de coste por tick | ídem |
+| TR-determinismo-001 | Mundo determinista por semilla | premisas |
+| [PREGUNTA] falta el TR | Obstáculos del agua que cambian en tiempo de juego (edificios) | quinto spike, preguntas abiertas |
+| [PREGUNTA] falta el TR | Acequias y canales más estrechos que la celda (obras hidráulicas sin especificación) | `agua-realismo-y-renuncias.md` §1.15, pregunta abierta 4 |
+
+## Decisiones que alimenta
+ADR del método del agua (G y sus variantes de paso y de trozo); ADR de determinismo y unidades del agua; ADR de tormenta; futura especificación de `agua/obras-hidraulicas` (ancho mínimo de acequia) y ADR de su representación; ADR de obstáculos del agua.
+
+## Restricciones
+- Premisas de `CLAUDE.md`: `Simulation` en C# puro sin Godot; RNG con semilla inyectada; sin `DateTime` ni `Random` globales; valores en datos (`sim/agua.params.json`, `sim/valle/valle.params.json`); agua en todo el mapa.
+- Decisiones vigentes del usuario (no se reabren): agua 2D en todo el mapa (4 km, celdas de 2 m), sin zonas declaradas por el jugador; mismo resultado a cualquier velocidad; determinista; enteros de 0,1 L con balance exacto; lectura asíncrona R = 3; presupuesto GPU 4 ms por fotograma; única máquina de referencia este portátil; edificios como obstáculo de cota elevada; 10x con la mediana y se pierde tiempo real en los pasos lentos (S1, S7); fidelidad IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m en el hidrograma y frente a la 2D de 2 m en la tormenta (S2).
+- ADRs vigentes: ninguno aprobado en este dominio.
+- Determinismo: GPU, hash idéntico entre ejecuciones; gemela en CPU por tolerancia (no bit a bit: `pow` frente a `Cbrt`) y, en CPU, hash idéntico con 1, 8 y 16 hilos.
+- Máquina de medición (la de los spikes 3–5): portátil i7-13700HX (16 núcleos, 24 hilos), 31,7 GB, NVIDIA GeForce RTX 4070 Laptop GPU (Vulkan), Windows 11 10.0.26300. Consola: .NET 8, `Release`, afinidad a 16 hilos lógicos. Godot 4.7.2 mono, Forward+, ventana 1280×720 y driver real.
+- **Carga fija de la GPU al medir** (hallazgo 6 del quinto spike: el reloj depende de la carga): todas las medidas de tiempo de GPU con el render, 60 fps de tope y 1 paso por fotograma; `nvidia-smi` cada 500 ms en cada pasada.
+- **Sesión en paralelo `spike-agua-6`** (subrejilla, sin reloj, ≤ 4 hilos) puede estar en marcha: esta sesión es la única que mide tiempos. En cada medida se anota si había procesos `dotnet` o Godot de otra sesión (`scripts/estado-maquina.ps1`); las medidas clave se repiten sin ella si llega a terminar.
+- Arranque: normal (encargo de la sesión principal, 2026-11-28). Sesión sin usuario delante: métricas y criterios del encargo; las aclaraciones de medida se anotan como tales y no mueven umbrales.
+- Base de spikes: **v1.1** (`BASE-VERSION.txt`). La carpeta quedó creada por una sesión anterior detenida, sin commit: es una copia sin cambios del código del quinto spike (comprobado con `git diff --no-index`: solo faltan sus resultados). Se reaprovecha.
+
+## Opciones
+### Parte 1 — CFL local por caras (opción C, nueva)
+Cada paso del mundo: n_g = subpasos globales con la lámina máxima (como G, con el resumen del paso k − R). Con un factor **m** (dato, par o impar), el paso grueso usa **n_c = ⌈n_g / m⌉** subpasos (redondeado a par). La lámina umbral h_u es la mayor que el CFL admite con Δt_c = 60 s / n_c, con los mismos márgenes que la cuenta global: h_u = ((α·Δx/Δt_c)²/g − margen_m) / (1 + margen_rel), en unidades enteras.
+- **Clasificación por cara, con el estado del subpaso:** una cara es **fina** si alguna de sus dos celdas tiene más de h_u (comparación entera, igual en CPU y GPU). La lámina de cara nunca supera la mayor de las dos celdas, así que una cara gruesa siempre cumple su CFL con Δt_c.
+- **Subpaso grueso:** las caras gruesas mueven agua con Δt_c como siempre (lectura de la instantánea V, tope de 1/4 del donante). Las caras finas no mueven nada y conservan su q y su resto.
+- **m pasos finos** con Δt_c / m, solo sobre las caras finas: (a) cada cara fina calcula su movimiento con la V del momento (tope de 1/4 del donante); (b) cada celda tocada por una cara fina suma sus movimientos finos. Ninguna celda baja de 0 (como mucho 4 caras × 1/4), el balance es exacto en enteros y el orden no cuenta (cada cara y cada celda se calculan una vez por paso fino con la misma instantánea).
+- El máximo de trozo (activación y resumen) queda = máx(valores tras el paso grueso, valores tras cada paso fino de las celdas tocadas): puede sobrestimar un poco, nunca subestima, y es igual en CPU y GPU.
+- **En G:** el núcleo fusionado clasifica, se salta las caras finas y apunta en dos listas las caras finas y las celdas tocadas (`atomicAdd`: el orden de la lista cambia, el resultado no). Por paso fino, dos despachos directos (caras, celdas), dimensionados con el máximo de caras finas del resumen del paso k − R por un factor y un margen (el despacho indirecto es inutilizable en Godot 4.7.2); se cuenta si una lista desborda. Los contadores alternan por paridad del subpaso grueso. Por subpaso grueso: 1 + 2m despachos.
+- Variantes: m = 2 y m = 4.
+- Ganaría si el trabajo de las caras finas es pequeño y el ahorro de subpasos gruesos no se lo comen los despachos extra. Se descarta si pierde la fidelidad (S2) o si no baja el coste.
+- Diferencia con L (cuarto spike, no adoptado): L baja el paso por **trozos** de 16×16 y su nivel lo fija el agua más profunda del trozo; aquí se sube el paso de todo el mapa y solo se subciclan las **caras** de las celdas profundas.
+
+### Parte 2 — trozo de 8×8 y activación cada 16 subpasos
+- `t8a8`: trozo (y grupo de trabajo) de 8×8, activación cada 8 subpasos. Menos celdas secas en el cálculo de un cauce estrecho; 4 veces más trozos que activar.
+- `t16a16`: trozo de 16×16, activación cada 16 subpasos (la mitad de despachos de activación). La regla «el trozo de halo mide ≥ la ventana» se cumple (T = A).
+- (T = 8 con A = 16 no se mide: rompe esa regla; el agua podría cruzar el halo.)
+- Se combinan con la mejor variante de la parte 1 si da tiempo.
+- Las dos son deterministas y exactas en balance, con otro hash: se mide la fidelidad de su gemela (`--tile`, `--act-every`).
+
+### Parte 3 — fricción totalmente implícita
+Hoy (Bates 2010, ec. 11): q⁺ = b / (1 + a·|q|), con b = q − g·h·Δt·S y a = g·Δt·n²/h^{7/3}. Totalmente implícita (Tanaka y Yoshioka 2017): q⁺ + a·|q⁺|·q⁺ = b, con la solución cerrada q⁺ = signo(b)·(√(1 + 4a|b|) − 1)/(2a): mismo coste por cara, sin iteraciones. Se mide en la gemela con α = 0,7 / 0,9 / 1,0 / 1,2 / 1,5, con las dos fricciones.
+
+### Parte 4 — acequia como canal de cara (opción nueva)
+Celda de 2 m que **no se baja**: la celda de la acequia guarda, además, una zanja de ancho w y fondo z_c a lo largo de la celda.
+- **Almacenamiento:** η(V) = z_c + V/(w·Δx) mientras el agua cabe en la zanja; por encima, la lámina se extiende por toda la celda (z + exceso/Δx²).
+- **Caras a lo largo de la acequia:** dos caudales por cara, cada uno con su q y su resto: el de la zanja (ancho w, lámina de cara h_c = máx(η) − máx(z_c)) y el de superficie (ancho Δx − w, h_f = máx(η) − máx(z)). **Caras laterales:** solo superficie (el agua dentro de la zanja no sale por el lado).
+- Misma función de cara, unidades de 0,1 L, tope de 1/4 del donante: balance exacto.
+- Comparación: **referencia de 0,5 m** con la zanja tallada (1 celda para 0,5 m, 2 para 1 m); en 2 m: **canal de cara** (w = 0,5 y 1 m), **zanja tallada en la celda** (baja la celda: canal de 2 m) y **sin zanja**.
+- Escenario: ladera de 1 km × 40 m con pendiente de 0,001 a lo largo de la acequia y 0,01 hacia el campo (la acequia sigue una curva de nivel); zanja de 0,3 m de fondo; caudal de entrada constante (dato); recta y en diagonal (45°).
+- La opción más simple: tallar la zanja en la celda de 2 m (canal de 2 m de ancho).
+
+### Parte 5 — equivalencia con obstáculos y lluvia
+`bench=gpu mode=equiv-rain` y `mode=equiv-obst`: G en dispositivo local con R = 3 (la misma clase que en el juego) frente a su gemela `intlag` en 1 km.
+
+### Parte 6 — tirones
+Perfilador de Godot (o del MCP de Godot) durante una pasada de `R-solo-render-60`.
+
+## Métricas y criterios (fijados el 2026-11-28, antes de medir)
+| Métrica | Unidad | Cómo se mide | Escala | Criterio | Origen del criterio |
+|---|---|---|---|---|---|
+| **P1** Coste de G con CFL local | ms GPU por paso: mediana, p95, máx. | `run-render.ps1` con `kernel=cfl2`/`cfl4` frente a `fused`, intercaladas; pico 240 + 600 pasos (≥ 3 pasadas por variante) y tormenta 100/25/5 % 1 h (1 pasada; el 100 % dos) | 4 km, 2 m, 60 fps, 1 paso por fotograma | Dato: ganancia en el pico y en la tormenta; objetivo del encargo en el pico ≤ 3 ms; en la tormenta, velocidad por presupuesto (≥ 1x, ≥ 10x) | usuario (encargo, S1, S7) |
+| P1 Trabajo en la gemela | celdas·subpaso gruesas + evaluaciones de caras finas | `tormenta --methods intlag,cfl2,cfl4` y `coste --flows pico` | 4 km | Dato (ganancia esperable antes de los despachos) | aclaración de medida |
+| **P1** Fidelidad del CFL local | error del pico en 248/496/752/992 m; IoU > 5 cm | `tormenta-fid --ref int` (1 km, 100 %, 0 y 1 h) y `fid` (hidrograma frente a 0,5 m y a `int`) | 1 km | IoU ≥ 0,9 y pico ≤ 5 % (S2); frente a la gemela de G, dato | usuario (S2) |
+| P1 Determinismo y balance | hash, unidades | gemela: `det` con 16/16/8/1 hilos; GPU: dos pasadas de pico y la tormenta 100 % 1 h dos veces | 1 y 4 km | Idéntico; balance 0; 0 desbordes de lista | usuario |
+| P1 Equivalencia G–gemela | volumen, IoU | `bench=gpu mode=equiv kernel=cfl2` | 1 km | Dato (los spikes anteriores: 8e-7, IoU 0,9998) | aclaración de medida |
+| **P2** Coste de G con trozo de 8×8 y A = 16 | ms GPU por paso | como P1, pico, ≥ 3 pasadas intercaladas con `fused` | 4 km | Mediana de las pasadas **≤ 3 ms** | usuario (encargo, P2 del quinto spike) |
+| **P2** Fidelidad de las variantes | ídem P1 | gemela con `--tile 8 --act-every 8` y `--act-every 16` (`intlag`) | 1 km | S2; frente a `intlag`, dato | usuario |
+| P2 Determinismo | hash | dos pasadas de pico | 4 km | Idéntico entre ellas; balance 0 | usuario |
+| **P3** Estabilidad y fidelidad con α mayor | error del pico, IoU, velocidad máxima, veces que salta el tope de 1/4 del donante | `fid` (hidrograma frente a 0,5 m) y `tormenta-fid --ref int` (con α = 0,7 semiimplícita como referencia de 2 m) | 1 km | Estable = mismas cifras de S2 que con α = 0,7 (IoU ≥ 0,9, pico ≤ 5 %) y sin crecimiento de los saltos del tope; dato: el α mayor que lo cumple con cada fricción | usuario (S2); aclaración de medida (estabilidad) |
+| **P4** Fidelidad de la acequia | caudal en 250/500/750 m en régimen (error %), tiempo de llegada t50, agua fuera de la zanja (IoU de lo mojado > 1 cm), volumen almacenado | `acequia` frente a la 0,5 m | 1 km × 40 m; Q de entrada constante | Caudal en régimen ≤ 5 %, IoU ≥ 0,9 (criterio S2 aplicado a la acequia); el resto, dato | usuario (S2, por analogía; aclaración de medida) |
+| P4 Coste de la acequia | ms por paso y celdas·subpaso frente a la misma celda sin acequia | ídem | ídem | Dato | aclaración de medida |
+| **P5** Equivalencia con obstáculos y lluvia | volumen, IoU, celdas distintas, balance | `equiv-rain` (100 %, 1 h) y `equiv-obst` (bloque de 10×10 en el cauce) | 1 km | Dato; balance 0 en las dos | aclaración de medida |
+| P6 Tirones | fotogramas > 100 ms y su atribución | perfilador | 4 km | Dato | aclaración de medida |
+
+Notas de medida (no cambian umbrales):
+1. Velocidad por presupuesto = 240 ms ÷ (ms por paso × 6), como en los spikes 4 y 5.
+2. El hash de referencia de G en el pico es `0xAF7FE9579E4F922E` (spikes 4 y 5). Las partes 1 y 2 lo cambian por construcción: se comprueba que cada variante da su propio hash idéntico entre pasadas.
+3. Para comparar con el quinto spike se repite `fused` en la misma sesión (el reloj de la GPU varía entre sesiones).
+
+Cambios posteriores a los criterios (ningún umbral se mueve):
+1. **P1, regla de la opción (2026-11-28, tras la primera medida de fidelidad de la gemela y antes de cualquier medida de tiempo).** La opción tal como se escribió arriba (clasificar solo por lámina y aplicar «grueso y después fino») **no cumple S2** en la gemela (tormenta de 1 h: pico −12,1 %, IoU 0,806; ver Resultados, P1). Se añaden dos reglas, y la opción medida en tiempos es la corregida:
+   - **regla de velocidad:** una cara también es fina si su movimiento grueso haría saltar el tope de 1/4 del donante (el tope actúa como un CFL de velocidad: u·Δt ≤ Δx/4). Se evalúa la cara con Δt_c; si salta el tope, no se aplica y pasa a los pasos finos. Se usa el tope en coma flotante, no el entero (el entero también salta en celdas casi secas, < 4 unidades, igual que en la global). Con un margen κ < 1 (sensibilidad) empeora; se queda κ = 1;
+   - **intercalado:** una celda tocada por una cara fina no aplica sus movimientos gruesos de golpe, sino en m partes enteras (⌊M·(f+1)/m⌋ − ⌊M·f/m⌋), una por paso fino. El tope de las caras finas usa el agua que no está comprometida con salidas gruesas pendientes. En el desagüe, la celda guarda esas salidas pendientes hasta su última parte. Así el agua que entra por una cara gruesa no puede salir por una fina en el mismo paso fino; sin intercalado lo hacía y aceleraba el transporte. El balance sigue siendo exacto, ninguna celda baja de 0 (contado en la gemela) y el orden sigue sin contar.
+   - Las variantes medidas se llaman `cfl2-i`/`cfl4-i` (gemela) y `cfl2`/`cfl4` (G, siempre intercaladas).
+
+## Plan
+- Se construye: sobre la copia del quinto spike, `sim/CflWater.cs` (gemela del CFL local, con fricción elegible), `sim/Acequia.cs` (canal de cara y escenario), variantes de G en `godot/GCfl.cs` (CFL local y trozo parametrizable), modos `equiv-rain` y `equiv-obst`, `scripts/estado-maquina.ps1`.
+- Se corta: subrejilla (spike-agua-6), otras máquinas, Terrain3D, interfaz, 8 km, formas de hietograma distintas del bloque.
+- Orden: P1 (gemela → fidelidad → G → tiempos) → P2 → P3 → P4 → P5 → P6.
+- Tiempo máximo: el de la sesión.
+- Código: `prototypes/spike-agua-cfl-local-acequias/` · Salidas: `prototypes/spike-agua-cfl-local-acequias/resultados/`
+
+## Piezas copiadas del catálogo y sus defectos conocidos
+| Pieza | Origen | Uso aquí | Defectos que se heredan |
+|---|---|---|---|
+| Base v1.1 (banco, valle, godot) | `prototypes/base` (vía el quinto spike) | Arnés, terreno, plantilla Godot | Valle sintético de un cauce sin afluentes; malla sin LOD ni colisión |
+| G en el dispositivo principal (`GpuWaterRender`, `RenderBench`, `run-render.ps1`) | quinto spike | Arnés de render, lluvia repartida y obstáculos | Coste según el reloj de la GPU, que fija la carga; tirones de ~440 ms sin atribuir |
+| G fusionada (`GpuIntWaterFused`) y variantes (`GVariants`) | spikes 3 y 5 | Texto de los núcleos | Despacho indirecto inutilizable; no igual bit a bit a la gemela |
+| Gemela entera (`IntWater`, `SubstepLag`) | spikes 3 y 4 | Referencia de 2 m y gemela de G | — |
+| Escenarios de tormenta y de hietograma | spikes 2–5 | Fidelidad y coste | La fracción de escorrentía es un parámetro, no infiltración |
+| Referencia de 0,5 m en caché | spikes 3–5 | Hidrograma frente a 0,5 m | — |
+
+## Registro de ejecución
+| Fecha | Commit | Comando | Resultado (`resultados/`) | ¿spike-agua-6 activa? |
+|---|---|---|---|---|
+| 2026-11-28 | sin commit (código de la primera regla) | `run-cpu.ps1 -Only C-det,C-tfid-0h,C-tfid-1h,C-fid` | `2026-11-28-C-*.txt` | no (`MACHINE` al final de cada archivo) |
+| 2026-11-28 | ídem + diagnósticos | `tormenta-fid`/`fid` con `cfl1@1.4`, `cfl2-fi`, `-k50`, `-k25`, `-i`, `-k0` | `2026-11-28-C-diag*.txt` (los de `--no-file`, solo en este registro y en Resultados) | no |
+| 2026-11-28 | sin commit (regla corregida) | `run-cpu.ps1 -Only C-det,Ci-tfid-0h,Ci-tfid-1h,Ci-fid,Ci-fid-int,Ci-pico,Ci-tormenta` (`Ci-tormenta` parada a mano tras `intlag` para liberar la CPU) | `2026-11-28-C-det.txt`, `2026-11-28-Ci-*.txt` | no |
+| 2026-11-28 | ídem | `bench=gpu mode=equiv2` (hydro `fused`, `cfl2`, tile 8; rain; obst) | `E-*.txt` | no |
+| 2026-11-28 | ídem | `acequia` y `acequia --diagonal` | `2026-11-28-A-recta.txt`, `2026-11-28-A-diagonal.txt` | no |
+| 2026-11-28 | ídem | `run-cpu.ps1 -Bin sim/bin/alt -Only T8-*,A16-*,F-*` | `2026-11-28-T8-*`, `A16-*`, `F-*` | no |
+
+## Resultados
+
+### P1 — CFL local por caras en la gemela (fidelidad y trabajo)
+1 km, frente a la 2D de 2 m global (`int`) con la misma lluvia (S2) y, en el hidrograma, también frente a la 0,5 m. Determinismo (`C-det`): `cfl1` da el mismo hash que `intlag` (`0x6AFBD9D360C3E75F`); `cfl2`, `cfl4`, `cfl2-i` y `cfl4-i`, cada una su hash, **idéntico con 16, 16, 8 y 1 hilos**; balance 0 en todas las ejecuciones; 0 celdas negativas con la regla final.
+
+Con m = 2 el umbral en 1 km queda en 0,12–0,17 m (el h_max del valle de 1 km es menor que el de 4 km). Con m = 4 queda en 0–0,006 m: casi todas las caras son finas y la variante se reduce al paso global, así que en 1 km m = 4 no dice nada de la regla.
+
+| Variante (m = 2 salvo indicación) | Tormenta 1 h: pico / IoU 1 h | Tormenta en 1 paso: pico / IoU 1 h | Hidrograma frente a `int`: pico / IoU meseta / IoU tras la bajada (volumen final) | ¿S2? |
+|---|---|---|---|---|
+| `intlag` (gemela de G, referencia de la comparación) | 0,0 % / 0,997 | 4,9 % / 0,981 | 0,0 % / 1,000 / 0,998 (4274 m³) | Sí |
+| Solo lámina, «grueso y después fino» (`cfl2`, primera regla) | −12,1 % / 0,806 | −9,7 % / 0,857 | 22,7 % / 0,865 / 0,560 (6117 m³) | **No** |
+| Todo el mapa con α = 1,4 (`cfl1@1.4`, para comparar) | 45,3 % / 0,489 | — | — | No (el tope salta 167 000 veces en el último paso, frente a 1420 con α = 0,7) |
+| + regla de velocidad, sin intercalar (`cfl2`, κ = 1) | 7,3 % / 0,930 | — | 9,3 % / 0,929 / 0,560 | No |
+| + regla de velocidad con margen κ = 0,5 / 0,25 | 11,9 % / 0,773 · 6,4 % / 0,885 | — | — | No (empeora: no es el tope) |
+| **Intercalado + regla de velocidad (`cfl2-i`)** | **0,1 % / 0,995** | 14,7 % / 0,796 | 0,0 % / 1,000 / **0,512 (6265 m³)** | Tormenta 1 h sí; tormenta en 1 paso no; hidrograma sí en meseta y pico, con agua retenida tras la bajada |
+| **Intercalado, solo lámina (`cfl2-i-k0`, = el núcleo `cfl2` de G)** | **0,1 % / 0,996** | 20,9 % / 0,722 | 0,0 % / 1,000 / **0,477 (6454 m³)** | Ídem |
+| Intercalado con fricción totalmente implícita (`cfl2-fi-i`) | 0,0 % / 0,997 | 27,1 % / 0,763 | 0,0 % / 1,000 / 0,458 (6884 m³) | Ídem |
+
+- **La primera opción falla porque el agua salta dos celdas por subpaso grueso.** Al aplicar primero las caras gruesas y después las finas, el agua que entra por una cara gruesa sale por una fina en el mismo subpaso. Eso acelera el transporte y adelanta los picos. El intercalado lo resuelve en las tormentas repartidas: pico ≤ 0,1 %, IoU ≥ 0,995.
+- **Lo que no resuelve ninguna variante es la lámina fina y rápida.** En la tormenta en un solo paso (20 mm de golpe) y en la bajada del hidrograma, el agua de la llanura se queda: el volumen final es un 47–61 % mayor y la extensión, IoU 0,46–0,51. Las caras gruesas de esas láminas usan Δt_c, el doble del global, y el tope de 1/4 del donante (u·Δt ≤ Δx/4) las frena. La regla de velocidad (pasar a fino lo que salta el tope) lo arregla en la tormenta y lo empeora en la bajada; la fricción implícita no lo arregla.
+- Dato de contexto: frente a la 0,5 m, la 2D de 2 m **drena la llanura más deprisa que la 0,5 m** (tras la bajada, `intlag` deja 4274 m³ y la 0,5 m, 6978; IoU 0,429). El agua que retiene `cfl2-i` (6265 m³) queda más cerca de la 0,5 m en volumen (IoU 0,714). No es mérito del método: retiene por otra razón (el tope).
+- **Trabajo en 4 km, pico** (`Ci-pico`, gemela, 20 pasos): `intlag` 32,4 M celdas·subpaso (162 subpasos); `cfl2-i` 18,7 M gruesas + 5,5 M evaluaciones de caras finas (94 subpasos gruesos, umbral 0,40 m): **≈ ×1,5 menos trabajo**; `cfl4-i` 8,8 M + 17,2 M (44 gruesos, umbral 0,05 m): ≈ ×1,9. El tiempo de CPU sube (207 → 278 y 368 ms) porque las listas finas de la gemela no están optimizadas; el coste que cuenta es el de G (abajo).
+
+### P4 — acequia como canal de cara
+`acequia` (recta) y `acequia --diagonal`; ladera con la acequia en una curva de nivel (pendiente 0,001), campo con pendiente 0,01, zanja de 0,3 m; 2 h; control en 250/500/750 m (recta) y 100/200/300 m (diagonal). Referencia: 0,5 m con la zanja tallada. Balance 0 en todas.
+
+| Caso | Modelo | Caudal en régimen (error frente a 0,5 m) | Llegada t50 (retraso frente a 0,5 m) | Volumen almacenado | Agua en el campo | Subpasos por paso |
+|---|---|---|---|---|---|---|
+| Recta, 0,5 m, 0,03 m³/s | 0,5 m tallada | 100 % de la entrada | 12 / 25 / 39 min | 96,2 m³ | 0 | 279 |
+| | **canal de cara 2 m** | **0,0 %** | **0 / 0 / 0 min** | 96,4 m³ | 0 | 70 |
+| | zanja tallada en la celda de 2 m | 0,0 % | +10 / +21 / +31 min | 169,2 m³ | 0 | 51 |
+| | sin zanja (2 m) | 0,0 / −0,4 / **−15,4 %** | +24 / +47 / +68 min | 216 m³ (todo en el campo) | 1340 celdas | 47 |
+| Recta, 1 m, 0,06 m³/s | 0,5 m tallada | 100 / 99,5 / 98,7 % (rebosa un poco: 1,3 m³) | 11 / 24 / 36 min | 189,2 m³ | 1,3 m³ | 303 |
+| | **canal de cara 2 m** | **0,0 / 0,5 / 1,3 %** | **+1 / +1 / +3 min** | 192,7 m³ | 0 | 70 |
+| | zanja tallada en la celda de 2 m | 0,0 / 0,5 / 1,3 % | +5 / +10 / +16 min | 255,6 m³ | 0 | 59 |
+| | sin zanja | 0,0 / 0,4 / −1,7 % | +19 / +35 / +53 min | 424 m³ en el campo | 2064 celdas | 51 |
+| Diagonal 45°, 0,5 m | 0,5 m (escalera de 2 celdas) | 100 % | 10 / 22 / 33 min | 84,8 m³ | 0,4 m³ | 293 |
+| | **canal de cara 2 m** | **0,0 %** | **0 / 0 / +1 min** | 86,0 m³ | 0 | 75 |
+| | zanja tallada en la celda | −0,1 % | +10 / +20 / +31 min | 158,2 m³ | 0 | 56 |
+| | sin zanja | **no llega nada** (−100 %) | — | 216 m³ en el campo | 683 celdas | 93 |
+| Diagonal 45°, 1 m | 0,5 m (escalera de 3 celdas) | 100 % | 8 / 16 / 25 min | 127,1 m³ | 1,0 m³ | 294 |
+| | canal de cara 2 m | 0,0 % | **+2 / +6 / +9 min** | 171,9 m³ | 0 | 75 |
+| | zanja tallada en la celda | 0,0 % | +6 / +14 / +22 min | 232,8 m³ | 0 | 64 |
+| | sin zanja | no llega nada | — | 432 m³ en el campo | 1063 celdas | 113 |
+
+- **El canal de cara lleva el caudal de una acequia de 0,5 y 1 m con la celda de 2 m**: error en régimen ≤ 1,3 % y llegada con 0–3 min de retraso en la recta; en la diagonal de 0,5 m, igual. Cumple el criterio (≤ 5 %, sin agua en el campo en ninguno de los dos, como la referencia). El IoU del campo no discrimina: ni la referencia ni el canal mojan el campo (IoU = 1 por vacío; 0,000 en la diagonal de 1 m porque la referencia moja una celda y el canal ninguna).
+- **En diagonal la escalera almacena √2 veces el ancho nominal**: el canal de cara pone una zanja de ancho w a lo largo de cada celda de la escalera. Con 0,5 m coincide con la escalera más estrecha de la 0,5 m. Con 1 m la referencia (escalera de 3 celdas) almacena menos, y el canal llega 9 min tarde a 300 m (+27 %). Corregible con el largo de la zanja por celda (w/√2 en las celdas de esquina); no medido.
+- **Tallar la zanja en la celda de 2 m** (la opción más simple, que baja la celda) lleva el caudal, pero es un canal de 2 m: almacena 1,4–1,8 veces más y llega un 40–80 % más tarde. Además baja el terreno de 2 m de ancho para todo lo demás (caminos, edificios, terraformación).
+- **Sin zanja la acequia no funciona**: el agua se va al campo (en diagonal no llega nada al control).
+- **Coste:** las mismas celdas; cada cara de canal calcula dos caudales (una cara de cada celda de la acequia). El paso global lo fija el agua más profunda: con la zanja (0,3 m) más el calado, 70–75 subpasos frente a 47–56 sin canal en esta ladera. En el mapa real lo fija el río (1,4 m): la acequia no sube los subpasos salvo que sea el agua más profunda.
+
+### P5 — equivalencia G–gemela con lluvia y obstáculos
+`bench=gpu mode=equiv2` (G = `GpuWaterRender` en dispositivo local, R = 3; gemela = `CflWater` con m = 1, R = 3, subpasos pares), 1 km:
+
+| Escenario | Volumen GPU / CPU (diferencia relativa) a mitad / al final | IoU > 5 cm a mitad / al final | Celdas distintas al final | Pasos con distinto número de subpasos | Balance GPU / CPU |
+|---|---|---|---|---|---|
+| Hidrograma (`fused`) | 2,4e-7 / 2,6e-6 | 0,9996 / 0,9992 | 9991 de 250 000 | 0 | 0 / 0 |
+| Lluvia 20 mm en 1 h, 100 % (`fused`) | 3,4e-8 / −1,5e-7 | 0,9993 / 0,9977 | 64 012 | 1 | 0 / 0 |
+| Obstáculo 10×10 en el cauce (+2,5 m), puesto en el paso 120 y quitado en el 240 (`fused`) | 1,1e-7 / −1,4e-7 | 0,9997 / 0,9985 | 10 185 | 0 | 0 / 0 |
+| Hidrograma, trozo de 8×8 (`fused tile=8`) | 2,4e-7 / 6,3e-6 | 0,9996 / 0,9989 | 10 003 | 1 | 0 / 0 |
+| Hidrograma, CFL local (`cfl2` frente a `cfl2-i-k0`) | 6,1e-7 / 6,9e-4 | 0,9995 / 0,868 | 18 362 | 25 | 0 / 0 (0 desbordes de lista) |
+
+- **Con lluvia y con obstáculos, G y su gemela son equivalentes** (como en el hidrograma de los spikes 3 y 4): diferencias de volumen ≤ 1,5e-7 e IoU ≥ 0,998. No es igual bit a bit (`pow` frente a `Cbrt`).
+- **Con el CFL local, la equivalencia se pierde en la bajada** (IoU 0,868 al final; a mitad, 0,9995): la diferencia de `pow` frente a `Cbrt` cambia qué caras son finas en el borde del umbral y el número de subpasos de 25 pasos, y la lámina fina de la llanura es sensible a eso (la misma zona que la gemela retiene frente a `int`). El volumen sigue casi igual (6,9e-4).
+
+## Hallazgos
+(pendiente)
+
+## Hipótesis
+| Hipótesis | Estado | Dato |
+|---|---|---|
+| (P1) El CFL local con m = 2 baja la tormenta del 100 % en G un ≥ 30 % con la misma fidelidad (S2) | (pendiente) | |
+| (P1) El CFL local no empeora el pico más de un 5 % | (pendiente) | |
+| (P2) El trozo de 8×8 o A = 16 llevan el pico a ≤ 3 ms | (pendiente) | |
+| (P3) La fricción totalmente implícita admite α > 0,7 con la misma fidelidad | (pendiente) | |
+| (P4) El canal de cara de 0,5 y 1 m lleva el caudal con error ≤ 5 % e IoU ≥ 0,9 frente a la 0,5 m | (pendiente) | |
+
+## Conclusión
+(pendiente)
+
+## Preguntas abiertas
+- [PREGUNTA] falta el TR de los obstáculos del agua (edificios) para `/create-architecture` (heredada del quinto spike).
+- [PREGUNTA] falta el TR de las acequias y canales más estrechos que la celda; el ancho mínimo que debe llevar agua es de diseño (`agua-realismo-y-renuncias.md`, pregunta 4).
+
+## Revisión
+(pendiente)
