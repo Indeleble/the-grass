@@ -70,7 +70,8 @@ void main() {
     // (grid stride) with a fixed launch of FineGroups × 64 threads (2026-11-28, after the overflows of the lagged-size launch).
     private int FineCap;
     public static int FineGroups = 1024;
-    private Rid _shFa, _shFb, _pFa, _pFb, _sFa0, _sFa1, _sFb0, _sFb1;
+    public static int CflFromSubsteps = 0; // option D: 0 = always local CFL
+    private Rid _shFa, _shFb, _pFa, _pFb, _sFa0, _sFa1, _sFb0, _sFb1, _shS2, _pS2, _sS20, _sS21;
     public int FineOverflows { get; private set; }
     public int LastCoarse { get; private set; }
     public int LastThrU { get; private set; } = -1;
@@ -124,6 +125,10 @@ void main() {
             _shR = Compile(GCfl.OnCflHeader(GpuIntWaterFused.ResetSrc)); _shA = Compile(GCfl.OnCflHeader(GpuIntWaterFused.ActivateSrc)); _shS = Compile(_cflImplicit ? GCfl.WithImplicitFriction(GCfl.CflStep(TS)) : GCfl.CflStep(TS));
             _shFa = Compile(_cflImplicit ? GCfl.WithImplicitFriction(GCfl.FineFace) : GCfl.FineFace); _shFb = Compile(GCfl.FineCell(TS));
             _pFa = _rd.ComputePipelineCreate(_shFa); _pFb = _rd.ComputePipelineCreate(_shFb);
+            // option D: the plain fused step on the same bindings, for the steps below CflFromSubsteps. Safe to alternate: CflStep
+            // rewrites flags of every active cell before the fine kernels read them, and the counters are cleared every step.
+            string fusedOnCfl = GCfl.OnCflHeader(GCfl.FusedStep(TS));
+            _shS2 = Compile(_cflImplicit ? GCfl.WithImplicitFriction(fusedOnCfl) : fusedOnCfl); _pS2 = _rd.ComputePipelineCreate(_shS2);
         }
         else
         {
@@ -148,7 +153,7 @@ void main() {
         }
         _sum = Buf(new byte[_nt * 8 + 16]);
         _sR = Set(_shR, false); _sA = Set(_shA, false); _sS0 = Set(_shS, false); _sS1 = Set(_shS, true);
-        if (_cflM > 1) { _sFa0 = Set(_shFa, false); _sFa1 = Set(_shFa, true); _sFb0 = Set(_shFb, false); _sFb1 = Set(_shFb, true); }
+        if (_cflM > 1) { _sFa0 = Set(_shFa, false); _sFa1 = Set(_shFa, true); _sFb0 = Set(_shFb, false); _sFb1 = Set(_shFb, true); _sS20 = Set(_shS2, false); _sS21 = Set(_shS2, true); }
         foreach (var u in v0) UnitsStart += u;
         _maxU0 = tileMax.Max();
     }
@@ -310,7 +315,9 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
         int n = P.Substeps(worldDt, Dx, (float)(maxU * _unit / _area)); n += n & 1;
         // spike-agua-cfl-local-acequias: local CFL. Same rule as CflWater: n_c = ceil(n_g / m) (even), threshold from dt_c
         int ng = n, mEff = 1, thrU = int.MaxValue;
-        if (_cflM > 1)
+        // option D (switch): the local CFL only when the global substep count (from the lagged summary: deterministic) reaches
+        // CflFromSubsteps; below it the step runs the coarse kernel alone with no fine face (threshold = MaxValue)
+        if (_cflM > 1 && ng >= CflFromSubsteps)
         {
             int nc = (ng + _cflM - 1) / _cflM; nc += nc & 1;
             if (nc < ng) { n = nc; mEff = _cflM; thrU = CflWater.ThresholdUnits(P, P.alfa_cfl, Dx, worldDt / nc, _unit); }
@@ -330,7 +337,14 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
         if (_pendingEdits > 0) RecordEdits(cl);
         if (rainUnits > 0) RecordRain(cl, rainUnits);
         int cur = 0;
-        if (_cflM > 1)
+        if (_cflM > 1 && mEff == 1 && CflFromSubsteps > 0)
+            for (int k = 0; k < n; k++)
+            {
+                bool first = k % A == 0; Push(dt, k, first);
+                if (first) { Dispatch(cl, _pR, _sR, 1); Dispatch(cl, _pA, _sA, (uint)((_nt + 63) / 64)); }
+                Dispatch(cl, _pS2, (k & 1) == 0 ? _sS20 : _sS21, (uint)_groups);
+            }
+        else if (_cflM > 1)
             for (int k = 0; k < n; k++)
             {
                 bool first = k % A == 0; PushCfl(dt, k, first, thrU, k & 1);
@@ -423,7 +437,7 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
     public void Dispose()
     {
         foreach (var r in new[] { _sR, _sA, _sS0, _sS1, _pR, _pA, _pS, _shR, _shA, _shS }) _rd.FreeRid(r);
-        if (_cflM > 1) foreach (var r in new[] { _sFa0, _sFa1, _sFb0, _sFb1, _pFa, _pFb, _shFa, _shFb }) _rd.FreeRid(r);
+        if (_cflM > 1) foreach (var r in new[] { _sFa0, _sFa1, _sFb0, _sFb1, _pFa, _pFb, _shFa, _shFb, _sS20, _sS21, _pS2, _shS2 }) _rd.FreeRid(r);
         if (_tex.IsValid) foreach (var r in new[] { _sP, _pP, _shP, _tex }) _rd.FreeRid(r);
         if (_sRain.IsValid) foreach (var r in new[] { _sRain, _pRain, _shRain, _maskBuf }) _rd.FreeRid(r);
         if (_sEdit.IsValid) foreach (var r in new[] { _sEdit, _pEdit, _shEdit, _editBuf }) _rd.FreeRid(r);

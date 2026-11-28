@@ -36,6 +36,7 @@ public partial class RenderBench : Node3D
         _sim = _a.Str("sim", "on") == "on";
         int lag = _a.Int("lag", 3); GpuIntWater.GroupsFactor = _a.Dbl("groups-factor", 2);
         GpuWaterRender.Kernel = _a.Str("kernel", "fused"); // spike-agua-optimizacion-tormenta (P2)
+        GpuWaterRender.CflFromSubsteps = _a.Int("cfl-from", 0); // spike-agua-cfl-local-acequias, option D
         float side = (float)_a.Dbl("lado", _c.coste.lado_m), cell = (float)_a.Dbl("celda", _c.coste.celda_m);
         var sw = Stopwatch.StartNew();
         _g = Grid.From(new Terrain(side, cell, seed, _c.valle, 16));
