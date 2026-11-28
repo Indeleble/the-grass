@@ -158,7 +158,30 @@ Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** co
 | 2–3 | 273 m³ | 303 (+11 %) ✔ | 303 (+11 %) ✔ (0) | 255 (−7 %) ✔ | 260 (−5 %) ✔ |
 | 3–0 | 281 m³ | 296 (+5 %) ✔ | 296 (+5 %) ✔ (0) | 279 (−1 %) ✔ | 234 (−17 %) ✔ |
 
-`rl8` cumple en las cuatro posiciones, también en la interior, la que el sexto spike no conseguía (sin mitigación: 2 m³ frente a 275; `sg8s`: +56 %). Con `rl8` y `rl8g` el resultado es idéntico al de `sg8s` cuando no se refina nada (la fila cae sobre una cara).
+`rl8` cumple en las cuatro posiciones, también en la interior, que el sexto spike no conseguía (sin mitigación: 2 m³ frente a 275; `sg8s`: +56 %). Cuando la fila toca una cara gruesa, `rl8` no refina y da los mismos números que `sg8s`: la franja ya lleva la cota de la fila.
+
+### 4. Cauce y marco con todo refinado (métricas 1 y 7)
+`fid --ref int --methods rl8all,sg8,rl8` → `resultados/2026-11-28-fid-marco.txt`.
+- `rl8all` (todas las celdas interiores refinadas) frente a la 2 m entera: **IoU 1,000 en la meseta, 0,992 tras la bajada y pico 0,0 %**: la interfaz y el subciclado no alteran el cauce.
+- En el valle del cauce (ruido 0,1 m) `rl8` **no refina ninguna celda** y da el **mismo hash** que `sg8`. Su fidelidad en el cauce y en la tormenta repartida es, por tanto, la de `sg8` medida en el sexto spike (cumple frente a la 0,5 m); la lluvia no cambia la detección, que solo depende de las cotas.
+
+### 5. Coste de rehacer el refinado al editar (métrica 13)
+`editar-rl` (1 km, pico, ediciones entre pasos; 4, 4 y 1 hilos) → `resultados/2026-11-28-editar-rl.txt`.
+
+| Edición | Método | Celdas gruesas que se vuelven a detectar | Operaciones de detección | Pasan a refinadas / a gruesas | Unidades repartidas | Caras puestas a cero |
+|---|---|---|---|---|---|---|
+| 1 celda (+3 m) | `rl8` | 1 | 256 | 0 / 0 | 0 | 0 |
+| Fila de 100 celdas (+3 m) | `rl8` | 25 | 8 064 | 25 / 0 | 345 252 | 1 400 |
+| Terraformación 200 × 200 m (10 000 celdas, −1 m) | `rl8` | 676 | 228 736 | 3 / 0 | 137 802 | 168 |
+| Se quita la fila | `rl8` | 25 | 7 680 | 0 / 25 | 158 772 | 1 400 |
+| Terraformación 200 × 200 m | `rl8e` | 676 | 228 736 | 92 / 1 | 9 | 5 208 |
+| Terraformación 200 × 200 m | `rl4` | 2 601 | 102 624 | 0 / 0 | 0 | 0 |
+
+- **Exacto**: el volumen almacenado no cambia en ninguna edición (0 unidades), al refinar ni al desrefinar.
+- **Hash idéntico** en 4, 4 y 1 hilos con las cuatro ediciones, en `rl8`, `rl8e` y `rl4`; balance 0.
+- La detección es local: solo se vuelven a detectar las celdas gruesas tocadas (su barrera solo depende de sus propias cotas). El prototipo, además, recorre todo el mapa para rehacer las listas de celdas refinadas y de interfaz cuando alguna cambia (15 625 celdas en 1 km; 250 000 en 4 km). Ese recorrido se puede hacer incremental, porque solo cambian los vecinos de las celdas que pasan de estado.
+- **ESTIMACIÓN** (no medida): la peor edición (terraformación de 10 000 celdas) suma unas 230 000 operaciones simples de detección, más la reconstrucción de tablas que ya hacía `sg8`; muy por debajo de 1 ms en una CPU. La hipótesis se mantiene, pero sin reloj.
+- El trozo del 1 km con la fila ya refinada vuelve a ser grueso al quitar la fila: no queda rastro (refinadas 28 → 3; las 3 que quedan son de la terraformación, que deja una cubeta en el borde).
 
 ## Hallazgos
 _Pendiente._
