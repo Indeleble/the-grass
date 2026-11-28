@@ -20,6 +20,13 @@ El usuario aprobó `propuesta-modelo-de-trabajo.md` (sección «Decisiones del u
 - **Pruebas:** reescritos CA-01, 03, 05, 07, 13–17, 26, 27, 29, 30, 33–35, 37–40, 47, 48; nuevos CA-49 a CA-72 y CI-08 a CI-12.
 - **Por confirmar** (propuestas, no cubiertas por las decisiones): P-A (genéricos por edificio), P-B (campamento sin edificio), P-C (solape del Bosque de difuntos). Ver especificación, «Por confirmar».
 
+## Cambio aprobado por el usuario (2026-11-28): segunda ronda del modelo de trabajo
+Segunda ronda de decisiones del usuario (`propuesta-modelo-de-trabajo.md`, «Segunda ronda»), aplicada por una sesión auxiliar de la principal en modo admin; ambas siguen `estado: aprobado`. Cambios:
+- **Regla 8:** los genéricos solo hacen la tarea genérica de su dominio en las zonas de explotación asignadas; no se reparten entre edificios ni los llenan; los edificios de proceso solo tienen sus específicos (Q1). Ocio lo gestiona `colonos/ocio` (en el MVP pasean) y un genérico en ocio no cambia de puesto (Q5, Q6). Aviso `edificio_sin_explotacion` con dos motivos (Q4).
+- **Regla 14:** tipos del MVP `tala`, `recoleccion` y `extraccion` con dominio y `m2_por_trabajador`; `extraccion` con casillas por material (Q11); colocar un edificio nunca se rechaza por una zona de explotación.
+- **Regla 16:** el campamento cuenta como edificio de trabajadores con asignación manual y «crear zona» (Q2; resuelve P-B). **Regla 17:** el Bosque de difuntos no solapa ninguna zona (Q3; resuelve P-C). F3: P-A resuelta (Q1).
+- **Por confirmar:** vacío. Pruebas: CA-55, CA-65 y CA-72 ajustados; nuevos CA-73 a CA-76.
+
 ## Revisión — 2026-11-27 — Verdict: NEEDS REVISION
 Modo: lean (primera revisión, ligera por encargo) · Tamaño: M · Especialistas: systems-designer, qa-tester; síntesis: revisión (sesión `zonas-rev1`)
 Bloqueos: 4 · Recomendaciones: 8 · Veredicto anterior resuelto: primera
