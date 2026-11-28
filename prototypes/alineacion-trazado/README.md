@@ -29,7 +29,7 @@ Ventana de 1280×720 (escala fija: 8 px por metro, el mapa son 160×90 m, vista 
 1. En `godot/`: `dotnet build` (Debug).
 2. Una vez: `"C:\GameDev\Godot_4.7\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --import`
 3. Jugar: `"C:\GameDev\Godot_4.7\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe" --path .`
-4. Automático: `... --path . -- auto=guias out=resultados/auto-guias.txt shots=capturas` y `auto=libre` para la línea base sin guías.
+4. Automático (inyecta ratón y teclado reales con `Input.ParseInputEvent`, imprecisión de ±3 px): `... --path . -- auto=guias out=<ruta>.txt shots=<carpeta>` y `auto=base` (línea base sin guías); `seed=<n>` cambia el ruido del ratón. Necesita ventana (las capturas).
 
 ### Teclas del prototipo
 | Tecla | Acción |

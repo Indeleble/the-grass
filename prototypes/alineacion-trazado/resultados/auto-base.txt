@@ -1,0 +1,9 @@
+# auto=base guias=False imprecision_raton_px=3
+R1 FALLA errDist=0,277m errAng=0,58deg len=29,6m gestos=3 rechazos=0 t=0,0s
+[FALLA] R1 paralelo a 6 m: R1 FALLA errDist=0,277m errAng=0,58deg len=29,6m gestos=3 rechazos=0 t=0,0s
+R2 FALLA errIni=0,000m errAng=3,12deg len=11,7m gestos=3 rechazos=0 t=0,0s
+[FALLA] R2 perpendicular (inicio por iman y perpendicular automatica): R2 FALLA errIni=0,000m errAng=3,12deg len=11,7m gestos=3 rechazos=0 t=0,0s
+R3 OK errIni=0,000m errAng=0,10deg len=12,1m gestos=3 rechazos=0 t=0,0s
+[OK] R3 a 45 grados (Mayus): R3 OK errIni=0,000m errAng=0,10deg len=12,1m gestos=3 rechazos=0 t=0,0s
+[FALLA] Trazo libre con paralela a 6 m: puntos=10 maxDesviacion=0,277m
+# resumen: 1/4 comprobaciones

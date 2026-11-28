@@ -7,7 +7,7 @@
   "captura_angulo_grados": 4,
   "paso_angulo_grados": 15,
   "paso_distancia_m": 1.0,
-  "separacion_muestra_libre_m": 1.5,
+  "separacion_muestra_libre_m": 2.5,
   "ancho_camino_m": 4.0,
   "tolerancia_distancia_m": 0.05,
   "tolerancia_angulo_grados": 0.5,
