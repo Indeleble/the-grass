@@ -104,9 +104,28 @@ ADR del método del agua (resolución de cálculo frente a resolución publicada
 ## Registro de ejecución
 | Fecha | Commit | Orden | Salida |
 |---|---|---|---|
+| 2026-11-28 | a031805 | `detectar --threads 4` | `resultados/2026-11-28-detectar.txt` |
+| 2026-11-28 | e9d55ec | `det --methods sg8,rl8x,sg4,rl4x,rl8` · `det-rl` | `resultados/2026-11-28-det-marco.txt`, `2026-11-28-det-rl.txt` |
 
 ## Resultados
-_Pendiente._
+Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** con el rendimiento de G (métrica 12).
+
+### 1. Marco y determinismo (métricas 1, 8 y 9)
+- `rl8x` (refinado activado, umbral infinito: no refina nada) da el **mismo hash** que `sg8` (`0x1F225A953BA9BF93`) y `rl4x` el de `sg4` (`0xE3BCDE580ADC167F`), en 4, 4, 2 y 1 hilos. Sin celdas refinadas el código es la subrejilla.
+- `det-rl` (1 km, muro diagonal + bancales con pretil + fila, pico + tormenta del 25 %): `rl8`, `rl8e`, `rl8g` y `rl4` **idénticos** en 4, 4, 2 y 1 hilos; **balance 0** en todos.
+- `rl8` en el valle de `det` (ruido 0,6 m, sin obras) también es idéntico entre hilos; ese valle ya tiene celdas refinadas por cubetas naturales.
+
+### 2. Detección y umbral (métrica 2)
+| Valle | Celda gruesa | B ≥ 0,10 | B ≥ 0,15 | B ≥ 0,20 | B ≥ 0,25 | Escalón ≥ 0,5 m (variante `e`) | Operaciones por celda |
+|---|---|---|---|---|---|---|---|
+| 4 km, ruido 0,6 m | 8 m | 0,47 % | 0,26 % | 0,15 % | 0,08 % | **28,7 %** | 278 |
+| 4 km, ruido 0,6 m | 4 m | 0,00 % | 0 | 0 | 0 | **24,8 %** | 37 |
+| 1 km, ruido 0,1 m | 8 m | 0,01 % | 0 | 0 | 0 | 7,2 % | 289 |
+| 1 km, ruido 0,1 m | 4 m | 0 | 0 | 0 | 0 | 3,5 % | 37 |
+
+- Con el criterio fijado antes de medir, **`umbral_barrera_m` = 0,10 m** (0,47 % del valle de 4 km a 8 m). Los positivos del valle natural son cubetas del ruido de 0,6 m: el agua sí se queda en ellas, así que no son del todo falsos.
+- La variante `e` (escalón ≥ 0,5 m) **no sirve como detector en un relieve natural**: refina un cuarto del valle de 4 km (las laderas tienen pendientes de más del 25 % a 2 m). Solo se mide en el 1 km como dato.
+- La detección cuesta unas 280 operaciones por celda gruesa de 8 m (37 a 4 m): unos 70 M para todo el mapa de 4 km, una vez al cargar.
 
 ## Hallazgos
 _Pendiente._
