@@ -118,7 +118,7 @@ bool coarseFace(inout float q, inout float r, float zi, int vi, float zj, int vj
     if (capped && cflOn() && (p.pad1 & 2) != 0) return true; // pad1 bit 1 = velocity rule on
     q = q2; r = r2; m = mm; return false;
 }
-void pushFine(uint f) { uint k = atomicAdd(cnt[(p.pad1 & 1) * 2], 1u); if (k < uint(p.pad2)) fineList[k] = f; }
+void pushFine(uint f) { uint k = atomicAdd(cnt[(p.pad1 & 1) * 2], 1u); if (k < 2u * uint(p.pad2)) fineList[k] = f; } // capacity 2 per cell: cannot overflow
 uint pushTouch(uint c) { uint k = atomicAdd(cnt[(p.pad1 & 1) * 2 + 1], 1u); if (k < uint(p.pad2)) touchList[k] = c; return k; }
 void main() {
     if (gl_WorkGroupID.x >= args[0]) return; // uniform per workgroup
@@ -184,9 +184,9 @@ void main() {
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 " + FaceFn + @"
 void main() {
-    uint k = gl_GlobalInvocationID.x;
-    uint n = min(cnt[(p.pad1 & 1) * 2], uint(p.pad2));
-    if (k >= n) return;
+    // grid-stride loop (2026-11-28, after the list overflows of the first storm runs): a fixed launch covers any list length
+    uint n = min(cnt[(p.pad1 & 1) * 2], 2u * uint(p.pad2));
+    for (uint k = gl_GlobalInvocationID.x; k < n; k += gl_NumWorkGroups.x * 64u) {
     uint f = fineList[k]; int i = int(f >> 1u), j = (f & 1u) == 0u ? i + 1 : i + p.nx;
     // fine substep p.k of p.inY0: the caps use the water not committed to pending coarse outflows (interleaving)
     int ki = int(flags[i] >> 2) - 1, kj = int(flags[j] >> 2) - 1;
@@ -195,6 +195,7 @@ void main() {
     bool c;
     if ((f & 1u) == 0u) { float q = qxo[i], r = rxo[i]; fm[f] = face2(q, r, z[i], vi, z[j], vj, ci, cj, c); qxo[i] = q; rxo[i] = r; }
     else { float q = qyo[i], r = ryo[i]; fm[f] = face2(q, r, z[i], vi, z[j], vj, ci, cj, c); qyo[i] = q; ryo[i] = r; }
+    }
 }";
 
     public static string FineCell(int ts) => HeaderCfl + @"
@@ -209,7 +210,7 @@ void main() {
         cnt[(1u - set) * 2u] = 0u; cnt[(1u - set) * 2u + 1u] = 0u;
     }
     uint n = min(cnt[set * 2u + 1u], uint(p.pad2));
-    if (k >= n) return;
+    for (k = gl_GlobalInvocationID.x; k < n; k += gl_NumWorkGroups.x * 64u) { // grid-stride loop
     int i = int(touchList[k]); int x = i % p.nx, y = i / p.nx;
     int tile = (y / TS) * p.tilesX + x / TS;
     uint fl = flags[i];
@@ -223,5 +224,6 @@ void main() {
     if (x == p.nx - 1 && val > 0) { int keep = p.k + 1 < p.inY0 ? min(val, pendingOut(c, p.k + 1, p.inY0)) : 0; atomicAdd(tileSink[tile], val - keep); val = keep; }
     vout[i] = val;
     atomicMax(tileMax[tile], val);
+    }
 }";
 }

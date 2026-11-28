@@ -66,8 +66,10 @@ void main() {
     // spike-agua-cfl-local-acequias: the tile (= workgroup) is a parameter (8 or 16); local CFL factor m (1 = off)
     private readonly int TS;
     private readonly int _cflM; private readonly bool _cflVel;
-    private const int FineCap = 1 << 20;
-    public static double FineFactor = 2; public static int FineMargin = 4096;
+    // list capacity = cells (touched list, cm4) and 2·cells (fine faces): no overflow possible. The fine kernels loop over their list
+    // (grid stride) with a fixed launch of FineGroups × 64 threads (2026-11-28, after the overflows of the lagged-size launch).
+    private int FineCap;
+    public static int FineGroups = 1024;
     private Rid _shFa, _shFb, _pFa, _pFb, _sFa0, _sFa1, _sFb0, _sFb1;
     public int FineOverflows { get; private set; }
     public int LastCoarse { get; private set; }
@@ -140,7 +142,8 @@ void main() {
         _buf[14] = Buf(Bytes(new uint[] { 0, 1, 1, 0 })); _buf[15] = Buf(new byte[_nt * 4]); _buf[16] = Buf(new byte[MaxSub * 4]); _buf[17] = Buf(Bytes(forced));
         if (_cflM > 1)
         {
-            _buf[18] = Buf(new byte[n * 4]); _buf[19] = Buf(new byte[FineCap * 4]); _buf[20] = Buf(new byte[FineCap * 4]); _buf[21] = Buf(new byte[n * 8]); _buf[22] = Buf(new byte[32]); _buf[23] = Buf(new byte[FineCap * 16]);
+            FineCap = (int)n;
+            _buf[18] = Buf(new byte[n * 4]); _buf[19] = Buf(new byte[n * 8]); _buf[20] = Buf(new byte[n * 4]); _buf[21] = Buf(new byte[n * 8]); _buf[22] = Buf(new byte[32]); _buf[23] = Buf(new byte[n * 16]);
         }
         _sum = Buf(new byte[_nt * 8 + 16]);
         _sR = Set(_shR, false); _sA = Set(_shA, false); _sS0 = Set(_shS, false); _sS1 = Set(_shS, true);
@@ -313,9 +316,8 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
         }
         LastCoarse = n; LastThrU = thrU == int.MaxValue ? -1 : thrU;
         float dt = worldDt / n;
-        int fineThreads = StepIndex < Lag ? FineCap : Math.Min(FineCap, (int)(FineFactor * maxFine) + FineMargin);
-        uint fineGroups = (uint)((fineThreads + 63) / 64);
-        if (mEff > 1) _fineLog[StepIndex] = fineThreads;
+        uint fineGroups = (uint)FineGroups;
+        if (mEff > 1) _fineLog[StepIndex] = FineCap;
         var units = new int[n];
         for (int k = 0; k < n; k++) if (q > 0) { _inCarry += (double)q * dt / _unit; long u = (long)Math.Floor(_inCarry); _inCarry -= u; units[k] = (int)u; UnitsIn += u; }
         _rd.BufferUpdate(_buf[16], 0, (uint)(n * 4), Bytes(units));
@@ -396,7 +398,7 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
         if (_cflM > 1)
         {
             mf = ints[2 * _nt + 1]; mt = ints[2 * _nt + 2];
-            if (_fineLog.TryRemove(step, out int ft) && (Math.Max(mf, mt) > ft || Math.Max(mf, mt) > FineCap)) FineOverflows++;
+            if (_fineLog.TryRemove(step, out int ft) && (mt > ft || mf > 2 * ft)) FineOverflows++; // capacity check only (cannot happen)
             MaxFineSeen = Math.Max(MaxFineSeen, Math.Max(mf, mt));
         }
         _ready[step] = new Summary(mx, sink, active, mf, mt);
