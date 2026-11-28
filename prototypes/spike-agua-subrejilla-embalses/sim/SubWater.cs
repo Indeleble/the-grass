@@ -324,10 +324,12 @@ public sealed class SubWater : IWater
         float slope = (ej - ei) / Dx;
         float sum = 0f; bool wet = false;
         int o = i * F;
+        bool east = j == i + 1;
         for (int s = 0; s < F; s++)
         {
             float hf = top - b[o + s];
             if (hf <= hmin) { q[o + s] = 0f; continue; }
+            if (FrictionDepth) { hf = MathF.Min(hf, PathDepth(i, j, s, east)); if (hf <= hmin) { q[o + s] = 0f; continue; } }
             float qs = q[o + s];
             float qn = (qs - g * hf * dt * slope) / (1f + g * dt * n2 * MathF.Abs(qs) / (hf * hf * MathF.Cbrt(hf)));
             q[o + s] = qn; sum += qn; wet = true;
@@ -343,6 +345,25 @@ public sealed class SubWater : IWater
         int capU = vd / 4;
         if (m > capU) { m = capU; rem = 0f; } else if (m < -capU) { m = -capU; rem = 0f; } else rem = tot - m;
         mv = m;
+    }
+
+    /// <summary>
+    /// Variant added after the first storm measurement (in the spirit of Volp et al. 2013's friction depth): the strip's depth is the mean
+    /// depth of the 2 m cells the flow crosses between the two coarse centres (the half of each coarse cell along the strip's row or
+    /// column), each with its own side's level. A sheet pooled at the low edge of a sloping coarse cell then flows with the sheet's depth.
+    /// </summary>
+    public bool FrictionDepth;
+    private float PathDepth(int i, int j, int s, bool east)
+    {
+        int h = F / 2; float sum = 0f;
+        int ci = i % Nx, ri = i / Nx, cj = j % Nx, rj = j / Nx;
+        for (int k = 0; k < h; k++)
+        {
+            int fi = east ? (ri * F + s) * NxF + ci * F + F - 1 - k : (ri * F + F - 1 - k) * NxF + ci * F + s;
+            int fj = east ? (rj * F + s) * NxF + cj * F + k : (rj * F + k) * NxF + cj * F + s;
+            sum += MathF.Max(0f, Eta[i] - _zf[fi]) + MathF.Max(0f, Eta[j] - _zf[fj]);
+        }
+        return sum / F;
     }
 
     private void Volume(int t)
@@ -423,8 +444,7 @@ public sealed class SubWater : IWater
     {
         var lp = L!;
         long n = (long)Nx * Ny;
-        if (_prevNodeOf.Length != n) _prevNodeOf = new int[n];
-        Array.Copy(_nodeOf, _prevNodeOf, n);
+        if (_prevNodeOf.Length != n) { _prevNodeOf = new int[n]; Array.Fill(_prevNodeOf, -1); }
         Array.Fill(_nodeOf, -1); Array.Clear(_vis); Array.Clear(_nodeTile);
         _nodes.Clear(); _nodeFaceH = 0;
         long ops = 0;
@@ -576,6 +596,8 @@ public sealed class SubWater : IWater
             double qt = nd.AbsMoved * _unitM3 / (2.0 * worldDt);
             if (HeadLoss(nd, qt) > lp.perdida_rotura_m) { St.Broken++; foreach (int c in nd.Cells) _cool[c] = (byte)lp.pasos_enfriamiento; }
         }
+        // membership of this step, for counting transitions at the next detection
+        Array.Copy(_nodeOf, _prevNodeOf, _nodeOf.Length);
         Array.Fill(_nodeOf, -1);
         var touched = new SortedSet<int>(); foreach (var nd in _nodes) foreach (int c in nd.Cells) touched.Add(TileOf(c));
         foreach (int t in touched) RefreshTile(t, false);

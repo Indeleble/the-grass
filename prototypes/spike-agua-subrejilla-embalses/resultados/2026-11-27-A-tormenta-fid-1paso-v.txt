@@ -1,0 +1,26 @@
+# A-tormenta-fid-1paso-v tormenta-fid --methods sg8v,sg4v --name A-tormenta-fid-1paso-v
+# 2026-11-27 19:59 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+TORMENTA-FID 1 km rain=20 mm over 1 step(s) runoff=1 hours=3 snapshot_step=60 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference from cache resultados\cache\ref-tormenta-int-42-1-1-3.json)
+REF int on 2 m: volume_end_m3=2246 substeps_last=120 cell_substeps_last=21,686,272 active_tiles=705 imbalance_units=0
+REF face x=248: peak=1.611 at_min=25
+REF face x=496: peak=2.763 at_min=23
+REF face x=752: peak=2.968 at_min=38
+REF face x=992: peak=3.600 at_min=2
+CAND sg8v: balance=0 hash=0x48438ADC87A5CC28 volume_end_m3=3219 F=4 cell=8m substeps_last=29 hmax_last=0.591 cell_substeps_last=475,136 open_cell_substeps_last=475,136 strip_substeps_last=3,801,088 active_tiles=64 imbalance_units=0
+  face x=248: peak=1.593 err=-1.1% at_min=24
+  face x=496: peak=2.682 err=-2.9% at_min=22
+  face x=752: peak=2.876 err=-3.1% at_min=38
+  face x=992: peak=3.583 err=-0.5% at_min=2
+  extent >0.05 m: IoU_snap=0.945 (cand 13083 / ref 12443) IoU_end=0.851 (cand 1259 / ref 1090)
+  extent >0.01 m: IoU_snap=0.823 (cand 24394 / ref 22799) IoU_end=0.570 (cand 4839 / ref 2830)
+  -> max|peak_err|=3.1% IoU_snap(visible)=0.945: MEETS
+CAND sg4v: balance=0 hash=0xCF94FE2193E744B1 volume_end_m3=2239 F=2 cell=4m substeps_last=54 hmax_last=0.535 cell_substeps_last=3,359,232 open_cell_substeps_last=3,359,232 strip_substeps_last=13,436,928 active_tiles=243 imbalance_units=0
+  face x=248: peak=1.647 err=2.2% at_min=24
+  face x=496: peak=2.844 err=2.9% at_min=22
+  face x=752: peak=3.032 err=2.2% at_min=37
+  face x=992: peak=3.634 err=0.9% at_min=2
+  extent >0.05 m: IoU_snap=0.986 (cand 12302 / ref 12443) IoU_end=0.985 (cand 1093 / ref 1090)
+  extent >0.01 m: IoU_snap=0.898 (cand 23056 / ref 22799) IoU_end=0.980 (cand 2881 / ref 2830)
+  -> max|peak_err|=2.9% IoU_snap(visible)=0.986: MEETS

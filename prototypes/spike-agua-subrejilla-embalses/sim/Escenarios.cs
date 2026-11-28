@@ -59,6 +59,11 @@ public static class Escenarios
             case "lag2": return Sub("lag2", 1, true);  // B on 2 m
             case "lag4": return Sub("lag4", 2, true);  // C (A 4 m + B)
             case "lag8": return Sub("lag8", 4, true);  // C (A 8 m + B)
+            // variant added after the first storm measurement: friction/path depth along the strip (Volp-like)
+            case "sg8v": { var s = Sub("sg8v", 4, false); s.FrictionDepth = true; return s; }
+            case "sg4v": { var s = Sub("sg4v", 2, false); s.FrictionDepth = true; return s; }
+            case "lag8v": { var s = Sub("lag8v", 4, true); s.FrictionDepth = true; return s; }
+            case "lag4v": { var s = Sub("lag4v", 2, true); s.FrictionDepth = true; return s; }
             default: throw new ArgumentException(spec);
         }
     }
@@ -67,11 +72,12 @@ public static class Escenarios
 
     // ------------------------------------------------------------------ algorithmic cost and its GPU ESTIMATE
     /// <summary>Work of one step: substeps, cells·substep the kernel visits (tiles × T², minus node-interior cells), strips per face.</summary>
-    public readonly record struct Work(int Substeps, long Cells, long Open, int F, float Hmax, string Extra)
+    public readonly record struct Work(int Substeps, long Cells, long Open, int F, float Hmax, string Extra, bool Fric = false)
     {
         /// <summary>Equivalent 2 m cells·substep of G: a coarse cell does 2F strip faces + 1 volume + 1 table look-up against 2 + 1 of a
-        /// 2 m cell, so k = (2F + 3)/3 (1 for F = 1). Fixed before measuring.</summary>
-        public double Equivalent => F == 0 ? Cells : F == 1 ? Open : Open * (2.0 * F + 3.0) / 3.0;
+        /// 2 m cell, so k = (2F + 3)/3 (1 for F = 1). Fixed before measuring. The path-depth variant adds F fine reads per strip:
+        /// k = (2F + 2F² + 3)/3.</summary>
+        public double Equivalent => F == 0 ? Cells : F == 1 ? Open : Open * (2.0 * F + (Fric ? 2.0 * F * F : 0) + 3.0) / 3.0;
     }
 
     public static Work WorkOf(IWater m) => m switch
@@ -79,7 +85,7 @@ public static class Escenarios
         IntWater w => new Work(w.SubstepsLastStep, w.CellSubstepsLastStep, w.CellSubstepsLastStep, 0, w.DepthOfUnits(w.MaxUnits()), ""),
         Upscaled u => new Work(u.Inner.SubstepsLastStep, u.Inner.CellSubstepsLastStep, u.Inner.CellSubstepsLastStep, 0, 0, "(8 m aggregated: 1 coarse cell = 1 unit of work)"),
         SubWater s => new Work(s.SubstepsLastStep, s.CellSubstepsLastStep, s.OpenCellSubstepsLastStep, s.F, s.HmaxLastStep,
-            s.St.Nodes > 0 || s.Name.StartsWith("lag") ? $"nodes={s.St.Nodes} node_cells={s.St.NodeCells} transitions={s.St.Transitions} broken={s.St.Broken} hmax_all={F(s.St.HmaxIfAllCells, "0.00")} node_ops={s.St.NodeOpsLastStep}" : ""),
+            s.St.Nodes > 0 || s.Name.StartsWith("lag") ? $"nodes={s.St.Nodes} node_cells={s.St.NodeCells} transitions={s.St.Transitions} broken={s.St.Broken} hmax_all={F(s.St.HmaxIfAllCells, "0.00")} node_ops={s.St.NodeOpsLastStep}" : "", s.FrictionDepth),
         _ => default
     };
 
