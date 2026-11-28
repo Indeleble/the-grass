@@ -289,3 +289,7 @@ Sesión auxiliar de la principal en modo admin, decisión 7 del usuario sobre `p
 - Catálogo (regla 6): tipo nuevo `edificio_sin_explotacion` (estado, informativo, un aviso por edificio): un edificio de trabajadores sin zona de explotación o con la explotación agotada, con genéricos en ocio. Estado, nunca predicción. La gravedad informativa es (P): el usuario no la fijó.
 - Dependencias: `produccion/zonas` pasa a emisor del catálogo.
 - pruebas.md: CA-108 (colocado antes de CA-107 por proximidad temática; sin renumerar).
+
+## Cambio aprobado por el usuario (2026-11-28): segunda ronda del modelo de trabajo
+Sesión auxiliar de la principal en modo admin, Q4 de la segunda ronda. El estado sigue siendo aprobado.
+- Catálogo (regla 6): `edificio_sin_explotacion` con dos motivos (sin zona de explotación, zona agotada), informativo, sin pausa, agrupado por día; se quita la marca (P) de la gravedad.

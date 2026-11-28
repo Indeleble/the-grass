@@ -162,7 +162,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
        |---|---|
        | Dormir | En su hogar (vivienda o campamento) |
        | Servicio | En la fuente de la necesidad que atiende (la comida de la jornada, en el edificio de trabajadores: regla 12); sin nada que atender, en su hogar, como en `libre` (decisión del usuario, 2026-11-27: es tiempo libre y no se pierde trabajo) |
-       | Trabajo | En su puesto (`colonos/trabajo`); sin puesto, en su hogar. Un genérico en **ocio** (sin zona de explotación o con la explotación agotada: `produccion/zonas`, regla 8) conserva el puesto pero no tiene nada que hacer: está en su hogar, como sin puesto (decisión del usuario, 2026-11-27) |
+       | Trabajo | En su puesto (`colonos/trabajo`); sin puesto, en su hogar. Un genérico en **ocio** (sin zona de explotación o con la explotación agotada: `produccion/zonas`, regla 8) conserva el puesto y no cambia de puesto, pero no tiene nada que hacer: lo gestiona `colonos/ocio` (en el MVP, pasea; sin ocio especificado, en su hogar, como sin puesto) (decisión del usuario, 2026-11-27 y 2026-11-28) |
        | Libre | En su hogar, salvo para servirse (punto 4) |
        | Descanso agotado fuera de `dormir` | En su hogar, durmiendo (regla 18) |
 
@@ -488,7 +488,7 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 **Para los modders:** el horario, los umbrales y las necesidades son datos. Un mod que añada una necesidad con nivel declara su fuente (recurso o actividad); el comportamiento lo pone este sistema.
 
 ## Requisitos visuales y sonoros
-- **A mediodía, los trabajadores se ven entrar en su edificio de trabajadores y salir de él** (comedor de la jornada, regla 12); un genérico en ocio se ve en su casa a media mañana.
+- **A mediodía, los trabajadores se ven entrar en su edificio de trabajadores y salir de él** (comedor de la jornada, regla 12); el viaje al comedor va en la franja de comida (`mediodia`) y no cuenta como horas del puesto (decisión del usuario, 2026-11-28, Q10); un genérico en ocio lo gestiona `colonos/ocio` (en el MVP, pasea).
 - **El día se ve en los colonos** (principio transversal): salen de casa a la mañana, beben en la orilla, comen donde está la comida, vuelven al anochecer y duermen en su vivienda. Al raso se ve a los colonos tumbados junto al campamento (no hay interior de casa en el MVP).
 - **La pila de leña es el calendario del invierno**: baja con el frío, con colonos que se detienen a su lado y un resplandor pequeño mientras queman. En la velada, el fuego de la noche (regla 15) se ve como un resplandor en la casa o en el campamento. La ceniza se ve como un montón gris junto a ella.
 - **Carencia:** icono con texto sobre el colono («sed», «hambre», «agotamiento», «frío»), a cualquier distancia y de noche; nunca solo por color ni por forma. Es el estado crítico del aviso `colono_en_carencia`: la señal es del mundo, no del panel (principio transversal).

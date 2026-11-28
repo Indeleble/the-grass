@@ -25,6 +25,10 @@ Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado
 - **Requisito 4a a `colonos/trabajo`** (publicar zona urbana y sitio de cada colono con puesto) y requisito visual (a mediodía, los trabajadores entran y salen de su edificio).
 - **Pruebas:** nuevos CA-82 (comida de la jornada), CA-83 (ocio) y CA-84 (captura).
 
+## Cambio aprobado por el usuario (2026-11-28): segunda ronda del modelo de trabajo
+Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene.
+- **Regla 28.5 (tabla) y requisito visual:** el colono en ocio lo gestiona `colonos/ocio` (en el MVP pasea; Q5, Q6); el viaje al comedor va en la franja de comida y no cuenta como horas del puesto (Q10). Sin cambios en reglas ni pruebas.
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)
