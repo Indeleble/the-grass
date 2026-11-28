@@ -353,7 +353,21 @@ No se usó el perfilador de Godot: una cadena de pasadas cortas, cambiando una c
 | (P4) El canal de cara de 0,5 y 1 m lleva el caudal con error ≤ 5 % e IoU ≥ 0,9 frente a la 0,5 m | **Confirmada** (el IoU no discrimina) | Error en régimen ≤ 1,3 %; retraso de 0–3 min en la recta y de hasta 9 min en la diagonal de 1 m |
 
 ## Conclusión
-(pendiente)
+Sin decidir: son opciones medidas para el ADR del método del agua, el de tormenta y la futura especificación de obras hidráulicas. Todas parten de G (`fused`, α = 0,7): pico 4,07 ms y tormenta del 100 % en 1 h 145 ms por paso.
+
+| Opción | Qué gana (G con el render, 4 km) | A qué renuncia | Fidelidad S2 (gemela, R = 3) | Coste de implementación |
+|---|---|---|---|---|
+| **A. G tal cual (α = 0,7)** | — | — | Cumple todo, también la tormenta en un solo paso | Ninguno |
+| **B. α = 0,85** (un dato) | Pico −9 % (3,69 ms); tormentas −13 % a −18 % | Fidelidad en la tormenta concentrada en un solo paso (pico 11,0 % frente a 4,9 %) | Hidrograma y tormentas de 1 y 3 h sí; un solo paso no | Ninguno (cambio de `data/`) |
+| **B'. α = 0,8** (un dato) | Pico −6 % (3,84 ms); tormenta: no medida en G (≈ −10 % por subpasos) | Tormenta en un solo paso: en marcha | Hidrograma y tormentas de 1 y 3 h sí | Ninguno |
+| **C. CFL local por caras, m = 2, α = 0,7** | Tormentas −40 % a −47 % (100 %: 77 ms; p95 190 → 102) | Pico +19 % (4,86 ms); láminas finas y rápidas: la tormenta en un solo paso (20,9 %) y la bajada del hidrograma retienen agua (+51 %); equivalencia G–gemela peor en la bajada (IoU 0,87) | Tormentas repartidas sí; un solo paso y bajada no | Alto: 3 núcleos nuevos, listas, intercalado, 1 + 2m despachos por subpaso grueso |
+| **D. Conmutar A ↔ C según el paso** (no medida) | Lo mejor de los dos en coste: C solo cuando los subpasos globales superan un umbral (tormentas), A en el pico | Las renuncias de C durante la tormenta; un umbral más que fijar (dato) | Como C en tormenta y como A fuera | Alto; determinista si el umbral se evalúa con el resumen del paso k − R |
+| E. Trozo de 8×8 | Solo con la escorrentía del 5 % (−24 %) | Nada en fidelidad; +1 % en la tormenta del 100 % y −4 % en la del 25 % | Cumple | Bajo (parámetro) |
+| F. Fricción totalmente implícita | Con R = 3, nada frente a subir α | — | — | Bajo (fórmula cerrada) |
+
+**Acequias**: el **canal de cara** (ancho y cota de la zanja por cara, sin bajar la celda) lleva una acequia de 0,5–1 m en una celda de 2 m con error ≤ 1,3 %. La alternativa simple, tallar la zanja en la celda, es un canal de 2 m: llega un 40–80 % más tarde y baja el terreno de 2 m de ancho. En diagonal falta corregir el largo de la zanja en las celdas de esquina (sin medir). El coste es un caudal más por cara de canal.
+
+**Sigue abierto**: ninguna opción lleva el pico a ≤ 3 ms. La tormenta del 100 % sigue lejos de 1x con todas (C: 0,52x; G: 0,28x). Los tirones de ~450 ms son del sistema y quedan sin atribuir del todo.
 
 ## Preguntas abiertas
 - [PREGUNTA] falta el TR de los obstáculos del agua (edificios) para `/create-architecture` (heredada del quinto spike).
