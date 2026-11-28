@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\P-pico-p8-cfl2fi09-1.txt flow=pico fps=60 kernel=cfl2fi alfa=0.9
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 kernel=cfl2fi alfa=0.90 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.76 p99=17.08 max=17.53 n=600 -> fps median=60.0 frames=600 real_s=10.0
+GC during measure: gen0=4 gen1=4 gen2=4 heap_mb=51 mode=Interactive server=False
+FRAME sum_ms=9998 frames_over_20ms=0 longest=
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.42 p95=1.67 p99=1.69 max=1.73 n=600
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=4.57 p95=4.70 p99=4.73 max=4.76 n=601
+PAINT GPU ms per frame: median=0.19 p95=0.19 p99=0.19 max=0.20 n=601
+RECORD CPU ms per step: median=0.40 p95=0.44 p99=0.49 max=0.65 n=600 | substeps median=78 max=90
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl2fi tile=16 act_every=8 last_coarse=82 last_thr_units=20613 max_fine_list=61064 fine_overflows=0
+SPEED achieved: steps/s=60.0 -> 10.00x | by GPU budget (4 ms/frame): median=8.75x worst=8.41x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=2.01,7.51 | frame ms on request/arrival frames: median=16.66 p95=16.67 p99=16.67 max=16.67 n=4
+RESULT steps=840 hash=0x78020194777829BB imbalance_units=0 received=840
+GPU-STATE samples=34 temp_median=47 temp_max=49 clock_median=1950 clock_min=360
+MACHINE 2026-11-28 19:51:36 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 6424:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll riesgo --methods sg8s,rl8,rl8e,rl4,rl8g --threads 4 --name riesgo-rl (before)
+MACHINE 2026-11-28 19:51:55 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 6424:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll riesgo --methods sg8s,rl8,rl8e,rl4,rl8g --threads 4 --name riesgo-rl (after)

@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\P-pico-p7-c2t8-2.txt flow=pico fps=60 kernel=cfl2 tile=8 act-every=8
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 kernel=cfl2 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=62500
+FRAME ms: median=16.66 p95=16.70 p99=429.10 max=479.77 n=600 -> fps median=60.0 frames=600 real_s=14.1
+GC during measure: gen0=10 gen1=10 gen2=10 heap_mb=51 mode=Interactive server=False
+FRAME sum_ms=14072 frames_over_20ms=11 longest=#263:480,#258:450,#222:443,#23:443,#108:443,#146:439,#99:429,#61:429
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.20 p95=1.57 p99=1.80 max=1.81 n=600
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=4.87 p95=5.33 p99=6.51 max=6.59 n=601
+PAINT GPU ms per frame: median=0.19 p95=0.19 p99=0.19 max=0.20 n=601
+RECORD CPU ms per step: median=0.45 p95=0.51 p99=0.60 max=0.96 n=600 | substeps median=92 max=100
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl2 tile=8 act_every=8 last_coarse=94 last_thr_units=16014 max_fine_list=75217 fine_overflows=0
+SPEED achieved: steps/s=42.6 -> 7.11x | by GPU budget (4 ms/frame): median=8.21x worst=6.07x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=2.29,2.14 | frame ms on request/arrival frames: median=16.65 p95=16.66 p99=16.66 max=16.66 n=4
+RESULT steps=840 hash=0x242734C72036C59A imbalance_units=0 received=840
+GPU-STATE samples=37 temp_median=45 temp_max=52 clock_median=2175 clock_min=210
+MACHINE 2026-11-28 10:47:33 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:48:01 spike-agua-6_active=no other_dotnet_godot=0  (after)

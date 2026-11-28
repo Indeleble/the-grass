@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\P-pico-p7b-cfl4-3.txt flow=pico fps=60 kernel=cfl4
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 kernel=cfl4 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.72 p99=16.95 max=439.30 n=600 -> fps median=60.0 frames=600 real_s=10.4
+GC during measure: gen0=4 gen1=4 gen2=4 heap_mb=51 mode=Interactive server=False
+FRAME sum_ms=10396 frames_over_20ms=1 longest=#66:439
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.16 p95=1.27 p99=1.38 max=1.39 n=600
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=6.91 p95=7.57 p99=7.62 max=7.81 n=601
+PAINT GPU ms per frame: median=0.19 p95=0.19 p99=0.20 max=0.21 n=601
+RECORD CPU ms per step: median=0.42 p95=0.68 p99=0.84 max=0.98 n=600 | substeps median=44 max=48
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl4 tile=16 act_every=8 last_coarse=44 last_thr_units=2088 max_fine_list=211661 fine_overflows=0
+SPEED achieved: steps/s=57.7 -> 9.62x | by GPU budget (4 ms/frame): median=5.79x worst=5.12x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=2.32,7.47 | frame ms on request/arrival frames: median=16.66 p95=16.67 p99=16.67 max=16.67 n=4
+RESULT steps=840 hash=0xE4AF11392B5C2724 imbalance_units=0 received=840
+GPU-STATE samples=36 temp_median=53 temp_max=60 clock_median=2475 clock_min=210
+MACHINE 2026-11-28 11:02:21 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 11:02:45 spike-agua-6_active=no other_dotnet_godot=0  (after)

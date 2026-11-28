@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\T-100-1h-p7-t8-2.txt flow=estiaje fps=60 warm=30 storm-h=1 frac=1 kernel=fused tile=8 act-every=8
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=30 steps=600 spf=1 kernel=fused fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# STORM 20 mm over 1 h = 60 steps, 800 units per cell, runoff=1 cells=4.000.000 measured_steps=120
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=62500
+FRAME ms: median=151.30 p95=197.22 p99=261.34 max=333.29 n=120 -> fps median=6.6 frames=120 real_s=18.2
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=436 mode=Interactive server=False
+FRAME sum_ms=18214 frames_over_20ms=118 longest=#12:333,#16:261,#24:227,#35:221,#115:212,#56:203,#51:197,#59:195
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.16 p95=1.17 p99=1.30 max=1.30 n=120
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=146.76 p95=191.98 p99=195.08 max=200.80 n=121
+PAINT GPU ms per frame: median=0.16 p95=0.18 p99=0.18 max=0.19 n=121
+RECORD CPU ms per step: median=0.69 p95=0.99 p99=1.36 max=1.43 n=120 | substeps median=264 max=298
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=fused tile=8 act_every=8 last_coarse=266 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=6.6 -> 1.10x | by GPU budget (4 ms/frame): median=0.27x worst=0.20x
+RESULT steps=150 hash=0xCAEF13F28EAB399D imbalance_units=0 received=150
+GPU-STATE samples=28 temp_median=66 temp_max=68 clock_median=2460 clock_min=210
+MACHINE 2026-11-28 10:54:48 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:55:13 spike-agua-6_active=no other_dotnet_godot=0  (after)

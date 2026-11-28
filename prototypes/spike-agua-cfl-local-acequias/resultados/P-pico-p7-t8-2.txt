@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\P-pico-p7-t8-2.txt flow=pico fps=60 kernel=fused tile=8 act-every=8
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 kernel=fused fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=62500
+FRAME ms: median=16.66 p95=16.71 p99=17.48 max=471.76 n=600 -> fps median=60.0 frames=600 real_s=12.5
+GC during measure: gen0=8 gen1=8 gen2=8 heap_mb=73 mode=Interactive server=False
+FRAME sum_ms=12472 frames_over_20ms=6 longest=#92:472,#2:450,#86:447,#40:444,#130:434,#78:428
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.74 p95=2.47 p99=3.58 max=3.64 n=600
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=4.09 p95=4.55 p99=5.92 max=6.19 n=601
+PAINT GPU ms per frame: median=0.19 p95=0.22 p99=0.33 max=0.35 n=601
+RECORD CPU ms per step: median=0.20 p95=0.23 p99=0.31 max=0.43 n=600 | substeps median=166 max=184
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=fused tile=8 act_every=8 last_coarse=176 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=48.1 -> 8.02x | by GPU budget (4 ms/frame): median=9.78x worst=6.46x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=2.07,1.95 | frame ms on request/arrival frames: median=16.66 p95=16.68 p99=16.68 max=16.68 n=4
+RESULT steps=840 hash=0x4AA3C75C6F6748C3 imbalance_units=0 received=840
+GPU-STATE samples=38 temp_median=44 temp_max=46 clock_median=1560 clock_min=210
+MACHINE 2026-11-28 10:46:41 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:47:08 spike-agua-6_active=no other_dotnet_godot=0  (after)

@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\T-100-1h-p7-cfl2-1.txt flow=estiaje fps=60 warm=30 storm-h=1 frac=1 kernel=cfl2
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=30 steps=600 spf=1 kernel=cfl2 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# STORM 20 mm over 1 h = 60 steps, 800 units per cell, runoff=1 cells=4.000.000 measured_steps=120
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=107.40 p95=939.41 p99=1093.74 max=1096.22 n=120 -> fps median=9.3 frames=120 real_s=38.4
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=450 mode=Interactive server=False
+FRAME sum_ms=38444 frames_over_20ms=117 longest=#58:1096,#35:1094,#53:1085,#70:967,#71:964,#119:963,#96:939,#118:932
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.16 p95=1.21 p99=1.31 max=1.54 n=120
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=99.79 p95=930.16 p99=1091.78 max=1094.28 n=121
+PAINT GPU ms per frame: median=0.15 p95=0.16 p99=0.17 max=0.18 n=121
+RECORD CPU ms per step: median=0.89 p95=7.36 p99=7.80 max=11.52 n=120 | substeps median=168 max=1500
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl2 tile=16 act_every=8 last_coarse=354 last_thr_units=251087 max_fine_list=369841 fine_overflows=52
+SPEED achieved: steps/s=3.1 -> 0.52x | by GPU budget (4 ms/frame): median=0.40x worst=0.04x
+RESULT steps=150 hash=0x43A2153AA6CB1C81 imbalance_units=1344018835913 received=150
+GPU-STATE samples=53 temp_median=65 temp_max=67 clock_median=2475 clock_min=210
+MACHINE 2026-11-28 10:51:25 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:52:11 spike-agua-6_active=no other_dotnet_godot=0  (after)

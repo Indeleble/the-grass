@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\P-pico-p10-sw200-2.txt flow=pico fps=60 kernel=cfl2 cfl-from=200
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 kernel=cfl2 alfa=0.70 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.82 p99=442.10 max=461.97 n=600 -> fps median=60.0 frames=600 real_s=18.5
+GC during measure: gen0=4 gen1=4 gen2=4 heap_mb=51 mode=Interactive server=False
+FRAME sum_ms=18468 frames_over_20ms=22 longest=#299:462,#335:451,#291:446,#411:446,#449:445,#189:444,#27:442,#227:441
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.38 p95=2.03 p99=2.69 max=2.73 n=600
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=4.57 p95=6.90 p99=8.87 max=9.03 n=601
+PAINT GPU ms per frame: median=0.19 p95=0.19 p99=0.20 max=0.20 n=601
+RECORD CPU ms per step: median=0.54 p95=0.58 p99=0.64 max=1.02 n=600 | substeps median=166 max=180
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl2 tile=16 act_every=8 last_coarse=164 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=32.5 -> 5.41x | by GPU budget (4 ms/frame): median=8.75x worst=4.43x
+FULL SHEET async read (15 MB) x2: latency_frames=1,1 callback_copy_ms=2.05,7.45 | frame ms on request/arrival frames: median=16.66 p95=461.97 p99=461.97 max=461.97 n=4
+RESULT steps=840 hash=0xAF7FE9579E4F922E imbalance_units=0 received=840
+GPU-STATE samples=35 temp_median=46 temp_max=51 clock_median=2025 clock_min=345
+MACHINE 2026-11-28 20:31:39 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 23568:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll colonia --coste --threads 4 --name colonia (before)
+MACHINE 2026-11-28 20:32:09 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 23568:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll colonia --coste --threads 4 --name colonia (after)

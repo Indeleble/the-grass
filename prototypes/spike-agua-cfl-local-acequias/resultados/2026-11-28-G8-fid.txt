@@ -1,0 +1,26 @@
+# G8-fid fid --methods cfl1-fi@0.8,cfl2-fi-i-k0@0.8,cfl2-fi-i-k0@0.7 --config sim/agua.params.json --valle sim/valle/valle.params.json --name G8-fid
+# 2026-11-28 20:01 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+FID 1 km valley ref=0.5 m cand=2 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference from cache resultados\cache\ref-fid-42-0.5-0.1-60.json)
+REF ms_per_step median=1160 wet_plateau=16750 wet_end=9259 cells_processed=605,696 substeps_total=161006 closure=-2.5e-2
+REF face x=248: base=0.181 peak=3.024 t50_min=56
+REF face x=496: base=0.175 peak=3.020 t50_min=76
+REF face x=752: base=0.164 peak=3.008 t50_min=101
+CAND cfl1-fi@0.8: ms_per_step median=37.06 max=54.71 imbalance_units=0 substeps_global=104 coarse=104 m=1 thr_m=- cell_substeps_last=5,351,424 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=728 negatives=0 [] max_vel=1.54 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.928 (cand 18043 / ref 16750 cells) | after recession IoU=0.430 (cand 3977 / ref 9259 cells; volume cand 4288 / ref 6978 m3) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND cfl2-fi-i-k0@0.8: ms_per_step median=77.16 max=126.44 imbalance_units=0 substeps_global=126 coarse=64 m=2 thr_m=0.224 cell_substeps_last=3,864,576 fine_face_evals_last=707,630 fine_faces_max=5,654 cap_hits_last=66,845 negatives=0 [] max_vel=3.22 active_tiles=235 imbalance_units=0
+  face x=248: peak_err=21.2% t50_min=67
+  face x=496: peak_err=13.9% t50_min=88
+  face x=752: peak_err=8.2% t50_min=119
+  extent plateau IoU=0.756 (cand 19994 / ref 16750 cells) | after recession IoU=0.683 (cand 12052 / ref 9259 cells; volume cand 9933 / ref 6978 m3) | max|peak_err|=21.2% -> FAILS the fidelity criteria
+CAND cfl2-fi-i-k0@0.7: ms_per_step median=64.86 max=93.40 imbalance_units=0 substeps_global=130 coarse=66 m=2 thr_m=0.174 cell_substeps_last=3,623,936 fine_face_evals_last=814,978 fine_faces_max=6,313 cap_hits_last=87,236 negatives=0 [] max_vel=1.66 active_tiles=214 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.928 (cand 18040 / ref 16750 cells) | after recession IoU=0.689 (cand 7648 / ref 9259 cells; volume cand 6683 / ref 6978 m3) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+MACHINE 2026-11-28 20:01:47 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 6424:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll riesgo --methods sg8s,rl8,rl8e,rl4,rl8g --threads 4 --name riesgo-rl (before)
+MACHINE 2026-11-28 20:02:42 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 6424:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll riesgo --methods sg8s,rl8,rl8e,rl4,rl8g --threads 4 --name riesgo-rl (after)

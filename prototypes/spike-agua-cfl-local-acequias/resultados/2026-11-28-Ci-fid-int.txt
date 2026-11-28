@@ -1,0 +1,26 @@
+# Ci-fid-int fid --ref int --methods intlag,cfl2-i,cfl4-i --config sim/agua.params.json --valle sim/valle/valle.params.json --name Ci-fid-int
+# 2026-11-28 10:11 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+FID 1 km valley ref=0.5 m cand=2 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference = int on the 2 m grid)
+REF ms_per_step median=75 wet_plateau=18040 wet_end=3971 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+REF face x=248: base=0.167 peak=3.025 t50_min=57
+REF face x=496: base=0.136 peak=3.022 t50_min=77
+REF face x=752: base=0.105 peak=3.013 t50_min=104
+CAND intlag: ms_per_step median=57.41 max=84.33 imbalance_units=0 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.0% t50_min=77
+  face x=752: peak_err=-0.0% t50_min=104
+  extent plateau IoU=1.000 (cand 18039 / ref 18040 cells) | after recession IoU=0.998 (cand 3975 / ref 3971 cells; volume cand 4274 / ref 4274 m3) | max|peak_err|=0.0% -> MEETS the fidelity criteria
+CAND cfl2-i: ms_per_step median=66.09 max=155.57 imbalance_units=0 substeps_global=126 coarse=64 m=2 thr_m=0.161 cell_substeps_last=3,489,792 fine_face_evals_last=807,324 fine_faces_max=6,455 cap_hits_last=17,495 negatives=0 [] max_vel=1.66 active_tiles=213 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=-0.0% t50_min=77
+  face x=752: peak_err=-0.0% t50_min=104
+  extent plateau IoU=1.000 (cand 18039 / ref 18040 cells) | after recession IoU=0.512 (cand 7193 / ref 3971 cells; volume cand 6265 / ref 4274 m3) | max|peak_err|=0.0% -> MEETS the fidelity criteria
+CAND cfl4-i: ms_per_step median=206.00 max=300.55 imbalance_units=0 substeps_global=118 coarse=30 m=4 thr_m=0.000 cell_substeps_last=1,543,680 fine_face_evals_last=7,491,240 fine_faces_max=62,427 cap_hits_last=360 negatives=0 [] max_vel=4.82 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.2% t50_min=57
+  face x=496: peak_err=0.0% t50_min=77
+  face x=752: peak_err=0.0% t50_min=103
+  extent plateau IoU=1.000 (cand 18036 / ref 18040 cells) | after recession IoU=0.997 (cand 3977 / ref 3971 cells; volume cand 4278 / ref 4274 m3) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+MACHINE 2026-11-28 10:11:21 spike-agua-6_active=no other_dotnet_godot=1 26380:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll fid --ref int --methods cfl2-i-k0,intlag --config sim/agua.params.json --valle sim/valle/v (before)
+MACHINE 2026-11-28 10:13:27 spike-agua-6_active=no other_dotnet_godot=1 21056:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll fid --ref int --methods cfl2-i-k0,cfl2-k0,cfl2-i-k0 --config sim/agua.params.json --valle  (after)

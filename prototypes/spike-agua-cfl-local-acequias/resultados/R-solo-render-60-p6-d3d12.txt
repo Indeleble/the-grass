@@ -1,0 +1,7 @@
+# godot=4.7.2-stable (official) driver=d3d12 video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render sim=off fps=60 warm=240 steps=600 out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\R-solo-render-60-p6-d3d12.txt
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=pico q=3.026 lag=3 warm=240 steps=600 spf=1 kernel=fused alfa=0.70 fps_cap=60 sim=False rd=main terrain_gen_s=0.1
+FRAME ms: median=16.66 p95=16.68 p99=459.24 max=463.18 n=600 -> fps median=60.0 frames=600 real_s=18.0
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=192 mode=Interactive server=False
+FRAME sum_ms=17997 frames_over_20ms=19 longest=#360:463,#441:461,#123:461,#12:461,#205:461,#242:459,#287:459,#552:459
+VIEWPORT GPU ms (render of terrain + water sheet): median=4.35 p95=7.22 p99=7.44 max=7.51 n=600
+RESULT sim=off (render only)

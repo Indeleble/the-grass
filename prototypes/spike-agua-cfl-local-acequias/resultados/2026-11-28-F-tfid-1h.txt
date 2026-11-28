@@ -1,0 +1,102 @@
+# F-tfid-1h tormenta-fid --ref int --horas 1 --methods cfl1-r1@0.7,cfl1-fi-r1@0.7,cfl1-r1@0.9,cfl1-fi-r1@0.9,cfl1-r1@1.0,cfl1-fi-r1@1.0,cfl1-r1@1.2,cfl1-fi-r1@1.2,cfl1-r1@1.5,cfl1-fi-r1@1.5 --config sim/agua.params.json --valle sim/valle/valle.params.json --name F-tfid-1h
+# 2026-11-28 10:35 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm over 1 h (reference over 1 h; 0 = one step) runoff=1 run_steps=240 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = int on a 2 m grid, rain over 1 h)
+REF ms_per_step median=177 volume_end_m3=2155 substeps_last=129 cell_substeps_last=23,294,208 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+REF face x=248: peak=1.265 at_min=66
+REF face x=496: peak=2.117 at_min=68
+REF face x=752: peak=2.573 at_min=80
+REF face x=992: peak=2.927 at_min=85
+CAND cfl1-r1@0.7: ms_per_step median=143.2 max=267.2 volume_end_m3=2155 substeps_global=120 coarse=120 m=1 thr_m=- cell_substeps_last=21,663,744 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=1,864 negatives=0 [] max_vel=1.86 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=1.000 (cand 16429 / ref 16426)
+  face x=248: peak=1.265 err=-0.0% at_min=66
+  face x=496: peak=2.117 err=-0.0% at_min=68
+  face x=752: peak=2.573 err=0.0% at_min=80
+  face x=992: peak=2.926 err=-0.0% at_min=85
+  extent >0.05 m: IoU_1h=0.996 (cand 8856 / ref 8853) IoU_end=0.978 (cand 1093 / ref 1091)
+  extent >0.01 m: IoU_1h=0.999 (cand 18228 / ref 18229) IoU_end=0.995 (cand 2819 / ref 2814)
+  -> max|peak_err|=0.0% IoU_1h(visible)=0.996: MEETS
+CAND cfl1-fi-r1@0.7: ms_per_step median=156.3 max=261.6 volume_end_m3=2156 substeps_global=118 coarse=118 m=1 thr_m=- cell_substeps_last=21,302,784 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=120 negatives=0 [] max_vel=1.44 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.999 (cand 16425 / ref 16426)
+  face x=248: peak=1.265 err=0.0% at_min=66
+  face x=496: peak=2.117 err=-0.0% at_min=68
+  face x=752: peak=2.573 err=0.0% at_min=80
+  face x=992: peak=2.926 err=-0.0% at_min=85
+  extent >0.05 m: IoU_1h=0.996 (cand 8859 / ref 8853) IoU_end=0.978 (cand 1093 / ref 1091)
+  extent >0.01 m: IoU_1h=0.999 (cand 18234 / ref 18229) IoU_end=0.995 (cand 2819 / ref 2814)
+  -> max|peak_err|=0.0% IoU_1h(visible)=0.996: MEETS
+CAND cfl1-r1@0.9: ms_per_step median=124.8 max=221.0 volume_end_m3=2225 substeps_global=88 coarse=88 m=1 thr_m=- cell_substeps_last=15,888,384 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=4,710 negatives=0 [] max_vel=2.58 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.999 (cand 16434 / ref 16426)
+  face x=248: peak=1.265 err=0.0% at_min=66
+  face x=496: peak=2.117 err=0.0% at_min=68
+  face x=752: peak=2.832 err=10.1% at_min=85
+  face x=992: peak=2.869 err=-2.0% at_min=80
+  extent >0.05 m: IoU_1h=0.951 (cand 9275 / ref 8853) IoU_end=0.970 (cand 1094 / ref 1091)
+  extent >0.01 m: IoU_1h=0.980 (cand 18579 / ref 18229) IoU_end=0.993 (cand 2822 / ref 2814)
+  -> max|peak_err|=10.1% IoU_1h(visible)=0.951: FAILS
+CAND cfl1-fi-r1@0.9: ms_per_step median=135.8 max=206.8 volume_end_m3=2190 substeps_global=96 coarse=96 m=1 thr_m=- cell_substeps_last=17,338,368 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=470 negatives=0 [] max_vel=2.81 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.999 (cand 16432 / ref 16426)
+  face x=248: peak=1.265 err=0.0% at_min=66
+  face x=496: peak=2.117 err=0.0% at_min=68
+  face x=752: peak=2.573 err=0.0% at_min=80
+  face x=992: peak=2.970 err=1.5% at_min=92
+  extent >0.05 m: IoU_1h=0.942 (cand 9363 / ref 8853) IoU_end=0.968 (cand 1099 / ref 1091)
+  extent >0.01 m: IoU_1h=0.971 (cand 18762 / ref 18229) IoU_end=0.994 (cand 2822 / ref 2814)
+  -> max|peak_err|=1.5% IoU_1h(visible)=0.942: MEETS
+CAND cfl1-r1@1.0: ms_per_step median=132.8 max=219.2 volume_end_m3=4084 substeps_global=100 coarse=100 m=1 thr_m=- cell_substeps_last=18,249,728 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=6,863 negatives=0 [] max_vel=2.35 active_tiles=712 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.958 (cand 16552 / ref 16426)
+  face x=248: peak=1.308 err=3.4% at_min=66
+  face x=496: peak=1.886 err=-10.9% at_min=81
+  face x=752: peak=2.171 err=-15.6% at_min=103
+  face x=992: peak=2.233 err=-23.7% at_min=85
+  extent >0.05 m: IoU_1h=0.695 (cand 12706 / ref 8853) IoU_end=0.289 (cand 3729 / ref 1091)
+  extent >0.01 m: IoU_1h=0.832 (cand 21886 / ref 18229) IoU_end=0.341 (cand 8236 / ref 2814)
+  -> max|peak_err|=23.7% IoU_1h(visible)=0.695: FAILS
+CAND cfl1-fi-r1@1.0: ms_per_step median=136.5 max=234.3 volume_end_m3=4500 substeps_global=100 coarse=100 m=1 thr_m=- cell_substeps_last=18,265,088 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=5,173 negatives=0 [] max_vel=2.57 active_tiles=713 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.900 (cand 17794 / ref 16426)
+  face x=248: peak=1.307 err=3.3% at_min=69
+  face x=496: peak=2.013 err=-4.9% at_min=68
+  face x=752: peak=2.187 err=-15.0% at_min=99
+  face x=992: peak=2.263 err=-22.7% at_min=93
+  extent >0.05 m: IoU_1h=0.658 (cand 13386 / ref 8853) IoU_end=0.257 (cand 4179 / ref 1091)
+  extent >0.01 m: IoU_1h=0.806 (cand 22591 / ref 18229) IoU_end=0.308 (cand 9114 / ref 2814)
+  -> max|peak_err|=22.7% IoU_1h(visible)=0.658: FAILS
+CAND cfl1-r1@1.2: ms_per_step median=114.6 max=185.7 volume_end_m3=7180 substeps_global=84 coarse=84 m=1 thr_m=- cell_substeps_last=15,525,888 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=98,719 negatives=0 [] max_vel=2.18 active_tiles=722 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.882 (cand 18318 / ref 16426)
+  face x=248: peak=1.046 err=-17.3% at_min=73
+  face x=496: peak=1.511 err=-28.6% at_min=80
+  face x=752: peak=1.688 err=-34.4% at_min=103
+  face x=992: peak=1.975 err=-32.5% at_min=97
+  extent >0.05 m: IoU_1h=0.557 (cand 15790 / ref 8853) IoU_end=0.128 (cand 8345 / ref 1091)
+  extent >0.01 m: IoU_1h=0.736 (cand 24703 / ref 18229) IoU_end=0.193 (cand 14543 / ref 2814)
+  -> max|peak_err|=34.4% IoU_1h(visible)=0.557: FAILS
+CAND cfl1-fi-r1@1.2: ms_per_step median=121.0 max=199.5 volume_end_m3=7150 substeps_global=80 coarse=80 m=1 thr_m=- cell_substeps_last=14,772,224 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=117,678 negatives=0 [] max_vel=2.37 active_tiles=721 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.885 (cand 18288 / ref 16426)
+  face x=248: peak=1.014 err=-19.8% at_min=75
+  face x=496: peak=1.555 err=-26.5% at_min=69
+  face x=752: peak=1.644 err=-36.1% at_min=94
+  face x=992: peak=1.884 err=-35.6% at_min=91
+  extent >0.05 m: IoU_1h=0.553 (cand 15899 / ref 8853) IoU_end=0.125 (cand 8592 / ref 1091)
+  extent >0.01 m: IoU_1h=0.735 (cand 24781 / ref 18229) IoU_end=0.196 (cand 14370 / ref 2814)
+  -> max|peak_err|=36.1% IoU_1h(visible)=0.553: FAILS
+CAND cfl1-r1@1.5: ms_per_step median=148.0 max=231.2 volume_end_m3=9598 substeps_global=66 coarse=66 m=1 thr_m=- cell_substeps_last=12,249,600 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=293,301 negatives=0 [] max_vel=1.67 active_tiles=725 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.795 (cand 18347 / ref 16426)
+  face x=248: peak=0.806 err=-36.2% at_min=64
+  face x=496: peak=1.129 err=-46.7% at_min=83
+  face x=752: peak=1.111 err=-56.8% at_min=147
+  face x=992: peak=1.465 err=-49.9% at_min=83
+  extent >0.05 m: IoU_1h=0.416 (cand 17496 / ref 8853) IoU_end=0.083 (cand 12391 / ref 1091)
+  extent >0.01 m: IoU_1h=0.646 (cand 26024 / ref 18229) IoU_end=0.151 (cand 18282 / ref 2814)
+  -> max|peak_err|=56.8% IoU_1h(visible)=0.416: FAILS
+CAND cfl1-fi-r1@1.5: ms_per_step median=130.6 max=198.3 volume_end_m3=10500 substeps_global=66 coarse=66 m=1 thr_m=- cell_substeps_last=12,302,336 fine_face_evals_last=0 fine_faces_max=0 cap_hits_last=320,306 negatives=0 [] max_vel=1.60 active_tiles=728 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.820 (cand 18400 / ref 16426)
+  face x=248: peak=0.731 err=-42.2% at_min=65
+  face x=496: peak=1.080 err=-49.0% at_min=71
+  face x=752: peak=1.009 err=-60.8% at_min=115
+  face x=992: peak=1.341 err=-54.2% at_min=70
+  extent >0.05 m: IoU_1h=0.398 (cand 17409 / ref 8853) IoU_end=0.075 (cand 13610 / ref 1091)
+  extent >0.01 m: IoU_1h=0.623 (cand 26081 / ref 18229) IoU_end=0.143 (cand 19334 / ref 2814)
+  -> max|peak_err|=60.8% IoU_1h(visible)=0.398: FAILS
+MACHINE 2026-11-28 10:35:55 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:42:13 spike-agua-6_active=no other_dotnet_godot=0  (after)

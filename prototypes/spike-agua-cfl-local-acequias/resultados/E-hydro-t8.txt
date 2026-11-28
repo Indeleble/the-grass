@@ -1,0 +1,7 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=gpu mode=equiv2 scenario=hydro kernel=fused tile=8 act-every=8 out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\E-hydro-t8.txt
+# kernel: fused (faces + volume in one dispatch, ping-pong, even substeps)
+# compute lists: one per activation window; dispatch: direct, groups = all tiles with early exit
+GPU-EQUIV2 scenario=hydro kernel=fused m=1 lag=3 tile=8 act_every=8 1 km steps=330 device='NVIDIA GeForce RTX 4070 Laptop GPU'
+GPU-EQUIV2 result: steps with a different coarse substep count CPU/GPU = 1; GPU imbalance_units=0 CPU imbalance_units=0; gpu_overflows=0 fine_overflows=0 max_fine_list=0; bitwise equal V = False; gpu_hash=0x6F22A4E00F653F2B cpu_hash=0xC4F3B7F0D914C161
+EQUIV2 mid run: volume_gpu=15617.492 volume_cpu=15617.488 rel_diff=2,4e-7 IoU(>5cm)=0.9996 max_abs_depth_diff_m=0.0121 cells_different=22.782/250.000
+EQUIV2 end: volume_gpu=4273.939 volume_cpu=4273.912 rel_diff=6,3e-6 IoU(>5cm)=0.9989 max_abs_depth_diff_m=0.0126 cells_different=10.003/250.000

@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\T-100-1h-p7-cfl4-2.txt flow=estiaje fps=60 warm=30 storm-h=1 frac=1 kernel=cfl4
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=30 steps=600 spf=1 kernel=cfl4 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# STORM 20 mm over 1 h = 60 steps, 800 units per cell, runoff=1 cells=4.000.000 measured_steps=120
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=89.52 p95=553.14 p99=729.68 max=835.83 n=120 -> fps median=11.2 frames=120 real_s=23.5
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=450 mode=Interactive server=False
+FRAME sum_ms=23467 frames_over_20ms=116 longest=#76:836,#118:730,#60:613,#59:613,#88:585,#112:556,#119:553,#114:536
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.16 p95=1.78 p99=2.36 max=2.37 n=120
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=80.70 p95=534.78 p99=610.91 max=650.62 n=121
+PAINT GPU ms per frame: median=0.15 p95=0.17 p99=0.17 max=0.20 n=121
+RECORD CPU ms per step: median=2.20 p95=9.34 p99=10.37 max=11.03 n=120 | substeps median=107 max=750
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl4 tile=16 act_every=8 last_coarse=750 last_thr_units=1133386 max_fine_list=7995999 fine_overflows=60
+SPEED achieved: steps/s=5.1 -> 0.85x | by GPU budget (4 ms/frame): median=0.50x worst=0.06x
+RESULT steps=150 hash=0x08964C36AE30623F imbalance_units=1695726329559 received=150
+GPU-STATE samples=34 temp_median=66 temp_max=67 clock_median=2460 clock_min=210
+MACHINE 2026-11-28 10:54:16 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:54:47 spike-agua-6_active=no other_dotnet_godot=0  (after)

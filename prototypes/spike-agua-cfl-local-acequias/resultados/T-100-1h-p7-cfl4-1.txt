@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-7\prototypes\spike-agua-cfl-local-acequias\resultados\T-100-1h-p7-cfl4-1.txt flow=estiaje fps=60 warm=30 storm-h=1 frac=1 kernel=cfl4
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=30 steps=600 spf=1 kernel=cfl4 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# STORM 20 mm over 1 h = 60 steps, 800 units per cell, runoff=1 cells=4.000.000 measured_steps=120
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=72.00 p95=497.24 p99=693.55 max=762.43 n=120 -> fps median=13.9 frames=120 real_s=21.8
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=450 mode=Interactive server=False
+FRAME sum_ms=21834 frames_over_20ms=116 longest=#88:762,#118:694,#100:613,#60:607,#64:542,#72:499,#108:497,#113:497
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.16 p95=1.26 p99=1.31 max=1.32 n=120
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=66.01 p95=493.71 p99=496.62 max=605.21 n=121
+PAINT GPU ms per frame: median=0.15 p95=0.16 p99=0.16 max=0.19 n=121
+RECORD CPU ms per step: median=0.80 p95=6.34 p99=7.92 max=8.26 n=120 | substeps median=87 max=750
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=cfl4 tile=16 act_every=8 last_coarse=750 last_thr_units=1133386 max_fine_list=7996000 fine_overflows=60
+SPEED achieved: steps/s=5.5 -> 0.92x | by GPU budget (4 ms/frame): median=0.61x worst=0.07x
+RESULT steps=150 hash=0xF9033BB4DC3D68AA imbalance_units=27541308453 received=150
+GPU-STATE samples=34 temp_median=64 temp_max=66 clock_median=2460 clock_min=255
+MACHINE 2026-11-28 10:52:11 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:52:41 spike-agua-6_active=no other_dotnet_godot=0  (after)
