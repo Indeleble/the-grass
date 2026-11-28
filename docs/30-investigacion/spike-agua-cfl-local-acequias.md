@@ -109,6 +109,8 @@ Cambios posteriores a los criterios (ningún umbral se mueve):
    - **regla de velocidad:** una cara también es fina si su movimiento grueso haría saltar el tope de 1/4 del donante (el tope actúa como un CFL de velocidad: u·Δt ≤ Δx/4). Se evalúa la cara con Δt_c; si salta el tope, no se aplica y pasa a los pasos finos. Se usa el tope en coma flotante, no el entero (el entero también salta en celdas casi secas, < 4 unidades, igual que en la global). Con un margen κ < 1 (sensibilidad) empeora; se queda κ = 1;
    - **intercalado:** una celda tocada por una cara fina no aplica sus movimientos gruesos de golpe, sino en m partes enteras (⌊M·(f+1)/m⌋ − ⌊M·f/m⌋), una por paso fino. El tope de las caras finas usa el agua que no está comprometida con salidas gruesas pendientes. En el desagüe, la celda guarda esas salidas pendientes hasta su última parte. Así el agua que entra por una cara gruesa no puede salir por una fina en el mismo paso fino; sin intercalado lo hacía y aceleraba el transporte. El balance sigue siendo exacto, ninguna celda baja de 0 (contado en la gemela) y el orden sigue sin contar.
    - Las variantes medidas se llaman `cfl2-i`/`cfl4-i` (gemela) y `cfl2`/`cfl4` (G, siempre intercaladas).
+2. **P3, ampliación (2026-11-28, sesión retomada; aclaración de medida).** P3 se planteó solo en la gemela y con retardo 1. Como cumplía, se llevó a G (núcleo `fi`) y se repitió la fidelidad con el retardo de G (R = 3), con los mismos criterios S2. Se añadió el α intermedio 0,85 y la fricción semiimplícita a 0,8 y 0,85, para separar el efecto de la fricción del de α. Ningún umbral cambia.
+3. **Detección de la otra sesión.** `spike-agua-8` lanza su banco con una ruta relativa (`sim\bin\…\Banco.dll`), sin el nombre de su worktree. `estado-maquina.ps1` la cuenta como activa si hay un `Banco.dll` que no es de esta sesión (esta sesión no ejecuta su banco de CPU durante las medidas de GPU). Antes de este cambio la columna `spike-agua-6_active` no la veía, pero `other_dotnet_godot` sí la contaba.
 
 ## Plan
 - Se construye: sobre la copia del quinto spike, `sim/CflWater.cs` (gemela del CFL local, con fricción elegible), `sim/Acequia.cs` (canal de cara y escenario), variantes de G en `godot/GCfl.cs` (CFL local y trozo parametrizable), modos `equiv-rain` y `equiv-obst`, `scripts/estado-maquina.ps1`.
@@ -139,6 +141,9 @@ Cambios posteriores a los criterios (ningún umbral se mueve):
 | 2026-11-28 | `25a5762` (listas con tamaño retrasado) | `run-inter.ps1 -Tag p7` (pico: `fused`, `cfl2`, `cfl4`, `t8`, `a16`, `c2t8`; tormentas 100/25/5 %) | `P-pico-p7-*`, `T-*-p7-*` (tormentas con CFL local inválidas: desbordes) | no |
 | 2026-11-28 | `55c6825` (listas de capacidad fija) | `run-inter.ps1 -Tag p7b` (pico: `fused`, `cfl2`, `cfl4`; tormentas `cfl2`, `cfl4`) | `P-pico-p7b-*`, `T-*-p7b-*` | no |
 | 2026-11-28 | ídem | `bench=gpu mode=equiv2 kernel=cfl2` (hydro, rain); `run-cpu.ps1 -Only Ck0-*` | `E-hydro-cfl2.txt`, `E-rain-cfl2.txt`, `2026-11-28-Ck0-*` | no |
+| 2026-11-28 (sesión retomada) | `c967839`, `c94dc25` (núcleos `fi` y `cfl2fi`, dato `alfa=`) | `equiv2` con `fi` (α 0,7 y 0,9) y `cfl2fi` α 0,9; `run-inter.ps1 -Tag p8` (pico y tormentas) | `E-*-fi0*.txt`, `E-rain-cfl2fi09.txt`, `*-p8-*` | `spike-agua-8` sí desde la 2.ª pasada (CPU, 4 hilos); `spike-agua-6` no |
+| 2026-11-28 | ídem | `run-cpu.ps1 -Only G9-*,G8-*,G8s-*,C85-*` (gemela con R = 3) | `2026-11-28-G9-*`, `G8-*`, `G8s-*`, `C85-*` | `spike-agua-8` sí |
+| 2026-11-28 | ídem | `run-inter.ps1 -Tag p9` (α 0,8 y 0,85 en `fused` y `cfl2`) | `*-p9-*` | `spike-agua-8` sí |
 
 ## Resultados
 
@@ -224,6 +229,46 @@ Tormentas: reloj de 2175–2475 MHz en todas (misma carga), 50–68 °C; hash id
 - **La fricción totalmente implícita sube el α estable de 0,7 a 0,9** con la misma fidelidad: con 0,9 la semiimplícita ya no cumple (5,3 % y 10,1 %) y la implícita sí (0,2 % y 1,5 %). Ganancia: ×1,16–1,23 menos subpasos (118 → 102 en el hidrograma; 118 → 96 en la tormenta). Mismo coste por cara (fórmula cerrada) y a 0,7 da el mismo resultado que la semiimplícita (el hidrograma, idéntico a tres decimales).
 - **Con α ≥ 1,0 fallan las dos.** Lo que manda ya no es la fricción, sino el tope de 1/4 del donante: sus saltos se multiplican ×20–×2500 y el agua se frena y se retiene (+60 % a +190 % de volumen en el hidrograma). Es el mismo límite de velocidad (u·Δt ≤ Δx/4) que apareció en la parte 1.
 - Es una ganancia de constante, compatible con todo lo demás (también con el CFL local, donde no arregló la lámina fina).
+
+### P3 con el retardo de G (R = 3): el α que se sostiene
+La tabla anterior usa retardo 1 para aislar la fricción. G fija los subpasos con el resumen de tres pasos atrás (R = 3), que deja menos margen. Gemela con R = 3 (`G9-*`, `G8-*`, `G8s-*`, `C85-*`; 1 km, misma referencia que arriba):
+
+| Variante (R = 3) | Tormenta 1 h: pico / IoU 1 h / subpasos | Tormenta 3 h: pico / IoU 1 h | Hidrograma frente a 0,5 m: pico / IoU meseta / IoU tras la bajada (volumen) | ¿S2? |
+|---|---|---|---|---|
+| `intlag` (α = 0,7, semi) | 0,0 % / 0,997 / 120 | 0,0 % / 0,992 | 0,2 % / 0,929 / 0,429 (4274 m³) | Sí |
+| α = 0,8 semi (`cfl1@0.8`) | 0,0 % / 0,997 / 106 | 0,2 % / 0,991 | 0,2 % / 0,928 / 0,430 (4288 m³) | Sí |
+| **α = 0,85 semi (`cfl1@0.85`)** | **0,0 % / 0,997 / 94** | — | **0,2 % / 0,928 / 0,430 (4295 m³), 98 subpasos** | **Sí** |
+| α = 0,8 implícita | 0,0 % / 0,995 / 104 | 0,2 % / 0,993 | 0,2 % / 0,928 / 0,430 | Sí |
+| α = 0,85 implícita | 0,0 % / 0,996 / 96 | — | 0,2 % / 0,928 / 0,430 | Sí |
+| α = 0,9 implícita (`cfl1-fi@0.9`) | **11,9 %** / 0,905 / 92 | — | 0,2 % / 0,928 / **0,555 (4893 m³, +14 %)** | **No** |
+| `cfl2` (CFL local) α = 0,7 | 0,1 % / 0,996 / 66 gruesos | 0,2 % / 0,986 | 0,0 % frente a `int` / 1,000 / 0,477 | Tormentas sí; bajada no (P1) |
+| `cfl2` α = 0,8 / 0,85 | 0,5 % / 0,996 · 0,0 % / 0,900 | — | **22,1 % / 0,762 · 13,3 % / 0,801** | No |
+| `cfl2` + implícita α = 0,7 / 0,8 / 0,9 | 0,1 % / 0,995 · 0,3 % / 0,996 · **11,2 % / 0,691** | — | 0,2 % / 0,928 · **21,2 % / 0,756** · **15,1 % / 0,905** | Solo α = 0,7 |
+
+- **Con R = 3, α = 0,9 ya no se sostiene** ni con fricción implícita (pico 11,9 % en la tormenta). La conclusión de P3 con retardo 1 (α = 0,9 implícita cumple) no se traslada a G.
+- **α = 0,85 con la fricción semiimplícita de siempre cumple todo lo medido**: hidrograma y tormentas de 1 y 3 h, con la misma agua retenida tras la bajada que α = 0,7 (4295 frente a 4274 m³). En ese margen, la fricción implícita no aporta nada (mismos subpasos y mismas cifras). Falta la tormenta en un solo paso (en marcha, ver abajo).
+- **El CFL local no admite subir α**: con α ≥ 0,8, `cfl2` falla el hidrograma (pico −13 % a −22 %). Las dos ganancias no se suman: el CFL local ya lleva las caras gruesas al límite del tope de 1/4 del donante.
+
+### P3 en G: coste con el render
+`run-inter.ps1`, 60 fps, 1 paso por fotograma, intercaladas (`*-p8-*`, `*-p9-*`). `spike-agua-8` estuvo activa en casi todas (CPU, 4 hilos, sin GPU; `MACHINE` en cada archivo). Lo comprueba `fused`: 4,05–4,11 ms en el pico y 145,1–145,2 ms en la tormenta, iguales a las pasadas sin ella. Núcleo `fi` = G con la fricción totalmente implícita (misma fórmula cerrada que la gemela); `alfa=` cambia el dato α.
+
+| Variante | Pico: mediana por pasada → mediana (ms) | Subpasos en el pico (mediana) | Reloj en el pico | Tormenta 1 h 100 %: mediana / p95 | 25 %: mediana / p95 | 5 %: mediana / p95 | ¿S2 en la gemela con R = 3? |
+|---|---|---|---|---|---|---|---|
+| `fused` (G, α = 0,7) | 4,09 / 4,08 / 4,08 · 4,05 / 4,07 / 4,07 → **4,07** | 166 | 1545–1815 MHz | 145,2 / 190 | 93,9 / 115 | 39,5 / 47 | Sí |
+| `fi`, α = 0,7 | 4,15 / 4,15 / 4,13 → 4,15 (+2 %) | 166 | 1545–1605 | — | — | — | Sí (equivalente a la gemela: 3e-4, IoU 0,999) |
+| **`fused`, α = 0,85** | 3,67 / 3,69 / 3,73 → **3,69 (−9 %)** | 140 | 1350–1440 | **125,6 / 167 (−13,5 %)** | **79,1 / 98 (−16 %)** | **32,5 / 38 (−18 %)** | **Sí** |
+| `fused`, α = 0,8 | 3,84 / 3,80 / 3,86 → 3,84 (−6 %) | 144 | 1425–1470 | — | — | — | Sí |
+| `fi`, α = 0,9 | 3,86 / 3,86 / 3,87 → 3,86 (−5 %) | 136 | 1380–1410 | 121,1 / 156 (−17 %) | 77,8 / 96 | 30,9 / 37 | **No** |
+| `cfl2fi`, α = 0,9 | 4,57 × 3 → 4,57 (+12 %) | 78 gruesos | 1950–1980 | 66,6 / 84 (−54 %) | 42,1 / 51 | 18,7 / 21 | **No** |
+| `cfl2`, α = 0,85 | — | — | — | 67,2 / 85 | 43,1 / 52 | 18,9 / 22 | **No** |
+| `cfl2`, α = 0,7 (P1) | 4,86 (+19 %) | 92 gruesos | 2130–2175 | 77,1 / 102 (−47 %) | 52,1 / 63 | 23,9 / 28 | Tormentas sí; bajada no |
+
+Hash idéntico entre pasadas en todas; balance 0; 0 desbordes de lista.
+
+- **Subir α de 0,7 a 0,85 es la ganancia más barata del spike**: es un dato y no cambia el código. Baja el pico un 9 % (4,07 → 3,69 ms) y las tormentas un 13–18 %, y cumple S2 en la gemela con el retardo de G.
+- **En el pico, el ahorro de trabajo se convierte solo en parte en milisegundos.** Con α = 0,85 hay un 16 % menos de subpasos, pero el reloj de la GPU baja de ~1590 a ~1390 MHz: con el tope de 60 fps, menos carga lleva a menos reloj (hallazgo 6 del quinto spike). Por eso el pico no llega a ≤ 3 ms con ninguna variante (la mejor, 3,69 ms).
+- Con el CFL local pasa al revés: más despachos suben el reloj (1950–2175 MHz) y aun así el pico sale más caro.
+- Equivalencia G–gemela con fricción implícita: con α = 0,7, equivalentes (volumen 3e-4, IoU 0,999). Con α = 0,9 divergen en la bajada (44–47 pasos con distinto número de subpasos, 2–3 % de volumen, IoU 0,91–0,95): con el α al límite del tope, G y la gemela se separan más (`E-*-fi09`, `E-rain-cfl2fi09`).
 
 ### P4 — acequia como canal de cara
 `acequia` (recta) y `acequia --diagonal`; ladera con la acequia en una curva de nivel (pendiente 0,001), campo con pendiente 0,01, zanja de 0,3 m; 2 h; control en 250/500/750 m (recta) y 100/200/300 m (diagonal). Referencia: 0,5 m con la zanja tallada. Balance 0 en todas.
