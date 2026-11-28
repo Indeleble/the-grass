@@ -136,6 +136,9 @@ Cambios posteriores a los criterios (ningún umbral se mueve):
 | 2026-11-28 | ídem | `bench=gpu mode=equiv2` (hydro `fused`, `cfl2`, tile 8; rain; obst) | `E-*.txt` | no |
 | 2026-11-28 | ídem | `acequia` y `acequia --diagonal` | `2026-11-28-A-recta.txt`, `2026-11-28-A-diagonal.txt` | no |
 | 2026-11-28 | ídem | `run-cpu.ps1 -Bin sim/bin/alt -Only T8-*,A16-*,F-*` | `2026-11-28-T8-*`, `A16-*`, `F-*` | no |
+| 2026-11-28 | `25a5762` (listas con tamaño retrasado) | `run-inter.ps1 -Tag p7` (pico: `fused`, `cfl2`, `cfl4`, `t8`, `a16`, `c2t8`; tormentas 100/25/5 %) | `P-pico-p7-*`, `T-*-p7-*` (tormentas con CFL local inválidas: desbordes) | no |
+| 2026-11-28 | `55c6825` (listas de capacidad fija) | `run-inter.ps1 -Tag p7b` (pico: `fused`, `cfl2`, `cfl4`; tormentas `cfl2`, `cfl4`) | `P-pico-p7b-*`, `T-*-p7b-*` | no |
+| 2026-11-28 | ídem | `bench=gpu mode=equiv2 kernel=cfl2` (hydro, rain); `run-cpu.ps1 -Only Ck0-*` | `E-hydro-cfl2.txt`, `E-rain-cfl2.txt`, `2026-11-28-Ck0-*` | no |
 
 ## Resultados
 
@@ -159,6 +162,26 @@ Con m = 2 el umbral en 1 km queda en 0,12–0,17 m (el h_max del valle de 1 km e
 - **Lo que no resuelve ninguna variante es la lámina fina y rápida.** En la tormenta en un solo paso (20 mm de golpe) y en la bajada del hidrograma, el agua de la llanura se queda: el volumen final es un 47–61 % mayor y la extensión, IoU 0,46–0,51. Las caras gruesas de esas láminas usan Δt_c, el doble del global, y el tope de 1/4 del donante (u·Δt ≤ Δx/4) las frena. La regla de velocidad (pasar a fino lo que salta el tope) lo arregla en la tormenta y lo empeora en la bajada; la fricción implícita no lo arregla.
 - Dato de contexto: frente a la 0,5 m, la 2D de 2 m **drena la llanura más deprisa que la 0,5 m** (tras la bajada, `intlag` deja 4274 m³ y la 0,5 m, 6978; IoU 0,429). El agua que retiene `cfl2-i` (6265 m³) queda más cerca de la 0,5 m en volumen (IoU 0,714). No es mérito del método: retiene por otra razón (el tope).
 - **Trabajo en 4 km, pico** (`Ci-pico`, gemela, 20 pasos): `intlag` 32,4 M celdas·subpaso (162 subpasos); `cfl2-i` 18,7 M gruesas + 5,5 M evaluaciones de caras finas (94 subpasos gruesos, umbral 0,40 m): **≈ ×1,5 menos trabajo**; `cfl4-i` 8,8 M + 17,2 M (44 gruesos, umbral 0,05 m): ≈ ×1,9. El tiempo de CPU sube (207 → 278 y 368 ms) porque las listas finas de la gemela no están optimizadas; el coste que cuenta es el de G (abajo).
+
+- **Tormenta de 3 h** (`Ck0-tfid-3h`, la lluvia más repartida): `cfl2-i-k0` 0,2 % / IoU 0,986; `cfl2-i` 0,1 % / 0,988; `intlag` 0,0 % / 0,992. Las dos cumplen S2, con 64–66 subpasos gruesos frente a 120 de `intlag` y un 47 % menos de celdas·subpaso.
+
+### P1 — CFL local en G: coste con el render
+`run-inter.ps1`, 60 fps, 1 paso por fotograma, pasadas intercaladas. Las primeras tormentas (`T-*-p7-cfl*`) **no valen**: las listas finas, dimensionadas con el máximo del paso k − R por un factor, desbordaron en los pasos de subida (52–61 desbordes, balance roto de 10⁷ a 10¹² unidades). Se arregló (commit `55c6825`) con listas de capacidad fija (celdas y 2·celdas: no pueden desbordar) y núcleos finos en bucle de paso de rejilla con un lanzamiento fijo de 1024 × 64 hilos. Las pasadas válidas son las `p7b` (y las de pico `p7`, que dan el mismo hash que las `p7b` y 0 desbordes). `spike-agua-6` no activa en ninguna.
+
+| Variante | Pico: mediana de cada pasada (ms) → mediana | Reloj GPU en el pico | Subpasos gruesos en el pico | Hash del pico (3 pasadas) | Tormenta 1 h, 100 %: mediana / p95 (ms) | 25 %: mediana / p95 | 5 %: mediana / p95 | Balance y desbordes |
+|---|---|---|---|---|---|---|---|---|
+| `fused` (G) | 4,08 / 4,09 / 4,08 → **4,08** | 1545–1635 MHz | 166 | `0xAF7FE9579E4F922E` | 145,1 / 190 | 94,0 / 115 | 39,5 / 47 | 0 / — |
+| `cfl2` | 4,86 / 4,87 / 4,86 → **4,86 (+19 %)** | 2130–2175 | 92 | `0x8BBAB9B8EACFC2CF` | **77,1 y 76,8 / 102 (−47 %)** | **52,1 / 63 (−45 %)** | **23,9 / 28 (−40 %)** | 0 / 0 |
+| `cfl4` | 6,98 / 6,89 / 6,91 → **6,91 (+69 %)** | 2475 | 44 | `0xE4AF11392B5C2724` | 76,0 y 76,1 / **209 (+10 %)** | 40,2 / 141 | 18,2 / 54 | 0 / 0 |
+| `cfl2` con trozo de 8×8 (`p7`) | 4,86 / 4,87 / 4,76 → 4,86 | 2175 | 92 | `0x242734C72036C59A` | — | — | — | 0 / 0 |
+
+Tormentas: reloj de 2175–2475 MHz en todas (misma carga), 50–68 °C; hash idéntico en las dos pasadas del 100 % de cada variante.
+
+- **En la tormenta, `cfl2` casi divide por dos el coste de G**: −40 % a −47 % en la mediana y −46 % en el p95 del 100 % (190 → 102 ms). Es la primera variante de los siete spikes que baja la tormenta de G a la mitad. Aun así, la tormenta del 100 % sigue por debajo de 1x (240 ÷ (77 × 6) = 0,52x; G daba 0,28x).
+- **En el pico, el CFL local es más caro** (+19 % con m = 2, +69 % con m = 4), y eso con la GPU a un reloj un 35–55 % más alto que con `fused` (más despachos → más carga → más reloj). A igual reloj la diferencia sería mayor. El ahorro de subpasos (166 → 92) no compensa los 1 + 2m despachos por subpaso grueso (92 × 5 = 460 frente a 166 de G) ni las listas: en el pico, el río ocupa poco y casi todo el coste es fijo por despacho.
+- **`cfl4` gana en la mediana de las tormentas de 25 % y 5 %, pero empeora el p95**: en los pasos de subida casi todas las caras pasan a finas (lista de 3,7–8 M) y el paso cuesta más que con G.
+- **El trozo de 8×8 tampoco ayuda a `cfl2`** en el pico (4,86 ms, igual).
+- Fidelidad (gemela de este núcleo, `cfl2-i-k0`): cumple S2 en las tormentas repartidas de 1 h y 3 h; **no cumple** en la tormenta en un solo paso (pico 20,9 %, IoU 0,722) y retiene agua en la llanura tras la bajada del hidrograma (IoU 0,477 frente a `int`, +51 % de volumen). Equivalencia G–gemela: ver P5.
 
 ### P2 — trozo de 8×8 y activación cada 16: fidelidad de la gemela
 `intlag` con `--tile 8 --act-every 8` y con `--act-every 16`, 1 km (la referencia `int` usa los mismos parámetros de trozo, que no cambian su física):
@@ -240,6 +263,7 @@ Con m = 2 el umbral en 1 km queda en 0,12–0,17 m (el h_max del valle de 1 km e
 | Obstáculo 10×10 en el cauce (+2,5 m), puesto en el paso 120 y quitado en el 240 (`fused`) | 1,1e-7 / −1,4e-7 | 0,9997 / 0,9985 | 10 185 | 0 | 0 / 0 |
 | Hidrograma, trozo de 8×8 (`fused tile=8`) | 2,4e-7 / 6,3e-6 | 0,9996 / 0,9989 | 10 003 | 1 | 0 / 0 |
 | Hidrograma, CFL local (`cfl2` frente a `cfl2-i-k0`) | 6,1e-7 / 6,9e-4 | 0,9995 / 0,868 | 18 362 | 25 | 0 / 0 (0 desbordes de lista) |
+| Lluvia 20 mm en 1 h, CFL local (`cfl2` frente a `cfl2-i-k0`) | −2,1e-6 / −1,6e-4 | 0,9956 / 0,9962 | 72 485 | 0 | 0 / 0 (0 desbordes) |
 
 - **Con lluvia y con obstáculos, G y su gemela son equivalentes** (como en el hidrograma de los spikes 3 y 4): diferencias de volumen ≤ 1,5e-7 e IoU ≥ 0,998. No es igual bit a bit (`pow` frente a `Cbrt`).
 - **Con el CFL local, la equivalencia se pierde en la bajada** (IoU 0,868 al final; a mitad, 0,9995): la diferencia de `pow` frente a `Cbrt` cambia qué caras son finas en el borde del umbral y el número de subpasos de 25 pasos, y la lámina fina de la llanura es sensible a eso (la misma zona que la gemela retiene frente a `int`). El volumen sigue casi igual (6,9e-4).
