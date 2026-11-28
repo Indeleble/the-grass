@@ -25,6 +25,20 @@ public static class GCfl
             .Replace("lx + 1 < 16", $"lx + 1 < {ts}").Replace("ly + 1 < 16", $"ly + 1 < {ts}").Replace("smy[li - 16]", $"smy[li - {ts}]");
     }
 
+    // Part 3 in G: the fused step with fully implicit friction (Tanaka and Yoshioka 2017), q + a|q|q = b in closed form. Same formula
+    // as CflWater.FullyImplicit (twin): b = q − g·h·dt·S, a = g·dt·n²/h^(7/3), q = sign(b)(√(1 + 4a|b|) − 1)/(2a), b if a|b| < 1e-6.
+    private const string SemiFriction = "precise float qn = (q - p.g * hf * p.dt * slope) / (1.0 + p.g * p.dt * p.n2 * abs(q) / (hf * hf * pow(hf, 1.0 / 3.0)));";
+    private const string ImplicitFriction = @"precise float fb = q - p.g * hf * p.dt * slope;
+    precise float fa = p.g * p.dt * p.n2 / (hf * hf * pow(hf, 1.0 / 3.0));
+    precise float fab = fa * abs(fb);
+    precise float qn = fab < 1e-6 ? fb : sign(fb) * (sqrt(1.0 + 4.0 * fab) - 1.0) / (2.0 * fa);";
+    public static string FusedStepImplicit(int ts)
+    {
+        string s = FusedStep(ts);
+        if (!s.Contains(SemiFriction)) throw new InvalidOperationException("friction line not found");
+        return s.Replace(SemiFriction, ImplicitFriction);
+    }
+
     public static string Rain(int ts) => @"#version 450
 layout(local_size_x = " + ts + ", local_size_y = " + ts + @", local_size_z = 1) in;
 layout(set = 0, binding = 0, std430) restrict buffer VB { int v[]; };

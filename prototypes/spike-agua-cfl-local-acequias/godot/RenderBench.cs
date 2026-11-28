@@ -40,7 +40,7 @@ public partial class RenderBench : Node3D
         var sw = Stopwatch.StartNew();
         _g = Grid.From(new Terrain(side, cell, seed, _c.valle, 16));
         var twin = new IntWater("twin", _g, _c.agua, 16, Array.Empty<int>()); twin.InitChannel(_q);
-        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} kernel={GpuWaterRender.Kernel} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
+        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} kernel={GpuWaterRender.Kernel} alfa={Registro.F(_c.agua.alfa_cfl, "0.00")} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
 
         if (_a.Str("rd", "main") == "local") { RunLocal(twin.V, lag); return; }
 

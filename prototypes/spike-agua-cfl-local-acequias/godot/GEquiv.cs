@@ -30,7 +30,8 @@ public static class GEquiv
         var g = Grid.From(new Terrain(f.lado_m, f.celda_cand_m, seed, c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m), 16));
         var gt = g.Clone();
         int steps = scen == "rain" ? Water2.StormSteps(1, dt) + (int)(3600 / dt) : (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta + f.horas_bajada + f.horas_final) * 3600 / dt);
-        var cpu = new CflWater("twin", gt, c.agua, 16, Array.Empty<int>(), m, lag) { Interleave = m > 1, Kappa = kappa }; // G's local CFL is always interleaved
+        // kernel fi = fused with fully implicit friction (alpha from alfa=, default the data value) = twin with FullyImplicit
+        var cpu = new CflWater("twin", gt, c.agua, 16, Array.Empty<int>(), m, lag, null, kernel == "fi") { Interleave = m > 1, Kappa = kappa }; // G's local CFL is always interleaved
         cpu.InitChannel(c.agua.QEstiaje);
         using var gpu = new GpuWaterRender(null, g, c.agua, (int[])cpu.V.Clone(), lag);
         double unit = c.agua.UnitM3, area = (double)g.Cell * g.Cell;
@@ -46,7 +47,7 @@ public static class GEquiv
             var cells = new List<int>(); for (int y = y0; y < y0 + 10; y++) for (int x = x0; x < x0 + 10; x++) cells.Add(y * g.Nx + x);
             oc = cells.ToArray(); oz0 = oc.Select(i => g.Z[i]).ToArray(); float top = oz0.Max() + 2.5f; oz = oc.Select(_ => top).ToArray();
         }
-        log($"GPU-EQUIV2 scenario={scen} kernel={kernel} m={m} lag={lag} tile={c.agua.tamano_trozo} act_every={c.agua.activacion_cada_subpasos} 1 km steps={steps} device='{gpu.Device}'");
+        log($"GPU-EQUIV2 scenario={scen} kernel={kernel} alfa={F(c.agua.alfa_cfl, "0.00")} m={m} lag={lag} tile={c.agua.tamano_trozo} act_every={c.agua.activacion_cada_subpasos} 1 km steps={steps} device='{gpu.Device}'");
         int nDiff = 0; var lines = new List<string>();
         void Compare(string when)
         {

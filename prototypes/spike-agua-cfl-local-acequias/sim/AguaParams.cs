@@ -184,6 +184,7 @@ public sealed class Cfg
         if (a.Flag("unit")) c.agua.unidad_agua_l = (float)a.Dbl("unit", c.agua.unidad_agua_l);
         if (a.Flag("tile")) c.agua.tamano_trozo = a.Int("tile", c.agua.tamano_trozo);
         if (a.Flag("act-every")) c.agua.activacion_cada_subpasos = a.Int("act-every", c.agua.activacion_cada_subpasos);
+        if (a.Flag("alfa")) c.agua.alfa_cfl = (float)a.Dbl("alfa", c.agua.alfa_cfl); // part 3 in G (fully implicit friction, alpha 0.9)
         if (a.Flag("kmax")) c.multires.max_subpasos_gruesos = a.Int("kmax", c.multires.max_subpasos_gruesos);
         if (a.Flag("lamina")) c.multires.profundidad_lamina_m = (float)a.Dbl("lamina", c.multires.profundidad_lamina_m);
         if (a.Flag("lmax")) c.lts.niveles_max = a.Int("lmax", c.lts.niveles_max);

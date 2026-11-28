@@ -61,7 +61,7 @@ void main() {
     /// <summary>Kernel variant for the next instances: fused (G of the fourth spike), noreset, empty (profile), tb2, tb4;
     /// spike-agua-cfl-local-acequias: cfl&lt;m&gt; (local CFL by faces, factor m). The tile (8 or 16) comes from tamano_trozo.</summary>
     public static string Kernel = "fused";
-    private readonly string _variant; private readonly int _tbK; private long _win;
+    private readonly string _variant; private readonly bool _fusedLike; private readonly int _tbK; private long _win;
 
     // spike-agua-cfl-local-acequias: the tile (= workgroup) is a parameter (8 or 16); local CFL factor m (1 = off)
     private readonly int TS;
@@ -106,7 +106,7 @@ void main() {
         // cfl<m> = local CFL, interleaved, depth rule only; cfl<m>v = plus the velocity rule (twin: cfl<m>-i-k0 / cfl<m>-i)
         _cflM = Kernel.StartsWith("cfl") ? int.Parse(Kernel[3..].TrimEnd('v')) : 1; _cflVel = Kernel.StartsWith("cfl") && Kernel.EndsWith("v");
         _buf = new Rid[_cflM > 1 ? 24 : 18];
-        if (TS != 16 && Kernel != "fused" && _cflM == 1) throw new ArgumentException("tile 8 only with fused or cfl kernels");
+        if (TS != 16 && Kernel is not ("fused" or "fi") && _cflM == 1) throw new ArgumentException("tile 8 only with fused or cfl kernels");
         TilesX = (Nx + TS - 1) / TS; TilesY = (Ny + TS - 1) / TS; _nt = TilesX * TilesY;
         _unit = p.UnitM3; _area = (double)Dx * Dx; _activeU = (int)Math.Ceiling(p.profundidad_activa_m * _area / _unit);
         var inlet = Water2.InletCells(g); InY0 = inlet.Min() / Nx; InY1 = inlet.Max() / Nx + 1;
@@ -114,7 +114,7 @@ void main() {
         _local = rd == null;
         _rd = rd ?? RenderingServer.CreateLocalRenderingDevice(); Device = _rd.GetDeviceName();
         // spike-agua-optimizacion-tormenta (P2): kernel variant (GVariants). fused = the fourth spike's G.
-        _variant = Kernel;
+        _variant = Kernel; _fusedLike = _variant is "fused" or "fi"; // fi = fused with fully implicit friction (part 3 in G)
         _tbK = _variant.StartsWith("tb") ? int.Parse(_variant[2..]) : 1;
         if (_tbK > 1 && (A % 2 != 0 || _tbK > TS)) throw new ArgumentException("TB needs K <= 16");
         string stepNoReset = GpuIntWaterFused.StepSrc.Replace("if (gl_WorkGroupID.x >= args[0]) return;", "if (gl_WorkGroupID.x >= args[p.pad1 == 0 ? 0 : 3]) return;");
@@ -128,8 +128,8 @@ void main() {
         {
             if (GCfl.FusedStep(16) != GpuIntWaterFused.StepSrc) throw new InvalidOperationException("FusedStep(16) must be the original text");
             _shR = Compile(GpuIntWaterFused.ResetSrc);
-            _shA = Compile(_variant == "fused" ? GpuIntWaterFused.ActivateSrc : GVariants.ActivateNoResetSrc);
-            _shS = Compile(_variant switch { "fused" => GCfl.FusedStep(TS), "noreset" => stepNoReset, "empty" => GVariants.StepEmptySrc, _ => GVariants.StepTbSrc(_tbK) });
+            _shA = Compile(_fusedLike ? GpuIntWaterFused.ActivateSrc : GVariants.ActivateNoResetSrc);
+            _shS = Compile(_variant switch { "fused" => GCfl.FusedStep(TS), "fi" => GCfl.FusedStepImplicit(TS), "noreset" => stepNoReset, "empty" => GVariants.StepEmptySrc, _ => GVariants.StepTbSrc(_tbK) });
         }
         _pR = _rd.ComputePipelineCreate(_shR); _pA = _rd.ComputePipelineCreate(_shA); _pS = _rd.ComputePipelineCreate(_shS);
         long n = (long)Nx * Ny;
@@ -343,7 +343,7 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
                     Dispatch(cl, _pFb, (k & 1) == 0 ? _sFb0 : _sFb1, fineGroups);
                 }
             }
-        else if (_variant == "fused")
+        else if (_fusedLike)
             for (int k = 0; k < n; k++)
             {
                 bool first = k % A == 0; Push(dt, k, first);
