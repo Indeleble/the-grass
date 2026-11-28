@@ -14,7 +14,9 @@ public static class Program
             case "valle": Ejemplo.Valle(a, log); break;
 #endif
             case "info": break; // only the machine header
-            default: log.Line("commands: info" + (HasValle ? " valle" : "")); break;
+            case "casos": ExpUniones.Casos(a, log); break;
+            case "barridos": ExpUniones.Barridos(a, log); break;
+            default: log.Line("commands: info casos barridos"); break;
         }
         return 0;
     }

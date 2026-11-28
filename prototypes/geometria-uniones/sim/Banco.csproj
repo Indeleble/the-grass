@@ -19,5 +19,6 @@
     <None Include="..\cargas\valle\valle.params.json" Link="valle.params.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\cargas\valle\valle.params.json')" />
     <None Include="valle\valle.params.json" Link="valle.params.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('valle\valle.params.json')" />
     <None Include="params.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('params.json')" />
+    <None Include="uniones.params.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
