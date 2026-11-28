@@ -11,6 +11,10 @@
 // Candidate B (level-pool nodes, LagosP): at the start of each world step, connected sets of quiet, flat, deep cells become one node with
 // one level; its internal faces are not computed and its cells leave the CFL count; the node's volume changes only through its boundary
 // faces; at the end of the step the node's volume is spread back to its cells by level (exact integers). Between steps the state is per cell.
+// spike-agua-refinado-local (2026-11-28, spike 8): LOCAL REFINEMENT (EnableRefinement). A coarse cell whose 2 m relief holds an interior
+// barrier (a wall, parapet or row that splits it) keeps its water on its F² fine cells (G's face), coupled to coarse neighbours through
+// integer interface strips; two-level time stepping (r fine substeps per coarse substep). Off by default: without refined cells the code
+// path is the plain subgrid (same hash as sg8).
 using Base.Valle;
 
 namespace Base;
@@ -149,7 +153,12 @@ public sealed class SubWater : IWater
         float h = Water2.NormalDepth(_gridP, P, q);
         int u = (int)Math.Round(h * (double)_aF / _unitM3);
         for (int fy = 0; fy < NyF; fy++) for (int fx = 0; fx < NxF; fx++)
-                if (_channel[fy * NxF + fx] == 1) { int c = (fy / F) * Nx + fx / F; V[c] += u; UnitsRain += u; }
+                if (_channel[fy * NxF + fx] == 1)
+                {
+                    int c = (fy / F) * Nx + fx / F;
+                    if (_rfOn && _ref[c] == 1) _vf[fy * NxF + fx] += u; else V[c] += u;
+                    UnitsRain += u;
+                }
         RefreshAll();
     }
 
@@ -164,7 +173,13 @@ public sealed class SubWater : IWater
             for (int cx = 0; cx < Nx; cx++)
             {
                 int c = cy * Nx + cx, add = 0;
-                for (int k = 0; k < M; k++) { float d = f(cx * F + k % F, cy * F + k / F); if (d > 0) add += (int)Math.Round(d * (double)_aF / _unitM3); }
+                bool refined = _rfOn && _ref[c] == 1;
+                for (int k = 0; k < M; k++)
+                {
+                    float d = f(cx * F + k % F, cy * F + k / F); if (d <= 0) continue;
+                    int u = (int)Math.Round(d * (double)_aF / _unitM3);
+                    if (refined) { _vf[FineIdx(c, k)] += u; sum += u; } else add += u;
+                }
                 if (add != 0) { V[c] += add; sum += add; }
             }
             rows[cy] = sum;
@@ -176,6 +191,7 @@ public sealed class SubWater : IWater
     private void RefreshAll()
     {
         Parallel.For(0, TilesY * TilesX, new ParallelOptions { MaxDegreeOfParallelism = Threads }, t => RefreshTile(t, true));
+        if (_rfOn) RefreshFineAll();
     }
 
     private void RefreshTile(int t, bool eta)
@@ -208,17 +224,28 @@ public sealed class SubWater : IWater
         float h = CflDepth();
         if (L != null) h = MathF.Max(h, _nodeFaceH);
         int n = P.Substeps(worldDt, Dx, h);
+        // local refinement: the refined cells (and the coarse cells on the interface) need the 2 m CFL; they take r fine substeps per
+        // coarse substep (two-level time stepping), or the whole map takes the finest count (variant GlobalSubsteps)
+        _r = 1; RfNc = n; RfNf = 0; RfHf = 0;
+        if (_rfOn && _refList.Length > 0)
+        {
+            RfHf = FineCflDepth();
+            RfNf = P.Substeps(worldDt, DxF, RfHf);
+            if (Rf!.Global) n = Math.Max(n, RfNf); else _r = Math.Max(1, (RfNf + n - 1) / n);
+        }
+        int every = _r <= F ? A : Math.Max(1, A * F / _r);
         float dt = worldDt / n;
-        long cs = 0, open = 0;
+        long cs = 0, open = 0; _fineCs = 0; _stripCs = 0;
         for (int k = 0; k < n; k++)
         {
-            if (k % A == 0) BuildProcessList();
+            if (k % every == 0) BuildProcessList();
             cs += (long)_pcount * T * T; open += _openCells;
             Substep(dt);
             AddInlet(InletUnits(q, dt));
         }
         if (L != null) EndNodes(worldDt);
         SubstepsLastStep = n; SubstepsTotal += n; CellSubstepsLastStep = cs; OpenCellSubstepsLastStep = open; HmaxLastStep = h;
+        FineCellSubstepsLastStep = _fineCs; StripSubstepsLastStep = _stripCs; RfR = _r;
     }
 
     public int InletUnits(float q, float dt)
@@ -243,6 +270,7 @@ public sealed class SubWater : IWater
         var opt = new ParallelOptions { MaxDegreeOfParallelism = Threads };
         if (Threads == 1) { for (int k = 0; k < _pcount; k++) Flux(_plist[k], dt); for (int k = 0; k < _pcount; k++) Volume(_plist[k]); }
         else { Parallel.For(0, _pcount, opt, k => Flux(_plist[k], dt)); Parallel.For(0, _pcount, opt, k => Volume(_plist[k])); }
+        if (_rfOn && _fwCount > 0) for (int j = 0; j < _r; j++) FineSubstep(dt / _r);
         if (L != null) NodeSubstep();
         for (int k = 0; k < _ctl.Length; k++) { long s = 0; int x = _ctl[k]; for (int y = 0; y < Ny; y++) s += Mx[(long)y * Nx + x]; _ctlUnits[k] += s; }
     }
@@ -254,7 +282,7 @@ public sealed class SubWater : IWater
         for (int ty = 0; ty < TilesY; ty++) for (int tx = 0; tx < TilesX; tx++)
             {
                 int t = ty * TilesX + tx;
-                if (_tileMaxU[t] > _activeU || _forced[t] == 1 || _nodeTile[t] == 1)
+                if (_tileMaxU[t] > _activeU || _forced[t] == 1 || _nodeTile[t] == 1 || (_rfOn && _tileMaxUf[t] > _activeUf))
                 {
                     _proc[t] = 1; if (tx > 0) _proc[t - 1] = 1; if (tx + 1 < TilesX) _proc[t + 1] = 1; if (ty > 0) _proc[t - TilesX] = 1; if (ty + 1 < TilesY) _proc[t + TilesX] = 1;
                 }
@@ -269,6 +297,7 @@ public sealed class SubWater : IWater
         // cells a GPU kernel would really work on: processed cells minus node-interior cells (early exit)
         long open = (long)n * T * T;
         if (L != null && _nodes.Count > 0) open -= CountInteriorInProcessed();
+        if (_rfOn) { BuildFineWork(); open -= _fwCount; }
         _openCells = open;
     }
 
@@ -287,6 +316,7 @@ public sealed class SubWater : IWater
             int r = y * Nx + x0, w = x1 - x0;
             Array.Clear(Rx, r, w); Array.Clear(Ry, r, w); Array.Clear(Mx, r, w); Array.Clear(My, r, w);
             Array.Clear(Qx, r * F, w * F); Array.Clear(Qy, r * F, w * F);
+            if (_rfOn) for (int x = x0; x < x1; x++) if (_ref[y * Nx + x] == 1) ZeroFineOwned(y * Nx + x);
         }
     }
 
@@ -299,9 +329,17 @@ public sealed class SubWater : IWater
             for (int x = x0; x < x1; x++)
             {
                 int i = y * Nx + x;
-                if (x + 1 < Nx && (x + 1 < x1 || eastOk)) Face(i, i + 1, Bx, Qx, ref Rx[i], ref Mx[i], dt, toUnits);
+                if (x + 1 < Nx && (x + 1 < x1 || eastOk))
+                {
+                    if (_rfOn && (_ref[i] | _ref[i + 1]) != 0) { ZeroStrips(Qx, i); Rx[i] = 0f; Mx[i] = 0; _budX[i] = _ref[i] == 0 ? V[i] / 4 : _ref[i + 1] == 0 ? V[i + 1] / 4 : 0; }
+                    else Face(i, i + 1, Bx, Qx, ref Rx[i], ref Mx[i], dt, toUnits);
+                }
                 else { ZeroStrips(Qx, i); Rx[i] = 0f; Mx[i] = 0; }
-                if (y + 1 < Ny && (y + 1 < y1 || southOk)) Face(i, i + Nx, By, Qy, ref Ry[i], ref My[i], dt, toUnits);
+                if (y + 1 < Ny && (y + 1 < y1 || southOk))
+                {
+                    if (_rfOn && (_ref[i] | _ref[i + Nx]) != 0) { ZeroStrips(Qy, i); Ry[i] = 0f; My[i] = 0; _budY[i] = _ref[i] == 0 ? V[i] / 4 : _ref[i + Nx] == 0 ? V[i + Nx] / 4 : 0; }
+                    else Face(i, i + Nx, By, Qy, ref Ry[i], ref My[i], dt, toUnits);
+                }
                 else { ZeroStrips(Qy, i); Ry[i] = 0f; My[i] = 0; }
             }
     }
@@ -613,6 +651,333 @@ public sealed class SubWater : IWater
         _nodes.Clear();
     }
 
+    // ------------------------------------------------------------------ local refinement (spike-agua-refinado-local, 2026-11-28)
+    /// <summary>Detection and time-stepping options of the local refinement (technical, fixed before measuring fidelity).</summary>
+    public sealed class RefineCfg
+    {
+        /// <summary>Refine a coarse cell whose interior barrier B (see BarrierOf) is at least this high (m).</summary>
+        public float Barrier = 0.2f;
+        /// <summary>Variant "e": also refine if two neighbouring fine cells inside the coarse cell differ by at least this (m).</summary>
+        public float Step = float.PositiveInfinity;
+        /// <summary>Framework check: refine every interior coarse cell.</summary>
+        public bool All;
+        /// <summary>Variant "g": no two-level stepping; the whole map takes the fine substep count.</summary>
+        public bool Global;
+    }
+    public RefineCfg? Rf;
+    private bool _rfOn;
+    private byte[] _ref = Array.Empty<byte>();
+    private int[] _vf = Array.Empty<int>();
+    private float[] _qxf = Array.Empty<float>(), _qyf = Array.Empty<float>(), _rxf = Array.Empty<float>(), _ryf = Array.Empty<float>();
+    private int[] _mxf = Array.Empty<int>(), _myf = Array.Empty<int>();
+    private int[] _budX = Array.Empty<int>(), _budY = Array.Empty<int>();
+    private int[] _refList = Array.Empty<int>(), _ifList = Array.Empty<int>();
+    private int[] _fineWork = Array.Empty<int>(), _fwMaxU = Array.Empty<int>(); private float[] _fwMaxH = Array.Empty<float>();
+    private int _fwCount, _fwStrips;
+    private int[] _tileMaxUf = Array.Empty<int>(); private float[] _tileMaxHf = Array.Empty<float>();
+    private int _activeUf, _r = 1;
+    private float _dI;
+    private bool _everRefined;
+    private long _fineCs, _stripCs;
+    public int RfR = 1, RfNc, RfNf; public float RfHf;
+    public long FineCellSubstepsLastStep, StripSubstepsLastStep;
+    public int RefinedCount => _refList.Length;
+    public int InterfaceCount => _ifList.Length;
+    public sealed record RefineEdit(int Detected, int ToRefined, int ToCoarse, long UnitsMoved, long FacesZeroed, long DetectOps);
+    public RefineEdit LastRefineEdit = new(0, 0, 0, 0, 0, 0);
+
+    public void EnableRefinement(RefineCfg cfg)
+    {
+        if (F == 1) throw new ArgumentException("refinement needs a coarse factor > 1");
+        Rf = cfg; _rfOn = true;
+        long n = (long)Nx * Ny, nf = (long)NxF * NyF;
+        _ref = new byte[n]; _vf = new int[nf];
+        _qxf = new float[nf]; _qyf = new float[nf]; _rxf = new float[nf]; _ryf = new float[nf]; _mxf = new int[nf]; _myf = new int[nf];
+        _budX = new int[n]; _budY = new int[n];
+        int nt = TilesX * TilesY; _tileMaxUf = new int[nt]; _tileMaxHf = new float[nt];
+        _activeUf = (int)Math.Ceiling(P.profundidad_activa_m * (double)_aF / _unitM3);
+        _dI = (Dx + DxF) * 0.5f;
+        var all = new int[n]; for (int i = 0; i < n; i++) all[i] = i;
+        Redetect(all);
+    }
+
+    /// <summary>
+    /// Interior barrier of coarse cell (cx, cy) on a fine bed raster: flood its F² fine cells from the lowest one (minimax path through
+    /// faces, inside the coarse cell) and return max(pass height − own bed). 0 if every fine cell can be reached from the lowest one without
+    /// climbing (one level represents it); the sill height of a wall, parapet or row that splits the cell otherwise. Also the largest step
+    /// between neighbouring fine cells (variant "e"). Ops: relaxation sweeps × F² × 4.
+    /// </summary>
+    public static float BarrierOf(float[] zf, int nxf, int cx, int cy, int f, out float maxStep, out int ops)
+    {
+        int m = f * f; Span<float> z = stackalloc float[m]; Span<float> p = stackalloc float[m];
+        int lo = 0;
+        for (int k = 0; k < m; k++) { z[k] = zf[(cy * f + k / f) * nxf + cx * f + k % f]; p[k] = float.PositiveInfinity; if (z[k] < z[lo]) lo = k; }
+        p[lo] = z[lo]; maxStep = 0; ops = 0;
+        for (int k = 0; k < m; k++)
+        {
+            if (k % f + 1 < f) maxStep = MathF.Max(maxStep, MathF.Abs(z[k] - z[k + 1]));
+            if (k + f < m) maxStep = MathF.Max(maxStep, MathF.Abs(z[k] - z[k + f]));
+        }
+        bool changed = true;
+        while (changed)
+        {
+            changed = false;
+            for (int k = 0; k < m; k++)
+            {
+                if (k == lo) continue;
+                float best = float.PositiveInfinity; int lx = k % f;
+                if (lx > 0) best = MathF.Min(best, p[k - 1]); if (lx + 1 < f) best = MathF.Min(best, p[k + 1]);
+                if (k >= f) best = MathF.Min(best, p[k - f]); if (k + f < m) best = MathF.Min(best, p[k + f]);
+                float cand = MathF.Max(z[k], best);
+                if (cand < p[k]) { p[k] = cand; changed = true; }
+            }
+            ops += m * 4;
+        }
+        float b = 0; for (int k = 0; k < m; k++) b = MathF.Max(b, p[k] - z[k]);
+        return b;
+    }
+
+    private bool WantRefined(int c, ref long ops)
+    {
+        int cx = c % Nx, cy = c / Nx;
+        if (cx == 0 || cx == Nx - 1) return false; // inlet and outlet columns stay coarse
+        if (Rf!.All) return true;
+        float b = BarrierOf(_zf, NxF, cx, cy, F, out float step, out int o); ops += o;
+        return b >= Rf.Barrier || step >= Rf.Step;
+    }
+
+    /// <summary>Re-detects the given coarse cells (any order; processed sorted) and switches the ones whose state changes. Exact in units.</summary>
+    private void Redetect(IEnumerable<int> cells)
+    {
+        var sorted = cells as int[] ?? cells.Distinct().OrderBy(x => x).ToArray();
+        long ops = 0, moved = 0, zeroed = 0; int toR = 0, toC = 0;
+        var tiles = new SortedSet<int>();
+        foreach (int c in sorted)
+        {
+            bool want = WantRefined(c, ref ops);
+            if (want == (_ref[c] == 1)) continue;
+            zeroed += ZeroBoundary(c);
+            if (want) { moved += V[c]; ToRefined(c); toR++; } else { ToCoarse(c); moved += V[c]; toC++; }
+            tiles.Add(TileOf(c));
+        }
+        if (toR + toC > 0 || _refList.Length == 0 && sorted.Length > 0) RebuildLists();
+        foreach (int t in tiles) { RefreshTile(t, false); RefreshFineTile(t); }
+        LastRefineEdit = new RefineEdit(sorted.Length, toR, toC, moved, zeroed, ops);
+    }
+
+    /// <summary>Spreads the coarse volume onto the fine cells by level (exact: floor per cell, remainder to the lowest by bed then index).</summary>
+    private void ToRefined(int c)
+    {
+        int u = V[c]; float eta = Eta[c];
+        var units = new int[M]; long sum = 0;
+        for (int k = 0; k < M; k++) { float d = eta - _zf[FineIdx(c, k)]; units[k] = d > 0 && u > 0 ? (int)(d / _uToD) : 0; sum += units[k]; }
+        long rem = u - sum;
+        var order = Enumerable.Range(0, M).OrderBy(k => _zf[FineIdx(c, k)]).ThenBy(k => k).ToArray();
+        for (int p = 0; rem > 0; p++) { units[order[p % M]]++; rem--; }
+        for (int p = M - 1; rem < 0; p = p == 0 ? M - 1 : p - 1) { int take = (int)Math.Min(-rem, units[order[p]]); units[order[p]] -= take; rem += take; }
+        for (int k = 0; k < M; k++) _vf[FineIdx(c, k)] = units[k];
+        V[c] = 0; Eta[c] = EtaOfUnits(c, 0); _ref[c] = 1; _everRefined = true;
+    }
+
+    private void ToCoarse(int c)
+    {
+        long s = 0; for (int k = 0; k < M; k++) { int f = FineIdx(c, k); s += _vf[f]; _vf[f] = 0; }
+        V[c] = (int)s; _ref[c] = 0; Eta[c] = EtaOfUnits(c, V[c]);
+    }
+
+    /// <summary>Zeroes every face on the boundary of coarse cell c (coarse strips and fine faces) and its interior fine faces.</summary>
+    private long ZeroBoundary(int c)
+    {
+        int cx = c % Nx, cy = c / Nx; long z = 0;
+        void Coarse(float[] q, float[] r, int[] m, int i) { for (int s = 0; s < F; s++) q[i * F + s] = 0f; r[i] = 0f; m[i] = 0; z += F; }
+        Coarse(Qx, Rx, Mx, c); Coarse(Qy, Ry, My, c);
+        if (cx > 0) Coarse(Qx, Rx, Mx, c - 1); if (cy > 0) Coarse(Qy, Ry, My, c - Nx);
+        z += ZeroFineOwned(c, all: true);
+        return z;
+    }
+
+    /// <summary>Fine faces a refined cell computes: east and south of each of its fine cells, plus the west / north boundary strips.</summary>
+    private long ZeroFineOwned(int c, bool all = false)
+    {
+        int cx = c % Nx, cy = c / Nx; long z = 0;
+        for (int k = 0; k < M; k++)
+        {
+            int f = FineIdx(c, k), lx = k % F, ly = k / F;
+            _qxf[f] = 0f; _rxf[f] = 0f; _mxf[f] = 0; _qyf[f] = 0f; _ryf[f] = 0f; _myf[f] = 0; z += 2;
+            if (lx == 0 && cx > 0 && (all || _ref[c - 1] == 0)) { _qxf[f - 1] = 0f; _rxf[f - 1] = 0f; _mxf[f - 1] = 0; z++; }
+            if (ly == 0 && cy > 0 && (all || _ref[c - Nx] == 0)) { _qyf[f - NxF] = 0f; _ryf[f - NxF] = 0f; _myf[f - NxF] = 0; z++; }
+        }
+        return z;
+    }
+
+    private void RebuildLists()
+    {
+        var rl = new List<int>(); var il = new List<int>();
+        for (int c = 0; c < _ref.Length; c++)
+        {
+            if (_ref[c] == 1) { rl.Add(c); continue; }
+            int x = c % Nx, y = c / Nx;
+            if ((x > 0 && _ref[c - 1] == 1) || (x + 1 < Nx && _ref[c + 1] == 1) || (y > 0 && _ref[c - Nx] == 1) || (y + 1 < Ny && _ref[c + Nx] == 1)) il.Add(c);
+        }
+        _refList = rl.ToArray(); _ifList = il.ToArray();
+        _fineWork = new int[_refList.Length]; _fwMaxU = new int[_refList.Length]; _fwMaxH = new float[_refList.Length];
+    }
+
+    private bool Proc(int c) => _proc[TileOf(c)] == 1;
+
+    private void BuildFineWork()
+    {
+        int n = 0, strips = 0;
+        foreach (int c in _refList)
+        {
+            if (!Proc(c)) continue;
+            _fineWork[n++] = c;
+            int x = c % Nx, y = c / Nx;
+            if (_ref[c - 1] == 0) strips += F; if (_ref[c + 1] == 0) strips += F;
+            if (y > 0 && _ref[c - Nx] == 0) strips += F; if (y + 1 < Ny && _ref[c + Nx] == 0) strips += F;
+        }
+        _fwCount = n; _fwStrips = strips;
+    }
+
+    private void RefreshFineAll() { var tiles = new SortedSet<int>(); foreach (int c in _refList) tiles.Add(TileOf(c)); foreach (int t in tiles) RefreshFineTile(t); }
+
+    private void RefreshFineTile(int t)
+    {
+        int tx = t % TilesX, ty = t / TilesX, x0 = tx * T, y0 = ty * T, x1 = Math.Min(x0 + T, Nx), y1 = Math.Min(y0 + T, Ny);
+        int mu = 0;
+        for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++)
+            {
+                int c = y * Nx + x; if (_ref[c] == 0) continue;
+                for (int k = 0; k < M; k++) mu = Math.Max(mu, _vf[FineIdx(c, k)]);
+            }
+        _tileMaxUf[t] = mu; _tileMaxHf[t] = mu * _uToD;
+    }
+
+    /// <summary>CFL depth of the fine level: deepest refined fine cell, and the deepest coarse cell on the interface (its strips run fine).</summary>
+    private float FineCflDepth()
+    {
+        float h = 0; foreach (var x in _tileMaxHf) h = MathF.Max(h, x);
+        foreach (int c in _ifList) h = MathF.Max(h, DepthOf(c));
+        return h;
+    }
+
+    private void FineSubstep(float dt)
+    {
+        var opt = new ParallelOptions { MaxDegreeOfParallelism = Threads };
+        float toU = (float)(DxF * dt / _unitM3);
+        if (Threads == 1) { for (int k = 0; k < _fwCount; k++) FineFlux(_fineWork[k], dt, toU); for (int k = 0; k < _fwCount; k++) FineVolume(k); foreach (int c in _ifList) IfaceVolume(c); }
+        else
+        {
+            Parallel.For(0, _fwCount, opt, k => FineFlux(_fineWork[k], dt, toU));
+            Parallel.For(0, _fwCount, opt, k => FineVolume(k));
+            Parallel.For(0, _ifList.Length, opt, k => IfaceVolume(_ifList[k]));
+        }
+        // tile maxima (max is order independent: deterministic)
+        for (int k = 0; k < _fwCount; k++) { int t = TileOf(_fineWork[k]); _tileMaxUf[t] = 0; _tileMaxHf[t] = 0; }
+        for (int k = 0; k < _fwCount; k++) { int t = TileOf(_fineWork[k]); if (_fwMaxU[k] > _tileMaxUf[t]) { _tileMaxUf[t] = _fwMaxU[k]; _tileMaxHf[t] = _fwMaxU[k] * _uToD; } }
+        foreach (int c in _ifList) { int t = TileOf(c); if (V[c] > _tileMaxU[t]) _tileMaxU[t] = V[c]; float d = DepthOf(c); if (d > _tileMaxH[t]) _tileMaxH[t] = d; }
+        for (int k = 0; k < _ctl.Length; k++)
+        {
+            int fc = _ctl[k] * F + F - 1; long s = 0;
+            for (int fy = 0; fy < NyF; fy++) s += _mxf[(long)fy * NxF + fc];
+            _ctlUnits[k] += s;
+        }
+        _fineCs += (long)_fwCount * M; _stripCs += _fwStrips;
+    }
+
+    private void FineFlux(int c, float dt, float toU)
+    {
+        int cx = c % Nx, cy = c / Nx;
+        float g = P.g, n2 = P.manning_n * P.manning_n, hmin = P.profundidad_min_flujo_m;
+        for (int ly = 0; ly < F; ly++)
+            for (int lx = 0; lx < F; lx++)
+            {
+                int fx = cx * F + lx, fy = cy * F + ly, f = fy * NxF + fx;
+                // west / north boundary strips toward a coarse neighbour (stored on the neighbour's fine cell, computed here)
+                if (lx == 0 && _ref[c - 1] == 0)
+                    Strip(ref _qxf[f - 1], ref _rxf[f - 1], ref _mxf[f - 1], c - 1, f - 1, f, true, ref _budX[c - 1], dt, toU);
+                if (ly == 0 && cy > 0 && _ref[c - Nx] == 0)
+                    Strip(ref _qyf[f - NxF], ref _ryf[f - NxF], ref _myf[f - NxF], c - Nx, f - NxF, f, true, ref _budY[c - Nx], dt, toU);
+                // east
+                int ce = lx + 1 < F ? c : c + 1;
+                if (ce == c || _ref[ce] == 1)
+                {
+                    if (ce != c && !Proc(ce)) { _qxf[f] = 0f; _rxf[f] = 0f; _mxf[f] = 0; }
+                    else IntWater.Face(ref _qxf[f], ref _rxf[f], ref _mxf[f], _zf[f], _vf[f] * _uToD, _vf[f], _zf[f + 1], _vf[f + 1] * _uToD, _vf[f + 1], g, n2, hmin, dt, DxF, DxF, _aF, _aF, toU, 4, 4);
+                }
+                else Strip(ref _qxf[f], ref _rxf[f], ref _mxf[f], ce, f + 1, f, false, ref _budX[c], dt, toU);
+                // south
+                if (fy + 1 >= NyF) { _qyf[f] = 0f; _ryf[f] = 0f; _myf[f] = 0; continue; }
+                int cs = ly + 1 < F ? c : c + Nx;
+                if (cs == c || _ref[cs] == 1)
+                {
+                    if (cs != c && !Proc(cs)) { _qyf[f] = 0f; _ryf[f] = 0f; _myf[f] = 0; }
+                    else IntWater.Face(ref _qyf[f], ref _ryf[f], ref _myf[f], _zf[f], _vf[f] * _uToD, _vf[f], _zf[f + NxF], _vf[f + NxF] * _uToD, _vf[f + NxF], g, n2, hmin, dt, DxF, DxF, _aF, _aF, toU, 4, 4);
+                }
+                else Strip(ref _qyf[f], ref _ryf[f], ref _myf[f], cs, f + NxF, f, false, ref _budY[c], dt, toU);
+            }
+    }
+
+    /// <summary>
+    /// Interface strip between coarse cell C (level η, fine cell fa on its side of the face) and refined fine cell fb. Bed = max of the two
+    /// fine beds (the subgrid rule); centre distance (Dx + DxF)/2; local-inertial discharge with its own carry; whole units. Donor caps: the
+    /// fine cell 1/4 per face and substep (G); the coarse cell spends a per-face budget of 1/4 of its volume at the start of the coarse
+    /// substep, in strip order (deterministic). <paramref name="coarseFirst"/>: C is west / north (positive flow C → fb).
+    /// </summary>
+    private void Strip(ref float q, ref float rem, ref int mv, int C, int fa, int fb, bool coarseFirst, ref int budget, float dt, float toU)
+    {
+        if (!Proc(C)) { q = 0f; rem = 0f; mv = 0; return; }
+        int vc = V[C], vb = _vf[fb];
+        if (vc <= 0 && vb <= 0) { q = 0f; rem = 0f; mv = 0; return; }
+        float g = P.g, n2 = P.manning_n * P.manning_n;
+        float bed = MathF.Max(_zf[fa], _zf[fb]);
+        float ec = Eta[C], eb = _zf[fb] + vb * _uToD;
+        float e1 = coarseFirst ? ec : eb, e2 = coarseFirst ? eb : ec;
+        float hf = MathF.Max(e1, e2) - bed;
+        if (hf <= P.profundidad_min_flujo_m) { q = 0f; rem = 0f; mv = 0; return; }
+        float slope = (e2 - e1) / _dI;
+        float qn = (q - g * hf * dt * slope) / (1f + g * dt * n2 * MathF.Abs(q) / (hf * hf * MathF.Cbrt(hf)));
+        bool donorCoarse = (qn > 0f) == coarseFirst;
+        float cap = donorCoarse ? budget * _uToD * _aF / (DxF * dt) : vb * _uToD * _aF / (4f * DxF * dt);
+        if (qn > cap) qn = cap; else if (qn < -cap) qn = -cap;
+        q = qn;
+        float tot = rem + qn * toU;
+        int m = (int)MathF.Truncate(tot);
+        int capU = donorCoarse ? budget : vb / 4;
+        if (m > capU) { m = capU; rem = 0f; } else if (m < -capU) { m = -capU; rem = 0f; } else rem = tot - m;
+        if (donorCoarse) budget -= Math.Abs(m);
+        mv = m;
+    }
+
+    private void FineVolume(int k)
+    {
+        int c = _fineWork[k]; int mu = 0;
+        for (int j = 0; j < M; j++)
+        {
+            int f = FineIdx(c, j), fx = f % NxF, fy = f / NxF;
+            int v = _vf[f] + (fx > 0 ? _mxf[f - 1] : 0) + (fy > 0 ? _myf[f - NxF] : 0) - _mxf[f] - _myf[f];
+            if (v < 0) throw new InvalidOperationException($"negative fine volume at {fx},{fy}");
+            _vf[f] = v; if (v > mu) mu = v;
+        }
+        _fwMaxU[k] = mu;
+    }
+
+    private void IfaceVolume(int c)
+    {
+        if (!Proc(c)) return;
+        int cx = c % Nx, cy = c / Nx, d = 0;
+        if (cx > 0 && _ref[c - 1] == 1) for (int s = 0; s < F; s++) d += _mxf[(cy * F + s) * NxF + cx * F - 1];
+        if (cx + 1 < Nx && _ref[c + 1] == 1) for (int s = 0; s < F; s++) d -= _mxf[(cy * F + s) * NxF + cx * F + F - 1];
+        if (cy > 0 && _ref[c - Nx] == 1) for (int s = 0; s < F; s++) d += _myf[(cy * F - 1) * NxF + cx * F + s];
+        if (cy + 1 < Ny && _ref[c + Nx] == 1) for (int s = 0; s < F; s++) d -= _myf[(cy * F + F - 1) * NxF + cx * F + s];
+        if (d == 0) return;
+        V[c] += d;
+        if (V[c] < 0) throw new InvalidOperationException($"negative coarse volume at interface cell {c}");
+        Eta[c] = EtaOfUnits(c, V[c]);
+    }
+
+    public string RefInfo() => !_rfOn ? "" : $" refined={_refList.Length} iface={_ifList.Length} r_last={RfR} n_fine_last={RfNf} h_fine_last={RfHf:0.00} fine_cell_substeps_last={FineCellSubstepsLastStep:N0} strip_substeps_last={StripSubstepsLastStep:N0}";
+
     // ------------------------------------------------------------------ edits (buildings, terraforming): tables of the touched cells and faces
     public sealed record EditCost(int CoarseCells, long ValuesSorted, int Strips);
 
@@ -627,9 +992,10 @@ public sealed class SubWater : IWater
             if (fx % F == F - 1) faces.Add(c); if (fx % F == 0 && cx > 0) faces.Add(c - 1);
             if (fy % F == F - 1) faces.Add(c); if (fy % F == 0 && cy > 0) faces.Add(c - Nx);
         }
-        foreach (int c in coarse) { BuildCellTable(c); Eta[c] = EtaOfUnits(c, V[c]); }
+        foreach (int c in coarse) { BuildCellTable(c); if (!_rfOn || _ref[c] == 0) Eta[c] = EtaOfUnits(c, V[c]); }
         foreach (int c in faces) BuildFaces(c);
         foreach (int t in coarse.Select(c => TileOf(c)).Distinct()) RefreshTile(t, false);
+        if (_rfOn) Redetect(coarse.ToArray()); // a coarse cell's barrier depends only on its own fine beds
         St.Edits++;
         return new EditCost(coarse.Count, (long)coarse.Count * M, faces.Count * 2 * F);
     }
@@ -682,14 +1048,24 @@ public sealed class SubWater : IWater
     public float FineZ(int fx, int fy) => _zf[fy * NxF + fx];
 
     public long UnitsOut() { long s = 0; foreach (var v in _tileSink) s += v; return s; }
-    public long UnitsStored() { long s = 0; foreach (var v in V) s += v; return s; }
+    public long UnitsStored() { long s = 0; foreach (var v in V) s += v; foreach (var v in _vf) s += v; return s; }
     public long Imbalance() => UnitsIn + UnitsRain - UnitsOut() - UnitsStored();
     public double QAt(int k) => _ctlUnits[k] * _unitM3 / _lastWorldDt;
-    public float DepthAt(int x, int y) { int c = (y / F) * Nx + x / F; return V[c] <= 0 ? 0f : MathF.Max(0f, Eta[c] - _zf[y * NxF + x]); }
+    public float DepthAt(int x, int y)
+    {
+        int c = (y / F) * Nx + x / F;
+        if (_rfOn && _ref[c] == 1) return _vf[y * NxF + x] * _uToD;
+        return V[c] <= 0 ? 0f : MathF.Max(0f, Eta[c] - _zf[y * NxF + x]);
+    }
     public double TotalVolumeM3() => UnitsStored() * _unitM3;
-    public ulong Hash() { var h = Water2.Fnv(Water2.Fnv(Water2.Fnv(Water2.FnvSeed, V), Qx), Qy); return L == null ? h : Water2.Fnv(h, _cool); }
+    public ulong Hash()
+    {
+        var h = Water2.Fnv(Water2.Fnv(Water2.Fnv(Water2.FnvSeed, V), Qx), Qy);
+        if (_everRefined) h = Water2.Fnv(Water2.Fnv(Water2.Fnv(h, _vf), _qxf), _qyf); // without refined cells: the sg hash
+        return L == null ? h : Water2.Fnv(h, _cool);
+    }
     public long MemoryBytes() => (long)_zs.Length * 4 + _ps.Length * 8 + _zmin.Length * 4 + (Bx.Length + By.Length) * 4L;
     public long TableBytesGpu() => (long)_zs.Length * 4 + (Bx.Length + By.Length) * 4L; // a GPU needs sorted beds (+ prefix as float) and strip beds
-    public string Info() => $"F={F} cell={Dx}m substeps_last={SubstepsLastStep} hmax_last={HmaxLastStep:0.000} cell_substeps_last={CellSubstepsLastStep:N0} open_cell_substeps_last={OpenCellSubstepsLastStep:N0} strip_substeps_last={OpenCellSubstepsLastStep * 2 * F:N0} active_tiles={_pcount} imbalance_units={Imbalance()}"
+    public string Info() => $"F={F} cell={Dx}m substeps_last={SubstepsLastStep} hmax_last={HmaxLastStep:0.000} cell_substeps_last={CellSubstepsLastStep:N0} open_cell_substeps_last={OpenCellSubstepsLastStep:N0} strip_substeps_last={OpenCellSubstepsLastStep * 2 * F:N0} active_tiles={_pcount} imbalance_units={Imbalance()}" + RefInfo()
         + (L == null ? "" : $" nodes={St.Nodes} node_cells={St.NodeCells} transitions={St.Transitions} broken={St.Broken} hmax_all_cells={St.HmaxIfAllCells:0.000} node_ops={St.NodeOpsLastStep:N0}");
 }
