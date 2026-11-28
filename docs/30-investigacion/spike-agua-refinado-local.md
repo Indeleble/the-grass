@@ -211,11 +211,16 @@ Desglose de `rl8` en la colonia grande: en el pico, 1,34 M celdas gruesas·subpa
 | `int+c4` (cauce de 2 m forzado 4-conexo) | ¿el cauce se toca solo por esquinas? | — | — | — | — | 0 celdas añadidas: ya era 4-conexo |
 | `int+w` (cauce de 2 m ensanchado en diagonal por \|cos θ\| + \|sin θ\|) | ¿falta conducción en los tramos diagonales? | 0,689 | 0,778 | +3,2 / +10,4 / +36,2 % | 167 | 25 340 |
 | `sg8` (referencia del sexto spike) | — | 0,671 | 0,811 | +3,5 / +11,2 / +37,3 % | 171 | 27 393 |
+| `int@1` (entera a 1 m) | ¿convergencia con la resolución? | 0,712 | 0,841 | +0,4 / +4,3 / **+18,0 %** | 176 | 24 079 |
+| `ref@1` (float a 1 m) | ídem | 0,689 | 0,886 | +3,2 / +10,6 / +24,6 % | 168 | 26 081 |
 
 - **No es el entero**: la 2D de referencia en float a 2 m da lo mismo que la entera.
 - **No es la geometría del cauce dentro de la celda**: dar a las celdas de 2 m las tablas y las franjas del relieve de 0,5 m no lo mejora nada.
 - **No es la conexión ni la anchura del cauce en diagonal**: el cauce de 2 m ya es 4-conexo, y ensancharlo para que conduzca lo mismo en diagonal no cambia el resultado.
 - El patrón es siempre el mismo: la 2 m adelanta la crecida (t50 50 min antes en x = 752), atenúa mucho menos el pico aguas abajo (+36 %) y moja más al subir, pero menos al final. La 0,5 m almacena la crecida en la llanura y la suelta despacio.
+- **Es convergencia con la resolución, y lenta**: a 1 m el error del pico aguas abajo se reduce a la mitad (+18 % la entera, +25 % la float), pero la extensión en la meseta apenas mejora (IoU 0,69–0,71) y la crecida sigue llegando 50 min antes. Ni la 1 m ni, probablemente, la 0,5 m están convergidas en un meandro tan cerrado. La 0,25 m, que lo confirmaría, no se ha medido por coste.
+- Lectura probable (no demostrada): en un meandro con λ = 400 m y amplitud de 200 m, la crecida sale del cauce y baja por la llanura cortando los cuellos de los meandros, con una pendiente unas tres veces la del cauce. Esa lámina somera cruza una y otra vez la zanja del cauce (3 m × 0,5 m), y lo que tarda en llenarla y cruzarla depende de cuántas celdas la resuelven. Es dinámica de la lámina a resolución fina, no representación del relieve (por eso `sgx4@0.5` no ayuda).
+- **Ninguna corrección barata** de las cuatro probadas lo arregla. Lo único que acerca el resultado es más resolución en todo el flujo de la llanura (la 1 m entera cuesta unas 8 veces la 2 m), y no basta para cumplir el criterio.
 
 ### 7. Coste de rehacer el refinado al editar (métrica 13)
 `editar-rl` (1 km, pico, ediciones entre pasos; 4, 4 y 1 hilos) → `resultados/2026-11-28-editar-rl.txt`.
