@@ -1,0 +1,21 @@
+# meandro-w fid --amp 200 --lambda 400 --jitter 6 --seed 42 --methods int+w,sg8+w --threads 4 --name meandro-w
+# 2026-11-28 20:57 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+FID 1 km valley seed=42 amp=200 lambda=400 jitter=6 ref=0.5 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference from cache resultados\cache\ref-fid-42-0.5-0.1-60-a200-l400-j6.json)
+REF wet_plateau=20576 wet_end=31852 vol_plateau_m3=25813 vol_end_m3=27041 cells_processed=1,440,768 substeps_total=203847 closure=1.3e-9
+REF face x=248: base=0.131 peak=2.824 t50_min=98
+REF face x=496: base=0.115 peak=2.434 t50_min=166
+REF face x=752: base=0.109 peak=1.750 t50_min=227
+(widen int+w: 513 cells added to the channel raster)
+CAND int+w: balance=0 hash=0x3D725F29B3C45C05 vol_plateau_m3=26492 vol_end_m3=23698 substeps_last=126 cell_substeps_last=15,128,064 active_tiles=469 imbalance_units=0
+  face x=248: peak_err=3.2% t50_min=78
+  face x=496: peak_err=10.4% t50_min=124
+  face x=752: peak_err=36.2% t50_min=167
+  extent plateau IoU=0.689 (cand 25340 / ref 20576 cells) | end of rise IoU=0.674 | after recession IoU=0.778 (cand 27151 / ref 31852) | max|peak_err|=36.2% -> FAILS the fidelity criteria
+(widen sg8+w: 513 cells added to the channel raster)
+CAND sg8+w: balance=0 hash=0x0876F827B7EA57D3 vol_plateau_m3=26672 vol_end_m3=22992 F=4 cell=8m substeps_last=32 hmax_last=0.753 cell_substeps_last=442,368 open_cell_substeps_last=442,368 strip_substeps_last=3,538,944 active_tiles=54 imbalance_units=0
+  face x=248: peak_err=3.3% t50_min=77
+  face x=496: peak_err=10.6% t50_min=121
+  face x=752: peak_err=37.2% t50_min=163
+  extent plateau IoU=0.670 (cand 25914 / ref 20576 cells) | end of rise IoU=0.607 | after recession IoU=0.771 (cand 26753 / ref 31852) | max|peak_err|=37.2% -> FAILS the fidelity criteria
