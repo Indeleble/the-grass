@@ -1,0 +1,21 @@
+# T8-tfid-1h tormenta-fid --ref int --methods intlag --horas 1 --tile 8 --act-every 8 --config sim/agua.params.json --valle sim/valle/valle.params.json --name T8-tfid-1h
+# 2026-11-28 10:26 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=8 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm over 1 h (reference over 1 h; 0 = one step) runoff=1 run_steps=240 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = int on a 2 m grid, rain over 1 h)
+REF ms_per_step median=386 volume_end_m3=2164 substeps_last=117 cell_substeps_last=13,029,312 active_tiles=1739 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+REF face x=248: peak=1.265 at_min=66
+REF face x=496: peak=2.117 at_min=68
+REF face x=752: peak=2.573 at_min=80
+REF face x=992: peak=2.927 at_min=85
+CAND intlag: ms_per_step median=379.3 max=704.8 volume_end_m3=2164 substeps_last=122 cell_substeps_last=13,612,544 active_tiles=1744 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=1.000 (cand 16425 / ref 16424)
+  face x=248: peak=1.265 err=0.0% at_min=66
+  face x=496: peak=2.117 err=-0.0% at_min=68
+  face x=752: peak=2.573 err=-0.0% at_min=80
+  face x=992: peak=2.926 err=-0.0% at_min=85
+  extent >0.05 m: IoU_1h=0.997 (cand 8851 / ref 8853) IoU_end=0.980 (cand 1090 / ref 1090)
+  extent >0.01 m: IoU_1h=0.999 (cand 18207 / ref 18208) IoU_end=0.997 (cand 2809 / ref 2809)
+  -> max|peak_err|=0.0% IoU_1h(visible)=0.997: MEETS
+MACHINE 2026-11-28 10:26:44 spike-agua-6_active=no other_dotnet_godot=1 34384:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll tormenta --methods intlag,cfl2-i,cfl4-i --steps 60 --config sim/agua.params.json --valle s (before)
+MACHINE 2026-11-28 10:30:03 spike-agua-6_active=no other_dotnet_godot=2 34384:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll tormenta --methods intlag,cfl2-i,cfl4-i --steps 60 --config sim/agua.params.json --valle s | 27224:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/alt2/Banco.dll acequia --diagonal --config sim/agua.params.json --valle sim/valle/valle.params.json --name A-diagon (after)

@@ -1,0 +1,11 @@
+# C-det det --methods intlag,cfl1,cfl2,cfl4,cfl2-i,cfl4-i --config sim/agua.params.json --valle sim/valle/valle.params.json --name C-det
+# 2026-11-28 09:50 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+DET intlag 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x6AFBD9D360C3E75F(imb=0)  16t_b=0x6AFBD9D360C3E75F(imb=0)  8t=0x6AFBD9D360C3E75F(imb=0)  1t=0x6AFBD9D360C3E75F(imb=0) -> IDENTICAL
+DET cfl1 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x6AFBD9D360C3E75F(imb=0)  16t_b=0x6AFBD9D360C3E75F(imb=0)  8t=0x6AFBD9D360C3E75F(imb=0)  1t=0x6AFBD9D360C3E75F(imb=0) -> IDENTICAL
+DET cfl2 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x03EA70209C572A89(imb=0)  16t_b=0x03EA70209C572A89(imb=0)  8t=0x03EA70209C572A89(imb=0)  1t=0x03EA70209C572A89(imb=0) -> IDENTICAL
+DET cfl4 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x9C08CA7C148B6B5D(imb=0)  16t_b=0x9C08CA7C148B6B5D(imb=0)  8t=0x9C08CA7C148B6B5D(imb=0)  1t=0x9C08CA7C148B6B5D(imb=0) -> IDENTICAL
+DET cfl2-i 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0xAB2DD3E6E396AEB1(imb=0)  16t_b=0xAB2DD3E6E396AEB1(imb=0)  8t=0xAB2DD3E6E396AEB1(imb=0)  1t=0xAB2DD3E6E396AEB1(imb=0) -> IDENTICAL
+DET cfl4-i 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x749E6F7E687846D9(imb=0)  16t_b=0x749E6F7E687846D9(imb=0)  8t=0x749E6F7E687846D9(imb=0)  1t=0x749E6F7E687846D9(imb=0) -> IDENTICAL
+MACHINE 2026-11-28 09:50:08 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 09:58:15 spike-agua-6_active=no other_dotnet_godot=1 26148:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" build sim/Banco.csproj -c Release -v q (after)

@@ -1,0 +1,21 @@
+# Ck0-fid-int fid --ref int --methods cfl2-i-k0,cfl4-i-k0 --config sim/agua.params.json --valle sim/valle/valle.params.json --name Ck0-fid-int
+# 2026-11-28 11:17 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+FID 1 km valley ref=0.5 m cand=2 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference = int on the 2 m grid)
+REF ms_per_step median=44 wet_plateau=18040 wet_end=3971 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+REF face x=248: base=0.167 peak=3.025 t50_min=57
+REF face x=496: base=0.136 peak=3.022 t50_min=77
+REF face x=752: base=0.105 peak=3.013 t50_min=104
+CAND cfl2-i-k0: ms_per_step median=59.28 max=92.67 imbalance_units=0 substeps_global=130 coarse=66 m=2 thr_m=0.174 cell_substeps_last=3,600,896 fine_face_evals_last=770,796 fine_faces_max=5,993 cap_hits_last=84,656 negatives=0 [] max_vel=2.68 active_tiles=213 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.0% t50_min=77
+  face x=752: peak_err=-0.0% t50_min=104
+  extent plateau IoU=1.000 (cand 18040 / ref 18040 cells) | after recession IoU=0.477 (cand 7316 / ref 3971 cells; volume cand 6454 / ref 4274 m3) | max|peak_err|=0.0% -> MEETS the fidelity criteria
+CAND cfl4-i-k0: ms_per_step median=124.28 max=180.32 imbalance_units=0 substeps_global=118 coarse=30 m=4 thr_m=0.000 cell_substeps_last=1,543,680 fine_face_evals_last=7,491,240 fine_faces_max=62,427 cap_hits_last=360 negatives=0 [] max_vel=4.91 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.2% t50_min=57
+  face x=496: peak_err=0.0% t50_min=77
+  face x=752: peak_err=-0.0% t50_min=103
+  extent plateau IoU=1.000 (cand 18037 / ref 18040 cells) | after recession IoU=0.997 (cand 3981 / ref 3971 cells; volume cand 4279 / ref 4274 m3) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+MACHINE 2026-11-28 11:17:07 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 11:18:14 spike-agua-6_active=no other_dotnet_godot=0  (after)

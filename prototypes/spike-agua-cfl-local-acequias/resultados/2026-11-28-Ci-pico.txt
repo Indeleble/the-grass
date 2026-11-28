@@ -1,0 +1,9 @@
+# Ci-pico coste --methods intlag,cfl2-i,cfl4-i --flows pico --reps 1 --steps 20 --config sim/agua.params.json --valle sim/valle/valle.params.json --name Ci-pico
+# 2026-11-28 10:13 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+COSTE map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20x1 threads=16 budget_cpu=250 ms per real s -> ms_per_step at 10x <= 4.17
+COSTE intlag pico q=3.026: ms_per_step median=206.71 max=220.02 warm_s=37.8 | max_speed median=0.20x with_max=0.19x | substeps_last=162 cell_substeps_last=32,389,632 active_tiles=781 imbalance_units=0
+COSTE cfl2-i pico q=3.026: ms_per_step median=278.39 max=290.85 warm_s=49.3 | max_speed median=0.15x with_max=0.14x | substeps_global=186 coarse=94 m=2 thr_m=0.400 cell_substeps_last=18,651,136 fine_face_evals_last=5,495,458 fine_faces_max=29,496 cap_hits_last=88,516 negatives=0 [] max_vel=3.23 active_tiles=776 imbalance_units=0
+COSTE cfl4-i pico q=3.026: ms_per_step median=367.61 max=390.80 warm_s=56.5 | max_speed median=0.11x with_max=0.11x | substeps_global=176 coarse=44 m=4 thr_m=0.052 cell_substeps_last=8,791,040 fine_face_evals_last=17,218,816 fine_faces_max=97,992 cap_hits_last=4,344 negatives=0 [] max_vel=4.54 active_tiles=781 imbalance_units=0
+MACHINE 2026-11-28 10:13:28 spike-agua-6_active=no other_dotnet_godot=1 21056:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll fid --ref int --methods cfl2-i-k0,cfl2-k0,cfl2-i-k0 --config sim/agua.params.json --valle  (before)
+MACHINE 2026-11-28 10:16:10 spike-agua-6_active=no other_dotnet_godot=0  (after)

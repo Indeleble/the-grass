@@ -1,0 +1,16 @@
+# T8-fid fid --methods intlag --tile 8 --act-every 8 --config sim/agua.params.json --valle sim/valle/valle.params.json --name T8-fid
+# 2026-11-28 10:30 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=8 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+FID 1 km valley ref=0.5 m cand=2 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference from cache resultados\cache\ref-fid-42-0.5-0.1-60.json)
+REF ms_per_step median=1160 wet_plateau=16750 wet_end=9259 cells_processed=605,696 substeps_total=161006 closure=-2.5e-2
+REF face x=248: base=0.181 peak=3.024 t50_min=56
+REF face x=496: base=0.175 peak=3.020 t50_min=76
+REF face x=752: base=0.164 peak=3.008 t50_min=101
+CAND intlag: ms_per_step median=163.15 max=304.56 imbalance_units=0 substeps_last=118 cell_substeps_last=3,885,696 active_tiles=515 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18039 / ref 16750 cells) | after recession IoU=0.429 (cand 3974 / ref 9259 cells; volume cand 4274 / ref 6978 m3) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+MACHINE 2026-11-28 10:30:04 spike-agua-6_active=no other_dotnet_godot=2 34384:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll tormenta --methods intlag,cfl2-i,cfl4-i --steps 60 --config sim/agua.params.json --valle s | 27224:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/alt2/Banco.dll acequia --diagonal --config sim/agua.params.json --valle sim/valle/valle.params.json --name A-diagon (before)
+MACHINE 2026-11-28 10:30:55 spike-agua-6_active=no other_dotnet_godot=2 34384:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/Release/net8.0/Banco.dll tormenta --methods intlag,cfl2-i,cfl4-i --steps 60 --config sim/agua.params.json --valle s | 27224:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim/bin/alt2/Banco.dll acequia --diagonal --config sim/agua.params.json --valle sim/valle/valle.params.json --name A-diagon (after)

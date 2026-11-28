@@ -160,6 +160,48 @@ Con m = 2 el umbral en 1 km queda en 0,12–0,17 m (el h_max del valle de 1 km e
 - Dato de contexto: frente a la 0,5 m, la 2D de 2 m **drena la llanura más deprisa que la 0,5 m** (tras la bajada, `intlag` deja 4274 m³ y la 0,5 m, 6978; IoU 0,429). El agua que retiene `cfl2-i` (6265 m³) queda más cerca de la 0,5 m en volumen (IoU 0,714). No es mérito del método: retiene por otra razón (el tope).
 - **Trabajo en 4 km, pico** (`Ci-pico`, gemela, 20 pasos): `intlag` 32,4 M celdas·subpaso (162 subpasos); `cfl2-i` 18,7 M gruesas + 5,5 M evaluaciones de caras finas (94 subpasos gruesos, umbral 0,40 m): **≈ ×1,5 menos trabajo**; `cfl4-i` 8,8 M + 17,2 M (44 gruesos, umbral 0,05 m): ≈ ×1,9. El tiempo de CPU sube (207 → 278 y 368 ms) porque las listas finas de la gemela no están optimizadas; el coste que cuenta es el de G (abajo).
 
+### P2 — trozo de 8×8 y activación cada 16: fidelidad de la gemela
+`intlag` con `--tile 8 --act-every 8` y con `--act-every 16`, 1 km (la referencia `int` usa los mismos parámetros de trozo, que no cambian su física):
+
+| Variante | Tormenta 1 h frente a `int`: pico / IoU 1 h | Hidrograma frente a 0,5 m: pico / IoU meseta / IoU tras la bajada | Trabajo en el hidrograma (último paso) | ¿S2? |
+|---|---|---|---|---|
+| `intlag` (trozo 16, A = 8) | 0,0 % / 0,997 | 0,2 % / 0,929 / 0,429 | 6,07 M celdas·subpaso | Sí |
+| Trozo 8×8, A = 8 | 0,0 % / 0,997 | 0,2 % / 0,929 / 0,429 | **3,89 M (−36 %)** | Sí |
+| Trozo 16, A = 16 | 0,0 % / 0,996 | 0,2 % / 0,929 / 0,429 | 6,07 M | Sí |
+
+- **Las dos variantes conservan la fidelidad** (mismas cifras a tres decimales): el conjunto activo cambia, pero la física de las caras que se calculan es la misma. Con el trozo de 8×8, la gemela calcula un 36 % menos de celdas en el cauce.
+
+### P2 — trozo de 8×8 y activación cada 16: coste de G con el render
+`run-inter.ps1`, 60 fps, 1 paso por fotograma, pasadas intercaladas (`P-pico-p7-*`, `T-*-p7-*`); `spike-agua-6` no activa en ninguna (`MACHINE` en cada archivo); 43–48 °C en el pico y 52–68 °C en las tormentas, sin limitación térmica.
+
+| Variante | Pico: mediana de cada pasada (ms) → mediana | Reloj GPU (mediana por pasada) | Hash tras 840 pasos de pico | Tormenta 1 h, 100 % / 25 % / 5 %: mediana (ms) | Balance |
+|---|---|---|---|---|---|
+| `fused` (G) | 4,04 / 3,86 / 4,03 → **4,03** | 1725 / 1695 / 1635 MHz | `0xAF7FE9579E4F922E` (= spikes 4 y 5) | 145,1 y 145,3 / 94,0 / 39,5 | 0 |
+| Trozo 8×8, A = 8 | 4,03 / 4,09 / 4,04 → **4,04** | 1620 / 1560 / 1605 | `0x4AA3C75C6F6748C3` (idéntico en las 3) | 146,7 y 146,8 / 90,3 / **30,1** | 0 |
+| Trozo 16, A = 16 | 4,07 / 4,02 / 4,03 → **4,03** | 1575 / 1590 / 1605 | **`0xAF7FE9579E4F922E` (= G)** | — | 0 |
+
+- **Ninguna llega a ≤ 3 ms en el pico**: las dos quedan en 4,03–4,04 ms, igual que G.
+- **El trozo de 8×8 calcula un 36 % menos de celdas (gemela) y no ahorra tiempo** en el pico ni en la tormenta del 100 %. Con grupos de 64 hilos baja la ocupación y hay 4 veces más trozos que activar; lo que se ahorra en celdas secas se pierde ahí. Solo gana con la escorrentía dispersa del 5 %: −24 % (39,5 → 30,1 ms), donde los parches mojados son pequeños.
+- **A = 16 da el mismo hash que G en el pico**: con el cauce lleno, ningún trozo entra o sale del conjunto activo entre dos activaciones, así que el resultado es el mismo con la mitad de activaciones. El ahorro (21 despachos de un hilo y 21 de activación por paso, de ~208) no se distingue del ruido. En una tormenta sí cambiaría el resultado (no medido en GPU; la gemela cumple S2).
+- Determinismo: las 3 pasadas de pico de cada variante y las 2 de la tormenta del 100 % dan el mismo hash; balance 0 en todas.
+
+### P3 — fricción totalmente implícita y α mayor (gemela, retardo 1)
+`F-fid` (hidrograma frente a 0,5 m) y `F-tfid-1h` (tormenta de 1 h frente a `int` con α = 0,7 semiimplícita); `cfl1-r1@α` = semiimplícita (Bates), `cfl1-fi-r1@α` = totalmente implícita (Tanaka y Yoshioka). La tormenta en un solo paso (`F-tfid-0h`) se paró a mano tras empezar, para liberar la CPU para las medidas de G: no hay datos.
+
+| α | Fricción | Hidrograma: pico / IoU meseta / subpasos | Tormenta 1 h: pico / IoU 1 h / subpasos | Saltos del tope en el último paso (hidrograma / tormenta) | ¿Cumple S2 en los dos? |
+|---|---|---|---|---|---|
+| 0,7 | semi | 0,2 % / 0,929 / 118 | 0,0 % / 0,996 / 120 | 354 / 1864 | Sí |
+| 0,7 | implícita | 0,2 % / 0,929 / 118 | 0,0 % / 0,996 / 118 | 354 / 120 | Sí |
+| 0,9 | semi | **5,3 %** / 0,928 / 106 | **10,1 %** / 0,951 / 88 | 749 / 4710 | **No** |
+| 0,9 | **implícita** | **0,2 % / 0,928 / 102** | **1,5 % / 0,942 / 96** | 866 / 470 | **Sí** |
+| 1,0 | semi / implícita | 9,4 % / 0,882 · 11,0 % / 0,899 (100) | 23,7 % / 0,695 · 22,7 % / 0,658 (100) | 14 000–15 000 / 5000–7000 | No |
+| 1,2 | semi / implícita | 7,0 % / 0,742 · 3,2 % / 0,735 (88–90) | 34–36 % / 0,55 (80–84) | 116 000–125 000 / ~100 000 | No |
+| 1,5 | semi / implícita | 30–33 % / 0,64–0,66 (70–74) | 57–61 % / 0,40–0,42 (66) | 0,85–1,3 M / ~300 000 | No |
+
+- **La fricción totalmente implícita sube el α estable de 0,7 a 0,9** con la misma fidelidad: con 0,9 la semiimplícita ya no cumple (5,3 % y 10,1 %) y la implícita sí (0,2 % y 1,5 %). Ganancia: ×1,16–1,23 menos subpasos (118 → 102 en el hidrograma; 118 → 96 en la tormenta). Mismo coste por cara (fórmula cerrada) y a 0,7 da el mismo resultado que la semiimplícita (el hidrograma, idéntico a tres decimales).
+- **Con α ≥ 1,0 fallan las dos.** Lo que manda ya no es la fricción, sino el tope de 1/4 del donante: sus saltos se multiplican ×20–×2500 y el agua se frena y se retiene (+60 % a +190 % de volumen en el hidrograma). Es el mismo límite de velocidad (u·Δt ≤ Δx/4) que apareció en la parte 1.
+- Es una ganancia de constante, compatible con todo lo demás (también con el CFL local, donde no arregló la lámina fina).
+
 ### P4 — acequia como canal de cara
 `acequia` (recta) y `acequia --diagonal`; ladera con la acequia en una curva de nivel (pendiente 0,001), campo con pendiente 0,01, zanja de 0,3 m; 2 h; control en 250/500/750 m (recta) y 100/200/300 m (diagonal). Referencia: 0,5 m con la zanja tallada. Balance 0 en todas.
 

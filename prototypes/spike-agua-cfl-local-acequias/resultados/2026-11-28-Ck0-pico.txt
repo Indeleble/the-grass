@@ -1,0 +1,8 @@
+# Ck0-pico coste --methods cfl2-i-k0,cfl4-i-k0 --flows pico --reps 1 --steps 20 --config sim/agua.params.json --valle sim/valle/valle.params.json --name Ck0-pico
+# 2026-11-28 11:18 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+COSTE map=4000 m cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20x1 threads=16 budget_cpu=250 ms per real s -> ms_per_step at 10x <= 4.17
+COSTE cfl2-i-k0 pico q=3.026: ms_per_step median=258.77 max=265.43 warm_s=43.6 | max_speed median=0.16x with_max=0.16x | substeps_global=178 coarse=90 m=2 thr_m=0.363 cell_substeps_last=17,862,656 fine_face_evals_last=5,653,624 fine_faces_max=31,631 cap_hits_last=261,587 negatives=0 [] max_vel=3.16 active_tiles=776 imbalance_units=0
+COSTE cfl4-i-k0 pico q=3.026: ms_per_step median=323.18 max=352.61 warm_s=50.4 | max_speed median=0.13x with_max=0.12x | substeps_global=174 coarse=44 m=4 thr_m=0.052 cell_substeps_last=8,791,040 fine_face_evals_last=17,219,744 fine_faces_max=98,014 cap_hits_last=4,389 negatives=0 [] max_vel=4.58 active_tiles=781 imbalance_units=0
+MACHINE 2026-11-28 11:18:14 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 11:20:01 spike-agua-6_active=no other_dotnet_godot=0  (after)

@@ -1,0 +1,6 @@
+# F-tfid-0h tormenta-fid --ref int --horas 0 --methods cfl1-r1@0.7,cfl1-fi-r1@0.7,cfl1-r1@0.9,cfl1-fi-r1@0.9,cfl1-r1@1.0,cfl1-fi-r1@1.0,cfl1-r1@1.2,cfl1-fi-r1@1.2,cfl1-r1@1.5,cfl1-fi-r1@1.5 --config sim/agua.params.json --valle sim/valle/valle.params.json --name F-tfid-0h
+# 2026-11-28 10:42 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm over 0 h (reference over 0 h; 0 = one step) runoff=1 run_steps=180 faces=248/496/752/992 thresholds=0.05/0.01 m
+MACHINE 2026-11-28 10:42:13 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 10:42:24 spike-agua-6_active=no other_dotnet_godot=0  (after)

@@ -1,0 +1,39 @@
+# C-tfid-1h tormenta-fid --ref int --methods intlag,cfl2,cfl4 --horas 1 --config sim/agua.params.json --valle sim/valle/valle.params.json --name C-tfid-1h
+# 2026-11-28 09:20 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm over 1 h (reference over 1 h; 0 = one step) runoff=1 run_steps=240 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = int on a 2 m grid, rain over 1 h)
+REF ms_per_step median=172 volume_end_m3=2155 substeps_last=129 cell_substeps_last=23,294,208 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+REF face x=248: peak=1.265 at_min=66
+REF face x=496: peak=2.117 at_min=68
+REF face x=752: peak=2.573 at_min=80
+REF face x=992: peak=2.927 at_min=85
+CAND intlag: ms_per_step median=171.9 max=651.9 volume_end_m3=2155 substeps_last=126 cell_substeps_last=22,752,768 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=1.000 (cand 16430 / ref 16426)
+  face x=248: peak=1.265 err=-0.0% at_min=66
+  face x=496: peak=2.117 err=0.0% at_min=68
+  face x=752: peak=2.573 err=-0.0% at_min=80
+  face x=992: peak=2.926 err=-0.0% at_min=85
+  extent >0.05 m: IoU_1h=0.997 (cand 8852 / ref 8853) IoU_end=0.981 (cand 1084 / ref 1091)
+  extent >0.01 m: IoU_1h=0.999 (cand 18226 / ref 18229) IoU_end=0.996 (cand 2811 / ref 2814)
+  -> max|peak_err|=0.0% IoU_1h(visible)=0.997: MEETS
+CAND cfl2: ms_per_step median=144.1 max=223.9 volume_end_m3=2267 substeps_global=116 coarse=58 m=2 thr_m=0.124 cell_substeps_last=10,467,840 fine_face_evals_last=395,318 fine_faces_max=3,416 cap_hits_last=11,144 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.966 (cand 16337 / ref 16426)
+  face x=248: peak=1.186 err=-6.3% at_min=75
+  face x=496: peak=2.099 err=-0.9% at_min=65
+  face x=752: peak=2.488 err=-3.3% at_min=94
+  face x=992: peak=2.571 err=-12.1% at_min=76
+  extent >0.05 m: IoU_1h=0.806 (cand 10692 / ref 8853) IoU_end=0.976 (cand 1090 / ref 1091)
+  extent >0.01 m: IoU_1h=0.895 (cand 20306 / ref 18229) IoU_end=0.995 (cand 2817 / ref 2814)
+  -> max|peak_err|=12.1% IoU_1h(visible)=0.806: FAILS
+CAND cfl4: ms_per_step median=494.2 max=1068.6 volume_end_m3=2148 substeps_global=122 coarse=32 m=4 thr_m=0.006 cell_substeps_last=5,775,360 fine_face_evals_last=1,471,192 fine_faces_max=11,517 cap_hits_last=14,453 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.998 (cand 16455 / ref 16426)
+  face x=248: peak=1.267 err=0.1% at_min=66
+  face x=496: peak=2.119 err=0.1% at_min=68
+  face x=752: peak=2.576 err=0.1% at_min=80
+  face x=992: peak=2.929 err=0.1% at_min=85
+  extent >0.05 m: IoU_1h=0.995 (cand 8864 / ref 8853) IoU_end=0.979 (cand 1084 / ref 1091)
+  extent >0.01 m: IoU_1h=0.995 (cand 18155 / ref 18229) IoU_end=0.994 (cand 2808 / ref 2814)
+  -> max|peak_err|=0.1% IoU_1h(visible)=0.995: MEETS
+MACHINE 2026-11-28 09:20:00 spike-agua-6_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-28 09:24:02 spike-agua-6_active=no other_dotnet_godot=0  (after)
