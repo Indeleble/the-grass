@@ -197,7 +197,8 @@ Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** co
 Desglose de `rl8` en la colonia grande: en el pico, 1,34 M celdas gruesas·subpaso + 2,82 M finas + 1,12 M franjas, con r = 4 (39 subpasos gruesos y 153 finos). En la tormenta, 14,9 M + 16,1 M + 5,5 M, con r = 4–5.
 - El refinado de la colonia grande cuesta **+68 % en el pico y +33 % en la tormenta de golpe** sobre `sg8`. Con un 1,7 % del mapa refinado, las celdas finas ya pesan tanto como todas las gruesas: cada celda gruesa refinada son 16 finas que hacen r ≈ 4 veces más subpasos (unas 64 veces el trabajo de una gruesa).
 - **El subciclado de dos niveles es imprescindible**: sin él (`rl8g`) todo el mapa toma el CFL de 2 m y el trabajo se multiplica por 2,6–3,1.
-- La tormenta de golpe no llega a 10x con ningún método (ya pasaba en el sexto spike con `sg8`); la tormenta repartida, abajo.
+- **Tormenta del 100 % repartida en 3 h**, colonia grande (`colonia-reparto`, 240 pasos): `sg8` 53,6 M · 2,5–3,7x (lo mismo que en el sexto spike sin colonia); `rl8` **71,2 M · 1,9–2,8x** (+33 %; 13,9 M gruesas + 17,9 M finas + 7,1 M franjas; r = 4–5). Como en el sexto spike, repartir la lluvia no baja el coste: la primera lluvia activa todo el mapa y los subpasos los fijan las pozas.
+- Ni la tormenta de golpe ni la repartida llegan a 10x con ningún método: ya pasaba con `sg8`, y el refinado lo empeora un tercio. En el pico, `rl8` sí cabe (16–25x estimado).
 
 ### 6. Coste de rehacer el refinado al editar (métrica 13)
 `editar-rl` (1 km, pico, ediciones entre pasos; 4, 4 y 1 hilos) → `resultados/2026-11-28-editar-rl.txt`.
