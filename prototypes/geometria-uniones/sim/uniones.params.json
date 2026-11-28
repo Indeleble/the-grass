@@ -1,0 +1,22 @@
+{
+  "_nota": "Valores provisionales del prototipo de uniones. Los de la especificación de caminos (separacion_nodos_min_m=2, radio_curva_min_m=3, ancho 1,5-4, ajuste_terreno_max_m=0,5) se usan en los casos, no aquí.",
+  "celda_m": 0.5,
+  "radio_esquina_m": 2.0,
+  "tangente_max_m": 3.0,
+  "segmentos_arco": 8,
+  "paso_anillo_m": 0.5,
+  "rampa_m": 8.0,
+  "margen_aplanado_m": 0.5,
+  "talud_m": 1.5,
+  "offset_malla_m": 0.015,
+  "suavizado_m": 2.0,
+  "largo_rama_m": 20.0,
+  "muestreo_m": 0.1,
+  "textura_m": 0.25,
+  "marco_m": 72.0,
+  "ruido_borde_m": 0.12,
+  "angulo_recto_grados": 150.0,
+  "terreno_amp_m": 0.35,
+  "terreno_ondas_m": [17.0, 29.0, 41.0],
+  "terreno_semilla": 7
+}

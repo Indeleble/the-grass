@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- PROTOTIPO DESECHABLE — NO PARA PRODUCCIÓN. Base v1.1 + enlace a la simulación del prototipo (../sim/Uniones, C# puro). -->
+  <!-- El nombre debe ser <assembly_name>.csproj o Godot no lo compila (docs/90-referencias/godot/version.md). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>SpikeGodot</RootNamespace>
+    <AssemblyName>SpikeGodot</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\sim\Uniones\*.cs" Link="Uniones\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
