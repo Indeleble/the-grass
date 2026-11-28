@@ -126,6 +126,28 @@ Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** co
 - Con el criterio fijado antes de medir, **`umbral_barrera_m` = 0,10 m** (0,47 % del valle de 4 km a 8 m). Los positivos del valle natural son cubetas del ruido de 0,6 m: el agua sí se queda en ellas, así que no son del todo falsos.
 - La variante `e` (escalón ≥ 0,5 m) **no sirve como detector en un relieve natural**: refina un cuarto del valle de 4 km (las laderas tienen pendientes de más del 25 % a 2 m). Solo se mide en el 1 km como dato.
 - La detección cuesta unas 280 operaciones por celda gruesa de 8 m (37 a 4 m): unos 70 M para todo el mapa de 4 km, una vez al cargar.
+- **A 4 m (F = 2) la barrera interior solo existe en diagonal**: en un bloque de 2 × 2 toda celda fina toca una cara gruesa, así que un muro recto siempre cae sobre una cara y la franja ya lo representa. `rl4` solo refina diagonales y cubetas.
+
+### 3. Obras de riesgo (métricas 3 a 6), 1 km, frente a la 2 m (`sg2`)
+`riesgo --methods sg8s,rl8,rl8e,rl4,rl8g` → `resultados/2026-11-28-riesgo-rl.txt`. Agua entrada en el muro: 27 894 m³.
+
+| Caso | 2 m | `sg8s` (mitigación 1) | `rl8` | `rl8e` | `rl4` | `rl8g` |
+|---|---|---|---|---|---|---|
+| Muro, columna fina 0 | fuga 0 | 0 ✔ | 0 ✔ (0 refinadas) | 0 ✔ | 0 ✔ | 0 ✔ |
+| Muro, columna 1 | 1 m³ | 1 ✔ | 1 ✔ (63 refinadas) | 1 ✔ | 0 ✔ | 1 ✔ |
+| Muro, columna 2 | 1 m³ | 139 (0,5 %) ✔ | 1 ✔ (62) | 1 ✔ | 0 ✔ | 1 ✔ |
+| Muro, columna 3 | 1 m³ | 0 ✔ | 0 ✔ (0) | 1 ✔ | 0 ✔ | 0 ✔ |
+| **Muro diagonal 45°** | 0 | **18 582 m³ (66,6 %) ✘** | **0 ✔ (68 refinadas)** | 0 ✔ | 0 ✔ | 0 ✔ |
+| Bancal sin pretil: retenido 1 h / final | 3 % / 2 % | 0 % / 0 % | 0 % / 0 % | 2 % / 1 % | 1 % / 1 % | 0 % / 0 % |
+| ↳ IoU > 1 cm (1 h / final) | — | 0,31 / 0,33 ✘ | 0,31 / 0,33 ✘ (49) | 0,66 / 0,58 ✘ | 0,72 / 0,77 ✘ | 0,31 / 0,33 ✘ |
+| **Bancal con pretil: retenido 1 h / final** | **72 % / 71 %** | 64 % / 64 % | **70 % / 69 %** | 71 % / 71 % | 71 % / 71 % | 70 % / 69 % |
+| ↳ IoU > 1 cm (1 h / final) | — | 0,22 / 0,22 ✘ | **0,965 / 0,970 ✔** (266) | 0,982 / 0,984 ✔ | 0,978 / 0,981 ✔ | 0,967 / 0,970 ✔ |
+| Casas sueltas (150): IoU, pico | — | 0,988, 0,0 % ✔ | 0,983, 0,1 % ✔ (1) | 0,969, 1,1 % ✔ | 0,992, 0,0 % ✔ (0) | 0,983, 0,1 % ✔ |
+
+- El **muro diagonal** y los **bancales con pretil**, los dos casos que ninguna mitigación del sexto spike resolvía, quedan dentro del criterio con `rl8`, refinando 68 y 266 celdas gruesas respectivamente.
+- Los **bancales sin pretil** retienen muy poco en la 2 m (3 %, 30 celdas mojadas): el volumen queda dentro del 5 % de la lluvia en todos los métodos, pero la IoU de tan pocas celdas no se cumple. La barrera no los detecta porque no hay cubeta: el agua se queda en las celdas finas del pie de cada escalón. `rl8e` los detecta (como escalón) y se acerca, pero refina 27 veces más celdas.
+- Las **casas sueltas** no se refinan (el agua las rodea dentro de la celda) y la subrejilla ya las representa bien.
+- `rl8g` (sin subciclado) da casi lo mismo que `rl8`: el subciclado no cambia la fidelidad.
 
 ## Hallazgos
 _Pendiente._
