@@ -4,10 +4,12 @@ description: "Redacta, sección a sección y con el usuario, la especificación 
 argument-hint: "<sistema>/<subsistema> | retrofit <ruta-de-especificacion.md>"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion
-model: opus
+model: sonnet
 ---
 
 # Design System
+
+> **Ahorro de tokens (decisión del usuario, 2026-11-28).** Con Sonnet por defecto (Opus solo si quien lanza la sesión lo pide). Lee las dependencias por secciones (Grep de encabezados), no enteras. **Sin usuario delante** (sesión sin ventana): redacta de una vez y escribe en el texto la opción recomendada de cada punto abierto, marcándola `[PREGUNTA: aplicada la recomendada (a); alternativas …]` y repitiéndola en «Preguntas abiertas». Si el usuario responde «recomendadas», basta con quitar las marcas; solo las que cambie necesitan edición.
 
 Paso 4 del flujo de entrada (§7b del paquete): por subsistema, un borrador de `especificacion.md` y una lista de `[PREGUNTA]` abiertas. El usuario responde y aprueba.
 

@@ -4,10 +4,12 @@ description: "Revisa una especificación (y su pruebas.md): si está completa, s
 argument-hint: "<ruta-de-especificacion.md> [--review full|lean]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(git hash-object *)
-model: opus
+model: sonnet
 ---
 
 # Design Review
+
+> **Ahorro de tokens (decisión del usuario, 2026-11-28).** Por defecto, `lean` sin especialistas y con Sonnet. `full` (especialistas, y Opus si quien lanza la sesión lo pide) solo para sistemas núcleo con mucha aritmética o cuando se pida expresamente. Lee las dependencias por secciones (Grep de encabezados), no enteras. Sin usuario delante: arregla los errores de una sola lectura, escribe en el texto la opción recomendada de cada decisión pendiente marcándola `[PREGUNTA: aplicada la recomendada (a); alternativas …]` y lista las decisiones en el informe; así, si el usuario responde «recomendadas», no hace falta otra sesión para aplicarlas.
 
 ## Reglas del proyecto
 - Lee `CLAUDE.md` y `.claude/rules/docs.md` antes de empezar.
@@ -17,8 +19,8 @@ model: opus
 - Si la especificación se escribió en esta misma sesión, avisa: la revisión no es independiente. Recomienda una sesión nueva.
 
 ## Fase 0: Modo
-- `full`: revisión completa con especialistas en paralelo (fase 3b). Es el modo por defecto si existen los agentes en `.claude/agents/`.
-- `lean`: las mismas fases, pero aplicas tú las lentes de `.claude/skills/design-system/references/lentes.md`. Es el modo por defecto si los agentes no existen todavía, y se dice así.
+- `full`: revisión completa con especialistas en paralelo (fase 3b). Solo si se pide (`--review full`) o para sistemas núcleo con mucha aritmética.
+- `lean`: las mismas fases, pero aplicas tú las lentes de `.claude/skills/design-system/references/lentes.md`, sin especialistas. **Es el modo por defecto.**
 - **Re-revisión ligera.** Si `revisiones.md` ya tiene dos o más revisiones, el modo por defecto es `lean` (salvo que se pida `--review full`). En lean de re-revisión: se comprueba que los bloqueos de la última revisión están resueltos y que las decisiones aplicadas son coherentes con las especificaciones de las que depende; no se buscan hallazgos nuevos salvo contradicciones claras. Se usan como mucho dos especialistas: el creative-director para la síntesis y, si hace falta, el más relevante para el dominio.
 - **Aceptar antes.** Si la revisión solo deja recomendaciones menores (ningún bloqueo), el veredicto es APPROVED y esas recomendaciones se anotan en `revisiones.md` para que las aplique la historia correspondiente; no piden otra revisión.
 

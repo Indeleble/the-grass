@@ -27,6 +27,13 @@ Skill propia (paquete §3 y §9): "ficha de investigación técnica (pregunta, r
 - Dependencias de terceros (Terrain3D, librerías de ruido, Arch, Friflo…): solo dentro de la carpeta del spike, con licencia, versión, último mantenimiento y compatibilidad con Godot 4.7.2 y el .NET fijado anotados en la ficha. Adoptarlas en `src/` es cosa del ADR. Instalar un paquete pide OK.
 - Antes de crear la ficha, la carpeta del código o cualquier archivo: "¿Puedo…?".
 
+## Ahorro de tokens (decisión del usuario, 2026-11-28)
+- **Una sola espera.** Las medidas se lanzan desde un único script del spike (`scripts/medir-*.ps1`) que ejecuta toda la tanda y escribe cada resultado en `resultados/`. Se lanza una vez (en primer plano con tiempo máximo, o en segundo plano esperando su único aviso) y se analiza al terminar. **Prohibido** vigilar con monitores, sondear la salida o hacer esperas cortas repetidas: cada despertar recarga todo el contexto.
+- **Lista cerrada.** La ficha fija antes de medir la lista de medidas y el número máximo de pasadas por medida (3 por defecto). Lo que no está en la lista no se mide; las pistas nuevas van a «Pendiente», no se persiguen en este spike.
+- **Lectura por secciones.** Las fichas y especificaciones previas se leen por encabezado (Grep de `^## `), no enteras, salvo la ficha del spike anterior directo.
+- **Commit de cada resultado** en cuanto existe, para no perder nada si la sesión se corta.
+- **Antes de abrir otro spike del mismo tema**, la principal pide una síntesis sin medir (una sesión corta que lea las conclusiones y diga qué falta de verdad para decidir). Sin esa síntesis no se lanza el siguiente.
+
 ## Modos
 - `R-0N`: spike del paquete. Lee su sección de §9 (`C:\GameDev\_arranque\paquete-the-grass.md`; si no se puede leer, pide al usuario la pregunta) como punto de partida: requisitos, hallazgos, análisis propio, spike propuesto y preguntas abiertas.
 - `"<pregunta>"`: spike nuevo. `--sistema` dice el subsistema; sin él, pregunta si es transversal.

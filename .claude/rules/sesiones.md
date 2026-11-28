@@ -28,6 +28,15 @@ Se aplican siempre, en todas las sesiones y en sus subagentes. El hook `reclamos
 - No fusiona en `main` ni hace push, rebase o reset. Solo trae `main` (`git merge main`) si la principal se lo pide.
 - Termina con el árbol limpio: todo en commits o descartado con el usuario.
 
+## Ahorro de tokens (decisión del usuario, 2026-11-28)
+Se aplica a todas las sesiones en paralelo, sobre todo a las que van sin ventana:
+- **Sin monitores ni sondeos.** Un proceso largo se lanza una vez y se espera su único aviso (o en primer plano con tiempo máximo). Nunca vigilar su salida, rearmar monitores ni hacer esperas cortas repetidas: cada despertar recarga todo el contexto.
+- **Leer por secciones.** Las especificaciones y fichas se localizan con Grep de encabezados y se leen solo las secciones necesarias; enteras solo las que la tarea revisa o escribe.
+- **Commit de cada avance** en cuanto existe, para no perder trabajo si la sesión se corta.
+- **Sin subagentes por defecto.** Un especialista relee los mismos documentos; solo se lanza si el prompt lo pide.
+- **Decisiones ya aplicadas.** Sin usuario delante, lo que no está decidido se escribe con la opción recomendada aplicada y marcado `[PREGUNTA: aplicada la recomendada …]`; el informe lista esas decisiones.
+- **Informe corto.** El informe final no repite lo que ya está en los documentos: qué cambió, decisiones pendientes y lo que necesita la principal.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.
