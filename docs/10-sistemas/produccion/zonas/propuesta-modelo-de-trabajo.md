@@ -33,6 +33,14 @@ Mandan sobre el resto del documento donde lo contradigan.
   - **13.** Si el aforo no alcanza: por prioridad y, en empate, el proceso; pero **siempre queda como mínimo 1 genérico**.
   - **14.** El Bosque de difuntos es un **tercer tipo de zona** (ni urbana ni de explotación).
 - **Minería:** las 25 preguntas, las recomendadas (M5: edificio de trabajadores en zona urbana de dominio minería).
+
+### Segunda ronda (usuario, 2026-11-28)
+Las recomendadas en las 16 preguntas que dejaron la aplicación al modelo, salvo:
+- **Q1. Los genéricos solo hacen la tarea genérica de su dominio**; no se reparten entre edificios ni los llenan. Ejemplo: en una zona de madera el genérico es leñador y va a las zonas de tala. Los demás edificios (aserradero, cabaña de transporte…) solo tienen a sus trabajadores específicos.
+- **Q3.** El Bosque de difuntos **no solapa ninguna zona**.
+- **Q5. El ocio es un sistema propio y completo** (`colonos/ocio`), con **ocio general** y **ocio laboral**: se tiene que ver a los colonos hacer cosas (plantar, esculpir, pasear, ir a zonas de ocio…). **En el MVP solo pasean:** un algoritmo los hace pasear hasta que tienen que cubrir una necesidad o cumplir su trabajo.
+- **Q6.** Un genérico en ocio **no** cambia de puesto.
+- Resto, las recomendadas: Q2 el campamento cuenta como edificio de trabajadores con asignación manual y botón «crear zona»; Q4 un aviso con dos motivos (sin zona de explotación, agotada), informativo, sin pausa, agrupado por día; Q7 hay aprendices entre los genéricos; Q8 el mínimo de 1 genérico se respeta también con lo manual; Q9 «crear zona» abre la herramienta con tipo y edificio fijados y el jugador dibuja; Q10 el viaje al comedor no cuenta como horas del puesto (franja de comida); Q11 un tipo de explotación `extraccion` con casillas por material; Q12 el contenido de la zona de extracción se recuenta al empezar cada franja y al cambiar la zona; Q13 sin sitio en el Bosque, el árbol queda pendiente; Q14 con varios Bosques, la mejor celda de todos; Q15 la puerta no deja pasar el agua; Q16 la descripción del juego cambia al texto de §4.8.
 - **Aplicado a los aprobados el 2026-11-27** (commits 6c61bd4 zonas, 667ba88 necesidades, 06883a0 obras, b08bf03 almacenamiento y recursos, ea3889d avisos, a67630c pilares, 83c835f atributos). Informe: `production/informes/cambios-de-diseno/impacto-2026-11-27-modelo-de-trabajo.md`. Preguntas que ha abierto la aplicación: P-A, P-B y P-C en la especificación de zonas, «Por confirmar».
 
 ## Resumen
