@@ -51,7 +51,21 @@
     "obstaculos_banda_m": 120,
     "flujo_horas": 3,
     "muro_x_m": 500,
-    "muro_altura_m": 3
+    "muro_altura_m": 3,
+    "_nota_riesgo": "spike-agua-6 (2026-11-28, fijado antes de medir): riesgo de obras más finas que la celda gruesa. Bancales de 6 m de ancho y 0,75 m de escalón (no múltiplo de 8 m: los escalones caen en posiciones distintas de la celda gruesa), con y sin pretil de 0,3 m, en la franja s = 300–345 m de x = 350–650 m; casas de 4 × 4 m (+3 m) a < 50 m del cauce; fila de casas de 4 m de grueso a través del lecho seco con un hueco de 12 m en el cauce (puente), en x = 500 + 0..3 celdas finas.",
+    "bancal_x_m": [350, 650],
+    "bancal_s_m": [300, 345],
+    "bancal_ancho_m": 6,
+    "bancal_escalon_m": 0.75,
+    "bancal_pretil_m": 0.3,
+    "bancal_horas": 3,
+    "casa_lado_m": 4,
+    "casas_n": 150,
+    "casas_banda_m": 50,
+    "fila_x_m": 500,
+    "fila_grueso_m": 4,
+    "fila_hueco_m": 12,
+    "fila_alcance_m": 100
   },
   "tiempo": {
     "duracion_dia_real_s": 240,

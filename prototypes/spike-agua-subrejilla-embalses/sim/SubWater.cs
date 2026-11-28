@@ -57,7 +57,7 @@ public sealed class SubWater : IWater
     public sealed class Stats
     {
         public int Nodes, NodeCells, Formed, Broken, Transitions; public long NodeOpsLastStep; public float HmaxIfAllCells;
-        public float DiagHmax, DiagHmaxMoving, DiagUAtHmax; public long Edits;
+        public float DiagHmax, DiagHmaxMoving, DiagUAtHmax; public long Edits; public string DiagPct = "";
     }
 
     public SubWater(string name, Grid fine, AguaP p, int factor, int threads, int[] ctlColumnsCoarse, LagosP? lagos = null)
@@ -117,6 +117,7 @@ public sealed class SubWater : IWater
             Bx[c * F + s] = cx + 1 < Nx ? MathF.Max(_zf[fy * NxF + fxL], _zf[fy * NxF + fxL + 1]) : float.MaxValue;
             int fx = cx * F + s, fyT = cy * F + F - 1;
             By[c * F + s] = cy + 1 < Ny ? MathF.Max(_zf[fyT * NxF + fx], _zf[(fyT + 1) * NxF + fx]) : float.MaxValue;
+            if (_wx.Length > 0) { Bx[c * F + s] = MathF.Max(Bx[c * F + s], _wx[c * F + s]); By[c * F + s] = MathF.Max(By[c * F + s], _wy[c * F + s]); }
         }
     }
 
@@ -425,6 +426,7 @@ public sealed class SubWater : IWater
     {
         var lp = L ?? new LagosP { profundidad_min_m = 0.1f, velocidad_max_ms = 0.05f };
         float hmax = -1, uAt = 0, hMov = 0;
+        var depths = new List<float>();
         for (int t = 0; t < TilesX * TilesY; t++)
         {
             if (_tileMaxU[t] <= _activeU) continue;
@@ -432,12 +434,18 @@ public sealed class SubWater : IWater
             for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++)
                 {
                     int c = y * Nx + x; float d = DepthOf(c); if (d <= 0) continue;
+                    depths.Add(d);
                     float u = MaxSpeed(c);
                     if (d > hmax) { hmax = d; uAt = u; }
                     if ((u >= lp.velocidad_max_ms || d < lp.profundidad_min_m) && d > hMov) hMov = d;
                 }
         }
         St.DiagHmax = hmax; St.DiagUAtHmax = uAt; St.DiagHmaxMoving = hMov;
+        // "CFL of few cells" (5th spike, finding 2): substeps the step would need if the deepest 0.01 / 0.1 / 1 % of the wet coarse cells
+        // were left out of the global CFL (they would take their own substeps)
+        depths.Sort();
+        string Pct(double p) { if (depths.Count == 0) return "-"; int k = Math.Clamp((int)Math.Floor(p * (depths.Count - 1)), 0, depths.Count - 1); float h = depths[k]; return $"{h:0.00}m/{P.Substeps(_lastWorldDt, Dx, h)}ss(n_above={depths.Count - 1 - k})"; }
+        St.DiagPct = depths.Count == 0 ? "" : $"wet={depths.Count} all={hmax:0.00}m/{P.Substeps(_lastWorldDt, Dx, hmax)}ss p99.99={Pct(0.9999)} p99.9={Pct(0.999)} p99={Pct(0.99)}";
     }
 
     private void Detect()
@@ -624,6 +632,51 @@ public sealed class SubWater : IWater
         foreach (int t in coarse.Select(c => TileOf(c)).Distinct()) RefreshTile(t, false);
         St.Edits++;
         return new EditCost(coarse.Count, (long)coarse.Count * M, faces.Count * 2 * F);
+    }
+
+    /// <summary>
+    /// Mitigation 1 of the subgrid risk (agua-realismo-y-renuncias.md §2.1, added 2026-11-28 before measuring): an obstacle cell (wall,
+    /// parapet, building) also raises, as a crest, the strip of its own fine row (column) on the nearest coarse face in x (in y). An obstacle
+    /// inside a coarse cell then blocks the face it is closest to: it moves by up to F/2 fine cells, but it separates the two sides.
+    /// </summary>
+    public bool SnapWalls;
+    /// <summary>Mitigation 1b (added 2026-11-28 after the diagonal wall leaked with SnapWalls): a coarse cell holding an obstacle is sealed (all
+    /// its faces crowned at the obstacle top). Watertight for any wall shape; the wall becomes one coarse cell thick and moves up to F cells.</summary>
+    public bool SealCells;
+    private float[] _wx = Array.Empty<float>(), _wy = Array.Empty<float>();
+
+    /// <summary>Obstacle cells: their fine bed, plus (with SnapWalls) the crest of the nearest coarse face strips. Same cost class as SetFine.</summary>
+    public EditCost SetWall(List<(int fx, int fy, float z)> cells)
+    {
+        var cost = SetFine(cells);
+        if ((!SnapWalls && !SealCells) || F == 1) return cost;
+        if (_wx.Length == 0) { _wx = new float[Bx.Length]; _wy = new float[By.Length]; Array.Fill(_wx, float.NegativeInfinity); Array.Fill(_wy, float.NegativeInfinity); }
+        var faces = new SortedSet<int>();
+        if (SealCells)
+        {
+            // every coarse cell holding an obstacle gets all its F strips on its 4 faces crowned at the obstacle's top
+            var top = new SortedDictionary<int, float>();
+            foreach (var (fx, fy, z) in cells) { int c = (fy / F) * Nx + fx / F; top[c] = top.TryGetValue(c, out var t) ? MathF.Max(t, z) : z; }
+            void Crown(float[] w, int c, float z) { for (int s = 0; s < F; s++) w[c * F + s] = MathF.Max(w[c * F + s], z); faces.Add(c); }
+            foreach (var (c, z) in top)
+            {
+                int cx = c % Nx, cy = c / Nx;
+                if (cx + 1 < Nx) Crown(_wx, c, z); if (cx > 0) Crown(_wx, c - 1, z);
+                if (cy + 1 < Ny) Crown(_wy, c, z); if (cy > 0) Crown(_wy, c - Nx, z);
+            }
+            foreach (int c in faces) BuildFaces(c);
+            return cost with { Strips = cost.Strips + faces.Count * 2 * F };
+        }
+        foreach (var (fx, fy, z) in cells)
+        {
+            int cx = fx / F, cy = fy / F;
+            int fcx = fx % F < F / 2 ? cx - 1 : cx;   // x face: east face of coarse column fcx
+            if (fcx >= 0 && fcx + 1 < Nx) { int c = cy * Nx + fcx; _wx[c * F + fy % F] = MathF.Max(_wx[c * F + fy % F], z); faces.Add(c); }
+            int fcy = fy % F < F / 2 ? cy - 1 : cy;   // y face: south face of coarse row fcy
+            if (fcy >= 0 && fcy + 1 < Ny) { int c = fcy * Nx + cx; _wy[c * F + fx % F] = MathF.Max(_wy[c * F + fx % F], z); faces.Add(c); }
+        }
+        foreach (int c in faces) BuildFaces(c);
+        return cost with { Strips = cost.Strips + faces.Count * 2 * F };
     }
 
     public float FineZ(int fx, int fy) => _zf[fy * NxF + fx];

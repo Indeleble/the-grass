@@ -6,7 +6,7 @@ namespace Base;
 
 public static class Program
 {
-    private const string Commands = "commands: coste fid fid-flujo tormenta tormenta-fid det editar obst muro valle";
+    private const string Commands = "commands: coste fid fid-flujo tormenta tormenta-fid det editar obst muro riesgo valle";
 
     public static int Main(string[] argv)
     {
@@ -29,6 +29,7 @@ public static class Program
             case "editar": Escenarios.Editar(a, c, log, th); break;
             case "obst": Escenarios.ObstFid(a, c, log, th); break;
             case "muro": Escenarios.Muro(a, c, log, th); break;
+            case "riesgo": Escenarios.Riesgo(a, c, log, th); break;
             default: log.Line(Commands); break;
         }
         return 0;

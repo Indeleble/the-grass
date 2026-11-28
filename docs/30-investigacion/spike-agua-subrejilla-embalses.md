@@ -82,6 +82,17 @@ La 8 m agregada por la media (`int8`, tercer spike): no cumple el hidrograma (Io
 | B: fidelidad frente a su base | IoU, error del pico | `fid`, `tormenta-fid` de `lag2` frente a `int` y de `lag8` frente a `sg8` | 1 km | Hipótesis: IoU ≥ 0,99 y pico ≤ 1 %; criterio del usuario: el de su fila | estado del arte (B, hipótesis 2) |
 | B: transiciones | nodos, celdas en nodos, celdas que entran o salen de un nodo por paso, roturas | contadores por paso | 1 y 4 km | Dato (oscilación) | estado del arte (B, riesgo) |
 
+**Añadidas el 2026-11-28, antes de medirlas** (encargo de la principal tras el quinto spike y `agua-realismo-y-renuncias.md` §2.1: obras más finas que la celda gruesa). Todas frente a la 2 m (`sg2`) con las mismas obras, en el valle de 1 km de `fid`; datos en `sim/agua.params.json` (`subrejilla`, `_nota_riesgo`):
+
+| Métrica | Unidad | Cómo se mide | Criterio | Origen |
+|---|---|---|---|---|
+| Muro dentro de la celda gruesa | fuga | `riesgo --casos muro`: el muro de arriba en las 4 columnas finas de la celda gruesa y en diagonal | \|fuga − fuga de la 2 m\| ≤ 5 % del agua entrada | regla 10 de edificios; riesgo 2.1 |
+| Escalón de bancal | volumen que se queda en los bancales a 1 h y a 3 h; IoU > 1 cm en los bancales | `riesgo --casos bancal,bancal-pretil`: ladera en bancales de 6 m de ancho y 0,75 m de escalón que siguen las curvas de nivel (los escalones caen en todas las posiciones de la celda gruesa y en diagonal), sin pretil y con pretil de 0,3 m; 20 mm de lluvia sobre ellos en un paso | \|retenido − retenido en la 2 m\| ≤ 5 % de la lluvia, IoU ≥ 0,9 | terraformación (terrazas); riesgo 2.1 |
+| Edificio de cota elevada dentro de la celda gruesa | IoU en la meseta, error del pico | `riesgo --casos casas`: 150 casas de 4 × 4 m (+3 m) a < 50 m del cauce | IoU ≥ 0,9, pico ≤ 5 % | regla 10 de edificios; riesgo 2.1 |
+| Fila de edificios (caso 8b de edificios) | IoU, pico, remanso: volumen aguas arriba al acabar la meseta frente al mismo sin la fila | `riesgo --casos fila`: fila de casas de 4 m de grueso a través del lecho seco, con un hueco de 12 m en el cauce, en las 4 posiciones de la celda gruesa | IoU ≥ 0,9, pico ≤ 5 %; remanso: dato | edificios 8b; riesgo 2.1 |
+| Mitigación 1 del riesgo | las mismas | variantes `sg8s`, `sg4s`, `sg8vs`: cada celda de obstáculo (muro, pretil, casa) sube también, como coronación, la franja de su fila (columna) en la cara gruesa más cercana; el obstáculo se desplaza hasta F/2 celdas finas | las mismas | `agua-realismo-y-renuncias.md` §2.1, opción 1 |
+| CFL de pocas celdas a 8 m | subpasos si se dejaran fuera del CFL global el 0,01 / 0,1 / 1 % de celdas gruesas más profundas | `tormenta --diag` y `coste --diag` | **ESTIMACIÓN**; dato | quinto spike, hallazgo 2 |
+
 Aclaraciones de medida (no cambian umbrales): (1) la tormenta se compara con la 2D de 2 m, como en S2; (2) el criterio de la lluvia repartida toma la extensión al acabar la lluvia (3 h) y el pico en las 4 h; (3) la estimación de GPU no incluye el render (en el cuarto spike, 1,4–1,8 ms) ni el retardo R = 3; (4) un trozo cuyo interior es todo de un nodo se sigue lanzando si es halo, pero sus celdas interiores salen pronto: se cuentan aparte («abiertas»).
 
 ## Plan

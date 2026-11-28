@@ -64,6 +64,14 @@ public static class Escenarios
             case "sg4v": { var s = Sub("sg4v", 2, false); s.FrictionDepth = true; return s; }
             case "lag8v": { var s = Sub("lag8v", 4, true); s.FrictionDepth = true; return s; }
             case "lag4v": { var s = Sub("lag4v", 2, true); s.FrictionDepth = true; return s; }
+            // mitigation 1 of the subgrid risk (2026-11-28): obstacles also raise the crest of the nearest coarse face strips
+            case "sg8s": { var s = Sub("sg8s", 4, false); s.SnapWalls = true; return s; }
+            case "sg4s": { var s = Sub("sg4s", 2, false); s.SnapWalls = true; return s; }
+            case "sg8vs": { var s = Sub("sg8vs", 4, false); s.FrictionDepth = true; s.SnapWalls = true; return s; }
+            case "sg4vs": { var s = Sub("sg4vs", 2, false); s.FrictionDepth = true; s.SnapWalls = true; return s; }
+            // mitigation 1b (2026-11-28, after the diagonal wall leaked with snapping): coarse cells holding an obstacle are sealed
+            case "sg8w": { var s = Sub("sg8w", 4, false); s.SealCells = true; return s; }
+            case "sg4w": { var s = Sub("sg4w", 2, false); s.SealCells = true; return s; }
             default: throw new ArgumentException(spec);
         }
     }
@@ -124,8 +132,9 @@ public static class Escenarios
                 int warm = (int)(warmH * 3600 / dt);
                 for (int s = 0; s < warm; s++) m.Advance(dt, q);
                 var w = new List<Work>();
-                for (int s = 0; s < steps; s++) { m.Advance(dt, q); w.Add(WorkOf(m)); }
+                for (int s = 0; s < steps; s++) { if (s == steps - 1 && m is SubWater sd && a.Flag("diag")) sd.Diag = true; m.Advance(dt, q); w.Add(WorkOf(m)); }
                 log.Line($"COSTE {spec} {flow} q={F(q, "0.000")} " + Summ(w, "") + $" | balance={m.Imbalance()} hash=0x{m.Hash():X16}");
+                if (m is SubWater sp && sp.Diag) log.Line($"  few-cells CFL {spec} {flow} last step: {sp.St.DiagPct}");
             }
     }
 
@@ -311,6 +320,7 @@ public static class Escenarios
                     var rf = RainAt(s, nRain, rain, g.Cell, c.agua.UnitM3, mask); if (rf != null) m.Rain(rf);
                     m.Advance(dt, c.agua.QEstiaje); w.Add(WorkOf(m));
                     if (m is SubWater sw && sw.Diag && (s < 3 || s % 10 == 9)) diag.Add($"s{s + 1}:hmax={F(sw.St.DiagHmax, "0.00")}(u={F(sw.St.DiagUAtHmax, "0.00")})/moving={F(sw.St.DiagHmaxMoving, "0.00")}");
+                    if (m is SubWater sp && sp.Diag && (s == 4 || s == 29 || s == steps - 1)) log.Line($"  few-cells CFL {spec} runoff={frac} step {s + 1}: {sp.St.DiagPct}");
                     if (a.Flag("trace") && (s < 5 || s % 10 == 9)) log.Line($"  step {s + 1}: {m.Info()}");
                 }
                 log.Line($"TORMENTA {spec} runoff={frac} " + Summ(w, "all") + $" | balance={m.Imbalance()} hash=0x{m.Hash():X16}");
@@ -500,6 +510,165 @@ public static class Escenarios
     {
         double s = 0; for (int fy = 0; fy < g.Ny; fy++) for (int fx = 0; fx < g.Nx; fx++) if (down(fx, fy)) s += m.DepthAt(fx, fy);
         return s * g.Cell * g.Cell;
+    }
+
+    // ------------------------------------------------------------------ risk of works thinner than the coarse cell (added 2026-11-28, before measuring)
+    /// <summary>
+    /// agua-realismo-y-renuncias.md §2.1: a wall, a terrace step or a building inside a coarse cell. Every case against sg2 (2 m) with the
+    /// same works. muro: dam 1 cell thick (leak, as Muro); bancal / bancal-pretil: terraced slope (benches 6 m, steps 0.75 m, with or without a
+    /// 0.3 m parapet), 20 mm of rain on it in one step, water kept on it; casas: 4 m houses on the flooded bed; fila: a row of houses across
+    /// the dry bed with a gap at the channel (backwater upstream). Methods ending in "s" carry mitigation 1 (obstacles snapped to faces).
+    /// </summary>
+    public static void Riesgo(Args a, Cfg c, Registro log, int th)
+    {
+        var f = c.fidelidad; var e = c.subrejilla; uint seed = a.UInt("seed", 42);
+        var v = c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m);
+        var terr = new Terrain(f.lado_m, f.celda_cand_m, seed, v, th); var gc = Grid.From(terr);
+        var specs = new[] { "sg2" }.Concat(a.Str("methods", "sg8,sg8s,sg4,sg4s,sg8vs").Split(',')).ToArray();
+        float cell = gc.Cell, dt = c.agua.paso_mundo_s; int nx = gc.Nx, ny = gc.Ny;
+        float S(int fx, int fy) => MathF.Abs(terr.SignedDistance(fx, fy));
+        foreach (var cs in a.Str("casos", "muro,bancal,bancal-pretil,casas,fila").Split(','))
+        {
+            if (cs == "muro")
+            {
+                int xw = (int)MathF.Round(e.muro_x_m / cell);
+                float crest = v.cota_origen_m - v.pendiente_cauce * e.muro_x_m - v.profundidad_cauce_m + e.muro_altura_m;
+                var walls = new List<(string, Func<int, int, bool>, Func<int, int, bool>)>();
+                foreach (int off in new[] { 0, 1, 2, 3 }) { int x = xw - xw % 4 + off; walls.Add(($"straight x={x * cell} m (fine column {x % 4} of 4)", (fx, fy) => fx == x, (fx, fy) => fx > x)); }
+                walls.Add(("diagonal 45°", (fx, fy) => fx - fy == xw - ny / 2, (fx, fy) => fx - fy > xw - ny / 2));
+                log.Line($"RIESGO muro: 1 fine cell thick, level crest {F(crest, "0.00")} m across the valley; hydrograph rise + plateau; leak = water downstream + water out; criterion |leak - leak_sg2| <= 5 % of inflow");
+                foreach (var (name, wall, down) in walls)
+                {
+                    var obst = new List<(int, int, float)>();
+                    for (int fy = 0; fy < ny; fy++) for (int fx = 0; fx < nx; fx++) if (wall(fx, fy)) obst.Add((fx, fy, MathF.Max(gc.Z[fy * nx + fx], crest)));
+                    var parts = new List<string>(); double refLeak = 0;
+                    foreach (var spec in specs)
+                    {
+                        var r = RunObstacleHydro(spec, gc, c, th, obst, null, down, true);
+                        if (spec == "sg2") refLeak = r.Leak;
+                        string verdict = spec == "sg2" ? "" : Math.Abs(r.Leak - refLeak) <= 0.05 * r.In ? " MEETS" : " FAILS";
+                        parts.Add($"{spec} leak={F(r.Leak, "0")} m3 ({F(100 * r.Leak / r.In, "0.0")} % of {F(r.In, "0")}) bal={r.Imb}{verdict}");
+                    }
+                    log.Line($"  {name}: {string.Join(" | ", parts)}");
+                }
+            }
+            else if (cs is "bancal" or "bancal-pretil") Bancal(cs == "bancal-pretil", specs, gc, terr, v, c, log, th);
+            else if (cs == "casas")
+            {
+                int side = (int)MathF.Round(e.casa_lado_m / cell);
+                var rng = new Rng(seed ^ 0xCA5A5u); var obst = new List<(int, int, float)>(); int n = 0;
+                while (n < e.casas_n)
+                {
+                    int fx = (int)(rng.NextFloat() * (nx - side)), fy = (int)(rng.NextFloat() * (ny - side));
+                    bool ok = S(fx + side / 2, fy + side / 2) < e.casas_banda_m;
+                    for (int j = 0; j < side && ok; j++) for (int i = 0; i < side && ok; i++) if (gc.IsChannel(fx + i, fy + j)) ok = false;
+                    if (!ok) continue;
+                    for (int j = 0; j < side; j++) for (int i = 0; i < side; i++) obst.Add((fx + i, fy + j, gc.Z[(fy + j) * nx + fx + i] + e.edificio_altura_m));
+                    n++;
+                }
+                log.Line($"RIESGO casas: {n} houses {e.casa_lado_m} m (+{e.edificio_altura_m} m) within {e.casas_banda_m} m of the channel; full hydrograph; vs sg2 with the same houses; criterion IoU >= {f.iou_min}, peak <= {f.error_pico_max * 100} %");
+                HydroCompare(specs, gc, c, th, obst, null, log, f);
+            }
+            else if (cs == "fila")
+            {
+                int thick = (int)MathF.Round(e.fila_grueso_m / cell), xr0 = (int)MathF.Round(e.fila_x_m / cell);
+                log.Line($"RIESGO fila: row of houses {e.fila_grueso_m} m thick (+{e.edificio_altura_m} m) across the dry bed, |s| in [{e.fila_hueco_m / 2}, {e.fila_alcance_m}] m (gap at the channel); full hydrograph; upstream volume at the end of the plateau vs sg2");
+                foreach (int off in new[] { 0, 1, 2, 3 })
+                {
+                    int xr = xr0 - xr0 % 4 + off;
+                    var obst = new List<(int, int, float)>();
+                    for (int fy = 0; fy < ny; fy++) for (int fx = xr; fx < xr + thick; fx++) { float s = S(fx, fy); if (s >= e.fila_hueco_m / 2 && s <= e.fila_alcance_m) obst.Add((fx, fy, gc.Z[fy * nx + fx] + e.edificio_altura_m)); }
+                    log.Line($"  row at x={xr * cell} m (fine columns {xr % 4}-{(xr + thick - 1) % 4} of 4):");
+                    HydroCompare(specs, gc, c, th, obst, (fx, fy) => fx < xr, log, f);
+                }
+            }
+        }
+    }
+
+    public sealed class HydroOut { public double[][] Q = Array.Empty<double[]>(); public bool[] Wet = Array.Empty<bool>(); public double RegionVol, Leak, In; public long Imb; }
+
+    /// <summary>Hydrograph of FID with obstacle cells (SetWall). Region volume at the end of the plateau; leak = downstream gain + water out.</summary>
+    public static HydroOut RunObstacleHydro(string spec, Grid gc, Cfg c, int th, List<(int, int, float)> obst, Func<int, int, bool>? region, Func<int, int, bool>? down, bool untilPlateau)
+    {
+        var f = c.fidelidad; float dt = c.agua.paso_mundo_s; var faces = f.caras_control_x_m;
+        int platEnd = (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta) * 3600 / dt);
+        int steps = untilPlateau ? platEnd : (int)Math.Round((f.horas_calentamiento + f.horas_subida + f.horas_meseta + f.horas_bajada + f.horas_final) * 3600 / dt);
+        int cx0 = (int)(f.margen_borde_m / f.celda_cand_m), cx1 = (int)((f.lado_m - f.margen_borde_m) / f.celda_cand_m);
+        var m = (SubWater)Make(spec, gc, c, th, faces);
+        if (obst.Count > 0) m.SetWall(obst);
+        m.InitChannel(c.agua.QEstiaje);
+        var o = new HydroOut { Q = faces.Select(_ => new double[steps]).ToArray() };
+        double down0 = down == null ? 0 : DownVolume(m, down, gc);
+        for (int s = 0; s < steps; s++)
+        {
+            m.Advance(dt, Hydro(f, c.agua, (s + 0.5) * dt / 3600.0));
+            for (int k = 0; k < faces.Length; k++) o.Q[k][s] = m.QAt(k);
+            if (s == platEnd - 1) { o.Wet = Raster(m, 1, gc.Nx, gc.Ny, cx0, cx1, c.agua.profundidad_visible_min_m); if (region != null) o.RegionVol = DownVolume(m, region, gc); }
+        }
+        if (down != null) o.Leak = DownVolume(m, down, gc) + m.UnitsOut() * c.agua.UnitM3 - down0;
+        o.In = m.UnitsIn * c.agua.UnitM3; o.Imb = m.Imbalance();
+        return o;
+    }
+
+    private static void HydroCompare(string[] specs, Grid gc, Cfg c, int th, List<(int, int, float)> obst, Func<int, int, bool>? region, Registro log, FidelidadP f)
+    {
+        HydroOut? rf = null, r0 = null;
+        foreach (var spec in specs)
+        {
+            var r = RunObstacleHydro(spec, gc, c, th, obst, region, null, false);
+            var n0 = RunObstacleHydro(spec, gc, c, th, new(), region, null, false);
+            long changed = n0.Wet.Zip(r.Wet).LongCount(p => p.First != p.Second);
+            string reg = region == null ? "" : $" upstream_vol={F(r.RegionVol, "0")} m3 (without works {F(n0.RegionVol, "0")}, rise {F(r.RegionVol - n0.RegionVol, "0")})";
+            if (spec == "sg2") { rf = r; r0 = n0; log.Line($"    REF sg2: wet_plateau={Count(r.Wet)} (without works {Count(n0.Wet)}, cells changed {changed}) peaks={string.Join('/', r.Q.Select(x => F(x.Max(), "0.000")))}{reg} bal={r.Imb}"); continue; }
+            double worst = 0; for (int k = 0; k < r.Q.Length; k++) worst = Math.Max(worst, Math.Abs(r.Q[k].Max() - rf!.Q[k].Max()) / rf.Q[k].Max());
+            double iou = Iou(r.Wet, rf!.Wet);
+            string regCmp = region == null ? "" : $" | backwater rise: ref {F(rf.RegionVol - r0!.RegionVol, "0")} cand {F(r.RegionVol - n0.RegionVol, "0")} m3";
+            log.Line($"    CAND {spec}: IoU={F(iou, "0.000")} (cand {Count(r.Wet)} / ref {Count(rf.Wet)}) max|peak_err|={F(100 * worst, "0.0")}% cells changed by the works {changed} (ref {rf.Wet.Zip(r0!.Wet).LongCount(p => p.First != p.Second)}){reg}{regCmp} bal={r.Imb} -> {(iou >= f.iou_min && worst <= f.error_pico_max ? "MEETS" : "FAILS")}");
+        }
+    }
+
+    /// <summary>Terraced slope: benches of bancal_ancho_m along the contours (distance to the centreline), steps of bancal_escalon_m; with a
+    /// parapet, every bench cell next to a lower cell is raised bancal_pretil_m (an obstacle). 20 mm of rain on the terraces in one step.</summary>
+    private static void Bancal(bool pretil, string[] specs, Grid gc, Terrain terr, ValleParams v, Cfg c, Registro log, int th)
+    {
+        var e = c.subrejilla; float cell = gc.Cell, dt = c.agua.paso_mundo_s; int nx = gc.Nx, ny = gc.Ny;
+        var zb = new float[nx * ny]; var inR = new bool[nx * ny];
+        for (int fy = 0; fy < ny; fy++) for (int fx = 0; fx < nx; fx++)
+            {
+                int i = fy * nx + fx; float px = (fx + 0.5f) * cell, s = MathF.Abs(terr.SignedDistance(fx, fy));
+                zb[i] = gc.Z[i];
+                if (px < e.bancal_x_m[0] || px >= e.bancal_x_m[1] || s < e.bancal_s_m[0] || s >= e.bancal_s_m[1] || gc.IsChannel(fx, fy)) continue;
+                inR[i] = true;
+                int k = (int)MathF.Floor((s - e.bancal_s_m[0]) / e.bancal_ancho_m);
+                zb[i] = v.cota_origen_m - v.pendiente_cauce * px + Terrain.Profile(v, e.bancal_s_m[0]) + k * e.bancal_escalon_m;
+            }
+        var benches = new List<(int, int, float)>(); var lips = new List<(int, int, float)>();
+        for (int fy = 1; fy < ny - 1; fy++) for (int fx = 1; fx < nx - 1; fx++)
+            {
+                int i = fy * nx + fx; if (!inR[i]) continue;
+                bool lip = zb[i - 1] < zb[i] - 0.01f || zb[i + 1] < zb[i] - 0.01f || zb[i - nx] < zb[i] - 0.01f || zb[i + nx] < zb[i] - 0.01f;
+                if (pretil && lip) lips.Add((fx, fy, zb[i] + e.bancal_pretil_m)); else benches.Add((fx, fy, zb[i]));
+            }
+        float rain = c.agua.lamina_tormenta_mm * 1e-3f; int steps = (int)Math.Round(e.bancal_horas * 3600 / dt), h1 = (int)Math.Round(3600 / dt);
+        double rainM3 = inR.Count(x => x) * (double)cell * cell * rain;
+        bool InR(int fx, int fy) => inR[fy * nx + fx];
+        log.Line($"RIESGO {(pretil ? "bancal-pretil" : "bancal")}: {inR.Count(x => x)} fine cells of terraces (benches {e.bancal_ancho_m} m, steps {e.bancal_escalon_m} m{(pretil ? $", parapet {e.bancal_pretil_m} m on {lips.Count} cells" : "")}); {c.agua.lamina_tormenta_mm} mm on them in one step = {F(rainM3, "0")} m3; estiaje inflow; {e.bancal_horas} h; criterion |kept - kept_sg2| <= 5 % of the rain and IoU(>1 cm, terraces) >= 0.9");
+        bool[] Wet(SubWater m, float thr) { var w = new bool[nx * ny]; for (int fy = 0; fy < ny; fy++) for (int fx = 0; fx < nx; fx++) if (inR[fy * nx + fx]) w[fy * nx + fx] = m.DepthAt(fx, fy) > thr; return w; }
+        double kept1R = 0, keptR = 0; bool[] w1R = Array.Empty<bool>(), wR = Array.Empty<bool>();
+        foreach (var spec in specs)
+        {
+            var m = (SubWater)Make(spec, gc, c, th, Array.Empty<float>());
+            m.SetFine(benches); if (lips.Count > 0) m.SetWall(lips);
+            m.InitChannel(c.agua.QEstiaje);
+            double v0 = DownVolume(m, InR, gc);
+            m.Rain((x, y) => inR[y * nx + x] ? rain : 0f);
+            double kept1 = 0; bool[] w1 = Array.Empty<bool>();
+            for (int s = 0; s < steps; s++) { m.Advance(dt, c.agua.QEstiaje); if (s == h1 - 1) { kept1 = DownVolume(m, InR, gc) - v0; w1 = Wet(m, 0.01f); } }
+            double kept = DownVolume(m, InR, gc) - v0; var w = Wet(m, 0.01f);
+            if (spec == "sg2") { kept1R = kept1; keptR = kept; w1R = w1; wR = w; log.Line($"  REF sg2: kept 1 h {F(kept1, "0")} m3 ({F(100 * kept1 / rainM3, "0")} %), end {F(kept, "0")} m3 ({F(100 * kept / rainM3, "0")} %), wet>1cm 1 h {Count(w1)} end {Count(w)} bal={m.Imbalance()}"); continue; }
+            double iou1 = Iou(w1, w1R), iou = Iou(w, wR); bool ok = Math.Abs(kept1 - kept1R) <= 0.05 * rainM3 && Math.Abs(kept - keptR) <= 0.05 * rainM3 && iou1 >= 0.9 && iou >= 0.9;
+            log.Line($"  CAND {spec}: kept 1 h {F(kept1, "0")} m3 ({F(100 * kept1 / rainM3, "0")} %), end {F(kept, "0")} m3 ({F(100 * kept / rainM3, "0")} %) | IoU>1cm 1 h {F(iou1, "0.000")} end {F(iou, "0.000")} (wet {Count(w1)}/{Count(w)}) bal={m.Imbalance()} -> {(ok ? "MEETS" : "FAILS")}");
+        }
     }
 
     // ------------------------------------------------------------------ obstacles: buildings on the floodplain, coarse candidates against the same buildings at 2 m

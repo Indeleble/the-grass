@@ -88,6 +88,19 @@ public sealed class SubrejillaP
     public float flujo_horas { get; set; }
     public float muro_x_m { get; set; }
     public float muro_altura_m { get; set; }
+    public float[] bancal_x_m { get; set; } = Array.Empty<float>();
+    public float[] bancal_s_m { get; set; } = Array.Empty<float>();
+    public float bancal_ancho_m { get; set; }
+    public float bancal_escalon_m { get; set; }
+    public float bancal_pretil_m { get; set; }
+    public float bancal_horas { get; set; }
+    public float casa_lado_m { get; set; }
+    public int casas_n { get; set; }
+    public float casas_banda_m { get; set; }
+    public float fila_x_m { get; set; }
+    public float fila_grueso_m { get; set; }
+    public float fila_hueco_m { get; set; }
+    public float fila_alcance_m { get; set; }
 }
 
 public sealed class TiempoP
