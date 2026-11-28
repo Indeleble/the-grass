@@ -106,6 +106,10 @@ ADR del método del agua (resolución de cálculo frente a resolución publicada
 |---|---|---|---|
 | 2026-11-28 | a031805 | `detectar --threads 4` | `resultados/2026-11-28-detectar.txt` |
 | 2026-11-28 | e9d55ec | `det --methods sg8,rl8x,sg4,rl4x,rl8` · `det-rl` | `resultados/2026-11-28-det-marco.txt`, `2026-11-28-det-rl.txt` |
+| 2026-11-28 | 4fb9e16 | `riesgo --methods sg8s,rl8,rl8e,rl4,rl8g` | `resultados/2026-11-28-riesgo-rl.txt` |
+| 2026-11-28 | c888b15 | `fid --ref int --methods rl8all,sg8,rl8` · `editar-rl` | `resultados/2026-11-28-fid-marco.txt`, `2026-11-28-editar-rl.txt` |
+| 2026-11-28 | a4f7f48 | `colonia --coste` | `resultados/2026-11-28-colonia.txt` |
+| 2026-11-28 | 8756b4d | `colonia --tamanos 1 --methods rl8 --coste --no-pico --reparto-h 3 --coste-methods sg8,rl8` | `resultados/2026-11-28-colonia-reparto.txt` |
 
 ## Resultados
 Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** con el rendimiento de G (métrica 12).
@@ -165,7 +169,37 @@ Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** co
 - `rl8all` (todas las celdas interiores refinadas) frente a la 2 m entera: **IoU 1,000 en la meseta, 0,992 tras la bajada y pico 0,0 %**: la interfaz y el subciclado no alteran el cauce.
 - En el valle del cauce (ruido 0,1 m) `rl8` **no refina ninguna celda** y da el **mismo hash** que `sg8`. Su fidelidad en el cauce y en la tormenta repartida es, por tanto, la de `sg8` medida en el sexto spike (cumple frente a la 0,5 m); la lluvia no cambia la detección, que solo depende de las cotas.
 
-### 5. Coste de rehacer el refinado al editar (métrica 13)
+### 5. Colonia grande: celdas refinadas y coste (métricas 10, 11 y 12)
+`colonia --coste` → `resultados/2026-11-28-colonia.txt`. Valle de 4 km (250 000 celdas gruesas de 8 m; 1 000 000 de 4 m).
+
+**Celdas refinadas** (entre paréntesis, % de las celdas gruesas tocadas por ese tipo de obra que se refinan):
+
+| Colonia | Método | Refinadas (naturales) | % del mapa | Bancales | Acequias | Muros | Edificios | Filas |
+|---|---|---|---|---|---|---|---|---|
+| Pequeña | `rl8` | 1 341 (380) | 0,54 % | 807 (64 %) | 85 (36 %) | 76 (44 %) | 5 (5 %) | 6 (5 %) |
+| Pequeña | `rl4` | 600 (0) | 0,06 % | 553 (13 %) | 46 (9 %) | 1 (0 %) | 3 (1 %) | 0 |
+| **Grande** | **`rl8`** | **4 343 (380)** | **1,74 %** | 3 350 (73 %) | 343 (38 %) | 354 (44 %) | 31 (7 %) | 38 (11 %) |
+| Grande | `rl4` | 2 629 (0) | 0,26 % | 2 450 (15 %) | 180 (9 %) | 15 (1 %) | 1 (0 %) | 5 (1 %) |
+| Grande | `rl8e` | 77 214 (71 460) | 30,9 % | 95 % | 88 % | 100 % | 88 % | 89 % |
+
+- Los **bancales** son casi todo el refinado (3 350 de 4 343 con 20 ha). Los muros y las acequias refinan en torno al 40 % de las celdas que tocan (las que no tocan una cara). Los edificios y las filas apenas refinan: el agua los rodea o caen sobre una cara.
+- `rl8e` y `rl4e` refinan un cuarto o un tercio del mapa por el relieve natural: descartadas como detector.
+
+**Coste contado y velocidad ESTIMADA en GPU** (mediana por paso de 60 s; trabajo equivalente de G según la métrica 12; 10x ⇔ ≤ 20 M):
+
+| Colonia | Escenario | `sg8` | `rl8` (dos niveles) | `rl8g` (sin subciclado) |
+|---|---|---|---|---|
+| Pequeña | Pico | 4,56 M · 29–44x | 5,13 M · 26–39x | 17,8 M · 7,5–11x |
+| Pequeña | Tormenta 100 % de golpe | 53,6 M · 2,5–3,7x | 60,9 M · 2,2–3,3x | 221 M · 0,6–0,9x |
+| **Grande** | **Pico** | 4,83 M · 28–41x | **8,12 M · 16–25x** | 21,3 M · 6,3–9,4x |
+| **Grande** | **Tormenta 100 % de golpe** | 54,5 M · 2,4–3,7x | **72,5 M · 1,8–2,8x** | 224 M · 0,6–0,9x |
+
+Desglose de `rl8` en la colonia grande: en el pico, 1,34 M celdas gruesas·subpaso + 2,82 M finas + 1,12 M franjas, con r = 4 (39 subpasos gruesos y 153 finos). En la tormenta, 14,9 M + 16,1 M + 5,5 M, con r = 4–5.
+- El refinado de la colonia grande cuesta **+68 % en el pico y +33 % en la tormenta de golpe** sobre `sg8`. Con un 1,7 % del mapa refinado, las celdas finas ya pesan tanto como todas las gruesas: cada celda gruesa refinada son 16 finas que hacen r ≈ 4 veces más subpasos (unas 64 veces el trabajo de una gruesa).
+- **El subciclado de dos niveles es imprescindible**: sin él (`rl8g`) todo el mapa toma el CFL de 2 m y el trabajo se multiplica por 2,6–3,1.
+- La tormenta de golpe no llega a 10x con ningún método (ya pasaba en el sexto spike con `sg8`); la tormenta repartida, abajo.
+
+### 6. Coste de rehacer el refinado al editar (métrica 13)
 `editar-rl` (1 km, pico, ediciones entre pasos; 4, 4 y 1 hilos) → `resultados/2026-11-28-editar-rl.txt`.
 
 | Edición | Método | Celdas gruesas que se vuelven a detectar | Operaciones de detección | Pasan a refinadas / a gruesas | Unidades repartidas | Caras puestas a cero |
