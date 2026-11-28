@@ -84,6 +84,28 @@ public static class ExpUniones
         }
     }
 
+    /// <summary>Huecos finos de A (0,02 m de muestreo) y altura del terreno frente a la malla en cada hueco: busca rendijas que el muestreo de 0,1 m no ve.</summary>
+    public static void Fino(Args a, Registro log)
+    {
+        var p = Cargar(a);
+        foreach (var c in Uniones.Casos.Minimos(p))
+        {
+            var ter = new Terreno(p, c.PendienteGrados);
+            var fa = new FormaA(c, ter, p);
+            var ideal = new Ideal(c.Red);
+            var libres = Enumerable.Range(0, c.Red.Nodos.Count).Where(n => c.Red.Grado(n) == 1).Select(n => c.Red.Nodos[n]).ToArray();
+            double s = 0.02, area = 0; V2 peor = default; int n = 0;
+            for (double y = -30; y < 30; y += s)
+                for (double x = -30; x < 30; x += s)
+                {
+                    var q = new V2(x, y);
+                    if (libres.Any(l => (q - l).Len < 3)) continue;
+                    if (ideal.F(q) <= 0 && fa.Sd(q) > 0) { area += s * s; peor = q; n++; }
+                }
+            log.Line($"{c.Nombre,-9} huecos finos A: {Registro.F(area, "0.0000")} m² en {n} muestras (último en {peor})");
+        }
+    }
+
     public static void Barridos(Args a, Registro log)
     {
         var p = Cargar(a);

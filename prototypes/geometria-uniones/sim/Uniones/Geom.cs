@@ -75,9 +75,15 @@ public sealed class Pieza
     public readonly V2[] P;
     public readonly double MinX, MaxX, MinY, MaxY;
 
-    public Pieza(IEnumerable<V2> pts)
+    /// <summary>Arista i (de P[i-1] a P[i]) compartida con otra pieza: no es borde de la huella.</summary>
+    public readonly bool[] Interno;
+
+    public Pieza(IEnumerable<V2> pts, Func<V2, V2, bool>? esInterno = null)
     {
         P = pts.ToArray();
+        Interno = new bool[P.Length];
+        if (esInterno != null)
+            for (int i = 0, j = P.Length - 1; i < P.Length; j = i++) Interno[i] = esInterno(P[j], P[i]);
         MinX = P.Min(v => v.X); MaxX = P.Max(v => v.X); MinY = P.Min(v => v.Y); MaxY = P.Max(v => v.Y);
     }
 
@@ -89,20 +95,24 @@ public sealed class Pieza
         bool inside = false;
         for (int i = 0, j = P.Length - 1; i < P.Length; j = i++)
             if ((P[i].Y > p.Y) != (P[j].Y > p.Y) && p.X < (P[j].X - P[i].X) * (p.Y - P[i].Y) / (P[j].Y - P[i].Y) + P[i].X) inside = !inside;
-        return inside;
+        if (inside) return true;
+        // un punto sobre una costura entre piezas cuenta como dentro de ambas
+        for (int i = 0, j = P.Length - 1; i < P.Length; j = i++)
+            if (G.DistSeg(p, P[j], P[i], out _) < 1e-7) return true;
+        return false;
     }
 
-    /// <summary>Distancia con signo; fuera de la caja ampliada en <paramref name="corte"/> devuelve +corte.</summary>
-    public double Sd(V2 p, double corte)
+    /// <summary>Distancia sin signo al borde propio de la pieza (sin las aristas internas); fuera de la caja ampliada devuelve <paramref name="corte"/>.</summary>
+    public double DistBorde(V2 p, double corte)
     {
         if (!EnCaja(p, corte)) return corte;
-        double d = double.MaxValue;
+        double d = corte;
         for (int i = 0, j = P.Length - 1; i < P.Length; j = i++)
         {
+            if (Interno[i]) continue;
             double e = G.DistSeg(p, P[j], P[i], out _);
             if (e < d) d = e;
         }
-        if (Dentro(p)) d = -d;
-        return Math.Min(d, corte);
+        return d;
     }
 }

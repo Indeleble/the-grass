@@ -1,0 +1,11 @@
+# fino fino
+# 2026-11-28 20:59 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+t90       huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+t30       huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+x_obl     huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+y3        huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+anchos    huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+star5     huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+lateral   huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))
+anillo    huecos finos A: 0.0328 m² en 82 muestras (último en (0.24,13.48))
+ladera10  huecos finos A: 0.0000 m² en 0 muestras (último en (0,0))

@@ -161,6 +161,7 @@ public static class Poligonos
 public sealed class Rasante
 {
     private readonly Red _red;
+    public Red Red => _red;
     private readonly Terreno _ter;
     private readonly double[] _rnuc, _z;
     private readonly double _rampa;
@@ -238,7 +239,17 @@ public sealed class FormaA : IForma
         double z = Rasante.ZNodo(u.Nodo) + p.OffsetMallaM;
         var tris = Poligonos.OrejasCortadas(u.Contorno);
         // los triángulos del núcleo son una sola pieza para la huella (el contorno)
-        Piezas.Add(new Pieza(u.Contorno));
+        var u0 = u; var c0 = Rasante.Red.Nodos[u.Nodo];
+        bool EsCorte(V2 a, V2 b)
+        {
+            foreach (var r in u0.Ramas)
+            {
+                var ra = c0 - r.N * r.H + r.D * r.Sc; var rb = c0 + r.N * r.H + r.D * r.Sc;
+                if (((a - ra).Len < 1e-6 && (b - rb).Len < 1e-6) || ((a - rb).Len < 1e-6 && (b - ra).Len < 1e-6)) return true;
+            }
+            return false;
+        }
+        Piezas.Add(new Pieza(u.Contorno, EsCorte));
         foreach (var t in tris)
             Malla.Tri(u.Contorno[t[0]], z, u.Contorno[t[1]], z, u.Contorno[t[2]], z);
     }
@@ -266,14 +277,22 @@ public sealed class FormaA : IForma
             l0 = l; r0 = r; z0 = z;
         }
         var a1 = a + tr.Dir * sa; var b1 = a + tr.Dir * (tr.Largo - sb);
-        Piezas.Add(new Pieza(new[] { a1 - nn * tr.Mitad, b1 - nn * tr.Mitad, b1 + nn * tr.Mitad, a1 + nn * tr.Mitad }));
+        var rect = new[] { a1 - nn * tr.Mitad, b1 - nn * tr.Mitad, b1 + nn * tr.Mitad, a1 + nn * tr.Mitad };
+        // los lados cortos (en los núcleos) son costuras; los largos son borde
+        Piezas.Add(new Pieza(rect, (p0, p1) => Math.Abs(V2.Dot(p1 - p0, tr.Dir)) < 1e-6));
     }
 
+    /// <summary>Distancia con signo a la unión de piezas: signo por pertenencia a alguna pieza; módulo al borde exterior (sin costuras entre piezas).</summary>
     public double Sd(V2 p)
     {
         double d = Corte;
-        foreach (var pz in Piezas) { double e = pz.Sd(p, Corte); if (e < d) d = e; }
-        return d;
+        bool dentro = false;
+        foreach (var pz in Piezas)
+        {
+            double e = pz.DistBorde(p, Corte); if (e < d) d = e;
+            if (!dentro && pz.Dentro(p)) dentro = true;
+        }
+        return dentro ? -d : d;
     }
 }
 

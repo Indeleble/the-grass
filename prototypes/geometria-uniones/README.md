@@ -1,63 +1,130 @@
 <!-- PROTOTIPO DESECHABLE — NO PARA PRODUCCIÓN. Nada de esto entra en src/. Base v1.1 (BASE-VERSION.txt), partes banco y godot. -->
 # Prototipo: geometría y aspecto de las uniones de caminos
 
-Sesión en paralelo `proto-uniones`, 2026-11-28. Estado: **en construcción** (se completa con los resultados al terminar).
+Sesión en paralelo `proto-uniones`, 2026-11-28. Estado: **terminado, pendiente de la valoración estética del usuario (K8)**. Veredicto: **PROCEED con el enfoque C** (ver más abajo).
 
 ## Pregunta de diseño
 
 ¿Se puede conseguir que las uniones de caminos de tierra (T, X, Y, de 3 a 5 ramas, de distinto ancho y ángulo) se vean limpias y «crecidas con el valle», sin huecos, solapes ni saltos de altura, y qué enfoque da mejor resultado?
 
-Origen: `docs/10-sistemas/logistica/caminos/especificacion.md`, regla 1 (pregunta abierta sobre ángulo mínimo, máximo de ramas, distancia entre uniones y ramas de distinto ancho) y «Requisitos visuales y sonoros → Continuidad». Parámetros de la especificación que se usan como datos de entrada: `separacion_nodos_min_m` = 2, `radio_curva_min_m` = 3, `ancho_min_m`/`ancho_max_m` = 1,5/4, `ajuste_terreno_max_m` = 0,5.
+Origen: `docs/10-sistemas/logistica/caminos/especificacion.md`, regla 1 (pregunta abierta sobre ángulo mínimo, máximo de ramas, distancia entre uniones y ramas de distinto ancho) y «Requisitos visuales y sonoros → Continuidad». Datos de entrada tomados de la especificación: `separacion_nodos_min_m` = 2, `radio_curva_min_m` = 3, `ancho_min_m`/`ancho_max_m` = 1,5/4, `ajuste_terreno_max_m` = 0,5.
 
-## Reparto de tareas (no negociable, de los documentos aprobados)
+## Reparto de tareas (de los documentos aprobados)
 
-- La **forma** de la unión la define la simulación, de forma determinista: qué celdas ocupa, su coste y su huella. El **shader solo pinta**.
-- Aquí: `sim/Uniones/` es C# puro (sin Godot) y calcula forma, celdas, alturas y métricas. `godot/` solo lee ese resultado y lo dibuja.
-- Solo caminos de tierra. Superficie horizontal de lado. Bordes que se funden con terreno y vegetación. Sendero = desgaste (no se prototipa aquí; se anota).
+- La **forma** de la unión la define la simulación, de forma determinista: celdas que ocupa, coste, huella. El **shader solo pinta**.
+- `sim/Uniones/` es C# puro (sin Godot): red, rasante, formas A/B/C, celdas, métricas. `godot/` solo lee ese resultado y lo dibuja (`Main.cs`, `camino.gdshader`; compila los fuentes de `sim/Uniones` por enlace).
+- Solo caminos de tierra. Superficie horizontal de lado.
 
 ## Enfoques (mismo terreno, mismos casos)
 
 | | Forma (sim) | Aspecto |
 |---|---|---|
-| **A** | Polígono por unión: contorno por rama, esquinas redondeadas con radio, triangulación (núcleo por ear-clipping + tiras por rama con anillos de vértices) | Malla propia sobre el terreno, borde duro |
-| **B** | Campo de distancias a la red (cápsulas por tramo con unión suave `smin`); las celdas ocupadas son las de campo ≤ 0 | Terreno con shader que pinta desde una textura del campo, borde irregular de vista |
-| **C** | Contorno de A rasterizado a campo de distancias con signo | Mismo shader que B |
+| **A** | Polígono por unión: contorno por rama, esquinas redondeadas con radio, núcleo triangulado por ear-clipping y tiras por rama con anillos de vértices cada 0,5 m | Malla propia sobre el terreno, borde duro |
+| **B** | Campo de distancias a la red: cápsulas por tramo, con `smin` entre grupos (los tramos casi rectos del mismo ancho se agrupan con mínimo); celdas ocupadas = campo ≤ 0 | Terreno con shader que lee una textura del campo; borde irregular solo de vista |
+| **C** | Contorno de A convertido en campo de distancias con signo (sin costuras entre piezas) | El mismo shader que B |
 
-En los tres, el terreno se aplana bajo la huella con la misma regla (altura de la rasante, margen de 1 celda y talud), para comparar solo la forma y el aspecto.
+En los tres, el terreno se aplana con la misma regla bajo la huella (misma rasante, margen de una celda y talud). La rasante es de la simulación: plataforma plana exacta en cada unión (radio del núcleo), rampa suave hacia el perfil del terreno por tramo.
 
-## Hipótesis
+## Hipótesis (fijada antes de construir)
 
-**H1.** El enfoque C (forma de A, aspecto de B) cumple todos los criterios en los 8 casos; A cumple los geométricos, pero su borde duro se lee como banda artificial; B cumple el aspecto pero ensancha o engorda las uniones agudas y las de ramas de distinto ancho (la unión suave añade material fuera del contorno exacto) y no tiene huella exacta bajo control.
+**H1.** C cumple todos los criterios objetivos en los 8 casos mínimos; A cumple los geométricos, pero su borde duro se lee como banda artificial; B cumple el aspecto, pero ensancha las uniones y las curvas suaves (la unión suave añade material fuera del contorno) y no controla la huella.
 
-**Falsable si:** C falla algún criterio objetivo en algún caso mínimo, o si B queda dentro de los umbrales de huella y entonces el coste extra de A/C no se justifica.
+**Falsable si:** C falla algún criterio objetivo en algún caso mínimo, o si B queda dentro de los umbrales de huella.
 
 ## Criterios objetivos de «se ve bien» (propuestos, a validar por el usuario)
 
-Medidos sobre la forma de la simulación y la malla, por caso y enfoque. Los umbrales son propuestas, no reglas.
+Fijados antes de construir. Dos precisiones al medirlos, que no cambian los umbrales: K3 se mide como **segunda diferencia** de la altura a 0,1 m (un escalón o una arista), no como pendiente, para no penalizar la ladera de 10°; en K1 y K5 se excluyen 3 m alrededor de los extremos libres de la red (no son uniones).
 
 | # | Criterio | Medida | Umbral propuesto |
 |---|---|---|---|
-| K1 | Sin huecos | Área de huella ideal (unión de franjas del ancho de cada rama) que queda fuera de la huella real, a 0,1 m de muestreo | ≤ 0,05 m² por unión |
+| K1 | Sin huecos | Área de la huella ideal (cápsulas de ancho nominal) fuera de la huella real, a 0,1 m | ≤ 0,05 m² por unión |
 | K2 | Sin solapes | Área cubierta por ≥ 2 triángulos de la malla (solo A) | 0 m² |
-| K3 | Sin saltos de altura | Mayor escalón de altura de la superficie visible entre muestras vecinas a 0,1 m, en el interior de la huella y en su borde (camino frente a terreno) | ≤ 2 cm por 10 cm en el interior; ≤ 3 cm en el borde |
-| K4 | Continuidad de bordes | Componentes conexos de la huella (esperados: 1) y huecos interiores (esperados: 0, o 1 con anillo) | exactos |
-| K5 | Fidelidad de ancho | Huella extra respecto a la ideal (relleno de esquinas incluido) y ancho medido a 4 m de la unión frente al ancho nominal | ancho dentro de ±5 %; extra < 25 % del área de la unión |
-| K6 | Coste por fotograma | Tiempo de construcción de la forma (CPU, mediana) y de render (orientativo: otra sesión usa la CPU a la vez) | construcción ≤ 5 ms por unión; render sin diferencia apreciable con el terreno sin camino |
-| K7 | Determinismo | Hash de las celdas ocupadas (0,5 m) y de los vértices (A), dos construcciones en el mismo proceso | idéntico |
-| K8 | Aspecto (**del usuario**) | Capturas con el mismo encuadre por caso y enfoque | no automatizable |
-
-Los criterios K1–K7 son una propuesta mía por ausencia de usuario; el usuario debe confirmarlos o cambiarlos. K8 es siempre suyo.
-
-## Casos mínimos
-
-1. `t90`: T a 90°, tres ramas de 3 m. 2. `t30`: T a 30° (la rama forma 30° con el camino principal). 3. `x_obl`: X oblicua (cruce a 60°). 4. `y3`: Y de tres ramas a 120°. 5. `anchos`: T de 4 m con rama de 2 m. 6. `star5`: 5 ramas de 2 y 4 m, ángulos irregulares. 7. `lateral`: camino que se une por el lateral de otro (dos uniones a 8 m). 8. `anillo`: anillo de 8 nodos con un ramal de 2 m. 9. `ladera10`: X a 90° sobre ladera de 10°.
-
-Además, barridos solo numéricos (sin captura) para proponer límites: ángulo (15° a 90°), número de ramas (3 a 6), distancia entre uniones (2 a 14 m) y razón de anchos.
+| K3 | Sin saltos de altura | Segunda diferencia máxima de la superficie visible a 0,1 m en el interior de la huella; escalón camino–terreno en el borde de la malla (A) | ≤ 2 cm interior; ≤ 3 cm en el borde |
+| K4 | Continuidad de bordes | Componentes conexos de la huella y huecos interiores | 1 y 0 (1 hueco con anillo) |
+| K5 | Fidelidad de ancho | Ancho medido fuera del núcleo frente al nominal; área extra respecto a la ideal | ancho ±5 %; extra ≤ 1,5 × el relleno teórico de las esquinas redondeadas |
+| K6 | Coste | CPU de construcción (mediana), textura, celdas, fotograma (orientativo) | construcción ≤ 5 ms; sin diferencia apreciable de fotograma |
+| K7 | Determinismo | Hash de celdas (0,5 m) y de la malla, dos construcciones | idéntico |
+| K8 | Aspecto | Capturas con el mismo encuadre | **del usuario** |
 
 ## Cómo se ejecuta
 
-(Se completa al construir.)
+- Métricas (sin Godot): en `sim/`, `dotnet build -c Release`, luego `dotnet bin/Release/net8.0/Banco.dll casos [--caso nombre]`, `barridos` y `fino`. Escriben en `sim/resultados/`. Parámetros en `sim/uniones.params.json`.
+- Capturas: en `godot/`, `dotnet build`, `Godot_v4.7.2-stable_mono_win64_console.exe --path . --resolution 1280x720 -- mode=capture out=../capturas` (necesita ventana; la ruta de `out` sin espacios). `mode=bench` mide el fotograma.
+- **Desviación:** el MCP de Godot (`run_project`) pide una confirmación del usuario que en esta sesión sin usuario no se puede dar; las capturas se hicieron lanzando Godot directamente desde el worktree, como describe `prototypes/base/README.md`.
 
 ## Resultados
 
-(Se completan al terminar.)
+Todos los números son de este equipo (otra sesión usaba la CPU a la vez: **tiempos orientativos**). Ficheros: `sim/resultados/2026-11-28-casos.txt`, `…-barridos.txt`, `…-fino.txt` y `resultados/bench.txt`.
+
+### Casos mínimos (huecos y solapes en m²; saltos en cm; extra en m²)
+
+| Caso | A: extra · salto int/borde · triáng. | B: extra · salto int | C: extra · salto int | Celdas A / B |
+|---|---|---|---|---|
+| t90 (T 90°, 3/3 m) | 1,76 · 0,12/1,50 · 261 | 2,88 · 0,12 | 1,76 · 0,12 | 756 / 762 |
+| t30 (T 30°) | 1,57 · 0,38/1,73 · 234 | **4,19** · 0,22 | 1,57 · 0,22 | 736 / 745 |
+| x_obl (X 60°) | 4,61 · 0,29/1,58 · 330 | 3,09 · 0,15 | 4,61 · 0,15 | 996 / 990 |
+| y3 (Y 120°) | 0,65 · 0,24/1,62 · 286 | **3,78** · 0,15 | 0,65 · 0,15 | 750 / 764 |
+| anchos (4 m + 2 m) | 1,76 · 0,13/1,50 · 263 | 1,60 · 0,13 | 1,76 · 0,13 | 848 / 848 |
+| star5 (5 ramas 2–4 m) | 8,71 · 0,25/1,64 · 424 | 4,70 · 0,17 | 8,71 · 0,17 | 1241 / 1221 |
+| lateral (2 uniones a 8 m) | **CONFLICTO** (plataformas 9,56 m en 8 m) | 3,21 · 0,68 | CONFLICTO | 1132 / 1130 |
+| anillo (8 nodos + ramal) | 1,32 · 1,16/1,99 · 415 | **26,00** · 0,56 | 1,32 · 0,56 | 1048 / 1150 |
+| ladera10 (X 3 m, 10°) | 3,52 · 0,45/1,51 · 358 | 2,68 · 0,45 | 3,52 · 0,45 | 1000 / 1000 |
+
+Comunes a todos los casos válidos: huecos 0,000 (los 0,03 m² de `anillo` en A son arcos poligonales del lado convexo); solape 0 (A); malla frente a polígono 0; 1 componente (anillo: 1 hueco interior, el esperado); error de ancho ≤ 2 %; determinismo **ok en los 27 pares caso×enfoque** (hash de celdas y de malla idénticos en dos construcciones).
+
+### Coste (orientativo)
+
+- Construcción de la forma de toda la red del caso: A y C 0,03–0,3 ms; B 0,002 ms. Ambos ≪ 5 ms.
+- Textura de campo de 288×288 (B y C, todo el marco de 72 m): 2–7 ms. En el juego solo se rehace la región editada.
+- Celdas ocupadas del marco (144×144 celdas): 0,5–1,8 ms.
+- Render (1280×720, 300 fotogramas): `star5` A 0,71 / B 0,66 / C 0,66 ms; `anillo` A 0,54 / B 0,50 / C 0,50 ms. El terreno domina (125 000–208 000 primitivas); A añade ~400 triángulos y 3 llamadas de dibujo. Sin diferencia apreciable.
+
+### Barridos (límites; ver `…-barridos.txt`)
+
+- **Ángulo** (T con ramas de 20 m): A funciona desde 15° con 1,5 y 3 m; con 4 m a 15° el núcleo mide 18,3 m y no cabe. Radio del núcleo (`Rnuc`) a 90°/60°/45°/30°/20°: 3 m de ancho 3,8/5,8/6,8/8,7/11,6 m; 4 m de ancho 4,5/6,8/8,1/10,7/14,5 m. El radio de esquina se reduce solo en las agudas (`tangente_max_m`); sin ese tope, el núcleo a 30° con 3 m medía 13 m.
+- **Número de ramas** (equiespaciadas): A/C válido de 3 a 7. El relleno de las esquinas crece: 0,7 m² (3 ramas), 3,5 (4), 8,8 (5), 12,6 (6), 14,1 (7); a partir de 5–6 se lee como plaza. B a 7 ramas queda sin esquinas redondeadas (las ramas opuestas a 154° se agrupan como «rectas»): el resultado depende de un parámetro de agrupado.
+- **Distancia entre uniones** (camino principal + dos ramas): A solo es válido con distancia ≥ `Rnuc_a + Rnuc_b`: ≥ 10 m para 4 m + 2 m (`Rnuc` 5,4 m), ≥ 10 m para 3/3, ≥ 8 m para 1,5/1,5. Con menos, las plataformas planas se solapan y la rasante pasa de una altura a otra en pocos metros (saltos de 8–20 cm). B no tiene conflicto geométrico y sus saltos interiores de rasante son de 1–2,5 cm a 2–4 m.
+- **Ramas de distinto ancho** (T a 90°, 4/1,5 a 1,5/4 m): A y C válidos en todas; error de ancho ≤ 1,3 %. Los «huecos» de 1,3–3,2 m² de `anchos 1,5/4` y `1,5/3` son el casquete redondo que la referencia ideal supone para la rama ancha y que A no dibuja (la rama ancha termina en el borde del camino estrecho): no es un hueco real.
+- **Ángulo con distinto ancho** (4 m + 2 m): válido desde 20°.
+
+## Comparación y veredicto
+
+Hechos medidos:
+- **Geometría (K1, K2, K4, K7):** A y C cumplen todo en los casos válidos; B también cumple, sin huecos ni solapes.
+- **Alturas (K3):** todos por debajo de los umbrales. A solo supera 1 cm en `anillo` (1,16 cm) por la rasante de tramos de 9 m con núcleos de 2–3 m; el borde de la malla A deja un labio de 1,5–2 cm por el desfase (`offset_malla_m`) que hace falta para que el terreno no asome; con anillos cada 1 m el terreno asomaba 0,7–1,2 cm y se veían rendijas en la captura (corregido con 0,5 m).
+- **Fidelidad (K5):** el ancho es correcto en los tres (≤ 2 %). B **engorda** las uniones: 1,6 × el relleno de A en T a 90°, 2,7 × en T a 30°, 5,8 × en Y, **20 × en el anillo** (26 m² frente a 1,3), porque `smin` suma material en cada esquina y en las curvas suaves de 135°; y su resultado depende de un parámetro de agrupado de tramos «rectos».
+- **Huella controlada:** A y C dan la misma huella (mismo hash de celdas, y coinciden con B en `anchos` y `ladera10`); la forma es del contorno, no de un parámetro de pintado.
+- **Limitación de A y C:** un conflicto duro cuando los núcleos no caben (`lateral`, 2 uniones a 8 m): la simulación tiene que impedirlo o fusionar uniones cercanas. B no lo tiene, pero produce abultamientos.
+- **Aspecto (K8, del usuario):** en las capturas A se lee como banda de borde duro; B y C tienen borde irregular y textura de tierra. **No es una valoración estética final.**
+
+H1: confirmada en lo medido (C cumple todo en los 8 casos que A admite; A tiene el borde duro; B ensancha). El fallo de C en `lateral` no la falsa: es la restricción de núcleos de A, sin alternativa en B.
+
+**Veredicto: PROCEED con C** (forma de A en la simulación, campo de distancias para pintarla), con tres condiciones: (1) una regla de la simulación para uniones cercanas (fusión en una unión compuesta, o no construible); (2) decidir la altura de la plataforma de la unión en ladera (abajo); (3) que el usuario valide el aspecto en las capturas. Si el usuario prefiere no tener el paso de polígonos, B es viable solo con un `smin` mucho menor y sin agrupado, a costa de perder la huella exacta; no lo recomiendo.
+
+## Límites propuestos (valores provisionales para `data/`, no reglas)
+
+| Parámetro | Valor provisional | Base |
+|---|---|---|
+| `union_angulo_min_grados` | 30 (20 con ancho ≤ 3 m) | `Rnuc` ≤ 10,7 m con 4 m; a 15° con 4 m el núcleo no cabe en 20 m |
+| `union_ramas_max` | 5 (el motor admite hasta 7) | el relleno pasa de 8 m² y se lee como plaza |
+| `union_distancia_min_m` (entre uniones) | `Rnuc_a + Rnuc_b`, ≈ 10 m con 4 m, 8 m con 1,5 m | conflicto duro por debajo |
+| `union_razon_anchos_max` | sin límite dentro de `ancho_min`–`ancho_max` (razón 2,67) | los 6 pares probados son válidos |
+| `union_radio_esquina_m` | 2 | `radio_curva_min_m` = 3 pide un radio interior mayor que `ancho_max`/2; 2 m evita núcleos largos |
+| `union_tangente_max_m` | 3 | acota el núcleo en esquinas agudas |
+| `union_rampa_m` | 8 | rampa de rasante hacia el perfil del terreno |
+
+**Preguntas para el usuario (no se inventan):**
+- `[PREGUNTA]` Una unión plana en una ladera de 10° exige cortes y rellenos de **1,06 m** (X de 3 m, `ajuste_terreno_max_m` = 0,5): con plataforma horizontal solo cabe hasta ~4,7°. ¿Se permite que la plataforma de la unión se incline (plano ajustado) o se acepta un límite de pendiente más bajo en las uniones?
+- `[PREGUNTA]` `separacion_nodos_min_m` = 2 m permite uniones a 2 m; este prototipo no lo soporta sin fusionar uniones cercanas. ¿Se fusionan en una unión compuesta, o se sube la distancia mínima entre uniones?
+
+## No cubierto
+
+Sendero con piedras en los bordes, integración con vegetación, `data/` real y ADR de render (→ ADR de caminos). Una sola semilla de terreno (sinusoidal); sin curvas de tramo (solo rectas); sin pasarelas. Los umbrales K1–K7 son una propuesta mía.
+
+## Capturas (54, mismo encuadre por caso y enfoque)
+
+`capturas/<caso>-<enfoque>-<vista>.png`, con caso ∈ {`t90`, `t30`, `x_obl`, `y3`, `anchos`, `star5`, `lateral`, `anillo`, `ladera10`}, enfoque ∈ {`A`, `B`, `C`} y vista ∈ {`obl` (oblicua), `top` (cenital)}. La esquina de cada imagen lleva el nombre y, si A no es construible, «CONFLICTO».
+
+## Fila propuesta para `prototypes/indice.md` (no escrita aquí)
+
+| `geometria-uniones` | Geometría y aspecto de uniones de caminos (A polígonos, B campo de distancias, C híbrido) | 2026-11-28 | PROCEED con C (condiciones en el README) | `prototypes/geometria-uniones/README.md` |

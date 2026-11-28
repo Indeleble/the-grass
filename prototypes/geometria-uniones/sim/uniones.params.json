@@ -4,7 +4,7 @@
   "radio_esquina_m": 2.0,
   "tangente_max_m": 3.0,
   "segmentos_arco": 8,
-  "paso_anillo_m": 1.0,
+  "paso_anillo_m": 0.5,
   "rampa_m": 8.0,
   "margen_aplanado_m": 0.5,
   "talud_m": 1.5,

@@ -16,6 +16,7 @@ public static class Program
             case "info": break; // only the machine header
             case "casos": ExpUniones.Casos(a, log); break;
             case "barridos": ExpUniones.Barridos(a, log); break;
+            case "fino": ExpUniones.Fino(a, log); break;
             default: log.Line("commands: info casos barridos"); break;
         }
         return 0;
