@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-11-28
 relacionados: [docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/agua-realismo-y-renuncias.md, docs/30-investigacion/estado-del-arte-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/10-sistemas/agua/hidrologia/especificacion.md]
 origen: séptimo spike del agua (preguntas nuevas del quinto spike: paso local sobre las celdas que fijan el CFL y trozos de 8×8; medidas baratas de agua-realismo-y-renuncias.md)
-resultado: (pendiente)
+resultado: "sin decidir; opciones medidas: CFL local (tormenta −47 %, pico +19 %, falla en láminas finas), conmutado (pico = G, tormenta −42 %), α 0,85 (pico −9 %, tormentas −13/−18 %, falla la tormenta en un solo paso); ninguna lleva el pico a ≤ 3 ms; canal de cara para acequias de 0,5–1 m (error ≤ 1,3 %); tirones del sistema"
 ---
 
 # Spike: ¿cuánto ganan G y su gemela con un CFL local por caras, trozos menores y fricción implícita, y puede una celda de 2 m llevar una acequia de 0,5–1 m en sus caras?
