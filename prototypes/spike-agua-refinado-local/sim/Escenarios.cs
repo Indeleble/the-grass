@@ -249,14 +249,14 @@ public static class Escenarios
         foreach (var spec in specs)
         {
             // spec@cell (spike-agua-refinado-local, meander): the method on a grid of that cell, rasterised to the candidate grid
-            Run cr;
-            if (spec.Contains('@'))
-            {
-                var parts = spec.Split('@'); float cl = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
-                var gx = Valley(f.lado_m, cl, seed, v, th);
-                cr = RunOne(Make(parts[0], gx, c, th, f.caras_control_x_m), (int)MathF.Round(f.celda_cand_m / cl), gc.Nx, gc.Ny);
-            }
-            else cr = RunOne(Make(spec, gc, c, th, f.caras_control_x_m), 1, gc.Nx, gc.Ny);
+            // spec+c4: channel raster carved 4-connected (diagonal-only channel contacts get the shared side cell lowered to channel bed)
+            // spec+w: channel raster widened on diagonal reaches by |cos θ| + |sin θ| (face-connected width = real width)
+            Run cr; string sp = spec; bool carve = sp.EndsWith("+c4"), widen = sp.EndsWith("+w"); if (carve) sp = sp[..^3]; if (widen) sp = sp[..^2];
+            float cl = sp.Contains('@') ? float.Parse(sp.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture) : f.celda_cand_m;
+            var gx = cl == f.celda_cand_m ? gc : Valley(f.lado_m, cl, seed, v, th);
+            if (carve) { gx = Carve4(gx, out int added); log.Line($"(carve4 {spec}: {added} cells added to the channel raster)"); }
+            if (widen) { gx = WidenDiagonal(new Terrain(f.lado_m, cl, seed, v, th), out int added); log.Line($"(widen {spec}: {added} cells added to the channel raster)"); }
+            cr = RunOne(Make(sp.Split('@')[0], gx, c, th, f.caras_control_x_m), (int)MathF.Round(f.celda_cand_m / cl), gc.Nx, gc.Ny);
             double worst = 0;
             log.Line($"CAND {spec}: balance={cr.Imbalance} hash=0x{cr.Hash:X16} vol_plateau_m3={F(cr.VA, "0")} vol_end_m3={F(cr.V1, "0")} {cr.Info}");
             for (int k = 0; k < cr.Q.Length; k++)
@@ -269,6 +269,46 @@ public static class Escenarios
             string rise = rr.WetA1.Length == cr.WetA1.Length && rr.WetA1.Length > 0 ? $" | end of rise IoU={F(Iou(cr.WetA1, rr.WetA1), "0.000")}" : "";
             log.Line($"  extent plateau IoU={F(iouA, "0.000")} (cand {Count(cr.WetA)} / ref {Count(rr.WetA)} cells){rise} | after recession IoU={F(iouB, "0.000")} (cand {Count(cr.WetB)} / ref {Count(rr.WetB)}) | max|peak_err|={F(100 * worst, "0.0")}% -> {(iouA >= f.iou_min && worst <= f.error_pico_max ? "MEETS" : "FAILS")} the fidelity criteria");
         }
+    }
+
+    /// <summary>
+    /// Meander candidate (spike-agua-refinado-local, 2026-11-28): where two channel cells touch only at a corner, the side cell with the lower
+    /// bed joins the channel at the higher of the two channel beds (so the channel conducts through faces; no new low point).
+    /// </summary>
+    public static Grid Carve4(Grid g, out int added)
+    {
+        var z = (float[])g.Z.Clone(); var ch = (byte[])g.Channel.Clone(); int nx = g.Nx, ny = g.Ny; added = 0;
+        for (int y = 0; y < ny; y++) for (int x = 0; x + 1 < nx; x++)
+            {
+                int i = y * nx + x; if (g.Channel[i] == 0) continue;
+                foreach (int dy in new[] { -1, 1 })
+                {
+                    int y2 = y + dy; if (y2 < 0 || y2 >= ny) continue;
+                    int j = y2 * nx + x + 1, a = y * nx + x + 1, b = y2 * nx + x;
+                    if (g.Channel[j] == 0 || ch[a] == 1 || ch[b] == 1) continue;
+                    int s = g.Z[a] <= g.Z[b] ? a : b;
+                    z[s] = MathF.Min(z[s], MathF.Max(g.Z[i], g.Z[j])); ch[s] = 1; added++;
+                }
+            }
+        return new Grid(nx, ny, g.Cell, z, ch, g.P);
+    }
+
+    /// <summary>Meander candidate: a channel at angle θ to the grid crosses x and y faces; widen its raster half-width by |cos θ| + |sin θ| so
+    /// the face-connected width matches the real width (cells added at the channel bed of their column).</summary>
+    public static Grid WidenDiagonal(Terrain t, out int added)
+    {
+        var g = Grid.From(t); var z = (float[])g.Z.Clone(); var ch = (byte[])g.Channel.Clone(); int nx = g.Nx, ny = g.Ny; added = 0;
+        for (int x = 0; x < nx; x++)
+        {
+            float th = MathF.Atan(MathF.Abs(t.CentreSlope[x])), half = t.ChannelHalf * (MathF.Cos(th) + MathF.Sin(th));
+            float bed = t.P.cota_origen_m - t.P.pendiente_cauce * (x + 0.5f) * g.Cell - t.P.profundidad_cauce_m;
+            for (int y = 0; y < ny; y++)
+            {
+                int i = y * nx + x; if (ch[i] == 1 || MathF.Abs(t.SignedDistance(x, y)) > half) continue;
+                z[i] = MathF.Min(z[i], bed); ch[i] = 1; added++;
+            }
+        }
+        return new Grid(nx, ny, g.Cell, z, ch, g.P);
     }
 
     // ------------------------------------------------------------------ steady flow (estiaje, primavera) against the 0.5 m reference
