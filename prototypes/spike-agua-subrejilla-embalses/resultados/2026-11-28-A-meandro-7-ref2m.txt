@@ -1,0 +1,34 @@
+# A-meandro-7-ref2m fid --methods int8,sg8,sg4,sg8v,sg8s --ref int --amp 200 --lambda 400 --jitter 6 --seed 7 --name A-meandro-7-ref2m
+# 2026-11-28 10:43 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+FID 1 km valley seed=7 amp=200 lambda=400 jitter=6 ref=0.5 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference = int on the 2 m grid)
+REF wet_plateau=30742 wet_end=30204 vol_plateau_m3=27155 vol_end_m3=26625 substeps_last=128 cell_substeps_last=16,318,464 active_tiles=498 imbalance_units=0
+REF face x=248: base=0.126 peak=2.918 t50_min=79
+REF face x=496: base=0.077 peak=2.686 t50_min=133
+REF face x=752: base=0.076 peak=2.323 t50_min=198
+CAND int8: balance=0 hash=0x009336A5130371B1 vol_plateau_m3=32268 vol_end_m3=31446 substeps_last=27 cell_substeps_last=414,720 active_tiles=60 imbalance_units=0
+  face x=248: peak_err=0.5% t50_min=77
+  face x=496: peak_err=1.3% t50_min=129
+  face x=752: peak_err=3.2% t50_min=193
+  extent plateau IoU=0.854 (cand 35366 / ref 30742 cells) | end of rise IoU=0.625 | after recession IoU=0.880 (cand 33963 / ref 30204) | max|peak_err|=3.2% -> FAILS the fidelity criteria
+CAND sg8: balance=0 hash=0x481B853F61A15562 vol_plateau_m3=27868 vol_end_m3=26265 F=4 cell=8m substeps_last=32 hmax_last=0.768 cell_substeps_last=475,136 open_cell_substeps_last=475,136 strip_substeps_last=3,801,088 active_tiles=58 imbalance_units=0
+  face x=248: peak_err=0.1% t50_min=77
+  face x=496: peak_err=0.2% t50_min=129
+  face x=752: peak_err=1.1% t50_min=193
+  extent plateau IoU=0.966 (cand 31667 / ref 30742 cells) | end of rise IoU=0.903 | after recession IoU=0.991 (cand 29968 / ref 30204) | max|peak_err|=1.1% -> MEETS the fidelity criteria
+CAND sg4: balance=0 hash=0xAE7CD25CEA0D661A vol_plateau_m3=27225 vol_end_m3=26534 F=2 cell=4m substeps_last=64 hmax_last=0.767 cell_substeps_last=2,850,816 open_cell_substeps_last=2,850,816 strip_substeps_last=11,403,264 active_tiles=174 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=78
+  face x=496: peak_err=0.0% t50_min=132
+  face x=752: peak_err=0.2% t50_min=197
+  extent plateau IoU=0.991 (cand 30913 / ref 30742 cells) | end of rise IoU=0.991 | after recession IoU=0.994 (cand 30077 / ref 30204) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND sg8v: balance=0 hash=0xD12EC201E7A324C7 vol_plateau_m3=28709 vol_end_m3=27971 F=4 cell=8m substeps_last=32 hmax_last=0.775 cell_substeps_last=483,328 open_cell_substeps_last=483,328 strip_substeps_last=3,866,624 active_tiles=59 imbalance_units=0
+  face x=248: peak_err=0.3% t50_min=77
+  face x=496: peak_err=0.9% t50_min=131
+  face x=752: peak_err=2.1% t50_min=195
+  extent plateau IoU=0.944 (cand 32569 / ref 30742 cells) | end of rise IoU=0.872 | after recession IoU=0.964 (cand 31322 / ref 30204) | max|peak_err|=2.1% -> MEETS the fidelity criteria
+CAND sg8s: balance=0 hash=0x481B853F61A15562 vol_plateau_m3=27868 vol_end_m3=26265 F=4 cell=8m substeps_last=32 hmax_last=0.768 cell_substeps_last=475,136 open_cell_substeps_last=475,136 strip_substeps_last=3,801,088 active_tiles=58 imbalance_units=0
+  face x=248: peak_err=0.1% t50_min=77
+  face x=496: peak_err=0.2% t50_min=129
+  face x=752: peak_err=1.1% t50_min=193
+  extent plateau IoU=0.966 (cand 31667 / ref 30742 cells) | end of rise IoU=0.903 | after recession IoU=0.991 (cand 29968 / ref 30204) | max|peak_err|=1.1% -> MEETS the fidelity criteria
