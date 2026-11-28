@@ -144,6 +144,9 @@ Cambios posteriores a los criterios (ningún umbral se mueve):
 | 2026-11-28 (sesión retomada) | `c967839`, `c94dc25` (núcleos `fi` y `cfl2fi`, dato `alfa=`) | `equiv2` con `fi` (α 0,7 y 0,9) y `cfl2fi` α 0,9; `run-inter.ps1 -Tag p8` (pico y tormentas) | `E-*-fi0*.txt`, `E-rain-cfl2fi09.txt`, `*-p8-*` | `spike-agua-8` sí desde la 2.ª pasada (CPU, 4 hilos); `spike-agua-6` no |
 | 2026-11-28 | ídem | `run-cpu.ps1 -Only G9-*,G8-*,G8s-*,C85-*` (gemela con R = 3) | `2026-11-28-G9-*`, `G8-*`, `G8s-*`, `C85-*` | `spike-agua-8` sí |
 | 2026-11-28 | ídem | `run-inter.ps1 -Tag p9` (α 0,8 y 0,85 en `fused` y `cfl2`) | `*-p9-*` | `spike-agua-8` sí |
+| 2026-11-28 | ídem | `run-cpu.ps1 -Only G8s-tfid-0h,G80-tfid-0h` (tormenta en un solo paso, α 0,7–0,85) | `2026-11-28-G8s-tfid-0h.txt`, `G80-tfid-0h.txt` | `spike-agua-8` sí |
+| 2026-11-28 | sin commit → `b4d7ea3` | P6: `run-render.ps1 -NoSmi` (pico y solo render), `fps=0`, `--rendering-driver d3d12`, ejecutable sin consola | `*-p6-*` | `spike-agua-8` sí |
+| 2026-11-28 | `cd1b431` (opción D, `cfl-from=`) | `run-inter.ps1 -Tag p10` (primer intento) y `-Tag p10b` | `*-p10-*`, `*-p10b-*` | `spike-agua-8` sí (salvo una pasada) |
 
 ## Resultados
 
@@ -187,6 +190,19 @@ Tormentas: reloj de 2175–2475 MHz en todas (misma carga), 50–68 °C; hash id
 - **`cfl4` gana en la mediana de las tormentas de 25 % y 5 %, pero empeora el p95**: en los pasos de subida casi todas las caras pasan a finas (lista de 3,7–8 M) y el paso cuesta más que con G.
 - **El trozo de 8×8 tampoco ayuda a `cfl2`** en el pico (4,86 ms, igual).
 - Fidelidad (gemela de este núcleo, `cfl2-i-k0`): cumple S2 en las tormentas repartidas de 1 h y 3 h; **no cumple** en la tormenta en un solo paso (pico 20,9 %, IoU 0,722) y retiene agua en la llanura tras la bajada del hidrograma (IoU 0,477 frente a `int`, +51 % de volumen). Equivalencia G–gemela: ver P5.
+
+### P1 — opción D: conmutar G ↔ CFL local según los subpasos (medida tras la conclusión inicial)
+Cada paso usa el CFL local (`cfl2`, α = 0,7) solo si los subpasos globales, calculados con el resumen del paso k − R (determinista), llegan a un umbral (`cfl-from`, dato; aquí 200). Por debajo, el núcleo fusionado de G sobre los mismos buffers. Alternar es seguro: el núcleo grueso del CFL local reescribe `flags` de todas las celdas activas antes de que los núcleos finos los lean, y los contadores se borran en cada paso. `*-p10*`; `spike-agua-8` activa (CPU).
+
+| Variante | Pico: mediana por pasada → mediana (ms) | Hash del pico | Tormenta 1 h 100 %: mediana / p95 | 25 %: mediana / p95 | 5 %: mediana / p95 |
+|---|---|---|---|---|---|
+| `fused` (G) | 4,02 / 3,99 / 3,94 → **3,99** | `0xAF7FE9579E4F922E` | 145,2 / 190 | 93,9 / 115 | 39,5 / 47 |
+| **D (umbral 200)** | 4,10 / 4,08 / 3,99 → **4,08 (+2 %, dentro del ruido entre pasadas)** | `0xAF7FE9579E4F922E` (= G: 166 subpasos < 200) | **84,4 y 84,6 / 117 (−42 %)** | **57,6 / 108 (−39 %)** | 39,4 / 47 (= G, mismo hash: 140 subpasos < 200) |
+| D sin núcleo fusionado (primer intento: el núcleo grueso del CFL local sin caras finas) | 4,58 / 4,57 / 4,61 → 4,58 (+15 %) | = G | — | — | — |
+
+- **D conserva el pico de G y se queda con la mayor parte del ahorro del CFL local en la tormenta del 100 %** (−42 % frente al −47 % de C). El p95 sale peor que con C (117 frente a 102 ms): son los pasos de transición, que usan el núcleo fusionado con muchos subpasos.
+- El núcleo grueso del CFL local cuesta un 15 % más que el fusionado aunque no haya ninguna cara fina (escribe `flags` y lleva más registros). Por eso D tiene que conmutar al núcleo fusionado y no basta con desactivar las caras finas.
+- **Fidelidad: no medida en la gemela** (la gemela no conmuta). Mientras está activa, D tiene las renuncias de C; si no, es G. El umbral depende del mapa: en el valle de 1 km de las pruebas de fidelidad, el hidrograma no pasa de 118 subpasos, así que D con umbral 200 sería G en todo el hidrograma, y la retención en la bajada de C no aparecería. En la tormenta en un solo paso sí se activaría.
 
 ### P2 — trozo de 8×8 y activación cada 16: fidelidad de la gemela
 `intlag` con `--tile 8 --act-every 8` y con `--act-every 16`, 1 km (la referencia `int` usa los mismos parámetros de trozo, que no cambian su física):
@@ -341,7 +357,8 @@ No se usó el perfilador de Godot: una cadena de pasadas cortas, cambiando una c
 6. **Una acequia de 0,5–1 m cabe en una celda de 2 m como canal en sus caras**: caudal en régimen con error ≤ 1,3 % y llegada con 0–3 min de retraso, sin bajar la celda. Tallar la zanja en la celda lleva el caudal, pero como un canal de 2 m (llega un 40–80 % más tarde y almacena 1,4–1,8 veces más). Sin zanja, la acequia no funciona.
 7. **G equivale a su gemela con lluvia y con obstáculos** (volumen ≤ 1,5e-7, IoU ≥ 0,998). Con el CFL local, o con α al límite (0,9), la equivalencia se pierde en la bajada (IoU 0,87–0,95). Las láminas finas cerca del umbral amplifican la diferencia entre `pow` y `Cbrt`.
 8. **Los tirones de ~450 ms son del sistema, no del juego** (P6). Son intermitentes, de ~1 por segundo durante ratos, y no afectan al tiempo de GPU por paso.
-9. Arreglo de método: las listas finas de G dimensionadas con el máximo del paso k − R desbordaron en la subida de la tormenta (balance roto). Con capacidad fija y bucle de paso de rejilla no pueden desbordar, sin coste medible.
+9. **Conmutar G ↔ CFL local por paso (D) conserva el pico de G** (mismo hash) y se queda con −39 % a −42 % en las tormentas fuertes. Hace falta el núcleo fusionado por debajo del umbral: el del CFL local sin caras finas cuesta un 15 % más.
+10. Arreglo de método: las listas finas de G dimensionadas con el máximo del paso k − R desbordaron en la subida de la tormenta (balance roto). Con capacidad fija y bucle de paso de rejilla no pueden desbordar, sin coste medible.
 
 ## Hipótesis
 | Hipótesis | Estado | Dato |
@@ -361,7 +378,7 @@ Sin decidir: son opciones medidas para el ADR del método del agua, el de tormen
 | **B. α = 0,85** (un dato) | Pico −9 % (3,69 ms); tormentas −13 % a −18 % | Fidelidad en la tormenta concentrada en un solo paso (pico 11,0 % frente a 4,9 %) | Hidrograma y tormentas de 1 y 3 h sí; un solo paso no | Ninguno (cambio de `data/`) |
 | B'. α = 0,75–0,8 (un dato) | Pico −6 % con 0,8 (3,84 ms) | Falla aún más la tormenta en un solo paso (0,75: 6,2 %; 0,8: 20,0 % y +64 % de agua retenida): no es un término medio seguro | Hidrograma y tormentas de 1 y 3 h sí; un solo paso no | Ninguno |
 | **C. CFL local por caras, m = 2, α = 0,7** | Tormentas −40 % a −47 % (100 %: 77 ms; p95 190 → 102) | Pico +19 % (4,86 ms); láminas finas y rápidas: la tormenta en un solo paso (20,9 %) y la bajada del hidrograma retienen agua (+51 %); equivalencia G–gemela peor en la bajada (IoU 0,87) | Tormentas repartidas sí; un solo paso y bajada no | Alto: 3 núcleos nuevos, listas, intercalado, 1 + 2m despachos por subpaso grueso |
-| **D. Conmutar A ↔ C según el paso** (no medida) | Lo mejor de los dos en coste: C solo cuando los subpasos globales superan un umbral (tormentas), A en el pico | Las renuncias de C durante la tormenta; un umbral más que fijar (dato) | Como C en tormenta y como A fuera | Alto; determinista si el umbral se evalúa con el resumen del paso k − R |
+| **D. Conmutar A ↔ C según los subpasos** (umbral 200, dato) | Pico igual a G (4,08 frente a 3,99 ms, mismo hash); tormenta del 100 % −42 % (84 ms; p95 117), 25 % −39 %, 5 % igual a G | Las renuncias de C mientras está activa (tormenta en un solo paso); un umbral más que fijar, que depende del mapa | Como C cuando se activa y como A cuando no (no medida en la gemela) | Alto (el de C, más un núcleo fusionado sobre los mismos buffers); determinista: el umbral se evalúa con el resumen del paso k − R |
 | E. Trozo de 8×8 | Solo con la escorrentía del 5 % (−24 %) | Nada en fidelidad; +1 % en la tormenta del 100 % y −4 % en la del 25 % | Cumple | Bajo (parámetro) |
 | F. Fricción totalmente implícita | Con R = 3, nada frente a subir α | — | — | Bajo (fórmula cerrada) |
 
