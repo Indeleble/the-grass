@@ -1,0 +1,44 @@
+# A-fid-hidrograma fid --methods int,int8,sg8,sg4,lag2,lag8,lag4 --name A-fid-hidrograma
+# 2026-11-27 19:50 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+FID 1 km valley seed=42 amp=120 lambda=700 jitter=0 ref=0.5 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference from cache resultados\cache\ref-fid-42-0.5-0.1-60.json)
+REF wet_plateau=16750 wet_end=9259 vol_plateau_m3=0 vol_end_m3=6978 cells_processed=605,696 substeps_total=161006 closure=-2.5e-2
+REF face x=248: base=0.181 peak=3.024 t50_min=56
+REF face x=496: base=0.175 peak=3.020 t50_min=76
+REF face x=752: base=0.164 peak=3.008 t50_min=101
+CAND int: balance=0 hash=0xAF487B9C32B7FC5B vol_plateau_m3=16502 vol_end_m3=4274 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.928 (cand 18040 / ref 16750 cells) | after recession IoU=0.429 (cand 3971 / ref 9259) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND int8: balance=0 hash=0xF2C43881B39CF988 vol_plateau_m3=18905 vol_end_m3=6856 substeps_last=24 cell_substeps_last=233,472 active_tiles=38 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=55
+  face x=496: peak_err=0.1% t50_min=74
+  face x=752: peak_err=0.3% t50_min=101
+  extent plateau IoU=0.847 (cand 19759 / ref 16750 cells) | after recession IoU=0.859 (cand 8001 / ref 9259) | max|peak_err|=0.3% -> FAILS the fidelity criteria
+CAND sg8: balance=0 hash=0x72FE17F7ED639900 vol_plateau_m3=16010 vol_end_m3=3937 F=4 cell=8m substeps_last=30 hmax_last=0.647 cell_substeps_last=268,800 open_cell_substeps_last=268,800 strip_substeps_last=2,150,400 active_tiles=35 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=55
+  face x=496: peak_err=0.1% t50_min=75
+  face x=752: peak_err=0.2% t50_min=100
+  extent plateau IoU=0.940 (cand 17814 / ref 16750 cells) | after recession IoU=0.380 (cand 3522 / ref 9259) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND sg4: balance=0 hash=0x532A3C1E4F638155 vol_plateau_m3=16310 vol_end_m3=4141 F=2 cell=4m substeps_last=59 hmax_last=0.651 cell_substeps_last=1,178,112 open_cell_substeps_last=1,178,112 strip_substeps_last=4,712,448 active_tiles=78 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=56
+  face x=496: peak_err=0.1% t50_min=76
+  face x=752: peak_err=0.2% t50_min=103
+  extent plateau IoU=0.935 (cand 17924 / ref 16750 cells) | after recession IoU=0.405 (cand 3748 / ref 9259) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND lag2: balance=0 hash=0x6D981EBFE9DE888E vol_plateau_m3=16502 vol_end_m3=4274 F=1 cell=2m substeps_last=118 hmax_last=0.652 cell_substeps_last=6,071,808 open_cell_substeps_last=6,071,808 strip_substeps_last=12,143,616 active_tiles=201 imbalance_units=0 nodes=0 node_cells=0 transitions=0 broken=0 hmax_all_cells=0.652 node_ops=29,952
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18039 / ref 16750 cells) | after recession IoU=0.429 (cand 3975 / ref 9259) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND lag8: balance=0 hash=0x3F5F59A6F27E23C5 vol_plateau_m3=16009 vol_end_m3=3937 F=4 cell=8m substeps_last=30 hmax_last=0.647 cell_substeps_last=268,800 open_cell_substeps_last=268,800 strip_substeps_last=2,150,400 active_tiles=35 imbalance_units=0 nodes=0 node_cells=0 transitions=0 broken=0 hmax_all_cells=0.647 node_ops=4,464
+  face x=248: peak_err=0.0% t50_min=55
+  face x=496: peak_err=0.1% t50_min=75
+  face x=752: peak_err=0.2% t50_min=100
+  extent plateau IoU=0.940 (cand 17813 / ref 16750 cells) | after recession IoU=0.380 (cand 3522 / ref 9259) | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND lag4: balance=0 hash=0x5194A7E8162BCDFB vol_plateau_m3=16309 vol_end_m3=4141 F=2 cell=4m substeps_last=59 hmax_last=0.651 cell_substeps_last=1,178,112 open_cell_substeps_last=1,178,112 strip_substeps_last=4,712,448 active_tiles=78 imbalance_units=0 nodes=0 node_cells=0 transitions=0 broken=0 hmax_all_cells=0.651 node_ops=10,464
+  face x=248: peak_err=0.0% t50_min=56
+  face x=496: peak_err=0.1% t50_min=76
+  face x=752: peak_err=0.2% t50_min=103
+  extent plateau IoU=0.935 (cand 17924 / ref 16750 cells) | after recession IoU=0.405 (cand 3748 / ref 9259) | max|peak_err|=0.2% -> MEETS the fidelity criteria

@@ -1,0 +1,13 @@
+# A-riesgo-estanca riesgo --casos muro,bancal-pretil --methods sg8w,sg4w --name A-riesgo-estanca
+# 2026-11-28 09:32 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+RIESGO muro: 1 fine cell thick, level crest 42.10 m across the valley; hydrograph rise + plateau; leak = water downstream + water out; criterion |leak - leak_sg2| <= 5 % of inflow
+  straight x=496 m (fine column 0 of 4): sg2 leak=0 m3 (0.0 % of 27894) bal=0 | sg8w leak=0 m3 (0.0 % of 27894) bal=0 MEETS | sg4w leak=-0 m3 (-0.0 % of 27894) bal=0 MEETS
+  straight x=498 m (fine column 1 of 4): sg2 leak=1 m3 (0.0 % of 27894) bal=0 | sg8w leak=0 m3 (0.0 % of 27894) bal=0 MEETS | sg4w leak=-0 m3 (-0.0 % of 27894) bal=0 MEETS
+  straight x=500 m (fine column 2 of 4): sg2 leak=1 m3 (0.0 % of 27894) bal=0 | sg8w leak=0 m3 (0.0 % of 27894) bal=0 MEETS | sg4w leak=-0 m3 (-0.0 % of 27894) bal=0 MEETS
+  straight x=502 m (fine column 3 of 4): sg2 leak=1 m3 (0.0 % of 27894) bal=0 | sg8w leak=0 m3 (0.0 % of 27894) bal=0 MEETS | sg4w leak=-0 m3 (-0.0 % of 27894) bal=0 MEETS
+  diagonal 45°: sg2 leak=0 m3 (0.0 % of 27894) bal=0 | sg8w leak=-0 m3 (-0.0 % of 27894) bal=0 MEETS | sg4w leak=-0 m3 (-0.0 % of 27894) bal=0 MEETS
+RIESGO bancal-pretil: 4977 fine cells of terraces (benches 6 m, steps 0.75 m, parapet 0.3 m on 2385 cells); 20 mm on them in one step = 398 m3; estiaje inflow; 3 h; criterion |kept - kept_sg2| <= 5 % of the rain and IoU(>1 cm, terraces) >= 0.9
+  REF sg2: kept 1 h 286 m3 (72 %), end 284 m3 (71 %), wet>1cm 1 h 1844 end 1839 bal=0
+  CAND sg8w: kept 1 h 319 m3 (80 %), end 319 m3 (80 %) | IoU>1cm 1 h 0.292 end 0.292 (wet 1229/1229) bal=0 -> FAILS
+  CAND sg4w: kept 1 h 353 m3 (89 %), end 353 m3 (89 %) | IoU>1cm 1 h 0.623 end 0.625 (wet 2546/2546) bal=0 -> FAILS

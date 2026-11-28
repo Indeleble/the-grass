@@ -1,0 +1,34 @@
+# A-riesgo-casas-fila riesgo --casos casas,fila --methods sg8,sg8s,sg8w,sg4 --name A-riesgo-casas-fila
+# 2026-11-28 10:00 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+RIESGO casas: 150 houses 4 m (+3 m) within 50 m of the channel; full hydrograph; vs sg2 with the same houses; criterion IoU >= 0.9, peak <= 5 %
+    REF sg2: wet_plateau=18054 (without works 18040, cells changed 612) peaks=3.025/3.021/3.011 bal=0
+    CAND sg8: IoU=0.983 (cand 17756 / ref 18054) max|peak_err|=0.1% cells changed by the works 524 (ref 612) bal=0 -> MEETS
+    CAND sg8s: IoU=0.988 (cand 18013 / ref 18054) max|peak_err|=0.0% cells changed by the works 781 (ref 612) bal=0 -> MEETS
+    CAND sg8w: IoU=0.797 (cand 19641 / ref 18054) max|peak_err|=0.4% cells changed by the works 4991 (ref 612) bal=0 -> FAILS
+    CAND sg4: IoU=0.992 (cand 17917 / ref 18054) max|peak_err|=0.0% cells changed by the works 583 (ref 612) bal=0 -> MEETS
+RIESGO fila: row of houses 4 m thick (+3 m) across the dry bed, |s| in [6, 100] m (gap at the channel); full hydrograph; upstream volume at the end of the plateau vs sg2
+  row at x=496 m (fine columns 0-1 of 4):
+    REF sg2: wet_plateau=18105 (without works 18040, cells changed 455) peaks=3.024/3.018/3.007 upstream_vol=8702 m3 (without works 8409, rise 293) bal=0
+    CAND sg8: IoU=0.988 (cand 17905 / ref 18105) max|peak_err|=0.0% cells changed by the works 447 (ref 455) upstream_vol=8568 m3 (without works 8252, rise 316) | backwater rise: ref 293 cand 316 m3 bal=0 -> MEETS
+    CAND sg8s: IoU=0.988 (cand 17905 / ref 18105) max|peak_err|=0.0% cells changed by the works 447 (ref 455) upstream_vol=8568 m3 (without works 8252, rise 316) | backwater rise: ref 293 cand 316 m3 bal=0 -> MEETS
+    CAND sg8w: IoU=0.388 (cand 14343 / ref 18105) max|peak_err|=100.0% cells changed by the works 14721 (ref 455) upstream_vol=28298 m3 (without works 8252, rise 20046) | backwater rise: ref 293 cand 20046 m3 bal=0 -> FAILS
+    CAND sg4: IoU=0.993 (cand 17972 / ref 18105) max|peak_err|=0.0% cells changed by the works 414 (ref 455) upstream_vol=8606 m3 (without works 8343, rise 263) | backwater rise: ref 293 cand 263 m3 bal=0 -> MEETS
+  row at x=498 m (fine columns 1-2 of 4):
+    REF sg2: wet_plateau=18089 (without works 18040, cells changed 425) peaks=3.024/3.019/3.007 upstream_vol=8713 m3 (without works 8438, rise 275) bal=0
+    CAND sg8: IoU=0.972 (cand 17730 / ref 18089) max|peak_err|=0.2% cells changed by the works 92 (ref 425) upstream_vol=8282 m3 (without works 8280, rise 2) | backwater rise: ref 275 cand 2 m3 bal=0 -> MEETS
+    CAND sg8s: IoU=0.982 (cand 18035 / ref 18089) max|peak_err|=0.1% cells changed by the works 573 (ref 425) upstream_vol=8709 m3 (without works 8280, rise 429) | backwater rise: ref 275 cand 429 m3 bal=0 -> MEETS
+    CAND sg8w: IoU=0.386 (cand 14343 / ref 18089) max|peak_err|=100.0% cells changed by the works 14721 (ref 425) upstream_vol=28299 m3 (without works 8280, rise 20018) | backwater rise: ref 275 cand 20018 m3 bal=0 -> FAILS
+    CAND sg4: IoU=0.991 (cand 17938 / ref 18089) max|peak_err|=0.1% cells changed by the works 354 (ref 425) upstream_vol=8593 m3 (without works 8372, rise 221) | backwater rise: ref 275 cand 221 m3 bal=0 -> MEETS
+  row at x=500 m (fine columns 2-3 of 4):
+    REF sg2: wet_plateau=18099 (without works 18040, cells changed 417) peaks=3.024/3.018/3.007 upstream_vol=8741 m3 (without works 8468, rise 273) bal=0
+    CAND sg8: IoU=0.988 (cand 17915 / ref 18099) max|peak_err|=0.0% cells changed by the works 423 (ref 417) upstream_vol=8614 m3 (without works 8310, rise 303) | backwater rise: ref 273 cand 303 m3 bal=0 -> MEETS
+    CAND sg8s: IoU=0.988 (cand 17915 / ref 18099) max|peak_err|=0.0% cells changed by the works 423 (ref 417) upstream_vol=8614 m3 (without works 8310, rise 303) | backwater rise: ref 273 cand 303 m3 bal=0 -> MEETS
+    CAND sg8w: IoU=0.386 (cand 14343 / ref 18099) max|peak_err|=100.0% cells changed by the works 14721 (ref 417) upstream_vol=28301 m3 (without works 8310, rise 19990) | backwater rise: ref 273 cand 19990 m3 bal=0 -> FAILS
+    CAND sg4: IoU=0.994 (cand 17984 / ref 18099) max|peak_err|=0.0% cells changed by the works 390 (ref 417) upstream_vol=8662 m3 (without works 8402, rise 260) | backwater rise: ref 273 cand 260 m3 bal=0 -> MEETS
+  row at x=502 m (fine columns 3-0 of 4):
+    REF sg2: wet_plateau=18127 (without works 18040, cells changed 405) peaks=3.024/3.018/3.007 upstream_vol=8778 m3 (without works 8497, rise 281) bal=0
+    CAND sg8: IoU=0.988 (cand 17926 / ref 18127) max|peak_err|=0.0% cells changed by the works 398 (ref 405) upstream_vol=8636 m3 (without works 8339, rise 296) | backwater rise: ref 281 cand 296 m3 bal=0 -> MEETS
+    CAND sg8s: IoU=0.988 (cand 17926 / ref 18127) max|peak_err|=0.0% cells changed by the works 398 (ref 405) upstream_vol=8636 m3 (without works 8339, rise 296) | backwater rise: ref 281 cand 296 m3 bal=0 -> MEETS
+    CAND sg8w: IoU=0.386 (cand 14347 / ref 18127) max|peak_err|=100.0% cells changed by the works 14717 (ref 405) upstream_vol=28302 m3 (without works 8339, rise 19963) | backwater rise: ref 281 cand 19963 m3 bal=0 -> FAILS
+    CAND sg4: IoU=0.992 (cand 17982 / ref 18127) max|peak_err|=0.1% cells changed by the works 346 (ref 405) upstream_vol=8665 m3 (without works 8430, rise 234) | backwater rise: ref 281 cand 234 m3 bal=0 -> MEETS

@@ -1,0 +1,10 @@
+# A-coste-pocas-celdas-4km coste --methods sg8,sg8v --flows pico --diag --name A-coste-pocas-celdas-4km
+# 2026-11-28 10:42 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+COSTE map=4000 m fine cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20 threads=4 (counts, no wall clock)
+  tables sg8: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8 pico q=3.026 : substeps median=34 max=34 | cells·substep median=1227264 | equivalent G work median=4.50 M max=4.53 M | median EST_gpu_ms=0.90-1.35 EST_speed=29.6-44.4x | worst EST_gpu_ms=0.91-1.36 EST_speed=29.4-44.1x | at_worst: substeps=34 hmax=0.840  | balance=0 hash=0xF289459401A9C7E4
+  few-cells CFL sg8 pico last step: wet=4869 all=0.84m/34ss p99.99=0.84m/34ss(n_above=1) p99.9=0.82m/33ss(n_above=5) p99=0.76m/32ss(n_above=49)
+  tables sg8v: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8v pico q=3.026 : substeps median=34 max=34 | cells·substep median=1191424 | equivalent G work median=17.08 M max=17.09 M | median EST_gpu_ms=3.42-5.12 EST_speed=7.8-11.7x | worst EST_gpu_ms=3.42-5.13 EST_speed=7.8-11.7x | at_worst: substeps=34 hmax=0.851  | balance=0 hash=0x01DC2CD01C7B3408
+  few-cells CFL sg8v pico last step: wet=4585 all=0.85m/34ss p99.99=0.85m/34ss(n_above=1) p99.9=0.84m/34ss(n_above=5) p99=0.77m/32ss(n_above=46)

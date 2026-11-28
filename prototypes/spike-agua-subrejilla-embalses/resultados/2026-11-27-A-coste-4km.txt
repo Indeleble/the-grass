@@ -1,0 +1,34 @@
+# A-coste-4km coste --methods sg8,sg8v,sg4,sg4v,lag4v --name A-coste-4km
+# 2026-11-27 20:00 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+COSTE map=4000 m fine cell=2 m cells=4,000,000 seed=42 step=60s warm=4h measured=20 threads=4 (counts, no wall clock)
+  tables sg8: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8 estiaje q=0.183 : substeps median=25 max=25 | cells·substep median=761600 | equivalent G work median=2.79 M max=2.79 M | median EST_gpu_ms=0.56-0.84 EST_speed=47.7-71.6x | worst EST_gpu_ms=0.56-0.84 EST_speed=47.7-71.6x | at_worst: substeps=25 hmax=0.440  | balance=0 hash=0x1DF0C6C059C36844
+  tables sg8: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8 primavera q=1.826 : substeps median=33 max=33 | cells·substep median=1174272 | equivalent G work median=4.31 M max=4.31 M | median EST_gpu_ms=0.86-1.29 EST_speed=31.0-46.5x | worst EST_gpu_ms=0.86-1.29 EST_speed=31.0-46.5x | at_worst: substeps=33 hmax=0.783  | balance=0 hash=0xF915310432493CD7
+  tables sg8: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8 pico q=3.026 : substeps median=34 max=34 | cells·substep median=1227264 | equivalent G work median=4.50 M max=4.53 M | median EST_gpu_ms=0.90-1.35 EST_speed=29.6-44.4x | worst EST_gpu_ms=0.91-1.36 EST_speed=29.4-44.1x | at_worst: substeps=34 hmax=0.840  | balance=0 hash=0xF289459401A9C7E4
+  tables sg8v: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8v estiaje q=0.183 : substeps median=27 max=27 | cells·substep median=822528 | equivalent G work median=11.79 M max=11.79 M | median EST_gpu_ms=2.36-3.54 EST_speed=11.3-17.0x | worst EST_gpu_ms=2.36-3.54 EST_speed=11.3-17.0x | at_worst: substeps=27 hmax=0.533  | balance=0 hash=0x5B673CA78448B3BA
+  tables sg8v: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8v primavera q=1.826 : substeps median=33 max=33 | cells·substep median=1123584 | equivalent G work median=16.10 M max=16.10 M | median EST_gpu_ms=3.22-4.83 EST_speed=8.3-12.4x | worst EST_gpu_ms=3.22-4.83 EST_speed=8.3-12.4x | at_worst: substeps=33 hmax=0.795  | balance=0 hash=0xD93A4344C5DF5A4F
+  tables sg8v: cpu_bytes=57,000,000 gpu_bytes(sorted beds + strip beds)=24,000,000
+COSTE sg8v pico q=3.026 : substeps median=34 max=34 | cells·substep median=1191424 | equivalent G work median=17.08 M max=17.09 M | median EST_gpu_ms=3.42-5.12 EST_speed=7.8-11.7x | worst EST_gpu_ms=3.42-5.13 EST_speed=7.8-11.7x | at_worst: substeps=34 hmax=0.851  | balance=0 hash=0x01DC2CD01C7B3408
+  tables sg4: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE sg4 estiaje q=0.183 : substeps median=44 max=44 | cells·substep median=2861056 | equivalent G work median=6.68 M max=6.68 M | median EST_gpu_ms=1.34-2.00 EST_speed=20.0-30.0x | worst EST_gpu_ms=1.34-2.00 EST_speed=20.0-30.0x | at_worst: substeps=44 hmax=0.331  | balance=0 hash=0x2094CF4C42E30D69
+  tables sg4: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE sg4 primavera q=1.826 : substeps median=74 max=80 | cells·substep median=5777920 | equivalent G work median=13.48 M max=14.53 M | median EST_gpu_ms=2.70-4.04 EST_speed=9.9-14.8x | worst EST_gpu_ms=2.91-4.36 EST_speed=9.2-13.8x | at_worst: substeps=80 hmax=1.237  | balance=0 hash=0x8507770830459B58
+  tables sg4: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE sg4 pico q=3.026 : substeps median=74 max=87 | cells·substep median=6021120 | equivalent G work median=14.05 M max=16.68 M | median EST_gpu_ms=2.81-4.21 EST_speed=9.5-14.2x | worst EST_gpu_ms=3.34-5.00 EST_speed=8.0-12.0x | at_worst: substeps=87 hmax=1.462  | balance=0 hash=0xCDA63E0F788F93A4
+  tables sg4v: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE sg4v estiaje q=0.183 : substeps median=44 max=44 | cells·substep median=2861056 | equivalent G work median=14.31 M max=14.31 M | median EST_gpu_ms=2.86-4.29 EST_speed=9.3-14.0x | worst EST_gpu_ms=2.86-4.29 EST_speed=9.3-14.0x | at_worst: substeps=44 hmax=0.332  | balance=0 hash=0xBF80DFB8CA82A2D1
+  tables sg4v: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE sg4v primavera q=1.826 : substeps median=65 max=66 | cells·substep median=5108480 | equivalent G work median=25.54 M max=26.02 M | median EST_gpu_ms=5.11-7.66 EST_speed=5.2-7.8x | worst EST_gpu_ms=5.20-7.81 EST_speed=5.1-7.7x | at_worst: substeps=66 hmax=0.825  | balance=0 hash=0xB5633FE46B8DB152
+  tables sg4v: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE sg4v pico q=3.026 : substeps median=68 max=69 | cells·substep median=5587968 | equivalent G work median=27.94 M max=28.52 M | median EST_gpu_ms=5.59-8.38 EST_speed=4.8-7.2x | worst EST_gpu_ms=5.70-8.56 EST_speed=4.7-7.0x | at_worst: substeps=69 hmax=0.894  | balance=0 hash=0x608F94141CA60729
+  tables lag4v: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE lag4v estiaje q=0.183 : substeps median=44 max=44 | cells·substep median=2861056 | equivalent G work median=14.31 M max=14.31 M | median EST_gpu_ms=2.86-4.29 EST_speed=9.3-14.0x | worst EST_gpu_ms=2.86-4.29 EST_speed=9.3-14.0x | at_worst: substeps=44 hmax=0.332 nodes=0 node_cells=0 transitions=0 broken=0 hmax_all=0.33 node_ops=28288 | balance=0 hash=0x1DB0293393FBBBD1
+  tables lag4v: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE lag4v primavera q=1.826 : substeps median=62 max=62 | cells·substep median=4856832 | equivalent G work median=23.88 M max=24.02 M | median EST_gpu_ms=4.78-7.16 EST_speed=5.6-8.4x | worst EST_gpu_ms=4.80-7.20 EST_speed=5.6-8.3x | at_worst: substeps=62 hmax=0.707 nodes=28 node_cells=2316 transitions=2316 broken=0 hmax_all=0.78 node_ops=506859 | balance=0 hash=0x02FD2EC016B0743E
+  tables lag4v: cpu_bytes=68,000,000 gpu_bytes(sorted beds + strip beds)=32,000,000
+COSTE lag4v pico q=3.026 : substeps median=64 max=64 | cells·substep median=5259264 | equivalent G work median=25.88 M max=26.03 M | median EST_gpu_ms=5.18-7.76 EST_speed=5.2-7.7x | worst EST_gpu_ms=5.21-7.81 EST_speed=5.1-7.7x | at_worst: substeps=64 hmax=0.772 nodes=44 node_cells=2316 transitions=2316 broken=0 hmax_all=0.84 node_ops=543668 | balance=0 hash=0xD662B1342243226F
