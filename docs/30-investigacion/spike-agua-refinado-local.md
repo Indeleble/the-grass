@@ -149,6 +149,17 @@ Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** co
 - Las **casas sueltas** no se refinan (el agua las rodea dentro de la celda) y la subrejilla ya las representa bien.
 - `rl8g` (sin subciclado) da casi lo mismo que `rl8`: el subciclado no cambia la fidelidad.
 
+**Fila de casas** (4 m de grueso, hueco de 12 m en el cauce). Remanso = subida del volumen aguas arriba al final de la meseta, frente a la 2 m; criterio ±20 %. IoU ≥ 0,96 y pico ≤ 2,1 % en todos los métodos y posiciones.
+
+| Columnas finas de la fila | Remanso en la 2 m | `sg8s` | `rl8` | `rl8e` | `rl4` |
+|---|---|---|---|---|---|
+| 0–1 | 293 m³ | 316 (+8 %) ✔ | 316 (+8 %) ✔ (1 refinada) | 246 (−16 %) ✔ | 263 (−10 %) ✔ |
+| **1–2 (interior)** | 275 m³ | **429 (+56 %) ✘** | **231 (−16 %) ✔** (22) | 240 (−13 %) ✔ | 221 (−20 %) ✔ por poco |
+| 2–3 | 273 m³ | 303 (+11 %) ✔ | 303 (+11 %) ✔ (0) | 255 (−7 %) ✔ | 260 (−5 %) ✔ |
+| 3–0 | 281 m³ | 296 (+5 %) ✔ | 296 (+5 %) ✔ (0) | 279 (−1 %) ✔ | 234 (−17 %) ✔ |
+
+`rl8` cumple en las cuatro posiciones, también en la interior, la que el sexto spike no conseguía (sin mitigación: 2 m³ frente a 275; `sg8s`: +56 %). Con `rl8` y `rl8g` el resultado es idéntico al de `sg8s` cuando no se refina nada (la fila cae sobre una cara).
+
 ## Hallazgos
 _Pendiente._
 
