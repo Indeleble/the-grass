@@ -1,0 +1,30 @@
+# C85-tfid-1h tormenta-fid --ref int --horas 1 --methods cfl2-i-k0@0.85,cfl2-i-k0@0.8 --config sim/agua.params.json --valle sim/valle/valle.params.json --name C85-tfid-1h
+# 2026-11-28 20:20 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm over 1 h (reference over 1 h; 0 = one step) runoff=1 run_steps=240 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = int on a 2 m grid, rain over 1 h)
+REF ms_per_step median=175 volume_end_m3=2155 substeps_last=129 cell_substeps_last=23,294,208 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+REF face x=248: peak=1.265 at_min=66
+REF face x=496: peak=2.117 at_min=68
+REF face x=752: peak=2.573 at_min=80
+REF face x=992: peak=2.927 at_min=85
+CAND cfl2-i-k0@0.85: ms_per_step median=124.8 max=208.3 volume_end_m3=2187 substeps_global=100 coarse=50 m=2 thr_m=0.141 cell_substeps_last=9,024,000 fine_face_evals_last=338,644 fine_faces_max=3,400 cap_hits_last=13,809 negatives=0 [] max_vel=1.52 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.995 (cand 16395 / ref 16426)
+  face x=248: peak=1.265 err=-0.0% at_min=66
+  face x=496: peak=2.116 err=-0.0% at_min=68
+  face x=752: peak=2.574 err=0.0% at_min=80
+  face x=992: peak=2.927 err=0.0% at_min=85
+  extent >0.05 m: IoU_1h=0.900 (cand 8727 / ref 8853) IoU_end=0.973 (cand 1093 / ref 1091)
+  extent >0.01 m: IoU_1h=0.969 (cand 18365 / ref 18229) IoU_end=0.993 (cand 2823 / ref 2814)
+  -> max|peak_err|=0.0% IoU_1h(visible)=0.900: MEETS
+CAND cfl2-i-k0@0.8: ms_per_step median=118.7 max=210.5 volume_end_m3=2155 substeps_global=102 coarse=52 m=2 thr_m=0.133 cell_substeps_last=9,384,960 fine_face_evals_last=354,006 fine_faces_max=3,411 cap_hits_last=13,247 negatives=0 [] max_vel=1.67 active_tiles=705 imbalance_units=0 rain_units_per_cell=800 rain_steps=60
+  extent >0.05 m at the end of the rain: IoU=0.996 (cand 16395 / ref 16426)
+  face x=248: peak=1.264 err=-0.0% at_min=66
+  face x=496: peak=2.117 err=-0.0% at_min=68
+  face x=752: peak=2.574 err=0.0% at_min=80
+  face x=992: peak=2.940 err=0.5% at_min=88
+  extent >0.05 m: IoU_1h=0.996 (cand 8855 / ref 8853) IoU_end=0.981 (cand 1092 / ref 1091)
+  extent >0.01 m: IoU_1h=0.997 (cand 18208 / ref 18229) IoU_end=0.993 (cand 2816 / ref 2814)
+  -> max|peak_err|=0.5% IoU_1h(visible)=0.996: MEETS
+MACHINE 2026-11-28 20:20:36 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 23568:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll colonia --coste --threads 4 --name colonia (before)
+MACHINE 2026-11-28 20:22:23 spike-agua-6_active=no spike-agua-8_active=yes other_dotnet_godot=1 23568:dotnet.exe:"C:\Program Files\dotnet\dotnet.exe" sim\bin\Release\net8.0\Banco.dll colonia --coste --threads 4 --name colonia (after)
