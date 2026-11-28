@@ -6,7 +6,7 @@ namespace Base;
 
 public static class Program
 {
-    private const string Commands = "commands: coste fid fid-flujo tormenta tormenta-fid det editar obst muro riesgo valle";
+    private const string Commands = "commands: coste fid fid-flujo tormenta tormenta-fid det editar obst muro riesgo valle detectar colonia det-rl editar-rl";
 
     public static int Main(string[] argv)
     {
@@ -30,6 +30,11 @@ public static class Program
             case "obst": Escenarios.ObstFid(a, c, log, th); break;
             case "muro": Escenarios.Muro(a, c, log, th); break;
             case "riesgo": Escenarios.Riesgo(a, c, log, th); break;
+            // spike-agua-refinado-local (2026-11-28)
+            case "detectar": Refinado.Detectar(a, c, log, th); break;
+            case "colonia": Refinado.Colonia(a, c, log, th); break;
+            case "det-rl": Refinado.DetRl(a, c, log, th); break;
+            case "editar-rl": Refinado.EditarRl(a, c, log, th); break;
             default: log.Line(Commands); break;
         }
         return 0;

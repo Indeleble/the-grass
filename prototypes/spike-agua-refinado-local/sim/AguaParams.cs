@@ -103,6 +103,32 @@ public sealed class SubrejillaP
     public float fila_alcance_m { get; set; }
 }
 
+/// <summary>spike-agua-refinado-local (2026-11-28): local refinement thresholds (technical) and the synthetic colony (scenario data).</summary>
+public sealed class RefinadoP
+{
+    public float umbral_barrera_m { get; set; }
+    public float umbral_escalon_m { get; set; }
+    public float[] umbrales_barrera_detectar { get; set; } = Array.Empty<float>();
+    public float[] colonia_x_m { get; set; } = Array.Empty<float>();
+    public float colonia_distancia_cauce_m { get; set; }
+    public int[] colonia_edificios { get; set; } = Array.Empty<int>();
+    public float[] colonia_edificio_lado_m { get; set; } = Array.Empty<float>();
+    public float colonia_edificio_altura_m { get; set; }
+    public int[] colonia_fila_n { get; set; } = Array.Empty<int>();
+    public float colonia_fila_hueco_m { get; set; }
+    public float[] colonia_muros_km { get; set; } = Array.Empty<float>();
+    public float[] colonia_muro_tramo_m { get; set; } = Array.Empty<float>();
+    public float colonia_muro_altura_m { get; set; }
+    public float[] colonia_acequias_km { get; set; } = Array.Empty<float>();
+    public float[] colonia_acequia_tramo_m { get; set; } = Array.Empty<float>();
+    public float colonia_acequia_profundidad_m { get; set; }
+    public float colonia_caballon_m { get; set; }
+    public float[] colonia_bancales_ha { get; set; } = Array.Empty<float>();
+    public float colonia_bancal_lado_m { get; set; }
+    public float[] colonia_bancal_s_m { get; set; } = Array.Empty<float>();
+    public int[] editar_celdas { get; set; } = Array.Empty<int>();
+}
+
 public sealed class TiempoP
 {
     public float duracion_dia_real_s { get; set; }
@@ -179,6 +205,7 @@ public sealed class Cfg
     public AguaP agua { get; set; } = new();
     public LagosP lagos { get; set; } = new();
     public SubrejillaP subrejilla { get; set; } = new();
+    public RefinadoP refinado { get; set; } = new();
     public TiempoP tiempo { get; set; } = new();
     public PresupuestoP presupuesto { get; set; } = new();
     public FidelidadP fidelidad { get; set; } = new();
@@ -196,6 +223,8 @@ public sealed class Cfg
         if (a.Flag("act-every")) c.agua.activacion_cada_subpasos = a.Int("act-every", c.agua.activacion_cada_subpasos);
         // sensitivity of the lake thresholds (technical, not balance)
         if (a.Flag("lag-hmin")) c.lagos.profundidad_min_m = (float)a.Dbl("lag-hmin", c.lagos.profundidad_min_m);
+        if (a.Flag("barrier")) c.refinado.umbral_barrera_m = (float)a.Dbl("barrier", c.refinado.umbral_barrera_m);
+        if (a.Flag("step")) c.refinado.umbral_escalon_m = (float)a.Dbl("step", c.refinado.umbral_escalon_m);
         if (a.Flag("lag-umax")) c.lagos.velocidad_max_ms = (float)a.Dbl("lag-umax", c.lagos.velocidad_max_ms);
         return c;
     }

@@ -44,6 +44,26 @@ public static class Escenarios
     {
         int[] Ctl(float cell) => ctlFacesX.Length == 0 ? Array.Empty<int>() : Water2.ControlColumns(cell, ctlFacesX);
         SubWater Sub(string name, int f, bool lakes) => new(name, g, c.agua, f, th, Ctl(g.Cell * f), lakes ? c.lagos : null);
+        // spike-agua-refinado-local: rl<coarse m>[e][g][all][x] or rlx<factor>[...] (factor on the given grid, e.g. on 0.5 m for the meander);
+        // sgx<factor>: plain subgrid with that factor on the given grid. e = also refine on steps; g = no two-level stepping;
+        // all = refine every interior cell (framework); x = refine nothing (framework: must equal sg).
+        if (spec.StartsWith("rl") || spec.StartsWith("sgx"))
+        {
+            string rest = spec[2..]; int f;
+            if (rest.StartsWith('x')) { f = rest[1] - '0'; rest = rest[2..]; }
+            else { int nd = 0; while (nd < rest.Length && char.IsDigit(rest[nd])) nd++; f = (int)MathF.Round(int.Parse(rest[..nd]) / g.Cell); rest = rest[nd..]; }
+            var s = Sub(spec, f, false);
+            if (spec.StartsWith("sgx")) return s;
+            var rc = new SubWater.RefineCfg
+            {
+                Barrier = rest.Contains('x') ? float.PositiveInfinity : c.refinado.umbral_barrera_m,
+                Step = rest.Contains('e') ? c.refinado.umbral_escalon_m : float.PositiveInfinity,
+                Global = rest.Contains('g'),
+                All = rest.Contains("all"),
+            };
+            s.EnableRefinement(rc);
+            return s;
+        }
         switch (spec)
         {
             case "ref": return new RefWater("ref", g, c.agua, th, Ctl(g.Cell));
@@ -80,8 +100,10 @@ public static class Escenarios
 
     // ------------------------------------------------------------------ algorithmic cost and its GPU ESTIMATE
     /// <summary>Work of one step: substeps, cells·substep the kernel visits (tiles × T², minus node-interior cells), strips per face.</summary>
-    public readonly record struct Work(int Substeps, long Cells, long Open, int F, float Hmax, string Extra, bool Fric = false)
+    public readonly record struct Work(int Substeps, long Cells, long Open, int F, float Hmax, string Extra, bool Fric = false, long Fine = 0, long Strips = 0, int R = 1)
     {
+        /// <summary>Local refinement (fixed before measuring): + refined fine cells·substep × 1 + interface strips·substep × 1/3.</summary>
+        public double EquivalentRl => Equivalent + Fine + Strips / 3.0;
         /// <summary>Equivalent 2 m cells·substep of G: a coarse cell does 2F strip faces + 1 volume + 1 table look-up against 2 + 1 of a
         /// 2 m cell, so k = (2F + 3)/3 (1 for F = 1). Fixed before measuring. The path-depth variant adds F fine reads per strip:
         /// k = (2F + 2F² + 3)/3.</summary>
@@ -93,7 +115,9 @@ public static class Escenarios
         IntWater w => new Work(w.SubstepsLastStep, w.CellSubstepsLastStep, w.CellSubstepsLastStep, 0, w.DepthOfUnits(w.MaxUnits()), ""),
         Upscaled u => new Work(u.Inner.SubstepsLastStep, u.Inner.CellSubstepsLastStep, u.Inner.CellSubstepsLastStep, 0, 0, "(8 m aggregated: 1 coarse cell = 1 unit of work)"),
         SubWater s => new Work(s.SubstepsLastStep, s.CellSubstepsLastStep, s.OpenCellSubstepsLastStep, s.F, s.HmaxLastStep,
-            s.St.Nodes > 0 || s.Name.StartsWith("lag") ? $"nodes={s.St.Nodes} node_cells={s.St.NodeCells} transitions={s.St.Transitions} broken={s.St.Broken} hmax_all={F(s.St.HmaxIfAllCells, "0.00")} node_ops={s.St.NodeOpsLastStep}" : "", s.FrictionDepth),
+            s.St.Nodes > 0 || s.Name.StartsWith("lag") ? $"nodes={s.St.Nodes} node_cells={s.St.NodeCells} transitions={s.St.Transitions} broken={s.St.Broken} hmax_all={F(s.St.HmaxIfAllCells, "0.00")} node_ops={s.St.NodeOpsLastStep}"
+            : s.Rf != null ? $"r={s.RfR} n_fine={s.RfNf} h_fine={F(s.RfHf, "0.00")} fine_cs={s.FineCellSubstepsLastStep:N0} strip_cs={s.StripSubstepsLastStep:N0}" : "",
+            s.FrictionDepth, s.FineCellSubstepsLastStep, s.StripSubstepsLastStep, s.RfR),
         _ => default
     };
 
@@ -104,12 +128,15 @@ public static class Escenarios
         return $"EST_gpu_ms={F(ms, "0.00")}-{F(msHi, "0.00")} EST_speed={F(40 / msHi, "0.0")}-{F(40 / ms, "0.0")}x";
     }
 
+    public static string SummOf(List<Work> w) => Summ(w, "");
+
     private static string Summ(List<Work> w, string label)
     {
         if (w.Count == 0) return "";
-        var eq = w.Select(x => x.Equivalent).ToList(); var ss = w.Select(x => (double)x.Substeps).ToList();
+        var eq = w.Select(x => x.EquivalentRl).ToList(); var ss = w.Select(x => (double)x.Substeps).ToList();
         int iMax = eq.IndexOf(eq.Max());
-        return $"{label}: substeps median={F(Banco.Mediana(ss), "0")} max={F(ss.Max(), "0")} | cells·substep median={F(Banco.Mediana(w.Select(x => (double)x.Cells).ToList()), "0")} | equivalent G work median={F(Banco.Mediana(eq) / 1e6, "0.00")} M max={F(eq.Max() / 1e6, "0.00")} M | median {Estimate(Banco.Mediana(eq))} | worst {Estimate(eq.Max())} | at_worst: substeps={w[iMax].Substeps} hmax={F(w[iMax].Hmax, "0.000")} {w[iMax].Extra}";
+        return $"{label}: substeps median={F(Banco.Mediana(ss), "0")} max={F(ss.Max(), "0")} | cells·substep median={F(Banco.Mediana(w.Select(x => (double)x.Cells).ToList()), "0")} | equivalent G work median={F(Banco.Mediana(eq) / 1e6, "0.00")} M max={F(eq.Max() / 1e6, "0.00")} M | median {Estimate(Banco.Mediana(eq))} | worst {Estimate(eq.Max())} | at_worst: substeps={w[iMax].Substeps} hmax={F(w[iMax].Hmax, "0.000")} {w[iMax].Extra}"
+            + (w.Any(x => x.Fine > 0) ? $" | coarse open·substep median={F(Banco.Mediana(w.Select(x => (double)x.Open).ToList()) / 1e6, "0.00")} M fine·substep median={F(Banco.Mediana(w.Select(x => (double)x.Fine).ToList()) / 1e6, "0.00")} M strips·substep median={F(Banco.Mediana(w.Select(x => (double)x.Strips).ToList()) / 1e6, "0.00")} M r median={F(Banco.Mediana(w.Select(x => (double)x.R).ToList()), "0")} max={w.Max(x => x.R)}" : "");
     }
 
     public static void Coste(Args a, Cfg c, Registro log, int th)
@@ -221,8 +248,15 @@ public static class Escenarios
         for (int k = 0; k < rr.Q.Length; k++) log.Line($"REF face x={f.caras_control_x_m[k]}: base={F(baseQ[k], "0.000")} peak={F(peakQ[k], "0.000")} t50_min={F((Cross(rr.Q[k], baseQ[k] + 0.5 * (peakQ[k] - baseQ[k])) - warm) * dt / 60, "0")}");
         foreach (var spec in specs)
         {
-            var m = Make(spec, gc, c, th, f.caras_control_x_m);
-            var cr = RunOne(m, 1, gc.Nx, gc.Ny);
+            // spec@cell (spike-agua-refinado-local, meander): the method on a grid of that cell, rasterised to the candidate grid
+            Run cr;
+            if (spec.Contains('@'))
+            {
+                var parts = spec.Split('@'); float cl = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+                var gx = Valley(f.lado_m, cl, seed, v, th);
+                cr = RunOne(Make(parts[0], gx, c, th, f.caras_control_x_m), (int)MathF.Round(f.celda_cand_m / cl), gc.Nx, gc.Ny);
+            }
+            else cr = RunOne(Make(spec, gc, c, th, f.caras_control_x_m), 1, gc.Nx, gc.Ny);
             double worst = 0;
             log.Line($"CAND {spec}: balance={cr.Imbalance} hash=0x{cr.Hash:X16} vol_plateau_m3={F(cr.VA, "0")} vol_end_m3={F(cr.V1, "0")} {cr.Info}");
             for (int k = 0; k < cr.Q.Length; k++)
@@ -547,7 +581,7 @@ public static class Escenarios
                         var r = RunObstacleHydro(spec, gc, c, th, obst, null, down, true);
                         if (spec == "sg2") refLeak = r.Leak;
                         string verdict = spec == "sg2" ? "" : Math.Abs(r.Leak - refLeak) <= 0.05 * r.In ? " MEETS" : " FAILS";
-                        parts.Add($"{spec} leak={F(r.Leak, "0")} m3 ({F(100 * r.Leak / r.In, "0.0")} % of {F(r.In, "0")}) bal={r.Imb}{verdict}");
+                        parts.Add($"{spec} leak={F(r.Leak, "0")} m3 ({F(100 * r.Leak / r.In, "0.0")} % of {F(r.In, "0")}) bal={r.Imb}{verdict}{r.Ref}");
                     }
                     log.Line($"  {name}: {string.Join(" | ", parts)}");
                 }
@@ -585,7 +619,7 @@ public static class Escenarios
         }
     }
 
-    public sealed class HydroOut { public double[][] Q = Array.Empty<double[]>(); public bool[] Wet = Array.Empty<bool>(); public double RegionVol, Leak, In; public long Imb; }
+    public sealed class HydroOut { public double[][] Q = Array.Empty<double[]>(); public bool[] Wet = Array.Empty<bool>(); public double RegionVol, Leak, In; public long Imb; public string Ref = ""; }
 
     /// <summary>Hydrograph of FID with obstacle cells (SetWall). Region volume at the end of the plateau; leak = downstream gain + water out.</summary>
     public static HydroOut RunObstacleHydro(string spec, Grid gc, Cfg c, int th, List<(int, int, float)> obst, Func<int, int, bool>? region, Func<int, int, bool>? down, bool untilPlateau)
@@ -606,7 +640,7 @@ public static class Escenarios
             if (s == platEnd - 1) { o.Wet = Raster(m, 1, gc.Nx, gc.Ny, cx0, cx1, c.agua.profundidad_visible_min_m); if (region != null) o.RegionVol = DownVolume(m, region, gc); }
         }
         if (down != null) o.Leak = DownVolume(m, down, gc) + m.UnitsOut() * c.agua.UnitM3 - down0;
-        o.In = m.UnitsIn * c.agua.UnitM3; o.Imb = m.Imbalance();
+        o.In = m.UnitsIn * c.agua.UnitM3; o.Imb = m.Imbalance(); o.Ref = m.RefInfo();
         return o;
     }
 
@@ -623,15 +657,15 @@ public static class Escenarios
             double worst = 0; for (int k = 0; k < r.Q.Length; k++) worst = Math.Max(worst, Math.Abs(r.Q[k].Max() - rf!.Q[k].Max()) / rf.Q[k].Max());
             double iou = Iou(r.Wet, rf!.Wet);
             string regCmp = region == null ? "" : $" | backwater rise: ref {F(rf.RegionVol - r0!.RegionVol, "0")} cand {F(r.RegionVol - n0.RegionVol, "0")} m3";
-            log.Line($"    CAND {spec}: IoU={F(iou, "0.000")} (cand {Count(r.Wet)} / ref {Count(rf.Wet)}) max|peak_err|={F(100 * worst, "0.0")}% cells changed by the works {changed} (ref {rf.Wet.Zip(r0!.Wet).LongCount(p => p.First != p.Second)}){reg}{regCmp} bal={r.Imb} -> {(iou >= f.iou_min && worst <= f.error_pico_max ? "MEETS" : "FAILS")}");
+            log.Line($"    CAND {spec}: IoU={F(iou, "0.000")} (cand {Count(r.Wet)} / ref {Count(rf.Wet)}) max|peak_err|={F(100 * worst, "0.0")}% cells changed by the works {changed} (ref {rf.Wet.Zip(r0!.Wet).LongCount(p => p.First != p.Second)}){reg}{regCmp} bal={r.Imb} -> {(iou >= f.iou_min && worst <= f.error_pico_max ? "MEETS" : "FAILS")}{r.Ref}");
         }
     }
 
     /// <summary>Terraced slope: benches of bancal_ancho_m along the contours (distance to the centreline), steps of bancal_escalon_m; with a
     /// parapet, every bench cell next to a lower cell is raised bancal_pretil_m (an obstacle). 20 mm of rain on the terraces in one step.</summary>
-    private static void Bancal(bool pretil, string[] specs, Grid gc, Terrain terr, ValleParams v, Cfg c, Registro log, int th)
+    public static (List<(int, int, float)> benches, List<(int, int, float)> lips, bool[] inR) BancalCells(bool pretil, Grid gc, Terrain terr, ValleParams v, SubrejillaP e)
     {
-        var e = c.subrejilla; float cell = gc.Cell, dt = c.agua.paso_mundo_s; int nx = gc.Nx, ny = gc.Ny;
+        float cell = gc.Cell; int nx = gc.Nx, ny = gc.Ny;
         var zb = new float[nx * ny]; var inR = new bool[nx * ny];
         for (int fy = 0; fy < ny; fy++) for (int fx = 0; fx < nx; fx++)
             {
@@ -649,6 +683,13 @@ public static class Escenarios
                 bool lip = zb[i - 1] < zb[i] - 0.01f || zb[i + 1] < zb[i] - 0.01f || zb[i - nx] < zb[i] - 0.01f || zb[i + nx] < zb[i] - 0.01f;
                 if (pretil && lip) lips.Add((fx, fy, zb[i] + e.bancal_pretil_m)); else benches.Add((fx, fy, zb[i]));
             }
+        return (benches, lips, inR);
+    }
+
+    private static void Bancal(bool pretil, string[] specs, Grid gc, Terrain terr, ValleParams v, Cfg c, Registro log, int th)
+    {
+        var e = c.subrejilla; float cell = gc.Cell, dt = c.agua.paso_mundo_s; int nx = gc.Nx, ny = gc.Ny;
+        var (benches, lips, inR) = BancalCells(pretil, gc, terr, v, e);
         float rain = c.agua.lamina_tormenta_mm * 1e-3f; int steps = (int)Math.Round(e.bancal_horas * 3600 / dt), h1 = (int)Math.Round(3600 / dt);
         double rainM3 = inR.Count(x => x) * (double)cell * cell * rain;
         bool InR(int fx, int fy) => inR[fy * nx + fx];
@@ -667,7 +708,7 @@ public static class Escenarios
             double kept = DownVolume(m, InR, gc) - v0; var w = Wet(m, 0.01f);
             if (spec == "sg2") { kept1R = kept1; keptR = kept; w1R = w1; wR = w; log.Line($"  REF sg2: kept 1 h {F(kept1, "0")} m3 ({F(100 * kept1 / rainM3, "0")} %), end {F(kept, "0")} m3 ({F(100 * kept / rainM3, "0")} %), wet>1cm 1 h {Count(w1)} end {Count(w)} bal={m.Imbalance()}"); continue; }
             double iou1 = Iou(w1, w1R), iou = Iou(w, wR); bool ok = Math.Abs(kept1 - kept1R) <= 0.05 * rainM3 && Math.Abs(kept - keptR) <= 0.05 * rainM3 && iou1 >= 0.9 && iou >= 0.9;
-            log.Line($"  CAND {spec}: kept 1 h {F(kept1, "0")} m3 ({F(100 * kept1 / rainM3, "0")} %), end {F(kept, "0")} m3 ({F(100 * kept / rainM3, "0")} %) | IoU>1cm 1 h {F(iou1, "0.000")} end {F(iou, "0.000")} (wet {Count(w1)}/{Count(w)}) bal={m.Imbalance()} -> {(ok ? "MEETS" : "FAILS")}");
+            log.Line($"  CAND {spec}: kept 1 h {F(kept1, "0")} m3 ({F(100 * kept1 / rainM3, "0")} %), end {F(kept, "0")} m3 ({F(100 * kept / rainM3, "0")} %) | IoU>1cm 1 h {F(iou1, "0.000")} end {F(iou, "0.000")} (wet {Count(w1)}/{Count(w)}) bal={m.Imbalance()} -> {(ok ? "MEETS" : "FAILS")}{m.RefInfo()}");
         }
     }
 

@@ -682,6 +682,7 @@ public sealed class SubWater : IWater
     public int RfR = 1, RfNc, RfNf; public float RfHf;
     public long FineCellSubstepsLastStep, StripSubstepsLastStep;
     public int RefinedCount => _refList.Length;
+    public bool IsRefined(int c) => _rfOn && _ref[c] == 1;
     public int InterfaceCount => _ifList.Length;
     public sealed record RefineEdit(int Detected, int ToRefined, int ToCoarse, long UnitsMoved, long FacesZeroed, long DetectOps);
     public RefineEdit LastRefineEdit = new(0, 0, 0, 0, 0, 0);
@@ -760,7 +761,7 @@ public sealed class SubWater : IWater
             if (want) { moved += V[c]; ToRefined(c); toR++; } else { ToCoarse(c); moved += V[c]; toC++; }
             tiles.Add(TileOf(c));
         }
-        if (toR + toC > 0 || _refList.Length == 0 && sorted.Length > 0) RebuildLists();
+        if (toR + toC > 0) RebuildLists(); // O(map) scan in the spike; incremental lists are possible (only neighbours of switched cells change)
         foreach (int t in tiles) { RefreshTile(t, false); RefreshFineTile(t); }
         LastRefineEdit = new RefineEdit(sorted.Length, toR, toC, moved, zeroed, ops);
     }
