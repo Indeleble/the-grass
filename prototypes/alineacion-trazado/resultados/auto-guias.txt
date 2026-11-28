@@ -1,0 +1,20 @@
+# auto=guias guias=True imprecision_raton_px=3
+R1 OK errDist=0,000m errAng=0,00deg len=29,7m gestos=5 rechazos=0 t=0,1s
+[OK] R1 paralelo a 6 m: R1 OK errDist=0,000m errAng=0,00deg len=29,7m gestos=5 rechazos=0 t=0,1s
+[OK] R1 bloqueo de distancia: valor=6,000 bloqueado=True
+R1 OK errDist=0,000m errAng=0,00deg len=29,7m gestos=5 rechazos=0 t=0,0s
+[OK] R1 distancia escrita (J 6 Intro): R1 OK errDist=0,000m errAng=0,00deg len=29,7m gestos=5 rechazos=0 t=0,0s
+[OK] Paralela a 2 m es invalida (solape): valida=False motivo=solape
+R2 OK errIni=0,000m errAng=0,00deg len=11,9m gestos=3 rechazos=0 t=0,0s
+[OK] R2 perpendicular (inicio por iman y perpendicular automatica): R2 OK errIni=0,000m errAng=0,00deg len=11,9m gestos=3 rechazos=0 t=0,0s
+[OK] R2 perpendicular con Y (cursor desviado 6 px y 3 m): R2 OK errIni=0,000m errAng=0,00deg len=11,9m gestos=3 rechazos=0 t=0,0s
+R2 OK errIni=0,000m errAng=0,00deg len=23,2m gestos=4 rechazos=0 t=0,0s
+[OK] Perpendicular que termina en otro camino cae en el cruce: distTramo=0,0000m R2 OK errIni=0,000m errAng=0,00deg len=23,2m gestos=4 rechazos=0 t=0,0s
+R3 OK errIni=0,000m errAng=0,00deg len=12,1m gestos=4 rechazos=0 t=0,0s
+[OK] R3 a 45 grados (Mayus): R3 OK errIni=0,000m errAng=0,00deg len=12,1m gestos=4 rechazos=0 t=0,0s
+[OK] Angulo bloqueado con K sigue en 45 grados con el cursor en otra direccion: valor=45,00 bloqueado=True
+[OK] Angulo escrito 30 grados: errAng=0,000
+[FALLA] Trazo libre con paralela a 6 m, distancia sin bloquear (pulso con temblor): puntos=9 maxDesviacion=1,000m
+[OK] Trazo libre con paralela a 6 m, distancia bloqueada con K: puntos=9 maxDesviacion=0,000m
+[OK] Con la herramienta cerrada no hay guia: forzada=None abierta=False
+# resumen: 12/13 comprobaciones
