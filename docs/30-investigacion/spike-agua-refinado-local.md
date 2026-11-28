@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-11-28
 relacionados: [docs/30-investigacion/spike-agua-subrejilla-embalses.md, docs/30-investigacion/agua-realismo-y-renuncias.md, docs/30-investigacion/estado-del-arte-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md]
 origen: octavo spike del agua, sesión en paralelo spike-agua-8 (sin usuario delante)
-resultado: EN CURSO
+resultado: PARCIAL
 ---
 
 # Spike: ¿subrejilla de 8 m con refinado local automático a 2 m?
@@ -110,6 +110,10 @@ ADR del método del agua (resolución de cálculo frente a resolución publicada
 | 2026-11-28 | c888b15 | `fid --ref int --methods rl8all,sg8,rl8` · `editar-rl` | `resultados/2026-11-28-fid-marco.txt`, `2026-11-28-editar-rl.txt` |
 | 2026-11-28 | a4f7f48 | `colonia --coste` | `resultados/2026-11-28-colonia.txt` |
 | 2026-11-28 | 8756b4d | `colonia --tamanos 1 --methods rl8 --coste --no-pico --reparto-h 3 --coste-methods sg8,rl8` | `resultados/2026-11-28-colonia-reparto.txt` |
+| 2026-11-28 | f2b8454 | `fid --amp 200 --lambda 400 --jitter 6 --seed 42 --methods int,ref@2,sgx4@0.5,sg8` | `resultados/2026-11-28-meandro-a.txt` |
+| 2026-11-28 | f92d752 | ídem `--methods int+c4,sg8+c4` · `--methods int+w,sg8+w` | `resultados/2026-11-28-meandro-c4.txt`, `-meandro-w.txt` |
+| 2026-11-28 | f92d752 | ídem `--methods int@1,ref@1` | `resultados/2026-11-28-meandro-1m.txt` |
+| 2026-11-28 | f92d752 | `colonia --tamanos 1 --methods rl4 --coste --coste-methods sg4,rl4` | `resultados/2026-11-28-colonia-rl4.txt` |
 
 ## Resultados
 Sin reloj: todo el coste es trabajo contado y la velocidad es **ESTIMACIÓN** con el rendimiento de G (métrica 12).
@@ -199,6 +203,7 @@ Desglose de `rl8` en la colonia grande: en el pico, 1,34 M celdas gruesas·subpa
 - **El subciclado de dos niveles es imprescindible**: sin él (`rl8g`) todo el mapa toma el CFL de 2 m y el trabajo se multiplica por 2,6–3,1.
 - **Tormenta del 100 % repartida en 3 h**, colonia grande (`colonia-reparto`, 240 pasos): `sg8` 53,6 M · 2,5–3,7x (lo mismo que en el sexto spike sin colonia); `rl8` **71,2 M · 1,9–2,8x** (+33 %; 13,9 M gruesas + 17,9 M finas + 7,1 M franjas; r = 4–5). Como en el sexto spike, repartir la lluvia no baja el coste: la primera lluvia activa todo el mapa y los subpasos los fijan las pozas.
 - Ni la tormenta de golpe ni la repartida llegan a 10x con ningún método: ya pasaba con `sg8`, y el refinado lo empeora un tercio. En el pico, `rl8` sí cabe (16–25x estimado).
+- **4 m con refinado** (`colonia-rl4`, colonia grande): `sg4` 14,8 M en el pico (9–13x) y 293 M en la tormenta de golpe (0,5–0,7x); `rl4` 15,5 M y 296 M (+5 % y +1 %). Refinar a 4 m es casi gratis, pero la base de 4 m cuesta el doble que `rl8` en el pico y unas cuatro veces en la tormenta.
 
 ### 6. Meandro cerrado: por qué la 2 m se aparta de la 0,5 m (métrica 14)
 `fid --amp 200 --lambda 400 --jitter 6 --seed 42` frente a la 0,5 m en caché → `resultados/2026-11-28-meandro-a.txt`, `-meandro-c4.txt`, `-meandro-w.txt`, `-meandro-1m.txt`.
@@ -241,10 +246,33 @@ Desglose de `rl8` en la colonia grande: en el pico, 1,34 M celdas gruesas·subpa
 - El trozo del 1 km con la fila ya refinada vuelve a ser grueso al quitar la fila: no queda rastro (refinadas 28 → 3; las 3 que quedan son de la terraformación, que deja una cubeta en el borde).
 
 ## Hallazgos
-_Pendiente._
+1. **El refinado local automático resuelve las obras finas que la subrejilla no veía.** Con `rl8` (umbral de barrera de 0,10 m) cumplen el criterio el muro recto en las cuatro posiciones y el diagonal (fuga 0 frente al 66,6 % de `sg8s`), los bancales con pretil (69–70 % retenido frente al 71–72 % de la 2 m, IoU 0,97), la fila de casas interior (remanso −16 %, frente a +56 % de `sg8s`) y las casas sueltas. Lo detecta solo el relieve de 2 m, sin zonas del jugador.
+2. **Falla en los bancales sin pretil**, que no forman cubeta. En la 2 m retienen poco (3 %), así que el volumen cumple, pero la IoU no. Detectar escalones (`e`) los mejora, pero refina un cuarto del mapa por el relieve natural.
+3. **Marco, balance y determinismo, sin fallos**: sin refinar, mismo hash que `sg8`/`sg4`; todo refinado, igual que la 2 m (IoU 1,000); balance 0 en todo; hash idéntico en 1, 2 y 4 hilos, también con ediciones que refinan y desrefinan.
+4. **Coste**: con una colonia grande se refina el 1,7 % del mapa (sobre todo bancales), y eso cuesta **+68 % en el pico** (8,1 M · 16–25x ESTIMADO) y **+33 % en las tormentas** (71–73 M · 1,8–2,8x). El subciclado de dos niveles es imprescindible: sin él, el coste se multiplica por 3. El coste crece con las hectáreas de bancales, no con los edificios.
+5. **Editar es barato y local**: solo se vuelven a detectar las celdas gruesas tocadas (230 000 operaciones en la terraformación de 10 000 celdas; ESTIMACIÓN muy por debajo de 1 ms), y el reparto de volumen es exacto.
+6. **A 4 m el refinado casi no hace falta** (las obras rectas siempre tocan una cara) y casi no cuesta (+5 %), pero la base de 4 m cuesta el doble que `rl8` en el pico y cuatro veces en la tormenta.
+7. **Meandro cerrado**: no es el entero, ni la geometría dentro de la celda, ni la conexión o la anchura del cauce en diagonal. Es convergencia lenta con la resolución de toda la lámina de la llanura (a 1 m el error del pico baja a la mitad y la extensión casi no mejora). Ninguna corrección barata.
+8. **No medido**: la k del calado de recorrido (punto 4 del encargo); el reloj; la GPU; la 0,25 m del meandro.
 
 ## Conclusión
-_Pendiente._
+Sin decidir. Opciones medidas para el ADR del método del agua y el de obstáculos:
+
+| Opción | Gana | Renuncia / riesgo | Coste ESTIMADO (colonia grande; pico · tormenta) | Complejidad |
+|---|---|---|---|---|
+| **A. `sg8` sin más** (sexto spike) | La más barata (4,8 M · 54 M) | Muros interiores y diagonales que fugan (66 %), bancales con pretil que no retienen, filas interiores sin remanso | 28–41x · 2,4–3,7x | Baja |
+| **B. `sg8s`** (mitigación 1) | Muros rectos y filas casi siempre | Diagonales (66 %), bancales con pretil (IoU 0,22), fila interior (+56 %) | ≈ A | Baja |
+| **C. `rl8`: 8 m con refinado local automático a 2 m** | Todas las obras de riesgo medidas salvo los bancales sin pretil; sin zonas; detección local; ediciones exactas | +68 % en el pico y +33 % en la tormenta con 20 ha de bancales; dos niveles de tiempo e interfaz (más código, más casos); el coste depende de lo que construya el jugador | **16–25x** · 1,8–2,8x | Media-alta |
+| C′. `rl8` sin subciclado (`rl8g`) | Código más simple (un solo paso) | Todo el mapa al CFL de 2 m | 6–9x · 0,6–0,9x | Media |
+| D. `rl4`: 4 m con refinado | La más fiel en casas y bancales con pretil; refinado casi gratis | Base de 4 m: el doble de cara que C en el pico y cuatro veces en la tormenta; fila interior en el límite (−20 %) | 9–13x · 0,5–0,7x | Media |
+| E. C + detectar escalones (`rl8e`) | Bancales sin pretil algo mejor | Refina el 29–31 % del mapa por el relieve natural: descartada como detector | — | — |
+
+- Ninguna opción llega a 10x en la tormenta del 100 % en todo el mapa de 4 km: esa renuncia ya venía del sexto spike y no la cambia el refinado.
+- Si el ADR elige C, queda por diseñar: listas incrementales de celdas refinadas e interfaz, el reparto de trabajo de la GPU en dos niveles y un tope o un aviso de coste si un jugador cubre la ladera de bancales (el coste escala con sus hectáreas).
+- **Meandro**: ninguna opción barata lo corrige. Las alternativas son aceptarlo como renuncia (en un meandro tan cerrado la 2 m adelanta la crecida y atenúa menos), o medir la 0,25 m para saber cuánto falta para la convergencia antes de decidir.
 
 ## Preguntas abiertas
-_Pendiente._
+- ¿Se mide la 0,25 m del meandro cerrado, para saber si la 0,5 m es una referencia válida en ese caso?
+- ¿Cuánto bancal (en hectáreas) es razonable esperar en una partida grande? El coste de C escala con eso.
+- La k del calado de recorrido (punto 4 del encargo) queda para otra sesión.
+- Con reloj (otra sesión): confirmar que el trabajo equivalente de la interfaz y de las celdas finas cuesta en GPU lo que supone la métrica 12 (banda ×1–1,5).
