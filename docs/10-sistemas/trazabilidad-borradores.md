@@ -102,8 +102,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | colonist-mood.md | ### Lado positivo (Contento y Feliz): por umbral | colonos/animo | pendiente | |
 | colonist-mood.md | ## Intervención del Jugador | colonos/animo | pendiente | |
 | colonist-mood.md | ### Directa | colonos/animo | pendiente | C-2: choca con §9 (sin microgestión) y el pilar 2; «descanso» individual y «reasignar a tarea preferida» (que depende de afinidades aplazadas) no se adoptan; el tiempo libre se gana con eficiencia (D31) |
-| colonist-mood.md | ### Indirecta (mejora de condiciones) | colonos/animo, colonos/ocio | pendiente | la infraestructura social es de colonos/ocio |
-| colonist-mood.md | ## Eventos Sociales | colonos/ocio | pendiente | D31 (antes aplazado por D9); el «Velatorio del árbol» se coordina con colonos/ciclo-de-vida |
+| colonist-mood.md | ### Indirecta (mejora de condiciones) | colonos/animo, colonos/ocio | aplazado (visión completa de colonos/ocio) | la infraestructura social es de colonos/ocio |
+| colonist-mood.md | ## Eventos Sociales | colonos/ocio | aplazado (visión completa de colonos/ocio) | D31 (antes aplazado por D9); el «Velatorio del árbol» se coordina con colonos/ciclo-de-vida |
 | colonist-mood.md | ## Deterioro de Decoraciones | colonos/animo | pendiente | va con la decoración autónoma |
 | colonist-mood.md | ## Colono Angustiado: Sin Abandono | colonos/animo | pendiente | |
 | cooking.md | ## Concepto Central | produccion/cocina, colonos/nutricion | pendiente | |
@@ -122,17 +122,17 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | cooking.md | ## Fermentación | produccion/cocina | pendiente | |
 | cooking.md | ### Fermentación Láctica | produccion/cocina | pendiente | |
 | cooking.md | ### Fermentación Alcohólica | produccion/cocina | pendiente | |
-| cooking.md | ## La Taberna | colonos/ocio, produccion/cocina | pendiente | D31: lugar de ocio; la cocina la abastece |
-| cooking.md | ### Estructura como zona | produccion/cocina, colonos/ocio | pendiente | |
-| cooking.md | ### Mecánica de suministro | produccion/cocina, colonos/ocio | pendiente | los eventos sociales en la taberna van a colonos/ocio (D31) |
-| cooking.md | ### La Taberna sin Alcohol: Infusiones y Caldos | produccion/cocina, colonos/ocio | pendiente | |
+| cooking.md | ## La Taberna | colonos/ocio, produccion/cocina | aplazado (visión completa de colonos/ocio) | D31: lugar de ocio; la cocina la abastece |
+| cooking.md | ### Estructura como zona | produccion/cocina, colonos/ocio | aplazado (visión completa de colonos/ocio) | |
+| cooking.md | ### Mecánica de suministro | produccion/cocina, colonos/ocio | aplazado (visión completa de colonos/ocio) | los eventos sociales en la taberna van a colonos/ocio (D31) |
+| cooking.md | ### La Taberna sin Alcohol: Infusiones y Caldos | produccion/cocina, colonos/ocio | aplazado (visión completa de colonos/ocio) | |
 | cooking.md | ## Infraestructura de Cocina | produccion/cocina | pendiente | |
 | cooking.md | ### Zona de Cocina Básica (early game) | produccion/cocina | pendiente | |
 | cooking.md | ### Cocina Completa (mid game) | produccion/cocina | pendiente | |
 | cooking.md | ### Separación entre Cocina y Taberna | produccion/cocina | pendiente | |
 | cooking.md | ## El Cocinero | produccion/cocina, colonos/trabajo | pendiente | |
 | cooking.md | ## Alimentos Especiales y Eventos | produccion/cocina | pendiente | |
-| cooking.md | ### Festín de Cosecha | colonos/ocio, produccion/cocina | pendiente | evento social (D31; antes aplazado por D9) |
+| cooking.md | ### Festín de Cosecha | colonos/ocio, produccion/cocina | aplazado (visión completa de colonos/ocio) | evento social (D31; antes aplazado por D9) |
 | cooking.md | ### Alimentos Medicinales | colonos/salud, produccion/cocina | pendiente | |
 | cooking.md | ## Notas de Implementación Futura | descartado (descripción §9) | descartado | adicciones al alcohol fuera de alcance |
 | descripcion-propuesta.md | # The Grass: propuesta de descripción del juego | contexto | contexto | copia de la descripción; la fuente es descripcion-del-juego.md |

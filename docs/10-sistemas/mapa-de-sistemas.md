@@ -75,7 +75,7 @@ Estado de la especificación leído de las cabeceras.
 | 36 | ecologia/fauna | Funcionalidad | Alpha | sin especificación | vegetación, hidrología |
 | 37 | energia/mecanica | Funcionalidad | Alpha | sin especificación | hidrología (caudal), clima (viento), ganadería, procesos |
 | 38 | energia/vapor-y-carbon | Funcionalidad | Alpha | sin especificación | recolección (leña), procesos, clima, salud |
-| 39 | colonos/ocio | Funcionalidad | MVP (mínimo: pasear) y Alpha (ocio general y laboral) | sin especificación | necesidades, trabajo, tiempo, zonas, caminos, ánimo, edificios, cocina |
+| 39 | colonos/ocio | Funcionalidad | MVP (paseo) y Alpha (ocio general y laboral) | borrador (2026-11-28; MVP: pasear) | necesidades, trabajo, colonos/transporte, caminos, tiempo, zonas (MVP); ánimo, edificios y cocina en la visión completa |
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación; ciclo de luz (débil: pulso, selección y resalte) |
 | 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
