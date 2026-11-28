@@ -1,0 +1,24 @@
+# fid-marco fid --ref int --methods rl8all,sg8,rl8 --threads 4 --name fid-marco
+# 2026-11-28 20:11 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=4 affinity=0xF00000 unit_l=0.1 tile=16 act_every=8 lagos={"profundidad_min_m":0.1,"velocidad_max_ms":0.05,"desnivel_cara_max_m":0.005,"desnivel_total_max_m":0.02,"area_min_m2":64,"perdida_formacion_m":0.005,"perdida_rotura_m":0.01,"pasos_enfriamiento":10}
+FID 1 km valley seed=42 amp=120 lambda=700 jitter=0 ref=0.5 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference = int on the 2 m grid)
+REF wet_plateau=18040 wet_end=3971 vol_plateau_m3=16502 vol_end_m3=4274 substeps_last=118 cell_substeps_last=6,071,808 active_tiles=201 imbalance_units=0
+REF face x=248: base=0.167 peak=3.025 t50_min=57
+REF face x=496: base=0.136 peak=3.022 t50_min=77
+REF face x=752: base=0.105 peak=3.013 t50_min=104
+CAND rl8all: balance=0 hash=0x138E37F6950FBEF6 vol_plateau_m3=16362 vol_end_m3=4174 F=4 cell=8m substeps_last=24 hmax_last=0.414 cell_substeps_last=233,472 open_cell_substeps_last=9,216 strip_substeps_last=73,728 active_tiles=38 imbalance_units=0 refined=15375 iface=250 r_last=5 n_fine_last=118 h_fine_last=0.65 fine_cell_substeps_last=17,940,480 strip_substeps_last=69,120
+  face x=248: peak_err=-0.0% t50_min=57
+  face x=496: peak_err=0.0% t50_min=77
+  face x=752: peak_err=0.0% t50_min=104
+  extent plateau IoU=1.000 (cand 18033 / ref 18040 cells) | end of rise IoU=1.000 | after recession IoU=0.992 (cand 3946 / ref 3971) | max|peak_err|=0.0% -> MEETS the fidelity criteria
+CAND sg8: balance=0 hash=0x72FE17F7ED639900 vol_plateau_m3=16010 vol_end_m3=3937 F=4 cell=8m substeps_last=30 hmax_last=0.647 cell_substeps_last=268,800 open_cell_substeps_last=268,800 strip_substeps_last=2,150,400 active_tiles=35 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=55
+  face x=496: peak_err=0.0% t50_min=74
+  face x=752: peak_err=0.0% t50_min=100
+  extent plateau IoU=0.986 (cand 17814 / ref 18040 cells) | end of rise IoU=0.834 | after recession IoU=0.887 (cand 3522 / ref 3971) | max|peak_err|=0.0% -> MEETS the fidelity criteria
+CAND rl8: balance=0 hash=0x72FE17F7ED639900 vol_plateau_m3=16010 vol_end_m3=3937 F=4 cell=8m substeps_last=30 hmax_last=0.647 cell_substeps_last=268,800 open_cell_substeps_last=268,800 strip_substeps_last=2,150,400 active_tiles=35 imbalance_units=0 refined=0 iface=0 r_last=1 n_fine_last=0 h_fine_last=0.00 fine_cell_substeps_last=0 strip_substeps_last=0
+  face x=248: peak_err=0.0% t50_min=55
+  face x=496: peak_err=0.0% t50_min=74
+  face x=752: peak_err=0.0% t50_min=100
+  extent plateau IoU=0.986 (cand 17814 / ref 18040 cells) | end of rise IoU=0.834 | after recession IoU=0.887 (cand 3522 / ref 3971) | max|peak_err|=0.0% -> MEETS the fidelity criteria
