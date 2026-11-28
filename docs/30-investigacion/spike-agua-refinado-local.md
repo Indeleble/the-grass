@@ -200,7 +200,24 @@ Desglose de `rl8` en la colonia grande: en el pico, 1,34 M celdas gruesas·subpa
 - **Tormenta del 100 % repartida en 3 h**, colonia grande (`colonia-reparto`, 240 pasos): `sg8` 53,6 M · 2,5–3,7x (lo mismo que en el sexto spike sin colonia); `rl8` **71,2 M · 1,9–2,8x** (+33 %; 13,9 M gruesas + 17,9 M finas + 7,1 M franjas; r = 4–5). Como en el sexto spike, repartir la lluvia no baja el coste: la primera lluvia activa todo el mapa y los subpasos los fijan las pozas.
 - Ni la tormenta de golpe ni la repartida llegan a 10x con ningún método: ya pasaba con `sg8`, y el refinado lo empeora un tercio. En el pico, `rl8` sí cabe (16–25x estimado).
 
-### 6. Coste de rehacer el refinado al editar (métrica 13)
+### 6. Meandro cerrado: por qué la 2 m se aparta de la 0,5 m (métrica 14)
+`fid --amp 200 --lambda 400 --jitter 6 --seed 42` frente a la 0,5 m en caché → `resultados/2026-11-28-meandro-a.txt`, `-meandro-c4.txt`, `-meandro-w.txt`, `-meandro-1m.txt`.
+
+| Candidata | Qué separa | IoU meseta | IoU tras la bajada | Pico x = 248 / 496 / 752 | t50 en x = 752 (0,5 m: 227 min) | Mojadas en la meseta (0,5 m: 20 576) |
+|---|---|---|---|---|---|---|
+| `int` (2 m entera) | — | 0,699 | 0,816 | +3,4 / +10,9 / **+35,8 %** | 176 | 26 363 |
+| `ref@2` (2 m en float) | ¿el entero? | 0,700 | 0,823 | +3,4 / +10,8 / +33,7 % | 176 | 26 376 |
+| `sgx4@0.5` (celdas de 2 m con tablas y franjas del relieve de 0,5 m) | ¿la geometría del cauce dentro de la celda? | 0,683 | 0,770 | +3,2 / +10,5 / +36,6 % | 162 | 25 332 |
+| `int+c4` (cauce de 2 m forzado 4-conexo) | ¿el cauce se toca solo por esquinas? | — | — | — | — | 0 celdas añadidas: ya era 4-conexo |
+| `int+w` (cauce de 2 m ensanchado en diagonal por \|cos θ\| + \|sin θ\|) | ¿falta conducción en los tramos diagonales? | 0,689 | 0,778 | +3,2 / +10,4 / +36,2 % | 167 | 25 340 |
+| `sg8` (referencia del sexto spike) | — | 0,671 | 0,811 | +3,5 / +11,2 / +37,3 % | 171 | 27 393 |
+
+- **No es el entero**: la 2D de referencia en float a 2 m da lo mismo que la entera.
+- **No es la geometría del cauce dentro de la celda**: dar a las celdas de 2 m las tablas y las franjas del relieve de 0,5 m no lo mejora nada.
+- **No es la conexión ni la anchura del cauce en diagonal**: el cauce de 2 m ya es 4-conexo, y ensancharlo para que conduzca lo mismo en diagonal no cambia el resultado.
+- El patrón es siempre el mismo: la 2 m adelanta la crecida (t50 50 min antes en x = 752), atenúa mucho menos el pico aguas abajo (+36 %) y moja más al subir, pero menos al final. La 0,5 m almacena la crecida en la llanura y la suelta despacio.
+
+### 7. Coste de rehacer el refinado al editar (métrica 13)
 `editar-rl` (1 km, pico, ediciones entre pasos; 4, 4 y 1 hilos) → `resultados/2026-11-28-editar-rl.txt`.
 
 | Edición | Método | Celdas gruesas que se vuelven a detectar | Operaciones de detección | Pasan a refinadas / a gruesas | Unidades repartidas | Caras puestas a cero |
