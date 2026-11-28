@@ -41,3 +41,13 @@ Además: la gravedad del aviso `edificio_sin_explotacion` (informativo, sin paus
 - `/indexar-docs` (README de zonas, avisos y demás); la descripción del juego sigue diciendo «no microgestiona» (§4, §6, §9): propuesta de texto en la propuesta, §4.8, si el usuario quiere editarla.
 - Ejecutar `/soak-test` o recalcular, cuando existan, el camino crítico del día 31 (R6).
 - Memoria: el modelo B está decidido y aplicado a los aprobados el 2026-11-27.
+
+## Segunda ronda (2026-11-28)
+Decisiones del usuario en `propuesta-modelo-de-trabajo.md`, «Segunda ronda». Aplicado en modo admin por una sesión auxiliar de la principal; todos los documentos mantienen `estado: aprobado`.
+- **`produccion/zonas`:** Q1 (genéricos solo del dominio, no llenan edificios de proceso; resuelve P-A), Q2 (campamento como edificio de trabajadores con asignación manual y «crear zona»; resuelve P-B), Q3 (el Bosque de difuntos no solapa ninguna zona; resuelve P-C), Q5 y Q6 (ocio lo gestiona `colonos/ocio`; un genérico en ocio no cambia de puesto), Q11 (`extraccion` con casillas por material; tipos MVP `tala`, `recoleccion`, `extraccion`; colocar edificios nunca se rechaza). «Por confirmar» queda vacío. Pruebas: CA-55, CA-65, CA-72 ajustados; nuevos CA-73 a CA-76.
+- **`interfaz/avisos`:** `edificio_sin_explotacion` con dos motivos, informativo, sin pausa, agrupado por día (Q4); sin (P). CA-108 ajustado.
+- **`colonos/necesidades`:** ocio gestionado por `colonos/ocio` (en el MVP pasea); viaje al comedor en la franja de comida (Q10). Sin cambios de reglas.
+- **`mapa-de-sistemas.md`:** `colonos/ocio` pasa a MVP (mínimo: pasear) además de su alcance completo en Alpha.
+- **Descripción del juego (Q16): NO aplicado.** La edición de §4, §6 y §9 fue denegada por permisos en esta sesión; sigue pendiente de la sesión principal.
+- **Pendiente para otras sesiones:** colonos/trabajo, colonos/ocio (por especificar, ahora MVP), construccion/edificios, produccion/recoleccion y produccion/mineria deben alinearse con Q1, Q2 y Q11.
+- **Dudas (con recomendada):** (1) F3 conserva `G(e)` proporcional al aforo de cada edificio de trabajadores para repartir genéricos; si Q1 quería que el genérico no dependa del edificio, hay que cambiar F3 y F5 (recomendada: mantener). (2) Agrupar por día un aviso que antes era «uno por edificio» puede requerir ajustar la regla de agrupación de avisos (recomendada: revisarlo en la próxima pasada de avisos).

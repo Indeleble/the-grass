@@ -75,7 +75,7 @@ Estado de la especificación leído de las cabeceras.
 | 36 | ecologia/fauna | Funcionalidad | Alpha | sin especificación | vegetación, hidrología |
 | 37 | energia/mecanica | Funcionalidad | Alpha | sin especificación | hidrología (caudal), clima (viento), ganadería, procesos |
 | 38 | energia/vapor-y-carbon | Funcionalidad | Alpha | sin especificación | recolección (leña), procesos, clima, salud |
-| 39 | colonos/ocio | Funcionalidad | Alpha | sin especificación | necesidades, ánimo, edificios, cocina |
+| 39 | colonos/ocio | Funcionalidad | MVP (mínimo: pasear) y Alpha (ocio general y laboral) | sin especificación | necesidades, trabajo, tiempo, zonas, caminos, ánimo, edificios, cocina |
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación; ciclo de luz (débil: pulso, selección y resalte) |
 | 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
@@ -96,7 +96,7 @@ Estado de la especificación leído de las cabeceras.
 | logistica/transporte | A pie (MVP) | Animales de carga y carros (Alpha); ferrocarril de vapor (Visión completa) |
 | colonos/salud | Prevención y herboristería (Vertical slice) | Enfermería (Alpha); hospital y quirófano (Visión completa) |
 | produccion/cocina | Cocina básica (Vertical slice) | Taberna y fermentación (Visión completa) |
-| colonos/ocio | Ocio básico y socializar (Alpha) | Variedad de formas de ocio (Visión completa) |
+| colonos/ocio | Pasear hasta cubrir una necesidad o cumplir el trabajo (MVP); ocio general y laboral, y socializar (Alpha) | Variedad de formas de ocio (Visión completa) |
 | progresion/tecnologias | Pocas tecnologías que muestren el pilar 4 (Vertical slice) | Catálogo completo hasta la electricidad temprana y la química básica |
 | produccion/procesos-y-subproductos | Procesos mínimos, sin subproductos (MVP) | El compost como primer subproducto con destino, más adelante (decisión del usuario, 2026-11-21); red completa de subproductos y residuos (D33) |
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
@@ -209,7 +209,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 44 | ecologia/fauna | Alpha | Funcionalidad | world-builder | M |
 | 45 | energia/mecanica | Alpha | Funcionalidad | economy-designer | M |
 | 46 | energia/vapor-y-carbon | Alpha | Funcionalidad | economy-designer | M |
-| 47 | colonos/ocio | Alpha | Funcionalidad | systems-designer | M |
+| 47 | colonos/ocio | MVP (mínimo) y Alpha | Funcionalidad | systems-designer | M |
 | 48 | energia/electricidad | Visión completa | Funcionalidad | economy-designer | M |
 
 Notas del orden:
