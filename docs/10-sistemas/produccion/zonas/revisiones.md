@@ -27,6 +27,12 @@ Segunda ronda de decisiones del usuario (`propuesta-modelo-de-trabajo.md`, «Seg
 - **Regla 16:** el campamento cuenta como edificio de trabajadores con asignación manual y «crear zona» (Q2; resuelve P-B). **Regla 17:** el Bosque de difuntos no solapa ninguna zona (Q3; resuelve P-C). F3: P-A resuelta (Q1).
 - **Por confirmar:** vacío. Pruebas: CA-55, CA-65 y CA-72 ajustados; nuevos CA-73 a CA-76.
 
+## Cambio aprobado por el usuario (2026-11-28): genéricos de la zona urbana, sin reparto por edificio
+Tercera ronda del modelo de trabajo (Q1, opción a), aplicada por una sesión auxiliar de la principal en modo admin; sigue `estado: aprobado`. Corrige el reparto proporcional de genéricos por edificio que había dejado la segunda ronda al resolver P-A. Cambios:
+- **Regla 8, 13, 15 y F3:** los genéricos son de la zona urbana y trabajan en todas las zonas de explotación asignadas a cualquiera de sus edificios de trabajadores; los edificios solo suman aforo; se elimina `G(e)`. Los cupos de genéricos son por zona urbana.
+- **F5:** el reparto por rondas es por zona urbana (*u*) y zona de explotación (*x*); una zona urbana cuenta una vez por *x*. Alineado con `colonos/trabajo`, F5a.
+- **Casos límite y P-A** ajustados. **Pruebas:** CA-55, CA-56, CA-60 y CA-72 ajustados.
+
 ## Revisión — 2026-11-27 — Verdict: NEEDS REVISION
 Modo: lean (primera revisión, ligera por encargo) · Tamaño: M · Especialistas: systems-designer, qa-tester; síntesis: revisión (sesión `zonas-rev1`)
 Bloqueos: 4 · Recomendaciones: 8 · Veredicto anterior resuelto: primera
