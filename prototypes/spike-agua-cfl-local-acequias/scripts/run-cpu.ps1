@@ -42,7 +42,13 @@ $runs = [ordered]@{
     'G9-tfid-0h'   = 'tormenta-fid --ref int --horas 0 --methods cfl1-fi@0.9,cfl2-fi-i-k0@0.9'
     'G9-fid'       = 'fid --methods cfl1-fi@0.9,cfl2-fi-i-k0@0.9'
     'G9-fid-int'   = 'fid --ref int --methods cfl1-fi@0.9,cfl2-fi-i-k0@0.9'
-    'F-tfid-1h'    ='tormenta-fid --ref int --horas 1 --methods cfl1-r1@0.7,cfl1-fi-r1@0.7,cfl1-r1@0.9,cfl1-fi-r1@0.9,cfl1-r1@1.0,cfl1-fi-r1@1.0,cfl1-r1@1.2,cfl1-fi-r1@1.2,cfl1-r1@1.5,cfl1-fi-r1@1.5'
+    # after G9 (alpha 0.9 fails with lag R = 3): alpha 0.8, and semi-implicit at 0.8 to separate friction from lag
+    'G8-tfid-1h'   = 'tormenta-fid --ref int --horas 1 --methods cfl1-fi@0.8,cfl1@0.8,cfl2-fi-i-k0@0.8,cfl2-fi-i-k0@0.7'
+    'G8-fid'       = 'fid --methods cfl1-fi@0.8,cfl2-fi-i-k0@0.8,cfl2-fi-i-k0@0.7'
+    'G8s-fid'      = 'fid --methods cfl1@0.8,cfl1@0.85,cfl1-fi@0.85'
+    'G8s-tfid-1h'  = 'tormenta-fid --ref int --horas 1 --methods cfl1@0.85,cfl1-fi@0.85'
+    'G8s-tfid-3h'  = 'tormenta-fid --ref int --horas 3 --methods cfl1@0.8,cfl1-fi@0.8'
+    'F-tfid-1h'    = 'tormenta-fid --ref int --horas 1 --methods cfl1-r1@0.7,cfl1-fi-r1@0.7,cfl1-r1@0.9,cfl1-fi-r1@0.9,cfl1-r1@1.0,cfl1-fi-r1@1.0,cfl1-r1@1.2,cfl1-fi-r1@1.2,cfl1-r1@1.5,cfl1-fi-r1@1.5'
 }
 $sel = if ($Only) { $Only.Split(',') } else { $runs.Keys }
 foreach ($name in $sel) {
