@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Tiempo de juego
 
+## Cambio aprobado por el usuario (2026-11-28): jornada configurable por edificio
+Aplicado por una sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. Solo una nota en la regla 6: la jornada propia que un edificio puede configurar (`colonos/necesidades`, regla 5b) no cambia las franjas de ritmo, que siguen el horario por defecto (pregunta 20 de necesidades, recomendada, abierta). Sin cambios en fórmulas, parámetros ni `pruebas.md`.
+
 ## Revisión — 2026-11-24 — Verdict: NEEDS REVISION
 Modo: full · Tamaño: L · Especialistas: systems-designer, qa-tester, world-builder, ai-programmer, ux-designer, technical-artist, creative-director (síntesis)
 Bloqueos: 8 · Recomendaciones: 5 · Veredicto anterior resuelto: primera

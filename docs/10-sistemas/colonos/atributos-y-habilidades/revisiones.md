@@ -11,6 +11,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 ## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
 Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. Con la pregunta 19 (a) de la propuesta (dominio y categoría separados), solo una nota en la regla 8: los dominios de `produccion/zonas` agrupan procesos y no son categorías. Sin cambios en fórmulas, parámetros ni `pruebas.md`.
 
+## Cambio aprobado por el usuario (2026-11-28): jornada configurable por edificio
+Aplicado por una sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. Solo notas de texto (caso 17 y tabla de dependencias con `colonos/necesidades`): la jornada de referencia sigue siendo la por defecto y la práctica cuenta horas trabajadas (F6), de modo que una jornada propia más corta o más larga da menos o más práctica. Sin cambios en fórmulas, parámetros ni `pruebas.md`.
+
 ## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
 Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, ai-programmer, ux-designer; creative-director (síntesis)
 Bloqueos: 9 · Recomendaciones: ~30 · Veredicto anterior resuelto: primera

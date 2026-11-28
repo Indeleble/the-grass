@@ -29,6 +29,12 @@ Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado
 Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene.
 - **Regla 28.5 (tabla) y requisito visual:** el colono en ocio lo gestiona `colonos/ocio` (en el MVP pasea; Q5, Q6); el viaje al comedor va en la franja de comida y no cuenta como horas del puesto (Q10). Sin cambios en reglas ni pruebas.
 
+## Cambio aprobado por el usuario (2026-11-28): jornada laboral configurable por edificio
+Decisión del usuario (pregunta O12 de ocio), aplicada por una sesión auxiliar de la principal en modo admin; sigue `estado: aprobado`. Cambio mínimo coherente:
+- **Reglas 5, 5b (nueva), 6, 7, 9, 20 y 25:** la colonia tiene un horario por defecto (el de siempre) y cada edificio de trabajadores o de proceso puede configurar su jornada (inicio y duración dentro de límites en `data/`); las franjas de un colono con puesto siguen a la jornada de su puesto, con `tarde` absorbiendo la diferencia; el cambio rige desde el día siguiente; el ritmo de tiempo sigue el horario por defecto.
+- **Parámetros** nuevos: `jornada_inicio_min`/`max`, `jornada_duracion_min_h`/`max_h`, `fraccion_jornada_antes_comida`. **Pruebas:** CA-61 ajustado; nuevos CA-85 a CA-88.
+- **Preguntas abiertas** 19 (jornada de un genérico) y 20 (ritmo de tiempo), con la recomendada ya escrita; 21 es una propuesta para `colonos/trabajo`.
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)
