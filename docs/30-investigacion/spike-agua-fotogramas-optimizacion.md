@@ -196,3 +196,22 @@ No se han lanzado agentes (ahorro de tokens). Las dos preguntas, hechas aquí:
 - [PREGUNTA] Presupuesto de agua por fotograma durante el reparto (4 ms, 10 ms u otro): fija la velocidad de la tormenta. Sin opción aplicada; va con la decisión 4 de la síntesis.
 - [PREGUNTA: aplicada la recomendada por el criterio: no se mantiene] ¿Se adopta `pack` aunque no llegue al 5 % en el pico?
 - [PREGUNTA] Tolerancia de la equivalencia G–gemela con α = 0,85 y obstáculos (IoU 0,95), o buscar antes la causa.
+
+## Diagnóstico de obstáculos (agua-obstaculos)
+
+**Resultado: causa NO aislada.** Se gastaron 2 de las 3 pasadas permitidas en una medida con traza por paso (escenario `obst`, α = 0,85, `ReadV` y recuento de celdas distintas cada paso). Ambas se pararon por tiempo máximo (10 min y 1 h) sin escribir salida: el proceso no terminó, así que no hay medida nueva. La instrumentación se descartó (árbol limpio). No se probó α = 0,7 ni umbral mayor.
+
+**Lo que sí dicen los datos existentes (`resultados/E-obst-*.txt`, idénticos en las 8 combinaciones):**
+- A mitad de la carrera (paso 165, obstáculo puesto en el 120) IoU = 0,9998 y volumen −9,5e-7: G y gemela concuerdan con el obstáculo ya activo.
+- Al final (paso 330, obstáculo quitado en el 240) IoU = 0,9503, volumen −2,2e-3, diferencia máxima de lámina 0,79 m. La divergencia aparece tras la retirada del obstáculo (liberación de agua represada, transitorio con frente), no con el obstáculo puesto.
+- Subpasos gruesos distintos G/gemela: 69 pasos en `obst` frente a 2 en `hydro` y 3 en `rain`. Es el único indicador que cambia con obstáculos; correlaciona con la caída de IoU, pero no se ha probado que sea causa y no efecto (una vez divergen los estados, divergen los máximos y, con ellos, el número de subpasos).
+
+**Hipótesis:**
+1. Aritmética en caras con obstáculo (pow/Cbrt, redondeo, recorte): sin probar. En `hydro`/`rain` la misma aritmética da ≥ 0,997 y a mitad de `obst` 0,9998, lo que la hace poco probable como causa única.
+2. Número de subpasos: correlacionado (69 pasos distintos), causalidad sin probar. Sospecha concreta a verificar: el máximo que fija el recuento sale en la gemela de `_tileMaxU` (solo trozos procesados, con `gt.Z` editado directamente) y en G del resumen retardado `R = 3`; tras `EditZ` pueden desfasarse al activar o desactivar trozos.
+3. Métrica (IoU de láminas finas en el umbral de 5 cm): sin probar; plausible, porque un frente en transición tiene muchas celdas cerca del umbral.
+4. Fallo de implementación: sin probar ni descartar.
+
+**Siguiente medida (1 pasada):** traza ligera solo en los pasos 240–330, escribiendo cada línea al instante (`log` directo) y con límite corto, para ver el primer paso donde divergen `n` y `V`; añadir `alfa=0.7` en `obst` y el IoU con umbral 20 cm. Hay que averiguar antes por qué el proceso no termina con `trace=1`.
+
+**Tolerancia propuesta para el ADR-0001 (pregunta 8), provisional:** no aceptar «IoU 0,95» como criterio general mientras no se aísle la causa. Mantener ≥ 0,997 en hidrograma y lluvia, y para obstáculos exigir IoU ≥ 0,99 a mitad de la carrera con el obstáculo activo (cumplido, 0,9998) y reportar aparte, sin criterio de aprobado, el transitorio posterior a la retirada.
