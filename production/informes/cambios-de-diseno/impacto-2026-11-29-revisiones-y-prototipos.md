@@ -18,9 +18,13 @@ Origen: `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md` (
 - **J2, jornadas que pisan sueño o comida:** el sueño sigue a la jornada; si no cabe en 24 h se recorta el trabajo por el final, nunca el sueño ni las comidas.
 - **U1 y `ajuste_terreno_max_m`:** no choca si el corte y el relleno se miden contra el plano inclinado.
 
+## Ajustes del usuario, 2026-11-29 (jornada y leña del año 1)
+- **Jornada por defecto 09:00–18:30** (8 h de trabajo con la comida de 1,5 h dentro; `jornada_referencia_h` de atributos no cambia). Sustituye la decisión aplicada sin usuario de 7,5 h: la pregunta 22 de necesidades queda resuelta y la revisión de `jornada_referencia_h` ya no hace falta. Cambiado en `colonos/necesidades` (aprobada), `colonos/trabajo`, `colonos/ocio` y `construccion/edificios` (borradores), con sus `pruebas.md` (CA-111, CA-113, CA-114, CA-69…).
+- **Jornada que no cabe en el día:** manda necesidades; se recorta el trabajo por el final, nunca el sueño ni las comidas. Corregidos casos 46–48 y regla 35 de trabajo (CA-106, CA-114) y la regla 27 de ocio (CA-68).
+- **R21, leña del año 1:** `colonos/necesidades` (F4: 2,93 / 4,39 m³ con la mínima media; 4,73 / 7,10 con −2 °C; regla 12 sin fijar 5 m³) y `mundo/generacion-del-mapa` (`lena_arranque_min_m3` 5 → 7 m³; `plantas_arranque_max` 40 y `madera_arranque_min_m3` 6 sin cambio, coherentes con 35 chopos). Límites de la pila del campamento (leña 4,0, madera 6,0; 1 m³ de leña inicial) como requisito de `partida/inicio-y-fin` en `mapa-de-sistemas.md`.
+- Entradas «Cambio aprobado por el usuario (2026-11-29)» en `revisiones.md` de necesidades y generación del mapa. Nota: CA de necesidades con Tmin constante de 3 °C (3,024 m³) prueban la fórmula F4, no la calibración, y se mantienen.
+
 ## Pendiente para otras sesiones o la principal
 - Propagar a `colonos/trabajo`, `colonos/ocio`, `construccion/edificios` (borradores): J2, J3, jornada por defecto.
-- `colonos/atributos-y-habilidades` (aprobada): revisar `jornada_referencia_h` (8 h) frente a 7,5 h.
 - Índices y trazabilidad: `/indexar-docs`; manifiesto de control si procede.
-- R21 (leña del año 1) a necesidades y generación: lo calcula otra sesión.
 - Prototipos: valoración estética del usuario de las uniones (K8) y prueba de las guías (tiempo, comprensión, ruido).
