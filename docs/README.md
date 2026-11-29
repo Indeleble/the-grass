@@ -5,7 +5,7 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 60 |
+| borrador | 63 |
 | en-revision | 0 |
 | aprobado | 35 |
 | Preguntas abiertas | 27 (19 sin el registro TR) |
@@ -81,7 +81,13 @@ Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados:
 Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones.md` (borrador), salvo las pendientes. `produccion/zonas` guarda también la [propuesta del modelo de trabajo](10-sistemas/produccion/zonas/propuesta-modelo-de-trabajo.md) (borrador).
 
 ## Arquitectura
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 8 preguntas abiertas (decisiones de ADR sin tomar). No hay ADR ni el resto de la arquitectura (capas, flujo).
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 8 preguntas abiertas (decisiones de ADR sin tomar). Falta el resto de la arquitectura (capas, flujo); el único ADR es el del agua (en borrador).
+
+- [Diseño técnico del núcleo del agua](20-arquitectura/agua-nucleo.md): borrador, 3 preguntas abiertas
+
+## Decisiones transversales
+- [Decisiones (ADR)](40-decisiones/README.md): índice de la carpeta
+- [ADR-0001 — Método del agua](40-decisiones/adr-0001-metodo-del-agua.md): borrador, 3 preguntas abiertas
 
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
@@ -97,6 +103,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — subrejilla de 8 m con refinado local a 2 m](30-investigacion/spike-agua-refinado-local.md): borrador
 - [Estado del arte del agua](30-investigacion/estado-del-arte-agua.md): borrador
 - [Realismo del agua: fenómenos, ejes y renuncias](30-investigacion/agua-realismo-y-renuncias.md): borrador
+- [Spike 9 — tormenta de G repartida en fotogramas y optimizaciones exactas](30-investigacion/spike-agua-fotogramas-optimizacion.md): borrador, 2 preguntas nuevas
 - [Síntesis de la investigación del agua](30-investigacion/sintesis-agua.md): borrador (2026-11-29), con las 12 decisiones del usuario (P1) y sin preguntas abiertas
 
 ## Referencias

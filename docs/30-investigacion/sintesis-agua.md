@@ -38,8 +38,11 @@ Junta en un solo documento los ocho spikes del agua y los dos estudios. **No hay
 | S-6 | `spike-agua-subrejilla-embalses.md` |
 | S-7 | `spike-agua-cfl-local-acequias.md` |
 | S-8 | `spike-agua-refinado-local.md` |
+| S-9 | `spike-agua-fotogramas-optimizacion.md` |
 | EA | `estado-del-arte-agua.md` (con sus correcciones del 2026-11-27) |
 | RR | `agua-realismo-y-renuncias.md` |
+
+S-9: medido (ver ficha); decisiones en ADR-0001 D14–D16.
 
 Marcas: **M** = medido con reloj; **E** = estimación (trabajo contado o cuenta propia, sin reloj). Máquina de todo lo medido: el portátil (i7-13700HX y RTX 4070 Laptop). Valle sintético de 4 km con celda de 2 m, salvo indicación.
 

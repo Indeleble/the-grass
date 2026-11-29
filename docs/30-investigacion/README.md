@@ -16,6 +16,7 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — agua en subrejilla y embalses de nivel horizontal](spike-agua-subrejilla-embalses.md) | borrador | 2026-11-27 | — |
 | [Spike — CFL local por caras y acequias](spike-agua-cfl-local-acequias.md) | borrador | 2026-11-28 | — |
 | [Spike — subrejilla de 8 m con refinado local a 2 m](spike-agua-refinado-local.md) | borrador | 2026-11-28 | — |
+| [Spike 9 — tormenta de G repartida en fotogramas y optimizaciones exactas](spike-agua-fotogramas-optimizacion.md) | borrador | 2026-11-29 | 2 |
 | [Estado del arte del agua](estado-del-arte-agua.md) | borrador | 2026-11-27 | — |
 | [Realismo del agua: fenómenos, ejes y renuncias](agua-realismo-y-renuncias.md) | borrador | 2026-11-27 | — |
 | [Síntesis de la investigación del agua](sintesis-agua.md) | borrador | 2026-11-29 | — |
