@@ -107,6 +107,8 @@ Pilares: el principio transversal (el mundo muestra, el aviso confirma y lleva l
    | `sin_existencias` | `colonos/necesidades`, regla 24: algún colono con la necesidad Urgente y sin fuente alcanzable (cambio aprobado por el usuario, 2026-11-27) | Estado | Informativo | El recurso (comida, leña) o el agua | Ninguna · el recurso y cuántos colonos lo necesitan | El almacenamiento con más capacidad para ese recurso (o, sin él, el hogar del colono afectado de menor identificador) | Ninguna: el aviso es el único rastro; la pila vacía se ve en el mundo |
    | `edificio_sin_explotacion` | `produccion/zonas`, regla 8 (decisión del usuario, 2026-11-27, modelo de trabajo): un edificio de trabajadores funcional con genéricos en **ocio** porque no tiene zona de explotación asignada o la que tiene está agotada (capacidad 0 o sin contenido). Estado del edificio; nunca una predicción | Estado | Informativo (nunca pausa; decisión del usuario, 2026-11-28, Q4) | El edificio de trabajadores y el motivo (dos motivos: sin zona de explotación, zona agotada); agrupado por día | Ninguna (el estado de ocio, no una causa de otro sistema) · el edificio, el motivo y cuántos genéricos están en ocio | El edificio de trabajadores | Los genéricos en casa a media mañana y el soto o la cantera sin gente (el mundo lo cuenta); el aviso no añade marca propia en el mundo |
 
+   | `colono_fallecido` | `colonos/ciclo-de-vida`, regla 2: uno o más colonos pasan a Fallecido (cambio aprobado por el usuario, 2026-11-29) | Suceso | Informativo (nunca pausa) | El día de juego; agrupado por día: un solo aviso con todas las muertes del día | Ninguna · los colonos fallecidos del día, su edad y su causa | El árbol plantado por el primer difunto (menor identificador), si ya existe; si no, el hogar que tenía | Ninguna: no hay cadáver (ciclo de vida, regla 3); el rastro en el mundo es el árbol del difunto |
+
    No hay tipo de aviso de tramo del cauce cortado (regla 1; decisión del usuario, 2026-11-26).
 
    Un camino bajo una inundación puede dar en el mismo paso una `inundacion` crítica (cubre el camino) y un `camino_cortado` (el agua lo hace intransitable): son dos estados distintos y dos avisos; si los dos son críticos, una sola pausa (`partida/tiempo`, caso 2). Si llegan en pasos distintos del mismo día (caminos mira el agua en cada paso; hidrología evalúa Inundado una vez al día), son dos pausas, una por clave, y se acepta así (decisión del usuario, 2026-11-26, tras la segunda revisión).
@@ -414,7 +416,8 @@ La fórmula `punto_isla` se define como:
 | colonos/necesidades (borrador) | Fuerte (es emisor) | `colono_en_carencia` y `sin_existencias` (regla 6) | Sí: regla 24 |
 | construccion/obras (borrador) | Débil | Ningún aviso propio en el MVP (regla 6, «Emisores sin aviso propio») | Sí: lo declara |
 | produccion/zonas (aprobada) | Fuerte (es emisor) | `edificio_sin_explotacion` (regla 6) | Sí: regla 8 (2026-11-27) |
-| colonos/salud, colonos/ciclo-de-vida, construccion/edificios, agricultura (sin especificación) | Débil (emisores futuros) | Sus avisos, con las reglas 3, 4 y 7 | Lo declararán al especificarse (mapa de sistemas, fila 44) |
+| colonos/ciclo-de-vida (borrador) | Fuerte (es emisor) | `colono_fallecido` (regla 6) | Sí: regla 2 (2026-11-29) |
+| colonos/salud, construccion/edificios, agricultura (sin especificación) | Débil (emisores futuros) | Sus avisos, con las reglas 3, 4 y 7 | Lo declararán al especificarse (mapa de sistemas, fila 44) |
 
 ## Parámetros (van a data/)
 

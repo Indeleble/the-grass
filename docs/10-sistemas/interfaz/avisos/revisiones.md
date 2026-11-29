@@ -293,3 +293,8 @@ Sesión auxiliar de la principal en modo admin, decisión 7 del usuario sobre `p
 ## Cambio aprobado por el usuario (2026-11-28): segunda ronda del modelo de trabajo
 Sesión auxiliar de la principal en modo admin, Q4 de la segunda ronda. El estado sigue siendo aprobado.
 - Catálogo (regla 6): `edificio_sin_explotacion` con dos motivos (sin zona de explotación, zona agotada), informativo, sin pausa, agrupado por día; se quita la marca (P) de la gravedad.
+
+## Cambio aprobado por el usuario (2026-11-29): aviso de colono fallecido
+Sesión auxiliar de la principal en modo admin (decisión de ciclo de vida). El estado sigue siendo aprobado.
+- Catálogo (regla 6): tipo nuevo `colono_fallecido` (suceso, informativo, sin pausa, agrupado por día). Dependencias: `colonos/ciclo-de-vida` pasa a emisor.
+- pruebas.md: CA-109.
