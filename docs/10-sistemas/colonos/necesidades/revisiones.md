@@ -43,6 +43,10 @@ Decisiones J2, J3, C18 y propuestas de ciclo de vida (`production/informes/decis
 - **F1, requisito 6, parámetros:** se retira `edad_adulta_anios`; se lee la etapa Infancia (`edad_fin_infancia_anios`). **Regla 21:** orden de la fase 3 trabajo → atributos → ciclo de vida → necesidades. **Regla 19 y pregunta 6:** muerte por privación determinista, sin riesgo ponderado.
 - **Pruebas:** CA-04 renombra el parámetro. Los CA-85 a CA-88 que citan los límites de jornada deben revisarse al escribir las historias.
 
+## Cambio aprobado por el usuario (2026-11-29): jornada por defecto 09:00–18:30 y leña del año 1
+- **Regla 5b, 7, pregunta 22 y parámetros `jornada_defecto_*`:** 09:00–18:00 pasa a 09:00–18:30; con la comida de `mediodia` (1,5 h) dentro quedan 8 h de trabajo, igual que `jornada_referencia_h` de atributos (sin cambios). Pregunta 22 resuelta. Si una jornada no cabe en el día, manda necesidades: se recorta el trabajo por el final, nunca el sueño ni las comidas (ya recogido en la regla 5b).
+- **F4 (calibración) y pregunta 12 (R21):** la calibración pasa a la leña del año 1: 2,93 / 4,39 m³ con la mínima media; 4,73 / 7,10 con −2 °C (al raso, caso de diseño). La regla 12 deja de fijar 5 m³ (`lena_arranque_min_m3` = 7 en generación del mapa). `pruebas.md`: jornada por defecto 09:00–18:30.
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)

@@ -2,7 +2,7 @@
 titulo: Pruebas — Necesidades
 sistema: colonos/necesidades
 estado: aprobado
-fecha: 2026-11-27
+fecha: 2026-11-29
 relacionados: [./especificacion.md]
 ---
 
@@ -108,7 +108,7 @@ Convenciones:
 | CA-83 | GIVEN un genérico en ocio (sin zona de explotación o con la explotación agotada) durante una franja `trabajo` WHEN se pregunta su destino THEN está en su hogar, conserva el puesto y no se le emite ninguna intención de ir a un sitio de trabajo; al recuperarse la explotación vuelve a su puesto | Regla 28.5 (ocio); `produccion/zonas` regla 8 | automático |
 | CA-84 | GIVEN la partida con casetas WHEN se mira la cámara a mediodía THEN los trabajadores se ven entrar en su edificio de trabajadores y salir de él | Requisitos visuales | captura |
 | CA-85 | GIVEN el horario por defecto y un edificio de proceso con jornada configurada a inicio 06:00 y 10 h WHEN se derivan las franjas de su ocupante THEN `manana` 04:30–06:00, trabajo 06:00–11:37 (0,5625 × 10 h = 5 h 37 min 30 s, redondeado hacia abajo a un múltiplo de 60 s), comida (`mediodia`) 11:37–13:07, trabajo 13:07–17:30 (la duración total 10 h), `dormir` termina a las 04:30 y mantiene sus 8 h, `cena` y `velada` conservan su duración y `tarde` absorbe la diferencia; las franjas cubren las 24 h sin huecos ni solapes; sin configurar, las franjas son las de CA-51 | Regla 5b | automático |
-| CA-86 | GIVEN una jornada con un inicio o un fin no múltiplo de `paso_mundo_s` WHEN se configura THEN se rechaza; con inicio 22:00 y fin 06:00 (de noche) se acepta y `dormir` sigue a la jornada con su duración; con una jornada tan larga que no cabe en 24 h se acepta y se recorta el trabajo por el final de `trabajo_tarde` (`dormir`, servicios y `cena` intactos); sin configurar, un edificio tiene 09:00–18:00; un comando de jornada sobre un edificio sin puestos se acepta | Regla 5b; Parámetros | automático |
+| CA-86 | GIVEN una jornada con un inicio o un fin no múltiplo de `paso_mundo_s` WHEN se configura THEN se rechaza; con inicio 22:00 y fin 06:00 (de noche) se acepta y `dormir` sigue a la jornada con su duración; con una jornada tan larga que no cabe en 24 h se acepta y se recorta el trabajo por el final de `trabajo_tarde` (`dormir`, servicios y `cena` intactos); sin configurar, un edificio tiene 09:00–18:30 (8 h de trabajo con `mediodia` de 1,5 h); un comando de jornada sobre un edificio sin puestos se acepta | Regla 5b; Parámetros | automático |
 | CA-87 | GIVEN un cambio de jornada emitido durante un día WHEN pasa ese día y empieza el siguiente THEN el día en curso sigue con la jornada anterior (ningún servicio ni franja se corta) y el siguiente usa la nueva; un colono sin puesto, el campamento y una ocupante de un edificio sin configurar siguen el horario por defecto; un genérico sigue la jornada del edificio de trabajadores asignado a su zona de explotación, con el menor identificador si hay varios (opción recomendada de la pregunta 19) | Regla 5b | automático |
 | CA-88 | GIVEN la jornada de 6 h en un edificio WHEN un colono la trabaja un día completo THEN atributos recibe 6 horas trabajadas (práctica 6/8 de la de la jornada por defecto, caso 17 de atributos) y la comida no cuenta como hora trabajada; el ritmo de `partida/tiempo` es el del horario por defecto | Regla 5b y 6; atributos F6 | automático |
 

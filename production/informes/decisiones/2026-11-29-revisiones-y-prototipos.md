@@ -5,6 +5,7 @@ Todas las recomendadas, salvo J2 y J3. Las preguntas y sus opciones están en ca
 ## Jornada y trabajo (`colonos/trabajo`; afecta a `colonos/necesidades`, `colonos/ocio`, `construccion/edificios`)
 - **J1:** una jornada por zona urbana, compartida por todas sus casetas (los genéricos la heredan de ella).
 - **J2 (cambia la recomendada): la jornada no tiene límites; la decide el jugador.** Hay una jornada **por defecto de 09:00 a 18:00**, que el jugador ajusta. Sustituye los rangos propuestos (inicio 05:00–10:00; duración 4–8 o 4–10 h).
+  - **Ajuste del usuario, 2026-11-29: 09:00–18:30** (con la comida de 1,5 h dentro quedan 8 h de trabajo, igual que `jornada_referencia_h`). Si una jornada no cabe en el día, manda necesidades: se recorta el trabajo por el final, nunca el sueño ni las comidas.
 - **J3 (cambia la recomendada): quien cambia de puesto a las 00:00 estrena la jornada nueva ese mismo día** (orden de la regla 21 de trabajo, como proponía el systems-designer).
 - **T19–T23:** las recomendadas (identidad de puestos genéricos por zona urbana, zona de explotación, proceso y número de orden, con puesto «sin destino»; recálculo al cubrir un puesto de proceso; campamento y construcción por prioridad y encaje al cubrir vacantes; marca de aprendiz hasta graduarse; `pedido_gen` descontando lo manual, rondas en zona compartida, construcción pide plazas de obra).
 
