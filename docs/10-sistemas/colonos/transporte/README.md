@@ -11,6 +11,6 @@ Ver también la frontera propuesta por `logistica/almacenamiento` con `logistica
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-29 | 8 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
 <!-- indice:fin -->

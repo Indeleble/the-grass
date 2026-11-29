@@ -9,6 +9,6 @@ Transportistas y modos de transporte dentro del mapa local: a pie, animales de c
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-29 | 12 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
 <!-- indice:fin -->
