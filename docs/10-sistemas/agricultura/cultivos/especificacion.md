@@ -218,4 +218,161 @@ Se formula la respuesta de un cultivo anual a su sitio como la de una planta de 
 **Rango de salida:** N ≥ 0; es un caso de `v` = σ = 1 (techo). Con `v` menor el crecimiento y el techo bajan (vegetación, F6).
 **Ejemplo (12 colonos):** con `g_medio` = 0,9: **N = 200 nopales**, en una malla de 2,5 m: **1.250 m²** (frente a 12.000 m² de mijo en suelo pobre). Plantar: 200 × 0,25 = **50 h**; cosechar: 1.080 × 0,2551 = **275 h** al año. Plantados el día 10 del año 1: S = 0,50 hacia el **día 81** (verano del año 2: la ventana empieza el 76): unos 3 kg por planta, ≈ 600 kg; verano del año 3: S = 0,74, 4,9 kg, ≈ 990 kg; año 4 (día 210): S = 0,85, 5,7 kg, **≈ 1.140 kg ≥ 1.080**. La plantación sostiene a 12 colonos desde el año 4, justo cuando la nopalera de arranque se agota (día ~191): hay que plantarla en el año 1 o 2. **Caveat:** en grava pura (F = 2,5; fertilidad 0–8) `v` = 0,31 y, con `v_pleno` 0,8, `S_pot` = 0,39 < 0,5: **el nopal no fructifica**. Necesita arena o limo.
 
-<!-- continuar -->
+## Casos límite
+
+- **La celda pierde la capa fértil con un cultivo en curso** (terraformación excava o cubre): `F` = 0, `v` = 0 y `p` baja por sed (F3) hasta que la celda se pierde; su rastrojo y su raíz no llegan al suelo mientras no haya suelo (suelo, regla 7). El cultivo no se «cancela»: lo dice la física.
+- **Llega agua (crecida, desborde) a una celda con cultivo:** `c_cult` = 0 ese día y la celda sufre `dano_anegamiento_dia`; si el agua baja a tiempo, sigue. Una celda con agua visible no se siembra ni se cosecha (el trabajo espera, como una obra bajo agua).
+- **Se borra la zona o se desasigna con celdas en curso:** las celdas **conservan su estado** (el cultivo es del mundo, no de la zona) y siguen su reloj; nadie las cosecha, así que se pierden en su ventana y su grano vuelve al suelo. Vuelven a ser de la zona si el jugador la dibuja otra vez sobre ellas. Una celda Vacía fuera de zona no se siembra: la herbácea la ocupa.
+- **Cambia la rotación con celdas en curso:** no afecta a las que ya tienen cultivo; cada celda toma la siguiente entrada cuando pasa a Vacía. Cambiar de `mijo` a `nopal` sobre un campo con anuales en curso se rechaza hasta que acaben (validación: un perenne exige la zona sin anuales en curso) [PREGUNTA: aplicada la recomendada, rechazar el cambio a perenne con anuales en curso; alternativa: permitirlo y que las anuales se pierdan].
+- **La semilla no alcanza a mitad de siembra:** se siembran las celdas que se pueden pagar, en el orden de elección; el resto queda Vacío y *sin semilla*. Si el hambre se come la comida (los colonos y la semilla reservan del mismo stock por el orden de almacenamiento), el campo no se siembra: es una consecuencia, sin aviso ni regla de prioridad propia.
+- **Pila sin hueco o zona urbana sin pila:** la cosecha **no se para** (regla 10); el grano queda como montón en la celda de la pila más cercana libre o, sin pila, donde el colono llena la carga. Sin pila no hay semilla: no se siembra.
+- **Un montón encima de la celda** (de cualquier recurso): la celda no es elegible para sembrar hasta que se retire (el montón la ocupa).
+- **Helada el día de la siembra o de la emergencia:** la física decide (F3). Un mijo sembrado el día 2, con una mínima local de −1 °C, pierde `dano_helada` de emergencia (0,4) y vive con `p` = 0,6.
+- **Todo el ciclo en suelo sin capa fértil, grava o `v` = 0:** `R` no avanza, `p` baja por sed (F3) y la celda se pierde sin dar nada; la semilla gastada se queda en el rastrojo.
+- **Σ `frac_i` ≠ 1 o Σ `peso_i` ≠ 1, `estaciones_siembra` vacío, un perenne con otro cultivo en la rotación, `dias_ciclo` ≤ 0:** se rechazan al validar los datos (Parámetros).
+- **Paso con Δ grande** (alta velocidad) **o primer día parcial:** `R` suma exacta por fase (F2, F3): el resultado es el mismo en cualquier velocidad; el reloj cruza fronteras con error de un paso.
+- **`ef` muy bajo** (colono sin experiencia): las horas suben en proporción (F7); si `T_cosecha` supera la ventana (F9), una parte del campo se pierde. Es la consecuencia de plantar más de lo que se puede cosechar.
+- **Nopal plantado en grava pura:** vive, crece poco y **no fructifica** (F10: `S_pot` 0,39 < 0,5); no hay fruta y la zona queda *Detenida por el productor* («nada que hacer»). Es el estado del mundo, no un aviso.
+- **Plantación sobre árboles o en una malla con hueco:** las celdas con planta o con un tronco a menos de `distancia_min_m` se saltan (el comando se rechaza y no crea nada, vegetación, regla 17).
+- **Comida inicial y semilla:** la semilla del primer campo (120 kg para 12.000 m², F8) sale de los 540 kg iniciales y adelanta el hambre del día 31 a algo antes si se siembra todo a la vez [PREGUNTA: aplicada la recomendada, sin protección: el jugador decide cuánto siembra; alternativa: reservar una parte de la comida inicial para semilla].
+- **Mod que añade un cultivo:** hereda el esquema y la validación; un cultivo con una fase sin datos se rechaza al arrancar.
+
+## Dependencias
+
+| Sistema | Tipo | Qué usa cultivos | Estado | Contrato |
+|---|---|---|---|---|
+| mundo/suelo | Fuerte | Salud (fertilidad), capa fértil; publica aporte | Aprobada | Suelo, regla 15 y S2; el aporte puede ser negativo (suelo, regla 7) |
+| agua/hidrologia | Fuerte | `H`, agua visible; publica `T_cultivos` (vía vegetación) | Aprobada | Hidrología, regla 12 y F3 |
+| ecologia/vegetacion | Fuerte | F1 a F3 (viabilidad), sombra, `plantar`, `cosechar`; `c_cult` y `T_cultivos` | Aprobada | Vegetación, reglas 17, 19 y 24; F7 y F9 |
+| mundo/clima | Fuerte | ET0, `T_min_loc`, `T_max_loc` | Aprobada | Clima, reglas 9 y 14 |
+| produccion/zonas | Fuerte | Tipo `cultivo`, dominio `agricultura`, aforo y reparto | Aprobada | Zonas, reglas 14 y 15; FM4 y FM5 |
+| colonos/trabajo, colonos/atributos-y-habilidades | Fuerte | Horas efectivas, `ef`; categoría `agricultura` | Trabajo en borrador; atributos aprobada | Provisional hasta aprobar trabajo |
+| produccion/recoleccion | Fuerte | F1 y F2 de fruta; modo de salida `carga` | Aprobada | Recolección, reglas 5 y 8 |
+| produccion/recursos-y-materiales, logistica/almacenamiento | Fuerte | `comida`, reservas, pilas y montones | Aprobadas | Reglas 9 y 10 |
+| colonos/necesidades | Fuerte | Demanda de comida | Aprobada | Necesidades, F6 y regla 27 |
+| partida/tiempo | Fuerte | Fases, `factor_calendario`, orden | Aprobada | Tiempo, reglas 4 y 12 |
+| logistica/transporte, colonos/transporte | Débil | Carga, velocidad y acarreo de montones | Sin especificación | Provisional: 20 kg de carga, 1,08 m/s |
+| agua/riego | Débil | Subirá `H` | Sin especificación | Ninguno hoy (regla 13) |
+| agricultura/ganaderia, produccion/procesos-y-subproductos, produccion/cocina, ecologia/fauna | Débil | Rastrojo, harina, enmiendas, plagas | Sin especificación | Aplazados (fuera del MVP) |
+| construccion/edificios | Débil | Edificio de trabajadores genérico | Borrador | Sin edificio propio en el MVP |
+| interfaz/capas-de-informacion | Débil | Estado de cada celda | Aprobada o en curso | Cultivos da el dato |
+
+## Parámetros (van a data/)
+
+Valores propuestos, análisis propio sin fuente salvo `kc` (FAO-56, recordado). Se calibran con el soak (CA-11d de suelo y vegetación para los coeficientes conjuntos de materia orgánica).
+
+**Globales:**
+| Parámetro | Unidad | Rango seguro | Propuesto | Si es muy alto / muy bajo |
+|---|---|---|---|---|
+| `m2_por_trabajador[cultivo]` | m² | 50–2000 | 400 | Muchos colonos por campo / pocos y se cosecha tarde |
+| `superficie_minima_m2[cultivo]` | m² | 4–100 | 16 | Zonas absurdas / imposible dibujar un huerto |
+| `dias_anio` | días | — | 60 | Valor de `partida/tiempo`; no se duplica aquí |
+
+**Por cultivo anual** (`data/cultivos/<id>`):
+| Campo | `mijo` | `lenteja` | Rango | Qué se rompe si es muy alto / muy bajo |
+|---|---|---|---|---|
+| `clase` | anual | anual | anual / perenne | — |
+| `sustratos` | arena, limo, arcilla | arena, limo, arcilla | catálogo de suelo | Sin sustratos admite nada |
+| `estaciones_siembra` | primavera | primavera | no vacío | Nunca se siembra |
+| `dias_ciclo` (naturales) | 100 | 120 | 20–400 | Campo ocupado demasiado / cosecha sin tiempo |
+| `dias_ventana_cosecha` (naturales) | 30 | 30 | 5–120 | Pérdida masiva / sin presión de cosechar |
+| `frac_i` (emerg., veget., flor., llen.) | 0,12 / 0,38 / 0,12 / 0,38 | 0,12 / 0,38 / 0,15 / 0,35 | Σ = 1 | Validación: divide |
+| `peso_i` | 0,05 / 0,25 / 0,35 / 0,35 | 0,05 / 0,20 / 0,40 / 0,35 | Σ = 1 | La fase sensible decide demasiado o nada |
+| `h_min_pct`, `h_max_pct`, `margen_humedad_pct` | 8, 50, 10 | 15, 50, 10 | 0–100 | Mijo aguanta erial; lenteja necesita algo más de agua |
+| `tau_humedad_dias`, `alcance_raiz_m` | 20, 0 | 20, 0 | 1–365; 0–5 | Memoria de la humedad; 0 = solo su celda |
+| `fertilidad_min`, `fertilidad_opt` | 0, 30 | 0, 35 | 0–100 | Requisito del borrador leído como óptima (pregunta 19) |
+| `tolerancia_sombra`, `altura_m` | 0,1, 1,5 | 0,2, 0,4 | 0–1; 0,1–3 | Un campo bajo árboles rinde menos |
+| `kc` | 1,0 | 1,1 | 0–1,5 | Demanda de agua del campo |
+| `c_fase` (emerg., veget., flor., llen., madura) | 0,10 / 0,50 / 0,80 / 0,80 / 0,50 | 0,10 / 0,50 / 0,80 / 0,70 / 0,40 | 0–1 | Cobertura y consumo |
+| `t_helada_letal_i_c` (por fase) | 0 / 0 / 2 / 0 | −4 / −5 / −1 / −2 | −40–10 | La floración, la fase más frágil |
+| `dano_helada_i` (por fase) | 0,4 / 0,3 / 0,5 / 0,3 | 0,3 / 0,3 / 0,5 / 0,4 | 0–1 | Una helada tardía mata de dos noches |
+| `t_calor_max_c`, `dano_calor` | 45, 0,2 | 35, 0,3 | 25–60; 0–1 | Calor letal |
+| `dano_anegamiento_dia` | 0,05 | 0,08 | 0–0,2 | Campo inundado |
+| `v_estres`, `dano_estres_dia` | 0,15, 0,02 | 0,15, 0,02 | 0,05–0,5; 0,001–0,2 | Sed mata al cultivo |
+| `y_max_kg_m2` | 0,15 | 0,10 | 0,01–1 | Cuánta comida da un m² |
+| `semilla_kg_m2` | 0,01 | 0,008 | 0,001–0,1 | Coste del grano de siembra |
+| `horas_siembra_m2`, `horas_cosecha_m2` | 0,035, 0,030 | 0,035, 0,030 | 0,001–0,5 | Trabajo del campo |
+| `paja_kg_m2`, `raiz_kg_m2`, `laboreo_kg_m2` | 0,20, 0,05, 0,03 | 0,10, 0,04, 0,03 | 0–1 | Aporte al suelo |
+| `anios_descomposicion_rastrojo` | 1 | 0,5 | 0,1–10 | Cuánto tarda el rastrojo en ser suelo |
+| `fijadora` | no | sí | sí / no | Multiplica raíz y rastrojo por `factor_aporte_fijadora` (vegetación) |
+
+**Perenne** (`nopal`): `especie` = `nopal` (vegetación), `estaciones_siembra` = primavera, `separacion_m` = 2,5 (≥ 1,5; 1–10), `horas_plantar_planta` = 0,25 (0,01–4). Sus condiciones de vida son las de la especie en vegetación.
+
+**Contenido en `data/` sin rango de balance:** el catálogo de cultivos, la lista de fases por cultivo, el dominio `agricultura` y el tipo de explotación `cultivo`.
+
+## Requisitos visuales y sonoros
+- **Estado visible en el mundo:** cada celda anual se ve por su fase (color y altura: verde claro al emerger, verde pleno al cubrir, dorado al madurar), el campo cosechado muestra el rastrojo y el campo perdido se ve negro o amarillo. Es greybox mientras no haya arte (art-director); lo que cuenta es que **cada estado se distinga a distancia de cámara**. Un campo con celdas más verdes que otras cuenta su propia historia (agua, sombra, helada).
+- **Nopal:** procedural como el resto de la especie (vegetación, representación); las plantas de una plantación se ven en su malla.
+- **Sin marcas fuera de la herramienta** (criterio del usuario): nada de iconos sobre celdas maduras ni de «listo para cosechar».
+- **Sonido (mínimo):** azada al sembrar, hoz al cosechar y paso de colonos por el campo, a la distancia de la cámara; sin sonido de aviso. Detalle al sound-designer cuando exista el sistema de audio.
+
+## Requisitos de interfaz
+- **Panel de la zona de explotación `cultivo`:** rotación editable (lista de cultivos y `barbecho`), recuento de celdas por estado (vacías, por fase, maduras), asignaciones y estado del proceso («sin semilla», «nada que hacer», «fuera de ventana»).
+- **Capa de información «cultivos»:** estado de cada celda. **No muestra** rendimiento esperado, cosecha prevista ni «días hasta la cosecha»: serían predicciones (principio transversal; criterio del usuario). Muestra lo que pasa ahora: fase y, si se quiere, el vigor actual.
+- **Sin aviso propio** (regla 20). El hambre y el frío mantienen el suyo.
+
+## Referencias cruzadas
+- Vegetación: reglas 17, 18, 19 y 24; F1 a F3, F5, F6, F7, F9 y F10. Suelo: reglas 5, 7, 8 y 15; F2 y F3. Hidrología: reglas 12; F3. Clima: reglas 9 y 14. Zonas: reglas 14 y 15; FM4, FM5. Recolección: reglas 5, 6, 8 y 10; F1, F2, F4 y F4b. Recursos: reglas 9 y 10 (`comida`). Almacenamiento: reglas 4, 5 y 10. Necesidades: F6 y regla 27. Tiempo: reglas 3, 4 y 12. Atributos: regla 8.
+- Borrador: `docs/00-vision/borradores/agriculture.md`.
+
+## Pendiente de arquitectura (→ ADR)
+- Almacenamiento del estado de las celdas anuales en la rejilla (disperso: solo las celdas con cultivo) y su coste por paso con miles de celdas; resolución de la celda y área real.
+- Orden total de comandos con vegetación (`plantar`, `cosechar`) y con almacenamiento (consumo de semilla) en la fase 1.
+- Esquema de datos de cultivos y fases (validaciones de Σ frac y Σ peso), cómo un mod de código añade un cultivo por `TheGrass.ModApi` y cómo se registra en el guardado.
+- Integración exacta del rastrojo (explícita o solución exacta) y del reloj con Δ variable.
+- Guardado: el estado de celda (cultivo, reloj, `R`, `p`, rastrojo, posición en la rotación, reserva) y la rotación de cada zona.
+
+## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
+1. **`ecologia/vegetacion`:** (a) leer `c_cult` y `T_cultivos` de cultivos **del cierre de ayer**, y que una celda con un cultivo anual en curso **no sea «libre»** para la herbácea ni para la dispersión (su regla 18); (b) confirmar que el consumo de los cultivos perennes y su cobertura son los de la especie, sin suma de cultivos.
+2. **`produccion/zonas`:** dominio `agricultura` y tipo de explotación `cultivo` con `m2_por_trabajador[cultivo]` y `superficie_minima_m2`; contenido = celdas con tarea pendiente; motivos de proceso «sin semilla» y «fuera de ventana»; el botón del campamento ofrece `cultivo` junto a `tala` y `recoleccion`.
+3. **`produccion/recoleccion`:** la frontera «la plantación de nopal se cosecha desde su zona `cultivo`, con F1 y F2 de recolección» y el botón del campamento (R27) con la tercera opción.
+4. **`produccion/recursos-y-materiales`:** en la fila de `comida`, sustituir «Cultivos y recolección (sin especificar)» por «agricultura/cultivos y recolección», y anotar que la semilla es `comida`.
+5. **`interfaz/capas-de-informacion`:** capa «cultivos» (estado de celda).
+6. **`colonos/trabajo`:** declarar el dominio `agricultura`, los genéricos agricultores y la categoría `agricultura` para `sembrar` y `cosechar`.
+7. **`partida/inicio-y-fin`:** nada obligatorio; si el jugador siembra el día 1, la semilla sale de la comida inicial.
+8. **Índices y agregados:** fila de `agricultura/cultivos` en `mapa-de-sistemas.md`, `trazabilidad-borradores.md` (filas de `agriculture.md`), README del subsistema y del índice de `docs/`, registro TR.
+
+## Cobertura del borrador (`agriculture.md`)
+| Punto del borrador | Estado | Dónde |
+|---|---|---|
+| Concepto central: ciclo cerrado, tres tensiones | Incluido en parte; ganado aplazado a `agricultura/ganaderia` | Resumen, reglas 12 y 17 |
+| Ciclo estacional (primavera a invierno; zonas «configuradas, colonos siguen el calendario») | Incluido | Visión, reglas 5 y 7 |
+| Efectos de cada estación | Incluido por la física existente (sin tabla propia) | Regla 17 |
+| Ciclo de cultivo: preparación, siembra, cuidado, cosecha, descanso | Incluido (labrado dentro de siembra; cuidado = escarda y riego, aplazados) | Reglas 5, 9, 12 y 13 |
+| Rendimiento = potencial × salud × humedad × temperatura × trabajador × herramienta × plagas | **Sustituido** por el mínimo de factores de vegetación y el potencial acumulado por fases; trabajador y herramienta fuera (pregunta 9) | F1 a F4 |
+| Calidad de la cosecha | Aplazado (pregunta 7) | Fuera del MVP |
+| Catálogo: cereales, leguminosas, hortalizas, perennes, industriales | MVP: mijo, lenteja, nopal; el resto aplazado como datos | Regla 2, preguntas 1 y 19 |
+| Nopal (D23): alimento, procedural | Incluido como plantación perenne; forraje, agua y setos aplazados (ganadería y riego) | Regla 11, F10 |
+| Rotación (historial, −5 monocultivo, +8 rotación óptima), barbecho (+8) | **Sustituido** por la física del aporte; la lista de rotación por zona sí se mantiene (pregunta 10) | Reglas 3 y 12, F6 |
+| Enmiendas al suelo | Aplazado (comando de suelo, necesita procesos) | Fuera del MVP |
+| Irrigación | Aplazado a `agua/riego` | Regla 13 |
+| Plagas y enfermedades | Aplazado (pregunta 8) | Fuera del MVP |
+| Zona agrícola: bancales, compostaje, almacén de semillas, secado, edificio de trabajadores | Bancales y edificio de trabajadores incluidos; compostaje, secado y almacén de semillas aplazados (la semilla es comida) | Reglas 3 y 6 |
+| Granja mixta (corrales, establo, granero) | Aplazado a ganadería, almacenamiento y procesos | — |
+
+## Preguntas abiertas
+Todas con la recomendada ya aplicada en el texto (sesión sin usuario). Si el usuario responde «recomendadas», basta con quitar las marcas.
+
+1. **Catálogo del MVP.** Aplicada: `mijo`, `lenteja` (anuales) y `nopal` (plantación). Alternativas: añadir `cebada` y `trigo` ya (más variedad de suelo, más datos y soak); solo `nopal` (el mínimo).
+2. **Dónde viven los anuales.** Aplicada: estado de celda propio de cultivos, y el perenne como plantas de vegetación. Alternativa: cada planta de cereal como individuo de vegetación (coste enorme con miles de plantas).
+3. **Dominio y tipo.** Aplicada: dominio `agricultura`, tipo `cultivo`, rotación por zona con `[mijo]` por defecto (regla 3). Alternativa: sin cultivo por defecto hasta que el jugador elija.
+4. **Semilla.** Aplicada: es `comida` (regla 6). Alternativas: un recurso `semilla` propio; que la siembra no cueste nada (rompe «nada aparece»).
+5. **Plantar nopal.** Aplicada: sin recurso, con horas (regla 6). Alternativas: gastar `residuo_vegetal` como penca; un recurso `penca`.
+6. **Estaciones de siembra.** Aplicada: dato de cultivo, solo como calendario de los colonos; la física decide si prospera (regla 7). Alternativa: ventana impuesta por el juego.
+7. **Calidad.** Aplicada: sin calidad en el MVP. Alternativa: calidad por lote que lea `colonos/nutricion`.
+8. **Plagas y hongos.** Aplicada: fuera del MVP (dependen de fauna y biodiversidad). Alternativa: una plaga emergente simple por monocultivo y humedad.
+9. **Trabajador, herramienta y escarda.** Aplicada: la habilidad acelera las horas (no multiplica la cosecha); herramienta y escarda aplazadas. Alternativa: factor de rendimiento por habilidad como en el borrador (afecta a la unificación de `colonos/trabajo`, C13).
+10. **Rotación y barbecho sin bonos fijos.** Aplicada: todo sale del aporte de materia orgánica (F6, `factor_aporte_fijadora`, `k_desnudo`). Alternativa: los bonos del borrador (−5, +8, +8) como reglas.
+11. **Rastrojo.** Aplicada: se queda en la celda y se pudre. Alternativas: recurso `residuo_vegetal` recogible; forraje cuando exista ganadería.
+12. **Cosecha y hueco.** Aplicada: la cosecha no se detiene (exceso en montón visible; regla 10). Alternativa: pararla como recolección.
+13. **Campamento.** Aplicada: se le puede asignar una zona `cultivo` (propuesta a zonas y a recolección). Alternativa: solo casetas de agricultura.
+14. **Celda con cultivo no libre** para herbácea y dispersión (propuesta a vegetación). Alternativa: que las malas hierbas convivan (y exijan escarda).
+15. **Grano como `comida`.** Aplicada: directo, sin molienda ni deterioro (recursos, regla 11). Alternativa: grano como recurso separado hasta tener cocina.
+16. **Valores del catálogo.** Todos propuestos sin fuente (análisis propio; `kc` de FAO-56 recordado): calibrar con el soak y citar.
+17. **Prioridad de tareas.** Aplicada: cosechar antes que sembrar. Alternativa: por la prioridad de la zona solo.
+18. **Cosecha del nopal plantado.** Aplicada: dentro de la zona `cultivo`, con F1 y F2 de recolección. Alternativa: que el jugador dibuje encima una zona `recoleccion` (zonas lo prohíbe: no se solapan).
+19. **Requisito de suelo del borrador.** Aplicada: se lee como `fertilidad_opt` (mínima 0). Alternativa: como mínimo (el mijo no crecería con salud < 20, el limo de arranque).
+20. **Riego.** Aplicada: aplazado a `agua/riego`; cultivos solo lee `H`. Alternativa: un riego mínimo de cántaro dentro de cultivos (el borrador lo menciona).
+21. **Cambio a perenne con anuales en curso** (casos límite). Aplicada: se rechaza hasta que acaben. Alternativa: permitirlo y que las anuales se pierdan.
+22. **Semilla de la comida inicial** (casos límite). Aplicada: sin protección, el jugador decide cuánto siembra. Alternativa: reservar una parte de la comida inicial como semilla.
+
