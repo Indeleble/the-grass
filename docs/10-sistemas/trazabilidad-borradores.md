@@ -160,6 +160,8 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | ecology.md | ### Regresión del Ecosistema | ecologia/vegetacion | pendiente | vegetación: mortalidad por estrés, muerte en pie y descomposición, incluidas; el fuego, fuera del MVP (decisión del usuario, 2026-11-27, pregunta 8) |
 | ecology.md | ## Catálogo de Especies | ecologia/vegetacion | incluido | vegetación: chopo, sauce, taray, retama, romero, tomillo, nopal, junco y herbácea (pregunta 3); valores sin fuente, a calibrar con el soak |
 | ecology.md | ### Árboles | ecologia/vegetacion | incluido | especies húmedas solo en su microhábitat (D24); vegetación: sin semillas de fuera del valle en el MVP (pregunta 9) |
+| ecology.md | #### Árboles del Oasis Inicial (garantizados al inicio) | ecologia/vegetacion, mundo/generacion-del-mapa | incluido | especies húmedas solo en su microhábitat (D24); vegetación: especies del MVP del catálogo (borrador 2026-11-27); sin garantías especiales: el inicio es un erial con manantial (D10) |
+| ecology.md | #### Árboles Descubribles por Exploración | aplazado (D22) | aplazado | vegetación: sin semillas de fuera del valle en el MVP (pregunta 9) |
 | ecology.md | ### Arbustos y Plantas de Reforestación | ecologia/vegetacion | incluido | vegetación: arbustos del MVP incluidos; la plantación por zonas es de reforestación |
 | ecology.md | ### Plantas Especiales: Fijadoras de Nitrógeno | ecologia/vegetacion, mundo/suelo | incluido | vegetación: la retama actúa con `factor_aporte_fijadora` en su aporte (F10); suelo: sin nitrógeno explícito (pregunta 2), el «+3 de salud» se calibra con ese factor |
 | ecology.md | ## Mecánicas de Reforestación | ecologia/reforestacion | pendiente | |
@@ -303,6 +305,14 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | tools.md | ### Sin herramienta disponible | produccion/herramientas | pendiente | |
 | tools.md | ## Especialización: Una Herramienta por Tarea | produccion/herramientas | pendiente | |
 | tools.md | ### Categorías y herramientas por trabajo | produccion/herramientas | pendiente | |
+| tools.md | #### Madera | produccion/herramientas, produccion/recoleccion | pendiente | recolección: `talar` incluido (borrador 2026-11-27); la herramienta, para herramientas |
+| tools.md | #### Piedra y minería | produccion/herramientas, produccion/mineria | pendiente | la extracción, para minería (borrador 2026-11-27); la herramienta, para herramientas |
+| tools.md | #### Agricultura | produccion/herramientas, agricultura/cultivos | pendiente | |
+| tools.md | #### Ganadería | produccion/herramientas, agricultura/ganaderia | pendiente | |
+| tools.md | #### Construcción | produccion/herramientas, construccion/obras | pendiente | |
+| tools.md | #### Artesanía y manufactura | produccion/herramientas, produccion/procesos-y-subproductos | pendiente | |
+| tools.md | #### Caza y exploración | produccion/herramientas | pendiente | la exploración está aplazada (D22); la caza no tiene subsistema propio |
+| tools.md | #### Medicina | produccion/herramientas, colonos/salud | pendiente | |
 | tools.md | ## Evolución Tecnológica: Material × Diseño | produccion/herramientas, progresion/tecnologias | pendiente | |
 | tools.md | ### Tiers de material | produccion/herramientas | pendiente | |
 | tools.md | ### Tiers de diseño (desbloqueados por árbol tecnológico) | produccion/herramientas | pendiente | |
