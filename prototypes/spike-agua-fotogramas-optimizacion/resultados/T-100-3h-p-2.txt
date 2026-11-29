@@ -1,0 +1,19 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-9\prototypes\spike-agua-fotogramas-optimizacion\resultados\T-100-3h-p-2.txt flow=estiaje fps=60 warm=30 storm-h=3 frac=1 alfa=0.85 opt=pack
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=30 steps=600 spf=1 kernel=fused opt=pack split=off frame_ms=4.0 alfa=0.85 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# STORM 20 mm over 3 h = 180 steps, 800 units per cell, runoff=1 cells=4.000.000 measured_steps=240
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=138.18 p95=197.39 p99=307.52 max=331.14 n=240 -> fps median=7.2 frames=240 real_s=31.2
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=395 mode=Interactive server=False
+FRAME sum_ms=31200 frames_over_20ms=235 longest=#24:331,#227:331,#28:308,#238:301,#207:291,#217:291,#32:287,#76:245
+VIEWPORT GPU ms (render of terrain + water sheet): median=1.16 p95=1.18 p99=1.32 max=1.32 n=240
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=131.18 p95=164.08 p99=167.13 max=175.61 n=241
+PAINT GPU ms per frame: median=0.15 p95=0.15 p99=0.15 max=0.18 n=241
+RECORD CPU ms per step: median=0.56 p95=0.84 p99=0.98 max=1.29 n=240 | substeps median=212 max=266
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=fused tile=16 act_every=8 last_coarse=214 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=7.7 -> 1.28x | by GPU budget (4 ms/frame): median=0.30x worst=0.23x
+SPLIT off | water_gpu_ms_per_step=118.90 water_gpu_ms_total=28537
+RESULT steps=270 hash=0x05AF6346DD784609 imbalance_units=0 received=270
+GPU-STATE samples=43 temp_median=66 temp_max=68 clock_median=2460 clock_min=210
+MACHINE 2026-11-29 12:30:53 spike-agua-6_active=no spike-agua-8_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-29 12:31:31 spike-agua-6_active=no spike-agua-8_active=no other_dotnet_godot=0  (after)
