@@ -14,7 +14,7 @@ origen: sesión en paralelo adr-agua (sin usuario delante); recoge las decisione
 El agua superficial de todo el mapa se calcula con una sola rejilla 2D explícita de 2 m en la GPU (paquete P1 de la síntesis), con una gemela en CPU obligatoria para las pruebas. Este ADR fija el método, sus renuncias y cómo encaja un cálculo en GPU con la regla de que `src/Simulation` no referencia Godot.
 
 ## Fecha de la decisión
-2026-11-29 (decisiones del usuario sobre `sintesis-agua.md`, sección 4). El encaje con `src/Simulation` (D13) **no está decidido**: va como `[PREGUNTA]` con la recomendada aplicada.
+2026-11-29 (decisiones del usuario sobre `sintesis-agua.md`, sección 4). Segunda ronda del mismo día (el usuario acepta las recomendadas): D13 = A1 con el adaptador `TheGrass.WaterGpu`, y D14–D16.
 
 ## Última verificación
 2026-11-29, frente a Godot 4.7.2 mono (prototipos de los spikes S-4, S-5 y S-7) y a la especificación aprobada de hidrología.
@@ -36,7 +36,10 @@ El agua superficial de todo el mapa se calcula con una sola rejilla 2D explícit
 | TR-terra-005 | Rango y precisión de la altura | No lo decide: el solver recibe la cota efectiva por celda. Formato: ADR de rejilla |
 | Premisa `CLAUDE.md`, Arquitectura | `src/Simulation` en C# puro, sin Godot | D13 |
 | Premisa: agua en todo el mapa (síntesis §1) | 2D en todo el mapa, mismo método a cualquier velocidad | D1 |
-| **Faltan en el registro** | Obstáculos de cota elevada; canales de cara; reparto del paso en fotogramas; solver fuera de `Simulation` | D3, D7, D6 y D13. Propuesta de TR nuevos en `agua-nucleo.md` §12 |
+| TR-agua-011 | Obstáculos dinámicos de cota elevada | D3 |
+| TR-agua-012 | Canales más finos que la celda | D7 |
+| TR-agua-013 | Paso del agua repartido en fotogramas con resultado idéntico | D6 y D14 |
+| TR-agua-014 | GPU obligatoria; solver fuera de `Simulation` con gemela en CPU | D2, D10 y D13 |
 
 ## Compatibilidad con el motor
 | Campo | Valor |
@@ -85,7 +88,7 @@ Síntesis: `docs/30-investigacion/sintesis-agua.md` (claves S-1 a S-8, EA y RR).
 - Gemela en CPU: 1,0x / 0,27x / 0,23x / 0,01–0,05x; mismo hash con 1–16 hilos. Equivale a G con lluvia y obstáculos (volumen ≤ 1,5e-7, IoU ≥ 0,998).
 
 ## Decisión
-D1–D12 son decisiones del usuario (2026-11-29). D13 es una propuesta sin decidir.
+D1–D16 son decisiones del usuario (2026-11-29; D13–D16 en la segunda ronda).
 
 - **D1. Método.** Paquete P1: una sola rejilla 2D explícita con celda de 2 m, la misma del terreno, en todo el mapa. Sin celda de cálculo de 8 m, sin refinado y sin red 1D.
 - **D2. GPU obligatoria.** El juego exige una GPU con compute (Vulkan). El solver corre en el `RenderingDevice` principal, con **núcleo fusionado** y **despacho directo**. No se usa el despacho indirecto.
@@ -101,8 +104,12 @@ D1–D12 son decisiones del usuario (2026-11-29). D13 es una propuesta sin decid
 - **D12. Asentamiento.** Al generar: el método no explícito y después unos días de G (con su número en datos), si cabe en los 60 s. Si no cabe, solo el no explícito.
 - **Aceptado como renuncia:** el meandro cerrado (a 2 m, IoU 0,70 y pico +36 % frente a 0,5 m) y la tormenta fuerte a velocidad alta. **Descartados:** los embalses automáticos (B).
 
+- **D14. Presupuesto de agua por fotograma al repartir la tormenta: 10 ms, en datos.** Medido en S-9: tormenta de diseño en todo el mapa a 0,65x (1,0x con un 25 % del mapa) manteniendo 60 fps; con 4 ms bajaría a 0,19x. El regulador necesita un aviso previo cuando la lluvia acumulada activa todo el mapa (sin él, un fotograma de ~50 ms).
+- **D15. Sin optimizaciones de núcleo por ahora.** Ninguna de las medidas en S-9 (`pack`, `shm`, `const`) gana ≥ 5 % en el pico; `pack` (−2,9 % en el pico, −6,7 % en la tormenta) se vuelve a mirar al implementar.
+- **D16. Se guardan los caudales por cara** además de la lámina, para que cargar continúe con el mismo hash. El formato es del ADR de guardado.
+
 ### D13. Encaje con `src/Simulation` sin Godot
-**[PREGUNTA: aplicada la recomendada, alternativa A1.]** Las alternativas están en «Alternativas consideradas», punto crítico. Con A1:
+**Decisión del usuario (2026-11-29): alternativa A1**, con el adaptador en `src/WaterGpu` (ensamblado `TheGrass.WaterGpu`; la carpeta se crea con la primera historia del agua). Las alternativas están en «Alternativas consideradas», punto crítico. Con A1:
 
 1. **`src/Simulation` define el contrato y toda la regla de juego del agua**: el estado (`WaterState`), el solver como interfaz (`IWaterSolver`), el planificador de subpasos (de qué resumen salen y cuántos son), la entrada de cada paso (cotas cambiadas, lluvia, extracciones y aportes, en orden estable) y la publicación a los demás sistemas. No referencia Godot.
 2. **La gemela (`CpuWaterSolver`) vive en `src/Simulation`.** La usan los tests, SimCli y /soak-test. Emula el mismo retardo R.
@@ -256,10 +263,11 @@ Los mods no ven el solver. Actúan con comandos (terraformar, construir) y leen 
 - Las depresiones desconectadas solo se llenan al generar si los días de G incluyen lluvia.
 
 ## Riesgos
-- Determinismo y funcionamiento entre fabricantes de GPU sin medir → probar en AMD o Intel antes de aprobar; la tolerancia ya está admitida.
-- El reparto en fotogramas no está medido → medirlo (horas): mismo hash y 60 fps sostenidos. Si falla, se vuelve a la opción (a).
+- Determinismo y funcionamiento entre fabricantes de GPU sin medir. No se mide antes de aprobar: la máquina de referencia es solo este portátil (decisión del usuario S10) y la tolerancia ya está admitida.
+- El reparto en fotogramas: medido en S-9, mismo hash y balance 0 en 12 pasadas, 60 fps (p95 ≤ 16,9 ms).
+- Con obstáculos, G y la gemela bajan a IoU 0,95 con α = 0,85 (era 0,9985 con α = 0,7), causa sin aislar (S-9) → tarea corta para aislarla antes de aprobar este ADR (decisión del usuario).
 - El reloj de la GPU cambia con la carga (1080–2475 MHz) y mueve el coste hasta un 30 % → todo presupuesto en ms fija la carga a la que se mide (ADR de tiempo y presupuesto).
-- Tirones de ~450 ms del sistema, ajenos al juego → medir en un sobremesa.
+- Tirones de ~450 ms del sistema, ajenos al juego: se aceptan en la máquina de referencia (S10).
 - La gemela es lenta (0,23x en el pico): un /soak-test largo a 4 km puede durar horas (**E**, cuenta propia) → ver preguntas abiertas.
 - Los días de G del asentamiento no caben en 60 s con la gemela → el objetivo de 60 s se aplica al juego, no a SimCli.
 - Las láminas finas cerca del umbral amplifican la diferencia entre `pow` (GPU) y `Cbrt` (CPU) → las pruebas de equivalencia comparan con tolerancia y vigilan la bajada.
@@ -300,11 +308,12 @@ Sin subagentes (regla de ahorro de la sesión). Revisión propia:
 - Conviene pasar el ADR por `technical-director` y `godot-csharp-specialist` antes de aprobarlo, y `/architecture-review` en otra sesión.
 
 ## Preguntas abiertas
-1. **[PREGUNTA: aplicada la recomendada, A1]** Encaje del solver de GPU: A1 (ensamblado adaptador nuevo), A2 (dentro de `src/Game`, cambiando `CLAUDE.md`), B, C o D.
-2. **[PREGUNTA]** Si se elige A1: nombre y carpeta del ensamblado adaptador. Propuesta: `src/Simulation.Gpu` (`TheGrass.Simulation.Gpu`). Crear la carpeta pide la aprobación del usuario.
-3. **[PREGUNTA: aplicada la recomendada]** ¿Se guardan los caudales por cara además de la lámina? Recomendada: sí; sin ellos, cargar no continúa con el mismo hash. Lo cierra el ADR de guardado.
-4. **[PREGUNTA]** /soak-test largo con la gemela a 4 km: puede durar horas. Opciones: soak con mapa menor; soak corto con la gemela y largo con la GPU en una máquina con ventana; aceptar la duración. Sin recomendación hasta medir la gemela reescrita.
+1. Cerrada (usuario, 2026-11-29): A1.
+2. Cerrada (usuario, 2026-11-29): `src/WaterGpu`, ensamblado `TheGrass.WaterGpu`.
+3. Cerrada (usuario, 2026-11-29): sí, D16.
+4. **[PREGUNTA]** (el usuario aceptó la recomendada, pero no la hay: se decide al medir la gemela reescrita) /soak-test largo con la gemela a 4 km: puede durar horas. Opciones: soak con mapa menor; soak corto con la gemela y largo con la GPU en una máquina con ventana; aceptar la duración. Sin recomendación hasta medir la gemela reescrita.
 5. **[PREGUNTA: aplicada la recomendada]** Extracciones mayores que el agua disponible: el núcleo recorta a lo que hay y la cantidad real vuelve con el resumen, R pasos después. Hay que contrastarlo con la regla 12 de hidrología (saldo de agua retirada), que esta sesión no leyó.
-6. **[PREGUNTA]** Días de G en el asentamiento y si llevan lluvia: sin medir (horas). Valor en datos; la validación comprueba los 60 s.
-7. **[PREGUNTA]** Antes de aprobar: ¿se mide en un sobremesa y en una GPU de la gama mínima, como pedía S-4, o se aprueba con las estimaciones?
-8. Fuera de este ADR: formato de la altura (TR-terra-005), contrato con la vista (TR-agua-006), bandas de caminos y cadencias (TR-agua-005), formato del guardado (TR-agua-008), humedad y acuífero (parte de TR-agua-009), fenómenos lentos (síntesis §4, decisión 12).
+6. **[PREGUNTA]** Días de G en el asentamiento y si llevan lluvia: sin medir (horas). Valor en datos; la validación comprueba los 60 s. Se fija al implementar el asentamiento, midiendo.
+7. Cerrada: no se mide en otras máquinas (S10, solo este portátil).
+8. **[PREGUNTA]** Causa de la bajada a IoU 0,95 entre G y la gemela con obstáculos (S-9). Tarea corta antes de aprobar.
+9. Fuera de este ADR: formato de la altura (TR-terra-005), contrato con la vista (TR-agua-006), bandas de caminos y cadencias (TR-agua-005), formato del guardado (TR-agua-008), humedad y acuífero (parte de TR-agua-009), fenómenos lentos (síntesis §4, decisión 12).

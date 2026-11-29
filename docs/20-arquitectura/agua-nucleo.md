@@ -208,7 +208,7 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 - Los milisegundos.
 
 ## 12. TR nuevos que faltan (propuesta para la sesión principal)
-El registro no tiene requisitos para cuatro cosas que el ADR-0001 decide. La numeración es orientativa.
+Registrados por la sesión principal (2026-11-29): la propuesta 011 ya existía como TR-agua-011 (obstáculos dinámicos, de edificios) y no se duplica; 012–014 entran con su número.
 
 | Propuesta | Requisito | Origen |
 |---|---|---|
@@ -225,7 +225,7 @@ Además:
 1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato de `flow` y `maxDepth`, criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
 2. **[PREGUNTA: aplicada la recomendada]** Extracción no servida: se recorta en el núcleo y se conoce R pasos después (§8).
 3. **[PREGUNTA: aplicada la recomendada]** El paso diario evalúa con la foto del último paso del día, R pasos después (§9).
-4. **[PREGUNTA]** ¿El presupuesto por fotograma durante una tormenta repartida es el mismo de 4 ms, o uno mayor que siga dando 60 fps? Hay margen medido en el fotograma (4,7–8,5 ms de 16,7). Sin medir.
+4. Cerrada (usuario, 2026-11-29; ADR-0001 D14): 10 ms por fotograma durante la tormenta repartida, en datos. Medido en S-9.
 5. **[PREGUNTA]** Canales: ¿buffer denso (32 MB a 4 km) o lista dispersa? Se decide con la especificación de obras hidráulicas.
 6. **[PREGUNTA]** Corrección del largo de la zanja en las celdas de esquina de un canal en diagonal (sin medir).
-7. Las del ADR-0001: encaje del solver de GPU (A1), guardado de los caudales, duración del soak con la gemela y días de G en el asentamiento.
+7. Del ADR-0001 quedan abiertas: duración del soak con la gemela, días de G en el asentamiento y la tolerancia con obstáculos. Cerradas: A1 con `TheGrass.WaterGpu` y guardado de los caudales (D13, D16).
