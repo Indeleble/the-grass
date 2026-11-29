@@ -600,3 +600,8 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 ## Cambio aprobado por el usuario (2026-11-27), pruebas de la propagación de zonas, obras y necesidades
 Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especificación no cambia.
 - pruebas.md: CA-93 (cancelar el desmantelamiento de una pasarela: vuelve a Construido o Cortado y el trabajo se pierde).
+
+## Cambio aprobado por el usuario (2026-11-29): límites de las uniones, fusión y plataforma en ladera
+Sesión auxiliar de la principal en modo admin, según el prototipo `geometria-uniones` (enfoque C) y U1, U2. El estado sigue siendo aprobado.
+- **Regla 1:** se cierra la pregunta de los límites con los valores provisionales del prototipo como iniciales de `data/`; uniones cercanas → unión compuesta (U2); plataforma en ladera horizontal de lado y en rampa (U1), que no choca con `ajuste_terreno_max_m` porque se mide contra el plano inclinado. **Parámetros:** `union_angulo_min_grados`, `union_ramas_max`, `union_distancia_min_m`, `union_radio_esquina_m`, `union_tangente_max_m`, `union_rampa_m`. **Preguntas abiertas:** la de los límites queda resuelta.
+- pruebas.md: CA-94 y CA-95.
