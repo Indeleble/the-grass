@@ -1,0 +1,45 @@
+---
+titulo: Pruebas — Inicio y fin de la partida
+sistema: partida/inicio-y-fin
+estado: borrador
+fecha: 2026-11-29
+relacionados: [./especificacion.md]
+---
+
+# Pruebas — Inicio y fin de la partida
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre (regla, fórmula o caso límite) | Tipo: automático / captura / soak |
+|----|--------------------------------|--------------------------------------|-----------------------------------|
+| CA-01 | GIVEN semilla «abc» y tamaño 4 km WHEN se crea la partida dos veces con los mismos datos THEN el valle, los 12 fundadores (edades, nombres, atributos) y las existencias son idénticos (mismo hash de estado) | Reglas 1, 4; caso 5 | automático |
+| CA-02 | GIVEN la semilla «abc» y la misma con espacios al principio y al final WHEN se crea THEN el resultado es el mismo (la normalización es de generación); con «ABC» el valle es otro | Regla 2 | automático |
+| CA-03 | GIVEN semilla vacía o «   » WHEN se intenta crear THEN no se crea ninguna partida, se rechaza con error y no se usa semilla oculta; la pantalla repone una propuesta visible | Regla 2; caso 1 | automático (+ captura de la pantalla) |
+| CA-04 | GIVEN la simulación WHEN se revisa el código de creación THEN no usa `DateTime` ni `Random` global; la semilla propuesta al azar se genera solo en `src/Game` | Regla 2; arquitectura | automático (test de arquitectura) |
+| CA-05 | GIVEN tamaño 6.000 m en el MVP WHEN se crea THEN se rechaza; con 4.000 m se crea | Regla 3; caso 2 | automático |
+| CA-06 | GIVEN datos con `edad_max_fundador` < `edad_min_fundador`, o `dias_comida_inicial` = 0, o `num_colonos_iniciales` = 0 WHEN arranca la validación THEN la partida no se crea y el error nombra el parámetro | Caso 3 | automático |
+| CA-07 | GIVEN una creación válida WHEN termina THEN el orden observado es: validación, generación, asentamiento (tiempo Detenido), campamento, fundadores, tiempo En pausa; velocidad elegida 1x | Regla 4 | automático |
+| CA-08 | GIVEN un fallo forzado en la generación WHEN se crea THEN el estado vuelve a Sin partida con el error visible y no queda ninguna partida a medias | Caso 4 | automático |
+| CA-09 | GIVEN partida recién creada WHEN se lee la fecha THEN es año 1, primavera, día 1, `hora_inicio_h` (06:00), contador de días naturales 0 y tiempo En pausa | Regla 4.6; regla 9 | automático |
+| CA-10 | GIVEN una partida creada WHEN se cuentan los colonos Vivos THEN hay exactamente `num_colonos_iniciales` (12), sin padres, sin parejas, sin gestaciones y sin parentesco entre ellos | Regla 8 | automático |
+| CA-11 | GIVEN un sorteo con `u = 0`, `u = 0,5` y `u = 0,999999` WHEN se calcula F2 THEN la edad es 16, 31 y 45 | F2 | automático |
+| CA-12 | GIVEN 1.000 semillas WHEN se crean los fundadores THEN todas las edades están en [16, 45], los 30 valores aparecen y la media está en torno a 30,5 (tolerancia estadística fijada en el soak) | F2 | automático |
+| CA-13 | GIVEN la misma semilla WHEN se crean los fundadores dos veces THEN las edades y el orden (identificadores 1 a 12) coinciden | Regla 8; F2 | automático |
+| CA-14 | GIVEN `dias_comida_inicial` = 30, 12 colonos y consumo 1,5 kg WHEN se crea THEN el campamento tiene 540 kg de comida; con 1 colono, 45 kg; con 50 colonos, 2.250 kg; el código no contiene el literal 540 | F1; regla 7 | automático |
+| CA-15 | GIVEN la partida recién creada y ninguna fuente de comida WHEN pasan 30 días THEN no hay hambre; el día 31 hay hambre y la colonia muere hacia el día 41 | Regla 7; caso 7 (necesidades regla 15) | soak |
+| CA-16 | GIVEN la partida recién creada WHEN se lee la pila de leña del campamento THEN hay 1,0 m³ de leña reservable desde el primer paso, y los 7 m³ de `lena_arranque_min_m3` están solo como árboles en pie (no en existencias) | Regla 7 | automático |
+| CA-17 | GIVEN la partida creada WHEN se leen los límites de la pila del campamento THEN son 4,0 m³ de leña y 6,0 m³ de madera; con la pila de leña llena los genéricos del campamento dejan de talar (recolección) | Regla 6 | automático |
+| CA-18 | GIVEN la partida creada WHEN se inspecciona el campamento THEN es una zona urbana implícita con aforo 12 (F3), hogar por defecto de todos los colonos y edificio de trabajadores cuyos genéricos hacen todo el dominio asignado | Regla 5; F3 | automático |
+| CA-19 | GIVEN `aforo_inicial_campamento` = 10 y 12 fundadores WHEN se valida THEN hay un aviso de validación y los 2 sobrantes quedan sin aforo (no sin refugio) | F3; Parámetros | automático |
+| CA-20 | GIVEN la partida creada WHEN se asigna una zona de recolección al campamento antes del día 28 con los 12 recogiendo THEN hay ≥ 828 kg recogidos al día 31 y no hay hambre; asignada el día 30 sí la hay | Regla 7; caso 7 (recolección tabla d) | soak |
+| CA-21 | GIVEN el soak con semilla fija WHEN la partida corre el año 1 THEN el primer día aplica 0,75 días de juego de tasas lentas y edad (4,57 días naturales), y el año 1 suma 363,73 días naturales | Regla 9 | automático |
+| CA-22 | GIVEN una partida nueva WHEN se simula el año 1 con las semillas del soak THEN el agua nunca falta en el cauce junto al campamento durante el primer año | Regla 9 (hidrología) | soak |
+| CA-23 | GIVEN doce fundadores todos sin `puede_gestar` (sorteo forzado) WHEN se crea THEN se crean igual, sin reajustar el sorteo, y la colonia acaba extinguiéndose por vejez | Caso 6 | automático |
+| CA-24 | GIVEN una colonia con un solo colono Vivo WHEN muere THEN ciclo de vida publica Colonia extinta, la partida pasa a Terminada con causa `extincion` y el tiempo a En pausa | Regla 10 | automático |
+| CA-25 | GIVEN una colonia con 5 colonos Vivos WHEN mueren 4 THEN la partida sigue En curso (no hay otra condición de fin, ni por población baja ni por recursos) | Regla 10 | automático |
+| CA-26 | GIVEN el último colono y una gestante pendiente muertos en el mismo paso, o un hijo que iba a nacer en ese paso WHEN se aplican las muertes THEN hay una sola Colonia extinta, el hijo no se crea y el resumen nombra como último colono al de menor identificador de ese paso | Casos 8 y 9 | automático |
+| CA-27 | GIVEN una extinción a 50x WHEN ocurre THEN el tiempo pasa a En pausa en ese paso, sin enfriamiento, y la tecla de espacio no reanuda el avance normal desde la pantalla de final | Caso 11; regla 10 | automático |
+| CA-28 | GIVEN una partida Terminada y en pausa WHEN el jugador elige «seguir observando» THEN el tiempo corre sin colonos, el estado sigue Terminada y el resumen no cambia | Regla 11 | automático |
+| CA-29 | GIVEN una partida Terminada WHEN se muestra el resumen THEN contiene semilla, tamaño, fecha de extinción, días vividos, máxima población, nacidos, fallecidos y último colono con su edad; coinciden con los estados de la simulación y no hay puntuación | Regla 12 | automático (+ captura de la pantalla) |
+| CA-30 | GIVEN una partida Terminada guardada WHEN se carga THEN entra En pausa y Terminada con su resumen | Caso 12; regla 13 | automático (con guardado) |
+| CA-31 | GIVEN una partida en curso WHEN el jugador crea una partida nueva THEN se pide confirmación; al rechazarla no cambia nada | Caso 13 | captura |
+| CA-32 | GIVEN la pantalla de creación WHEN se abre THEN solo ofrece semilla, tamaño (fijo en 4 km) y Crear; no hay opciones de colonos, recursos ni dureza | Regla 1; requisitos de interfaz | captura |
+| CA-33 | GIVEN la partida creada WHEN se captura el campamento al amanecer THEN se ven los 12 fundadores, la pila de leña y la comida con su cantidad real, sin marcadores ni avisos de días restantes | Requisitos visuales | captura |
