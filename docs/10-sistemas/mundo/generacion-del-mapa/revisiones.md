@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Generación del mapa
 
+## Cambio admin (2026-11-29): inicio-y-fin
+Dependencia de `partida/inicio-y-fin` enlazada (borrador). La pantalla de creación y la semilla propuesta tienen dueño en inicio-y-fin; la simulación no admite semilla vacía (la repone `src/Game`). `nopalera_plantas_min` no existe en esta especificación: es de `produccion/recoleccion` (ver informe). Informe: `production/informes/cambios-de-diseno/impacto-2026-11-29-inicio-y-fin.md`.
+
 ## Revisión — 2026-11-23 — Verdict: NEEDS REVISION (revisada en la misma sesión)
 Modo: full · Tamaño: L · Especialistas: world-builder, systems-designer, technical-artist, qa-tester, economy-designer (recursos iniciales); síntesis: creative-director
 Bloqueos: 14 · Recomendaciones: ~40 · Veredicto anterior resuelto: primera

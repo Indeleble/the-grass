@@ -283,7 +283,7 @@ Las demás distancias de las reglas 2 y 3 son límites directos, sin fórmula: s
 
 ## Casos límite
 
-- **Si la semilla llega vacía:** no puede pasar. `partida/inicio-y-fin` propone una semilla aleatoria visible, que el jugador puede cambiar, así que el generador siempre recibe un texto. Se usa tal cual, quitando solo los espacios en blanco del principio y del final (regla 1).
+- **Si la semilla llega vacía:** no puede pasar. `partida/inicio-y-fin` (dueño de la pantalla de creación y de la semilla propuesta) propone una semilla aleatoria visible, que el jugador puede cambiar, así que el generador siempre recibe un texto; la simulación no admite semilla vacía y, si llegara una, la repone `src/Game` antes de llamarla (Cambio admin 2026-11-29). Se usa tal cual, quitando solo los espacios en blanco del principio y del final (regla 1).
 - **Si dos puntos candidatos a inicio están igual de cerca del centro:** gana el de menor distancia exacta en metros al centro; si empatan, el de menor fila y, después, el de menor columna, contadas desde la esquina fija de la rejilla (elección del usuario, 2026-11-25). Así siempre se resuelve igual.
 - **Si una rambla iba a cruzar el rellano de inicio:** se desvía al generarla (regla 4) para pasar a `distancia_rambla_rellano_min_m` o más, porque una crecida repentina lo inundaría. Desviada, sigue cumpliendo F2.
 - **Si el ruido del relieve rompe una garantía:** no puede, porque nunca toca las piezas ni las terrazas con sus escarpes (regla 4; decisión del usuario G5, 2026-11-25). Lo que deja fuera de ellas (bordes bruscos, hondonadas, laderas demasiado empinadas) lo corrige el remate (regla 5). Nunca se reintenta ni se devuelve un error.
@@ -310,7 +310,7 @@ Las demás distancias de las reglas 2 y 3 son límites directos, sin fórmula: s
 | mundo/terraformacion (aprobada) | Débil (parámetros compartidos) | `espesor_capa_m`, `angulo_talud_max_grados` | — |
 | logistica/caminos (borrador) | Débil (parámetros compartidos) | `separacion_nodos_min_m`, `pendiente_max_transitable_grados`, `pendiente_max_grados` | — |
 | produccion/recursos-y-materiales (borrador) | Débil | Unidad de la madera, la leña y el residuo vegetal (m³, volumen real); son tres recursos (`madera`, `lena`, `residuos_vegetales`), y ni la leña ni el residuo vegetal son madera (su regla 10); validación de la lista de especies (su regla 2) | — |
-| partida/inicio-y-fin (sin especificación) | Débil en el MVP | Semilla y tamaño | Las reservas iniciales (combustible, comida y madera) quedan fuera del MVP y se configurarán después (elección del usuario, 2026-11-25). Para validar, la semilla se pasa directamente (por ejemplo, desde SimCli) |
+| partida/inicio-y-fin (`docs/10-sistemas/partida/inicio-y-fin/especificacion.md`, borrador; Cambio admin 2026-11-29: la pantalla de creación y la semilla propuesta tienen dueño en inicio-y-fin; la simulación no admite semilla vacía y la repone `src/Game`) | Débil en el MVP | Semilla y tamaño | Las reservas iniciales (combustible, comida y madera) quedan fuera del MVP y se configurarán después (elección del usuario, 2026-11-25). Para validar, la semilla se pasa directamente (por ejemplo, desde SimCli) |
 
 **Dependen de generación:** agua/hidrologia, mundo/suelo y ecologia/vegetacion (ya especificados, en borrador, y nombran a generación en sus dependencias), mundo/terraformacion, logistica/caminos, produccion/zonas, construccion/obras, produccion/recoleccion, partida/inicio-y-fin, interfaz/camara-y-controles (límites del mapa), mundo/clima (relieve y cota del punto de inicio, para el microclima; `pendiente_natural_max_grados`, para su validación de `pendiente_solana_ref_grados`, V22), produccion/recursos-y-materiales (el tipo tierra o roca de cada sustrato, regla 6) y, en el futuro, progresion/ruinas. Hidrología, terraformación, caminos, cámara y controles, clima y recursos ya tienen especificación y nombran a generación en sus dependencias; los demás tendrán que nombrarla cuando la tengan.
 
@@ -424,7 +424,7 @@ La lista de especies de arranque y dispersas, con sus condiciones, su rango de e
 | mundo/suelo (borrador) | Suelo derivado del sustrato y de la marca de suelo; `tipo` y propiedades hidráulicas del sustrato | Regla 6 |
 | produccion/recoleccion (sin especificación) | Uso de afloramientos y su volumen | Reglas 3 y 4 |
 | produccion/recursos-y-materiales (borrador) | Unidad de la madera, la leña y el residuo vegetal (m³); tres recursos (reglas 3, 10 y 12); validación de la lista de especies (regla 2) | Regla 8 |
-| partida/inicio-y-fin (sin especificación) | Semilla, tamaño y pantalla de creación | Regla 1, Requisitos de interfaz |
+| partida/inicio-y-fin (borrador, enlazada; Cambio admin 2026-11-29) | Semilla, tamaño y pantalla de creación (dueño: inicio-y-fin) | Regla 1, Requisitos de interfaz |
 
 ## Pendiente de arquitectura (→ ADR)
 

@@ -267,7 +267,7 @@ Provisionales: cada sistema los confirma al especificarse.
 **A `construccion/edificios`**
 7. Publica las viviendas con su número de plazas, su sitio y cuándo se demuelen o se anegan.
 
-**A `partida/inicio-y-fin`**
+**A `partida/inicio-y-fin`** (`docs/10-sistemas/partida/inicio-y-fin/especificacion.md`, borrador; Cambio admin 2026-11-29)
 8. Da el campamento de la colonia (un punto) y las existencias iniciales de comida y leña. Comida suficiente para `dias_comida_inicial` días de la colonia entera (decisión del usuario, 2026-11-27). **Leña:** una pila de unos 1 m³ de leña (`lena_inicial_campamento_m3`, provisional, la ajusta el soak) ya almacenada en el campamento, como existencia que se puede reservar y quemar desde el primer día (decisión del usuario, 2026-11-27; los árboles de `lena_arranque_min_m3` de generación son árboles en pie y no cuentan como existencias). Requisito a un sistema sin especificar; incluye que el campamento tenga un almacenamiento donde esté la pila.
 
 **A `logistica/almacenamiento` (aplicado en el documento aprobado, 2026-11-27)**
@@ -435,7 +435,7 @@ La fórmula `ceniza` se define, por quema, como:
 | colonos/trabajo | Fuerte | Franjas de trabajo, disponibilidad, rendimiento | Sin especificación. Contrato provisional |
 | colonos/transporte | Fuerte | Coste de camino, intención de ir, llegada | Sin especificación. Contrato provisional (decisión del usuario, 2026-11-27) |
 | construccion/edificios | Débil en el MVP (sin ellos, todos al raso) | Viviendas y plazas | Sin especificación. Contrato provisional (asignación de plazas: decisión del usuario, 2026-11-27) |
-| partida/inicio-y-fin | Débil | Campamento, existencias iniciales | Sin especificación (campamento y existencias iniciales: decisiones del usuario, 2026-11-27) |
+| partida/inicio-y-fin | Débil | Campamento, existencias iniciales | Enlaza `partida/inicio-y-fin` (borrador; campamento y existencias iniciales: decisiones del usuario, 2026-11-27) |
 | colonos/atributos-y-habilidades | Débil | `jornada_referencia_h` (8 h) | Aprobada: coincide con la jornada vigente |
 
 **Qué depende de él**

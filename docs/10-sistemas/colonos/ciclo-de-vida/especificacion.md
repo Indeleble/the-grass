@@ -184,8 +184,8 @@ Provisionales: cada sistema los confirma al especificarse (o al propagar).
 12. El comando `plantar` lleva una **etiqueta de origen** (el identificador del difunto) que vegetación guarda en la planta, para que este sistema la encuentre al aplicarse; vegetación publica el estado de una planta por identificador, incluido «desaparecida» (reglas 13 y 17).
 13. Vegetación da la viabilidad v (F3) de una especie en una celda y si una celda está libre para plantar, para elegir sitio y especie sin plantar (su pregunta 13b: contrato provisional que este sistema cierra).
 
-**A `partida/inicio-y-fin`** (sin especificar)
-14. Crea los fundadores con `crear_colono_inicial(edad)`: 12 colonos de 16 a 45 años (B), sin parentesco ni parejas ni gestaciones de partida (decisión del usuario, 2026-11-27, pregunta 9). Lee el estado **Colonia extinta** (regla 23) como único fin de partida (D4).
+**A `partida/inicio-y-fin`** (`docs/10-sistemas/partida/inicio-y-fin/especificacion.md`, borrador; Cambio admin 2026-11-29)
+14. Crea los fundadores con `crear_colono_inicial(edad)`: 12 colonos de 16 a 45 años (B), sin parentesco ni parejas ni gestaciones de partida (decisión del usuario, 2026-11-27, pregunta 9). Lee el estado **Colonia extinta** (regla 23) como único fin de partida (D4). **Extinción frente a nacimiento en el mismo paso** (decisión del usuario, 2026-11-29): la extinción es definitiva y el hijo no se crea; si tras aplicar las muertes de la fase 1 no queda ningún colono Vivo, el `nacer` de ese paso se rechaza (caso 4).
 15. Lee la población (colonos Vivos) para lo que necesite (por ejemplo, los créditos o el resumen del final); no hay aquí una condición de victoria.
 
 **A `interfaz/avisos`** (documento aprobado: propuesta)
@@ -337,7 +337,7 @@ Con la Salud efectiva igual a la referencia, sin carencias, el riesgo de la tabl
 | interfaz/avisos | Débil | Un tipo de aviso | Aprobada; hace falta añadirlo al catálogo |
 | colonos/trabajo | Débil en el MVP | `capacidad_laboral` | Borrador (la llama `f_edad_trabajo`, provisional). Contrato provisional |
 | colonos/salud | Débil | `riesgo_extra_anual` | Sin especificación. Contrato provisional |
-| partida/inicio-y-fin | Débil | `crear_colono_inicial`, estado Colonia extinta | Sin especificación. Contrato provisional |
+| partida/inicio-y-fin | Débil | `crear_colono_inicial`, estado Colonia extinta | Enlaza `partida/inicio-y-fin` (borrador); extinción definitiva frente a nacimiento (regla 14) |
 
 **Qué depende de él**
 
@@ -350,7 +350,7 @@ Con la Salud efectiva igual a la referencia, sin carencias, el riesgo de la tabl
 | colonos/animo | Fuerte | Familia, muerte, árbol del difunto | Sin especificación |
 | colonos/ocio | Débil | Etapa (niño), muerte | Borrador: lo lista |
 | colonos/transporte | Débil | Eventos de nacimiento y muerte | Sin especificación |
-| partida/inicio-y-fin | Fuerte | Fundadores, extinción | Sin especificación (el mapa sí lo lista) |
+| partida/inicio-y-fin | Fuerte | Fundadores, extinción | Enlaza `partida/inicio-y-fin` (borrador) |
 | interfaz/avisos | Débil | `colono_fallecido` | Aprobada |
 | interfaz/capas-de-informacion | Fuerte | Panel del colono, lista, resumen | Sin especificación |
 | partida/guardado | Fuerte | Fichas, parejas, gestaciones, pendientes | Sin especificación |

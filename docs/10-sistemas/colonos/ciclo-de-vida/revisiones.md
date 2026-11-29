@@ -11,6 +11,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 ## Aprobación (2026-11-29)
 Aprobada por el usuario tras la segunda revisión (APPROVED). Propagaciones aplicadas por la principal (ver `production/informes/cambios-de-diseno/impacto-2026-11-29-aprobacion-seis.md`).
 
+## Cambio admin (2026-11-29): inicio-y-fin
+Propagación de `partida/inicio-y-fin` (decisiones del usuario, todas las recomendadas): regla 14 y dependencias pasan de «sin especificar» a enlazarla; orden «extinción frente a nacimiento en el mismo paso»: la extinción es definitiva y el hijo no se crea. Informe: `production/informes/cambios-de-diseno/impacto-2026-11-29-inicio-y-fin.md`.
+
 ## Revisión — 2026-11-29 — Verdict: APPROVED
 Modo: lean (sesión en paralelo `rev2-ciclo`, sin usuario delante, sin especialistas) · Veredicto anterior resuelto: sí (NEEDS REVISION, 2026-11-28)
 Bloqueos: 0 · Recomendaciones: 0 · Menores: 1 (arreglado)

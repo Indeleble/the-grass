@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-11-29): inicio-y-fin
+Su dependencia de `partida/inicio-y-fin` pasa de «sin especificación» a enlazarla (borrador). Sin cambio de reglas. Informe: `production/informes/cambios-de-diseno/impacto-2026-11-29-inicio-y-fin.md`.
+
 ## Aprobación (2026-11-27)
 Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), con las recomendaciones de la Revisión 2 elegidas y aplicadas en `especificacion.md` y `pruebas.md`, que pasan a `estado: aprobado`:
 - **N1 (pregunta 17, varios combustibles):** aplazada hasta la especificación del carbón vegetal; en el MVP solo hay leña.

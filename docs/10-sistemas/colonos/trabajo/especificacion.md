@@ -427,7 +427,7 @@ Entradas: `aforo(u)` (zonas, FM1); para cada edificio de proceso *e* de *u*, `of
 | colonos/transporte | Fuerte | En el sitio por paso; ir al sitio | Provisional: el colono llega al sitio en el mismo paso en que se le manda (arnés) |
 | produccion/recoleccion, produccion/procesos-y-subproductos | Fuerte | Categoría, atributos, sitio, demanda y prioridad de cada proceso; recepción de horas efectivas | Procesos de prueba |
 | colonos/animo, produccion/herramientas, construccion/edificios | Débil | Modificadores de eficiencia | Valen 1 |
-| partida/inicio-y-fin (sin especificación) | Fuerte | El campamento como zona urbana implícita y su `aforo_inicial_campamento` | Provisional: 12 (P) |
+| partida/inicio-y-fin (`docs/10-sistemas/partida/inicio-y-fin/especificacion.md`, borrador; Cambio admin 2026-11-29) | Fuerte | El campamento como zona urbana implícita y su `aforo_inicial_campamento` | Enlazada; valor 12 (P) según esa especificación |
 | logistica/transporte (sin especificación) | Fuerte | Puestos de acarreo de los porteadores | Provisional: ninguno (los genéricos de logística quedan en ocio) |
 | interfaz/avisos (aprobada) | Débil | Un aviso de estado, con dos motivos (sin zona de explotación, agotada), informativo, sin pausa, agrupado por día | Propuesta (regla 24) |
 | colonos/ocio (borrador) | Débil | Trabajo publica qué colonos están en ocio, su causa, cuándo deben volver y la jornada de su puesto; ocio decide qué hacen (en el MVP, pasear, con la caseta como punto de vuelta) | Provisional: el colono en ocio no hace nada especial (arnés) |

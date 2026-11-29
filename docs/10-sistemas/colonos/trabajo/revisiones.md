@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Cambio admin (2026-11-29): inicio-y-fin
+Su dependencia de `partida/inicio-y-fin` pasa de «sin especificación» a enlazarla (borrador). Sin cambio de reglas. Informe: `production/informes/cambios-de-diseno/impacto-2026-11-29-inicio-y-fin.md`.
+
 ## Aprobación (2026-11-29)
 Aprobada por el usuario tras la segunda revisión (APPROVED). La propuesta menor a `colonos/necesidades` (regla 5b, pregunta 19, tabla de franjas) ya está aplicada.
 
