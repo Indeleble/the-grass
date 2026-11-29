@@ -1,0 +1,189 @@
+---
+titulo: Inicio y fin de la partida
+sistema: partida/inicio-y-fin
+estado: borrador
+fecha: 2026-11-29
+relacionados: [docs/00-vision/descripcion-del-juego.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md]
+---
+
+# Inicio y fin de la partida
+
+## Resumen
+Define cómo nace una partida y cómo termina. Al crear la partida el jugador elige solo la semilla y el tamaño del mapa (4 km de referencia en el MVP); el sistema encadena la generación del valle, el asentamiento del agua, la creación del campamento con sus 12 fundadores y sus existencias (comida para 30 días, 1 m³ de leña en la pila), y entrega la partida en pausa, en el año 1, primavera, día 1. El único final es la extinción de la colonia (D4): cuando `colonos/ciclo-de-vida` publica «Colonia extinta», la partida termina, se detiene el tiempo y se muestra un resumen. No hay victoria ni otra derrota.
+
+> **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP` · Depende de: `mundo/generacion-del-mapa, colonos/ciclo-de-vida, colonos/necesidades, colonos/trabajo, produccion/recoleccion, logistica/almacenamiento, partida/tiempo, agua/hidrologia` · Pilares: `Condiciones, no órdenes; Una comunidad de generaciones; el estado del mundo se ve en el mundo`
+
+## Origen en la descripción
+- §5 «Inicio configurable (D11, D19)»: el jugador elige semilla y tamaño del mapa (4 a 8 km); colonos, recursos y dureza son fijos por ahora.
+- §5 «Inicio garantizado (D39)» y «Estado inicial»: punto de inicio llano junto al cauce; casi un erial.
+- §6 «Inicio»: 12 colonos de 16 a 45 años, atributos aleatorios, no configurable (D19).
+- §3 «Fracaso (D4)» y §1 «Sin objetivo impuesto»: la partida termina solo si la colonia se extingue.
+- §5 «Tiempo (D18)»: un día de 4 minutos, estación de 15 días, año de 60.
+
+## Visión general
+Este sistema es la puerta de entrada y de salida. No simula nada propio: **orquesta** la creación (llama a generación, hidrología, ciclo de vida, necesidades, almacenamiento y tiempo, en ese orden) y **lee** un solo estado al final (Colonia extinta). Lo que fija él mismo es corto: la semilla y el tamaño que pide al jugador, el número y las edades de los fundadores, el campamento y su aforo, y qué pasa al extinguirse la colonia.
+
+El arranque es deliberadamente exigente pero justo: la comida alcanza hasta el día 30, la leña de la pila cubre los primeros días de frío y la nopalera de arranque cubre el puente hasta la primera cosecha, siempre que el jugador asigne la recolección a tiempo (antes del día ~26–28). Nada de esto es un tutorial ni un aviso: el mundo y las pilas lo cuentan.
+
+## Fantasía del jugador
+Un grupo de refugiados llega al valle al amanecer del primer día de primavera. Doce personas distintas, con sus edades y sus manos, duermen al raso junto a una pila de leña y unos sacos de comida, y el valle es casi un erial. El jugador decide dónde empezar a transformarlo. Si fracasa, no hay pantalla de «has perdido» con puntos: la última persona muere, se planta su árbol y el valle queda ahí, mostrando lo que se hizo.
+
+## Diseño detallado
+### Reglas
+1. **Entradas de la creación** (D11, D19). El jugador elige solo dos cosas: la **semilla** (texto) y el **tamaño del mapa** (`tamano_mapa_m`; en el MVP solo 4 km, tamaños de 4 a 8 km fuera del MVP, generación regla 10). Colonos, recursos y dureza son fijos y no se ofrecen.
+2. **Semilla propuesta.** La pantalla propone una semilla aleatoria **visible** que el jugador puede cambiar o repetir (generación, caso «semilla vacía»). El azar de esa propuesta se toma en `src/Game` (presentación) y nunca en `src/Simulation`: la simulación recibe siempre un texto y no usa `DateTime` ni `Random` global. Una semilla vacía o solo de espacios no llega a la simulación: la pantalla no deja crear con ella y repone una propuesta. La normalización (NFC, recorte de espacios) es de generación (regla 1); este sistema pasa el texto tal cual lo escribió el jugador.
+3. **Tamaño.** Si el tamaño recibido no es válido para el MVP (≠ 4 km), se rechaza al crear (generación, caso del tamaño): la pantalla del MVP muestra el tamaño fijo y no lo deja editar.
+4. **Secuencia de creación** (orden fijo, determinista):
+   1. Validar los datos activos (al arrancar; CLAUDE.md). Con datos inválidos no se crea la partida.
+   2. Generación del valle: terreno, agua estática, punto de inicio con su rellano, plantas de arranque (con la leña de arranque `lena_arranque_min_m3` y la nopalera de arranque) (generación reglas 7 y 8).
+   3. **Asentamiento del agua** (hidrología regla 16): el tiempo está en Detenido; fecha y hora fijas en el año 1, primavera, día 1, `hora_inicio_h`.
+   4. Crear el **campamento** en el punto de inicio (regla 5) con su almacenamiento y sus existencias (regla 7).
+   5. Crear a los **fundadores** (regla 8), con `crear_colono_inicial(edad)` de ciclo de vida.
+   6. Pasar el tiempo a **En pausa** (tiempo, estados). La velocidad elegida es 1x.
+   Los pasos 4 y 5 usan claves de azar derivadas de la semilla; la creación entera no consulta ningún reloj ni azar externo.
+5. **El campamento** (decisión del usuario, 2026-11-27: un campamento, un punto del valle). Es un único punto situado en el punto de inicio (en el rellano de generación). Hace tres papeles, cada uno definido por otra especificación:
+   - **Hogar por defecto** de los colonos sin plaza (necesidades regla 8 del hogar): duermen al raso con `factor_descanso_al_raso`.
+   - **Zona urbana implícita** con aforo `aforo_inicial_campamento` (= los colonos iniciales; trabajo F del aforo, que lo descuenta al crecer las zonas con dominio). Actúa como un **edificio de trabajadores**: sus **genéricos hacen de todo** el dominio que se le asigne (tala, recolección…), con comedor del mediodía (recolección Q10) y almacenamiento propio.
+   - **Almacenamiento inicial** (regla 6).
+6. **Pila del campamento** (almacenamiento `pila_de_material`; recolección R21 y R24). El campamento es la única zona urbana con pila desde el día 1 y es el destino de lo que recogen sus genéricos (recolección regla 8). Sus **límites por defecto** son `limite_lena_campamento_m3` = 4,0 m³ de leña y `limite_madera_campamento_m3` = 6,0 m³ de madera (valores provisionales hasta el soak; son de recolección, aquí solo se aplican). La comida se guarda en `pila_exterior`, que la admite (almacenamiento; necesidades regla 9). `[PREGUNTA: aplicada la recomendada (a) una pila de material para leña y madera y una exterior para la comida; alternativa (b) una sola pila mixta, si almacenamiento lo admite]`.
+7. **Existencias iniciales** (decisión del usuario, 2026-11-27). En el campamento, desde el primer paso y reservables (necesidades requisito 10):
+   - **Comida** para `dias_comida_inicial` días de la colonia entera (F1): 540 kg con 12 colonos. Dura hasta el final del día 30; el primer día de hambre es el 31 y, sin ninguna fuente, la colonia muere hacia el día 41.
+   - **Leña**: `lena_inicial_campamento_m3` = 1 m³ en la pila (necesidades D3). Los árboles de `lena_arranque_min_m3` = 7 m³ que pone generación son **árboles en pie** (hay que talarlos) y **no** cuentan como existencias.
+   - Ninguna otra: ni madera, ni herramientas, ni semillas (D19: «los recursos son fijos»; las reservas configurables, fuera del MVP, generación).
+8. **Fundadores** (ciclo de vida regla 24; D19). Se crean `num_colonos_iniciales` = 12 colonos, uno por llamada a `crear_colono_inicial(edad)`, con la edad de F2 (16 a 45 años). Sin padres, sin parentesco entre sí, sin parejas ni gestaciones de partida (decisión del usuario, 2026-11-27, pregunta 9 de ciclo de vida). Los atributos innatos y el nombre los pone ciclo de vida y atributos, no este sistema; la marca `puede_gestar` la sortea ciclo de vida con `prob_gestante`. Se crean en un orden fijo (índice 1 a 12), que fija sus identificadores.
+9. **Primer día y primer año.** Los fundadores empiezan en el año 1, primavera, día 1, a `hora_inicio_h` (06:00 por defecto). El primer día es parcial (tiempo regla 3): sus tasas lentas y la edad avanzan solo desde esa hora; la muerte, la pareja y la concepción de ese día usan solo esa parte (ciclo de vida caso 15). **El primer año nunca es seco** (hidrología reglas 3 y 16: empieza en primavera con `nivel_acuifero_inicial_frac`; el pico de crecida nunca cae en el día 1): este sistema no lo calcula, solo depende de que el asentamiento se haga antes del arranque.
+10. **El único final: la extinción** (D4). Cuando ciclo de vida publica **Colonia extinta** (ningún colono Vivo tras aplicar una muerte, regla 23), este sistema:
+    1. marca la partida como **Terminada** y la causa como `extincion`;
+    2. pide a tiempo pasar a En pausa y no permite reanudar el avance normal desde la pantalla de final (regla 11);
+    3. recoge el **resumen del final** (regla 12) y lo muestra.
+    No existe otra condición de fin: no hay victoria, ni derrota por recursos, ni por tiempo, ni por población baja mientras quede un colono Vivo.
+11. **Qué pasa después de la extinción** `[PREGUNTA: aplicada la recomendada (a); alternativas (b) el mundo se detiene y solo se ofrece menú; (c) el mundo sigue corriendo sin pausa para observarlo]`. (a, recomendada) La partida queda en pausa, con una pantalla de final y tres opciones: **seguir observando** (el jugador reanuda el tiempo y mira cómo evoluciona el valle sin colonos; la partida sigue Terminada y ya no puede cambiar su resultado), **nueva partida** y **salir al menú**. Encaja con el pilar «el estado del mundo se ve en el mundo» y con la regla 19 de ciclo de vida (el mundo sigue).
+12. **Resumen del final** (contenido, `[PREGUNTA: aplicada la recomendada (a); alternativas (b) solo fecha y días vividos; (c) además lista de colonos con su vida]`). (a, recomendada) Muestra: semilla y tamaño, fecha de la extinción (año, estación, día), días de juego vividos, máxima población alcanzada, total de colonos nacidos y fallecidos y el nombre y la edad del último colono. Todo es lectura de estados que ya existen; no introduce estadísticas nuevas ni puntuación (D4: sin objetivo ni medida impuesta).
+13. **Mods y guardado.** La creación usa los datos y mods activos (generación regla 1); el guardado registra la semilla, el tamaño, los mods y sus versiones (CLAUDE.md). El estado Terminada y su resumen son parte del estado guardado → `partida/guardado` (no especificado).
+
+### Estados y transiciones
+Estado de la partida (lo posee este sistema; el del tiempo es de `partida/tiempo`):
+
+| Estado | Qué significa | Entra por | Sale por |
+|---|---|---|---|
+| Sin partida | Menú; nada creado | Arranque; «Salir al menú» | Crear partida |
+| Creando | Secuencia de la regla 4 (tiempo Detenido) | Crear partida con entradas válidas | Fin del asentamiento y de la creación → En curso; error → Sin partida |
+| En curso | Partida jugable | Fin de la creación; cargar una partida no terminada | Colonia extinta → Terminada; salir al menú |
+| Terminada | Colonia extinta; resumen visible | Colonia extinta (regla 10) | Nueva partida; salir al menú; (observando) sigue Terminada |
+
+Cargar una partida Terminada entra directamente en Terminada, en pausa, con su resumen (guardado, → pendiente).
+
+### Interacción con otros sistemas
+- **generacion-del-mapa:** recibe semilla y tamaño; entrega el punto de inicio, el rellano y las plantas de arranque (con la nopalera y la leña de arranque). Este sistema no genera nada.
+- **hidrologia:** hace el asentamiento (tiempo Detenido); el primer año empieza en primavera y nunca es seco.
+- **ciclo-de-vida:** ofrece `crear_colono_inicial(edad)` y el estado Colonia extinta; este sistema decide número y edades y reacciona a la extinción.
+- **necesidades:** pide el campamento (hogar por defecto) y las existencias iniciales de comida y leña.
+- **trabajo, recoleccion, almacenamiento:** el campamento como zona urbana implícita y edificio de trabajadores; su pila y sus límites.
+- **tiempo:** pasa a En pausa tras crear la partida; se detiene al terminar.
+- **interfaz (por especificar):** pantalla de creación y pantalla de final.
+
+## Fórmulas
+### F1. Comida inicial
+`comida_inicial_kg = dias_comida_inicial × num_colonos_iniciales × consumo_comida_kg_dia`
+
+| Variable | Significado | Unidad | Rango | Fuente |
+|---|---|---|---|---|
+| `dias_comida_inicial` | Días de la colonia entera cubiertos | días | 1–60 | necesidades (30) |
+| `num_colonos_iniciales` | Fundadores | colonos | 1–50 | este sistema (12) |
+| `consumo_comida_kg_dia` | Consumo por colono y día | kg | > 0 | necesidades F6 (1,5) |
+
+Ejemplo: 30 × 12 × 1,5 = **540 kg**. Último día con comida: el día `dias_comida_inicial` (30); primer día de hambre: `dias_comida_inicial` + 1 (31). Con 1 colono: 45 kg; con 50: 2.250 kg. Si necesidades cambia su consumo, la comida inicial se recalcula sola (no hay 540 en el código).
+
+### F2. Edad de un fundador
+`edad_i = edad_min_fundador + floor(u_i × (edad_max_fundador − edad_min_fundador + 1))`, con `u_i` ∈ [0, 1) sorteado con la clave (semilla, «fundador», i) para i = 1…`num_colonos_iniciales`.
+
+| Variable | Significado | Unidad | Rango | Fuente |
+|---|---|---|---|---|
+| `edad_min_fundador` | Edad mínima | años | 16–45 | este sistema (16) |
+| `edad_max_fundador` | Edad máxima | años | ≥ mínima | este sistema (45) |
+| `u_i` | Sorteo uniforme de la clave | — | [0, 1) | azar con semilla |
+
+Ejemplo: `u = 0` → 16; `u = 0,999…` → 45; `u = 0,5` → 16 + floor(0,5 × 30) = 31. Salida entera de 16 a 45 (30 edades posibles). `[PREGUNTA: aplicada la recomendada (a) uniforme por sorteo; alternativas (b) reparto fijo y escalonado de edades (sin azar), (c) sorteo que garantice al menos 2 colonos menores de 30]`.
+
+### F3. Aforo inicial del campamento
+`aforo_inicial_campamento = num_colonos_iniciales` (trabajo F del aforo; el campamento acoge a los 12 al empezar).
+
+Ejemplo: 12 → 12 plazas; con 12 fundadores, ninguno queda sin puesto genérico al empezar. Si el dato cambia a menos de `num_colonos_iniciales`, sobran colonos sin aforo (inactivos por falta de plaza de trabajo, no de refugio): la validación avisa (Parámetros).
+
+## Casos límite
+1. **Semilla vacía o solo espacios:** la pantalla no crea y repone una propuesta (regla 2). Si aun así llega a la simulación, se rechaza con error; no se sustituye por ninguna semilla oculta.
+2. **Tamaño distinto de 4 km en el MVP:** se rechaza (generación). La pantalla no lo ofrece editable.
+3. **Datos inválidos (por ejemplo, `edad_max_fundador` < `edad_min_fundador`, `dias_comida_inicial` ≤ 0, `num_colonos_iniciales` = 0):** la validación al arrancar lo rechaza; no se crea la partida (regla 4.1).
+4. **Fallo de generación o de asentamiento:** estado Creando → Sin partida con el error visible; no se deja una partida a medias.
+5. **Misma semilla, tamaño y datos:** mismo valle, mismos fundadores (edades, nombres, atributos) y mismas existencias (determinismo, regla 4).
+6. **Los doce fundadores sin `puede_gestar`** (probabilidad (1 − `prob_gestante`)¹² ≈ 1/4096 con 0,5), o sin ninguna pareja viable: la colonia no puede crecer y se extinguirá por vejez. Es legítimo, no se fuerza ningún reajuste del sorteo `[PREGUNTA: aplicada la recomendada (a) no forzar; alternativa (b) garantizar al menos 2 gestantes entre los fundadores]`.
+7. **Comida o leña sin cubrir el calendario:** si el jugador no asigna la recolección antes del día ~26–28, hay hambre el día 31 y la colonia muere hacia el 41 (necesidades regla 15; recolección tabla d). No hay red de seguridad: es la dureza fija del arranque (D19). Este sistema no emite avisos sobre ello (el mundo sorprende, sin predicciones).
+8. **El último colono muere en el mismo paso en que nace un hijo o hay una gestación en curso:** ciclo de vida aplica las muertes antes que los nacimientos (C17) y publica Colonia extinta al quedar 0 Vivos; el nacimiento pendiente no se crea, y una gestación cuya gestante muere se pierde con ella. La partida termina `[PREGUNTA: aplicada la recomendada (a) la extinción es definitiva y el hijo de ese paso no se crea (propuesta de aclaración a ciclo de vida); alternativa (b) se evalúa tras los nacimientos y el recién nacido evita la extinción]`.
+9. **Todos los colonos mueren en el mismo paso:** una sola extinción (se publica una vez); el resumen nombra como «último colono» al de menor identificador entre los fallecidos en ese paso (orden determinista).
+10. **Extinción durante el asentamiento o con el tiempo En pausa:** imposible durante el asentamiento (no hay pasos); en pausa no hay pasos, así que no se produce.
+11. **Extinción a 50x:** el paso en que ocurre se publica como cualquier otro; el cambio a En pausa es el de «pausa por aviso crítico» (tiempo regla 9) sin enfriamiento: la partida Terminada no se reanuda salvo con la opción «seguir observando» (regla 11).
+12. **Cargar una partida Terminada:** entra En pausa y Terminada (regla 13).
+13. **Crear una partida nueva con otra en curso:** pide confirmación y descarta la actual (el guardado es de `partida/guardado`).
+
+## Dependencias
+| Sistema | Tipo | Qué usa este sistema | Qué le da | Estado |
+|---|---|---|---|---|
+| mundo/generacion-del-mapa | Fuerte | Valle, punto de inicio, rellano, plantas de arranque (nopalera y leña de arranque) | Semilla y tamaño | Aprobada |
+| colonos/ciclo-de-vida | Fuerte | `crear_colono_inicial(edad)`; estado Colonia extinta; población | Número y edades de fundadores | Aprobada |
+| colonos/necesidades | Fuerte | Hogar por defecto, `dias_comida_inicial`, consumo, `lena_inicial_campamento_m3` | Campamento y existencias iniciales | Aprobada |
+| colonos/trabajo | Fuerte | Campamento como zona urbana con aforo y genéricos | `aforo_inicial_campamento` | Aprobada |
+| produccion/recoleccion | Fuerte | Pila del campamento y sus límites; calendario del día ~26–28 | El campamento como destino | Aprobada |
+| logistica/almacenamiento | Fuerte | `pila_de_material`, `pila_exterior` | Qué se guarda y cuánto al empezar | Aprobada |
+| partida/tiempo | Fuerte | Estados Detenido / En pausa; `hora_inicio_h`; primer día parcial | Orden de pausar al terminar la creación y al extinguirse | Aprobada |
+| agua/hidrologia | Débil | Asentamiento previo; primer año nunca seco | — | Aprobada |
+| partida/guardado | Débil | — | Estado Terminada y su resumen; semilla y tamaño | Sin especificación |
+| interfaz | Débil | — | Pantallas de creación y de final | Sin especificación |
+
+## Parámetros (van a data/)
+Los parámetros de otras especificaciones se **usan** aquí y no se redefinen (un solo dueño). Los propios son los de la tabla primera.
+
+| Parámetro | Valor inicial | Rango | Si es alto | Si es bajo | Se usa en |
+|---|---|---|---|---|---|
+| `num_colonos_iniciales` | 12 | 1–50 | Arranque más fácil, comida inicial mayor | Arranque muy frágil | Reglas 7 y 8; F1, F3 |
+| `edad_min_fundador` (años) | 16 | 16–45 | Menos vida laboral | Menores casi adultos | F2 |
+| `edad_max_fundador` (años) | 45 | ≥ `edad_min_fundador` | Fundadores cerca de la vejez | Pocos adultos mayores | F2 |
+| `aforo_inicial_campamento` | 12 (= `num_colonos_iniciales`) | ≥ 1 | Más genéricos con puesto | Colonos sin aforo | Regla 5; F3 |
+
+Validación: `edad_max_fundador` ≥ `edad_min_fundador`; `aforo_inicial_campamento` ≥ `num_colonos_iniciales` (aviso si es menor); `num_colonos_iniciales` ≥ 1.
+
+De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena_arranque_min_m3` (7) y `nopalera_plantas_min` (160 nopales; recolección propone, generación la pone); `dias_comida_inicial` (30), `consumo_comida_kg_dia` (1,5) y `lena_inicial_campamento_m3` (1; necesidades); `limite_lena_campamento_m3` (4,0) y `limite_madera_campamento_m3` (6,0; recolección R24); `hora_inicio_h` (06:00; tiempo); `prob_gestante` (ciclo de vida); `nivel_acuifero_inicial_frac` (0,3; hidrología). Todos provisionales hasta calibrar con el soak.
+
+## Requisitos visuales y sonoros
+- El valle se muestra al amanecer y se ve a los fundadores echar a andar (tiempo, caso 14; ciclo de luz).
+- El campamento tiene que leerse en el mundo: la pila de leña y los sacos de comida son objetos visibles con su cantidad real (principio transversal: el estado del mundo se ve en el mundo). Sin marcadores ni avisos de «te quedan N días».
+- La extinción se ve en el valle: el último árbol funerario plantado (ciclo de vida regla 19) y la cámara que se queda en pausa sobre el campamento o el árbol. Sonido: un cierre ambiental sin fanfarria ni música de derrota `[PREGUNTA: aplicada la recomendada, silencio ambiental; alternativa: una pieza breve]`.
+
+## Requisitos de interfaz
+📌 El ux-designer debe especificarlos en `docs/10-sistemas/interfaz/` (la pantalla de creación y la de final son de este sistema):
+- **Pantalla de creación:** campo de semilla (con la propuesta aleatoria visible, botón para repetirla y copiar la semilla), tamaño del mapa (fijo en 4 km en el MVP) y «Crear». Nada más (D19).
+- **Pantalla de final:** resumen de la regla 12 y las tres opciones de la regla 11. Sin puntuación.
+- **Confirmación** al crear una partida nueva con otra en curso (caso 13).
+
+## Referencias cruzadas
+- generación: regla 1 (semilla), regla 8 (plantas de arranque), regla 10 (tamaños), V16 y V21.
+- ciclo de vida: reglas 14, 15, 19, 23 y 24 y caso 15.
+- necesidades: reglas 8, 9 y 15 de los requisitos y regla 2 de las preguntas resueltas.
+- trabajo: aforo del campamento (F del aforo); recolección: R21, R24, regla 8 y tabla (d) del día 28.
+- tiempo: reglas 3, 9 y 14, caso 13 (Detenido); hidrología: reglas 3 y 16.
+- Descripción del juego: §3, §5 y §6; D4, D11, D19.
+
+## Pendiente de arquitectura (→ ADR)
+- Dónde vive el estado de la partida (Sin partida / Creando / En curso / Terminada) y cómo se publica a `Game` sin referenciar Godot.
+- La secuencia de creación como una operación determinista en `Simulation`; el azar de la semilla propuesta, solo en `Game`.
+- Formato del guardado de la partida Terminada y su resumen (con `partida/guardado`).
+- Clave de azar de los fundadores y su compatibilidad entre versiones (mismo valle con la misma semilla).
+
+## Preguntas abiertas
+Todas con la recomendada aplicada en el texto (sesión sin usuario):
+1. **Edades de los fundadores** (F2): (a, aplicada) sorteo uniforme de 16 a 45; (b) reparto fijo escalonado; (c) sorteo con al menos 2 menores de 30.
+2. **Fundadores sin gestantes** (caso 6): (a, aplicada) no forzar; (b) garantizar al menos 2 gestantes.
+3. **Después de la extinción** (regla 11): (a, aplicada) pausa + pantalla de final con seguir observando, nueva partida o menú; (b) solo menú; (c) el mundo sigue sin pausa.
+4. **Contenido del resumen** (regla 12): (a, aplicada) semilla, tamaño, fecha, días, máxima población, nacidos y fallecidos, último colono; (b) solo fecha y días; (c) además la lista de colonos con su vida.
+5. **Extinción y nacimiento en el mismo paso** (caso 8): (a, aplicada) definitiva, el hijo no se crea (aclaración propuesta a ciclo de vida); (b) se evalúa tras los nacimientos.
+6. **Sonido del final** (requisitos sonoros): (a, aplicada) silencio ambiental; (b) una pieza breve.
+7. **Pila del campamento y comida:** se asume una pila de leña/madera (`pila_de_material`) y comida en `pila_exterior`, ambas en el campamento; el reparto exacto en pilas es de almacenamiento (sin marca nueva, a confirmar con almacenamiento).
