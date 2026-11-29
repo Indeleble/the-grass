@@ -1,7 +1,7 @@
 ---
 titulo: Minería
 sistema: produccion/mineria
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/mapa-de-sistemas.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/produccion/zonas/propuesta-modelo-de-trabajo.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/mundo/suelo/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/obras/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md, docs/10-sistemas/colonos/trabajo/especificacion.md, ./pruebas.md]
 ---

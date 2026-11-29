@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Edificios
 
+## Aprobación (2026-11-29)
+Aprobada por el usuario tras la segunda revisión (APPROVED).
+
 ## Revisión — 2026-11-29 — Verdict: APPROVED
 Modo: lean, sin especialistas (sesión en paralelo `rev2-edificios`, sin usuario delante) · Tamaño: L · Veredicto anterior: NEEDS REVISION (resuelto)
 Bloqueos: 0 · Recomendaciones: 0 · Menores: 3 arreglados, 2 abiertos

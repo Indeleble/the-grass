@@ -1,8 +1,8 @@
 ---
 titulo: Pruebas — Minería
 sistema: produccion/mineria
-estado: borrador
-fecha: 2026-11-27
+estado: aprobado
+fecha: 2026-11-29
 relacionados: [./especificacion.md, docs/10-sistemas/produccion/recoleccion/pruebas.md, docs/10-sistemas/produccion/zonas/pruebas.md, docs/10-sistemas/mundo/terraformacion/pruebas.md, docs/10-sistemas/logistica/almacenamiento/pruebas.md]
 ---
 

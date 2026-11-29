@@ -1,8 +1,8 @@
 ---
 titulo: Pruebas — Ciclo de vida
 sistema: colonos/ciclo-de-vida
-estado: borrador
-fecha: 2026-11-28
+estado: aprobado
+fecha: 2026-11-29
 relacionados: [./especificacion.md]
 ---
 

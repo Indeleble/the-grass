@@ -1,7 +1,7 @@
 ---
 titulo: Trabajo
 sistema: colonos/trabajo
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados:
   - docs/10-sistemas/colonos/ocio/especificacion.md

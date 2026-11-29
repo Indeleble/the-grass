@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ciclo de vida
 
+## Aprobación (2026-11-29)
+Aprobada por el usuario tras la segunda revisión (APPROVED). Propagaciones aplicadas por la principal (ver `production/informes/cambios-de-diseno/impacto-2026-11-29-aprobacion-seis.md`).
+
 ## Revisión — 2026-11-29 — Verdict: APPROVED
 Modo: lean (sesión en paralelo `rev2-ciclo`, sin usuario delante, sin especialistas) · Veredicto anterior resuelto: sí (NEEDS REVISION, 2026-11-28)
 Bloqueos: 0 · Recomendaciones: 0 · Menores: 1 (arreglado)

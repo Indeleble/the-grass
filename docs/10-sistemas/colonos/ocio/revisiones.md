@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ocio
 
+## Aprobación (2026-11-29)
+Aprobada por el usuario tras la segunda revisión (APPROVED).
+
 ## Revisión — 2026-11-29 — Verdict: APPROVED
 Modo: lean (segunda revisión, sin especialistas, sesión paralela `rev2-ocio`) · Tamaño: M
 Bloqueos: 0 · Recomendaciones: 0 · Veredicto anterior resuelto: sí (NEEDS REVISION → los 4 bloqueos estaban arreglados y las preguntas 14 y 15 decididas)

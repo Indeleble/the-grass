@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recolección
 
+## Aprobación (2026-11-29)
+Aprobada por el usuario tras la segunda revisión (APPROVED). Pendiente en otros documentos: los límites de la pila del campamento en `partida/inicio-y-fin` (sin especificación; anotados en el mapa de sistemas).
+
 ## Revisión 2 — 2026-11-29 — Verdict: APPROVED
 Modo: lean (sesión en paralelo `rev2-recoleccion`, sin especialistas ni usuario) · Veredicto anterior resuelto: sí (NEEDS REVISION de 2026-11-28)
 Bloqueos: 0 · Menores: 2 (corregidos)

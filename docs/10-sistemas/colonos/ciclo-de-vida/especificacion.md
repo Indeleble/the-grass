@@ -1,8 +1,8 @@
 ---
 titulo: Ciclo de vida
 sistema: colonos/ciclo-de-vida
-estado: borrador
-fecha: 2026-11-28
+estado: aprobado
+fecha: 2026-11-29
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md

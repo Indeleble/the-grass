@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Ocio
 sistema: colonos/ocio
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados: [./especificacion.md]
 ---

@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Recolección
 sistema: produccion/recoleccion
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados: [./especificacion.md, docs/10-sistemas/produccion/zonas/pruebas.md, docs/10-sistemas/colonos/necesidades/especificacion.md]
 ---

@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Minería
 
+## Aprobación (2026-11-29)
+Aprobada por el usuario tras la segunda revisión (APPROVED).
+
 ## Revisión — 2026-11-29 — Verdict: APPROVED
 Modo: lean (sesión en paralelo `rev2-mineria`, sin especialistas ni usuario delante) · Tamaño: L · Veredicto anterior resuelto: sí (NEEDS REVISION del 2026-11-28)
 Bloqueos: 0 · Menores: 2 de redacción arreglados + los pendientes de la primera revisión

@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Aprobación (2026-11-29)
+Aprobada por el usuario tras la segunda revisión (APPROVED). La propuesta menor a `colonos/necesidades` (regla 5b, pregunta 19, tabla de franjas) ya está aplicada.
+
 ## Revisión — 2026-11-29 — Verdict: APPROVED
 Modo: lean (sesión en paralelo `rev2-trabajo`, sin usuario delante, sin especialistas; segunda revisión) · Tamaño: L · Bloqueos: 0 · Recomendaciones: 0 abiertas · Veredicto anterior resuelto: sí (NEEDS REVISION del 2026-11-28)
 
