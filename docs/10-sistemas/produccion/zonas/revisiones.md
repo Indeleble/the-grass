@@ -11,6 +11,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 ## Aprobación (2026-11-27)
 Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la segunda revisión ligera (APPROVED). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sin `[PREGUNTA]` abiertas. Sesión auxiliar de la principal, en modo admin.
 
+## Cambio aprobado por el usuario (2026-11-29): enlace a edificios
+Interacción: la fila de `construccion/edificios` deja de decir «sin especificación» y lee «funcional». El dominio `mineria` y el tipo `extraccion` ya estaban (reglas 14 y 16).
+
 ## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
 El usuario aprobó `propuesta-modelo-de-trabajo.md` (sección «Decisiones del usuario»). Aplicado a `especificacion.md` y `pruebas.md` por la sesión auxiliar de la principal (modo admin); ambas siguen `estado: aprobado`. Cambios:
 - **Resumen, Origen, Visión general, Fantasía:** tres clases de zona (urbana, de explotación, Bosque de difuntos); asignación automática y manual opcional.

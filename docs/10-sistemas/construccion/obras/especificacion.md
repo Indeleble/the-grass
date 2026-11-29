@@ -179,7 +179,8 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 | interfaz/herramientas-de-trazado | Comandos de confirmar, cancelar y prioridad | Si un plano ha empezado; progreso para la ficha | Herramientas: el dibujo. Obras: «Empezado» |
 | interfaz/avisos | — | Ningún aviso propio en el MVP (decisión del usuario, 2026-11-27); el estado de sus tramos alimenta los avisos de los dueños | Avisos |
 | interfaz/ciclo-de-luz | Contrato de noche y aspecto de las marcas (regla 10) | Sus marcas de obra, que lo cumplen | Ciclo de luz |
-| construccion/edificios, agua/obras-hidraulicas (sin especificación) | Tramos de edificio, de canal, de pozo, de dique | El mismo contrato | Edificios y obras hidráulicas: qué se construye. Obras: ejecución |
+| [construccion/edificios](../edificios/especificacion.md) (aprobada) | Tramos de edificio (`cimientos_edificio`, `muros_edificio`, `tejado_edificio`, `demolicion_edificio`) | El mismo contrato | Edificios: qué se construye. Obras: ejecución |
+| agua/obras-hidraulicas (sin especificación) | Tramos de canal, de pozo, de dique | El mismo contrato | Obras hidráulicas: qué se construye. Obras: ejecución |
 
 ## Fórmulas
 
@@ -287,6 +288,9 @@ Casi todo el balance de una obra es de su dueño (horas y material de terraforma
 | `pasarela` | Construcción | Destreza | Fuerza | madera |
 | `demolicion` (muro, pasarela) | Construcción | Fuerza | Destreza | no |
 | `preparar_almacenamiento`, `preparar_acopio` | Construcción | Fuerza | Resistencia | no |
+| `cimientos_edificio` | Construcción | Fuerza | Resistencia | sí |
+| `muros_edificio`, `tejado_edificio` | Construcción | Destreza | Fuerza | sí |
+| `demolicion_edificio` | Construcción | Fuerza | Destreza | no |
 | `traslado`, `vaciado` | — (transporte) | — | — | los pide transporte |
 
 Parámetros que obras **lee** y no define: `tamano_tramo_m`, `horas_*`, `profundidad_visible_min_m`, `histeresis_bajo_agua_m` y `dias_atasco_aviso` (terraformación e hidrología), `horas_preparar_almacenamiento_por_m2` (almacenamiento) y `fraccion_trabajo_desmantelar_pasarela` (caminos).

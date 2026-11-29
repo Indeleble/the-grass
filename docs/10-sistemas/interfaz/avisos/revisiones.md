@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio aprobado por el usuario (2026-11-29): tercer motivo de `edificio_sin_explotacion`
+Regla 6: «zona de explotación sin trabajadores» (R27; propuesta de recolección, aprobada el 2026-11-29). Estado, no predicción.
+
 ## Cambios sin revisión — 2026-11-26 (respuestas del usuario)
 Sesión avisos-d1. Aplica las respuestas del usuario del 2026-11-26 a las 10 preguntas abiertas de la redacción (decisiones cerradas). No hay revisión de diseño todavía y no cambia el estado del documento.
 - Pregunta 1 (opción b): solo es crítico, y solo pausa, el `camino_cortado` de un vado o una pasarela que deja colonos aislados. Reglas 6 y 21, Casos límite. Pruebas: CA-07 sin diferir.

@@ -11,6 +11,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 ## Aprobación (2026-11-27)
 Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la revisión APPROVED (con recomendaciones). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sesión auxiliar de la principal, en modo admin.
 
+## Cambio aprobado por el usuario (2026-11-29): tramos de edificio
+Tabla de tipos de tramo: `cimientos_edificio`, `muros_edificio`, `tejado_edificio` y `demolicion_edificio` (atributos y material por la opción más simple coherente con muros y demolición existentes); Dependencias enlaza a `construccion/edificios`.
+
 ## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
 Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene.
 - **Regla 4:** los puestos de obra los cubren constructores (genéricos de zonas de dominio construcción y del campamento mientras tenga aforo), por el orden y la prioridad de obras, sin asignar obras a zonas. «Qué no hay»: el jugador no asigna colonos a un tramo; puede fijar colonos a una zona de construcción (asignación manual opcional).

@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Atributos y habilidades
 
+## Cambio aprobado por el usuario (2026-11-29): categoría Minería y orden de la fase 3
+Regla 8: Minería pasa al MVP (atributos Fuerza y Resistencia; propuesta de `produccion/mineria`). Pregunta 3 y regla 12: orden trabajo → atributos → ciclo de vida → necesidades; innatos del recién nacido al aplicarse `nacer`; horas del día de quien muere, descartadas (propuestas de ciclo de vida y trabajo).
+
 ## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
 Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. Con la pregunta 19 (a) de la propuesta (dominio y categoría separados), solo una nota en la regla 8: los dominios de `produccion/zonas` agrupan procesos y no son categorías. Sin cambios en fórmulas, parámetros ni `pruebas.md`.
 

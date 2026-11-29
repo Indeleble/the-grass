@@ -47,6 +47,10 @@ Decisiones J2, J3, C18 y propuestas de ciclo de vida (`production/informes/decis
 - **Regla 5b, 7, pregunta 22 y parámetros `jornada_defecto_*`:** 09:00–18:00 pasa a 09:00–18:30; con la comida de `mediodia` (1,5 h) dentro quedan 8 h de trabajo, igual que `jornada_referencia_h` de atributos (sin cambios). Pregunta 22 resuelta. Si una jornada no cabe en el día, manda necesidades: se recorta el trabajo por el final, nunca el sueño ni las comidas (ya recogido en la regla 5b).
 - **F4 (calibración) y pregunta 12 (R21):** la calibración pasa a la leña del año 1: 2,93 / 4,39 m³ con la mínima media; 4,73 / 7,10 con −2 °C (al raso, caso de diseño). La regla 12 deja de fijar 5 m³ (`lena_arranque_min_m3` = 7 en generación del mapa). `pruebas.md`: jornada por defecto 09:00–18:30.
 
+## Cambio aprobado por el usuario (2026-11-29): jornada de la zona urbana (J1) y franjas por defecto de edificio
+- **Regla 5b y pregunta 19 (J1):** la jornada es de la zona urbana, compartida por sus casetas; los genéricos la heredan. **Pregunta 20:** cerrada con la recomendada (el ritmo de tiempo sigue el horario por defecto).
+- **Regla 5:** tabla nueva de franjas para un puesto en edificio sin configurar (09:00–18:30: `dormir` 23:30–07:30 … `velada` 21:30–23:30), derivada de la regla 5b; la tabla original sigue siendo el horario de los colonos sin puesto y de los niños. Sin cambios en `pruebas.md`.
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)

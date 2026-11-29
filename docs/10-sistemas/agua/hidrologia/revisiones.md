@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio aprobado por el usuario (2026-11-29): el edificio como obstáculo de cota elevada
+Interacción, fila de edificios y obras: la huella del edificio aporta una cota de superficie por celda (cimientos, muros; vuelve al terreno al demoler); el agua rodea o rebasa; TR de obstáculos dinámicos al spike y ADR del agua. Pendiente (no aplicado): humedad lateral e infiltración bajo la huella y casos límite (crecida que rebasa, edificio que corta un cauce).
+
 ## Cambios sin revisión — 2026-11-23 (antes de la primera revisión)
 Por la primera revisión de `mundo/generacion-del-mapa` (ver su `revisiones.md`, decisión D7), con aprobación del usuario:
 - Regla 11: el agua sale del mapa solo por los puntos de salida del río (las celdas del borde aguas abajo que ocupa el cauce), no por todo el borde; generación drena el terreno hacia el cauce.
