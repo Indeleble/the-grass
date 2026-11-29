@@ -7,6 +7,6 @@ Ciclo de cultivo y estaciones, rendimiento y calidad, catálogo de cultivos con 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-29 | 22 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
 <!-- indice:fin -->
