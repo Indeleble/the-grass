@@ -186,3 +186,6 @@ Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 Sesión auxiliar de la principal en modo admin (A4 de `interfaz/herramientas-de-trazado`). El estado sigue siendo aprobado.
 - **Regla 19 (Trazar) y regla 15:** teclas Z, Y, K, J y Mayús (mantener) para las guías; J abre un campo de texto propio exclusivo, sin choque con 1 2 3; Esc suelta primero la guía.
 - pruebas.md: CA-52.
+
+## Cambio admin (2026-11-29): guías de alineación confirmadas por el usuario
+Sesión principal en modo admin. El usuario probó `prototypes/alineacion-trazado` (PROCEED definitivo: tiempo, comprensión y ruido visual OK). La especificación no cambia: las teclas Z, Y, K, J y Mayús (reglas 15 y 19) y el campo de texto de J quedan confirmados. No había [PREGUNTA] que cerrar. El estado sigue siendo aprobado.

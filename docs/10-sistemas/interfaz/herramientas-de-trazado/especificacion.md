@@ -582,7 +582,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
   - **Edición:** mover un nodo de unión (también hasta crear cruces nuevos), borrar una rama de un nodo con varias, borrar un nodo de unión entero, dividir un tramo junto a una unión, y una terraformación sin "respetar caminos" que parte un nodo de tres o más ramas.
   - **Orden y persistencia:** trazar A y luego B da la misma topología que B y luego A; guardar y cargar conserva las uniones; cancelar un plano con uniones devuelve a los nodos existentes sus ramas.
 
-  [PREGUNTA] Faltan los límites de las uniones, que son de `logistica/caminos`: el ángulo mínimo, el número máximo de ramas en un nodo, la distancia mínima entre dos uniones y la forma de la unión entre ramas de distinto ancho. Se decidirán cuando corresponda (usuario, 2026-11-22).
+  Los límites de las uniones (ángulo mínimo, ramas máximas, distancia mínima y forma entre anchos distintos) están fijados en `logistica/caminos`, regla 1 (usuario, 2026-11-29, enfoque C; aspecto aprobado, K8). Cambio admin (2026-11-29).
 - **Edición:** asideros en los nodos; el seleccionado se distingue por forma y tamaño.
 - **Respetar caminos desactivada:** las partes de camino que se perderían, rayadas.
 - **Acopio:** una línea del encargo al acopio que recibirá el excedente.
@@ -652,7 +652,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 
 ## Preguntas abiertas
 
-1. [PREGUNTA] Límites de las uniones: ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho (Requisitos visuales y sonoros). Son de `logistica/caminos`, que la repite. **Aplazada por el usuario (2026-11-22)** "para cuando corresponda", junto con el sistema de validación extenso de uniones; no bloquea esta especificación. Los criterios de `pruebas.md` que dependen de ellos están marcados "pendiente de límites".
+1. ~~Límites de las uniones~~. **Cerrada el 2026-11-29** (usuario; cambio admin): los fija `logistica/caminos`, regla 1 (enfoque C del prototipo `geometria-uniones`, aspecto aprobado, K8). Texto histórico: ángulo mínimo, número máximo de ramas en un nodo, distancia mínima entre dos uniones y forma de la unión entre ramas de distinto ancho (Requisitos visuales y sonoros). **Aplazada por el usuario (2026-11-22)** "para cuando corresponda", junto con el sistema de validación extenso de uniones; no bloquea esta especificación. Los criterios de `pruebas.md` que dependen de ellos están marcados "pendiente de límites".
 2. ~~Retirar una orden en cola~~. Cerrada el 2026-11-24 (cuarta revisión de `partida/tiempo`): se puede retirar hasta reanudar, desde el plano o desde el contador (regla 8).
 3. ~~Alinear con la séptima revisión de caminos~~. Cerrada el 2026-11-25: opción A del ux-designer, elegida por el usuario (tabla del plano confirmado y «Cómo se ven reemplazo, partido e islas»).
 4. ~~Cuánto dura la marca del hueco de un Partido~~. Cerrada el 2026-11-25 por el criterio del usuario (las marcas son de la obra): el hueco, el nodo suelto y el reemplazo se marcan solo con una herramienta de trazado abierta o mientras la obra que los causa está en ejecución («Cómo se ven reemplazo, partido e islas»).

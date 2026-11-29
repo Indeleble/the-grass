@@ -605,3 +605,7 @@ Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especi
 Sesión auxiliar de la principal en modo admin, según el prototipo `geometria-uniones` (enfoque C) y U1, U2. El estado sigue siendo aprobado.
 - **Regla 1:** se cierra la pregunta de los límites con los valores provisionales del prototipo como iniciales de `data/`; uniones cercanas → unión compuesta (U2); plataforma en ladera horizontal de lado y en rampa (U1), que no choca con `ajuste_terreno_max_m` porque se mide contra el plano inclinado. **Parámetros:** `union_angulo_min_grados`, `union_ramas_max`, `union_distancia_min_m`, `union_radio_esquina_m`, `union_tangente_max_m`, `union_rampa_m`. **Preguntas abiertas:** la de los límites queda resuelta.
 - pruebas.md: CA-94 y CA-95.
+
+## Cambio admin (2026-11-29): aspecto de las uniones aprobado (K8)
+Sesión principal en modo admin. El usuario probó `prototypes/geometria-uniones` y aprueba el aspecto: PROCEED definitivo con el enfoque C.
+- **Regla 1 y Preguntas abiertas:** la nota «Falta la valoración estética (K8)» pasa a «aspecto aprobado»; los valores siguen siendo los iniciales de `data/` y se ajustan al desarrollar. El estado sigue siendo aprobado.

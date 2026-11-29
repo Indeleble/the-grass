@@ -428,3 +428,8 @@ Sesión principal en modo admin, decisión del usuario («recomendadas en todas�
 Sesión auxiliar de la principal en modo admin, según `prototypes/alineacion-trazado/INFORME.md` (cambios propuestos 1 a 7). El estado sigue siendo aprobado.
 - **Reglas 10 y 11:** guías de alineación en Trazar (paralela, perpendicular, ángulo por pasos, valor escrito o bloqueado); punto resuelto = cursor → guía → imán; una sola guía gana. A1: el ángulo se mide contra el tramo donde empieza el trazo o, si empieza libre, contra el norte. A2: la distancia de la paralela se bloquea con K. A3: líneas de unas decenas de metros con desvanecimiento. A4: escribir un valor abre un campo de texto propio. **Parámetros:** `paso_angulo_grados`, `paso_distancia_guia_m`, `captura_angulo_automatica_grados`, `longitud_visible_guia_m`, `activacion_automatica_perpendicular`.
 - pruebas.md: CA-93 y CA-94. Las guías en Pasarela y en mover nodo siguen sin probar.
+
+## Cambio admin (2026-11-29): guías de alineación y uniones confirmadas por el usuario
+Sesión principal en modo admin. El usuario probó `prototypes/alineacion-trazado` (PROCEED definitivo: tiempo, comprensión sin texto y ruido visual OK) y `prototypes/geometria-uniones` (aspecto aprobado, K8). El estado sigue siendo aprobado.
+- **Regla 11 (guías):** sin cambios de texto; las guías de A1 a A4 quedan confirmadas.
+- **Preguntas abiertas 1 y nota de la regla 11:** cerrada la [PREGUNTA] de los límites de las uniones, fijados en `logistica/caminos`, regla 1. Los casos «pendiente de límites» de `pruebas.md` (CU-xx) quedan para la principal: los valores son los iniciales de `data/`.

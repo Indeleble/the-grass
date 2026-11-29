@@ -1,7 +1,7 @@
 <!-- PROTOTIPO DESECHABLE — NO PARA PRODUCCIÓN -->
 # Informe del prototipo: guías de alineación del trazado
 
-Fecha 2026-11-28 · sesión `proto-alineacion` · base v1.1 · **Veredicto provisional: PROCEED con ajustes** (a falta de la prueba del usuario: C1, C9 y C10).
+Fecha 2026-11-28 · sesión `proto-alineacion` · base v1.1 · **Veredicto: PROCEED definitivo** (el usuario probó el prototipo el 2026-11-29: tiempo, comprensión y ruido visual OK; C1, C9 y C10 cerrados). Los ajustes listados siguen vigentes.
 
 ## Qué se construyó
 Prototipo 2D cenital jugable (`README.md`: ejecución y teclas). Trazar con imán a nodos y tramos, recto y libre; cuatro guías: paralela a una distancia, perpendicular, ángulo por pasos, ángulo o distancia escritos (J) o bloqueados (K). Comprueba separación de nodos, solape de bandas y radio mínimo de curva. Alturas (reglas 1 a 4) no modeladas.
@@ -58,7 +58,7 @@ Libres en Trazar y sin choque (comprobado contra la tabla de la regla 19 de `cam
 7. Decidir: referencia del ángulo (tramo o norte), si la perpendicular automática existe, si hay bloqueo de la distancia por defecto en el trazo libre.
 
 ## Fila propuesta para `prototypes/indice.md`
-| `alineacion-trazado` | ¿Las guías de alineación hacen que trazar con precisión sea rápido y se entienda? | PROCEED provisional (falta la prueba del usuario: tiempo, comprensión sin texto, ruido) | 2026-11-28 | Godot 2D, base v1.1 |
+| `alineacion-trazado` | ¿Las guías de alineación hacen que trazar con precisión sea rápido y se entienda? | PROCEED definitivo (prueba del usuario 2026-11-29: tiempo, comprensión sin texto y ruido OK) | 2026-11-28 | Godot 2D, base v1.1 |
 
-## Veredicto provisional: PROCEED
-Con guías, precisión exacta con 3–5 gestos; sin ellas falla. La hipótesis de los 20 s y de la comprensión sin texto depende del usuario. Antes de promoverlo a la especificación: la prueba del usuario, y resolver 2 (libre sin bloquear), 3 (referencia del ángulo) y 7 (líneas infinitas).
+## Veredicto: PROCEED definitivo
+Con guías, precisión exacta con 3–5 gestos; sin ellas falla. La prueba del usuario (2026-11-29) confirma la hipótesis de los 20 s y de la comprensión sin texto, y el ruido visual es aceptable. Para la especificación quedan por resolver 2 (libre sin bloquear), 3 (referencia del ángulo) y 7 (líneas infinitas).

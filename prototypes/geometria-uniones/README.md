@@ -1,7 +1,7 @@
 <!-- PROTOTIPO DESECHABLE — NO PARA PRODUCCIÓN. Nada de esto entra en src/. Base v1.1 (BASE-VERSION.txt), partes banco y godot. -->
 # Prototipo: geometría y aspecto de las uniones de caminos
 
-Sesión en paralelo `proto-uniones`, 2026-11-28. Estado: **terminado, pendiente de la valoración estética del usuario (K8)**. Veredicto: **PROCEED con el enfoque C** (ver más abajo).
+Sesión en paralelo `proto-uniones`, 2026-11-28. Estado: **terminado; aspecto aprobado por el usuario (K8, 2026-11-29)**. Veredicto: **PROCEED definitivo con el enfoque C** (ver más abajo).
 
 ## Pregunta de diseño
 
@@ -95,7 +95,7 @@ Hechos medidos:
 - **Fidelidad (K5):** el ancho es correcto en los tres (≤ 2 %). B **engorda** las uniones: 1,6 × el relleno de A en T a 90°, 2,7 × en T a 30°, 5,8 × en Y, **20 × en el anillo** (26 m² frente a 1,3), porque `smin` suma material en cada esquina y en las curvas suaves de 135°; y su resultado depende de un parámetro de agrupado de tramos «rectos».
 - **Huella controlada:** A y C dan la misma huella (mismo hash de celdas, y coinciden con B en `anchos` y `ladera10`); la forma es del contorno, no de un parámetro de pintado.
 - **Limitación de A y C:** un conflicto duro cuando los núcleos no caben (`lateral`, 2 uniones a 8 m): la simulación tiene que impedirlo o fusionar uniones cercanas. B no lo tiene, pero produce abultamientos.
-- **Aspecto (K8, del usuario):** en las capturas A se lee como banda de borde duro; B y C tienen borde irregular y textura de tierra. **No es una valoración estética final.**
+- **Aspecto (K8, del usuario):** en las capturas A se lee como banda de borde duro; B y C tienen borde irregular y textura de tierra. **Valoración del usuario (2026-11-29): aprueba el aspecto de las uniones (K8 cerrado).**
 
 H1: confirmada en lo medido (C cumple todo en los 8 casos que A admite; A tiene el borde duro; B ensancha). El fallo de C en `lateral` no la falsa: es la restricción de núcleos de A, sin alternativa en B.
 

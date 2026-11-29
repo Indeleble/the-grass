@@ -8,7 +8,7 @@
 | borrador | 63 |
 | en-revision | 0 |
 | aprobado | 35 |
-| Preguntas abiertas | 27 (19 sin el registro TR) |
+| Preguntas abiertas | 26 (18 sin el registro TR; herramientas, 0 desde el 2026-11-29) |
 
 Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados: 24 especificaciones, 9 `pruebas.md` (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería y ocio) y 2 documentos de visión (descripción del juego y pilares). Los 14 borradores de entrada de `00-vision/borradores/` no tienen cabecera (ver "Problemas encontrados").
 
@@ -72,7 +72,7 @@ Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados:
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
-| | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 1 (aplazada) |
+| | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 0 |
 | | avisos | [aprobado](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
