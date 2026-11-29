@@ -1,0 +1,26 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=bench=render out=C:\GameDev\The Grass\.claude\worktrees\spike-agua-9\prototypes\spike-agua-fotogramas-optimizacion\resultados\T-25-3h-split4-1.txt flow=estiaje fps=60 warm=30 storm-h=3 frac=0.25 alfa=0.85 split=on frame-ms=4
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=30 steps=600 spf=1 kernel=fused opt=- split=on frame_ms=4.0 alfa=0.85 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# STORM 20 mm over 3 h = 180 steps, 800 units per cell, runoff=0,25 cells=995.100 measured_steps=240
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.89 p99=426.55 max=482.05 n=5958 -> fps median=60.0 frames=5958 real_s=125.5
+GC during measure: gen0=0 gen1=0 gen2=0 heap_mb=405 mode=Interactive server=False
+FRAME sum_ms=125497 frames_over_20ms=64 longest=#240:482,#5770:480,#4883:479,#2242:469,#2315:468,#286:466,#1161:466,#2830:465
+VIEWPORT GPU ms (render of terrain + water sheet): median=2.16 p95=2.72 p99=3.35 max=3.97 n=5958
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=3.65 p95=3.82 p99=3.97 max=18.20 n=5959
+PAINT GPU ms per frame: median=0.16 p95=0.18 p99=0.29 max=0.33 n=5959
+RECORD CPU ms per step: median=0.00 p95=0.00 p99=0.00 max=0.00 n=0 | substeps median=155 max=204
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=fused tile=16 act_every=8 last_coarse=190 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=1.9 -> 0.32x | by GPU budget (4 ms/frame): median=10.97x worst=2.20x
+SPLIT frame_ms_budget=4.0 frames_per_step=24.83 substeps_per_frame: median=6.00 p95=6.00 p99=8.00 max=52.00 n=5958 | water_gpu_ms_per_step=86.74 water_gpu_ms_total=20818 ms_per_substep_x_1000_groups_last=0.0303
+SPLIT-DBG f33 step=30 rec=26 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0094
+SPLIT-DBG f34 step=30 rec=26 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0094
+SPLIT-DBG f35 step=31 rec=32 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0079
+SPLIT-DBG f36 step=31 rec=38 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0066
+SPLIT-DBG f37 step=32 rec=44 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0056
+SPLIT-DBG f38 step=33 rec=48 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0052
+SPLIT-DBG f39 step=33 rec=52 groups=15625 rain=True prior_from=-1 prior_done=False est=0.0048
+RESULT steps=270 hash=0x9B96D2FF5EAD7FB4 imbalance_units=0 received=270
+GPU-STATE samples=197 temp_median=50 temp_max=56 clock_median=1275 clock_min=210
+MACHINE 2026-11-29 12:35:55 spike-agua-6_active=no spike-agua-8_active=no other_dotnet_godot=0  (before)
+MACHINE 2026-11-29 12:38:07 spike-agua-6_active=no spike-agua-8_active=no other_dotnet_godot=0  (after)
