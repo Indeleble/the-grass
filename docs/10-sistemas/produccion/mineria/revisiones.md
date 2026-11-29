@@ -8,6 +8,21 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Minería
 
+## Revisión — 2026-11-29 — Verdict: APPROVED
+Modo: lean (sesión en paralelo `rev2-mineria`, sin especialistas ni usuario delante) · Tamaño: L · Veredicto anterior resuelto: sí (NEEDS REVISION del 2026-11-28)
+Bloqueos: 0 · Menores: 2 de redacción arreglados + los pendientes de la primera revisión
+
+Comprobado: (1) los tres bloqueos de decisión (M28, M29, M30) están aplicados en reglas 1, 4, 7, 9, 10 y 11, F2 (ilustrativa), Casos límite y Preguntas (cerradas, ninguna abierta); (2) la consulta de solo lectura de `extraer_celda` existe en terraformación, regla 8 (sin ampliar huella; si al aplicarse ya no se acepta, se rechaza), y es lo que minería usa; (3) la marca de pila como local del campamento existe en zonas, regla 16, y en almacenamiento, regla 4; (4) el montón nace en el borde, así que ni el agua ni la regla 10 lo atascan; (5) las decisiones de `2026-11-29-revisiones-y-prototipos.md` (M28–M30) coinciden con la especificación; (6) pruebas.md cubre M28, M29 y M30 (CA y CI). Sin contradicciones nuevas.
+
+Arreglado en esta sesión:
+- [MENOR, arreglado] Regla 1 (campamento), regla 4 y Propuestas decían «propuesta» o «delimitar» para lo que ya está aplicado: ahora citan terraformación regla 8, zonas regla 16 y almacenamiento regla 4, y hablan de «marcar» una pila.
+- [MENOR, arreglado] Cabecera de marcas y Preguntas abiertas decían que 28–30 seguían abiertas: están cerradas.
+
+Pendiente, no bloquea (de la primera revisión): el tipo `pila_de_material` sigue siendo propuesta a almacenamiento (la marca de campamento ya está, el tipo no); requisito de transporte por `carga_max_kg`; CA-01 por partir y casos límite sin criterio (menores de pruebas).
+
+### Decisiones pendientes para el usuario
+1. **Aprobar la especificación y pruebas** (`estado: aprobado`; solo el usuario) o pedir otra ronda. Recomendada: aprobar. Al aprobar, la principal debe propagar a almacenamiento el tipo `pila_de_material` y a atributos la categoría Minería, y añadir la fila en el mapa de sistemas.
+
 ## Revisión — 2026-11-28 — Verdict: NEEDS REVISION
 Modo: full ligera (sesión en paralelo `rev-mineria`, sin el usuario delante) · Tamaño: L · Especialistas: world-builder, qa-tester
 Bloqueos: 3 que piden decisión (preguntas 28, 29 y 30) + 9 de una sola lectura, ya arreglados · Recomendaciones: 3 · Veredicto anterior resuelto: primera

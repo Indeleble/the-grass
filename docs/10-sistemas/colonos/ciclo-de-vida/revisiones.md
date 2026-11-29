@@ -8,6 +8,27 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ciclo de vida
 
+## Revisión — 2026-11-29 — Verdict: APPROVED
+Modo: lean (sesión en paralelo `rev2-ciclo`, sin usuario delante, sin especialistas) · Veredicto anterior resuelto: sí (NEEDS REVISION, 2026-11-28)
+Bloqueos: 0 · Recomendaciones: 0 · Menores: 1 (arreglado)
+
+Resumen: los 6 bloqueos de la primera revisión están resueltos. Los cuatro de pruebas (CA-03, CA-04, CA-55, CA-56) se corrigieron en aquella revisión. Los dos de diseño (preguntas 16 y 17) los decidió el usuario el 2026-11-29 con las recomendadas (C16 a C19, `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md`). Están aplicados en la regla 13 (excluidos el mismo día), la 15 (condición 4, C18 sin reserva y C19 quién concibe), la 16 (muertes antes que nacimientos), la 19 (reservar y comprobar), los casos 4 y 12 y los criterios CA-79 a CA-82. Coherencia con las aprobadas, comprobada por secciones:
+- Vegetación: reglas 17 y 18 (`plantar` con etiqueta de origen, rechazo si no está libre o por `distancia_min_m`, se aplica en la fase 1 siguiente).
+- Zonas: regla 17 (tercer tipo, sin solape).
+- Necesidades: requisito 6 (la etapa sustituye a `edad_adulta_anios`), caso 8 y regla 16 (prioridad del recién nacido, C18), pregunta 6 (privación determinista).
+No hay contradicciones nuevas.
+
+Hallazgos:
+- [MENOR, arreglado] Regla 19 y CA-79: «si no existe ninguna planta con la etiqueta del difunto» fallaba en un replantado, porque la planta anterior (muerta o tocón) conserva la etiqueta (regla 22). Ahora dice «planta nueva».
+- [MENOR, arreglado] Pruebas, «Preguntas abiertas que cambian criterios»: las preguntas 16 a 19 figuraban «sin decidir». Actualizado a decididas, con el criterio que las prueba.
+- [MENOR, sin cambio] F2: `factor_salud_max` (2) no actúa con los valores propuestos; tope de seguridad, a revisar en el soak (ya anotado el 2026-11-28).
+
+Propuesta: pasar la especificación y `pruebas.md` a `aprobado` (decisión del usuario). Al aprobarse, quedan para la principal las propagaciones 2 a 6 y 8 de «Propuestas de propagación».
+
+Huellas (git hash-object):
+- docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md: 9ff0dfdb1630cf1d257bcbdb1c58b593ff8a40bc
+- docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md: 6750dff5709b0015cf192ea094f551eb8a6a17e7
+
 ## Revisión — 2026-11-28 — Verdict: NEEDS REVISION
 Modo: full ligera (sesión en paralelo `rev-ciclo`, sin usuario delante) · Tamaño: L · Especialistas: systems-designer, qa-tester
 Bloqueos: 6 (2 de diseño, ahora preguntas 16 y 17; 4 de pruebas, arreglados) · Recomendaciones: 12 · Veredicto anterior resuelto: primera

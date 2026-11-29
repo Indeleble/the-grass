@@ -8,6 +8,29 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Revisión — 2026-11-29 — Verdict: APPROVED
+Modo: lean (sesión en paralelo `rev2-trabajo`, sin usuario delante, sin especialistas; segunda revisión) · Tamaño: L · Bloqueos: 0 · Recomendaciones: 0 abiertas · Veredicto anterior resuelto: sí (NEEDS REVISION del 2026-11-28)
+
+Resumen: los tres bloqueos abiertos (19 a 21) y las dos recomendaciones (22 y 23) de la revisión anterior, y J1, J2, J3 y T19–T23 de `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md`, están aplicados y son coherentes entre reglas, fórmulas, casos y pruebas:
+- T19 (identidad *u*, *x*, proceso, *k*): regla 6, F5a, CA-115. T20 (recalcular `G(u)` al cubrir): regla 10, F7 (rango), caso 30, CA-116. T21 (candidatos en campamento y construcción): regla 29, F5a, CA-117. T22 (marca con el colono; *n* = `concedidos_proceso`): regla 13, CA-118. T23 (`pedido_gen` con `cap_rest`, rondas, obra y acarreo): F7, CA-119.
+- J1 (jornada por zona urbana): reglas 35 y caso 42. J2 (sin límites; 09:00–18:30 por defecto, 8 h de trabajo con la comida de 1,5 h): reglas 15 y 35, casos 46 a 48, Parámetros, CA-111 y CA-113. J3 (estrena la jornada nueva el mismo día): regla 21 (paso 5b), regla 35, caso 42, CA-109 y CA-112. Era el desacuerdo de la revisión anterior; queda resuelto como pedía el systems-designer.
+- Coherencia con lo aprobado: `necesidades` ya tiene la jornada por defecto 09:00–18:30 (`jornada_defecto_inicio/fin`) y J2/J3 en la regla 5b.
+
+Arreglado de una sola lectura: formato de las decisiones 19 a 23 (negrita sin cerrar) y encabezado «Decisiones pendientes…» → «Decisiones de la primera revisión…».
+
+Menores (no bloquean):
+- [MENOR, propuesta a `colonos/necesidades`, modo admin] Su regla 5b (línea del «Qué puesto manda») y su pregunta 19 aún describen la opción (c) (jornada del edificio asignado a la explotación) frente a J1; su tabla de franjas por defecto sigue en 07:30–12:00 y 13:30–17:00 (horario de colonos sin puesto: trabajo lo declara «cambia a la jornada por defecto» en la regla 35). Pasar por `/propagate-design-change`.
+- [MENOR, heredado] Los puntos de la revisión anterior sobre pruebas.md sin criterio (caso 7, caso 44, regla 5, regla 29, razones `excluido` y `capacidad_cero`, regla 23) y los arneses de CA-37 y CA-31 siguen para `/qa-plan`; no cambian el diseño.
+- [PROPUESTA a otros, heredada] Recolección y minería citan «zonas, FM5» y «borrador §Fórmulas…» donde corresponde F5a y F2 de trabajo.
+
+Propuesta: aprobar `colonos/trabajo` (el usuario es quien pasa el estado a `aprobado`).
+
+Huellas (git hash-object, tras los arreglos):
+- docs/10-sistemas/colonos/trabajo/especificacion.md: 91721815dbf8002967c32a30a20aa59806cd58f8
+- docs/10-sistemas/colonos/trabajo/pruebas.md: 4b669f5224d0e74522f7da59a189ed0dd80d798f
+- docs/10-sistemas/colonos/necesidades/especificacion.md: 774ab732b0c8c31a27ebb2161eb12c4c88c6208d
+- docs/10-sistemas/construccion/edificios/especificacion.md: 8583bb4e9af708b338f194e5668e06bd86543e9a
+
 ## Revisión — 2026-11-28 — Verdict: NEEDS REVISION
 Modo: full ligera (sesión en paralelo `rev-trabajo`, sin usuario delante) · Tamaño: L · Especialistas: systems-designer, qa-tester
 Bloqueos: 3 abiertos (preguntas 19 a 21) + 9 arreglados de una sola lectura · Recomendaciones: 2 abiertas (preguntas 22 y 23) + 7 aplicadas · Veredicto anterior resuelto: primera

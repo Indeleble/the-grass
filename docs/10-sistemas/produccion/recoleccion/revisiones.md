@@ -8,6 +8,23 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recolección
 
+## Revisión 2 — 2026-11-29 — Verdict: APPROVED
+Modo: lean (sesión en paralelo `rev2-recoleccion`, sin especialistas ni usuario) · Veredicto anterior resuelto: sí (NEEDS REVISION de 2026-11-28)
+Bloqueos: 0 · Menores: 2 (corregidos)
+
+Comprobado por secciones contra `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md` (R21–R27: las recomendadas):
+- **R21 (leña del año 1):** F5 rehecha con todos los días de frío; coincide con la calibración de `colonos/necesidades` (regla 12: 2,93 / 4,39 y 4,73 / 7,10 m³) y con `lena_arranque_min_m3` = 7 en generación (V21, 40 × 0,2 = 8 ≥ 7; V16 sigue cumplida con 14 m³).
+- **R22:** exclusión por etiqueta `difunto` en la regla 4, con CA-62.
+- **R23:** desmantelar (la asignación desaparece, coherente con zonas, regla 15) y anegar (*Sin aforo*, se conserva) separados en los casos límite.
+- **R24:** límites del campamento 4,0 y 6,0 m³ en F5 y regla 9; propuesta a inicio y fin aún no aplicada.
+- **R25–R27:** reflejadas en reglas 3, 6, 9, CA-61 y CA-63 de `pruebas.md`.
+
+Menores corregidos: la regla 13 decía «hoy 5 m³» de leña de arranque (ahora 7); «Propagaciones» no distinguía lo ya aplicado de lo pendiente.
+
+Pendiente (no bloquea): propuestas a `partida/inicio-y-fin` (límites de pila, R24) y a `interfaz/avisos` (tercer motivo, R27); los restos de «área» y las citas M*/FM* de la primera revisión siguen como recomendaciones menores.
+
+**Propuesta: pasar la especificación a `aprobado`** (decisión del usuario).
+
 ## Revisión — 2026-11-28 — Verdict: NEEDS REVISION
 Modo: full ligera (sesión en paralelo `rev-recoleccion`, sin el usuario delante) · Tamaño: L · Especialistas: economy-designer, systems-designer (sin creative-director: la síntesis la hace la revisión)
 Bloqueos: 4 · Recomendaciones: 8 · Veredicto anterior resuelto: primera

@@ -8,6 +8,20 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ocio
 
+## Revisión — 2026-11-29 — Verdict: APPROVED
+Modo: lean (segunda revisión, sin especialistas, sesión paralela `rev2-ocio`) · Tamaño: M
+Bloqueos: 0 · Recomendaciones: 0 · Veredicto anterior resuelto: sí (NEEDS REVISION → los 4 bloqueos estaban arreglados y las preguntas 14 y 15 decididas)
+
+Resumen: los 4 bloqueos de la revisión anterior siguen arreglados; O14 y O15 están aplicadas de forma coherente (regla 19, caso 29, parámetros `rutas_por_paso_max` y `factor_ruta_max_paseo`, pendiente 3, CA-66 y CA-67). Las decisiones J1–J3 de `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md` están recogidas (regla 25, casos 25, 27 y 28, CA-68 a CA-70) y son coherentes con necesidades (reglas 5 y 5b) y trabajo (regla 21). Solo había restos de una lectura:
+- [MENOR, arreglado] Regla 3, regla 25 y CA-69 hacían que sin puesto y niños usaran la jornada por defecto de edificio (09:00–18:30); necesidades (regla 5b) dice que su horario es el de la regla 5 (libre desde las 17:00) y no cambia. Corregidos.
+- [MENOR, arreglado] CA-55: el colono con la jornada por defecto de edificio entra en ocio a las 18:30 con `t_restante` 0,5 h, no a las 17:00 con 2 h. CA-68: 04:00 + 12 h + 1,5 h de comida = libre desde las 17:30, no las 16:00.
+- [MENOR, arreglado] Texto obsoleto de las marcas (`[PREGUNTA 18]`/`19` ya decididas) y un `**` suelto en la pregunta 15.
+Propuesta: pasar la especificación a `aprobado` (decisión del usuario). Los menores pendientes de la revisión anterior (CA-03 y CA-57 a mover a otros sistemas; visión completa en el MVP) no bloquean.
+
+Huellas (git hash-object, tras los arreglos):
+- docs/10-sistemas/colonos/ocio/especificacion.md: af7ffc4e3789be49296952e0c8a49c78cdc18b99
+- docs/10-sistemas/colonos/ocio/pruebas.md: 4a713aed6467be05af2b2ed3b678f154b1b0603b
+
 ## Revisión — 2026-11-28 — Verdict: NEEDS REVISION
 Modo: ligera (primera revisión, en sesión paralela `rev-ocio`, distinta de la que escribió el documento) · Tamaño: M · Especialistas: ai-programmer, qa-tester
 Bloqueos: 4 (arreglados en la revisión) + 2 decisiones pendientes · Recomendaciones: 7 · Veredicto anterior resuelto: primera
