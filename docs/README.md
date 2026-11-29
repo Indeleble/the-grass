@@ -1,18 +1,18 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-29 (pasada completa, sesión auxiliar de la principal: tras las decisiones del 2026-11-29 de trabajo, ocio, edificios, recolección, minería y generación, y la síntesis del agua). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-29 (pasada completa, sesión auxiliar de la principal: tras la aprobación de trabajo, ciclo de vida, edificios, recolección, minería y ocio, y las decisiones del agua). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 72 |
+| borrador | 60 |
 | en-revision | 0 |
-| aprobado | 23 |
-| Preguntas abiertas | 30 (22 sin el registro TR) |
+| aprobado | 35 |
+| Preguntas abiertas | 27 (19 sin el registro TR) |
 
-Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados: 18 especificaciones, 3 `pruebas.md` (necesidades, obras y zonas) y 2 documentos de visión (descripción del juego y pilares). Los 14 borradores de entrada de `00-vision/borradores/` no tienen cabecera (ver "Problemas encontrados").
+Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados: 24 especificaciones, 9 `pruebas.md` (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería y ocio) y 2 documentos de visión (descripción del juego y pilares). Los 14 borradores de entrada de `00-vision/borradores/` no tienen cabecera (ver "Problemas encontrados").
 
-**Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-11-29: generación 4, hidrología 4, atributos 5, necesidades 2 (la 19, jornada de un genérico, y la 20, ritmo de tiempo con jornadas propias; la 19 puede estar ya cubierta por las decisiones J1–J3 del 2026-11-29: revisar), tiempo 2, caminos 1, herramientas 1, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 8; total 30. Las fichas de `30-investigacion/` no se recuentan (listas propias de preguntas nuevas). Recuento bruto con Grep de `[PREGUNTA`: 363 líneas en 53 archivos, la mayoría históricas o repetidas (la propuesta del modelo de trabajo suma 82; caminos/revisiones, 30; el registro TR, 55).
+**Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-11-29: generación 4, hidrología 4, atributos 4 (la 3, orden de la fase 3, resuelta el 2026-11-29), necesidades 0 (la 19, J1, y la 20, resueltas el 2026-11-29), tiempo 2, caminos 1, herramientas 1, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 8; total 27. Las fichas de `30-investigacion/` no se recuentan (listas propias de preguntas nuevas). Recuento bruto con Grep de `[PREGUNTA`: 363 líneas en 53 archivos, la mayoría históricas o repetidas (la propuesta del modelo de trabajo suma 82; caminos/revisiones, 30; el registro TR, 55).
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -38,20 +38,20 @@ Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados:
 | | vegetacion | [aprobado](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 0 |
 | | fauna | pendiente | pendiente | — | — | 0 |
 | | reforestacion | pendiente | pendiente | — | — | 0 |
-| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 5 (1 a 3 aplazadas; 4 y 6 de otras especificaciones) |
-| | ciclo-de-vida | [borrador](10-sistemas/colonos/ciclo-de-vida/especificacion.md) | [borrador](10-sistemas/colonos/ciclo-de-vida/pruebas.md) | — | — | 0 (todas decididas) |
-| | necesidades | [aprobado](10-sistemas/colonos/necesidades/especificacion.md) | [aprobado](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 2 (19 y 20) |
-| | trabajo | [borrador](10-sistemas/colonos/trabajo/especificacion.md) | [borrador](10-sistemas/colonos/trabajo/pruebas.md) | — | — | 0 (todas decididas el 2026-11-29) |
+| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 4 (1 y 2 aplazadas; 4 y 6 de otras especificaciones) |
+| | ciclo-de-vida | [aprobado](10-sistemas/colonos/ciclo-de-vida/especificacion.md) | [aprobado](10-sistemas/colonos/ciclo-de-vida/pruebas.md) | — | — | 0 (todas decididas) |
+| | necesidades | [aprobado](10-sistemas/colonos/necesidades/especificacion.md) | [aprobado](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (19 y 20 resueltas el 2026-11-29) |
+| | trabajo | [aprobado](10-sistemas/colonos/trabajo/especificacion.md) | [aprobado](10-sistemas/colonos/trabajo/pruebas.md) | — | — | 0 (todas decididas el 2026-11-29) |
 | | salud | pendiente | pendiente | — | — | 0 |
 | | nutricion | pendiente | pendiente | — | — | 0 |
 | | animo | pendiente | pendiente | — | — | 0 |
-| | ocio | [borrador](10-sistemas/colonos/ocio/especificacion.md) | [borrador](10-sistemas/colonos/ocio/pruebas.md) | — | — | 0 (14 y 15 decididas el 2026-11-29) |
+| | ocio | [aprobado](10-sistemas/colonos/ocio/especificacion.md) | [aprobado](10-sistemas/colonos/ocio/pruebas.md) | — | — | 0 (14 y 15 decididas el 2026-11-29) |
 | | transporte | pendiente | pendiente | — | — | 1 (en el README) |
 | [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | [aprobado](10-sistemas/produccion/recursos-y-materiales/especificacion.md) | [borrador](10-sistemas/produccion/recursos-y-materiales/pruebas.md) | — | — | 0 |
 | | zonas | [aprobado](10-sistemas/produccion/zonas/especificacion.md) | [aprobado](10-sistemas/produccion/zonas/pruebas.md) | — | — | 0 |
 | | procesos-y-subproductos | pendiente | pendiente | — | — | 0 |
-| | recoleccion | [borrador](10-sistemas/produccion/recoleccion/especificacion.md) | [borrador](10-sistemas/produccion/recoleccion/pruebas.md) | — | — | 0 |
-| | mineria | [borrador](10-sistemas/produccion/mineria/especificacion.md) | [borrador](10-sistemas/produccion/mineria/pruebas.md) | — | — | 0 |
+| | recoleccion | [aprobado](10-sistemas/produccion/recoleccion/especificacion.md) | [aprobado](10-sistemas/produccion/recoleccion/pruebas.md) | — | — | 0 |
+| | mineria | [aprobado](10-sistemas/produccion/mineria/especificacion.md) | [aprobado](10-sistemas/produccion/mineria/pruebas.md) | — | — | 0 |
 | | herramientas | pendiente | pendiente | — | — | 0 |
 | | cocina | pendiente | pendiente | — | — | 0 |
 | [agricultura](10-sistemas/agricultura/README.md) | cultivos | pendiente | pendiente | — | — | 0 |
@@ -59,7 +59,7 @@ Cuenta los 95 documentos con cabecera YAML (los README no la llevan). Aprobados:
 | [logistica](10-sistemas/logistica/README.md) | almacenamiento | [aprobado](10-sistemas/logistica/almacenamiento/especificacion.md) | [borrador](10-sistemas/logistica/almacenamiento/pruebas.md) | — | — | 0 |
 | | transporte | pendiente | pendiente | — | — | 0 |
 | | caminos | [aprobado](10-sistemas/logistica/caminos/especificacion.md) | [borrador](10-sistemas/logistica/caminos/pruebas.md) | — | — | 1 (aplazada) |
-| [construccion](10-sistemas/construccion/README.md) | edificios | [borrador](10-sistemas/construccion/edificios/especificacion.md) | [borrador](10-sistemas/construccion/edificios/pruebas.md) | — | — | 0 |
+| [construccion](10-sistemas/construccion/README.md) | edificios | [aprobado](10-sistemas/construccion/edificios/especificacion.md) | [aprobado](10-sistemas/construccion/edificios/pruebas.md) | — | — | 0 |
 | | obras | [aprobado](10-sistemas/construccion/obras/especificacion.md) | [aprobado](10-sistemas/construccion/obras/pruebas.md) | — | — | 0 |
 | [energia](10-sistemas/energia/README.md) | mecanica | pendiente | pendiente | — | — | 0 |
 | | vapor-y-carbon | pendiente | pendiente | — | — | 0 |
@@ -97,7 +97,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — subrejilla de 8 m con refinado local a 2 m](30-investigacion/spike-agua-refinado-local.md): borrador
 - [Estado del arte del agua](30-investigacion/estado-del-arte-agua.md): borrador
 - [Realismo del agua: fenómenos, ejes y renuncias](30-investigacion/agua-realismo-y-renuncias.md): borrador
-- [Síntesis de la investigación del agua](30-investigacion/sintesis-agua.md): borrador (2026-11-29)
+- [Síntesis de la investigación del agua](30-investigacion/sintesis-agua.md): borrador (2026-11-29), con las 12 decisiones del usuario (P1) y sin preguntas abiertas
 
 ## Referencias
 - [Referencias](90-referencias/README.md): índice de la carpeta
@@ -108,11 +108,11 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 2. **Nombres fuera de la norma** en `00-vision/borradores/`: los borradores están en inglés y el PDF `The_Grass_Referencias_Visuales.pdf` usa mayúsculas y guiones bajos.
 3. **README con cabecera**: ninguno la lleva; se mantiene la propuesta de no llevarla (la regla de `docs.md` sigue marcada `[PREGUNTA: confirmar]`).
 4. **Preguntas en README**: `colonos/transporte` (frontera con `logistica/transporte`) lleva una `[PREGUNTA]` en el texto manual; se cuenta en su sistema. `colonos/ciclo-de-vida/README.md` aún dice que el lugar del árbol es una `[PREGUNTA]` (ya decidida: zona Bosque de difuntos); es texto manual y solo se informa.
-5. **Necesidades, preguntas 19 y 20**: la 19 (jornada de un genérico) y la 20 (ritmo de tiempo con jornadas propias) siguen sin la marca de «decidida» en `colonos/necesidades/especificacion.md`, aunque trabajo, ocio y edificios dan por decididas J1–J3 (2026-11-29). Es una especificación aprobada: se resuelve con `/propagate-design-change`. Pendiente de confirmar por la principal.
+5. **Necesidades, preguntas 19 y 20**: resueltas el 2026-11-29 (J1 y la recomendada) y aplicadas en `colonos/necesidades` en modo admin; sin problema pendiente.
 6. **Edificios, minería y recolección**: ya no tienen preguntas abiertas con lista propia (las que quedaban llevan «aplicada la recomendada» en línea). El índice anterior contaba 1, 25 y 0.
 7. **Texto manual desfasado en herramientas de trazado**: su README habla de «una herramienta común»; la especificación define dos (caminos y terreno). Su fila de clima en Dependencias dice «viento local» y la regla 16 de clima dice «viento a ras de suelo». Solo se informa.
-8. **Mapa de sistemas**: 2 preguntas abiertas en su texto. Sus filas de ocio, minería y edificios pueden necesitar repaso (solo la principal lo escribe).
-9. **Revisiones independientes pendientes**: las especificaciones aprobadas o en borrador con `revisiones.md` en borrador necesitan un `/design-review` en sesión nueva donde no se haya hecho (en particular generación 4.ª ronda, tiempo 8.ª, trabajo, ciclo de vida, ocio, edificios, recolección y minería, que siguen en borrador).
+8. **Mapa de sistemas**: 2 preguntas abiertas en su texto. Sus filas de las seis aprobadas se actualizaron el 2026-11-29 y `produccion/mineria` tiene fila propia (16b).
+9. **Revisiones independientes pendientes**: las especificaciones aprobadas o en borrador con `revisiones.md` en borrador necesitan un `/design-review` en sesión nueva donde no se haya hecho (en particular generación 4.ª ronda y tiempo 8.ª; trabajo, ciclo de vida, ocio, edificios, recolección y minería se aprobaron el 2026-11-29 tras su segunda revisión).
 10. **Calibración pendiente** de materia orgánica en suelo y vegetación (erial a fértil en unos 10 años): se calibra con el soak.
 11. **Recuento bruto de `[PREGUNTA`** (363 líneas) muy superior al criterio único (30): la mayoría están en `propuesta-modelo-de-trabajo.md`, `revisiones.md` y fichas de investigación; son históricas.
 12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa `tramo_recto_borde_rio_m`.

@@ -7,7 +7,7 @@ Puestos que generan las zonas, asignación automática al puesto que mejor encaj
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-29 | 0 (todas decididas el 2026-11-29) |
-| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-11-29 | 0 (todas decididas el 2026-11-29) |
+| [Pruebas](pruebas.md) | aprobado | 2026-11-29 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-28 | — |
 <!-- indice:fin -->

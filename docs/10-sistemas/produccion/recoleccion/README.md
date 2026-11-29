@@ -7,7 +7,7 @@ De dónde sale la materia prima: tala, chatarra y recolección silvestre (canter
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-29 | 0 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-11-29 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-11-29 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-28 | — |
 <!-- indice:fin -->

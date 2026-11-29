@@ -7,7 +7,7 @@ Extracción de piedra, arcilla y demás materiales del subsuelo como sistema pro
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-29 | 0 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-27 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-11-29 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-11-29 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-28 | — |
 <!-- indice:fin -->

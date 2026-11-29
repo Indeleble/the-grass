@@ -10,8 +10,8 @@ Zonas que delimita el jugador y cuya función emerge de lo que contienen, catál
 | [recursos-y-materiales/](recursos-y-materiales/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
 | [zonas/](zonas/README.md) | 2 aprobado · 2 borrador | 2026-11-27 | 0 |
 | [procesos-y-subproductos/](procesos-y-subproductos/README.md) | sin documentos | | 0 |
-| [recoleccion/](recoleccion/README.md) | 3 borrador | 2026-11-29 | 0 |
-| [mineria/](mineria/README.md) | 3 borrador | 2026-11-29 | 0 |
+| [recoleccion/](recoleccion/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
+| [mineria/](mineria/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
 | [herramientas/](herramientas/README.md) | sin documentos | | 0 |
 | [cocina/](cocina/README.md) | sin documentos | | 0 |
 <!-- indice:fin -->

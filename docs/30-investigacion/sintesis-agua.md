@@ -9,6 +9,23 @@ origen: sesión en paralelo sintesis-agua (sin usuario delante), sin medidas ni 
 
 # Síntesis de la investigación del agua
 
+## Decisiones del usuario (2026-11-29)
+El usuario eligió **la opción recomendada en las 12 decisiones** de la sección 4:
+- **W1** Paquete **P1**: G a 2 m en GPU.
+- **W2** Cálculo a 2 m (no a 8 m).
+- **W3** Todas las obras finas funcionan en cualquier posición; acequia mínima de 0,5 m como canal de cara.
+- **W4** El paso de la tormenta se reparte en varios fotogramas: **excepción a S1 solo para el agua**.
+- **W5** Tormenta de diseño repartida en 1–3 h; α = 0,85 en datos.
+- **W6** Embalses automáticos descartados (las presas del jugador siguen como obstáculo).
+- **W7** Meandro cerrado: renuncia aceptada.
+- **W8** GPU con compute obligatoria (la gemela en CPU, solo para pruebas y /soak-test).
+- **W9** Tolerancia entre máquinas (regla 17 de hidrología), sin coma fija.
+- **W10** Asentamiento no explícito, más unos días de G al generar si caben en los 60 s.
+- **W11** 4 km de referencia del presupuesto; 8 km con pérdida de tiempo real.
+- **W12** Fenómenos lentos (realismo percibido, erosión, freático): se deciden al propagar a hidrología.
+
+Hidrología **no se cambia** todavía por esto: se hará con los ADR de la sección 6.
+
 Junta en un solo documento los ocho spikes del agua y los dos estudios. **No hay medidas nuevas.** Cada cifra cita su ficha:
 
 | Clave | Ficha |
@@ -145,45 +162,45 @@ Todos comparten:
 **Sin medir y de desarrollo alto:** la subrejilla semiimplícita tipo 3Di (RR, paquete 4). Es la única vía conocida hacia la tormenta a ≥ 10x (~13–40x **E**).
 
 ## 4. Decisiones que tiene que tomar el usuario
-1. **[PREGUNTA] Paquete.**
+1. **Decidida (2026-11-29): P1.** Paquete.
    - Opciones: P1 / P2 / P3 (P4, como mejora posterior de P1).
    - **Recomendado: P1.**
-2. **[PREGUNTA] ¿Celda de cálculo de 8 m con el relieve de 2 m?** (EA, pregunta 1).
+2. **Decidida (2026-11-29): cálculo a 2 m.** ¿Celda de cálculo de 8 m con el relieve de 2 m? (EA, pregunta 1).
    - Se sigue de la decisión 1: sí con P2 y P3, no con P1.
    - **Recomendado: no; cálculo a 2 m.**
-3. **[PREGUNTA] Obras más finas que la celda gruesa que tienen que funcionar en cualquier posición** (S-6; RR, pregunta 4).
+3. **Decidida (2026-11-29): todas, acequia mínima de 0,5 m como canal de cara.** Obras más finas que la celda gruesa que tienen que funcionar en cualquier posición** (S-6; RR, pregunta 4).
    - Candidatas: muros en cualquier orientación, bancales con pretil, bancales sin pretil, filas de edificios, acequias (ancho mínimo 0,5 / 1 / 2 m).
    - **Recomendado: todas, con acequia mínima de 0,5 m como canal de cara.** Solo P1 las cumple todas.
-4. **[PREGUNTA] La tormenta fuerte en pantalla.** Con S1 tal como está, un paso de ~145 ms ocupa un fotograma: ~6–7 fps durante la tormenta (S-5 P1). Opciones:
+4. **Decidida (2026-11-29): (b), excepción a S1 solo para el agua.** La tormenta fuerte en pantalla. Con S1 tal como está, un paso de ~145 ms ocupa un fotograma: ~6–7 fps durante la tormenta (S-5 P1). Opciones:
    - (a) aceptarlo;
    - (b) excepción a S1 solo para el agua: repartir el paso en varios fotogramas, con 60 fps y la tormenta a ~0,25–0,4x;
    - (c) además, P4 para casi doblarla.
    - **Recomendado: (b).** Es una consecuencia de S1 que las fichas no habían hecho explícita.
-5. **[PREGUNTA] Hietograma de diseño de la tormenta** (forma y duración; es de `clima`; S-5).
+5. **Decidida (2026-11-29): repartida en 1–3 h, α = 0,85 en datos.** Hietograma de diseño de la tormenta** (forma y duración; es de `clima`; S-5).
    - Opciones: lluvia repartida en 1–3 h / todo en un paso.
    - **Recomendado: repartida**: es más realista y permite α = 0,85 (−9 % en el pico, −13 a −18 % en la tormenta, S-7). Con todo en un paso, α queda en 0,7.
-6. **[PREGUNTA] Embalses automáticos (B).**
+6. **Decidida (2026-11-29): descartados.** Embalses automáticos (B).
    - **Recomendado: confirmar el descarte** (×1,00 en dos spikes).
    - Las presas del jugador ya funcionan en G como obstáculo (S-5 P3).
-7. **[PREGUNTA] Meandro cerrado.** Opciones:
+7. **Decidida (2026-11-29): (a), renuncia aceptada.** Meandro cerrado. Opciones:
    - (a) aceptarlo como renuncia de cualquier paquete;
    - (b) medir la 0,25 m para saber si la 0,5 m es una referencia válida;
    - (c) que la generación del mapa no cree meandros tan cerrados (propuesta de diseño, sin estudiar).
    - **Recomendado: (a).**
-8. **[PREGUNTA] ¿GPU con compute (Vulkan) obligatoria?** El agua en CPU no pasa de 0,34x en el pico (S-3).
+8. **Decidida (2026-11-29): sí, obligatoria.** ¿GPU con compute (Vulkan) obligatoria? El agua en CPU no pasa de 0,34x en el pico (S-3).
    - **Recomendado: sí.** La gemela en CPU queda solo para las pruebas y el /soak-test.
-9. **[PREGUNTA] ¿El mismo resultado entre máquinas distintas?** (RR §2.7).
+9. **Decidida (2026-11-29): tolerancia entre máquinas.** ¿El mismo resultado entre máquinas distintas? (RR §2.7).
    - Opciones: tolerancia, como ahora (regla 17) / núcleo de coma fija (+20–50 % **E**).
    - **Recomendado: tolerancia.**
-10. **[PREGUNTA] Asentamiento de las depresiones desconectadas.** Opciones:
+10. **Decidida (2026-11-29): (b) si cabe en los 60 s de generación.** Asentamiento de las depresiones desconectadas. Opciones:
     - (a) el no explícito tal cual (−12–19 %);
     - (b) el no explícito y después unos días de G al generar.
     - En (b), un día en estiaje son ~1,4 s (1440 pasos × 0,96 ms, cuenta propia **E**), pero las charcas desconectadas solo se llenan si llueve.
     - **Recomendado: (b)**, si cabe en los 60 s de generación.
-11. **[PREGUNTA] Mapa de 8 km.**
+11. **Decidida (2026-11-29): 4 km de referencia; 8 km con pérdida de tiempo real.** Mapa de 8 km.
     - Opciones: se admite perdiendo velocidad (G: pico ~5–6x **E**) / el agua se dimensiona para 4 km.
     - **Recomendado: 4 km como referencia del presupuesto; 8 km, con pérdida de tiempo real.**
-12. **[PREGUNTA] Fenómenos lentos fuera del método** (RR, preguntas 1–3): ¿realismo percibido o de ecuaciones?, erosión, afloramientos del freático.
+12. **Decidida (2026-11-29): se deciden al propagar a hidrología.** Fenómenos lentos fuera del método (RR, preguntas 1–3): ¿realismo percibido o de ecuaciones?, erosión, afloramientos del freático.
     - No cambian la elección del método.
     - **Recomendado: decidirlos después, al propagar a hidrología.**
     - Nota: la infiltración dentro de la tormenta (Green–Ampt, < 1 % **E**) bajaría la escorrentía real por debajo del 100 % y, con ella, el coste de la tormenta (con el 5 %, G ya va a ~1x).
@@ -213,4 +230,4 @@ Cada ADR tiene que citar sus TR. Faltan dos TR (obstáculos y acequias, S-5 y S-
 9. **Publicación del agua a los demás sistemas** (TR-agua-005): resumen por trozo en cada paso y lámina completa asíncrona.
 
 ## Preguntas abiertas
-Las doce de la sección 4, todas con la opción recomendada indicada y ninguna aplicada.
+Ninguna. Las doce de la sección 4 las decidió el usuario el 2026-11-29 (la recomendada en todas); ver «Decisiones del usuario». Hidrología no cambia todavía por el agua: se hará con los ADR.
