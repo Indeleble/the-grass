@@ -474,3 +474,8 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario sobr
 ## Cambio aprobado por el usuario (2026-11-27) — tramo En ejecución
 Sesión principal en modo admin, decisión del usuario («recomendadas en todas»), según obras OB2. Sin /design-review; el estado sigue siendo aprobado.
 - Estados, tramo: la fila Pendiente → En ejecución pasa de «obras le asigna colonos» a «llega el primer colono al sitio del tramo».
+
+## Cambio aprobado por el usuario (2026-11-29): consulta de extracción (M28) y plataforma de unión en ladera (U1)
+Sesión auxiliar de la principal en modo admin (decisiones de `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md`). El estado sigue siendo aprobado.
+- **Regla 8:** consulta de solo lectura «¿aceptaría `extraer_celda` y cuánto bajaría?» (M28) y la plataforma de una unión de caminos sigue la pendiente: horizontal de lado y en rampa en el sentido de la ladera (U1; su corte y relleno se rigen por `ajuste_terreno_max_m` de caminos).
+- pruebas.md: CA-91 y CA-92.
