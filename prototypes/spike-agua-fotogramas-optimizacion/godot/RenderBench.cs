@@ -37,11 +37,15 @@ public partial class RenderBench : Node3D
         int lag = _a.Int("lag", 3); GpuIntWater.GroupsFactor = _a.Dbl("groups-factor", 2);
         GpuWaterRender.Kernel = _a.Str("kernel", "fused"); // spike-agua-optimizacion-tormenta (P2)
         GpuWaterRender.CflFromSubsteps = _a.Int("cfl-from", 0); // spike-agua-cfl-local-acequias, option D
+        // spike-agua-fotogramas-optimizacion: exact optimisations (opt=shm,pack,const) and one step over several frames
+        // (split=on frame-ms=<water GPU ms per frame>)
+        GpuWaterRender.Opts = _a.Str("opt", "");
+        _split = _a.Str("split", "off") == "on"; _frameBudgetMs = _a.Dbl("frame-ms", 4);
         float side = (float)_a.Dbl("lado", _c.coste.lado_m), cell = (float)_a.Dbl("celda", _c.coste.celda_m);
         var sw = Stopwatch.StartNew();
         _g = Grid.From(new Terrain(side, cell, seed, _c.valle, 16));
         var twin = new IntWater("twin", _g, _c.agua, 16, Array.Empty<int>()); twin.InitChannel(_q);
-        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} kernel={GpuWaterRender.Kernel} alfa={Registro.F(_c.agua.alfa_cfl, "0.00")} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
+        _log($"RENDER-BENCH map={side} m cell={cell} cells={(long)_g.Nx * _g.Ny:N0} flow={_a.Str("flow", "pico")} q={Registro.F(_q, "0.000")} lag={lag} warm={_warm} steps={_steps} spf={_spf} kernel={GpuWaterRender.Kernel} opt={(GpuWaterRender.Opts.Length > 0 ? GpuWaterRender.Opts : "-")} split={(_split ? "on" : "off")} frame_ms={Registro.F(_frameBudgetMs, "0.0")} alfa={Registro.F(_c.agua.alfa_cfl, "0.00")} fps_cap={_a.Int("fps", 60)} sim={_sim} rd={_a.Str("rd", "main")} terrain_gen_s={Registro.F(sw.Elapsed.TotalSeconds, "0.0")}");
 
         if (_a.Str("rd", "main") == "local") { RunLocal(twin.V, lag); return; }
 
@@ -191,9 +195,46 @@ void fragment() {
     private long _measureStartFrame, _endFrame = -1; private double _endS; private bool _capturing;
     private async Task CaptureThen(string path) { path = ProjectSettings.GlobalizePath(path); await Capture.SaveAfterFrames(this, path, 3); _log($"captured {path}"); _capturing = false; }
 
+    // split: the frame records substeps up to the water budget (frame-ms / estimated ms per substep, from the GPU timestamps of the
+    // previous frames). The clock only decides where a step is cut, never its result. At most spf steps are started per frame.
+    // Cost model: ms per (substep × workgroup launched), so the jump when the rain launches every tile is foreseen from the CPU side.
+    private bool _split; private double _frameBudgetMs, _msPerSub = 1e-5;
+    private readonly List<double> _subPerFrame = new(); private long _rainAccum, _priorFrom = -1; private bool _priorDone;
+    private void StepFrameSplit(GpuWaterRender w)
+    {
+        double left = _frameBudgetMs; int started = 0, recorded = 0;
+        while (true)
+        {
+            if (!w.StepOpen)
+            {
+                if (w.StepIndex >= _warm + _steps || started >= _spf) break;
+                if (!w.CanRecord) { _stalls++; if (Measuring) _stallsMeasure++; break; }
+                ApplyObstacles(w);
+                int ru = RainUnitsAt(w.StepIndex); _rainAccum += ru;
+                int activeU = (int)Math.Ceiling(_c.agua.profundidad_activa_m * _g.Cell * _g.Cell / _c.agua.UnitM3);
+                if (_priorFrom < 0 && ru > 0 && _rainAccum + ru > activeU) _priorFrom = w.StepIndex;
+                w.BeginStep(_dt, _q, ru); started++;
+            }
+            double perSub = _msPerSub * w.OpenGroups;
+            // Mass activation: the tiles under the rain become active in the step in which the rain fallen so far passes the active
+            // depth (known on the CPU side). From that step until one of its frames has been timed, a prior (full-sub-ms, a
+            // calibration value of the machine) is the floor; otherwise that frame is cut with the cost of the dry map.
+            if (_priorFrom >= 0 && !_priorDone && w.StepIndex >= _priorFrom) perSub = Math.Max(perSub, _a.Dbl("full-sub-ms", 1.0));
+            int budget = (int)(left / perSub);
+            if (budget < 2 && recorded > 0) break; // a frame always records at least one pair of substeps
+            int done = w.RecordChunk(budget); left -= done * perSub; recorded += done;
+            if (!w.StepOpen && Measuring) _substeps.Add(w.LastN);
+        }
+        if (Measuring && recorded > 0) _subPerFrame.Add(recorded);
+        if (Measuring && _splitDbg.Count < 12 && (recorded > 40 || _splitDbg.Count < 4)) _splitDbg.Add($"f{_frame} step={w.StepIndex} rec={recorded} groups={w.OpenGroups} rain={w.OpenRain} prior_from={_priorFrom} prior_done={_priorDone} est={F(_msPerSub * 1000, "0.0000")}");
+    }
+    private readonly List<string> _splitDbg = new();
+
     private void StepFrame()
     {
         var w = _w!; var rd = RenderingServer.GetRenderingDevice();
+        if (_split) StepFrameSplit(w);
+        else
         for (int s = 0; s < _spf; s++)
         {
             if (w.StepIndex >= _warm + _steps) break; // spike-agua-optimizacion-tormenta: same step count at any steps per frame
@@ -219,19 +260,22 @@ void fragment() {
 
     private void ReadTimestamps()
     {
-        if (_w == null || !Measuring) return;
+        if (_w == null || (!Measuring && !_split)) return;
         var rd = RenderingServer.GetRenderingDevice();
         ulong fr = rd.GetCapturedTimestampsFrame(); if (fr == _lastTsFrame) return; _lastTsFrame = fr;
         uint cnt = rd.GetCapturedTimestampsCount();
-        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false; long aStep = -1;
+        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false; long aStep = -1; long aLen = 0, subs = 0;
         for (uint i = 0; i < cnt; i++)
         {
             string nm = rd.GetCapturedTimestampName(i); ulong t = rd.GetCapturedTimestampGpuTime(i);
-            if (nm.StartsWith("agua_ini:")) { a = t; aStep = long.Parse(nm[9..]); }
-            else if (nm == "agua_fin" && a > 0) { wsum += t - a; anyW = true; _stepGpuMs[aStep] = (t - a) / 1e6; a = 0; }
-            else if (nm == "pinta_ini") p0 = t; else if (nm == "pinta_fin" && p0 > 0) { _paintGpuMs.Add((t - p0) / 1e6); p0 = 0; }
+            if (nm.StartsWith("agua_ini:")) { a = t; var parts = nm.Split(':'); aStep = long.Parse(parts[1]); aLen = parts.Length > 3 ? long.Parse(parts[2]) * long.Parse(parts[3]) : 0; if (_priorFrom >= 0 && aStep >= _priorFrom) _priorDone = true; }
+            else if (nm == "agua_fin" && a > 0) { wsum += t - a; subs += aLen; anyW = true; _stepGpuMs[aStep] = (_stepGpuMs.TryGetValue(aStep, out var prev) && _split ? prev : 0) + (t - a) / 1e6; a = 0; }
+            else if (nm == "pinta_ini") p0 = t; else if (nm == "pinta_fin" && p0 > 0) { if (Measuring) _paintGpuMs.Add((t - p0) / 1e6); p0 = 0; }
         }
-        if (anyW) _waterGpuMs.Add(wsum / 1e6); // GPU timestamps come in ns (checked: µs would give 2 s per step)
+        // split: budget controller (smoothed ms per substep of the frames already timed)
+        // rises at once, falls slowly: a frame over the budget costs more than one under it
+        if (_split && anyW && subs > 0) { double smp = wsum / 1e6 / subs; _msPerSub = Math.Max(1e-8, smp > _msPerSub ? smp : 0.8 * _msPerSub + 0.2 * smp); }
+        if (anyW && Measuring) _waterGpuMs.Add(wsum / 1e6); // GPU timestamps come in ns (checked: µs would give 2 s per step)
     }
 
     private static double Pct(List<double> v, double p) { if (v.Count == 0) return 0; var s = v.OrderBy(x => x).ToList(); return s[Math.Min(s.Count - 1, (int)Math.Ceiling(p * s.Count) - 1)]; }
@@ -259,6 +303,9 @@ void fragment() {
         double wm = Banco.Mediana(_waterGpuMs), wmax = _waterGpuMs.Count == 0 ? 0 : _waterGpuMs.Max();
         double budget = _c.presupuesto.GpuMsPorSegundo;
         _log($"SPEED achieved: steps/s={F(stepsPerS, "0.0")} -> {F(stepsPerS / steps1x, "0.00")}x | by GPU budget ({_c.presupuesto.gpu_ms_por_fotograma} ms/frame): median={F(budget / (wm / _spf * steps1x), "0.00")}x worst={F(budget / (wmax / _spf * steps1x), "0.00")}x");
+        if (_split) _log($"SPLIT frame_ms_budget={F(_frameBudgetMs, "0.0")} frames_per_step={F(frames / (double)Math.Max(1, stepsMeasured))} substeps_per_frame: {Stat(_subPerFrame)} | water_gpu_ms_per_step={F(_waterGpuMs.Sum() / Math.Max(1, stepsMeasured))} water_gpu_ms_total={F(_waterGpuMs.Sum(), "0")} ms_per_substep_x_1000_groups_last={F(_msPerSub * 1000, "0.0000")}");
+        foreach (var l in _splitDbg) _log("SPLIT-DBG " + l);
+        if (!_split) _log($"SPLIT off | water_gpu_ms_per_step={F(_waterGpuMs.Sum() / Math.Max(1, stepsMeasured))} water_gpu_ms_total={F(_waterGpuMs.Sum(), "0")}");
         if (_lam.Count > 0)
         {
             var lamFrameMs = new List<double>();

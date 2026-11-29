@@ -24,7 +24,7 @@ public static class GEquiv
     public static void Run(Args a, Cfg c, Action<string> log)
     {
         var f = c.fidelidad; uint seed = a.UInt("seed", 42); float dt = c.agua.paso_mundo_s;
-        string scen = a.Str("scenario", "hydro"); string kernel = a.Str("kernel", "fused"); GpuWaterRender.Kernel = kernel;
+        string scen = a.Str("scenario", "hydro"); string kernel = a.Str("kernel", "fused"); GpuWaterRender.Kernel = kernel; GpuWaterRender.Opts = a.Str("opt", "");
         int m = GCfl.CflFactor(kernel); int lag = a.Int("lag", c.lts.retardo_subpasos_gpu);
         float kappa = kernel.EndsWith("v") ? 1f : 0f; // G cfl<m> = twin cfl<m>-i-k0; cfl<m>v = cfl<m>-i
         var g = Grid.From(new Terrain(f.lado_m, f.celda_cand_m, seed, c.valle.With(f.ruido_amplitud_m, f.jitter_centro_m), 16));
@@ -47,7 +47,7 @@ public static class GEquiv
             var cells = new List<int>(); for (int y = y0; y < y0 + 10; y++) for (int x = x0; x < x0 + 10; x++) cells.Add(y * g.Nx + x);
             oc = cells.ToArray(); oz0 = oc.Select(i => g.Z[i]).ToArray(); float top = oz0.Max() + 2.5f; oz = oc.Select(_ => top).ToArray();
         }
-        log($"GPU-EQUIV2 scenario={scen} kernel={kernel} alfa={F(c.agua.alfa_cfl, "0.00")} m={m} lag={lag} tile={c.agua.tamano_trozo} act_every={c.agua.activacion_cada_subpasos} 1 km steps={steps} device='{gpu.Device}'");
+        log($"GPU-EQUIV2 scenario={scen} kernel={kernel} opt={(GpuWaterRender.Opts.Length > 0 ? GpuWaterRender.Opts : "-")} alfa={F(c.agua.alfa_cfl, "0.00")} m={m} lag={lag} tile={c.agua.tamano_trozo} act_every={c.agua.activacion_cada_subpasos} 1 km steps={steps} device='{gpu.Device}'");
         int nDiff = 0; var lines = new List<string>();
         void Compare(string when)
         {

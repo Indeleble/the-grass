@@ -2,7 +2,7 @@
 # Prints (and appends to -Out) whether another session is using the machine: dotnet / Godot processes that are not this worktree's and
 # not the compiler server. spike-agua-6 runs without a clock in parallel; every measurement records this line.
 param([string]$Out = '')
-$me = 'spike-agua-7'
+$me = 'spike-agua-9'
 $procs = Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(dotnet|Godot.*)\.exe$' -and $_.CommandLine -notmatch 'VBCSCompiler|MSBuild\.dll|vstest' -and $_.CommandLine -notmatch $me }
 $other = @($procs | ForEach-Object { "$($_.ProcessId):$($_.Name):" + (($_.CommandLine -replace '\s+', ' ') | ForEach-Object { if ($_.Length -gt 160) { $_.Substring(0, 160) } else { $_ } }) })
 $s6 = @($procs | Where-Object { $_.CommandLine -match 'spike-agua-6' }).Count -gt 0

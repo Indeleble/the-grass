@@ -61,6 +61,9 @@ void main() {
     /// <summary>Kernel variant for the next instances: fused (G of the fourth spike), noreset, empty (profile), tb2, tb4;
     /// spike-agua-cfl-local-acequias: cfl&lt;m&gt; (local CFL by faces, factor m). The tile (8 or 16) comes from tamano_trozo.</summary>
     public static string Kernel = "fused";
+    /// <summary>spike-agua-fotogramas-optimizacion: exact optimisations of the fused step (GOpt): any of shm, pack, const.</summary>
+    public static string Opts = "";
+    private readonly bool _pack;
     private readonly string _variant; private readonly bool _fusedLike; private readonly int _tbK; private long _win;
 
     // spike-agua-cfl-local-acequias: the tile (= workgroup) is a parameter (8 or 16); local CFL factor m (1 = off)
@@ -135,6 +138,22 @@ void main() {
             if (GCfl.FusedStep(16) != GpuIntWaterFused.StepSrc) throw new InvalidOperationException("FusedStep(16) must be the original text");
             _shR = Compile(GpuIntWaterFused.ResetSrc);
             _shA = Compile(_fusedLike ? GpuIntWaterFused.ActivateSrc : GVariants.ActivateNoResetSrc);
+            if (Opts.Length > 0)
+            {
+                if (_variant != "fused" || TS != 16) throw new ArgumentException("opt= only with kernel=fused and tile 16");
+                _pack = GOpt.Has(Opts, "pack");
+                // literals taken from the very bytes that Push writes: the same float bits as the push constants
+                Push(1f, 0, false);
+                string I(int off) => BitConverter.ToInt32(_push, off).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                string Fl(int off) => GOpt.Lit(BitConverter.ToSingle(_push, off));
+                var consts = new Dictionary<string, string>
+                {
+                    ["nx"] = I(0), ["ny"] = I(4), ["tilesX"] = I(8), ["tilesY"] = I(12), ["dx"] = Fl(20), ["g"] = Fl(24), ["n2"] = Fl(28),
+                    ["hmin"] = Fl(32), ["uToD"] = Fl(40), ["area"] = Fl(44), ["activeU"] = I(48), ["inY0"] = I(56), ["inY1"] = I(60)
+                };
+                _shS = Compile(GOpt.Step(Opts, consts));
+            }
+            else
             _shS = Compile(_variant switch { "fused" => GCfl.FusedStep(TS), "fi" => GCfl.FusedStepImplicit(TS), "noreset" => stepNoReset, "empty" => GVariants.StepEmptySrc, _ => GVariants.StepTbSrc(_tbK) });
         }
         _pR = _rd.ComputePipelineCreate(_shR); _pA = _rd.ComputePipelineCreate(_shA); _pS = _rd.ComputePipelineCreate(_shS);
@@ -143,7 +162,8 @@ void main() {
         for (long i = 0; i < n; i++) { int t = (int)((i / Nx / TS) * TilesX + (i % Nx) / TS); if (v0[i] > tileMax[t]) tileMax[t] = v0[i]; }
         foreach (int c in inlet) forced[(c / Nx / TS) * TilesX + (c % Nx) / TS] = 1;
         _buf[0] = Buf(Bytes(g.Z)); _buf[1] = Buf(Bytes(v0)); _buf[2] = Buf(Bytes(v0));
-        for (int b = 3; b <= 10; b++) _buf[b] = Buf(new byte[n * 4]);
+        // pack: q and carries of both faces in one vec4 per cell (3 = in, 4 = out); 5–10 are unused placeholders
+        for (int b = 3; b <= 10; b++) _buf[b] = Buf(new byte[_pack ? (b <= 4 ? n * 16 : 16) : n * 4]);
         _buf[11] = Buf(Bytes(tileMax)); _buf[12] = Buf(new byte[_nt * 4]); _buf[13] = Buf(new byte[_nt * 4]);
         _buf[14] = Buf(Bytes(new uint[] { 0, 1, 1, 0 })); _buf[15] = Buf(new byte[_nt * 4]); _buf[16] = Buf(new byte[MaxSub * 4]); _buf[17] = Buf(Bytes(forced));
         if (_cflM > 1)
@@ -428,10 +448,71 @@ void main() { int k = int(gl_GlobalInvocationID.x); if (k >= p.n) return; z[e[k]
 
     public int[] ReadV() { var b = _rd.BufferGetData(_buf[1]); var v = new int[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
     /// <summary>Face discharges of the current state (m²/s): x faces (cell i → i+1) and y faces (i → i+Nx).</summary>
-    public float[] ReadQx() => ReadF(3);
-    public float[] ReadQy() => ReadF(5);
+    public float[] ReadQx() => _pack ? ReadPacked(0) : ReadF(3);
+    public float[] ReadQy() => _pack ? ReadPacked(1) : ReadF(5);
     private float[] ReadF(int buf) { var b = _rd.BufferGetData(_buf[buf]); var v = new float[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
-    public ulong Hash() => Water2.Fnv(Water2.Fnv(Water2.Fnv(Water2.FnvSeed, ReadV()), ReadF(3)), ReadF(5));
+    private float[] ReadPacked(int comp) { var all = ReadF(3); var v = new float[all.Length / 4]; for (int i = 0; i < v.Length; i++) v[i] = all[4 * i + comp]; return v; }
+    public ulong Hash() => Water2.Fnv(Water2.Fnv(Water2.Fnv(Water2.FnvSeed, ReadV()), ReadQx()), ReadQy());
+
+    // spike-agua-fotogramas-optimizacion (W4): one world step recorded over several frames. BeginStep fixes the substep count from the
+    // lagged summary exactly as RecordStep; RecordChunk records the next substeps (a multiple of the activation window, so every chunk
+    // starts with an activation and ends with the state in buffer A) and, after the last one, the summary copies and the async request.
+    // The dispatch sequence is the one of RecordStep cut into compute lists: where it is cut cannot change the result.
+    private bool _open; private int _sN, _sK, _sRainU; private float _sDt;
+    public bool StepOpen => _open;
+    public int OpenGroups => _groups;
+    public bool OpenRain => _sRainU > 0;
+
+    public void BeginStep(float worldDt, float q, int rainUnits = 0)
+    {
+        if (!_fusedLike || _cflM > 1 || _local || _open) throw new InvalidOperationException("split: fused kernel on the main device, one step at a time");
+        int maxU = _maxU0, active = 0;
+        if (StepIndex >= Lag) { var s = _ready[StepIndex - Lag]; maxU = s.MaxU; active = s.Active; _ready.TryRemove(StepIndex - Lag - 1, out _); }
+        int n = P.Substeps(worldDt, Dx, (float)(maxU * _unit / _area)); n += n & 1;
+        LastCoarse = n; LastThrU = -1;
+        float dt = worldDt / n;
+        var units = new int[n];
+        for (int k = 0; k < n; k++) if (q > 0) { _inCarry += (double)q * dt / _unit; long u = (long)Math.Floor(_inCarry); _inCarry -= u; units[k] = (int)u; UnitsIn += u; }
+        _rd.BufferUpdate(_buf[16], 0, (uint)(n * 4), Bytes(units));
+        if (rainUnits > 0) ForceAllTiles();
+        _groups = GpuIntWater.GroupsFactor <= 0 || active == 0 || StepIndex < _forceAllUntil ? _nt : Math.Min(_nt, (int)(GpuIntWater.GroupsFactor * active) + GpuIntWater.GroupsMargin);
+        _groupsLog[StepIndex] = _groups;
+        _sN = n; _sK = 0; _sDt = dt; _sRainU = rainUnits; _open = true; LastN = n; LastActive = active;
+    }
+
+    /// <summary>Records up to maxSub substeps of the open step into this frame; returns how many.</summary>
+    public int RecordChunk(int maxSub)
+    {
+        // even chunks (state back in buffer A); a chunk may start in the middle of an activation window: `first` depends on k alone
+        int len = Math.Min(Math.Max(2, maxSub / 2 * 2), _sN - _sK);
+        _rd.CaptureTimestamp($"agua_ini:{StepIndex}:{len}:{_groups}:{(_sRainU > 0 ? 1 : 0)}");
+        long cl = _rd.ComputeListBegin();
+        if (_sK == 0)
+        {
+            if (_pendingEdits > 0) RecordEdits(cl);
+            if (_sRainU > 0) RecordRain(cl, _sRainU);
+        }
+        for (int k = _sK; k < _sK + len; k++)
+        {
+            bool first = k % A == 0; Push(_sDt, k, first);
+            if (first) { Dispatch(cl, _pR, _sR, 1); Dispatch(cl, _pA, _sA, (uint)((_nt + 63) / 64)); }
+            Dispatch(cl, _pS, (k & 1) == 0 ? _sS0 : _sS1, (uint)_groups);
+        }
+        _rd.ComputeListEnd();
+        _sK += len;
+        if (_sK == _sN)
+        {
+            _rd.BufferCopy(_buf[11], _sum, 0, 0, (uint)(_nt * 4));
+            _rd.BufferCopy(_buf[15], _sum, 0, (uint)(_nt * 4), (uint)(_nt * 4));
+            _rd.BufferCopy(_buf[14], _sum, 0, (uint)(_nt * 8), 4);
+            _rd.BufferClear(_buf[15], 0, (uint)(_nt * 4));
+            long step = StepIndex;
+            _rd.BufferGetDataAsync(_sum, Callable.From((byte[] d) => OnSummary(step, d)));
+            _open = false; StepIndex++;
+        }
+        _rd.CaptureTimestamp("agua_fin");
+        return len;
+    }
     public long Imbalance() { var v = ReadV(); long s = 0; foreach (var x in v) s += x; return UnitsStart + UnitsIn + UnitsRain - UnitsOut - s; }
 
     public void Dispose()
