@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0001 — Método del agua
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
 sustituye: nada
@@ -265,7 +265,7 @@ Los mods no ven el solver. Actúan con comandos (terraformar, construir) y leen 
 ## Riesgos
 - Determinismo y funcionamiento entre fabricantes de GPU sin medir. No se mide antes de aprobar: la máquina de referencia es solo este portátil (decisión del usuario S10) y la tolerancia ya está admitida.
 - El reparto en fotogramas: medido en S-9, mismo hash y balance 0 en 12 pasadas, 60 fps (p95 ≤ 16,9 ms).
-- Con obstáculos, G y la gemela bajan a IoU 0,95 con α = 0,85 (era 0,9985 con α = 0,7), causa sin aislar (S-9) → tarea corta para aislarla antes de aprobar este ADR (decisión del usuario).
+- Con obstáculos, G y la gemela bajan a IoU 0,95 con α = 0,85, causa sin aislar (S-9 y diagnóstico agua-obstaculos): con el obstáculo activo la IoU es 0,9998; la caída aparece solo en el transitorio tras retirarlo, y coincide con 69 pasos de subpasos distintos (sospecha: el máximo que fija los subpasos se desfasa tras editar la cota). Se aísla en la primera historia del agua, al reescribir la gemela con TDD.
 - El reloj de la GPU cambia con la carga (1080–2475 MHz) y mueve el coste hasta un 30 % → todo presupuesto en ms fija la carga a la que se mide (ADR de tiempo y presupuesto).
 - Tirones de ~450 ms del sistema, ajenos al juego: se aceptan en la máquina de referencia (S10).
 - La gemela es lenta (0,23x en el pico): un /soak-test largo a 4 km puede durar horas (**E**, cuenta propia) → ver preguntas abiertas.
@@ -295,7 +295,7 @@ No hay código en `src/`. Los prototipos de los spikes son desechables: el núcl
 ## Criterios de validación
 - La gemela cumple la fidelidad: hidrograma con IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m; tormenta repartida en 1 y 3 h con pico ≤ 5 % frente a la 2D de 2 m.
 - Balance exactamente 0 en todos los escenarios, con ediciones de cota, lluvia, extracciones y canales.
-- GPU frente a gemela dentro de la tolerancia en hidrograma, tormenta, obstáculos y canales.
+- GPU frente a gemela dentro de la tolerancia (usuario, 2026-11-29): IoU ≥ 0,997 en hidrograma y lluvia; IoU ≥ 0,99 con obstáculo activo; el transitorio tras retirar un obstáculo se informa aparte, sin umbral, hasta aislar su causa. Canales: misma tolerancia que el hidrograma.
 - Mismo hash: con y sin render, con 1 y con N fotogramas por paso, antes y después de guardar y cargar, y con 1–16 hilos en la gemela.
 - Mediana del pico ≤ 4 ms de GPU en la máquina de referencia con el render; 60 fps durante la tormenta de diseño.
 - /soak-test con semilla fija sin regresiones del hash de la gemela.
@@ -315,5 +315,5 @@ Sin subagentes (regla de ahorro de la sesión). Revisión propia:
 5. **[PREGUNTA: aplicada la recomendada]** Extracciones mayores que el agua disponible: el núcleo recorta a lo que hay y la cantidad real vuelve con el resumen, R pasos después. Hay que contrastarlo con la regla 12 de hidrología (saldo de agua retirada), que esta sesión no leyó.
 6. **[PREGUNTA]** Días de G en el asentamiento y si llevan lluvia: sin medir (horas). Valor en datos; la validación comprueba los 60 s. Se fija al implementar el asentamiento, midiendo.
 7. Cerrada: no se mide en otras máquinas (S10, solo este portátil).
-8. **[PREGUNTA]** Causa de la bajada a IoU 0,95 entre G y la gemela con obstáculos (S-9). Tarea corta antes de aprobar.
+8. Cerrada (usuario, 2026-11-29): tolerancia por escenario en «Criterios de validación»; la causa del transitorio se aísla en la primera historia del agua.
 9. Fuera de este ADR: formato de la altura (TR-terra-005), contrato con la vista (TR-agua-006), bandas de caminos y cadencias (TR-agua-005), formato del guardado (TR-agua-008), humedad y acuífero (parte de TR-agua-009; dirección del usuario, 2026-11-29: la opción más optimizada, previsiblemente en la GPU junto al agua, a confirmar en su ADR), fenómenos lentos (síntesis §4, decisión 12).
