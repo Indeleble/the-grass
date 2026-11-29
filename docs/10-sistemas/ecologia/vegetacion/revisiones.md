@@ -141,3 +141,8 @@ Huellas (git hash-object):
 Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
 - Pendientes de datos: `colonos/necesidades` pasa de «sin especificar» a enlace (borrador).
 
+
+## Cambio aprobado por el usuario (2026-11-29): etiqueta de origen en plantar y árboles del difunto no talables
+Sesión auxiliar de la principal en modo admin (ciclo de vida, requisito 12; R22 de recolección). El estado sigue siendo aprobado.
+- **Regla 17:** el comando plantar admite una etiqueta de origen (`difunto`) y vegetación publica el estado de la planta por identificador. **Regla 21 y casos límite:** un árbol con etiqueta `difunto` no es talable (se rechaza el comando; sí se puede retirar).
+- pruebas.md: CA-43 y CA-44.
