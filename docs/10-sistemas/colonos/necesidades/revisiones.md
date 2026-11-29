@@ -35,6 +35,14 @@ Decisión del usuario (pregunta O12 de ocio), aplicada por una sesión auxiliar 
 - **Parámetros** nuevos: `jornada_inicio_min`/`max`, `jornada_duracion_min_h`/`max_h`, `fraccion_jornada_antes_comida`. **Pruebas:** CA-61 ajustado; nuevos CA-85 a CA-88.
 - **Preguntas abiertas** 19 (jornada de un genérico) y 20 (ritmo de tiempo), con la recomendada ya escrita; 21 es una propuesta para `colonos/trabajo`.
 
+## Cambio aprobado por el usuario (2026-11-29): jornada sin límites, cambio de puesto a las 00:00, plazas del recién nacido y ciclo de vida
+Decisiones J2, J3, C18 y propuestas de ciclo de vida (`production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md`), aplicadas por una sesión auxiliar en modo admin; sigue `estado: aprobado`.
+- **Regla 5b, 7, 9, 20 y parámetros:** la jornada no tiene límites; jornada por defecto de edificio 09:00–18:00 (`jornada_defecto_inicio`/`fin`); retirados `jornada_inicio_min`/`max` y `jornada_duracion_min_h`/`max_h`. Si una jornada no cabe en 24 h se recorta el trabajo por el final (el sueño y las comidas no se tocan); el sueño sigue a la jornada. Pregunta 22 nueva (7,5 h vs `jornada_referencia_h` 8 h; recomendada aplicada).
+- **Regla 5b (cuándo rige):** quien cambia de puesto a las 00:00 estrena la jornada nueva ese día (J3).
+- **Regla 16 y caso 8:** prioridad del recién nacido para la plaza libre de la vivienda de sus padres (C18).
+- **F1, requisito 6, parámetros:** se retira `edad_adulta_anios`; se lee la etapa Infancia (`edad_fin_infancia_anios`). **Regla 21:** orden de la fase 3 trabajo → atributos → ciclo de vida → necesidades. **Regla 19 y pregunta 6:** muerte por privación determinista, sin riesgo ponderado.
+- **Pruebas:** CA-04 renombra el parámetro. Los CA-85 a CA-88 que citan los límites de jornada deben revisarse al escribir las historias.
+
 ## Revisión 2 — 2026-11-27 — Verdict: APPROVED
 Modo: lean (re-revisión ligera; lentes aplicadas por la revisión, sin especialistas: el cálculo exacto se hizo con fracciones) · Tamaño: L · Especialistas: ninguno
 Bloqueos: 0 · Recomendaciones: 5 · Veredicto anterior resuelto: sí (los 8 bloqueos y D1–D11)
