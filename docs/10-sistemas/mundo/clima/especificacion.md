@@ -73,7 +73,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
 4. **Tormentas** (antes en la regla 4 de hidrología). Al empezar cada estación, clima sortea en qué días caen sus `tormentas_por_estacion` tormentas, en días distintos, y qué parte de la lluvia lleva cada una.
    - La lluvia de la estación es `lluvia_mm_estacion` × el factor de lluvia del tipo de año.
    - Cada tormenta se aparta como mucho `variacion_tormenta` del reparto igual, y la suma de la estación es siempre exacta.
-   - Cada tormenta dura un día de juego. Es un evento: ni su número ni su lámina se multiplican por `factor_calendario` (`partida/tiempo`, regla 4).
+   - Cada tormenta cae en un día de juego y lleva su **duración** en horas (decisión del usuario, 2026-11-29; ADR-0001 D6): la lluvia se reparte en esa duración (hietograma) y nunca entra en un solo paso. La duración es un parámetro de `data/` (`duracion_tormenta_h`, rango por ahora 1–3 h) y la fija el sorteo de la tormenta. Es variable: cambiará según avance la partida y el clima regional [PREGUNTA: la regla de esa evolución es de diseño futuro; no se inventa]. Es un evento: ni su número ni su lámina ni su duración se multiplican por `factor_calendario` (`partida/tiempo`, regla 4). La suma de la estación sigue siendo exacta.
    - Los días sin tormenta no llueve.
    - Una estación tiene tormentas si y solo si su `lluvia_mm_estacion` es mayor que 0; la validación rechaza los datos que no lo cumplen (decisión del usuario, 2026-11-26, revisión). Como el factor del año nunca baja de 0,2, ninguna estación con tormentas se queda sin lluvia.
    - Los días y el reparto de la estación e del año n dependen solo de la semilla, de n y de e.
@@ -394,7 +394,8 @@ La fórmula v_loc se define como:
 - **Si una estación tiene tormentas y lluvia 0, o lluvia y ninguna tormenta:** la validación rechaza los datos y nombra el parámetro (regla 4; F2). Con datos válidos, una estación con tormentas siempre tiene lluvia, porque el factor del año no baja de 0,2: no hay tormentas sin agua.
 - **Si la anomalía llega a su tope:** se recorta a ±`anomalia_max_c`, también el primer día de la partida, y la del día siguiente parte del valor recortado (F4).
 - **Si en el mismo paso cambian el año, la estación y el día:** se aplica el orden de la regla 15: año y estación nuevos, sorteo del tipo de año y de las tormentas, tiempo del día y microclima. Los consumidores de las fases 1 a 4 ven todavía el clima del día que se cierra.
-- **El primer día de la partida es parcial:** tiene el tiempo regional de un día entero, y si le toca tormenta, la tormenta cae entera (`partida/tiempo`, regla 3; regla 16).
+- **El primer día de la partida es parcial:** tiene el tiempo regional de un día entero, y si le toca tormenta, la tormenta cae entera, repartida en su duración (`partida/tiempo`, regla 3; regla 16).
+- **Duración de la tormenta (2026-11-29):** nunca es 0 ni cae en un solo paso; con duración fuera de 1–3 h en `data/`, la validación rechaza los datos y nombra `duracion_tormenta_h`. Si una tormenta empezara tan tarde que no cupiera en el día, el instante de inicio es del ADR [PREGUNTA: la franja de inicio es de diseño futuro].
 - **Si el jugador planta, tala, terraforma o el agua cambia a mitad del día:** el microclima no cambia hasta la foto del día siguiente (regla 10). Plantar nunca cambia la lluvia (D14).
 - **Si el radio del microclima o del relieve sale del mapa** (decisión del usuario, 2026-11-26, revisión): la cobertura y el agua se promedian solo con los sitios del mapa; fuera del mapa no hay valle que contar. La cota media z̄ se calcula con el relieve del borde reflejado de forma que continúe su pendiente (reflejo impar), para que el borde no cree hondonadas ni lomas falsas (F6).
 - **Si un sitio es un muro, una pared de roca o tiene lámina de agua:** se le calcula el microclima igual, con la cota del terreno sin muros y su entorno. Que su cobertura sea 0 en un muro o en roca lo garantiza vegetación (contrato de vegetación; clima solo pone a 0 la de un sitio con agua visible, regla 11), y con lámina su H es la de hidrología. Que alguien lo use es cosa de ese sistema.
@@ -483,6 +484,7 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `lluvia_mm_estacion` (primavera / verano / otoño / invierno) | 80 / 18 / 120 / 80 | 0–500 | Deja de ser semiárido | Nada que infiltrar | F2 |
 | `tormentas_por_estacion` (p / v / o / i) | 6 / 2 / 7 / 6 | 0–30 | Lluvia fina que no escurre | Tormentas enormes | F2 |
 | `variacion_tormenta` | 0,6 | 0–0,9 | Tormentas muy desiguales | Todas iguales | F2 |
+| `duracion_tormenta_h` (mín. / máx.; nuevo, 2026-11-29) | 1 / 3 | 1–3 por ahora (evolución futura: [PREGUNTA]) | Aguacero que casi no se reparte | La tormenta se parece a lluvia de todo el día | Regla 4 |
 | `et0_mm_dia` (p / v / o / i; tasa lenta, por día natural) | 4 / 7 / 3 / 1 | 0–10 | Charcas imposibles | El verano no aprieta | Regla 5; hidrología F3 y F4 |
 
 **Clima regional: temperatura, viento y humedad** (nuevos)
@@ -619,7 +621,7 @@ Mientras se use greybox y Kenney, lo que importa es qué tiene que leerse, no el
   - **Tormentas poco torrenciales:** con los valores propuestos, la mayor tormenta ronda 38 mm, el limo nunca escurre y el 35 % de los días son de tormenta. Hidrología cita esos números, así que no se cambian aquí; se mide en el spike.
 
 ## Preguntas abiertas
-Ninguna pregunta abierta: la 6 y la 7 se cerraron el 2026-11-26 (al final de esta sección). Las cinco suposiciones provisionales del borrador las resolvió el usuario en la primera revisión (2026-11-26):
+Una pregunta de diseño futuro abierta (2026-11-29): **[PREGUNTA] evolución de la duración de la tormenta** con el avance de la partida y el clima regional (hoy 1–3 h, regla 4); y, con ella, la franja horaria de inicio de la tormenta. La 6 y la 7 se cerraron el 2026-11-26 (al final de esta sección). Las cinco suposiciones provisionales del borrador las resolvió el usuario en la primera revisión (2026-11-26):
 1. **Cota de referencia:** la del punto de inicio al terminar la generación, fija y guardada; los valores de `data/` son los de un llano abierto a esa cota (regla 1; F7).
 2. **Humedad de un día de tormenta:** por estación, 85 / 75 / 85 / 90 %, y nunca menor que la de la estación (regla 8; F8).
 3. **Helada y Calor:** dos condiciones independientes (antes «marcas»); un sitio puede tener las dos (regla 14; Estados).

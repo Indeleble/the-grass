@@ -661,3 +661,7 @@ Sesión principal en modo admin, decisión del usuario del 2026-11-27. La especi
 ## Cambio aprobado por el usuario (2026-11-27), enlace a necesidades
 Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
 - Dependencias, fila de `colonos/necesidades`: «Sin especificación» pasa a enlace (`colonos/necesidades/especificacion.md`, borrador).
+
+## Cambio admin (2026-11-29): excepción a S1 para el agua
+Sesión principal en modo admin, decisión del usuario (ADR-0001 D6, D14). Sin /design-review; el estado no cambia.
+- Regla 4 (eventos): la tormenta cae repartida en su duración, y durante una tormenta los subpasos del agua de un paso pueden repartirse en varios fotogramas (paso atómico, resultado idéntico, se pierde tiempo real; 10 ms de agua por fotograma). pruebas.md: sin cambios (tiempo no tiene).

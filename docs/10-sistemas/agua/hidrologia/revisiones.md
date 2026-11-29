@@ -268,3 +268,9 @@ Sesión principal en modo admin; el estado no cambia (aprobada).
 - **Confirmada** la combinación de `humedad_campo_pct` por sustrato en una capa mixta: suma ponderada por la retención de cada estrato (`W_campo`, `H_campo = 100 × W_campo / W_max`); con 50 en todos no cambia nada. Ya estaba escrita en F3 y la cubre CA-10g.
 - pruebas.md: sin cambios.
 - Preguntas abiertas de hidrología tras el cambio: 4 (2, 4, 5 y 6).
+
+## Cambio admin (2026-11-29): tormenta repartida en su duración y humedad/acuífero
+Sesión principal en modo admin, decisión del usuario (ADR-0001 D6 y D8). Sin /design-review; el estado no cambia.
+- Regla 4, F0 (paso 1) y F2: la tormenta ya no es «un día de juego» repartido sin más; cae en un día durante la duración que da clima (1–3 h, variable) y la lluvia entra repartida. Sumas exactas por estación intactas.
+- Pendiente de arquitectura: humedad y acuífero, opción más optimizada, previsiblemente en GPU junto al agua (dirección del usuario).
+- pruebas.md: CA-07b.

@@ -194,3 +194,8 @@ Sesión principal en modo admin, con las decisiones del usuario del 2026-11-27 (
 Sesión principal en modo admin (admin15), con la primera revisión de `ecologia/vegetacion` y la decisión del usuario del 2026-11-27. Sin /design-review; el estado no cambia. Ningún número ni regla cambia.
 - Interacción (tabla de dependientes) y Dependencias: vegetación lee solo las temperaturas mínima y máxima locales a ras de suelo, no la humedad ambiental ni el viento (decía que leía las tres). La fila se separa de la de cultivos y estado ecológico, que siguen leyendo las tres.
 - pruebas.md: sin cambios; ningún criterio exige que vegetación lea humedad ni viento.
+
+## Cambio admin (2026-11-29): duración variable de la tormenta
+Sesión principal en modo admin, decisión del usuario (origen: ADR-0001 D6 y D8). Sin /design-review; el estado no cambia.
+- Regla 4: «cada tormenta dura un día de juego» pasa a «cae en un día y lleva su duración (1–3 h por ahora, `duracion_tormenta_h` en `data/`); la lluvia se reparte en esa duración». La suma exacta por estación no cambia. La evolución de la duración con la partida y el clima regional queda como [PREGUNTA] de diseño futuro.
+- Parámetros, casos límite y preguntas abiertas: añadidos. pruebas.md: CA-10b.
