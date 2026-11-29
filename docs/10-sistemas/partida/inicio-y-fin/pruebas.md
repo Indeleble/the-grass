@@ -42,4 +42,7 @@ relacionados: [./especificacion.md]
 | CA-30 | GIVEN una partida Terminada guardada WHEN se carga THEN entra En pausa y Terminada con su resumen | Caso 12; regla 13 | automático (con guardado) |
 | CA-31 | GIVEN una partida en curso WHEN el jugador crea una partida nueva THEN se pide confirmación; al rechazarla no cambia nada | Caso 13 | captura |
 | CA-32 | GIVEN la pantalla de creación WHEN se abre THEN solo ofrece semilla, tamaño (fijo en 4 km) y Crear; no hay opciones de colonos, recursos ni dureza | Regla 1; requisitos de interfaz | captura |
+| CA-34 | GIVEN la partida creada WHEN se leen las pilas del campamento THEN la comida (540 kg) está en una `pila_exterior` y la leña (1,0 m³) en una `pila_de_material`; no hay madera ni herramientas ni semillas | Reglas 6 y 7 | automático |
+| CA-35 | GIVEN una partida Terminada WHEN el jugador elige «nueva partida» o «salir al menú» THEN el estado pasa a Creando (tras la confirmación de caso 13 si procede) o a Sin partida, respectivamente | Regla 11; tabla de estados | automático |
+| CA-36 | GIVEN una partida con mods activos WHEN se guarda THEN el guardado registra semilla, tamaño, mods y versiones | Regla 13 | automático (con guardado) |
 | CA-33 | GIVEN la partida creada WHEN se captura el campamento al amanecer THEN se ven los 12 fundadores, la pila de leña y la comida con su cantidad real, sin marcadores ni avisos de días restantes | Requisitos visuales | captura |
