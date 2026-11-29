@@ -116,3 +116,4 @@ Los criterios propios se comprueban con zonas, almacenamiento y dobles de prueba
 - Se necesita, cuando exista `colonos/trabajo`, un criterio de que el panel de zona y la asignación cuadran (CI-02, CI-03).
 - Segunda ronda (2026-11-28): P-A, P-B y P-C resueltas; CA-55, CA-65 y CA-72 ajustados y CA-73 a CA-76 nuevos. Sin criterios pendientes de ellas.
 - CI-12 y la tabla de sensibilidad de recolección se recalculan con el soak: el campamento quita el edificio de trabajo del camino crítico del día 31.
+| CA-77 | GIVEN el campamento con una zona de extracción asignada y una pila de material marcada como local del campamento WHEN sus genéricos extraen piedra THEN la piedra va a esa pila (hueco > 0) y la zona no queda «sin hueco»; al quitar la marca, la pila deja de contar como local del campamento y lo guardado no se mueve | Regla 16 | automático |

@@ -119,3 +119,8 @@ Sesión principal en modo admin, decisión del usuario («recomendadas en todas�
 - Regla 1: contigüidad de 4 vecinos (celdas que comparten lado), como `produccion/zonas` D4.
 - «Contrato provisional con `produccion/zonas`» pasa a «contrato confirmado» donde seguía (regla 1, regla 8, marcas).
 - `colonos/necesidades` pasa de «sin especificación» a enlace (tabla de interacción).
+
+## Cambio aprobado por el usuario (2026-11-29): marca de local del campamento
+Sesión auxiliar de la principal en modo admin (M30 de minería). El estado sigue siendo aprobado.
+- **Regla 4:** una pila de material (o cualquier almacenamiento terminado) puede marcarse como local del campamento; no cambia admisión, límites ni prioridad.
+- pruebas.md: CA-65.

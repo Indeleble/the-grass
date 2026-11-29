@@ -166,3 +166,8 @@ El documento ya se puede implementar sin adivinar: precedencia de estados, ancla
 - docs/00-vision/pilares.md: 07b9a9188859903235e865e40375d21cd824601e
 - docs/00-vision/descripcion-del-juego.md: 76aede20f09485fb2f83f4eb0cde8fee4aed3260
 - .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+
+## Cambio aprobado por el usuario (2026-11-29): pilas marcables como locales del campamento
+Sesión auxiliar de la principal en modo admin (M30 de minería). El estado sigue siendo aprobado.
+- **Regla 16:** el almacenamiento local del campamento incluye las pilas que el jugador marque como locales del campamento.
+- pruebas.md: CA-77.
