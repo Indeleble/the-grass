@@ -7,7 +7,7 @@ Agua, comida, descanso, refugio y calor; la rutina diaria del colono. Es dueño 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | aprobado | 2026-11-29 | 0 |
+| [Especificación](especificacion.md) | aprobado | 2026-11-29 | 2 (19 y 20) |
 | [Pruebas](pruebas.md) | aprobado | 2026-11-29 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-27 | — |
 <!-- indice:fin -->

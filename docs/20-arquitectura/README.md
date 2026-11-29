@@ -7,5 +7,5 @@ Estado: en construcción. Hoy solo existe el registro TR en borrador. Las capas,
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) | borrador | 2026-11-27 | 5 |
+| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) | borrador | 2026-11-27 | 8 |
 <!-- indice:fin -->

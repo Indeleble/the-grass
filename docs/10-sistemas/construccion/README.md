@@ -7,6 +7,6 @@ Edificios de planta libre generados a partir del dibujo del jugador, y la mecán
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [edificios/](edificios/README.md) | 2 borrador | 2026-11-27 | 1 |
+| [edificios/](edificios/README.md) | 3 borrador | 2026-11-29 | 0 |
 | [obras/](obras/README.md) | 2 aprobado · 1 borrador | 2026-11-27 | 0 |
 <!-- indice:fin -->

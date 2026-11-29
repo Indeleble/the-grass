@@ -9,7 +9,7 @@ Fronteras: `necesidades` es dueño del reparto del día y del hueco de tiempo li
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-29 | 5 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-29 | 1 |
-| [Revisiones](revisiones.md) | borrador | 2026-11-28 | 4 |
+| [Especificación](especificacion.md) | borrador | 2026-11-29 | 0 (14 y 15 decididas el 2026-11-29) |
+| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
+| [Revisiones](revisiones.md) | borrador | 2026-11-28 | — |
 <!-- indice:fin -->

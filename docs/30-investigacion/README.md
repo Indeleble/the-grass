@@ -11,4 +11,12 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — terreno, agua y caminos juntos (R-01, R-04, R-06)](spike-terreno-agua-caminos.md) | borrador | 2026-11-27 | 7 |
 | [Spike — método único del agua](spike-agua-metodo-unico.md) | borrador | 2026-11-27 | 6 |
 | [Spike — agua a 10x: GPU dispersa y multirresolución](spike-agua-gpu-multirresolucion.md) | borrador | 2026-11-27 | 1 |
+| [Spike — agua G con el render y paso local](spike-agua-render-paso-local.md) | borrador | 2026-11-27 | — |
+| [Spike — tormenta repartida, palancas de G y obstáculos](spike-agua-optimizacion-tormenta.md) | borrador | 2026-11-27 | — |
+| [Spike — agua en subrejilla y embalses de nivel horizontal](spike-agua-subrejilla-embalses.md) | borrador | 2026-11-27 | — |
+| [Spike — CFL local por caras y acequias](spike-agua-cfl-local-acequias.md) | borrador | 2026-11-28 | — |
+| [Spike — subrejilla de 8 m con refinado local a 2 m](spike-agua-refinado-local.md) | borrador | 2026-11-28 | — |
+| [Estado del arte del agua](estado-del-arte-agua.md) | borrador | 2026-11-27 | — |
+| [Realismo del agua: fenómenos, ejes y renuncias](agua-realismo-y-renuncias.md) | borrador | 2026-11-27 | — |
+| [Síntesis de la investigación del agua](sintesis-agua.md) | borrador | 2026-11-29 | — |
 <!-- indice:fin -->
