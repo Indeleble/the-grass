@@ -111,4 +111,111 @@ Una **celda anual** tiene estos estados (derivados del reloj y de las órdenes; 
 
 Al pasar a Vacía la celda hace avanzar su posición en la rotación. Una celda con `barbecho` en su rotación se queda en Vacía hasta el siguiente cultivo (una estación de siembra completa como mínimo). **Estados de la zona de explotación `cultivo`** (los deriva zonas): *Sin asignar*, *Sin aforo*, *Capacidad 0*, *Detenido por el productor* con motivo («sin semilla», «nada que hacer», «fuera de ventana») u *Operativo*. Solo `sembrar` tiene motivo «sin semilla»: **la cosecha no se detiene** (regla 10).
 
+### Interacción con otros sistemas
+
+| Sistema | Entra a cultivos | Sale de cultivos | Dueño |
+|---|---|---|---|
+| ecologia/vegetacion | Humedad efectiva y viabilidad (F1 a F3 de vegetación con los parámetros del cultivo), sombra, ET0, plantas con fruta; comandos `plantar` y `cosechar` | Cobertura `c_cult` y demanda `T_cultivos` por celda (cierre de ayer); comandos `plantar` y `cosechar`; «celda con cultivo» (no libre para germinar) | Vegetación (plantas, F1 a F3, F7, F9); cultivos (el estado de la celda anual y sus valores) |
+| mundo/suelo | Salud (fertilidad), capa fértil, `MO`, `pH` por celda, de hoy | Aporte de materia orgánica en kg por celda y paso, que puede ser negativo (F6) | Suelo (estado); cultivos (su aporte) |
+| agua/hidrologia | Humedad `H` y estado Con agua o Inundado, de hoy | `T_cultivos` (sumado por vegetación en T_plantas) | Hidrología (la humedad y el tope del consumo); cultivos (la demanda) |
+| mundo/clima | ET0 de la estación; `T_min_loc` y `T_max_loc` del día (foto del microclima) | — | Clima |
+| produccion/zonas | Tipo de explotación `cultivo`, dominio `agricultura`, aforo, genéricos, reparto, capacidad | Tipo y dominio con sus datos, el contenido de la zona, los estados de proceso | Zonas (capas, aforo, reparto); cultivos (qué es un campo) |
+| colonos/trabajo, colonos/atributos-y-habilidades | Horas efectivas y `ef`; genéricos de agricultura | Categoría de habilidad `agricultura` y sus atributos; horas por m² de cada tarea | Trabajo y atributos (eficiencia y práctica); cultivos (el coste de la tarea) |
+| produccion/recoleccion | F1 (fruta madura) y F2 (horas por kg) para el nopal | Reutiliza su cálculo; no lo redefine | Recolección (F1 y F2) |
+| produccion/recursos-y-materiales, logistica/almacenamiento | Hueco y pilas locales, reservas, montones | Entrada de `comida` (extraída), consumo de `comida` como semilla | Recursos y almacenamiento (reglas); cultivos (cuánto) |
+| colonos/necesidades | Consumo de comida (18 kg por día para 12 colonos) | `comida` en pila | Necesidades |
+| partida/tiempo | Fecha, estación, `factor_calendario`, fases del paso | — | Tiempo |
+| agua/riego (sin especificación) | — | Nada hoy; riego subirá `H` por el aporte de hidrología | Riego |
+| agricultura/ganaderia, produccion/procesos-y-subproductos (sin especificación) | Rastrojo como forraje o cama; enmiendas | Más adelante, rastrojo recogible y grano para pienso o harina | Ellos y cultivos, a acordar |
+| interfaz/capas-de-informacion | — | Estado de cada celda anual (vacía, fase, madura) para la vista | Cultivos (el dato) |
+
+## Fórmulas
+
+Se formula la respuesta de un cultivo anual a su sitio como la de una planta de vegetación (funciones simples y acotadas, no un modelo fisiológico). Las tasas van por **día natural** y en un paso se aplica Δ = `factor_calendario` (≈ 6,0875 con 15 días por estación; `partida/tiempo`, regla 4). Los ejemplos usan los valores propuestos de «Parámetros», que son análisis propio sin fuente, para calibrar en el soak; los coeficientes de cultivo `kc` siguen el método de FAO-56 (Allen et al., 1998) con valores recordados, pendientes de contrastar con su tabla.
+
+### F1. Viabilidad diaria de una celda anual
+`v = adm_sustrato × mín(f_H, f_suelo, f_luz)`, con `f_H` de F2 de vegetación (rango `h_min_pct`–`h_max_pct` y `margen_humedad_pct` del cultivo) sobre `H_ef` de F1 de vegetación (con `alcance_raiz_m` y `tau_humedad_dias` del cultivo); `f_suelo = clamp((F − fert_min) / (fert_opt − fert_min), 0, 1)` con `F` la salud del suelo de hoy; `f_luz = 1 − sombra × (1 − tolerancia_sombra)` con la `sombra` de F3 de vegetación sobre las plantas más altas que el cultivo (altura de cultivo `altura_m`).
+
+**Variables:** las de F1 a F3 de vegetación, con los valores del cultivo (tabla de Parámetros). `adm_sustrato` = 1 si el sustrato de la capa está en `sustratos` del cultivo.
+**Rango de salida:** 0 a 1; el peor factor manda (decisión del usuario, vegetación, preguntas 22 y 28). Sin capa fértil, `F` = 0 y `v` = 0. No hay bonificación por encima de 1.
+**Ejemplo:** `mijo` en limo de arranque (salud 20; `fertilidad_opt` 30, mín 0) con `H_ef` = 30 (rango 8–50: `f_H` = 1) y sin sombra: `f_suelo` = 20 / 30 = 0,667; `v` = 0,667. En grava (F = 2,5): `v` = 0,083. En un suelo de salud 60: `v` = 1.
+
+### F2. Fase y reloj
+`c ← c + Δ` en cada paso desde la siembra. Fase de crecimiento `i` con `fin_i = dias_ciclo × Σ_{j ≤ i} frac_j` (con Σ frac = 1): la fase del paso es la de `c` al **empezar** el paso. `madura` si `dias_ciclo ≤ c < dias_ciclo + dias_ventana_cosecha`; pasada esa ventana, la celda se pierde (regla 9).
+
+**Rango de salida:** una celda cruza una frontera de fase a media paso con error de un paso (≤ 6 días naturales, 1 día de juego); se acepta y el invariante de `partida/tiempo` (regla 4) se cumple por la suma exacta de F3 (la parte de cada fase es proporcional a Δ, y la suma sobre las fases da lo mismo con cualquier velocidad). El primer día de juego es parcial (`partida/tiempo`, regla 3): su Δ es menor.
+**Ejemplo:** `mijo` (ciclo 100 días naturales): sembrado el día 8 de juego, madura cuando `c` ≥ 100, es decir 100 / 6,0875 = 16,43 días de juego después: **desde el día 24,4**; la ventana de 30 días naturales (4,93 días de juego) acaba hacia el día 29,4.
+
+### F3. Potencial y vigor
+`R ← mín(1, R + peso_i × v × Δ / (frac_i × dias_ciclo))` en la fase de crecimiento `i`; `R` no cambia en `madura`.
+`p ← p − dano_estres_dia × (v_estres − v) / v_estres × Δ` si `v < v_estres`; y en el mismo paso: `p ← p − dano_helada_i × [T_min_loc < t_helada_letal_i_c] − dano_calor × [T_max_loc > t_calor_max_c] − dano_anegamiento_dia × Δ × [agua visible en la celda]`; `p ← máx(0, p)`. Si `p` llega a 0, la celda se pierde.
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| R | float | 0–1 | — | calculado | Potencial de cosecha acumulado de la celda |
+| p | float | 0–1 | — | calculado | Vigor del cultivo (fracción de la siembra que sigue viva); no se recupera |
+| `peso_i` | float | 0–1 | — | data/ | Cuánto del rendimiento se decide en la fase `i`; Σ peso = 1 (validación) |
+| `frac_i` | float | > 0 | — | data/ | Fracción del ciclo que dura la fase `i`; Σ frac = 1 (validación: divide) |
+| `dias_ciclo` | float | 20–400 | días naturales | data/ | Duración de las fases de crecimiento |
+| `v_estres`, `dano_estres_dia` | float | 0,05–0,5; 0,001–0,2 | —; 1/día natural | data/ | Como en vegetación F5 |
+| `dano_helada_i`, `t_helada_letal_i_c` | float | 0–1; −40–10 | por día de juego; °C | data/ | Pérdida de vigor y umbral de la fase `i` |
+| `dano_calor`, `t_calor_max_c` | float | 0–1; 25–60 | por día de juego; °C | data/ | Ídem para el calor |
+| `dano_anegamiento_dia` | float | 0–0,2 | 1/día natural | data/ | Pérdida por día natural con agua visible |
+| T_min_loc, T_max_loc | float | — | °C | mundo/clima | Mínima y máxima locales del día |
+
+**Rango de salida:** `R` de 0 a 1 (cada fase suma como mucho su peso: con `v` = 1 durante toda la fase, `peso_i`). `p` de 0 a 1, con el recorte a 0 al final. Las heladas y el calor son **eventos** de un día de juego (no se escalan por Δ); la sed y el anegamiento son tasas lentas (sí).
+**Ejemplos** (`mijo`, pesos 0,05 / 0,25 / 0,35 / 0,35; fracciones 0,12 / 0,38 / 0,12 / 0,38): en floración (12 días naturales) con `v` = 0,667 y Δ = 6,0875: ΔR = 0,35 × 0,667 × 6,0875 / 12 = **0,118** por paso; a lo largo de la fase, 0,35 × 0,667 = 0,233. Con `v` = 0,667 todo el ciclo, `R` final = 0,667. Una noche de −1 °C en floración (umbral 2 °C, `dano_helada` 0,5): `p` baja de 1 a 0,5; otra noche así la pierde (celda perdida). En la fase vegetativa (umbral 0 °C) la misma noche no hace nada.
+
+### F4. Rendimiento de una celda
+`Y = y_max_kg_m2 × R × p × área`, en kg de `comida`.
+
+**Variables:** `y_max_kg_m2` (data/, kg por m² con `v` = 1 y sin daños; `mijo` 0,15, `lenteja` 0,10); `área` la de la celda (→ ADR: resolución de la rejilla).
+**Rango de salida:** 0 a `y_max × área`. La **fertilidad ya está en `R`** (por `f_suelo` de F1): no se multiplica dos veces.
+**Ejemplo:** `mijo` en limo de arranque (`R` = 0,667, `p` = 1), celda de 16 m² de ejemplo: Y = 0,15 × 0,667 × 16 = **1,6 kg** (0,1 kg/m²). Con una helada en floración (`p` = 0,5): 0,8 kg. Con salud 60: 2,4 kg.
+
+### F5. Cobertura y demanda de agua de una celda
+`c_cult = c_fase × p` y `T_cultivos = ET0[e] × kc × c_cult`, con `c_fase` la cobertura de la fase (en `madura`, la de `madura`; en una celda vacía o con agua visible, `c_cult` = 0).
+
+**Variables:** `c_fase` (data/, 0–1, por fase); `kc` (data/, 0–1,5: `mijo` 1,0, `lenteja` 1,1; FAO-56, valor de la etapa media); ET0 de clima.
+**Rango de salida:** `c_cult` 0 a 1; `T_cultivos` 0 a ET0 × 1,5, en mm por día natural; hidrología recorta la suma T_plantas con su tope.
+**Ejemplo:** verano (ET0 = 7), `mijo` en llenado (`c_fase` 0,8) con `p` = 1: `c_cult` = 0,8; `T_cultivos` = 7 × 1,0 × 0,8 = 5,6 mm por día natural. Con `p` = 0,5, 2,8 mm.
+
+### F6. Aporte de materia orgánica
+- **Siembra** (el paso en que se completa `sembrar`): `aporte = −laboreo_kg_m2 × área`.
+- **Cosecha o pérdida** (el paso en que la celda pasa a Vacía): `aporte = raiz_kg_m2 × R × p × área × f_fij`; y al rastrojo: `rastrojo += (paja_kg_m2 × R × p × área × f_fij) + grano_caido`, con `grano_caido = Y` si la celda se **perdió** y 0 si se **cosechó** (el grano cosechado es la comida).
+- **Cada paso** (rastrojo de la celda, F10 de vegetación): `rastrojo ← rastrojo × e^(−k × Δ)`, con `k = ln(10) / (anios_descomposicion_rastrojo × 365)`; `aporte += rastrojo_antes − rastrojo_despues`.
+
+**Variables:** `laboreo_kg_m2`, `raiz_kg_m2`, `paja_kg_m2` (data/, kg por m², con `R × p` = 1); `f_fij` = `factor_aporte_fijadora` de vegetación si el cultivo es `fijadora`, 1 si no; `anios_descomposicion_rastrojo` (data/, años naturales hasta que queda el 10 %).
+**Rango de salida:** aporte de −2 a 10 kg por celda y paso (el rango de suelo, S2 y F3); el laboreo y la raíz son eventos de un paso. **Conservación (pilar 3):** lo que pierde el rastrojo es exactamente lo que recibe el suelo; el grano caído es masa que no salió como comida y acaba en el suelo. Suelo no aplica el aporte en un sitio sin suelo o con agua visible (su regla 7): esa parte no llega.
+**Ejemplo** (`mijo`, `paja` 0,2, `raiz` 0,05, `laboreo` 0,03, `R × p` = 0,667, celda de 16 m², `f_fij` = 1, rastrojo a 1 año): siembra −0,48 kg; cosecha: raíz +0,53 kg y rastrojo 2,13 kg, que pierde en el primer paso 2,13 × (1 − e^(−0,0384)) = 0,08 kg. Neto del ciclo (al final): +0,53 + 2,13 − 0,48 = **+2,18 kg por celda**. Una `lenteja` (fijadora, `f_fij` 3) con `paja` 0,10 y `raiz` 0,04 y `R × p` = 0,57: raíz 0,04 × 0,57 × 16 × 3 = 1,09 kg y rastrojo 2,74 kg: **más que el mijo con menos cosecha**, que es la rotación.
+
+### F7. Horas por m² de una tarea
+`h_m2 = horas_base_m2 / ef + 2 × D / (v × 3600) × kg_m2 / carga_max_kg`, con `horas_base_m2` = `horas_siembra_m2` (tarea `sembrar`, y `kg_m2` = `semilla_kg_m2`) o `horas_cosecha_m2` (tarea `cosechar`, y `kg_m2` = `Y / área`).
+
+**Variables:** `horas_siembra_m2`, `horas_cosecha_m2` (data/, h por m² de colono de referencia: 0,035 y 0,030, incluyen labrado y trilla); `ef` (trabajo); D (m, en línea recta a la pila, regla 5); v (m/s, transporte; ≈ 1,08 en llano de grava); `carga_max_kg` (transporte; 20 provisional).
+**Rango de salida:** ≥ `horas_base_m2 / ef`. El viaje es una parte mínima.
+**Ejemplo:** `mijo` con `ef` = 1, D = 200 m, `kg_m2` de cosecha 0,1: 0,030 + (2 × 200 / (1,08 × 3600)) × (0,1 / 20) = 0,030 + 0,1029 × 0,005 = **0,0305 h/m²**; un colono de 8 h cosecha unos **262 m²** por día (≈ 26 kg de grano); sembrar: unos **229 m²** por día (0,035 h/m²).
+
+### F8. Superficie de campo que sostiene la comida (balance sostenido)
+`A = consumo_año / (y_neto_m2)`, con `y_neto_m2 = y_max × R̄ × p̄ − semilla_kg_m2` y `consumo_año = consumo_dia × dias_anio` (18 × 60 = 1.080 kg); trabajo anual `H_año = A × (h_siembra + h_cosecha)`.
+
+**Variables:** `R̄`, `p̄`: medias del campo (≈ `v` medio, con `p̄` cerca de 1 en un año sin daños); `consumo_dia` (necesidades, F6); `dias_anio` = 60.
+**Rango de salida:** A > 0; si `y_neto_m2` ≤ 0 el campo no se sostiene a sí mismo (la semilla vale más que la cosecha).
+**Ejemplo (valores propuestos), 12 colonos:** `mijo` en el limo de arranque (salud 20): `y_neto` = 0,15 × 0,667 − 0,01 = 0,09 kg/m²; **A = 12.000 m²**; semilla 120 kg (22 % de los 540 kg iniciales); `H_año` = 12.000 × 0,065 = **780 h**, 97,5 jornadas de 8 h de las 720 (13,5 %) del año. Con la salud del suelo en 60 (`R̄` = 1): `y_neto` = 0,14; A = 7.714 m². `lenteja` sola en el mismo limo (`f_suelo` = 0,571): `y_neto` = 0,1 × 0,571 − 0,008 = 0,049 kg/m²; A = 22.000 m²: **la leguminosa no es el sustento, es el suelo** (se rota con el cereal).
+
+### F9. Plazo de la primera cosecha y capacidad de cosechar a tiempo
+`dia_madurez = dia_siembra + dias_ciclo / factor_calendario`; `T_cosecha = ⌈ A × h_cosecha_m2 / (jornada_h × n × ef) ⌉` días, que debe ser ≤ `dias_ventana_cosecha / factor_calendario`; `T_siembra = ⌈ A × h_siembra_m2 / (jornada_h × n × ef) ⌉` días, que debe caber en la ventana de siembra (`estaciones_siembra`, 15 días de juego).
+
+**Variables:** `n` genéricos repartidos a la zona (zonas, FM5); `jornada_h` de las franjas de trabajo (8 h en el campamento).
+**Rango de salida:** `T_cosecha` entero ≥ 1; si supera la ventana, se cosecha solo la parte que cabe: `A_cosechada = (dias_ventana_cosecha / factor_calendario) × jornada_h × n × ef / h_cosecha_m2`, y el resto de las celdas se pierde (regla 9).
+**Ejemplo:** 12.000 m² con el campamento (n = 12, `ef` = 1, 8 h): `T_siembra` = ⌈420 / 96⌉ = 5 días; `T_cosecha` = ⌈360 / 96⌉ = 4 días ≤ 4,93 (ventana de 30 días naturales): cabe. Sembrado el día 8, `dia_madurez` = 8 + 16,43 = 24,4: **la primera cosecha llega antes del día 31** en que la comida inicial se agota (recolección, F4; necesidades). Con n = 6 (la zona comparte genéricos con una tala): `A_cosechada` = 4,93 × 8 × 6 / 0,03 = **7.888 m²** (el 66 %); las celdas sin cosechar se pierden y su grano vuelve al suelo.
+
+### F10. Plantación de nopal que sostiene la comida
+`N = ⌈ consumo_año / (comida_kg_adulta × g_medio) ⌉`, con `g_medio = S / s_madurez` de las plantas en la ventana (recolección, F1: `g_f`); superficie `N × separacion_m²`; trabajo de plantar `N × horas_plantar_planta`; trabajo de cosechar `consumo_año × h_kg` (recolección, F2). El tamaño de una planta de edad `t` (días naturales) con `v` = σ = 1 es `S(t) = 1 − (1 − s_plantula) × e^(−r t)` (vegetación, F6, inversa); fructifica cuando `S ≥ s_fructifica_min`.
+
+**Variables:** `comida_kg_adulta` = 6 kg, `s_fructifica_min` = 0,5, `s_madurez` = 0,9, `s_plantula` = 0,02, `anios_hasta_adulta` = 4 (r = ln(9,8) / 1.460 = 1,563 × 10⁻³ por día natural): de vegetación y recolección (propuestas); `separacion_m`, `horas_plantar_planta` (data/ de cultivos).
+**Rango de salida:** N ≥ 0; es un caso de `v` = σ = 1 (techo). Con `v` menor el crecimiento y el techo bajan (vegetación, F6).
+**Ejemplo (12 colonos):** con `g_medio` = 0,9: **N = 200 nopales**, en una malla de 2,5 m: **1.250 m²** (frente a 12.000 m² de mijo en suelo pobre). Plantar: 200 × 0,25 = **50 h**; cosechar: 1.080 × 0,2551 = **275 h** al año. Plantados el día 10 del año 1: S = 0,50 hacia el **día 81** (verano del año 2: la ventana empieza el 76): unos 3 kg por planta, ≈ 600 kg; verano del año 3: S = 0,74, 4,9 kg, ≈ 990 kg; año 4 (día 210): S = 0,85, 5,7 kg, **≈ 1.140 kg ≥ 1.080**. La plantación sostiene a 12 colonos desde el año 4, justo cuando la nopalera de arranque se agota (día ~191): hay que plantarla en el año 1 o 2. **Caveat:** en grava pura (F = 2,5; fertilidad 0–8) `v` = 0,31 y, con `v_pleno` 0,8, `S_pot` = 0,39 < 0,5: **el nopal no fructifica**. Necesita arena o limo.
+
 <!-- continuar -->
