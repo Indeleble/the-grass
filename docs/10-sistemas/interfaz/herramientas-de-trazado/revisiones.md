@@ -433,3 +433,7 @@ Sesión auxiliar de la principal en modo admin, según `prototypes/alineacion-tr
 Sesión principal en modo admin. El usuario probó `prototypes/alineacion-trazado` (PROCEED definitivo: tiempo, comprensión sin texto y ruido visual OK) y `prototypes/geometria-uniones` (aspecto aprobado, K8). El estado sigue siendo aprobado.
 - **Regla 11 (guías):** sin cambios de texto; las guías de A1 a A4 quedan confirmadas.
 - **Preguntas abiertas 1 y nota de la regla 11:** cerrada la [PREGUNTA] de los límites de las uniones, fijados en `logistica/caminos`, regla 1. Los casos «pendiente de límites» de `pruebas.md` (CU-xx) quedan para la principal: los valores son los iniciales de `data/`.
+
+## Cambio admin (2026-11-29): casos CU-xx resueltos con los límites de las uniones
+Sesión admin de la principal, decisión del usuario. El estado sigue siendo aprobado.
+- **pruebas.md:** las variantes «pendiente de límites» de CU-01 a CU-15 (y I9) se resuelven con `union_angulo_min_grados`, `union_ramas_max`, `union_distancia_min_m`, `union_tangente_max_m` y la regla de anchos de `logistica/caminos`, regla 1, citando el parámetro. Cabecera de la sección con la nota de que los límites son provisionales y pueden cambiar (usuario, 2026-11-29). Motivos nuevos: `union_angulo`, `union_ramas`.

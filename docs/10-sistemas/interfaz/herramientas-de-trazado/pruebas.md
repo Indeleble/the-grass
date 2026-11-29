@@ -290,58 +290,69 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 - **I6.** Toda curva tiene radio ≥ `radio_curva_min_m`; un quiebro se redondea con ese radio.
 - **I7.** El mismo estado y el mismo plano dan el mismo hash de red, calculado sobre la topología y la geometría canónicas (sin identificadores), con las coordenadas cuantizadas a `tolerancia_geometrica_m`.
 - **I8.** Trazar A y luego B da la misma topología y la misma geometría en planta que B y luego A. Las alturas y los anchos siguen la prioridad de `logistica/caminos`, regla 1 (manda lo existente), así que pueden depender del orden.
-- **I9.** Los polígonos de tramos y uniones de un plano son disjuntos salvo en sus bordes (el área de la intersección de dos de ellos es ≤ `tolerancia_geometrica_m` × la suma de sus perímetros) y su unión es la unión de las bandas de los tramos y de los polígonos de unión (diferencia simétrica de área ≤ el mismo límite). La forma de la unión entre anchos distintos queda pendiente de límites.
+- **I9.** Los polígonos de tramos y uniones de un plano son disjuntos salvo en sus bordes (el área de la intersección de dos de ellos es ≤ `tolerancia_geometrica_m` × la suma de sus perímetros) y su unión es la unión de las bandas de los tramos y de los polígonos de unión (diferencia simétrica de área ≤ el mismo límite). La forma de la unión entre anchos distintos es la de `logistica/caminos`, regla 1 (sin límite en la razón de anchos dentro de `ancho_min_m`–`ancho_max_m`).
 - **I10.** Girar el caso 17° o 90°, o trasladarlo a (3900, 3900), da la misma topología, la misma clase y los mismos motivos, y la misma geometría tras deshacer la transformación (± `tolerancia_geometrica_m`).
 
-**Pendiente de límites:** el resultado de estas variantes depende del ángulo mínimo, de las ramas máximas, de la distancia mínima entre uniones o de la forma de la unión entre anchos distintos (`[PREGUNTA]` aplazada por el usuario). Hasta que se decidan, solo se comprueban los invariantes. Los casos "Limpia" dan por hecho solo que un nodo de 3 ramas con ángulos de 90° o más está dentro de los límites; todo lo que pase de eso (4 ramas o más, ángulos menores) es pendiente de límites (revisión del 2026-11-22, tercera).
+**Límites de las uniones (resueltos el 2026-11-29):** las variantes que dependían del ángulo mínimo, las ramas máximas, la distancia entre uniones o la forma entre anchos distintos usan ahora los límites de `logistica/caminos`, regla 1. **Los límites de las uniones son provisionales: salen del prototipo y pueden cambiar durante el desarrollo; viven en `data/` y los casos de prueba los citan por parámetro (usuario, 2026-11-29).** Cada caso cita el parámetro (`union_angulo_min_grados`, `union_ramas_max`, `union_distancia_min_m`, `union_tangente_max_m`); los valores entre paréntesis son los iniciales y, si cambian en `data/`, el caso sigue valiendo con el valor nuevo. Los motivos `union_angulo` y `union_ramas` son los de una unión que incumple el límite correspondiente; con `union_ramas`, el anuncio es `union_nodo{n→n+1}`. Un nodo de 2 ramas no es una unión: no se fusiona ni cuenta como tal.
 
 | ID | Caso | Variante | Resultado esperado |
 |----|------|----------|--------------------|
 | CU-01 | T a mitad de un tramo recto | 90°: trazo de (30,20) a (30,0) | Limpia: nodo de 3 ramas en (30,0); 3 tramos |
-| | | 60°, 30°, 15° y 5°, terminando en (30,0) | Pendiente de límites |
-| CU-02 | X entre dos tramos rectos | 90°: trazo de (30,−10) a (30,10) | Pendiente de límites (supone un máximo de al menos 4 ramas); con él, Limpia: nodo de 4 ramas en (30,0); 4 tramos |
-| | | 45°, 15° y 5° | Pendiente de límites |
+| | | 60° y 30°, terminando en (30,0) | Limpia: ángulo entre ramas ≥ `union_angulo_min_grados` (30; el de 30° es el límite exacto y se admite) |
+| | | 15° y 5°, terminando en (30,0) | No construible: `union_angulo` (< `union_angulo_min_grados`, y < su valor de 20 con ramas de ≤ 3 m) |
+| CU-02 | X entre dos tramos rectos | 90°: trazo de (30,−10) a (30,10) | Limpia: nodo de 4 ramas en (30,0) (≤ `union_ramas_max`, 5); 4 tramos |
+| | | 45° | Limpia: nodo de 4 ramas; el ángulo menor (45°) es ≥ `union_angulo_min_grados` |
+| | | 15° y 5° | No construible: `union_angulo` (el ángulo menor entre ramas es < `union_angulo_min_grados`) |
 | CU-03 | Unión sobre una curva | Curva de radio 10 m; trazo a 90° de la tangente, por el interior y por el exterior | Limpia: nodo de 3 ramas |
-| | | Curva de radio 5,5 m | Pendiente de límites |
+| | | Curva de radio 5,5 m | Limpia: nodo de 3 ramas (5,5 m ≥ `radio_curva_min_m`); el núcleo se alarga sobre la curva como mucho `union_tangente_max_m` (3 m) |
 | CU-04 | Unión en un nodo existente, con el imán activo | Nodo de 2 ramas en línea en (30,0), rama nueva a 90° | Limpia: 3 ramas |
-| | | Nodo de 3 o más ramas, más una nueva; o rama nueva a menos de 90° de otra | Pendiente de límites |
+| | | Nodo de 3 o 4 ramas, más una nueva a 90° o más de las demás | Limpia: 4 o 5 ramas (≤ `union_ramas_max`) |
+| | | Nodo de 5 ramas, más una nueva | No construible: `union_ramas` (6 > `union_ramas_max`); anuncio `union_nodo{5→6}` |
+| | | Rama nueva a 45° de otra, y a 20° de otra | 45°: Limpia (≥ `union_angulo_min_grados`). 20°: No construible: `union_angulo` (con ramas de > 3 m) |
 | CU-05 | Prolongación desde un extremo | En línea y en curva tangente, desde (60,0) | Limpia: el extremo pasa a nodo de 2 ramas |
 | | | Con quiebro de 90° y de 45° | Ajustada: curva de radio mínimo en el quiebro (I6) |
-| | | Con quiebro de 170° (vuelve casi por encima) | Pendiente de límites |
+| | | Con quiebro de 170° (vuelve casi por encima: 10° entre ramas) | No construible: `union_angulo` (10° < `union_angulo_min_grados`; se aplica el límite del nodo aunque tenga 2 ramas) |
 | CU-06 | Casi paralelos | Trazo de 4 m de ancho paralelo al camino, con su eje a 2,5 m | No construible: `solape` |
-| | | Eje a 2,1 m con 2 m de ancho (franja libre de 0,1 m) | Pendiente de límites |
+| | | Eje a 2,1 m con 2 m de ancho (franja libre de 0,1 m) | Limpia: dos caminos paralelos sin unión (el eje está a más de `separacion_nodos_min_m`, así que no se reutiliza, y las superficies no se tocan) |
 | CU-07 | Uniones próximas | Dos T a 1 m, con el imán suspendido: en (30,0) y (31,0) | No construible: `separacion_nodos` (el extremo del segundo trazo queda a menos de 2 m del nodo del primero sin enganche, regla 11). Con el imán activo, el segundo engancha al nodo (30,0) |
-| | | Dos T a 3 y a 10 m; una T y una X a 2 m; tres uniones en 5 m | Pendiente de límites |
-| CU-08 | Unión junto a una curva cerrada | A menos de un radio mínimo del final de una curva | Pendiente de límites |
+| | | Dos T a 3 m en lados opuestos del camino, con ramas de 4 m (`union_distancia_min_m` ≈ 10 m) | Limpia: se fusionan en una unión compuesta de 4 ramas (≤ `union_ramas_max`), un solo polígono, nodos conservados |
+| | | Dos T a 10 m, con ramas de 1,5 m (`union_distancia_min_m` = 8 m) | Limpia: dos uniones separadas (10 m no es menos que `union_distancia_min_m`) |
+| | | Una T y una X a 2 m sobre el mismo camino, ramas de 4 m | Limpia: unión compuesta de 5 ramas (= `union_ramas_max`) |
+| | | Tres T alternas en 5 m sobre el mismo camino, ramas de 4 m | Limpia: unión compuesta de 5 ramas |
+| | | Cuatro T alternas en 8 m sobre el mismo camino, ramas de 4 m | No construible: `union_ramas` (6 ramas > `union_ramas_max`) |
+| CU-08 | Unión junto a una curva cerrada | A menos de un radio mínimo del final de una curva | Limpia si cumple los límites de la regla 1 con la tangente de la curva en el nodo (`union_angulo_min_grados`, `union_ramas_max`, núcleo ≤ `union_tangente_max_m`); no hay límite propio de distancia a una curva |
 | CU-09 | Unión junto a una pasarela | Sobre el tablero de una pasarela (entre sus extremos) | No construible: `union_sobre_cruce`. En el nodo extremo de la pasarela, la unión se permite y el camino que llega toma la cota del tablero (regla 10, CA-45c) |
 | | | A 1 m de una pasarela | No construible: `separacion_nodos` |
-| | | A 5 m | Pendiente de límites |
+| | | A 5 m | Limpia: nodo de 3 ramas (5 m > `separacion_nodos_min_m`). Si el extremo de la pasarela ya es una unión y 5 m < `union_distancia_min_m`, se fusionan en unión compuesta dentro de `union_ramas_max` |
 | | | Unión en tierra a 30 m de una pasarela Cortada | Limpia: nodo de 3 ramas; la pasarela sigue Cortada |
 | CU-10 | Ramas distintas | Alturas iguales | Limpia |
 | | | Trazo de 20 m en rasante fija hacia un punto 5,35 m más alto | Ajustada: altura de unión |
 | | | Hacia un punto 5,37 m más alto (20 × tan 15° = 5,36) | No construible, sin nodo (`logistica/caminos`, casos límite) |
 | | | Rama en "seguir el terreno" y rama en rasante fija, con \|altura del nodo − terreno\| ≤ `ajuste_terreno_max_m` | Limpia, con I4 |
 | | | Igual, con la diferencia mayor que `ajuste_terreno_max_m` | No construible: `ajuste_terreno` |
-| | | Anchos 1,5 y 4 m | Pendiente de límites (forma de la unión) |
+| | | Anchos 1,5 y 4 m | Limpia: sin límite en la razón de anchos dentro de `ancho_min_m`–`ancho_max_m`; el polígono es el de la regla 1 (plataforma con esquinas de `union_radio_esquina_m` y una tira por rama) |
 | CU-11 | Cruce consigo mismo y anillos | Trazo en modo recto con un lazo de 20 × 20 m que se cruza a 90° | Ajustada: nodo X en el cruce y los quiebros redondeados con el radio mínimo (I6) |
 | | | Último punto enganchado al primer nodo (imán activo), con 4 nodos en modo curva | Limpia: anillo cerrado, sin X |
 | | | Anillo con 3 nodos (el primero no se cuenta dos veces) | Construible (Ajustada si tiene quiebros) |
 | | | Anillo con 2 nodos | No construible: `anillo_minimo` (un anillo necesita 3 nodos) |
-| | | Lazo pequeño o cruce agudo | Pendiente de límites |
-| CU-12 | Edición de uniones | Mover 5 m un nodo de 3 ramas sin cruzar nada, conservando ángulos de 90° o más | Plano con los 3 tramos cambiados (con un nodo de 4 ramas, pendiente de límites) |
-| | | Mover el nodo dejando dos ramas a menos de 45° | Pendiente de límites |
+| | | Cruce agudo (lazo que se cruza a 20°) | No construible: `union_angulo` (< `union_angulo_min_grados`); a 30° o más, X Ajustada |
+| | | Lazo pequeño | Se rige por el ángulo del cruce (`union_angulo_min_grados`) y por I6 (radio ≥ `radio_curva_min_m`) |
+| CU-12 | Edición de uniones | Mover 5 m un nodo de 3 ramas sin cruzar nada, conservando ángulos de 90° o más | Plano con los 3 tramos cambiados; con un nodo de 4 ramas, igual (≤ `union_ramas_max`) |
+| | | Mover el nodo dejando dos ramas a 45° | Plano válido (45° ≥ `union_angulo_min_grados`) |
+| | | Mover el nodo dejando dos ramas a 20° (ramas de > 3 m) | No construible: `union_angulo` |
 | | | Borrar una rama de un nodo de 3, con las otras dos alineadas, del mismo ancho y tipo | El nodo desaparece y sus dos tramos se unen |
-| | | Borrar una rama de un nodo de 3, con las otras dos de distinto ancho | El nodo se queda con 2 ramas; la forma de la unión, pendiente de límites |
+| | | Borrar una rama de un nodo de 3, con las otras dos de distinto ancho | El nodo se queda con 2 ramas y conserva los dos anchos (sin límite en la razón de anchos, regla 1) |
 | | | Borrar un nodo de unión entero | Se borran los tramos que llegan a él |
 | | | Dividir un tramo a 1,99 m y a 2,00 m de una unión | 1,99: no construible, `separacion_nodos`; 2,00: limpia |
 | CU-13 | Trazar encima de un camino | Trazo a lo largo del eje, con desvío de 0, 1,0 y 1,99 m, del mismo ancho, coincidencia total y parcial, en los dos sentidos | Se reutiliza la parte coincidente, marcada y sin coste; en la parcial, sus extremos son nodos de 3 ramas |
 | | | Desvío de 2,00 m (± `tolerancia_geometrica_m`), mismo ancho de 2 m | No construible: `solape` (las bandas se tocan) |
-| | | Coincidencia con otro ancho | Esa parte es una edición del ancho del camino existente; la forma de la unión, pendiente de límites |
-| CU-14 | Pasar por un nodo | Trazo recto perpendicular a una rama de un nodo de 2 ramas, que pasa a 0, 1,0 y 1,99 m del nodo | Se une al nodo, sin nodos nuevos: a 0 m, Limpia; a 1,0 y 1,99 m, Ajustada (el trazo se desvía hasta el nodo). Con 4 ramas: pendiente de límites |
-| | | A 2,00 m y a 2,01 m del nodo | X nueva sobre la rama a esa distancia del nodo (pendiente de límites por las 4 ramas) |
-| | | Trazo que pasa casi paralelo a una rama | Pendiente de límites |
+| | | Coincidencia con otro ancho | Esa parte es una edición del ancho del camino existente; sus extremos son uniones según la regla 1, sin límite en la razón de anchos |
+| CU-14 | Pasar por un nodo | Trazo recto perpendicular a una rama de un nodo de 2 ramas, que pasa a 0, 1,0 y 1,99 m del nodo | Se une al nodo, sin nodos nuevos: a 0 m, Limpia; a 1,0 y 1,99 m, Ajustada (el trazo se desvía hasta el nodo). Con un nodo de 3 ramas: 5 ramas, mismo resultado (= `union_ramas_max`). Con 4 ramas: 6 ramas, no construible: `union_ramas` |
+| | | A 2,00 m y a 2,01 m del nodo | X nueva de 4 ramas sobre la rama a esa distancia del nodo (≤ `union_ramas_max`); el nodo de 2 ramas no es unión y no se fusiona. Con un nodo de 3 o más ramas a esa distancia (< `union_distancia_min_m`), se fusiona en unión compuesta y cuentan las ramas totales (`union_ramas_max`) |
+| | | Trazo que pasa casi paralelo a una rama (a 20°) | No construible: `union_angulo` (< `union_angulo_min_grados`); a 30° o más, X Limpia |
 | CU-15 | Un trazo cruza varios caminos | Tres caminos paralelos separados 50 m | Limpia: 3 uniones X |
-| | | Separados 10 m | Pendiente de límites |
+| | | Separados 10 m, ramas de 1,5 m (`union_distancia_min_m` = 8 m) | Limpia: 3 X separadas |
+| | | Separados 6 m, ramas de 1,5 m | No construible: `union_ramas` (dos X a menos de `union_distancia_min_m` se fusionan: 6 ramas > `union_ramas_max`) |
 | | | Dos caminos de 1 m de ancho con los ejes a 1,5 m | No construible: `separacion_nodos` |
 | CU-16 | Unión con un camino en otro estado | T sobre un tramo en obra | Pide la confirmación aparte de la regla 15; al aceptarla, nodo de 3 ramas y lo pendiente de ese tramo cancelado |
 | | | Prolongación desde el extremo de un camino en obra | Pide la misma confirmación |
@@ -355,4 +366,4 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | | | Cancelar un plano confirmado que creó una T sobre un camino existente | El hash de la red es el de antes de confirmar |
 | CU-20 | Casos degenerados | Trazo de longitud 0; puntos duplicados; trazo colineal con un tramo y solapado con él | I1: resultado válido o no construible con motivo, nunca una excepción |
 
-**Dependen también de la [PREGUNTA] aplazada:** el polígono de la unión en las capturas de las variantes "pendiente de límites", y el anuncio `union_nodo{n→n+1}` cuando se pase del máximo de ramas.
+**Capturas:** el polígono de la unión en las variantes de uniones y el anuncio `union_nodo{n→n+1}` al pasar de `union_ramas_max` se comprueban con los valores vigentes de `data/` (provisionales, ver arriba).

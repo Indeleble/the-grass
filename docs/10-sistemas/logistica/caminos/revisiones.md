@@ -609,3 +609,7 @@ Sesión auxiliar de la principal en modo admin, según el prototipo `geometria-u
 ## Cambio admin (2026-11-29): aspecto de las uniones aprobado (K8)
 Sesión principal en modo admin. El usuario probó `prototypes/geometria-uniones` y aprueba el aspecto: PROCEED definitivo con el enfoque C.
 - **Regla 1 y Preguntas abiertas:** la nota «Falta la valoración estética (K8)» pasa a «aspecto aprobado»; los valores siguen siendo los iniciales de `data/` y se ajustan al desarrollar. El estado sigue siendo aprobado.
+
+## Cambio admin (2026-11-29): los límites de las uniones son provisionales
+Sesión admin de la principal, decisión del usuario.
+- **Regla 1:** nota explícita de que los límites de las uniones salen del prototipo, pueden cambiar durante el desarrollo, viven en `data/` y las pruebas los citan por parámetro. Sin cambio de valores. El estado sigue siendo aprobado.
