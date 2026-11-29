@@ -181,3 +181,8 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 Sesión principal en modo admin. Sin /design-review; el estado no cambia.
 - Controles, panel de avisos con foco: Supr, en el historial, devuelve el aviso a la lista si se puede (avisos, decisión 4a de la tercera revisión; reglas 18 y 20).
 - pruebas.md: CA-27l nuevo (Supr en el historial).
+
+## Cambio aprobado por el usuario (2026-11-29): teclas de las guías de alineación
+Sesión auxiliar de la principal en modo admin (A4 de `interfaz/herramientas-de-trazado`). El estado sigue siendo aprobado.
+- **Regla 19 (Trazar) y regla 15:** teclas Z, Y, K, J y Mayús (mantener) para las guías; J abre un campo de texto propio exclusivo, sin choque con 1 2 3; Esc suelta primero la guía.
+- pruebas.md: CA-52.

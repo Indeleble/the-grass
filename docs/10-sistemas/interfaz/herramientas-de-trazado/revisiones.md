@@ -423,3 +423,8 @@ Sesión principal en modo admin, con las decisiones del usuario sobre las tercer
 ## Cambio aprobado por el usuario (2026-11-27), enlace a obras
 Sesión principal en modo admin, decisión del usuario («recomendadas en todas»). Sin /design-review; el estado sigue siendo aprobado.
 - Referencias cruzadas: `construccion/obras` pasa de «sin especificación» a enlace (borrador).
+
+## Cambio aprobado por el usuario (2026-11-29): guías de alineación del trazado (A1 a A4)
+Sesión auxiliar de la principal en modo admin, según `prototypes/alineacion-trazado/INFORME.md` (cambios propuestos 1 a 7). El estado sigue siendo aprobado.
+- **Reglas 10 y 11:** guías de alineación en Trazar (paralela, perpendicular, ángulo por pasos, valor escrito o bloqueado); punto resuelto = cursor → guía → imán; una sola guía gana. A1: el ángulo se mide contra el tramo donde empieza el trazo o, si empieza libre, contra el norte. A2: la distancia de la paralela se bloquea con K. A3: líneas de unas decenas de metros con desvanecimiento. A4: escribir un valor abre un campo de texto propio. **Parámetros:** `paso_angulo_grados`, `paso_distancia_guia_m`, `captura_angulo_automatica_grados`, `longitud_visible_guia_m`, `activacion_automatica_perpendicular`.
+- pruebas.md: CA-93 y CA-94. Las guías en Pasarela y en mover nodo siguen sin probar.
