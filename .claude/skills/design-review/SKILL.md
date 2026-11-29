@@ -1,7 +1,7 @@
 ---
 name: design-review
 description: "Revisa una especificación (y su pruebas.md): si está completa, si es coherente, si se puede implementar y si encaja con la descripción, los pilares, las dependencias y data/. Ejecútala en una sesión distinta de la que escribió la especificación."
-argument-hint: "<ruta-de-especificacion.md> [--review full|lean]"
+argument-hint: "<ruta-de-especificacion.md> [--review full|focal|lean]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(git hash-object *)
 model: sonnet
@@ -9,7 +9,11 @@ model: sonnet
 
 # Design Review
 
-> **Ahorro de tokens (decisión del usuario, 2026-11-28).** Por defecto, `lean` sin especialistas y con Sonnet. `full` (especialistas, y Opus si quien lanza la sesión lo pide) solo para sistemas núcleo con mucha aritmética o cuando se pida expresamente. Lee las dependencias por secciones (Grep de encabezados), no enteras. Sin usuario delante: arregla los errores de una sola lectura, escribe en el texto la opción recomendada de cada decisión pendiente marcándola `[PREGUNTA: aplicada la recomendada (a); alternativas …]` y lista las decisiones en el informe; así, si el usuario responde «recomendadas», no hace falta otra sesión para aplicarlas.
+> **Ahorro de tokens graduado (decisión del usuario, 2026-11-29).** Todo con Sonnet salvo que quien lanza la sesión pida Opus.
+> - **Primera revisión de un sistema núcleo** (colonos, trabajo, necesidades, agua, suelo, economía y producción, construcción): `focal`, con 1–2 especialistas elegidos por el riesgo principal (economía → economy-designer; criterios → qa-tester; simulación o determinismo → ai-programmer o systems-designer; mundo y agua → world-builder).
+> - **Re-revisiones y sistemas pequeños o de interfaz:** `lean`, sin especialistas; se comprueba que lo señalado está resuelto.
+> - **Antes de la arquitectura:** `/review-all-gdds` recoge lo que las revisiones ligeras dejen pasar entre sistemas.
+> - `full` (todos los especialistas que toquen) solo si se pide expresamente. Lee las dependencias por secciones (Grep de encabezados), no enteras. Sin usuario delante: arregla los errores de una sola lectura, escribe en el texto la opción recomendada de cada decisión pendiente marcándola `[PREGUNTA: aplicada la recomendada (a); alternativas …]` y lista las decisiones en el informe; así, si el usuario responde «recomendadas», no hace falta otra sesión para aplicarlas.
 
 ## Reglas del proyecto
 - Lee `CLAUDE.md` y `.claude/rules/docs.md` antes de empezar.
@@ -19,8 +23,9 @@ model: sonnet
 - Si la especificación se escribió en esta misma sesión, avisa: la revisión no es independiente. Recomienda una sesión nueva.
 
 ## Fase 0: Modo
-- `full`: revisión completa con especialistas en paralelo (fase 3b). Solo si se pide (`--review full`) o para sistemas núcleo con mucha aritmética.
-- `lean`: las mismas fases, pero aplicas tú las lentes de `.claude/skills/design-system/references/lentes.md`, sin especialistas. **Es el modo por defecto.**
+- `full`: revisión completa con todos los especialistas que toquen, en paralelo (fase 3b). Solo si se pide (`--review full`).
+- `focal`: como `full` pero con 1–2 especialistas elegidos por el riesgo principal. **Por defecto en la primera revisión de un sistema núcleo.**
+- `lean`: las mismas fases, pero aplicas tú las lentes de `.claude/skills/design-system/references/lentes.md`, sin especialistas. **Por defecto en re-revisiones y en sistemas pequeños o de interfaz.**
 - **Re-revisión ligera.** Si `revisiones.md` ya tiene dos o más revisiones, el modo por defecto es `lean` (salvo que se pida `--review full`). En lean de re-revisión: se comprueba que los bloqueos de la última revisión están resueltos y que las decisiones aplicadas son coherentes con las especificaciones de las que depende; no se buscan hallazgos nuevos salvo contradicciones claras. Se usan como mucho dos especialistas: el creative-director para la síntesis y, si hace falta, el más relevante para el dominio.
 - **Aceptar antes.** Si la revisión solo deja recomendaciones menores (ningún bloqueo), el veredicto es APPROVED y esas recomendaciones se anotan en `revisiones.md` para que las aplique la historia correspondiente; no piden otra revisión.
 
