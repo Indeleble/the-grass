@@ -1,0 +1,231 @@
+---
+titulo: Diseño técnico del núcleo del agua
+sistema: transversal
+estado: borrador
+fecha: 2026-11-29
+relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
+origen: sesión en paralelo adr-agua (sin usuario delante)
+---
+
+# Diseño técnico del núcleo del agua
+
+Concreta el ADR-0001 (borrador): cómo es por dentro el solver del agua superficial, igual en la GPU y en su gemela de CPU. No decide nada que el ADR no decida.
+
+## 1. Alcance y origen de cada dato
+- **Dentro:** el estado, los núcleos y su orden, los subpasos, el reparto en fotogramas, los canales de cara, los obstáculos, la entrada de comandos, la publicación, los presupuestos y las pruebas.
+- **Fuera:** infiltración, evaporación, humedad y acuífero (hidrología, F0–F7); la vista; el formato del guardado; las bandas de caminos.
+- **Cifras:** todas vienen de `sintesis-agua.md` y de las fichas S-4, S-5 y S-7. **M** = medido, **E** = estimado.
+- **Aviso.** Esta sesión leyó las conclusiones y los hallazgos de los spikes, no el código de los prototipos. Las fichas fijan el método, las unidades, el retardo, el tope del donante, el trozo de 16×16 y las listas de capacidad fija. La forma exacta de las fórmulas y de los buffers es una propuesta coherente con ellas, marcada **(a contrastar)**. Si el prototipo `fused` medido difiere, manda el prototipo: es el que tiene las medidas.
+
+## 2. Estructuras de datos
+Mapa de 4 km: 2000 × 2000 celdas de 2 m (4 M de celdas, 8 M de caras) y 125 × 125 trozos de 16 × 16 celdas (15 625). El de 8 km multiplica todo por 4.
+
+### Por celda
+| Campo | Tipo | Unidad | Notas |
+|---|---|---|---|
+| `water` | entero de 32 bits | 0,1 L | El agua de la celda. Con `A_celda` = 4 m², una unidad son 0,025 mm de lámina. Dos copias (lectura y escritura). 16 MB cada una: es la «lámina completa» |
+| `bedElevation` | float32 **(a contrastar; formato en el ADR de rejilla, TR-terra-005)** | m | Cota efectiva: terreno más obstáculo (§7). Solo cambia en la fase 1 |
+
+### Por cara
+Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus vecinas.
+
+| Campo | Tipo | Unidad | Notas |
+|---|---|---|---|
+| `flow` | float32 | m²/s (caudal por metro de cara) | Estado del método **(a contrastar)**. Dos copias. No es una cantidad conservada: lo conservado es `water` |
+| `channelWidth` | entero de 16 bits | cm | 0 = sin canal. 50–100 para una acequia (§6) |
+| `channelBed` | entero de 16 bits | cm bajo la cota de la cara | Profundidad de la solera del canal |
+
+### Por trozo (16 × 16 celdas)
+| Campo | Tipo | Notas |
+|---|---|---|
+| `active` | bit | Si el trozo se calcula en este tramo de subpasos (§3) |
+| Resumen: `maxDepth` | float32 o entero en 0,1 mm **(a contrastar)** | Lámina máxima del trozo al acabar el paso |
+| Resumen: `volume` | entero de 64 bits | Suma de `water`: para el balance y para los demás sistemas |
+| Resumen: `wetCells` | entero de 16 bits | Celdas con lámina |
+| Resumen: `clippedExtraction` | entero de 32 bits | Extracción pedida y no servida (§8) |
+
+El resumen completo ocupa ~0,3 MB a 4 km (**E**).
+
+### Entradas de un paso (`WaterStepInput`)
+| Lista | Contenido | Orden |
+|---|---|---|
+| `ElevationEdits` | (celda, cota efectiva nueva) | Por índice de celda; una entrada por celda |
+| `ChannelEdits` | (cara, ancho, solera) | Por índice de cara |
+| `CellDeltas` | (celda, unidades con signo): extracciones y aportes puntuales | Por índice de celda, ya sumadas en la simulación |
+| `Rain` | unidades por celda en este paso, por región de clima | — |
+
+La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por región y lo suma al paso siguiente: así no se pierde agua al redondear.
+
+### Parámetros (`data/agua/`)
+`retardo_lectura_pasos` (R = 3), `alpha_cfl` (0,85), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
+
+### Memoria (4 km, **E**, cuenta propia)
+`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB + canales 32 MB ≈ 144 MB de GPU. A 8 km, ~0,6 GB. Los canales pueden ir en una lista dispersa si se quiere bajar.
+
+## 3. Orden de los núcleos en un paso
+Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.
+
+| Momento | Núcleo | Qué hace |
+|---|---|---|
+| Subpaso 0, una vez | `apply_edits` | Escribe `ElevationEdits` y `ChannelEdits`. El agua de la celda no cambia: si la cota sube, sube su superficie y saldrá por las caras |
+| Subpaso 0, una vez | `apply_sources` | Suma `Rain` y `CellDeltas`. Una extracción se recorta al agua que hay y anota lo no servido |
+| Cada `cadencia_activacion` subpasos, empezando en el 0 | `activate` | Marca activo cada trozo con agua, con entradas o con un vecino (3 × 3) con agua **(a contrastar)**. La lista tiene capacidad fija: todos los trozos |
+| Cada subpaso | `step_fused` | Un solo núcleo que, para cada celda de un trozo activo, calcula el caudal de sus cuatro caras y actualiza su agua y sus caudales este y sur. Lee la copia vieja y escribe la nueva; después se intercambian |
+| Tras el último subpaso, una vez | `summarize` | Calcula el resumen por trozo y lanza su lectura asíncrona. Si hay una lámina completa pedida, lanza también esa lectura |
+
+### `step_fused`, por dentro **(a contrastar)**
+1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal (§6).
+2. **De caudal a unidades enteras:** volumen = caudal × ancho × Δt, redondeado hacia cero a unidades de 0,1 L.
+3. **Tope del donante:** una cara no saca más de 1/4 del agua vieja de la celda que da (división entera). Con cuatro caras, una celda nunca queda en negativo.
+4. **Agua nueva** = agua vieja + entradas − salidas, en enteros.
+
+Regla que hace exacto el balance: **las dos celdas de una cara calculan el mismo entero**. El caudal de una cara se calcula siempre en la misma orientación (de oeste a este, de norte a sur) y con las mismas operaciones en el mismo orden, lo evalúe la celda que lo evalúe. Así el resultado no depende del orden de las celdas ni del número de hilos.
+
+## 4. Número de subpasos con el resumen del paso k − R
+Lo calcula la simulación en CPU (`WaterSubstepPlanner`), no el solver.
+
+1. `h_max` = el mayor `maxDepth` de los trozos del resumen del paso k − R.
+2. Δt = `alpha_cfl` × `lado_celda` / √(g × `h_max`) **(a contrastar: si el prototipo añade la velocidad)**.
+3. N = techo(duración del paso / Δt), con el mínimo `subpasos_minimos`.
+
+Reglas:
+- Solo entran el resumen k − R y los parámetros. Ni el reloj ni los fps.
+- Si el resumen k − R no ha llegado, se espera. Con R = 3 no hubo ninguna espera en S-4 (**M**); con R = 1, en la mitad de los fotogramas.
+- **Pasos 0 a R − 1** de una partida nueva: se usa el resumen del estado inicial, que la generación calcula al acabar el asentamiento.
+- **Al cargar:** el guardado trae los R resúmenes pendientes. Sin ellos, los primeros pasos tendrían otros subpasos y otro hash.
+- Lo que absorbe el retardo es el tope del donante: si la lámina creció en esos R pasos, el paso sigue siendo estable y conserva el agua. El coste es de fidelidad y está medido: en la tormenta, +4,9 % en el pico de la primera cara; en el cauce, nada (S-4, **M**).
+- α = 0,85 cumple el hidrograma y las tormentas de 1 y 3 h, y no la tormenta en un solo paso (11,0 %). Entre 0,75 y 0,85 el error no es monótono: no hay término medio seguro (S-7, **M**).
+- La gemela aplica el mismo retardo, aunque podría leer al instante.
+
+## 5. Reparto de un paso en varios fotogramas
+Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la primera medida pendiente (horas).
+
+**Mecánica.** `BeginStep(k, entradas, N)` fija el paso. En cada fotograma, quien llama pide `Advance(m)` y el solver ejecuta como mucho m subpasos. El paso k + 1 no empieza hasta que `Advance` devuelve 0. Un paso normal cabe en una sola llamada; uno de tormenta se reparte.
+
+**Quién elige m.** El anfitrión (`src/Game`), con el coste por subpaso del fotograma anterior y `presupuesto_gpu_ms_por_fotograma`. Depende del reloj, y puede: no cambia el resultado.
+
+**Por qué el resultado es idéntico:**
+1. N se fija antes de empezar y no se recalcula.
+2. `apply_edits` y `apply_sources` corren una vez, en el subpaso 0.
+3. `activate` se dispara por el índice del subpaso dentro del paso, no dentro del fotograma.
+4. `summarize` corre una vez, tras el subpaso N − 1.
+5. Entre dos tramos nadie escribe en los buffers. Los comandos que llegan a mitad esperan a la fase 1 del paso k + 1.
+6. La secuencia de despachos y sus argumentos es la misma con cualquier reparto; solo cambia en qué fotograma se envía cada uno.
+
+**Para el mundo, el paso sigue siendo atómico:** el reloj del mundo y los demás sistemas no avanzan hasta que termina. Se pierde tiempo real, no pasos (decisión del atraso de `partida/tiempo`).
+
+**Cuenta (**E**, cuenta propia):** con 4 ms por fotograma y α = 0,85, un paso de tormenta del 100 % (126 ms) ocupa ~32 fotogramas: ~1,9 pasos por segundo, ~0,3x.
+
+**La vista** puede dibujar la lámina a medio paso (es la misma textura) o la del último paso completo. Lo decide el contrato con la vista (TR-agua-006).
+
+## 6. Canal de cara (acequias de 0,5–1 m)
+- Una acequia no baja la celda. Cada cara que cruza lleva `channelWidth` y `channelBed`.
+- En `step_fused`, la cara con canal suma un segundo caudal: el de una sección rectangular del ancho del canal, con la solera en `channelBed` y la misma superficie libre de las dos celdas **(a contrastar con el prototipo de S-7 P4)**.
+- El agua del canal es agua de las celdas: no hay un almacén aparte. El tope del donante se aplica a la suma de los dos caudales de la cara.
+- Coste: un caudal más por cara con canal.
+- Medido (S-7 P4, **M**): caudal en régimen con error ≤ 1,3 %; llegada con 0–3 min de retraso en recta y hasta 9 min en la diagonal de 1 m. En diagonal falta corregir el largo de la zanja en las celdas de esquina (sin medir).
+- Quién crea los canales, con qué herramienta y con qué anchos: la especificación `agua/obras-hidraulicas`, que no existe.
+
+## 7. Obstáculos de cota elevada
+- El solver solo conoce `bedElevation`, la cota efectiva de la celda. La simulación la calcula: cota del terreno más lo que suben los cimientos y los muros (`construccion/edificios`, regla 10). Al demoler, vuelve a la del terreno.
+- El agua rodea el obstáculo o lo rebasa si sube lo bastante. No hay celdas prohibidas ni aberturas.
+- Un muro, un pretil o una presa del jugador son lo mismo: celdas con la cota subida. Los bancales son terreno.
+- El agua que había en la celda se queda en ella y sale por las caras en los subpasos siguientes. Balance 0.
+- Coste (S-5 P3, **M**): ≤ 0,1 ms con hasta 10 000 celdas editadas. Lo que cuesta es la física: una presa que corta el valle sube el pico un 8 %.
+
+## 8. Entrada de comandos en la fase 1
+Orden del paso (`partida/tiempo`, regla 12): comandos, extracciones, aportes, agua, instantánea.
+
+1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`.
+2. **Fases 2 y 3.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros: `CellDeltas`. `mundo/clima` da la lluvia del paso.
+3. **Fase 4.** `BeginStep(k, entradas, N)` y `Advance`.
+4. **Fase 5.** La simulación publica (§9).
+
+Reglas:
+- Las listas tienen capacidad fija. Si un paso trae más ediciones, se aplican en varios lotes dentro del subpaso 0, en el mismo orden.
+- Un trozo con ediciones o entradas se marca activo.
+- No se recalcula nada global al editar: ni el mapa ni las listas.
+- **Extracción mayor que el agua que hay:** el núcleo sirve lo que hay y anota lo no servido en el resumen. La simulación lo sabe R pasos después y ajusta entonces el saldo. **[PREGUNTA: aplicada la recomendada]** Hay que contrastarlo con la regla 12 de hidrología.
+
+## 9. Publicación a los demás sistemas
+Ningún sistema lee el solver. La simulación publica dos cosas, cada una con su número de paso:
+
+| Qué | Cuándo | Retardo | Tamaño (4 km) | Para qué |
+|---|---|---|---|---|
+| **Resumen por trozo** | Cada paso | R pasos | ~0,3 MB (**E**) | Subpasos, balance, avisos, activación de otros sistemas, extracciones no servidas |
+| **Lámina completa** (`water` de todas las celdas) | Bajo petición o con cadencia en datos | 1 fotograma tras pedirla (**M**), sin bloquear | 16 MB | Estados diarios de hidrología (la foto del último paso del día), bandas de caminos, capa hídrica y consulta, guardado |
+
+- La lámina publicada es inmutable. Quien la lee sabe de qué paso es.
+- Para que el resultado no dependa de cuándo llega, la simulación empieza a usar una lámina pedida en el paso p a partir de un paso fijo (p + R), nunca «cuando llegue». Si no ha llegado, espera.
+- El paso diario evalúa los estados con la foto del último paso del día (hidrología, W4): la pide en ese paso y evalúa R pasos después. **[PREGUNTA: aplicada la recomendada]** A confirmar con `partida/tiempo`.
+- Cadencias, bandas con histéresis para caminos y versión por trozo para la vista: ADR de publicación (TR-agua-005 y TR-agua-006).
+- La vista dibuja desde las texturas del solver de GPU, sin pasar por la CPU y sin escribir en ellas.
+
+## 10. Presupuestos medidos
+Máquina de referencia (i7-13700HX, RTX 4070 Laptop), valle de 4 km, con el render a la vez, 60 fps de tope. Presupuesto: 4 ms de GPU por fotograma, lectura incluida.
+
+| Escenario | ms de GPU por paso | Velocidad que cabe | Fuente |
+|---|---|---|---|
+| Estiaje | 0,96 | 41x | S-4 **M** |
+| Primavera | 2,8–3,9 | 10–14x | S-4 **M** |
+| Pico, α = 0,7 | 3,1–4,1 | 9,8–12,8x | S-4, S-5 **M** |
+| Pico, α = 0,85 | 3,69 | ~10,8x | S-7 **M** |
+| Tormenta 100 / 25 / 5 %, α = 0,85 | 126 / 79 / 32,5 | ~0,3 / 0,5 / 1,2x | S-7 **M** |
+| Edición de hasta 10 000 celdas | ≤ 0,1 | — | S-5 **M** |
+| Lectura del resumen (R = 3) | 0 esperas | — | S-4 **M** |
+| Lectura de la lámina completa | 1 fotograma, sin subir el fotograma | — | S-4 **M** |
+
+- El pico es ~70 % cálculo y ~30 % despachos. Ninguna palanca exacta lo baja de ~3,7 ms.
+- GPU total del fotograma en el pico: 4,7–6,1 ms (escena ligera) y 8,5 ms (pesada), de 16,7.
+- El reloj de la GPU varía de 1080 a 2475 MHz con la carga: una cifra en ms solo vale para la carga a la que se midió. El ADR de tiempo y presupuesto tiene que fijarla.
+- GPU mínima (**E**): RTX 3060 ~8–12x y RX 6600 ~5,5–8x en el pico.
+- 8 km (**E**): pico ~5–6x; tormenta ~0,06x.
+- Gemela, 16 hilos, 250 ms por segundo real (**M**): 1,0x / 0,27x / 0,23x; tormenta 0,01–0,05x.
+- Generación: asentamiento no explícito 0,61 s (**M**); un día de G en estiaje ~1,4 s (**E**).
+
+## 11. Qué se prueba con la gemela
+La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-test. Son tests de lógica, con mapas pequeños salvo los de fidelidad.
+
+| Qué | Criterio |
+|---|---|
+| Balance | Agua total + entradas − salidas = exactamente 0 en todos los pasos, con lluvia, extracciones, ediciones de cota y canales |
+| Sin negativos | Ninguna celda bajo 0, tampoco con la lámina creciendo durante el retardo |
+| Simetría de la cara | Las dos celdas de una cara calculan el mismo entero |
+| Hilos | Mismo hash con 1 y con 16 hilos |
+| Reparto | Mismo hash con `Advance(N)` y con `Advance(1)` N veces, y con cualquier troceado |
+| Retardo | El paso k usa el resumen k − R; los pasos 0 a R − 1 usan el inicial |
+| Guardar y cargar | Exportar, cargar y seguir da el mismo hash que no parar |
+| Activación | Con la activación dispersa y con todo activo, el mismo resultado **(a contrastar: si el prototipo lo garantiza)** |
+| Obstáculos | El agua rodea y rebasa; subir la cota de una celda con agua conserva el agua |
+| Canal de cara | Caudal en régimen dentro del 5 % del de referencia; sin canal, no llega |
+| Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m. Tormentas de 1 y 3 h: pico ≤ 5 % frente a la 2D de 2 m |
+| Datos | La validación rechaza α > 0,7 con un hietograma de menos de 1 h |
+| Soak | Hash por día sin regresiones con semilla fija |
+
+**Lo que la gemela no prueba** y necesita Godot con ventana (prueba de integración, fuera de `dotnet test`):
+- GPU frente a gemela dentro de la tolerancia (medido: volumen ≤ 1,5e-7, IoU ≥ 0,998), vigilando la bajada del hidrograma.
+- Mismo hash de la GPU en dos ejecuciones, con y sin render, y con el paso repartido.
+- Los milisegundos.
+
+## 12. TR nuevos que faltan (propuesta para la sesión principal)
+El registro no tiene requisitos para cuatro cosas que el ADR-0001 decide. La numeración es orientativa.
+
+| Propuesta | Requisito | Origen |
+|---|---|---|
+| TR-agua-011 | Obstáculos del agua como cota elevada por celda: editables en la fase 1, por cientos y sin recalcular el mapa, conservando el agua | `construccion/edificios`, regla 10; S-5 P3 |
+| TR-agua-012 | Canales más finos que la celda (acequias de 0,5–1 m) como canal de cara, con su ancho y su solera | Hidrología, Pendiente («canales finos por debajo de la celda»); S-7 P4; futura `agua/obras-hidraulicas` |
+| TR-agua-013 | El paso del agua puede repartirse en varios fotogramas con resultado idéntico (excepción a S1) | Decisión del usuario del 2026-11-29; `partida/tiempo` |
+| TR-agua-014 | GPU con compute obligatoria; el solver de GPU vive fuera de `src/Simulation`, detrás de una interfaz, con gemela en CPU | Decisión del usuario del 2026-11-29; `CLAUDE.md`, Arquitectura |
+
+Además:
+- TR-agua-001 y TR-agua-003 pueden salir de `[PREGUNTA]` cuando se apruebe el ADR.
+- `mundo/clima` necesita el hietograma de diseño (lluvia repartida en 1–3 h, nunca en un paso): es una propagación de diseño, no un TR.
+
+## Preguntas abiertas
+1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato de `flow` y `maxDepth`, criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
+2. **[PREGUNTA: aplicada la recomendada]** Extracción no servida: se recorta en el núcleo y se conoce R pasos después (§8).
+3. **[PREGUNTA: aplicada la recomendada]** El paso diario evalúa con la foto del último paso del día, R pasos después (§9).
+4. **[PREGUNTA]** ¿El presupuesto por fotograma durante una tormenta repartida es el mismo de 4 ms, o uno mayor que siga dando 60 fps? Hay margen medido en el fotograma (4,7–8,5 ms de 16,7). Sin medir.
+5. **[PREGUNTA]** Canales: ¿buffer denso (32 MB a 4 km) o lista dispersa? Se decide con la especificación de obras hidráulicas.
+6. **[PREGUNTA]** Corrección del largo de la zanja en las celdas de esquina de un canal en diagonal (sin medir).
+7. Las del ADR-0001: encaje del solver de GPU (A1), guardado de los caudales, duración del soak con la gemela y días de G en el asentamiento.
