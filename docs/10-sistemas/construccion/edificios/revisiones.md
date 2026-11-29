@@ -2,11 +2,30 @@
 titulo: Revisiones — Edificios
 sistema: construccion/edificios
 estado: borrador
-fecha: 2026-11-28
+fecha: 2026-11-29
 relacionados: [./especificacion.md, ./pruebas.md]
 ---
 
 # Revisiones — Edificios
+
+## Revisión — 2026-11-29 — Verdict: APPROVED
+Modo: lean, sin especialistas (sesión en paralelo `rev2-edificios`, sin usuario delante) · Tamaño: L · Veredicto anterior: NEEDS REVISION (resuelto)
+Bloqueos: 0 · Recomendaciones: 0 · Menores: 3 arreglados, 2 abiertos
+Resumen: Los tres bloqueos de la revisión anterior están resueltos con las decisiones E20–E23 del usuario y son coherentes con necesidades (regla 5b), trabajo (regla 35; J1–J3) y obras (reglas 7 y 12): jornada por edificio (regla 8, CA-113 a CA-115), huella más anillo (regla 6, caso 15), puerta (regla 9, E22) y despeje celda a celda (regla 6, E23). Se comprobó el registro de decisiones `2026-11-29-revisiones-y-prototipos.md`. La celda de 1 m sigue sin decidir (ADR) y no bloquea. Se propone al usuario aprobarla.
+
+Arreglados en la revisión (errores de una sola lectura):
+- Preguntas abiertas: la cabecera decía que las 20 a 23 seguían abiertas; están decididas.
+- Regla 8, jornada: hablaba de «inicio y duración» y de un horario «de `data/`», mientras necesidades guarda inicio y fin (`jornada_defecto_inicio/fin`) y la duración en horas de trabajo; ahora remite a necesidades como dueña y no la duplica.
+- Regla 10: decía «la misma mecánica que un muro» sin indicar que difiere en infiltración y humedad lateral (hidrología, regla 9); añadido.
+- pruebas.md: la cabecera decía defecto 09:00–18:00; es 09:00–18:30; corregido.
+
+Menores abiertos:
+- Regla 8, cambio de jornada: rige desde el día siguiente, mientras J3 solo fija el orden del cambio de puesto a las 00:00 [PREGUNTA: aplicada la recomendada (el cambio de jornada de un edificio rige desde el día siguiente)]. Ya marcada en la regla 8 y en CA-114.
+- Pendientes de la revisión anterior sin decisión de diseño: umbrales de CA-73 y CA-91, medidas de CA-52 y CA-49, CA-58 redundante con CA-57, criterios que prueban a otros sistemas y el aviso de `fraccion_trabajo_demoler` = 0. Van a la fase de historias (qa-plan).
+
+Huellas (git hash-object):
+- docs/10-sistemas/construccion/edificios/especificacion.md: 70660c38a611f86be5e47d174473221b8ac248ee
+- docs/10-sistemas/construccion/edificios/pruebas.md: 4bab80c46253187ea7a97c8511ad723da6b63188
 
 ## Revisión — 2026-11-28 — Verdict: NEEDS REVISION
 Modo: full ligero (sesión en paralelo `rev-edificios`, sin usuario delante) · Tamaño: L · Especialistas: systems-designer, qa-tester
