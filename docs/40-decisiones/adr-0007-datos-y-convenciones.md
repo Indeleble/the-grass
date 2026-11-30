@@ -3,7 +3,7 @@ titulo: ADR-0007 — Formato de datos, registro de contenido, validación y conv
 sistema: transversal
 estado: borrador
 fecha: 2026-11-30
-relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/datos.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/vision-general.md, docs/30-investigacion/spike-formato-datos.md, docs/10-sistemas/revision-cruzada-2026-11-30b.md, docs/40-decisiones/adr-0004-cantidades-y-numeros.md, docs/40-decisiones/adr-0021-modapi-y-mods.md]
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/datos.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/vision-general.md, docs/30-investigacion/spike-formato-datos.md, docs/10-sistemas/revision-cruzada-2026-11-30b.md, docs/40-decisiones/adr-0004-numeros-exactos.md]
 sustituye:
 ---
 
@@ -44,10 +44,10 @@ sustituye:
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0004 (unidades mínimas de las cantidades: cm³, g, 0,1 L, ms; el esquema las usa como unidad de almacenamiento), ADR-0021 (mods: orden de carga, ruta de la carpeta de mods, qué operaciones de parche admite el MVP; este ADR define el mecanismo del registro). Ningún otro. Sin DESCONOCIDO |
-| Permite | ADR de guardado (hash y versiones de datos en la cabecera), ADR de SimCli y de tests de datos, historias de esquemas de todos los sistemas |
+| Depende de | ADR-0004 (unidades mínimas de las cantidades: cm³, g, 0,1 L, ms; el esquema las usa como unidad de almacenamiento). Ningún otro. Sin DESCONOCIDO |
+| Permite | ADR de guardado (hash y versiones de datos en la cabecera), ADR de SimCli y de tests de datos, historias de esquemas de todos los sistemas, y ADR-0021 (mods), que usará el mecanismo de capas y parches de este ADR para fijar el orden de carga, la carpeta de mods y qué operaciones admite el MVP |
 | Bloquea | Cualquier historia que cree un archivo de `data/` o lea el registro de contenido |
-| Nota de orden | ADR-0004 y ADR-0021 deben estar aprobados antes de implementar (no antes de aprobar este borrador). Este ADR no contradice ADR-0005 |
+| Nota de orden | ADR-0004 debe estar aprobado antes. ADR-0021 no es requisito: hasta que exista, el registro carga solo el juego base y las tres operaciones de parche quedan implementadas y probadas sin mods reales (corrección de la principal, 2026-11-30, para respetar el orden de aprobación de `vision-general.md`). Este ADR no contradice ADR-0005 |
 
 ## Contexto
 ### Problema
