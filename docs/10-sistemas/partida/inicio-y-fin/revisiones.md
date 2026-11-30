@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Existencias de arranque × k (6,0875): comida 540 → 3.287 kg (F1 con consumo 9,13 kg por colono y día de juego; primer día de hambre sigue en el 31), leña de la pila 1 → 6,09 m³, límites de la pila del campamento 4,0 → 24,4 m³ de leña y 6,0 → 36,5 m³ de madera; leña en pie de generación ~42,6 m³ y nopalera 974. CA-14, CA-17 y CA-34 recalculados. Sin umbrales de fin por día de juego que cambiar.
+
 ## Aprobación (2026-11-30)
 El usuario acepta la recomendada de la última pregunta (días vividos = contador de días de la fecha, día entero en curso) y aprueba la especificación y sus pruebas.
 
