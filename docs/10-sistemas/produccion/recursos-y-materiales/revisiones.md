@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recursos y materiales
 
+## Cambio admin (2026-11-30): propagación de procesos y subproductos
+Fuente: `produccion/procesos-y-subproductos`, propuesta 1. `estado: aprobado` se mantiene. F4: término P (en proceso) y «Cuándo se comprueba» reescrito (consumo → P al empezar; cierre en una sola operación). Regla 6: tipos «consumido/producido por un proceso» con dueño `procesos-y-subproductos` y forma de devolución `atmosfera` (dos formas en el MVP). Regla 5: etiqueta `compostable`, puesta a `residuos_vegetales` (su destino pasa a Compostar). Regla 12: filas `serrin` (600 kg/m³, 450–800) y `compost` (800 kg/m³, 600–1000), provisionales hasta el soak. Parámetros y «Contenido en `data/`» al día. Pruebas: CA-43 a CA-45. Sin `[PREGUNTA]` nuevas.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuentes: `agricultura/cultivos` (propuesta 4) y `logistica/transporte` (regla 1, ajuste 7). `estado: aprobado` se mantiene. Fila de `comida` (en las dos tablas): productores `agricultura/cultivos` y `produccion/recoleccion`; la semilla es `comida`. Estado «En tránsito → Suelta»: confirmado por transporte (ya no provisional). Sin cambio de fórmulas.
 

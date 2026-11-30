@@ -80,17 +80,17 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
    - En el MVP, la tierra con suelo lleva dos atributos continuos, `mo_pct` (materia orgánica) y `ph`, con el rango que define `mundo/suelo` (decisión del usuario, 2026-11-27; sustituye al «atributo `suelo`»), y se mezclan con la media ponderada por cantidad (F1). Los demás atributos del MVP son discretos.
    - Los valores de `sustrato` de la tierra no se repiten aquí: son los sustratos del catálogo de `mundo/generacion-del-mapa` (regla 6) con `tipo` = `tierra`. Cada sustrato declara en ese catálogo su propiedad **`tipo`** (`tierra` | `roca`), y qué sustrato es roca lo dice esa propiedad, nunca el nombre: un sustrato de tipo roca añadido por un mod (granito) sale como `piedra`, y uno de tipo tierra amplía los valores de la tierra (decisión del usuario, 2026-11-26, tras la segunda revisión; ya en generación, regla 6, y terraformación, regla 7).
 5. **Etiquetas de uso** (elección del usuario, 2026-11-26).
-   - Un recurso puede tener varias etiquetas: construcción, combustible, relleno, alimento, enmienda, forraje… La lista está en `data/` y los mods la amplían.
+   - Un recurso puede tener varias etiquetas: construcción, combustible, relleno, alimento, enmienda, forraje, `compostable`… La lista está en `data/` y los mods la amplían.
    - «Subproducto» y «residuo» no son etiquetas, sino el papel que tiene un recurso en un proceso concreto, y los define `produccion/procesos-y-subproductos`. El serrín es subproducto del aserrado y materia prima del compost.
 6. **Conservación** (pilar 3).
    - Un recurso solo **entra** al juego de cuatro maneras:
      - (a) **extraído** del mundo por el sistema dueño de ese cambio: excavar o picar (terraformación), retirar o talar plantas (vegetación y recolección), cosechar…;
-     - (b) **producido** por un proceso que consume otros recursos, o por el deterioro de otro recurso (regla 11);
+     - (b) **producido** por un proceso que consume otros recursos («producido por un proceso»; su dueño es `procesos-y-subproductos`), o por el deterioro de otro recurso (regla 11);
      - (c) **inicial**: las existencias de un escenario de validación o, cuando existan, las reservas iniciales de `partida/inicio-y-fin`. Solo antes del primer paso de la partida, y cuentan como entradas en F4;
      - (d) **recuperado** al demoler, retirar o borrar una construcción, por su sistema dueño: el material de un muro demolido o sin lados (terraformación, reglas 9 y 12), la madera consumida de una pasarela borrada o desmantelada (decisiones del usuario, 2026-11-26; `logistica/caminos`, reglas 11 y 12) y, más adelante, el material de las ruinas (D20). Solo se recupera lo que antes salió como consumido: lo que aún estaba en obra no ha salido y no es una entrada; pasa a montón (Estados; decisión del usuario, 2026-11-26, tras la segunda revisión).
    - Solo **sale** de tres maneras:
-     - **consumido** por una obra, un proceso o una necesidad que lo declare (un muro, una pasarela, la leña del calor);
-     - **devuelto al mundo** en una forma de la lista cerrada de `data/`. En el MVP solo hay una: terreno (rellenos y elevaciones de terraformación). Otras, como la enmienda del suelo, las añade su sistema a esa lista;
+     - **consumido** por una obra, un proceso o una necesidad que lo declare (un muro, una pasarela, la leña del calor). «Consumido por un proceso» es un tipo de salida propio, cuyo dueño es `procesos-y-subproductos` (ADR: registro de dueños); al empezar el ciclo pasa a P (F4);
+     - **devuelto al mundo** en una forma de la lista cerrada de `data/`. En el MVP hay dos: terreno (rellenos y elevaciones de terraformación) y `atmosfera` (vapor de agua y gases que un proceso pierde; `procesos-y-subproductos`, regla 3). Otras, como la enmienda del suelo, las añade su sistema a esa lista;
      - **transformado** por deterioro (regla 11): sale el recurso que caduca y entra su destino.
    - Cualquier otro cambio es un error.
    - **Flujos de la actividad × k** (Cambio admin 2026-11-30, tiempo observable, opción C; k = `factor_calendario`, 6,0875). Lo que la actividad de los colonos saca o mete del mundo (extracción, consumo, producción de un proceso, carga por viaje, avance de obra) se mide en cantidades del mundo ya × k; las cantidades naturales de `data/` (rendimiento, ración, carga) no cambian. **Una planta, un bloque o una pieza entrega lo que dice su definición: no se multiplica por k** (sería madera de la nada); lo que escala es la cadencia (el acto dura 1/k) y lo que se mueve por viaje o por ración. Cuando una cantidad × k no es entera (unidades discretas, piezas), un **acumulador racional por acto** reparte las unidades de forma exacta y determinista (6 en la mayoría de los actos y 7 en uno de cada ~11,4 con k = 6,0875), sin deriva ni resto perdido; su tipo es del ADR (como F2 de `partida/tiempo`). Los recursos continuos (kg, m³, l) se escalan sin acumulador. La conservación (F4) no cambia: cada unidad sigue teniendo un comando y un tipo.
@@ -154,9 +154,11 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     | `piedra` | m³ | construcción | — | Picar roca (terraformación) | Muros de piedra (terraformación, caminos) |
     | `madera` | m³ | construcción | — | Plantas taladas o retiradas; muros y pasarelas recuperados | Pasarelas y muros de madera (caminos, terraformación) |
     | `lena` | m³ | combustible | — | Plantas taladas o retiradas; trocear madera | Calor mínimo de `colonos/necesidades` en el MVP (decisión del usuario, 2026-11-26); más adelante, cocina y procesos |
-    | `residuos_vegetales` | m³ | — | — | Plantas taladas o retiradas (también las xerófilas, que no dan madera) | En un montón se pudre y vuelve al suelo (regla 9); en un almacenamiento no tiene sumidero en el MVP y se acumula. Más adelante, compost (procesos) |
+    | `residuos_vegetales` | m³ | `compostable` | — | Plantas taladas o retiradas (también las xerófilas, que no dan madera) | En un montón se pudre y vuelve al suelo (regla 9); en un almacenamiento, su sumidero es Compostar (`procesos-y-subproductos`) |
     | `comida` | kg (masa 1) | alimento | — | `agricultura/cultivos` (el grano de mijo y lenteja es `comida`, directo, sin molienda ni deterioro; la semilla también es `comida`) y `produccion/recoleccion`; existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida de `colonos/necesidades` |
     | `ceniza` | m³ | enmienda | — | Quemar leña (calor mínimo de `colonos/necesidades`) | Enmienda del suelo (`mundo/suelo`); sin sumidero en el MVP |
+    | `serrin` | m³ | `compostable` | — | Trocear madera (`procesos-y-subproductos`) | Compostar |
+    | `compost` | m³ | enmienda | — | Compostar (`procesos-y-subproductos`) | Enmienda del suelo (`mundo/suelo`); sin sumidero hasta que suelo la aplique, como la `ceniza` |
 
     - `comida` y `ceniza` los define `colonos/necesidades` como recursos mínimos del MVP (cambio aprobado por el usuario, 2026-11-27, con su pregunta 5). La comida es genérica: cualquier recurso con la etiqueta `alimento` cubre el hambre; `colonos/nutricion` añadirá alimentos concretos sin tocar `comida`.
     - **Quemar leña es un solo comando** (necesidades, regla 15 y F5): sale la leña, consumida por una necesidad, y entra la ceniza, producida por un proceso que consume leña (regla 6 b). Es una sola operación indivisible (regla 14).
@@ -295,15 +297,16 @@ La fórmula se define como:
 ### F4. Conservación (invariante)
 Se define como, para cada recurso r y cada variante v:
 
-`Σ entradas(r,v) − Σ salidas(r,v) = E(r,v) + T(r,v) + O(r,v) + S(r,v)`
+`Σ entradas(r,v) − Σ salidas(r,v) = E(r,v) + T(r,v) + O(r,v) + S(r,v) + P(r,v)`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | entradas, salidas | cantidad exacta | ≥ 0 | unidad del recurso | calculado | Acumuladas desde el inicio de la partida, con su tipo (regla 6) |
 | E, T, O, S | cantidad exacta | ≥ 0 | unidad del recurso | calculado | En almacenamientos, en tránsito (también lo reservado o comprometido que viaja), en obra y en montones sueltos |
+| P | cantidad exacta | ≥ 0 | unidad del recurso | calculado | En proceso: consumido por un proceso cuyo ciclo no ha cerrado, o madurando |
 
-**Cuándo se comprueba:** al final de cada fase del paso. Lo que consume un proceso es una salida al empezar, y lo que produce, una entrada al terminar; no hay término «en proceso». En el MVP ninguna cantidad cambia de variante: nunca se cambia el sustrato de un metro cúbico y el suelo viaja con su tierra (terraformación, regla 6). Si algún sistema lo necesita más adelante, tendrá que declarar cómo con los tipos de la regla 6 (segunda revisión, 2026-11-26: la frase anterior no tenía tipo de entrada ni de salida).
+**Cuándo se comprueba:** al final de cada fase del paso. Lo que consume un proceso es una salida al empezar el ciclo y pasa a P; al cerrar el ciclo, P baja y lo producido entra. Un ciclo se cierra en una sola operación (`procesos-y-subproductos`, regla 4). En el MVP ninguna cantidad cambia de variante: nunca se cambia el sustrato de un metro cúbico y el suelo viaja con su tierra (terraformación, regla 6). Si algún sistema lo necesita más adelante, tendrá que declarar cómo con los tipos de la regla 6 (segunda revisión, 2026-11-26: la frase anterior no tenía tipo de entrada ni de salida).
 **Rango de salida:** la igualdad es exacta (regla 3, → ADR). Si falla, es un error. No se ajusta ningún valor para que cuadre.
 **Ejemplo:** se han excavado 120 m³ de tierra de limo con suelo y se han rellenado 80. Hay 30 m³ en acopios, 4 en tránsito, 6 en un tramo en obra y 0 sueltos. 120 − 80 = 30 + 4 + 6 + 0.
 
@@ -407,11 +410,13 @@ Masas en volumen real, sin esponjamiento (regla 3). Son valores de carga para el
 | `masa_por_unidad_kg` de `lena` (kg/m³) | 600 | 450–800 | La leña lejana no compensa: se tala junto al campamento | Talar lejos sale gratis; la presión sobre el bosque cercano desaparece | F2; transporte; D35 |
 | `masa_por_unidad_kg` de `residuos_vegetales` (kg/m³) | 800 (provisional, dentro de 700–1000) | 700–1000 | Retirar matorral lejos de un almacén deja montones por todas partes | Recoger el residuo no cuesta nada | F2; transporte |
 | `masa_por_unidad_kg` de `ceniza` (kg/m³) | 600 (provisional hasta el soak; decisión del usuario, 2026-11-27) | 400–900 | Transportar ceniza pesa demasiado | Acarrear ceniza sale gratis | F2; transporte |
+| `masa_por_unidad_kg` de `serrin` (kg/m³) | 600 (provisional; cambio admin 2026-11-30) | 450–800 | Acarrear serrín pesa demasiado | Acarrear serrín sale gratis | F2; transporte; F1 de procesos |
+| `masa_por_unidad_kg` de `compost` (kg/m³) | 800 (provisional; cambio admin 2026-11-30) | 600–1000 | Acarrear compost pesa demasiado | Acarrear compost sale gratis | F2; transporte; F1 de procesos |
 | `escalones_monton_m3` (escalones de tamaño del aspecto de un montón de recursos en m³) | 1, 10 | cada escalón 0,1–100, crecientes | Todos los montones se ven pequeños | Todos se ven grandes; no se lee cuánto hay | Requisitos visuales |
 
 **Sin umbral mínimo de montón** (decisión del usuario, 2026-11-27: «cualquier cosa, por mínima que sea, ya forma montón, para que el jugador siempre tenga feedback visual de lo que ocurre»). Para todos los recursos, cualquier cantidad > 0 suelta forma un montón visible. Los escalones solo gradúan su tamaño (el pequeño empieza en cualquier cantidad > 0), nunca deciden si hay montón. Un recurso que se mida en kg, l o piezas declarará sus propios escalones de tamaño en su unidad al definirse; los cinco recursos originales van en m³. `comida` (kg) y la ceniza (m³) declararán los suyos al definirse; hasta entonces, el escalón pequeño.
 
-**Contenido en `data/` (sin rango de balance):** la definición de los recursos del MVP (regla 12, incluidos `comida` y `ceniza`: ID, nombre, unidad, etiquetas, atributos discretos y sus valores), la lista de etiquetas de uso (construcción, combustible, relleno, `alimento` y `enmienda`) y la lista de formas de devolución al mundo (terreno). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
+**Contenido en `data/` (sin rango de balance):** la definición de los recursos del MVP (regla 12, incluidos `comida` y `ceniza`: ID, nombre, unidad, etiquetas, atributos discretos y sus valores), la lista de etiquetas de uso (construcción, combustible, relleno, `alimento`, `enmienda` y `compostable`) y la lista de formas de devolución al mundo (`terreno` y `atmosfera`). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
 
 **Parámetros de otras especificaciones que se enlazan y no se duplican:** `material_muro_por_m2`, `capacidad_acopio_m3` y `horas_retirar_planta` (terraformación), `madera_tablero_m3_por_m` y `madera_pilares_m3_por_m2` (caminos), `madera_arranque_min_m3` y `lena_arranque_min_m3` (generación), `profundidad_visible_min_m` (hidrología) e `histeresis_bajo_agua_m` (terraformación), que forman el criterio de lámina de terraformación, y la madera, la leña y el residuo vegetal por planta (lista de especies, `ecologia/vegetacion`).
 
