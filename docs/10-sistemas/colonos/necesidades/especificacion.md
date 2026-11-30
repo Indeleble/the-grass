@@ -65,6 +65,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
    - **En carencia**: 0 < nivel ≤ `umbral_carencia`;
    - **Agotada**: nivel = 0.
    Son etiquetas calculadas del nivel: no se guardan aparte.
+   **Orden de gravedad** (Cambio admin 2026-11-30, `panel-del-colono.md`, propuesta 4): de más a menos grave, **Agotada > En carencia > Urgente > Cubierta**. Entre las cuatro necesidades con nivel, el orden fijo para desempatar «la necesidad más baja» (gravedad del estado, luego nivel, luego este orden) es el de su declaración en `data/`: agua, comida, descanso, calor. `[PREGUNTA: aplicada la recomendada — orden de desempate agua, comida, descanso, calor (el de la regla 1); confirmar al integrar]`
 4. **Dueño.** Este sistema es dueño de los niveles, del horario, de la jornada y de la asignación de plazas de vivienda. No recibe órdenes del jugador (regla 25).
 
 **B. El reparto del día**
@@ -524,12 +525,14 @@ Todo es consulta; el jugador no tiene acciones en este sistema. Textos de claves
 **Panel del colono** (`interfaz/capas-de-informacion`):
 - Las cuatro necesidades con nivel: número entero, barra y estado en texto (Cubierta, Urgente, En carencia, Agotada). El refugio: «Vivienda» con el edificio, o «Al raso».
 - La actividad actual en texto («Trabajando», «Durmiendo», «Yendo a beber», «Comiendo»…) y el hogar.
-- La temperatura mínima local de hoy en su hogar (el frío que lo afecta), de clima, solo hoy.
+- La temperatura mínima local de hoy en su hogar (el frío que lo afecta), de clima, solo hoy: es el valor del día ya publicado por clima (el que pesa hoy en el frío), rotulado «Mínima de hoy», no una previsión de la noche; clima la muestra desde `hora_muestra_minima` y el panel no la enseña antes (Cambio admin 2026-11-30, propuesta 10).
 - Sin ninguna proyección: no hay «tiempo hasta» ni «se agotará» (regla 20).
 
 **Lista de colonos:** una columna con la necesidad más baja y su estado, ordenable y filtrable por necesidad (también con el teclado).
 
-**Resumen de la colonia** (`interfaz/capas-de-informacion`): existencias de comida y leña (de recursos), colonos sin plaza, colonos en carencia por necesidad, y el consumo de ayer de agua, comida y leña. No hay «días de comida».
+**Resumen de la colonia** (`interfaz/capas-de-informacion`): existencias de comida y leña (de recursos), colonos sin plaza, colonos en carencia por necesidad, y el consumo de ayer de agua, comida y leña. No hay «días de comida». «Colonos sin plaza» es **sin plaza de vivienda** (condición de refugio, regla 16; los que duermen «al raso»); no cuenta otras plazas, como las de trabajo (Cambio admin 2026-11-30, propuesta 4).
+
+**Cadencia y textos** (Cambio admin 2026-11-30, `panel-del-colono.md`, propuesta 11): necesidades declara en `data/` la **cadencia** (`diaria` o `paso`) de cada dato que lee el panel (niveles, estado, hogar, actividad) y publica el texto de actividad, de estado y de sus causas como **cadenas traducibles** (claves de traducción), no como texto fijo. La cadencia es de lectura de la interfaz y no cambia cuándo calcula este sistema; sus valores se fijan al implementar.
 
 📌 Interfaz: el ux-designer debe especificar estas pantallas en `interfaz/capas-de-informacion` antes de las historias.
 
@@ -563,6 +566,7 @@ Las 16 primeras, resueltas por el usuario el 2026-11-27 (la recomendación). La 
 
 19. **Resuelta (usuario, 2026-11-29, J1): jornada de un genérico** (regla 5b). La jornada es de la **zona urbana**, compartida por sus casetas (edificios de trabajadores); los genéricos la heredan. Sustituye a las opciones (a) y (c) anteriores (la del edificio asignado a la explotación; la de la caseta más cercana).
 20. **Resuelta (aplicada la recomendada, 2026-11-29): ritmo de tiempo con jornadas propias** (regla 6). El ritmo (pesos de las franjas) solo sigue el horario por defecto; el día de un edificio con otra jornada no lo cambia (tiempo no mira a los colonos y las franjas dependen solo de la hora).
+23. **Aplicada la recomendada (Cambio admin 2026-11-30): orden fijo de desempate de las necesidades** (regla 3): agua, comida, descanso, calor. `[PREGUNTA: aplicada la recomendada — orden de declaración en data/; confirmar al integrar]`
 22. **Resuelta (usuario, 2026-11-29): horas de trabajo de la jornada por defecto de edificio** (regla 5b, J2). Jornada por defecto 09:00–18:30: con la comida de `mediodia` (1,5 h) dentro quedan 8 h de trabajo, igual que `jornada_referencia_h` de atributos (que no cambia).
 21. **Propuesta para el borrador de `colonos/trabajo` (no se toca desde aquí):** su regla «solo asigna trabajo dentro de las franjas `trabajo` del horario» pasa a «dentro de las franjas `trabajo` del puesto» (regla 5b).
 
