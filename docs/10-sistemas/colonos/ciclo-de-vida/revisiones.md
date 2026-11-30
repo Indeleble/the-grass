@@ -8,6 +8,12 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ciclo de vida
 
+## Cambio admin (2026-11-30): revisión cruzada
+Fuente: `docs/10-sistemas/revision-cruzada-2026-11-30.md`. `estado` sin cambios.
+- **C-A5:** colocación del nacido y retirada del difunto por comandos emitidos por este sistema (e inicio-y-fin para los iniciales); transporte mantiene al muerto como «Fallecido» hasta recibir la retirada, en el mismo paso (regla 3, tabla de dependencias, requisito 19). Pendiente en `partida/inicio-y-fin`: citar `colonos/transporte`.
+- **E-A10:** regla 15.3 exige plaza libre también en el campamento (`plazas_campamento`, de inicio-y-fin). `[PREGUNTA: aplicada la recomendada — plazas_campamento lo debe definir inicio-y-fin (fuera de mis rutas)]`.
+- Pruebas: CA-28 y CA-57 corregidos.
+
 ## Aprobación (2026-11-29)
 Aprobada por el usuario tras la segunda revisión (APPROVED). Propagaciones aplicadas por la principal (ver `production/informes/cambios-de-diseno/impacto-2026-11-29-aprobacion-seis.md`).
 
