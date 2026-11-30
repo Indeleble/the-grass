@@ -80,7 +80,7 @@ El jugador traza una zanja y confirma. No elige quién cava ni cuándo: ve a los
    - La unidad es la **hora de colono de referencia**: un colono con eficiencia 1 trabajando una hora en el sitio. Las horas de `mundo/terraformacion` (F3) y de `logistica/caminos` (F5) son de esa unidad.
    - Obras publica a `colonos/trabajo`, por paso, los **puestos de obra**: un puesto por cada plaza de un tramo ejecutable, con su categoría y atributos (regla 6), su sitio y su orden. Trabajo los cubre con **constructores** (decisión del usuario, 2026-11-27, modelo de trabajo): los genéricos de las zonas urbanas de dominio construcción y, mientras tenga aforo, los del campamento (`produccion/zonas`, reglas 8 y 16), al que mejor encaja; obras no elige colonos ni los reasigna. Los puestos de obra son los de todo el mapa, por el orden y la prioridad de obras: no se asignan obras a zonas.
    - Trabajo devuelve, por colono asignado a un tramo, las **horas en el sitio** de ese paso (cuando ya está en las celdas de trabajo y no se desplaza, come, duerme o descansa) y su **eficiencia** (atributos, habilidad, herramienta, ánimo: la fórmula es de trabajo, no de obras).
-   - El avance de un tramo crece con la suma de `horas_en_sitio × eficiencia` de sus colonos (F2). Es un proceso por paso de la fase 2 de `partida/tiempo` (regla 12), que corre después de los procesos del agua y de «Bajo agua» (`mundo/terraformacion`, Cadencias), con el trabajo del reloj del día (`partida/tiempo`, regla 4). Un tramo que acaba de pasar a Bajo agua en ese paso no avanza.
+   - El avance de un tramo crece con la suma de `horas_en_sitio × eficiencia` de sus colonos, **multiplicada por k** = `factor_calendario` (F2; opción C del tiempo observable, decisión del usuario, 2026-11-30: el trabajo rinde k por hora y se ve a ritmo k; las horas de los dueños siguen en cifras reales). Es un proceso por paso de la fase 2 de `partida/tiempo` (regla 12), que corre después de los procesos del agua y de «Bajo agua» (`mundo/terraformacion`, Cadencias), con el trabajo del reloj del día (`partida/tiempo`, regla 4). Un tramo que acaba de pasar a Bajo agua en ese paso no avanza.
    - Un tramo con el avance a medias conserva lo hecho cuando se queda sin colonos, queda Bajo agua, se pausa por un encargo Bloqueado o cambia el orden. Lo hecho solo se pierde si se cancela (regla 8).
    - **Habilidad de los colonos.** Obras no toca atributos ni habilidades. Cada hora trabajada se informa a trabajo con la categoría y los atributos de la regla 6, y trabajo la suma al cierre del día para `colonos/atributos-y-habilidades` (su regla 8 y su interfaz con trabajo).
    - **Qué no hay:** el jugador no asigna colonos a un tramo. Si quiere más manos en una obra, crea condiciones: prioridad (regla 9), menos obras a la vez, más aforo de construcción; y, si quiere, fija colonos a una zona de construcción (asignación manual, `produccion/zonas`, regla 13; nunca obligatoria: pilar 2, sin microgestión obligatoria).
@@ -198,18 +198,19 @@ El vocabulario de los tramos de `mundo/terraformacion` (estados) manda; los tram
 
 ### F2. Avance de un tramo en un paso
 
-`Δavance = Σ_c ( horas_sitio(c, paso) × eficiencia(c) )`
+`Δavance = k × Σ_c ( horas_sitio(c, paso) × eficiencia(c) )`
 `avance' = min( avance + Δavance , avance_máx )`, y `avance_máx = horas_unidades_sin_material + horas_unidad_con_material × fracción_llegada` (F3), acotado por el total de horas del tramo.
 
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | `c` | colono | — | — | trabajo | Colono asignado al tramo que está en el sitio en el paso |
 | `horas_sitio(c, paso)` | real | 0 – `paso_mundo_s` / 3600 | h | trabajo | Horas de ese paso que el colono pasa trabajando en las celdas de trabajo |
+| `k` | real | > 0 (6,0875 con 15 días por estación) | — | `partida/tiempo` (F2, `factor_calendario`) | Factor de actividad: el trabajo rinde k horas de referencia por hora en el sitio. Sin parámetro nuevo |
 | `eficiencia(c)` | real | ≥ 0 (1 = referencia) | — | trabajo | Cuánto rinde el colono; la fórmula es de trabajo |
 | `avance` | real | 0 – horas del tramo | h de referencia | estado de obras | Trabajo hecho |
 | `horas` | real | ≥ 0 | h de referencia | dueño | Total del tramo (suma de sus unidades) |
 
-**Rango de salida:** 0 a `horas`. Termina cuando `avance` = `horas`. El exceso de un paso que sobrepasa el final se pierde y no pasa a otro tramo. **Ejemplo** (paso de 60 s): 4 colonos con eficiencia 1 en el sitio suman 4 × (1/60) = 0,0667 h por paso. El tramo del ejemplo de terraformación (116 h) con 4 colonos tarda 116 / 4 = 29 h de trabajo en sitio. Un colono de eficiencia 0,5 aporta la mitad. Una unidad con exceso: si faltan 0,02 h y el paso aporta 0,0667 h, la unidad se completa y los 0,0467 h pasan a la siguiente unidad del mismo tramo.
+**Rango de salida:** 0 a `horas`. Termina cuando `avance` = `horas`. El exceso de un paso que sobrepasa el final se pierde y no pasa a otro tramo. **Ejemplo** (paso de 60 s, k = 6,0875): 4 colonos con eficiencia 1 en el sitio suman 6,0875 × 4 × (1/60) = 0,406 h de referencia por paso. El tramo del ejemplo de terraformación (116 h) con 4 colonos tarda 116 / (4 × 6,0875) = 4,76 h de trabajo en sitio (antes, 29 h): unos 29 h naturales de trabajo, como en la realidad. Un colono de eficiencia 0,5 aporta la mitad. Una unidad con exceso: si faltan 0,02 h y el paso aporta 0,406 h, la unidad se completa y los 0,386 h pasan a la siguiente unidad del mismo tramo. Con k, una unidad de 1 h dura 9,9 min de mundo (unos 10 pasos): cabe. Un k no entero no discretiza el avance: es un real.
 
 ### F3. Fracción de material llegado
 
