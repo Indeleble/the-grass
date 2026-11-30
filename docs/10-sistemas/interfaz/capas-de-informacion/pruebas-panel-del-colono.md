@@ -71,7 +71,12 @@ relacionados:
 | CP-42 | GIVEN un colono con varias necesidades en distinto estado WHEN se calcula «Necesidad más baja» THEN es la de mayor gravedad; a igual gravedad, la de menor nivel; a igual nivel, la primera del orden de `data/` (F1) | Regla 8; F1 | automático |
 | CP-43 | GIVEN un filtro por rango de valor de un atributo WHEN se aplica THEN usa el valor efectivo entero que muestra la ficha | Regla 16 | automático |
 | CP-44 | GIVEN filtros que no dejan ninguna fila WHEN se muestra la lista THEN dice «Ningún colono con estos filtros» y ofrece «Quitar filtros» | Caso límite 16 | automático |
-| CP-45 | GIVEN cientos de colonos y miles de fallecidos WHEN se ordena y se filtra THEN la lista solo pinta las filas visibles y no bloquea un fotograma | Caso límite 8 | automático (rendimiento) |
+| CP-45 | GIVEN cientos de colonos y miles de fallecidos WHEN se ordena y se filtra THEN la lista solo pinta las filas visibles (nº de filas creadas ≤ filas en pantalla + margen) y ordenar y filtrar caben en el presupuesto de fotograma que fije el ADR de rendimiento | Caso límite 8 | automático (rendimiento; umbral diferido al ADR) |
+| CP-66 | GIVEN un colono con vivienda y otro al raso WHEN se abre «Ahora» THEN muestra el hogar con enlace (o «Al raso») y «Mínima de hoy» solo como valor del día publicado, sin previsión | Regla 7; propuesta 10 | automático |
+| CP-67 | GIVEN la ficha de un fallecido y la de un vivo WHEN se muestran fechas THEN usan el calendario de `partida/tiempo` («Primavera, año 3, día 7») y nunca un contador interno | Regla 6 | automático |
+| CP-68 | GIVEN una ficha abierta desde la lista o un enlace, sin selección del mundo WHEN se pulsa «Cerrar» THEN la ficha se cierra y no cambia ninguna selección del mundo | Regla 3 | automático |
+| CP-69 | GIVEN la lista abierta WHEN se ejecuta `lista_colonos_alternar` THEN la cierra; con ella cerrada la abre con el foco en ella | Regla 3 | automático |
+| CP-70 | GIVEN una cifra del resumen que no es de colonos (existencias, consumo de ayer, vacantes) WHEN se activa THEN no abre filtro alguno (solo texto) | Regla 23 | automático |
 | **Resumen** | | | |
 | CP-46 | GIVEN el resumen de la colonia WHEN se revisa THEN contiene solo las cifras de la regla 23, con unidad, y no contiene «días de comida», esperanza de vida ni «próximos nacimientos» | Regla 23 | revisión |
 | CP-47 | GIVEN una cifra del resumen (por ejemplo «En carencia de sed: 3») WHEN se activa THEN abre la lista con ese filtro y el recuento coincide | Regla 23 | automático |
