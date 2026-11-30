@@ -137,3 +137,6 @@ Si el usuario cambia una decisión ya tomada, cambian los criterios que cita su 
 - Pregunta 10 (orden): cambia CA-32 (ningún criterio prueba aún las horas descartadas del día de la muerte: es de trabajo).
 - Pregunta 11 (nombres): cambia CA-02 y CA-32.
 - Pregunta 12 (aviso): cambia CA-18 y CA-70.
+
+## Criterio añadido (Cambio admin 2026-11-30)
+- CA-83: GIVEN un colono con padres y pareja que muere WHEN se consultan sus datos años después THEN siguen publicados el nombre, los padres, la pareja (congelada) y un identificador estable igual al que tenía en vida, distinto del de cualquier otro colono, nunca reutilizado; y dos colonos con el mismo nombre se distinguen por ese identificador. Regla 25; automático.

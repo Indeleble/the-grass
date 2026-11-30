@@ -37,3 +37,13 @@ Pendiente menor (no bloquea):
 - Las cifras de CA-20 (≥ 828 kg) vienen de recolección tabla (d); revisar si recolección cambia.
 - Aclaración a ciclo de vida (caso 8: muertes antes que nacimientos, sin crear el hijo) ya propuesta; la sesión admin debe confirmarla al propagar.
 - Sin ficheros `data/` aún: los 4 parámetros propios tendrán su esquema al implementar.
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicadas las propuestas de `pantallas.md` (1 a 5) y de `opciones-y-mods` (7), sin cambiar `estado`:
+1. Regla 12: «nacidos» no cuenta a los fundadores; «fallecidos» sí (fundadores + nacidos − fallecidos = 0). Prueba nueva CA-38.
+2. Caso 13: la confirmación se extiende a «Nueva partida» (una sola vez, al pulsar «Crear») y a «Salir al menú» desde Terminada, salvo partida guardada. Prueba nueva CA-37 y requisito de interfaz ajustado.
+3. Regla 11 y CA-28: «seguir observando» deja el tiempo En pausa hasta que el jugador lo reanude.
+4. Regla 11: en modo observando no hay herramientas que modifiquen el mundo.
+5. «Requisitos de interfaz» apunta a `pantallas.md`; «repetirla» = sortear otra semilla (regla 2).
+6. `pantallas.md` (aprobado, misma carpeta): la línea de aplazados ya no ofrece mods en la creación; se gestionan en el menú principal (opciones-y-mods, regla 16). El resto de `pantallas.md` ya no ofrecía mods.

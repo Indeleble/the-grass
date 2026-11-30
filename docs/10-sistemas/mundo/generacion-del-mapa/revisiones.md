@@ -398,3 +398,7 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - `lena_arranque_min_m3` pasa de 3 a 5 m³ (rango 0–30 sin cambios; sigue provisional hasta calibrarlo con el soak). `data/` aún no tiene esa clave, así que solo cambia el documento.
 - Por qué: con los valores propuestos, el primer invierno de 12 colonos pide 3,0 m³ con plaza y 4,5 m³ al raso, sin margen por anomalías y hondonadas.
 - Comprobación de V21 con el chopo de arranque (0,2 m³ de leña por planta): bastan 25 plantas frente a las 40 de `plantas_arranque_max` y las 106 de V15; sigue cumpliéndose. Sin cambios en pruebas.md (CA-11j, CA-11c y CA-26k leen el parámetro).
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicada la propuesta 6 de `pantallas.md`: la regla 1 dice que la generación no impone longitud máxima a la semilla (el campo de la pantalla limita a 64). Criterio nuevo al final de pruebas.md.

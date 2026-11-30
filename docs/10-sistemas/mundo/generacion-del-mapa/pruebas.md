@@ -114,3 +114,5 @@ Convenciones:
 | C | Pivote en el centro del mapa, a `distancia_max_m` (F4 de cámara) | Lecho de grava; llanura; laderas; mesetas de roca. El hilo de agua no se exige |
 
 Fuera de esta lista: que el generador no se vuelva a ejecutar al cargar una partida depende del ADR de guardado. Que la crecida ordinaria no supere `altura_terraza_inicio_min_m` (contrato de F3) se prueba en `agua/hidrologia`. Que los colonos no construyan donde hay agua mientras la haya se prueba en `logistica/caminos` (y en construcción): generación solo garantiza la forma.
+
+Criterio añadido (Cambio admin 2026-11-30): GIVEN una semilla de texto de más de 64 caracteres WHEN llega al generador THEN lo genera sin rechazarla ni recortarla (solo se normaliza, regla 1) y la misma semilla da el mismo valle. Automático.

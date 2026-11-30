@@ -199,3 +199,9 @@ Sesión principal en modo admin (admin15), con la primera revisión de `ecologia
 Sesión principal en modo admin, decisión del usuario (origen: ADR-0001 D6 y D8). Sin /design-review; el estado no cambia.
 - Regla 4: «cada tormenta dura un día de juego» pasa a «cae en un día y lleva su duración (1–3 h por ahora, `duracion_tormenta_h` en `data/`); la lluvia se reparte en esa duración». La suma exacta por estación no cambia. La evolución de la duración con la partida y el clima regional queda como [PREGUNTA] de diseño futuro.
 - Parámetros, casos límite y preguntas abiertas: añadidos. pruebas.md: CA-10b.
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicadas la propuesta 10 del panel del colono y la 5 de `opciones-y-mods`:
+1. Requisitos de interfaz: la «Mínima de hoy» del panel es el valor del día ya publicado (el que pesa hoy en el frío), no una previsión; sigue `hora_muestra_minima` (antes, «—»). Criterio nuevo CA-78.
+2. Pausa automática, volumen y «reducir movimiento» enlazados a `partida/opciones-y-mods`; clima no define ninguna.

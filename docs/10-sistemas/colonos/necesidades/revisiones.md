@@ -278,3 +278,11 @@ No tienen especificación, como dice el documento: `colonos/ciclo-de-vida`, `col
 - docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md: d9ba39f0f0acfac6bbbbb31f67fe8f4e583ae632
 - docs/10-sistemas/mundo/suelo/especificacion.md: 4d839fa3a2c94d9dad580a63fd807ea227fb2976
 - docs/10-sistemas/ecologia/vegetacion/especificacion.md: 53c55abbdca2b7a41b10d93f4975a2c05e2928e3
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicadas las propuestas 4, 10 y 11 del panel del colono:
+1. Regla 3: orden de gravedad Agotada > En carencia > Urgente > Cubierta y orden fijo de desempate agua, comida, descanso, calor. `[PREGUNTA: aplicada la recomendada]`, pregunta 23. Criterio CA-94.
+2. Resumen de la colonia: «colonos sin plaza» = sin plaza de vivienda. Criterio CA-95.
+3. «Mínima de hoy» = valor del día ya publicado por clima, no previsión, desde `hora_muestra_minima`.
+4. Cadencia (`diaria`/`paso`) en `data/` y textos como cadenas traducibles.

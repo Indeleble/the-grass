@@ -60,7 +60,7 @@ Momento de referencia: la primera vez que el jugador traza un canal siguiendo el
 
 Se aplican en este orden.
 
-1. **Entrada.** Semilla de texto, tamaño del mapa (`tamano_mapa_m`, 4 km de lado en el MVP) y los datos activos, incluidos los mods. La semilla se normaliza a Unicode NFC y se le quitan los espacios en blanco del principio y del final (elección del usuario, 2026-11-25): cualquier otra diferencia, mayúsculas incluidas, da otra semilla. Con la misma semilla, el mismo tamaño y los mismos datos, el valle es idéntico (CLAUDE.md: simulación determinista).
+1. **Entrada.** Semilla de texto, tamaño del mapa (`tamano_mapa_m`, 4 km de lado en el MVP) y los datos activos, incluidos los mods. La semilla se normaliza a Unicode NFC y se le quitan los espacios en blanco del principio y del final (elección del usuario, 2026-11-25): cualquier otra diferencia, mayúsculas incluidas, da otra semilla. La generación **no impone longitud máxima** a la semilla: el límite (`semilla_max_caracteres`, 64) es del campo de la pantalla de creación (`partida/inicio-y-fin/pantallas.md`). Con la misma semilla, el mismo tamaño y los mismos datos, el valle es idéntico (CLAUDE.md: simulación determinista).
 2. **Esqueleto: el río (D37).** Lo primero que se traza es el cauce:
    - entra por un punto de un borde y sale por un punto del borde opuesto, los dos a `distancia_esquina_rio_min_m` o más de las esquinas;
    - su eje pasa a `distancia_cauce_centro_max_m` o menos del centro del mapa (con 0, pasa a menos de media diagonal de celda del punto central, con la tolerancia de la rejilla del ADR). Se mide sobre el eje porque `w_inicio` también se mide desde el eje (F4, V1);

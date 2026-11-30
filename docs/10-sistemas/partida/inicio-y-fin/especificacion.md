@@ -31,7 +31,7 @@ Un grupo de refugiados llega al valle al amanecer del primer día de primavera. 
 ## Diseño detallado
 ### Reglas
 1. **Entradas de la creación** (D11, D19). El jugador elige solo dos cosas: la **semilla** (texto) y el **tamaño del mapa** (`tamano_mapa_m`; en el MVP solo 4 km, tamaños de 4 a 8 km fuera del MVP, generación regla 10). Colonos, recursos y dureza son fijos y no se ofrecen.
-2. **Semilla propuesta.** La pantalla propone una semilla aleatoria **visible** que el jugador puede cambiar o repetir (generación, caso «semilla vacía»). El azar de esa propuesta se toma en `src/Game` (presentación) y nunca en `src/Simulation`: la simulación recibe siempre un texto y no usa `DateTime` ni `Random` global. Una semilla vacía o solo de espacios no llega a la simulación: la pantalla no deja crear con ella y repone una propuesta. La normalización (NFC, recorte de espacios) es de generación (regla 1); este sistema pasa el texto tal cual lo escribió el jugador.
+2. **Semilla propuesta.** La pantalla propone una semilla aleatoria **visible** que el jugador puede cambiar o repetir (repetirla = sortear otra semilla; generación, caso «semilla vacía»). El azar de esa propuesta se toma en `src/Game` (presentación) y nunca en `src/Simulation`: la simulación recibe siempre un texto y no usa `DateTime` ni `Random` global. Una semilla vacía o solo de espacios no llega a la simulación: la pantalla no deja crear con ella y repone una propuesta. La normalización (NFC, recorte de espacios) es de generación (regla 1); este sistema pasa el texto tal cual lo escribió el jugador.
 3. **Tamaño.** Si el tamaño recibido no es válido para el MVP (≠ 4 km), se rechaza al crear (generación, caso del tamaño): la pantalla del MVP muestra el tamaño fijo y no lo deja editar.
 4. **Secuencia de creación** (orden fijo, determinista):
    1. Validar los datos activos (al arrancar; CLAUDE.md). Con datos inválidos no se crea la partida.
@@ -60,8 +60,8 @@ Un grupo de refugiados llega al valle al amanecer del primer día de primavera. 
     2. pide a tiempo pasar a En pausa y no permite reanudar el avance normal desde la pantalla de final (regla 11);
     3. recoge el **resumen del final** (regla 12) y lo muestra.
     No existe otra condición de fin: no hay victoria, ni derrota por recursos, ni por tiempo, ni por población baja mientras quede un colono Vivo.
-11. **Qué pasa después de la extinción** (decisión del usuario, 2026-11-29). La partida queda en pausa, con una pantalla de final y tres opciones: **seguir observando** (el jugador reanuda el tiempo y mira cómo evoluciona el valle sin colonos; la partida sigue Terminada y ya no puede cambiar su resultado), **nueva partida** y **salir al menú**. Encaja con el pilar «el estado del mundo se ve en el mundo» y con la regla 19 de ciclo de vida (el mundo sigue).
-12. **Resumen del final** (contenido; decisión del usuario, 2026-11-29). Muestra: semilla y tamaño, fecha de la extinción (año, estación, día), días de juego vividos (el contador de días de la fecha, día entero en curso; decisión del usuario, 2026-11-30), máxima población alcanzada, total de colonos nacidos y fallecidos y el nombre y la edad del último colono. Todo es lectura de estados que ya existen; no introduce estadísticas nuevas ni puntuación (D4: sin objetivo ni medida impuesta).
+11. **Qué pasa después de la extinción** (decisión del usuario, 2026-11-29). La partida queda en pausa, con una pantalla de final y tres opciones: **seguir observando** (cierra el panel y deja el tiempo **En pausa** hasta que el jugador lo reanude; entonces mira cómo evoluciona el valle sin colonos; la partida sigue Terminada y ya no puede cambiar su resultado; en este modo no hay herramientas que modifiquen el mundo, solo cámara, capas de consulta y control del tiempo), **nueva partida** y **salir al menú**. Encaja con el pilar «el estado del mundo se ve en el mundo» y con la regla 19 de ciclo de vida (el mundo sigue).
+12. **Resumen del final** (contenido; decisión del usuario, 2026-11-29). Muestra: semilla y tamaño, fecha de la extinción (año, estación, día), días de juego vividos (el contador de días de la fecha, día entero en curso; decisión del usuario, 2026-11-30), máxima población alcanzada, total de colonos nacidos (sin contar a los `num_colonos_iniciales` fundadores) y fallecidos (fundadores incluidos, de modo que fundadores + nacidos − fallecidos = 0) y el nombre y la edad del último colono. Todo es lectura de estados que ya existen; no introduce estadísticas nuevas ni puntuación (D4: sin objetivo ni medida impuesta).
 13. **Mods y guardado.** La creación usa los datos y mods activos (generación regla 1); el guardado registra la semilla, el tamaño, los mods y sus versiones (CLAUDE.md). El estado Terminada y su resumen son parte del estado guardado → `partida/guardado` (no especificado).
 
 ### Estados y transiciones
@@ -126,7 +126,7 @@ Ejemplo: 12 → 12 plazas; con 12 fundadores, ninguno queda sin puesto genérico
 10. **Extinción durante el asentamiento o con el tiempo En pausa:** imposible durante el asentamiento (no hay pasos); en pausa no hay pasos, así que no se produce.
 11. **Extinción a 50x:** el paso en que ocurre se publica como cualquier otro; el cambio a En pausa es el de «pausa por aviso crítico» (tiempo regla 9) sin enfriamiento: la partida Terminada no se reanuda salvo con la opción «seguir observando» (regla 11).
 12. **Cargar una partida Terminada:** entra En pausa y Terminada (regla 13).
-13. **Crear una partida nueva con otra en curso:** pide confirmación y descarta la actual (el guardado es de `partida/guardado`).
+13. **Crear una partida nueva con otra en curso:** pide confirmación y descarta la actual (el guardado es de `partida/guardado`). La confirmación se extiende a «Nueva partida» y a «Salir al menú» desde Terminada, salvo que la partida esté guardada. La de «Nueva partida» se pide **una sola vez, al pulsar «Crear»** en la pantalla de creación, no al abrirla.
 
 ## Dependencias
 | Sistema | Tipo | Qué usa este sistema | Qué le da | Estado |
@@ -162,10 +162,10 @@ De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena
 - La extinción se ve en el valle: el último árbol funerario plantado (ciclo de vida regla 19) y la cámara que se queda en pausa sobre el campamento o el árbol. Sonido: un cierre ambiental sin fanfarria ni música de derrota (decisión del usuario, 2026-11-29: silencio ambiental).
 
 ## Requisitos de interfaz
-📌 El ux-designer debe especificarlos en `docs/10-sistemas/interfaz/` (la pantalla de creación y la de final son de este sistema):
+📌 Especificados en `partida/inicio-y-fin/pantallas.md` (la pantalla de creación y la de final son de este sistema):
 - **Pantalla de creación:** campo de semilla (con la propuesta aleatoria visible, botón para repetirla y copiar la semilla), tamaño del mapa (fijo en 4 km en el MVP) y «Crear». Nada más (D19).
 - **Pantalla de final:** resumen de la regla 12 y las tres opciones de la regla 11. Sin puntuación.
-- **Confirmación** al crear una partida nueva con otra en curso (caso 13).
+- **Confirmación** al pulsar «Crear» con otra partida en curso o Terminada sin guardar, y al «Salir al menú» desde Terminada sin guardar (caso 13).
 
 ## Referencias cruzadas
 - generación: regla 1 (semilla), regla 8 (plantas de arranque), regla 10 (tamaños), V16 y V21.

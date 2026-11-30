@@ -183,3 +183,7 @@ El documento ya se puede implementar sin adivinar: precedencia de estados, ancla
 Sesión auxiliar de la principal en modo admin (M30 de minería). El estado sigue siendo aprobado.
 - **Regla 16:** el almacenamiento local del campamento incluye las pilas que el jugador marque como locales del campamento.
 - pruebas.md: CA-77.
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicada la propuesta 5 de la extensión de trazado: el aviso del validador (tamaño mínimo menor que `m2_por_plaza`) es de zonas, no de la herramienta. Criterio nuevo CA-80.

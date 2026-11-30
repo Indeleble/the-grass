@@ -41,3 +41,11 @@ Huellas (git hash-object):
 - docs/10-sistemas/agua/obras-hidraulicas/pruebas.md: 2d2a9ac2be502b86cfe11bced608b1040add6069
 - docs/10-sistemas/agua/hidrologia/especificacion.md: 90e32d718c886c2fb5a8dd54ba2f91f9429909d1
 - .claude/skills/design-review/SKILL.md: 2309d98c9c53d4c085aa81026d1efbbf3315c78b
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicada la propuesta 4 de la extensión de trazado, con tres decisiones **recomendadas aplicadas** (`[PREGUNTA]`, N2 y N3 en «Preguntas abiertas»):
+1. Regla 8: separación máxima toma–descarga = parámetro `separacion_max_toma_descarga_celdas` (1, 4-vecinas); la toma no tiene que ser de orilla.
+2. Regla 3: pozo y shaduf piden celda libre; la compuerta no ocupa celda propia; del shaduf queda ocupada la celda de descarga; la descarga en la celda de arranque de una acequia no choca con la ocupación.
+3. La extensión de trazado queda nombrada como la herramienta de esta especificación.
+Criterios nuevos CA-36, CA-37 y CA-38.
