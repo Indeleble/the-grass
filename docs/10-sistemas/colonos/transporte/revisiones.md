@@ -27,6 +27,9 @@ Sesión adm-rc-colonos. Hallazgos aplicados:
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Pregunta 3 cerrada con la decisión del usuario: día de 600 s, andar visible ≈ 216 m/s a 1x (21,6 m/s a 0,1x), velocidades lentas y modo adaptativo de presentación (N = 4 por defecto); la regla del andar sigue siendo la física. Caso límite de 1x, requisitos visuales y CA-39 actualizados. La nota de la revisión de abajo sobre «pendiente de la pregunta 3» queda resuelta: la regla 5 no cambia (el andar no escala por k).
 
+## Cambio admin (2026-11-30): conflictos de arquitectura
+C7 (aceptada la recomendada): el orden de la fase 2 pasa a «trabajo → necesidades → colonos/transporte» (regla 13 y Pendiente), como logística. C4 (el usuario aceptó dimensionar para 500 colonos vivos con margen ×2): la escala del MVP deja de ser «miles»; se mide en SP-2 (alineada con la descripción, D2). Pruebas nuevas CA-48 y CA-49. Sin cambio de `estado`.
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED WITH CHANGES (pendiente de la pregunta 3)
 Modo: lean · Revisión en línea (sin especialistas, por ahorro de tokens) · Primera revisión · Tamaño: M
 Bloqueos: 0 · Recomendaciones: 6 (5 aplicadas, 1 trasladada a la sesión principal)

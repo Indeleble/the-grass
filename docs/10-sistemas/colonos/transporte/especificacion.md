@@ -89,7 +89,7 @@ Momento de referencia: tras la tormenta el camino de la ladera está embarrado; 
     - Qué hace un colono parado (sentado, esperando) es de presentación y de quien lo emitió; este subsistema solo dice «ha llegado» y «está parado».
 12. **Niños.** El colono en infancia anda como los demás con su Velocidad efectiva (la que dé atributos para su edad); no hay un factor propio de infancia. (Decisión del usuario, 2026-11-30: pregunta 4.)
 13. **Ritmo y determinismo.**
-    - Corre en la **fase 2, cada paso**, después de `colonos/necesidades` (que emite destinos) y **antes** de `colonos/trabajo`, que lee la posición (`colonos/trabajo`, regla 21). Las intenciones llegan como comandos (aplicados en la fase 1 del paso siguiente al que se emiten); el orden exacto entre sistemas de la fase 2 es del ADR del orden de procesos.
+    - Corre en la **fase 2, cada paso**, en el orden **trabajo → necesidades → colonos/transporte** (C7, admin 2026-11-30, recomendada aceptada: publicar antes, asignar después, como logística; antes decía «necesidades → transporte → trabajo»). `colonos/trabajo` lee, por tanto, la posición del paso anterior (`colonos/trabajo`, regla 21). Las intenciones llegan como comandos (aplicados en la fase 1 del paso siguiente al que se emiten); el orden exacto entre sistemas de la fase 2 es del ADR del orden de procesos.
     - Sin azar. Los empates (misma ruta equivalente, intenciones iguales) se resuelven por identificador de celda y de colono. Como los colonos no interactúan entre sí (regla 4), el orden en que se procesan no cambia el resultado.
     - Con el mismo estado y los mismos comandos, las posiciones y las llegadas son las mismas.
 15. **Cola de rutas** (C-B3, decisión del usuario, 2026-11-30; la cita `colonos/ocio`, regla 19, O14). Calcular una ruta nueva (intención nueva, cambio de destino, viaje nuevo o cambio de transitabilidad) cuesta; en cada paso se calculan como mucho `rutas_max_por_paso` rutas. Las que no caben **esperan en una cola determinista**: primero las que ya esperaban del paso anterior y, entre iguales, por identificador de colono. Mientras espera, el colono se queda donde está (o sigue su ruta anterior si la intención no ha cambiado de destino); una intención nunca se pierde por esperar. Es el absorbedor de los picos (por ejemplo, el ocio de muchos colonos a la vez). El algoritmo, la caché y el reparto técnico son del ADR de rutas; la regla funcional es solo el tope en `data/` y el orden determinista.
@@ -216,7 +216,7 @@ La fórmula se define como:
 - **Si un edificio se anega o se demuele con el colono dentro:** su posición pasa a la celda libre más cercana por coste de camino fuera del edificio (comando de colocación del sistema que lo decide); si no hay ruta, es un caso de rescate.
 - **Si un colono con velocidad F1 casi nula (barro con carga) tarda más de lo que dura el día:** el viaje continúa durante el día siguiente; este subsistema no avisa de nada (predicción) y quien emitió la intención decide si la reemite.
 - **Si cambia la Velocidad efectiva a mitad de un viaje** (cumpleaños, práctica): se usa el valor nuevo desde el paso siguiente; la ruta no se replanifica (regla 3).
-- **Si hay miles de colonos con intención a la vez:** el coste es de arquitectura (caché de rutas, aproximación por zonas, presupuesto por paso). La regla funcional es que una intención nunca se pierde: si la ruta no se calcula en este paso, el colono espera y se calcula en el siguiente.
+- **Si hay muchos colonos con intención a la vez (hasta unos 500 vivos, con margen ×2; C4):** el coste es de arquitectura (caché de rutas, aproximación por zonas, presupuesto por paso). La regla funcional es que una intención nunca se pierde: si la ruta no se calcula en este paso, el colono espera y se calcula en el siguiente.
 - **Si el equipo va a 50x:** nada cambia (`partida/tiempo`, regla 10). A 1x y con el día de 600 s, un colono a 1,5 m/s recorre unos 216 m por segundo real (21,6 m/s a 0,1x); es la consecuencia de comprimir el día, y el modo adaptativo de presentación permite observarlo mejor (pregunta 3, decidida).
 - **Si los colonos cruzan campos de cultivo:** este subsistema no distingue campos: pisan lo que diga caminos (vegetación y sustrato) y cuentan para el desgaste. Pregunta pendiente de caminos que se cierra con `produccion/zonas`.
 
@@ -281,9 +281,9 @@ Valores propuestos; se revisan con el soak y con la captura del andar.
 
 - **Cola de rutas** (regla 15): estructura, valor de `rutas_max_por_paso` y su interacción con la caché de rutas.
 - **Algoritmo de rutas.** A*, campos de flujo por destino u otra técnica; vecindad (4, 8 u otra); caché de rutas aprovechando que la ruta no depende del colono (regla 3); límite de alcance para el ocio (`radio_max_m`, `[PREGUNTA 14 y 15]` de ocio: picos y rutas más largas que la estimada).
-- **Escala:** miles de colonos con rutas largas por paso de 60 s; presupuesto de CPU por paso; estructura de datos para el factor φ por paso y sentido que caminos publica, e invalidación por eventos.
+- **Escala** (C4, admin 2026-11-30, aceptada por el usuario; alineada con la descripción, D2): unos 500 colonos vivos en el MVP con margen ×2 (no «miles»), con rutas largas por paso de 60 s, medido en SP-2; presupuesto de CPU por paso; estructura de datos para el factor φ por paso y sentido que caminos publica, e invalidación por eventos.
 - **Posición:** representación (celda + fracción), propiedad exclusiva de este subsistema (los comandos de colocación), guardado y carga.
-- **Orden de procesos** de la fase 2: necesidades → transporte de colonos → trabajo → … (ADR del orden).
+- **Orden de procesos** de la fase 2: trabajo → necesidades → colonos/transporte → … (C7, admin 2026-11-30; ADR del orden).
 - **Interpolación en presentación** entre pasos de simulación y cómo se mantiene la velocidad visual a 1x, 5x y 50x.
 
 ## Preguntas abiertas
