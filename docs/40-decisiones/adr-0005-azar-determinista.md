@@ -11,10 +11,10 @@ origen: sesión en paralelo adr-azar (sin usuario delante); la decisión queda p
 # ADR-0005 — Azar determinista por clave
 
 ## Resumen
-Toda tirada de la simulación (atributos, ciclo de vida, ocio, fundadores, vegetación, clima y mods) debe salir de la semilla de la partida de forma reproducible, sin depender del orden en que se piden las tiradas ni de qué mods hay cargados. Este ADR compara un generador con estado por sistema con tres formas de azar por clave sin estado y recomienda una; **la decisión es del usuario y está pendiente**.
+Toda tirada de la simulación (atributos, ciclo de vida, ocio, fundadores, vegetación, clima y mods) debe salir de la semilla de la partida de forma reproducible, sin depender del orden en que se piden las tiradas ni de qué mods hay cargados. Este ADR compara un generador con estado por sistema con tres formas de azar por clave sin estado y recomienda una. **Decisión del usuario (2026-11-30): A-3**; la aprobación espera a ADR-0004.
 
 ## Fecha de la decisión
-Pendiente. Borrador del 2026-11-30.
+2026-11-30 (decisión del usuario: A-3). La aprobación espera a ADR-0004, del que depende la parte real.
 
 ## Última verificación
 2026-11-30, frente a las especificaciones aprobadas citadas y a `determinismo.md` §4. No toca APIs de Godot.
@@ -72,7 +72,7 @@ Seis especificaciones aprobadas piden tiradas reproducibles con la semilla, y ca
 Sin spike: `vision-general.md` no prevé ninguno para este ADR. Las funciones candidatas tienen especificación pública y su coste es de nanosegundos por tirada. La medida que falta (coste real en la dispersión) es un criterio de validación de la primera historia, no una condición para decidir.
 
 ## Decisión
-[PREGUNTA] El usuario no ha elegido. Las cuatro alternativas están en «Alternativas consideradas»; la propuesta, en «Recomendación», al final. Lo que sigue en esta sección describe **la alternativa recomendada (A-3)** con detalle suficiente para implementarla si se aprueba; con A-2 o A-4 solo cambia el cuerpo de H.
+**Decisión del usuario (2026-11-30): A-3**, hash por clave con xxHash64 sobre una clave de forma fija e índice derivado con SplitMix64. Lo que sigue describe esa alternativa.
 
 ### Diagrama
 ```
@@ -128,7 +128,7 @@ Válidas con cualquiera de las alternativas por clave (A-2, A-3, A-4).
 - H debe ser una función pública con especificación y vectores de prueba, implementada en `Simulation` solo con aritmética de `ulong`. No debe depender del orden de bytes de la máquina ni de intrínsecos.
 - La clave debe tener siempre la misma forma: propósito y tres palabras de sujeto de 64 bits. Lo que no se usa vale 0. El significado de cada palabra lo fija el propósito y se documenta junto a su constante.
 - El índice j debe derivarse de la base con una mezcla de 64 bits (la salida de SplitMix64 sobre `base + (j + 1) × γ`), para que muchas tiradas de un mismo sujeto cuesten una sola H.
-- La semilla de 64 bits debe salir del texto de la semilla con el hash estable, sobre sus bytes UTF-8 tal como los deja la regla de inicio y fin. [PREGUNTA: aplicada la recomendada: sin normalización Unicode, porque `string.Normalize` depende de la plataforma.]
+- La semilla de 64 bits debe salir del texto de la semilla con el hash estable, sobre sus bytes UTF-8 tal como los deja la regla de inicio y fin. Sin normalización Unicode, porque `string.Normalize` depende de la plataforma (decisión del usuario, 2026-11-30).
 
 **Qué entra en la clave**
 - Un ID de contenido (atributo, categoría, rasgo, especie, propósito) debe entrar como hash estable de su **texto**. No debe entrar nunca su índice entero de carga.
@@ -263,10 +263,10 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 - **Sincronía con las especificaciones:** los propósitos conservan los nombres de las especificaciones. Diferencias: «flujo aleatorio» y «estado del flujo» (vegetación, clima) pasan a «propósito» sin estado; ocio usa `paso` donde otras usan `día`, y la clave admite ambos.
 
 ## Preguntas abiertas
-1. [PREGUNTA] Alternativa elegida (A-1 a A-4). Recomendada: A-3.
-2. [PREGUNTA: aplicada la recomendada] El texto de la semilla se convierte a 64 bits sin normalización Unicode, sobre los bytes UTF-8 que deja la regla de inicio y fin.
-3. [PREGUNTA: aplicada la recomendada] Los nombres de propósito son los de las especificaciones, en español y con prefijo de sistema; son IDs estables de contenido, no identificadores de código.
-4. [PREGUNTA: aplicada la recomendada] Un cambio de algoritmo de una tirada crea un propósito con versión (`@2`) en vez de cambiar el existente.
+1. Cerrada (2026-11-30): A-3.
+2. Cerrada (decisión del usuario, 2026-11-30): el texto de la semilla se convierte a 64 bits sin normalización Unicode, sobre los bytes UTF-8 que deja la regla de inicio y fin.
+3. Cerrada (decisión del usuario, 2026-11-30): los nombres de propósito son los de las especificaciones, en español y con prefijo de sistema (`<sistema>.<propósito>`); son IDs estables de contenido, no identificadores de código.
+4. Cerrada (decisión del usuario, 2026-11-30): un cambio de algoritmo de una tirada crea un propósito con versión (`@2`) en vez de cambiar el existente.
 5. [PREGUNTA] ¿Se ajusta la redacción de «flujos» y de su guardado en vegetación y clima con `/propagate-design-change` al aprobar este ADR? Recomendada: sí.
 6. [PREGUNTA] Distribuciones reales: quedan a la espera de ADR-0004.
 
@@ -278,5 +278,5 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 - Frente a A-4, da lo mismo que necesita el juego con menos código, y A-4 necesitaría igualmente un hash previo para nuestras claves.
 - Si el usuario prefiere el mínimo código, A-2 es aceptable con las mismas pautas y la batería estadística como condición.
 
-## Decisión del usuario: pendiente
-Sin decidir. Al decidir: anotar aquí la alternativa elegida y la fecha, pasar la sección «Decisión» de `[PREGUNTA]` al texto definitivo y aprobar con `/architecture-decision aprobar ADR-0005`. El núcleo entero puede implementarse sin esperar a ADR-0004; las distribuciones reales, no.
+## Decisión del usuario: A-3 (2026-11-30)
+Elegida A-3 y confirmadas las preguntas 2 a 4. Queda aprobarlo con `/architecture-decision aprobar ADR-0005` en cuanto ADR-0004 esté aprobado. Al decidir: anotar aquí la alternativa elegida y la fecha, pasar la sección «Decisión» de `[PREGUNTA]` al texto definitivo y aprobar con `/architecture-decision aprobar ADR-0005`. El núcleo entero puede implementarse sin esperar a ADR-0004; las distribuciones reales, no.
