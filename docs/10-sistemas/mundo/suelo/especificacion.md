@@ -83,7 +83,7 @@ Momento de referencia: el primer otoño en que el bancal que lleva tres años re
    - Cada recurso con la etiqueta `enmienda` (`produccion/recursos-y-materiales`, regla 5) tiene una ficha en `data/` con su `efecto_mo_pct`, su `efecto_ph` y su `dosis_ref` (F4). Sin valores en el código.
    - Suelo devuelve la **cantidad realmente aplicada**; solo esa se consume. Lo que no se aplica (por el tope de dosis o por rechazo) no se consume ni se destruye: sigue en el almacén o en la carga del colono (pilar 3).
    - Se rechaza, sin cambios, el comando sobre un sitio sin suelo en su capa activa o con agua visible.
-   - **Montón de ceniza o de residuo vegetal sin recoger** (D33; decisión del usuario, 2026-11-27, pregunta 7): aplica su enmienda de forma pasiva y lenta al suelo bajo él, con la misma ficha. Suelo pone el efecto; la tasa y la regla del montón son de `procesos-y-subproductos` (provisional: sin especificar, así que en el MVP la ceniza y el residuo en montón no cambian el suelo hasta que procesos fije la tasa). No hay contaminación global (D32).
+   - **Montón de ceniza o de residuo vegetal sin recoger** (D33; decisión del usuario, 2026-11-27, pregunta 7): aplica su enmienda de forma pasiva y lenta al suelo bajo él, con la misma ficha. Suelo pone el efecto; la tasa y la regla del montón son de `procesos-y-subproductos` (procesos no fija esa tasa: en el MVP la ceniza y el residuo en montón no cambian el suelo; el compost y la ceniza llegan al suelo por la tarea `abonar` de la zona `cultivo` y este comando, D-A4/E-A7, revisión cruzada 2026-11-30, `[PREGUNTA: aplicada la recomendada]`). No hay contaminación global (D32).
    - **No cambia la humedad:** el agua del compost mojado o del riego entra por el aporte de hidrología (su regla 12), no por suelo.
 
 9. **El suelo viaja con la tierra** (`mundo/terraformacion`, regla 6; recursos, regla 4). La tierra «con suelo» es un recurso con dos atributos continuos, `mo_pct` y `ph`, cuyo rango declara esta especificación. Excavar saca estratos con sus valores; el relleno crea estratos con los valores del lote, en el orden de terraformación (sin suelo primero, con suelo encima). La materia orgánica total (Σ volumen × `mo_pct`) se conserva al mover tierra, y el sitio donde se excavó queda con lo que hay debajo, que es más pobre: no hay forma de crear suelo moviendo tierra.
@@ -282,7 +282,7 @@ La fórmula se define como:
 | ecologia/vegetacion (borrador) | Fuerte | Cobertura y aporte de materia orgánica en kg por celda y paso (el total) por sitio (cierre del día anterior); misma cobertura que usan hidrología y clima (regla 15) | Contrato provisional entre borradores hasta que vegetación se apruebe |
 | partida/tiempo (aprobado) | Fuerte | Cambio de día, `factor_calendario`, clases de procesos (regla 4) y fases del paso (regla 12) | — |
 | produccion/recursos-y-materiales (aprobada) | Débil | Recursos con etiqueta `enmienda`; atributos continuos de la tierra (regla 4, F1) | — |
-| produccion/procesos-y-subproductos | Débil | Compost, humus y estiércol maduro como enmiendas; efecto de los residuos acumulados (D33) | Sin especificación: en el MVP solo hay enmiendas de recursos existentes (`ceniza`) |
+| produccion/procesos-y-subproductos | Débil | Compost, humus y estiércol maduro como enmiendas; efecto de los residuos acumulados (D33) | Aprobada: `compost` (compostar) y `ceniza`; los aplica la tarea `abonar` de `agricultura/cultivos` con `AplicarEnmienda` |
 
 **Dependen de suelo:** agua/hidrologia (las propiedades hidráulicas, que ya cita como provisionales), ecologia/vegetacion (salud, `MO`, `pH`, capa fértil), agricultura/cultivos y agricultura/ganaderia (salud; su aporte vuelve a suelo), agua/riego (según el mapa de sistemas; suelo no define lo que riego lee de hidrología), ecologia/estado-ecologico (parámetros por zona derivados de la salud y la humedad), interfaz/capas-de-informacion (la capa de suelo), mundo/terraformacion y produccion/recursos-y-materiales (los atributos de la tierra con suelo), produccion/procesos-y-subproductos (la ficha de enmienda), y mundo/clima (débil: sin lectura en el MVP). Hidrología, generación, terraformación y recursos ya nombran a suelo; los demás tendrán que hacerlo.
 
@@ -383,6 +383,8 @@ El jugador lee el suelo en el suelo (principio transversal). Mientras se use gre
 - **Viabilidad con Godot 4.7:** no comprobada contra la documentación de Godot; es simulación pura (`src/Simulation`), sin Godot.
 
 ## Preguntas abiertas
+
+Una nueva, aplicada con la recomendada (revisión cruzada 2026-11-30): **[PREGUNTA: aplicada la recomendada — quién aplica las enmiendas en el MVP: la tarea `abonar` de la zona `cultivo` (`agricultura/cultivos`)]**; el comando de la regla 8 no cambia.
 
 **Las 13 preguntas de la redacción y las 5 de la revisión (14 a 16, 18 y 19) y la 17 están resueltas por el usuario el 2026-11-27, con la opción recomendada en todas; no queda ninguna abierta** (se conservan numeradas porque otros documentos las citan). El texto de cada una queda como registro de las opciones; la decisión está aplicada en las reglas. Resumen:
 1. Suelo guarda la materia orgánica; vegetación, cultivos y ganado publican el aporte (kg por celda y paso, el total; regla 15 y pregunta 15).
