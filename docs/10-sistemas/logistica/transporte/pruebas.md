@@ -33,7 +33,7 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-08 | GIVEN tierra, 30 m con camino de tierra WHEN se calcula el ciclo THEN el ciclo dura 98,57 s (no cambia) y el rendimiento es 3,474 m³/h (0,5707 × k, k = 6,0875) | F3 | automático (fórmula) |
 | CA-09 | GIVEN tierra a 300 m (C_vacío 200 s, C_cargado 285,7 s) WHEN se calcula el ciclo THEN 535,7 s | F3 | automático (fórmula) |
 | CA-10 | GIVEN 1 m³ de madera, 3 viajes en curso y `q_ref` = 0,25365 (fardo, k = 6,0875) WHEN se calculan los puestos THEN ⌈1 / 0,25365⌉ − 3 = 1 más | F4 | automático (fórmula) |
-| CA-11 | GIVEN dos demandas de niveles distintos con 2 y 20 viajes sin portador WHEN se publican los puestos THEN 2 de un nivel y 8 del otro (el tope) | F4, regla 2 | automático (fórmula) |
+| CA-11 | GIVEN dos demandas de niveles distintos con 2 y 20 viajes sin porteador WHEN se publican los puestos THEN 2 de un nivel y 8 del otro (el tope) | F4, regla 2 | automático (fórmula) |
 | CA-12 | GIVEN un flujo con q = 0,06 y q_cap = 0,2537 (fardo de madera, k = 6,0875) WHEN se evalúa F5 THEN no sale; con q = 0,13 sí; sin llegar más, sale a las 4 h con lo que haya | F5, regla 7 | automático (fórmula) |
 | CA-13 | GIVEN `fraccion_carga_min_viaje` = 0 WHEN se evalúa F5 THEN siempre sale | F5 | automático (fórmula) |
 | CA-14 | GIVEN un montón de 0,001 m³ con una pila con hueco y prioridad mayor WHEN pasan los pasos THEN se crea la demanda de recogida y sale sin esperar la carga parcial | Regla 5.1, regla 7 | automático (doble) |
@@ -53,13 +53,13 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-28 | GIVEN un viaje que se asigna WHEN sale THEN se emite el comando de apartar sitio por la cantidad del viaje en el destino, y dos viajes no apartan el mismo hueco | Regla 1 ajuste 5, regla 6 | automático (doble) |
 | CA-29 | GIVEN un viaje asignado cuyo origen ya tiene menos de lo previsto WHEN se carga THEN carga lo que hay; con 0, se cancela y se cancela el sitio apartado | Regla 6 | automático (doble) |
 | CA-30 | GIVEN una carga de 25 kg (un fardo de 152 kg con k = 6,0875) y `tasa_carga_kg_s` 1 WHEN se carga THEN tarda 25 s (el fardo se carga a ritmo k) y la cantidad pasa a en tránsito en una sola operación | Regla 6, F3 | automático (doble) |
-| CA-31 | GIVEN un viaje descargando WHEN termina THEN el sitio apartado se consume y el portador queda libre para el siguiente viaje | Regla 6 | automático (doble) |
+| CA-31 | GIVEN un viaje descargando WHEN termina THEN el sitio apartado se consume y el porteador queda libre para el siguiente viaje | Regla 6 | automático (doble) |
 | CA-32 | GIVEN un viaje de camino y un límite que se baja en el destino WHEN llega THEN la carga entra y el sobrante es exceso; no se cancela el viaje | Casos límite, almacenamiento regla 10 | automático (doble) |
 | CA-33 | GIVEN un viaje de camino y el destino que pasa a con agua WHEN pasan `horas_espera_destino` THEN elige otro destino y cancela y aparta el sitio; antes, espera con la carga | Regla 9 | automático (doble) |
 | CA-34 | GIVEN un viaje de camino y el destino retirado WHEN ocurre THEN el sitio apartado se cancela y el viaje elige otro destino | Regla 9 | automático (doble) |
-| CA-35 | GIVEN un viaje sin ningún destino disponible WHEN pasan `horas_espera_destino` + `horas_espera_sin_destino` THEN la carga queda como montón suelto en la celda libre más cercana al portador, la masa se conserva y se genera una demanda de recogida | Regla 9, pilar 3 | automático (doble) |
+| CA-35 | GIVEN un viaje sin ningún destino disponible WHEN pasan `horas_espera_destino` + `horas_espera_sin_destino` THEN la carga queda como montón suelto en la celda libre más cercana al porteador, la masa se conserva y se genera una demanda de recogida | Regla 9, pilar 3 | automático (doble) |
 | CA-36 | GIVEN un viaje de entrega cuya reserva se cancela durante el camino WHEN ocurre THEN la cantidad vuelve a libre y el viaje continúa hacia el almacenamiento más cercano con hueco | Regla 9, recursos regla 8 | automático (doble) |
-| CA-37 | GIVEN el portador muere con carga WHEN se aplica THEN la carga es un montón suelto en su celda y el sitio apartado se cancela | Regla 9 | automático (doble) |
+| CA-37 | GIVEN el porteador muere con carga WHEN se aplica THEN la carga es un montón suelto en su celda y el sitio apartado se cancela | Regla 9 | automático (doble) |
 | CA-38 | GIVEN un destino inalcanzable publicado por `colonos/transporte` WHEN ocurre THEN se trata como destino no utilizable (CA-33) | Regla 9 | automático (doble) |
 | CA-39 | GIVEN un porteador cargado que atiende una necesidad WHEN termina el servicio THEN conserva la carga y retoma el viaje | Regla 10 | automático (doble) |
 | CA-40 | GIVEN el fin de jornada con el destino a 9 minutos de camino con carga WHEN llega la hora THEN termina y descarga, y esos minutos no suman horas de trabajo; a 11 minutos, deja la carga como montón y se va | Regla 10, `minutos_acabar_viaje` | automático (doble) |
@@ -80,6 +80,14 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-55 | GIVEN un flujo con destino de prioridad alta WHEN se crea la demanda THEN su nivel es alto; con destino de prioridad normal, normal | Regla 5.3 | automático (doble) |
 | CA-56 | GIVEN un puesto de acarreo sin edificio WHEN se consulta su jornada THEN es la de la colonia por defecto | Regla 2 | automático (doble) |
 | CA-57 | GIVEN más puestos publicados que aforo de logística WHEN se cubren THEN se cubren los de mayor nivel y no se crean porteadores nuevos | Caso límite | automático (doble) |
-| CA-58 | GIVEN un origen que pasa a con agua con un viaje asignado WHEN pasan `horas_espera_destino` THEN el viaje se cancela y se libera el portador | Caso límite | automático (doble) |
+| CA-58 | GIVEN un origen que pasa a con agua con un viaje asignado WHEN pasan `horas_espera_destino` THEN el viaje se cancela y se libera el porteador | Caso límite | automático (doble) |
 | CA-59 | GIVEN un porteador cargado interrumpido por una necesidad WHEN termina el servicio THEN este subsistema reemite la intención `acarreo` | Regla 10 | automático (doble) |
-| CA-60 | GIVEN un flujo con q por debajo del umbral calculado con `q_ref_d` WHEN el porteador libre tiene Fuerza 100 THEN la espera se decide igual (con `q_ref_d`, no con el portador) | F5, regla 7 | automático (fórmula) |
+| CA-60 | GIVEN un flujo con q por debajo del umbral calculado con `q_ref_d` WHEN el porteador libre tiene Fuerza 100 THEN la espera se decide igual (con `q_ref_d`, no con el porteador) | F5, regla 7 | automático (fórmula) |
+| CA-61 | GIVEN un montón de tala en una zona de explotación con genéricos de recolección con puesto cubierto WHEN se evalúan las demandas THEN no hay demanda de recogida para él (lo lleva el genérico); sin genéricos con puesto cubierto en la zona, pasa a ser montón suelto y hay demanda de recogida | Regla 5.1, C-B1 | automático (doble) |
+| CA-62 | GIVEN un almacenamiento En retirada con hueco 0 y existencias libres WHEN se evalúa THEN hay demanda de exceso desde él hacia otro con hueco; y no hay ninguna demanda que entre en él | Regla 5, C-B5 | automático (doble) |
+| CA-63 | GIVEN un almacenamiento con agua o En preparación WHEN se evalúa THEN no sale nada de él | Regla 5, C-B5 | automático (doble) |
+| CA-64 | GIVEN un fardo de 152 kg (k = 6,0875) con `carga_max_kg` 25 WHEN se calcula ρ THEN ρ = 152 / 6,0875 / 25 ≈ 1 y `f_carga` ≥ 0,7 (no negativo) | F1, C-A1 | automático (fórmula) |
+| CA-65 | GIVEN un porteador a 12 minutos de camino sin carga y ρ = 1 (`f_carga` = 0,7) WHEN llega el fin de jornada THEN el tiempo con carga es C / (f_vel × 0,7) y se compara con `minutos_acabar_viaje` con ese valor, no con el de sin carga | Regla 10, C-A9 | automático (fórmula) |
+| CA-66 | GIVEN un paso con puestos de acarreo nuevos WHEN se ejecuta la fase 2 THEN los puestos se publican antes de que trabajo asigne y los viajes se asignan después, sin retraso de un paso | Regla 7, regla 13, C-A8 | automático (doble) |
+| CA-67 | GIVEN un puesto de acarreo WHEN trabajo evalúa «ir al puesto» THEN no emite ninguna intención de ir; solo este subsistema emite `acarreo` | Regla 2, C-B4 | automático (doble) |
+| CA-68 | GIVEN los datos del panel del colono WHEN se validan THEN cada `cadencia_<dato>` es `diaria` o `paso`, y los textos del panel salen como claves de traducción | Requisitos de interfaz, propuesta 11 | automático (datos) |
