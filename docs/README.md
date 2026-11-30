@@ -5,12 +5,12 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 73 |
+| borrador | 74 |
 | en-revision | 0 |
 | aprobado | 60 |
 | Preguntas abiertas | 26 (18 sin el registro TR) |
 
-Cuenta los 133 documentos con cabecera YAML (los README no la llevan). Aprobados: 36 especificaciones (32 de subsistema más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods), 21 documentos de pruebas (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte, inicio y fin, procesos, obras hidráulicas, riego, capas de información, panel del colono, pantallas, extensión de trazado y opciones y mods), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 134 documentos con cabecera YAML (los README no la llevan). Aprobados: 36 especificaciones (32 de subsistema más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods), 21 documentos de pruebas (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte, inicio y fin, procesos, obras hidráulicas, riego, capas de información, panel del colono, pantallas, extensión de trazado y opciones y mods), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
 **Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-11-30: generación 4, hidrología 4, atributos 4 (la 3, orden de la fase 3, resuelta el 2026-11-29), necesidades 0, tiempo 2, caminos 1, herramientas 0, mapa de sistemas 2, `colonos/transporte` 1 (en su README; su especificación, aprobada, queda en 0) y registro TR 8; total 26. Cultivos, `logistica/transporte` e inicio y fin quedan en 0 al aprobarse. El ADR-0001 (aprobado) y `agua-nucleo.md` llevan 3 líneas con la marca cada uno y no se suman. Las fichas de `30-investigacion/` no se recuentan (listas propias de preguntas nuevas). Recuento bruto con Grep de `[PREGUNTA`: 405 líneas en 66 archivos, la mayoría históricas o repetidas (la propuesta del modelo de trabajo suma 82; caminos/revisiones, 30; el registro TR, 55).
 
@@ -23,7 +23,7 @@ Cuenta los 133 documentos con cabecera YAML (los README no la llevan). Aprobados
 - [Borradores de entrada](00-vision/borradores/README.md) (15 `.md` y el PDF de referencias visuales); su destino está en la [trazabilidad](10-sistemas/trazabilidad-borradores.md)
 
 ## Sistemas
-[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 2 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador) · [Revisión cruzada 2026-11-30](10-sistemas/revision-cruzada-2026-11-30.md) (borrador; FAIL con 8 bloqueos, decididos por el usuario y propagados en admin)
+[Mapa de sistemas](10-sistemas/mapa-de-sistemas.md) (borrador, 2 preguntas) · [Trazabilidad de los borradores](10-sistemas/trazabilidad-borradores.md) (borrador) · [Revisión cruzada 2026-11-30](10-sistemas/revision-cruzada-2026-11-30.md) (borrador; FAIL con 8 bloqueos, decididos por el usuario y propagados en admin) · [Revisión cruzada 2026-11-30b](10-sistemas/revision-cruzada-2026-11-30b.md) (borrador; CONCERNS: bloqueos resueltos, 6 avisos para los ADR)
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
@@ -135,5 +135,5 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 19. **Mapa de sistemas**: faltan o están desfasadas las filas de procesos, obras hidráulicas, riego y capas, y minería aparece dos veces. Se corrige a mano en esta misma pasada (fuera de la skill).
 20. **Panel del colono, pantallas, extensión de trazado y opciones y mods**: aprobados el 2026-11-30 tras revisión lean (todas las recomendadas aceptadas). Quedan unas 30 propuestas a especificaciones aprobadas para una sesión admin, y tres menores: resolución mínima de soporte (pantallas), ADR S-7 y tamaño de celda del terreno (extensión).
 
-Cabeceras: los 133 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
+Cabeceras: los 134 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
 <!-- indice:fin -->

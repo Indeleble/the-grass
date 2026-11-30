@@ -10,6 +10,7 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [Mapa de sistemas](mapa-de-sistemas.md) | borrador | 2026-11-30 | 2 |
 | [Trazabilidad de los borradores](trazabilidad-borradores.md) | borrador | 2026-11-27 | 0 |
 | [Revisión cruzada 2026-11-30](revision-cruzada-2026-11-30.md) | borrador | 2026-11-30 | — (FAIL; bloqueos decididos y propagados) |
+| [Revisión cruzada 2026-11-30b](revision-cruzada-2026-11-30b.md) | borrador | 2026-11-30 | — (CONCERNS: 8 bloqueos resueltos, 6 avisos) |
 | [mundo/](mundo/README.md) | 4 subsistemas · 4 aprobado · 8 borrador | | 4 |
 | [agua/](agua/README.md) | 3 subsistemas · 5 aprobado · 2 borrador | | 4 |
 | [ecologia/](ecologia/README.md) | 4 subsistemas · 1 aprobado · 2 borrador | | 0 |
