@@ -282,7 +282,7 @@ No tienen especificación, como dice el documento: `colonos/ciclo-de-vida`, `col
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 
 Aplicadas las propuestas 4, 10 y 11 del panel del colono:
-1. Regla 3: orden de gravedad Agotada > En carencia > Urgente > Cubierta y orden fijo de desempate agua, comida, descanso, calor. `[PREGUNTA: aplicada la recomendada]`, pregunta 23. Criterio CA-73.
-2. Resumen de la colonia: «colonos sin plaza» = sin plaza de vivienda. Criterio CA-74.
+1. Regla 3: orden de gravedad Agotada > En carencia > Urgente > Cubierta y orden fijo de desempate agua, comida, descanso, calor. `[PREGUNTA: aplicada la recomendada]`, pregunta 23. Criterio CA-94.
+2. Resumen de la colonia: «colonos sin plaza» = sin plaza de vivienda. Criterio CA-95.
 3. «Mínima de hoy» = valor del día ya publicado por clima, no previsión, desde `hora_muestra_minima`.
 4. Cadencia (`diaria`/`paso`) en `data/` y textos como cadenas traducibles.
