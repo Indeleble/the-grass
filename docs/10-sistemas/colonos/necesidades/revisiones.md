@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-11-30): propagación de procesos y subproductos
+Fuente: `produccion/procesos-y-subproductos`, propuesta 7 (nota, no bloquea). `estado: aprobado` se mantiene. Regla 23: el quemado declara la masa que no es ceniza como devuelta al mundo `atmosfera`. Prueba: CA-93. `[PREGUNTA: aplicada la recomendada — la masa devuelta se expresa en kg, porque la forma `atmosfera` no tiene unidad de volumen; el ADR del registro de dueños fija cómo se declara]`.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `colonos/transporte` (regla 2; revisiones, recomendación de propagar). `estado: aprobado` se mantiene. El contrato de intenciones con `colonos/transporte` (destino o secuencia, motivo `necesidad`, coste de camino; reglas 12 y 28) deja de ser provisional. Sin cambio de reglas propias.
 
