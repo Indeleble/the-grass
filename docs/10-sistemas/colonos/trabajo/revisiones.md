@@ -90,3 +90,9 @@ Huellas (git hash-object, tras los arreglos):
 - docs/00-vision/pilares.md: 63d7fb265adb3a3a60249ef0ec4602b4b7f34861
 - docs/00-vision/descripcion-del-juego.md: 8f4f9faeebf6072be14a9f89ae3b1ea5ba06faad
 - .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicadas las propuestas 3 y 11 del panel del colono:
+1. Requisitos de interfaz: «fijar aquí» pasa a «Fijar a…» con selector de destinos (sin modo nuevo de clic en el mapa).
+2. Regla 17: motivo de asignación, razón sin puesto y validez de destinos (con causa) publicados como cadenas traducibles; cadencia (`diaria`/`paso`) de cada dato que lee el panel declarada en `data/` (sin valores propuestos). Criterio nuevo CA-121.
