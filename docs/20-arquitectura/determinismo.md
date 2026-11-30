@@ -22,7 +22,7 @@ relacionados:
 Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y deja como opciones lo que decide un ADR (ADR-0002 a ADR-0005 de `vision-general.md`).
 
 ## 1. El paso de simulación
-Ya decidido por el diseño (`partida/tiempo`, reglas 4, 10–12; propuesta del tiempo observable, adoptada):
+Ya decidido por el diseño (`partida/tiempo`, aprobada: reglas 4, 7 y 10–12, que incorporan la opción C del tiempo observable; la propuesta sigue en borrador y solo es contexto):
 - Paso fijo de mundo `paso_mundo_s`, divisor de 86.400 y de 1.800; ningún paso cruza la medianoche ni el límite de una franja.
 - Velocidades: pausa, 0,1x, 0,25x, 1x, 5x y 50x; día de 600 s a 1x; franjas solo a 1x; modo adaptativo con N = 4. Todo eso cambia **cuántos pasos por segundo real**, no qué pasa (TR-tiempo-011, 015).
 - Cinco clases de procesos: reloj del día (×1), flujos de la actividad (× k), tasas lentas (× k, por día natural), eventos (sin escalar) y muestra diaria. k = `factor_calendario` = 1461/240 = 6,0875 con 15 días por estación.
@@ -81,14 +81,17 @@ public enum CommandOrigin : byte { Player = 0, System = 1, Mod = 2 } // order: p
 
 public readonly record struct CommandKey(long Step, CommandOrigin Origin, int SourceId, long Sequence);
 
-public interface ICommand
+// Each owner exposes its own narrow interface (IStockOwner, ITerrainOwner...);
+// no global state interface that every story would have to extend.
+public interface ICommand<in TOwner>
 {
-    // Validates against the current state; must not mutate it.
-    CommandResult Validate(ISimulationState state);
+    // Validates against the owner's current state; must not mutate it.
+    CommandResult Validate(TOwner owner);
     // Applies atomically; only called after Validate succeeded in the same phase 1.
-    void Apply(ISimulationMutator owner);
+    void Apply(TOwner owner);
 }
 ```
+Un comando que toca varios dueños (un traspaso entre un almacén y una obra) lo coordina el dueño de la operación (recursos) con su interfaz estrecha; ADR-0003 lo fija.
 
 ## 4. Azar por clave (ADR-0005)
 - Sin flujos secuenciales que dependan del orden de nacimientos o de iteración: cada tirada = H(semilla, entidad, día, propósito, índice) (TR-determinismo-002). Lo piden atributos, ciclo de vida, ocio, inicio y fin (fundadores), vegetación (por año y especie) y clima (año, estación).
@@ -105,6 +108,9 @@ public interface ICommand
 
 ## 6. Hash del estado y pruebas
 - Hash por tiempo de mundo, a mitad y al final de cada día (CA-20/CA-21 de tiempo), sobre el estado exportado de cada sistema en orden fijo de sistema (TR-determinismo-006).
+- **Contrato desde la primera historia** (revisión del lead-programmer): cada sistema implementa `IHashableState` y escribe su estado con un escritor binario canónico (orden fijo, sin diccionarios sin ordenar, enteros en little-endian). El guardado (ADR-0012) reutiliza el mismo escritor; así no hay que reabrir historias cuando llegue.
+- Con un solver de agua falso en los tests, el contrato de `IWaterSolver` ya es no bloqueante (`BeginStep`/`Advance`/`TryTakeSummary`), de modo que los tests no cambian si la simulación pasa a su propio hilo.
+- El orden de procesos se prueba con dos tests: la lista resultante del MVP y que un ciclo falla al validar.
 - Alcance: misma máquina y mismo solver de agua (ADR-0001 D11). SimCli y /soak-test usan la gemela; la GPU se compara con tolerancia en pruebas de integración.
 - Cada sistema con tests de semilla fija; lo no exacto, por propiedades (conservación, rangos, estabilidad) con tolerancias de `data/` o `pruebas.md` (`.claude/rules/simulation.md`).
 

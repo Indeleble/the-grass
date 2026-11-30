@@ -27,6 +27,8 @@ Fase 3 de `/create-architecture`. Las dos vistas son propuesta: ninguna se impon
 | `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash, coste por paso | `Simulation` | Godot, `WaterGpu` |
 | `tests/Simulation.Tests` (existe) y [PROPUESTA] `tests/Presentation.Tests` | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
 
+Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`, hoy solo `Simulation` y `ModApi` sin Godot) se amplía a `Presentation` sin Godot y a `ModApi` sin `Simulation`. Los `.csproj` actuales no tienen `TreatWarningsAsErrors` ni `Nullable` (`.claude/rules/codigo.md`): lo arregla la primera historia.
+
 Mods de código: solo `ModApi` (CLAUDE.md). Se ejecutan dentro de la simulación (paquete R-07: los tests sin ventana también los cargan), invocados por ella con aislamiento (`mods.md`).
 
 ## Capas lógicas de la simulación
