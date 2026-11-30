@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Zonas
 
+## Cambio admin (2026-11-30): propagación de procesos y subproductos
+Fuente: `produccion/procesos-y-subproductos`, propuesta 3. `estado: aprobado` se mantiene. Regla 4: `compostera` es la subzona de proceso del MVP; el aserradero es un edificio; mesa de corte y secadero quedan para el catálogo futuro. Prueba: CA-78. `[PREGUNTA: aplicada la recomendada — «mesa_de_corte y secadero se rechazan en validación» en CA-78 es lectura de esta sesión; si se prefiere que un mod pueda declararlos, quitar esa cláusula]`.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `agricultura/cultivos` (propuesta 2, pregunta 13; aprobada). `estado: aprobado` se mantiene. Dominio `agricultura` y tipo de explotación `cultivo` pasan a MVP (contenido = celdas con tarea pendiente; `m2_por_trabajador[cultivo]` y `superficie_minima_m2` de agricultura; motivos «sin semilla» y «fuera de ventana»). El botón del campamento ofrece `cultivo` junto a `tala` y `recoleccion`. `[PREGUNTA: aplicada la recomendada — no se toca lo que el botón ofrece para `extraccion`, que es de minería]`.
 
