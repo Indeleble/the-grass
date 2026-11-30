@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-11-30): revisión cruzada
+**IDs duplicados CA-29c/29d** (aviso conocido 3): los dos criterios de obra hidráulica (cara con acequia; tierra de la acequia como acopio) pasan a **CA-29e** y **CA-29f**; los de acopios (excedente repartido; acopio automático) conservan CA-29c y CA-29d. Sin cambio en la especificación (no cita esos IDs). La «columna bajo acequia» no tiene marca `[PREGUNTA]` aquí: la decisión del usuario (2026-11-30, «No construible») ya está en la regla 11.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Regla 11 (Restricciones): nuevo punto «Obras hidráulicas»: celdas con pozo, shaduf o cara de acequia no admiten siembra ni edificio ni cambio de columna hasta demolerlas, y la tierra excavada de una acequia nace como acopio. Sin cambio de `estado`.
 
