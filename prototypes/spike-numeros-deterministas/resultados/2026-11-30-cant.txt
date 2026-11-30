@@ -1,0 +1,10 @@
+# cant cant --acts-millions 1000 --out C:\GameDev\The Grass\.claude\worktrees\spike-numeros\prototypes\spike-numeros-deterministas\resultados\2026-11-30-cant.txt
+# 2026-11-30 15:50 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# crt_fma3_enable=1 jit_fma=True jit_avx2=True jit_avx=True
+QUANT acts=1E+006 exact=6087500 rational_diff=0 rational_6=912500 rational_7=87500 rational_other=0 double_diff=0 double_other=0
+QUANT acts=1E+007 exact=60875000 rational_diff=0 rational_6=9125000 rational_7=875000 rational_other=0 double_diff=0 double_other=0
+QUANT acts=1E+008 exact=608750000 rational_diff=0 rational_6=91250000 rational_7=8750000 rational_other=0 double_diff=0 double_other=0
+QUANT acts=1E+009 exact=6087500000 rational_diff=0 rational_6=912500000 rational_7=87500000 rational_other=0 double_diff=0 double_other=0
+OVERFLOW ms_years=2.923E+008 us_years=2.923E+005
+OVERFLOW volume_mm3_m3=9.223E+009 volume_cm3_m3=9.223E+012 water_0.1L_m3=9.223E+014 mass_g_t=9.223E+012
+OVERFLOW map_8km_200m_m3=1.280E+010 map_12km_200m_m3=2.880E+010
