@@ -372,5 +372,5 @@ Todos provisionales hasta el soak (`/soak-test`); las masas son las físicas del
 Ninguna. Las once preguntas están resueltas por el usuario (2026-11-30); la 11.ª (límite de `residuos_vegetales` en un local) se cerró así: **lo sube el jugador** (una condición, pilar 2), sin almacenamiento propio en la compostera. Lo provisional hasta el soak (valores de Parámetros) no es pregunta. La decisión de la segunda revisión (propuesta 8) va marcada `[PREGUNTA: aplicada la recomendada …]` en la regla 3 y se resuelve al aprobar.
 
 ## Cambios en los documentos aprobados (resumen)
-Ninguno se ha editado aquí. Propuestas 1 a 8 de «Propuestas a otros sistemas» (la 8, de la segunda revisión).
+Propuestas 1 a 7 aplicadas en modo admin el 2026-11-30 (sesión `adm-procesos`; ver la entrada «Cambio admin (2026-11-30): propagación de procesos y subproductos» de cada `revisiones.md`). Propuesta 8 (`masa_por_unidad_kg` decimal exacto en recursos), de la segunda revisión: pendiente del usuario.
 
