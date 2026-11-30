@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Cambio admin (2026-11-30): suelo y colocación de la pila del campamento
+`estado: aprobado` se mantiene. Regla 6: la pila de leña y madera con los límites × k (24,4 y 36,5 m³) ocupa 103,55 m³ aparentes (leña 2,0, madera 1,5, `altura_pila_m` 1,5) = 69,03 m², reservados como 70 celdas (7 × 10) contiguas al punto de inicio. Corrección: esas pilas son `pila_exterior` (la `pila_de_material` solo admite piedra y tierra, almacenamiento regla 2); el 1,5 / 1,2 del encargo eran los factores de madera y tierra, no de leña. CA-17 y CA-34 ajustados; de paso CA-16 pasa de 1,0 y 7 m³ a 6,09 y ~42,6 m³ (× k). `[PREGUNTA: aplicada la recomendada — 70 m² contiguos al punto de inicio; tipo pila_exterior]`. Para la principal: `produccion/recoleccion` y `colonos/necesidades` pueden seguir nombrando `pila_de_material` para leña y madera.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Existencias de arranque × k (6,0875): comida 540 → 3.287 kg (F1 con consumo 9,13 kg por colono y día de juego; primer día de hambre sigue en el 31), leña de la pila 1 → 6,09 m³, límites de la pila del campamento 4,0 → 24,4 m³ de leña y 6,0 → 36,5 m³ de madera; leña en pie de generación ~42,6 m³ y nopalera 974. CA-14, CA-17 y CA-34 recalculados. Sin umbrales de fin por día de juego que cambiar.
 
