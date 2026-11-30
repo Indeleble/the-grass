@@ -1,0 +1,37 @@
+# det det --threads 24 --crt-fma 0 --no-ref --out C:\GameDev\The Grass\.claude\worktrees\spike-numeros\prototypes\spike-numeros-deterministas\resultados\2026-11-30-det-nofma.txt
+# 2026-11-30 15:49 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# crt_fma3_enable=0 jit_fma=False jit_avx2=False jit_avx=False
+threads=24
+HASH W1 double 034c6ded6be2c0e6
+HASH W1 float 86c4900e0273c2df
+HASH W1 fixed 76b5fad8c4067475
+HASH W2normal A 6b054999970eab1c
+HASH W2weibull A 6b96726869ed98c9
+HASH W3points A 2cee889d92fa2990
+HASH W3cells A cb5e1407275da3b9
+HASH W4f7 A 5096e31b953c49b1
+HASH W5tobler A 4c89a87dc9d24ca4
+ERR A vsA normal_abs=0.000E+000 weibull_abs=0.000E+000 weibull_rel=0.000E+000 f7_abs=0.000E+000 tobler_rel=0.000E+000 point_abs=0.000E+000 cells_diff_frac=0.000E+000 bits_equal_to_A=1
+HASH W2normal B ec65d98be12882a6
+HASH W2weibull B 0dc29c63b0053060
+HASH W3points B 1b3d7fcc6b355278
+HASH W3cells B cb5e1407275da3b9
+HASH W4f7 B 13c552ebef4484f8
+HASH W5tobler B de5a04fc9cecf378
+ERR B vsA normal_abs=8.882E-016 weibull_abs=8.882E-016 weibull_rel=1.085E-015 f7_abs=1.421E-014 tobler_rel=2.220E-016 point_abs=2.842E-014 cells_diff_frac=0.000E+000 bits_equal_to_A=0.82691
+HASH W2normal C 87b299eb7b98adcc
+HASH W2weibull C f256a28bd7babe6d
+HASH W3points C ffdf024760de0f06
+HASH W3cells C cb5e1407275da3b9
+HASH W4f7 C 88401160d2fda1c5
+HASH W5tobler C 21c5eaa12cecb01b
+ERR C vsA normal_abs=5.349E-009 weibull_abs=2.028E-009 weibull_rel=1.842E-006 f7_abs=1.398E-009 tobler_rel=1.398E-011 point_abs=2.871E-007 cells_diff_frac=0.000E+000 bits_equal_to_A=9E-06
+HASH W2normal D 0bdba25a97f39097
+HASH W2weibull D c5edad26374a3297
+HASH W3points D 13c3e152183898e1
+HASH W3cells D cb5e1407275da3b9
+HASH W4f7 D f242d3901e86c258
+HASH W5tobler D f0385c87749dcbca
+ERR D vsA normal_abs=1.786E-008 weibull_abs=1.365E-008 weibull_rel=3.588E-006 f7_abs=1.164E-008 tobler_rel=4.838E-009 point_abs=5.843E-008 cells_diff_frac=0.000E+000 bits_equal_to_A=1E-06
+HASH M9 ordered 41bdcf953199a582
+INFO M9 per_thread_control 41bdcf953199a591 (allowed to vary)

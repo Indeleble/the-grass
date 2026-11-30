@@ -1,0 +1,27 @@
+# coste coste --out C:\GameDev\The Grass\.claude\worktrees\spike-numeros\prototypes\spike-numeros-deterministas\resultados\2026-11-30-coste.txt
+# 2026-11-30 15:49 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# crt_fma3_enable=1 jit_fma=True jit_avx2=True jit_avx=True
+COST exp A ns_per_call_median=3.15 ns_per_call_max=3.16 reps=3
+COST exp B ns_per_call_median=8.00 ns_per_call_max=8.02 reps=3
+COST exp C ns_per_call_median=3.72 ns_per_call_max=3.74 reps=3
+COST exp D ns_per_call_median=44.35 ns_per_call_max=44.41 reps=3
+COST log A ns_per_call_median=2.80 ns_per_call_max=2.90 reps=3
+COST log B ns_per_call_median=4.96 ns_per_call_max=5.17 reps=3
+COST log C ns_per_call_median=1.79 ns_per_call_max=1.81 reps=3
+COST log D ns_per_call_median=47.88 ns_per_call_max=48.18 reps=3
+COST sin A ns_per_call_median=3.83 ns_per_call_max=3.85 reps=3
+COST sin B ns_per_call_median=6.61 ns_per_call_max=6.79 reps=3
+COST sin C ns_per_call_median=6.46 ns_per_call_max=6.57 reps=3
+COST sin D ns_per_call_median=32.79 ns_per_call_max=33.15 reps=3
+COST cos A ns_per_call_median=3.70 ns_per_call_max=3.79 reps=3
+COST cos B ns_per_call_median=6.63 ns_per_call_max=6.65 reps=3
+COST cos C ns_per_call_median=6.58 ns_per_call_max=6.67 reps=3
+COST cos D ns_per_call_median=32.90 ns_per_call_max=33.14 reps=3
+COST sqrt A ns_per_call_median=3.69 ns_per_call_max=3.74 reps=3
+COST sqrt B ns_per_call_median=3.68 ns_per_call_max=3.74 reps=3
+COST sqrt C ns_per_call_median=3.70 ns_per_call_max=3.72 reps=3
+COST sqrt D ns_per_call_median=3.35 ns_per_call_max=3.56 reps=3
+COST W1update double ns_per_call_median=2.42 ns_per_call_max=2.61 reps=3
+COST W1update float ns_per_call_median=2.32 ns_per_call_max=2.33 reps=3
+COST W1update fixed ns_per_call_median=6.36 ns_per_call_max=6.45 reps=3
+sink=1.206E+019
