@@ -12,7 +12,7 @@ Los criterios propios se comprueban con dobles para lo que aún no existe y con 
 
 **Datos de prueba** (no son los de `data/`): celdas de 16 m² (la real la fija el ADR); año de 60 días (primavera 1–15, verano 16–30, otoño 31–45, invierno 46–60); `factor_calendario` 6,0875; jornada de 8 h; `m2_por_trabajador[cultivo]` 400; `superficie_minima_m2` 16; los cultivos `mijo` y `lenteja` y el perenne `nopal` con los valores propuestos de «Parámetros» de la especificación; `pila_exterior` con `comida` sin límite; `consumo_dia` 18 kg; `comida_inicial` 540 kg; `factor_aporte_fijadora` 3; especie `nopal` de vegetación con `comida_kg_adulta` 6, `s_fructifica_min` 0,5, `s_madurez` 0,9, `s_plantula` 0,02, `anios_hasta_adulta` 4, ventana de fruto 76–90 (`dia_inicio_fruto` 76, `dias_maduracion` 8).
 
-Las **preguntas** 1 a 22 de la especificación están abiertas con la recomendada aplicada: los criterios las reflejan y la columna «Depende de» dice cuáles. Si el usuario cambia una, se cambian solo los criterios marcados.
+Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-30 (todas las recomendadas): los criterios las reflejan y la columna «Depende de» dice cuáles. Si se cambia una, se cambian solo los criterios marcados.
 
 ## Criterios por regla
 
@@ -97,7 +97,7 @@ Las **preguntas** 1 a 22 de la especificación están abiertas con la recomendad
 
 | ID | GIVEN / WHEN / THEN |
 |---|---|
-| CI-01 | **Puente del día 31.** GIVEN el campamento con 12 genéricos, zona `[mijo]` de 12.000 m² asignada el día 1 y el limo de arranque (salud 20), semilla de los 540 kg · WHEN se siembra del día 1 al 5 y no hay hambre aún · THEN las primeras celdas maduran desde el día ~17,4, la cosecha cabe en la ventana (CA-F9) y la pila recibe ≈ 1.200 kg brutos (1.080 netos de la semilla de 120 kg) antes del día 31; la colonia no entra en hambre el día 31 (necesidades, regla 27) |
+| CI-01 | **Puente del día 31.** GIVEN el campamento con 12 genéricos, zona `[mijo]` de 12.000 m² asignada el día 1 y el limo de arranque (salud 20), semilla de los 540 kg · WHEN se siembra del día 1 al 5 y no hay hambre aún · THEN las primeras celdas maduran desde el día ~17,4, la cosecha cabe en la ventana (CA-F9) y la pila recibe ≈ 1.200 kg brutos (1.080 netos de la semilla de 120 kg); la comida inicial tras la semilla (420 kg) se agota hacia el día ~24 y la primera cosecha (día ~21) llega antes; con siembra el día 8 (madura el 24,4) hay hambre breve, sin aviso (necesidades, regla 27) |
 | CI-02 | **Cosecha contra hambre.** GIVEN una pila en 30 kg y el campo en ventana · WHEN los colonos comen y cosechan · THEN la comida sube con la cosecha y el hambre cesa sin que nada lo ordene |
 | CI-03 | **Rotación frente a monocultivo (suelo).** GIVEN dos zonas iguales de 5.000 m², una `[mijo]` y otra `[mijo, lenteja]`, 10 ciclos · WHEN se compara `MO` · THEN la rotada tiene mayor `MO` y mayor `Y` media; sin bonos fijos (P10) |
 | CI-04 | **Orden del paso.** GIVEN hidrología → suelo → vegetación → cultivos · WHEN un día cambia `H` · THEN `v` de hoy usa la `H` de hoy y vegetación y suelo reciben `c_cult` del cierre de ayer |
@@ -117,5 +117,5 @@ Las **preguntas** 1 a 22 de la especificación están abiertas con la recomendad
 
 Con la helada de floración un año de cada cuatro (`p̄` = 0,875), A sube un 14 % de media. El campo grande en suelo pobre es más trabajo que el nopal (275 h al año): es la tensión que el jugador ve y no una regla.
 
-## Valores que dependen de preguntas abiertas
+## Valores que dependen de decisiones del usuario (2026-11-30)
 CA-01, 02, 03 (P1, P3), CA-06 (P17), CA-09 a CA-11 (P4, P5), CA-12 y CA-13 (P6), CA-17 (P12), CA-19 (P18), CA-20 y CA-21 (P10, P11), CA-23 (P20), CA-32 (P9), CA-L05 (P21), CI-03 (P10). Todos los valores numéricos son propuestas de análisis propio: se recalculan al calibrar con el soak.
