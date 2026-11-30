@@ -420,7 +420,7 @@ Una pasarela **Desmantelando** se sigue recorriendo hasta que termina el desmant
 | agua/hidrologia | Profundidad del agua de hoy y cota de su superficie (solo como dato y para las notas de agua de hoy); no lee el mapa estático del agua: no detecta cruces (regla 13). La herramienta no trata ninguna masa de agua como entidad: lee agua por celda | — | Hidrología |
 | construccion/obras | Si un plano ha empezado; aceptación o rechazo de una cancelación | — | Obras |
 | interfaz/camara-y-controles | Teclas de cada acción y su resolución por contexto; punto del suelo bajo el cursor; proyección a pantalla; llevar la vista a un punto | Lista de acciones con su contexto y su condición; peticiones de llevar la vista | Cámara y controles: la asignación. Herramienta: sus acciones |
-| interfaz/capas-de-informacion | (Opcional) capa de pendiente o de agua mientras se traza | — | Capas |
+| interfaz/capas-de-informacion | Las capas del catálogo bajo la herramienta (sin capa de pendiente propia; `interfaz/capas-de-informacion`, regla 6, decisión del usuario 2026-11-30); la herramienta de acequias de campo muestra además `alcance_humedad_lateral_m` (`agua/riego`, regla 9) | — | Capas |
 
 La herramienta es presentación: lee el estado y envía comandos. La validación y los costes de la vista previa los calcula la simulación con las reglas de caminos y terraformación, sin duplicarlas (→ ADR: consulta sin cambiar el estado).
 
@@ -510,7 +510,7 @@ El tablero propuesto queda por encima de los dos extremos, así que cada acceso 
 | interfaz/camara-y-controles (aprobada) | Fuerte | Asignación y resolución de las acciones por contexto y condición; punto del suelo bajo el cursor; proyección a pantalla; llevar la vista a un punto | — |
 | agua/hidrologia (aprobada) | Débil | Profundidad del agua y cota de su superficie (datos de las pasarelas, cuentagotas, notas de agua de hoy) | — |
 | construccion/obras | Débil | Si un plano ha empezado (efecto irreversible, regla 6); aceptar o rechazar una cancelación | Modo de validación: se aplica en el paso siguiente y no se cancela (regla 8) |
-| interfaz/capas-de-informacion | Débil | Capa de pendiente o de agua mientras se traza | Sin capa: la herramienta muestra solo su propia vista previa |
+| interfaz/capas-de-informacion | Débil | Las capas del catálogo bajo la herramienta, sin capa de pendiente | Sin capa: la herramienta muestra solo su propia vista previa |
 | interfaz/avisos | Débil | Avisos de Cortado, de camino partido y de tramo o encargo bloqueado (los emiten caminos y terraformación); aviso agrupado de órdenes rechazadas al aplicarse (lo emite `partida/tiempo`); marcas de isla, "atrapado" y destino inalcanzable | — |
 | partida/tiempo (aprobada) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar; órdenes en cola, retirar y rechazo al aplicarse (regla 8) | — |
 | produccion/recursos-y-materiales (borrador) | Débil | Existencias de la colonia por recurso y variante, y lo reservable (su regla 7 y F3), para el resumen del plano (regla 5); IDs y unidades de los materiales (su regla 12) (propagación del 2026-11-26) | — |

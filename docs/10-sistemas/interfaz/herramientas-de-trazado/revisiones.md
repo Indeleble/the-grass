@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuentes: `interfaz/capas-de-informacion`, propuesta 2, y `agua/riego`, propuesta 4. Dependencias (tabla y acoplamiento): «capa de pendiente o de agua» pasa a «las capas del catálogo, sin capa de pendiente»; la herramienta de acequias de campo muestra `alcance_humedad_lateral_m`. Sin cambio de reglas ni de pruebas. `estado` sin cambio.
+
 ## Revisión — 2026-11-22 — Verdict: NEEDS REVISION (revisada en la misma sesión)
 Modo: full · Tamaño: L · Especialistas: ux-designer, ui-programmer, systems-designer, technical-artist, world-builder, qa-tester; síntesis del creative-director
 Bloqueos: 12 · Recomendaciones: 9 grupos · Veredicto anterior resuelto: primera
