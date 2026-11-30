@@ -20,6 +20,7 @@ Sesión adm-rc-colonos. Hallazgos aplicados:
 - **C-B2** (consecuencia de la decisión del usuario): regla 4, quien carga fuera del acarreo (cántaro) pasa el freno como `f_intencion`; CA-46.
 - **C-A4**: «Lo usan» y dependencias (recolección, minería, riego, caminos), estados de logística y emisores actualizados a aprobados.
 - **C-A5**: regla 1, este subsistema no crea ni retira colonos; ciclo de vida y inicio emiten el comando de colocación.
+- **C-A10**: «portador» → «porteador».
 - **Propuesta 11 del panel**: cadencia en `data/` y textos como cadenas traducibles (Requisitos de interfaz, Parámetros); CA-47.
 - Decisión de la revisión cruzada sobre el desempate de necesidades: confirmada por el usuario (no afecta a este documento).
 
