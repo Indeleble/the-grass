@@ -157,9 +157,9 @@ B coincide bit a bit con A en el 83 % de los valores; el resto difiere en el úl
 ## Hipótesis del análisis propio
 - **H1** «`Math.Exp` del sistema puede cambiar con FMA» (`determinismo.md` §5): **CONFIRMADA** en la CPU sin FMA simulada: A cambia de hash en W2, W3 (puntos), W4 y W5. En la misma máquina y configuración, A es estable.
 - **H2** «`float` de 32 bits no basta para atributos»: **CONFIRMADA** (error 1,5e-3 frente a 1e-7).
-- **H3** «`double` con funciones propias es reproducible»: **CONFIRMADA** en la misma máquina, con 1 y 24 hilos y con FMA/AVX activado y desactivado (hash idéntico). Entre CPU distintas o en ARM: **NO PROBADA**. La igualdad con y sin FMA es además la prueba medida de que RyuJIT no contrae a FMA este código.
+- **H3** «`double` con funciones propias es reproducible»: **CONFIRMADA** en la misma máquina, con 1 y 24 hilos y con FMA/AVX activado y desactivado (hash idéntico). Entre CPU distintas o en ARM: **NO PROBADA**. La igualdad con y sin FMA es además la prueba medida de que RyuJIT no contrae a FMA este código. Solo en el dominio de W2–W5: fuera de él (ángulos grandes, exp extremos) la reducción de rango no está probada.
 - **H4** «coma fija de 64 bits da la resolución de atributos»: **REFUTADA** para Q32.32 con F2 escrita de forma directa (1,8e-6). La causa probable es la resolución absoluta con constantes pequeñas: `tasa/365,25` ≈ 0,0066 queda con error relativo ~3,5e-8, que multiplica ~30 puntos de ganancia. Otra escala (Q16.48) o reordenar las fórmulas podría cumplir: **NO PROBADO** (fuera de la lista).
-- **H5** «el acumulador racional reparte sin deriva»: **CONFIRMADA** (0 en 1e9 actos, solo 6 o 7). La hipótesis implícita de que `double` derivaría: **REFUTADA a esta escala** (también 0), porque restar la parte entera mantiene el acumulador pequeño; aun así, `double` no garantiza el resultado exacto ni que una entrega no salte de 6 a 7 en una frontera.
+- **H5** «el acumulador racional reparte sin deriva»: **CONFIRMADA** (0 en 1e9 actos, solo 6 o 7). La hipótesis implícita de que `double` derivaría: **REFUTADA a esta escala** (también 0), porque restar la parte entera mantiene el acumulador pequeño; aun así, `double` no garantiza el resultado exacto ni que una entrega no salte de 6 a 7 en una frontera. Q2 no es un argumento medido contra `double`: la razón para preferir Q1 es la garantía exacta por construcción, no una deriva observada.
 - **H6** «particiones fijas y reducción en orden fijo dan el mismo hash con 1 y N hilos» (TR-determinismo-005): **CONFIRMADA**; los acumuladores por hilo cambian el resultado entre ejecuciones (control).
 - **H7** «mm³ o cm³» (`vision-general.md`, decisión 7): mm³ **no sirve** para sumas de volumen de todo el mapa a 8 km o más (cálculo); cm³ sí.
 
@@ -171,20 +171,24 @@ B coincide bit a bit con A en el 83 % de los valores; el resto difiere en el úl
 - **FMA (de paso):** separa A de B, C y D. Con A, un mismo guardado o semilla da otro hash en un equipo cuya CPU o biblioteca matemática elige otra ruta; con B, C y D no cambia (en lo que se puede simular aquí).
 - **Coste:** B cuesta 1,7–2,5x A por llamada (3–5 ns más); C es como A salvo seno y coseno (1,7x) y gasta 2 MB; D cuesta 9–17x.
 
-**Orden según los datos** (la elección es del usuario):
-1. **B. `double` con funciones propias en C#** — cumple todo lo medido, no cambia con FMA, error ~1e-15 y coste ~2x A (unos ns). Riesgos: mantener la biblioteca (5 funciones + normal y Weibull) con vectores dorados en los tests; ARM y otras CPU sin probar.
-2. **A. `double` con `System.Math`** — la más barata y simple; cumple «misma máquina». Riesgo medido: el hash cambia con la ruta FMA, así que no sirve si ADR-0004 mantiene el «exacto en todas las máquinas» de ocio F3 (TR-ocio-006), ni para comparar hashes de partidas entre equipos (informes de bugs con semilla, `/soak-test` en otra máquina). También puede cambiar con una actualización de la biblioteca C de Windows (no medido).
-3. **C. Tablas** — barata y estable, pero aproxima (1e-9) y gasta memoria; no aporta frente a B salvo si se quiere que una curva sea dato de `data/` (p. ej. Tobler, TR-cam-010). Como complemento, no como tipo base.
-4. **D. Coma fija Q32.32** — descartada por los datos para atributos (resolución) y por coste; otra escala queda sin probar.
+**Orden según los datos** (la elección es del usuario). Con los criterios fijados antes de medir (solo misma máquina; M2 informativo), **A y B empatan en lo exigido y A gana en coste y sencillez**. El orden depende de una decisión que es del ADR, no del spike: si ADR-0004 exige el mismo hash entre equipos (ocio F3 «exacto en todas las máquinas», TR-ocio-006; comparar hashes de partidas, informes de bugs con semilla o `/soak-test` en otra máquina).
+- **Si solo se exige la misma máquina:** A, B, C (D descartada).
+- **Si se exige el mismo hash entre equipos:** B, C, A (D descartada); A queda fuera por M2.
+
+Las opciones:
+- **A. `double` con `System.Math`** — la más barata y simple; cumple «misma máquina». Riesgo medido: el hash cambia con la ruta FMA simulada. También podría cambiar con una actualización de la biblioteca C de Windows (no medido).
+- **B. `double` con funciones propias en C#** — cumple todo lo medido, no cambia con FMA, error ~1e-15 y coste ~2x A (unos ns). Riesgos: mantener la biblioteca (5 funciones + normal y Weibull) con vectores dorados en los tests; ARM y otras CPU sin probar; la reducción de rango de un solo paso (`Math.Round(x·2/π)` con π/2 en tres partes) solo está probada en el dominio de W2–W5 (ángulos de 0 a 2π, exp de −20 a 2).
+- **C. Tablas** — barata y estable, pero aproxima (1e-9) y gasta memoria; no aporta frente a B salvo si se quiere que una curva sea dato de `data/` (p. ej. Tobler, TR-cam-010). Como complemento, no como tipo base.
+- **D. Coma fija Q32.32** — descartada por los datos para atributos (resolución) y por coste; otra escala queda sin probar.
 
 **Cantidades:** Q1 (`long` en unidad mínima + acumulador racional de k) cumple sin riesgos; unidades con margen: **cm³** (no mm³), g, 0,1 L para el agua y ms para tiempo y trabajo.
 
 ## ADR propuesto
 **ADR-0004 «Cantidades exactas y números deterministas»** (transversal, `docs/40-decisiones/`), lo redacta `/architecture-decision` con Fable (memoria: ADR de mucho alcance).
 - **TR que cubre:** TR-tiempo-002, 009; TR-determinismo-003, 004; TR-terra-003; TR-alm-002; TR-nec-002; TR-obras-001; TR-edif-001; TR-trab-002; TR-suelo-005; TR-proc-003, 004; TR-recur-002; TR-atrib-001; TR-clima-002; TR-ocio-006; TR-cult-004; TR-cam-010; TR-ciclo-002; TR-mapa-009 (lista de `vision-general.md`).
-- **Alternativas para lo real:** B (recomendada por los datos), A, A con B solo en ocio F3, C como complemento para curvas de datos. D, descartada por los datos (citar M3 y M6).
+- **Alternativas para lo real:** A (si basta la misma máquina), B (si se exige el mismo hash entre equipos), A con B solo en ocio F3, C como complemento para curvas de datos. D, descartada por los datos (citar M3 y M6). La pregunta previa que ordena A y B es si se exige el mismo hash entre equipos.
 - **Alternativas para cantidades:** `long` en unidad mínima con cm³, g, 0,1 L y ms + acumulador racional `(numerador, denominador)` compartido por tiempo, procesos y recursos (recomendada); `double` acumulado (descartable: sin garantía exacta, aunque no derive a 1e9).
-- **Lo que debería fijar el ADR:** que `Simulation` no llama a `Math.Exp/Log/Sin/Cos/Pow` (regla de analizador o test de arquitectura) si se elige B; vectores dorados de cada función en los tests; paralelismo con particiones fijas y reducción en orden (TR-determinismo-005); si ocio F3 mantiene «exacto en todas las máquinas» (la `[PREGUNTA]` de `vision-general.md`).
+- **Lo que debería fijar el ADR:** que `Simulation` no llama a `Math.Exp/Log/Sin/Cos/Pow` (regla de analizador o test de arquitectura) si se elige B; vectores dorados de cada función en los tests, que acoten también el dominio admitido de cada argumento (la reducción de rango de B solo está probada en el de W2–W5); paralelismo con particiones fijas y reducción en orden (TR-determinismo-005); si ocio F3 mantiene «exacto en todas las máquinas» (la `[PREGUNTA]` de `vision-general.md`).
 
 ## Preguntas nuevas
 - ¿Cuál de los dos interruptores cambia A, la ruta FMA3 de la biblioteca C o el JIT? (Pendiente; solo importa si se elige A.)
@@ -197,7 +201,10 @@ B coincide bit a bit con A en el 83 % de los valores; el resto difiere en el úl
 - Pieza para el catálogo: `OwnMath` (exp, log, seno, coseno en `double` sin FMA, error ~1e-15) y el acumulador racional, propuestas a la principal; no se tocan `catalogo.md` ni la base.
 
 ## Revisión
-Ver abajo (technical-director, sin escribir archivos).
+**technical-director (2026-11-30, sin escribir archivos): CONCERNS.**
+- Medición justa: mismas cargas, semilla, referencia y forma de medir coste; B solo usa operaciones exactas (`Math.Round`, `Math.ScaleB`, `Math.Sqrt`), por eso su M2 vale; D corrige su raíz con enteros. D podría salir peor de lo que es por F2 escrita de forma directa (H4), pero seguiría última aunque costara la mitad.
+- La conclusión sobre M3, M7, M8, M9 y el descarte de D y `float` se sigue de los datos. **B delante de A no se seguía** de los criterios fijados (M2 era informativo): corregido, el orden queda condicionado a si ADR-0004 exige el mismo hash entre equipos.
+- Las tres correcciones propuestas (orden condicionado, dominio de la reducción de rango de B en H3 y en el ADR, H5 sin usar Q2 contra `double`) están **aplicadas**.
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada] Criterios de M3, M4, M8 y tiempo máximo (ver tabla de métricas).
