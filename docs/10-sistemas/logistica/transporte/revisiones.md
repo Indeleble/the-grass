@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Transporte
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Regla 4 y F2: el viaje lleva un fardo de k = `factor_calendario` cargas (6,0875: tierra 0,0951 m³, madera 0,254 m³). F3: el ciclo no cambia (98,6 s; la carga y descarga van a ritmo k) y el rendimiento sube ×k (3,47 m³/h; 10 m³ de tierra a 30 m: 2,9 h en lugar de 17). ρ se calcula sobre una carga. Pruebas CA-04, 05, 08, 10, 12 y 30 recalculadas. [PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces]. El «fardo de ~3,6 m³» del encargo es en realidad el rendimiento por hora (3,47 m³/h): el fardo de tierra son 0,095 m³. Los pasos de 60 s no cambian (un ciclo son ~1,6 pasos).
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED WITH CHANGES
 Modo: lean · Revisión en línea (sin especialistas, por ahorro de tokens) · Primera revisión · Tamaño: L
 Bloqueos: 0 · Recomendaciones: 6 (5 aplicadas, 1 pendiente de arquitectura)

@@ -73,7 +73,8 @@ Momento de referencia: el jugador sube la prioridad de la pila junto a las casas
 3. **Modos de transporte** (esquema de `data/`, abierto a mods). Un **modo** declara: la carga máxima en masa y en volumen aparente, el factor de velocidad, qué colono o animal lo mueve, qué tipos de camino y de pendiente admite y qué consume. En el MVP existe un solo modo: **`a_pie`**, con un colono que carga a cuestas (F1). Los demás modos son fase posterior (regla 15). Un modo nuevo no cambia las reglas de demandas, viajes y destinos: solo cambian la capacidad y el movimiento.
 4. **Capacidad de carga** (F1, F2). Un porteador a pie carga como mucho una masa que depende de su Fuerza efectiva (`carga_ref_kg` con Fuerza 50) y un volumen aparente (el factor de apilado de `logistica/almacenamiento`, regla 7, aplicado a lo que lleva a cuestas).
    - **Un solo lote por viaje:** un recurso, una variante, un origen. No se mezclan recursos en un viaje (MVP).
-   - La cantidad de un viaje es lo menor de lo que aguanta (masa y volumen), lo que queda por mover en la demanda, lo que hay en el origen y lo que cabe en el destino (hueco y sitio apartado).
+   - **Fardo × k** (tiempo observable, opción C, decisión del usuario, 2026-11-30): lo que aguanta un porteador (masa y volumen) es el de una carga; el viaje lleva k = `factor_calendario` cargas (un fardo vale k cargas). Lo que el colono lleva a cuestas se ve como una sola carga, con el tamaño según ρ; lo que se entrega vale k. **[PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces; solo cambia lo que vale al descargar. Si el usuario lo prefiere, un bulto mayor o un carro visual es presentación]**. ρ (el freno de la carga) se calcula sobre una carga (el fardo dividido entre k), así que k no frena más al colono.
+   - La cantidad de un viaje es lo menor de lo que aguanta (masa y volumen, × k), lo que queda por mover en la demanda, lo que hay en el origen y lo que cabe en el destino (hueco y sitio apartado).
    - Las masas por unidad son las de `produccion/recursos-y-materiales` (físicas, 1600 kg/m³ la tierra, 2600 la piedra, 600 la madera y la leña); la palanca de balance del acarreo es la capacidad de carga, no la masa (decisión de recursos, 2026-11-26).
 5. **Demandas de transporte.** Este subsistema recoge, del estado de los demás, estas demandas, con su origen, su destino (o la regla que lo elige), su cantidad y su **nivel** (baja, normal o alta, el de la lista cerrada de trabajo):
    1. **Recogida de montón.** Origen: un montón suelto. Destino: un almacenamiento con hueco para el recurso (hueco F3 de almacenamiento), de prioridad estrictamente mayor que un montón (los montones cuentan como un nivel por debajo de baja: regla 6 de almacenamiento), el de mayor prioridad y, entre iguales, el de menor coste (regla 1, ajuste 3). Nivel: baja.
@@ -193,11 +194,12 @@ La fórmula se define como:
 
 La fórmula se define como:
 
-`q = min(carga_max_kg / masa_por_unidad_kg(r), volumen_max_aparente_m3 / volumen_apilado_m3_por_unidad(r), q_pendiente, q_origen, q_destino)`
+`q = min( k × min(carga_max_kg / masa_por_unidad_kg(r), volumen_max_aparente_m3 / volumen_apilado_m3_por_unidad(r)), q_pendiente, q_origen, q_destino)`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
+| k | float | > 0 (6,0875 con 15 días por estación) | — | `partida/tiempo` (F2, `factor_calendario`) | Cargas por fardo. Sin parámetro nuevo |
 | masa_por_unidad_kg(r) | float | > 0 | kg por unidad | data/ de recursos | Masa de una unidad del recurso r |
 | volumen_max_aparente_m3 | float | 0,02–0,3 | m³ | data/ | Volumen aparente que abarca un porteador a cuestas (propuesta: 0,08) |
 | volumen_apilado_m3_por_unidad(r) | float | ≥ 1 en recursos en m³ | m³ por unidad | data/ de recursos (almacenamiento, regla 7) | Factor de apilado |
@@ -206,15 +208,15 @@ La fórmula se define como:
 | q_destino | float | ≥ 0 | unidad de r | calculado | El hueco del destino (F3 de almacenamiento), incluido el sitio ya apartado |
 
 **Rango de salida:** de 0 a la capacidad; si es 0 el viaje no existe. Es una cantidad continua en la unidad del recurso.
-**Ejemplo:** tierra (1600 kg/m³) con `carga_max_kg` = 25: 25 / 1600 = 0,0156 m³ (15,6 l). Madera (600 kg/m³): 25 / 600 = 0,0417 m³; con un factor de apilado de 1,6, el volumen lo limita a 0,08 / 1,6 = 0,05 m³, así que manda la masa.
+**Ejemplo (k = 6,0875):** tierra (1600 kg/m³) con `carga_max_kg` = 25: una carga son 25 / 1600 = 0,0156 m³ (15,6 l) y el fardo, 0,0951 m³ (95 l; 152 kg). Madera (600 kg/m³): una carga 25 / 600 = 0,0417 m³; con un factor de apilado de 1,6, el volumen lo limita a 0,08 / 1,6 = 0,05 m³, así que manda la masa; el fardo, 0,254 m³.
 
 ### F3. Tiempo de un ciclo y rendimiento
 
 La fórmula se define como:
 
-`T_ciclo = C_vacío + kg / tasa_carga_kg_s + C_cargado + kg / tasa_carga_kg_s`
+`T_ciclo = C_vacío + kg / tasa_carga_kg_s + C_cargado + kg / tasa_carga_kg_s`, con `kg` la masa de **una carga** (el fardo de k cargas se carga y descarga a ritmo k, como el trabajo en la opción C: el tiempo de carga no crece)
 
-`rendimiento = q / T_ciclo`
+`rendimiento = q / T_ciclo`, con `q` el fardo de F2 (k veces una carga)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -224,7 +226,7 @@ La fórmula se define como:
 | tasa_carga_kg_s | float | 0,2–5 | kg/s | data/ | Cuánta masa se carga o descarga por segundo (propuesta: 1) |
 
 **Rango de salida:** `T_ciclo` en s de mundo; el rendimiento, en unidades del recurso por segundo.
-**Ejemplo:** tierra, 30 m por camino de tierra (1,5 m/s sin carga; 1,05 m/s con ρ = 1), 25 kg: 20 + 25 + 28,6 + 25 = 98,6 s por 0,0156 m³, 0,57 m³ por hora y 4,5 m³ por jornada de 8 h. Mover 10 m³ de tierra a 30 m con un porteador cuesta unas 17 h; con la tierra a 300 m (ciclo de 536 s), unas 5,4 veces más. Es lo que hace «lenta y costosa» la terraformación (recursos, parámetros); la calibración es del soak.
+**Ejemplo:** tierra, 30 m por camino de tierra (1,5 m/s sin carga; 1,05 m/s con ρ = 1), 25 kg: 20 + 25 + 28,6 + 25 = 98,6 s (el ciclo no cambia) por un fardo de 0,0951 m³ (antes 0,0156): 3,47 m³ por hora y 27,8 m³ por jornada de 8 h (antes 0,57 y 4,5; el fardo y el rendimiento valen ×6,0875). Mover 10 m³ de tierra a 30 m con un porteador cuesta unas 2,9 h (antes 17 h; 105 ciclos); con la tierra a 300 m (ciclo de 536 s), unas 15,6 h (5,4 veces más). Un ciclo de 98,6 s son ~1,6 pasos de 60 s, y a 1,5 m/s un paso son 90 m: la granularidad de arquitectura no cambia con k. Es lo que hace «lenta y costosa» la terraformación (recursos, parámetros); la calibración es del soak.
 
 ### F4. Puestos de acarreo que se publican
 
@@ -370,3 +372,4 @@ Decididas por el usuario el 2026-11-30 (recomendadas aceptadas las doce).
 10. **Decisión del usuario, 2026-11-30.** Sin entrega a domicilio. El colono va a la fuente de leña y de comida (necesidades, regla 12). Alternativa: demandas de entrega a viviendas, para fases posteriores.
 11. **Decisión del usuario, 2026-11-30.** Un solo lote por viaje. Sin mezclar recursos. Alternativa: cargas mixtas (más realista con cestas, complica la reserva y el sitio apartado).
 12. **Decisión del usuario, 2026-11-30.** Caravanas locales y modos posteriores. Solo esbozados (regla 15). La pregunta de fondo es si hay caravanas locales o solo entre regiones (Desc §5); la decide el usuario cuando lleguen.
+13. **[PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces]** Cómo se ve el fardo × k (tiempo observable, 2026-11-30, regla 4). Recomendada: se ve una carga de tamaño normal y solo vale k al descargar. Alternativa: un bulto mayor o un carro visual (presentación; no cambia la simulación).
