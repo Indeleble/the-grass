@@ -8,6 +8,14 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-11-30): revisión cruzada
+Sesión adm-rc-colonos. Hallazgos aplicados:
+- **D-B1** (decisión del usuario, opción a): regla 5b, jornada con tope `jornada_max_h` (10 h de trabajo, defecto 8 h, provisionales) en lugar de «sin límites» (J2); regla 7 corregida (el MVP no trae la jornada fija: la acorta el jugador); reglas 9 y caso 20; parámetro y validación. `[PREGUNTA: aplicada la recomendada]` (24): tope en horas de trabajo. CA-86 corregido; CA-94 y CA-95 nuevos.
+- **E-B2** (decisión del usuario, opción a): sección «Unidades de `data/` y k»; `lena_inicial_campamento_m3` natural (la convierte inicio-y-fin con k una vez); regla 12, `lena_arranque_min_m3` = 7 natural. CA-96.
+- Dependencias: estados obsoletos (trabajo, ciclo de vida, edificios, ocio, inicio-y-fin, capas) puestos a «Aprobada».
+- Desempate agua > comida > descanso > calor: confirmado como decisión del usuario (regla 3, pregunta 23). CA-97.
+- La cadencia y textos traducibles (propuesta 11) ya estaban en «Requisitos de interfaz». `estado` sin cambio.
+
 ## Cambio admin (2026-11-30): propagación de procesos y subproductos
 Fuente: `produccion/procesos-y-subproductos`, propuesta 7 (nota, no bloquea). `estado: aprobado` se mantiene. Regla 23: el quemado declara la masa que no es ceniza como devuelta al mundo `atmosfera`. Prueba: CA-93. `[PREGUNTA: aplicada la recomendada — la masa devuelta se expresa en kg, porque la forma `atmosfera` no tiene unidad de volumen; el ADR del registro de dueños fija cómo se declara]`.
 

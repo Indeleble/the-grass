@@ -6,6 +6,13 @@ fecha: 2026-11-27
 relacionados: [./especificacion.md, ./pruebas.md]
 ---
 
+## Cambio admin (2026-11-30): revisión cruzada
+Fuente: `docs/10-sistemas/revision-cruzada-2026-11-30.md`. `estado` sin cambios.
+- **C-B5:** regla 12 aclara que hueco 0 = nada entra y el exceso de un almacenamiento En retirada sí sale.
+- **C-A6:** regla 3 ya no es «provisional»: confirmada por transporte (regla 5, demanda 2).
+- **C-A10:** regla 13 aclara que «más cercano» es línea recta como criterio de elección; el coste de camino lo paga el transporte. Sin criterio nuevo; no se cambia el criterio de la regla 4 (coste de camino ya vigente en `logistica/transporte`). «Portador» y «transportista» siguen como sinónimos de uso; unificar términos en el glosario queda para la principal.
+- Pruebas: CA-14 amplía la comprobación de salida del exceso.
+
 ## Cambio admin (2026-11-30): pila del campamento = dos pila_exterior
 Decisión del usuario. Nota de escala corregida: leña y madera del campamento (~104 m³ aparentes, ~70 m²) van en una `pila_exterior`, y la comida en otra `pila_exterior`; la `pila_de_material` es solo para piedra y tierra. `estado` sin cambios.
 

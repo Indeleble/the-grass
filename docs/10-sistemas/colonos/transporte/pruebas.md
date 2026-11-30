@@ -41,7 +41,7 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-15 | GIVEN un colono ya en el sitio del destino WHEN llega la intención THEN llega en el acto, sin gastar tiempo ni pasos | Regla 2, caso límite | automático (doble) |
 | CA-16 | GIVEN un colono con una intención de `ocio` WHEN llega otra de `necesidad` en el mismo paso THEN gana la de necesidad y la de ocio no se recuerda | Regla 2 | automático (doble) |
 | CA-17 | GIVEN un colono con una intención de `necesidad` WHEN llega una de `ocio` THEN se descarta sin efecto | Regla 2 | automático (doble) |
-| CA-18 | GIVEN un colono con una intención de `trabajo` y otra de `acarreo` en el mismo paso WHEN se aplican THEN se tratan con la misma prioridad y gana la de menor identificador de emisor | Regla 2 | automático (doble) |
+| CA-18 | GIVEN un colono con una intención de `trabajo` y otra de `acarreo` en el mismo paso (caso defensivo: trabajo no emite «ir al puesto» a puestos de acarreo) WHEN se aplican THEN se tratan con la misma prioridad y gana la de menor identificador de emisor | Regla 2, C-B4 | automático (doble) |
 | CA-19 | GIVEN dos intenciones del mismo motivo WHEN llegan en pasos distintos THEN la nueva sustituye a la anterior y el colono replanifica desde donde está | Regla 2 | automático (doble) |
 | CA-20 | GIVEN una secuencia de tres destinos WHEN el colono llega al primero THEN se publica esa llegada y sigue al segundo sin parar, y al llegar al último termina la secuencia | Regla 6 | automático (doble) |
 | CA-21 | GIVEN un destino sin ruta WHEN llega la intención THEN el colono no se mueve y se publica `destino_inalcanzable` con colono, destino y emisor | Regla 7 | automático (doble) |
@@ -66,3 +66,8 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-40 | GIVEN una ruta de un paso diagonal con celdas de 1 m WHEN se calcula T THEN Lᵢ = √2 m entre la velocidad del paso | F2 | automático (fórmula) |
 | CA-41 | GIVEN una secuencia de dos destinos y un cambio de transitabilidad entre ellos WHEN el colono llega al primero THEN la ruta al segundo se calcula como viaje nuevo | Regla 3 | automático (doble) |
 | CA-42 | GIVEN un colono llegado a su destino WHEN pasan pasos sin intención nueva THEN no se mueve y no publica más llegadas | Regla 6 | automático (doble) |
+| CA-43 | GIVEN `rutas_max_por_paso` = 2 y 5 colonos con intención nueva en el mismo paso WHEN se procesa THEN se calculan 2 rutas (menores identificadores), los 3 restantes esperan y se calculan en los pasos siguientes (primero los que ya esperaban); ninguna intención se pierde | Regla 15, C-B3 | automático (doble) |
+| CA-44 | GIVEN la misma cola de rutas con el mismo estado WHEN se ejecuta dos veces en orden de procesamiento distinto THEN el orden de cálculo y las llegadas son idénticos | Regla 15, regla 13 | automático (doble) |
+| CA-45 | GIVEN `rutas_max_por_paso` = 0 WHEN se validan los datos THEN el arranque falla nombrando el parámetro | Parámetros, validación | automático (datos) |
+| CA-46 | GIVEN un colono con carga de riego (`f_intencion` = freno del cántaro) WHEN se calcula la velocidad THEN se aplica como `f_intencion` solo mientras va cargado; sin carga vale 1 | Regla 4, C-B2 | automático (fórmula) |
+| CA-47 | GIVEN los datos del panel del colono WHEN se validan los datos THEN cada `cadencia_<dato>` es `diaria` o `paso`, y los textos del panel salen como claves de traducción, no como cadenas fijas | Requisitos de interfaz, propuesta 11 | automático (datos) |

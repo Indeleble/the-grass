@@ -22,7 +22,7 @@ relacionados:
 
 El movimiento de los colonos por el mapa. Recibe de necesidades, trabajo, ocio y transporte logístico la intención de ir a un sitio, y mueve al colono por la ruta más rápida a la velocidad que le dan su Velocidad efectiva, lo que lleva a cuestas y el suelo que pisa. Es el único dueño de la posición de un colono. No sabe de recursos ni de por qué se va: solo cuánto se tarda, y cuándo se ha llegado.
 
-> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `logistica/caminos (aprobada), colonos/atributos-y-habilidades (aprobada), partida/tiempo (aprobada)` · Lo usan: `colonos/necesidades, colonos/trabajo, colonos/ocio, logistica/transporte, partida/inicio-y-fin, colonos/ciclo-de-vida` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Principio transversal. El estado del mundo se ve en el mundo`
+> **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `logistica/caminos (aprobada), colonos/atributos-y-habilidades (aprobada), partida/tiempo (aprobada), logistica/transporte (aprobada, fracción de carga)` · Lo usan: `colonos/necesidades, colonos/trabajo, colonos/ocio, logistica/transporte, produccion/recoleccion, produccion/mineria, agua/riego, partida/inicio-y-fin, colonos/ciclo-de-vida, logistica/caminos` · Pilares: `Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Principio transversal. El estado del mundo se ve en el mundo`
 
 ## Origen en la descripción
 
@@ -39,10 +39,10 @@ El movimiento de los colonos por el mapa. Recibe de necesidades, trabajo, ocio y
 |---|---|
 | Mover a cualquier colono, sea cual sea su motivo: intenciones de ir, posición, llegada | Qué hay que mover, de dónde a dónde y en qué orden: las demandas de transporte |
 | Velocidad real: Velocidad efectiva, terreno y caminos, y el efecto de ir cargado | Quién carga cada cosa, cuánto lleva por viaje (capacidad de carga) y el ciclo cargar, ir, descargar |
-| Tiempo y coste de camino; destino inalcanzable; travesías para el desgaste de los caminos | Puestos de acarreo; elección de portador y de destino entre iguales; la carga que no se puede dejar |
+| Tiempo y coste de camino; destino inalcanzable; travesías para el desgaste de los caminos | Puestos de acarreo; elección de porteador y de destino entre iguales; la carga que no se puede dejar |
 | Andar visible del colono | Carga visible y modos de transporte (a pie en el MVP) |
 
-`logistica/transporte` emite intenciones de ir con el motivo `acarreo` y le dice a este subsistema qué fracción de su capacidad lleva el portador; este subsistema no sabe de recursos.
+`logistica/transporte` emite intenciones de ir con el motivo `acarreo` y le dice a este subsistema qué fracción de su capacidad lleva el porteador; este subsistema no sabe de recursos.
 
 **Cómo se mueve un colono.** Cada colono tiene como mucho una **intención vigente**: un destino (o una secuencia de destinos) y un motivo. Su ruta es el camino de menor tiempo entre su posición y el destino, con el coste de cada paso que da `logistica/caminos` (F1: superficie, pendiente, agua y vegetación). La velocidad real en cada paso es la del colono (su Velocidad efectiva, su carga) multiplicada por el factor de ese paso. Como lo que depende del colono multiplica por igual todos los pasos, **la ruta más rápida es la misma para cualquier colono**: no depende de quién camina (propiedad que usa la arquitectura de rutas).
 
@@ -60,9 +60,10 @@ Momento de referencia: tras la tormenta el camino de la ladera está embarrado; 
 
 1. **Dueño.** Este subsistema es dueño de: la **posición** de cada colono, la intención vigente, la ruta, la velocidad real, el tiempo de viaje, la llegada y el andar visible. **No** es dueño de qué intenciones se emiten (necesidades, trabajo, ocio, transporte logístico), de dónde está el destino (cada sistema declara su sitio), del coste de cada paso (`logistica/caminos`, F1), de la Velocidad efectiva (`colonos/atributos-y-habilidades`) ni de lo que el colono lleva (`logistica/transporte`).
    - Un colono vivo tiene una posición: una celda del mapa y una fracción de avance hacia la siguiente. Dentro de un edificio (vivienda, caseta, comedor) la posición es la del edificio: **entrar y salir no cuesta tiempo** y no se camina dentro de un edificio.
-   - Quien coloca a un colono sin que camine lo hace con un **comando de colocación** a este subsistema: el rescate de `logistica/caminos` (regla 8), los fundadores y el campamento de `partida/inicio-y-fin`, y los nacimientos de `colonos/ciclo-de-vida`. Un fallecido no se mueve. La colocación no gasta tiempo, conserva la intención vigente y replanifica desde el sitio nuevo (revisión 2026-11-30, lo que ya suponía CA-30).
+   - Quien coloca a un colono sin que camine lo hace con un **comando de colocación** a este subsistema: el rescate de `logistica/caminos` (regla 8), los fundadores y el campamento de `partida/inicio-y-fin`, y los nacimientos de `colonos/ciclo-de-vida`. Un fallecido no se mueve. **Este subsistema no crea ni retira colonos**: su existencia es de `colonos/ciclo-de-vida` (que emite el comando de colocación al nacer y marca Fallecido al morir; el cuerpo queda quieto como Fallecido hasta que ciclo de vida decida retirarlo) y los fundadores los coloca `partida/inicio-y-fin` con el mismo comando (C-A5, 2026-11-30). La colocación no gasta tiempo, conserva la intención vigente y replanifica desde el sitio nuevo (revisión 2026-11-30, lo que ya suponía CA-30).
 2. **Intención de ir.** Un sistema emite a este subsistema un comando «ir a» con: el colono, un **destino** o una **secuencia de destinos** (las visitas encadenadas de `colonos/necesidades`, regla 28), un **motivo** y un factor de velocidad de la intención (1 por defecto; el paseo, el `factor_velocidad_paseo` de `colonos/ocio`, regla 13).
    - Motivos del MVP, de mayor a menor prioridad: `necesidad` (necesidades), `trabajo` (trabajo: ir al puesto, regla 20), `acarreo` (transporte logístico: ir al origen o al destino de un viaje; se trata como `trabajo` a efectos de prioridad) y `ocio` (paseo). La prioridad es la del contrato de `colonos/ocio`: necesidades > trabajo > ocio.
+   - **`trabajo` y `acarreo` no compiten por el mismo colono** (C-B4, decisión del usuario, 2026-11-30): `colonos/trabajo` no emite «ir al puesto» para los puestos de acarreo; de ir al origen o al destino de un viaje se ocupa solo `logistica/transporte`. El empate por igual prioridad queda como defensa y se resuelve por identificador de emisor (regla siguiente).
    - Un colono tiene **una sola intención vigente**: la de mayor prioridad entre las recibidas. Una intención de mayor prioridad sustituye a la vigente (que no se recuerda: quien la emitió vuelve a emitirla cuando le toca); una de menor prioridad que llega mientras hay otra se **descarta** sin efecto. Entre dos del mismo motivo, la nueva sustituye a la anterior. Si en el mismo paso llegan varias, se aplican por prioridad y, en empate, por identificador de quien las emite.
    - Cuando la intención vigente cambia de destino, el colono **replanifica desde donde está** (nunca vuelve atrás por lo ya andado).
    - Un colono que ya está en el sitio del destino llega en el acto, sin consumir tiempo.
@@ -71,7 +72,7 @@ Momento de referencia: tras la tormenta el camino de la ladera está embarrado; 
    - **Replanificación.** La ruta se recalcula desde la posición actual cuando cambia el destino o cuando un paso de la ruta deja de ser transitable (lo publica caminos). No se recalcula por cambios de velocidad o de barro que solo la alargan: ir por donde se decidió es lo que haría quien ya está andando; se recalcula al empezar un viaje nuevo (cada tramo de una secuencia de destinos cuenta como viaje nuevo) y cuando caminos publica un cambio de transitabilidad. (Decisión del usuario, 2026-11-30: pregunta 6.)
 4. **Velocidad.** La velocidad de un colono en un paso es (F1) la velocidad base por su factor de Velocidad efectiva, por el freno de la carga que lleva, por el factor de la intención y por el factor del paso de `logistica/caminos` (`v / v_base`).
    - **Velocidad efectiva** es el valor efectivo del atributo Velocidad (1–100, con el declive por edad ya aplicado) que da `colonos/atributos-y-habilidades` al leer. Se lee en cada paso de la simulación: un colono que cumple años o que gana práctica anda con la velocidad del momento. Se mapea con una función lineal y acotada (`f_vel`, F1).
-   - **Carga.** Un colono con carga anda más despacio en proporción a la fracción de su capacidad que lleva (F1). La fracción la declara `logistica/transporte` (es 0 para quien no lleva nada); este subsistema solo aplica el freno.
+   - **Carga.** Un colono con carga anda más despacio en proporción a la fracción de su capacidad que lleva (F1). La fracción la declara `logistica/transporte` (es 0 para quien no lleva nada); este subsistema solo aplica el freno. Quien carga algo fuera del acarreo (el cántaro de `agua/riego`) no declara fracción: pasa el freno como `f_intencion` solo mientras va cargado (C-B2, decisión del usuario, 2026-11-30); no existe `colonos/movimiento`.
    - **El apuro no acelera.** Un motivo urgente no hace correr al colono: la urgencia cambia qué hace primero, no cuánto anda por segundo (física antes que regla). (Decisión del usuario, 2026-11-30: pregunta 5.)
    - **Sin congestión en el MVP.** Los colonos no se estorban ni se frenan entre sí: la densidad no cambia la velocidad. (Decisión del usuario, 2026-11-30: pregunta 2.)
 5. **Tiempo de viaje y avance por paso.** El tiempo de viaje es la suma, por pasos de la ruta, de su longitud entre la velocidad en él (F2). En cada paso de la simulación el colono dispone de `paso_mundo_s` segundos de mundo y avanza por la ruta gastando el tiempo de cada paso (F3); el tiempo sobrante de un paso a medias se **conserva** para el siguiente paso de la simulación (no se redondea al paso). Así el resultado no depende de la longitud del paso de la simulación salvo en el instante de la llegada (que se publica en el paso en que ocurre).
@@ -81,7 +82,7 @@ Momento de referencia: tras la tormenta el camino de la ladera está embarrado; 
    - Tras llegar, el colono se queda donde está hasta que reciba otra intención. Qué hace allí (esperar, trabajar, comer) es de quien lo emitió.
 7. **Destino inalcanzable.** Si no hay ruta (coste infinito) hasta el destino, el colono **no se mueve** y se publica `destino_inalcanzable` (colono, destino, emisor) a quien emitió la intención y a `interfaz/avisos` a través de `logistica/caminos` (islas y destinos inalcanzables, su regla 8: el aviso es de caminos; este subsistema da el hecho). El colono reintenta cuando caminos publica un cambio de transitabilidad y en el reintento diario de caminos (fase 3, después de hidrología). Si durante el viaje la ruta se corta, el colono se detiene donde está y se aplica lo mismo; nunca se teletransporta (el rescate de caminos es un comando de colocación, regla 1).
    - Cómo el emisor reacciona a un destino inalcanzable es suyo: el ocio pasa a la vuelta (`colonos/ocio`, regla 14), necesidades elige otra fuente (regla 12), el transporte logístico lo trata como destino no disponible (`logistica/transporte`, regla 9).
-8. **Coste de camino.** Este subsistema ofrece, a quien lo pida, el **coste de camino** (F4) entre dos sitios: el tiempo de viaje a velocidad de referencia (un colono medio, sin carga). Es lo que usan necesidades para elegir la fuente más cercana (su regla 12) y `logistica/transporte` para elegir portador y destino. Es una consulta pura: no depende del colono (regla 3) y no cambia nada. Un coste infinito significa inalcanzable.
+8. **Coste de camino.** Este subsistema ofrece, a quien lo pida, el **coste de camino** (F4) entre dos sitios: el tiempo de viaje a velocidad de referencia (un colono medio, sin carga). Es lo que usan necesidades para elegir la fuente más cercana (su regla 12) y `logistica/transporte` para elegir porteador y destino. Es una consulta pura: no depende del colono (regla 3) y no cambia nada. Un coste infinito significa inalcanzable.
 9. **Pasarelas y agua.** El factor de agua de un paso lo da caminos (F1). Un colono que ya está cruzando una pasarela cuando se corta termina de cruzar **con el factor que tenía al entrar** (caminos, regla 8 y Casos límite) y nadie empieza a cruzar un paso cortado. Este subsistema recuerda ese factor mientras el colono esté dentro del tramo.
 10. **Travesías.** Por cada paso completado hacia un sitio distinto, este subsistema cuenta una travesía y publica a `logistica/caminos`, una vez por día de juego, el total de travesías por sitio (su F4: se suman después de decaer el uso, así que el orden de los colonos no cambia el resultado). Un comando de colocación (rescate) no cuenta. En un sitio con agua visible el uso no crece: lo decide caminos.
 11. **Andar visible** (requisito 7 de `colonos/atributos-y-habilidades`). La presentación mueve el modelo del colono por su ruta a su velocidad real (la de la simulación), interpolando entre pasos: lo que se ve es lo que la simulación calcula, no una animación aparte. El ciclo de pasos va con la velocidad (más rápido, zancada más viva), y quien lleva carga se ve más lento y con la carga a cuestas (de `logistica/transporte`). La diferencia de Velocidad efectiva entre dos colonos debe ser **perceptible** a la distancia normal de cámara: lo cifra `diferencia_perceptible_velocidad_frac` (Parámetros) y se comprueba por captura con revisión del usuario (cierre de pendientes de atributos, 2026-11-26).
@@ -91,6 +92,7 @@ Momento de referencia: tras la tormenta el camino de la ladera está embarrado; 
     - Corre en la **fase 2, cada paso**, después de `colonos/necesidades` (que emite destinos) y **antes** de `colonos/trabajo`, que lee la posición (`colonos/trabajo`, regla 21). Las intenciones llegan como comandos (aplicados en la fase 1 del paso siguiente al que se emiten); el orden exacto entre sistemas de la fase 2 es del ADR del orden de procesos.
     - Sin azar. Los empates (misma ruta equivalente, intenciones iguales) se resuelven por identificador de celda y de colono. Como los colonos no interactúan entre sí (regla 4), el orden en que se procesan no cambia el resultado.
     - Con el mismo estado y los mismos comandos, las posiciones y las llegadas son las mismas.
+15. **Cola de rutas** (C-B3, decisión del usuario, 2026-11-30; la cita `colonos/ocio`, regla 19, O14). Calcular una ruta nueva (intención nueva, cambio de destino, viaje nuevo o cambio de transitabilidad) cuesta; en cada paso se calculan como mucho `rutas_max_por_paso` rutas. Las que no caben **esperan en una cola determinista**: primero las que ya esperaban del paso anterior y, entre iguales, por identificador de colono. Mientras espera, el colono se queda donde está (o sigue su ruta anterior si la intención no ha cambiado de destino); una intención nunca se pierde por esperar. Es el absorbedor de los picos (por ejemplo, el ocio de muchos colonos a la vez). El algoritmo, la caché y el reparto técnico son del ADR de rutas; la regla funcional es solo el tope en `data/` y el orden determinista.
 14. **Lo que el jugador no puede hacer:** mover a un colono a mano, fijarle una ruta o mandarlo a un sitio (pilar 2; Desc §3). Actúa sobre lo que le hace ir más rápido o más cerca: caminos, zonas, jornada, ubicación de edificios.
 
 ### Estados y transiciones
@@ -114,9 +116,11 @@ Estados de movimiento de un colono (los de qué hace —trabajar, comer, pasear�
 | Sistema | Entra aquí | Sale de aquí | Dueño de la interfaz |
 |---|---|---|---|
 | colonos/necesidades (aprobada) | Intención de ir (destino o secuencia, motivo `necesidad`); servicio terminado | Posición; llegada; coste de camino a una fuente; destino inalcanzable | Necesidades: la intención. Transporte: el movimiento |
-| colonos/trabajo (aprobada) | Intención de ir al sitio del puesto (motivo `trabajo`) | Posición («en el sitio»); llegada | Trabajo: el puesto y las horas |
+| colonos/trabajo (aprobada) | Intención de ir al sitio del puesto (motivo `trabajo`; no para puestos de acarreo, regla 2) | Posición («en el sitio»); llegada | Trabajo: el puesto y las horas |
 | colonos/ocio (aprobada) | Intención de ir (motivo `ocio`, `factor_velocidad_paseo`) | Posición; llegada; destino inalcanzable | Ocio: el paseo. Transporte: el andar |
-| logistica/transporte (borrador, la otra mitad) | Intención de ir (motivo `acarreo`); fracción de carga del portador | Posición; llegada; coste de camino; destino inalcanzable | Cada uno lo suyo (tabla de Visión general) |
+| logistica/transporte (aprobada, la otra mitad) | Intención de ir (motivo `acarreo`); fracción de carga del porteador | Posición; llegada; coste de camino; destino inalcanzable | Cada uno lo suyo (tabla de Visión general) |
+| produccion/recoleccion, produccion/mineria (aprobadas) | Intención de ir (motivo `trabajo` o `acarreo`) de sus genéricos, también cuando llevan el montón a la pila (C-B1) | Posición; llegada; coste de camino | Cada uno lo suyo |
+| agua/riego (aprobada) | Intención de ir con el cántaro; `f_intencion` solo con carga (regla 4) | Posición; llegada; coste de camino | Riego: el cántaro. Transporte: el andar |
 | logistica/caminos (aprobada) | Factores de paso (`v / v_base`), transitabilidad, cambios de red | Travesías por sitio y día; posición (para el rescate); destinos inalcanzables | Caminos: el suelo. Transporte: quién lo pisa |
 | colonos/atributos-y-habilidades (aprobada) | Velocidad efectiva (valor efectivo, 1–100) | Nada | Atributos |
 | colonos/ciclo-de-vida (aprobada) | Nacimiento (colocación); muerte | Posición del colono | Ciclo de vida |
@@ -218,7 +222,7 @@ La fórmula se define como:
 
 ## Dependencias
 
-**Dependen de este subsistema:** colonos/necesidades (movimiento a la fuente, coste de camino), colonos/trabajo (en el sitio), colonos/ocio (paseo), logistica/transporte (acarreo), logistica/caminos (travesías y rescate), partida/inicio-y-fin, colonos/ciclo-de-vida.
+**Dependen de este subsistema:** colonos/necesidades (movimiento a la fuente, coste de camino), colonos/trabajo (en el sitio), colonos/ocio (paseo), logistica/transporte (acarreo), produccion/recoleccion y produccion/mineria (sus genéricos andan y llevan), agua/riego (cántaro), logistica/caminos (travesías y rescate; caminos debe citarlo, propuesta de C-A4), partida/inicio-y-fin, colonos/ciclo-de-vida.
 
 **Este subsistema depende de:**
 
@@ -227,8 +231,8 @@ La fórmula se define como:
 | logistica/caminos | Fuerte | Factor y transitabilidad por paso; cambios de red | Aprobada. Propuestas en el informe (dueño de `velocidad_base_m_s`, factor φ, posición) |
 | colonos/atributos-y-habilidades | Fuerte | Velocidad efectiva | Aprobada |
 | partida/tiempo | Fuerte | `paso_mundo_s`, fases, comandos | Aprobada |
-| logistica/transporte | Fuerte | Fracción de carga ρ | Borrador (esta sesión) |
-| colonos/necesidades, colonos/trabajo, colonos/ocio | Fuerte | Intenciones | Contratos provisionales que esta especificación confirma |
+| logistica/transporte | Fuerte | Fracción de carga ρ | Aprobada |
+| colonos/necesidades, colonos/trabajo, colonos/ocio | Fuerte | Intenciones | Aprobadas; esta especificación confirma sus contratos |
 
 ## Parámetros (van a data/)
 
@@ -240,12 +244,14 @@ Valores propuestos; se revisan con el soak y con la captura del andar.
 | `V_ref` | 50 | 1–100 | — | — | F1; atributos |
 | `k_vel` | 0,004 | 0–0,008 | Un viejo y un joven no se parecen: sobra Velocidad | La Velocidad no se nota (requisito 7 de atributos) | `diferencia_perceptible_velocidad_frac` |
 | `f_vel_min` / `f_vel_max` | 0,5 / 1,5 | 0,3–1 / 1–2 | — | — | F1 (cotas) |
-| `freno_carga_max` | 0,30 | 0–0,6 | Ningún portador compensa | Cargar no pesa | F1; capacidad de carga |
+| `freno_carga_max` | 0,30 | 0–0,6 | Ningún porteador compensa | Cargar no pesa | F1; capacidad de carga |
 | `diferencia_perceptible_velocidad_frac` | 0,10 | 0,05–0,3 | Exige una diferencia que ningún colono tiene | Cualquier diferencia cuenta | Validación de datos: `f_vel(V_ref + 30) / f_vel(V_ref − 30)` − 1 ≥ este valor |
+| `rutas_max_por_paso` | sin fijar (≥ 1; se fija con el ADR de rutas y el soak) | ≥ 1 | Picos de CPU en un paso | Los colonos esperan mucho para empezar a andar | Regla 15; ocio (O14); presupuesto del ADR de rutas |
+| `cadencia_<dato>` (por dato del panel) | según el dato (`diaria` o `paso`) | `diaria`, `paso` | — | — | Panel del colono; fijadas al implementar |
 
 **Valores que no son de este subsistema:** `factor_velocidad_paseo` (ocio), `velocidad_base` de caminos (pasa a ser `velocidad_base_m_s`, de aquí), `pendiente_max_transitable_grados` y los factores de superficie (caminos), `paso_mundo_s` (tiempo y ADR).
 
-**Validación de datos al arrancar:** `f_vel_min` ≤ 1 ≤ `f_vel_max`; `f_vel(V)` creciente; `f_vel(V_ref + 30) / f_vel(V_ref − 30) − 1` ≥ `diferencia_perceptible_velocidad_frac`.
+**Validación de datos al arrancar:** `f_vel_min` ≤ 1 ≤ `f_vel_max`; `f_vel(V)` creciente; `f_vel(V_ref + 30) / f_vel(V_ref − 30) − 1` ≥ `diferencia_perceptible_velocidad_frac`; `rutas_max_por_paso` ≥ 1; cada cadencia es `diaria` o `paso`.
 
 ## Requisitos visuales y sonoros
 
@@ -261,6 +267,7 @@ Valores propuestos; se revisan con el soak y con la captura del andar.
 - **Ficha del colono:** motivo y destino actual en texto («va al puesto de talar», «pasea cerca de casa»), su velocidad actual en m/s con el desglose de F1 en texto («×1,12 Velocidad, ×0,70 carga, ×1,25 camino»), y si está parado o inalcanzable. Es estado del momento, sin predicción de llegada.
 - **Capas de información:** velocidad relativa por sitio es de caminos; este subsistema no añade capa. Una capa de **uso** (travesías) es de caminos.
 - **Avisos:** el destino inalcanzable y las islas son de `interfaz/avisos` a través de caminos; este subsistema solo da el hecho.
+- **Cadencia y textos** (propuesta 11 de `panel-del-colono.md`, aplicada 2026-11-30): este subsistema declara en `data/` la **cadencia** (`diaria` o `paso`) de cada dato que lee el panel (motivo y destino actuales, velocidad y su desglose, parado o inalcanzable); la cadencia es de lectura de la interfaz y no cambia cuándo calcula este subsistema. Los textos del panel («va al puesto de talar», «pasea cerca de casa», los factores del desglose, «parado», «inalcanzable») se publican como **cadenas traducibles** (claves de traducción con sus valores numéricos como argumentos), no como texto fijo. Valores de cadencia, al implementar.
 
 ## Referencias cruzadas
 
@@ -272,6 +279,7 @@ Valores propuestos; se revisan con el soak y con la captura del andar.
 
 ## Pendiente de arquitectura (→ ADR)
 
+- **Cola de rutas** (regla 15): estructura, valor de `rutas_max_por_paso` y su interacción con la caché de rutas.
 - **Algoritmo de rutas.** A*, campos de flujo por destino u otra técnica; vecindad (4, 8 u otra); caché de rutas aprovechando que la ruta no depende del colono (regla 3); límite de alcance para el ocio (`radio_max_m`, `[PREGUNTA 14 y 15]` de ocio: picos y rutas más largas que la estimada).
 - **Escala:** miles de colonos con rutas largas por paso de 60 s; presupuesto de CPU por paso; estructura de datos para el factor φ por paso y sentido que caminos publica, e invalidación por eventos.
 - **Posición:** representación (celda + fracción), propiedad exclusiva de este subsistema (los comandos de colocación), guardado y carga.
@@ -280,7 +288,9 @@ Valores propuestos; se revisan con el soak y con la captura del andar.
 
 ## Preguntas abiertas
 
-Decididas por el usuario el 2026-11-30 (recomendadas aceptadas), salvo la 3, que sigue abierta.
+Decididas por el usuario el 2026-11-30 (recomendadas aceptadas); la 3 quedó cerrada (opción C).
+
+[PREGUNTA: aplicada la recomendada] 9. **Valor de `rutas_max_por_paso`** (regla 15). El usuario decidió que existe en `data/` con orden por identificador; el valor y la política exacta de espera (primero las que ya esperaban, luego por identificador) quedan como propuesta hasta el ADR de rutas y el soak. Alternativa: orden solo por identificador (puede dejar sin servicio a los de identificador alto en picos sostenidos).
 
 1. **Decisión del usuario, 2026-11-30.** Cómo la Velocidad efectiva cambia la velocidad. Función lineal acotada, de 0,80 a 1,20 entre 1 y 100 puntos (F1). Alternativa: curva no lineal (más separación en los extremos) o un rango más ancho (0,6–1,5) si la captura no muestra diferencia perceptible.
 2. **Decisión del usuario, 2026-11-30.** Congestión. Sin congestión en el MVP: los colonos no se estorban. Alternativas: capacidad de paso por ancho de camino (flujo peatonal que frena con la densidad), o colisión entre colonos. Más realista y más caro; con cientos de colonos sobre caminos estrechos podría importar.

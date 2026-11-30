@@ -8,6 +8,14 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ocio
 
+## Cambio admin (2026-11-30): revisión cruzada
+Fuente: `docs/10-sistemas/revision-cruzada-2026-11-30.md`. `estado` sin cambios.
+- **C-B3:** la cola de rutas es la regla 15 de `colonos/transporte`; el parámetro pasa a `rutas_max_por_paso` (antes `rutas_por_paso_max`); regla 19 (O14).
+- **C-A3:** `velocidad_base_m_s` es de `colonos/transporte`; cifra de 50x corregida a 120 pasos/s (día de 600 s). `[PREGUNTA: aplicada la recomendada — F4 estima con el colono medio]`, `f_vel` en F4 decidido por el usuario (pregunta 16).
+- **D-B1:** jornada con tope `jornada_max_h` (sustituye al «sin límites» J2); casos 27 y 28 ajustados.
+- Estados de dependencias actualizados (trabajo, edificios, inicio-y-fin, ciclo de vida: aprobadas).
+- Pruebas: CA-71 y CA-72.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `colonos/transporte` (regla 2; revisiones). `estado: aprobado` se mantiene. Contrato con `colonos/transporte` confirmado (reglas 13 y 14): el motivo de la intención de paseo es `ocio` en transporte; se anota la equivalencia con el «motivo `paseo`» de este documento. `[PREGUNTA: aplicada la recomendada — mantener «paseo» como nombre de la actividad y `ocio` como motivo de transporte]`.
 

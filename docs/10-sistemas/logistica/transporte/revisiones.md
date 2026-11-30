@@ -13,6 +13,19 @@ relacionados:
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas junto con `colonos/transporte`, con la última recomendada (el bulto visible no crece k veces) aceptada.
 
+## Cambio admin (2026-11-30): revisión cruzada
+Sesión adm-rc-colonos. Hallazgos aplicados:
+- **C-B1** (decisión del usuario, opción b): Visión general y regla 5.1, los genéricos de recolección y minería llevan también sus montones y este subsistema no los reparte; F1 y F2 son la referencia de carga común. `[PREGUNTA: aplicada la recomendada]` nueva (14): un montón de zona sin genéricos pasa a montón suelto. CA-61.
+- **C-B4** (decisión del usuario): regla 2, trabajo no emite «ir al puesto» a puestos de acarreo. CA-67.
+- **C-B5** (decisión del usuario): regla 5, nada entra en uno con hueco 0; nada sale de uno con agua o En preparación; lo En retirada es exceso y sale. CA-62, CA-63.
+- **C-A1**: F1, ρ = (kg_que_lleva / k) / carga_max_kg. CA-64.
+- **C-A8**: reglas 7 y 13, publicar puestos antes, asignar viajes después. CA-66.
+- **C-A9**: regla 10, `T = C / (f_vel × f_carga)`. CA-65.
+- **C-A10**: «portador» → «porteador» en todo el documento; «más cercano» sigue siendo por coste de camino (F4 de `colonos/transporte`), salvo el montón suelto, que es la celda libre más cercana.
+- **C-A4**: dependientes (procesos-y-subproductos), estados de `colonos/transporte`; riego sustituye a «agricultura/*».
+- **Propuesta 11 del panel**: cadencia en `data/` y textos traducibles. CA-68.
+- Confirmación del desempate de necesidades (agua > comida > descanso > calor): sin efecto aquí.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Regla 4 y F2: el viaje lleva un fardo de k = `factor_calendario` cargas (6,0875: tierra 0,0951 m³, madera 0,254 m³). F3: el ciclo no cambia (98,6 s; la carga y descarga van a ritmo k) y el rendimiento sube ×k (3,47 m³/h; 10 m³ de tierra a 30 m: 2,9 h en lugar de 17). ρ se calcula sobre una carga. Pruebas CA-04, 05, 08, 10, 12 y 30 recalculadas. [PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces]. El «fardo de ~3,6 m³» del encargo es en realidad el rendimiento por hora (3,47 m³/h): el fardo de tierra son 0,095 m³. Los pasos de 60 s no cambian (un ciclo son ~1,6 pasos).
 
