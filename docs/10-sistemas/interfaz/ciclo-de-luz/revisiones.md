@@ -179,3 +179,9 @@ Huellas (git hash-object, después de las correcciones):
 - La comprobación ligera dio APPROVED (sin bloqueos). El usuario aprueba la especificación (estado: aprobado). Su `pruebas.md` sigue en borrador, como en caminos y generación.
 - Quedan para la historia y el art-director: capturas del suelo de `luz_minima_noche`, de `elevacion_sol_max_grados` y de los tonos; completar «Pendiente de arquitectura»; confirmar el valor de 173 s del caso 21 al implementar CA-86.
 - Desde aquí, cualquier cambio pasa por `/propagate-design-change` y se aplica en modo admin.
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+Fuente: propuesta 3 de `partida/opciones-y-mods`. Modo admin; `estado` sin cambios.
+- El menú de opciones **sí** pausa (opciones, regla 2: cerrarlo no reanuda): cerradas la pregunta del caso 18 y la línea de Requisitos de interfaz.
+- Textos: casilla «Luz fija» y sus frases («un momento», «se aplica al reanudar», «se aplica al cargar») y mensaje al cargar («La luz empieza en su sitio; el sol no hace tránsito», con detalle plegado) fijados en la regla 9 de opciones; dependencia de opciones pasa a especificada.
+- Pruebas: CA-90.
