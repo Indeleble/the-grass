@@ -64,6 +64,8 @@ Decide **dónde** poner la mesa de corte y la compostera y **qué importa más**
    - `horas_ref_ciclo` ≤ 0, `entrada_ciclo_kg` ≤ 0 o `dias_maduracion` < 0;
    - una conversión de **leña a madera**, o cualquier ciclo de recetas cuyas fracciones permitan crear masa neta: un grafo de procesos sin masa que sube (recursos, regla 10; Casos límite);
    - un ancla de tipo desconocido o un edificio de función `proceso` sin `puestos_proceso` ≥ 1 (edificios, regla 7).
+
+   **Avisa, sin rechazar**, de un proceso de este catálogo cuya salida `principal` lleva la etiqueta `alimento` y no lo declara `produccion/cocina` (regla 13: la frontera es de cocina).
 3. **Conservación por masa** (pilar 3; F1). Un proceso **no crea masa ni la pierde sin destino**: la masa consumida en un ciclo (F2 de recursos) es exactamente la masa de sus salidas más la devuelta al mundo.
    - Las salidas se declaran por **fracción de masa**, no por cantidad: la cantidad de cada una sale de `fraccion × masa_consumida / masa_por_unidad`. Así cambiar la masa de un recurso en `data/` no rompe la conservación.
    - Lo que se pierde físicamente (agua que se evapora, CO₂ de un compost o de una hoguera) se declara como **devuelto al mundo** en una **forma de la lista cerrada** `atmosfera` (vapor de agua y gases). Es una **salida** de tipo «devuelta al mundo» de los recursos consumidos. [PREGUNTA: aplicada la recomendada — la forma `atmosfera` se añade a la lista cerrada de recursos; alternativa: los procesos conservan siempre toda la masa y la pérdida del compost se ignora (menos físico) o se declara como un recurso `agua`.]
