@@ -3,6 +3,15 @@
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas.
 
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+Fuente: propuesta 2 de `panel-del-colono.md`, propuesta 2 de `extension.md` y propuesta 1 de `opciones-y-mods`. Modo admin; `estado` sin cambios.
+- Regla 23: de «pendiente de redactar» a «ver `panel-del-colono.md`»; decisión 9 actualizada.
+- «Sin panel global»: el resumen de la colonia lo muestra la cabecera de la lista (regla 23 del panel), no necesidades.
+- Regla 6: la herramienta de edificios muestra los contornos de las zonas urbanas al abrirse, como la de zonas.
+- Regla 11 y 📌: «sin especificación; P» sustituido por las reglas 10, 11 y 12 de `partida/opciones-y-mods`; propuesta 3 marcada [APLICADA]; referencias cruzadas.
+- Pruebas: CA-59 actualizado; CA-63 y CA-64 nuevos; CA-37 apunta a opciones.
+- Pendiente solo de la principal: índices (README, mapa de sistemas).
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Propuestas 1, 2, 4 y 5 de la especificación aplicadas en cámara y controles, herramientas de trazado, ciclo de luz y avisos (marcadas «[APLICADA]»). La cadencia `diaria` del Acuífero la declara hidrología. Pendientes: la 3 (`partida/opciones-y-mods`, sin especificación) y la 6 (índices, de la principal). Riego no añade capa; la nota sobre `alcance_humedad_lateral_m` quedó en herramientas de trazado, que es donde vive la herramienta de acequias. Sin cambio de `estado` (sin cambio de reglas).
 

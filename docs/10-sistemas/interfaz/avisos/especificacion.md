@@ -109,6 +109,8 @@ Pilares: el principio transversal (el mundo muestra, el aviso confirma y lleva l
 
    | `colono_fallecido` | `colonos/ciclo-de-vida`, regla 2: uno o más colonos pasan a Fallecido (cambio aprobado por el usuario, 2026-11-29) | Suceso | Informativo (nunca pausa) | El día de juego; agrupado por día: un solo aviso con todas las muertes del día | Ninguna · los colonos fallecidos del día, su edad y su causa | El árbol plantado por el primer difunto (menor identificador), si ya existe; si no, el hogar que tenía | Ninguna: no hay cadáver (ciclo de vida, regla 3); el rastro en el mundo es el árbol del difunto |
 
+   | `fallo_de_mod` | `partida/opciones-y-mods`, regla 21 (decisión del usuario, 2026-11-30; cambio admin 2026-11-30): un mod de código falla en ejecución (excepción o tiempo excedido) y sus comandos pendientes se descartan sin cambiar el estado | Suceso | Informativo; **nunca escala, nunca crítico y nunca pausa automática** | El mod y el día de juego; agrupado por día: un solo aviso por mod y día `[PREGUNTA: aplicada la recomendada — la identidad es el mod y el día, para que un mod que falla en cada paso no llene la lista]` | El mod, con su nombre y versión · que sus comandos pendientes se descartaron; el detalle técnico va al registro de mods, no al aviso | Ninguno: no hay lugar en el mundo | Ninguna: no hay estado en el mundo (regla 3: un informativo sin lugar no necesita señal) |
+
    No hay tipo de aviso de tramo del cauce cortado (regla 1; decisión del usuario, 2026-11-26).
 
    Un camino bajo una inundación puede dar en el mismo paso una `inundacion` crítica (cubre el camino) y un `camino_cortado` (el agua lo hace intransitable): son dos estados distintos y dos avisos; si los dos son críticos, una sola pausa (`partida/tiempo`, caso 2). Si llegan en pasos distintos del mismo día (caminos mira el agua en cada paso; hidrología evalúa Inundado una vez al día), son dos pausas, una por clave, y se acepta así (decisión del usuario, 2026-11-26, tras la segunda revisión).
@@ -202,7 +204,7 @@ Pilares: el principio transversal (el mundo muestra, el aviso confirma y lleva l
       - **Corte que aísla más tarde.** Un `camino_cortado` informativo tras el que un colono queda aislado más tarde, mientras el tramo sigue cortado (por ejemplo, porque cambia de destino), no vuelve a aparecer ni escala. Lo que caminos publica es una isla del agua (su regla 8: isla sin causa en su paso con algún sitio del borde intransitable por el agua; también con una pasarela Cortada en el borde). Ese aviso `isla` es crítico y pausa por su cuenta, porque no hay otra señal de que hay colonos aislados. Su punto de vista es el tramo cortado de su borde (el de menor identificador si hay varios), y en el mundo solo se ve la señal de Cortado, sin contorno ni iconos «atrapado» (reglas 6 y 14; decisión del usuario, 2026-11-26).
       - **Tramo que se vuelve a cortar y ahora aísla.** El `camino_cortado` escala, o aparece crítico si estaba Cerrado (regla 13), y se entrega a tiempo.
       - **Inundación que pasa a cubrir algo de la colonia.** Una inundación avisada esa estación (o activa) que solo cubría terreno y pasa a cubrir un camino, una obra, un acopio o un colono escala a crítica (o aparece crítica, si su aviso ya estaba Cerrado; regla 13) y se entrega a tiempo: los avisos son del estado ya ocurrido, y este es nuevo y afecta a la colonia. Ocurre una sola vez por inundación y estación (regla 13; decisiones del usuario, 2026-11-26).
-    - Con la pausa automática desactivada (`partida/opciones-y-mods`), los avisos críticos se anuncian igual, con la misma prominencia, y no pausan.
+    - Con la pausa automática desactivada (interruptor de `partida/opciones-y-mods`, regla 7), los avisos críticos se anuncian igual, con la misma prominencia, y no pausan.
     - Los avisos que ya estaban activos al terminar el asentamiento o al cargar no son apariciones nuevas (`partida/tiempo`, Estados).
     - Los avisos de la primera evaluación de la partida (una isla sin causa en el primer cálculo de zonas, por ejemplo) aparecen en el primer paso tras reanudar y pausan como cualquier otro.
 
@@ -264,7 +266,7 @@ Esta especificación es de presentación: no cambia el estado de la simulación 
 | interfaz/camara-y-controles | Asignación de teclas (Tab, Mayús+Tab, Ctrl+Tab, º, Mayús+º y las del panel de avisos con foco); fin del vuelo | Peticiones de llevar la vista (su regla 7); acciones con nombre, contexto y condición (abajo) | Avisos: las acciones. Cámara y controles: la asignación y el vuelo |
 | interfaz/herramientas-de-trazado | Ninguna: sus avisos del plano, también los efectos seguros del plan, no dan aviso de la colonia (Visión general) | — | Herramientas |
 | interfaz/ciclo-de-luz | Contrato de noche (estados críticos legibles de noche; su regla 10) | Las marcas de esta especificación se ven de noche; las críticas, siempre encima; el agua no tapa ninguna | Ciclo de luz |
-| partida/opciones-y-mods | Opción de pausa automática (de tiempo); volumen y opciones de accesibilidad de los avisos (requisitos de interfaz) | — | Opciones |
+| partida/opciones-y-mods | Opción de pausa automática (de tiempo; regla 7 de opciones); volumen de avisos y general (regla 13); «reducir movimiento» (regla 12) y alto contraste (regla 10), también para marcas e iconos de avisos | El tipo `fallo_de_mod` (regla 21 de opciones; informativo, sin pausa) | Opciones |
 | partida/guardado | — | La lista, el historial (los últimos `historial_max_avisos`), los avisos vivos y el registro de inundaciones avisadas de la estación (regla 20); su formato, la arquitectura (Pendiente de arquitectura) | Guardado |
 | Sistemas futuros (necesidades, salud, ciclo de vida, construcción, agricultura) y mods | Sus avisos, con el contrato de las reglas 3, 4 y 7 | — | Cada emisor: cuándo. Avisos: presentación |
 
@@ -411,7 +413,8 @@ La fórmula `punto_isla` se define como:
 | agua/hidrologia (aprobada) | Fuerte (es emisor) | Inundado (el tramo del cauce cortado no se avisa) | La lista. Ya dice que el tramo del cauce cortado no se avisa nunca (requisitos de interfaz) y que una celda del cauce nunca está Inundado (Estados; la regla 13 tampoco la usa para unir orillas) |
 | interfaz/herramientas-de-trazado (aprobada) | Ninguna en esta dirección | Remite a avisos las marcas de isla, «atrapado» y «nadie llega» | La lista como débil |
 | interfaz/ciclo-de-luz (borrador) | Débil | Contrato de noche de `partida/tiempo`; el aspecto de sus marcas no depende de la luz, el tono, la niebla ni la hora; las críticas, siempre encima; «nadie llega», con oclusión; el agua no tapa ninguna (su regla 10, con las decisiones del 2026-11-26 tras la segunda revisión) | La lista (sus Dependencias y Referencias cruzadas, 2026-11-26) |
-| partida/opciones-y-mods (sin especificación) | Débil | Opción de pausa automática; volumen de avisos; opciones de accesibilidad | Provisional |
+| partida/opciones-y-mods (aprobada) | Débil | Opción de pausa automática (regla 7); volumen general y de avisos (regla 13); alto contraste (10) y reducir movimiento (12) | Aviso informativo `fallo_de_mod` (su regla 21) |
+| interfaz/capas-de-informacion (panel del colono y lista, borrador) | Débil | — | `texto_min_px` compartido (su dueño sigue siendo avisos) |
 | partida/guardado (sin especificación) | Débil | La lista, el historial, los avisos vivos y el registro de inundaciones avisadas de la estación (regla 20) | Provisional |
 | colonos/necesidades (borrador) | Fuerte (es emisor) | `colono_en_carencia` y `sin_existencias` (regla 6) | Sí: regla 24 |
 | construccion/obras (borrador) | Débil | Ningún aviso propio en el MVP (regla 6, «Emisores sin aviso propio») | Sí: lo declara |
@@ -429,7 +432,7 @@ La fórmula `punto_isla` se define como:
 | `historial_max_avisos` | 200 | 50–2000 | Coste de memoria y de guardado (el historial se guarda; regla 20) | Se pierden avisos críticos de hace poco | Regla 20 |
 | `destaque_nuevo_s` | 3 | 1–10 | El destaque de un aviso informativo nuevo distrae | Un aviso nuevo pasa sin que se note | Requisitos de interfaz |
 | `destaque_critico_s` (nuevo) | 6 (provisional; lo ajusta el ux-designer con captura) | 2–20 | El anuncio tapa los controles de tiempo demasiado rato | El anuncio de un crítico pasa sin que se lea | Requisitos de interfaz (anuncio agrupado) |
-| `texto_min_px` (nuevo) | Lo fija el ux-designer con captura | — | — | El texto de las entradas y los iconos no se lee | Requisitos de interfaz (accesibilidad). Su dueño es avisos; `interfaz/capas-de-informacion` lo comparte (leyenda y cuadro del cursor) |
+| `texto_min_px` (nuevo) | Lo fija el ux-designer con captura | — | — | El texto de las entradas y los iconos no se lee | Requisitos de interfaz (accesibilidad). Su dueño es avisos; `interfaz/capas-de-informacion` lo comparte (leyenda y cuadro del cursor) y también el panel del colono y la lista de colonos (`panel-del-colono.md`) y las pantallas de partida (`partida/inicio-y-fin/pantallas.md`) |
 
 El catálogo de tipos (regla 3) también está en `data/`: un registro por tipo con su ID, clase, gravedad (y la condición de la variante crítica), emisor, datos, punto de vista, señal en el mundo, icono y textos. Los modders lo querrán ampliar (regla 3).
 
@@ -502,7 +505,9 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 
 ## Preguntas abiertas
 
-Ninguna abierta (la 23 se resolvió el 2026-11-26, al final). Las diez que dejó la redacción las cerró el usuario el 2026-11-26; se conservan para la trazabilidad. Las decisiones de la primera revisión de diseño (2026-11-26) van en las 11 a 22.
+24. **[PREGUNTA: aplicada la recomendada — identidad de `fallo_de_mod` = el mod y el día de juego (un aviso por mod y día)]** (regla 6; cambio admin 2026-11-30).
+
+Ninguna otra abierta (la 23 se resolvió el 2026-11-26, al final). Las diez que dejó la redacción las cerró el usuario el 2026-11-26; se conservan para la trazabilidad. Las decisiones de la primera revisión de diseño (2026-11-26) van en las 11 a 22.
 
 1. **¿Qué Cortado es crítico?** (regla 6, regla 21, casos límite): cerrada por decisión del usuario (2026-11-26), opción b: solo es crítico (y solo pausa) el Cortado de un vado o una pasarela que deja colonos aislados; los demás, informativos. Aplicado en las reglas 6 y 21 y en Casos límite. Ya no es pregunta abierta. Sin vados desde la revisión de diseño: vale para todo tramo cortado por el agua (pregunta 16).
 2. **¿Es crítico el destino inalcanzable?** (regla 6): cerrada por decisión del usuario (2026-11-26), opción a: informativo. Aplicado en la regla 6. Ya no es pregunta abierta.
