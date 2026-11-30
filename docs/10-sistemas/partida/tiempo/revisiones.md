@@ -10,6 +10,15 @@ relacionados:
 
 # Revisiones — Tiempo de juego
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Decisión del usuario tras probar `prototypes/vida-de-un-colono` (fuente: `propuesta-tiempo-observable.md`, marcada como adoptada). Aplicado en modo admin; `estado` sin cambios.
+- **Regla 4:** cinco clases. «Reloj del día» pasa a ser lo visible (×1); nueva clase **flujos de la actividad ×k** con k = `factor_calendario` (6,0875), sin parámetro nuevo: producción, consumo, obras, carga por viaje, práctica y desgaste. Opción C: el trabajo se ve a ritmo k; acumulador racional para actos discretos (6 o 7 por acto). Nuevo invariante: el total anual de cada flujo no depende de `dias_por_estacion`. La caducidad de la comida pasa a tasa lenta.
+- **`duracion_dia_real_s` 240 → 600.** Derivados: año a 1x 10 h (antes 4 h), a 5x 2 h, a 50x 12 min; 0–16 años a 50x 3,2 h; franjas a 1x (resto 45,18 s/h, trabajo 27,11, noche 2,711); F4: 1x 1,33 / 2,21 / 22,1 pasos/s y 50x 120 (antes 300); andar visible 216 m/s a 1x (21,6 a 0,1x).
+- **Regla 7:** nota del modo adaptativo (presentación, `interfaz/camara-y-controles` regla 20). **Pregunta 2:** resuelta en lo esencial (acarreo y riego ×k).
+- **Pruebas:** recalculados CA-10, CA-12, CA-26, CA-35b, CA-38, CA-49, CA-55 y CA-56; nuevos CA-57 (acumulador), CA-58 (invariante anual) y CA-59 (acto de trabajo frente a andar).
+- **Efecto a vigilar (ADR del bucle de pasos):** con el día de 600 s la latencia acotada exige a 0,1x `paso_mundo_s` ≤ 14,4 s (≤ 12 s por ser divisor de 1.800) o `paso_real_max_s` ≥ 4,167; antes 36 s y 1,667. A 1x el máximo es 79,7 s. `[PREGUNTA: aplicada la recomendada]` en la spec (regla 11 y pregunta 0).
+- Incoherencia: §5 D18 de la descripción (la edita el usuario) dice 4 minutos. Las especificaciones de los dueños de cada flujo (necesidades, trabajo, recolección, obras…) son de otras sesiones.
+
 ## Cambio admin (2026-11-30): velocidades lentas 0,25x y 0,1x
 Decisión del usuario tras probar `prototypes/vida-de-un-colono`. Aplicado en modo admin; `estado` sin cambios. `velocidades` pasa a 0,1 · 0,25 · 1 · 5 · 50 (5 valores, con el 1); 1x es la velocidad de referencia (franjas, reloj, velocidad al cargar), ya no «la primera». Lentas sin franjas (regla existente), luz, parpadeo y atraso sin cambio; F4 no sube (0,6 y 1,5 pasos/s). Efecto a vigilar: la latencia acotada a 0,1x exige `paso_mundo_s` ≤ 36 s o `paso_real_max_s` ≥ 1,667 (→ ADR). Teclas 1 a 5 en `interfaz/camara-y-controles`. Añadidos CA-55 y CA-56. `[PREGUNTA: aplicadas las recomendadas]`: teclas, franjas, reloj y latencia (spec, pregunta 0). Pendiente de propagar: CA-11 a CA-44 y CA-36/38/44 aún citan «1·5·50» (aclarado en la cabecera de pruebas); §5 D18 de la descripción dice «tres velocidades» (la edita el usuario).
 
