@@ -181,7 +181,7 @@ Los valores son **provisionales hasta el soak** y van a `data/` (Parámetros).
 - **`trocear_madera`** es la conversión de madera en leña de recursos (regla 10): irreversible (no hay proceso inverso). La fracción de serrín es pequeña pero **nunca 0**: el corte deja serrín (física). Si en `data/` se pone 0, el serrín deja de existir y el validador rechaza un proceso cuyo subproducto declarado tenga fracción 0.
 - **`compostar`**: el colono apila el material compostable y lo voltea (ciclo de trabajo); la pila **madura** `dias_maduracion` días naturales (regla 8) y al acabar nace compost. Sin relación carbono/nitrógeno en el MVP: acepta cualquier mezcla de recursos `compostable` (es un valor del grafo de datos futuro, no una regla). Decisión del usuario, 2026-11-30 (pregunta 8): compost sin C/N. El residuo vegetal solo llega al compost si el jugador sube su límite de local (decisión del usuario, 2026-11-30).
 - **Cadena visible**: tala (`recoleccion`) → madera en pila → `trocear_madera` → leña (calor) y serrín → `compostar` (+ residuo vegetal) → compost, una enmienda del suelo (mismo mecanismo que la ceniza, `mundo/suelo`).
-- **Compost sin sumidero hasta que suelo lo aplique** (misma situación aceptada para la `ceniza`, recursos, regla 12): se acumula visible en pila. Aun así el compostaje **encoge** el volumen que pesa sobre los almacenes (80 kg de residuo dejan 40 kg de compost).
+- **Destino del compost y la ceniza (D-A4, revisión cruzada 2026-11-30; `[PREGUNTA: aplicada la recomendada]`):** la zona `cultivo` los aplica a sus celdas desde la pila local de su zona urbana con la tarea `abonar` (`agricultura/cultivos`, Preguntas abiertas) y el comando `AplicarEnmienda` de suelo (regla 8). Ya no son un recurso sin sumidero: sin zona de cultivo con celdas libres se acumulan visibles en pila, que es el estado de la colonia. Alternativa descartada por ahora: sacar `compostar` del MVP. Aun así el compostaje **encoge** el volumen que pesa sobre los almacenes (80 kg de residuo dejan 40 kg de compost).
 
 ### Catálogo futuro (esbozo, sin reglas ni valores)
 Se lista para que el esquema lo admita; cada uno exigirá decisión del usuario y datos propios. No está en el MVP.
@@ -254,7 +254,7 @@ Se lista para que el esquema lo admita; cada uno exigirá decisión del usuario 
 ### F5. Consumidores de un recurso (para la ficha y para el estado «sin salida»)
 `consumidores(r) = { procesos con r o una etiqueta de r en sus entradas } ∪ { obras, necesidades y suelo que lo declaren }` · `sin_salida(r) = (consumidores(r) = ∅)`
 
-**Rango de salida:** conjunto finito. El panel **dice qué es ahora**, no que un recurso «acabará» en un sitio. Sirve a `balance-check` para detectar cadenas sin salida (regla 14). **Ejemplo:** `serrin` → {`compostar`}; `lena` → {calor mínimo}; `compost` → {suelo} (solo cuando suelo lo aplique).
+**Rango de salida:** conjunto finito. El panel **dice qué es ahora**, no que un recurso «acabará» en un sitio. Sirve a `balance-check` para detectar cadenas sin salida (regla 14). **Ejemplo:** `serrin` → {`compostar`}; `lena` → {calor mínimo}; `compost` → {suelo, por la tarea `abonar` de la zona `cultivo`}.
 
 ## Casos límite
 **Ciclos y entradas**
@@ -369,7 +369,7 @@ Todos provisionales hasta el soak (`/soak-test`); las masas son las físicas del
 - **Índice de reservas por proceso y prioridad**, recalculado por evento (como el índice de huecos de almacenamiento).
 
 ## Preguntas abiertas
-Ninguna. Las once preguntas están resueltas por el usuario (2026-11-30); la 11.ª (límite de `residuos_vegetales` en un local) se cerró así: **lo sube el jugador** (una condición, pilar 2), sin almacenamiento propio en la compostera. Lo provisional hasta el soak (valores de Parámetros) no es pregunta. La propuesta 8 de la segunda revisión la aceptó el usuario al aprobar (2026-11-30).
+Una, aplicada con la recomendada: **[PREGUNTA: aplicada la recomendada — la zona `cultivo` aplica compost y ceniza con la tarea `abonar` (D-A4)]**; detalle en `agricultura/cultivos`. Las once preguntas están resueltas por el usuario (2026-11-30); la 11.ª (límite de `residuos_vegetales` en un local) se cerró así: **lo sube el jugador** (una condición, pilar 2), sin almacenamiento propio en la compostera. Lo provisional hasta el soak (valores de Parámetros) no es pregunta. La propuesta 8 de la segunda revisión la aceptó el usuario al aprobar (2026-11-30).
 
 ## Cambios en los documentos aprobados (resumen)
 Propuestas 1 a 7 aplicadas en modo admin el 2026-11-30 (sesión `adm-procesos`; ver la entrada «Cambio admin (2026-11-30): propagación de procesos y subproductos» de cada `revisiones.md`). Propuesta 8 (`masa_por_unidad_kg` decimal exacto en recursos), de la segunda revisión: aceptada por el usuario y aplicada en modo admin el 2026-11-30.

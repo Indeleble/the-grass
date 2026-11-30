@@ -8,6 +8,9 @@ relacionados: [docs/10-sistemas/produccion/procesos-y-subproductos/especificacio
 
 # Revisiones: procesos y subproductos
 
+## Cambio admin (2026-11-30): revisión cruzada
+**D-A4**: el compost y la ceniza tienen destino (tarea `abonar` de la zona `cultivo`, recomendada marcada en Preguntas abiertas; ficha de recurso y Casos límite). **E-A8** no aplicado aquí: la masa de la quema (`atmosfera`) es la propuesta 7, que se aplica en `colonos/necesidades` (fuera de las rutas de esta sesión); sigue pendiente en el informe. Sin cambios en `pruebas.md` (la prueba del destino es CA-L15 de cultivos).
+
 ## Aprobación (2026-11-30)
 El usuario acepta la propuesta 8 (`masa_por_unidad_kg` decimal exacto en recursos) y aprueba la especificación y sus pruebas.
 
