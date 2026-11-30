@@ -116,4 +116,92 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
 
 23. **Panel del colono y lista de colonos.** El README de este subsistema los declara suyos (decisión del usuario, 2026-11-26), pero son **pantallas de datos de colonos, no capas del mapa**: tienen sus propios requisitos (atributos, ciclo de vida, necesidades, ocio, trabajo, transporte). No se especifican aquí [PREGUNTA: aplicada la recomendada: documentarlos en una especificación aparte (`interfaz/panel-del-colono`, carpeta nueva que decide la sesión principal con el usuario) y que esta quede solo para las capas del mapa; alternativa: una sección «Panel del colono» en este mismo documento, que lo haría largo y de dos temas]. Mientras tanto, los requisitos que cada sistema de colonos deja a «interfaz/capas-de-informacion» quedan **sin dueño de pantalla**.
 
-<!-- fin-reglas -->
+## Fórmulas
+
+Las capas no calculan física; solo clasifican y agrupan lo publicado. Todo límite, tamaño y umbral viene de `data/`.
+
+**F1. Clase de una celda (vista numérica).** Con límites ordenados `l_0 < l_1 < … < l_n` de la vista:
+
+```
+clase(v) = i   si l_i ≤ v < l_(i+1)
+clase(v) = 0   si v < l_0          (rotulada «< l_0»)
+clase(v) = n-1 si v ≥ l_n          (rotulada «≥ l_n»)
+```
+
+Una vista con `n` clases tiene `n+1` límites. El valor fuera del rango se satura en la clase extrema con su rótulo de desbordamiento; el cuadro del cursor da siempre el valor exacto. Una vista categórica no usa F1: una categoría, una clase.
+
+**F2. Agrupación al alejar el zoom.** Para un bloque de `k × k` celdas (`k` sale del zoom y de `celdas_min_px_capa`, el tamaño mínimo en pantalla de una muestra de la capa):
+
+```
+bloque numérico:    v_bloque = media de las v de sus celdas con dato  → F1
+bloque categórico:  clase más frecuente; en empate, la de menor índice de «orden de empate» de la vista
+flecha de flujo:    dirección = la del vector suma de los flujos de las celdas del bloque
+                    velocidad = media de las velocidades de las celdas con agua en movimiento
+```
+
+Un bloque sin ninguna celda con dato es «Sin datos». El orden de empate está en `data/` (determinista: ningún azar de la presentación). El cuadro del cursor da el valor de la **celda**, no del bloque, en cuanto el zoom lo permite; a un zoom que agrupa, dice «promedio de k×k celdas».
+
+**F3. Distinción de clases con daltonismo (validación de la paleta, al arrancar y en CI).** Para cada vista, cada par de clases contiguas `(c_i, c_(i+1))` y cada simulación `s ∈ {protanopia, deuteranopia, tritanopia}`:
+
+```
+diferencia_color( simular(c_i, s), simular(c_(i+1), s) ) ≥ delta_color_min_cvd
+```
+
+Para las vistas categóricas se comprueba **cada par** de clases, no solo las contiguas. El método de la diferencia de color y el de la simulación se fijan en un ADR. Si falla, la paleta no pasa la validación (regla 22).
+
+**F4. Contraste de texto.** `(L_claro + 0,05) / (L_oscuro + 0,05) ≥ 4,5` entre el texto de la leyenda o del cuadro del cursor y su fondo propio (WCAG 2.1 AA; `L` = luminancia relativa).
+
+## Casos límite
+
+1. **Vista de Agua con una crecida en curso:** muestra el estado actual de cada celda (Inundado y Con agua); no marca hasta dónde llegó antes ni hasta dónde llegará (regla 2).
+2. **Tramo del cauce cortado por una presa o por falta de agua:** se ve cortado en Agua/Estado y en Caminos (si cruza un tramo de camino) sin aviso; el cuadro del cursor dice «Tramo del cauce cortado» (regla 15).
+3. **Celda bajo un edificio, una pila o una obra:** el relleno de la capa se dibuja bajo el objeto, que sigue visible encima; el cuadro del cursor da el valor de la celda del terreno.
+4. **Sustrato bajo agua profunda:** «Sin datos: bajo el agua» (regla 14); la vista Sustrato no «adivina» el fondo.
+5. **Celda fuera de una zona `cultivo`:** en la capa Cultivos es «Sin datos»; no se ofrece el estado de un cultivo inexistente.
+6. **Zoom lejano con una vista categórica:** F2 por clase más frecuente puede ocultar una celda aislada (por ejemplo, una celda Inundada entre celdas Secas); al acercar reaparece. El cuadro del cursor del bloque dice «promedio de k×k celdas» (F2).
+7. **Dos vistas pedidas a la vez:** la última sustituye a la anterior (regla 4); el selector lo muestra con el contorno de la activa.
+8. **Alternar con teclado una capa de contorno ya activa:** la apaga; `capa_ninguna` no apaga contornos (regla 5), para no esconder zonas sin querer.
+9. **Capa activa y partida en pausa:** la capa se actualiza al reanudar y mientras tanto muestra el último paso; en pausa no hay paso nuevo. «Datos de hoy» dice qué día es (regla 13).
+10. **Cargar una partida con la capa activa:** al cargar no hay capa activa (regla 1: es preferencia de sesión); el selector vuelve a «ninguna».
+11. **Sin vista de relleno activa pero con contornos activos:** la leyenda enseña solo la de contornos.
+12. **Mod que añade una vista numérica sin límites o con límites no ordenados:** el juego no arranca; el mensaje nombra el mod y la vista (regla 22).
+13. **Luz de noche o con la luz fija:** las capas se dibujan con su luminosidad propia y siguen siendo legibles a cualquier hora del ciclo de luz (la luz no baja el contraste de la leyenda ni del patrón; `interfaz/ciclo-de-luz`).
+14. **Opción «alto contraste» sin especificación de opciones:** se usa la paleta por defecto, que ya cumple F3 (regla 11).
+15. **Cambio de zoom, de velocidad o de cámara con la capa activa:** no cambia lo que dice el cuadro del cursor; solo la agrupación (F2).
+16. **Clima si se pidiera:** antes de la hora de muestra, «sin datos aún», nunca el valor del día (regla 3).
+
+## Dependencias
+
+| Sistema | Qué recibe la capa | Qué entrega la capa | Dueño |
+|---|---|---|---|
+| agua/hidrologia (aprobada) | Estado, profundidad, velocidad y dirección del flujo, humedad, estado y nivel del acuífero por tramo, tramos cortados con sus puntos de corte | Nada | Hidrología (el dato) |
+| mundo/suelo (aprobada) | `MO`, `pH`, salud, humedad, capa fértil, sustrato de la capa activa, por celda | Nada | Suelo (el dato) |
+| ecologia/vegetacion (aprobada) | Cobertura por celda, herbácea verde y seca | Nada | Vegetación (el dato) |
+| agricultura/cultivos (aprobada) | Estado, fase y vigor de cada celda anual | Nada | Cultivos (el dato) |
+| produccion/zonas (aprobada) | Contornos, etiquetas, tipos, subzonas | Nada | Zonas (el dato) |
+| logistica/caminos (aprobada) | Estado de cada tramo (normal, en obra, cortado, intransitable) | Nada | Caminos (el dato) |
+| mundo/clima (aprobada) | Nada en el MVP (sin capa de clima) | Nada | Clima |
+| interfaz/camara-y-controles (aprobada) | Asignación de teclas y cursor de teclado | Las acciones de la regla 5 con su contexto y condición | Cámara: la asignación; aquí: las acciones |
+| interfaz/herramientas-de-trazado (aprobada) | Orden de dibujo (la vista previa de la herramienta, encima) y la ficha de «consultar un sitio» | Nada | Herramientas |
+| interfaz/avisos (aprobada) | Las marcas de estado de los avisos (se dibujan igual con o sin capa) | Nada | Avisos |
+| interfaz/ciclo-de-luz (aprobada) | La capa se dibuja con luminosidad propia | Nada | Ciclo de luz |
+| partida/opciones-y-mods (sin especificación) | Paleta «alto contraste», opción de patrón y «reducir movimiento» | Nada | Opciones |
+
+Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); toda su dependencia es de lectura.
+
+## Parámetros (van a data/)
+
+| Parámetro | Valor inicial | Rango seguro | Si es demasiado alto | Si es demasiado bajo | Usado en |
+|---|---|---|---|---|---|
+| `clases_por_vista` (por vista) | 5 (provisional) | 3–7 | Clases difíciles de distinguir con daltonismo | Se pierde precisión; el cursor la devuelve | Regla 9, F1 |
+| `limites_clase` (por vista, con unidad) | Los fija cada vista con su dato (ux-designer + dueño del dato, con captura) | Ordenados y dentro del rango físico del dato | — | — | Regla 9, F1 |
+| `opacidad_capa` | 0,6 (provisional) | 0,3–0,85 | Tapa el terreno y la vegetación | La capa no se lee | Regla 3, requisitos visuales |
+| `celdas_min_px_capa` | Lo fija el ux-designer con captura | — | Agrupa demasiado pronto | Cuadros ilegibles | F2 |
+| `delta_color_min_cvd` | Lo fija el ux-designer con captura y simulación | — | Paleta imposible | Clases que se confunden | F3, regla 11 |
+| `texto_min_px` | El de `interfaz/avisos` (un solo dueño) | — | — | El texto no se lee | Regla 11 |
+| `contraste_texto_min` | 4,5 (WCAG 2.1 AA; constante universal) | — | — | — | F4 |
+| Teclas por defecto de las acciones de capas | Las fija `interfaz/camara-y-controles` en `data/` | — | — | — | Regla 5 |
+| `orden_empate` (por vista categórica) | Orden de severidad o de la leyenda | — | — | — | F2 |
+| Textos, iconos, patrones y paletas de cada vista | `data/` con claves de traducción | — | — | — | Reglas 10, 11 |
+
+<!-- fin-dependencias -->
