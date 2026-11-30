@@ -15,5 +15,5 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 | [nutricion/](nutricion/README.md) | sin documentos | | 0 |
 | [animo/](animo/README.md) | sin documentos | | 0 |
 | [ocio/](ocio/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
-| [transporte/](transporte/README.md) | sin documentos | | 1 (en el README) |
+| [transporte/](transporte/README.md) | 2 aprobado · 1 borrador | 2026-11-30 | 1 (en el README) |
 <!-- indice:fin -->
