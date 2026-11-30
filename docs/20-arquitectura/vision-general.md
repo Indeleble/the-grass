@@ -1,0 +1,195 @@
+---
+titulo: Arquitectura — visión general
+sistema: arquitectura
+estado: borrador
+fecha: 2026-11-30
+relacionados:
+  - docs/00-vision/descripcion-del-juego.md
+  - docs/00-vision/pilares.md
+  - docs/10-sistemas/mapa-de-sistemas.md
+  - docs/10-sistemas/revision-cruzada-2026-11-30b.md
+  - docs/10-sistemas/partida/tiempo/especificacion.md
+  - docs/10-sistemas/partida/tiempo/propuesta-tiempo-observable.md
+  - docs/10-sistemas/partida/opciones-y-mods/especificacion.md
+  - docs/20-arquitectura/requisitos-tecnicos.md
+  - docs/20-arquitectura/agua-nucleo.md
+  - docs/20-arquitectura/capas.md
+  - docs/20-arquitectura/determinismo.md
+  - docs/20-arquitectura/datos.md
+  - docs/20-arquitectura/rejilla-del-terreno.md
+  - docs/20-arquitectura/rendimiento.md
+  - docs/20-arquitectura/mods.md
+  - docs/40-decisiones/adr-0001-metodo-del-agua.md
+---
+
+# Arquitectura — visión general
+
+Plano técnico del MVP de The Grass, sacado de la descripción del juego y de las **36 especificaciones aprobadas** (32 subsistemas, el panel del colono, las pantallas de creación y final, la extensión de trazado y opciones y mods). Lo escribió una ejecución delegada de `/create-architecture full` sin el usuario delante (2026-11-30): **nada de lo que tiene coste está decidido aquí**. Lo que no estaba decidido se escribe con la opción recomendada y queda en «Decisiones pendientes del usuario». Las decisiones vinculantes llegan con los ADR de la lista.
+
+Entradas: el registro [`requisitos-tecnicos.md`](requisitos-tecnicos.md) (283 TR: 281 activos o con pregunta, 2 sustituidos), [ADR-0001](../40-decisiones/adr-0001-metodo-del-agua.md) (aprobado) y su diseño [`agua-nucleo.md`](agua-nucleo.md) (borrador, se cita y no se reescribe), la revisión cruzada `revision-cruzada-2026-11-30b.md` (CONCERNS, sin bloqueos) y la investigación del paquete (R-01 a R-07, solo contexto). Sin especificación (fuera del MVP): ganadería, reforestación, estado ecológico, nutrición, cocina, salud, ánimo, herramientas, progresión, fauna, energía, ayuda y `partida/guardado`. La arquitectura no les cierra el paso (punto 5 de los principios), pero no extrae requisitos de ellos.
+
+Documentos temáticos de esta ejecución:
+
+| Documento | Qué recoge |
+|---|---|
+| [`capas.md`](capas.md) | Ensamblados, capas lógicas y dueño de cada estado (fase 3) |
+| [`determinismo.md`](determinismo.md) | Bucle de pasos, fases, comandos, azar, números exactos, hash e hilos (fases 4 y parte de 5) |
+| [`datos.md`](datos.md) | `data/`, registro de contenido, validación, unidades (N-A1), dueño único (N-A3) y ajustes del jugador |
+| [`rejilla-del-terreno.md`](rejilla-del-terreno.md) | Rejilla de 2 m, capas por celda, memoria, altura, trozos, entidades y generación |
+| [`rendimiento.md`](rendimiento.md) | Escalas, presupuestos medidos y por medir, y spikes |
+| [`mods.md`](mods.md) | `TheGrass.ModApi`, carga, aislamiento, versionado y puntos de extensión |
+
+## Principios
+1. **La simulación es la verdad y es pura.** `src/Simulation` es C# sin Godot; dueña única de todo el estado de juego. La presentación lee y envía comandos; nunca escribe estado (CLAUDE.md; TR-render-002). La única excepción admitida es el solver de agua en GPU, que vive fuera de `Simulation` detrás de `IWaterSolver` y sin reglas de juego (ADR-0001 D13).
+2. **El mundo avanza por pasos atómicos y ordenados.** Un paso de mundo fijo, seis fases, un orden total de comandos y un orden declarado de procesos. La velocidad, las franjas, el modo adaptativo y el reparto del agua en fotogramas cambian cuántos pasos se ven por segundo, nunca qué pasa en ellos (tiempo, reglas 10–12; TR-tiempo-012).
+3. **Cantidades exactas y azar por clave.** Lo que se conserva (agua, tierra, recursos, horas) va en enteros de unidad mínima o racionales; el azar sale de claves sin estado, no de flujos que dependan del orden (TR-determinismo-002 a 004). Lo real que no puede ser exacto (clima, atributos) usa un tipo y unas funciones reproducibles.
+4. **Contenido y balance en datos, un dueño por valor.** Todo vive en `data/` con esquema, ID estable y un solo dueño; el código define comportamientos (CLAUDE.md; TR-datos-001 a 007).
+5. **Se baja el detalle, no el carácter, y no se cierra el futuro.** Si algo no cabe, se reduce su resolución o su cadencia (agua por trozos, microclima en rejilla gruesa, cálculo al leer), nunca su efecto local y visible (mapa de sistemas, riesgos). Las interfaces del MVP dejan sitio a la planta libre (R-03), a los mods de código (R-07), a los modos de transporte y a los sistemas del vertical slice.
+
+## Ensamblados y capas (resumen; detalle en `capas.md`)
+```
+             mods de código ──▶ TheGrass.ModApi  (contratos públicos con versión; sin Godot)
+                                      ▲
+                                      │
+tools/SimCli ──▶ TheGrass.Simulation ─┘ (C# puro: Base · Núcleo · Funcionalidad; gemela del agua)
+tests/*      ──▶        ▲   ▲
+                        │   └──── TheGrass.WaterGpu (adaptador IWaterSolver; Godot RenderingDevice) [ADR-0001]
+                        │                   ▲
+       [PROPUESTA] TheGrass.Presentation ───┤ (lógica de presentación sin Godot: herramientas, cámara, luz, panel)
+                        ▲                   │
+                        └──── TheGrass.Game (Godot 4.7.2 mono: escenas, render, entrada, audio)
+```
+- **Base** (Simulation): tiempo y bucle de pasos, cola de comandos, azar por clave, números exactos, registro de contenido y validación de `data/`, guardado y hash, estado de la partida.
+- **Núcleo** (Simulation): rejilla del terreno, generación, agua (contrato, planificador, gemela), clima, suelo, vegetación, recursos, almacenamiento, caminos, colonos (atributos, necesidades, trabajo, ciclo de vida, transporte), zonas, obras, edificios, recolección, minería, logística.
+- **Funcionalidad** (Simulation): terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin.
+- **Presentación** (Game y, si se aprueba, Presentation): cámara y controles, herramientas de trazado, capas de información y panel del colono, avisos (parte de presentación), ciclo de luz, opciones y mods.
+
+`TheGrass.Presentation` y `tools/SimCli` no existen todavía; el primero es una carpeta nueva que decide el usuario (TR-trazado-008), el segundo lo pide CLAUDE.md.
+
+## Flujo de datos (resumen; detalle en `determinismo.md`)
+1. **Paso k** (tiempo, regla 12): fase 1 comandos en orden total → fase 2 procesos por paso en orden declarado (incluye el agua: entradas, `BeginStep`/`Advance`, publicación) → fase 3 pasos diarios internos si el paso cierra el día (hidrología → suelo → vegetación → cultivos; trabajo → atributos → ciclo de vida → necesidades; caminos tras hidrología) → fase 4 suscriptores externos (mods), solo lectura → fase 5 reloj y clima → fase 6 avisos críticos. Todo comando emitido en k se aplica en la fase 1 de k + 1.
+2. **Comandos:** jugador (Game, sellado con el próximo paso), sistemas (Simulation) y mods (ModApi) → cola única con (origen, secuencia) → validación al aplicar → aplicación por el sistema dueño o rechazo sin cambiar el estado. Solo las órdenes del jugador entran en el registro.
+3. **Simulación → vista:** publicación inmutable por paso con número de paso y versión por trozo; listas de trozos sucios; el agua se dibuja desde las texturas del solver; la vista interpola entre pasos. Game lee en el hilo principal.
+4. **Guardado:** en frontera de paso; cabecera (versiones, mods, hash de `data/`, semilla, calendario), estado por sistema, agua (lámina, caudales por cara, R resúmenes), cola de comandos, parte de presentación aparte.
+5. **Arranque:** ajustes del jugador → mods (VS: ensamblado antes que `.pck`) → `data/` base y mods en orden → validación (esquema y cruzada) → registro de IDs a enteros → hash de datos → solver de GPU → menú. Partida nueva: semilla → generación en segundo plano → asentamiento → fundadores → En pausa.
+6. **Hilos:** la simulación nunca toca nodos de Godot; Game solo lee publicaciones inmutables. Dónde corre el paso (hilo principal con presupuesto o hilo propio) es la decisión pendiente 3.
+
+## Fronteras (resumen; detalle en `mods.md` y `capas.md`)
+- **Públicas con versión** (`TheGrass.ModApi`): lectura del estado publicado, envío de comandos, suscripción a anuncios por identificador estable, azar derivado de la semilla, gancho de guardado del estado del mod, registro de opciones y acciones. Versionado semántico (F1 de opciones y mods).
+- **Internas** (pueden cambiar sin versión): `IWaterSolver` (ADR-0001), el lector de la simulación para Game (`ISimulationView`), la cola de comandos, la consulta de vista previa y la geometría del fantasma (trazado), `ITerrainView` (Game, para Terrain3D o un sistema propio).
+
+## Spikes propuestos (fase 2)
+Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-03 después, sin bloquearlos. Los spikes los redacta Opus (memoria: Opus en spikes).
+
+| Spike | Pregunta | TR que lo motivan | Qué se mide | Acaba en |
+|---|---|---|---|---|
+| SP-1 Generación (R-01, resto) | ¿La técnica del esqueleto da el valle de la especificación y la generación de 4 km (con asentamiento y vista) cabe en 60 s? | TR-mapa-002, 003, 004, 008, 009 | Segundos por fase en la máquina de referencia; determinismo con otro orden de generación; casos de CA-05 | ADR-0009 |
+| SP-2 Bucle y coste por paso | ¿Qué `paso_mundo_s` (12, 15, 30, 60 s) y qué modelo de hilos sostienen 50x con la colonia objetivo, y cuánto pesa el paso diario (suelo, vegetación con cientos de miles de plantas, foto del clima)? | TR-tiempo-001, 004, 010; TR-nec-001; TR-veg-003; TR-clima-004; TR-colonos-001 | ms por paso y por día con N colonos sintéticos; pico del cierre del día; fotogramas perdidos; latencia a 0,1x | ADR-0002 |
+| SP-3 Almacenamiento de entidades (ECS) | ¿Arch, Friflo o tablas propias (SoA) para colonos, plantas, edificios y puestos, con iteración en orden estable y serialización? | TR-veg-001, TR-trab-004, TR-atrib-003, TR-ciclo-003, TR-determinismo-005 | Coste de los sistemas de SP-2 con cada opción, orden de iteración, guardado y carga, ergonomía con TDD | ADR-0006 (va con SP-2, mismo banco) |
+| SP-4 Números deterministas (mini) | ¿Qué tipo y qué funciones trascendentes dan el mismo resultado bit a bit entre equipos y en qué coste? | TR-determinismo-003, TR-atrib-001, TR-ocio-006, TR-clima-*, TR-cam-010 | Comparar `double` con funciones propias, tablas y coma fija en dos CPU (x64 con y sin FMA) | ADR-0004 |
+| SP-5 Formato de datos (mini, pedido por el paquete) | ¿TOML o JSON con esquema? | TR-datos-002, 006 | Un archivo real (recursos o edificios) en los dos, validación con error de archivo y clave, migración de versión, parche por mod | ADR-0007 |
+| SP-6 Rutas a escala | ¿Qué algoritmo, vecindad y caché, con conectividad incremental por sectores, sostienen la colonia objetivo en una rejilla de 4 M celdas (16 M a 8 km)? | TR-cam-001 a 003, 007; TR-ctrans-001 a 003; TR-ocio-002 | ms por paso con la cola de rutas; coste de partir la tierra firme; memoria | ADR-0014 |
+| SP-7 Humedad y acuífero | ¿En la GPU junto al agua (dirección del usuario) o en CPU dispersa, y cómo lo leen suelo y vegetación en la fase 3? | TR-agua-017, TR-agua-009, TR-suelo-007 | ms por día de juego, lectura de vuelta, equivalencia con la gemela | ADR-0013 |
+| SP-8 Render (R-06 y R-02, resto) | ¿Terrain3D con actualización visual, colisión y LOD a 8 km; vegetación con MultiMesh y rangos de visibilidad; sombras con sol móvil? | TR-render-001, 003; TR-terra-001; TR-veg-007; TR-luz-003; TR-cam-004 | Captura, ms de GPU, coste de colisión (hoy 22 ms por `Collision.Update`), plantas a distancia | ADR-0017, 0018, 0019 |
+| SP-9 Guardado (mini) | ¿Cuánto ocupa y tarda una partida de 4 y 8 km y qué parte del terreno conviene guardar como diferencias? | TR-guardado-002, 004; TR-mapa-005 | MB y s con estado sintético; diferencias por trozo frente a instantánea | ADR-0012 |
+| SP-10 Mods (R-07) | ¿Carga un ensamblado y su `.pck` desde el juego exportado con 4.7.2; qué pasa con un mod que falla o tarda? | TR-mods-003 a 005 | Flujo del modder con un mod de datos, uno de recursos y uno de código | ADR-0021 (vertical slice; no bloquea el MVP) |
+
+## ADRs existentes y cobertura (fase 6)
+- **ADR-0001 Método del agua (aprobado).** Cita 16 TR: cubre 11 (TR-agua-001, 002, 003, 004, 007, 009, 010, 011, 012, 013, 014), 4 en parte (TR-agua-005 publicación, TR-agua-008 guardado, TR-determinismo-001, TR-mapa-001) y cita sin decidir TR-terra-005. Sigue válido con estas capas: añade el ensamblado `TheGrass.WaterGpu`, ya incluido. Dos roces, ninguno lo invalida: (1) su diagrama llama «fase 4 agua, fase 5 instantánea» a lo que en `partida/tiempo` (regla 12) son subfases de la fase 2 (conflicto C1); (2) usa el `RenderingDevice` principal, lo que condiciona el modelo de hilos (conflicto C5).
+- **Cobertura:** de 281 TR activos o con pregunta, 15 tienen ADR (11 completos y 4 parciales). **266 huecos**, que reparte la lista siguiente. Esta cifra la recalcula `/architecture-review`.
+
+## ADRs necesarios (fase 7)
+Numeración propuesta (la fija `/architecture-decision`). Modelo según la política del usuario: **Fable 5.2** para los de mucho alcance (ECS, bucle de pasos y determinismo, agua/acuífero en GPU, guardado, ModApi y mods); **Opus** para los de alcance medio; **Sonnet** para convenciones y formatos menores.
+
+### Antes de programar nada (Base y Núcleo; el bloque fundacional primero)
+| # | ADR | TR que cubre | Spike previo | Modelo |
+|---|---|---|---|---|
+| 1 | ADR-0002 Bucle de pasos, fases y orden de procesos (`paso_mundo_s`, contador, fases, orden parcial declarado, suscriptores, paso diario pesado, hilos, latencia, adaptativo) | TR-tiempo-001, 004, 005, 006, 008, 010, 011, 012, 013, 015, 016; TR-suelo-002, 003; TR-veg-003, 005; TR-zonas-007; TR-trab-003; TR-ciclo-005; TR-ocio-004; TR-ltrans-006; TR-obras-005; TR-edif-004 (orden); TR-clima-004; TR-agua-021; TR-camara-005; TR-nec-001 | SP-2 | Fable |
+| 2 | ADR-0003 Comandos: cola única, orden total, origen y secuencia, validación al aplicar, registro y huella de confirmación | TR-tiempo-003; TR-trazado-002, 005, 006, 011; TR-terra-004; TR-suelo-006; TR-veg-008; TR-min-001; TR-ciclo-007; TR-cult-002; TR-proc-002; TR-recur-001; TR-nec-005; TR-ltrans-003; TR-panel-004; TR-ctrans-004; TR-ohid-002 | — | Fable |
+| 3 | ADR-0004 Cantidades exactas y números deterministas (unidades mínimas, racionales, acumulador de k, tipo real y funciones) | TR-tiempo-002, 009; TR-determinismo-003, 004; TR-terra-003; TR-alm-002; TR-nec-002; TR-obras-001; TR-edif-001; TR-trab-002; TR-suelo-005; TR-proc-003, 004; TR-recur-002; TR-atrib-001; TR-clima-002; TR-ocio-006; TR-cult-004; TR-cam-010; TR-ciclo-002; TR-mapa-009 | SP-4 | Fable |
+| 4 | ADR-0005 Azar determinista por clave | TR-determinismo-001, 002; TR-atrib-002; TR-ciclo-001; TR-veg-004; TR-clima-001; TR-partida-003; TR-mods-006 (azar) | — | Fable |
+| 5 | ADR-0006 Almacenamiento de entidades (ECS u otro) | TR-veg-001; TR-trab-004; TR-atrib-003; TR-ciclo-003; TR-colonos-001; TR-alm-001; TR-cult-001; TR-proc-001; TR-rec-001; TR-determinismo-005 | SP-3 (con SP-2) | Fable |
+| 6 | ADR-0007 Formato de datos, registro de contenido, validación y convenciones (unidades `_mundo`, dueño único) | TR-datos-001 a 007; TR-recur-004; TR-alm-004; TR-edif-002; TR-rec-005; TR-min-005; TR-zonas-008; TR-cult-003; TR-proc-005; TR-suelo-004; TR-mapa-006; TR-camara-003; TR-luz-007; TR-nec-004; TR-atrib-004 | SP-5 | Sonnet (formato) |
+| 7 | ADR-0008 Rejilla del terreno: altura, capas por celda, trozos y entidades sobre la rejilla | TR-mapa-001, 011; TR-terra-002, 005, 006, 008, 009, 010; TR-min-006; TR-veg-002; TR-suelo-001; TR-zonas-001, 004 | — (cifras de ADR-0001 y del spike del terreno) | Opus |
+| 8 | ADR-0009 Generación determinista del mapa | TR-mapa-002, 003, 004, 007, 008, 009, 010 | SP-1 | Opus |
+| 9 | ADR-0010 Publicación del estado y contrato con la vista | TR-agua-005, 006; TR-render-002; TR-capas-001, 005; TR-panel-001, 005; TR-camara-004; TR-ctrans-005; TR-tiempo-016; TR-partida-001, 004 | — | Opus |
+| 10 | ADR-0011 Ensamblados y lógica de presentación sin Godot (dónde vive y cómo se prueba) | TR-trazado-008; TR-luz-006; TR-camara-001, 002, 007; TR-opciones-001 | — | Sonnet |
+| 11 | ADR-0012 Guardado y carga (contrato de estado exportable desde el principio; formato del archivo puede esperar al vertical slice) | TR-guardado-001 a 005; TR-mapa-005; TR-terra-009; TR-agua-008; TR-tiempo-014; TR-veg-006; TR-alm-006; TR-zonas-003, 006; TR-edif-007; TR-ciclo-006; TR-cult-005; TR-ocio-005; TR-ltrans-004; TR-nec-006; TR-trab-007; TR-obras-006; TR-cam-011; TR-clima-005; TR-avisos-004; TR-riego-002; TR-rec-001 (guardado) | SP-9 | Fable |
+
+### Antes de construir el sistema correspondiente
+| # | ADR | TR que cubre | Spike previo | Modelo |
+|---|---|---|---|---|
+| 12 | ADR-0013 Humedad del suelo y acuífero (GPU o CPU) | TR-agua-017; TR-agua-009 (resto); TR-suelo-007 | SP-7 | Fable |
+| 13 | ADR-0014 Rutas, conectividad y desplazamiento de colonos | TR-cam-001, 002, 003, 005, 007; TR-ctrans-001, 002, 003; TR-ocio-002, 003; TR-nec-003; TR-terra-006 (rutas) | SP-6 | Opus |
+| 14 | ADR-0015 Índices espaciales, reservas y asignación a escala | TR-alm-003; TR-ltrans-001, 002; TR-rec-002, 003, 004, 007; TR-min-002, 003, 004; TR-proc-006; TR-cam-006; TR-trab-001, 005, 006; TR-obras-002; TR-ciclo-004, 008; TR-zonas-002, 005; TR-edif-004 (coste); TR-riego-001 | con SP-2 y SP-6 | Opus |
+| 15 | ADR-0016 Geometría compartida entre simulación y herramientas (fantasma, uniones, caras, consulta de vista previa) | TR-trazado-001, 003, 004, 009, 010, 012; TR-cam-008 | prototipo `geometria-uniones` existente | Opus |
+| 16 | ADR-0017 Render del terreno y de sus ediciones (Terrain3D detrás de `ITerrainView` o propio; caminos) | TR-render-001, 003; TR-terra-001, 011; TR-cam-004; TR-min-007; TR-trazado-007; TR-camara-006 | SP-8 | Opus |
+| 17 | ADR-0018 Render de instancias (vegetación, frutos, montones, edificios, contornos, iconos) | TR-veg-007; TR-rec-006; TR-alm-005; TR-recur-007; TR-edif-006; TR-zonas-009; TR-avisos-008; TR-capas-002 | SP-8 | Opus |
+| 18 | ADR-0019 Luz, sombras y entorno | TR-luz-001 a 005; TR-clima-006 | SP-8 | Sonnet |
+| 19 | ADR-0020 Canales de cara y obras hidráulicas en el solver | TR-agua-015, 016, 018, 019, 020; TR-ohid-001; TR-riego-003 | prototipo S-7 (esquina en diagonal) | Opus |
+| 20 | ADR-0021 `TheGrass.ModApi`, carga y aislamiento de mods | TR-mods-001 a 008; TR-obras-003; TR-edif-008; TR-avisos-005; TR-capas-004; TR-panel-003; TR-ocio-007; TR-mapa-006; TR-opciones-002 | SP-10 | Fable |
+| 21 | ADR-0022 Avisos: dónde viven, identidad y registro | TR-avisos-001, 002, 003, 006 | — | Sonnet |
+| 22 | ADR-0023 Microclima: resolución, radios grandes y foto diaria | TR-clima-003, 007 (con ADR-0002 para TR-clima-004) | — | Sonnet |
+
+### Se pueden decidir al implementar (Sonnet, o en la historia)
+Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su publicación (TR-partida-001 a 004), archivo de ajustes y rutas (TR-opciones-001, 002), cuenta de F4 para tests (TR-recur-006), validación de daltonismo en CI (TR-capas-003), virtualización de la lista (TR-panel-002), planta libre (TR-edif-005, aplazada con D8), modos de transporte posteriores (TR-ltrans-005), datos del panel (TR-panel-003, 005).
+
+## Conflictos detectados
+- **C1. Nombres de fases (ADR-0001 frente a `partida/tiempo`).** ADR-0001 y `agua-nucleo.md` §8 llaman «fase 4» al agua y «fase 5» a la instantánea; en la regla 12 de tiempo la fase 4 son los suscriptores externos y la 5 el reloj y el clima, y el agua es un proceso por paso de la fase 2. Recomendada: ADR-0002 define las subfases de la fase 2 (entradas, agua, publicación) y ADR-0001 recibe una nota por `/propagate-design-change` sin cambiar su decisión.
+- **C2. Viajes cortos (TR-ltrans-003).** Logística propone cargar y descargar indivisibles dentro de su fase 2; tiempo dice que todo comando del paso k se aplica en k + 1 y recursos aplica los traspasos en la fase 1. Recomendada: los traspasos siguen siendo comandos de la fase 1 y el paso más corto lo resuelve SP-2/ADR-0002; si no basta, una excepción declarada para operaciones de un único dueño.
+- **C3. Foto del día (TR-agua-021).** El paso diario de hidrología, en la fase 3 del paso que cierra el día, no puede usar una lámina que llega R pasos después. Recomendada (`agua-nucleo`, pregunta 3): los estados diarios del día d se evalúan en el paso R del día d + 1, como paso diario diferido declarado; requiere aceptarlo en `partida/tiempo` (propagación).
+- **C4. Escala de colonos (TR-ctrans-003).** colonos/transporte habla de miles; la descripción (D2), de unos cientos. Recomendada: dimensionar para 500 vivos en el MVP con margen ×2 y medir en SP-2; confirmar con el usuario.
+- **C5. Hilo de la simulación frente al `RenderingDevice` principal.** El solver de GPU usa el dispositivo principal (ADR-0001 D2) y Godot desaconseja tocar la GPU desde otros hilos (documentación 4.7, «Thread-safe APIs», verificado con Context7). Si la simulación corre en un hilo propio (decisión 3), las llamadas a `IWaterSolver` deben ir al hilo principal por una cola. Lo resuelve ADR-0002.
+- **C6. Determinismo entre máquinas.** ADR-0001 D11 da el mismo hash solo en la misma máquina; como todo lee el agua, una semilla con el mismo registro de órdenes reproduce la partida en la misma máquina y no bit a bit en otra. El valle generado sí es igual en todas (el agua asentada no entra en su hash, TR-mapa-010). TR-determinismo-006 lo recoge; la descripción («mundo determinista por semilla») queda cumplida para el mundo inicial.
+
+## Riesgos
+- **N-A1 (revisión cruzada 30b): unidades a medias.** Capacidades y recuentos en cuenta de mundo junto a flujos en natural en la misma tabla: un k de más o de menos. Requisito TR-datos-004; mitigación en `datos.md` (sufijo `_mundo` y validación).
+- **N-A3: parámetros con dos copias** (`jornada_max_h` en necesidades y trabajo). Requisito TR-datos-005; prueba automática de claves duplicadas.
+- Coste del paso diario a 50x (vegetación, suelo, foto del clima) y con un paso de 12 s, si es el elegido (SP-2).
+- 16 M de celdas a 8 km: memoria de cada capa por celda (TR-mapa-011); el MVP es de 4 km.
+- Por encima de ~8 km hace falta un Godot compilado con `precision=double` y ensamblados C# con `--precision=double` (documentación 4.7, verificado): coste de mantener plantillas propias.
+- Colisión de Terrain3D: 22 ms por `Collision.Update` (spike del terreno); visual sin verificar con captura.
+- Mods de código: cargar ensamblados en Godot C# con `AssemblyLoadContext` (descarga, aislamiento) **sin verificar**; la documentación 4.7 solo muestra `Assembly.LoadFile` antes de `LoadResourcePack`.
+- GPU mínima solo estimada (ADR-0001); AMD/Intel sin probar.
+
+## APIs de Godot que asume esta arquitectura
+| API | Dónde | Estado |
+|---|---|---|
+| `RenderingServer.GetRenderingDevice()`, listas de cómputo, `BufferGetDataAsync` | WaterGpu | Verificada con Context7 (4.7); comportamiento medido en los spikes del agua |
+| `ProjectSettings.LoadResourcePack` tras cargar el ensamblado del mod | Game (mods) | Verificada con Context7 (4.7, «Exporting packs») |
+| `AssemblyLoadContext` coleccionable para mods de código | Game/Simulation | Sin verificar (SP-10) |
+| `GeometryInstance3D` rangos de visibilidad y `visibility_parent` (HLOD) | Game (vegetación, edificios) | Verificada con Context7 (4.7) |
+| `MultiMeshInstance3D` por trozos | Game | Sin verificar (SP-8) |
+| Árbol de escena no seguro entre hilos; servidores sí; `CallDeferred` | Game | Verificada con Context7 (4.7) |
+| `InputMap` modificable en ejecución, sin persistencia | Game | Comprobada por la especificación de cámara (4.7) |
+| `DirectionalLight3D`, cascadas de sombra, `Environment` | Game | Sin verificar (SP-8) |
+| Terrain3D (complemento) | Game | Medido en el spike del terreno (4.7.2); visual sin verificar |
+| Coordenadas de doble precisión | Motor | Verificada con Context7 (requiere compilar el motor) |
+
+## Decisiones pendientes del usuario
+Aplicadas aquí con la recomendada solo para poder escribir; ninguna es vinculante hasta su ADR. Las cinco primeras son las más importantes.
+
+1. **Almacenamiento de entidades (ECS).** Opciones: Arch (rápido, arquetipos, mucha comunidad), Friflo (rápido, consultas y serialización integradas), tablas propias SoA (control total del orden y del guardado, más código). Recomendada: **decidir tras SP-3 con el banco de SP-2**; hipótesis de partida, rejillas siempre en arrays propios y el ECS solo para entidades. No se elige aquí.
+2. **Paso de mundo y velocidades lentas (TR-tiempo-010).** (a) `paso_mundo_s` = 12 s (cumple la latencia a 0,1x; ×5 pasos por día); (b) paso de 60 s y exceptuar las velocidades lentas de la latencia, porque la pausa se ve al instante congelando la interpolación; (c) subir `paso_real_max_s` a ≥ 4,167. Recomendada: **(b), confirmada con SP-2**.
+3. **Dónde corre el paso (TR-tiempo-004, conflicto C5).** (a) hilo principal con presupuesto por fotograma; (b) hilo propio con publicación doble y el agua despachada al hilo principal; (c) repartir el paso diario en varios pasos con estado doble. Recomendada: **(b) si SP-2 muestra que el cierre del día no cabe en un fotograma a 50x; si cabe, (a)**.
+4. **Formato de `data/` y convención de unidades (TR-datos-002, 004).** Formato: TOML (legible, comentarios; dependencia externa) o JSON con esquema (System.Text.Json admite comentarios; JSON Schema maduro). Unidades: N-A1 (a) sufijo `_mundo` para capacidades y recuentos de mundo, o (b) todo natural y k al crear. Recomendadas: **SP-5 para el formato** (inclinación: JSON con comentarios y esquema, sin dependencia nueva) y **N-A1 (a)**.
+5. **Lógica de presentación sin Godot (TR-trazado-008).** (a) ensamblado nuevo `src/Presentation` (`TheGrass.Presentation`) con `tests/Presentation.Tests`; (b) carpetas dentro de `src/Game` sin Godot, probadas desde un proyecto de tests que referencia solo esas fuentes; (c) dentro de `Simulation` (descartable: mezcla presentación y simulación). Recomendada: **(a)**; es una carpeta nueva y la decide el usuario (CLAUDE.md).
+
+Otras:
+6. **Orden entre orígenes de comandos.** Recomendada: jugador → sistemas → mods, cada uno por secuencia (lo que confirmó el jugador se valida contra lo que vio antes de que reaccionen los sistemas).
+7. **Cantidades exactas (ADR-0004).** Recomendada: enteros de 64 bits en unidad mínima por magnitud (mm³ o cm³, g, ms de trabajo; agua ya en 0,1 L) y racional solo para el acumulador de k (1461/240) y las fracciones de los procesos.
+8. **Humedad y acuífero (TR-agua-017).** Dirección del usuario: GPU junto al agua. Recomendada: medir con SP-7 antes de cerrar, por la lectura que necesitan suelo y vegetación cada día.
+9. **Modelo de guardado del terreno (TR-mapa-005).** (a) instantánea completa; (b) semilla + ediciones; (c) semilla + diferencias por trozo frente al terreno generado. Recomendada: **(c)**, medida en SP-9.
+10. **Escala objetivo de colonos (C4).** Recomendada: 500 vivos en el MVP, medir con ×2.
+11. **Conflictos C1 a C3.** Recomendadas las de la sección «Conflictos»; C2 y C3 piden `/propagate-design-change` en especificaciones aprobadas.
+12. **Equipo de referencia y fps (TR-render-003).** Recomendada: el portátil de ADR-0001 a 60 fps y una GPU de gama media de hace unos 4 años como mínima.
+13. **Mods en el MVP.** Opciones y mods los deja en el vertical slice. Recomendada: en el MVP solo el registro de contenido por ID que admite parches (TR-datos-006) y la frontera de `ModApi` sin cargador; ADR-0021 tras SP-10.
+
+## Revisión (fase 9)
+Pendiente de los veredictos de `technical-director` y `lead-programmer` (se anotan al terminar).
+
+## Preguntas abiertas
+1. [PREGUNTA] Las 13 decisiones pendientes de arriba.
+2. [PREGUNTA] Conflictos C1 a C6.
+3. [PREGUNTA] Las `[PREGUNTA]` del registro TR (preguntas 1 a 14 de `requisitos-tecnicos.md`).
+4. [PREGUNTA] `tools/SimCli` no existe todavía y CLAUDE.md lo cita; entra con la primera historia de simulación o con `/setup-engine`.
