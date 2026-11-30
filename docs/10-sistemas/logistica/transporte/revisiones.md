@@ -51,3 +51,6 @@ Resumen: Especificación completa y coherente con las aprobadas de las que depen
 - Propagar a aprobadas si el usuario lo pide: confirmar en `logistica/almacenamiento` (frontera, ajustes 1–8 de la regla 1), `construccion/obras` (regla 5, caso 11) y `mundo/terraformacion` (pregunta 9: la tierra de un corte a los rellenos es trabajo de sus constructores) los contratos que esta especificación confirma; `colonos/trabajo` (`pedido_gen`, T23, reglas 29 y 35) y `produccion/recursos-y-materiales` (estados En tránsito → Suelta).
 
 Cobertura de criterios: reglas 1–14 con al menos un criterio; F1–F5 en automático; modos posteriores (regla 15) sin criterios por ser esbozo.
+
+## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
+Sesión admin sin ventana, decisión del usuario del 2026-11-30 (crédito de tiempo, C2). «Pendiente de arquitectura», granularidad frente a viajes cortos: resuelta con el crédito de tiempo (los comandos del paso k se aplican en k + 1 y el colono conserva el movimiento sobrante); eliminada la excepción para operaciones de un único dueño. Prueba nueva CA-70; CA-52 ya no depende de la granularidad. Sin cambio de `estado`.
