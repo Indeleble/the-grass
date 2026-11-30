@@ -8,6 +8,19 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Opciones y mods
 
+## Revisión — 2026-11-30 — Verdict: APPROVED
+Modo lean, sin especialistas, sesión distinta de la que escribió. Decisiones: las 11 recomendadas aceptadas por el usuario el 2026-11-30 y cerradas en el texto; «Preguntas abiertas» vacía. Coherencia comprobada con capas de información (propuesta 3), tiempo, ciclo de luz, cámara y controles, avisos, clima y CLAUDE.md «Datos y mods» (ModApi con versión, mods envían comandos, guardado registra mods y versiones): sin bloqueos.
+- Bloqueantes: ninguno.
+- [CORREGIDO] Regla 21 usa un aviso informativo de «fallo de un mod» que no está entre los tipos aprobados de avisos: se añade la propuesta 6 a avisos.
+- [CORREGIDO] La tabla de interacción decía que la pantalla de creación recibía mods; `pantallas.md` (D19) dice que no los ofrece. Aclarado en regla 16 y en la tabla, con enlace en vez de duplicar; propuesta 7 al borrador de pantallas.
+- [CORREGIDO] F1 fijaba el versionado de ModApi aunque va a ADR: marcada como intención de diseño pendiente del ADR.
+- [CORREGIDO] «AA (7:1)» era incorrecto (AA es 4,5:1; 7:1 es el umbral de alto contraste): spec y CA-27.
+- [CORREGIDO] CA-17 («mismo fotograma») no era comprobable de forma robusta: «antes del fotograma siguiente».
+- [CORREGIDO] Sin criterio para las reglas 1 y 22: añadidos CA-46 y CA-47.
+- [PENDIENTE] (menor) Los valores de `contraste_*`, `factor_delta_cvd_alto` y volúmenes son provisionales hasta capturas del ux-designer y art-director; el texto exacto de los mensajes lo fija el ux-designer.
+- [PENDIENTE] (menor) CA-03, CA-37 y CA-38 dependen de `partida/guardado` (sin especificación).
+- [PENDIENTE] (menor) Frontera MVP / VS clara; la cabecera dice «Vertical slice (parte MVP)», aceptable. Propuestas 1–7 a la principal.
+
 ## 2026-11-30 — Primer borrador (sesión en paralelo `opciones-mods`, sin usuario)
 - Especificación y pruebas en borrador; sin `/design-review`.
 - 11 decisiones aplicadas como recomendadas, repetidas en «Preguntas abiertas» de la especificación.
