@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Cambio admin (2026-11-30): avisos de la revisión cruzada b
+Sesión adm-rc-avisos. **N-A3:** `jornada_max_h` tiene un solo dueño, necesidades (regla 5b y Parámetros). En trabajo se cita sin repetir el valor, el rango ni el defecto de 8 h: regla 35 y Parámetros (especificacion.md), CA-106 y CA-111 (pruebas.md). `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Sesión adm-rc-colonos. Hallazgos aplicados:
 - **C-B1** (decisión del usuario, opción b): regla 29, los genéricos de recolección y minería llevan también sus montones; logística no los reparte; carga de F1 y F2 de logística. CA-123, CA-124.

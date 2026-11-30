@@ -8,12 +8,15 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-11-30): avisos de la revisión cruzada b
+Sesión adm-rc-avisos. **N-A2:** los criterios de la jornada (D-B1) repetían CA-94 y CA-95; pasan a CA-98 y CA-99 (los de orden de gravedad y «colonos sin plaza» conservan CA-94 y CA-95). La especificación no citaba esos IDs. **N-A3:** necesidades queda como dueña de `jornada_max_h`; trabajo lo cita sin valor. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): restos de la revisión cruzada
 Sesión adm-rc-restos. **E-A8:** comprobado, la propuesta 7 de procesos ya está aplicada (regla 23: masa que no es ceniza devuelta a `atmosfera`, en kg; CA-93 cuadra F4 por masa). Sin cambios en la especificación. `estado` sin cambios.
 
 ## Cambio admin (2026-11-30): revisión cruzada
 Sesión adm-rc-colonos. Hallazgos aplicados:
-- **D-B1** (decisión del usuario, opción a): regla 5b, jornada con tope `jornada_max_h` (10 h de trabajo, defecto 8 h, provisionales) en lugar de «sin límites» (J2); regla 7 corregida (el MVP no trae la jornada fija: la acorta el jugador); reglas 9 y caso 20; parámetro y validación. `[PREGUNTA: aplicada la recomendada]` (24): tope en horas de trabajo. CA-86 corregido; CA-94 y CA-95 nuevos.
+- **D-B1** (decisión del usuario, opción a): regla 5b, jornada con tope `jornada_max_h` (10 h de trabajo, defecto 8 h, provisionales) en lugar de «sin límites» (J2); regla 7 corregida (el MVP no trae la jornada fija: la acorta el jugador); reglas 9 y caso 20; parámetro y validación. `[PREGUNTA: aplicada la recomendada]` (24): tope en horas de trabajo. CA-86 corregido; CA-98 y CA-99 nuevos (numerados CA-94 y CA-95 hasta el cambio admin de 2026-11-30 sobre los avisos de la revisión cruzada b).
 - **E-B2** (decisión del usuario, opción a): sección «Unidades de `data/` y k»; `lena_inicial_campamento_m3` natural (la convierte inicio-y-fin con k una vez); regla 12, `lena_arranque_min_m3` = 7 natural. CA-96.
 - Dependencias: estados obsoletos (trabajo, ciclo de vida, edificios, ocio, inicio-y-fin, capas) puestos a «Aprobada».
 - Desempate agua > comida > descanso > calor: confirmado como decisión del usuario (regla 3, pregunta 23). CA-97.
