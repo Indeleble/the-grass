@@ -59,6 +59,7 @@ Fase: **MVP** = parte imprescindible; **VS** = Vertical slice; **Dif** = aplazad
 | CA-43 | GIVEN la simulación WHEN se revisa el código THEN no usa `DateTime` ni `Random` global y ninguna opción entra en `src/Simulation` | Regla 3; arquitectura | automático (test de arquitectura) | MVP |
 | CA-44 | GIVEN la reasignación de teclas WHEN se implemente THEN se cubren: un conflicto se muestra y no se aplica, un cambio a mitad de un trazo no cancela el trazo, y la acción se resuelve por nombre desde la entrada siguiente | Regla 24; herramientas de trazado CA-31 | diferido | Dif |
 | CA-45 | GIVEN las opciones gráficas WHEN se implementen THEN con cualquier calidad los estados críticos, el agua y los colonos se distinguen de noche y con la luz fija | Regla 25 | diferido | Dif |
+| CA-48 | GIVEN el panel del colono con su ficha abierta, la lista de colonos y las pantallas de creación y de final WHEN se elige «Alto contraste» THEN su texto, fondos, símbolos de estado, filas resaltadas y contornos de foco usan la paleta de alto contraste (umbrales de la regla 10), sin cambiar ninguna lectura, y con «Reducir movimiento» el plegado de secciones, la apertura del panel y de la lista no tienen transición animada, con el resalte de fila y de enlace como contorno estático (propuesta 8 del panel del colono; cambio admin 2026-11-30) | Reglas 10 y 12 | captura |
 
 ## Notas
 - Los criterios CA-15, CA-16, CA-19, CA-20, CA-23 y CA-27 se verifican con captura (godot-mcp-runtime) y revisión del usuario; los umbrales los fija el ux-designer con simulación de daltonismo.

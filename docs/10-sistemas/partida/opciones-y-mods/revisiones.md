@@ -8,6 +8,12 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Opciones y mods
 
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+Fuente: propuesta 8 de `panel-del-colono.md` (y `pantallas.md`, que ya cita la paleta). Modo admin; `estado` sin cambios.
+- Regla 10: alto contraste también para el panel del colono, la lista de colonos y las pantallas de creación y de final.
+- Regla 12: reducir movimiento también para las transiciones del panel del colono, el plegado de sus secciones y la lista; resalte de fila y enlace como contorno estático.
+- Pruebas: CA-48.
+
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas (decisiones recomendadas aceptadas; aprobación tras la revisión lean APPROVED).
 
