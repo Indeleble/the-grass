@@ -33,7 +33,7 @@ Dos pantallas de **consulta** sobre los colonos: el **panel del colono** (la fic
 - Criterios del usuario (2026-11-25 a 2026-11-30): solo el estado actual, sin predicciones ni previsiones; nada se impone al jugador; asignación automática como norma y manual como opción (modelo de zonas B); sin microgestión obligatoria.
 - Decisión del usuario (2026-11-26, confirmada el 2026-11-30): el panel y la lista son de `interfaz/capas-de-informacion`, sin `interfaz/panel-del-colono`.
 - Requisitos de interfaz de las especificaciones aprobadas de colonos (atributos, necesidades, trabajo, ciclo de vida, ocio y transporte): se recogen en la tabla de «Referencias cruzadas».
-- `[PREGUNTA: la descripción del juego no habla del panel; no se ha buscado más origen que los pilares y las especificaciones. Sin acción.]`
+- La descripción del juego no habla del panel. Decisión del usuario, 2026-11-30: no hay ningún requisito del panel fuera de las especificaciones de colonos; el origen son los pilares y esas especificaciones.
 
 ## Visión general
 
@@ -47,17 +47,17 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
 
 ### Reglas
 
-1. **Qué son.** Pantallas de **datos de colonos**, de solo lectura con tres acciones opcionales (regla 14). No son capas del mapa (no pintan celdas) y **no son una capa**: no se rigen por las reglas 3 a 6 de `especificacion.md` (catálogo, vistas, orden de dibujo), pero **sí por las comunes de presentación**: solo estado actual (regla 2), nunca solo color y texto mínimo (regla 19), sin marcas ni avisos propios, sin microgestión (regla 22) y datos y mods (regla 21). Lo que se muestra de un colono lo publica su sistema por consulta a la simulación; `src/Game` lee y envía comandos, nunca escribe estado. Qué colono se muestra, qué secciones están plegadas, la ordenación y los filtros de la lista son **preferencia de sesión**: no se guardan en la partida `[PREGUNTA: aplicada la recomendada: igual que la capa activa de la regla 1 de especificacion.md]`.
+1. **Qué son.** Pantallas de **datos de colonos**, de solo lectura con acciones opcionales (regla 14). No son capas del mapa (no pintan celdas) y **no son una capa**: no se rigen por las reglas 3 a 6 de `especificacion.md` (catálogo, vistas, orden de dibujo), pero **sí por las comunes de presentación** (reglas 11 y 21 de `especificacion.md`), que aquí se concretan en las reglas de este documento: solo estado actual (regla 2), nunca solo color y texto mínimo (regla 19), sin marcas ni avisos propios, sin microgestión (regla 22) y datos y mods (regla 21). Lo que se muestra de un colono lo publica su sistema por consulta a la simulación; `src/Game` lee y envía comandos, nunca escribe estado. Qué colono se muestra, qué secciones están plegadas, la ordenación y los filtros de la lista son **preferencia de sesión**: no se guardan en la partida (decisión del usuario, 2026-11-30: igual que la capa activa de la regla 1 de `especificacion.md`)..
 
 2. **Solo el estado actual (regla de oro).** Se muestra lo que ya es, o lo que ya pasó, en el último paso publicado. **No se muestra**, aunque el dato exista: tiempo hasta una carencia o hasta llegar, «se agotará», fecha de parto o de vejez, años que le quedan, esperanza de vida, destino de ocio elegido o cuánto durará, hora de llegada de un colono, rendimiento esperado, «mejor candidato» o «recomendado» para un puesto, puntuación de idoneidad de puestos que no ocupa, ni ninguna tendencia (flechas, «mejora», «empeora»). Un valor que depende de la edad se muestra con la edad **de ahora**, nunca con una proyección. Los **enlaces** y los textos de causa son estado («sed ×0,6» es lo que pesa hoy). El ánimo y la afinidad quedan aplazados por D9 de atributos y no aparecen (Partes aplazadas).
 
 3. **Cómo se abren.**
    - **Panel:** al **seleccionar** un colono con un clic (`interfaz/camara-y-controles`, regla 12) la ficha se abre con él; «volver», o un clic fuera, suelta la selección y la cierra (regla 13 de cámara). También se abre **sin selección del mundo** al elegir una fila de la lista, un enlace de familia o el enlace de otra ficha; es el único modo de abrir la ficha de un **fallecido**, que ya no tiene cuerpo en el mundo. Un colono mostrado sin selección del mundo se cierra con el botón «Cerrar» de la ficha.
    - **Lista:** acción con nombre `lista_colonos_alternar` (la abre o la cierra), con tecla por defecto en `data/` (asignación de `interfaz/camara-y-controles`, regla 17) y con un botón «Colonos» en pantalla (nada solo con la tecla). Contexto: «partida en curso, sin diálogo modal»; funciona **en pausa y a cualquier velocidad** y **con o sin herramienta activa** (con herramienta activa la selección general está apagada, y la lista y el panel funcionan igual, pero una fila **no selecciona** en el mundo: solo muestra la ficha). Abrirlas no pausa ni cambia la velocidad.
-   - **Foco:** `lista_colonos_alternar` mueve el foco a la lista; Esc lo devuelve al mundo sin cerrarla (como el panel de avisos).
-   `[PREGUNTA: aplicada la recomendada: la ficha de un colono mostrado sin selección es independiente de la selección del mundo; con herramienta activa solo consulta.]`
+   - **Foco:** al abrir la lista con `lista_colonos_alternar` el foco pasa a ella; Esc lo devuelve al mundo sin cerrarla (como el panel de avisos). Con la lista abierta, `lista_colonos_alternar` la **cierra** (también desde el foco del mundo); no hay una acción aparte para volver a darle el foco: se hace con Tab o con un clic.
+   Decisión del usuario, 2026-11-30: la ficha de un colono mostrado sin selección es independiente de la selección del mundo; con herramienta activa solo consulta.
 
-4. **Dónde van.** El panel se acopla a un borde lateral y la lista es una ventana no modal acoplable al otro borde, o flotante; ninguna tapa los **controles de tiempo**, la **lista de avisos**, el **selector de capas** ni la **leyenda** (regla 10 de capas) ni cambia la altura de nada de lo anterior. Si no caben a la vez, la lista tiene prioridad sobre la ficha solo cuando el jugador la acaba de abrir; el panel no se cierra solo `[PREGUNTA: aplicada la recomendada: ancho y posición los fija el ux-designer con captura]`. Las dos pantallas se pueden **abrir a la vez** (la fila elegida en la lista es la ficha del panel).
+4. **Dónde van.** El panel se acopla a un borde lateral y la lista es una ventana no modal acoplable al otro borde, o flotante; ninguna tapa los **controles de tiempo**, la **lista de avisos**, el **selector de capas** ni la **leyenda** (regla 10 de capas) ni cambia la altura de nada de lo anterior. Si no caben a la vez, la lista tiene prioridad sobre la ficha solo cuando el jugador la acaba de abrir; el panel no se cierra solo (decisión del usuario, 2026-11-30: ancho y posición los fija el ux-designer con captura). Las dos pantallas se pueden **abrir a la vez** (la fila elegida en la lista es la ficha del panel).
 
 5. **Secciones del panel, en este orden.** Cada sección es plegable (estado de plegado en la preferencia de sesión) y tiene un título con texto; con el panel abierto por primera vez están desplegadas las tres primeras. Las que no tienen datos se muestran con su estado vacío (regla 20), no se esconden, salvo las de un fallecido (regla 13).
 
@@ -85,7 +85,7 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
 
 9. **Trabajo.** (`colonos/trabajo`, regla 23: nada de esto hace falta para que la colonia funcione.)
    - **Puesto actual:** origen, categoría y sitio, con enlace al sitio; o **la razón de no tener puesto** («sin puesto», «en ocio», «fijado», «fijado, sin plaza»).
-   - **Motivo** de la asignación (regla 17 de trabajo): por qué está donde está (`[PREGUNTA: aplicada la recomendada: se enseña el texto que trabajo publica, sin reinterpretarlo ni ordenar candidatos]`), para que el jugador entienda por qué la mejor carpintera trabaja en el campo.
+   - **Motivo** de la asignación (regla 17 de trabajo): por qué está donde está (decisión del usuario, 2026-11-30: se enseña el texto que trabajo publica, sin reinterpretarlo ni ordenar candidatos), para que el jugador entienda por qué la mejor carpintera trabaja en el campo.
    - **Días en el puesto**, **idoneidad** y **eficiencia** con el desglose de F2 de trabajo: cada factor con su causa en texto («sed ×0,6»), nunca solo color, y las **horas de hoy**.
    - **Jornada de su puesto:** sus horas de trabajo y su tiempo libre, en texto, con la hora en que rige.
    - **Asignación manual** (plegada dentro de la sección): estado actual de la fijación y de las exclusiones; acciones de la regla 14. Una exclusión se ve aquí y en el panel del destino (trabajo, regla 32).
@@ -104,7 +104,7 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
     - «Oficio previo» y «Oficio previo · sin practicar desde hace N días / desde ‹estación› del año A».
     Con plurales de traducción («hace 1 día», «hace 3 días»). Un colono que nunca ha trabajado y no tiene oficio previo muestra «Aún no ha trabajado». El panel **no dice que se ha practicado algo que no ha pasado en la partida**.
 
-13. **Fallecidos.** La ficha de un difunto está **congelada en el momento de la muerte**: Identidad (con fecha, edad y causa), Familia, Atributos (con el desglose congelado) y Habilidades (**sin estado de práctica**; atributos, pregunta 9), más **su árbol** (el estado: vivo, muerto, tocón, sin árbol, pendiente; «sin árbol: pendiente» es un estado, nunca un aviso) con enlace al árbol y, en él, «replantar» (regla 14). Las secciones Ahora, Necesidades y Trabajo **no se muestran** (no aplican; no hay «último puesto» ni «última actividad» en el MVP `[PREGUNTA: aplicada la recomendada: no se consultan los datos de vida de un fallecido más allá de los que ciclo de vida y atributos publican]`). El botón «Seguir» está desactivado con el texto «Fallecido: no tiene cuerpo».
+13. **Fallecidos.** La ficha de un difunto está **congelada en el momento de la muerte**: Identidad (con fecha, edad y causa), Familia, Atributos (con el desglose congelado) y Habilidades (**sin estado de práctica**; atributos, pregunta 9), más **su árbol** (el estado: vivo, muerto, tocón, sin árbol, pendiente; «sin árbol: pendiente» es un estado, nunca un aviso) con enlace al árbol y, en él, «replantar» (regla 14). Las secciones Ahora, Necesidades y Trabajo **no se muestran** (no aplican; no hay «último puesto» ni «última actividad» en el MVP (decisión del usuario, 2026-11-30: no se consultan los datos de vida de un fallecido más allá de los que ciclo de vida y atributos publican)). El botón «Seguir» está desactivado con el texto «Fallecido: no tiene cuerpo».
 
 14. **Acciones del panel y de la lista.** Todo es consulta salvo estas acciones, **todas opcionales y definidas por su sistema dueño**; el panel solo las muestra y las envía como **comandos** (un mod, o el panel, nunca modifica el estado directamente):
     - **Seguir** (G sobre el colono seleccionado, o botón «Seguir» de la ficha): es la acción de cámara (regla 8); no es un comando de simulación. Con un colono mostrado sin selección del mundo, el botón «Ir a» lleva la vista hasta él (la petición de «llevar la vista» de cámara, regla 8) sin seguirlo.
@@ -112,7 +112,7 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
     - **Replantar** (`colonos/ciclo-de-vida`, regla 22), en la ficha de un difunto, sobre su árbol muerto o su tocón: se registra como orden y se aplica con la validación de ciclo de vida; el panel muestra el estado resultante.
     - **Historial:** botones «Atrás» y «Adelante» del panel (los colonos visitados por enlaces o por la lista en esta sesión, hasta `historial_panel_max`).
     Ninguna acción es necesaria (regla 22). La jornada de la zona urbana o del edificio **no se fija aquí**: es del panel de zona (trabajo, regla 35).
-    `[PREGUNTA: aplicada la recomendada: «Fijar a…» con selector de destinos en lista, no un modo de clic sobre el mapa, para no crear una herramienta nueva.]`
+    Decisión del usuario, 2026-11-30: «Fijar a…» con selector de destinos en lista, no un modo de clic sobre el mapa, para no crear una herramienta nueva.
 
 15. **La lista de colonos.** Una tabla con una fila por colono. Por defecto muestra solo los **vivos**; el filtro de estado puede añadir los **fallecidos** (regla 16). **Columnas del MVP** (el orden y la anchura salen de `data/`):
 
@@ -126,7 +126,7 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
     | Puesto | Origen y categoría, o «sin puesto», «en ocio», «fijado», «fijado, sin plaza» | trabajo |
     | Necesidad más baja | Necesidad, nivel y estado (F1) | necesidades |
 
-    Además, el jugador **añade como máximo `columnas_extra_max` columnas** de un atributo o de una habilidad (con su valor efectivo entero y barra pequeña) para preguntar («¿quién sabe de piedra?»). Los fallecidos muestran en las columnas que no les aplican «—». La columna «Actividad» de un fallecido dice «Fallecido». El ocio general **no tiene columna propia** (ocio: «en ocio» es un valor de Puesto). `[PREGUNTA: aplicada la recomendada: la columna «Actividad» se incluye por ser el dato más preguntado; si el ux-designer ve ruido, es la primera que se quita.]`
+    Además, el jugador **añade como máximo `columnas_extra_max` columnas** de un atributo o de una habilidad (con su valor efectivo entero y barra pequeña) para preguntar («¿quién sabe de piedra?»). Los fallecidos muestran en las columnas que no les aplican «—». La columna «Actividad» de un fallecido dice «Fallecido». El ocio general **no tiene columna propia** (ocio: «en ocio» es un valor de Puesto). Decisión del usuario, 2026-11-30: la columna «Actividad» se incluye por ser el dato más preguntado; si el ux-designer ve ruido, es la primera que se quita.
 
 16. **Orden y filtros.**
     - **Orden:** por cualquier columna visible (ascendente o descendente; botón de la cabecera, también con teclado y con un control de texto «Ordenar por»). Un orden de números es numérico y uno de texto, alfabético de la lengua activa; los valores vacíos van **al final** en los dos sentidos; el desempate es siempre el **identificador del colono** (orden estable, sin azar). Un solo criterio de orden a la vez en el MVP.
@@ -136,9 +136,9 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
 
 17. **Selección desde la lista.** Una fila elegida (clic, o Intro con foco) **muestra la ficha** en el panel. Si el colono está vivo y no hay herramienta activa, además **lo selecciona en el mundo** (resaltado con contorno, regla 11 de cámara) **sin mover la cámara**; «Ir a» (doble clic o botón) lleva la vista. Con herramienta activa o con un fallecido, solo muestra la ficha. Una fila de la lista **no** es una selección por caja: se elige **una** a la vez (cámara, regla 12). Si el colono mostrado muere mientras se lo mira, la ficha pasa a ser la de un fallecido en el siguiente paso publicado; no se cierra.
 
-18. **Frescura y refresco.** Cada dato muestra lo último publicado por su sistema, con su **cadencia** declarada en `data/` por su dueño (`diaria` o `paso`), y los campos diarios dicen «Datos de hoy» cuando la sección los mezcla con otros (atributos, habilidades y puesto: cadencia diaria; necesidades, actividad y velocidad: «Ahora»). El valor del panel y de la lista sale **del mismo paso publicado** en todos los campos. El **refresco visual** está limitado a `refresco_panel_hz` (provisional 2): el texto de una actividad, de un destino o de una velocidad nunca cambia más veces por segundo, para no parpadear a 5x o 50x ni con el día de 600 s; un valor que cambia se resalta con un **contorno estático**, nunca con parpadeo, y se omite con «reducir movimiento». En pausa no hay paso nuevo: la ficha muestra el último. A 1x un día dura 600 s y un colono andando va a ~216 m/s en pantalla: la velocidad del panel es la **real de mundo** en m/s, no la de pantalla. El **modo adaptativo** de la cámara no cambia lo que dice la ficha.
+18. **Frescura y refresco.** Cada dato muestra lo último publicado por su sistema, con su **cadencia** declarada en `data/` por su dueño (`diaria` o `paso`), y los campos diarios dicen «Datos de hoy» cuando la sección los mezcla con otros (atributos, habilidades y puesto: cadencia diaria; necesidades, actividad y velocidad: «Ahora»). El valor del panel y de la lista sale **del mismo paso publicado** en todos los campos. El **refresco visual** está limitado a `refresco_panel_hz` (provisional 2): el texto de una actividad, de un destino o de una velocidad nunca cambia más veces por segundo, para no parpadear a 5x o 50x ni con el día de 600 s; un valor que cambia se resalta con un **contorno estático**, nunca con parpadeo, y se omite con «reducir movimiento». En pausa no hay paso nuevo: la ficha muestra el último. Con el día de 600 s de `partida/tiempo` lo que se ve andar en pantalla va mucho más deprisa que el paso real: la velocidad del panel es la **real de mundo** en m/s, no la de pantalla. El **modo adaptativo** de la cámara no cambia lo que dice la ficha.
 
-19. **Accesibilidad.** Las de la regla 11 de `especificacion.md`: **nunca solo color** (barras con número y estado en texto; estados con texto e icono distinto en forma y luminosidad), texto de al menos `texto_min_px` y contraste AA de 4,5:1 (F2) con fondo propio, **sin destellos** de más de 3 por segundo y sin movimiento obligatorio, textos traducibles también los que llevan número y los plurales. Además: toda acción con control en pantalla; el panel y la lista se **recorren con foco de teclado** (Tab entre secciones, flechas dentro de la lista y de las barras, Intro para abrir, Esc para volver al mundo); cada atributo y habilidad es un elemento enfocable cuyo desglose se lee con el foco; la lista expone cada fila como texto completo («Ana, 34 años, adulta, trabajando de leñadora, sed: Urgente») `[PREGUNTA: aplicada la recomendada: el lector de pantalla no es un requisito del MVP, pero la estructura de texto completo ya lo permite]`. Los colores de las barras y de los estados usan la paleta por defecto de capas (validada, F3) y la alternativa de «alto contraste» cuando exista.
+19. **Accesibilidad.** Las de la regla 11 de `especificacion.md`: **nunca solo color** (barras con número y estado en texto; estados con texto e icono distinto en forma y luminosidad), texto de al menos `texto_min_px` y contraste AA de 4,5:1 (F2) con fondo propio, **sin destellos** de más de 3 por segundo y sin movimiento obligatorio, textos traducibles también los que llevan número y los plurales. Además: toda acción con control en pantalla; el panel y la lista se **recorren con foco de teclado** (Tab entre secciones, flechas dentro de la lista y de las barras, Intro para abrir, Esc para volver al mundo); cada atributo y habilidad es un elemento enfocable cuyo desglose se lee con el foco; la lista expone cada fila como texto completo («Ana, 34 años, adulta, trabajando de leñadora, sed: Urgente») (decisión del usuario, 2026-11-30: el lector de pantalla no es un requisito del MVP, pero la estructura de texto completo ya lo permite). Los colores de las barras y de los estados usan la paleta por defecto de capas (validada, F3) y la alternativa de «alto contraste» cuando exista.
 
 20. **Sin datos y estados vacíos.** Un campo sin dato se escribe con una frase, no con un hueco ni un cero inventado: «Sin puesto», «Aún no ha trabajado», «Sin pareja», «Sin hijos», «Al raso», «Sin árbol: pendiente», «No consta». Un valor desconocido no se rellena con el del vecino ni con una media. Cuando la simulación aún no ha publicado ningún paso (inicio de partida), la ficha dice «Sin datos aún».
 
@@ -151,13 +151,13 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
     - **Trabajo:** con puesto, libres y no asignables; **puestos vacantes** (trabajo).
     - **Ayer:** nacimientos y muertes de ayer, **edad media al morir** de los fallecidos (todo pasado; ciclo de vida).
     - **Existencias** de comida y leña (de recursos) y **consumo de ayer** de agua, comida y leña (necesidades).
-    **No hay** «días de comida», esperanza de vida proyectada, «próximos nacimientos» ni ninguna tendencia (reglas 2 y 20 de necesidades, 25 de ciclo de vida). Cada cifra enlaza a la lista filtrada que la explica (p. ej. «En carencia de sed: 3» abre la lista con ese filtro).
+    **No hay** «días de comida», esperanza de vida proyectada, «próximos nacimientos» ni ninguna tendencia (reglas 2 y 20 de necesidades, 25 de ciclo de vida). Cada cifra **de colonos** (por etapa, sin plaza, en carencia, con puesto, libres, no asignables) enlaza a la lista filtrada que la explica (p. ej. «En carencia de sed: 3» abre la lista con ese filtro); las de existencias, consumo de ayer, puestos vacantes, nacimientos, muertes y edad media al morir son solo texto (no son un conjunto de colonos que filtrar).
 
 ### Fórmulas
 
 La interfaz no calcula nada de simulación. Solo ordena, filtra y resume lo publicado; todo límite viene de `data/`.
 
-**F1. Necesidad más baja de un colono.** Entre sus necesidades con nivel, la de **mayor gravedad de estado** (Agotada > En carencia > Urgente > Cubierta); entre las de igual estado, la de **menor nivel entero**; si aún empatan, la primera del orden fijo de `data/` (`orden_necesidades`). El resultado es un triple (necesidad, nivel, estado); un fallecido no tiene (→ «—»). `[PREGUNTA: aplicada la recomendada: se ordena por gravedad del estado primero porque los niveles de necesidades distintas pueden no ser comparables.]`
+**F1. Necesidad más baja de un colono.** Entre sus necesidades con nivel, la de **mayor gravedad de estado** (Agotada > En carencia > Urgente > Cubierta); entre las de igual estado, la de **menor nivel entero**; si aún empatan, la primera del orden fijo de `data/` (`orden_necesidades`). El resultado es un triple (necesidad, nivel, estado); un fallecido no tiene (→ «—»). Decisión del usuario, 2026-11-30: se ordena por gravedad del estado primero porque los niveles de necesidades distintas pueden no ser comparables.
 
 **F2. Contraste de texto** (WCAG 2.1 AA): la F4 de `especificacion.md`, `(L_claro + 0,05) / (L_oscuro + 0,05) ≥ 4,5` entre el texto y su fondo propio, en el panel, en la lista, en la cabecera de la ordenación y en el resumen.
 
@@ -255,7 +255,7 @@ La ordenación es estable y su resultado depende solo del estado publicado y del
 
 Fuera del MVP (nada del MVP depende de ellas):
 
-- **Vista agregada por oficio** (atributos, pregunta 6): colonos por tramo de nivel y edad del mejor de cada categoría, para leer el relevo. `[PREGUNTA: aplicada la recomendada: aplazada a Alpha; en el MVP la misma pregunta se contesta con la lista (columna de la habilidad, orden descendente y filtro por rango, incluidos los fallecidos). Si el usuario la quiere en el MVP, es una pestaña «Por oficio» de la lista con cifras de estado, nunca de predicción.]`
+- **Vista agregada por oficio** (atributos, pregunta 6): colonos por tramo de nivel y edad del mejor de cada categoría, para leer el relevo. Decisión del usuario, 2026-11-30: aplazada a Alpha; en el MVP la misma pregunta se contesta con la lista (columna de la habilidad, orden descendente y filtro por rango, incluidos los fallecidos). Si el usuario la quiere en el MVP, es una pestaña «Por oficio» de la lista con cifras de estado, nunca de predicción.
 - **Vista de tarjetas** (atributos): aplazada al vertical slice (elección del usuario, 2026-11-26).
 - **Ánimo y afinidad** (D9 de atributos): aplazados con su sistema.
 - **Ordenación por varios criterios** y **vistas guardadas** de la lista: no se piden.
@@ -296,10 +296,12 @@ Fuera del MVP (nada del MVP depende de ellas):
 7. **`interfaz/avisos`:** anotar que `texto_min_px` se comparte también con el panel del colono y la lista (su dueño sigue siendo avisos).
 8. **`partida/opciones-y-mods`:** «reducir movimiento» y la paleta de alto contraste también para estas pantallas.
 9. **Índices (principal):** `mapa-de-sistemas.md` y el README de este subsistema (panel del colono y lista, borrador).
+10. **`colonos/necesidades` y `mundo/clima`:** confirmar que la «temperatura mínima local de hoy» que se muestra es el valor del día ya publicado (el que pesa hoy en el frío), rotulado «Mínima de hoy», y no una previsión de la noche; si clima solo la fija al caer la noche, el panel no la muestra antes (regla 7 y pilar de «sin previsiones»).
+11. **Sistemas dueños (atributos, necesidades, trabajo, ciclo de vida, transporte):** declarar en `data/` la **cadencia** (`diaria` o `paso`) de cada dato que el panel lee (regla 18) y publicar el texto de actividad, motivo y causas como cadenas traducibles.
 
-## Decisiones aplicadas como recomendadas (a confirmar por el usuario)
+## Decisiones del usuario (2026-11-30)
 
-Cada una está marcada en el texto con `[PREGUNTA: aplicada la recomendada …]`:
+El usuario aceptó todas las recomendadas el 2026-11-30; cada una está en el texto como «decisión del usuario, 2026-11-30»:
 
 1. **Preferencia de sesión** (regla 1): la ficha, el plegado, el orden y los filtros no se guardan en la partida.
 2. **Ficha independiente de la selección del mundo** (regla 3): la lista y los enlaces abren la ficha sin seleccionar; con herramienta activa solo consulta.
@@ -316,18 +318,4 @@ Cada una está marcada en el texto con `[PREGUNTA: aplicada la recomendada …]`
 
 ## Preguntas abiertas
 
-Todas se han aplicado con la opción recomendada; el usuario las confirma o cambia en la revisión.
-
-1. **[PREGUNTA: aplicada la recomendada]** Preferencia de sesión para la ficha, el plegado, el orden y los filtros (regla 1).
-2. **[PREGUNTA: aplicada la recomendada]** Una ficha puede mostrarse sin seleccionar al colono en el mundo; con herramienta activa solo consulta (regla 3).
-3. **[PREGUNTA: aplicada la recomendada]** Ancho y posición del panel y de la lista: los fija el ux-designer con captura (regla 4).
-4. **[PREGUNTA: aplicada la recomendada]** El motivo de la asignación es el texto que publica trabajo (regla 9).
-5. **[PREGUNTA: aplicada la recomendada]** Un fallecido no muestra último puesto ni última actividad (regla 13).
-6. **[PREGUNTA: aplicada la recomendada]** «Fijar a…» abre un selector de destinos, sin modo nuevo de clic en el mapa (regla 14).
-7. **[PREGUNTA: aplicada la recomendada]** La columna «Actividad» entra en la lista del MVP (regla 15).
-8. **[PREGUNTA: aplicada la recomendada]** Gravedad de estado como primer criterio de «necesidad más baja» (F1).
-9. **[PREGUNTA: aplicada la recomendada]** Lector de pantalla no obligatorio en el MVP (regla 19).
-10. **[PREGUNTA: aplicada la recomendada]** Vista por oficio aplazada a Alpha; los fallecidos se consultan en la lista desde el MVP (Partes aplazadas).
-11. **[PREGUNTA: aplicada la recomendada]** Resumen de la colonia en la cabecera de la lista (regla 23).
-12. **[PREGUNTA: aplicada la recomendada]** `refresco_panel_hz` = 2 y resalte con contorno estático (regla 18).
-13. **[PREGUNTA]** La descripción del juego no habla del panel ni de la lista: ¿hay algún requisito del usuario que no esté en las especificaciones de colonos? (se deja abierta, sin cambio de reglas).
+Ninguna. El usuario resolvió las 13 el 2026-11-30: las 12 recomendadas aceptadas (sección anterior) y, en la 13 (¿hay requisitos del panel fuera de las especificaciones de colonos?), respondió «No».
