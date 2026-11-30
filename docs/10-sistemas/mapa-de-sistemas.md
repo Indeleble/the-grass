@@ -16,7 +16,7 @@ relacionados:
 
 - 50 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario; `colonos/transporte`, el 2026-11-26, y `produccion/mineria`, el 2026-11-27, por decisión del usuario).
 - Capas: Base 3, Núcleo 18, Funcionalidad 21, Presentación 8.
-- Prioridad: MVP 31 (mineria provisional), Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
+- Prioridad: MVP 31, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Especificaciones escritas: aprobadas, el bloque fundacional completo (`mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos`), `partida/tiempo`, `interfaz/herramientas-de-trazado` (base) e `interfaz/camara-y-controles`; en borrador, `mundo/suelo`, `ecologia/vegetacion` y `logistica/almacenamiento` (2026-11-27, con sus preguntas resueltas por el usuario con la opción recomendada; quedan abiertas solo las preguntas 20 y 21 de vegetación; sin `/design-review`); el resto del estado (avisos, ciclo de luz, recursos, clima y atributos) al 2026-11-26; el detalle, en la tabla.
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
@@ -51,15 +51,15 @@ Estado de la especificación leído de las cabeceras.
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | aprobado (2026-11-29) | tiempo, atributos, necesidades, vegetación (el árbol del difunto), zonas (zona Bosque de difuntos, propuesta), avisos; trabajo, salud e inicio y fin (débiles, contratos provisionales) |
 | 13 | construccion/obras | Núcleo | MVP | aprobado (2026-11-27) | recursos; zonas (constructores del dominio construcción y del campamento); trabajo y transporte (contratos provisionales); generación e hidrología (débiles). Ejecuta los tramos de terraformación, caminos y almacenamiento (y luego edificios y obras hidráulicas) |
 | 14 | construccion/edificios | Núcleo | MVP (rectangular) | aprobado (2026-11-29) | obras, zonas, recursos, terraformación, necesidades (vivienda), hidrología (fuerte: el edificio es obstáculo de cota elevada); generación, caminos, almacenamiento y herramientas de trazado (débiles); trabajo y transporte (indirectos) |
-| 15 | produccion/procesos-y-subproductos | Núcleo | MVP (mínimo) | sin especificación | recursos, zonas |
+| 15 | produccion/procesos-y-subproductos | Funcionalidad (la especificación lo pasa de Núcleo a Funcionalidad) | MVP (parcial) | aprobado (2026-11-30) | recursos, zonas, trabajo, edificios, almacenamiento, logística/transporte, tiempo |
 | 16 | produccion/recoleccion | Núcleo | MVP | aprobado (2026-11-29) (tipos de explotación `tala` y `recoleccion`; el campamento acorta el camino crítico del día 31) | generación, vegetación, zonas (fuerte: zonas de explotación, capacidad y destino por zona urbana), recursos, almacenamiento, trabajo, transporte, edificios; terraformación, atributos, necesidades y tiempo (débiles). Recolección es la superficie y lo suelto (plantas); el subsuelo es de `produccion/mineria`. Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
 | 16b | produccion/mineria | Núcleo | MVP | aprobado (2026-11-29) | terraformación (`extraer_celda`), generación, suelo, zonas (tipo `extraccion`, dominio minería), recursos, almacenamiento (`pila_de_material`), hidrología, trabajo, edificios; atributos (categoría Minería). Canteras, arcilla y grava; el subsuelo es de minería y la superficie de recolección |
 | 17 | logistica/almacenamiento | Núcleo | MVP | aprobado (2026-11-27) | recursos (fuerte); zonas (contrato confirmado por su borrador); obras (preparación y vaciados; borrador); comida admitida en la pila exterior (decisión del usuario, 2026-11-27); hidrología (débil: lámina); terraformación y tiempo (débiles). Frontera propuesta con transporte (`logistica/almacenamiento`, «Frontera propuesta») |
 | 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | aprobado (2026-11-29) | almacenamiento, caminos, trabajo |
 | 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación (tipo tierra o roca del sustrato), hidrología; ciclo de luz (débil: marca de tramo bajo agua); comparte `horas_retirar_planta` con recolección |
-| 21 | agua/obras-hidraulicas | Funcionalidad | MVP | sin especificación | hidrología, obras, terraformación |
-| 22 | agua/riego | Funcionalidad | MVP | sin especificación | obras hidráulicas, suelo |
+| 21 | agua/obras-hidraulicas | Funcionalidad | MVP (acequia, compuerta, pozo y shaduf; N1) | aprobado (2026-11-30) | hidrología, terraformación, obras, tiempo. Lo leen riego, necesidades, la extensión de herramientas de trazado y minería (desagüe, aplazado) |
+| 22 | agua/riego | Funcionalidad | MVP | aprobado (2026-11-30) | hidrología, obras hidráulicas, cultivos, vegetación, trabajo, tiempo. Sin estado propio: acequias, infiltración lateral y la tarea «regar a mano». Lo leen cultivos y capas de información |
 | 23 | agricultura/cultivos | Funcionalidad | MVP | aprobado (2026-11-30) | suelo, hidrología, clima, zonas, trabajo (riego cuando exista). Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
 | 24 | partida/inicio-y-fin | Funcionalidad | MVP | aprobado (2026-11-29) | generación, ciclo de vida, recursos, zonas (el campamento como zona urbana implícita con `aforo_inicial_campamento`, comedor y almacenamiento inicial). Requisito de necesidades (D3): pila de ~1 m³ de leña almacenada en el campamento (`lena_inicial_campamento_m3` = 1). Requisito de recolección (R24, 2026-11-29): límites por defecto de la pila del campamento, `limite_lena_campamento_m3` = 4,0 y `limite_madera_campamento_m3` = 6,0 (provisionales hasta el soak) |
 | 25 | agricultura/ganaderia | Funcionalidad | Vertical slice | sin especificación | cultivos, vegetación, suelo |
@@ -80,14 +80,13 @@ Estado de la especificación leído de las cabeceras.
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación; ciclo de luz (débil: pulso, selección y resalte) |
 | 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25; extensión por diseñar) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
-| 43 | interfaz/capas-de-informacion | Presentación | MVP (agua y suelo) | sin especificación | hidrología, suelo, estado ecológico (cuando exista); atributos (es la dueña del panel del colono y de la lista de colonos; decisión del usuario, 2026-11-26) |
+| 43 | interfaz/capas-de-informacion | Presentación | MVP | aprobado (2026-11-30; capas). Panel del colono y lista de colonos: documento aparte, sin especificación | datos: hidrología, suelo, vegetación, cultivos, zonas, caminos; acciones: cámara y controles; débiles: herramientas de trazado, ciclo de luz, avisos, opciones y mods; estado ecológico cuando exista; atributos (es la dueña del panel del colono y de la lista de colonos; decisión del usuario, 2026-11-26) |
 | 44 | interfaz/avisos | Presentación | MVP (críticos) | aprobado (2026-11-26) | salud, hidrología, ciclo de vida y otros; ciclo de luz (débil: marcas críticas) |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
 | 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice | sin especificación | guardado |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | aprobado (2026-11-29; subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
-| 50 | produccion/mineria | Núcleo | MVP (provisional, a falta de la pregunta 1 de minería) | borrador (2026-11-27), 25 preguntas | terraformación, generación, zonas (fuerte: zona de explotación `extraccion` y zona urbana de dominio minería; por rehacer con el modelo de trabajo), recursos, almacenamiento, trabajo, transporte (colonos y mercancías), edificios; suelo, hidrología, atributos, tecnologías, herramientas y tiempo (débiles). Subsistema nuevo por decisión del usuario (2026-11-27): canteras y arcilla dejan de ser de terraformación y de recolección |
 
 ### Partes aplazadas dentro de un subsistema
 
@@ -117,8 +116,8 @@ Estado de la especificación leído de las cabeceras.
 ## Dependencias (por capas)
 
 - **Base:** tiempo, recursos y materiales, generación del mapa (relieve, manantial, yacimientos).
-- **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, procesos, recolección, almacenamiento, caminos, transporte; atributos, necesidades, trabajo, ciclo de vida, transporte de colonos.
-- **Funcionalidad:** lo que se apoya en el núcleo: terraformación, obras hidráulicas, riego, cultivos, ganadería, reforestación, fauna, estado ecológico; nutrición, cocina, salud, ánimo, ocio, herramientas; energía; progresión; inicio y fin.
+- **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, recolección, minería, almacenamiento, caminos, transporte; atributos, necesidades, trabajo, ciclo de vida, transporte de colonos.
+- **Funcionalidad:** lo que se apoya en el núcleo: terraformación, procesos (desde su especificación, 2026-11-30), obras hidráulicas, riego, cultivos, ganadería, reforestación, fauna, estado ecológico; nutrición, cocina, salud, ánimo, ocio, herramientas; energía; progresión; inicio y fin.
 - **Presentación:** cámara y controles, herramientas de trazado, capas de información, avisos, ayuda, guardado, opciones y mods.
 - **Pulido:** ningún subsistema propio; cada especificación lo recoge en su sección de respuesta visual.
 
