@@ -11,6 +11,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Fuente: `agua/riego`, propuesta 1. Referencias cruzadas (Fuera de alcance «Riego», dependencias y tabla de acoplamiento) a `agua/riego` y a la celda ocupada por acequia (N1); sin cambio de reglas. El texto de la propuesta citaba una «decisión 20»; en esta especificación la decisión 20 es la de avisos, así que la nota se puso en el apartado de riego. `estado` sin cambio.
 
+## Cambio admin (2026-11-30): revisión cruzada
+Hallazgos aplicados: **C-A2/E-A9** (F7 lee `carga_ref_kg` = 25 de F1 de logística; ejemplo 0,00500 h/m², ≈ 1.600 m² por jornada); **E-A2** (F8 cita el margen ~10 %, la helada en floración y el soak del año 1; decisión del usuario); **F9 de la nopalera** (el ejemplo aclara que la fruta de arranque llega solo en su ventana de verano y no tapa el hueco hacia el día 24–31); **D-A1** (riesgo aceptado: el nopal domina en el MVP); dependencias obsoletas (transporte, riego, procesos). **E-A7**: la tarea «abonar» queda como propuesta a procesos y suelo (ver sus revisiones). `pruebas.md`: CA-F7 y CA-F8 corregidos.
+
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas, con el modelo de tiempo observable ya aplicado y la última recomendada (más nopales de arranque) aceptada.
 
