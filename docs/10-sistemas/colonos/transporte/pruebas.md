@@ -62,4 +62,7 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-36 | GIVEN dos colonos con Velocidad 20 y 80 en un mismo camino de tierra llano WHEN se captura a la distancia normal de cámara THEN la diferencia de ritmo es perceptible, a juicio del usuario | Regla 11, requisito 7 de atributos | captura (revisión del usuario) |
 | CA-37 | GIVEN un colono con carga y otro sin ella WHEN se capturan andando THEN el cargado se ve más lento y con la carga a cuestas | Regla 11 | captura |
 | CA-38 | GIVEN un colono seleccionado en camino WHEN se mira el mundo y su ficha THEN no hay ninguna línea ni marca de la ruta futura; la ficha muestra motivo, destino y velocidad con su desglose | Regla 11, requisitos de interfaz | captura |
-| CA-39 | GIVEN el día de 240 s a 1x WHEN se graba un trayecto típico (300 m) THEN se documenta la velocidad visual (≈ 540 m/s) para decidir la pregunta 3 | Pregunta 3 | captura (informe para el usuario) |
+| CA-39 | GIVEN el día de 240 s a 1x WHEN se graba un trayecto típico (300 m) THEN se documenta la velocidad visual (≈ 540 m/s) como entrada del prototipo y del análisis de «tiempo observable» que decide la pregunta 3 (abierta) | Pregunta 3 | captura (informe para el usuario) |
+| CA-40 | GIVEN una ruta de un paso diagonal con celdas de 1 m WHEN se calcula T THEN Lᵢ = √2 m entre la velocidad del paso | F2 | automático (fórmula) |
+| CA-41 | GIVEN una secuencia de dos destinos y un cambio de transitabilidad entre ellos WHEN el colono llega al primero THEN la ruta al segundo se calcula como viaje nuevo | Regla 3 | automático (doble) |
+| CA-42 | GIVEN un colono llegado a su destino WHEN pasan pasos sin intención nueva THEN no se mueve y no publica más llegadas | Regla 6 | automático (doble) |
