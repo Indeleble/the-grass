@@ -7,6 +7,7 @@ Catálogo único de procesos de transformación: entradas, salidas, subproductos
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-11-30 | 1 |
+| [Pruebas](pruebas.md) | borrador | 2026-11-30 | — |
+| [Revisiones](revisiones.md) | borrador | 2026-11-30 | — |
 <!-- indice:fin -->
