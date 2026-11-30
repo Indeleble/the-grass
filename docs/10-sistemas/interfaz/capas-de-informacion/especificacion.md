@@ -1,0 +1,119 @@
+---
+titulo: Capas de información
+sistema: interfaz/capas-de-informacion
+estado: borrador
+fecha: 2026-11-30
+relacionados:
+  - docs/00-vision/descripcion-del-juego.md
+  - docs/00-vision/pilares.md
+  - docs/10-sistemas/mapa-de-sistemas.md
+  - docs/10-sistemas/agua/hidrologia/especificacion.md
+  - docs/10-sistemas/mundo/suelo/especificacion.md
+  - docs/10-sistemas/ecologia/vegetacion/especificacion.md
+  - docs/10-sistemas/agricultura/cultivos/especificacion.md
+  - docs/10-sistemas/produccion/zonas/especificacion.md
+  - docs/10-sistemas/logistica/caminos/especificacion.md
+  - docs/10-sistemas/mundo/clima/especificacion.md
+  - docs/10-sistemas/interfaz/avisos/especificacion.md
+  - docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md
+  - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
+  - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
+---
+
+# Capas de información
+
+## Resumen
+
+Las capas de información son vistas de lectura que el jugador activa sobre el mapa para leer el **estado actual** del mundo: el agua (estado, profundidad, flujo, humedad, acuífero por tramo y tramos cortados), el suelo, la vegetación, los cultivos (cultivo, fase y vigor), las zonas y los caminos. Esta especificación fija el catálogo de capas y de vistas, cómo se activan, cómo se leen (valor al cursor, escala, leyenda, accesibilidad y daltonismo) y, sobre todo, lo que **no** muestran: ninguna previsión, ninguna marca de riesgo, ninguna masa de agua como objeto. Una capa nunca da órdenes ni recomienda; solo enseña lo que hay hoy. No es dueña de ningún dato: cada capa lee lo que su sistema publica.
+
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `MVP (agua, suelo, zonas); Alpha (vegetación, cultivos, caminos)` · Depende de: `agua/hidrologia, mundo/suelo, ecologia/vegetacion, agricultura/cultivos, produccion/zonas, logistica/caminos (datos); interfaz/camara-y-controles (acciones); débil: interfaz/herramientas-de-trazado, interfaz/ciclo-de-luz, interfaz/avisos, partida/opciones-y-mods` · Pilares: `Principio transversal. El estado del mundo se ve en el mundo; Pilar 2. Condiciones, no órdenes; el mundo sorprende`
+
+## Origen en la descripción
+
+- §9: los parámetros por zona son consultables.
+- §2, Transversal: el estado del mundo se ve en el mundo, antes que en un panel. Las capas no sustituyen al mundo: lo **leen con más precisión** (un valor, una escala) cuando el jugador quiere saber cuánto.
+- Criterios del usuario (2026-11-25 y 2026-11-26): solo el estado actual, nunca predicciones ni previsiones; marcas solo con la herramienta abierta o la obra en curso; el mundo sorprende; sin microgestión obligatoria; el agua no es una entidad.
+- Decisión del usuario (2026-11-26): no hay capa de microclima en el MVP; basta la consulta de un sitio.
+
+## Visión general
+
+El mapa se lee a simple vista: el cauce baja, el campo se seca, el camino se corta. La capa existe para el momento en que el jugador necesita más: «¿cuánta agua hay aquí?», «¿qué tramo del acuífero está más bajo?», «¿qué parte del campo no se ha sembrado?». Activa una capa, el terreno se tiñe con una escala de colores y patrones, mira el valor exacto con el cursor y la apaga. No cambia nada del mundo, no gasta tiempo de partida y se puede usar en pausa o a cualquier velocidad.
+
+## Fantasía del jugador
+
+Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de hoy, nunca lo que pasará mañana. Si el río crece, el jugador lo descubre cuando crece; la lente solo le dice cuánta agua hay ahora y por dónde corre.
+
+## Diseño detallado
+
+### Reglas
+
+1. **Qué es una capa.** Una vista de **solo lectura** sobre el mapa. No envía comandos, no cambia la simulación, no se guarda como parte del estado del mundo y no produce avisos. Obtiene sus datos por consulta a la simulación (`src/Game` lee, no escribe). El estado de la interfaz (qué capa está activa) es una preferencia de sesión [PREGUNTA: aplicada la recomendada: no se guarda en la partida; alternativa: recordar la última capa en el guardado].
+
+2. **Solo el estado actual (regla de oro).** Una capa enseña el valor que tiene el mundo **en el último paso publicado**. Nunca previsiones ni tendencias: ni nivel de crecida ordinaria, ni «se secará», ni «subirá», ni marcas de riesgo, ni flechas de tendencia, ni «días hasta…», ni rendimiento esperado, ni vida restante de una planta, ni tipo de año o tormentas futuras. Lo que el sistema dueño declara como «no se muestra» (clima, cultivos, vegetación, hidrología) tampoco aparece aquí aunque el dato exista.
+
+3. **Catálogo de capas y vistas.** Cada capa tiene una o más **vistas**. Una **vista de relleno** pinta celdas con una escala; una **vista de contorno** dibuja líneas y etiquetas sobre el terreno.
+
+   | Capa | Vistas (la primera es la de por defecto) | Tipo | Dueño del dato | Prioridad |
+   |---|---|---|---|---|
+   | **Agua** | Estado (Seco, Húmedo, Con agua, Inundado y tramos del cauce cortados) · Profundidad · Flujo (dirección y velocidad) · Humedad del suelo · Acuífero (nivel y estado por tramo) | Relleno | `agua/hidrologia` | MVP |
+   | **Suelo** | Capa fértil (sí/no) · Sustrato (de la capa activa) · Materia orgánica `MO` · Salud (0–100) · `pH` · Humedad (la misma vista que en Agua) | Relleno | `mundo/suelo` | MVP |
+   | **Zonas** | Zonas (contornos, etiquetas, tipos y subzonas) | Contorno | `produccion/zonas` | MVP |
+   | **Vegetación** | Cobertura por celda · Herbácea (verde y seca) | Relleno | `ecologia/vegetacion` | Alpha |
+   | **Cultivos** | Estado de la celda (vacía, fase de crecimiento, madura) · Vigor actual | Relleno | `agricultura/cultivos` | Alpha |
+   | **Caminos** | Estado de los tramos (normal, en obra, cortado por el agua, intransitable ahora) | Contorno | `logistica/caminos` | Alpha |
+
+   No hay capa de clima ni de microclima en el MVP (decisión del usuario, 2026-11-26). Si algún día la hay, sigue las mismas horas de la consulta de un sitio (`mundo/clima`, «Lo que aún no ha pasado no se enseña»): antes de `hora_muestra_minima` o `hora_muestra_maxima` muestra «sin datos aún», nunca el valor del día. [PREGUNTA: aplicada la recomendada: la prioridad MVP es agua, suelo y zonas, que son las que las especificaciones aprobadas piden para el MVP; vegetación, cultivos y caminos en Alpha porque el mundo ya los enseña con claridad; alternativa: cultivos también en MVP, porque la comida es lo primero que el jugador vigila.]
+
+4. **Una sola vista de relleno a la vez; los contornos se suman.** Se puede tener activa **una** vista de relleno (de cualquier capa) y, además, las capas de contorno (Zonas, Caminos) que se quieran. Activar otra vista de relleno sustituye a la anterior; no hay mezcla de colores de dos vistas de relleno (se leería mal y, con daltonismo, peor). [PREGUNTA: aplicada la recomendada: una de relleno + contornos; alternativa: dos vistas de relleno con transparencia, descartada por legibilidad.]
+
+5. **Cómo se activan.** Con acciones con nombre, con tecla por defecto en `data/` (asignación de `interfaz/camara-y-controles`, regla 17) y con un botón en pantalla cada una (nada se alcanza solo con la tecla):
+   - `capa_alternar_<capa>`: activa la capa en su vista de por defecto, o la apaga si ya estaba activa;
+   - `capa_vista_siguiente` / `capa_vista_anterior`: cambia de vista dentro de la capa activa;
+   - `capa_ninguna`: apaga la vista de relleno (los contornos se apagan uno a uno con su alternar);
+   - un **selector de capas**: barra de botones con icono y texto (nombre de la capa), con la vista activa resaltada con un contorno y no solo con color.
+
+   Las acciones declaran contexto («partida en curso, sin diálogo modal») y funcionan **con la partida en pausa y a cualquier velocidad** y **con o sin herramienta activa** (regla 6). Activar una capa no pausa ni cambia la velocidad.
+
+6. **Capas y herramientas de trazado.** Con una herramienta abierta (caminos, canales, zonas, terraformación, edificios) la capa activa **sigue visible** debajo, y la vista previa de la herramienta se dibuja siempre por encima y manda sobre cualquier marca de la capa. Es lo que `interfaz/herramientas-de-trazado` pide como opcional («capa de pendiente o de agua mientras se traza»): aquí se resuelve con «las capas de este catálogo, sin una capa de pendiente propia» [PREGUNTA: aplicada la recomendada: sin capa de pendiente; la pendiente de cada tramo ya la da la herramienta de caminos; alternativa: añadir la vista «Pendiente» en una capa «Relieve» (dato del terreno, estado actual)]. Al abrir la herramienta de zonas, el contorno de las zonas existentes se ve sin tener que activar la capa Zonas (lo pide la herramienta, no la capa).
+
+7. **Marcas.** Una capa **no dibuja marcas propias** de riesgo, de aviso ni de «aquí pasará algo». Las marcas de estado de los avisos (isla, «atrapado», «nadie llega») son de `interfaz/avisos` y siguen sus reglas, tengan o no capa activa. Las marcas de edición (nodos, cotas, celdas inválidas) solo existen con la herramienta abierta o con la obra en curso, y son de la herramienta o de la obra. Lo que sí dibujan las capas es **estado**: un tramo del cauce cortado o un camino intransitable ahora **ya lo están**, y se ven como tales en el mundo y en la capa (hidrología y caminos; sin aviso para el cauce cortado).
+
+8. **Valor exacto al cursor.** Con una vista activa, al pasar el cursor por una celda un cuadro junto al cursor dice, **con texto y número con unidad**, el valor de la vista («Profundidad: 0,35 m», «`pH`: 6,8», «Fase: floración») y su clase de la leyenda. Ninguna vista depende solo del color (hidrología y suelo, Requisitos de interfaz). El cuadro es una lectura de la capa, no la **ficha de consulta de un sitio**: la ficha completa (velocidad relativa, clima de hoy, planta, etc.) es de `interfaz/herramientas-de-trazado` (regla 16, «consultar un sitio»), que sigue funcionando con la capa activa. Una pulsación en la capa **no** abre la ficha por sí sola [PREGUNTA: aplicada la recomendada: la ficha sigue siendo la acción «consultar un sitio»; alternativa: un clic con una capa activa abre la ficha, a costa de pisar la selección].
+
+9. **Escala y clases.** Cada vista de relleno numérica usa una **escala absoluta y fija** (no relativa a lo que hay en pantalla: el mismo color significa lo mismo siempre y en cualquier zoom), repartida en **clases discretas** (`clases_por_vista` en `data/`, provisional 5) con límites con unidad. La vista de relleno categórica (Estado del agua, Sustrato, Estado del cultivo) usa una clase por categoría. Las clases discretas facilitan distinguirlas con daltonismo y dar la leyenda en texto. El valor exacto se lee siempre al cursor (regla 8).
+
+10. **Leyenda.** Mientras hay una vista de relleno activa, una leyenda junto al selector (plegable, nunca tapa los controles de tiempo ni la lista de avisos) dice: nombre de la capa y de la vista, **unidad**, para cada clase su muestra (color **y patrón**), su rango escrito («0,05–0,30 m») y su nombre cuando es categórica; una entrada «Sin datos» y, en vistas diarias, la nota «Datos de hoy» (regla 13). Las capas de contorno tienen su propia leyenda de símbolos. Nada de la leyenda va solo en color.
+
+11. **Accesibilidad y daltonismo.**
+    - **Nunca solo color:** cada clase lleva además un **patrón** (trama de líneas, puntos o cuadros de densidad creciente, o un trazo de contorno distinto) y, en las vistas numéricas, el orden se refuerza con la luminosidad (de claro a oscuro, de poco a mucho). El patrón se puede apagar con una opción [PREGUNTA: aplicada la recomendada: patrón siempre activo por defecto; alternativa: patrón solo bajo una opción «alto contraste»].
+    - **Paletas validadas para daltonismo:** las paletas de las vistas se comprueban con una simulación de protanopia, deuteranopia y tritanopia: dos clases contiguas deben distinguirse en las tres (diferencia de color mínima `delta_color_min_cvd`, valor que fija el ux-designer con captura y simulación). Las vistas numéricas usan escalas secuenciales de una sola gama de luminosidad creciente (no arcoíris); las categóricas, colores que difieren también en luminosidad.
+    - **Paleta alternativa:** el juego trae una segunda paleta («alto contraste») y el jugador la elige en opciones (`partida/opciones-y-mods`, sin especificación; P). Hasta entonces, la paleta por defecto ya cumple lo anterior.
+    - **Texto:** altura de letra de al menos `texto_min_px` píxeles lógicos (el mismo parámetro de `interfaz/avisos`) y contraste de texto WCAG 2.1 AA (4,5:1) en la leyenda y en el cuadro del cursor; todos los textos traducibles, también los que llevan números; el cuadro del cursor y la leyenda tienen un fondo propio para no depender del terreno de debajo.
+    - **Sin destellos** de más de 3 por segundo y sin movimiento obligatorio: las flechas de flujo (regla 12) son estáticas en el MVP, y toda animación que se añada respeta la opción «reducir movimiento» de `partida/opciones-y-mods`.
+    - **Teclado y mando:** toda acción con control en pantalla; el selector se recorre con foco; el cuadro del cursor sigue también el foco del teclado en una celda (cursor de teclado, `interfaz/camara-y-controles`).
+
+12. **Vista Flujo.** Flechas sobre el terreno con agua en movimiento: la **dirección** es la del flujo; la **velocidad** se codifica con el **tamaño o la longitud** de la flecha en clases (y con el valor al cursor: «Flujo: del NO al SE, 0,4 m/s», con la dirección escrita y la flecha, nunca solo la flecha). La densidad de flechas se adapta al zoom (una por bloque de celdas, con la velocidad media), y el valor al cursor es siempre el de la celda. Sin agua en movimiento, no hay flecha (no se dibuja «flujo cero»). Las flechas son estáticas: se actualizan con cada paso publicado, no se animan.
+
+13. **Frescura del dato.** Cada vista muestra lo último que su sistema ha publicado. Las vistas cuyo dato es **diario** (suelo, vegetación, cultivos, humedad media) muestran «Datos de hoy»; las de **paso corto** (agua: profundidad, flujo) muestran «Ahora». La interpolación visual entre pasos es de presentación (ADR) y no cambia lo que dice el cuadro del cursor, que da siempre el valor publicado. Una capa no mezcla datos de distintas ediciones del paso en la misma vista (todo el relleno sale del mismo paso).
+
+14. **Sin datos y fuera de alcance.** Una celda sin dato de la vista (por ejemplo, **Sustrato bajo agua**, `MO` en roca desnuda, **Cultivos** fuera de una zona `cultivo`, **Acuífero** donde no hay tramo) se pinta con la clase «Sin datos» (patrón propio, neutro) y el cuadro del cursor dice por qué en una frase («Sin cultivo: fuera de una zona de cultivo»). No se inventa un valor ni se rellena por interpolación con el vecino.
+
+15. **El agua no es una entidad.** Ninguna vista de Agua nombra, cuenta, mide ni lista **charcas, lagos, ríos o manantiales como objetos**: ni «el lago tiene X m³», ni «charca a punto de secarse», ni áreas de captación o cuencas con nombre. El agua es **un valor por celda** (profundidad, flujo, humedad) más **el estado del cauce y del acuífero por tramo**. Un **tramo** del cauce o del acuífero es una porción del mapa con un valor, sin nombre propio ni lista de tramos; el jugador lo lee pasando el cursor. El tramo cortado se enseña como un estado de la geometría del cauce (la vista Estado lo marca con su contorno y su patrón), nunca con un aviso.
+
+16. **Las capas de contorno.** *Zonas*: contornos, etiquetas con el nombre y el tipo de cada zona y sus subzonas, con las celdas válidas e inválidas **solo mientras la herramienta de zonas está abierta o la obra está en curso**. Se abre y se cierra a voluntad; no es un aviso (`produccion/zonas`, Requisitos de interfaz). *Caminos*: dibuja cada tramo por su estado con color, patrón de trazo y texto al cursor («Cortado: agua 0,7 m sobre el tablero»), usando los estados de `logistica/caminos` (reglas 9 y 15) sin añadir vistas de uso (`uso` como fracción de `umbral_sendero` se queda en la ficha del tramo) [PREGUNTA: aplicada la recomendada: sin vista de uso del camino; alternativa: vista «Uso» que muestra la fracción actual de `umbral_sendero`, que es estado y no previsión pero tienta a leerla como tendencia].
+
+17. **Cultivos: estado y vigor, nada más.** La vista Estado pinta cada celda anual con una clase: Vacía, cada **fase** actual (emergencia, vegetativa, floración, llenado) y Madura. La vista Vigor pinta el vigor **actual** de la celda en clases. **No muestran**: rendimiento esperado, cosecha prevista, días hasta la cosecha, fin de la ventana de cosecha ni ningún indicador de «a tiempo / tarde» (serían predicciones; `agricultura/cultivos`, Requisitos de interfaz). El cuadro del cursor da cultivo, fase y vigor de hoy.
+
+18. **Vegetación.** Cobertura por celda (0–100 %) y herbácea verde y seca (dos clases de estado, con su valor). No muestran viabilidad para plantar, ni especie «recomendada», ni edad o esperanza de vida, ni causa futura de muerte; la causa del estrés **de hoy** de una planta es de la consulta de un sitio (`ecologia/vegetacion`, regla 16 de la herramienta y regla 23). La viabilidad al plantar queda para las especificaciones que la pidan (`colonos/ciclo-de-vida`, `ecologia/reforestacion`) [PREGUNTA: aplicada la recomendada: sin vista de viabilidad en las capas; alternativa: una vista «Viabilidad de la especie elegida» que solo existe con la herramienta de plantar abierta, como una marca de la herramienta].
+
+19. **Agua: lecturas.** *Estado*: cada celda con su estado (Seco, Húmedo, Con agua, Inundado), con texto y patrón, y los tramos cortados marcados. *Profundidad*: lámina de agua visible en m. *Flujo*: regla 12. *Humedad*: humedad del suelo en % (misma vista que en Suelo). *Acuífero*: por **tramo**, el nivel actual y su estado, pintados en las celdas de superficie del tramo; **no** se muestra tendencia del nivel ni «cuánto durará». Ninguna vista muestra el nivel de crecida ordinaria, la orilla más `margen_inundacion_m` ni cuánto crece el río: el jugador lo descubre cuando lo ve (`agua/hidrologia`, regla 6, criterio del usuario).
+
+20. **Suelo: lecturas.** *Capa fértil*: sí/no por celda. *Sustrato*: material de la capa activa (clase por material, con patrón). *`MO`*, *Salud (0–100)*, *`pH`*: escalas absolutas con clases. *Humedad*: alias de la de Agua. Sin acciones del jugador sobre el suelo desde la capa (las enmiendas las aplican los colonos al ejecutar el trabajo de las zonas) y sin aviso (`mundo/suelo`, regla 13). Ninguna vista sugiere qué enmienda o qué cultivo «conviene».
+
+21. **Sin microgestión.** Las capas son una **consulta voluntaria**, no una obligación: ninguna decisión del juego exige abrir una capa (el mundo y los avisos bastan) y ninguna capa pide una acción («corrige esto»). Activar o cambiar de vista es un solo gesto.
+
+22. **Datos y mods.** El catálogo de capas, vistas, clases, escalas, paletas y patrones vive en `data/`, con IDs estables de texto, validado al arrancar (todo valor de escala tiene su unidad y su clase; toda clase tiene un patrón y un texto traducible). Un mod de datos puede añadir una vista a una capa existente solo si el dato que lee lo publica ya un sistema; un mod de código puede añadir una capa por `TheGrass.ModApi` publicando valores por celda y su leyenda. Una capa de mod pasa las mismas reglas (2, 7, 11): un mod que declare una capa sin patrón o sin unidad no arranca (→ ADR).
+
+23. **Panel del colono y lista de colonos.** El README de este subsistema los declara suyos (decisión del usuario, 2026-11-26), pero son **pantallas de datos de colonos, no capas del mapa**: tienen sus propios requisitos (atributos, ciclo de vida, necesidades, ocio, trabajo, transporte). No se especifican aquí [PREGUNTA: aplicada la recomendada: documentarlos en una especificación aparte (`interfaz/panel-del-colono`, carpeta nueva que decide la sesión principal con el usuario) y que esta quede solo para las capas del mapa; alternativa: una sección «Panel del colono» en este mismo documento, que lo haría largo y de dos temas]. Mientras tanto, los requisitos que cada sistema de colonos deja a «interfaz/capas-de-informacion» quedan **sin dueño de pantalla**.
+
+<!-- fin-reglas -->
