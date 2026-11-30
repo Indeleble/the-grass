@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Zonas
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `agricultura/cultivos` (propuesta 2, pregunta 13; aprobada). `estado: aprobado` se mantiene. Dominio `agricultura` y tipo de explotación `cultivo` pasan a MVP (contenido = celdas con tarea pendiente; `m2_por_trabajador[cultivo]` y `superficie_minima_m2` de agricultura; motivos «sin semilla» y «fuera de ventana»). El botón del campamento ofrece `cultivo` junto a `tala` y `recoleccion`. `[PREGUNTA: aplicada la recomendada — no se toca lo que el botón ofrece para `extraccion`, que es de minería]`.
+
 ## Aprobación (2026-11-27)
 Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la segunda revisión ligera (APPROVED). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sin `[PREGUNTA]` abiertas. Sesión auxiliar de la principal, en modo admin.
 
