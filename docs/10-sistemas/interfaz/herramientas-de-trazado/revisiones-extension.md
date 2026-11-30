@@ -11,6 +11,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado, extensión
 
+## Cambio admin (2026-11-30): revisión cruzada
+**D-A9**: la Fantasía añade que trazar sin cifras es el camino por defecto (criterio CA-78k en `pruebas.md` de la base, que cubre también la extensión). `estado` sin cambios.
+
 ## Aprobación (2026-11-30)
 El usuario aprueba la extensión y sus pruebas (decisiones recomendadas aceptadas; aprobación tras la revisión lean APPROVED). Quedan como menores el ADR S-7 y el tamaño de celda del ADR del terreno (hallazgos 11 y 12).
 

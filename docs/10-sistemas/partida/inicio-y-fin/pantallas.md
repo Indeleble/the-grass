@@ -36,7 +36,7 @@ Entrar en una partida nueva se parece a abrir un mapa en blanco: una palabra, un
    1. **Campo de semilla** (texto, una línea), con la propuesta aleatoria ya escrita y seleccionada al abrir la pantalla.
    2. **«Otra semilla»**: sortea una propuesta nueva y la escribe en el campo.
    3. **«Copiar semilla»**: copia al portapapeles el texto tal cual está escrito (sin normalizar; la normalización es de generación). Confirma con un texto breve junto al botón («Copiada») durante `confirmacion_copiada_s`.
-   4. **Tamaño del mapa**: una línea de solo lectura, «4 km» (valor `tamano_mapa_m` formateado según el idioma), con la etiqueta del campo; no es un control (inicio-y-fin, regla 3). Fuera del MVP será un selector de 4 a 8 km (Partes aplazadas).
+   4. **Tamaño del mapa**: una línea de solo lectura, «4 km» (valor `tamano_mapa_m` formateado según el idioma), con la etiqueta del campo; no es un control (inicio-y-fin, regla 3). **D-A8 (revisión cruzada, 2026-11-30):** el tamaño es fijo (4 km) en el MVP; el rango de 4 a 8 km de la descripción (§5, D1, D19) entra con la versión completa, cuando generación lo saque del MVP (generación, reglas 1 y 10), y la línea pasa entonces a ser un selector (Partes aplazadas).
    5. **«Crear»** (acción principal) y **«Volver»** (al menú; si se llegó desde el panel de final, al panel con el foco en «Seguir observando»). Los mods activos no se eligen aquí: se gestionan en el menú principal (`partida/opciones-y-mods`, regla 16); la creación usa los que estén activos.
    El orden de foco inicial es el campo de semilla. Nada más se ofrece: no hay colonos, recursos, dureza, edades, mods, vista previa del valle ni resumen de parámetros.
 2. **Semilla propuesta.** El sorteo se hace en `src/Game` (inicio-y-fin, regla 2) al abrir la pantalla y cada vez que se pulsa «Otra semilla». Formato: `semilla_propuesta_longitud` caracteres tomados de `semilla_propuesta_alfabeto` (letras y cifras sin las ambiguas 0/O y 1/l/I, para que se pueda dictar y copiar a mano). La propuesta es solo texto: el jugador puede borrarla y escribir cualquier otra cosa (palabras, frases, Unicode). (Decisión del usuario, 2026-11-30: propuesta de 8 caracteres alfanuméricos sin ambiguos, no palabras; el formato está en data/ y puede cambiarse.)
@@ -148,7 +148,7 @@ Validación: los rangos de arriba; el alfabeto sin duplicados. Todos provisional
 - **Creación:** sobre un fondo sobrio (greybox del valle desenfocado o color liso; lo decide el art-director); sin ilustración del valle real, que no existe aún.
 - **Final:** panel semitransparente con fondo propio opaco suficiente para el contraste (regla 19), anclado a un lado; el valle, el campamento y el árbol funerario visibles (inicio-y-fin, «Requisitos visuales»).
 - **Sonido:** silencio ambiental en el final, sin fanfarria ni música de derrota (decisión del usuario, 2026-11-29). Los clics de botón usan el sonido de interfaz genérico, si lo hay; no se define aquí.
-- Verificación: capturas de ambas pantallas (creación, error, creando, final con y sin nombre largo, «observando») a la resolución mínima de soporte (sin definir en ninguna especificación aprobada; se fija con camara-y-controles u opciones-y-mods) y a 1080p, y con paleta de alto contraste.
+- Verificación: capturas de ambas pantallas (creación, error, creando, final con y sin nombre largo, «observando») a la resolución mínima de soporte (`resolucion_min_soporte_px` = 1280×720, `camara-y-controles`; decisión del usuario, 2026-11-30) y a 1080p, y con paleta de alto contraste.
 
 ## Requisitos de interfaz
 Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a otros: la asignación por defecto de teclas del contexto «pantallas de partida» (Intro, Esc, Tab; regla 10) en `camara-y-controles`, y la regla de que `interfaz/` no define estas pantallas.
@@ -166,7 +166,7 @@ Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a 
 - Cómo se pasan a `Game` los datos del resumen (último colono, nacidos, fallecidos, población máxima).
 
 ## Partes aplazadas (fuera del MVP)
-- Selector de tamaño de 4 a 8 km (generación, regla 10).
+- Selector de tamaño de 4 a 8 km (generación, regla 10): entra con la versión completa (D-A8).
 - Reservas, colonos y dureza configurables (D19: fijos por ahora).
 - «Guardar y crear» y «Guardar y salir» en las confirmaciones (con `partida/guardado`).
 - Selección de perfiles de datos en la creación. Los mods no se eligen en la creación: se gestionan en el menú principal (`partida/opciones-y-mods`, regla 16).

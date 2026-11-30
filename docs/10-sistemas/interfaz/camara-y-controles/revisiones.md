@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-11-30): revisión cruzada
+Recomendadas confirmadas por el usuario el 2026-11-30 y convertidas en «decisión del usuario»: resolución mínima 1280×720 (Parámetros y Requisitos de interfaz), teclas por defecto de las acciones nuevas en `data/`, un solo panel con foco a la vez (regla 15). Cerradas las preguntas abiertas 3, 4 y 5; siguen abiertas la 1 y la 2 (modo adaptativo y latencia; no figuraban entre las confirmadas) y la de las teclas 1 a 5 de la regla 19. Sin criterios nuevos en `pruebas.md`. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 Fuente: propuesta 1 de `panel-del-colono.md`, 7 de `pantallas.md`, 6 de `extension.md`, 4 de `opciones-y-mods` y hallazgo 9 de pantallas. Modo admin; `estado` sin cambios.
 - **Panel del colono:** acciones `lista_colonos_alternar`, «Atrás» y «Adelante» (Global, regla 19); contexto «Lista de colonos con foco» (nivel 5, ↑ ↓, Intro, Esc; regla 15 y fila de la tabla); la petición de llevar la vista de «Ir a» es la misma que la de un aviso (regla 7).

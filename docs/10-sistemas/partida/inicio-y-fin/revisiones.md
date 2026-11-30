@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Cambio admin (2026-11-30): revisión cruzada
+Hallazgos aplicados: **E-B2** (decisión del usuario, opción a): `data/` en unidades naturales y k una sola vez al crear la existencia; regla 7, F1 (con ejemplo 540 → 3.287 y consumo 1,5 natural), Parámetros y Resumen corregidos; CA-14, CA-16 reescritos. **C-A5** (recomendada): dependencia y interacción con `colonos/transporte`. **D-A8** y **PA-23** en `pantallas.md` y `pruebas-pantallas.md` (resolución 1280×720; el rango 4–8 km entra con la versión completa). `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): pila del campamento = dos pila_exterior
 Decisión del usuario. Regla 6 y CA-34: leña y madera en una `pila_exterior` (70 celdas, 7 × 10) y comida en otra `pila_exterior` contigua de 6 celdas (3.287 kg × 0,0025 = 8,2 m³ aparentes, 5,48 m² a 1,5 m); la `pila_de_material` queda solo para piedra y tierra. Cerrada la `[PREGUNTA]` del tipo de pila; abierta la de las 6 celdas (recomendada aplicada). `estado` sin cambios.
 

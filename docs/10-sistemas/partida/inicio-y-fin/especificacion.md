@@ -9,7 +9,7 @@ relacionados: [docs/00-vision/descripcion-del-juego.md, docs/10-sistemas/mundo/g
 # Inicio y fin de la partida
 
 ## Resumen
-Define cómo nace una partida y cómo termina. Al crear la partida el jugador elige solo la semilla y el tamaño del mapa (4 km de referencia en el MVP); el sistema encadena la generación del valle, el asentamiento del agua, la creación del campamento con sus 12 fundadores y sus existencias (comida para 30 días, 3.287 kg, y 6,09 m³ de leña en la pila, ×k desde el 2026-11-30), y entrega la partida en pausa, en el año 1, primavera, día 1. El único final es la extinción de la colonia (D4): cuando `colonos/ciclo-de-vida` publica «Colonia extinta», la partida termina, se detiene el tiempo y se muestra un resumen. No hay victoria ni otra derrota.
+Define cómo nace una partida y cómo termina. Al crear la partida el jugador elige solo la semilla y el tamaño del mapa (4 km de referencia en el MVP); el sistema encadena la generación del valle, el asentamiento del agua, la creación del campamento con sus 12 fundadores y sus existencias (comida para 30 días, 540 kg naturales = 3.287 kg en el mundo, y 1 m³ natural de leña = 6,09 m³ en la pila; `data/` en unidades naturales y k una sola vez, regla 7), y entrega la partida en pausa, en el año 1, primavera, día 1. El único final es la extinción de la colonia (D4): cuando `colonos/ciclo-de-vida` publica «Colonia extinta», la partida termina, se detiene el tiempo y se muestra un resumen. No hay victoria ni otra derrota.
 
 > **Referencia rápida** — Capa: `Funcionalidad` · Prioridad: `MVP` · Depende de: `mundo/generacion-del-mapa, colonos/ciclo-de-vida, colonos/necesidades, colonos/trabajo, produccion/recoleccion, logistica/almacenamiento, partida/tiempo, agua/hidrologia` · Pilares: `Condiciones, no órdenes; Una comunidad de generaciones; el estado del mundo se ve en el mundo`
 
@@ -50,8 +50,9 @@ Un grupo de refugiados llega al valle al amanecer del primer día de primavera. 
    - **Suelo que ocupa** (almacenamiento F1: `V_cap = A × altura_pila_m`, F2: m³ aparentes = m³ × `volumen_apilado_m3_por_unidad`). Con `altura_pila_m` = 1,5, leña a 2,0 y madera a 1,5: 24,4 × 2,0 = 48,8 y 36,5 × 1,5 = 54,75, en total 103,55 m³ aparentes, que a 1,5 m de altura piden 103,55 / 1,5 = **69,03 m²**. La pila de leña y madera reserva **70 m²** (70 celdas de 1 m, un rectángulo de 7 × 10 celdas; capacidad 105 m³ aparentes) desde el primer paso, con los dos límites llenos a la vez. Las existencias iniciales (6,09 m³ de leña = 12,18 m³ aparentes) cubren 8,12 m² y el montón crece sobre el resto. La comida (3.287 kg) vive en **su propia `pila_exterior`, contigua a la de leña y madera**, sin reserva por límite (sin tope por defecto): 3.287 kg × 0,0025 m³ aparentes/kg (factor de apilado de la comida) = 8,2 m³ aparentes, que a 1,5 m de altura piden 5,48 m², es decir **6 celdas** (rectángulo de 2 × 3) al empezar; crece solo si el volumen aparente lo pide. `[PREGUNTA: aplicada la recomendada — 6 celdas contiguas a la pila de leña y madera, factor 0,0025 tomado de la escala de almacenamiento; confirmar al integrar]`.
    - **Dónde se coloca:** en el rellano de generación, con un lado contiguo a la celda del punto de inicio y sin cubrirla ni pisar el agua, un camino ni la pila de comida, de modo que los 12 fundadores que duermen al raso en el punto de inicio tengan la pila a un paso. Si el rellano no admite el rectángulo de 7 × 10 celdas, se usa la forma de 70 celdas de 4 vecinos más compacta junto al punto de inicio, en orden determinista de celda. Las celdas de la pila no admiten edificios, caminos ni terraformación (almacenamiento, regla 1). `[PREGUNTA: aplicada la recomendada — 70 m² reservados contiguos al punto de inicio, rectángulo de 7 × 10 si cabe; el lado concreto lo fija generación al elegir el rellano]`.
 7. **Existencias iniciales** (decisión del usuario, 2026-11-27). En el campamento, desde el primer paso y reservables (necesidades requisito 10):
-   - **Comida** para `dias_comida_inicial` días de la colonia entera (F1): 3.287 kg con 12 colonos (540 × k, Cambio admin 2026-11-30). Dura hasta el final del día 30; el primer día de hambre es el 31 y, sin ninguna fuente, la colonia muere hacia el día 41.
-   - **Leña**: `lena_inicial_campamento_m3` = 1 m³ naturales × k = **6,09 m³** en la pila (necesidades D3; Cambio admin 2026-11-30). Los árboles de `lena_arranque_min_m3` = 7 m³ naturales × k = **~42,6 m³** (unos 213 chopos) que pone generación son **árboles en pie** (hay que talarlos) y **no** cuentan como existencias.
+   - **Escala (decisión del usuario, 2026-11-30, E-B2):** todos los valores de `data/` están en **unidades naturales** (por día natural). k = `factor_calendario` (6,0875) se aplica en un solo sitio: al crear la existencia en el mundo (este sistema multiplica una vez la cantidad natural por k) y, después, al retirar o avanzar en la simulación (necesidades, regla 21). Nunca se guarda un valor ya multiplicado en `data/` ni se multiplica una segunda vez lo que ya está en el mundo.
+   - **Comida** para `dias_comida_inicial` días de la colonia entera (F1): 540 kg naturales con 12 colonos = **3.287 kg** en la pila (× k). Dura hasta el final del día 30; el primer día de hambre es el 31 y, sin ninguna fuente, la colonia muere hacia el día 41.
+   - **Leña**: `lena_inicial_campamento_m3` = 1 m³ natural → **6,09 m³** en la pila (× k; necesidades D3). Los árboles de `lena_arranque_min_m3` = 7 m³ naturales (generación; **~42,6 m³** en el mundo, unos 213 chopos) son **árboles en pie** (hay que talarlos) y **no** cuentan como existencias.
    - Ninguna otra: ni madera, ni herramientas, ni semillas (D19: «los recursos son fijos»; las reservas configurables, fuera del MVP, generación).
 8. **Fundadores** (ciclo de vida regla 24; D19). Se crean `num_colonos_iniciales` = 12 colonos, uno por llamada a `crear_colono_inicial(edad)`, con la edad de F2 (16 a 45 años). Sin padres, sin parentesco entre sí, sin parejas ni gestaciones de partida (decisión del usuario, 2026-11-27, pregunta 9 de ciclo de vida). Los atributos innatos y el nombre los pone ciclo de vida y atributos, no este sistema; la marca `puede_gestar` la sortea ciclo de vida con `prob_gestante`. Se crean en un orden fijo (índice 1 a 12), que fija sus identificadores.
 9. **Primer día y primer año.** Los fundadores empiezan en el año 1, primavera, día 1, a `hora_inicio_h` (06:00 por defecto). El primer día es parcial (tiempo regla 3): sus tasas lentas y la edad avanzan solo desde esa hora; la muerte, la pareja y la concepción de ese día usan solo esa parte (ciclo de vida caso 15). **El primer año nunca es seco** (hidrología reglas 3 y 16: empieza en primavera con `nivel_acuifero_inicial_frac`; el pico de crecida nunca cae en el día 1): este sistema no lo calcula, solo depende de que el asentamiento se haga antes del arranque.
@@ -82,20 +83,23 @@ Cargar una partida Terminada entra directamente en Terminada, en pausa, con su r
 - **ciclo-de-vida:** ofrece `crear_colono_inicial(edad)` y el estado Colonia extinta; este sistema decide número y edades y reacciona a la extinción.
 - **necesidades:** pide el campamento (hogar por defecto) y las existencias iniciales de comida y leña.
 - **trabajo, recoleccion, almacenamiento:** el campamento como zona urbana implícita y edificio de trabajadores; su pila y sus límites.
+- **colonos/transporte (C-A5, recomendada del informe):** coloca a los fundadores en el punto de inicio cuando este sistema emite el comando de creación de cada colono (junto con ciclo de vida, que emite el suyo para los nacidos); este sistema no coloca ni mueve a nadie.
 - **tiempo:** pasa a En pausa tras crear la partida; se detiene al terminar.
 - **interfaz (por especificar):** pantalla de creación y pantalla de final.
 
 ## Fórmulas
 ### F1. Comida inicial
-`comida_inicial_kg = dias_comida_inicial × num_colonos_iniciales × consumo_comida_kg_dia`
+`comida_inicial_natural_kg = dias_comida_inicial × num_colonos_iniciales × consumo_comida_kg_dia`
+`comida_inicial_mundo_kg = comida_inicial_natural_kg × k`
 
 | Variable | Significado | Unidad | Rango | Fuente |
 |---|---|---|---|---|
 | `dias_comida_inicial` | Días de la colonia entera cubiertos | días | 1–60 | necesidades (30) |
 | `num_colonos_iniciales` | Fundadores | colonos | 1–50 | este sistema (12) |
-| `consumo_comida_kg_dia` | Consumo por colono y día | kg | > 0 | necesidades F6 (1,5) |
+| `consumo_comida_kg_dia` | Consumo **natural** por colono y día natural | kg | > 0 | necesidades F6 (1,5) |
+| `k` | `factor_calendario` | — | > 0 | tiempo / necesidades (6,0875) |
 
-Ejemplo (Cambio admin 2026-11-30, tiempo observable, opción C): `consumo_comida_kg_dia` es el consumo retirado del mundo por colono y día de juego, 1,5 kg naturales × k (k = `factor_calendario` = 6,0875) = **9,13 kg** (necesidades, F6; la comida inicial de 540 kg × k). 30 × 12 × 9,1313 = **3.287 kg**. Último día con comida: el día `dias_comida_inicial` (30); primer día de hambre: `dias_comida_inicial` + 1 (31): **la fecha no cambia**. Con 1 colono: 274 kg; con 50: 13.696 kg. Antes de k eran 540, 45 y 2.250 kg. Si necesidades cambia su consumo o k, la comida inicial se recalcula sola (no hay 3.287 en el código).
+Ejemplo (E-B2, decisión del usuario, 2026-11-30): el dato es **1,5 kg naturales**. 30 × 12 × 1,5 = **540 kg naturales**; × k = **3.287 kg** en la pila del mundo. (El mundo retira 1,5 × k = 9,13 kg por colono y día de juego, necesidades F6 y regla 21; 9,13 es el resultado de aplicar k, no el dato.) Último día con comida: el día `dias_comida_inicial` (30); primer día de hambre: 31: **la fecha no cambia**. Con 1 colono: 45 kg naturales (274 en el mundo); con 50: 2.250 (13.696). Si necesidades cambia su consumo o k, la comida inicial se recalcula sola (no hay 3.287 en el código).
 
 ### F2. Edad de un fundador
 `edad_i = edad_min_fundador + floor(u_i × (edad_max_fundador − edad_min_fundador + 1))`, con `u_i` ∈ [0, 1) sorteado con la clave (semilla, «fundador», i) para i = 1…`num_colonos_iniciales`.
@@ -137,6 +141,7 @@ Ejemplo: 12 → 12 plazas; con 12 fundadores, ninguno queda sin puesto genérico
 | colonos/trabajo | Fuerte | Campamento como zona urbana con aforo y genéricos | `aforo_inicial_campamento` | Aprobada |
 | produccion/recoleccion | Fuerte | Pila del campamento y sus límites; calendario del día ~26–28 | El campamento como destino | Aprobada |
 | logistica/almacenamiento | Fuerte | `pila_exterior` (dos) | Qué se guarda y cuánto al empezar | Aprobada |
+| colonos/transporte | Débil | Colocación de los fundadores en el punto de inicio (C-A5) | Comando de creación de cada fundador | Aprobada |
 | partida/tiempo | Fuerte | Estados Detenido / En pausa; `hora_inicio_h`; primer día parcial | Orden de pausar al terminar la creación y al extinguirse | Aprobada |
 | agua/hidrologia | Débil | Asentamiento previo; primer año nunca seco | — | Aprobada |
 | partida/guardado | Débil | — | Estado Terminada y su resumen; semilla y tamaño | Sin especificación |
@@ -154,7 +159,7 @@ Los parámetros de otras especificaciones se **usan** aquí y no se redefinen (u
 
 Validación: `edad_max_fundador` ≥ `edad_min_fundador`; `aforo_inicial_campamento` ≥ `num_colonos_iniciales` (aviso si es menor); `num_colonos_iniciales` ≥ 1.
 
-De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena_arranque_min_m3` (42,6; antes 7) y `nopalera_plantas_min` (974 nopales; antes 160; recolección propone, generación la pone); `dias_comida_inicial` (30), `consumo_comida_kg_dia` (9,13 por día de juego; 1,5 × k) y `lena_inicial_campamento_m3` (6,09; antes 1; necesidades); `limite_lena_campamento_m3` (24,4; antes 4,0) y `limite_madera_campamento_m3` (36,5; antes 6,0; recolección R24); (valores × k = 6,0875 desde el Cambio admin 2026-11-30); `hora_inicio_h` (06:00; tiempo); `prob_gestante` (ciclo de vida); `nivel_acuifero_inicial_frac` (0,3; hidrología). Todos provisionales hasta calibrar con el soak.
+De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena_arranque_min_m3` (7 naturales; ~42,6 en el mundo × k; generación) y `nopalera_plantas_min` (974 nopales; generación la pone, con su regla y tope propios); `dias_comida_inicial` (30), `consumo_comida_kg_dia` (1,5 naturales por día natural) y `lena_inicial_campamento_m3` (1 natural; 6,09 en el mundo; necesidades); `limite_lena_campamento_m3` (4,0 naturales; 24,4 en el mundo) y `limite_madera_campamento_m3` (6,0 naturales; 36,5 en el mundo; recolección R24); k = `factor_calendario` = 6,0875 (E-B2: `data/` en unidades naturales, k una sola vez, regla 7); `hora_inicio_h` (06:00; tiempo); `prob_gestante` (ciclo de vida); `nivel_acuifero_inicial_frac` (0,3; hidrología). Todos provisionales hasta calibrar con el soak.
 
 ## Requisitos visuales y sonoros
 - El valle se muestra al amanecer y se ve a los fundadores echar a andar (tiempo, caso 14; ciclo de luz).
@@ -183,5 +188,7 @@ De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena
 
 ## Preguntas abiertas
 Ninguna.
+
+Decisión del usuario, 2026-11-30 (revisión cruzada): E-B2 opción (a), `data/` en unidades naturales y k una sola vez. C-A5 aplicada con la recomendada del informe (sin pregunta nueva de diseño).
 
 Decisiones cerradas (usuario, 2026-11-29 y 2026-11-30; todas las recomendadas): días vividos del resumen = contador de días de la fecha, día entero en curso (regla 12); edades de los fundadores por sorteo uniforme (F2); sin forzar gestantes (caso 6); tras la extinción, pausa con pantalla de final y tres opciones (regla 11); contenido del resumen (regla 12); extinción definitiva aunque nazca un hijo en el mismo paso (caso 8); silencio ambiental al final; pila de material para leña y madera y pila exterior para la comida (regla 6).

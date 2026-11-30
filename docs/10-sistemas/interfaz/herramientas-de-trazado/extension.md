@@ -59,6 +59,8 @@ Trazar una acequia es esbozar un surco desde la toma hasta el campo: el jugador 
 
 Momento de referencia: el jugador activa la herramienta de acequias, marca la orilla del río y un bancal a 40 m, y baja la pendiente a 0,002 para que el agua corra más despacio; el perfil muestra que la solera queda a 0,9 m del terreno en una loma, y al añadir un segundo punto para rodearla la profundidad baja y el volumen de tierra baja con ella. Confirma sabiendo lo que ha elegido.
 
+D-A9 (revisión cruzada, 2026-11-30; recomendada del informe): la pendiente y el resto de cifras son una opción para quien las quiere. **Trazar sin cifras es el camino por defecto**: con dos puntos y el perfil a la vista se construye una acequia, una zona o un edificio sin escribir ningún número, como en la base (`especificacion.md`, Visión general).
+
 ## Diseño detallado
 ### Reglas
 

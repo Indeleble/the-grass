@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Tiempo de juego
 
+## Cambio admin (2026-11-30): revisión cruzada
+**C-A11** aplicado: la regla 12 ya no deja pendiente quién escribe la posición del colono; es de `colonos/transporte` (regla 1) y los demás envían comandos de colocación. **IDs duplicados CA-18b/18c/23e**: ya estaban separados en `pruebas.md` (CA-18b/CA-18b2, CA-18c/CA-18c2, CA-23e/CA-23e2); se comprueba que no hay IDs repetidos en la tabla. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Decisión del usuario tras probar `prototypes/vida-de-un-colono` (fuente: `propuesta-tiempo-observable.md`, marcada como adoptada). Aplicado en modo admin; `estado` sin cambios.
 - **Regla 4:** cinco clases. «Reloj del día» pasa a ser lo visible (×1); nueva clase **flujos de la actividad ×k** con k = `factor_calendario` (6,0875), sin parámetro nuevo: producción, consumo, obras, carga por viaje, práctica y desgaste. Opción C: el trabajo se ve a ritmo k; acumulador racional para actos discretos (6 o 7 por acto). Nuevo invariante: el total anual de cada flujo no depende de `dias_por_estacion`. La caducidad de la comida pasa a tasa lenta.

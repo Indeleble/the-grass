@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio admin (2026-11-30): revisión cruzada
+Recomendada confirmada por el usuario el 2026-11-30: identidad de `fallo_de_mod` = mod y día (regla 6, pregunta 24 cerrada). Sin otros hallazgos en avisos ni criterios nuevos en `pruebas.md`. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 Fuente: propuesta 7 de `panel-del-colono.md` y propuestas 5 y 6 de `opciones-y-mods`. Modo admin; `estado` sin cambios.
 - `texto_min_px`: anotado que también lo comparten el panel del colono y la lista, y las pantallas de partida (su dueño sigue siendo avisos).

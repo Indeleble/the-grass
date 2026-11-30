@@ -109,7 +109,7 @@ Pilares: el principio transversal (el mundo muestra, el aviso confirma y lleva l
 
    | `colono_fallecido` | `colonos/ciclo-de-vida`, regla 2: uno o más colonos pasan a Fallecido (cambio aprobado por el usuario, 2026-11-29) | Suceso | Informativo (nunca pausa) | El día de juego; agrupado por día: un solo aviso con todas las muertes del día | Ninguna · los colonos fallecidos del día, su edad y su causa | El árbol plantado por el primer difunto (menor identificador), si ya existe; si no, el hogar que tenía | Ninguna: no hay cadáver (ciclo de vida, regla 3); el rastro en el mundo es el árbol del difunto |
 
-   | `fallo_de_mod` | `partida/opciones-y-mods`, regla 21 (decisión del usuario, 2026-11-30; cambio admin 2026-11-30): un mod de código falla en ejecución (excepción o tiempo excedido) y sus comandos pendientes se descartan sin cambiar el estado | Suceso | Informativo; **nunca escala, nunca crítico y nunca pausa automática** | El mod y el día de juego; agrupado por día: un solo aviso por mod y día `[PREGUNTA: aplicada la recomendada — la identidad es el mod y el día, para que un mod que falla en cada paso no llene la lista]` | El mod, con su nombre y versión · que sus comandos pendientes se descartaron; el detalle técnico va al registro de mods, no al aviso | Ninguno: no hay lugar en el mundo | Ninguna: no hay estado en el mundo (regla 3: un informativo sin lugar no necesita señal) |
+   | `fallo_de_mod` | `partida/opciones-y-mods`, regla 21 (decisión del usuario, 2026-11-30; cambio admin 2026-11-30): un mod de código falla en ejecución (excepción o tiempo excedido) y sus comandos pendientes se descartan sin cambiar el estado | Suceso | Informativo; **nunca escala, nunca crítico y nunca pausa automática** | El mod y el día de juego; agrupado por día: un solo aviso por mod y día (decisión del usuario, 2026-11-30: la identidad es el mod y el día, para que un mod que falla en cada paso no llene la lista) | El mod, con su nombre y versión · que sus comandos pendientes se descartaron; el detalle técnico va al registro de mods, no al aviso | Ninguno: no hay lugar en el mundo | Ninguna: no hay estado en el mundo (regla 3: un informativo sin lugar no necesita señal) |
 
    No hay tipo de aviso de tramo del cauce cortado (regla 1; decisión del usuario, 2026-11-26).
 
@@ -505,7 +505,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 
 ## Preguntas abiertas
 
-24. **[PREGUNTA: aplicada la recomendada — identidad de `fallo_de_mod` = el mod y el día de juego (un aviso por mod y día)]** (regla 6; cambio admin 2026-11-30).
+24. ~~Identidad de `fallo_de_mod`~~. Cerrada el 2026-11-30, decisión del usuario: el mod y el día de juego (un aviso por mod y día; regla 6).
 
 Ninguna otra abierta (la 23 se resolvió el 2026-11-26, al final). Las diez que dejó la redacción las cerró el usuario el 2026-11-26; se conservan para la trazabilidad. Las decisiones de la primera revisión de diseño (2026-11-26) van en las 11 a 22.
 
