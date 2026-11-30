@@ -142,6 +142,8 @@ Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su pu
 - **C5. Hilo de la simulación frente al `RenderingDevice` principal.** El solver de GPU usa el dispositivo principal (ADR-0001 D2) y Godot desaconseja tocar la GPU desde otros hilos (documentación 4.7, «Thread-safe APIs», verificado con Context7). Si la simulación corre en un hilo propio (decisión 3), las llamadas a `IWaterSolver` deben ir al hilo principal por una cola. Lo resuelve ADR-0002.
 - **C6. Determinismo entre máquinas.** ADR-0001 D11 da el mismo hash solo en la misma máquina; como todo lee el agua, una semilla con el mismo registro de órdenes reproduce la partida en la misma máquina y no bit a bit en otra. El valle generado sí es igual en todas (el agua asentada no entra en su hash, TR-mapa-010). TR-determinismo-006 lo recoge; la descripción («mundo determinista por semilla») queda cumplida para el mundo inicial.
 
+- **C7. Orden de la fase 2 entre colonos.** colonos/transporte declara «necesidades → transporte de colonos → trabajo»; logística/transporte, «trabajo → necesidades → colonos/transporte» (C-A8: publicar antes, asignar después). Recomendada: la de logística, por ser la que aplica la revisión cruzada; corrección a colonos/transporte por `/propagate-design-change` (detalle en `determinismo.md` §2.1).
+
 ## Riesgos
 - **N-A1 (revisión cruzada 30b): unidades a medias.** Capacidades y recuentos en cuenta de mundo junto a flujos en natural en la misma tabla: un k de más o de menos. Requisito TR-datos-004; mitigación en `datos.md` (sufijo `_mundo` y validación).
 - **N-A3: parámetros con dos copias** (`jornada_max_h` en necesidades y trabajo). Requisito TR-datos-005; prueba automática de claves duplicadas.
@@ -181,7 +183,7 @@ Otras:
 8. **Humedad y acuífero (TR-agua-017).** Dirección del usuario: GPU junto al agua. Recomendada: medir con SP-7 antes de cerrar, por la lectura que necesitan suelo y vegetación cada día.
 9. **Modelo de guardado del terreno (TR-mapa-005).** (a) instantánea completa; (b) semilla + ediciones; (c) semilla + diferencias por trozo frente al terreno generado. Recomendada: **(c)**, medida en SP-9.
 10. **Escala objetivo de colonos (C4).** Recomendada: 500 vivos en el MVP, medir con ×2.
-11. **Conflictos C1 a C3.** Recomendadas las de la sección «Conflictos»; C2 y C3 piden `/propagate-design-change` en especificaciones aprobadas.
+11. **Conflictos C1 a C3 y C7.** Recomendadas las de la sección «Conflictos»; C2, C3 y C7 piden `/propagate-design-change` en especificaciones aprobadas.
 12. **Equipo de referencia y fps (TR-render-003).** Recomendada: el portátil de ADR-0001 a 60 fps y una GPU de gama media de hace unos 4 años como mínima.
 13. **Mods en el MVP.** Opciones y mods los deja en el vertical slice. Recomendada: en el MVP solo el registro de contenido por ID que admite parches (TR-datos-006) y la frontera de `ModApi` sin cargador; ADR-0021 tras SP-10.
 
@@ -190,6 +192,6 @@ Pendiente de los veredictos de `technical-director` y `lead-programmer` (se anot
 
 ## Preguntas abiertas
 1. [PREGUNTA] Las 13 decisiones pendientes de arriba.
-2. [PREGUNTA] Conflictos C1 a C6.
+2. [PREGUNTA] Conflictos C1 a C7.
 3. [PREGUNTA] Las `[PREGUNTA]` del registro TR (preguntas 1 a 14 de `requisitos-tecnicos.md`).
 4. [PREGUNTA] `tools/SimCli` no existe todavía y CLAUDE.md lo cita; entra con la primera historia de simulación o con `/setup-engine`.
