@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+Fuente: propuesta 7 de `panel-del-colono.md` y propuestas 5 y 6 de `opciones-y-mods`. Modo admin; `estado` sin cambios.
+- `texto_min_px`: anotado que también lo comparten el panel del colono y la lista, y las pantallas de partida (su dueño sigue siendo avisos).
+- Enlaces a `partida/opciones-y-mods` (reglas 7, 10, 12 y 13): pausa automática, volumen general y de avisos, reducir movimiento y alto contraste; dependencia de opciones pasa de «sin especificación» a aprobada.
+- Tipo nuevo `fallo_de_mod` (regla 6): suceso informativo con el nombre del mod, sin escalada ni pausa automática. `[PREGUNTA: aplicada la recomendada]`: identidad = el mod y el día de juego (pregunta 24).
+- Pruebas: CA-110.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Fuente: `interfaz/capas-de-informacion`, propuesta 5. Parámetros: anotado que `texto_min_px` (dueño: avisos) lo comparte capas. Sin cambio de reglas ni de pruebas. `estado` sin cambio.
 
