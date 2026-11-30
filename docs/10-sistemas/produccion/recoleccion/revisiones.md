@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recolección
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `agricultura/cultivos` (propuesta 3, pregunta 13; aprobada). `estado: aprobado` se mantiene. Frontera de la plantación (nopal plantado en zona `cultivo`, con F1 y F2 de recolección) añadida en la regla de arranque del campamento; botón del campamento (R27) con la tercera opción `cultivo`; filas de dependencia de agricultura/cultivos puestas al día. Sin cambio de fórmulas.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Nota de escala en la regla 12; F2 (horas naturales, carga y horas × k; tala = 9,9 min de reloj), F3 (capacidad × k), F4 (comida 3.287 kg, `H_puente` 5.040 kg, `N_min` 841, **nopalera de arranque 974** = 160 × k, mismo colchón del 16 % y hambre desde el día 191), F4b (plazos en días sin cambio), F5 (leña × k: 17,8–63,3 m³; 59–287 talas; leña en pie ~42,6 m³, 213 chopos; pila inicial 6,09 m³; límites de pila 24,4 y 36,5 m³), requisito a cultivos (109,6 kg/día) y nota de escala con CI-08 a CI-10 en pruebas. `[PREGUNTA: aplicada la recomendada — más nopales de arranque, no un k menor]`. Efectos en otras rutas (generación del mapa, inicio y fin: tratados en esta misma sesión; vegetación: 213 chopos de arranque, a revisar `plantas_arranque_max`).
 
