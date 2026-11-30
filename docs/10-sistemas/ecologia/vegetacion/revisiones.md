@@ -10,6 +10,9 @@ relacionados:
 
 # Registro de revisiones — Vegetación
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `agricultura/cultivos` (propuesta 1, pregunta 14; aprobada). `estado: aprobado` se mantiene. Regla 18: una celda con un cultivo anual en curso no es libre para la herbácea ni la dispersión. F7 (`c_cult`) y F8 (`T_cultivos`): se leen del cierre de ayer; los perennes cuentan con la cobertura y el consumo de su especie, sin suma de cultivos. `[PREGUNTA: aplicada la recomendada — sin escarda en el MVP; la alternativa (malas hierbas conviven) queda descartada por el usuario, pregunta 14]`. Pruebas: pendiente de añadir un criterio de la celda con cultivo no libre (propuesta para la principal o una sesión de pruebas).
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Confirmado sin cambios en el contenido: en la opción C se tala un árbol por acto (nada de talar varias plantas con un comando, que era de la B), el comando talar y su rendimiento (F11) no cambian, y todas las tasas de vegetación (crecimiento, vigor, rebrote, `recuperacion_vigor_tala_dia`) siguen por día natural × `factor_calendario`. Los talas de los colonos pasan a ir ×k por día de juego, igual que el rebrote, así que el cociente tala/rebrote queda en cifras reales (la leña del año 1 pide 213 talas por año natural, y no las 31 de antes, frente al mismo rebrote). Las muestras de helada y calor siguen por día de juego. `estado` sin cambios; especificación y pruebas intactas.
 
