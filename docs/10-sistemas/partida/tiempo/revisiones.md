@@ -677,3 +677,7 @@ Sesión principal en modo admin, decisión del usuario («recomendadas en todas�
 ## Cambio admin (2026-11-29): excepción a S1 para el agua
 Sesión principal en modo admin, decisión del usuario (ADR-0001 D6, D14). Sin /design-review; el estado no cambia.
 - Regla 4 (eventos): la tormenta cae repartida en su duración, y durante una tormenta los subpasos del agua de un paso pueden repartirse en varios fotogramas (paso atómico, resultado idéntico, se pierde tiempo real; 10 ms de agua por fotograma). pruebas.md: sin cambios (tiempo no tiene).
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicada la propuesta 2 de `opciones-y-mods`: regla 9, nota nueva: abrir el menú de opciones en partida pide Pausar, cerrarlo no reanuda, y no hay opción de velocidad. Criterio nuevo CA-60.

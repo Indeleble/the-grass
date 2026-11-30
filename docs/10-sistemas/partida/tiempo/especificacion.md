@@ -112,6 +112,7 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
      - La guarda va por tiempo, no por estado (decisión del usuario, 2026-11-25, decimoquinta revisión): si durante ella el jugador pasa a En pausa con el botón de pausa (clic o activación por teclado, que no reanudan y actúan), la guarda sigue hasta su plazo y el teclado no reanuda antes. Una pausa manual sin pausa automática previa no tiene guarda.
    - Al reanudar, se vuelve a la velocidad elegida.
    - El jugador la desactiva en `partida/opciones-y-mods`.
+   - **Menú de opciones** (Cambio admin 2026-11-30, `opciones-y-mods` reglas 2 y 8): abrir el menú de opciones en partida pide **Pausar** (Estados) y cerrarlo **no reanuda** el tiempo: el jugador reanuda con los controles de velocidad. No hay opción de velocidad en el menú: la velocidad se elige solo con los controles del tiempo.
 10. **La velocidad no cambia el resultado.**
     - **El registro de órdenes** guarda solo lo que entra de fuera de la simulación: las órdenes del jugador. Los comandos que emiten los sistemas y los mods en respuesta al estado no se registran, porque al repetir la partida se vuelven a emitir igual; registrarlos los aplicaría dos veces.
     - Un paso de simulación no se parte. Cada orden se sella con el número del **próximo paso que se va a ejecutar**, y se aplica al empezar ese paso: dada con el juego corriendo, en el paso siguiente; dada en pausa, en el primero tras reanudar.
