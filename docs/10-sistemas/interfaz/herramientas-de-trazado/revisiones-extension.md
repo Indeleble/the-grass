@@ -11,6 +11,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado, extensión
 
+## Aprobación (2026-11-30)
+El usuario aprueba la extensión y sus pruebas (decisiones recomendadas aceptadas; aprobación tras la revisión lean APPROVED). Quedan como menores el ADR S-7 y el tamaño de celda del ADR del terreno (hallazgos 11 y 12).
+
 Registro de revisiones de `extension.md` y `pruebas-extension.md`. La base tiene el suyo en `revisiones.md`.
 
 ## Redacción inicial — 2026-11-30 — sesión en paralelo `trazado-ext` (sin usuario)

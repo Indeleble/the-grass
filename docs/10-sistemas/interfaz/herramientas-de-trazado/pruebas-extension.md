@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Herramientas de trazado, extensión (acequias, zonas y edificios)
 sistema: interfaz/herramientas-de-trazado
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados:
   - docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md
