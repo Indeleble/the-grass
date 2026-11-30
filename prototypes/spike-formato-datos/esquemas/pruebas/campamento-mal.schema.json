@@ -1,0 +1,11 @@
+{
+  "$comment": "SPIKE — NO PARA PRODUCCIÓN / Fecha: 2026-11-30. Esquema con 3 violaciones de la convención _mundo, a propósito (M7). consumo_prueba_m3_dia es un campo de prueba, no del juego.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version_esquema": { "const": 1 },
+    "lena_inicial_campamento_m3_mundo": { "type": "number", "x-clase": "natural" },
+    "limite_lena_campamento_m3": { "type": "number", "x-clase": "mundo" },
+    "consumo_prueba_m3_dia": { "type": "number", "x-flujo": true }
+  }
+}

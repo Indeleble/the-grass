@@ -1,0 +1,15 @@
+{
+  "$comment": "SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿TOML o JSON con esquema para data/? (SP-5) / Fecha: 2026-11-30",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-grass.invalid/esquemas/campamento.schema.json",
+  "title": "Campamento (partida/inicio-y-fin)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version_esquema", "lena_inicial_campamento_m3", "limite_lena_campamento_m3_mundo"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version_esquema": { "const": 1 },
+    "lena_inicial_campamento_m3": { "type": "number", "minimum": 0, "x-clase": "natural" },
+    "limite_lena_campamento_m3_mundo": { "type": "number", "exclusiveMinimum": 0, "x-clase": "mundo" }
+  }
+}

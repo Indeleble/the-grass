@@ -1,0 +1,11 @@
+﻿El proyecto "FormatoDatos" tiene las referencias de paquete siguientes
+   [net8.0]: 
+   Paquete de nivel superior      Solicitado   Resuelto
+   > JsonSchema.Net               7.*          7.4.0   
+   > Tomlyn                       0.*          0.20.0  
+
+   Paquete transitivo      Resuelto
+   > Humanizer.Core        2.14.1  
+   > Json.More.Net         2.1.1   
+   > JsonPointer.Net       5.3.1   
+

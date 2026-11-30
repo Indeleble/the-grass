@@ -1,0 +1,10 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿TOML o JSON con esquema para data/? (SP-5) / Fecha: 2026-11-30
+// Parámetros del campamento (dueño: partida/inicio-y-fin). Prueba de la convención `_mundo` (N-A1 a).
+{
+  "$schema": "../../esquemas/campamento.schema.json",
+  "version_esquema": 1,
+  // natural: existencia inicial (recolección R24)
+  "lena_inicial_campamento_m3": 1,
+  // mundo: capacidad ya con k (recolección, CA-69: 24,4 con k; 4,0 en cifra natural)
+  "limite_lena_campamento_m3_mundo": 24.4
+}

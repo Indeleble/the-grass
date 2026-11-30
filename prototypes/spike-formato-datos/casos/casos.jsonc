@@ -1,0 +1,21 @@
+// SPIKE — NO PARA PRODUCCIÓN / Fecha: 2026-11-30
+// Casos de error (M3, M4) y archivo v1 (M5). Cada caso se genera desde datos/<formato>/recursos.*
+// sustituyendo texto. "esperado": fragmento de la clave que el error debe nombrar ("" = solo línea).
+[
+  { "caso": "01-sintaxis",          "esperado": "",                          "json": [["\"id\": \"piedra\",", "\"id\": \"piedra\""]],                 "toml": [["id = \"piedra\"", "id = \"piedra"]] },
+  { "caso": "02-clave-desconocida", "esperado": "recursos[piedra]",          "json": [["\"masa_por_unidad_kg\": 2600", "\"masa_por_unidad_k\": 2600"]], "toml": [["masa_por_unidad_kg = 2600", "masa_por_unidad_k = 2600"]] },
+  { "caso": "03-falta-obligatorio", "esperado": "recursos[comida]",          "json": [["\"unidad\": \"kg\",", ""]],                                  "toml": [["unidad = \"kg\"", ""]] },
+  { "caso": "04-tipo-erroneo",      "esperado": "recursos[tierra].masa_por_unidad_kg", "json": [["\"masa_por_unidad_kg\": 1600", "\"masa_por_unidad_kg\": \"1600\""]], "toml": [["masa_por_unidad_kg = 1600", "masa_por_unidad_kg = \"1600\""]] },
+  { "caso": "05-masa-no-positiva",  "esperado": "recursos[piedra].masa_por_unidad_kg", "json": [["\"masa_por_unidad_kg\": 2600", "\"masa_por_unidad_kg\": 0"]], "toml": [["masa_por_unidad_kg = 2600", "masa_por_unidad_kg = 0"]] },
+  { "caso": "06-unidad-invalida",   "esperado": "recursos[comida].unidad",   "json": [["\"unidad\": \"kg\"", "\"unidad\": \"t\""]],                  "toml": [["unidad = \"kg\"", "unidad = \"t\""]] },
+  { "caso": "07-kg-masa-distinta",  "esperado": "recursos[comida].masa_por_unidad_kg", "json": [["\"masa_por_unidad_kg\": 1, //", "\"masa_por_unidad_kg\": 1.5, //"]], "toml": [["masa_por_unidad_kg = 1 #", "masa_por_unidad_kg = 1.5 #"]] },
+  { "caso": "08-etiqueta-no-declarada", "esperado": "recursos[comida].etiquetas", "json": [["[\"alimento\"]", "[\"alimentos\"]"]],                 "toml": [["[\"alimento\"]", "[\"alimentos\"]"]] },
+  { "caso": "09-id-duplicado",      "esperado": "recursos[madera].id",       "json": [["\"id\": \"serrin\"", "\"id\": \"madera\""]],                 "toml": [["id = \"serrin\"", "id = \"madera\""]] },
+  { "caso": "10-id-no-ascii",       "esperado": "recursos[leña].id",         "json": [["\"id\": \"lena\"", "\"id\": \"leña\""]],                     "toml": [["id = \"lena\"", "id = \"leña\""]] },
+  { "caso": "M4-tres-errores",      "esperado": "*3",
+    "json": [["\"masa_por_unidad_kg\": 2600", "\"masa_por_unidad_k\": 2600"], ["\"unidad\": \"kg\"", "\"unidad\": \"t\""], ["\"masa_por_unidad_kg\": 1600", "\"masa_por_unidad_kg\": \"1600\""]],
+    "toml": [["masa_por_unidad_kg = 2600", "masa_por_unidad_k = 2600"], ["unidad = \"kg\"", "unidad = \"t\""], ["masa_por_unidad_kg = 1600", "masa_por_unidad_kg = \"1600\""]] },
+  { "caso": "M5-version-1",         "esperado": "v1",
+    "json": [["\"version_esquema\": 2", "\"version_esquema\": 1"], ["\"masa_por_unidad_kg\"", "\"masa_kg\""]],
+    "toml": [["version_esquema = 2", "version_esquema = 1"], ["masa_por_unidad_kg =", "masa_kg ="]] }
+]
