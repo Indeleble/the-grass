@@ -138,7 +138,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 20. **Sin predicciones** (criterio del usuario, 2026-11-25). Este sistema publica lo que ya pasa: niveles, estados, existencias, consumo ya hecho. Ningún texto, panel o aviso dice cuánto durará la comida, la leña o el agua, ni cuándo se agotará algo («para 12 días»). El jugador deduce el ritmo viendo la pila bajar (principio transversal).
 
 **E. Ritmo y orden**
-21. **Reloj del día** (`partida/tiempo`, regla 4: «comer, dormir»). Todo lo de este sistema va con el tiempo de mundo sin escalar, no con `factor_calendario`.
+21. **Reloj del día y flujos × k** (`partida/tiempo`, regla 4; Cambio admin 2026-11-30, tiempo observable, opción C). **Lo visible va con el tiempo de mundo sin escalar:** horas, rutina, niveles de necesidad, duración de los servicios y horas de agotamiento letal. **Lo que el colono saca del mundo va × k**, con k = `factor_calendario` (6,0875; sin parámetro nuevo): cada comando de consumo (agua, comida, leña) retira k veces la cantidad natural de F2 y el nivel sube lo mismo que subiría con la cantidad natural (el nivel es estado, no flujo). La ceniza y el aporte diario de agua (regla 13) escalan igual, para que los balances entre flujos humanos no cambien. Las cantidades no enteras las reparte el acumulador racional de recursos (su regla 6) y el tipo es del ADR.
     - Los niveles, las actividades y las decisiones de servicio corren en la **fase 2** de cada paso, con la hora del inicio del paso, en el orden de colono por identificador. Cada colono solo escribe lo suyo. Los comandos de reserva de un mismo recurso emitidos en el mismo paso se emiten ordenados por nivel de la necesidad (más bajo primero) y, si empatan, por identificador del colono (regla 29); el número de secuencia de `partida/tiempo` (regla 10) sale de ese orden de emisión.
     - Lo que quiera cambiar de otro sistema es un comando: beber (extracción de hidrología), consumir comida o leña y producir ceniza (recursos), y el comando de muerte por privación. Se aplica en la fase 1 del paso siguiente, en el orden total de comandos de `partida/tiempo`, y el nivel sube cuando se aplica con éxito. Si se rechaza, el colono lo reintenta (regla 12).
     - El paso diario interno (**fase 3**) corre en este orden (decisión del usuario, 2026-11-27 y 2026-11-29; coincide con trabajo y ciclo de vida): trabajo → atributos → ciclo de vida → necesidades. Necesidades asigna las plazas de vivienda, hace el aporte diario de agua (regla 13) y cierra el consumo del día (F6) para la interfaz. Corre después de la evaluación de Inundado de hidrología.
@@ -162,7 +162,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
     | `comida` | kg (masa 1) | alimento | — | Cultivos y recolección (sin especificar); existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida |
     | `ceniza` | m³ | enmienda | — | Calor mínimo (F5) | Enmienda del suelo (`mundo/suelo`); sin sumidero en el MVP |
 
-    Ninguno se deteriora en el MVP (recursos, regla 11); el deterioro de la comida llega con `produccion/cocina` y los almacenes cubiertos.
+    Ninguno se deteriora en el MVP (recursos, regla 11); el deterioro de la comida llega con `produccion/cocina` y los almacenes cubiertos. **Cuando llegue, la caducidad es una tasa lenta** (por día natural × `factor_calendario`, no por día de juego) para que las existencias, k veces mayores, no caduquen k veces más despacio (Cambio admin 2026-11-30; `[PREGUNTA: aplicada la recomendada — caducidad como tasa lenta]`).
 
     - **Masa de la ceniza:** 600 kg/m³ (`masa_por_unidad_kg` de `ceniza`), provisional hasta el soak (decisión del usuario, 2026-11-27). La de `comida` es 1 kg por kg.
     - **Ceniza sin almacenamiento ni reserva en el MVP** (aceptado por el usuario, 2026-11-27): ningún tipo de almacenamiento la admite, así que nunca es existencia ni se reserva. Su uso llegará con procesos o el compost.
@@ -268,7 +268,7 @@ Provisionales: cada sistema los confirma al especificarse.
 7. Publica las viviendas con su número de plazas, su sitio y cuándo se demuelen o se anegan.
 
 **A `partida/inicio-y-fin`** (`docs/10-sistemas/partida/inicio-y-fin/especificacion.md`, borrador; Cambio admin 2026-11-29)
-8. Da el campamento de la colonia (un punto) y las existencias iniciales de comida y leña. Comida suficiente para `dias_comida_inicial` días de la colonia entera (decisión del usuario, 2026-11-27). **Leña:** una pila de unos 1 m³ de leña (`lena_inicial_campamento_m3`, provisional, la ajusta el soak) ya almacenada en el campamento, como existencia que se puede reservar y quemar desde el primer día (decisión del usuario, 2026-11-27; los árboles de `lena_arranque_min_m3` de generación son árboles en pie y no cuentan como existencias). Requisito a un sistema sin especificar; incluye que el campamento tenga un almacenamiento donde esté la pila.
+8. Da el campamento de la colonia (un punto) y las existencias iniciales de comida y leña. Comida suficiente para `dias_comida_inicial` días de la colonia entera (decisión del usuario, 2026-11-27). **Leña:** una pila de unos 1 m³ naturales de leña (`lena_inicial_campamento_m3`, provisional, la ajusta el soak; existencia real × k = 6,0875 m³ desde el Cambio admin 2026-11-30) ya almacenada en el campamento, como existencia que se puede reservar y quemar desde el primer día (decisión del usuario, 2026-11-27; los árboles de `lena_arranque_min_m3` de generación son árboles en pie y no cuentan como existencias). Requisito a un sistema sin especificar; incluye que el campamento tenga un almacenamiento donde esté la pila.
 
 **A `logistica/almacenamiento` (aplicado en el documento aprobado, 2026-11-27)**
 9. La comida debe poder guardarse en el MVP: `pila_exterior` admite `comida` (decisión del usuario, 2026-11-27). La ceniza no se guarda: queda en montón.
@@ -278,13 +278,13 @@ Provisionales: cada sistema los confirma al especificarse.
 11. Añadir `comida` y `ceniza` al catálogo del MVP (regla 26) y la ceniza a la tabla de fuentes y sumideros; quemar leña es un comando que consume y produce a la vez.
 
 **A `mundo/generacion-del-mapa` (aplicado en el documento aprobado, 2026-11-27)**
-12. `lena_arranque_min_m3`: la regla ya no fija 5 m³. La calibración de F4 es la leña del año 1 (2,93 / 4,39 m³ con la mínima media; 4,73 / 7,10 con −2 °C, al raso) y el valor vive en generación del mapa (7 m³; decisión del usuario, 2026-11-29, R21).
+12. `lena_arranque_min_m3`: la regla ya no fija 5 m³. La calibración de F4 es la leña del año 1 (2,93 / 4,39 m³ con la mínima media; 4,73 / 7,10 con −2 °C, al raso) y el valor vive en generación del mapa (7 m³; decisión del usuario, 2026-11-29, R21; con k, ~42,6 m³: Cambio admin 2026-11-30).
 
 **A `produccion/recursos-y-materiales` (comprobado contra el documento aprobado, regla 8)**
 14. Las reservas de comida y combustible se piden por una cantidad exacta que se fija al reservar, y se liberan si el colono muere o aborta (regla 29); recursos deja al consumidor el orden, la cantidad y la cancelación. `lena` ya tiene la etiqueta `combustible` (regla 12 de recursos); los puntos por unidad (`calor_pts_por_unidad`) son un parámetro de este sistema.
 
 **A `produccion/recoleccion` o `agricultura/cultivos` (sin especificar)**
-15. Comida: el consumo de 12 colonos es de unos 18 kg al día (1,5 kg por colono, F6) y la comida inicial dura unos 30 días (`dias_comida_inicial` = 30, 540 kg); hace falta una primera fuente de comida antes del día 31 para que no haya hambre; sin ella, la colonia muere hacia el día 41 (decisión del usuario, 2026-11-27).
+15. Comida: el consumo de 12 colonos es de unos 109,6 kg por día de juego (1,5 kg naturales × k = 9,13 kg por colono, F6; antes 18 kg) y la comida inicial dura unos 30 días (`dias_comida_inicial` = 30, 3.287 kg = 540 × k; Cambio admin 2026-11-30); hace falta una primera fuente de comida antes del día 31 para que no haya hambre; sin ella, la colonia muere hacia el día 41 (decisión del usuario, 2026-11-27).
 
 **A `interfaz/avisos` (aplicado en el documento aprobado, 2026-11-27)** — en su catálogo (reglas 6 y 7):
 
@@ -332,7 +332,9 @@ La fórmula `cantidad` se define, por servicio, como la cantidad de recurso que 
 - **calor:** `m³ = min(m3_max_quema, (100 − nivel + calor_noche_pendiente) / calor_pts_por_unidad)`, con `calor_noche_pendiente` = 0 fuera de la franja previa al sueño (regla 15). El nivel sube `min(100 − nivel, m³ × calor_pts_por_unidad)` y el resto quemado descuenta el pendiente;
 - **descanso** (sin recurso): `nivel' = min(100, nivel + descanso_recuperacion_h × factor_refugio_descanso × dt_h)`, solo si duerme en su hogar. `factor_refugio_descanso` = 1 con plaza y `factor_descanso_al_raso` al raso.
 
-El nivel sube cuando se aplica el comando de consumo: `nivel' = min(100, nivel + cantidad_consumida × pts_por_unidad)`. La cantidad es la reservada, que con existencias escasas puede ser menor (regla 29); con agua escasa, la fracción recibida (regla 13).
+**Escala de flujo (Cambio admin 2026-11-30).** Las cantidades de arriba son **naturales** (por servicio); el comando retira `cantidad_comando = k × cantidad`, con k = `factor_calendario`, y los topes por servicio (`litros_max_bebida`, `kg_max_comida`, `m3_max_quema`) siguen siendo naturales: el tope de una ración de comida es 1 kg × k = 6,0875 kg retirados.
+
+El nivel sube cuando se aplica el comando de consumo: `nivel' = min(100, nivel + (cantidad_consumida / k) × pts_por_unidad)`. La cantidad es la reservada, que con existencias escasas puede ser menor (regla 29); con agua escasa, la fracción recibida (regla 13). Así el nivel sube igual que antes y el recurso baja k veces más.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -380,8 +382,8 @@ donde `Tmin_hogar` es la mínima local del día en el sitio del hogar del colono
 
 **Rango de salida:** 0 con Tmin_hogar ≥ `temp_confort_c`. Con −5 °C y al raso: 0,6 × 15 × 1,5 = 13,5 puntos/h. Este desgaste solo corre con el colono despierto o fuera de su hogar (F1); el de las horas de sueño se quema en la velada (regla 15), de modo que la leña de un día es la misma que si el calor bajase las 24 h.
 **Fuego de la noche:** `calor_noche_pendiente` = `desgaste_calor_h` × horas de la franja `dormir` (8 h). Con 3 °C y plaza: 4,2 × 8 = 33,6 puntos = 0,0056 m³; con −10 °C: 12 × 8 = 96 puntos = 0,016 m³ (dos quemas más, con el tope de 0,01).
-**Ejemplo:** Tmin 3 °C con plaza: 0,6 × 7 = 4,2 puntos/h = 100,8 al día, que son 0,0168 m³ de leña por colono y día (100,8 / 6.000).
-**Calibración (leña del año 1, decisión del usuario, 2026-11-29, R21):** todos los días con frío del año de 60 días (la mínima de `mundo/clima`, F3: 28 días de frío, el 1–9 y el 42–60), 12 colonos: con la mínima media, **2,93 m³ con plaza y 4,39 m³ al raso**; con −2 °C de microclima (caso de diseño al raso), **4,73 m³ con plaza y 7,10 m³ al raso**. Cálculo y sensibilidad en F5 de `produccion/recoleccion`. La ceniza es el 2 % (F5): 0,059 m³ y 0,088 m³ con la mínima media. Las anomalías y las hondonadas frías suben la cifra; por eso `lena_arranque_min_m3` = 7 (generación del mapa; sustituye al 5 de la calibración del primer invierno, que contaba 15 días con Tmin constante en 3 °C: 3,02 y 4,54 m³).
+**Ejemplo:** Tmin 3 °C con plaza: 0,6 × 7 = 4,2 puntos/h = 100,8 al día, que son 0,0168 m³ naturales de leña por colono y día (100,8 / 6.000) y **0,1023 m³ retirados por día de juego** (× k, regla 21).
+**Calibración (leña del año 1, decisión del usuario, 2026-11-29, R21):** todos los días con frío del año de 60 días (la mínima de `mundo/clima`, F3: 28 días de frío, el 1–9 y el 42–60), 12 colonos: con la mínima media, **2,93 m³ con plaza y 4,39 m³ al raso**; con −2 °C de microclima (caso de diseño al raso), **4,73 m³ con plaza y 7,10 m³ al raso**. Cálculo y sensibilidad en F5 de `produccion/recoleccion`. La ceniza es el 2 % (F5): 0,059 m³ y 0,088 m³ con la mínima media. **Con k (Cambio admin 2026-11-30, tiempo observable):** las mismas cifras × 6,0875: **17,8 m³ con plaza y 26,7 m³ al raso** con la mínima media; **28,8 m³ y 43,2 m³** con −2 °C (la ceniza, 0,36–0,86 m³). La leña de un día de 3 °C y plaza por colono es 0,1023 m³. Por eso la leña de arranque pasa de 7 a **~42,6 m³** (7 × k; generación del mapa, R21), la misma cobertura que antes. Las anomalías y las hondonadas frías suben la cifra; por eso `lena_arranque_min_m3` = 7 (hoy, ×k: 42,6) (generación del mapa; sustituye al 5 de la calibración del primer invierno, que contaba 15 días con Tmin constante en 3 °C: 3,02 y 4,54 m³).
 
 ### F5. Ceniza
 La fórmula `ceniza` se define, por quema, como:
@@ -395,7 +397,7 @@ La fórmula `ceniza` se define, por quema, como:
 **Rango de salida:** ≥ 0; la leña de un día de 3 °C con plaza (0,0168 m³, en varias quemas) deja 0,000336 m³; una quema de 0,01 m³ (el tope), 0,0002 m³. Es una cantidad exacta (recursos, regla 3; → ADR).
 
 ### F6. Consumo del día (calibración y consulta de ayer)
-`consumo_dia = desgaste_dia / pts_por_unidad`, con el desgaste del día de F1 y F4. Con los valores propuestos, un adulto consume **3 l** de agua (4 × 24 / 32) y **1,5 kg** de comida (2 × 24 / 32) al día, y un niño la mitad. El consumo ya hecho de ayer, por recurso, es el dato de interfaz (Requisitos de interfaz); el consumo futuro no se calcula ni se muestra (regla 20).
+`consumo_dia = k × desgaste_dia / pts_por_unidad`, con el desgaste del día de F1 y F4 y k = `factor_calendario` (regla 21; Cambio admin 2026-11-30). Con los valores propuestos, un adulto consume por **día natural** **3 l** de agua (4 × 24 / 32) y **1,5 kg** de comida (2 × 24 / 32), y por **día de juego** **18,26 l** y **9,13 kg** (× 6,0875); un niño la mitad. Doce colonos: 109,6 kg de comida al día de juego (antes, 18). La comida inicial de 3.287 kg (540 × k) sigue durando 30 días de juego. El consumo ya hecho de ayer, por recurso, es el dato de interfaz (Requisitos de interfaz); el consumo futuro no se calcula ni se muestra (regla 20).
 
 ## Casos límite
 1. **Si no hay fuente alcanzable de comida o leña** (sin existencias libres, o existencias que nadie puede alcanzar): el colono no puede servirse; sigue su rutina y su nivel baja (regla 10). Se dispara `sin_existencias` si el nivel está Urgente (regla 24).
@@ -418,7 +420,7 @@ La fórmula `ceniza` se define, por quema, como:
 18. **Si el jugador reduce a cero la leña de las pilas (límite 0, retirar almacenamiento):** un almacenamiento en retirada sigue siendo fuente (almacenamiento, regla 12). Un límite 0 impide que entre leña, no que se consuma la que hay.
 19. **Si una necesidad es de un mod y su fuente deja de existir:** el colono no puede servirla, como el caso 1.
 20. **Estrategias degeneradas.** Alojar a todos junto al agua y la pila no es una trampa: es diseñar la colonia. Los colonos no ganan nada por estar sin servir: el nivel solo se gasta. El jugador configura la jornada de cada edificio sin límites (regla 5b), pero `dormir` y las franjas de servicio mantienen su duración y, si la jornada no cabe en 24 h, es el trabajo el que se recorta: no hay forma de recortar el sueño o las comidas para producir más.
-21. **Partidas muy largas:** los niveles están acotados (0–100). La ceniza solo crece, a la vista, sin sumidero en el MVP (0,06 m³ por invierno con 12 colonos): no se borra (pilar 3). La precisión de las sumas pequeñas es del ADR (tipo numérico determinista).
+21. **Partidas muy largas:** los niveles están acotados (0–100). La ceniza solo crece, a la vista, sin sumidero en el MVP (0,06 m³ por invierno con 12 colonos; 0,36 m³ con k, regla 21): no se borra (pilar 3). La precisión de las sumas pequeñas es del ADR (tipo numérico determinista).
 
 ## Dependencias
 
@@ -504,7 +506,7 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 | `duracion_servicio_h` agua / comida / calor | 0,1 / 0,3 / 0,25 | 0,02–1 | Los servicios devoran el día | Ningún coste por servir | Reglas 10 y 11 |
 | `dias_comida_inicial` (para inicio y fin) | 30 | 5–120 | Sin presión de producir comida al principio | Hambre al empezar | Existencias iniciales (decisión del usuario, 2026-11-27) |
 
-**Calibración de partida.** Con los valores propuestos, a 1x, un adulto necesita 1,5 kg de comida y 3 l de agua al día, y un colono con plaza gasta 0,0168 m³ de leña por día de 3 °C. El soak ajusta las cifras con las de cultivos y recolección, cuando existan.
+**Calibración de partida.** Con los valores propuestos, un adulto necesita 1,5 kg de comida y 3 l de agua por día natural, y un colono con plaza gasta 0,0168 m³ de leña por día de 3 °C; el mundo los retira × k (regla 21): 9,13 kg, 18,26 l y 0,1023 m³ por día de juego (Cambio admin 2026-11-30). El soak ajusta las cifras con las de cultivos y recolección, cuando existan.
 
 **Para los modders:** el horario, los umbrales y las necesidades son datos. Un mod que añada una necesidad con nivel declara su fuente (recurso o actividad); el comportamiento lo pone este sistema.
 
@@ -579,7 +581,7 @@ Las 16 primeras, resueltas por el usuario el 2026-11-27 (la recomendación). La 
 10. **Resuelta (usuario, 2026-11-27): niños y edad adulta.** `factor_consumo_nino` = 0,5; el límite de la infancia (14) lo confirmó ciclo de vida como `edad_fin_infancia_anios` y necesidades lo lee de la etapa (2026-11-29).
 11. **Resuelta (usuario, 2026-11-27): avisos de la regla 24.** Adoptar `colono_en_carencia` (crítico, icono con texto) y `sin_existencias` (informativo), ya añadidos al catálogo de `interfaz/avisos` (aprobada). Sin aviso de falta de refugio.
 12. **Resuelta (usuario, 2026-11-27): quién mueve al colono hacia la fuente.** Este sistema emite la intención (destino y motivo); `colonos/transporte` la ejecuta; trabajo cede al colono mientras dure. Contrato provisional.
-13. **Resuelta (usuario, 2026-11-27): existencias iniciales.** `partida/inicio-y-fin` da comida para `dias_comida_inicial` = 30 días de la colonia (540 kg con 12 colonos) y la leña de arranque de generación; el soak lo calibra.
+13. **Resuelta (usuario, 2026-11-27): existencias iniciales.** `partida/inicio-y-fin` da comida para `dias_comida_inicial` = 30 días de la colonia (540 kg con 12 colonos; 3.287 kg desde el Cambio admin 2026-11-30, × k) y la leña de arranque de generación; el soak lo calibra.
 14. **Resuelta (usuario, 2026-11-27): trabajo extra y descanso.** Nada en el MVP: el descanso baja igual trabajando que no (F1); si el trabajo duro hubiera de cansar más, entra con `colonos/animo`.
 15. **Resuelta (usuario, 2026-11-27): consumo de ayer en el resumen.** Se muestra (dato pasado); el consumo de hoy y los días que quedan, no (regla 20).
 16. **Resuelta (usuario, 2026-11-27): calibración conjunta de niveles y horas letales.** Se calibran con el soak cuando existan cultivos, recolección y ciclo de vida, revisando si la muerte por frío o por sed llega demasiado deprisa.

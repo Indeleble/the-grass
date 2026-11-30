@@ -307,7 +307,7 @@ La fórmula `dias_practica` se define, por entrada de horas y día, como:
 
 `dias_practica = horas_trabajadas / jornada_referencia_h × factor_calendario`
 
-Usa `factor_calendario` y no los días que suma el día: una hora de trabajo vale siempre lo mismo, también el primer día parcial (decisión del usuario, 2026-11-26; caso límite 16). El desuso (F5) sí usa los días que suma el día, porque mide el tiempo que pasa.
+Usa `factor_calendario` y no los días que suma el día: una hora de trabajo vale siempre lo mismo, también el primer día parcial (decisión del usuario, 2026-11-26; caso límite 16). El desuso (F5) sí usa los días que suma el día, porque mide el tiempo que pasa. **No se escala dos veces** (Cambio admin 2026-11-30, tiempo observable): `horas_trabajadas` son horas de reloj del puesto, sin la k de las horas efectivas de `colonos/trabajo` (F3); `factor_calendario` entra una sola vez, aquí. Ninguna regla de este sistema cambia.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |

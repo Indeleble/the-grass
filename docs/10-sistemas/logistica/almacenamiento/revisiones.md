@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Almacenamiento
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Sin cambio de reglas ni de capacidades (geometría): nota de escala en Parámetros (carga por viaje × k, sitio apartado y montones de entrega × k, preparación a ritmo k, y lo que ocupan las existencias de arranque × k: comida 8,2 m³ aparentes, campamento ~104 m³ aparentes, pila de ~70 m²).
+
 ## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
 Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. **Regla 4:** local o general se mide en la **zona urbana** y las zonas de explotación que la solapan no cuentan; lo que producen los trabajadores de una zona urbana nace donde se produce y su destino es un local de esa zona urbana (una zona de explotación no tiene almacén). Sin cambios en `pruebas.md`: sus criterios hablan de zona urbana sin decirlo y los nuevos de zonas (CA-52, CA-66) cubren el caso.
 

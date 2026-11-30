@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. F3: `horas_efectivas` = horas en puesto × eficiencia × k (k = `factor_calendario`); la práctica y la jornada visible siguen ×1 (atributos no escala dos veces). Ejemplos y CA-10, CA-54 recalculados (19,48 horas efectivas por jornada de 8 h a eficiencia 0,40). Produccion y obras reciben horas de trabajo naturales equivalentes: sus horas por unidad no cambian. `estado: aprobado` se mantiene.
+
 ## Cambio admin (2026-11-29): inicio-y-fin
 Su dependencia de `partida/inicio-y-fin` pasa de «sin especificación» a enlazarla (borrador). Sin cambio de reglas. Informe: `production/informes/cambios-de-diseno/impacto-2026-11-29-inicio-y-fin.md`.
 

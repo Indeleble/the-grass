@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recursos y materiales
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Regla 6: nueva viñeta «flujos de la actividad × k» con el acumulador racional por acto (6 y 7 con k = 6,0875), sin multiplicar lo que entrega una planta o pieza; regla 11: la vida útil del deterioro pasa a tasa lenta (días naturales). `[PREGUNTA: aplicada la recomendada — caducidad como tasa lenta]`. Las pruebas no cambian (la conservación no se toca).
+
 ## Cambio aprobado por el usuario (2026-11-27): modelo de zonas urbanas, explotación y trabajadores
 Aplicado por la sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. **Regla 9:** «el almacén de su edificio o zona» es el de la zona urbana del trabajador que produce; una zona de explotación no tiene almacén. Sin cambios en `pruebas.md`.
 

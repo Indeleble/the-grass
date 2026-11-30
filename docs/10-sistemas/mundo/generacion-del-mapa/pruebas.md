@@ -9,6 +9,8 @@ relacionados:
 
 # Pruebas — Generación del mapa
 
+**Nota de escala (Cambio admin 2026-11-30, tiempo observable, opción C).** Con k = `factor_calendario` = 6,0875, los criterios CA-11b, CA-11c y CA-11j que usan `lena_arranque_min_m3` = 7, `plantas_arranque_max` = 40 y `radio_vegetacion_arranque_m` = 150 se ejecutan con los valores de `data/` actuales: **42,6 m³, 240 y 300 m** (213 chopos de 0,2 m³; V15: 240 ≤ 15 × π × 300² / 10.000 = 424; V21: 240 × 0,2 = 48 ≥ 42,6). Los contratos de prueba con valores propios (CA-11j) no cambian. Nuevo **CA-11k**: GIVEN los `data/` propuestos WHEN se valida THEN V15 y V21 pasan; y con `plantas_arranque_max` = 40 y 42,6 m³ V21 rechaza los datos nombrando el parámetro.
+
 Convenciones:
 - Los nombres entre comillas invertidas son parámetros de `data/` (ver la especificación).
 - **Lista fija de semillas:** los criterios "sobre las semillas de prueba" usan una lista fija de 100 semillas guardada junto a los tests, siempre la misma. El barrido largo usa otra lista fija de 1000.
