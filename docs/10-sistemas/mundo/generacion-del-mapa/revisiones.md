@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Generación del mapa
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Existencias de arranque × k (6,0875): `lena_arranque_min_m3` 7 → 42,6 (213 chopos); `plantas_arranque_max` 40 → 240 y `radio_vegetacion_arranque_m` 150 → 300 para cumplir V15 y V21 (`[PREGUNTA: aplicada la recomendada — plantas y radio, densidad sin cambio]`); `madera_arranque_min_m3` no cambia (las obras escalan horas, no materiales). La nopalera de arranque (974 nopales) sigue como propuesta de recolección, aún sin parámetro propio aquí. CA-11k nuevo en pruebas.
+
 ## Cambio admin (2026-11-29): inicio-y-fin
 Dependencia de `partida/inicio-y-fin` enlazada (borrador). La pantalla de creación y la semilla propuesta tienen dueño en inicio-y-fin; la simulación no admite semilla vacía (la repone `src/Game`). `nopalera_plantas_min` no existe en esta especificación: es de `produccion/recoleccion` (ver informe). Informe: `production/informes/cambios-de-diseno/impacto-2026-11-29-inicio-y-fin.md`.
 
