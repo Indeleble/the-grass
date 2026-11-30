@@ -42,11 +42,11 @@ La vegetación del valle como un conjunto de plantas reales que nacen, crecen, e
 Vegetación es un sistema de simulación con efecto visible: es "ambos".
 
 - **Qué es.** El estado de cada planta del valle y de la herbácea de cada celda, y las reglas por las que cambian. Una planta vive si su sitio le da agua, suelo, luz y temperatura dentro de lo que tolera su especie; crece tanto más deprisa, y llega a un tamaño máximo tanto mayor, cuanto mejor es el sitio. En el margen de su rango vive, pero poco desarrollada. Si el sitio empeora por debajo de ese margen, pierde vigor y muere. Las adultas dispersan semillas a su alrededor, y las que caen en un sitio bueno germinan. Las que rebrotan vuelven a crecer de la cepa cuando se talan.
-- **Cómo interactúa el jugador.** De forma indirecta, creando condiciones (pilar 2): lleva agua (canales, riego), cambia el relieve, tala, construye, y en fases posteriores planta (reforestación, viveros). Nunca ordena que una planta crezca ni elige su tamaño. En el MVP actúa sobre la vegetación con el agua, la terraformación y la tala; el árbol del difunto lo planta `colonos/ciclo-de-vida`.
+- **Cómo interactúa el jugador.** De forma indirecta, creando condiciones (pilar 2): lleva agua (canales, riego), cambia el relieve, tala, construye, y planta de forma mínima (regla 29; viveros y plantación por zonas en fases posteriores). Nunca ordena que una planta crezca ni elige su tamaño. En el MVP actúa sobre la vegetación con el agua, la terraformación y la tala; el árbol del difunto lo planta `colonos/ciclo-de-vida`.
 - **Qué publica.** La cobertura vegetal por celda (con los cultivos según su fase), el consumo de agua de las plantas por celda, el aporte de materia orgánica por celda, y el estado de cada planta para la vista y los demás sistemas.
 - **Qué perdería el juego sin ella.** El pilar 1 se queda sin su tercera pata: el agua no tendría a quién dar vida, el microclima no cambiaría, la leña sería una reserva que se agota (el calor del invierno, un temporizador) y el valle no podría volverse verde.
 
-Fuera del MVP: viveros y plantación por zonas (`ecologia/reforestacion`), fauna, plagas y polinización (`ecologia/fauna`), pastoreo (`agricultura/ganaderia`), fuego, especies descubiertas fuera del valle (exploración, D22) y el uso medicinal de las plantas (`colonos/salud`). La especificación deja preparado dónde entran (Interacción con otros sistemas).
+Fuera del MVP (la plantación mínima de la regla 29 sí entra): viveros y plantación por zonas (`ecologia/reforestacion`), fauna, plagas y polinización (`ecologia/fauna`), pastoreo (`agricultura/ganaderia`), fuego, especies descubiertas fuera del valle (exploración, D22) y el uso medicinal de las plantas (`colonos/salud`). La especificación deja preparado dónde entran (Interacción con otros sistemas).
 
 ## Fantasía del jugador
 Elegida por el usuario el 2026-11-27 (pregunta 1): la fantasía de cuidar sitios y que el verde siga al agua. El jugador no cuida plantas: cuida sitios, y la vegetación le contesta.
@@ -145,6 +145,8 @@ Alternativas descartadas por el usuario (pregunta 1): el foco en el bosque funer
     - Las tasas lentas se aplican con su solución exacta para v constante en el paso (F1, F6, F8, F10), así que el invariante por proceso de tiempo se cumple por construcción mientras v no cambie dentro del día (→ ADR si se quiere más fino).
 26. **Determinismo.** Vegetación usa su propio flujo de números aleatorios, separado de los de clima, para la edad máxima de cada planta, la dispersión y la germinación (→ ADR: flujos y su derivación, para que añadir una especie no desplace los sorteos de las demás). Los sorteos se hacen en el orden de especie y de identificador de planta. Con la misma semilla, los mismos datos y los mismos comandos en los mismos pasos, la vegetación es la misma en el mismo equipo, a cualquier velocidad.
 27. **Estado inicial.** La generación entrega cada planta con identificador, especie, posición y edad (su regla 8). Al terminar el asentamiento del agua, vegetación completa cada planta: S sale de su edad con v = 1 y σ = 1 (F6 invertida), `S_raiz` = S, `s_base` = 0, σ = 1, H_ef es la H de su raíz con el agua asentada, y sortea su edad máxima en el orden de identificador. **Decisión del usuario (2026-11-27, pregunta 29a):** S no se limita a S_pot en el arranque: una planta generada en un sitio pobre (grava) arranca con el tamaño de su edad, no con el que su sitio le permitiría, y no encoge (regla 10); lo que cambia con el sitio es lo que crece después. Se hace así para que V16 y V21 de la generación se cumplan con las cantidades de la lista. La herbácea de cada celda empieza en su objetivo con el agua asentada (F8), sin biomasa seca. Durante el asentamiento, vegetación no avanza, e hidrología usa la cobertura de las plantas generadas, sin herbácea (contrato provisional de hidrología).
+28. **Fruta del nopal** (decisión del usuario, 2026-11-30, E-B1 (a): la fruta pasa a vegetación; antes era una propuesta de `produccion/recoleccion`). Una especie puede tener `comida_kg_adulta` > 0: la fruta que da una adulta plena por temporada, en kg de `comida` (unidades naturales: la fruta no escala con k; k se aplica al retirar, `partida/tiempo`, F2). En el MVP solo el `nopal` (6 kg). La fruta de una planta es la de F13: crece con su tamaño y vigor, madura durante `dias_maduracion` desde `dia_inicio_fruto` y se puede cosechar en la ventana de `dias_ventana` días. **Vegetación publica cuánta fruta madura hay en cada planta (`disponible`); no la recoge ni la lleva**: recoger frutos y su destino son de `produccion/recoleccion` (regla 8), que descuenta `cosechado_p` (estado de la planta, va al guardado) y le avisa a vegetación. Lo no cosechado al acabar la ventana se pierde (no se acumula entre temporadas). Fruta no es madera, leña ni residuo: una planta con fruta sigue necesitando al menos una de las tres (recursos, regla 2). Una planta muerta o con S < `s_fructifica_min` no da fruta. La nopalera de arranque (cuántas plantas y dónde) es de `mundo/generacion-del-mapa`, regla 8 (nopalera).
+29. **Plantación mínima en el MVP** (D-A3, revisión cruzada 2026-11-30; `[PREGUNTA: aplicada la recomendada — el MVP trae una plantación mínima con el comando plantar, para que la fantasía de «después de reforestar» de hidrología sea posible; el diseño de viveros y de plantación por zonas sigue en Vertical slice]`). Además del árbol del difunto, el jugador puede plantar plántulas de una especie en celdas libres con una herramienta mínima (marca individual, sin zonas ni vivero, sin coste de semilla propio del MVP) que emite el comando `plantar` (regla 17); lo especifica `ecologia/reforestacion` y mientras no exista, el comando se envía desde SimCli. Sigue valiendo la regla 17: no se comprueba la viabilidad y la planta puede morir.
     - **Plantas de arranque adultas.** Para que se cumplan tal cual V16 y V21 de la generación (madera y leña de arranque con la cantidad por planta de la lista), el rango de edades de colocación de las especies que pueden ser de arranque empieza en una edad que da S ≥ `s_madurez`, y una planta con S ≥ `s_madurez` entrega la cantidad entera de la lista (F11). Lo comprueba la validación de datos (Parámetros).
 
 ### Estados y transiciones
@@ -179,7 +181,7 @@ Vegetación cambia solo su propio estado. Los demás sistemas le mandan comandos
 | mundo/clima | Foto del microclima del día (mínima y máxima locales); ET0 de la estación (F9) | Cobertura por celda (la de hoy, en la fase 5) | Clima (el microclima); vegetación (la cobertura, y que sea 0 en muro y roca) |
 | mundo/generacion-del-mapa | Plantas iniciales (identificador, especie, posición, edad); sustrato de la capa; mapa estático del agua | Condición de colocación de cada especie (regla 8, F4); madera, leña y residuo vegetal por planta adulta; rango de edades de colocación | Vegetación (las condiciones y las cantidades); generación (dónde coloca) |
 | mundo/terraformacion | Comando retirar (plantas de la huella); aviso de zona modificada; sustrato de la capa, muros y paredes | Madera, leña y residuo vegetal de cada planta retirada (F11); plantas de una huella (para su F3) | Terraformación (la obra y su coste); vegetación (lo que da cada planta) |
-| produccion/recoleccion | Comando talar | Madera, leña y residuo vegetal de la planta talada (F11); qué plantas hay y en qué estado | Recolección (el trabajo y el destino); vegetación (lo que da y lo que pasa con la planta) |
+| produccion/recoleccion | Comando talar; cosecha de fruta (`cosechado_p`) | Madera, leña y residuo vegetal de la planta talada (F11); fruta madura disponible (F13, regla 28); qué plantas hay y en qué estado | Recolección (el trabajo y el destino); vegetación (lo que da y lo que pasa con la planta) |
 | produccion/recursos-y-materiales | IDs `madera`, `lena`, `residuos_vegetales`; `masa_por_unidad_kg` de cada uno (F10); celdas con montón (regla 18) | Cantidades por planta (m³) | Recursos (catálogo); vegetación (cantidades) |
 | mundo/suelo | Salud del suelo 0–100 por celda, cerrada en la fase 3 de hoy (la fertilidad de F3); `MO` y `pH` en bruto (sin uso por especie en el MVP) | Aporte de materia orgánica por celda, en kg por celda y paso (el total del paso, sin dividir por Δ; F10), con las fijadoras ya incluidas en su valor (requisitos S1–S6, contrato con suelo, su regla 15) | Suelo (la salud y qué hace con la materia orgánica); vegetación (el aporte) |
 | agricultura/cultivos | Cobertura y consumo de agua de sus campos por celda, según su fase (provisional: 0) | — (vegetación los suma a lo que publica) | Cultivos (sus valores); vegetación (la suma publicada) |
@@ -436,6 +438,23 @@ La fórmula se define como:
 - **Esperar a la adulta** (12 años): 0,4 m³ una vez, unos **0,033 m³ al año**.
 Así, un turno de 2 a 5 años rinde de 1,9 a 2,7 veces más por año que esperar a la adulta y es sostenible, y talar cada año rinde menos que esos turnos y acaba con la cepa: el monte bajo real. (Antes de esta decisión, con `recuperacion_vigor_dia` la cepa se curaba en unos 4 días de juego y el monte bajo anual rendía unas 3,6 veces lo de esperar.) Un chopo muerto hace 5 años de calendario (unos 1.826 días naturales, cualquiera que sea `dias_por_estacion`) con 0,4 m³ al morir conserva 0,4 × e^(−4,21 × 10⁻⁴ × 1.826) = 0,186 m³ de madera: aún es muerta en pie (46 % > `fraccion_tocon`).
 
+### F13. Fruta madura de una planta (E-B1, 2026-11-30)
+
+`C_p = comida_kg_adulta[e] × g_f × σ` con `g_f = mín(S, s_madurez) / s_madurez` si S ≥ `s_fructifica_min` y la planta está viva, y `g_f = 0` si no.
+`maduro(d) = C_p × mín(1, k / dias_maduracion)` con `k = d − dia_inicio_fruto + 1` (días de juego) si `1 ≤ k ≤ dias_ventana`, y 0 fuera de la ventana.
+`disponible(d) = máx(0, maduro(d) − cosechado_p)`.
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|----------|------|-------|--------|--------|-------------|
+| `comida_kg_adulta[e]` | float | ≥ 0 | kg por temporada (natural) | data/ | Fruta de una adulta plena; 0 = sin fruta. Nopal: 6 |
+| S, `s_madurez`, σ | float | 0–1 | — | calculado · data/ | F6 y F5 |
+| `s_fructifica_min` | float | 0–`s_madurez` | — | data/ | Tamaño mínimo para dar fruta (nopal: 0,5) |
+| `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` | int | ≥ 1; `dias_maduracion` ≤ `dias_ventana` | días de juego | data/ | Nopal: 16, 15 y 8 (el verano de `dias_por_estacion` = 15) |
+| `cosechado_p` | float | 0–`C_p` | kg | calculado (estado de la planta) | Lo ya cosechado esta temporada |
+
+**Rango de salida:** 0 a `comida_kg_adulta`. **Ejemplo:** nopal adulto (S ≥ 0,9, σ = 1): el día 1 de la ventana, 0,75 kg maduros; el 4, 3 kg; del 8 al 15, 6 kg. Un nopal joven con S = 0,45 (< `s_fructifica_min`) no da nada; con `s_fructifica_min` = 0,4 y S = 0,45, g_f = 0,5 y da 3 kg. La aritmética es exacta (recursos, regla 3).
+
 ### F12. Dispersión
 
 La fórmula se define como:
@@ -599,6 +618,9 @@ La validación al arrancar comprueba el rango de cada parámetro y estas restric
 | `estacion_dispersion`, `propagulos_por_anio`, `radio_dispersion_m`, `prob_establecimiento`, `distancia_min_m` | estación; —; m; —; m | —; 0–200; 0–500; 0–1; 0–20 | F12, reglas 16 y 17 |
 | `distancia_agua_min_m`, `distancia_agua_max_m` | m | 0–5000 | F4 |
 | `madera_m3`, `lena_m3`, `residuo_m3` | m³ por planta adulta | ≥ 0, no las tres 0 | F11; generación V16, V21 |
+| `comida_kg_adulta` | kg de `comida` por planta adulta y temporada (natural) | ≥ 0 (0 = sin fruta; nopal: 6) | F13, regla 28; recolección F1 y F4 |
+| `s_fructifica_min` | — | 0–`s_madurez` (nopal: 0,5) | F13 |
+| `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` | días de juego | ≥ 1; `dias_maduracion` ≤ `dias_ventana` (nopal: 16, 15, 8) | F13 |
 | `hojarasca_kg_m2_anio` | kg/m² y año | 0–2 | F10 |
 | Solo la herbácea: `crecimiento_herb_dia`, `agostamiento_herb_dia`, `biomasa_herb_kg_m2` | 1/día natural; kg/m² | 0,001–0,5; 0–2 | F8 |
 
@@ -692,7 +714,9 @@ Mientras se use greybox y Kenney, se describe qué debe leerse, no el arte final
 
 ## Preguntas abiertas
 
-Las preguntas 1 a 21 (con 6b y 13b) están **resueltas por el usuario el 2026-11-27, con la opción recomendada en todas**, y las 22 a 28, que salen de la primera `/design-review`, también (con la ampliación de diseño del paradigma de la viabilidad continua, 22). Las 29 a 31, surgidas al aplicarlas, se resolvieron el 2026-11-27 con la opción recomendada: **no queda ninguna pregunta abierta**. Se conservan numeradas porque otros documentos las citan.
+Las preguntas 1 a 21 (con 6b y 13b) están **resueltas por el usuario el 2026-11-27, con la opción recomendada en todas**, y las 22 a 28, que salen de la primera `/design-review`, también (con la ampliación de diseño del paradigma de la viabilidad continua, 22). Las 29 a 31, surgidas al aplicarlas, se resolvieron el 2026-11-27 con la opción recomendada: **no queda ninguna pregunta abierta** salvo la de la revisión cruzada (2026-11-30). Se conservan numeradas porque otros documentos las citan.
+
+- `[PREGUNTA: aplicada la recomendada — plantación mínima en el MVP con el comando plantar (regla 29, D-A3 de la revisión cruzada); ¿se mantiene, o la reforestación entera sigue en Vertical slice?]`
 
 1. **Resuelta (usuario, 2026-11-27): fantasía del jugador.** (a) Cuidar sitios y que el verde siga al agua.
 2. **Resuelta (usuario, 2026-11-27): herbácea espontánea en el MVP.** Sí, como capa por celda.

@@ -155,3 +155,8 @@ Sesión principal en modo admin, decisión del usuario («recomendadas en todas�
 Sesión auxiliar de la principal en modo admin (ciclo de vida, requisito 12; R22 de recolección). El estado sigue siendo aprobado.
 - **Regla 17:** el comando plantar admite una etiqueta de origen (`difunto`) y vegetación publica el estado de la planta por identificador. **Regla 21 y casos límite:** un árbol con etiqueta `difunto` no es talable (se rechaza el comando; sí se puede retirar).
 - pruebas.md: CA-62 y CA-63.
+
+## Cambio admin (2026-11-30): revisión cruzada
+- **E-B1 (decisión del usuario, (a)):** la fruta del nopal pasa a vegetación: regla 28, F13, parámetros `comida_kg_adulta` (6), `s_fructifica_min`, `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` y fila de Interacción con recolección. La nopalera de arranque y su tope son de generación.
+- **D-A3 (recomendada):** regla 29, plantación mínima en el MVP con el comando `plantar` (`[PREGUNTA: aplicada la recomendada …]` también en Preguntas abiertas).
+- pruebas.md: CA-67 (fruta) y CA-68 (plantación mínima).
