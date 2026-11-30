@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Cultivos
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuente: `agua/riego`, propuesta 1. Referencias cruzadas (Fuera de alcance «Riego», dependencias y tabla de acoplamiento) a `agua/riego` y a la celda ocupada por acequia (N1); sin cambio de reglas. El texto de la propuesta citaba una «decisión 20»; en esta especificación la decisión 20 es la de avisos, así que la nota se puso en el apartado de riego. `estado` sin cambio.
+
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas, con el modelo de tiempo observable ya aplicado y la última recomendada (más nopales de arranque) aceptada.
 

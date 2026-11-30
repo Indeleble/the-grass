@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+F5 incluye las extracciones de pozos (`X_tramo`, paso diario, F3 de obras); regla 12 y Dependencias actualizadas (enlaces a riego y obras); la capa Acuífero declara cadencia diaria; añadido CA-15h. Sin cambio de `estado`. Decisión aplicada: las extracciones a lámina siguen en la fase 1 (la propuesta de riego decía fase 2, en contradicción con la regla 15 y `partida/tiempo`; `[PREGUNTA: aplicada la recomendada …]` en la regla 12).
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Regla 17: el consumo, acarreo y riego a mano de los colonos pasan de «reloj del día, sin escalar» a flujo de actividad × k (`factor_calendario`); los aportes de vuelta también ×k. Regla 14 (relojes): cierra la pregunta 2 de `partida/tiempo`. El método del agua no se toca. `estado` sin cambios.
 

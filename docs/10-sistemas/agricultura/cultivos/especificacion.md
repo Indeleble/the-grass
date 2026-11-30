@@ -26,7 +26,7 @@ Es el **requisito que dejó `produccion/recoleccion`**: la nopalera de arranque 
 - Requisitos que otros dejan a cultivos: necesidades y recolección (comida sostenida), vegetación (cobertura `c_cult` y demanda `T_cultivos`; orden hidrología → suelo → vegetación → cultivos; tolerancia por especie a pH y sal, aplazada), suelo (aporte por el mismo canal, que puede ser negativo; rotación, monocultivo y barbecho), zonas (tipo de explotación `cultivo` con bancales como contenido), clima (qué le hace una helada a un cultivo), hidrología (los cultivos suman su consumo en T_plantas).
 
 **Fuera del MVP** (cada punto con su motivo; los no decididos son preguntas):
-- **Riego** (`agua/riego`, sin especificación): el MVP es de **secano**. Cultivos solo lee la humedad `H`; cuando exista riego subirá `H` por el aporte de hidrología (su regla 12) y cultivos no cambia (regla 13).
+- **Riego** (`agua/riego`): el MVP de cultivos es de **secano**. Cultivos solo lee la humedad `H`; el riego sube `H` por el aporte de hidrología (su regla 12) y cultivos no cambia (regla 13). El riego está especificado en `agua/riego` (borrador, 2026-11-30; con acequias y pozos de `agua/obras-hidraulicas`): cultivos solo lee `H`, sin cambios. Una celda de la zona con la acequia (la de menor cota de la cara) está ocupada y no se siembra (`agua/obras-hidraulicas`, regla 3, N1); la alta sí.
 - **Plagas, hongos y roedores** (B: §Plagas): dependen de biodiversidad, fauna y almacenes cerrados (`ecologia/fauna`, Vertical slice; vegetación ya los dejó fuera). Pregunta 8.
 - **Hortalizas, árboles frutales distintos del nopal, cultivos industriales, forraje y pastos** (B: §Catálogo): el esquema de datos los admite sin lógica nueva, pero necesitan riego, procesos (aceite, fibra, harina) o ganadería. Pregunta 1.
 - **Calidad de la cosecha** (B: §Rendimiento y Calidad): sin consumidor en el MVP (la comida es genérica por kilo). Pregunta 7.
@@ -125,7 +125,7 @@ Al pasar a Vacía la celda hace avanzar su posición en la rotación. Una celda 
 | produccion/recursos-y-materiales, logistica/almacenamiento | Hueco y pilas locales, reservas, montones | Entrada de `comida` (extraída), consumo de `comida` como semilla | Recursos y almacenamiento (reglas); cultivos (cuánto) |
 | colonos/necesidades | Consumo de comida (18 kg por día natural para 12 colonos, × k = 109,6 kg por día de juego) | `comida` en pila | Necesidades |
 | partida/tiempo | Fecha, estación, `factor_calendario`, fases del paso | — | Tiempo |
-| agua/riego (sin especificación) | — | Nada hoy; riego subirá `H` por el aporte de hidrología | Riego |
+| agua/riego (borrador) | — | Nada: riego sube `H` por el aporte de hidrología y cultivos solo lee `H` | Riego |
 | agricultura/ganaderia, produccion/procesos-y-subproductos (sin especificación) | Rastrojo como forraje o cama; enmiendas | Más adelante, rastrojo recogible y grano para pienso o harina | Ellos y cultivos, a acordar |
 | interfaz/capas-de-informacion | — | Estado de cada celda anual (vacía, fase, madura) para la vista | Cultivos (el dato) |
 
@@ -252,7 +252,7 @@ Se formula la respuesta de un cultivo anual a su sitio como la de una planta de 
 | colonos/necesidades | Fuerte | Demanda de comida | Aprobada | Necesidades, F6 y regla 27 |
 | partida/tiempo | Fuerte | Fases, `factor_calendario`, orden | Aprobada | Tiempo, reglas 4 y 12 |
 | logistica/transporte, colonos/transporte | Débil | Carga, velocidad y acarreo de montones | Sin especificación | Provisional: 20 kg de carga, 1,08 m/s |
-| agua/riego | Débil | Subirá `H` | Sin especificación | Ninguno hoy (regla 13) |
+| agua/riego | Débil | Sube `H` | Borrador (2026-11-30) | Ninguno: cultivos solo lee `H` (regla 13) |
 | agricultura/ganaderia, produccion/procesos-y-subproductos, produccion/cocina, ecologia/fauna | Débil | Rastrojo, harina, enmiendas, plagas | Sin especificación | Aplazados (fuera del MVP) |
 | construccion/edificios | Débil | Edificio de trabajadores genérico | Aprobada | Sin edificio propio en el MVP |
 | interfaz/capas-de-informacion | Débil | Estado de cada celda | Aprobada o en curso | Cultivos da el dato |

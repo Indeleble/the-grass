@@ -124,7 +124,8 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 - El agua del canal es agua de las celdas: no hay un almacén aparte. El tope del donante se aplica a la suma de los dos caudales de la cara.
 - Coste: un caudal más por cara con canal.
 - Medido (S-7 P4, **M**): caudal en régimen con error ≤ 1,3 %; llegada con 0–3 min de retraso en recta y hasta 9 min en la diagonal de 1 m. En diagonal falta corregir el largo de la zanja en las celdas de esquina (sin medir).
-- Quién crea los canales, con qué herramienta y con qué anchos: la especificación `agua/obras-hidraulicas`, que no existe.
+- Quién crea los canales, con qué herramienta y con qué anchos: la especificación `agua/obras-hidraulicas` (borrador revisado, 2026-11-30; acequia ≤ 1 m, y de campo de 0,5 m).
+- **Conducto bajo muro (a decidir en S-7):** una cara con canal bajo una celda vecina más alta (`obras-hidraulicas`, regla 13) no tiene definición en el solver: no está claro si la solera por debajo de la cota de la celda alta puede llevar agua sin que la cota efectiva del muro lo impida. Depende de S-7; CA-26 de obras queda condicionada a lo que decida. **[PREGUNTA: aplicada la recomendada — no admitido en el MVP hasta que S-7 lo mida]**
 
 ## 7. Obstáculos de cota elevada
 - El solver solo conoce `bedElevation`, la cota efectiva de la celda. La simulación la calcula: cota del terreno más lo que suben los cimientos y los muros (`construccion/edificios`, regla 10). Al demoler, vuelve a la del terreno.
@@ -136,7 +137,7 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 ## 8. Entrada de comandos en la fase 1
 Orden del paso (`partida/tiempo`, regla 12): comandos, extracciones, aportes, agua, instantánea.
 
-1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`.
+1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`. Un canal bajo una celda más alta (conducto bajo muro) es un caso a decidir en S-7 (§6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por `CellDeltas`: el reloj lo fija el ADR (hidrología aplica las de lámina al empezar el paso siguiente).
 2. **Fases 2 y 3.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros: `CellDeltas`. `mundo/clima` da la lluvia del paso.
 3. **Fase 4.** `BeginStep(k, entradas, N)` y `Advance`.
 4. **Fase 5.** La simulación publica (§9).

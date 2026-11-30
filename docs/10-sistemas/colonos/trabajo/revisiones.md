@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuentes: `agua/riego`, propuesta 3, y `agua/obras-hidraulicas` (shaduf). Regla 26: los genéricos de agricultura también riegan a mano (prioridad de la zona, `riego_a_mano_por_defecto`) y cubren los puestos de shaduf desde la zona de cultivo. Prueba CA-120. `estado` sin cambio. `[PREGUNTA: aplicada la recomendada — el shaduf no tiene puesto ni aforo propios; `agua/obras-hidraulicas` no fija quién lo cubre y queda por confirmar]`.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuentes: `logistica/transporte` (reglas 2 y 5, aprobada), `colonos/transporte` (regla 2) y `agricultura/cultivos` (propuesta 6). `estado: aprobado` se mantiene. Regla 15: en un puesto de acarreo «en el sitio» = «con viaje en curso». Regla 20 y tablas de dependencias: contrato con `colonos/transporte` y `logistica/transporte` confirmado (puestos de acarreo con nivel, `pedido_gen` T23, categoría Logística). Regla 35: acarreo hereda la jornada de la colonia. Regla 26: dominio `agricultura` (agricultores; `sembrar`, `cosechar`; categoría `agricultura`). Sin cambio de fórmulas.
 

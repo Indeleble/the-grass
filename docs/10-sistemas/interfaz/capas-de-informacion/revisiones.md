@@ -1,5 +1,8 @@
 # Revisiones — Capas de información
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Propuestas 1, 2, 4 y 5 de la especificación aplicadas en cámara y controles, herramientas de trazado, ciclo de luz y avisos (marcadas «[APLICADA]»). La cadencia `diaria` del Acuífero la declara hidrología. Pendientes: la 3 (`partida/opciones-y-mods`, sin especificación) y la 6 (índices, de la principal). Riego no añade capa; la nota sobre `alcance_humedad_lateral_m` quedó en herramientas de trazado, que es donde vive la herramienta de acequias. Sin cambio de `estado` (sin cambio de reglas).
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED
 
 Modo: lean · Tamaño: M · Especialistas: ninguno (revisión independiente de la sesión `rev-capas`; sin subagentes por ahorro de tokens)

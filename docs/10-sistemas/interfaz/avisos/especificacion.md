@@ -429,7 +429,7 @@ La fórmula `punto_isla` se define como:
 | `historial_max_avisos` | 200 | 50–2000 | Coste de memoria y de guardado (el historial se guarda; regla 20) | Se pierden avisos críticos de hace poco | Regla 20 |
 | `destaque_nuevo_s` | 3 | 1–10 | El destaque de un aviso informativo nuevo distrae | Un aviso nuevo pasa sin que se note | Requisitos de interfaz |
 | `destaque_critico_s` (nuevo) | 6 (provisional; lo ajusta el ux-designer con captura) | 2–20 | El anuncio tapa los controles de tiempo demasiado rato | El anuncio de un crítico pasa sin que se lea | Requisitos de interfaz (anuncio agrupado) |
-| `texto_min_px` (nuevo) | Lo fija el ux-designer con captura | — | — | El texto de las entradas y los iconos no se lee | Requisitos de interfaz (accesibilidad) |
+| `texto_min_px` (nuevo) | Lo fija el ux-designer con captura | — | — | El texto de las entradas y los iconos no se lee | Requisitos de interfaz (accesibilidad). Su dueño es avisos; `interfaz/capas-de-informacion` lo comparte (leyenda y cuadro del cursor) |
 
 El catálogo de tipos (regla 3) también está en `data/`: un registro por tipo con su ID, clase, gravedad (y la condición de la variante crítica), emisor, datos, punto de vista, señal en el mundo, icono y textos. Los modders lo querrán ampliar (regla 3).
 

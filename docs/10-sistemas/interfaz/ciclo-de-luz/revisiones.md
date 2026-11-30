@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Ciclo de luz
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuente: `interfaz/capas-de-informacion`, propuesta 4. Regla 10: nuevo punto «Capas de información» (relleno, leyenda y cuadro del cursor con luminosidad propia). Prueba por captura CA-89. `estado` sin cambio.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Decisión del usuario (fuente: `partida/tiempo/propuesta-tiempo-observable.md`). Aplicado en modo admin; `estado` sin cambios. La luz sigue la hora (×1): no cambia ninguna regla. Solo cambian las cifras que dependen de `duracion_dia_real_s` 240 → 600:
 - F2: ω_1x máximo 0,553°/s (antes 1,38); a 5x, 3°/s (el sol ya no se queda atrás a 5x) y a 50x, 30°/s. Con tope 1°/s los datos propuestos ya validan (con 0,5 se rechazan).

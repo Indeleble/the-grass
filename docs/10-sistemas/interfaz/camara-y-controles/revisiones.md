@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuente: `interfaz/capas-de-informacion`, propuesta 1. Regla 19 (contexto Global): acciones `capa_alternar_<capa>`, `capa_vista_siguiente`, `capa_vista_anterior`, `capa_ninguna`; CA-49 valida su existencia. Sus teclas quedan por fijar en `data/` (`[PREGUNTA: aplicada la recomendada …]` en la regla 19). `estado` sin cambio.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Decisión del usuario (fuente: `partida/tiempo/propuesta-tiempo-observable.md`). Aplicado en modo admin; `estado` sin cambios.
 - **Regla 21 nueva, modo adaptativo al seguir a un colono:** mientras anda, el reloj se frena para verlo a `n_adaptativo` veces lo real (4 por defecto; 6 m/s con 1,5 m/s) y vuelve a la velocidad elegida al pararse (F8: mínimo de la elegida y N s de mundo por s real). Se activa con Mayús+G o con el interruptor del indicador de «Siguiendo»; activado por defecto. Presentación: no cambia el resultado (misma garantía que las franjas).
