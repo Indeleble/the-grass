@@ -92,7 +92,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
     - **Sin destellos** de más de 3 por segundo y sin movimiento obligatorio: las flechas de flujo (regla 12) son estáticas en el MVP, y toda animación que se añada respeta la opción «reducir movimiento» de `partida/opciones-y-mods`.
     - **Teclado y mando:** toda acción con control en pantalla; el selector se recorre con foco; el cuadro del cursor sigue también el foco del teclado en una celda (cursor de teclado, `interfaz/camara-y-controles`).
 
-12. **Vista Flujo.** Flechas sobre el terreno con agua en movimiento: la **dirección** es la del flujo; la **velocidad** se codifica con el **tamaño o la longitud** de la flecha en clases (y con el valor al cursor: «Flujo: del NO al SE, 0,4 m/s», con la dirección escrita y la flecha, nunca solo la flecha). La densidad de flechas se adapta al zoom (una por bloque de celdas, con la velocidad media), y el valor al cursor es siempre el de la celda. Sin agua en movimiento, no hay flecha (no se dibuja «flujo cero»). Las flechas son estáticas: se actualizan con cada paso publicado, no se animan.
+12. **Vista Flujo.** Flechas sobre el terreno con agua en movimiento: la **dirección** es la del flujo; la **velocidad** se codifica con el **tamaño o la longitud** de la flecha en clases (y con el valor al cursor: «Flujo: del NO al SE, 0,4 m/s», con la dirección escrita y la flecha, nunca solo la flecha). La densidad de flechas se adapta al zoom (una por bloque de celdas, con la velocidad media), y el valor al cursor es siempre el de la celda. Sin agua en movimiento, no hay flecha (no se dibuja «flujo cero»). Las flechas son estáticas: se actualizan con cada paso publicado, no se animan. [PREGUNTA: aplicada la recomendada: flechas estáticas en el MVP; alternativa: flechas animadas, apagables con «reducir movimiento».]
 
 13. **Frescura del dato.** Cada vista muestra lo último que su sistema ha publicado. Las vistas cuyo dato es **diario** (suelo, vegetación, cultivos, humedad media) muestran «Datos de hoy»; las de **paso corto** (agua: profundidad, flujo) muestran «Ahora». La interpolación visual entre pasos es de presentación (ADR) y no cambia lo que dice el cuadro del cursor, que da siempre el valor publicado. Una capa no mezcla datos de distintas ediciones del paso en la misma vista (todo el relleno sale del mismo paso).
 
@@ -108,7 +108,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
 
 19. **Agua: lecturas.** *Estado*: cada celda con su estado (Seco, Húmedo, Con agua, Inundado), con texto y patrón, y los tramos cortados marcados. *Profundidad*: lámina de agua visible en m. *Flujo*: regla 12. *Humedad*: humedad del suelo en % (misma vista que en Suelo). *Acuífero*: por **tramo**, el nivel actual y su estado, pintados en las celdas de superficie del tramo; **no** se muestra tendencia del nivel ni «cuánto durará». Ninguna vista muestra el nivel de crecida ordinaria, la orilla más `margen_inundacion_m` ni cuánto crece el río: el jugador lo descubre cuando lo ve (`agua/hidrologia`, regla 6, criterio del usuario).
 
-20. **Suelo: lecturas.** *Capa fértil*: sí/no por celda. *Sustrato*: material de la capa activa (clase por material, con patrón). *`MO`*, *Salud (0–100)*, *`pH`*: escalas absolutas con clases. *Humedad*: alias de la de Agua. Sin acciones del jugador sobre el suelo desde la capa (las enmiendas las aplican los colonos al ejecutar el trabajo de las zonas) y sin aviso (`mundo/suelo`, regla 13). Ninguna vista sugiere qué enmienda o qué cultivo «conviene».
+20. **Suelo: lecturas.** *Capa fértil*: sí/no por celda. *Sustrato*: material de la capa activa (clase por material, con patrón). *`MO`*, *Salud (0–100)*, *`pH`*: escalas absolutas con clases. *Humedad*: alias de la de Agua, un solo dato de hidrología [PREGUNTA: aplicada la recomendada: una sola vista de humedad, accesible desde Agua y desde Suelo; alternativa: dos vistas, humedad del suelo y lámina de agua, separadas]. Sin acciones del jugador sobre el suelo desde la capa (las enmiendas las aplican los colonos al ejecutar el trabajo de las zonas) y sin aviso (`mundo/suelo`, regla 13). Ninguna vista sugiere qué enmienda o qué cultivo «conviene».
 
 21. **Sin microgestión.** Las capas son una **consulta voluntaria**, no una obligación: ninguna decisión del juego exige abrir una capa (el mundo y los avisos bastan) y ninguna capa pide una acción («corrige esto»). Activar o cambiar de vista es un solo gesto.
 
@@ -204,4 +204,72 @@ Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); to
 | `orden_empate` (por vista categórica) | Orden de severidad o de la leyenda | — | — | — | F2 |
 | Textos, iconos, patrones y paletas de cada vista | `data/` con claves de traducción | — | — | — | Reglas 10, 11 |
 
-<!-- fin-dependencias -->
+## Requisitos visuales y sonoros
+
+- **Cómo se pinta:** el relleno se dibuja **sobre el terreno** con `opacidad_capa`, de modo que el relieve y la sombra del terreno se siguen leyendo; los edificios, las pilas, los caminos y los colonos se dibujan **encima** del relleno. Los contornos (zonas, caminos) se dibujan con un trazo de ancho y patrón propios, legibles sobre cualquier relleno.
+- **Una escala por vista, la misma siempre:** la paleta de una vista no cambia con la hora del día ni con el zoom (regla 9, caso límite 13).
+- **Patrones:** cada clase tiene su patrón (regla 11); los patrones escalan con el zoom para no convertirse en ruido a distancia y se agrupan con F2.
+- **Flechas de flujo:** estáticas, con cabeza y cola claras (regla 12); mismo color de contorno que el de la vista Flujo en su paleta.
+- **Cuadro del cursor y leyenda:** fondo propio con contraste (F4); se recolocan para no salirse de la pantalla; el cuadro no tapa la celda que se consulta.
+- **Transición al activar o cambiar de vista:** un fundido corto (`duracion_fundido_capa_s`, en `data/`, provisional) que se omite con «reducir movimiento»; sin destellos.
+- **Rendimiento visual:** el relleno sale de **texturas de datos** por celda (una por vista activa), actualizadas por paso publicado, y las flechas y etiquetas se instancian por bloques (→ ADR). Una capa apagada no cuesta nada.
+- **Sonido:** ninguno propio. Activar o cambiar una capa puede llevar el clic de interfaz de `interfaz/camara-y-controles` (no es una señal: el sonido nunca es la única señal).
+
+## Requisitos de interfaz
+
+- **Selector de capas:** barra con un botón por capa (icono y texto), la capa activa y su vista con contorno; un control para cambiar de vista; el botón «ninguna». Se coloca en un borde sin tapar los controles de tiempo ni la lista de avisos.
+- **Leyenda plegable** (regla 10) y **cuadro del cursor** (regla 8).
+- **Acciones con nombre** (regla 5), con contexto y condición, para añadirlas a la asignación de `interfaz/camara-y-controles` (que ya pide que las capas las declaren).
+- **Ayuda:** cada control muestra su acción y su tecla al pasar el cursor (como los demás controles de interfaz).
+- **Sin avisos propios y sin marcas propias** (reglas 2 y 7).
+- **Sin panel global de capas ni de datos del mundo:** no existe «estadísticas de agua» ni «resumen del suelo»; sería agregar lo que la regla 15 prohíbe como entidad. El resumen de la colonia (comida, leña, consumo de ayer) es de `colonos/necesidades`.
+
+📌 Interfaz: esta especificación **es** la de las capas; falta decidir, en `partida/opciones-y-mods`, la paleta de alto contraste, la opción de patrón y «reducir movimiento».
+
+## Referencias cruzadas
+
+| Especificación | Qué se usa | Sección |
+|---|---|---|
+| agua/hidrologia | Estados de celda, tramo cortado, acuífero por tramo, sin crecida ordinaria ni avisos de masas de agua | Estados; reglas 6 y 14; Requisitos de interfaz |
+| mundo/suelo | Datos de la capa de suelo y consulta; sin avisos | Requisitos de interfaz; regla 13 |
+| ecologia/vegetacion | Capa de cobertura; consulta; sin avisos | Requisitos de interfaz; reglas 16, 23 |
+| agricultura/cultivos | Capa «cultivos»: estado, fase, vigor; qué no muestra | Estados; Requisitos de interfaz |
+| produccion/zonas | Capa de zonas; no es un aviso | Requisitos de interfaz |
+| logistica/caminos | Estados de tramo; «cortado»; consulta de un tramo | Reglas 9 y 15; Requisitos de interfaz |
+| mundo/clima | Sin capa en el MVP; horas de muestra | Requisitos de interfaz |
+| interfaz/avisos | Accesibilidad (texto, contraste, destellos); marcas de avisos | Requisitos de interfaz |
+| interfaz/herramientas-de-trazado | Consulta de un sitio; vista previa por encima de la capa | Regla 16; Requisitos de interfaz |
+| interfaz/camara-y-controles | Asignación de acciones; cursor de teclado | Reglas 11 y 17 |
+| interfaz/ciclo-de-luz | Luminosidad propia de la capa | Requisitos visuales |
+| Borrador: `docs/00-vision/borradores/water.md` (B: water, «Overlay hídrico») | Origen de la capa hídrica | — |
+
+## Pendiente de arquitectura (→ ADR)
+
+- Cómo `src/Game` consulta a la simulación el estado por celda y por tramo sin copiar la rejilla entera cada fotograma (contrato de lectura publicado por cada sistema).
+- Textura de datos por vista, resolución y agrupación F2 en GPU o en CPU; instanciación de flechas y etiquetas por bloques.
+- Método de la simulación de daltonismo y de la diferencia de color (F3), y dónde se valida (arranque y CI).
+- Esquema de datos de capas, vistas, clases, paletas, patrones y leyendas, y cómo un mod de datos o de código por `TheGrass.ModApi` publica una capa.
+- Coste con vistas diarias frente a vistas de paso corto (regla 13) y a los saltos de velocidad.
+
+## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
+
+1. **`interfaz/camara-y-controles`:** añadir a su asignación por defecto las acciones de la regla 5 (`capa_alternar_<capa>`, `capa_vista_siguiente`, `capa_vista_anterior`, `capa_ninguna`).
+2. **`interfaz/herramientas-de-trazado`:** su «capa de pendiente o de agua mientras se traza» queda resuelta como «las capas del catálogo, sin capa de pendiente» (regla 6), salvo que se acepte la alternativa de la pregunta 4.
+3. **`partida/opciones-y-mods` (sin especificación):** paleta «alto contraste», opción de patrón y «reducir movimiento» (también pedida por avisos, clima y ciclo de luz).
+4. **Índices (principal):** README de este subsistema (la descripción habla de «cuencas», que `agua/hidrologia` eliminó con D37, y no recoge cultivos, caminos ni la pregunta 9 sobre el panel del colono) y `mapa-de-sistemas.md`.
+
+## Preguntas abiertas
+
+Sin usuario delante, se aplicó la recomendada en todas (marcadas arriba como `[PREGUNTA: aplicada la recomendada …]`):
+
+1. **Preferencia de sesión (regla 1):** la capa activa no se guarda en la partida. Alternativa: recordar la última capa en el guardado.
+2. **Prioridades (regla 3):** MVP = agua, suelo, zonas; Alpha = vegetación, cultivos, caminos. Alternativa: cultivos también en el MVP.
+3. **Combinación (regla 4):** una vista de relleno a la vez más los contornos que se quieran. Alternativa: dos vistas de relleno con transparencia (descartada por legibilidad).
+4. **Pendiente mientras se traza (regla 6):** sin capa de pendiente propia. Alternativa: capa «Relieve» con la vista Pendiente.
+5. **Cursor y ficha (regla 8):** el cuadro del cursor es una lectura; la ficha sigue siendo «consultar un sitio». Alternativa: un clic con la capa activa abre la ficha.
+6. **Patrón (regla 11):** siempre activo por defecto. Alternativa: solo con la opción «alto contraste».
+7. **Uso de los caminos (regla 16):** sin vista de uso. Alternativa: vista «Uso» como fracción de `umbral_sendero`.
+8. **Viabilidad de plantar (regla 18):** sin vista en las capas. Alternativa: una marca de la herramienta de plantar, solo con la herramienta abierta.
+9. **Panel del colono y lista (regla 23):** especificación aparte (`interfaz/panel-del-colono`, carpeta nueva). Alternativa: sección en este documento.
+10. **Humedad (reglas 3, 19, 20):** una sola vista de humedad (dato de hidrología) accesible desde Agua y desde Suelo. Alternativa: dos vistas distintas (suelo: humedad del suelo; agua: lámina).
+11. **Flechas estáticas (regla 12):** sin animación en el MVP. Alternativa: flechas animadas con «reducir movimiento».
