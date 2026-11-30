@@ -196,3 +196,7 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 - Pregunta 7 resuelta: el panel de zona es de `produccion/zonas`; `interfaz/capas-de-informacion` solo lo presenta. CA-36 depende ahora de zonas.
 - Dependencia con `colonos/necesidades` confirmada: la jornada vigente (8 h) es igual a `jornada_referencia_h`.
 - Por qué: zonas y necesidades lo definen así en sus borradores y el usuario aprobó las opciones recomendadas.
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicadas las propuestas 5 y 11 del panel del colono: pregunta 6 cerrada (vista por oficio aplazada a Alpha; fallecidos consultables en la lista con habilidades congeladas); textos traducibles y cadencia en `data/`. Criterio nuevo CA-75.
