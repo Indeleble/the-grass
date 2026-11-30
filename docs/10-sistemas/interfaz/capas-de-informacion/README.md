@@ -10,7 +10,7 @@ Capas activables sobre el mapa: agua (profundidad, flujo, humedad, acuífero por
 | [Especificación](especificacion.md) | aprobado | 2026-11-30 | 0 |
 | [Pruebas](pruebas.md) | aprobado | 2026-11-30 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-30 | — |
-| [Panel del colono y lista de colonos](panel-del-colono.md) | borrador | 2026-11-30 | 13 (12 aplicadas las recomendadas) |
-| [Pruebas del panel](pruebas-panel-del-colono.md) | borrador | 2026-11-30 | — |
+| [Panel del colono y lista de colonos](panel-del-colono.md) | aprobado | 2026-11-30 | 0 |
+| [Pruebas del panel](pruebas-panel-del-colono.md) | aprobado | 2026-11-30 | — |
 | [Revisiones del panel](revisiones-panel-del-colono.md) | borrador | 2026-11-30 | — |
 <!-- indice:fin -->

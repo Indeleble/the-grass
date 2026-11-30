@@ -19,6 +19,6 @@ Especificaciones de los sistemas y subsistemas del juego, derivadas de `docs/00-
 | [construccion/](construccion/README.md) | 2 subsistemas · 4 aprobado · 2 borrador | | 0 |
 | [energia/](energia/README.md) | 3 subsistemas, sin especificaciones | | 0 |
 | [progresion/](progresion/README.md) | 3 subsistemas, sin especificaciones | | 0 |
-| [partida/](partida/README.md) | 4 subsistemas · 3 aprobado · 10 borrador | | 2 (tiempo) + 22 de los borradores nuevos (pantallas y opciones-y-mods) |
-| [interfaz/](interfaz/README.md) | 6 subsistemas · 6 aprobado · 14 borrador | | 1 + 29 de los borradores nuevos (panel del colono y extensión de trazado) |
+| [partida/](partida/README.md) | 4 subsistemas · 7 aprobado · 6 borrador | | 2 (tiempo) |
+| [interfaz/](interfaz/README.md) | 6 subsistemas · 10 aprobado · 10 borrador | | 1 |
 <!-- indice:fin -->
