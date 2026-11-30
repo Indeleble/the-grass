@@ -4,7 +4,7 @@ Transportistas y modos de transporte dentro del mapa local: a pie, animales de c
 
 **Origen en la descripción:** §4 Logística.
 
-**Frontera con almacenamiento (propuesta, 2026-11-27):** `logistica/almacenamiento` propone qué es de cada uno (hueco, exceso, prioridad y regla de flujo, de almacenamiento; quién, cuándo y por dónde se mueve, de transporte): [Frontera propuesta con transporte](../almacenamiento/especificacion.md#frontera-propuesta-con-logisticatransporte-p). Transporte la confirma o la ajusta al especificarse.
+**Frontera con almacenamiento:** propuesta por `logistica/almacenamiento` el 2026-11-27 ([Frontera propuesta con transporte](../almacenamiento/especificacion.md#frontera-propuesta-con-logisticatransporte-p)) y confirmada por esta especificación con ocho ajustes (regla 1). Hueco, exceso, prioridad y regla de flujo son de almacenamiento; quién, cuándo y por dónde se mueve, de transporte. Falta reflejar la confirmación en almacenamiento (modo admin).
 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
