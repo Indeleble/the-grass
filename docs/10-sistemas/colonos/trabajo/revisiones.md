@@ -8,6 +8,14 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Cambio admin (2026-11-30): revisión cruzada
+Sesión adm-rc-colonos. Hallazgos aplicados:
+- **C-B1** (decisión del usuario, opción b): regla 29, los genéricos de recolección y minería llevan también sus montones; logística no los reparte; carga de F1 y F2 de logística. CA-123, CA-124.
+- **C-B4** (decisión del usuario): regla 20, trabajo no emite «ir al puesto» a puestos de acarreo. CA-122.
+- **D-B1** (decisión del usuario): jornada con tope `jornada_max_h` (10 h de puesto, defecto 8 h, provisionales) en reglas 15 y 35, F3 (ejemplo de 12 h → 10 h), caso 24 y 48, Parámetros y Requisitos de interfaz; sustituye a «sin límites» (J2). `[PREGUNTA: aplicada la recomendada]` (26): tope medido en horas de puesto. CA-106, CA-107, CA-111 y CA-114 corregidos; CA-125 nuevo.
+- **C-A8**: regla 21, logística publica puestos antes y asigna después. CA-126.
+- Desempate de necesidades y demás recomendadas confirmadas: sin efecto en este documento. `estado` sin cambio.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Fuentes: `agua/riego`, propuesta 3, y `agua/obras-hidraulicas` (shaduf). Regla 26: los genéricos de agricultura también riegan a mano (prioridad de la zona, `riego_a_mano_por_defecto`) y cubren los puestos de shaduf desde la zona de cultivo. Prueba CA-120. `estado` sin cambio. `[PREGUNTA: aplicada la recomendada — el shaduf no tiene puesto ni aforo propios; `agua/obras-hidraulicas` no fija quién lo cubre y queda por confirmar]`.
 
