@@ -1,0 +1,7 @@
+<!--
+PROTOTIPO — NO PARA PRODUCCIÓN
+Deliberately empty: stops MSBuild from importing the repo-root Directory.Build.props
+(TreatWarningsAsErrors, analyzers). Prototypes are exempt from the quality rules.
+-->
+<Project>
+</Project>
