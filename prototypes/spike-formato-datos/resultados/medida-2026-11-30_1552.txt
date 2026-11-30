@@ -1,0 +1,216 @@
+﻿SP-5 medida · 2026-11-30 15:52 · .NET 8.0.34 · Microsoft Windows NT 10.0.26300.0
+
+== M2 tamaño del archivo real (sin comentarios ni líneas vacías)
+recursos.jsonc: 84 líneas, 1456 caracteres
+recursos.toml: 70 líneas, 1363 caracteres
+
+== M3/M4 casos de error (A = JSONC+esquema, B = JSONC tipado BCL, C = TOML+esquema)
+
+-- 01-sintaxis (esperado: línea)
+  A: 1 error(es) · LOCALIZADO
+     01-sintaxis.jsonc:26 [] sintaxis: '"' is invalid after a value. Expected either ',', '}', or ']'. LineNumber: 25 | BytePositionInLine: 6.
+  B: 1 error(es) · LOCALIZADO
+     01-sintaxis.jsonc:26 [$.recursos[1]] '"' is invalid after a value. Expected either ',', '}', or ']'. Path: $.recursos[1] | LineNumber: 25 | BytePositionInLine: 6.
+  C: 65 error(es) · LOCALIZADO
+     01-sintaxis.toml:26 [] sintaxis: Unexpected token found `Piedra` while expecting token `newline`
+     01-sintaxis.toml:27 [] sintaxis: Expecting `=` after a key instead of m3
+     01-sintaxis.toml:25 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:26 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:27 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:28 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:29 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:30 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:31 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:32 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:33 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:34 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:35 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:36 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:37 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:38 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:39 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:40 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:41 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:42 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:43 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:44 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:45 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:46 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:47 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:48 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:49 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:50 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:51 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:52 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:53 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:54 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:55 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:56 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:57 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:58 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:59 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:60 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:61 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:62 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:63 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:64 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:65 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:66 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:67 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:68 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:69 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:70 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:71 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:72 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:73 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:74 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:75 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:76 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:77 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:78 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:79 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:80 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:81 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:82 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:83 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:84 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:85 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:86 [] sintaxis: Invalid newline in a string
+     01-sintaxis.toml:86 [] sintaxis: Invalid End-Of-File found on string literal
+
+-- 02-clave-desconocida (esperado: recursos[piedra])
+  A: 2 error(es) · LOCALIZADO
+     02-clave-desconocida.jsonc:24 [recursos[piedra]] required: Required properties ["masa_por_unidad_kg"] are not present
+     02-clave-desconocida.jsonc:28 [recursos[piedra].masa_por_unidad_k] : All values fail against the false schema
+  B: 1 error(es) · LOCALIZADO
+     02-clave-desconocida.jsonc:28 [recursos[piedra].masa_por_unidad_k] The JSON property 'masa_por_unidad_k' could not be mapped to any .NET member contained in type 'SpikeFormatoDatos.RecursoDef'.
+  C: 2 error(es) · LOCALIZADO
+     02-clave-desconocida.toml:24 [recursos[piedra]] required: Required properties ["masa_por_unidad_kg"] are not present
+     02-clave-desconocida.toml:28 [recursos[piedra].masa_por_unidad_k] : All values fail against the false schema
+
+-- 03-falta-obligatorio (esperado: recursos[comida])
+  A: 1 error(es) · LOCALIZADO
+     03-falta-obligatorio.jsonc:56 [recursos[comida]] required: Required properties ["unidad"] are not present
+  B: 1 error(es) · LOCALIZADO
+     03-falta-obligatorio.jsonc:63 [recursos[comida]] JSON deserialization for type 'SpikeFormatoDatos.RecursoDef' was missing required properties, including the following: unidad
+  C: 1 error(es) · LOCALIZADO
+     03-falta-obligatorio.toml:56 [recursos[comida]] required: Required properties ["unidad"] are not present
+
+-- 04-tipo-erroneo (esperado: recursos[tierra].masa_por_unidad_kg)
+  A: 1 error(es) · LOCALIZADO
+     04-tipo-erroneo.jsonc:17 [recursos[tierra].masa_por_unidad_kg] type: Value is "string" but should be "number"
+  B: 1 error(es) · LOCALIZADO
+     04-tipo-erroneo.jsonc:17 [recursos[tierra].masa_por_unidad_kg] The JSON value could not be converted to System.Decimal. Path: $.recursos[0].masa_por_unidad_kg | LineNumber: 16 | BytePositionInLine: 34.
+  C: 1 error(es) · LOCALIZADO
+     04-tipo-erroneo.toml:17 [recursos[tierra].masa_por_unidad_kg] type: Value is "string" but should be "number"
+
+-- 05-masa-no-positiva (esperado: recursos[piedra].masa_por_unidad_kg)
+  A: 1 error(es) · LOCALIZADO
+     05-masa-no-positiva.jsonc:28 [recursos[piedra].masa_por_unidad_kg] exclusiveMinimum: 0 should be greater than 0
+  B: 1 error(es) · LOCALIZADO
+     05-masa-no-positiva.jsonc:28 [recursos[piedra].masa_por_unidad_kg] masa por unidad ≤ 0
+  C: 1 error(es) · LOCALIZADO
+     05-masa-no-positiva.toml:28 [recursos[piedra].masa_por_unidad_kg] exclusiveMinimum: 0 should be greater than 0
+
+-- 06-unidad-invalida (esperado: recursos[comida].unidad)
+  A: 1 error(es) · LOCALIZADO
+     06-unidad-invalida.jsonc:59 [recursos[comida].unidad] enum: Value should match one of the values specified by the enum
+  B: 1 error(es) · LOCALIZADO
+     06-unidad-invalida.jsonc:59 [recursos[comida].unidad] unidad fuera del conjunto cerrado «t»
+  C: 1 error(es) · LOCALIZADO
+     06-unidad-invalida.toml:59 [recursos[comida].unidad] enum: Value should match one of the values specified by the enum
+
+-- 07-kg-masa-distinta (esperado: recursos[comida].masa_por_unidad_kg)
+  A: 1 error(es) · LOCALIZADO
+     07-kg-masa-distinta.jsonc:60 [recursos[comida].masa_por_unidad_kg] const: Expected "1"
+  B: 1 error(es) · LOCALIZADO
+     07-kg-masa-distinta.jsonc:60 [recursos[comida].masa_por_unidad_kg] en kg la masa por unidad es 1
+  C: 1 error(es) · LOCALIZADO
+     07-kg-masa-distinta.toml:60 [recursos[comida].masa_por_unidad_kg] const: Expected "1"
+
+-- 08-etiqueta-no-declarada (esperado: recursos[comida].etiquetas)
+  A: 1 error(es) · LOCALIZADO
+     08-etiqueta-no-declarada.jsonc:61 [recursos[comida].etiquetas[0]] etiqueta no declarada «alimentos»
+  B: 1 error(es) · LOCALIZADO
+     08-etiqueta-no-declarada.jsonc:61 [recursos[comida].etiquetas[0]] etiqueta no declarada «alimentos»
+  C: 1 error(es) · LOCALIZADO
+     08-etiqueta-no-declarada.toml:61 [recursos[comida].etiquetas[0]] etiqueta no declarada «alimentos»
+
+-- 09-id-duplicado (esperado: recursos[madera].id)
+  A: 1 error(es) · LOCALIZADO
+     09-id-duplicado.jsonc:73 [recursos[madera].id] ID duplicado «madera»
+  B: 1 error(es) · LOCALIZADO
+     09-id-duplicado.jsonc:73 [recursos[madera].id] ID duplicado «madera»
+  C: 1 error(es) · LOCALIZADO
+     09-id-duplicado.toml:73 [recursos[madera].id] ID duplicado «madera»
+
+-- 10-id-no-ascii (esperado: recursos[leña].id)
+  A: 1 error(es) · LOCALIZADO
+     10-id-no-ascii.jsonc:41 [recursos[leña].id] pattern: The string value is not a match for the indicated regular expression
+  B: 1 error(es) · LOCALIZADO
+     10-id-no-ascii.jsonc:41 [recursos[leña].id] ID no válido «leña» (ASCII en minúsculas)
+  C: 1 error(es) · LOCALIZADO
+     10-id-no-ascii.toml:41 [recursos[leña].id] pattern: The string value is not a match for the indicated regular expression
+
+-- M4-tres-errores (esperado: *3)
+  A: 4 error(es) · LOCALIZADO
+     M4-tres-errores.jsonc:17 [recursos[tierra].masa_por_unidad_kg] type: Value is "string" but should be "number"
+     M4-tres-errores.jsonc:24 [recursos[piedra]] required: Required properties ["masa_por_unidad_kg"] are not present
+     M4-tres-errores.jsonc:28 [recursos[piedra].masa_por_unidad_k] : All values fail against the false schema
+     M4-tres-errores.jsonc:59 [recursos[comida].unidad] enum: Value should match one of the values specified by the enum
+  B: 1 error(es) · NO LOCALIZADO
+     M4-tres-errores.jsonc:17 [recursos[tierra].masa_por_unidad_kg] The JSON value could not be converted to System.Decimal. Path: $.recursos[0].masa_por_unidad_kg | LineNumber: 16 | BytePositionInLine: 34.
+  C: 4 error(es) · LOCALIZADO
+     M4-tres-errores.toml:17 [recursos[tierra].masa_por_unidad_kg] type: Value is "string" but should be "number"
+     M4-tres-errores.toml:24 [recursos[piedra]] required: Required properties ["masa_por_unidad_kg"] are not present
+     M4-tres-errores.toml:28 [recursos[piedra].masa_por_unidad_k] : All values fail against the false schema
+     M4-tres-errores.toml:59 [recursos[comida].unidad] enum: Value should match one of the values specified by the enum
+
+== M5 migración v1 -> v2
+  A: sin migrar 19 errores (p. ej. M5-version-1.jsonc:7 [version_esquema] const: Expected "2") · migrado 0 errores · hash v1 migrado FE0D910393AB32FC · hash v2 FE0D910393AB32FC · iguales: True
+  C: sin migrar 19 errores (p. ej. M5-version-1.toml:7 [version_esquema] const: Expected "2") · migrado 0 errores · hash v1 migrado FE0D910393AB32FC · hash v2 FE0D910393AB32FC · iguales: True
+
+== M6 capas: base + mod (añadir, sustituir, parchear)
+  A mod-prueba: 10 recursos
+     lena: masa 500 · origen base > mod_prueba:parchear
+     ceniza: masa 700 · origen base > mod_prueba:sustituir
+     recurso_de_prueba: masa 2 · origen mod_prueba:anadir
+     madera: masa 600 · origen base
+     hash compuesto 76E9838BC3D9CDBF
+  A mod-erroneo: 9 recursos
+     ERROR mod_erroneo: añadir «piedra», el ID ya existe (origen: base)
+     ERROR mod_erroneo: parchear «no_existe», el ID no existe
+     ERROR <compuesto tras mod-erroneo>:? [recursos[madera].masa_por_unidad_kg] exclusiveMinimum: -1 should be greater than 0 (origen: base > mod_erroneo:parchear)
+  C mod-prueba: 10 recursos
+     lena: masa 500 · origen base > mod_prueba:parchear
+     ceniza: masa 700 · origen base > mod_prueba:sustituir
+     recurso_de_prueba: masa 2 · origen mod_prueba:anadir
+     madera: masa 600 · origen base
+     hash compuesto 76E9838BC3D9CDBF
+  C mod-erroneo: 9 recursos
+     ERROR mod_erroneo: añadir «piedra», el ID ya existe (origen: base)
+     ERROR mod_erroneo: parchear «no_existe», el ID no existe
+     ERROR <compuesto tras mod-erroneo>:? [recursos[madera].masa_por_unidad_kg] exclusiveMinimum: -1 should be greater than 0 (origen: base > mod_erroneo:parchear)
+
+== M7 convención _mundo (sobre los esquemas; igual para A y C)
+  recursos.schema.json: 0 violaciones
+  campamento.schema.json: 0 violaciones
+  campamento-mal.schema.json: 3 violaciones
+     campamento-mal.schema.json:? [/properties/lena_inicial_campamento_m3_mundo] «lena_inicial_campamento_m3_mundo»: sufijo _mundo con x-clase natural
+     campamento-mal.schema.json:? [/properties/limite_lena_campamento_m3] «limite_lena_campamento_m3»: x-clase mundo sin sufijo _mundo
+     campamento-mal.schema.json:? [/properties/consumo_prueba_m3_dia] «consumo_prueba_m3_dia»: campo numérico sin x-clase (natural | mundo)
+  A campamento: 0 errores · limite_lena_campamento_m3_mundo = 24.4
+  C campamento: 0 errores · limite_lena_campamento_m3_mundo = 24.4
+
+== M8 hash del conjunto (recursos + campamento)
+  A: C776A1BA88EE79A3
+  B: C776A1BA88EE79A3
+  C: C776A1BA88EE79A3
+
+== M9 tiempo de carga y validación (Release; 1 calentamiento + 3 pasadas; ms)
+  A real (9): mediana 0.89 · máximo 0.92
+  B real (9): mediana 0.27 · máximo 0.31
+  C real (9): mediana 1.20 · máximo 1.23
+  A sintético (1000): mediana 71.98 · máximo 87.72
+  B sintético (1000): mediana 19.40 · máximo 21.62
+  C sintético (1000): mediana 135.56 · máximo 137.39
