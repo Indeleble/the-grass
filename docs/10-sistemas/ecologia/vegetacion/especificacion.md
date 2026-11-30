@@ -450,7 +450,7 @@ Así, un turno de 2 a 5 años rinde de 1,9 a 2,7 veces más por año que esperar
 | `comida_kg_adulta[e]` | float | ≥ 0 | kg por temporada (natural) | data/ | Fruta de una adulta plena; 0 = sin fruta. Nopal: 6 |
 | S, `s_madurez`, σ | float | 0–1 | — | calculado · data/ | F6 y F5 |
 | `s_fructifica_min` | float | 0–`s_madurez` | — | data/ | Tamaño mínimo para dar fruta (nopal: 0,5) |
-| `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` | int | ≥ 1; `dias_maduracion` ≤ `dias_ventana` | días de juego | data/ | Nopal: 16, 15 y 8 (el verano de `dias_por_estacion` = 15) |
+| `estacion_fruto`, `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` | estación; int | ≥ 1; `dias_maduracion` ≤ `dias_ventana`; `dia_inicio_fruto` + `dias_ventana` − 1 ≤ `dias_por_estacion` | días de juego (`dia_inicio_fruto` es el día dentro de `estacion_fruto`; d en F13 también) | data/ | Nopal: verano, 1, 15 y 8 (con 15 días por estación, los días 16 a 30 del año; la cuenta de recolección F4) |
 | `cosechado_p` | float | 0–`C_p` | kg | calculado (estado de la planta) | Lo ya cosechado esta temporada |
 
 **Rango de salida:** 0 a `comida_kg_adulta`. **Ejemplo:** nopal adulto (S ≥ 0,9, σ = 1): el día 1 de la ventana, 0,75 kg maduros; el 4, 3 kg; del 8 al 15, 6 kg. Un nopal joven con S = 0,45 (< `s_fructifica_min`) no da nada; con `s_fructifica_min` = 0,4 y S = 0,45, g_f = 0,5 y da 3 kg. La aritmética es exacta (recursos, regla 3).
@@ -620,7 +620,7 @@ La validación al arrancar comprueba el rango de cada parámetro y estas restric
 | `madera_m3`, `lena_m3`, `residuo_m3` | m³ por planta adulta | ≥ 0, no las tres 0 | F11; generación V16, V21 |
 | `comida_kg_adulta` | kg de `comida` por planta adulta y temporada (natural) | ≥ 0 (0 = sin fruta; nopal: 6) | F13, regla 28; recolección F1 y F4 |
 | `s_fructifica_min` | — | 0–`s_madurez` (nopal: 0,5) | F13 |
-| `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` | días de juego | ≥ 1; `dias_maduracion` ≤ `dias_ventana` (nopal: 16, 15, 8) | F13 |
+| `estacion_fruto`, `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` | estación; días de juego | ≥ 1; `dias_maduracion` ≤ `dias_ventana` (nopal: verano, 1, 15, 8) | F13 |
 | `hojarasca_kg_m2_anio` | kg/m² y año | 0–2 | F10 |
 | Solo la herbácea: `crecimiento_herb_dia`, `agostamiento_herb_dia`, `biomasa_herb_kg_m2` | 1/día natural; kg/m² | 0,001–0,5; 0–2 | F8 |
 

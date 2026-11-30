@@ -149,3 +149,13 @@ Las opciones completas están en la especificación, «Preguntas abiertas», 21 
 - docs/00-vision/pilares.md: 63d7fb265adb3a3a60249ef0ec4602b4b7f34861
 - docs/00-vision/descripcion-del-juego.md: 8f4f9faeebf6072be14a9f89ae3b1ea5ba06faad
 - .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+
+## Cambio admin (2026-11-30): revisión cruzada
+- **C-B1 (decisión del usuario, opción (b)):** regla 8: el propio leñador lleva el montón de la tala a la pila de su zona urbana (viajes con F1/F2 de logística; cuentan como horas del puesto); Dependencias, Requisitos y Propuestas ajustados.
+- **C-A2:** `carga_max_kg` viene de F1 de `logistica/transporte` (25 con Fuerza 50); los ejemplos de F2/F3/F4b siguen con 20 kg como cota (diferencia < 0,5 % en `h_kg`); se recalcularán en el soak.
+- **E-B1 (decisión del usuario, (a)):** la fruta del nopal es de `ecologia/vegetacion` (regla 28, F13) y la nopalera de arranque de `mundo/generacion-del-mapa` (regla 8, V23, V24, tope propio); aquí quedan como citas con su dueño. F1 de recolección pasa a consumir `disponible(d)`.
+- **E-B2:** `lena_arranque_min_m3` = 7 natural; texto de la regla 13 y de las Propuestas actualizado.
+- **F5 («primeras 15 talas» frente a 92):** corregido a 92 con k (24,4 − 6,09) / 0,2; las 15 son la escala natural.
+- **E-A3:** balance de leña de los años 2+ calculado en la regla 13 (~9,4 m³/año de leña de las cepas frente a 17,8–43,2); `[PREGUNTA: aplicada la recomendada …]`.
+- Estados de dependencias obsoletos (transporte, trabajo, edificios, ciclo de vida, ocio, cultivos) puestos a «aprobada».
+- pruebas.md: CA-68 (acarreo propio del leñador), CA-69 (92 talas); CI-09 y las pruebas de hueco con «leñador» en lugar de «transportista».
