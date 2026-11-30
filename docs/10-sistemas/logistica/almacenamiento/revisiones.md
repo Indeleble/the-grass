@@ -6,6 +6,9 @@ fecha: 2026-11-27
 relacionados: [./especificacion.md, ./pruebas.md]
 ---
 
+## Cambio admin (2026-11-30): pila del campamento = dos pila_exterior
+Decisión del usuario. Nota de escala corregida: leña y madera del campamento (~104 m³ aparentes, ~70 m²) van en una `pila_exterior`, y la comida en otra `pila_exterior`; la `pila_de_material` es solo para piedra y tierra. `estado` sin cambios.
+
 # Registro de revisiones — Almacenamiento
 
 ## Cambio admin (2026-11-30): propagación de procesos y subproductos
