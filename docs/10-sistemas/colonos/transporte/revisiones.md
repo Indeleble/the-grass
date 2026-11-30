@@ -13,6 +13,16 @@ relacionados:
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas junto con `logistica/transporte`; la pregunta 3 quedó cerrada con el día de 600 s, las velocidades lentas y el modo adaptativo.
 
+## Cambio admin (2026-11-30): revisión cruzada
+Sesión adm-rc-colonos. Hallazgos aplicados:
+- **C-B3** (decisión del usuario): regla 15, cola de rutas determinista con `rutas_max_por_paso` en `data/` (valor sin fijar, `[PREGUNTA: aplicada la recomendada]` en la política de espera); detalle técnico al ADR de rutas. CA-43 a CA-45.
+- **C-B4** (decisión del usuario): regla 2, trabajo no emite «ir al puesto» a puestos de acarreo; CA-18 queda como caso defensivo.
+- **C-B2** (consecuencia de la decisión del usuario): regla 4, quien carga fuera del acarreo (cántaro) pasa el freno como `f_intencion`; CA-46.
+- **C-A4**: «Lo usan» y dependencias (recolección, minería, riego, caminos), estados de logística y emisores actualizados a aprobados.
+- **C-A5**: regla 1, este subsistema no crea ni retira colonos; ciclo de vida y inicio emiten el comando de colocación.
+- **Propuesta 11 del panel**: cadencia en `data/` y textos como cadenas traducibles (Requisitos de interfaz, Parámetros); CA-47.
+- Decisión de la revisión cruzada sobre el desempate de necesidades: confirmada por el usuario (no afecta a este documento).
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Pregunta 3 cerrada con la decisión del usuario: día de 600 s, andar visible ≈ 216 m/s a 1x (21,6 m/s a 0,1x), velocidades lentas y modo adaptativo de presentación (N = 4 por defecto); la regla del andar sigue siendo la física. Caso límite de 1x, requisitos visuales y CA-39 actualizados. La nota de la revisión de abajo sobre «pendiente de la pregunta 3» queda resuelta: la regla 5 no cambia (el andar no escala por k).
 
