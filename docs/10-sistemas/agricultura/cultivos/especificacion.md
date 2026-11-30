@@ -31,7 +31,7 @@ Es el **requisito que dejó `produccion/recoleccion`**: la nopalera de arranque 
 - **Hortalizas, árboles frutales distintos del nopal, cultivos industriales, forraje y pastos** (B: §Catálogo): el esquema de datos los admite sin lógica nueva, pero necesitan riego, procesos (aceite, fibra, harina) o ganadería. Pregunta 1.
 - **Calidad de la cosecha** (B: §Rendimiento y Calidad): sin consumidor en el MVP (la comida es genérica por kilo). Pregunta 7.
 - **Escarda y herramientas** (B: factor de herramienta, −30 % sin escarda): `produccion/herramientas` y la competencia con malas hierbas llegan después. Pregunta 9.
-- **Enmiendas** (compost, humus, ceniza): son un comando de suelo (su regla 8) que enviará el trabajo de la zona agrícola cuando `procesos-y-subproductos` produzca las enmiendas. En el MVP la única enmienda disponible es la ceniza y su aplicación no es de este sistema todavía (Propuestas).
+- **Enmiendas** (compost, humus, ceniza): son un comando de suelo (su regla 8) que enviará el trabajo de la zona agrícola cuando `procesos-y-subproductos` produzca las enmiendas. La aplica la tarea `abonar` de la zona `cultivo` (colono con enmienda de la pila local, a celdas sin cultivo; [PREGUNTA: aplicada la recomendada], ver Preguntas abiertas).
 - **Molienda, pan, conservación y deterioro del grano** (`produccion/cocina`, `procesos-y-subproductos`): en el MVP el grano **es** `comida` (pregunta 15).
 
 ## Visión general
@@ -294,6 +294,7 @@ Valores propuestos, análisis propio sin fuente salvo `kc` (FAO-56, recordado). 
 | `y_max_kg_m2` | 0,15 | 0,10 | 0,01–1 | Cuánta comida da un m² |
 | `semilla_kg_m2` | 0,01 | 0,008 | 0,001–0,1 | Coste del grano de siembra |
 | `horas_siembra_m2`, `horas_cosecha_m2` | 0,035, 0,030 | 0,035, 0,030 | 0,001–0,5 | Trabajo del campo |
+| `horas_abonar_m2` | 0,02 (provisional) | 0,02 | 0,001–0,5 | Tarea `abonar` (E-A7): horas de referencia por m² de celda abonada; se calibra con el soak |
 | `paja_kg_m2`, `raiz_kg_m2`, `laboreo_kg_m2` | 0,20, 0,05, 0,03 | 0,10, 0,04, 0,03 | 0–1 | Aporte al suelo |
 | `anios_descomposicion_rastrojo` | 1 | 0,5 | 0,1–10 | Cuánto tarda el rastrojo en ser suelo |
 | `fijadora` | no | sí | sí / no | Multiplica raíz y rastrojo por `factor_aporte_fijadora` (vegetación) |
@@ -356,6 +357,8 @@ Valores propuestos, análisis propio sin fuente salvo `kc` (FAO-56, recordado). 
 **Decisión del usuario, 2026-11-30: aceptadas todas las recomendadas (1 a 23).** La 23: la fruta del nopal plantado para por falta de hueco, como recolección; los anuales no paran. Donde una línea dice «Aplicada», es la decisión tomada; las «Alternativas» quedan descartadas. Los números siguen siendo los de las referencias «pregunta N» del texto y las columnas «Depende de» de `pruebas.md`.
 
 ## Preguntas abiertas
+- **[PREGUNTA: aplicada la recomendada — tarea «abonar» (E-A7/D-A4, revisión cruzada 2026-11-30).]** La zona `cultivo` tiene una tercera tarea, `abonar`: el colono toma una enmienda (`compost`, `ceniza`) de la pila local de su zona urbana, la lleva a una celda Vacía (o en barbecho) de la zona y envía el comando `AplicarEnmienda` de suelo (regla 8) con la `dosis_ref` de su ficha; horas `horas_abonar_m2` (data/, provisional 0,02 h de referencia por m², a calibrar con el soak; F7 con `kg_m2` = dosis). Se hace cuando hay enmienda en la pila y la celda no tiene cultivo; sin enmienda, la tarea no existe. La política (qué enmienda y dónde) sigue siendo del jugador solo a través de la zona y las prioridades (pilar 2). Alternativa: sacar `compostar` del MVP. Sin esto el mijo en monocultivo da ≈ +0,7 kg netos/año por celda y la salud 60 de F8 es inalcanzable.
+
 Una, aplicada con la recomendada. El modelo de tiempo observable (`partida/tiempo/propuesta-tiempo-observable.md`, opción C, decidida el 2026-11-30) ya está aplicado: superficies y consumo × k (F7 a F10, regla 18); los plazos no cambian.
 - **Cerrada (usuario, 2026-11-30): más nopales de arranque, no un k menor.** La nopalera de arranque (160 nopales) se queda corta con el consumo × k (el puente baja de ~191 a ~31 días); se estima que 974 (160 × k) lo mantienen. Lo recalculan `produccion/recoleccion` (F4) y `mundo/generacion-del-mapa`.
 

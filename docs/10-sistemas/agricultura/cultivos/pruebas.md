@@ -91,6 +91,7 @@ Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-
 | CA-L11 | Primer día parcial (Δ menor) y paso con Δ 9,13 → `R` suma exacta, mismo resultado que en pasos pequeños (invariante de tiempo) |
 | CA-L12 | `ef` 0,2 (colono sin experiencia) y 73.050 m² → `T_cosecha` = ⌈2.192 / (584,4 × 0,2)⌉ = 19 días > 4,93: se cosechan 19.208 m² (26 %) con n = 12 y el resto se pierde |
 | CA-L13 | Comando `plantar` rechazado por `distancia_min_m` (otra planta a 1 m) → se salta; no se reintenta en el mismo paso |
+| CA-L15 | Tarea `abonar` (provisional, [PREGUNTA] aplicada): pila local con `compost` y celda Vacía → el colono envía `AplicarEnmienda` con la `dosis_ref` de la ficha tras `horas_abonar_m2 / (ef × k)`; sin enmienda en la pila, o con la celda con cultivo o bajo agua, la tarea no existe y el genérico pasa a ocio |
 | CA-L14 | Un mod añade un cultivo con una fase sin datos → se rechaza al arrancar; con todos los campos, funciona sin código nuevo |
 
 ## Interacción con otros sistemas
