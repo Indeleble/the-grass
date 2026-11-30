@@ -126,7 +126,7 @@ Por día de juego, el colono mueve `volumen_dia_nat × factor_calendario` (regla
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | d | float | 1–`radio_toma_m` | m | calculado | Distancia media de la fuente al campo |
-| v | float | — | m/s | `colonos/movimiento` (con cántaro cargado, factor de velocidad en datos) | Velocidad del colono |
+| v | float | — | m/s | `colonos/transporte` (F: `velocidad_base × f_vel × f_carga × f_intencion`; con cántaro lleno, `f_intencion` = `factor_velocidad_con_carga` de riego; sin carga, 1) | Velocidad del colono |
 | `t_llenado`, `t_vertido` | float | 5–120 | s | data/ | Tiempo de llenar y de verter |
 | `horas_trabajo` | float | 0–`horas_jornada` | h | `colonos/trabajo` | Horas de riego del colono |
 | ET0 | float | 0–10 | mm/día natural | `mundo/clima` | Demanda de referencia; 10 mm sobre 1 ha son 100 m³ |
@@ -155,14 +155,14 @@ Por día de juego, el colono mueve `volumen_dia_nat × factor_calendario` (regla
 | Sistema | Tipo | Interfaz | Estado |
 |---|---|---|---|
 | `agua/hidrologia` (aprobada) | Fuerte | Extracciones y aportes, saldo por sistema, `H`, `W_max`, `H_campo`, alcance lateral | Aprobada |
-| `agua/obras-hidraulicas` (borrador) | Fuerte | Acequias y pozos como infraestructura; celdas ocupadas | Borrador |
+| `agua/obras-hidraulicas` (aprobada) | Fuerte | Acequias y pozos como infraestructura; celdas ocupadas | Aprobada |
 | `ecologia/vegetacion` (aprobada) | Fuerte | `h_min_pct`, `h_max_pct`, `margen_humedad_pct` por especie | Aprobada |
 | `agricultura/cultivos` (aprobada) | Fuerte | Celdas sembradas, especie, celda perdida | Aprobada |
 | `colonos/trabajo` (aprobada) | Fuerte | Tarea genérica de zona de cultivo, horas, prioridad | Aprobada |
 | `produccion/zonas` (aprobada) | Débil | Dominio agrícola de la zona | Aprobada |
 | `partida/tiempo` (aprobada) | Fuerte | `factor_calendario`, regla 4 | Aprobada |
 | `mundo/clima` (aprobada) | Débil | ET0 | Aprobada |
-| `colonos/movimiento` | Débil | Velocidad con carga | Decisión del usuario, 2026-11-30: factor de velocidad con cántaro en datos de riego (`factor_velocidad_con_carga`); descartado el dato de movimiento |
+| `colonos/transporte` (aprobada) | Débil | Velocidad del colono: riego pasa la carga del cántaro como `f_intencion` (`factor_velocidad_con_carga`) solo con el cántaro lleno; la fracción de carga ρ de transporte es 0 para riego (no declara masa) | Decisión del usuario, 2026-11-30, C-B2 (a): se retira `colonos/movimiento` (no existe) |
 
 Dependen de este: `agricultura/cultivos` (regla 13: cultivos no cambia) e `interfaz/capas-de-informacion`.
 
@@ -174,7 +174,7 @@ Rutas propuestas bajo `data/agua/riego/`.
 |---|---|---|---|---|---|
 | `volumen_cantaro_m3` | 0,015 | 0,005–0,03 | Un colono riega un campo | Riego a mano imposible | F1, F2 |
 | `t_llenado_s`, `t_vertido_s` | 15, 10 | 5–120 | Riego lento | Instantáneo | F2 |
-| `factor_velocidad_con_carga` | 0,85 | 0,3–1 | — | Viajes lentos | F2 |
+| `factor_velocidad_con_carga` (se pasa a `colonos/transporte` como `f_intencion`, solo con el cántaro lleno) | 0,85 | 0,3–1 (el `f_intencion` de transporte admite 0,1–1) | — | Viajes lentos | F2; `colonos/transporte`, F1 |
 | `radio_toma_m` | 80 | 10–300 | Colonos que pierden la jornada andando | Sin fuente utilizable | Regla 5 |
 | `riego_a_mano_por_defecto` (por zona) | verdadero | — | — | — | Regla 3 |
 
