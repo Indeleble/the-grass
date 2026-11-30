@@ -10,6 +10,9 @@ relacionados:
 
 # Registro de revisiones — Vegetación
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Confirmado sin cambios en el contenido: en la opción C se tala un árbol por acto (nada de talar varias plantas con un comando, que era de la B), el comando talar y su rendimiento (F11) no cambian, y todas las tasas de vegetación (crecimiento, vigor, rebrote, `recuperacion_vigor_tala_dia`) siguen por día natural × `factor_calendario`. Los talas de los colonos pasan a ir ×k por día de juego, igual que el rebrote, así que el cociente tala/rebrote queda en cifras reales (la leña del año 1 pide 213 talas por año natural, y no las 31 de antes, frente al mismo rebrote). Las muestras de helada y calor siguen por día de juego. `estado` sin cambios; especificación y pruebas intactas.
+
 Dos revisiones independientes (2026-11-27): la primera, NEEDS REVISION con seis bloqueos que decidió el usuario; la segunda, ligera (lean), **APPROVED** (entrada al final). El `estado:` lo cambia el usuario.
 
 ## Redacción inicial — 2026-11-27 — sin veredicto de revisión
