@@ -37,3 +37,30 @@ Decisiones aplicadas que la revisión debe confirmar o cambiar:
 Huecos que dependen de otros documentos (en «Propuestas a especificaciones aprobadas»): separación toma–descarga del shaduf (obras hidráulicas), acciones nuevas en cámara y controles, contornos de zonas al abrir edificios (capas), aviso de columna bloqueada en la herramienta de terreno, y cambios menores de la base al aprobar la extensión.
 
 Próximo paso: `/design-review` de la extensión por una sesión distinta; si no hay bloqueos, el usuario puede aprobarla y la principal propaga a la base, al mapa y a los README.
+
+## Cierre de decisiones — 2026-11-30
+
+El usuario acepta las **16 decisiones recomendadas** de la redacción inicial. Cada marcador pasa a «decisión del usuario, 2026-11-30» en `extension.md` y «Preguntas abiertas» queda vacía.
+
+## Revisión — 2026-11-30 — Verdict: APPROVED
+
+Sesión en paralelo `rev-trazado-ext`, `/design-review` en modo lean, sin especialistas (sesión distinta de la que escribió). Contrastada con la base (`especificacion.md`, reglas 1–9 y tabla de la regla 3), obras hidráulicas (F1, reglas 3–8, 10, 13, parámetros), riego (regla 9), hidrología (`alcance_humedad_lateral_m`), zonas (reglas 1–4, 15–17), edificios (reglas 3, 11, 12, F2) y obras (regla 7). Comprobados los 91 criterios: cada uno apunta a una regla existente; los ejemplos de acequias (CE-12 a CE-17: 10 caras, 0,006 m por cara, 0,300–0,354 m, 3,3 m³; 0,806 y 1,312 m; frontera 1,200/1,201 m) cuadran con F1 de obras hidráulicas. No hay bloqueos. Pilares: sin predicciones, marcas solo con la herramienta o la obra en curso y río avisado pero no prohibido se cumplen (la banda de humedad lateral es dato de hidrología, solo con la herramienta abierta, como pide obras en sus requisitos visuales).
+
+Hallazgos (todos menores o de coherencia interna; corregidos en las rutas de esta sesión):
+
+1. **[CORREGIDO]** Regla 35 contradecía su propio «unirlo a una acequia»: prohibía la descarga bajo «otra obra hidráulica», pero obras (regla 8) la pone en la celda de arranque de una acequia. Excepción explícita; CE-40 la prueba.
+2. **[CORREGIDO]** `cara_ocupada` decía «otra obra hidráulica», lo que prohibía cruzar dos acequias (válido en CE-23 y en obras, caso 14). Pasa a «pozo o shaduf»; CE-24 ajustado.
+3. **[CORREGIDO]** Faltaba en la regla 28 la acción de dibujar la forma de una zona (punto de polígono, rectángulo). Añadida.
+4. **[CORREGIDO]** Regla 42 desactivaba «cancelar el último plano confirmado» también con el plano de zonas en cola, contra la base (reglas 6 y 8: en cola, lo retira). CE-62 ajustado.
+5. **[CORREGIDO]** Regla 46: la frase sobre «Bloqueado» mezclaba Bloqueado con el rechazo al aplicarse. Aclarado: Bloqueado solo si el dueño lo declara; edificios no.
+6. **[CORREGIDO]** `zona_vacia` extendida a subzonas sin respaldo de zonas (regla 4: reducir una subzona es de su dueño). Acotada a zonas.
+7. **[CORREGIDO]** CE-09 y CE-26 decían «ningún aviso» cuando la nota `tramo_bajo_agua` puede aparecer con agua visible; precisado.
+8. **[CORREGIDO]** CE-53, CE-69 y CE-70 usaban lados de 2,99 m, 12,01 m o áreas de 3 y 8 m² incompatibles con rectángulos alineados con la rejilla y con la celda de 2 m de los valores generales. Reescritos en celdas enteras y con celda de 1 m declarada como dato de prueba.
+9. **[CORREGIDO]** CE-88: «100 ms» sin criterio de medición; alineado con CA-83 de la base (p95, máquina de referencia, fuera de la integración continua, → ADR).
+10. **[CORREGIDO]** Parámetros usados y no listados: `nivel_pozo_seco_frac`, `m2_por_plaza`, `m2_por_plaza_vivienda`. Añadidos a «Se usan sin duplicarlos». Regla 40: «asignar a edificio» declarado gesto armado (CE-04 ya lo suponía); regla 35: rechazo explícito del segundo clic no vecino (CE-38 ya lo suponía).
+11. **[PENDIENTE]** (no bloquea) `conducto_no_admitido` y la «solera sobre la coronación» dependen del ADR S-7 y de qué admita el solver; obras hidráulicas no define la segunda causa por sí misma (F1 la deja bajo la coronación salvo solera fijada por el jugador). Se confirma al cerrar S-7.
+12. **[PENDIENTE]** (no bloquea) El tamaño de celda (2 m en obras hidráulicas, abierto en edificios F1) afecta a los números de CE-42 (36 m²) y de las acequias; si el ADR del terreno lo cambia, se reajustan.
+
+Veredicto: **APPROVED** (solo quedan menores). El `estado` lo cambia la principal.
+
+Propuestas a especificaciones aprobadas (las de la sección homónima de `extension.md`, con una ampliación en la 4): (1) base: dependencias, «dos herramientas», revalidación; (2) capas, regla 6: contornos de zonas urbanas con edificios; (3) terraformación y base: columna bloqueada por acequia; (4) obras hidráulicas: separación toma–descarga del shaduf, celda libre, **celda ocupada de un shaduf, toma en orilla y descarga en celda de arranque**, nombrar la extensión; (5) zonas: aviso del validador; (6) cámara y controles: acciones de la regla 28; (7) mapa y README.
