@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. **E-A8:** comprobado, la propuesta 7 de procesos ya está aplicada (regla 23: masa que no es ceniza devuelta a `atmosfera`, en kg; CA-93 cuadra F4 por masa). Sin cambios en la especificación. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Sesión adm-rc-colonos. Hallazgos aplicados:
 - **D-B1** (decisión del usuario, opción a): regla 5b, jornada con tope `jornada_max_h` (10 h de trabajo, defecto 8 h, provisionales) en lugar de «sin límites» (J2); regla 7 corregida (el MVP no trae la jornada fija: la acorta el jugador); reglas 9 y caso 20; parámetro y validación. `[PREGUNTA: aplicada la recomendada]` (24): tope en horas de trabajo. CA-86 corregido; CA-94 y CA-95 nuevos.
