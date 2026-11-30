@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Atributos y habilidades
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. Sin cambio de reglas ni de cifras: confirmado que la práctica ya escala por `factor_calendario` (F6) y que no se escala dos veces (las horas efectivas × k de trabajo no entran aquí; nota en F6). `estado: aprobado` se mantiene.
+
 ## Cambio aprobado por el usuario (2026-11-29): categoría Minería y orden de la fase 3
 Regla 8: Minería pasa al MVP (atributos Fuerza y Resistencia; propuesta de `produccion/mineria`). Pregunta 3 y regla 12: orden trabajo → atributos → ciclo de vida → necesidades; innatos del recién nacido al aplicarse `nacer`; horas del día de quien muere, descartadas (propuestas de ciclo de vida y trabajo).
 
