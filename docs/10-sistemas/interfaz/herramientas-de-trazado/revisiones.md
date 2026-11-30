@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-11-30): revisión cruzada
+**D-A9** (recomendada del informe, sin pregunta nueva): «trazar sin cifras es el camino por defecto», en Visión general de `especificacion.md` y en la Fantasía de `extension.md`; criterio nuevo CA-78k. **Columna bajo una cara con acequia**: la `[PREGUNTA]` pasa a decisión del usuario (2026-11-30) y se cierra la pregunta abierta 14. **D-A5** (interfaz): sin cambio en este documento; la reasignación automática y el límite de `residuos_vegetales` son de trabajo y recolección. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 Fuente: propuestas 1 y 3 de `extension.md`. Modo admin; `estado` sin cambios.
 - Dependencias y sección «Extensión» (antes «Por diseñar») apuntan a `extension.md`; la regla 7 y los requisitos de interfaz hablan de «las herramientas de trazado» en vez de «las dos»; título de la sección A ampliado.
