@@ -178,3 +178,21 @@ Todas están aprobadas: el camino es `/propagate-design-change <ruta>` (rutas ba
 - Transporte, trabajo, minería, recolección, riego, ocio, almacenamiento: acordar quién acarrea, el freno por carga, la cola de rutas y la prioridad (C-B1…B5).
 - Necesidades, generación, vegetación e inicio-y-fin: la jornada (D-B1), las unidades con k (E-B2) y el dueño de la nopalera y su fruta (E-B1).
 - Antes de `/create-architecture`: resolver al menos los bloqueos; los avisos pueden ir como riesgos en los ADR.
+
+## Decisiones del usuario (2026-11-30)
+**Bloqueos** (vistos uno a uno):
+- **C-B1:** opción (b), **lo llevan los genéricos**: cada genérico de recolección y de minería lleva también sus montones (tala, extracción) a la pila local de su zona urbana, como parte de su proceso. `logistica/transporte` no los reparte. Cambian minería (regla 9, paso 4, CA-33 frente a CA-55) y recolección (regla 8); logística (Visión general) y trabajo (regla 29) ya lo dicen. Recolección y minería leen F1/F2 de logística para la carga (C-A2) y se recalcula CA-33.
+- **C-B2:** (a) riego cita `colonos/transporte` y pasa la carga del cántaro como `f_intencion` solo con carga; se retira `colonos/movimiento` y `factor_velocidad_con_carga`.
+- **C-B3:** (a) `colonos/transporte` gana la cola de rutas determinista (orden por identificador) con `rutas_max_por_paso` en `data/`; el detalle técnico, al ADR de rutas.
+- **C-B4:** (a) trabajo no emite «ir al puesto» para los puestos de acarreo.
+- **C-B5:** (a) `logistica/transporte` regla 5: «nada entra en uno con hueco 0; nada sale de uno con agua o En preparación».
+- **D-B1:** (a) jornada configurable por edificio con tope en `data/` (8 h por defecto, 10 máx., provisionales); se corrige necesidades regla 7.
+- **E-B1:** (a) la fruta del nopal pasa a `ecologia/vegetacion`; `mundo/generacion-del-mapa` gana la regla de la nopalera de arranque con su validación y un tope propio (fuera de `plantas_arranque_max`).
+- **E-B2:** (a) `data/` en unidades naturales; k solo al retirar o avanzar en la simulación; se corrigen generación (`lena_arranque_min_m3` a 7) y las citas de inicio-y-fin.
+
+**Avisos de diseño:**
+- **E-A1/E-A2:** medir con el soak y decidir: se acepta por ahora, cultivos cita el margen (~10 %) en F8 y el soak del año 1 incluye heladas en floración y el hueco de los días 31–76; una segunda ventana de siembra solo si el soak lo pide.
+- **D-A7:** «primera versión» (D30) = Vertical slice; el ánimo no entra en el MVP. Se anota en el mapa.
+- **Resto de avisos (C-A1…C-A11, D-A1…D-A10, E-A3…E-A10 y los conocidos):** se aplica la recomendada en la propagación (ahorro de tokens), marcada para confirmar cuando sea una decisión de diseño nueva.
+
+**Recomendadas de las sesiones admin del 2026-11-30 confirmadas:** resolución mínima 1280×720; teclas por defecto en `data/`; un panel con foco a la vez; identidad de `fallo_de_mod` = mod y día; columna bajo acequia «No construible»; desempate agua > comida > descanso > calor; obras hidráulicas N2 y N3.
