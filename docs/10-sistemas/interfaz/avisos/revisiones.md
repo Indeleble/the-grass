@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuente: `interfaz/capas-de-informacion`, propuesta 5. Parámetros: anotado que `texto_min_px` (dueño: avisos) lo comparte capas. Sin cambio de reglas ni de pruebas. `estado` sin cambio.
+
 ## Cambio aprobado por el usuario (2026-11-29): tercer motivo de `edificio_sin_explotacion`
 Regla 6: «zona de explotación sin trabajadores» (R27; propuesta de recolección, aprobada el 2026-11-29). Estado, no predicción.
 
