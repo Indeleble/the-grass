@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Regla 11 (Restricciones): nuevo punto «Obras hidráulicas»: celdas con pozo, shaduf o cara de acequia no admiten siembra ni edificio ni cambio de columna hasta demolerlas, y la tierra excavada de una acequia nace como acopio. Sin cambio de `estado`.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `logistica/transporte` (reglas 1 y 8, pregunta 9; aprobada). `estado: aprobado` se mantiene. Contrato de pedidos, traslados y vaciados confirmado; la tierra de un corte a los rellenos del mismo encargo la llevan sus constructores dentro del coste de transporte de la F3 (regla 4). Dependencias: «provisional» pasa a «confirmado». Sin cambio de fórmulas.
 
