@@ -74,7 +74,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
 
    Las acciones declaran contexto («partida en curso, sin diálogo modal») y funcionan **con la partida en pausa y a cualquier velocidad** y **con o sin herramienta activa** (regla 6). Activar una capa no pausa ni cambia la velocidad.
 
-6. **Capas y herramientas de trazado.** Con una herramienta abierta (caminos, canales, zonas, terraformación, edificios) la capa activa **sigue visible** debajo, y la vista previa de la herramienta se dibuja siempre por encima y manda sobre cualquier marca de la capa. Es lo que `interfaz/herramientas-de-trazado` pide como opcional («capa de pendiente o de agua mientras se traza»): aquí se resuelve con «las capas de este catálogo, sin una capa de pendiente propia» (decisión del usuario, 2026-11-30: sin capa de pendiente; la pendiente de cada tramo ya la da la herramienta de caminos). Al abrir la herramienta de zonas, el contorno de las zonas existentes se ve sin tener que activar la capa Zonas (lo pide la herramienta, no la capa).
+6. **Capas y herramientas de trazado.** Con una herramienta abierta (caminos, canales, zonas, terraformación, edificios) la capa activa **sigue visible** debajo, y la vista previa de la herramienta se dibuja siempre por encima y manda sobre cualquier marca de la capa. Es lo que `interfaz/herramientas-de-trazado` pide como opcional («capa de pendiente o de agua mientras se traza»): aquí se resuelve con «las capas de este catálogo, sin una capa de pendiente propia» (decisión del usuario, 2026-11-30: sin capa de pendiente; la pendiente de cada tramo ya la da la herramienta de caminos). Al abrir la herramienta de zonas, el contorno de las zonas existentes se ve sin tener que activar la capa Zonas (lo pide la herramienta, no la capa). La herramienta de edificios hace lo mismo con los **contornos de las zonas urbanas** al abrirse, como la de zonas (extensión de trazado, regla 43; cambio admin 2026-11-30).
 
 7. **Marcas.** Una capa **no dibuja marcas propias** de riesgo, de aviso ni de «aquí pasará algo». Las marcas de estado de los avisos (isla, «atrapado», «nadie llega») son de `interfaz/avisos` y siguen sus reglas, tengan o no capa activa. Las marcas de edición (nodos, cotas, celdas inválidas) solo existen con la herramienta abierta o con la obra en curso, y son de la herramienta o de la obra. Lo que sí dibujan las capas es **estado**: un tramo del cauce cortado o un camino intransitable ahora **ya lo están**, y se ven como tales en el mundo y en la capa (hidrología y caminos; sin aviso para el cauce cortado).
 
@@ -87,7 +87,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
 11. **Accesibilidad y daltonismo.**
     - **Nunca solo color:** cada clase lleva además un **patrón** (trama de líneas, puntos o cuadros de densidad creciente, o un trazo de contorno distinto) y, en las vistas numéricas, el orden se refuerza con la luminosidad (de claro a oscuro, de poco a mucho). El patrón se puede apagar con una opción (decisión del usuario, 2026-11-30: patrón siempre activo por defecto).
     - **Paletas validadas para daltonismo:** las paletas de las vistas se comprueban con una simulación de protanopia, deuteranopia y tritanopia: dos clases contiguas deben distinguirse en las tres (diferencia de color mínima `delta_color_min_cvd`, valor que fija el ux-designer con captura y simulación). Las vistas numéricas usan escalas secuenciales de una sola gama de luminosidad creciente (no arcoíris); las categóricas, colores que difieren también en luminosidad.
-    - **Paleta alternativa:** el juego trae una segunda paleta («alto contraste») y el jugador la elige en opciones (`partida/opciones-y-mods`, sin especificación; P). Hasta entonces, la paleta por defecto ya cumple lo anterior.
+    - **Paleta alternativa:** el juego trae una segunda paleta («alto contraste») y el jugador la elige en opciones (`partida/opciones-y-mods`, reglas 10, 11 y 12: paleta, patrón y reducir movimiento; cambio admin 2026-11-30). Sin ella, la paleta por defecto ya cumple lo anterior.
     - **Texto:** altura de letra de al menos `texto_min_px` píxeles lógicos (el mismo parámetro de `interfaz/avisos`) y contraste de texto WCAG 2.1 AA (4,5:1) en la leyenda y en el cuadro del cursor; todos los textos traducibles, también los que llevan números; el cuadro del cursor y la leyenda tienen un fondo propio para no depender del terreno de debajo.
     - **Sin destellos** de más de 3 por segundo y sin movimiento obligatorio: las flechas de flujo (regla 12) son estáticas en el MVP, y toda animación que se añada respeta la opción «reducir movimiento» de `partida/opciones-y-mods`.
     - **Teclado y mando:** toda acción con control en pantalla; el selector se recorre con foco; el cuadro del cursor sigue también el foco del teclado en una celda (cursor de teclado, `interfaz/camara-y-controles`).
@@ -114,7 +114,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
 
 22. **Datos y mods.** El catálogo de capas, vistas, clases, escalas, paletas y patrones vive en `data/`, con IDs estables de texto, validado al arrancar (todo valor de escala tiene su unidad y su clase; toda clase tiene un patrón y un texto traducible). Un mod de datos puede añadir una vista a una capa existente solo si el dato que lee lo publica ya un sistema; un mod de código puede añadir una capa por `TheGrass.ModApi` publicando valores por celda y su leyenda. Una capa de mod pasa las mismas reglas (2, 7, 11): un mod que declare una capa sin patrón o sin unidad no arranca (→ ADR).
 
-23. **Panel del colono y lista de colonos.** Siguen siendo de este subsistema (decisión del usuario, 2026-11-26, confirmada el 2026-11-30; no se crea `interfaz/panel-del-colono`). Esta especificación es la de **las capas del mapa**: el panel y la lista son pantallas de datos de colonos, con sus propios requisitos (atributos, ciclo de vida, necesidades, ocio, trabajo, transporte), y **se especificarán en esta misma carpeta**, en un documento aparte o en una ampliación de este. **Pendiente de redactar** (no es una pregunta). Mientras tanto, los requisitos que cada sistema de colonos deja a «interfaz/capas-de-informacion» no tienen aún su pantalla escrita.
+23. **Panel del colono y lista de colonos.** Siguen siendo de este subsistema (decisión del usuario, 2026-11-26, confirmada el 2026-11-30; no se crea `interfaz/panel-del-colono`). Esta especificación es la de **las capas del mapa**: el panel y la lista son pantallas de datos de colonos, con sus propios requisitos (atributos, ciclo de vida, necesidades, ocio, trabajo, transporte), y **se especifican en esta misma carpeta**: ver `panel-del-colono.md` (cambio admin 2026-11-30; su regla 23 es el resumen de la colonia, en la cabecera de la lista). Los requisitos que cada sistema de colonos deja a «interfaz/capas-de-informacion» tienen allí su pantalla.
 
 ## Fórmulas
 
@@ -224,9 +224,9 @@ Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); to
 - **Acciones con nombre** (regla 5), con contexto y condición, para añadirlas a la asignación de `interfaz/camara-y-controles` (que ya pide que las capas las declaren).
 - **Ayuda:** cada control muestra su acción y su tecla al pasar el cursor (como los demás controles de interfaz).
 - **Sin avisos propios y sin marcas propias** (reglas 2 y 7).
-- **Sin panel global de capas ni de datos del mundo:** no existe «estadísticas de agua» ni «resumen del suelo»; sería agregar lo que la regla 15 prohíbe como entidad. El resumen de la colonia (comida, leña, consumo de ayer) es de `colonos/necesidades`.
+- **Sin panel global de capas ni de datos del mundo:** no existe «estadísticas de agua» ni «resumen del suelo»; sería agregar lo que la regla 15 prohíbe como entidad. El resumen de la colonia (comida, leña, consumo de ayer) no es de necesidades como panel aparte: lo muestra la cabecera de la lista de colonos (`panel-del-colono.md`, regla 23), que solo cuenta colonos y existencias ya publicados.
 
-📌 Interfaz: esta especificación **es** la de las capas; falta decidir, en `partida/opciones-y-mods`, la paleta de alto contraste, la opción de patrón y «reducir movimiento».
+📌 Interfaz: esta especificación **es** la de las capas; la paleta de alto contraste, la opción de patrón y «reducir movimiento» están decididas en `partida/opciones-y-mods` (reglas 10, 11 y 12).
 
 ## Referencias cruzadas
 
@@ -242,6 +242,8 @@ Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); to
 | interfaz/avisos | Accesibilidad (texto, contraste, destellos); marcas de avisos | Requisitos de interfaz |
 | interfaz/herramientas-de-trazado | Consulta de un sitio; vista previa por encima de la capa | Regla 16; Requisitos de interfaz |
 | interfaz/camara-y-controles | Asignación de acciones; cursor de teclado | Reglas 11 y 17 |
+| interfaz/capas-de-informacion/panel-del-colono.md | Panel del colono, lista y resumen de la colonia (regla 23) | Regla 23; Requisitos de interfaz |
+| partida/opciones-y-mods | Paleta de alto contraste, patrón y reducir movimiento | Reglas 10, 11 y 12 |
 | interfaz/ciclo-de-luz | Luminosidad propia de la capa | Requisitos visuales |
 | Borrador: `docs/00-vision/borradores/water.md` (B: water, «Overlay hídrico») | Origen de la capa hídrica | — |
 
@@ -259,7 +261,7 @@ Estado al 2026-11-30 (cambio admin): 1, 2, 4 y 5 **aplicadas**; la 3 sigue pendi
 
 1. **[APLICADA] `interfaz/camara-y-controles`:** añadir a su asignación por defecto las acciones de la regla 5 (`capa_alternar_<capa>`, `capa_vista_siguiente`, `capa_vista_anterior`, `capa_ninguna`).
 2. **[APLICADA] `interfaz/herramientas-de-trazado`:** su «capa de pendiente o de agua mientras se traza» queda resuelta como «las capas del catálogo, sin capa de pendiente» (regla 6), salvo que el usuario cambie la decisión de la regla 6 (resuelta el 2026-11-30: sin capa de pendiente). Además, su tabla de dependencias (fila «Capas», «Sin capa») pasa a «las capas del catálogo bajo la herramienta».
-3. **`partida/opciones-y-mods` (sin especificación):** paleta «alto contraste», opción de patrón y «reducir movimiento» (también pedida por avisos, clima y ciclo de luz).
+3. **[APLICADA] `partida/opciones-y-mods`:** paleta «alto contraste», opción de patrón y «reducir movimiento»: reglas 10, 11 y 12 de ese subsistema (cambio admin 2026-11-30).
 4. **[APLICADA] `interfaz/ciclo-de-luz`:** en su regla 10 (legibilidad de noche, por capas) añadir las capas de información: el relleno, la leyenda y el cuadro del cursor se dibujan con luminosidad propia, sin sombreado de la luz del día (caso límite 13 de esta especificación).
 5. **[APLICADA] `interfaz/avisos`:** anotar que `texto_min_px` se comparte con capas (su dueño sigue siendo avisos).
 6. **Índices (principal):** README de este subsistema (la descripción habla de «cuencas», que `agua/hidrologia` eliminó con D37, no recoge cultivos ni caminos y debe decir que el panel del colono y la lista de colonos se especifican en esta carpeta, pendientes) y `mapa-de-sistemas.md`.
@@ -276,7 +278,7 @@ Aceptadas las recomendadas 1–8, 10 y 11; la 9 cambia por decisión suya. Ya in
 6. **Patrón (regla 11):** siempre activo por defecto.
 7. **Uso de los caminos (regla 16):** sin vista de uso.
 8. **Viabilidad de plantar (regla 18):** sin vista en las capas.
-9. **Panel del colono y lista (regla 23):** siguen en esta carpeta, sin `interfaz/panel-del-colono`; se especificarán en un documento aparte o en una ampliación. Pendiente de redactar.
+9. **Panel del colono y lista (regla 23):** siguen en esta carpeta, sin `interfaz/panel-del-colono`; escritos en `panel-del-colono.md`.
 10. **Humedad (reglas 3, 19, 20):** una sola vista de humedad, accesible desde Agua y desde Suelo.
 11. **Flechas estáticas (regla 12):** sin animación en el MVP.
 
