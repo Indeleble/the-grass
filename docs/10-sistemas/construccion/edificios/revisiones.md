@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Edificios
 
+## Cambio admin (2026-11-30): costes, lados y superficie del aserradero
+`estado: aprobado` se mantiene. Parámetros (edificios de proceso): `superficie_min_m2` 24, `lado_min_m` 4, `lado_max_m` 12, coeficientes de obra y de demolición iguales a los de `edificio_de_trabajadores`; ejemplo 4 × 6 m: 114 h, 4 m³ de piedra, 12 de tierra, 1,36 de madera, 209 pasos con k = 6,0875. Cierra la pregunta del cambio anterior. `[PREGUNTA: aplicada la recomendada — mismos coeficientes que la caseta y mínimo 24 m²; valores provisionales hasta el soak]`. Prueba: CA-118. Pendiente de la principal: la fila de `aserradero` en `data/tipos_de_edificio` cuando exista.
+
 ## Cambio admin (2026-11-30): propagación de procesos y subproductos
 Fuente: `produccion/procesos-y-subproductos`, propuesta 4. `estado: aprobado` se mantiene. Catálogo del MVP (regla 1) y Parámetros: tipo `aserradero`, función `proceso`, `puestos_proceso` = 2. Costes, lados y superficie mínima, sin fijar. `[PREGUNTA: aplicada la recomendada — sin columna en la tabla de tipos hasta que el usuario fije costes, lados y superficie del aserradero]`. Prueba: CA-117.
 

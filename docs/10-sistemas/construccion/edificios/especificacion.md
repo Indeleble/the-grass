@@ -375,7 +375,17 @@ Casi todo el balance de la construcción de un edificio es de su tipo (`data/tip
 | `fraccion_trabajo_demoler` | 0,5 | 0,5 | 0,1–1 | Demoler no cuesta / demoler es peor que construir |
 | `fraccion_material_recuperado` | piedra 0,8, madera 0,6, tierra 0 | igual | 0–1 | Construir y demoler es un bucle gratis |
 
-**Edificios de proceso** (función `proceso`): un tipo de proceso declara `puestos_proceso` (entero ≥ 1; MVP: `aserradero`, función `proceso`, `puestos_proceso` = 2, fijado por `produccion/procesos-y-subproductos`; cambio admin 2026-11-30), además de tamaño y componentes de obra como los demás. Sus puestos se descuentan del aforo de su zona urbana. Costes, lados y superficie mínimos del `aserradero` los fija este subsistema y aún no están declarados. `[PREGUNTA: aplicada la recomendada — el tipo se añade al catálogo del MVP sin columna en la tabla hasta que el usuario fije costes, lados y superficie mínima]`.
+**Edificios de proceso** (función `proceso`): un tipo de proceso declara `puestos_proceso` (entero ≥ 1; MVP: `aserradero`, función `proceso`, `puestos_proceso` = 2, fijado por `produccion/procesos-y-subproductos`; cambio admin 2026-11-30), además de tamaño y componentes de obra como los demás. Sus puestos se descuentan del aforo de su zona urbana.
+
+| Campo | `aserradero` | Rango seguro | Qué se rompe si es muy alto / muy bajo |
+|---|---|---|---|
+| función; capacidades; `puestos_proceso` | `proceso`; las que declare procesos; 2 | — | — |
+| `superficie_min_m2`; `lado_min_m` | 24; 4 (mínimo 4 × 6) | 16–48; 3–6 | El primer aserradero no se paga / cabe en una caseta |
+| `lado_max_m` | 12 | 6–20 | Se amontonan puestos en un solo edificio / no cabe el patio |
+| Cimientos, muros y tejado (por m de `P`, por m³ de zócalo y por m² de `A`) | igual que `edificio_de_trabajadores` | — | Idem esa tabla |
+| `fraccion_trabajo_demoler`; `fraccion_material_recuperado` | igual que `edificio_de_trabajadores` | — | Idem esa tabla |
+
+Los puestos no dependen de `A`, así que el tamaño solo cambia el coste y el hueco que ocupa. **Ejemplo** (mínimo 4 × 6 m, llano, celda de 1 m: `A` = 24 m², `P` = 20 m): cimientos 0,2 × 20 = 4 m³ de piedra y 1,5 × 20 = 30 h; muros 0,6 × 20 = 12 m³ de tierra, 0,02 × 20 = 0,4 m³ de madera y 3 × 20 = 60 h; tejado 0,04 × 24 = 0,96 m³ de madera y 1 × 24 = 24 h. Total: 114 h, 4 m³ de piedra, 12 m³ de tierra, 1,36 m³ de madera. Plazas de obra (4 m²/colono): 6 en cimientos, 5 en muros (20 m² de franja) y 6 en tejado; con colonos de eficiencia 1 y k = 6,0875, 5, 12 y 4 h de referencia por colono (0,82, 1,97 y 0,66 h en el sitio) y 209 pasos de 60 s (50, 119 y 40 por tramo). Las horas siguen en cifras reales: k se aplica en el avance de obras. Valores provisionales hasta el soak. `[PREGUNTA: aplicada la recomendada — el aserradero usa los mismos coeficientes de obra que el edificio de trabajadores y un mínimo de 24 m² (4 × 6), mayor que los 16 m² de la caseta porque lleva sierra y pila de trabajo; el usuario puede diferenciar costes tras el soak]`.
 
 Estos tipos requieren que `data/` valide que la tierra del muro es la variante sin suelo (atributos de recursos, regla 4; nombre exacto → ADR de datos).
 
