@@ -324,11 +324,11 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que t
 | `densidad_suelo_kg_m3` | 1300 | 800–1800 | La materia orgánica de la vegetación pesa poco en el %: plantar casi no mejora el suelo | La vegetación enriquece de golpe | F3 (conversión del aporte) |
 | `dosis_max_frac` | 2 | 1–4 | Se tira todo el stock en un sitio | Hay que aplicar muchas veces | F4 |
 
-**Fichas de enmienda** (propuestas; convertidas de B: agriculture «Enmiendas al suelo», a 1 punto de salud = 0,04 puntos de MO; los recursos no existentes en el MVP son contenido de `procesos-y-subproductos`). En el MVP solo la `ceniza` lleva la etiqueta `enmienda` (decisión del usuario, 2026-11-27, pregunta 5). La unidad de cada recurso y la `dosis_ref` definitiva de los demás dependen de esa especificación (pregunta 6, decidida: valores de B: agriculture traducidos a materia orgánica; contrato provisional con procesos).
+**Fichas de enmienda** (propuestas; convertidas de B: agriculture «Enmiendas al suelo», a 1 punto de salud = 0,04 puntos de MO; los recursos no existentes en el MVP son contenido de `procesos-y-subproductos`). En el MVP llevan la etiqueta `enmienda` la `ceniza` (decisión del usuario, 2026-11-27, pregunta 5) y el `compost` (cambio admin 2026-11-30, `procesos-y-subproductos`). La unidad de cada recurso y la `dosis_ref` definitiva de los demás dependen de esa especificación (pregunta 6, decidida: valores de B: agriculture traducidos a materia orgánica; contrato provisional con procesos).
 
 | Enmienda (recurso) | `efecto_mo_pct` | `efecto_ph` | `dosis_ref` | Origen |
 |---|---|---|---|---|
-| `compost` | 0,6 | 0 | 0,25 por m² (B: 1 unidad por 4 m²) | Compostaje |
+| `compost` | 0,6 | 0 | 0,25 por m² (B: 1 unidad por 4 m²) | Compostar (`procesos-y-subproductos`, MVP; cambio admin 2026-11-30). Recurso del MVP en m³ (masa 800 kg/m³) con etiqueta `enmienda`; nace como montón junto a la `compostera` y se aplica desde un almacenamiento (`pila_exterior`), con el esquema de la `ceniza`. Sin sumidero hasta que suelo lo aplique |
 | `humus` | 1,0 | 0 | 0,25 por m² | Vermicultura (tecnología media) |
 | `estiercol_compostado` | 0,55 | 0 | 0,25 por m² | Compostaje de estiércol |
 | `estiercol` (fresco) | 0,26 | 0 | por fijar | Ganadería (maduración: procesos) |
