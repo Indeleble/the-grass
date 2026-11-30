@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0005 — Azar determinista por clave
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/determinismo.md, docs/20-arquitectura/mods.md, docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/colonos/ocio/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md]
 sustituye: nada
@@ -11,10 +11,10 @@ origen: sesión en paralelo adr-azar (sin usuario delante); la decisión queda p
 # ADR-0005 — Azar determinista por clave
 
 ## Resumen
-Toda tirada de la simulación (atributos, ciclo de vida, ocio, fundadores, vegetación, clima y mods) debe salir de la semilla de la partida de forma reproducible, sin depender del orden en que se piden las tiradas ni de qué mods hay cargados. Este ADR compara un generador con estado por sistema con tres formas de azar por clave sin estado y recomienda una. **Decisión del usuario (2026-11-30): A-3**; la aprobación espera a ADR-0004.
+Toda tirada de la simulación (atributos, ciclo de vida, ocio, fundadores, vegetación, clima y mods) debe salir de la semilla de la partida de forma reproducible, sin depender del orden en que se piden las tiradas ni de qué mods hay cargados. Este ADR compara un generador con estado por sistema con tres formas de azar por clave sin estado y recomienda una. **Decisión del usuario (2026-11-30): A-3.**
 
 ## Fecha de la decisión
-2026-11-30 (decisión del usuario: A-3). La aprobación espera a ADR-0004, del que depende la parte real.
+2026-11-30 (decisión del usuario: A-3).
 
 ## Última verificación
 2026-11-30, frente a las especificaciones aprobadas citadas y a `determinismo.md` §4. No toca APIs de Godot.
@@ -267,7 +267,7 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 2. Cerrada (decisión del usuario, 2026-11-30): el texto de la semilla se convierte a 64 bits sin normalización Unicode, sobre los bytes UTF-8 que deja la regla de inicio y fin.
 3. Cerrada (decisión del usuario, 2026-11-30): los nombres de propósito son los de las especificaciones, en español y con prefijo de sistema (`<sistema>.<propósito>`); son IDs estables de contenido, no identificadores de código.
 4. Cerrada (decisión del usuario, 2026-11-30): un cambio de algoritmo de una tirada crea un propósito con versión (`@2`) en vez de cambiar el existente.
-5. [PREGUNTA] ¿Se ajusta la redacción de «flujos» y de su guardado en vegetación y clima con `/propagate-design-change` al aprobar este ADR? Recomendada: sí.
+5. Cerrada (decisión del usuario, 2026-11-30): sí, la redacción de «flujos» y de su guardado en vegetación y clima se ajusta en la próxima pasada admin. Solo cambia el texto, no el comportamiento.
 6. Cerrada (2026-11-30): las distribuciones reales las define ADR-0004 (D8), con B decidida por el usuario.
 
 ## Recomendación
@@ -279,4 +279,4 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 - Si el usuario prefiere el mínimo código, A-2 es aceptable con las mismas pautas y la batería estadística como condición.
 
 ## Decisión del usuario: A-3 (2026-11-30)
-Elegida A-3 y confirmadas las preguntas 2 a 4. Queda aprobarlo con `/architecture-decision aprobar ADR-0005` en cuanto ADR-0004 esté aprobado. El núcleo entero puede implementarse sin esperar a ADR-0004; las distribuciones reales, no.
+Elegida A-3 y confirmadas las preguntas 2 a 4. Aprobado el 2026-11-30, tras ADR-0004. El núcleo entero puede implementarse sin esperar a ADR-0004; las distribuciones reales, no.

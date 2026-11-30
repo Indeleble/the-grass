@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0007 — Formato de datos, registro de contenido, validación y convenciones
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/datos.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/vision-general.md, docs/30-investigacion/spike-formato-datos.md, docs/10-sistemas/revision-cruzada-2026-11-30b.md, docs/40-decisiones/adr-0004-numeros-exactos.md]
 sustituye:

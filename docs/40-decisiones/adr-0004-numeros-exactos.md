@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0004 — Cantidades exactas y números deterministas
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/determinismo.md, docs/30-investigacion/spike-numeros-deterministas.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md, docs/10-sistemas/colonos/ocio/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/produccion/procesos-y-subproductos/especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md]
 sustituye: nada
