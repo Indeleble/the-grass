@@ -488,3 +488,7 @@ Sesión principal en modo admin, decisión del usuario («recomendadas en todas�
 Sesión auxiliar de la principal en modo admin (decisiones de `production/informes/decisiones/2026-11-29-revisiones-y-prototipos.md`). El estado sigue siendo aprobado.
 - **Regla 8:** consulta de solo lectura «¿aceptaría `extraer_celda` y cuánto bajaría?» (M28) y la plataforma de una unión de caminos sigue la pendiente: horizontal de lado y en rampa en el sentido de la ladera (U1; su corte y relleno se rigen por `ajuste_terreno_max_m` de caminos).
 - pruebas.md: CA-95 y CA-96.
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicada la propuesta 3 de la extensión de trazado: requisitos de interfaz: la herramienta de terreno dice que una columna de una cara con acequia está bloqueada por una obra hidráulica (se demuele antes). Sin cambio de reglas. Criterio nuevo CA-97.
