@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Minería
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+F1: las horas por tajo siguen de referencia; el colono rinde k = `factor_calendario` por hora en sitio (el tajo de arcilla dura 4,9 min de mundo). F3: `cap_dia` × k (4 plazas: arcilla 97,4 m³/día de juego, roca de afloramiento 16,2; 9 genéricos: 219 y 36,5). F4 (frente de 200 m³: 2,05 días de juego). Pruebas CA-25 y CA-26 recalculadas; CA-19 a CA-21 y CA-27 no cambian (horas de referencia). `estado` sin cambios.
+
 ## Aprobación (2026-11-29)
 Aprobada por el usuario tras la segunda revisión (APPROVED).
 

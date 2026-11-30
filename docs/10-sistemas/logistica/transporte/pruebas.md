@@ -26,15 +26,15 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-01 | GIVEN Fuerza 1, 50, 80 y 100 WHEN se calcula `carga_max_kg` THEN 12,75, 25, 32,5 y 37,5 kg | F1 | automático (fórmula) |
 | CA-02 | GIVEN Fuerza 54,6 (el ejemplo de atributos a los 60 años) WHEN se calcula THEN 26,15 kg | F1 | automático (fórmula) |
 | CA-03 | GIVEN un `k_fuerza_carga` y una Fuerza que saldrían de las cotas WHEN se calcula THEN se acota a `f_carga_min` o `f_carga_max` × `carga_ref_kg` | F1, cotas | automático (fórmula) |
-| CA-04 | GIVEN tierra y `carga_max_kg` 25 WHEN se calcula la cantidad THEN 0,015625 m³ | F2 | automático (fórmula) |
-| CA-05 | GIVEN madera, `carga_max_kg` 25 y factor de apilado 1,6 WHEN se calcula THEN 0,041667 m³ (manda la masa); con el volumen máximo en 0,05 m³, 0,03125 m³ (manda el volumen) | F2 | automático (fórmula) |
+| CA-04 | GIVEN tierra y `carga_max_kg` 25 WHEN se calcula la cantidad THEN una carga son 0,015625 m³ y el fardo (k = 6,0875) 0,095117 m³ | F2 | automático (fórmula) |
+| CA-05 | GIVEN madera, `carga_max_kg` 25 y factor de apilado 1,6 WHEN se calcula THEN el fardo (k = 6,0875) es 0,25365 m³ (manda la masa; una carga, 0,041667); con el volumen máximo en 0,05 m³, 0,19023 m³ (manda el volumen; una carga, 0,03125) | F2 | automático (fórmula) |
 | CA-06 | GIVEN tres demandas con lo pendiente, lo del origen y el hueco del destino cada uno menor que la masa WHEN se calcula THEN la cantidad es la menor de las cinco | F2 | automático (fórmula) |
 | CA-07 | GIVEN comida (1 kg por unidad) WHEN se calcula con `carga_max_kg` 25 THEN 25 unidades | F2, caso límite | automático (fórmula) |
-| CA-08 | GIVEN tierra, 30 m con camino de tierra WHEN se calcula el ciclo THEN 98,57 s y 0,5707 m³/h | F3 | automático (fórmula) |
+| CA-08 | GIVEN tierra, 30 m con camino de tierra WHEN se calcula el ciclo THEN el ciclo dura 98,57 s (no cambia) y el rendimiento es 3,474 m³/h (0,5707 × k, k = 6,0875) | F3 | automático (fórmula) |
 | CA-09 | GIVEN tierra a 300 m (C_vacío 200 s, C_cargado 285,7 s) WHEN se calcula el ciclo THEN 535,7 s | F3 | automático (fórmula) |
-| CA-10 | GIVEN 1 m³ de madera, 3 viajes en curso y `q_ref` = 0,041667 WHEN se calculan los puestos THEN 5 más | F4 | automático (fórmula) |
+| CA-10 | GIVEN 1 m³ de madera, 3 viajes en curso y `q_ref` = 0,25365 (fardo, k = 6,0875) WHEN se calculan los puestos THEN ⌈1 / 0,25365⌉ − 3 = 1 más | F4 | automático (fórmula) |
 | CA-11 | GIVEN dos demandas de niveles distintos con 2 y 20 viajes sin portador WHEN se publican los puestos THEN 2 de un nivel y 8 del otro (el tope) | F4, regla 2 | automático (fórmula) |
-| CA-12 | GIVEN un flujo con q = 0,01 y q_cap = 0,0417 WHEN se evalúa F5 THEN no sale; con q = 0,0209 sí; sin llegar más, sale a las 4 h con lo que haya | F5, regla 7 | automático (fórmula) |
+| CA-12 | GIVEN un flujo con q = 0,06 y q_cap = 0,2537 (fardo de madera, k = 6,0875) WHEN se evalúa F5 THEN no sale; con q = 0,13 sí; sin llegar más, sale a las 4 h con lo que haya | F5, regla 7 | automático (fórmula) |
 | CA-13 | GIVEN `fraccion_carga_min_viaje` = 0 WHEN se evalúa F5 THEN siempre sale | F5 | automático (fórmula) |
 | CA-14 | GIVEN un montón de 0,001 m³ con una pila con hueco y prioridad mayor WHEN pasan los pasos THEN se crea la demanda de recogida y sale sin esperar la carga parcial | Regla 5.1, regla 7 | automático (doble) |
 | CA-15 | GIVEN una pila local (baja) con leña y una general (normal) con hueco WHEN se evalúa THEN hay una demanda de flujo local → general de nivel normal; con las dos de prioridad normal, no hay demanda | Regla 5.3, flujo | automático (doble) |
@@ -52,7 +52,7 @@ Los nombres entre comillas invertidas son parámetros de `data/`, con los valore
 | CA-27 | GIVEN una demanda con 20 viajes y 12 porteadores libres WHEN se asigna THEN 8 viajes simultáneos y el resto espera a que se libere uno | Regla 7, F4 | automático (doble) |
 | CA-28 | GIVEN un viaje que se asigna WHEN sale THEN se emite el comando de apartar sitio por la cantidad del viaje en el destino, y dos viajes no apartan el mismo hueco | Regla 1 ajuste 5, regla 6 | automático (doble) |
 | CA-29 | GIVEN un viaje asignado cuyo origen ya tiene menos de lo previsto WHEN se carga THEN carga lo que hay; con 0, se cancela y se cancela el sitio apartado | Regla 6 | automático (doble) |
-| CA-30 | GIVEN 25 kg de carga y `tasa_carga_kg_s` 1 WHEN se carga THEN tarda 25 s y la cantidad pasa a en tránsito en una sola operación | Regla 6, F3 | automático (doble) |
+| CA-30 | GIVEN una carga de 25 kg (un fardo de 152 kg con k = 6,0875) y `tasa_carga_kg_s` 1 WHEN se carga THEN tarda 25 s (el fardo se carga a ritmo k) y la cantidad pasa a en tránsito en una sola operación | Regla 6, F3 | automático (doble) |
 | CA-31 | GIVEN un viaje descargando WHEN termina THEN el sitio apartado se consume y el portador queda libre para el siguiente viaje | Regla 6 | automático (doble) |
 | CA-32 | GIVEN un viaje de camino y un límite que se baja en el destino WHEN llega THEN la carga entra y el sobrante es exceso; no se cancela el viaje | Casos límite, almacenamiento regla 10 | automático (doble) |
 | CA-33 | GIVEN un viaje de camino y el destino que pasa a con agua WHEN pasan `horas_espera_destino` THEN elige otro destino y cancela y aparta el sitio; antes, espera con la carga | Regla 9 | automático (doble) |

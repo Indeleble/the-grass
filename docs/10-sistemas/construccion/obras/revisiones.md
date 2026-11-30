@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Obras
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Regla 4 y F2: `Δavance = k × Σ(horas_sitio × eficiencia)`, con k = `factor_calendario` (6,0875); las horas de los dueños siguen en cifras reales. Ejemplo de F2: 4 colonos suman 0,406 h por paso (antes 0,0667) y el tramo de 116 h tarda 4,76 h en sitio (antes 29 h). Pruebas CA-03 y CA-05 recalculadas. `estado` sin cambios. Fuente: `partida/tiempo/propuesta-tiempo-observable.md`.
+
 ## Aprobación (2026-11-27)
 Aprobada por el usuario el 2026-11-27 («recomendadas y aprueba las tres»), tras la revisión APPROVED (con recomendaciones). `especificacion.md` y `pruebas.md` pasan a `estado: aprobado`. Sesión auxiliar de la principal, en modo admin.
 

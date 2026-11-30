@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Regla 17: el consumo, acarreo y riego a mano de los colonos pasan de «reloj del día, sin escalar» a flujo de actividad × k (`factor_calendario`); los aportes de vuelta también ×k. Regla 14 (relojes): cierra la pregunta 2 de `partida/tiempo`. El método del agua no se toca. `estado` sin cambios.
+
 ## Cambio aprobado por el usuario (2026-11-29): el edificio como obstáculo de cota elevada
 Interacción, fila de edificios y obras: la huella del edificio aporta una cota de superficie por celda (cimientos, muros; vuelve al terreno al demoler); el agua rodea o rebasa; TR de obstáculos dinámicos al spike y ADR del agua. Pendiente (no aplicado): humedad lateral e infiltración bajo la huella y casos límite (crecida que rebasa, edificio que corta un cauce).
 
