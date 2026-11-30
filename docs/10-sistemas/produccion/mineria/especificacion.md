@@ -264,7 +264,7 @@ con `f_sust` = 1 si el sustrato tiene `tipo` = `tierra`; para roca, `f_sust = f_
 | `factor_tecnica` | float | > 0 | — | data/ (técnica de la regla 14) | 1 en el MVP |
 | `ef` | float | > 0 | — | colonos/trabajo | Eficiencia del colono (1 = referencia) |
 
-**Rango de salida:** ≥ 0 horas. No incluye el viaje (regla 8) ni el acarreo (transporte).
+**Rango de salida:** ≥ 0 horas de referencia (cifras reales). No incluye el viaje (regla 8) ni el acarreo (transporte). **Tiempo observable (cambio admin, 2026-11-30, opción C):** el colono rinde k = `factor_calendario` horas de referencia por hora en el sitio, así que cada tajo dura 1/k de hora de mundo (el de arcilla, 0,5 h, 4,9 min con k = 6,0875) y cada tajo se ve; el trabajo se ve k veces más deprisa que el andar.
 **Ejemplo (valores propuestos de terraformación, `profundidad_tajo_m` 0,25, celda de 1 m², `ef` = 1):** tajo de arcilla sin plantas: 0,25 × 2 = **0,5 h**. Tajo de roca de afloramiento por encima de su base (p = 0): 0,25 × 2 × 6 = **3 h**. Tajo de la roca que queda bajo la base, con p = 0,125: 0,25 × 2 × 12 × 1,0125 = **6,075 h**. El primer tajo en una celda con un arbusto: 1 + lo que toque.
 
 ### F2. Volumen y límite de un tajo
@@ -285,15 +285,15 @@ con `esp_estrato_restante` = lo que queda del estrato superior en la celda antes
 **Ejemplo:** celda de arcilla de 1 m² con 0,10 m de capa restante: `V_tajo` = 0,10 m³ y el siguiente es de otro sustrato. Celda de arena con sus 4 vecinas a la misma cota, ángulo de 30° (tan = 0,577) y lado 1 m: baja 0,25 + 0,25 = 0,5 m (≤ 0,577) y el tercer tajo queda en 0,077 m (hasta 0,577) antes de bloquearse mientras no bajen sus vecinas.
 
 ### F3. Capacidad diaria de una zona de explotación
-`cap_dia (m³/día) = Σ_colonos jornada_h × ef / h_m3` sobre los `n(x)` genéricos repartidos a la zona de explotación *x* (`n(x) ≤ cap(x)`, zonas FM4 y FM5), con `h_m3 = horas_excavar_m3 × f_sust × f_prof × factor_tecnica` (la parte por metro cúbico de F1). `jornada_h` es la de la jornada del edificio de trabajadores (trabajo, regla 35; por defecto la de la colonia, 8 h). Es una **cota**: el reparto con otros procesos es de trabajo; el tope real lo ponen las celdas elegibles (regla 6) y el hueco de la pila (regla 10).
+`cap_dia (m³/día de juego) = k × Σ_colonos jornada_h × ef / h_m3`, con k = `factor_calendario` (tiempo observable, 2026-11-30) sobre los `n(x)` genéricos repartidos a la zona de explotación *x* (`n(x) ≤ cap(x)`, zonas FM4 y FM5), con `h_m3 = horas_excavar_m3 × f_sust × f_prof × factor_tecnica` (la parte por metro cúbico de F1). `jornada_h` es la de la jornada del edificio de trabajadores (trabajo, regla 35; por defecto la de la colonia, 8 h). Es una **cota**: el reparto con otros procesos es de trabajo; el tope real lo ponen las celdas elegibles (regla 6) y el hueco de la pila (regla 10).
 
 **Rango de salida:** ≥ 0.
-**Ejemplo (valores propuestos, `ef` = 1, p = 0):** 4 genéricos (edificio de trabajadores de 16 m²): roca de afloramiento (12 h/m³) 2,67 m³/día; arcilla, grava o arena (2 h/m³) 16 m³/día. 9 genéricos (36 m²): 6,0 y 36 m³/día. Con `ef` = 0,5, la mitad. **(M)** Capacidad de la zona de explotación: una zona de extracción de 400 m² con 9 celdas elegibles tiene `cap_tamano` = 16 y contenido 9, así que `cap` = 9 (zonas, FM4); con las 9 celdas ocupadas por sus mineros y la demanda de la regla 11.
+**Ejemplo (valores propuestos, `ef` = 1, p = 0, k = 6,0875):** 4 genéricos (edificio de trabajadores de 16 m²): roca de afloramiento (12 h/m³) 16,2 m³/día de juego (2,67 por día natural); arcilla, grava o arena (2 h/m³) 97,4 m³/día (16 por día natural). 9 genéricos (36 m²): 36,5 y 219 m³/día de juego. Con `ef` = 0,5, la mitad. **(M)** Capacidad de la zona de explotación: una zona de extracción de 400 m² con 9 celdas elegibles tiene `cap_tamano` = 16 y contenido 9, así que `cap` = 9 (zonas, FM4); con las 9 celdas ocupadas por sus mineros y la demanda de la regla 11.
 
 ### F4. Material disponible en un frente
 `V_disp(celda, sustrato) = A_celda × esp_estrato_restante`; `V_disp(área) = Σ celdas con ese sustrato arriba`. Es **dato de ahora**, no predicción (regla 18). En roca de afloramiento: el volumen del afloramiento que mantiene terraformación.
 **Rango de salida:** ≥ 0 m³.
-**Ejemplo:** 200 celdas de 1 m² de arcilla con 1 m de capa y el terreno de fuera de la zona no más alto que el limo (si es más alto, el talud deja sin sacar un anillo en el borde): 200 m³; a 16 m³/día, el frente dura 12,5 días de 4 plazas y después ninguna celda es elegible para `cavar_arcilla` (aflora el limo).
+**Ejemplo:** 200 celdas de 1 m² de arcilla con 1 m de capa y el terreno de fuera de la zona no más alto que el limo (si es más alto, el talud deja sin sacar un anillo en el borde): 200 m³; a 97,4 m³/día de juego (16 por día natural), el frente dura 2,05 días de juego (12,5 días naturales) de 4 plazas y después ninguna celda es elegible para `cavar_arcilla` (aflora el limo).
 
 ### F5. Balance de volumen (invariante)
 `Σ Δaltura_celda × A_celda = − V_extraido_total` y, por sustrato, `V_extraido(s) = V_montones(s) + V_pilas(s) + V_en_transito(s) + V_consumido(s)` (recursos, F4). Nada se crea ni se pierde: la roca picada sale como piedra 1:1 (en el MVP).
