@@ -69,7 +69,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 3. **Trazado y solera (la herramienta, F1).** El jugador traza una línea de caras 4-conexas o en diagonal (`interfaz/herramientas-de-trazado`; cómo se resuelve la esquina en diagonal es del ADR, pendiente de S-7). Para cada cara, la herramienta propone una solera: desciende desde la celda de arranque con `pendiente_trazado_defecto` por metro y nunca sube (F1). El jugador puede cambiar la pendiente o fijar la solera de un punto. **Física, no reglas:** si el terreno sube, la solera sigue bajando y el corte es más profundo (más coste); si la solera queda por encima de la superficie del agua, el agua no entra; si baja con el terreno, va más rápido. La herramienta enseña el perfil mientras se traza (un cálculo de la herramienta, no una predicción del mundo) y nada más.
    - **Tope constructivo:** una acequia no se puede cavar más honda que `profundidad_max_acequia_m` por debajo del terreno. Es un límite de lo que un surco estrecho aguanta, no una protección: el tramo que lo supera no se puede trazar; el jugador lo evita con un túnel (fuera del MVP) o con una zanja ancha de terraformación.
-   - **Ocupación:** una celda con una cara de acequia, o con un pozo o shaduf, queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan) y no se puede cambiar su columna de estratos mientras esté ocupada (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje).
+   - **Ocupación:** una celda con una cara de acequia, o con un pozo o shaduf, queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan) y no se puede cambiar su columna de estratos mientras esté ocupada (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje). [PREGUNTA: aplicada la recomendada: solera por pendiente descendente con tope de profundidad (4), celdas ocupadas (10) y sin acequia bajo camino (13); alternativas en «Preguntas abiertas».]
 
 4. **Excavación y material (pilar 3).** Cada tramo de acequia es un tramo de obra de tipo excavación: su volumen sale de F1. La tierra sacada **no desaparece**: se deposita como material suelto junto a la acequia, con la misma regla de `mundo/terraformacion` para la tierra de una excavación (su regla de destino del material). Las acequias no necesitan material de entrada. [PREGUNTA: aplicada la recomendada (a): el material excavado va a un montón suelto junto al tramo, como en una zanja de terraformación; alternativa (b): se ignora por ser un volumen mínimo (< 0,5 m³ por cara); alternativa (c): se levanta como bordo pequeño en la cota de la celda.]
 
@@ -84,6 +84,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
    - El que pide agua a un pozo es el que tiene el saldo de agua retirada (hidrología, regla 12; W11): el pozo es solo el punto de toma.
 
 8. **Shaduf.** Máquina manual en una celda de orilla con una celda de **toma** (con lámina visible) y una de **descarga**, con una altura máxima de elevación en datos. Un colono con el puesto asignado traslada agua de la toma a la descarga con una extracción y un aporte en la misma celda de descarga (F4). El caudal sale del **trabajo**: la potencia que puede dar un colono, repartida entre los metros que sube el agua (F4), con el tope del cubo. Se opera con un puesto genérico de la zona de cultivo (`produccion/zonas` y `colonos/trabajo`), y el consumo de tiempo del colono es una actividad × k (regla 14). Un shaduf se une con una acequia colocando la descarga en la celda de arranque de la acequia: el agua sube a mano y baja por gravedad. Cuando la toma no tiene lámina visible, la descarga queda más alta que `altura_max_shaduf_m` o falta el operador, el shaduf no funciona (sin aviso propio).
+   - [PREGUNTA: aplicada la recomendada: caudal por trabajo físico (F4); alternativa: caudal fijo por colono y tipo de shaduf; y alcance del MVP (pregunta 1).]
    - **Física:** el agua sube solo a cambio de trabajo (hidrología, regla 1). La altura de elevación h es la diferencia entre la cota de la superficie del agua de la toma y la cota de vertido de la descarga (cota de su terreno más `altura_vertido_m`).
 
 9. **Alcance de las acequias sobre el agua (qué ve la hidrología).** La acequia no reparte, no riega ni mide: lleva el agua porque la superficie libre de una celda queda por encima de la solera de la cara (el cálculo es del solver). El agua de la acequia infiltra en las celdas que la contienen y humedece de lado a sus vecinas con las reglas de hidrología (F2, F7); eso es el riego por gravedad (`agua/riego`). Aquí no se define ningún efecto del agua.
@@ -180,3 +181,122 @@ Pozo seco (regla 7): `X_pozo = 0` si V/V_max < `nivel_pozo_seco_frac`.
 
 **Rango de salida:** Q ≤ `Q_cubo`; con h > `altura_max_shaduf_m`, Q = 0.
 **Ejemplo:** η = 0,3, P = 60 W, h = 2 m: Q = 0,3 × 60 / (1000 × 9,81 × 2) = 9,2 × 10⁻⁴ m³/s = 3,3 m³/h, cortado por `Q_cubo` = 5 × 10⁻⁴ m³/s = 1,8 m³/h; en 6 h son 10,8 m³/día natural.
+
+## Casos límite
+
+1. **Acequia con la solera por encima del agua de arranque:** el agua no entra; la obra existe y no hace nada. Sin aviso: se ve que el surco está seco (pilar 2).
+2. **Acequia sin salida (la solera final es un mínimo local):** el agua se acumula en las celdas del final, infiltra y forma una charca, o rebosa por donde la geometría lo deje. Sin regla especial (hidrología, regla 6).
+3. **Acequia que llega al río aguas abajo:** el agua vuelve al cauce. Nada se pierde.
+4. **Acequia que toma del río en verano con el cauce cortado:** no entra agua porque no hay lámina (hidrología, estados). No hay protección ni aviso predictivo.
+5. **Terraformación pide cambiar una celda ocupada:** se rechaza el comando; el jugador demuele antes la obra (regla 3). Si el cambio llega en el mismo paso que la demolición, vale el orden canónico de hidrología, regla 15.
+6. **Crecida sobre una acequia:** el agua la cubre como cualquier celda; la acequia no se daña (sin daños de agua en el MVP; los daños, si los hay, son de construcción).
+7. **Compuerta cerrada en una cara con agua aguas arriba:** el agua se acumula aguas arriba y, si sube, rebasa o rodea la cara por sus celdas, como con un obstáculo (ADR-0001, §7).
+8. **Compuerta sobre una cara cuya acequia se demuele:** la compuerta se demuele con ella (misma obra, tramo posterior).
+9. **Más pedidos al acuífero que agua:** se sirven por el orden de identificador de pozo y el resto queda sin servir (regla 7); el saldo del que pidió lo ajusta hidrología (`agua-nucleo.md` §8).
+10. **Pozo en una celda sin acuífero propio** (fuera de tramo): se asigna al tramo del punto del cauce más cercano, como cualquier sitio (hidrología, regla 10).
+11. **Shaduf con toma bajo `profundidad_visible_min_m`:** parado; no hay agua que subir.
+12. **Operador del shaduf ausente de noche:** el shaduf no trabaja fuera del horario del colono (sin aviso, igual que obras, caso 3).
+13. **Guardado y carga:** las obras se guardan con sus tramos; los canales de cara y las aperturas son parte del estado del agua (ADR-0001 D16) y se restauran con el mismo hash.
+14. **Dos acequias comparten una cara:** no se traza la segunda; la cara ya tiene canal. Dos acequias que se cruzan comparten la celda, pero no la cara: un nodo de unión es un punto donde dos caras de la misma celda tienen canal.
+15. **Mod con una acequia más ancha que la celda:** la validación de datos lo rechaza con un mensaje que nombra el parámetro.
+16. **Partida sin colonos:** las obras a medias se quedan paradas; los pozos y acequias terminados siguen siendo físicos; el shaduf no funciona.
+17. **Velocidad del juego y pausa:** no cambian el resultado (`partida/tiempo`, regla 10).
+
+## Dependencias
+
+| Sistema | Tipo | Interfaz | Estado |
+|---|---|---|---|
+| `agua/hidrologia` (aprobada) | Fuerte | Canales por cara; extracciones y aportes; extracción al acuífero (propuesta de cambio, regla 7 y F3); nivel V/V_max del tramo | Aprobada; la extracción al acuífero necesita propagación |
+| `mundo/terraformacion` (aprobada) | Fuerte | Ocupación de celdas; destino de la tierra excavada; muros como diques | Aprobada |
+| `construccion/obras` (aprobada) | Fuerte | Tramos de excavación, revestimiento, compuerta y máquina | Aprobada; este documento usa su contrato |
+| `partida/tiempo` (aprobada) | Fuerte | `factor_calendario`; reglas de reloj | Aprobada |
+| `produccion/recursos-y-materiales` (aprobada) | Débil | Material de revestimiento y de la compuerta | Aprobada |
+| `colonos/trabajo` y `colonos/atributos-y-habilidades` | Débil | Puesto de shaduf y potencia ligada a la habilidad | Aprobadas |
+| `logistica/caminos` (aprobada) | Débil | Pasarelas sobre acequias; sin drenaje | Aprobada |
+| ADR-0001 y `agua-nucleo.md` | Fuerte | Canal de cara; `ChannelEdits` | Aprobado |
+
+Dependen de este: `agua/riego`, `colonos/necesidades` (pozo), `interfaz/herramientas-de-trazado` (extensión de orden 25), `produccion/mineria` (desagüe, aplazado).
+
+## Parámetros (van a data/)
+
+Valores iniciales propuestos; rutas propuestas bajo `data/agua/obras-hidraulicas/` (la carpeta se crea con la primera historia, previa aprobación).
+
+| Parámetro | Valor inicial | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
+|---|---|---|---|---|---|
+| `ancho_acequia_m` (estrecha / ancha) | 0,5 / 1 | 0,5–1 (D7) | Deja de ser subresolución | Fuera del rango del ADR | F1, solver |
+| `profundidad_acequia_m` | 0,3 | 0,1–1 | Coste de excavar alto | La acequia casi no lleva | F1 |
+| `profundidad_max_acequia_m` | 1,2 | 0,5–3 | Surcos que se hunden | Imposible cortar lomas | Regla 3 |
+| `pendiente_trazado_defecto` | 0,003 | 0–0,05 | El agua corre demasiado | Estanca | F1 |
+| `apertura_media` | 0,5 | 0,1–0,9 | Casi abierta | Casi cerrada | F2 |
+| `profundidad_pozo_m` | 6 | 2–30 | Excavar cuesta mucho | Solo da agua con acuífero casi lleno | Regla 7 |
+| `extraccion_max_pozo_m3_dia` (por día natural) | 20 | 1–200 | Un pozo agota un tramo | El pozo no sirve para regar | F3, k |
+| `nivel_pozo_seco_frac` | 0,05 | 0–0,5 | Pozos secos con el acuífero casi lleno | Nunca se secan | Regla 7 |
+| `histeresis_pozo_frac` | 0,02 | 0–0,2 | Estado que tarda en volver | Parpadea | Estados |
+| `altura_max_shaduf_m` | 2,5 | 0,5–5 | Shaduf que sube demasiado | Inútil | F4 |
+| `altura_vertido_m` | 0,3 | 0–1 | — | — | Regla 8 |
+| `Q_cubo` (shaduf) | 0,0005 | 0,0001–0,002 | Un shaduf riega demasiado | Nunca sirve | F4 |
+| `eficiencia_shaduf` η | 0,3 | 0,1–0,8 | El trabajo no cuenta | La altura mata el caudal | F4 |
+| `P_colono_w` | 60 | 20–120 | Sin límite por altura | Casi nada sube | F4, atributos |
+| Material de pozo y compuerta (ids de `recursos-y-materiales`) | — | — | — | — | Regla 7 [PREGUNTA 12] |
+
+La validación al arrancar rechaza (no recorta) un valor fuera de rango con un mensaje que nombra el parámetro; `apertura_media` entre 0 y 1; `profundidad_acequia_m` ≤ `profundidad_max_acequia_m`.
+
+## Requisitos visuales y sonoros
+
+- El jugador lee la obra en el mundo: surco con su tierra al lado, compuerta con su posición visible, brocal del pozo, palanca del shaduf; sin etiquetas flotantes (principio transversal).
+- Marcas solo mientras la herramienta o la obra están en curso (criterio del usuario): perfil de solera y alcance de la humedad lateral junto al trazado (`alcance_humedad_lateral_m`, regla del riego).
+- Sonido: agua corriendo por el surco, cuerda y cubo del pozo, chirrido del shaduf, compuerta que se mueve; sin sonidos de aviso. Detalle: `audio`.
+
+## Requisitos de interfaz
+
+- Herramienta de trazado de acequias con perfil de solera, pendiente editable y tope de profundidad, compuertas, pozos y shadufs: extensión de `interfaz/herramientas-de-trazado` (orden 25).
+- La compuerta se acciona desde su ficha (tres posiciones); capa de agua y suelo sin cambios (`interfaz/capas-de-informacion`).
+- Sin avisos propios de las obras (coherente con hidrología).
+
+## Referencias cruzadas
+
+**Cobertura de B: water** (`trazabilidad-borradores.md`):
+
+| Punto del borrador | Estado | Dónde |
+|---|---|---|
+| Canales y Acequias (principio, construcción, pendiente continua) | Incluido; «pendiente continua» sustituida por física (regla 3) | Reglas 2 y 3 |
+| Tipos: acequia 0,5–1 m; canal 1–3 m; principal 3–5 m | Incluido solo la acequia; canales de 2 m o más son terraformación | Visión general |
+| Efectos: ribera, zona árida cultivable, canal mal trazado seca | Emergen de hidrología y vegetación; sin regla propia | Regla 9 |
+| Mantenimiento del sedimento | Aplazado con la erosión | Regla 11 |
+| Compuertas | Incluido (tres aperturas, sin automatismo) | Regla 6 |
+| Embalses y diques; nivel de lanzamiento; rotura | Dique = terraformación; nivel de lanzamiento descartado; rotura aplazada | Reglas 6 y 12 |
+| Pozos | Incluido (acuífero compartido, tope por pozo) | Regla 7 |
+| Cisternas | Aplazado | Pregunta 1 |
+| Norias, shaduf, bomba de vapor | Shaduf incluido; noria animal, noria hidráulica y bomba aplazadas (`energia/mecanica`, ganadería) | Regla 8 |
+| Tuberías | Aplazado | Pregunta 1 |
+| Molinos de agua (azud, caz) | Aplazado a `energia/mecanica` (M-2): el azud es un muro y el caz, una acequia | Reglas 2 y 12 |
+| Fuentes de agua potable (pozo, cisterna, fuente pública) | Pozo incluido; el resto aplazado | Regla 7 |
+| Cavar canales y acequias (world-generation) | Incluido | Reglas 2 a 5 |
+
+**Mod y guardado:** tipos de obras por datos; los mods de código actúan con comandos. El guardado incluye canales, aperturas y tramos.
+
+## Pendiente de arquitectura (→ ADR)
+
+- Esquina en diagonal de una acequia (largo corregido de zanja): pendiente del prototipo S-7 (`agua-nucleo.md` §6).
+- Cara con canal bajo una celda más alta (desagüe de fondo, regla 13): lo admite o no el solver.
+- Extracción al acuífero: comando y orden en el paso diario (F0, F5).
+- Representación del canal por cara (`channelWidth`, `channelBed`) y orden estable de `ChannelEdits`.
+- Aplicación de la ocupación de celdas (regla 3) entre simulación y terraformación.
+
+## Preguntas abiertas
+
+Todas con la recomendada aplicada (sesión sin usuario, 2026-11-30):
+
+1. **Alcance del MVP.** Aplicada (a): acequia, compuerta, pozo y shaduf; cisterna, noria, bomba, tuberías y mantenimiento, aplazados. Alternativas: (b) añadir cisterna (almacén de agua retirada: exige un saldo propio de agua); (c) solo acequia y pozo.
+2. **Dique sin rotura** (regla 12). Aplicada (a). Alternativa (b): rotura por material con daño aguas abajo.
+3. **Frontera por ancho:** acequia < 2 m en obras; ≥ 2 m, terraformación; acequia de campo de 0,5 m (el borrador decía 0,3, fuera del rango D7). Aplicada. Alternativa: acequias de 0,3 m (exige cambiar D7).
+4. **Trazado:** solera por pendiente descendente y tope de profundidad (regla 3). Aplicada. Alternativa: solera libre por cara sin tope.
+5. **Compuerta manual de tres aperturas** (regla 6). Aplicada (a). Alternativas: (b) abierta/cerrada; (c) automática por nivel, aplazada.
+6. **Desagüe de fondo permitido** (regla 13). Aplicada (a). Alternativa (b): no permitido.
+7. **Nivel del pozo por V/V_max del tramo** (regla 7). Aplicada (a). Alternativas: (b) nivel freático por celda (hidrología lo publica); (c) fijado en generación.
+8. **Shaduf por trabajo físico** (F4). Aplicada. Alternativa: caudal fijo por colono.
+9. **Tierra excavada en un montón junto al tramo** (regla 4). Aplicada (a). Alternativas (b) ignorarla, (c) bordo.
+10. **Celdas con acequia, pozo o shaduf ocupadas** (regla 3). Aplicada (a). Alternativa (b): la acequia no ocupa la celda y el cultivo se anega (cultivos, `dano_anegamiento`).
+11. **Sin mantenimiento en el MVP** (regla 11). Aplicada (a). Alternativa (b): colmatación cuando exista el sedimento.
+12. **Material de revestimiento del pozo y de la compuerta:** ids de `recursos-y-materiales` por fijar en datos. Aplicada: se declara en el tipo, sin elegir material ahora. Alternativa: piedra y madera.
+13. **Acequia no bajo camino de tierra** (regla 3 y 10), por la regla de sin drenaje. Aplicada. Alternativa: acequia bajo camino con un tramo cubierto (cambia caminos).
