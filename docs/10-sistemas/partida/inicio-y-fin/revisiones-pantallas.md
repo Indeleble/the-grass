@@ -8,6 +8,9 @@ relacionados: [./pantallas.md, ./pruebas-pantallas.md, ./especificacion.md]
 
 # Revisiones — Pantallas de creación y de final de partida
 
+## Cambio admin (2026-11-30): revisión cruzada
+**D-A8**: tamaño fijo en el MVP; el rango 4–8 km entra con la versión completa. **PA-23** (pruebas-pantallas): resolución mínima = 1280×720 (`camara-y-controles`); cerrado el menor del hallazgo 9. `estado` sin cambios.
+
 ## Aprobación (2026-11-30)
 El usuario aprueba las pantallas y sus pruebas (decisiones recomendadas aceptadas; aprobación tras la revisión lean APPROVED). Queda como menor la resolución mínima de soporte (hallazgo 9).
 
