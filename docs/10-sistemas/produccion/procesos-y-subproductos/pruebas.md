@@ -25,8 +25,8 @@ Todas las decisiones del documento son la recomendada aplicada sin usuario (2026
 | CA-01 | GIVEN 30 kg de madera (0,05 m³) libres y un colono con puesto en el aserradero WHEN cierra un ciclo de `trocear_madera` THEN salen 0,0475 m³ de `lena` y 0,0025 m³ de `serrin`; entra 28,5 + 1,5 = 30 kg; `m_dev` = 0 y F4 de recursos cuadra exacto | F1; regla 3 |
 | CA-02 | GIVEN 80 kg de residuo vegetal (0,1 m³) WHEN `compostar` cierra el ciclo y pasan los 90 días naturales THEN nacen 0,05 m³ de `compost` (40 kg) y se devuelven 40 kg a `atmosfera`; F4 cuadra con 40 kg salidos «devueltos al mundo» | F1; pregunta 2 |
 | CA-03 | GIVEN una receta con fracciones 0,95 + 0,06 WHEN arranca la validación THEN se rechaza; con 0,95 + 0,05 se acepta | Regla 2 |
-| CA-04 | GIVEN una receta `lena` → `madera` THEN se rechaza al arrancar. Una receta o un ciclo de recetas que suman masa (fracciones > 1 o cadena A→B→A con ganancia) se rechaza | Reglas 2 y 10 |
-| CA-05 | GIVEN una salida `subproducto` con fracción 0 WHEN arranca THEN se rechaza | Procesos del MVP |
+| CA-04 | GIVEN una receta `lena` → `madera` THEN se rechaza al arrancar. Una receta que suma masa (fracciones > 1) se rechaza por la regla 2 (Σ = 1); no hay otra validación de grafo | Reglas 2 y 10 |
+| CA-05 | GIVEN una salida (`principal` o `subproducto`) con fracción ≤ 0, o una fracción devuelta < 0 WHEN arranca THEN se rechaza; una fracción devuelta de 0 equivale a no declararla | Regla 2; Procesos del MVP |
 | CA-06 | GIVEN una salida o entrada a un ID inexistente, una receta sin salida `principal`, un ancla de tipo desconocido o un edificio `proceso` sin `puestos_proceso` ≥ 1 WHEN arranca THEN se rechaza cada una con su motivo | Regla 2 |
 | CA-07 | GIVEN un proceso con salida `principal` con etiqueta `alimento` declarado en este catálogo (no por cocina) WHEN arranca THEN avisa sin rechazar | Regla 13; pregunta 7 |
 | CA-08 | GIVEN un mod que cambia la masa de la leña a 500 kg/m³ WHEN se cierra un ciclo de 30 kg de madera THEN `lena` = 0,95 × 30 / 500 = 0,057 m³ y F1 sigue exacta | Casos límite |
@@ -59,6 +59,8 @@ Todas las decisiones del documento son la recomendada aplicada sin usuario (2026
 |---|---|---|
 | CA-24 | GIVEN un local con hueco para leña y serrín WHEN cierra un ciclo THEN ambos nacen en el local de la zona urbana del productor | Regla 5; recursos, regla 9 |
 | CA-25 | GIVEN que el local no tiene hueco para el serrín WHEN cierra un ciclo THEN el serrín nace como montón en la celda de acceso del ancla y la leña en el local; el proceso **no** se detiene | Reglas 5 y 6; pregunta 3 |
+| CA-26b | GIVEN que ningún local tiene hueco para el compost (principal de un proceso con maduración) THEN `compostar` NO se detiene por salida: el lote madura y el compost nace como montón en el ancla | Regla 6 |
+| CA-26c | GIVEN una compostera con lotes en maduración que llenan su `cabida_ancla_kg` THEN `carga_tanda` = 0 y el proceso está *Sin entrada* hasta que un lote nace; la masa en maduración cuenta en P | F3; regla 8 |
 | CA-26 | GIVEN que ningún local tiene hueco para la leña (el principal) THEN el proceso queda *Detenido por el productor* (sin hueco), el colono en ocio; un ciclo ya empezado termina y su leña nace como montón en el ancla | Reglas 5 y 6 |
 | CA-27 | GIVEN 200 ciclos de troceado sin compostera THEN el serrín se acumula visible en pila o montón, sin penalización ni pérdida; F4 cuadra | Reglas 5 y 11 |
 | CA-28 | GIVEN un montón de salida con agua encima THEN lo nuevo nace en la celda libre más cercana (recursos, regla 9) y el montón no se recoge | Casos límite |
