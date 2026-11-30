@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Pantallas de creación y de final de partida
 sistema: partida/inicio-y-fin
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [./pantallas.md, ./especificacion.md, ./pruebas.md]
 ---

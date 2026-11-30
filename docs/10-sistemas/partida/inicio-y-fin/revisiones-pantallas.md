@@ -8,6 +8,9 @@ relacionados: [./pantallas.md, ./pruebas-pantallas.md, ./especificacion.md]
 
 # Revisiones — Pantallas de creación y de final de partida
 
+## Aprobación (2026-11-30)
+El usuario aprueba las pantallas y sus pruebas (decisiones recomendadas aceptadas; aprobación tras la revisión lean APPROVED). Queda como menor la resolución mínima de soporte (hallazgo 9).
+
 ## Historial
 | Fecha | Revisión | Veredicto | Notas |
 |---|---|---|---|
