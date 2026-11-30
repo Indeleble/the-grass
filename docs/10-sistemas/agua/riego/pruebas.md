@@ -32,6 +32,10 @@ relacionados: [./especificacion.md]
 | CA-20 | GIVEN un lote de agua que no hay en la fuente WHEN se pide THEN se sirve lo que hay y el aporte es el servido | Caso 2 | automático |
 | CA-21 | GIVEN la misma semilla y las mismas órdenes WHEN se repite a cualquier velocidad THEN el hash es igual | Caso 11 | soak |
 | CA-22 | GIVEN guardar y cargar con un colono con el cántaro lleno WHEN se continúa THEN el hash es igual y el saldo se conserva | Caso 12 | automático |
-| CA-23 | GIVEN 12 colonos y 7,3 ha de mijo WHEN solo hay riego a mano THEN las celdas con déficit crecen más rápido de lo que se riegan (no se mantiene) | F2 | soak |
+| CA-23 | GIVEN 12 colonos regando 6 h y 7,3 ha de mijo con ET0 = 5 mm/día natural WHEN solo hay riego a mano THEN el volumen regado por día natural es ≤ 12 × 3,5 = 42 m³ y cubre ≤ 12 % de la demanda (365 m³) | F2 | soak |
+| CA-26 | GIVEN horas_trabajo = 0, o d = `radio_toma_m` con `t_llenado` y `t_vertido` mínimos WHEN se calcula F2 THEN volumen = 0 en el primero y el número de viajes es entero (⌊·⌋) en el segundo | F2, fronteras | automático |
+| CA-27 | GIVEN un pozo en estado Seco y una lámina visible más lejana WHEN se elige la fuente THEN se toma la lámina | Regla 5 | automático |
+| CA-28 | GIVEN dos fuentes a igual distancia, un pozo y una lámina WHEN se elige THEN gana el pozo; con dos láminas, el orden fijo de celdas | Regla 5 | automático |
+| CA-29 | GIVEN el cántaro de una dosis que no es múltiplo de 15 L (144 L) WHEN se riega THEN el último viaje vierte 9 L y la suma aportada es 144 L | F1, regla 6 | automático |
 | CA-24 | GIVEN la herramienta de trazado de una acequia de campo WHEN se traza THEN muestra el alcance lateral de hidrología y no deja ninguna marca al terminar | Regla 9 | captura |
 | CA-25 | GIVEN un campo regado por una acequia WHEN se captura THEN se ve la franja húmeda junto a la acequia y el cultivo recuperado, sin etiquetas | Requisitos visuales | captura |

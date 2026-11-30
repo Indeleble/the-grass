@@ -38,3 +38,10 @@ relacionados: [./especificacion.md]
 | CA-26 | GIVEN un muro de terraformación con una acequia bajo su coronación y compuerta WHEN se abre THEN el embalse se vacía por el conducto (si el solver lo admite) | Regla 13 | automático |
 | CA-27 | GIVEN una acequia terminada WHEN se captura THEN se ve el surco, el montón de tierra y el agua en movimiento; sin etiquetas | Requisitos visuales | captura |
 | CA-28 | GIVEN la herramienta de trazado activa WHEN se mueve el ratón THEN muestra el perfil de solera y desaparece al terminar | Reglas 3, interfaz | captura |
+| CA-29 | GIVEN η = 0,1, P = 20 W, h = 2,5 m, `Q_cubo` = 5·10⁻⁴ WHEN opera un shaduf THEN Q = 8,2·10⁻⁵ m³/s (manda el trabajo); con h = 0,2 m y valores por defecto, Q = `Q_cubo` (manda el cubo) | F4, fronteras | automático |
+| CA-30 | GIVEN los valores por defecto WHEN h = 3,67 m (mayor que `altura_max_shaduf_m`) THEN Q = 0 aunque el término de trabajo no se anule | F4 | automático |
+| CA-31 | GIVEN un tramo con V/V_max justo en `nivel_pozo_seco_frac` − 0,001 y luego en `nivel_pozo_seco_frac` + `histeresis_pozo_frac` − 0,001 y en + 0,001 WHEN se evalúa el día THEN pasa a Seco, sigue Seco y vuelve a Con agua, respectivamente | Estados, F3 | automático |
+| CA-32 | GIVEN V + ΣP − D = 0 WHEN piden 4 pozos THEN X_tramo = 0 y V = 0 (sin valores negativos) | F3 | automático |
+| CA-33 | GIVEN una cara con acequia entre una celda alta y una baja WHEN se siembra o edifica THEN la celda baja se rechaza y la alta se acepta; la terraformación de cualquiera de las dos columnas se rechaza | Regla 3, N1 | automático |
+| CA-34 | GIVEN un shaduf en marcha WHEN pasa un día THEN el agua retirada de la toma es igual a la aportada a la descarga y el saldo del sistema obras hidráulicas queda en 0 | Regla 8 | automático |
+| CA-35 | GIVEN una acequia ordenada demoler WHEN termina la demolición THEN pasa a Demolida y sus compuertas con ella; mientras tanto, sigue Operativa | Estados, caso 8 | automático |
