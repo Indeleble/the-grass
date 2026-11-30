@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+Fuente: propuestas 1 y 3 de `extension.md`. Modo admin; `estado` sin cambios.
+- Dependencias y sección «Extensión» (antes «Por diseñar») apuntan a `extension.md`; la regla 7 y los requisitos de interfaz hablan de «las herramientas de trazado» en vez de «las dos»; título de la sección A ampliado.
+- Regla 4 (revalidación): el nivel del acuífero, la lámina de la toma del shaduf y la profundidad del agua en una celda de acequia entran entre las notas de hoy.
+- Regla 3 (tabla): causa nueva `columna_bloqueada_acequia` (la herramienta de terreno dice que la columna de una celda de una cara con acequia está bloqueada por una obra hidráulica). `[PREGUNTA: aplicada la recomendada]`: clase No construible, como la huella bajo un edificio.
+- Pruebas: CA-39k y CA-39l.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Fuentes: `interfaz/capas-de-informacion`, propuesta 2, y `agua/riego`, propuesta 4. Dependencias (tabla y acoplamiento): «capa de pendiente o de agua» pasa a «las capas del catálogo, sin capa de pendiente»; la herramienta de acequias de campo muestra `alcance_humedad_lateral_m`. Sin cambio de reglas ni de pruebas. `estado` sin cambio.
 

@@ -60,7 +60,7 @@ Momento de referencia: el jugador dibuja de un gesto un camino desde el campamen
 
 Las teclas, los contextos, los niveles, los perfiles y la asignación por defecto son de `interfaz/camara-y-controles` (reglas 15–19). Aquí se declaran las acciones, su contexto y su condición.
 
-**A. Comunes a las dos herramientas**
+**A. Comunes a las herramientas de trazado** (las dos de la base, caminos y terreno, y las de la extensión: acequias, zonas y edificios, `extension.md`; cambio admin 2026-11-30)
 
 1. **Plano.**
    - Lo que se dibuja es un plano: se ve sobre el terreno y no cambia nada.
@@ -147,6 +147,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Nodos o uniones a menos de `separacion_nodos_min_m` sin enganche (`separacion_nodos`); anillo de menos de tres nodos (`anillo_minimo`); rama en "seguir el terreno" con la altura del nodo a más de `ajuste_terreno_max_m` del terreno (`ajuste_terreno`) | No construible | Esta especificación, regla 11; caminos, reglas 1 y 3 |
    | Bordes de un plano inclinado que se cortan o quedan demasiado cerca (`bordes_se_cortan`); plano inclinado o muro suelto sin terminar de definir | No construible | Esta especificación, reglas 20 y 23 |
    | Ctrl+clic sin objetivo, destino de reunir que no es suelto (`destino_no_suelto`), unión pedida desde demasiado lejos ("acércate para unir") | Clic rechazado (no entra en el plano) | Esta especificación, reglas 2, 11 y 15 |
+   | Huella de un encargo de terreno que cambiaría la columna de una celda de una cara con acequia (`columna_bloqueada_acequia`): «bloqueada por una obra hidráulica; se demuele antes» (`[PREGUNTA: aplicada la recomendada — clase No construible, como la huella bajo un edificio; la herramienta de terreno lo dice al tocar la celda]`) | No construible | Obras hidráulicas, regla 3; extensión de trazado, regla 36 («Celdas ocupadas»); cambio admin 2026-11-30 |
    | Huella de un encargo que solapa otro encargo | No construible | Terraformación, casos límite (no cuentan los encargos de un mismo lote de terraza, regla 10, ni los de un mismo camino, ni, en las celdas de un nodo, los de dos caminos que lo comparten: caminos regla 6) |
    | Superficie nueva de tierra más empinada que `angulo_talud_max_grados` de su sustrato, sin muro | No construible | Terraformación, regla 8 |
    | Talud que no cabe del lado de la obra con "respetar caminos" | No construible | Esta especificación, regla 22; terraformación, regla 11 |
@@ -170,7 +171,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - El botón de confirmar está siempre activo. Si hay partes no construibles, dice cuántas son ("3 problemas") y, al pulsarlo, lleva la vista a la primera y la explica, sin enviar nada. Los avisos se cuentan aparte ("2 avisos") y no impiden confirmar.
    - Confirmar con un trazo en curso lo termina primero (como "terminar trazo") y después confirma.
    - **Siguiente problema** recorre las partes no construibles en el orden en que se crearon los trazos y, dentro de cada trazo, del primer al último punto, y vuelve a empezar. Si no hay ninguna, recorre las partes con aviso en el mismo orden. Una parte continua cuenta como una, y la vista va a su primer punto.
-   - **Revalidación** (revisión del 2026-11-22, tercera). Al pulsar confirmar se toma una instantánea del estado y el plano se valida contra ella (estado Confirmando, con el botón diciendo "comprobando…"). Se compara con lo último que el jugador tenía a la vista: la clase y el código de motivo de cada parte y el coste necesario (trabajo y material). Los números dentro de un motivo ("tierra que falta: 3 m³") no cuentan, para que el agua que sube y baja o las existencias que cambian no impidan confirmar. Tampoco cuentan los avisos que dependen del agua o de las existencias del momento, que se muestran como notas: "tramo de encargo bajo el agua", "el agua entrará con la apertura", "tierra que falta", material insuficiente e "intransitable ahora" (revisión de terraformación, 2026-11-23, segunda; revisión del 2026-11-23, completa; elección del usuario, 2026-11-23; avisos predictivos retirados por el criterio del usuario, 2026-11-25). Solo cuentan los motivos estructurales: lo no construible, lo ajustado y los demás avisos. Si algo de eso es distinto, o si la vista estaba "calculando" al pulsar, no se envía: la vista se actualiza, va a la primera diferencia y la marca, y el mensaje sigue visible hasta que el jugador confirma de nuevo o cambia el plano. Las existencias (lo que hay en la colonia) se actualizan sin impedir la confirmación.
+   - **Revalidación** (revisión del 2026-11-22, tercera). Al pulsar confirmar se toma una instantánea del estado y el plano se valida contra ella (estado Confirmando, con el botón diciendo "comprobando…"). Se compara con lo último que el jugador tenía a la vista: la clase y el código de motivo de cada parte y el coste necesario (trabajo y material). Los números dentro de un motivo ("tierra que falta: 3 m³") no cuentan, para que el agua que sube y baja o las existencias que cambian no impidan confirmar. Tampoco cuentan los avisos que dependen del agua o de las existencias del momento, que se muestran como notas: el nivel del acuífero, la lámina de agua de la toma de un shaduf y la profundidad del agua en una celda de acequia (datos de hoy, extensión, regla 29; cambio admin 2026-11-30), "tramo de encargo bajo el agua", "el agua entrará con la apertura", "tierra que falta", material insuficiente e "intransitable ahora" (revisión de terraformación, 2026-11-23, segunda; revisión del 2026-11-23, completa; elección del usuario, 2026-11-23; avisos predictivos retirados por el criterio del usuario, 2026-11-25). Solo cuentan los motivos estructurales: lo no construible, lo ajustado y los demás avisos. Si algo de eso es distinto, o si la vista estaba "calculando" al pulsar, no se envía: la vista se actualiza, va a la primera diferencia y la marca, y el mensaje sigue visible hasta que el jugador confirma de nuevo o cambia el plano. Las existencias (lo que hay en la colonia) se actualizan sin impedir la confirmación.
    - Confirmar envía un comando a la simulación con las elecciones literales del jugador (geometría, alturas, tipo de cada tramo y altura de cada extremo de pasarela), en metros y con identificadores. La herramienta nunca cambia el estado directamente.
 5. **Resumen del plano.** Mientras se dibuja, un resumen fijo muestra:
    - el coste: trabajo, y cada material con lo que necesita y lo que hay, sin lo que guardan los acopios con agua, que no se puede reservar (`mundo/terraformacion`, regla 5): «lo que hay» es lo reservable de las existencias de la colonia (`produccion/recursos-y-materiales`, regla 7 y F3) ("madera: necesita 2,0 m³, hay 0,5 m³");
@@ -191,7 +192,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - En el modo de validación (regla 8) no hay cancelación de lo confirmado.
 7. **Cambiar de herramienta y salir.**
    - Al cambiar de herramienta o salir de ella, cada una conserva su plano sin confirmar. El selector marca la herramienta que tiene un plano pendiente.
-   - Un plano sin confirmar solo se ve con alguna herramienta de trazado abierta (decisión del usuario, 2026-11-25, pregunta 1). El de la herramienta activa se ve como plano; el de la otra herramienta, tenue y con la marca "pendiente", y no se puede tocar hasta volver a ella (elección del usuario, 2026-11-22). Sin ninguna herramienta abierta no se ve ningún plano sin confirmar; el selector sigue marcando la herramienta que tiene uno pendiente, y al abrir cualquiera de las dos vuelven a verse.
+   - Un plano sin confirmar solo se ve con alguna herramienta de trazado abierta (decisión del usuario, 2026-11-25, pregunta 1). El de la herramienta activa se ve como plano; el de las otras herramientas, tenue y con la marca "pendiente", y no se puede tocar hasta volver a ellas (elección del usuario, 2026-11-22). Sin ninguna herramienta abierta no se ve ningún plano sin confirmar; el selector sigue marcando las herramientas que tienen uno pendiente, y al abrir cualquiera de las herramientas de trazado vuelven a verse.
    - "Descartar" pide confirmación si el plano tiene contenido.
    - Al guardar a mano o salir de la partida con algún plano sin confirmar, se pregunta una sola vez por todos los planos pendientes: confirmar los que no tengan problemas, descartarlos o seguir dibujando (que cancela el guardado o la salida).
    - El autoguardado no pregunta y no guarda los planos sin confirmar.
@@ -373,7 +374,7 @@ Estados de cada herramienta (cada una tiene los suyos y su propio plano; en cami
 | Cualquiera con plano | Sin plano | Descartar, aceptado en su confirmación (regla 7) |
 | Cualquiera | Fuera de la herramienta | "Volver" con Esc sin nada más que hacer (regla 2b, paso 4); el plano se conserva |
 
-Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las dos (regla 7). Cambiar de subherramienta suelta la selección y cancela el gesto en curso o armado; el plano no cambia y el trazo en curso se termina como con "terminar trazo".
+Cambiar de herramienta o salir de ella no cambia el plano de ninguna de las herramientas de trazado (regla 7). Cambiar de subherramienta suelta la selección y cancela el gesto en curso o armado; el plano no cambia y el trazo en curso se termina como con "terminar trazo".
 
 **Plano confirmado** (lo guarda la simulación; la herramienta solo lo muestra):
 
@@ -425,7 +426,7 @@ Una pasarela **Desmantelando** se sigue recorriendo hasta que termina el desmant
 La herramienta es presentación: lee el estado y envía comandos. La validación y los costes de la vista previa los calcula la simulación con las reglas de caminos y terraformación, sin duplicarlas (→ ADR: consulta sin cambiar el estado).
 
 ### Extensión: canales, zonas y edificios (orden 25)
-[Por diseñar] Se diseña cuando existan las especificaciones de `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios` (B: water "Canales y Acequias"; B: zone-system "Cómo Abre el Jugador el Editor de Zona").
+Diseñada en `extension.md` (esta misma carpeta; cambio admin 2026-11-30): herramientas de acequias, zonas y edificios, con sus reglas 27 a 46 y sus pruebas en `pruebas-extension.md`. Esta base no repite nada de ella.
 
 ## Fórmulas
 
@@ -511,6 +512,7 @@ El tablero propuesto queda por encima de los dos extremos, así que cada acceso 
 | agua/hidrologia (aprobada) | Débil | Profundidad del agua y cota de su superficie (datos de las pasarelas, cuentagotas, notas de agua de hoy) | — |
 | construccion/obras | Débil | Si un plano ha empezado (efecto irreversible, regla 6); aceptar o rechazar una cancelación | Modo de validación: se aplica en el paso siguiente y no se cancela (regla 8) |
 | interfaz/capas-de-informacion | Débil | Las capas del catálogo bajo la herramienta, sin capa de pendiente | Sin capa: la herramienta muestra solo su propia vista previa |
+| interfaz/herramientas-de-trazado/extension.md (aprobada) | Débil | Las herramientas de acequias, zonas y edificios amplían las comunes (reglas 1 a 26 de esta base) y sus notas de hoy entran en la revalidación (regla 4); la columna de una cara con acequia es no construible (regla 3, tabla) | Sin la extensión, solo caminos y terreno |
 | interfaz/avisos | Débil | Avisos de Cortado, de camino partido y de tramo o encargo bloqueado (los emiten caminos y terraformación); aviso agrupado de órdenes rechazadas al aplicarse (lo emite `partida/tiempo`); marcas de isla, "atrapado" y destino inalcanzable | — |
 | partida/tiempo (aprobada) | Débil | Si el juego está en pausa: se puede trazar y confirmar, y la obra empieza al reanudar; órdenes en cola, retirar y rechazo al aplicarse (regla 8) | — |
 | produccion/recursos-y-materiales (borrador) | Débil | Existencias de la colonia por recurso y variante, y lo reservable (su regla 7 y F3), para el resumen del plano (regla 5); IDs y unidades de los materiales (su regla 12) (propagación del 2026-11-26) | — |
@@ -518,7 +520,7 @@ El tablero propuesto queda por encima de los dos extremos, así que cada acceso 
 | interfaz/ciclo-de-luz (borrador) | Débil | Garantía de noche: la luz, el tono, la niebla y el procesado de pantalla no afectan a las marcas de obra y de plano, que se dibujan sin sombreado; no son críticas y quedan con oclusión (su regla 10; propagación del 2026-11-26, ampliada con la de luz-rev el mismo día) | — |
 
 **Dependen de herramientas de trazado:**
-- la extensión (orden 25): `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios`;
+- la extensión (`extension.md`, orden 25): herramientas de acequias, zonas y edificios, que dependen de `agua/obras-hidraulicas`, `produccion/zonas` y `construccion/edificios`;
 - `interfaz/ayuda`.
 
 Caminos, terraformación y cámara y controles ya la nombran. Hidrología no la nombra entre sus dependientes: es una dependencia débil de lectura, y se añadirá cuando se toque hidrología.
@@ -608,7 +610,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 
 ## Requisitos de interfaz
 
-- **Selector de herramienta:** caminos y terreno, con la marca de plano pendiente (regla 7). Dentro de cada una, sus subherramientas y opciones (reglas 10 y 17–23) con el valor actual a la vista.
+- **Selector de herramienta:** las herramientas de trazado (caminos y terreno; acequias, zonas y edificios, `extension.md`), con la marca de plano pendiente (regla 7). Dentro de cada una, sus subherramientas y opciones (reglas 10 y 17–23) con el valor actual a la vista.
 - **Resumen del plano** fijo en pantalla (regla 5), con sus estados vacío, calculando, error ("no se ha podido comprobar el plano") y lleno, y el **botón de confirmar** (que dice "comprobando…" mientras confirma) con el contador de problemas y de avisos y "siguiente problema" (regla 4).
 - **Campo numérico de altura** para nodos, alturas objetivo, bordes, lados del muro y pasarelas (reglas 12, 13, 19, 20 y 23), con la cota absoluta y la diferencia con el terreno. La altura de una pasarela se escribe para los dos extremos a la vez, la misma sobre el terreno de cada uno, o para cada extremo sobre su propio terreno (`logistica/caminos`, regla 9).
   - Mientras tiene el foco, solo actúan sus teclas (`interfaz/camara-y-controles`, regla 15). Solo admite dígitos, signo y separador decimal.
@@ -665,3 +667,4 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 11. ~~Reglas que no son física~~. Cerrada el 2026-11-25 (decisiones del usuario: «la única limitación es la física»; preguntas de la propuesta admin resueltas con su opción recomendada). Sin orilla seca; vado y pasarela en cualquier sitio; sin largo máximo de pasarela ni de vado; sin holgura mínima del tablero (no corta el terreno), altura por extremo hasta `altura_pilar_max_m` y tablero inclinado hasta la pendiente de su camino; pasarela sobre un camino con `altura_libre_min_m` y un pilar a cada lado del camino, nunca sobre edificios ni acopios por ahora; terraza junto a cauces; ancho llano como aviso; muros que solo bloquean lo que les quita el apoyo y encargo de demoler; acopios vaciados por la obra y sobre caminos (reglas 3, 13, 15, 21–25; F2).
 12. ~~Detección de cruces y propuesta de la pasarela~~. Cerrada el 2026-11-26, decisiones del usuario: la herramienta no detecta ni marca cruces; la pasarela es una subherramienta que el jugador elige y engancha a los caminos con el imán (sin vados: decisión del usuario del mismo día), y los accesos llevan las rampas y los taludes que pida la física (reglas 2, 10 y 13). La F2 propone la misma altura en los dos extremos con un margen propio, `margen_propuesta_pasarela_m` (F2, Parámetros).
 13. ~~Horas de la sección de clima~~. Cerrada el 2026-11-26, decisión del usuario (opción a): dos parámetros de `mundo/clima` en `data/`, `hora_muestra_minima` (06:00) y `hora_muestra_maxima` (14:00), provisionales, independientes de la luz y de las franjas (regla 16; CA-55c, CA-55d).
+14. **[PREGUNTA: aplicada la recomendada — la columna de una celda de una cara con acequia es No construible en la herramienta de terreno]** (regla 3, tabla; cambio admin 2026-11-30).
