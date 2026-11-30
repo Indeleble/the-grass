@@ -10,6 +10,16 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+Fuente: propuesta 1 de `panel-del-colono.md`, 7 de `pantallas.md`, 6 de `extension.md`, 4 de `opciones-y-mods` y hallazgo 9 de pantallas. Modo admin; `estado` sin cambios.
+- **Panel del colono:** acciones `lista_colonos_alternar`, «Atrás» y «Adelante» (Global, regla 19); contexto «Lista de colonos con foco» (nivel 5, ↑ ↓, Intro, Esc; regla 15 y fila de la tabla); la petición de llevar la vista de «Ir a» es la misma que la de un aviso (regla 7).
+- **Pantallas:** contexto exclusivo «pantallas de partida» (regla 15, tabla y fila).
+- **Extensión:** acciones de la regla 28 (herramientas de acequias, zonas y edificios; contexto Zonas y subherramientas de nivel 4; perfiles nuevos).
+- **Opciones:** Esc sin nada que soltar abre el menú de pausa, puerta al menú de opciones (pausa; cerrar no reanuda); «Reducir movimiento» = saltos directos (regla 7). La reasignación sigue aplazada.
+- **Resolución mínima de soporte** (hallazgo 9): `resolucion_min_soporte_px` = 1280×720, **decisión aplicada la recomendada, 2026-11-30, por confirmar**.
+- `[PREGUNTA: aplicada la recomendada]`: teclas por defecto de las acciones nuevas en `data/` (por botón hasta entonces); un solo panel con foco a la vez (avisos o lista de colonos); resolución 1280×720.
+- Pruebas: CA-53 a CA-53h.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Fuente: `interfaz/capas-de-informacion`, propuesta 1. Regla 19 (contexto Global): acciones `capa_alternar_<capa>`, `capa_vista_siguiente`, `capa_vista_anterior`, `capa_ninguna`; CA-49 valida su existencia. Sus teclas quedan por fijar en `data/` (`[PREGUNTA: aplicada la recomendada …]` en la regla 19). `estado` sin cambio.
 
