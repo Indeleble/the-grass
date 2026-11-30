@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Decisión del usuario (fuente: `partida/tiempo/propuesta-tiempo-observable.md`). Aplicado en modo admin; `estado` sin cambios.
+- **Regla 21 nueva, modo adaptativo al seguir a un colono:** mientras anda, el reloj se frena para verlo a `n_adaptativo` veces lo real (4 por defecto; 6 m/s con 1,5 m/s) y vuelve a la velocidad elegida al pararse (F8: mínimo de la elegida y N s de mundo por s real). Se activa con Mayús+G o con el interruptor del indicador de «Siguiendo»; activado por defecto. Presentación: no cambia el resultado (misma garantía que las franjas).
+- Parámetros nuevos: `n_adaptativo` = 4, `modo_adaptativo_por_defecto` = sí, `transicion_adaptativo_s` = 0,5 (provisional). Estados (dos filas), tabla de teclas, indicador, interacción con tiempo y transporte, y pendiente de arquitectura.
+- Pruebas: CA-19b a CA-19f.
+- `[PREGUNTA: aplicadas las recomendadas]`: activado por defecto; la latencia acotada vale también en el modo. **Incoherencia a resolver en el ADR del bucle de pasos:** con N = 4 y `paso_real_max_s` = 1 hace falta `paso_mundo_s` ≤ 4 s (con 60 s un paso dura 15 s reales y el colono salta 90 m por paso); la spec lo valida al arrancar y desactiva el modo si no se cumple.
+
 ## Cambio admin (2026-11-30): teclas de las velocidades lentas
 Decisión del usuario: `partida/tiempo` añade 0,25x y 0,1x. Las teclas de velocidad pasan de 1 2 3 a 1 2 3 4 5, en el orden de `velocidades` (0,1x, 0,25x, 1x, 5x, 50x): `[PREGUNTA: aplicada la recomendada]` (alternativa: conservar 1 2 3 para 1x, 5x y 50x). Tocados: acción global (regla 19), cita de J y CA-52 y CA-27i; añadido CA-27j. Sin cambios de parámetros. `estado` sin cambios.
 

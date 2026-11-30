@@ -8,6 +8,16 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Ciclo de luz
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+Decisión del usuario (fuente: `partida/tiempo/propuesta-tiempo-observable.md`). Aplicado en modo admin; `estado` sin cambios. La luz sigue la hora (×1): no cambia ninguna regla. Solo cambian las cifras que dependen de `duracion_dia_real_s` 240 → 600:
+- F2: ω_1x máximo 0,553°/s (antes 1,38); a 5x, 3°/s (el sol ya no se queda atrás a 5x) y a 50x, 30°/s. Con tope 1°/s los datos propuestos ya validan (con 0,5 se rechazan).
+- Tránsito de vuelta a 1x, como mucho ~38 s (antes 42); caso 6: 26 s; caso 7: 35 s; caso 9: la hora alcanza al sol en menos de 18 s (antes 6 s); caso 19: el tránsito termina a los ~18 s porque la hora sigue de noche (06:11) cuando el sol llega a la puesta.
+- Caso 21 (espera en poniente a 1x): hasta ~432 s (antes 173 s). **Efecto a vigilar:** 7 minutos sin luz directa ni sombras; `[PREGUNTA: aplicada la recomendada]` (pregunta 0).
+- Caso 2 (50x): día de 12 s (antes 4,8); sombras 19,1–31,1 s, en régimen 24 s. F3: a 50x el filtro de 0,3 s retrasa 0,6 h de mundo (antes 1,5 h) y conserva el 98,8 % de la componente diaria; la noche dura 4 s reales a 50x (antes 1,6 s), así que el parpadeo a 50x mejora.
+- Pasos por segundo a 1x de día: 1,3 a 2,2 (antes 3,3 a 5,5).
+- Pruebas: recalculados CA-76, CA-82, CA-86 y el caso de las 14:27. **Pendiente** (technical-artist): el porcentaje de noche y la amplitud con la curva real a 50x (CA-52) y la captura del amanecer a 50x.
+- La descripción (§5 D18) dice aún «4 minutos»; la edita el usuario.
+
 ## Revisión — 2026-11-26 — Verdict: NEEDS REVISION
 Modo: full · Tamaño: M · Especialistas: systems-designer, qa-tester, ux-designer, technical-artist, creative-director (síntesis)
 Bloqueos: 5 · Recomendaciones: 22 · Veredicto anterior resuelto: primera
