@@ -6,6 +6,9 @@ fecha: 2026-11-27
 relacionados: [./especificacion.md, ./pruebas.md]
 ---
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. **D-A5 no aplicado:** el informe recomendaba subir el límite por defecto de `residuos_vegetales`, pero el usuario decidió el 2026-11-30 (procesos, pregunta 11; regla 5 y CA-67 de este sistema) que el límite por defecto sigue en 0 y lo sube el jugador. No hay base numérica de recolección que justifique otro valor y no se pisa una decisión del usuario; se deja para la principal (ver informe de sesión). Sin cambios en la especificación. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Fuente: `docs/10-sistemas/revision-cruzada-2026-11-30.md`. `estado` sin cambios.
 - **C-B5:** regla 12 aclara que hueco 0 = nada entra y el exceso de un almacenamiento En retirada sí sale.

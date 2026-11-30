@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Suelo
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): quién aplica las enmiendas en el MVP (tarea `abonar` de la zona `cultivo`, compost y ceniza desde la pila local, `horas_abonar_m2` = 0,02 provisional) pasa de `[PREGUNTA: aplicada la recomendada]` a decisión del usuario; cerrada en Preguntas abiertas. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **D-A4/E-A7**: la regla 8 y la dependencia con procesos dicen quién aplica las enmiendas (tarea `abonar` de la zona `cultivo`; recomendada marcada en Preguntas abiertas). La tasa del montón pasivo sigue sin existir en el MVP (aclarado). Sin criterios nuevos en `pruebas.md` (CA-L15 de cultivos cubre la tarea; CA-13a/13b cubren la ficha).
 

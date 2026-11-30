@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. **E-A10 / pregunta 20 de ciclo de vida** (decisión del usuario, 2026-11-30): nuevo parámetro `plazas_campamento` = 12 (provisional hasta el soak; sin más base numérica que los 12 fundadores y `aforo_inicial_campamento`), plazas de refugio distintas del aforo de trabajo; regla 5, Parámetros, validación, dependencias y pregunta abierta 1 (`[PREGUNTA: aplicada la recomendada]`; alternativa 16). **C-A5:** la interacción con `colonos/transporte` pasa a decir que este sistema emite el comando de colocación de cada fundador (regla 1 de transporte). Pruebas: CA-39, CA-40, CA-41. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Hallazgos aplicados: **E-B2** (decisión del usuario, opción a): `data/` en unidades naturales y k una sola vez al crear la existencia; regla 7, F1 (con ejemplo 540 → 3.287 y consumo 1,5 natural), Parámetros y Resumen corregidos; CA-14, CA-16 reescritos. **C-A5** (recomendada): dependencia y interacción con `colonos/transporte`. **D-A8** y **PA-23** en `pantallas.md` y `pruebas-pantallas.md` (resolución 1280×720; el rango 4–8 km entra con la versión completa). `estado` sin cambios.
 

@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ocio
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): pregunta 16 (`f_vel` en F4) pasa de `[PREGUNTA]` a decisión del usuario, opción (a), F4 con el colono medio; se quita de las preguntas abiertas (ya no queda ninguna) y se actualiza el texto de las marcas. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Fuente: `docs/10-sistemas/revision-cruzada-2026-11-30.md`. `estado` sin cambios.
 - **C-B3:** la cola de rutas es la regla 15 de `colonos/transporte`; el parámetro pasa a `rutas_max_por_paso` (antes `rutas_por_paso_max`); regla 19 (O14).

@@ -384,7 +384,7 @@ El jugador lee el suelo en el suelo (principio transversal). Mientras se use gre
 
 ## Preguntas abiertas
 
-Una nueva, aplicada con la recomendada (revisión cruzada 2026-11-30): **[PREGUNTA: aplicada la recomendada — quién aplica las enmiendas en el MVP: la tarea `abonar` de la zona `cultivo` (`agricultura/cultivos`)]**; el comando de la regla 8 no cambia.
+Cerrada, **decisión del usuario, 2026-11-30** (revisión cruzada, D-A4/E-A7): las enmiendas (compost y ceniza, desde la pila local) las aplica en el MVP la tarea `abonar` de la zona `cultivo` (`agricultura/cultivos`, `horas_abonar_m2` = 0,02 provisional); el comando de la regla 8 no cambia.
 
 **Las 13 preguntas de la redacción y las 5 de la revisión (14 a 16, 18 y 19) y la 17 están resueltas por el usuario el 2026-11-27, con la opción recomendada en todas; no queda ninguna abierta** (se conservan numeradas porque otros documentos las citan). El texto de cada una queda como registro de las opciones; la decisión está aplicada en las reglas. Resumen:
 1. Suelo guarda la materia orgánica; vegetación, cultivos y ganado publican el aporte (kg por celda y paso, el total; regla 15 y pregunta 15).

@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ciclo de vida
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): pregunta 20 (el campamento exige plaza libre para concebir, con `plazas_campamento`) pasa de `[PREGUNTA: aplicada la recomendada]` a decisión del usuario; regla 15.3 actualizada. `partida/inicio-y-fin` ya define el parámetro (12, provisional hasta el soak). Las preguntas abiertas se reordenan: 19 antes que 20 y ninguna queda abierta. C-A5: `inicio-y-fin` ya cita `colonos/transporte`. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Fuente: `docs/10-sistemas/revision-cruzada-2026-11-30.md`. `estado` sin cambios.
 - **C-A5:** colocación del nacido y retirada del difunto por comandos emitidos por este sistema (e inicio-y-fin para los iniciales); transporte mantiene al muerto como «Fallecido» hasta recibir la retirada, en el mismo paso (regla 3, tabla de dependencias, requisito 19). Pendiente en `partida/inicio-y-fin`: citar `colonos/transporte`.
