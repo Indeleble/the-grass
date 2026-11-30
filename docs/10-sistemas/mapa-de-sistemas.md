@@ -2,7 +2,7 @@
 titulo: Mapa de sistemas
 sistema: transversal
 estado: borrador
-fecha: 2026-11-27
+fecha: 2026-11-30
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -17,7 +17,8 @@ relacionados:
 - 50 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario; `colonos/transporte`, el 2026-11-26, y `produccion/mineria`, el 2026-11-27, por decisión del usuario).
 - Capas: Base 3, Núcleo 18, Funcionalidad 21, Presentación 8.
 - Prioridad: MVP 31, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
-- Especificaciones escritas: aprobadas, el bloque fundacional completo (`mundo/generacion-del-mapa`, `agua/hidrologia`, `mundo/terraformacion` y `logistica/caminos`), `partida/tiempo`, `interfaz/herramientas-de-trazado` (base) e `interfaz/camara-y-controles`; en borrador, `mundo/suelo`, `ecologia/vegetacion` y `logistica/almacenamiento` (2026-11-27, con sus preguntas resueltas por el usuario con la opción recomendada; quedan abiertas solo las preguntas 20 y 21 de vegetación; sin `/design-review`); el resto del estado (avisos, ciclo de luz, recursos, clima y atributos) al 2026-11-26; el detalle, en la tabla.
+- Especificaciones escritas (2026-11-30): el diseño del MVP está completo y aprobado: 36 especificaciones (32 subsistemas más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods). Revisión cruzada del 2026-11-30 (`revision-cruzada-2026-11-30.md`) con sus bloqueos resueltos por el usuario y propagados en admin; el detalle, en la tabla.
+- «Primera versión» de la descripción (D30, ánimo en el núcleo) = Vertical slice: `colonos/animo` no entra en el MVP (decisión del usuario, 2026-11-30).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
 
@@ -68,7 +69,7 @@ Estado de la especificación leído de las cabeceras.
 | 28 | colonos/nutricion | Funcionalidad | Vertical slice | sin especificación | recursos |
 | 29 | produccion/cocina | Funcionalidad | Vertical slice | sin especificación | procesos, nutrición |
 | 30 | colonos/salud | Funcionalidad | Vertical slice | sin especificación | necesidades, nutrición, edificios, clima (humo y polvo), procesos (residuos), atributos (Salud efectiva) |
-| 31 | colonos/animo | Funcionalidad | Vertical slice | sin especificación | necesidades, edificios, estado ecológico |
+| 31 | colonos/animo | Funcionalidad | Vertical slice («primera versión» de D30 = vertical slice; decisión del usuario, 2026-11-30) | sin especificación | necesidades, edificios, estado ecológico |
 | 32 | produccion/herramientas | Funcionalidad | Vertical slice | sin especificación | recursos, procesos, trabajo, atributos (Destreza) |
 | 33 | progresion/investigacion | Funcionalidad | Vertical slice | sin especificación | trabajo, atributos, edificios |
 | 34 | progresion/tecnologias | Funcionalidad | Vertical slice | sin especificación | investigación, recursos |
@@ -98,7 +99,7 @@ Estado de la especificación leído de las cabeceras.
 | produccion/cocina | Cocina básica (Vertical slice) | Taberna y fermentación (Visión completa) |
 | colonos/ocio | Pasear hasta cubrir una necesidad o cumplir el trabajo (MVP); ocio general y laboral, y socializar (Alpha) | Variedad de formas de ocio (Visión completa) |
 | progresion/tecnologias | Pocas tecnologías que muestren el pilar 4 (Vertical slice) | Catálogo completo hasta la electricidad temprana y la química básica |
-| produccion/procesos-y-subproductos | Procesos mínimos, sin subproductos (MVP) | El compost como primer subproducto con destino, más adelante (decisión del usuario, 2026-11-21); red completa de subproductos y residuos (D33) |
+| produccion/procesos-y-subproductos | Procesos del MVP con compost y ceniza, que la zona de cultivo aplica con la tarea `abonar` (especificación aprobada y decisión del usuario, 2026-11-30) | Red completa de subproductos y residuos (D33) |
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
 | logistica/almacenamiento | MVP: guarda también madera, leña y residuo vegetal, para que la leña llegue al calor mínimo (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
 | ecologia/vegetacion | MVP: con crecimiento o rebrote, para que la leña no sea una reserva que se agota (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
@@ -115,7 +116,7 @@ Estado de la especificación leído de las cabeceras.
 
 ## Dependencias (por capas)
 
-- **Base:** tiempo, recursos y materiales, generación del mapa (relieve, manantial, yacimientos).
+- **Base:** tiempo, recursos y materiales, generación del mapa (relieve, río y yacimientos; sin manantial desde D37).
 - **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, recolección, minería, almacenamiento, caminos, transporte; atributos, necesidades, trabajo, ciclo de vida, transporte de colonos.
 - **Funcionalidad:** lo que se apoya en el núcleo: terraformación, procesos (desde su especificación, 2026-11-30), obras hidráulicas, riego, cultivos, ganadería, reforestación, fauna, estado ecológico; nutrición, cocina, salud, ánimo, ocio, herramientas; energía; progresión; inicio y fin.
 - **Presentación:** cámara y controles, herramientas de trazado, capas de información, avisos, ayuda, guardado, opciones y mods.
@@ -148,7 +149,8 @@ Acoplamientos confirmados por el usuario (2026-11-21): generación y agua compar
 **Riesgos**
 - El agua es la investigación más crítica del proyecto (R-04): condiciona la estructura del terreno, el rendimiento y la agricultura.
 - Terraformación completa en el MVP y canales sobre la rejilla del terreno (R-06): coste de enviar cada edición al render y calidad de los canales. La cadena R-04 → R-06 → terraformación es el mayor riesgo de bloqueo; por eso el spike conjunto va antes de aprobar las especificaciones fundacionales.
-- Sin compost en el MVP, el ciclo agrícola no se cierra del todo en ese nivel (pilar 3). Aceptado por el usuario: el compost llega más adelante.
+- El ciclo agrícola del MVP se cierra con compost y ceniza aplicados por la tarea `abonar` (2026-11-30); su tasa y `horas_abonar_m2` son provisionales hasta el soak.
+- Comida del primer año (revisión cruzada E-A1/E-A2): margen del mijo ~10 % y hueco de hambre de los días 31–76; se mide en el soak del año 1 con heladas antes de decidir una segunda ventana de siembra.
 - Rendimiento con cientos de colonos individuales (D2) y su desplazamiento.
 - Planta libre aplazada: hay que diseñar los edificios rectangulares sin cerrar el camino a la planta libre (D8).
 - La decoración autónoma y el ocio pueden derivar en un simulador de vida de colonos (límite de D31).
