@@ -172,7 +172,7 @@ Todas están aprobadas: el camino es `/propagate-design-change <ruta>` (rutas ba
 
 ## Verdict: FAIL
 
-12 bloqueos: 5 de consistencia (C-B1…B5), 1 de diseño (D-B1) y 2 de economía (E-B1, E-B2) (más los escenarios 1 que los heredan). Ninguno exige rediseñar un pilar; son contradicciones de reglas y datos sin dueño, resolubles por propagación.
+8 bloqueos: 5 de consistencia (C-B1…B5), 1 de diseño (D-B1) y 2 de economía (E-B1, E-B2); el escenario 1 los hereda. Ninguno exige rediseñar un pilar; son contradicciones de reglas y datos sin dueño, resolubles por propagación.
 
 ### Si FAIL: qué tiene que cambiar y dónde
 - Transporte, trabajo, minería, recolección, riego, ocio, almacenamiento: acordar quién acarrea, el freno por carga, la cola de rutas y la prioridad (C-B1…B5).
