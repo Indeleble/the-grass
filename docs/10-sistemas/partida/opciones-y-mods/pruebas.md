@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Opciones y mods
 sistema: partida/opciones-y-mods
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [./especificacion.md]
 ---

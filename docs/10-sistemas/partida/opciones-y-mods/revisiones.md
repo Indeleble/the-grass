@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Opciones y mods
 
+## Aprobación (2026-11-30)
+El usuario aprueba la especificación y sus pruebas (decisiones recomendadas aceptadas; aprobación tras la revisión lean APPROVED).
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED
 Modo lean, sin especialistas, sesión distinta de la que escribió. Decisiones: las 11 recomendadas aceptadas por el usuario el 2026-11-30 y cerradas en el texto; «Preguntas abiertas» vacía. Coherencia comprobada con capas de información (propuesta 3), tiempo, ciclo de luz, cámara y controles, avisos, clima y CLAUDE.md «Datos y mods» (ModApi con versión, mods envían comandos, guardado registra mods y versiones): sin bloqueos.
 - Bloqueantes: ninguno.

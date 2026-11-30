@@ -1,7 +1,7 @@
 ---
 titulo: Opciones y mods
 sistema: partida/opciones-y-mods
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md]
 ---
