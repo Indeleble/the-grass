@@ -4,7 +4,7 @@ Desplazamiento de los colonos por el mapa: tiempo de viaje y andar visible. Lee 
 
 **Origen:** decisión del usuario del 2026-11-26, a petición de `colonos/atributos-y-habilidades` ([PREGUNTA 5], requisito 7).
 
-[PREGUNTA] Frontera con `logistica/transporte` (transportistas y modos de transporte de mercancías: a pie, animales de carga, carros): qué es de cada uno. Se fija al especificar el primero de los dos.
+Frontera con `logistica/transporte` (fijada el 2026-11-29): este subsistema mueve el cuerpo de cualquier colono (intención, posición, velocidad, ruta y llegada); `logistica/transporte` decide qué mercancía se mueve, quién la lleva, cuánto y el ciclo del viaje.
 
 Ver también la frontera propuesta por `logistica/almacenamiento` con `logistica/transporte` (2026-11-27), que deja el andar de los colonos en este subsistema: [Frontera propuesta con transporte](../../logistica/almacenamiento/especificacion.md#frontera-propuesta-con-logisticatransporte-p).
 

@@ -1,7 +1,7 @@
 ---
 titulo: Transporte de colonos
 sistema: colonos/transporte
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados:
   - docs/00-vision/descripcion-del-juego.md

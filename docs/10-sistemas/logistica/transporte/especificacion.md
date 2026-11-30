@@ -1,7 +1,7 @@
 ---
 titulo: Transporte
 sistema: logistica/transporte
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
@@ -73,7 +73,7 @@ Momento de referencia: el jugador sube la prioridad de la pila junto a las casas
 3. **Modos de transporte** (esquema de `data/`, abierto a mods). Un **modo** declara: la carga máxima en masa y en volumen aparente, el factor de velocidad, qué colono o animal lo mueve, qué tipos de camino y de pendiente admite y qué consume. En el MVP existe un solo modo: **`a_pie`**, con un colono que carga a cuestas (F1). Los demás modos son fase posterior (regla 15). Un modo nuevo no cambia las reglas de demandas, viajes y destinos: solo cambian la capacidad y el movimiento.
 4. **Capacidad de carga** (F1, F2). Un porteador a pie carga como mucho una masa que depende de su Fuerza efectiva (`carga_ref_kg` con Fuerza 50) y un volumen aparente (el factor de apilado de `logistica/almacenamiento`, regla 7, aplicado a lo que lleva a cuestas).
    - **Un solo lote por viaje:** un recurso, una variante, un origen. No se mezclan recursos en un viaje (MVP).
-   - **Fardo × k** (tiempo observable, opción C, decisión del usuario, 2026-11-30): lo que aguanta un porteador (masa y volumen) es el de una carga; el viaje lleva k = `factor_calendario` cargas (un fardo vale k cargas). Lo que el colono lleva a cuestas se ve como una sola carga, con el tamaño según ρ; lo que se entrega vale k. **[PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces; solo cambia lo que vale al descargar. Si el usuario lo prefiere, un bulto mayor o un carro visual es presentación]**. ρ (el freno de la carga) se calcula sobre una carga (el fardo dividido entre k), así que k no frena más al colono.
+   - **Fardo × k** (tiempo observable, opción C, decisión del usuario, 2026-11-30): lo que aguanta un porteador (masa y volumen) es el de una carga; el viaje lleva k = `factor_calendario` cargas (un fardo vale k cargas). Lo que el colono lleva a cuestas se ve como una sola carga, con el tamaño según ρ; lo que se entrega vale k. (decisión del usuario, 2026-11-30: el bulto visible no crece k veces; solo cambia lo que vale al descargar). ρ (el freno de la carga) se calcula sobre una carga (el fardo dividido entre k), así que k no frena más al colono.
    - La cantidad de un viaje es lo menor de lo que aguanta (masa y volumen, × k), lo que queda por mover en la demanda, lo que hay en el origen y lo que cabe en el destino (hueco y sitio apartado).
    - Las masas por unidad son las de `produccion/recursos-y-materiales` (físicas, 1600 kg/m³ la tierra, 2600 la piedra, 600 la madera y la leña); la palanca de balance del acarreo es la capacidad de carga, no la masa (decisión de recursos, 2026-11-26).
 5. **Demandas de transporte.** Este subsistema recoge, del estado de los demás, estas demandas, con su origen, su destino (o la regla que lo elige), su cantidad y su **nivel** (baja, normal o alta, el de la lista cerrada de trabajo):
@@ -372,4 +372,4 @@ Decididas por el usuario el 2026-11-30 (recomendadas aceptadas las doce).
 10. **Decisión del usuario, 2026-11-30.** Sin entrega a domicilio. El colono va a la fuente de leña y de comida (necesidades, regla 12). Alternativa: demandas de entrega a viviendas, para fases posteriores.
 11. **Decisión del usuario, 2026-11-30.** Un solo lote por viaje. Sin mezclar recursos. Alternativa: cargas mixtas (más realista con cestas, complica la reserva y el sitio apartado).
 12. **Decisión del usuario, 2026-11-30.** Caravanas locales y modos posteriores. Solo esbozados (regla 15). La pregunta de fondo es si hay caravanas locales o solo entre regiones (Desc §5); la decide el usuario cuando lleguen.
-13. **[PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces]** Cómo se ve el fardo × k (tiempo observable, 2026-11-30, regla 4). Recomendada: se ve una carga de tamaño normal y solo vale k al descargar. Alternativa: un bulto mayor o un carro visual (presentación; no cambia la simulación).
+13. **Cerrada (usuario, 2026-11-30): el bulto visible no crece k veces.** Cómo se ve el fardo × k (tiempo observable, 2026-11-30, regla 4). Recomendada: se ve una carga de tamaño normal y solo vale k al descargar. Alternativa: un bulto mayor o un carro visual (presentación; no cambia la simulación).

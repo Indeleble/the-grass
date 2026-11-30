@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Cultivos
 sistema: agricultura/cultivos
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados: [./especificacion.md, docs/10-sistemas/produccion/recoleccion/pruebas.md, docs/10-sistemas/ecologia/vegetacion/pruebas.md, docs/10-sistemas/mundo/suelo/pruebas.md]
 ---

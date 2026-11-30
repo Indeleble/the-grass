@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Transporte
 sistema: logistica/transporte
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados:
   - docs/10-sistemas/logistica/transporte/especificacion.md

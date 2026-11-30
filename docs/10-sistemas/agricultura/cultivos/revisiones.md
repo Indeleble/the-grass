@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Cultivos
 
+## Aprobación (2026-11-30)
+El usuario aprueba la especificación y sus pruebas, con el modelo de tiempo observable ya aplicado y la última recomendada (más nopales de arranque) aceptada.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Con k = `factor_calendario` = 6,0875: consumo de 12 colonos 6.574 kg al año natural (antes 1.080); comida inicial 3.287 kg; mijo 73.050 m² (7,3 ha; 46.961 con salud 60); semilla 730 kg; nopal 1.218 plantas en 7.613 m² (antes 200); esfuerzo en el sitio igual (780 h de mijo, 50 h + 275 h de nopal); F7 ÷ k (cosecha ≈ 1.597 m² por jornada de juego); F9 con k (plazos iguales: 5 y 4 días; `A_cosechada` 48.017 m²); puente de comida al día ~24 y al ~31 sin cambios. [PREGUNTA: aplicada la recomendada — la nopalera de arranque pasa de 160 a ≈ 974 nopales]. `pruebas.md` recalculado (CA-F7 a CA-F10b, CA-L12, CI-01, CI-05 y sensibilidad).
 
