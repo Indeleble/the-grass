@@ -1,0 +1,37 @@
+---
+titulo: Pruebas — Riego
+sistema: agua/riego
+estado: borrador
+fecha: 2026-11-30
+relacionados: [./especificacion.md]
+---
+
+# Pruebas — Riego
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|----|--------------------------------|-------|------|
+| CA-01 | GIVEN el estado del mundo WHEN se lista lo que riego guarda THEN no hay objetos de riego, redes ni parcelas: solo tareas de colonos | Regla 1 | automático |
+| CA-02 | GIVEN una acequia con agua junto a celdas cultivadas WHEN pasan días THEN la humedad sube en las celdas dentro del alcance lateral y no en las lejanas, sin ninguna orden de riego | Regla 2 | automático (gemela) |
+| CA-03 | GIVEN una celda con acequia WHEN la zona de cultivo siembra THEN la celda ocupada no se siembra | Regla 2 | automático |
+| CA-04 | GIVEN una zona con riego a mano activo y una celda sembrada con H < `h_min_pct` + `margen_humedad_pct` WHEN hay un colono libre del genérico THEN toma agua y la riega | Reglas 3 y 4 | automático |
+| CA-05 | GIVEN la zona con riego a mano desactivado WHEN pasan días THEN nadie riega | Regla 3, caso 13 | automático |
+| CA-06 | GIVEN dos especies con umbrales distintos WHEN H es igual THEN solo se riega la que está por debajo de su umbral | Regla 4 | automático |
+| CA-07 | GIVEN celdas sin cultivo, perdidas o con agua visible WHEN se buscan celdas THEN no se riegan | Regla 4, casos 5 y 6 | automático |
+| CA-08 | GIVEN dos celdas con déficit distinto WHEN se elige THEN va primero la de menor H relativa a su `h_min_pct`; en empate, el orden fijo de celdas | Regla 4 | automático |
+| CA-09 | GIVEN un pozo con agua y una lámina visible a distinta distancia WHEN se elige la fuente THEN se toma la más cercana por camino dentro de `radio_toma_m` | Regla 5 | automático |
+| CA-10 | GIVEN ninguna fuente a `radio_toma_m` WHEN el colono busca THEN no riega, pasa a otro trabajo y no hay aviso | Regla 5, caso 1 | automático |
+| CA-11 | GIVEN verano con cauce cortado y sin pozo WHEN se pide riego THEN no hay riego | Caso 3 | automático |
+| CA-12 | GIVEN limo (W_max 180), H = 30, H_obj = 50, cántaro de 15 L WHEN se calcula la dosis THEN son 0,144 m³ y 10 viajes | F1 | automático |
+| CA-13 | GIVEN H ≥ H_obj WHEN se calcula la dosis THEN es 0 | F1 | automático |
+| CA-14 | GIVEN un viaje WHEN se vierte THEN el aporte llena el hueco (W_max − W) y el exceso pasa a la lámina; el volumen retirado es igual al aportado | Regla 6 | automático |
+| CA-15 | GIVEN el saldo de agua retirada por riego WHEN otro sistema intenta devolverla THEN aporta 0 (W11 de hidrología) | Regla 6 | automático |
+| CA-16 | GIVEN un colono con el cántaro lleno que muere o se va de noche WHEN ocurre THEN el agua se aporta a la celda más cercana desde el mismo sistema | Regla 6, caso 8 | automático |
+| CA-17 | GIVEN v = 1,2 m/s, d = 40 m, t_llenado 15 s, t_vertido 10 s, 6 h WHEN se calcula THEN t_ciclo ≈ 91,7 s y ≈ 3,5 m³ por día natural | F2 | automático |
+| CA-18 | GIVEN ET0 = 5 mm/día WHEN se calcula el área regable de un colono THEN ≈ 0,07 ha | F2 | automático |
+| CA-19 | GIVEN k = `factor_calendario` WHEN un colono riega un día de juego THEN mueve k veces el volumen por día natural | Regla 8 | automático |
+| CA-20 | GIVEN un lote de agua que no hay en la fuente WHEN se pide THEN se sirve lo que hay y el aporte es el servido | Caso 2 | automático |
+| CA-21 | GIVEN la misma semilla y las mismas órdenes WHEN se repite a cualquier velocidad THEN el hash es igual | Caso 11 | soak |
+| CA-22 | GIVEN guardar y cargar con un colono con el cántaro lleno WHEN se continúa THEN el hash es igual y el saldo se conserva | Caso 12 | automático |
+| CA-23 | GIVEN 12 colonos y 7,3 ha de mijo WHEN solo hay riego a mano THEN las celdas con déficit crecen más rápido de lo que se riegan (no se mantiene) | F2 | soak |
+| CA-24 | GIVEN la herramienta de trazado de una acequia de campo WHEN se traza THEN muestra el alcance lateral de hidrología y no deja ninguna marca al terminar | Regla 9 | captura |
+| CA-25 | GIVEN un campo regado por una acequia WHEN se captura THEN se ve la franja húmeda junto a la acequia y el cultivo recuperado, sin etiquetas | Requisitos visuales | captura |
