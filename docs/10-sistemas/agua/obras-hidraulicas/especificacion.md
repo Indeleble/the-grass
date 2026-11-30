@@ -41,7 +41,7 @@ El jugador traza una acequia desde el río (o desde un pozo, o desde un shaduf) 
 |---|---|---|
 | La física del agua: caudal, lámina, infiltración, acuífero, crecidas | `agua/hidrologia` y el solver (ADR-0001) | Solo se le dan canales de cara y extracciones; no se calcula el caudal |
 | El relieve: celdas más bajas o más altas, muros, rellenos, zanjas de **2 m o más** | `mundo/terraformacion` | Un dique, una presa, un bancal o un canal de 2 m o más es terraformación; aquí no hay tipo «dique» |
-| Qué canal estrecho (< 2 m, menos que la celda) hay en cada cara, con su solera, y compuertas, pozos y shadufs | **esta especificación** | — |
+| Qué canal estrecho (acequia de 0,5 o 1 m, D7; menos que la celda) hay en cada cara, con su solera, y compuertas, pozos y shadufs | **esta especificación** | — No existe un canal intermedio entre 1 m y la celda de 2 m: o es acequia (≤ 1 m) o es zanja de terraformación |
 | Cómo se ejecuta la construcción: tramos, colonos, material, orden | `construccion/obras` | Se usa su contrato sin cambiarlo |
 | Cómo llega el agua a los cultivos (a mano o por las acequias) | `agua/riego` | Las acequias y los pozos son su infraestructura; el riego no es un objeto |
 | Beber y acarrear | `colonos/necesidades` | El pozo y el agua visible son sus fuentes |
@@ -69,33 +69,33 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 3. **Trazado y solera (la herramienta, F1).** El jugador traza una línea de caras 4-conexas o en diagonal (`interfaz/herramientas-de-trazado`; cómo se resuelve la esquina en diagonal es del ADR, pendiente de S-7). Para cada cara, la herramienta propone una solera: desciende desde la celda de arranque con `pendiente_trazado_defecto` por metro y nunca sube (F1). El jugador puede cambiar la pendiente o fijar la solera de un punto. **Física, no reglas:** si el terreno sube, la solera sigue bajando y el corte es más profundo (más coste); si la solera queda por encima de la superficie del agua, el agua no entra; si baja con el terreno, va más rápido. La herramienta enseña el perfil mientras se traza (un cálculo de la herramienta, no una predicción del mundo) y nada más.
    - **Tope constructivo:** una acequia no se puede cavar más honda que `profundidad_max_acequia_m` por debajo del terreno. Es un límite de lo que un surco estrecho aguanta, no una protección: el tramo que lo supera no se puede trazar; el jugador lo evita con un túnel (fuera del MVP) o con una zanja ancha de terraformación.
-   - **Ocupación:** una celda con una cara de acequia, o con un pozo o shaduf, queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan) y no se puede cambiar su columna de estratos mientras esté ocupada (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje). [PREGUNTA: aplicada la recomendada: solera por pendiente descendente con tope de profundidad (4), celdas ocupadas (10) y sin acequia bajo camino (13); alternativas en «Preguntas abiertas».]
+   - **Ocupación:** una celda con un pozo o shaduf, o la celda de **menor cota** de una cara con acequia (la que fija `cota_terreno_i`; en empate, la de menor índice), queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan). Las **dos** celdas de una cara con acequia quedan bloqueadas para cambiar su columna de estratos mientras la acequia exista (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje). [PREGUNTA nueva N1: aplicada la recomendada (a): una cara con acequia ocupa solo su celda baja para sembrar y edificar, y bloquea la columna de las dos; alternativas (b): ocupa las dos celdas (con la separación útil de riego, ≈ 4 m, un campo regado quedaría casi sin superficie sembrable); (c): ocupa la mitad de cada una, imposible con celdas enteras.] Decisión del usuario, 2026-11-30: solera por pendiente descendente con tope de profundidad (pregunta 4), celdas ocupadas (10) y sin acequia bajo camino (13). La revisión (2026-11-30) solo concreta qué celda de la cara es la ocupada.
 
-4. **Excavación y material (pilar 3).** Cada tramo de acequia es un tramo de obra de tipo excavación: su volumen sale de F1. La tierra sacada **no desaparece**: se deposita como material suelto junto a la acequia, con la misma regla de `mundo/terraformacion` para la tierra de una excavación (su regla de destino del material). Las acequias no necesitan material de entrada. [PREGUNTA: aplicada la recomendada (a): el material excavado va a un montón suelto junto al tramo, como en una zanja de terraformación; alternativa (b): se ignora por ser un volumen mínimo (< 0,5 m³ por cara); alternativa (c): se levanta como bordo pequeño en la cota de la celda.]
+4. **Excavación y material (pilar 3).** Cada tramo de acequia es un tramo de obra de tipo excavación: su volumen sale de F1. La tierra sacada **no desaparece**: se deposita como material suelto junto a la acequia, con la misma regla de `mundo/terraformacion` para el excedente de una excavación: el **acopio**. Las acequias no necesitan material de entrada. Decisión del usuario, 2026-11-30 (pregunta 9, opción a): el material excavado va a un montón suelto junto al tramo, como en una zanja de terraformación; descartadas: ignorarlo (< 0,5 m³ por cara) y levantar un bordo.
 
 5. **Bajo agua.** Un tramo de acequia en celdas con agua visible espera, como cualquier tramo de excavación (`construccion/obras`, regla 7; histéresis de hidrología). La obra se deshace con una demolición (obras, regla 10): la cara pierde el canal en el paso siguiente y la tierra no se recupera.
 
-6. **Compuerta.** Va sobre una cara de acequia ya construida o a la vez que ella, y tiene tres aperturas en datos: cerrada (0), media y abierta (1). Cambiar la apertura es una **orden del jugador, instantánea, sin colono** (no es microgestión obligatoria: la compuerta nace abierta y la acequia funciona sin tocarla); entra en la fase 1 del paso siguiente. El ancho de canal efectivo de la cara es `ancho × apertura` (F2); con 0 cerrada, la cara no tiene canal. Una compuerta no mueve agua: solo cambia el ancho de un canal. Cada tramo de obra de una compuerta pide el material de su tipo en datos. Sin niveles automáticos de lanzamiento: abrir al llenarse un embalse sería una regla de comportamiento del agua que el agua no tiene (pilar 2). [PREGUNTA: aplicada la recomendada (a): apertura manual en tres posiciones; alternativas (b): solo abierta/cerrada; (c): compuerta con nivel de apertura automático por lámina de la cara de aguas arriba, aplazada.]
+6. **Compuerta.** Va sobre una cara de acequia ya construida o a la vez que ella, y tiene tres aperturas en datos: cerrada (0), media y abierta (1). Cambiar la apertura es una **orden del jugador, instantánea, sin colono** (no es microgestión obligatoria: la compuerta nace abierta y la acequia funciona sin tocarla); entra en la fase 1 del paso siguiente. El ancho de canal efectivo de la cara es `ancho × apertura` (F2); con 0 cerrada, la cara no tiene canal. Una compuerta no mueve agua: solo cambia el ancho de un canal. Cada tramo de obra de una compuerta pide el material de su tipo en datos. Sin niveles automáticos de lanzamiento: abrir al llenarse un embalse sería una regla de comportamiento del agua que el agua no tiene (pilar 2). Decisión del usuario, 2026-11-30 (pregunta 5, opción a): apertura manual en tres posiciones; descartadas: solo abierta/cerrada y la automática por lámina.
 
 7. **Pozo.** Una excavación en una celda hasta una profundidad `profundidad_pozo_m` (en datos por tipo) con un tramo de excavación y otro de revestimiento. Al terminar, ofrece un **punto de toma**: los colonos (o `agua/riego`) retiran agua del acuífero del tramo de la celda con un comando de extracción al acuífero (F3). El pozo no genera flujo superficial: el agua extraída la lleva el que la saca.
-   - **Pozo seco:** el nivel del agua del subsuelo es más bajo que el fondo del pozo cuando el acuífero de su tramo está por debajo de `nivel_pozo_seco_frac` de su capacidad (V/V_max). Hasta que el acuífero se recupere, no da agua. [PREGUNTA: aplicada la recomendada (a): nivel único por tramo, derivado de V/V_max y común a todos los pozos del tramo; alternativa (b): nivel freático por celda según la cota de la celda y la orilla del cauce (más fiel al terreno, requiere que hidrología lo publique); alternativa (c): profundidad al freático fijada en generación.]
+   - **Pozo seco:** el nivel del agua del subsuelo es más bajo que el fondo del pozo cuando el acuífero de su tramo está por debajo de `nivel_pozo_seco_frac` de su capacidad (V/V_max), con la histéresis de los estados. Hasta que el acuífero se recupere, no da agua. Decisión del usuario, 2026-11-30 (pregunta 7, opción a): nivel único por tramo, derivado de V/V_max y común a todos los pozos del tramo; descartados: nivel freático por celda y profundidad fijada en generación.
    - **Tope por pozo:** un pozo manual saca como mucho `extraccion_max_pozo_m3_dia` por día natural (F3; la capacidad del cubo y la polea, no del acuífero).
    - **Acuífero compartido:** todos los pozos de un tramo retiran del mismo V. Nunca se retira más de lo que hay; si hay más pedidos que agua, se sirven por el orden fijo de pozos (identificador) y el resto no se sirve.
    - El que pide agua a un pozo es el que tiene el saldo de agua retirada (hidrología, regla 12; W11): el pozo es solo el punto de toma.
 
-8. **Shaduf.** Máquina manual en una celda de orilla con una celda de **toma** (con lámina visible) y una de **descarga**, con una altura máxima de elevación en datos. Un colono con el puesto asignado traslada agua de la toma a la descarga con una extracción y un aporte en la misma celda de descarga (F4). El caudal sale del **trabajo**: la potencia que puede dar un colono, repartida entre los metros que sube el agua (F4), con el tope del cubo. Se opera con un puesto genérico de la zona de cultivo (`produccion/zonas` y `colonos/trabajo`), y el consumo de tiempo del colono es una actividad × k (regla 14). Un shaduf se une con una acequia colocando la descarga en la celda de arranque de la acequia: el agua sube a mano y baja por gravedad. Cuando la toma no tiene lámina visible, la descarga queda más alta que `altura_max_shaduf_m` o falta el operador, el shaduf no funciona (sin aviso propio).
-   - [PREGUNTA: aplicada la recomendada: caudal por trabajo físico (F4); alternativa: caudal fijo por colono y tipo de shaduf; y alcance del MVP (pregunta 1).]
+8. **Shaduf.** Máquina manual en una celda de orilla con una celda de **toma** (con lámina visible) y una de **descarga**, con una altura máxima de elevación en datos. Un colono con el puesto asignado traslada agua de la toma a la descarga con una extracción en la celda de toma y un aporte a la lámina de la celda de descarga (F4); ambos comandos son del mismo sistema (obras hidráulicas), así que el saldo de agua retirada se cierra en el acto (hidrología, regla 12; W11). El caudal sale del **trabajo**: la potencia que puede dar un colono, repartida entre los metros que sube el agua (F4), con el tope del cubo. Se opera con un puesto genérico de la zona de cultivo (`produccion/zonas` y `colonos/trabajo`), y el consumo de tiempo del colono es una actividad × k (regla 14). Un shaduf se une con una acequia colocando la descarga en la celda de arranque de la acequia: el agua sube a mano y baja por gravedad. Cuando la toma no tiene lámina visible, la descarga queda más alta que `altura_max_shaduf_m` o falta el operador, el shaduf no funciona (sin aviso propio).
+   - Decisión del usuario, 2026-11-30 (pregunta 8 y alcance del MVP, pregunta 1): caudal por trabajo físico (F4); descartado: caudal fijo por colono.
    - **Física:** el agua sube solo a cambio de trabajo (hidrología, regla 1). La altura de elevación h es la diferencia entre la cota de la superficie del agua de la toma y la cota de vertido de la descarga (cota de su terreno más `altura_vertido_m`).
 
 9. **Alcance de las acequias sobre el agua (qué ve la hidrología).** La acequia no reparte, no riega ni mide: lleva el agua porque la superficie libre de una celda queda por encima de la solera de la cara (el cálculo es del solver). El agua de la acequia infiltra en las celdas que la contienen y humedece de lado a sus vecinas con las reglas de hidrología (F2, F7); eso es el riego por gravedad (`agua/riego`). Aquí no se define ningún efecto del agua.
 
 10. **Cruces con caminos.** No hay drenaje (`logistica/caminos`): no se construye acequia bajo un camino de tierra; el agua cruza bajo una **pasarela** y esta no es afectada por la acequia (hidrología, regla 15; el estado del tablero es de caminos).
 
-11. **Sin mantenimiento ni sedimento en el MVP.** Las acequias no se colmatan: en el MVP el agua no erosiona ni deposita (hidrología, regla 18). La colmatación y su limpieza quedan aplazadas con la erosión. [PREGUNTA: aplicada la recomendada (a): sin mantenimiento; alternativa (b): colmatación por el caudal acumulado con una obra de limpieza (B: water, «Mantenimiento»), cuando exista el sedimento.]
+11. **Sin mantenimiento ni sedimento en el MVP.** Las acequias no se colmatan: en el MVP el agua no erosiona ni deposita (hidrología, regla 18). La colmatación y su limpieza quedan aplazadas con la erosión. Decisión del usuario, 2026-11-30 (pregunta 11, opción a): sin mantenimiento; la colmatación con obra de limpieza (B: water, «Mantenimiento») queda para cuando exista el sedimento.
 
-12. **Dique y presa: terraformación, sin rotura en el MVP.** Un dique es un muro o un relleno (terraformación, reglas 9 a 11 y 14: se puede levantar bajo el agua); el agua lo rebasa por la coronación o rodea (ADR-0001 §7). Un embalse es lo que el agua hace detrás: no tiene identidad. El borrador pide rotura del dique (D12); sin erosión no hay mecanismo físico, así que se aplaza (regla 11). El jugador puede vaciar un embalse con una compuerta en una acequia bajo el muro (regla 13) o rebajando la coronación con terraformación. [PREGUNTA: aplicada la recomendada (a): dique sin rotura en el MVP; alternativa (b): rotura cuando la altura de la lámina supere la coronación más `margen_rotura_m` según el material del muro, con daño aguas abajo.]
+12. **Dique y presa: terraformación, sin rotura en el MVP.** Un dique es un muro o un relleno (terraformación, reglas 9 a 11 y 14: se puede levantar bajo el agua); el agua lo rebasa por la coronación o rodea (ADR-0001 §7). Un embalse es lo que el agua hace detrás: no tiene identidad. El borrador pide rotura del dique (D12); sin erosión no hay mecanismo físico, así que se aplaza (regla 11). El jugador puede vaciar un embalse con una compuerta en una acequia bajo el muro (regla 13) o rebajando la coronación con terraformación. Decisión del usuario, 2026-11-30 (pregunta 2, opción a): dique sin rotura en el MVP; descartada la rotura por material con daño aguas abajo.
 
-13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. [PREGUNTA: aplicada la recomendada (a): conducto cubierto permitido, con el comportamiento que decida el solver para una cara con canal bajo una celda más alta (ADR); alternativa (b): sin conductos, la salida de un embalse solo por coronación.]
+13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. Pendiente técnico (no es pregunta): si el solver admite una cara con canal bajo una celda más alta (ADR; S-7). Si no lo admite, vale la alternativa descartada: la salida de un embalse solo por coronación, y CA-26 pasa a «no aplica».
 
 14. **Relojes y tiempo observable** (`partida/tiempo`, regla 4; hidrología, regla 17; decisión del usuario, 2026-11-30, opción C). El trabajo de los colonos (excavar, operar el shaduf, sacar agua de un pozo) es una **actividad × k** con `factor_calendario`. La capacidad de una máquina o de un pozo (`extraccion_max_pozo_m3_dia`) es una **tasa lenta** por día natural × k. Las obras y sus efectos en caras (canales, compuertas) son estados, sin reloj.
 
@@ -106,14 +106,14 @@ Se evalúan una vez al día, con la foto del último paso del día (hidrología,
 | Obra | Estado | Condición | Pasa a |
 |---|---|---|---|
 | Acequia | En obra | Algún tramo sin terminar | Operativa |
-| Acequia | Operativa | Todos sus tramos terminados | Demolida |
+| Acequia | Operativa | Demolición terminada (`construccion/obras`, regla 10) | Demolida |
 | Compuerta | Abierta / Media / Cerrada | Apertura elegida (regla 6) | Otra apertura por orden |
 | Pozo | En obra | Tramos sin terminar | Con agua |
-| Pozo | Con agua | V/V_max del tramo ≥ `nivel_pozo_seco_frac` | Seco |
+| Pozo | Con agua | V/V_max del tramo < `nivel_pozo_seco_frac` | Seco |
 | Pozo | Seco | V/V_max < `nivel_pozo_seco_frac` | Con agua, cuando V/V_max ≥ `nivel_pozo_seco_frac` + `histeresis_pozo_frac` |
 | Shaduf | En obra | Tramos sin terminar | En marcha |
-| Shaduf | En marcha | Toma con lámina visible, descarga a la altura, operador | Parado |
-| Shaduf | Parado | Falta una de esas tres | En marcha |
+| Shaduf | En marcha | Falta una de tres: toma con lámina visible, descarga a la altura, operador | Parado |
+| Shaduf | Parado | Se cumplen las tres | En marcha |
 
 Los estados son del mundo y se leen: ningún aviso de lo que podría pasar (criterio del usuario, 2026-11-25).
 
@@ -159,12 +159,12 @@ Los estados son del mundo y se leen: ningún aviso de lo que podría pasar (crit
 ### F3. Extracción de un pozo y reparto del acuífero
 
 `X_pozo = mín(pedido, extraccion_max_pozo_m3_dia × factor_calendario)` por día de juego y pozo.
-`X_tramo = Σ X_pozo` de los pozos del tramo, en orden de identificador, `V ← V + ΣP − D − mín(X_tramo, V + ΣP − D)` en el paso diario (F5 de hidrología con un término de extracción: propuesta a hidrología).
+`X_tramo = Σ X_pozo` de los pozos del tramo, en orden de identificador, `V ← V + ΣP − D − mín(X_tramo, máx(0, V + ΣP − D))` en el paso diario (F5 de hidrología con un término de extracción: propuesta a hidrología).
 
-Pozo seco (regla 7): `X_pozo = 0` si V/V_max < `nivel_pozo_seco_frac`.
+Pozo seco (regla 7): `X_pozo = 0` mientras el pozo esté en estado Seco (V/V_max < `nivel_pozo_seco_frac`, con la histéresis de los estados; no se compara con el umbral crudo).
 
 **Rango de salida:** V nunca baja de 0; X_tramo no pasa del agua que hay.
-**Ejemplo:** tramo de 100.000 m³ de capacidad al 30 % (30.000 m³) con 4 pozos de 20 m³/día natural con k ≈ 6,09: X_tramo = 487 m³ por día de juego (80 m³ por día natural); la descarga al cauce con k = 0,01 es 300 m³ por día natural; los pozos retiran el 27 % de ella: el acuífero aguanta pero el arroyo recibe menos (física, sin regla).
+**Ejemplo:** tramo de 100.000 m³ de capacidad al 30 % (30.000 m³) con 4 pozos de 20 m³/día natural con k ≈ 6,09: X_tramo = 487 m³ por día de juego (80 m³ por día natural); la descarga al cauce con `k_descarga` = 0,01 es 300 m³ por día natural (no confundir `k_descarga` con el factor k del tiempo observable); los pozos retiran el 27 % de ella: el acuífero aguanta pero el arroyo recibe menos (física, sin regla).
 
 ### F4. Caudal de un shaduf
 
@@ -181,6 +181,7 @@ Pozo seco (regla 7): `X_pozo = 0` si V/V_max < `nivel_pozo_seco_frac`.
 
 **Rango de salida:** Q ≤ `Q_cubo`; con h > `altura_max_shaduf_m`, Q = 0.
 **Ejemplo:** η = 0,3, P = 60 W, h = 2 m: Q = 0,3 × 60 / (1000 × 9,81 × 2) = 9,2 × 10⁻⁴ m³/s = 3,3 m³/h, cortado por `Q_cubo` = 5 × 10⁻⁴ m³/s = 1,8 m³/h; en 6 h son 10,8 m³/día natural.
+**Valores de frontera (revisión, 2026-11-30):** con los valores por defecto el término de trabajo solo manda si h > η·P/(ρ·g·`Q_cubo`) = 18 / (9,81 × 0,5) ≈ 3,67 m, por encima de `altura_max_shaduf_m` (2,5): a efectos prácticos el cubo manda siempre y la altura solo corta (Q = 0 por encima del máximo). Con h = 0,2 m, Q = `Q_cubo`; con P = 20 W, η = 0,1 y h = 2,5 m el término de trabajo da 8,2·10⁻⁵ m³/s (manda el trabajo). Es coherente, pero conviene que la calibración del soak decida si `P_colono_w`/η deben bajar para que la altura cuente dentro del rango útil (pendiente técnico, no pregunta). P es potencia mecánica útil del colono; η aplica una sola vez.
 
 ## Casos límite
 
@@ -237,7 +238,7 @@ Valores iniciales propuestos; rutas propuestas bajo `data/agua/obras-hidraulicas
 | `Q_cubo` (shaduf) | 0,0005 | 0,0001–0,002 | Un shaduf riega demasiado | Nunca sirve | F4 |
 | `eficiencia_shaduf` η | 0,3 | 0,1–0,8 | El trabajo no cuenta | La altura mata el caudal | F4 |
 | `P_colono_w` | 60 | 20–120 | Sin límite por altura | Casi nada sube | F4, atributos |
-| Material de pozo y compuerta (ids de `recursos-y-materiales`) | — | — | — | — | Regla 7 [PREGUNTA 12] |
+| Material de pozo y compuerta (ids de `recursos-y-materiales`) | — | — | — | — | Regla 7 (decisión 12: se declara en el tipo; los ids se fijan al crear `data/`) |
 
 La validación al arrancar rechaza (no recorta) un valor fuera de rango con un mensaje que nombra el parámetro; `apertura_media` entre 0 y 1; `profundidad_acequia_m` ≤ `profundidad_max_acequia_m`.
 
@@ -285,18 +286,23 @@ La validación al arrancar rechaza (no recorta) un valor fuera de rango con un m
 
 ## Preguntas abiertas
 
-Todas con la recomendada aplicada (sesión sin usuario, 2026-11-30):
+Ninguna abierta de reglas del usuario. Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas, 1–13):
 
-1. **Alcance del MVP.** Aplicada (a): acequia, compuerta, pozo y shaduf; cisterna, noria, bomba, tuberías y mantenimiento, aplazados. Alternativas: (b) añadir cisterna (almacén de agua retirada: exige un saldo propio de agua); (c) solo acequia y pozo.
-2. **Dique sin rotura** (regla 12). Aplicada (a). Alternativa (b): rotura por material con daño aguas abajo.
-3. **Frontera por ancho:** acequia < 2 m en obras; ≥ 2 m, terraformación; acequia de campo de 0,5 m (el borrador decía 0,3, fuera del rango D7). Aplicada. Alternativa: acequias de 0,3 m (exige cambiar D7).
-4. **Trazado:** solera por pendiente descendente y tope de profundidad (regla 3). Aplicada. Alternativa: solera libre por cara sin tope.
-5. **Compuerta manual de tres aperturas** (regla 6). Aplicada (a). Alternativas: (b) abierta/cerrada; (c) automática por nivel, aplazada.
-6. **Desagüe de fondo permitido** (regla 13). Aplicada (a). Alternativa (b): no permitido.
-7. **Nivel del pozo por V/V_max del tramo** (regla 7). Aplicada (a). Alternativas: (b) nivel freático por celda (hidrología lo publica); (c) fijado en generación.
-8. **Shaduf por trabajo físico** (F4). Aplicada. Alternativa: caudal fijo por colono.
-9. **Tierra excavada en un montón junto al tramo** (regla 4). Aplicada (a). Alternativas (b) ignorarla, (c) bordo.
-10. **Celdas con acequia, pozo o shaduf ocupadas** (regla 3). Aplicada (a). Alternativa (b): la acequia no ocupa la celda y el cultivo se anega (cultivos, `dano_anegamiento`).
-11. **Sin mantenimiento en el MVP** (regla 11). Aplicada (a). Alternativa (b): colmatación cuando exista el sedimento.
-12. **Material de revestimiento del pozo y de la compuerta:** ids de `recursos-y-materiales` por fijar en datos. Aplicada: se declara en el tipo, sin elegir material ahora. Alternativa: piedra y madera.
-13. **Acequia no bajo camino de tierra** (regla 3 y 10), por la regla de sin drenaje. Aplicada. Alternativa: acequia bajo camino con un tramo cubierto (cambia caminos).
+1. **Alcance del MVP:** acequia, compuerta, pozo y shaduf; cisterna, noria, bomba, tuberías y mantenimiento, aplazados.
+2. **Dique sin rotura** (regla 12).
+3. **Frontera por ancho:** acequia ≤ 1 m en obras (D7); zanja de celda (2 m), terraformación; acequia de campo de 0,5 m.
+4. **Trazado:** solera por pendiente descendente y tope de profundidad (regla 3).
+5. **Compuerta manual de tres aperturas** (regla 6).
+6. **Desagüe de fondo permitido** (regla 13), sujeto al solver.
+7. **Nivel del pozo por V/V_max del tramo** (regla 7).
+8. **Shaduf por trabajo físico** (F4).
+9. **Tierra excavada en un montón junto al tramo** (regla 4).
+10. **Celdas con acequia, pozo o shaduf ocupadas** (regla 3); qué celda de una cara, ver N1.
+11. **Sin mantenimiento en el MVP** (regla 11).
+12. **Material de revestimiento del pozo y de la compuerta:** se declara en el tipo; ids al crear `data/`.
+13. **Acequia no bajo camino de tierra** (reglas 3 y 10).
+
+**Pendientes técnicos (no son preguntas):** esquina en diagonal (S-7); conducto bajo muro (solver); orden y reloj de la extracción al acuífero frente a «extracciones al empezar el paso» de hidrología (reglas 7 y F3); calibración de `P_colono_w`, η y `Q_cubo` en el soak.
+
+**Decisión nueva de la revisión del 2026-11-30 (recomendada aplicada, a confirmar):**
+- **N1.** Qué celda ocupa una cara con acequia: solo la de menor cota para sembrar y edificar, y ambas bloquean su columna (regla 3). Alternativa: ocupar las dos celdas.
