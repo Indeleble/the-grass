@@ -98,6 +98,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
    - Mientras se sigue, también durante el vuelo hasta lo seguido, orbitar y hacer zoom actúan alrededor de lo seguido, sin usar el cursor (reglas 3 y 4), y no interrumpen el vuelo.
    - Desplazar la cámara (teclado o arrastre derecho), dejar de seguir, que llegue una petición de llevar la vista o que lo seguido desaparezca terminan el seguimiento.
    - Seleccionar otra cosa o "volver" sueltan la selección, pero no terminan el seguimiento: el indicador "Siguiendo a …" sigue a la vista.
+   - Al seguir a un colono, el **modo adaptativo** (regla 21) frena el reloj mientras anda, para verlo a `n_adaptativo` veces lo real.
 9. **Tiempo real.** La cámara se mueve igual en pausa y a cualquier velocidad de juego. No usa el tiempo de la simulación.
 10. **Servicios para otros sistemas.**
     - El **punto del suelo bajo el cursor**, o "fuera del mapa" si el rayo no toca el mapa, toca el cielo o llega al suelo con un ángulo menor que `angulo_rasante_min_grados`.
@@ -165,7 +166,7 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     | Contexto (nivel) | Teclas |
     |---|---|
     | Global (1) | Espacio: pausar o reanudar (alterna sobre el estado pedido de `partida/tiempo`: dos pulsaciones antes de que la pausa haga efecto se anulan; actúa al pulsar, sin repetición de tecla) · 1 2 3 4 5: velocidades, de la más lenta a la más rápida, una tecla por valor de `velocidades` (0,1x, 0,25x, 1x, 5x, 50x; cambio admin 2026-11-30; `[PREGUNTA: aplicada la recomendada: teclas 1 a 5 en el orden de la lista, así 3 es 1x; alternativa: conservar 1 2 3 para 1x, 5x y 50x y dar otras teclas a las lentas]`) (las define `partida/tiempo`; actúan sobre el estado pedido y cambian la velocidad elegida al aceptarse, salvo en Detenido y durante la guarda; en pausa reanudan a esa velocidad; corriendo, pausar y cambiar de velocidad hacen efecto al terminar el paso en curso o, con pasos pendientes, en el fotograma de la acción: `partida/tiempo`, Estados, «Acciones con atraso»; tras una pausa automática, durante la guarda de `partida/tiempo`, regla 9, que se alarga si el paso se publica con atraso, ninguna acción de teclado que reanude actúa: ni Espacio, ni 1 2 3, ni la activación por teclado de un botón de pausa o de velocidad; solo reanuda un clic de puntero. Las demás teclas funcionan) · C: herramienta de caminos · T: herramienta de terreno · L: capas · Tab y Mayús+Tab: llevar la vista al siguiente aviso de la colonia · º: abrir o plegar la lista de avisos · Mayús+º: abrir o cerrar el historial de avisos (`interfaz/avisos`, regla 17 y acciones con nombre; decisión del usuario, 2026-11-26) · Ctrl+Tab: llevar la vista al aviso que causó la pausa automática (si fueron varios, los recorre solo a ellos; `partida/tiempo`, requisitos de interfaz; `interfaz/avisos`) · B: norte arriba · F12: ayuda de controles · Esc o clic derecho: volver (soltar la selección y cerrar la ficha) |
-    | Cámara (2) | W A S D o flechas: desplazar · arrastre derecho: desplazar · Q E: rotar · R F: inclinar · arrastre central: orbitar · rueda, + − (y las del teclado numérico): zoom · G (siguiendo): dejar de seguir |
+    | Cámara (2) | W A S D o flechas: desplazar · arrastre derecho: desplazar · Q E: rotar · R F: inclinar · arrastre central: orbitar · rueda, + − (y las del teclado numérico): zoom · G (siguiendo): dejar de seguir · Mayús+G (siguiendo a un colono): alternar el ritmo adaptativo (regla 21) |
     | Selección (3) | clic: seleccionar y recorrer lo superpuesto · G (colono o animal seleccionado que no es el seguido): seguir · Supr, una sola acción con dos ramas según lo seleccionado: encargo o camino sin terminar ya aplicado, abrir el diálogo de cancelarlo; plano en cola, retirar su orden sin diálogo (`interfaz/herramientas-de-trazado`, regla 8) · Mayús+clic: consultar el sitio bajo el cursor (abre su ficha sin pasar por el recorrido de la regla 12) |
     | Herramientas, común (3) | clic (subherramienta de dibujo): colocar punto · doble clic o Intro: terminar trazo (el segundo clic del doble clic no coloca otro punto) · Ctrl+Intro: confirmar · Ctrl+Supr: descartar · Ctrl+Z / Ctrl+Y: deshacer / rehacer paso · Ctrl+Mayús+Z: sobre el último plano confirmado con la herramienta activa, retirarlo si está en cola (sin diálogo) o cancelarlo si ya se aplicó y no ha empezado (con diálogo); si ha empezado, no actúa · F1–F6: elegir la subherramienta n de la herramienta activa · P: cuentagotas (Mayús+P: superficie del agua) · N: escribir altura · AvPág RePág: subir y bajar un paso · Ctrl+rueda o Ctrl+AvPág/RePág: ancho · Tab (plano con problemas o avisos): siguiente problema y, si no hay, siguiente aviso del plano · Esc: volver (regla 2b de herramientas) · clic derecho: volver corto (solo cancela el gesto armado y suelta lo seleccionado) |
     | Terreno (3) | Ctrl+R: respetar caminos · Ins: colocar acopio · O: forma · U: borde · Ctrl+clic (encargo o muro terminado bajo el cursor): seleccionarlo y abrir su ficha (la del muro ofrece «demoler muro») |
@@ -184,6 +185,13 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
     - Los dígitos, + y −, las teclas F, Intro, Supr, Ins, Tab, AvPág y RePág, y º (la tecla de debajo de Esc) se asignan por su posición física, sin contar el Mayús que algunas distribuciones necesitan para escribirlas.
     - El MVP garantiza QWERTY, AZERTY y QWERTZ: la validación de arranque comprueba que en ellas no coinciden, en la misma tecla física y con los mismos modificadores, una asignación por posición y otra por letra (W y Ctrl+Z no coinciden: la regla 15 resuelve cuál actúa). Las tablas de esas tres distribuciones (tecla física → letra) van en `data/` (revisión del 2026-11-22, tercera). Otras distribuciones (Dvorak, Colemak) funcionan sin garantía; si coinciden, gana la asignada por posición (revisión del 2026-11-22).
     - La ayuda de controles y las indicaciones de los controles muestran el nombre de la tecla en la distribución del jugador.
+21. **Modo adaptativo al seguir a un colono** (decisión del usuario, 2026-11-30, tiempo observable; opción C de `partida/tiempo`, regla 4). Con el día de 600 s, a 1x un colono andando se ve a ~216 m/s; el modo adaptativo frena el reloj mientras el colono seguido anda, para verlo a `n_adaptativo` veces lo real, y vuelve a la velocidad elegida cuando se para.
+    - **Cuándo actúa.** Solo con el modo activado, en estado Siguiendo (con el vuelo ya terminado: regla 8), con el seguido un **colono** (no un animal) y con el juego Corriendo. Al empezar el seguimiento el modo está activado si `modo_adaptativo_por_defecto` es sí (`[PREGUNTA: aplicada la recomendada: activado por defecto, porque es lo que pidió el usuario al seguir a un colono; se desactiva con Mayús+G o con el interruptor del indicador]`). El estado del modo se recuerda entre seguimientos de la misma partida y no se guarda en la simulación.
+    - **Qué hace.** Mientras el colono seguido **anda** (estado de movimiento que lee de la simulación, sin escribirla), la **velocidad efectiva de presentación** pasa a ser la menor entre la elegida y la que da `n_adaptativo` segundos de mundo por segundo real (F8). Con N = 4, el colono se ve a 6 m/s (4 × 1,5 m/s) en vez de 216 m/s a 1x. Cuando el colono se para (trabaja, come, duerme, espera, llega), la velocidad vuelve a la elegida. Los cambios se suavizan durante `transicion_adaptativo_s` reales, para que la luz y la cámara no den un tirón.
+    - **Qué no hace.** No cambia la velocidad **elegida**: los botones y las teclas 1 a 5 siguen marcando la elegida, y el indicador de tiempo muestra además la velocidad en curso («Adaptativo ×4» mientras frena). No usa un número de pasos distinto ni escribe en la simulación: solo cambia cuántos pasos se hacen por segundo real, como las franjas de `partida/tiempo` (regla 6), así que **el resultado no cambia** con el modo activado o no (la misma garantía de su regla 10). Pausar sigue pausando; la pausa automática, su guarda y el atraso no cambian.
+    - **Cómo se activa y se ve.** Mayús+G, o el interruptor «Ritmo adaptativo» del indicador de «Siguiendo» (requisitos de interfaz), lo alternan; la acción es del contexto Cámara y actúa solo siguiendo (como «dejar de seguir», no choca con G: la identidad lleva el modificador). Mientras frena, el indicador de «Siguiendo» muestra «Ritmo adaptativo ×N», y el reloj de la interfaz sigue la hora real de mundo. El tiempo de las otras partes de la interfaz (avisos, pausa automática) no cambia.
+    - **Atraso y velocidad real.** Mientras frena, la velocidad efectiva que usa `partida/tiempo` (Estados, Definiciones; regla 11) es la adaptativa: el indicador de velocidad real compara con ella.
+    - **Límite técnico.** La latencia acotada de `partida/tiempo` (regla 11) también vale en este modo: con N = 4 y `paso_real_max_s` = 1 exige `paso_mundo_s` ≤ N × `paso_real_max_s` = 4 s (con un paso de 60 s, un paso duraría 15 s reales). `[PREGUNTA: aplicada la recomendada: el ADR del bucle de pasos elige `paso_mundo_s` con este límite (≤ 4 s) o permite subdividir el paso para la presentación; hasta entonces, el modo no frena por debajo de lo que permita `paso_real_max_s`]`. Se valida al arrancar: `n_adaptativo` × `paso_real_max_s` ≥ `paso_mundo_s`; si no, el modo se desactiva y se avisa en el registro.
 
 ### Estados y transiciones
 
@@ -200,6 +208,8 @@ Momento de referencia: tras un verano seco, el jugador se aleja y ve una mancha 
 | Siguiendo | Arrastrando | Empieza un arrastre con el botón derecho (termina el seguimiento) |
 | Siguiendo | Libre | Desplazar con el teclado, "dejar de seguir", o lo seguido desaparece |
 | Siguiendo | Siguiendo | "Seguir" con otro colono o animal seleccionado: pasa a seguir al nuevo, con un vuelo hasta él |
+| Siguiendo (modo adaptativo activo) | Siguiendo, frenando | El colono seguido empieza a andar con el juego Corriendo: la velocidad efectiva baja a la adaptativa (regla 21) |
+| Siguiendo, frenando | Siguiendo (modo adaptativo activo) | El colono se para, se alterna el modo, se pausa, se deja de seguir o se sigue a un animal: vuelve la velocidad elegida |
 | Orbitando lo seguido | Libre | Lo seguido desaparece (termina también la órbita) |
 | Orbitando lo seguido | Orbitando lo seguido | Llega una petición de llevar la vista: se ignora mientras dura el arrastre |
 | Libre o Siguiendo | En vuelo | Otro sistema pide llevar la vista a un punto (termina el seguimiento) |
@@ -220,7 +230,8 @@ Hacer zoom y rotar o inclinar con el teclado no cambian el estado. La correcció
 | agua/hidrologia | Cota y profundidad del agua (pivote, altura mínima) | — | Hidrología |
 | interfaz/herramientas-de-trazado | Su lista de acciones con nombre y sus condiciones; peticiones de llevar la vista | Teclas de cada acción; punto bajo el cursor, proyección a pantalla y metros por píxel | Herramientas: las acciones. Cámara y controles: la asignación |
 | interfaz/avisos, interfaz/capas-de-informacion | Peticiones de llevar la vista; sus acciones | Teclas de sus acciones | Ellos: las acciones. Aquí: la asignación |
-| partida/tiempo | Sus acciones (pausa, velocidades) | Teclas de esas acciones | Tiempo |
+| partida/tiempo | Sus acciones (pausa, velocidades); la velocidad elegida y el estado Corriendo | Teclas de esas acciones; la velocidad efectiva de presentación del modo adaptativo (regla 21, F8), que tiempo aplica solo a cuántos pasos se hacen por segundo real | Tiempo |
+| colonos/transporte | Si el colono seguido anda y su velocidad de andar (lectura) | — | Transporte |
 | Sistemas con ficha (colonos, vegetación, caminos, terraformación, obras…) | Qué objeto hay en un punto y su ficha | El objeto seleccionado | Cada sistema: su ficha |
 | partida/guardado | Posición guardada | Valores deseados de la cámara | Guardado: el formato. Aquí: qué se guarda |
 | partida/opciones-y-mods | (Futuro) reasignación, sensibilidad, inversión de ejes, desplazamiento por el borde; acciones de los mods | Avisos de conflicto de los mods | Opciones |
@@ -353,6 +364,20 @@ Las dos distancias son parámetros propios y no dependen de F4, así que cambiar
 
 Rotar e inclinar con el teclado y orbitar arrastrando son velocidades simples (grados por segundo o por píxel): van como parámetros, sin fórmula propia.
 
+### F8. Ritmo adaptativo de presentación
+`ritmo_adaptativo = n_adaptativo` (segundos de mundo por segundo real), y la velocidad efectiva mientras frena es `min(ritmo_elegido, ritmo_adaptativo)`, donde `ritmo_elegido` son los segundos de mundo por segundo real de la velocidad elegida (`86.400 × v / duracion_dia_real_s`, o su valor por franja a 1x: `3.600 / seg_por_hora`, F1 de `partida/tiempo`). El colono andando a `velocidad_andar` (1,5 m/s de mundo, de `colonos/transporte`) se ve a `n_adaptativo × velocidad_andar` m/s reales, porque cada segundo real avanzan `n_adaptativo` s de mundo.
+
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| n_adaptativo | float | 1–20 | s de mundo por s real | data/ | Cuántas veces lo real se ve al colono andando |
+| velocidad_andar | float | > 0 | m/s de mundo | data/ (transporte) | Velocidad de andar del colono |
+| duracion_dia_real_s | float | 60–900 | s reales | data/ (`partida/tiempo`) | Día entero a 1x |
+
+**Rango de salida:** de 1 a 20 s de mundo por s real; como velocidad, `n_adaptativo` × `duracion_dia_real_s` / 86.400 veces 1x (0,0278x con N = 4 y 600 s).
+
+**Ejemplo (N = 4, día de 600 s, 1,5 m/s):** el colono se ve a 6 m/s (a 1x se vería a 216 m/s; a 0,1x, a 21,6 m/s). Un trayecto de 600 m dura 400 s de mundo: 2,8 s reales a 1x, 27,8 s a 0,1x y 100 s con el modo adaptativo. Al parar, la velocidad vuelve a la elegida: el resto del día (trabajo, comida, sueño) pasa al ritmo de la velocidad elegida.
+
 ## Casos límite
 
 - **Si la rueda acerca hacia un punto fuera del mapa, hacia el cielo o en ángulo rasante:** el zoom va hacia el pivote, como con el teclado.
@@ -431,6 +456,9 @@ Generación y herramientas de trazado ya la nombran. Hidrología no: es una depe
 | `radio_seleccion_min_px` | 8 | 4–20 | Se selecciona lo que no se apuntaba | Lo lejano no se puede seleccionar | Regla 12 |
 | `duracion_vuelo_min_s` / `duracion_vuelo_max_s` | 0,3 / 1,0 | 0,1–2 | Esperar a la cámara | Salto que desorienta | Regla 7, F6 |
 | `distancia_vuelo_ref_m` | 2000 | 500–8000 | Vuelos cortos lentos | Todos los vuelos duran lo máximo | F6 |
+| `n_adaptativo` | 4 (decisión del usuario, 2026-11-30) | 1–20; con el límite de latencia de la regla 21 | El seguido se ve demasiado deprisa para leer su día | Andar se ve a ritmo real o más lento: el modo aburre y exige un paso de mundo más fino | Regla 21, F8; `partida/tiempo` regla 11 |
+| `modo_adaptativo_por_defecto` | sí | sí / no | — | — | Regla 21 |
+| `transicion_adaptativo_s` | 0,5 *(provisional, con el prototipo)* | 0–2 | Tarda en frenar o en volver | Tirón de luz y cámara al cambiar | Regla 21 |
 | `desplazamiento_borde` | desactivado | sí / no | — | — | Regla 2 |
 | `margen_borde_px` | 8 | 2–40 | Se desplaza sin querer | Cuesta activarlo | Regla 2 |
 | Perfiles de contextos | Los de la regla 15 | Cada contexto en algún perfil | — | — | Reglas 15 y 16 |
@@ -464,7 +492,7 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 ## Requisitos de interfaz
 
 - **Ayuda de controles:** una lista de las acciones que pueden actuar en el perfil activo, con el nombre de su tecla en la distribución del jugador (regla 20), que se abre con una tecla (F12) y sale de la asignación de `data/`, así nunca queda desactualizada. Una acción tapada por otra (regla 15) no aparece. Cada control de la interfaz muestra su atajo al pasar el cursor (`interfaz/herramientas-de-trazado`, requisitos de interfaz).
-- **Indicador de "Siguiendo"** con su botón para dejar de seguir (también G).
+- **Indicador de "Siguiendo"** con su botón para dejar de seguir (también G) y, si lo seguido es un colono, el interruptor «Ritmo adaptativo» (también Mayús+G), que muestra «Ritmo adaptativo ×N» mientras frena y su estado (activado o no) por texto, no solo por color (regla 21).
 - **Brújula**, que al pulsarla (o con B) pone el norte arriba (rotación 0°) con un giro de `duracion_vuelo_min_s` por el camino más corto. Con rotación libre, ayuda a no perderse. No es un vuelo de la regla 7: solo cambia la rotación, no mueve el pivote, no termina el seguimiento y se interrumpe, como un vuelo, si el jugador mueve la cámara (revisión del 2026-11-22, tercera).
 - **Ficha de lo seleccionado:** un sitio fijo en pantalla donde se abre. Si hay cosas superpuestas, dice cuál es de cuántas ("2 de 4"). Su contenido es de cada sistema.
 - **Avisos de mods** (regla 16): al arrancar, qué acciones de qué mod se han quedado sin tecla.
@@ -489,11 +517,15 @@ La sensibilidad, el desplazamiento por el borde y el campo de visión son candid
 - **Asignación de acciones:** formato en `data/` (acciones, contextos, perfiles, condiciones) y su validación al arrancar; identidad de una asignación con modificadores exactos y gestos (clic, doble clic, arrastre, mantener), que el sistema de entrada de Godot no da por sí solo; teclas por posición física o por letra y el nombre de la tecla en la distribución del jugador; acciones añadidas por mods. Godot 4.7 permite cambiar el `InputMap` en tiempo de ejecución, pero no lo guarda: la persistencia es nuestra (comprobado en la documentación de Godot 4.7).
 - **Foco de la interfaz:** que los controles con foco no se queden con Espacio, Intro, Tab o las flechas, y cómo gana y pierde el foco un campo de texto.
 - **Cámara y terreno:** valores deseados y efectivos, corrección y vuelta suaves con terreno y agua que cambian; lectura de la cota del agua bajo la cámara y el pivote, suavizada.
-- **Interpolación de lo seguido** entre ticks de la simulación, para que seguir no vaya a tirones.
+- **Interpolación de lo seguido** entre ticks de la simulación, para que seguir no vaya a tirones. Con el modo adaptativo (regla 21) un paso de 60 s de mundo son 15 s reales y el colono avanza 90 m por paso: la interpolación o un paso más fino son imprescindibles.
+- **Modo adaptativo:** quién calcula la velocidad efectiva de presentación (F8) y cómo se lee el estado «anda» del colono sin escribir la simulación; la relación con `paso_mundo_s` y la latencia acotada (≤ 4 s con N = 4).
 - **Render a `distancia_max_m`:** LOD del valle entero sin saltos visibles, planos de recorte cercano y lejano según la distancia (sin parpadeo de caminos y agua sobre el terreno), niebla y `distancia_vision_m`, terreno de relleno fuera del mapa (spike R-06).
 - **Tests de la presentación:** la lógica de la cámara, la selección y la asignación se diseña sin depender de Godot para que se pueda probar de forma automática. Dónde viven esos tests lo decide un ADR.
 - **Guardado** de los valores deseados de la cámara en la parte de presentación del guardado.
 
 ## Preguntas abiertas
 
-Ninguna de diseño. Lo provisional va marcado en el texto: el guardado (`partida/guardado`, Vertical slice), los avisos (`interfaz/avisos`), los tamaños mínimos en píxeles de la marca de selección, los caminos y el río (se fijan con el arte), los valores de F7, `distancia_vision_m` y el equipo de referencia (spike R-06), y el menú que abrirá Esc sin nada que soltar (`partida/opciones-y-mods`). Lo técnico está en "Pendiente de arquitectura".
+1. **[PREGUNTA: aplicada la recomendada — modo adaptativo activado por defecto, con Mayús+G e interruptor en el indicador]** (regla 21; cambio admin 2026-11-30).
+2. **[PREGUNTA: aplicada la recomendada — la latencia acotada vale también con el modo adaptativo]** (regla 21): con N = 4 exige `paso_mundo_s` ≤ 4 s o un paso subdividido en la presentación; lo decide el ADR del bucle de pasos.
+
+Lo demás no es de diseño. Lo provisional va marcado en el texto: el guardado (`partida/guardado`, Vertical slice), los avisos (`interfaz/avisos`), los tamaños mínimos en píxeles de la marca de selección, los caminos y el río (se fijan con el arte), los valores de F7, `distancia_vision_m` y el equipo de referencia (spike R-06), y el menú que abrirá Esc sin nada que soltar (`partida/opciones-y-mods`). Lo técnico está en "Pendiente de arquitectura".

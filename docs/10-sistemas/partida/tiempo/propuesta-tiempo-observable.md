@@ -15,7 +15,7 @@ relacionados:
 
 # Propuesta: día observable con rendimiento escalado
 
-> **ADOPTADA (usuario, 2026-11-30): opción C, k = `factor_calendario`, día de 600 s, modo adaptativo.** Aplicada en `partida/tiempo` (regla 4 y `duracion_dia_real_s`), `interfaz/camara-y-controles` (regla 20) e `interfaz/ciclo-de-luz`. El resto de las especificaciones afectadas (lista más abajo) se propaga por sus dueños. Las preguntas abiertas 1 y 4 quedan cerradas por la decisión del usuario (C y 600 s); la 2, la 3 y la 5 siguen con la recomendada. El `estado` de este documento no cambia.
+> **ADOPTADA (usuario, 2026-11-30): opción C, k = `factor_calendario`, día de 600 s, modo adaptativo.** Aplicada en `partida/tiempo` (regla 4 y `duracion_dia_real_s`), `interfaz/camara-y-controles` (regla 21) e `interfaz/ciclo-de-luz`. El resto de las especificaciones afectadas (lista más abajo) se propaga por sus dueños. Las preguntas abiertas 1 y 4 quedan cerradas por la decisión del usuario (C y 600 s); la 2, la 3 y la 5 siguen con la recomendada. El `estado` de este documento no cambia.
 
 ## Decisión del usuario (2026-11-30)
 Tras probar `prototypes/vida-de-un-colono` (escenas `main` y `mapa1km`):
