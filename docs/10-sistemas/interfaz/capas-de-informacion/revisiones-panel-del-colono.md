@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Panel del colono y lista de colonos
 
+## Aprobación (2026-11-30)
+El usuario aprueba la especificación y sus pruebas (decisiones recomendadas aceptadas, pregunta 13 respondida «No»; aprobación tras la revisión lean APPROVED).
+
 ## Estado
 
 Borrador escrito el 2026-11-30 por la sesión «panel-colonos» con las recomendadas aplicadas; el usuario las aceptó todas ese día. Revisado por «rev-panel» (ver Registro): APPROVED.

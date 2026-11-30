@@ -1,7 +1,7 @@
 ---
 titulo: Panel del colono y lista de colonos
 sistema: interfaz/capas-de-informacion
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados:
   - docs/00-vision/descripcion-del-juego.md

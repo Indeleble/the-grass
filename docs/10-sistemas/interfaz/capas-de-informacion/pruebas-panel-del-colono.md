@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Panel del colono y lista de colonos
 sistema: interfaz/capas-de-informacion
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados:
   - docs/10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md
