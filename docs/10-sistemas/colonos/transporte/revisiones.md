@@ -1,0 +1,33 @@
+---
+titulo: Revisiones — Transporte de colonos
+sistema: colonos/transporte
+estado: borrador
+fecha: 2026-11-30
+relacionados:
+  - docs/10-sistemas/colonos/transporte/especificacion.md
+  - docs/10-sistemas/colonos/transporte/pruebas.md
+---
+
+# Revisiones — Transporte de colonos
+
+## Revisión — 2026-11-30 — Verdict: APPROVED WITH CHANGES (pendiente de la pregunta 3)
+Modo: lean · Revisión en línea (sin especialistas, por ahorro de tokens) · Primera revisión · Tamaño: M
+Bloqueos: 0 · Recomendaciones: 6 (5 aplicadas, 1 trasladada a la sesión principal)
+Resumen: La especificación es coherente y las cifras cuadran (F1–F4, ejemplos y `pruebas.md`: 0,804/0,88/1,12/1,2; 200 s y 285,7 s; 540 m/s a 1x; 144 m/s con día de 900 s). Las ocho preguntas pasan a decisión del usuario del 2026-11-30, salvo la 3 (andar visible a 1x), que sigue abierta y va a un prototipo y al análisis de «tiempo observable». Con ella abierta no se recomienda aprobar todavía: puede mover la regla 11, los casos límite de 1x y `partida/tiempo`.
+
+### Decisiones registradas
+- Preguntas 1, 2, 4, 5, 6, 7 y 8: recomendadas aceptadas por el usuario, 2026-11-30.
+- Pregunta 3: abierta. Intención del usuario: poder observar a 1x un día completo de la vida de un colono de forma creíble, pero que lo que hace cuente más para la simulación (un día observado de tala rinde lo de N días de simulación) para que la partida no se estanque; equivalencias en `partida/tiempo/propuesta-tiempo-observable.md` (otra sesión).
+
+### Hallazgos aplicados (sin decisión)
+- [MENOR] `radio_llegada_m` figuraba en Parámetros sin que ninguna regla lo usara y la regla 6 dice «la misma celda». Recomendada aplicada: se quita el parámetro (llegada = misma celda o punto de entrada).
+- [MENOR] La regla 1 no decía qué pasa con la intención al colocar a un colono, aunque CA-30 lo exigía. Añadido: se conserva y se replanifica desde el sitio nuevo.
+- [MENOR] Regla 3: no estaba claro si cada tramo de una secuencia de destinos cuenta como «viaje nuevo» para replanificar. Aclarado que sí (CA-41).
+- [MENOR] Estados obsoletos en la tabla de interacción: ocio, ciclo-de-vida e inicio-y-fin ya están aprobadas.
+- [MENOR] `pruebas.md`: CA-39 apunta ahora al prototipo y al análisis; añadidos CA-40 (paso diagonal, F2), CA-41 (replanificación por tramo) y CA-42 (llegado = quieto).
+
+### Pendiente para la sesión principal
+- [RECOMENDACIÓN] Propagar a aprobadas (`/propagate-design-change`): `logistica/caminos` (pasa a este subsistema el dueño de `velocidad_base_m_s`; caminos publica φ = v / v_base; posición para el rescate y travesías); confirmar el contrato de intenciones en `colonos/necesidades` (reglas 12 y 28), `colonos/trabajo` (20 y 21) y `colonos/ocio` (13 y 14).
+- Si la pregunta 3 se resuelve con un factor de «tiempo observable», puede tocar `partida/tiempo` (aprobada) y la regla 5 de este subsistema.
+
+Cobertura de criterios: reglas 1–14 con al menos un criterio; F1–F4 en automático; lo visible en captura (CA-36 a CA-39).
