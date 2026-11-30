@@ -1,0 +1,7 @@
+# continuidad continuidad --opt S --colonos 500 --plantas 10000000 --out C:\GameDev\The Grass\.claude\worktrees\spike-bucle\prototypes\spike-bucle-entidades\resultados\2026-11-30-continuidad-S-pl10000000.txt
+# 2026-11-30 16:28 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+rupturas_orden_id_plantas: seguido=0 tras_cargar=0 (0 = recorre en orden de id)
+opt=S colonos=500 plantas=10000000 paso_s=60 naive=False dias=4 threads=1
+exportar_ms=410.8 importar_ms=277.4 bytes=328555348
+hash_seguido=8e5e2747c49446ba hash_guardar_cargar=8e5e2747c49446ba igual=True
+CONTINUIDAD;S;10000000;False;0;0;410.8;277.4;328555348;8e5e2747c49446ba;8e5e2747c49446ba;True

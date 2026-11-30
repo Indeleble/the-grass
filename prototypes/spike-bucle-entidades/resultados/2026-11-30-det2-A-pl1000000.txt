@@ -1,0 +1,14 @@
+# partida partida --opt A --colonos 1000 --plantas 1000000 --paso 60 --dias-cal 1 --dias 3 --hash --out C:\GameDev\The Grass\.claude\worktrees\spike-bucle\prototypes\spike-bucle-entidades\resultados\2026-11-30-det2-A-pl1000000.txt
+# 2026-11-30 16:28 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+opt=A colonos=1000 plantas_ini=1000000 plantas_fin=999651 montones=1992 paso_s=60 pasos_dia=1440 threads=1 credito=False naive=False poblar_ms=250
+paso_us: mediana=34.1 p99=52.3 max=730.5 n=4320 gc0=0 gc2=0
+cierre_ms (mediana/max de 3): total=129.66/134.72 plantas=91.35/93.00 montones=0.05/0.05 colonos=0.31/0.40 suelo=9.11/9.25 clima=29.58/32.03
+memoria: gestionada_mb=180 (tras calentar 178) working_set_mb=247
+fotograma 0.1x: pasos_por_fotograma=0.004 p50_ms=0.000 p99_sin_cierre_ms=0.000 max_sin_cierre_ms=0.731 fotograma_cierre_ms=134.76 n>6.7ms=3 n>16.7ms=3 de 1080000 carga_cpu=0.0000
+fotograma 0.25x: pasos_por_fotograma=0.010 p50_ms=0.000 p99_sin_cierre_ms=0.000 max_sin_cierre_ms=0.731 fotograma_cierre_ms=134.76 n>6.7ms=3 n>16.7ms=3 de 432000 carga_cpu=0.0001
+fotograma 1x: pasos_por_fotograma=0.040 p50_ms=0.000 p99_sin_cierre_ms=0.035 max_sin_cierre_ms=0.731 fotograma_cierre_ms=134.76 n>6.7ms=3 n>16.7ms=3 de 108000 carga_cpu=0.0003
+fotograma 5x: pasos_por_fotograma=0.200 p50_ms=0.000 p99_sin_cierre_ms=0.037 max_sin_cierre_ms=0.731 fotograma_cierre_ms=134.76 n>6.7ms=3 n>16.7ms=3 de 21600 carga_cpu=0.0014
+fotograma 50x: pasos_por_fotograma=2.000 p50_ms=0.068 p99_sin_cierre_ms=0.128 max_sin_cierre_ms=0.778 fotograma_cierre_ms=134.80 n>6.7ms=3 n>16.7ms=3 de 2160 carga_cpu=0.0143
+velocidad_max_hilo_principal (media, 6.7 ms/fotograma): con_cierre=1400.7x solo_pasos=4726.6x
+hash=19ca6634770c765c
+RESUMEN;A;1000;1000000;60;1;34.1;52.3;129.66;91.35;9.11;29.58;0.311;247;19ca6634770c765c

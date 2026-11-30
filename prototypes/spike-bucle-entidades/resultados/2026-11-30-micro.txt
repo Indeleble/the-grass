@@ -1,0 +1,5 @@
+# micro micro --plantas 1000000 --reps 3 --out C:\GameDev\The Grass\.claude\worktrees\spike-bucle\prototypes\spike-bucle-entidades\resultados\2026-11-30-micro.txt
+# 2026-11-30 16:27 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+opt=S plantas=1000000 crear_ns=8.4(max 8.5) recorrer_ns=1.2(max 1.3) destruir_ns=28.6(max 28.9) recrear_ns=1.6(max 1.6) recorrer_tras_bajas_ns=1.0(max 1.1) acceso_aleatorio_ns=2.6(max 2.8) bytes_por_planta=33.6(max 33.6)
+opt=A plantas=1000000 crear_ns=52.2(max 180.2) recorrer_ns=2.2(max 2.2) destruir_ns=53.2(max 55.1) recrear_ns=42.1(max 126.2) recorrer_tras_bajas_ns=2.2(max 2.3) acceso_aleatorio_ns=50.1(max 50.3) bytes_por_planta=68.7(max 68.7)
+opt=F plantas=1000000 crear_ns=34.4(max 35.0) recorrer_ns=1.5(max 1.6) destruir_ns=111.1(max 121.3) recrear_ns=19.9(max 19.9) recorrer_tras_bajas_ns=1.3(max 1.4) acceso_aleatorio_ns=45.5(max 50.4) bytes_por_planta=62.9(max 62.9)
