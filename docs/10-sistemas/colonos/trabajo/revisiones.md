@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Trabajo
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuentes: `logistica/transporte` (reglas 2 y 5, aprobada), `colonos/transporte` (regla 2) y `agricultura/cultivos` (propuesta 6). `estado: aprobado` se mantiene. Regla 15: en un puesto de acarreo «en el sitio» = «con viaje en curso». Regla 20 y tablas de dependencias: contrato con `colonos/transporte` y `logistica/transporte` confirmado (puestos de acarreo con nivel, `pedido_gen` T23, categoría Logística). Regla 35: acarreo hereda la jornada de la colonia. Regla 26: dominio `agricultura` (agricultores; `sembrar`, `cosechar`; categoría `agricultura`). Sin cambio de fórmulas.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. F3: `horas_efectivas` = horas en puesto × eficiencia × k (k = `factor_calendario`); la práctica y la jornada visible siguen ×1 (atributos no escala dos veces). Ejemplos y CA-10, CA-54 recalculados (19,48 horas efectivas por jornada de 8 h a eficiencia 0,40). Produccion y obras reciben horas de trabajo naturales equivalentes: sus horas por unidad no cambian. `estado: aprobado` se mantiene.
 

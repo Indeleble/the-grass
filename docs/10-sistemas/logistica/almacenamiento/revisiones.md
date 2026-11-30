@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Almacenamiento
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `logistica/transporte` (regla 1 y revisiones, aprobada). `estado: aprobado` se mantiene. La frontera con transporte deja de ser propuesta: confirmada con los 8 ajustes (listados tras la tabla de frontera); desaparecen los «provisional» sobre tierra y piedra sueltas y sobre «En tránsito → Suelta». Sin cambio de reglas propias.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Sin cambio de reglas ni de capacidades (geometría): nota de escala en Parámetros (carga por viaje × k, sitio apartado y montones de entrega × k, preparación a ritmo k, y lo que ocupan las existencias de arranque × k: comida 8,2 m³ aparentes, campamento ~104 m³ aparentes, pila de ~70 m²).
 

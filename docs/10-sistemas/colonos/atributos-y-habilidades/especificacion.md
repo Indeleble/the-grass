@@ -73,7 +73,7 @@ Referencias: Banished (los colonos ganan oficio con el tiempo) y la comunidad pe
 
 **Habilidad base**
 8. **Categorías** (elección del usuario, 2026-11-26). Cada categoría de trabajo tiene una habilidad base, de 0 a 100. Las categorías viven en `data/` con un ID estable, y cada puesto declara la suya (`colonos/trabajo`). Los **dominios** de `produccion/zonas` agrupan procesos y **no son categorías**: un genérico conserva la categoría y los atributos de su proceso (decisión del usuario, 2026-11-27, modelo de trabajo).
-   - En el MVP: Madera, Piedra, Agricultura, Construcción, Logística, Recolección y **Minería**. Recolección es nueva, para `produccion/recoleccion`. **Minería** (aplicada el 2026-11-29, propuesta de `produccion/mineria`, aprobada) tiene como atributos principales **Fuerza y Resistencia**.
+   - En el MVP: Madera, Piedra, Agricultura, Construcción, Logística, Recolección y **Minería**. Recolección es nueva, para `produccion/recoleccion`. **Logística** (porteadores, atributo de referencia Resistencia) y **Agricultura** (`sembrar` y `cosechar`) ya existen: `logistica/transporte` (regla 2) y `agricultura/cultivos` las confirman sin categoría nueva (cambio admin, 2026-11-30); la habilidad de Logística crece con las horas de viaje en curso del porteador (`colonos/trabajo`, regla 15). **Minería** (aplicada el 2026-11-29, propuesta de `produccion/mineria`, aprobada) tiene como atributos principales **Fuerza y Resistencia**.
    - Metales, Artesanía, Ganadería, Cocina, Medicina e Investigación se añaden con sus sistemas.
    - Exploración queda fuera (D22).
    - Las especializaciones están aplazadas (D9).

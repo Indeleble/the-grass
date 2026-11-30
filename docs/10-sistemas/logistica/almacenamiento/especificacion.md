@@ -166,7 +166,7 @@ Todo cambio llega como comando o evento. Almacenamiento no escribe en las existe
 |---|---|---|---|
 | produccion/recursos-y-materiales (aprobada) | Catálogo (IDs, unidad); operaciones de entrada, salida y traslado sobre sus sitios; existencias por sitio | Sus almacenamientos como sitios; cuáles están no disponibles (con agua); condiciones de guarda; factor de apilado | Recursos: cantidades, reservas, conservación. Almacenamiento: capacidad, límites, prioridad, disponibilidad |
 | produccion/zonas (contrato confirmado) | Delimitación de celdas, zona dueña, local o general, cambios de celdas y borrado | Restricciones de dónde se puede poner (regla 8) | Zonas: delimitación y función. Almacenamiento: reglas del almacenamiento |
-| logistica/transporte (sin especificación; frontera propuesta) | Comandos de apartar y cancelar sitio, llegadas y salidas | Hueco por recurso, exceso, prioridad, regla de flujo, disponibilidad | Almacenamiento: qué quiere y qué sobra. Transporte: quién, cuándo, cuánto y por dónde |
+| logistica/transporte (aprobada; frontera confirmada) | Comandos de apartar y cancelar sitio, llegadas y salidas | Hueco por recurso, exceso, prioridad, regla de flujo, disponibilidad | Almacenamiento: qué quiere y qué sobra. Transporte: quién, cuándo, cuánto y por dónde |
 | mundo/terraformacion (aprobada) | Plantas retiradas y montones de su huella (regla 13); encargos que pisan almacenamientos (regla 14) | Destino de lo que dejan sus plantas y montones; vaciado de celdas pisadas | Terraformación: la obra y sus tramos. Almacenamiento: el destino y el vaciado |
 | logistica/caminos (aprobada) | Obras de camino que pisan almacenamientos (regla 14) | Un almacenamiento no corta el paso (regla 8, decidido) | Caminos |
 | agua/hidrologia (aprobada) | Lámina de agua por celda | Nada: un almacenamiento no cambia el agua | Hidrología |
@@ -177,8 +177,8 @@ Todo cambio llega como comando o evento. Almacenamiento no escribe en las existe
 | interfaz/herramientas-de-trazado (extensión), paneles | Comandos del jugador | Estado, contenido, límites, prioridad | Interfaz |
 | partida/tiempo (aprobada) | Orden de los comandos y fases | — | Tiempo |
 
-### Frontera propuesta con `logistica/transporte` (P)
-El borrador mezcla almacenes y transportistas (`zone-system.md`, `logistics.md`). Se propone esta frontera, que `logistica/transporte` confirmará o ajustará al especificarse:
+### Frontera con `logistica/transporte`
+El borrador mezcla almacenes y transportistas (`zone-system.md`, `logistics.md`). **Confirmada** por `logistica/transporte` (su regla 1, aprobada 2026-11-30) con ocho ajustes, que se recogen tras la tabla:
 
 | Es de almacenamiento | Es de logistica/transporte |
 |---|---|
@@ -186,9 +186,19 @@ El borrador mezcla almacenes y transportistas (`zone-system.md`, `logistics.md`)
 | Límites, prioridad y la regla de flujo (de menos prioridad a más; el exceso, a cualquiera) | Cuándo se mueve cada cosa, en qué orden y con qué colono; umbrales mínimos de activación (`logistics.md`) |
 | El hueco y el exceso de cada almacenamiento; el sitio apartado y sus reglas | Elegir entre destinos de la misma prioridad (por coste o distancia); qué parte de un exceso de capacidad sale primero |
 | Disponibilidad de un almacenamiento por el agua | Si un almacenamiento es alcanzable (`produccion/recursos-y-materiales`, regla 7) |
-| Destino de lo que dejan las plantas retiradas y los montones de una huella (regla 13) | Recogida de montones; entregas a consumidores (obras, calor); una carga que no puede dejar en ningún sitio (recursos, Estados, provisional); deterioro en tránsito (recursos, regla 11) |
+| Destino de lo que dejan las plantas retiradas y los montones de una huella (regla 13) | Recogida de montones; entregas a consumidores (obras, calor); una carga que no puede dejar en ningún sitio (recursos, Estados: «En tránsito → Suelta», confirmado); deterioro en tránsito (recursos, regla 11) |
 
 `colonos/transporte` (desplazamiento de los colonos) no toca este subsistema: el andar de un transportista es suyo, y lo usa `logistica/transporte`.
+
+**Ajustes confirmados por `logistica/transporte` (regla 1):**
+1. No hay umbral mínimo de activación que deje algo sin mover: solo una espera de carga parcial en el flujo. Un montón, por pequeño que sea, acaba recogido.
+2. *Alcanzable*: coste de camino finito (F4 de `colonos/transporte`) y sin agua.
+3. Entre destinos de la misma prioridad: el de menor coste de camino desde el origen; si empatan, el de menor identificador.
+4. Qué sale primero de un exceso de capacidad: orden determinista por identificador de recurso y, dentro de cada recurso, de lote.
+5. Sitio apartado: transporte emite los comandos de apartar (al asignar el viaje, por su cantidad) y de cancelar; la llegada lo consume.
+6. Destino de los traslados y vaciados de obras (reglas 13 y 14): lo fija su dueño; transporte solo los ejecuta y, si el destino no es utilizable, se lo devuelve.
+7. Carga que no se puede dejar en ningún sitio: queda como montón suelto (estado «Suelta» de recursos, ya no provisional).
+8. Tierra y piedra sueltas: el destino lo decide transporte (su demanda de montón: el acopio con sitio más cercano), como acordaron almacenamiento y terraformación.
 
 ### Contrato con `produccion/zonas`
 **Confirmado** por `produccion/zonas` (cambio aprobado por el usuario, 2026-11-27): deja de ser provisional. Zonas cuenta todo lo colocado para decidir local o general: un edificio desde que se coloca, aunque esté en obra, y una subzona de otro tipo desde que se delimita.
@@ -268,7 +278,7 @@ Se define como:
 - **Si el jugador baja un límite o reduce el almacenamiento con cargas de camino:** el sitio apartado se respeta y la carga entra; lo que sobra pasa a exceso (reglas 9 y 10).
 - **Si el límite queda por debajo de lo reservado:** lo reservado no se mueve; el hueco es 0 y solo se ofrece lo libre (F4).
 - **Si el jugador sube un límite o amplía un almacenamiento:** aparece hueco y la regla de flujo lo llena desde lo de menos prioridad (regla 6). Nada se mueve en el mismo paso: los movimientos son comandos de transporte.
-- **Si un recurso no es admisible en ningún almacenamiento** (tierra o piedra en un montón, en el MVP): no tiene destino aquí; lo lleva transporte al acopio con sitio más cercano (regla 3, decidido; el movimiento es contrato provisional con transporte y terraformación).
+- **Si un recurso no es admisible en ningún almacenamiento** (tierra o piedra en un montón, en el MVP): no tiene destino aquí; lo lleva transporte al acopio con sitio más cercano (regla 3, decidido; el movimiento lo confirma `logistica/transporte`, regla 5, demanda 2).
 
 **Prioridad y flujo**
 - **Si dos almacenamientos tienen la misma prioridad:** nada pasa del uno al otro por la regla de flujo; solo el exceso (regla 9).
@@ -330,7 +340,7 @@ Se define como:
 
 | Sistema | Tipo | Qué usa | Estado | ¿Lo lista? |
 |---|---|---|---|---|
-| logistica/transporte | Fuerte | Hueco, exceso, prioridad, regla de flujo, sitio apartado, disponibilidad | Sin especificación | Tendrá que listarlo (frontera propuesta) |
+| logistica/transporte | Fuerte | Hueco, exceso, prioridad, regla de flujo, sitio apartado, disponibilidad | Aprobada | Lo lista (frontera confirmada, regla 1) |
 | produccion/recursos-y-materiales | Débil (requisitos) | Almacenamientos como sitios; factor de apilado; condiciones de guarda; destino de las plantas retiradas | Aprobada | Sí: reglas 9 (celda libre sin celdas de almacenamiento; plantas retiradas, regla 13) y 10 (filtro, factor de apilado) |
 | mundo/terraformacion | Débil | Destino de lo que dejan las plantas y los montones de la huella (regla 13); obras que pisan un almacenamiento (regla 14) | Aprobada | Sí: reglas 3 (punto 1), 5 (almacenamiento pisado; el acopio no se coloca sobre un almacenamiento) y 13 |
 | logistica/caminos | Débil | Obras de camino que pisan un almacenamiento (regla 14); paso (regla 8: no corta) | Aprobada | Sí: regla 8 (la pila no corta el paso) y obras que pisan un almacenamiento (regla 14) |
@@ -413,7 +423,7 @@ Las once preguntas (las siete de la redacción y las cuatro de la primera revisi
 4. **Resuelta (usuario, 2026-11-27): obras que pisan un almacenamiento** (regla 14). Construible, con un tramo de vaciado como el de un acopio pisado; las celdas salen del almacenamiento al terminar. Descartada: no construible.
 5. **Resuelta (usuario, 2026-11-27): prioridad por defecto** (reglas 4 y 6). Local baja y general normal. Descartada: todas normal.
 6. **Resuelta (usuario, 2026-11-27): preparar un almacenamiento** (regla 8). Una obra de `horas_preparar_almacenamiento_por_m2` por m², sin material. Descartada: gratis e inmediato.
-7. **Resuelta (usuario, 2026-11-27): tierra y piedra sueltas en el MVP** (regla 3). La pila exterior no las admite; un montón de tierra o de piedra lo lleva transporte al acopio con sitio más cercano. Descartada: admitir piedra en la pila. **Provisional**: que transporte y terraformación lo recojan como regla propia es una propuesta a esas especificaciones.
+7. **Resuelta (usuario, 2026-11-27): tierra y piedra sueltas en el MVP** (regla 3). La pila exterior no las admite; un montón de tierra o de piedra lo lleva transporte al acopio con sitio más cercano. Descartada: admitir piedra en la pila. Confirmado por `logistica/transporte` (2026-11-30, regla 5, demanda 2): ya no es provisional.
 
 Decisiones tomadas tras la primera `/design-review` (2026-11-27), con la opción recomendada en las cuatro:
 
@@ -427,6 +437,6 @@ Decisiones tomadas tras la primera `/design-review` (2026-11-27), con la opción
 - `mundo/terraformacion` (aprobada): la obra que pisa un almacenamiento lo vacía con un tramo de vaciado (regla 14); el destino de lo que dejan sus plantas y los montones de la huella (regla 13); el montón suelto de tierra o piedra va a un acopio.
 - `logistica/caminos` (aprobada): la obra de camino que pisa un almacenamiento (regla 14). El paso no cambia. Tampoco cambia por la decisión 8: una pila sobre un camino ya la da por posible.
 - `produccion/recursos-y-materiales` (aprobada), propuestas de la primera revisión, **para la principal**: regla 8 («En el MVP solo lo hace el acopio que pisa una obra») debe incluir el almacenamiento pisado (regla 14 de aquí); regla 9 («No hay montón en una celda con acopio») debe incluir las celdas de almacenamiento; el párrafo de plantas retiradas aún dice «Propuesta a terraformación», ya aplicada.
-- `logistica/transporte` (sin especificación): la frontera propuesta de este documento y el traslado de tierra y piedra sueltas al acopio.
+- `logistica/transporte` (aprobada 2026-11-30): confirmó la frontera y el traslado de tierra y piedra sueltas al acopio; aplicado en admin (2026-11-30).
 
 Decisiones del usuario que esta especificación aplica y no reabre (2026-11-26): almacenamiento guarda en el MVP madera, leña y residuo vegetal, para que la leña llegue al calor mínimo; prioridad o filtro por recurso para que el residuo no desplace a la leña; el factor de apilado de la leña y la madera es de este subsistema; el destino de un deterioro en tránsito es de `logistica/transporte`; el acopio solo guarda materiales de obra; lo que terraformación manda en tránsito a un almacenamiento llega a un almacenamiento de este subsistema; un montón suelto no se reserva.

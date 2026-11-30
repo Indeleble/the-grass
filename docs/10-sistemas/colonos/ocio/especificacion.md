@@ -227,8 +227,8 @@ Este sistema es dueño de la actividad de ocio, su destino y su estado. Nadie m�
 ### Requisitos para otros sistemas
 Provisionales: cada sistema los confirma al especificarse o, si está aprobado, por `/propagate-design-change` en la sesión principal.
 
-**A `colonos/transporte` (sin especificación; contrato provisional)**
-1. Acepta intenciones de ir con el motivo `paseo` y un factor de velocidad (`factor_velocidad_paseo`). Cuando un colono tiene a la vez intenciones de varios motivos, gana la de mayor prioridad: necesidades > trabajo > ocio (regla 5); la intención de ocio se descarta sin efecto si llega otra en el mismo paso. Publica la posición del colono y su llegada. Busca rutas de como mucho `radio_max_m` de alcance aproximado alrededor del ancla (para acotar el coste; → ADR de rutas). Qué pasa con una ruta real mucho más larga que la estimada (un meandro, un vado) es la `[PREGUNTA 15]`; cómo se absorbe el pico de rutas al entrar muchos en ocio a la vez, la `[PREGUNTA 14]`.
+**A `colonos/transporte` (aprobada 2026-11-30; contrato confirmado, su regla 2)**
+1. Acepta intenciones de ir con el motivo `ocio` (el paseo; en este documento «motivo `paseo`» es ese mismo motivo) y un factor de velocidad (`factor_velocidad_paseo`). Cuando un colono tiene a la vez intenciones de varios motivos, gana la de mayor prioridad: necesidades > trabajo > ocio (regla 5); la intención de ocio se descarta sin efecto si llega otra en el mismo paso. Publica la posición del colono y su llegada. Busca rutas de como mucho `radio_max_m` de alcance aproximado alrededor del ancla (para acotar el coste; → ADR de rutas). Qué pasa con una ruta real mucho más larga que la estimada (un meandro, un vado) es la `[PREGUNTA 15]`; cómo se absorbe el pico de rutas al entrar muchos en ocio a la vez, la `[PREGUNTA 14]`.
 2. Si durante un tramo el destino deja de ser alcanzable, lo publica para que el ocio pase a la vuelta (regla 14).
 
 **A `colonos/necesidades` (aprobada; cambio por `/propagate-design-change`)**
@@ -418,7 +418,7 @@ Decidido por el usuario (2026-11-28, O8): **en ocio siempre se sale**. No hay pr
 |---|---|---|---|
 | colonos/necesidades | Fuerte | Horario y jornada del colono, actividad del colono, servicio en curso, estado del descanso, hogar | Aprobada. Necesita el cambio del requisito 3 (destino en `libre` y en ocio laboral) y el 13 (jornada por edificio, que cambia otra sesión en modo admin) |
 | colonos/trabajo | Fuerte | Puesto, ocio laboral y su causa, ir al puesto, zona urbana del puesto, jornada del puesto | Borrador (aplicadas las decisiones del 2026-11-28: reglas 14 y 35) |
-| colonos/transporte | Fuerte | Intención de ir con motivo y prioridad; posición; llegada; destino inalcanzable | Sin especificación. Contrato provisional (requisitos 1 y 2) |
+| colonos/transporte | Fuerte | Intención de ir con motivo y prioridad; posición; llegada; destino inalcanzable | Aprobada (2026-11-30). Contrato confirmado (requisitos 1 y 2; reglas 2, 6 y 7 de transporte: prioridad, llegada y destino inalcanzable) |
 | logistica/caminos | Fuerte | Zona conectada de un sitio; transitabilidad; `velocidad_base_m_s` | Aprobada; solo lectura (requisito 8) |
 | partida/tiempo | Fuerte | Paso, hora, día, fases | Aprobada |
 | agua/hidrologia | Débil | Agua visible por sitio | Aprobada; solo lectura |

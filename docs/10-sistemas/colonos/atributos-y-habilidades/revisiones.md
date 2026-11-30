@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Atributos y habilidades
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuentes: `logistica/transporte` (regla 2) y `agricultura/cultivos` (propuesta 6). `estado: aprobado` se mantiene. Logística (referencia Resistencia) y Agricultura ya estaban en la lista de categorías del MVP y en `categorias_habilidad`: se anota que ambas sistemas las confirman, sin categoría nueva.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. Sin cambio de reglas ni de cifras: confirmado que la práctica ya escala por `factor_calendario` (F6) y que no se escala dos veces (las horas efectivas × k de trabajo no entran aquí; nota en F6). `estado: aprobado` se mantiene.
 

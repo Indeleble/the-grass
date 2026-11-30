@@ -155,7 +155,7 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     | `madera` | m³ | construcción | — | Plantas taladas o retiradas; muros y pasarelas recuperados | Pasarelas y muros de madera (caminos, terraformación) |
     | `lena` | m³ | combustible | — | Plantas taladas o retiradas; trocear madera | Calor mínimo de `colonos/necesidades` en el MVP (decisión del usuario, 2026-11-26); más adelante, cocina y procesos |
     | `residuos_vegetales` | m³ | — | — | Plantas taladas o retiradas (también las xerófilas, que no dan madera) | En un montón se pudre y vuelve al suelo (regla 9); en un almacenamiento no tiene sumidero en el MVP y se acumula. Más adelante, compost (procesos) |
-    | `comida` | kg (masa 1) | alimento | — | Cultivos y recolección (sin especificar); existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida de `colonos/necesidades` |
+    | `comida` | kg (masa 1) | alimento | — | `agricultura/cultivos` (el grano de mijo y lenteja es `comida`, directo, sin molienda ni deterioro; la semilla también es `comida`) y `produccion/recoleccion`; existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida de `colonos/necesidades` |
     | `ceniza` | m³ | enmienda | — | Quemar leña (calor mínimo de `colonos/necesidades`) | Enmienda del suelo (`mundo/suelo`); sin sumidero en el MVP |
 
     - `comida` y `ceniza` los define `colonos/necesidades` como recursos mínimos del MVP (cambio aprobado por el usuario, 2026-11-27, con su pregunta 5). La comida es genérica: cualquier recurso con la etiqueta `alimento` cubre el hambre; `colonos/nutricion` añadirá alimentos concretos sin tocar `comida`.
@@ -193,7 +193,7 @@ Estados de una cantidad de recurso:
 | | | Suelta | El almacenamiento se destruye con contenido: la reserva se cancela (fuera del MVP; Casos límite) |
 | En tránsito | No (cuenta en T) | En obra o consumida | Se entrega a su consumidor |
 | | | Libre, reservada o comprometida | Llega a un almacenamiento, con lo que llevaba, salvo la reserva o el compromiso que se hayan cancelado durante el viaje, que vuelven a lo que eran antes (regla 8) |
-| | | Suelta | Quien la lleva no puede dejarla en ningún sitio (provisional; lo confirma `logistica/transporte`) |
+| | | Suelta | Quien la lleva no puede dejarla en ningún sitio (confirmado por `logistica/transporte`, regla 9: queda como montón suelto en la celda libre más cercana, 2026-11-30) |
 | | | Otro recurso, en la misma carga | Caduca (regla 11; fuera del MVP): sin reserva |
 | Suelta (montón) | No (cuenta en S) | En tránsito | Transporte la recoge, o una obra la traslada fuera de su huella |
 | | | Otro recurso, en el mismo montón | Caduca (regla 11; fuera del MVP) |
@@ -354,7 +354,7 @@ Se define como, para cada recurso r y cada variante v:
   | `lena` | Plantas taladas o retiradas, con rebrote; trocear madera | Calor mínimo | Depende del rebrote y del frío |
   | `residuos_vegetales` | Plantas taladas o retiradas | En un montón, su pudrición (vegetación); en un almacenamiento, ninguno | En un almacenamiento crece siempre |
   | `ceniza` (la define necesidades) | Calor mínimo | Ninguno | Crece siempre |
-  | `comida` (la define necesidades) | Cultivos y recolección (sin especificar); existencias iniciales | Necesidad de comida | Lo pide el hambre; sin productor especificado, se acaba (necesidades, pregunta 13) |
+  | `comida` (la define necesidades) | `agricultura/cultivos` (grano; la semilla es `comida`) y `produccion/recoleccion`; existencias iniciales | Necesidad de comida | Lo pide el hambre; sin fuente que produzca, se acaba (necesidades, pregunta 13) |
 - **Si se trocea toda la madera:** no se puede deshacer (regla 10). Para construir otra vez hace falta talar, y esa tensión con el bosque es la que se busca (D35).
 - **Retirar en vez de talar:** retirar plantas con una obra da lo mismo que talarlas (regla 10). Para que encargar una obra mínima sobre un soto, o trazarla y cancelarla, no sea una tala barata, el trabajo por planta es **un solo parámetro**, `horas_retirar_planta`, que comparten la retirada de `mundo/terraformacion` y la tala de `produccion/recoleccion` (decisión del usuario, 2026-11-26, tras la segunda revisión; ya en terraformación, regla 13 y Parámetros; recolección lo usará cuando tenga especificación).
 - **Estrategias degeneradas:** mover recursos entre almacenamientos no crea nada y cuesta trabajo y transporte. Mezclar no sube el total de un atributo continuo (F1 conserva Σ q·a). Trocear madera es irreversible. Recuperar una construcción no da más de lo que costó. Que una conversión no cree masa lo decide `produccion/procesos-y-subproductos`.
