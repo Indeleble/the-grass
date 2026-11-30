@@ -1,16 +1,16 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-30 (pasada de estados tras aprobar procesos, obras hidráulicas, riego y capas de información, e integrar `adm-agua-capas`). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-30 (pasada de estados tras aprobar procesos, obras hidráulicas, riego y capas de información, integrar `adm-agua-capas` y las cuatro sesiones de especificaciones pequeñas: panel del colono, pantallas, extensión de trazado y opciones y mods). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 68 |
+| borrador | 80 |
 | en-revision | 0 |
 | aprobado | 52 |
-| Preguntas abiertas | 26 (18 sin el registro TR) |
+| Preguntas abiertas | 26 en documentos anteriores (18 sin el registro TR) + 51 en los cuatro borradores nuevos (50 con la recomendada aplicada, por confirmar) |
 
-Cuenta los 120 documentos con cabecera YAML (los README no la llevan). Aprobados: 32 especificaciones, 17 `pruebas.md` (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte, inicio y fin, procesos, obras hidráulicas, riego y capas de información), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 132 documentos con cabecera YAML (los README no la llevan). Aprobados: 32 especificaciones, 17 `pruebas.md` (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte, inicio y fin, procesos, obras hidráulicas, riego y capas de información), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
 **Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-11-30: generación 4, hidrología 4, atributos 4 (la 3, orden de la fase 3, resuelta el 2026-11-29), necesidades 0, tiempo 2, caminos 1, herramientas 0, mapa de sistemas 2, `colonos/transporte` 1 (en su README; su especificación, aprobada, queda en 0) y registro TR 8; total 26. Cultivos, `logistica/transporte` e inicio y fin quedan en 0 al aprobarse. El ADR-0001 (aprobado) y `agua-nucleo.md` llevan 3 líneas con la marca cada uno y no se suman. Las fichas de `30-investigacion/` no se recuentan (listas propias de preguntas nuevas). Recuento bruto con Grep de `[PREGUNTA`: 405 líneas en 66 archivos, la mayoría históricas o repetidas (la propuesta del modelo de trabajo suma 82; caminos/revisiones, 30; el registro TR, 55).
 
@@ -69,10 +69,13 @@ Cuenta los 120 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | ruinas | pendiente | pendiente | — | — | 0 |
 | [partida](10-sistemas/partida/README.md) | tiempo | [aprobado](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 2 (aplazadas) |
 | | inicio-y-fin | [aprobado](10-sistemas/partida/inicio-y-fin/especificacion.md) | [aprobado](10-sistemas/partida/inicio-y-fin/pruebas.md) | — | — | 0 |
+| | inicio-y-fin: pantallas | [borrador](10-sistemas/partida/inicio-y-fin/pantallas.md) | [borrador](10-sistemas/partida/inicio-y-fin/pruebas-pantallas.md) | — | — | 11 (aplicadas) |
 | | guardado | pendiente | pendiente | — | — | 0 |
-| | opciones-y-mods | pendiente | pendiente | — | — | 0 |
-| [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | [aprobado](10-sistemas/interfaz/capas-de-informacion/especificacion.md) | [aprobado](10-sistemas/interfaz/capas-de-informacion/pruebas.md) | — | — | 0 (panel y lista de colonos: documento aparte, pendiente) |
+| | opciones-y-mods | [borrador](10-sistemas/partida/opciones-y-mods/especificacion.md) | [borrador](10-sistemas/partida/opciones-y-mods/pruebas.md) | — | — | 11 (aplicadas) |
+| [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | [aprobado](10-sistemas/interfaz/capas-de-informacion/especificacion.md) | [aprobado](10-sistemas/interfaz/capas-de-informacion/pruebas.md) | — | — | 0 |
+| | capas: panel del colono y lista | [borrador](10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md) | [borrador](10-sistemas/interfaz/capas-de-informacion/pruebas-panel-del-colono.md) | — | — | 13 (12 aplicadas) |
 | | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 0 |
+| | trazado: extensión | [borrador](10-sistemas/interfaz/herramientas-de-trazado/extension.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas-extension.md) | — | — | 16 (aplicadas) |
 | | avisos | [aprobado](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
@@ -130,6 +133,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 17. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`. Sus README los listan como borrador.
 18. **Texto manual desfasado en `interfaz/README.md`**: el pendiente de la capa «cultivos» y la carpeta de capas «sin documentos» son anteriores a la aprobación de capas (2026-11-30). Las pantallas de creación y de final siguen sin carpeta. Solo se informa.
 19. **Mapa de sistemas**: faltan o están desfasadas las filas de procesos, obras hidráulicas, riego y capas, y minería aparece dos veces. Se corrige a mano en esta misma pasada (fuera de la skill).
+20. **Cuatro borradores nuevos sin usuario** (panel del colono, pantallas, extensión de trazado, opciones y mods): 50 decisiones con la recomendada aplicada por confirmar y unas 27 propuestas a especificaciones aprobadas (pantallas 7, opciones 5, panel 9, extensión 6; la de la extensión solo al aprobarse); falta `/design-review` en otra sesión para cada uno.
 
-Cabeceras: los 120 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
+Cabeceras: los 132 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
 <!-- indice:fin -->
