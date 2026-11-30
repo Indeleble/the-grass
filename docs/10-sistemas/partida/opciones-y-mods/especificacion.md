@@ -1,0 +1,214 @@
+---
+titulo: Opciones y mods
+sistema: partida/opciones-y-mods
+estado: borrador
+fecha: 2026-11-30
+relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md]
+---
+
+# Opciones y mods
+
+## Resumen
+Lo que el jugador ajusta fuera de la simulación: un **menú de opciones** (juego, controles, accesibilidad, gráficos, sonido) y un **gestor de mods** que lista, activa, ordena y comprueba los mods de datos, de recursos y de código. Las opciones son del jugador, no de la partida: no cambian el resultado de la simulación y no entran en el hash de estado. Los mods sí son de la partida: un guardado registra qué mods y qué versiones se usaron, y al cargar se comparan con los instalados. En el MVP entra solo lo que las especificaciones aprobadas ya piden a este subsistema (pausa automática, luz fija, alto contraste, patrón de las capas, reducir movimiento, volumen de los avisos y el menú que los aloja); el resto queda en «Partes aplazadas».
+
+> **Referencia rápida** — Capa: `Presentación` · Prioridad: `Vertical slice (parte MVP: opciones que piden las aprobadas)` · Depende de: `partida/tiempo, interfaz/capas-de-informacion, interfaz/avisos, interfaz/ciclo-de-luz, interfaz/camara-y-controles, mundo/clima; débil: partida/guardado, partida/inicio-y-fin, produccion/recursos-y-materiales` · Pilares: `Condiciones, no órdenes; el estado del mundo se ve en el mundo (principio transversal)`
+
+## Origen en la descripción
+- Implícito (hallazgo M-6 de la revisión del árbol; aceptado por el usuario en `/map-systems`, 2026-11-21). Lo piden §4 «Transversal técnico» (mods de datos, de recursos y de código) y CLAUDE.md «Datos y mods»: los mods de código solo referencian `TheGrass.ModApi`; un mod envía comandos y no modifica el estado; un guardado registra los mods y sus versiones.
+- §5 «Tiempo»: pausa y velocidades. La opción de pausa automática y la de luz fija las piden `partida/tiempo` y `interfaz/ciclo-de-luz`.
+- Accesibilidad: `interfaz/capas-de-informacion` (regla 11), `interfaz/avisos`, `mundo/clima` e `interfaz/ciclo-de-luz` piden alto contraste, patrón, «reducir movimiento» y volumen.
+
+## Visión general
+Este subsistema es una **pantalla y un archivo de ajustes**; no simula nada. Cada opción es un interruptor, un selector o un deslizador que otro sistema **lee** para decidir cómo se muestra o cómo se presenta algo. Quien posee la regla es el sistema que la usa (tiempo posee la pausa automática, ciclo de luz posee el tránsito de la luz fija); este subsistema posee **dónde se cambia, qué dice la casilla, cuál es el valor por defecto y dónde se guarda**.
+
+El gestor de mods es la otra mitad: dice qué mods hay, cuáles están activos, en qué orden se cargan y si son compatibles con esta versión del juego y entre sí. Es lo que el jugador ve; el formato de los mods, su carga y el aislamiento de los de código van a arquitectura (R-07).
+
+## Fantasía del jugador
+Abre el menú y lo deja a su gusto sin que el valle se entere: más contraste, menos movimiento, la luz quieta, avisos más bajos. Si instala un mod, lo ve en una lista clara, sabe qué toca (datos, recursos o código), en qué orden se carga y qué pasa al cargar una partida hecha con otros mods. Nada se hace a escondidas.
+
+## Diseño detallado
+### Reglas
+1. **Dónde se abre.** El menú de opciones se abre desde el menú principal y, en partida, desde el menú de pausa (Esc sin nada que soltar; `interfaz/camara-y-controles`, que lo deja provisional). Es el mismo menú en los dos sitios; en el menú principal no hay partida en marcha. `[PREGUNTA: aplicada la recomendada — un solo menú, dos entradas; el menú de pausa en sí es de camara-y-controles]`
+2. **El menú en partida pausa el tiempo.** Abrir el menú en partida pide a `partida/tiempo` pasar a En pausa (Pausar); cerrarlo **no** reanuda: el jugador reanuda como siempre. Así todo cambio hecho desde el menú es un cambio en pausa (ciclo de luz, caso 18), y no se aplican pausas automáticas ni guardas durante él. `[PREGUNTA: aplicada la recomendada — el menú pausa; cerrar no reanuda]`
+3. **Las opciones son del jugador, no de la partida.** Se guardan en un archivo de ajustes del jugador (por instalación) y valen para todas las partidas. No se guardan con la partida, no entran en el hash de estado y no cambian el resultado de la simulación con la misma semilla. Excepción: los **mods activos** (regla 14), que sí se registran en el guardado.
+4. **Aplicación inmediata.** Cada opción se aplica al cambiarla, en el menú principal y en partida, salvo que su dueño diga otra cosa (la luz fija se aplica al reanudar; regla 9). El menú se puede usar con ratón, teclado y mando, y todo texto es traducible.
+5. **Valores por defecto en `data/`.** El valor inicial de cada opción vive en `data/` (parámetros). Un botón «Restablecer» por sección devuelve sus opciones al valor por defecto, con confirmación.
+6. **Las opciones se leen por nombre.** Cada opción tiene un identificador estable de texto; un mod puede registrar opciones propias (regla 17), con el mismo formato. Un valor guardado que ya no existe (opción retirada) se ignora sin error; una opción nueva toma su valor por defecto.
+7. **Pausa automática** (la regla es de `partida/tiempo`, regla 9). Interruptor «Pausar al aparecer un aviso crítico», activo por defecto. Desactivado, los avisos críticos se anuncian igual y con la misma prominencia, y no pausan (`interfaz/avisos`, sección E). Se puede cambiar en cualquier momento.
+8. **Velocidad.** No hay opción de velocidad inicial ni de velocidades personalizadas: las velocidades (0,1x, 0,25x, 1x, 5x, 50x) y la de arranque (1x) son de `partida/tiempo`. Las teclas de velocidad se reasignan como cualquier acción (regla 15). El modo «Ritmo adaptativo» (`interfaz/camara-y-controles`, regla 21) conserva su interruptor propio, que también se ofrece en el menú, en «Juego». `[PREGUNTA: aplicada la recomendada — sin opción de velocidad; el ritmo adaptativo se refleja en el menú]`
+9. **Luz fija** (la regla es de `interfaz/ciclo-de-luz`, reglas 8 y 9). Casilla «Luz fija», desactivada por defecto. Decisiones de este subsistema, pedidas por ciclo de luz:
+   - La casilla muestra el estado actual y, si ciclo de luz publica que está en enfriamiento, «un momento» con el tiempo que le queda (`enfriamiento_luz_fija_s`, dueño ciclo de luz). Mientras tanto no acepta cambios.
+   - Con un cambio hecho en pausa dice «se aplica al reanudar»; si coincide con el enfriamiento, muestra las dos frases a la vez («un momento» y «se aplica al reanudar»). En el menú principal, sin partida en marcha, dice «se aplica al cargar».
+   - El jugador no elige la hora de la luz fija (ciclo de luz, regla 12).
+   - **Mensaje al cargar** (ciclo de luz, regla 9): si ciclo de luz publica al cargar que la luz empieza fija o sin transitorio, este subsistema muestra una frase llana («La luz empieza en su sitio; el sol no hace tránsito») con un detalle técnico plegado; sin avisos ni órdenes. El texto exacto lo fija el ux-designer. `[PREGUNTA: aplicada la recomendada — frase llana más detalle plegado; la condición de mostrarlo es la que publique ciclo de luz]`
+10. **Alto contraste** (propuesta 3 de `interfaz/capas-de-informacion`). Selector «Paleta» con dos valores: «Por defecto» y «Alto contraste».
+    - Alto contraste cambia **la paleta de la interfaz y de las vistas de las capas de información**: texto, fondos de leyenda y cuadro del cursor, marcas de avisos e iconos y las clases de cada vista de relleno y de contorno. **No cambia** los colores del mundo (terreno, agua, vegetación, colonos, luz): el estado del mundo se ve en el mundo (principio transversal).
+    - Requisitos mínimos (los fija con captura el ux-designer; aquí, los umbrales): contraste de texto de al menos `contraste_texto_alto_min` (7:1, WCAG 2.1 AAA) y de los símbolos y bordes de al menos `contraste_simbolo_alto_min` (3:1); dos clases contiguas de una vista se distinguen en protanopia, deuteranopia y tritanopia con una diferencia de color mayor que la de la paleta por defecto (`delta_color_min_cvd` del valor por defecto, ×`factor_delta_cvd_alto`); cada clase sigue llevando su patrón y su texto (nunca solo color).
+    - Se aplica al instante, también con el juego corriendo, y no cambia ninguna lectura: toda la información que hay en la paleta por defecto está en la de alto contraste.
+    - Un mod que añade vistas, avisos o iconos tiene que aportar la variante de alto contraste o queda marcado «sin alto contraste» en el gestor (regla 22) y usa la paleta por defecto.
+11. **Patrón de las capas.** Interruptor «Mostrar patrones en las vistas de capas», activo por defecto (decisión del usuario, 2026-11-30, en capas de información). Desactivado, las clases se siguen distinguiendo por luminosidad y el cuadro del cursor da el texto; con la paleta de alto contraste el patrón sigue la opción. La casilla describe lo que hace, sin recomendaciones.
+12. **Reducir movimiento.** Interruptor, desactivado por defecto, que atenúa el movimiento **de presentación** que no es información. Cada señal tiene su versión fija con la opción activa (la fija el art-director con captura, y las señales se siguen leyendo; `mundo/clima`):
+    - lluvia, reverberación, polvo y movimiento de la vegetación con el viento (clima);
+    - transiciones animadas de la interfaz (paneles, leyenda, indicadores);
+    - flechas de flujo de las capas (ya estáticas en el MVP) y cualquier animación futura;
+    - saltos de cámara a un aviso o a un colono (se hacen directos, sin deslizamiento). `[PREGUNTA: aplicada la recomendada — la cámara salta sin deslizar con la opción activa; confirmar con camara-y-controles]`
+    No afecta a la simulación: los colonos, el agua y los árboles se mueven igual. El filtro contra el parpadeo y el límite de 3 destellos por segundo (WCAG) rigen siempre, con o sin la opción.
+13. **Sonido.** Deslizadores de volumen: **general**, **avisos**, **ambiente** y **música** (cuando exista), y un interruptor «Silenciar». Ningún sonido es la única señal de un aviso (`interfaz/avisos`), así que silenciar no oculta información. Cada volumen es el valor que fija el jugador, sin mínimo forzado. `[PREGUNTA: aplicada la recomendada — cuatro volúmenes y silenciar; sin mínimo forzado]` En el MVP solo existen **general** y **avisos**.
+14. **Gestor de mods: la lista.** Muestra para cada mod instalado: nombre, autor, versión, **tipo** (datos, recursos o código; puede ser varios), versión de `TheGrass.ModApi` que exige, estado (Activo, Desactivado, Con error, Incompatible), y su descripción. Los mods se descubren en la carpeta de mods del jugador (la ruta es de arquitectura). El jugador puede abrir el detalle de un mod: qué IDs de contenido añade o cambia, qué acciones o teclas registra, qué opciones registra y qué mods necesita.
+15. **Activar, desactivar y ordenar.** El jugador activa o desactiva cada mod con un interruptor y los **ordena** arrastrando (o con subir/bajar, para teclado y mando). El orden es el de carga: un mod posterior puede sobreescribir los datos de uno anterior (F2). La lista activa y su orden se guardan en el archivo de ajustes del jugador **y** se registran en cada guardado (regla 19).
+16. **Cuándo se cambian los mods.** Solo desde el menú principal, sin partida en marcha: los cambios valen para la partida que se cree o se cargue después. En partida el gestor se ve en modo de lectura (qué mods tiene esa partida) y no deja cambiarlos. `[PREGUNTA: aplicada la recomendada — mods solo editables en el menú principal; en partida, solo lectura]`
+17. **Qué puede aportar un mod que el jugador ve.** Contenido en `data/` (edificios, cultivos, recursos, materiales; con IDs estables de texto: `produccion/recursos-y-materiales`), acciones y teclas (con la validación de conflictos de `interfaz/camara-y-controles`, regla 16), opciones propias (regla 6) y variantes de paleta (regla 10). Un mod no modifica el estado: **envía comandos** como el jugador (CLAUDE.md). El gestor no ofrece nada que permita a un mod tocar el estado.
+18. **Validación al activar.** Al activar un mod, o al arrancar con mods activos, se valida: (1) su manifiesto y su versión de ModApi (F1); (2) sus dependencias (otros mods necesarios y su orden); (3) sus datos contra el esquema de `data/` (CLAUDE.md: los datos se validan al arrancar); (4) los conflictos con otros mods activos (misma ID de contenido definida dos veces, misma tecla en el mismo contexto). Un mod que no pasa queda **Con error** o **Incompatible** y no se activa; el detalle dice qué falla y dónde, en llano. Los datos base inválidos bloquean crear partida (`partida/inicio-y-fin`, regla 4.1).
+19. **Qué registra un guardado.** El guardado registra, por cada mod activo, su ID estable, su versión y su orden de carga (CLAUDE.md), y una huella de su contenido si arquitectura la define. El formato es de `partida/guardado` (sin especificación): aquí solo se fija **qué ve el jugador** al cargar (regla 20).
+20. **Cargar una partida con mods distintos** (el jugador ve estos casos antes de entrar; son condiciones, no órdenes):
+    | Caso | Qué dice el diálogo | Qué puede elegir el jugador |
+    |---|---|---|
+    | Mismos mods, mismas versiones | Nada | Entrar |
+    | Falta un mod que usó la partida | «Falta el mod X versión Y» | Cancelar. No se puede entrar |
+    | Mod instalado con versión distinta, mismo mayor | «X: la partida usó la versión A; está instalada la B» | Entrar con la instalada (queda anotada en el guardado al volver a guardar) o cancelar |
+    | Mod instalado con otro mayor | «X: versión incompatible» | Cancelar |
+    | Hay mods activos que la partida no usó | «Estos mods activos no estaban en la partida: …» | Entrar **sin ellos** (se desactivan para esa partida y no cambian el ajuste del jugador) o cancelar |
+    | Orden de carga distinto | «El orden de carga es otro» | Entrar con el orden de la partida |
+    | Mod con error o incompatible con esta versión del juego | El detalle de la regla 18 | Cancelar |
+    En todos los casos se usa el orden y el conjunto de mods **del guardado**, salvo la versión instalada del mismo mayor. `[PREGUNTA: aplicada la recomendada — falta o mayor distinto bloquea; versión menor distinta avisa y deja; extras se ignoran para esa partida]`
+21. **Estado de los mods en partida.** Mientras corre la partida, el gestor muestra los mods activos y su versión; no hay enciende/apaga. Si un mod de código falla en ejecución (excepción, tiempo excedido), el fallo se presenta como un aviso informativo del sistema con el nombre del mod (nunca como crítico ni como pausa automática), y sus comandos pendientes se descartan sin cambiar el estado. El aislamiento y la política de reintento son de arquitectura. `[PREGUNTA: aplicada la recomendada — fallo de un mod = aviso informativo, comandos descartados]`
+22. **Marcas de compatibilidad en la lista.** Cada mod muestra, si aplica: «sin alto contraste» (regla 10), «añade teclas» (regla 17), «cambia contenido existente» (sobreescribe IDs de otro mod o del juego), «ejecuta código» y «requiere: …». Son hechos del manifiesto, no valoraciones.
+23. **Confianza en mods de código.** Los mods de código ejecutan ensamblados C#. Al activar uno por primera vez, el gestor muestra una confirmación que dice qué es («este mod ejecuta código en tu equipo») y qué referencia (solo `TheGrass.ModApi`). Sin confirmar, no se activa. Sin lista de «seguros»: el juego no certifica mods. `[PREGUNTA: aplicada la recomendada — confirmación una vez por mod y versión mayor]`
+24. **Controles** (en el MVP, solo lectura). Una sección muestra la asignación por defecto, agrupada por contexto, con la tecla de cada acción (de `data/`). **Reasignar** (cambiar una tecla o un botón) es de la fase posterior; mientras no exista, no hay pantalla de reasignación (`camara-y-controles`, regla 17; CA-32b). Su diseño, ya decidido, para cuando llegue: una acción, una asignación por contexto; un conflicto se muestra y no se aplica; las acciones se resuelven por su nombre en cada entrada, así que un cambio actúa desde la entrada siguiente; cambiar a mitad de un trazo no cancela el trazo (herramientas de trazado, caso diferido).
+25. **Gráficos** (aplazado, con las líneas ya fijadas). Calidad de las sombras, distancia de visión, resolución de render, pantalla completa, VSync y límite de fotogramas. Los valores de calidad no pueden cambiar lo que el jugador **lee** (los estados críticos, el agua y los colonos se ven con cualquier calidad; `interfaz/ciclo-de-luz`, regla 10). Dependen del spike R-06 (equipo de referencia).
+
+### Estados y transiciones
+Estado de una opción: **Valor por defecto** → **Valor del jugador** (al cambiarla) → **Valor por defecto** (al restablecer). Casilla especial de la luz fija: Libre → En enfriamiento (tras aceptar un cambio) → Libre (pasado `enfriamiento_luz_fija_s`), con la marca «se aplica al reanudar/cargar» mientras haya un cambio sin aplicar.
+
+Estado de un mod: **Desactivado** ↔ **Activo** (solo en el menú principal), con dos estados de bloqueo: **Con error** (falla la validación de datos o de manifiesto) e **Incompatible** (versión de ModApi o conflicto). De Con error o Incompatible se vuelve a Desactivado cuando el jugador corrige o actualiza el mod y se revalida.
+
+### Interacción con otros sistemas
+| Sistema | Qué lee de aquí | Qué da aquí |
+|---|---|---|
+| partida/tiempo | Opción de pausa automática; orden de Pausar al abrir el menú | Estado de tiempo; enfriamiento de la pausa |
+| interfaz/ciclo-de-luz | Opción de luz fija; textos de la casilla; mensaje al cargar | Si la casilla está en enfriamiento y cuánto le queda; la condición del mensaje |
+| interfaz/capas-de-informacion | Paleta, patrón y reducir movimiento | Listas de clases y de paletas por vista; `delta_color_min_cvd` |
+| interfaz/avisos | Volumen de los avisos, pausa automática | Aviso informativo del fallo de un mod |
+| interfaz/camara-y-controles | Asignación por defecto (lectura); opciones de cámara (aplazadas) | Acciones y teclas de los mods; validación de conflictos |
+| mundo/clima | Reducir movimiento | Lista de señales de movimiento |
+| partida/inicio-y-fin | Mods activos al crear la partida | Pantalla de creación (otra sesión) |
+| partida/guardado (sin especificación) | Registro de mods y versiones al guardar y al cargar | Formato y huella |
+
+## Fórmulas
+### F1. Compatibilidad de versión con ModApi
+Un mod declara `modapi_min` y `modapi_max_excl`. Con `V` la versión de ModApi del juego (MAYOR.MENOR.PARCHE): **compatible** si `modapi_min ≤ V < modapi_max_excl`; **incompatible** si no. Sin `modapi_max_excl`, se toma `modapi_min.mayor + 1`. El mayor distinto es siempre incompatible; el menor y el parche posteriores a `modapi_min` son compatibles (versionado semántico: ModApi solo añade en menores).
+**Ejemplo:** V = 1.3.0; mod con min 1.1.0 y sin max → rango [1.1.0, 2.0.0) → compatible. Mod con min 2.0.0 → incompatible. V = 1.0.0 con mod con min 1.1.0 → incompatible (el mod pide más de lo que hay).
+
+### F2. Orden de carga y sobreescritura
+El orden es una lista `o₁ … oₙ` de los mods activos. Se **respeta primero** las dependencias (`A requiere B` ⇒ B antes que A); en lo demás manda el orden que el jugador fijó. Si el orden del jugador viola una dependencia, el gestor lo corrige moviendo el mínimo de mods (el dependiente se coloca justo después de su dependencia) y lo dice. Si hay un ciclo de dependencias, ambos quedan Incompatibles. Para una misma ID, el valor final es el del **último** mod que la define; el gestor lo marca «cambia contenido existente» (regla 22).
+**Ejemplo:** activos [C, A, B], A requiere B ⇒ orden efectivo [C, B, A].
+
+### F3. Contraste (alto contraste)
+Razón de contraste WCAG 2.1: `(L₁ + 0,05) / (L₂ + 0,05)` con `L₁ ≥ L₂` luminancias relativas (0–1). Texto en alto contraste: razón ≥ `contraste_texto_alto_min`; símbolos y bordes: ≥ `contraste_simbolo_alto_min`.
+**Ejemplo:** blanco (L = 1) sobre gris con L = 0,0 ⇒ 21:1; blanco sobre gris oscuro L = 0,0425 ⇒ 1,05 / 0,0925 ≈ 11,4:1 (cumple 7:1); blanco sobre gris L = 0,2 ⇒ 1,05 / 0,25 = 4,2:1 (no cumple 7:1; sí cumpliría el 3:1 de símbolos).
+
+## Casos límite
+1. **Archivo de ajustes ausente, ilegible o de otra versión:** se usan los valores por defecto y se dice «No se pudieron leer tus ajustes; se usan los de fábrica»; el archivo roto no se borra. Un valor fuera de rango se lleva al valor por defecto de esa opción.
+2. **Cambiar la luz fija dos veces en menos de `enfriamiento_luz_fija_s`:** el segundo cambio no se acepta y la casilla lo dice con «un momento» (regla 9; ciclo de luz, caso 8).
+3. **Cambiar la luz fija en el menú principal:** dice «se aplica al cargar» y no hay enfriamiento visible hasta que haya partida.
+4. **Alto contraste con un mod que no aporta variante:** ese contenido usa la paleta por defecto y el gestor lo marca (regla 22); no se bloquea nada.
+5. **Mod con la misma ID que el juego base:** se marca «cambia contenido existente»; no es error. Dos mods que definen la misma ID y el mismo orden relativo ambiguo: manda el orden del jugador (F2).
+6. **Tecla de un mod que choca con otra:** el mod queda Incompatible con ese conflicto nombrado (regla 18). El jugador no puede aceptarlo desde aquí en el MVP.
+7. **Desactivar un mod del que depende otro activo:** el gestor lo impide y dice cuál depende de él (regla 18).
+8. **Eliminar un mod instalado con una partida guardada que lo usa:** la lista deja de mostrarlo; al cargar la partida, aplica la fila «Falta un mod» de la regla 20.
+9. **Cargar una partida de una versión del juego con otro ModApi mayor:** los mods de código y de datos se revalidan (F1); los incompatibles bloquean la carga con el motivo.
+10. **Volumen en cero:** los avisos críticos siguen anunciándose con su texto y marca; el sonido no es la única señal.
+11. **Abrir el menú con una pausa automática en curso:** el estado sigue siendo En pausa automática; al cerrar el menú se conserva, junto con la guarda y los causantes del indicador (tiempo, regla 9).
+12. **Abrir el menú con el tiempo Detenido (creación):** no pide ninguna pausa; no hay partida jugable.
+13. **Mensaje al cargar con luz fija y archivo de ajustes con luz fija activa pero la partida no la tiene:** gana el ajuste del jugador (es una opción del jugador, regla 3); el mensaje de la regla 9 informa.
+14. **Teclas de las opciones (accesibilidad) con el foco en el menú:** Tab y Mayús+Tab recorren los controles; Esc cierra el diálogo sin deshacer los cambios ya aplicados (cada cambio es inmediato; regla 4).
+15. **Dos jugadores en el mismo equipo:** un solo archivo de ajustes por instalación; los perfiles múltiples quedan fuera del MVP.
+
+## Dependencias
+| Sistema | Tipo | Qué usa este subsistema | Qué le da | Estado |
+|---|---|---|---|---|
+| partida/tiempo | Fuerte | Pausar al abrir el menú; la regla de la pausa automática | Opción de pausa automática y de luz fija | Aprobada |
+| interfaz/capas-de-informacion | Fuerte | Reglas 10, 11 y 12 de accesibilidad | Paleta, patrón y reducir movimiento (propuesta 3) | Aprobada |
+| interfaz/avisos | Fuerte | Pausa automática desactivada; aviso informativo de fallo de mod | Volumen de avisos | Aprobada |
+| interfaz/ciclo-de-luz | Fuerte | Enfriamiento y condición del mensaje; reglas 8 y 9 | Casilla de luz fija, textos y mensaje al cargar | Aprobada |
+| interfaz/camara-y-controles | Débil | Asignación por defecto; menú de Esc; reglas 16 y 17 | Reasignación (aplazada); menú de opciones | Aprobada |
+| mundo/clima | Débil | Lista de señales de movimiento | Opción reducir movimiento | Aprobada |
+| partida/inicio-y-fin | Débil | Mods activos al crear | — | Aprobada |
+| produccion/recursos-y-materiales | Débil | IDs estables; recursos añadidos por mods | — | Aprobada |
+| colonos/atributos-y-habilidades | Débil | Listas y parámetros que los mods pueden cambiar | — | Aprobada |
+| partida/guardado | Débil | Registro de mods y versiones | Qué ve el jugador al cargar | Sin especificación |
+| interfaz (pantallas de menú) | Débil | — | Pantalla de opciones y de mods | Sin especificación |
+
+## Parámetros (van a data/)
+Todo valor de balance o de diseño vive en `data/`. Los valores iniciales de las opciones son los **por defecto**. Provisionales hasta el ux-designer y las capturas.
+
+| Parámetro | Valor inicial | Rango | Si es alto | Si es bajo | Se usa en |
+|---|---|---|---|---|---|
+| `pausa_auto_defecto` | verdadero | bool | — | — | Regla 7 |
+| `luz_fija_defecto` | falso | bool | — | — | Regla 9 |
+| `patron_capas_defecto` | verdadero | bool | — | — | Regla 11 |
+| `paleta_defecto` | `defecto` | `defecto` / `alto_contraste` | — | — | Regla 10 |
+| `reducir_movimiento_defecto` | falso | bool | — | — | Regla 12 |
+| `volumen_general_defecto` | 0,8 | 0–1 | Más fuerte | Más bajo | Regla 13 |
+| `volumen_avisos_defecto` | 0,8 | 0–1 | Más fuerte | Más bajo | Regla 13 |
+| `volumen_ambiente_defecto` | 0,6 | 0–1 | Más fuerte | Más bajo | Regla 13 (aplazado) |
+| `contraste_texto_alto_min` | 7,0 | 4,5–21 | Más legible, menos paleta | Menos contraste | Regla 10; F3 |
+| `contraste_simbolo_alto_min` | 3,0 | 3–21 | Más contraste | Símbolos poco visibles | Regla 10; F3 |
+| `factor_delta_cvd_alto` | 1,5 | ≥ 1 | Clases muy separadas | Clases próximas | Regla 10 |
+| `modapi_version` | la de `TheGrass.ModApi` | MAYOR.MENOR.PARCHE | — | — | F1 (es un valor técnico interno, fijado por el código) |
+
+De otros sistemas (solo referencia): `enfriamiento_luz_fija_s`, `hora_luz_fija` (ciclo de luz); `enfriamiento_pausa_auto_dias`, `guarda_reanudar_tras_pausa_auto_ms` (tiempo); `texto_min_px`, `delta_color_min_cvd` (avisos y capas); asignación de acciones por defecto (camara-y-controles).
+
+Validación: volúmenes en 0–1; `contraste_texto_alto_min` ≥ 4,5; `paleta_defecto` ∈ {`defecto`, `alto_contraste`}; cada opción de un mod con su identificador único y su valor por defecto en rango.
+
+## Requisitos visuales y sonoros
+- La paleta de alto contraste tiene una captura aprobada por el art-director para cada vista de capa, la leyenda, el cuadro del cursor y las marcas de avisos, en las tres simulaciones de daltonismo.
+- Cada señal de movimiento de «reducir movimiento» tiene su versión fija, con captura (clima, interfaz, cámara).
+- Sonido del menú: ninguno propio; los deslizadores de volumen de avisos y general reproducen, al soltarlos, un aviso de muestra (no crítico real) para oírlo. Lo especifica el sound-designer.
+
+## Requisitos de interfaz
+📌 El ux-designer debe especificar en `docs/10-sistemas/interfaz/`:
+- **Menú de opciones** con secciones: Juego, Controles, Accesibilidad, Gráficos (aplazada), Sonido, Mods. Navegable por teclado y mando; «Restablecer» por sección; cada cambio inmediato.
+- **Casilla de la luz fija** con los textos «un momento», «se aplica al reanudar» y «se aplica al cargar», y el mensaje al cargar (regla 9).
+- **Gestor de mods:** lista con estado, tipo y marcas; detalle; interruptor y orden (arrastrar o subir/bajar); confirmación de mod de código; diálogo de carga con mods distintos (regla 20).
+- **Texto** de al menos `texto_min_px` y contraste WCAG AA (7:1 con alto contraste); todo traducible.
+
+## Referencias cruzadas
+- tiempo: regla 9 (pausa automática), regla 7 (velocidades), requisitos de interfaz (Pausar).
+- ciclo de luz: reglas 8, 9 y 12; caso 8 y caso 18; textos de la casilla (decisión del usuario, 2026-11-26).
+- capas de información: regla 11 y propuesta 3. Avisos: sección E. Clima: «reducir movimiento».
+- cámara y controles: reglas 16, 17 y 21; CA-32b. Inicio y fin: reglas 4.1 y 13. CLAUDE.md: «Datos y mods».
+
+## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
+1. **`interfaz/capas-de-informacion` (propuesta 3):** sustituir «sin especificación; P» por una referencia a las reglas 10, 11 y 12 de este subsistema.
+2. **`partida/tiempo`:** anotar que abrir el menú de opciones en partida pide Pausar y que cerrarlo no reanuda (regla 2); que no hay opción de velocidad (regla 8).
+3. **`interfaz/ciclo-de-luz`:** cerrar la pregunta de si el menú pausa (sí) y los textos de la casilla y el mensaje al cargar (regla 9).
+4. **`interfaz/camara-y-controles`:** anotar el menú de pausa como puerta al menú de opciones y que «reducir movimiento» vuelve directos los saltos de cámara (regla 12); la reasignación sigue aplazada.
+5. **`interfaz/avisos` y `mundo/clima`:** enlazar las opciones de pausa automática, volumen y «reducir movimiento» a este subsistema.
+
+## Partes aplazadas
+- **MVP** (imprescindible: lo que piden las aprobadas): menú de opciones con pausa (reglas 1–5); pausa automática (7); luz fija con sus textos y mensaje (9); alto contraste (10); patrón (11); reducir movimiento (12); volumen general y de avisos (13); controles en solo lectura (24); restablecer (5).
+- **Vertical slice** (prioridad del mapa): gestor de mods completo (14–23), registro de mods en el guardado y diálogo de carga (19–20), volúmenes de ambiente y música, y archivo de ajustes con diagnóstico (caso 1).
+- **Aplazado** (sin fecha): reasignación de teclas y opciones de cámara (sensibilidad, invertir ejes, borde, campo de visión), gráficos (25), perfiles de jugador, escala de la interfaz y tamaño del texto del jugador, perfiles de mods (conjuntos guardados) y sincronización con una tienda de mods.
+- En el MVP, sin gestor de mods: la partida se crea con los datos base y sin mods. `[PREGUNTA: aplicada la recomendada — sin gestor en el MVP; el soporte técnico de mods lo decide arquitectura]`
+
+## Pendiente de arquitectura (→ ADR)
+- Formato y ubicación del archivo de ajustes del jugador y su lectura sin Godot en el código de sesión; qué es presentación (`src/Game`) y qué cruza a `Simulation` (nada: las opciones no entran en el hash).
+- `TheGrass.ModApi`: contenido, versionado semántico (F1) y política de compatibilidad.
+- Formato del manifiesto de un mod, descubrimiento, carga, orden (F2), aislamiento y descarga de ensamblados de código (R-07); límites de tiempo y memoria de un mod.
+- Registro de mods y versiones en el guardado, huella de contenido y su compatibilidad entre versiones (con `partida/guardado`).
+- Registro de opciones y de acciones de los mods con identificadores estables, y su validación al arrancar.
+
+## Preguntas abiertas
+Todas con la opción recomendada aplicada (sesión sin usuario, 2026-11-30):
+1. Un solo menú con dos entradas (menú principal y menú de pausa) (regla 1).
+2. El menú en partida pausa el tiempo y cerrarlo no reanuda (regla 2).
+3. Sin opción de velocidad; el ritmo adaptativo se ofrece en el menú (regla 8).
+4. Mensaje al cargar: frase llana y detalle plegado; la condición la publica ciclo de luz (regla 9).
+5. «Reducir movimiento» vuelve directos los saltos de cámara (regla 12; confirmar con camara-y-controles).
+6. Cuatro volúmenes y silenciar, sin mínimo forzado; solo general y avisos en el MVP (regla 13).
+7. Mods editables solo en el menú principal; en partida, lectura (regla 16).
+8. Carga con mods distintos: falta o mayor distinto bloquea; menor distinto avisa y deja; extras se ignoran para esa partida (regla 20).
+9. Fallo de un mod de código en ejecución = aviso informativo y comandos descartados (regla 21).
+10. Confirmación de mod de código una vez por mod y versión mayor (regla 23).
+11. Sin gestor de mods en el MVP (Partes aplazadas).
