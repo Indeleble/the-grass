@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Cambio admin (2026-11-30): pila del campamento = dos pila_exterior
+Decisión del usuario. Regla 6 y CA-34: leña y madera en una `pila_exterior` (70 celdas, 7 × 10) y comida en otra `pila_exterior` contigua de 6 celdas (3.287 kg × 0,0025 = 8,2 m³ aparentes, 5,48 m² a 1,5 m); la `pila_de_material` queda solo para piedra y tierra. Cerrada la `[PREGUNTA]` del tipo de pila; abierta la de las 6 celdas (recomendada aplicada). `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): suelo y colocación de la pila del campamento
 `estado: aprobado` se mantiene. Regla 6: la pila de leña y madera con los límites × k (24,4 y 36,5 m³) ocupa 103,55 m³ aparentes (leña 2,0, madera 1,5, `altura_pila_m` 1,5) = 69,03 m², reservados como 70 celdas (7 × 10) contiguas al punto de inicio. Corrección: esas pilas son `pila_exterior` (la `pila_de_material` solo admite piedra y tierra, almacenamiento regla 2); el 1,5 / 1,2 del encargo eran los factores de madera y tierra, no de leña. CA-17 y CA-34 ajustados; de paso CA-16 pasa de 1,0 y 7 m³ a 6,09 y ~42,6 m³ (× k). `[PREGUNTA: aplicada la recomendada — 70 m² contiguos al punto de inicio; tipo pila_exterior]`. Para la principal: `produccion/recoleccion` y `colonos/necesidades` pueden seguir nombrando `pila_de_material` para leña y madera.
 
