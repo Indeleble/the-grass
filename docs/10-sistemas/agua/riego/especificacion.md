@@ -62,18 +62,18 @@ Momento de referencia: la primera acequia de campo termina y, unas jornadas desp
 1. **El riego no es un objeto.** No hay entidad de riego, red ni parcela regada. Toda la infraestructura es de `agua/obras-hidraulicas` y toda la física, de `agua/hidrologia`. Un campo recibe agua por **gravedad** (regla 2), **a mano** (reglas 3 a 6) o por la lluvia (hidrología).
 
 2. **Riego por gravedad: emerge.** Una acequia con agua tiene lámina visible en las celdas que la contienen; esas celdas infiltran según su suelo (hidrología, F2) y humedecen de lado a sus vecinas (F7) hasta `alcance_humedad_lateral_m` (objetivo de calibración, 2 m con los valores por defecto). Una acequia de campo (de 0,5 m, `obras-hidraulicas`) en cada franja de celdas es la forma de repartir el agua por el campo. Nada de esto lo calcula riego: las celdas cultivadas junto a la acequia suben de humedad y las lejanas no (B: water, «Sin acequias de campo, solo las celdas adyacentes al canal reciben riego suficiente»).
-   - **Una celda con acequia está ocupada** (`obras-hidraulicas`, regla 3): no se siembra en ella, así que el agua de la acequia no la anega como cultivo.
+   - **La celda baja de una cara con acequia está ocupada** (`obras-hidraulicas`, regla 3 y N1): no se siembra en ella, así que el agua de la acequia no la anega como cultivo. La celda alta de la cara sí se puede sembrar y recibe la humedad lateral.
    - **Consecuencia de diseño:** la separación útil entre acequias de campo es del orden del alcance de la humedad lateral. La herramienta de trazado puede enseñarlo mientras se traza (regla 9); riego no lo impone.
 
-3. **Regar a mano: la tarea.** Un trabajo genérico de la zona de cultivo (`produccion/zonas`, dominio agrícola; `colonos/trabajo`). El colono que lo tiene: elige una celda sembrada con humedad baja (regla 4), toma agua de la fuente más cercana (regla 5), la lleva en un cántaro y la vierte (regla 6). Es automático por zona, sin que el jugador marque celdas ni turnos; el jugador solo decide si una zona permite regar a mano (por defecto sí) y el cupo de colonos con la asignación manual de `colonos/trabajo`. La prioridad de la tarea frente a escardar, sembrar y cosechar la fija el nivel de prioridad de la zona (`colonos/trabajo`, regla 5). [PREGUNTA: aplicada la recomendada (a): riego a mano automático por zona; alternativa (b): el jugador pinta las celdas que se riegan; alternativa (c): turnos de riego por parcela.]
+3. **Regar a mano: la tarea.** Un trabajo genérico de la zona de cultivo (`produccion/zonas`, dominio agrícola; `colonos/trabajo`). El colono que lo tiene: elige una celda sembrada con humedad baja (regla 4), toma agua de la fuente más cercana (regla 5), la lleva en un cántaro y la vierte (regla 6). Es automático por zona, sin que el jugador marque celdas ni turnos; el jugador solo decide si una zona permite regar a mano (por defecto sí) y el cupo de colonos con la asignación manual de `colonos/trabajo`. La prioridad de la tarea frente a escardar, sembrar y cosechar la fija el nivel de prioridad de la zona (`colonos/trabajo`, regla 5). Decisión del usuario, 2026-11-30 (pregunta 1, opción a): riego a mano automático por zona; descartados: celdas pintadas y turnos por parcela. Prioridad frente a otras tareas: la de la zona (pregunta 6).
 
-4. **Cuándo se riega una celda.** Una celda con cultivo sembrado necesita agua cuando su humedad `H` baja de `h_min_pct + margen_humedad_pct` de la especie (vegetación, F2; son datos de la especie, no de riego). Se riega hasta `H_obj = mín(H_campo, h_max_pct)` de la especie: más agua que la capacidad de campo percola y se pierde para la celda (hidrología, F3). Tiene prioridad la celda con menor `H` relativa a su `h_min_pct`; si hay empate, el orden fijo de celdas (determinismo). No se riega una celda sin cultivo, una celda perdida, ni una celda con agua visible. [PREGUNTA: aplicada la recomendada (a): umbral y objetivo de la especie; alternativa (b): un umbral único en datos para todas las especies.]
+4. **Cuándo se riega una celda.** Una celda con cultivo sembrado necesita agua cuando su humedad `H` baja de `h_min_pct + margen_humedad_pct` de la especie (vegetación, F2; son datos de la especie, no de riego). Se riega hasta `H_obj = mín(H_campo, h_max_pct)` de la especie: más agua que la capacidad de campo percola y se pierde para la celda (hidrología, F3). Tiene prioridad la celda con menor `H` relativa a su `h_min_pct`; si hay empate, el orden fijo de celdas (determinismo). No se riega una celda sin cultivo, una celda perdida, ni una celda con agua visible. Decisión del usuario, 2026-11-30 (pregunta 2, opción a): umbral y objetivo de la especie; descartado el umbral único. Aclaración de la revisión: H y `H_obj` son porcentaje de `W_max`, como en `ecologia/vegetacion`; el último viaje puede ser parcial (la dosis nunca pasa del hueco).
 
-5. **De dónde se toma el agua.** De las fuentes que la colonia puede alcanzar andando, en este orden: un **pozo** con agua (`obras-hidraulicas`, regla 7), o la **lámina visible** de una celda del valle (hidrología, regla 12: la extracción retira de una celda concreta). Una celda de acequia con lámina visible vale. Se elige la más cercana por camino, dentro de `radio_toma_m`. Si no hay ninguna, la tarea no se hace: el colono pasa a otro trabajo del genérico y no hay aviso propio. Las cisternas, aplazadas en `obras-hidraulicas`, no son fuente en el MVP. [PREGUNTA: aplicada la recomendada (a): pozo o lámina visible; alternativa (b): solo agua visible y pozo con acequia; alternativa (c): añadir cisterna cuando exista.]
+5. **De dónde se toma el agua.** De las fuentes que la colonia puede alcanzar andando: un **pozo** con agua (`obras-hidraulicas`, regla 7), o la **lámina visible** de una celda del valle (hidrología, regla 12: la extracción retira de una celda concreta). Una celda de acequia con lámina visible vale. Se elige la más cercana por camino, dentro de `radio_toma_m`, sin preferencia de tipo (en empate de distancia, el pozo y luego el orden fijo de celdas); un pozo en estado Seco no es fuente. Si no hay ninguna, la tarea no se hace: el colono pasa a otro trabajo del genérico y no hay aviso propio. Las cisternas, aplazadas en `obras-hidraulicas`, no son fuente en el MVP. Decisión del usuario, 2026-11-30 (pregunta 3, opción a): pozo o lámina visible; descartada la cisterna hasta que exista.
 
 6. **Verter el agua (aporte).** El riego retira agua de la fuente con una extracción y la devuelve a la celda destino con un **aporte al suelo** (hidrología, regla 12): llena el hueco de la capa activa (W_max − W) y, si sobra, el exceso pasa a la lámina de la celda. La dosis de cada viaje es la del cántaro (F1) y nunca más que lo que falta para `H_obj`. El saldo de agua retirada es del sistema riego: lo devuelve él mismo (W11 de hidrología). Si el agua de un cántaro no se vierte (el colono muere, el cultivo se pierde), su agua vuelve a la celda más cercana como aporte del mismo sistema: nada desaparece (pilar 3).
 
-7. **Eficiencia: sale de la física.** El borrador pide una tabla de eficiencias (manual baja, gravedad media, terraza alta, tubería muy alta). No hay parámetro de eficiencia: lo que se pierde es lo que la física del agua hace con ella. A mano, casi todo el agua queda en el suelo de la celda (se vierte directamente); por gravedad, parte infiltra por el trayecto y parte evapora de la lámina, según el suelo y la estación (hidrología, F2 y F4); en una terraza, el muro estanco la retiene (terraformación). No se publica ninguna métrica de eficiencia: lo que el jugador ve es el suelo, la franja húmeda y el cultivo (principio transversal; sin predicciones). [PREGUNTA: aplicada la recomendada (a): sin parámetro ni métrica de eficiencia; alternativa (b): un indicador de lectura de la última jornada (agua aportada frente a la retirada), solo como lectura en la ficha del campo.]
+7. **Eficiencia: sale de la física.** El borrador pide una tabla de eficiencias (manual baja, gravedad media, terraza alta, tubería muy alta). No hay parámetro de eficiencia: lo que se pierde es lo que la física del agua hace con ella. A mano, casi todo el agua queda en el suelo de la celda (se vierte directamente); por gravedad, parte infiltra por el trayecto y parte evapora de la lámina, según el suelo y la estación (hidrología, F2 y F4); en una terraza, el muro estanco la retiene (terraformación). No se publica ninguna métrica de eficiencia: lo que el jugador ve es el suelo, la franja húmeda y el cultivo (principio transversal; sin predicciones). Decisión del usuario, 2026-11-30 (pregunta 4, opción a): sin parámetro ni métrica de eficiencia; descartado el indicador en la ficha.
 
 8. **Relojes** (`partida/tiempo`, regla 4; hidrología, regla 17; decisión del usuario, 2026-11-30, opción C). Regar a mano es un **flujo de actividad × k** con `factor_calendario`: un colono mueve k veces más agua por día de juego. Lo que pide una planta es una tasa lenta (hidrología, F3). La cifra de lo que un colono puede regar (F2) está en cifras reales por día natural.
 
@@ -101,7 +101,7 @@ Riego no tiene estados propios. Para lectura, una celda de cultivo tiene el esta
 
 ### F1. Dosis de un cántaro y de una celda
 
-`dosis_celda_m3 = máx(0, H_obj − H) / 100 × W_max / 1000 × área_celda` · `viajes = ⌈ dosis_celda_m3 / volumen_canataro_m3 ⌉`
+`dosis_celda_m3 = máx(0, H_obj − H) / 100 × W_max / 1000 × área_celda` · `viajes = ⌈ dosis_celda_m3 / volumen_cantaro_m3 ⌉`
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -110,7 +110,7 @@ Riego no tiene estados propios. Para lectura, una celda de cultivo tiene el esta
 | H | float | 0–100 | % | hidrología | Humedad de la celda |
 | W_max | float | ≥ 5 | mm | hidrología | Retención de la capa activa |
 | `área_celda` | float | 4 | m² | constante del mapa | 2 m × 2 m |
-| `volumen_canataro_m3` | float | 0,005–0,03 | m³ | data/ | Capacidad del cántaro (15 L por defecto) |
+| `volumen_cantaro_m3` | float | 0,005–0,03 | m³ | data/ | Capacidad del cántaro (15 L por defecto) |
 | `dosis_celda_m3` | float | ≥ 0 | m³ | calculado | Agua que falta hasta `H_obj` |
 
 **Rango de salida:** la dosis nunca pasa del hueco (W_max − W): sale 0 si H ≥ H_obj.
@@ -118,7 +118,7 @@ Riego no tiene estados propios. Para lectura, una celda de cultivo tiene el esta
 
 ### F2. Lo que riega un colono
 
-`t_ciclo = 2 × d / v + t_llenado + t_vertido` · `volumen_dia_nat = horas_trabajo × 3600 / t_ciclo × volumen_canataro_m3` · `área_regable_ha = volumen_dia_nat / (ET0_dia_mm × 10)` (en régimen, para mantener el suelo)
+`t_ciclo = 2 × d / v + t_llenado + t_vertido` · `volumen_dia_nat = ⌊horas_trabajo × 3600 / t_ciclo⌋ × volumen_cantaro_m3` · `área_regable_ha = volumen_dia_nat / (ET0_dia_mm × 10)` (en régimen, para mantener el suelo)
 
 Por día de juego, el colono mueve `volumen_dia_nat × factor_calendario` (regla 8).
 
@@ -162,7 +162,7 @@ Por día de juego, el colono mueve `volumen_dia_nat × factor_calendario` (regla
 | `produccion/zonas` (aprobada) | Débil | Dominio agrícola de la zona | Aprobada |
 | `partida/tiempo` (aprobada) | Fuerte | `factor_calendario`, regla 4 | Aprobada |
 | `mundo/clima` (aprobada) | Débil | ET0 | Aprobada |
-| `colonos/movimiento` | Débil | Velocidad con carga | [PREGUNTA: aplicada la recomendada: factor de velocidad con cántaro en datos de riego; alternativa: dato de movimiento] |
+| `colonos/movimiento` | Débil | Velocidad con carga | Decisión del usuario, 2026-11-30: factor de velocidad con cántaro en datos de riego (`factor_velocidad_con_carga`); descartado el dato de movimiento |
 
 Dependen de este: `agricultura/cultivos` (regla 13: cultivos no cambia) e `interfaz/capas-de-informacion`.
 
@@ -172,7 +172,7 @@ Rutas propuestas bajo `data/agua/riego/`.
 
 | Parámetro | Valor inicial | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
 |---|---|---|---|---|---|
-| `volumen_canataro_m3` | 0,015 | 0,005–0,03 | Un colono riega un campo | Riego a mano imposible | F1, F2 |
+| `volumen_cantaro_m3` | 0,015 | 0,005–0,03 | Un colono riega un campo | Riego a mano imposible | F1, F2 |
 | `t_llenado_s`, `t_vertido_s` | 15, 10 | 5–120 | Riego lento | Instantáneo | F2 |
 | `factor_velocidad_con_carga` | 0,85 | 0,3–1 | — | Viajes lentos | F2 |
 | `radio_toma_m` | 80 | 10–300 | Colonos que pierden la jornada andando | Sin fuente utilizable | Regla 5 |
@@ -216,12 +216,14 @@ Los umbrales de humedad no son de riego: salen de `h_min_pct`, `h_max_pct` y `ma
 
 ## Preguntas abiertas
 
-Todas con la recomendada aplicada (sesión sin usuario, 2026-11-30):
+Ninguna abierta. Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas):
 
-1. **Riego a mano automático por zona** (regla 3). Aplicada (a). Alternativas: (b) el jugador pinta celdas; (c) turnos por parcela.
-2. **Umbral y objetivo por especie** (regla 4). Aplicada (a). Alternativa (b): umbral único en datos.
-3. **Fuentes de toma** (regla 5): pozo o lámina visible. Aplicada (a). Alternativas (b) solo lámina visible; (c) añadir cisterna cuando exista.
-4. **Sin parámetro ni métrica de eficiencia** (regla 7). Aplicada (a). Alternativa (b): indicador de lectura en la ficha del campo.
-5. **Velocidad con cántaro** (dependencia con movimiento): factor propio. Aplicada. Alternativa: dato de movimiento.
-6. **Prioridad de la tarea** frente a otras del genérico: la de la zona. Aplicada. Alternativa: riego por encima de escardar cuando `H` < `h_min_pct`.
-7. **Celdas con acequia ocupadas** (regla 2, de `obras-hidraulicas`): si el jugador prefiere sembrar junto a la acequia sin ocupar celda, hay que cambiar esa regla (pregunta 10 allí).
+1. **Riego a mano automático por zona** (regla 3).
+2. **Umbral y objetivo por especie** (regla 4).
+3. **Fuentes de toma** (regla 5): pozo o lámina visible.
+4. **Sin parámetro ni métrica de eficiencia** (regla 7).
+5. **Velocidad con cántaro** (dependencia con movimiento): factor propio en datos de riego.
+6. **Prioridad de la tarea** frente a otras del genérico: la de la zona.
+7. **Celdas con acequia ocupadas** (regla 2; decisión 10 de `obras-hidraulicas`, concretada en su N1).
+
+**Pendientes técnicos (no son preguntas):** orden fijo de celdas y colonos; guardado del agua llevada; atención de extracciones a lámina de acequia en la fase 2 (ver «Pendiente de arquitectura»); calibración en el soak del reparto riego a mano / acequias.
