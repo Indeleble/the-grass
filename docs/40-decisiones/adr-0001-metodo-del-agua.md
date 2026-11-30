@@ -317,3 +317,6 @@ Sin subagentes (regla de ahorro de la sesión). Revisión propia:
 7. Cerrada: no se mide en otras máquinas (S10, solo este portátil).
 8. Cerrada (usuario, 2026-11-29): tolerancia por escenario en «Criterios de validación»; la causa del transitorio se aísla en la primera historia del agua.
 9. Fuera de este ADR: formato de la altura (TR-terra-005), contrato con la vista (TR-agua-006), bandas de caminos y cadencias (TR-agua-005), formato del guardado (TR-agua-008), humedad y acuífero (parte de TR-agua-009; dirección del usuario, 2026-11-29: la opción más optimizada, previsiblemente en la GPU junto al agua, a confirmar en su ADR), fenómenos lentos (síntesis §4, decisión 12).
+
+## Notas posteriores
+- **2026-11-30 (conflicto C1, admin; sin cambiar ninguna decisión ni texto anterior).** La numeración de fases del agua de este ADR («fase 4» para el agua, «fase 5» para la instantánea) se reinterpreta según ADR-0002: el agua es un proceso por paso de la fase 2 de `partida/tiempo`, dividida en subfases (entradas, agua, publicación). En `partida/tiempo` la fase 4 son los suscriptores externos y la 5 el reloj y el clima. Fuente: `docs/20-arquitectura/vision-general.md`, conflicto C1.
