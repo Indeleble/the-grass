@@ -7,6 +7,7 @@ Creación de la partida (semilla y tamaño del mapa), colonos y recursos inicial
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-29 | 7 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-29 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-11-30 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-11-30 | — |
+| [Revisiones](revisiones.md) | borrador | 2026-11-30 | — |
 <!-- indice:fin -->

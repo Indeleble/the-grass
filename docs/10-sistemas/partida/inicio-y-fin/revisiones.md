@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Aprobación (2026-11-30)
+El usuario acepta la recomendada de la última pregunta (días vividos = contador de días de la fecha, día entero en curso) y aprueba la especificación y sus pruebas.
+
 ## Revisión 1 (2026-11-29, lean, núcleo pequeño, sin especialistas)
 Veredicto: **APROBABLE** (solo menores, aplicados). Decisión de aprobar: del usuario.
 

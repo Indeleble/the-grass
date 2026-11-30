@@ -1,7 +1,7 @@
 ---
 titulo: Inicio y fin de la partida
 sistema: partida/inicio-y-fin
-estado: borrador
+estado: aprobado
 fecha: 2026-11-29
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md]
 ---
@@ -58,7 +58,7 @@ Un grupo de refugiados llega al valle al amanecer del primer día de primavera. 
     3. recoge el **resumen del final** (regla 12) y lo muestra.
     No existe otra condición de fin: no hay victoria, ni derrota por recursos, ni por tiempo, ni por población baja mientras quede un colono Vivo.
 11. **Qué pasa después de la extinción** (decisión del usuario, 2026-11-29). La partida queda en pausa, con una pantalla de final y tres opciones: **seguir observando** (el jugador reanuda el tiempo y mira cómo evoluciona el valle sin colonos; la partida sigue Terminada y ya no puede cambiar su resultado), **nueva partida** y **salir al menú**. Encaja con el pilar «el estado del mundo se ve en el mundo» y con la regla 19 de ciclo de vida (el mundo sigue).
-12. **Resumen del final** (contenido; decisión del usuario, 2026-11-29). Muestra: semilla y tamaño, fecha de la extinción (año, estación, día), días de juego vividos (el contador de días de la fecha, día entero en curso; `[PREGUNTA: aplicada la recomendada, ver Preguntas abiertas 1]`), máxima población alcanzada, total de colonos nacidos y fallecidos y el nombre y la edad del último colono. Todo es lectura de estados que ya existen; no introduce estadísticas nuevas ni puntuación (D4: sin objetivo ni medida impuesta).
+12. **Resumen del final** (contenido; decisión del usuario, 2026-11-29). Muestra: semilla y tamaño, fecha de la extinción (año, estación, día), días de juego vividos (el contador de días de la fecha, día entero en curso; decisión del usuario, 2026-11-30), máxima población alcanzada, total de colonos nacidos y fallecidos y el nombre y la edad del último colono. Todo es lectura de estados que ya existen; no introduce estadísticas nuevas ni puntuación (D4: sin objetivo ni medida impuesta).
 13. **Mods y guardado.** La creación usa los datos y mods activos (generación regla 1); el guardado registra la semilla, el tamaño, los mods y sus versiones (CLAUDE.md). El estado Terminada y su resumen son parte del estado guardado → `partida/guardado` (no especificado).
 
 ### Estados y transiciones
@@ -179,6 +179,6 @@ De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena
 - Clave de azar de los fundadores y su compatibilidad entre versiones (mismo valle con la misma semilla).
 
 ## Preguntas abiertas
-1. **Días vividos del resumen** (regla 12): `[PREGUNTA: aplicada la recomendada (a) el contador de días de la fecha de tiempo, día entero en curso; alternativa (b) días naturales con fracción]`.
+Ninguna.
 
-Decisiones cerradas (usuario, 2026-11-29; todas las recomendadas): edades de los fundadores por sorteo uniforme (F2); sin forzar gestantes (caso 6); tras la extinción, pausa con pantalla de final y tres opciones (regla 11); contenido del resumen (regla 12); extinción definitiva aunque nazca un hijo en el mismo paso (caso 8); silencio ambiental al final; pila de material para leña y madera y pila exterior para la comida (regla 6).
+Decisiones cerradas (usuario, 2026-11-29 y 2026-11-30; todas las recomendadas): días vividos del resumen = contador de días de la fecha, día entero en curso (regla 12); edades de los fundadores por sorteo uniforme (F2); sin forzar gestantes (caso 6); tras la extinción, pausa con pantalla de final y tres opciones (regla 11); contenido del resumen (regla 12); extinción definitiva aunque nazca un hijo en el mismo paso (caso 8); silencio ambiental al final; pila de material para leña y madera y pila exterior para la comida (regla 6).
