@@ -29,6 +29,9 @@ Sesión adm-rc-colonos. Hallazgos aplicados:
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Regla 4 y F2: el viaje lleva un fardo de k = `factor_calendario` cargas (6,0875: tierra 0,0951 m³, madera 0,254 m³). F3: el ciclo no cambia (98,6 s; la carga y descarga van a ritmo k) y el rendimiento sube ×k (3,47 m³/h; 10 m³ de tierra a 30 m: 2,9 h en lugar de 17). ρ se calcula sobre una carga. Pruebas CA-04, 05, 08, 10, 12 y 30 recalculadas. [PREGUNTA: aplicada la recomendada — el bulto visible no crece k veces]. El «fardo de ~3,6 m³» del encargo es en realidad el rendimiento por hora (3,47 m³/h): el fardo de tierra son 0,095 m³. Los pasos de 60 s no cambian (un ciclo son ~1,6 pasos).
 
+## Cambio admin (2026-11-30): conflictos de arquitectura
+C2 (aceptada la recomendada): los traspasos de carga y descarga siguen siendo comandos de la fase 1 (como `partida/tiempo` y recursos); el paso más corto lo resuelve SP-2/ADR-0002; si no basta, excepción declarada para operaciones de un único dueño. Quitada la propuesta de operaciones indivisibles dentro de la fase 2 (regla 6, regla 13, Pendiente). C4: la escala de asignación pasa a unos 500 colonos vivos con margen ×2. Prueba nueva CA-69. Sin cambio de `estado`.
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED WITH CHANGES
 Modo: lean · Revisión en línea (sin especialistas, por ahorro de tokens) · Primera revisión · Tamaño: L
 Bloqueos: 0 · Recomendaciones: 6 (5 aplicadas, 1 pendiente de arquitectura)

@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-11-30): conflictos de arquitectura
+C3 (aceptada la recomendada; `agua-nucleo.md`, pregunta 3): el paso 7 del paso diario (estados, tramos cortados, días sin lámina) del día d se evalúa en el paso R del día d + 1, como paso diario diferido declarado (F0; `partida/tiempo`, regla 12). C1: la numeración de fases de ADR-0001 se reinterpreta como subfases de la fase 2 (ADR-0002); nota en ADR-0001. Prueba nueva CA-34. Sin cambio de `estado`.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 F5 incluye las extracciones de pozos (`X_tramo`, paso diario, F3 de obras); regla 12 y Dependencias actualizadas (enlaces a riego y obras); la capa Acuífero declara cadencia diaria; añadido CA-15h. Sin cambio de `estado`. Decisión aplicada: las extracciones a lámina siguen en la fase 1 (la propuesta de riego decía fase 2, en contradicción con la regla 15 y `partida/tiempo`; `[PREGUNTA: aplicada la recomendada …]` en la regla 12).
 
