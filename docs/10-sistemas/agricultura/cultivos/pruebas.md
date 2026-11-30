@@ -10,7 +10,7 @@ relacionados: [./especificacion.md, docs/10-sistemas/produccion/recoleccion/prue
 
 Los criterios propios se comprueban con dobles para lo que aún no existe y con los sistemas reales para lo aprobado. **Dobles:** un **doble de vegetación** (plantas con especie, S, σ, estado y posición por comando; `plantar` y `cosechar` con las reglas de vegetación 17 y de recolección F1; sombra declarable por celda), un **doble de hidrología** (`H`, `H_ef` y agua visible por celda, declarables por día), un **doble de suelo** (salud `F`, capa fértil, `MO` por celda y el aporte de materia orgánica recibido), un **doble de clima** (ET0, `T_min_loc`, `T_max_loc` por día), un **doble de `colonos/trabajo`** (horas por paso y `ef` fija), un **doble de transporte** (1,08 m/s, `carga_max_kg` 20, un transportista que lleva montones a una pila con hueco) y un **doble de zonas** (zona urbana con dominio `agricultura` y aforo, zona de explotación `cultivo` con capacidad y asignación, campamento con aforo 12).
 
-**Datos de prueba** (no son los de `data/`): celdas de 16 m² (la real la fija el ADR); año de 60 días (primavera 1–15, verano 16–30, otoño 31–45, invierno 46–60); `factor_calendario` 6,0875; jornada de 8 h; `m2_por_trabajador[cultivo]` 400; `superficie_minima_m2` 16; los cultivos `mijo` y `lenteja` y el perenne `nopal` con los valores propuestos de «Parámetros» de la especificación; `pila_exterior` con `comida` sin límite; `consumo_dia` 18 kg; `comida_inicial` 540 kg; `factor_aporte_fijadora` 3; especie `nopal` de vegetación con `comida_kg_adulta` 6, `s_fructifica_min` 0,5, `s_madurez` 0,9, `s_plantula` 0,02, `anios_hasta_adulta` 4, ventana de fruto 76–90 (`dia_inicio_fruto` 76, `dias_maduracion` 8).
+**Datos de prueba** (no son los de `data/`): celdas de 16 m² (la real la fija el ADR); año de 60 días (primavera 1–15, verano 16–30, otoño 31–45, invierno 46–60); `factor_calendario` 6,0875; jornada de 8 h; `m2_por_trabajador[cultivo]` 400; `superficie_minima_m2` 16; los cultivos `mijo` y `lenteja` y el perenne `nopal` con los valores propuestos de «Parámetros» de la especificación; `pila_exterior` con `comida` sin límite; `consumo_dia` 18 kg por día natural (× k = 109,6 kg por día de juego); `comida_inicial` 3.287 kg (540 × k; tiempo observable, 2026-11-30); `factor_aporte_fijadora` 3; especie `nopal` de vegetación con `comida_kg_adulta` 6, `s_fructifica_min` 0,5, `s_madurez` 0,9, `s_plantula` 0,02, `anios_hasta_adulta` 4, ventana de fruto 76–90 (`dia_inicio_fruto` 76, `dias_maduracion` 8).
 
 Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-30 (todas las recomendadas): los criterios las reflejan y la columna «Depende de» dice cuáles. Si se cambia una, se cambian solo los criterios marcados.
 
@@ -67,11 +67,11 @@ Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-
 | CA-F6a | F6 | `mijo` con `R × p` = 0,667, celda de 16 m² → siembra −0,48 kg; cosecha raíz +0,53 y rastrojo 2,13 kg; primer paso (rastrojo a 1 año) pierde 2,13 × (1 − e^(−0,0384)) = 0,080 kg |
 | CA-F6b | F6 | `lenteja` (`f_fij` 3, `paja` 0,10, `raiz` 0,04, `R × p` 0,57) → raíz 1,09 kg y rastrojo 2,74 kg; la celda perdida con `Y` = 0,91 añade ese grano al rastrojo y no a la comida |
 | CA-F6c | F6 | Un aporte de −0,48 kg sobre una celda con `MO` 0,05 % → suelo no baja de 0 (su `clamp`); el rango del aporte −2 a 10 se cumple en todos los pasos del ciclo |
-| CA-F7 | F7 | `ef` 1, D 200 m, v 1,08, carga 20 → cosechar 0,0305 h/m² (≈ 262 m² por jornada); sembrar 0,035 h/m² (≈ 229 m²); `ef` 0,5 → 0,0605 h/m² |
-| CA-F8 | F8 | `mijo` salud 20 → `y_neto` 0,09 kg/m², A = 12.000 m², semilla 120 kg, `H_año` 780 h; salud 60 → A = 7.714 m²; `lenteja` salud 20 → A = 22.000 m²; `y_neto` ≤ 0 → «no se sostiene» (sin error) |
-| CA-F9 | F9 | 12.000 m², n = 12 → `T_siembra` 5 días, `T_cosecha` 4 ≤ 4,93; n = 6 → `A_cosechada` 7.888 m² (66 %); n = 6 y `ef` 0,5 → 3.944 m² (33 %); las celdas sin cosechar se pierden (CA-16) |
+| CA-F7 | F7 | `ef` 1, D 200 m, v 1,08, carga 20 → cosechar 0,0305 h/m² de referencia = 0,00501 h/m² en el sitio con k = 6,0875 (≈ 1.597 m² por jornada de juego); sembrar 0,035 h/m² de referencia (≈ 1.391 m²); `ef` 0,5 → 0,0605 h/m² de referencia = 0,00994 h/m² en el sitio |
+| CA-F8 | F8 | `mijo` salud 20 → `y_neto` 0,09 kg/m², consumo 6.574 kg (k = 6,0875), A = 73.050 m², semilla 730 kg, `H_año` 780 h en el sitio; salud 60 → A = 46.961 m²; `lenteja` salud 20 → A = 134.170 m²; `y_neto` ≤ 0 → «no se sostiene» (sin error) |
+| CA-F9 | F9 | 73.050 m², n = 12 → `T_siembra` 5 días, `T_cosecha` 4 ≤ 4,93 (F9 con k); n = 6 → `A_cosechada` 48.017 m² (66 %); n = 6 y `ef` 0,5 → 24.008 m² (33 %); las celdas sin cosechar se pierden (CA-16) |
 | CA-F10a | F10 | Nopal plantado el día 10: S = 0,477 el día 76 y 0,5016 el día 81 (fructifica desde el 81); S = 0,741 el día 150 (4,9 kg); S = 0,854 el día 210 (5,7 kg) |
-| CA-F10b | F10 | 200 plantas con `g_medio` 0,9 → 1.080 kg; superficie 1.250 m²; plantar 50 h; cosechar 275 h al año |
+| CA-F10b | F10 | 1.218 plantas con `g_medio` 0,9 → 6.574 kg; superficie 7.613 m²; plantar 50 h y cosechar 275 h al año en el sitio (k = 6,0875) |
 | CA-F10c | F10 | Nopal en grava (F 2,5, `v` 0,31, `v_pleno` 0,8) → `S_pot` 0,39 < 0,5: nunca fructifica; en arena (F 7,5) sí |
 
 ## Casos límite
@@ -89,7 +89,7 @@ Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-
 | CA-L09 | Todo el ciclo en grava (`v` 0,083 > `v_estres`) → `R` = 0,083 y rinde 0,2 kg por celda; en suelo con `v` = 0 la celda se pierde sin dar nada y la semilla queda en el rastrojo |
 | CA-L10 | Zona urbana sin pila → no hay semilla (no se siembra); cosechar deja el grano como montón donde se llena la carga; nada desaparece |
 | CA-L11 | Primer día parcial (Δ menor) y paso con Δ 9,13 → `R` suma exacta, mismo resultado que en pasos pequeños (invariante de tiempo) |
-| CA-L12 | `ef` 0,2 (colono sin experiencia) y 12.000 m² → `T_cosecha` = ⌈360 / (96 × 0,2)⌉ = 19 días > 4,93: se cosechan 3.154 m² (26 %) con n = 12 y el resto se pierde |
+| CA-L12 | `ef` 0,2 (colono sin experiencia) y 73.050 m² → `T_cosecha` = ⌈2.192 / (584,4 × 0,2)⌉ = 19 días > 4,93: se cosechan 19.208 m² (26 %) con n = 12 y el resto se pierde |
 | CA-L13 | Comando `plantar` rechazado por `distancia_min_m` (otra planta a 1 m) → se salta; no se reintenta en el mismo paso |
 | CA-L14 | Un mod añade un cultivo con una fase sin datos → se rechaza al arrancar; con todos los campos, funciona sin código nuevo |
 
@@ -97,23 +97,23 @@ Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-
 
 | ID | GIVEN / WHEN / THEN |
 |---|---|
-| CI-01 | **Puente del día 31.** GIVEN el campamento con 12 genéricos, zona `[mijo]` de 12.000 m² asignada el día 1 y el limo de arranque (salud 20), semilla de los 540 kg · WHEN se siembra del día 1 al 5 y no hay hambre aún · THEN las primeras celdas maduran desde el día ~17,4, la cosecha cabe en la ventana (CA-F9) y la pila recibe ≈ 1.200 kg brutos (1.080 netos de la semilla de 120 kg); la comida inicial tras la semilla (420 kg) se agota hacia el día ~24 y la primera cosecha (día ~21) llega antes; con siembra el día 8 (madura el 24,4) hay hambre breve, sin aviso (necesidades, regla 27) |
+| CI-01 | **Puente del día 31.** GIVEN el campamento con 12 genéricos, zona `[mijo]` de 73.050 m² asignada el día 1 y el limo de arranque (salud 20), semilla de los 3.287 kg · WHEN se siembra del día 1 al 5 y no hay hambre aún · THEN las primeras celdas maduran desde el día ~17,4, la cosecha cabe en la ventana (CA-F9) y la pila recibe ≈ 7.300 kg brutos (6.574 netos de la semilla de 730 kg); la comida inicial tras la semilla (2.557 kg) se agota hacia el día ~24 y la primera cosecha (día ~21) llega antes; con siembra el día 8 (madura el 24,4) hay hambre breve, sin aviso (necesidades, regla 27) |
 | CI-02 | **Cosecha contra hambre.** GIVEN una pila en 30 kg y el campo en ventana · WHEN los colonos comen y cosechan · THEN la comida sube con la cosecha y el hambre cesa sin que nada lo ordene |
 | CI-03 | **Rotación frente a monocultivo (suelo).** GIVEN dos zonas iguales de 5.000 m², una `[mijo]` y otra `[mijo, lenteja]`, 10 ciclos · WHEN se compara `MO` · THEN la rotada tiene mayor `MO` y mayor `Y` media; sin bonos fijos (P10) |
 | CI-04 | **Orden del paso.** GIVEN hidrología → suelo → vegetación → cultivos · WHEN un día cambia `H` · THEN `v` de hoy usa la `H` de hoy y vegetación y suelo reciben `c_cult` del cierre de ayer |
-| CI-05 | **Plantación sostiene a 12 colonos.** GIVEN 200 nopales plantados el día 10 en arena o limo · WHEN llega el año 4 · THEN la cosecha del verano da ≥ 1.080 kg con `v` = σ = 1 y menos con `v` menor (tabla de sensibilidad); la nopalera de arranque sin repoblar se agota hacia el día 191 (recolección F4) |
+| CI-05 | **Plantación sostiene a 12 colonos.** GIVEN 1.218 nopales plantados el día 10 en arena o limo · WHEN llega el año 4 · THEN la cosecha del verano da ≥ 6.574 kg con `v` = σ = 1 y menos con `v` menor (tabla de sensibilidad); la nopalera de arranque sin repoblar se agota hacia el día 191 (recolección F4) |
 | CI-06 | **Frontera con recolección.** GIVEN una zona `recoleccion` y una `cultivo` sobre la misma plantación · WHEN se dibujan · THEN se rechaza el solape; la plantación se cosecha solo desde su zona `cultivo` con F1 y F2 de recolección |
 | CI-07 | **Almacenamiento y semilla.** GIVEN una pila reservada por un transportista · WHEN un genérico reserva semilla · THEN la reserva compite por el orden de almacenamiento y la semilla reservada no se puede comer |
 | CI-08 | **Guardado.** GIVEN un campo en curso y una rotación · WHEN se guarda y se recarga · THEN cultivo, reloj, `R`, `p`, rastrojo, posición de rotación y reserva son idénticos; el hash coincide |
 | CI-09 | **Soak.** GIVEN una partida de 20 años de juego con semilla fija · WHEN se ejecuta SimCli dos veces · THEN el mismo hash; la masa de comida más suelo más rastrojo se conserva; sin NaN, sin fugas de memoria ni deriva del coste por paso |
 | CI-10 | **Calibración conjunta.** `paja_kg_m2`, `raiz_kg_m2`, `laboreo_kg_m2` y `anios_descomposicion_rastrojo` se calibran con los de suelo y vegetación (CA-11d de suelo y vegetación, S2b): ninguno se cambia sin repasar el otro lado |
 
-## Sensibilidad (superficie de `mijo` para 12 colonos; F8)
+## Sensibilidad (superficie de `mijo` para 12 colonos; F8, con k = 6,0875: consumo 6.574 kg; `H_año` en horas en el sitio)
 | Salud del suelo | `R̄` | `y_neto` (kg/m²) | A (m²) | `H_año` (h) |
 |---|---|---|---|---|
-| 10 | 0,333 | 0,040 | 27.000 | 1.755 |
-| 20 | 0,667 | 0,090 | 12.000 | 780 |
-| 30 o más | 1 | 0,140 | 7.714 | 501 |
+| 10 | 0,333 | 0,040 | 164.363 | 1.755 |
+| 20 | 0,667 | 0,090 | 73.050 | 780 |
+| 30 o más | 1 | 0,140 | 46.961 | 501 |
 
 Con la helada de floración un año de cada cuatro (`p̄` = 0,875), A sube un 14 % de media. El campo grande en suelo pobre es más trabajo que el nopal (275 h al año): es la tensión que el jugador ve y no una regla.
 
