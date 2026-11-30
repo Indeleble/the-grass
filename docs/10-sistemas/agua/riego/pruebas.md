@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Riego
 sistema: agua/riego
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [./especificacion.md]
 ---

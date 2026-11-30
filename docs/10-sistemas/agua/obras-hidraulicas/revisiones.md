@@ -1,5 +1,8 @@
 # Revisiones — Obras hidráulicas
 
+## Aprobación (2026-11-30)
+El usuario confirma N1 (la cara con acequia ocupa solo su celda baja) y aprueba la especificación y sus pruebas.
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED (con correcciones aplicadas en borrador)
 
 Modo: lean (primera revisión; la skill pide focal en un sistema núcleo, pero la sesión era sin especialistas por ahorro de tokens) · Tamaño: L · Especialistas: ninguno · Revisión independiente: sí · Bloqueos: 0 (3 errores de una sola lectura, corregidos) · Recomendaciones: 5 · Veredicto anterior resuelto: primera

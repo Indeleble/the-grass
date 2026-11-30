@@ -1,7 +1,7 @@
 ---
 titulo: Obras hidráulicas
 sistema: agua/obras-hidraulicas
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
@@ -69,7 +69,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 3. **Trazado y solera (la herramienta, F1).** El jugador traza una línea de caras 4-conexas o en diagonal (`interfaz/herramientas-de-trazado`; cómo se resuelve la esquina en diagonal es del ADR, pendiente de S-7). Para cada cara, la herramienta propone una solera: desciende desde la celda de arranque con `pendiente_trazado_defecto` por metro y nunca sube (F1). El jugador puede cambiar la pendiente o fijar la solera de un punto. **Física, no reglas:** si el terreno sube, la solera sigue bajando y el corte es más profundo (más coste); si la solera queda por encima de la superficie del agua, el agua no entra; si baja con el terreno, va más rápido. La herramienta enseña el perfil mientras se traza (un cálculo de la herramienta, no una predicción del mundo) y nada más.
    - **Tope constructivo:** una acequia no se puede cavar más honda que `profundidad_max_acequia_m` por debajo del terreno. Es un límite de lo que un surco estrecho aguanta, no una protección: el tramo que lo supera no se puede trazar; el jugador lo evita con un túnel (fuera del MVP) o con una zanja ancha de terraformación.
-   - **Ocupación:** una celda con un pozo o shaduf, o la celda de **menor cota** de una cara con acequia (la que fija `cota_terreno_i`; en empate, la de menor índice), queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan). Las **dos** celdas de una cara con acequia quedan bloqueadas para cambiar su columna de estratos mientras la acequia exista (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje). [PREGUNTA nueva N1: aplicada la recomendada (a): una cara con acequia ocupa solo su celda baja para sembrar y edificar, y bloquea la columna de las dos; alternativas (b): ocupa las dos celdas (con la separación útil de riego, ≈ 4 m, un campo regado quedaría casi sin superficie sembrable); (c): ocupa la mitad de cada una, imposible con celdas enteras.] Decisión del usuario, 2026-11-30: solera por pendiente descendente con tope de profundidad (pregunta 4), celdas ocupadas (10) y sin acequia bajo camino (13). La revisión (2026-11-30) solo concreta qué celda de la cara es la ocupada.
+   - **Ocupación:** una celda con un pozo o shaduf, o la celda de **menor cota** de una cara con acequia (la que fija `cota_terreno_i`; en empate, la de menor índice), queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan). Las **dos** celdas de una cara con acequia quedan bloqueadas para cambiar su columna de estratos mientras la acequia exista (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje). (Decisión del usuario, 2026-11-30, N1: una cara con acequia ocupa solo su celda baja para sembrar y edificar, y bloquea la columna de las dos.) Decisión del usuario, 2026-11-30: solera por pendiente descendente con tope de profundidad (pregunta 4), celdas ocupadas (10) y sin acequia bajo camino (13). La revisión (2026-11-30) solo concreta qué celda de la cara es la ocupada.
 
 4. **Excavación y material (pilar 3).** Cada tramo de acequia es un tramo de obra de tipo excavación: su volumen sale de F1. La tierra sacada **no desaparece**: se deposita como material suelto junto a la acequia, con la misma regla de `mundo/terraformacion` para el excedente de una excavación: el **acopio**. Las acequias no necesitan material de entrada. Decisión del usuario, 2026-11-30 (pregunta 9, opción a): el material excavado va a un montón suelto junto al tramo, como en una zanja de terraformación; descartadas: ignorarlo (< 0,5 m³ por cara) y levantar un bordo.
 
@@ -304,5 +304,5 @@ Ninguna abierta de reglas del usuario. Decisiones del usuario, 2026-11-30 (acept
 
 **Pendientes técnicos (no son preguntas):** esquina en diagonal (S-7); conducto bajo muro (solver); orden y reloj de la extracción al acuífero frente a «extracciones al empezar el paso» de hidrología (reglas 7 y F3); calibración de `P_colono_w`, η y `Q_cubo` en el soak.
 
-**Decisión nueva de la revisión del 2026-11-30 (recomendada aplicada, a confirmar):**
-- **N1.** Qué celda ocupa una cara con acequia: solo la de menor cota para sembrar y edificar, y ambas bloquean su columna (regla 3). Alternativa: ocupar las dos celdas.
+**Decisión nueva de la revisión del 2026-11-30 (confirmada por el usuario):**
+- **N1 (cerrada, usuario, 2026-11-30).** Qué celda ocupa una cara con acequia: solo la de menor cota para sembrar y edificar, y ambas bloquean su columna (regla 3).

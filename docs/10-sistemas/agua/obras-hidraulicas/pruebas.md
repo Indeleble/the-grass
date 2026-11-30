@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Obras hidráulicas
 sistema: agua/obras-hidraulicas
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [./especificacion.md]
 ---

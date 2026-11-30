@@ -1,5 +1,8 @@
 # Revisiones — Riego
 
+## Aprobación (2026-11-30)
+El usuario aprueba la especificación y sus pruebas.
+
 ## Revisión — 2026-11-30 — Verdict: APPROVED (con correcciones aplicadas en borrador)
 
 Modo: lean (primera revisión; sin especialistas por ahorro de tokens) · Tamaño: M · Especialistas: ninguno · Revisión independiente: sí · Bloqueos: 0 · Recomendaciones: 4 · Veredicto anterior resuelto: primera

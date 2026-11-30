@@ -9,7 +9,7 @@ Cómo llega el agua a los campos: infiltración desde los canales, acequias de c
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | borrador | 2026-11-30 | 0 |
-| [Pruebas](pruebas.md) | borrador | 2026-11-30 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-11-30 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-11-30 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-30 | — |
 <!-- indice:fin -->
