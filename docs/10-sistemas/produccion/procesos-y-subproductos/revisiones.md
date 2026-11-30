@@ -8,6 +8,9 @@ relacionados: [docs/10-sistemas/produccion/procesos-y-subproductos/especificacio
 
 # Revisiones: procesos y subproductos
 
+## Aprobación (2026-11-30)
+El usuario acepta la propuesta 8 (`masa_por_unidad_kg` decimal exacto en recursos) y aprueba la especificación y sus pruebas.
+
 ## Revisión 1 (2026-11-30, lean, misma sesión que redactó)
 Hecha por la sesión autora, por ahorro de tokens, no por una distinta como pide la skill: **conviene que la segunda ronda la haga otra sesión**. Contrastada con recursos (reglas 5, 6, 9, 10, 12, F4, masas), zonas (reglas 7, 8), almacenamiento (límites por defecto), edificios, atributos y necesidades.
 

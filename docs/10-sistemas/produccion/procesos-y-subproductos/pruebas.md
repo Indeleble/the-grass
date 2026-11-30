@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Procesos y subproductos
 sistema: produccion/procesos-y-subproductos
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [./especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/pruebas.md, docs/10-sistemas/produccion/zonas/pruebas.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md]
 ---

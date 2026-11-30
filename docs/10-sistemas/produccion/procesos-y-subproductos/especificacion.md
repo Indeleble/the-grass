@@ -1,7 +1,7 @@
 ---
 titulo: Procesos y subproductos
 sistema: produccion/procesos-y-subproductos
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, docs/10-sistemas/produccion/mineria/especificacion.md, docs/10-sistemas/agricultura/cultivos/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/tiempo/propuesta-tiempo-observable.md]
 ---
@@ -69,7 +69,7 @@ Decide **dónde** poner la mesa de corte y la compostera y **qué importa más**
 3. **Conservación por masa** (pilar 3; F1). Un proceso **no crea masa ni la pierde sin destino**: la masa consumida en un ciclo (F2 de recursos) es exactamente la masa de sus salidas más la devuelta al mundo.
    - Las salidas se declaran por **fracción de masa**, no por cantidad: la cantidad de cada una sale de `fraccion × masa_consumida / masa_por_unidad`. Así cambiar la masa de un recurso en `data/` no rompe la conservación.
    - Lo que se pierde físicamente (agua que se evapora, CO₂ de un compost o de una hoguera) se declara como **devuelto al mundo** en una **forma de la lista cerrada** `atmosfera` (vapor de agua y gases). Es una **salida** de tipo «devuelta al mundo» de los recursos consumidos. Decisión del usuario, 2026-11-30 (pregunta 2): la forma `atmosfera` se añade a la lista cerrada de formas de devolución.
-   - **Exactitud con masas distintas.** La conservación se comprueba en **kg**, no en unidades: cada entrada aporta `cantidad × ρ` y cada salida `fraccion × M` (exacta). Para que `q_j = fraccion_j × M / ρ_j` y `q_j × ρ_j` vuelvan a dar la masa sin resto, `masa_por_unidad_kg` es un **decimal exacto** en `data/` y las cantidades son exactas (racionales: 40 kg de serrín son 2/30 m³, sin redondeo). Un float no garantiza la igualdad. [PREGUNTA: aplicada la recomendada — propuesta 8 a recursos: `masa_por_unidad_kg` pasa de float a decimal exacto; el ADR de cantidades exactas fija el tipo.]
+   - **Exactitud con masas distintas.** La conservación se comprueba en **kg**, no en unidades: cada entrada aporta `cantidad × ρ` y cada salida `fraccion × M` (exacta). Para que `q_j = fraccion_j × M / ρ_j` y `q_j × ρ_j` vuelvan a dar la masa sin resto, `masa_por_unidad_kg` es un **decimal exacto** en `data/` y las cantidades son exactas (racionales: 40 kg de serrín son 2/30 m³, sin redondeo). Un float no garantiza la igualdad. (Decisión del usuario, 2026-11-30 — propuesta 8 a recursos: `masa_por_unidad_kg` pasa de float a decimal exacto; el ADR de cantidades exactas fija el tipo.)
    - Un proceso solo consume recursos **libres y reservados por él** (recursos, regla 8), nunca lo comprometido de un grupo.
 4. **El ciclo** (F1, F3; la unidad de trabajo). Un colono con un puesto de proceso hace tandas de ciclos:
    1. **Reserva y recoge** las entradas de un almacenamiento con lo reservable (recursos, F3), el más cercano en línea recta al sitio y, en empate, el de menor identificador. Va a buscarlas él mismo: en el MVP no hay entrega a domicilio (transporte, regla 5), como la leña del calor. Decisión del usuario, 2026-11-30 (pregunta 9).
@@ -369,8 +369,8 @@ Todos provisionales hasta el soak (`/soak-test`); las masas son las físicas del
 - **Índice de reservas por proceso y prioridad**, recalculado por evento (como el índice de huecos de almacenamiento).
 
 ## Preguntas abiertas
-Ninguna. Las once preguntas están resueltas por el usuario (2026-11-30); la 11.ª (límite de `residuos_vegetales` en un local) se cerró así: **lo sube el jugador** (una condición, pilar 2), sin almacenamiento propio en la compostera. Lo provisional hasta el soak (valores de Parámetros) no es pregunta. La decisión de la segunda revisión (propuesta 8) va marcada `[PREGUNTA: aplicada la recomendada …]` en la regla 3 y se resuelve al aprobar.
+Ninguna. Las once preguntas están resueltas por el usuario (2026-11-30); la 11.ª (límite de `residuos_vegetales` en un local) se cerró así: **lo sube el jugador** (una condición, pilar 2), sin almacenamiento propio en la compostera. Lo provisional hasta el soak (valores de Parámetros) no es pregunta. La propuesta 8 de la segunda revisión la aceptó el usuario al aprobar (2026-11-30).
 
 ## Cambios en los documentos aprobados (resumen)
-Propuestas 1 a 7 aplicadas en modo admin el 2026-11-30 (sesión `adm-procesos`; ver la entrada «Cambio admin (2026-11-30): propagación de procesos y subproductos» de cada `revisiones.md`). Propuesta 8 (`masa_por_unidad_kg` decimal exacto en recursos), de la segunda revisión: pendiente del usuario.
+Propuestas 1 a 7 aplicadas en modo admin el 2026-11-30 (sesión `adm-procesos`; ver la entrada «Cambio admin (2026-11-30): propagación de procesos y subproductos» de cada `revisiones.md`). Propuesta 8 (`masa_por_unidad_kg` decimal exacto en recursos), de la segunda revisión: aceptada por el usuario y aplicada en modo admin el 2026-11-30.
 
