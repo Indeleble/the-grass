@@ -1,0 +1,15 @@
+# viajes viajes --out C:\GameDev\The Grass\.claude\worktrees\spike-bucle\prototypes\spike-bucle-entidades\resultados\2026-11-30-viajes.txt
+# 2026-11-30 16:27 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+velocidad_m_s=1.30 (sin crédito: el tramo empieza en el límite de un paso y acaba en el paso en que llega; el comando se aplica en k + 1)
+paso=12s sin_credito: 5m:4s->12s(+212%) 10m:8s->12s(+56%) 20m:15s->24s(+56%) 50m:38s->48s(+25%) 100m:77s->84s(+9%) 200m:154s->156s(+1%) 500m:385s->396s(+3%)
+paso=12s con_credito: tiempo del colono exacto (+0 %); el efecto en el mundo (montón) se ve al inicio del paso siguiente: retraso medio 6.0 s, máximo 12 s
+paso=15s sin_credito: 5m:4s->15s(+290%) 10m:8s->15s(+95%) 20m:15s->30s(+95%) 50m:38s->45s(+17%) 100m:77s->90s(+17%) 200m:154s->165s(+7%) 500m:385s->390s(+1%)
+paso=15s con_credito: tiempo del colono exacto (+0 %); el efecto en el mundo (montón) se ve al inicio del paso siguiente: retraso medio 7.5 s, máximo 15 s
+paso=30s sin_credito: 5m:4s->30s(+680%) 10m:8s->30s(+290%) 20m:15s->30s(+95%) 50m:38s->60s(+56%) 100m:77s->90s(+17%) 200m:154s->180s(+17%) 500m:385s->390s(+1%)
+paso=30s con_credito: tiempo del colono exacto (+0 %); el efecto en el mundo (montón) se ve al inicio del paso siguiente: retraso medio 15.0 s, máximo 30 s
+paso=60s sin_credito: 5m:4s->60s(+1460%) 10m:8s->60s(+680%) 20m:15s->60s(+290%) 50m:38s->60s(+56%) 100m:77s->120s(+56%) 200m:154s->180s(+17%) 500m:385s->420s(+9%)
+paso=60s con_credito: tiempo del colono exacto (+0 %); el efecto en el mundo (montón) se ve al inicio del paso siguiente: retraso medio 30.0 s, máximo 60 s
+latencia paso=12s: 0.1x=0.833s 0.25x=0.333s 1x=0.083s 5x=0.017s 50x=0.002s
+latencia paso=15s: 0.1x=1.042s 0.25x=0.417s 1x=0.104s 5x=0.021s 50x=0.002s
+latencia paso=30s: 0.1x=2.083s 0.25x=0.833s 1x=0.208s 5x=0.042s 50x=0.004s
+latencia paso=60s: 0.1x=4.167s 0.25x=1.667s 1x=0.417s 5x=0.083s 50x=0.008s
