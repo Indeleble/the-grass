@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Atributos y habilidades
 
+## Cambio admin (2026-11-30): propagación de procesos y subproductos
+Fuente: `produccion/procesos-y-subproductos`, propuesta 5. `estado: aprobado` se mantiene. La lista de categorías está en la regla 8 (la propuesta decía «regla 3»): Artesanía existe en el MVP, con Fuerza en `trocear_madera` (Resistencia secundaria) y Resistencia en `compostar`. Prueba: CA-74. `[PREGUNTA: aplicada la recomendada — la habilidad de Artesanía crece por horas del proceso en curso, como Logística; confirmar con colonos/trabajo]`.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuentes: `logistica/transporte` (regla 2) y `agricultura/cultivos` (propuesta 6). `estado: aprobado` se mantiene. Logística (referencia Resistencia) y Agricultura ya estaban en la lista de categorías del MVP y en `categorias_habilidad`: se anota que ambas sistemas las confirman, sin categoría nueva.
 

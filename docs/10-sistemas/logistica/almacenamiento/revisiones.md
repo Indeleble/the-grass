@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Registro de revisiones — Almacenamiento
 
+## Cambio admin (2026-11-30): propagación de procesos y subproductos
+Fuente: `produccion/procesos-y-subproductos`, propuesta 2. `estado: aprobado` se mantiene. Regla 2: `pila_exterior` admite `serrin` y `compost`. Regla 5: aviso del límite 0 de `residuos_vegetales` (lo sube el jugador; decisión del usuario). Tabla de flujos de la Economía y «Contenido en `data/`» al día; sin cambio de código. Parámetros nuevos: factor de apilado de `serrin` (1,3) y `compost` (1,2). `[PREGUNTA: aplicada la recomendada — factores de apilado propuestos por esta sesión, porque la validación los exige]`. Pruebas: CA-66 y CA-67.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `logistica/transporte` (regla 1 y revisiones, aprobada). `estado: aprobado` se mantiene. La frontera con transporte deja de ser propuesta: confirmada con los 8 ajustes (listados tras la tabla de frontera); desaparecen los «provisional» sobre tierra y piedra sueltas y sobre «En tránsito → Suelta». Sin cambio de reglas propias.
 

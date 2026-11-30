@@ -92,6 +92,7 @@ Los criterios propios se comprueban con zonas, almacenamiento y dobles de prueba
 | CA-74 | GIVEN el campamento WHEN el jugador abre la herramienta de zonas de explotación THEN puede asignarle una zona a mano y usar «crear zona» desde él como desde un edificio de trabajadores | Reglas 14 y 16; Q2 | captura |
 | CA-75 | GIVEN el tipo `extraccion` con casillas por material (piedra, arcilla…) WHEN el jugador activa solo piedra THEN el contenido cuenta solo las celdas elegibles de piedra y `cap(x)` lo refleja; `tala` y `recoleccion` declaran su dominio y su `m2_por_trabajador` en `data/` | Regla 14; F4; Q11 | automático |
 | CA-76 | GIVEN una zona de explotación con celdas libres WHEN se coloca un edificio o una pila sobre ellas THEN la colocación nunca se rechaza por la zona; esas celdas dejan de contar mientras estén ocupadas y vuelven a contar al demolerlo | Regla 14 | automático |
+| CA-78 | GIVEN una zona urbana con una caseta funcional de aforo 4 y un proceso `compostar` (ancla: subzona `compostera`) WHEN no hay subzona `compostera` THEN el proceso no es operativo por falta de ancla; WHEN el jugador delimita una `compostera` dentro de la zona THEN es Operativo y el panel lista su estado y prioridad. Un `aserradero` (edificio) no se puede delimitar como subzona, y `mesa_de_corte` y `secadero` no existen como tipos del MVP (se rechazan en la validación de datos) | Regla 4 (`compostera` como subzona de proceso del MVP; cambio admin 2026-11-30) | automático |
 
 ## Integración (se cierran con las historias del otro sistema)
 

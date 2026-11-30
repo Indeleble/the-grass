@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Edificios
 
+## Cambio admin (2026-11-30): propagación de procesos y subproductos
+Fuente: `produccion/procesos-y-subproductos`, propuesta 4. `estado: aprobado` se mantiene. Catálogo del MVP (regla 1) y Parámetros: tipo `aserradero`, función `proceso`, `puestos_proceso` = 2. Costes, lados y superficie mínima, sin fijar. `[PREGUNTA: aplicada la recomendada — sin columna en la tabla de tipos hasta que el usuario fije costes, lados y superficie del aserradero]`. Prueba: CA-117.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Las horas por unidad siguen en cifras reales; el factor k = `factor_calendario` entra en el avance de obras (F2). Ejemplo de F4 y CA-27 recalculados: 22 h de referencia por colono = 3,61 h en sitio = 219 pasos (60, 119 y 40) en lugar de 1.320. Jornada y producción de los edificios de proceso: sus flujos × k los fija `produccion/procesos-y-subproductos` (fuera de mis rutas; nota para la principal). `estado` sin cambios.
 
