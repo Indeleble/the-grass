@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `colonos/transporte` (regla 2; revisiones, recomendación de propagar). `estado: aprobado` se mantiene. El contrato de intenciones con `colonos/transporte` (destino o secuencia, motivo `necesidad`, coste de camino; reglas 12 y 28) deja de ser provisional. Sin cambio de reglas propias.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Fuente: `partida/tiempo/propuesta-tiempo-observable.md`. `estado: aprobado` se mantiene. Regla 21 (lo visible ×1; lo que el colono saca del mundo × k = `factor_calendario`), F2 (escala de flujo; el nivel sube igual), F4 (calibración de leña × k: 17,8–43,2 m³; arranque ~42,6 m³), F6 (9,13 kg y 18,26 l por colono y día de juego; 109,6 kg para 12), caducidad futura como tasa lenta, comida inicial 3.287 kg (sigue durando 30 días de juego: día 31 intacto) y nota de escala + CA-89 a CA-92 en pruebas. `[PREGUNTA: aplicada la recomendada — caducidad como tasa lenta]`. El agua bebida y su aporte diario escalan también × k (nota para `agua/hidrologia`).
 

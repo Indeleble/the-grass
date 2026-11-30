@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ocio
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `colonos/transporte` (regla 2; revisiones). `estado: aprobado` se mantiene. Contrato con `colonos/transporte` confirmado (reglas 13 y 14): el motivo de la intención de paseo es `ocio` en transporte; se anota la equivalencia con el «motivo `paseo`» de este documento. `[PREGUNTA: aplicada la recomendada — mantener «paseo» como nombre de la actividad y `ocio` como motivo de transporte]`.
+
 ## Aprobación (2026-11-29)
 Aprobada por el usuario tras la segunda revisión (APPROVED).
 

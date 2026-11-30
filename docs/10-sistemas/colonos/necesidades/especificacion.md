@@ -435,7 +435,7 @@ La fórmula `ceniza` se define, por quema, como:
 | logistica/almacenamiento | Fuerte | Almacenamientos con comida y leña libres | Aprobada; nos lista (leña; `comida` admitida en `pila_exterior`, regla 2) |
 | colonos/ciclo-de-vida | Fuerte | Edad, nacimiento, muerte, familia | Sin especificación. Contrato provisional (muerte por privación y edad adulta: decisiones del usuario, 2026-11-27) |
 | colonos/trabajo | Fuerte | Franjas de trabajo, disponibilidad, rendimiento | Sin especificación. Contrato provisional |
-| colonos/transporte | Fuerte | Coste de camino, intención de ir, llegada | Sin especificación. Contrato provisional (decisión del usuario, 2026-11-27) |
+| colonos/transporte | Fuerte | Coste de camino, intención de ir, llegada | Aprobada (2026-11-30). Contrato confirmado (decisión del usuario, 2026-11-27; reglas 2, 6 y 8 de transporte: secuencia de destinos, motivo `necesidad`, coste de camino) |
 | construccion/edificios | Débil en el MVP (sin ellos, todos al raso) | Viviendas y plazas | Sin especificación. Contrato provisional (asignación de plazas: decisión del usuario, 2026-11-27) |
 | partida/inicio-y-fin | Débil | Campamento, existencias iniciales | Enlaza `partida/inicio-y-fin` (borrador; campamento y existencias iniciales: decisiones del usuario, 2026-11-27) |
 | colonos/atributos-y-habilidades | Débil | `jornada_referencia_h` (8 h) | Aprobada: coincide con la jornada vigente |
@@ -580,7 +580,7 @@ Las 16 primeras, resueltas por el usuario el 2026-11-27 (la recomendación). La 
 9. **Resuelta (usuario, 2026-11-27): `lena_arranque_min_m3` de generación.** Subirlo de 3 a 5. Es un cambio de `mundo/generacion-del-mapa` (aprobada), ya aplicado (Parámetros).
 10. **Resuelta (usuario, 2026-11-27): niños y edad adulta.** `factor_consumo_nino` = 0,5; el límite de la infancia (14) lo confirmó ciclo de vida como `edad_fin_infancia_anios` y necesidades lo lee de la etapa (2026-11-29).
 11. **Resuelta (usuario, 2026-11-27): avisos de la regla 24.** Adoptar `colono_en_carencia` (crítico, icono con texto) y `sin_existencias` (informativo), ya añadidos al catálogo de `interfaz/avisos` (aprobada). Sin aviso de falta de refugio.
-12. **Resuelta (usuario, 2026-11-27): quién mueve al colono hacia la fuente.** Este sistema emite la intención (destino y motivo); `colonos/transporte` la ejecuta; trabajo cede al colono mientras dure. Contrato provisional.
+12. **Resuelta (usuario, 2026-11-27): quién mueve al colono hacia la fuente.** Este sistema emite la intención (destino y motivo); `colonos/transporte` la ejecuta; trabajo cede al colono mientras dure. Contrato confirmado por `colonos/transporte` (2026-11-30): la intención de necesidad sustituye a la vigente y no se recuerda, quien la emitió la reemite.
 13. **Resuelta (usuario, 2026-11-27): existencias iniciales.** `partida/inicio-y-fin` da comida para `dias_comida_inicial` = 30 días de la colonia (540 kg con 12 colonos; 3.287 kg desde el Cambio admin 2026-11-30, × k) y la leña de arranque de generación; el soak lo calibra.
 14. **Resuelta (usuario, 2026-11-27): trabajo extra y descanso.** Nada en el MVP: el descanso baja igual trabajando que no (F1); si el trabajo duro hubiera de cansar más, entra con `colonos/animo`.
 15. **Resuelta (usuario, 2026-11-27): consumo de ayer en el resumen.** Se muestra (dato pasado); el consumo de hoy y los días que quedan, no (regla 20).
