@@ -11,10 +11,10 @@ origen: sesión en paralelo adr-numeros (sin usuario delante); criterio entre eq
 # ADR-0004 — Cantidades exactas y números deterministas
 
 ## Resumen
-La simulación necesita que lo que se conserva (agua, tierra, recursos, trabajo, tiempo) se sume sin error durante siglos y que lo real (atributos, clima, ocio, pendientes) dé los mismos bits en cualquier equipo. Se decide: cantidades en `long` en unidad mínima con un acumulador racional compartido, y reales en `double` con funciones matemáticas propias en C# sin FMA (opción B del spike SP-4), con las tablas (C) como alternativa a confirmar por el usuario.
+La simulación necesita que lo que se conserva (agua, tierra, recursos, trabajo, tiempo) se sume sin error durante siglos y que lo real (atributos, clima, ocio, pendientes) dé los mismos bits en cualquier equipo. Se decide: cantidades en `long` en unidad mínima con un acumulador racional compartido, y reales en `double` con funciones matemáticas propias en C# sin FMA (opción B del spike SP-4, decidida por el usuario el 2026-11-30).
 
 ## Fecha de la decisión
-2026-11-30 (decisión del usuario: el hash de partida debe ser igual en todos los equipos). La elección entre B y C queda a su confirmación; recomendada B.
+2026-11-30 (decisiones del usuario: hash igual en todos los equipos y opción B).
 
 ## Última verificación
 2026-11-30, frente a SP-4 (`spike-numeros-deterministas.md`, concluyente), `determinismo.md` §5, las filas TR citadas, ADR-0001 (aprobado) y ADR-0005 (borrador, A-3 decidida). No toca APIs de Godot.
@@ -35,7 +35,7 @@ La simulación necesita que lo que se conserva (agua, tierra, recursos, trabajo,
 | TR-obras-001 | Trabajo y avance exactos | Trabajo en ms de trabajo en `long` (milésimas de segundo), mismo criterio que el volumen |
 | TR-edif-001 | `A`, `P`, volúmenes, cotas y fracciones exactos | Enteros en unidad mínima y `Ratio`; la unidad de longitud y cota y el tamaño de celda son de ADR-0008, con la condición de D1 |
 | TR-trab-002 | Horas del día, eficiencia y `⌊n × fraccion⌋` exactos | Tiempo en ms; fracciones como `Ratio`; suelo en enteros de 128 bits intermedios (D3) |
-| TR-suelo-005 | Tipo de las cantidades de enmienda y de `mo_pct` | Enmienda en g o cm³ enteros. `mo_pct`: ver D1 `[PREGUNTA: aplicada la recomendada]` |
+| TR-suelo-005 | Tipo de las cantidades de enmienda y de `mo_pct` | Enmienda en g o cm³ enteros. `mo_pct`: ver D1 (decisión del usuario, 2026-11-30) |
 | TR-recur-002 | Σ q y Σ q·a exactos por lote; redondeo del destino y reparto al partir | q en unidad mínima, a en ms, Σ q·a en `Int128`; reparto entero con resto asignado (D3) |
 | TR-clima-002 | Suma exacta de las tormentas de una estación | Cantidades discretas y reparto entero cuya suma es el total por construcción (D3) |
 | TR-cult-004 | Integración exacta del rastrojo y del reloj del cultivo con Δ variable | Δ en ms enteros y tasas como `Ratio` con acumulador: el resultado no depende de cómo se parte Δ |
@@ -97,7 +97,7 @@ Cantidades: acumulador racional con diferencia 0 en 1e9 actos y solo entregas de
 Con el criterio «igual en todos los equipos», el orden del spike es **B, C, A**, con D descartada.
 
 ## Decisión
-**Cantidades (D1–D4): decididas según la recomendación de `vision-general.md` (decisión 7) y SP-4.** **Reales (D5–D8): se desarrolla B como decisión propuesta**; el criterio entre equipos está decidido por el usuario y B frente a C queda a su confirmación (ver «Decisión del usuario»). **Reglas de uso (D9–D11):** valen con B y con C.
+**Cantidades (D1–D4): decididas según la recomendación de `vision-general.md` (decisión 7) y SP-4.** **Reales (D5–D8): B, decisión del usuario (2026-11-30).** **Reglas de uso (D9–D11):** valen con B y con C.
 
 ### D1. Cantidades en `long` en unidad mínima
 Todo lo que se conserva o se acumula es un entero de 64 bits con signo en la unidad mínima de su magnitud:
@@ -111,7 +111,7 @@ Todo lo que se conserva o se acumula es un entero de 64 bits con signo en la uni
 
 - **cm³ y no mm³:** mm³ desborda al sumar el volumen de un mapa de 8 km.
 - Longitudes, cotas y tamaño de celda son de ADR-0008, con una condición de este ADR: área de celda × unidad de cota debe dar un número entero de cm³.
-- Las magnitudes intensivas o derivadas que no se conservan (un atributo, una temperatura, un porcentaje calculado) son `double`. `[PREGUNTA: aplicada la recomendada]` `mo_pct` (TR-suelo-005): el estado es la materia orgánica como cantidad entera por celda y `mo_pct` se deriva de ella en `double` al leerlo; si la especificación de suelo lo trata como estado propio, pasa a `double` guardado.
+- Las magnitudes intensivas o derivadas que no se conservan (un atributo, una temperatura, un porcentaje calculado) son `double`. Decisión del usuario (2026-11-30): `mo_pct` (TR-suelo-005): el estado es la materia orgánica como cantidad entera por celda y `mo_pct` se deriva de ella en `double` al leerlo; si la especificación de suelo lo trata como estado propio, pasa a `double` guardado.
 - Una magnitud nueva (de un sistema o de un mod) declara su unidad mínima con el mismo criterio; no se añaden unidades por ADR.
 
 ### D2. Desbordamiento
@@ -150,7 +150,7 @@ Los reales de la simulación son `double` (IEEE 754 binary64). **`float` queda p
 ### D8. Lo que ADR-0005 encarga a este ADR
 - **`u ∈ [0, 1)`:** `Unit = (bits >> 11) × 2⁻⁵³`, exacto en `double`.
 - **`u ∈ (0, 1)`** para lo que toma logaritmos: `OpenUnit = (2 × (bits >> 12) + 1) × 2⁻⁵³`, exacto (53 bits), nunca 0 ni 1.
-- **Normal:** por inversa de la distribución sobre `OpenUnit`, una tirada por valor y monótona, con una aproximación racional (propuesta: algoritmo AS 241 de Wichura, que solo usa `+ − × ÷`, `Sqrt` y `DetMath.Log`). `[PREGUNTA: aplicada la recomendada]` SP-4 midió Box-Muller, no la inversa: su error (≤ 1e-6, clima) y sus vectores dorados son criterio de validación de la primera historia.
+- **Normal:** por inversa de la distribución sobre `OpenUnit`, una tirada por valor y monótona, con una aproximación racional (propuesta: algoritmo AS 241 de Wichura, que solo usa `+ − × ÷`, `Sqrt` y `DetMath.Log`). Decisión del usuario (2026-11-30). SP-4 midió Box-Muller, no la inversa: su error (≤ 1e-6, clima) y sus vectores dorados son criterio de validación de la primera historia.
 - **Weibull:** `escala × Exp(Log(−Log(u)) / forma)` con `OpenUnit`.
 - **Punto en el anillo (ocio F3):** `θ = 2π·u₁`, `r = Sqrt(r_min² + u₂·(r_max² − r_min²))`, celda por `Floor`; 2π es una constante `double` literal fija.
 - **Probabilidad:** las de `data/` son `Ratio` (D4) y se tiran con `Chance` en enteros. Una probabilidad calculada en tiempo de ejecución (depende de un atributo) es un `double` y se compara con `Unit(key) < p`.
@@ -365,13 +365,13 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 - **Sincronía con las especificaciones:** NOT ASSESSED en detalle: por ahorro de tokens no se abrieron las especificaciones, solo las filas TR. Los nombres usados (`factor_calendario`, `masa_por_unidad_kg`, `mo_pct`, `v_ap`, F2, F3, F7) son los de esas filas y del spike.
 
 ## Preguntas abiertas
-1. [PREGUNTA] **B o C para las funciones reales.** Recomendada y desarrollada: B. La decide el usuario.
-2. [PREGUNTA: aplicada la recomendada] Normal por inversa con AS 241 (lo que propone ADR-0005); sin medir en SP-4.
-3. [PREGUNTA: aplicada la recomendada] `mo_pct` derivado en `double` de una cantidad entera de materia orgánica por celda; depende de cómo lo trate la especificación de suelo.
-4. [PREGUNTA: aplicada la recomendada] Envoltorios por magnitud (`Volume`, `Mass`…) en vez de `long` desnudo, y aritmética `checked`.
-5. [PREGUNTA: aplicada la recomendada] Fuera de dominio, `DetMath` lanza excepción en vez de saturar.
-6. [PREGUNTA: aplicada la recomendada] Test de arquitectura con `System.Reflection.Metadata` (sin dependencias). Un analizador de API prohibidas daría el error al compilar, pero es una dependencia nueva: requiere el permiso del usuario.
-7. [PREGUNTA] Con qué equipos se hace la comprobación en otra CPU y en ARM64 (criterio 2) y si bloquea la aprobación o queda como condición posterior. Recomendada: no bloquea; se ejecuta en cuanto exista `DetMath` y haya un segundo equipo.
+1. Cerrada (decisión del usuario, 2026-11-30): B.
+2. Cerrada (decisión del usuario, 2026-11-30). Normal por inversa con AS 241 (lo que propone ADR-0005); sin medir en SP-4.
+3. Cerrada (decisión del usuario, 2026-11-30). `mo_pct` derivado en `double` de una cantidad entera de materia orgánica por celda; depende de cómo lo trate la especificación de suelo.
+4. Cerrada (decisión del usuario, 2026-11-30). Envoltorios por magnitud (`Volume`, `Mass`…) en vez de `long` desnudo, y aritmética `checked`.
+5. Cerrada (decisión del usuario, 2026-11-30). Fuera de dominio, `DetMath` lanza excepción en vez de saturar.
+6. Cerrada (decisión del usuario, 2026-11-30). Test de arquitectura con `System.Reflection.Metadata` (sin dependencias). Un analizador de API prohibidas daría el error al compilar, pero es una dependencia nueva: requiere el permiso del usuario.
+7. Cerrada (decisión del usuario, 2026-11-30): no bloquea la aprobación. Queda como criterio de validación: con qué equipos se hace la comprobación en otra CPU y en ARM64 (criterio 2) y si bloquea la aprobación o queda como condición posterior. Recomendada: no bloquea; se ejecuta en cuanto exista `DetMath` y haya un segundo equipo.
 8. [PREGUNTA] Dominio final de cada función: lo fija la primera historia con las especificaciones delante.
 
 ## Recomendación
@@ -384,5 +384,4 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 
 ## Decisión del usuario
 - **Decidido (2026-11-30):** el hash de partida debe ser igual en todos los equipos. En consecuencia, `System.Math` (A) queda descartado para las funciones trascendentes de la simulación y la coma fija Q32.32 (D), por resolución.
-- **Pendiente de confirmación:** B (recomendada, desarrollada en «Decisión») frente a C (tablas). Las cantidades (D1–D4) siguen la recomendada de `vision-general.md` y de SP-4 y se confirman al aprobar.
-- Al decidir: anotar aquí la opción y la fecha, cerrar las preguntas 1 a 7 y aprobar con `/architecture-decision aprobar ADR-0004`. Después puede aprobarse ADR-0005.
+- **Decidido (2026-11-30): B**, funciones propias en `double` sin FMA. Se confirman las cantidades (D1–D4) y las preguntas 2 a 6. La comprobación en otra CPU y en ARM64 no bloquea la aprobación: es criterio de validación de la primera historia de `DetMath`.
