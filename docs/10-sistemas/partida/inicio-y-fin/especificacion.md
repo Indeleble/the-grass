@@ -45,6 +45,7 @@ Un grupo de refugiados llega al valle al amanecer del primer día de primavera. 
    - **Hogar por defecto** de los colonos sin plaza (necesidades regla 8 del hogar): duermen al raso con `factor_descanso_al_raso`.
    - **Zona urbana implícita** con aforo `aforo_inicial_campamento` (= los colonos iniciales; trabajo F del aforo, que lo descuenta al crecer las zonas con dominio). Actúa como un **edificio de trabajadores**: sus **genéricos hacen de todo** el dominio que se le asigne (tala, recolección…), con comedor del mediodía (recolección Q10) y almacenamiento propio.
    - **Almacenamiento inicial** (regla 6).
+   - **Plazas de concepción** (E-A10; decisión del usuario, 2026-11-30: el campamento exige plaza libre para concebir): `plazas_campamento` = 12 (`data/`). Son plazas de refugio, no de trabajo: no bajan al crecer las zonas con dominio (el aforo de trabajo, sí). Una plaza libre es `plazas_campamento` menos los colonos Vivos cuyo hogar es el campamento; ciclo de vida (regla 15.3) la comprueba al concebir y este sistema solo define el dato. Con 12 fundadores el campamento está lleno desde el primer paso: nadie concibe allí hasta que una vivienda libere a alguien. `[PREGUNTA: aplicada la recomendada — valor 12 = colonos iniciales, provisional hasta el soak; sin base numérica propia: el único dato del campamento es que acoge a los 12 fundadores (aforo_inicial_campamento, F3) y la comida inicial dura 30 días]`.
 6. **Pila del campamento: dos `pila_exterior`** (una para leña y madera, otra para la comida; almacenamiento; recolección R21 y R24). El campamento es la única zona urbana con pila desde el día 1 y es el destino de lo que recogen sus genéricos (recolección regla 8). Sus **límites por defecto** son `limite_lena_campamento_m3` = 24,4 m³ de leña y `limite_madera_campamento_m3` = 36,5 m³ de madera (4,0 y 6,0 × k desde el Cambio admin 2026-11-30, coherentes con la leña inicial de 6,09 m³) (valores provisionales hasta el soak; son de recolección, aquí solo se aplican). La comida se guarda en `pila_exterior`, que la admite (almacenamiento; necesidades regla 9). (Decisión del usuario, 2026-11-30: la pila del campamento son dos `pila_exterior` separadas, una para leña y madera y otra para la comida; la `pila_de_material` es solo para piedra y tierra, de minería.)
    - **Tipo de pila (decisión del usuario, 2026-11-30):** según `logistica/almacenamiento` (regla 2), la `pila_de_material` solo admite piedra y tierra. El campamento tiene dos `pila_exterior` separadas: la de leña y madera (junto al punto de inicio) y la de comida.
    - **Suelo que ocupa** (almacenamiento F1: `V_cap = A × altura_pila_m`, F2: m³ aparentes = m³ × `volumen_apilado_m3_por_unidad`). Con `altura_pila_m` = 1,5, leña a 2,0 y madera a 1,5: 24,4 × 2,0 = 48,8 y 36,5 × 1,5 = 54,75, en total 103,55 m³ aparentes, que a 1,5 m de altura piden 103,55 / 1,5 = **69,03 m²**. La pila de leña y madera reserva **70 m²** (70 celdas de 1 m, un rectángulo de 7 × 10 celdas; capacidad 105 m³ aparentes) desde el primer paso, con los dos límites llenos a la vez. Las existencias iniciales (6,09 m³ de leña = 12,18 m³ aparentes) cubren 8,12 m² y el montón crece sobre el resto. La comida (3.287 kg) vive en **su propia `pila_exterior`, contigua a la de leña y madera**, sin reserva por límite (sin tope por defecto): 3.287 kg × 0,0025 m³ aparentes/kg (factor de apilado de la comida) = 8,2 m³ aparentes, que a 1,5 m de altura piden 5,48 m², es decir **6 celdas** (rectángulo de 2 × 3) al empezar; crece solo si el volumen aparente lo pide. `[PREGUNTA: aplicada la recomendada — 6 celdas contiguas a la pila de leña y madera, factor 0,0025 tomado de la escala de almacenamiento; confirmar al integrar]`.
@@ -83,7 +84,8 @@ Cargar una partida Terminada entra directamente en Terminada, en pausa, con su r
 - **ciclo-de-vida:** ofrece `crear_colono_inicial(edad)` y el estado Colonia extinta; este sistema decide número y edades y reacciona a la extinción.
 - **necesidades:** pide el campamento (hogar por defecto) y las existencias iniciales de comida y leña.
 - **trabajo, recoleccion, almacenamiento:** el campamento como zona urbana implícita y edificio de trabajadores; su pila y sus límites.
-- **colonos/transporte (C-A5, recomendada del informe):** coloca a los fundadores en el punto de inicio cuando este sistema emite el comando de creación de cada colono (junto con ciclo de vida, que emite el suyo para los nacidos); este sistema no coloca ni mueve a nadie.
+- **colonos/transporte (C-A5, recomendada del informe):** este sistema emite, por cada fundador creado, el comando de colocación en el punto de inicio a `colonos/transporte` (su regla 1: transporte no crea ni retira colonos; solo aplica los comandos de los emisores, que son este sistema para los fundadores y ciclo de vida para nacidos y difuntos). Este sistema no coloca ni mueve a nadie.
+- **ciclo-de-vida (E-A10):** lee de aquí `plazas_campamento` para la regla 15.3 (concepción con hogar en el campamento).
 - **tiempo:** pasa a En pausa tras crear la partida; se detiene al terminar.
 - **interfaz (por especificar):** pantalla de creación y pantalla de final.
 
@@ -136,12 +138,12 @@ Ejemplo: 12 → 12 plazas; con 12 fundadores, ninguno queda sin puesto genérico
 | Sistema | Tipo | Qué usa este sistema | Qué le da | Estado |
 |---|---|---|---|---|
 | mundo/generacion-del-mapa | Fuerte | Valle, punto de inicio, rellano, plantas de arranque (nopalera y leña de arranque) | Semilla y tamaño | Aprobada |
-| colonos/ciclo-de-vida | Fuerte | `crear_colono_inicial(edad)`; estado Colonia extinta; población | Número y edades de fundadores | Aprobada |
+| colonos/ciclo-de-vida | Fuerte | `crear_colono_inicial(edad)`; estado Colonia extinta; población | Número y edades de fundadores; `plazas_campamento` | Aprobada |
 | colonos/necesidades | Fuerte | Hogar por defecto, `dias_comida_inicial`, consumo, `lena_inicial_campamento_m3` | Campamento y existencias iniciales | Aprobada |
 | colonos/trabajo | Fuerte | Campamento como zona urbana con aforo y genéricos | `aforo_inicial_campamento` | Aprobada |
 | produccion/recoleccion | Fuerte | Pila del campamento y sus límites; calendario del día ~26–28 | El campamento como destino | Aprobada |
 | logistica/almacenamiento | Fuerte | `pila_exterior` (dos) | Qué se guarda y cuánto al empezar | Aprobada |
-| colonos/transporte | Débil | Colocación de los fundadores en el punto de inicio (C-A5) | Comando de creación de cada fundador | Aprobada |
+| colonos/transporte | Débil | Colocación de los fundadores en el punto de inicio (C-A5) | Comando de colocación de cada fundador (regla 1 de transporte) | Aprobada |
 | partida/tiempo | Fuerte | Estados Detenido / En pausa; `hora_inicio_h`; primer día parcial | Orden de pausar al terminar la creación y al extinguirse | Aprobada |
 | agua/hidrologia | Débil | Asentamiento previo; primer año nunca seco | — | Aprobada |
 | partida/guardado | Débil | — | Estado Terminada y su resumen; semilla y tamaño | Sin especificación |
@@ -156,8 +158,9 @@ Los parámetros de otras especificaciones se **usan** aquí y no se redefinen (u
 | `edad_min_fundador` (años) | 16 | 16–45 | Menos vida laboral | Menores casi adultos | F2 |
 | `edad_max_fundador` (años) | 45 | ≥ `edad_min_fundador` | Fundadores cerca de la vejez | Pocos adultos mayores | F2 |
 | `aforo_inicial_campamento` | 12 (= `num_colonos_iniciales`) | ≥ 1 | Más genéricos con puesto | Colonos sin aforo | Regla 5; F3 |
+| `plazas_campamento` | 12 (provisional hasta el soak) | ≥ 0 | Los hijos nacen en el campamento sin vivienda; la carencia vuelve a ser el único freno | Nadie concibe en el campamento; el crecimiento exige vivienda | Regla 5; ciclo de vida regla 15.3 |
 
-Validación: `edad_max_fundador` ≥ `edad_min_fundador`; `aforo_inicial_campamento` ≥ `num_colonos_iniciales` (aviso si es menor); `num_colonos_iniciales` ≥ 1.
+Validación: `edad_max_fundador` ≥ `edad_min_fundador`; `aforo_inicial_campamento` ≥ `num_colonos_iniciales` (aviso si es menor); `num_colonos_iniciales` ≥ 1; `plazas_campamento` ≥ 0 (aviso si es menor que `num_colonos_iniciales`: el campamento nace sobrepoblado, sin plazas libres).
 
 De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena_arranque_min_m3` (7 naturales; ~42,6 en el mundo × k; generación) y `nopalera_plantas_min` (974 nopales; generación la pone, con su regla y tope propios); `dias_comida_inicial` (30), `consumo_comida_kg_dia` (1,5 naturales por día natural) y `lena_inicial_campamento_m3` (1 natural; 6,09 en el mundo; necesidades); `limite_lena_campamento_m3` (4,0 naturales; 24,4 en el mundo) y `limite_madera_campamento_m3` (6,0 naturales; 36,5 en el mundo; recolección R24); k = `factor_calendario` = 6,0875 (E-B2: `data/` en unidades naturales, k una sola vez, regla 7); `hora_inicio_h` (06:00; tiempo); `prob_gestante` (ciclo de vida); `nivel_acuifero_inicial_frac` (0,3; hidrología). Todos provisionales hasta calibrar con el soak.
 
@@ -187,7 +190,7 @@ De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena
 - Clave de azar de los fundadores y su compatibilidad entre versiones (mismo valle con la misma semilla).
 
 ## Preguntas abiertas
-Ninguna.
+1. **[PREGUNTA: aplicada la recomendada] Valor de `plazas_campamento`** (E-A10). Aplicado 12 (= colonos iniciales): el campamento nace lleno y el crecimiento exige vivienda. Alternativa: 16 (12 + margen) para permitir algún nacimiento antes de las primeras casas. Provisional hasta el soak.
 
 Decisión del usuario, 2026-11-30 (revisión cruzada): E-B2 opción (a), `data/` en unidades naturales y k una sola vez. C-A5 aplicada con la recomendada del informe (sin pregunta nueva de diseño).
 
