@@ -56,3 +56,6 @@ Aplicadas las propuestas de `pantallas.md` (1 a 5) y de `opciones-y-mods` (7), s
 4. Regla 11: en modo observando no hay herramientas que modifiquen el mundo.
 5. «Requisitos de interfaz» apunta a `pantallas.md`; «repetirla» = sortear otra semilla (regla 2).
 6. `pantallas.md` (aprobado, misma carpeta): la línea de aplazados ya no ofrece mods en la creación; se gestionan en el menú principal (opciones-y-mods, regla 16). El resto de `pantallas.md` ya no ofrecía mods.
+
+## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
+Sesión admin sin ventana. Las dos `[PREGUNTA: aplicada la recomendada …]` de la pila de leña y madera (70 m²) y de la pila de comida (6 celdas) pasan a «decisión del usuario, 2026-11-30» (el usuario aceptó todas las recomendadas de esa revisión). Sin cambio de `estado`.
