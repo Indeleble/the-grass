@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Banco</AssemblyName>
+    <RootNamespace>Base</RootNamespace>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('..\cargas\valle') Or Exists('valle')">
+    <DefineConstants>$(DefineConstants);VALLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- En la base, la carga del valle está en ..\cargas\valle. Tras nuevo-spike.ps1 vive en .\valle y se compila por el glob normal. -->
+    <Compile Include="..\cargas\valle\*.cs" Link="valle\%(Filename)%(Extension)" Condition="Exists('..\cargas\valle')" />
+    <None Include="..\cargas\valle\valle.params.json" Link="valle.params.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\cargas\valle\valle.params.json')" />
+    <None Include="valle\valle.params.json" Link="valle.params.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('valle\valle.params.json')" />
+    <None Include="params.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('params.json')" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Arch" Version="3.0.0" />
+    <PackageReference Include="Friflo.Engine.ECS" Version="3.6.0" />
+  </ItemGroup>
+</Project>
