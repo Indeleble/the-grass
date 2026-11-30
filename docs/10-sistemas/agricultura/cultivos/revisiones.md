@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Cultivos
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): la tarea `abonar` (compost y ceniza desde la pila local de la zona de cultivo, `horas_abonar_m2` = 0,02 provisional hasta el soak) pasa de `[PREGUNTA: aplicada la recomendada]` a decisión del usuario y se quita de las preguntas abiertas; CA-L15 lo cita. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Fuente: `agua/riego`, propuesta 1. Referencias cruzadas (Fuera de alcance «Riego», dependencias y tabla de acoplamiento) a `agua/riego` y a la celda ocupada por acequia (N1); sin cambio de reglas. El texto de la propuesta citaba una «decisión 20»; en esta especificación la decisión 20 es la de avisos, así que la nota se puso en el apartado de riego. `estado` sin cambio.
 
