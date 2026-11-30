@@ -15,6 +15,14 @@ relacionados:
 
 # Propuesta: día observable con rendimiento escalado
 
+## Decisión del usuario (2026-11-30)
+Tras probar `prototypes/vida-de-un-colono` (escenas `main` y `mapa1km`):
+- **Opción C:** el trabajo va a ritmo k (cada acto se ve; el trabajo se ve k veces más deprisa que el andar), con **k = `factor_calendario`** (sin parámetro nuevo). Todo lo que la actividad de los colonos saca o mete del mundo (producción, consumo, obras, carga, desgaste) se multiplica por k; lo visible (horas, rutina, andar, niveles de necesidad) va a su ritmo.
+- **Día de 600 s** reales a 1x (`duracion_dia_real_s` 240 → 600). A 1x un colono se ve a ~216 m/s; a 0,1x, ~21,6 m/s.
+- **Modo adaptativo:** al seguir a un colono, el reloj se frena mientras anda para que se le vea a N veces lo real (N ajustable, por defecto 4) y vuelve a la velocidad elegida cuando se para. Es presentación: no cambia el resultado de la simulación.
+- Velocidades: pausa, 0,1x, 0,25x, 1x, 5x y 50x (decidido antes el mismo día).
+Las demás `[PREGUNTA: aplicada la recomendada …]` de esta propuesta (caducidad como tasa lenta, más nopales de arranque) se aplican con la recomendada al propagar.
+
 ## Qué pide el usuario (2026-11-30)
 Que el jugador pueda seguir la vida de un colono como un día completo, pero que lo que el colono hace ese día cuente como los días de simulación que de verdad han pasado. Si en un día observado tala un árbol y el día equivale a N días de simulación, la madera obtenida debe ser la de N días de tala. Ver a un colono es opcional; la simulación no se puede estancar.
 
