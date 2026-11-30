@@ -4,6 +4,8 @@ Lo transversal de la interfaz: capas de información, herramientas de trazado, a
 
 **Pendiente (Cambio admin 2026-11-29):** faltan las pantallas de creación de partida y de final, que pide `partida/inicio-y-fin`. Aún no hay carpeta para ellas; el ux-designer las especifica cuando el usuario decida dónde van.
 
+**Pendiente (2026-11-30):** `interfaz/capas-de-informacion` debe incluir la capa «cultivos» (estado de celda: cultivo, fase y vigor), que pide `agricultura/cultivos`.
+
 **Origen en la descripción:** implícito. Lo piden §2 Transversal (el estado se ve en el mundo), §4 Terraformación (herramientas de trazado) y §9 (parámetros consultables por zona).
 
 <!-- indice:inicio -->
