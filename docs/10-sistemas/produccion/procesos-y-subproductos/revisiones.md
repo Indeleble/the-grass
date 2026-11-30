@@ -38,5 +38,30 @@ Hecha por la sesión autora, por ahorro de tokens, no por una distinta como pide
 - El estado *Sin entrada* de la regla 6 debería nombrar también «sin cabida»; hoy lo dice F3.
 - Valores de Parámetros: provisionales hasta el soak.
 
+## Revisión 2 (2026-11-30, lean, sesión independiente `rev2-procesos`)
+Foco: entrada por etiqueta con masas distintas, conservación en todos los caminos y encaje con recursos, almacenamiento, zonas, edificios, trabajo y tiempo. Las propuestas que aplica ahora la sesión admin no se cuentan como fallo. Pregunta 1 cerrada como decisión del usuario (2026-11-30); «Preguntas abiertas» vacía.
+
+**Veredicto: APPROVABLE WITH CHANGES → corregida; sin bloqueos abiertos. Queda para el usuario aprobar la propuesta 8.**
+
+### Hallazgos corregidos
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | La conservación «exacta» con `masa_por_unidad_kg` float no es verificable: 40 kg de serrín son 1/15 m³ y `q×ρ` no vuelve a la masa | Regla 3: se comprueba en kg, ρ decimal exacto y cantidades racionales. **Propuesta 8** a recursos [PREGUNTA: aplicada la recomendada] |
+| 2 | Entrada por etiqueta: «consumir por ID» no decía si el tope es masa o unidades | Regla 4.3: hasta completar `entrada_ciclo_kg` de masa; consumo anotado por recurso. Caso 50 + 50 kg y parcial 40 + 30 en Casos límite; CA-21, 21b, 21c |
+| 3 | Maduración: no estaba claro cuándo salen las salidas y `atmosfera` (regla 4.4 decía «salen al cerrar»; la 8, «al nacer») | Regla 4.4: el cierre pasa a *madurando* (sigue en P); salidas y devolución al nacer el lote; CA-02 |
+| 4 | Destrucción del ancla con lote: «la carga queda con su masa» podía leerse como compost (con la mitad ya devuelta a la atmósfera: masa creada) | Quedan las **entradas por recurso**; el lote las guarda. CA-36; propuesta 8 |
+| 5 | Ciclo detenido por fin de jornada: sin dueño si el colono muere o se desasigna | Atado al puesto; otro colono lo reanuda; si desaparece el puesto, montones por recurso. Casos límite; CA-36b |
+| 6 | Maduración «por días de juego» ambigua con el primer día parcial y el día de la carga | `dia_natural_inicio` = contador al cierre del día de carga; nace al primer paso diario con `contador − inicio ≥ dias_maduracion`. F4; CA-30 |
+| 7 | *Sin entrada* no nombraba «sin cabida» (menor de la ronda 1) | Regla 6 |
+
+### Comprobado sin cambios
+- Tiempo observable: cantidad natural sin × k, cadencia 1/k, carga × k y viaje sin escalar encajan con `partida/tiempo`, regla 4 (flujos de la actividad y tasas lentas) y con transporte (fin de jornada a 10 min; sin entrega a domicilio, su regla de entregas).
+- Edificios: función `proceso` y `puestos_proceso` ≥ 1; *Sin aforo* sin edificio de trabajadores (su caso 4b). Zonas y trabajo: sin cambios respecto a la ronda 1.
+- Almacenamiento: el límite 0 de `residuos_vegetales` queda como decisión del usuario, no como pregunta.
+
+### Menores, no bloquean
+- Propuestas: la 8 está listada antes de la 7 por orden de edición; sin efecto.
+- Valores de Parámetros: provisionales hasta el soak. Acumulador de piezas en maduración: pendiente del ADR (el MVP no tiene piezas).
+
 ## Propuestas finales a documentos aprobados
-Ver «Propuestas a otros sistemas» de la especificación (1 a 7), con el cambio exacto por documento.
+Ver «Propuestas a otros sistemas» de la especificación (1 a 8), con el cambio exacto por documento.

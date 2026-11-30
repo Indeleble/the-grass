@@ -23,7 +23,7 @@ Todas las decisiones del documento son la recomendada aplicada sin usuario (2026
 | ID | Criterio | Depende de |
 |---|---|---|
 | CA-01 | GIVEN 30 kg de madera (0,05 m³) libres y un colono con puesto en el aserradero WHEN cierra un ciclo de `trocear_madera` THEN salen 0,0475 m³ de `lena` y 0,0025 m³ de `serrin`; entra 28,5 + 1,5 = 30 kg; `m_dev` = 0 y F4 de recursos cuadra exacto | F1; regla 3 |
-| CA-02 | GIVEN 80 kg de residuo vegetal (0,1 m³) WHEN `compostar` cierra el ciclo y pasan los 90 días naturales THEN nacen 0,05 m³ de `compost` (40 kg) y se devuelven 40 kg a `atmosfera`; F4 cuadra con 40 kg salidos «devueltos al mundo» | F1; pregunta 2 |
+| CA-02 | GIVEN 80 kg de residuo vegetal (0,1 m³) WHEN `compostar` cierra el ciclo y el lote nace tras los 90 días naturales THEN nacen 0,05 m³ de `compost` (40 kg) y se devuelven 40 kg a `atmosfera`; F4 cuadra con 40 kg salidos «devueltos al mundo» | F1; pregunta 2 |
 | CA-03 | GIVEN una receta con fracciones 0,95 + 0,06 WHEN arranca la validación THEN se rechaza; con 0,95 + 0,05 se acepta | Regla 2 |
 | CA-04 | GIVEN una receta `lena` → `madera` THEN se rechaza al arrancar. Una receta que suma masa (fracciones > 1) se rechaza por la regla 2 (Σ = 1); no hay otra validación de grafo | Reglas 2 y 10 |
 | CA-05 | GIVEN una salida (`principal` o `subproducto`) con fracción ≤ 0, o una fracción devuelta < 0 WHEN arranca THEN se rechaza; una fracción devuelta de 0 equivale a no declararla | Regla 2; Procesos del MVP |
@@ -50,7 +50,9 @@ Todas las decisiones del documento son la recomendada aplicada sin usuario (2026
 | CA-18 | GIVEN 10 m³ de madera con 4 reservados por una obra WHEN un colono reserva entrada THEN solo puede tomar de los 6 libres; lo reservado y lo comprometido no se toca | Casos límite; recursos, regla 8 |
 | CA-19 | GIVEN `proceso_a` en prioridad alta y `proceso_b` en normal, y 10 kg de residuo libres WHEN ambos reservan en el mismo paso THEN el de a se queda los 10 kg y b ve 0; con el mismo nivel, el de menor identificador de proceso | Regla 7 |
 | CA-20 | GIVEN un proceso sin prioridad fijada THEN es `normal`; cambiarla durante un ciclo no afecta al ciclo en curso y vale desde el siguiente | Reglas 7; Estados |
-| CA-21 | GIVEN una entrada por etiqueta `compostar` con 40 kg de `residuos_vegetales` y 40 kg de `serrin` WHEN cierra el ciclo THEN consume ambos (M = 80, orden por ID de recurso), produce 0,05 m³ de compost (F1) | Regla 1; Casos límite |
+| CA-21 | GIVEN una entrada por etiqueta `compostar` con 40 kg de `residuos_vegetales` (0,05 m³) y 40 kg de `serrin` (1/15 m³) WHEN cierra el ciclo y nace el lote THEN consume ambos (M = 80, orden por ID de recurso), produce 0,05 m³ de compost y 40 kg a `atmosfera` (F1); Σ salidas + devuelto = 80 kg exacto, sin redondeo | Regla 1; Casos límite |
+| CA-21b | GIVEN 50 kg de residuo (0,0625 m³) y 50 kg de serrín (1/12 m³) reservables y ciclo de 80 kg THEN consume 50 kg de residuo y 30 kg de serrín (0,05 m³) y quedan 20 kg de serrín (1/30 m³) reservables; compost 0,05 m³ y 40 kg a `atmosfera`. GIVEN solo 40 kg de residuo + 30 kg de serrín THEN ciclo parcial (M = 70): compost 0,04375 m³ y 35 kg a `atmosfera` | Regla 4.3; Casos límite |
+| CA-21c | GIVEN el CA-21 y el ciclo cerrado pero el lote aún madurando THEN P = 80 kg con composición 40 + 40 por recurso, `atmosfera` = 0 y no hay compost hasta que nace el lote | Regla 4.4; regla 8 |
 | CA-22 | GIVEN que se cancela la reserva mientras el colono lleva la entrada THEN la deja como montón donde esté y F4 cuadra | Casos límite |
 | CA-23 | GIVEN que no hay entrada reservable en ningún almacenamiento THEN el proceso está *Detenido por el productor* (sin entrada) y el colono en ocio, sin desasignarse | Regla 6 |
 
@@ -69,13 +71,14 @@ Todas las decisiones del documento son la recomendada aplicada sin usuario (2026
 ### Maduración
 | ID | Criterio | Depende de |
 |---|---|---|
-| CA-30 | GIVEN k = 6,0875 y un lote cargado el día de juego 1 WHEN pasan 14 días de juego (85,2 días naturales) THEN no ha nacido; al pasar el día 15 (91,3), sí | F4; regla 8 |
+| CA-30 | GIVEN k = 6,0875 y un lote cuyo `dia_natural_inicio` es el contador al cierre del día de juego 1 WHEN pasan 14 pasos diarios (85,2 días naturales) THEN no ha nacido; en el 15.º (91,3) sí, y nace en ese paso | F4; regla 8 |
 | CA-31 | GIVEN un lote en maduración THEN cuenta en P (F4 cuadra en cada paso), no cuenta en las existencias ni se puede reservar, y se ve como una pila en el ancla | Regla 8; propuesta 1 |
 | CA-32 | GIVEN que el lote acaba THEN el compost nace como **montón en el ancla** (no en el almacén) y transporte lo recoge con su demanda 1 | Regla 8; pregunta 10 |
 | CA-33 | GIVEN dos ciclos el día 1 y uno el día 2 THEN hay dos lotes: los del día 1 maduran juntos | Regla 8 |
 | CA-34 | GIVEN el doble de tiempo a 1x, 5x y 50x THEN el lote nace tras los mismos días naturales de calendario, sin depender del ritmo de la actividad | F4; `partida/tiempo`, regla 6 |
 | CA-35 | GIVEN que el ancla queda Anegada con un lote dentro THEN la maduración y el ciclo se detienen, la carga se conserva y se reanudan cuando el ancla vuelve a ser funcional | Estados; edificios, regla 13 |
-| CA-36 | GIVEN que el ancla se destruye con un lote THEN lo que contiene queda como montón en sus celdas, con su masa y su tiempo madurado a 0 (se reinicia); F4 cuadra | Casos límite |
+| CA-36 | GIVEN que el ancla se destruye con un lote de 40 kg de residuo + 40 kg de serrín THEN quedan montones de 40 kg de cada recurso (las entradas, no compost) y su tiempo madurado a 0; `atmosfera` sigue en 0 y F4 cuadra (P baja, S sube) | Casos límite |
+| CA-36b | GIVEN un ciclo detenido por fin de jornada (le faltan 15 min) y el colono muere o se desasigna THEN la masa sigue en P atada al puesto y otro colono la reanuda; si el edificio se retira, queda como montón por recurso en el ancla; F4 cuadra | Regla 4; Casos límite |
 
 ### Puestos, aforo y frontera
 | ID | Criterio | Depende de |
@@ -116,4 +119,4 @@ Todas las decisiones del documento son la recomendada aplicada sin usuario (2026
 | Determinismo | CA-29, CI-04 |
 
 ## Preguntas abiertas
-Las de la especificación (todas con la recomendada aplicada, 2026-11-30): alcance del MVP, `atmosfera`, parada solo por el principal, sin límite de stock, categoría `artesania`, sin efectos de higiene en el MVP, frontera por `alimento`, compost sin C/N, el colono va a buscar la entrada y el estado `P` de maduración. Si el usuario elige otra alternativa, cambian CA-02, CA-05, CA-07, CA-21, CA-25, CA-26, CA-31 y CA-42.
+Ninguna. Las de la especificación están decididas por el usuario (2026-11-30): alcance del MVP, `atmosfera`, parada solo por el principal, sin límite de stock, categoría `artesania`, sin efectos de higiene en el MVP, frontera por `alimento`, compost sin C/N, el colono va a buscar la entrada, el estado `P` de maduración y el límite de `residuos_vegetales` que sube el jugador. Solo queda marcada la masa decimal exacta (propuesta 8). Si el usuario elige otra alternativa, cambian CA-02, CA-05, CA-07, CA-21, CA-25, CA-26, CA-31 y CA-42.
