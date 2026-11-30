@@ -12,7 +12,7 @@ Valores de referencia: los propuestos en Parámetros:
 - `duracion_dia_real_s` = 240;
 - `dias_por_estacion` = 15;
 - las franjas propuestas;
-- velocidades 1 · 5 · 50;
+- velocidades 0,1 · 0,25 · 1 · 5 · 50 (las lentas, cambio admin 2026-11-30; los casos CA-11 a CA-44 que dicen «1·5·50» o «tres velocidades» se leen con las cinco, y 1x es la velocidad de referencia, no la primera);
 - `hora_inicio_h` = 06:00 (las horas de `data/` van en hh:mm);
 - `franja_min_real_s` = 1;
 - `enfriamiento_pausa_auto_dias` = 2 y `guarda_reanudar_tras_pausa_auto_ms` = 500;
@@ -131,6 +131,8 @@ Reglas comunes a todos los criterios:
 | CA-48 | GIVEN un doble de ciclo de vida que lee el contador de días naturales y una partida que empieza a las 00:00 (override de test) WHEN pasan 60 días de juego enteros con `dias_por_estacion` = 15 y, en otra ejecución, 360 días con 90 THEN la edad sube exactamente 1 año en las dos | Regla 5 | automático |
 | CA-48b | GIVEN `hora_inicio_h` = 6, `dias_por_estacion` = 15, `paso_mundo_s` = 60 y un doble de ciclo de vida con un colono de edad 0 al empezar WHEN se juega hasta el año 2 y se lee su edad entre pasos (derivada del contador al leerla, regla 5) THEN su edad entera pasa a 1 tras el paso que termina a las 06:00 del año 2, primavera, día 1 (360 pasos después de empezar el año 2, cuando el contador llega a 365,25 días naturales), y no antes: en el paso anterior es 0 | Regla 5 (edad del año 1, desfase de 0,25 días de juego) | automático |
 | CA-49 | GIVEN cada estación del año WHEN pasa un día a 1x THEN dura 240 s, y la noche (22–6), 8,67 s (± 0,01), igual en las cuatro | Regla 2 (día de duración fija) | automático |
+| CA-55 | GIVEN `velocidades` = 0,1·0,25·1·5·50, el día de 240 s y las franjas propuestas WHEN se mide a 0,25x y a 0,1x THEN no hay franjas: cada hora dura 40 s y 100 s (± 0,001), la noche 320 s y 800 s, un día 960 s y 2.400 s y un año 16 h y 40 h (± 0,01 s); y con un paso de 60 s `pasos_por_s` es 1,5 y 0,6 (± 0,1 %) sin subir el máximo de F4, que sigue siendo el de 50x (300) | Regla 6; regla 7; F1; F3; F4 | automático |
+| CA-56 | GIVEN esas cinco velocidades, un paso de 60 s, `paso_real_max_s` = 1 y, en otra ejecución, un paso de 30 s WHEN se valida THEN la primera se rechaza con un mensaje que nombra `paso_real_max_s` y `velocidades` (el paso dura 1,667 s a 0,1x) y la segunda se acepta (0,833 s); además, con 1·5·50 (sin el 1) o con 6 valores, se rechaza nombrando `velocidades`; pulsar 1 a 5 emite Elegir velocidad con índice 0 a 4 | Regla 7; Parámetros (validación); regla 11 | automático |
 | CA-50 | Trasladado a `interfaz/ciclo-de-luz/pruebas.md`. En su lugar, CA-53 | — | — |
 | CA-51 | GIVEN las franjas propuestas, con la de 22 a 6 incluida, y un paso de 60 s WHEN se evalúa a qué franja pertenece el paso que empieza a las 5:59 y el que empieza a las 6:00 THEN el primero es de la noche y el segundo de 6–7:30 (intervalos [inicio, fin)) | Regla 6 (franjas) | automático |
 | CA-52 | Trasladado a `interfaz/ciclo-de-luz/pruebas.md` | — | — |

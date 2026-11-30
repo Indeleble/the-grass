@@ -27,7 +27,7 @@ El reloj y el calendario de la partida. Un día de 24 horas dura 4 minutos reale
 > **Referencia rápida** — Capa: `Base` · Prioridad: `MVP` · Depende de: `Ninguno (débil: colonos/necesidades, interfaz/avisos, partida/opciones-y-mods)` · Pilares: `Pilar 5. Una comunidad de generaciones; Pilar 1. El ecosistema es la infraestructura; Principio transversal. El estado del mundo se ve en el mundo`
 
 ## Origen en la descripción
-- §5 Mundo y escala, Tiempo (D18): "Un día de juego dura 4 minutos reales a velocidad 1 […]; una estación tiene 15 días y un año, 60. Hay pausa y tres velocidades (1x, 5x y 50x)". La pregunta 1 de §10 la cerró el usuario el 2026-11-24.
+- §5 Mundo y escala, Tiempo (D18): "Un día de juego dura 4 minutos reales a velocidad 1 […]; una estación tiene 15 días y un año, 60. Hay pausa y tres velocidades (1x, 5x y 50x)" (la descripción no se toca; el usuario añadió el 2026-11-30 las velocidades lentas 0,25x y 0,1x, regla 7). La pregunta 1 de §10 la cerró el usuario el 2026-11-24.
 - §3 Bucle principal: las estaciones estructuran el trabajo del campo y el balance del agua, y el verano es la estación crítica (Estacional); la sucesión ecológica se mide en años de juego, no en días (Largo plazo); los colonos crecen, envejecen y mueren (Generacional).
 - §6 Ciclo de vida, y D31 (el tiempo libre como eje de progreso), que exigen que el día del colono se pueda leer.
 - Prototipo de D18 (`prototypes/duracion-del-dia/INFORME.md`, PROCEED, 2026-11-24): día de 4 min a 1x, estaciones de 15 días, noche acelerada, trabajo algo reducido, edad acoplada al calendario y velocidades del orden de 50x para ver generaciones.
@@ -80,8 +80,9 @@ Pilares: 5 (una comunidad de generaciones), 1 (procesos con tiempo) y el princip
    - A las demás velocidades no hay franjas: todas las horas duran lo mismo. Así se abarata la noche a velocidad alta (F4) y la luz no parpadea (`interfaz/ciclo-de-luz`).
    - Las franjas dependen solo de la hora, no de lo que hagan los colonos, y ninguna regla de la simulación las lee: solo cambian cuántos pasos se hacen por segundo real. Se eligen para que coincidan con el horario por defecto que fije `colonos/necesidades`. La jornada propia que un edificio puede configurar (`colonos/necesidades`, regla 5b; decisión del usuario, 2026-11-28) no cambia estas franjas: el ritmo sigue el horario por defecto (pregunta 20 de necesidades, recomendada).
    - Cada franja es un intervalo [inicio, fin): contiene su hora de inicio y no la de fin. Sus límites son múltiplos de `paso_mundo_s`, así que un paso nunca cruza el límite de una franja y pertenece a la franja de su hora de inicio.
-7. **Velocidades** (elección del usuario, 2026-11-24). Pausa y tres velocidades, 1x, 5x y 50x, una por tecla (`interfaz/camara-y-controles`). Espacio alterna sobre el estado pedido (Estados): en Corriendo pausa, y En pausa o En pausa automática reanuda a la velocidad elegida; en Detenido no hace nada. El botón de pausa no alterna: solo pausa (requisitos de interfaz). Las teclas de tiempo actúan al pulsarse, no con la repetición de tecla. La velocidad divide el tiempo real que dura un día entero (F3). Con los valores propuestos:
+7. **Velocidades** (elección del usuario, 2026-11-24; ampliada el 2026-11-30). Pausa y cinco velocidades, 0,1x, 0,25x, 1x, 5x y 50x, una por tecla (`interfaz/camara-y-controles`). Las dos lentas (decisión del usuario, 2026-11-30, tras probar `prototypes/vida-de-un-colono`) sirven para observar a los colonos. **1x es la velocidad de referencia**: la única con franjas (regla 6), la de la precisión de reloj de minutos de 10 en 10 y la velocidad elegida al cargar o empezar (CA-36); ya no es «la primera» de la lista. Las lentas no tienen franjas: todas las horas duran lo mismo y la noche no se acelera (`[PREGUNTA: aplicada la recomendada: regla existente de «franjas solo a 1x»; así el colono se observa a ritmo uniforme y la luz no parpadea]`). El atraso, el ciclo de luz y su parpadeo no cambian (se pierde tiempo real, no pasos). Espacio alterna sobre el estado pedido (Estados): en Corriendo pausa, y En pausa o En pausa automática reanuda a la velocidad elegida; en Detenido no hace nada. El botón de pausa no alterna: solo pausa (requisitos de interfaz). Las teclas de tiempo actúan al pulsarse, no con la repetición de tecla. La velocidad divide el tiempo real que dura un día entero (F3). Con los valores propuestos:
    - a 1x, un día dura 4 min y un año, 4 h;
+   - a 0,25x, un día dura 960 s (16 min) y a 0,1x, 2.400 s (40 min), sin franjas: cada hora, 40 s y 100 s;
    - a 50x, un año dura 4,8 min, una generación (de 0 a 16 años) unas 1,3 h, un bosque maduro (20 años) 1,6 h y tres generaciones (unos 50 años), unas 4 h.
    Es lo que pedía el prototipo para que las generaciones (pilar 5) y la sucesión (pilar 1) se vean en una partida.
 8. **Pausa.** En pausa no avanza nada de la simulación. La cámara, la selección, la interfaz y las herramientas de trazado siguen funcionando (`interfaz/camara-y-controles`, regla 9; `interfaz/herramientas-de-trazado`, regla 8). Las órdenes dadas en pausa se aplican en el primer paso tras reanudar, en el orden en que se dieron; hasta entonces están **en cola** y la vista las marca así (con `interfaz/herramientas-de-trazado`). "En cola" es una orden ya dada; un plano que aún no se ha confirmado no lo es.
@@ -198,7 +199,7 @@ Pausar, reanudar, elegir velocidad y la pausa automática son acciones del bucle
 | colonos/ciclo-de-vida, colonos/atributos-y-habilidades | — | Reloj natural (edad y aprendizaje por años) | Ellos (la edad y el aprendizaje) |
 | produccion/recursos-y-materiales | — | Orden de los comandos y fases del paso (entradas, salidas y reservas); día de juego, para el deterioro cuando exista | Tiempo (el orden y las fases); recursos (sus existencias) |
 | logistica/caminos | Orden de su paso diario: después del de hidrología (su «Cadencias»); el rescate por paso, último de la fase 2 | Fecha del inicio del paso (procesos por paso y rescate, fase 2); cambio de día y de estación (sus procesos diarios, el reintento del rescate y el reinicio por estación de los avisos de Cortado y de isla del agua, fase 3 de la regla 12) | Tiempo (las fases); caminos (sus procesos y su orden) |
-| interfaz/camara-y-controles | Acciones de pausa y velocidad (Espacio, 1, 2, 3) | — | Cámara y controles (teclas); tiempo (lo que hacen) |
+| interfaz/camara-y-controles | Acciones de pausa y velocidad (Espacio, 1 a 5) | — | Cámara y controles (teclas); tiempo (lo que hacen) |
 | interfaz/herramientas-de-trazado | Comandos dados en pausa; retirar una orden en cola | Si el estado efectivo es de pausa (con la pausa solo pedida, una orden se sella para el paso siguiente y no queda en cola hasta que la pausa hace efecto; regla 8); órdenes rechazadas al aplicarse, con su motivo (regla 8) | Tiempo (el estado de pausa y la cola); trazado (qué se valida y cómo se retira) |
 | interfaz/avisos | Aparición o escalada a crítico de un aviso, con su clave de identidad; avisos con histéresis (regla 9) | Aviso de orden rechazada (regla 8); avisos que no pausaron, para su historial | Avisos (qué es crítico, cuándo aparece, su histéresis y el historial de avisos críticos); tiempo (la pausa y su enfriamiento) |
 | interfaz/ciclo-de-luz | — | Hora y estación como fases continuas, estado efectivo (para congelar la luz en pausa) | Tiempo (el dato); ciclo de luz (la curva, el sol, el filtro y la luz fija) |
@@ -221,13 +222,13 @@ La fórmula `seg_por_hora` se define como:
 
 `seg_por_hora(h, v) = duracion_dia_real_s × p(h, v) / (v × Σ_f (p(f, v) × horas_f))`
 
-donde `p(f, v)` es el peso de la franja f si v es la primera velocidad (1x), y 1 en otro caso; `p(h, v)` es el de la franja que contiene la hora h. A las demás velocidades, por tanto, Σ = 24 y cada hora dura `duracion_dia_real_s / (24 × v)`.
+donde `p(f, v)` es el peso de la franja f si v es la velocidad de referencia (1x), y 1 en otro caso; `p(h, v)` es el de la franja que contiene la hora h. A las demás velocidades (también las lentas, 0,25x y 0,1x), por tanto, Σ = 24 y cada hora dura `duracion_dia_real_s / (24 × v)`.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | duracion_dia_real_s | float | 60–900 | s reales | data/ | Lo que dura un día entero a 1x |
-| v | float | 1–100 | × | data/ (`velocidades`) | Uno de los valores de `velocidades`: en la validación, cada uno; en el bucle de pasos, la velocidad efectiva (Estados, Definiciones), así que el paso en curso no cambia de ritmo al pulsar (caso 4) |
+| v | float | 0,1–100 | × | data/ (`velocidades`) | Uno de los valores de `velocidades`: en la validación, cada uno; en el bucle de pasos, la velocidad efectiva (Estados, Definiciones), así que el paso en curso no cambia de ritmo al pulsar (caso 4) |
 | peso_f | float | 0,02–1 | — | data/ | Peso de cada franja; la franja de mayor peso pesa 1, así que el peso es una razón frente a ella |
 | horas_f | float | 0,5–24 | h | data/ | Duración de cada franja; las franjas cubren las 24 h sin solaparse y sus límites son múltiplos de `paso_mundo_s` |
 | Σ_f (p(f, v) × horas_f) | float | 0,97–24 | h | calculado | Día ponderado (24 a las velocidades sin franjas). La latencia acotada (regla 11) sube el mínimo que valida a `duracion_dia_real_s` × `paso_mundo_s` / (`paso_real_max_s` × 3.600): 7,5 h con un día de 900 s, un paso de 60 s y `paso_real_max_s` = 2 |
@@ -236,7 +237,8 @@ donde `p(f, v)` es el peso de la franja f si v es la primera velocidad (1x), y 1
 - **A 1x:** de unos 0,09 s por hora a unos 928 s.
   - El mínimo se da con una franja de peso 0,02 de unas 11 h en un día de 60 s, donde el resto pesa 1: es la más corta que todavía dura `franja_min_real_s` (1 s).
   - El máximo, con una franja de 0,5 h y peso 1 en un día de 900 s, donde el resto pesa 0,02. Ese máximo lo rechaza la latencia acotada (regla 11): el máximo que valida es 3.600 × `paso_real_max_s` / `paso_mundo_s`, 60 s por hora con un paso de 60 s y `paso_real_max_s` = 1.
-- **A otras velocidades:** de 0,025 s (100x, día de 60 s) a casi 37,5 s (una segunda velocidad apenas mayor que 1, día de 900 s); con 5x, 7,5 s.
+- **A otras velocidades:** de 0,025 s (100x, día de 60 s) a 375 s (0,1x, día de 900 s); con 5x, 7,5 s; con 0,25x y 0,1x y un día de 240 s, 40 s y 100 s.
+  - La latencia acotada (regla 11) también vale a velocidades lentas: un paso dura `paso_mundo_s` × `duracion_dia_real_s` / (86.400 × v) s reales, así que a 0,1x con día de 240 s y un paso de 60 s dura 1,667 s, más que `paso_real_max_s` = 1. `[PREGUNTA: aplicada la recomendada: la validación comprueba la latencia en todas las velocidades, sin excepción; con los datos propuestos exige un paso de mundo ≤ 36 s (30 s es divisor de 86.400) o `paso_real_max_s` ≥ 1,667; lo fija el ADR del bucle de pasos al elegir `paso_mundo_s`]`
 - **Datos rechazados al validar:** un peso de 0, una franja de menos de 0,5 h de mundo o de menos de `franja_min_real_s` reales a 1x, un límite que no sea múltiplo de `paso_mundo_s`, franjas que no cubran el día, franjas sin ninguna de peso 1, un paso de más de `paso_real_max_s` reales (regla 11) y un máximo de F4 por encima de `pasos_por_s_max`.
 
 **Ejemplo a 1x (propuesta):** noche 8 h × 0,06 = 0,48; trabajo 8 h × 0,6 = 4,8; resto 8 h × 1 = 8; Σ = 13,28 h.
@@ -245,7 +247,7 @@ donde `p(f, v)` es el peso de la franja f si v es la primera velocidad (1x), y 1
 - Noche: 1,084 s por hora; 8,7 s en total.
 - Comprobación: 144,6 + 86,7 + 8,7 = 240 s.
 
-**Ejemplo a otras velocidades:** a 5x, 2 s por hora (la noche dura 16 s); a 50x, 0,2 s por hora.
+**Ejemplo a otras velocidades:** a 5x, 2 s por hora (la noche dura 16 s); a 50x, 0,2 s por hora; a 0,25x, 40 s por hora (la noche dura 320 s); a 0,1x, 100 s por hora (800 s).
 
 ### F2. Factor de calendario
 
@@ -284,20 +286,22 @@ Vale para días enteros. Un tramo de menos de un día se calcula con F1, porque 
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | dias | int | ≥ 0 | días de juego | calculado | Número de días enteros que se mide |
-| velocidad | float | 1–100 | × | data/ (`velocidades`) | Uno de los valores de `velocidades`, el de la velocidad efectiva (Estados, Definiciones). La pausa es un estado, no una velocidad 0 |
+| velocidad | float | 0,1–100 | × | data/ (`velocidades`) | Uno de los valores de `velocidades`, el de la velocidad efectiva (Estados, Definiciones). La pausa es un estado, no una velocidad 0 |
 
 **Rango de salida:** de 0 a sin límite; crece con el intervalo.
 
 **Ejemplo:** con 4 min por día y 15 días por estación:
 
-| | 1x | 5x | 50x |
-|---|---|---|---|
-| Día | 4 min | 48 s | 4,8 s |
-| Estación | 1 h | 12 min | 72 s |
-| Año | 4 h | 48 min | 4,8 min |
-| De 0 a 16 años | 64 h | 12,8 h | 1,28 h |
-| Bosque maduro (20 años) | 80 h | 16 h | 1,6 h |
-| Vida de 55 años | 220 h | 44 h | 4,4 h |
+| | 0,1x | 0,25x | 1x | 5x | 50x |
+|---|---|---|---|---|---|
+| Día | 40 min | 16 min | 4 min | 48 s | 4,8 s |
+| Estación | 10 h | 4 h | 1 h | 12 min | 72 s |
+| Año | 40 h | 16 h | 4 h | 48 min | 4,8 min |
+| De 0 a 16 años | 640 h | 256 h | 64 h | 12,8 h | 1,28 h |
+| Bosque maduro (20 años) | 800 h | 320 h | 80 h | 16 h | 1,6 h |
+| Vida de 55 años | 2.200 h | 880 h | 220 h | 44 h | 4,4 h |
+
+Las dos velocidades lentas son para mirar, no para avanzar el calendario.
 
 ### F4. Pasos de simulación por segundo real
 
@@ -318,10 +322,11 @@ con v como en F1: en el bucle de pasos, la velocidad efectiva; en la validación
 
 **Ejemplo** (con un paso de 60 s de mundo, solo para ilustrar):
 - **1x:** 3,32 pasos/s en las franjas de peso 1, 5,53 en el trabajo y 55,3 de noche.
+- **0,25x:** 1,5 pasos/s todo el día; **0,1x:** 0,6 pasos/s. Bajan con la velocidad y no suben el máximo de F4 (que sigue en 50x), pero el paso dura más tiempo real (regla 11, latencia).
 - **5x:** 30 pasos/s.
 - **50x:** 300 pasos/s todo el día. **Es el caso más caro con los valores propuestos.** Sin franjas a velocidad alta, el pico baja más de nueve veces: la noche a 50x con franjas pediría unos 2.770 pasos/s.
 - **Peor caso de datos válidos:** con 100x y un día de 60 s, 2.400 pasos/s. A 1x, el máximo es de unos 660 con `franja_min_real_s` = 1 (la franja de 0,09 s por hora de F1) y de unos 852 con su mínimo de 0,5.
-- **Mínimo:** a 1x, en la franja de peso más alto; la regla 11 (latencia acotada) lo limita a 1 / `paso_real_max_s` pasos por segundo o más.
+- **Mínimo:** a 0,1x (0,6 pasos/s con los valores propuestos); a 1x, en la franja de peso más alto; la regla 11 (latencia acotada) lo limita a 1 / `paso_real_max_s` pasos por segundo o más.
 
 La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es el límite técnico que fije el ADR: una constante del juego, igual en todos los equipos, para que unos datos no sean válidos en un equipo y en otro no. Lo que un equipo concreto no sostenga lo cubre la regla 11.
 
@@ -372,7 +377,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 | produccion/recursos-y-materiales | Débil | Orden de los comandos y fases del paso, en los que caen las entradas, las salidas y las reservas; día de juego, para el deterioro cuando exista | Sí (borrador, 2026-11-26) |
 | interfaz/avisos | Fuerte | Fecha, tiempo de mundo y estado efectivo; aviso de orden rechazada (regla 8); pausa automática (regla 9) | Sí (borrador, 2026-11-26) |
 | logistica/caminos | Fuerte | Fecha del inicio del paso (rescate por paso, último de la fase 2); cambio de día y de estación (uso, decaimiento, sendero, barro, reintento del rescate y reinicio por estación de los avisos de Cortado y de isla del agua, fase 3) | Sí |
-| interfaz/camara-y-controles | Débil | Acciones de pausa y velocidades (Espacio, 1, 2, 3) | Sí |
+| interfaz/camara-y-controles | Débil | Acciones de pausa y velocidades (Espacio, 1 a 5) | Sí |
 | interfaz/herramientas-de-trazado | Débil | Estado efectivo de pausa (trazar en pausa) | Sí |
 | partida/guardado | Fuerte | Fecha, hora, estado y calendario de la partida; cola de órdenes y comandos pendientes | Sin especificación. Decide si se puede guardar en Detenido |
 | interfaz/ciclo-de-luz | Fuerte | Hora, estación y estado efectivo (luz del día, sol, luz fija) | Especificada (borrador, 2026-11-26): recoge el material trasladado desde tiempo en la séptima revisión y cumple el contrato de requisitos visuales |
@@ -389,7 +394,7 @@ Validación al arrancar:
 - cada franja dura al menos 0,5 h de mundo y al menos `franja_min_real_s` reales a 1x (F1);
 - los límites de las franjas y `hora_inicio_h` son múltiplos de `paso_mundo_s`;
 - cada peso está entre 0,02 y 1;
-- `velocidades` tiene exactamente 3 valores (uno por tecla, según `interfaz/camara-y-controles`), estrictamente crecientes, entre 1 y 100, y el primero es 1;
+- `velocidades` tiene exactamente 5 valores (uno por tecla, según `interfaz/camara-y-controles`), estrictamente crecientes, entre 0,1 y 100, y contiene el 1 (la velocidad de referencia, la única con franjas);
 - el máximo de F4 con estos datos no supera `pasos_por_s_max` (→ ADR); si lo supera, el mensaje nombra `pasos_por_s_max`, `velocidades` (la velocidad en que se da el máximo) y, a 1x, la franja;
 - ningún paso dura más de `paso_real_max_s` reales (regla 11, latencia acotada); si alguno lo supera, el mensaje nombra `paso_real_max_s` y la franja;
 - `umbral_velocidad_real_ocultar_frac` − `umbral_velocidad_real_frac` ≥ 0,03, para que la histéresis supere el ruido de medida de la velocidad real (± 0,02, CA-21c). El 0,03 es una constante de validación, no de balance: es ese ruido más un margen de 0,01;
@@ -405,7 +410,7 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `dias_por_estacion` | 15 | 10–90 | Años muy largos; las generaciones no se ven | Estaciones que pasan sin notarse; `factor_calendario` alto (muchos días naturales por paso) | F2, F3; hidrología (sus restricciones); clima |
 | `franjas_dia` (inicio y fin en hh:mm, peso) | noche 22:00–06:00: 0,06 · 06:00–07:30: 1 · trabajo 07:30–12:00: 0,6 · 12:00–13:30: 1 · trabajo 13:30–17:00: 0,6 · 17:00–22:00: 1 | peso 0,02–1; duración ≥ 0,5 h y ≥ `franja_min_real_s` a 1x; límites múltiplos de `paso_mundo_s` | (peso 1 en todo) Noches largas sin nada que ver a 1x | La franja pasa sin verse; más pasos por segundo a 1x (F4) | F1, F4; necesidades (horario); curva de luz |
 | `franja_min_real_s` | 1 (revisión del 2026-11-24) | 0,5–5 | Limita franjas cortas de peso bajo | Franjas que duran un fotograma | F1, validación |
-| `velocidades` | 1 · 5 · 50 | de 1 a 100, 3 valores | Coste por paso (F4, regla 11) | Las generaciones no se ven en una partida | F1, F3, F4; cámara y controles |
+| `velocidades` | 0,1 · 0,25 · 1 · 5 · 50 (las dos lentas, decisión del usuario 2026-11-30) | de 0,1 a 100, 5 valores, con el 1 | Coste por paso (F4, regla 11) | Las generaciones no se ven en una partida | F1, F3, F4; cámara y controles |
 | `hora_inicio_h` (hh:mm) | 06:00 | 06:00–10:00, múltiplo de `paso_mundo_s` (decisión del usuario, 2026-11-24) | Se pierde el primer amanecer | Empieza de noche | Regla 3, caso 14 |
 | `pausa_automatica_por_defecto` | sí | sí / no | — | — | Regla 9; opciones |
 | `enfriamiento_pausa_auto_dias` | 2 días de juego (propuesta; se ajusta con un prototipo a 1x y a 50x, decisión del usuario, 2026-11-24): 8 min reales a 1x y 9,6 s a 50x | 0–15 | Un aviso que de verdad vuelve no pausa | Pausas en bucle si avisos no tiene histéresis | Regla 9, caso 17; interfaz/avisos |
@@ -444,7 +449,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 
 ## Requisitos de interfaz
 - **Reloj y calendario siempre visibles:** año, estación (con texto, no solo color), día de la estación ("día 3/15") y hora. El año puede tener 6 cifras o más (caso 12). Los nombres de las estaciones y el formato de la hora son traducibles. La precisión del reloj depende solo del estado efectivo y de la velocidad efectiva (Estados, Definiciones), no de la franja ni de lo pedido (decisión del usuario, 2026-11-25, decimocuarta revisión), para que el formato no cambie a mitad del día (decisión del usuario, 2026-11-25, octava revisión; se ajusta con captura):
-  - a la primera velocidad (1x), minutos de 10 en 10; a la segunda (5x), la hora entera; a la tercera (50x), solo el día y la estación;
+  - a las velocidades menores o iguales que 1x (0,1x, 0,25x y 1x), minutos de 10 en 10; a 5x, la hora entera; a 50x, solo el día y la estación (en general: minutos hasta 1x, hora entera por encima de 1x y hasta 5x, día y estación por encima; `[PREGUNTA: aplicada la recomendada: las lentas muestran los minutos como 1x]`);
   - la hora se trunca, no se redondea (14:59 se muestra 14:50 a 1x y 14 h a 5x);
   - el texto del reloj no cambia más de 2 veces por segundo real: entre dos cambios pasan al menos 0,5 s reales (decisión del usuario, 2026-11-25, decimoquinta revisión). Si la hora avanza más deprisa (a 1x de noche), se muestra el último valor al refrescar;
   - en pausa, el reloj muestra los minutos a cualquier velocidad. Al reanudar vuelve a la precisión de la velocidad: 14:47 en pausa pasa a 14:40 a 1x. Es el truncado, no un retroceso del tiempo;
@@ -452,7 +457,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
   - ese cambio se ve en el fotograma en que la acción hace efecto, no en el de la tecla. Pausar y elegir velocidad corriendo hacen efecto al terminar el paso en curso (regla 11, caso 6; con pasos pendientes, en el fotograma de la acción, tras el último paso ejecutado: Estados, «Acciones con atraso»), así que el reloj muestra ya la hora del final de ese paso, sin un cambio intermedio: pausar a mitad del paso de 14:47 a 14:48 muestra 14:48. El reloj y el indicador de estado pasan al nuevo estado efectivo en ese mismo fotograma (decisión del usuario, 2026-11-25, duodécima revisión); antes, el indicador muestra lo pedido (viñeta siguiente), así que cambia dos veces: al pulsar y al hacer efecto;
   - mientras la acción está pedida y aún no ha hecho efecto (Estados, «estado pedido»), los botones la marcan desde el fotograma de la acción: el de pausa o el de la velocidad pedida (Definiciones) se resalta y el indicador dice «Pausando…» o «Cambiando a 50x…» (con la etiqueta de `velocidades`; textos traducibles, distintos de los del estado efectivo), para que el jugador sepa que se ha recogido y no la repita (decisión del usuario, 2026-11-25, decimotercera y decimocuarta revisión). Si se anula, la marca desaparece en el fotograma de la anulación. Al hacer efecto, los botones pasan a marcar el estado efectivo, a la vez que el reloj y el indicador. Si en ese paso gana la pausa automática (Estados), en el fotograma en que hace efecto la marca de lo pedido desaparece, el indicador dice «Pausa automática» con su causa, y el botón de la velocidad elegida queda marcado como la velocidad a la que se reanuda;
   - un cambio exento reinicia el plazo: el siguiente cambio normal espera al menos 0,5 s reales desde él, para que el reloj no parpadee al reanudar de noche a 1x (decisión del usuario, 2026-11-25, duodécima revisión).
-- **Controles de velocidad:** botones de pausa y de las tres velocidades, con sus etiquetas leídas de `velocidades`. Marcan el estado pedido y la velocidad elegida (Estados, Definiciones), con la marca de lo pedido mientras no hace efecto (viñeta de arriba), y muestran sus teclas (Espacio, 1, 2, 3; `interfaz/camara-y-controles`). En pausa, los botones de velocidad dicen que reanudan a esa velocidad. El botón de pausa solo pausa, no alterna como Espacio: es Pausar en todos los estados (tabla de estados), así que En pausa, o con la pausa ya pedida, no hace nada, y en En pausa automática pasa a En pausa. Se reanuda con Espacio o con un botón de velocidad (decisión del usuario, 2026-11-25, decimocuarta revisión). Para que no parezca roto, en pausa su ayuda dice con texto cómo reanudar («Reanudar: Espacio o un botón de velocidad», con las teclas leídas de la asignación), y un clic en él En pausa muestra ese mismo texto un momento (propuesta de la decimoquinta revisión; se ajusta con captura). La marca del estado efectivo, la de lo pedido y la de la velocidad elegida se distinguen por forma o texto, no solo por color.
+- **Controles de velocidad:** botones de pausa y de las cinco velocidades, con sus etiquetas leídas de `velocidades`. Marcan el estado pedido y la velocidad elegida (Estados, Definiciones), con la marca de lo pedido mientras no hace efecto (viñeta de arriba), y muestran sus teclas (Espacio, 1 a 5; `interfaz/camara-y-controles`). En pausa, los botones de velocidad dicen que reanudan a esa velocidad. El botón de pausa solo pausa, no alterna como Espacio: es Pausar en todos los estados (tabla de estados), así que En pausa, o con la pausa ya pedida, no hace nada, y en En pausa automática pasa a En pausa. Se reanuda con Espacio o con un botón de velocidad (decisión del usuario, 2026-11-25, decimocuarta revisión). Para que no parezca roto, en pausa su ayuda dice con texto cómo reanudar («Reanudar: Espacio o un botón de velocidad», con las teclas leídas de la asignación), y un clic en él En pausa muestra ese mismo texto un momento (propuesta de la decimoquinta revisión; se ajusta con captura). La marca del estado efectivo, la de lo pedido y la de la velocidad elegida se distinguen por forma o texto, no solo por color.
 - **Jerarquía:** junto a los controles pueden coincidir el estado, la causa de la pausa automática, la guarda, las órdenes en cola, la velocidad real y el último aviso. Primero se ven el estado y la causa; lo demás es secundario y se puede plegar.
 - **Velocidad real:** si baja del umbral (regla 11), se indica junto a los controles con texto y número, también a 1x (por ejemplo, "37x de 50x" o "0,8x de 1x"), actualizado como mucho dos veces por segundo. En pausa no se muestra.
 - **Pausa automática:** el indicador dice qué aviso la causó (o cuántos, si fueron varios) y tiene su propia acción, que lleva la vista al aviso causante; si fueron varios, los recorre solo a ellos y, tras el último, vuelve al primero (decisión del usuario, 2026-11-24, quinta revisión; el ciclo, 2026-11-25, décima revisión). Su tecla es Ctrl+Tab (decisión del usuario, 2026-11-25; pendiente de aplicar en `interfaz/camara-y-controles`, que está aprobada). Tab sigue siendo el recorrido general de avisos, que no cambia. Si el jugador pulsa Pausar en En pausa automática, el indicador sigue nombrando la causa. Durante la guarda de la regla 9, si se intenta reanudar por teclado, un texto dice que la pausa acaba de saltar y que hay que esperar o hacer clic; se mantiene al menos `aviso_guarda_visible_s`. Reanudar vuelve a la velocidad elegida. El indicador enlaza con la opción para desactivar la pausa automática.
@@ -510,6 +515,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 - **Datos para mods:** `paso_mundo_s` y `pasos_por_s_max` se exponen en `TheGrass.ModApi`, con versión, para que un modder sepa qué datos validan.
 
 ## Preguntas abiertas
+0. **[PREGUNTA: aplicadas las recomendadas] Velocidades lentas (cambio admin, 2026-11-30).** (a) Teclas 1 a 5 en el orden de la lista (3 = 1x); (b) las lentas sin franjas, regla existente de «franjas solo a 1x»; (c) reloj con minutos a ≤ 1x; (d) latencia acotada validada también a 0,1x: exige `paso_mundo_s` ≤ 36 s o `paso_real_max_s` ≥ 1,667 (→ ADR del bucle de pasos). La descripción del juego (§5 D18, «tres velocidades») queda desalineada: la edita el usuario.
 1. **Resuelta (usuario, 2026-11-27, opción recomendada): ocio dentro de una franja de trabajo** (caso 9). La jornada es fija en el MVP; con D31, la jornada se recorta siempre por el final de una franja de trabajo (nunca por el principio) y el ocio de esa hora pasa al ritmo de la franja (peso 0,6), que se acepta. Hay además validación cruzada del horario de `colonos/necesidades` con las franjas de tiempo (Dependencias). Ya no es pregunta abierta. Planteamiento original: cuando D31 reduzca las horas de trabajo, el ocio que caiga en una franja de trabajo pasará, a 1x, al ritmo de esa franja; opciones: ajustar las franjas en `data/` o aceptar el efecto (aplazada por el usuario el 2026-11-24).
 2. **[PREGUNTA] Agua que mueven los colonos frente a la demanda de las plantas** (regla 4). El riego y el acarreo van con el reloj del día, y la demanda de las plantas es una tasa lenta (unas 6 veces mayor por día de juego con 15 días por estación). Hay que decidir cuánto agua puede mover un colono en un día de juego para que el verano crítico se pueda gestionar. Se decide en `colonos/necesidades` y `agua/riego`, con el economy-designer. **Aplazada por el usuario (2026-11-24)** hasta esas especificaciones; no bloquea esta.
 3. **[PREGUNTA] Objetivo de coste** (regla 11). Qué equipo de referencia y cuántos colonos activos deben sostener la velocidad máxima. Aplazada por el usuario (2026-11-24) hasta el spike de rendimiento.

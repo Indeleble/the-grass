@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Tiempo de juego
 
+## Cambio admin (2026-11-30): velocidades lentas 0,25x y 0,1x
+Decisión del usuario tras probar `prototypes/vida-de-un-colono`. Aplicado en modo admin; `estado` sin cambios. `velocidades` pasa a 0,1 · 0,25 · 1 · 5 · 50 (5 valores, con el 1); 1x es la velocidad de referencia (franjas, reloj, velocidad al cargar), ya no «la primera». Lentas sin franjas (regla existente), luz, parpadeo y atraso sin cambio; F4 no sube (0,6 y 1,5 pasos/s). Efecto a vigilar: la latencia acotada a 0,1x exige `paso_mundo_s` ≤ 36 s o `paso_real_max_s` ≥ 1,667 (→ ADR). Teclas 1 a 5 en `interfaz/camara-y-controles`. Añadidos CA-55 y CA-56. `[PREGUNTA: aplicadas las recomendadas]`: teclas, franjas, reloj y latencia (spec, pregunta 0). Pendiente de propagar: CA-11 a CA-44 y CA-36/38/44 aún citan «1·5·50» (aclarado en la cabecera de pruebas); §5 D18 de la descripción dice «tres velocidades» (la edita el usuario).
+
 ## Cambio aprobado por el usuario (2026-11-28): jornada configurable por edificio
 Aplicado por una sesión auxiliar de la principal (modo admin); `estado: aprobado` se mantiene. Solo una nota en la regla 6: la jornada propia que un edificio puede configurar (`colonos/necesidades`, regla 5b) no cambia las franjas de ritmo, que siguen el horario por defecto (pregunta 20 de necesidades, recomendada, abierta). Sin cambios en fórmulas, parámetros ni `pruebas.md`.
 

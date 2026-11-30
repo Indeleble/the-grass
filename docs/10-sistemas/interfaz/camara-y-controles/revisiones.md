@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-11-30): teclas de las velocidades lentas
+Decisión del usuario: `partida/tiempo` añade 0,25x y 0,1x. Las teclas de velocidad pasan de 1 2 3 a 1 2 3 4 5, en el orden de `velocidades` (0,1x, 0,25x, 1x, 5x, 50x): `[PREGUNTA: aplicada la recomendada]` (alternativa: conservar 1 2 3 para 1x, 5x y 50x). Tocados: acción global (regla 19), cita de J y CA-52 y CA-27i; añadido CA-27j. Sin cambios de parámetros. `estado` sin cambios.
+
 ## Revisión — 2026-11-22 — Verdict: NEEDS REVISION (revisada en la misma sesión)
 Modo: full · Tamaño: L · Especialistas: ux-designer, ui-programmer, systems-designer, technical-artist, qa-tester; síntesis del creative-director
 Bloqueos: 7 · Recomendaciones: 10 grupos · Veredicto anterior resuelto: primera
