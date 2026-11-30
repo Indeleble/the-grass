@@ -255,11 +255,13 @@ Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); to
 
 ## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
 
-1. **`interfaz/camara-y-controles`:** añadir a su asignación por defecto las acciones de la regla 5 (`capa_alternar_<capa>`, `capa_vista_siguiente`, `capa_vista_anterior`, `capa_ninguna`).
-2. **`interfaz/herramientas-de-trazado`:** su «capa de pendiente o de agua mientras se traza» queda resuelta como «las capas del catálogo, sin capa de pendiente» (regla 6), salvo que el usuario cambie la decisión de la regla 6 (resuelta el 2026-11-30: sin capa de pendiente). Además, su tabla de dependencias (fila «Capas», «Sin capa») pasa a «las capas del catálogo bajo la herramienta».
+Estado al 2026-11-30 (cambio admin): 1, 2, 4 y 5 **aplicadas**; la 3 sigue pendiente (sin especificación) y la 6 es de la principal. La cadencia del Acuífero (`diaria`) ya la declara hidrología.
+
+1. **[APLICADA] `interfaz/camara-y-controles`:** añadir a su asignación por defecto las acciones de la regla 5 (`capa_alternar_<capa>`, `capa_vista_siguiente`, `capa_vista_anterior`, `capa_ninguna`).
+2. **[APLICADA] `interfaz/herramientas-de-trazado`:** su «capa de pendiente o de agua mientras se traza» queda resuelta como «las capas del catálogo, sin capa de pendiente» (regla 6), salvo que el usuario cambie la decisión de la regla 6 (resuelta el 2026-11-30: sin capa de pendiente). Además, su tabla de dependencias (fila «Capas», «Sin capa») pasa a «las capas del catálogo bajo la herramienta».
 3. **`partida/opciones-y-mods` (sin especificación):** paleta «alto contraste», opción de patrón y «reducir movimiento» (también pedida por avisos, clima y ciclo de luz).
-4. **`interfaz/ciclo-de-luz`:** en su regla 10 (legibilidad de noche, por capas) añadir las capas de información: el relleno, la leyenda y el cuadro del cursor se dibujan con luminosidad propia, sin sombreado de la luz del día (caso límite 13 de esta especificación).
-5. **`interfaz/avisos`:** anotar que `texto_min_px` se comparte con capas (su dueño sigue siendo avisos).
+4. **[APLICADA] `interfaz/ciclo-de-luz`:** en su regla 10 (legibilidad de noche, por capas) añadir las capas de información: el relleno, la leyenda y el cuadro del cursor se dibujan con luminosidad propia, sin sombreado de la luz del día (caso límite 13 de esta especificación).
+5. **[APLICADA] `interfaz/avisos`:** anotar que `texto_min_px` se comparte con capas (su dueño sigue siendo avisos).
 6. **Índices (principal):** README de este subsistema (la descripción habla de «cuencas», que `agua/hidrologia` eliminó con D37, no recoge cultivos ni caminos y debe decir que el panel del colono y la lista de colonos se especifican en esta carpeta, pendientes) y `mapa-de-sistemas.md`.
 
 ## Decisiones del usuario (2026-11-30)
