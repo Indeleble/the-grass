@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Caminos
 
+## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
+F5: aclarado que las horas son de referencia en cifras reales y que el avance de obras las rinde ×k (`factor_calendario`); el material no se multiplica. Ejemplo de 100 m de camino: 16,4 h en sitio con k = 6,0875. Las pruebas (cálculo de horas de referencia: 50, 126 y 25 h) no cambian. `estado` sin cambios.
+
 ## Revisión — 2026-11-22 — Verdict: NEEDS REVISION (revisada en la misma sesión)
 Modo: full · Tamaño: M · Especialistas: world-builder, systems-designer, ux-designer, technical-artist, ai-programmer, qa-tester; síntesis del creative-director
 Bloqueos: 10 · Recomendaciones: 14 · Veredicto anterior resuelto: primera
