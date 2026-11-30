@@ -16,7 +16,7 @@ relacionados:
 - **Captura:** lo visual, revisado por el usuario con la lista «qué se mira» (jerarquía, texto mínimo, contraste, barras con texto, foco, colocación sin tapar tiempo ni avisos), con la paleta por defecto y con la simulación de cada tipo de daltonismo, de día y de noche.
 - **Diferido:** depende de una pregunta abierta o de una especificación sin escribir (`partida/opciones-y-mods`); se activa al decidirse.
 - **Valores:** `refresco_panel_hz` = 2, `historial_panel_max` = 10, `columnas_extra_max` = 3 (provisionales); los demás, de `data/`.
-- Las decisiones aplicadas como recomendadas están integradas; si el usuario cambia alguna, se revalidan los criterios que la citan.
+- Las decisiones del usuario (2026-11-30) están integradas; si cambia alguna, se revalidan los criterios que la citan.
 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre (regla, fórmula o caso límite) | Tipo |
 |----|--------------------------------|--------------------------------------|------|
