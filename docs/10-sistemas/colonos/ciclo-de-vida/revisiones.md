@@ -93,3 +93,7 @@ Huellas (git hash-object; especificación y pruebas tras las correcciones de est
 - docs/00-vision/pilares.md: 63d7fb265adb3a3a60249ef0ec4602b4b7f34861
 - docs/00-vision/descripcion-del-juego.md: 8f4f9faeebf6072be14a9f89ae3b1ea5ba06faad
 - .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+
+## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
+
+Aplicadas las propuestas 6 y 11 del panel del colono: regla 25 publica nombre, padres, pareja e identificador estable también de los fallecidos; textos traducibles y cadencia en `data/`. Criterio nuevo CA-83.
