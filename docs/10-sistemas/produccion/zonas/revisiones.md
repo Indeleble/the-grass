@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Zonas
 
+## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
+Fuente: `agua/obras-hidraulicas`, propuesta 6 (con N1 recomendada). Regla 14: la celda con pozo, shaduf o la de menor cota de una cara con acequia es celda ocupada y no cuenta; la alta se siembra. Caso límite añadido. `estado` sin cambio.
+
 ## Cambio admin (2026-11-30): propagación de procesos y subproductos
 Fuente: `produccion/procesos-y-subproductos`, propuesta 3. `estado: aprobado` se mantiene. Regla 4: `compostera` es la subzona de proceso del MVP; el aserradero es un edificio; mesa de corte y secadero quedan para el catálogo futuro. Prueba: CA-78. `[PREGUNTA: aplicada la recomendada — «mesa_de_corte y secadero se rechazan en validación» en CA-78 es lectura de esta sesión; si se prefiere que un mod pueda declararlos, quitar esa cláusula]`.
 
