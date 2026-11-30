@@ -75,3 +75,9 @@ Huellas (git hash-object, tras los arreglos de esta sesión):
 - docs/00-vision/pilares.md: 63d7fb265adb3a3a60249ef0ec4602b4b7f34861
 - docs/00-vision/descripcion-del-juego.md: 8f4f9faeebf6072be14a9f89ae3b1ea5ba06faad
 - .claude/skills/design-review/SKILL.md: 39db36cb7a28ef2f2ba97db7f7cdae5c9bfd93ca
+
+## Cambio admin (2026-11-30): revisión cruzada
+- **C-B1 (decisión del usuario, opción (b)):** el propio genérico lleva sus montones a la pila de su zona urbana. Cambian Visión general (pasos 3 y 4), regla 8 (viaje y acarreo cuentan como horas del puesto), regla 9, casos límite (acarreo retrasado; plantas con madera), Interacción, Requisitos a otros sistemas y Dependencias. El rastro [RECOMENDADO, pendiente] de transporte (33 viajes) queda resuelto.
+- **C-A2:** minería lee F1/F2 de `logistica/transporte` (sin `carga_max_kg` propio); CA-33 recalculado: Fuerza 50 → 25 kg × k = 152,2 kg por viaje → 5 viajes (antes 33). CA-55 aclarado.
+- **C-A7:** paso 3 alineado con la regla 9 (el montón nace en la celda libre más cercana fuera de las elegibles).
+- Estados «sin especificación» de transporte corregidos a «aprobadas».

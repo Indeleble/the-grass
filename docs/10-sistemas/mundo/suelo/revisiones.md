@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Suelo
 
+## Cambio admin (2026-11-30): revisión cruzada
+**D-A4/E-A7**: la regla 8 y la dependencia con procesos dicen quién aplica las enmiendas (tarea `abonar` de la zona `cultivo`; recomendada marcada en Preguntas abiertas). La tasa del montón pasivo sigue sin existir en el MVP (aclarado). Sin criterios nuevos en `pruebas.md` (CA-L15 de cultivos cubre la tarea; CA-13a/13b cubren la ficha).
+
 ## Cambio admin (2026-11-30): propagación de procesos y subproductos
 Fuente: `produccion/procesos-y-subproductos`, propuesta 6. El `estado` no se toca (la propuesta lo daba por borrador; el documento figura `aprobado`). Ficha del `compost` actualizada: recurso del MVP con etiqueta `enmienda`, nace como montón junto a la compostera y se aplica desde un almacenamiento, con el esquema de la `ceniza`; valores (0,6 / 0 / 0,25 por m²) sin cambio. Pruebas: CA-13a y CA-13b. `[PREGUNTA: aplicada la recomendada — los valores de la ficha se mantienen; la tasa pasiva de un montón de compost sigue sin fijar]`.
 

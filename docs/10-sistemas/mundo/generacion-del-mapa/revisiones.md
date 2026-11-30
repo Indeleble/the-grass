@@ -402,3 +402,10 @@ Sesión principal en modo admin, consecuencia de las decisiones del usuario («r
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 
 Aplicada la propuesta 6 de `pantallas.md`: la regla 1 dice que la generación no impone longitud máxima a la semilla (el campo de la pantalla limita a 64). Criterio nuevo al final de pruebas.md.
+
+## Cambio admin (2026-11-30): revisión cruzada
+- **E-B1 (decisión del usuario, (a)):** regla de la nopalera de arranque en la regla 8 (adultos, celdas viables, radio, colocación determinista), con tope propio `nopalera_plantas_max` fuera de `plantas_arranque_max` y de la densidad de arranque; parámetros `nopalera_plantas_min` (974), `nopalera_plantas_max` (1.500), `nopalera_radio_m` (300), `densidad_nopalera_max_por_ha` (60); validaciones V23 y V24; caso límite. Marcados `[PREGUNTA: aplicada la recomendada …]`: el tope 1.500 y la densidad 60.
+- **E-B2 (decisión del usuario, (a)):** `lena_arranque_min_m3` = 7 en unidades naturales; V21 multiplica por k (240 × 0,2 = 48 ≥ 42,6); `plantas_arranque_max` (240) y `radio_vegetacion_arranque_m` (300) son cuentas de mundo y no se multiplican.
+- **Regla 8 obsoleta (economía):** retirada la frase «`plantas_arranque_max` (40) cubre los 35 chopos»; ejemplo de V15 recalculado (240 ≤ 424).
+- pruebas.md: CA-11n (V21 con k), CA-11o (nopalera, V23, V24); CA-11j aclarado con k = 1.
+- Fuera de mis rutas: `colonos/necesidades` regla 12 («7 m³…») y `partida/inicio-y-fin` (citas con k) deben quedar con 7 natural.

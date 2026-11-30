@@ -39,3 +39,7 @@ Huellas (git hash-object):
 - docs/10-sistemas/agua/obras-hidraulicas/especificacion.md: 0d683c4a6857ad1d15f3657442452f7e3eb859d0
 - docs/10-sistemas/agua/hidrologia/especificacion.md: 90e32d718c886c2fb5a8dd54ba2f91f9429909d1
 - .claude/skills/design-review/SKILL.md: 2309d98c9c53d4c085aa81026d1efbbf3315c78b
+
+## Cambio admin (2026-11-30): revisión cruzada
+- **C-B2 (decisión del usuario, (a)):** riego cita `colonos/transporte` (F de velocidad) en lugar de `colonos/movimiento`; el factor del cántaro se pasa como `f_intencion` solo con el cántaro lleno; Dependencias y Parámetros ajustados; `agua/obras-hidraulicas` pasa a «aprobada» en la tabla.
+- pruebas.md: CA-30.

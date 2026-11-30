@@ -42,6 +42,9 @@ Huellas (git hash-object):
 - docs/10-sistemas/agua/hidrologia/especificacion.md: 90e32d718c886c2fb5a8dd54ba2f91f9429909d1
 - .claude/skills/design-review/SKILL.md: 2309d98c9c53d4c085aa81026d1efbbf3315c78b
 
+## Cambio admin (2026-11-30): revisión cruzada
+N2 y N3 (y la marca de la regla 3 y de la regla 8, antes `[PREGUNTA: aplicada la recomendada]`) pasan a «decisión del usuario, 2026-11-30» y desaparecen de las preguntas abiertas. Sin cambio de reglas ni de `pruebas.md`. La entrada siguiente conserva su texto original.
+
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 
 Aplicada la propuesta 4 de la extensión de trazado, con tres decisiones **recomendadas aplicadas** (`[PREGUNTA]`, N2 y N3 en «Preguntas abiertas»):
