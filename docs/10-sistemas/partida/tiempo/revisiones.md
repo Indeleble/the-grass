@@ -687,3 +687,6 @@ Sesión principal en modo admin, decisión del usuario (ADR-0001 D6, D14). Sin /
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 
 Aplicada la propuesta 2 de `opciones-y-mods`: regla 9, nota nueva: abrir el menú de opciones en partida pide Pausar, cerrarlo no reanuda, y no hay opción de velocidad. Criterio nuevo CA-60.
+
+## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
+Sesión admin sin ventana, decisión del usuario del 2026-11-30. Regla 12: añadido el crédito de tiempo (C2): el colono conserva el tiempo de movimiento sobrante del paso y los comandos del paso k se aplican en k + 1; sin excepción para operaciones de un único dueño. Criterio nuevo CA-62. C3 (paso diario diferido, CA-61) ya estaba propagado. Sin cambio de `estado`.

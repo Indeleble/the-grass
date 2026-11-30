@@ -205,3 +205,6 @@ Sesión principal en modo admin, decisión del usuario (origen: ADR-0001 D6 y D8
 Aplicadas la propuesta 10 del panel del colono y la 5 de `opciones-y-mods`:
 1. Requisitos de interfaz: la «Mínima de hoy» del panel es el valor del día ya publicado (el que pesa hoy en el frío), no una previsión; sigue `hora_muestra_minima` (antes, «—»). Criterio nuevo CA-78.
 2. Pausa automática, volumen y «reducir movimiento» enlazados a `partida/opciones-y-mods`; clima no define ninguna.
+
+## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
+Sesión admin sin ventana, ADR-0005 aprobado (A-3) y decisión del usuario del 2026-11-30. Regla 18, tabla de guardado, «Si se guarda y se carga», variables y Pendiente de arquitectura: «flujos aleatorios» con estado pasan a tiradas por clave (propósito `<sistema>.<propósito>`) sin estado que guardar; CA-11 con propósitos. El comportamiento no cambia, solo el texto. Sin criterios nuevos. Sin cambio de `estado`.

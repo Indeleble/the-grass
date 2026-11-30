@@ -160,3 +160,6 @@ Sesión auxiliar de la principal en modo admin (ciclo de vida, requisito 12; R22
 - **E-B1 (decisión del usuario, (a)):** la fruta del nopal pasa a vegetación: regla 28, F13, parámetros `comida_kg_adulta` (6), `s_fructifica_min`, `dia_inicio_fruto`, `dias_ventana`, `dias_maduracion` y fila de Interacción con recolección. La nopalera de arranque y su tope son de generación.
 - **D-A3 (recomendada):** regla 29, plantación mínima en el MVP con el comando `plantar` (`[PREGUNTA: aplicada la recomendada …]` también en Preguntas abiertas).
 - pruebas.md: CA-67 (fruta) y CA-68 (plantación mínima).
+
+## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
+Sesión admin sin ventana, ADR-0005 aprobado (A-3) y decisión del usuario del 2026-11-30. Regla 26, tabla de guardado, «Si se guarda y se carga» y fórmulas: «flujo aleatorio» con estado y orden de sorteo pasan a tiradas por clave (propósito `<sistema>.<propósito>`) sin estado que guardar. El comportamiento no cambia, solo el texto. Sin criterios nuevos. Sin cambio de `estado`.

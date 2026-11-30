@@ -128,7 +128,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
     - Lo sorteado por adelantado (el tipo de año y los días de tormenta que quedan en la estación) es interno. No se muestra, no lo lee ningún otro sistema y ninguna capa, consulta ni aviso lo muestra ni lo deduce. Sus efectos en el presente (el caudal del río, la lámina de la tormenta del día) sí se ven, porque son el mundo.
     - El tipo de año tampoco se muestra al jugador. Solo sus efectos están en el mundo (Fantasía).
     - Hidrología lee el tipo de año en curso para calcular el caudal del río, y la tormenta solo el día en que cae.
-18. **Determinismo.** Clima usa flujos de números aleatorios propios, separados para el tipo de año, las tormentas, la temperatura y el viento. Así, cambiar un parámetro de uno no desplaza los sorteos de los demás. Con la misma semilla y los mismos `data/`, el clima regional de la partida entera es el mismo y no depende de nada que haga el jugador. El microclima, en cambio, sí depende del valle (→ ADR: los flujos y su derivación).
+18. **Determinismo.** Clima usa tiradas por clave (ADR-0005, A-3) con propósitos propios con nombre `<sistema>.<propósito>`, uno para el tipo de año, las tormentas, la temperatura y el viento. Cada tirada depende solo de la semilla, el propósito y su clave (año; año, estación e índice; día), sin estado entre tiradas. Así, cambiar un parámetro de uno no desplaza los sorteos de los demás. Con la misma semilla y los mismos `data/`, el clima regional de la partida entera es el mismo y no depende de nada que haga el jugador. El microclima, en cambio, sí depende del valle (→ ADR-0005: tiradas por clave).
 19. **Lo que el jugador no puede hacer:**
     - cambiar la lluvia, la ET0, el tipo de año, ni la temperatura o el viento regionales (D14);
     - saber qué tiempo hará.
@@ -166,7 +166,7 @@ Nadie le envía comandos a clima: su estado solo cambia en la fase 5, con los so
 | colonos/salud (Vertical slice) | — | Más adelante, humo y polvo locales (regla 20) | Clima |
 | interfaz/capas-de-informacion, interfaz/avisos | — | El clima del día y la foto del microclima. Nunca el tipo de año ni las tormentas futuras (regla 17) | Clima (el dato) |
 | Presentación (cielo, lluvia, escarcha, polvo, sonido) | — | El tiempo del día, la tormenta del día, Helada y Calor por sitio, el viento | Clima (el dato) |
-| partida/guardado | — | El estado del clima: cota de referencia, tipo de año, tormentas de la estación, anomalía del día y estado de los flujos aleatorios (→ ADR) | Guardado |
+| partida/guardado | — | El estado del clima: cota de referencia, tipo de año, tormentas de la estación, y anomalía del día (el azar por clave no tiene estado que guardar) | Guardado |
 
 ## Fórmulas
 
@@ -176,7 +176,7 @@ Valores propuestos para un mediterráneo semiárido de interior, con referencias
 
 La fórmula tipo(n) se define como:
 
-`tipo(n) = normal` si n = 1. Si no, con u_n ∈ [0, 1) del flujo de tipo de año: `seco` si u_n < p_s; `húmedo` si p_s ≤ u_n < p_s + p_h; `normal` en el resto. Si da `seco` y los `max_anios_secos_seguidos` años anteriores fueron todos secos, el año es `normal`.
+`tipo(n) = normal` si n = 1. Si no, con u_n ∈ [0, 1) de la tirada de tipo de año (clave: año): `seco` si u_n < p_s; `húmedo` si p_s ≤ u_n < p_s + p_h; `normal` en el resto. Si da `seco` y los `max_anios_secos_seguidos` años anteriores fueron todos secos, el año es `normal`.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -202,7 +202,7 @@ Las fórmulas se definen como:
 | f_lluvia | float | 0,2–2 | — | calculado | 1 en año normal, `factor_lluvia_anio_seco` en año seco y `factor_lluvia_anio_humedo` en año húmedo |
 | N = `tormentas_por_estacion[e]` | int | 0–30 | — | data/ | Validación (de clima, su dueño; hidrología la comprueba también): N ≤ ⌊`dias_por_estacion` / 2⌋; y N = 0 si y solo si `lluvia_mm_estacion[e]` = 0 |
 | v = `variacion_tormenta` | float | 0–0,9 | — | data/ | Desviación máxima de cada tormenta respecto al reparto igual |
-| u_i | float | −1–1 | — | calculado | Sorteos del flujo de tormentas |
+| u_i | float | −1–1 | — | calculado | Sorteos por clave de tormentas |
 | d_i | float | −v a v | — | calculado | Suman 0, así que Σ lámina_i = L exacta |
 
 **Rango de salida:** cada tormenta lleva entre (1 − v) × L/N y (1 + v) × L/N, y la estación suma L. Con N = 0 la fórmula no se evalúa: no hay tormentas, y la validación garantiza que entonces L = 0. Con N = 1, d = 0. La suma exacta con cantidades discretas, con la última tormenta llevándose el resto, va al ADR.
@@ -236,7 +236,7 @@ La misma interpolación entre centros de estación se usa para `a_sol_c` (F7), `
 
 La fórmula A se define como:
 
-`A(1) = clamp(σ × z_1, −A_max, A_max)` · `A(d) = clamp(ρ × A(d−1) + σ × √(1 − ρ²) × z_d, −A_max, A_max)`, con z_d de una normal estándar del flujo de temperatura. El día 1 es el primer día de la partida; después, d cuenta los días de juego de la partida sin reiniciarse con la estación ni con el año.
+`A(1) = clamp(σ × z_1, −A_max, A_max)` · `A(d) = clamp(ρ × A(d−1) + σ × √(1 − ρ²) × z_d, −A_max, A_max)`, con z_d de una normal estándar de la tirada por clave de temperatura. El día 1 es el primer día de la partida; después, d cuenta los días de juego de la partida sin reiniciarse con la estación ni con el año.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -244,7 +244,7 @@ La fórmula A se define como:
 | ρ = `persistencia_anomalia` | float | 0–0,95 | — | data/ | Cuánto se conserva de un día de juego al siguiente. Con 1 la anomalía se congela, por eso el tope es 0,95 |
 | σ = `desviacion_anomalia_c` | float | 0–6 | °C | data/ | Desviación típica estacionaria. Con 0 no hay anomalía y todos los días son la media |
 | A_max = `anomalia_max_c` | float | 0–15 | °C | data/ | Tope de la anomalía. Validación: A_max ≥ 2σ, para que el tope recorte solo las colas y la anomalía no pase los días pegada a él |
-| z_d | float | — | — | calculado | Normal estándar del flujo de temperatura |
+| z_d | float | — | — | calculado | Normal estándar de la tirada por clave de temperatura |
 
 **Rango de salida:** de −A_max a A_max. Con ρ = 0,6, una racha se reduce a la mitad en unos 1,4 días de juego. La normal debe ser reproducible en cualquier equipo (→ ADR).
 **Ejemplo:** A(d−1) = −3, z = −0,5, σ = 2,5: A = −1,8 − 1,0 = −2,8 °C.
@@ -261,7 +261,7 @@ Las fórmulas se definen como:
 | λ = `escala_viento_ms[e]` | float | 0–15 | m/s | data/ | Escala de Weibull de la estación |
 | k = `forma_viento` | float | 1–4 | — | data/ | Forma de Weibull: con 2 es Rayleigh, típico del viento |
 | v_max = `viento_max_ms` | float | 5–40 | m/s | data/ | Tope |
-| u, u' | float | [0, 1) | — | calculado | Sorteos del flujo de viento (u < 1 y u' < 1) |
+| u, u' | float | [0, 1) | — | calculado | Sorteos por clave de viento (u < 1 y u' < 1) |
 | `direccion_dominante_grados[e]` | float | [0, 360) | ° | data/ | Dirección de la que viene el viento en la estación |
 | δ = `dispersion_direccion_grados` | float | 0–180 | ° | data/ | Dispersión de la dirección |
 
@@ -415,7 +415,7 @@ La fórmula v_loc se define como:
 - **Si se terraforma el rellano de inicio:** la cota de referencia no cambia (regla 1). Solo cambia el microclima de los sitios cuyo relieve cambia.
 - **Si un sistema o la interfaz piden el tiempo de un día futuro o el tipo de año:** no hay dato que dar (regla 17). El tipo de año solo lo lee hidrología, para el año en curso.
 - **Si el juego está en pausa o cambia de velocidad:** el clima solo cambia en la fase 5 del paso que cierra un día, así que la velocidad no cambia el resultado (`partida/tiempo`, regla 10).
-- **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, la anomalía y los flujos aleatorios van en el guardado. La foto del microclima se guarda o se recalcula, pero tiene que dar el mismo resultado (→ ADR).
+- **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, y la anomalía van en el guardado; las tiradas por clave no tienen estado que guardar. La foto del microclima se guarda o se recalcula, pero tiene que dar el mismo resultado (→ ADR).
 - **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días naturales dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Por eso, con los valores propuestos (7 tormentas en otoño), D tiene que ser al menos 14; con menos, el mod tiene que bajar también las tormentas (`partida/tiempo`, Fórmulas: «Mínimo de 10 días»). Durante la partida no se cambia (`partida/tiempo`, regla 13).
 - **Si llueve con temperatura bajo cero:** la lluvia es líquida igual (regla 2; §9).
 - **Si cambia la estación, la ET0 salta** (decisión del usuario, 2026-11-26, tras la tercera revisión): `et0_mm_dia` no se interpola, porque es el contrato aprobado de hidrología (su F3 y su F4 la leen por estación). Es una excepción declarada a «sin saltos» de la temperatura, la humedad, `a_sol_c` y la dirección. No se propone nada a hidrología.
@@ -609,14 +609,14 @@ Opciones del jugador (Cambio admin 2026-11-30): la pausa automática, el volumen
 
 ## Pendiente de arquitectura (→ ADR)
 - **Azar determinista:**
-  - flujos propios de clima (tipo de año, tormentas, temperatura y viento) derivados de la semilla, de forma que el tipo del año n dependa solo de la semilla y de n, y las tormentas solo de la semilla, el año y la estación (reglas 3, 4 y 18);
+  - propósitos de azar por clave de clima (tipo de año, tormentas, temperatura y viento; decidido en ADR-0005, aprobado), de forma que el tipo del año n dependa solo de la semilla y de n, y las tormentas solo de la semilla, el año y la estación (reglas 3, 4 y 18);
   - normal y Weibull reproducibles entre equipos (log, raíz, trigonometría) (F4, F5).
 - **Cantidades discretas:** la suma exacta de las tormentas de una estación (F2).
 - **Resolución del microclima:** por celda del terreno o en una rejilla más gruesa; cálculo de las medias en `radio_microclima_m`, `radio_relieve_m` y `radio_valle_m` (con el reflejo impar del borde), y cómo se recalcula F6 tras una terraformación para que la foto siguiente ya la refleje.
 - **Medias en radios grandes** (decisión del usuario, 2026-11-26, tras la segunda revisión): `radio_valle_m` = 1.000 m en un mapa de 4 km es caro por celda. Se admite un núcleo equivalente y una rejilla gruesa para z̄(`radio_valle_m`), con una tolerancia declarada en el ADR frente al cálculo exacto; los criterios usan esa tolerancia. El núcleo de suavizado de `radio_ladera_m` (F6) también va al ADR.
 - **Tolerancia y tipo numérico** (decisión del usuario, 2026-11-26, tras la tercera revisión): se mantiene la tolerancia por defecto de ± 1e-6 de los criterios, y el ADR exige `double` (o equivalente determinista) para las fórmulas de clima; con `float` de 32 bits no se cumpliría.
 - **Coste de la foto diaria:** todo el mapa en la fase 5 de un solo paso, el que cierra el día. A 50x es un pico de coste que puede no caber en el tope de pasos por fotograma (`partida/tiempo`, regla 11). Hay que decidir si se reparte o se precalcula, sin cambiar el resultado.
-- **Guardado:** qué estado de clima se guarda (cota de referencia, tipo de año, tormentas de la estación, anomalía, flujos) y si la foto del microclima se guarda o se recalcula al cargar con el mismo resultado.
+- **Guardado:** qué estado de clima se guarda (cota de referencia, tipo de año, tormentas de la estación, anomalía; el azar por clave no se guarda) y si la foto del microclima se guarda o se recalcula al cargar con el mismo resultado.
 - **Publicación a la vista y render:** lluvia en todo el mapa, escarcha, reverberación, viento en la vegetación y el polvo, y la opción «reducir movimiento». Presupuesto con el technical-artist.
 - **Riesgos para el spike R-04** (decisiones del usuario, 2026-11-26, tras la segunda revisión):
   - **Referencia de F7:** el clima regional es el de un suelo desnudo saturado a la cota de referencia. Con datos de estaciones reales, el erial y el aire frío podrían contar dos veces, y el punto de inicio ya sale como hondonada. Se mantiene F7 y se comprueba la calibración en el spike.
