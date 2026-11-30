@@ -126,7 +126,7 @@ Mediana de 3 cierres en ms (máximo entre paréntesis). Archivos `cierre-<opció
 | todas | diarios de colonos (10 atributos) | 0,28–0,43 | 0,27–0,57 | 0,27–0,41 | 0,41 |
 
 - Con 10⁵ plantas el cierre **ya no cabe en 6,7 ms** (ni en 16,7): lo dominan las rejillas (clima ~30 ms + suelo ~9 ms), no las entidades.
-- Vegetación: ~85–90 ns por planta y día en un hilo; las tres opciones están a ±10 % (F algo por delante). Con 24 hilos y particiones fijas, S baja 7x (10⁶) y 5,6x (10⁷); el clima y el suelo, 4–5x.
+- Vegetación: ~85–90 ns por planta y día en un hilo; las tres opciones están a ±10 %, dentro del ruido de una sola pasada. Con 24 hilos y particiones fijas, S baja 7x (10⁶) y 5,6x (10⁷); el clima y el suelo, 4–5x.
 - A y F no se midieron con hilos (sus planificadores propios quedaron fuera); el trabajo por planta es el mismo, así que cabe esperar una escala parecida, **sin medir**.
 
 ### M3 — fotograma simulado
@@ -143,7 +143,7 @@ Pasos medidos (M1/M2) repartidos en fotogramas de 60 fps. Fotogramas sin cierre:
 - **Pasos normales:** caben con mucho margen en cualquier paso candidato (p99 ≤ 0,4 ms a 50x frente a 6,7 ms). El límite no es la media: es **el fotograma del cierre del día**, que llega cada 12 s reales a 50x (y cada 120 s a 5x, cada 600 s a 1x) y en todos los casos medidos supera 16,7 ms: un tirón visible si corre en el hilo principal.
 
 ### M4 y M5 — determinismo y continuidad
-- **M4:** mismo hash en dos procesos (S, A y F, 1.000 colonos, 10⁶ plantas, 3 días); mismo hash con 1 y 24 hilos (S y rejillas, 10⁶ y 10⁷). **Y el mismo hash entre las tres opciones** en las 42 configuraciones: el trabajo independiente del orden da el mismo resultado con cualquier almacenamiento.
+- **M4:** mismo hash en dos procesos (S, A y F, 1.000 colonos, 10⁶ plantas, 3 días; **cambio frente a la tabla de criterios**, que fijaba 500 colonos y 4 días: se repitió la ejecución de M2 para reutilizarla; la carga de 500 colonos y 4 días sí se ejecutó en M5, también en procesos distintos); mismo hash con 1 y 24 hilos (S y rejillas, 10⁶ y 10⁷). **Y el mismo hash entre las tres opciones** en las 42 configuraciones: el trabajo independiente del orden da el mismo resultado con cualquier almacenamiento.
 - **M5:** 4 días seguidos = 2 + exportar + importar + 2 en las tres opciones, con 10⁶ y 10⁷ plantas.
 
 | | S | A | F |
@@ -191,7 +191,7 @@ Tiempo perdido por tramo a 1,3 m/s, **sin crédito** (el tramo empieza en el lí
 Latencia (s reales por paso): 0,1x → 0,83 s (12 s), 1,04 s (15 s), 2,08 s (30 s), 4,17 s (60 s); a 1x, 0,08–0,42 s.
 
 ### M11 — ergonomía
-- Líneas de cada almacenamiento sobre la misma lógica compartida (`Model.cs`, 302): S 165, A 124, F 156.
+- Líneas de cada almacenamiento sobre la misma lógica compartida (`Model.cs`, 302): S 165, A 124, F 156, cada una para las tres tablas (colonos y fallecidos, montones, plantas).
 - **S:** lo más largo de escribir (columnas, compactación, mapa id → fila), pero sin sorpresas; el orden y la exportación salen gratis. Se prueba con arrays normales.
 - **A:** lo más corto; la consulta con lambda es cómoda. Trampas encontradas: recorre al revés (dio otro hash en la prueba de humo), cambios estructurales prohibidos dentro de la consulta, `Entity` reciclado (hace falta id propio).
 - **F:** API por chunks cómoda; `ChunkEntities` devuelve ids enteros (hace falta `EntityAt`); componentes con interfaz marcadora `IComponent`; orden que cambia con la historia.
@@ -204,7 +204,7 @@ Latencia (s reales por paso): 0,1x → 0,83 s (12 s), 1,04 s (15 s), 2,08 s (30 
 | La foto del clima es un pico de coste (TR-clima-004) | clima, Pendiente | **CONFIRMADA** | ~30 ms en un hilo (4 M celdas, un radio); es la mayor parte del cierre con 10⁵ plantas |
 | Un paso de 12 s encarece los procesos por paso ×5 | `rendimiento.md` | **CONFIRMADA** (4–5x por segundo de mundo) | Pero en valor absoluto sigue siendo < 2 % de CPU a 50x con 1.000 colonos sintéticos |
 | Rejillas en arrays propios y ECS solo para entidades | decisión 1 | **NO PROBADA** como alternativa (se aplicó en las tres) | Las rejillas pesan más que las entidades en el cierre con 10⁵ plantas |
-| Arch y Friflo son más rápidos que tablas propias | decisión 1 («rápido») | **REFUTADA** para esta carga | Recorrido 1,2 / 2,2 / 1,5 ns; vegetación ±10 %; crear y destruir, S más rápido |
+| Arch y Friflo son más rápidos que tablas propias | decisión 1 («rápido») | **NO CONFIRMADA** para esta carga | Recorrido 1,2 / 2,2 / 1,5 ns y vegetación ±10 %, dentro del ruido; solo crear, destruir, memoria y exportar separan las opciones, a favor de S |
 | Un ECS da orden de iteración estable | SP-3 (pregunta) | **REFUTADA** para A y F | A recorre al revés; F cambia con la historia y tras cargar |
 | C2 se resuelve con un paso más corto | C2 recomendada | **REFUTADA en parte** | Con 12 s un tramo de 10–20 m aún pierde +56 %; el crédito de tiempo lo deja en +0 % con cualquier paso |
 
@@ -212,25 +212,25 @@ Latencia (s reales por paso): 0,1x → 0,83 s (12 s), 1,04 s (15 s), 2,08 s (30 
 **Resultado: CONCLUYENTE** para lo que pregunta la ficha en esta máquina, con dos límites: una sola máquina de gama alta (el equipo de referencia sigue abierto) y una carga sintética sin rutas, asignación ni agua real.
 
 **SP-2 — bucle:**
-- **El paso normal no es el problema.** Con 1.000 colonos sintéticos, cualquier `paso_mundo_s` candidato cabe a 50x con > 95 % de margen sobre 6,7 ms. El margen real lo fijarán rutas y asignación (SP-6, ADR-0015), que multiplican el coste por paso; por eso un paso de 60 s (5 veces menos pasos) es la opción con más margen futuro.
+- **El paso normal no es el problema.** Con 1.000 colonos sintéticos, cualquier `paso_mundo_s` candidato cabe a 50x con > 95 % de margen sobre 6,7 ms. El margen real lo fijarán rutas y asignación (SP-6, ADR-0015), que multiplican el coste por paso; por eso un paso de 60 s (5 veces menos pasos) es la opción con más margen futuro (análisis propio, no medido).
 - **El cierre del día no cabe en un fotograma** en ningún caso medido (≥ 50 ms en un hilo con 10⁵ plantas; ≥ 22 ms con 24 hilos y 10⁶). Lo domina la rejilla (clima + suelo) con 10⁵ plantas y la vegetación desde 10⁶. Por la regla de la decisión 3, eso apunta a **(b) hilo propio** o **(c) repartir el cierre**, no a (a).
 - **C2:** acortar el paso no basta para los viajes cortos; el **crédito de tiempo** (comandos en k + 1, el colono conserva el tiempo sobrante) quita la pérdida con cualquier paso, sin excepción para operaciones de un único dueño.
 - **Latencia a 0,1x:** solo un paso de 12 s la deja por debajo de 1 s (0,83 s); con 60 s son 4,17 s, que es justo el umbral de la opción (c) de la decisión 2. Si se mantiene 60 s, hace falta la excepción de la opción (b) (congelar la interpolación en pausa) para las velocidades lentas.
 
 **SP-3 — entidades:**
-- **Coste:** empate práctico en recorrido y en el trabajo de SP-2 (±10 %); S gana en crear (4–6x), destruir (2–4x), memoria (½) y exportar/importar (2–5x).
+- **Coste:** empate práctico en recorrido y en el trabajo de SP-2 (±10 %, dentro del ruido); S gana en crear (4–6x), destruir (2–4x), memoria (½) y exportar/importar (2–5x). Sesgos: el acceso aleatorio de S es por fila (no es un asa estable) y no se compara con el de A y F por `Entity`; el paralelismo solo se midió en S, así que las cifras con 24 hilos no distinguen opciones.
 - **Determinismo:** las tres dan el mismo hash **si la lógica es independiente del orden** (claves y orden de id explícito). Solo S recorre en orden de id siempre; con A o F, toda regla que dependa del orden tiene que ordenar o usar claves, y la exportación tiene que ordenar.
-- **Ergonomía:** A es lo más corto; S lo más predecible. Con la lógica en funciones sobre `ref` de structs, cambiar de almacenamiento es un adaptador de ~150 líneas por tipo.
+- **Ergonomía:** A es lo más corto; S lo más predecible. Con la lógica en funciones sobre `ref` de structs, cambiar de almacenamiento es un adaptador de 124–165 líneas para los tres tipos.
 
 ### Orden según los datos (la elección es del usuario)
 **ADR-0006 (entidades):**
-1. **S — tablas propias** con orden de id garantizado (altas al final, marca y compactación en orden). Gana en orden estable, memoria, altas y bajas, exportación; empata en recorrido. Coste: escribir y mantener las tablas y su índice (≈ 150 líneas por tipo aquí); sin consultas genéricas ni cambios de componentes en caliente (añadir o quitar componentes a una entidad, que aquí no hizo falta).
-2. **F — Friflo 3.6.0** (MIT). Más rápido de los ECS en vegetación y recorrido; peor en destruir (111 ns) y memoria. Exige: id propio, ordenar en la exportación y en toda regla dependiente del orden, y fijar la versión (su orden cambia con la historia).
+1. **S — tablas propias** con orden de id garantizado (altas al final, marca y compactación en orden). Gana en orden estable, memoria, altas y bajas, exportación; empata en recorrido. Coste: escribir y mantener las tablas y su índice (165 líneas aquí para las tres tablas); sin consultas genéricas ni cambios de componentes en caliente (añadir o quitar componentes a una entidad, que aquí no hizo falta).
+2. **F — Friflo 3.6.0** (MIT). En vegetación y recorrido, empatado con los demás (dentro del ruido); peor en destruir (111 ns) y memoria. Exige: id propio, ordenar en la exportación y en toda regla dependiente del orden, y fijar la versión (su orden cambia con la historia).
 3. **A — Arch 3.0.0** (Apache-2.0). El más corto de escribir; el más lento en crear, importar (1,4 s con 10⁷) y memoria. Mismas exigencias que F, más el recorrido inverso.
 Variante a considerar en el ADR: **S para plantas y montones** (muchas, con altas y bajas diarias) y un ECS para colonos y edificios si se quiere su flexibilidad; los datos no la piden (los colonos cuestan decenas de µs en cualquier opción).
 
 **ADR-0002 (bucle):**
-- **Paso:** 60 s (recomendada en la decisión 2 (b)) queda **confirmado por coste** y con más margen para rutas; 12 s solo se justifica por la latencia a 0,1x. Con crédito de tiempo, C2 no necesita un paso corto.
+- **Paso:** el coste medido **no distingue** los pasos candidatos (todos caben con > 95 % de margen). 60 s (recomendada en la decisión 2 (b)) se prefiere por margen futuro para rutas y asignación (análisis propio: 5 veces menos pasos por segundo de mundo); 12 s solo se justifica por la latencia a 0,1x. Con crédito de tiempo, C2 no necesita un paso corto.
 - **Hilos:** **(b) hilo propio con publicación doble** (y el agua despachada al hilo principal por cola, C5) o **(c) cierre repartido en varios pasos con estado doble**. (a) queda descartada por los datos para el cierre del día (≥ 50 ms), aunque bastaría para los pasos normales. (c) evita el hilo pero obliga a que cada parte del cierre lea un estado congelado; (b) lo da de serie. Combinables: (b) con el cierre en paralelo de particiones fijas (M8: 5–7x, hash igual).
 
 ## ADR propuesto
@@ -249,7 +249,7 @@ Variante a considerar en el ADR: **S para plantas y montones** (muchas, con alta
 - Para la base de spikes (propuesta a la principal): `XxHash` (xxHash64 con su vector y la clave de 4 palabras) y el patrón «lógica sobre `ref` + adaptador por almacenamiento» como piezas del catálogo.
 
 ## Revisión
-Pendiente (ver más abajo).
+**technical-director (2026-11-30), CONCERNS → correcciones de texto aplicadas, sin medidas nuevas.** Medición justa en lo esencial (mismo trabajo, mismo hash en las 42 configuraciones, cortes declarados). Sesgos señalados y ahora anotados: acceso aleatorio por fila frente a asa; paralelismo solo en S; una pasada por configuración en una CPU con núcleos P y E (±10 % es ruido; el caso de 125 µs no se repitió); carga sintética como suelo de coste; M4 con otra carga que la fijada. Sobredichos corregidos: «60 s confirmado por coste» (el coste no distingue), «REFUTADA» → «NO CONFIRMADA» en la velocidad de los ECS, líneas por tipo, «F por delante». El orden S > F > A de ADR-0006 se apoya en memoria, orden por id y M7, que superan el ruido.
 
 ## Preguntas abiertas
 1. [PREGUNTA: aplicada la recomendada] Criterios y cargas de la tabla de métricas (sin usuario delante).
