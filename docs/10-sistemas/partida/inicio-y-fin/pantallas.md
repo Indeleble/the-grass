@@ -169,7 +169,7 @@ Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a 
 - Selector de tamaño de 4 a 8 km (generación, regla 10).
 - Reservas, colonos y dureza configurables (D19: fijos por ahora).
 - «Guardar y crear» y «Guardar y salir» en las confirmaciones (con `partida/guardado`).
-- Selección de mods y de perfiles de datos en la creación (con `partida/opciones-y-mods`).
+- Selección de perfiles de datos en la creación. Los mods no se eligen en la creación: se gestionan en el menú principal (`partida/opciones-y-mods`, regla 16).
 - Historial de semillas, semillas favoritas y compartir semilla por enlace.
 - Mando (camara-y-controles: fuera del MVP).
 - Menú principal y menú de pausa: sin especificación propia. El menú de opciones y de mods es de `partida/opciones-y-mods` (se abre desde el menú principal y desde el de pausa); el de pausa es provisional en `camara-y-controles`. Estas pantallas solo suponen un menú principal con «Nueva partida» y «Salir».
