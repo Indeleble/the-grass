@@ -274,9 +274,10 @@ La fórmula `masa` se define como:
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | q | cantidad exacta (entera si es pieza) | ≥ 0 | unidad del recurso | calculado | Cantidad |
-| masa_por_unidad_kg[r] | float | > 0; exactamente 1 si la unidad es kg (regla 2) | kg/m³, kg/l, kg/pieza o kg/kg | data/ | Masa por unidad del recurso; una sola por recurso, sin variar con sus atributos (elección del usuario, 2026-11-26) |
+| masa_por_unidad_kg[r] | decimal exacto (el ADR de cantidades exactas fija el tipo; sin float) | > 0; exactamente 1 si la unidad es kg (regla 2) | kg/m³, kg/l, kg/pieza o kg/kg | data/ | Masa por unidad del recurso; una sola por recurso, sin variar con sus atributos (elección del usuario, 2026-11-26) |
 
 **Rango de salida:** ≥ 0 kg, sin cota superior: crece con la cantidad. Cuánta masa lleva un colono lo limita `logistica/transporte`.
+**Nota (propuesta 8 de procesos, 2026-11-30):** la masa por unidad es decimal exacto, no float, para que la conservación por masa de un proceso con entradas de masa distinta sea exacta (`procesos-y-subproductos`, regla 3).
 **Ejemplo:** 2 m³ de piedra × 2600 kg/m³ = 5200 kg. 0,15 m³ de madera (un metro de tablero de pasarela) × 600 kg/m³ = 90 kg.
 
 ### F3. Existencias
@@ -306,7 +307,7 @@ Se define como, para cada recurso r y cada variante v:
 | E, T, O, S | cantidad exacta | ≥ 0 | unidad del recurso | calculado | En almacenamientos, en tránsito (también lo reservado o comprometido que viaja), en obra y en montones sueltos |
 | P | cantidad exacta | ≥ 0 | unidad del recurso | calculado | En proceso: consumido por un proceso cuyo ciclo no ha cerrado, o madurando |
 
-**Cuándo se comprueba:** al final de cada fase del paso. Lo que consume un proceso es una salida al empezar el ciclo y pasa a P; al cerrar el ciclo, P baja y lo producido entra. Un ciclo se cierra en una sola operación (`procesos-y-subproductos`, regla 4). En el MVP ninguna cantidad cambia de variante: nunca se cambia el sustrato de un metro cúbico y el suelo viaja con su tierra (terraformación, regla 6). Si algún sistema lo necesita más adelante, tendrá que declarar cómo con los tipos de la regla 6 (segunda revisión, 2026-11-26: la frase anterior no tenía tipo de entrada ni de salida).
+**Cuándo se comprueba:** al final de cada fase del paso. Lo que consume un proceso es una salida al empezar el ciclo y pasa a P; al cerrar el ciclo, P baja y lo producido entra. Un ciclo se cierra en una sola operación (`procesos-y-subproductos`, regla 4). Un lote en maduración que se destruye devuelve a montones las entradas consumidas, por recurso (P baja, S sube; propuesta 8 de procesos). En el MVP ninguna cantidad cambia de variante: nunca se cambia el sustrato de un metro cúbico y el suelo viaja con su tierra (terraformación, regla 6). Si algún sistema lo necesita más adelante, tendrá que declarar cómo con los tipos de la regla 6 (segunda revisión, 2026-11-26: la frase anterior no tenía tipo de entrada ni de salida).
 **Rango de salida:** la igualdad es exacta (regla 3, → ADR). Si falla, es un error. No se ajusta ningún valor para que cuadre.
 **Ejemplo:** se han excavado 120 m³ de tierra de limo con suelo y se han rellenado 80. Hay 30 m³ en acopios, 4 en tránsito, 6 en un tramo en obra y 0 sueltos. 120 − 80 = 30 + 4 + 6 + 0.
 
@@ -416,7 +417,7 @@ Masas en volumen real, sin esponjamiento (regla 3). Son valores de carga para el
 
 **Sin umbral mínimo de montón** (decisión del usuario, 2026-11-27: «cualquier cosa, por mínima que sea, ya forma montón, para que el jugador siempre tenga feedback visual de lo que ocurre»). Para todos los recursos, cualquier cantidad > 0 suelta forma un montón visible. Los escalones solo gradúan su tamaño (el pequeño empieza en cualquier cantidad > 0), nunca deciden si hay montón. Un recurso que se mida en kg, l o piezas declarará sus propios escalones de tamaño en su unidad al definirse; los cinco recursos originales van en m³. `comida` (kg) y la ceniza (m³) declararán los suyos al definirse; hasta entonces, el escalón pequeño.
 
-**Contenido en `data/` (sin rango de balance):** la definición de los recursos del MVP (regla 12, incluidos `comida` y `ceniza`: ID, nombre, unidad, etiquetas, atributos discretos y sus valores), la lista de etiquetas de uso (construcción, combustible, relleno, `alimento`, `enmienda` y `compostable`) y la lista de formas de devolución al mundo (`terreno` y `atmosfera`). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
+**Contenido en `data/` (sin rango de balance):** la definición de los recursos del MVP (regla 12, incluidos `comida` y `ceniza`: ID, nombre, unidad, etiquetas, atributos discretos y sus valores; `masa_por_unidad_kg` como decimal exacto, con 1 si la unidad es kg), la lista de etiquetas de uso (construcción, combustible, relleno, `alimento`, `enmienda` y `compostable`) y la lista de formas de devolución al mundo (`terreno` y `atmosfera`). El rango `a_min`–`a_max` de cada atributo continuo lo pondrá quien lo defina (`mundo/suelo`).
 
 **Parámetros de otras especificaciones que se enlazan y no se duplican:** `material_muro_por_m2`, `capacidad_acopio_m3` y `horas_retirar_planta` (terraformación), `madera_tablero_m3_por_m` y `madera_pilares_m3_por_m2` (caminos), `madera_arranque_min_m3` y `lena_arranque_min_m3` (generación), `profundidad_visible_min_m` (hidrología) e `histeresis_bajo_agua_m` (terraformación), que forman el criterio de lámina de terraformación, y la madera, la leña y el residuo vegetal por planta (lista de especies, `ecologia/vegetacion`).
 

@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Recursos y materiales
 
+## Cambio admin (2026-11-30): propuesta 8 de procesos (masa decimal exacta)
+Fuente: `produccion/procesos-y-subproductos`, propuesta 8, aceptada por el usuario. `estado: aprobado` se mantiene. F2 y «Contenido en `data/`»: `masa_por_unidad_kg` pasa de float a decimal exacto (el ADR de cantidades exactas fija el tipo). F4 «Cuándo se comprueba»: un lote en maduración destruido devuelve a montones las entradas consumidas, por recurso (P baja, S sube). Pruebas: CA-46. Sin `[PREGUNTA]` nuevas.
+
 ## Cambio admin (2026-11-30): propagación de procesos y subproductos
 Fuente: `produccion/procesos-y-subproductos`, propuesta 1. `estado: aprobado` se mantiene. F4: término P (en proceso) y «Cuándo se comprueba» reescrito (consumo → P al empezar; cierre en una sola operación). Regla 6: tipos «consumido/producido por un proceso» con dueño `procesos-y-subproductos` y forma de devolución `atmosfera` (dos formas en el MVP). Regla 5: etiqueta `compostable`, puesta a `residuos_vegetales` (su destino pasa a Compostar). Regla 12: filas `serrin` (600 kg/m³, 450–800) y `compost` (800 kg/m³, 600–1000), provisionales hasta el soak. Parámetros y «Contenido en `data/`» al día. Pruebas: CA-43 a CA-45. Sin `[PREGUNTA]` nuevas.
 
