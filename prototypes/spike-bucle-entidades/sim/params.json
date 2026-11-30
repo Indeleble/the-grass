@@ -1,0 +1,39 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-2 y SP-3 (bucle, coste por paso, almacenamiento de entidades) / Fecha: 2026-11-30
+// Valores de prueba para la carga sintética; no son balance. Las de tiempo salen de partida/tiempo (día de 600 s, k = 1461/240).
+{
+  "seed": 12345,
+  "dia_real_s": 600,
+  "fps": 60,
+  "k_num": 1461,
+  "k_den": 240,
+  "lado_celdas": 2000,
+  "celda_cm": 200,
+  "radio_colonia_cm": 30000,
+  "colonos": {
+    "velocidad_cm_s": 130,
+    "necesidades_ppm_por_s": [12, 9, 20, 6],
+    "umbral_ppm": 300000,
+    "lleno_ppm": 1000000,
+    "puntos_servicio": 24,
+    "sitios": 2000,
+    "carga_cm3": 50000,
+    "acarreo_cada": 2,
+    "trabajo_ms": 60000,
+    "k_atributo": 0.002,
+    "horas_max_dia": 10
+  },
+  "montones": { "cantidad_inicial_cm3": 2000000, "deterioro_ppm_dia": 2000, "minimo_cm3": 1000 },
+  "plantas": {
+    "vida_media_dias": 3650,
+    "radio_dispersion_celdas": 8,
+    "max_por_celda": 4,
+    "crecimiento_mg_dia": 400,
+    "c_humedad": 3.0,
+    "biomasa_semilla_mg": 20000,
+    "hojarasca_ppm": 1000,
+    "especies": 12
+  },
+  "suelo": { "descomposicion_ppm": 5000, "mineralizacion_ppm": 2000, "secado_shift": 6, "lluvia_max": 2000 },
+  "clima": { "radio_celdas": 25, "base_dc": 180, "gradiente_dc_por_m": 0.0065 },
+  "fallecidos": 5000
+}
