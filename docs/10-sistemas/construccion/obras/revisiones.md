@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Obras
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `logistica/transporte` (regla 8 y revisiones, aprobada). `estado: aprobado` se mantiene. Regla 5: contrato de pedidos de entrega, traslado y vaciado confirmado (llegada, fin del traslado, tramo Pendiente sin acarreo, cancelación); la tierra corte→relleno del mismo encargo la llevan los constructores del tramo (pregunta 9 de transporte). Dependencias: «provisional» pasa a «confirmado».
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 Regla 4 y F2: `Δavance = k × Σ(horas_sitio × eficiencia)`, con k = `factor_calendario` (6,0875); las horas de los dueños siguen en cifras reales. Ejemplo de F2: 4 colonos suman 0,406 h por paso (antes 0,0667) y el tramo de 116 h tarda 4,76 h en sitio (antes 29 h). Pruebas CA-03 y CA-05 recalculadas. `estado` sin cambios. Fuente: `partida/tiempo/propuesta-tiempo-observable.md`.
 

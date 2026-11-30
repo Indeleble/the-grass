@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-11-30): propagación de cultivos/transporte
+Fuente: `logistica/transporte` (reglas 1 y 8, pregunta 9; aprobada). `estado: aprobado` se mantiene. Contrato de pedidos, traslados y vaciados confirmado; la tierra de un corte a los rellenos del mismo encargo la llevan sus constructores dentro del coste de transporte de la F3 (regla 4). Dependencias: «provisional» pasa a «confirmado». Sin cambio de fórmulas.
+
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 F3: aclarado que las horas son de referencia en cifras reales y que el avance de obras las rinde ×k (`factor_calendario`); ejemplo de la zanja de F1 recalculado (414 h de referencia = 68 h en sitio con k = 6,0875). CA-25 (116 h) no cambia: es el cálculo del trabajo, no el avance. `estado` sin cambios.
 
