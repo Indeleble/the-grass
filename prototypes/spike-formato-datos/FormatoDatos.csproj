@@ -1,0 +1,17 @@
+<!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿TOML o JSON con esquema para data/? (SP-5) / Fecha: 2026-11-30 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SpikeFormatoDatos</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Solo dentro del spike. Opción A y C: validador de JSON Schema (la BCL de .NET 8 no trae uno). -->
+    <PackageReference Include="JsonSchema.Net" Version="7.*" />
+    <!-- Solo dentro del spike. Opción C: lector de TOML. -->
+    <PackageReference Include="Tomlyn" Version="0.*" />
+  </ItemGroup>
+</Project>

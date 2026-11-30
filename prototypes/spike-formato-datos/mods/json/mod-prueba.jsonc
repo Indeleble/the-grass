@@ -1,0 +1,15 @@
+// SPIKE — NO PARA PRODUCCIÓN / Fecha: 2026-11-30
+// Mod de prueba (M6): no es contenido del juego; sus valores solo prueban las tres operaciones.
+{
+  "version_esquema": 2,
+  "mod": "mod_prueba",
+  "anadir": [
+    { "id": "recurso_de_prueba", "nombre": "Recurso de prueba", "unidad": "pieza", "masa_por_unidad_kg": 2, "etiquetas": ["construccion"], "atributos": [] }
+  ],
+  "sustituir": [
+    { "id": "ceniza", "nombre": "Ceniza", "unidad": "m3", "masa_por_unidad_kg": 700, "etiquetas": ["enmienda"], "atributos": [] }
+  ],
+  "parchear": [
+    { "id": "lena", "masa_por_unidad_kg": 500 }
+  ]
+}

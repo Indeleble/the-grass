@@ -1,0 +1,22 @@
+# SPIKE — NO PARA PRODUCCIÓN / Fecha: 2026-11-30
+# Mod con tres errores a propósito (M6): añade un ID que ya existe, parchea uno que no existe
+# y deja una masa inválida tras el parche.
+version_esquema = 2
+mod = "mod_erroneo"
+sustituir = []
+
+[[anadir]]
+id = "piedra"
+nombre = "Piedra"
+unidad = "m3"
+masa_por_unidad_kg = 2600
+etiquetas = ["construccion"]
+atributos = []
+
+[[parchear]]
+id = "no_existe"
+masa_por_unidad_kg = 1
+
+[[parchear]]
+id = "madera"
+masa_por_unidad_kg = -1

@@ -1,0 +1,6 @@
+# SPIKE — NO PARA PRODUCCIÓN / Fecha: 2026-11-30
+# Código desechable: no hereda las reglas de calidad de la raíz (excepción de prototipos de CLAUDE.md).
+root = true
+
+[*.cs]
+dotnet_analyzer_diagnostic.severity = none

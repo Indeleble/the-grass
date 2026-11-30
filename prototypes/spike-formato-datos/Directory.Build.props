@@ -1,0 +1,4 @@
+<!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿TOML o JSON con esquema para data/? (SP-5) / Fecha: 2026-11-30 -->
+<!-- Vacío a propósito: no importa el Directory.Build.props de la raíz. -->
+<Project>
+</Project>

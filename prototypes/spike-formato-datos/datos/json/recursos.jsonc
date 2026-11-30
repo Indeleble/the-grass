@@ -1,0 +1,89 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿TOML o JSON con esquema para data/? (SP-5) / Fecha: 2026-11-30
+// Recursos del MVP. Fuente: produccion/recursos-y-materiales (aprobada), regla 12 y «Parámetros (van a data/)».
+// Los atributos continuos de la tierra (mo_pct, ph) se omiten: su rango lo define mundo/suelo.
+// Los valores de `sustrato` no se repiten: vienen del catálogo de sustratos de generación (tipo = tierra).
+{
+  "$schema": "../../esquemas/recursos.schema.json",
+  "version_esquema": 2,
+  "etiquetas": ["construccion", "combustible", "relleno", "alimento", "enmienda", "compostable"],
+  "formas_devolucion": ["terreno", "atmosfera"],
+  // Escalones de tamaño del aspecto de un montón; sin umbral mínimo (decisión del usuario, 2026-11-27).
+  "escalones_monton_m3": [1, 10],
+  "recursos": [
+    {
+      "id": "tierra",
+      "nombre": "Tierra",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 1600, // suelo en su sitio; rango seguro 1300–1900
+      "etiquetas": ["relleno"],
+      "atributos": [
+        { "id": "sustrato", "catalogo": "sustratos" },
+        { "id": "suelo", "valores": ["con", "sin"] }
+      ]
+    },
+    {
+      "id": "piedra",
+      "nombre": "Piedra",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 2600, // roca maciza; rango seguro 2500–2700
+      "etiquetas": ["construccion"],
+      "atributos": []
+    },
+    {
+      "id": "madera",
+      "nombre": "Madera",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 600, // madera de ribera; rango seguro 450–800
+      "etiquetas": ["construccion"],
+      "atributos": []
+    },
+    {
+      "id": "lena",
+      "nombre": "Leña",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 600, // rango seguro 450–800
+      "etiquetas": ["combustible"],
+      "atributos": []
+    },
+    {
+      "id": "residuos_vegetales",
+      "nombre": "Residuos vegetales",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 800, // provisional; rango seguro 700–1000
+      "etiquetas": ["compostable"],
+      "atributos": []
+    },
+    {
+      "id": "comida",
+      "nombre": "Comida",
+      "unidad": "kg",
+      "masa_por_unidad_kg": 1, // en kg la masa por unidad es 1 (regla 2)
+      "etiquetas": ["alimento"],
+      "atributos": []
+    },
+    {
+      "id": "ceniza",
+      "nombre": "Ceniza",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 600, // provisional hasta el soak; rango seguro 400–900
+      "etiquetas": ["enmienda"],
+      "atributos": []
+    },
+    {
+      "id": "serrin",
+      "nombre": "Serrín",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 600, // provisional; rango seguro 450–800
+      "etiquetas": ["compostable"],
+      "atributos": []
+    },
+    {
+      "id": "compost",
+      "nombre": "Compost",
+      "unidad": "m3",
+      "masa_por_unidad_kg": 800, // provisional; rango seguro 600–1000
+      "etiquetas": ["enmienda"],
+      "atributos": []
+    }
+  ]
+}
