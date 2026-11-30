@@ -8,6 +8,9 @@ relacionados: [docs/10-sistemas/produccion/procesos-y-subproductos/especificacio
 
 # Revisiones: procesos y subproductos
 
+## Cambio admin (2026-11-30): restos de la revisión cruzada
+Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): la tarea `abonar` (compost y ceniza desde la pila local de la zona de cultivo, `horas_abonar_m2` = 0,02 provisional) deja de ser `[PREGUNTA: aplicada la recomendada]` y pasa a decisión del usuario; cerrada en Preguntas abiertas. E-A8 (propuesta 7, masa de la quema a `atmosfera`) ya está aplicada en `colonos/necesidades` (regla 23, CA-93). `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **D-A4**: el compost y la ceniza tienen destino (tarea `abonar` de la zona `cultivo`, recomendada marcada en Preguntas abiertas; ficha de recurso y Casos límite). **E-A8** no aplicado aquí: la masa de la quema (`atmosfera`) es la propuesta 7, que se aplica en `colonos/necesidades` (fuera de las rutas de esta sesión); sigue pendiente en el informe. Sin cambios en `pruebas.md` (la prueba del destino es CA-L15 de cultivos).
 
