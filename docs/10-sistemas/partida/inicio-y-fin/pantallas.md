@@ -3,7 +3,7 @@ titulo: Pantallas de creación y de final de partida
 sistema: partida/inicio-y-fin
 estado: borrador
 fecha: 2026-11-30
-relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md]
+relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md]
 ---
 
 # Pantallas de creación y de final de partida
@@ -37,14 +37,14 @@ Entrar en una partida nueva se parece a abrir un mapa en blanco: una palabra, un
    2. **«Otra semilla»**: sortea una propuesta nueva y la escribe en el campo.
    3. **«Copiar semilla»**: copia al portapapeles el texto tal cual está escrito (sin normalizar; la normalización es de generación). Confirma con un texto breve junto al botón («Copiada») durante `confirmacion_copiada_s`.
    4. **Tamaño del mapa**: una línea de solo lectura, «4 km» (valor `tamano_mapa_m` formateado según el idioma), con la etiqueta del campo; no es un control (inicio-y-fin, regla 3). Fuera del MVP será un selector de 4 a 8 km (Partes aplazadas).
-   5. **«Crear»** (acción principal) y **«Volver»** al menú.
+   5. **«Crear»** (acción principal) y **«Volver»** (al menú; si se llegó desde el panel de final, al panel con el foco en «Seguir observando»). Los mods activos no se eligen aquí: se gestionan en el menú principal (`partida/opciones-y-mods`, regla 16); la creación usa los que estén activos.
    El orden de foco inicial es el campo de semilla. Nada más se ofrece: no hay colonos, recursos, dureza, edades, mods, vista previa del valle ni resumen de parámetros.
-2. **Semilla propuesta.** El sorteo se hace en `src/Game` (inicio-y-fin, regla 2) al abrir la pantalla y cada vez que se pulsa «Otra semilla». Formato: `semilla_propuesta_longitud` caracteres tomados de `semilla_propuesta_alfabeto` (letras y cifras sin las ambiguas 0/O y 1/l/I, para que se pueda dictar y copiar a mano). La propuesta es solo texto: el jugador puede borrarla y escribir cualquier otra cosa (palabras, frases, Unicode). `[PREGUNTA: aplicada la recomendada — propuesta de 8 caracteres alfanuméricos sin ambiguos, no palabras; el formato está en data/ y puede cambiarse]`
-3. **«Repetir la propuesta»** (inicio-y-fin, «Requisitos de interfaz») se interpreta como **volver a sortear** («Otra semilla»); no hay historial de propuestas anteriores. `[PREGUNTA: aplicada la recomendada — «repetirla» = sortear otra; sin historial]`
-4. **Longitud máxima.** El campo no admite más de `semilla_max_caracteres` caracteres (el texto no se recorta en silencio: el campo deja de aceptar al llegar al límite y un contador discreto «n / máx» aparece solo al acercarse al límite). `[PREGUNTA: aplicada la recomendada — 64 caracteres como límite del campo; propuesta a generación: confirmar que no impone otro]`
+2. **Semilla propuesta.** El sorteo se hace en `src/Game` (inicio-y-fin, regla 2) al abrir la pantalla y cada vez que se pulsa «Otra semilla». Formato: `semilla_propuesta_longitud` caracteres tomados de `semilla_propuesta_alfabeto` (letras y cifras sin las ambiguas 0/O y 1/l/I, para que se pueda dictar y copiar a mano). La propuesta es solo texto: el jugador puede borrarla y escribir cualquier otra cosa (palabras, frases, Unicode). (Decisión del usuario, 2026-11-30: propuesta de 8 caracteres alfanuméricos sin ambiguos, no palabras; el formato está en data/ y puede cambiarse.)
+3. **«Repetir la propuesta»** (inicio-y-fin, «Requisitos de interfaz») se interpreta como **volver a sortear** («Otra semilla»); no hay historial de propuestas anteriores. (Decisión del usuario, 2026-11-30: «repetirla» = sortear otra; sin historial.)
+4. **Longitud máxima.** El campo no admite más de `semilla_max_caracteres` caracteres (el texto no se recorta en silencio: el campo deja de aceptar al llegar al límite y un contador discreto «n / máx» aparece desde `semilla_contador_desde_caracteres` caracteres). (Decisión del usuario, 2026-11-30: 64 caracteres como límite del campo; propuesta a generación: confirmar que no impone otro.)
 5. **Semilla vacía o solo espacios** (inicio-y-fin, regla 2 y caso 1). «Crear» **no crea**: repone en el campo una propuesta nueva y deja el foco en el campo para que el jugador la vea; no aparece ningún error alarmista. El botón «Crear» nunca se muestra deshabilitado por este motivo (un botón gris sin explicación se lee peor que reponer la propuesta).
 6. **Crear.** «Crear» (clic, Intro con el foco en el campo o en el botón) envía el comando de creación con el texto tal cual y el tamaño fijo. La pantalla pasa a **Creando** (regla 7). Si hay otra partida en curso, antes se muestra la confirmación (regla 9).
-7. **Creando** (estado de la partida, inicio-y-fin, estados). La pantalla bloquea sus controles y muestra **una sola línea con la fase actual**, tomada de la secuencia de la regla 4 de inicio-y-fin: «Comprobando los datos», «Generando el valle», «Asentando el agua», «Levantando el campamento», «Reuniendo a los fundadores». Sin porcentaje, sin tiempo restante, sin estimaciones (nada de predicciones) y sin botón de cancelar (la creación es una operación atómica determinista). `[PREGUNTA: aplicada la recomendada — sin cancelar durante Creando; si la generación tarda demasiado, es un asunto de rendimiento, no de interfaz]`
+7. **Creando** (estado de la partida, inicio-y-fin, estados). La pantalla bloquea sus controles y muestra **una sola línea con la fase actual**, tomada de la secuencia de la regla 4 de inicio-y-fin: «Comprobando los datos», «Generando el valle», «Asentando el agua», «Levantando el campamento», «Reuniendo a los fundadores». Sin porcentaje, sin tiempo restante, sin estimaciones (nada de predicciones) y sin botón de cancelar (la creación es una operación atómica determinista). (Decisión del usuario, 2026-11-30: sin cancelar durante Creando; si la generación tarda demasiado, es un asunto de rendimiento, no de interfaz.)
 8. **Resultado de la creación.**
    - **Éxito:** la pantalla se retira y el jugador ve el valle al amanecer del año 1, primavera, día 1, 06:00, en pausa y a 1x (inicio-y-fin, regla 4.6; `hora_inicio_h`). Sin tutorial, sin texto de bienvenida, sin aviso de nada: el mundo y las pilas lo cuentan.
    - **Fallo** (datos inválidos, fallo de generación o de asentamiento; inicio-y-fin, casos 3 y 4): vuelve a la pantalla de creación con **el error visible** en una banda propia sobre «Crear», con la causa legible («Dato inválido: `edad_max_fundador` menor que `edad_min_fundador`»; «No se pudo generar el valle con esta semilla»). La semilla escrita se conserva. No queda partida a medias. El error se queda hasta que el jugador cambie la semilla o pulse «Crear» de nuevo.
@@ -53,22 +53,22 @@ Entrar en una partida nueva se parece a abrir un mapa en blanco: una palabra, un
 
 **Pantalla de final**
 
-11. **Cuándo aparece.** Cuando la partida pasa a Terminada (inicio-y-fin, regla 10), en el mismo paso en que el tiempo pasa a En pausa, a cualquier velocidad (caso 11), y al cargar una partida Terminada (caso 12). Aparece **sobre el valle**: la cámara no se mueve (queda sobre el campamento o el árbol funerario, según `interfaz/camara-y-controles`) y el panel se ancla a un lado, sin cubrir el centro del encuadre. `[PREGUNTA: aplicada la recomendada — panel lateral, no pantalla completa; el valle y el árbol se siguen viendo]`
+11. **Cuándo aparece.** Cuando la partida pasa a Terminada (inicio-y-fin, regla 10), en el mismo paso en que el tiempo pasa a En pausa, a cualquier velocidad (caso 11), y al cargar una partida Terminada (caso 12). Aparece **sobre el valle**: la cámara no se mueve (queda sobre el campamento o el árbol funerario, según `interfaz/camara-y-controles`) y el panel se ancla a un lado, sin cubrir el centro del encuadre. (Decisión del usuario, 2026-11-30: panel lateral, no pantalla completa; el valle y el árbol se siguen viendo.)
 12. **Título y tono.** El título es neutro y descriptivo: «La colonia se ha extinguido». Prohibido «Has perdido», «Fin del juego», estrellas, nota, rango, medallas, comparación con otras partidas o con un «récord» y consejos del tipo «prueba a…» (D4; pilares). Tampoco se muestra la causa de la muerte ni un análisis de qué salió mal: no se define en inicio-y-fin y sería juzgar.
 13. **Contenido: exactamente el resumen de la regla 12 de inicio-y-fin**, en este orden y como lista etiquetada de líneas de solo lectura:
     1. **Último colono**: nombre y edad (años enteros) del último colono (en el caso 9, el de menor identificador entre los fallecidos en ese paso). Es la primera línea y la más destacada, la única con tamaño de letra mayor.
     2. **Fecha de la extinción**: «Año N, estación, día D».
     3. **Días de juego vividos**: el contador de días de la fecha (día entero en curso).
     4. **Máxima población alcanzada**.
-    5. **Colonos nacidos** y **colonos fallecidos** (dos líneas). `[PREGUNTA: aplicada la recomendada — «nacidos» cuenta solo los nacidos en el valle (sin los 12 fundadores) y «fallecidos» cuenta a todos, fundadores incluidos, de modo que 12 + nacidos − fallecidos = 0; propuesta a inicio-y-fin para aclarar la regla 12]`
+    5. **Colonos nacidos** y **colonos fallecidos** (dos líneas). (Decisión del usuario, 2026-11-30: «nacidos» cuenta solo los nacidos en el valle (sin los `num_colonos_iniciales` fundadores) y «fallecidos» cuenta a todos, fundadores incluidos, de modo que fundadores + nacidos − fallecidos = 0; propuesta a inicio-y-fin para aclarar la regla 12.)
     6. **Semilla y tamaño** (al pie, con el botón «Copiar semilla» de la regla 1.3): permite repetir el mismo valle.
     Todos los números se formatean según el idioma. No se añade ninguna estadística nueva ni ningún cálculo (regla 12 de inicio-y-fin).
 14. **Las tres opciones** (inicio-y-fin, regla 11), como botones del mismo peso visual, en este orden y con este foco inicial: **«Seguir observando»** (foco por defecto, la menos destructiva), «Nueva partida» y «Salir al menú».
-    - **Seguir observando:** cierra el panel y **desbloquea los controles de tiempo**; el tiempo **sigue En pausa** hasta que el jugador lo reanude (1 a 5, espacio); la partida sigue Terminada y el resumen no cambia. `[PREGUNTA: aplicada la recomendada — la opción no reanuda sola el tiempo (regla 11: «el jugador reanuda el tiempo»); propuesta a pruebas de inicio-y-fin: CA-28 dice «el tiempo corre», precisarlo]`
-    - **Nueva partida:** abre la pantalla de creación (con propuesta nueva).
-    - **Salir al menú:** vuelve al menú.
-    Los dos últimos piden primero la confirmación breve de la regla 9 (mismo diálogo, «Esta partida terminada se descartará»), porque descartan el valle que se estaba mirando. `[PREGUNTA: aplicada la recomendada — confirmación también desde Terminada; propuesta a inicio-y-fin: extender el caso 13; si el guardado marca la partida como guardada, no se pide]`
-15. **Mientras se observa** (tras «Seguir observando»). Quedan disponibles la cámara, las capas de información y los controles de tiempo (salvo las acciones prohibidas por la regla 16). Un **rótulo fijo y discreto** en una esquina dice «Partida terminada · Año N, estación, día D» (la fecha corre mientras pasa el tiempo) y lleva un botón «Resumen» que reabre el panel; desde el panel se vuelve a elegir. Las herramientas de construcción, trazado, zonas y órdenes quedan **desactivadas y ocultas**: la partida Terminada no puede cambiar su resultado (regla 11 de inicio-y-fin). `[PREGUNTA: aplicada la recomendada — solo mirar: cámara, capas y tiempo; sin herramientas que modifiquen el mundo; propuesta a inicio-y-fin]`
+    - **Seguir observando:** cierra el panel y **desbloquea los controles de tiempo**; el tiempo **sigue En pausa** hasta que el jugador lo reanude (1 a 5, espacio); la partida sigue Terminada y el resumen no cambia. (Decisión del usuario, 2026-11-30: la opción no reanuda sola el tiempo (regla 11: «el jugador reanuda el tiempo»); propuesta a pruebas de inicio-y-fin: CA-28 dice «el tiempo corre», precisarlo.)
+    - **Nueva partida:** abre la pantalla de creación (con propuesta nueva) **sin pedir confirmación todavía**: la partida Terminada sigue existiendo hasta que se pulsa «Crear», y entonces rige la confirmación única de la regla 9 con el texto «Esta partida terminada se descartará». «Volver» devuelve al panel.
+    - **Salir al menú:** pide la misma confirmación al pulsarlo y vuelve al menú.
+    Así cada descarte del valle que se estaba mirando pide una sola confirmación, justo antes de producirse. (Decisión del usuario, 2026-11-30: confirmación también desde Terminada; propuesta a inicio-y-fin: extender el caso 13; si el guardado marca la partida como guardada, no se pide.)
+15. **Mientras se observa** (tras «Seguir observando»). Quedan disponibles la cámara, las capas de información y los controles de tiempo. Con el panel cerrado, Esc abre el menú de pausa (camara-y-controles; en él, el menú de opciones de `partida/opciones-y-mods` y la salida al menú, con la confirmación de descarte de la regla 14). Un **rótulo fijo y discreto** en una esquina dice «Partida terminada · Año N, estación, día D» (la fecha corre mientras pasa el tiempo) y lleva un botón «Resumen» que reabre el panel; desde el panel se vuelve a elegir. Las herramientas de construcción, trazado, zonas y órdenes quedan **desactivadas y ocultas**: la partida Terminada no puede cambiar su resultado (regla 11 de inicio-y-fin). (Decisión del usuario, 2026-11-30: solo mirar: cámara, capas y tiempo; sin herramientas que modifiquen el mundo; propuesta a inicio-y-fin.)
 16. **Con el panel abierto** se comporta como un panel modal (camara-y-controles): solo actúan sus teclas (Tab, Intro para la opción con foco, Esc = «Seguir observando»); espacio y 1 a 5 no reanudan el avance (inicio-y-fin, regla 10.2 y CA-27); un clic fuera no hace nada.
 17. **Pulsación accidental.** Para que el jugador que estaba pulsando teclas o clics en el momento de la extinción no active una opción sin querer, los controles del panel ignoran la entrada durante `pantalla_final_gracia_ms` desde que aparece.
 18. **Cargar una partida Terminada** muestra el mismo panel, con la misma información y las mismas opciones, en pausa (inicio-y-fin, caso 12; guardado).
@@ -98,7 +98,7 @@ Los estados de la partida son de `inicio-y-fin` (Sin partida, Creando, En curso,
 - **guardado, opciones-y-mods:** solo enlace (sin definir): guardar al descartar, mods activos y paleta.
 
 ## Fórmulas
-No hay fórmulas propias. El resumen es lectura de estados (inicio-y-fin, regla 12). Único invariante de presentación (`[PREGUNTA: aplicada la recomendada — comprobarlo como test]`): `12 + nacidos − fallecidos = 0` en el momento de la extinción, con `nacidos` sin fundadores (regla 13.5).
+No hay fórmulas propias. El resumen es lectura de estados (inicio-y-fin, regla 12). Único invariante de presentación (decisión del usuario, 2026-11-30: comprobarlo como test): `fundadores + nacidos − fallecidos = 0` en el momento de la extinción, con `nacidos` sin fundadores (regla 13.5).
 
 ## Casos límite
 1. **Semilla con solo espacios, tabuladores o saltos de línea:** igual que vacía (regla 5). El campo es de una línea: un salto de línea pegado se sustituye por un espacio al pegar.
@@ -113,8 +113,8 @@ No hay fórmulas propias. El resumen es lectura de estados (inicio-y-fin, regla 
 10. **Muerte del último colono con un hijo pendiente:** el hijo no se crea (caso 8 de inicio-y-fin); el panel cuenta solo los nacidos que existieron.
 11. **Nombre del último colono muy largo:** se parte en dos líneas; no se recorta.
 12. **Resolución pequeña o escala de texto grande:** el panel de final pasa de lateral a inferior si no cabe, sin tapar el centro; el texto no baja de `texto_min_px`.
-13. **Cargar una partida Terminada tras «Seguir observando» y guardar:** el estado «observando» no se guarda; al cargar se ve el panel (regla 18). `[PREGUNTA: aplicada la recomendada — se confirma con guardado]`
-14. **Pulsar «Nueva partida» desde el final y luego «Cancelar»:** vuelve al panel con el foco en «Seguir observando».
+13. **Cargar una partida Terminada tras «Seguir observando» y guardar:** el estado «observando» no se guarda; al cargar se ve el panel (regla 18). (Decisión del usuario, 2026-11-30: se confirma con guardado.)
+14. **«Nueva partida» desde el final:** abre la creación sin confirmar; «Volver» devuelve al panel con el foco en «Seguir observando». En «Crear» la confirmación (regla 9) dice «Esta partida terminada se descartará»; «Cancelar» deja la creación como estaba. Con «Salir al menú» la confirmación va antes de salir y «Cancelar» vuelve al panel.
 15. **Copiar semilla sin acceso al portapapeles:** el botón muestra «No se pudo copiar» y el campo queda seleccionado para copiar a mano.
 
 ## Dependencias
@@ -128,7 +128,7 @@ No hay fórmulas propias. El resumen es lectura de estados (inicio-y-fin, regla 
 | interfaz/avisos | Débil | `texto_min_px` | — | Aprobada |
 | colonos/ciclo-de-vida | Débil | Colonia extinta, nombre y edad del último colono, nacidos y fallecidos | — | Aprobada |
 | partida/guardado | Débil | — | Confirmación al descartar; carga de Terminada | Sin especificación |
-| partida/opciones-y-mods | Débil | Paleta de alto contraste; mods activos | — | En redacción (otra sesión) |
+| partida/opciones-y-mods | Débil | Paleta de alto contraste; mods activos | — | Borrador |
 
 ## Parámetros (van a data/)
 Son valores de presentación; su dueño es este documento salvo `texto_min_px` (avisos).
@@ -138,6 +138,7 @@ Son valores de presentación; su dueño es este documento salvo `texto_min_px` (
 | `semilla_propuesta_longitud` | 8 | 4–32 | Más difícil de dictar | Más colisiones entre propuestas | Regla 2 |
 | `semilla_propuesta_alfabeto` | letras y cifras sin 0, O, 1, l, I | ≥ 16 símbolos | — | Menos variedad | Regla 2 |
 | `semilla_max_caracteres` | 64 | 16–256 | Semillas más largas | Frases cortadas por el campo | Regla 4 |
+| `semilla_contador_desde_caracteres` | 48 | 1–`semilla_max_caracteres` | El contador aparece tarde | El contador estorba | Regla 4 |
 | `confirmacion_copiada_s` | 2 | 1–5 | El aviso estorba | No se llega a leer | Regla 1.3 |
 | `pantalla_final_gracia_ms` | 500 | 0–2.000 | Opciones tardan en responder | Pulsación accidental | Regla 17 |
 
@@ -147,7 +148,7 @@ Validación: los rangos de arriba; el alfabeto sin duplicados. Todos provisional
 - **Creación:** sobre un fondo sobrio (greybox del valle desenfocado o color liso; lo decide el art-director); sin ilustración del valle real, que no existe aún.
 - **Final:** panel semitransparente con fondo propio opaco suficiente para el contraste (regla 19), anclado a un lado; el valle, el campamento y el árbol funerario visibles (inicio-y-fin, «Requisitos visuales»).
 - **Sonido:** silencio ambiental en el final, sin fanfarria ni música de derrota (decisión del usuario, 2026-11-29). Los clics de botón usan el sonido de interfaz genérico, si lo hay; no se define aquí.
-- Verificación: capturas de ambas pantallas (creación, error, creando, final con y sin nombre largo, «observando») a la resolución mínima y a 1080p, y con paleta de alto contraste.
+- Verificación: capturas de ambas pantallas (creación, error, creando, final con y sin nombre largo, «observando») a la resolución mínima de soporte (sin definir en ninguna especificación aprobada; se fija con camara-y-controles u opciones-y-mods) y a 1080p, y con paleta de alto contraste.
 
 ## Requisitos de interfaz
 Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a otros: la asignación por defecto de teclas del contexto «pantallas de partida» (Intro, Esc, Tab; regla 10) en `camara-y-controles`, y la regla de que `interfaz/` no define estas pantallas.
@@ -171,11 +172,11 @@ Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a 
 - Selección de mods y de perfiles de datos en la creación (con `partida/opciones-y-mods`).
 - Historial de semillas, semillas favoritas y compartir semilla por enlace.
 - Mando (camara-y-controles: fuera del MVP).
-- Menú principal y menú de pausa: sin especificación; estas pantallas solo suponen un menú con «Nueva partida» y «Salir».
+- Menú principal y menú de pausa: sin especificación propia. El menú de opciones y de mods es de `partida/opciones-y-mods` (se abre desde el menú principal y desde el de pausa); el de pausa es provisional en `camara-y-controles`. Estas pantallas solo suponen un menú principal con «Nueva partida» y «Salir».
 
 ## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
 1. **inicio-y-fin, regla 12:** aclarar que «nacidos» no incluye a los fundadores y «fallecidos» sí.
-2. **inicio-y-fin, caso 13:** extender la confirmación a «Nueva partida» y «Salir al menú» desde Terminada, salvo partida guardada.
+2. **inicio-y-fin, caso 13:** extender la confirmación a «Nueva partida» y «Salir al menú» desde Terminada, salvo partida guardada. La confirmación de «Nueva partida» se pide una sola vez, al pulsar «Crear» (no al abrir la creación).
 3. **inicio-y-fin, regla 11 y CA-28:** «seguir observando» deja el tiempo En pausa hasta que el jugador lo reanude (CA-28 dice «el tiempo corre»).
 4. **inicio-y-fin, regla 11:** en modo observando no hay herramientas que modifiquen el mundo.
 5. **inicio-y-fin, «Requisitos de interfaz»:** apuntar a este documento (`partida/inicio-y-fin/pantallas.md`) y no a `docs/10-sistemas/interfaz/`; «repetirla» = sortear otra.
@@ -184,16 +185,4 @@ Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a 
 8. **Índices y registro:** el README de `inicio-y-fin` y el mapa de sistemas deben enlazar este documento (sesión principal).
 
 ## Preguntas abiertas
-Todas con la opción recomendada ya aplicada (sesión sin ventana, 2026-11-30):
-1. `[PREGUNTA: aplicada la recomendada — propuesta de 8 caracteres alfanuméricos sin ambiguos, no palabras]` (regla 2).
-2. `[PREGUNTA: aplicada la recomendada — «repetirla» = sortear otra; sin historial]` (regla 3).
-3. `[PREGUNTA: aplicada la recomendada — 64 caracteres como límite del campo; confirmar con generación]` (regla 4).
-4. `[PREGUNTA: aplicada la recomendada — sin cancelar durante Creando; una línea de fase, sin porcentaje]` (regla 7).
-5. `[PREGUNTA: aplicada la recomendada — panel lateral, no pantalla completa]` (regla 11).
-6. `[PREGUNTA: aplicada la recomendada — «nacidos» sin fundadores; «fallecidos» con ellos]` (regla 13.5).
-7. `[PREGUNTA: aplicada la recomendada — «Seguir observando» no reanuda sola el tiempo]` (regla 14).
-8. `[PREGUNTA: aplicada la recomendada — confirmación también desde Terminada]` (regla 14).
-9. `[PREGUNTA: aplicada la recomendada — solo mirar al observar: sin herramientas que modifiquen el mundo]` (regla 15).
-10. `[PREGUNTA: aplicada la recomendada — invariante 12 + nacidos − fallecidos = 0 como test]` (Fórmulas).
-11. `[PREGUNTA: aplicada la recomendada — el estado «observando» no se guarda]` (caso 13).
-12. Otras aplicadas sin marca propia: Esc en el final = «Seguir observando»; foco inicial en «Seguir observando»; ignorar entrada `pantalla_final_gracia_ms`; «Copiar semilla» también en el final; sin vista previa del valle ni mods en la creación.
+Ninguna. Todas las decisiones aplicadas quedaron cerradas por el usuario el 2026-11-30 (aceptó todas las recomendadas); también las que no llevaban marca: Esc en el final = «Seguir observando»; foco inicial en «Seguir observando»; ignorar entrada `pantalla_final_gracia_ms`; «Copiar semilla» también en el final; sin vista previa del valle ni mods en la creación.
