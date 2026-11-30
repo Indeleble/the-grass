@@ -1,16 +1,16 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-30 (pasada completa, sesión principal sin usuario delante: tras la aprobación de inicio y fin, cultivos, colonos/transporte y logística/transporte, y el «tiempo observable»). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-11-30 (pasada de estados tras aprobar procesos, obras hidráulicas, riego y capas de información, e integrar `adm-agua-capas`). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 67 |
+| borrador | 68 |
 | en-revision | 0 |
-| aprobado | 44 |
+| aprobado | 52 |
 | Preguntas abiertas | 26 (18 sin el registro TR) |
 
-Cuenta los 111 documentos con cabecera YAML (los README no la llevan). Aprobados: 28 especificaciones, 13 `pruebas.md` (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte e inicio y fin), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Los 14 borradores de entrada de `00-vision/borradores/` no tienen cabecera (ver "Problemas encontrados").
+Cuenta los 120 documentos con cabecera YAML (los README no la llevan). Aprobados: 32 especificaciones, 17 `pruebas.md` (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte, inicio y fin, procesos, obras hidráulicas, riego y capas de información), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
 **Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-11-30: generación 4, hidrología 4, atributos 4 (la 3, orden de la fase 3, resuelta el 2026-11-29), necesidades 0, tiempo 2, caminos 1, herramientas 0, mapa de sistemas 2, `colonos/transporte` 1 (en su README; su especificación, aprobada, queda en 0) y registro TR 8; total 26. Cultivos, `logistica/transporte` e inicio y fin quedan en 0 al aprobarse. El ADR-0001 (aprobado) y `agua-nucleo.md` llevan 3 líneas con la marca cada uno y no se suman. Las fichas de `30-investigacion/` no se recuentan (listas propias de preguntas nuevas). Recuento bruto con Grep de `[PREGUNTA`: 405 líneas en 66 archivos, la mayoría históricas o repetidas (la propuesta del modelo de trabajo suma 82; caminos/revisiones, 30; el registro TR, 55).
 
@@ -32,8 +32,8 @@ Cuenta los 111 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | suelo | [aprobado](10-sistemas/mundo/suelo/especificacion.md) | [borrador](10-sistemas/mundo/suelo/pruebas.md) | — | — | 0 |
 | | clima | [aprobado](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
-| | obras-hidraulicas | pendiente | pendiente | — | — | 0 |
-| | riego | pendiente | pendiente | — | — | 0 |
+| | obras-hidraulicas | [aprobado](10-sistemas/agua/obras-hidraulicas/especificacion.md) | [aprobado](10-sistemas/agua/obras-hidraulicas/pruebas.md) | — | — | 0 |
+| | riego | [aprobado](10-sistemas/agua/riego/especificacion.md) | [aprobado](10-sistemas/agua/riego/pruebas.md) | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
 | | vegetacion | [aprobado](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 0 |
 | | fauna | pendiente | pendiente | — | — | 0 |
@@ -49,7 +49,7 @@ Cuenta los 111 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | transporte | [aprobado](10-sistemas/colonos/transporte/especificacion.md) | [aprobado](10-sistemas/colonos/transporte/pruebas.md) | — | — | 1 (en el README) |
 | [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | [aprobado](10-sistemas/produccion/recursos-y-materiales/especificacion.md) | [borrador](10-sistemas/produccion/recursos-y-materiales/pruebas.md) | — | — | 0 |
 | | zonas | [aprobado](10-sistemas/produccion/zonas/especificacion.md) | [aprobado](10-sistemas/produccion/zonas/pruebas.md) | — | — | 0 |
-| | procesos-y-subproductos | pendiente | pendiente | — | — | 0 |
+| | procesos-y-subproductos | [aprobado](10-sistemas/produccion/procesos-y-subproductos/especificacion.md) | [aprobado](10-sistemas/produccion/procesos-y-subproductos/pruebas.md) | — | — | 0 |
 | | recoleccion | [aprobado](10-sistemas/produccion/recoleccion/especificacion.md) | [aprobado](10-sistemas/produccion/recoleccion/pruebas.md) | — | — | 0 |
 | | mineria | [aprobado](10-sistemas/produccion/mineria/especificacion.md) | [aprobado](10-sistemas/produccion/mineria/pruebas.md) | — | — | 0 |
 | | herramientas | pendiente | pendiente | — | — | 0 |
@@ -71,7 +71,7 @@ Cuenta los 111 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | inicio-y-fin | [aprobado](10-sistemas/partida/inicio-y-fin/especificacion.md) | [aprobado](10-sistemas/partida/inicio-y-fin/pruebas.md) | — | — | 0 |
 | | guardado | pendiente | pendiente | — | — | 0 |
 | | opciones-y-mods | pendiente | pendiente | — | — | 0 |
-| [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | pendiente | pendiente | — | — | 0 |
+| [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | [aprobado](10-sistemas/interfaz/capas-de-informacion/especificacion.md) | [aprobado](10-sistemas/interfaz/capas-de-informacion/pruebas.md) | — | — | 0 (panel y lista de colonos: documento aparte, pendiente) |
 | | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 0 |
 | | avisos | [aprobado](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
@@ -127,6 +127,9 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 14. **Tiempo observable**: `partida/tiempo/especificacion.md` y `pruebas.md` conservan la fecha 2026-11-26 aunque `revisiones.md` registra cambios posteriores; la propuesta nueva (`propuesta-tiempo-observable.md`, 2026-11-30) sigue en borrador con 9 líneas con la marca. Solo se informa.
 15. **ADR-0001 aprobado con 3 líneas con la marca**: revisar si son preguntas abiertas o históricas; no se suman al recuento.
 16. **Revisiones independientes pendientes de las cuatro aprobadas hoy** (cultivos, colonos/transporte, logística/transporte, inicio y fin): sus `revisiones.md` siguen en borrador.
+17. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`. Sus README los listan como borrador.
+18. **Texto manual desfasado en `interfaz/README.md`**: el pendiente de la capa «cultivos» y la carpeta de capas «sin documentos» son anteriores a la aprobación de capas (2026-11-30). Las pantallas de creación y de final siguen sin carpeta. Solo se informa.
+19. **Mapa de sistemas**: faltan o están desfasadas las filas de procesos, obras hidráulicas, riego y capas, y minería aparece dos veces. Se corrige a mano en esta misma pasada (fuera de la skill).
 
-Cabeceras: los 111 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
+Cabeceras: los 120 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
 <!-- indice:fin -->

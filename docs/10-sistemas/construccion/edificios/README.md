@@ -9,5 +9,5 @@ Planta libre dibujada por el jugador; el juego genera muros, tejado y aspecto. E
 |---|---|---|---|
 | [Especificación](especificacion.md) | aprobado | 2026-11-29 | 0 |
 | [Pruebas](pruebas.md) | aprobado | 2026-11-29 | — |
-| [Revisiones](revisiones.md) | borrador | 2026-11-28 | — |
+| [Revisiones](revisiones.md) | borrador | 2026-11-29 | — |
 <!-- indice:fin -->

@@ -11,7 +11,7 @@ Lo transversal de la interfaz: capas de información, herramientas de trazado, a
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [capas-de-informacion/](capas-de-informacion/README.md) | sin documentos | | 0 |
+| [capas-de-informacion/](capas-de-informacion/README.md) | 2 aprobado | 2026-11-30 | 0 |
 | [herramientas-de-trazado/](herramientas-de-trazado/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
 | [avisos/](avisos/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
 | [camara-y-controles/](camara-y-controles/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
