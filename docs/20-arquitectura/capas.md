@@ -9,10 +9,14 @@ relacionados:
   - docs/10-sistemas/mapa-de-sistemas.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
+  - docs/40-decisiones/adr-0003-comandos.md
+  - docs/40-decisiones/adr-0007-datos-y-convenciones.md
   - docs/00-vision/descripcion-del-juego.md
 ---
 
 # Ensamblados, capas y dueños
+
+> **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007:** se añade el ensamblado `TheGrass.Content` (ADR-0007, aprobado) al diagrama y a la tabla de referencias; los dueños de bucle y comandos recogen ADR-0002 y ADR-0003 (borradores con decisiones del usuario confirmadas).
 
 Fase 3 de `/create-architecture`. Las dos vistas son propuesta: ninguna se impone sin aprobación (decisiones 5 y 13 de `vision-general.md`).
 
@@ -20,11 +24,12 @@ Fase 3 de `/create-architecture`. Las dos vistas son propuesta: ninguna se impon
 | Ensamblado | Qué contiene | Puede referenciar | No debe nunca referenciar |
 |---|---|---|---|
 | `TheGrass.ModApi` (`src/ModApi`) | Contratos públicos con versión: lectura del estado publicado, comandos, anuncios, azar, gancho de guardado, registro de opciones y acciones | Solo la BCL de .NET | Godot, `Simulation`, `Game` |
-| `TheGrass.Simulation` (`src/Simulation`) | Toda la regla de juego: Base, Núcleo y Funcionalidad; registro de contenido; gemela del agua (`CpuWaterSolver`) | `ModApi` | Godot, `WaterGpu`, `Game`, `Presentation` |
+| `TheGrass.Simulation` (`src/Simulation`) | Toda la regla de juego: Base, Núcleo y Funcionalidad; tipos del registro de contenido (`ContentSet`, `ResourceDef`…) y su hash; gemela del agua (`CpuWaterSolver`); `DetMath`; ejecutor del bucle | `ModApi` | Godot, `WaterGpu`, `Content`, `Game`, `Presentation` |
+| `TheGrass.Content` (`src/Content`, ADR-0007; la crea la primera historia de datos, con permiso del usuario) | Lectura de `data/` y de los mods de datos (JSONC), migración por versión de esquema, validación con JsonSchema.Net 7.4.0 (única dependencia externa del proyecto), composición de capas y parches; construye el `ContentSet` tipado e inmutable | `Simulation` y `ModApi` (solo los tipos que construye), JsonSchema.Net | Godot, `Game`, `WaterGpu`, `Presentation` |
 | `TheGrass.WaterGpu` (`src/WaterGpu`, ADR-0001 D13; se crea con la primera historia del agua) | Solo `GpuWaterSolver : IWaterSolver` y sus sombreadores | `Simulation` (el contrato), GodotSharp | `data/`, reglas, decisiones de subpasos |
 | [PROPUESTA] `TheGrass.Presentation` (`src/Presentation`) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones | `Simulation` (lectura y comandos), `ModApi` | Godot |
-| `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, cargador de mods | Todo lo anterior y GodotSharp | — |
-| `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash, coste por paso | `Simulation` | Godot, `WaterGpu` |
+| `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, cargador de mods; enlaza `Content` con `Simulation` al arrancar | Todo lo anterior y GodotSharp | — |
+| `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `Content` | Godot, `WaterGpu` |
 | `tests/Simulation.Tests` (existe) y [PROPUESTA] `tests/Presentation.Tests` | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
 
 Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`, hoy solo `Simulation` y `ModApi` sin Godot) se amplía a `Presentation` sin Godot y a `ModApi` sin `Simulation`. Los `.csproj` actuales no tienen `TreatWarningsAsErrors` ni `Nullable` (`.claude/rules/codigo.md`): lo arregla la primera historia.
@@ -48,9 +53,9 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | Módulo | Posee | Expone | Consume |
 |---|---|---|---|
 | tiempo (bucle) | Contador de pasos, calendario, cola de órdenes en pausa, registro de órdenes | Fecha, hora, días naturales, anuncios de día/estación/año, k | Comandos (para sellar), datos de calendario |
-| comandos | Cola única con (origen, secuencia) | `Enviar`, resultado (aplicado/rechazado con motivo) | Validadores de cada dueño |
+| comandos | Cola única con `CommandKey` (paso, etapa, instante, origen, emisor, secuencia), contadores de secuencia, registro de dueños de entradas y salidas | `Emit` por emisor, `Submit` del jugador (buzón sellado por paso), resultado (aplicado/rechazado con motivo, un paso) | Manejadores de cada dueño (`Validate`/`Apply`) |
 | azar | Nada (derivación sin estado) | `H(semilla, entidad, día, propósito, índice)` | Semilla |
-| registro de contenido | Tablas tipadas de `data/` con IDs enteros | Consultas por ID, hash de datos | `data/` base y mods |
+| registro de contenido | Tablas tipadas de `data/` con IDs enteros (los tipos viven en `Simulation`; `TheGrass.Content` las construye) | Consultas por ID, hash de datos (SHA-256) | `data/` base y mods, vía `Content` |
 | rejilla del terreno | Altura, columna de estratos, ocupación, referencia de F3, entidades sobre la rejilla (muros, paredes, escalones, acopios) | Altura y estratos por celda, trozos sucios, comandos `editar_tramo`, `extraer_celda` | Generación (estado inicial) |
 | generación | Nada tras crear (estado inicial entregado) | Mapa estático del agua, forma del valle, registro de correcciones | Semilla, `data/` |
 | agua | `WaterState` (copia de trabajo en el solver), saldos de agua retirada por sistema, estados diarios (días sin lámina) | Resumen por trozo (k − R), lámina completa con su paso, bandas para caminos, humedad del suelo, acuífero | Cotas efectivas, canales de cara, lluvia y ET0 (clima), extracciones y aportes |
@@ -94,6 +99,10 @@ Núcleo/colonia: almacenamiento · zonas · obras · edificios · recolección �
 Núcleo/mundo:   rejilla del terreno · generación · agua ◀─ IWaterSolver (gemela | WaterGpu) · clima · suelo · vegetación · caminos
                  ▲
 Base:           tiempo/bucle · comandos · azar · números exactos · registro de contenido · publicación · guardado/hash · recursos
+
+Ensamblados (compilación):
+  ModApi ◀── Simulation ◀── Content (JsonSchema.Net)      Simulation ↛ Content
+  Game y SimCli enlazan Content con Simulation al arrancar; WaterGpu ──▶ Simulation (contrato)
 ```
 
 ## Preguntas abiertas

@@ -11,10 +11,10 @@ origen: sesión en paralelo adr-comandos (sin usuario delante); la decisión que
 # ADR-0003 — Comandos
 
 ## Resumen
-Nadie escribe estado ajeno: el jugador, los sistemas y los mods cambian el mundo enviando comandos que el dueño del estado valida y aplica en la fase 1 del paso siguiente, en un orden total que no depende de hilos ni del orden de llegada. Este ADR fija la forma del comando, la cola, la clave de orden, la validación, el rechazo y su notificación, la atomicidad, la huella de confirmación, el registro de dueños de entradas y salidas de recursos y el contrato de serialización para el guardado y la repetición. **Decisión del usuario: pendiente** (hay una recomendación por punto).
+Nadie escribe estado ajeno: el jugador, los sistemas y los mods cambian el mundo enviando comandos que el dueño del estado valida y aplica en la fase 1 del paso siguiente, en un orden total que no depende de hilos ni del orden de llegada. Este ADR fija la forma del comando, la cola, la clave de orden, la validación, el rechazo y su notificación, la atomicidad, la huella de confirmación, el registro de dueños de entradas y salidas de recursos y el contrato de serialización para el guardado y la repetición. Incluye el instante de los traspasos del viaje encadenado (ADR-0002 P13 (b)). **Decisión del usuario, 2026-12-01: D1 a D11 confirmadas; aprobación pendiente de la principal.**
 
 ## Fecha de la decisión
-Pendiente. Borrador del 2026-11-30.
+2026-12-01 (decisión del usuario sobre D1 a D11). Borrador del 2026-11-30.
 
 ## Última verificación
 2026-11-30, frente a `determinismo.md` §2, §3 y §7, `capas.md`, `mods.md`, las especificaciones aprobadas citadas y los ADR-0001, 0004, 0005 y 0007 (aprobados). No toca APIs de Godot.
@@ -78,7 +78,7 @@ Las especificaciones aprobadas ya deciden el comportamiento (tiempo, reglas 8, 1
 Sin spike. La decisión es de contrato, no de método; el único punto que depende de medir (basura por comando, D1) tiene una salida sin cambio de contrato y se mide en la primera historia (Criterios de validación). SP-2 (bucle y entidades, concluyente) no midió comandos.
 
 ## Decisión
-**Decisión del usuario: pendiente.** Lo que sigue es la **recomendación**, punto por punto; las alternativas de cada punto están en «Alternativas consideradas». [PREGUNTA: aplicada la recomendada en todo el documento; el usuario confirma o cambia cada punto.]
+**Decisión del usuario, 2026-12-01:** D1 a D11 confirmadas tal como se recomendaban, más el instante del viaje encadenado (ADR-0002 P13 (b)) en D4 y D6. Las alternativas de cada punto están en «Alternativas consideradas».
 
 **D1. Forma: el comando es un dato inmutable; la lógica es del dueño.** Cada tipo de comando es un `readonly record struct` sin métodos de negocio, declarado en el espacio de nombres del sistema dueño y marcado con `ICommand<TOwner>`. El dueño implementa `ICommandHandler<TCommand>` (validar y aplicar). Cambia el esquema de `determinismo.md` §3, que ponía `Validate` y `Apply` en el comando: así la escritura de un estado solo existe en el código de su dueño, el comando se puede serializar y un mod envía datos, no código. Los comandos de tamaño variable (planos) llevan `ImmutableArray<T>`.
 
@@ -86,7 +86,10 @@ Sin spike. La decisión es de contrato, no de método; el único punto que depen
 
 **D3. Una sola cola lógica por paso.** Todos los comandos pendientes de un paso forman una única secuencia ordenada por `CommandKey`. Por dentro se guardan en búferes tipados por tipo de comando (sin boxing, reutilizados entre pasos) y un índice ordenado de claves; eso es implementación, no contrato.
 
-**D4. Clave de orden: (paso, etapa, origen, emisor, secuencia).**
+**D4. Clave de orden: (paso, etapa, instante, origen, emisor, secuencia).**
+- **Instante (P13 (b) de ADR-0002):** entero en ms desde el inicio del paso en que se aplica el comando (`InstantMs`, 0 ≤ valor < `paso_mundo_s` × 1000). Lo llevan como campo del propio comando los **traspasos de un viaje encadenado**: en el paso k el colono emite los traspasos siguientes de su viaje con su instante dentro del paso k + 1, calculado con su crédito de tiempo. Todos los demás comandos llevan instante 0. Un tipo de comando solo puede llevar instante distinto de 0 si lo declara al registrarse (`ITimedCommand`); la comprobación de rango es de forma, al emitir (D2 a).
+- **Posición en la clave, justificada:** tras la etapa y antes del origen. Antes del origen, porque el instante es tiempo de mundo y debe mandar sobre quién emite: un traspaso del colono A a los 20 s no puede pasar antes que el de otro colono a los 10 s solo por ser de un emisor de menor índice. Tras la etapa, porque los cambios de terreno (instante 0) siguen aplicándose antes que todo. Efecto: dentro de cada etapa, todos los comandos de instante 0 (jugador, sistemas, mods) se aplican primero y en el orden de siempre, y los traspasos con instante van después, por instante creciente; los empates de instante se desempatan por origen, emisor y secuencia. Los traspasos de un mismo viaje van además en orden de secuencia, que coincide con el cronológico porque el colono los emite en ese orden.
+- **Rechazo en cadena:** si un traspaso de un viaje se rechaza, los posteriores del mismo viaje se descartan y el colono replanifica (ADR-0002 D10). Cada traspaso lleva el identificador de viaje del colono para que el dueño lo reconozca.
 - **Etapa:** dos valores fijos, `Terrain` y `General`. Los comandos cuyo dueño es la rejilla del terreno (cambios de cota y de columna: `editar_tramo`, `extraer_celda`…) se aplican antes que todos los demás del paso. Lo exige suelo (casos límite: «primero los cambios de columna, después las enmiendas») y deja las ediciones del agua listas antes de cualquier otro efecto. No se añaden más etapas sin sustituir este ADR; un test fija la lista de tipos de la etapa `Terrain`.
 - **Origen:** jugador → sistemas → mods (decisión pendiente 6 de `vision-general.md`, recomendada).
 - **Emisor:** para sistemas, el índice del sistema en el orden ordinal de su ID de texto; para mods, el del ID del mod (nunca el orden de carga; TR-tiempo-013); el jugador es un único emisor.
@@ -104,7 +107,7 @@ Sin spike. La decisión es de contrato, no de método; el único punto que depen
 - **Operación que toca varios dueños** (plantar consumiendo semilla, `extraer_celda` con su material): el comando es del dueño de la operación, que recibe por constructor la interfaz estrecha de escritura del otro dueño (por ejemplo `IStockLedger`), con el par `Can…`/`Apply…`. Esas interfaces solo se inyectan en manejadores; un test de arquitectura lo comprueba.
 - **Efectos en otro dueño que no hacen falta en el mismo instante** (deterioro que cambia una reserva ajena, la retirada del difunto): un comando nuevo, con origen Sistema, que se aplica en el paso siguiente. Un manejador nunca aplica otro comando dentro del suyo.
 - **Planos:** un plano de acequias o de zonas es un comando, que se acepta o se rechaza entero; un plano de edificios son N comandos independientes entregados como **lote**: secuencias consecutivas y mismo paso garantizado, cada uno con su resultado (extensión de trazado, regla 46). El comando de zona lleva sus celdas como tramos de fila ordenados (fila, x inicial, x final), no celda a celda.
-- **Viajes cortos:** sin excepción de aplicación en el mismo paso; cargar y descargar son traspasos de la fase 1 y el desfase lo absorbe el «crédito de tiempo» de ADR-0002.
+- **Viajes cortos:** sin excepción de aplicación en el mismo paso; cargar y descargar son traspasos de la fase 1. El desfase lo absorbe el «crédito de tiempo» y, en cadenas de tramos más cortos que un paso, el **viaje encadenado** de ADR-0002 D10: el colono emite en k los traspasos siguientes con su instante dentro de k + 1 (D4) y la fase 1 los aplica en orden de instante. Si uno se rechaza, los posteriores del mismo viaje se descartan.
 
 **D7. Huella de confirmación.** La consulta de vista previa del dueño devuelve la evaluación (clase y código de motivo de cada parte, coste) y su huella: un hash de 64 bits de esa evaluación escrita en forma canónica. El comando del jugador lleva la huella; al aplicar, el dueño evalúa con la misma función y, si la huella no coincide, rechaza entero con el motivo «el resultado ha cambiado». La herramienta vuelve a consultar para mostrar el resultado nuevo. La función de hash y el escritor son los que fije ADR-0002 para el estado.
 
@@ -130,7 +133,7 @@ Game / Presentation                    paso k                      paso k + 1
                                                llamada) ─────────┘    │
                                                                       ▼
                                               fase 1: ordenar por CommandKey
-                                              (etapa, origen, emisor, secuencia)
+                                              (etapa, instante, origen, emisor, secuencia)
                                               por comando: dueño.Validate → Apply
                                                                       │
   publicación ←── resultados (órdenes del jugador) ───────────────────┤
@@ -148,8 +151,12 @@ public enum CommandOrigin : byte { Player = 0, System = 1, Mod = 2 }
 public readonly record struct EmitterId(int OrderIndex);
 
 public readonly record struct CommandKey(
-    long Step, ApplyStage Stage, CommandOrigin Origin, EmitterId Emitter, long Sequence)
+    long Step, ApplyStage Stage, int InstantMs, CommandOrigin Origin, EmitterId Emitter, long Sequence)
     : IComparable<CommandKey>;
+
+// Only command types registered as timed (chained-trip transfers) may carry a non-zero instant;
+// every other command has instant 0.
+public interface ITimedCommand { int InstantMs { get; } }
 
 public readonly record struct CommandTicket(CommandOrigin Origin, EmitterId Emitter, long Sequence);
 
@@ -227,6 +234,8 @@ public interface ICommandCodec<TCommand> where TCommand : struct
 - **Cola global** (recomendada), con la etapa `Terrain` como única concesión al orden por dueño.
 
 ### Clave de orden (D4)
+- **Instante tras el origen, (paso, etapa, origen, instante, …):** los traspasos con instante de un sistema irían antes que los de un mod aunque ocurran después en el mundo, y un viaje de un emisor de mayor índice no podría intercalarse con el de otro. Descartada: el instante es tiempo de mundo y manda sobre el origen.
+- **Instante antes de la etapa:** los cambios de terreno (instante 0) dejarían de ir antes que los traspasos con instante, contra el caso límite de suelo. Descartada.
 - **(origen, secuencia global):** un contador único obliga a que todo emisor numere en un orden global; añadir un sistema o un mod desplaza a los demás. No recomendada.
 - **(origen, emisor, secuencia) sin etapa:** más simple, pero no cumple el caso límite de suelo; exigiría cambiarlo con `/propagate-design-change`. Alternativa válida si el usuario prefiere tocar la especificación.
 - **Prioridad numérica libre por tipo de comando:** flexible, pero convierte el orden en un ajuste que cada historia puede mover. Descartada.
@@ -309,11 +318,12 @@ Sin medidas: son estimaciones a confirmar.
 - Un mod nunca recibe un manejador ni una interfaz de escritura: solo emite datos por la fachada de ModApi, con su ID como emisor; añadir o quitar un mod no cambia las claves de los demás emisores.
 
 ## Migración
-No hay código que migrar. `determinismo.md` §3 (borrador) debe actualizar su esquema: `Validate`/`Apply` pasan del comando al manejador y `CommandKey` gana la etapa y el emisor. Lo hace la sesión principal.
+No hay código que migrar. `determinismo.md` §3 actualiza su esquema: `Validate`/`Apply` pasan del comando al manejador y `CommandKey` gana la etapa, el emisor y el instante (hecho el 2026-12-01 en el borrador). Con el viaje encadenado, `colonos/transporte`, `logistica/transporte` (CA-52, CA-70) y `partida/tiempo` (CA-62) deben matizar «tramos encadenados» (propagación pendiente).
 
 ## Criterios de validación
 - Test de arquitectura: ningún tipo fuera de un manejador recibe una interfaz de escritura de otro dueño; ningún comando tiene campos mutables, `float` ni referencias.
-- Test de orden: comandos emitidos en distinto orden de llegada dan la misma secuencia de aplicación; lista fija de tipos de la etapa `Terrain`.
+- Test de orden: comandos emitidos en distinto orden de llegada dan la misma secuencia de aplicación; lista fija de tipos de la etapa `Terrain`; traspasos con instante se aplican por instante creciente y tras los de instante 0 de su etapa.
+- Viaje encadenado: medir con logística real (CA-52) y SimCli que la pérdida de tiempo en tramos cortos es 0 % y el coste de los comandos extra por colono y paso cabe en el presupuesto de la fase 1.
 - Test de repetición: partida corta con órdenes; repetida desde el registro da el mismo hash a mitad y al final de cada día.
 - Test de guardado: guardar con cola pendiente y órdenes en pausa, cargar y seguir da el mismo hash que sin guardar.
 - Ida y vuelta de cada códec.
@@ -321,16 +331,25 @@ No hay código que migrar. `determinismo.md` §3 (borrador) debe actualizar su e
 - /soak-test: contador de rechazos de sistemas sin crecimiento sostenido.
 
 ## Preguntas abiertas
-1. [PREGUNTA] D1: ¿comando como dato inmutable (`readonly record struct`) con manejador en el dueño? Recomendada: sí.
-2. [PREGUNTA] D2: ¿forma al emitir y estado al aplicar? Recomendada: sí.
-3. [PREGUNTA] D3–D4: ¿cola única con clave (paso, etapa, origen, emisor, secuencia) y etapa `Terrain` antes que el resto? Recomendada: sí. La alternativa sin etapa exige cambiar el caso límite de suelo.
-4. [PREGUNTA] D4: orden entre orígenes (decisión pendiente 6 de `vision-general.md`). Recomendada: jugador → sistemas → mods.
-5. [PREGUNTA] D5: ¿resultado consultable un paso, con contador de diagnóstico para rechazos de sistemas y mods? Recomendada: sí.
-6. [PREGUNTA] D6: ¿recursos como dueño único de las cantidades de todos los sitios, y operaciones entre dueños por interfaz estrecha dentro de un solo comando? Recomendada: sí.
-7. [PREGUNTA] D7: ¿huella como hash de 64 bits de la evaluación, en lugar de la evaluación completa? Recomendada: hash.
-7b. [PREGUNTA] D8–D9: ¿buzón del jugador aparte de la cola, sellado por la simulación al empezar el paso, y ningún deshacer en la simulación? Recomendada: sí.
-7c. [PREGUNTA] D10: ¿comandos de mods en la misma cola, retenidos hasta que la llamada al mod termina bien? Recomendada: sí.
-8. [PREGUNTA] D10: ¿registro de dueños de entradas y salidas declarado en código al arrancar (y por ModApi para mods), no en `data/`? Recomendada: sí.
-9. [PREGUNTA] D11: ¿códec a mano por tipo de comando sobre el escritor canónico de ADR-0002? Recomendada: sí.
-10. [PREGUNTA] Para ADR-0021: qué tipos de comando se exponen a los mods y si un mod puede declarar tipos y manejadores propios para su estado. Este ADR no lo impide.
-11. [PREGUNTA] Para ADR-0012: recorte o archivo aparte del registro de órdenes en partidas largas.
+Las preguntas 1 a 11 (D1 a D11) están confirmadas con la recomendada: **decisión del usuario, 2026-12-01**. Solo la 12 y la 13 siguen abiertas, y son de otros ADR.
+1. [Decisión del usuario, 2026-12-01] D1: comando como dato inmutable (`readonly record struct`) con manejador en el dueño.
+2. [Decisión del usuario, 2026-12-01] D2: forma al emitir y estado al aplicar.
+3. [Decisión del usuario, 2026-12-01] D3–D4: cola única con clave (paso, etapa, instante, origen, emisor, secuencia) y etapa `Terrain` antes que el resto.
+4. [Decisión del usuario, 2026-12-01] D4: orden entre orígenes jugador → sistemas → mods (decisión pendiente 6 de `vision-general.md`).
+5. [Decisión del usuario, 2026-12-01] D5: resultado consultable un paso, con contador de diagnóstico para rechazos de sistemas y mods.
+6. [Decisión del usuario, 2026-12-01] D6: recursos como dueño único de las cantidades de todos los sitios; operaciones entre dueños por interfaz estrecha dentro de un solo comando.
+7. [Decisión del usuario, 2026-12-01] D7: huella como hash de 64 bits de la evaluación.
+8. [Decisión del usuario, 2026-12-01] D8–D9: buzón del jugador aparte de la cola, sellado por la simulación al empezar el paso, y ningún deshacer en la simulación.
+9. [Decisión del usuario, 2026-12-01] D10: comandos de mods en la misma cola, retenidos hasta que la llamada al mod termina bien.
+10. [Decisión del usuario, 2026-12-01] D10: registro de dueños de entradas y salidas declarado en código al arrancar (y por ModApi para mods), no en `data/`.
+11. [Decisión del usuario, 2026-12-01] D11: códec a mano por tipo de comando sobre el escritor canónico de ADR-0002.
+12. [PREGUNTA] Para ADR-0021: qué tipos de comando se exponen a los mods y si un mod puede declarar tipos y manejadores propios para su estado. Este ADR no lo impide.
+13. [PREGUNTA] Para ADR-0012: recorte o archivo aparte del registro de órdenes en partidas largas.
+
+## Decisión del usuario
+**Decidido (2026-12-01):**
+1. D1 a D11 confirmadas con las recomendadas (comando como dato inmutable con manejador en el dueño; validación en dos niveles; cola única con etapa `Terrain`; orden jugador → sistemas → mods; resultado de un paso; recursos como dueño único; huella de 64 bits; buzón del jugador sin deshacer; comandos de mods retenidos hasta que la llamada termina bien; registro de dueños en código; códec a mano).
+2. Por ADR-0002 P13 (b), viaje encadenado: el **instante** (`InstantMs`, ms desde el inicio del paso de aplicación) es un campo de los traspasos del viaje encadenado y entra en la clave de orden **tras la etapa y antes del origen**: (paso, etapa, instante, origen, emisor, secuencia). El resto de comandos lleva instante 0.
+3. Preguntas 7b y 7c renumeradas a 8 y 9; las siguientes pasan a 10 a 13.
+
+**Aprobación: pendiente de la principal** (`/architecture-decision aprobar ADR-0003`, a la vez o antes que ADR-0002).

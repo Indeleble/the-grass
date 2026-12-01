@@ -15,11 +15,18 @@ relacionados:
   - docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md
   - docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md
   - docs/10-sistemas/mundo/clima/especificacion.md
+  - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
+  - docs/40-decisiones/adr-0003-comandos.md
+  - docs/40-decisiones/adr-0004-numeros-exactos.md
+  - docs/40-decisiones/adr-0005-azar-determinista.md
+  - docs/40-decisiones/adr-0007-datos-y-convenciones.md
 ---
 
 # Bucle de pasos, comandos y determinismo
 
-Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y deja como opciones lo que decide un ADR (ADR-0002 a ADR-0005 de `vision-general.md`).
+> **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** ADR-0004 y ADR-0005 están aprobados; ADR-0002 y ADR-0003 están en borrador con las decisiones del usuario confirmadas (aprobación pendiente de la principal). Donde este documento y un ADR difieran, manda el ADR.
+
+Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y los ADR-0002 a ADR-0005.
 
 ## 1. El paso de simulación
 Ya decidido por el diseño (`partida/tiempo`, aprobada: reglas 4, 7 y 10–12, que incorporan la opción C del tiempo observable; la propuesta sigue en borrador y solo es contexto):
@@ -28,21 +35,23 @@ Ya decidido por el diseño (`partida/tiempo`, aprobada: reglas 4, 7 y 10–12, q
 - Cinco clases de procesos: reloj del día (×1), flujos de la actividad (× k), tasas lentas (× k, por día natural), eventos (sin escalar) y muestra diaria. k = `factor_calendario` = 1461/240 = 6,0875 con 15 días por estación.
 - Lo que se pierde cuando el equipo no llega es tiempo real, nunca pasos (regla 11; decisión del atraso).
 
-Pendiente de ADR-0002 (tras SP-2): el valor de `paso_mundo_s`, la latencia en las velocidades lentas (TR-tiempo-010; opciones en la decisión 2 de `vision-general.md`), el tope de pasos por fotograma y el modelo de hilos.
+Decidido por ADR-0002 (SP-2): `paso_mundo_s` = 60 (1.440 pasos por día; en `data/`, guardado con la partida), contador de pasos `long`, excepción de latencia en 0,1x, 0,25x y el modo adaptativo (la pausa se ve al instante congelando la interpolación; D9), tope de pasos autorizados T = máx(1, ⌈2 × pasos_por_s / 60⌉) y `pasos_por_s_max` = 2.400 (D8), y el modelo de hilos del §7. La hora y la fecha se derivan del contador con enteros y `Ratio` (ADR-0004 D3).
 
 ## 2. Fases del paso k
 | Fase | Qué pasa | Quién escribe | Notas |
 |---|---|---|---|
+| 0 (técnica) | Contexto del paso: k, fecha de inicio, si cierra el día, si es el paso diferido (ADR-0002 D2) | Nadie | No cambia estado |
 | 1 | Órdenes y comandos pendientes en orden total (§3) | El dueño del estado, al aplicar cada comando | Cotas cambiadas y canales van a `ElevationEdits` y `ChannelEdits` del agua (`agua-nucleo` §8) |
 | 2 | Procesos por paso, con la fecha del inicio del paso, en el orden declarado (§2.1) | Cada proceso, solo su estado | El contador suma k al terminar la fase |
 | 3 | Si el paso cierra el día: anuncio y pasos diarios internos en el orden declarado (§2.2) | Cada sistema, solo su estado | Ven los días naturales hasta las 24:00 |
 | 4 | Suscriptores externos (mods), por identificador estable, anuncio por anuncio | Nadie: solo leen y emiten comandos | Errores aislados (`mods.md`) |
 | 5 | Avanza el reloj; si cierra el día, clima cambia (estación, año, tiempo del día, foto del microclima) | Tiempo y clima | Clima es el único que cambia aquí |
 | 6 | Avisos críticos del paso y pausa automática | Avisos (simulación) | La pausa se aplica al terminar el paso |
+| 7 (técnica) | Publicación doble y, si toca, hash (ADR-0002 D7 y D11) | Nadie | No cambia estado |
 
 Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica en la fase 1 de k + 1.
 
-**Subfases del agua dentro de la fase 2** (propuesta para ADR-0002; conflicto C1): 2a extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`; 2b `BeginStep(k, entradas, N)` y `Advance` (el número de subpasos sale del resumen k − R); 2c publicación del resumen y, si toca, petición de la lámina. ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
+**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`, más la lluvia y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R y envía la petición del paso k (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
 
 ### 2.1 Orden declarado de la fase 2 (lo que dicen las especificaciones)
 - Agua (2a–2c) temprano: lo que lee la lámina del paso va después.
@@ -60,68 +69,73 @@ Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica e
 - Otros diarios: extracción de pozos al acuífero (TR-agua-018), rejilla de paseo de ocio, lotes de maduración de procesos, deterioro y caducidad (recursos, × k).
 - Entre los dos grupos no hay dependencias declaradas: desempate por identificador.
 
-**Lista única** (TR-tiempo-013): cada sistema declara «después de» y «antes de» por identificador de sistema; al arrancar se ordena topológicamente con desempate por identificador; un ciclo es un error de validación. Un test fija la lista resultante del MVP para que un cambio de orden se vea en la revisión.
+**Lista única** (TR-tiempo-013; ADR-0002 D4): cada **proceso** (no solo cada sistema) tiene un identificador `<sistema>.<proceso>` y declara fase, cadencia, «después de» y «antes de» por identificador; al arrancar se ordena topológicamente por fase con desempate ordinal por identificador; un ciclo, una referencia inexistente o dos anclas iguales son errores de validación. Un test fija la lista resultante del MVP (lista dorada) y otro comprueba que un ciclo falla. Zonas (aforo y reparto de genéricos) van antes de «trabajo asigna» (P10).
 
-**Foto del día del agua (conflicto C3, TR-agua-021):** la lámina del último paso del día llega R pasos después. Recomendada: los estados diarios de hidrología del día d se evalúan como paso diario **diferido** en el paso R del día d + 1, declarado así en el orden; quien los lee (suelo, caminos) lee los del día d − 1 o espera a ese paso. Requiere propagación a `partida/tiempo` e hidrología.
+**Foto del día del agua (conflicto C3, TR-agua-021; ADR-0002 D5):** la lámina del último paso del día llega R pasos después. Los estados diarios de hidrología del día d se evalúan como paso diario **diferido** en la fase 3 del paso p + R (p = último paso del día d), con la lámina pedida en p; quien los lee (suelo, caminos) lee los del día d − 1. El «diferido pendiente» es estado (hash y guardado). Propagado a `partida/tiempo` el 2026-11-30; falta `logistica/caminos`.
 
 ## 3. Comandos
 - **Orígenes:** jugador (Game, sellado con el próximo paso; puede estar en cola en pausa y retirarse), sistemas (emitidos en fases 2–3 de la simulación) y mods (fase 4 o sus ganchos).
-- **Orden total** (TR-tiempo-003, TR-trazado-006): (origen, número de secuencia). Los números salen del orden de emisión determinista (orden de procesos y orden de iteración estable), nunca de hilos. Orden entre orígenes: decisión pendiente 6 (recomendada jugador → sistemas → mods).
-- **Validación al aplicar:** el dueño valida; si no vale, rechazo sin cambiar el estado. Jugador: entra en el registro como «rechazada» y da un aviso informativo agrupado. Sistemas y mods: error de su emisor, sin registro ni aviso.
+- **Orden total** (TR-tiempo-003, TR-trazado-006; ADR-0003 D3 y D4): una sola cola lógica por paso ordenada por `CommandKey` = (paso, etapa, instante, origen, emisor, secuencia). **Etapa:** `Terrain` (cambios de la rejilla del terreno) antes de `General`. **Instante:** ms desde el inicio del paso; solo lo llevan los traspasos de un viaje encadenado (0 en el resto). **Origen:** jugador → sistemas → mods (decisión 6, confirmada). **Emisor:** índice ordinal del ID del sistema o del mod, nunca el orden de carga. **Secuencia:** contador `long` por emisor, guardado, numerado en el orden de emisión determinista (orden de procesos y partición fija), nunca por hilos.
+- **Validación en dos niveles** (ADR-0003 D2): al emitir, solo forma (tipo registrado, origen autorizado, IDs de contenido, rangos), sin leer estado; al aplicar, el dueño valida contra el estado, y es la única validación con autoridad. Si no vale, rechazo sin cambiar el estado. Jugador: entra en el registro como «rechazada» y da un aviso informativo agrupado. Sistemas y mods: error de su emisor, sin registro ni aviso.
 - **Huella de confirmación** (TR-trazado-002): el comando del jugador lleva la huella de lo que vio (clase y código de motivo de cada parte, coste) y se rechaza de forma atómica si no coincide con el estado al aplicarse.
 - **Operaciones indivisibles:** un traspaso de recursos, un servicio de necesidades, un ciclo de proceso, `extraer_celda` y un plano entero se aplican como una sola operación o ninguna (TR-recur-001, TR-nec-005, TR-proc-002, TR-min-001, TR-trazado-011).
-- **Viajes cortos** (C2, TR-ltrans-003): pendiente de ADR-0002/0003.
+- **Viajes cortos** (C2, TR-ltrans-003): **resuelto** por ADR-0002 D10 y ADR-0003 D4/D6. Sin excepción de aplicación en el mismo paso: los traspasos son comandos de la fase 1; el colono conserva el tiempo sobrante como crédito (tope de un paso) y, en cadenas de tramos más cortos que un paso, emite en k los traspasos siguientes de su viaje con su instante dentro de k + 1 (viaje encadenado); la fase 1 los aplica en orden de instante y, si uno se rechaza, descarta los posteriores del viaje. Pérdida esperada 0 %, por medir con logística real (CA-52) y SimCli.
+- **Rechazo y resultado:** `CommandOutcome` (aplicado o rechazado, código de motivo, valor entero opcional); consultable durante un paso, no entra en el hash. Buzón del jugador aparte de la cola, sellado al empezar el paso; sin deshacer en la simulación. Comandos de mods en la misma cola, retenidos hasta que la llamada al mod termina bien (ADR-0003 D5, D8–D10).
 - **Registro de órdenes:** solo las del jugador, con su paso y su resultado. Repetir una partida = misma semilla + mismos datos y mods + registro.
 
 Esquema (interno, no es ModApi):
 ```csharp
 namespace TheGrass.Simulation.Commands;
 
-public enum CommandOrigin : byte { Player = 0, System = 1, Mod = 2 } // order: pending decision 6
+public enum CommandOrigin : byte { Player = 0, System = 1, Mod = 2 } // order: decision 6, confirmed
 
-public readonly record struct CommandKey(long Step, CommandOrigin Origin, int SourceId, long Sequence);
+public enum ApplyStage : byte { Terrain = 0, General = 1 }
 
-// Each owner exposes its own narrow interface (IStockOwner, ITerrainOwner...);
-// no global state interface that every story would have to extend.
-public interface ICommand<in TOwner>
+public readonly record struct CommandKey(
+    long Step, ApplyStage Stage, int InstantMs, CommandOrigin Origin, EmitterId Emitter, long Sequence);
+
+// A command is immutable data owned by one system; it has no business methods.
+public interface ICommand<TOwner> { }
+
+// The owner implements the handler: Validate must not mutate, Apply must not fail.
+public interface ICommandHandler<TCommand> where TCommand : struct
 {
-    // Validates against the owner's current state; must not mutate it.
-    CommandResult Validate(TOwner owner);
-    // Applies atomically; only called after Validate succeeded in the same phase 1.
-    void Apply(TOwner owner);
+    CommandResult Validate(in TCommand command, in CommandContext context);
+    long Apply(in TCommand command, in CommandContext context);
 }
 ```
-Un comando que toca varios dueños (un traspaso entre un almacén y una obra) lo coordina el dueño de la operación (recursos) con su interfaz estrecha; ADR-0003 lo fija.
+Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al manejador del dueño (ADR-0003 D1), de modo que solo el código del dueño escribe su estado y el comando se puede serializar y enviar desde un mod como dato. Un comando que toca varios dueños lo coordina el dueño de la operación con la interfaz estrecha de escritura del otro (por ejemplo `IStockLedger`), solo dentro de un manejador (ADR-0003 D6). Recursos es el dueño único de las cantidades de todos los sitios.
 
 ## 4. Azar por clave (ADR-0005)
 - Sin flujos secuenciales que dependan del orden de nacimientos o de iteración: cada tirada = H(semilla, entidad, día, propósito, índice) (TR-determinismo-002). Lo piden atributos, ciclo de vida, ocio, inicio y fin (fundadores), vegetación (por año y especie) y clima (año, estación).
 - Propósitos e IDs: de texto estable de `data/` o constantes del sistema, convertidos con un hash estable propio (nunca `string.GetHashCode`), para que un mod que añade un atributo no desplace las tiradas de otro.
-- Opciones para H: un hash no criptográfico de 64 bits con especificación pública (xxHash64, SplitMix64 encadenado, PCG con clave). Recomendada: la que tenga implementación de referencia y vectores de prueba; se fija en el ADR con vectores dorados en los tests.
+- **Decidido (ADR-0005, aprobado; decisión del usuario A-3, 2026-11-30):** azar por clave sin estado, con **xxHash64** sobre una clave de forma fija e índice derivado con **SplitMix64**; vectores dorados en los tests. Las distribuciones reales dependen de ADR-0004 (`DetMath`). El mismo xxHash64 sirve al hash del estado (ADR-0002 D11).
 - Distribuciones (normal, Weibull, muestra sin repetición) a partir de enteros, con las funciones de §5.
 - `ModApi` da a los mods la misma derivación, con su ID de mod en la clave (TR-mods-006). Nada lee el reloj del sistema.
 
-## 5. Números (ADR-0004)
-- **Lo que se conserva** (agua, tierra, recursos, horas de trabajo, avance de obras): enteros de 64 bits en unidad mínima por magnitud; el agua ya en 0,1 L (ADR-0001 D4). Opciones de unidad en la decisión 7 de `vision-general.md`.
-- **k no entero** (1461/240): acumulador racional por puesto o acto que reparte 6 o 7 unidades sin deriva (TR-tiempo-009, TR-proc-003). El tiempo y los días naturales, con aritmética entera o racional desde el contador (TR-tiempo-002).
-- **Lo real** (atributos, clima, ocio, Tobler): opciones (a) `double` con funciones trascendentes propias en C# (sin `Math.Exp` del sistema, que puede variar entre plataformas y con FMA), (b) tablas, (c) coma fija de 64 bits. Requisitos: resolución ≤ 1e-7 a ~100 (atributos), tolerancia ± 1e-6 (clima), seno, coseno y raíz bit a bit (ocio F3). SP-4 mide y ADR-0004 decide. `float` de 32 bits queda descartado por atributos.
+## 5. Números (ADR-0004, aprobado)
+- **Lo que se conserva** (agua, tierra, recursos, horas de trabajo, avance de obras): `long` en unidad mínima por magnitud: **volumen en cm³** (no mm³, que desborda al sumar un mapa de 8 km), masa en g, agua en 0,1 L (ADR-0001 D4), tiempo y trabajo en ms. Aritmética `checked` y productos intermedios en 128 bits (ADR-0004 D1 y D2).
+- **k no entero** (1461/240): `RationalAccumulator` por puesto o acto que reparte 6 o 7 unidades sin deriva (SP-4 M7: diferencia 0 en 10⁹ actos) (TR-tiempo-009, TR-proc-003). El tiempo y los días naturales, con enteros y `Ratio` desde el contador (TR-tiempo-002).
+- **Lo real** (atributos, clima, ocio, Tobler): **opción B, decisión del usuario (2026-11-30): `double` con funciones propias en C# (`DetMath`) sin FMA**, igual en todos los equipos (SP-4: mismo hash con y sin FMA, error ~1e-15, 1,7–2,5x el coste de `Math`). Reducciones de `double` con particiones fijas combinadas en orden de partición (D9). `float` y coma fija quedan descartados (no dan la resolución de atributos).
 - Generación: sin trascendentes en las comparaciones (tangentes precalculadas; TR-mapa-009).
 
 ## 6. Hash del estado y pruebas
 - Hash por tiempo de mundo, a mitad y al final de cada día (CA-20/CA-21 de tiempo), sobre el estado exportado de cada sistema en orden fijo de sistema (TR-determinismo-006).
-- **Contrato desde la primera historia** (revisión del lead-programmer): cada sistema implementa `IHashableState` y escribe su estado con un escritor binario canónico (orden fijo, sin diccionarios sin ordenar, enteros en little-endian). El guardado (ADR-0012) reutiliza el mismo escritor; así no hay que reabrir historias cuando llegue.
+- **Contrato desde la primera historia** (revisión del lead-programmer; ADR-0002 D11): cada sistema implementa `IHashableState` y escribe su estado con un escritor binario canónico: sistemas en orden ordinal de ID, campos en orden fijo, entidades en orden de id, rejillas por índice de celda, ningún `Dictionary` ni `HashSet` sin ordenar, enteros en little-endian de ancho fijo, `double` por sus bits (NaN o infinito es un error). Función xxHash64 por sistema; el total combina (ID, hash). Entran el contador, la cola de comandos pendientes con sus secuencias, los créditos de tiempo, el diferido pendiente, las entradas del agua y los R resúmenes pendientes, y `DetMath.Version`; no entran publicaciones, cachés ni datos de presentación. Cuándo: a las 12:00 y a las 24:00 de mundo (en el juego solo a petición). El guardado (ADR-0012) reutiliza el mismo escritor.
 - Con un solver de agua falso en los tests, el contrato de `IWaterSolver` ya es no bloqueante (`BeginStep`/`Advance`/`TryTakeSummary`), de modo que los tests no cambian si la simulación pasa a su propio hilo.
 - El orden de procesos se prueba con dos tests: la lista resultante del MVP y que un ciclo falla al validar.
-- Alcance: misma máquina y mismo solver de agua (ADR-0001 D11). SimCli y /soak-test usan la gemela; la GPU se compara con tolerancia en pruebas de integración.
+- **Alcance (decisión del usuario, 2026-11-30, ADR-0004):** el hash es igual en **todos los equipos** para todo salvo el solver de agua; con el agua, misma máquina y mismo solver (ADR-0001 D11). El hash por sistema aísla una divergencia del agua. SimCli y /soak-test fuerzan la gemela (`CpuWaterSolver`); la GPU se compara con tolerancia en pruebas de integración. Que la gemela dé el mismo hash entre equipos se mide en el equipo de referencia (ADR-0002 P11, no bloquea).
 - Cada sistema con tests de semilla fija; lo no exacto, por propiedades (conservación, rangos, estabilidad) con tolerancias de `data/` o `pruebas.md` (`.claude/rules/simulation.md`).
 
 ## 7. Hilos
 - La simulación nunca toca el árbol de escena. Los servidores de Godot son seguros entre hilos; el árbol no; la GPU desde otro hilo provoca esperas (documentación 4.7, verificado con Context7).
 - Paralelismo dentro de un proceso (por trozos del mapa, por colonos) permitido si el resultado es el mismo con 1 y con N hilos: particiones fijas y reducción en orden fijo (TR-determinismo-005).
 - Generación y cálculo del plano de terraformación y de la vista previa del trazado: en segundo plano, con resultado inmutable entregado al hilo principal (TR-mapa-004, TR-terra-011, TR-trazado-010).
-- Dónde corre el paso: decisión pendiente 3 (`vision-general.md`). Con un hilo propio, la publicación es doble (la vista lee la del paso anterior completo) y las llamadas a `IWaterSolver` se despachan desde el hilo principal (conflicto C5).
+- **Dónde corre el paso (ADR-0002 D7, decisión 3 cerrada):** hilo propio de simulación, que usa un grupo de hilos de trabajo propio para el cierre del día; el hilo principal (Godot) planifica los pasos, renderiza y hace **todas** las llamadas al solver de GPU, que le llegan por la cola del agua (C5). Publicación doble (la vista interpola entre las dos últimas). La simulación puede ir hasta R pasos por delante del agua (P2). SimCli y tests usan un ejecutor en línea con `CpuWaterSolver`, con el mismo resultado.
+- **Cierre del día en paralelo (ADR-0002 D6, SP-2):** particiones definidas por los datos (bandas de filas de trozos, bloques de filas por id), no por los hilos; cada partición escribe solo lo suyo y lo que cruza sale a búferes que se combinan en orden de partición; mismo resultado con 1 y con N hilos.
 
 ## Preguntas abiertas
-1. [PREGUNTA] `paso_mundo_s`, latencia a 0,1x y modelo de hilos (ADR-0002, SP-2).
-2. [PREGUNTA] Orden entre orígenes de comandos (decisión 6).
-3. [PREGUNTA] Conflictos C1, C2, C3 y C7.
-4. [PREGUNTA] Función H del azar y tipo real (ADR-0005, ADR-0004, SP-4).
+1. [PREGUNTA] P8 de ADR-0002: integración de tasas de varios días naturales (se cierra con R-04/SP-7).
+2. [PREGUNTA] P11 de ADR-0002: ¿la gemela del agua da el mismo hash entre equipos? (se mide en el equipo de referencia).
+3. [PREGUNTA] Medir el viaje encadenado con logística real (CA-52) y SimCli; propagar a `colonos/transporte`, `logistica/transporte` y `partida/tiempo` (CA-62, CA-70, CA-52).
+4. [PREGUNTA] Aprobación de ADR-0002 y ADR-0003 (pendiente de la principal). Cerradas: conflictos C1, C2, C3 y C7, orden entre orígenes, función H del azar y tipo real.
