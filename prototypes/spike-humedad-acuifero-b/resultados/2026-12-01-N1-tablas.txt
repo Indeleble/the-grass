@@ -1,0 +1,8 @@
+# tablas tablas --out ../resultados/2026-12-01-N1-tablas.txt
+# 2026-12-01 11:25 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# N1 tables: step 2^-8, 4098 entries each, domain [0,16) then closed forms; DetExp = OwnMath.Exp of SP-4
+phi max_abs_err=2.281E-005 at x=14.5781 OK (criterion 2^-15 = 3.052E-005)
+psi max_abs_err=2.271E-005 at x=9.3672 OK
+implied e^-x = 1 - x*phi, x<=4: max_abs_err=8.458E-005 at x=3.9771 FAIL
+table bytes (phi+psi) = 32784
+golden: phi[0]=65536 phi[256]=41427 psi[0]=32768 psi[256]=24109 hash=3ef97b2a4ec46d94

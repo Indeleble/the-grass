@@ -4,17 +4,17 @@ namespace Base;
 
 public static class Experimentos
 {
-    private static readonly string[] Estacion = { "primavera", "verano", "otono", "invierno" };
-    private const double Tol = 0.02;          // tolerancia_balance_frac (hypothesis of partida/tiempo)
-    private const double PisoMm = 5;          // [PREGUNTA: aplicada la recomendada] floor of the invariant
+    internal static readonly string[] Estacion = { "primavera", "verano", "otono", "invierno" };
+    internal const double Tol = 0.02;          // tolerancia_balance_frac (hypothesis of partida/tiempo)
+    internal const double PisoMm = 5;          // [PREGUNTA: aplicada la recomendada] floor of the invariant
 
-    private static (long kn, long kd) K(int dias) => (1461, 16L * dias);
+    internal static (long kn, long kd) K(int dias) => (1461, 16L * dias);
 
     // ---------------------------------------------------------------- M1 / M1b
     // Cells of the case grid: 8 isolated buckets (4 substrates x cover 0/1), 1 pond, and lateral strips (grava, arena, limo).
-    private const int Largo = 40;
+    internal const int Largo = 40;
 
-    private static Celdas CasosCubo(int estacion, bool anual)
+    internal static Celdas CasosCubo(int estacion, bool anual)
     {
         var c = new Celdas(9, 1);
         for (int s = 0; s < 4; s++)
@@ -32,7 +32,7 @@ public static class Experimentos
         return c;
     }
 
-    private static Celdas CasoTira(int sustrato)
+    internal static Celdas CasoTira(int sustrato)
     {
         var c = new Celdas(Largo, 1);
         for (int i = 0; i < Largo; i++) { Sustratos.Poner(c, i, sustrato); c.Ws[i] = (c.Wmax[i] / 10) << 16; }
@@ -44,7 +44,7 @@ public static class Experimentos
     private sealed record Totales(double[] Por);
 
     // Integer kernel: one season, totals per process. Storms: CA-28 days, rain added to the lamina before the day step.
-    private static double[] TemporadaInt(Celdas c, int est, int dias, int n, bool tira)
+    internal static double[] TemporadaInt(Celdas c, int est, int dias, int n, bool tira)
     {
         c.Acumular();
         var (kn, kd) = K(dias);
@@ -61,12 +61,12 @@ public static class Experimentos
         return Resumen(c.N, i => c.AccE![i] / 65536.0, i => c.AccT![i] / 65536.0, i => c.AccP![i] / 65536.0, i => c.AccLib![i], tira ? lam0 - c.Lam[0] - c.AccLib![0] : 0);
     }
 
-    private static void Lluvia(Celdas c, double mm)
+    internal static void Lluvia(Celdas c, double mm)
     {
         for (int i = 0; i < 8; i++) c.Lam[i] += (int)Math.Round(mm * Sustratos.Mm);
     }
 
-    private static double[] TemporadaRef(Celdas ci, int est, int dias, int M, bool tira, bool exp = false)
+    internal static double[] TemporadaRef(Celdas ci, int est, int dias, int M, bool tira, bool exp = false)
     {
         var c = new RefCeldas(ci);
         var (kn, kd) = K(dias);
@@ -83,7 +83,7 @@ public static class Experimentos
     }
 
     // Vector: per bucket case E,T,P (8 x 3), pond lib, lateral (strip) -> flat
-    private static double[] Resumen(int n, Func<int, double> e, Func<int, double> t, Func<int, double> p, Func<int, double> lib, double lat)
+    internal static double[] Resumen(int n, Func<int, double> e, Func<int, double> t, Func<int, double> p, Func<int, double> lib, double lat)
     {
         var r = new List<double>();
         for (int i = 0; i < Math.Min(n, 8); i++) { r.Add(e(i)); r.Add(t(i)); r.Add(p(i)); }
@@ -92,7 +92,7 @@ public static class Experimentos
         return r.ToArray();
     }
 
-    private static double[] Convergida(Func<int, double[]> run, out int mFinal)
+    internal static double[] Convergida(Func<int, double[]> run, out int mFinal)
     {
         int m = 32;
         var prev = run(m);
@@ -108,7 +108,7 @@ public static class Experimentos
         }
     }
 
-    private static string Etiqueta(int idx, bool tira, int sustratoTira)
+    internal static string Etiqueta(int idx, bool tira, int sustratoTira)
     {
         if (tira) return $"lateral_{Sustratos.Nombre[sustratoTira]}";
         if (idx < 24) return $"{Sustratos.Nombre[idx / 6]}_cob{(idx / 3) % 2}_{"ETP"[idx % 3]}";

@@ -1,5 +1,5 @@
 // SPIKE — NO PARA PRODUCCIÓN
-// Pregunta: SP-7 humedad y acuífero. Fecha: 2026-12-01
+// Pregunta: SP-7 humedad y acuífero; SP-7b añade la infiltración D4 de ADR-0013. Fecha: 2026-12-01
 // Double-precision mirror of Nucleo (no rounding), used as the converged reference of rule 17 (fine substeps).
 namespace Base;
 
@@ -26,7 +26,7 @@ public sealed class RefCeldas
 
 public static class Referencia
 {
-    public static void Dia(RefCeldas c, Globales g, double k, int substeps, int quitarHasta, bool exponencial = false)
+    public static void Dia(RefCeldas c, Globales g, double k, int substeps, int quitarHasta, bool exponencial = false, bool infTasa = false)
     {
         double dt = k / substeps;
         double et0 = g.Et0, so = g.SombraQ / 65536.0, ftr = g.FtrQ / 65536.0, mej = g.MejoraQ / 65536.0;
@@ -35,13 +35,20 @@ public static class Referencia
             for (int i = 0; i < c.N; i++)
             {
                 double w = c.Ws[i], lam = c.Lam[i], wmax = c.Wmax[i];
-                if (s == 0)
+                if (s == 0 && !infTasa)
                 {
                     double cap = c.Kinf[i] * c.Fcam[i];
                     cap += cap * mej * c.Cob[i];
                     double inf = Math.Min(lam, Math.Min(cap, wmax - w));
                     lam -= inf; w += inf; c.AccI[i] += inf;
                     if (i < quitarHasta) lam = 0;
+                }
+                if (infTasa && lam > 0)
+                {
+                    // SP-7b, ADR-0013 D4: lamina infiltration as a slow rate (x dt)
+                    double cap = c.Kinf[i] * c.Fcam[i]; cap += cap * mej * c.Cob[i];
+                    double inf = Math.Min(lam, Math.Min(cap * dt, wmax - w));
+                    lam -= inf; w += inf; c.AccI[i] += inf;
                 }
                 if (exponencial) { Exponencial(c, i, w, lam, et0, so, ftr, dt); continue; }
                 double cob = lam > 0 ? 0 : c.Cob[i];
