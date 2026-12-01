@@ -110,14 +110,14 @@ Las decisiones con coste o con varias opciones razonables llevan `[PREGUNTA]` y 
 
 ### D1. Celda, tamaño e índices (consecuencia de ADR-0001)
 - **Celda cuadrada de 2 m**, `A_celda` = 4 m² = 40 000 cm². Mapa de 4 km: 2000 × 2000 celdas; 8 km: 4000 × 4000. El lado del mapa en celdas sale del tamaño elegido en la creación de la partida (`partida/inicio-y-fin`) y debe ser múltiplo de 16 (validación).
-- El lado de la celda es una **constante técnica en el código** (`CellSizeMm = 2000`) con comentario que cite ADR-0001 D1: cambiarlo invalida la calibración del agua y no es un parámetro de balance. Las especificaciones que usan `A_celda` y `lado_celda` (minería, edificios, terraformación) lo leen de la rejilla. **[PREGUNTA: aplicada la recomendada]** constante en el código frente a valor en `data/` validado como 2.
+- El lado de la celda es una **constante técnica en el código** (`CellSizeMm = 2000`) con comentario que cite ADR-0001 D1: cambiarlo invalida la calibración del agua y no es un parámetro de balance. Las especificaciones que usan `A_celda` y `lado_celda` (minería, edificios, terraformación) lo leen de la rejilla. **Decisión del usuario, 2026-12-01:** constante en el código frente a valor en `data/` validado como 2.
 - **Hallazgo 12 de trazado:** queda fijado en 2 m; CE-42 (36 m²) y los números de las acequias no cambian.
 - **Índice de celda:** `int` en orden de filas, `i = y × ancho + x`. Es el **orden canónico** de la rejilla: el de las ediciones de un tramo (TR-terra-011), el de `ElevationEdits`, el del hash y el del guardado.
 - **Coordenadas:** la simulación trabaja en celdas; las posiciones del mundo llegan en `double` en metros (TR-trazado-004) y la celda es `floor(pos / 2 m)`. El origen del mapa es la esquina (0, 0).
 
 ### D2. Altura de la superficie
 - **Densa, `int32` por celda**, valor absoluto con signo (la roca no tiene fondo: se puede bajar por debajo de 0).
-- **Unidad — [PREGUNTA]:**
+- **Unidad — decisión del usuario, 2026-12-01: (a) 0,1 mm.**
   - (a) **0,1 mm** (rango ±214 km): 0,1 mm × 4 m² = 400 cm³ y 0,4 L = 4 unidades de agua, todo entero. La pendiente mínima de 0,0002 en 2 m (0,4 mm) son 4 unidades: el cauce desciende en cada celda.
   - (b) 1 mm (rango ±2147 km): 4000 cm³ y 40 unidades de agua por mm, también entero; pero 0,4 mm por celda no se representa: el cauce bajaría a escalones de 1 mm cada 2–3 celdas (F2 por tramos), con riesgo de pequeños charcos que el spike ya vio en el lecho no monótono.
   - **Recomendada: (a) 0,1 mm.** Mismo coste de memoria; cumple «bastante menor» con margen ×4 en el peor caso; el rango sobra.
@@ -126,12 +126,12 @@ Las decisiones con coste o con varias opciones razonables llevan `[PREGUNTA]` y 
 
 ### D3. Columna de estratos
 - **Lo que fija la regla 6 de terraformación:** al empezar, dos estratos (capa con suelo de `espesor_capa_m` y fondo sin límite), más la roca de los afloramientos por encima de su base. Excavar quita desde arriba; rellenar apila estratos nuevos encima.
-- **Representación — [PREGUNTA]:**
+- **Representación — decisión del usuario, 2026-12-01: (a) base densa más pila dispersa.**
   - (a) **Base densa más pila dispersa** (recomendada). Base densa por celda: sustrato de la capa (`byte`), sustrato del fondo (`byte`) y **cota del techo del fondo** (`int32`, unidad de D2). Lo que queda de la capa original es `min(superficie, techo de la capa) − techo del fondo` y no necesita guardarse aparte. Los estratos añadidos por relleno van en una **pila dispersa por celda** (diccionario por índice de celda, agrupado por trozo): sustrato, espesor (`int32`) y si lleva suelo, de abajo arriba. Un afloramiento es un estrato de roca en la pila inicial de sus celdas, con su base en la base densa. 6 B por celda: 24 MB a 4 km, 96 MB a 8 km.
   - (b) Columna completa densa con un máximo de N estratos por celda: simple de leer, pero N fijo choca con «rellenar apila sin límite» y cuesta N × 6 B por celda.
   - (c) Columna derivada de la semilla en cada lectura más la pila dispersa: casi sin memoria, pero cada lectura de estrato ejecuta parte de la generación y ata la rejilla al generador.
 - **Referencia fija de F3** (superficie inicial): no se guarda; se reconstruye desde la semilla al cargar (TR-terra-009, opción ya recomendada en `rejilla-del-terreno.md`). En memoria es densa (`int32`, 16 / 64 MB) o se recalcula por trozo bajo demanda si el presupuesto de 8 km no da (D9).
-- **Suelo (TR-suelo-001) — [PREGUNTA]:** (a) **recomendada:** `mo_pct` y `ph` densos para la capa con suelo de la superficie (2 × `uint16` en la unidad que fije suelo con ADR-0004: 16 / 64 MB), y para cada estrato enterrado con suelo dentro de la pila dispersa; (b) solo por columna (media de F1 al leer): pierde el suelo enterrado al volver a excavarlo, contra la regla 6. Dueño del dato: `mundo/suelo`; la rejilla solo le da sitio.
+- **Suelo (TR-suelo-001) — decisión del usuario, 2026-12-01: (a).** (a) `mo_pct` y `ph` densos para la capa con suelo de la superficie (2 × `uint16` en la unidad que fije suelo con ADR-0004: 16 / 64 MB), y para cada estrato enterrado con suelo dentro de la pila dispersa; (b) solo por columna (media de F1 al leer): pierde el suelo enterrado al volver a excavarlo, contra la regla 6. Dueño del dato: `mundo/suelo`; la rejilla solo le da sitio.
 
 ### D4. Caras: canales y acequias
 - Cada celda tiene sus caras **este y sur**; las caras oeste y norte son las de sus vecinas (`agua-nucleo.md` §2). **Índice de cara:** `2 × i + d`, con `d` = 0 este y 1 sur. Orden canónico de `ChannelEdits`: por índice de cara.
@@ -147,7 +147,7 @@ Las decisiones con coste o con varias opciones razonables llevan `[PREGUNTA]` y 
 ### D6. Entidades sobre la rejilla
 - Muros, paredes de roca, escalones abiertos, acopios, edificios y obras hidráulicas son **entidades** (tablas de ADR-0006) con una **huella** de celdas o caras. La rejilla guarda, por trozo, la lista ordenada de entidades que lo tocan (índice derivable: no entra en el hash ni en el guardado; test «reconstruido = incremental»).
 - **Cota efectiva** = superficie + subida del obstáculo de la celda. Las subidas van en un diccionario disperso celda → subida (`int32`, unidad de D2), escrito solo por los manejadores de las entidades que suben cota (edificios, muros, pretiles). Es lo que la rejilla entrega al agua.
-- **Escalón vertical de tierra (TR-terra-008) — [PREGUNTA]:** (a) **recomendada:** entidad de **cara vertical** (borde, causa) sin cambiar la altura de las celdas; el agua lo ve como diferencia de cota entre vecinas, sin nada nuevo en el solver; (b) rampa de una celda: sin entidad, pero cambia la geometría que el jugador pidió y el volumen movido.
+- **Escalón vertical de tierra (TR-terra-008) — decisión del usuario, 2026-12-01: (a).** (a) entidad de **cara vertical** (borde, causa) sin cambiar la altura de las celdas; el agua lo ve como diferencia de cota entre vecinas, sin nada nuevo en el solver; (b) rampa de una celda: sin entidad, pero cambia la geometría que el jugador pidió y el volumen movido.
 
 ### D7. Edición atómica, versiones e invalidación
 - Solo cambian la rejilla los **comandos**, en la **fase 1**: los de la etapa `Terrain` (cota y columna: `editar_tramo`, `extraer_celda`…) antes que todos; después, en la etapa `General`, los que suben cota u ocupan (edificios, muros, acequias) a través de la interfaz estrecha de edición (D8).
@@ -182,12 +182,12 @@ Cuenta propia (**E**) con D2 (a) y D3 (a). Denso = un valor por celda; disperso 
 | **Total denso en la CPU** | | | 24 B | **~96 MB** | **~384 MB** |
 
 Más el agua en la GPU (~144 MB a 4 km, ~0,6 GB a 8 km; ADR-0001) y la lámina publicada en la CPU (16 / 64 MB).
-- **Presupuesto — [PREGUNTA]:** recomendada: rejilla en la CPU **≤ 128 MB a 4 km** y **≤ 512 MB a 8 km**; si 8 km no cabe en el equipo de referencia, la referencia de F3 pasa a calcularse por trozo bajo demanda (−64 MB). Una capa densa nueva exige actualizar esta tabla.
+- **Presupuesto — decisión del usuario, 2026-12-01:** rejilla en la CPU **≤ 128 MB a 4 km** y **≤ 512 MB a 8 km**; si 8 km no cabe en el equipo de referencia, la referencia de F3 pasa a calcularse por trozo bajo demanda (−64 MB). Una capa densa nueva exige actualizar esta tabla.
 
 ### D10. Guardado (contrato para ADR-0012)
 - **Lo que la rejilla exporta:** semilla y versión del generador (con los mods de datos que lo afectan), y el estado que no se puede regenerar.
-- **Forma — [PREGUNTA]:**
-  - (a) **Semilla + trozos editados** (recomendada): cada trozo lleva una marca «editado desde la generación»; se guardan completos (altura, base de la columna) solo esos trozos, más las capas dispersas enteras. Al cargar: se regenera el valle y se sobrescriben los trozos guardados. Una partida típica toca pocos trozos (SP-9 lo mide).
+- **Forma — decisión del usuario, 2026-12-01: (a) semilla + trozos editados; el respaldo con estado completo lo decide ADR-0012.**
+  - (a) **Semilla + trozos editados**: cada trozo lleva una marca «editado desde la generación»; se guardan completos (altura, base de la columna) solo esos trozos, más las capas dispersas enteras. Al cargar: se regenera el valle y se sobrescriben los trozos guardados. Una partida típica toca pocos trozos (SP-9 lo mide).
   - (b) Estado completo: 40 MB sin comprimir a 4 km (altura y base); no depende del generador, pero ocupa y tarda más.
   - (c) Semilla + registro de comandos: descartada; cargar exigiría repetir toda la partida.
   - Con (a), una versión distinta del generador hace inservible el guardado, y al cargar ya es tarde para remediarlo: ADR-0012 debe decidir si guarda también el estado completo (b) como respaldo (por ejemplo, solo al cambiar de versión del juego).
@@ -307,7 +307,7 @@ Están en cada decisión, con su recomendada.
 - Un tramo muy grande hace un `TerrainChangeSet` enorme y una fase 1 lenta → el tope de celdas por tramo es de terraformación (`tamano_tramo_m`); medir con 10 000 celdas (S-5 P3 midió ≤ 0,1 ms en el solver).
 - La pila dispersa crece sin límite en zonas de relleno repetido → fusionar estratos contiguos del mismo sustrato y suelo al apilar (misma tierra, mismo estado).
 - `bedElevation` en `float32` en el solver pierde precisión a cotas altas (~0,06 mm a 1000 m) → D2 propone pasar el entero al solver.
-- **Generación V14** pide `ancho_cauce_m` ≥ 2 celdas (4 m) y el valor por defecto es 3 m → con la celda de 2 m, V14 falla; el spike del método único vio que 1,5 celdas basta con lecho monótono. Propagación para la principal.
+- **Generación V14** pide `ancho_cauce_m` ≥ 2 celdas (4 m) y el valor por defecto es 3 m → con la celda de 2 m, V14 falla; el spike del método único vio que 1,5 celdas basta con lecho monótono. **Decisión del usuario, 2026-12-01:** cauce mínimo de V14 = 1,5 celdas (3 m) con lecho siempre descendente; lo propaga otra sesión a generación.
 
 ## Rendimiento
 - CPU: aplicar un tramo es lineal en sus celdas; publicar el conjunto de cambios, lineal en lo cambiado; ninguna operación recorre el mapa en un paso normal.
@@ -337,17 +337,18 @@ Sesión sin ventana; revisión propia (regla de ahorro), con estas lentes:
 - **Sincronía con las especificaciones:** `channelWidth`/`channelBed`, `ElevationEdits`/`ChannelEdits`, `A_celda`, `lado_celda`, `espesor_capa_m` coinciden con `agua-nucleo.md`, obras hidráulicas, minería y terraformación. Diferencias: `bedElevation` (`float32` en `agua-nucleo.md`, entero aquí) y V14 de generación (riesgos). No se compararon los nombres de suelo, zonas, cultivos y caminos más allá de sus filas TR.
 - Conviene pasarlo por `technical-director` y `godot-csharp-specialist` antes de aprobarlo, y `/architecture-review` en otra sesión.
 
-## Decisión del usuario: pendiente
-Todas las `[PREGUNTA]` de abajo; las marcadas «aplicada la recomendada» ya están escritas con esa opción.
+## Decisión del usuario
+El 2026-12-01 el usuario confirmó las nueve recomendadas (abajo). El documento sigue en `borrador` hasta que la principal lo apruebe.
 
 ## Preguntas abiertas
-1. **[PREGUNTA]** Unidad de la altura (D2): 0,1 mm (recomendada) o 1 mm.
-2. **[PREGUNTA]** Columna de estratos (D3): base densa más pila dispersa (recomendada), columna densa con N fijo o derivada de la semilla.
-3. **[PREGUNTA]** Suelo (D3, TR-suelo-001): superficie densa más estratos enterrados en la pila (recomendada) o solo por columna.
-4. **[PREGUNTA]** Escalón vertical (D6, TR-terra-008): entidad de cara vertical (recomendada) o rampa de una celda.
-5. **[PREGUNTA]** Presupuesto de memoria (D9): ≤ 128 MB a 4 km y ≤ 512 MB a 8 km (recomendada), con la referencia de F3 bajo demanda si 8 km no cabe.
-6. **[PREGUNTA]** Guardado (D10): semilla + trozos editados (recomendada; SP-9 lo confirma), estado completo, o ambos con respaldo (lo cierra ADR-0012).
-7. **[PREGUNTA: aplicada la recomendada]** Lado de la celda como constante técnica en el código, no en `data/` (D1).
-8. **[PREGUNTA: aplicada la recomendada]** Estado canónico de los canales por cara disperso en la CPU; el búfer de la GPU lo decide el solver (D4, TR-agua-015).
-9. **[PREGUNTA: aplicada la recomendada]** Bloqueo de columna de N1 derivado de las caras, sin capa propia (D4).
-10. Para la principal (no se decide aquí): propagar a `agua-nucleo.md` `bedElevation` entero (D2) y a generación V14 con celda de 2 m (riesgos).
+Ninguna de las nueve preguntas sigue abierta; quedan como registro.
+1. **Decidido (usuario, 2026-12-01)** Unidad de la altura (D2): `int32` en 0,1 mm.
+2. **Decidido (usuario, 2026-12-01)** Columna de estratos (D3): base densa (dos sustratos y techo del fondo) más pila dispersa.
+3. **Decidido (usuario, 2026-12-01)** Suelo (D3, TR-suelo-001): `mo_pct` y `ph` densos en la superficie, más estratos enterrados en la pila.
+4. **Decidido (usuario, 2026-12-01)** Escalón vertical (D6, TR-terra-008): entidad de cara vertical.
+5. **Decidido (usuario, 2026-12-01)** Presupuesto de memoria (D9): ≤ 128 MB a 4 km y ≤ 512 MB a 8 km, con la referencia de F3 bajo demanda si 8 km no cabe.
+6. **Decidido (usuario, 2026-12-01)** Guardado (D10): semilla + trozos editados; el respaldo con estado completo lo decide ADR-0012.
+7. **Decidido (usuario, 2026-12-01)** Lado de la celda como constante técnica en el código, no en `data/` (D1).
+8. **Decidido (usuario, 2026-12-01)** Canales por cara dispersos en la CPU; el búfer de la GPU lo decide el solver (D4, TR-agua-015).
+9. **Decidido (usuario, 2026-12-01)** Bloqueo de columna de N1 deducido de las caras, sin capa propia (D4).
+10. Para la principal (no se decide aquí): `bedElevation` entero en `agua-nucleo.md` (D2; aplicado en esta sesión, 2026-12-01) y V14 de generación con cauce mínimo de 1,5 celdas y lecho descendente (decidido por el usuario, lo propaga otra sesión).
