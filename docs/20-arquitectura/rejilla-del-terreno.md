@@ -18,6 +18,8 @@ relacionados:
 
 # Rejilla del terreno y generación
 
+> **Actualizado 2026-12-01:** las preguntas 1, 2, 3 y 5 se decidieron en ADR-0008 (borrador con decisiones del usuario confirmadas); donde este documento y el ADR difieran, manda el ADR.
+
 Requisitos: TR-mapa-001 a 011, TR-terra-002, 005, 006, 008 a 011, TR-min-006, TR-veg-002, TR-suelo-001, TR-zonas-001 y 004, TR-cult-001, TR-cam-009. Deciden ADR-0008 (rejilla, Opus) y ADR-0009 (generación, Opus, tras SP-1).
 
 ## Lo que ya está decidido
@@ -76,8 +78,8 @@ Al aplicar un tramo: trozos sucios de la vista, cota efectiva al agua (`Elevatio
 - Por encima de ~8 km, Godot con doble precisión (motor y ensamblados recompilados; documentación 4.7 verificada).
 
 ## Preguntas abiertas
-1. [PREGUNTA] Unidad de la altura (mm o 0,1 mm).
-2. [PREGUNTA] Suelo por columna o por estrato (TR-suelo-001).
-3. [PREGUNTA] Escalón vertical: entidad o rampa (TR-terra-008).
+1. Unidad de la altura: decidida en ADR-0008 D2 (`int32`, 0,1 mm; usuario, 2026-12-01).
+2. Suelo por columna o por estrato (TR-suelo-001): decidido en ADR-0008 D3 (superficie densa más estratos enterrados en la pila dispersa).
+3. Escalón vertical (TR-terra-008): decidido en ADR-0008 D6 (entidad de cara vertical).
 4. [PREGUNTA] Normalización Unicode estable entre plataformas para la semilla.
-5. [PREGUNTA] Presupuesto de memoria a 8 km.
+5. Presupuesto de memoria: decidido en ADR-0008 D9 (≤ 128 MB a 4 km, ≤ 512 MB a 8 km).
