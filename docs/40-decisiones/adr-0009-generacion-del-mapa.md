@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0009 — Generación determinista del mapa
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-01
 relacionados:
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -105,7 +105,7 @@ La proyección es exacta y local (no es una transformada de distancia global), a
 - **Eje del valle:** polilínea suave (curva C²), con tramos rectos y perpendiculares al borde en la entrada y la salida, y radio de curvatura mínimo `tec_radio_curva_min_m` ≥ semiancho del valle (1200 m en los spikes; se valida al arrancar contra los anchos de los datos). Es la **referencia de todas las bandas** (lecho seco, llanura, escarpes, terrazas, laderas) y de la altura de las terrazas. Así la discontinuidad de `t` (el eje medial interior de cada curva) cae fuera de las terrazas y no hay escalones.
 - **Cauce:** otra polilínea, una curva generada por seno (dirección θ(s) = ω · sen(2πs/M)) en el marco del eje del valle, con longitud de onda de `tec_cauce_lambda_min_m`–`max` (**40–80 m**) y ω de `tec_cauce_omega_min`–`max` (0,85–1,10 rad) tirados con H por onda; amplitud acotada para quedar dentro del lecho seco a `separacion_nodos_min_m` + `tec_cauce_margen_m` (2 m) o más de su borde; tramos rectos en los bordes del mapa y `tec_cauce_recto_apice_m` (200 m) alrededor del vértice de la curva del inicio, donde el cauce coincide con el eje del valle. Sinuosidad medida: 1,238 / 1,256 / 1,280 (mín., mediana, máx.), dentro de `sinuosidad_max` (1,5).
 - **Cota del cauce:** la del valle en su abscisa, `z_c = z_v(t_v)`.
-- **Curva del inicio:** es el vértice de una oscilación del eje del valle en su punto más cercano al centro del mapa. «En una curva» (CA-05e) significa radio ≤ `tec_radio_curva_inicio_max_m` en ese punto `[PREGUNTA: aplicada la recomendada — 3000 m, la definición de SP-1]`. La transición de la llanura hasta ancho 0 en la orilla exterior mide `tec_transicion_llanura_m` (900 m; con 300 m el escarpe superaba 20°).
+- **Curva del inicio:** es el vértice de una oscilación del eje del valle en su punto más cercano al centro del mapa. «En una curva» (CA-05e) significa radio ≤ `tec_radio_curva_inicio_max_m` en ese punto `[decisión del usuario, 2026-12-01 — 3000 m, la definición de SP-1]`. La transición de la llanura hasta ancho 0 en la orilla exterior mide `tec_transicion_llanura_m` (900 m; con 300 m el escarpe superaba 20°).
 - **Meandros abandonados y charca:** arcos con apertura `tec_meandro_apertura_grados` (200°) y `tec_charca_apertura_grados` (150°); la charca, a `tec_charca_distancia_vertice_m` (100 m) del vértice, con su centro a `tec_charca_centro_eje_m` (6 m) del eje. Cierran lo que la especificación dejaba al ADR.
 - **Consecuencia para la especificación:** «el cauce más cercano» de la regla 3 y de CA-05c pasa a ser «el eje del valle» (medido sobre el cauce, el borde del escarpe se desvía 156–392 mm). El lecho seco expone como eje el eje del valle; el cauce expone el suyo (regla 2).
 
@@ -134,23 +134,23 @@ La cota del valle baja desde la salida con una pendiente igual a `pendiente_cauc
 - La capa de entrada (`Game`; SimCli hace lo mismo) recorta los espacios del principio y del final y normaliza a **NFC**; `Simulation` recibe el texto ya normalizado y calcula la semilla de 64 bits con el hash estable sobre sus bytes UTF-8, sin tocarlo (ADR-0005).
 - El guardado lleva el **texto normalizado**, y la reproducibilidad entre equipos se define sobre ese texto, no sobre lo tecleado.
 - CA-15a (recorte y NFC) se prueba en la capa de entrada, con vectores de prueba de NFC; CA-15b, en `Simulation`.
-- Dónde vive la función de normalización para que la compartan `Game` y SimCli: `[PREGUNTA: aplicada la recomendada — en el ensamblado de presentación sin Godot (ADR-0011), referenciado por SimCli]`.
+- Dónde vive la función de normalización para que la compartan `Game` y SimCli: `[decisión del usuario, 2026-12-01 — en el ensamblado de presentación sin Godot (ADR-0011), referenciado por SimCli]`.
 
 ### D8. Regeneración, registro y versión
 - **Registro de correcciones:** tabla ordenada por índice de celda con (celda, delta de altura, tipo); la escribe el remate (drenaje, recorte, marcado de roca). 9 B por celda: ~9–11 MB a 4 km, 82–90 MB a 8 km. Es salida del generador y entra en el hash del valle.
 - **R1, al cargar:** se regenera el mapa entero desde la semilla (1,2–2,3 s a 4 km) y se sobrescriben los trozos editados (ADR-0008 D10).
 - **R2, trozo suelto:** un trozo se regenera con el esqueleto, sus fases locales y sus filas del registro, y da exactamente lo mismo que la generación completa. Es la vía de ADR-0008 D9 para la referencia de F3 por trozo si 8 km no cabe en memoria.
-- **Retención del registro en partida:** `[PREGUNTA: aplicada la recomendada — a 4 km no se retiene tras la entrega (la referencia de F3 es densa); se retiene solo donde ADR-0008 D9 pase a referencia por trozo, y siempre en tests y herramientas]`.
+- **Retención del registro en partida:** `[decisión del usuario, 2026-12-01 — a 4 km no se retiene tras la entrega (la referencia de F3 es densa); se retiene solo donde ADR-0008 D9 pase a referencia por trozo, y siempre en tests y herramientas]`.
 - **Versión del generador:** una constante entera que sube con cualquier cambio que altere la salida con los mismos datos (ADR-0008 D10). Un test de hashes dorados sobre semillas fijas detecta el cambio no declarado.
 - El generador reserva sitio a fases futuras (ruinas, yacimientos; regla 10): cada fase nueva usa propósitos nuevos y no cambia el resultado de las anteriores.
 
 ### D9. Tolerancias de rejilla y vecindad
-- **F1:** vecindad de 8 (2 m y 2√2 m) `[PREGUNTA: aplicada la recomendada — 8 vecinos, la medida en los spikes]`.
+- **F1:** vecindad de 8 (2 m y 2√2 m) `[decisión del usuario, 2026-12-01 — 8 vecinos, la medida en los spikes]`.
 - **T4 (CA-05d superficie y CA-09a):** «hay un vecino más bajo con F1 ≥ `pendiente_drenaje_min_grados`» se mide como: existe una celda a 3 celdas o menos (6 m) más baja, con caída ≥ distancia × tan(`pendiente_drenaje_min_grados`) × cos 22,5°. cos 22,5° es el peor desvío de dirección de una rejilla de 8 vecinos (constante geométrica, en el código con comentario).
 - **F-c (CA-05f):** el desnivel entre los dos extremos se compara con el perfil especificado evaluado en el centro de esas dos celdas, ± 1 unidad de altura (0,1 mm).
 - **C-c (CA-05c):** la altura del borde del escarpe se compara con el perfil evaluado en el centro de la celda, ± 1 unidad, sobre el eje del valle (D2).
 - No cambia ningún valor de diseño ni V20: cambia dónde y cómo se mide en la rejilla. Las comparaciones se hacen sin raíces ni trascendentes (cuadrados de enteros y constantes precalculadas).
-- Las demás «tolerancias de la rejilla del ADR» de pruebas.md (CA-05e, CA-07d, regla 2): media diagonal de celda (√2 m) en posiciones y una celda en anchos `[PREGUNTA: aplicada la recomendada — no medidas aparte en los spikes; se confirman al escribir sus tests]`.
+- Las demás «tolerancias de la rejilla del ADR» de pruebas.md (CA-05e, CA-07d, regla 2): media diagonal de celda (√2 m) en posiciones y una celda en anchos `[decisión del usuario, 2026-12-01 — no medidas aparte en los spikes; se confirman al escribir sus tests]`.
 
 ### D10. Vegetación inicial
 - **Nopalera N5:** celdas candidatas = viables para el nopal, dentro de `nopalera_radio_m` del punto de inicio y **fuera del rellano y de su franja de fundido** (distancia > `radio_inicio_llano_m` + `ancho_fundido_remate_m`), ordenadas por distancia al punto de inicio (distancia al cuadrado, en enteros) y luego por fila y columna. Se coloca una candidata si respeta `distancia_min_m` de la especie y no hace que ningún disco de 1 ha supere `densidad_nopalera_max_por_ha` (60). Medido: 974 colocados en 100 de 100 semillas, 0 % en el rellano, distancia mediana 155 m, radio del 90 % 209 m. Cumple V23 y V24.
@@ -165,7 +165,7 @@ La cota del valle baja desde la salida con una pendiente igual a `pendiente_cauc
 ### D12. Segundo plano, progreso y cancelación
 - El generador es una llamada síncrona y sin estado compartido. Quien lo aloja (el flujo de partida nueva en `Game`, o SimCli en línea) lo ejecuta en una tarea de fondo y recibe el resultado inmutable.
 - **Progreso:** fase actual y fracción de la fase, con pesos fijos por fase; no influye en el resultado.
-- **Cancelación:** se comprueba al acabar cada trozo y cada 65 536 celdas del drenaje (71–76 ms de hueco máximo a 4 km, 246–260 ms a 8 km). Al cancelar no queda estado parcial. Criterio: `[PREGUNTA: aplicada la recomendada — hueco ≤ 500 ms]`.
+- **Cancelación:** se comprueba al acabar cada trozo y cada 65 536 celdas del drenaje (71–76 ms de hueco máximo a 4 km, 246–260 ms a 8 km). Al cancelar no queda estado parcial. Criterio: `[decisión del usuario, 2026-12-01 — hueco ≤ 500 ms]`.
 
 ### D13. Presupuesto de 60 s y asentamiento
 | Fase (CA-24) | Presupuesto a 4 km | Dato |
@@ -174,14 +174,14 @@ La cota del valle baja desde la salida con una pendiente igual a `pendiente_cauc
 | Construcción de la vista | ≤ 5 s | 0,003 s de CPU medidos; Terrain3D 1,0–1,5 s **estimado** |
 | Asentamiento del agua | el resto (≥ 50 s) | No explícito 0,03 s medido; G ~1,4 s por día **estimado** (~40 días) |
 
-- El reparto es `[PREGUNTA: aplicada la recomendada — 5 + 5 + 50 s]`. El número de días de G va en datos (ADR-0001 D12) y **se fija midiendo con ventana**; si no caben, solo el no explícito.
+- El reparto es `[decisión del usuario, 2026-12-01 — 5 + 5 + 50 s]`. El número de días de G va en datos (ADR-0001 D12) y **se fija midiendo con ventana**; si no caben, solo el no explícito.
 - El asentamiento es de hidrología: este ADR entrega lo que necesita (polilínea del cauce con su cota, sección, mapa estático). El coeficiente de Manning del no explícito (0,035 en el spike) es un dato de hidrología.
-- Equipo de referencia: `[PREGUNTA: aplicada la recomendada — el portátil de ADR-0001 (i7-13700HX), con la medida repetida a 8 hilos como sustituto de gama media]`.
+- Equipo de referencia: `[decisión del usuario, 2026-12-01 — el portátil de ADR-0001 (i7-13700HX), con la medida repetida a 8 hilos como sustituto de gama media]`.
 - 8 km: sin requisito. Dato: 4,9–5,4 s de CPU, pico de 1,25–1,37 GB.
 
 ### D14. Parámetros
 - Los parámetros de diseño siguen en `data/mundo/` con los nombres de la especificación.
-- Los **parámetros técnicos de forma** de este ADR (`tec_*`: D2, D4) cambian el valle, así que van también en datos, en un bloque aparte del archivo de generación, con esquema y validación `[PREGUNTA: aplicada la recomendada — en datos, no en el código; cambiarlos sube la versión del generador]`.
+- Los **parámetros técnicos de forma** de este ADR (`tec_*`: D2, D4) cambian el valle, así que van también en datos, en un bloque aparte del archivo de generación, con esquema y validación `[decisión del usuario, 2026-12-01 — en datos, no en el código; cambiarlos sube la versión del generador]`.
 - Constantes en el código, con comentario: cos 22,5° y la ventana de 3 celdas de T4 (geometría de la medida), el intervalo de cancelación.
 - Validaciones nuevas al arrancar (se proponen para F4): `tec_radio_curva_min_m` ≥ semiancho del valle; amplitud del cauce > 0 con el margen dentro del lecho seco; `tec_rampa_mascara_m` ≤ `ancho_fundido_remate_m`; la nopalera cabe fuera del rellano y su fundido con el tope de densidad.
 
@@ -323,7 +323,7 @@ No hay código previo en `src/`. Los prototipos `prototypes/spike-generacion/` y
 4. **Trozo suelto:** todos los trozos de una semilla, regenerados con R2, iguales a la generación completa.
 5. **Tiempo (CA-24), con ventana (SP-8 o al implementar):** mediana de 5 en el equipo de referencia ≤ 60 s en total, con las fases de D13; se miden los días de G y la importación en Terrain3D, y con eso se fija el número de días en datos.
 6. **Captura con revisión del usuario:** río b-corto, terrazas, mesetas rellenas, fundido (CA-26), nopalera.
-7. **Memoria:** pico ≤ 512 MB a 4 km al generar `[PREGUNTA: aplicada la recomendada — 512 MB]`.
+7. **Memoria:** pico ≤ 512 MB a 4 km al generar `[decisión del usuario, 2026-12-01 — 512 MB]`.
 8. **Cancelación:** hueco máximo ≤ 500 ms; sin estado parcial.
 9. **Trascendentes:** un test de arquitectura sin llamadas a `System.Math` trascendentes en el generador.
 10. **Sinuosidad:** mediana ≥ 1,2 y máximo ≤ `sinuosidad_max`; F2 en cada paso del cauce.
@@ -356,7 +356,7 @@ Sin agentes (sesión sin subagentes por regla de ahorro); las dos revisiones de 
 - **Sincronía con las especificaciones:** término nuevo «eje del valle» y parámetros `tec_*`, que la especificación no tiene (propagación). Los demás nombres son los de la especificación.
 
 ## Decisión del usuario
-Decidido el 2026-12-01, tras SP-1 y SP-1b:
+Decidido el 2026-12-01, tras SP-1 y SP-1b (el usuario confirmó también los diez detalles con la recomendada; aprobado el 2026-12-01; quedan abiertas, sin bloquear, las marcadas [PREGUNTA]: días de G y Terrain3D medidos con ventana, y el caudal de primavera para hidrología):
 1. Técnica A, en C# puro, determinista con cualquier orden y número de hilos; regeneración de un trozo suelto con el registro de correcciones (D1, D6, D8).
 2. Río (b): eje del valle suave como referencia de las terrazas, separado del cauce, con meandros dentro del lecho seco; b-corto, ondas de 40–80 m, sinuosidad ≈ 1,26. Cambia la regla 3 (D2).
 3. Tolerancias de rejilla T4 + F-c + C-c (D9).
@@ -370,15 +370,15 @@ Aprobación del ADR: pendiente (`/architecture-decision aprobar ADR-0009`).
 
 ## Preguntas abiertas
 Todas llevan la recomendada aplicada; ninguna cambia la técnica.
-- [PREGUNTA: aplicada la recomendada — «en una curva» = radio ≤ 3000 m en el vértice del eje (D2)]
-- [PREGUNTA: aplicada la recomendada — la función de recorte y NFC vive en el ensamblado de presentación sin Godot y la usa también SimCli (D7)]
-- [PREGUNTA: aplicada la recomendada — el registro de correcciones no se retiene en partida a 4 km (D8)]
-- [PREGUNTA: aplicada la recomendada — F1 con 8 vecinos (D9)]
-- [PREGUNTA: aplicada la recomendada — demás tolerancias de rejilla: media diagonal en posiciones y una celda en anchos, a confirmar con sus tests (D9)]
-- [PREGUNTA: aplicada la recomendada — cancelación con hueco ≤ 500 ms (D12)]
-- [PREGUNTA: aplicada la recomendada — reparto de los 60 s: 5 s generación, 5 s vista, 50 s asentamiento (D13)]
-- [PREGUNTA: aplicada la recomendada — equipo de referencia: el portátil de ADR-0001, con 8 hilos como sustituto de gama media (D13)]
-- [PREGUNTA: aplicada la recomendada — parámetros técnicos `tec_*` en datos, no en el código (D14)]
-- [PREGUNTA: aplicada la recomendada — pico de memoria al generar ≤ 512 MB a 4 km (criterio 7)]
+- [decisión del usuario, 2026-12-01 — «en una curva» = radio ≤ 3000 m en el vértice del eje (D2)]
+- [decisión del usuario, 2026-12-01 — la función de recorte y NFC vive en el ensamblado de presentación sin Godot y la usa también SimCli (D7)]
+- [decisión del usuario, 2026-12-01 — el registro de correcciones no se retiene en partida a 4 km (D8)]
+- [decisión del usuario, 2026-12-01 — F1 con 8 vecinos (D9)]
+- [decisión del usuario, 2026-12-01 — demás tolerancias de rejilla: media diagonal en posiciones y una celda en anchos, a confirmar con sus tests (D9)]
+- [decisión del usuario, 2026-12-01 — cancelación con hueco ≤ 500 ms (D12)]
+- [decisión del usuario, 2026-12-01 — reparto de los 60 s: 5 s generación, 5 s vista, 50 s asentamiento (D13)]
+- [decisión del usuario, 2026-12-01 — equipo de referencia: el portátil de ADR-0001, con 8 hilos como sustituto de gama media (D13)]
+- [decisión del usuario, 2026-12-01 — parámetros técnicos `tec_*` en datos, no en el código (D14)]
+- [decisión del usuario, 2026-12-01 — pico de memoria al generar ≤ 512 MB a 4 km (criterio 7)]
 - [PREGUNTA] Días de G del asentamiento y coste de importar en Terrain3D: sin medir; se fijan con ventana (SP-8 o al implementar).
 - [PREGUNTA] Para hidrología: caudal de primavera, k, sección del cauce y coeficiente de Manning (hallazgo 7), recalculado con la pendiente de D3.
