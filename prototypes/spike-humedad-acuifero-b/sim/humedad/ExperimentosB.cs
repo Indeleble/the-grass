@@ -125,7 +125,7 @@ public static class ExperimentosB
                 log.Line($"{sem} dias={kv.Key.dias} exp_int_n={kv.Key.n} N={(int)Math.Ceiling(kv.Key.n * 91.3125 / kv.Key.dias - 1e-12)} worst_err={Registro.F(kv.Value.err, "0.0000")} {(kv.Value.err <= Experimentos.Tol ? "OK" : "FAIL")} at {kv.Value.donde}");
             Ca10c(log, diasList, nList, d4);
         }
-        Fuente(log, diasList);
+        Fuente(log, diasList, a.Int("n-fuente", 4));
     }
 
     private static void Ca10c(Registro log, int[] diasList, int[] nList, bool d4)
@@ -152,7 +152,7 @@ public static class ExperimentosB
     }
 
     /// <summary>I1: what a permanent source cedes per season (lateral + infiltration), with sp7 and d4 semantics.</summary>
-    private static void Fuente(Registro log, int[] diasList)
+    private static void Fuente(Registro log, int[] diasList, int nFuente)
     {
         log.Line("## I1: permanent source (infiltrates and percolates): mm ceded per season = lam0 - lam_end - E_libre; criterion d4: max/min - 1 <= 0.02");
         for (int est = 0; est < 4; est += 1)
@@ -163,9 +163,9 @@ public static class ExperimentosB
                     foreach (int dias in diasList)
                     {
                         double r = Experimentos.Convergida(M => TemporadaRef(CasoFuente(s), est, dias, M, true, d4), out _)[^1] / Sustratos.Mm;
-                        double v = TemporadaInt(CasoFuente(s), est, dias, 4, true, d4)[^1] / Sustratos.Mm;
+                        double v = TemporadaInt(CasoFuente(s), est, dias, nFuente, true, d4)[^1] / Sustratos.Mm;
                         refs.Add(r); ints.Add(v);
-                        vals.Add($"{dias}d ref={Registro.F(r, "0.0")} int_n4={Registro.F(v, "0.0")}");
+                        vals.Add($"{dias}d ref={Registro.F(r, "0.0")} int_n{nFuente}={Registro.F(v, "0.0")}");
                     }
                     double spreadR = refs.Max() / refs.Min() - 1, spreadI = ints.Max() / ints.Min() - 1;
                     log.Line($"I1 {(d4 ? "d4 " : "sp7")} {Experimentos.Estacion[est]} {Sustratos.Nombre[s]}: {string.Join(" | ", vals)} spread_ref={Registro.F(spreadR, "0.0000")} spread_int={Registro.F(spreadI, "0.0000")} {(Math.Max(spreadR, spreadI) <= Experimentos.Tol ? "OK" : "FAIL")}");
