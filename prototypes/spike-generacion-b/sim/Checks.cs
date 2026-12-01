@@ -138,12 +138,11 @@ public static class Checks
         double kap = ax.CurvatureAt(ic); double radius = kap == 0 ? double.PositiveInfinity : 1 / Math.Abs(kap);
         bool onCurve = radius <= p.tec_radio_curva_def_m && Math.Sign(kap) == -ax.OuterSign;
         int startSide = Math.Sign(w.SDm[w.StartCell]);
-        double lechoEdge = 0; bool llanuraBetween = false; double escW = 0; bool inEsc = false, passedLecho = false;
+        double lechoEdge = 0; bool llanuraBetween = false; double escW = 0; bool inEsc = false;
         foreach (var (s, f, lv, k) in walkStart)
         {
             if (f == (byte)F.Charca || f == (byte)F.Conexion || f == (byte)F.Meandro || f == (byte)F.Rambla) continue;
             if (f == (byte)F.Cauce || f == (byte)F.Lecho) { lechoEdge = s; continue; }
-            passedLecho = true;
             if (f == (byte)F.Llanura) llanuraBetween = true;
             if (f == (byte)F.Escarpe && lv == 1) { escW += 1; inEsc = true; } else if (inEsc) break;
         }

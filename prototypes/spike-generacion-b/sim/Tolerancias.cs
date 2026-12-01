@@ -1,7 +1,8 @@
 // SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-1b ¿qué tolerancias de rejilla de 2 m hacen compatibles CA-05c, CA-05d, CA-05f y CA-09a? / Fecha: 2026-12-01
 // Grid tolerances measured on the same terrain (criteria, not generators). Slopes compared with precomputed tangents (ADR-0004).
 //   Drain neighbour (CA-05d, CA-09a): T0 literal 8-neighbours; T1 any cell within 3 cells; T2 angular tolerance of the
-//   8-neighbourhood (tan 0.3° × cos 22.5°); T3 Horn 3×3 gradient ≥ 0.99 × tan 0.3° plus a strictly lower 8-neighbour (D8 outlet).
+//   8-neighbourhood (tan 0.3° × cos 22.5°); T3 Horn 3×3 gradient ≥ 0.99 × tan 0.3° plus a strictly lower 8-neighbour (D8 outlet);
+//   T4 window of k = 3 cells with the angular tolerance of T2 (finer directions, longer baseline).
 //   Net drop (CA-05f): F-e literal ε; F-g grid tolerance √2·cell·tan; F-c compared with the profile at the two cell centres.
 //   Scarp-top height (CA-05c): C-e literal ε; C-g ε + √2·cell·tan; C-c profile at the cell centre; (b) also C-ch: on the channel.
 namespace Gen;
@@ -24,7 +25,7 @@ public static class Tolerancias
         double D(int di, int dj) => Math.Sqrt(di * di + dj * dj) * cell * U;
 
         // drain-neighbour variants for one cell
-        (bool t0, bool t1, bool t2v, bool t3v) Drain(int k)
+        (bool t0, bool t1, bool t2v, bool t3v, bool t4v) Drain(int k)
         {
             int ci = k % W, cj = k / W, hk = w.H[k]; bool b0 = false, b2 = false, lower = false;
             for (int d = 0; d < 8; d++)
@@ -33,12 +34,13 @@ public static class Tolerancias
                 int n = j * W + i; double dist = D(DI8[d], DJ8[d]); int dh = hk - w.H[n];
                 if (dh >= dist * t03) b0 = true; if (dh >= dist * t03 * cos225) b2 = true; if (dh > 0) lower = true;
             }
-            bool b1 = b0;
-            for (int dj = -3; dj <= 3 && !b1; dj++) for (int di = -3; di <= 3 && !b1; di++)
+            bool b1 = b0, b4 = b2;
+            for (int dj = -3; dj <= 3 && !(b1 && b4); dj++) for (int di = -3; di <= 3 && !(b1 && b4); di++)
                 {
                     if (di == 0 && dj == 0 || di * di + dj * dj > 9) continue;
                     int i = ci + di, j = cj + dj; if ((uint)i >= (uint)W || (uint)j >= (uint)W) continue;
-                    if (hk - w.H[j * W + i] >= D(di, dj) * t03) b1 = true;
+                    int drop = hk - w.H[j * W + i]; double dd = D(di, dj);
+                    if (drop >= dd * t03) b1 = true; if (drop >= dd * t03 * cos225) b4 = true;
                 }
             bool b3 = false;
             if (lower && ci > 0 && cj > 0 && ci < W - 1 && cj < W - 1)
@@ -48,11 +50,11 @@ public static class Tolerancias
                 double gy = ((H(-1, 1) + 2.0 * H(0, 1) + H(1, 1)) - (H(-1, -1) + 2.0 * H(0, -1) + H(1, -1))) / (8 * cell * U);
                 double thr = 0.99 * t03; b3 = gx * gx + gy * gy >= thr * thr;
             }
-            return (b0, b1, b2, b3);
+            return (b0, b1, b2, b3, b4);
         }
 
         // ---- CA-05d (all parts) with T0..T3 ----
-        int surf = 0, steep = 0, escNoMin = 0, escOverMax = 0; var nd = new int[4];
+        int surf = 0, steep = 0, escNoMin = 0, escOverMax = 0; var nd = new int[5];
         for (int k = 0; k < w.N; k++)
         {
             byte f = w.Form[k]; if ((f != (byte)F.Terraza && f != (byte)F.Escarpe) || Corr(k)) continue;
@@ -66,7 +68,7 @@ public static class Tolerancias
                     int n = j * W + i; if (w.Form[n] == (byte)F.Terraza && w.Level[n] == lv && !Corr(n) && Math.Abs(w.H[n] - hk) > D(DI8[d], DJ8[d]) * t2) st = true;
                 }
                 if (st) steep++;
-                var (a0, a1, a2, a3) = Drain(k); if (!a0) nd[0]++; if (!a1) nd[1]++; if (!a2) nd[2]++; if (!a3) nd[3]++;
+                var (a0, a1, a2, a3, a4) = Drain(k); if (!a0) nd[0]++; if (!a1) nd[1]++; if (!a2) nd[2]++; if (!a3) nd[3]++; if (!a4) nd[4]++;
                 if (!a2 && Dbg2.Count < 12) { var pr = Checks.ProjCell(w, k); var bb = w.BandsAt(pr.T, pr.S >= 0 ? 1 : -1); int best = int.MinValue; for (int d = 0; d < 8; d++) { int i = ci + DI8[d], j = cj + DJ8[d]; if ((uint)i < (uint)W && (uint)j < (uint)W) best = Math.Max(best, hk - w.H[j * W + i]); } Dbg2.Add($"({ci},{cj}) lv={lv} s={F2(Math.Abs(pr.S))} t={F2(pr.T)} stop={F2(bb.STop[lv - 1])} sin={F2(bb.SInner[lv - 1])} best_drop_u={best} flags={w.Flags[k]}"); }
             }
             else
@@ -83,11 +85,11 @@ public static class Tolerancias
             }
         }
         bool rest05d = steep == 0 && escNoMin == 0 && escOverMax == 0;
-        var ok05d = new bool[4];
-        for (int v = 0; v < 4; v++) { ok05d[v] = rest05d && nd[v] == 0; r.Add($"TOL-05d-T{v}", ok05d[v], $"surface={surf} no_drain={nd[v]} ({F2(100.0 * nd[v] / Math.Max(1, surf))}%) rest_ok={rest05d}" + (v == 2 && Environment.GetEnvironmentVariable("SP1B_DBG") == "1" ? " " + string.Join(" ; ", Dbg2) : "")); r.Metrics[$"tol05d_T{v}_pct"] = 100.0 * nd[v] / Math.Max(1, surf); }
+        var ok05d = new bool[5];
+        for (int v = 0; v < 5; v++) { ok05d[v] = rest05d && nd[v] == 0; r.Add($"TOL-05d-T{v}", ok05d[v], $"surface={surf} no_drain={nd[v]} ({F2(100.0 * nd[v] / Math.Max(1, surf))}%) rest_ok={rest05d}" + (v == 2 && Environment.GetEnvironmentVariable("SP1B_DBG") == "1" ? " " + string.Join(" ; ", Dbg2) : "")); r.Metrics[$"tol05d_T{v}_pct"] = 100.0 * nd[v] / Math.Max(1, surf); }
 
         // ---- CA-09a with T0..T3 ----
-        bool relSlope = true; var rnd = new int[4]; int rel = 0;
+        bool relSlope = true; var rnd = new int[5]; int rel = 0;
         for (int k = 0; k < w.N; k++)
         {
             if ((w.Flags[k] & (byte)Fl.Rellano) == 0) continue; rel++;
@@ -96,7 +98,7 @@ public static class Tolerancias
                 int i = k % W + DI8[d], j = k / W + DJ8[d]; if ((uint)i >= (uint)W || (uint)j >= (uint)W) continue;
                 int n = j * W + i; if ((w.Flags[n] & (byte)Fl.Rellano) != 0 && Math.Abs(w.H[n] - w.H[k]) > D(DI8[d], DJ8[d]) * t3) relSlope = false;
             }
-            var (a0, a1, a2, a3) = Drain(k); if (!a0) rnd[0]++; if (!a1) rnd[1]++; if (!a2) rnd[2]++; if (!a3) rnd[3]++;
+            var (a0, a1, a2, a3, a4) = Drain(k); if (!a0) rnd[0]++; if (!a1) rnd[1]++; if (!a2) rnd[2]++; if (!a3) rnd[3]++; if (!a4) rnd[4]++;
         }
         double rr = (p.radio_inicio_llano_m + p.ancho_fundido_remate_m) / cell; int notT1 = 0; int si = w.StartCell % W, sj = w.StartCell / W;
         for (int j = sj - (int)rr - 1; j <= sj + (int)rr + 1; j++) for (int i = si - (int)rr - 1; i <= si + (int)rr + 1; i++)
@@ -104,8 +106,8 @@ public static class Tolerancias
                 if ((i - si) * (i - si) + (j - sj) * (j - sj) > rr * rr || (uint)i >= (uint)W || (uint)j >= (uint)W) continue;
                 int k = j * W + i; if (!(w.Form[k] == (byte)F.Terraza && w.Level[k] == 1)) notT1++;
             }
-        var ok09 = new bool[4];
-        for (int v = 0; v < 4; v++) { ok09[v] = relSlope && notT1 == 0 && rnd[v] == 0; r.Add($"TOL-09a-T{v}", ok09[v], $"cells={rel} no_drain={rnd[v]} slope_ok={relSlope} not_t1={notT1}"); }
+        var ok09 = new bool[5];
+        for (int v = 0; v < 5; v++) { ok09[v] = relSlope && notT1 == 0 && rnd[v] == 0; r.Add($"TOL-09a-T{v}", ok09[v], $"cells={rel} no_drain={rnd[v]} slope_ok={relSlope} not_t1={notT1}"); }
 
         // ---- CA-05f: F-e, F-g, F-c ----
         double expect = p.ancho_terraza_m * t03, gridTol = 1.4142135623730951 * cell * t03, drainEff = t03 * p.tec_factor_caida_terraza;
@@ -172,5 +174,7 @@ public static class Tolerancias
         Combo("T2-Fc-Cc", 2, okFc, okCc);
         Combo("T3-Fg-Cg", 3, okFg, okCg);
         Combo("T3-Fc-Cc", 3, okFc, okCc);
+        Combo("T4-Fg-Cg", 4, okFg, okCg);
+        Combo("T4-Fc-Cc", 4, okFc, okCc);
     }
 }
