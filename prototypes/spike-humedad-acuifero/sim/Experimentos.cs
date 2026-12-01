@@ -66,7 +66,7 @@ public static class Experimentos
         for (int i = 0; i < 8; i++) c.Lam[i] += (int)Math.Round(mm * Sustratos.Mm);
     }
 
-    private static double[] TemporadaRef(Celdas ci, int est, int dias, int M, bool tira)
+    private static double[] TemporadaRef(Celdas ci, int est, int dias, int M, bool tira, bool exp = false)
     {
         var c = new RefCeldas(ci);
         var (kn, kd) = K(dias);
@@ -77,7 +77,7 @@ public static class Experimentos
         for (int d = 0; d < dias; d++)
         {
             if (!tira) for (int j = 0; j < ns; j++) if (d == j * dias / ns) for (int i = 0; i < 8; i++) c.Lam[i] += Math.Round(Sustratos.Lluvia[est] / ns * Sustratos.Mm);
-            Referencia.Dia(c, g, k, M, tira ? 0 : 8);
+            Referencia.Dia(c, g, k, M, tira ? 0 : 8, exp);
         }
         return Resumen(c.N, i => c.AccE[i], i => c.AccT[i], i => c.AccP[i], i => c.AccLib[i], tira ? lam0 - c.Lam[0] - c.AccLib[0] : 0);
     }
@@ -129,9 +129,13 @@ public static class Experimentos
                 {
                     Func<Celdas> mk = tira ? () => CasoTira(s) : () => CasosCubo(est, false);
                     var refv = Convergida(M => TemporadaRef(mk(), est, dias, M, tira), out int mRef);
-                    foreach (int n in nList)
+                    foreach (int nn in nList.Concat(new[] { -1, -2, -4 }))
                     {
-                        var v = TemporadaInt(mk(), est, dias, n, tira);
+                        // n < 0: exponential bucket in double with |n| substeps per natural day (lateral explicit)
+                        int n = nn;
+                        double[] v;
+                        if (nn < 0) { int N = (int)Math.Ceiling(-nn * (91.3125 / dias) - 1e-12); v = TemporadaRef(mk(), est, dias, N, tira, true); }
+                        else v = TemporadaInt(mk(), est, dias, n, tira);
                         for (int i = 0; i < v.Length; i++)
                         {
                             if (tira && i != v.Length - 1) continue;
@@ -147,7 +151,7 @@ public static class Experimentos
             }
         log.Line("## worst error per (dias, n)");
         foreach (var kv in peor.OrderBy(k => k.Key.n).ThenBy(k => k.Key.dias))
-            log.Line($"dias={kv.Key.dias} n={kv.Key.n} N={(kv.Key.n == 0 ? 1 : (int)Math.Ceiling(kv.Key.n * 91.3125 / kv.Key.dias - 1e-12))} worst_err={Registro.F(kv.Value.err, "0.0000")} {(kv.Value.err <= Tol ? "OK" : "FAIL")} at {kv.Value.donde}");
+            log.Line($"dias={kv.Key.dias} {(kv.Key.n < 0 ? "exp_n=" + (-kv.Key.n) : "n=" + kv.Key.n)} N={(kv.Key.n == 0 ? 1 : (int)Math.Ceiling(Math.Abs(kv.Key.n) * 91.3125 / kv.Key.dias - 1e-12))} worst_err={Registro.F(kv.Value.err, "0.0000")} {(kv.Value.err <= Tol ? "OK" : "FAIL")} at {kv.Value.donde}");
 
         Acuifero(log);
         Ca10c(log, diasList, nList);

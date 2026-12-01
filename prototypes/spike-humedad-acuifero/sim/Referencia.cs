@@ -26,7 +26,7 @@ public sealed class RefCeldas
 
 public static class Referencia
 {
-    public static void Dia(RefCeldas c, Globales g, double k, int substeps, int quitarHasta)
+    public static void Dia(RefCeldas c, Globales g, double k, int substeps, int quitarHasta, bool exponencial = false)
     {
         double dt = k / substeps;
         double et0 = g.Et0, so = g.SombraQ / 65536.0, ftr = g.FtrQ / 65536.0, mej = g.MejoraQ / 65536.0;
@@ -43,6 +43,7 @@ public static class Referencia
                     lam -= inf; w += inf; c.AccI[i] += inf;
                     if (i < quitarHasta) lam = 0;
                 }
+                if (exponencial) { Exponencial(c, i, w, lam, et0, so, ftr, dt); continue; }
                 double cob = lam > 0 ? 0 : c.Cob[i];
                 double hq = w / wmax, e = 0;
                 if (lam > 0) { double lib = Math.Min(lam, et0 * (1 - so * c.CobOr[i]) * dt); lam -= lib; c.AccLib[i] += lib; }
@@ -67,6 +68,29 @@ public static class Referencia
                     else { c.Ws[i] = c.W1[i] + net; c.Lam[i] = 0; }
                 }
         }
+    }
+
+    // Candidate method: per substep, the bucket (E, T, P) as a linear ODE with coefficients frozen at the substep start,
+    // solved exactly: dW/dt = -lambda W + mu. Fluxes are the integrals of their rates; clipped so W stays >= Wc under P.
+    private static void Exponencial(RefCeldas c, int i, double w, double lam, double et0, double so, double ftr, double dt)
+    {
+        double wmax = c.Wmax[i], wc = c.Wc[i];
+        double cob = lam > 0 ? 0 : c.Cob[i];
+        if (lam > 0) { double lib = Math.Min(lam, et0 * (1 - so * c.CobOr[i]) * dt); lam -= lib; c.AccLib[i] += lib; }
+        double alfa = lam > 0 ? 0 : et0 * (1 - so * cob) / wmax;
+        double g0 = et0 * so * cob / wmax;
+        double gamma = 0, tau = 0;
+        if (c.Tpl[i] <= ftr * g0 * w) tau = c.Tpl[i]; else gamma = ftr * g0;
+        double beta = w > wc ? c.Kperc[i] / (wmax - wc) : 0;
+        double lambda = alfa + gamma + beta, mu = beta * wc - tau;
+        double integ;
+        if (lambda * dt < 1e-12) integ = w * dt + mu * dt * dt / 2;
+        else { double winf = mu / lambda; integ = winf * dt + (w - winf) * (1 - Math.Exp(-lambda * dt)) / lambda; }
+        integ = Math.Max(0, integ);
+        double e = alfa * integ, t = gamma * integ + tau * dt, p = beta * (integ - wc * dt);
+        e = Math.Min(e, w); t = Math.Min(t, w - e); p = Math.Max(0, Math.Min(p, w - e - t - wc));
+        c.W1[i] = w - e - t - p; c.L1[i] = lam;
+        c.AccE[i] += e; c.AccT[i] += t; c.AccP[i] += p;
     }
 
     private static double Hs(RefCeldas c, int i) => c.L1[i] > 0 ? 1.0 : c.W1[i] / c.Wmax[i];

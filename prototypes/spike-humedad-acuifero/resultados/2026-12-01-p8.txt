@@ -1,5 +1,5 @@
 # p8 p8 --out ../resultados/2026-12-01-p8.txt
-# 2026-12-01 10:48 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# 2026-12-01 10:49 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
 # M1: |total - ref| / max(|ref|, 5 mm) per season; criterion <= 0.02. n = substeps per natural day (N = ceil(n*k) per game day); n=0: 1 step per game day
 FAIL dias=10 n=0 primavera grava_cob0_E ref=86.837 got=103.878 err=0.1962
 FAIL dias=10 n=0 primavera grava_cob0_P ref=14.095 got=0.000 err=1.0000
@@ -37,14 +37,18 @@ FAIL dias=10 n=4 primavera grava_cob0_P ref=14.095 got=14.583 err=0.0346
 FAIL dias=10 n=4 primavera grava_cob1_P ref=14.477 got=14.917 err=0.0304
 FAIL dias=10 n=4 primavera arena_cob0_P ref=19.477 got=19.933 err=0.0234
 FAIL dias=10 n=4 primavera arena_cob1_P ref=19.972 got=20.405 err=0.0217
+FAIL dias=10 n=-1 primavera grava_cob1_P ref=14.477 got=14.078 err=0.0276
 # ref primavera dias=10 cubos converged at M=1024 substeps/game day
 FAIL dias=10 n=0 primavera lateral_grava ref=453.282 got=97.675 err=0.7845
 FAIL dias=10 n=1 primavera lateral_grava ref=453.282 got=463.925 err=0.0235
 FAIL dias=10 n=2 primavera lateral_grava ref=453.282 got=464.150 err=0.0240
+FAIL dias=10 n=-1 primavera lateral_grava ref=453.282 got=465.145 err=0.0262
+FAIL dias=10 n=-2 primavera lateral_grava ref=453.282 got=463.156 err=0.0218
 # ref primavera dias=10 tira_grava converged at M=8192 substeps/game day
 FAIL dias=10 n=0 primavera lateral_arena ref=455.595 got=131.250 err=0.7119
 FAIL dias=10 n=1 primavera lateral_arena ref=455.595 got=467.725 err=0.0266
 FAIL dias=10 n=2 primavera lateral_arena ref=455.595 got=467.800 err=0.0268
+FAIL dias=10 n=-1 primavera lateral_arena ref=455.595 got=466.990 err=0.0250
 # ref primavera dias=10 tira_arena converged at M=4096 substeps/game day
 FAIL dias=10 n=0 primavera lateral_limo ref=477.633 got=302.025 err=0.3677
 # ref primavera dias=10 tira_limo converged at M=2048 substeps/game day
@@ -82,13 +86,18 @@ FAIL dias=15 n=4 primavera grava_cob0_P ref=14.102 got=14.638 err=0.0380
 FAIL dias=15 n=4 primavera grava_cob1_P ref=14.484 got=14.898 err=0.0286
 FAIL dias=15 n=4 primavera arena_cob0_P ref=19.483 got=19.944 err=0.0236
 FAIL dias=15 n=4 primavera arena_cob1_P ref=19.978 got=20.381 err=0.0202
+FAIL dias=15 n=-1 primavera grava_cob0_P ref=14.102 got=13.745 err=0.0253
+FAIL dias=15 n=-1 primavera grava_cob1_P ref=14.484 got=13.955 err=0.0365
 # ref primavera dias=15 cubos converged at M=512 substeps/game day
 FAIL dias=15 n=0 primavera lateral_grava ref=453.298 got=130.425 err=0.7123
 FAIL dias=15 n=1 primavera lateral_grava ref=453.298 got=463.050 err=0.0215
+FAIL dias=15 n=-1 primavera lateral_grava ref=453.298 got=465.134 err=0.0261
+FAIL dias=15 n=-2 primavera lateral_grava ref=453.298 got=462.926 err=0.0212
 # ref primavera dias=15 tira_grava converged at M=4096 substeps/game day
 FAIL dias=15 n=0 primavera lateral_arena ref=455.575 got=174.425 err=0.6171
 FAIL dias=15 n=1 primavera lateral_arena ref=455.575 got=466.875 err=0.0248
 FAIL dias=15 n=2 primavera lateral_arena ref=455.575 got=465.425 err=0.0216
+FAIL dias=15 n=-1 primavera lateral_arena ref=455.575 got=466.494 err=0.0240
 # ref primavera dias=15 tira_arena converged at M=4096 substeps/game day
 FAIL dias=15 n=0 primavera lateral_limo ref=477.625 got=405.100 err=0.1518
 # ref primavera dias=15 tira_limo converged at M=2048 substeps/game day
@@ -114,6 +123,7 @@ FAIL dias=90 n=8 primavera arcilla_cob0_P ref=6.227 got=6.095 err=0.0212
 FAIL dias=90 n=8 primavera arcilla_cob1_P ref=8.335 got=8.164 err=0.0205
 # ref primavera dias=90 cubos converged at M=128 substeps/game day
 FAIL dias=90 n=1 primavera lateral_grava ref=453.276 got=462.800 err=0.0210
+FAIL dias=90 n=-1 primavera lateral_grava ref=453.276 got=463.653 err=0.0229
 # ref primavera dias=90 tira_grava converged at M=1024 substeps/game day
 FAIL dias=90 n=0 primavera lateral_arena ref=455.588 got=467.450 err=0.0260
 FAIL dias=90 n=1 primavera lateral_arena ref=455.588 got=466.525 err=0.0240
@@ -169,10 +179,12 @@ FAIL dias=10 n=8 verano grava_cob0_P ref=11.117 got=11.434 err=0.0286
 FAIL dias=10 n=8 verano grava_cob1_P ref=11.455 got=11.788 err=0.0290
 FAIL dias=10 n=8 verano arena_cob0_P ref=11.858 got=12.106 err=0.0210
 FAIL dias=10 n=8 verano arena_cob1_P ref=12.306 got=12.556 err=0.0203
+FAIL dias=10 n=-1 verano grava_cob0_P ref=11.117 got=10.670 err=0.0402
 # ref verano dias=10 cubos converged at M=2048 substeps/game day
 FAIL dias=10 n=0 verano lateral_grava ref=510.778 got=100.000 err=0.8042
 FAIL dias=10 n=1 verano lateral_grava ref=510.778 got=532.275 err=0.0421
 FAIL dias=10 n=2 verano lateral_grava ref=510.778 got=524.150 err=0.0262
+FAIL dias=10 n=-1 verano lateral_grava ref=510.778 got=521.364 err=0.0207
 # ref verano dias=10 tira_grava converged at M=512 substeps/game day
 FAIL dias=10 n=0 verano lateral_arena ref=514.230 got=150.000 err=0.7083
 FAIL dias=10 n=1 verano lateral_arena ref=514.230 got=530.300 err=0.0313
@@ -228,10 +240,12 @@ FAIL dias=15 n=4 verano arena_cob1_P ref=12.310 got=12.794 err=0.0393
 FAIL dias=15 n=8 verano grava_cob0_P ref=11.121 got=11.444 err=0.0290
 FAIL dias=15 n=8 verano grava_cob1_P ref=11.460 got=11.792 err=0.0290
 FAIL dias=15 n=8 verano arena_cob0_P ref=11.861 got=12.116 err=0.0214
+FAIL dias=15 n=-2 verano grava_cob1_P ref=11.460 got=11.187 err=0.0238
 # ref verano dias=15 cubos converged at M=1024 substeps/game day
 FAIL dias=15 n=0 verano lateral_grava ref=510.604 got=150.000 err=0.7062
 FAIL dias=15 n=1 verano lateral_grava ref=510.604 got=532.100 err=0.0421
 FAIL dias=15 n=2 verano lateral_grava ref=510.604 got=523.400 err=0.0251
+FAIL dias=15 n=-1 verano lateral_grava ref=510.604 got=521.316 err=0.0210
 # ref verano dias=15 tira_grava converged at M=512 substeps/game day
 FAIL dias=15 n=0 verano lateral_arena ref=514.346 got=205.200 err=0.6010
 FAIL dias=15 n=1 verano lateral_arena ref=514.346 got=529.975 err=0.0304
@@ -328,10 +342,13 @@ FAIL dias=10 n=0 otono lateral_grava ref=441.152 got=90.475 err=0.7949
 FAIL dias=10 n=1 otono lateral_grava ref=441.152 got=462.825 err=0.0491
 FAIL dias=10 n=2 otono lateral_grava ref=441.152 got=463.225 err=0.0500
 FAIL dias=10 n=4 otono lateral_grava ref=441.152 got=451.600 err=0.0237
+FAIL dias=10 n=-1 otono lateral_grava ref=441.152 got=460.128 err=0.0430
+FAIL dias=10 n=-2 otono lateral_grava ref=441.152 got=451.604 err=0.0237
 # ref otono dias=10 tira_grava converged at M=8192 substeps/game day
 FAIL dias=10 n=0 otono lateral_arena ref=441.243 got=121.300 err=0.7251
 FAIL dias=10 n=1 otono lateral_arena ref=441.243 got=466.250 err=0.0567
 FAIL dias=10 n=2 otono lateral_arena ref=441.243 got=453.200 err=0.0271
+FAIL dias=10 n=-1 otono lateral_arena ref=441.243 got=453.325 err=0.0274
 # ref otono dias=10 tira_arena converged at M=4096 substeps/game day
 FAIL dias=10 n=0 otono lateral_limo ref=458.128 got=287.025 err=0.3735
 # ref otono dias=10 tira_limo converged at M=1024 substeps/game day
@@ -372,10 +389,13 @@ FAIL dias=15 n=4 otono grava_cob1_P ref=44.353 got=45.444 err=0.0246
 FAIL dias=15 n=0 otono lateral_grava ref=441.136 got=120.075 err=0.7278
 FAIL dias=15 n=1 otono lateral_grava ref=441.136 got=461.975 err=0.0472
 FAIL dias=15 n=2 otono lateral_grava ref=441.136 got=460.700 err=0.0443
+FAIL dias=15 n=-1 otono lateral_grava ref=441.136 got=459.356 err=0.0413
+FAIL dias=15 n=-2 otono lateral_grava ref=441.136 got=451.338 err=0.0231
 # ref otono dias=15 tira_grava converged at M=8192 substeps/game day
 FAIL dias=15 n=0 otono lateral_arena ref=441.223 got=161.700 err=0.6335
 FAIL dias=15 n=1 otono lateral_arena ref=441.223 got=465.375 err=0.0547
 FAIL dias=15 n=2 otono lateral_arena ref=441.223 got=451.650 err=0.0236
+FAIL dias=15 n=-1 otono lateral_arena ref=441.223 got=452.798 err=0.0262
 # ref otono dias=15 tira_arena converged at M=4096 substeps/game day
 FAIL dias=15 n=0 otono lateral_limo ref=458.143 got=382.625 err=0.1648
 # ref otono dias=15 tira_limo converged at M=512 substeps/game day
@@ -405,6 +425,7 @@ FAIL dias=90 n=8 otono arcilla_cob1_P ref=12.189 got=11.920 err=0.0221
 FAIL dias=90 n=0 otono lateral_grava ref=441.147 got=455.700 err=0.0330
 FAIL dias=90 n=1 otono lateral_grava ref=441.147 got=461.825 err=0.0469
 FAIL dias=90 n=2 otono lateral_grava ref=441.147 got=453.400 err=0.0278
+FAIL dias=90 n=-1 otono lateral_grava ref=441.147 got=452.154 err=0.0249
 # ref otono dias=90 tira_grava converged at M=1024 substeps/game day
 FAIL dias=90 n=0 otono lateral_arena ref=441.236 got=465.925 err=0.0560
 FAIL dias=90 n=1 otono lateral_arena ref=441.236 got=453.500 err=0.0278
@@ -434,10 +455,13 @@ FAIL dias=10 n=0 invierno lateral_grava ref=412.862 got=68.625 err=0.8338
 FAIL dias=10 n=1 invierno lateral_grava ref=412.862 got=461.625 err=0.1181
 FAIL dias=10 n=2 invierno lateral_grava ref=412.862 got=436.050 err=0.0562
 FAIL dias=10 n=4 invierno lateral_grava ref=412.862 got=422.125 err=0.0224
+FAIL dias=10 n=-1 invierno lateral_grava ref=412.862 got=433.615 err=0.0503
+FAIL dias=10 n=-2 invierno lateral_grava ref=412.862 got=424.168 err=0.0274
 # ref invierno dias=10 tira_grava converged at M=4096 substeps/game day
 FAIL dias=10 n=0 invierno lateral_arena ref=407.775 got=95.625 err=0.7655
 FAIL dias=10 n=1 invierno lateral_arena ref=407.775 got=434.575 err=0.0657
 FAIL dias=10 n=2 invierno lateral_arena ref=407.775 got=419.275 err=0.0282
+FAIL dias=10 n=-1 invierno lateral_arena ref=407.775 got=420.265 err=0.0306
 # ref invierno dias=10 tira_arena converged at M=2048 substeps/game day
 FAIL dias=10 n=0 invierno lateral_limo ref=412.575 got=257.025 err=0.3770
 # ref invierno dias=10 tira_limo converged at M=256 substeps/game day
@@ -462,10 +486,13 @@ FAIL dias=15 n=0 invierno lateral_grava ref=412.826 got=92.500 err=0.7759
 FAIL dias=15 n=1 invierno lateral_grava ref=412.826 got=460.725 err=0.1160
 FAIL dias=15 n=2 invierno lateral_grava ref=412.826 got=436.975 err=0.0585
 FAIL dias=15 n=4 invierno lateral_grava ref=412.826 got=421.350 err=0.0206
+FAIL dias=15 n=-1 invierno lateral_grava ref=412.826 got=432.710 err=0.0482
+FAIL dias=15 n=-2 invierno lateral_grava ref=412.826 got=423.886 err=0.0268
 # ref invierno dias=15 tira_grava converged at M=4096 substeps/game day
 FAIL dias=15 n=0 invierno lateral_arena ref=407.815 got=129.975 err=0.6813
 FAIL dias=15 n=1 invierno lateral_arena ref=407.815 got=433.375 err=0.0627
 FAIL dias=15 n=2 invierno lateral_arena ref=407.815 got=419.475 err=0.0286
+FAIL dias=15 n=-1 invierno lateral_arena ref=407.815 got=419.647 err=0.0290
 # ref invierno dias=15 tira_arena converged at M=1024 substeps/game day
 FAIL dias=15 n=0 invierno lateral_limo ref=412.531 got=351.850 err=0.1471
 # ref invierno dias=15 tira_limo converged at M=256 substeps/game day
@@ -479,12 +506,22 @@ FAIL dias=90 n=0 invierno charca_Elib ref=4.870 got=4.650 err=0.0440
 FAIL dias=90 n=0 invierno lateral_grava ref=412.850 got=454.450 err=0.1008
 FAIL dias=90 n=1 invierno lateral_grava ref=412.850 got=438.850 err=0.0630
 FAIL dias=90 n=2 invierno lateral_grava ref=412.850 got=427.250 err=0.0349
+FAIL dias=90 n=-1 invierno lateral_grava ref=412.850 got=424.768 err=0.0289
 # ref invierno dias=90 tira_grava converged at M=512 substeps/game day
 FAIL dias=90 n=0 invierno lateral_arena ref=407.763 got=438.700 err=0.0759
 FAIL dias=90 n=1 invierno lateral_arena ref=407.763 got=420.375 err=0.0309
 # ref invierno dias=90 tira_arena converged at M=256 substeps/game day
 # ref invierno dias=90 tira_limo converged at M=64 substeps/game day
 ## worst error per (dias, n)
+dias=10 exp_n=4 N=37 worst_err=0.0141 OK at invierno:lateral_grava ref=412.86mm got=418.68mm
+dias=15 exp_n=4 N=25 worst_err=0.0140 OK at invierno:lateral_grava ref=412.83mm got=418.60mm
+dias=90 exp_n=4 N=5 worst_err=0.0116 OK at invierno:lateral_grava ref=412.85mm got=417.63mm
+dias=10 exp_n=2 N=19 worst_err=0.0274 FAIL at invierno:lateral_grava ref=412.86mm got=424.17mm
+dias=15 exp_n=2 N=13 worst_err=0.0268 FAIL at invierno:lateral_grava ref=412.83mm got=423.89mm
+dias=90 exp_n=2 N=3 worst_err=0.0194 OK at invierno:lateral_grava ref=412.85mm got=420.86mm
+dias=10 exp_n=1 N=10 worst_err=0.0503 FAIL at invierno:lateral_grava ref=412.86mm got=433.62mm
+dias=15 exp_n=1 N=7 worst_err=0.0482 FAIL at invierno:lateral_grava ref=412.83mm got=432.71mm
+dias=90 exp_n=1 N=2 worst_err=0.0289 FAIL at invierno:lateral_grava ref=412.85mm got=424.77mm
 dias=10 n=0 N=1 worst_err=1.0000 FAIL at primavera:grava_cob0_P ref=14.09mm got=0.00mm
 dias=15 n=0 N=1 worst_err=1.0000 FAIL at primavera:grava_cob0_P ref=14.10mm got=0.00mm
 dias=90 n=0 N=1 worst_err=0.1544 FAIL at verano:arena_cob1_P ref=12.31mm got=14.20mm
