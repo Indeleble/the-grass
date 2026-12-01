@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-12-01): crecida anual y Manning
+Pregunta 17 cerrada (decisión del usuario, 2026-12-01): se acepta la crecida anual de primavera; nuevo caso límite «Crecida anual de primavera» (comportamiento esperado, sin aviso previo). Pregunta 18 cerrada: parámetro `n_manning_asentamiento` = 0,035 s/m^⅓, rango 0,02–0,06, añadido a Parámetros; fuente: `prototypes/spike-agua-metodo-unico/config/params.json` (`manning_n`, heredado por los demás spikes del agua) y `spike-generacion` S-ne; sin calibración medida, `[PREGUNTA: aplicada la recomendada — 0,035]`. Sin cambio de reglas ni de criterios; `pruebas.md` intacto. `estado` sin cambios.
+
 ## Cambio admin (2026-12-01): propagación de ADR-0013
 P-1 a P-7 de ADR-0013 (humedad y acuífero, aprobado el 2026-12-01): subpasos repartidos en el día para los pasos 2–5 y descarga del acuífero como caudal del día siguiente (regla 17, F0); dos clases de infiltración (F2, regla 17); nota C3 corregida (pasos 2–5 en el solver, cierre con la H pedida R_h pasos antes, sin A2); F4 y regla 11 «en el mismo subpaso»; F7 por cara con límites de un cuarto; tope del hueco del acuífero por factor de tramo (F3, F5); piso de 5 mm y CA-28 con n = 4. Preguntas 4 y 6 actualizadas (6 cerrada); añadidas las preguntas 17 (caudal de primavera × k frente al cauce, hallazgo 7 de generación) y 18 (Manning del asentamiento no explícito). Pruebas: CA-28 y CA-34 corregidos, nuevos CA-28c y CA-41 a CA-45. `estado` sin cambios.
 
