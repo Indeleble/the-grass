@@ -84,8 +84,8 @@ public sealed class P
     public double tec_lambda_min_m { get; set; } = 1400;
     public double tec_lambda_max_m { get; set; } = 2400;
     public double tec_curva_inicio_semilongitud_m { get; set; } = 150; // llanura = 0 on the outer bank for |t − t_apex| ≤ this
-    public double tec_curva_inicio_transicion_m { get; set; } = 600;
-    public double tec_pendiente_escarpe_grados { get; set; } = 15;     // between min (12) and natural max (20)
+    public double tec_curva_inicio_transicion_m { get; set; } = 900;
+    public double tec_pendiente_escarpe_grados { get; set; } = 14;     // between min (12) and natural max (20)
     public double tec_factor_caida_terraza { get; set; } = 1.0;        // 1.0 = literal 0.3°; 1.09 = grid-safe variant
     public double tec_transicion_lecho_llanura_m { get; set; } = 5;
     public double tec_pendiente_ladera_grados { get; set; } = 16;

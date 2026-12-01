@@ -45,8 +45,9 @@ public sealed class Axis
         Axis ax = new() { N = n, Orientation = orient };
         for (int attempt = 0; ; attempt++)
         {
-            double a = amp; for (int k = 0; k < attempt; k++) a *= 0.8; // power by product (ADR-0004 D6)
-            ax.Fill(p, n, du, uC, yC, yIn, yOut, L0, lambda, sA * a);
+            // keep the start curve: shrink the base offsets first (15 steps), only then the meander amplitude (power by product, ADR-0004 D6)
+            double a = amp, sb = 1; for (int k = 0; k < attempt; k++) { if (k < 15) sb *= 0.85; else a *= 0.8; }
+            ax.Fill(p, n, du, uC, yC, yC + (yIn - yC) * sb, yC + (yOut - yC) * sb, L0, lambda, sA * a);
             ax.Measure(p);
             bool ok = ax.MinRadius >= 0.9 * p.tec_radio_curva_min_m && ax.Sinuosity <= p.sinuosidad_max;
             if (ok || attempt >= p.tec_intentos) { ax.MeanderShrinks = attempt; break; }

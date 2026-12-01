@@ -79,6 +79,7 @@ public sealed partial class World
         var band = new List<int>();
         for (int k = 0; k < N; k++)
         {
+            if ((k & 0xFFFF) == 0) Ctx.Check();
             if (IsWaterForm(Form[k]) || (Flags[k] & (byte)Fl.Roca) != 0) continue;
             bool inb = Math.Abs(SDm[k]) <= (wc + p.ancho_ribera_m) * 10;
             if (!inb && charcaCells.Count > 0)

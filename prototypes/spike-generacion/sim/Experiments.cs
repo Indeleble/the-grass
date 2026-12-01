@@ -38,11 +38,112 @@ public static class Experiments
         Summary(w, log);
         log.Line($"hash: {w.StateHash(out _)}");
         if (a.Flag("check")) { var r = Checks.Run(w); foreach (var l in r.Lines()) log.Line(l); }
+        if (a.Flag("dbg")) Dbg.Scarp(w, log);
     }
 
-    public static void Tiempo(Args a, P p, Registro log) => throw new NotImplementedException();
-    public static void Det(Args a, P p, Registro log) => throw new NotImplementedException();
-    public static void Trozo(Args a, P p, Registro log) => throw new NotImplementedException();
-    public static void Garantias(Args a, P p, Registro log) => throw new NotImplementedException();
-    public static void Ca05g(Args a, P p, Registro log) => throw new NotImplementedException();
+    // M1, M2, M8, M9: seconds per phase (median and max of N after one warm-up), cancellation gap, peak memory.
+    public static void Tiempo(Args a, P p, Registro log)
+    {
+        int reps = a.Int("reps", 5); string seed = a.Str("seed", "valle-1");
+        var all = new List<Dictionary<string, double>>(); double gap = 0;
+        for (int r = -1; r < reps; r++)
+        {
+            var w = Make(p, seed, a); w.Run();
+            if (r < 0) { log.Line($"warmup: {Phases(w)}"); continue; }
+            all.Add(new Dictionary<string, double>(w.PhaseMs)); gap = Math.Max(gap, w.Ctx.MaxGapMs);
+            log.Line($"rep {r}: {Phases(w)} max_cancel_gap_ms={Registro.F(w.Ctx.MaxGapMs, "0.0")}");
+            if (r == reps - 1) { Summary(w, log); log.Line($"hash: {w.StateHash(out _)}"); }
+            w = null!; GC.Collect();
+        }
+        foreach (var ph in all[0].Keys)
+        {
+            var v = all.Select(d => d[ph]).ToList();
+            log.Line($"phase {ph}: median_s={Registro.F(Banco.Mediana(v) / 1000, "0.000")} max_s={Registro.F(v.Max() / 1000, "0.000")}");
+        }
+        var tot = all.Select(d => d.Values.Sum()).ToList();
+        log.Line($"total_cpu: median_s={Registro.F(Banco.Mediana(tot) / 1000, "0.000")} max_s={Registro.F(tot.Max() / 1000, "0.000")} max_cancel_gap_ms={Registro.F(gap, "0.0")} peak_working_set_mb={Process.GetCurrentProcess().PeakWorkingSet64 / (1024 * 1024)}");
+    }
+
+    // M3 (and CA-15): same hash with other chunk orders and thread counts.
+    public static void Det(Args a, P p, Registro log)
+    {
+        string seed = a.Str("seed", "valle-1");
+        var configs = new (string orden, int threads, int salt)[] { ("filas", 24, 1), ("filas", 24, 1), ("inverso", 24, 1), ("barajado", 24, 1), ("barajado", 8, 2), ("filas", 1, 1), ("barajado", 1, 3) };
+        string? first = null; bool all = true;
+        foreach (var (orden, th, salt) in configs)
+        {
+            var w = new World(p, seed) { ChunkOrder = orden, Threads = th, OrderSalt = (ulong)salt }; w.Run();
+            string h = w.StateHash(out var parts); first ??= h; all &= h == first;
+            log.Line($"orden={orden} threads={th} salt={salt} hash={h} {string.Join(" ", parts.OrderBy(k => k.Key, StringComparer.Ordinal).Select(kv => kv.Key + "=" + kv.Value))}");
+        }
+        log.Line($"all_equal={all}");
+        string HashOf(string s) { var w = new World(p, s); w.Run(settle: false, view: false); return w.StateHash(out _); }
+        string h1 = HashOf("valle-1"), h2 = HashOf("  valle-1 "), h3 = HashOf("Valle-1"), h4 = HashOf("valle 1");
+        log.Line($"CA-15a same={h1 == h2} CA-15b distinct={h1 != h3 && h1 != h4}");
+    }
+
+    // M4: regenerate chunks alone (R2) and compare.
+    public static void Trozo(Args a, P p, Registro log)
+    {
+        var w = Make(p, a.Str("seed", "valle-1"), a); w.Run(settle: false, view: false);
+        int n = a.Int("n", 64); ulong pur = KeyedRandom.Purpose("spike.trozo");
+        var chunks = Enumerable.Range(0, w.NC).OrderBy(c => w.Rnd.Bits(pur, (ulong)c)).Take(n).ToList();
+        // include chunks that hold the start, the charca and an outcrop
+        chunks.Add((w.StartCell / w.W / World.Chunk) * w.CW + w.StartCell % w.W / World.Chunk);
+        chunks.Add((w.CharcaNearestCell / w.W / World.Chunk) * w.CW + w.CharcaNearestCell % w.W / World.Chunk);
+        int oc = w.Outcrops[0].Cells[w.Outcrops[0].Cells.Count / 2]; chunks.Add((oc / w.W / World.Chunk) * w.CW + oc % w.W / World.Chunk);
+        var ms = new List<double>(); int bad = 0, diffs = 0;
+        foreach (int c in chunks)
+        {
+            var t0 = Stopwatch.GetTimestamp(); var cd = w.RegenerateChunk(c); ms.Add(Stopwatch.GetElapsedTime(t0).TotalMilliseconds);
+            int d = w.CompareChunk(c, cd); diffs += d; if (d > 0) { bad++; log.Line($"chunk {c} far={w.Far[c]} diffs={d}"); }
+        }
+        log.Line($"chunks={chunks.Count} identical={chunks.Count - bad} field_diffs={diffs} regen_ms_median={Registro.F(Banco.Mediana(ms), "0.00")} max={Registro.F(ms.Max(), "0.00")} registro_cells={w.RegCells.Length} registro_bytes_9B={w.RegCells.Length * 9}");
+    }
+
+    // M5, M7: guarantees over the fixed seed list (CA-02 over the hashes).
+    public static void Garantias(Args a, P p, Registro log)
+    {
+        int count = a.Int("count", 100), from = a.Int("from", 0);
+        var pass = new SortedDictionary<string, int>(StringComparer.Ordinal); var hashes = new HashSet<string>(); int n = 0;
+        var metrics = new Dictionary<string, List<double>>(); var tot = new List<double>();
+        for (int s = from; s < from + count; s++)
+        {
+            string seed = $"s-{s:000}";
+            var w = Make(p, seed, a); w.Run(settle: true, view: false);
+            var r = Checks.Run(w); n++; hashes.Add(w.StateHash(out _)); tot.Add(w.PhaseMs.Values.Sum());
+            foreach (var kv in r.R) { pass.TryAdd(kv.Key, 0); if (kv.Value.ok) pass[kv.Key]++; }
+            foreach (var kv in r.Metrics) { if (!metrics.ContainsKey(kv.Key)) metrics[kv.Key] = new(); metrics[kv.Key].Add(kv.Value); }
+            var fails = r.R.Where(kv => !kv.Value.ok).Select(kv => kv.Key + "[" + kv.Value.detail + "]");
+            log.Line($"{seed}: radius_min={Registro.F(w.Ax.MinRadius, "0")} sinu={Registro.F(w.Ax.Sinuosity, "0.000")} registro={w.RegCells.Length} t={Registro.F(w.PhaseMs.Values.Sum() / 1000, "0.00")}s FAILS: {string.Join(" | ", fails)}");
+        }
+        log.Line("=== summary ===");
+        foreach (var kv in pass) log.Line($"{kv.Key}: {kv.Value}/{n}");
+        foreach (var kv in metrics) log.Line($"metric {kv.Key}: median={Registro.F(Banco.Mediana(kv.Value), "0.###")} max={Registro.F(kv.Value.Max(), "0.###")} seeds_nonzero={kv.Value.Count(v => v > 0)}");
+        log.Line($"CA-02 distinct_hashes={hashes.Count}/{n}");
+        log.Line($"time_s: median={Registro.F(Banco.Mediana(tot) / 1000, "0.00")} max={Registro.F(tot.Max() / 1000, "0.00")}");
+    }
+
+    // M6: CA-05g — the relief noise never reaches terraces or scarps.
+    public static void Ca05g(Args a, P p, Registro log)
+    {
+        foreach (var seed in new[] { "valle-1", "valle-2", "valle-3" })
+        {
+            World Gen(ulong variant)
+            {
+                var q = Json.Load<P>(Json.Path_(a, "params", "params.json")); q.ruido_variante = variant; q.ruido_amplificador = a.Dbl("amp", 8);
+                var w = new World(q, seed); w.Run(settle: false, view: false); return w;
+            }
+            var A = Gen(11); var B = Gen(22);
+            int set = 0, preDiff = 0, postDiff = 0, postUnreg = 0;
+            for (int k = 0; k < A.N; k++)
+            {
+                bool ta = A.Form[k] == (byte)F.Terraza || A.Form[k] == (byte)F.Escarpe, tb = B.Form[k] == (byte)F.Terraza || B.Form[k] == (byte)F.Escarpe;
+                if (!ta || !tb) continue; set++;
+                if (A.Base[k] != B.Base[k]) preDiff++;
+                if (A.H[k] != B.H[k]) { postDiff++; if ((A.Flags[k] & (byte)Fl.Corregida) == 0 && (B.Flags[k] & (byte)Fl.Corregida) == 0) postUnreg++; }
+            }
+            log.Line($"{seed}: terrace_scarp_cells={set} pre_remate_diff={preDiff} post_diff={postDiff} post_diff_not_in_registro={postUnreg} pits_A={Checks.CountDepressions(A)} pits_B={Checks.CountDepressions(B)}");
+        }
+    }
 }

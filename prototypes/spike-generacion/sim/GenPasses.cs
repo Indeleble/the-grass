@@ -283,6 +283,7 @@ public sealed partial class World
         for (int c = 0; c < NC; c++) foreach (var (k, d) in _clipByChunk[c]) clipMap[k] = d; // lookup only; registro is built in cell order
         for (int k = 0; k < N; k++)
         {
+            if ((k & 0xFFFF) == 0) Ctx.Check();
             int dd = H[k] - Base[k]; clipMap.TryGetValue(k, out int dc);
             if (dd == 0 && dc == 0) continue;
             cells.Add(k); delta.Add(dd); clip.Add(dc); type.Add((byte)((dc != 0 ? 1 : 0) | (dd != 0 ? 2 : 0)));
@@ -367,7 +368,8 @@ public sealed partial class World
                     Water[k] = w;
                 }
         });
-        foreach (var o in Outcrops) for (int n = 0; n < o.Cells.Count; n++) TechoFondo[o.Cells[n]] = o.BaseU[n]; // rock under the outcrop: fondo top = its base
+        // base of each outcrop = final surface minus its dome (the F3 reference); rock under it: fondo top = base
+        foreach (var o in Outcrops) for (int n = 0; n < o.Cells.Count; n++) { int k = o.Cells[n]; o.BaseU[n] = H[k] - DomeAt(o, k % W, k / W); TechoFondo[k] = o.BaseU[n]; }
     }
 
     // ---------------- Run ----------------
@@ -376,7 +378,7 @@ public sealed partial class World
         Time("esqueleto", () => { Skeleton(); BuildCandidates(); });
         Time("relieve", () => { Pass1(); Array.Copy(H, Base, N); });
         // outcrops sit on the drained surface (their base = the F3 reference); a second drainage fills the pockets they make
-        Time("remate", () => { Drain(); PlaceOutcrops(); Pass2(); Drain(); PitsAfterDrain = Checks.CountDepressions(this, excludePieces: true); BuildRegistro(); MarkRock(); });
+        Time("remate", () => { Drain(); PlaceOutcrops(); Pass2(); Drain(); BuildRegistro(); MarkRock(); });
         Time("estratos_vegetacion", () => { Columns(); Vegetation(); });
         if (settle) Time("asentamiento", Settle);
         if (view) Time("vista_cpu", BuildView);
