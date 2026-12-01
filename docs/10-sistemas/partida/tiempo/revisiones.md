@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Tiempo de juego
 
+## Cambio admin (2026-12-01): propagación de ADR-0013
+P-9: Parámetros nuevos `subpasos_por_dia_natural` = 4 y `R_h` = 20 (técnicos, guardados con la partida; subir n no mejora la precisión). Prueba nueva CA-66. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **C-A11** aplicado: la regla 12 ya no deja pendiente quién escribe la posición del colono; es de `colonos/transporte` (regla 1) y los demás envían comandos de colocación. **IDs duplicados CA-18b/18c/23e**: ya estaban separados en `pruebas.md` (CA-18b/CA-18b2, CA-18c/CA-18c2, CA-23e/CA-23e2); se comprueba que no hay IDs repetidos en la tabla. `estado` sin cambios.
 

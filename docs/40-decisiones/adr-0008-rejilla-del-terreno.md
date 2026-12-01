@@ -448,3 +448,6 @@ Ninguna de las nueve preguntas sigue abierta; quedan como registro.
 9. **Decidido (usuario, 2026-12-01)** Bloqueo de columna de N1 deducido de las caras, sin capa propia (D4).
 - **Decidido (usuario, 2026-12-01)** Techo de la capa (bloqueo 4 de la revisión previa): opción A, derivado de la altura y la pila, sin columna extra (D3).
 10. Para la principal (no se decide aquí): `bedElevation` entero en `agua-nucleo.md` (D2; aplicado en esta sesión, 2026-12-01) y V14 de generación con cauce mínimo de 1,5 celdas y lecho descendente (decidido por el usuario, lo propaga otra sesión).
+
+## Notas posteriores
+- **2026-12-01 (admin, propagación P-10 de ADR-0013, aprobado):** en la tabla de capas de D9, la fila «Humedad del suelo y acuífero» (que remitía a ADR-0013, «GPU o CPU») queda así: **W y resto por celda en el solver (GPU o gemela); en la CPU, la foto de H `uint16` por celda (8 MB a 4 km, 32 MB a 8 km)** con su paso de origen; la capa dispersa de aportes (vista de humedad) es pequeña. El acuífero (V por tramo) es de la CPU y no cuenta como capa densa. El total denso en la CPU pasa de ~96 / ~384 MB a ~104 / ~416 MB, dentro del presupuesto de 128 / 512 MB. Ninguna decisión de este ADR cambia.
