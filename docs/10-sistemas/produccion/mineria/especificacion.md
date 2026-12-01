@@ -102,7 +102,7 @@ Lo que nunca debe sentir: que tiene que asignar colonos a una celda (pilar 2); q
    - **Alcanzable.** La ruta del colono no está cortada (`logistica/caminos`, regla 8).
    - **No reservada** por otro colono (regla 6).
 5. **Qué sale de un tajo** (P).
-   - **El material.** El volumen del tajo (F2) del estrato superior de la celda. Si el sustrato tiene `tipo` = `roca`, sale `piedra`; si es `tierra`, sale `tierra` con ese `sustrato` (terraformación, regla 7; recursos, regla 12).
+   - **El material.** El volumen del tajo (F2) del estrato superior de la celda. «Superior» es desde arriba (ADR-0008, D3): si la celda tiene una pila de rellenos encima del material original, el tajo quita primero lo rellenado y después el original, como terraformación, regla 6. Si el sustrato tiene `tipo` = `roca`, sale `piedra`; si es `tierra`, sale `tierra` con ese `sustrato` (terraformación, regla 7; recursos, regla 12).
    - **El suelo viaja con la tierra:** si el estrato lleva suelo (la capa de tierra, generación, regla 6), la tierra sale **con suelo y sus `mo_pct` y `ph`** (terraformación, regla 6; recursos, regla 4); el fondo sale sin suelo. Minería no cambia el sustrato ni el suelo de nada (pregunta 10).
    - **Las plantas de la celda.** Antes del primer tajo en una celda con plantas, estas se retiran como en terraformación: cuestan `horas_retirar_planta` cada una y dan lo que da retirar (vegetación, F11). Madera, leña y residuo nacen como montón (recursos, regla 9). Es parte del trabajo de la celda (F1).
    - **Nada se tira:** no hay escombro que desaparezca. En el MVP toda la roca picada sale como piedra (1 m³ extraído = 1 m³ de piedra, como en terraformación; el ripio, pregunta 9, es opción posterior).

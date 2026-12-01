@@ -22,6 +22,9 @@ Fuente: `logistica/transporte` (reglas 1 y 8, pregunta 9; aprobada). `estado: ap
 ## Cambio admin (2026-11-30): tiempo observable (opción C, día de 600 s, modo adaptativo)
 F3: aclarado que las horas son de referencia en cifras reales y que el avance de obras las rinde ×k (`factor_calendario`); ejemplo de la zanja de F1 recalculado (414 h de referencia = 68 h en sitio con k = 6,0875). CA-25 (116 h) no cambia: es el cálculo del trabajo, no el avance. `estado` sin cambios.
 
+## Cambio admin (2026-12-01): propagación de ADR-0008 y ADR-0010
+Regla 6: aclarado que excavar quita siempre desde arriba, primero la pila rellenada y después el material original (techo de la capa derivado de altura y pila, ADR-0008 D3 opción A). Nuevo criterio CA-08c. `estado` sin cambios.
+
 Primera revisión de diseño: 2026-11-23 (abajo, después de los cambios sin revisión que la precedieron). Segunda y tercera: 2026-11-23, al final.
 
 ## Cambios sin revisión — 2026-11-22

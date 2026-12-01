@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Caminos
 
+## Cambio admin (2026-12-01): propagación de ADR-0008 y ADR-0010
+Regla 8, tabla de cadencias y parámetros: caminos confirma `cadencia_lamina_caminos_pasos` (provisional 15 pasos, `data/agua/`; ADR-0010 P8) para leer la lámina de las bandas con histéresis de los sitios y publica a rutas solo la lista de sitios que cambian de banda. La espera bajo agua de obras sigue por paso. Nuevo criterio CA-97. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `colonos/transporte` (regla 1, pregunta 8; aprobada). `estado: aprobado` se mantiene. `velocidad_base_m_s` pasa a `colonos/transporte` (deja de ser «provisional»); caminos publica φ = v / v_base por paso; el rescate es un comando de colocación a `colonos/transporte`.
 
