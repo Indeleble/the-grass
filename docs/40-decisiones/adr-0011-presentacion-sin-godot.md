@@ -178,7 +178,7 @@ public interface IPresentationView            // what Game draws each frame (pla
 - Versión de .NET de `Presentation` frente a la que exija Godot 4.7.2 → apuntar al mismo `TargetFramework` que `Simulation`; probarlo en la primera historia.
 
 ## Rendimiento
-- CPU: `Presentation` corre en el hilo principal; presupuesto por fotograma a fijar con ADR-0010 y el soak de interfaz `[PREGUNTA]`.
+- CPU: `Presentation` corre en el hilo principal; presupuesto por fotograma a fijar con ADR-0010 y el soak de interfaz (decisión del usuario, 2026-12-01: lo fija ADR-0010).
 - Memoria: solo modelos de vista; sin copias de la rejilla por fotograma (TR-capas-001).
 - Carga: sin impacto propio; los datos de presentación se cargan al arrancar con ADR-0007.
 - Tamaño del guardado: ninguno. Los ajustes del jugador están fuera de la partida.
@@ -206,9 +206,9 @@ No hay código de presentación todavía. `src/Presentation` y `tests/Presentati
 Aviso: TR-luz-006 dice «lógica pura de `Game`»; este ADR la sitúa en `Presentation`. Si se aprueba, se corrige el TR con `/propagate-design-change` (el registro TR es de la sesión principal). Las especificaciones aprobadas de interfaz hablan de comportamiento y no cambian de nombre. `ISimulationView` y «consulta de vista previa» se citan como en `vision-general.md`. Revisión previa de `godot-csharp-specialist` y `technical-director`: NOT ASSESSED (sesión sin subagentes por la regla de ahorro de tokens); queda para la revisión.
 
 ## Preguntas abiertas
-1. [PREGUNTA: aplicada la recomendada «`ISimulationView` e `IRealTimeSource` se definen en `Simulation`, con los tipos de entrada en `Presentation`»] ¿Dónde se definen? `capas.md` admite `Simulation` o `Presentation`. Recomendada: `ISimulationView` en `Simulation` (lo publica ella; ADR-0010) e `IRealTimeSource` en `Presentation`.
-2. [PREGUNTA: aplicada la recomendada «tipos de `System.Numerics`»] ¿Qué tipos de vector y matriz usa la frontera? Recomendada: `System.Numerics`; `Game` los convierte.
-3. [PREGUNTA: aplicada la recomendada «`Presentation` no referencia `Content`»] ¿Cómo recibe `Presentation` los datos de presentación (curva de luz, paletas, secciones)? Recomendada: objetos tipados que construye `Content` y que `Game` entrega al arrancar, detrás de interfaces definidas en `Presentation`.
-4. [PREGUNTA: aplicada la recomendada «un solo proyecto de tests de arquitectura en `tests/Simulation.Tests`»] ¿Dónde vive el test de arquitectura ampliado? Recomendada: el actual, ampliado.
-5. [PREGUNTA: aplicada la recomendada «presupuesto de fotograma de interfaz en ADR-0010»] ¿Quién fija el presupuesto de CPU de `Presentation` por fotograma? Recomendada: ADR-0010, con medida en el primer prototipo de interfaz.
-6. [PREGUNTA: aplicada la recomendada «una captura por subsistema»] ¿Qué se verifica con captura en `Game` y con qué frecuencia? Recomendada: una captura por historia visible, como pide la definición de hecho.
+1. Cerrada (decisión del usuario, 2026-12-01): `ISimulationView` en `Simulation` e `IRealTimeSource` en `Presentation`. ¿Dónde se definen? `capas.md` admite `Simulation` o `Presentation`. Recomendada: `ISimulationView` en `Simulation` (lo publica ella; ADR-0010) e `IRealTimeSource` en `Presentation`.
+2. Cerrada (decisión del usuario, 2026-12-01). ¿Qué tipos de vector y matriz usa la frontera? Recomendada: `System.Numerics`; `Game` los convierte.
+3. Cerrada (decisión del usuario, 2026-12-01). ¿Cómo recibe `Presentation` los datos de presentación (curva de luz, paletas, secciones)? Recomendada: objetos tipados que construye `Content` y que `Game` entrega al arrancar, detrás de interfaces definidas en `Presentation`.
+4. Cerrada (decisión del usuario, 2026-12-01). ¿Dónde vive el test de arquitectura ampliado? Recomendada: el actual, ampliado.
+5. Cerrada (decisión del usuario, 2026-12-01). ¿Quién fija el presupuesto de CPU de `Presentation` por fotograma? Recomendada: ADR-0010, con medida en el primer prototipo de interfaz.
+6. Cerrada (decisión del usuario, 2026-12-01). ¿Qué se verifica con captura en `Game` y con qué frecuencia? Recomendada: una captura por historia visible, como pide la definición de hecho.
