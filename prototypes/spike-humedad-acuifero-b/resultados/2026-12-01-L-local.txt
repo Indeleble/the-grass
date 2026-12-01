@@ -1,0 +1,16 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-humedad-b\prototypes\spike-humedad-acuifero-b\resultados\2026-12-01-L-local.txt bench=humedad size=2000 reps=3
+device=NVIDIA GeForce RTX 4070 Laptop GPU size=2000 cells=4000000
+N3 EQUIV dias=90 N=5 flags=exp+d4 cpu=c553c44c61ba065f gpu=c553c44c61ba065f IDENTICAL cells_diff=0 chunk_sums_equal=True twin_balance_f=0
+N3 EQUIV dias=15 N=25 flags=exp+d4 cpu=a84d61f127742b6e gpu=a84d61f127742b6e IDENTICAL cells_diff=0 chunk_sums_equal=True twin_balance_f=0
+N3 EQUIV dias=10 N=37 flags=exp+d4 cpu=3df78ac9289d37fe gpu=3df78ac9289d37fe IDENTICAL cells_diff=0 chunk_sums_equal=True twin_balance_f=0
+N4 COST flags=0 (SP-7 explicit) N=25 day_ms_median=37,35 max=37,53 ms_per_substep=1,494 max_per_substep=1,501
+N4 COST flags=1 (E-exp) N=25 day_ms_median=38,04 max=38,55 ms_per_substep=1,522 max_per_substep=1,542
+N4 COST flags=3 (E-exp + D4) N=25 day_ms_median=37,49 max=37,77 ms_per_substep=1,500 max_per_substep=1,511
+T3 COST storm_pass ms_per_dispatch_median=0,641 max=0,643
+T3 COST pour_pending ms_per_dispatch_median=0,348 max=0,352
+T3 COST rain_uniform_G_like ms_per_dispatch_median=0,052 max=0,058
+T3 COST photo_H_uint16+chunk_sums ms_per_dispatch_median=0,270 max=0,271
+T3 COST substep_e-exp_d4 ms_per_dispatch_median=1,534 max=1,537
+N4 READ photo bytes=8000000 blocking_ms=6,938
+MACHINE 2026-12-01 11:33:32 other_dotnet_godot=0  (before)
+MACHINE 2026-12-01 11:33:48 other_dotnet_godot=0  (after)

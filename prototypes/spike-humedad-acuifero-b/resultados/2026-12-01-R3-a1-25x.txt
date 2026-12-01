@@ -1,0 +1,24 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-humedad-b\prototypes\spike-humedad-acuifero-b\resultados\2026-12-01-R3-a1-25x.txt bench=render flow=estiaje fps=60 warm=240 frame-ms=10 hum=a1 dias-juego=3 pps=60
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=3 warm=240 steps=600 spf=1 kernel=fused opt=- split=off frame_ms=10.0 alfa=0.70 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# HUM calendar=a1 N=25 per game day (n=4, 15 days/season) dtQ=15958 Rh=20 offset=37 T=4 pps=60 budget_ms=10 game_days=3 total_steps=4320
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.72 p99=16.85 max=68.47 n=4079 -> fps median=60.0 frames=4079 real_s=68.0
+GC during measure: gen0=7 gen1=7 gen2=7 heap_mb=39 mode=Interactive server=False
+FRAME sum_ms=68002 frames_over_20ms=1 longest=#4060:68
+VIEWPORT GPU ms (render of terrain + water sheet): median=2.77 p95=3.17 p99=3.19 max=3.56 n=4079
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=2.07 p95=2.24 p99=2.30 max=4.13 n=4080
+PAINT GPU ms per frame: median=0.20 p95=0.33 p99=0.33 max=0.85 n=4080
+RECORD CPU ms per step: median=0.13 p95=0.26 p99=0.32 max=0.81 n=4080 | substeps median=88 max=88
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=fused tile=16 act_every=8 last_coarse=88 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=60.0 -> 10.00x | by GPU budget (4 ms/frame): median=19.29x worst=9.68x
+SPLIT off | water_gpu_ms_per_step=2.11 water_gpu_ms_total=8591
+HUM SPEED steps=4080 real_s=68.0 steps_per_s=60.0 -> 49.99x of 50x | lost_real_time=0.02% dropped_steps(T cap)=0
+HUM STALLS water_summary=0 hum_gate(photo not there at the close)=0 hum_block_frames(A2 block in the queue)=0 budget_breaks=0
+HUM GPU ms per frame: water+hum median=2.07 p95=2.25 p99=3.33 max=4.19 n=4080 | hum median=0.00 p95=0.00 p99=1.26 max=1.71 n=4080 | frames_over_budget(>10 ms)=0
+HUM GPU ms per substep (main device, with render and G): median=1.30 p95=1.64 p99=1.71 max=1.71 n=71 | substeps=75
+HUM PHOTO 7.6 MB + chunk sums, async: latency_steps=1,1,1 latency_frames=1,1,1 margin_steps_before_needed=19,19,19 close_cb_cpu_ms=1.35,0.93,63.81
+HUM HASH gpu=2a1a9abe4e414ac0 twin=2a1a9abe4e414ac0 IDENTICAL substeps=75 twin_s=4.9
+RESULT steps=4320 hash=0x4855F4BBD8F85C79 imbalance_units=0 received=4320
+MACHINE 2026-12-01 11:39:43 other_dotnet_godot=0  (before)
+MACHINE 2026-12-01 11:41:05 other_dotnet_godot=0  (after)
