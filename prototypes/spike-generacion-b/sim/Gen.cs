@@ -82,7 +82,7 @@ public sealed partial class World
     public readonly P Pm; public readonly KeyedRandom Rnd; public readonly Noise Noise;
     public readonly int W, N, CW, NC;      // cells per side, cells, chunks per side, chunks
     public Axis Ax = null!;
-    public int[] H, Base; public byte[] Form, Level, Flags, Water, Capa, Fondo; public int[] TechoFondo, SDm;
+    public int[] H, Base; public byte[] Form, Level, Flags, Water, Capa, Fondo; public int[] TechoFondo, SDm, DCm;
     public int[][] Cand; public bool[] Far;
     public List<Seg> Ramblas = new(); public List<Arc> Meanders = new(); public Arc Charca = null!; public Seg Conexion = null!;
     public List<Outcrop> Outcrops = new();
@@ -106,8 +106,8 @@ public sealed partial class World
         if (W % Chunk != 0) throw new InvalidDataException("map side must be a multiple of 16 cells (ADR-0008 D1)");
         Noise = new Noise(Rnd, p.tamano_mapa_m, p.tec_ruido_escala_m, p.tec_ruido_octavas, p.ruido_variante);
         H = new int[N]; Base = new int[N]; Form = new byte[N]; Level = new byte[N]; Flags = new byte[N]; Water = new byte[N];
-        Capa = new byte[N]; Fondo = new byte[N]; TechoFondo = new int[N]; SDm = new int[N];
-        Cand = new int[NC][]; Far = new bool[NC];
+        Capa = new byte[N]; Fondo = new byte[N]; TechoFondo = new int[N]; SDm = new int[N]; DCm = new int[N];
+        Cand = new int[NC][]; Far = new bool[NC]; ChCand = new int[NC][];
         wc = Math.Max(p.ancho_cauce_m / 2, 0.75 * Cell); wb = p.ancho_lecho_seco_m / 2; bt = p.tec_transicion_lecho_llanura_m;
         L = p.altura_llanura_sobre_cauce_m; E = p.altura_escalon_terraza_m; P0 = p.profundidad_cauce_m;
         tanEsc = DetMath.TanDeg(p.tec_pendiente_escarpe_grados);
@@ -192,6 +192,7 @@ public sealed partial class World
         var p = Pm;
         Ax = Axis.Build(p, Rnd);
         TApex = Ax.T[Ax.Apex];
+        BuildChannel();
         ZMid = Ax.ZAt(Ax.Length / 2);
         var bNom = BandsAt(-1e9, -Ax.OuterSign); // full-width bands (nominal)
         double hm = Rnd.Range(PurSk, p.tec_meseta_min_m, p.tec_meseta_max_m, 1);
@@ -203,8 +204,9 @@ public sealed partial class World
         var (nx, ny) = Ax.NormalAt(Ax.Apex);
         double ax = Ax.X[Ax.Apex], ay = Ax.Y[Ax.Apex], C = p.tamano_mapa_m / 2;
         var bA = BandsAt(TApex, Ax.OuterSign);
-        double sMin = bA.STop[0] + p.radio_inicio_llano_m + p.ancho_fundido_remate_m;
-        double sMax = bA.STop[0] + W_t - p.radio_inicio_llano_m - p.ancho_fundido_remate_m;
+        // SP-1b edge fix: one cell of margin (the start snaps to a cell centre; its disc left terrace 1 in ~40 seeds)
+        double sMin = bA.STop[0] + p.radio_inicio_llano_m + p.ancho_fundido_remate_m + Cell;
+        double sMax = bA.STop[0] + W_t - p.radio_inicio_llano_m - p.ancho_fundido_remate_m - Cell;
         double cOff = Ax.OuterSign * ((C - ax) * nx + (C - ay) * ny);
         StartS = cOff > sMin ? Math.Min(cOff, sMax) : sMin;
         double sx = ax + Ax.OuterSign * nx * StartS, sy = ay + Ax.OuterSign * ny * StartS;
@@ -252,10 +254,11 @@ public sealed partial class World
         arc.Tc = tch; arc.Side = o;
         bool useE0 = Rnd.Unit(PurSk, 11) < 0.5;
         double ex = cx + (useE0 ? arc.E0x : arc.E1x) * arc.R, ey = cy + (useE0 ? arc.E0y : arc.E1y) * arc.R;
-        var pr = Ax.ProjectBrute(ex, ey);
-        double fx = Ax.X[pr.Seg] + (Ax.X[pr.Seg + 1] - Ax.X[pr.Seg]) * ((pr.T - Ax.T[pr.Seg]) / (Ax.T[pr.Seg + 1] - Ax.T[pr.Seg]));
-        double fy = Ax.Y[pr.Seg] + (Ax.Y[pr.Seg + 1] - Ax.Y[pr.Seg]) * ((pr.T - Ax.T[pr.Seg]) / (Ax.T[pr.Seg + 1] - Ax.T[pr.Seg]));
-        double zf = Ax.ZAt(pr.T);
+        var cp = Ch ?? Ax; // SP-1b: the connection joins the channel, not the valley axis
+        var pr = cp.ProjectBrute(ex, ey);
+        double fx = cp.X[pr.Seg] + (cp.X[pr.Seg + 1] - cp.X[pr.Seg]) * ((pr.T - cp.T[pr.Seg]) / (cp.T[pr.Seg + 1] - cp.T[pr.Seg]));
+        double fy = cp.Y[pr.Seg] + (cp.Y[pr.Seg + 1] - cp.Y[pr.Seg]) * ((pr.T - cp.T[pr.Seg]) / (cp.T[pr.Seg + 1] - cp.T[pr.Seg]));
+        double zf = cp.ZAt(pr.T);
         arc.Bottom = zf - p.profundidad_charca_m;
         Charca = arc;
         var s = new Seg { Ax = fx, Ay = fy, Bx = ex, By = ey, HalfW = wc, HalfBottom = wc, TanWall = 1e9, Tmouth = pr.T };

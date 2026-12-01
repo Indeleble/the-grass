@@ -27,13 +27,13 @@ public sealed partial class World
                     var cand = Ax.Candidates(cx, cy, hd, out double dmin); bool far = dmin - hd > SFar;
                     cf = (far ? Array.Empty<int>() : cand, far); candCache[cc] = cf;
                 }
-                var o = ComputeCell(i, j, cf.cand, cf.far);
+                var o = ComputeCell(i, j, cf.cand, cf.far, Ch != null ? ChCand[cc] : null);
                 int k = j * W + i, l = y * S + x; int hu = o.H; byte f = o.Form, lv = o.Level, fg = o.Flags;
                 foreach (var oc in Outcrops)
                 {
                     int d = DomeAt(oc, i, j); if (d <= 0) continue;
                     hu += d; if (Pri((byte)F.Aflor) < Pri(f)) { f = (byte)F.Aflor; lv = 0; }
-                    if (oc.Start) fg |= (byte)Fl.Pieza;
+                    if (oc.Start && d > Eps8) fg |= (byte)Fl.Pieza;
                 }
                 hu += RegLookup(k); if (InReg(k)) fg |= (byte)Fl.Corregida;
                 h[l] = hu; form[l] = f; lvl[l] = lv; fl[l] = fg; valid[l] = true;

@@ -107,6 +107,17 @@ public sealed class P
     public int tec_intentos { get; set; } = 64;                        // rejection sampling cap (ADR-0005)
     public double tec_manning_n { get; set; } = 0.035;               // [PREGUNTA: aplicada la recomendada]
     public double tec_radio_curva_def_m { get; set; } = 3000;          // "en una curva": radius ≤ this (CA-05e definition proposal)
+    // --- SP-1b ---
+    public int tec_cauce_modo { get; set; } = 0;                       // 0: channel = valley axis (a, c); 1: meandering channel inside the lecho (b)
+    public double tec_cauce_lambda_min_m { get; set; } = 80;          // valley wavelength of a channel meander
+    public double tec_cauce_lambda_max_m { get; set; } = 160;
+    public double tec_cauce_omega_min { get; set; } = 0.85;            // max deflection angle (rad) of the sine-generated curve
+    public double tec_cauce_omega_max { get; set; } = 1.10;
+    public double tec_cauce_margen_m { get; set; } = 2;                // extra margin (beyond separacion_nodos_min_m) from the lecho edge
+    public double tec_cauce_recto_apice_m { get; set; } = 200;         // straight channel within ± this of the start-curve apex (rule 2 literal)
+    public int tec_nopalera_modo { get; set; } = 0;                    // N0..N5
+    public int tec_drenaje_modo { get; set; } = 0;                     // D0 fill, D1 breach, D2 hybrid
+    public double tec_rotura_max_m { get; set; } = 2;                  // D2: max lowering of a cell
     public double ruido_amplificador { get; set; } = 1.0;             // CA-05g hook: noise substitute
     public ulong ruido_variante { get; set; } = 0;
 }

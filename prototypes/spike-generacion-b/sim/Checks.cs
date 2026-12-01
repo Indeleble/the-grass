@@ -23,6 +23,15 @@ public static class Checks
         return w.Cand[c].Length > 0 ? w.Ax.Project(x, y, w.Cand[c]) : w.Ax.ProjectBrute(x, y);
     }
 
+    /// <summary>SP-1b: projection on the channel polyline (= the valley axis in modes a and c).</summary>
+    public static Proj ProjCh(World w, int k)
+    {
+        if (w.Ch == null) return ProjCell(w, k);
+        int c = (k / w.W / World.Chunk) * w.CW + (k % w.W / World.Chunk);
+        double x = (k % w.W + 0.5) * World.Cell, y = (k / w.W + 0.5) * World.Cell;
+        return w.ChCand[c] != null && w.ChCand[c].Length > 0 ? w.Ch.Project(x, y, w.ChCand[c]) : w.Ch.ProjectBrute(x, y);
+    }
+
     public static CheckResult Run(World w)
     {
         var r = new CheckResult(); var p = w.Pm; var ax = w.Ax; int W = w.W; double S = p.tamano_mapa_m, C = S / 2, cell = World.Cell;
@@ -38,28 +47,29 @@ public static class Checks
         var pc = ax.ProjectBrute(C, C);
         r.Add("CA-03b", Math.Abs(pc.S) <= p.distancia_cauce_centro_max_m, $"dist={F2(Math.Abs(pc.S))}");
         double Corner(double x, double y) { double m = double.MaxValue; foreach (var (cx, cy) in new[] { (0.0, 0.0), (S, 0.0), (0.0, S), (S, S) }) m = Math.Min(m, Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))); return m; }
-        bool straight = true; double maxDev = 0;
-        for (int i = 0; i < ax.N; i++)
+        bool straight = true; double maxDev = 0; var ch = w.Ch ?? ax;
+        for (int i = 0; i < ch.N; i++)
         {
-            bool head = ax.T[i] <= p.tramo_recto_borde_rio_m, tail = ax.Length - ax.T[i] <= p.tramo_recto_borde_rio_m;
+            bool head = ch.T[i] <= p.tramo_recto_borde_rio_m, tail = ch.Length - ch.T[i] <= p.tramo_recto_borde_rio_m;
             if (!head && !tail) continue;
-            double dev = ax.Orientation < 2 ? Math.Abs(ax.Y[i] - (head ? y0 : y1)) : Math.Abs(ax.X[i] - (head ? x0 : x1));
+            double dev = ch.Orientation < 2 ? Math.Abs(ch.Y[i] - (head ? y0 : y1)) : Math.Abs(ch.X[i] - (head ? x0 : x1));
             maxDev = Math.Max(maxDev, dev); if (dev > cell / 2) straight = false;
         }
         r.Add("CA-03c", Corner(x0, y0) >= p.distancia_esquina_rio_min_m && Corner(x1, y1) >= p.distancia_esquina_rio_min_m && straight, $"corner_min={F2(Math.Min(Corner(x0, y0), Corner(x1, y1)))} straight_dev={F2(maxDev)}");
         var cauce = new List<int>(); for (int k = 0; k < w.N; k++) if (w.Form[k] == (byte)F.Cauce) cauce.Add(k);
-        var tc = new Dictionary<int, double>(); foreach (int k in cauce) tc[k] = ProjCell(w, k).T;
+        var tc = new Dictionary<int, double>(); foreach (int k in cauce) tc[k] = ProjCh(w, k).T;
         int touch = 0;
         foreach (int k in cauce) for (int d = 0; d < 8; d++)
             {
                 int i = k % W + DI8[d], j = k / W + DJ8[d]; if ((uint)i >= (uint)W || (uint)j >= (uint)W) continue;
                 int n = j * W + i; if (tc.TryGetValue(n, out double tn) && Math.Abs(tn - tc[k]) > 20) touch++;
             }
-        r.Add("CA-03d", ax.Sinuosity <= p.sinuosidad_max && touch == 0, $"sinuosity={F2(ax.Sinuosity)} touching_pairs={touch}");
+        r.Add("CA-03d", ch.Sinuosity <= p.sinuosidad_max && touch == 0, $"sinuosity={F2(ch.Sinuosity)} touching_pairs={touch}");
+        r.Metrics["sinuosidad"] = ch.Sinuosity;
 
         // ---- CA-04 ----
         int f2 = 0;
-        for (int i = 0; i + 1 < ax.N; i++) { double req = p.pendiente_cauce_min * (ax.T[i + 1] - ax.T[i]) * Units.PerMetre; if (ax.ZU[i + 1] > ax.ZU[i] - req + 1) f2++; }
+        for (int i = 0; i + 1 < ch.N; i++) { double req = p.pendiente_cauce_min * (ch.T[i + 1] - ch.T[i]) * Units.PerMetre; if (ch.ZU[i + 1] > ch.ZU[i] - req + 1) f2++; }
         int noLower8 = 0, noLower4 = 0;
         foreach (int k in cauce)
         {
@@ -321,6 +331,7 @@ public static class Checks
             r.Add("CA-19b", dryP == 0, $"charca_cells_below_visible={dryP}");
         }
         r.Add("remate-piezas", w.PieceRaiseViolations == 0, $"piece_cells_in_depressions={w.PieceRaiseViolations}");
+        Tolerancias.Run(w, r);
         return r;
     }
 

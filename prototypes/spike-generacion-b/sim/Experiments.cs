@@ -19,6 +19,7 @@ public static class Experiments
     {
         var ax = w.Ax;
         log.Line($"axis: length={Registro.F(ax.Length, "0.0")} straight={Registro.F(ax.StraightDistance, "0.0")} sinuosity={Registro.F(ax.Sinuosity, "0.000")} min_radius={Registro.F(ax.MinRadius, "0")} apex_radius={Registro.F(ax.ApexRadius, "0")} shrinks={ax.MeanderShrinks} orient={ax.Orientation} outer={ax.OuterSign}");
+        if (w.Ch != null) log.Line($"channel: length={Registro.F(w.Ch.Length, "0.0")} sinuosity={Registro.F(w.Ch.Sinuosity, "0.000")} periods={w.Ch.Periods} straight_periods={w.Ch.StraightPeriods} vmax={Registro.F(w.ChVMax, "0.0")} ratio_min={Registro.F(w.ChRatioMin, "0.000")} valley_slope={Registro.F(ax.PImposed, "0.000000")} drop_m={Registro.F(ax.PImposed * ax.Length, "0.00")}");
         log.Line($"start: cell={w.StartCell} s={Registro.F(w.StartS, "0.0")} ramblas={w.Ramblas.Count} meanders={w.Meanders.Count} outcrops={w.Outcrops.Count}/{w.OutcropTarget} area_km2={Registro.F(w.OutcropAreaKm2, "0.00")}");
         log.Line($"remate: drain_rounds=[{string.Join(",", w.DrainRoundsLog)}] drain_passes={w.DrainPasses} pits_left={w.PitsAfterDrain} drain_raised={w.DrainRaised} piece_violations={w.PieceRaiseViolations} registro_cells={w.RegCells.Length} registro_bytes={w.RegCells.Length * 9} eps4={w.Eps4} eps8={w.Eps8}");
         log.Line($"veg: arranque={w.ArranqueCount} madera={Registro.F(w.MaderaM3, "0.0")} lena={Registro.F(w.LenaM3, "0.0")}/{Registro.F(w.LenaObjetivoM3, "0.0")} zone_ha={Registro.F(w.ZoneHa, "0.0")} nopal={w.NopalCount} nopal_radius_m={Registro.F(w.NopalRadiusM, "0.0")} nopal_in_rellano_pct={Registro.F(w.NopalInRellanoPct, "0.0")} ribera={w.RiberaCount}/{w.RiberaTarget} dispersa={w.DispersaCount}");
@@ -112,16 +113,60 @@ public static class Experiments
             string seed = $"s-{s:000}";
             var w = Make(p, seed, a); w.Run(settle: true, view: false);
             var r = Checks.Run(w); n++; hashes.Add(w.StateHash(out _)); tot.Add(w.PhaseMs.Values.Sum());
+            DrainMetrics(w, r);
             foreach (var kv in r.R) { pass.TryAdd(kv.Key, 0); if (kv.Value.ok) pass[kv.Key]++; }
             foreach (var kv in r.Metrics) { if (!metrics.ContainsKey(kv.Key)) metrics[kv.Key] = new(); metrics[kv.Key].Add(kv.Value); }
             var fails = r.R.Where(kv => !kv.Value.ok).Select(kv => kv.Key + "[" + kv.Value.detail + "]");
-            log.Line($"{seed}: radius_min={Registro.F(w.Ax.MinRadius, "0")} sinu={Registro.F(w.Ax.Sinuosity, "0.000")} registro={w.RegCells.Length} t={Registro.F(w.PhaseMs.Values.Sum() / 1000, "0.00")}s FAILS: {string.Join(" | ", fails)}");
+            log.Line($"{seed}: radius_min={Registro.F(w.Ax.MinRadius, "0")} sinu_valley={Registro.F(w.Ax.Sinuosity, "0.000")} sinu_channel={Registro.F((w.Ch ?? w.Ax).Sinuosity, "0.000")} drop_m={Registro.F(w.Ax.PImposed * w.Ax.Length, "0.00")} registro={w.RegCells.Length} t={Registro.F(w.PhaseMs.Values.Sum() / 1000, "0.00")}s FAILS: {string.Join(" | ", fails)}");
         }
         log.Line("=== summary ===");
         foreach (var kv in pass) log.Line($"{kv.Key}: {kv.Value}/{n}");
-        foreach (var kv in metrics) log.Line($"metric {kv.Key}: median={Registro.F(Banco.Mediana(kv.Value), "0.###")} max={Registro.F(kv.Value.Max(), "0.###")} seeds_nonzero={kv.Value.Count(v => v > 0)}");
+        foreach (var kv in metrics) log.Line($"metric {kv.Key}: min={Registro.F(kv.Value.Min(), "0.###")} median={Registro.F(Banco.Mediana(kv.Value), "0.###")} max={Registro.F(kv.Value.Max(), "0.###")} seeds_nonzero={kv.Value.Count(v => v > 0)}");
         log.Line($"CA-02 distinct_hashes={hashes.Count}/{n}");
         log.Line($"time_s: median={Registro.F(Banco.Mediana(tot) / 1000, "0.00")} max={Registro.F(tot.Max() / 1000, "0.00")}");
+    }
+
+    /// <summary>SP-1b B7: what the remate touches (registro), split by form, raise and lowering.</summary>
+    static void DrainMetrics(World w, CheckResult r)
+    {
+        long up = 0, down = 0, mes = 0, mesCells = 0, deep = 0, roca = 0; double sumUp = 0, sumDown = 0; int maxUp = 0, maxDown = 0;
+        for (int k = 0; k < w.N; k++) { if (w.Form[k] == (byte)F.Meseta) mesCells++; if ((w.Flags[k] & (byte)Fl.Roca) != 0) roca++; }
+        for (int n = 0; n < w.RegCells.Length; n++)
+        {
+            int d = w.RegDelta[n], k = w.RegCells[n];
+            if (d > 0) { up++; sumUp += d; maxUp = Math.Max(maxUp, d); } else if (d < 0) { down++; sumDown -= d; maxDown = Math.Max(maxDown, -d); if (-d > 10000) deep++; }
+            if (d != 0 && w.Form[k] == (byte)F.Meseta) mes++;
+        }
+        r.Metrics["drn_touched_pct"] = 100.0 * w.RegCells.Length / w.N;
+        r.Metrics["drn_raised_pct"] = 100.0 * up / w.N; r.Metrics["drn_lowered_pct"] = 100.0 * down / w.N;
+        r.Metrics["drn_meseta_touched_pct_of_meseta"] = 100.0 * mes / Math.Max(1, mesCells);
+        r.Metrics["drn_mean_raise_m"] = up == 0 ? 0 : sumUp / up / 1e4; r.Metrics["drn_max_raise_m"] = maxUp / 1e4;
+        r.Metrics["drn_mean_lower_m"] = down == 0 ? 0 : sumDown / down / 1e4; r.Metrics["drn_max_lower_m"] = maxDown / 1e4;
+        r.Metrics["drn_lowered_over_1m_cells"] = deep; r.Metrics["roca_marked_cells"] = roca;
+        r.Metrics["registro_mb_9B"] = w.RegCells.Length * 9 / 1e6; r.Metrics["remate_s"] = w.PhaseMs["remate"] / 1000;
+    }
+
+    // B6: nopalera placement modes on the same worlds (only the mode in params enters the hash).
+    public static void Nopalera(Args a, P p, Registro log)
+    {
+        int count = a.Int("count", 100); var agg = new Dictionary<int, List<NopalStats>>();
+        for (int s = 0; s < count; s++)
+        {
+            string seed = $"s-{s:000}"; var w = Make(p, seed, a); w.Run(settle: false, view: false);
+            var parts = new List<string>();
+            for (int m = 0; m <= 5; m++)
+            {
+                var st = w.NopalMeasure(w.NopalSim(m)); if (!agg.ContainsKey(m)) agg[m] = new(); agg[m].Add(st);
+                parts.Add($"N{m}[n={st.Count} rel={Registro.F(st.InRellanoPct, "0.0")}% relfund={Registro.F(st.InFundidoPct, "0.0")}% med={Registro.F(st.MedianDistM, "0")} r90={Registro.F(st.R90M, "0")} maxha={st.MaxPerHa}]");
+            }
+            log.Line($"{seed}: " + string.Join(" ", parts));
+        }
+        log.Line("=== summary (median / worst over seeds) ===");
+        foreach (var (m, l) in agg)
+        {
+            List<double> V(Func<NopalStats, double> f) => l.Select(f).ToList();
+            log.Line($"N{m}: placed_min={l.Min(x => x.Count)} seeds_with_974={l.Count(x => x.Count >= p.nopalera_plantas_min)}/{l.Count} in_rellano_pct med={Registro.F(Banco.Mediana(V(x => x.InRellanoPct)), "0.0")} max={Registro.F(l.Max(x => x.InRellanoPct), "0.0")} in_rellano_fundido_pct med={Registro.F(Banco.Mediana(V(x => x.InFundidoPct)), "0.0")} median_dist_m med={Registro.F(Banco.Mediana(V(x => x.MedianDistM)), "0")} mean_dist_m med={Registro.F(Banco.Mediana(V(x => x.MeanDistM)), "0")} r90_m med={Registro.F(Banco.Mediana(V(x => x.R90M)), "0")} max={Registro.F(l.Max(x => x.R90M), "0")} max_per_ha med={Registro.F(Banco.Mediana(V(x => x.MaxPerHa)), "0")} max={Registro.F(l.Max(x => x.MaxPerHa), "0")}");
+        }
     }
 
     // M6: CA-05g — the relief noise never reaches terraces or scarps.

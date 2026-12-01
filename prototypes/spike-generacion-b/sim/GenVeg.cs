@@ -41,7 +41,7 @@ public sealed partial class World
             return true;
         }
         // arranque (chopo): rank by key
-        var chopo = zone.Where(k => { var c = Capa[k]; return (c == Sub.Limo || c == Sub.Arena || c == Sub.Arcilla) && (Flags[k] & (byte)Fl.Roca) == 0 && !IsWaterForm(Form[k]) && Math.Abs(SDm[k]) <= p.chopo_banda_agua_max_m * 10; })
+        var chopo = zone.Where(k => { var c = Capa[k]; return (c == Sub.Limo || c == Sub.Arena || c == Sub.Arcilla) && (Flags[k] & (byte)Fl.Roca) == 0 && !IsWaterForm(Form[k]) && DCm[k] <= p.chopo_banda_agua_max_m * 10; })
             .Select(k => (key: Rnd.Bits(purA, (ulong)k), k)).OrderBy(a => a.key).ThenBy(a => a.k).Select(a => a.k).ToList();
         int cap = Math.Min(p.plantas_arranque_max, (int)Math.Floor(p.densidad_arranque_max_por_ha * ZoneHa));
         LenaObjetivoM3 = p.lena_arranque_min_m3 * p.factor_calendario;
@@ -52,26 +52,12 @@ public sealed partial class World
             occupied.Add(k); plants.Add(new Plant(k, 1, (ushort)(20 + Rnd.Bits(purAge, (ulong)k, 1) % 10)));
             ArranqueCount++; MaderaM3 += p.chopo_madera_m3; LenaM3 += p.chopo_lena_m3;
         }
-        // nopalera: by distance to the start, then row and column
-        double rn = p.nopalera_radio_m / Cell; long rn2 = (long)Math.Floor(rn * rn); int bn = (int)Math.Ceiling(rn) + 1;
-        var nop = new List<(long d, int k)>();
-        for (int j = Math.Max(0, sj - bn); j <= Math.Min(W - 1, sj + bn); j++)
-            for (int i = Math.Max(0, si - bn); i <= Math.Min(W - 1, si + bn); i++)
-            {
-                long dx = i - si, dy = j - sj, d = dx * dx + dy * dy; int k = j * W + i; if (d > rn2) continue;
-                var c = Capa[k];
-                if ((c == Sub.Grava || c == Sub.Limo || c == Sub.Arena) && (Flags[k] & (byte)Fl.Roca) == 0 && !IsWaterForm(Form[k]) && Math.Abs(SDm[k]) >= p.nopal_banda_agua_min_m * 10) nop.Add((d, k));
-            }
-        nop.Sort((a, b) => a.d != b.d ? a.d.CompareTo(b.d) : a.k.CompareTo(b.k));
-        long maxD = 0; int inRel = 0;
-        foreach (var (d, k) in nop)
-        {
-            if (NopalCount >= Math.Min(p.nopalera_plantas_min, p.nopalera_plantas_max)) break;
-            if (occupied.Contains(k) || !Spaced(k, p.nopal_distancia_min_m)) continue;
-            occupied.Add(k); plants.Add(new Plant(k, 2, (ushort)(10 + Rnd.Bits(purAge, (ulong)k, 2) % 10))); NopalCount++;
-            if (d > maxD) maxD = d; if ((Flags[k] & (byte)Fl.Rellano) != 0) inRel++;
-        }
-        NopalRadiusM = Math.Sqrt(maxD) * Cell; NopalInRellanoPct = NopalCount == 0 ? 0 : 100.0 * inRel / NopalCount;
+        // nopalera (SP-1b: placement modes in Nopalera.cs; mode 0 = rule 8 as written, same result as SP-1)
+        _occChopo = new HashSet<int>(occupied);
+        var nopCells = NopalPlace(p.tec_nopalera_modo, occupied);
+        foreach (int k in nopCells) { occupied.Add(k); plants.Add(new Plant(k, 2, (ushort)(10 + Rnd.Bits(purAge, (ulong)k, 2) % 10))); NopalCount++; }
+        var ns = NopalMeasure(nopCells);
+        NopalRadiusM = nopCells.Count == 0 ? 0 : nopCells.Max(k => Math.Sqrt(Dist2C(k, StartCell))) * Cell; NopalInRellanoPct = ns.InRellanoPct;
         // ribera: band along the channel and the charca
         ulong purR = KeyedRandom.Purpose("vegetacion.ribera");
         var charcaCells = new HashSet<int>(); for (int k = 0; k < N; k++) if (Form[k] == (byte)F.Charca || Form[k] == (byte)F.Conexion) charcaCells.Add(k);
@@ -81,7 +67,7 @@ public sealed partial class World
         {
             if ((k & 0xFFFF) == 0) Ctx.Check();
             if (IsWaterForm(Form[k]) || (Flags[k] & (byte)Fl.Roca) != 0) continue;
-            bool inb = Math.Abs(SDm[k]) <= (wc + p.ancho_ribera_m) * 10;
+            bool inb = DCm[k] <= (wc + p.ancho_ribera_m) * 10;
             if (!inb && charcaCells.Count > 0)
             {
                 int ci = k % W, cj = k / W;
@@ -124,7 +110,7 @@ public sealed partial class World
     // ---------------- Rule 9: non-explicit settling (S-ne) ----------------
     public double SolveNormalDepth(double qm3s)
     {
-        double B1 = 2 * wc, B2 = 2 * (wb - wc), S = Math.Sqrt(Ax.PImposed), n = Pm.tec_manning_n;
+        double B1 = 2 * wc, B2 = 2 * (wb - wc), S = Math.Sqrt((Ch ?? Ax).PImposed), n = Pm.tec_manning_n;
         double Q(double y)
         {
             double R23(double r) { double c = DetMath.Cbrt(r); return c * c; }
@@ -145,8 +131,9 @@ public sealed partial class World
         int Level(int k)
         {
             int c = (k / W / Chunk) * CW + (k % W / Chunk);
-            var pr = Ax.Project((k % W + 0.5) * Cell, (k / W + 0.5) * Cell, Cand[c].Length > 0 ? Cand[c] : FullCand());
-            return Units.Q(Ax.ZAt(pr.T)) + yU;
+            var cp = Ch ?? Ax; var cc = Ch != null ? ChCand[c] : Cand[c];
+            var pr = cp.Project((k % W + 0.5) * Cell, (k / W + 0.5) * Cell, cc.Length > 0 ? cc : FullCand());
+            return Units.Q(cp.ZAt(pr.T)) + yU;
         }
         int[] di = { 1, -1, 0, 0 }, dj = { 0, 0, 1, -1 };
         var q = new Queue<int>();
@@ -166,7 +153,7 @@ public sealed partial class World
     }
 
     int[]? _full;
-    int[] FullCand() => _full ??= Enumerable.Range(0, Ax.N - 1).ToArray();
+    int[] FullCand() => _full ??= Enumerable.Range(0, (Ch ?? Ax).N - 1).ToArray();
 
     // ---------------- V-cpu: data for the terrain view (Terrain3D-like regions) and plant instances ----------------
     void BuildView()

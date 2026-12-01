@@ -4,7 +4,7 @@ using System.Diagnostics;
 
 namespace Gen;
 
-public struct CellOut { public int H; public int Clip; public byte Form, Level, Flags; public int SDm; }
+public struct CellOut { public int H; public int Clip; public byte Form, Level, Flags; public int SDm, DCm; }
 
 public sealed partial class World
 {
@@ -25,6 +25,7 @@ public sealed partial class World
         var cand = Ax.Candidates(cx, cy, hd, out double dmin);
         Far[c] = dmin - hd > SFar;
         Cand[c] = Far[c] ? Array.Empty<int>() : cand;
+        if (Ch != null) ChunkChannelCandidates(c, hd, dmin);
     }
 
     public int[] ChunkOrderList()
@@ -48,13 +49,13 @@ public sealed partial class World
     }
 
     // ---------------- Pass 1: relief, pieces, features (rules 2–4) ----------------
-    public CellOut ComputeCell(int i, int j, int[] cand, bool far)
+    public CellOut ComputeCell(int i, int j, int[] cand, bool far, int[]? chCand = null)
     {
         var p = Pm; var o = new CellOut();
         double x = (i + 0.5) * Cell, y = (j + 0.5) * Cell, h;
         if (far)
         {
-            o.Form = (byte)F.Meseta; o.SDm = 999999;
+            o.Form = (byte)F.Meseta; o.SDm = 999999; o.DCm = 999999;
             h = HmAbs + p.tec_ruido_meseta_m * p.ruido_amplificador * Noise.Coarse(x, y) + p.tec_ruido_fino_m * p.ruido_amplificador * Noise.Fine(x, y);
         }
         else
@@ -64,13 +65,29 @@ public sealed partial class World
             o.SDm = (int)Math.Round(pr.S * 10);
             var b = BandsAt(pr.T, side);
             h = Profile(sa, pr.T, b, out F f, out byte lv, out bool sand);
+            double dch = sa;
+            if (Ch != null)
+            {
+                // SP-1b (b): channel cells by distance to the channel polyline; the rest of the lecho at the valley bed + depth
+                if (chCand != null && chCand.Length > 0 && sa <= wb + 30)
+                {
+                    var pc = Ch.Project(x, y, chCand); dch = Math.Abs(pc.S);
+                    if (f == F.Cauce || f == F.Lecho)
+                    {
+                        if (dch <= wc) { f = F.Cauce; h = Ch.ZAt(pc.T); }
+                        else { f = F.Lecho; h = Ax.ZAt(pr.T) + P0; }
+                    }
+                }
+                else if (f == F.Cauce) { f = F.Lecho; h = Ax.ZAt(pr.T) + P0; }
+            }
+            o.DCm = (int)Math.Round(dch * 10);
             o.Form = (byte)f; o.Level = lv;
             if (sand) o.Flags |= (byte)Fl.Arena;
             NoiseAmp(sa, b, out double ca, out double fa);
             if (ca > 0) h += ca * p.ruido_amplificador * Noise.Coarse(x, y);
             if (fa > 0) h += fa * p.ruido_amplificador * Noise.Fine(x, y);
             if (f == F.Cauce) o.Flags |= (byte)Fl.Pieza;
-            if (f == F.Lecho && sa <= wc + p.separacion_nodos_min_m) o.Flags |= (byte)(Fl.Pieza | Fl.Orilla);
+            if (f == F.Lecho && dch <= wc + p.separacion_nodos_min_m) o.Flags |= (byte)(Fl.Pieza | Fl.Orilla);
             if (f == F.Escarpe && lv == 1 && side == Ax.OuterSign && Math.Abs(pr.T - TApex) <= p.tec_curva_inicio_semilongitud_m) o.Flags |= (byte)(Fl.Pieza | Fl.CurvaEscarpe);
         }
         double dsx = x - StartX, dsy = y - StartY;
@@ -138,9 +155,9 @@ public sealed partial class World
             for (int j = cj * Chunk; j < cj * Chunk + Chunk; j++)
                 for (int i = ci * Chunk; i < ci * Chunk + Chunk; i++)
                 {
-                    var o = ComputeCell(i, j, Cand[c], Far[c]);
+                    var o = ComputeCell(i, j, Cand[c], Far[c], Ch != null ? ChCand[c] : null);
                     int k = j * W + i;
-                    H[k] = o.H; Form[k] = o.Form; Level[k] = o.Level; Flags[k] = o.Flags; SDm[k] = o.SDm;
+                    H[k] = o.H; Form[k] = o.Form; Level[k] = o.Level; Flags[k] = o.Flags; SDm[k] = o.SDm; DCm[k] = o.DCm;
                     if (o.Clip != 0) clips.Add((k, o.Clip));
                 }
             _clipByChunk[c] = clips;
@@ -216,7 +233,7 @@ public sealed partial class World
                         int d = DomeAt(o, i, j); if (d <= 0) continue;
                         int k = j * W + i; H[k] += d; Base[k] += d;
                         if (Pri((byte)F.Aflor) < Pri(Form[k])) { Form[k] = (byte)F.Aflor; Level[k] = 0; }
-                        if (o.Start) Flags[k] |= (byte)Fl.Pieza;
+                        if (o.Start && d > Eps8) Flags[k] |= (byte)Fl.Pieza; // SP-1b edge fix: the rim thinner than ε is not part of the piece
                     }
             }
         });
@@ -240,6 +257,7 @@ public sealed partial class World
 
     void Drain()
     {
+        if (Pm.tec_drenaje_modo != 0) { DrainBreach(Pm.tec_drenaje_modo == 2); return; }
         double tanD = DetMath.TanDeg(Pm.pendiente_drenaje_min_grados);
         Eps4 = (int)Math.Ceiling(Cell * tanD * Units.PerMetre); Eps8 = (int)Math.Ceiling(Cell * 1.4142135623730951 * tanD * Units.PerMetre);
         // Priority-flood with a finite ε (variant of Barnes et al. 2014): cells are finalised in increasing order of their FINAL
@@ -275,6 +293,59 @@ public sealed partial class World
         }
     }
     public List<int> DrainRoundsLog = new();
+    public int DrainLowered, BreachFails, BreachOk;
+
+    /// <summary>SP-1b D1/D2: priority-flood that, when it reaches a cell lower than its spill, lowers the path back to the outlet
+    /// (each cell ≤ the next upstream − ε) instead of raising the cell. Pieces and outlets are never lowered: then it fills (D0).
+    /// D2 (hybrid): breach only if no cell drops more than tec_rotura_max_m below its pre-remate height; else fill.</summary>
+    void DrainBreach(bool hybrid)
+    {
+        double tanD = DetMath.TanDeg(Pm.pendiente_drenaje_min_grados);
+        Eps4 = (int)Math.Ceiling(Cell * tanD * Units.PerMetre); Eps8 = (int)Math.Ceiling(Cell * 1.4142135623730951 * tanD * Units.PerMetre);
+        int maxLower = hybrid ? Units.Q(Pm.tec_rotura_max_m) : int.MaxValue;
+        var closed = new bool[N]; var parent = new int[N]; Array.Fill(parent, -1);
+        var open = new PriorityQueue<int, long>(1 << 16);
+        for (int k = 0; k < N; k++) if (IsSink(Form[k])) { closed[k] = true; open.Enqueue(k, ((long)H[k] << 25) | (uint)k); }
+        var path = new List<(int cell, int h)>();
+        int EpsBetween(int a, int b) => (a % W != b % W && a / W != b / W) ? Eps8 : Eps4;
+        int iter = 0;
+        while (open.Count > 0)
+        {
+            int c = open.Dequeue();
+            if ((++iter & 0xFFFF) == 0) Ctx.Check();
+            int ci = c % W, cj = c / W;
+            for (int dj = -1; dj <= 1; dj++)
+                for (int di = -1; di <= 1; di++)
+                {
+                    if (di == 0 && dj == 0) continue;
+                    int ni = ci + di, nj = cj + dj;
+                    if ((uint)ni >= (uint)W || (uint)nj >= (uint)W) continue;
+                    int n = nj * W + ni; if (closed[n]) continue;
+                    closed[n] = true; parent[n] = c;
+                    if (H[n] < H[c])
+                    {
+                        // try to breach: walk c → parent … lowering each cell to (downhill neighbour's required height)
+                        path.Clear(); bool ok = true; int req = H[n] - EpsBetween(n, c), m = c;
+                        while (true)
+                        {
+                            if (H[m] <= req) break;
+                            if (IsSink(Form[m]) || (Flags[m] & (byte)Fl.Pieza) != 0 || (hybrid && Base[m] - req > maxLower) || path.Count > 20000) { ok = false; break; }
+                            path.Add((m, req));
+                            int pm = parent[m]; if (pm < 0) { ok = false; break; }
+                            req -= EpsBetween(m, pm); m = pm;
+                        }
+                        if (ok) { foreach (var (cell, h) in path) { H[cell] = h; DrainLowered++; } BreachOk++; }
+                        else
+                        {
+                            BreachFails++;
+                            if ((Flags[n] & (byte)Fl.Pieza) != 0) { PieceRaiseViolations++; PieceViolByForm[Form[n]]++; if (PieceViolCells.Count < 20) PieceViolCells.Add(n); }
+                            else { H[n] = H[c] + EpsBetween(n, c); DrainRaised++; }
+                        }
+                    }
+                    open.Enqueue(n, ((long)H[n] << 25) | (uint)n);
+                }
+        }
+    }
 
     void BuildRegistro()
     {

@@ -119,7 +119,26 @@ public sealed class Axis
     }
 
     /// <summary>Bed height (m) at arc length t, linear in t (same as the samples).</summary>
-    public double ZAt(double t) => PImposed * (Length - t) + Z[N - 1];
+    public double ZAt(double t)
+    {
+        if (!Interp) return PImposed * (Length - t) + Z[N - 1];
+        int k = Array.BinarySearch(T, t); if (k >= 0) return Z[k];
+        k = Math.Clamp(~k - 1, 0, N - 2); double f = (t - T[k]) / (T[k + 1] - T[k]);
+        return Z[k] + (Z[k + 1] - Z[k]) * f;
+    }
+
+    /// <summary>SP-1b: a channel polyline whose bed is sampled per vertex (z of the valley at the vertex abscissa).</summary>
+    public bool Interp;
+    public double[] TV = [];      // valley abscissa of each channel vertex
+    public int Periods, StraightPeriods;
+
+    public void SetSlope(double pImposed)
+    {
+        PImposed = pImposed;
+        for (int i = 0; i < N; i++) { Z[i] = Z[N - 1] + PImposed * (Length - T[i]); ZU[i] = Units.Q(Z[i]); }
+    }
+
+    public void Measure() { double dx = X[N - 1] - X[0], dy = Y[N - 1] - Y[0]; StraightDistance = Math.Sqrt(dx * dx + dy * dy); Sinuosity = Length / StraightDistance; }
 
     public double SegDist2(int k, double px, double py, out double tau)
     {
