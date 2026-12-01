@@ -25,6 +25,7 @@ relacionados:
   - docs/40-decisiones/adr-0003-comandos.md
   - docs/40-decisiones/adr-0004-numeros-exactos.md
   - docs/40-decisiones/adr-0005-azar-determinista.md
+  - docs/40-decisiones/adr-0006-entidades.md
   - docs/40-decisiones/adr-0007-datos-y-convenciones.md
 sustituye: nada
 ---
@@ -32,13 +33,13 @@ sustituye: nada
 # ADR-0008 — Rejilla del terreno
 
 ## Resumen
-El terreno, el agua y casi todos los sistemas del mundo leen y escriben datos por celda; hace falta fijar una sola rejilla con su celda, su altura, sus capas, sus trozos, sus caras, su dueño y cómo se edita, se invalida y se guarda. Se propone una rejilla de 2 m (la de ADR-0001), alturas enteras en `int32`, trozos de 16 × 16 celdas comunes a todas las capas, un único dueño (`TerrainGrid`, en `src/Simulation`) que aplica las ediciones en la etapa `Terrain` de la fase 1 y publica las celdas cambiadas, y un guardado por trozos editados sobre la semilla; la unidad de la altura, la forma de la columna de estratos y el guardado quedan como `[PREGUNTA]` con su recomendada.
+El terreno, el agua y casi todos los sistemas del mundo leen y escriben datos por celda; hace falta fijar una sola rejilla con su celda, su altura, sus capas, sus trozos, sus caras, su dueño y cómo se edita, se invalida y se guarda. Se propone una rejilla de 2 m (la de ADR-0001), alturas enteras en `int32`, trozos de 16 × 16 celdas comunes a todas las capas, un único dueño (`TerrainGrid`, en `src/Simulation`) que aplica las ediciones en la etapa `Terrain` de la fase 1 y publica las celdas cambiadas, y un guardado por trozos editados sobre la semilla; la unidad de la altura, la forma de la columna de estratos, el suelo, el escalón vertical, la memoria y el guardado los confirmó el usuario el 2026-12-01.
 
 ## Fecha de la decisión
 Pendiente (borrador del 2026-12-01).
 
 ## Última verificación
-2026-12-01: frente a ADR-0001 a 0005 y 0007 (aprobados) y a la documentación de Terrain3D (Context7). Sin código en `src/`.
+2026-12-01: frente a ADR-0001 a 0007 (aprobados) y a la documentación de Terrain3D (Context7). Sin código en `src/`.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -79,7 +80,7 @@ Pendiente (borrador del 2026-12-01).
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0001, 0002, 0003, 0004, 0005 y 0007 (aprobados). ADR-0006 (tablas de entidades): **sin escribir**; las entidades sobre la rejilla (D6) usan sus tablas, pero la rejilla solo guarda su huella, así que no bloquea esta decisión |
+| Depende de | ADR-0001, 0002, 0003, 0004, 0005 y 0007 (aprobados). ADR-0006 (tablas de entidades, aprobado): D2 llama a las rejillas «arrays por índice de celda (ADR-0008)» y D3 exige que todo índice sea derivado y se pruebe «reconstruido = incremental»; las entidades sobre la rejilla (D6) usan sus tablas y la rejilla solo guarda su huella |
 | Permite | ADR-0009 (generación: entrega la rejilla inicial), ADR-0010 (publicación: versiones por trozo), ADR-0012 (guardado: estado exportable de D10), ADR-0013 (humedad y acuífero: misma rejilla y trozos), ADR-0014 (rutas: lectura de cotas y ocupación), ADR-0017 (render del terreno) |
 | Bloquea | Toda historia de terreno, terraformación, generación, suelo, minería, zonas, cultivos y caminos que lea o escriba una capa por celda; la primera historia del agua (entrada de cotas) |
 | Nota de orden | Bloque fundacional, tras ADR-0004. ADR-0013 condiciona las capas de humedad (vision-general, revisión del technical-director): aquí solo se reserva su sitio |
@@ -106,7 +107,7 @@ Todos los sistemas del mundo hablan de «celdas», pero nadie ha fijado qué es 
 - Sin spike propio: las cifras de memoria son **E** (cuenta propia). El guardado por trozos lo mide SP-9.
 
 ## Decisión
-Las decisiones con coste o con varias opciones razonables llevan `[PREGUNTA]` y la recomendada; el resto es consecuencia de los ADR aprobados.
+Las decisiones con coste o con varias opciones razonables las confirmó el usuario el 2026-12-01 (ver «Decisión del usuario»); el resto es consecuencia de los ADR aprobados.
 
 ### D1. Celda, tamaño e índices (consecuencia de ADR-0001)
 - **Celda cuadrada de 2 m**, `A_celda` = 4 m² = 40 000 cm². Mapa de 4 km: 2000 × 2000 celdas; 8 km: 4000 × 4000. El lado del mapa en celdas sale del tamaño elegido en la creación de la partida (`partida/inicio-y-fin`) y debe ser múltiplo de 16 (validación).
@@ -336,6 +337,35 @@ Sesión sin ventana; revisión propia (regla de ahorro), con estas lentes:
 - **Arquitectura:** respeta ADR-0001 (rejilla, caras), 0002 (fase 1, hash, sin copiar rejillas por paso), 0003 (etapa `Terrain`, atomicidad) y 0004 (cm³ y condición de D1). Propone un módulo nuevo `World/Terrain` dentro de `src/Simulation` (sin ensamblado nuevo).
 - **Sincronía con las especificaciones:** `channelWidth`/`channelBed`, `ElevationEdits`/`ChannelEdits`, `A_celda`, `lado_celda`, `espesor_capa_m` coinciden con `agua-nucleo.md`, obras hidráulicas, minería y terraformación. Diferencias: `bedElevation` (`float32` en `agua-nucleo.md`, entero aquí) y V14 de generación (riesgos). No se compararon los nombres de suelo, zonas, cultivos y caminos más allá de sus filas TR.
 - Conviene pasarlo por `technical-director` y `godot-csharp-specialist` antes de aprobarlo, y `/architecture-review` en otra sesión.
+
+## Revisión previa a la escritura
+Hecha el 2026-12-01 por la sesión `rev-rejilla`, con dos especialistas en paralelo (solo lectura). **Ninguno bloquea de forma terminante, pero el `technical-director` marca cuatro bloqueos de aprobación que no se han corregido porque tocan el diseño y los decide la principal con el usuario.**
+
+### `technical-director`: CONCERNS
+Bloqueos (sin corregir salvo el 1):
+1. ADR-0006 figuraba «sin escribir»: **corregido** en `relacionados`, «Depende de» y «Última verificación».
+2. Las capas dispersas (pila de rellenos, subidas de cota, canales) como diccionario chocan con el orden canónico: ADR-0006 D3 dice que un índice basado en `Dictionary` solo se consulta, nunca se recorre, y D4 fijó para cultivos una tabla de clave natural. Propuesta: tabla de clave natural ordenada por celda o por cara (patrón ADR-0006 D4); D9 debe citar ADR-0006 en la fila de cultivos. **Pendiente.**
+3. El sustrato se guarda como `byte` (el entero de contenido de ADR-0007 punto 9 «nunca se guarda»). Propuesta: exportar y hashear por ordinal con la lista de IDs delante (ADR-0006 D8) y validar el máximo de 256 sustratos con mods (TR-mapa-006). **Pendiente.**
+4. La fórmula de la capa restante de D3 (a) (`min(superficie, techo de la capa) − techo del fondo`) falla tras excavar y rellenar, y D3 no dice quién rebaja el techo del fondo al excavar por debajo; con ello falla el primer criterio de validación. Opciones: (A, recomendada) derivar: capa restante = `max(0, min(fondo de la pila, techo inicial de la capa) − techo del fondo)`, con el fondo de la pila = `superficie − Σ espesores de la pila` y `techo del fondo = min(techo del fondo, superficie)` al excavar, sin memoria extra; (B) guardar el techo actual de la capa (+4 B por celda, +16 MB a 4 km y +64 MB a 8 km). Hay que decir también dónde está el techo inicial de la capa en los afloramientos. **Pendiente de decisión del usuario.**
+
+Menores pendientes (se aplican con las correcciones de arriba o en la aprobación):
+- D6 y D8: las subidas las escriben los manejadores a través de `ITerrainEditor` inyectado (ADR-0003 D6); y si las subidas se derivan de las huellas, son derivadas (ni guardado ni hash, con su test).
+- D10: «capas dispersas enteras» no incluye las de cultivos ni caminos (cada sistema exporta lo suyo, ADR-0006 D2); la lista de trozos editados se guarda pero no entra en el hash.
+- D5 y D12: `lado_trozo_celdas` en `data/agua/` es unidad de guardado y de alineación con Terrain3D: constante técnica de la rejilla que el agua lee, o validación igual a 16 y registro en el guardado; no crear `data/mundo/rejilla` si no tiene parámetros.
+- «Requisitos que cubre»: marcar «(parte)» TR-cam-009, TR-veg-002, TR-zonas-001/004 (el Bosque de difuntos de TR-zonas-004 no está en D9: `[PREGUNTA]` o remitir a su ADR); añadir TR-edif-001 (parte: tamaño de celda) y TR-min-001 (parte: columna por sustrato).
+- D1: la conversión `floor(pos / 2 m)` se hace al emitir el comando y el comando lleva índices de celda, no `double`.
+- D5: pendiente para ADR-0017 si la altura es de centro de celda o de vértice (2000 celdas, 2001 vértices); sin verificar.
+
+### `godot-csharp-specialist`: CONCERNS (sin bloqueos de diseño)
+Limitación: Context7 no estuvo disponible para el agente; nada de Terrain3D (tamaños de región, `vertex_spacing`, tope de regiones) está verificado y sigue marcado «sin verificar».
+Mayores, a corregir antes de aprobar (no aplicados: tocan la interfaz y el diseño de D3/D4):
+1. `CopyChunk(..., Span<int>)` no sirve para `Column` (`byte`, `byte`, `int32`), `Occupancy` (`byte`) ni `Faces` (disperso): copia por capa (`CopyRelief`, `CopyOccupancy`, `CopyColumn`) o genérico `CopyChunk<T> where T : unmanaged`, más una enumeración aparte para las dispersas.
+2. Los «6 B por celda» de la base de la columna en un `struct { byte, byte, int }` son 8 B por el relleno; guardarla como tres arreglos paralelos (`byte[]`, `byte[]`, `int[]`) mantiene los 6 B (24 MB a 4 km) y mejora hash y copia por filas.
+3. El orden de iteración de `Dictionary<int,T>` no está garantizado tras borrados: ordenar claves o usar contenedor ordenado; test «mismo estado por caminos distintos, mismo hash»; no usar `GetHashCode` de `record struct` en caminos que afecten al resultado (se solapa con el bloqueo 2 del director).
+Menores: validar `lado_trozo_celdas` como potencia de 2 que divide 256 y el lado del mapa múltiplo de él; restar y multiplicar en `long` el volumen (`checked` en Debug); definir `TerrainEdit` (`readonly struct`, `in`), `ReasonCode`, `StrataColumnView` (`readonly ref struct`, sin captura), `CellOccupancy`, `FaceChannel`, y decir que los spans del `TerrainChangeSet` solo valen durante el paso; fijar little-endian al hashear `int[]` como bytes (ADR-0002) y separar el objetivo de hash a 8 km (~15–20 ms); guardar `ChunkVersion` en arreglos planos (`long[]` por grupo).
+
+### Resultado
+Con dos CONCERNS y cuatro bloqueos de aprobación del director (el 1 ya corregido), el ADR no está listo para aprobarse: faltan los bloqueos 2–4 y los mayores del especialista, que se resuelven con un `/architecture-decision` de revisión de la principal.
 
 ## Decisión del usuario
 El 2026-12-01 el usuario confirmó las nueve recomendadas (abajo). El documento sigue en `borrador` hasta que la principal lo apruebe.
