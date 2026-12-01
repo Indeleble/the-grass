@@ -1,0 +1,89 @@
+# garantias garantias --count 3 --size 8000 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion-b\prototypes\spike-generacion-b\resultados\2026-12-01-garantias-8km-b-medio.txt
+# 2026-12-01 16:43 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 radio_curva_min=1200 factor_caida=1 cauce_modo=1 lambda=80-160 nopalera=0 drenaje=0 set=tec_cauce_modo=1 hw_intrinsics=default
+s-000: radius_min=1097 sinu_valley=1.006 sinu_channel=1.241 drop_m=9.74 registro=9318791 t=6.21s FAILS: CA-05c[top_cells=17679 literal_fail=17466 literal_max_mm=15.5 at_cell_position_fail=0 at_cell_max_mm=0] | CA-05d[surface_cells=1999316 steeper_than_max=0 (medial_steps=0) without_drain_neighbour_8=873393 (43.685%) with_4=894733 scarp_cells=107251 scarp_without_min=0 scarp_over_max=0] | CA-09a[cells=2821 slope_ok=True without_drain_neighbour_8=840 with_4=840 fundido_cells_not_terrace1=0] | TOL-05c-Cch-e[fail=17650 max_mm=318.8] | TOL-05c-Cch-g[fail=14589] | TOL-05c-Ce[top=17679 fail=17466] | TOL-05c-Cg[fail=6] | TOL-05d-T0[surface=1999316 no_drain=873393 (43.685%) rest_ok=True] | TOL-05d-T1[surface=1999316 no_drain=267316 (13.37%) rest_ok=True] | TOL-05d-T3[surface=1999316 no_drain=7163 (0.358%) rest_ok=True] | TOL-05f-Fe[perps=700 fail=698] | TOL-09a-T0[cells=2821 no_drain=840 slope_ok=True not_t1=0] | TOL-09a-T1[cells=2821 no_drain=835 slope_ok=True not_t1=0] | TOL-ALL-T0-Fe-Ce[] | TOL-ALL-T1-Fg-Cg[] | TOL-ALL-T2-Fg-Cg[] | TOL-ALL-T3-Fc-Cc[] | TOL-ALL-T3-Fg-Cg[] | TOL-ALL-T4-Fg-Cg[]
+s-001: radius_min=1128 sinu_valley=1.006 sinu_channel=1.235 drop_m=9.43 registro=9052298 t=4.91s FAILS: CA-05c[top_cells=17652 literal_fail=17414 literal_max_mm=15 at_cell_position_fail=0 at_cell_max_mm=0] | CA-05d[surface_cells=1998936 steeper_than_max=0 (medial_steps=0) without_drain_neighbour_8=876862 (43.866%) with_4=896714 scarp_cells=106895 scarp_without_min=0 scarp_over_max=0] | CA-09a[cells=2821 slope_ok=True without_drain_neighbour_8=871 with_4=871 fundido_cells_not_terrace1=0] | TOL-05c-Cch-e[fail=17611 max_mm=351] | TOL-05c-Cch-g[fail=14428] | TOL-05c-Ce[top=17652 fail=17414] | TOL-05c-Cg[fail=2] | TOL-05d-T0[surface=1998936 no_drain=876862 (43.866%) rest_ok=True] | TOL-05d-T1[surface=1998936 no_drain=292043 (14.61%) rest_ok=True] | TOL-05d-T2[surface=1998936 no_drain=2 (0%) rest_ok=True] | TOL-05d-T3[surface=1998936 no_drain=7128 (0.357%) rest_ok=True] | TOL-05f-Fe[perps=700 fail=699] | TOL-09a-T0[cells=2821 no_drain=871 slope_ok=True not_t1=0] | TOL-09a-T1[cells=2821 no_drain=870 slope_ok=True not_t1=0] | TOL-ALL-T0-Fe-Ce[] | TOL-ALL-T1-Fg-Cg[] | TOL-ALL-T2-Fc-Cc[] | TOL-ALL-T2-Fg-Cg[] | TOL-ALL-T3-Fc-Cc[] | TOL-ALL-T3-Fg-Cg[] | TOL-ALL-T4-Fg-Cg[]
+s-002: radius_min=1342 sinu_valley=1.004 sinu_channel=1.244 drop_m=9.70 registro=9494315 t=4.80s FAILS: CA-05c[top_cells=17377 literal_fail=17170 literal_max_mm=15.4 at_cell_position_fail=0 at_cell_max_mm=0] | CA-05d[surface_cells=1995252 steeper_than_max=0 (medial_steps=0) without_drain_neighbour_8=860175 (43.111%) with_4=872417 scarp_cells=106503 scarp_without_min=0 scarp_over_max=0] | CA-09a[cells=2821 slope_ok=True without_drain_neighbour_8=842 with_4=842 fundido_cells_not_terrace1=0] | TOL-05c-Cch-e[fail=17336 max_mm=304.1] | TOL-05c-Cch-g[fail=14408] | TOL-05c-Ce[top=17377 fail=17170] | TOL-05c-Cg[fail=6] | TOL-05d-T0[surface=1995252 no_drain=860175 (43.111%) rest_ok=True] | TOL-05d-T1[surface=1995252 no_drain=265317 (13.297%) rest_ok=True] | TOL-05d-T3[surface=1995252 no_drain=7079 (0.355%) rest_ok=True] | TOL-05f-Fe[perps=704 fail=704] | TOL-09a-T0[cells=2821 no_drain=842 slope_ok=True not_t1=0] | TOL-09a-T1[cells=2821 no_drain=836 slope_ok=True not_t1=0] | TOL-ALL-T0-Fe-Ce[] | TOL-ALL-T1-Fg-Cg[] | TOL-ALL-T2-Fg-Cg[] | TOL-ALL-T3-Fc-Cc[] | TOL-ALL-T3-Fg-Cg[] | TOL-ALL-T4-Fg-Cg[]
+=== summary ===
+CA-03a: 3/3
+CA-03b: 3/3
+CA-03c: 3/3
+CA-03d: 3/3
+CA-04a: 3/3
+CA-04c: 3/3
+CA-05a: 3/3
+CA-05b: 3/3
+CA-05c: 0/3
+CA-05d: 0/3
+CA-05e: 3/3
+CA-05f: 3/3
+CA-07a: 3/3
+CA-07b: 3/3
+CA-07c: 3/3
+CA-08a: 3/3
+CA-08b: 3/3
+CA-09a: 0/3
+CA-09b: 3/3
+CA-10a: 3/3
+CA-11-lena: 3/3
+CA-11-nopalera: 3/3
+CA-12e: 3/3
+CA-12f: 3/3
+CA-12h-cuenta: 3/3
+CA-19a: 3/3
+CA-19b: 3/3
+TOL-05c-Cc: 3/3
+TOL-05c-Cch-e: 0/3
+TOL-05c-Cch-g: 0/3
+TOL-05c-Ce: 0/3
+TOL-05c-Cg: 0/3
+TOL-05d-T0: 0/3
+TOL-05d-T1: 0/3
+TOL-05d-T2: 2/3
+TOL-05d-T3: 0/3
+TOL-05d-T4: 3/3
+TOL-05f-Fc: 3/3
+TOL-05f-Fe: 0/3
+TOL-05f-Fg: 3/3
+TOL-09a-T0: 0/3
+TOL-09a-T1: 0/3
+TOL-09a-T2: 3/3
+TOL-09a-T3: 3/3
+TOL-09a-T4: 3/3
+TOL-ALL-T0-Fe-Ce: 0/3
+TOL-ALL-T1-Fg-Cg: 0/3
+TOL-ALL-T2-Fc-Cc: 2/3
+TOL-ALL-T2-Fg-Cg: 0/3
+TOL-ALL-T3-Fc-Cc: 0/3
+TOL-ALL-T3-Fg-Cg: 0/3
+TOL-ALL-T4-Fc-Cc: 3/3
+TOL-ALL-T4-Fg-Cg: 0/3
+V14-lecho-descendente: 3/3
+remate-piezas: 3/3
+metric sinuosidad: min=1.235 median=1.241 max=1.244 seeds_nonzero=3
+metric ca05c_literal_max_mm: min=15 median=15.4 max=15.5 seeds_nonzero=3
+metric ca05c_cell_max_mm: min=0 median=0 max=0 seeds_nonzero=0
+metric ca05d_steps: min=0 median=0 max=0 seeds_nonzero=0
+metric ca05d_medial_steps: min=0 median=0 max=0 seeds_nonzero=0
+metric ca05d_nodrain8_pct: min=43.111 median=43.685 max=43.866 seeds_nonzero=3
+metric ca05f_maxdev_mm: min=12.409 median=12.609 max=14.309 seeds_nonzero=3
+metric tol05d_T0_pct: min=43.111 median=43.685 max=43.866 seeds_nonzero=3
+metric tol05d_T1_pct: min=13.297 median=13.37 max=14.61 seeds_nonzero=3
+metric tol05d_T2_pct: min=0 median=0 max=0 seeds_nonzero=1
+metric tol05d_T3_pct: min=0.355 median=0.357 max=0.358 seeds_nonzero=3
+metric tol05d_T4_pct: min=0 median=0 max=0 seeds_nonzero=0
+metric tol05c_ch_max_mm: min=304.1 median=318.8 max=351 seeds_nonzero=3
+metric drn_touched_pct: min=56.577 median=58.242 max=59.339 seeds_nonzero=3
+metric drn_raised_pct: min=56.577 median=58.242 max=59.339 seeds_nonzero=3
+metric drn_lowered_pct: min=0 median=0 max=0 seeds_nonzero=0
+metric drn_meseta_touched_pct_of_meseta: min=79.892 median=81.415 max=81.887 seeds_nonzero=3
+metric drn_mean_raise_m: min=7.276 median=7.342 max=7.376 seeds_nonzero=3
+metric drn_max_raise_m: min=25.022 median=25.472 max=26.17 seeds_nonzero=3
+metric drn_mean_lower_m: min=0 median=0 max=0 seeds_nonzero=0
+metric drn_max_lower_m: min=0 median=0 max=0 seeds_nonzero=0
+metric drn_lowered_over_1m_cells: min=0 median=0 max=0 seeds_nonzero=0
+metric roca_marked_cells: min=4742 median=5153 max=5494 seeds_nonzero=3
+metric registro_mb_9B: min=81.471 median=83.869 max=85.449 seeds_nonzero=3
+metric remate_s: min=3.944 median=3.958 max=4.438 seeds_nonzero=3
+CA-02 distinct_hashes=3/3
+time_s: median=4.91 max=6.21
