@@ -33,13 +33,13 @@ sustituye: nada
 # ADR-0008 — Rejilla del terreno
 
 ## Resumen
-El terreno, el agua y casi todos los sistemas del mundo leen y escriben datos por celda; hace falta fijar una sola rejilla con su celda, su altura, sus capas, sus trozos, sus caras, su dueño y cómo se edita, se invalida y se guarda. Se propone una rejilla de 2 m (la de ADR-0001), alturas enteras en `int32`, trozos de 16 × 16 celdas comunes a todas las capas, un único dueño (`TerrainGrid`, en `src/Simulation`) que aplica las ediciones en la etapa `Terrain` de la fase 1 y publica las celdas cambiadas, y un guardado por trozos editados sobre la semilla; la unidad de la altura, la forma de la columna de estratos, el suelo, el escalón vertical, la memoria y el guardado los confirmó el usuario el 2026-12-01.
+El terreno, el agua y casi todos los sistemas del mundo leen y escriben datos por celda; hace falta fijar una sola rejilla con su celda, su altura, sus capas, sus trozos, sus caras, su dueño y cómo se edita, se invalida y se guarda. Se propone una rejilla de 2 m (la de ADR-0001), alturas enteras en `int32`, trozos de 16 × 16 celdas comunes a todas las capas, un único dueño (`TerrainGrid`, en `src/Simulation`) que aplica las ediciones en la etapa `Terrain` de la fase 1 y publica las celdas cambiadas, y un guardado por trozos editados sobre la semilla; las capas dispersas son tablas de clave natural ordenadas y el techo de la capa original se deriva de la altura y la pila de rellenos; la unidad de la altura, la forma de la columna de estratos, el suelo, el escalón vertical, la memoria y el guardado los confirmó el usuario el 2026-12-01.
 
 ## Fecha de la decisión
 Pendiente (borrador del 2026-12-01).
 
 ## Última verificación
-2026-12-01: frente a ADR-0001 a 0007 (aprobados) y a la documentación de Terrain3D (Context7). Sin código en `src/`.
+2026-12-01: frente a ADR-0001 a 0007 (aprobados) y, con Context7, a la documentación de Terrain3D y de Godot 4.7 (sesión `fix-rejilla`, tras la revisión previa). Sin código en `src/`.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -59,10 +59,12 @@ Pendiente (borrador del 2026-12-01).
 | TR-ohid-001 | Canal por cara y orden estable de `ChannelEdits` | D4 y D7 |
 | TR-ohid-002 | Ocupación de celdas entre simulación y terraformación | D4 (N1) y D9 (capa de ocupación) |
 | TR-min-006 | `A_celda` y `lado_celda` | D1 |
-| TR-veg-002 | Rasterizado de las copas sobre la rejilla | D9 (capa de copas a la resolución de la celda; el algoritmo es de vegetación) |
+| TR-veg-002 (parte) | Rasterizado de las copas sobre la rejilla | D9 (capa de copas a la resolución de la celda; el algoritmo es de vegetación) |
 | TR-suelo-001 | `mo_pct` y `ph` por estrato o por columna | D3 (`[PREGUNTA]`, recomendada: superficie densa más estratos enterrados dispersos) |
-| TR-zonas-001, 004 | Capas de zona por celda | D9 (dos capas densas `uint16`; consulta por zona, de su ADR) |
-| TR-cam-009 | Registro del uso por sitio | D9 (capa dispersa por trozo; el decaimiento es de caminos) |
+| TR-zonas-001, 004 (parte) | Capas de zona por celda | D9 (dos capas densas `uint16`; consulta por zona y Bosque de difuntos, de su ADR) |
+| TR-cam-009 (parte) | Registro del uso por sitio | D9 (capa dispersa de clave natural; el decaimiento es de caminos) |
+| TR-edif-001 (parte) | Tamaño de celda para las huellas | D1 |
+| TR-min-001 (parte) | Columna por sustrato | D3 |
 | TR-cult-001 | Estado disperso de las celdas con cultivo | D9 (capa dispersa por trozo) |
 | Hallazgo 12 de `herramientas-de-trazado/revisiones-extension.md` | Fijar el tamaño de celda del que dependen CE-42 y las acequias | D1: 2 m confirmados; CE-42 (36 m²) no cambia |
 | Premisa §15a | `src/Simulation` en C# puro; balance en `data/` | Todo el estado y la lógica en `src/Simulation`; parámetros en `data/mundo/` |
@@ -73,8 +75,9 @@ Pendiente (borrador del 2026-12-01).
 | Motor | No aplica a la rejilla (solo `src/Simulation`). La vista del terreno es de ADR-0017 |
 | Ensamblado | Simulation |
 | Capa | Base |
-| APIs de Godot usadas | Ninguna |
-| Verificación | Context7 (Terrain3D, `/tokisangames/terrain3d`): regiones de 64 a 2048 vértices de lado, 1 píxel = 1 vértice, `vertex_spacing` de 0,25 a 100, tope de 32 × 32 regiones. Solo se usa para que el trozo sea compatible con las regiones (D5); la integración es de ADR-0017 y sigue **sin verificar** en Godot 4.7.2 (actualización visual y colisión, spike del terreno) |
+| APIs de Godot usadas | Ninguna en la rejilla. Las citadas abajo son de la vista (ADR-0010/0017) y solo condicionan el trozo (D5) y la unidad de altura (D2) |
+| Verificado con Context7 (2026-12-01) | **Terrain3D** (`/tokisangames/terrain3d`, documentación de `main`): `region_size` es un enum de 64, 128, 256, 512, 1024 o 2048 vértices (por defecto 256); 1 píxel = 1 vértice; `vertex_spacing` se recorta a 0,25–100; tope de 1024 regiones (32 × 32); los mapas de altura son `Image` en `FORMAT_RF` (`float` de 32 bits, en metros, sin normalizar); las alturas se pasan con `Terrain3DData.set_height(posición, altura)` o `import_images(imágenes, posición, offset, scale)`, y tras editar hay que llamar a `update_maps(TYPE_HEIGHT, all_regions = false)` con las regiones marcadas `set_edited(true)`. **Godot 4.7** (`/godotengine/godot-docs`, rama 4.7): `Image.FORMAT_RF` = `GL_R32F` (un canal `float` de 32 bits); `Image.CreateFromData(ancho, alto, mipmaps, formato, PackedByteArray)` y `SetData`. Consecuencia: la vista convierte el entero de 0,1 mm a `float` en metros (precisión ~0,06 mm a 1000 m, solo para dibujar) |
+| Sin verificar | Que la versión de Terrain3D que se use funcione con Godot 4.7.2 mono; su uso desde C# (es GDExtension); coste de `update_maps` y de la colisión con ediciones por trozo en 4.7.2; si la altura es de centro de celda o de vértice. Todo es de ADR-0010/0017 (riesgos) |
 | Qué probar antes de dar por buena la decisión | Coste de aplicar un tramo de 10 000 celdas con su conjunto de cambios; xxHash64 de la rejilla de 4 km (objetivo ≤ 10 ms); memoria real de las capas densas a 4 y 8 km; SP-9 para el guardado por trozos |
 
 ## Dependencias entre ADRs
@@ -114,7 +117,7 @@ Las decisiones con coste o con varias opciones razonables las confirmó el usuar
 - El lado de la celda es una **constante técnica en el código** (`CellSizeMm = 2000`) con comentario que cite ADR-0001 D1: cambiarlo invalida la calibración del agua y no es un parámetro de balance. Las especificaciones que usan `A_celda` y `lado_celda` (minería, edificios, terraformación) lo leen de la rejilla. **Decisión del usuario, 2026-12-01:** constante en el código frente a valor en `data/` validado como 2.
 - **Hallazgo 12 de trazado:** queda fijado en 2 m; CE-42 (36 m²) y los números de las acequias no cambian.
 - **Índice de celda:** `int` en orden de filas, `i = y × ancho + x`. Es el **orden canónico** de la rejilla: el de las ediciones de un tramo (TR-terra-011), el de `ElevationEdits`, el del hash y el del guardado.
-- **Coordenadas:** la simulación trabaja en celdas; las posiciones del mundo llegan en `double` en metros (TR-trazado-004) y la celda es `floor(pos / 2 m)`. El origen del mapa es la esquina (0, 0).
+- **Coordenadas:** la simulación trabaja en celdas; las posiciones del mundo llegan en `double` en metros (TR-trazado-004) y la celda es `floor(pos / 2 m)`. Esa conversión se hace al emitir el comando: los comandos llevan índices de celda, nunca `double`. El origen del mapa es la esquina (0, 0).
 
 ### D2. Altura de la superficie
 - **Densa, `int32` por celda**, valor absoluto con signo (la roca no tiene fondo: se puede bajar por debajo de 0).
@@ -128,26 +131,45 @@ Las decisiones con coste o con varias opciones razonables las confirmó el usuar
 ### D3. Columna de estratos
 - **Lo que fija la regla 6 de terraformación:** al empezar, dos estratos (capa con suelo de `espesor_capa_m` y fondo sin límite), más la roca de los afloramientos por encima de su base. Excavar quita desde arriba; rellenar apila estratos nuevos encima.
 - **Representación — decisión del usuario, 2026-12-01: (a) base densa más pila dispersa.**
-  - (a) **Base densa más pila dispersa** (recomendada). Base densa por celda: sustrato de la capa (`byte`), sustrato del fondo (`byte`) y **cota del techo del fondo** (`int32`, unidad de D2). Lo que queda de la capa original es `min(superficie, techo de la capa) − techo del fondo` y no necesita guardarse aparte. Los estratos añadidos por relleno van en una **pila dispersa por celda** (diccionario por índice de celda, agrupado por trozo): sustrato, espesor (`int32`) y si lleva suelo, de abajo arriba. Un afloramiento es un estrato de roca en la pila inicial de sus celdas, con su base en la base densa. 6 B por celda: 24 MB a 4 km, 96 MB a 8 km.
+  - (a) **Base densa más pila dispersa** (recomendada). Base densa por celda, **inmutable tras la generación**: sustrato de la capa, sustrato del fondo (entero de contenido de ADR-0007, `byte`) y **cota del techo del fondo** (`int32`, unidad de D2), en **tres arreglos paralelos** (`byte[]`, `byte[]`, `int[]`, por filas): 6 B por celda sin relleno, 24 MB a 4 km y 96 MB a 8 km. Los estratos añadidos por relleno van en la **pila de rellenos**, una tabla dispersa de clave natural (D9): sustrato, espesor (`int32`) y si lleva suelo, de abajo arriba. Un afloramiento es un estrato de roca en la pila inicial de sus celdas, apoyado en su base (la referencia de F3 de esas celdas).
+  - **Techo de la capa derivado — decisión del usuario, 2026-12-01: opción A** (derivar de la altura y la pila, sin columna extra; frente a B, guardar el techo actual de la capa, +4 B por celda). Fórmulas, todas en enteros de D2:
+    - **Techo del material original** `T = superficie − Σ espesores de la pila`. Es la cota hasta la que llega lo que dejó la generación (capa y fondo), porque excavar quita siempre desde arriba (primero la pila, de arriba abajo; después el material original) y rellenar solo apila.
+    - **Techo inicial de la capa** = la referencia fija de F3 de la celda (superficie inicial; en las celdas de afloramiento, la base de la roca). No se guarda: es derivada (D10).
+    - **Capa restante** = `max(0, min(T, referencia F3) − techo del fondo)`.
+    - **Techo actual del fondo** = `min(T, techo del fondo)`.
+    - La base densa no cambia nunca: excavar baja `superficie` y vacía la pila; rellenar sube `superficie` y apila. Nadie rebaja el techo del fondo: el `min` lo hace al leer. Si la generación no pone capa bajo un afloramiento, su techo del fondo es igual a la referencia y la capa restante es 0.
+    - Al apilar se fusiona con el estrato de arriba si tiene el mismo sustrato y el mismo estado de suelo (riesgos).
+  - **Ejemplo (criterio de validación 1).** Celda sin afloramiento; unidad u = 0,1 mm; 1 u en la celda = 400 cm³. Referencia F3 = 100 000 u (10 m); capa de 0,3 m, así que techo del fondo = 97 000 u.
+
+    | Paso | Superficie | Pila (abajo → arriba) | T | Capa restante | Techo actual del fondo | Al acopio / desde el acopio |
+    |---|---|---|---|---|---|---|
+    | 0. Inicio | 100 000 | — | 100 000 | 3000 | 97 000 | — |
+    | 1. Excavar 0,2 m | 98 000 | — | 98 000 | 1000 | 97 000 | +2000 u de capa (0,8 m³) |
+    | 2. Rellenar 0,5 m con tierra X | 103 000 | X 5000 | 98 000 | **1000** | 97 000 | −5000 u de X (2 m³) |
+    | 3. Excavar 0,6 m | 97 000 | — | 97 000 | 0 | 97 000 | +5000 u de X y +1000 u de capa (2,4 m³) |
+    | 4. Rellenar el mismo hueco con lo sacado en 3 | 103 000 | capa 1000, X 5000 | 97 000 | 0 | 97 000 | −1000 u de capa y −5000 u de X (2,4 m³) |
+
+    En el paso 2 la fórmula anterior (`min(superficie, techo de la capa) − techo del fondo`) daba 3000 u: resucitaba la capa excavada en el paso 1. Con la nueva, la capa conserva lo que quedaba (1000 u). Del paso 3 al 4 (excavar y rellenar el mismo hueco) la altura vuelve a 103 000, el acopio vuelve a su saldo y la **vista de la columna** de arriba abajo es igual: X 5000, capa 1000 con su suelo, fondo. El estado interno no es el mismo (la capa de 1000 u ya está en la pila, no en la base), así que el criterio 1 compara la vista de la columna, no el hash; los volúmenes son exactos (`long`, cm³).
   - (b) Columna completa densa con un máximo de N estratos por celda: simple de leer, pero N fijo choca con «rellenar apila sin límite» y cuesta N × 6 B por celda.
   - (c) Columna derivada de la semilla en cada lectura más la pila dispersa: casi sin memoria, pero cada lectura de estrato ejecuta parte de la generación y ata la rejilla al generador.
-- **Referencia fija de F3** (superficie inicial): no se guarda; se reconstruye desde la semilla al cargar (TR-terra-009, opción ya recomendada en `rejilla-del-terreno.md`). En memoria es densa (`int32`, 16 / 64 MB) o se recalcula por trozo bajo demanda si el presupuesto de 8 km no da (D9).
+- **Referencia fija de F3** (superficie inicial; base de la roca en las celdas de afloramiento): no se guarda; se reconstruye desde la semilla al cargar (TR-terra-009, opción ya recomendada en `rejilla-del-terreno.md`). En memoria es densa (`int32`, 16 / 64 MB) o se recalcula por trozo bajo demanda si el presupuesto de 8 km no da (D9); con la opción A la lectura de la capa la necesita, así que en ese caso leer la columna de un trozo exige tener calculada su referencia.
+- **Sustrato fuera de la memoria:** en memoria es el entero de carga de ADR-0007 (`byte`); se valida al cargar el contenido que haya como mucho 256 sustratos, mods incluidos (TR-mapa-006). En la exportación y el hash no aparece ese entero: se escribe la **posición ordinal del ID de texto** dentro de la lista de IDs de sustrato que la rejilla escribe delante (ADR-0006 D8 y P4). La lista va ordenada por ID con comparación ordinal (`StringComparer.Ordinal`), así que no depende del orden de carga de los mods; al hashear y exportar se traduce cada entero de carga con una tabla de 256 entradas.
 - **Suelo (TR-suelo-001) — decisión del usuario, 2026-12-01: (a).** (a) `mo_pct` y `ph` densos para la capa con suelo de la superficie (2 × `uint16` en la unidad que fije suelo con ADR-0004: 16 / 64 MB), y para cada estrato enterrado con suelo dentro de la pila dispersa; (b) solo por columna (media de F1 al leer): pierde el suelo enterrado al volver a excavarlo, contra la regla 6. Dueño del dato: `mundo/suelo`; la rejilla solo le da sitio.
 
 ### D4. Caras: canales y acequias
 - Cada celda tiene sus caras **este y sur**; las caras oeste y norte son las de sus vecinas (`agua-nucleo.md` §2). **Índice de cara:** `2 × i + d`, con `d` = 0 este y 1 sur. Orden canónico de `ChannelEdits`: por índice de cara.
-- **Estado canónico del canal en la CPU: disperso** (diccionario cara → `channelWidth` en cm, `channelBed` en la unidad de D2 bajo la cota de la cara). Las acequias del MVP tocan una fracción mínima de las 8 M de caras. El búfer denso o disperso **de la GPU** es decisión del solver (TR-agua-015) y no cambia este contrato.
+- **Estado canónico del canal en la CPU: disperso**: tabla de clave natural por índice de cara (D9) con `channelWidth` en cm y `channelBed` en la unidad de D2 bajo la cota de la cara. Las acequias del MVP tocan una fracción mínima de las 8 M de caras. El búfer denso o disperso **de la GPU** es decisión del solver (TR-agua-015) y no cambia este contrato.
 - **N1:** la celda ocupada de una cara con acequia es la de menor cota (empate: menor índice); la rejilla lo marca en la capa de ocupación. El **bloqueo de la columna** de las dos celdas no se guarda: se deriva de que alguna de sus cuatro caras tenga canal.
 - El dueño del significado de la acequia (compuertas, estado de la obra) es `agua/obras-hidraulicas`; la geometría por cara vive en la rejilla y solo se escribe por su interfaz de edición (D8).
 
 ### D5. Trozos
 - **Trozo de 16 × 16 celdas (32 m), común a todas las capas** y alineado con los trozos del agua (`lado_trozo_celdas` de `data/agua/`, que este ADR lee; la validación exige que el lado del mapa sea múltiplo). 4 km: 125 × 125 = 15 625 trozos; 8 km: 62 500.
 - El trozo es la unidad de: versión para la vista (D7), índice espacial de entidades (D6), capas dispersas (D9) y guardado por diferencias (D10). El almacenamiento de las capas densas es **por filas** (D1); copiar un trozo son 16 tramos de 16 valores.
-- **Compatibilidad con la vista (ADR-0017):** una región de Terrain3D de 256 vértices con `vertex_spacing` = 2 m son 16 × 16 trozos; 2000 celdas no son múltiplo de 256, así que la vista usa 8 × 8 regiones y deja 48 celdas de relleno en el borde. Sin verificar en Godot (Context7 solo confirma tamaños y límites).
+- **Compatibilidad con la vista (ADR-0017):** una región de Terrain3D de 256 vértices con `vertex_spacing` = 2 m son 16 × 16 trozos; 2000 celdas no son múltiplo de 256, así que la vista usa 8 × 8 regiones a 4 km (16 × 16 a 8 km, dentro del tope de 32 × 32) y deja 48 celdas de relleno en el borde. Tamaños y límites verificados con Context7 (ver «Compatibilidad con el motor»); el comportamiento en Godot 4.7.2 y si la altura es de centro de celda o de vértice (2000 celdas, 2001 vértices) quedan **sin verificar** y son de ADR-0017.
 
 ### D6. Entidades sobre la rejilla
 - Muros, paredes de roca, escalones abiertos, acopios, edificios y obras hidráulicas son **entidades** (tablas de ADR-0006) con una **huella** de celdas o caras. La rejilla guarda, por trozo, la lista ordenada de entidades que lo tocan (índice derivable: no entra en el hash ni en el guardado; test «reconstruido = incremental»).
-- **Cota efectiva** = superficie + subida del obstáculo de la celda. Las subidas van en un diccionario disperso celda → subida (`int32`, unidad de D2), escrito solo por los manejadores de las entidades que suben cota (edificios, muros, pretiles). Es lo que la rejilla entrega al agua.
+- **Cota efectiva** = superficie + subida del obstáculo de la celda. Las subidas van en una tabla dispersa de clave natural por celda (`int32`, unidad de D2; D9), escrita solo por los manejadores de las entidades que suben cota (edificios, muros, pretiles) a través de `ITerrainEditor` (ADR-0003 D6). Es lo que la rejilla entrega al agua.
 - **Escalón vertical de tierra (TR-terra-008) — decisión del usuario, 2026-12-01: (a).** (a) entidad de **cara vertical** (borde, causa) sin cambiar la altura de las celdas; el agua lo ve como diferencia de cota entre vecinas, sin nada nuevo en el solver; (b) rampa de una celda: sin entidad, pero cambia la geometría que el jugador pidió y el volumen movido.
 
 ### D7. Edición atómica, versiones e invalidación
@@ -164,21 +186,28 @@ Las decisiones con coste o con varias opciones razonables las confirmó el usuar
 - **Mods:** no ven la rejilla interna. Actúan con comandos y leerán una vista de solo lectura por la ModApi cuando exista (ADR-0021).
 
 ### D9. Capas por celda y memoria
-Cuenta propia (**E**) con D2 (a) y D3 (a). Denso = un valor por celda; disperso = diccionario por índice, agrupado por trozo.
+Cuenta propia (**E**) con D2 (a) y D3 (a). Denso = un arreglo por filas con un valor por celda; disperso = tabla de clave natural (abajo).
+
+**Capas dispersas: tabla de clave natural (patrón de ADR-0006 D4, como los cultivos).** Ninguna capa dispersa del estado es un `Dictionary`.
+- **Clave y orden:** la clave es el índice de celda (D1) o de cara (D4); las filas están siempre ordenadas por clave creciente. La pila de rellenos es una **tabla hija** ordenada por (celda, posición de abajo arriba). El alta inserta en su sitio y la baja compacta en orden (ADR-0006 D5); sin intercambio con la última fila.
+- **Recorrido:** solo por fila ascendente, que es clave ascendente (ADR-0006 D6). Exportación (D10) y hash (D11) en ese mismo orden (ADR-0006 D8). El resultado no depende del camino: el mismo estado por caminos distintos da las mismas filas y el mismo hash (test).
+- **Por trozo:** las celdas de un trozo son 16 tramos de clave consecutiva (uno por fila del trozo); sus filas se encuentran con 16 búsquedas binarias y se recorren tramo a tramo en orden de clave. Sin índice extra.
+- **Búsqueda puntual:** búsqueda binaria; si una capa necesita un índice celda → fila, es derivado (ADR-0006 D3): solo se consulta, nunca se recorre, no entra en hash ni guardado y tiene su test «reconstruido = incremental».
+- No se usa `GetHashCode` de ningún tipo en un camino que afecte al resultado.
 
 | Capa | Dueño | Forma | Tipo por celda | 4 km | 8 km |
 |---|---|---|---|---|---|
 | Altura de la superficie | rejilla | Densa | `int32` | 16 MB | 64 MB |
-| Base de la columna (2 sustratos y techo del fondo) | rejilla | Densa | 6 B | 24 MB | 96 MB |
+| Base de la columna (2 sustratos y techo del fondo; inmutable, derivada de la semilla) | rejilla | Densa, tres arreglos paralelos | `byte` + `byte` + `int32` = 6 B | 24 MB | 96 MB |
 | Referencia fija de F3 | rejilla (derivada) | Densa en memoria, no se guarda | `int32` | 16 MB | 64 MB |
-| Pila de rellenos | rejilla | Dispersa | — | pequeño | pequeño |
-| Subidas de cota (obstáculos) | rejilla | Dispersa | — | pequeño | pequeño |
-| Canales por cara | rejilla | Dispersa | — | pequeño | pequeño |
+| Pila de rellenos | rejilla | Dispersa: tabla hija por (celda, posición) | — | pequeño | pequeño |
+| Subidas de cota (obstáculos) | rejilla | Dispersa: clave natural por celda | — | pequeño | pequeño |
+| Canales por cara | rejilla | Dispersa: clave natural por cara | — | pequeño | pequeño |
 | Ocupación (bits: no sembrar, no edificar, celda de acequia…) | rejilla | Densa | `byte` | 4 MB | 16 MB |
 | Suelo de la superficie (`mo_pct`, `ph`) | suelo | Densa | 2 × `uint16` | 16 MB | 64 MB |
 | Zona urbana y zona de explotación | zonas | Densas | 2 × `uint16` | 16 MB | 64 MB |
 | Copas de vegetación | vegetación | Densa, recalculada por trozo sucio | `byte` | 4 MB | 16 MB |
-| Uso de caminos, cultivos | caminos, cultivos | Dispersas | — | pequeño | pequeño |
+| Uso de caminos, cultivos | caminos, cultivos | Dispersas, clave natural por celda (cultivos: ADR-0006 D4) | — | pequeño | pequeño |
 | Humedad del suelo y acuífero | agua | ADR-0013 (GPU o CPU) | — | — | — |
 | **Total denso en la CPU** | | | 24 B | **~96 MB** | **~384 MB** |
 
@@ -188,14 +217,15 @@ Más el agua en la GPU (~144 MB a 4 km, ~0,6 GB a 8 km; ADR-0001) y la lámina p
 ### D10. Guardado (contrato para ADR-0012)
 - **Lo que la rejilla exporta:** semilla y versión del generador (con los mods de datos que lo afectan), y el estado que no se puede regenerar.
 - **Forma — decisión del usuario, 2026-12-01: (a) semilla + trozos editados; el respaldo con estado completo lo decide ADR-0012.**
-  - (a) **Semilla + trozos editados**: cada trozo lleva una marca «editado desde la generación»; se guardan completos (altura, base de la columna) solo esos trozos, más las capas dispersas enteras. Al cargar: se regenera el valle y se sobrescriben los trozos guardados. Una partida típica toca pocos trozos (SP-9 lo mide).
-  - (b) Estado completo: 40 MB sin comprimir a 4 km (altura y base); no depende del generador, pero ocupa y tarda más.
+  - (a) **Semilla + trozos editados**: cada trozo lleva una marca «editado desde la generación»; de esos trozos se guarda completa la altura (la base de la columna es inmutable y se regenera, D3), más las capas dispersas de la rejilla enteras (pila, subidas y canales), en orden de clave. Las capas de suelo, zonas, cultivos y caminos las exporta cada sistema dueño (ADR-0006 D2). Al cargar: se regenera el valle y se sobrescriben los trozos guardados. Una partida típica toca pocos trozos (SP-9 lo mide). La lista de trozos editados se guarda, pero no entra en el hash.
+  - **Sustratos:** delante de la pila se escribe la lista de IDs de texto de sustrato; cada estrato lleva su posición ordinal en esa lista, nunca el entero de carga (D3; ADR-0006 D8, P4).
+  - (b) Estado completo: 40 MB sin comprimir a 4 km (altura y base, sustratos por ordinal); no depende del generador, pero ocupa y tarda más.
   - (c) Semilla + registro de comandos: descartada; cargar exigiría repetir toda la partida.
   - Con (a), una versión distinta del generador hace inservible el guardado, y al cargar ya es tarde para remediarlo: ADR-0012 debe decidir si guarda también el estado completo (b) como respaldo (por ejemplo, solo al cambiar de versión del juego).
-- El índice de entidades, el bloqueo de columna, la referencia de F3 y la ocupación derivada de entidades **no se guardan**: se reconstruyen.
+- El índice de entidades, el bloqueo de columna, la referencia de F3, la base de la columna y la ocupación derivada de entidades **no se guardan**: se reconstruyen.
 
 ### D11. Hash
-`TerrainGrid` implementa `IHashableState` (ADR-0002 D11): altura y base densas en orden canónico, después pila, subidas y canales en orden de índice. No entran los derivables de D10. Objetivo: ≤ 10 ms a 4 km (a medir; el hash solo se pide a demanda en el juego, P12 de ADR-0002).
+`TerrainGrid` implementa `IHashableState` (ADR-0002 D11): la altura densa en orden canónico (los `int32` como bytes little-endian), después la lista de IDs de sustrato y las filas de la pila, de las subidas y de los canales en orden de clave, con el sustrato por ordinal. No entran los derivables de D10 (tampoco la base de la columna, inmutable y derivada de la semilla). Objetivo: ≤ 10 ms a 4 km y ≤ 20 ms a 8 km (a medir; el hash solo se pide a demanda en el juego, P12 de ADR-0002).
 
 ### D12. Parámetros
 En `data/mundo/rejilla` (ADR-0007): ninguno de balance. La rejilla lee `lado_trozo_celdas` de `data/agua/` y el tamaño del mapa de la partida. El lado de la celda y la unidad de la altura son constantes técnicas con comentario (D1, D2).
@@ -231,18 +261,45 @@ public sealed record GridShape(int WidthCells, int HeightCells, int ChunkSideCel
 
 public enum TerrainLayerGroup : byte { Relief, Column, Occupancy, Faces }
 
+// Typed handle of a dense row-major layer: the element type is checked at compile time.
+public readonly struct DenseLayer<T> where T : unmanaged { /* layer id */ }
+
+public static class TerrainLayers
+{
+    public static DenseLayer<int>  Surface { get; }                // Relief
+    public static DenseLayer<byte> TopLayerSubstrate { get; }      // Column (load-time content int)
+    public static DenseLayer<byte> BottomSubstrate { get; }        // Column
+    public static DenseLayer<int>  BottomTop { get; }              // Column
+    public static DenseLayer<byte> Occupancy { get; }              // Occupancy
+}
+
+// Rows of sparse natural-key tables (ADR-0006 D4), always in ascending key order.
+public readonly record struct FillStratumRow(CellIndex Cell, byte Substrate, int Thickness, bool HasSoil);
+public readonly record struct ObstacleRiseRow(CellIndex Cell, int Rise);
+public readonly record struct FaceChannelRow(FaceIndex Face, int WidthCm, int BedUnits);
+
 public interface ITerrainReader
 {
     GridShape Shape { get; }
     Elevation Surface(CellIndex cell);
     Elevation Effective(CellIndex cell);                     // surface + obstacle rise
-    StrataColumnView Column(CellIndex cell);                 // top to bottom, read-only
+    StrataColumnView Column(CellIndex cell);                 // readonly ref struct, top to bottom
     CellOccupancy Occupancy(CellIndex cell);
     FaceChannel Channel(FaceIndex face);                     // width 0 = no channel
     bool IsColumnLocked(CellIndex cell);                     // derived (N1)
-    long ChunkVersion(ChunkIndex chunk, TerrainLayerGroup group);
-    void CopyChunk(ChunkIndex chunk, TerrainLayerGroup group, Span<int> destination);
+    long ChunkVersion(ChunkIndex chunk, TerrainLayerGroup group);   // flat long[] per group
+
+    // Dense layers: 16 row segments of 16 values, row by row.
+    void CopyChunk<T>(ChunkIndex chunk, DenseLayer<T> layer, Span<T> destination) where T : unmanaged;
+
+    // Sparse layers: rows of the chunk in ascending key order (16 binary searches, no dictionary).
+    ChunkRows<FillStratumRow> FillStrata(ChunkIndex chunk);  // (cell, bottom-to-top position)
+    ChunkRows<ObstacleRiseRow> ObstacleRises(ChunkIndex chunk);
+    ChunkRows<FaceChannelRow> Channels(ChunkIndex chunk);    // faces owned by the chunk's cells
 }
+
+// ref struct enumerator over the chunk's row segments; valid only during the current step.
+public ref struct ChunkRows<TRow> where TRow : unmanaged { /* GetEnumerator() */ }
 
 // Injected only into command handlers (ADR-0003 D6).
 public interface ITerrainEditor
@@ -251,6 +308,7 @@ public interface ITerrainEditor
     void Apply(in TerrainEdit edit);                         // cannot fail after CanApply
 }
 
+// Spans are valid only during the step that published the change set.
 public sealed class TerrainChangeSet
 {
     public long Step { get; }
@@ -266,10 +324,13 @@ public sealed class TerrainChangeSet
 - La rejilla **solo debe** cambiar en la fase 1. Los comandos de cota y columna **deben** ir en la etapa `Terrain`.
 - Toda iteración que cambie estado o produzca una lista para otro sistema **debe** recorrer las celdas por índice canónico creciente (filas).
 - Toda altura, espesor y cota **debe** ser un entero en la unidad de D2. **No debe nunca** guardarse una altura en `float` o `double` en la simulación.
-- El volumen de tierra **debe** calcularse como diferencia de alturas × área en cm³ (`long`).
+- El volumen de tierra **debe** calcularse como diferencia de alturas × área en cm³, restando y multiplicando en `long` (`checked` en Debug).
+- La base de la columna **debe** guardarse en tres arreglos paralelos por filas, nunca en un struct con relleno. **No debe nunca** modificarse tras la generación: la capa restante y el techo actual del fondo se derivan con las fórmulas de D3.
+- Las capas dispersas **deben** ser tablas de clave natural ordenadas (D9). **No debe nunca** recorrerse un `Dictionary` ni usarse `GetHashCode` en un camino que afecte al resultado.
+- El sustrato **no debe nunca** exportarse ni hashearse como entero de carga: ordinal con la lista de IDs delante (D3, D10).
 - `ElevationEdits` y `ChannelEdits` **deben** salir del `TerrainChangeSet` del paso, con una entrada por celda o cara y su valor final.
 - Una capa por celda nueva **debe** declarar dueño, forma (densa o dispersa), tipo y MB a 4 y 8 km en la tabla de D9 (o en su ADR) y usar el trozo de D5.
-- Los índices derivables (entidades por trozo, bloqueo de columna, referencia de F3) **no deben** entrar en el hash ni en el guardado y **deben** tener un test «reconstruido = incremental».
+- Los índices derivables (entidades por trozo, bloqueo de columna, referencia de F3, base de la columna) **no deben** entrar en el hash ni en el guardado y **deben** tener un test «reconstruido = incremental».
 - La vista **no debe nunca** leer la rejilla de trabajo: solo lo que publica ADR-0010 con versión por trozo.
 
 ## Alternativas consideradas
@@ -306,7 +367,9 @@ Están en cada decisión, con su recomendada.
 ## Riesgos
 - El generador cambia entre versiones y un guardado (a) deja de cargar → versión del generador en el guardado; ADR-0012 decide el respaldo con estado completo.
 - Un tramo muy grande hace un `TerrainChangeSet` enorme y una fase 1 lenta → el tope de celdas por tramo es de terraformación (`tamano_tramo_m`); medir con 10 000 celdas (S-5 P3 midió ≤ 0,1 ms en el solver).
-- La pila dispersa crece sin límite en zonas de relleno repetido → fusionar estratos contiguos del mismo sustrato y suelo al apilar (misma tierra, mismo estado).
+- La pila dispersa crece sin límite en zonas de relleno repetido → fusionar estratos contiguos del mismo sustrato y suelo al apilar (misma tierra, mismo estado). Como tabla ordenada, cada alta inserta en su sitio con coste lineal: aceptable con miles de filas (ADR-0006 D5); si un tramo grande añade decenas de miles, las altas del paso se acumulan y se combinan en una sola pasada ordenada al cerrar el comando (medir con el tramo de 10 000 celdas).
+- Con la referencia de F3 bajo demanda (8 km, D9), leer la capa de una celda exige la referencia de su trozo (opción A de D3) → se calcula por trozo y se guarda en una caché derivada; medir con SP-9 y el primer perfil de 8 km.
+- La integración con Terrain3D en Godot 4.7.2 (versión compatible, C#, `update_maps` y colisión por trozo) está **sin verificar** → la verifica ADR-0017 con el spike del terreno; la rejilla no depende de ella.
 - `bedElevation` en `float32` en el solver pierde precisión a cotas altas (~0,06 mm a 1000 m) → D2 propone pasar el entero al solver.
 - **Generación V14** pide `ancho_cauce_m` ≥ 2 celdas (4 m) y el valor por defecto es 3 m → con la celda de 2 m, V14 falla; el spike del método único vio que 1,5 celdas basta con lecho monótono. **Decisión del usuario, 2026-12-01:** cauce mínimo de V14 = 1,5 celdas (3 m) con lecho siempre descendente; lo propaga otra sesión a generación.
 
@@ -324,7 +387,9 @@ Están en cada decisión, con su recomendada.
 No hay código en `src/`. Los prototipos de los spikes son desechables.
 
 ## Criterios de validación
-- Excavar y rellenar el mismo hueco deja la altura, la columna y el volumen acopiado como estaban, con igualdad.
+- Excavar y rellenar el mismo hueco deja la altura, la vista de la columna y el volumen acopiado como estaban, con igualdad; la secuencia excavar → rellenar → excavar del ejemplo de D3 conserva lo que quedaba de la capa original.
+- El mismo estado de las capas dispersas alcanzado por caminos distintos (altas y bajas en otro orden) da las mismas filas y el mismo hash.
+- Cargar el contenido con otro orden de mods (otros enteros de sustrato) da la misma exportación y el mismo hash.
 - Un cauce con `pendiente_cauce_min` = 0,0002 baja en cada celda (con D2 a).
 - Aplicar los mismos comandos en otro orden de llegada dentro del paso da el mismo `TerrainChangeSet` y el mismo hash.
 - Guardar con (a) y cargar da el mismo hash que no guardar.
@@ -339,36 +404,36 @@ Sesión sin ventana; revisión propia (regla de ahorro), con estas lentes:
 - Conviene pasarlo por `technical-director` y `godot-csharp-specialist` antes de aprobarlo, y `/architecture-review` en otra sesión.
 
 ## Revisión previa a la escritura
-Hecha el 2026-12-01 por la sesión `rev-rejilla`, con dos especialistas en paralelo (solo lectura). **Ninguno bloquea de forma terminante, pero el `technical-director` marca cuatro bloqueos de aprobación que no se han corregido porque tocan el diseño y los decide la principal con el usuario.**
+Hecha el 2026-12-01 por la sesión `rev-rejilla`, con dos especialistas en paralelo (solo lectura). Los bloqueos y los mayores los corrigió el mismo día la sesión `fix-rejilla` (Opus, sin ventana), con la opción A del bloqueo 4 decidida por el usuario.
 
 ### `technical-director`: CONCERNS
-Bloqueos (sin corregir salvo el 1):
-1. ADR-0006 figuraba «sin escribir»: **corregido** en `relacionados`, «Depende de» y «Última verificación».
-2. Las capas dispersas (pila de rellenos, subidas de cota, canales) como diccionario chocan con el orden canónico: ADR-0006 D3 dice que un índice basado en `Dictionary` solo se consulta, nunca se recorre, y D4 fijó para cultivos una tabla de clave natural. Propuesta: tabla de clave natural ordenada por celda o por cara (patrón ADR-0006 D4); D9 debe citar ADR-0006 en la fila de cultivos. **Pendiente.**
-3. El sustrato se guarda como `byte` (el entero de contenido de ADR-0007 punto 9 «nunca se guarda»). Propuesta: exportar y hashear por ordinal con la lista de IDs delante (ADR-0006 D8) y validar el máximo de 256 sustratos con mods (TR-mapa-006). **Pendiente.**
-4. La fórmula de la capa restante de D3 (a) (`min(superficie, techo de la capa) − techo del fondo`) falla tras excavar y rellenar, y D3 no dice quién rebaja el techo del fondo al excavar por debajo; con ello falla el primer criterio de validación. Opciones: (A, recomendada) derivar: capa restante = `max(0, min(fondo de la pila, techo inicial de la capa) − techo del fondo)`, con el fondo de la pila = `superficie − Σ espesores de la pila` y `techo del fondo = min(techo del fondo, superficie)` al excavar, sin memoria extra; (B) guardar el techo actual de la capa (+4 B por celda, +16 MB a 4 km y +64 MB a 8 km). Hay que decir también dónde está el techo inicial de la capa en los afloramientos. **Pendiente de decisión del usuario.**
+Bloqueos:
+1. ADR-0006 figuraba «sin escribir»: **[CORREGIDO]** en `relacionados`, «Depende de» y «Última verificación».
+2. Capas dispersas como diccionario frente al orden canónico (ADR-0006 D3/D4). **[CORREGIDO]** D9: pila, subidas y canales son tablas de clave natural ordenadas por celda o cara (la pila, tabla hija por celda y posición); recorrido, exportación y hash por clave creciente (ADR-0006 D6/D8); por trozo con 16 búsquedas binarias; un índice `Dictionary`, si hace falta, es derivado y no se recorre. La fila de cultivos cita ADR-0006 D4. Criterio de validación nuevo «mismo estado por caminos distintos, mismo hash».
+3. Sustrato guardado como entero de carga. **[CORREGIDO]** D3, D10 y D11: exportación y hash por posición ordinal del ID de texto, con la lista de IDs (ordenada por ID, comparación ordinal) delante (ADR-0006 D8, P4); validación de ≤ 256 sustratos con mods (TR-mapa-006). Además la base de la columna pasa a ser inmutable y derivada de la semilla (opción A), así que ya no se guarda ni se hashea; el sustrato solo aparece en la pila.
+4. Fórmula de la capa restante. **[CORREGIDO] — decisión del usuario, 2026-12-01: opción A** (derivar, sin columna extra). D3: `T = superficie − Σ pila`; capa restante `= max(0, min(T, referencia F3) − techo del fondo)`; techo actual del fondo `= min(T, techo del fondo)`; la base no se modifica nunca, así que nadie rebaja el techo del fondo (el `min` lo hace al leer). Techo inicial de la capa = referencia de F3 (en afloramientos, la base de la roca, que va en la pila inicial). Ejemplo numérico excavar → rellenar → excavar → rellenar en D3; el criterio 1 compara la vista de la columna.
 
-Menores pendientes (se aplican con las correcciones de arriba o en la aprobación):
-- D6 y D8: las subidas las escriben los manejadores a través de `ITerrainEditor` inyectado (ADR-0003 D6); y si las subidas se derivan de las huellas, son derivadas (ni guardado ni hash, con su test).
-- D10: «capas dispersas enteras» no incluye las de cultivos ni caminos (cada sistema exporta lo suyo, ADR-0006 D2); la lista de trozos editados se guarda pero no entra en el hash.
-- D5 y D12: `lado_trozo_celdas` en `data/agua/` es unidad de guardado y de alineación con Terrain3D: constante técnica de la rejilla que el agua lee, o validación igual a 16 y registro en el guardado; no crear `data/mundo/rejilla` si no tiene parámetros.
-- «Requisitos que cubre»: marcar «(parte)» TR-cam-009, TR-veg-002, TR-zonas-001/004 (el Bosque de difuntos de TR-zonas-004 no está en D9: `[PREGUNTA]` o remitir a su ADR); añadir TR-edif-001 (parte: tamaño de celda) y TR-min-001 (parte: columna por sustrato).
-- D1: la conversión `floor(pos / 2 m)` se hace al emitir el comando y el comando lleva índices de celda, no `double`.
-- D5: pendiente para ADR-0017 si la altura es de centro de celda o de vértice (2000 celdas, 2001 vértices); sin verificar.
+Menores:
+- D6 y D8: subidas escritas por los manejadores a través de `ITerrainEditor` **[CORREGIDO]** (D6). Si un día las subidas se derivan de las huellas, pasan a derivadas (ni guardado ni hash, con su test): queda como pauta para la historia de edificios.
+- D10: capas de cultivos y caminos las exporta su dueño; la lista de trozos editados se guarda pero no entra en el hash. **[CORREGIDO]**
+- D5 y D12: `lado_trozo_celdas` como constante técnica de la rejilla o validación igual a 16 registrada en el guardado; no crear `data/mundo/rejilla` sin parámetros. **Pendiente (menor)**: se decide al aprobar.
+- «Requisitos que cubre»: «(parte)» en TR-cam-009, TR-veg-002 y TR-zonas-001/004 (el Bosque de difuntos, a su ADR); TR-edif-001 y TR-min-001 añadidos. **[CORREGIDO]**
+- D1: la conversión `floor(pos / 2 m)` se hace al emitir el comando, que lleva índices de celda. **[CORREGIDO]**
+- D5: centro de celda o vértice (2000 celdas, 2001 vértices): **sin verificar**, para ADR-0017 (D5 y compatibilidad).
 
 ### `godot-csharp-specialist`: CONCERNS (sin bloqueos de diseño)
-Limitación: Context7 no estuvo disponible para el agente; nada de Terrain3D (tamaños de región, `vertex_spacing`, tope de regiones) está verificado y sigue marcado «sin verificar».
-Mayores, a corregir antes de aprobar (no aplicados: tocan la interfaz y el diseño de D3/D4):
-1. `CopyChunk(..., Span<int>)` no sirve para `Column` (`byte`, `byte`, `int32`), `Occupancy` (`byte`) ni `Faces` (disperso): copia por capa (`CopyRelief`, `CopyOccupancy`, `CopyColumn`) o genérico `CopyChunk<T> where T : unmanaged`, más una enumeración aparte para las dispersas.
-2. Los «6 B por celda» de la base de la columna en un `struct { byte, byte, int }` son 8 B por el relleno; guardarla como tres arreglos paralelos (`byte[]`, `byte[]`, `int[]`) mantiene los 6 B (24 MB a 4 km) y mejora hash y copia por filas.
-3. El orden de iteración de `Dictionary<int,T>` no está garantizado tras borrados: ordenar claves o usar contenedor ordenado; test «mismo estado por caminos distintos, mismo hash»; no usar `GetHashCode` de `record struct` en caminos que afecten al resultado (se solapa con el bloqueo 2 del director).
-Menores: validar `lado_trozo_celdas` como potencia de 2 que divide 256 y el lado del mapa múltiplo de él; restar y multiplicar en `long` el volumen (`checked` en Debug); definir `TerrainEdit` (`readonly struct`, `in`), `ReasonCode`, `StrataColumnView` (`readonly ref struct`, sin captura), `CellOccupancy`, `FaceChannel`, y decir que los spans del `TerrainChangeSet` solo valen durante el paso; fijar little-endian al hashear `int[]` como bytes (ADR-0002) y separar el objetivo de hash a 8 km (~15–20 ms); guardar `ChunkVersion` en arreglos planos (`long[]` por grupo).
+Limitación del agente: no tuvo Context7. **[CORREGIDO]** La sesión `fix-rejilla` lo verificó con Context7 (Terrain3D y Godot 4.7): ver «Compatibilidad con el motor»; lo que no se pudo verificar (versión de Terrain3D con 4.7.2, C#, coste de `update_maps` y colisión, centro o vértice) queda «sin verificar» y en riesgos, para ADR-0010/0017.
+Mayores:
+1. `CopyChunk(..., Span<int>)` no servía para todas las capas. **[CORREGIDO]** Interfaces: `CopyChunk<T>(chunk, DenseLayer<T>, Span<T>) where T : unmanaged` con asas tipadas por capa densa (el tipo se comprueba al compilar), y enumeradores ordenados por trozo para las dispersas (`FillStrata`, `ObstacleRises`, `Channels`).
+2. Struct de 6 B con relleno. **[CORREGIDO]** D3 y D9: tres arreglos paralelos (`byte[]`, `byte[]`, `int[]`), 6 B por celda; pauta que prohíbe el struct con relleno.
+3. Orden de iteración de `Dictionary`. **[CORREGIDO]** con el bloqueo 2 (tablas de clave natural, recorrido por clave), criterio de validación «mismo estado por caminos distintos, mismo hash» y pauta que prohíbe recorrer un `Dictionary` o usar `GetHashCode` en caminos que afecten al resultado.
+Menores: volumen en `long` con `checked` en Debug, spans del `TerrainChangeSet` válidos solo durante el paso, `StrataColumnView` como `readonly ref struct`, little-endian al hashear, objetivo de 8 km (≤ 20 ms) y `ChunkVersion` en `long[]` por grupo: **[CORREGIDO]**. Pendientes (menores, para la primera historia): validar `lado_trozo_celdas` como potencia de 2 que divide 256 y el lado del mapa; definir `TerrainEdit` (`readonly struct`, `in`), `ReasonCode`, `CellOccupancy` y `FaceChannel`.
 
 ### Resultado
-Con dos CONCERNS y cuatro bloqueos de aprobación del director (el 1 ya corregido), el ADR no está listo para aprobarse: faltan los bloqueos 2–4 y los mayores del especialista, que se resuelven con un `/architecture-decision` de revisión de la principal.
+Bloqueos 2–4 del director y los tres mayores del especialista corregidos; Context7 verificado. Quedan menores que no impiden aprobar (dónde vive `lado_trozo_celdas`, tipos auxiliares de la interfaz). Conviene `/architecture-review` en otra sesión antes o después de aprobar.
 
 ## Decisión del usuario
-El 2026-12-01 el usuario confirmó las nueve recomendadas (abajo). El documento sigue en `borrador` hasta que la principal lo apruebe.
+El 2026-12-01 el usuario confirmó las nueve recomendadas (lista de «Preguntas abiertas», 1–9), decidió V14 (cauce mínimo de 1,5 celdas, 3 m, con lecho siempre descendente; riesgos) y, para el bloqueo 4 de la revisión previa, eligió la **opción A: derivar el techo de la capa** de la altura y la pila de rellenos, sin columna extra (D3). El documento sigue en `borrador` hasta que la principal lo apruebe.
 
 ## Preguntas abiertas
 Ninguna de las nueve preguntas sigue abierta; quedan como registro.
@@ -381,4 +446,5 @@ Ninguna de las nueve preguntas sigue abierta; quedan como registro.
 7. **Decidido (usuario, 2026-12-01)** Lado de la celda como constante técnica en el código, no en `data/` (D1).
 8. **Decidido (usuario, 2026-12-01)** Canales por cara dispersos en la CPU; el búfer de la GPU lo decide el solver (D4, TR-agua-015).
 9. **Decidido (usuario, 2026-12-01)** Bloqueo de columna de N1 deducido de las caras, sin capa propia (D4).
+- **Decidido (usuario, 2026-12-01)** Techo de la capa (bloqueo 4 de la revisión previa): opción A, derivado de la altura y la pila, sin columna extra (D3).
 10. Para la principal (no se decide aquí): `bedElevation` entero en `agua-nucleo.md` (D2; aplicado en esta sesión, 2026-12-01) y V14 de generación con cauce mínimo de 1,5 celdas y lecho descendente (decidido por el usuario, lo propaga otra sesión).
