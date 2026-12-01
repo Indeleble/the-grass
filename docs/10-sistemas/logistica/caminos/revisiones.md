@@ -619,3 +619,6 @@ Sesión principal en modo admin. El usuario probó `prototypes/geometria-uniones
 ## Cambio admin (2026-11-29): los límites de las uniones son provisionales
 Sesión admin de la principal, decisión del usuario.
 - **Regla 1:** nota explícita de que los límites de las uniones salen del prototipo, pueden cambiar durante el desarrollo, viven en `data/` y las pruebas los citan por parámetro. Sin cambio de valores. El estado sigue siendo aprobado.
+
+## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
+Sesión admin sin ventana, decisión del usuario del 2026-11-30. «Cadencias»: los pasos diarios de caminos que leen estados y tramos cortados de hidrología leen los del día anterior hasta que se evalúan en el paso R del día siguiente (paso diario diferido, C3). Criterio nuevo CA-96. Sin cambio de `estado`.
