@@ -9,6 +9,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 
 # Diseño técnico del núcleo del agua
 
+> **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007:** §5 y §8 recogen las subfases 2a–2c y la simulación hasta R pasos por delante del agua (ADR-0002 D3 y D7, P2, en borrador con decisiones confirmadas); la pregunta 3 queda cerrada por C3 (paso diario diferido, ADR-0002 D5).
+
 Concreta el ADR-0001 (borrador): cómo es por dentro el solver del agua superficial, igual en la GPU y en su gemela de CPU. No decide nada que el ADR no decida.
 
 ## 1. Alcance y origen de cada dato
@@ -112,7 +114,7 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 5. Entre dos tramos nadie escribe en los buffers. Los comandos que llegan a mitad esperan a la fase 1 del paso k + 1.
 6. La secuencia de despachos y sus argumentos es la misma con cualquier reparto; solo cambia en qué fotograma se envía cada uno.
 
-**Para el mundo, el paso sigue siendo atómico:** el reloj del mundo y los demás sistemas no avanzan hasta que termina. Se pierde tiempo real, no pasos (decisión del atraso de `partida/tiempo`).
+**Para el mundo, el paso sigue siendo atómico, con la matización de ADR-0002 D7 (P2, decisión del usuario, 2026-12-01):** el agua de cada paso se ejecuta entera (no se parte) y el paso k solo necesita el resumen del paso k − R, así que la simulación puede ir **hasta R pasos por delante del agua**: el reloj del mundo y los demás sistemas no avanzan más de R pasos respecto al solver. Esperar al final del agua de cada paso limitaría a un paso por fotograma (60 pasos/s, menos que los 120 de 50x). Si el resumen k − R no ha llegado, la simulación espera en 2b. Las llamadas a `BeginStep`/`Advance(m)` las hace el hilo principal, que recibe las peticiones por la cola del agua (C5) y reparte `m` dentro del presupuesto de ADR-0001 D14. Se pierde tiempo real, no pasos (decisión del atraso de `partida/tiempo`).
 
 **Cuenta (**E**, cuenta propia):** con 4 ms por fotograma y α = 0,85, un paso de tormenta del 100 % (126 ms) ocupa ~32 fotogramas: ~1,9 pasos por segundo, ~0,3x.
 
@@ -135,12 +137,12 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 - Coste (S-5 P3, **M**): ≤ 0,1 ms con hasta 10 000 celdas editadas. Lo que cuesta es la física: una presa que corta el valle sube el pico un 8 %.
 
 ## 8. Entrada de comandos en la fase 1
-Orden del paso (`partida/tiempo`, regla 12): comandos, extracciones, aportes, agua, instantánea.
+Orden del paso (`partida/tiempo`, regla 12; subfases de ADR-0002 D3): fase 1 comandos; fase 2 con las subfases **2a `agua.entradas`** (cierra `CellDeltas` con extracciones y aportes pedidos desde el 2a anterior, suma por celda en orden estable y en enteros, añade la lluvia del paso y las ediciones de la fase 1), **2b `agua.paso`** (calcula N con el resumen k − R y envía la petición del paso k) y **2c `agua.publicacion`** (publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p, a partir de p + R). Los demás procesos de la fase 2 leen lo publicado en 2c. Las «fase 4» y «fase 5» de abajo y de ADR-0001 son 2b y 2c: es solo nombre.
 
 1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`. Un canal bajo una celda más alta (conducto bajo muro) es un caso a decidir en S-7 (§6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por `CellDeltas`: el reloj lo fija el ADR (hidrología aplica las de lámina al empezar el paso siguiente).
-2. **Fases 2 y 3.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros: `CellDeltas`. `mundo/clima` da la lluvia del paso.
-3. **Fase 4.** `BeginStep(k, entradas, N)` y `Advance`.
-4. **Fase 5.** La simulación publica (§9).
+2. **Fases 2 y 3 del paso k − 1 y 2a del paso k.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros en 2a: `CellDeltas`. `mundo/clima` da la lluvia del paso.
+3. **2b (antes «fase 4»).** `BeginStep(k, entradas, N)` y `Advance`, atendidos por el hilo principal desde la cola del agua.
+4. **2c (antes «fase 5»).** La simulación publica (§9) el resumen k − R.
 
 Reglas:
 - Las listas tienen capacidad fija. Si un paso trae más ediciones, se aplican en varios lotes dentro del subpaso 0, en el mismo orden.
@@ -225,7 +227,7 @@ Además:
 ## Preguntas abiertas
 1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato de `flow` y `maxDepth`, criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
 2. **[PREGUNTA: aplicada la recomendada]** Extracción no servida: se recorta en el núcleo y se conoce R pasos después (§8).
-3. **[PREGUNTA: aplicada la recomendada]** El paso diario evalúa con la foto del último paso del día, R pasos después (§9).
+3. Cerrada (conflicto C3 resuelto, ADR-0002 D5; propagada a `partida/tiempo` el 2026-11-30): el paso diario de hidrología evalúa con la foto del último paso del día, R pasos después, como paso diario diferido en la fase 3 del paso p + R (§9).
 4. Cerrada (usuario, 2026-11-29; ADR-0001 D14): 10 ms por fotograma durante la tormenta repartida, en datos. Medido en S-9.
 5. **[PREGUNTA]** Canales: ¿buffer denso (32 MB a 4 km) o lista dispersa? Se decide con la especificación de obras hidráulicas.
 6. **[PREGUNTA]** Corrección del largo de la zanja en las celdas de esquina de un canal en diagonal (sin medir).
