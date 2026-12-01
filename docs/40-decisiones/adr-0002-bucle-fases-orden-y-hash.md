@@ -396,8 +396,8 @@ Todas las recomendadas P1 a P12 y la opción (b) de P13 quedaron confirmadas por
 - **P3.** [Decisión del usuario, 2026-12-01] En tramos largos, cambiar de velocidad reescala la fracción restante; la excepción cubre las velocidades < 1x y el modo adaptativo.
 - **P4.** [Decisión del usuario, 2026-12-01] Crédito de tiempo: tope de un paso, se pierde si el colono no se mueve en k + 1, se conserva si el comando se rechaza.
 - **P5.** [Decisión del usuario, 2026-12-01] Tope de pasos pendientes T = máx(1, ⌈2 × pasos_por_s / 60⌉).
-- **P6.** [Decisión del usuario, 2026-12-01]  = 2.400.
-- **P7.** [Decisión del usuario, 2026-12-01]  en , guardado con la partida y no parcheable por mods.
+- **P6.** [Decisión del usuario, 2026-12-01] `pasos_por_s_max` = 2.400.
+- **P7.** [Decisión del usuario, 2026-12-01] `paso_mundo_s` en `data/`, guardado con la partida y no parcheable por mods.
 - **P8.** [PREGUNTA, abierta como criterio de validación; no bloquea] Integración de las tasas de varios días naturales: exacta donde se pueda y subpasos fijos por día natural donde no; la recomendada se confirmó el 2026-12-01 y el número de subpasos se cierra con R-04/SP-7.
 - **P9.** [Decisión del usuario, 2026-12-01] Presupuestos del hilo de simulación (paso p99 ≤ 4 ms, cierre ≤ 50 ms) y equipo de referencia (decisión 12).
 - **P10.** [Decisión del usuario, 2026-12-01] Zonas (aforo y reparto de genéricos) antes de «trabajo asigna» en la fase 2 (TR-zonas-007).
