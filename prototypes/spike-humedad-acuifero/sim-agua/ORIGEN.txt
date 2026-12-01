@@ -1,0 +1,3 @@
+SPIKE — NO PARA PRODUCCIÓN
+Copia sin cambios de prototypes/spike-agua-optimizacion-tormenta/sim (gemela de G con retardo, "intlag") hecha el 2026-12-01
+por SP-7 para medir su hash con distintas extensiones de la CPU (M6, datos para P11 de ADR-0002). Solo se usa la orden `det`.

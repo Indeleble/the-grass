@@ -1,0 +1,4 @@
+# cpu cpu --size 1000 --solo-hash --subpasos 25 --hilos 1,16 --out C:\GameDev\The Grass\.claude\worktrees\spike-humedad\prototypes\spike-humedad-acuifero\resultados\2026-12-01-hash-humedad-noavx2.txt
+# 2026-12-01 10:53 logical_processors=16 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFF 64bit=True
+hash size=1000 dias=15 N=25 hilos=1 hash=006284cb5922a259 balance_u=0
+hash size=1000 dias=15 N=25 hilos=16 hash=006284cb5922a259 balance_u=0

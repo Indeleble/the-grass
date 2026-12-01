@@ -1,0 +1,4 @@
+# det det --methods intlag --out C:\GameDev\The Grass\.claude\worktrees\spike-humedad\prototypes\spike-humedad-acuifero\resultados\2026-12-01-hash-agua-notiered.txt
+# 2026-12-01 10:56 logical_processors=16 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+DET intlag 1 km, 60 steps (pico 30 + estiaje 30, storm 25 % at step 5): 16t_a=0x6AFBD9D360C3E75F(imb=0)  16t_b=0x6AFBD9D360C3E75F(imb=0)  8t=0x6AFBD9D360C3E75F(imb=0)  1t=0x6AFBD9D360C3E75F(imb=0) -> IDENTICAL
