@@ -85,6 +85,11 @@ Máquina de todas las filas: la de Restricciones.
 | 2026-12-01 | dea8a63 | `Banco.dll p8b --n 8,16 --n-fuente 16` (la salida «n ≈ 16», medida con E-exp porque el fallo de n = 4 está en la infiltración D4) | `2026-12-01-N2-p8b-salida-n8-16.txt` |
 | 2026-12-01 | 9731a0f | `Banco.dll golpe` (16 hilos) | `2026-12-01-G1-golpe.txt` |
 | 2026-12-01 | 9731a0f | humo: `bench=render hum=a2 dias-juego=1` (descartado; enseñó que G se para a 50x con R = 3) | — |
+| 2026-12-01 | 9731a0f | Godot `bench=humedad size=2000 reps=3` (dispositivo local: N3, N4, T3) | `2026-12-01-L-local.txt` |
+| 2026-12-01 | 9731a0f | Godot `bench=render flow=estiaje fps=60 frame-ms=10 dias-juego=3`, `hum=off / a1 / a2`, R = 3 (lag del agua de ADR-0002), 2 pasadas | `R0-base-1/2`, `R1-a1-1/2`, `R2-a2-1/2` |
+| 2026-12-01 | 9731a0f | ídem con `hum=a1 pps=60` (25x, C6) | `R3-a1-25x` |
+| 2026-12-01 | 9731a0f | ídem con `lag=8`, `hum=off / a1 / a2` (1 pasada) | `R5-base-lag8`, `R6-a1-lag8`, `R7-a2-lag8` |
+| 2026-12-01 | 9731a0f | ídem con `hum=a1 lag=8 dias-juego=60` (un año, C7; 1 pasada) | `R4-a1-anio` |
 
 ## Resultados
 **M** = medido, **E** = estimado. 4 km = 2000 × 2000 celdas de 2 m. N = subpasos por día de juego (n = 4: 5 / 25 / 37 con 90 / 15 / 10 días por estación).
@@ -97,6 +102,10 @@ Máquina de todas las filas: la de Restricciones.
 | N2, semántica D4 (tormenta + infiltración × Δt) | n = 4: **0,032 / 0,026 / 0,0147** con 10 / 15 / 90 días; todo lo que falla es la evaporación libre de la charca (9,74 frente a 10,05 mm en otoño con 10 días). n = 8: la charca cumple, pero la P de arcilla falla (0,023) (**M**) | → **no cumple** con 10 y 15 días |
 | N2, la salida «n ≈ 16» | n = 8: 0,023–0,026; n = 16: **0,051–0,059** (lateral de grava y P de arcilla), con las dos semánticas (**M**) | → **no cumple**; el error *crece* con n |
 | N2b CA-10c | se cumple con todos los n (1–16), días y semánticas (**M**) | cumple |
+| N3 hash GPU = gemela (E-exp + D4, día de tormenta de 10 mm) | idéntico con N = 5, 25 y 37; 0 celdas distintas, sumas por trozo iguales, balance 0 (**M**) | **cumple** |
+| N4 coste por subpaso a 4 km | dispositivo local (Submit + Sync): 1,494 ms el explícito de SP-7, 1,522 E-exp, **1,500 E-exp + D4** (máx. 1,54). Dispositivo principal con render y G (marcas de tiempo): mediana 0,85–1,30, máx. **1,71 ms** (**M**). La tabla no cuesta nada medible: el núcleo está limitado por memoria | ≤ 2,5 ms → **cumple** |
+
+Por qué el error crece con n (sin medir, **E**): lo que falla con n = 8–16 es el lateral (F7 con el tope de un cuarto) y la P de arcilla, que se mueve en múltiplos de 4.096 f (D3); con más subpasos cada uno mueve menos y el redondeo pesa más. Hipótesis, no comprobada.
 
 ### Infiltración bajo lámina (criterio 4)
 | Métrica | Resultado | Criterio |
@@ -110,6 +119,35 @@ Máquina de todas las filas: la de Restricciones.
 |---|---|---|
 | T1 ejemplo de F2 | 62,5 mm infiltrados y 7,5 de exceso, exactos (2.500 y 300 unidades) (**M**) | cumple |
 | T2 ladera de 400 m al 5 %, 70 mm | limo sin cubierta, 1 h: escorrentía (a) 14,2 / (b) 9,8 / (c) **70,0** mm; limo con cubierta 0,5: 4,3 / 2,2 / 70,0; con cubierta 1: 0 / 0 / 70; arena (hueco de 27 mm): 37,9 / 38,5 / 70,0. Con 3 h: (a) 11,5 y (b) 13,9 en limo desnudo. Balance **0 exacto** en todos (**M**) | dato; (c) pierde toda la tormenta en ladera y con ella el efecto de la vegetación |
+| T3 coste añadido (dispositivo local, 4 km) | pasada de tormenta: 0,641 ms, **una vez** por tormenta. Vertido de la lluvia pendiente: 0,348 ms por paso frente a 0,052 de la lluvia uniforme de G → **+0,30 ms por paso = +15 %** del paso de agua en estiaje (1,96–1,99 ms) (**M**). En tormenta el paso de agua cuesta más, así que el porcentaje real es menor (**E**). Si el vertido se funde en la entrada de lluvia del núcleo del agua, queda una lectura de 16 MB por paso: unos 0,05–0,1 ms, 3–5 % (**E**, sin medir) | ≤ 5 % → **no cumple** como despacho aparte |
+
+### Calendario en el dispositivo principal (criterio 2)
+Godot 4.7.2 con ventana, Vulkan, 60 fps sin vsync, 50x = 120 pasos/s (2 por fotograma), tope T = 4, 10 ms de agua por fotograma, G en estiaje en el mismo `RenderingDevice` que el render; N = 25 (15 días por estación), R_h = 20. Pérdida de tiempo real = 1 − pasos hechos / pasos de 50x.
+
+| Ejecución | Tiempo real perdido | Pasos tirados por T | Esperas por la humedad (foto / bloque A2) | Agua + humedad por fotograma, p99 / máx. (ms) | Subpaso en el principal, mediana / máx. (ms) | Hash humedad GPU = gemela |
+|---|---|---|---|---|---|---|
+| Base, R = 3 (2 pasadas) | 39,6 % / **25,0 %** | 2.680 / 1.361 | — | 4,74 / 5,38; 4,09 / 4,12 | — | — |
+| A1, R = 3 (2) | 28,6 % / **25,0 %** | 1.634 / 1.364 | 0 / 0 | 5,11 / 5,50; 5,20 / 5,60 | 1,13 / 1,60 | idéntico |
+| A2, R = 3 (2) | 25,2 % / **25,2 %** | 1.386 / 1.386 | 0 / **12** | 4,09 / 8,74; 4,09 / 8,67 | 1,11 / 1,57 | idéntico |
+| Base, R = 8 | **0,07 %** | 3 | — | 3,55 / 3,57 | — | — |
+| A1, R = 8 | **0,07 %** | 3 | 0 / 0 | 4,57 / 5,01 | 1,09 / 1,52 | idéntico |
+| A2, R = 8 | **0,47 %** | 25 | 0 / **13** | 3,55 / 8,40 | 1,07 / 1,49 | idéntico |
+| A1, R = 3, 25x (C6) | 0,02 % | 0 | 0 / 0 | 3,33 / 4,19 | 1,30 / 1,71 | idéntico, **mismo hash que a 50x** |
+| A1, R = 8, **60 días** (C7) | **0,03 %** | 4 | 0 / 0 | 3,48 / 5,00 | 0,85 / 1,52 (1.500 subpasos) | idéntico |
+
+(**M** todas.) La primera pasada de base y de A1 con R = 3 tuvo 27 y 8 fotogramas de ~450 ms (tirones de la máquina al empezar, sin otro proceso de .NET o Godot); se informa y se usa la segunda.
+
+| Métrica | Resultado | Criterio |
+|---|---|---|
+| **Hallazgo: R = 3** | Con R = 3 **el agua sola** (base, sin humedad) pierde el 25 % del tiempo real a 50x: ~1.358 fotogramas por medida en que el resumen de k − R no ha vuelto. Con R = 8, 0,07 %. Explicación probable (**E**): en el dispositivo principal la lectura asíncrona vuelve al fotograma siguiente como pronto, y 2 pasos por fotograma agotan R = 3. **No es de la humedad**, pero toca ADR-0001/0002 (S-4 midió 0 esperas con R = 3 sin render en el principal) | fuera del alcance; se informa |
+| C1 pérdida atribuible (A1 − base) | R = 3: 0,04 puntos; R = 8: **0,00**; año: 0,03 % con 4 pasos tirados en 60 días (**M**) | ≤ 1 fotograma/día → **cumple** |
+| C1 A2 | R = 8: +0,40 puntos, 22 pasos más tirados en 3 días ≈ **3,7 fotogramas por día** (**M**) | **no cumple** |
+| C2 esperas | A1: **0** en 3 y 60 días. A2: 12–13 fotogramas con el bloque en la cola en 3 días (**M**) | A1 cumple |
+| C3 agua + humedad por fotograma | A1: máx. **5,6 ms**; A2: máx. **8,7 ms** (el bloque) (**M**) | ≤ 10 ms → cumplen las dos; A1 con margen |
+| C4 foto de H (7,6 MB + sumas por trozo, asíncrona) | llega en **1 fotograma** (1–4 pasos) siempre; margen antes del cierre: 17–21 pasos de los 20 de R_h (**M**). Leída de forma bloqueante cuesta 6,9 ms (local) | ≤ R_h → **cumple** |
+| C5 cierre del día (callback de la foto, CPU) | 0,9–3,2 ms en los 60 cierres del año y en las tandas con R = 8; sin espera en A1. Valor raro de 46–64 ms solo en el **último** cierre de las tandas con R = 3 (**M**); coincide con el fin del banco, sin aislar (**E**) | dato; sin espera → cumple |
+| C6 hash del calendario | GPU = gemela con A1 y A2, a 50x y a 25x, con R = 3 y R = 8: el mismo hash (`2a1a9abe…` en 3 días; `1efcffb5…` en 60) (**M**) | **cumple** |
+| C7 año de juego | 60 días: C1 = 0,03 %, C2 = 0, foto a tiempo en los 60 cierres, hash idéntico (**M**) | **cumple** (con R = 8) |
 
 ### Golpe de medianoche (G1)
 Valle de la base a 1 km, gemela entera del agua (`IntWater`), caudal base de estiaje 0,183 m³/s; descarga de 6.000 m³ por día de juego (0,069 m³/s de media) en las 147 celdas de cauce entre 50 y 200 m. Caudal y lámina máxima del cauce en las caras de 248, 496 y 752 m durante un día (**M**; balance 0 exacto en las cuatro):
@@ -121,8 +159,43 @@ Valle de la base a 1 km, gemela entera del agua (`IntWater`), caudal base de est
 | A1 sin caudal: 25 pulsos | 0,51 / 0,35 / 0,29 (oscila cada ~58 min entre 0,21 y 0,35 en 496 m) | 0,46 / 0,41 / 0,35 | 0,251 |
 | D6: aporte igual en cada paso | 0,252 / 0,252 / 0,252 (constante tras ~1 h) | 0,37 / 0,37 / 0,33 | 0,251 |
 
+Lectura: la descarga de golpe es una ola de 17 veces el caudal base cerca del vertido y sube la lámina 0,4 m; con D6 no hay ola (+38 % constante). A1 sin D6 deja 25 pulsos visibles. El golpe lo quita D6, no el calendario.
+
+### No medido
+- Pasada de tormenta y vertido en el dispositivo **principal** (T3 solo en local); tormenta real de G junto a la humedad.
+- Acuífero con tope del hueco, F7 con caras cerradas, edición de columna, riego (capa dispersa de D8), agua visible (D9), 8 km.
+- Reparto de los 50 ms del cierre entre sistemas (solo el callback de la foto).
+- Otro equipo ni otra GPU: todo es del portátil de Restricciones.
+
+## Veredicto: **PARCIAL**
+- **Criterio 2 (calendario A1): se sostiene.** 0 esperas atribuibles a la humedad en un año a 50x, foto en 1 fotograma, ≤ 5,6 ms por fotograma, hash idéntico a cualquier velocidad. A2 pierde ~3,7 fotogramas por día y mete picos de 8,7 ms. **Condición:** solo se ha medido 50x sin pérdidas con R = 8; con R = 3 el agua sola ya pierde un 25 %.
+- **Criterio 1: cumple a medias.** Tabla, hash y coste cumplen; el error del cubo con n = 4 cumple con la semántica de SP-7, pero **no con la de D4** con 10 y 15 días por estación (evaporación libre de la charca, 0,032). La salida n ≈ 16 **no sirve**: el error crece con n.
+- **Criterio 3: cumple a medias.** El ejemplo de F2 sale exacto y D4 (a) conserva el efecto de la vegetación en ladera (F2 diario lo pierde todo); el vertido como despacho aparte cuesta +15 % (> 5 %).
+- **Criterio 4: cumple el invariante** (≤ 0,0174), pero con n = 4 la recarga de una fuente sobre grava queda un 8–9 % por debajo de la referencia.
+
+## Qué cambia en ADR-0013 (propuesta; decide el usuario)
+**Confirmadas por medida**
+- **D1:** núcleo entero en la GPU con gemela idéntica bit a bit (N = 5/25/37 y 1.500 subpasos de un año).
+- **D2 / A1:** sin esperas, foto a tiempo, mismo hash con cualquier velocidad. Cambiar el dato de coste de D2: **0,9–1,5 ms** por subpaso medido (no 2,06). R_h = 20 deja 17 pasos de margen: se puede mantener **[PREGUNTA: aplicada la recomendada, mantener 20]**.
+- **D5, la tabla:** cumple, con otra forma de la que dice el ADR. En vez de una tabla de e^−x hay **dos tablas Q16, φ y ψ** (4.097 entradas, paso 2⁻⁸, x < 16; error ≤ 2,3·10⁻⁵ ≤ 2⁻¹⁵). Así no hay que dividir por λ en la GPU.
+- **D4, la parte de la tormenta:** el resultado es exacto y el balance es 0.
+- **D4, la parte de la lámina:** el invariante de `dias_por_estacion` se cumple.
+- **D6:** la descarga repartida en cada paso evita la ola de 17 veces el caudal base. G1 apoya D6.
+- **D8:** la foto asíncrona llega en un fotograma. Conviene añadir que nunca se lee de forma bloqueante (6,9 ms).
+- **«Rendimiento»:** ≤ 2,5 ms por subpaso se cumple con margen (máx. 1,71 en el principal).
+
+**No confirmadas o que cambian**
+- **D5, n = 4 con D4:** falla la evaporación libre de la charca con 10 y 15 días por estación. Además hay que **quitar la salida «n ≈ 16»**, porque el error sube con n (0,051–0,059). Propuesta **[PREGUNTA: aplicada la recomendada]**: antes de aprobar, un spike corto que (a) confirme la causa (redondeo del lateral y de la P en múltiplos de 4.096 f, **E**) y (b) mida E_libre integrada dentro del cubo exponencial en vez de explícita (D12). Si (b) basta, n = 4 se mantiene.
+- **D4, coste:** el vertido de la lluvia pendiente debe ir **fundido en la entrada de lluvia del núcleo del agua**, no como despacho aparte. Hay que medir eso para el criterio 3 (estimado 3–5 %).
+- **D4, nivel:** con n = 4, la recarga bajo una lámina queda un 8–9 % baja en grava (3 % con n = 16). Va unida al punto de D5.
+- **Criterio 2:** dice «a 50x con la cola real». Hay que añadir que depende de R. **Hallazgo para ADR-0001/0002 (fuera de ADR-0013):** con el render en el dispositivo principal, R = 3 no da 50x ni sin humedad. Con R = 8 sí. Lo debe revisar la principal: ¿se sube R (8 pasos son 8 min de mundo, en `data/`) o se mira el banco del spike 9? **[PREGUNTA]**
+- **A2:** se descarta por medida. Pierde tiempo real (C1 no cumple) y casi agota el presupuesto (8,7 de 10 ms).
+
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada] Piso del invariante: 5 mm (el de SP-7).
 - [PREGUNTA: aplicada la recomendada] Tolerancia de C1: un fotograma por día de juego.
 - [PREGUNTA: aplicada la recomendada] Tiempo máximo: una sesión.
 - [PREGUNTA] Hardware objetivo (R-04).
+- [PREGUNTA: aplicada la recomendada] R_h se mantiene en 20 pasos.
+- [PREGUNTA: aplicada la recomendada] Spike corto sobre el error de n = 4 con D4: causa del crecimiento con n y E_libre dentro del cubo.
+- [PREGUNTA] R de ADR-0001/0002 con el render en el dispositivo principal: R = 3 pierde un 25 % a 50x en este banco; R = 8 no.
