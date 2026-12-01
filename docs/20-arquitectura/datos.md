@@ -12,18 +12,24 @@ relacionados:
   - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
+  - docs/30-investigacion/spike-formato-datos.md
+  - docs/40-decisiones/adr-0007-datos-y-convenciones.md
+  - docs/40-decisiones/adr-0004-numeros-exactos.md
 ---
 
 # Datos, registro de contenido y ajustes
 
-Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-alm-004, TR-edif-002, TR-rec-005, TR-min-005, TR-zonas-008, TR-cult-003, TR-proc-005, TR-suelo-004, TR-mapa-006, TR-camara-003, TR-luz-007). Decide ADR-0007 (Sonnet, tras el mini-spike SP-5). Regla vigente: `.claude/rules/data.md`.
+> **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** Formato, dependencia, unidades y dueño único están decididos por ADR-0007 (aprobado) tras SP-5. La premisa anterior «JSON con esquema, sin dependencia nueva» era **falsa** (la BCL de .NET 8 lee JSONC pero no valida JSON Schema) y queda corregida abajo.
+
+Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-alm-004, TR-edif-002, TR-rec-005, TR-min-005, TR-zonas-008, TR-cult-003, TR-proc-005, TR-suelo-004, TR-mapa-006, TR-camara-003, TR-luz-007). Decide ADR-0007 (aprobado, tras el mini-spike SP-5). Regla vigente: `.claude/rules/data.md`.
 
 ## Lo que ya es premisa
 - Todo valor de balance, parámetro de diseño y definición de contenido en `data/`, con esquema validado al arrancar e IDs de texto estables; el código define comportamientos (CLAUDE.md; paquete R-07, decisiones 1 y 2).
-- Formato de texto con comentarios y esquema; no `.tres` (la simulación no puede depender de Godot). Unidad en el nombre (`_m`, `_s`, `_kg`). Versión de esquema por archivo y migraciones. Hash del conjunto de datos en el guardado y en la salida de SimCli.
+- Formato de texto con comentarios y esquema: **JSONC + JSON Schema 2020-12** (ADR-0007); no `.tres` (la simulación no puede depender de Godot). Unidad en el nombre (`_m`, `_s`, `_kg`, `_m3`, `_h`). `version_esquema` entero por archivo y migraciones en memoria. Hash SHA-256 del modelo tipado en forma canónica, en la cabecera del guardado y en la salida de SimCli.
 - Los IDs de texto (ASCII, sin tildes: `lena`) se convierten a enteros al cargar; los bucles no buscan por texto.
 
 ## Registro de contenido
+- **Ensamblado `TheGrass.Content`** (`src/Content`, ADR-0007; lo crea la primera historia, con permiso del usuario): lee `data/` y los mods de datos, migra, valida con JsonSchema.Net y compone las capas; entrega a `Simulation` un `ContentSet` tipado e inmutable. Los tipos (`ResourceDef`…), el `ContentSet`, el registro por ID y el hash viven en `Simulation` (C# puro); `Content` los construye y `Simulation` nunca lo referencia. Lo enlaza el punto de entrada (`Game`, `SimCli`, tests).
 - Una tabla tipada por tipo de contenido (recursos, sustratos, especies, cultivos, tipos de edificio, almacenamiento, procesos, zonas, avisos, capas…), construida al arrancar y **inmutable durante la partida**.
 - Capas de carga: juego base, después cada mod en el orden efectivo (F2 de opciones y mods). Para un mismo ID gana el último; cada entrada guarda su origen para el gestor («cambia contenido existente»). Operaciones: añadir, sustituir entera, parchear campos (TR-datos-006). Si el parche entra en el MVP o en el vertical slice lo decide ADR-0021; el registro lo admite desde el principio.
 - El ID entero es el índice en la tabla de esta carga; en el guardado va el **ID de texto** (TR-guardado-003), y al cargar se vuelve a resolver.
@@ -34,7 +40,9 @@ Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-
 3. **Validaciones cruzadas entre sistemas, en un orden declarado** (TR-datos-003): cada validador declara qué tablas lee; se ejecutan en orden topológico, igual que los procesos (`determinismo.md` §2.2). Casos conocidos: horario de necesidades contra las franjas de tiempo; puestos de trabajo contra atributos practicables; F2 del ciclo de luz contra los datos de tiempo de la partida; tamaño mínimo de zona contra `m2_por_plaza`; latencia de tiempo (regla 11) contra las velocidades.
 4. Datos base inválidos bloquean crear partida (inicio y fin, regla 4.1); un mod inválido queda «Con error» y no se activa (opciones y mods, regla 18).
 
-## Convención de unidades y k (aviso N-A1, TR-datos-004)
+## Convención de unidades y k (aviso N-A1, TR-datos-004) — decidida por ADR-0007
+**Decidido:** opción (a) con el sufijo `_mundo` **al final, tras la unidad** (`limite_lena_campamento_m3_mundo`). Cada campo numérico declara `x-clase` (`natural` | `mundo`) y, si es un flujo, `x-flujo`; el nombre acaba en `_mundo` si y solo si la clase es `mundo`, y una prueba recorre los esquemas. Las cantidades se guardan en la unidad mínima de ADR-0004 (cm³, g, 0,1 L, ms). El texto siguiente conserva el análisis original.
+
 Desde la opción C del tiempo observable, todo flujo de la actividad se escribe en cifras reales por día natural y la simulación lo multiplica por k. La revisión cruzada 30b encontró valores ya en «cuenta de mundo» (× k) junto a otros en natural en la misma tabla (`limite_lena_campamento_m3` = 24,4 frente a `lena_inicial_campamento_m3` = 1; `plantas_arranque_max`, `nopalera_plantas_min`).
 
 Opciones:
@@ -46,16 +54,19 @@ Requisito para el ADR, sea cual sea la opción: la clase de cada campo está en 
 ## Un parámetro, un dueño (aviso N-A3, TR-datos-005)
 Cada parámetro vive en el archivo del sistema dueño; los demás lo citan por su clave (`necesidades.jornada_max_h`), nunca con una copia. Una prueba busca claves repetidas en `data/` y falla. El caso que lo motiva: `jornada_max_h` aparece en necesidades (dueño, rango 8–12) y en trabajo (10 h «provisional»); la corrección de la especificación de trabajo va por `/propagate-design-change`.
 
-## Formato (SP-5 y ADR-0007)
-| | TOML | JSON con esquema |
-|---|---|---|
-| Lectura humana y comentarios | Muy buena; comentarios nativos | Buena con JSONC (System.Text.Json admite comentarios con una opción) |
-| Esquema y validación | Sin estándar; esquema propio o JSON Schema tras convertir | JSON Schema maduro, editores que autocompletan |
-| Dependencias | Biblioteca externa (p. ej. Tomlyn) | Ninguna nueva (BCL) |
-| Tablas largas (catálogos) | Algo verboso (`[[tabla]]`) | Natural |
-| Para modders | Fácil de editar a mano | Fácil con editor; errores de comas |
+## Formato (SP-5 y ADR-0007) — decidido
+**Decidido por el usuario (2026-11-30, ADR-0007 aprobado): JSONC + JSON Schema 2020-12 validado con JsonSchema.Net 7.4.0, fijada en `TheGrass.Content`.** SP-5 refutó la premisa de este borrador («JSON con esquema, sin dependencia nueva»): la BCL lee JSONC (`JsonCommentHandling.Skip`, comas finales) pero **no valida JSON Schema**, así que hace falta un paquete; lo que se decide es dónde vive. JsonSchema.Net aporta 1 dependencia directa y 3 transitivas (JsonPointer.Net, Json.More.Net, Humanizer.Core) y solo las usa `TheGrass.Content`, de modo que `Simulation` sigue sin dependencias externas. Hay que comprobar que cargan dentro de un proyecto Godot mono y que `data/` está disponible fuera del `.pck` en el juego exportado.
 
-Recomendada (inclinación, a confirmar con SP-5): JSON con comentarios y JSON Schema, por no añadir dependencias y por el soporte de editores; TOML si el usuario prima la edición a mano. Lo decide el usuario.
+| | TOML (+ Tomlyn) | JSONC + JSON Schema (elegida) |
+|---|---|---|
+| Lectura humana y comentarios | Muy buena; comentarios nativos | Buena con JSONC |
+| Esquema y validación | Sin estándar; mismo esquema tras convertir | JSON Schema maduro; editores que autocompletan; todos los errores de un archivo de una pasada, 10/10 con archivo, clave y línea |
+| Dependencias | 2 | 1 directa + 3 transitivas, aisladas en `Content` |
+| Coste (SP-5) | 136 ms por 1.000 entradas; 65 mensajes en cascada por una comilla sin cerrar | 0,89 ms (9 entradas reales), 72 ms por 1.000 |
+
+La opción B de SP-5 (JSONC con modelo tipado, solo BCL) paraba en el primer error y no podía llevar la clase `_mundo` en el esquema. Migración, parche, `_mundo` y hash no dependen del formato.
+
+**Capas y parches:** RFC 7396 con tres operaciones (`anadir`, `sustituir`, `parchear`), desde el MVP; las listas se sustituyen enteras (ADR-0007 D5).
 
 ## Datos de presentación (TR-datos-007)
 Asignación de acciones y contextos, capas y paletas, secciones del panel, curva del ciclo de luz, textos: mismo formato y mismo validador, cargados por `Presentation`/`Game`. Pueden leer datos de la simulación (franjas de tiempo) para validar, nunca al revés.
@@ -67,6 +78,6 @@ Asignación de acciones y contextos, capas y paletas, secciones del panel, curva
 - Carpeta de mods del jugador: también bajo `user://` (propuesta; la ruta es de ADR-0021).
 
 ## Preguntas abiertas
-1. [PREGUNTA] Formato de `data/` (decisión 4 de `vision-general.md`).
-2. [PREGUNTA] Convención `_mundo` (N-A1, decisión 4).
-3. [PREGUNTA] Si el parche por campo entra en el MVP o con los mods del vertical slice.
+1. ~~Formato de `data/`~~ y ~~convención `_mundo`~~: cerradas por ADR-0007 (aprobado).
+2. [PREGUNTA] Si los mods de datos con parche entran en el MVP o en el vertical slice (el registro ya admite las tres operaciones; lo decide ADR-0021).
+3. [PREGUNTA] Verificar JsonSchema.Net 7.4.0 (API, licencia, transitivas) con Context7 y su carga dentro de un proyecto Godot mono y en el juego exportado (ADR-0007, «Qué probar»).
