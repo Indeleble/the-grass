@@ -243,8 +243,25 @@ public interface ICommandCodec<TCommand> where TCommand : struct
 - **Plano de edificios como un comando atómico:** contradice la decisión del usuario del 2026-11-30. Descartada.
 - **Cada sitio dueño de sus cantidades y traspaso en dos fases entre dueños:** dos estados que cuadrar y un punto intermedio visible. No recomendada frente a recursos como libro único.
 
+### Huella de confirmación (D7)
+- **Enviar la evaluación completa y compararla campo a campo:** el rechazo podría decir qué parte cambió, pero el comando de un plano grande duplica su tamaño en la cola y en el registro, y la herramienta vuelve a consultar de todos modos. No recomendada.
+- **Número de versión del estado del dueño:** barato, pero rechaza por cualquier cambio del dueño aunque no afecte al plano (a 50x, casi siempre). Descartada.
+- **Sin huella, solo validación de estado:** incumple TR-trazado-002 (se aplicaría algo distinto de lo que el jugador vio y aceptó). Descartada.
+- **Hash de 64 bits de la evaluación canónica** (recomendada).
+
+### Buzón del jugador (D8)
+- **Sellar al entregar, con el paso que la presentación cree vigente:** con la simulación en hilo propio la presentación no conoce el paso exacto; el sello dependería de una carrera. Descartada.
+- **Órdenes en pausa ya dentro de la cola, con retirada de la cola:** la retirada dejaría rastro en el estado guardado y en las secuencias. No recomendada: tiempo, regla 8, pide que no deje rastro.
+- **Buzón aparte, vaciado y sellado por la simulación al empezar el paso** (recomendada).
+
 ### Deshacer (D9)
 - **Comandos inversos o instantáneas en la simulación:** el mundo no es reversible (plantas retiradas, material gastado; trazado, regla 6) y el registro crecería con pares orden/contraorden. Descartada.
+
+### Comandos de mods (D10)
+- **Cola o fase propia para los mods:** aísla sus fallos, pero crea un segundo orden que cuadrar con el primero y un segundo camino de escritura. No recomendada.
+- **Emisión directa a la cola durante la llamada:** más simple, pero un mod que falla a medias deja comandos sueltos; incumple TR-mods-005. Descartada.
+- **El mod aporta el manejador (código suyo en la fase 1) para tipos del juego:** un mod escribiría estado ajeno. Descartada; los tipos y manejadores propios para el estado del propio mod quedan para ADR-0021.
+- **Misma cola, origen Mod, emisión retenida por llamada** (recomendada).
 
 ### Registro de dueños (D10)
 - **En `data/`:** quién es dueño de un tipo de cambio es comportamiento, no balance, y un dato no puede nombrar código. No recomendada.
@@ -311,6 +328,8 @@ No hay código que migrar. `determinismo.md` §3 (borrador) debe actualizar su e
 5. [PREGUNTA] D5: ¿resultado consultable un paso, con contador de diagnóstico para rechazos de sistemas y mods? Recomendada: sí.
 6. [PREGUNTA] D6: ¿recursos como dueño único de las cantidades de todos los sitios, y operaciones entre dueños por interfaz estrecha dentro de un solo comando? Recomendada: sí.
 7. [PREGUNTA] D7: ¿huella como hash de 64 bits de la evaluación, en lugar de la evaluación completa? Recomendada: hash.
+7b. [PREGUNTA] D8–D9: ¿buzón del jugador aparte de la cola, sellado por la simulación al empezar el paso, y ningún deshacer en la simulación? Recomendada: sí.
+7c. [PREGUNTA] D10: ¿comandos de mods en la misma cola, retenidos hasta que la llamada al mod termina bien? Recomendada: sí.
 8. [PREGUNTA] D10: ¿registro de dueños de entradas y salidas declarado en código al arrancar (y por ModApi para mods), no en `data/`? Recomendada: sí.
 9. [PREGUNTA] D11: ¿códec a mano por tipo de comando sobre el escritor canónico de ADR-0002? Recomendada: sí.
 10. [PREGUNTA] Para ADR-0021: qué tipos de comando se exponen a los mods y si un mod puede declarar tipos y manejadores propios para su estado. Este ADR no lo impide.
