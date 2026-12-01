@@ -215,3 +215,6 @@ Sesión auxiliar de la principal en modo admin (A4 de `interfaz/herramientas-de-
 
 ## Cambio admin (2026-11-29): guías de alineación confirmadas por el usuario
 Sesión principal en modo admin. El usuario probó `prototypes/alineacion-trazado` (PROCEED definitivo: tiempo, comprensión y ruido visual OK). La especificación no cambia: las teclas Z, Y, K, J y Mayús (reglas 15 y 19) y el campo de texto de J quedan confirmados. No había [PREGUNTA] que cerrar. El estado sigue siendo aprobado.
+
+## Cambio admin (2026-12-01): propagación de ADR-0002
+Sesión admin sin ventana. Regla 21, «Límite técnico»: el modo adaptativo ya no exige `paso_mundo_s` ≤ 4 s (excepción de tramos largos, ADR-0002 D9). Sin cambio de `estado`.

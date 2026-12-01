@@ -194,6 +194,10 @@ Mientras `τ > 0`: el tiempo que falta para terminar el paso actual de la ruta e
 **Rango de salida:** una posición (celda y fracción) y, si ha acabado la ruta, la llegada. Con `paso_mundo_s` = 60 s y 1,5 m/s, un colono recorre 90 m por paso: el bucle recorre unas 90 celdas por colono y paso.
 **Ejemplo:** a 1,5 m/s, un paso de 60 s de un colono que había recorrido la mitad de un paso de ruta de 1 m: gasta 0,33 s en terminarlo, y los 59,67 s restantes avanzan 89,5 m más.
 
+**Crédito de tiempo y viaje encadenado** (ADR-0002 D10, decisiones del usuario del 2026-12-01; propagado):
+- El colono que llega a su destino con tiempo de movimiento sobrante (τ > 0) lo conserva como **crédito**, y lo gasta en el tramo siguiente, en la fase 2 de k + 1. El crédito es **estado del colono**: se guarda y entra en el hash. No supera un paso (tope `paso_mundo_s`); se pierde si en k + 1 el colono no empieza a moverse; se conserva aunque el comando que lo originó se rechace. El tramo siguiente empieza con `τ = paso_mundo_s + crédito`, sin pasar del tope.
+- **Viaje encadenado:** en el paso k el colono emite los traspasos siguientes de su viaje (cargar en A, descargar en B…) con su instante dentro del paso k + 1, calculado con su crédito. La fase 1 de k + 1 los aplica en orden de instante; si uno se rechaza, los posteriores del mismo viaje se descartan y el colono replanifica. Pérdida esperada en tramos encadenados: 0 % (sin medir; se valida con logística real y SimCli).
+
 ### F4. Coste de camino
 
 La fórmula se define como:
@@ -282,6 +286,7 @@ Valores propuestos; se revisan con el soak y con la captura del andar.
 - **Cola de rutas** (regla 15): estructura, valor de `rutas_max_por_paso` y su interacción con la caché de rutas.
 - **Algoritmo de rutas.** A*, campos de flujo por destino u otra técnica; vecindad (4, 8 u otra); caché de rutas aprovechando que la ruta no depende del colono (regla 3); límite de alcance para el ocio (`radio_max_m`, `[PREGUNTA 14 y 15]` de ocio: picos y rutas más largas que la estimada).
 - **Escala** (C4, admin 2026-11-30, aceptada por el usuario; alineada con la descripción, D2): unos 500 colonos vivos en el MVP con margen ×2 (no «miles»), con rutas largas por paso de 60 s, medido en SP-2; presupuesto de CPU por paso; estructura de datos para el factor φ por paso y sentido que caminos publica, e invalidación por eventos.
+- **Crédito de tiempo** (ADR-0002 D10): campo del colono, en ms (ADR-0004), en el hash y en el guardado; el tipo y el tope exactos son del ADR de entidades.
 - **Posición:** representación (celda + fracción), propiedad exclusiva de este subsistema (los comandos de colocación), guardado y carga.
 - **Orden de procesos** de la fase 2: trabajo → necesidades → colonos/transporte → … (C7, admin 2026-11-30; ADR del orden).
 - **Interpolación en presentación** entre pasos de simulación y cómo se mantiene la velocidad visual a 1x, 5x y 50x.
