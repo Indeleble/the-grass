@@ -385,3 +385,6 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 ## Decisión del usuario
 - **Decidido (2026-11-30):** el hash de partida debe ser igual en todos los equipos. En consecuencia, `System.Math` (A) queda descartado para las funciones trascendentes de la simulación y la coma fija Q32.32 (D), por resolución.
 - **Decidido (2026-11-30): B**, funciones propias en `double` sin FMA. Se confirman las cantidades (D1–D4) y las preguntas 2 a 6. La comprobación en otra CPU y en ARM64 no bloquea la aprobación: es criterio de validación de la primera historia de `DetMath`.
+
+## Notas posteriores
+- **2026-12-01 (admin, propagación P-11 de ADR-0013; decisión del usuario, 2026-12-01):** la unidad fina del agua del suelo es un **resto de denominador 65 536 por celda**, el acumulador de D3 (`RationalAccumulator`), almacenado junto al entero de 0,1 L en un `uint32` (`W_f` = W en unidades f = 0,1 L / 65 536). No sustituye ni cambia ninguna decisión de este ADR: D1 sigue fijando «Agua: 0,1 L» y todo lo que cruza entre almacenes (lámina, suelo, acuífero, aportes) va en 0,1 L enteros; lo que no llega a 0,1 L se queda en el resto de la celda, que es estado, entra en el hash y en el guardado. Matiza la frase literal de las pautas («cm³, g, 0,1 L (agua), ms»). Ver ADR-0013 D3 y «Encaje con los ADR aprobados».
