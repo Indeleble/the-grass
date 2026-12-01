@@ -54,3 +54,6 @@ Cobertura de criterios: reglas 1–14 con al menos un criterio; F1–F5 en autom
 
 ## Cambio admin (2026-11-30): propagación de ADR-0002/0005 y C3
 Sesión admin sin ventana, decisión del usuario del 2026-11-30 (crédito de tiempo, C2). «Pendiente de arquitectura», granularidad frente a viajes cortos: resuelta con el crédito de tiempo (los comandos del paso k se aplican en k + 1 y el colono conserva el movimiento sobrante); eliminada la excepción para operaciones de un único dueño. Prueba nueva CA-70; CA-52 ya no depende de la granularidad. Sin cambio de `estado`.
+
+## Cambio admin (2026-12-01): propagación de ADR-0002 y ADR-0003
+Sesión admin sin ventana, decisiones del usuario del 2026-12-01. Viaje encadenado (ADR-0002 D10, P13 b): en el paso k el colono emite los traspasos siguientes de su viaje con su instante dentro de k + 1 y la fase 1 los aplica en orden de instante (clave de ADR-0003 D4). CA-52 y CA-70 matizados; los comandos de traspaso llevan el instante. Sin cambio de `estado`.
