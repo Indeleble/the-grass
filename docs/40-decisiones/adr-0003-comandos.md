@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0003 — Comandos
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-11-30
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/determinismo.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/mods.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/mundo/suelo/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/produccion/mineria/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md]
 sustituye: nada
