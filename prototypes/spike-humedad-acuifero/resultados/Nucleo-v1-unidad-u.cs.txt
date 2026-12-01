@@ -1,0 +1,185 @@
+// SPIKE — NO PARA PRODUCCIÓN
+// Pregunta: SP-7, ¿humedad del suelo y acuífero en la GPU junto al agua o en CPU? (docs/30-investigacion/spike-humedad-acuifero.md)
+// Fecha: 2026-12-01
+// Integer daily kernel of hydrology F2/F3/F4/F7 (the CPU twin). Units: 0.1 L per 2 m cell (1 mm = 40 u).
+// Fractions are Q16. Every product is (value <= 65535) x (Q16 <= 65536), so it fits in uint32 on the GPU when N >= k
+// (dtQ <= 65536). The CPU uses ulong so the explicit one-step-per-game-day row (dtQ > 65536) is also exact here.
+namespace Base;
+
+public sealed class Globales
+{
+    public int Et0;          // u per natural day
+    public int SombraQ;      // sombra_veg = sombra_orilla, Q16
+    public int FtrQ;         // f_transpiracion_max, Q16
+    public int MejoraQ;      // mejora_veg, Q16
+}
+
+public sealed class Celdas
+{
+    public readonly int W, H, N;
+    // static per cell (u, or u per natural day)
+    public readonly int[] Wmax, Wc, Wsec, Kinf, Kperc, Klat;
+    // daily inputs from vegetation / roads (Q16 or u per natural day)
+    public readonly int[] Cob, CobOr, Tpl, Fcam;
+    // state
+    public readonly int[] Ws, Lam;
+    // scratch
+    public readonly int[] W1, L1, Pday, Hs1, Av, Hu; // Hs1/Av/Hu: F7 inputs fixed at the end of the vertical pass
+    // optional accumulators (P8)
+    public long[]? AccE, AccT, AccP, AccLib, AccI;
+
+    public Celdas(int w, int h)
+    {
+        W = w; H = h; N = w * h;
+        Wmax = new int[N]; Wc = new int[N]; Wsec = new int[N]; Kinf = new int[N]; Kperc = new int[N]; Klat = new int[N];
+        Cob = new int[N]; CobOr = new int[N]; Tpl = new int[N]; Fcam = new int[N];
+        Ws = new int[N]; Lam = new int[N]; W1 = new int[N]; L1 = new int[N]; Pday = new int[N]; Hs1 = new int[N]; Av = new int[N]; Hu = new int[N];
+    }
+
+    public void Acumular()
+    {
+        AccE = new long[N]; AccT = new long[N]; AccP = new long[N]; AccLib = new long[N]; AccI = new long[N];
+    }
+
+    public long Total()
+    {
+        long t = 0;
+        for (int i = 0; i < N; i++) t += (long)Ws[i] + Lam[i];
+        return t;
+    }
+}
+
+public static class Nucleo
+{
+    public const int Q = 65536;
+    public const int BandaFilas = 16; // fixed partitions = one chunk row (ADR-0008 chunk 16x16), never per thread
+
+    public static ulong MulQ(ulong a, ulong q) => (a * q) >> 16;
+
+    /// <summary>Q16 length of one substep in natural days: floor(k * 65536 / N), k = kn/kd.</summary>
+    public static long DtQ(long kn, long kd, int substeps) => kn * Q / (substeps * kd);
+
+    /// <summary>One game day: F2 once, then N substeps of vertical (F3/F4) + lateral (F7). Pday gets the day's percolation per cell.</summary>
+    public static void Dia(Celdas c, Globales g, long kn, long kd, int substeps, int hilos, int quitarHasta = 0)
+    {
+        long dtQ = DtQ(kn, kd, substeps);
+        Array.Clear(c.Pday);
+        int bandas = (c.H + BandaFilas - 1) / BandaFilas;
+        var po = new ParallelOptions { MaxDegreeOfParallelism = hilos };
+        for (int s = 0; s < substeps; s++)
+        {
+            bool primero = s == 0;
+            if (hilos == 1) for (int b = 0; b < bandas; b++) Vertical(c, g, (ulong)dtQ, primero, quitarHasta, b);
+            else Parallel.For(0, bandas, po, b => Vertical(c, g, (ulong)dtQ, primero, quitarHasta, b));
+            if (hilos == 1) for (int b = 0; b < bandas; b++) Lateral(c, (ulong)dtQ, b);
+            else Parallel.For(0, bandas, po, b => Lateral(c, (ulong)dtQ, b));
+        }
+    }
+
+    private static void Vertical(Celdas c, Globales g, ulong dtQ, bool primero, int quitar, int banda)
+    {
+        int y0 = banda * BandaFilas, y1 = Math.Min(c.H, y0 + BandaFilas);
+        for (int i = y0 * c.W; i < y1 * c.W; i++) VerticalCelda(c, g, dtQ, primero, quitar, i);
+    }
+
+    // Kept branch-for-branch identical to vertical() in godot/humedad.glsl.
+    private static void VerticalCelda(Celdas c, Globales g, ulong dtQ, bool primero, int quitar, int i)
+    {
+        uint w = (uint)c.Ws[i], lam = (uint)c.Lam[i], wmax = (uint)c.Wmax[i];
+        if (primero)
+        {
+            // F2: event, not scaled by factor_calendario
+            uint cap = (uint)MulQ((uint)c.Kinf[i], (uint)c.Fcam[i]);
+            cap += (uint)MulQ(MulQ(cap, (uint)g.MejoraQ), (uint)c.Cob[i]);
+            uint inf = Math.Min(lam, Math.Min(cap, wmax - w));
+            lam -= inf; w += inf;
+            if (c.AccI != null) c.AccI[i] += inf;
+            if (i < quitar) lam = 0; // P8 isolated bucket: leftover is runoff (not in the GPU kernel)
+        }
+        uint cob = lam > 0 ? 0u : (uint)c.Cob[i]; // visible water: cover counts as 0 (F2-F4)
+        uint hq = (w << 16) / wmax; // w <= 36000 < 2^16: fits uint32
+        uint e = 0, lib = 0;
+        if (lam > 0)
+        {
+            uint dem = (uint)MulQ(MulQ((uint)g.Et0, (uint)(Q - (int)MulQ((uint)g.SombraQ, (uint)c.CobOr[i]))), dtQ);
+            lib = Math.Min(lam, dem);
+            lam -= lib;
+        }
+        else
+        {
+            uint es = (uint)MulQ(MulQ(MulQ((uint)g.Et0, (uint)(Q - (int)MulQ((uint)g.SombraQ, cob))), hq), dtQ);
+            e = Math.Min(es, w);
+        }
+        uint ahorro = (uint)MulQ(MulQ(MulQ((uint)g.Et0, MulQ((uint)g.SombraQ, cob)), hq), dtQ);
+        uint t = Math.Min((uint)MulQ((uint)c.Tpl[i], dtQ), Math.Min((uint)MulQ((uint)g.FtrQ, ahorro), w - e));
+        uint wc = (uint)c.Wc[i];
+        uint p = 0;
+        if (w > wc && w - e - t > wc)
+        {
+            uint frac = ((w - wc) << 16) / (wmax - wc);
+            uint tasa = (uint)MulQ(MulQ((uint)c.Kperc[i], frac), dtQ);
+            p = Math.Min(w - e - t - wc, tasa);
+        }
+        uint w1 = w - e - t - p;
+        c.W1[i] = (int)w1;
+        c.L1[i] = (int)lam;
+        // F7 inputs: a site with lamina counts as H = 100 % and yields lamina; otherwise it yields above humedad_seco_max
+        c.Hs1[i] = lam > 0 ? Q : (int)((w1 << 16) / wmax);
+        c.Av[i] = (int)((lam > 0 ? lam : (w1 > (uint)c.Wsec[i] ? w1 - (uint)c.Wsec[i] : 0u)) / 4);
+        c.Hu[i] = lam > 0 ? 0 : (int)((wmax - w1) / 4);
+        c.Pday[i] += (int)p;
+        if (c.AccE != null) { c.AccE[i] += e; c.AccT![i] += t; c.AccP![i] += p; c.AccLib![i] += lib; }
+    }
+
+    private static void Lateral(Celdas c, ulong dtQ, int banda)
+    {
+        int y0 = banda * BandaFilas, y1 = Math.Min(c.H, y0 + BandaFilas);
+        for (int y = y0; y < y1; y++)
+            for (int x = 0; x < c.W; x++)
+            {
+                int i = y * c.W + x;
+                long net = 0;
+                if (x > 0) net += Cara(c, i - 1, i, dtQ);
+                if (x < c.W - 1) net += Cara(c, i + 1, i, dtQ);
+                if (y > 0) net += Cara(c, i - c.W, i, dtQ);
+                if (y < c.H - 1) net += Cara(c, i + c.W, i, dtQ);
+                if (c.L1[i] > 0) { c.Lam[i] = (int)(c.L1[i] + net); c.Ws[i] = c.W1[i]; }
+                else { c.Ws[i] = (int)(c.W1[i] + net); c.Lam[i] = 0; }
+            }
+    }
+
+    /// <summary>F7, gather form: signed flow into i across the face with nb, from the substep-start state, limited to
+    /// 1/4 of the giver's yieldable water and 1/4 of the receiver's room. Both cells compute the same integer.</summary>
+    public static long Cara(Celdas c, int nb, int i, ulong dtQ)
+    {
+        int hn = c.Hs1[nb], hi = c.Hs1[i];
+        if (hn > hi) return Math.Min((long)MulQ(MulQ((uint)c.Klat[i], (uint)(hn - hi)), dtQ), Math.Min(c.Av[nb], c.Hu[i]));
+        if (hi > hn) return -Math.Min((long)MulQ(MulQ((uint)c.Klat[nb], (uint)(hi - hn)), dtQ), Math.Min(c.Av[i], c.Hu[nb]));
+        return 0;
+    }
+
+    /// <summary>F5 exact for a linear reservoir with constant inflow over t natural days. Returns D (u), V updated; balance exact in integers.</summary>
+    public static long AcuiferoExacto(ref long v, long sumP, double k, double t)
+    {
+        double e = Math.Exp(-k * t);
+        double vNew = v * e + sumP / (k * t) * (1 - e);
+        long vn = (long)Math.Round(vNew);
+        long d = v + sumP - vn;
+        v = vn;
+        return d;
+    }
+
+    /// <summary>F5 with N explicit substeps (the alternative to the exact solution).</summary>
+    public static long AcuiferoSubpasos(ref long v, long sumP, double k, double t, int n)
+    {
+        long d = 0;
+        long pPer = sumP / n, pRest = sumP - pPer * n;
+        for (int s = 0; s < n; s++)
+        {
+            long p = pPer + (s < pRest ? 1 : 0);
+            long ds = (long)(k * (t / n) * v);
+            v += p - ds; d += ds;
+        }
+        return d;
+    }
+}

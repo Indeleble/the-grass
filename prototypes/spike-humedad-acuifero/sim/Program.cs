@@ -13,6 +13,9 @@ public static class Program
 #if VALLE
             case "valle": Ejemplo.Valle(a, log); break;
 #endif
+            case "p8": Experimentos.P8(a, log); break;
+            case "cpu": Experimentos.Cpu(a, log); break;
+            case "anio": Experimentos.Anio(a, log); break;
             case "info": break; // only the machine header
             default: log.Line("commands: info" + (HasValle ? " valle" : "")); break;
         }
