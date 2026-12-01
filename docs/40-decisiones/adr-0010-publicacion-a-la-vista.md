@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0010 — Publicación de la simulación a la vista
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-01
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/determinismo.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/agua-nucleo.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/colonos/transporte/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md]
 sustituye:
@@ -51,7 +51,7 @@ Pendiente (borrador del 2026-12-01).
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006 (aprobados). **ADR-0008 (borrador, en corrección): pendiente de aprobación**; este ADR usa sus trozos 16 × 16, su versión por trozo y grupo de capas (D7) y su `TerrainChangeSet`, sin cambiarlos. ADR-0011 (sin escribir): solo decide dónde viven `Presentation` y sus tests; si eligiera otra opción, cambia el ensamblado de D3, no el contrato |
+| Depende de | ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006 (aprobados). ADR-0008 (aprobado el 2026-12-01): este ADR usa sus trozos 16 × 16, su versión por trozo y grupo de capas (D7) y su `TerrainChangeSet`, sin cambiarlos. ADR-0011 no es dependencia: se aprueba a la vez y fija dónde vive `Presentation` (ver «Permite») |
 | Permite | ADR-0011 (presentación sin Godot), ADR-0014 (forma del recorrido del colono), ADR-0017 y ADR-0018 (render a partir de la réplica), ADR-0021 (publicadores de mods), ADR-0022 (avisos en la publicación) |
 | Bloquea | Historias de publicación (Base), de la réplica y la interpolación (Presentación), del panel y la lista de colonos, de las capas de información y del seguimiento de cámara |
 | Nota de orden | Se puede aprobar antes que ADR-0011 si se acepta su recomendada (a); no antes que ADR-0008, del que toma los trozos |
@@ -74,14 +74,14 @@ La vista necesita, cada fotograma: dónde están los colonos y qué hacen; el te
 Sin spike propio: los órdenes de magnitud salen de SP-2/SP-3 (paso normal ≤ 0,4 ms; exportar 10⁶ plantas 61–63 ms; 33,6 B por planta) y de los spikes del agua (lectura de la lámina en un fotograma). Lo que este ADR añade se mide con los criterios de validación 1–4 en la primera historia, sin bloquear la decisión: ninguna alternativa cambia el contrato de lectura.
 
 ## Decisión
-Las decisiones con alternativas razonables están marcadas `[PREGUNTA]` con la recomendada aplicada; el resto es consecuencia de los ADR aprobados. Ver «Decisión del usuario».
+Las decisiones con alternativas razonables (P1–P8) las confirmó el usuario el 2026-12-01; el resto es consecuencia de los ADR aprobados. Ver «Decisión del usuario».
 
 ### D1. Principio: publicación inmutable, un paso por publicación
 - La vista **solo lee publicaciones**. Una publicación es un objeto sellado: tras sellarse nadie la escribe hasta que la vista la devuelve. La vista nunca recibe referencias al estado de trabajo (tablas, rejillas, listas internas).
 - Toda publicación lleva **el número de paso** de lo que contiene. Todo lo que contiene es del final de ese paso (tras la fase 6), salvo lo que declara otro paso de origen: el resumen del agua (k − R) y las fotos diarias (el día cerrado). Así se cumplen «una capa no mezcla pasos» y «panel y lista del mismo paso».
 - Publicar **no cambia estado ni entra en el hash** (ADR-0002 D11). Lo que se evalúa al publicar (valor efectivo de un atributo, aforo de una zona) se calcula con funciones puras de solo lectura.
 
-### D2. Intercambio: conjunto acotado de búferes con fusión `[PREGUNTA P1]`
+### D2. Intercambio: conjunto acotado de búferes con fusión (P1, decisión del usuario 2026-12-01)
 ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicaciones completas (k − 1 y k) para interpolar. Pero la simulación escribe la siguiente mientras tanto y puede ir hasta T pasos por delante de lo mostrado, así que hacen falta más de dos búferes físicos.
 - **Recomendada (aplicada): conjunto de búferes reutilizables de tamaño fijo con fusión.** `PublicationPool` de **8** búferes preasignados (constante técnica con comentario: cubre T = 4 a 50x más las dos retenidas por la vista y la que se escribe; se ajusta con el criterio 4). Estados: libre → escribiendo → lista → retenida → libre. La cola de listas y la lista de libres se protegen con un cerrojo corto (como la autorización de pasos de ADR-0002 D7), que solo cubre mover búferes entre colas; nada más se comparte.
   - La simulación tiene siempre **su** búfer en estado «escribiendo». En la fase 7 escribe en él el paso k. Si hay un búfer libre, sella el suyo (el sellado ocurre antes de encolar, dentro del cerrojo), lo pone en la cola de listas y toma el libre para el paso siguiente.
@@ -110,13 +110,13 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 - **Carga y primer fotograma:** la publicación completa (todos los trozos de las capas replicadas, 16 MB por capa `int32` a 4 km) no cabe en los búferes del conjunto: va como **objeto aparte en forma B** (`FullSnapshot`) con su paso de origen, pedido por el interés (D8) al cargar o al terminar la creación y construido entre pasos. La réplica se inicia con él y aplica después solo los trozos de las publicaciones con paso posterior.
 - **Objetos B grandes** (fotos de capa, `FullSnapshot`): sus arrays salen de un conjunto reutilizable (como `ArrayPool`) y vuelven a él cuando la vista los suelta, para no generar basura en el montón de objetos grandes cada día (revisión del especialista; se mide en el criterio 2). Mientras la vista los retiene son inmutables.
 
-### D5. Capas de información `[PREGUNTA P3]`
+### D5. Capas de información (P3, decisión del usuario 2026-12-01)
 - **Capas de cadencia `paso` que son ediciones** (zonas; terreno): forma C, siempre, porque el render las necesita igual.
 - **Capas de cadencia `diaria`** (suelo, vegetación, cultivos, Agua/Estado, Humedad): **recomendada (aplicada): foto inmutable del día (forma B) solo de la capa activa.** El conjunto de capas activas forma parte del interés de la vista (D8). El dueño construye la foto al cerrar el día (o en el paso diferido del agua, ADR-0002 D5) solo si su capa está activa; al activar una capa sin foto, la simulación la construye en la siguiente fase 7, o entre pasos si está en pausa (como el guardado y el hash de ADR-0002 D7). La vista dibuja la anterior mientras llega. La foto **lleva su paso de origen**: la construida a mitad del día recoge el estado diario vigente, que para una capa diaria es el del último cierre salvo lo que hayan cambiado comandos desde entonces (por ejemplo una enmienda de suelo); por eso el rótulo «Datos de hoy» sale del paso de la foto, no del momento en que se activó la capa.
 - **Capas del agua de paso corto** (Profundidad, Flujo): ver D9.
 - El **cuadro del cursor** lee la réplica o la foto de la capa activa: el valor publicado, del mismo paso que el relleno.
 
-### D6. Colonos, panel, lista y paneles de zona `[PREGUNTA P2]`
+### D6. Colonos, panel, lista y paneles de zona (P2, decisión del usuario 2026-12-01)
 - **Recomendada (aplicada): publicar todos los colonos vivos en cada paso.** Con ≤ 1.000 filas (500 × 2), la parte `paso` (posición y recorrido, actividad, estado de las necesidades, velocidad real en m/s, puesto actual, texto traducible por ID y parámetros) se copia en forma A; la parte `diaria` (atributos y habilidades con su valor efectivo, puesto asignado y motivo, familia) va en una **ficha diaria inmutable** (forma B) que construyen sus dueños al cerrar el día. La **cadencia que declara cada dato en `data/`** (TR-panel-005) decide a cuál de las dos va.
 - **Valor efectivo al leer:** se evalúa al construir la publicación con la función pura del dueño (atributos: «el valor efectivo se calcula al leer», ADR-0006 D4). No escribe nada: el hash es el mismo con y sin publicación (criterio 5).
 - **Fallecidos:** registro inmutable que solo crece (forma B): cada día con muertes se publica un objeto nuevo que comparte los anteriores. Solo cuesta al pedirlo (panel regla 15, caso 8): la vista los recorre cuando el filtro de estado los incluye.
@@ -125,7 +125,7 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 - En pausa no hay paso nuevo: la vista sigue mostrando la última publicación, ficha incluida (panel regla 18).
 
 ### D7. Interpolación (cámara, colonos, hora) en `Presentation`
-- **Recorrido del colono `[PREGUNTA P7]`:** recomendada (aplicada): cada colono publica su **recorrido del paso** como lista de vértices de giro con el instante de llegada en ms desde el inicio del paso (`PathVertex`: x, z en metros como `float`, instante); el primero es la posición al empezar el paso y el último al terminarlo. Lo que el colono pasa parado (servicio, espera, crédito sin gastar) aparece como dos vértices en el mismo punto con instantes distintos. Tope de vértices por colono y paso como constante técnica (16); si se supera, el publicador simplifica el tramo intermedio sin salir de la ruta (celdas de la ruta). Una colocación o la entrada en un edificio se marcan como **salto**: sin interpolación.
+- **Recorrido del colono (P7, decisión del usuario 2026-12-01):** cada colono publica su **recorrido del paso** como lista de vértices de giro con el instante de llegada en ms desde el inicio del paso (`PathVertex`: x, z en metros como `float`, instante); el primero es la posición al empezar el paso y el último al terminarlo. Lo que el colono pasa parado (servicio, espera, crédito sin gastar) aparece como dos vértices en el mismo punto con instantes distintos. Tope de vértices por colono y paso como constante técnica (16); si se supera, el publicador simplifica el tramo intermedio sin salir de la ruta (celdas de la ruta). Una colocación o la entrada en un edificio se marcan como **salto**: sin interpolación.
 - **Posición mostrada:** con la fracción f del tramo (ADR-0002 D9), la vista busca el instante f × `paso_mundo_s` en el recorrido de la publicación k y devuelve el punto de la polilínea. Siempre está sobre la ruta: no corta esquinas. La altura sale de la réplica del terreno, no de la publicación.
 - **Velocidad visual:** como el recorrido lleva instantes de mundo y f avanza con el reloj de pasos, el colono se ve a su velocidad real escalada por la velocidad de juego, también en el modo adaptativo (un paso de 60 s en 15 s reales) y al cambiar de velocidad (ADR-0002 P3 reescala f). La velocidad que muestra el panel es la real de mundo en m/s (panel regla 18).
 - **Cámara siguiendo:** sigue la posición interpolada; el suavizado propio de la cámara es de su especificación.
@@ -139,7 +139,7 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 - **No es estado ni comando:** no entra en el hash, ni en el guardado, ni en el registro de órdenes; solo cambia **qué se copia**, nunca qué se calcula en las fases 1–6. Un test comprueba que el hash no depende del interés (criterio 5).
 - Todo lo que la vista quiere **cambiar** va como orden al buzón del jugador (ADR-0003); su resultado vuelve en las publicaciones siguientes (panel regla 14).
 
-### D9. Agua visible `[PREGUNTA P4, P5]`
+### D9. Agua visible (P4 y P5, decisión del usuario 2026-12-01)
 - **Superficie del agua:** el render lee las texturas del solver de GPU en el hilo principal (`agua-nucleo` §9). No se interpola: la GPU la mueve por subpasos y ya se ve continua.
 - **Desfase con el resto de la escena (P4):** recomendada (aplicada): **aceptar que el agua vaya hasta T pasos por delante o por detrás de lo mostrado** (T = 1 a 1x, 4 a 50x; ADR-0002 D8) y que, al pausar, el agua termine el paso que la GPU tiene en curso. A 1x son como mucho 0,75 s reales de agua; en tormenta el paso ya se reparte en fotogramas (ADR-0001 D6). Alternativa: que el despachador del agua no adelante subpasos más allá del instante visible; acopla el agua al reloj de la vista y puede bajar el ritmo a 50x.
 - **Capas Profundidad y Flujo, y cuadro del cursor (P5):** recomendada (aplicada): **el hilo principal pide la lámina al solver** (lectura asíncrona de ADR-0001) solo mientras una de esas capas está activa, como mucho a `capa_agua_refresco_hz` (dato de presentación en `data/`, provisional 2, igual que `refresco_panel_hz`), y relleno y cursor salen de esa misma lámina, sellada con su paso del agua. No pasa por la simulación ni cambia las láminas que ella pide (que solo usa a partir de p + R). Flujo necesita además los caudales por cara (32 MB a 4 km): se leen solo con esa capa activa. Alternativa: relleno con un sombreador sobre la textura viva y cursor por lectura puntual; más fresco y sin 16 MB, pero relleno y cursor de pasos distintos, contra la regla 13 de capas.
@@ -147,7 +147,7 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 
 ### D10. Publicación interna del agua a la simulación (TR-agua-005)
 - No cambia lo que ya fijan ADR-0001 D5 y ADR-0002 D3: el resumen por trozo k − R se publica en 2c y los procesos de la fase 2 lo leen después; la lámina pedida en p se usa desde p + R.
-- **Lo que lee caminos `[PREGUNTA P8]`:** la lámina para las bandas con histéresis se pide con una cadencia en pasos en `data/agua/` (`cadencia_lamina_caminos_pasos`); recomendada (aplicada): valor provisional 15 (un cuarto de hora de mundo), a confirmar por `logistica/caminos` y medir (16 MB por lectura). Caminos publica a rutas solo la **lista de sitios que cambian de banda**, para no invalidar rutas en masa. Los umbrales y la histéresis son de caminos.
+- **Lo que lee caminos (P8, decisión del usuario 2026-12-01):** la lámina para las bandas con histéresis se pide con una cadencia en pasos en `data/agua/` (`cadencia_lamina_caminos_pasos`); recomendada (aplicada): valor provisional 15 (un cuarto de hora de mundo), a confirmar por `logistica/caminos` y medir (16 MB por lectura). Caminos publica a rutas solo la **lista de sitios que cambian de banda**, para no invalidar rutas en masa. Los umbrales y la histéresis son de caminos.
 - La petición de lámina pendiente es **estado del agua**: se guarda y entra en el hash como dicen ADR-0001 D5 y ADR-0002 D11 (los R resúmenes y las láminas pendientes). No es la publicación a la vista.
 
 ### D11. Estado de la partida y resumen final (TR-partida-001, TR-partida-004)
@@ -358,14 +358,14 @@ No hay código de publicación todavía. La primera historia de Base crea los ti
 - **Sincronía de nombres con las especificaciones:** se usan los nombres que ya existen (`refresco_panel_hz`, la cadencia `diaria`/`paso`, `ElevationEdits`, `ChannelEdits`, `TerrainChangeSet`, `ISimulationView`). Son nuevos y no figuran en ninguna especificación `capa_agua_refresco_hz` (presentación) y `cadencia_lamina_caminos_pasos` (`data/agua/`): los adoptará la especificación dueña al aprobarse el ADR.
 
 ## Preguntas abiertas
-1. [PREGUNTA P1] Intercambio: conjunto de 8 búferes con fusión (recomendada, aplicada) / doble con copia en la vista / triple clásico.
-2. [PREGUNTA P2] Colonos: todos los vivos cada paso con ficha diaria por referencia (recomendada, aplicada) / suscripción de interés por colono.
-3. [PREGUNTA P3] Capas diarias: foto inmutable del día solo de la capa activa (recomendada, aplicada) / réplica por trozo de todas las capas siempre.
-4. [PREGUNTA P4] Agua visible: aceptar desfase de hasta T pasos y que el agua termine el paso en curso al pausar (recomendada, aplicada) / frenar el despacho del agua al instante visible.
-5. [PREGUNTA P5] Capa del agua y cursor: lámina leída por el principal a `capa_agua_refresco_hz` (provisional 2) solo con la capa activa (recomendada, aplicada) / textura viva más lectura puntual.
-6. [PREGUNTA P6] Plantas: estado visual como clase de pocos valores publicada por trozo sucio (forma C; recomendada, aplicada) / trozos visibles bajo demanda.
-7. [PREGUNTA P7] Recorrido del colono: vértices de giro con instante, tope 16 por paso (recomendada, aplicada) / inicio y fin más la ruta compartida de ADR-0014.
-8. [PREGUNTA P8] Lámina para caminos: `cadencia_lamina_caminos_pasos` en `data/agua/`, provisional 15 (recomendada, aplicada; la confirma `logistica/caminos`).
+1. Cerrada (decisión del usuario, 2026-12-01). P1, intercambio: conjunto de 8 búferes con fusión (recomendada, aplicada) / doble con copia en la vista / triple clásico.
+2. Cerrada (decisión del usuario, 2026-12-01). P2, colonos: todos los vivos cada paso con ficha diaria por referencia (recomendada, aplicada) / suscripción de interés por colono.
+3. Cerrada (decisión del usuario, 2026-12-01). P3, capas diarias: foto inmutable del día solo de la capa activa (recomendada, aplicada) / réplica por trozo de todas las capas siempre.
+4. Cerrada (decisión del usuario, 2026-12-01). P4, agua visible: aceptar desfase de hasta T pasos y que el agua termine el paso en curso al pausar (recomendada, aplicada) / frenar el despacho del agua al instante visible.
+5. Cerrada (decisión del usuario, 2026-12-01). P5, capa del agua y cursor: lámina leída por el principal a `capa_agua_refresco_hz` (provisional 2) solo con la capa activa (recomendada, aplicada) / textura viva más lectura puntual.
+6. Cerrada (decisión del usuario, 2026-12-01). P6, plantas: estado visual como clase de pocos valores publicada por trozo sucio (forma C; recomendada, aplicada) / trozos visibles bajo demanda.
+7. Cerrada (decisión del usuario, 2026-12-01). P7, recorrido del colono: vértices de giro con instante, tope 16 por paso (recomendada, aplicada) / inicio y fin más la ruta compartida de ADR-0014.
+8. Cerrada (decisión del usuario, 2026-12-01). P8, lámina para caminos: `cadencia_lamina_caminos_pasos` en `data/agua/`, provisional 15 (recomendada, aplicada; la confirma `logistica/caminos`).
 
 ## Decisión del usuario
-Pendiente. Las ocho preguntas se han redactado con la recomendada aplicada para poder escribir; ninguna es vinculante hasta que el usuario las confirme. La aprobación exige además ADR-0008 aprobado.
+El 2026-12-01 el usuario confirmó P1 a P8 con la recomendada. ADR-0008 se aprobó ese mismo día. Aprobado el 2026-12-01, junto con ADR-0011.

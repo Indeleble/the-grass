@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0011 — Presentación sin Godot
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-01
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/40-decisiones/adr-0003-comandos.md]
 sustituye:
@@ -44,7 +44,7 @@ La lógica de presentación que no necesita el motor (herramientas de trazado, c
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0003 (aprobado; buzón del jugador); ADR-0002 (aprobado; hilos y paso de la simulación); ADR-0004 (aprobado; los números exactos que `Presentation` lee) y ADR-0007 (aprobado; los datos que `Presentation` carga). ADR-0010 (publicación, **pendiente de redactar a la vez; su forma no se decide aquí**): este ADR solo exige que `ISimulationView` esté detrás de una interfaz estable |
+| Depende de | ADR-0003 (aprobado; buzón del jugador); ADR-0002 (aprobado; hilos y paso de la simulación); ADR-0004 (aprobado; los números exactos que `Presentation` lee) y ADR-0007 (aprobado; los datos que `Presentation` carga). ADR-0010 (publicación; aprobado el 2026-12-01, justo antes que este): este ADR solo exige que `ISimulationView` esté detrás de una interfaz estable |
 | Permite | Épicas de Presentación; historias de herramientas, cámara, luz, capas y panel con TDD sin motor |
 | Bloquea | Historias de trazado (vista previa y validación), cámara y controles, ciclo de luz, opciones; el esqueleto `src/Presentation` y `tests/Presentation.Tests` |
 | Nota de orden | Aprobar ADR-0010 antes o a la vez: la forma de `ISimulationView` es suya. ADR-0011 fija solo la ubicación y la frontera. La carpeta nueva `src/Presentation` se crea en la primera historia que la use, con permiso del usuario |
@@ -199,6 +199,7 @@ No hay código de presentación todavía. `src/Presentation` y `tests/Presentati
 
 ## Decisión del usuario
 - **Tomada (2026-11-30):** ensamblado nuevo `TheGrass.Presentation` con `tests/Presentation.Tests` (opción (a) de la decisión 5 de `vision-general.md`).
+- **Confirmadas (2026-12-01):** las seis preguntas abiertas con la recomendada. Aprobado el 2026-12-01, tras ADR-0010.
 - **Sin decidir (recomendadas aplicadas por ser una sesión sin ventana):** véanse las preguntas abiertas.
 - **Aprobación del ADR:** pendiente; solo la da el usuario.
 
