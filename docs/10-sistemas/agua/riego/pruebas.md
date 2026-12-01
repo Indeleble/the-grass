@@ -36,6 +36,7 @@ relacionados: [./especificacion.md]
 | CA-26 | GIVEN horas_trabajo = 0, o d = `radio_toma_m` con `t_llenado` y `t_vertido` mínimos WHEN se calcula F2 THEN volumen = 0 en el primero y el número de viajes es entero (⌊·⌋) en el segundo | F2, fronteras | automático |
 | CA-27 | GIVEN un pozo en estado Seco y una lámina visible más lejana WHEN se elige la fuente THEN se toma la lámina | Regla 5 | automático |
 | CA-28 | GIVEN dos fuentes a igual distancia, un pozo y una lámina WHEN se elige THEN gana el pozo; con dos láminas, el orden fijo de celdas | Regla 5 | automático |
+| CA-31 | GIVEN una celda regada hace un paso (aporte pendiente de aplicar) y una foto de H anterior al riego, con H bajo el umbral en la foto WHEN riego decide de nuevo THEN decide con la vista de humedad (foto más aportes desde la foto), cuenta la celda como regada y no la vuelve a regar; el aporte llega al suelo en el paso siguiente y la vista se vacía al llegar la foto siguiente | Reglas 4 y 6; ADR-0013 D8, D9; P-8 | automático |
 | CA-29 | GIVEN el cántaro de una dosis que no es múltiplo de 15 L (144 L) WHEN se riega THEN el último viaje vierte 9 L y la suma aportada es 144 L | F1, regla 6 | automático |
 | CA-24 | GIVEN la herramienta de trazado de una acequia de campo WHEN se traza THEN muestra el alcance lateral de hidrología y no deja ninguna marca al terminar | Regla 9 | captura |
 | CA-25 | GIVEN un campo regado por una acequia WHEN se captura THEN se ve la franja húmeda junto a la acequia y el cultivo recuperado, sin etiquetas | Requisitos visuales | captura |

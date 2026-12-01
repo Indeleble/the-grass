@@ -1,5 +1,8 @@
 # Revisiones — Riego
 
+## Cambio admin (2026-12-01): propagación de ADR-0013
+P-8: regla 4 (riego decide con la vista de humedad: foto de H más aportes desde la foto) y regla 6 (el aporte se aplica en el paso siguiente). Prueba nueva CA-31. `estado` sin cambios.
+
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas.
 
