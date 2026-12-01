@@ -1,0 +1,22 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-humedad-b\prototypes\spike-humedad-acuifero-b\resultados\2026-12-01-R5-base-lag8.txt bench=render flow=estiaje fps=60 warm=240 frame-ms=10 hum=off dias-juego=3 lag=8
+RENDER-BENCH map=4000 m cell=2 cells=4.000.000 flow=estiaje q=0.183 lag=8 warm=240 steps=600 spf=1 kernel=fused opt=- split=off frame_ms=10.0 alfa=0.70 fps_cap=60 sim=True rd=main terrain_gen_s=0.1
+# HUM calendar=off N=25 per game day (n=4, 15 days/season) dtQ=15958 Rh=20 offset=37 T=4 pps=120 budget_ms=10 game_days=3 total_steps=4320
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' tiles=15625
+FRAME ms: median=16.66 p95=16.79 p99=17.10 max=31.32 n=2041 -> fps median=60.0 frames=2041 real_s=34.0
+GC during measure: gen0=10 gen1=10 gen2=10 heap_mb=66 mode=Interactive server=False
+FRAME sum_ms=34008 frames_over_20ms=1 longest=#1588:31
+VIEWPORT GPU ms (render of terrain + water sheet): median=2.24 p95=2.27 p99=2.27 max=2.29 n=2041
+WATER GPU ms per frame (timestamps, 1 step/frame, incl. summary copies + async request): median=3.48 p95=3.54 p99=3.55 max=3.57 n=2042
+PAINT GPU ms per frame: median=0.19 p95=0.19 p99=0.21 max=0.22 n=2042
+RECORD CPU ms per step: median=0.12 p95=0.22 p99=0.30 max=0.51 n=4079 | substeps median=88 max=88
+STALLS (lagged summary not yet arrived; step not recorded this frame): measure=0 total=0 | overflows=0
+CFL-LOCAL kernel=fused tile=16 act_every=8 last_coarse=88 last_thr_units=-1 max_fine_list=0 fine_overflows=0
+SPEED achieved: steps/s=119.9 -> 19.99x | by GPU budget (4 ms/frame): median=11.49x worst=11.19x
+SPLIT off | water_gpu_ms_per_step=1.73 water_gpu_ms_total=7069
+HUM SPEED steps=4079 real_s=34.0 steps_per_s=119.9 -> 49.97x of 50x | lost_real_time=0.07% dropped_steps(T cap)=3
+HUM STALLS water_summary=0 hum_gate(photo not there at the close)=0 hum_block_frames(A2 block in the queue)=0 budget_breaks=0
+HUM GPU ms per frame: water+hum median=3.48 p95=3.54 p99=3.55 max=3.57 n=2042 | hum median=0.00 p95=0.00 p99=0.00 max=0.00 n=2042 | frames_over_budget(>10 ms)=0
+HUM GPU ms per substep (main device, with render and G): median=0.00 p95=0.00 p99=0.00 max=0.00 n=0 | substeps=0
+RESULT steps=4320 hash=0xE504FC950E8F80F3 imbalance_units=0 received=4320
+MACHINE 2026-12-01 11:41:05 other_dotnet_godot=0  (before)
+MACHINE 2026-12-01 11:41:44 other_dotnet_godot=0  (after)

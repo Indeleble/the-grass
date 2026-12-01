@@ -1,0 +1,281 @@
+# p8b p8b --n 8,16 --n-fuente 16 --out ../resultados/2026-12-01-N2-p8b-salida-n8-16.txt
+# 2026-12-01 11:26 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# N2: E-exp in integers (tables), |total - ref| / max(|ref|, 5 mm) per season and process; criterion <= 0.02 with n = 4
+# ref = Referencia (double, explicit, converged); semantics sp7 = F2 daily event (SP-7); d4 = ADR-0013 D4 (storm pass + lamina infiltration x dt)
+FAIL sp7 dias=10 n=8 primavera:arcilla_cob0_P ref=6.23mm got=6.08mm err=0.0230
+FAIL sp7 dias=10 n=8 primavera:arcilla_cob1_P ref=8.33mm got=8.15mm err=0.0226
+FAIL sp7 dias=10 n=16 primavera:arcilla_cob0_P ref=6.23mm got=5.94mm err=0.0466
+FAIL sp7 dias=10 n=16 primavera:arcilla_cob1_P ref=8.33mm got=7.97mm err=0.0441
+# ref sp7 primavera dias=10 cubos M=1024
+# ref sp7 primavera dias=10 tira_grava M=8192
+# ref sp7 primavera dias=10 tira_arena M=4096
+FAIL sp7 dias=10 n=16 primavera:lateral_limo ref=477.63mm got=465.53mm err=0.0253
+# ref sp7 primavera dias=10 tira_limo M=2048
+FAIL sp7 dias=15 n=8 primavera:arcilla_cob0_P ref=6.23mm got=6.08mm err=0.0234
+FAIL sp7 dias=15 n=8 primavera:arcilla_cob1_P ref=8.34mm got=8.15mm err=0.0223
+FAIL sp7 dias=15 n=16 primavera:arcilla_cob0_P ref=6.23mm got=5.94mm err=0.0467
+FAIL sp7 dias=15 n=16 primavera:arcilla_cob1_P ref=8.34mm got=7.97mm err=0.0442
+# ref sp7 primavera dias=15 cubos M=512
+# ref sp7 primavera dias=15 tira_grava M=4096
+# ref sp7 primavera dias=15 tira_arena M=4096
+FAIL sp7 dias=15 n=16 primavera:lateral_limo ref=477.63mm got=465.53mm err=0.0253
+# ref sp7 primavera dias=15 tira_limo M=2048
+FAIL sp7 dias=90 n=8 primavera:arcilla_cob0_P ref=6.23mm got=6.06mm err=0.0262
+FAIL sp7 dias=90 n=8 primavera:arcilla_cob1_P ref=8.33mm got=8.13mm err=0.0244
+FAIL sp7 dias=90 n=16 primavera:arcilla_cob0_P ref=6.23mm got=5.92mm err=0.0491
+FAIL sp7 dias=90 n=16 primavera:arcilla_cob1_P ref=8.33mm got=7.95mm err=0.0456
+# ref sp7 primavera dias=90 cubos M=128
+FAIL sp7 dias=90 n=16 primavera:lateral_grava ref=453.28mm got=430.18mm err=0.0510
+# ref sp7 primavera dias=90 tira_grava M=1024
+FAIL sp7 dias=90 n=16 primavera:lateral_arena ref=455.59mm got=434.85mm err=0.0455
+# ref sp7 primavera dias=90 tira_arena M=512
+FAIL sp7 dias=90 n=16 primavera:lateral_limo ref=477.63mm got=462.80mm err=0.0310
+# ref sp7 primavera dias=90 tira_limo M=256
+FAIL sp7 dias=10 n=16 verano:arcilla_cob0_P ref=3.36mm got=3.21mm err=0.0292
+FAIL sp7 dias=10 n=16 verano:arcilla_cob1_P ref=3.62mm got=3.47mm err=0.0316
+# ref sp7 verano dias=10 cubos M=2048
+FAIL sp7 dias=10 n=16 verano:lateral_grava ref=510.78mm got=498.40mm err=0.0242
+# ref sp7 verano dias=10 tira_grava M=512
+FAIL sp7 dias=10 n=16 verano:lateral_arena ref=514.23mm got=501.60mm err=0.0246
+# ref sp7 verano dias=10 tira_arena M=512
+FAIL sp7 dias=10 n=16 verano:lateral_limo ref=535.96mm got=523.78mm err=0.0227
+# ref sp7 verano dias=10 tira_limo M=128
+FAIL sp7 dias=15 n=16 verano:arcilla_cob0_P ref=3.36mm got=3.21mm err=0.0292
+FAIL sp7 dias=15 n=16 verano:arcilla_cob1_P ref=3.63mm got=3.47mm err=0.0316
+# ref sp7 verano dias=15 cubos M=1024
+FAIL sp7 dias=15 n=16 verano:lateral_grava ref=510.60mm got=498.40mm err=0.0239
+# ref sp7 verano dias=15 tira_grava M=512
+FAIL sp7 dias=15 n=16 verano:lateral_arena ref=514.35mm got=501.60mm err=0.0248
+# ref sp7 verano dias=15 tira_arena M=256
+FAIL sp7 dias=15 n=16 verano:lateral_limo ref=535.81mm got=523.78mm err=0.0225
+# ref sp7 verano dias=15 tira_limo M=128
+FAIL sp7 dias=90 n=16 verano:arcilla_cob0_P ref=3.36mm got=3.20mm err=0.0307
+FAIL sp7 dias=90 n=16 verano:arcilla_cob1_P ref=3.62mm got=3.46mm err=0.0328
+# ref sp7 verano dias=90 cubos M=256
+# ref sp7 verano dias=90 tira_grava M=64
+# ref sp7 verano dias=90 tira_arena M=64
+FAIL sp7 dias=90 n=16 verano:lateral_limo ref=535.60mm got=523.48mm err=0.0226
+# ref sp7 verano dias=90 tira_limo M=64
+FAIL sp7 dias=10 n=8 otono:arcilla_cob0_P ref=8.46mm got=8.27mm err=0.0224
+FAIL sp7 dias=10 n=8 otono:arcilla_cob1_P ref=12.19mm got=11.91mm err=0.0224
+FAIL sp7 dias=10 n=16 otono:arcilla_cob0_P ref=8.46mm got=8.07mm err=0.0460
+FAIL sp7 dias=10 n=16 otono:arcilla_cob1_P ref=12.19mm got=11.65mm err=0.0445
+# ref sp7 otono dias=10 cubos M=1024
+FAIL sp7 dias=10 n=16 otono:lateral_grava ref=441.15mm got=415.23mm err=0.0588
+# ref sp7 otono dias=10 tira_grava M=8192
+FAIL sp7 dias=10 n=16 otono:lateral_arena ref=441.24mm got=418.93mm err=0.0506
+# ref sp7 otono dias=10 tira_arena M=4096
+FAIL sp7 dias=10 n=16 otono:lateral_limo ref=458.13mm got=446.83mm err=0.0247
+# ref sp7 otono dias=10 tira_limo M=1024
+FAIL sp7 dias=15 n=8 otono:arcilla_cob0_P ref=8.46mm got=8.27mm err=0.0232
+FAIL sp7 dias=15 n=8 otono:arcilla_cob1_P ref=12.19mm got=11.92mm err=0.0224
+FAIL sp7 dias=15 n=16 otono:arcilla_cob0_P ref=8.46mm got=8.07mm err=0.0461
+FAIL sp7 dias=15 n=16 otono:arcilla_cob1_P ref=12.19mm got=11.65mm err=0.0445
+# ref sp7 otono dias=15 cubos M=512
+FAIL sp7 dias=15 n=8 otono:lateral_grava ref=441.14mm got=431.83mm err=0.0211
+FAIL sp7 dias=15 n=16 otono:lateral_grava ref=441.14mm got=415.23mm err=0.0587
+# ref sp7 otono dias=15 tira_grava M=8192
+FAIL sp7 dias=15 n=16 otono:lateral_arena ref=441.22mm got=418.93mm err=0.0505
+# ref sp7 otono dias=15 tira_arena M=4096
+FAIL sp7 dias=15 n=16 otono:lateral_limo ref=458.14mm got=446.83mm err=0.0247
+# ref sp7 otono dias=15 tira_limo M=512
+FAIL sp7 dias=90 n=8 otono:arcilla_cob0_P ref=8.46mm got=8.25mm err=0.0255
+FAIL sp7 dias=90 n=8 otono:arcilla_cob1_P ref=12.19mm got=11.89mm err=0.0246
+FAIL sp7 dias=90 n=16 otono:arcilla_cob0_P ref=8.46mm got=8.06mm err=0.0479
+FAIL sp7 dias=90 n=16 otono:arcilla_cob1_P ref=12.19mm got=11.62mm err=0.0465
+# ref sp7 otono dias=90 cubos M=64
+FAIL sp7 dias=90 n=16 otono:lateral_grava ref=441.15mm got=428.85mm err=0.0279
+# ref sp7 otono dias=90 tira_grava M=1024
+# ref sp7 otono dias=90 tira_arena M=512
+FAIL sp7 dias=90 n=16 otono:lateral_limo ref=458.12mm got=443.40mm err=0.0321
+# ref sp7 otono dias=90 tira_limo M=128
+FAIL sp7 dias=10 n=16 invierno:arcilla_cob0_P ref=28.56mm got=27.75mm err=0.0284
+FAIL sp7 dias=10 n=16 invierno:arcilla_cob1_P ref=38.96mm got=38.15mm err=0.0208
+# ref sp7 invierno dias=10 cubos M=256
+# ref sp7 invierno dias=10 tira_grava M=4096
+FAIL sp7 dias=10 n=16 invierno:lateral_arena ref=407.78mm got=386.43mm err=0.0524
+# ref sp7 invierno dias=10 tira_arena M=2048
+FAIL sp7 dias=10 n=16 invierno:lateral_limo ref=412.57mm got=396.98mm err=0.0378
+# ref sp7 invierno dias=10 tira_limo M=256
+FAIL sp7 dias=15 n=16 invierno:arcilla_cob0_P ref=28.56mm got=27.75mm err=0.0285
+FAIL sp7 dias=15 n=16 invierno:arcilla_cob1_P ref=38.96mm got=38.15mm err=0.0209
+# ref sp7 invierno dias=15 cubos M=128
+# ref sp7 invierno dias=15 tira_grava M=4096
+FAIL sp7 dias=15 n=16 invierno:lateral_arena ref=407.82mm got=386.43mm err=0.0525
+# ref sp7 invierno dias=15 tira_arena M=1024
+FAIL sp7 dias=15 n=16 invierno:lateral_limo ref=412.53mm got=396.98mm err=0.0377
+# ref sp7 invierno dias=15 tira_limo M=256
+FAIL sp7 dias=90 n=16 invierno:arcilla_cob0_P ref=28.56mm got=27.71mm err=0.0297
+FAIL sp7 dias=90 n=16 invierno:arcilla_cob1_P ref=38.95mm got=38.11mm err=0.0217
+# ref sp7 invierno dias=90 cubos M=64
+FAIL sp7 dias=90 n=16 invierno:lateral_grava ref=412.85mm got=392.43mm err=0.0495
+# ref sp7 invierno dias=90 tira_grava M=512
+FAIL sp7 dias=90 n=16 invierno:lateral_arena ref=407.76mm got=396.33mm err=0.0280
+# ref sp7 invierno dias=90 tira_arena M=256
+FAIL sp7 dias=90 n=16 invierno:lateral_limo ref=412.50mm got=400.15mm err=0.0299
+# ref sp7 invierno dias=90 tira_limo M=64
+## N2 sp7: worst error per (dias, n), E-exp integer
+sp7 dias=10 exp_int_n=8 N=74 worst_err=0.0230 FAIL at primavera:arcilla_cob0_P ref=6.23mm got=6.08mm
+sp7 dias=15 exp_int_n=8 N=49 worst_err=0.0234 FAIL at primavera:arcilla_cob0_P ref=6.23mm got=6.08mm
+sp7 dias=90 exp_int_n=8 N=9 worst_err=0.0262 FAIL at primavera:arcilla_cob0_P ref=6.23mm got=6.06mm
+sp7 dias=10 exp_int_n=16 N=147 worst_err=0.0588 FAIL at otono:lateral_grava ref=441.15mm got=415.23mm
+sp7 dias=15 exp_int_n=16 N=98 worst_err=0.0587 FAIL at otono:lateral_grava ref=441.14mm got=415.23mm
+sp7 dias=90 exp_int_n=16 N=17 worst_err=0.0510 FAIL at primavera:lateral_grava ref=453.28mm got=430.18mm
+## N2b CA-10c (sp7): annual P (mm) cover0 / cover1 per substrate, E-exp integer
+sp7 dias=10 n=8 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.3/7.9; arcilla 0.0/0.0
+sp7 dias=10 n=16 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.2/7.8; arcilla 0.0/0.0
+sp7 dias=15 n=8 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.3/7.9; arcilla 0.0/0.0
+sp7 dias=15 n=16 OK grava 60.1/65.7; arena 38.8/45.3; limo 4.2/7.8; arcilla 0.0/0.0
+sp7 dias=90 n=8 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.3/7.9; arcilla 0.0/0.0
+sp7 dias=90 n=16 OK grava 60.0/65.7; arena 38.8/45.3; limo 4.2/7.8; arcilla 0.0/0.0
+FAIL d4 dias=10 n=8 primavera:arcilla_cob0_P ref=6.23mm got=6.08mm err=0.0230
+FAIL d4 dias=10 n=8 primavera:arcilla_cob1_P ref=8.33mm got=8.15mm err=0.0226
+FAIL d4 dias=10 n=16 primavera:arcilla_cob0_P ref=6.23mm got=5.94mm err=0.0466
+FAIL d4 dias=10 n=16 primavera:arcilla_cob1_P ref=8.33mm got=7.97mm err=0.0441
+# ref d4 primavera dias=10 cubos M=1024
+# ref d4 primavera dias=10 tira_grava M=8192
+# ref d4 primavera dias=10 tira_arena M=4096
+FAIL d4 dias=10 n=16 primavera:lateral_limo ref=477.63mm got=465.53mm err=0.0253
+# ref d4 primavera dias=10 tira_limo M=2048
+FAIL d4 dias=15 n=8 primavera:arcilla_cob0_P ref=6.23mm got=6.08mm err=0.0234
+FAIL d4 dias=15 n=8 primavera:arcilla_cob1_P ref=8.34mm got=8.15mm err=0.0223
+FAIL d4 dias=15 n=16 primavera:arcilla_cob0_P ref=6.23mm got=5.94mm err=0.0467
+FAIL d4 dias=15 n=16 primavera:arcilla_cob1_P ref=8.34mm got=7.97mm err=0.0442
+# ref d4 primavera dias=15 cubos M=512
+# ref d4 primavera dias=15 tira_grava M=4096
+# ref d4 primavera dias=15 tira_arena M=4096
+FAIL d4 dias=15 n=16 primavera:lateral_limo ref=477.63mm got=465.53mm err=0.0253
+# ref d4 primavera dias=15 tira_limo M=2048
+FAIL d4 dias=90 n=8 primavera:arcilla_cob0_P ref=6.23mm got=6.06mm err=0.0262
+FAIL d4 dias=90 n=8 primavera:arcilla_cob1_P ref=8.33mm got=8.13mm err=0.0244
+FAIL d4 dias=90 n=16 primavera:arcilla_cob0_P ref=6.23mm got=5.92mm err=0.0491
+FAIL d4 dias=90 n=16 primavera:arcilla_cob1_P ref=8.33mm got=7.95mm err=0.0456
+# ref d4 primavera dias=90 cubos M=128
+FAIL d4 dias=90 n=16 primavera:lateral_grava ref=453.28mm got=430.18mm err=0.0510
+# ref d4 primavera dias=90 tira_grava M=1024
+FAIL d4 dias=90 n=16 primavera:lateral_arena ref=455.59mm got=434.85mm err=0.0455
+# ref d4 primavera dias=90 tira_arena M=512
+FAIL d4 dias=90 n=16 primavera:lateral_limo ref=477.63mm got=462.80mm err=0.0310
+# ref d4 primavera dias=90 tira_limo M=256
+FAIL d4 dias=10 n=16 verano:arcilla_cob0_P ref=3.36mm got=3.21mm err=0.0292
+FAIL d4 dias=10 n=16 verano:arcilla_cob1_P ref=3.62mm got=3.47mm err=0.0316
+# ref d4 verano dias=10 cubos M=2048
+FAIL d4 dias=10 n=16 verano:lateral_grava ref=510.78mm got=498.40mm err=0.0242
+# ref d4 verano dias=10 tira_grava M=512
+FAIL d4 dias=10 n=16 verano:lateral_arena ref=514.23mm got=501.60mm err=0.0246
+# ref d4 verano dias=10 tira_arena M=512
+FAIL d4 dias=10 n=16 verano:lateral_limo ref=535.96mm got=523.78mm err=0.0227
+# ref d4 verano dias=10 tira_limo M=128
+FAIL d4 dias=15 n=16 verano:arcilla_cob0_P ref=3.36mm got=3.21mm err=0.0292
+FAIL d4 dias=15 n=16 verano:arcilla_cob1_P ref=3.63mm got=3.47mm err=0.0316
+# ref d4 verano dias=15 cubos M=1024
+FAIL d4 dias=15 n=16 verano:lateral_grava ref=510.60mm got=498.40mm err=0.0239
+# ref d4 verano dias=15 tira_grava M=512
+FAIL d4 dias=15 n=16 verano:lateral_arena ref=514.35mm got=501.60mm err=0.0248
+# ref d4 verano dias=15 tira_arena M=256
+FAIL d4 dias=15 n=16 verano:lateral_limo ref=535.81mm got=523.78mm err=0.0225
+# ref d4 verano dias=15 tira_limo M=128
+FAIL d4 dias=90 n=16 verano:arcilla_cob0_P ref=3.36mm got=3.20mm err=0.0307
+FAIL d4 dias=90 n=16 verano:arcilla_cob1_P ref=3.62mm got=3.46mm err=0.0328
+# ref d4 verano dias=90 cubos M=256
+# ref d4 verano dias=90 tira_grava M=64
+# ref d4 verano dias=90 tira_arena M=64
+FAIL d4 dias=90 n=16 verano:lateral_limo ref=535.60mm got=523.48mm err=0.0226
+# ref d4 verano dias=90 tira_limo M=64
+FAIL d4 dias=10 n=8 otono:arcilla_cob0_P ref=8.46mm got=8.27mm err=0.0223
+FAIL d4 dias=10 n=8 otono:arcilla_cob1_P ref=12.19mm got=11.91mm err=0.0223
+FAIL d4 dias=10 n=16 otono:arcilla_cob0_P ref=8.46mm got=8.07mm err=0.0459
+FAIL d4 dias=10 n=16 otono:arcilla_cob1_P ref=12.19mm got=11.65mm err=0.0444
+# ref d4 otono dias=10 cubos M=2048
+FAIL d4 dias=10 n=16 otono:lateral_grava ref=441.15mm got=415.23mm err=0.0588
+# ref d4 otono dias=10 tira_grava M=8192
+FAIL d4 dias=10 n=16 otono:lateral_arena ref=441.24mm got=418.93mm err=0.0506
+# ref d4 otono dias=10 tira_arena M=4096
+FAIL d4 dias=10 n=16 otono:lateral_limo ref=458.13mm got=446.83mm err=0.0247
+# ref d4 otono dias=10 tira_limo M=1024
+FAIL d4 dias=15 n=8 otono:arcilla_cob0_P ref=8.46mm got=8.27mm err=0.0231
+FAIL d4 dias=15 n=8 otono:arcilla_cob1_P ref=12.19mm got=11.92mm err=0.0222
+FAIL d4 dias=15 n=16 otono:arcilla_cob0_P ref=8.46mm got=8.07mm err=0.0460
+FAIL d4 dias=15 n=16 otono:arcilla_cob1_P ref=12.19mm got=11.65mm err=0.0444
+# ref d4 otono dias=15 cubos M=1024
+FAIL d4 dias=15 n=8 otono:lateral_grava ref=441.14mm got=431.83mm err=0.0211
+FAIL d4 dias=15 n=16 otono:lateral_grava ref=441.14mm got=415.23mm err=0.0587
+# ref d4 otono dias=15 tira_grava M=8192
+FAIL d4 dias=15 n=16 otono:lateral_arena ref=441.22mm got=418.93mm err=0.0505
+# ref d4 otono dias=15 tira_arena M=4096
+FAIL d4 dias=15 n=16 otono:lateral_limo ref=458.14mm got=446.83mm err=0.0247
+# ref d4 otono dias=15 tira_limo M=512
+FAIL d4 dias=90 n=8 otono:arcilla_cob0_P ref=8.46mm got=8.25mm err=0.0255
+FAIL d4 dias=90 n=8 otono:arcilla_cob1_P ref=12.19mm got=11.89mm err=0.0246
+FAIL d4 dias=90 n=16 otono:arcilla_cob0_P ref=8.46mm got=8.06mm err=0.0479
+FAIL d4 dias=90 n=16 otono:arcilla_cob1_P ref=12.19mm got=11.62mm err=0.0465
+# ref d4 otono dias=90 cubos M=64
+FAIL d4 dias=90 n=16 otono:lateral_grava ref=441.15mm got=428.85mm err=0.0279
+# ref d4 otono dias=90 tira_grava M=1024
+# ref d4 otono dias=90 tira_arena M=512
+FAIL d4 dias=90 n=16 otono:lateral_limo ref=458.12mm got=443.40mm err=0.0321
+# ref d4 otono dias=90 tira_limo M=128
+FAIL d4 dias=10 n=16 invierno:arcilla_cob0_P ref=28.56mm got=27.75mm err=0.0283
+FAIL d4 dias=10 n=16 invierno:arcilla_cob1_P ref=38.95mm got=38.15mm err=0.0207
+# ref d4 invierno dias=10 cubos M=512
+# ref d4 invierno dias=10 tira_grava M=4096
+FAIL d4 dias=10 n=16 invierno:lateral_arena ref=407.78mm got=386.43mm err=0.0524
+# ref d4 invierno dias=10 tira_arena M=2048
+FAIL d4 dias=10 n=16 invierno:lateral_limo ref=412.57mm got=396.98mm err=0.0378
+# ref d4 invierno dias=10 tira_limo M=256
+FAIL d4 dias=15 n=16 invierno:arcilla_cob0_P ref=28.56mm got=27.75mm err=0.0283
+FAIL d4 dias=15 n=16 invierno:arcilla_cob1_P ref=38.96mm got=38.15mm err=0.0207
+# ref d4 invierno dias=15 cubos M=256
+# ref d4 invierno dias=15 tira_grava M=4096
+FAIL d4 dias=15 n=16 invierno:lateral_arena ref=407.82mm got=386.43mm err=0.0525
+# ref d4 invierno dias=15 tira_arena M=1024
+FAIL d4 dias=15 n=16 invierno:lateral_limo ref=412.53mm got=396.98mm err=0.0377
+# ref d4 invierno dias=15 tira_limo M=256
+FAIL d4 dias=90 n=16 invierno:arcilla_cob0_P ref=28.55mm got=27.71mm err=0.0297
+FAIL d4 dias=90 n=16 invierno:arcilla_cob1_P ref=38.95mm got=38.11mm err=0.0216
+# ref d4 invierno dias=90 cubos M=128
+FAIL d4 dias=90 n=16 invierno:lateral_grava ref=412.85mm got=392.43mm err=0.0495
+# ref d4 invierno dias=90 tira_grava M=512
+FAIL d4 dias=90 n=16 invierno:lateral_arena ref=407.76mm got=396.33mm err=0.0280
+# ref d4 invierno dias=90 tira_arena M=256
+FAIL d4 dias=90 n=16 invierno:lateral_limo ref=412.50mm got=400.15mm err=0.0299
+# ref d4 invierno dias=90 tira_limo M=64
+## N2 d4: worst error per (dias, n), E-exp integer
+d4 dias=10 exp_int_n=8 N=74 worst_err=0.0230 FAIL at primavera:arcilla_cob0_P ref=6.23mm got=6.08mm
+d4 dias=15 exp_int_n=8 N=49 worst_err=0.0234 FAIL at primavera:arcilla_cob0_P ref=6.23mm got=6.08mm
+d4 dias=90 exp_int_n=8 N=9 worst_err=0.0262 FAIL at primavera:arcilla_cob0_P ref=6.23mm got=6.06mm
+d4 dias=10 exp_int_n=16 N=147 worst_err=0.0588 FAIL at otono:lateral_grava ref=441.15mm got=415.23mm
+d4 dias=15 exp_int_n=16 N=98 worst_err=0.0587 FAIL at otono:lateral_grava ref=441.14mm got=415.23mm
+d4 dias=90 exp_int_n=16 N=17 worst_err=0.0510 FAIL at primavera:lateral_grava ref=453.28mm got=430.18mm
+## N2b CA-10c (d4): annual P (mm) cover0 / cover1 per substrate, E-exp integer
+d4 dias=10 n=8 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.3/7.9; arcilla 0.0/0.0
+d4 dias=10 n=16 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.2/7.8; arcilla 0.0/0.0
+d4 dias=15 n=8 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.3/7.9; arcilla 0.0/0.0
+d4 dias=15 n=16 OK grava 60.1/65.7; arena 38.8/45.3; limo 4.2/7.8; arcilla 0.0/0.0
+d4 dias=90 n=8 OK grava 60.1/65.7; arena 38.9/45.3; limo 4.3/7.9; arcilla 0.0/0.0
+d4 dias=90 n=16 OK grava 60.0/65.7; arena 38.8/45.3; limo 4.2/7.8; arcilla 0.0/0.0
+## I1: permanent source (infiltrates and percolates): mm ceded per season = lam0 - lam_end - E_libre; criterion d4: max/min - 1 <= 0.02
+I1 sp7 primavera grava: 10d ref=633.3 int_n16=628.4 | 15d ref=732.7 int_n16=727.6 | 90d ref=1588.3 int_n16=1562.7 spread_ref=1.5081 spread_int=1.4868 FAIL
+I1 d4  primavera grava: 10d ref=2279.5 int_n16=2215.5 | 15d ref=2279.5 int_n16=2215.5 | 90d ref=2279.5 int_n16=2199.4 spread_ref=0.0000 spread_int=0.0073 OK
+I1 sp7 primavera arena: 10d ref=722.8 int_n16=719.2 | 15d ref=855.6 int_n16=852.1 | 90d ref=1518.3 int_n16=1495.7 spread_ref=1.1006 spread_int=1.0797 FAIL
+I1 d4  primavera arena: 10d ref=1825.2 int_n16=1797.8 | 15d ref=1825.2 int_n16=1797.8 | 90d ref=1825.2 int_n16=1782.3 spread_ref=0.0000 spread_int=0.0087 OK
+I1 sp7 primavera limo: 10d ref=799.9 int_n16=786.9 | 15d ref=839.2 int_n16=826.1 | 90d ref=916.7 int_n16=900.6 spread_ref=0.1459 spread_int=0.1444 FAIL
+I1 d4  primavera limo: 10d ref=934.2 int_n16=920.0 | 15d ref=934.2 int_n16=920.0 | 90d ref=934.2 int_n16=916.7 spread_ref=0.0000 spread_int=0.0036 OK
+I1 sp7 verano grava: 10d ref=690.8 int_n16=678.2 | 15d ref=790.0 int_n16=777.4 | 90d ref=1646.3 int_n16=1635.7 spread_ref=1.3834 spread_int=1.4119 FAIL
+I1 d4  verano grava: 10d ref=2336.7 int_n16=2265.3 | 15d ref=2336.6 int_n16=2265.3 | 90d ref=2336.7 int_n16=2272.4 spread_ref=0.0000 spread_int=0.0032 OK
+I1 sp7 verano arena: 10d ref=781.5 int_n16=768.5 | 15d ref=914.7 int_n16=901.3 | 90d ref=1578.0 int_n16=1567.0 spread_ref=1.0192 spread_int=1.0391 FAIL
+I1 d4  verano arena: 10d ref=1883.7 int_n16=1847.1 | 15d ref=1883.7 int_n16=1847.1 | 90d ref=1883.6 int_n16=1853.5 spread_ref=0.0000 spread_int=0.0035 OK
+I1 sp7 verano limo: 10d ref=858.7 int_n16=845.2 | 15d ref=897.8 int_n16=884.4 | 90d ref=974.8 int_n16=961.2 spread_ref=0.1351 spread_int=0.1373 FAIL
+I1 d4  verano limo: 10d ref=992.2 int_n16=978.2 | 15d ref=992.1 int_n16=978.2 | 90d ref=992.1 int_n16=977.4 spread_ref=0.0001 spread_int=0.0009 OK
+I1 sp7 otono grava: 10d ref=621.1 int_n16=595.0 | 15d ref=720.5 int_n16=694.2 | 90d ref=1576.1 int_n16=1561.4 spread_ref=1.5375 spread_int=1.6242 FAIL
+I1 d4  otono grava: 10d ref=2267.4 int_n16=2182.1 | 15d ref=2267.4 int_n16=2182.1 | 90d ref=2267.4 int_n16=2198.1 spread_ref=0.0000 spread_int=0.0073 OK
+I1 sp7 otono arena: 10d ref=708.4 int_n16=685.8 | 15d ref=841.2 int_n16=818.6 | 90d ref=1504.0 int_n16=1493.7 spread_ref=1.1229 spread_int=1.1782 FAIL
+I1 d4  otono arena: 10d ref=1810.9 int_n16=1764.4 | 15d ref=1810.9 int_n16=1764.4 | 90d ref=1810.9 int_n16=1780.3 spread_ref=0.0000 spread_int=0.0090 OK
+I1 sp7 otono limo: 10d ref=780.5 int_n16=768.2 | 15d ref=819.8 int_n16=807.4 | 90d ref=897.2 int_n16=881.2 spread_ref=0.1496 spread_int=0.1470 FAIL
+I1 d4  otono limo: 10d ref=914.6 int_n16=901.3 | 15d ref=914.6 int_n16=901.3 | 90d ref=914.6 int_n16=897.3 spread_ref=0.0000 spread_int=0.0044 OK
+I1 sp7 invierno grava: 10d ref=592.8 int_n16=589.3 | 15d ref=692.2 int_n16=688.5 | 90d ref=1548.2 int_n16=1525.0 spread_ref=1.6114 spread_int=1.5878 FAIL
+I1 d4  invierno grava: 10d ref=2239.1 int_n16=2176.4 | 15d ref=2239.0 int_n16=2176.4 | 90d ref=2239.1 int_n16=2161.7 spread_ref=0.0000 spread_int=0.0068 OK
+I1 sp7 invierno arena: 10d ref=675.0 int_n16=653.3 | 15d ref=807.9 int_n16=786.1 | 90d ref=1470.9 int_n16=1457.2 spread_ref=1.1792 spread_int=1.2306 FAIL
+I1 d4  invierno arena: 10d ref=1777.4 int_n16=1731.9 | 15d ref=1777.4 int_n16=1731.9 | 90d ref=1777.4 int_n16=1743.8 spread_ref=0.0000 spread_int=0.0069 OK
+I1 sp7 invierno limo: 10d ref=735.1 int_n16=718.4 | 15d ref=774.3 int_n16=757.6 | 90d ref=851.7 int_n16=837.9 spread_ref=0.1586 spread_int=0.1664 FAIL
+I1 d4  invierno limo: 10d ref=869.0 int_n16=851.4 | 15d ref=869.0 int_n16=851.4 | 90d ref=869.0 int_n16=854.1 spread_ref=0.0000 spread_int=0.0031 OK
