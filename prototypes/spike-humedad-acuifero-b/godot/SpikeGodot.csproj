@@ -10,6 +10,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\sim\AguaParams.cs;..\sim\IWater.cs;..\sim\Grid.cs;..\sim\IntWater.cs;..\sim\CflWater.cs;..\sim\Args.cs;..\sim\Json.cs;..\sim\Registro.cs;..\sim\Medida.cs;..\sim\Rng.cs;..\sim\valle\Terrain.cs;..\sim\valle\ValleParams.cs" Link="sim\%(Filename)%(Extension)" />
+    <Compile Include="..\sim\AguaParams.cs;..\sim\IWater.cs;..\sim\Grid.cs;..\sim\IntWater.cs;..\sim\CflWater.cs;..\sim\Args.cs;..\sim\Json.cs;..\sim\Registro.cs;..\sim\Medida.cs;..\sim\Rng.cs;..\sim\valle\Terrain.cs;..\sim\valle\ValleParams.cs;..\sim\Hash.cs;..\sim\humedad\Nucleo.cs;..\sim\humedad\Campo.cs;..\sim\humedad\Tablas.cs;..\sim\humedad\Referencia.cs;..\sim\humedad\Experimentos.cs;..\sim\humedad\Ladera.cs" Link="sim\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿cabe G (agua GPU fusionada, despacho directo) con el render del juego, con lectura asíncrona, a 10x? / Fecha: 2026-11-27
+// SPIKE — NO PARA PRODUCCIÓN / SP-7b (2026-12-01) añade la humedad (RenderBenchHum.cs). Pregunta original: ¿cabe G (agua GPU fusionada, despacho directo) con el render del juego, con lectura asíncrona, a 10x? / Fecha: 2026-11-27
 // Scene: the 4 km valley drawn with the base template (TerrainView, 1 vertex per 4 m) plus a water sheet whose vertex shader reads the
 // texture painted by the water kernels (Texture2Drd, same main RenderingDevice). Each frame records `spf` world steps of G into the
 // frame (1 step per frame at 60 fps = 10x) when the lagged summary is there, paints the texture, and measures: frame time, viewport GPU
@@ -61,6 +61,7 @@ public partial class RenderBench : Node3D
             var tex = _w.CreatePaintTarget(vf);
             SetupStorm();
             SetupObstacles();
+            SetupHum(rd); // SP-7b
             _waterMat!.SetShaderParameter("water_tex", new Texture2Drd { TextureRdRid = tex });
             _log($"# device='{_w.Device}' video_adapter='{RenderingServer.GetVideoAdapterName()}' tiles={_w.TilesX * _w.TilesY}");
         }
@@ -172,6 +173,7 @@ void fragment() {
             _vpGpuMs.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(GetViewport().GetViewportRid()));
         }
         _frameClock.Restart();
+        HumFrameClock(sinceLast); // SP-7b
         if (!Measuring && stepNow >= _warm)
         {
             if (_a.Str("gc", "") == "low") { GC.Collect(); GC.WaitForPendingFinalizers(); System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency; }
@@ -233,6 +235,7 @@ void fragment() {
     private void StepFrame()
     {
         var w = _w!; var rd = RenderingServer.GetRenderingDevice();
+        if (HumOn) { StepFrameHum(w); return; } // SP-7b
         if (_split) StepFrameSplit(w);
         else
         for (int s = 0; s < _spf; s++)
@@ -260,22 +263,24 @@ void fragment() {
 
     private void ReadTimestamps()
     {
-        if (_w == null || (!Measuring && !_split)) return;
+        if (_w == null || (!Measuring && !_split && !HumOn)) return;
         var rd = RenderingServer.GetRenderingDevice();
         ulong fr = rd.GetCapturedTimestampsFrame(); if (fr == _lastTsFrame) return; _lastTsFrame = fr;
         uint cnt = rd.GetCapturedTimestampsCount();
-        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false; long aStep = -1; long aLen = 0, subs = 0;
+        ulong a = 0, wsum = 0, p0 = 0; bool anyW = false; long aStep = -1; long aLen = 0, subs = 0; int wSteps = 0;
         for (uint i = 0; i < cnt; i++)
         {
             string nm = rd.GetCapturedTimestampName(i); ulong t = rd.GetCapturedTimestampGpuTime(i);
+            HumTs(nm, t, 0); // SP-7b
             if (nm.StartsWith("agua_ini:")) { a = t; var parts = nm.Split(':'); aStep = long.Parse(parts[1]); aLen = parts.Length > 3 ? long.Parse(parts[2]) * long.Parse(parts[3]) : 0; if (_priorFrom >= 0 && aStep >= _priorFrom) _priorDone = true; }
-            else if (nm == "agua_fin" && a > 0) { wsum += t - a; subs += aLen; anyW = true; _stepGpuMs[aStep] = (_stepGpuMs.TryGetValue(aStep, out var prev) && _split ? prev : 0) + (t - a) / 1e6; a = 0; }
+            else if (nm == "agua_fin" && a > 0) { wsum += t - a; subs += aLen; anyW = true; wSteps++; _stepGpuMs[aStep] = (_stepGpuMs.TryGetValue(aStep, out var prev) && _split ? prev : 0) + (t - a) / 1e6; a = 0; }
             else if (nm == "pinta_ini") p0 = t; else if (nm == "pinta_fin" && p0 > 0) { if (Measuring) _paintGpuMs.Add((t - p0) / 1e6); p0 = 0; }
         }
         // split: budget controller (smoothed ms per substep of the frames already timed)
         // rises at once, falls slowly: a frame over the budget costs more than one under it
         if (_split && anyW && subs > 0) { double smp = wsum / 1e6 / subs; _msPerSub = Math.Max(1e-8, smp > _msPerSub ? smp : 0.8 * _msPerSub + 0.2 * smp); }
         if (anyW && Measuring) _waterGpuMs.Add(wsum / 1e6); // GPU timestamps come in ns (checked: µs would give 2 s per step)
+        HumTsFrameEnd(wsum / 1e6, wSteps); // SP-7b
     }
 
     private static double Pct(List<double> v, double p) { if (v.Count == 0) return 0; var s = v.OrderBy(x => x).ToList(); return s[Math.Min(s.Count - 1, (int)Math.Ceiling(p * s.Count) - 1)]; }
@@ -284,6 +289,7 @@ void fragment() {
 
     private void Finish()
     {
+        if (!HumDrained() && _drainFrames++ < 600) return; // SP-7b
         if (_w != null && (_w.Received < _w.StepIndex || _lamPending > 0) && _drainFrames++ < 120) return;
         _done = true;
         double realS = _endS - _measureStartS; long frames = _endFrame - _measureStartFrame;
@@ -313,9 +319,11 @@ void fragment() {
             _log($"FULL SHEET async read ({(long)_g.Nx * _g.Ny * 4 / 1048576} MB) x{_lam.Count}: latency_frames={string.Join(',', _lam.Select(l => l.doneFrame - l.reqFrame))} callback_copy_ms={string.Join(',', _lam.Select(l => F(l.cbMs)))} | frame ms on request/arrival frames: {Stat(lamFrameMs)}");
         }
         LogObstacles();
+        LogHum(realS, stepsMeasured); // SP-7b
         var w = _w;
         RenderingServer.CallOnRenderThread(Callable.From(() =>
         {
+            HumHash(); // SP-7b
             _log($"RESULT steps={w.StepIndex} hash=0x{w.Hash():X16} imbalance_units={w.Imbalance()} received={w.Received}");
             GetTree().Quit(); // RIDs are left to the engine at exit (the material still samples the texture)
         }));

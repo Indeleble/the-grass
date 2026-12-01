@@ -1,0 +1,6 @@
+# golpe golpe --out ../resultados/2026-12-01-G1-golpe.txt
+# 2026-12-01 11:31 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8
+# G1 valley 1 km x 2 m, Q_base(estiaje)=0.183 m3/s, reach x=[50,200) m = 147 channel cells, D=6000 m3/day = 59999999 u (mean 0.069... see below), warm=180 steps, N=25
+# D as a mean flow over the day of 1440 x 60 s = 0.0694 m3/s
+G1 base: in=0 m3 imbalance_units=0 s=16 | x=248: Q mean=0.183 max=0.183 min=0.183 | h_max=0.304 h_min=0.303 m | x=496: Q mean=0.183 max=0.183 min=0.183 | h_max=0.306 h_min=0.306 m | x=752: Q mean=0.183 max=0.183 min=0.183 | h_max=0.269 h_min=0.268 m

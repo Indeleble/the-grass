@@ -27,6 +27,14 @@ public partial class Main : Node3D
         Log($"# godot={Engine.GetVersionInfo()["string"]} driver={RenderingServer.GetCurrentRenderingDriverName()} video_adapter='{RenderingServer.GetVideoAdapterName()}' dotnet={System.Environment.Version} args={string.Join(' ', Args.Select(kv => kv.Key + '=' + kv.Value))}");
 
         string bench = Arg("bench", "");
+        if (bench == "humedad")
+        {
+            // SP-7b: local-device bench of the moisture kernels (N3, N4, T3), then quit
+            try { HumedadBench.Run(Log); } catch (Exception e) { Log("ERROR " + e); }
+            _out?.Dispose();
+            GetTree().Quit();
+            return;
+        }
         if (bench is "gpu" or "render")
         {
             var argv = new List<string> { bench };

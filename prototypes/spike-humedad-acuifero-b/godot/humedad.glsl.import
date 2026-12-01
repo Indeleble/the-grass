@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c6r86mdeua5vx"
+path="res://.godot/imported/humedad.glsl-0d96a306ebbd68ff0e2109b45f8c3ee9.res"
+
+[deps]
+
+source_file="res://humedad.glsl"
+dest_files=["res://.godot/imported/humedad.glsl-0d96a306ebbd68ff0e2109b45f8c3ee9.res"]
+
+[params]
+
