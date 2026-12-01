@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0013 — Humedad del suelo y acuífero
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-01
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/spike-humedad-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/agua/hidrologia/pruebas.md, docs/10-sistemas/agua/riego/especificacion.md, docs/10-sistemas/agua/obras-hidraulicas/especificacion.md, docs/10-sistemas/mundo/suelo/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md]
 sustituye: nada
@@ -152,7 +152,7 @@ Tres cosas que SP-7 no vio y que cambian las opciones. SP-7b las confirmó con o
 - V por tramo en `long`, en unidades f. En el cierre del día: `V ← V·e^(−k·t) + ΣP/k·(1 − e^(−k·t))` con t = días naturales del día de juego. Los dos factores se calculan una vez por día con `DetMath.Exp` y se aplican en enteros; D = V + ΣP − V_nuevo, entero: balance exacto. Después, los pozos del tramo en orden de identificador (obras hidráulicas, F3).
 - ΣP llega con la foto del día: sumas por trozo acumuladas en la GPU (61 KB).
 - **La descarga D del día no entra de golpe:** se vierte en las celdas de cauce del tramo como un aporte igual en cada paso del día siguiente (0,1 L enteros, resto por tramo), igual que el caudal de entrada del río. Confirmada (decisión del usuario, 2026-12-01; **M**, SP-7b): de golpe, la descarga es una ola de 17 veces el caudal base; repartida por paso, un +38 % constante.
-- **Tope del hueco del acuífero sobre P** (F3, sin medir): un factor por tramo (Q16), fijado en el cierre con el hueco de ese momento, escala la percolación del día siguiente; si aun así ΣP supera el hueco, el exceso sale ese mismo día como descarga. V nunca pasa de V_max y no se pierde agua **[PREGUNTA: aplicada la recomendada; sin medir, no bloquea (criterio 6); cambia el matiz de F3, ver P-6]**.
+- **Tope del hueco del acuífero sobre P** (F3, sin medir): un factor por tramo (Q16), fijado en el cierre con el hueco de ese momento, escala la percolación del día siguiente; si aun así ΣP supera el hueco, el exceso sale ese mismo día como descarga. V nunca pasa de V_max y no se pierde agua **(decisión del usuario, 2026-12-01; sin medir, no bloquea (criterio 6); cambia el matiz de F3, ver P-6)**.
 
 ### D7. F7 por recolección
 Cada cara calcula q con el estado del inicio del subpaso y lo limita a **un cuarto** del agua cedible de quien da y a un cuarto del hueco de quien recibe (cuatro vecinos: la suma nunca pasa de lo que hay ni de lo que cabe). Las dos celdas de la cara calculan el mismo entero: balance 0 y resultado independiente del orden, de los hilos y del solver. Quien da desde la lámina da 0,1 L enteros. Las caras cerradas (muro, pared de roca, escalón vertical; regla 15) llegan como máscara por celda derivada en la CPU (sin medir).
@@ -170,7 +170,7 @@ Todo le llega por la interfaz, en orden estable y en enteros; el adaptador no le
 - **Del clima:** ET0 de la fecha del paso y la tormenta (total y hietograma).
 - **Aportes al suelo** (riego): se aplican en la GPU en el paso siguiente: llenan el hueco y el exceso pasa a la lámina en 0,1 L enteros.
 - **Edición de la columna** (terraformación, regla 15): al cambiar W_max, W se recorta al nuevo tope y el exceso pasa a la lámina; lo hace el propio núcleo al recibir el trozo.
-- **Agua visible** (cobertura 0 en F2–F4): el núcleo aplica el umbral `profundidad_visible_min_m` sobre la lámina del subpaso **[PREGUNTA: aplicada la recomendada; si los estados Con agua e Inundado llevan histéresis, habría que subir el estado del día anterior]**.
+- **Agua visible** (cobertura 0 en F2–F4): el núcleo aplica el umbral `profundidad_visible_min_m` sobre la lámina del subpaso **(decisión del usuario, 2026-12-01; si los estados Con agua e Inundado llevan histéresis, habría que subir el estado del día anterior)**.
 
 ### D10. Estado, hash y guardado
 Estado: `W_f` y resto por celda, lluvia pendiente (solo durante una tormenta), descarga pendiente y resto por tramo, V por tramo, sumas de percolación en curso, la capa dispersa de aportes de D8 y la última foto de H con su paso. Todo entra en el hash (ADR-0002 D11) con la exportación del solver en una frontera de paso. El formato es de ADR-0012.
@@ -335,7 +335,7 @@ Los mods no ven nada de esto: actúan con comandos y leen H por la publicación.
 - Necesita R = 8 en ADR-0001/0002: 8 minutos de mundo de retardo del agua en vez de 3.
 
 ## Riesgos
-- **Evaporación libre de la charca fuera de CA-28 con 10 y 15 días por estación** (0,032 y 0,026 frente a 0,02, con D4 y n = 4) → criterio pendiente 9: confirmar la causa e integrar E_libre dentro del cubo. No hay salida por más subpasos. Si no se arregla, queda decidir si CA-28 admite esa excepción **[PREGUNTA]**.
+- **Evaporación libre de la charca fuera de CA-28 con 10 y 15 días por estación** (0,032 y 0,026 frente a 0,02, con D4 y n = 4) → criterio pendiente 9: confirmar la causa e integrar E_libre dentro del cubo. No hay salida por más subpasos. Si no se arregla, CA-28 admite esa excepción documentada (decisión del usuario, 2026-12-01).
 - **Recarga sobre grava un 8–9 % por debajo de la referencia** (arena −4 %, limo −1 %) → criterio pendiente 11; va unida al punto anterior (mismo redondeo, **E**). El invariante de `dias_por_estacion` sí se cumple.
 - **El vertido de la lluvia pendiente, fundido en la entrada de lluvia del agua, cuesta más del 5 % estimado** en unos pasos de tormenta que ya van justos (ADR-0001) → criterio pendiente 10; medido solo como despacho aparte (+15 %) y en el dispositivo local.
 - **R = 8 no llega a aplicarse en ADR-0001/0002, o rinde distinto en otra máquina** → A1 no añade pérdida propia (0,04 puntos con R = 3), pero 50x no se sostiene sin él. Dependencia declarada.
@@ -361,7 +361,7 @@ Los mods no ven nada de esto: actúan con comandos y leen H por la publicación.
 ## Determinismo y mods
 - Misma semilla, mismos comandos, misma máquina y mismo solver → mismo hash, a cualquier velocidad y con cualquier reparto en fotogramas. El núcleo de humedad es además igual bit a bit entre GPU y gemela con la misma entrada, y con 1–16 hilos y con AVX-512, AVX2 o AVX desactivados (**M**).
 - No usa números aleatorios.
-- Mods: no ven el solver. Un mod de datos cambia parámetros del sustrato o `subpasos_por_dia_natural` solo si la partida es nueva (se guarda con la partida, como `paso_mundo_s`) **[PREGUNTA: aplicada la recomendada]**.
+- Mods: no ven el solver. Un mod de datos cambia parámetros del sustrato o `subpasos_por_dia_natural` solo si la partida es nueva (se guarda con la partida, como `paso_mundo_s`) (decisión del usuario, 2026-12-01).
 
 ## Migración
 No hay código en `src/`. El prototipo de SP-7 es desechable: núcleo y gemela se reescriben con TDD, con sus resultados como referencia.
@@ -382,7 +382,7 @@ No hay código en `src/`. El prototipo de SP-7 es desechable: núcleo y gemela s
 **Pendientes que no bloquean la aprobación** (decisión del usuario, 2026-12-01; se miden en un spike corto o en la primera historia):
 9. **Evaporación libre de la charca con D4.** Con n = 4 y 10 y 15 días por estación, error ≤ 0,02 × máx(|referencia|, 5 mm) (hoy 0,032 y 0,026). Confirmar la causa (probable: redondeo del lateral y de la percolación en múltiplos de 4.096 f) y medir la evaporación libre **integrada dentro del cubo**. No se prueba con más subpasos.
 10. **Coste del vertido de la lluvia pendiente** fundido en la entrada de lluvia del núcleo del agua: ≤ 5 % del paso de agua de tormenta, en el dispositivo principal y con una tormenta real de G.
-11. **Recarga bajo una lámina sobre grava** frente a la referencia: hoy −8 a −9 % con n = 4. Medirla tras el criterio 9; umbral propuesto, el 0,02 de CA-28 **[PREGUNTA: aplicada la recomendada]**. Si no se alcanza, el usuario decide si se acepta.
+11. **Recarga bajo una lámina sobre grava** frente a la referencia: hoy −8 a −9 % con n = 4. Medirla tras el criterio 9; umbral, el 0,02 de CA-28 (decisión del usuario, 2026-12-01). Si no se alcanza, el usuario decide si se acepta.
 12. **R = 8 aplicado** en ADR-0001/0002 (nota posterior de otra sesión) y el criterio 2 repetido con el núcleo definitivo.
 
 ## Propagaciones necesarias
@@ -425,22 +425,23 @@ Sin subagentes (regla de ahorro de la sesión); `AskUserQuestion` no se usó (se
 10. Presupuesto: **≤ 2,5 ms** de GPU por subpaso a 4 km; el subpaso cuenta en el presupuesto de agua del fotograma.
 
 **Abiertas, no bloquean la aprobación:**
-5. **[PREGUNTA: aplicada la recomendada]** F7 por recolección con límites de un cuarto (medida en SP-7; caras cerradas sin medir, criterio 6).
-8. (segunda mitad) **[PREGUNTA: aplicada la recomendada]** Tope del hueco del acuífero por factor de tramo con exceso a descarga (sin medir, criterio 6; P-6).
-9. **[PREGUNTA: aplicada la recomendada]** Agua visible en el núcleo por umbral sobre la lámina del subpaso (D9).
-11. **[PREGUNTA: aplicada la recomendada]** `subpasos_por_dia_natural` se guarda con la partida y los mods no lo cambian en una partida empezada.
-12. **[PREGUNTA]** Suma de percolación en trozos que pisan dos tramos (técnica; al implementar).
-13. **[PREGUNTA]** Reparto de los 50 ms del cierre entre sistemas y coste del paso diario de suelo (TR-suelo-007, resto): sin medir.
-14. **[PREGUNTA]** P11 de ADR-0002: gemela del agua superficial con `double` y `DetMath`, medida en otro equipo.
-15. **[PREGUNTA]** Hardware objetivo (R-04) y memoria de GPU a 8 km.
-16. **[PREGUNTA: aplicada la recomendada]** Umbral del criterio 11 (recarga sobre grava frente a la referencia): 0,02, el de CA-28.
-17. **[PREGUNTA]** Si el criterio 9 no se alcanza integrando E_libre en el cubo: ¿CA-28 admite la excepción de la evaporación libre de la charca con 10 y 15 días por estación?
-18. **[PREGUNTA]** ¿Se quiere la nota posterior opcional en ADR-0004 (P-11)?
+5. Cerrada (decisión del usuario, 2026-12-01): F7 por recolección con límites de un cuarto (medida en SP-7; caras cerradas sin medir, criterio 6).
+8. (segunda mitad) Cerrada (decisión del usuario, 2026-12-01): tope del hueco del acuífero por factor de tramo con exceso a descarga (sin medir, criterio 6; P-6).
+9. Cerrada (decisión del usuario, 2026-12-01): agua visible en el núcleo por umbral sobre la lámina del subpaso (D9).
+11. Cerrada (decisión del usuario, 2026-12-01): `subpasos_por_dia_natural` se guarda con la partida y los mods no lo cambian en una partida empezada.
+12. Abierta, técnica (no bloquea; se decide al implementar): suma de percolación en trozos que pisan dos tramos.
+13. Abierta, criterio de validación (no bloquea): reparto de los 50 ms del cierre entre sistemas y coste del paso diario de suelo (TR-suelo-007, resto).
+14. Abierta, criterio de validación (no bloquea): P11 de ADR-0002, gemela del agua superficial con `double` y `DetMath`, medida en otro equipo.
+15. Abierta (no bloquea): hardware objetivo (R-04) y memoria de GPU a 8 km.
+16. Cerrada (decisión del usuario, 2026-12-01): umbral del criterio 11, 0,02.
+17. Cerrada (decisión del usuario, 2026-12-01): si el criterio 9 no se alcanza, CA-28 admite la excepción documentada de la evaporación libre de la charca con 10 y 15 días por estación.
+18. Cerrada (decisión del usuario, 2026-12-01): sí, nota posterior en ADR-0004 sobre la unidad fina (P-11).
 
 ## Recomendación
 **Aprobar.** SP-7b midió lo que el borrador solo razonaba y el usuario decidió sobre ello: **A1** — núcleo entero en la GPU junto al agua, con subpasos repartidos en el día, agua del suelo en 0,1 L más resto /65 536, cubo exponencial con dos tablas φ y ψ y n = 4, F5 exacta con descarga como caudal, F7 por recolección e infiltración en dos clases. A2, B y C, descartadas con datos. Quedan tres criterios de validación pendientes que no bloquean (9: evaporación libre de la charca; 10: coste del vertido fundido; 11: recarga sobre grava) y una dependencia: R = 8 en ADR-0001/0002. No exige sustituir ningún ADR aprobado.
 
 ## Decisión del usuario
+**2026-12-01.** El usuario confirma también D6 (tope), D7, D9, la regla de mods y las menores 16–18. Aprobado el 2026-12-01.
 **2026-12-01.** El usuario confirma la propuesta de SP-7b:
 - **A1** confirmada por medida (0 esperas en un año a 50x; ≤ 5,6 ms por fotograma de agua + humedad; hash igual al de la gemela a 50x y a 25x). Coste corregido a 0,9–1,5 ms por subpaso. **A2 descartada** por medida.
 - **D5** con dos tablas enteras Q16 (φ y ψ) en vez de una de e^−x; n = 4 por día natural. **Se quita la salida n ≈ 16.** El error de 0,032 en la evaporación libre de la charca con 10 y 15 días por estación bajo D4 queda como criterio de validación pendiente (criterio 9).
