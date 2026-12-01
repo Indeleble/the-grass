@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0006 — Almacenamiento de entidades
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-01
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/determinismo.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/capas.md, docs/30-investigacion/spike-bucle-entidades.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md]
 sustituye:
@@ -91,7 +91,7 @@ Tablas propias en `Simulation`, sin librería de ECS.
 ### D1. Identidad
 - Cada tabla de entidades tiene un **contador propio** `siguiente_id` (`long`, empieza en 1; 0 significa «ninguna»). Un alta toma el valor y lo incrementa. Un id **no se reutiliza nunca**, ni tras la baja ni tras cargar: el contador es estado, entra en el hash y en el guardado.
 - No hay versión ni generación en el id: como no se reutiliza, un id de una entidad que ya no existe simplemente no se encuentra.
-- El id es **por tabla**, no global: cada tipo tiene su struct (`ColonistId`, `PlantId`, `HeapId`…), y una referencia a «cualquier entidad» es el par (tipo, id). Motivo: con un contador global, un mod o un sistema que crea entidades desplazaría los ids de todas las demás y, con ellos, sus tiradas (ADR-0005: un mod no desplaza las tiradas). En la clave de azar el propósito ya distingue el tipo. `[PREGUNTA: aplicada la recomendada; ver P1]`
+- El id es **por tabla**, no global: cada tipo tiene su struct (`ColonistId`, `PlantId`, `HeapId`…), y una referencia a «cualquier entidad» es el par (tipo, id). Motivo: con un contador global, un mod o un sistema que crea entidades desplazaría los ids de todas las demás y, con ellos, sus tiradas (ADR-0005: un mod no desplaza las tiradas). En la clave de azar el propósito ya distingue el tipo. (decisión del usuario, 2026-12-01; ver P1)
 - Colonos vivos y fallecidos comparten espacio de ids: la ficha conserva su id al morir.
 - Las altas de una sección en paralelo se numeran después de combinar los búferes en orden de partición (D7): el id no depende del número de hilos.
 - El id es interno. La «numeración» visible de puestos o colonos (TR-trab-004) es un dato de su especificación, no el id.
@@ -133,7 +133,7 @@ El elemento de una columna es un struct. Las tablas masivas usan muchas columnas
 - No hay intercambio con la última fila (*swap-remove*) ni lista de huecos reutilizables: los dos rompen el orden de id.
 - No hay cambios estructurales durante un recorrido: se acumulan y se aplican al acabar (en serie, directamente; en paralelo, por los búferes de D7).
 - En las tablas de clave natural el alta inserta en su posición (coste lineal, aceptable con miles de filas).
-- **Capacidad:** arrays contiguos por columna que crecen por duplicación; la capacidad no es estado. La tabla de plantas reserva capacidad al crear o cargar el mundo para no copiar cientos de MB al crecer. `[PREGUNTA: aplicada la recomendada; ver P3]`
+- **Capacidad:** arrays contiguos por columna que crecen por duplicación; la capacidad no es estado. La tabla de plantas reserva capacidad al crear o cargar el mundo para no copiar cientos de MB al crecer. (decisión del usuario, 2026-12-01; ver P3)
 
 ### D6. Recorrido
 - El recorrido de una tabla es **siempre por fila ascendente, que es id ascendente**. No existe otra forma de recorrerla entera.
@@ -152,7 +152,7 @@ El elemento de una columna es un struct. Las tablas masivas usan muchas columnas
 - Las tablas masivas se exportan **por columnas** (una columna entera tras otra); las pequeñas pueden hacerlo por filas. El formato de cada tabla es fijo y declarado.
 - Una columna de primitivos puede escribirse en bloque como bytes en máquinas little-endian; un struct solo si no tiene relleno (comprobado por test). Las columnas de `double` se validan (sin NaN ni infinito, ADR-0004 D10) antes de escribirse en bloque.
 - No se exporta: capacidad, marcas, índices derivados ni cachés.
-- **Referencias a contenido:** no se exporta el entero de carga. Se exporta la posición ordinal del ID de texto dentro de una lista de textos que el sistema escribe delante de la columna. `[PREGUNTA: aplicada la recomendada; ver P4]`
+- **Referencias a contenido:** no se exporta el entero de carga. Se exporta la posición ordinal del ID de texto dentro de una lista de textos que el sistema escribe delante de la columna. (decisión del usuario, 2026-12-01; ver P4)
 - **Importación:** exige ids estrictamente crecientes y menores que `siguiente_id`; si no, el guardado se rechaza como corrupto. Reconstruye los índices derivados. ADR-0012 reutiliza este mismo orden y este mismo escritor; el formato del archivo es suyo.
 
 ### D9. Lógica sobre `ref` y adaptador por almacenamiento
@@ -323,18 +323,19 @@ Sin agentes (sesión sin ventana y sin subagentes); las revisiones las hace esta
 - **Sincronía con las especificaciones:** no cambia nombres de las especificaciones; «identificador» de ciclo de vida es el id de D1 y sus reglas «el de menor identificador» se apoyan en él. Sin diferencias detectadas en las secciones leídas; las especificaciones no se leyeron enteras (NOT ASSESSED para el resto).
 
 ## Preguntas abiertas
-- **P1.** [PREGUNTA: aplicada la recomendada] Contador de ids **por tabla** (recomendada) o global. Por tabla: un tipo no desplaza los ids de otro y los mods no desplazan tiradas; una referencia genérica es (tipo, id). Global: una sola palabra identifica cualquier entidad, pero toda alta desplaza las siguientes.
-- **P2.** [PREGUNTA: aplicada la recomendada] Momento de la compactación: **antes de terminar el proceso que marcó la baja** (recomendada; filas compactas en toda frontera de paso) o diferida al cierre del día (menos pasadas, pero las particiones dependerían de los huecos y habría que guardarlos).
-- **P3.** [PREGUNTA: aplicada la recomendada] Columnas como **arrays contiguos con reserva de capacidad** (recomendada; lo medido en SP-3) o en bloques fijos de filas (sin copias al crecer, acceso algo más caro). Se revisa con el criterio 8.
-- **P4.** [PREGUNTA: aplicada la recomendada] Referencias a contenido en la exportación: **posición ordinal del ID de texto con la lista de textos delante** (recomendada) o el texto en cada fila. Lo cierra ADR-0012.
-- **P5.** [PREGUNTA: aplicada la recomendada] Índice id → fila de plantas: **ninguno, búsqueda binaria** (recomendada) hasta que ADR-0015 o una medida pidan otro.
-- **P6.** [PREGUNTA: aplicada la recomendada] Columnas adjuntas de mods: **posibles por diseño, decididas en ADR-0021** (recomendada); este ADR no las expone.
-- **P7.** [PREGUNTA] Archivado de fallecidos antiguos (TR-ciclo-003): fuera de este ADR; propuesta, decidirlo en ADR-0012 con la especificación de ciclo de vida.
+- **P1.** Cerrada (decisión del usuario, 2026-12-01): Contador de ids **por tabla** (recomendada) o global. Por tabla: un tipo no desplaza los ids de otro y los mods no desplazan tiradas; una referencia genérica es (tipo, id). Global: una sola palabra identifica cualquier entidad, pero toda alta desplaza las siguientes.
+- **P2.** Cerrada (decisión del usuario, 2026-12-01): Momento de la compactación: **antes de terminar el proceso que marcó la baja** (recomendada; filas compactas en toda frontera de paso) o diferida al cierre del día (menos pasadas, pero las particiones dependerían de los huecos y habría que guardarlos).
+- **P3.** Cerrada (decisión del usuario, 2026-12-01): Columnas como **arrays contiguos con reserva de capacidad** (recomendada; lo medido en SP-3) o en bloques fijos de filas (sin copias al crecer, acceso algo más caro). Se revisa con el criterio 8.
+- **P4.** Cerrada (decisión del usuario, 2026-12-01): Referencias a contenido en la exportación: **posición ordinal del ID de texto con la lista de textos delante** (recomendada) o el texto en cada fila. Lo cierra ADR-0012.
+- **P5.** Cerrada (decisión del usuario, 2026-12-01): Índice id → fila de plantas: **ninguno, búsqueda binaria** (recomendada) hasta que ADR-0015 o una medida pidan otro.
+- **P6.** Cerrada (decisión del usuario, 2026-12-01): Columnas adjuntas de mods: **posibles por diseño, decididas en ADR-0021** (recomendada); este ADR no las expone.
+- **P7.** Fuera de este ADR (decisión del usuario, 2026-12-01): el archivado de fallecidos antiguos (TR-ciclo-003) lo decide ADR-0012 con la especificación de ciclo de vida.
 
 ## Recomendación
 Aprobar tras confirmar P1 a P6. Ninguna cambia la elección del usuario; P1 y P2 son las que más condicionan el código de la primera historia.
 
 ## Decisión del usuario
 **Decidido (2026-11-30, a partir de SP-3):** entidades en **tablas propias (structs en arrays)**; ni Arch ni Friflo. El bucle y el hash no dependen del orden de recorrido de ninguna librería; recorrido, exportación y hash en orden de id (recogido también en ADR-0002, decisión 4).
+**Decidido (2026-12-01):** P1 a P6 con la recomendada; P7 pasa a ADR-0012. Aprobado el 2026-12-01.
 
 **Pendiente de confirmar:** P1 a P6 (aplicadas con la recomendada) y P7.
