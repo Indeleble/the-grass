@@ -1,5 +1,5 @@
-// SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1
-// Plantilla de punto de entrada: añade un `case` por experimento. "valle" es el ejemplo mínimo que usa todas las piezas.
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-9 ¿cuánto ocupa y tarda guardar una partida de 4 y 8 km y qué parte del terreno se guarda como diferencias? / Fecha: 2026-12-01
+// Entry point: one `case` per measurement of the closed list (G1–G6 of the ficha).
 namespace Base;
 
 public static class Program
@@ -7,21 +7,16 @@ public static class Program
     public static int Main(string[] argv)
     {
         var a = new Args(argv);
-        using var log = new Registro(a, a.Command);
+        using var log = new Registro(a, a.Command + (a.Str("tag", "") is { Length: > 0 } t ? "-" + t : ""));
         switch (a.Command)
         {
-#if VALLE
-            case "valle": Ejemplo.Valle(a, log); break;
-#endif
-            case "info": break; // only the machine header
-            default: log.Line("commands: info" + (HasValle ? " valle" : "")); break;
+            case "secciones": Experimentos.Secciones(a, log); break;
+            case "guardar": Experimentos.Guardar(a, log); break;
+            case "fondo": Experimentos.Fondo(a, log); break;
+            case "det": Experimentos.Det(a, log); break;
+            case "info": break;
+            default: log.Line("commands: secciones guardar fondo det info"); break;
         }
         return 0;
     }
-
-#if VALLE
-    private const bool HasValle = true;
-#else
-    private const bool HasValle = false;
-#endif
 }
