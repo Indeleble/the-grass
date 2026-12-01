@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0008 — Rejilla del terreno
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-01
 relacionados:
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -51,7 +51,7 @@ Pendiente (borrador del 2026-12-01).
 | TR-terra-003 | Volumen exacto de tierra | D2 (área × unidad de cota = entero de cm³, condición de ADR-0004 D1) |
 | TR-terra-005 | Rango y precisión de la altura | D2 |
 | TR-terra-006 | Invalidación al cambiar un tramo | D7 (conjunto de cambios del paso y versiones por trozo) |
-| TR-terra-008 | Escalón vertical de tierra | D6 (`[PREGUNTA]`, recomendada: entidad de cara vertical) |
+| TR-terra-008 | Escalón vertical de tierra | D6 (decisión del usuario, 2026-12-01: entidad de cara vertical) |
 | TR-terra-009 | Referencia fija de F3 guardada o recalculada | D3 y D10 (recalculada desde la semilla; recomendada) |
 | TR-terra-010 | Columna de estratos compartida con suelo y minería | D3 |
 | TR-terra-011 (parte) | Orden fijo de las celdas de un tramo | D1 (orden canónico por índice de celda) y D5 |
@@ -60,7 +60,7 @@ Pendiente (borrador del 2026-12-01).
 | TR-ohid-002 | Ocupación de celdas entre simulación y terraformación | D4 (N1) y D9 (capa de ocupación) |
 | TR-min-006 | `A_celda` y `lado_celda` | D1 |
 | TR-veg-002 (parte) | Rasterizado de las copas sobre la rejilla | D9 (capa de copas a la resolución de la celda; el algoritmo es de vegetación) |
-| TR-suelo-001 | `mo_pct` y `ph` por estrato o por columna | D3 (`[PREGUNTA]`, recomendada: superficie densa más estratos enterrados dispersos) |
+| TR-suelo-001 | `mo_pct` y `ph` por estrato o por columna | D3 (decisión del usuario, 2026-12-01: superficie densa más estratos enterrados dispersos) |
 | TR-zonas-001, 004 (parte) | Capas de zona por celda | D9 (dos capas densas `uint16`; consulta por zona y Bosque de difuntos, de su ADR) |
 | TR-cam-009 (parte) | Registro del uso por sitio | D9 (capa dispersa de clave natural; el decaimiento es de caminos) |
 | TR-edif-001 (parte) | Tamaño de celda para las huellas | D1 |
@@ -433,7 +433,7 @@ Menores: volumen en `long` con `checked` en Debug, spans del `TerrainChangeSet` 
 Bloqueos 2–4 del director y los tres mayores del especialista corregidos; Context7 verificado. Quedan menores que no impiden aprobar (dónde vive `lado_trozo_celdas`, tipos auxiliares de la interfaz). Conviene `/architecture-review` en otra sesión antes o después de aprobar.
 
 ## Decisión del usuario
-El 2026-12-01 el usuario confirmó las nueve recomendadas (lista de «Preguntas abiertas», 1–9), decidió V14 (cauce mínimo de 1,5 celdas, 3 m, con lecho siempre descendente; riesgos) y, para el bloqueo 4 de la revisión previa, eligió la **opción A: derivar el techo de la capa** de la altura y la pila de rellenos, sin columna extra (D3). El documento sigue en `borrador` hasta que la principal lo apruebe.
+El 2026-12-01 el usuario confirmó las nueve recomendadas (lista de «Preguntas abiertas», 1–9), decidió V14 (cauce mínimo de 1,5 celdas, 3 m, con lecho siempre descendente; riesgos) y, para el bloqueo 4 de la revisión previa, eligió la **opción A: derivar el techo de la capa** de la altura y la pila de rellenos, sin columna extra (D3). Tras la corrección, el usuario confirmó también (2026-12-01) que la base de la columna es inmutable tras la generación (no se guarda ni entra en el hash; se regenera desde la semilla), que el techo inicial de la capa es la referencia de F3 (afloramientos en la pila inicial) y que el criterio de validación 1 compara la vista de la columna, no el hash. Aprobado el 2026-12-01.
 
 ## Preguntas abiertas
 Ninguna de las nueve preguntas sigue abierta; quedan como registro.
