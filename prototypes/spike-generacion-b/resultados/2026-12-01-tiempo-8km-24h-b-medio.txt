@@ -1,0 +1,21 @@
+# tiempo tiempo --reps 1 --threads 24 --size 8000 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion-b\prototypes\spike-generacion-b\resultados\2026-12-01-tiempo-8km-24h-b-medio.txt
+# 2026-12-01 16:42 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 radio_curva_min=1200 factor_caida=1 cauce_modo=1 lambda=80-160 nopalera=0 drenaje=0 set=tec_cauce_modo=1 hw_intrinsics=default
+warmup: esqueleto=0.287s relieve=0.890s remate=4.528s estratos_vegetacion=0.508s asentamiento=0.138s vista_cpu=0.013s total=6.364s
+rep 0: esqueleto=0.242s relieve=0.450s remate=4.282s estratos_vegetacion=0.292s asentamiento=0.128s vista_cpu=0.011s total=5.406s max_cancel_gap_ms=246.2
+axis: length=8036.4 straight=8000.0 sinuosity=1.005 min_radius=1280 apex_radius=3005 shrinks=18 orient=2 outer=-1
+channel: length=9904.1 sinuosity=1.238 periods=61 straight_periods=5 vmax=46.5 ratio_min=0.464 valley_slope=0.001185 drop_m=9.52
+start: cell=7998000 s=212.4 ramblas=6 meanders=2 outcrops=76/76 area_km2=50.88
+remate: drain_rounds=[] drain_passes=1 pits_left=0 drain_raised=9600145 piece_violations=0 registro_cells=9599730 registro_bytes=86397570 eps4=105 eps8=149
+veg: arranque=214 madera=85.6 lena=42.8/42.6 zone_ha=38.9 nopal=974 nopal_radius_m=71.0 nopal_in_rellano_pct=71.3 ribera=121/121 dispersa=3559
+registro_by_form: Rambla=237(mean_raise_m=0.069) Aflor=11645(mean_raise_m=8.451) Llanura=103327(mean_raise_m=0.285) Escarpe=644(mean_raise_m=0.535) Ladera=89371(mean_raise_m=0.600) Meseta=9394506(mean_raise_m=7.595) max_raise_m=25.06
+piece_viol_by_form:  cells: 
+settle: depth_m=0.580 view_bytes=134451392 max_cancel_gap_ms=246.2
+hash: 7f720d1005f552d2
+phase esqueleto: median_s=0.242 max_s=0.242
+phase relieve: median_s=0.450 max_s=0.450
+phase remate: median_s=4.282 max_s=4.282
+phase estratos_vegetacion: median_s=0.292 max_s=0.292
+phase asentamiento: median_s=0.128 max_s=0.128
+phase vista_cpu: median_s=0.011 max_s=0.011
+total_cpu: median_s=5.406 max_s=5.406 max_cancel_gap_ms=246.2 peak_working_set_mb=1374

@@ -1,0 +1,9 @@
+Axis.cs:77: double m = amp * (DetMath.Cos(2 * DetMath.Pi * (u - uC) / lambda) - 1) * w;
+Channel.cs:21: double th = om * DetMath.Sin(2 * DetMath.Pi * (i + 0.5) * ds);
+Channel.cs:22: t += ds * DetMath.Cos(th); v += ds * DetMath.Sin(th); amp = Math.Max(amp, Math.Abs(v));
+Channel.cs:54: double th = sg * om * DetMath.Sin(2 * DetMath.Pi * (i + 0.5) / n);
+Channel.cs:55: t += ds * DetMath.Cos(th); v += ds * DetMath.Sin(th);
+Gen.cs:233: double g = DetMath.DegToRad(gapDeg / 2), c = DetMath.Cos(g), s = DetMath.Sin(g);
+GenVeg.cs:116: double R23(double r) { double c = DetMath.Cbrt(r); return c * c; }
+GenVeg.cs:180: var pl = Plants[n]; double a = 2 * DetMath.Pi * Rnd.Unit(pur, (ulong)pl.Cell); double c = DetMath.Cos(a), s = DetMath.Sin(a), sc = 0.5 + pl.Age / 40.0;
+count=8

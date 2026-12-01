@@ -1,0 +1,25 @@
+# tiempo tiempo --reps 5 --threads 24 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion-b\prototypes\spike-generacion-b\resultados\2026-12-01-tiempo-4km-24h-b-medio.txt
+# 2026-12-01 16:42 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 radio_curva_min=1200 factor_caida=1 cauce_modo=1 lambda=80-160 nopalera=0 drenaje=0 set=tec_cauce_modo=1 hw_intrinsics=default
+warmup: esqueleto=0.093s relieve=0.499s remate=1.100s estratos_vegetacion=0.308s asentamiento=0.079s vista_cpu=0.005s total=2.084s
+rep 0: esqueleto=0.074s relieve=0.172s remate=0.924s estratos_vegetacion=0.263s asentamiento=0.065s vista_cpu=0.003s total=1.500s max_cancel_gap_ms=76.4
+rep 1: esqueleto=0.057s relieve=0.175s remate=0.927s estratos_vegetacion=0.094s asentamiento=0.055s vista_cpu=0.003s total=1.310s max_cancel_gap_ms=61.6
+rep 2: esqueleto=0.036s relieve=0.165s remate=0.914s estratos_vegetacion=0.070s asentamiento=0.057s vista_cpu=0.003s total=1.246s max_cancel_gap_ms=56.8
+rep 3: esqueleto=0.045s relieve=0.162s remate=0.918s estratos_vegetacion=0.069s asentamiento=0.057s vista_cpu=0.003s total=1.253s max_cancel_gap_ms=57.4
+rep 4: esqueleto=0.039s relieve=0.163s remate=0.909s estratos_vegetacion=0.067s asentamiento=0.057s vista_cpu=0.002s total=1.236s max_cancel_gap_ms=56.6
+axis: length=4026.7 straight=4000.0 sinuosity=1.007 min_radius=1116 apex_radius=2393 shrinks=17 orient=2 outer=-1
+channel: length=4902.6 sinuosity=1.226 periods=29 straight_periods=4 vmax=46.5 ratio_min=0.464 valley_slope=0.001185 drop_m=4.77
+start: cell=1999000 s=212.4 ramblas=6 meanders=2 outcrops=14/14 area_km2=9.60
+remate: drain_rounds=[] drain_passes=1 pits_left=0 drain_raised=1106647 piece_violations=0 registro_cells=1106493 registro_bytes=9958437 eps4=105 eps8=149
+veg: arranque=214 madera=85.6 lena=42.8/42.6 zone_ha=38.9 nopal=974 nopal_radius_m=71.5 nopal_in_rellano_pct=71.0 ribera=61/61 dispersa=1719
+registro_by_form: Rambla=11(mean_raise_m=0.015) Aflor=1116(mean_raise_m=4.865) Llanura=53773(mean_raise_m=0.334) Escarpe=488(mean_raise_m=0.477) Ladera=46041(mean_raise_m=0.589) Meseta=1005064(mean_raise_m=3.532) max_raise_m=15.09
+piece_viol_by_form:  cells: 
+settle: depth_m=0.580 view_bytes=33696896 max_cancel_gap_ms=56.6
+hash: 845ad72a27667384
+phase esqueleto: median_s=0.045 max_s=0.074
+phase relieve: median_s=0.165 max_s=0.175
+phase remate: median_s=0.918 max_s=0.927
+phase estratos_vegetacion: median_s=0.070 max_s=0.263
+phase asentamiento: median_s=0.057 max_s=0.065
+phase vista_cpu: median_s=0.003 max_s=0.003
+total_cpu: median_s=1.253 max_s=1.500 max_cancel_gap_ms=76.4 peak_working_set_mb=404
