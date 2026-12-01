@@ -1,0 +1,5 @@
+Axis.cs:77: double m = amp * (DetMath.Cos(2 * DetMath.Pi * (u - uC) / lambda) - 1) * w;
+Gen.cs:231: double g = DetMath.DegToRad(gapDeg / 2), c = DetMath.Cos(g), s = DetMath.Sin(g);
+GenVeg.cs:130: double R23(double r) { double c = DetMath.Cbrt(r); return c * c; }
+GenVeg.cs:193: var pl = Plants[n]; double a = 2 * DetMath.Pi * Rnd.Unit(pur, (ulong)pl.Cell); double c = DetMath.Cos(a), s = DetMath.Sin(a), sc = 0.5 + pl.Age / 40.0;
+count=4

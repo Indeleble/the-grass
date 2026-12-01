@@ -1,0 +1,4 @@
+# trozo trozo --n 64 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion\prototypes\spike-generacion\resultados\2026-12-01-trozo.txt
+# 2026-12-01 11:10 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 radio_curva_min=1200 factor_caida=1 hw_intrinsics=default
+chunks=67 identical=67 field_diffs=0 regen_ms_median=0.33 max=3.30 registro_cells=1313052 registro_bytes_9B=11817468

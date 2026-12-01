@@ -1,0 +1,12 @@
+# gen gen --seed valle-1 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion\prototypes\spike-generacion\resultados\2026-12-01-det-sin-intrinsecos.txt
+# 2026-12-01 11:10 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 radio_curva_min=1200 factor_caida=1 hw_intrinsics=0
+phases: esqueleto=0.082s relieve=0.472s remate=1.114s estratos_vegetacion=0.410s asentamiento=0.038s vista_cpu=0.006s total=2.123s
+axis: length=4026.7 straight=4000.0 sinuosity=1.007 min_radius=1116 apex_radius=2393 shrinks=17 orient=2 outer=-1
+start: cell=1999000 s=212.4 ramblas=6 meanders=2 outcrops=14/14 area_km2=9.60
+remate: drain_rounds=[] drain_passes=1 pits_left=0 drain_raised=1313206 piece_violations=0 registro_cells=1313052 registro_bytes=11817468 eps4=105 eps8=149
+veg: arranque=214 madera=85.6 lena=42.8/42.6 zone_ha=38.9 nopal=974 nopal_radius_m=71.5 nopal_in_rellano_pct=71.0 ribera=50/50 dispersa=1723
+registro_by_form: Rambla=27(mean_raise_m=0.014) Aflor=1116(mean_raise_m=4.867) Llanura=257218(mean_raise_m=0.419) Escarpe=2604(mean_raise_m=0.505) Ladera=46402(mean_raise_m=0.591) Meseta=1005685(mean_raise_m=3.534) max_raise_m=15.09
+piece_viol_by_form:  cells: 
+settle: depth_m=0.580 view_bytes=33696560 max_cancel_gap_ms=104.8
+hash: af5d9a5dbbbf014d

@@ -1,0 +1,6 @@
+# ca05g ca05g --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion\prototypes\spike-generacion\resultados\2026-12-01-ca05g.txt
+# 2026-12-01 11:10 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 radio_curva_min=1200 factor_caida=1 hw_intrinsics=default
+valle-1: terrace_scarp_cells=1044596 pre_remate_diff=0 post_diff=7204 post_diff_not_in_registro=0 pits_A=0 pits_B=0
+valle-2: terrace_scarp_cells=1047865 pre_remate_diff=0 post_diff=6327 post_diff_not_in_registro=0 pits_A=0 pits_B=0
+valle-3: terrace_scarp_cells=1046132 pre_remate_diff=0 post_diff=7787 post_diff_not_in_registro=0 pits_A=0 pits_B=0
