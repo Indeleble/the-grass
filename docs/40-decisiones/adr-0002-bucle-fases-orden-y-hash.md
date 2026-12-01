@@ -1,0 +1,408 @@
+---
+titulo: ADR-0002 — Bucle, fases, orden y hash
+sistema: transversal
+estado: borrador
+fecha: 2026-11-30
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/determinismo.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/agua-nucleo.md, docs/20-arquitectura/capas.md, docs/30-investigacion/spike-bucle-entidades.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, docs/10-sistemas/colonos/transporte/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md]
+sustituye: nada
+origen: sesión en paralelo adr-bucle (sin usuario delante); decisiones del usuario del 2026-11-30 sobre SP-2/SP-3 ya aplicadas; lo no decidido lleva la recomendada aplicada y marcada
+---
+
+# ADR-0002 — Bucle, fases, orden y hash
+
+## Resumen
+Fija cómo avanza la simulación: paso fijo de 60 s de mundo, seis fases por paso con subfases del agua, un orden único de procesos declarado por los sistemas, los pasos diarios (incluido el diferido de hidrología) y el contrato del hash del estado. La simulación corre en un hilo propio con publicación doble, el agua de GPU se despacha por cola al hilo principal, el cierre del día se paraleliza con particiones fijas y los viajes cortos se resuelven con «crédito de tiempo».
+
+## Fecha de la decisión
+2026-11-30 (decisiones del usuario sobre SP-2/SP-3; ver «Decisión del usuario»). Quedan puntos menores con la recomendada aplicada.
+
+## Última verificación
+2026-11-30, frente a `partida/tiempo` (aprobada; reglas 6 a 12, Estados, F4), `camara-y-controles` (regla 21, F8), ADR-0001, ADR-0004, ADR-0005, ADR-0007 y el spike `spike-bucle-entidades`. No usa APIs de Godot en `Simulation`.
+
+## Requisitos que cubre
+| TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
+|-----------------|-----------|------------------------|
+| TR-tiempo-001 | Paso fijo, divisor de 86.400 y 1.800; mismo resultado a cualquier velocidad | D1: `paso_mundo_s` = 60; la velocidad solo cambia cuándo se autoriza cada paso (D8) |
+| TR-tiempo-010, TR-camara-005 | Latencia acotada en todas las velocidades y en el modo adaptativo | D9: excepción de tramos largos (velocidades < 1x y adaptativo): pausa y cambio de velocidad actúan sobre la fracción restante del tramo |
+| TR-tiempo-015, TR-tiempo-011 | Velocidades 0,1 · 0,25 · 1 · 5 · 50, franjas solo a 1x, día de 600 s; modo adaptativo N = 4 sin escribir la simulación | D8 y tabla de velocidades: todo es presentación sobre el reloj de pasos |
+| TR-tiempo-012 | Seis fases, contador que suma al terminar la fase 2, cada proceso escribe solo su estado | D2 y D3 |
+| TR-tiempo-013, TR-tiempo-008, TR-suelo-003, TR-veg-005, TR-trab-003, TR-ciclo-005, TR-ocio-004, TR-ltrans-006, TR-obras-005, TR-edif-004 (orden), TR-zonas-007, TR-avisos-006 (parte) | Orden parcial declarado por sistema, lista única con desempate estable y error de ciclo; órdenes concretos de las fases 2 y 3 | D4: descriptores, orden topológico, aristas de partida y dos tests |
+| TR-tiempo-004, TR-veg-003, TR-clima-004 | Paso diario pesado; vegetación a escala; foto diaria del clima | D6 y D7: hilo propio y cierre del día en paralelo con particiones fijas |
+| TR-tiempo-005, TR-suelo-002 | Tasas de varios días naturales en un paso diario | D5: el bucle entrega los días naturales exactos; el método de integración queda con recomendada (P8) |
+| TR-agua-021 | Foto del último paso del día para los estados diarios de hidrología | D5: paso diario diferido (C3) |
+| TR-tiempo-006 | Quién ejecuta los pasos y la pausa; corte del lote en un aviso crítico | D8: planificador en la presentación, ejecutor en `Simulation`; el ejecutor se detiene tras un paso con aviso crítico nuevo |
+| TR-tiempo-016 (mecanismo) | Interpolación de la vista entre pasos | D7 y D9: dos publicaciones consecutivas y fracción del tramo; el contenido es de ADR-0010 |
+| TR-determinismo-006 | Hash del estado por tiempo de mundo (mitad y final del día) | D11 |
+| TR-determinismo-005 (particiones) | Mismo resultado con 1 y con N hilos | D6; lo numérico es de ADR-0004 D9 y el orden de las colecciones, de ADR-0006 |
+| TR-ltrans-003 (parte del bucle) | Viajes cortos frente a «todo comando de k se aplica en k + 1» | D10: crédito de tiempo; la forma del comando es de ADR-0003 |
+| TR-nec-001 | Coste por paso de N colonos a 50x | 120 pasos/s a 50x con el paso de 60 s; presupuesto en «Rendimiento» |
+| TR-recur-003 (cadencia) | Deterioro y caducidad como tasa lenta diaria | D5: paso diario interno de recursos; su llegada como comando es de ADR-0003 |
+| Premisas: `Simulation` en C# puro; simulación determinista | — | El hilo, la cola y los búferes son .NET puro; Godot solo aparece en el anfitrión (`Game`) |
+
+## Compatibilidad con el motor
+| Campo | Valor |
+|---|---|
+| Motor | Godot 4.7.2 mono solo en el anfitrión; el bucle no aplica (solo Simulation) |
+| Ensamblado | Simulation (fases, orden, ejecutores, hash); lógica de presentación sin Godot (planificador de pasos; ensamblado según ADR-0011); Game (anfitrión: fotograma, cola del agua); tools/SimCli |
+| Capa | Base |
+| APIs de Godot usadas | Ninguna en `Simulation`. En `Game`: `_Process` para drenar colas y leer publicaciones; el `RenderingDevice` principal solo desde el hilo principal (ADR-0001 D2) |
+| Verificación | Context7 (4.7, «Thread-safe APIs», ya citado en `vision-general.md` C5): el árbol de escena no es seguro entre hilos y la GPU desde otro hilo provoca esperas. Sin verificación nueva en esta sesión |
+| Qué probar antes de dar por buena la decisión | Que un hilo .NET propio convive con Godot mono sin bloqueos al cerrar o recargar la partida; que el despacho del agua por cola mantiene las 0 esperas de S-4 con R = 3; fotograma real con render (SP-8) |
+
+## Dependencias entre ADRs
+| Campo | Valor |
+|---|---|
+| Depende de | ADR-0001 (aprobado), ADR-0004 (aprobado), ADR-0005 (aprobado), ADR-0007 (aprobado). **ADR-0003** (comandos; en redacción a la vez) para la forma de la cola y de la clave; **ADR-0006** (entidades; sin escribir) solo para las tablas, no para el bucle |
+| Permite | ADR-0010 (publicación), ADR-0012 (guardado: reutiliza el escritor canónico), ADR-0013 (humedad en el paso diario), ADR-0014 y ADR-0015 (rutas y asignación dentro de la fase 2), ADR-0023 (foto del clima) |
+| Bloquea | Las historias del bucle (reloj, ordenador topológico, ejecutor de fases), SimCli con hash y toda historia de sistema (cada una implementa `IHashableState` y declara sus procesos) |
+| Nota de orden | Puede aprobarse sin ADR-0006: la Base no usa tablas de entidades. Debe aprobarse después o a la vez que ADR-0003 (orden de `vision-general.md`) |
+
+## Contexto
+### Problema
+`partida/tiempo` (aprobada) define seis fases, cinco velocidades, el día de 600 s y que la velocidad no cambia el resultado, y deja al ADR: el tamaño del paso, la latencia en las velocidades lentas, dónde corre el paso, cómo se reúnen los órdenes que declaran las especificaciones, el paso diario pesado, el tope de pasos y el hash. ADR-0001 añade que el agua de GPU usa el `RenderingDevice` principal (C5) y reserva hasta 10 ms por fotograma (C8). La revisión del lead-programmer pide el contrato del hash desde la primera historia.
+
+### Restricciones (técnicas, de rendimiento, de las premisas)
+- **`partida/tiempo`, regla 12:** fases 1 a 6; todo comando de k se aplica en la fase 1 de k + 1; paso diario diferido (C3); un paso no se parte; se pierde tiempo real, nunca pasos (regla 11).
+- **ADR-0001:** `IWaterSolver` no bloqueante (`BeginStep`/`Advance`/`TryTakeSummary`); subpasos fijados con el resumen de k − R; reparto en fotogramas con resultado idéntico (D6, D14); mismo hash solo en la misma máquina y solver (D11). Su nota del 2026-11-30 deja a este ADR las subfases de la fase 2.
+- **ADR-0004:** cantidades en `long`, `Ratio`, restos de acumulador en el hash; reducciones en orden fijo con particiones definidas por los datos (D9); el hash de partida debe ser igual entre equipos (decisión del usuario), con la salvedad del agua.
+- **ADR-0005:** azar por clave sin estado: el orden de procesos no afecta a las tiradas; este ADR da el paso y el día que entran en la clave.
+- **ADR-0007:** los parámetros (`paso_mundo_s`, topes) viven en `data/` con esquema.
+- **Conflictos resueltos por el usuario (2026-11-30):** C1 (subfases), C2 (comandos en fase 1), C3 (paso diario diferido), C7 (trabajo → necesidades → colonos/transporte). C5 y C8 los resuelve este ADR.
+
+### Spike
+`docs/30-investigacion/spike-bucle-entidades.md` (SP-2 y SP-3, concluyente; una máquina i7-13700HX de 24 hilos; carga sintética sin rutas, asignación ni agua real):
+- Paso normal: 22–38 µs de mediana con 1.000 colonos; p99 por fotograma a 50x ≤ 0,4 ms. El coste no distingue 12, 15, 30 y 60 s.
+- Cierre del día en un hilo: 54 ms con 10⁵ plantas (clima ~30 ms, suelo ~9 ms, vegetación ~14 ms), 127 ms con 10⁶ y 586 ms con 10⁷. Con 24 hilos y particiones fijas: 21,8 ms (10⁶) y 106 ms (10⁷), con el mismo hash.
+- Mismo hash en dos procesos, con 1 y 24 hilos y entre las tres opciones de almacenamiento cuando la lógica no depende del orden de recorrido. Arch recorre al revés y Friflo cambia de orden con la historia.
+- Viajes cortos sin crédito: +56 % a +680 % por tramo con un paso de 60 s; con crédito de tiempo, +0 % en un tramo aislado.
+- Latencia por paso a 0,1x: 4,17 s con 60 s; 0,83 s con 12 s.
+
+## Decisión
+
+### D1. Paso de mundo
+- `paso_mundo_s` = **60** (divide 86.400 y 1.800): 1.440 pasos por día. Vive en `data/partida/tiempo` como parámetro técnico validado, se guarda con la partida (regla 13 y caso 11 de tiempo) y los mods no lo parchean `[PREGUNTA: aplicada la recomendada — P7]`.
+- Contador de pasos `long`. Hora, fecha y días naturales se derivan del contador con enteros y `Ratio` (ADR-0004 D3), con productos intermedios en 128 bits (D2): el límite es el del contador, más de 10⁹ años.
+- La fecha del inicio del paso se calcula una vez antes de la fase 1 y queda fija en el contexto del paso para las fases 1 a 4 (no se deriva del contador, que ya cuenta k desde el final de la fase 2).
+- `pasos_por_s_max` = **2.400** (el peor caso de datos válidos de F4 con un paso de 60 s: 100x y día de 60 s) `[PREGUNTA: aplicada la recomendada — P6]`.
+
+### D2. Fases del paso k
+Las de la regla 12 de `partida/tiempo`, sin cambios. Entre paréntesis, quién escribe.
+
+| Fase | Qué pasa | Notas |
+|---|---|---|
+| 0 (técnica) | Se fija el contexto del paso: k, fecha de inicio, si cierra el día, si es el paso diferido | No es una fase de diseño; nada cambia de estado |
+| 1 | Órdenes y comandos pendientes en el orden total de ADR-0003 (el dueño, al aplicar) | Las ediciones de cota y canal van a las entradas del agua |
+| 2 | Procesos por paso, en el orden de D4 (cada proceso, solo su estado). Empieza con las subfases del agua (D3). El contador suma k al terminar | Fecha del inicio del paso |
+| 3 | Si el paso cierra el día: anuncios (día, estación, año) y pasos diarios internos; si es el paso diferido: los diarios diferidos (D5) | Ven los días naturales hasta las 24:00 |
+| 4 | Suscriptores externos (mods), por identificador, anuncio por anuncio (nadie escribe: leen y emiten comandos) | — |
+| 5 | Avanza el reloj; si cierra el día, clima cambia (incluida la foto del microclima) | Clima es el único que cambia aquí |
+| 6 | Avisos críticos del paso | Marca el resultado del paso con «aviso crítico nuevo» (D8) |
+| 7 (técnica) | Publicación (D7) y, si toca, hash (D11) | No cambia el estado |
+
+### D3. Subfases del agua en la fase 2 (C1)
+Son los tres primeros procesos de la fase 2, del sistema `agua`:
+- **2a `agua.entradas`:** cierra `CellDeltas` con las extracciones y aportes pedidos desde el 2a anterior (fases 2 y 3 del paso k − 1), sumados por celda en orden estable y en enteros; añade la lluvia del paso y las ediciones de la fase 1.
+- **2b `agua.paso`:** calcula N con el resumen del paso k − R y envía la petición del paso k (D7). Si el resumen k − R no ha llegado, espera.
+- **2c `agua.publicacion`:** publica a los demás sistemas el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R, nunca «cuando llegue»).
+
+Los demás procesos de la fase 2 leen lo publicado en 2c. «Fase 4» y «fase 5» de ADR-0001 y `agua-nucleo` §8 son 2b y 2c.
+
+### D4. Orden de procesos: declarado, único y probado
+- Cada proceso tiene un **identificador de texto estable** `<sistema>.<proceso>` (misma convención que los propósitos de ADR-0005) y un descriptor: fase, cadencia (por paso, cierre del día, diferido), «después de» y «antes de» por identificador, y ancla opcional `primero`/`último` (como mucho una por fase).
+- Los descriptores se declaran en código (son comportamiento, no balance). Al arrancar se ordenan topológicamente por fase; **desempate: comparación ordinal del identificador**. Un ciclo, una referencia a un identificador inexistente o dos anclas iguales son errores de validación que nombran los procesos.
+- Los suscriptores externos (fase 4) se ordenan por identificador de mod, nunca por orden de carga.
+- Los avisos y comandos emitidos en una fase heredan este orden (TR-avisos-006: el orden entre emisores es el de sus procesos).
+- **Dos tests:** la lista resultante del MVP, fijada como lista dorada (un cambio de orden se ve en la revisión), y que un ciclo falla al validar.
+
+Aristas de partida (de las especificaciones; la lista dorada las fija):
+- **Fase 2:** `agua.entradas` → `agua.paso` → `agua.publicacion` → edificios (Anegado) → publicaciones a necesidades; obras después del agua y de «Bajo agua»; obras y logística publican puestos → trabajo asigna → necesidades → colonos/transporte → logística asigna viajes (C7 y C-A8); ocio después de necesidades y trabajo; rescate por paso de caminos con ancla `último`. Zonas (aforo y reparto de genéricos) antes de «trabajo asigna» `[PREGUNTA: aplicada la recomendada — P10, TR-zonas-007]`.
+- **Fase 3, cierre del día:** hidrología → suelo → vegetación → cultivos; caminos después de hidrología; reinicios por estación (caminos, avisos) después de la evaluación de Inundado; trabajo → atributos → ciclo de vida → necesidades; pozos, rejilla de paseo, maduración y deterioro sin dependencias declaradas (desempate por identificador).
+
+### D5. Pasos diarios
+- **Cierre del día:** en la fase 3 del paso que termina a las 24:00, tras los anuncios. El contexto entrega la fecha del día que se cierra y los días naturales sumados como `Ratio` exacto.
+- **Paso diario diferido (C3):** un proceso con cadencia `diferido` corre en la fase 3 del paso p + R, con p el último paso del día d (el R-ésimo paso del día d + 1), con la lámina pedida en p y la fecha del anuncio del día d. Hoy solo el paso diario de hidrología (estados, tramos cortados, días sin lámina). Quien lee esos estados en el cierre del día lee los del día d − 1. El «diferido pendiente» y su anuncio son estado (hash y guardado).
+- **Foto del clima:** sigue en la fase 5 del paso que cierra el día, paralelizada (D6). Su resolución es de ADR-0023.
+- **Tasas de varios días naturales (TR-tiempo-005):** el bucle no integra; cada proceso diario declara su método. Recomendada: solución exacta donde exista forma cerrada y, donde no, subpasos fijos por día natural con el número en `data/` `[PREGUNTA — P8; lo mide el spike R-04/SP-7]`.
+
+### D6. Cierre del día en paralelo
+Decisión del usuario: el cierre no cabe en un fotograma (≥ 50 ms en un hilo) y se paraleliza con particiones fijas y suma en orden fijo.
+- **Particiones definidas por los datos, no por los hilos:** rejillas, por bandas de filas de trozos; tablas de entidades, por bloques de tamaño fijo de filas en orden de id. El tamaño de banda y de bloque son constantes técnicas; el número de particiones no depende del número de hilos.
+- Cada partición escribe solo en sus celdas o filas. Lo que cruza particiones (dispersión, hojarasca, comandos, avisos) sale a un búfer por partición; los búferes se combinan **en orden de partición** y los conflictos se resuelven por clave (la menor gana), nunca por llegada.
+- Las reducciones de `double` combinan los parciales en orden de partición (ADR-0004 D9).
+- El número de hilos de trabajo es configuración del anfitrión; con 1 hilo se ejecutan las mismas particiones en el mismo orden.
+- Lectura aplicada de «se reparte»: el cierre sigue dentro del paso que cierra el día; no se trocea en varios pasos (eso cambiaría lo que ve cada sistema y el caso 5 de tiempo) `[PREGUNTA: aplicada la recomendada — P1]`.
+
+### D7. Hilos y qué cruza
+- **Hilo de simulación** (propio, creado por el ejecutor de `Simulation`): ejecuta los pasos autorizados, uno tras otro. Usa un grupo de hilos de trabajo propio para D6.
+- **Hilo principal** (Godot): planificador de pasos, render, interfaz y **todas** las llamadas al solver de GPU.
+- No hay estado mutable compartido. Solo cruzan estas cosas, por colas o intercambios seguros entre hilos:
+
+| Sentido | Qué | Cómo |
+|---|---|---|
+| Principal → simulación | Autorización de pasos (hasta qué paso, tope) y retirada de los no empezados | Control con cerrojo; la simulación toma un paso cada vez |
+| Principal → simulación | Órdenes del jugador | Bandeja de entrada; se vacía de forma atómica al empezar la fase 1 y se sellan con ese paso |
+| Principal → simulación | Resúmenes y láminas del agua (lecturas de GPU), con su número de paso | Bandeja de entrada; la simulación los usa en pasos fijos (k − R, p + R) |
+| Simulación → principal | Peticiones de paso de agua (k, entradas, N) y de lámina | **Cola del agua (C5)**, en orden de paso; el principal hace `BeginStep`/`Advance(m)` dentro del presupuesto de ADR-0001 D14 |
+| Simulación → principal | Publicación del estado para la vista | **Publicación doble**: la simulación escribe el búfer trasero al final del paso y lo intercambia; la vista conserva las dos últimas para interpolar. Las rejillas grandes no se copian por paso (versión por trozo, ADR-0010) |
+| Simulación → principal | Resultado del paso: número, avisos, «aviso crítico nuevo», tiempos | Cola de resultados |
+| Simulación → principal | Excepción no controlada | Detiene el ejecutor y se muestra; nunca se traga |
+
+- **La simulación puede ir por delante del agua hasta R pasos**, porque el paso k solo necesita el resumen de k − R. Esperar al final del agua de cada paso limitaría a un paso por fotograma (60 pasos/s, menos que los 120 de 50x) `[PREGUNTA: aplicada la recomendada — P2; matiza `agua-nucleo` §5, «el mundo no avanza hasta que termina»: no avanza más de R pasos]`.
+- **SimCli y tests:** ejecutor en línea (sin hilo) y `CpuWaterSolver` detrás de la misma cola, atendida en línea. Mismo resultado que con hilo.
+- Guardar y calcular el hash se piden desde el principal y los atiende la simulación entre dos pasos, tras vaciar el agua pendiente.
+
+### D8. Reloj de pasos, tope y pausa automática
+- El **planificador de pasos** (reloj de pasos s_k y d_k, estados, estado pedido, velocidad real, guarda y enfriamiento) es lógica de presentación sin Godot, con reloj inyectado (ensamblado según ADR-0011). `Simulation` no conoce velocidades ni opciones.
+- «Ejecutar el paso k en el primer fotograma con t ≥ s_k» pasa a ser **autorizarlo**; se publica en el primer fotograma con t ≥ s_k + d_k en que el paso ya ha terminado. Lo observable es lo que describe Estados de `partida/tiempo`.
+- **Tope:** el número de pasos autorizados y sin terminar no supera T = máx(1, ⌈2 × pasos_por_s / 60⌉) (4 a 50x). Lo que el tope no deja autorizar pierde tiempo real (regla 11) `[PREGUNTA: aplicada la recomendada — P5]`.
+- **Pausar** retira la autorización de los pasos no empezados (son los «pendientes» de «Acciones con atraso»).
+- **Aviso crítico:** el ejecutor se detiene siempre tras un paso con aviso crítico nuevo. El planificador decide con la opción y el enfriamiento (datos de presentación) si pausa o vuelve a autorizar.
+
+### D9. Comportamiento a cada velocidad
+| Velocidad | Pasos por s real | Duración real de un paso | Vista |
+|---|---|---|---|
+| 0,1x | 0,24 | 4,17 s | Interpolación; tramo largo (excepción) |
+| 0,25x | 0,6 | 1,67 s | Interpolación; tramo largo (excepción) |
+| Adaptativo (N = 4, 0,0278x) | 0,067 | 15 s | Interpolación; tramo largo (excepción) |
+| 1x (franjas) | 1,33 (peso 1) · 2,21 (trabajo) · 22,1 (noche) | 0,753 · 0,45 · 0,045 s | Interpolación |
+| 5x | 12 | 83 ms | Interpolación |
+| 50x | 120 | 8,3 ms (2 pasos por fotograma) | Última publicación; el cierre del día llega cada 12 s reales |
+
+- **Interpolación:** durante el tramo [s_k, s_k + d_k] la vista muestra la mezcla de las publicaciones k − 1 y k con la fracción (t − s_k) / d_k. La publicación de un colono incluye el recorrido hecho en el paso, para que la interpolación siga la ruta y no corte esquinas (contenido: ADR-0010 y ADR-0014).
+- **Excepción de tramos largos** (decisión del usuario): `paso_real_max_s` se valida solo en las velocidades ≥ 1x. En las velocidades < 1x y en el modo adaptativo:
+  - **Pausar** hace efecto en el fotograma de la acción: congela la interpolación y suspende el reloj de pasos en la fracción en curso. Al reanudar, el tramo sigue desde ahí. La simulación no se entera: el paso k ya estaba calculado y las órdenes dadas en esa pausa se sellan con k + 1.
+  - **Cambiar de velocidad** (también la entrada y salida del modo adaptativo) reescala la fracción restante del tramo con la d de la velocidad nueva `[PREGUNTA: aplicada la recomendada — P3]`.
+  - Los avisos y la pausa automática del paso k se siguen publicando al terminar su tramo.
+  - El modo adaptativo deja de exigir `n_adaptativo` × `paso_real_max_s` ≥ `paso_mundo_s`.
+- Nada de esto cambia qué pasos se ejecutan ni su resultado.
+
+### D10. Viajes cortos: crédito de tiempo (C2)
+- Los traspasos siguen siendo comandos: emitidos en el paso k, aplicados en la fase 1 de k + 1.
+- El colono que llega a su destino con tiempo de movimiento sobrante lo conserva como **crédito** y lo gasta en el tramo siguiente, en la fase 2 de k + 1. El crédito es estado del colono (en ms, ADR-0004), entra en el hash y en el guardado.
+- Detalle con la recomendada aplicada `[PREGUNTA — P4]`: el crédito no supera un paso; se pierde si en k + 1 el colono no empieza a moverse; se conserva aunque el comando se rechace.
+- **Límite conocido:** un colono emite como mucho una operación por paso. En cadenas de tramos más cortos que un paso (menos de ~90 m a 1,5 m/s) el crédito no evita la espera; SP-2 midió el tramo aislado. Si la medida con logística real no cumple la tolerancia (sin cifra aprobada), queda la excepción de C2 para operaciones de un único dueño.
+
+### D11. Contrato del hash del estado
+Obligatorio desde la primera historia de cada sistema.
+- **Qué entra:** todo lo que influye en el futuro de la partida: el estado de cada sistema y mod, el contador de pasos, la cola de comandos pendientes con su orden y sus contadores de secuencia, los restos de acumulador, los créditos de tiempo, el diferido pendiente, las entradas del agua acumuladas, los R resúmenes pendientes y la lámina del agua del paso, y `DetMath.Version`.
+- **Qué no entra:** publicaciones, cachés e índices derivables (cada uno con un test «reconstruido = incremental»), el reloj de pasos, la velocidad, la guarda, el enfriamiento y cualquier dato de presentación.
+- **Orden:** sistemas en orden ordinal de su identificador; dentro de cada uno, campos en orden fijo declarado; entidades **en orden de id** (ADR-0006: tablas propias; el bucle y la exportación no dependen del orden de recorrido de ninguna librería); rejillas por índice de celda. Ningún `Dictionary` ni `HashSet` se recorre sin ordenar por clave.
+- **Escritor canónico:** enteros en little-endian de ancho fijo; `double` por sus bits, sin normalizar −0, y un NaN o infinito es un error (ADR-0004 D10); `Int128` como dos `long`; textos como longitud y UTF-8; colecciones con su número de elementos delante.
+- **Función:** xxHash64 (la de ADR-0005) por sistema; el hash total combina (identificador, hash) de cada sistema en orden. SimCli imprime el total y, a petición, el de cada sistema, para localizar una divergencia.
+- **Cuándo:** tras la fase 6 de los pasos que terminan a las 12:00 y a las 24:00 de mundo (CA-20 y CA-21 de tiempo). SimCli y /soak-test, siempre; SimCli admite además cada paso para depurar. En el juego, solo a petición (obliga a leer la lámina de la GPU).
+- **Alcance:** igual entre equipos para todo salvo el agua (ADR-0004); con el agua, misma máquina y mismo solver (ADR-0001 D11). SimCli fuerza `CpuWaterSolver`.
+- ADR-0012 reutiliza el mismo escritor para el guardado; el test de continuidad (N días seguidos = N/2 + exportar + importar + N/2) se añade cuando exista la importación.
+
+### Diagrama
+```
+Hilo principal (Game)                          Hilo de simulación (Simulation)
+---------------------                          -------------------------------
+fotograma:
+  planificador: autoriza pasos (tope T) ─────► toma el paso k
+  órdenes del jugador ───────────────────────► 1 comandos (vacía la bandeja)
+  cola del agua ◄──── petición (k, entradas, N) 2 agua.entradas → agua.paso → agua.publicacion
+    BeginStep / Advance(m) ≤ presupuesto          … procesos por paso (orden de D4)
+    resumen k, lámina ───────────────────────► (usados en k + R)
+                                               3 cierre del día ║ particiones fijas ║ / diferido
+                                               4 mods (leen, emiten comandos)
+                                               5 reloj y clima
+                                               6 avisos
+  vista: publicaciones k−1 y k ◄──────────────  7 publicación doble, resultado, hash
+  interpola con la fracción del tramo
+```
+
+### Interfaces
+Internas de `Simulation` (no son ModApi). Los nombres son provisionales hasta la primera historia; `IWaterSolver` es de ADR-0001 y la cola de comandos, de ADR-0003.
+```csharp
+namespace TheGrass.Simulation.Loop;
+
+public enum StepPhase : byte { Commands = 1, PerStep = 2, Daily = 3, Subscribers = 4, ClockAndClimate = 5, Alerts = 6 }
+public enum Cadence : byte { EveryStep, DayClose, DeferredDayClose }
+public enum Anchor : byte { None, First, Last }
+
+// Id is "<system>.<process>", stable text; ties are broken by ordinal comparison.
+public sealed record ProcessDescriptor(
+    string Id, StepPhase Phase, Cadence Cadence,
+    IReadOnlyList<string> After, IReadOnlyList<string> Before, Anchor Anchor = Anchor.None);
+
+public interface IStepProcess
+{
+    ProcessDescriptor Descriptor { get; }
+    void Run(in StepContext context); // writes only its own system's state
+}
+
+public readonly record struct StepContext(
+    long Step, long StepSeconds, WorldDate StartDate,
+    bool ClosesDay, DayAnnouncement? Announcement, // set on day close and on the deferred step
+    IPartitionRunner Partitions);
+
+// Runs body(partition) for 0..count-1; count comes from data, never from the thread count.
+public interface IPartitionRunner { void Run(int partitionCount, Action<int> body); }
+
+public interface IHashableState
+{
+    string SystemId { get; }
+    void WriteState(ICanonicalWriter writer); // fixed field order, entities by id
+}
+
+public interface ICanonicalWriter
+{
+    void Write(long value); void Write(int value); void Write(byte value); void Write(bool value);
+    void Write(Int128 value); void Write(double value); // raw bits; NaN/infinity throw
+    void Write(string value); void Write(ReadOnlySpan<byte> value);
+    void WriteCount(int count);
+}
+
+// Inline (SimCli, tests) and threaded (Game) implementations must give the same hash.
+public interface ISimulationRunner
+{
+    void Authorize(long upToStep);        // host thread
+    void RevokeNotStarted();              // pause
+    bool TryTakeResult(out StepResult result);
+    ulong HashState();                    // served between steps
+}
+
+public readonly record struct StepResult(long Step, bool HasNewCriticalAlert, bool ClosedDay);
+```
+`paso_mundo_s` y `pasos_por_s_max` se exponen en `TheGrass.ModApi` como solo lectura (su superficie es de ADR-0021).
+
+### Pautas de implementación
+- **Debe:** un proceso escribe solo el estado de su sistema; lo ajeno lo pide por comando.
+- **Debe:** todo proceso declara un `ProcessDescriptor` con identificador estable; ningún orden se fija por el orden de registro o de carga.
+- **Debe:** todo sistema con estado implementa `IHashableState` en su primera historia, con un test de doble ejecución con el mismo hash.
+- **Debe:** exportar entidades en orden de id y colecciones en orden de clave.
+- **Debe:** toda sección en paralelo usa `IPartitionRunner` con particiones definidas por los datos y combina resultados en orden de partición.
+- **Debe:** los procesos por paso aplican `StepSeconds`; solo los pasos diarios usan la diferencia de días naturales.
+- **Debe:** el agua se pide por la cola; la simulación usa resúmenes y láminas en pasos fijos (k − R, p + R).
+- **No debe nunca:** llamar a Godot, al `RenderingDevice` o a `IWaterSolver` de GPU desde el hilo de simulación.
+- **No debe nunca:** leer el reloj del sistema, los fps, el número de hilos o la velocidad de juego dentro de un paso.
+- **No debe nunca:** resolver un conflicto por «el primero que llega» ni por el orden de recorrido de un contenedor.
+- **No debe nunca:** emitir comandos o avisos directamente desde una partición en paralelo (van al búfer de la partición).
+- **No debe nunca:** partir un paso ni repartir un paso diario en varios pasos, salvo el diferido declarado.
+- **No debe nunca:** usar `Parallel.For` con estado agregado por hilo, `AsParallel` ni `Task` con continuaciones dentro de un paso.
+- **No debe nunca:** meter en el hash datos de presentación ni dejar fuera estado que cambie el futuro.
+
+## Alternativas consideradas
+### Alternativa 1: paso de 12 s
+- Cumple la latencia a 0,1x sin excepción (0,83 s) y reduce la espera de los viajes cortos.
+- Contras: 5 veces más pasos por día (600 pasos/s a 50x); 4–5 veces más coste por segundo de mundo en lo que va por paso, justo donde entrarán rutas y asignación; no arregla C2 (+56 % en tramos de 10–20 m) ni el modo adaptativo (3 s por paso).
+- No elegida: decisión del usuario (60 s con excepción).
+
+### Alternativa 2: subir `paso_real_max_s` a ≥ 4,167
+- Sin código nuevo. Contras: pausar tardaría hasta 4 s a 0,1x y 15 s en el modo adaptativo; relaja también la validación a 1x.
+- No elegida: decisión del usuario.
+
+### Alternativa 3: paso en el hilo principal con presupuesto por fotograma
+- Lo más simple; basta para los pasos normales (≤ 0,4 ms a 50x). Contras: el cierre del día (≥ 50 ms) da un tirón visible cada 12 s a 50x y comparte los 16,7 ms con el agua (C8).
+- Descartada por los datos de SP-2 y por el usuario.
+
+### Alternativa 4: repartir el cierre del día en varios pasos con estado doble
+- Evita el hilo. Contras: cada parte debe leer un estado congelado, cambia lo que ve cada sistema el día del cierre y complica el caso 5 de tiempo y el guardado a mitad del reparto.
+- No elegida: el hilo propio da el estado congelado a la vista de serie.
+
+### Alternativa 5: viajes cortos con operaciones indivisibles dentro de la fase 2
+- El colono carga y descarga en el mismo paso. Contras: rompe «todo comando de k se aplica en k + 1» y el dueño único de los traspasos (recursos, fase 1).
+- Queda solo como excepción de reserva para operaciones de un único dueño (D10).
+
+### Alternativa 6: el orden de procesos como lista escrita a mano
+- Fácil de leer. Contras: cada sistema nuevo y cada mod obligan a editar una lista central; un mod no puede declararse.
+- No elegida: TR-tiempo-013 pide orden parcial declarado. La lista dorada del test da la misma legibilidad.
+
+### Alternativa 7: la simulación espera al agua de cada paso
+- Mantiene literal «el mundo no avanza hasta que el agua termina». Contras: un viaje de ida y vuelta al hilo principal por paso: 60 pasos/s como mucho.
+- No recomendada (P2).
+
+## Consecuencias
+### Positivas
+- El hilo principal no ejecuta simulación: el cierre del día y los picos de un paso no paran la imagen.
+- Un solo mecanismo (tramo reescalable) resuelve la latencia a 0,1x, a 0,25x y en el modo adaptativo.
+- El orden de procesos se ve en un test y un mod no lo puede desplazar.
+- El hash existe desde la primera historia y el guardado reutiliza su escritor.
+- SimCli, los tests y el juego ejecutan el mismo código de paso con otro ejecutor.
+
+### Negativas (costes aceptados)
+- Hilos: colas, publicación doble y una clase nueva de fallos (carreras en el anfitrión), aunque no en el estado.
+- La vista va un paso por detrás de la simulación y el cierre del día se ve unos fotogramas después.
+- La lámina dibujada (GPU) y los colonos publicados pueden diferir hasta R pasos de mundo (3 min).
+- Los efectos de un traspaso se ven en el mundo hasta un paso después (media de 30 s de mundo).
+- Publicar por paso cuesta una copia por colono (incluida en lo medido).
+- Requiere propagaciones a especificaciones aprobadas (ver «Migración»).
+
+## Riesgos
+- Carga sintética: rutas y asignación pueden multiplicar el coste por paso → presupuesto en «Rendimiento», SP-6 y repetir M1; el paso de 60 s es el que deja más margen.
+- Una sola máquina de gama alta (24 hilos) → repetir en el equipo de referencia (decisión 12); con 4–8 hilos el cierre de 10⁶ plantas puede acercarse a 50 ms: pierde tiempo real, no pasos.
+- Bloqueo mutuo entre la simulación (espera el resumen k − R) y el principal (espera a la simulación para guardar o cerrar) → el principal nunca espera bloqueado a la simulación sin seguir atendiendo la cola del agua.
+- Cadenas de viajes más cortos que un paso (D10) → escenario de SimCli con logística real y tolerancia por decidir.
+- Un proceso que escribe estado ajeno desde una partición → interfaces estrechas por dueño (ADR-0003) y el test de 1 frente a N hilos.
+- Estado olvidado en `WriteState` → test de continuidad con ADR-0012 y revisión de código.
+- El agua de la gemela puede no ser idéntica entre equipos → el hash por sistema lo aísla; criterio de validación 9.
+- Interpolación con tramos de 15 s (adaptativo): si la publicación no lleva el recorrido, el colono corta esquinas → requisito para ADR-0010 y ADR-0014.
+
+## Rendimiento
+- **Hilo principal (C8):** de los 16,7 ms a 60 fps, el agua usa hasta 10 ms en tormenta y 4 ms en régimen normal (ADR-0001 D14; tiempo de GPU contado como del hilo principal, sin medir aquí). La simulación deja de competir: su coste en el principal es planificar, drenar colas e intercambiar publicaciones, objetivo ≤ 0,5 ms por fotograma. El resto (≥ 6 ms en tormenta) es del render y la interfaz (SP-8).
+- **Hilo de simulación:** a 50x, 8,3 ms reales por paso. Presupuestos propuestos, con 1.000 colonos en el equipo de referencia `[PREGUNTA: aplicada la recomendada — P9]`: paso normal p99 ≤ 4 ms sin contar el agua; cierre del día ≤ 50 ms con 10⁵ plantas. Un cierre de 50 ms a 50x retrasa 6 pasos una vez cada 12 s (0,4 % de tiempo real).
+- **Medido (suelo de coste):** paso 22–38 µs; cierre 54 ms en un hilo con 10⁵ plantas; 21,8 ms con 24 hilos y 10⁶.
+- **Memoria:** dos publicaciones de entidades (colonos, montones); las rejillas no se duplican por paso.
+- **Hash:** exportar 10⁶ plantas costó 61–63 ms en el spike; dos veces por día en SimCli. En el juego, solo a petición.
+- **Guardado:** sin efecto directo; reutiliza el escritor.
+
+## Determinismo y mods
+- El resultado depende de la semilla, los datos, los mods y el registro de órdenes; no de la velocidad, las pausas, los fps, el número de hilos ni el ejecutor.
+- El paso y el día de la clave de azar (ADR-0005) son el contador k y el día de la fecha de inicio del paso; en los pasos diarios, el día que se cierra.
+- Los mods de código son suscriptores de la fase 4, ordenados por identificador de mod: leen y emiten comandos. Un mod no declara procesos de las fases 2 y 3 en el MVP (lo abriría ADR-0021).
+- El estado de un mod entra en el hash por el mismo contrato (gancho en ModApi, ADR-0021).
+
+## Migración
+No hay código que migrar. Documentos que cambian, todos por la sesión principal (aprobados: `/propagate-design-change`):
+- `partida/tiempo`: regla 11 y pregunta 0 (d) (excepción de tramos largos; `paso_real_max_s` solo a ≥ 1x), Estados (pausa y cambio de velocidad en tramos largos; «ejecutar» = autorizar), Pendiente de arquitectura.
+- `interfaz/camara-y-controles`, regla 21 «Límite técnico»: el modo adaptativo ya no exige `paso_mundo_s` ≤ 4 s.
+- `logistica/transporte` y `colonos/transporte`: crédito de tiempo (D10).
+- `agua-nucleo.md` §5 y §8: subfases 2a–2c y la simulación hasta R pasos por delante.
+- `determinismo.md` §1, §2, §6 y §7 y `vision-general.md` (decisiones 2 y 3, C5 y C8): cerrados por este ADR.
+
+## Criterios de validación
+1. **Doble ejecución:** `SimCli --seed <n> --days <d>` dos veces, en procesos distintos, da los mismos hashes a mitad y a final de cada día.
+2. **1 frente a N hilos:** la misma ejecución con 1 hilo de trabajo y con N da los mismos hashes.
+3. **Ejecutor en línea frente a hilo propio:** mismos hashes.
+4. **Velocidad y pausas:** con el planificador y un reloj inyectado, el mismo registro de órdenes a 0,1x, 1x (con franjas), 50x, con pausas y con el modo adaptativo da los mismos hashes (CA-20 y CA-21 de tiempo).
+5. **Orden:** la lista dorada del MVP y el test de ciclo (más identificador inexistente y ancla duplicada).
+6. **Diferido:** un test con un solver falso comprueba que el paso diario diferido corre en p + R con la lámina de p.
+7. **Fotograma:** en el juego, a 50x con 1.000 colonos, ningún fotograma supera 16,7 ms por causa de la simulación, tampoco en el cierre del día; coste de la simulación en el principal ≤ 0,5 ms.
+8. **Velocidad sostenida:** a 50x la velocidad real no baja del umbral de la regla 11 con la colonia objetivo en el equipo de referencia (cuando exista, decisión 12).
+9. **Entre equipos:** el hash de cada sistema coincide en dos CPU distintas con `CpuWaterSolver`; si el del agua no coincide, se documenta el alcance.
+10. **Latencia:** a 0,1x y en el modo adaptativo, la pausa se ve en el fotograma de la acción (test del planificador).
+11. **Viajes cortos:** escenario de acarreo a 10, 20, 50 y 100 m con logística real; se informa del tiempo perdido frente al ideal.
+12. **Soak:** /soak-test con semilla fija sin deriva del coste por paso ni cambio de hash.
+
+## Revisión previa a la escritura
+Sin agentes (sesión sin subagentes por ahorro de tokens); las revisiones las hace esta sesión.
+- **C# y separación Simulation/Game:** hilo, colas y búferes con .NET puro; Godot solo en el anfitrión. Sin bloqueos. Riesgo anotado: convivencia del hilo propio con el ciclo de vida de Godot mono.
+- **Coherencia con la arquitectura:** cubre la fila 1 de `vision-general.md` (TR-tiempo-005 y TR-zonas-007 con recomendada) y añade TR-ltrans-003 en su parte de bucle. No contradice ADR-0001: usa su contrato no bloqueante y su retardo R. Resultado propio: CONCERNS menores (P2 matiza un texto de `agua-nucleo`; D9 y D10 cambian especificaciones aprobadas). La revisión independiente es de `/architecture-review` en otra sesión.
+- **Sincronía con las especificaciones:** se usan sus nombres (`paso_mundo_s`, `paso_real_max_s`, `pasos_por_s_max`, `n_adaptativo`, fases 1 a 6, `CellDeltas`). Diferencias que piden propagación: las de «Migración». La velocidad de andar es 1,5 m/s en cámara F8 y 1,3 m/s en el spike: no afecta a la decisión.
+
+## Preguntas abiertas
+- **P1.** [PREGUNTA: aplicada la recomendada] «Se reparte» = paralelizar dentro del paso que cierra el día, sin trocearlo en varios pasos.
+- **P2.** [PREGUNTA: aplicada la recomendada] La simulación puede ir hasta R pasos por delante del agua.
+- **P3.** [PREGUNTA: aplicada la recomendada] En tramos largos, cambiar de velocidad reescala la fracción restante; la excepción cubre las velocidades < 1x y el modo adaptativo.
+- **P4.** [PREGUNTA] Crédito de tiempo: tope de un paso, se pierde si el colono no se mueve en k + 1, se conserva si el comando se rechaza; tolerancia de los viajes cortos y si hace falta la excepción de un único dueño.
+- **P5.** [PREGUNTA: aplicada la recomendada] Tope de pasos pendientes T = máx(1, ⌈2 × pasos_por_s / 60⌉).
+- **P6.** [PREGUNTA: aplicada la recomendada] `pasos_por_s_max` = 2.400.
+- **P7.** [PREGUNTA: aplicada la recomendada] `paso_mundo_s` en `data/`, guardado con la partida y no parcheable por mods.
+- **P8.** [PREGUNTA] Integración de las tasas de varios días naturales: exacta donde se pueda y subpasos fijos por día natural donde no; se cierra con R-04/SP-7.
+- **P9.** [PREGUNTA: aplicada la recomendada] Presupuestos del hilo de simulación (paso p99 ≤ 4 ms, cierre ≤ 50 ms) y equipo de referencia (decisión 12).
+- **P10.** [PREGUNTA: aplicada la recomendada] Zonas (aforo y reparto de genéricos) antes de «trabajo asigna» en la fase 2 (TR-zonas-007).
+- **P11.** [PREGUNTA] ¿La gemela del agua da el mismo hash entre equipos? Se mide (criterio 9); no bloquea.
+- **P12.** [PREGUNTA: aplicada la recomendada] El hash en el juego solo a petición; en SimCli y soak, siempre.
+
+## Recomendación
+Aprobar con las recomendadas P1 a P12 aplicadas. Las dos que más conviene mirar son P2 (cambia cómo se lee «paso atómico» en el agua) y P4 (el crédito no cubre las cadenas de tramos muy cortos).
+
+## Decisión del usuario
+**Decidido (2026-11-30, a partir de SP-2/SP-3):**
+1. Paso de 60 s de mundo, con excepción de la latencia en las velocidades lentas (0,1x y 0,25x) y la pausa visible al instante congelando la interpolación (D1, D9).
+2. Simulación en hilo propio con publicación doble y el agua de GPU por cola al hilo principal (C5); el cierre del día se paraleliza con particiones fijas y suma en orden fijo, porque no cabe en un fotograma (D6, D7).
+3. Viajes cortos (C2) con crédito de tiempo: comandos de k aplicados en la fase 1 de k + 1 y el colono conserva el tiempo de movimiento sobrante (D10).
+4. Entidades en tablas propias (ADR-0006): el bucle no depende del orden de recorrido de ninguna librería; exportación y hash en orden de id (D11).
+5. Antes: C1, C3 y C7 con las recomendadas (subfases del agua, paso diario diferido, trabajo → necesidades → colonos/transporte).
+
+**Pendiente:** P1 a P12 de «Preguntas abiertas» y la aprobación (`/architecture-decision aprobar ADR-0002`, después o a la vez que ADR-0003).
