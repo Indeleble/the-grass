@@ -7,4 +7,8 @@
     <RootNamespace>SpikeGodot</RootNamespace>
     <AssemblyName>SpikeGodot</AssemblyName>
   </PropertyGroup>
+  <!-- SP-7: links the CPU twin and the shared synthetic field from ../sim (same source, same bytes) -->
+  <ItemGroup>
+    <Compile Include="..\sim\Nucleo.cs;..\sim\Campo.cs;..\sim\Rng.cs;..\sim\Hash.cs;..\sim\Medida.cs;..\sim\Registro.cs;..\sim\Args.cs" Link="sim\%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

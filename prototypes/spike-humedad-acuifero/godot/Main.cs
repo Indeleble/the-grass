@@ -27,6 +27,14 @@ public partial class Main : Node3D
         if (outPath.Length > 0) _out = new StreamWriter(outPath, false);
         Log($"# godot={Engine.GetVersionInfo()["string"]} driver={RenderingServer.GetCurrentRenderingDriverName()} dotnet={System.Environment.Version} args={string.Join(' ', Args.Select(kv => kv.Key + '=' + kv.Value))}");
 
+        if (Arg("bench", "") == "humedad")
+        {
+            // SP-7: GPU bench of the moisture kernel, then quit
+            try { HumedadBench.Run(Log); } catch (Exception e) { Log("ERROR " + e); }
+            _out?.Dispose();
+            GetTree().Quit();
+            return;
+        }
         int n = (int)ArgD("size", 512), seed = (int)ArgD("seed", 1);
         float cell = (float)ArgD("cell", 2), amp = (float)ArgD("amp", 30);
         var heights = TerrainView.MakeHeights(n, cell, seed, amp);

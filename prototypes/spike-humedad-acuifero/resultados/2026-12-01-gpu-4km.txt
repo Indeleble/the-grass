@@ -1,0 +1,13 @@
+# godot=4.7.2-stable (official) driver=vulkan dotnet=10.0.15 args=bench=humedad size=2000 dias=15 subpasos=7,25,37 reps=3 out=C:\GameDev\The Grass\.claude\worktrees\spike-humedad\prototypes\spike-humedad-acuifero\resultados\2026-12-01-gpu-4km.txt
+device=NVIDIA GeForce RTX 4070 Laptop GPU size=2000 cells=4000000
+EQUIV N=7 cpu=9f5c76954042d4c0 gpu=9f5c76954042d4c0 IDENTICAL cells_diff=0 max_abs_diff=0 chunk_sums_equal=True
+EQUIV N=25 cpu=b05ce2bb08b04a86 gpu=b05ce2bb08b04a86 IDENTICAL cells_diff=0 max_abs_diff=0 chunk_sums_equal=True
+EQUIV N=37 cpu=d5bdf14e59c1aa7b gpu=d5bdf14e59c1aa7b IDENTICAL cells_diff=0 max_abs_diff=0 chunk_sums_equal=True
+COST N=7 day_ms_median=16,39 max=16,50 min=16,38 ms_per_substep=2,341
+COST N=25 day_ms_median=51,57 max=51,72 min=51,35 ms_per_substep=2,063
+COST N=37 day_ms_median=61,84 max=62,01 min=60,97 ms_per_substep=1,671
+READ H_uint16_8MB bytes=8000000 ms_median=3,417 max=3,517
+READ W_int32_16MB bytes=16000000 ms_median=6,566 max=6,579
+READ chunk_sums bytes=62500 ms_median=0,070 max=0,077
+UPLOAD celldeltas_16MB ms_median=5,680 max=5,850
+UPLOAD celldeltas_32MB ms_median=12,932 max=13,070
