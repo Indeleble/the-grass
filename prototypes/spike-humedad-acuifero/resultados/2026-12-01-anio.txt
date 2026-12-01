@@ -1,0 +1,8 @@
+# anio anio --size 500 --n 4 --out C:\GameDev\The Grass\.claude\worktrees\spike-humedad\prototypes\spike-humedad-acuifero\resultados\2026-12-01-anio.txt
+# 2026-12-01 10:58 logical_processors=16 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFF 64bit=True
+primavera: active chunks median=100.0% min=93.8% max=100.0%
+verano: active chunks median=87.5% min=87.5% max=100.0%
+otono: active chunks median=100.0% min=100.0% max=100.0%
+invierno: active chunks median=100.0% min=100.0% max=100.0%
+year: active chunks median=100.0% min=87.5% (criterion for C: median < 25 %)
+cells with W>=1 u at year end: 99.9%

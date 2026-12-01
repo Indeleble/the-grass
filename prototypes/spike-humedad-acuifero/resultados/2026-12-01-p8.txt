@@ -1,0 +1,562 @@
+# p8 p8 --out ../resultados/2026-12-01-p8.txt
+# 2026-12-01 10:49 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# M1: |total - ref| / max(|ref|, 5 mm) per season; criterion <= 0.02. n = substeps per natural day (N = ceil(n*k) per game day); n=0: 1 step per game day
+FAIL dias=10 n=0 primavera grava_cob0_E ref=86.837 got=103.878 err=0.1962
+FAIL dias=10 n=0 primavera grava_cob0_P ref=14.095 got=0.000 err=1.0000
+FAIL dias=10 n=0 primavera grava_cob1_E ref=55.996 got=67.552 err=0.2064
+FAIL dias=10 n=0 primavera grava_cob1_T ref=29.864 got=36.027 err=0.2064
+FAIL dias=10 n=0 primavera grava_cob1_P ref=14.477 got=0.000 err=1.0000
+FAIL dias=10 n=0 primavera arena_cob0_E ref=97.763 got=121.104 err=0.2388
+FAIL dias=10 n=0 primavera arena_cob0_P ref=19.477 got=0.000 err=1.0000
+FAIL dias=10 n=0 primavera arena_cob1_E ref=62.759 got=78.358 err=0.2486
+FAIL dias=10 n=0 primavera arena_cob1_T ref=33.471 got=41.790 err=0.2486
+FAIL dias=10 n=0 primavera arena_cob1_P ref=19.972 got=0.000 err=1.0000
+FAIL dias=10 n=0 primavera limo_cob0_P ref=22.544 got=30.359 err=0.3467
+FAIL dias=10 n=0 primavera limo_cob1_P ref=24.203 got=30.944 err=0.2785
+FAIL dias=10 n=0 primavera arcilla_cob0_E ref=151.778 got=156.146 err=0.0288
+FAIL dias=10 n=0 primavera arcilla_cob0_P ref=6.228 got=7.788 err=0.2505
+FAIL dias=10 n=0 primavera arcilla_cob1_E ref=104.383 got=107.642 err=0.0312
+FAIL dias=10 n=0 primavera arcilla_cob1_T ref=55.670 got=57.408 err=0.0312
+FAIL dias=10 n=0 primavera arcilla_cob1_P ref=8.335 got=9.809 err=0.1769
+FAIL dias=10 n=1 primavera grava_cob0_E ref=86.837 got=84.888 err=0.0224
+FAIL dias=10 n=1 primavera grava_cob0_P ref=14.095 got=16.347 err=0.1598
+FAIL dias=10 n=1 primavera grava_cob1_E ref=55.996 got=54.793 err=0.0215
+FAIL dias=10 n=1 primavera grava_cob1_T ref=29.864 got=29.222 err=0.0215
+FAIL dias=10 n=1 primavera grava_cob1_P ref=14.477 got=16.639 err=0.1493
+FAIL dias=10 n=1 primavera arena_cob0_P ref=19.477 got=21.423 err=0.0999
+FAIL dias=10 n=1 primavera arena_cob1_P ref=19.972 got=21.717 err=0.0874
+FAIL dias=10 n=1 primavera limo_cob0_P ref=22.544 got=23.256 err=0.0316
+FAIL dias=10 n=1 primavera limo_cob1_P ref=24.203 got=24.886 err=0.0282
+FAIL dias=10 n=1 primavera arcilla_cob0_P ref=6.228 got=6.411 err=0.0294
+FAIL dias=10 n=1 primavera arcilla_cob1_P ref=8.335 got=8.541 err=0.0247
+FAIL dias=10 n=2 primavera grava_cob0_P ref=14.095 got=15.134 err=0.0737
+FAIL dias=10 n=2 primavera grava_cob1_P ref=14.477 got=15.297 err=0.0566
+FAIL dias=10 n=2 primavera arena_cob0_P ref=19.477 got=20.450 err=0.0499
+FAIL dias=10 n=2 primavera arena_cob1_P ref=19.972 got=20.844 err=0.0437
+FAIL dias=10 n=4 primavera grava_cob0_P ref=14.095 got=14.583 err=0.0346
+FAIL dias=10 n=4 primavera grava_cob1_P ref=14.477 got=14.917 err=0.0304
+FAIL dias=10 n=4 primavera arena_cob0_P ref=19.477 got=19.933 err=0.0234
+FAIL dias=10 n=4 primavera arena_cob1_P ref=19.972 got=20.405 err=0.0217
+FAIL dias=10 n=-1 primavera grava_cob1_P ref=14.477 got=14.078 err=0.0276
+# ref primavera dias=10 cubos converged at M=1024 substeps/game day
+FAIL dias=10 n=0 primavera lateral_grava ref=453.282 got=97.675 err=0.7845
+FAIL dias=10 n=1 primavera lateral_grava ref=453.282 got=463.925 err=0.0235
+FAIL dias=10 n=2 primavera lateral_grava ref=453.282 got=464.150 err=0.0240
+FAIL dias=10 n=-1 primavera lateral_grava ref=453.282 got=465.145 err=0.0262
+FAIL dias=10 n=-2 primavera lateral_grava ref=453.282 got=463.156 err=0.0218
+# ref primavera dias=10 tira_grava converged at M=8192 substeps/game day
+FAIL dias=10 n=0 primavera lateral_arena ref=455.595 got=131.250 err=0.7119
+FAIL dias=10 n=1 primavera lateral_arena ref=455.595 got=467.725 err=0.0266
+FAIL dias=10 n=2 primavera lateral_arena ref=455.595 got=467.800 err=0.0268
+FAIL dias=10 n=-1 primavera lateral_arena ref=455.595 got=466.990 err=0.0250
+# ref primavera dias=10 tira_arena converged at M=4096 substeps/game day
+FAIL dias=10 n=0 primavera lateral_limo ref=477.633 got=302.025 err=0.3677
+# ref primavera dias=10 tira_limo converged at M=2048 substeps/game day
+FAIL dias=15 n=0 primavera grava_cob0_E ref=86.831 got=102.980 err=0.1860
+FAIL dias=15 n=0 primavera grava_cob0_P ref=14.102 got=0.000 err=1.0000
+FAIL dias=15 n=0 primavera grava_cob1_E ref=55.993 got=66.855 err=0.1940
+FAIL dias=15 n=0 primavera grava_cob1_T ref=29.862 got=35.655 err=0.1940
+FAIL dias=15 n=0 primavera grava_cob1_P ref=14.484 got=0.000 err=1.0000
+FAIL dias=15 n=0 primavera arena_cob0_E ref=97.758 got=114.090 err=0.1671
+FAIL dias=15 n=0 primavera arena_cob0_P ref=19.483 got=5.650 err=0.7100
+FAIL dias=15 n=0 primavera arena_cob1_E ref=62.756 got=72.494 err=0.1552
+FAIL dias=15 n=0 primavera arena_cob1_T ref=33.469 got=38.663 err=0.1552
+FAIL dias=15 n=0 primavera arena_cob1_P ref=19.978 got=7.597 err=0.6197
+FAIL dias=15 n=0 primavera limo_cob0_P ref=22.546 got=25.700 err=0.1399
+FAIL dias=15 n=0 primavera limo_cob1_P ref=24.206 got=27.925 err=0.1536
+FAIL dias=15 n=0 primavera arcilla_cob0_E ref=151.779 got=154.848 err=0.0202
+FAIL dias=15 n=0 primavera arcilla_cob0_P ref=6.228 got=6.988 err=0.1219
+FAIL dias=15 n=0 primavera arcilla_cob1_P ref=8.336 got=9.447 err=0.1333
+FAIL dias=15 n=1 primavera grava_cob0_E ref=86.831 got=84.700 err=0.0245
+FAIL dias=15 n=1 primavera grava_cob0_P ref=14.102 got=16.520 err=0.1715
+FAIL dias=15 n=1 primavera grava_cob1_E ref=55.993 got=54.679 err=0.0235
+FAIL dias=15 n=1 primavera grava_cob1_T ref=29.862 got=29.161 err=0.0235
+FAIL dias=15 n=1 primavera grava_cob1_P ref=14.484 got=16.798 err=0.1598
+FAIL dias=15 n=1 primavera arena_cob0_P ref=19.483 got=21.119 err=0.0839
+FAIL dias=15 n=1 primavera arena_cob1_P ref=19.978 got=21.389 err=0.0707
+FAIL dias=15 n=1 primavera limo_cob0_P ref=22.546 got=23.213 err=0.0295
+FAIL dias=15 n=1 primavera limo_cob1_P ref=24.206 got=24.831 err=0.0258
+FAIL dias=15 n=1 primavera arcilla_cob0_P ref=6.228 got=6.408 err=0.0288
+FAIL dias=15 n=1 primavera arcilla_cob1_P ref=8.336 got=8.517 err=0.0218
+FAIL dias=15 n=2 primavera grava_cob0_P ref=14.102 got=15.017 err=0.0649
+FAIL dias=15 n=2 primavera grava_cob1_P ref=14.484 got=15.173 err=0.0476
+FAIL dias=15 n=2 primavera arena_cob0_P ref=19.483 got=20.380 err=0.0460
+FAIL dias=15 n=2 primavera arena_cob1_P ref=19.978 got=20.761 err=0.0392
+FAIL dias=15 n=4 primavera grava_cob0_P ref=14.102 got=14.638 err=0.0380
+FAIL dias=15 n=4 primavera grava_cob1_P ref=14.484 got=14.898 err=0.0286
+FAIL dias=15 n=4 primavera arena_cob0_P ref=19.483 got=19.944 err=0.0236
+FAIL dias=15 n=4 primavera arena_cob1_P ref=19.978 got=20.381 err=0.0202
+FAIL dias=15 n=-1 primavera grava_cob0_P ref=14.102 got=13.745 err=0.0253
+FAIL dias=15 n=-1 primavera grava_cob1_P ref=14.484 got=13.955 err=0.0365
+# ref primavera dias=15 cubos converged at M=512 substeps/game day
+FAIL dias=15 n=0 primavera lateral_grava ref=453.298 got=130.425 err=0.7123
+FAIL dias=15 n=1 primavera lateral_grava ref=453.298 got=463.050 err=0.0215
+FAIL dias=15 n=-1 primavera lateral_grava ref=453.298 got=465.134 err=0.0261
+FAIL dias=15 n=-2 primavera lateral_grava ref=453.298 got=462.926 err=0.0212
+# ref primavera dias=15 tira_grava converged at M=4096 substeps/game day
+FAIL dias=15 n=0 primavera lateral_arena ref=455.575 got=174.425 err=0.6171
+FAIL dias=15 n=1 primavera lateral_arena ref=455.575 got=466.875 err=0.0248
+FAIL dias=15 n=2 primavera lateral_arena ref=455.575 got=465.425 err=0.0216
+FAIL dias=15 n=-1 primavera lateral_arena ref=455.575 got=466.494 err=0.0240
+# ref primavera dias=15 tira_arena converged at M=4096 substeps/game day
+FAIL dias=15 n=0 primavera lateral_limo ref=477.625 got=405.100 err=0.1518
+# ref primavera dias=15 tira_limo converged at M=2048 substeps/game day
+FAIL dias=90 n=0 primavera grava_cob0_P ref=14.093 got=15.941 err=0.1311
+FAIL dias=90 n=0 primavera grava_cob1_P ref=14.475 got=16.266 err=0.1237
+FAIL dias=90 n=0 primavera arena_cob0_P ref=19.475 got=20.986 err=0.0776
+FAIL dias=90 n=0 primavera arena_cob1_P ref=19.970 got=21.664 err=0.0848
+FAIL dias=90 n=0 primavera limo_cob0_P ref=22.543 got=23.228 err=0.0304
+FAIL dias=90 n=0 primavera limo_cob1_P ref=24.202 got=24.892 err=0.0285
+FAIL dias=90 n=0 primavera arcilla_cob0_P ref=6.227 got=6.425 err=0.0317
+FAIL dias=90 n=0 primavera arcilla_cob1_P ref=8.335 got=8.556 err=0.0266
+FAIL dias=90 n=1 primavera grava_cob0_P ref=14.093 got=15.353 err=0.0894
+FAIL dias=90 n=1 primavera grava_cob1_P ref=14.475 got=15.530 err=0.0729
+FAIL dias=90 n=1 primavera arena_cob0_P ref=19.475 got=20.339 err=0.0443
+FAIL dias=90 n=1 primavera arena_cob1_P ref=19.970 got=20.891 err=0.0461
+FAIL dias=90 n=2 primavera grava_cob0_P ref=14.093 got=14.822 err=0.0517
+FAIL dias=90 n=2 primavera grava_cob1_P ref=14.475 got=15.025 err=0.0380
+FAIL dias=90 n=2 primavera arena_cob0_P ref=19.475 got=20.088 err=0.0314
+FAIL dias=90 n=2 primavera arena_cob1_P ref=19.970 got=20.616 err=0.0323
+FAIL dias=90 n=4 primavera grava_cob0_P ref=14.093 got=14.484 err=0.0278
+FAIL dias=90 n=4 primavera grava_cob1_P ref=14.475 got=14.881 err=0.0281
+FAIL dias=90 n=8 primavera arcilla_cob0_P ref=6.227 got=6.095 err=0.0212
+FAIL dias=90 n=8 primavera arcilla_cob1_P ref=8.335 got=8.164 err=0.0205
+# ref primavera dias=90 cubos converged at M=128 substeps/game day
+FAIL dias=90 n=1 primavera lateral_grava ref=453.276 got=462.800 err=0.0210
+FAIL dias=90 n=-1 primavera lateral_grava ref=453.276 got=463.653 err=0.0229
+# ref primavera dias=90 tira_grava converged at M=1024 substeps/game day
+FAIL dias=90 n=0 primavera lateral_arena ref=455.588 got=467.450 err=0.0260
+FAIL dias=90 n=1 primavera lateral_arena ref=455.588 got=466.525 err=0.0240
+# ref primavera dias=90 tira_arena converged at M=512 substeps/game day
+# ref primavera dias=90 tira_limo converged at M=256 substeps/game day
+FAIL dias=10 n=0 verano grava_cob0_E ref=36.880 got=48.000 err=0.3015
+FAIL dias=10 n=0 verano grava_cob0_P ref=11.117 got=0.000 err=1.0000
+FAIL dias=10 n=0 verano grava_cob1_E ref=23.830 got=46.021 err=0.9312
+FAIL dias=10 n=0 verano grava_cob1_T ref=12.709 got=1.979 err=0.8443
+FAIL dias=10 n=0 verano grava_cob1_P ref=11.455 got=0.000 err=1.0000
+FAIL dias=10 n=0 verano arena_cob0_E ref=51.098 got=63.000 err=0.2329
+FAIL dias=10 n=0 verano arena_cob0_P ref=11.858 got=0.000 err=1.0000
+FAIL dias=10 n=0 verano arena_cob1_E ref=33.016 got=41.087 err=0.2444
+FAIL dias=10 n=0 verano arena_cob1_T ref=17.608 got=21.912 err=0.2444
+FAIL dias=10 n=0 verano arena_cob1_P ref=12.306 got=0.000 err=1.0000
+FAIL dias=10 n=0 verano limo_cob0_E ref=135.566 got=147.393 err=0.0872
+FAIL dias=10 n=0 verano limo_cob0_P ref=12.171 got=2.866 err=0.7646
+FAIL dias=10 n=0 verano limo_cob1_E ref=86.986 got=92.765 err=0.0664
+FAIL dias=10 n=0 verano limo_cob1_T ref=46.391 got=49.473 err=0.0664
+FAIL dias=10 n=0 verano limo_cob1_P ref=12.931 got=6.956 err=0.4620
+FAIL dias=10 n=0 verano arcilla_cob0_P ref=3.355 got=5.386 err=0.4061
+FAIL dias=10 n=0 verano arcilla_cob1_P ref=3.625 got=5.386 err=0.3522
+FAIL dias=10 n=1 verano grava_cob0_E ref=36.880 got=35.231 err=0.0447
+FAIL dias=10 n=1 verano grava_cob0_P ref=11.117 got=12.767 err=0.1484
+FAIL dias=10 n=1 verano grava_cob1_E ref=23.830 got=22.651 err=0.0495
+FAIL dias=10 n=1 verano grava_cob1_T ref=12.709 got=12.080 err=0.0495
+FAIL dias=10 n=1 verano grava_cob1_P ref=11.455 got=13.266 err=0.1580
+FAIL dias=10 n=1 verano arena_cob0_E ref=51.098 got=48.693 err=0.0471
+FAIL dias=10 n=1 verano arena_cob0_P ref=11.858 got=14.273 err=0.2037
+FAIL dias=10 n=1 verano arena_cob1_E ref=33.016 got=31.600 err=0.0429
+FAIL dias=10 n=1 verano arena_cob1_T ref=17.608 got=16.853 err=0.0429
+FAIL dias=10 n=1 verano arena_cob1_P ref=12.306 got=14.494 err=0.1777
+FAIL dias=10 n=1 verano limo_cob0_P ref=12.171 got=12.920 err=0.0615
+FAIL dias=10 n=1 verano limo_cob1_P ref=12.931 got=13.672 err=0.0573
+FAIL dias=10 n=1 verano arcilla_cob0_P ref=3.355 got=3.534 err=0.0358
+FAIL dias=10 n=1 verano arcilla_cob1_P ref=3.625 got=3.800 err=0.0350
+FAIL dias=10 n=2 verano grava_cob0_E ref=36.880 got=35.701 err=0.0320
+FAIL dias=10 n=2 verano grava_cob0_P ref=11.117 got=12.297 err=0.1061
+FAIL dias=10 n=2 verano grava_cob1_E ref=23.830 got=23.200 err=0.0264
+FAIL dias=10 n=2 verano grava_cob1_T ref=12.709 got=12.373 err=0.0264
+FAIL dias=10 n=2 verano grava_cob1_P ref=11.455 got=12.422 err=0.0844
+FAIL dias=10 n=2 verano arena_cob0_P ref=11.858 got=12.706 err=0.0716
+FAIL dias=10 n=2 verano arena_cob1_E ref=33.016 got=32.327 err=0.0209
+FAIL dias=10 n=2 verano arena_cob1_T ref=17.608 got=17.240 err=0.0209
+FAIL dias=10 n=2 verano arena_cob1_P ref=12.306 got=13.372 err=0.0866
+FAIL dias=10 n=2 verano limo_cob0_P ref=12.171 got=12.591 err=0.0345
+FAIL dias=10 n=2 verano limo_cob1_P ref=12.931 got=13.327 err=0.0306
+FAIL dias=10 n=4 verano grava_cob0_P ref=11.117 got=11.734 err=0.0555
+FAIL dias=10 n=4 verano grava_cob1_P ref=11.455 got=12.170 err=0.0624
+FAIL dias=10 n=4 verano arena_cob0_P ref=11.858 got=12.436 err=0.0488
+FAIL dias=10 n=4 verano arena_cob1_P ref=12.306 got=12.820 err=0.0418
+FAIL dias=10 n=8 verano grava_cob0_P ref=11.117 got=11.434 err=0.0286
+FAIL dias=10 n=8 verano grava_cob1_P ref=11.455 got=11.788 err=0.0290
+FAIL dias=10 n=8 verano arena_cob0_P ref=11.858 got=12.106 err=0.0210
+FAIL dias=10 n=8 verano arena_cob1_P ref=12.306 got=12.556 err=0.0203
+FAIL dias=10 n=-1 verano grava_cob0_P ref=11.117 got=10.670 err=0.0402
+# ref verano dias=10 cubos converged at M=2048 substeps/game day
+FAIL dias=10 n=0 verano lateral_grava ref=510.778 got=100.000 err=0.8042
+FAIL dias=10 n=1 verano lateral_grava ref=510.778 got=532.275 err=0.0421
+FAIL dias=10 n=2 verano lateral_grava ref=510.778 got=524.150 err=0.0262
+FAIL dias=10 n=-1 verano lateral_grava ref=510.778 got=521.364 err=0.0207
+# ref verano dias=10 tira_grava converged at M=512 substeps/game day
+FAIL dias=10 n=0 verano lateral_arena ref=514.230 got=150.000 err=0.7083
+FAIL dias=10 n=1 verano lateral_arena ref=514.230 got=530.300 err=0.0313
+# ref verano dias=10 tira_arena converged at M=512 substeps/game day
+FAIL dias=10 n=0 verano lateral_limo ref=535.960 got=341.550 err=0.3627
+# ref verano dias=10 tira_limo converged at M=128 substeps/game day
+FAIL dias=15 n=0 verano grava_cob0_E ref=36.877 got=48.000 err=0.3016
+FAIL dias=15 n=0 verano grava_cob0_P ref=11.121 got=0.000 err=1.0000
+FAIL dias=15 n=0 verano grava_cob1_E ref=23.829 got=31.304 err=0.3137
+FAIL dias=15 n=0 verano grava_cob1_T ref=12.708 got=16.695 err=0.3137
+FAIL dias=15 n=0 verano grava_cob1_P ref=11.460 got=0.000 err=1.0000
+FAIL dias=15 n=0 verano arena_cob0_E ref=51.107 got=62.999 err=0.2327
+FAIL dias=15 n=0 verano arena_cob0_P ref=11.861 got=0.000 err=1.0000
+FAIL dias=15 n=0 verano arena_cob1_E ref=33.026 got=41.086 err=0.2440
+FAIL dias=15 n=0 verano arena_cob1_T ref=17.614 got=21.912 err=0.2440
+FAIL dias=15 n=0 verano arena_cob1_P ref=12.310 got=0.000 err=1.0000
+FAIL dias=15 n=0 verano limo_cob0_E ref=135.736 got=131.614 err=0.0304
+FAIL dias=15 n=0 verano limo_cob0_P ref=12.173 got=18.261 err=0.5002
+FAIL dias=15 n=0 verano limo_cob1_E ref=87.103 got=85.075 err=0.0233
+FAIL dias=15 n=0 verano limo_cob1_T ref=46.454 got=45.372 err=0.0233
+FAIL dias=15 n=0 verano limo_cob1_P ref=12.932 got=18.261 err=0.4120
+FAIL dias=15 n=0 verano arcilla_cob0_P ref=3.356 got=3.591 err=0.0470
+FAIL dias=15 n=0 verano charca_Elib ref=54.172 got=49.575 err=0.0849
+FAIL dias=15 n=1 verano grava_cob0_E ref=36.877 got=34.935 err=0.0527
+FAIL dias=15 n=1 verano grava_cob0_P ref=11.121 got=13.064 err=0.1747
+FAIL dias=15 n=1 verano grava_cob1_E ref=23.829 got=22.473 err=0.0569
+FAIL dias=15 n=1 verano grava_cob1_T ref=12.708 got=11.985 err=0.0569
+FAIL dias=15 n=1 verano grava_cob1_P ref=11.460 got=13.539 err=0.1815
+FAIL dias=15 n=1 verano arena_cob0_E ref=51.107 got=49.027 err=0.0407
+FAIL dias=15 n=1 verano arena_cob0_P ref=11.861 got=13.950 err=0.1761
+FAIL dias=15 n=1 verano arena_cob1_E ref=33.026 got=31.840 err=0.0359
+FAIL dias=15 n=1 verano arena_cob1_T ref=17.614 got=16.981 err=0.0359
+FAIL dias=15 n=1 verano arena_cob1_P ref=12.310 got=14.141 err=0.1487
+FAIL dias=15 n=1 verano limo_cob0_P ref=12.173 got=12.919 err=0.0613
+FAIL dias=15 n=1 verano limo_cob1_P ref=12.932 got=13.703 err=0.0596
+FAIL dias=15 n=1 verano arcilla_cob0_P ref=3.356 got=3.533 err=0.0354
+FAIL dias=15 n=1 verano arcilla_cob1_P ref=3.625 got=3.798 err=0.0346
+FAIL dias=15 n=2 verano grava_cob0_E ref=36.877 got=35.869 err=0.0273
+FAIL dias=15 n=2 verano grava_cob0_P ref=11.121 got=12.130 err=0.0907
+FAIL dias=15 n=2 verano grava_cob1_E ref=23.829 got=23.235 err=0.0249
+FAIL dias=15 n=2 verano grava_cob1_T ref=12.708 got=12.392 err=0.0249
+FAIL dias=15 n=2 verano grava_cob1_P ref=11.460 got=12.370 err=0.0795
+FAIL dias=15 n=2 verano arena_cob0_P ref=11.861 got=12.763 err=0.0760
+FAIL dias=15 n=2 verano arena_cob1_E ref=33.026 got=32.327 err=0.0212
+FAIL dias=15 n=2 verano arena_cob1_T ref=17.614 got=17.241 err=0.0212
+FAIL dias=15 n=2 verano arena_cob1_P ref=12.310 got=13.388 err=0.0875
+FAIL dias=15 n=2 verano limo_cob0_P ref=12.173 got=12.555 err=0.0314
+FAIL dias=15 n=2 verano limo_cob1_P ref=12.932 got=13.336 err=0.0312
+FAIL dias=15 n=4 verano grava_cob0_P ref=11.121 got=11.806 err=0.0616
+FAIL dias=15 n=4 verano grava_cob1_P ref=11.460 got=12.144 err=0.0597
+FAIL dias=15 n=4 verano arena_cob0_P ref=11.861 got=12.419 err=0.0470
+FAIL dias=15 n=4 verano arena_cob1_P ref=12.310 got=12.794 err=0.0393
+FAIL dias=15 n=8 verano grava_cob0_P ref=11.121 got=11.444 err=0.0290
+FAIL dias=15 n=8 verano grava_cob1_P ref=11.460 got=11.792 err=0.0290
+FAIL dias=15 n=8 verano arena_cob0_P ref=11.861 got=12.116 err=0.0214
+FAIL dias=15 n=-2 verano grava_cob1_P ref=11.460 got=11.187 err=0.0238
+# ref verano dias=15 cubos converged at M=1024 substeps/game day
+FAIL dias=15 n=0 verano lateral_grava ref=510.604 got=150.000 err=0.7062
+FAIL dias=15 n=1 verano lateral_grava ref=510.604 got=532.100 err=0.0421
+FAIL dias=15 n=2 verano lateral_grava ref=510.604 got=523.400 err=0.0251
+FAIL dias=15 n=-1 verano lateral_grava ref=510.604 got=521.316 err=0.0210
+# ref verano dias=15 tira_grava converged at M=512 substeps/game day
+FAIL dias=15 n=0 verano lateral_arena ref=514.346 got=205.200 err=0.6010
+FAIL dias=15 n=1 verano lateral_arena ref=514.346 got=529.975 err=0.0304
+# ref verano dias=15 tira_arena converged at M=256 substeps/game day
+FAIL dias=15 n=0 verano lateral_limo ref=535.806 got=456.625 err=0.1478
+# ref verano dias=15 tira_limo converged at M=128 substeps/game day
+FAIL dias=90 n=0 verano grava_cob0_E ref=36.882 got=35.923 err=0.0260
+FAIL dias=90 n=0 verano grava_cob0_P ref=11.115 got=12.075 err=0.0863
+FAIL dias=90 n=0 verano grava_cob1_E ref=23.831 got=23.067 err=0.0321
+FAIL dias=90 n=0 verano grava_cob1_T ref=12.709 got=12.302 err=0.0321
+FAIL dias=90 n=0 verano grava_cob1_P ref=11.454 got=12.628 err=0.1025
+FAIL dias=90 n=0 verano arena_cob0_E ref=51.099 got=49.555 err=0.0302
+FAIL dias=90 n=0 verano arena_cob0_P ref=11.857 got=13.413 err=0.1312
+FAIL dias=90 n=0 verano arena_cob1_E ref=33.017 got=31.789 err=0.0372
+FAIL dias=90 n=0 verano arena_cob1_T ref=17.609 got=16.954 err=0.0372
+FAIL dias=90 n=0 verano arena_cob1_P ref=12.305 got=14.205 err=0.1544
+FAIL dias=90 n=0 verano limo_cob0_P ref=12.171 got=12.920 err=0.0616
+FAIL dias=90 n=0 verano limo_cob1_P ref=12.930 got=13.772 err=0.0651
+FAIL dias=90 n=0 verano arcilla_cob0_P ref=3.355 got=3.569 err=0.0427
+FAIL dias=90 n=0 verano arcilla_cob1_P ref=3.625 got=3.839 err=0.0428
+FAIL dias=90 n=0 verano charca_Elib ref=45.454 got=44.500 err=0.0210
+FAIL dias=90 n=1 verano grava_cob0_E ref=36.882 got=35.368 err=0.0410
+FAIL dias=90 n=1 verano grava_cob0_P ref=11.115 got=12.630 err=0.1362
+FAIL dias=90 n=1 verano grava_cob1_E ref=23.831 got=22.973 err=0.0360
+FAIL dias=90 n=1 verano grava_cob1_T ref=12.709 got=12.252 err=0.0360
+FAIL dias=90 n=1 verano grava_cob1_P ref=11.454 got=12.770 err=0.1149
+FAIL dias=90 n=1 verano arena_cob0_E ref=51.099 got=50.026 err=0.0210
+FAIL dias=90 n=1 verano arena_cob0_P ref=11.857 got=12.936 err=0.0910
+FAIL dias=90 n=1 verano arena_cob1_P ref=12.305 got=13.213 err=0.0737
+FAIL dias=90 n=1 verano limo_cob0_P ref=12.171 got=12.617 err=0.0367
+FAIL dias=90 n=1 verano limo_cob1_P ref=12.930 got=13.356 err=0.0329
+FAIL dias=90 n=2 verano grava_cob0_E ref=36.882 got=35.869 err=0.0274
+FAIL dias=90 n=2 verano grava_cob0_P ref=11.115 got=12.128 err=0.0911
+FAIL dias=90 n=2 verano grava_cob1_E ref=23.831 got=23.183 err=0.0272
+FAIL dias=90 n=2 verano grava_cob1_T ref=12.709 got=12.364 err=0.0272
+FAIL dias=90 n=2 verano grava_cob1_P ref=11.454 got=12.448 err=0.0868
+FAIL dias=90 n=2 verano arena_cob0_P ref=11.857 got=12.661 err=0.0678
+FAIL dias=90 n=2 verano arena_cob1_P ref=12.305 got=13.019 err=0.0580
+FAIL dias=90 n=2 verano limo_cob0_P ref=12.171 got=12.448 err=0.0228
+FAIL dias=90 n=2 verano limo_cob1_P ref=12.930 got=13.208 err=0.0214
+FAIL dias=90 n=4 verano grava_cob0_P ref=11.115 got=11.691 err=0.0517
+FAIL dias=90 n=4 verano grava_cob1_P ref=11.454 got=11.952 err=0.0434
+FAIL dias=90 n=4 verano arena_cob0_P ref=11.857 got=12.308 err=0.0381
+FAIL dias=90 n=4 verano arena_cob1_P ref=12.305 got=12.759 err=0.0369
+FAIL dias=90 n=8 verano grava_cob0_P ref=11.115 got=11.438 err=0.0290
+FAIL dias=90 n=8 verano grava_cob1_P ref=11.454 got=11.741 err=0.0250
+FAIL dias=90 n=8 verano arena_cob0_P ref=11.857 got=12.097 err=0.0203
+# ref verano dias=90 cubos converged at M=256 substeps/game day
+FAIL dias=90 n=0 verano lateral_grava ref=510.720 got=530.575 err=0.0389
+FAIL dias=90 n=1 verano lateral_grava ref=510.720 got=524.200 err=0.0264
+# ref verano dias=90 tira_grava converged at M=64 substeps/game day
+FAIL dias=90 n=0 verano lateral_arena ref=514.190 got=531.075 err=0.0328
+# ref verano dias=90 tira_arena converged at M=64 substeps/game day
+# ref verano dias=90 tira_limo converged at M=64 substeps/game day
+FAIL dias=10 n=0 otono grava_cob0_E ref=88.871 got=133.353 err=0.5005
+FAIL dias=10 n=0 otono grava_cob0_P ref=41.254 got=0.000 err=1.0000
+FAIL dias=10 n=0 otono grava_cob1_E ref=55.516 got=86.214 err=0.5530
+FAIL dias=10 n=0 otono grava_cob1_T ref=29.608 got=45.980 err=0.5530
+FAIL dias=10 n=0 otono grava_cob1_P ref=44.339 got=0.000 err=1.0000
+FAIL dias=10 n=0 otono arena_cob0_E ref=105.734 got=143.287 err=0.3552
+FAIL dias=10 n=0 otono arena_cob0_P ref=36.688 got=2.606 err=0.9290
+FAIL dias=10 n=0 otono arena_cob1_E ref=65.623 got=90.634 err=0.3811
+FAIL dias=10 n=0 otono arena_cob1_T ref=34.998 got=48.337 err=0.3811
+FAIL dias=10 n=0 otono arena_cob1_P ref=40.704 got=4.797 err=0.8822
+FAIL dias=10 n=0 otono limo_cob0_E ref=142.969 got=151.015 err=0.0563
+FAIL dias=10 n=0 otono limo_cob0_P ref=41.561 got=37.084 err=0.1077
+FAIL dias=10 n=0 otono limo_cob1_E ref=87.806 got=92.753 err=0.0563
+FAIL dias=10 n=0 otono limo_cob1_T ref=46.829 got=49.467 err=0.0563
+FAIL dias=10 n=0 otono limo_cob1_P ref=46.324 got=40.883 err=0.1175
+FAIL dias=10 n=0 otono arcilla_cob0_E ref=132.296 got=135.773 err=0.0263
+FAIL dias=10 n=0 otono arcilla_cob0_P ref=8.461 got=10.414 err=0.2308
+FAIL dias=10 n=0 otono arcilla_cob1_E ref=89.437 got=92.487 err=0.0341
+FAIL dias=10 n=0 otono arcilla_cob1_T ref=47.699 got=49.326 err=0.0341
+FAIL dias=10 n=1 otono grava_cob0_E ref=88.871 got=84.761 err=0.0462
+FAIL dias=10 n=1 otono grava_cob0_P ref=41.254 got=46.042 err=0.1161
+FAIL dias=10 n=1 otono grava_cob1_E ref=55.516 got=52.822 err=0.0485
+FAIL dias=10 n=1 otono grava_cob1_T ref=29.608 got=28.171 err=0.0485
+FAIL dias=10 n=1 otono grava_cob1_P ref=44.339 got=49.198 err=0.1096
+FAIL dias=10 n=1 otono arena_cob0_P ref=36.688 got=38.613 err=0.0525
+FAIL dias=10 n=1 otono arena_cob1_P ref=40.704 got=43.105 err=0.0590
+FAIL dias=10 n=1 otono arcilla_cob0_P ref=8.461 got=8.639 err=0.0210
+FAIL dias=10 n=2 otono grava_cob0_E ref=88.871 got=86.984 err=0.0212
+FAIL dias=10 n=2 otono grava_cob0_P ref=41.254 got=43.481 err=0.0540
+FAIL dias=10 n=2 otono grava_cob1_E ref=55.516 got=54.137 err=0.0248
+FAIL dias=10 n=2 otono grava_cob1_T ref=29.608 got=28.872 err=0.0248
+FAIL dias=10 n=2 otono grava_cob1_P ref=44.339 got=46.839 err=0.0564
+FAIL dias=10 n=2 otono arena_cob0_P ref=36.688 got=37.947 err=0.0343
+FAIL dias=10 n=2 otono arena_cob1_P ref=40.704 got=41.716 err=0.0249
+FAIL dias=10 n=4 otono grava_cob0_P ref=41.254 got=42.255 err=0.0243
+FAIL dias=10 n=4 otono grava_cob1_P ref=44.339 got=45.498 err=0.0262
+FAIL dias=10 n=8 otono arcilla_cob0_P ref=8.461 got=8.291 err=0.0202
+# ref otono dias=10 cubos converged at M=1024 substeps/game day
+FAIL dias=10 n=0 otono lateral_grava ref=441.152 got=90.475 err=0.7949
+FAIL dias=10 n=1 otono lateral_grava ref=441.152 got=462.825 err=0.0491
+FAIL dias=10 n=2 otono lateral_grava ref=441.152 got=463.225 err=0.0500
+FAIL dias=10 n=4 otono lateral_grava ref=441.152 got=451.600 err=0.0237
+FAIL dias=10 n=-1 otono lateral_grava ref=441.152 got=460.128 err=0.0430
+FAIL dias=10 n=-2 otono lateral_grava ref=441.152 got=451.604 err=0.0237
+# ref otono dias=10 tira_grava converged at M=8192 substeps/game day
+FAIL dias=10 n=0 otono lateral_arena ref=441.243 got=121.300 err=0.7251
+FAIL dias=10 n=1 otono lateral_arena ref=441.243 got=466.250 err=0.0567
+FAIL dias=10 n=2 otono lateral_arena ref=441.243 got=453.200 err=0.0271
+FAIL dias=10 n=-1 otono lateral_arena ref=441.243 got=453.325 err=0.0274
+# ref otono dias=10 tira_arena converged at M=4096 substeps/game day
+FAIL dias=10 n=0 otono lateral_limo ref=458.128 got=287.025 err=0.3735
+# ref otono dias=10 tira_limo converged at M=1024 substeps/game day
+FAIL dias=15 n=0 otono grava_cob0_E ref=88.858 got=129.673 err=0.4593
+FAIL dias=15 n=0 otono grava_cob0_P ref=41.269 got=1.738 err=0.9579
+FAIL dias=15 n=0 otono grava_cob1_E ref=55.508 got=82.816 err=0.4920
+FAIL dias=15 n=0 otono grava_cob1_T ref=29.604 got=44.167 err=0.4920
+FAIL dias=15 n=0 otono grava_cob1_P ref=44.353 got=3.198 err=0.9279
+FAIL dias=15 n=0 otono arena_cob0_E ref=105.728 got=132.054 err=0.2490
+FAIL dias=15 n=0 otono arena_cob0_P ref=36.696 got=11.738 err=0.6801
+FAIL dias=15 n=0 otono arena_cob1_E ref=65.619 got=83.796 err=0.2770
+FAIL dias=15 n=0 otono arena_cob1_T ref=34.996 got=44.690 err=0.2770
+FAIL dias=15 n=0 otono arena_cob1_P ref=40.712 got=13.198 err=0.6758
+FAIL dias=15 n=0 otono limo_cob0_E ref=142.969 got=146.540 err=0.0250
+FAIL dias=15 n=0 otono limo_cob0_P ref=41.563 got=40.605 err=0.0231
+FAIL dias=15 n=0 otono limo_cob1_E ref=87.806 got=90.109 err=0.0262
+FAIL dias=15 n=0 otono limo_cob1_T ref=46.829 got=48.057 err=0.0262
+FAIL dias=15 n=0 otono limo_cob1_P ref=46.327 got=44.519 err=0.0390
+FAIL dias=15 n=0 otono arcilla_cob0_P ref=8.462 got=9.588 err=0.1330
+FAIL dias=15 n=0 otono arcilla_cob1_P ref=12.188 got=13.045 err=0.0703
+FAIL dias=15 n=1 otono grava_cob0_E ref=88.858 got=84.275 err=0.0516
+FAIL dias=15 n=1 otono grava_cob0_P ref=41.269 got=46.534 err=0.1276
+FAIL dias=15 n=1 otono grava_cob1_E ref=55.508 got=52.630 err=0.0518
+FAIL dias=15 n=1 otono grava_cob1_T ref=29.604 got=28.069 err=0.0518
+FAIL dias=15 n=1 otono grava_cob1_P ref=44.353 got=49.498 err=0.1160
+FAIL dias=15 n=1 otono arena_cob0_P ref=36.696 got=39.022 err=0.0634
+FAIL dias=15 n=1 otono arena_cob1_P ref=40.712 got=42.920 err=0.0542
+FAIL dias=15 n=2 otono grava_cob0_E ref=88.858 got=86.735 err=0.0239
+FAIL dias=15 n=2 otono grava_cob0_P ref=41.269 got=43.742 err=0.0599
+FAIL dias=15 n=2 otono grava_cob1_E ref=55.508 got=54.213 err=0.0233
+FAIL dias=15 n=2 otono grava_cob1_T ref=29.604 got=28.913 err=0.0233
+FAIL dias=15 n=2 otono grava_cob1_P ref=44.353 got=46.700 err=0.0529
+FAIL dias=15 n=2 otono arena_cob0_P ref=36.696 got=37.813 err=0.0304
+FAIL dias=15 n=2 otono arena_cob1_P ref=40.712 got=41.853 err=0.0280
+FAIL dias=15 n=4 otono grava_cob0_P ref=41.269 got=42.347 err=0.0261
+FAIL dias=15 n=4 otono grava_cob1_P ref=44.353 got=45.444 err=0.0246
+# ref otono dias=15 cubos converged at M=512 substeps/game day
+FAIL dias=15 n=0 otono lateral_grava ref=441.136 got=120.075 err=0.7278
+FAIL dias=15 n=1 otono lateral_grava ref=441.136 got=461.975 err=0.0472
+FAIL dias=15 n=2 otono lateral_grava ref=441.136 got=460.700 err=0.0443
+FAIL dias=15 n=-1 otono lateral_grava ref=441.136 got=459.356 err=0.0413
+FAIL dias=15 n=-2 otono lateral_grava ref=441.136 got=451.338 err=0.0231
+# ref otono dias=15 tira_grava converged at M=8192 substeps/game day
+FAIL dias=15 n=0 otono lateral_arena ref=441.223 got=161.700 err=0.6335
+FAIL dias=15 n=1 otono lateral_arena ref=441.223 got=465.375 err=0.0547
+FAIL dias=15 n=2 otono lateral_arena ref=441.223 got=451.650 err=0.0236
+FAIL dias=15 n=-1 otono lateral_arena ref=441.223 got=452.798 err=0.0262
+# ref otono dias=15 tira_arena converged at M=4096 substeps/game day
+FAIL dias=15 n=0 otono lateral_limo ref=458.143 got=382.625 err=0.1648
+# ref otono dias=15 tira_limo converged at M=512 substeps/game day
+FAIL dias=90 n=0 otono grava_cob0_E ref=88.841 got=85.891 err=0.0332
+FAIL dias=90 n=0 otono grava_cob0_P ref=41.289 got=44.900 err=0.0874
+FAIL dias=90 n=0 otono grava_cob1_E ref=55.498 got=53.501 err=0.0360
+FAIL dias=90 n=0 otono grava_cob1_T ref=29.598 got=28.533 err=0.0360
+FAIL dias=90 n=0 otono grava_cob1_P ref=44.372 got=48.142 err=0.0850
+FAIL dias=90 n=0 otono arena_cob0_P ref=36.707 got=37.991 err=0.0350
+FAIL dias=90 n=0 otono arena_cob1_P ref=40.723 got=42.863 err=0.0525
+FAIL dias=90 n=0 otono arcilla_cob0_P ref=8.463 got=8.656 err=0.0228
+FAIL dias=90 n=0 otono charca_Elib ref=10.261 got=9.725 err=0.0523
+FAIL dias=90 n=1 otono grava_cob0_P ref=41.289 got=43.044 err=0.0425
+FAIL dias=90 n=1 otono grava_cob1_P ref=44.372 got=46.427 err=0.0463
+FAIL dias=90 n=1 otono arena_cob0_P ref=36.707 got=37.997 err=0.0351
+FAIL dias=90 n=1 otono arena_cob1_P ref=40.723 got=41.816 err=0.0268
+FAIL dias=90 n=1 otono charca_Elib ref=10.261 got=10.000 err=0.0255
+FAIL dias=90 n=2 otono grava_cob0_P ref=41.289 got=42.698 err=0.0341
+FAIL dias=90 n=2 otono grava_cob1_P ref=44.372 got=45.883 err=0.0341
+FAIL dias=90 n=2 otono arena_cob0_P ref=36.707 got=37.578 err=0.0237
+FAIL dias=90 n=2 otono arena_cob1_P ref=40.723 got=41.552 err=0.0203
+FAIL dias=90 n=4 otono grava_cob0_P ref=41.289 got=42.203 err=0.0221
+FAIL dias=90 n=4 otono grava_cob1_P ref=44.372 got=45.286 err=0.0206
+FAIL dias=90 n=8 otono arcilla_cob0_P ref=8.463 got=8.277 err=0.0220
+FAIL dias=90 n=8 otono arcilla_cob1_P ref=12.189 got=11.920 err=0.0221
+# ref otono dias=90 cubos converged at M=64 substeps/game day
+FAIL dias=90 n=0 otono lateral_grava ref=441.147 got=455.700 err=0.0330
+FAIL dias=90 n=1 otono lateral_grava ref=441.147 got=461.825 err=0.0469
+FAIL dias=90 n=2 otono lateral_grava ref=441.147 got=453.400 err=0.0278
+FAIL dias=90 n=-1 otono lateral_grava ref=441.147 got=452.154 err=0.0249
+# ref otono dias=90 tira_grava converged at M=1024 substeps/game day
+FAIL dias=90 n=0 otono lateral_arena ref=441.236 got=465.925 err=0.0560
+FAIL dias=90 n=1 otono lateral_arena ref=441.236 got=453.500 err=0.0278
+# ref otono dias=90 tira_arena converged at M=512 substeps/game day
+# ref otono dias=90 tira_limo converged at M=128 substeps/game day
+FAIL dias=10 n=0 invierno grava_cob0_E ref=40.511 got=60.663 err=0.4974
+FAIL dias=10 n=0 invierno grava_cob0_P ref=49.868 got=27.902 err=0.4405
+FAIL dias=10 n=0 invierno grava_cob1_E ref=24.665 got=36.599 err=0.4838
+FAIL dias=10 n=0 invierno grava_cob1_T ref=13.154 got=19.519 err=0.4838
+FAIL dias=10 n=0 invierno grava_cob1_P ref=52.095 got=32.083 err=0.3841
+FAIL dias=10 n=0 invierno arena_cob0_E ref=44.145 got=57.183 err=0.2954
+FAIL dias=10 n=0 invierno arena_cob0_P ref=55.951 got=41.381 err=0.2604
+FAIL dias=10 n=0 invierno arena_cob1_E ref=26.753 got=34.444 err=0.2875
+FAIL dias=10 n=0 invierno arena_cob1_T ref=14.268 got=18.370 err=0.2875
+FAIL dias=10 n=0 invierno arena_cob1_P ref=58.544 got=45.386 err=0.2248
+FAIL dias=10 n=0 invierno limo_cob0_P ref=72.344 got=74.842 err=0.0345
+FAIL dias=10 n=0 invierno limo_cob1_P ref=75.576 got=77.608 err=0.0269
+FAIL dias=10 n=0 invierno arcilla_cob0_P ref=28.560 got=30.713 err=0.0754
+FAIL dias=10 n=0 invierno arcilla_cob1_P ref=38.959 got=41.477 err=0.0646
+FAIL dias=10 n=1 invierno grava_cob0_E ref=40.511 got=39.429 err=0.0267
+FAIL dias=10 n=1 invierno grava_cob0_P ref=49.868 got=51.597 err=0.0347
+FAIL dias=10 n=1 invierno grava_cob1_E ref=24.665 got=24.091 err=0.0233
+FAIL dias=10 n=1 invierno grava_cob1_T ref=13.154 got=12.848 err=0.0233
+FAIL dias=10 n=1 invierno grava_cob1_P ref=52.095 got=53.559 err=0.0281
+# ref invierno dias=10 cubos converged at M=256 substeps/game day
+FAIL dias=10 n=0 invierno lateral_grava ref=412.862 got=68.625 err=0.8338
+FAIL dias=10 n=1 invierno lateral_grava ref=412.862 got=461.625 err=0.1181
+FAIL dias=10 n=2 invierno lateral_grava ref=412.862 got=436.050 err=0.0562
+FAIL dias=10 n=4 invierno lateral_grava ref=412.862 got=422.125 err=0.0224
+FAIL dias=10 n=-1 invierno lateral_grava ref=412.862 got=433.615 err=0.0503
+FAIL dias=10 n=-2 invierno lateral_grava ref=412.862 got=424.168 err=0.0274
+# ref invierno dias=10 tira_grava converged at M=4096 substeps/game day
+FAIL dias=10 n=0 invierno lateral_arena ref=407.775 got=95.625 err=0.7655
+FAIL dias=10 n=1 invierno lateral_arena ref=407.775 got=434.575 err=0.0657
+FAIL dias=10 n=2 invierno lateral_arena ref=407.775 got=419.275 err=0.0282
+FAIL dias=10 n=-1 invierno lateral_arena ref=407.775 got=420.265 err=0.0306
+# ref invierno dias=10 tira_arena converged at M=2048 substeps/game day
+FAIL dias=10 n=0 invierno lateral_limo ref=412.575 got=257.025 err=0.3770
+# ref invierno dias=10 tira_limo converged at M=256 substeps/game day
+FAIL dias=15 n=0 invierno grava_cob0_E ref=40.501 got=52.701 err=0.3012
+FAIL dias=15 n=0 invierno grava_cob0_P ref=49.886 got=36.923 err=0.2598
+FAIL dias=15 n=0 invierno grava_cob1_E ref=24.658 got=31.884 err=0.2931
+FAIL dias=15 n=0 invierno grava_cob1_T ref=13.151 got=17.004 err=0.2930
+FAIL dias=15 n=0 invierno grava_cob1_P ref=52.112 got=40.319 err=0.2263
+FAIL dias=15 n=0 invierno arena_cob0_E ref=44.139 got=51.305 err=0.1623
+FAIL dias=15 n=0 invierno arena_cob0_P ref=55.963 got=48.473 err=0.1338
+FAIL dias=15 n=0 invierno arena_cob1_E ref=26.750 got=30.964 err=0.1575
+FAIL dias=15 n=0 invierno arena_cob1_T ref=14.266 got=16.514 err=0.1575
+FAIL dias=15 n=0 invierno arena_cob1_P ref=58.556 got=51.861 err=0.1143
+FAIL dias=15 n=0 invierno limo_cob0_P ref=72.348 got=74.458 err=0.0292
+FAIL dias=15 n=0 invierno limo_cob1_P ref=75.580 got=77.309 err=0.0229
+FAIL dias=15 n=0 invierno arcilla_cob0_P ref=28.563 got=29.961 err=0.0489
+FAIL dias=15 n=0 invierno arcilla_cob1_P ref=38.962 got=40.598 err=0.0420
+FAIL dias=15 n=1 invierno grava_cob0_P ref=49.886 got=51.019 err=0.0227
+FAIL dias=15 n=1 invierno grava_cob1_P ref=52.112 got=53.236 err=0.0216
+# ref invierno dias=15 cubos converged at M=128 substeps/game day
+FAIL dias=15 n=0 invierno lateral_grava ref=412.826 got=92.500 err=0.7759
+FAIL dias=15 n=1 invierno lateral_grava ref=412.826 got=460.725 err=0.1160
+FAIL dias=15 n=2 invierno lateral_grava ref=412.826 got=436.975 err=0.0585
+FAIL dias=15 n=4 invierno lateral_grava ref=412.826 got=421.350 err=0.0206
+FAIL dias=15 n=-1 invierno lateral_grava ref=412.826 got=432.710 err=0.0482
+FAIL dias=15 n=-2 invierno lateral_grava ref=412.826 got=423.886 err=0.0268
+# ref invierno dias=15 tira_grava converged at M=4096 substeps/game day
+FAIL dias=15 n=0 invierno lateral_arena ref=407.815 got=129.975 err=0.6813
+FAIL dias=15 n=1 invierno lateral_arena ref=407.815 got=433.375 err=0.0627
+FAIL dias=15 n=2 invierno lateral_arena ref=407.815 got=419.475 err=0.0286
+FAIL dias=15 n=-1 invierno lateral_arena ref=407.815 got=419.647 err=0.0290
+# ref invierno dias=15 tira_arena converged at M=1024 substeps/game day
+FAIL dias=15 n=0 invierno lateral_limo ref=412.531 got=351.850 err=0.1471
+# ref invierno dias=15 tira_limo converged at M=256 substeps/game day
+FAIL dias=90 n=0 invierno grava_cob0_E ref=40.530 got=39.337 err=0.0294
+FAIL dias=90 n=0 invierno grava_cob0_P ref=49.838 got=51.741 err=0.0382
+FAIL dias=90 n=0 invierno grava_cob1_E ref=24.675 got=23.961 err=0.0289
+FAIL dias=90 n=0 invierno grava_cob1_T ref=13.160 got=12.779 err=0.0290
+FAIL dias=90 n=0 invierno grava_cob1_P ref=52.068 got=53.872 err=0.0347
+FAIL dias=90 n=0 invierno charca_Elib ref=4.870 got=4.650 err=0.0440
+# ref invierno dias=90 cubos converged at M=64 substeps/game day
+FAIL dias=90 n=0 invierno lateral_grava ref=412.850 got=454.450 err=0.1008
+FAIL dias=90 n=1 invierno lateral_grava ref=412.850 got=438.850 err=0.0630
+FAIL dias=90 n=2 invierno lateral_grava ref=412.850 got=427.250 err=0.0349
+FAIL dias=90 n=-1 invierno lateral_grava ref=412.850 got=424.768 err=0.0289
+# ref invierno dias=90 tira_grava converged at M=512 substeps/game day
+FAIL dias=90 n=0 invierno lateral_arena ref=407.763 got=438.700 err=0.0759
+FAIL dias=90 n=1 invierno lateral_arena ref=407.763 got=420.375 err=0.0309
+# ref invierno dias=90 tira_arena converged at M=256 substeps/game day
+# ref invierno dias=90 tira_limo converged at M=64 substeps/game day
+## worst error per (dias, n)
+dias=10 exp_n=4 N=37 worst_err=0.0141 OK at invierno:lateral_grava ref=412.86mm got=418.68mm
+dias=15 exp_n=4 N=25 worst_err=0.0140 OK at invierno:lateral_grava ref=412.83mm got=418.60mm
+dias=90 exp_n=4 N=5 worst_err=0.0116 OK at invierno:lateral_grava ref=412.85mm got=417.63mm
+dias=10 exp_n=2 N=19 worst_err=0.0274 FAIL at invierno:lateral_grava ref=412.86mm got=424.17mm
+dias=15 exp_n=2 N=13 worst_err=0.0268 FAIL at invierno:lateral_grava ref=412.83mm got=423.89mm
+dias=90 exp_n=2 N=3 worst_err=0.0194 OK at invierno:lateral_grava ref=412.85mm got=420.86mm
+dias=10 exp_n=1 N=10 worst_err=0.0503 FAIL at invierno:lateral_grava ref=412.86mm got=433.62mm
+dias=15 exp_n=1 N=7 worst_err=0.0482 FAIL at invierno:lateral_grava ref=412.83mm got=432.71mm
+dias=90 exp_n=1 N=2 worst_err=0.0289 FAIL at invierno:lateral_grava ref=412.85mm got=424.77mm
+dias=10 n=0 N=1 worst_err=1.0000 FAIL at primavera:grava_cob0_P ref=14.09mm got=0.00mm
+dias=15 n=0 N=1 worst_err=1.0000 FAIL at primavera:grava_cob0_P ref=14.10mm got=0.00mm
+dias=90 n=0 N=1 worst_err=0.1544 FAIL at verano:arena_cob1_P ref=12.31mm got=14.20mm
+dias=10 n=1 N=10 worst_err=0.2037 FAIL at verano:arena_cob0_P ref=11.86mm got=14.27mm
+dias=15 n=1 N=7 worst_err=0.1815 FAIL at verano:grava_cob1_P ref=11.46mm got=13.54mm
+dias=90 n=1 N=2 worst_err=0.1362 FAIL at verano:grava_cob0_P ref=11.12mm got=12.63mm
+dias=10 n=2 N=19 worst_err=0.1061 FAIL at verano:grava_cob0_P ref=11.12mm got=12.30mm
+dias=15 n=2 N=13 worst_err=0.0907 FAIL at verano:grava_cob0_P ref=11.12mm got=12.13mm
+dias=90 n=2 N=3 worst_err=0.0911 FAIL at verano:grava_cob0_P ref=11.12mm got=12.13mm
+dias=10 n=4 N=37 worst_err=0.0624 FAIL at verano:grava_cob1_P ref=11.46mm got=12.17mm
+dias=15 n=4 N=25 worst_err=0.0616 FAIL at verano:grava_cob0_P ref=11.12mm got=11.81mm
+dias=90 n=4 N=5 worst_err=0.0517 FAIL at verano:grava_cob0_P ref=11.12mm got=11.69mm
+dias=10 n=8 N=74 worst_err=0.0290 FAIL at verano:grava_cob1_P ref=11.46mm got=11.79mm
+dias=15 n=8 N=49 worst_err=0.0290 FAIL at verano:grava_cob1_P ref=11.46mm got=11.79mm
+dias=90 n=8 N=9 worst_err=0.0290 FAIL at verano:grava_cob0_P ref=11.12mm got=11.44mm
+## M1 aquifer (F5): season D vs reference; floor 5 mm over the tramo
+k=0.01 dias=10 D_ref=15.27mm exacta err=0.000000 n=0(N=1) err=0.0057 n=1(N=10) err=0.0006 n=2(N=19) err=0.0003 n=4(N=37) err=0.0001
+k=0.01 dias=15 D_ref=15.27mm exacta err=0.000000 n=0(N=1) err=0.0038 n=1(N=7) err=0.0005 n=2(N=13) err=0.0003 n=4(N=25) err=0.0001
+k=0.01 dias=90 D_ref=15.27mm exacta err=0.000000 n=0(N=1) err=0.0006 n=1(N=2) err=0.0003 n=2(N=3) err=0.0002 n=4(N=5) err=0.0001
+k=0.05 dias=10 D_ref=29.15mm exacta err=0.000000 n=0(N=1) err=0.0031 n=1(N=10) err=0.0004 n=2(N=19) err=0.0002 n=4(N=37) err=0.0001
+k=0.05 dias=15 D_ref=29.15mm exacta err=0.000000 n=0(N=1) err=0.0023 n=1(N=7) err=0.0004 n=2(N=13) err=0.0002 n=4(N=25) err=0.0001
+k=0.05 dias=90 D_ref=29.15mm exacta err=0.000000 n=0(N=1) err=0.0004 n=1(N=2) err=0.0002 n=2(N=3) err=0.0001 n=4(N=5) err=0.0001
+## M1b CA-10c: annual P (mm) cover0 / cover1 per substrate
+dias=10 n=0 OK grava 13.7/17.8; arena 15.0/19.5; limo 3.5/7.4; arcilla 0.0/0.0
+dias=10 n=1 OK grava 64.6/70.1; arena 40.0/46.9; limo 4.4/8.0; arcilla 0.0/0.0
+dias=10 n=2 OK grava 62.3/68.1; arena 39.7/46.0; limo 4.4/8.0; arcilla 0.0/0.0
+dias=10 n=4 OK grava 61.2/66.9; arena 39.3/45.7; limo 4.4/8.0; arcilla 0.0/0.0
+dias=10 n=8 OK grava 60.7/66.3; arena 39.1/45.5; limo 4.3/7.9; arcilla 0.0/0.0
+dias=15 n=0 OK grava 21.5/25.1; arena 21.1/25.5; limo 3.2/8.0; arcilla 0.0/0.0
+dias=15 n=1 OK grava 64.4/70.2; arena 40.4/46.7; limo 4.4/8.0; arcilla 0.0/0.0
+dias=15 n=2 OK grava 62.5/68.1; arena 39.6/46.0; limo 4.4/8.0; arcilla 0.0/0.0
+dias=15 n=4 OK grava 61.2/66.9; arena 39.3/45.7; limo 4.3/7.9; arcilla 0.0/0.0
+dias=15 n=8 OK grava 60.7/66.3; arena 39.1/45.5; limo 4.3/7.9; arcilla 0.0/0.0
+dias=90 n=0 OK grava 63.5/69.4; arena 39.8/46.5; limo 4.4/8.0; arcilla 0.0/0.0
+dias=90 n=1 OK grava 62.0/67.9; arena 39.7/46.2; limo 4.4/8.0; arcilla 0.0/0.0
+dias=90 n=2 OK grava 61.6/67.3; arena 39.5/45.9; limo 4.4/8.0; arcilla 0.0/0.0
+dias=90 n=4 OK grava 61.1/66.7; arena 39.3/45.7; limo 4.3/8.0; arcilla 0.0/0.0
+dias=90 n=8 OK grava 60.7/66.3; arena 39.1/45.5; limo 4.3/7.9; arcilla 0.0/0.0
