@@ -179,7 +179,7 @@ Cuenta propia (**E**) con D2 (a) y D3 (a). Denso = un valor por celda; disperso 
 | Copas de vegetación | vegetación | Densa, recalculada por trozo sucio | `byte` | 4 MB | 16 MB |
 | Uso de caminos, cultivos | caminos, cultivos | Dispersas | — | pequeño | pequeño |
 | Humedad del suelo y acuífero | agua | ADR-0013 (GPU o CPU) | — | — | — |
-| **Total denso en la CPU** | | | 26 B | **~96 MB** | **~384 MB** |
+| **Total denso en la CPU** | | | 24 B | **~96 MB** | **~384 MB** |
 
 Más el agua en la GPU (~144 MB a 4 km, ~0,6 GB a 8 km; ADR-0001) y la lámina publicada en la CPU (16 / 64 MB).
 - **Presupuesto — [PREGUNTA]:** recomendada: rejilla en la CPU **≤ 128 MB a 4 km** y **≤ 512 MB a 8 km**; si 8 km no cabe en el equipo de referencia, la referencia de F3 pasa a calcularse por trozo bajo demanda (−64 MB). Una capa densa nueva exige actualizar esta tabla.
