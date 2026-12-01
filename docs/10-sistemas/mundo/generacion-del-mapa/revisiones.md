@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Generación del mapa
 
+## Cambio admin (2026-12-01): R = 8 y decisiones de SP-1b
+Fuente: `docs/30-investigacion/spike-generacion-b.md` (recomendadas del usuario, 2026-12-01). `estado: aprobado` se mantiene. **R = 8** (ADR-0001/0002, SP-7b): esta especificación no cita R; sin cambio. **Cambios:** regla 3, referencia de las terrazas = eje del valle (suave) separado del cauce con meandros de 40–80 m (sinuosidad ≈ 1,26), pendiente del valle por el paso más oblicuo; regla 8, nopalera N5 (fuera del rellano y su fundido, `densidad_nopalera_max_por_ha` = 60; V23/V24); regla 1, NFC y recorte en `Game` antes de `Simulation`; regla 5, drenaje del MVP = relleno (D0). Pruebas: nota de rejilla con T4 (CA-05d, CA-09a), F-c (CA-05f), C-c (CA-05c), CA-15a en `Game`, CA-03d y nuevo CA-11p; V20 sin cambios. Pregunta de escalones entre meandros cerrada (0 escalones). **Hallazgo 7** (caudal de primavera × k = 1,83 m³/s desborda el cauce de 3 m) anotado como `[PREGUNTA]` para hidrología, sin resolver. Pendiente: captura de la lectura visual de (b); ADR-0009 D2/D3/D6/D9 (parámetros `tec_cauce_*`) los propone la ficha, fuera de este documento.
+
 ## Cambio admin (2026-12-01): V14 y comprobación de pausa
 Decisión del usuario (2026-12-01), por la celda de 2 m de ADR-0008: V14 pasa de «cauce ≥ 2 celdas (4 m)» a «≥ 1,5 celdas (3 m) con el lecho siempre descendente» (medido en `spike-agua-metodo-unico.md`); `ancho_cauce_m` sigue en 3 m (nota de rango y ejemplo numérico actualizados); la rambla se queda en ≥ 2 celdas (4 m). `pruebas.md` no cita V14 ni el mínimo: sin cambios (CA-12c sigue valiendo). Comprobación de pausa/órdenes en k+1 (ADR-0002, ADR-0003): sin contradicción en este documento. `estado: aprobado` se mantiene.
 

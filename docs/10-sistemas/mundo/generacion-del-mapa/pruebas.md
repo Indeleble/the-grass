@@ -11,6 +11,14 @@ relacionados:
 
 **Nota de escala (Cambio admin 2026-11-30, tiempo observable, opción C).** Con k = `factor_calendario` = 6,0875, los criterios CA-11b, CA-11c y CA-11j que usan `lena_arranque_min_m3` = 7, `plantas_arranque_max` = 40 y `radio_vegetacion_arranque_m` = 150 se ejecutan con los valores de `data/` actuales: **42,6 m³, 240 y 300 m** (213 chopos de 0,2 m³; V15: 240 ≤ 15 × π × 300² / 10.000 = 424; V21: 240 × 0,2 = 48 ≥ 42,6). Los contratos de prueba con valores propios (CA-11j) no cambian. Nuevo **CA-11k**: GIVEN los `data/` propuestos WHEN se valida THEN V15 y V21 pasan; y con `plantas_arranque_max` = 40 y 42,6 m³ V21 rechaza los datos nombrando el parámetro.
 
+**Nota de rejilla y de forma del río (Cambio admin 2026-12-01, SP-1b; `docs/30-investigacion/spike-generacion-b.md`).** Sin cambiar V20 ni ningún valor de `data/`; cambia **cómo se mide en la rejilla**, y vale sobre las filas de abajo, que se leen así donde dicen otra cosa:
+- **Referencia = eje del valle** (regla 3): «cauce más cercano» en CA-05c, CA-05d, CA-05f y CA-09a se lee «eje del valle» (el cauce hace meandros dentro del lecho seco; medido sobre el cauce, CA-05c falla en las 100 semillas). CA-04a sigue sobre el fondo del cauce.
+- **CA-05d y CA-09a (T4):** «cada celda tiene un vecino más bajo con F1 ≥ `pendiente_drenaje_min_grados`» se comprueba como «existe una celda a ≤ 3 celdas (ventana de 3 celdas) más baja, con caída ≥ distancia × tan(`pendiente_drenaje_min_grados`) × cos 22,5°» (el 0,3° × cos 22,5° de la ficha). Medido: 100 de 100 semillas.
+- **CA-05f (F-c) y CA-05c (C-c):** el escalón y la caída se comparan con el perfil especificado **evaluado en el centro de las celdas** (con ± 1 unidad de la resolución vertical), no con una tolerancia fija en milímetros (F-g y C-g no pasan: 6–95 de 100). Medido: 100 de 100 semillas, a la vez con T4.
+- **Nuevo CA-11p** (nopalera N5, regla 8): GIVEN las semillas de prueba WHEN se coloca la nopalera de arranque THEN ningún nopal queda en el rellano ni en su franja de fundido, ninguna hectárea tiene más de `densidad_nopalera_max_por_ha` nopales, y se colocan los `nopalera_plantas_min` pedidos (V23 y V24); cubre la regla 8. Tipo: Lógica.
+- **CA-15a:** la normalización NFC y el recorte de la semilla los hace `Game` (regla 1); el test se ejecuta sobre la interfaz, y `Simulation` solo recibe bytes UTF-8 ya normalizados.
+- **CA-03d:** con meandros dentro del lecho, la sinuosidad medida del cauce es 1,19–1,28 (mediana ≥ 1,2, máx ≤ 1,5 como objetivo de SP-1b), siempre ≤ `sinuosidad_max`.
+
 Convenciones:
 - Los nombres entre comillas invertidas son parámetros de `data/` (ver la especificación).
 - **Lista fija de semillas:** los criterios "sobre las semillas de prueba" usan una lista fija de 100 semillas guardada junto a los tests, siempre la misma. El barrido largo usa otra lista fija de 1000.
