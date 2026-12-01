@@ -12,6 +12,9 @@ Fuente: propuesta 2 de `panel-del-colono.md`, propuesta 2 de `extension.md` y pr
 - Pruebas: CA-59 actualizado; CA-63 y CA-64 nuevos; CA-37 apunta a opciones.
 - Pendiente solo de la principal: índices (README, mapa de sistemas).
 
+## Cambio admin (2026-12-01): propagación de ADR-0008 y ADR-0010
+Regla 13: añadido el refresco de la lámina de agua a `capa_agua_refresco_hz` (provisional 2, solo con la capa del agua activa; ADR-0010 P5). Parámetro nuevo en la tabla y criterio CA-65. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propagación de obras hidráulicas, riego y capas
 Propuestas 1, 2, 4 y 5 de la especificación aplicadas en cámara y controles, herramientas de trazado, ciclo de luz y avisos (marcadas «[APLICADA]»). La cadencia `diaria` del Acuífero la declara hidrología. Pendientes: la 3 (`partida/opciones-y-mods`, sin especificación) y la 6 (índices, de la principal). Riego no añade capa; la nota sobre `alcance_humedad_lateral_m` quedó en herramientas de trazado, que es donde vive la herramienta de acequias. Sin cambio de `estado` (sin cambio de reglas).
 
