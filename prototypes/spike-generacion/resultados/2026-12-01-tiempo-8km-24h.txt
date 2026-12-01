@@ -1,0 +1,20 @@
+# tiempo tiempo --reps 1 --threads 24 --size 8000 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion\prototypes\spike-generacion\resultados\2026-12-01-tiempo-8km-24h.txt
+# 2026-12-01 11:10 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 radio_curva_min=1200 factor_caida=1 hw_intrinsics=default
+warmup: esqueleto=0.266s relieve=0.947s remate=4.632s estratos_vegetacion=0.380s asentamiento=0.069s vista_cpu=0.013s total=6.306s
+rep 0: esqueleto=0.256s relieve=0.409s remate=4.369s estratos_vegetacion=0.190s asentamiento=0.071s vista_cpu=0.010s total=5.306s max_cancel_gap_ms=259.8
+axis: length=8036.4 straight=8000.0 sinuosity=1.005 min_radius=1280 apex_radius=3005 shrinks=18 orient=2 outer=-1
+start: cell=7998000 s=212.4 ramblas=6 meanders=2 outcrops=76/76 area_km2=50.88
+remate: drain_rounds=[] drain_passes=1 pits_left=0 drain_raised=9965653 piece_violations=0 registro_cells=9965222 registro_bytes=89686998 eps4=105 eps8=149
+veg: arranque=214 madera=85.6 lena=42.8/42.6 zone_ha=38.9 nopal=974 nopal_radius_m=71.0 nopal_in_rellano_pct=71.3 ribera=99/99 dispersa=3561
+registro_by_form: Rambla=216(mean_raise_m=0.079) Aflor=11637(mean_raise_m=8.454) Llanura=464930(mean_raise_m=0.371) Escarpe=4513(mean_raise_m=0.449) Ladera=90442(mean_raise_m=0.598) Meseta=9393484(mean_raise_m=7.593) max_raise_m=25.06
+piece_viol_by_form:  cells: 
+settle: depth_m=0.580 view_bytes=134450432 max_cancel_gap_ms=259.8
+hash: 722e66f0774b8742
+phase esqueleto: median_s=0.256 max_s=0.256
+phase relieve: median_s=0.409 max_s=0.409
+phase remate: median_s=4.369 max_s=4.369
+phase estratos_vegetacion: median_s=0.190 max_s=0.190
+phase asentamiento: median_s=0.071 max_s=0.071
+phase vista_cpu: median_s=0.010 max_s=0.010
+total_cpu: median_s=5.306 max_s=5.306 max_cancel_gap_ms=259.8 peak_working_set_mb=1254

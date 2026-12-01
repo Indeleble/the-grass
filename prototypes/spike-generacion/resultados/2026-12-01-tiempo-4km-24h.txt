@@ -1,0 +1,24 @@
+# tiempo tiempo --reps 5 --threads 24 --out C:\GameDev\The Grass\.claude\worktrees\spike-generacion\prototypes\spike-generacion\resultados\2026-12-01-tiempo-4km-24h.txt
+# 2026-12-01 11:10 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 radio_curva_min=1200 factor_caida=1 hw_intrinsics=default
+warmup: esqueleto=0.083s relieve=0.626s remate=1.161s estratos_vegetacion=0.292s asentamiento=0.036s vista_cpu=0.005s total=2.202s
+rep 0: esqueleto=0.058s relieve=0.170s remate=0.961s estratos_vegetacion=0.259s asentamiento=0.040s vista_cpu=0.003s total=1.491s max_cancel_gap_ms=71.4
+rep 1: esqueleto=0.057s relieve=0.175s remate=0.934s estratos_vegetacion=0.082s asentamiento=0.027s vista_cpu=0.002s total=1.278s max_cancel_gap_ms=61.3
+rep 2: esqueleto=0.039s relieve=0.159s remate=0.912s estratos_vegetacion=0.052s asentamiento=0.027s vista_cpu=0.003s total=1.192s max_cancel_gap_ms=42.9
+rep 3: esqueleto=0.035s relieve=0.157s remate=0.920s estratos_vegetacion=0.057s asentamiento=0.027s vista_cpu=0.002s total=1.198s max_cancel_gap_ms=39.6
+rep 4: esqueleto=0.036s relieve=0.160s remate=0.926s estratos_vegetacion=0.057s asentamiento=0.028s vista_cpu=0.002s total=1.209s max_cancel_gap_ms=39.9
+axis: length=4026.7 straight=4000.0 sinuosity=1.007 min_radius=1116 apex_radius=2393 shrinks=17 orient=2 outer=-1
+start: cell=1999000 s=212.4 ramblas=6 meanders=2 outcrops=14/14 area_km2=9.60
+remate: drain_rounds=[] drain_passes=1 pits_left=0 drain_raised=1313206 piece_violations=0 registro_cells=1313052 registro_bytes=11817468 eps4=105 eps8=149
+veg: arranque=214 madera=85.6 lena=42.8/42.6 zone_ha=38.9 nopal=974 nopal_radius_m=71.5 nopal_in_rellano_pct=71.0 ribera=50/50 dispersa=1723
+registro_by_form: Rambla=27(mean_raise_m=0.014) Aflor=1116(mean_raise_m=4.867) Llanura=257218(mean_raise_m=0.419) Escarpe=2604(mean_raise_m=0.505) Ladera=46402(mean_raise_m=0.591) Meseta=1005685(mean_raise_m=3.534) max_raise_m=15.09
+piece_viol_by_form:  cells: 
+settle: depth_m=0.580 view_bytes=33696560 max_cancel_gap_ms=39.9
+hash: af5d9a5dbbbf014d
+phase esqueleto: median_s=0.039 max_s=0.058
+phase relieve: median_s=0.160 max_s=0.175
+phase remate: median_s=0.926 max_s=0.961
+phase estratos_vegetacion: median_s=0.057 max_s=0.259
+phase asentamiento: median_s=0.027 max_s=0.040
+phase vista_cpu: median_s=0.002 max_s=0.003
+total_cpu: median_s=1.209 max_s=1.491 max_cancel_gap_ms=71.4 peak_working_set_mb=378
