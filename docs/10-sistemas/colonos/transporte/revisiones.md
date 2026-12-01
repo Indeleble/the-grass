@@ -51,3 +51,6 @@ Resumen: La especificación es coherente y las cifras cuadran (F1–F4, ejemplos
 - Si la pregunta 3 se resuelve con un factor de «tiempo observable», puede tocar `partida/tiempo` (aprobada) y la regla 5 de este subsistema.
 
 Cobertura de criterios: reglas 1–14 con al menos un criterio; F1–F4 en automático; lo visible en captura (CA-36 a CA-39).
+
+## Cambio admin (2026-12-01): propagación de ADR-0002 y ADR-0003
+Sesión admin sin ventana, decisiones del usuario del 2026-12-01. El crédito de tiempo es estado del colono (tope de un paso; se pierde si en k + 1 no se mueve; se conserva si el comando se rechaza) y se recoge el viaje encadenado (ADR-0002 D10). Orden de la fase 2 «trabajo → necesidades → colonos/transporte» (C7) confirmado. Sin cambio de `estado`.
