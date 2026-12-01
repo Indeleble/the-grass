@@ -79,9 +79,47 @@ Máquina de todas las filas: la de Restricciones.
 
 | Fecha | Commit del código | Comando | Resultado (`resultados/`) |
 |---|---|---|---|
+| 2026-12-01 | a175009 | `dotnet sim/bin/Release/net8.0/Banco.dll tablas` | `2026-12-01-N1-tablas.txt` |
+| 2026-12-01 | a175009 | `Banco.dll ladera` | `2026-12-01-T-ladera.txt` |
+| 2026-12-01 | a175009 | `Banco.dll p8b` (n = 1, 2, 4; I1 con n = 4) | `2026-12-01-N2-p8b.txt` |
+| 2026-12-01 | dea8a63 | `Banco.dll p8b --n 8,16 --n-fuente 16` (la salida «n ≈ 16», medida con E-exp porque el fallo de n = 4 está en la infiltración D4) | `2026-12-01-N2-p8b-salida-n8-16.txt` |
+| 2026-12-01 | 9731a0f | `Banco.dll golpe` (16 hilos) | `2026-12-01-G1-golpe.txt` |
+| 2026-12-01 | 9731a0f | humo: `bench=render hum=a2 dias-juego=1` (descartado; enseñó que G se para a 50x con R = 3) | — |
 
 ## Resultados
-Pendiente.
+**M** = medido, **E** = estimado. 4 km = 2000 × 2000 celdas de 2 m. N = subpasos por día de juego (n = 4: 5 / 25 / 37 con 90 / 15 / 10 días por estación).
+
+### 1. Cubo exponencial entero (criterio 1)
+| Métrica | Resultado | Criterio |
+|---|---|---|
+| N1 tablas | φ: 2,28·10⁻⁵; ψ: 2,27·10⁻⁵ de error máximo en [0, 64] (**M**). 2 tablas de 4.098 entradas (32 KB). La e^−x implícita (1 − xφ) no la usa el núcleo; su error crece con x (8,5·10⁻⁵ en x = 4) | ≤ 2⁻¹⁵ = 3,05·10⁻⁵ → **cumple** |
+| N2, semántica de SP-7 (F2 diario) | peor error 0,047 / 0,024 / **0,0147** con n = 1 / 2 / 4 (n = 4: 0,0120 / 0,0138 / 0,0147 con 10 / 15 / 90 días; lo fija la P de arcilla) (**M**) | ≤ 0,02 con n = 4 → **cumple** |
+| N2, semántica D4 (tormenta + infiltración × Δt) | n = 4: **0,032 / 0,026 / 0,0147** con 10 / 15 / 90 días; todo lo que falla es la evaporación libre de la charca (9,74 frente a 10,05 mm en otoño con 10 días). n = 8: la charca cumple, pero la P de arcilla falla (0,023) (**M**) | → **no cumple** con 10 y 15 días |
+| N2, la salida «n ≈ 16» | n = 8: 0,023–0,026; n = 16: **0,051–0,059** (lateral de grava y P de arcilla), con las dos semánticas (**M**) | → **no cumple**; el error *crece* con n |
+| N2b CA-10c | se cumple con todos los n (1–16), días y semánticas (**M**) | cumple |
+
+### Infiltración bajo lámina (criterio 4)
+| Métrica | Resultado | Criterio |
+|---|---|---|
+| I1, semántica de SP-7 | lo que cede la fuente cambia 0,13–1,6 veces entre 10 y 90 días (grava en verano: 691 / 792 / 1.646 mm; reproduce el hallazgo 4 de SP-7) (**M**) | rompe CA-28 |
+| I1, semántica D4 (n = 4) | referencia: 0,0000–0,0001 de dispersión; entero: **≤ 0,0174** (grava en primavera) (**M**). Pero el nivel queda bajo: grava 2.066–2.101 frente a 2.280 mm (−8 a −9 %), arena −4 %, limo −1 % | ≤ 0,02 → **cumple el invariante**; la exactitud frente a la referencia, no (≈ 0,09 en grava) |
+| I1, D4 con n = 16 | dispersión ≤ 0,009; nivel −3 % en grava (**M**) | cumple |
+
+### Tormenta (criterio 3)
+| Métrica | Resultado | Criterio |
+|---|---|---|
+| T1 ejemplo de F2 | 62,5 mm infiltrados y 7,5 de exceso, exactos (2.500 y 300 unidades) (**M**) | cumple |
+| T2 ladera de 400 m al 5 %, 70 mm | limo sin cubierta, 1 h: escorrentía (a) 14,2 / (b) 9,8 / (c) **70,0** mm; limo con cubierta 0,5: 4,3 / 2,2 / 70,0; con cubierta 1: 0 / 0 / 70; arena (hueco de 27 mm): 37,9 / 38,5 / 70,0. Con 3 h: (a) 11,5 y (b) 13,9 en limo desnudo. Balance **0 exacto** en todos (**M**) | dato; (c) pierde toda la tormenta en ladera y con ella el efecto de la vegetación |
+
+### Golpe de medianoche (G1)
+Valle de la base a 1 km, gemela entera del agua (`IntWater`), caudal base de estiaje 0,183 m³/s; descarga de 6.000 m³ por día de juego (0,069 m³/s de media) en las 147 celdas de cauce entre 50 y 200 m. Caudal y lámina máxima del cauce en las caras de 248, 496 y 752 m durante un día (**M**; balance 0 exacto en las cuatro):
+
+| Reparto de la descarga | Q máx. (m³/s) en 248 / 496 / 752 m | Lámina máx. (m) en 248 / 496 / 752 m | Q medio del día en 496 m |
+|---|---|---|---|
+| Sin descarga | 0,183 / 0,183 / 0,183 | 0,30 / 0,31 / 0,27 | 0,183 |
+| A2: de golpe a medianoche | **3,09 / 0,82 / 0,60** (17 / 4,5 / 3,3 veces el base) | **0,70 / 0,59 / 0,53** | 0,222 (parte queda en la llanura) |
+| A1 sin caudal: 25 pulsos | 0,51 / 0,35 / 0,29 (oscila cada ~58 min entre 0,21 y 0,35 en 496 m) | 0,46 / 0,41 / 0,35 | 0,251 |
+| D6: aporte igual en cada paso | 0,252 / 0,252 / 0,252 (constante tras ~1 h) | 0,37 / 0,37 / 0,33 | 0,251 |
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada] Piso del invariante: 5 mm (el de SP-7).
