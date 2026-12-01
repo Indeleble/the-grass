@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-12-01): propagación de ADR-0013
+P-1 a P-7 de ADR-0013 (humedad y acuífero, aprobado el 2026-12-01): subpasos repartidos en el día para los pasos 2–5 y descarga del acuífero como caudal del día siguiente (regla 17, F0); dos clases de infiltración (F2, regla 17); nota C3 corregida (pasos 2–5 en el solver, cierre con la H pedida R_h pasos antes, sin A2); F4 y regla 11 «en el mismo subpaso»; F7 por cara con límites de un cuarto; tope del hueco del acuífero por factor de tramo (F3, F5); piso de 5 mm y CA-28 con n = 4. Preguntas 4 y 6 actualizadas (6 cerrada); añadidas las preguntas 17 (caudal de primavera × k frente al cauce, hallazgo 7 de generación) y 18 (Manning del asentamiento no explícito). Pruebas: CA-28 y CA-34 corregidos, nuevos CA-28c y CA-41 a CA-45. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): conflictos de arquitectura
 C3 (aceptada la recomendada; `agua-nucleo.md`, pregunta 3): el paso 7 del paso diario (estados, tramos cortados, días sin lámina) del día d se evalúa en el paso R del día d + 1, como paso diario diferido declarado (F0; `partida/tiempo`, regla 12). C1: la numeración de fases de ADR-0001 se reinterpreta como subfases de la fase 2 (ADR-0002); nota en ADR-0001. Prueba nueva CA-34. Sin cambio de `estado`.
 
