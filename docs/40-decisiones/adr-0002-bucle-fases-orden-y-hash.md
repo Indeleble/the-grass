@@ -17,7 +17,7 @@ Fija cómo avanza la simulación: paso fijo de 60 s de mundo, seis fases por pas
 2026-11-30 (decisiones del usuario sobre SP-2/SP-3; ver «Decisión del usuario»). Quedan puntos menores con la recomendada aplicada.
 
 ## Última verificación
-2026-11-30, frente a `partida/tiempo` (aprobada; reglas 6 a 12, Estados, F4), `camara-y-controles` (regla 21, F8), ADR-0001, ADR-0004, ADR-0005, ADR-0007 y el spike `spike-bucle-entidades`. No usa APIs de Godot en `Simulation`.
+2026-12-01, frente a `partida/tiempo` (aprobada; reglas 6 a 12 con el crédito de tiempo, CA-62, Estados, F4), `logistica/transporte` (CA-52, CA-69, CA-70), `camara-y-controles` (regla 21, F8), ADR-0001, ADR-0004, ADR-0005, ADR-0007 y el spike `spike-bucle-entidades`. No usa APIs de Godot en `Simulation`.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -179,8 +179,15 @@ Decisión del usuario: el cierre no cabe en un fotograma (≥ 50 ms en un hilo) 
 ### D10. Viajes cortos: crédito de tiempo (C2)
 - Los traspasos siguen siendo comandos: emitidos en el paso k, aplicados en la fase 1 de k + 1.
 - El colono que llega a su destino con tiempo de movimiento sobrante lo conserva como **crédito** y lo gasta en el tramo siguiente, en la fase 2 de k + 1. El crédito es estado del colono (en ms, ADR-0004), entra en el hash y en el guardado.
-- Detalle con la recomendada aplicada `[PREGUNTA — P4]`: el crédito no supera un paso; se pierde si en k + 1 el colono no empieza a moverse; se conserva aunque el comando se rechace.
-- **Límite conocido:** un colono emite como mucho una operación por paso. En cadenas de tramos más cortos que un paso (menos de ~90 m a 1,5 m/s) el crédito no evita la espera; SP-2 midió el tramo aislado. Si la medida con logística real no cumple la tolerancia (sin cifra aprobada), queda la excepción de C2 para operaciones de un único dueño.
+- Es lo que ya dice la regla 12 de `partida/tiempo` (CA-62) y `logistica/transporte` (CA-70), propagado el 2026-11-30: sin excepción para operaciones de un único dueño.
+- Detalle con la recomendada aplicada `[PREGUNTA: aplicada la recomendada — P4]`: el crédito no supera un paso (sin tope crecería sin límite en el caso de abajo); se pierde si en k + 1 el colono no empieza a moverse; se conserva aunque el comando se rechace.
+- **Límite conocido (análisis propio, sin medir; contradice en parte «+0 %» de CA-62 para tramos encadenados)** `[PREGUNTA — P13]`: cada traspaso necesita la fase 1 del paso siguiente, así que un colono completa **como mucho un tramo con traspaso por paso**. El crédito quita la pérdida cuando el tramo dura un paso o más; en una cadena de tramos más cortos que un paso (menos de 78 m a 1,3 m/s) el crédito se acumula hasta el tope sin poder gastarse y cada tramo ocupa un paso entero: pérdida = `paso_mundo_s` / duración del tramo − 1 (un acarreo a 30 m, 23 s por tramo: +160 %; CA-52 de logística pasaría de ~17,5 h a ~45 h). SP-2 (M9) calculó el tramo aislado, no la cadena. Opciones:
+  - (a) Aceptarlo: el acarreo corto rinde un tramo por minuto de mundo y se calibra F3 con ello.
+  - (b) **Recomendada: viaje encadenado.** El comando de traspaso lleva el instante de mundo en que el colono llegó; al aplicarse en la fase 1 de k + 1, el colono puede haber emitido ya en k los traspasos siguientes de su viaje (cargar en A, descargar en B) con sus instantes, calculados con su crédito; la fase 1 los aplica en orden de instante y, si uno se rechaza, los posteriores del mismo viaje se descartan y el colono replanifica. Sigue cumpliéndose «todo comando de k se aplica en k + 1» y el dueño único; la forma del comando es de ADR-0003.
+  - (c) La excepción de C2 para operaciones de un único dueño dentro de la fase 2 (retirada en la propagación del 2026-11-30).
+  - (d) Paso más corto: no lo arregla (a 12 s, los tramos de menos de 16 m siguen igual) y contradice la decisión 1.
+  
+  Aplicada en este borrador: el crédito tal como está decidido; (b) queda **propuesta, sin aplicar**, hasta medir con logística real (criterio 11).
 
 ### D11. Contrato del hash del estado
 Obligatorio desde la primera historia de cada sistema.
@@ -302,7 +309,7 @@ public readonly record struct StepResult(long Step, bool HasNewCriticalAlert, bo
 
 ### Alternativa 5: viajes cortos con operaciones indivisibles dentro de la fase 2
 - El colono carga y descarga en el mismo paso. Contras: rompe «todo comando de k se aplica en k + 1» y el dueño único de los traspasos (recursos, fase 1).
-- Queda solo como excepción de reserva para operaciones de un único dueño (D10).
+- No elegida: retirada por el usuario (C2, 2026-11-30). Reaparece solo como opción (c) de P13.
 
 ### Alternativa 6: el orden de procesos como lista escrita a mano
 - Fácil de leer. Contras: cada sistema nuevo y cada mod obligan a editar una lista central; un mod no puede declararse.
@@ -332,7 +339,7 @@ public readonly record struct StepResult(long Step, bool HasNewCriticalAlert, bo
 - Carga sintética: rutas y asignación pueden multiplicar el coste por paso → presupuesto en «Rendimiento», SP-6 y repetir M1; el paso de 60 s es el que deja más margen.
 - Una sola máquina de gama alta (24 hilos) → repetir en el equipo de referencia (decisión 12); con 4–8 hilos el cierre de 10⁶ plantas puede acercarse a 50 ms: pierde tiempo real, no pasos.
 - Bloqueo mutuo entre la simulación (espera el resumen k − R) y el principal (espera a la simulación para guardar o cerrar) → el principal nunca espera bloqueado a la simulación sin seguir atendiendo la cola del agua.
-- Cadenas de viajes más cortos que un paso (D10) → escenario de SimCli con logística real y tolerancia por decidir.
+- Cadenas de tramos más cortos que un paso (D10, P13): un tramo por paso, hasta +160 % a 30 m → escenario de SimCli con logística real (criterio 11) y decisión de P13 antes de calibrar F3 de logística.
 - Un proceso que escribe estado ajeno desde una partición → interfaces estrechas por dueño (ADR-0003) y el test de 1 frente a N hilos.
 - Estado olvidado en `WriteState` → test de continuidad con ADR-0012 y revisión de código.
 - El agua de la gemela puede no ser idéntica entre equipos → el hash por sistema lo aísla; criterio de validación 9.
@@ -356,7 +363,7 @@ public readonly record struct StepResult(long Step, bool HasNewCriticalAlert, bo
 No hay código que migrar. Documentos que cambian, todos por la sesión principal (aprobados: `/propagate-design-change`):
 - `partida/tiempo`: regla 11 y pregunta 0 (d) (excepción de tramos largos; `paso_real_max_s` solo a ≥ 1x), Estados (pausa y cambio de velocidad en tramos largos; «ejecutar» = autorizar), Pendiente de arquitectura.
 - `interfaz/camara-y-controles`, regla 21 «Límite técnico»: el modo adaptativo ya no exige `paso_mundo_s` ≤ 4 s.
-- `logistica/transporte` y `colonos/transporte`: crédito de tiempo (D10).
+- Crédito de tiempo (D10): ya propagado a `partida/tiempo` (regla 12, CA-62) y `logistica/transporte` (CA-70) el 2026-11-30; falta `colonos/transporte` (el crédito es estado del colono). Si se confirma P13, CA-62, CA-70 y CA-52 necesitan matizar «tramos encadenados».
 - `agua-nucleo.md` §5 y §8: subfases 2a–2c y la simulación hasta R pasos por delante.
 - `determinismo.md` §1, §2, §6 y §7 y `vision-general.md` (decisiones 2 y 3, C5 y C8): cerrados por este ADR.
 
@@ -371,20 +378,21 @@ No hay código que migrar. Documentos que cambian, todos por la sesión principa
 8. **Velocidad sostenida:** a 50x la velocidad real no baja del umbral de la regla 11 con la colonia objetivo en el equipo de referencia (cuando exista, decisión 12).
 9. **Entre equipos:** el hash de cada sistema coincide en dos CPU distintas con `CpuWaterSolver`; si el del agua no coincide, se documenta el alcance.
 10. **Latencia:** a 0,1x y en el modo adaptativo, la pausa se ve en el fotograma de la acción (test del planificador).
-11. **Viajes cortos:** escenario de acarreo a 10, 20, 50 y 100 m con logística real; se informa del tiempo perdido frente al ideal.
+11. **Viajes cortos:** CA-62 de tiempo y CA-70 de logística (tramo con crédito: +0 % de tiempo de movimiento); además, escenario de acarreo **encadenado** a 10, 20, 50 y 100 m con logística real, que informa del tiempo perdido frente al ideal (P13).
 12. **Soak:** /soak-test con semilla fija sin deriva del coste por paso ni cambio de hash.
 
 ## Revisión previa a la escritura
 Sin agentes (sesión sin subagentes por ahorro de tokens); las revisiones las hace esta sesión.
 - **C# y separación Simulation/Game:** hilo, colas y búferes con .NET puro; Godot solo en el anfitrión. Sin bloqueos. Riesgo anotado: convivencia del hilo propio con el ciclo de vida de Godot mono.
 - **Coherencia con la arquitectura:** cubre la fila 1 de `vision-general.md` (TR-tiempo-005 y TR-zonas-007 con recomendada) y añade TR-ltrans-003 en su parte de bucle. No contradice ADR-0001: usa su contrato no bloqueante y su retardo R. Resultado propio: CONCERNS menores (P2 matiza un texto de `agua-nucleo`; D9 y D10 cambian especificaciones aprobadas). La revisión independiente es de `/architecture-review` en otra sesión.
+- **Aviso de sincronía:** D10 señala que «+0 %» de CA-62 (tramos encadenados) y la previsión de CA-52 no se cumplen con tramos más cortos que un paso (P13).
 - **Sincronía con las especificaciones:** se usan sus nombres (`paso_mundo_s`, `paso_real_max_s`, `pasos_por_s_max`, `n_adaptativo`, fases 1 a 6, `CellDeltas`). Diferencias que piden propagación: las de «Migración». La velocidad de andar es 1,5 m/s en cámara F8 y 1,3 m/s en el spike: no afecta a la decisión.
 
 ## Preguntas abiertas
 - **P1.** [PREGUNTA: aplicada la recomendada] «Se reparte» = paralelizar dentro del paso que cierra el día, sin trocearlo en varios pasos.
 - **P2.** [PREGUNTA: aplicada la recomendada] La simulación puede ir hasta R pasos por delante del agua.
 - **P3.** [PREGUNTA: aplicada la recomendada] En tramos largos, cambiar de velocidad reescala la fracción restante; la excepción cubre las velocidades < 1x y el modo adaptativo.
-- **P4.** [PREGUNTA] Crédito de tiempo: tope de un paso, se pierde si el colono no se mueve en k + 1, se conserva si el comando se rechaza; tolerancia de los viajes cortos y si hace falta la excepción de un único dueño.
+- **P4.** [PREGUNTA: aplicada la recomendada] Crédito de tiempo: tope de un paso, se pierde si el colono no se mueve en k + 1, se conserva si el comando se rechaza.
 - **P5.** [PREGUNTA: aplicada la recomendada] Tope de pasos pendientes T = máx(1, ⌈2 × pasos_por_s / 60⌉).
 - **P6.** [PREGUNTA: aplicada la recomendada] `pasos_por_s_max` = 2.400.
 - **P7.** [PREGUNTA: aplicada la recomendada] `paso_mundo_s` en `data/`, guardado con la partida y no parcheable por mods.
@@ -394,8 +402,10 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las revisiones las ha
 - **P11.** [PREGUNTA] ¿La gemela del agua da el mismo hash entre equipos? Se mide (criterio 9); no bloquea.
 - **P12.** [PREGUNTA: aplicada la recomendada] El hash en el juego solo a petición; en SimCli y soak, siempre.
 
+- **P13.** [PREGUNTA] Tramos encadenados más cortos que un paso: el crédito no evita que cada tramo ocupe un paso (+160 % a 30 m). Recomendada (b), viaje encadenado con instantes en los comandos (con ADR-0003), tras medirlo con logística real; sin aplicar.
+
 ## Recomendación
-Aprobar con las recomendadas P1 a P12 aplicadas. Las dos que más conviene mirar son P2 (cambia cómo se lee «paso atómico» en el agua) y P4 (el crédito no cubre las cadenas de tramos muy cortos).
+Aprobar con las recomendadas P1 a P12 aplicadas. Las dos que más conviene mirar son P2 (cambia cómo se lee «paso atómico» en el agua) y P13 (el crédito no cubre las cadenas de tramos más cortos que un paso; no bloquea la Base, sí la calibración de logística).
 
 ## Decisión del usuario
 **Decidido (2026-11-30, a partir de SP-2/SP-3):**
@@ -405,4 +415,4 @@ Aprobar con las recomendadas P1 a P12 aplicadas. Las dos que más conviene mirar
 4. Entidades en tablas propias (ADR-0006): el bucle no depende del orden de recorrido de ninguna librería; exportación y hash en orden de id (D11).
 5. Antes: C1, C3 y C7 con las recomendadas (subfases del agua, paso diario diferido, trabajo → necesidades → colonos/transporte).
 
-**Pendiente:** P1 a P12 de «Preguntas abiertas» y la aprobación (`/architecture-decision aprobar ADR-0002`, después o a la vez que ADR-0003).
+**Pendiente:** P1 a P13 de «Preguntas abiertas» (P13 sin recomendada aplicada) y la aprobación (`/architecture-decision aprobar ADR-0002`, después o a la vez que ADR-0003).
