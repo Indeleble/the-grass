@@ -421,3 +421,6 @@ Aprobar. Las decisiones están confirmadas; solo P8 y P11 siguen abiertas como c
 7. P13: opción (b), **viaje encadenado**. En el paso k el colono emite los traspasos siguientes de su viaje con su instante dentro del paso k + 1 (offset en ms desde el inicio del paso); la fase 1 los aplica en orden de instante; pérdida 0 % en tramos encadenados. Validación: logística real (CA-52) y SimCli; lo no medido queda como riesgo.
 
 **Aprobación: pendiente de la principal** (`/architecture-decision aprobar ADR-0002`, después o a la vez que ADR-0003).
+
+## Notas posteriores
+- **2026-12-01 (decisión del usuario, admin; sin cambiar ninguna decisión ni texto anterior).** Donde este ADR menciona R = 3 (despacho del agua por cola, 0 esperas de S-4), R pasa a 8. Es un parámetro técnico en `data/`, no de diseño, y no cambia el método. Motivo: con el render en el dispositivo principal, R = 3 pierde un 25 % del tiempo real a 50x; R = 8, un 0,07 %. Fuente: `docs/30-investigacion/spike-humedad-acuifero-b.md` (SP-7b).
