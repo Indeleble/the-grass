@@ -83,11 +83,13 @@ Las decisiones con alternativas razonables están marcadas `[PREGUNTA]` con la r
 
 ### D2. Intercambio: conjunto acotado de búferes con fusión `[PREGUNTA P1]`
 ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicaciones completas (k − 1 y k) para interpolar. Pero la simulación escribe la siguiente mientras tanto y puede ir hasta T pasos por delante de lo mostrado, así que hacen falta más de dos búferes físicos.
-- **Recomendada (aplicada): conjunto de búferes reutilizables de tamaño fijo con fusión.** `PublicationPool` de **8** búferes preasignados (constante técnica con comentario: cubre T = 4 a 50x más las dos retenidas por la vista y la que se escribe; se ajusta con el criterio 4). Estados: libre → escribiendo → lista → retenida → libre. La cola de listas se protege con un cerrojo corto (como la autorización de pasos de ADR-0002 D7); nada más se comparte.
-  - La simulación toma un búfer libre en la fase 7, lo llena, lo sella y lo pone en la cola de listas.
-  - **Si no hay búfer libre, la simulación no espera:** **fusiona** su paso en la publicación lista más reciente que la vista aún no ha tomado (los valores por paso se sobrescriben, los trozos sucios se unen quedándose el contenido más nuevo, las referencias diarias se sustituyen) y la marca como fusionada (`FirstStep` < `Step`). Si todas están retenidas (no debería ocurrir con 8), espera: pierde tiempo real, nunca cambia el resultado.
+- **Recomendada (aplicada): conjunto de búferes reutilizables de tamaño fijo con fusión.** `PublicationPool` de **8** búferes preasignados (constante técnica con comentario: cubre T = 4 a 50x más las dos retenidas por la vista y la que se escribe; se ajusta con el criterio 4). Estados: libre → escribiendo → lista → retenida → libre. La cola de listas y la lista de libres se protegen con un cerrojo corto (como la autorización de pasos de ADR-0002 D7), que solo cubre mover búferes entre colas; nada más se comparte.
+  - La simulación tiene siempre **su** búfer en estado «escribiendo». En la fase 7 escribe en él el paso k. Si hay un búfer libre, sella el suyo (el sellado ocurre antes de encolar, dentro del cerrojo), lo pone en la cola de listas y toma el libre para el paso siguiente.
+  - **Si no hay búfer libre, la simulación no espera ni sella:** en el paso siguiente **fusiona** en su propio búfer, aún sin sellar (revisión del technical-director). Nunca escribe una publicación sellada ni encolada, y como la vista retiene como mucho dos, nunca se queda sin búfer propio: no hay espera ni interbloqueo con la autorización de pasos, ni siquiera si el principal se para (carga, ventana arrastrada); en ese caso la simulación se detiene igualmente al agotar los T pasos autorizados (ADR-0002 D8).
+  - **Reglas de fusión:** lo que es **estado** se sobrescribe con lo más nuevo (marcos de colonos, recorridos, resúmenes, referencias diarias); los **trozos sucios** se unen y de cada trozo queda el contenido más nuevo; lo que es **suceso** (avisos del paso, saltos marcados, altas y bajas visibles) se **concatena en orden de paso**. La publicación fusionada lleva `FirstStep` < `Step`.
   - El hilo principal toma de la cola **todas** las publicaciones en orden de paso, aplica sus trozos a la réplica (D4) aunque no vaya a mostrarlas, muestra la que corresponde al reloj de pasos y devuelve las que ya no necesita (todas salvo las dos que interpola).
   - Entre una publicación fusionada y la anterior no se interpola (salto). Solo pasa a velocidades altas, donde ADR-0002 D9 ya muestra la última sin interpolar.
+  - **Relación con ADR-0002 D7:** este punto concreta su «publicación doble» (la vista retiene siempre dos publicaciones completas) sin cambiar el contrato. La cuenta de memoria de ADR-0002 («dos publicaciones de entidades») pasa a ser la de «Rendimiento» de este ADR: nota para la sesión principal.
 - Alternativas en «Alternativas consideradas» (doble estricto con copia en la vista; triple clásico).
 
 ### D3. Quién publica: cada dueño su parte
@@ -105,11 +107,12 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 
 - **Versión por trozo:** la de ADR-0008 D7 (paso de la última edición, por trozo y grupo de capas). Los sistemas con capas propias (zonas, suelo, vegetación…) llevan la suya con la misma forma. La simulación no sabe qué versión tiene la vista: le basta con publicar los trozos sucios de cada paso, porque la vista consume **todas** las publicaciones en orden (D2) y la fusión une trozos.
 - **La vista usa la versión** para saber qué trozos de su réplica cambiaron y cuáles debe subir al render, y para aplicar el **tope de subidas por fotograma** (TR-terra-001; el valor y el coste de malla y colisión son de ADR-0017). La réplica está siempre al día; lo que se reparte entre fotogramas es la subida al render.
-- **Carga y primer fotograma:** la réplica inicial se construye una vez desde una publicación completa (todos los trozos), pedida al cargar o al terminar la creación, en segundo plano.
+- **Carga y primer fotograma:** la publicación completa (todos los trozos de las capas replicadas, 16 MB por capa `int32` a 4 km) no cabe en los búferes del conjunto: va como **objeto aparte en forma B** (`FullSnapshot`) con su paso de origen, pedido por el interés (D8) al cargar o al terminar la creación y construido entre pasos. La réplica se inicia con él y aplica después solo los trozos de las publicaciones con paso posterior.
+- **Objetos B grandes** (fotos de capa, `FullSnapshot`): sus arrays salen de un conjunto reutilizable (como `ArrayPool`) y vuelven a él cuando la vista los suelta, para no generar basura en el montón de objetos grandes cada día (revisión del especialista; se mide en el criterio 2). Mientras la vista los retiene son inmutables.
 
 ### D5. Capas de información `[PREGUNTA P3]`
 - **Capas de cadencia `paso` que son ediciones** (zonas; terreno): forma C, siempre, porque el render las necesita igual.
-- **Capas de cadencia `diaria`** (suelo, vegetación, cultivos, Agua/Estado, Humedad): **recomendada (aplicada): foto inmutable del día (forma B) solo de la capa activa.** El conjunto de capas activas forma parte del interés de la vista (D8). El dueño construye la foto al cerrar el día (o en el paso diferido del agua, ADR-0002 D5) solo si su capa está activa; al activar una capa sin foto, la simulación la construye en la siguiente fase 7, o entre pasos si está en pausa (como el guardado y el hash de ADR-0002 D7). La vista dibuja la anterior mientras llega.
+- **Capas de cadencia `diaria`** (suelo, vegetación, cultivos, Agua/Estado, Humedad): **recomendada (aplicada): foto inmutable del día (forma B) solo de la capa activa.** El conjunto de capas activas forma parte del interés de la vista (D8). El dueño construye la foto al cerrar el día (o en el paso diferido del agua, ADR-0002 D5) solo si su capa está activa; al activar una capa sin foto, la simulación la construye en la siguiente fase 7, o entre pasos si está en pausa (como el guardado y el hash de ADR-0002 D7). La vista dibuja la anterior mientras llega. La foto **lleva su paso de origen**: la construida a mitad del día recoge el estado diario vigente, que para una capa diaria es el del último cierre salvo lo que hayan cambiado comandos desde entonces (por ejemplo una enmienda de suelo); por eso el rótulo «Datos de hoy» sale del paso de la foto, no del momento en que se activó la capa.
 - **Capas del agua de paso corto** (Profundidad, Flujo): ver D9.
 - El **cuadro del cursor** lee la réplica o la foto de la capa activa: el valor publicado, del mismo paso que el relleno.
 
@@ -132,7 +135,7 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 - Todo esto son **funciones puras** sobre publicaciones y una fracción, con reloj inyectado: se prueban sin Godot (criterio 6).
 
 ### D8. Interés de la vista: lo único que va de la vista a la publicación
-- `ViewInterest`: capas activas y si la vista necesita una publicación completa (carga). Lo escribe el principal con una sustitución atómica de referencia; la simulación lo lee al empezar la fase 7.
+- `ViewInterest`: capas activas y si la vista necesita una publicación completa (carga). Lo escribe el principal sustituyendo la referencia con `Volatile.Write` (o `Interlocked.Exchange`), y la simulación lo lee con `Volatile.Read` al empezar la fase 7. `GameStatePublication` (D11) usa el mismo mecanismo en sentido contrario.
 - **No es estado ni comando:** no entra en el hash, ni en el guardado, ni en el registro de órdenes; solo cambia **qué se copia**, nunca qué se calcula en las fases 1–6. Un test comprueba que el hash no depende del interés (criterio 5).
 - Todo lo que la vista quiere **cambiar** va como orden al buzón del jugador (ADR-0003); su resultado vuelve en las publicaciones siguientes (panel regla 14).
 
@@ -145,7 +148,7 @@ ADR-0002 dice «publicación doble»: la vista conserva siempre dos publicacione
 ### D10. Publicación interna del agua a la simulación (TR-agua-005)
 - No cambia lo que ya fijan ADR-0001 D5 y ADR-0002 D3: el resumen por trozo k − R se publica en 2c y los procesos de la fase 2 lo leen después; la lámina pedida en p se usa desde p + R.
 - **Lo que lee caminos `[PREGUNTA P8]`:** la lámina para las bandas con histéresis se pide con una cadencia en pasos en `data/agua/` (`cadencia_lamina_caminos_pasos`); recomendada (aplicada): valor provisional 15 (un cuarto de hora de mundo), a confirmar por `logistica/caminos` y medir (16 MB por lectura). Caminos publica a rutas solo la **lista de sitios que cambian de banda**, para no invalidar rutas en masa. Los umbrales y la histéresis son de caminos.
-- Estas lecturas internas son estado de la simulación (entran en el hash como «pendientes» si lo exige ADR-0002 D11); no son la publicación a la vista.
+- La petición de lámina pendiente es **estado del agua**: se guarda y entra en el hash como dicen ADR-0001 D5 y ADR-0002 D11 (los R resúmenes y las láminas pendientes). No es la publicación a la vista.
 
 ### D11. Estado de la partida y resumen final (TR-partida-001, TR-partida-004)
 - Canal propio, porque mientras se crea la partida no hay pasos: `GameStatePublication` inmutable (estado Sin partida / Creando / En curso / Terminada, fase de la creación y su progreso, error si lo hay) que el dueño sustituye por referencia con escritura atómica. La vista la lee cuando quiere.
@@ -187,6 +190,9 @@ public interface ISimulationView
 public sealed record ViewInterest(ImmutableArray<LayerId> ActiveLayers, bool NeedsFullSnapshot);
 
 // Sealed after phase 7; readers get spans, never the working state.
+// A span cannot be a field of a class: each getter builds it from a reused array and a count,
+// e.g. new ReadOnlySpan<ColonistFrame>(_colonists, 0, _colonistCount).
+// Debug builds bump Generation on Release and check it in every getter.
 public sealed class StepPublication
 {
     public long Step { get; }
@@ -237,6 +243,8 @@ public static class StepInterpolation
 ### Pautas de implementación
 - La vista **debe** leer solo `StepPublication`, `GameStatePublication` y la réplica; **no debe nunca** recibir ni guardar referencias al estado de trabajo, a la rejilla de trabajo (ADR-0008) ni a tablas de ADR-0006.
 - Una publicación sellada **no debe nunca** escribirse; en depuración, escribir en una sellada lanza excepción.
+- La vista **no debe nunca** conservar un span, un array ni la propia publicación después de `Release`: el búfer se reutiliza. Lo que necesite más tiempo lo copia o lo toma de los objetos B, que sí se pueden retener porque son inmutables. En depuración, una `Generation` comprobada en cada lectura detecta el uso tras `Release`.
+- La simulación **no debe nunca** escribir en una publicación sellada o encolada; la fusión ocurre solo en su propio búfer sin sellar (D2).
 - Publicar **no debe nunca** cambiar estado, avanzar contadores, consumir azar ni emitir comandos. El hash con publicación y sin ella, y con cualquier `ViewInterest`, **debe** ser el mismo (test).
 - Cada dueño **debe** publicar solo lo suyo, en la fase 7, desde su `IStatePublisher`; la forma (A, B, C) la decide la cadencia declarada en `data/` y el tamaño del dato.
 - La vista **debe** consumir todas las publicaciones en orden de paso y aplicar sus trozos a la réplica, aunque no las muestre; **debe** devolver cada publicación al conjunto en cuanto deja de necesitarla.
@@ -300,6 +308,8 @@ public static class StepInterpolation
 - **Presión del recolector** por los objetos diarios → son pocos y grandes (uno por día y tipo); el resto vive en búferes reutilizados.
 - **ADR-0008 cambia en su corrección** (trozo o versión) → este ADR solo usa «trozo común a todas las capas» y «versión = paso de la última edición»; si eso cambia, se revisa D4.
 - **ADR-0011 elige otra ubicación** → cambia el ensamblado de la réplica y la interpolación, no el contrato.
+- **El hilo del callback de `BufferGetDataAsync` (sin verificar)** → la lectura de la lámina para la vista solo copia los bytes a un búfer propio y no toca el árbol de escena; la textura de la capa se actualiza en el siguiente proceso del hilo principal. Se comprueba en la historia de la capa del agua.
+- **Uso de un búfer tras `Release`** (el recolector no lo detecta) → pauta de no retener nada y comprobación de `Generation` en depuración.
 
 ## Rendimiento
 Cuenta propia (**E**), MVP de 4 km, 1.000 colonos vivos (500 × 2):
@@ -336,12 +346,16 @@ No hay código de publicación todavía. La primera historia de Base crea los ti
 4. A 50x, 10 minutos: la simulación no espera nunca al conjunto (contador de esperas = 0); número de fusiones registrado.
 5. **Hash igual** con publicación desactivada, activada y con `ViewInterest` aleatorio por paso (misma semilla, mismos días).
 6. **Interpolación sin Godot** (`Presentation.Tests`): la posición está siempre sobre la polilínea del recorrido; f congelada da la misma posición; un salto o una publicación fusionada no interpola; la hora interpolada es continua y monótona a cada velocidad, también al reescalar f.
-7. **Réplica reconstruida = incremental**: para pasos al azar, la réplica construida por deltas (con tomas aleatorias de la vista y fusiones) es igual a la construida desde una publicación completa.
+7. **Réplica reconstruida = incremental**: para pasos al azar, la réplica construida por deltas (con tomas aleatorias de la vista y fusiones) es igual a la construida desde una publicación completa. Con fusiones, la secuencia de avisos recibida por la vista es igual a la de todos los pasos concatenados (no se pierde ninguno).
 8. Panel y lista: todos los campos con el mismo `Step`; el texto no cambia más de `refresco_panel_hz` veces por segundo con 50x (reloj inyectado).
 9. Test de arquitectura: `Presentation` y `Game` no referencian tipos de estado de trabajo de `Simulation` fuera de `TheGrass.Simulation.Publication` y de los comandos.
+10. Lectura de la lámina para la capa del agua (P5) durante una tormenta de diseño: ms en el hilo principal con Profundidad (16 MB) y con Flujo (48 MB) a `capa_agua_refresco_hz`, sumados a los 10 ms del agua (ADR-0001 D14); si no cabe, se baja la cadencia de esa capa en tormenta.
 
 ## Revisión previa a la escritura
-Pendiente (ver más abajo tras la revisión de esta sesión).
+2026-12-01, con el borrador ya escrito y en un commit (sesión sin ventana); correcciones aplicadas en esta misma versión.
+- **godot-csharp-specialist: CONCERNS, sin bloqueo de diseño.** Aplicado: un span no puede ser campo de una clase, así que los getters lo construyen desde un array y un contador (Interfaces); no se conserva nada tras `Release` y en depuración se comprueba una `Generation`; los objetos B sí se pueden retener (Pautas); `Volatile` para `ViewInterest` y `GameStatePublication` y sellado antes de encolar (D2, D8); nunca se fusiona sobre una publicación encolada (D2); fotos grandes en arrays reutilizables (D4). Va a Riesgos: el hilo del callback de `BufferGetDataAsync`.
+- **technical-director: CONCERNS.** Los TR de la fila están cubiertos y se respetan las premisas y los trozos y el almacenamiento por filas de ADR-0008; las recomendadas son razonables. Aplicado: la fusión se hace en el búfer propio sin sellar y no hay espera (D2, que contradecía a D1); los sucesos se concatenan en la fusión y los mide el criterio 7; nota sobre ADR-0002 D7 (D2); la carga inicial va como objeto B (D4); criterio 10 para la lectura de la lámina en tormenta; la petición pendiente del agua es estado (D10); la foto de capa diaria lleva su paso de origen (D5).
+- **Sincronía de nombres con las especificaciones:** se usan los nombres que ya existen (`refresco_panel_hz`, la cadencia `diaria`/`paso`, `ElevationEdits`, `ChannelEdits`, `TerrainChangeSet`, `ISimulationView`). Son nuevos y no figuran en ninguna especificación `capa_agua_refresco_hz` (presentación) y `cadencia_lamina_caminos_pasos` (`data/agua/`): los adoptará la especificación dueña al aprobarse el ADR.
 
 ## Preguntas abiertas
 1. [PREGUNTA P1] Intercambio: conjunto de 8 búferes con fusión (recomendada, aplicada) / doble con copia en la vista / triple clásico.
