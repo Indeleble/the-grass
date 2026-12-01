@@ -9,6 +9,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 
 # Diseño técnico del núcleo del agua
 
+> **Actualizado 2026-12-01 (rejilla):** `bedElevation` pasa de `float32` en metros a `int32` en la unidad de altura de ADR-0008 D2 (0,1 mm); ver §2.
+>
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007:** §5 y §8 recogen las subfases 2a–2c y la simulación hasta R pasos por delante del agua (ADR-0002 D3 y D7, P2, en borrador con decisiones confirmadas); la pregunta 3 queda cerrada por C3 (paso diario diferido, ADR-0002 D5).
 
 Concreta el ADR-0001 (borrador): cómo es por dentro el solver del agua superficial, igual en la GPU y en su gemela de CPU. No decide nada que el ADR no decida.
@@ -26,7 +28,7 @@ Mapa de 4 km: 2000 × 2000 celdas de 2 m (4 M de celdas, 8 M de caras) y 125 × 
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
 | `water` | entero de 32 bits | 0,1 L | El agua de la celda. Con `A_celda` = 4 m², una unidad son 0,025 mm de lámina. Dos copias (lectura y escritura). 16 MB cada una: es la «lámina completa» |
-| `bedElevation` | float32 **(a contrastar; formato en el ADR de rejilla, TR-terra-005)** | m | Cota efectiva: terreno más obstáculo (§7). Solo cambia en la fase 1 |
+| `bedElevation` | `int32` (decisión del usuario, 2026-12-01; ADR-0008 D2) | 0,1 mm | Cota efectiva: terreno más obstáculo (§7). Mismo entero que entrega la rejilla; el solver lo convierte a su formato interno. Mismo tamaño que `float32` (16 MB a 4 km). Solo cambia en la fase 1 |
 
 ### Por cara
 Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus vecinas.
