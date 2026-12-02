@@ -280,3 +280,6 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
 
 ## Decisión del usuario: A-3 (2026-11-30)
 Elegida A-3 y confirmadas las preguntas 2 a 4. Aprobado el 2026-11-30, tras ADR-0004. El núcleo entero puede implementarse sin esperar a ADR-0004; las distribuciones reales, no.
+
+## Notas posteriores
+- **2026-12-02 (revisión de arquitectura, texto residual; admin; sin cambiar ninguna decisión ni texto anterior).** Donde «Depende de» dice «ADR-0004 (aún no existe)»: ADR-0004 existe y está aprobado desde el 2026-11-30 (opción B, `DetMath` en `double` sin FMA). La dependencia sigue siendo solo la de las distribuciones reales.
