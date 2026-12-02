@@ -29,10 +29,11 @@ public static class Compresion
                 }
             default:
                 {
-                    var dst = new byte[BrotliEncoder.GetMaxCompressedLength(src.Length)];
-                    using var enc = new BrotliEncoder(c == Codec.C3 ? 1 : 5, 22);
-                    var st = enc.Compress(src, dst, out _, out int written, isFinalBlock: true);
-                    if (st != System.Buffers.OperationStatus.Done) throw new InvalidOperationException("brotli " + st);
+                    // Slack over GetMaxCompressedLength: on noisy 4 MB blocks q5 still asked for more room on .NET 8.
+                    var dst = new byte[BrotliEncoder.GetMaxCompressedLength(src.Length) + src.Length / 4 + 65536];
+                    // One-shot API: the streaming encoder can report DestinationTooSmall on poorly compressible input (G1 run of 2026-12-01).
+                    if (!BrotliEncoder.TryCompress(src, dst, out int written, c == Codec.C3 ? 1 : 5, 22))
+                        throw new InvalidOperationException("brotli TryCompress failed");
                     return dst.AsSpan(0, written).ToArray();
                 }
         }
