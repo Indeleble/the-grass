@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0012 — Guardado y carga
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-02
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/30-investigacion/spike-guardado.md, docs/10-sistemas/partida/guardado/README.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0009-generacion-del-mapa.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md]
 sustituye: nada
@@ -11,10 +11,10 @@ origen: sesión en paralelo adr-guardado (sin usuario delante); fuente, el spike
 # ADR-0012 — Guardado y carga
 
 ## Resumen
-Una partida debe poder guardarse en una frontera de paso y, al cargarla, seguir con el mismo hash de estado que si no se hubiera guardado. Se propone un **contrato de estado exportable por sistema dueño** (obligatorio desde la primera historia de cada sistema) y un **archivo de cabecera más secciones en bloques comprimidos y verificados**, con el terreno como semilla más trozos editados, escrito en segundo plano a partir de una copia tomada en la frontera. **Todas las decisiones con coste están propuestas con la recomendada del SP-9 aplicada y marcadas `[PREGUNTA]`: decide el usuario.**
+Una partida debe poder guardarse en una frontera de paso y, al cargarla, seguir con el mismo hash de estado que si no se hubiera guardado. Se propone un **contrato de estado exportable por sistema dueño** (obligatorio desde la primera historia de cada sistema) y un **archivo de cabecera más secciones en bloques comprimidos y verificados**, con el terreno como semilla más trozos editados, escrito en segundo plano a partir de una copia tomada en la frontera. **El usuario confirmó el 2026-12-02 todas las recomendadas (P1–P17); aprobado el 2026-12-02.**
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-02).
+2026-12-02 (decisión del usuario).
 
 ## Última verificación
 2026-12-02, frente al spike SP-9 (`docs/30-investigacion/spike-guardado.md`), a los ADR aprobados 0001–0011 y 0013 (por secciones) y a `partida/opciones-y-mods` y `partida/tiempo` (por secciones).
@@ -24,8 +24,8 @@ Pendiente (borrador del 2026-12-02).
 |-----------------|-----------|------------------------|
 | TR-guardado-001 | Semilla más ediciones, mods con sus versiones y hash de `data/`; valores deseados de la cámara en la parte de presentación | D3 (cabecera), D5 (terreno), D4 (sección `presentacion`, fuera del hash) |
 | TR-guardado-002 | Guardado en frontera de paso con todo lo necesario para el mismo hash al cargar | D1 (contrato), D2 (frontera), D9 (carga), criterio 1 (continuidad) |
-| TR-guardado-003 | Política común para un ID ausente al cargar | D11: alias de migración o rechazo antes de entrar. `[PREGUNTA]` P13 |
-| TR-guardado-004 | Tamaño a 4 y 8 km y tiempo de guardar y cargar | «Rendimiento» (medido en SP-9) y presupuestos propuestos. `[PREGUNTA]` P8 |
+| TR-guardado-003 | Política común para un ID ausente al cargar | D11: alias de migración o rechazo antes de entrar. decisión del usuario (2026-12-02), P13 |
+| TR-guardado-004 | Tamaño a 4 y 8 km y tiempo de guardar y cargar | «Rendimiento» (medido en SP-9) y presupuestos propuestos. decisión del usuario (2026-12-02), P8 |
 | TR-guardado-005 | Partida Terminada con su resumen | D4: el resumen es estado del sistema de partida y se exporta como los demás; la cabecera lleva la marca «Terminada» |
 | TR-mapa-005 | Mapa: semilla más ediciones | D5 (T-B: semilla normalizada + versión del generador + hash del valle + trozos editados) |
 | TR-terra-009 | Referencia fija de F3: guardada o recalculada | D5: recalculada desde la semilla al cargar (ADR-0008 D10); solo se guarda en la instantánea de D6 |
@@ -80,7 +80,7 @@ Los ADR aprobados han ido dejando a este qué se guarda y cómo: el agua con sus
 `docs/30-investigacion/spike-guardado.md` (SP-9, **respondido**). Con estado sintético en una máquina (i7-13700HX, 31,7 GB, SSD, .NET 8): semilla + trozos editados con Deflate rápido ocupa 39–134 MB a 4 km y 115–226 MB a 8 km (10⁶–10⁷ plantas), se guarda en 0,35–1,85 s y se carga en 1,3–1,4 s (4 km) y 5,3–5,8 s (8 km); el mismo hash al guardar, cargar y seguir en todos los casos (G5). La copia en frontera para la simulación 22 ms (4 km) y 122 ms (8 km) frente a 0,5 y 2,2 s congelando. Límites: estado y paso sintéticos, agua en CPU, una sola máquina.
 
 ## Decisión
-**Propuesta; el usuario no ha elegido.** Sin usuario delante, cada punto con coste lleva la recomendada aplicada y su `[PREGUNTA]` (lista en «Preguntas abiertas»).
+**Decidida por el usuario el 2026-12-02:** todas las recomendadas de «Preguntas abiertas» (P1–P17) quedan confirmadas.
 
 ### D1. Contrato de estado exportable por dueño (desde la primera historia)
 - Todo sistema con estado implementa `ISavableState` (amplía `IHashableState` de ADR-0002): **exporta** e **importa** su propio estado, y solo el suyo. Nadie serializa el estado de otro (ADR-0006 D2: las columnas adjuntas las exporta su sistema dueño).
@@ -96,7 +96,7 @@ Los ADR aprobados han ido dejando a este qué se guarda y cómo: el agua con sus
 - El guardado lleva el contador de paso k. Lo que la cola tenga pendiente para k + 1 (órdenes dadas en pausa incluidas) se guarda entero y se aplica en el primer paso tras cargar y reanudar (tiempo, regla 13).
 - **Agua:** se exporta como dice ADR-0001 D13 punto 5: estado completo del solver (lámina y caudales por cara) con lectura bloqueante, más los R = 8 resúmenes pendientes, las láminas pedidas pendientes y las entradas acumuladas; la humedad, como dice ADR-0013 D10. Si la cola del agua tiene peticiones sin despachar, el coordinador espera a que se despachen antes de leer; esa espera forma parte de la parada (sin medir, criterio 7).
 - No se guarda a mitad de un paso ni a mitad del cierre del día.
-- Si se puede guardar en Detenido (asentamiento inicial) lo decide `partida/guardado`; el contrato lo admite igual. `[PREGUNTA]` P17.
+- Si se puede guardar en Detenido (asentamiento inicial) lo decide `partida/guardado`; el contrato lo admite igual. decisión del usuario (2026-12-02), P17.
 
 ### D3. Cabecera
 Sin comprimir, escrita con el escritor canónico, con su xxHash64 al final. Se lee sin tocar el resto del archivo (menú de carga, diálogo de mods).
@@ -116,7 +116,7 @@ Sin comprimir, escrita con el escritor canónico, con su xxHash64 al final. Se l
 | Mods activos: ID, versión, orden de carga, y la huella de contenido que fije ADR-0021 | opciones y mods, regla 19 | Diálogo de la regla 20 (D12) |
 | `paso_mundo_s` | ADR-0002 P7 | **Manda el guardado** |
 | `subpasos_por_dia_natural` | ADR-0013 | **Manda el guardado** |
-| R (retardo del agua) | ADR-0001, nota de R = 8 | **Manda el guardado**: el número de resúmenes pendientes depende de R. `[PREGUNTA]` P14 |
+| R (retardo del agua) | ADR-0001, nota de R = 8 | **Manda el guardado**: el número de resúmenes pendientes depende de R. decisión del usuario (2026-12-02), P14 |
 | Contador de paso k y marca de partida Terminada | ADR-0002, inicio y fin | Menú de carga |
 | `terreno_autonomo` (sí/no) | D6 | Si es sí, el valle no se regenera: se lee de la instantánea |
 
@@ -146,38 +146,38 @@ El archivo es: cabecera · `metadatos` · secciones de estado · secciones fuera
 La tabla no es un esquema: el contenido exacto de cada sección lo declara su dueño en su historia y lo fija su `StateVersion`.
 
 2. **Secciones fuera del hash** (su pérdida no cambia la simulación):
-   - `registro-ordenes`: el registro de órdenes del jugador **entero** (ADR-0003 P13). Medido: 20 000 órdenes ≈ 0,5 MB, 0,25 MB comprimido. `[PREGUNTA]` P7.
+   - `registro-ordenes`: el registro de órdenes del jugador **entero** (ADR-0003 P13). Medido: 20 000 órdenes ≈ 0,5 MB, 0,25 MB comprimido. decisión del usuario (2026-12-02), P7.
    - `presentacion`: bytes opacos que entrega el anfitrión al pedir el guardado (valores deseados de la cámara, TR-guardado-001), con versión propia de `Presentation`. `Simulation` no los interpreta.
    - `terreno-instantanea` (opcional, D6).
 3. **Pie:** hash total del estado en la frontera y hash por sistema (los de ADR-0002 D11), calculados en segundo plano sobre la copia.
 4. **Índice y cola:** tabla de secciones (ID de texto, `StateVersion`, compresión, filtro, longitud cruda, y por bloque: longitud comprimida, longitud cruda y xxHash64) y una cola de tamaño fijo con la posición del índice y su xxHash64. El índice va al final para escribir en un solo pase; un archivo sin cola válida está truncado.
 
-- **Fallecidos:** no se separan ni se archivan aparte (ADR-0006 P7). Medido: ≈ 0,28 KB por ficha; 10 000 fallecidos ≈ 3 MB. `[PREGUNTA]` P6.
+- **Fallecidos:** no se separan ni se archivan aparte (ADR-0006 P7). Medido: ≈ 0,28 KB por ficha; 10 000 fallecidos ≈ 3 MB. decisión del usuario (2026-12-02), P6.
 
 ### D5. Terreno: semilla + trozos editados enteros (T-B) con filtro F
 - Se guarda lo que fija ADR-0008 D10 (a): la lista de trozos editados y, de cada uno, la altura completa (16 × 16 `int32`), más las capas dispersas. La base de la columna y la referencia de F3 no se guardan: se regeneran.
-- La sección de altura lleva el **filtro F** (diferencia horizontal y separación de los cuatro planos de bytes antes de comprimir): ×2 en esa sección. `[PREGUNTA]` P1.
+- La sección de altura lleva el **filtro F** (diferencia horizontal y separación de los cuatro planos de bytes antes de comprimir): ×2 en esa sección. decisión del usuario (2026-12-02), P1.
 - No se guardan diferencias con el terreno generado (T-C): ahorra menos del 1 % del archivo y obliga a tener la altura generada al guardar.
 
 ### D6. Respaldo ante un cambio del generador: instantánea opcional
-- Sección `terreno-instantanea` (T-A: altura, base de la columna y referencia de F3, 14 B por celda, con filtro F), **desactivada por defecto**. `[PREGUNTA]` P2.
+- Sección `terreno-instantanea` (T-A: altura, base de la columna y referencia de F3, 14 B por celda, con filtro F), **desactivada por defecto**. decisión del usuario (2026-12-02), P2.
 - Se escribe en dos casos: (1) **versión de transición**: la última versión del juego anterior a un cambio del generador la activa en todos los guardados, para que la versión siguiente pueda cargarlos; (2) **partida autónoma**: una partida cargada desde su instantánea con un generador distinto queda con `terreno_autonomo = sí` y la lleva en todos sus guardados desde entonces (+12 MB a 4 km y +30 MB a 8 km).
 - Al cargar: si la versión del generador coincide y el hash del valle regenerado coincide, la instantánea se ignora. Si algo difiere y hay instantánea, se carga de ella. Si difiere y no la hay, la carga se rechaza con el motivo («el valle de esta partida no se puede reconstruir con esta versión»).
 - Un hash del valle distinto con la misma versión del generador (mod de datos que cambia la generación con otra versión menor, o un defecto) se trata igual.
 
 ### D7. Formato de bloques y verificación
-- Cada sección se parte en **bloques de 4 MB** de bytes crudos, comprimidos por separado, cada uno con el **xxHash64 de su contenido crudo**. Permite comprimir y descomprimir con varios hilos, leer por partes y localizar un daño. `[PREGUNTA]` P3.
+- Cada sección se parte en **bloques de 4 MB** de bytes crudos, comprimidos por separado, cada uno con el **xxHash64 de su contenido crudo**. Permite comprimir y descomprimir con varios hilos, leer por partes y localizar un daño. decisión del usuario (2026-12-02), P3.
 - Compresión y filtro se declaran **por sección** en el índice: una sección puede ir sin comprimir, y un filtro nuevo es un identificador nuevo sin cambiar `version_formato`.
 - Dos guardados del mismo estado dan los mismos bytes crudos (criterio 2). Los bytes comprimidos solo se garantizan iguales con la misma versión del runtime de .NET.
 - El archivo se escribe en un temporal junto al destino y se renombra al terminar: un fallo a mitad nunca daña el guardado anterior.
 - El tamaño de bloque y los identificadores de filtro son constantes técnicas del formato, en el código y en la cabecera, no en `data/`.
 
 ### D8. Compresión
-- **Deflate `Fastest` de la BCL con 4 hilos**, filtro F solo en rejillas de altura (pierde en agua y humedad). Sin dependencias nuevas. `[PREGUNTA]` P4.
+- **Deflate `Fastest` de la BCL con 4 hilos**, filtro F solo en rejillas de altura (pierde en agua y humedad). Sin dependencias nuevas. decisión del usuario (2026-12-02), P4.
 - El número de hilos es un valor técnico interno; no debe quitar núcleos a la simulación durante un guardado en segundo plano.
 
 ### D9. Guardado en segundo plano: copia en la frontera (G-2)
-- En la frontera, el hilo de simulación **copia** el estado a búferes del guardado (`CaptureForSave`): las tablas y rejillas grandes, array a array; los sistemas pequeños pueden serializarse directamente a un búfer. Después la simulación sigue. Un hilo en segundo plano serializa, calcula el hash del pie, comprime y escribe a partir de la copia. `[PREGUNTA]` P5 y P11.
+- En la frontera, el hilo de simulación **copia** el estado a búferes del guardado (`CaptureForSave`): las tablas y rejillas grandes, array a array; los sistemas pequeños pueden serializarse directamente a un búfer. Después la simulación sigue. Un hilo en segundo plano serializa, calcula el hash del pie, comprime y escribe a partir de la copia. decisión del usuario (2026-12-02), P5 y P11.
 - La copia **no es la publicación** de ADR-0010 ni comparte sus búferes: la publicación copia lo que la vista necesita en la fase 7 de cada paso; el guardado copia todo el estado, una vez, tras la fase 7 del paso k. Ninguna de las dos escribe estado, así que el hash no depende de que haya un guardado en curso (criterio 4).
 - **Un guardado a la vez.** Una petición con otro en curso se rechaza o espera, según diga `partida/guardado`; nunca se solapan dos copias.
 - **Sin memoria para la copia** o por petición del anfitrión (SimCli, tests, «guardar y salir»): se guarda **congelando** (G-1), con `ExportState` sobre el estado vivo. Un test comprueba que los dos caminos dan los mismos bytes crudos.
@@ -190,10 +190,10 @@ La tabla no es un esquema: el contenido exacto de cada sección lo declara su du
 - **Datos:** un ID renombrado entre versiones se resuelve con una tabla de alias de migración (D11).
 - **Parámetros que manda el guardado** (`paso_mundo_s`, `subpasos_por_dia_natural`, R, calendario): solo una migración explícita los cambia.
 - **Versión del azar o `DetMath.Version` distintas:** el estado se carga igual; la partida deja de ser reproducible paso a paso frente a la versión anterior, y queda anotado en el historial de versiones de la cabecera.
-- **Antes del vertical slice no se promete compatibilidad:** un cambio de `StateVersion` puede invalidar los guardados de desarrollo. `[PREGUNTA]` P15.
+- **Antes del vertical slice no se promete compatibilidad:** un cambio de `StateVersion` puede invalidar los guardados de desarrollo. decisión del usuario (2026-12-02), P15.
 
 ### D11. ID de contenido ausente (TR-guardado-003)
-- Al importar, cada lista de IDs de texto se resuelve contra el registro de contenido cargado con los mods **del guardado** (D12). Orden: (1) el ID existe; (2) existe un alias de migración (ID renombrado); (3) si no, **la carga se rechaza antes de entrar**, con la lista de IDs que faltan y el sistema que los usa. No se inventa un sustituto ni se borra nada. `[PREGUNTA]` P13.
+- Al importar, cada lista de IDs de texto se resuelve contra el registro de contenido cargado con los mods **del guardado** (D12). Orden: (1) el ID existe; (2) existe un alias de migración (ID renombrado); (3) si no, **la carga se rechaza antes de entrar**, con la lista de IDs que faltan y el sistema que los usa. No se inventa un sustituto ni se borra nada. decisión del usuario (2026-12-02), P13.
 - Es una sola política para almacenamiento, zonas, edificios, recolección, minería, recursos, cultivos, sustratos y ciclo de vida, aplicada por el lector común, no por cada sistema.
 - Un ID nuevo que el guardado no conoce no es un problema: no hay filas que lo usen.
 
@@ -210,7 +210,7 @@ La tabla no es un esquema: el contenido exacto de cada sección lo declara su du
 4. **Regenerar el valle** entero desde la semilla normalizada (o leer la instantánea si `terreno_autonomo`), a la vez que se leen y descomprimen las secciones. Comprobar el hash del valle (D6).
 5. Importar las secciones en orden ordinal de `SystemId`; aplicar los trozos editados sobre el valle regenerado.
 6. `RebuildDerived` de todos los sistemas; subir al solver el estado del agua y de la humedad.
-7. Calcular el hash del estado y compararlo con el del pie. `[PREGUNTA]` P16.
+7. Calcular el hash del estado y compararlo con el del pie. decisión del usuario (2026-12-02), P16.
 8. Entrar **En pausa a 1x** con la fecha y hora guardadas (tiempo, caso 10); los avisos ya activos no cuentan como nuevos.
 
 - La carga construye un mundo nuevo: hasta que termina bien, la partida en curso (si la hay) no se toca. No existe la carga parcial.
@@ -220,7 +220,7 @@ La tabla no es un esquema: el contenido exacto de cada sección lo declara su du
 - Bloque con xxHash64 distinto, índice o cabecera dañados, validación de importación fallida o hash del pie distinto: **la carga se rechaza** nombrando la sección. No se repara ni se carga a medias.
 - Excepción: las secciones fuera del hash. Si `presentacion` está dañada se entra con la cámara por defecto; si lo está `registro-ordenes`, se entra con el registro vacío desde ese paso y se avisa.
 - xxHash64 detecta daños accidentales, no manipulación; proteger el guardado contra trampas no es un objetivo.
-- **Guardado automático** (frecuencia, número de ranuras, rotación) y ranuras: son de `partida/guardado`, con sus valores en `data/` o en los ajustes del jugador. Este ADR solo garantiza el mecanismo: en segundo plano, uno a la vez, escritura atómica. `[PREGUNTA]` P12.
+- **Guardado automático** (frecuencia, número de ranuras, rotación) y ranuras: son de `partida/guardado`, con sus valores en `data/` o en los ajustes del jugador. Este ADR solo garantiza el mecanismo: en segundo plano, uno a la vez, escritura atómica. decisión del usuario (2026-12-02), P12.
 
 ### Diagrama
 ```
@@ -402,7 +402,7 @@ Medido en SP-9 (**M**; una máquina: i7-13700HX, 31,7 GB, SSD, .NET 8; estado y 
 - **CPU por paso:** 0 fuera de un guardado. Durante uno en segundo plano, el paso sintético se frenó un 12,6 % a 8 km.
 - **Peso por sección** (4 km, comprimido): plantas 11,6 MB por 10⁶; humedad 15,8; suelo 7,5; agua 1,95; terreno 0,5; colonos (1000 vivos + 5000 fallecidos) 0,86; registro de órdenes y cola 0,25.
 - **Sin medir (E):** cálculo y comprobación del hash del pie; lectura del solver de GPU en la frontera (8–9 ms citados para la lámina); humedad real.
-- **Presupuestos propuestos** (TR-guardado-004; `[PREGUNTA]` P8), en la máquina de medición mientras el hardware objetivo siga abierto (R-04):
+- **Presupuestos propuestos** (TR-guardado-004; decisión del usuario (2026-12-02), P8), en la máquina de medición mientras el hardware objetivo siga abierto (R-04):
 
 | | 4 km | 8 km |
 |---|---|---|
@@ -458,27 +458,27 @@ Sin subagentes (regla de ahorro de la sesión): las dos revisiones de la skill l
 Aprobar el contrato (D1, D2, D4) cuanto antes, porque condiciona la primera historia de cada sistema, y las decisiones de formato con las recomendadas del SP-9: **T-B con filtro F, instantánea opcional solo ante un cambio del generador, bloques de 4 MB con xxHash64, Deflate `Fastest` con 4 hilos, G-2 con G-1 como modo de reserva, fallecidos sin separar y registro de órdenes entero.** G-3 solo se estudia si la memoria real a 8 km no cabe. Los presupuestos de P8 se fijan ahora como provisionales y se revisan con la primera partida real.
 
 ## Decisión del usuario
-**Pendiente.**
+**2026-12-02.** El usuario confirma P1–P7 (medidas en SP-9), los presupuestos provisionales de P8 y la memoria de P11, y el resto (P9, P10, P12–P17), todo con la recomendada. Aprobado el 2026-12-02. Quedan abiertas, sin bloquear, la especificación `partida/guardado` (ranuras, autoguardado, `metadatos`, mensajes) y el hardware objetivo (R-04).
 
 ## Preguntas abiertas
 Las siete recomendadas del SP-9 (P1–P7), sus cinco preguntas nuevas (P8–P12) y cinco de este ADR (P13–P17).
 
-- **P1.** `[PREGUNTA: aplicada la recomendada — T-B, trozos editados enteros, con filtro F]` Terreno: T-B + F, T-C (diferencias) o T-A como formato único.
-- **P2.** `[PREGUNTA: aplicada la recomendada — instantánea opcional, desactivada por defecto; versión de transición y partida autónoma]` Respaldo ante un cambio del generador: opcional, siempre, ninguno, o conservar generadores antiguos.
-- **P3.** `[PREGUNTA: aplicada la recomendada — secciones en bloques de 4 MB con xxHash64 por bloque]` Formato: bloques o un solo flujo comprimido.
-- **P4.** `[PREGUNTA: aplicada la recomendada — Deflate Fastest con 4 hilos]` Compresión: Deflate rápido, Brotli 1, una más fuerte para «guardar y salir», o ninguna.
-- **P5.** `[PREGUNTA: aplicada la recomendada — G-2, copia en la frontera y escritura en otro hilo, con G-1 de reserva]` Guardado sin parar: G-2, G-1 o G-3.
-- **P6.** `[PREGUNTA: aplicada la recomendada — fallecidos sin separar]` Archivado de fallecidos (ADR-0006 P7).
-- **P7.** `[PREGUNTA: aplicada la recomendada — registro de órdenes entero]` Recorte del registro de órdenes (ADR-0003 P13).
-- **P8.** `[PREGUNTA: aplicada la recomendada — presupuestos provisionales de la tabla de «Rendimiento», en la máquina de medición]` Presupuestos de tamaño y de tiempo de TR-guardado-004.
-- **P9.** `[PREGUNTA: aplicada la recomendada — no cambiar la exportación de plantas de ADR-0006; si hace falta, un filtro por columna declarado en la sección, medido con una partida real]` Exportación más compacta de plantas (28 B por planta; 104–114 MB con 10⁷).
-- **P10.** `[PREGUNTA: aplicada la recomendada — no decidir ahora; la humedad se guarda exacta y se mide con la simulación de ADR-0013 cuando exista]` Humedad: el ruido sintético en los bits bajos impide comprimirla (×1,45); falta el dato real.
-- **P11.** `[PREGUNTA: aplicada la recomendada — aceptar duplicar la memoria; modo congelado si no hay memoria; G-3 solo si la medida real a 8 km no cabe]` Memoria durante un guardado en segundo plano.
-- **P12.** `[PREGUNTA: aplicada la recomendada — el guardado automático (frecuencia y ranuras) se decide en la especificación partida/guardado; este ADR solo da el mecanismo]` Dónde se decide el guardado automático.
-- **P13.** `[PREGUNTA: aplicada la recomendada — alias de migración y, si no lo hay, rechazar la carga antes de entrar con la lista de IDs]` Política de ID ausente (TR-guardado-003). Alternativas: retirar las entidades que lo usan con una limpieza determinista, o un tipo sustituto inerte.
-- **P14.** `[PREGUNTA: aplicada la recomendada — R manda el guardado, como paso_mundo_s y subpasos_por_dia_natural]` Si cambia R en `data/`, una partida guardada sigue con su R hasta una migración explícita.
-- **P15.** `[PREGUNTA: aplicada la recomendada — sin compatibilidad prometida antes del vertical slice]` Desde cuándo se garantiza que un guardado antiguo carga.
-- **P16.** `[PREGUNTA: aplicada la recomendada — comprobar el hash del pie en toda carga, también en el juego, salvo que la medida diga que pesa]` Coste sin medir.
-- **P17.** `[PREGUNTA: aplicada la recomendada — no se guarda en Detenido; lo confirma partida/guardado]` Guardar durante el asentamiento inicial (pendiente de `partida/tiempo`).
+- **P1.** `[decisión del usuario, 2026-12-02 — T-B, trozos editados enteros, con filtro F]` Terreno: T-B + F, T-C (diferencias) o T-A como formato único.
+- **P2.** `[decisión del usuario, 2026-12-02 — instantánea opcional, desactivada por defecto; versión de transición y partida autónoma]` Respaldo ante un cambio del generador: opcional, siempre, ninguno, o conservar generadores antiguos.
+- **P3.** `[decisión del usuario, 2026-12-02 — secciones en bloques de 4 MB con xxHash64 por bloque]` Formato: bloques o un solo flujo comprimido.
+- **P4.** `[decisión del usuario, 2026-12-02 — Deflate Fastest con 4 hilos]` Compresión: Deflate rápido, Brotli 1, una más fuerte para «guardar y salir», o ninguna.
+- **P5.** `[decisión del usuario, 2026-12-02 — G-2, copia en la frontera y escritura en otro hilo, con G-1 de reserva]` Guardado sin parar: G-2, G-1 o G-3.
+- **P6.** `[decisión del usuario, 2026-12-02 — fallecidos sin separar]` Archivado de fallecidos (ADR-0006 P7).
+- **P7.** `[decisión del usuario, 2026-12-02 — registro de órdenes entero]` Recorte del registro de órdenes (ADR-0003 P13).
+- **P8.** `[decisión del usuario, 2026-12-02 — presupuestos provisionales de la tabla de «Rendimiento», en la máquina de medición]` Presupuestos de tamaño y de tiempo de TR-guardado-004.
+- **P9.** `[decisión del usuario, 2026-12-02 — no cambiar la exportación de plantas de ADR-0006; si hace falta, un filtro por columna declarado en la sección, medido con una partida real]` Exportación más compacta de plantas (28 B por planta; 104–114 MB con 10⁷).
+- **P10.** `[decisión del usuario, 2026-12-02 — no decidir ahora; la humedad se guarda exacta y se mide con la simulación de ADR-0013 cuando exista]` Humedad: el ruido sintético en los bits bajos impide comprimirla (×1,45); falta el dato real.
+- **P11.** `[decisión del usuario, 2026-12-02 — aceptar duplicar la memoria; modo congelado si no hay memoria; G-3 solo si la medida real a 8 km no cabe]` Memoria durante un guardado en segundo plano.
+- **P12.** `[decisión del usuario, 2026-12-02 — el guardado automático (frecuencia y ranuras) se decide en la especificación partida/guardado; este ADR solo da el mecanismo]` Dónde se decide el guardado automático.
+- **P13.** `[decisión del usuario, 2026-12-02 — alias de migración y, si no lo hay, rechazar la carga antes de entrar con la lista de IDs]` Política de ID ausente (TR-guardado-003). Alternativas: retirar las entidades que lo usan con una limpieza determinista, o un tipo sustituto inerte.
+- **P14.** `[decisión del usuario, 2026-12-02 — R manda el guardado, como paso_mundo_s y subpasos_por_dia_natural]` Si cambia R en `data/`, una partida guardada sigue con su R hasta una migración explícita.
+- **P15.** `[decisión del usuario, 2026-12-02 — sin compatibilidad prometida antes del vertical slice]` Desde cuándo se garantiza que un guardado antiguo carga.
+- **P16.** `[decisión del usuario, 2026-12-02 — comprobar el hash del pie en toda carga, también en el juego, salvo que la medida diga que pesa]` Coste sin medir.
+- **P17.** `[decisión del usuario, 2026-12-02 — no se guarda en Detenido; lo confirma partida/guardado]` Guardar durante el asentamiento inicial (pendiente de `partida/tiempo`).
 - `partida/guardado` no tiene especificación: el contenido de `metadatos`, las ranuras y los mensajes quedan abiertos hasta que exista.
 - Hardware objetivo abierto (R-04): los presupuestos valen para la máquina de medición.
