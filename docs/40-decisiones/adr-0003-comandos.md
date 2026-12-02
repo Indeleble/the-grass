@@ -353,3 +353,6 @@ Las preguntas 1 a 11 (D1 a D11) están confirmadas con la recomendada: **decisi�
 3. Preguntas 7b y 7c renumeradas a 8 y 9; las siguientes pasan a 10 a 13.
 
 **Aprobación: pendiente de la principal** (`/architecture-decision aprobar ADR-0003`, a la vez o antes que ADR-0002).
+
+## Notas posteriores
+- **2026-12-02 (revisión de arquitectura, texto residual; admin; sin cambiar ninguna decisión ni texto anterior).** Estado real: este ADR está **aprobado desde el 2026-12-01**, con las decisiones del usuario de esa fecha (D1 a D11 con las recomendadas y el instante del viaje encadenado en la clave de orden). Las dos menciones «aprobación pendiente de la principal» (Resumen y «Decisión del usuario») y la `fecha: 2026-11-30` de la cabecera son anteriores a la aprobación; la fecha de aprobación es 2026-12-01.
