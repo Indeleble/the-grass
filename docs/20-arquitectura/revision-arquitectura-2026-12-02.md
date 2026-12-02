@@ -281,6 +281,15 @@ Leído por tramos: **Base, CONCERNS** (conflicto 1 y lo no verificado del motor)
 - **`/gate-check` de arquitectura a producción: todavía no.** Faltan los ADR de Núcleo (0014, 0015, 0016, 0022, 0023 y 0020 en parte), el manifiesto y `tools/SimCli` (el esqueleto tiene `src/Game`, `src/ModApi`, `src/Simulation` y `tests/Simulation.Tests`). Si el usuario quiere una puerta parcial solo para la Base, es defendible y debe decirse así.
 - Repetir `/architecture-review` después de cada ADR nuevo; con uno o dos ADR nuevos basta el modo `cobertura`.
 
+## Decisiones del usuario (2026-12-02)
+1. **Conflicto 1 (`float`): excepción acotada.** `PathVertex` pasa a enteros de milímetro. El caudal por cara queda en `float32` solo como almacén del estado del agua, con exención nominal y cerrada en el test de arquitectura. Se escriben notas posteriores en ADR-0004 y ADR-0010.
+2. **Conflicto 2 (hash): redacción por solver.** Con `CpuWaterSolver`, el objetivo es el mismo hash en todos los equipos, pendiente de P11. Con la GPU, el mismo hash solo en la misma máquina y con el mismo solver durante toda la partida. SimCli y los tests usan CPU. Se escriben notas posteriores en ADR-0001, 0002, 0004 y 0013.
+3. **Cierre del día:** 50 ms de simulación más 10 ms de publicación, separados.
+4. **Barro de caminos:** usa la H del mismo día (foto de ADR-0013). Va por `/propagate-design-change` a `logistica/caminos`.
+5. **TR-terra-011:** su resto pasa a ADR-0016.
+6. **Mods en el MVP (decisión pendiente 13):** solo el registro de contenido con parches y la frontera de ModApi, sin cargador.
+7. **Puerta parcial:** se empiezan las épicas de la Base en cuanto el conflicto 1 esté aplicado y el manifiesto de control hecho. Los ADR de Núcleo siguen en paralelo: 0022, 0023 y 0016 sin spike; después SP-6, 0014 y 0015; también 0020 en parte.
+
 ## Huellas
 `git hash-object`, primeros 10 caracteres, tomadas al escribir. `HEAD` = 7201292.
 
