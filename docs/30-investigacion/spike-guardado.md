@@ -89,6 +89,8 @@ Cambios posteriores a los criterios: ninguno.
 ## Registro de ejecución
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
+| 2026-12-01 | 28cc84f | prueba: `det --size 4000 --pasos 6 --modos A,B,C --codecs C1` y `guardar --reps 1 --warm 0` (sin archivo) | i7-13700HX, 24 hilos, 31,7 GB | Banco correcto: continuidad igual en T-A/T-B/T-C; no cuenta como medida |
+| 2026-12-01 | 28cc84f | `pwsh scripts/medir-guardado.ps1` (tanda única G1–G6) | i7-13700HX, 24 hilos, 31,7 GB | ver Resultados |
 
 ## Resultados
 Pendiente.
