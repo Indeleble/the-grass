@@ -320,6 +320,9 @@ Aprobar D1–D10 con las recomendadas, y medir los criterios 4 y 5 en la primera
 
 **Decisión del usuario: pendiente.**
 
+## Decisión del usuario
+**2026-12-02.** El usuario confirma las diez recomendadas (D1–D10, preguntas 1–10 de abajo). La aprobación y las propagaciones quedan para la próxima sesión con Sonnet (decisión del usuario: no gastar Fable en tareas mecánicas). Al aprobar, cada `[PREGUNTA]` de abajo pasa a «decisión del usuario, 2026-12-02».
+
 ## Preguntas abiertas
 1. [PREGUNTA] D1: ¿módulo `Simulation.Geometry` dentro de `Simulation` (recomendada) o ensamblado propio?
 2. [PREGUNTA] D2: ¿se acepta cambiar «doble precisión» de TR-trazado-003 y 004 por enteros de milímetro con predicados exactos? Recomendada: sí (sigue la decisión del 2026-12-02).
