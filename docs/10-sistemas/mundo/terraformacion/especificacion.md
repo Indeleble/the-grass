@@ -573,7 +573,7 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 - **Huella del acopio** en planta según su capacidad.
 - **Prioridad entre reservas** de las existencias cuando varias obras piden lo mismo (antigüedad o identificador), con `logistica/transporte`.
 - **Rango y precisión de la altura** del mundo, porque la roca no tiene fondo.
-- **Tope de ediciones del terreno por fotograma** y cálculo incremental del plano fuera del hilo principal.
+- **Tope de ediciones del terreno por fotograma** y cálculo incremental del plano fuera del hilo principal. **El cálculo incremental del plano fuera del hilo principal queda resuelto en ADR-0016 D9** (aprobado el 2026-12-02): el plano (celdas de cada tramo, alturas objetivo, volúmenes, taludes y muros) se calcula dentro de la consulta de la vista previa, en un hilo de trabajo, y se reutiliza por tramo cuando ni su geometría ni el terreno que toca han cambiado; el resultado incremental es idéntico al completo. Vale también para la terraformación que pide un camino de rasante fija. El tope de ediciones por fotograma sigue pendiente de su ADR.
 - **Frontera con `agua/obras-hidraulicas`:** canales más finos que la celda como objetos sobre el terreno (R-04, R-06).
 - **Guardado del terreno editado:** semilla más ediciones, o cambios por zona. Lo comparte con `mundo/generacion-del-mapa`.
 - **Invalidación** de lo que depende del terreno al cambiar un tramo: plantas, colisión y rutas.

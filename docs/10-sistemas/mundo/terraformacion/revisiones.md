@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
+Fuente: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones». Modo admin; `estado` sin cambios. «Pendiente de arquitectura»: el cálculo incremental del plano fuera del hilo principal queda resuelto en ADR-0016 D9 (resto de TR-terra-011); el tope de ediciones del terreno por fotograma sigue pendiente. Sin cambio de reglas ni de criterios.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **IDs duplicados CA-29c/29d** (aviso conocido 3): los dos criterios de obra hidráulica (cara con acequia; tierra de la acequia como acopio) pasan a **CA-29e** y **CA-29f**; los de acopios (excedente repartido; acopio automático) conservan CA-29c y CA-29d. Sin cambio en la especificación (no cita esos IDs). La «columna bajo acequia» no tiene marca `[PREGUNTA]` aquí: la decisión del usuario (2026-11-30, «No construible») ya está en la regla 11.
 
