@@ -1,0 +1,14 @@
+# det det --size 4000 --plantas 1000000 --editados 0.05 --pasos 20 --modos A,B,C --codecs C0,C1 --hilos1 --control --out C:\GameDev\The Grass\.claude\worktrees\spike-guardado\prototypes\spike-guardado\resultados\2026-12-01-g5-det-4km.txt
+# 2026-12-01 20:44 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# estado size=4000 plantas=1000000 editados=781/15625 gen_ms=2320.6 sintetico_ms=394.3 pila=52985 subidas=2310 canales=2480
+G5 control volumen_agua_igual=si (179171389) hash_cambia_con_los_pasos=si
+G5 control_negativo resto_olvidado_detectado=si
+G5 20_pasos_1_hilo_igual_24_hilos=si hash=5a500ced8d10f123
+G5 modo=T-A codec=ninguna mismos_bytes=si cargado_igual_frontera=si continuidad_10+guardar+cargar+10_igual_20=si hash=5a500ced8d10f123
+G5 modo=T-A codec=deflate-rapida mismos_bytes=si cargado_igual_frontera=si continuidad_10+guardar+cargar+10_igual_20=si hash=5a500ced8d10f123
+G5 modo=T-B codec=ninguna mismos_bytes=si cargado_igual_frontera=si continuidad_10+guardar+cargar+10_igual_20=si hash=5a500ced8d10f123
+G5 modo=T-B codec=deflate-rapida mismos_bytes=si cargado_igual_frontera=si continuidad_10+guardar+cargar+10_igual_20=si hash=5a500ced8d10f123
+G5 modo=T-C codec=ninguna mismos_bytes=si cargado_igual_frontera=si continuidad_10+guardar+cargar+10_igual_20=si hash=5a500ced8d10f123
+G5 modo=T-C codec=deflate-rapida mismos_bytes=si cargado_igual_frontera=si continuidad_10+guardar+cargar+10_igual_20=si hash=5a500ced8d10f123
+G5 segundo_plano modo=T-C codec=deflate-rapida archivo_igual_frontera=si simulacion_sigue_igual=si
+G5 resumen todo_igual=si peak_working_set_mb=4934

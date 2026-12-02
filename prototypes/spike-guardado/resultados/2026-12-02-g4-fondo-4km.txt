@@ -1,0 +1,6 @@
+# fondo fondo --size 4000 --plantas 1000000 --editados 0.05 --reps 3 --out C:/GameDev/The Grass/.claude/worktrees/spike-guardado/prototypes/spike-guardado/resultados/2026-12-02-g4-fondo-4km.txt
+# 2026-12-02 08:39 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# estado size=4000 plantas=1000000 editados=781/15625 gen_ms=2209.1 sintetico_ms=453.7 pila=52985 subidas=2310 canales=2480
+G4 paso_basal_ms med=10.27 max=14.00 hilos_sim=20
+G4 size=4000 plantas=1000000 modo=T-C codec=deflate-rapida congelar_parada_ms med=493.0 max=533.6 | copia_parada_ms med=21.7 max=26.5 segundo_plano_ms med=743.0 max=745.0 pasos_durante=360 paso_durante_ms med=5.83 max=18.05 frenada_pct=-43.2 hash_cargado_igual_frontera=si
+G6 G4 size=4000 peak_working_set_mb=2191

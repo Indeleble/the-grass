@@ -1,0 +1,8 @@
+# guardar guardar --size 8000 --plantas 10000000 --editados 0.25 --modos C --reps 3 --warm 0 --out C:/GameDev/The Grass/.claude/worktrees/spike-guardado/prototypes/spike-guardado/resultados/2026-12-02-g2-8000-10000000-25-C.txt
+# 2026-12-02 08:38 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# estado size=8000 plantas=10000000 editados=15625/62500 gen_ms=6195.2 sintetico_ms=937.1 pila=984611 subidas=49800 canales=49776
+G2 size=8000 plantas=10000000 editados=25% modo=T-C codec=ninguna crudo_mb=711.89 disco_mb=711.89 serializar_ms=103.0/104.6 comprimir_ms=118.0/122.3 escribir_ms=510.1/511.2 total_ms=729.3/733.9 hilos_comp=4
+G3 size=8000 plantas=10000000 editados=25% modo=T-C codec=ninguna leer_archivo_ms=253.9/295.2 descomprimir_ms=110.9/117.5 parse_sistemas_ms=163.1/210.9 espera_regeneracion_ms=5037.5/5054.2 regeneracion_valle_ms=5206.8/5266.8 hash_valle_ms=70.6/71.0 aplicar_trozos_ms=7.4/8.0 indices_derivados_ms=59.8/72.0 total_ms=5759.7/5764.7 hash_igual=si
+G2 size=8000 plantas=10000000 editados=25% modo=T-C codec=deflate-rapida crudo_mb=711.89 disco_mb=224.46 serializar_ms=101.1/102.1 comprimir_ms=1565.2/1577.7 escribir_ms=192.9/196.3 total_ms=1851.1/1874.6 hilos_comp=4
+G3 size=8000 plantas=10000000 editados=25% modo=T-C codec=deflate-rapida leer_archivo_ms=66.9/77.0 descomprimir_ms=162.4/183.2 parse_sistemas_ms=191.6/214.0 espera_regeneracion_ms=5150.3/5158.6 regeneracion_valle_ms=5344.5/5375.3 hash_valle_ms=70.9/71.3 aplicar_trozos_ms=7.5/12.8 indices_derivados_ms=60.5/65.5 total_ms=5746.4/5748.7 hash_igual=si
+G6 size=8000 plantas=10000000 editados=25% peak_working_set_mb=7232

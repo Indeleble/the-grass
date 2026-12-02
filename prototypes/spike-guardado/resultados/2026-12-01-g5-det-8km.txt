@@ -1,0 +1,7 @@
+# det det --size 8000 --plantas 10000000 --editados 0.25 --pasos 10 --modos C --codecs C1 --out C:\GameDev\The Grass\.claude\worktrees\spike-guardado\prototypes\spike-guardado\resultados\2026-12-01-g5-det-8km.txt
+# 2026-12-01 20:44 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# estado size=8000 plantas=10000000 editados=15625/62500 gen_ms=6421.8 sintetico_ms=1174.5 pila=984611 subidas=49800 canales=49776
+G5 control volumen_agua_igual=si (338586460) hash_cambia_con_los_pasos=si
+G5 modo=T-C codec=deflate-rapida mismos_bytes=si cargado_igual_frontera=si continuidad_5+guardar+cargar+5_igual_10=si hash=fde2d46f5fc85f15
+G5 segundo_plano modo=T-C codec=deflate-rapida archivo_igual_frontera=si simulacion_sigue_igual=si
+G5 resumen todo_igual=si peak_working_set_mb=11820
