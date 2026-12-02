@@ -10,6 +10,14 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
+Fuente: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones». Modo admin; `estado` sin cambios; sin cambio de reglas ni de criterios.
+- «Pendiente de arquitectura»: párrafo inicial que da por resueltos en ADR-0016 la consulta de la vista previa, la geometría del fantasma, la geometría de uniones, la precisión, el ajuste del trazo libre y el imán con la proyección; el dibujo sigue en ADR-0017.
+- «Doble precisión» pasa a **enteros de milímetro con predicados exactos** en «Geometría de uniones robusta» y en «Precisión» (decisión del usuario, 2026-12-02); el comando lleva milímetros enteros, no metros.
+- Parámetro nuevo `tolerancia_trazo_libre_m` (0,5 m, provisional). `[PREGUNTA: aplicada la recomendada]` su rango seguro, 0,1–2 m (pregunta abierta 15).
+- `tolerancia_geometrica_m`: el rango seguro pasa de 0,0001–0,01 a 0,001–0,01, porque ADR-0016 D2 no admite menos de 1 mm. El valor inicial no cambia.
+- `pruebas.md`: sin cambios (I7 ya cuantiza a `tolerancia_geometrica_m`).
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **D-A9** (recomendada del informe, sin pregunta nueva): «trazar sin cifras es el camino por defecto», en Visión general de `especificacion.md` y en la Fantasía de `extension.md`; criterio nuevo CA-78k. **Columna bajo una cara con acequia**: la `[PREGUNTA]` pasa a decisión del usuario (2026-11-30) y se cierra la pregunta abierta 14. **D-A5** (interfaz): sin cambio en este documento; la reasignación automática y el límite de `residuos_vegetales` son de trabajo y recolección. `estado` sin cambios.
 

@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Caminos
 
+## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
+Fuentes: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones», y `docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 4 del usuario. Modo admin; `estado` sin cambios.
+- **Barro con la humedad del mismo día** (decisión del usuario, 2026-12-02): el barro lee la foto de humedad del día que cierra (ADR-0013 D2), no la del día anterior. Corregidas la fila «Barro» de Cadencias y el párrafo «Paso diario diferido (C3)»; el reintento diario del rescate sigue leyendo los estados y tramos cortados del día anterior. CA-96 corregido.
+- **Huella del camino en celdas** (regla 1; decisión del usuario, 2026-12-02): centros dentro de los polígonos más las celdas que cruza el eje. Criterio nuevo CA-98.
+- **Forma de los trazos** (regla 2): rectas y arcos de circunferencia; la orden de construir lleva los trazos canónicos, no las muestras del cursor.
+- «Pendiente de arquitectura»: representación de la red y pilares junto a un camino, resueltos en ADR-0016 (D3, D4, D10); las primitivas del paso las confirma ADR-0014.
+
 ## Cambio admin (2026-12-01): propagación de ADR-0008 y ADR-0010
 Regla 8, tabla de cadencias y parámetros: caminos confirma `cadencia_lamina_caminos_pasos` (provisional 15 pasos, `data/agua/`; ADR-0010 P8) para leer la lámina de las bandas con histéresis de los sitios y publica a rutas solo la lista de sitios que cambian de banda. La espera bajo agua de obras sigue por paso. Nuevo criterio CA-97. `estado` sin cambios.
 

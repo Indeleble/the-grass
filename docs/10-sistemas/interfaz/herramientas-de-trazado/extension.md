@@ -109,7 +109,7 @@ Las teclas, contextos, niveles, perfiles y asignación por defecto son de `inter
 31. **Subherramientas y plano.** Acequia, Compuerta, Pozo y Shaduf comparten el plano de acequias (regla 27). Se recuerdan el tipo de acequia y la pendiente (regla 9 de la base). (decisión del usuario, 2026-11-30: Acequia, Compuerta, Pozo y Shaduf son subherramientas de una sola herramienta con un plano compartido)
 
 32. **Acequia: trazar** (`obras-hidraulicas`, reglas 2–5; F1).
-    - Se colocan **puntos de control** sobre el terreno (clic o toque). La herramienta los une con la **secuencia de caras de celda contiguas** (4-conexas o en diagonal) más próxima a la línea recta entre puntos consecutivos, y dibuja cada cara con su canal. La resolución de la esquina en diagonal es del ADR de obras hidráulicas (S-7); aquí solo se dibuja lo que resuelva. (decisión del usuario, 2026-11-30: el jugador marca puntos y la herramienta los resuelve a caras; no se pintan caras una a una)
+    - Se colocan **puntos de control** sobre el terreno (clic o toque). La herramienta los une con la **secuencia de caras de celda contiguas** (4-conexas o en diagonal) más próxima a la línea recta entre puntos consecutivos, y dibuja cada cara con su canal. La resolución de la esquina en diagonal es del ADR de obras hidráulicas (S-7); aquí solo se dibuja lo que resuelva. Hasta ese ADR la secuencia es solo 4-conexa (E2; ADR-0016 D5). (decisión del usuario, 2026-11-30: el jugador marca puntos y la herramienta los resuelve a caras; no se pintan caras una a una)
     - El **sentido** es el del trazado: el primer punto es el arranque (aguas arriba), y la solera desciende desde él (F1). Una flecha lo muestra. **Invertir sentido** vuelve a calcular la solera desde el otro extremo. El agua que lleva la acequia es la de hoy en las celdas; la herramienta no la dibuja corriendo.
     - **Tipo de acequia:** los de `data/` (en el MVP, estrecha de 0,5 m y ancha de 1 m: `ancho_acequia_m`). El tipo se aplica a lo que se traza desde ese momento y se cambia en lo ya trazado seleccionándolo (regla 6 de la base). Un mod puede añadir tipos dentro de los rangos de validación.
     - **Pendiente** (`obras-hidraulicas`, regla 3; F1): propuesta `pendiente_trazado_defecto`; el jugador la escribe o la sube y baja en pasos de `paso_pendiente_trazado_m_por_m`, con el rango de datos (0–0,05) y el mismo campo numérico que las alturas (Requisitos de interfaz de la base: foco, Intro, Esc, coma y punto). Es una opción del trazo: la solera nunca sube.
@@ -274,11 +274,11 @@ Las reglas numéricas de construcción son de `agua/obras-hidraulicas` (F1–F4)
 
 ### E1. Celdas de una forma de zona
 
-`celdas(forma) = { c : centro(c) ∈ forma }` para un rectángulo o un polígono; la forma sin ninguna celda se descarta sin preguntar. Se ve en vivo y es lo que se envía (celdas, no la forma). La regla exacta de una celda cortada por el borde y el cálculo con el tamaño de celda del ADR del terreno quedan para el ADR (→ ADR).
+`celdas(forma) = { c : centro(c) ∈ forma }` para un rectángulo o un polígono; la forma sin ninguna celda se descarta sin preguntar. Se ve en vivo y es lo que se envía (celdas, no la forma). La regla exacta de una celda cortada por el borde la fija ADR-0016 D5 (aprobado el 2026-12-02): cuenta el centro de la celda y, si cae justo sobre un borde, entra en el izquierdo o el superior y no en el derecho o el inferior, de modo que dos formas adyacentes nunca comparten ni dejan celdas.
 
 ### E2. Caras de un trazo de acequia
 
-`caras(trazo)` = la secuencia de caras 4-conexas o en diagonal más próxima al segmento entre cada par de puntos de control, con el primer punto como arranque. Resolución en la herramienta y misma que la simulación (el fantasma y la validación usan el mismo cálculo). La esquina en diagonal es del ADR de obras hidráulicas (S-7). Vale para el perfil: el largo de cara L es el de F1 de obras hidráulicas.
+`caras(trazo)` = la secuencia de caras de la **cadena 4-conexa de celdas** más próxima al segmento entre cada par de puntos de control, con el primer punto como arranque (ADR-0016 D5, aprobado el 2026-12-02): las caras son las que separan cada dos celdas consecutivas; cuando el segmento pasa por una esquina, se entra por la celda cuyo centro queda más cerca del segmento. Resolución en la herramienta y misma que la simulación (el fantasma y la validación usan el mismo cálculo). **La esquina en diagonal queda apagada** hasta que el ADR de obras hidráulicas (ADR-0020, prototipo S-7) decida si se admite: hasta entonces una esquina se resuelve con sus dos caras. Vale para el perfil: el largo de cara L es el de F1 de obras hidráulicas.
 
 ## Casos límite
 
@@ -380,9 +380,9 @@ Mientras se use greybox, lo que cuenta es que se lea. Valen todos los requisitos
 
 ## Pendiente de arquitectura (→ ADR)
 
-- **Resolución de puntos a caras** (E2) y esquina en diagonal: es del ADR de obras hidráulicas (S-7); la herramienta usa el mismo cálculo que la simulación para el fantasma.
-- **Resolución de celdas de una forma** (E1) con el tamaño de celda del ADR del terreno.
-- **Consulta de la vista previa** para tres tipos de plano más: una consulta pura por herramienta, con la misma coalescencia y marca «calculando» que la base. El perfil de solera y la lista de celdas inválidas son parte del resultado.
+- **Resolución de puntos a caras** (E2) y esquina en diagonal: es del ADR de obras hidráulicas (S-7); la herramienta usa el mismo cálculo que la simulación para el fantasma. **Resuelto en ADR-0016 D5** (aprobado el 2026-12-02) salvo la diagonal: cadena 4-conexa, con la diagonal apagada hasta ADR-0020.
+- **Resolución de celdas de una forma** (E1) con el tamaño de celda del ADR del terreno. **Resuelto en ADR-0016 D5:** centro de la celda con regla de borde fija; el comando de zona lleva las celdas por tramos de fila.
+- **Consulta de la vista previa** para tres tipos de plano más: una consulta pura por herramienta, con la misma coalescencia y marca «calculando» que la base. El perfil de solera y la lista de celdas inválidas son parte del resultado. **Resuelto en ADR-0016 D7 y D8:** la misma consulta que la base, con un evaluador por dueño del plano; el plano de acequias lleva en el comando la lista de caras ya resuelta, en orden de trazo.
 - **Un plano de zonas o de acequias como un solo comando** frente a N comandos de edificios (regla 27): cómo se sella en la cola de `partida/tiempo`.
 - **Comando de zona con celdas** (no con la forma): tamaño del comando en mapas grandes.
 - **Dibujo de contornos de zonas** (malla, rejilla o textura de índice) y su presupuesto: es de zonas (→ ADR).

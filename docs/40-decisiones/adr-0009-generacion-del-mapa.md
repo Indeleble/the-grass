@@ -382,3 +382,7 @@ Todas llevan la recomendada aplicada; ninguna cambia la técnica.
 - [decisión del usuario, 2026-12-01 — pico de memoria al generar ≤ 512 MB a 4 km (criterio 7)]
 - [PREGUNTA] Días de G del asentamiento y coste de importar en Terrain3D: sin medir; se fijan con ventana (SP-8 o al implementar).
 - [PREGUNTA] Para hidrología: caudal de primavera, k, sección del cauce y coeficiente de Manning (hallazgo 7), recalculado con la pendiente de D3.
+
+## Notas posteriores
+- **2026-12-02 (revisión de arquitectura, texto residual; admin; sin cambiar ninguna decisión ni texto anterior).** Estado real: este ADR está **aprobado desde el 2026-12-01**, con las ocho decisiones y los diez detalles de «Decisión del usuario». «Fecha de la decisión» («Pendiente de aprobación (borrador…)») y la línea «Aprobación del ADR: pendiente» son anteriores a la aprobación.
+- **2026-12-02 (revisión de arquitectura; admin).** El **caudal de primavera quedó cerrado en `agua/hidrologia`** el 2026-12-01: la crecida anual que desborda el cauce se acepta (pregunta 17 de hidrología: 1,83 m³/s, calado ~0,48 m) y `n_manning_asentamiento` = 0,035 (pregunta 18). Las menciones de este ADR que lo dan por abierto (Riesgos, Propagaciones, el encabezado y el punto 8 de «Decisión del usuario», y la última `[PREGUNTA]` de «Preguntas abiertas») están **resueltas** y quedan como registro. De las `[PREGUNTA]` de este ADR solo sigue abierta, sin bloquear, la de los días de G del asentamiento y el coste de importar en Terrain3D.
