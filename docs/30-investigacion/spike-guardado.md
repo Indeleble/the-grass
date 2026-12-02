@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-01
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0009-generacion-del-mapa.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-generacion-b.md]
 origen: nuevo (SP-9 de vision-general.md)
-resultado: pendiente
+resultado: respondida (T-B con F y Deflate rápido; G-2 en segundo plano; determinismo igual en todos los casos)
 ---
 
 # Spike: Guardado (mini), SP-9
@@ -90,27 +90,104 @@ Cambios posteriores a los criterios: ninguno.
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
 | 2026-12-01 | 28cc84f | prueba: `det --size 4000 --pasos 6 --modos A,B,C --codecs C1` y `guardar --reps 1 --warm 0` (sin archivo) | i7-13700HX, 24 hilos, 31,7 GB | Banco correcto: continuidad igual en T-A/T-B/T-C; no cuenta como medida |
-| 2026-12-01 | 28cc84f | `pwsh scripts/medir-guardado.ps1` (tanda única G1–G6) | i7-13700HX, 24 hilos, 31,7 GB | ver Resultados |
+| 2026-12-01 | 28cc84f | `pwsh scripts/medir-guardado.ps1` (tanda única G1–G6) | i7-13700HX, 24 hilos, 31,7 GB | G5 completo; G2/G3 completos salvo T-C a 8 km 10⁷ 25 % (la tanda se paró a petición del usuario); G1 cortado por un fallo del banco (Brotli q5 en bloques ruidosos); G4 sin lanzar |
+| 2026-12-02 | 1956cd5 + arreglo de `Archivo.cs` | `guardar --size 8000 --plantas 10000000 --editados 0.25 --modos C`; `fondo` a 4 y 8 km; `secciones` a 4 km (3 pasadas) y 8 km (1 pasada) | misma máquina | Completan la lista cerrada. Lo ya medido no se repitió |
+
+Arreglo del banco (no cambia métricas ni criterios): `BrotliEncoder` en modo flujo devolvía `DestinationTooSmall` con bloques de 4 MB de la humedad (ruido de celda); se cambia a `BrotliEncoder.TryCompress` con margen. Solo afecta a C3/C4 en G1; G2–G5 no usan Brotli. Los archivos `2026-12-01-g1-*` quedan como registro del corte; valen los `2026-12-02-g1-*`.
 
 ## Resultados
-Pendiente.
+Archivos: `prototypes/spike-guardado/resultados/`. Una sola máquina x64 (i7-13700HX, 24 hilos lógicos, 31,7 GB, SSD, .NET 8.0.34, GC de estación); los tiempos valen para ella. «4 km» y «8 km» son el lado del mapa (2000² y 4000² celdas de 2 m; 15 625 y 62 500 trozos). Mediana/máximo de 3 pasadas salvo que se diga.
+
+### G5 — Determinismo: PASA (criterio «igual en todos»)
+| Caso | Mismos bytes en dos guardados | Cargado = frontera | N/2 + guardar + cargar + N/2 = N | Segundo plano = frontera y la simulación sigue igual |
+|---|---|---|---|---|
+| 4 km 10⁶ 5 %, T-A/T-B/T-C × C0/C1, 20 pasos | sí (6/6) | sí (6/6) | sí (6/6), hash `5a500ced8d10f123` | sí |
+| 8 km 10⁷ 25 %, T-C × C1, 10 pasos | sí | sí | sí, hash `fde2d46f5fc85f15` | sí |
+
+Controles: el volumen de agua se conserva, el hash cambia con los pasos, 1 hilo = 24 hilos, y un control negativo (olvidar guardar un resto de acumulador) se detecta. G3 da `hash_igual=si` en las 42 cargas.
+
+### G1 — Peso por sección (MB sin comprimir → Deflate rápido C1; 5 % editado, 10⁶ plantas salvo «plantas 10⁷»)
+| Sección | 4 km crudo | 4 km C1 | 8 km crudo | 8 km C1 | Nota |
+|---|---|---|---|---|---|
+| Plantas 10⁶ / 10⁷ | 26,7 / 267,0 | 11,6 / 104,6 | 26,7 / 267,0 | 11,6 / 114,1 | 28 B por planta; ×2,3–2,6 |
+| Agua (lámina, caudales por cara, R = 8, lámina pendiente) | 46,7 | 1,95 | 186,9 | 7,6 | ×24: ceros fuera del cauce |
+| Humedad (`W_f` + resto) | 22,9 | 15,8 | 91,6 | 62,4 | ×1,45: el ruido de celda no comprime |
+| Suelo | 15,3 | 7,5 | 61,0 | 29,6 | ×2 |
+| Zonas | 15,3 | 0,08 | 61,0 | 0,30 | casi vacías |
+| Rejilla T-A (instantánea) | 57,8 | 32,6 (F: 11,9) | 231,2 | 134,5 (F: 32,0) | |
+| Rejilla T-B 0 / 5 / 25 % | 3,8 / 5,2 / 10,5 | 0,02 / 0,54 / 2,67 | 15,3 / 20,6 / 41,9 | 0,07 / 2,20 / 10,6 | 0 %: solo capas dispersas y lista de trozos |
+| Rejilla T-C 0 / 5 / 25 % | igual que T-B | 0,02 / 0,48 / 2,43 | igual que T-B | 0,07 / 1,98 / 9,1 | |
+| Colonos (1000 vivos + 5000 fallecidos) | 1,67 | 0,86 | igual | igual | ≈ 0,28 KB por ficha |
+| Registro de órdenes (20 000) + cola (200) | 0,51 | 0,25 | igual | igual | |
+| Montones, edificios, cabecera | 0,13 | 0,06 | igual | igual | |
+
+Compresores (8 km, rejilla T-C 25 %, crudo 41,9 MB): C1 9,1 MB · C3 Brotli q1 8,8 · con filtro F: C1+F 5,0 · C3+F 4,8. C2 y C4 ganan 10–35 % más de tamaño a costa de 3–7× el tiempo de compresión (plantas 10⁷ con C4: 90 MB en 6,8 s de 1 hilo). Brotli q1 comprime ~2× más rápido que C1 pero descomprime ~2× más lento. El filtro F gana ×2–4 en rejillas de altura (T-A, T-B, T-C) y pierde en agua (×24 → ×14) y humedad: solo sirve por sección.
+
+### G2/G3 — Guardar y cargar de extremo a extremo (C1, 4 hilos de compresión)
+| Caso | Modo | Disco MB (crudo) | Guardar s | Cargar s | De la carga, regenerar el valle |
+|---|---|---|---|---|---|
+| 4 km 10⁶ 5 % | T-A | 70,7 (187,1) | 0,78 | 0,12 | — |
+| 4 km 10⁶ 5 % | T-B / T-C | 38,6 / 38,6 (134,5) | 0,40 / 0,36 | 1,26 / 1,26 | 1,18 s |
+| 4 km 10⁶ 25 % | T-B / T-C | 40,8 / 40,6 | 0,35 / 0,35 | 1,26 / 1,27 | 1,17 s |
+| 4 km 10⁷ 5 % | T-A | 163,8 (427,5) | 1,31 | 0,34 | — |
+| 4 km 10⁷ 5 % | T-B / T-C | 131,7 / 131,6 (374,8) | 1,03 / 1,02 | 1,43 / 1,44 | 1,22 s |
+| 8 km 10⁶ 5 % | T-A | 247,2 (660,9) | 2,49 | 0,38 | — |
+| 8 km 10⁶ 5 % | T-B / T-C | 114,9 / 114,7 (450,3) | 1,01 / 0,98 | 5,30 / 5,26 | 5,03 s |
+| 8 km 10⁷ 5 % | T-A | 349,7 (901,2) | 2,71 | 0,62 | — |
+| 8 km 10⁷ 5 % | T-B / T-C | 217,4 / 217,2 (690,6) | 1,69 / 1,70 | 5,44 / 5,45 | 5,09 s |
+| 8 km 10⁷ 25 % | T-B / T-C | 225,9 / 224,5 (711,9) | 1,80 / 1,85 | 5,46 / 5,75 | 5,09–5,34 s |
+
+Sin comprimir (C0): guardar 0,16–0,47 s a 4 km y 0,47–0,95 s a 8 km, con archivos ×3–3,5 mayores; cargar casi igual (la carga la domina la regeneración). Todos los casos quedan muy por debajo de la referencia de 60 s. Pico de memoria del proceso (G6, con generador y estado): 1,8–4,6 GB a 4 km; 5,2–9,3 GB a 8 km.
+
+Terreno con 0 % editado: T-B = T-C = 3,8 MB crudo / 0,02 MB C1 a 4 km. Regeneración por trozo (R2, 0,33 ms/trozo de SP-1, no medida aquí): 15 625 trozos ≈ 5,2 s y 62 500 ≈ 20,6 s en serie, más lenta que regenerar el valle entero (R1: 1,2 s y 5,0 s medidos); R2 solo tendría sentido para trozos sueltos.
+
+### G4 — Guardado sin parar la simulación (T-C, C1; paso sintético con 20 hilos)
+| Caso | Paso basal | G-1 congelar: parada | G-2 copia: parada | G-2: duración en segundo plano | Pasos durante | Frenada del paso | Hash cargado = frontera | Pico de memoria |
+|---|---|---|---|---|---|---|---|---|
+| 4 km 10⁶ 5 % | 10,3 ms | 493 ms (máx. 534) | **21,7 ms** (máx. 26,5) | 0,74 s | 360 | −43 % (artefacto: el paso basal se midió sin calentar) | sí | 2,2 GB |
+| 8 km 10⁷ 25 % | 31,2 ms | 2190 ms (máx. 2198) | **122 ms** (máx. 146) | 3,5 s (máx. 4,4) | 321 | +12,6 % (máx. del paso 80,5 ms) | sí | 10,3 GB |
+
+Referencia (un paso a 1x = 0,417 s): G-1 la supera a 4 km (0,49 s) y la multiplica por 5 a 8 km; G-2 queda en el 5 % y el 29 % de ella. El precio de G-2 es la memoria: la copia duplica los arrays del estado (+3 GB de pico a 8 km 10⁷ frente a G2).
 
 ## Hipótesis del análisis propio
 | Hipótesis | Estado | Dato |
 |---|---|---|
-| T-C (diferencias) comprime mejor que T-B (trozos completos) | NO PROBADA | — |
-| El terreno no es lo que más pesa del guardado: pesan el agua, la humedad y las plantas | NO PROBADA | — |
-| Con la copia en frontera la simulación casi no se para | NO PROBADA | — |
-| Regenerar el valle domina la carga de T-B/T-C | NO PROBADA | — |
+| T-C (diferencias) comprime mejor que T-B (trozos completos) | CONFIRMADA, por poco | Sección de terreno −5…−14 % con C1 (8 km 25 %: 9,1 frente a 10,6 MB) y −6 % con F (5,0 frente a 5,35 MB); en el archivo entero, < 1 % (224,5 frente a 225,9 MB) |
+| El terreno no es lo que más pesa del guardado: pesan el agua, la humedad y las plantas | CONFIRMADA con matiz | Con T-B/T-C el terreno es el 0–7 % del archivo comprimido. Pesan las plantas (48–53 % con 10⁷) y la humedad (54 % a 8 km con 10⁶; 29 % con 10⁷); el agua pesa mucho sin comprimir (187 MB a 8 km) pero comprime ×24 |
+| Con la copia en frontera la simulación casi no se para | CONFIRMADA | Parada 22 ms a 4 km y 122 ms a 8 km; frenada del paso +12,6 % durante 3,5 s a 8 km |
+| Regenerar el valle domina la carga de T-B/T-C | CONFIRMADA | 93 % de la carga (1,18 de 1,26 s a 4 km; 5,0 de 5,3 s a 8 km) |
 
 ## Conclusión
-Pendiente.
+**Veredicto: el guardado cabe con holgura; la pregunta queda respondida.** Con semilla + trozos editados (ADR-0008 D10 a) y Deflate rápido, una partida ocupa 39–134 MB a 4 km y 115–226 MB a 8 km (10⁶–10⁷ plantas), se guarda en 0,35–1,85 s y se carga en 1,3–1,4 s a 4 km y 5,3–5,8 s a 8 km, con el mismo hash al guardar, cargar y seguir en todos los casos (G5).
+
+1. **Terreno, qué guardar como diferencias:** solo los trozos editados; dentro de ellos, guardar la diferencia con el generado (T-C) apenas ahorra (< 1 % del archivo). Lo que sí ahorra es el filtro F en la sección de altura (×2). El terreno no decide el tamaño.
+2. **Instantánea completa (T-A):** carga 4–14 veces más rápido (0,12–0,62 s, sin generador) a cambio de +32 MB a 4 km y +132 MB a 8 km con C1 (+12 y +30 MB con F). Es la única forma de cargar si el generador cambia de versión.
+3. **Compresión:** Deflate rápido de la BCL reduce ×3–3,5 por 0,2–1,1 s más al guardar con 4 hilos; ninguna dependencia nueva. Lo que no comprime son la humedad (ruido de celda) y las plantas.
+4. **Segundo plano:** copiar en la frontera y escribir en otro hilo para la simulación 22–122 ms frente a 0,5–2,2 s congelando; cuesta duplicar la memoria del estado durante el guardado.
+
+Límites: estado sintético (la compresión de agua, humedad, suelo y plantas depende de lo que tenga de verdad la partida); paso sintético, no la simulación real; agua en CPU (la lectura de la GPU, 8–9 ms, se suma a la parada de G-2 y no se midió); una sola máquina con SSD; G6 incluye el generador y las estructuras del banco.
 
 ## ADR propuesto
-Pendiente.
+ADR-0012 «Guardado y carga» (lo escribe `/architecture-decision`; este spike propone, no decide). Alternativas por punto, con la recomendada primero:
+
+| Punto | Recomendada | Alternativas | Dato |
+|---|---|---|---|
+| Terreno | **T-B + F**: semilla normalizada + versión del generador + hash del valle + trozos editados enteros, con filtro F en la sección de altura | T-C (diferencias por trozo): −6 % del terreno, pide la altura generada al guardar y al cargar · T-A como formato único: carga rápida, +32/+132 MB | G1, G2/G3 |
+| Respaldo ante cambio del generador (ADR-0008 D10) | **Sección T-A opcional y desactivada por defecto**, escrita solo al migrar o si la versión del generador va a cambiar | T-A siempre (carga 0,1–0,6 s, +12/+30 MB con F) · sin respaldo (una partida con generador antiguo no se carga) | G2/G3 |
+| Formato | **Cabecera + secciones por sistema en bloques de 4 MB** comprimidos por separado, xxHash64 del bloque crudo, escritor canónico de ADR-0002 | Un solo flujo comprimido (más simple, sin hilos ni lectura por partes) | G2 |
+| Compresión | **Deflate `Fastest` (C1) con 4 hilos**, filtro F solo en rejillas de altura | Brotli q1 (−0…−20 % en algunas secciones, descomprime 2× más lento) · Brotli q5/Deflate `Optimal` para «guardar y salir» (−10…−35 %, 3–7× más lento) · sin comprimir (×3 en disco) | G1 |
+| Segundo plano | **G-2: copia de los arrays en la frontera + hilo de escritura** (parada 22/122 ms) | G-1 congelar (0,5/2,2 s; simple, sin memoria extra) para el guardado manual · G-3 copia perezosa por trozo (menos memoria; no medida) | G4 |
+| Archivado de fallecidos (ADR-0006 P7) | **No separar por tamaño**: ≈ 0,28 KB por ficha (10 000 fallecidos ≈ 3 MB) | Archivo aparte de fallecidos si otra razón lo pide (consultas, memoria viva) | G1 |
+| Registro de órdenes (ADR-0003 P13) | **Guardarlo entero**: 20 000 órdenes ≈ 0,5 MB, 0,25 MB comprimido | Recortarlo a una ventana | G1 |
+
+Riesgos para el ADR: el pico de memoria a 8 km con 10⁷ plantas (9–10 GB en el banco) pide medirlo en la simulación real; la carga a 8 km depende de la velocidad del generador (5 s aquí).
 
 ## Preguntas nuevas
-Pendiente.
+- [PREGUNTA] Presupuestos de tamaño de archivo y de tiempo de guardar/cargar (TR-guardado-004): ¿se fijan con estos datos? Aquí se usaron referencias, no umbrales.
+- [PREGUNTA] ¿Las plantas necesitan una exportación más compacta (28 B por planta, 104–114 MB con 10⁷)? Un filtro por columna (diferencias de posición, cuantización) no se midió; afectaría a ADR-0006.
+- [PREGUNTA] El ruido en los bits bajos de la humedad impide comprimirla (×1,45). Si la partida real no lo tiene, el archivo baja; conviene medirlo con la simulación de ADR-0013 cuando exista.
+- [PREGUNTA] ¿Se acepta duplicar la memoria del estado durante un guardado en segundo plano a 8 km, o se estudia G-3?
+- [PREGUNTA] ¿El guardado automático (frecuencia, número de ranuras) se decide en ADR-0012 o en la especificación de partida/tiempo?
 
 ## Revisión
-Pendiente.
+Pendiente (la hace la sesión principal o el usuario). Cambios posteriores a los criterios: ninguno; el arreglo de Brotli en el banco está en el registro de ejecución.
