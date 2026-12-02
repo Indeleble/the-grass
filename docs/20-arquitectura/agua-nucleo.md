@@ -3,7 +3,7 @@ titulo: Diseño técnico del núcleo del agua
 sistema: transversal
 estado: borrador
 fecha: 2026-11-29
-relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
+relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
 origen: sesión en paralelo adr-agua (sin usuario delante)
 ---
 
@@ -13,11 +13,13 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 >
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007:** §5 y §8 recogen las subfases 2a–2c y la simulación hasta R pasos por delante del agua (ADR-0002 D3 y D7, P2, en borrador con decisiones confirmadas); la pregunta 3 queda cerrada por C3 (paso diario diferido, ADR-0002 D5).
 
-Concreta el ADR-0001 (borrador): cómo es por dentro el solver del agua superficial, igual en la GPU y en su gemela de CPU. No decide nada que el ADR no decida.
+> **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** R pasa de 3 a **8** pasos (notas posteriores de ADR-0001 y ADR-0002); §13 nueva con la humedad del suelo y el acuífero (ADR-0013); §2, §3, §4, §9, §10 y §11 completadas; el estado que se guarda lo fija ADR-0012. Donde este documento y un ADR difieran, manda el ADR.
+
+Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 
 ## 1. Alcance y origen de cada dato
 - **Dentro:** el estado, los núcleos y su orden, los subpasos, el reparto en fotogramas, los canales de cara, los obstáculos, la entrada de comandos, la publicación, los presupuestos y las pruebas.
-- **Fuera:** infiltración, evaporación, humedad y acuífero (hidrología, F0–F7); la vista; el formato del guardado; las bandas de caminos.
+- **Fuera:** las reglas de infiltración, evaporación, humedad y acuífero (hidrología, F0–F7; su reparto entre solver y CPU está resumido en §13); la vista; el formato del guardado (ADR-0012); las bandas de caminos.
 - **Cifras:** todas vienen de `sintesis-agua.md` y de las fichas S-4, S-5 y S-7. **M** = medido, **E** = estimado.
 - **Aviso.** Esta sesión leyó las conclusiones y los hallazgos de los spikes, no el código de los prototipos. Las fichas fijan el método, las unidades, el retardo, el tope del donante, el trozo de 16×16 y las listas de capacidad fija. La forma exacta de las fórmulas y de los buffers es una propuesta coherente con ellas, marcada **(a contrastar)**. Si el prototipo `fused` medido difiere, manda el prototipo: es el que tiene las medidas.
 
@@ -56,15 +58,16 @@ El resumen completo ocupa ~0,3 MB a 4 km (**E**).
 | `ElevationEdits` | (celda, cota efectiva nueva) | Por índice de celda; una entrada por celda |
 | `ChannelEdits` | (cara, ancho, solera) | Por índice de cara |
 | `CellDeltas` | (celda, unidades con signo): extracciones y aportes puntuales | Por índice de celda, ya sumadas en la simulación |
-| `Rain` | unidades por celda en este paso, por región de clima | — |
+| `Rain` | unidades por celda en este paso, por región de clima. En tormenta, lo que se vierte a la lámina es la **lluvia pendiente** de cada celda (§13), dentro de esta misma entrada | — |
+| `SoilStepInput` | subpaso de humedad si toca, pasada de tormenta, trozos sucios de capas del suelo, aportes de riego, factores y descarga por tramo, petición de la foto de H (§13) | Estable, en enteros |
 
 La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por región y lo suma al paso siguiente: así no se pierde agua al redondear.
 
 ### Parámetros (`data/agua/`)
-`retardo_lectura_pasos` (R = 3), `alpha_cfl` (0,85), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
+`retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
 
 ### Memoria (4 km, **E**, cuenta propia)
-`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB + canales 32 MB ≈ 144 MB de GPU. A 8 km, ~0,6 GB. Los canales pueden ir en una lista dispersa si se quiere bajar.
+`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB + canales 32 MB ≈ 144 MB de GPU. A 8 km, ~0,6 GB. Los canales pueden ir en una lista dispersa si se quiere bajar: el estado canónico de los canales es disperso en la CPU (ADR-0008 D4) y la forma del búfer de la GPU es de ADR-0020. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
 
 ## 3. Orden de los núcleos en un paso
 Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.
@@ -94,10 +97,10 @@ Lo calcula la simulación en CPU (`WaterSubstepPlanner`), no el solver.
 
 Reglas:
 - Solo entran el resumen k − R y los parámetros. Ni el reloj ni los fps.
-- Si el resumen k − R no ha llegado, se espera. Con R = 3 no hubo ninguna espera en S-4 (**M**); con R = 1, en la mitad de los fotogramas.
+- Si el resumen k − R no ha llegado, se espera. R = **8**. Con R = 3 no hubo ninguna espera en S-4 (**M**; con R = 1, en la mitad de los fotogramas), pero con el render en el dispositivo principal R = 3 pierde un 25 % del tiempo real a 50x y R = 8, un 0,07 % (SP-7b, **M**). Los demás sistemas ven el agua con 8 pasos de retardo.
 - **Pasos 0 a R − 1** de una partida nueva: se usa el resumen del estado inicial, que la generación calcula al acabar el asentamiento.
 - **Al cargar:** el guardado trae los R resúmenes pendientes. Sin ellos, los primeros pasos tendrían otros subpasos y otro hash.
-- Lo que absorbe el retardo es el tope del donante: si la lámina creció en esos R pasos, el paso sigue siendo estable y conserva el agua. El coste es de fidelidad y está medido: en la tormenta, +4,9 % en el pico de la primera cara; en el cauce, nada (S-4, **M**).
+- Lo que absorbe el retardo es el tope del donante: si la lámina creció en esos R pasos, el paso sigue siendo estable y conserva el agua. El coste es de fidelidad y está medido **con R = 3**: en la tormenta, +4,9 % en el pico de la primera cara; en el cauce, nada (S-4, **M**). Con R = 8 se revalida en la primera historia del agua.
 - α = 0,85 cumple el hidrograma y las tormentas de 1 y 3 h, y no la tormenta en un solo paso (11,0 %). Entre 0,75 y 0,85 el error no es monótono: no hay término medio seguro (S-7, **M**).
 - La gemela aplica el mismo retardo, aunque podría leer al instante.
 
@@ -141,7 +144,7 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 ## 8. Entrada de comandos en la fase 1
 Orden del paso (`partida/tiempo`, regla 12; subfases de ADR-0002 D3): fase 1 comandos; fase 2 con las subfases **2a `agua.entradas`** (cierra `CellDeltas` con extracciones y aportes pedidos desde el 2a anterior, suma por celda en orden estable y en enteros, añade la lluvia del paso y las ediciones de la fase 1), **2b `agua.paso`** (calcula N con el resumen k − R y envía la petición del paso k) y **2c `agua.publicacion`** (publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p, a partir de p + R). Los demás procesos de la fase 2 leen lo publicado en 2c. Las «fase 4» y «fase 5» de abajo y de ADR-0001 son 2b y 2c: es solo nombre.
 
-1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`. Un canal bajo una celda más alta (conducto bajo muro) es un caso a decidir en S-7 (§6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por `CellDeltas`: el reloj lo fija el ADR (hidrología aplica las de lámina al empezar el paso siguiente).
+1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`. Un canal bajo una celda más alta (conducto bajo muro) es un caso a decidir en S-7 (§6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por `CellDeltas`: se aplican en la CPU en el cierre del día, tramo a tramo y pozos en orden de identificador (ADR-0013 D6). Hidrología aplica las de lámina al empezar el paso siguiente.
 2. **Fases 2 y 3 del paso k − 1 y 2a del paso k.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros en 2a: `CellDeltas`. `mundo/clima` da la lluvia del paso.
 3. **2b (antes «fase 4»).** `BeginStep(k, entradas, N)` y `Advance`, atendidos por el hilo principal desde la cola del agua.
 4. **2c (antes «fase 5»).** La simulación publica (§9) el resumen k − R.
@@ -159,12 +162,14 @@ Ningún sistema lee el solver. La simulación publica dos cosas, cada una con su
 |---|---|---|---|---|
 | **Resumen por trozo** | Cada paso | R pasos | ~0,3 MB (**E**) | Subpasos, balance, avisos, activación de otros sistemas, extracciones no servidas |
 | **Lámina completa** (`water` de todas las celdas) | Bajo petición o con cadencia en datos | 1 fotograma tras pedirla (**M**), sin bloquear | 16 MB | Estados diarios de hidrología (la foto del último paso del día), bandas de caminos, capa hídrica y consulta, guardado |
+| **Foto de H** (humedad, `uint16` por celda) y sumas de percolación por trozo | Una vez al día, pedida en p − R_h (R_h = 20) | 1 fotograma (1–4 pasos), siempre asíncrona (**M**, SP-7b) | 8 MB + 61 KB | Suelo, vegetación y cultivos en el cierre del día; acuífero; capa Humedad (ADR-0013 D8) |
 
 - La lámina publicada es inmutable. Quien la lee sabe de qué paso es.
 - Para que el resultado no dependa de cuándo llega, la simulación empieza a usar una lámina pedida en el paso p a partir de un paso fijo (p + R), nunca «cuando llegue». Si no ha llegado, espera.
 - El paso diario evalúa los estados con la foto del último paso del día (hidrología, W4): la pide en ese paso y evalúa R pasos después. **[PREGUNTA: aplicada la recomendada]** A confirmar con `partida/tiempo`.
-- Cadencias, bandas con histéresis para caminos y versión por trozo para la vista: ADR de publicación (TR-agua-005 y TR-agua-006).
+- Cadencias, bandas con histéresis para caminos y versión por trozo para la vista: ADR-0010 D9 y D10 (TR-agua-005 y TR-agua-006).
 - La vista dibuja desde las texturas del solver de GPU, sin pasar por la CPU y sin escribir en ellas.
+- **Guardado (ADR-0012 D2):** en una frontera de paso se exporta el estado completo del solver (lámina y caudales por cara, lectura bloqueante), los R = 8 resúmenes pendientes, las láminas pedidas pendientes, las entradas acumuladas y el estado de la humedad (§13). La parada que añade la lectura de la GPU no está medida (8–9 ms citados para la lámina).
 
 ## 10. Presupuestos medidos
 Máquina de referencia (i7-13700HX, RTX 4070 Laptop), valle de 4 km, con el render a la vez, 60 fps de tope. Presupuesto: 4 ms de GPU por fotograma, lectura incluida.
@@ -177,7 +182,10 @@ Máquina de referencia (i7-13700HX, RTX 4070 Laptop), valle de 4 km, con el rend
 | Pico, α = 0,85 | 3,69 | ~10,8x | S-7 **M** |
 | Tormenta 100 / 25 / 5 %, α = 0,85 | 126 / 79 / 32,5 | ~0,3 / 0,5 / 1,2x | S-7 **M** |
 | Edición de hasta 10 000 celdas | ≤ 0,1 | — | S-5 **M** |
-| Lectura del resumen (R = 3) | 0 esperas | — | S-4 **M** |
+| Lectura del resumen (R = 3, sin render en el principal) | 0 esperas | — | S-4 **M** |
+| A 50x con render, dispositivo principal | R = 3: 25 % de tiempo real perdido; R = 8: 0,07 % | — | SP-7b **M** |
+| Subpaso de humedad, 4 km | 0,9–1,5 (máx. 1,71); presupuesto ≤ 2,5 | — | SP-7b **M** |
+| Agua + humedad por fotograma a 50x (estiaje) | ≤ 5,6 de los 10 de ADR-0001 D14 | — | SP-7b **M** |
 | Lectura de la lámina completa | 1 fotograma, sin subir el fotograma | — | S-4 **M** |
 
 - El pico es ~70 % cálculo y ~30 % despachos. Ninguna palanca exacta lo baja de ~3,7 ms.
@@ -206,6 +214,9 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 | Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m. Tormentas de 1 y 3 h: pico ≤ 5 % frente a la 2D de 2 m |
 | Datos | La validación rechaza α > 0,7 con un hietograma de menos de 1 h |
 | Soak | Hash por día sin regresiones con semilla fija |
+| Humedad | GPU y gemela con la misma entrada dan el mismo hash (sin tolerancia); balance exactamente 0 con riego, edición de columna, tormenta, descarga y pozos (ADR-0013) |
+
+La gemela del agua superficial prototipada usa `float` y `MathF.Cbrt`, que ADR-0004 prohíbe en `Simulation`: se reescribe con `double` y `DetMath` y su hash entre equipos se mide (ADR-0002 P11).
 
 **Lo que la gemela no prueba** y necesita Godot con ventana (prueba de integración, fuera de `dotnet test`):
 - GPU frente a gemela dentro de la tolerancia (medido: volumen ≤ 1,5e-7, IoU ≥ 0,998), vigilando la bajada del hidrograma.
@@ -231,6 +242,20 @@ Además:
 2. **[PREGUNTA: aplicada la recomendada]** Extracción no servida: se recorta en el núcleo y se conoce R pasos después (§8).
 3. Cerrada (conflicto C3 resuelto, ADR-0002 D5; propagada a `partida/tiempo` el 2026-11-30): el paso diario de hidrología evalúa con la foto del último paso del día, R pasos después, como paso diario diferido en la fase 3 del paso p + R (§9).
 4. Cerrada (usuario, 2026-11-29; ADR-0001 D14): 10 ms por fotograma durante la tormenta repartida, en datos. Medido en S-9.
-5. **[PREGUNTA]** Canales: ¿buffer denso (32 MB a 4 km) o lista dispersa? Se decide con la especificación de obras hidráulicas.
+5. **[PREGUNTA]** Canales en la GPU: ¿buffer denso (32 MB a 4 km) o lista dispersa? El estado canónico ya es disperso en la CPU (ADR-0008 D4); el búfer del solver lo decide ADR-0020.
 6. **[PREGUNTA]** Corrección del largo de la zanja en las celdas de esquina de un canal en diagonal (sin medir).
-7. Del ADR-0001 quedan abiertas: duración del soak con la gemela, días de G en el asentamiento y la tolerancia con obstáculos. Cerradas: A1 con `TheGrass.WaterGpu` y guardado de los caudales (D13, D16).
+7. Del ADR-0001 quedan abiertas: duración del soak con la gemela, días de G en el asentamiento (ADR-0009 D13: se fijan midiendo con ventana) y la tolerancia con obstáculos. Cerradas: A1 con `TheGrass.WaterGpu` y guardado de los caudales (D13, D16).
+8. **[PREGUNTA]** Humedad (ADR-0013, criterios que no bloquean): evaporación libre de la charca con 10 y 15 días por estación, coste del vertido de la lluvia pendiente fundido en la entrada de lluvia y recarga bajo lámina sobre grava; suma de percolación en trozos que pisan dos tramos.
+9. **[PREGUNTA]** Revalidar con R = 8 el pico de la tormenta (4,9 % medido con R = 3).
+
+## 13. Humedad del suelo y acuífero (ADR-0013)
+- **Dónde:** F2, F3, F4 y F7 en sombreadores del mismo dispositivo y cola que el agua, densos (todo el mapa), en **aritmética entera** de 32 bits (fracciones Q16). La gemela en `Simulation` es la misma aritmética rama a rama. El acuífero (F5) vive en la CPU.
+- **Cuándo (A1, subpasos repartidos en el día):** `subpasos_por_dia_natural` = **4**, N = ⌈4 k⌉ subpasos por día de juego repartidos entre los 1.440 pasos; como mucho uno por paso, dentro de la petición del agua de la subfase 2b, tras sus subpasos de agua. El calendario sale solo del número de paso, N y R_h. El último subpaso del día corre en p − **R_h** (R_h = **20**, en `data/`) y en ese paso se piden la foto de H y las sumas de percolación; el cierre las usa y, si no han llegado, espera. Suelo, vegetación y cultivos no se difieren.
+- **Unidad fina:** `W_f` en `uint32` en unidades f = 0,1 L / 65 536, más un resto por celda (`uint16`). Todo lo que cruza entre lámina, suelo, acuífero y aportes va en 0,1 L enteros; balance exactamente 0. La percolación se mueve en múltiplos de 4.096 f.
+- **Cubo exponencial (D5):** con los coeficientes fijados al inicio del subpaso, W decae de forma exponencial. En la GPU, **dos tablas enteras Q16, φ(x) = (1 − e^−x)/x y ψ(x) = (x − 1 + e^−x)/x²** (paso 2⁻⁸ en x ∈ [0, 16), interpolación lineal; error ≤ 2,3·10⁻⁵), generadas al arrancar en `Simulation` con `DetMath.Exp` y con vector dorado. F7 va explícita, después. No se suben los subpasos para ganar precisión: el error crece con n.
+- **Infiltración en dos clases (D4):** la de la tormenta es un evento (pasada del núcleo al empezar, I = mín(lluvia, capacidad, hueco); el exceso queda como lluvia pendiente y se vierte según el hietograma, fundido en la entrada de lluvia del agua); la de la lámina que ya hay es una tasa lenta (× k) en cada subpaso.
+- **Acuífero (D6):** V por tramo en `long`; en el cierre, solución exacta con factores de `DetMath` aplicados en enteros, y después los pozos en orden de identificador. La descarga D no entra de golpe: se vierte como aporte igual en cada paso del día siguiente. Tope del hueco: factor por tramo sobre la percolación (sin medir).
+- **F7 (D7):** cada cara con el estado del inicio del subpaso, limitada a un cuarto del agua cedible y a un cuarto del hueco; las caras cerradas llegan como máscara (sin medir).
+- **Lectura (D8):** foto de H, nunca bloqueante; riego decide con la foto más una capa dispersa de aportes en la CPU. Ningún sistema lee W del solver.
+- **Interfaz (D2, D9; nombres propuestos):** `SoilStepInput` dentro de `WaterStepInput` y `TryTakeMoisture` / `WaitMoisture` en `IWaterSolver`. El adaptador no lee `data/` ni decide subpasos.
+- **Estado, hash y guardado (D10):** `W_f`, resto, lluvia pendiente, descarga pendiente y resto por tramo, V, percolación en curso, aportes dispersos y última foto de H con su paso (formato: ADR-0012).

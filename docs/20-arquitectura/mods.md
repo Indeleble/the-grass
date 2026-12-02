@@ -11,9 +11,12 @@ relacionados:
   - docs/10-sistemas/partida/opciones-y-mods/especificacion.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
+  - docs/40-decisiones/adr-0012-guardado-y-carga.md
 ---
 
 # Mods y `TheGrass.ModApi`
+
+> **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** el guardado de los mods queda fijado por ADR-0012 (sección `mod:<id>`, huella, reglas al cargar); **ADR-0021 hereda el gancho**.
 
 Requisitos: TR-mods-001 a 008, TR-obras-003, TR-edif-008, TR-avisos-005, TR-capas-004, TR-panel-003, TR-ocio-007, TR-cult-003, TR-proc-005, TR-mapa-006, TR-opciones-002, TR-tiempo-013. Decide ADR-0021 (Fable, tras SP-10). Opciones y mods pone el gestor en el vertical slice; en el MVP la partida se crea sin mods.
 
@@ -30,7 +33,9 @@ Requisitos: TR-mods-001 a 008, TR-obras-003, TR-edif-008, TR-avisos-005, TR-capa
 | Contexto de carga | TR-mods-003, 005 | `Assembly.LoadFile` (lo que muestra la documentación) frente a `AssemblyLoadContext` coleccionable (descarga, conflictos de versión): **sin verificar** con Godot 4.7.2; los mods solo cambian en el menú principal, así que la descarga en caliente no hace falta en el MVP |
 | Aislamiento | TR-mods-005 | Cada llamada a un mod con captura de excepción y medida de tiempo; excedido o fallido: aviso informativo con el nombre, comandos pendientes descartados (opciones y mods, regla 21). Mismo proceso: no hay límite de memoria real; se mide y se avisa |
 | Determinismo | TR-mods-006 | Azar con la clave del mod (`determinismo.md` §4); sin reloj; suscriptores por identificador estable (tiempo, regla 12) |
-| Guardado | TR-mods-006, TR-guardado-003 | Gancho de guardado con bloque opaco versionado por mod; política para IDs de un mod que falta (al cargar se bloquea: regla 20) |
+| Guardado | TR-mods-006 | **Ya fijado (ADR-0012):** sección `mod:<id>` de bytes opacos con la versión del mod, dentro del hash; cabecera con ID, versión y orden de los mods. **Queda para ADR-0021:** la superficie del gancho sobre esa sección y la huella de contenido por mod |
+| Mods e IDs al cargar | TR-guardado-003 (resuelto) | ADR-0012 D11 y D12: mandan el orden y el conjunto del guardado; mod ausente, de otro mayor o con error bloquea (regla 20); otra versión menor avisa y entra; un ID ausente se resuelve con alias de migración o se rechaza la carga; un valle que no se regenera igual, instantánea o rechazo |
+| Parámetros guardados | — | `subpasos_por_dia_natural` y `paso_mundo_s` no los cambia un mod en una partida empezada (ADR-0002 P7, ADR-0013) |
 | Registro de opciones y acciones | TR-mods-007 | Mismo formato que `data/`; conflictos de teclas por contexto validados al activar |
 
 ## Puntos de extensión que piden las especificaciones (TR-mods-008)
@@ -69,6 +74,7 @@ public interface IModContext
     void RegisterSaveHook(IModSaveHook hook);
 }
 
+// Maps to the mod:<id> section of the save file (ADR-0012); final surface is ADR-0021.
 public interface IModSaveHook
 {
     int Version { get; }

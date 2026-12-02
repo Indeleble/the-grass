@@ -20,11 +20,16 @@ relacionados:
   - docs/40-decisiones/adr-0004-numeros-exactos.md
   - docs/40-decisiones/adr-0005-azar-determinista.md
   - docs/40-decisiones/adr-0007-datos-y-convenciones.md
+  - docs/40-decisiones/adr-0009-generacion-del-mapa.md
+  - docs/40-decisiones/adr-0012-guardado-y-carga.md
+  - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
 ---
 
 # Bucle de pasos, comandos y determinismo
 
-> **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** ADR-0004 y ADR-0005 están aprobados; ADR-0002 y ADR-0003 están en borrador con las decisiones del usuario confirmadas (aprobación pendiente de la principal). Donde este documento y un ADR difieran, manda el ADR.
+> **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** Donde este documento y un ADR difieran, manda el ADR.
+>
+> **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** ADR-0002 y ADR-0003 aprobados; R = 8 pasos; subpasos de humedad dentro de 2b; §6 recoge guardar → cargar → seguir (§8 nueva).
 
 Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y los ADR-0002 a ADR-0005.
 
@@ -51,7 +56,7 @@ Decidido por ADR-0002 (SP-2): `paso_mundo_s` = 60 (1.440 pasos por día; en `dat
 
 Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica en la fase 1 de k + 1.
 
-**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`, más la lluvia y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R y envía la petición del paso k (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
+**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`, más la lluvia y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R (**R = 8**) y envía la petición del paso k, con el subpaso de humedad si toca (§8) (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
 
 ### 2.1 Orden declarado de la fase 2 (lo que dicen las especificaciones)
 - Agua (2a–2c) temprano: lo que lee la lámina del paso va después.
@@ -66,7 +71,7 @@ Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica e
 ### 2.2 Orden declarado de la fase 3
 - Mundo: hidrología → suelo → vegetación → cultivos (decisión del usuario, 2026-11-27); caminos después de hidrología (el barro usa la humedad del día); los reinicios por estación (caminos, avisos) después de la evaluación de Inundado.
 - Colonos: trabajo → atributos → ciclo de vida → necesidades (decisión del usuario, 2026-11-27).
-- Otros diarios: extracción de pozos al acuífero (TR-agua-018), rejilla de paseo de ocio, lotes de maduración de procesos, deterioro y caducidad (recursos, × k).
+- Otros diarios: acuífero exacto en la CPU y extracción de pozos, con la foto de humedad pedida en p − R_h (ADR-0013; TR-agua-018), rejilla de paseo de ocio, lotes de maduración de procesos, deterioro y caducidad (recursos, × k).
 - Entre los dos grupos no hay dependencias declaradas: desempate por identificador.
 
 **Lista única** (TR-tiempo-013; ADR-0002 D4): cada **proceso** (no solo cada sistema) tiene un identificador `<sistema>.<proceso>` y declara fase, cadencia, «después de» y «antes de» por identificador; al arrancar se ordena topológicamente por fase con desempate ordinal por identificador; un ciclo, una referencia inexistente o dos anclas iguales son errores de validación. Un test fija la lista resultante del MVP (lista dorada) y otro comprueba que un ciclo falla. Zonas (aforo y reparto de genéricos) van antes de «trabajo asigna» (P10).
@@ -122,6 +127,7 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 ## 6. Hash del estado y pruebas
 - Hash por tiempo de mundo, a mitad y al final de cada día (CA-20/CA-21 de tiempo), sobre el estado exportado de cada sistema en orden fijo de sistema (TR-determinismo-006).
 - **Contrato desde la primera historia** (revisión del lead-programmer; ADR-0002 D11): cada sistema implementa `IHashableState` y escribe su estado con un escritor binario canónico: sistemas en orden ordinal de ID, campos en orden fijo, entidades en orden de id, rejillas por índice de celda, ningún `Dictionary` ni `HashSet` sin ordenar, enteros en little-endian de ancho fijo, `double` por sus bits (NaN o infinito es un error). Función xxHash64 por sistema; el total combina (ID, hash). Entran el contador, la cola de comandos pendientes con sus secuencias, los créditos de tiempo, el diferido pendiente, las entradas del agua y los R resúmenes pendientes, y `DetMath.Version`; no entran publicaciones, cachés ni datos de presentación. Cuándo: a las 12:00 y a las 24:00 de mundo (en el juego solo a petición). El guardado (ADR-0012) reutiliza el mismo escritor.
+- **Guardar → cargar → seguir (ADR-0012):** N pasos seguidos dan el mismo hash que N/2 + guardar + cargar + N/2, con cola pendiente y órdenes en pausa. Cada sistema implementa `ISavableState` (amplía `IHashableState`) desde su primera historia y lleva el test de ida y vuelta; lo derivable no se guarda y tiene su test «reconstruido = incremental». El guardado se hace en frontera de paso, copiando el estado y escribiendo en otro hilo (modo congelado de reserva, mismos bytes crudos); hacerlo o no no cambia el hash. Al cargar mandan los valores guardados de `paso_mundo_s`, `subpasos_por_dia_natural`, R y el calendario, se regenera el valle desde la semilla (comprobando su hash) y se compara el hash del estado con el del archivo. SP-9 dio el mismo hash en todos los casos con estado sintético.
 - Con un solver de agua falso en los tests, el contrato de `IWaterSolver` ya es no bloqueante (`BeginStep`/`Advance`/`TryTakeSummary`), de modo que los tests no cambian si la simulación pasa a su propio hilo.
 - El orden de procesos se prueba con dos tests: la lista resultante del MVP y que un ciclo falla al validar.
 - **Alcance (decisión del usuario, 2026-11-30, ADR-0004):** el hash es igual en **todos los equipos** para todo salvo el solver de agua; con el agua, misma máquina y mismo solver (ADR-0001 D11). El hash por sistema aísla una divergencia del agua. SimCli y /soak-test fuerzan la gemela (`CpuWaterSolver`); la GPU se compara con tolerancia en pruebas de integración. Que la gemela dé el mismo hash entre equipos se mide en el equipo de referencia (ADR-0002 P11, no bloquea).
@@ -134,8 +140,14 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 - **Dónde corre el paso (ADR-0002 D7, decisión 3 cerrada):** hilo propio de simulación, que usa un grupo de hilos de trabajo propio para el cierre del día; el hilo principal (Godot) planifica los pasos, renderiza y hace **todas** las llamadas al solver de GPU, que le llegan por la cola del agua (C5). Publicación doble (la vista interpola entre las dos últimas). La simulación puede ir hasta R pasos por delante del agua (P2). SimCli y tests usan un ejecutor en línea con `CpuWaterSolver`, con el mismo resultado.
 - **Cierre del día en paralelo (ADR-0002 D6, SP-2):** particiones definidas por los datos (bandas de filas de trozos, bloques de filas por id), no por los hilos; cada partición escribe solo lo suyo y lo que cruza sale a búferes que se combinan en orden de partición; mismo resultado con 1 y con N hilos.
 
+## 8. Humedad y generación (ADR-0013 y ADR-0009)
+- **Calendario de humedad:** N = ⌈4 × `factor_calendario`⌉ subpasos por día de juego, función solo del número de paso, N y R_h (20); como mucho uno por paso; la foto de H se pide en p − R_h y el cierre la espera, nunca usa otra ni la lee de forma bloqueante. R = **8** (notas de ADR-0001 y ADR-0002).
+- **Exactitud:** núcleo entero, idéntico entre GPU y gemela con la misma entrada; agua del suelo en 0,1 L más resto de denominador 65 536; tablas φ y ψ generadas con `DetMath.Exp`, con vector dorado; acuífero exacto en `long` con factores de `DetMath`. El hash de la partida sigue valiendo para la misma máquina y el mismo solver, porque la lámina viene del agua superficial.
+- **P8 de ADR-0002 (tasas de varios días naturales):** cerrada para hidrología (cubo exponencial por subpaso, n = 4, F7 explícita; F5 exacta). Las tasas propias del suelo (TR-suelo-002) siguen sin fijar.
+- **Generación:** función pura de semilla, tamaño y datos; fases por trozo puras y globales en orden fijo y en enteros; semilla sobre el texto ya normalizado a NFC por la capa de entrada; versión del generador y hash del valle (sin el agua asentada) para guardar y cargar. Igualdad entre equipos probada solo en una máquina.
+
 ## Preguntas abiertas
-1. [PREGUNTA] P8 de ADR-0002: integración de tasas de varios días naturales (se cierra con R-04/SP-7).
+1. [PREGUNTA] Integración de las tasas lentas del suelo (TR-suelo-002; P8 de ADR-0002 queda cerrada para hidrología por ADR-0013).
 2. [PREGUNTA] P11 de ADR-0002: ¿la gemela del agua da el mismo hash entre equipos? (se mide en el equipo de referencia).
 3. [PREGUNTA] Medir el viaje encadenado con logística real (CA-52) y SimCli; propagar a `colonos/transporte`, `logistica/transporte` y `partida/tiempo` (CA-62, CA-70, CA-52).
-4. [PREGUNTA] Aprobación de ADR-0002 y ADR-0003 (pendiente de la principal). Cerradas: conflictos C1, C2, C3 y C7, orden entre orígenes, función H del azar y tipo real.
+4. Cerradas: aprobación de ADR-0002 y ADR-0003, conflictos C1, C2, C3 y C7, orden entre orígenes, función H del azar y tipo real.

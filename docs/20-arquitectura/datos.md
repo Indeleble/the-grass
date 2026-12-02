@@ -21,6 +21,8 @@ relacionados:
 
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** Formato, dependencia, unidades y dueño único están decididos por ADR-0007 (aprobado) tras SP-5. La premisa anterior «JSON con esquema, sin dependencia nueva» era **falsa** (la BCL de .NET 8 lee JSONC pero no valida JSON Schema) y queda corregida abajo.
 
+> **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** sección nueva «Parámetros que fijan ADR-0009, 0012 y 0013».
+
 Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-alm-004, TR-edif-002, TR-rec-005, TR-min-005, TR-zonas-008, TR-cult-003, TR-proc-005, TR-suelo-004, TR-mapa-006, TR-camara-003, TR-luz-007). Decide ADR-0007 (aprobado, tras el mini-spike SP-5). Regla vigente: `.claude/rules/data.md`.
 
 ## Lo que ya es premisa
@@ -67,6 +69,24 @@ Cada parámetro vive en el archivo del sistema dueño; los demás lo citan por s
 La opción B de SP-5 (JSONC con modelo tipado, solo BCL) paraba en el primer error y no podía llevar la clase `_mundo` en el esquema. Migración, parche, `_mundo` y hash no dependen del formato.
 
 **Capas y parches:** RFC 7396 con tres operaciones (`anadir`, `sustituir`, `parchear`), desde el MVP; las listas se sustituyen enteras (ADR-0007 D5).
+
+## Parámetros que fijan ADR-0009, 0012 y 0013
+Todos con esquema y validación; los nombres de archivo los fija la historia.
+
+| Parámetro | Valor | Dónde y reglas | ADR |
+|---|---|---|---|
+| R (`retardo_lectura_pasos`) | 8 pasos | `data/agua/`, técnico. **El guardado lo conserva** hasta una migración explícita | 0001 (nota), 0012 P14 |
+| R_h | 20 pasos | `data/`, técnico; debe seguir siendo mayor que R | 0013 D2 |
+| `subpasos_por_dia_natural` | 4 | `data/`, técnico; se guarda con la partida y los mods no lo cambian en una partida empezada. No es palanca de precisión | 0013 D5 |
+| Presupuesto de GPU por subpaso de humedad | ≤ 2,5 ms a 4 km | `data/` | 0013 |
+| `tec_*` (forma del valle: radio mínimo del eje, longitud de onda, ω y márgenes del cauce, transición de la curva del inicio, escarpe objetivo, meandros y charca, rampa de máscara…) | los de ADR-0009 D2 y D4 | Bloque aparte del archivo de generación en `data/mundo/`; cambiarlos sube la versión del generador. Validaciones nuevas al arrancar (D14) | 0009 |
+| `n_manning_asentamiento` | 0,035 (rango 0,02–0,06) | Datos de hidrología: asentamiento no explícito y nivel de crecida (F6, regla 16; pregunta 18, cerrada el 2026-12-01) | 0009 D13 |
+| Días de G del asentamiento | por medir con ventana | `data/` (ADR-0001 D12) | 0009 D13 |
+| `paso_mundo_s` | 60 | `data/partida/tiempo`; se guarda con la partida | 0002 D1 |
+
+**No van en `data/`** (constantes técnicas, con comentario): tamaño de bloque y filtros del archivo de guardado (ADR-0012 D7), tablas φ y ψ (se generan al arrancar), cos 22,5° y la ventana de T4, intervalo de cancelación del generador.
+
+**Hash de `data/` y guardado:** la cabecera lleva el hash y las versiones de esquema; si difiere con los mismos mods, aviso sin bloqueo. Un ID ausente al cargar se resuelve con una tabla de alias de migración o se rechaza la carga (ADR-0012 D11).
 
 ## Datos de presentación (TR-datos-007)
 Asignación de acciones y contextos, capas y paletas, secciones del panel, curva del ciclo de luz, textos: mismo formato y mismo validador, cargados por `Presentation`/`Game`. Pueden leer datos de la simulación (franjas de tiempo) para validar, nunca al revés.

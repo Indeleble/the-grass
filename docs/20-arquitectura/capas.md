@@ -11,6 +11,10 @@ relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0003-comandos.md
   - docs/40-decisiones/adr-0007-datos-y-convenciones.md
+  - docs/40-decisiones/adr-0009-generacion-del-mapa.md
+  - docs/40-decisiones/adr-0011-presentacion-sin-godot.md
+  - docs/40-decisiones/adr-0012-guardado-y-carga.md
+  - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
   - docs/00-vision/descripcion-del-juego.md
 ---
 
@@ -18,7 +22,9 @@ relacionados:
 
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007:** se añade el ensamblado `TheGrass.Content` (ADR-0007, aprobado) al diagrama y a la tabla de referencias; los dueños de bucle y comandos recogen ADR-0002 y ADR-0003 (borradores con decisiones del usuario confirmadas).
 
-Fase 3 de `/create-architecture`. Las dos vistas son propuesta: ninguna se impone sin aprobación (decisiones 5 y 13 de `vision-general.md`).
+> **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** `TheGrass.Presentation` decidido (ADR-0011, aprobado); dueños del guardado (ADR-0012: sección `mod:<id>` y huella), de la humedad (ADR-0013) y de la normalización de la semilla (ADR-0009). ADR-0002 y 0003, aprobados.
+
+Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR citados; los mods en el MVP siguen abiertos (decisión 13 de `vision-general.md`).
 
 ## Ensamblados (premisa)
 | Ensamblado | Qué contiene | Puede referenciar | No debe nunca referenciar |
@@ -27,10 +33,10 @@ Fase 3 de `/create-architecture`. Las dos vistas son propuesta: ninguna se impon
 | `TheGrass.Simulation` (`src/Simulation`) | Toda la regla de juego: Base, Núcleo y Funcionalidad; tipos del registro de contenido (`ContentSet`, `ResourceDef`…) y su hash; gemela del agua (`CpuWaterSolver`); `DetMath`; ejecutor del bucle | `ModApi` | Godot, `WaterGpu`, `Content`, `Game`, `Presentation` |
 | `TheGrass.Content` (`src/Content`, ADR-0007; la crea la primera historia de datos, con permiso del usuario) | Lectura de `data/` y de los mods de datos (JSONC), migración por versión de esquema, validación con JsonSchema.Net 7.4.0 (única dependencia externa del proyecto), composición de capas y parches; construye el `ContentSet` tipado e inmutable | `Simulation` y `ModApi` (solo los tipos que construye), JsonSchema.Net | Godot, `Game`, `WaterGpu`, `Presentation` |
 | `TheGrass.WaterGpu` (`src/WaterGpu`, ADR-0001 D13; se crea con la primera historia del agua) | Solo `GpuWaterSolver : IWaterSolver` y sus sombreadores | `Simulation` (el contrato), GodotSharp | `data/`, reglas, decisiones de subpasos |
-| [PROPUESTA] `TheGrass.Presentation` (`src/Presentation`) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones | `Simulation` (lectura y comandos), `ModApi` | Godot |
+| `TheGrass.Presentation` (`src/Presentation`, ADR-0011; la crea la primera historia que la use, con permiso del usuario) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones; recorte y normalización NFC de la semilla (ADR-0009 D7, la usa también SimCli) | `Simulation` (lectura y comandos), `ModApi` | Godot, `Content`, `Game` |
 | `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, cargador de mods; enlaza `Content` con `Simulation` al arrancar | Todo lo anterior y GodotSharp | — |
-| `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `Content` | Godot, `WaterGpu` |
-| `tests/Simulation.Tests` (existe) y [PROPUESTA] `tests/Presentation.Tests` | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
+| `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `Content`, `Presentation` (solo para la normalización de la semilla) | Godot, `WaterGpu` |
+| `tests/Simulation.Tests` (existe) y `tests/Presentation.Tests` (ADR-0011, por crear) | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
 
 Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`, hoy solo `Simulation` y `ModApi` sin Godot) se amplía a `Presentation` sin Godot y a `ModApi` sin `Simulation`. Los `.csproj` actuales no tienen `TreatWarningsAsErrors` ni `Nullable` (`.claude/rules/codigo.md`): lo arregla la primera historia.
 
@@ -55,10 +61,11 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | tiempo (bucle) | Contador de pasos, calendario, cola de órdenes en pausa, registro de órdenes | Fecha, hora, días naturales, anuncios de día/estación/año, k | Comandos (para sellar), datos de calendario |
 | comandos | Cola única con `CommandKey` (paso, etapa, instante, origen, emisor, secuencia), contadores de secuencia, registro de dueños de entradas y salidas | `Emit` por emisor, `Submit` del jugador (buzón sellado por paso), resultado (aplicado/rechazado con motivo, un paso) | Manejadores de cada dueño (`Validate`/`Apply`) |
 | azar | Nada (derivación sin estado) | `H(semilla, entidad, día, propósito, índice)` | Semilla |
+| guardado (ADR-0012) | El formato del archivo y su coordinación (copia en la frontera, escritura en otro hilo); no posee estado de juego | Guardar y cargar sobre un `Stream` que da el anfitrión | `ISavableState` de cada dueño (exporta, importa y reconstruye lo suyo), sección `mod:<id>` por el gancho de ADR-0021, cabecera con mods, versiones, orden y la huella de contenido por mod que fije ADR-0021; bytes opacos `presentacion` fuera del hash |
 | registro de contenido | Tablas tipadas de `data/` con IDs enteros (los tipos viven en `Simulation`; `TheGrass.Content` las construye) | Consultas por ID, hash de datos (SHA-256) | `data/` base y mods, vía `Content` |
 | rejilla del terreno | Altura, columna de estratos, ocupación, referencia de F3, entidades sobre la rejilla (muros, paredes, escalones, acopios) | Altura y estratos por celda, trozos sucios, comandos `editar_tramo`, `extraer_celda` | Generación (estado inicial) |
 | generación | Nada tras crear (estado inicial entregado) | Mapa estático del agua, forma del valle, registro de correcciones | Semilla, `data/` |
-| agua | `WaterState` (copia de trabajo en el solver), saldos de agua retirada por sistema, estados diarios (días sin lámina) | Resumen por trozo (k − R), lámina completa con su paso, bandas para caminos, humedad del suelo, acuífero | Cotas efectivas, canales de cara, lluvia y ET0 (clima), extracciones y aportes |
+| agua | `WaterState` y agua del suelo (`W_f`, resto, lluvia pendiente) en el solver; en la CPU, acuífero por tramo, capa dispersa de aportes, saldos de agua retirada por sistema, estados diarios (días sin lámina) | Resumen por trozo (k − R, R = 8), lámina completa con su paso, bandas para caminos, foto diaria de humedad y vista de humedad para riego (ADR-0013), acuífero | Cotas efectivas, canales de cara, lluvia y ET0 (clima), extracciones y aportes |
 | clima | Tipo de año, tormentas, tiempo del día, foto del microclima | Lluvia por paso, ET0, temperatura, viento, microclima por celda | Relieve, cobertura (vegetación), lámina y humedad (agua) del día cerrado |
 | suelo | `mo_pct`, `ph`, salud, capa fértil | Salud 0–100, propiedades hidráulicas por sustrato | Humedad (agua), aporte y cobertura de ayer (vegetación), enmiendas (comando) |
 | vegetación | Plantas (especie, edad, posición, fruta), herbácea | Cobertura, consumo de agua, aporte de materia orgánica, índice de plantas | Suelo, agua, clima, comandos talar/retirar/plantar |
@@ -106,6 +113,6 @@ Ensamblados (compilación):
 ```
 
 ## Preguntas abiertas
-1. [PREGUNTA] `TheGrass.Presentation` y `tests/Presentation.Tests` (decisión 5 de `vision-general.md`).
+1. Cerrada (ADR-0011): `TheGrass.Presentation` y `tests/Presentation.Tests`.
 2. [PREGUNTA] Recursos en Base (el mapa de sistemas lo pone en Base; aquí también, porque casi todo traspasa recursos).
 3. [PREGUNTA] Dónde viven la identidad y la histéresis de los avisos (TR-avisos-001): propuesta, en la simulación (usan tiempo de mundo y entran en el guardado); F1 y el sonido, en Presentación.
