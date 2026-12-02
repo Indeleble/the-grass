@@ -8,6 +8,13 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Opciones y mods
 
+## Cambio admin (2026-12-02): propagación de ADR-0012
+Fuente: `docs/40-decisiones/adr-0012-guardado-y-carga.md` (D3, D6, D10–D14; «Propagaciones necesarias»). Modo admin; `estado` sin cambios.
+- Regla 19: huella por mod (ID, versión, huella de contenido que fije ADR-0021), orden de carga y hash de `data/` del conjunto; formato en ADR-0012.
+- Regla 20: cuatro casos de carga rechazada (versión más nueva, archivo dañado, ID ausente sin alias, valle no reconstruible) con mensaje llano y detalle plegado; excepción de las secciones fuera del hash; una versión menor distinta de un mod puede bloquear; aviso si cambia el hash de `data/` con los mismos mods.
+- Interacción, requisitos de interfaz, referencias y pendiente de arquitectura: ajustados.
+- Pruebas: CA-49 a CA-57; CA-38 y notas ajustados.
+
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 Fuente: propuesta 8 de `panel-del-colono.md` (y `pantallas.md`, que ya cita la paleta). Modo admin; `estado` sin cambios.
 - Regla 10: alto contraste también para el panel del colono, la lista de colonos y las pantallas de creación y de final.
