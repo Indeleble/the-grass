@@ -11,6 +11,13 @@ relacionados:
 
 # Revisiones — Herramientas de trazado, extensión
 
+## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
+Fuente: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones». Modo admin; `estado` sin cambios.
+- **E2** y regla de las acequias: la secuencia de caras es la de una cadena 4-conexa de celdas; la esquina en diagonal queda apagada hasta ADR-0020 (S-7).
+- **E1:** la regla de la celda cortada por el borde es la de ADR-0016 D5 (centro de la celda, con borde izquierdo y superior dentro).
+- «Pendiente de arquitectura»: E1, E2 y la consulta de la vista previa, resueltos en ADR-0016 (D5, D7, D8); la diagonal sigue en ADR-0020.
+- `pruebas-extension.md`: sin cambios; ningún criterio usaba la diagonal de acequias. Pendiente para otra tarea: un criterio de la regla de borde de E1.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **D-A9**: la Fantasía añade que trazar sin cifras es el camino por defecto (criterio CA-78k en `pruebas.md` de la base, que cubre también la extensión). `estado` sin cambios.
 
