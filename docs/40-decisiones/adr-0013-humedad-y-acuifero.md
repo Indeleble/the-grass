@@ -456,3 +456,7 @@ Sin subagentes (regla de ahorro de la sesión); `AskUserQuestion` no se usó (se
 Lo no medido queda como criterio de validación que no bloquea.
 
 **Aprobación: pendiente de la principal.**
+
+## Notas posteriores
+- **2026-12-02 (revisión de arquitectura, texto residual; admin; sin cambiar ninguna decisión ni texto anterior).** Estado real: este ADR está **aprobado desde el 2026-12-01**, como ya dice «Decisión del usuario», con las decisiones del usuario de esa fecha (A1 y lo demás de SP-7b; D6, D7, D9, la regla de mods y las menores 16 a 18). Las menciones «Aprobación: pendiente de la principal» (Resumen, «Fecha de la decisión» y el final de «Decisión del usuario») son anteriores a la aprobación.
+- **2026-12-02 (revisión de arquitectura, conflicto 2; decisión del usuario, admin).** Redacción única del alcance del hash, que precisa «el hash de la partida sigue valiendo para misma máquina y mismo solver» (D1): (1) con `CpuWaterSolver`, el objetivo es el **mismo hash en todos los equipos** para toda la partida, humedad y acuífero incluidos, pendiente de medir (P11 de ADR-0002); (2) con el solver de GPU, el mismo hash solo **en la misma máquina y con el mismo solver durante toda la partida**; (3) SimCli y los tests usan el solver de CPU.
