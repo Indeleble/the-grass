@@ -2,7 +2,7 @@
 titulo: ADR-0022 — Avisos: dónde viven, identidad y registro
 sistema: transversal
 estado: aprobado
-fecha: 2026-12-02
+fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md]
 sustituye: nada
 origen: sesión en paralelo adr-avisos-microclima (sin usuario delante); lo no decidido lleva la recomendada aplicada y marcada [PREGUNTA]

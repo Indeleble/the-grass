@@ -2,7 +2,7 @@
 titulo: ADR-0023 — Microclima: resolución, radios grandes y foto diaria
 sistema: transversal
 estado: aprobado
-fecha: 2026-12-02
+fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/rejilla-del-terreno.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/spike-bucle-entidades.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md]
 sustituye: nada
 origen: sesión en paralelo adr-avisos-microclima (sin usuario delante); lo no decidido lleva la recomendada aplicada y marcada [PREGUNTA]
