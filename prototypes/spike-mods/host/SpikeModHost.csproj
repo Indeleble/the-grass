@@ -1,0 +1,13 @@
+<!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03 -->
+<!-- Mod host in plain .NET (no Godot): what Simulation/Content would own. Run from the console and from Godot. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SpikeModHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../modapi/TheGrass.ModApi.csproj" />
+    <ProjectReference Include="../dep/v1/SharedDep.csproj" />
+    <!-- Only inside the spike: the version fixed by ADR-0007. -->
+    <PackageReference Include="JsonSchema.Net" Version="[7.4.0]" />
+  </ItemGroup>
+</Project>

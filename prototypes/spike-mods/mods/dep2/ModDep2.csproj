@@ -1,0 +1,9 @@
+<!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03 -->
+<!-- Private dependency SharedDep 2.0.0 copied next to the mod; the host uses 1.0.0. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Mod.props" />
+  <PropertyGroup><Version>1.0.0</Version></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../dep/v2/SharedDep.csproj" />
+  </ItemGroup>
+</Project>

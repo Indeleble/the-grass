@@ -1,0 +1,10 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03
+// Invalid data mod: every operation must be rejected with file and key.
+{
+  "operaciones": [
+    { "op": "anadir", "entrada": { "id": "agua_dulce", "unidad": "litros", "masa_por_unidad_kg": 1 } },
+    { "op": "anadir", "entrada": { "id": "madera", "unidad": "kg", "masa_por_unidad_kg": 1 } },
+    { "op": "parchear", "id": "mijo", "parche": { "masa_por_unidad_kg": -1 } },
+    { "op": "parchear", "id": "inexistente", "parche": { "masa_por_unidad_kg": 2 } },
+  ]
+}

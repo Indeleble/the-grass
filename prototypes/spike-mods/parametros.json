@@ -1,0 +1,9 @@
+{
+  "pasos": 3,
+  "calentamiento": 3,
+  "llamadas_tiempo": 20,
+  "pasadas": 3,
+  "presupuesto_operaciones": 1000,
+  "gc_max_pasadas": 10,
+  "join_ms": 200
+}

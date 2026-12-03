@@ -1,0 +1,10 @@
+<!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03 -->
+<!-- Context CON: the mod host without Godot, as tests and SimCli would load mods. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../host/SpikeModHost.csproj" />
+  </ItemGroup>
+</Project>

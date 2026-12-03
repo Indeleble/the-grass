@@ -1,0 +1,10 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03
+// Test base layer: values are placeholders, not balance.
+{
+  "version_esquema": 1,
+  "recursos": [
+    { "id": "madera", "unidad": "kg", "masa_por_unidad_kg": 1, "etiquetas": ["construccion"], "descripcion": "tronco" },
+    { "id": "piedra", "unidad": "kg", "masa_por_unidad_kg": 1, "etiquetas": ["construccion"] },
+    { "id": "mijo", "unidad": "kg", "masa_por_unidad_kg": 1, "etiquetas": ["comida"], "descripcion": "grano" },
+  ]
+}
