@@ -39,7 +39,7 @@ La colonia lleva generaciones y el jugador quiere saber que sigue ahí cuando vu
 
 3. **Una entrada, un archivo.** Cada guardado es un archivo en la carpeta de partidas del jugador (la ruta es de arquitectura). No hay un número fijo de ranuras manuales: se guardan las que el jugador quiera mientras quepan en el disco. `[decisión del usuario, 2026-12-03: lista libre de guardados con nombre, sin ranuras fijas (P3)]`
 4. **Dos tipos:** **manual** (lo escribe una acción del jugador) y **automático** (lo escribe el juego, regla 13). Se ven en la misma lista; los automáticos llevan la marca «Automático». Un guardado manual nunca sustituye a uno automático, ni al revés.
-5. **Partida e hilo.** Cada partida creada recibe un identificador propio que heredan todos sus guardados; sirve para saber qué automáticos son suyos. No entra en la simulación ni en su azar. `[decisión del usuario, 2026-12-03: identificador por partida, guardado en los metadatos (P4)]`
+5. **Partida e hilo.** Cada partida creada recibe un identificador propio que heredan todos sus guardados y que una carga recupera (si el guardado no lo da, caso 14, la partida cargada recibe uno nuevo); sirve para saber qué automáticos son suyos. No entra en la simulación ni en su azar. `[decisión del usuario, 2026-12-03: identificador por partida, guardado en los metadatos (P4)]`
 
 **Guardar a mano**
 
@@ -51,22 +51,23 @@ La colonia lleva generaciones y el jugador quiere saber que sigue ahí cuando vu
    - **Vacío o solo espacios:** «Guardar» no guarda; repone el nombre propuesto con el foco en el campo.
    - **Nombre repetido** (sin distinguir mayúsculas y sin espacios en los extremos) de **otro** guardado manual: una confirmación, «Sustituir "nombre"», con «Cancelar» (foco) y «Sustituir». Si el nombre es el del guardado actual, no se pregunta.
 9. **Dónde se toma el estado.** En la siguiente frontera de paso tras aceptar la acción (ADR-0012, D2); en pausa, el último paso terminado. Guardar con el tiempo corriendo no pide pausa. Las órdenes en cola, incluidas las dadas en pausa, se guardan y se aplican en el primer paso tras cargar y reanudar (tiempo, regla 8). Lo que aún no es una orden (un plano a medio trazar, un gesto armado, un texto sin aplicar) no se guarda y no se avisa.
+   - **«Guardar y …»** (salir, crear, cargar) guarda como «Guardar» (reglas 7 y 22): si eso abre «Guardar como…», cancelar el diálogo cancela también la acción que dependía de él. La acción solo continúa si el guardado termina bien.
 10. **Resultado.** Mientras se escribe, un indicador discreto dice «Guardando…»; al terminar, «Partida guardada» durante `confirmacion_guardado_s`. No hay diálogo de éxito. Si falla, regla 24.
-11. **Un guardado a la vez** (ADR-0012, D9). Una acción manual con un guardado en curso espera y se ejecuta al terminar (como mucho una en espera; otra posterior la sustituye). Un automático que coincida con otro guardado se salta. Cargar, salir o cerrar la ventana esperan a que termine el guardado en curso. `[decisión del usuario, 2026-12-03: la petición manual espera, la automática se salta (P6)]`
+11. **Un guardado a la vez** (ADR-0012, D9). Una acción manual con un guardado en curso espera y se ejecuta al terminar (como mucho una en espera; otra posterior la sustituye). Un automático que coincida con otro guardado se salta. Cargar, salir o cerrar la ventana esperan a que termine el guardado en curso y después miran otra vez si la partida tiene cambios (regla 17); si el que se esperaba era manual y falla, sale su mensaje (regla 24) y la acción no ocurre. `[decisión del usuario, 2026-12-03: la petición manual espera, la automática se salta (P6)]`
 12. **Guardar y salir al menú:** guarda como la regla 7 (si no hay guardado actual, pide el nombre) y, **solo si el guardado termina bien**, vuelve al menú. Sin más confirmaciones. Cancelar el diálogo de nombre deja la partida abierta.
 
 **Guardado automático**
 
-13. **Cuándo** (F2). Al terminar el paso en que cambia el día de juego, si han pasado al menos `autoguardado_intervalo_dias` días de juego desde el último automático (o desde que se creó o cargó la partida) y al menos `autoguardado_min_s_reales` segundos reales. Si falta lo segundo, se vuelve a mirar en el siguiente cambio de día. No pausa ni pregunta. `[decisión del usuario, 2026-12-03: cada 1 día de juego con un mínimo de 300 s reales entre dos, para que a 50x no se encadenen (P7)]`
-14. **Ranuras rotativas** (F3). Cada partida conserva como mucho `autoguardado_ranuras` automáticos. Al escribir uno con las ranuras llenas, se sustituye el escrito hace más tiempo, y solo cuando el nuevo ya está completo. Los de otras partidas no se tocan. Se nombran «Automático — <semilla>» y se distinguen en la lista por la fecha de juego. `[decisión del usuario, 2026-12-03: 3 ranuras por partida (P8)]`
+13. **Cuándo** (F2). Al terminar el paso en que cambia el día de juego, si han pasado al menos `autoguardado_intervalo_dias` días de juego desde el último automático intentado (haya salido bien o no; uno saltado por la regla 11 no cuenta) o desde que se creó o cargó la partida, y al menos `autoguardado_min_s_reales` segundos reales desde ese mismo momento. Si falta lo segundo, se vuelve a mirar en el siguiente cambio de día. No pausa ni pregunta. `[decisión del usuario, 2026-12-03: cada 1 día de juego con un mínimo de 300 s reales entre dos, para que a 50x no se encadenen (P7)]`
+14. **Ranuras rotativas** (F3). Cada partida conserva como mucho `autoguardado_ranuras` automáticos. Al escribir uno con las ranuras llenas, se sustituye el escrito hace más tiempo, y solo cuando el nuevo ya está completo. Los de otras partidas no se tocan. Se nombran «Automático — <semilla>» (con el recorte de F1) y se distinguen en la lista por la fecha de juego. `[decisión del usuario, 2026-12-03: 3 ranuras por partida (P8)]`
 15. **Desactivable.** Opción del jugador «Guardado automático», activada por defecto, en el menú de opciones, sección Juego. Es una opción del jugador (no se guarda con la partida). Desactivarla no borra los automáticos que ya existen. En el MVP el intervalo y el número de ranuras no los elige el jugador. `[decisión del usuario, 2026-12-03: solo activar y desactivar; intervalo y ranuras en data/ (P9)]`
 16. **No hay automáticos** con el tiempo en pausa (no cambia el día), en Detenido, mientras se carga, ni una vez la partida está Terminada: los automáticos anteriores a la extinción se conservan.
 
 **Cambios sin guardar y confirmaciones**
 
-17. **Partida sin cambios:** desde su último guardado manual correcto, o desde que se cargó, no se ha ejecutado ningún paso ni se ha aceptado ninguna orden, y ese archivo sigue existiendo. La cámara, las capas y las opciones no cuentan. Un automático no deja la partida «sin cambios», porque su ranura rota. `[decisión del usuario, 2026-12-03: solo cuentan los guardados manuales y la carga (P10)]`
-18. **Salir al menú, salir del juego o cerrar la ventana:** sin cambios, sale sin preguntar. Con cambios, un diálogo «La partida tiene cambios sin guardar» con «Cancelar» (foco), «Guardar y salir» y «Salir sin guardar». Durante la creación o una carga no hay partida que guardar: se cierra sin preguntar.
-19. **Descartar la partida actual** (crear otra; cargar otra): misma condición. Los diálogos de inicio-y-fin (pantallas, reglas 9 y 14) ganan «Guardar y crear» o «Guardar y salir» y no aparecen si la partida no tiene cambios (inicio-y-fin, caso 13). «Guardar y …» solo continúa si el guardado termina bien.
+17. **Partida sin cambios:** desde la frontera de su último guardado manual correcto, o desde que se cargó, no se ha ejecutado ningún paso ni se ha aceptado ninguna orden para la simulación, y ese archivo sigue existiendo. Una partida recién creada y nunca guardada tiene cambios. La pausa, la velocidad (no se guardan, regla 20), la cámara, las capas y las opciones no cuentan: abrir el menú de pausa no cambia nada. Un automático no deja la partida «sin cambios», porque su ranura rota. `[decisión del usuario, 2026-12-03: solo cuentan los guardados manuales y la carga (P10)]`
+18. **Salir al menú, salir del juego o cerrar la ventana:** sin cambios, sale sin preguntar. Con cambios (salvo «Salir al menú» en una partida Terminada, desde el panel o desde el menú de pausa, que usa el diálogo de la regla 19), un diálogo «La partida tiene cambios sin guardar» con «Cancelar» (foco), «Guardar y salir» y «Salir sin guardar». Durante la creación o una carga no hay partida que guardar: se cierra sin preguntar.
+19. **Descartar la partida actual** (crear otra; cargar otra): misma condición. Los diálogos de inicio-y-fin (pantallas, reglas 9 y 14) ganan «Guardar y crear» o «Guardar y salir» y no aparecen si la partida no tiene cambios (inicio-y-fin, caso 13). Conservan su texto, su botón de descartar y «Cancelar» con el foco; es un solo diálogo, no se suma el de la regla 18. «Guardar y …» sigue la regla 9.
 
 **Pausa y final**
 
@@ -85,11 +86,11 @@ La colonia lleva generaciones y el jugador quiere saber que sigue ahí cuando vu
     - versión del juego con la que se guardó;
     - mods: cuántos, y en el detalle de la entrada su nombre (o su ID si no está instalado), versión y orden.
 
-    La lista se lee sin cargar ninguna partida y no valora nada (ni «recomendada» ni «puede fallar»). Un archivo cuya cabecera no se puede leer aparece como «Archivo dañado» con su nombre de archivo, y solo se puede borrar o intentar cargar (para ver el motivo). Sin miniatura en el MVP.
+    La lista se lee sin cargar ninguna partida y no valora nada (ni «recomendada» ni «puede fallar»). Un archivo cuya cabecera no se puede leer aparece como «Archivo dañado» con su nombre de archivo, y solo se puede borrar o intentar cargar (para ver el motivo). Uno cuyo formato se reconoce como de una versión que no se puede leer (más nueva, o anterior no admitida) no se llama dañado: muestra su nombre de archivo y «sin datos», y al cargarlo sale su mensaje (regla 25). Sin miniatura en el MVP.
     - **Cargar** (botón, doble clic o Intro). Si hay una partida con cambios, primero: «Cargar descartará la partida actual», con «Cancelar» (foco), «Guardar y cargar» y «Cargar sin guardar». «Guardar y cargar» no se ofrece cuando la entrada elegida es el propio guardado actual (lo sustituiría).
     - Después, los casos de mods y de rechazo de `opciones-y-mods`, regla 20. Mientras la carga no termine bien, la partida en curso no se toca.
     - **Cargando:** pantalla con una sola línea de fase («Leyendo el archivo», «Reconstruyendo el valle», «Restaurando la partida»), sin porcentaje, estimación ni cancelar.
-    - **Resultado:** En pausa a 1x, con la fecha guardada y la cámara en la posición guardada (cámara, regla 6). Los avisos ya activos no son nuevos (tiempo). La capa activa no se guarda.
+    - **Resultado:** En pausa a 1x, con la fecha guardada y la cámara en la posición guardada (cámara, regla 6). La lista y el historial de avisos se ven como al guardar (avisos, regla 20) y los avisos ya activos no son nuevos (tiempo). La capa activa no se guarda.
     - **Borrar** (botón o Supr): una confirmación con el nombre; «Cancelar» tiene el foco. Es definitivo.
 
 **Fallos**
@@ -108,7 +109,7 @@ Estados del guardado (son de la presentación; no se guardan ni entran en el has
 |---|---|---|---|
 | En reposo | Nada en marcha | Arranque; fin de un guardado o de una carga | Guardar; automático; cargar |
 | Guardando | Un guardado en curso (con como mucho uno manual en espera) | Acción de guardar o automático | Éxito → En reposo; fallo → Con fallo |
-| Con fallo | Hay un mensaje de fallo visible | Guardado fallido | Cerrar el mensaje; reintentar; guardado correcto |
+| Con fallo | Hay un mensaje de fallo visible | Guardado fallido | Cerrar el mensaje → En reposo; reintentar u otro guardado → Guardando |
 | Cargando | Carga en curso, pantalla propia | «Cargar» y decisiones aceptadas | Éxito → partida En curso o Terminada; rechazo → lista, partida previa intacta |
 
 Estado de la partida respecto al disco: **Con cambios** ↔ **Sin cambios** (regla 17).
@@ -121,11 +122,11 @@ Estado de la partida respecto al disco: **Con cambios** ↔ **Sin cambios** (reg
 | partida/opciones-y-mods | Opción «Guardado automático»; momento en que se abren sus diálogos de carga | Mods, versiones y orden; casos de la regla 20; menú de opciones |
 | interfaz/camara-y-controles | Menú de pausa, acción `guardar_rapido` | Valores deseados de la cámara; Esc y contextos exclusivos |
 | interfaz/capas-de-informacion | — | Reglas comunes de texto y accesibilidad (regla 11) |
-| interfaz/avisos | — | Su lista e historial se guardan como estado (avisos, regla 20) |
+| interfaz/avisos | — | Qué se conserva (avisos, regla 20): avisos vivos e inundaciones en la sección de estado; lista e historial en la sección `presentacion`, fuera del hash (ADR-0022, D6 y D7) |
 
 ## Fórmulas
 ### F1. Nombre propuesto
-`nombre = recortar(semilla, nombre_guardado_max_caracteres − longitud(sufijo)) + sufijo`, con `sufijo = " — año N, estación, día D"` en el idioma del jugador.
+`nombre = recortar(semilla, máx(0, nombre_guardado_max_caracteres − longitud(sufijo))) + sufijo`, recortado a su vez a `nombre_guardado_max_caracteres` si el sufijo solo ya no cabe, con `sufijo = " — año N, estación, día D"` en el idioma del jugador.
 
 | Variable | Significado | Unidad | Rango | Fuente |
 |---|---|---|---|---|
@@ -143,8 +144,8 @@ Ejemplo: semilla «k7Fp2mQx», año 3, verano, día 4 → «k7Fp2mQx — año 3,
 | `activo` | Opción del jugador | bool | — | opciones |
 | `en_curso` | Partida En curso (no Terminada) y sin otro guardado en curso | bool | — | inicio-y-fin; regla 11 |
 | `dia` | Contador de días de la partida tras el cambio de día | días | ≥ 0 | tiempo |
-| `dia_ref` | Contador al último automático intentado, o al crear o cargar | días | ≥ 0 | este sistema |
-| `t`, `t_ref` | Reloj real de la presentación, ahora y en ese mismo momento de referencia | s | ≥ 0 | `Game` |
+| `dia_ref` | Contador al último automático intentado (regla 13), o al crear o cargar | días | ≥ 0 | este sistema |
+| `t`, `t_ref` | Reloj real monótono de la presentación (cuenta también las pausas), ahora y en ese mismo momento de referencia | s | ≥ 0 | `Game` |
 
 Ejemplo (1 día, 300 s, día de 600 s reales a 1x): a 1x toca en cada cambio de día (cada 10 minutos). A 50x un día dura unos 12 s: toca en el primer cambio de día tras 300 s, unos 25 días de juego. El reloj real solo decide cuándo se escribe un archivo; no entra en la simulación.
 
@@ -171,8 +172,8 @@ Ejemplo: R = 3 con automáticos de los días 4, 5 y 6; el del día 7 deja 5, 6 y
 10. **El juego se cierra a la fuerza o se va la luz mientras guarda:** queda el guardado anterior intacto; el archivo a medias no aparece en la lista.
 11. **Disco lleno con las ranuras de automático llenas:** el nuevo no se puede escribir; los tres anteriores siguen.
 12. **Sin memoria para guardar en segundo plano:** se guarda congelando la imagen un momento, sin preguntar (ADR-0012, D9).
-13. **Datos de presentación dañados en el archivo:** se entra con la cámara por defecto; registro de órdenes dañado: se entra y se dice (opciones y mods, regla 20).
-14. **Metadatos dañados con cabecera y secciones sanas:** la entrada muestra el nombre del archivo y «sin datos» en lo que falte; se puede cargar. `[decisión del usuario, 2026-12-03: los metadatos no bloquean la carga (P15)]`
+13. **Datos de presentación dañados en el archivo:** se entra con la cámara por defecto, la lista de avisos se rehace con los vivos (como visitados) y el historial empieza vacío (ADR-0022, D6); la simulación no cambia. Registro de órdenes dañado: se entra y se dice (opciones y mods, regla 20).
+14. **Metadatos dañados con cabecera y secciones sanas:** la entrada muestra el nombre del archivo y «sin datos» en lo que falte; se puede cargar. Como no se sabe su tipo ni su partida, no cuenta en ninguna rotación (F3), la partida cargada no tiene guardado actual y recibe un identificador nuevo. `[decisión del usuario, 2026-12-03: los metadatos no bloquean la carga (P15)]`
 15. **Cargar con el guardado automático activo:** `dia_ref` y `t_ref` empiezan de nuevo en la carga.
 16. **Una herramienta de trazado con un plano sin confirmar al guardar:** el plano no se guarda; la herramienta sigue abierta. Al cargar no hay herramienta activa.
 17. **Esc con el tiempo Detenido:** no abre el menú de pausa (cámara, casos límite).
@@ -185,7 +186,7 @@ Ejemplo: R = 3 con automáticos de los días 4, 5 y 6; el del día 7 deja 5, 6 y
 | partida/opciones-y-mods | Fuerte | Reglas 19 y 20; menú de opciones; ajustes del jugador | Metadatos, lista y opción «Guardado automático» | Aprobada |
 | interfaz/camara-y-controles | Fuerte | Esc, contextos, valores de la cámara | Detalle del menú de pausa; `guardar_rapido` | Aprobada |
 | interfaz/capas-de-informacion | Débil | Regla 11 (texto y accesibilidad) | — | Aprobada |
-| interfaz/avisos | Débil | — | Nada nuevo (regla 24) | Aprobada |
+| interfaz/avisos (y ADR-0022) | Débil | Regla 20: qué se conserva de los avisos | Nada nuevo en su catálogo (regla 24) | Aprobada |
 | interfaz/ciclo-de-luz | Débil | Mensaje al cargar (a través de opciones, regla 9) | — | Aprobada |
 | ADR-0012 | Técnica | Mecanismo, cabecera, verificación y rechazo | Contenido de `metadatos` | Aprobado |
 
@@ -246,6 +247,11 @@ De la cabecera salen semilla, tamaño, versión del juego, mods (ID, versión, o
 4. **tiempo:** cerrar la fila de `partida/guardado` en dependencias: no se guarda en Detenido.
 5. **mapa-de-sistemas:** prioridad con parte MVP (P1).
 6. **ADR-0012 (arquitectura):** orden de implementación si el formato en disco pasa al MVP.
+7. **opciones-y-mods, regla 20:** con la presentación dañada, además de la cámara por defecto, la lista de avisos se rehace y el historial empieza vacío (caso 13).
+8. **camara-y-controles, regla 15:** el diálogo «Guardar como…» y la lista de partidas son paneles modales con acciones propias (Intro y doble clic: cargar; Supr: borrar), con nombre en `data/`.
+9. **interfaz/avisos, dependencias:** cerrar la fila «partida/guardado (sin especificación)».
+10. **inicio-y-fin, pantallas, reglas 9, 14, 15 y 19 y sus pruebas:** además de la propuesta 3, el menú de pausa de una Terminada tiene las ocho entradas de aquí.
+11. **ADR-0022 (nota posterior):** su pendiente sobre `partida/guardado` (lista sin sección `presentacion`) queda respondido en el caso 13.
 
 ## Pendiente de arquitectura (→ ADR)
 - Con P1: el MVP necesita escribir a disco; basta el modo congelado de ADR-0012 (D9). Confirmar qué parte del formato (D3, D7, D8) se adelanta.
@@ -257,7 +263,7 @@ De la cabecera salen semilla, tamaño, versión del juego, mods (ID, versión, o
 - Recarga de datos y de mods de código al cargar desde una partida en curso con otro conjunto de mods.
 
 ## Preguntas abiertas
-Todas se han redactado con la recomendada aplicada; falta que el usuario las confirme.
+Ninguna. El usuario confirmó las dieciséis el 2026-12-03; se conservan como registro.
 
 - **P1.** `[decisión del usuario, 2026-12-03: parte mínima en el MVP]` Prioridad: MVP mínimo o todo en Vertical slice.
 - **P2.** `[decisión del usuario, 2026-12-03: ocho entradas]` Contenido del menú de pausa.
