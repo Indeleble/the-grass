@@ -1,5 +1,5 @@
 # Épica: Recursos y materiales (catálogo y traspasos)
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 · **Manifiesto**: 2026-12-03c · **Orden**: 10
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (13 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 10
 > **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (aprobada) · **Módulo**: recursos (`TheGrass.Simulation`)
 
 `[PREGUNTA: aplicada la recomendada: recursos va en la Base, como en la especificación y en capas.md; la fase 6 de vision-general lo nombra también en el Núcleo (capas.md, pregunta 2)]`
@@ -26,11 +26,10 @@ Fuera de esta épica: las reglas de cada almacén, acopio, obra y transporte (su
 | TR-recur-002 | Σ q y Σ q·a exactos por lote; redondeo y reparto | ✅ ADR-0004 D3 |
 | TR-recur-003 | Cadencia del deterioro y su llegada como comando | ✅ ADR-0002 D5, ADR-0003 D6 (el deterioro, fuera del MVP) |
 | TR-recur-004 | IDs, esquema del catálogo y estructuras tipadas | ✅ ADR-0007 |
-| TR-recur-005 | Registro de dueños de entradas y salidas | ✅ ADR-0003 D10 (el mecanismo, en la épica de comandos; aquí se declara y se rechaza) |
 | TR-recur-006 | Cuenta de F4 por recurso, variante y tipo para tests y soak, sin coste en partida | ❌ sin ADR aprobado |
 | TR-recur-007 | Aspecto enlazado desde `data/` y dibujo de cientos de montones | ❌ sin ADR aprobado (ADR-0018 sin escribir); Presentación |
 
-El guardado del estado de recursos usa el contrato de ADR-0012 D1 (exportar, importar e ida y vuelta desde la primera historia). TR-alm-002 (hueco exacto) y TR-nec-005 se cierran en la épica de su sistema.
+TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo consume (historia 006). El guardado del estado de recursos usa el contrato de ADR-0012 D1 (exportar, importar e ida y vuelta desde la primera historia). TR-alm-002 (hueco exacto) y TR-nec-005 se cierran en la épica de su sistema.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
@@ -51,12 +50,12 @@ El guardado del estado de recursos usa el contrato de ADR-0012 D1 (exportar, imp
 | 014 | [Montones bajo agua](../stories/recursos-y-materiales/historia-014-montones-bajo-agua.md) | Integración | Bloqueada (agua) | 0001, 0002, 0010 |
 | 015 | [Almacenamiento que deja de existir](../stories/recursos-y-materiales/historia-015-almacenamiento-que-deja-de-existir.md) | Lógica | Lista | 0003 |
 
-Orden: 012 va antes que 009. Sin historia (otra épica): CA-18h y CA-24b (vegetación); recursos, devoluciones y dueños de mods de código (ADR-0021); aspecto y dibujo (ADR-0018); avance del deterioro (fuera del MVP).
+Orden: 012 va antes que 009. Sin historia (otra épica): CA-18h y CA-24b (vegetación); dueños declarados por mods de código (segunda tanda, ADR-0021 D7); aspecto y dibujo (ADR-0018); avance del deterioro (fuera del MVP).
 
 ## Bloqueos
 - **Bloqueado (ADR-0015, sin escribir):** índices de reservas, existencias y huecos a escala, y búsqueda de la celda libre más cercana sin límite de distancia con índice espacial. El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) solo aporta a ADR-0015 el coste de camino y la alcanzabilidad; la regla 9 mide en línea recta y no espera a ADR-0014.
 - **Bloqueado (ADR-0018, sin escribir):** aspecto y dibujo de montones (TR-recur-007).
-- **Bloqueado (ADR-0021, sin escribir):** recursos, formas de devolución y dueños declarados por un mod de código, y recursos visuales de un mod. Los mods de datos entran por ADR-0007.
+- ADR-0021 (aprobado) no bloquea: recursos y formas de devolución de un mod son datos (ADR-0007, con el cargador), sus recursos visuales van por `.pck` (registro-de-contenido 017) y declarar dueños por código queda aplazado.
 - **Dependencia de Núcleo:** la colocación de montones (celda libre, ocupación, agua visible, huellas) necesita la rejilla del terreno y el agua, cuyas épicas no están creadas; esas historias nacen bloqueadas.
 - `[PREGUNTA: aplicada la recomendada: crear la épica y aceptar el hueco de TR-recur-006; se resuelve en su historia como instrumentación de prueba, sin ADR nuevo]`
 
