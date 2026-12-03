@@ -118,7 +118,7 @@ Al pasar a Vacía la celda hace avanzar su posición en la rotación. Una celda 
 | ecologia/vegetacion | Humedad efectiva y viabilidad (F1 a F3 de vegetación con los parámetros del cultivo), sombra, ET0, plantas con fruta; comandos `plantar` y `cosechar` | Cobertura `c_cult` y demanda `T_cultivos` por celda (cierre de ayer); comandos `plantar` y `cosechar`; «celda con cultivo» (no libre para germinar) | Vegetación (plantas, F1 a F3, F7, F9); cultivos (el estado de la celda anual y sus valores) |
 | mundo/suelo | Salud (fertilidad), capa fértil, `MO`, `pH` por celda, de hoy | Aporte de materia orgánica en kg por celda y paso, que puede ser negativo (F6) | Suelo (estado); cultivos (su aporte) |
 | agua/hidrologia | Humedad `H` y estado Con agua o Inundado, de hoy | `T_cultivos` (sumado por vegetación en T_plantas) | Hidrología (la humedad y el tope del consumo); cultivos (la demanda) |
-| mundo/clima | ET0 de la estación; `T_min_loc` y `T_max_loc` del día (foto del microclima) | — | Clima |
+| mundo/clima | ET0 de la estación; `T_min_loc` y `T_max_loc` del día (foto del microclima: las de la celda de microclima, de 8 m, en la que está la celda de cultivo, sin interpolar; ADR-0023) | — | Clima |
 | produccion/zonas | Tipo de explotación `cultivo`, dominio `agricultura`, aforo, genéricos, reparto, capacidad | Tipo y dominio con sus datos, el contenido de la zona, los estados de proceso | Zonas (capas, aforo, reparto); cultivos (qué es un campo) |
 | colonos/trabajo, colonos/atributos-y-habilidades | Horas efectivas y `ef`; genéricos de agricultura | Categoría de habilidad `agricultura` y sus atributos; horas por m² de cada tarea | Trabajo y atributos (eficiencia y práctica); cultivos (el coste de la tarea) |
 | produccion/recoleccion | F1 (fruta madura) y F2 (horas por kg) para el nopal | Reutiliza su cálculo; no lo redefine | Recolección (F1 y F2) |
@@ -162,7 +162,7 @@ Se formula la respuesta de un cultivo anual a su sitio como la de una planta de 
 | `dano_helada_i`, `t_helada_letal_i_c` | float | 0–1; −40–10 | por día de juego; °C | data/ | Pérdida de vigor y umbral de la fase `i` |
 | `dano_calor`, `t_calor_max_c` | float | 0–1; 25–60 | por día de juego; °C | data/ | Ídem para el calor |
 | `dano_anegamiento_dia` | float | 0–0,2 | 1/día natural | data/ | Pérdida por día natural con agua visible |
-| T_min_loc, T_max_loc | float | — | °C | mundo/clima | Mínima y máxima locales del día |
+| T_min_loc, T_max_loc | float | — | °C | mundo/clima | Mínima y máxima locales del día en la celda de microclima del sitio |
 
 **Rango de salida:** `R` de 0 a 1 (cada fase suma como mucho su peso: con `v` = 1 durante toda la fase, `peso_i`). `p` de 0 a 1, con el recorte a 0 al final. Las heladas y el calor son **eventos** de un día de juego (no se escalan por Δ); la sed y el anegamiento son tasas lentas (sí).
 **Ejemplos** (`mijo`, pesos 0,05 / 0,25 / 0,35 / 0,35; fracciones 0,12 / 0,38 / 0,12 / 0,38): en floración (12 días naturales) con `v` = 0,667 y Δ = 6,0875: ΔR = 0,35 × 0,667 × 6,0875 / 12 = **0,118** por paso; a lo largo de la fase, 0,35 × 0,667 = 0,233. Con `v` = 0,667 todo el ciclo, `R` final = 0,667. Una noche de −1 °C en floración (umbral 2 °C, `dano_helada` 0,5): `p` baja de 1 a 0,5; otra noche así la pierde (celda perdida). En la fase vegetativa (umbral 0 °C) la misma noche no hace nada.
@@ -245,7 +245,7 @@ Se formula la respuesta de un cultivo anual a su sitio como la de una planta de 
 | mundo/suelo | Fuerte | Salud (fertilidad), capa fértil; publica aporte | Aprobada | Suelo, regla 15 y S2; el aporte puede ser negativo (suelo, regla 7) |
 | agua/hidrologia | Fuerte | `H`, agua visible; publica `T_cultivos` (vía vegetación) | Aprobada | Hidrología, regla 12 y F3 |
 | ecologia/vegetacion | Fuerte | F1 a F3 (viabilidad), sombra, `plantar`, `cosechar`; `c_cult` y `T_cultivos` | Aprobada | Vegetación, reglas 17, 19 y 24; F7 y F9 |
-| mundo/clima | Fuerte | ET0, `T_min_loc`, `T_max_loc` | Aprobada | Clima, reglas 9 y 14 |
+| mundo/clima | Fuerte | ET0; `T_min_loc` y `T_max_loc` de la celda de microclima del sitio (ADR-0023) | Aprobada | Clima, reglas 9 y 14 |
 | produccion/zonas | Fuerte | Tipo `cultivo`, dominio `agricultura`, aforo y reparto | Aprobada | Zonas, reglas 14 y 15; trabajo, FM4 y FM5 |
 | colonos/trabajo, colonos/atributos-y-habilidades | Fuerte | Horas efectivas, `ef`; categoría `agricultura` | Aprobadas | Trabajo, FM4 y FM5 (capacidad y reparto); dominio y categoría nuevos (Propuestas 6) |
 | produccion/recoleccion | Fuerte | F1 y F2 de fruta; modo de salida `carga` | Aprobada | Recolección, reglas 5 y 8 |
