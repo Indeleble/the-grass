@@ -12,7 +12,7 @@
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), reglas 6, 13 y 14
 **Pruebas**: `docs/10-sistemas/produccion/recursos-y-materiales/pruebas.md`, CA-05, CA-06b, CA-11, CA-11b, CA-11d
-**Requisitos**: TR-recur-005, TR-recur-001
+**Requisitos**: TR-recur-001 (usa el registro de dueños de `production/stories/comandos/historia-010-registro-de-duenos-de-recursos.md`, que cierra TR-recur-005)
 **ADR**: ADR-0003 — Comandos (D6, D10, aprobado)
 **Resumen del ADR**: toda entrada o salida es un comando con tipo; recursos rechaza lo que no tenga tipo o cuyo emisor no sea su dueño declarado; dos dueños del mismo par fallan al arrancar.
 **Versión del ADR**: 2026-11-30
@@ -29,16 +29,15 @@
 - [ ] CA-06b: salida de 0,5 con 0,3: rechazada, siguen 0,3.
 - [ ] CA-05: una entrada de 2,5 piezas por comando se rechaza.
 - [ ] CA-11b: 10 m³ iniciales antes del paso 0 entran; una entrada inicial después se rechaza.
-- [ ] CA-REC006-6: dos dueños declarados del mismo par (recurso, tipo) fallan al arrancar.
 - [ ] Determinismo: orden de la cola de comandos.
 - [ ] Rendimiento: sin búsquedas por texto.
 
 ## Notas de implementación
-- El mecanismo del registro de dueños es de la épica de comandos: aquí se declara y se rechaza.
+- El registro de dueños (y el error de arranque por dos dueños) es de comandos 010: aquí solo se declaran los dueños de recursos y se rechaza con su consulta.
 - Las formas de devolución (`terreno`, `atmosfera`) son una lista de `data/`.
 
 ## Fuera de alcance
-- Dueños de mods de código: ADR-0021.
+- Dueños declarados por mods de código: aplazados a la segunda tanda (ADR-0021 D7).
 
 ## Archivos
 - src/Simulation/Resources/ResourceCommands.cs
@@ -56,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md; épica comandos (cola y registro de dueños)
+- Depende de: production/stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md; production/stories/comandos/historia-010-registro-de-duenos-de-recursos.md y la cola de comandos
 - Desbloquea: historias 009 y 010
 
 ## Definición de hecho (copiada de CLAUDE.md)

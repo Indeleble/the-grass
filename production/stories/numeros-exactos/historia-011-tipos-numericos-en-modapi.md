@@ -1,39 +1,48 @@
-# Historia 011: Tipos numéricos expuestos en `ModApi`
+# Historia 011: Test de superficie de `ModApi`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Bloqueada — ADR-0021 sin escribir (qué tipos expone `ModApi`, que no puede referenciar `Simulation`)
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
-> **Estimación**: M
+> **Estimación**: S
 > **Rama**: historia/numeros-exactos-011-tipos-numericos-en-modapi
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 17
-**Pruebas**: se fijan cuando exista ADR-0021
+**Pruebas**: criterios de ADR-0021 («Criterios de validación» 6, parte de superficie)
 **Requisitos**: TR-determinismo-003, TR-determinismo-004 (su parte para mods)
-**ADR**: ADR-0021 — Mods (no existe); ADR-0004 (estado: aprobado)
-**Resumen del ADR**: ADR-0004 prevé que los mods de código reciban cantidades, `Ratio`, acumulador, `DetMath` y distribuciones; la superficie es de ADR-0021.
-**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 sin versión
+**ADR**: ADR-0021 — ModApi, carga y aislamiento de mods (estado: aprobado), D1, D6, D12; ADR-0004 (estado: aprobado)
+**Resumen del ADR**: los tipos numéricos ya nacen en `TheGrass.ModApi.Numerics`; `ModApi` lleva versión semántica (`ModApiInfo.Version`, `0.x` hasta el cargador) y su superficie pública se compara con una lista dorada.
+**Versión del ADR**: ADR-0021 2026-12-03; ADR-0004 2026-11-30
 **Ensamblado**: ModApi
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: solo BCL, contratos con versión; mismas prohibiciones numéricas que `Simulation`.
+- Obligatorio: solo BCL, contratos con versión; todo cambio de la superficie actualiza la lista dorada y la versión.
 - Prohibido: referenciar Godot o `Simulation`; `float`.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] Se redactan al aprobar ADR-0021 (hoy solo se sabe que un mod no puede usar `float` ni trascendentes de `System.Math`).
+- [ ] CA-N011-1: GIVEN el ensamblado `TheGrass.ModApi` WHEN se enumeran sus tipos y miembros públicos en orden ordinal THEN coinciden línea a línea con la lista dorada del repositorio.
+- [ ] CA-N011-2: GIVEN una superficie de prueba con un miembro añadido, quitado o con la firma cambiada WHEN se compara THEN el test falla y nombra el tipo y el miembro.
+- [ ] CA-N011-3: GIVEN `ModApiInfo.Version` THEN es `MAYOR.MENOR.PARCHE` con MAYOR = 0, y la versión del ensamblado es `MAYOR.MENOR.0.0`.
+- [ ] Determinismo: el volcado de la superficie no depende del orden de la reflexión.
+- [ ] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
-- Pregunta 2 del manifiesto: los tipos tendrían que vivir en `ModApi` o ser interfaces suyas. Si ADR-0021 decide moverlos, afecta a las historias 001 a 009.
+- La lista dorada nace con los tipos numéricos ya creados (historias 013, 002, 003, 007 a 009).
+- Desde esta historia, toda historia que cambie la superficie de `ModApi` actualiza `modapi-superficie.txt` y la versión según D6.
+- `DetMath.Version` no es la versión de `ModApi`.
 
 ## Fuera de alcance
-- El cargador de mods (fuera del MVP).
+- Compatibilidad F1 y `1.0.0` (cargador, vertical slice: registro-de-contenido 014 y 015).
 
 ## Archivos
-- Sin prever hasta ADR-0021.
+- src/ModApi/ModApiInfo.cs
+- src/ModApi/ModApi.csproj (versión del ensamblado)
+- tests/Simulation.Tests/Arquitectura/ModApiSurfaceTests.cs
+- tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -44,8 +53,8 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: ADR-0021; production/stories/numeros-exactos/historia-009-distribuciones.md
-- Desbloquea: Ninguna
+- Depende de: production/stories/numeros-exactos/historia-009-distribuciones.md; historia-003-acumulador-racional.md; historia-002-cantidades-por-magnitud.md
+- Desbloquea: production/stories/azar-determinista/historia-008-azar-de-mods.md; production/stories/comandos/historia-015-comandos-en-modapi.md; production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

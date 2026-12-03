@@ -13,11 +13,11 @@
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0004 (D1, D2, «Criterios de validación» 10)
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-01 (la suma de pasos es exacta en enteros)
 **Requisitos**: TR-determinismo-004, TR-tiempo-002
-**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado)
-**Resumen del ADR**: volumen en cm³, masa en g, agua en 0,1 L y tiempo en ms, en `long` envuelto por magnitud y con aritmética `checked`.
-**Versión del ADR**: 2026-11-30
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna (solo Simulation)
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado)
+**Resumen del ADR**: volumen en cm³, masa en g, agua en 0,1 L y tiempo en ms, en `long` envuelto por magnitud y con aritmética `checked`; los tipos viven en `TheGrass.ModApi.Numerics`.
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: toda cantidad que se conserva o acumula es `long` en cm³, g, 0,1 L o ms; aritmética `checked`; intermedios en 128 bits.
 - Prohibido: acumular en `double`; mm³.
@@ -32,7 +32,7 @@
 - [ ] Rendimiento: sin impacto esperado — tipos de valor sin asignaciones.
 
 ## Notas de implementación
-- Un envoltorio `readonly record struct` por magnitud (decisión del usuario, ADR-0004 pregunta 4). Namespace `TheGrass.Simulation.Numerics`.
+- Un envoltorio `readonly record struct` por magnitud (decisión del usuario, ADR-0004 pregunta 4). Namespace `TheGrass.ModApi.Numerics`.
 - Aritmética `checked` explícita. Longitudes, cotas y tamaño de celda son de ADR-0008 (Núcleo).
 - Sin valores de balance: las unidades mínimas son constantes técnicas (comentario que lo justifique).
 
@@ -40,10 +40,10 @@
 - Historia 003: acumulador. Historia 004: reparto. Épica registro-de-contenido: convertir el texto de `data/` a unidad mínima.
 
 ## Archivos
-- src/Simulation/Numerics/Volume.cs
-- src/Simulation/Numerics/Mass.cs
-- src/Simulation/Numerics/WaterVolume.cs
-- src/Simulation/Numerics/Duration.cs
+- src/ModApi/Numerics/Volume.cs
+- src/ModApi/Numerics/Mass.cs
+- src/ModApi/Numerics/WaterVolume.cs
+- src/ModApi/Numerics/Duration.cs
 - tests/Simulation.Tests/Numerics/QuantityTests.cs
 
 ## Casos de prueba
@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
+- Depende de: production/stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md
 - Desbloquea: production/stories/registro-de-contenido/historia-006-cantidades-desde-texto.md
 
 ## Definición de hecho (copiada de CLAUDE.md)

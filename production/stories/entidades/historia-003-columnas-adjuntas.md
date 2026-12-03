@@ -30,7 +30,7 @@
 - [ ] Tipo de valor: sistema dueño vacío → `ArgumentException`; añadir columnas con el registro de la tabla cerrado → `InvalidOperationException`; sin valor inicial, la fila nueva recibe `default`. `[PREGUNTA: aplicada la recomendada]`
 
 ## Notas de implementación
-- Columnas adjuntas de mods: ADR-0021 (historia 012).
+- Los mods no adjuntan columnas: su estado es privado (ADR-0021 D7; historia 012).
 
 ## Fuera de alcance
 - Tablas hijas (historia 004).

@@ -1,7 +1,7 @@
 # Historia 013: Marca «Terminada» en la cabecera y carga de una partida terminada
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — `[PREGUNTA]` de TR-guardado-006 (la cabecera)
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S

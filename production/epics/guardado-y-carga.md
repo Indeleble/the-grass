@@ -1,5 +1,5 @@
 # Épica: Guardado y carga (contrato y guardado mínimo)
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 · **Manifiesto**: 2026-12-03c · **Orden**: 7
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 listas: 14 del MVP y 1 del vertical slice; 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 7
 > **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (aprobada; lo visible va en una épica de Presentación) · **Módulo**: guardado (`TheGrass.Simulation`)
 
 ## Visión general
@@ -13,6 +13,9 @@ Contrato `ISavableState` (exportar, importar, reconstruir) con test de ida y vue
 | ADR-0003 D11 | Códecs de comandos | aprobado |
 | ADR-0006 D8 | Exportación en orden de id | aprobado |
 | ADR-0007 | Hash de `data/` e IDs de texto | aprobado |
+| ADR-0021 D4, D8, D9 | ID y versión de mod, gancho `mod:<id>` y huella de contenido | aprobado |
+
+**Formato del MVP** (decisión del usuario, 2026-12-03; nota de ADR-0012 en curso; `docs/30-investigacion/analisis-huecos-guardado-partida.md`, corte B): cabecera, secciones e índice completos (D3, D4, D7), sin compresión ni filtro F (D8, vertical slice); marco fijo de cabecera; `metadatos` con su marco y xxHash64; posiciones absolutas en el índice. Sin el presupuesto de tamaño de archivo hasta el vertical slice.
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -23,39 +26,40 @@ Contrato `ISavableState` (exportar, importar, reconstruir) con test de ida y vue
 | TR-guardado-004 | Tamaño y tiempos | ✅ ADR-0012 |
 | TR-guardado-005 | Partida Terminada con su resumen | ✅ ADR-0012 D4 |
 | TR-tiempo-014 | Calendario y cola guardados | ✅ ADR-0012 D3, D4, D10 |
-| TR-guardado-006 | Guardado mínimo del MVP; qué parte del formato se adelanta | ✅ parcial (modo, parada y compatibilidad decididos); `[PREGUNTA]` el formato |
+| TR-guardado-006 | Guardado mínimo del MVP; qué parte del formato se adelanta | ✅ decidido por el usuario (nota de ADR-0012 en curso) |
 | TR-guardado-007 | Carpeta, nombre de archivo y limpieza de temporales | ✅ parcial (temporal y renombrado); ❌ el resto, sin ADR |
-| TR-guardado-008 | Verificación del bloque `metadatos` y su versión | ❌ sin ADR aprobado |
-| TR-guardado-010 | Distinguir versión antigua, dañado y más nueva | ✅ parcial; ❌ reconocer la versión antigua no admitida |
-| TR-guardado-012 | Recarga de datos y mods de código al cargar | ✅ parcial (datos); ❌ mods de código (ADR-0021) |
+| TR-guardado-008 | Verificación del bloque `metadatos` y su versión | ✅ decidido por el usuario (marco y xxHash64) |
+| TR-guardado-010 | Distinguir versión antigua, dañado y más nueva | ✅ decidido por el usuario (marco fijo) |
+| TR-guardado-012 | Recarga de datos y mods de código al cargar | ✅ datos (ADR-0012); mods de código, ADR-0021 (vertical slice) |
+| TR-mods-006 (parte de estado) | Estado de un mod en el guardado | ✅ ADR-0021 D9 (vertical slice) |
 
 El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult-005, ocio-005, ltrans-004, nec-006, trab-007, obras-006, cam-011, clima-005, avisos-004, riego-002, ciclo-006, zonas-006, alm-006, zonas-003, edif-007) se cierra en la épica de su sistema. TR-guardado-009 y 011 son de la épica de Presentación del guardado.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Lector canónico](../stories/guardado-y-carga/historia-001-lector-canonico.md) | Lógica | Lista | 0012, 0002 |
+| 001 | [Lector canónico: rechazos](../stories/guardado-y-carga/historia-001-lector-canonico.md) | Lógica | Lista | 0012, 0002 |
 | 002 | [Contrato ISavableState](../stories/guardado-y-carga/historia-002-contrato-isavablestate.md) | Lógica | Lista | 0012 |
 | 003 | [IDs de contenido y ausentes](../stories/guardado-y-carga/historia-003-ids-de-contenido-y-ausentes.md) | Lógica | Lista | 0012, 0007 |
 | 004 | [Continuidad en memoria](../stories/guardado-y-carga/historia-004-continuidad-en-memoria.md) | Integración | Lista | 0012, 0002, 0003 |
 | 005 | [Carga que construye un mundo nuevo](../stories/guardado-y-carga/historia-005-carga-que-construye-un-mundo-nuevo.md) | Integración | Lista | 0012 |
-| 006 | [Cabecera](../stories/guardado-y-carga/historia-006-cabecera.md) | Lógica | Bloqueada (TR-guardado-006) | 0012 |
-| 007 | [Secciones, índice y pie](../stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md) | Lógica | Bloqueada (TR-guardado-006) | 0012 |
-| 008 | [Bloques y compresión](../stories/guardado-y-carga/historia-008-bloques-verificados-y-compresion.md) | Lógica | Bloqueada (TR-guardado-006) | 0012 |
+| 006 | [Cabecera](../stories/guardado-y-carga/historia-006-cabecera.md) | Lógica | Lista | 0012, 0021 |
+| 007 | [Secciones, índice y pie](../stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md) | Lógica | Lista | 0012 |
+| 008 | [Bloques verificados](../stories/guardado-y-carga/historia-008-bloques-verificados.md) | Lógica | Lista | 0012 |
 | 009 | [Temporal y renombrado](../stories/guardado-y-carga/historia-009-escritura-en-temporal-y-renombrado.md) | Integración | Bloqueada (TR-guardado-007) | 0012 |
-| 010 | [Corrupción en archivo](../stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md) | Integración | Bloqueada (TR-guardado-006) | 0012 |
-| 011 | [Bloque metadatos](../stories/guardado-y-carga/historia-011-bloque-de-metadatos.md) | Lógica | Bloqueada (TR-guardado-008, 006) | 0012 |
-| 012 | [Versiones](../stories/guardado-y-carga/historia-012-versiones-y-migracion.md) | Lógica | Bloqueada (TR-guardado-010, 006) | 0012 |
-| 013 | [Marca de partida Terminada](../stories/guardado-y-carga/historia-013-marca-de-partida-terminada.md) | Integración | Bloqueada (TR-guardado-006) | 0012 |
-| 014 | [Mods y datos al cargar](../stories/guardado-y-carga/historia-014-mods-y-datos-al-cargar.md) | Integración | Bloqueada (TR-guardado-006, ADR-0021) | 0012, 0021 |
-| 015 | [Guardado mínimo a disco en SimCli](../stories/guardado-y-carga/historia-015-guardado-minimo-a-disco-en-simcli.md) | Integración | Bloqueada (TR-guardado-006) | 0012 |
+| 010 | [Corrupción en archivo](../stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md) | Integración | Lista | 0012 |
+| 011 | [Bloque metadatos](../stories/guardado-y-carga/historia-011-bloque-de-metadatos.md) | Lógica | Lista | 0012 |
+| 012 | [Versiones](../stories/guardado-y-carga/historia-012-versiones-y-migracion.md) | Lógica | Lista | 0012 |
+| 013 | [Marca de partida Terminada](../stories/guardado-y-carga/historia-013-marca-de-partida-terminada.md) | Integración | Lista | 0012 |
+| 014 | [Mods y datos al cargar](../stories/guardado-y-carga/historia-014-mods-y-datos-al-cargar.md) | Integración | Lista | 0012, 0021 |
+| 015 | [Guardado mínimo a disco en SimCli](../stories/guardado-y-carga/historia-015-guardado-minimo-a-disco-en-simcli.md) | Integración | Lista | 0012 |
+| 016 | [Gancho de estado de mod](../stories/guardado-y-carga/historia-016-gancho-de-estado-de-mod.md) · vertical slice | Integración | Lista | 0021, 0012 |
 
-Sin historia (límite de 15; vertical slice o de otra épica): guardado en segundo plano G-2 y parada ≤ 50 ms; presupuestos completos de TR-guardado-004 con partida real (validación 6 a 8 de ADR-0012); instantánea del terreno y cambio de generador (D6, validación 9, épica del terreno); lectura del agua al guardar en el hilo principal (épica del agua); guardados de muestra por versión (validación 11); gancho `mod:<id>` y recarga de mods de código (ADR-0021).
+Sin historia (vertical slice o de otra épica): compresión Deflate, 4 hilos y filtro F (D8); guardado en segundo plano G-2 y parada ≤ 50 ms; presupuestos completos de TR-guardado-004 con partida real (validación 6 a 8 de ADR-0012); instantánea del terreno y cambio de generador (D6, validación 9, épica del terreno); lectura del agua al guardar en el hilo principal (épica del agua); lectores de versiones anteriores y guardados de muestra (validación 11); recarga de mods de código (cargador, vertical slice).
 
 ## Bloqueos
-- **Pregunta abierta (TR-guardado-006):** qué parte del formato (ADR-0012 D3, D7, D8) entra en el MVP. Bloquea las historias 006 a 008, 010 a 015.
-- **Bloqueado (ADR-0021, sin escribir):** gancho de guardado y huella de contenido por mod, recarga de mods de código (TR-guardado-012).
-- `[PREGUNTA: aplicada la recomendada: crear la épica y aceptar el hueco; el resto de TR-guardado-006, 007, 008 y 010 se decide en su historia, sin ADR nuevo]`
+- **Bloqueado (TR-guardado-007):** la historia 009 (carpeta, nombre de archivo, limpieza de temporales y ensamblado).
+- La nota de ADR-0012 con el formato del MVP está en curso: si cambia al aprobarse, se revisan 006 a 008 y 010 a 015.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

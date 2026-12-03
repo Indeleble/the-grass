@@ -13,11 +13,11 @@
 **Especificación**: `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), F7 (usa `exp`); criterios de ADR-0004 (D6, D7, D11, «Criterios de validación» 1 y 4)
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09 (resultado exacto y reproducible)
 **Requisitos**: TR-determinismo-003
-**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado)
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado): `DetMath` vive en `TheGrass.ModApi.Numerics`
 **Resumen del ADR**: `exp` y `log` propias en `double`, solo con `+ − × ÷` y operaciones exactas, sin FMA, con dominio comprobado, vectores dorados bit a bit y número de versión.
-**Versión del ADR**: 2026-11-30
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna (solo Simulation)
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: reales en `double`; exp, log y potencias por `DetMath`, con dominio declarado y vectores dorados; cambiar un bit sube `DetMath.Version` y exige aprobación del usuario; ningún `NaN` ni infinito.
 - Prohibido: `float`, `MathF`, trascendentes de `System.Math`, FMA, intrínsecos.
@@ -42,7 +42,7 @@
 - Otra CPU, ARM64 y juego exportado (criterios 2 y 3 de ADR-0004): pendientes de equipo.
 
 ## Archivos
-- src/Simulation/Numerics/DetMath.cs
+- src/ModApi/Numerics/DetMath.cs
 - tests/Simulation.Tests/Numerics/DetMathExpLogTests.cs
 - tests/Simulation.Tests/Numerics/DecimalReference.cs
 
@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md
+- Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md; historia-013-mover-ratio-a-modapi.md (carpeta `src/ModApi/Numerics/`)
 - Desbloquea: historias 008 y 009 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

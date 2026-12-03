@@ -35,7 +35,7 @@
 - Cómo se enseña «Con error» al jugador es de la interfaz.
 
 ## Fuera de alcance
-- Carpeta de mods y orden efectivo (ADR-0021).
+- Carpeta de mods y orden efectivo (ADR-0021 D4 y D5: historia 014, vertical slice).
 
 ## Archivos
 - src/Content/LayerComposer.cs

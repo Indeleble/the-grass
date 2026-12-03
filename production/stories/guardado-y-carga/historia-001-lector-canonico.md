@@ -1,10 +1,10 @@
-# Historia 001: Lector canónico (`ICanonicalReader`)
+# Historia 001: Lector canónico: rechazos y valores límite
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
 > **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Lógica
-> **Estimación**: M
+> **Estimación**: S
 > **Rama**: historia/guardado-y-carga-001-lector-canonico
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: escritor canónico; `ImportState` valida y rechaza.
-- Prohibido: `NaN` o infinito en el estado; estado de azar guardado.
+- Prohibido: `NaN` o infinito en el estado; estado de azar guardado; un segundo lector canónico.
 - Límite: —
 
 ## Criterios de aceptación
@@ -32,14 +32,15 @@
 - [ ] Rendimiento: sin asignaciones en los tipos escalares.
 
 ## Notas de implementación
+- `ICanonicalReader` y `CanonicalReader` los crea comandos 013 en `src/Simulation/Hashing/`: aquí no se crea otro, se endurece. Primer rojo: los criterios que el lector de la 013 aún no cumpla.
 - Interfaz de ADR-0012 «Interfaces». El formato de cada tipo es el que ya fija el escritor canónico (ADR-0002 D11): no se cambia.
 
 ## Fuera de alcance
 - Historia 002: `ISavableState`. Cabecera y bloques: historias 006 a 008.
 
 ## Archivos
-- src/Simulation/Saving/ICanonicalReader.cs
-- src/Simulation/Saving/CanonicalReader.cs
+- src/Simulation/Hashing/ICanonicalReader.cs
+- src/Simulation/Hashing/CanonicalReader.cs
 - tests/Simulation.Tests/Guardado/CanonicalReaderTests.cs
 
 ## Casos de prueba
@@ -51,8 +52,8 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: épica bucle-y-hash (la historia del escritor canónico)
-- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Saving/` y `tests/Simulation.Tests/Guardado/` `[PREGUNTA: aplicada la recomendada: namespace TheGrass.Simulation.Saving]`.
+- Depende de: production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; production/stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md
+- Condición previa (permiso del usuario, no concedido todavía): crear `tests/Simulation.Tests/Guardado/`.
 - Desbloquea: historia 002
 
 ## Definición de hecho (copiada de CLAUDE.md)

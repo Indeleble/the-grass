@@ -13,11 +13,11 @@
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; la historia es transversal y sus criterios salen de la decisión del usuario del 2026-12-03 y de ADR-0004 (D3, D4)
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09 (aritmética exacta; aquí solo la pieza `Ratio`)
 **Requisitos**: TR-determinismo-004
-**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado)
-**Resumen del ADR**: un factor no entero es un `Ratio` de dos `long`, reducido y con denominador positivo.
-**Versión del ADR**: 2026-11-30
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna (solo Simulation)
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado)
+**Resumen del ADR**: un factor no entero es un `Ratio` de dos `long`, reducido y con denominador positivo; el tipo vive en `TheGrass.ModApi.Numerics`.
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: factores no enteros como `Ratio`; aritmética `checked` con intermedios en 128 bits.
 - Prohibido: `float` y `MathF`; Godot; `DateTime`, `Random`.
@@ -41,7 +41,7 @@
 - Admitir negativos en `ParseDecimal`. Historia 003: acumulador racional.
 
 ## Archivos
-- src/Simulation/Numerics/Ratio.cs
+- src/ModApi/Numerics/Ratio.cs
 - tests/Simulation.Tests/Numerics/RatioDefaultTests.cs
 
 ## Casos de prueba
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (implementada en `sesion/dev-numeros-001`, pendiente de /story-done e integración)
+- Depende de: production/stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md (que a su vez espera a la 001)
 - Va antes que: production/stories/numeros-exactos/historia-003-acumulador-racional.md
 - Desbloquea: historia 003 de esta épica
 

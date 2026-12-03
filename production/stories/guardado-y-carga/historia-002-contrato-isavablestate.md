@@ -55,6 +55,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/guardado-y-carga/historia-001-lector-canonico.md; épica bucle-y-hash (`IHashableState`)
+- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Saving/` `[PREGUNTA: aplicada la recomendada: namespace TheGrass.Simulation.Saving]`.
 - Desbloquea: historias 003 y 004; el guardado de cada sistema
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -13,11 +13,11 @@
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3 (punto en el anillo); criterios de ADR-0004 (D8, «Criterios de validación» 1 y 4)
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09
 **Requisitos**: TR-determinismo-003
-**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0005 — Azar determinista por clave (estado: aprobado)
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0005 — Azar determinista por clave (estado: aprobado); ADR-0021 D1 (estado: aprobado): `Distributions` vive en `TheGrass.ModApi.Numerics`
 **Resumen del ADR**: a partir de 64 bits: `Unit` en [0, 1), `OpenUnit` en (0, 1), normal por inversa (AS 241), Weibull y punto en un anillo.
-**Versión del ADR**: ADR-0004 2026-11-30; ADR-0005 2026-11-30
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna (solo Simulation)
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0005 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: reales en `double` por `DetMath`; cambiar un bit de una distribución sube `DetMath.Version`.
 - Prohibido: generador con estado, `System.Random`, trascendentes de `System.Math`.
@@ -41,7 +41,7 @@
 - Probabilidades `Chance` (épica azar-determinista). Criterios de error de F7, Tobler y atributos a 200 años: en sus sistemas.
 
 ## Archivos
-- src/Simulation/Numerics/Distributions.cs
+- src/ModApi/Numerics/Distributions.cs
 - tests/Simulation.Tests/Numerics/DistributionsTests.cs
 - tests/Simulation.Tests/Numerics/NormalReference.cs
 

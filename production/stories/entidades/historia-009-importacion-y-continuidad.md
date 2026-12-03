@@ -30,7 +30,7 @@
 - [ ] Rendimiento: tiempo de importar 10⁶ filas sintéticas anotado.
 
 ## Notas de implementación
-- Usa el lector canónico de comandos 013 y el contrato `ISavableState` de guardado-y-carga.
+- Usa el lector canónico de comandos 013 y el contrato `ISavableState` de `production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`.
 
 ## Fuera de alcance
 - Archivo y migración de versiones (guardado-y-carga).
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/entidades/historia-006-indices-derivados.md; historia-008-exportacion-canonica.md; production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; la historia del contrato `ISavableState` de production/stories/guardado-y-carga/
+- Depende de: production/stories/entidades/historia-006-indices-derivados.md; historia-008-exportacion-canonica.md; production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md
 - Desbloquea: historia 010 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

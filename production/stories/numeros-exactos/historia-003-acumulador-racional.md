@@ -13,11 +13,11 @@
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 4 (k = `factor_calendario` = 1461/240)
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09
 **Requisitos**: TR-tiempo-009, TR-tiempo-002
-**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado)
-**Resumen del ADR**: `RationalAccumulator` guarda un resto entero por puesto o acto; es el mismo tipo para tiempo, procesos y recursos.
-**Versión del ADR**: 2026-11-30
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna (solo Simulation)
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado)
+**Resumen del ADR**: `RationalAccumulator` guarda un resto entero por puesto o acto; es el mismo tipo para tiempo, procesos y recursos, y vive en `TheGrass.ModApi.Numerics`.
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: k con `RationalAccumulator`; su resto es estado y entra en hash y guardado; ninguna división pierde el resto; `checked` e intermedios en 128 bits.
 - Prohibido: acumular en `double`.
@@ -41,7 +41,7 @@
 - Serialización y hash del resto (épicas bucle-y-hash y guardado-y-carga).
 
 ## Archivos
-- src/Simulation/Numerics/RationalAccumulator.cs
+- src/ModApi/Numerics/RationalAccumulator.cs
 - tests/Simulation.Tests/Numerics/RationalAccumulatorTests.cs
 
 ## Casos de prueba
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
+- Depende de: production/stories/numeros-exactos/historia-012-ratio-default-cero.md (y, por ella, de la 013 y la 001)
 - Desbloquea: Ninguna en estas tres épicas
 
 ## Definición de hecho (copiada de CLAUDE.md)

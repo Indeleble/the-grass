@@ -1,7 +1,7 @@
 # Historia 015: Guardado mínimo a disco, de extremo a extremo con SimCli
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — `[PREGUNTA]` de TR-guardado-006 (formato del MVP)
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -13,13 +13,13 @@
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), reglas 9, 20 y 24 (parte MVP)
 **Pruebas**: `docs/10-sistemas/partida/guardado/pruebas.md`, CA-09, CA-10; criterios de ADR-0012 (validación 1 y 3)
 **Requisitos**: TR-guardado-006, TR-guardado-004 (medida)
-**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D2, D9 (congelado), notas 2026-12-03
+**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D2, D9 (congelado), notas 2026-12-03; formato del MVP sin compresión: decisión del usuario del 2026-12-03 (nota en curso; `docs/30-investigacion/analisis-huecos-guardado-partida.md`)
 **Resumen del ADR**: en el MVP el guardado es en modo congelado, con la parada aceptada (~0,5 s a 4 km); G-2 y la parada ≤ 50 ms, desde el vertical slice.
 **Versión del ADR**: 2026-12-02
 **Ensamblado**: tools (SimCli)
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: modo congelado en el MVP; temporal y renombrado.
+- Obligatorio: modo congelado en el MVP.
 - Prohibido: guardar en segundo plano antes del vertical slice como requisito.
 - Límite: carga ≤ 5 s a 4 km (provisional); parada ~0,5 s aceptada.
 
@@ -31,6 +31,8 @@
 
 ## Notas de implementación
 - Regenerar el valle (paso 4 de D13) llega con la generación.
+- SimCli escribe en la ruta que recibe; el escritor con temporal y renombrado es de la historia 009 (bloqueada). `[PREGUNTA: aplicada la recomendada: la 015 no espera a la 009]`
+- La parada sin compresión no está medida: esta historia la registra.
 
 ## Fuera de alcance
 - G-2, instantánea del terreno y lectura del agua en el hilo principal.
@@ -49,7 +51,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; production/stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md; épica bucle-y-hash (SimCli)
+- Depende de: production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; historia-008-bloques-verificados.md; production/stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md; épica bucle-y-hash (SimCli)
 - Desbloquea: guardado mínimo en el juego (Presentación)
 
 ## Definición de hecho (copiada de CLAUDE.md)

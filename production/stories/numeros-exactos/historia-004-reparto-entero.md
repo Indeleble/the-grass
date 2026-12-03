@@ -31,6 +31,7 @@
 - [ ] Rendimiento: sin impacto esperado — sin asignaciones (partes en un `Span<long>` del llamador).
 
 ## Notas de implementación
+- `Apportion` se queda en `TheGrass.Simulation.Numerics` (ADR-0021 D1: un mod no la necesita).
 - `Apportion.Split(total, weights, parts)`. A qué parte va el resto se documenta junto al método y no cambia después (cambia partidas).
 - Un total negativo se rechaza: ninguna regla de ADR-0004 lo pide.
 

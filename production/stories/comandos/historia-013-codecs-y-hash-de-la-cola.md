@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - El ID de texto del tipo se escribe, nunca el entero de carga; las referencias a contenido, según ADR-0006 P4 y ADR-0012 D1.
-- ADR-0002 solo define el escritor: el lector canónico (`ICanonicalReader`) se crea aquí y guardado-y-carga lo reutiliza. `[PREGUNTA: aplicada la recomendada]`
+- ADR-0002 solo define el escritor: el lector canónico (`ICanonicalReader`) se crea aquí, con la interfaz de ADR-0012 «Interfaces», y es el único: guardado-y-carga 001 lo endurece, no crea otro. `[PREGUNTA: aplicada la recomendada]`
 - Más de 6 archivos si el lector crece: parar y consultar.
 
 ## Fuera de alcance
@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-008-registro-de-ordenes.md; production/stories/comandos/historia-009-instante-y-viaje-encadenado.md; production/stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md
-- Desbloquea: historia 014 de esta épica; production/stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md
+- Desbloquea: historia 014 de esta épica; production/stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md; production/stories/guardado-y-carga/historia-001-lector-canonico.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

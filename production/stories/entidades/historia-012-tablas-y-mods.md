@@ -1,52 +1,57 @@
-# Historia 012: Mods y tablas: puestos y columnas adjuntas por `ModApi`
+# Historia 012: Mods y tablas: reglas de los lectores de `ModApi`
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Bloqueada — ADR-0021 sin aprobar: `/architecture-decision aprobar ADR-0021`
+> **Estado**: Lista
 > **Capa**: Base
-> **Tipo**: Integración
-> **Estimación**: M
+> **Tipo**: Lógica
+> **Estimación**: S
 > **Rama**: historia/entidades-012-tablas-y-mods
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23e
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23e; ADR-0021 «Pautas de implementación» (Llamadas)
 **Requisitos**: TR-mods-002
-**ADR**: ADR-0021 — ModApi (sin aprobar); ADR-0006 «Determinismo y mods» y P6 (estado: aprobado)
-**Resumen del ADR**: pendiente de ADR-0021: qué lee un mod y si adjunta columnas; toda alta o baja desde un mod es un comando.
-**Versión del ADR**: ADR-0006 2026-12-01; ADR-0021 pendiente
-**Ensamblado**: ModApi, Simulation
+**ADR**: ADR-0021 — ModApi, carga y aislamiento de mods (estado: aprobado), D7; ADR-0006 «Determinismo y mods» y P6 (estado: aprobado)
+**Resumen del ADR**: un lector de `ModApi` devuelve valores (enteros, tipos de `ModApi.Numerics`, IDs de entidad `long`, IDs de contenido en texto) en orden estable; nunca tablas, tipos de `Simulation`, colecciones vivas ni el entero de carga. Un mod no adjunta columnas: su estado es privado. Cada lector concreto llega con la historia de su sistema.
+**Versión del ADR**: ADR-0021 2026-12-03; ADR-0006 2026-12-01
+**Ensamblado**: ModApi (solo el test)
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: `ModApi` no expone tablas, filas ni columnas internas.
-- Prohibido: que un mod escriba estado ajeno.
-- Límite: los de ADR-0021.
+- Prohibido: interfaces de escritura de estado ajeno.
+- Límite: —
 
 ## Criterios de aceptación
-*Provisionales; se fijan al aprobar ADR-0021.*
-- [ ] CA-E012-1: un mod lee entidades por la API y crea o destruye solo por comandos.
+- [ ] CA-E012-1: GIVEN las interfaces lectoras de `ModApi` (`I*Reader`) THEN ningún miembro tiene setter ni devuelve un tipo ajeno a la BCL de valores y a `ModApi`, ni un array o colección mutable.
+- [ ] CA-E012-2: GIVEN interfaces de prueba que incumplen cada regla THEN el comprobador las detecta y nombra el miembro.
+- [ ] CA-E012-3: GIVEN la superficie de `ModApi` THEN no hay ningún miembro para crear, destruir o adjuntar columnas a entidades: las altas y bajas son comandos.
+- [ ] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
+- El orden estable (por ID) de cada enumeración lo prueba la historia que añade ese lector.
+- `[PREGUNTA: aplicada la recomendada: la historia entrega el test de reglas; ADR-0021 deja los lectores concretos a cada sistema]`
 - Sin cambiar ADR-0006.
 
 ## Fuera de alcance
-- Carga de mods.
+- Lectores concretos y fachadas de comandos. Carga de mods.
 
 ## Archivos
-- Se fijan al aprobar ADR-0021.
+- tests/Simulation.Tests/Arquitectura/ModApiReaderRulesTests.cs
+- tests/Simulation.Tests/Arquitectura/ModApiReaderFixtures.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más /soak-test.
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: ADR-0021; production/stories/entidades/historia-003-columnas-adjuntas.md
-- Desbloquea: Ninguna
+- Depende de: production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md (`ITimeReader`)
+- Desbloquea: los lectores de cada sistema
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

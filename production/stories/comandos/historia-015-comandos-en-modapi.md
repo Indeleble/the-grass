@@ -1,10 +1,10 @@
-# Historia 015: Superficie de comandos en `ModApi`, límites y reintentos
+# Historia 015: Comandos de mod por `ModApi`: ticket y resultado
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Bloqueada — ADR-0021 sin aprobar: `/architecture-decision aprobar ADR-0021`
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
-> **Estimación**: L
+> **Estimación**: M
 > **Rama**: historia/comandos-015-comandos-en-modapi
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
@@ -13,29 +13,36 @@
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 21 y «Pendiente de arquitectura»
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23e
 **Requisitos**: TR-mods-002, TR-mods-005
-**ADR**: ADR-0021 — ModApi, carga y aislamiento de mods (sin aprobar); ADR-0003 — Comandos (estado: aprobado), D10
-**Resumen del ADR**: pendiente de ADR-0021 (qué comandos se exponen, forma pública, tipos propios de mods, límites y reintentos).
-**Versión del ADR**: ADR-0003 2026-11-30; ADR-0021 pendiente
+**ADR**: ADR-0021 — ModApi, carga y aislamiento de mods (estado: aprobado), D7, D8, D12; ADR-0003 — Comandos (estado: aprobado), D5, D10
+**Resumen del ADR**: los mods emiten por fachadas tipadas que devuelven un `CommandTicket` y leen el resultado de sus comandos por `ICommandResults`; el anfitrión convierte cada llamada en un comando interno con origen Mod. Sin suspensión ni reintento propio: el mod que falla recibe la llamada siguiente.
+**Versión del ADR**: ADR-0021 2026-12-03; ADR-0003 2026-11-30
 **Ensamblado**: ModApi, Simulation
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: un mod envía comandos, no escribe estado; `ModApi` no referencia `Simulation`.
-- Prohibido: exponer manejadores o interfaces de escritura.
-- Límite: los de ADR-0021.
+- Prohibido: exponer manejadores, interfaces de escritura o tipos de comando internos.
+- Límite: sin presupuesto propio en el MVP (el de operaciones es bucle-y-hash 025, vertical slice).
 
 ## Criterios de aceptación
-*Provisionales; se fijan al aprobar ADR-0021.*
-- [ ] CA-C015-1: GIVEN un mod WHEN envía un comando expuesto por `ModApi` THEN entra en la cola con origen mod y se aplica en el paso siguiente.
-- [ ] CA-C015-2: GIVEN un mod que falla o excede su límite THEN se descartan sus comandos pendientes y se sigue la política de reintento del ADR.
+- [ ] CA-C015-1: GIVEN el traductor del anfitrión con un comando interno de prueba, dentro del ámbito de una llamada de un mod, WHEN se emite THEN entra en el ámbito de retención con origen Mod y emisor = ID del mod, y devuelve un `CommandTicket` distinto por emisión.
+- [ ] CA-C015-2: GIVEN la llamada terminada bien WHEN el comando se aplica en el paso siguiente THEN `ICommandResults.TryGet` da `Applied`, `ReasonId` y `ResultValue` durante ese paso, y falso antes y después.
+- [ ] CA-C015-3: GIVEN una llamada descartada, o el ticket de otro mod, THEN `TryGet` da falso.
+- [ ] CA-C015-4: la superficie nueva de `ModApi` son solo `CommandTicket`, `CommandResult` e `ICommandResults`, y está en la lista dorada.
+- [ ] Determinismo: la misma secuencia de llamadas da los mismos tickets y resultados.
+- [ ] Rendimiento: sin impacto esperado.
 
 ## Notas de implementación
 - La retención por llamada ya está en la historia 011.
+- Las fachadas concretas (`IBuildingCommands`, `IWorkCommands`) llegan con las historias de edificios y obras (ADR-0021 D7). Hasta entonces ningún mod emite comandos por la API pública; CA-23e de extremo a extremo se completa con la primera fachada. `[PREGUNTA: aplicada la recomendada: aquí solo el mecanismo, sin inventar campos de edificios u obras]`
 
 ## Fuera de alcance
-- Carga de ensamblados (épica de mods).
+- Llamadas, captura de fallos y `fallo_de_mod` (bucle-y-hash 023 y 024). Tipos de comando propios de mods y dueños de recursos (aplazados, D7).
 
 ## Archivos
-- Se fijan al aprobar ADR-0021.
+- src/ModApi/ICommandResults.cs
+- src/Simulation/Mods/ModCommandBridge.cs
+- tests/Simulation.Tests/Mods/ModCommandBridgeTests.cs
+- tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -46,8 +53,9 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: ADR-0021; production/stories/comandos/historia-011-retencion-por-llamada-de-mod.md
-- Desbloquea: Ninguna
+- Depende de: production/stories/comandos/historia-011-retencion-por-llamada-de-mod.md; historia-004-resultados-y-rechazos.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md
+- Condición previa: permiso del usuario para la carpeta `src/Simulation/Mods/`.
+- Desbloquea: production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md; las fachadas de edificios y obras
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

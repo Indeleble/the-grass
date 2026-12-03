@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (7 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 2
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (8 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general
@@ -11,18 +11,19 @@ Fuente única de azar, inmutable e inyectada, sin estado: xxHash64 propio sobre 
 | ADR-0005 | Azar por clave sin estado (A-3) | aprobado |
 | ADR-0004 | Distribuciones reales sobre `DetMath` | aprobado |
 | ADR-0009 D7 | La capa de entrada normaliza la semilla a NFC | aprobado |
+| ADR-0021 D1, D7 | `ModApi` define `IModRandom`; `Simulation` la implementa sobre `KeyedRandom` | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
 |---|---|---|
 | TR-determinismo-001 | Mundo determinista por semilla, RNG inyectado | ✅ ADR-0005 |
 | TR-determinismo-002 | H(semilla, entidad, día, propósito, índice) estable | ✅ ADR-0005 |
-| TR-mods-006 (parte de azar) | Azar de mod derivado de la semilla | ✅ ADR-0005 (parcial: la superficie, ADR-0021) |
+| TR-mods-006 (parte de azar) | Azar de mod derivado de la semilla | ✅ ADR-0005, ADR-0021 D7 |
 
 TR-atrib-002, ciclo-001, veg-004, clima-001 y partida-003 usan esta fuente: sus propósitos y tiradas se cierran en la épica de su sistema.
 
 ## Bloqueos
-- **Bloqueado (ADR-0021, sin escribir):** el servicio de azar en `ModApi` y su gancho (TR-mods-006).
+Sin bloqueos. ADR-0021 (aprobado) deja el servicio de azar en `IModRandom` (historia 008); el gancho de guardado del mod va en guardado-y-carga 016 (vertical slice). La 008 pide permiso para la carpeta `src/Simulation/Mods/`.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
@@ -34,7 +35,7 @@ TR-atrib-002, ciclo-001, veg-004, clima-001 y partida-003 usan esta fuente: sus 
 | 005 | [Propósitos declarados una sola vez](../stories/azar-determinista/historia-005-registro-de-propositos.md) · S | Lógica | Lista | 0005 |
 | 006 | [Batería estadística](../stories/azar-determinista/historia-006-bateria-estadistica.md) · S | Lógica | Lista | 0005 |
 | 007 | [Tiradas reales por clave](../stories/azar-determinista/historia-007-reales-por-clave.md) · S | Lógica | Lista | 0005, 0004 |
-| 008 | [Azar para mods en `ModApi`](../stories/azar-determinista/historia-008-azar-de-mods.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0005 |
+| 008 | [`IModRandom` y su adaptador](../stories/azar-determinista/historia-008-azar-de-mods.md) · S | Integración | Lista | 0021, 0005 |
 
 Notas de la división (2026-12-03):
 - Carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`: permiso del usuario antes de la 001 (no concedido).

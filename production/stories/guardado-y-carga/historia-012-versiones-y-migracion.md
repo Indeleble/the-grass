@@ -1,7 +1,7 @@
 # Historia 012: Versión más nueva, anterior no admitida o archivo dañado
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — TR-guardado-010: falta cómo se reconoce una versión anterior no admitida; `[PREGUNTA]` de TR-guardado-006
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -13,8 +13,8 @@
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), reglas 23 y 25
 **Pruebas**: `docs/10-sistemas/partida/guardado/pruebas.md`, CA-35; criterios de ADR-0012 (validación 11)
 **Requisitos**: TR-guardado-010
-**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D3, D10
-**Resumen del ADR**: `version_formato` más nueva se rechaza; las anteriores publicadas tienen lector; antes del vertical slice no se promete compatibilidad.
+**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D3, D10; marco fijo: decisión del usuario del 2026-12-03 (nota de ADR-0012 en curso; `docs/30-investigacion/analisis-huecos-guardado-partida.md`, TR-guardado-010)
+**Resumen del ADR**: el marco marca del archivo · `version_formato` · longitud de la cabecera · cabecera · xxHash64 es igual en todas las versiones, así que cualquier versión del juego verifica la cabecera de cualquier otra antes de interpretarla. En el MVP solo se compara el número: igual se lee, mayor es «más nueva», menor es «anterior no admitida».
 **Versión del ADR**: 2026-12-02
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
@@ -25,12 +25,13 @@
 
 ## Criterios de aceptación
 - [ ] CA-35 (parte de formato): GIVEN un archivo de versión anterior no admitida o más nueva THEN el rechazo es distinto del de «dañado» y la partida en curso no cambia.
-- [ ] CA-GUA012-1: una `StateVersion` de sección mayor que la del sistema se rechaza con la sección.
+- [ ] CA-GUA012-1: una `StateVersion` de sección distinta de la del sistema se rechaza con la sección.
+- [ ] CA-GUA012-2: GIVEN un marco con xxHash64 correcto y `version_formato` menor o mayor THEN «anterior no admitida» o «más nueva», sin interpretar la cabecera; GIVEN el xxHash64 incorrecto, sea cual sea el número, THEN «dañado».
 - [ ] Determinismo: sin impacto.
 - [ ] Rendimiento: sin impacto.
 
 ## Notas de implementación
-- El guardado de muestra por versión publicada empieza en el vertical slice.
+- Los lectores de versiones anteriores y el guardado de muestra por versión publicada empiezan en el vertical slice.
 
 ## Fuera de alcance
 - Archivo borrado desde fuera: Presentación.
@@ -49,7 +50,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: decisión sobre TR-guardado-010; production/stories/guardado-y-carga/historia-006-cabecera.md
+- Depende de: production/stories/guardado-y-carga/historia-006-cabecera.md
 - Desbloquea: mensajes de carga (Presentación)
 
 ## Definición de hecho (copiada de CLAUDE.md)
