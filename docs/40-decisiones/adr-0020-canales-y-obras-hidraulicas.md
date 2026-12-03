@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0020 — Canales y obras hidráulicas en el solver del agua
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/agua-nucleo.md, docs/20-arquitectura/vision-general.md, docs/30-investigacion/spike-esquina-canales.md, docs/30-investigacion/spike-coste-canales.md, docs/30-investigacion/spike-acequias-libres.md, docs/10-sistemas/agua/obras-hidraulicas/especificacion.md, docs/10-sistemas/agua/obras-hidraulicas/pruebas.md, docs/10-sistemas/agua/riego/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/40-decisiones/adr-0016-geometria-compartida.md]
 sustituye:
@@ -10,10 +10,10 @@ sustituye:
 # ADR-0020 — Canales y obras hidráulicas en el solver del agua
 
 ## Resumen
-Fija cómo el solver del agua (ADR-0001, rejilla de 2 m) lleva las obras hidráulicas del MVP: la acequia de trazado libre como escalera de caras con el largo `T/n` de su trazo, su formato en memoria y su planificador, el conducto bajo muro, la compuerta y el contrato de extracciones con traslados que sustituye al de `agua-nucleo.md` §8. Redactado sin usuario delante: cada decisión lleva la opción recomendada **aplicada** y marcada `[PREGUNTA]`; nada de esto está decidido hasta que el usuario lo apruebe.
+Fija cómo el solver del agua (ADR-0001, rejilla de 2 m) lleva las obras hidráulicas del MVP: la acequia de trazado libre como escalera de caras con el largo `T/n` de su trazo, su formato en memoria y su planificador, el conducto bajo muro, la compuerta y el contrato de extracciones con traslados que sustituye al de `agua-nucleo.md` §8. Decidido por el usuario el 2026-12-03: las recomendadas, salvo la carga de estrés, que pasa a criterio ≤ 10 % con el spike S-7d.
 
 ## Fecha de la decisión
-2026-12-03 (borrador; decisiones del usuario que no se reabren, de esa misma fecha, en «Restricciones»)
+2026-12-03 (decisión del usuario).
 
 ## Última verificación
 2026-12-03: contrastado con ADR-0001, 0002, 0004, 0008, 0012, 0013 y 0016 (aprobados), con las especificaciones aprobadas de obras hidráulicas, riego, hidrología y extensión de trazado, y con los spikes S-7, S-7b y S-7c. No usa APIs de Godot nuevas.
@@ -80,7 +80,7 @@ Tres fichas, todas en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop):
 - **Lo que no cumple en ninguna ficha:** la llegada con w = 1 m cuando la acequia arranca en seco y es el agua más profunda del mapa (+20 %: 12 min frente a 10), también con el canal alineado a 0°. Es del retardo R = 8, no del canal (ver «Riesgos»).
 
 ## Decisión
-`[PREGUNTA]` Todas las decisiones D1–D10 son **recomendadas aplicadas**, sin confirmar. Las que tienen alternativa con coste llevan su número en «Preguntas abiertas».
+**Decidida por el usuario el 2026-12-03**, pregunta a pregunta: D1–D10 con las recomendadas, salvo la pregunta 1 (carga de estrés), que pasa a **criterio ≤ 10 %** con el spike S-7d.
 
 ### D1. El canal en la rejilla: campos por cara
 Se mantiene ADR-0008 D4: tabla dispersa de clave natural por índice de cara (`2i + d`), en la rejilla, escrita solo por su interfaz de edición. La fila pasa a tener:
@@ -97,7 +97,7 @@ Se mantiene ADR-0008 D4: tabla dispersa de clave natural por índice de cara (`2
 - **Ancho efectivo** (F2) = ⌊`channelWidth` × `opening` / 1000⌋ cm. Lo usa el caudal; el almacenamiento de la zanja usa el nominal (la zanja sigue ahí con la compuerta cerrada) **(a contrastar: S-7 no lo aisló)**.
 - **Zanja de una celda (derivada, no es estado):** fondo = la solera más baja de sus caras con canal; superficie en planta = ½ · Σ (`channelWidth` × `channelLength`) de sus caras con canal, o ancho × largo de su única cara en un extremo. En una celda de cadena es ancho × media de los dos largos (S-7); en una unión de tres o más caras es la misma fórmula, **sin medir con agua**. Superficie libre: `η = fondo + V / superficie` mientras cabe en la zanja; por encima, la de la celda.
 - **`ChannelEdits`** pasa a (cara, ancho, solera, largo, apertura, marca de conducto), por índice de cara. Quitar la fila es un `ChannelEdit` de borrado. Al cerrar una compuerta (`opening` → 0), `apply_edits` pone a 0 el caudal de canal de la cara (S-7 P3: si no, al reabrir recupera el caudal viejo).
-- **Estado y hash.** La tabla de caras sigue siendo **estado**: entra en el hash y en el guardado de la rejilla, como dicen ADR-0008 D9 y ADR-0012 D4. `[PREGUNTA 6]` S-7c recomendaba derivarla entera del trazo; eso choca con esos dos ADR aprobados y además la solera depende del terreno del momento del plano. Se aplica la salida (1) de la skill: alinearse con lo aprobado. Lo que sí se deriva del trazo es la cadena de la acequia (D2).
+- **Estado y hash.** La tabla de caras sigue siendo **estado**: entra en el hash y en el guardado de la rejilla, como dicen ADR-0008 D9 y ADR-0012 D4. (Pregunta 6, decisión del usuario 2026-12-03: estado.) S-7c recomendaba derivarla entera del trazo; eso choca con esos dos ADR aprobados y además la solera depende del terreno del momento del plano. Se aplica la salida (1) de la skill: alinearse con lo aprobado. Lo que sí se deriva del trazo es la cadena de la acequia (D2).
 
 ### D2. Del trazo a las caras; qué guardan el comando y el estado
 **Resolución (función pura de `Simulation.Geometry`, la misma para la herramienta y el manejador; todo en enteros salvo el largo de cada segmento):**
@@ -108,21 +108,21 @@ Se mantiene ADR-0008 D4: tabla dispersa de clave natural por índice de cara (`2
 5. Solera por F1 con esos `L_k`.
 
 - **Extremos:** nada especial; la celda del extremo almacena el largo de su única cara. **Giros** entre rectas y arcos: el recorrido es continuo. **Uniones:** una acequia que nace de otra es otro trazo, con su propio `T`; la celda común se deriva de la tabla (D1). Compartir cara sigue siendo `cara_con_canal`, también si es el mismo trazo el que vuelve a pasar.
-- **Un trazo se reparte entero.** Tramos de tipo (ancho) distinto son trazos distintos. `[PREGUNTA 8]` Una acequia con **soleras fijadas en puntos intermedios es un solo trazo**: las soleras fijadas son la altura de sus puntos de control (ADR-0016 D3 ya la prevé) y F1 corre entre ellas; partirla daría largos distintos a cada lado, que es lo que falló con UP en S-7c.
+- **Un trazo se reparte entero.** Tramos de tipo (ancho) distinto son trazos distintos. (Pregunta 8, decisión del usuario 2026-12-03.) Una acequia con **soleras fijadas en puntos intermedios es un solo trazo**: las soleras fijadas son la altura de sus puntos de control (ADR-0016 D3 ya la prevé) y F1 corre entre ellas; partirla daría largos distintos a cada lado, que es lo que falló con UP en S-7c.
 - **Estado de una acequia** (entidad de obras hidráulicas, tabla de ADR-0006): **el trazo canónico**, el tipo, la pendiente y las soleras fijadas, además del estado de obra de sus tramos. Entra en el hash y en el guardado. La **cadena de caras de la acequia** (qué caras son suyas y en qué orden) es **derivada**: se reconstruye al cargar con la misma función (test «reconstruido = incremental») y se comprueba contra la tabla de caras de la rejilla; si no cuadran, el guardado es corrupto.
-- **Comando.** Lleva el trazo canónico, el tipo, la pendiente, las soleras fijadas y la lista de caras ya resuelta (ADR-0016 D3, sin cambio). El manejador resuelve el trazo con la misma función y **rechaza el comando si la lista no coincide**. El largo por cara no viaja: es `T/n`. `[PREGUNTA 9]`
-- **Radio mínimo.** `[PREGUNTA 7]` `radio_curva_min_acequia_m` = **2 m para los dos tipos**, rango de validación **2–50 m**, en `data/` por tipo. El agua no lo pide (cumple con 2 m); por debajo de 2 m no hay medida.
+- **Comando.** Lleva el trazo canónico, el tipo, la pendiente, las soleras fijadas y la lista de caras ya resuelta (ADR-0016 D3, sin cambio). El manejador resuelve el trazo con la misma función y **rechaza el comando si la lista no coincide**. El largo por cara no viaja: es `T/n`. (Pregunta 9, decisión del usuario 2026-12-03.)
+- **Radio mínimo.** (Pregunta 7, decisión del usuario 2026-12-03.) `radio_curva_min_acequia_m` = **2 m para los dos tipos**, rango de validación **2–50 m**, en `data/` por tipo. El agua no lo pide (cumple con 2 m); por debajo de 2 m no hay medida.
 - **Vista:** la malla de la zanja sigue el trazo publicado (ADR-0017); el agua está en las celdas de la cadena.
 
 ### D3. Formato en memoria y presupuesto
 - **Estado canónico:** la tabla dispersa de D1, en la CPU. La forma del búfer del solver no cambia ese contrato ni el resultado (S-7b K7: los cinco formatos dan el mismo hash).
 - **Una sola cuantización para los dos solvers:** ancho en cm, solera y fondo en 0,1 mm, largo en cm (el mm de la tabla se redondea a cm al subir: ≤ 0,5 cm por cara). La hace una función de `Simulation` y la reciben igual la gemela y la GPU. En la GPU, la decodificación va marcada `precise`.
-- **GPU** `[PREGUNTA 2]`: **TF** — sin índice por celda; por trozo, 48 B (base de sus registros, máscara de 256 bits, recuentos previos y la marca «tiene canales») y, por celda con canal, un **registro de 16 B** (zanja; cara este; cara sur; una palabra con los tres largos en cm, 9 bits cada uno, y las marcas) más 8 B de caudal de canal (este y sur). La marca se pone si hay alguna celda con registro a ≤ 2 celdas del trozo (alcance del enlace de conducto). **Un trozo sin marca ejecuta el núcleo sin canales.** La celda con conducto lleva además un registro extendido (techo, pérdida, celda de destino).
+- **GPU** (pregunta 2, decisión del usuario 2026-12-03; PF de recambio si editar con TF sale caro): **TF** — sin índice por celda; por trozo, 48 B (base de sus registros, máscara de 256 bits, recuentos previos y la marca «tiene canales») y, por celda con canal, un **registro de 16 B** (zanja; cara este; cara sur; una palabra con los tres largos en cm, 9 bits cada uno, y las marcas) más 8 B de caudal de canal (este y sur). La marca se pone si hay alguna celda con registro a ≤ 2 celdas del trozo (alcance del enlace de conducto). **Un trozo sin marca ejecuta el núcleo sin canales.** La celda con conducto lleva además un registro extendido (techo, pérdida, celda de destino).
 - **Gemela:** la misma marca por trozo sobre la tabla dispersa (en la CPU el registro no pesa: S-7b K2).
 - **Presupuesto** (sobrecoste del paso del agua frente al núcleo sin canales, a 4 km, en la GPU y en la gemela):
   - Sin acequias: **≤ 5 %** (medido +1,6 % TF; gemela +1,7 a +2,3 %).
   - 200 acequias de 200 m (40 km, dispersas o agrupadas): **≤ 5 %** (medido +1,4 a +1,6 % TF; +2,6 a +3,0 % PF).
-  - `[PREGUNTA 1]` 2.000 acequias (400 km, 5 % de las celdas): **dato, no criterio** (medido +10,7 % TF). Se vuelve a medir con el núcleo real.
+  - 2.000 acequias (400 km, 5 % de las celdas): **criterio ≤ 10 %** (decisión del usuario, 2026-12-03, pregunta 1; la recomendada era «dato»). Medido +10,7 % con TF: **no cumple todavía**. Un spike **S-7d** optimiza el núcleo TF (activación por trozos, empaquetado, lectura agrupada) antes de la historia de acequias, que queda bloqueada hasta que se cumpla.
   - Memoria: 0,7 / 1,3 / 6,7 MB con 0 / 200 / 2.000 acequias a 4 km (sustituye los 32 MB densos de `agua-nucleo.md` §2); 27 MB a 8 km con 8.000.
   - `apply_sources` con la lista de D7: ≤ 0,15 ms con 10.000 entradas (medido 0,12).
 - **ADR-0001 D15** («sin optimizaciones de núcleo por ahora») no se toca: la marca y el registro son la forma de una función nueva, y además superan su umbral (sin acequias, +8,4 % → +1,7 %).
@@ -146,13 +146,13 @@ Se mantiene ADR-0008 D4: tabla dispersa de clave natural por índice de cara (`2
 - La celda M no se toca: ni zanja ni agua del conducto (guardar agua en M es lo que hacía oscilar a C1 y C2).
 - El enlace tiene su caudal propio (estado del solver, como el de cara) y entra en el tope del donante de A y de B: con un enlace más, el tope de esas dos celdas pasa de 1/4 a 1/5.
 - Ancho del enlace: el menor de los anchos efectivos de sus dos caras; así una compuerta en cualquiera de las dos es la toma del embalse.
-- `[PREGUNTA 3]` **K y la altura del conducto son datos del tipo de acequia** en `data/agua/obras-hidraulicas/`: `perdida_local_conducto` = 1,5 (rango 1,0–2,8, que es la banda C_d 1,0–0,6 de S-7) y `altura_conducto_m` = 0,5 (rango 0,2–1, sin medir fuera de 0,5).
-- `[PREGUNTA 10]` **Solo se admite el cruce recto de un muro de una celda de grueso.** Un muro más grueso o un giro dentro del muro siguen siendo `conducto_no_admitido`: no están medidos.
-- `[PREGUNTA 11]` Si se demuele el muro de encima, las dos caras pasan a ser canal abierto (un `ChannelEdit` que quita la marca): la zanja ya estaba cavada bajo el muro.
+- (Pregunta 3, decisión del usuario 2026-12-03.) **K y la altura del conducto son datos del tipo de acequia** en `data/agua/obras-hidraulicas/`: `perdida_local_conducto` = 1,5 (rango 1,0–2,8, que es la banda C_d 1,0–0,6 de S-7) y `altura_conducto_m` = 0,5 (rango 0,2–1, sin medir fuera de 0,5).
+- (Pregunta 10, decisión del usuario 2026-12-03.) **Solo se admite el cruce recto de un muro de una celda de grueso.** Un muro más grueso o un giro dentro del muro siguen siendo `conducto_no_admitido`: no están medidos.
+- (Pregunta 11, decisión del usuario 2026-12-03.) Si se demuele el muro de encima, las dos caras pasan a ser canal abierto (un `ChannelEdit` que quita la marca): la zanja ya estaba cavada bajo el muro.
 
 ### D6. Compuerta
 - F2 tal cual: el ancho efectivo de la cara es ancho × apertura (D1), por `ChannelEdits` en la fase 1 del paso siguiente. Nada nuevo en el núcleo.
-- `[PREGUNTA 4]` Medido: **la apertura media casi no regula** (pasa el 100 % del caudal). Se aplica F2 porque es lo aprobado y lo medido; la alternativa (pérdida local según la apertura, como el conducto) no está medida. El registro extendido de D3 ya tiene sitio para una pérdida por cara, así que adoptarla después no cambia el formato.
+- (Pregunta 4, decisión del usuario 2026-12-03: F2 tal cual y mini-spike de pérdida local antes de la historia de compuertas.) Medido: **la apertura media casi no regula** (pasa el 100 % del caudal). Se aplica F2 porque es lo aprobado y lo medido; la alternativa (pérdida local según la apertura, como el conducto) no está medida. El registro extendido de D3 ya tiene sitio para una pérdida por cara, así que adoptarla después no cambia el formato.
 
 ### D7. Contrato de extracciones (BT). Sustituye el de `agua-nucleo.md` §8
 - `CellDeltas` desaparece. `WaterStepInput` lleva tres listas, cerradas en 2a `agua.entradas`:
@@ -180,7 +180,7 @@ Fuera del solver. ADR-0013 D6: acuífero por tramo en la CPU, en el cierre del d
 
 ### D9. Determinismo y tolerancia
 - Todo lo de D2 (resolución, `T`, `L_k`, soleras) es entero: **igual en todos los equipos**.
-- El caudal de canal y el del enlace de conducto son `float32` de almacén, como el caudal de cara. `[PREGUNTA 5]` Se guardan **dentro de los tipos ya exentos** (`WaterState`), sin tipos nuevos en la lista nominal; la gemela calcula en `double` con `DetMath` y redondea al guardar. Es ampliar el alcance de la exención de ADR-0004 y eso pide decisión del usuario.
+- El caudal de canal y el del enlace de conducto son `float32` de almacén, como el caudal de cara. (Pregunta 5, decisión del usuario 2026-12-03: se amplía.) Se guardan **dentro de los tipos ya exentos** (`WaterState`), sin tipos nuevos en la lista nominal; la gemela calcula en `double` con `DetMath` y redondea al guardar. Es ampliar el alcance de la exención de ADR-0004 y eso pide decisión del usuario.
 - Mismo hash: gemela con 1 y con 16 hilos; GPU entre pasadas y con el paso repartido en fotogramas (medido en los tres spikes).
 - **GPU frente a gemela (ADR-0001 D11):** tolerancia en la lámina (medido: volumen entre 10⁻⁶ y 9·10⁻³, mayor donde el flujo es caótico: vaciado por conducto); **igualdad bit a bit en lo entero** (extracciones, traslados y lo servido).
 - Los caudales de canal y de conducto entran en el hash por sus bits y en el guardado (ADR-0001 D16).
@@ -395,9 +395,12 @@ Sin agentes (el encargo pide no lanzarlos); las dos revisiones de la skill, hech
 - `CellDeltas` y `clippedExtraction` (`agua-nucleo.md`, ADR-0002) desaparecen; `channelWidth`, `channelBed` y `ChannelEdits` se conservan. `apertura_media`, `radio_curva_min_acequia_m` y `conducto_no_admitido` se usan con su nombre.
 - Parámetros nuevos sin nombre en la especificación: `perdida_local_conducto`, `altura_conducto_m` (propuestos aquí).
 
+## Decisión del usuario
+**2026-12-03**, pregunta a pregunta. Confirma las recomendadas de las preguntas 2 a 11. **Pregunta 1: exige ≤ 10 % con 2.000 acequias** (no la recomendada «dato»); el ADR se aprueba con ese criterio y un spike S-7d optimiza el núcleo TF antes de la historia de acequias, que queda bloqueada hasta que se cumpla. Aprobado el 2026-12-03.
+
 ## Preguntas abiertas
-Cada una con la recomendada, que es la aplicada en el texto.
-1. **Carga de estrés (2.000 acequias, 400 km en 4 km²): ¿debe cumplir ≤ 10 % o basta como dato?** Recomendada: **dato**. Ninguna opción lo cumple (TF +10,7 %) y es diez veces la carga de 200 acequias, que ya supera a una colonia del MVP; exigirlo pediría otro spike.
+Todas cerradas el 2026-12-03 (ver «Decisión del usuario»).
+1. **Carga de estrés (2.000 acequias, 400 km en 4 km²): ¿debe cumplir ≤ 10 % o basta como dato?** Cerrada: **criterio ≤ 10 %** (decisión del usuario; la recomendada era «dato»); spike S-7d.
 2. **Formato en la GPU: ¿TF o PF?** Recomendada: **TF** (más rápido y casi sin memoria), con la edición medida en la primera historia; PF queda de recambio sin cambiar nada más.
 3. **Conducto: ¿K y altura como datos del tipo de acequia en `data/`?** Recomendada: **sí**, `perdida_local_conducto` = 1,5 (1,0–2,8) y `altura_conducto_m` = 0,5 (0,2–1).
 4. **Compuerta: ¿debe la posición media regular de verdad?** Recomendada: **por ahora F2 tal cual** (aprobada y medida) y **medir la pérdida local según la apertura antes de la historia de compuertas**, porque tal cual la media deja pasar todo el caudal.
@@ -408,4 +411,4 @@ Cada una con la recomendada, que es la aplicada en el texto.
 9. **Comando: ¿trazo y lista de caras, o solo el trazo?** Recomendada: **los dos, con comprobación** (no cambia ADR-0016 D3). Menor.
 10. **Conducto: ¿solo muro de una celda y cruce recto en el MVP?** Recomendada: **sí**, hasta medir más geometrías. Menor.
 11. **Demoler el muro sobre un conducto.** Recomendada: **queda canal abierto**; no se prohíbe. Menor.
-- `[PREGUNTA: aplicadas las recomendadas]` Interpretaciones técnicas no aisladas en S-7: el reparto se hace contra el agua del inicio del paso (D7) y la zanja conserva su ancho nominal con la compuerta cerrada (D1). Se fijan con el primer test de la gemela.
+- Pendiente técnico (no es pregunta de diseño). Interpretaciones técnicas no aisladas en S-7: el reparto se hace contra el agua del inicio del paso (D7) y la zanja conserva su ancho nominal con la compuerta cerrada (D1). Se fijan con el primer test de la gemela.
