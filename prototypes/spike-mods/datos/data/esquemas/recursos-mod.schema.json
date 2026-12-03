@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPIKE — NO PARA PRODUCCIÓN / SP-10 / 2026-12-03. Layer file of a data mod: a list of operations.",
+  "type": "object",
+  "required": ["operaciones"],
+  "additionalProperties": false,
+  "properties": {
+    "operaciones": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false, "required": ["op", "entrada"],
+            "properties": { "op": { "enum": ["anadir", "sustituir"] }, "entrada": { "type": "object", "required": ["id"] } }
+          },
+          {
+            "type": "object", "additionalProperties": false, "required": ["op", "id", "parche"],
+            "properties": { "op": { "const": "parchear" }, "id": { "type": "string" }, "parche": { "type": "object" } }
+          }
+        ]
+      }
+    }
+  }
+}

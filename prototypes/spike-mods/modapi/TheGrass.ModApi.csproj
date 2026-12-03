@@ -1,0 +1,9 @@
+<!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03 -->
+<!-- ModApi de prueba: sin dependencias, sin Godot, sin Simulation. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TheGrass.ModApi</AssemblyName>
+    <RootNamespace>TheGrass.ModApi</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

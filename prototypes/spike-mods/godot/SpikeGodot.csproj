@@ -1,5 +1,5 @@
 <Project Sdk="Godot.NET.Sdk/4.7.2">
-  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1 -->
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1; SP-10 añade la referencia al anfitrión de mods. -->
   <!-- El nombre debe ser <assembly_name>.csproj o Godot no lo compila (docs/90-referencias/godot/version.md). -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -7,4 +7,7 @@
     <RootNamespace>SpikeGodot</RootNamespace>
     <AssemblyName>SpikeGodot</AssemblyName>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../host/SpikeModHost.csproj" />
+  </ItemGroup>
 </Project>

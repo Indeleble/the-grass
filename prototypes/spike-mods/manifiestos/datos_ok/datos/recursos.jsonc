@@ -1,0 +1,10 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03
+// Valid data mod: one operation of each kind.
+{
+  "operaciones": [
+    { "op": "anadir", "entrada": { "id": "adobe", "unidad": "pieza", "masa_por_unidad_kg": 8, "etiquetas": ["construccion"] } },
+    { "op": "sustituir", "entrada": { "id": "piedra", "unidad": "kg", "masa_por_unidad_kg": 2.5 } },
+    // RFC 7396: change a number, replace the list whole, remove a field with null.
+    { "op": "parchear", "id": "mijo", "parche": { "masa_por_unidad_kg": 0.8, "etiquetas": ["comida", "grano"], "descripcion": null } },
+  ]
+}

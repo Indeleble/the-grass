@@ -1,0 +1,7 @@
+; SPIKE — NO PARA PRODUCCIÓN / SP-10 / 2026-12-03 — resource mod project (modder flow: --export-pack)
+config_version=5
+
+[application]
+
+config/name="mod_b"
+config/features=PackedStringArray("4.7")

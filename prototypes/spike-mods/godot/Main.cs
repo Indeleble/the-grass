@@ -1,52 +1,57 @@
-// SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1
-using System.Globalization;
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: carga de mods con Godot 4.7.2 mono (SP-10) / Fecha: 2026-12-03
+// Contexts ED (editor binary, --path) and EXP (exported): the same battery as the console, plus .pck (M9, M10).
+// Usage: ... -- --parametros=<json> --mods=<dir> --datos=<dir> --pcks=<dir> --salida=<txt>
 using Godot;
+using SpikeModHost;
 
 namespace SpikeGodot;
 
-/// <summary>
-/// Scene root: builds a heightfield terrain, a light and an orbit camera. User args after "--" are key=value:
-///   size=512 cell=2 seed=1 amp=30 capture=path.png frames=4 out=log.txt
-/// With capture= it saves one image and quits (needs a window; the headless renderer produces no image).
-/// Without capture and with --quit-after N the same scene runs headless as a smoke test.
-/// </summary>
 public partial class Main : Node3D
 {
-    private static readonly Dictionary<string, string> Args = new();
-    private static StreamWriter? _out;
-
-    public static string Arg(string k, string d) => Args.TryGetValue(k, out var v) ? v : d;
-    public static double ArgD(string k, double d) => Args.TryGetValue(k, out var v) ? double.Parse(v, CultureInfo.InvariantCulture) : d;
-
-    public static void Log(string s) { GD.Print(s); _out?.WriteLine(s); _out?.Flush(); }
-
-    public override async void _Ready()
+    public override void _Ready()
     {
-        foreach (var a in OS.GetCmdlineUserArgs()) { int i = a.IndexOf('='); if (i > 0) Args[a[..i]] = a[(i + 1)..]; }
-        string outPath = Arg("out", "");
-        if (outPath.Length > 0) _out = new StreamWriter(outPath, false);
-        Log($"# godot={Engine.GetVersionInfo()["string"]} driver={RenderingServer.GetCurrentRenderingDriverName()} dotnet={System.Environment.Version} args={string.Join(' ', Args.Select(kv => kv.Key + '=' + kv.Value))}");
-
-        int n = (int)ArgD("size", 512), seed = (int)ArgD("seed", 1);
-        float cell = (float)ArgD("cell", 2), amp = (float)ArgD("amp", 30);
-        var heights = TerrainView.MakeHeights(n, cell, seed, amp);
-        var terrain = new TerrainView();
-        AddChild(terrain);
-        terrain.Build(heights, n, cell);
-
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-50, 30, 0), ShadowEnabled = true });
-        AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.75f, 0.82f, 0.9f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.4f } });
-        var cam = new OrbitCamera { Target = new Vector3(n * cell * 0.5f, amp * 0.3f, n * cell * 0.5f), Distance = n * cell * 0.9f };
-        AddChild(cam);
-
-        string capture = Arg("capture", "");
-        if (capture.Length > 0)
+        var args = OS.GetCmdlineUserArgs().Select(a => a.TrimStart('-').Split('=', 2))
+            .Where(kv => kv.Length == 2).ToDictionary(kv => kv[0], kv => kv[1]);
+        var inf = new Informe();
+        inf.Anotar("contexto", OS.HasFeature("editor") ? "ED" : "EXP");
+        inf.Anotar("godot", Engine.GetVersionInfo()["string"]);
+        inf.Anotar("ctx.juego", Cargador.Ctx(typeof(Main).Assembly));
+        try
         {
-            await Capture.SaveAfterFrames(this, capture, (int)ArgD("frames", 4));
-            Log($"captured {capture}");
-            _out?.Dispose();
-            GetTree().Quit();
+            Bateria.Ejecutar(Parametros.Leer(args["parametros"]), args["mods"], args["datos"], incluirBucle: false, inf);
         }
-        else Log($"scene ready vertices={n * n} (headless smoke test: pass --quit-after N)");
+        catch (Exception e) { inf.Anotar("bateria.error", Informe.Breve(e)); }
+        Pcks(args["pcks"], inf);
+        inf.Guardar(args["salida"]);
+        GetTree().Quit();
+    }
+
+    void Pcks(string dir, Informe inf)
+    {
+        static string Leer(string ruta) => Godot.FileAccess.FileExists(ruta) ? Godot.FileAccess.GetFileAsString(ruta).Trim() : "(no existe)";
+        const string colision = "res://compartido/colision.txt";
+        inf.Anotar("M9.inicio.colision", Leer(colision));
+
+        inf.Anotar("M9.carga_a_replace_true", ProjectSettings.LoadResourcePack(System.IO.Path.Combine(dir, "mod_a.pck")));
+        inf.Anotar("M9.tras_a.colision", Leer(colision));
+        inf.Anotar("M9.tras_a.mod_a_hola", Leer("res://mods/mod_a/hola.txt"));
+
+        inf.Anotar("M9.carga_b_replace_false", ProjectSettings.LoadResourcePack(System.IO.Path.Combine(dir, "mod_b.pck"), false));
+        inf.Anotar("M9.tras_b.colision", Leer(colision));
+        inf.Anotar("M9.tras_b.mod_b_hola", Leer("res://mods/mod_b/hola.txt"));
+        inf.Anotar("M9.tras_b.mod_a_hola", Leer("res://mods/mod_a/hola.txt"));
+
+        inf.Anotar("M9.recarga_b_replace_true", ProjectSettings.LoadResourcePack(System.IO.Path.Combine(dir, "mod_b.pck"), true));
+        inf.Anotar("M9.tras_b2.colision", Leer(colision));
+        inf.Anotar("M9.tres_mod_a", ResourceLoader.Load("res://mods/mod_a/dato.tres") is { } r ? r.GetType().Name : "null");
+
+        // M10: a scene from the pack whose GDScript runs on _ready, outside ModApi.
+        var escena = ResourceLoader.Load<PackedScene>("res://mods/mod_a/escena.tscn");
+        if (escena is null) inf.Anotar("M10.gdscript", "escena no cargada");
+        else
+        {
+            AddChild(escena.Instantiate());
+            inf.Anotar("M10.gdscript", GetTree().Root.HasMeta("marca_gdscript") ? $"ejecutado: {GetTree().Root.GetMeta("marca_gdscript")}" : "no ejecutado");
+        }
     }
 }

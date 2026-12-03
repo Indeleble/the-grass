@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPIKE — NO PARA PRODUCCIÓN / SP-10 / 2026-12-03",
+  "type": "object",
+  "required": ["id", "unidad", "masa_por_unidad_kg"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "unidad": { "enum": ["kg", "l", "m3", "pieza"] },
+    "masa_por_unidad_kg": { "type": "number", "exclusiveMinimum": 0 },
+    "etiquetas": { "type": "array", "items": { "type": "string" } },
+    "descripcion": { "type": "string" }
+  }
+}
