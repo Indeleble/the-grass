@@ -11,7 +11,7 @@ $dll = Join-Path $sim 'bin\Release\net8.0\Canales.dll'
 $runs = [ordered]@{
     'ca39'      = @('libre', '--which', 'ca39')
     'rectas'    = @('libre', '--which', 'rectas', '--opts', 'S,U,EM,EMf')
-    'arcos'     = @('libre', '--which', 'arcos', '--opts', 'U,EM,EMf')
+    'arcos'     = @('libre', '--which', 'arcos', '--opts', 'U,UP,EM,EMf')
     'det'       = @('libre', '--which', 'det')
     'recalculo' = @('libre', '--which', 'recalculo')
 }

@@ -70,6 +70,9 @@ Carga común: los 300 m de acequia de S-7 (pendiente 0,001 a lo largo del trazo,
 | A6-1 | Gemela: hash con 1 y 16 hilos | hash | `-Only det` | EM a 22,5° w = 1; EMf arco R = 5 w = 1; U a 10° w = 0,5 | idéntico | ADR-0001 pautas |
 | A6-2 | GPU: hash pasada 1 = 2 = repartida en tramos de 7; balance | hash | `scripts/medir-gpu.ps1 -Only equiv` | los tres casos de A6-1 | idéntico; balance 0; frente a la gemela: dato (D11) | ADR-0001 D6 y D11 |
 
+Cambios posteriores a los criterios (ningún umbral se mueve; se anotan antes de medir lo que afectan):
+1. **Opción UP y trazo mixto (2026-12-03, tras las rectas y antes de los arcos).** En las rectas solo U (largo uniforme) cumple en la carga aislada; EM y EMf (largos desiguales) se salen. U reparte por todo el trazo e ignora que un tramo a 0° tiene menos caras por metro que uno a 45°. Se añade **UP — uniforme por primitiva** (cada recta o arco reparte su largo entre las caras cuyo cruce cae en ella; una primitiva sin caras pasa su largo a la siguiente; suma = `T`) y un trazo **mixto** (150 m a 0° + 150 m a 45°) que separa U de UP. Mismos criterios.
+
 Reglas de medida: `Release`; misma carga, semilla y referencia para todas las opciones; planificador SCp (S-7b) en todas; R = 8 en las candidatas. Lista cerrada: A1–A6, como mucho 3 pasadas cada una. Lo que salga fuera va a «Pendiente».
 
 ## Plan

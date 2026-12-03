@@ -21,6 +21,7 @@ public sealed class Resolved
     public long T;                        // trace length (mm) = sum of the polyline segments
     public List<Mm2> Poly = new();
     public List<long> PolyS = new();      // along-trace position of each polyline vertex
+    public List<int> PrimEnd = new();     // polyline index of the last vertex of each primitive (option UP)
     public bool RepeatedCell, RepeatedFace;
     public int Corners;                   // crossings exactly through a grid corner
 }
@@ -32,7 +33,8 @@ public static class Libre
     public static long GeoRound(double v) => (long)Math.Round(v, MidpointRounding.AwayFromZero); // the single rounding function (D2)
 
     // ------------------------------------------------------------------ sampling (D3)
-    public static List<Mm2> Polyline(IReadOnlyList<Prim> stroke)
+    public static List<Mm2> Polyline(IReadOnlyList<Prim> stroke) => Polyline(stroke, new List<int>());
+    public static List<Mm2> Polyline(IReadOnlyList<Prim> stroke, List<int> ends)
     {
         var pts = new List<Mm2> { stroke[0].A };
         foreach (var p in stroke)
@@ -48,6 +50,7 @@ public static class Libre
                 foreach (var q in tmp) Add(pts, new Mm2(GeoRound(q.x), GeoRound(q.y)));
                 Add(pts, p.B);
             }
+            ends.Add(pts.Count - 1);
         }
         return pts;
     }
@@ -70,7 +73,7 @@ public static class Libre
 
     public static Resolved Resolve(IReadOnlyList<Prim> stroke)
     {
-        var r = new Resolved(); r.Poly = Polyline(stroke);
+        var r = new Resolved(); r.Poly = Polyline(stroke, r.PrimEnd);
         int cx = (int)FloorDiv(r.Poly[0].X, CellMm), cy = (int)FloorDiv(r.Poly[0].Y, CellMm);
         r.Cells.Add((cx, cy)); long s0 = 0; r.PolyS.Add(0);
         var seen = new HashSet<(int, int)> { (cx, cy) }; var faces = new HashSet<(int, int, int, int)>();
@@ -132,6 +135,23 @@ public static class Libre
         {
             case "S": Array.Fill(L, CellMm); break;
             case "U": for (int k = 0; k < n; k++) L[k] = T * (k + 1) / n - T * k / n; break;
+            case "UP":
+                {
+                    // S-7c change 1: uniform per primitive (line or arc): the faces whose crossing lies in a primitive share its length;
+                    // a primitive without faces passes its length on to the next one; the last face takes the tail
+                    int k0 = 0; long carry = 0;
+                    for (int j = 0; j < r.PrimEnd.Count; j++)
+                    {
+                        long b0 = j == 0 ? 0 : r.PolyS[r.PrimEnd[j - 1]], b1 = j == r.PrimEnd.Count - 1 ? T : r.PolyS[r.PrimEnd[j]];
+                        int k1 = k0; while (k1 < n && (r.FaceS[k1] < b1 || j == r.PrimEnd.Count - 1)) k1++;
+                        long tj = b1 - b0 + carry; int nj = k1 - k0;
+                        if (nj == 0) { carry = tj; continue; }
+                        for (int k = 0; k < nj; k++) L[k0 + k] = tj * (k + 1) / nj - tj * k / nj;
+                        carry = 0; k0 = k1;
+                    }
+                    if (carry > 0 && n > 0) L[n - 1] += carry;
+                    break;
+                }
             default:
                 {
                     // anchors: first cell 0, last cell T, others the midpoint of their piece [FaceS[c-1], FaceS[c]]
@@ -366,6 +386,8 @@ public static class Libre
         long T = (long)(c.linea.largo_m * 1000);
         var l = Radii.Select(r => ($"meandro-R{r / 1000}", Meander(Offset, r, T))).ToList();
         l.Add(("giro-90", Turn(Offset, 22.5, T)));
+        // S-7c change 1: a trace that mixes densities (0° then 45°) to separate U from UP
+        var a0 = Line(Offset, 0, T / 2); l.Add(("mixto-0-45", [a0[0], Line(a0[0].B, 45, T - T / 2)[0]]));
         return l;
     }
 
