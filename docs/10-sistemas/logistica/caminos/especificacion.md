@@ -15,6 +15,7 @@ relacionados:
   - docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md
   - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
   - docs/10-sistemas/mundo/clima/especificacion.md
+  - docs/40-decisiones/adr-0022-avisos.md
 ---
 
 # Caminos
@@ -270,6 +271,8 @@ Mientras está Desmantelando, una pasarela se sigue recorriendo como construida 
 
 **Zonas, islas y destinos inalcanzables** (regla 8; octava revisión): se recalculan por evento, solo en los pasos en que cambia algún paso que se puede dar (una obra que termina o se cancela, un tramo que se borra, Cortado o Construido, un sitio que cambia su estado de agua, un acopio que ocupa o deja libres celdas) o el destino de un colono.
 
+**Lo que caminos entrega a `interfaz/avisos` sobre las islas** (ADR-0022 D4; cambio admin 2026-12-03): al publicar el fin del aviso de una isla, entrega su **huella**: los sitios de la isla en su última publicación, como tramos por fila (fila, columna inicial, longitud) en orden. Además publica, para cada sitio, la **etiqueta de su zona conectada**, con la que avisos comprueba si una isla nueva comparte algún sitio con una huella en espera sin recorrer islas enteras. La vecindad entre sitios que avisos usa para las inundaciones (ADR-0022 D5) es la de caminos (→ ADR-0014).
+
 **Cadencias**
 
 | Qué | Cuándo avanza |
@@ -297,7 +300,7 @@ Los procesos de "una vez por día de juego" (uso, decaimiento, sendero, barro y 
 | ecologia/vegetacion | Densidad de vegetación; producto de las plantas retiradas | Plantas retiradas | Vegetación |
 | produccion/recursos-y-materiales | ID `madera`; existencias (lo reservable, su F3) | Madera consumida por las pasarelas; madera recuperada de una pasarela terminada que se borra (regla 12) o se desmantela (regla 11); madera de una pasarela en obra borrada, que pasa a montón sin contar como entrada (regla 12) | Recursos |
 | interfaz/herramientas-de-trazado | El dibujo del jugador | Validación, ajustes, avisos y coste | Interfaz |
-| interfaz/avisos | — | Tramo cortado, camino partido, tramo bloqueado, rescates fallidos, islas, destinos inalcanzables; cada uno con su causa y lo que señala (regla 16) | Avisos (también las marcas de isla, "atrapado" y destino inalcanzable) |
+| interfaz/avisos | — | Tramo cortado, camino partido, tramo bloqueado, rescates fallidos, islas, destinos inalcanzables; cada uno con su causa y lo que señala (regla 16); la huella de la isla en su fin y la etiqueta de zona por sitio (ADR-0022 D4; la vecindad entre sitios, que también usa D5) | Avisos (también las marcas de isla, "atrapado" y destino inalcanzable) |
 | Arquitectura (rutas) | — | Red y coste de desplazamiento por paso y sentido | ADR |
 
 ## Fórmulas
@@ -611,6 +614,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
   - cómo se pinta;
   - piedras de los bordes, deterministas con semilla.
 - **Determinismo:** orden de aplicación de comandos, y `exp` de Tobler igual en todos los equipos (por ejemplo, tabla por pendiente).
+- **Huella de isla y etiqueta de zona** (ADR-0022 D4 y D5): cómo se publica la etiqueta de zona por sitio de forma barata y cómo se define la vecindad entre sitios que avisos usa también para las inundaciones. Las fija ADR-0014 (por escribir); D4 y D5 de ADR-0022 no se implementan antes.
 - **Guardado** de la red, el uso, el barro, el estado de agua de cada sitio, la espera bajo agua de cada obra de camino (por su histéresis), los estados, los avisos ya dados (islas, destinos, Cortado por estación y los sitios de las islas del agua avisadas en la estación) y los colonos que están cruzando un paso cortado.
 
 ## Preguntas abiertas
