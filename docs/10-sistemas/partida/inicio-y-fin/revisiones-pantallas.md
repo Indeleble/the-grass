@@ -8,6 +8,11 @@ relacionados: [./pantallas.md, ./pruebas-pantallas.md, ./especificacion.md]
 
 # Revisiones — Pantallas de creación y de final de partida
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Propagación de `partida/guardado` (aprobada el 2026-12-03), propuestas 3 y 10. Decisiones del usuario; `estado` sin cambios.
+- Reglas 9, 14, 15, 18 y 19: «Guardar y crear» y «Guardar y salir»; sin diálogo si no hay cambios; menú de pausa de una partida Terminada con ocho entradas. Dependencia con guardado cerrada y retirada de «Partes aplazadas».
+- Pruebas: PA-09, PA-20, PA-21, PA-26 y PA-27 actualizados; PA-28 y PA-29 nuevos.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 **D-A8**: tamaño fijo en el MVP; el rango 4–8 km entra con la versión completa. **PA-23** (pruebas-pantallas): resolución mínima = 1280×720 (`camara-y-controles`); cerrado el menor del hallazgo 9. `estado` sin cambios.
 

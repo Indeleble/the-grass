@@ -8,6 +8,11 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Inicio y fin de la partida
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Propagación de `partida/guardado` (aprobada el 2026-12-03), propuesta 3. Decisiones del usuario; `estado` sin cambios.
+- Caso 13 y requisitos de interfaz: «Guardar y crear» y «Guardar y salir»; la confirmación no aparece con la partida sin cambios (guardado, regla 17). Dependencia con guardado cerrada (regla 13, estados, dependencias).
+- Pruebas: CA-37 actualizado. Sin criterios nuevos.
+
 ## Cambio admin (2026-11-30): avisos de la revisión cruzada b
 Sesión adm-rc-avisos. `plazas_campamento` = 12 confirmado por el usuario el 2026-11-30: el `[PREGUNTA: aplicada la recomendada …]` de la regla 5 pasa a «decisión del usuario» y se quita de «Preguntas abiertas». `estado` sin cambios.
 
