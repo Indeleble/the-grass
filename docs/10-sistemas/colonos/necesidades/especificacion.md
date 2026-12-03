@@ -118,7 +118,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 13. **Agua.** La fuente es una celda con agua visible de `agua/hidrologia` (estado Con agua o Inundado): el colono acude a su orilla y bebe. El litro que bebe es una extracción de hidrología sobre esa celda (hidrología, regla 12): nunca más de la que hay. **Agua escasa** (decisión del usuario, 2026-11-27: se adopta la regla de hidrología, aprobada): si varios colonos piden a la vez a la misma celda y no hay para todos, cada uno recibe la misma fracción de lo que pidió, sin depender del orden, y su nivel sube en proporción a lo recibido; si no hay agua, recibe 0 y elige de nuevo en el paso siguiente. El agua no se reserva ni se rechaza. Cada día el colono devuelve el agua que ha bebido con un aporte a la celda de su hogar, con este mismo sistema, porque el saldo de hidrología es por sistema (regla 12 de hidrología, W11). El agua que se bebe y vuelve no se pierde (pilar 3). Los pozos y el agua acarreada llegan con `agua/obras-hidraulicas` (decisión del usuario, 2026-11-27); la calidad del agua, con `colonos/salud`.
 14. **Comida.** La necesidad es genérica: cualquier recurso con la etiqueta `alimento` la cubre; en el MVP solo existe `comida` (regla 27). La fuente es un almacenamiento con existencias libres de comida. El colono reserva la ración (F2, regla 29: puede ser parcial si queda poco), va al almacenamiento y la consume allí. No hay cocina ni mesa en el MVP (`produccion/cocina`, Vertical slice). La variedad de la dieta (qué comida da qué nutrientes) es de `colonos/nutricion`: este sistema solo cubre el hambre.
 15. **Calor mínimo** (decisión del usuario, 2026-11-26).
-    - El frío del día es la diferencia entre `temp_confort_c` y la temperatura mínima local del día en el sitio del hogar del colono (reglas 10 y 11 de `mundo/clima`, F7). Sin frío, el calor no baja (F4).
+    - El frío del día es la diferencia entre `temp_confort_c` y la temperatura mínima local del día en el sitio del hogar del colono, que es la de la celda de microclima (8 m) en la que está ese sitio, sin interpolar (reglas 10 y 11 de `mundo/clima`, F7; ADR-0023). Sin frío, el calor no baja (F4).
     - El nivel de calor baja con el frío del día y por el hogar (más leña sin refugio, F4), mientras el colono está despierto. **Mientras duerme en su hogar durante la franja `dormir` el calor no baja** (decisión del usuario, 2026-11-27, «fuego de la noche»): su coste se paga antes de dormir (ver abajo).
     - **Qué lo cubre** (decisión del usuario, 2026-11-27): cualquier recurso con la etiqueta `combustible`, con sus **puntos por unidad** en `data/` (`calor_pts_por_unidad`, F2), como `alimento` con la comida. En el MVP solo existe `lena` (6.000 puntos/m³). Para recuperarlo, el colono acude a un almacenamiento con combustible libre, lo reserva (regla 29) y lo quema allí (F2). Quemar es un solo comando: sale el combustible, consumido por una necesidad, y entra la ceniza (F5).
     - **Fuego de la noche.** En la última franja que cubre el calor antes de una franja `dormir` (la `velada`), la necesidad de calor incluye además lo que el colono perdería durmiendo: `calor_noche_pendiente` = desgaste de calor por hora (F4) × horas de la franja `dormir` siguiente, **calculado una sola vez al empezar la velada** con el `Tmin_hogar` de ese día (no se recalcula durante la franja). La velada sigue gastando calor despierto aparte (F4), así que tras la última quema el nivel puede bajar algo de 100. Cada quema sube primero el nivel hasta 100 y quema el resto del tope por servicio contra ese pendiente, que no sube el nivel (ya está en 100); se repite (regla 28) hasta cubrir ambos o hasta que acabe la franja. En esa franja el colono se sirve de calor si su nivel es ≤ `umbral_servicio` **o** su pendiente es > 0 (regla 10). Con frío 0 el pendiente es 0. Si la franja se acaba sin quemarlo todo, lo que falta no se quema: el calor no baja mientras duerme igualmente. En la velada se ve un resplandor en la casa o en el campamento.
@@ -233,7 +233,7 @@ Este sistema es dueño de los niveles, del horario, de la jornada, de las plazas
 |---|---|---|---|
 | partida/tiempo | Hora del día, paso, cambio de día (fase 3), franjas de ritmo | El horario (para que las franjas coincidan, regla 6) | Tiempo (el reloj); necesidades (el horario) |
 | produccion/recursos-y-materiales | Existencias de `comida` y `lena` libres; reservas | Comandos de reservar y consumir (comida, leña); entrada de ceniza; los IDs `comida` y `ceniza` | Recursos (conservación); necesidades (cuánto se consume) |
-| mundo/clima | Temperatura mínima local del día en el sitio del hogar | — | Clima (el dato); necesidades (el umbral de confort y el consumo) |
+| mundo/clima | Temperatura mínima local del día en la celda de microclima del sitio del hogar (ADR-0023) | — | Clima (el dato); necesidades (el umbral de confort y el consumo) |
 | agua/hidrologia | Agua visible por celda (para elegir fuente) | Comando de extracción al beber; aporte diario del agua bebida | Hidrología (el agua); necesidades (cuánto beben) |
 | logistica/almacenamiento | Almacenamientos con comida y leña libres; dónde están | Reservas y consumos (a través de recursos); dónde se pide que haya leña y comida | Almacenamiento (el hueco y los límites); necesidades (quién consume) |
 | colonos/atributos-y-habilidades | — (jornada de referencia, `jornada_referencia_h`) | La jornada vigente (regla 7) | Atributos (la tasa por hora); necesidades (la jornada) |
@@ -371,7 +371,7 @@ La fórmula `desgaste_calor` se define, por colono y día, como:
 
 `desgaste_calor_h = calor_desgaste_por_grado_h × frio_c × factor_calor_al_raso`
 
-donde `Tmin_hogar` es la mínima local del día en el sitio del hogar del colono (clima, F7), constante todo el día. `factor_calor_al_raso` vale 1 con plaza y su valor de `data/` al raso.
+donde `Tmin_hogar` es la mínima local del día en la celda de microclima del sitio del hogar del colono (clima, F7; ADR-0023), constante todo el día. `factor_calor_al_raso` vale 1 con plaza y su valor de `data/` al raso.
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -431,7 +431,7 @@ La fórmula `ceniza` se define, por quema, como:
 |---|---|---|---|
 | partida/tiempo | Fuerte | Hora, paso, fases 1 a 3, franjas de ritmo | Aprobada; nos lista (horario, regla 6) |
 | produccion/recursos-y-materiales | Fuerte | Reservas y consumos de comida y leña; entrada de ceniza | Aprobada; nos lista (leña, comida y ceniza, regla 12) |
-| mundo/clima | Fuerte | Mínima local del día en el sitio del hogar | Aprobada; nos lista |
+| mundo/clima | Fuerte | Mínima local del día en la celda de microclima del sitio del hogar (ADR-0023) | Aprobada; nos lista |
 | agua/hidrologia | Fuerte | Agua visible por celda; extracción y aporte | Aprobada; nos lista (W11) |
 | logistica/almacenamiento | Fuerte | Almacenamientos con comida y leña libres | Aprobada; nos lista (leña; `comida` admitida en `pila_exterior`, regla 2) |
 | colonos/ciclo-de-vida | Fuerte | Edad, nacimiento, muerte, familia | Aprobada. Contrato confirmado (muerte por privación y edad adulta: decisiones del usuario, 2026-11-27) |
