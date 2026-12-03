@@ -30,7 +30,7 @@
 - [ ] Determinismo: exportar dos veces el mismo estado da los mismos bytes.
 
 ## Notas de implementación
-- `ISavableState` lo define la épica guardado-y-carga; esta historia lo implementa, no lo redefine.
+- `ISavableState` lo define `production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`; esta historia lo implementa, no lo redefine.
 - El buzón sin sellar forma parte de lo guardado (las órdenes en cola).
 
 ## Fuera de alcance
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; la historia del contrato `ISavableState` de production/stories/guardado-y-carga/
+- Depende de: production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

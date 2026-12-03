@@ -30,7 +30,7 @@
 - [ ] Tipo de valor: tipo de entrada o salida vacío o fuera de `<sistema>.<nombre>` → `ArgumentException`; declarar con el registro cerrado → `InvalidOperationException`; `default` del identificador de tipo = «sin tipo», siempre rechazado. `[PREGUNTA: aplicada la recomendada]`
 
 ## Notas de implementación
-- Declaraciones en código, no en `data/`. La superficie para mods es de ADR-0021.
+- Declaraciones en código, no en `data/`. La declaración de dueños por un mod está aplazada a la segunda tanda (ADR-0021 D7).
 - Los tipos concretos y el libro de cantidades son de la épica de recursos-y-materiales, que usa este registro.
 
 ## Fuera de alcance
