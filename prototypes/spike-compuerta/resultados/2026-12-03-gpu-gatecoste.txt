@@ -1,0 +1,11 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-compuerta\prototypes\spike-compuerta\resultados\2026-12-03-gpu-gatecoste.txt bench=canales mode=gatecoste
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+GATECOSTE sheet 0,05 m everywhere, dt 0,4 s, warm 30, 3 passes x 200 substeps interleaved; TF with 0 gates vs one GR gate (roof 0,15 m, K 2,7) per acequia
+GATECOSTE N200 none: ms_per_substep median=0.753 max=0.755 passes=0.753/0.755/0.752 vs_none=0.0% vs_TF=-1.01% extended_cells=0 imbalance=0
+GATECOSTE N200 TF: ms_per_substep median=0.760 max=0.762 passes=0.762/0.760/0.760 vs_none=1.0% vs_TF=0.00% extended_cells=0 imbalance=0
+GATECOSTE N200 TF+gates: ms_per_substep median=0.762 max=0.763 passes=0.762/0.763/0.760 vs_none=1.2% vs_TF=0.20% extended_cells=200 imbalance=0
+GATECOSTE N2000 none: ms_per_substep median=0.757 max=0.758 passes=0.758/0.754/0.757 vs_none=0.0% vs_TF=-11.22% extended_cells=0 imbalance=0
+GATECOSTE N2000 TF: ms_per_substep median=0.852 max=0.871 passes=0.871/0.852/0.852 vs_none=12.6% vs_TF=0.00% extended_cells=0 imbalance=0
+GATECOSTE N2000 TF+gates: ms_per_substep median=0.857 max=0.859 passes=0.856/0.859/0.857 vs_none=13.3% vs_TF=0.55% extended_cells=2000 imbalance=0
+MACHINE 2026-12-03 17:29:07 cpu_load=0% gpu=[0 %, 210 MHz, 44] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 17:29:18 cpu_load=2% gpu=[0 %, 2475 MHz, 49] other_dotnet_godot=0  (after)
