@@ -15,6 +15,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** R pasa de 3 a **8** pasos (notas posteriores de ADR-0001 y ADR-0002); §13 nueva con la humedad del suelo y el acuífero (ADR-0013); §2, §3, §4, §9, §10 y §11 completadas; el estado que se guarda lo fija ADR-0012. Donde este documento y un ADR difieran, manda el ADR.
 
+> **Actualizado 2026-12-02 (2) con la revisión de arquitectura:** §2, el caudal por cara (`flow`) queda en `float32` **solo como almacén**, única exención a la prohibición de `float` de ADR-0004 (decisión del usuario, 2026-12-02; TR-agua-023); §11, alcance del hash por solver (TR-determinismo-006); ajustes de render del adaptador de GPU por fijar (TR-agua-022).
+
 Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 
 ## 1. Alcance y origen de cada dato
@@ -37,15 +39,21 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
-| `flow` | float32 | m²/s (caudal por metro de cara) | Estado del método **(a contrastar)**. Dos copias. No es una cantidad conservada: lo conservado es `water` |
+| `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. La fórmula del caudal sigue **(a contrastar)** con el prototipo |
 | `channelWidth` | entero de 16 bits | cm | 0 = sin canal. 50–100 para una acequia (§6) |
 | `channelBed` | entero de 16 bits | cm bajo la cota de la cara | Profundidad de la solera del canal |
+
+**Exención de `float` (revisión de arquitectura del 2026-12-02, conflicto 1; notas posteriores de ADR-0001 y ADR-0004).** ADR-0004 prohíbe `float` en `Simulation`. El caudal por cara es la **única exención**, nominal y cerrada:
+- Vale solo como **almacén** en los tipos de estado de `TheGrass.Simulation.Water` (el `WaterState` y lo que se exporta al hash y al guardado: ADR-0001 D13 y D16, ADR-0012 D4). El test de arquitectura la admite por una lista de tipos por nombre; ampliar esa lista exige una decisión del usuario.
+- Nada más queda exento: ningún cálculo, parámetro ni local en `float`, ni `MathF`. La gemela calcula en `double` con `DetMath` y redondea a `float32` al guardar el caudal.
+- En el hash y en el guardado el caudal entra por sus bits (`float32`), como dice ADR-0012.
+- El resumen `maxDepth` (abajo) no tiene exención: si vive en `Simulation`, va en entero de 0,1 mm.
 
 ### Por trozo (16 × 16 celdas)
 | Campo | Tipo | Notas |
 |---|---|---|
 | `active` | bit | Si el trozo se calcula en este tramo de subpasos (§3) |
-| Resumen: `maxDepth` | float32 o entero en 0,1 mm **(a contrastar)** | Lámina máxima del trozo al acabar el paso |
+| Resumen: `maxDepth` | entero en 0,1 mm en lo que llega a `Simulation` (la exención de `float` solo cubre `flow`); el formato interno del solver de GPU, **(a contrastar)** | Lámina máxima del trozo al acabar el paso |
 | Resumen: `volume` | entero de 64 bits | Suma de `water`: para el balance y para los demás sistemas |
 | Resumen: `wetCells` | entero de 16 bits | Celdas con lámina |
 | Resumen: `clippedExtraction` | entero de 32 bits | Extracción pedida y no servida (§8) |
@@ -216,7 +224,9 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 | Soak | Hash por día sin regresiones con semilla fija |
 | Humedad | GPU y gemela con la misma entrada dan el mismo hash (sin tolerancia); balance exactamente 0 con riego, edición de columna, tormenta, descarga y pozos (ADR-0013) |
 
-La gemela del agua superficial prototipada usa `float` y `MathF.Cbrt`, que ADR-0004 prohíbe en `Simulation`: se reescribe con `double` y `DetMath` y su hash entre equipos se mide (ADR-0002 P11).
+La gemela del agua superficial prototipada usa `float` y `MathF.Cbrt`, que ADR-0004 prohíbe en `Simulation`: se reescribe con `double` y `DetMath` y su hash entre equipos se mide (ADR-0002 P11). Lo único que queda en `float32` es el caudal guardado (§2).
+
+**Alcance del hash, por solver (decisión del usuario, 2026-12-02; TR-determinismo-006):** con `CpuWaterSolver`, el objetivo es el mismo hash en todos los equipos para toda la partida, pendiente de medir (P11); con el solver de GPU, el mismo hash solo en la misma máquina y con el mismo solver durante toda la partida, y entre máquinas o entre GPU y gemela, la tolerancia de ADR-0001 D11. SimCli, los tests y el soak usan la gemela.
 
 **Lo que la gemela no prueba** y necesita Godot con ventana (prueba de integración, fuera de `dotnet test`):
 - GPU frente a gemela dentro de la tolerancia (medido: volumen ≤ 1,5e-7, IoU ≥ 0,998), vigilando la bajada del hidrograma.
@@ -238,7 +248,7 @@ Además:
 - `mundo/clima` necesita el hietograma de diseño (lluvia repartida en 1–3 h, nunca en un paso): es una propagación de diseño, no un TR.
 
 ## Preguntas abiertas
-1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato de `flow` y `maxDepth`, criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
+1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato interno de `maxDepth` (el tipo de `flow` quedó decidido el 2026-12-02: `float32` de almacén, §2), criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
 2. **[PREGUNTA: aplicada la recomendada]** Extracción no servida: se recorta en el núcleo y se conoce R pasos después (§8).
 3. Cerrada (conflicto C3 resuelto, ADR-0002 D5; propagada a `partida/tiempo` el 2026-11-30): el paso diario de hidrología evalúa con la foto del último paso del día, R pasos después, como paso diario diferido en la fase 3 del paso p + R (§9).
 4. Cerrada (usuario, 2026-11-29; ADR-0001 D14): 10 ms por fotograma durante la tormenta repartida, en datos. Medido en S-9.
@@ -247,6 +257,7 @@ Además:
 7. Del ADR-0001 quedan abiertas: duración del soak con la gemela, días de G en el asentamiento (ADR-0009 D13: se fijan midiendo con ventana) y la tolerancia con obstáculos. Cerradas: A1 con `TheGrass.WaterGpu` y guardado de los caudales (D13, D16).
 8. **[PREGUNTA]** Humedad (ADR-0013, criterios que no bloquean): evaporación libre de la charca con 10 y 15 días por estación, coste del vertido de la lluvia pendiente fundido en la entrada de lluvia y recarga bajo lámina sobre grava; suma de percolación en trozos que pisan dos tramos.
 9. **[PREGUNTA]** Revalidar con R = 8 el pico de la tormenta (4,9 % medido con R = 3).
+10. **[PREGUNTA]** Adaptador de GPU (TR-agua-022; revisión del 2026-12-02, M1 a M3): modelo de hilos de render y si hace falta `RenderingServer.CallOnRenderThread`, driver fijado en el proyecto, tamaño del búfer de transferencia para la lámina de 16 MB y la foto de H de 8 MB, e hilo en que llega la retrollamada de `BufferGetDataAsync`. Sin verificar en Godot 4.7.2; se fija y se comprueba al arrancar en la primera historia del agua.
 
 ## 13. Humedad del suelo y acuífero (ADR-0013)
 - **Dónde:** F2, F3, F4 y F7 en sombreadores del mismo dispositivo y cola que el agua, densos (todo el mapa), en **aritmética entera** de 32 bits (fracciones Q16). La gemela en `Simulation` es la misma aritmética rama a rama. El acuífero (F5) vive en la CPU.

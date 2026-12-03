@@ -23,6 +23,8 @@ relacionados:
   - docs/40-decisiones/adr-0009-generacion-del-mapa.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
+  - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
 ---
 
 # Arquitectura — visión general
@@ -30,10 +32,12 @@ relacionados:
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** El texto conserva el estado de la redacción del 2026-11-30 salvo donde se marca «CERRADA», «HECHO» o «Resuelto».
 >
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9.** Aprobados los **ADR-0001 a 0013** (los doce 0002–0013 de este plan y el del agua). Hechos SP-1, SP-1b, SP-2/3, SP-4, SP-5, SP-7, SP-7b y SP-9; quedan SP-6, SP-8 y SP-10. R (retardo del agua) = **8** pasos.
+>
+> **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016.** [`revision-arquitectura-2026-12-02.md`](revision-arquitectura-2026-12-02.md) (veredicto FAIL de cobertura del MVP; la Base, sin huecos) y sus siete decisiones del usuario, recogidas en la sección nueva «Revisión de arquitectura del 2026-12-02». **ADR-0016 aprobado**: son **14 ADR aprobados** (0001 a 0013 y 0016; 13 de este plan más el del agua). Cuenta del registro: **179 resueltos, 26 parciales y 78 sin ADR** (42 `activo` y 36 `[PREGUNTA]`) de 283 vigentes. C3 verificado en `logistica/caminos`. Decisión pendiente 13 cerrada. Puerta parcial para la Base.
 
 Plano técnico del MVP de The Grass, sacado de la descripción del juego y de las **36 especificaciones aprobadas** (32 subsistemas, el panel del colono, las pantallas de creación y final, la extensión de trazado y opciones y mods). Lo escribió una ejecución delegada de `/create-architecture full` sin el usuario delante (2026-11-30): **nada de lo que tiene coste está decidido aquí**. Lo que no estaba decidido se escribe con la opción recomendada y queda en «Decisiones pendientes del usuario». Las decisiones vinculantes llegan con los ADR de la lista.
 
-Entradas: el registro [`requisitos-tecnicos.md`](requisitos-tecnicos.md) (283 TR: 281 activos o con pregunta, 2 sustituidos), [ADR-0001](../40-decisiones/adr-0001-metodo-del-agua.md) (aprobado) y su diseño [`agua-nucleo.md`](agua-nucleo.md) (borrador, se cita y no se reescribe), la revisión cruzada `revision-cruzada-2026-11-30b.md` (CONCERNS, sin bloqueos) y la investigación del paquete (R-01 a R-07, solo contexto). Sin especificación (fuera del MVP): ganadería, reforestación, estado ecológico, nutrición, cocina, salud, ánimo, herramientas, progresión, fauna, energía, ayuda y `partida/guardado`. La arquitectura no les cierra el paso (punto 5 de los principios), pero no extrae requisitos de ellos.
+Entradas: el registro [`requisitos-tecnicos.md`](requisitos-tecnicos.md) (285 TR a 2026-12-02: 283 vigentes y 2 sustituidos; eran 283 y 281 al escribir este documento), [ADR-0001](../40-decisiones/adr-0001-metodo-del-agua.md) (aprobado) y su diseño [`agua-nucleo.md`](agua-nucleo.md) (borrador, se cita y no se reescribe), la revisión cruzada `revision-cruzada-2026-11-30b.md` (CONCERNS, sin bloqueos) y la investigación del paquete (R-01 a R-07, solo contexto). Sin especificación (fuera del MVP): ganadería, reforestación, estado ecológico, nutrición, cocina, salud, ánimo, herramientas, progresión, fauna, energía, ayuda y `partida/guardado`. La arquitectura no les cierra el paso (punto 5 de los principios), pero no extrae requisitos de ellos.
 
 Documentos temáticos de esta ejecución:
 
@@ -108,27 +112,28 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 ## ADRs existentes y cobertura (fase 6)
 | ADR | Tema | Estado |
 |---|---|---|
-| [0001](../40-decisiones/adr-0001-metodo-del-agua.md) | Método del agua (notas: C1 y R = 8) | aprobado |
-| [0002](../40-decisiones/adr-0002-bucle-fases-orden-y-hash.md) | Bucle, fases, orden y hash (nota: R = 8) | aprobado |
+| [0001](../40-decisiones/adr-0001-metodo-del-agua.md) | Método del agua (notas: C1, R = 8, exención `float32` del caudal, hash por solver, verificación del adaptador con M1 a M3) | aprobado |
+| [0002](../40-decisiones/adr-0002-bucle-fases-orden-y-hash.md) | Bucle, fases, orden y hash (notas: R = 8, hash por solver, cierre 50 + 10 ms, cuenta de publicaciones de ADR-0010) | aprobado |
 | [0003](../40-decisiones/adr-0003-comandos.md) | Comandos | aprobado |
-| [0004](../40-decisiones/adr-0004-numeros-exactos.md) | Cantidades exactas y números deterministas (nota: resto de 65 536 del agua del suelo) | aprobado |
+| [0004](../40-decisiones/adr-0004-numeros-exactos.md) | Cantidades exactas y números deterministas (notas: resto de 65 536 del agua del suelo, exención nominal y cerrada del caudal `float32`, hash por solver) | aprobado |
 | [0005](../40-decisiones/adr-0005-azar-determinista.md) | Azar determinista por clave | aprobado |
 | [0006](../40-decisiones/adr-0006-entidades.md) | Almacenamiento de entidades (tablas propias) | aprobado |
 | [0007](../40-decisiones/adr-0007-datos-y-convenciones.md) | Datos, registro de contenido y convenciones | aprobado |
-| [0008](../40-decisiones/adr-0008-rejilla-del-terreno.md) | Rejilla del terreno (nota: capa de humedad) | aprobado |
-| [0009](../40-decisiones/adr-0009-generacion-del-mapa.md) | Generación determinista del mapa | aprobado |
-| [0010](../40-decisiones/adr-0010-publicacion-a-la-vista.md) | Publicación de la simulación a la vista | aprobado |
-| [0011](../40-decisiones/adr-0011-presentacion-sin-godot.md) | Presentación sin Godot | aprobado |
+| [0008](../40-decisiones/adr-0008-rejilla-del-terreno.md) | Rejilla del terreno (notas: capa de humedad; posiciones en enteros de milímetro por ADR-0016) | aprobado |
+| [0009](../40-decisiones/adr-0009-generacion-del-mapa.md) | Generación determinista del mapa (nota: caudal de primavera cerrado en hidrología) | aprobado |
+| [0010](../40-decisiones/adr-0010-publicacion-a-la-vista.md) | Publicación de la simulación a la vista (notas: `PathVertex` en enteros de milímetro, 10 ms propios de la publicación en el cierre, red de caminos y caras con canal publicadas para ADR-0016) | aprobado |
+| [0011](../40-decisiones/adr-0011-presentacion-sin-godot.md) | Presentación sin Godot (notas: SimCli referencia `Presentation`; hilo de trabajo de la vista previa) | aprobado |
 | [0012](../40-decisiones/adr-0012-guardado-y-carga.md) | Guardado y carga | aprobado |
-| [0013](../40-decisiones/adr-0013-humedad-y-acuifero.md) | Humedad del suelo y acuífero | aprobado |
+| [0013](../40-decisiones/adr-0013-humedad-y-acuifero.md) | Humedad del suelo y acuífero (nota: hash por solver) | aprobado |
+| [0016](../40-decisiones/adr-0016-geometria-compartida.md) | Geometría compartida entre simulación y herramientas (aprobado el 2026-12-02, D1–D10) | aprobado |
 
 - **Roces de ADR-0001**, ya resueltos: los nombres de fases (conflicto C1) y el `RenderingDevice` principal (conflicto C5, ADR-0002 D7).
-- **Cobertura (cuenta sobre la columna «Estado» del registro, 2026-12-02):** de 281 TR vigentes, **171 resueltos**, **24 parciales** y **86 sin ADR** (49 `activo` y 37 `[PREGUNTA]`), que reparten los ADR-0014 a 0023 y las historias. La recalcula `/architecture-review`.
+- **Cobertura (cuenta sobre la columna «Estado» del registro, 2026-12-02 (2)):** de 283 TR vigentes, **179 resueltos**, **26 parciales** y **78 sin ADR** (42 `activo` y 36 `[PREGUNTA]`), que reparten los ADR-0014, 0015 y 0017 a 0023 y las historias. Antes de la revisión y de ADR-0016 eran 171 / 24 / 86 sobre 281, con 50 `activo` y 36 `[PREGUNTA]` (no 49 y 37, como decía este documento). La recalcula `/architecture-review`.
 
 ## ADRs necesarios (fase 7)
 Numeración propuesta (la fija `/architecture-decision`). Modelo según la política del usuario: **Fable 5.2** para los de mucho alcance (ECS, bucle de pasos y determinismo, agua/acuífero en GPU, guardado, ModApi y mods); **Opus** para los de alcance medio; **Sonnet** para convenciones y formatos menores.
 
-Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y aprobadas**; el reparto de TR de sus tablas es el previsto al planificar y, donde difiera, manda el «Requisitos que cubre» de cada ADR. Pendientes: ADR-0014 a 0023.
+Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y aprobadas**; el reparto de TR de sus tablas es el previsto al planificar y, donde difiera, manda el «Requisitos que cubre» de cada ADR. **2026-12-02 (2):** también la fila 15 (ADR-0016), aprobada. Pendientes: ADR-0014, 0015 y 0017 a 0023; por la puerta parcial, 0022 y 0023 se escriben ya (sin spike), después SP-6 con 0014 y 0015, y 0020 en parte.
 
 ### Antes de programar nada (Base y Núcleo; el bloque fundacional primero)
 | # | ADR | TR que cubre | Spike previo | Modelo |
@@ -149,22 +154,23 @@ Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y apro
 | # | ADR | TR que cubre | Spike previo | Modelo |
 |---|---|---|---|---|
 | 12 | ADR-0013 Humedad del suelo y acuífero (GPU o CPU). **Sube al bloque fundacional** (revisión del technical-director): condiciona las capas de ADR-0008 y el paso diario de ADR-0002; SP-7 va justo después de SP-2 | TR-agua-017; TR-agua-009 (resto); TR-suelo-007 | SP-7 | Fable |
-| 13 | ADR-0014 Rutas, conectividad y desplazamiento de colonos | TR-cam-001, 002, 003, 005, 007; TR-ctrans-001, 002, 003; TR-ocio-002, 003; TR-nec-003; TR-terra-006 (rutas) | SP-6 | Opus |
+| 13 | ADR-0014 Rutas, conectividad y desplazamiento de colonos | TR-cam-001, 002, 003, 005, 007; TR-ctrans-001, 002, 003; TR-ocio-002, 003; TR-nec-003; TR-terra-006 (rutas); TR-cam-008 (resto: uso de la geometría del paso en el coste de ruta) | SP-6 | Opus |
 | 14 | ADR-0015 Índices espaciales, reservas y asignación a escala | TR-alm-003; TR-ltrans-001, 002; TR-rec-002, 003, 004, 007; TR-min-002, 003, 004; TR-proc-006; TR-cam-006; TR-trab-001, 005, 006; TR-obras-002; TR-ciclo-004, 008; TR-zonas-002, 005; TR-edif-004 (coste); TR-riego-001; TR-ocio-001, 008 | con SP-2 y SP-6 | Opus |
-| 15 | ADR-0016 Geometría compartida entre simulación y herramientas (fantasma, uniones, caras, consulta de vista previa) | TR-trazado-001, 003, 004, 009, 010, 012; TR-cam-008 | prototipo `geometria-uniones` existente | Opus |
-| 16 | ADR-0017 Render del terreno y de sus ediciones (Terrain3D detrás de `ITerrainView` o propio; caminos) | TR-render-001, 003; TR-terra-001, 011; TR-cam-004; TR-min-007; TR-trazado-007; TR-camara-006 | SP-8 | Opus |
+| 15 | ADR-0016 Geometría compartida entre simulación y herramientas (fantasma, uniones, caras, consulta de vista previa). **Aprobado el 2026-12-02** | TR-trazado-001, 003, 004, 009, 010, 012; TR-cam-008 (parcial); TR-terra-011 (resto) | prototipo `geometria-uniones` existente | Opus |
+| 16 | ADR-0017 Render del terreno y de sus ediciones (Terrain3D detrás de `ITerrainView` o propio; caminos; dibujo del fantasma a partir de los polígonos de ADR-0016) | TR-render-001, 003; TR-terra-001; TR-cam-004; TR-min-007; TR-trazado-007; TR-camara-006 | SP-8 | Opus |
 | 17 | ADR-0018 Render de instancias (vegetación, frutos, montones, edificios, contornos, iconos) | TR-veg-007; TR-rec-006; TR-alm-005; TR-recur-007; TR-edif-006; TR-zonas-009; TR-avisos-008; TR-capas-002 | SP-8 | Opus |
 | 18 | ADR-0019 Luz, sombras y entorno | TR-luz-001 a 005; TR-clima-006 | SP-8 | Sonnet |
-| 19 | ADR-0020 Canales de cara y obras hidráulicas en el solver | TR-agua-015, 016, 018, 019, 020; TR-ohid-001; TR-riego-003 | prototipo S-7 (esquina en diagonal) | Opus |
+| 19 | ADR-0020 Canales de cara y obras hidráulicas en el solver. TR-agua-020 bloquea la historia de extracciones: conviene cerrarlo antes | TR-agua-015, 016, 018, 019, 020; TR-ohid-001; TR-riego-003; la esquina en diagonal de E2 (apagada en ADR-0016 D5) | prototipo S-7 (esquina en diagonal) | Opus |
 | 20 | ADR-0021 `TheGrass.ModApi`, carga y aislamiento de mods | TR-mods-001 a 008; TR-obras-003; TR-edif-008; TR-avisos-005; TR-capas-004; TR-panel-003; TR-ocio-007; TR-mapa-006; TR-opciones-002 | SP-10 | Fable |
 | 21 | ADR-0022 Avisos: dónde viven, identidad y registro | TR-avisos-001, 002, 003, 006 | — | Sonnet |
 | 22 | ADR-0023 Microclima: resolución, radios grandes y foto diaria | TR-clima-003, 007 (con ADR-0002 para TR-clima-004) | — | Sonnet |
 
 ### Se pueden decidir al implementar (Sonnet, o en la historia)
-Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su publicación (TR-partida-001 a 004), archivo de ajustes y rutas (TR-opciones-001, 002), cuenta de F4 para tests (TR-recur-006), validación de daltonismo en CI (TR-capas-003), virtualización de la lista (TR-panel-002), planta libre (TR-edif-005, aplazada con D8), modos de transporte posteriores (TR-ltrans-005), datos del panel (TR-panel-003, 005).
+Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su publicación (TR-partida-001 a 004), archivo de ajustes y rutas (TR-opciones-001, 002), cuenta de F4 para tests (TR-recur-006), validación de daltonismo en CI (TR-capas-003), virtualización de la lista (TR-panel-002), planta libre (TR-edif-005, aplazada con D8), modos de transporte posteriores (TR-ltrans-005), datos del panel (TR-panel-003, 005). Desde el 2026-12-02 (2): el resto de TR-suelo-002, 004 y 007 (historia de suelo) y TR-agua-022 (ajustes de render del adaptador de GPU, con la primera historia del agua; el TR-agua-023, tipo del caudal, ya está decidido).
 
 ### Orden de trabajo (tras la revisión del lead-programmer)
-- **Aprobación de ADR: orden cumplido** (0004, 0005, 0007, 0003, 0002, 0008, 0010, 0011, 0009, 0006, 0013 y 0012, el último el 2026-12-02).
+- **Aprobación de ADR: orden cumplido** (0004, 0005, 0007, 0003, 0002, 0008, 0010, 0011, 0009, 0006, 0013 y 0012, el último el 2026-12-02); después, ADR-0016 (2026-12-02).
+- **Puerta parcial para la Base (decisión del usuario, 2026-12-02):** las épicas de la Base empiezan en cuanto el conflicto 1 esté aplicado (hecho: notas del 2026-12-02 en ADR-0001, 0004 y 0010) y el manifiesto de control exista (`/create-control-manifest`, sin hacer). No es la puerta de arquitectura a producción: los ADR de Núcleo siguen en paralelo.
 - **La Base no depende del almacenamiento de entidades:** reloj, comandos, azar, números, registro de contenido y hash no lo usan en sus tests. ADR-0006 gobierna solo colonos, plantas, edificios y puestos.
 - **Guardado desde la primera historia (ADR-0012 D1):** cada sistema con estado exporta, importa y reconstruye lo derivado, con su test de ida y vuelta; el formato de archivo y el segundo plano, en el vertical slice.
 - **Historias 1 y 2:** reglas de calidad en los `.csproj` (hoy sin `TreatWarningsAsErrors` ni `Nullable`, que pide `.claude/rules/codigo.md`), test de arquitectura ampliado (`Presentation` sin Godot; `ModApi` sin `Simulation`) y `tools/SimCli` con hash de estado, hash de `data/` y mods, forzando `CpuWaterSolver`.
@@ -173,13 +179,13 @@ Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su pu
 
 ## Conflictos detectados
 
-> **Decisión del usuario (2026-11-30):** se aceptan las recomendadas de C1, C2, C3 y C7, y en C4 se dimensiona el MVP para 500 colonos vivos con margen ×2 (medido en SP-2). Aplicados el 2026-11-30 en las especificaciones aprobadas y en ADR-0001 (sesión admin `adm-arq-conflictos`): **C1, C2, C3, C4 y C7 resueltos**. La excepción de C2 no hizo falta (ADR-0002 D10). C5, C6 y C8 los resuelven los ADR. Quedaba por propagar a `logistica/caminos` el paso diario diferido de C3 (sus pasos diarios leen los estados del día anterior); sin comprobar en esta actualización.
+> **Decisión del usuario (2026-11-30):** se aceptan las recomendadas de C1, C2, C3 y C7, y en C4 se dimensiona el MVP para 500 colonos vivos con margen ×2 (medido en SP-2). Aplicados el 2026-11-30 en las especificaciones aprobadas y en ADR-0001 (sesión admin `adm-arq-conflictos`): **C1, C2, C3, C4 y C7 resueltos**. La excepción de C2 no hizo falta (ADR-0002 D10). C5, C6 y C8 los resuelven los ADR. Quedaba por propagar a `logistica/caminos` el paso diario diferido de C3 (sus pasos diarios leen los estados del día anterior); sin comprobar en esta actualización. **Verificado el 2026-12-02 (revisión de arquitectura):** C3 está propagado a `logistica/caminos` (tabla de cadencias y párrafo «Paso diario diferido (C3, admin 2026-11-30)»). Además, por la decisión 4 del usuario del 2026-12-02, el **barro** lee la H del mismo día (foto de ADR-0013 D2) y solo los estados de hidrología (tramos cortados, días sin lámina) siguen siendo los del día anterior; propagado a `logistica/caminos` el 2026-12-02.
 - **C1. Nombres de fases (ADR-0001 frente a `partida/tiempo`).** ADR-0001 y `agua-nucleo.md` §8 llaman «fase 4» al agua y «fase 5» a la instantánea; en la regla 12 de tiempo la fase 4 son los suscriptores externos y la 5 el reloj y el clima, y el agua es un proceso por paso de la fase 2. Recomendada: ADR-0002 define las subfases de la fase 2 (entradas, agua, publicación) y ADR-0001 recibe una nota por `/propagate-design-change` sin cambiar su decisión.
 - **C2. Viajes cortos (TR-ltrans-003).** Logística propone cargar y descargar indivisibles dentro de su fase 2; tiempo dice que todo comando del paso k se aplica en k + 1 y recursos aplica los traspasos en la fase 1. Recomendada: los traspasos siguen siendo comandos de la fase 1 y el paso más corto lo resuelve SP-2/ADR-0002; si no basta, una excepción declarada para operaciones de un único dueño. **Resuelto por ADR-0002 D10 (2026-12-01): crédito de tiempo más viaje encadenado (P13 b)**: el colono emite en k los traspasos siguientes con su instante dentro de k + 1 y la fase 1 los aplica en orden de instante (ADR-0003 D4: clave con instante); sin excepción de aplicación en el mismo paso. Pérdida 0 % esperada en tramos encadenados, por medir con logística real (CA-52) y SimCli.
 - **C3. Foto del día (TR-agua-021).** El paso diario de hidrología, en la fase 3 del paso que cierra el día, no puede usar una lámina que llega R pasos después. Recomendada (`agua-nucleo`, pregunta 3): los estados diarios del día d se evalúan en el paso R del día d + 1, como paso diario diferido declarado; requiere aceptarlo en `partida/tiempo` (propagación).
 - **C4. Escala de colonos (TR-ctrans-003).** colonos/transporte habla de miles; la descripción (D2), de unos cientos. Recomendada: dimensionar para 500 vivos en el MVP con margen ×2 y medir en SP-2; confirmar con el usuario.
 - **C5. Hilo de la simulación frente al `RenderingDevice` principal.** El solver de GPU usa el dispositivo principal (ADR-0001 D2) y Godot desaconseja tocar la GPU desde otros hilos (documentación 4.7, «Thread-safe APIs», verificado con Context7). Si la simulación corre en un hilo propio (decisión 3), las llamadas a `IWaterSolver` deben ir al hilo principal por una cola. **Resuelto por ADR-0002 D7 (2026-12-01):** hilo propio de simulación, cola del agua al hilo principal y simulación hasta R pasos por delante del agua.
-- **C6. Determinismo entre máquinas.** ADR-0001 D11 da el mismo hash solo en la misma máquina; como todo lee el agua, una semilla con el mismo registro de órdenes reproduce la partida en la misma máquina y no bit a bit en otra. El valle generado sí es igual en todas (el agua asentada no entra en su hash, TR-mapa-010). TR-determinismo-006 lo recoge. **Cerrado (decisión del usuario, 2026-11-30, ADR-0004):** el hash de partida es igual en todos los equipos salvo el solver del agua, que vale en la misma máquina con el mismo solver (ADR-0001 D11). Que la gemela del agua coincida entre equipos se mide (ADR-0002 P11).
+- **C6. Determinismo entre máquinas.** ADR-0001 D11 da el mismo hash solo en la misma máquina; como todo lee el agua, una semilla con el mismo registro de órdenes reproduce la partida en la misma máquina y no bit a bit en otra. El valle generado sí es igual en todas (el agua asentada no entra en su hash, TR-mapa-010). TR-determinismo-006 lo recoge. **Cerrado (decisión del usuario, 2026-11-30, ADR-0004):** el hash de partida es igual en todos los equipos salvo el solver del agua, que vale en la misma máquina con el mismo solver (ADR-0001 D11). Que la gemela del agua coincida entre equipos se mide (ADR-0002 P11). **Precisado (decisión del usuario, 2026-12-02; redacción por solver, notas en ADR-0001, 0002, 0004 y 0013):** «salvo el solver del agua» se lee así: (1) con `CpuWaterSolver` (SimCli, tests, soak, CI), el objetivo es el mismo hash en todos los equipos para toda la partida, pendiente de P11; (2) con el solver de GPU, el mismo hash solo en la misma máquina y con el mismo solver durante toda la partida; (3) el hash por sistema solo aísla a los sistemas que no leen el agua (suelo, vegetación y caminos la leen); (4) cargar un guardado es exacto en cualquier equipo (ADR-0012).
 - **C8. Presupuesto del fotograma con el paso en el hilo principal.** ADR-0001 D14 reserva 10 ms de agua por fotograma durante una tormenta; si el paso corre en el hilo principal (decisión 3 a), el resto del paso y el render comparten los 16,7 ms restantes. SP-2 lo midió; **resuelto por ADR-0002 (Rendimiento, 2026-12-01)** junto con C5: la simulación no compite en el hilo principal (objetivo ≤ 0,5 ms por fotograma) y el agua conserva sus 10 ms en tormenta.
 
 - **C7. Orden de la fase 2 entre colonos.** colonos/transporte declara «necesidades → transporte de colonos → trabajo»; logística/transporte, «trabajo → necesidades → colonos/transporte» (C-A8: publicar antes, asignar después). Recomendada: la de logística, por ser la que aplica la revisión cruzada; corrección a colonos/transporte por `/propagate-design-change` (detalle en `determinismo.md` §2.1).
@@ -212,7 +218,7 @@ Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su pu
 | Coordenadas de doble precisión | Motor | Verificada con Context7 (requiere compilar el motor) |
 
 ## Decisiones pendientes del usuario
-Se aplicaron aquí con la recomendada para poder escribir. **Estado a 2026-12-02: cerradas las decisiones 1 a 11** (cada una dice dónde); quedan la 12 en parte y la 13.
+Se aplicaron aquí con la recomendada para poder escribir. **Estado a 2026-12-02 (2): cerradas las decisiones 1 a 11 y la 13** (cada una dice dónde); queda la 12 en parte.
 
 1. **Almacenamiento de entidades (ECS).** Opciones: Arch (rápido, arquetipos, mucha comunidad), Friflo (rápido, consultas y serialización integradas), tablas propias SoA (control total del orden y del guardado, más código). Recomendada: **decidir tras SP-3 con el banco de SP-2**; hipótesis de partida, rejillas siempre en arrays propios y el ECS solo para entidades. **CERRADA (2026-11-30/12-01):** el usuario eligió **tablas propias** (SP-3, ficha `spike-bucle-entidades.md`); el bucle y el hash no dependen del orden de recorrido de ninguna librería y recorren las entidades en orden de id (ADR-0002 D11). Formalizada en ADR-0006 (aprobado).
 2. **Paso de mundo y velocidades lentas (TR-tiempo-010).** (a) `paso_mundo_s` = 12 s (cumple la latencia a 0,1x; ×5 pasos por día); (b) paso de 60 s y exceptuar las velocidades lentas de la latencia, porque la pausa se ve al instante congelando la interpolación; (c) subir `paso_real_max_s` a ≥ 4,167. Recomendada: **(b), confirmada con SP-2**. **CERRADA por ADR-0002 D1 y D9 (decisión del usuario, 2026-11-30; confirmada 2026-12-01):** paso de 60 s con excepción de latencia a 0,1x y 0,25x y pausa visible al instante.
@@ -222,13 +228,36 @@ Se aplicaron aquí con la recomendada para poder escribir. **Estado a 2026-12-02
 
 Otras:
 6. **Orden entre orígenes de comandos.** Recomendada: jugador → sistemas → mods, cada uno por secuencia (lo que confirmó el jugador se valida contra lo que vio antes de que reaccionen los sistemas). **CERRADA por ADR-0003 D4 (aprobado).**
-7. **Cantidades exactas (ADR-0004).** Recomendada: enteros de 64 bits en unidad mínima por magnitud (cm³, g, ms de trabajo; agua ya en 0,1 L) y racional solo para el acumulador de k (1461/240) y las fracciones de los procesos. **CERRADA por ADR-0004 (aprobado):** el volumen va en **cm³**, no en mm³ (mm³ desborda al sumar un mapa de 8 km, SP-4 M8); reales en `double` con `DetMath` propio (opción B) y hash igual en todos los equipos salvo el solver del agua.
+7. **Cantidades exactas (ADR-0004).** Recomendada: enteros de 64 bits en unidad mínima por magnitud (cm³, g, ms de trabajo; agua ya en 0,1 L) y racional solo para el acumulador de k (1461/240) y las fracciones de los procesos. **CERRADA por ADR-0004 (aprobado):** el volumen va en **cm³**, no en mm³ (mm³ desborda al sumar un mapa de 8 km, SP-4 M8); reales en `double` con `DetMath` propio (opción B) y hash igual en todos los equipos salvo el solver del agua (alcance precisado por solver el 2026-12-02: ver C6). Única exención a la prohibición de `float` en `Simulation`: el caudal por cara del agua en `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023).
 8. **Humedad y acuífero (TR-agua-017).** Dirección del usuario: GPU junto al agua. Recomendada: medir con SP-7 antes de cerrar, por la lectura que necesitan suelo y vegetación cada día. **CERRADA por ADR-0013 (aprobado, tras SP-7 y SP-7b):** núcleo entero en la GPU junto al agua con gemela idéntica, subpasos repartidos en el día (A1), acuífero exacto en la CPU.
 9. **Modelo de guardado del terreno (TR-mapa-005).** (a) instantánea completa; (b) semilla + ediciones; (c) semilla + diferencias por trozo frente al terreno generado. Recomendada: **(c)**, medida en SP-9. **CERRADA por ADR-0012 (aprobado):** la medida cambió la recomendada: **semilla + trozos editados enteros (T-B) con filtro F** en la altura; las diferencias frente al generado (c) ahorran menos del 1 %. Instantánea completa opcional solo ante un cambio del generador.
 10. **Escala objetivo de colonos (C4).** Recomendada: 500 vivos en el MVP, medir con ×2. **CERRADA (decisión del usuario, 2026-11-30).**
 11. **Conflictos C1 a C3 y C7.** Recomendadas las de la sección «Conflictos»; C2, C3 y C7 piden `/propagate-design-change` en especificaciones aprobadas. **CERRADA (2026-11-30; C2 resuelta por ADR-0002 D10).**
 12. **Equipo de referencia y fps (TR-render-003).** Recomendada: el portátil de ADR-0001 a 60 fps y una GPU de gama media de hace unos 4 años como mínima. **CERRADA en parte:** el portátil de ADR-0001 es la referencia para los presupuestos de simulación (ADR-0002 P9), generación (ADR-0009 D13), humedad (ADR-0013) y guardado (ADR-0012, provisionales). [PREGUNTA] GPU mínima, reparto del fotograma del render y hardware objetivo (R-04).
-13. **Mods en el MVP.** Opciones y mods los deja en el vertical slice. Recomendada: en el MVP solo el registro de contenido por ID que admite parches (TR-datos-006) y la frontera de `ModApi` sin cargador; ADR-0021 tras SP-10.
+13. **Mods en el MVP.** Opciones y mods los deja en el vertical slice. Recomendada: en el MVP solo el registro de contenido por ID que admite parches (TR-datos-006) y la frontera de `ModApi` sin cargador; ADR-0021 tras SP-10. **CERRADA (decisión del usuario, 2026-12-02): la recomendada.** En el MVP, solo el registro de contenido con parches y la frontera de ModApi, sin cargador.
+
+## Revisión de arquitectura del 2026-12-02
+[`revision-arquitectura-2026-12-02.md`](revision-arquitectura-2026-12-02.md), modo `full`, sobre los 13 ADR aprobados entonces. **Veredicto: FAIL**, de cobertura del MVP (faltan los ADR de Núcleo), no de los ADR aprobados: la Base queda cubierta sin huecos; sin ciclos, dependencias sin aprobar ni premisas violadas. Por tramos: Base y Núcleo de mundo ya decidido, CONCERNS; Núcleo de colonia, Funcionalidad y Presentación, FAIL hasta sus ADR. No hizo el barrido de requisitos nuevos en las especificaciones (NOT ASSESSED).
+
+Decisiones del usuario (2026-12-02) y dónde están aplicadas:
+
+| # | Decisión | Aplicada en |
+|---|---|---|
+| 1 | Conflicto 1 (`float` en `Simulation`): excepción acotada. `PathVertex` pasa a enteros de milímetro; el caudal por cara queda en `float32` solo como almacén del estado del agua, con exención nominal y cerrada en el test de arquitectura | Notas posteriores en ADR-0001, 0004 y 0010; `agua-nucleo.md` §2; TR-agua-023 |
+| 2 | Conflicto 2 (hash): redacción por solver. CPU, objetivo de mismo hash en todos los equipos, pendiente de P11; GPU, misma máquina y mismo solver toda la partida; SimCli y los tests usan CPU | Notas en ADR-0001, 0002, 0004 y 0013; TR-determinismo-006; `determinismo.md` §6; C6 de este documento |
+| 3 | Cierre del día: 50 ms de simulación más 10 ms de publicación, separados | Notas en ADR-0002 y 0010; `rendimiento.md` |
+| 4 | Barro de caminos con la H del mismo día (foto de ADR-0013) | `logistica/caminos` (propagado el 2026-12-02); `determinismo.md` §2.2 |
+| 5 | TR-terra-011: su resto pasa a ADR-0016 | ADR-0016 D9 (aprobado); registro TR (`resuelto`); `mundo/terraformacion` |
+| 6 | Mods en el MVP: solo el registro de contenido con parches y la frontera de ModApi, sin cargador | Decisión pendiente 13 de este documento, cerrada |
+| 7 | Puerta parcial: se empiezan las épicas de la Base en cuanto el conflicto 1 esté aplicado y el manifiesto de control hecho. Los ADR de Núcleo siguen en paralelo: 0022, 0023 y 0016 sin spike; después SP-6, 0014 y 0015; también 0020 en parte | Conflicto 1, aplicado; ADR-0016, aprobado. **Faltan** el manifiesto (`/create-control-manifest`) y los ADR-0022 y 0023 |
+
+Lo que la revisión deja abierto y no es decisión del usuario:
+- **Motor (M1 a M3):** modelo de hilos de render, driver y tamaño del búfer de transferencia del adaptador de GPU, sin verificar en 4.7.2; registrado como TR-agua-022.
+- **M7:** la licencia de JsonSchema.Net hay que comprobarla antes de la primera historia de datos (nota en ADR-0007).
+- **M8:** `ModApi` no puede «exponer» `DetMath`, `Ratio` ni el azar si viven en `Simulation`; lo resuelve ADR-0021 y cuesta menos decidirlo pronto.
+- **Presupuesto del fotograma completo y de memoria total y de GPU:** sin aprobar (TR-render-003, SP-8).
+- **`partida/guardado`:** ADR-0012 da el mecanismo; falta la especificación de lo que ve el jugador antes de la épica de guardado visible.
+- **Puerta de arquitectura a producción (`/gate-check`): todavía no.** Faltan los ADR de Núcleo (0014, 0015, 0022, 0023 y 0020 en parte), el manifiesto y `tools/SimCli`.
 
 ## Revisión (fase 9, 2026-11-30)
 Lanzados a la vez, sin editar archivos.
@@ -239,7 +268,9 @@ Lanzados a la vez, sin editar archivos.
 Ninguno es REJECT ni INFEASIBLE. Lo que queda son decisiones del usuario (sección anterior) y los ADR de la lista.
 
 ## Preguntas abiertas
-1. [PREGUNTA] Decisiones pendientes 12 (en parte) y 13.
-2. Cerrados los conflictos C1 a C8 (queda por comprobar la propagación de C3 a `logistica/caminos`).
+1. [PREGUNTA] Decisión pendiente 12 (en parte). La 13 quedó cerrada el 2026-12-02.
+2. Cerrados los conflictos C1 a C8; la propagación de C3 a `logistica/caminos` está verificada (2026-12-02).
 3. [PREGUNTA] Las `[PREGUNTA]` que siguen en el registro TR.
 4. [PREGUNTA] `tools/SimCli` no existe todavía y CLAUDE.md lo cita; entra con la primera historia de simulación o con `/setup-engine`.
+5. [PREGUNTA] TR-agua-022: ajustes de render del adaptador de GPU sin verificar en Godot 4.7.2 (M1 a M3 de la revisión del 2026-12-02).
+6. [PREGUNTA] Barrido de requisitos nuevos en las 36 especificaciones, que la revisión del 2026-12-02 no hizo.

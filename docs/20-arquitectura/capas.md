@@ -15,6 +15,8 @@ relacionados:
   - docs/40-decisiones/adr-0011-presentacion-sin-godot.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
+  - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
   - docs/00-vision/descripcion-del-juego.md
 ---
 
@@ -24,28 +26,30 @@ relacionados:
 
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** `TheGrass.Presentation` decidido (ADR-0011, aprobado); dueños del guardado (ADR-0012: sección `mod:<id>` y huella), de la humedad (ADR-0013) y de la normalización de la semilla (ADR-0009). ADR-0002 y 0003, aprobados.
 
-Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR citados; los mods en el MVP siguen abiertos (decisión 13 de `vision-general.md`).
+> **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016 (aprobado):** módulo `TheGrass.Simulation.Geometry` y lectores de captura `TheGrass.Simulation.Preview` dentro de `Simulation` (sin ensamblado nuevo); hilo de trabajo de `Presentation` para la vista previa; `SimCli → Presentation` en el diagrama de ensamblados; dueño nuevo «geometría»; decisión 13 (mods en el MVP) cerrada.
+
+Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR citados. Mods en el MVP (decisión 13 de `vision-general.md`, cerrada el 2026-12-02): solo el registro de contenido con parches y la frontera de `ModApi`, sin cargador.
 
 ## Ensamblados (premisa)
 | Ensamblado | Qué contiene | Puede referenciar | No debe nunca referenciar |
 |---|---|---|---|
 | `TheGrass.ModApi` (`src/ModApi`) | Contratos públicos con versión: lectura del estado publicado, comandos, anuncios, azar, gancho de guardado, registro de opciones y acciones | Solo la BCL de .NET | Godot, `Simulation`, `Game` |
-| `TheGrass.Simulation` (`src/Simulation`) | Toda la regla de juego: Base, Núcleo y Funcionalidad; tipos del registro de contenido (`ContentSet`, `ResourceDef`…) y su hash; gemela del agua (`CpuWaterSolver`); `DetMath`; ejecutor del bucle | `ModApi` | Godot, `WaterGpu`, `Content`, `Game`, `Presentation` |
+| `TheGrass.Simulation` (`src/Simulation`) | Toda la regla de juego: Base, Núcleo y Funcionalidad; tipos del registro de contenido (`ContentSet`, `ResourceDef`…) y su hash; gemela del agua (`CpuWaterSolver`); `DetMath`; ejecutor del bucle; la biblioteca de geometría del dominio `TheGrass.Simulation.Geometry` (enteros de milímetro; la usan los manejadores de comandos y, por la referencia `Presentation → Simulation`, las herramientas), los evaluadores puros de cada dueño de un plano y los lectores de captura `TheGrass.Simulation.Preview` (ADR-0016 D1 y D8). Sin `float`, salvo el caudal por cara del agua como almacén (lista nominal y cerrada en el test de arquitectura) | `ModApi` | Godot, `WaterGpu`, `Content`, `Game`, `Presentation` |
 | `TheGrass.Content` (`src/Content`, ADR-0007; la crea la primera historia de datos, con permiso del usuario) | Lectura de `data/` y de los mods de datos (JSONC), migración por versión de esquema, validación con JsonSchema.Net 7.4.0 (única dependencia externa del proyecto), composición de capas y parches; construye el `ContentSet` tipado e inmutable | `Simulation` y `ModApi` (solo los tipos que construye), JsonSchema.Net | Godot, `Game`, `WaterGpu`, `Presentation` |
 | `TheGrass.WaterGpu` (`src/WaterGpu`, ADR-0001 D13; se crea con la primera historia del agua) | Solo `GpuWaterSolver : IWaterSolver` y sus sombreadores | `Simulation` (el contrato), GodotSharp | `data/`, reglas, decisiones de subpasos |
-| `TheGrass.Presentation` (`src/Presentation`, ADR-0011; la crea la primera historia que la use, con permiso del usuario) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones; recorte y normalización NFC de la semilla (ADR-0009 D7, la usa también SimCli) | `Simulation` (lectura y comandos), `ModApi` | Godot, `Content`, `Game` |
+| `TheGrass.Presentation` (`src/Presentation`, ADR-0011; la crea la primera historia que la use, con permiso del usuario) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones; recorte y normalización NFC de la semilla (ADR-0009 D7, la usa también SimCli); punto bajo el cursor, guías de alineación, cola de consultas de vista previa y su **hilo de trabajo** (`IPreviewExecutor`, con versión en línea para tests; ADR-0016 D7): es el único hilo propio de `Presentation`, solo toca capturas inmutables de lo publicado y ejecuta evaluadores puros de `Simulation`; el resto sigue en el hilo principal | `Simulation` (lectura, comandos, `Simulation.Geometry` y evaluadores), `ModApi` | Godot, `Content`, `Game` |
 | `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, cargador de mods; enlaza `Content` con `Simulation` al arrancar | Todo lo anterior y GodotSharp | — |
 | `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `Content`, `Presentation` (solo para la normalización de la semilla) | Godot, `WaterGpu` |
 | `tests/Simulation.Tests` (existe) y `tests/Presentation.Tests` (ADR-0011, por crear) | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
 
-Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`, hoy solo `Simulation` y `ModApi` sin Godot) se amplía a `Presentation` sin Godot y a `ModApi` sin `Simulation`. Los `.csproj` actuales no tienen `TreatWarningsAsErrors` ni `Nullable` (`.claude/rules/codigo.md`): lo arregla la primera historia.
+Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`, hoy solo `Simulation` y `ModApi` sin Godot) se amplía a `Presentation` sin Godot y a `ModApi` sin `Simulation`. Los `.csproj` actuales no tienen `TreatWarningsAsErrors` ni `Nullable` (`.claude/rules/codigo.md`): lo arregla la primera historia. Reglas que el test de arquitectura suma desde el 2026-12-02: sin `float` ni `MathF` en `Simulation` y `ModApi`, salvo la lista nominal y cerrada de tipos de estado del agua que guardan el caudal por cara (ADR-0004, nota posterior); sin `float` ni trascendentes en `Simulation.Geometry`; y un evaluador de plano solo recibe interfaces de lectura (ADR-0016, criterio 6 y D8).
 
 Mods de código: solo `ModApi` (CLAUDE.md). Se ejecutan dentro de la simulación (paquete R-07: los tests sin ventana también los cargan), invocados por ella con aislamiento (`mods.md`).
 
 ## Capas lógicas de la simulación
 Las capas fijan el sentido de las dependencias en tiempo de compilación: una capa solo conoce las de abajo. Dentro del paso las lecturas cruzadas se resuelven por el orden de fases y por lo publicado el paso o el día anterior (mapa de sistemas, «Ciclos y cómo se rompen»), no por referencias hacia arriba: un sistema de abajo que necesita algo de uno de arriba lo recibe como dato publicado detrás de una interfaz definida abajo.
 
-- **Base:** bucle y calendario (`partida/tiempo`), cola de comandos, azar por clave, números exactos, registro de contenido y validación de `data/`, publicación, guardado y hash, estado de la partida (`partida/inicio-y-fin`, parte de estado), recursos y materiales (catálogo y traspasos).
+- **Base:** bucle y calendario (`partida/tiempo`), cola de comandos, azar por clave, números exactos, geometría del dominio (`Simulation.Geometry`: primitivas en enteros de milímetro, sin estado; ADR-0016 la sitúa en «Núcleo y Presentación» y aquí va abajo porque la usan caminos, terraformación, obras hidráulicas, zonas y edificios), registro de contenido y validación de `data/`, publicación, guardado y hash, estado de la partida (`partida/inicio-y-fin`, parte de estado), recursos y materiales (catálogo y traspasos).
 - **Núcleo — mundo:** rejilla del terreno, generación del mapa, agua (contrato, planificador, gemela, publicación), clima, suelo, vegetación, caminos.
 - **Núcleo — economía y colonia:** almacenamiento, zonas, obras, edificios, recolección, minería, logística/transporte; atributos, necesidades, trabajo, ciclo de vida, colonos/transporte.
 - **Funcionalidad:** terraformación (sus reglas de plano y tramo; la altura es de la rejilla), procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin (secuencia de creación y final).
@@ -62,6 +66,8 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | comandos | Cola única con `CommandKey` (paso, etapa, instante, origen, emisor, secuencia), contadores de secuencia, registro de dueños de entradas y salidas | `Emit` por emisor, `Submit` del jugador (buzón sellado por paso), resultado (aplicado/rechazado con motivo, un paso) | Manejadores de cada dueño (`Validate`/`Apply`) |
 | azar | Nada (derivación sin estado) | `H(semilla, entidad, día, propósito, índice)` | Semilla |
 | guardado (ADR-0012) | El formato del archivo y su coordinación (copia en la frontera, escritura en otro hilo); no posee estado de juego | Guardar y cargar sobre un `Stream` que da el anfitrión | `ISavableState` de cada dueño (exporta, importa y reconstruye lo suyo), sección `mod:<id>` por el gancho de ADR-0021, cabecera con mods, versiones, orden y la huella de contenido por mod que fije ADR-0021; bytes opacos `presentacion` fuera del hash |
+| geometría (`Simulation.Geometry`, ADR-0016) | Nada (funciones puras sin estado) | Forma canónica de un trazo (rectas y arcos), ajuste del trazo libre, muestreo, polígonos y partición de tramos y uniones con cota e identificador, huella en celdas y caras (E1, E2), `ClosestPointOnAxis`, primitivas del paso, `GeoRound` | Puntos en `Mm2`, parámetros de `data/` ya convertidos a enteros |
+| vista previa (`Simulation.Preview` y evaluadores, ADR-0016 D8) | Nada: no escribe estado ni entra en el hash | Un evaluador puro por dueño de plano (caminos, terraformación, obras hidráulicas, zonas, edificios), el mismo que llama su manejador en `CanApply`; huella de la parte estructural | Interfaces de lectura (`ITerrainReader` y equivalentes), sobre el estado real o sobre la captura de lo publicado |
 | registro de contenido | Tablas tipadas de `data/` con IDs enteros (los tipos viven en `Simulation`; `TheGrass.Content` las construye) | Consultas por ID, hash de datos (SHA-256) | `data/` base y mods, vía `Content` |
 | rejilla del terreno | Altura, columna de estratos, ocupación, referencia de F3, entidades sobre la rejilla (muros, paredes, escalones, acopios) | Altura y estratos por celda, trozos sucios, comandos `editar_tramo`, `extraer_celda` | Generación (estado inicial) |
 | generación | Nada tras crear (estado inicial entregado) | Mapa estático del agua, forma del valle, registro de correcciones | Semilla, `data/` |
@@ -76,7 +82,7 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | edificios | Edificios, etapas, huellas | Capacidades, cota elevada por celda (al agua), Anegado | Obras, zonas, agua |
 | recolección, minería | Áreas, reservas de planta o celda, hueco pendiente | Puestos, kilos o volumen producidos (comandos a recursos y a la rejilla) | Vegetación, rejilla, zonas, trabajo |
 | logística/transporte | Demandas, viajes, cargas en la mano | Puestos de acarreo | Almacenamiento, recursos, colonos/transporte |
-| caminos | Red (nodos, tramos), uso, barro, estados, φ por paso y sentido, componentes | Coste por sitio y sentido, zona conectada en O(1), avisos de corte | Rejilla, agua (bandas), obras |
+| caminos | Red (nodos y tramos con sus primitivas enteras: solo eso es estado; polilínea, polígonos, celdas e índice por trozo son derivados, ADR-0016 D3), uso, barro, estados, φ por paso y sentido, componentes | Coste por sitio y sentido, zona conectada en O(1), avisos de corte, red con sus piezas como objeto inmutable publicado (nota de ADR-0010) | Rejilla, agua (bandas; H del mismo día para el barro), obras, geometría |
 | colonos/transporte | Posición (celda + fracción), rutas, cola de rutas | Posición, estado «anda», comando de colocación | Caminos, atributos (velocidad) |
 | atributos | Valores innatos, ganancia, declive, último día de práctica | Valor efectivo al leer, habilidad base | Horas por puesto (trabajo), edad (ciclo de vida) |
 | necesidades | Niveles, horas de agotamiento, plazas, servicio en curso, jornada del día | Estado de cada necesidad, demanda de servicio | Recursos, clima (frío), agua visible |
@@ -89,7 +95,7 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | ocio | Rejilla de paseo, intenciones | Destinos de paseo | Necesidades, trabajo, caminos, colonos/transporte |
 | avisos (simulación) | Sucesos y estados emitidos, registro de vivos, registro de inundaciones de la estación | Sucesos con clave e identidad | Todos los emisores |
 | inicio y fin | Estado de la partida (Sin partida, Creando, En curso, Terminada), resumen | Estado y fases de creación | Generación, ciclo de vida |
-| Presentación | Estado de herramientas, cámara, selección, filtro de luz, preferencias de sesión, ajustes del jugador | — | Publicación de la simulación; comandos hacia ella |
+| Presentación | Estado de herramientas (plano en curso, historial, imán, guías), cola de consultas de vista previa y sus capturas (`WorldCapture`), cámara, selección, filtro de luz, preferencias de sesión, ajustes del jugador | `ViewInterest` con la región de la herramienta abierta (no es comando ni estado) | Publicación de la simulación; `Simulation.Geometry` y evaluadores; comandos hacia ella |
 
 APIs de Godot por módulo de Presentación (estado de verificación en `vision-general.md`): `Camera3D` y rayo contra la rejilla de alturas (no contra la física; TR-camara-001), `InputMap` y eventos de entrada, `Control` para la interfaz, `DirectionalLight3D` y `Environment`, `MultiMeshInstance3D` y rangos de visibilidad, Terrain3D detrás de `ITerrainView`, `ProjectSettings.LoadResourcePack` para mods.
 
@@ -105,11 +111,19 @@ Núcleo/colonia: almacenamiento · zonas · obras · edificios · recolección �
                  ▲
 Núcleo/mundo:   rejilla del terreno · generación · agua ◀─ IWaterSolver (gemela | WaterGpu) · clima · suelo · vegetación · caminos
                  ▲
-Base:           tiempo/bucle · comandos · azar · números exactos · registro de contenido · publicación · guardado/hash · recursos
+Base:           tiempo/bucle · comandos · azar · números exactos · geometría · registro de contenido · publicación · guardado/hash · recursos
 
-Ensamblados (compilación):
+Ensamblados (compilación; A ──▶ B = «A referencia a B»):
   ModApi ◀── Simulation ◀── Content (JsonSchema.Net)      Simulation ↛ Content
-  Game y SimCli enlazan Content con Simulation al arrancar; WaterGpu ──▶ Simulation (contrato)
+  Presentation ──▶ Simulation (lectura, comandos, Simulation.Geometry, evaluadores), ModApi
+  WaterGpu     ──▶ Simulation (contrato IWaterSolver), GodotSharp
+  Game         ──▶ Presentation, Content, WaterGpu, Simulation, ModApi, GodotSharp
+  SimCli       ──▶ Simulation, Content, Presentation (solo la normalización de la semilla, ADR-0009 D7)
+  Game y SimCli enlazan Content con Simulation al arrancar
+
+Hilos (ejecución):
+  hilo de simulación (ADR-0002 D7)  ──publicación inmutable──▶  hilo principal (Game, Presentation: fantasma en el fotograma)
+  hilo principal ──captura inmutable + plano──▶ hilo de trabajo de Presentation (vista previa, ADR-0016 D7) ──resultado en una casilla──▶ OnFrame
 ```
 
 ## Preguntas abiertas

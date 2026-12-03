@@ -14,6 +14,9 @@ relacionados:
   - docs/40-decisiones/adr-0009-generacion-del-mapa.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
+  - docs/40-decisiones/adr-0010-publicacion-a-la-vista.md
+  - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
   - docs/30-investigacion/spike-generacion-b.md
   - docs/30-investigacion/spike-humedad-acuifero-b.md
   - docs/30-investigacion/spike-guardado.md
@@ -28,6 +31,8 @@ relacionados:
 
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** cifras de humedad, generación y guardado; R = 8; presupuestos de ADR-0009, 0012 y 0013. ADR-0002 está aprobado. Todo sale de una sola máquina (i7-13700HX, RTX 4070 Laptop).
 
+> **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016 (aprobado):** cierre del día en **50 ms de simulación + 10 ms de publicación, separados** (decisión del usuario; notas de ADR-0002 y ADR-0010); presupuestos de la vista previa de ADR-0016 (fantasma ≤ 2 ms, consulta p95 < 100 ms, captura ≤ 0,5 ms; provisionales, sin medir); escala de colonos cerrada en 500 vivos con margen ×2.
+
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
 ## Escalas de diseño
@@ -35,7 +40,7 @@ Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hast
 |---|---|---|
 | Lado del mapa | 4 km (MVP); 4–8 km (versión completa) | Descripción §5 (D1); mapa de sistemas |
 | Celdas | 4 M a 4 km; 16 M a 8 km (2 m) | ADR-0001 D1 |
-| Colonos vivos | «Unos cientos» (D2); colonos/transporte habla de miles (conflicto C4) | Descripción §6; colonos/transporte |
+| Colonos vivos | 500 en el MVP, con margen ×2 (los presupuestos se miden con 1.000). La descripción dice «unos cientos» (D2) | Decisión del usuario, 2026-11-30 (conflicto C4); TR-ctrans-003 y TR-ocio-002 |
 | Fallecidos | Miles tras siglos | Ciclo de vida, Pendiente 3 |
 | Plantas | Cientos de miles en un valle restaurado | Vegetación, Pendiente |
 | Edificios | Cientos | Edificios, Pendiente |
@@ -89,12 +94,37 @@ Observación: el agua en el pico cabe a unas 10x con un paso de 60 s; **a 50x el
 | Generación de 4 km (60 s) | ≤ 5 s generación y remate, ≤ 5 s vista, el resto asentamiento; pico ≤ 512 MB | 0009 |
 | Guardado, 4 km / 8 km (provisionales) | Archivo ≤ 150 / 300 MB; parada ≤ 50 / 250 ms; guardado en segundo plano ≤ 2 / 6 s; carga ≤ 5 / 15 s | 0012 |
 | Memoria densa de la rejilla en la CPU | ≤ 128 MB a 4 km, ≤ 512 MB a 8 km (hoy ~104 / ~416) | 0008 |
+| Publicación en el cierre del día (fase 7) | ≤ 10 ms, tope propio y separado de los 50 ms de simulación del cierre | 0010 (nota del 2026-12-02) |
+
+## Cierre del día: 50 ms + 10 ms (decisión del usuario, 2026-12-02)
+Cierra el conflicto 3 de la revisión de arquitectura (el presupuesto del cierre no tenía dueño de la suma). Son dos topes **separados**; cada parte se mide contra el suyo y no se compensan:
+
+| Parte | Fases | Tope | Qué entra |
+|---|---|---|---|
+| Simulación | 3 y 5 | ≤ 50 ms con 10⁵ plantas (ADR-0002 P9) | Pasos diarios internos (hidrología, suelo, vegetación, cultivos, colonos, acuífero, otros diarios) y el clima del cierre, incluida la foto del microclima; también el aviso de la foto de H (0,9–3,2 ms medidos, SP-7b) |
+| Publicación | 7 | ≤ 10 ms (ADR-0010) | Lo que el cierre añade a la publicación del paso |
+| Total | | 60 ms | Un cierre de 58 ms cumple solo si cada parte está bajo su tope |
+
+Sigue abierto el **reparto de los 50 ms entre sistemas** (ADR-0013): el paso diario de suelo no está medido (TR-suelo-007).
+
+## Presupuestos de la vista previa (ADR-0016; provisionales, sin medir)
+Ningún spike los ha medido: el prototipo `geometria-uniones` solo midió la forma de las uniones con tramos rectos. Se miden en la primera historia de la herramienta de caminos (criterios 4 y 5 de ADR-0016); si fallan tras optimizar, se revisa D7 (alternativa 2) antes de construir el resto de herramientas.
+
+| Qué | Presupuesto | Dónde corre | Caso |
+|---|---|---|---|
+| Geometría del fantasma | ≤ 2 ms de CPU, percentil 95 por fotograma | Hilo principal, dentro de los 16 ms del fotograma | Peor plano de CA-83 (1 km, 40 nodos) |
+| Consulta de vista previa (validación, costes, plano de terraformación) | percentil 95 < 100 ms por consulta | Hilo de trabajo de `Presentation`; una en vuelo y una pendiente | Planos de CA-83 y CE-88 |
+| Captura de lo publicado (`WorldCapture`) | ≤ 0,5 ms por consulta | Hilo principal | El mismo |
+| Memoria de una captura | ~0,4–1,2 MB (100–300 trozos × 4 capas × 1 KB) más la columna completa de esos trozos; sin crecer en 1.000 consultas seguidas | — | Plano de 1 km |
+| Hilo de simulación | Sin coste por paso nuevo: publicar la red y las caras solo al editar, y un `CanApply` por comando en la fase 1 | Hilo de simulación | — |
+
+Los 2 ms del fantasma y los 0,5 ms de la captura salen del «resto ≥ 6 ms para render e interfaz» del hilo principal en tormenta (tabla siguiente): compiten con el render, que SP-8 aún no ha medido.
 
 ## Presupuestos del hilo de simulación (ADR-0002, P9; 1.000 colonos en el equipo de referencia)
 | Qué | Presupuesto | Notas |
 |---|---|---|
 | Paso normal, sin contar el agua | p99 ≤ 4 ms | Medido ≤ 0,4 ms con carga sintética; el margen es para rutas, asignación y mods |
-| Cierre del día con 10⁵ plantas | ≤ 50 ms | 1 hilo: 50–55 ms; paralelizado con particiones fijas (D6) baja con los hilos |
+| Cierre del día con 10⁵ plantas | ≤ 50 ms de simulación (fases 3 y 5); la publicación del cierre (fase 7) tiene sus 10 ms aparte | 1 hilo: 50–55 ms; paralelizado con particiones fijas (D6) baja con los hilos |
 | Efecto del cierre a 50x | 6 pasos de retraso una vez cada 12 s reales (0,4 % de tiempo real) | Pierde tiempo real, no pasos |
 | Coste de la simulación en el hilo principal | ≤ 0,5 ms por fotograma | Planificar, drenar colas, intercambiar publicaciones |
 | Hilo principal en tormenta | agua hasta 10 ms (4 ms en régimen normal); resto ≥ 6 ms para render e interfaz | ADR-0001 D14; el render lo mide SP-8 |
@@ -111,6 +141,9 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | Rutas con la cola por paso y caché | TR-ctrans-001 a 003, TR-ocio-002 | SP-6 |
 | ~~Humedad y acuífero~~ (SP-7 y SP-7b). Faltan: vertido de la lluvia pendiente fundido en la entrada de lluvia (≤ 5 %), tope del hueco, caras cerradas, 8 km y otra GPU | TR-agua-009 | ADR-0013, primera historia |
 | Coste del paso diario de suelo y reparto de los 50 ms del cierre | TR-suelo-007 | primera historia |
+| Publicación del cierre contra sus 10 ms | TR-capas-005, TR-panel-001 | primera historia de publicación (ADR-0010) |
+| Fantasma (≤ 2 ms p95), consulta de vista previa (p95 < 100 ms) y captura (≤ 0,5 ms) | TR-trazado-001, 010; TR-terra-011 | primera historia de la herramienta de caminos (ADR-0016, criterios 4 y 5) |
+| Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |
 | Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma | TR-render-001, 003; TR-veg-007; TR-luz-003 | SP-8 |
 | ~~Guardado y carga~~ (SP-9, estado sintético). Faltan: partida real, parada con la lectura de la GPU, hash del pie y memoria | TR-guardado-004 | ADR-0012, criterios 6–8 |
 | ~~Generación en CPU~~ (SP-1, SP-1b). Faltan: días de G, importación en Terrain3D y otra máquina | TR-mapa-002 | ADR-0009, SP-8 |
@@ -122,6 +155,6 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 - Si algo no cabe, se baja la resolución o la cadencia, con tolerancia declarada (microclima en rejilla gruesa), nunca el efecto local.
 
 ## Preguntas abiertas
-1. [PREGUNTA] GPU mínima, reparto del fotograma del render y hardware objetivo (decisión 12, R-04). El portátil de ADR-0001 es la referencia de los presupuestos de ADR-0002, 0009, 0012 y 0013.
+1. [PREGUNTA] GPU mínima, reparto del fotograma del render y hardware objetivo (decisión 12, R-04). El portátil de ADR-0001 es la referencia de los presupuestos de ADR-0002, 0009, 0012 y 0013, y de los provisionales de ADR-0016 (que remite aquí para la máquina de referencia). No hay presupuesto aprobado del fotograma completo ni de memoria total y de GPU (revisión del 2026-12-02).
 2. Cerrada (decisión del usuario, 2026-11-30): 500 colonos vivos con margen ×2 (conflicto C4).
 3. [PREGUNTA] Qué velocidad máxima debe sostener la colonia objetivo (tiempo, pregunta 3).

@@ -23,6 +23,8 @@ relacionados:
   - docs/40-decisiones/adr-0009-generacion-del-mapa.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
+  - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
 ---
 
 # Bucle de pasos, comandos y determinismo
@@ -30,6 +32,8 @@ relacionados:
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** Donde este documento y un ADR difieran, manda el ADR.
 >
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** ADR-0002 y ADR-0003 aprobados; R = 8 pasos; subpasos de humedad dentro de 2b; §6 recoge guardar → cargar → seguir (§8 nueva).
+>
+> **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016:** §6, alcance del hash por solver (decisión del usuario; TR-determinismo-006); §5, exención del caudal `float32` y geometría en enteros de milímetro; §2.2, C3 verificado en `logistica/caminos` y barro con la H del mismo día; §7, hilo de trabajo de la vista previa (ADR-0016 D7 y D9).
 
 Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y los ADR-0002 a ADR-0005.
 
@@ -76,7 +80,7 @@ Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica e
 
 **Lista única** (TR-tiempo-013; ADR-0002 D4): cada **proceso** (no solo cada sistema) tiene un identificador `<sistema>.<proceso>` y declara fase, cadencia, «después de» y «antes de» por identificador; al arrancar se ordena topológicamente por fase con desempate ordinal por identificador; un ciclo, una referencia inexistente o dos anclas iguales son errores de validación. Un test fija la lista resultante del MVP (lista dorada) y otro comprueba que un ciclo falla. Zonas (aforo y reparto de genéricos) van antes de «trabajo asigna» (P10).
 
-**Foto del día del agua (conflicto C3, TR-agua-021; ADR-0002 D5):** la lámina del último paso del día llega R pasos después. Los estados diarios de hidrología del día d se evalúan como paso diario **diferido** en la fase 3 del paso p + R (p = último paso del día d), con la lámina pedida en p; quien los lee (suelo, caminos) lee los del día d − 1. El «diferido pendiente» es estado (hash y guardado). Propagado a `partida/tiempo` el 2026-11-30; falta `logistica/caminos`.
+**Foto del día del agua (conflicto C3, TR-agua-021; ADR-0002 D5):** la lámina del último paso del día llega R pasos después. Los estados diarios de hidrología del día d se evalúan como paso diario **diferido** en la fase 3 del paso p + R (p = último paso del día d), con la lámina pedida en p; quien los lee (suelo, caminos) lee los del día d − 1. El «diferido pendiente» es estado (hash y guardado). Propagado a `partida/tiempo` el 2026-11-30 y a `logistica/caminos` (verificado en la revisión del 2026-12-02). **Solo se difieren los estados de hidrología** (tramos cortados, días sin lámina): la foto de humedad H del día sí está en el cierre de ese día (ADR-0013 D2), y el **barro de caminos lee la H del mismo día** (decisión del usuario, 2026-12-02; propagado a `logistica/caminos`).
 
 ## 3. Comandos
 - **Orígenes:** jugador (Game, sellado con el próximo paso; puede estar en cola en pausa y retirarse), sistemas (emitidos en fases 2–3 de la simulación) y mods (fase 4 o sus ganchos).
@@ -122,6 +126,8 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 - **Lo que se conserva** (agua, tierra, recursos, horas de trabajo, avance de obras): `long` en unidad mínima por magnitud: **volumen en cm³** (no mm³, que desborda al sumar un mapa de 8 km), masa en g, agua en 0,1 L (ADR-0001 D4), tiempo y trabajo en ms. Aritmética `checked` y productos intermedios en 128 bits (ADR-0004 D1 y D2).
 - **k no entero** (1461/240): `RationalAccumulator` por puesto o acto que reparte 6 o 7 unidades sin deriva (SP-4 M7: diferencia 0 en 10⁹ actos) (TR-tiempo-009, TR-proc-003). El tiempo y los días naturales, con enteros y `Ratio` desde el contador (TR-tiempo-002).
 - **Lo real** (atributos, clima, ocio, Tobler): **opción B, decisión del usuario (2026-11-30): `double` con funciones propias en C# (`DetMath`) sin FMA**, igual en todos los equipos (SP-4: mismo hash con y sin FMA, error ~1e-15, 1,7–2,5x el coste de `Math`). Reducciones de `double` con particiones fijas combinadas en orden de partición (D9). `float` y coma fija quedan descartados (no dan la resolución de atributos).
+- **`float` prohibido en `Simulation` y `ModApi`, con una sola exención** (decisión del usuario, 2026-12-02; notas de ADR-0001 y ADR-0004; TR-agua-023): el caudal por cara del agua en `float32`, solo como almacén en los tipos de estado de `TheGrass.Simulation.Water`, admitido en el test de arquitectura por lista nominal y cerrada. `PathVertex` no la necesita: va en enteros de milímetro (nota de ADR-0010).
+- **Geometría (ADR-0016 D2):** coordenadas públicas en enteros de milímetro (`Mm2`), decisiones discretas con predicados exactos en `long` o `Int128`, y `double` solo en puntos derivados, con `+ − × ÷` y `Sqrt` y un redondeo único al milímetro (`GeoRound`). Ningún `double` cruza una interfaz pública de geometría.
 - Generación: sin trascendentes en las comparaciones (tangentes precalculadas; TR-mapa-009).
 
 ## 6. Hash del estado y pruebas
@@ -130,13 +136,20 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 - **Guardar → cargar → seguir (ADR-0012):** N pasos seguidos dan el mismo hash que N/2 + guardar + cargar + N/2, con cola pendiente y órdenes en pausa. Cada sistema implementa `ISavableState` (amplía `IHashableState`) desde su primera historia y lleva el test de ida y vuelta; lo derivable no se guarda y tiene su test «reconstruido = incremental». El guardado se hace en frontera de paso, copiando el estado y escribiendo en otro hilo (modo congelado de reserva, mismos bytes crudos); hacerlo o no no cambia el hash. Al cargar mandan los valores guardados de `paso_mundo_s`, `subpasos_por_dia_natural`, R y el calendario, se regenera el valle desde la semilla (comprobando su hash) y se compara el hash del estado con el del archivo. SP-9 dio el mismo hash en todos los casos con estado sintético.
 - Con un solver de agua falso en los tests, el contrato de `IWaterSolver` ya es no bloqueante (`BeginStep`/`Advance`/`TryTakeSummary`), de modo que los tests no cambian si la simulación pasa a su propio hilo.
 - El orden de procesos se prueba con dos tests: la lista resultante del MVP y que un ciclo falla al validar.
-- **Alcance (decisión del usuario, 2026-11-30, ADR-0004):** el hash es igual en **todos los equipos** para todo salvo el solver de agua; con el agua, misma máquina y mismo solver (ADR-0001 D11). El hash por sistema aísla una divergencia del agua. SimCli y /soak-test fuerzan la gemela (`CpuWaterSolver`); la GPU se compara con tolerancia en pruebas de integración. Que la gemela dé el mismo hash entre equipos se mide en el equipo de referencia (ADR-0002 P11, no bloquea).
+- **Alcance, por solver (decisión del usuario, 2026-12-02; redacción única de la revisión de arquitectura, con notas posteriores en ADR-0001, 0002, 0004 y 0013; TR-determinismo-006).** Sustituye a «igual en todos los equipos para todo salvo el solver de agua» (2026-11-30), que invitaba a esperar hashes por sistema iguales entre equipos en el juego:
+  1. **Con `CpuWaterSolver`** (la gemela; SimCli, tests, /soak-test y CI la fuerzan): el objetivo es el **mismo hash en todos los equipos** para toda la partida. Es un objetivo, no un hecho comprobado: está pendiente de medir (ADR-0002 P11, no bloquea).
+  2. **Con el solver de GPU** (el juego): el mismo hash solo **en la misma máquina y con el mismo solver durante toda la partida**. Entre máquinas y entre GPU y gemela vale la tolerancia de ADR-0001 D11, que se comprueba en pruebas de integración con ventana.
+  3. **El hash por sistema solo aísla a los sistemas que no leen el agua.** Suelo, vegetación, caminos y todo lo que lee la lámina o la humedad heredan el alcance del agua: con la GPU su hash no se espera igual entre equipos.
+  4. **Cargar un guardado es exacto en cualquier equipo** (ADR-0012): el estado cargado da el hash del archivo; lo que diverge después es lo que calcule otro solver u otra GPU.
+  - El valle generado sí es igual en todos los equipos: el agua asentada no entra en su hash (TR-mapa-010).
+  - La consulta de vista previa y su hilo (ADR-0016) no escriben estado ni entran en el hash.
 - Cada sistema con tests de semilla fija; lo no exacto, por propiedades (conservación, rangos, estabilidad) con tolerancias de `data/` o `pruebas.md` (`.claude/rules/simulation.md`).
 
 ## 7. Hilos
 - La simulación nunca toca el árbol de escena. Los servidores de Godot son seguros entre hilos; el árbol no; la GPU desde otro hilo provoca esperas (documentación 4.7, verificado con Context7).
 - Paralelismo dentro de un proceso (por trozos del mapa, por colonos) permitido si el resultado es el mismo con 1 y con N hilos: particiones fijas y reducción en orden fijo (TR-determinismo-005).
 - Generación y cálculo del plano de terraformación y de la vista previa del trazado: en segundo plano, con resultado inmutable entregado al hilo principal (TR-mapa-004, TR-terra-011, TR-trazado-010).
+- **Vista previa (ADR-0016 D6, D7 y D9; nota de ADR-0011):** la geometría del fantasma se calcula en el hilo principal, en el fotograma; la validación, los costes y el plano de terraformación, en **un hilo de trabajo de `Presentation`** detrás de `IPreviewExecutor`, sobre una captura inmutable de lo publicado y con el evaluador puro del dueño (código de `Simulation`). Una consulta en vuelo y una pendiente; el resultado se recoge en `OnFrame`. Ese hilo no toca el de simulación ni su estado; SimCli y los tests usan el ejecutor en línea.
 - **Dónde corre el paso (ADR-0002 D7, decisión 3 cerrada):** hilo propio de simulación, que usa un grupo de hilos de trabajo propio para el cierre del día; el hilo principal (Godot) planifica los pasos, renderiza y hace **todas** las llamadas al solver de GPU, que le llegan por la cola del agua (C5). Publicación doble (la vista interpola entre las dos últimas). La simulación puede ir hasta R pasos por delante del agua (P2). SimCli y tests usan un ejecutor en línea con `CpuWaterSolver`, con el mismo resultado.
 - **Cierre del día en paralelo (ADR-0002 D6, SP-2):** particiones definidas por los datos (bandas de filas de trozos, bloques de filas por id), no por los hilos; cada partición escribe solo lo suyo y lo que cruza sale a búferes que se combinan en orden de partición; mismo resultado con 1 y con N hilos.
 
@@ -148,6 +161,6 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 
 ## Preguntas abiertas
 1. [PREGUNTA] Integración de las tasas lentas del suelo (TR-suelo-002; P8 de ADR-0002 queda cerrada para hidrología por ADR-0013).
-2. [PREGUNTA] P11 de ADR-0002: ¿la gemela del agua da el mismo hash entre equipos? (se mide en el equipo de referencia).
+2. [PREGUNTA] P11 de ADR-0002: ¿la gemela del agua da el mismo hash entre equipos? (se mide en el equipo de referencia). De ello depende el punto 1 del alcance del hash (§6).
 3. [PREGUNTA] Medir el viaje encadenado con logística real (CA-52) y SimCli; propagar a `colonos/transporte`, `logistica/transporte` y `partida/tiempo` (CA-62, CA-70, CA-52).
 4. Cerradas: aprobación de ADR-0002 y ADR-0003, conflictos C1, C2, C3 y C7, orden entre orígenes, función H del azar y tipo real.
