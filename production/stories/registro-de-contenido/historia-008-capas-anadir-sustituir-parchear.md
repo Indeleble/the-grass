@@ -1,0 +1,63 @@
+# Historia 008: Capas de datos: `anadir`, `sustituir` y `parchear`
+
+> **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/registro-de-contenido-008-capas-anadir-sustituir-parchear
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 17
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-01; criterios de ADR-0007 (Decisión 5, pregunta 2)
+**Requisitos**: TR-datos-006
+**ADR**: ADR-0007 — Datos y convenciones (estado: aprobado)
+**Resumen del ADR**: juego base y después cada capa en orden; `anadir`, `sustituir` (entera) y `parchear` (RFC 7396, las listas se sustituyen enteras); gana el último y cada entrada guarda su origen.
+**Versión del ADR**: 2026-11-30
+**Ensamblado**: Content
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: capas con las tres operaciones; cada entrada guarda su origen.
+- Prohibido: resolver por el orden de un contenedor; lógica en `data/`.
+- Límite: 500 ms por mod (a confirmar; se mide en la historia 011).
+
+## Criterios de aceptación
+- [ ] CA-RC008-1: GIVEN base y una capa que añade `x`, sustituye `y` y parchea `z` THEN el resultado es el esperado y `x`, `y`, `z` tienen como origen la capa.
+- [ ] CA-RC008-2: GIVEN un parche con una lista y con un valor `null` THEN la lista se sustituye entera y `null` elimina la clave (RFC 7396).
+- [ ] CA-RC008-3: GIVEN `anadir` de un ID existente, o `sustituir` o `parchear` de un ID ausente THEN error con el ID y la capa.
+- [ ] CA-RC008-4: GIVEN dos capas que parchean la misma clave THEN gana la última del orden recibido.
+- [ ] Determinismo: mismas capas en el mismo orden, mismo resultado.
+- [ ] Rendimiento: ver historia 011.
+
+## Notas de implementación
+- Las capas entran en memoria como parámetro: sin carpeta de mods ni orden efectivo, que son de ADR-0021. Se prueban sin mods reales.
+- CA-RC008-3: [PREGUNTA: aplicada la recomendada: esas tres combinaciones son error; ADR-0007 no las describe]
+- `anadir_a` y `quitar_de` los define ADR-0021 (historia 014).
+
+## Fuera de alcance
+- Historia 009: revalidación y hash compuesto.
+
+## Archivos
+- src/Content/ContentLayer.cs
+- src/Content/LayerComposer.cs
+- tests/Simulation.Tests/Datos/LayerComposerTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md
+- Desbloquea: historias 009 y 011 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
