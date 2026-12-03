@@ -1,7 +1,7 @@
 # Historia 004: Orquestador de la creación: pasos en orden fijo y entrega en pausa
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Bloqueada — TR-partida-002 sin ADR (el usuario decide entre un ADR corto y una nota en un ADR aprobado)
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -11,36 +11,45 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), reglas 4 y 9
-**Pruebas**: `docs/10-sistemas/partida/inicio-y-fin/pruebas.md`, CA-04, CA-07, CA-09
+**Pruebas**: `docs/10-sistemas/partida/inicio-y-fin/pruebas.md`, CA-04, CA-07, CA-09; ADR-0024 «Criterios de validación» 1, 2, 4 y 5
 **Requisitos**: TR-partida-002
-**ADR**: N/A — sin ADR (bloqueo); afectan ADR-0002 y ADR-0003 (aprobados)
-**Resumen del ADR**: N/A
-**Versión del ADR**: N/A
+**ADR**: ADR-0024 — Secuencia de creación de la partida (estado: aprobado), D1, D2, D5, D6; ADR-0002 y ADR-0003 (estado: aprobado)
+**Resumen del ADR**: `CreationOrchestrator` construye un mundo nuevo con pasos `ICreationStep` inyectados en orden fijo; los actos se escriben con comandos que se aplican sin dar un paso; cualquier rechazo es fallo.
+**Versión del ADR**: ADR-0024 2026-12-03
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: determinista, sin reloj ni azar externo.
-- Prohibido: la creación escribe estado ajeno.
+- Obligatorio: determinista, sin reloj ni azar externo; la partida se crea solo por el orquestador.
+- Prohibido: aplicar comandos fuera de la fase 1 salvo en la creación; entregar un mundo a medio crear.
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-07: GIVEN pasos falsos WHEN la creación termina THEN el orden es validación, generación, asentamiento (tiempo Detenido), campamento, fundadores, tiempo En pausa; velocidad 1x.
-- [ ] CA-09: la fecha es año 1, primavera, día 1, `hora_inicio_h`, contador 0 y En pausa.
-- [ ] CA-04: test de arquitectura: la creación no usa `DateTime` ni `Random`.
-- [ ] CA-EST004-4: misma semilla, tamaño y datos dan la misma secuencia y hash.
+- [ ] CA-07: GIVEN pasos falsos WHEN la creación termina THEN el orden es validación, generación, asentamiento (tiempo Detenido), campamento, fundadores y entrega En pausa; velocidad 1x.
+- [ ] CA-09: la fecha es año 1, primavera, día 1, `hora_inicio_h`, contador 0, En pausa y la cola vacía.
+- [ ] CA-EST004-1: una lista de pasos incompleta, repetida o desordenada se rechaza antes de empezar.
+- [ ] CA-EST004-2 (comandos aplicados sin avanzar el contador): GIVEN un paso que emite comandos WHEN pide aplicar lo pendiente THEN se aplican en orden de `CommandKey` con el paso 0, sin correr ninguna otra fase ni avanzar contador, fecha ni tiempo, y el paso lee sus resultados; puede pedirlo varias veces.
+- [ ] CA-EST004-3: GIVEN un manejador que emite otro comando THEN se aplica en una ronda posterior antes de entregar; GIVEN un bucle THEN la creación falla al llegar al máximo de rondas.
+- [ ] CA-EST004-4: misma semilla, tamaño y datos dan la misma secuencia de comandos y el mismo hash.
+- [ ] CA-EST004-5: un comando rechazado hace que aplicar lo pendiente devuelva falso y no haya entrega.
+- [ ] CA-04: test de arquitectura: la creación no usa `DateTime` ni `Random`, y el punto de aplicación solo lo usa la creación.
 - [ ] Determinismo: es objeto de la historia.
 - [ ] Rendimiento: a fijar con los pasos reales.
 
 ## Notas de implementación
-- Cada paso es una interfaz inyectada; los reales llegan con sus épicas.
+- Cada paso es una interfaz inyectada; los reales llegan con sus épicas. Interfaces internas: ADR-0024 «Interfaces».
+- El máximo de rondas es una constante técnica con comentario.
+- El hilo de fondo (D3) lo pone `Game`; aquí corre en línea, con el mismo resultado.
 
 ## Fuera de alcance
-- Campamento, existencias y fundadores (reglas 5 a 9).
+- Fallo, progreso, aborto y descarte de la partida anterior (historia 005). Campamento, existencias y fundadores (reglas 5 a 9). Semilla propuesta (`src/Game`, D7).
 
 ## Archivos
-- src/Simulation/GameStatus/ICreationStep.cs
+- src/Simulation/GameStatus/ICreationStep.cs (fases, paso y contexto)
 - src/Simulation/GameStatus/CreationOrchestrator.cs
+- src/Simulation/GameStatus/CreationContext.cs
+- src/Simulation/Commands/PendingCommandApplier.cs
 - tests/Simulation.Tests/Partida/CreationOrderTests.cs
+- tests/Simulation.Tests/Arquitectura/CreationApplyPointTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -51,7 +60,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: decisión sobre TR-partida-002; production/stories/estado-de-la-partida/historia-002-entradas-de-la-creacion.md
+- Depende de: production/stories/estado-de-la-partida/historia-002-entradas-de-la-creacion.md; production/stories/comandos/historia-004-resultados-y-rechazos.md; production/stories/bucle-y-hash/historia-006-fases-del-paso.md; historia-011-hash-del-mundo-y-ejecutor-en-linea.md
 - Desbloquea: historia 005
 
 ## Definición de hecho (copiada de CLAUDE.md)
