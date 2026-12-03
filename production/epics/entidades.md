@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (10 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (11 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general
@@ -22,7 +22,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 
 ## Bloqueos
 - **Bloqueado (ADR-0015, sin escribir):** índices espaciales sobre las tablas (parte de TR-veg-001) e índices de reservas y asignación.
-- **Bloqueado (ADR-0021, sin escribir):** mods que cambian puestos u otras tablas.
+- ADR-0021 (aprobado) no bloquea: un mod no escribe tablas ni adjunta columnas; la 012 fija las reglas de los lectores.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
@@ -38,10 +38,10 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 | 009 | [Importación y continuidad](../stories/entidades/historia-009-importacion-y-continuidad.md) · M | Integración | Lista | 0006, 0012 |
 | 010 | [Escala y soak](../stories/entidades/historia-010-escala-y-soak.md) · M | Integración | Lista | 0006 |
 | 011 | [Índices espaciales y reservas](../stories/entidades/historia-011-indices-espaciales-y-reservas.md) · M | Lógica | Bloqueada (ADR-0015) | 0015, 0006 |
-| 012 | [Mods y tablas](../stories/entidades/historia-012-tablas-y-mods.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0006 |
+| 012 | [Mods y tablas: reglas de los lectores](../stories/entidades/historia-012-tablas-y-mods.md) · S | Lógica | Lista | 0021, 0006 |
 
 Notas de la división (2026-12-03):
-- La 009 espera al lector canónico (comandos 013) y al contrato `ISavableState` (guardado-y-carga).
+- La 009 espera al lector canónico (comandos 013) y al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`).
 - El test de arquitectura «sin ECS» (criterio 9 de ADR-0006) ya está en numeros-exactos 006.
 - Carpetas nuevas `src/Simulation/Entities/` y `tests/Simulation.Tests/Entities/`: permiso del usuario, no concedido.
 - Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
