@@ -21,6 +21,7 @@ relacionados:
   - docs/40-decisiones/adr-0009-generacion-del-mapa.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
 ---
 
 # Rejilla del terreno y generación
@@ -30,6 +31,8 @@ relacionados:
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** sección «Generación» rehecha con SP-1, SP-1b y ADR-0009 (se quita el riesgo de `string.Normalize`); filas de humedad y guardado de la tabla de capas al día. ADR-0008, 0009, 0012 y 0013, aprobados.
 
 > **Actualizado 2026-12-03 con ADR-0023 (aprobado):** fila del microclima de la tabla de capas (celda de 8 m).
+>
+> **Actualizado 2026-12-03 con ADR-0020 (aprobado):** fila del agua de la tabla de capas (formato de los canales).
 
 Requisitos: TR-mapa-001 a 011, TR-terra-002, 005, 006, 008 a 011, TR-min-006, TR-veg-002, TR-suelo-001, TR-zonas-001 y 004, TR-cult-001, TR-cam-009. Deciden ADR-0008 (rejilla), ADR-0009 (generación, tras SP-1 y SP-1b), ADR-0012 (guardado) y ADR-0013 (humedad).
 
@@ -51,7 +54,7 @@ Requisitos: TR-mapa-001 a 011, TR-terra-002, 005, 006, 008 a 011, TR-min-006, TR
 | Referencia fija de F3 (superficie inicial) | rejilla | No se guarda: se regenera desde la semilla (TR-terra-009; ADR-0008 D10, ADR-0012 D5; salvo en la instantánea opcional de D6) | 0 en el guardado |
 | Columna de estratos (sustrato, espesor, capa fértil) | rejilla | La de la generación como función de la semilla más una lista dispersa de columnas editadas | pequeño |
 | Cota efectiva para el agua (con edificios y entidades) | rejilla (la calcula al aplicar comandos) | Densa, la sube a `ElevationEdits` | en el solver |
-| Agua, caudales por cara, canales de cara | agua (ADR-0001) | En el solver; canales denso o disperso (TR-agua-015) | ~16 MB lámina + caudales |
+| Agua, caudales por cara, canales de cara | agua (ADR-0001) | En el solver; canales: estado canónico en tabla dispersa por cara en la CPU y, en la GPU, TF (marca por trozo y registro de 16 B por celda con canal, más 8 B de caudal de canal; TR-agua-015, ADR-0020 D1 y D3) | ~16 MB lámina + caudales; canales 0,7 / 1,3 / 6,7 MB con 0 / 200 / 2.000 acequias |
 | Suelo (`mo_pct`, `ph` por estrato con suelo) | suelo | Densa por columna con capa fértil, o por estrato (TR-suelo-001) | 8–16 MB |
 | Humedad del suelo, acuífero | agua | W y resto por celda en el solver (GPU o gemela); en la CPU, foto de H `uint16` y capa dispersa de aportes; acuífero (V por tramo) en la CPU (ADR-0013; nota de ADR-0008) | 8 MB en la CPU (foto de H) |
 | Zona urbana, zona de explotación (dos capas) | zonas | Densas, `uint16` de ID de zona (TR-zonas-004) | 2 × 8 MB |
