@@ -43,7 +43,9 @@ relacionados:
 
 > **Actualizado 2026-12-03 (decisiones del usuario):** el tope de 128 MB es solo de la rejilla del terreno; el microclima tiene 40 MB propios (celda de 8 m); en el MVP se acepta la parada del guardado en modo congelado.
 
-> **Actualizado 2026-12-03 con ADR-0020 y ADR-0021 (aprobados):** presupuestos de canales (el de 2.000 acequias, exigido; S-7d en curso) y de llamadas a mods; formato del guardado del MVP sin compresión.
+> **Actualizado 2026-12-03 con ADR-0020 y ADR-0021 (aprobados):** presupuestos de canales (el de 2.000 acequias, exigido) y de llamadas a mods; formato del guardado del MVP sin compresión.
+>
+> **Actualizado 2026-12-03 con S-7d y S-7e:** el criterio de 2.000 acequias se cumple con TFx y la compuerta de fondo GR tiene su coste medido (notas posteriores de ADR-0020). S-7f, en curso.
 
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
@@ -113,12 +115,13 @@ Observación: el agua en el pico cabe a unas 10x con un paso de 60 s; **a 50x el
 ## Presupuestos de canales (ADR-0020 D3)
 Sobrecoste del paso del agua frente al núcleo sin canales, a 4 km, en la GPU y en la gemela.
 
-| Caso | Presupuesto | Medido (S-7b, formato TF) |
+| Caso | Presupuesto | Medido en la GPU (S-7d, formato TFx; entre paréntesis, TF de S-7b) |
 |---|---|---|
-| Sin acequias | ≤ 5 % | +1,6 % en GPU; gemela +1,7 a +2,3 % |
-| 200 acequias de 200 m | ≤ 5 % | +1,4 a +1,6 % |
-| 2.000 acequias (400 km) | **≤ 10 %, exigido** (decisión del usuario) | +10,7 %: **no cumple todavía**. S-7d (en curso) optimiza el núcleo; la historia de acequias queda bloqueada hasta que se cumpla |
-| Memoria de GPU de los canales | 0,7 / 1,3 / 6,7 MB (0 / 200 / 2.000); 27 MB a 8 km con 8.000 | S-7b |
+| Sin acequias | ≤ 5 % | +1,4 % (TF +1,6 %). TFx quedó 0,6 puntos sobre TF en la misma tanda (+0,9 %), probable ruido: **se repite en la historia de acequias**. Gemela TF (S-7b): +1,7 a +2,3 % |
+| 200 acequias de 200 m | ≤ 5 % | +0,5 % dispersas y +2,7 % agrupadas (TF +1,4 a +1,6 %) |
+| 2.000 acequias (400 km) | **≤ 10 %, exigido** (decisión del usuario) | **+2,9 %: cumple** (TF +10,7 % en S-7b y +10,8 % en S-7d). Gemela con activación por celda: +1,1 y +6,2 % (ruido ±5 puntos) |
+| 200 / 2.000 compuertas de fondo GR (una por acequia) | sin presupuesto propio | +0,20 / +0,55 % frente a TF sin compuertas (S-7e) |
+| Memoria de GPU de los canales | 0,7 / 1,3 / 6,7 MB (0 / 200 / 2.000); 27 MB a 8 km con 8.000 | S-7b; el bit de TFx no ocupa nada |
 | `apply_sources` con 10.000 entradas | ≤ 0,15 ms | 0,12 ms |
 | Subpasos por la cara corta (SCp) | hasta +36 a +41 % solo si una acequia es el agua más profunda | S-7b, S-7c |
 
@@ -183,7 +186,8 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | Foto del microclima: coste con vegetación y agua reales, y con obras en todo el mapa; tolerancia del valle | TR-clima-003 | primera historia del microclima (ADR-0023, criterios 3, 5 y 6) |
 | Publicación del cierre contra sus 10 ms | TR-capas-005, TR-panel-001 | primera historia de publicación (ADR-0010) |
 | Fantasma (≤ 2 ms p95), consulta de vista previa (p95 < 100 ms) y captura (≤ 0,5 ms) | TR-trazado-001, 010; TR-terra-011 | primera historia de la herramienta de caminos (ADR-0016, criterios 4 y 5) |
-| Canales: sobrecoste con 2.000 acequias ≤ 10 % (S-7d), y con el núcleo real, activación dispersa y render; coste de un `ChannelEdit` con TF | TR-agua-015 | S-7d; ADR-0020, criterios 1 y 5 |
+| Canales con el núcleo real, activación dispersa y render; repetir sin acequias TFx frente a TF; coste de un `ChannelEdit` con TF | TR-agua-015 | historia de acequias; ADR-0020, criterios 1 y 5 |
+| Courant al reabrir una compuerta (1,02–1,21) y oscilación de un depósito profundo | — | **S-7f (en curso)**, antes de las historias del agua |
 | Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |
 | Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma | TR-render-001, 003; TR-veg-007; TR-luz-003 | SP-8 |
 | ~~Guardado y carga~~ (SP-9, estado sintético). Faltan: partida real, parada con la lectura de la GPU, hash del pie y memoria | TR-guardado-004 | ADR-0012, criterios 6–8 |
