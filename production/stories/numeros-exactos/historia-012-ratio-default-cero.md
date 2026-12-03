@@ -1,0 +1,64 @@
+# Historia 012: `default(Ratio)` vale 0/1
+
+> **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/numeros-exactos-012-ratio-default-cero
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; la historia es transversal y sus criterios salen de la decisión del usuario del 2026-12-03 y de ADR-0004 (D3, D4)
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09 (aritmética exacta; aquí solo la pieza `Ratio`)
+**Requisitos**: TR-determinismo-004
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado)
+**Resumen del ADR**: un factor no entero es un `Ratio` de dos `long`, reducido y con denominador positivo.
+**Versión del ADR**: 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: factores no enteros como `Ratio`; aritmética `checked` con intermedios en 128 bits.
+- Prohibido: `float` y `MathF`; Godot; `DateTime`, `Random`.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+*Decisión del usuario, 2026-12-03: `default(Ratio)` vale 0/1 guardando el denominador desplazado (denominador − 1), sin cambiar la API pública ni el comportamiento de los tests de la historia 001.*
+- [ ] CA-N012-1: GIVEN `default(Ratio)`, y también un elemento de un array recién creado o un campo sin asignar, THEN `Numerator` = 0 y `Denominator` = 1, y `FloorOf` de cualquier `long` (incluidos `long.MinValue` y `long.MaxValue`) devuelve 0 sin excepción.
+- [ ] CA-N012-2: GIVEN `default(Ratio)` y `new Ratio(0, 5)` THEN son iguales (`==`, `Equals`) y tienen el mismo `GetHashCode`.
+- [ ] CA-N012-3 (sin cambios de comportamiento): los tests de la historia 001 pasan sin modificarse; denominador 0 sigue lanzando `ArgumentException`; (`long.MinValue`, −2) sigue valiendo y (1, `long.MinValue`) sigue lanzando `OverflowException`; el denominador `long.MaxValue` se conserva.
+- [ ] CA-N012-4 (parseo, sin cambios): `ParseDecimal` sigue rechazando negativos (`"-0.25"`, decisión del usuario), `+`, espacios, coma, exponente, `".5"` y `"5."` con `FormatException`; lo que no cabe en `long`, `OverflowException`.
+- [ ] Rendimiento: sin impacto esperado — una suma al leer el denominador.
+
+## Notas de implementación
+- El campo guarda `denominador − 1`; la propiedad `Denominator` lo devuelve sumando 1. La igualdad generada del `record struct` sigue valiendo porque el valor guardado es único para cada fracción reducida.
+- La API pública (constructor, `Numerator`, `Denominator`, `ParseDecimal`, `FloorOf`) no cambia.
+- Es un cambio funcional: primero el test en rojo (hoy `FloorOf` sobre `default` lanza `DivideByZeroException` y `Denominator` es 0).
+- El denominador desplazado es un detalle de memoria: quien exporte o haga hash de un `Ratio` escribe `Numerator` y `Denominator`.
+
+## Fuera de alcance
+- Admitir negativos en `ParseDecimal`. Historia 003: acumulador racional.
+
+## Archivos
+- src/Simulation/Numerics/Ratio.cs
+- tests/Simulation.Tests/Numerics/RatioDefaultTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (implementada en `sesion/dev-numeros-001`, pendiente de /story-done e integración)
+- Va antes que: production/stories/numeros-exactos/historia-003-acumulador-racional.md
+- Desbloquea: historia 003 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

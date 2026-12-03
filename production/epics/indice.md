@@ -4,14 +4,14 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 
 | Épica | Capa | Subsistema | Historias | Estado |
 |---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 11 historias | Lista |
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 12 historias | Lista |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 historias | Lista |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 14 historias | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | sin crear | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | sin crear | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 historias | Lista |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 23 historias | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | sin crear | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | sin crear | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | sin crear | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 12 historias | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | sin crear | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | sin crear | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | sin crear | Lista |
@@ -34,6 +34,8 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | Revisión del usuario (acequias y diagonales: ADR-0016 E2 y D5, ADR-0020); ADR-0014, 0015, 0017, 0020 |
 | 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | ADR-0015, 0018, 0021; TR-recur-006 sin ADR |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | ADR-0014, 0021; TR-partida-002 sin ADR |
+
+Entre historias hay cruces que no siguen el orden de las épicas: comandos 012 y 013 esperan a bucle-y-hash 001; bucle-y-hash 006, 008, 010 y 011 esperan a comandos; comandos 014 y entidades 009 esperan al contrato `ISavableState` de guardado-y-carga. En numeros-exactos, la 012 va antes que la 003.
 
 El SP-6 (rutas, PARCIAL) solo añade anotaciones de bloqueo por ADR-0014 y ADR-0015; no los resuelve.
 
@@ -59,4 +61,4 @@ Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: apli
 - `[PREGUNTA: aplicada la recomendada: aceptar el hueco de TR-partida-002; sus historias nacen bloqueadas hasta que el usuario decida entre ADR corto o nota]`
 
 ## Siguiente paso
-`/dev-story production/stories/numeros-exactos/historia-001-ratio-exacto.md` (piloto del flujo TDD), con el permiso de sus carpetas nuevas. Quedan por dividir en historias las épicas 4 a 11.
+`/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md` y después la 012. Quedan por dividir en historias las épicas que sigan en «sin crear».
