@@ -6,6 +6,11 @@ fecha: 2026-12-03
 relacionados:
   - docs/40-decisiones/adr-0022-avisos.md
   - docs/40-decisiones/adr-0023-microclima.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
+  - docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md
+  - docs/30-investigacion/spike-acequias-libres.md
+  - docs/30-investigacion/spike-mods.md
   - docs/20-arquitectura/manifiesto-de-control.md
   - docs/10-sistemas/partida/guardado/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
@@ -42,6 +47,8 @@ relacionados:
 > **Actualizado 2026-12-03:** aprobados **ADR-0022** (avisos) y **ADR-0023** (microclima): son **16 ADR aprobados** (0001 a 0013, 0016, 0022 y 0023). **Manifiesto de control hecho** (versión 2026-12-03c) y **puerta parcial abierta** para las épicas de la Base. **`partida/guardado` aprobada** (guardado mínimo en el MVP). Cuenta del registro: **187 resueltos, 28 parciales y 75 sin ADR** (40 `activo` y 35 `[PREGUNTA]`) de 290 vigentes.
 >
 > **2026-12-03, spikes y épicas:** **SP-6** (rutas) PARCIAL; **S-7** (canales en la esquina) PARCIAL y **S-7b** (coste de los canales) SUFICIENTE, datos para ADR-0020; decidido el **trazado libre de acequias**; en curso **S-7c** (acequias en escalera con largo real) y **SP-10** (mods). **Creadas las 11 épicas de la Base** ([índice](../../production/epics/indice.md)). La cuenta del registro no cambia: **187 / 28 / 75** de 290 vigentes.
+>
+> **2026-12-03 (2):** aprobados **ADR-0020** (canales y obras hidráulicas), **ADR-0021** (ModApi y mods) y **ADR-0024** (creación de la partida): son **19 ADR aprobados** (0001 a 0013, 0016 y 0020 a 0024). **S-7c** y **SP-10** hechos; en curso **S-7d** (coste de los canales con 2.000 acequias) y **S-7e**. Formato del guardado del MVP decidido (nota de ADR-0012). Manifiesto de control, versión 2026-12-03d. Cuenta del registro: **211 resueltos, 19 parciales y 60 sin ADR** (32 `activo` y 28 `[PREGUNTA]`) de 290 vigentes.
 
 Plano técnico del MVP de The Grass, sacado de la descripción del juego y de las **36 especificaciones aprobadas** (32 subsistemas, el panel del colono, las pantallas de creación y final, la extensión de trazado y opciones y mods). Lo escribió una ejecución delegada de `/create-architecture full` sin el usuario delante (2026-11-30): **nada de lo que tiene coste está decidido aquí**. Lo que no estaba decidido se escribe con la opción recomendada y queda en «Decisiones pendientes del usuario». Las decisiones vinculantes llegan con los ADR de la lista.
 
@@ -100,7 +107,7 @@ tests/*      ──▶        ▲   ▲
 ## Spikes propuestos (fase 2)
 > **Actualizado 2026-12-02:** hechos SP-1, SP-1b, SP-2/3, SP-4, SP-5, SP-7, SP-7b y SP-9, con su ficha en `docs/30-investigacion/`. Quedan SP-6, SP-8 y SP-10.
 >
-> **Actualizado 2026-12-03:** SP-6 hecho (PARCIAL); S-7 (PARCIAL) y S-7b (SUFICIENTE) hechos; en curso S-7c y SP-10; queda SP-8.
+> **Actualizado 2026-12-03:** SP-6 hecho (PARCIAL); S-7 (PARCIAL), S-7b (SUFICIENTE), S-7c y SP-10 (SUFICIENTE) hechos; en curso S-7d y S-7e; queda SP-8.
 
 Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-03 después, sin bloquearlos. Los spikes los redacta Opus (memoria: Opus en spikes).
 
@@ -115,12 +122,14 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 | SP-6 Rutas a escala | ¿Qué algoritmo, vecindad y caché, con conectividad incremental por sectores, sostienen la colonia objetivo en una rejilla de 4 M celdas (16 M a 8 km)? | TR-cam-001 a 003, 007; TR-ctrans-001 a 003; TR-ocio-002 | ms por paso con la cola de rutas; coste de partir la tierra firme; memoria | **HECHO (PARCIAL)**: [`spike-rutas.md`](../30-investigacion/spike-rutas.md). A* en pasillo de sectores, sectores de 16×16, caché y campos de flujo; determinismo, conectividad y memoria cumplen; el ms por paso falla en los picos; JPS descartada. → ADR-0014 y ADR-0015 |
 | S-7 Canales en la esquina (prototipo) | Canal en diagonal, conducto bajo muro, compuertas, pozos, shadufs y contrato de extracciones | TR-agua-015, 016, 018, 019, 020; TR-ohid-001; TR-riego-003 | Llegada y almacenado, balance, GPU = gemela, coste | **HECHO (PARCIAL)**: [`spike-esquina-canales.md`](../30-investigacion/spike-esquina-canales.md). Escalera con largo corregido (SC), conducto C3KF y contrato BT; el coste no cumple ≤ 5 %. → ADR-0020 |
 | S-7b Coste de los canales | Formato del búfer de canales en la GPU y planificador de la cara corta | TR-agua-015, 016 | ms en GPU y gemela, memoria, hash | **HECHO (SUFICIENTE)**: [`spike-coste-canales.md`](../30-investigacion/spike-coste-canales.md). Marca por trozo y registro empaquetado cumplen ≤ 5 % sin acequias y con 200; con 2.000 ninguna cumple ≤ 10 %. → ADR-0020 |
-| S-7c Acequias con trazado libre | Acequias en escalera con largo real a cualquier ángulo y en curvas (trazado libre decidido el 2026-12-03) | TR-agua-016 | — | **EN CURSO**. → ADR-0020 |
+| S-7c Acequias con trazado libre | Acequias en escalera con largo real a cualquier ángulo y en curvas (trazado libre decidido el 2026-12-03) | TR-agua-016 | Caudal, llegada, almacenado, Courant | **HECHO**: [`spike-acequias-libres.md`](../30-investigacion/spike-acequias-libres.md). Largo uniforme `T/n` por trazo. → ADR-0020 (aprobado) |
+| S-7d Coste con 2.000 acequias | ¿Se cumple ≤ 10 % optimizando el núcleo TF (activación por trozos, empaquetado, lectura agrupada)? | TR-agua-015 | Sobrecoste del paso a 4 km | **EN CURSO**. Bloquea la historia de acequias (ADR-0020 D3) |
+| S-7e | Spike posterior de canales | — | — | **EN CURSO** |
 | SP-7 Humedad y acuífero | ¿En la GPU junto al agua (dirección del usuario) o en CPU dispersa, y cómo lo leen suelo y vegetación en la fase 3? | TR-agua-017, TR-agua-009, TR-suelo-007 | ms por día de juego, lectura de vuelta, equivalencia con la gemela | **HECHO (PARCIAL)**: [`spike-humedad-acuifero.md`](../30-investigacion/spike-humedad-acuifero.md). La GPU junto al agua separa de la CPU densa (450 ms/día) y dispersa (sin ahorro); a 50x no cabía con R = 3. → ADR-0013 (aprobado) |
 | SP-7b Humedad, tanda de medición | Cubo exponencial entero, calendario en el dispositivo principal, tormenta | TR-agua-009, 017; TR-tiempo-005 | Error, hash, ms con render, esperas | **HECHO (PARCIAL)**: [`spike-humedad-acuifero-b.md`](../30-investigacion/spike-humedad-acuifero-b.md). Subpasos repartidos (A1) sin esperas en un año a 50x con **R = 8**; 0,9–1,5 ms por subpaso, ≤ 5,6 ms agua + humedad por fotograma; con R = 3 el agua sola pierde un 25 %; pendientes la evaporación libre y la recarga sobre grava. → ADR-0013 |
 | SP-8 Render (R-06 y R-02, resto) | ¿Terrain3D con actualización visual, colisión y LOD a 8 km; vegetación con MultiMesh y rangos de visibilidad; sombras con sol móvil? | TR-render-001, 003; TR-terra-001; TR-veg-007; TR-luz-003; TR-cam-004 | Captura, ms de GPU, coste de colisión (hoy 22 ms por `Collision.Update`), plantas a distancia | ADR-0017, 0018, 0019 |
 | SP-9 Guardado (mini) | ¿Cuánto ocupa y tarda una partida de 4 y 8 km y qué parte del terreno conviene guardar como diferencias? | TR-guardado-002, 004; TR-mapa-005 | MB y s con estado sintético; diferencias por trozo frente a instantánea | **HECHO (respondido)**: [`spike-guardado.md`](../30-investigacion/spike-guardado.md). 39–134 MB a 4 km y 115–226 MB a 8 km; guardar 0,35–1,85 s, cargar 1,3–1,4 s y 5,3–5,8 s; mismo hash (estado sintético). Solo trozos editados; diferencias frente al generado ahorran < 1 %. → ADR-0012 (aprobado) |
-| SP-10 Mods (R-07) | ¿Carga un ensamblado y su `.pck` desde el juego exportado con 4.7.2; qué pasa con un mod que falla o tarda? | TR-mods-003 a 005 | Flujo del modder con un mod de datos, uno de recursos y uno de código | **EN CURSO**. → ADR-0021 (vertical slice; no bloquea el MVP) |
+| SP-10 Mods (R-07) | ¿Carga un ensamblado y su `.pck` desde el juego exportado con 4.7.2; qué pasa con un mod que falla o tarda? | TR-mods-003 a 005 | Flujo del modder con un mod de datos, uno de recursos y uno de código | **HECHO (SUFICIENTE)**: [`spike-mods.md`](../30-investigacion/spike-mods.md). Contexto coleccionable por mod que comparte `ModApi`; corte por presupuesto de operaciones; editor .NET 10, exportado .NET 8. → ADR-0021 (aprobado) |
 
 ## ADRs existentes y cobertura (fase 6)
 | ADR | Tema | Estado |
@@ -139,16 +148,19 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 | [0012](../40-decisiones/adr-0012-guardado-y-carga.md) | Guardado y carga | aprobado |
 | [0013](../40-decisiones/adr-0013-humedad-y-acuifero.md) | Humedad del suelo y acuífero (nota: hash por solver) | aprobado |
 | [0016](../40-decisiones/adr-0016-geometria-compartida.md) | Geometría compartida entre simulación y herramientas (aprobado el 2026-12-02, D1–D10) | aprobado |
+| [0020](../40-decisiones/adr-0020-canales-y-obras-hidraulicas.md) | Canales y obras hidráulicas en el solver del agua (criterio ≤ 10 % con 2.000 acequias; S-7d) | aprobado |
+| [0021](../40-decisiones/adr-0021-modapi-y-mods.md) | `TheGrass.ModApi`, carga y aislamiento de mods | aprobado |
 | [0022](../40-decisiones/adr-0022-avisos.md) | Avisos: núcleo en la simulación, lista en la presentación (D4 y D5 esperan a ADR-0014) | aprobado |
 | [0023](../40-decisiones/adr-0023-microclima.md) | Microclima: celda de 8 m en el MVP, foto diaria guardada, hietograma y entrega de la lluvia | aprobado |
+| [0024](../40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md) | Secuencia de creación de la partida | aprobado |
 
 - **Roces de ADR-0001**, ya resueltos: los nombres de fases (conflicto C1) y el `RenderingDevice` principal (conflicto C5, ADR-0002 D7).
-- **Cobertura (cuenta sobre la columna «Estado» del registro, 2026-12-03):** de 290 TR vigentes, **187 resueltos**, **28 parciales** y **75 sin ADR** (40 `activo` y 35 `[PREGUNTA]`), que reparten los ADR-0014, 0015 y 0017 a 0021 y las historias. El 2026-12-02 (2) eran 179 / 26 / 78 sobre 283. Antes de la revisión y de ADR-0016 eran 171 / 24 / 86 sobre 281, con 50 `activo` y 36 `[PREGUNTA]` (no 49 y 37, como decía este documento). La recalcula `/architecture-review`.
+- **Cobertura (cuenta sobre la columna «Estado» del registro, 2026-12-03 (2)):** de 290 TR vigentes, **211 resueltos**, **19 parciales** y **60 sin ADR** (32 `activo` y 28 `[PREGUNTA]`), que reparten los ADR-0014, 0015 y 0017 a 0019 y las historias. Antes de ADR-0020, 0021 y 0024 y del formato del guardado eran 187 / 28 / 75; el 2026-12-02 (2), 179 / 26 / 78 sobre 283. La recalcula `/architecture-review`.
 
 ## ADRs necesarios (fase 7)
 Numeración propuesta (la fija `/architecture-decision`). Modelo según la política del usuario: **Fable 5.2** para los de mucho alcance (ECS, bucle de pasos y determinismo, agua/acuífero en GPU, guardado, ModApi y mods); **Opus** para los de alcance medio; **Sonnet** para convenciones y formatos menores.
 
-Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y aprobadas**; el reparto de TR de sus tablas es el previsto al planificar y, donde difiera, manda el «Requisitos que cubre» de cada ADR. **2026-12-02 (2):** también la fila 15 (ADR-0016), aprobada. **2026-12-03:** aprobadas las filas 21 y 22 (ADR-0022 y 0023). Pendientes: ADR-0014, 0015 y 0017 a 0021; sigue SP-6 con 0014 y 0015, y 0020 en parte.
+Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y aprobadas**; el reparto de TR de sus tablas es el previsto al planificar y, donde difiera, manda el «Requisitos que cubre» de cada ADR. **2026-12-02 (2):** también la fila 15 (ADR-0016), aprobada. **2026-12-03:** aprobadas las filas 19 a 22 (ADR-0020 a 0023) y ADR-0024 (fuera de la numeración prevista; secuencia de creación, TR-partida-002). Pendientes: ADR-0014, 0015 y 0017 a 0019; SP-6 hecho (PARCIAL) para 0014 y 0015.
 
 ### Antes de programar nada (Base y Núcleo; el bloque fundacional primero)
 | # | ADR | TR que cubre | Spike previo | Modelo |
@@ -175,10 +187,11 @@ Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y apro
 | 16 | ADR-0017 Render del terreno y de sus ediciones (Terrain3D detrás de `ITerrainView` o propio; caminos; dibujo del fantasma a partir de los polígonos de ADR-0016) | TR-render-001, 003; TR-terra-001; TR-cam-004; TR-min-007; TR-trazado-007; TR-camara-006 | SP-8 | Opus |
 | 17 | ADR-0018 Render de instancias (vegetación, frutos, montones, edificios, contornos, iconos) | TR-veg-007; TR-rec-006; TR-alm-005; TR-recur-007; TR-edif-006; TR-zonas-009; TR-avisos-008; TR-capas-002 | SP-8 | Opus |
 | 18 | ADR-0019 Luz, sombras y entorno | TR-luz-001 a 005; TR-clima-006 | SP-8 | Sonnet |
-| 19 | ADR-0020 Canales de cara y obras hidráulicas en el solver. TR-agua-020 bloquea la historia de extracciones: conviene cerrarlo antes | TR-agua-015, 016, 018, 019, 020; TR-ohid-001; TR-riego-003; la esquina en diagonal de E2 (apagada en ADR-0016 D5) | prototipo S-7 (esquina en diagonal) | Opus |
-| 20 | ADR-0021 `TheGrass.ModApi`, carga y aislamiento de mods | TR-mods-001 a 008; TR-obras-003; TR-edif-008; TR-avisos-005; TR-capas-004; TR-panel-003; TR-ocio-007; TR-mapa-006; TR-opciones-002 | SP-10 | Fable |
+| 19 | ADR-0020 Canales de cara y obras hidráulicas en el solver. **Aprobado el 2026-12-03** | TR-agua-015, 016, 018, 019, 020; TR-ohid-001; TR-riego-003; la esquina en diagonal de E2 (apagada en ADR-0016 D5) | prototipo S-7 (esquina en diagonal) | Opus |
+| 20 | ADR-0021 `TheGrass.ModApi`, carga y aislamiento de mods. **Aprobado el 2026-12-03** | TR-mods-001 a 008; TR-obras-003; TR-edif-008; TR-avisos-005; TR-capas-004; TR-panel-003; TR-ocio-007; TR-mapa-006; TR-opciones-002 | SP-10 | Fable |
 | 21 | ADR-0022 Avisos: dónde viven, identidad y registro. **Aprobado el 2026-12-03** | TR-avisos-001, 002, 003, 004 (resto), 006 | — | Sonnet |
 | 22 | ADR-0023 Microclima: resolución, radios grandes y foto diaria. **Aprobado el 2026-12-03** | TR-clima-003, 005 (resto), 007 (con ADR-0002 para TR-clima-004) | — | Sonnet |
+| 23 | ADR-0024 Secuencia de creación de la partida. **Aprobado el 2026-12-03** | TR-partida-002 (y TR-partida-001) | — | — |
 
 ### Se pueden decidir al implementar (Sonnet, o en la historia)
 Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su publicación (TR-partida-001 a 004), archivo de ajustes y rutas (TR-opciones-001, 002), cuenta de F4 para tests (TR-recur-006), validación de daltonismo en CI (TR-capas-003), virtualización de la lista (TR-panel-002), planta libre (TR-edif-005, aplazada con D8), modos de transporte posteriores (TR-ltrans-005), datos del panel (TR-panel-003, 005). Desde el 2026-12-02 (2): el resto de TR-suelo-002, 004 y 007 (historia de suelo) y TR-agua-022 (ajustes de render del adaptador de GPU, con la primera historia del agua; el TR-agua-023, tipo del caudal, ya está decidido).
@@ -215,15 +228,16 @@ Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su pu
 - 16 M de celdas a 8 km: memoria de cada capa por celda (TR-mapa-011); el MVP es de 4 km.
 - Por encima de ~8 km hace falta un Godot compilado con `precision=double` y ensamblados C# con `--precision=double` (documentación 4.7, verificado): coste de mantener plantillas propias.
 - Colisión de Terrain3D: 22 ms por `Collision.Update` (spike del terreno); visual sin verificar con captura.
-- Mods de código: cargar ensamblados en Godot C# con `AssemblyLoadContext` (descarga, aislamiento) **sin verificar**; la documentación 4.7 solo muestra `Assembly.LoadFile` antes de `LoadResourcePack`.
+- Mods de código: medido en SP-10 (solo sirve un `AssemblyLoadContext` coleccionable por mod; `LoadFile` falla en Godot). Quedan sin verificar desmontar un `.pck`, leer su tabla sin montarlo y Linux y macOS (ADR-0021). Un mod puede colgar o tumbar el juego (opción de confianza).
+- Canales: con 2.000 acequias el paso del agua supera el criterio de ≤ 10 % (+10,7 %); S-7d en curso (ADR-0020).
 - GPU mínima solo estimada (ADR-0001); AMD/Intel sin probar.
 
 ## APIs de Godot que asume esta arquitectura
 | API | Dónde | Estado |
 |---|---|---|
 | `RenderingServer.GetRenderingDevice()`, listas de cómputo, `BufferGetDataAsync` | WaterGpu | Verificada con Context7 (4.7); comportamiento medido en los spikes del agua |
-| `ProjectSettings.LoadResourcePack` tras cargar el ensamblado del mod | Game (mods) | Verificada con Context7 (4.7, «Exporting packs») |
-| `AssemblyLoadContext` coleccionable para mods de código | Game/Simulation | Sin verificar (SP-10) |
+| `ProjectSettings.LoadResourcePack` tras cargar el ensamblado del mod | Game (mods) | Verificada con Context7 (4.7, «Exporting packs») y medida en SP-10 |
+| `AssemblyLoadContext` coleccionable para mods de código | Content (cargador, ADR-0021) | Medida en SP-10 (consola, editor y exportado) |
 | `GeometryInstance3D` rangos de visibilidad y `visibility_parent` (HLOD) | Game (vegetación, edificios) | Verificada con Context7 (4.7) |
 | `MultiMeshInstance3D` por trozos | Game | Sin verificar (SP-8) |
 | Árbol de escena no seguro entre hilos; servidores sí; `CallDeferred` | Game | Verificada con Context7 (4.7) |
@@ -249,7 +263,7 @@ Otras:
 10. **Escala objetivo de colonos (C4).** Recomendada: 500 vivos en el MVP, medir con ×2. **CERRADA (decisión del usuario, 2026-11-30).**
 11. **Conflictos C1 a C3 y C7.** Recomendadas las de la sección «Conflictos»; C2, C3 y C7 piden `/propagate-design-change` en especificaciones aprobadas. **CERRADA (2026-11-30; C2 resuelta por ADR-0002 D10).**
 12. **Equipo de referencia y fps (TR-render-003).** Recomendada: el portátil de ADR-0001 a 60 fps y una GPU de gama media de hace unos 4 años como mínima. **CERRADA en parte:** el portátil de ADR-0001 es la referencia para los presupuestos de simulación (ADR-0002 P9), generación (ADR-0009 D13), humedad (ADR-0013) y guardado (ADR-0012, provisionales). [PREGUNTA] GPU mínima, reparto del fotograma del render y hardware objetivo (R-04).
-13. **Mods en el MVP.** Opciones y mods los deja en el vertical slice. Recomendada: en el MVP solo el registro de contenido por ID que admite parches (TR-datos-006) y la frontera de `ModApi` sin cargador; ADR-0021 tras SP-10. **CERRADA (decisión del usuario, 2026-12-02): la recomendada.** En el MVP, solo el registro de contenido con parches y la frontera de ModApi, sin cargador.
+13. **Mods en el MVP.** Opciones y mods los deja en el vertical slice. Recomendada: en el MVP solo el registro de contenido por ID que admite parches (TR-datos-006) y la frontera de `ModApi` sin cargador; ADR-0021 tras SP-10. **CERRADA (decisión del usuario, 2026-12-02): la recomendada.** En el MVP, solo el registro de contenido con parches y la frontera de ModApi, sin cargador. ADR-0021 D12 lo precisa: además, tipos numéricos en `ModApi` y anfitrión mínimo.
 
 ## Revisión de arquitectura del 2026-12-02
 [`revision-arquitectura-2026-12-02.md`](revision-arquitectura-2026-12-02.md), modo `full`, sobre los 13 ADR aprobados entonces. **Veredicto: FAIL**, de cobertura del MVP (faltan los ADR de Núcleo), no de los ADR aprobados: la Base queda cubierta sin huecos; sin ciclos, dependencias sin aprobar ni premisas violadas. Por tramos: Base y Núcleo de mundo ya decidido, CONCERNS; Núcleo de colonia, Funcionalidad y Presentación, FAIL hasta sus ADR. No hizo el barrido de requisitos nuevos en las especificaciones (NOT ASSESSED).
@@ -264,15 +278,15 @@ Decisiones del usuario (2026-12-02) y dónde están aplicadas:
 | 4 | Barro de caminos con la H del mismo día (foto de ADR-0013) | `logistica/caminos` (propagado el 2026-12-02); `determinismo.md` §2.2 |
 | 5 | TR-terra-011: su resto pasa a ADR-0016 | ADR-0016 D9 (aprobado); registro TR (`resuelto`); `mundo/terraformacion` |
 | 6 | Mods en el MVP: solo el registro de contenido con parches y la frontera de ModApi, sin cargador | Decisión pendiente 13 de este documento, cerrada |
-| 7 | Puerta parcial: se empiezan las épicas de la Base en cuanto el conflicto 1 esté aplicado y el manifiesto de control hecho. Los ADR de Núcleo siguen en paralelo: 0022, 0023 y 0016 sin spike; después SP-6, 0014 y 0015; también 0020 en parte | Conflicto 1, aplicado; ADR-0016, 0022 y 0023, aprobados; manifiesto hecho (2026-12-03). **Puerta parcial abierta**; faltan SP-6, ADR-0014, 0015 y 0020 en parte |
+| 7 | Puerta parcial: se empiezan las épicas de la Base en cuanto el conflicto 1 esté aplicado y el manifiesto de control hecho. Los ADR de Núcleo siguen en paralelo: 0022, 0023 y 0016 sin spike; después SP-6, 0014 y 0015; también 0020 en parte | Conflicto 1, aplicado; ADR-0016 y 0020 a 0024, aprobados; manifiesto hecho (2026-12-03). **Puerta parcial abierta**; SP-6 hecho; faltan ADR-0014 y 0015 |
 
 Lo que la revisión deja abierto y no es decisión del usuario:
 - **Motor (M1 a M3):** modelo de hilos de render, driver y tamaño del búfer de transferencia del adaptador de GPU, sin verificar en 4.7.2; registrado como TR-agua-022.
 - **M7:** la licencia de JsonSchema.Net hay que comprobarla antes de la primera historia de datos (nota en ADR-0007).
-- **M8:** `ModApi` no puede «exponer» `DetMath`, `Ratio` ni el azar si viven en `Simulation`; lo resuelve ADR-0021 y cuesta menos decidirlo pronto.
+- **M8:** cerrada por ADR-0021 D1 y D7: los tipos numéricos viven en `ModApi` y el azar llega por `IModRandom`.
 - **Presupuesto del fotograma completo y de memoria total y de GPU:** sin aprobar (TR-render-003, SP-8).
-- **`partida/guardado`:** aprobada el 2026-12-03, con el guardado mínimo (guardar, cargar, borrar y autoguardado) en el MVP. Queda decidir qué parte del formato de ADR-0012 se adelanta (TR-guardado-006).
-- **Puerta de arquitectura a producción (`/gate-check`): todavía no.** Faltan los ADR de Núcleo (0014, 0015 y 0020 en parte) y `tools/SimCli`.
+- **`partida/guardado`:** aprobada el 2026-12-03, con el guardado mínimo (guardar, cargar, borrar y autoguardado) en el MVP. Formato del MVP decidido el 2026-12-03 (nota de ADR-0012; TR-guardado-006, 008 y 010).
+- **Puerta de arquitectura a producción (`/gate-check`): todavía no.** Faltan los ADR de Núcleo (0014 y 0015) y `tools/SimCli`.
 
 ## Revisión (fase 9, 2026-11-30)
 Lanzados a la vez, sin editar archivos.
