@@ -2,44 +2,55 @@
 
 Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
 
-| Épica | Capa | Subsistema | Historias | Estado |
-|---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 12 historias | Lista |
-| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 historias | Lista |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 14 historias | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 historias | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 23 historias | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | sin crear | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | sin crear | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 12 historias | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | sin crear | Lista |
-| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | sin crear | Lista |
-| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | sin crear | Lista |
+| Épica | Capa | Subsistema | Historias | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
+|---|---|---|---|---|---|---|
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 13 | 13 | 0 | Lista |
+| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 8 | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 17 (4) | 0 | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 15 | 0 | Lista |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 25 | 25 (1) | 0 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 15 | 0 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 15 (1) | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 12 | 11 | 1 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 13 | 2 | Lista |
+| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 13 | 2 | Lista |
+| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 7 | 1 | Lista |
+| **Total** | | | **159** | **152 (6)** | **7** | |
 
-Con estas 11 quedan creadas las épicas de la Base.
+Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
 ## Orden y dependencias
 El orden de las ocho primeras es el de su cabecera; las tres últimas van detrás.
 
 | Orden | Épica | Depende de | Bloqueos |
 |---|---|---|---|
-| 1 | numeros-exactos | — | ver la épica |
-| 2 | azar-determinista | 1 | ADR-0021 |
-| 3 | registro-de-contenido | 1 | ADR-0021 |
-| 4 | comandos | 1, 3 | ADR-0021 |
-| 5 | bucle-y-hash | 1–4 | ver la épica |
-| 6 | publicacion-a-la-vista | 5 | ADR-0014, 0017, 0021 |
-| 7 | guardado-y-carga | 3–5 | ADR-0021 y huecos de TR-guardado |
-| 8 | entidades | 5, 7 | ADR-0015, 0021 |
-| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | Revisión del usuario (acequias y diagonales: ADR-0016 E2 y D5, ADR-0020); ADR-0014, 0015, 0017, 0020 |
-| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | ADR-0015, 0018, 0021; TR-recur-006 sin ADR |
-| 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | ADR-0014, 0021; TR-partida-002 sin ADR |
+| 1 | numeros-exactos | — | — |
+| 2 | azar-determinista | 1 | — |
+| 3 | registro-de-contenido | 1 | — |
+| 4 | comandos | 1, 3 | — |
+| 5 | bucle-y-hash | 1–4 | — |
+| 6 | publicacion-a-la-vista | 5 | ADR-0014 y 0017 (partes sin historia) |
+| 7 | guardado-y-carga | 3–5 | 009: TR-guardado-007 |
+| 8 | entidades | 5, 7 | 011: ADR-0015 |
+| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 014: spike S-7d; 015: rejilla |
+| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua, ADR-0015; 014: agua |
+| 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
 
-Entre historias hay cruces que no siguen el orden de las épicas: comandos 012 y 013 esperan a bucle-y-hash 001; bucle-y-hash 006, 008, 010 y 011 esperan a comandos; comandos 014 y entidades 009 esperan al contrato `ISavableState` de guardado-y-carga. En numeros-exactos, la 012 va antes que la 003.
+Las compuertas no tienen historia todavía; cuando exista, espera al spike S-7e.
 
-El SP-6 (rutas, PARCIAL) solo añade anotaciones de bloqueo por ADR-0014 y ADR-0015; no los resuelve.
+Entre historias hay cruces que no siguen el orden de las épicas:
+- numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).
+- comandos 012 y 013 esperan a bucle-y-hash 001; bucle-y-hash 006, 008, 010 y 011 esperan a comandos.
+- comandos 014 y entidades 009 esperan a `guardado-y-carga/historia-002-contrato-isavablestate.md`.
+- guardado-y-carga 001 endurece el lector canónico que crea comandos 013.
+- Mods en el MVP: numeros-exactos 011 → azar 008 y comandos 015 → bucle-y-hash 023 → 024; entidades 012 tras la 023.
+- Mods en el vertical slice (ADR-0021 D12): bucle-y-hash 025, guardado-y-carga 016 y registro-de-contenido 014 a 017 (la 015 espera a 025 y 016).
+- estado-de-la-partida 004 espera a comandos 004 y bucle-y-hash 006 y 011.
 
 Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: aplicada la recomendada: las dependencias se deducen de los módulos y los ADR de cada épica; /create-stories las confirma]`
+
+## Permisos del usuario pendientes
+Carpetas y proyectos nuevos que piden las historias, además de los que anota cada épica: `src/ModApi/Numerics/` (numeros-exactos 013), `src/Simulation/Mods/` (azar 008, comandos 015), `tests/TestMods/` (bucle-y-hash 024), `src/Content/Mods/` (registro-de-contenido 014) y `src/Game/Mods/` (017).
 
 ## Decisiones aplicadas sin el usuario (2026-12-03)
 - `[PREGUNTA: aplicada la recomendada: la puerta parcial del 2026-12-02 sirve como puerta; no hay informe en production/informes/puertas/]`
@@ -47,18 +58,26 @@ Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: apli
 - `[PREGUNTA: aplicada la recomendada: crear las ocho épicas]`
 - `[PREGUNTA: aplicada la recomendada: las reglas de calidad de los .csproj y el test de arquitectura van en la épica de números; SimCli, en la del bucle]`
 - `[PREGUNTA: aplicada la recomendada: los TR propios de un sistema que cubre un ADR de la Base no se listan como filas aquí; se cierran en la épica de su sistema]`
-- `[PREGUNTA: aplicada la recomendada: guardado-y-carga se crea con huecos (TR-guardado-006 a 008, 010 y 012) que se deciden en sus historias o en ADR-0021]`
 - Revisión del producer: **NOT ASSESSED** (sesión sin subagentes), también para las tres épicas siguientes.
 
 ### Tanda de las tres últimas (2026-12-03)
 - `[PREGUNTA: aplicada la recomendada: crear las tres épicas y escribirlas, órdenes 9 a 11]`
-- `[PREGUNTA: aplicada la recomendada: en geometría se bloquea todo lo que toca acequias; E1, la supercubierta, la diagonal del paso y el ajuste libre de caminos no esperan a la revisión del usuario]`
 - `[PREGUNTA: aplicada la recomendada: las primitivas del paso nacen bloqueadas hasta aprobar ADR-0014]`
 - `[PREGUNTA: aplicada la recomendada: el contrato de lectura y los lectores de captura quedan en geometría y esperan a la rejilla]`
 - `[PREGUNTA: aplicada la recomendada: recursos va en la Base]`
 - `[PREGUNTA: aplicada la recomendada: aceptar el hueco de TR-recur-006 y resolverlo en su historia, sin ADR nuevo]`
 - `[PREGUNTA: aplicada la recomendada: estado-de-la-partida cubre la máquina de estados y el orquestador con pasos falsos; los pasos reales, en las épicas de su sistema]`
-- `[PREGUNTA: aplicada la recomendada: aceptar el hueco de TR-partida-002; sus historias nacen bloqueadas hasta que el usuario decida entre ADR corto o nota]`
+
+### Ajuste a lo aprobado el 2026-12-03 (ADR-0020, 0021, 0024 y formato del guardado)
+- `[PREGUNTA: aplicada la recomendada: la suma por particiones (numeros-exactos 010) se queda en Simulation, como Apportion; ADR-0021 D1 no la nombra]`
+- `[PREGUNTA: aplicada la recomendada: comandos 015 entrega ticket y resultado sin fachadas de edificios u obras; el caso de extremo a extremo con un mod que emite se completa con la primera fachada]`
+- `[PREGUNTA: aplicada la recomendada: fallo_de_mod sale del anfitrión por una interfaz interna; la fila del aviso es de la épica de avisos]`
+- `[PREGUNTA: aplicada la recomendada: IModRandom rechaza «/» y «:» en el nombre del propósito]`
+- `[PREGUNTA: aplicada la recomendada: entidades 012 queda en el test de reglas de los lectores]`
+- `[PREGUNTA: aplicada la recomendada: anadir_a o quitar_de sobre un ID ausente es error]`
+- `[PREGUNTA: aplicada la recomendada: la validación del .pck en Game se verifica por la ruta crítica del exportado]`
+- `[PREGUNTA: aplicada la recomendada: guardado-y-carga 015 no espera a la 009 (temporal y renombrado)]`
+- `[PREGUNTA: aplicada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-`/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md` y después la 012. Quedan por dividir en historias las épicas que sigan en «sin crear».
+`/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md`; después la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7d (desbloquea geometria-compartida 014), el S-7e (compuertas) y TR-guardado-007 (guardado-y-carga 009).
