@@ -29,7 +29,7 @@
 - [ ] CA-G014-3: GIVEN un trazo que vuelve por la cara que acaba de cruzar THEN se quitan la excursión y sus dos cruces y su largo sigue en `T`.
 - [ ] CA-G014-4: GIVEN n caras THEN `L_k` = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋ y la suma es `T` en todo trazo; CA-39 de obras hidráulicas con el trazo de centro a centro da 1,414 m ± 0,001 a 45°.
 - [ ] CA-G014-5: GIVEN un trazo que vuelve a pasar por una cara propia THEN el resultado es `cara_con_canal`; GIVEN una cara ya ocupada por otra obra (lector de prueba) THEN `cara_ocupada`.
-- [ ] CA-G014-6 (medición, sin test xUnit): GIVEN el banco de coste del spike S-7d (`prototypes/spike-nucleo-canales/`, `scripts/medir-gpu.ps1 -Only costed`), sin acequias, a 4 km WHEN se repite la medida THEN TFx cuesta ≤ 5 % más que el núcleo sin canales y ≤ 0,5 puntos más que TF (S-7d midió +1,4 % y 0,6 puntos); el resultado y el estado de la máquina se anotan en «Evidencias», y si sigue sin cumplir se consulta al usuario.
+- CA-G014-6: **trasladado** (decisión del usuario, 2026-12-03) a la primera historia del núcleo del agua, que tendrá el solver de GPU y su banco: repetir sin acequias a 4 km que TFx cueste ≤ 5 % más que el núcleo sin canales y ≤ 0,5 puntos más que TF (S-7d midió +1,4 % y 0,6 puntos); si no cumple, se consulta al usuario.
 - [ ] Determinismo: mismo trazo, misma cadena, en cualquier equipo.
 - [ ] Rendimiento: coste de resolver un trazo anotado.
 
