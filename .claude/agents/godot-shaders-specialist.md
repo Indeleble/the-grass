@@ -22,7 +22,9 @@ Shaders y materiales: agua (superficie, caudal, profundidad), terreno (capas, su
 - **Valores:** los parámetros visuales ajustables por diseño (colores de capas de información, umbrales de visualización) vienen de datos o de uniformes que fija `Game`, no escritos en el shader.
 - **Verificación:** presentación pura, sin TDD (`CLAUDE.md`); se verifica con captura (godot-mcp-runtime si está configurado) y revisión del usuario. Que compile e importe: Godot headless con el `_console.exe`.
 - **Versión del motor:** lenguaje de shaders y renderer de Godot 4.7 comprobados en `docs/90-referencias/godot/version.md` (o Context7); si no, `sin verificar`.
-- Bash según `.claude/rules/shell.md`.
+- **ADRs:** si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta.
+- **Antes de terminar:** `dotnet build` sin warnings y tests en verde. Excepción: en un encargo de **solo tests** (fase roja de `/dev-story`) los tests nuevos deben fallar; basta con que compile y falle por la razón esperada.
+- **Shell:** solo para `dotnet` (incluido SimCli), `git` (sin `push`), Godot headless con el `_console.exe` y los reclamos de sesión (`tools/reclamos.ps1`); sigue `.claude/rules/shell.md`.
 
 ## Preguntas al usuario cuando
 Un efecto pide un coste de rendimiento que el presupuesto no admite.

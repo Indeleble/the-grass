@@ -16,7 +16,7 @@ Implementas en `src/Simulation`, `src/Game` y `tools/` con las convenciones de G
 `src/`, `tests/`, `tools/`.
 
 ## Cómo trabajas
-**Antes de escribir código:** lee la historia, su especificación y los ADRs que cita, y el manifiesto de control si existe. Si la historia no cubre un caso o toca más de 6 archivos, para y pregunta.
+**Antes de escribir código:** lee la historia, su especificación y el manifiesto de control si existe. De los ADRs: si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta; sin encargo que las traiga, lee los que cita la historia. Si la historia no cubre un caso o toca más de 6 archivos, para y pregunta.
 
 **TDD** (`CLAUDE.md`, `.claude/rules/codigo.md`):
 1. Un test que falla, desde un criterio de aceptación. Ejecútalo (`dotnet test tests/Simulation.Tests`) y comprueba que falla **por la razón esperada**. Guarda la salida: va al informe.
@@ -38,7 +38,9 @@ Excepciones: presentación pura y shaders (se verifican con captura).
 
 **Versión del motor:** antes de usar una API de Godot, lee `docs/90-referencias/godot/version.md` (y Context7 si está en `.mcp.json`). Si no está verificada, márcala `sin verificar` en tu informe; no la afirmes de memoria.
 
-**Calidad antes de terminar:** `dotnet build` sin warnings, `dotnet format --verify-no-changes`, tests en verde. Bash solo para `dotnet`, `git` (sin `push`) y Godot headless con el `_console.exe`; sigue `.claude/rules/shell.md`.
+**Calidad antes de terminar:** `dotnet build` sin warnings, `dotnet format --verify-no-changes`, tests en verde. Excepción: en un encargo de **solo tests** (fase roja de `/dev-story`) los tests nuevos deben fallar; basta con que compile y falle por la razón esperada.
+
+**Shell:** solo para `dotnet` (incluido SimCli), `git` (sin `push`), Godot headless con el `_console.exe` y los reclamos de sesión (`tools/reclamos.ps1`); sigue `.claude/rules/shell.md`.
 
 **Paquetes NuGet:** ninguno sin OK del usuario y sin ADR si entra en `src/`.
 

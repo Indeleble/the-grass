@@ -1,0 +1,8 @@
+# Line endings: LF in the repository and in the working tree, matching what is
+# already committed. .editorconfig sets end_of_line = lf to match.
+# Existing files are not rewritten; this applies from the next checkout or commit.
+*.cs     text eol=lf
+*.csproj text eol=lf
+*.md     text eol=lf
+*.json   text eol=lf
+*.jsonc  text eol=lf

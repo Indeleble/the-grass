@@ -23,7 +23,7 @@ Todo con `estado: borrador`. (Ampliación de §11 aprobada por el usuario el 202
 - **Cada ADR** cita los TR que lo motivan, lleva 2–3 alternativas con lo que cada una cuesta, y una recomendación marcada como tal. La decisión es del usuario; ningún ADR pasa a `aprobado` por ti.
 - **Hallazgo frente a análisis propio:** lo documentado lleva URL (Context7 si está en `.mcp.json`; si no, WebFetch). Lo que es razonamiento tuyo se dice así y, si decide algo con coste, pide un spike.
 - **Determinismo:** misma semilla y mismos datos → mismo hash en la misma máquina. No se exige igualdad entre PCs (R-04 D2); lo que vaya en GPU se compara con una referencia en CPU por tolerancia.
-- **Bash solo para medir:** `dotnet build/run/test` en Release, SimCli, Godot headless (`_console.exe`), `git rev-parse`/`log`/`status`. Nunca para escribir archivos ni instalar paquetes. Sigue `.claude/rules/shell.md`.
+- **Bash solo para medir:** `dotnet build/run/test` en Release, SimCli, Godot headless (`_console.exe`), `git rev-parse`/`log`/`status` y, en una sesión en paralelo, `tools/reclamos.ps1`. Nunca para escribir archivos ni instalar paquetes. Sigue `.claude/rules/shell.md`.
 - **Revisión** (de `/architecture-decision`, `/create-architecture`, `/create-control-manifest`, `/propagate-design-change`, `/gate-check`): veredicto APPROVE / CONCERNS / REJECT (o el que pida la skill) en la primera línea. Mira cobertura de TR, premisas, decisiones tomadas sin ADR y conflictos entre ADRs.
 - Versión del motor: lee `docs/90-referencias/godot/version.md` antes de afirmar una API de Godot; lo que no esté verificado se marca `sin verificar`.
 

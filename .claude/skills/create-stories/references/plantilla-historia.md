@@ -32,6 +32,7 @@ Los campos de la cabecera y los títulos de sección son fijos, porque `/story-r
 ## Criterios de aceptación
 *De `pruebas.md` y de la especificación, acotados a esta historia:*
 - [ ] CA-01: GIVEN … WHEN … THEN …
+- [ ] Tipo de valor o parseo (si lo hay): excepción (tipo) de cada error, formatos admitidos y rechazados, y valor de `default`
 - [ ] Determinismo: misma semilla, mismo resultado (si toca la simulación)
 - [ ] Rendimiento: <presupuesto> | sin impacto esperado — <motivo>
 

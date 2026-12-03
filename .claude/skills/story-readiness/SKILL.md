@@ -37,12 +37,13 @@ Di "Revisando N historias."
 - [ ] **Origen:** cita su `especificacion.md` (que debe estar `aprobado`) y una sección o caso CA concreto, no solo el archivo.
 - [ ] **Autosuficiente:** los criterios dicen qué es "hecho" sin tener que abrir la especificación.
 - [ ] **Comprobable:** cada criterio es una condición concreta y observable (un número, un estado o un evento). "Funciona bien" no lo es. Si la historia toca la simulación, hay un criterio de determinismo.
+- [ ] **Tipos de valor y parseo:** si la historia crea o cambia un tipo de valor o un parser, los criterios fijan el tipo de excepción de cada error, los formatos admitidos y los rechazados y qué vale `default`. Si no hay ninguno, N/A.
 - [ ] **Sin juicios:** "se siente fluido" falla en Lógica, Integración, UI y Datos. En Visual vale si nombra la evidencia (una captura con revisión del usuario).
 
 **Arquitectura**
 - [ ] **ADR:** cada ADR citado está `aprobado`. Si está en borrador: BLOCKED, `/architecture-decision aprobar ADR-NNNN`. Si está `sustituido`: BLOCKED, apuntar al nuevo. Si no existe: BLOCKED. Sin estado legible: NOT ASSESSED.
 - [ ] **ADR citado o N/A con motivo.** En blanco falla.
-- [ ] **TR válido:** cada TR-ID existe en el registro con estado `activo`. Uno `obsoleto` o `sustituido` necesita arreglo: apuntar al requisito vigente.
+- [ ] **TR válido:** cada TR-ID existe en el registro y está vigente. `resuelto` (por un ADR aprobado) y `activo` (sin ADR) valen para empezar; `parcial` vale si lo que la fila dice que falta no afecta a la historia. Si la historia depende de algo en `[PREGUNTA]` (o `parcial [PREGUNTA]`): BLOCKED. Uno `obsoleto` o `sustituido por TR-…` necesita arreglo: apuntar al requisito vigente.
 - [ ] **Versión del ADR:** coincide con la `## Última verificación` (o `## Fecha de la decisión`) actual del ADR. Si el ADR ha cambiado, las notas de la historia pueden estar desfasadas: hay que releerlo y actualizar las notas.
 - [ ] **Manifiesto al día:** si la versión de la historia es anterior a la del manifiesto, hay que arreglarlo, aunque las reglas nuevas parezcan no afectar. Hay que decir qué cambió y seguir los tres pasos: revisar las reglas nuevas, actualizar las de la historia y poner la versión actual.
 - [ ] **Ensamblado y APIs:** dice en qué ensamblado trabaja. Si es Simulation o ModApi, no hay APIs de Godot. Las APIs de Godot sin verificar llevan un paso de verificación.

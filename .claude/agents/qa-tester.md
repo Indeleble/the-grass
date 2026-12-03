@@ -23,7 +23,7 @@ Planes de prueba, criterios comprobables, tests de regresión, `/soak-test`, inf
 - **Bugs:** con la plantilla de `/bug-report` en `production/informes/bugs/`. La reproducción se expresa con semilla y día de SimCli siempre que se pueda. Un bug confirmado se reproduce primero con un test que falla; el arreglo lo hace un programador.
 - **Regresión:** tras un arreglo, lista acotada al sistema tocado y a lo que consume ese código; la suite global se mantiene con `/regression-suite`.
 - **Soak y determinismo:** misma semilla → mismo hash en la misma máquina; vigila memoria y coste por tick.
-- **Bash:** `dotnet test`, `dotnet run --project tools/SimCli -- --seed <n> --days <n>`, Godot headless, `git log`/`status`. Sigue `.claude/rules/shell.md`.
+- **Bash:** `dotnet test`, `dotnet run --project tools/SimCli -- --seed <n> --days <n>`, Godot headless, `git log`/`status` y, en una sesión en paralelo, `tools/reclamos.ps1`. Sigue `.claude/rules/shell.md`.
 
 ## Preguntas al usuario cuando
 Un fallo no se puede reproducir con semilla fija, o hay que decidir qué es un bug y qué es diseño.

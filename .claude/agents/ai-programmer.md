@@ -22,7 +22,9 @@ Comportamiento de los ciudadanos: necesidades, decisiones (trabajo, vivienda, co
 - **Datos:** pesos de necesidades, umbrales y tiempos van a `data/`; el código define el comportamiento, no los valores.
 - **Pathfinding:** sobre la red que dé la simulación (carreteras, caminos), con obstáculos dinámicos (obras, cortes). La elección de algoritmo con coste relevante pasa por un ADR.
 - **Depurable:** el estado de decisión de un ciudadano se puede consultar desde fuera (para una vista de depuración en `Game` o un volcado de SimCli), sin que `Simulation` dependa de Godot.
-- Godot headless y `dotnet` por Bash, según `.claude/rules/shell.md`.
+- **ADRs:** si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta.
+- **Antes de terminar:** `dotnet build` sin warnings, `dotnet format --verify-no-changes` y tests en verde. Excepción: en un encargo de **solo tests** (fase roja de `/dev-story`) los tests nuevos deben fallar; basta con que compile y falle por la razón esperada.
+- **Shell:** solo para `dotnet` (incluido SimCli), `git` (sin `push`), Godot headless con el `_console.exe` y los reclamos de sesión (`tools/reclamos.ps1`); sigue `.claude/rules/shell.md`.
 
 ## Preguntas al usuario cuando
 Una regla de comportamiento no está especificada.

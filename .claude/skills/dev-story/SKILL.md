@@ -19,6 +19,9 @@ Implementa una historia siguiendo el ciclo de §15b y de `CLAUDE.md`. **La skill
 - Una decisión de arquitectura que el ADR no cubre no se toma: se informa.
 - Commits pequeños, en la rama de la historia. Nunca en `main`/`master`. Nunca `push`.
 
+## Modo sin ventana
+Si no hay usuario (sesión `claude -p`), no se espera ninguna respuesta: cada pregunta de esta skill, incluidas las que devuelva un agente, se resuelve con la opción recomendada, se marca `[PREGUNTA: aplicada la recomendada …]` y se lista en el informe final. Las respuestas que ya traiga el prompt mandan sobre la recomendada. Esto no salta las condiciones de BLOCKED de la fase 2 ni autoriza nada que las reglas prohíban.
+
 ## Fase 1: La historia
 La ruta que se escribe tras el nombre de la skill. Sin ruta: lista las historias `Lista` y pregunta. Si no hay ninguna, remite a `/create-stories`. Lee la historia entera.
 
@@ -33,10 +36,11 @@ Si algo de esto falla, no se lanza ningún agente: la historia queda **BLOCKED**
 - Si `/story-readiness` no se ha ejecutado o no dio READY, avísalo; el usuario decide si sigue.
 
 ## Fase 3: Rama y estado (una sola pregunta)
-"¿Puedo crear la rama `<Rama de la historia>` desde `<rama actual>`, marcar la historia `En curso` y hacer en ella los commits del ciclo (test, implementación y, si hace falta, refactor)?"
+"¿Puedo crear la rama `<Rama de la historia>` desde `<rama actual>`, marcar la historia `En curso` y hacer en ella los commits del ciclo (test, implementación, si hace falta refactor, y las evidencias)?"
+Si la rama actual es `sesion/*` (sesión en paralelo en su worktree), esa es la rama de la historia: no se crea otra, y la pregunta lo dice en lugar de "crear la rama".
 Con el sí:
 - `git status` limpio. Si no lo está, para y pregunta: la red de seguridad de §14 pide empezar cada historia desde un estado limpio.
-- `git checkout -b <rama>`. Si ya existe, `git switch <rama>` para retomar.
+- En `sesion/*`: se actualiza el campo `Rama` de la historia con la rama actual. En cualquier otra: `git checkout -b <rama>`; si ya existe, `git switch <rama>` para retomar.
 - La historia pasa a `En curso` y se rellena la `Última actualización`.
 Si dice que no: no se toca nada y la skill para (sin rama no hay TDD verificable).
 
@@ -51,10 +55,13 @@ Si dice que no: no se toca nada y la skill para (sin rama no hay TDD verificable
 | Tipo Datos | ninguno: se muestra cada valor (antes → después), se pide permiso y se edita `data/`. El test de esquema hace de test. |
 Si el agente no existe, implementa esta misma sesión siguiendo exactamente los mismos pasos, y dilo.
 
+**Reanudar un agente:** al reanudarlo con `SendMessage` corre en segundo plano. Se espera su único aviso de fin: sin monitores, sondeos ni esperas repetidas, y sin dar el paso por hecho antes.
+
 ## Fase 5: Rojo — los tests primero
 **Encargo 1 al agente (solo tests):**
 - Objetivo: escribir los tests de [historia] desde sus **Criterios de aceptación** y **Casos de prueba**, nada más. Al menos un test por criterio, y valores de frontera.
-- Fuentes: la historia; las filas de sus TR en `requisitos-tecnicos.md`; las notas del ADR **copiadas en el encargo** (no la ruta del ADR); las reglas de su capa del manifiesto.
+- Fuentes: la historia; las filas de sus TR en `requisitos-tecnicos.md`; las notas del ADR **copiadas en el encargo** (lo relevante de `## Decisión` y `### Pautas de implementación`; el agente no relee el ADR entero salvo duda concreta); las reglas de su capa del manifiesto.
+- Es un encargo de **solo tests**: dilo con esas palabras, porque está exento de "tests en verde antes de terminar".
 - Reglas: xUnit en `tests/Simulation.Tests/<Sistema>/`. Semilla fija. Sin tiempo real, sin red, sin E/S. Agua y suelo: propiedades con tolerancia (de `data/` o de `pruebas.md`). Determinismo: dos ejecuciones con la misma semilla dan el mismo resultado.
 - Para que compile, puede crear **solo firmas** (tipos y métodos vacíos o con `throw new NotImplementedException()`), sin ningún comportamiento.
 - Respuesta: archivos tocados, tests escritos (uno por criterio) y dudas.
@@ -63,8 +70,8 @@ Si el agente no existe, implementa esta misma sesión siguiendo exactamente los 
 **La skill comprueba:**
 1. Que los archivos que dice el agente existen. Si falta uno, el paso ha fallado: se reanuda el agente nombrando lo que falta.
 2. `dotnet build`. Debe compilar: un error de compilación no es el fallo esperado; se corrige pidiendo las firmas que falten.
-3. `dotnet test tests/Simulation.Tests --filter <los tests nuevos>`. **Deben fallar, y por la razón esperada:** una aserción del criterio o un `NotImplementedException`. Un test que pasa sin implementación no prueba nada; un test que falla por otra razón (configuración, nulo inesperado) está mal escrito. En ambos casos vuelve al agente.
-4. Copia en la historia, en **Evidencias → Fallo inicial**, el comando, los tests y las líneas de salida que muestran el fallo.
+3. `dotnet test tests/Simulation.Tests --filter <los tests nuevos> --logger "console;verbosity=minimal"`. **Deben fallar, y por la razón esperada:** una aserción del criterio o un `NotImplementedException`. Un test que pasa sin implementación no prueba nada; un test que falla por otra razón (configuración, nulo inesperado) está mal escrito. En ambos casos vuelve al agente.
+4. Copia en la historia, en **Evidencias → Fallo inicial**, el comando, los tests y **solo las líneas** de salida que muestran el fallo (no la salida entera).
 5. Commit: `test(<epica>-NNN): <qué se prueba>` con los tests, las firmas y la historia. Mensaje con la línea de coautoría del proyecto.
 
 ## Fase 6: Verde — implementación mínima
@@ -94,9 +101,10 @@ Actualiza la historia (pide permiso en la misma pregunta de la fase 3, que ya lo
 - `## Archivos`: los archivos reales cambiados.
 - **Evidencias → Verde final:** comando y resumen.
 - Criterios: `[x]` con el test que los cubre, o con la captura.
+Commit propio de esa actualización: `docs(<epica>-NNN): evidencias y decisiones`.
 ```
 ## Historia implementada: <título>
-Rama: <rama> · Commits: test <hash> → feat <hash> [→ refactor <hash>]
+Rama: <rama> · Commits: test <hash> → feat <hash> [→ refactor <hash>] → docs <hash>
 Archivos (N de 6 como máximo): …
 Fallo inicial: <test> — <motivo>
 Verde: dotnet test — N pasan, 0 fallan · build sin warnings · format OK

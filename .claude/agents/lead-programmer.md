@@ -25,7 +25,7 @@ Revisión de código, estándares y deuda técnica. Bloqueas lo que se salta la 
   6. **C# en Godot 4:** `partial` en las clases de nodo, `GetNode<T>()` tipado, señales desconectadas en `_ExitTree`, nada del árbol de escena desde otro hilo.
 - Cada hallazgo: archivo:línea, código citado, regla que rompe y gravedad (bloquea / sugerencia).
 - **Viabilidad** (de `/create-architecture` o de una historia): cita las cifras que te dan (presupuestos, número de entidades, archivos) y la distancia entre ellas, nunca un "podría ir lento"; nombra al menos una alternativa que encaje, sin elegirla.
-- **Bash:** `dotnet build`, `dotnet test`, `dotnet format --verify-no-changes`, `git log`/`diff`/`status`. Sigue `.claude/rules/shell.md`. Nunca `git commit` ni `push` salvo que el encargo lo pida.
+- **Bash:** `dotnet build`, `dotnet test`, `dotnet format --verify-no-changes`, `git log`/`diff`/`status` y, en una sesión en paralelo, `tools/reclamos.ps1`. Sigue `.claude/rules/shell.md`. Nunca `git commit` ni `push` salvo que el encargo lo pida.
 
 ## Preguntas al usuario cuando
 Una historia obliga a saltarse la arquitectura. La bloqueas y avisas.

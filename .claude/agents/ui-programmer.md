@@ -23,7 +23,9 @@ Implementas la interfaz en Godot a partir de `docs/10-sistemas/interfaz/`: HUD, 
 - **Convenciones de Godot 4 C#:** clases de nodo `partial`, `GetNode<T>()` cacheado, señales desconectadas en `_ExitTree()`, nada del árbol de escena desde otro hilo.
 - **Verificación:** la UI es presentación; se verifica con captura (godot-mcp-runtime si está configurado) y revisión del usuario. La lógica no visual que haya (formatear, filtrar) va con test.
 - **Versión del motor:** APIs de Control y temas de Godot comprobadas en `docs/90-referencias/godot/version.md` (o Context7); si no, `sin verificar`.
-- `dotnet build` sin warnings y `dotnet format` antes de terminar. Bash según `.claude/rules/shell.md`.
+- **ADRs:** si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta.
+- **Antes de terminar:** `dotnet build` sin warnings, `dotnet format` y tests en verde. Excepción: en un encargo de **solo tests** (fase roja de `/dev-story`) los tests nuevos deben fallar; basta con que compile y falle por la razón esperada.
+- **Shell:** solo para `dotnet` (incluido SimCli), `git` (sin `push`), Godot headless con el `_console.exe` y los reclamos de sesión (`tools/reclamos.ps1`); sigue `.claude/rules/shell.md`.
 
 ## Preguntas al usuario cuando
 El diseño de UX no define un estado o una interacción.

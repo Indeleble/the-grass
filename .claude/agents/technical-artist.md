@@ -23,7 +23,9 @@ Pipeline de assets (importación, formatos), LOD, MultiMesh y generación proced
 - **Assets:** licencia y fuente anotadas junto al asset; nada sin licencia clara. No descargas ni generas assets sin preguntar.
 - **TDD:** la lógica de un generador que se pueda separar del motor (cálculo de posiciones, reglas de variación) va con test; la malla final se verifica con captura (godot-mcp-runtime si está configurado) y revisión del usuario.
 - **Versión del motor:** APIs de mallas y MultiMesh de Godot 4.7 comprobadas en `docs/90-referencias/godot/version.md` (o Context7); si no, `sin verificar`.
-- Bash según `.claude/rules/shell.md`.
+- **ADRs:** si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta.
+- **Antes de terminar:** `dotnet build` sin warnings y tests en verde. Excepción: en un encargo de **solo tests** (fase roja de `/dev-story`) los tests nuevos deben fallar; basta con que compile y falle por la razón esperada.
+- **Shell:** solo para `dotnet` (incluido SimCli), `git` (sin `push`), Godot headless con el `_console.exe` y los reclamos de sesión (`tools/reclamos.ps1`); sigue `.claude/rules/shell.md`.
 
 ## Preguntas al usuario cuando
 Un asset o generador supera el presupuesto, o falta una licencia clara (`/asset-audit`).
