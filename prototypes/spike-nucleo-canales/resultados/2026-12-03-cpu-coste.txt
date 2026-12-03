@@ -1,0 +1,20 @@
+# canales coste threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+COSTE-CPU threads=16 sheet 0.05 m everywhere, dt 0.4 s, warm 3, 3 passes x 10 substeps interleaved
+COSTE-CPU 4km-N0 None: ms_per_substep median=37.24 max=39.72 passes=39.72/37.24/35.31 vs_none=0.0% records=0 marked_tiles=0/15625 channel_bytes_MB=0.0 imbalance=0 negatives=0
+COSTE-CPU 4km-N0 S7F: ms_per_substep median=37.37 max=39.06 passes=33.09/37.37/39.06 vs_none=0.4% records=0 marked_tiles=0/15625 channel_bytes_MB=15.3 imbalance=0 negatives=0
+COSTE-CPU 4km-N0 PF: ms_per_substep median=38.60 max=41.96 passes=34.46/41.96/38.60 vs_none=3.7% records=0 marked_tiles=0/15625 channel_bytes_MB=15.3 imbalance=0 negatives=0
+COSTE-CPU 4km-N0 PFc: ms_per_substep median=37.29 max=38.11 passes=38.11/37.29/36.28 vs_none=0.1% records=0 marked_tiles=0/15625 channel_bytes_MB=15.3 imbalance=0 negatives=0
+COSTE-CPU 4km-N200 None: ms_per_substep median=35.64 max=37.20 passes=32.92/37.20/35.64 vs_none=0.0% records=0 marked_tiles=1699/15625 channel_bytes_MB=0.0 imbalance=0 negatives=0
+COSTE-CPU 4km-N200 S7F: ms_per_substep median=37.11 max=37.82 passes=34.00/37.82/37.11 vs_none=4.1% records=19934 marked_tiles=1699/15625 channel_bytes_MB=19.6 imbalance=0 negatives=0
+COSTE-CPU 4km-N200 PF: ms_per_substep median=36.11 max=36.29 passes=32.07/36.29/36.11 vs_none=1.3% records=19934 marked_tiles=1699/15625 channel_bytes_MB=15.8 imbalance=0 negatives=0
+COSTE-CPU 4km-N200 PFc: ms_per_substep median=37.28 max=37.48 passes=34.16/37.28/37.48 vs_none=4.6% records=19934 marked_tiles=1699/15625 channel_bytes_MB=15.8 imbalance=0 negatives=0
+COSTE-CPU 4km-N200-agrupada None: ms_per_substep median=36.62 max=37.75 passes=31.93/37.75/36.62 vs_none=0.0% records=0 marked_tiles=676/15625 channel_bytes_MB=0.0 imbalance=0 negatives=0
+COSTE-CPU 4km-N200-agrupada S7F: ms_per_substep median=38.17 max=41.01 passes=34.66/38.17/41.01 vs_none=4.2% records=18912 marked_tiles=676/15625 channel_bytes_MB=19.4 imbalance=0 negatives=0
+COSTE-CPU 4km-N200-agrupada PF: ms_per_substep median=37.66 max=38.80 passes=33.65/38.80/37.66 vs_none=2.8% records=18912 marked_tiles=676/15625 channel_bytes_MB=15.8 imbalance=0 negatives=0
+COSTE-CPU 4km-N200-agrupada PFc: ms_per_substep median=39.35 max=41.20 passes=35.79/39.35/41.20 vs_none=7.4% records=18912 marked_tiles=676/15625 channel_bytes_MB=15.8 imbalance=0 negatives=0
+COSTE-CPU 4km-N2000 None: ms_per_substep median=37.58 max=37.92 passes=34.64/37.92/37.58 vs_none=0.0% records=0 marked_tiles=10488/15625 channel_bytes_MB=0.0 imbalance=0 negatives=0
+COSTE-CPU 4km-N2000 S7F: ms_per_substep median=42.01 max=43.44 passes=39.03/43.44/42.01 vs_none=11.8% records=195417 marked_tiles=10488/15625 channel_bytes_MB=57.1 imbalance=0 negatives=0
+COSTE-CPU 4km-N2000 PF: ms_per_substep median=40.36 max=41.34 passes=36.81/41.34/40.36 vs_none=7.4% records=195417 marked_tiles=10488/15625 channel_bytes_MB=19.8 imbalance=0 negatives=0
+COSTE-CPU 4km-N2000 PFc: ms_per_substep median=39.90 max=40.86 passes=37.09/40.86/39.90 vs_none=6.2% records=195417 marked_tiles=10488/15625 channel_bytes_MB=19.8 imbalance=0 negatives=0
+MACHINE 2026-12-03 17:20:58 cpu_load=46% gpu=[0 %, 210 MHz, 43] other_dotnet_godot=1 28832:dotnet.exe (before)
+MACHINE 2026-12-03 17:21:22 cpu_load=1% gpu=[0 %, 210 MHz, 44] other_dotnet_godot=0  (after)

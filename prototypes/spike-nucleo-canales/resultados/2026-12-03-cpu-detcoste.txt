@@ -1,0 +1,18 @@
+# canales detcoste threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+DETCOSTE S-1x1-w1 S7: threads 16/1 hashV 34d22c0864fd0282 34d22c0864fd0282 identical=True canalwater_hashV=34d22c0864fd0282 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE S-1x1-w1 S7F: threads 16/1 hashV 34d22c0864fd0282 34d22c0864fd0282 identical=True canalwater_hashV=34d22c0864fd0282 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE S-1x1-w1 P: threads 16/1 hashV 34d22c0864fd0282 34d22c0864fd0282 identical=True canalwater_hashV=34d22c0864fd0282 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE S-1x1-w1 PF: threads 16/1 hashV 34d22c0864fd0282 34d22c0864fd0282 identical=True canalwater_hashV=34d22c0864fd0282 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE S-1x1-w1 PFc: threads 16/1 hashV 34d22c0864fd0282 34d22c0864fd0282 identical=True canalwater_hashV=34d22c0864fd0282 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE SCs-1x1-w1 S7: threads 16/1 hashV d453908bb9cf30c7 d453908bb9cf30c7 identical=True canalwater_hashV=d453908bb9cf30c7 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE SCs-1x1-w1 S7F: threads 16/1 hashV d453908bb9cf30c7 d453908bb9cf30c7 identical=True canalwater_hashV=d453908bb9cf30c7 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE SCs-1x1-w1 P: threads 16/1 hashV d453908bb9cf30c7 d453908bb9cf30c7 identical=True canalwater_hashV=d453908bb9cf30c7 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE SCs-1x1-w1 PF: threads 16/1 hashV d453908bb9cf30c7 d453908bb9cf30c7 identical=True canalwater_hashV=d453908bb9cf30c7 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE SCs-1x1-w1 PFc: threads 16/1 hashV d453908bb9cf30c7 d453908bb9cf30c7 identical=True canalwater_hashV=d453908bb9cf30c7 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE compuerta S7: threads 16/1 hashV 52649f7bf1552d63 52649f7bf1552d63 identical=True canalwater_hashV=52649f7bf1552d63 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE compuerta S7F: threads 16/1 hashV 52649f7bf1552d63 52649f7bf1552d63 identical=True canalwater_hashV=52649f7bf1552d63 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE compuerta P: threads 16/1 hashV 52649f7bf1552d63 52649f7bf1552d63 identical=True canalwater_hashV=52649f7bf1552d63 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE compuerta PF: threads 16/1 hashV 52649f7bf1552d63 52649f7bf1552d63 identical=True canalwater_hashV=52649f7bf1552d63 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+DETCOSTE compuerta PFc: threads 16/1 hashV 52649f7bf1552d63 52649f7bf1552d63 identical=True canalwater_hashV=52649f7bf1552d63 equals_canalwater=True max_abs_imbalance=0 negatives=0 canalwater_imbalance=0
+MACHINE 2026-12-03 17:20:04 cpu_load=1% gpu=[0 %, 210 MHz, 44] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 17:20:55 cpu_load=23% gpu=[0 %, 210 MHz, 42] other_dotnet_godot=0  (after)
