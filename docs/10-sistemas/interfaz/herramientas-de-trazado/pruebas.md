@@ -376,3 +376,4 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
 | CA-95 | GIVEN `tolerancia_trazo_libre_m` = 0,1 y 2, y `tolerancia_geometrica_m` = 0,001 WHEN arranca el juego THEN los acepta; GIVEN 0,09, 2,01 o `tolerancia_geometrica_m` = 0,0009 THEN rechaza los datos y nombra el parámetro | Parámetros (decisión del usuario, 2026-12-03) | datos |
+| CA-96 | GIVEN dos sitios de la misma celda de microclima de 8 m y un tercero de la celda vecina, con un doble de clima que da valores distintos por celda WHEN se consultan después de `hora_muestra_maxima` THEN los dos primeros muestran la misma sección de clima y el tercero la de su celda | Regla 16; ADR-0023 D1 | automático |
