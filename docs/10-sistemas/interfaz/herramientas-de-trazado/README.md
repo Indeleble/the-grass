@@ -7,10 +7,10 @@ Una herramienta común para dibujar sobre el terreno: caminos, canales y acequia
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | aprobado | 2026-11-26 | 1 (aplazada) |
+| [Especificación](especificacion.md) | aprobado | 2026-11-26 | 0 |
 | [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
 | [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
-| [Extensión: acequias, zonas y edificios](extension.md) | aprobado | 2026-11-30 | 0 |
+| [Extensión: acequias, zonas y edificios](extension.md) | aprobado | 2026-11-30 | 2 |
 | [Pruebas de la extensión](pruebas-extension.md) | aprobado | 2026-11-30 | — |
 | [Revisiones de la extensión](revisiones-extension.md) | borrador | 2026-11-30 | — |
 <!-- indice:fin -->

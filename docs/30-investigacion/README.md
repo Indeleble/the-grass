@@ -28,4 +28,7 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — humedad y acuífero (SP-7)](spike-humedad-acuifero.md) | borrador | 2026-12-01 | — |
 | [Spike — humedad y acuífero, medición (SP-7b)](spike-humedad-acuifero-b.md) | borrador | 2026-12-01 | — |
 | [Spike — guardado (SP-9)](spike-guardado.md) | borrador | 2026-12-01 | — |
+| [Spike — rutas a escala (SP-6)](spike-rutas.md) | borrador | 2026-12-03 | 4 |
+| [Spike — canales de cara en la esquina (S-7)](spike-esquina-canales.md) | borrador | 2026-12-03 | 2 |
+| [Spike — coste de los canales de cara (S-7b)](spike-coste-canales.md) | borrador | 2026-12-03 | 2 |
 <!-- indice:fin -->

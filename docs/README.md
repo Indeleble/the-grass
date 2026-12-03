@@ -1,18 +1,18 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-12-03 (tras aprobar ADR-0022 y 0023 y `partida/guardado`, el manifiesto de control y el registro TR al día). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-12-03 (tras integrar los spikes SP-6, S-7 y S-7b y el trazado libre de acequias, y anotar el registro TR). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 92 |
+| borrador | 95 |
 | en-revision | 0 |
 | aprobado | 77 |
-| Preguntas abiertas | 24 (14 sin el registro TR) |
+| Preguntas abiertas | 27 (17 sin el registro TR) |
 
-Cuenta los 169 documentos con cabecera YAML (los README no la llevan). Aprobados: 37 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 16 ADR (0001 a 0013, 0016, 0022 y 0023). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 172 documentos con cabecera YAML (los README no la llevan). Aprobados: 37 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 16 ADR (0001 a 0013, 0016, 0022 y 0023). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
-**Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-12-03: generación 2, hidrología 4, atributos 3, tiempo 1, caminos 1, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 10; total 24. Los documentos temáticos de `20-arquitectura/` y los ADR llevan su cuenta en su lista y no se suman. Las fichas de `30-investigacion/` no se recuentan.
+**Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-12-03: generación 2, hidrología 4, atributos 3, tiempo 1, caminos 1, obras hidráulicas 1, extensión de trazado 2, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 10; total 27. Los documentos temáticos de `20-arquitectura/` y los ADR llevan su cuenta en su lista y no se suman. Las fichas de `30-investigacion/` no se recuentan.
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -32,7 +32,7 @@ Cuenta los 169 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | suelo | [aprobado](10-sistemas/mundo/suelo/especificacion.md) | [borrador](10-sistemas/mundo/suelo/pruebas.md) | — | — | 0 |
 | | clima | [aprobado](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
-| | obras-hidraulicas | [aprobado](10-sistemas/agua/obras-hidraulicas/especificacion.md) | [aprobado](10-sistemas/agua/obras-hidraulicas/pruebas.md) | — | — | 0 |
+| | obras-hidraulicas | [aprobado](10-sistemas/agua/obras-hidraulicas/especificacion.md) | [aprobado](10-sistemas/agua/obras-hidraulicas/pruebas.md) | — | — | 1 (S-7c) |
 | | riego | [aprobado](10-sistemas/agua/riego/especificacion.md) | [aprobado](10-sistemas/agua/riego/pruebas.md) | — | — | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
 | | vegetacion | [aprobado](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 0 |
@@ -75,7 +75,7 @@ Cuenta los 169 documentos con cabecera YAML (los README no la llevan). Aprobados
 | [interfaz](10-sistemas/interfaz/README.md) | capas-de-informacion | [aprobado](10-sistemas/interfaz/capas-de-informacion/especificacion.md) | [aprobado](10-sistemas/interfaz/capas-de-informacion/pruebas.md) | — | — | 0 |
 | | capas: panel del colono y lista | [aprobado](10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md) | [aprobado](10-sistemas/interfaz/capas-de-informacion/pruebas-panel-del-colono.md) | — | — | 0 |
 | | herramientas-de-trazado | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/especificacion.md) | [borrador](10-sistemas/interfaz/herramientas-de-trazado/pruebas.md) | — | — | 0 |
-| | trazado: extensión | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/extension.md) | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/pruebas-extension.md) | — | — | 0 |
+| | trazado: extensión | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/extension.md) | [aprobado](10-sistemas/interfaz/herramientas-de-trazado/pruebas-extension.md) | — | — | 2 |
 | | avisos | [aprobado](10-sistemas/interfaz/avisos/especificacion.md) | [borrador](10-sistemas/interfaz/avisos/pruebas.md) | — | — | 0 |
 | | camara-y-controles | [aprobado](10-sistemas/interfaz/camara-y-controles/especificacion.md) | [borrador](10-sistemas/interfaz/camara-y-controles/pruebas.md) | — | — | 0 |
 | | ayuda | pendiente | pendiente | — | — | 0 |
@@ -140,6 +140,9 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — humedad y acuífero (SP-7)](30-investigacion/spike-humedad-acuifero.md): borrador
 - [Spike — humedad y acuífero, medición (SP-7b)](30-investigacion/spike-humedad-acuifero-b.md): borrador
 - [Spike — guardado (SP-9)](30-investigacion/spike-guardado.md): borrador
+- [Spike — rutas a escala (SP-6)](30-investigacion/spike-rutas.md): borrador, resultado parcial, 4 preguntas
+- [Spike — canales de cara en la esquina (S-7)](30-investigacion/spike-esquina-canales.md): borrador, resultado parcial, 2 preguntas
+- [Spike — coste de los canales de cara (S-7b)](30-investigacion/spike-coste-canales.md): borrador, suficiente para ADR-0020, 2 preguntas
 
 ## Referencias
 - [Referencias](90-referencias/README.md): índice de la carpeta
