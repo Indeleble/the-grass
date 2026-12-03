@@ -12,11 +12,15 @@ relacionados:
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
+  - docs/40-decisiones/adr-0022-avisos.md
+  - docs/40-decisiones/adr-0023-microclima.md
 ---
 
 # Mods y `TheGrass.ModApi`
 
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** el guardado de los mods queda fijado por ADR-0012 (sección `mod:<id>`, huella, reglas al cargar); **ADR-0021 hereda el gancho**.
+
+> **Actualizado 2026-12-03 con ADR-0022 y ADR-0023 (aprobados):** ADR-0022 D9 fija el contrato de los avisos de mods (TR-avisos-005 queda parcial: falta la superficie de ADR-0021); ADR-0023 añade `lado_microclima_celdas` a los parámetros que un mod no cambia en una partida empezada.
 
 Requisitos: TR-mods-001 a 008, TR-obras-003, TR-edif-008, TR-avisos-005, TR-capas-004, TR-panel-003, TR-ocio-007, TR-cult-003, TR-proc-005, TR-mapa-006, TR-opciones-002, TR-tiempo-013. Decide ADR-0021 (Fable, tras SP-10). Opciones y mods pone el gestor en el vertical slice; en el MVP la partida se crea sin mods.
 
@@ -35,7 +39,7 @@ Requisitos: TR-mods-001 a 008, TR-obras-003, TR-edif-008, TR-avisos-005, TR-capa
 | Determinismo | TR-mods-006 | Azar con la clave del mod (`determinismo.md` §4); sin reloj; suscriptores por identificador estable (tiempo, regla 12) |
 | Guardado | TR-mods-006 | **Ya fijado (ADR-0012):** sección `mod:<id>` de bytes opacos con la versión del mod, dentro del hash; cabecera con ID, versión y orden de los mods. **Queda para ADR-0021:** la superficie del gancho sobre esa sección y la huella de contenido por mod |
 | Mods e IDs al cargar | TR-guardado-003 (resuelto) | ADR-0012 D11 y D12: mandan el orden y el conjunto del guardado; mod ausente, de otro mayor o con error bloquea (regla 20); otra versión menor avisa y entra; un ID ausente se resuelve con alias de migración o se rechaza la carga; un valle que no se regenera igual, instantánea o rechazo |
-| Parámetros guardados | — | `subpasos_por_dia_natural` y `paso_mundo_s` no los cambia un mod en una partida empezada (ADR-0002 P7, ADR-0013) |
+| Parámetros guardados | — | `subpasos_por_dia_natural`, `paso_mundo_s` y `lado_microclima_celdas` no los cambia un mod en una partida empezada (ADR-0002 P7, ADR-0013, ADR-0023 D1) |
 | Registro de opciones y acciones | TR-mods-007 | Mismo formato que `data/`; conflictos de teclas por contexto validados al activar |
 
 ## Puntos de extensión que piden las especificaciones (TR-mods-008)
@@ -43,7 +47,7 @@ Requisitos: TR-mods-001 a 008, TR-obras-003, TR-edif-008, TR-avisos-005, TR-capa
 |---|---|
 | construccion/obras | Emisor de tramos: comandos de encargo, cancelación y prioridad; evento de tramo terminado |
 | construccion/edificios | Colocar y demoler por comando; declarar tipos (datos) |
-| interfaz/avisos | Tipos de aviso declarados en datos (también críticos); emisión desde un mod de código |
+| interfaz/avisos | Tipos de aviso declarados en datos (también críticos); emisión desde un mod de código. **Contrato fijado por ADR-0022 D9:** el mod declara sus tipos en el catálogo con la misma validación; un mod de código emite en la fase 4 por una interfaz de `ModApi` equivalente a `IAlertSink`, limitada a los tipos de su mod, y sus filas entran en el búfer del paso en el orden de los suscriptores (por identificador de mod); `fallo_de_mod` lo emite el anfitrión dentro de `Simulation` con clave (mod, día). Falta la superficie (ADR-0021), y si un fallo por tiempo excedido es determinista |
 | interfaz/capas-de-informacion | Publicar una capa (datos o código) |
 | capas/panel-del-colono | Añadir atributos, categorías, secciones o columnas |
 | agricultura/cultivos | Añadir un cultivo por código y registrarlo en el guardado |

@@ -2,9 +2,9 @@
 
 Lo transversal de la interfaz: capas de información, herramientas de trazado, avisos, cámara y controles, ciclo de luz y ayuda para aprender el juego. Lo propio de cada sistema va en la sección de interfaz de su especificación.
 
-**Pendiente (Cambio admin 2026-11-29):** faltan las pantallas de creación de partida y de final, que pide `partida/inicio-y-fin`. Aún no hay carpeta para ellas; el ux-designer las especifica cuando el usuario decida dónde van.
+Las pantallas de creación de partida y de final están especificadas en [`partida/inicio-y-fin/pantallas.md`](../partida/inicio-y-fin/pantallas.md). El menú de pausa, la lista de partidas y los diálogos de guardado están en [`partida/guardado`](../partida/guardado/especificacion.md).
 
-**Pendiente (2026-11-30):** `interfaz/capas-de-informacion` debe incluir la capa «cultivos» (estado de celda: cultivo, fase y vigor), que pide `agricultura/cultivos`.
+Desde ADR-0022, el núcleo de los avisos (identidad, escalada, registro de vivos e inundaciones) vive en la simulación. La lista y el historial están en la presentación.
 
 **Origen en la descripción:** implícito. Lo piden §2 Transversal (el estado se ve en el mundo), §4 Terraformación (herramientas de trazado) y §9 (parámetros consultables por zona).
 

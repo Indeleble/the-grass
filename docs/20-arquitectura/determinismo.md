@@ -25,6 +25,8 @@ relacionados:
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
   - docs/40-decisiones/adr-0016-geometria-compartida.md
   - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
+  - docs/40-decisiones/adr-0022-avisos.md
+  - docs/40-decisiones/adr-0023-microclima.md
 ---
 
 # Bucle de pasos, comandos y determinismo
@@ -34,6 +36,8 @@ relacionados:
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** ADR-0002 y ADR-0003 aprobados; R = 8 pasos; subpasos de humedad dentro de 2b; §6 recoge guardar → cargar → seguir (§8 nueva).
 >
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016:** §6, alcance del hash por solver (decisión del usuario; TR-determinismo-006); §5, exención del caudal `float32` y geometría en enteros de milímetro; §2.2, C3 verificado en `logistica/caminos` y barro con la H del mismo día; §7, hilo de trabajo de la vista previa (ADR-0016 D7 y D9).
+>
+> **Actualizado 2026-12-03 con ADR-0022 (avisos) y ADR-0023 (microclima), aprobados:** §2, procesos de avisos en las fases 3 y 6, foto del microclima en la fase 5 y lluvia por hietograma en 2a; §4, propósito `clima.tormenta_inicio`; §6, estado de avisos y foto del microclima dentro del hash.
 
 Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y los ADR-0002 a ADR-0005.
 
@@ -54,13 +58,13 @@ Decidido por ADR-0002 (SP-2): `paso_mundo_s` = 60 (1.440 pasos por día; en `dat
 | 2 | Procesos por paso, con la fecha del inicio del paso, en el orden declarado (§2.1) | Cada proceso, solo su estado | El contador suma k al terminar la fase |
 | 3 | Si el paso cierra el día: anuncio y pasos diarios internos en el orden declarado (§2.2) | Cada sistema, solo su estado | Ven los días naturales hasta las 24:00 |
 | 4 | Suscriptores externos (mods), por identificador estable, anuncio por anuncio | Nadie: solo leen y emiten comandos | Errores aislados (`mods.md`) |
-| 5 | Avanza el reloj; si cierra el día, clima cambia (estación, año, tiempo del día, foto del microclima) | Tiempo y clima | Clima es el único que cambia aquí |
-| 6 | Avisos críticos del paso y pausa automática | Avisos (simulación) | La pausa se aplica al terminar el paso |
+| 5 | Avanza el reloj; si cierra el día, clima cambia (estación, año, tiempo del día, sorteos y foto del microclima en celdas de 8 m) | Tiempo y clima | Clima es el único que cambia aquí. Foto ≤ 6 ms en paralelo a 4 km (ADR-0023 D5) |
+| 6 | `avisos.resolver`: recorre el búfer de avisos del paso en orden, aplica F2 como predicado con el inicio del paso, asigna `AlertId`, enlaza las inundaciones y entrega las apariciones críticas y escaladas | Avisos (simulación) | La pausa la decide el planificador al terminar el paso (ADR-0022 D2 y D8) |
 | 7 (técnica) | Publicación doble y, si toca, hash (ADR-0002 D7 y D11) | Nadie | No cambia estado |
 
 Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica en la fase 1 de k + 1.
 
-**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`, más la lluvia y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R (**R = 8**) y envía la petición del paso k, con el subpaso de humedad si toca (§8) (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
+**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`, más la lluvia del paso (que pide a clima como función pura de su estado y de k, con la fracción acumulada entera del hietograma; ADR-0023 D7) y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R (**R = 8**) y envía la petición del paso k, con el subpaso de humedad si toca (§8) (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
 
 ### 2.1 Orden declarado de la fase 2 (lo que dicen las especificaciones)
 - Agua (2a–2c) temprano: lo que lee la lámina del paso va después.
@@ -73,7 +77,8 @@ Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica e
 **Conflicto C7** (nuevo, para `vision-general.md`): colonos/transporte declara «necesidades → transporte de colonos → trabajo»; logística, «trabajo → necesidades → colonos/transporte». Recomendada: la de logística, que aplica C-A8 de la revisión cruzada (más reciente); colonos/transporte recibe la corrección por `/propagate-design-change`.
 
 ### 2.2 Orden declarado de la fase 3
-- Mundo: hidrología → suelo → vegetación → cultivos (decisión del usuario, 2026-11-27); caminos después de hidrología (el barro usa la humedad del día); los reinicios por estación (caminos, avisos) después de la evaluación de Inundado.
+- Mundo: hidrología → suelo → vegetación → cultivos (decisión del usuario, 2026-11-27); caminos después de hidrología (el barro usa la humedad del día); los reinicios por estación (caminos, avisos) después de la evaluación de Inundado. En el paso diferido, `avisos.inundaciones` va después del paso diario de hidrología (lee los sitios que entran y salen de Inundado) y `avisos.reinicio_estacion` después de él (ADR-0022 D2 y D5).
+- **Avisos en cualquier fase de 1 a 4:** emitir es anotar en el búfer del paso (`IAlertSink.Publish`), sin tocar el registro; en paralelo, búfer por partición combinado en orden de partición. El orden total es fase → orden de procesos → partición → orden de llamada (TR-avisos-006).
 - Colonos: trabajo → atributos → ciclo de vida → necesidades (decisión del usuario, 2026-11-27).
 - Otros diarios: acuífero exacto en la CPU y extracción de pozos, con la foto de humedad pedida en p − R_h (ADR-0013; TR-agua-018), rejilla de paseo de ocio, lotes de maduración de procesos, deterioro y caducidad (recursos, × k).
 - Entre los dos grupos no hay dependencias declaradas: desempate por identificador.
@@ -116,7 +121,7 @@ public interface ICommandHandler<TCommand> where TCommand : struct
 Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al manejador del dueño (ADR-0003 D1), de modo que solo el código del dueño escribe su estado y el comando se puede serializar y enviar desde un mod como dato. Un comando que toca varios dueños lo coordina el dueño de la operación con la interfaz estrecha de escritura del otro (por ejemplo `IStockLedger`), solo dentro de un manejador (ADR-0003 D6). Recursos es el dueño único de las cantidades de todos los sitios.
 
 ## 4. Azar por clave (ADR-0005)
-- Sin flujos secuenciales que dependan del orden de nacimientos o de iteración: cada tirada = H(semilla, entidad, día, propósito, índice) (TR-determinismo-002). Lo piden atributos, ciclo de vida, ocio, inicio y fin (fundadores), vegetación (por año y especie) y clima (año, estación).
+- Sin flujos secuenciales que dependan del orden de nacimientos o de iteración: cada tirada = H(semilla, entidad, día, propósito, índice) (TR-determinismo-002). Lo piden atributos, ciclo de vida, ocio, inicio y fin (fundadores), vegetación (por año y especie) y clima (año, estación; inicio y duración de cada tormenta, en minutos enteros, con el propósito propio `clima.tormenta_inicio` para no desplazar los sorteos de F2; ADR-0023 D7).
 - Propósitos e IDs: de texto estable de `data/` o constantes del sistema, convertidos con un hash estable propio (nunca `string.GetHashCode`), para que un mod que añade un atributo no desplace las tiradas de otro.
 - **Decidido (ADR-0005, aprobado; decisión del usuario A-3, 2026-11-30):** azar por clave sin estado, con **xxHash64** sobre una clave de forma fija e índice derivado con **SplitMix64**; vectores dorados en los tests. Las distribuciones reales dependen de ADR-0004 (`DetMath`). El mismo xxHash64 sirve al hash del estado (ADR-0002 D11).
 - Distribuciones (normal, Weibull, muestra sin repetición) a partir de enteros, con las funciones de §5.
@@ -132,7 +137,7 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 
 ## 6. Hash del estado y pruebas
 - Hash por tiempo de mundo, a mitad y al final de cada día (CA-20/CA-21 de tiempo), sobre el estado exportado de cada sistema en orden fijo de sistema (TR-determinismo-006).
-- **Contrato desde la primera historia** (revisión del lead-programmer; ADR-0002 D11): cada sistema implementa `IHashableState` y escribe su estado con un escritor binario canónico: sistemas en orden ordinal de ID, campos en orden fijo, entidades en orden de id, rejillas por índice de celda, ningún `Dictionary` ni `HashSet` sin ordenar, enteros en little-endian de ancho fijo, `double` por sus bits (NaN o infinito es un error). Función xxHash64 por sistema; el total combina (ID, hash). Entran el contador, la cola de comandos pendientes con sus secuencias, los créditos de tiempo, el diferido pendiente, las entradas del agua y los R resúmenes pendientes, y `DetMath.Version`; no entran publicaciones, cachés ni datos de presentación. Cuándo: a las 12:00 y a las 24:00 de mundo (en el juego solo a petición). El guardado (ADR-0012) reutiliza el mismo escritor.
+- **Contrato desde la primera historia** (revisión del lead-programmer; ADR-0002 D11): cada sistema implementa `IHashableState` y escribe su estado con un escritor binario canónico: sistemas en orden ordinal de ID, campos en orden fijo, entidades en orden de id, rejillas por índice de celda, ningún `Dictionary` ni `HashSet` sin ordenar, enteros en little-endian de ancho fijo, `double` por sus bits (NaN o infinito es un error). Función xxHash64 por sistema; el total combina (ID, hash). Entran el contador, la cola de comandos pendientes con sus secuencias, los créditos de tiempo, el diferido pendiente, las entradas del agua y los R resúmenes pendientes, y `DetMath.Version`; también el estado de avisos (`siguiente_id`, vivos, huellas, inundaciones y etiquetas; ADR-0022 D7) y la foto diaria del microclima con las tormentas de la estación (ADR-0023 D6). No entran publicaciones, cachés ni datos de presentación: la lista y el historial de avisos van en la sección `presentacion` del guardado, fuera del hash (ADR-0022 D6), y la capa de relieve del microclima es derivada, con su test «incremental = completo» (ADR-0023 D4). Cuándo: a las 12:00 y a las 24:00 de mundo (en el juego solo a petición). El guardado (ADR-0012) reutiliza el mismo escritor.
 - **Guardar → cargar → seguir (ADR-0012):** N pasos seguidos dan el mismo hash que N/2 + guardar + cargar + N/2, con cola pendiente y órdenes en pausa. Cada sistema implementa `ISavableState` (amplía `IHashableState`) desde su primera historia y lleva el test de ida y vuelta; lo derivable no se guarda y tiene su test «reconstruido = incremental». El guardado se hace en frontera de paso, copiando el estado y escribiendo en otro hilo (modo congelado de reserva, mismos bytes crudos); hacerlo o no no cambia el hash. Al cargar mandan los valores guardados de `paso_mundo_s`, `subpasos_por_dia_natural`, R y el calendario, se regenera el valle desde la semilla (comprobando su hash) y se compara el hash del estado con el del archivo. SP-9 dio el mismo hash en todos los casos con estado sintético.
 - Con un solver de agua falso en los tests, el contrato de `IWaterSolver` ya es no bloqueante (`BeginStep`/`Advance`/`TryTakeSummary`), de modo que los tests no cambian si la simulación pasa a su propio hilo.
 - El orden de procesos se prueba con dos tests: la lista resultante del MVP y que un ciclo falla al validar.

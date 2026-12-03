@@ -15,6 +15,8 @@ relacionados:
   - docs/30-investigacion/spike-formato-datos.md
   - docs/40-decisiones/adr-0007-datos-y-convenciones.md
   - docs/40-decisiones/adr-0004-numeros-exactos.md
+  - docs/40-decisiones/adr-0022-avisos.md
+  - docs/40-decisiones/adr-0023-microclima.md
 ---
 
 # Datos, registro de contenido y ajustes
@@ -22,6 +24,8 @@ relacionados:
 > **Actualizado 2026-12-01 con SP-2..5 y ADR-0002..0007.** Formato, dependencia, unidades y dueño único están decididos por ADR-0007 (aprobado) tras SP-5. La premisa anterior «JSON con esquema, sin dependencia nueva» era **falsa** (la BCL de .NET 8 lee JSONC pero no valida JSON Schema) y queda corregida abajo.
 
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** sección nueva «Parámetros que fijan ADR-0009, 0012 y 0013».
+
+> **Actualizado 2026-12-03 con ADR-0022 y ADR-0023 (aprobados):** sección nueva «Catálogo de avisos y parámetros del microclima».
 
 Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-alm-004, TR-edif-002, TR-rec-005, TR-min-005, TR-zonas-008, TR-cult-003, TR-proc-005, TR-suelo-004, TR-mapa-006, TR-camara-003, TR-luz-007). Decide ADR-0007 (aprobado, tras el mini-spike SP-5). Regla vigente: `.claude/rules/data.md`.
 
@@ -41,6 +45,13 @@ Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-
 2. Referencias entre tablas (un cultivo que cita un recurso que no existe).
 3. **Validaciones cruzadas entre sistemas, en un orden declarado** (TR-datos-003): cada validador declara qué tablas lee; se ejecutan en orden topológico, igual que los procesos (`determinismo.md` §2.2). Casos conocidos: horario de necesidades contra las franjas de tiempo; puestos de trabajo contra atributos practicables; F2 del ciclo de luz contra los datos de tiempo de la partida; tamaño mínimo de zona contra `m2_por_plaza`; latencia de tiempo (regla 11) contra las velocidades.
 4. Datos base inválidos bloquean crear partida (inicio y fin, regla 4.1); un mod inválido queda «Con error» y no se activa (opciones y mods, regla 18).
+
+## Catálogo de avisos y parámetros del microclima (ADR-0022 y ADR-0023)
+- **Catálogo de tipos de aviso** en `data/avisos/`, tipado por `Content` (ADR-0022 D1). Cada tipo fija su clase (estado o suceso), gravedad, sujeto y calificador de su clave (D3) y su plantilla. Validaciones: un tipo crítico sin señal en el mundo no valida; el esquema **no tiene campo de previsión** (solo hechos, regla 5 de avisos). Los tipos de un mod se declaran igual y pasan la misma validación (D9). En el guardado, tipos y ordinales de contenido van por ID de texto.
+- **`lado_microclima_celdas`** (= 4, celda de 8 m) en `data/mundo/clima`: parámetro técnico validado (divisor de 16), guardado con la partida; un mod no lo cambia en una partida empezada (ADR-0023 D1). El usuario quiere valorar más adelante 4 o 2 m.
+- **`hietograma_pesos`**: lista de pesos enteros positivos que se estira sobre la duración de la tormenta; uniforme (un solo peso) en el MVP. Validación: ningún paso lleva más de la mitad de la lámina; duración mínima ≥ 1 h con α > 0,7 (ADR-0023 D7, ADR-0001).
+- **`duracion_tormenta_h`** (mínimo y máximo): la duración se sortea en minutos enteros entre ambos, incluidos.
+- El umbral del nivel de trozos de los radios del microclima (8 trozos) es una constante técnica, no un dato (ADR-0023 D3).
 
 ## Convención de unidades y k (aviso N-A1, TR-datos-004) — decidida por ADR-0007
 **Decidido:** opción (a) con el sufijo `_mundo` **al final, tras la unidad** (`limite_lena_campamento_m3_mundo`). Cada campo numérico declara `x-clase` (`natural` | `mundo`) y, si es un flujo, `x-flujo`; el nombre acaba en `_mundo` si y solo si la clase es `mundo`, y una prueba recorre los esquemas. Las cantidades se guardan en la unidad mínima de ADR-0004 (cm³, g, 0,1 L, ms). El texto siguiente conserva el análisis original.
