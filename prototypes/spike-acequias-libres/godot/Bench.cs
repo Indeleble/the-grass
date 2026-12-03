@@ -1,0 +1,181 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) coste, determinismo y equivalencia de la GPU / Fecha: 2026-12-03
+// S-7b: bench=canales mode=coste (4 km, groups per load), mode=coste8 (8 km), mode=equivb (K6/K7, quantized geometry, all layouts)
+// bench=canales mode=coste  : M16/M17 — ms per substep at 4 km, every tile dispatched, modes none/dense/sparse with N acequias
+// bench=canales mode=equiv  : M19/M20 — the twin's cases on the GPU with the twin's substep counts: hash run 1 = run 2 = split, GPU vs twin
+// bench=canales mode=fuentes: M20 (integers) — apply_sources B/BT: GPU = twin bit for bit; cost with 1k / 10k entries
+using Canales;
+using Godot;
+
+namespace SpikeGodot;
+
+public static class Bench
+{
+    public static void Run(string mode, Cfg c, Action<string> log)
+    {
+        var rd = RenderingServer.CreateLocalRenderingDevice();
+        log($"# device='{rd.GetDeviceName()}' (local RenderingDevice, no render)");
+        try
+        {
+            if (mode == "coste") Coste(rd, c, log, false);
+            else if (mode == "coste8") Coste(rd, c, log, true);
+            else if (mode == "equivb") EquivB(rd, c, log);
+            else if (mode == "equiv") Equiv(rd, c, log);
+            else if (mode == "fuentes") FuentesGpu(rd, c, log);
+            else log("modes: coste equiv fuentes");
+        }
+        finally { rd.Free(); }
+    }
+
+    // ------------------------------------------------------------------ K1, K3, K4, K5 (S-7b)
+    public static readonly (string name, int mode, bool flag)[] Variants =
+        [("none", 0, false), ("dense", 1, false), ("S7", 2, false), ("S7F", 2, true), ("P", 3, false), ("PF", 3, true), ("TF", 4, true)];
+
+    /// <summary>Cost map of S-7 (same seeds); side in cells; cluster > 0 puts every acequia inside a centred square of that side.</summary>
+    public static (Geo g, int[] v0) CostMap(Cfg c, int side, int acequias, bool diagonal, int cluster = 0)
+    {
+        var k = c.coste; int n = side; var rng = new Rng(k.semilla);
+        var z = new float[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) z[y * n + x] = -0.001f * 2f * (x + y) + (float)(rng.Unit() * 0.1 - 0.05);
+        var g = new Geo(n, n, 2f, z);
+        var ar = new Rng(k.semilla + 1);
+        int span = cluster > 0 ? cluster : n, off = cluster > 0 ? (n - cluster) / 2 : 0;
+        for (int a = 0; a < acequias; a++)
+        {
+            int kind = ar.Int(3), x0 = off + ar.Int(span - k.celdas_por_acequia - 2), y0 = off + ar.Int(span - k.celdas_por_acequia - 2), len = k.celdas_por_acequia;
+            List<(int x, int y)> chain = kind switch
+            {
+                0 => Enumerable.Range(0, len).Select(t => (x0 + t, y0)).ToList(),
+                1 => Enumerable.Range(0, len).Select(t => (x0, y0 + t)).ToList(),
+                _ => Trazado.Chain(x0, y0, x0 + len / 2, y0 + len / 2, diagonal, n)
+            };
+            for (int t = 0; t + 1 < chain.Count; t++)
+            {
+                var (o, d) = Trazado.LinkOf(chain[t], chain[t + 1], n); int j = g.Nb(o, d);
+                g.SetChannel(o, d, 0.5f, MathF.Min(z[o], z[j]) - 0.3f);
+            }
+        }
+        g.Derive();
+        var v0 = new int[g.N]; int sheet = (int)Math.Round(k.lamina_m * 4f / c.agua.UnitM3);
+        for (int i = 0; i < g.N; i++) v0[i] = sheet + (g.Wc[i] > 0 ? (int)(g.Wc[i] * g.Lc[i] * (g.Z[i] - g.Zc[i]) / (float)c.agua.UnitM3) : 0);
+        return (g, v0);
+    }
+
+    /// <summary>K1/K3: one group per load; "none" is measured inside every group; passes interleaved across the group.</summary>
+    private static void Coste(RenderingDevice rd, Cfg c, Action<string> log, bool eight)
+    {
+        var k = c.coste;
+        var loads = eight
+            ? new List<(string, int, int, int)> { ("8km-N0", 4000, 0, 0), ("8km-N800", 4000, 800, 0), ("8km-N8000", 4000, 8000, 0) }
+            : new List<(string, int, int, int)> { ("4km-N0", 2000, 0, 0), ("4km-N200", 2000, 200, 0), ("4km-N200-agrupada", 2000, 200, 500), ("4km-N2000", 2000, 2000, 0) };
+        string[] pick = eight ? ["none", "S7", "PF", "TF"] : Variants.Select(v => v.name).ToArray();
+        log($"COSTE sheet {k.lamina_m} m everywhere, dt {k.dt_s} s, warm {k.calentamiento}, {k.pasadas} passes x {k.subpasos} substeps interleaved, acequias of {k.celdas_por_acequia} cells (straight E, straight S, 45° chain; seeds of S-7), every tile dispatched");
+        foreach (var (load, side, na, cluster) in loads)
+        {
+            var (g, v0) = CostMap(c, side, na, false, cluster);
+            var group = new List<(string name, GpuCanal s)>();
+            try
+            {
+                foreach (var (name, mode, flag) in Variants.Where(v => pick.Contains(v.name))) group.Add((name, new GpuCanal(rd, g, c.agua, mode, v0, flag)));
+                foreach (var (_, s) in group) s.Time(k.dt_s, k.calentamiento);
+                var res = group.ToDictionary(v => v.name, _ => new List<double>());
+                for (int pass = 0; pass < k.pasadas; pass++) foreach (var (name, s) in group) res[name].Add(s.Time(k.dt_s, k.subpasos));
+                double baseMed = Med(res["none"]); int tiles = ((side + 15) / 16) * ((side + 15) / 16);
+                foreach (var (name, s) in group)
+                {
+                    double med = Med(res[name]), max = res[name].Max();
+                    log($"COSTE {load} {name}: ms_per_substep median={Log.F(med, "0.000")} max={Log.F(max, "0.000")} passes={string.Join('/', res[name].Select(x => Log.F(x, "0.000")))} vs_none={Log.F(100 * (med - baseMed) / baseMed, "0.0")}% channel_cells={s.Channels} marked_tiles={s.MarkedTiles}/{tiles} ({Log.F(100.0 * s.MarkedTiles / tiles, "0.0")}%) channel_bytes_MB={Log.F(s.ChannelBytes / 1048576.0, "0.0")} imbalance={s.Imbalance()}");
+                }
+            }
+            finally { foreach (var (_, s) in group) s.Dispose(); }
+        }
+    }
+
+    private static double Med(List<double> v) { var s = v.OrderBy(x => x).ToArray(); return s[s.Length / 2]; }
+
+    // ------------------------------------------------------------------ M19, M20 (water)
+    /// <summary>K6/K7: the S-7 cases with the geometry quantized to the record units; every layout, two runs and a split run.</summary>
+    private static void EquivB(RenderingDevice rd, Cfg c, Action<string> log)
+    {
+        foreach (var name in new[] { "S-1x1-w1", "SCs-1x1-w1", "D-1x1-w1", "C3KF", "compuerta" })
+        {
+            var twin = Escenarios.RunTwin(c, Packing.QuantizeCase(Escenarios.Build(c, name)), 16, out var ns);
+            string? refHash = null;
+            foreach (var (vname, mode, flag) in Variants.Where(v => v.mode >= 2))
+            {
+                var hashes = new List<string>(); long imb = 0; int ext = 0, marked = 0;
+                foreach (int split in new[] { 0, 0, 7 })
+                {
+                    var cs = Packing.QuantizeCase(Escenarios.Build(c, name));
+                    using var s = new GpuCanal(rd, cs.G, c.agua, mode, cs.V0, flag);
+                    double carry = 0;
+                    for (int st = 0; st < ns.Count; st++)
+                    {
+                        if (cs.BeforeStep != null) { cs.BeforeStep(cs, st); s.UploadChannels(); }
+                        var u = CanalWater.InflowUnits(ref carry, cs.Q, ns[st], c.agua.paso_mundo_s, c.agua.UnitM3);
+                        s.Step(ns[st], u, split);
+                    }
+                    imb = Math.Max(imb, Math.Abs(s.Imbalance())); ext = s.ExtendedCells; marked = s.MarkedTiles;
+                    hashes.Add($"{Fnv.Add(Fnv.Seed, s.ReadV()):x16}");
+                }
+                refHash ??= hashes[0];
+                log($"EQUIVB {name} {vname}: steps={ns.Count} hash run1/run2/split7={string.Join('/', hashes)} deterministic={hashes.Distinct().Count() == 1} equals_S7={hashes[0] == refHash} extended_cells={ext} marked_tiles={marked} max_abs_imbalance={imb} twin_hashV={twin.HashV():x16} twin_imbalance={twin.Imbalance()}");
+            }
+        }
+    }
+
+    private static void Equiv(RenderingDevice rd, Cfg c, Action<string> log)
+    {
+        foreach (var name in new[] { "D-1x1-w1", "SCs-1x1-w1", "S-1x1-w1", "C3KF", "C2", "compuerta" })
+        {
+            var twin = Escenarios.RunTwin(c, Escenarios.Build(c, name), 16, out var ns);
+            var hashes = new List<string>(); int[]? vg = null; long imb = 0;
+            foreach (int split in new[] { 0, 0, 7 })
+            {
+                var cs = Escenarios.Build(c, name);
+                using var s = new GpuCanal(rd, cs.G, c.agua, 2, cs.V0);
+                double carry = 0;
+                for (int st = 0; st < ns.Count; st++)
+                {
+                    if (cs.BeforeStep != null) { cs.BeforeStep(cs, st); s.UploadChannels(); }
+                    var u = CanalWater.InflowUnits(ref carry, cs.Q, ns[st], c.agua.paso_mundo_s, c.agua.UnitM3);
+                    s.Step(ns[st], u, split);
+                }
+                vg = s.ReadV(); imb = s.Imbalance();
+                hashes.Add($"{Fnv.Add(Fnv.Seed, vg):x16}");
+            }
+            var vt = twin.V; long diff = 0, maxd = 0, sumG = 0, sumT = 0;
+            for (int i = 0; i < vt.Length; i++) { long d = Math.Abs((long)vt[i] - vg![i]); if (d != 0) diff++; maxd = Math.Max(maxd, d); sumG += vg[i]; sumT += vt[i]; }
+            log($"EQUIV {name}: steps={ns.Count} substeps={ns.Sum()} gpu_hash run1/run2/split7={string.Join('/', hashes)} gpu_deterministic={hashes.Distinct().Count() == 1} twin_hashV={twin.HashV():x16} gpu_equals_twin={hashes[0] == $"{twin.HashV():x16}"} cells_differing={diff}/{vt.Length} max_cell_diff_units={maxd} volume_gpu_m3={Log.F(sumG * c.agua.UnitM3, "0.000")} volume_twin_m3={Log.F(sumT * c.agua.UnitM3, "0.000")} rel_volume_diff={Log.F(sumT == 0 ? 0 : (double)(sumG - sumT) / sumT, "0.0e0")} gpu_imbalance={imb} twin_imbalance={twin.Imbalance()}");
+        }
+    }
+
+    // ------------------------------------------------------------------ M20 (integers): apply_sources
+    private static void FuentesGpu(RenderingDevice rd, Cfg c, Action<string> log)
+    {
+        var p = c.fuentes;
+        foreach (var contract in new[] { "BT", "B" })
+        {
+            var twin = Fuentes.Run(p, contract, 1, c.agua.retardo_r);
+            foreach (bool par in new[] { false, true })
+            {
+                var rng = new Rng(p.semilla); Fuentes.Shadufs(p, rng); var v0 = Fuentes.Initial(p, rng);
+                using var a = new GpuCanal.Apply(rd, v0, 4096);
+                ulong h = Fnv.Seed;
+                foreach (var list in twin.Lists) { a.Run(list, contract == "BT", par); h = Fnv.Add(h, a.Served(list.Length)); h = Fnv.Add(h, a.V()); }
+                log($"FUENTES-GPU {contract} {(par ? "parallel" : "serial")}: steps={twin.Lists.Count} gpu_hash={h:x16} twin_hash={twin.Hash:x16} identical={h == twin.Hash}");
+            }
+        }
+        // cost on a 4 km water buffer
+        var big = new int[4_000_000]; var r2 = new Rng(5); for (int i = 0; i < big.Length; i++) big[i] = r2.Int(4000);
+        foreach (int count in p.entradas_coste)
+            foreach (bool par in new[] { false, true })
+            {
+                using var a = new GpuCanal.Apply(rd, big, count);
+                var e = new List<Entry>(); var r3 = new Rng(9);
+                for (int k = 0; k < count; k++) e.Add(new Entry { Cell = r3.Int(big.Length), Amount = 1 + r3.Int(2000), Kind = k % 10 == 0 ? 1 : k % 10 == 1 ? 2 : 0, Dest = r3.Int(big.Length), System = k % 3, Requester = k });
+                var list = Fuentes.Canonical(e); var ms = new List<double>();
+                for (int rep = 0; rep < 23; rep++) { double t = a.Run(list, true, par); if (rep >= 3) ms.Add(t); }
+                log($"FUENTES-COSTE entries={count} {(par ? "parallel" : "serial")}: ms median={Log.F(Med(ms), "0.000")} max={Log.F(ms.Max(), "0.000")} (submit + sync, wall clock)");
+            }
+    }
+}

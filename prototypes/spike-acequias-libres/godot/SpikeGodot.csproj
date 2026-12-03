@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) / Fecha: 2026-12-03. Plantilla de la base v1.1 (vía spike-humedad-acuifero-b); enlaza la gemela de ../sim -->
+  <!-- El nombre debe ser <assembly_name>.csproj o Godot no lo compila (docs/90-referencias/godot/version.md). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>SpikeGodot</RootNamespace>
+    <AssemblyName>SpikeGodot</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\sim\Params.cs;..\sim\Solver.cs;..\sim\Trazado.cs;..\sim\Escenarios.cs;..\sim\Fuentes.cs;..\sim\Empaquetado.cs" Link="sim\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
