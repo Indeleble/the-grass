@@ -2,8 +2,9 @@
 titulo: Ficha de versión del motor (Godot)
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-20
+fecha: 2026-12-03
 relacionados:
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
   - CLAUDE.md
   - global.json
   - src/Game/TheGrass.Game.csproj
@@ -24,6 +25,16 @@ relacionados:
 | Riesgo | **ALTO**: Godot 4.7 queda en el borde o fuera del corte del modelo. Las API de C# no se escriben de memoria |
 | Fuente de API durante el desarrollo | Context7: `/godotengine/godot-docs/__branch__4.7`. Si no basta, la documentación oficial de Godot |
 | Última verificación | 2026-11-20 |
+
+## Runtime de referencia y rutas críticas (ADR-0021)
+
+- **Runtime de referencia: .NET 8**, el del juego exportado (8.0.34 en SP-10), SimCli y los tests. **El juego lanzado desde el editor corre en .NET 10** (10.0.15 en SP-10); no se fija su runtime (D11).
+- Rutas críticas, **pendientes de implementar** (aún no hay cargador de mods ni SimCli); las lista `/smoke-check`:
+
+| Ruta | Qué comprueba | Cuándo | Origen |
+|---|---|---|---|
+| Hash editor / SimCli | Mismo hash en la partida corta de referencia (semilla fija) entre el juego lanzado desde el editor y SimCli. Si difiere, es un defecto de determinismo a investigar | Desde que existan SimCli y una partida que lanzar desde el editor | ADR-0021 D11 |
+| Cargador en el juego exportado | Un guion exporta el juego y pasa la batería de SP-10: mod de datos, de código y de recursos; mod que falla; `.pck` con ruta ajena y con script. Necesita las plantillas de exportación, que no están en el repositorio | Al cerrar la historia del cargador, en cada cambio de Godot (`/setup-engine upgrade`) y antes de publicar una versión | ADR-0021 D13 |
 
 ## Cambios incompatibles y API obsoletas
 
