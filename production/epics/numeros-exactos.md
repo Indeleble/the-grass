@@ -41,7 +41,7 @@ Los demás TR que cita ADR-0004 (terra-003, alm-002, nec-002, obras-001, edif-00
 | 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Lista | 0004 |
 | 011 | [Tipos numéricos en `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0004 |
 
-**Readiness de la 001** (`/story-readiness`, 2026-12-03): pendiente.
+**Readiness de la 001** (`/story-readiness`, 2026-12-03): **READY**. Especificación aprobada, ADR-0004 aprobado y en su versión (2026-11-30), manifiesto 2026-12-03c, 2 archivos, 4 criterios más rendimiento, sin dependencias ni preguntas abiertas. Dos salvedades: TR-determinismo-004 figura como `resuelto` (vigente según la leyenda del registro; la lista de la skill dice `activo`), y antes de `/dev-story` hace falta el permiso del usuario para las dos carpetas nuevas.
 
 Notas de la división (2026-12-03):
 - Las reglas de calidad de los `.csproj` ya están en `Directory.Build.props`: ninguna historia las crea.
