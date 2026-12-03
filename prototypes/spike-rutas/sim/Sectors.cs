@@ -15,7 +15,7 @@ public sealed class Sectors
     public Sectors(Nav g, int size)
     {
         G = g; S = size; Shift = size == 16 ? 4 : size == 32 ? 5 : throw new ArgumentException("sector must be 16 or 32");
-        SW = g.W / S; NS = SW * SW; Local = new byte[g.N]; SecFirst = new int[NS]; SecCount = new int[NS]; SecCap = new int[NS];
+        SW = (g.W + S - 1) / S; NS = SW * SW; Local = new byte[g.N]; SecFirst = new int[NS]; SecCount = new int[NS]; SecCap = new int[NS];
         RCap = NS + NS / 4; RSec = new int[RCap]; RComp = new int[RCap]; RCx = new int[RCap]; RCy = new int[RCap]; RSlow = new int[RCap]; RSize = new int[RCap];
         Adj = new List<int>[RCap]; stack = new int[S * S];
         SlowMin = (int)Math.Floor(1024 / Math.Max(g.Rp.factor_camino_tierra, g.Rp.factor_sustrato.Max()));
@@ -54,9 +54,10 @@ public sealed class Sectors
     void Flood(int s)
     {
         var g = G; int W = g.W; int x0 = (s % SW) << Shift, y0 = (s / SW) << Shift; int n = 0;
-        for (int y = y0; y < y0 + S; y++) Array.Clear(Local, y * W + x0, S);
-        for (int y = y0; y < y0 + S; y++)
-            for (int x = x0; x < x0 + S; x++)
+        int x1 = Math.Min(x0 + S, W), y1 = Math.Min(y0 + S, W);   // the last row/column of sectors may be partial
+        for (int y = y0; y < y1; y++) Array.Clear(Local, y * W + x0, x1 - x0);
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++)
             {
                 int c = y * W + x; if (Local[c] != 0 || g.Slow[c] == 0) continue;
                 if (++n > 255) throw new InvalidOperationException("more than 255 regions in a sector");
@@ -68,7 +69,7 @@ public sealed class Sectors
                     for (int d = 0; d < 8; d++)
                     {
                         int nx = qx + Nav.DX[d], ny = qy + Nav.DY[d];
-                        if (nx < x0 || ny < y0 || nx >= x0 + S || ny >= y0 + S) continue;
+                        if (nx < x0 || ny < y0 || nx >= x1 || ny >= y1) continue;
                         int m = ny * W + nx; if (Local[m] != 0 || g.Step(q, qx, qy, d) == 0) continue;
                         Local[m] = lab; stack[sp++] = m;
                     }
@@ -97,16 +98,17 @@ public sealed class Sectors
     void Edges(int s)
     {
         var g = G; int W = g.W; int x0 = (s % SW) << Shift, y0 = (s / SW) << Shift;
-        for (int y = y0; y < y0 + S; y++)
+        int x1 = Math.Min(x0 + S, W), y1 = Math.Min(y0 + S, W);
+        for (int y = y0; y < y1; y++)
         {
-            bool edgeRow = y == y0 || y == y0 + S - 1;
-            for (int x = x0; x < x0 + S; x += edgeRow ? 1 : S - 1)
+            bool edgeRow = y == y0 || y == y1 - 1;
+            for (int x = x0; x < x1; x += edgeRow ? 1 : Math.Max(1, x1 - 1 - x0))
             {
                 int c = y * W + x; int l = Local[c]; if (l == 0) continue; int ra = SecFirst[s] + l - 1;
                 for (int d = 0; d < 8; d++)
                 {
                     int nx = x + Nav.DX[d], ny = y + Nav.DY[d];
-                    if (nx >= x0 && ny >= y0 && nx < x0 + S && ny < y0 + S) continue;
+                    if (nx >= x0 && ny >= y0 && nx < x1 && ny < y1) continue;
                     if (g.Step(c, x, y, d) == 0) continue;
                     int rb = RegionOf(ny * W + nx); if (rb < 0) continue;
                     if (!Adj[ra].Contains(rb)) { Adj[ra].Add(rb); Adj[rb].Add(ra); }

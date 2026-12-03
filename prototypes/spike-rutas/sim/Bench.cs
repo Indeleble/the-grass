@@ -15,11 +15,12 @@ public sealed class Env
 
 public static class Bench
 {
+    public static int Dilate = 1;   // corridor dilation in sectors (option C); --dilate
     static string F(double v, string f = "0.000") => Registro.F(v, f);
 
     public static Env Make(Args a, P p, Registro log, int sector = 16)
     {
-        var rp = Json.Load<RP>(Json.Path_(a, "rutas", "rutas.params.json"));
+        var rp = Json.Load<RP>(Json.Path_(a, "rutas", "rutas.params.json")); Dilate = a.Int("dilate", 1); log.Line($"# corridor dilate={Dilate}");
         rp.colonos = a.Int("colonos", rp.colonos);
         var t0 = Stopwatch.GetTimestamp();
         var w = new World(p, a.Str("seed", "valle-1")) { Threads = Environment.ProcessorCount }; w.Run();
@@ -68,7 +69,7 @@ public static class Bench
     {
         if (alg == Alg.A) return s.AStar(src, dst, 100, false);
         if (alg == Alg.Aw) return s.AStar(src, dst, 150, false);
-        if (!s.Corridor(sec, src, dst, 1)) return -1;
+        if (!s.Corridor(sec, src, dst, Dilate)) return -1;
         int r = s.AStar(src, dst, alg == Alg.C ? 100 : 150, true);
         if (r < 0) { fallbacks++; r = s.AStar(src, dst, alg == Alg.C ? 100 : 150, false); }
         return r;

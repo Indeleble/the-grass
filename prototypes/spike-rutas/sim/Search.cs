@@ -43,7 +43,7 @@ public sealed class NodeStore
         {
             stamp[p] = gen; idx[p] = Used++;
             if (Used * 256 > G.Length) { Array.Resize(ref G, G.Length * 2); Array.Resize(ref Aux, G.Length); Array.Resize(ref Par, G.Length); }
-            Array.Fill(G, int.MaxValue, idx[p] << 8, 256);
+            Array.Fill(G, int.MaxValue, idx[p] << 8, 256); Array.Clear(Aux, idx[p] << 8, 256);
         }
         return (idx[p] << 8) | ((y & 15) << 4) | (x & 15);
     }
@@ -76,7 +76,8 @@ public sealed class Searcher
             int ci = S.Index(x, y); int gc = S.G[ci];
             if ((long)(key >> 24) != gc + (long)Hw(x, y, tx, ty, wPct)) continue;   // stale entry
             if (c == dst) { Rebuild(src, dst); return gc; }
-            Expanded++;
+            if (S.Aux[ci] != 0) continue;   // closed: no reopening (weighted A* keeps its 1.5 bound without it)
+            S.Aux[ci] = 1; Expanded++;
             for (int d = 0; d < 8; d++)
             {
                 int cost = g.Step(c, x, y, d); if (cost == 0) continue;
