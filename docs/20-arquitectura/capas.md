@@ -2,8 +2,9 @@
 titulo: Arquitectura — ensamblados, capas y dueños
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-30
+fecha: 2026-12-03
 relacionados:
+  - docs/40-decisiones/adr-0022-avisos.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/requisitos-tecnicos.md
   - docs/10-sistemas/mapa-de-sistemas.md
@@ -28,6 +29,8 @@ relacionados:
 
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016 (aprobado):** módulo `TheGrass.Simulation.Geometry` y lectores de captura `TheGrass.Simulation.Preview` dentro de `Simulation` (sin ensamblado nuevo); hilo de trabajo de `Presentation` para la vista previa; `SimCli → Presentation` en el diagrama de ensamblados; dueño nuevo «geometría»; decisión 13 (mods en el MVP) cerrada.
 
+> **Actualizado 2026-12-03 con ADR-0022 (aprobado):** el núcleo de los avisos (identidad, F2, escalada, vivos e inundaciones) es un sistema de `Simulation`, con hash y guardado; la lista, el historial y F1 son de `Presentation`. Pregunta 3, resuelta.
+
 Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR citados. Mods en el MVP (decisión 13 de `vision-general.md`, cerrada el 2026-12-02): solo el registro de contenido con parches y la frontera de `ModApi`, sin cargador.
 
 ## Ensamblados (premisa)
@@ -50,10 +53,10 @@ Mods de código: solo `ModApi` (CLAUDE.md). Se ejecutan dentro de la simulación
 Las capas fijan el sentido de las dependencias en tiempo de compilación: una capa solo conoce las de abajo. Dentro del paso las lecturas cruzadas se resuelven por el orden de fases y por lo publicado el paso o el día anterior (mapa de sistemas, «Ciclos y cómo se rompen»), no por referencias hacia arriba: un sistema de abajo que necesita algo de uno de arriba lo recibe como dato publicado detrás de una interfaz definida abajo.
 
 - **Base:** bucle y calendario (`partida/tiempo`), cola de comandos, azar por clave, números exactos, geometría del dominio (`Simulation.Geometry`: primitivas en enteros de milímetro, sin estado; ADR-0016 la sitúa en «Núcleo y Presentación» y aquí va abajo porque la usan caminos, terraformación, obras hidráulicas, zonas y edificios), registro de contenido y validación de `data/`, publicación, guardado y hash, estado de la partida (`partida/inicio-y-fin`, parte de estado), recursos y materiales (catálogo y traspasos).
-- **Núcleo — mundo:** rejilla del terreno, generación del mapa, agua (contrato, planificador, gemela, publicación), clima, suelo, vegetación, caminos.
+- **Núcleo — mundo:** rejilla del terreno, generación del mapa, agua (contrato, planificador, gemela, publicación), clima, suelo, vegetación, caminos, avisos (núcleo: registro en la simulación; los emisores publican por `IAlertSink`, definido abajo; ADR-0022).
 - **Núcleo — economía y colonia:** almacenamiento, zonas, obras, edificios, recolección, minería, logística/transporte; atributos, necesidades, trabajo, ciclo de vida, colonos/transporte.
 - **Funcionalidad:** terraformación (sus reglas de plano y tramo; la altura es de la rejilla), procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin (secuencia de creación y final).
-- **Presentación** (`Presentation` y `Game`): cámara y controles, herramientas de trazado (base y extensión), capas de información y panel del colono, avisos (presentación: F1, sonido, historial visible), ciclo de luz, opciones y mods, pantallas de creación y final.
+- **Presentación** (`Presentation` y `Game`): cámara y controles, herramientas de trazado (base y extensión), capas de información y panel del colono, avisos (en `Presentation`: lista, orden, agrupación, nuevo/visitado/descartado, historial, F1; el planificador decide la pausa; en `Game`: panel y sonido), ciclo de luz, opciones y mods, pantallas de creación y final.
 
 Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcleo; obras ejecuta tramos de terraformación a través de un contrato (`ITramoEmitter`, interno), no al revés. La altura y la columna de estratos son estado de la rejilla (Núcleo), que terraformación y minería cambian por comando.
 
@@ -93,7 +96,8 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | riego | Nada propio salvo el agua llevada por un colono (saldo) | Tareas de riego | Agua, obras hidráulicas, cultivos |
 | cultivos | Celdas con cultivo (disperso), rotación por zona | Cobertura y consumo de cultivo, cosecha | Suelo, agua, clima, zonas, trabajo |
 | ocio | Rejilla de paseo, intenciones | Destinos de paseo | Necesidades, trabajo, caminos, colonos/transporte |
-| avisos (simulación) | Sucesos y estados emitidos, registro de vivos, registro de inundaciones de la estación | Sucesos con clave e identidad | Todos los emisores |
+| avisos (simulación, ADR-0022) | Búfer de publicaciones del paso, identidad, F2 y escalada, registro de vivos, huellas de islas en espera, registro de inundaciones de la estación (con hash y guardado) | `IAlertSink` para los emisores; sucesos y tabla de vivos publicados; críticas y escaladas en el resultado del paso | Todos los emisores; sitios que entran y salen de Inundado (hidrología); vecindad y huellas (caminos, ADR-0014) |
+| avisos (`Presentation`) | Lista, historial y su tope, nuevo/visitado/descartado, F1 (se guardan en la sección `presentacion`, fuera del hash) | Lista ordenada y agrupada para `Game`; visitar y descartar no son comandos | Sucesos y tabla de vivos publicados; respuesta del planificador sobre la pausa |
 | inicio y fin | Estado de la partida (Sin partida, Creando, En curso, Terminada), resumen | Estado y fases de creación | Generación, ciclo de vida |
 | Presentación | Estado de herramientas (plano en curso, historial, imán, guías), cola de consultas de vista previa y sus capturas (`WorldCapture`), cámara, selección, filtro de luz, preferencias de sesión, ajustes del jugador | `ViewInterest` con la región de la herramienta abierta (no es comando ni estado) | Publicación de la simulación; `Simulation.Geometry` y evaluadores; comandos hacia ella |
 
@@ -109,7 +113,7 @@ Funcionalidad:  terraformación · procesos · obras hidráulicas · riego · cu
 Núcleo/colonia: almacenamiento · zonas · obras · edificios · recolección · minería · logística
                 atributos · necesidades · trabajo · ciclo de vida · colonos/transporte
                  ▲
-Núcleo/mundo:   rejilla del terreno · generación · agua ◀─ IWaterSolver (gemela | WaterGpu) · clima · suelo · vegetación · caminos
+Núcleo/mundo:   rejilla del terreno · generación · agua ◀─ IWaterSolver (gemela | WaterGpu) · clima · suelo · vegetación · caminos · avisos (registro)
                  ▲
 Base:           tiempo/bucle · comandos · azar · números exactos · geometría · registro de contenido · publicación · guardado/hash · recursos
 
@@ -129,4 +133,4 @@ Hilos (ejecución):
 ## Preguntas abiertas
 1. Cerrada (ADR-0011): `TheGrass.Presentation` y `tests/Presentation.Tests`.
 2. [PREGUNTA] Recursos en Base (el mapa de sistemas lo pone en Base; aquí también, porque casi todo traspasa recursos).
-3. [PREGUNTA] Dónde viven la identidad y la histéresis de los avisos (TR-avisos-001): propuesta, en la simulación (usan tiempo de mundo y entran en el guardado); F1 y el sonido, en Presentación.
+3. Cerrada (ADR-0022 D1, aprobado el 2026-12-03; TR-avisos-001): identidad, F2, escalada y registros en `Simulation`; lista, historial y F1 en `Presentation`; sonido en `Game`.

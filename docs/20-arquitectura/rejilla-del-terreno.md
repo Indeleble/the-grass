@@ -2,8 +2,9 @@
 titulo: Arquitectura — rejilla del terreno y generación
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-30
+fecha: 2026-12-03
 relacionados:
+  - docs/40-decisiones/adr-0023-microclima.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/requisitos-tecnicos.md
   - docs/20-arquitectura/agua-nucleo.md
@@ -27,6 +28,8 @@ relacionados:
 > **Actualizado 2026-12-01:** las preguntas 1, 2, 3 y 5 se decidieron en ADR-0008; donde este documento y el ADR difieran, manda el ADR.
 >
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** sección «Generación» rehecha con SP-1, SP-1b y ADR-0009 (se quita el riesgo de `string.Normalize`); filas de humedad y guardado de la tabla de capas al día. ADR-0008, 0009, 0012 y 0013, aprobados.
+
+> **Actualizado 2026-12-03 con ADR-0023 (aprobado):** fila del microclima de la tabla de capas (celda de 8 m).
 
 Requisitos: TR-mapa-001 a 011, TR-terra-002, 005, 006, 008 a 011, TR-min-006, TR-veg-002, TR-suelo-001, TR-zonas-001 y 004, TR-cult-001, TR-cam-009. Deciden ADR-0008 (rejilla), ADR-0009 (generación, tras SP-1 y SP-1b), ADR-0012 (guardado) y ADR-0013 (humedad).
 
@@ -56,7 +59,7 @@ Requisitos: TR-mapa-001 a 011, TR-terra-002, 005, 006, 008 a 011, TR-min-006, TR
 | Uso y barro de caminos | caminos | Dispersa con decaimiento perezoso (TR-cam-009) | pequeño |
 | Cultivos anuales | cultivos | Dispersa: solo celdas con cultivo (TR-cult-001) | pequeño |
 | Copas de vegetación | vegetación | Raster derivado de las plantas (TR-veg-002), recalculado por trozo sucio | 4 MB |
-| Microclima | clima | Rejilla gruesa (TR-clima-003) | pequeño |
+| Microclima | clima | Rejilla de **8 m** (`lado_microclima_celdas` = 4; 512 × 512): foto diaria de cuatro `double` por celda, en el hash y el guardado; entradas y capa de relieve derivadas (ADR-0023 D1 a D6). El usuario quiere valorar más adelante 4 m o 2 m | Foto 8,4 MB (33,6 MB a 8 km), con tres búferes; entradas y relieve ~8 MB (estimado) |
 | Celdas de paseo (32 m) | ocio | Rejilla gruesa, ~15.600 celdas a 4 km | pequeño |
 
 A 8 km todo lo denso se multiplica por 4. Presupuesto de ADR-0008 D9: ≤ 128 MB a 4 km y ≤ 512 MB a 8 km; el total denso en la CPU, con la foto de H, es de ~104 / ~416 MB.
@@ -100,3 +103,4 @@ Al aplicar un tramo: trozos sucios de la vista, cota efectiva al agua (`Elevatio
 3. Escalón vertical (TR-terra-008): decidido en ADR-0008 D6 (entidad de cara vertical).
 4. Normalización de la semilla: decidida en ADR-0009 D7 (NFC en la capa de entrada; la partida guarda y compara el texto ya normalizado).
 5. Presupuesto de memoria: decidido en ADR-0008 D9 (≤ 128 MB a 4 km, ≤ 512 MB a 8 km).
+6. [PREGUNTA] ¿La memoria del microclima (tres búferes de la foto más entradas y relieve, ~33 MB a 4 km, estimado en ADR-0023) cuenta contra los ≤ 128 MB de ADR-0008 D9? Si cuenta, con los ~104 MB actuales no cabe. Bajar la celda a 4 m o 2 m la multiplicaría por 4 o por 16.

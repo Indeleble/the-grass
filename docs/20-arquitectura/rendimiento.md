@@ -2,8 +2,10 @@
 titulo: Arquitectura — escalas y presupuestos de rendimiento
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-30
+fecha: 2026-12-03
 relacionados:
+  - docs/40-decisiones/adr-0023-microclima.md
+  - docs/10-sistemas/partida/guardado/especificacion.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/requisitos-tecnicos.md
   - docs/20-arquitectura/agua-nucleo.md
@@ -32,6 +34,8 @@ relacionados:
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** cifras de humedad, generación y guardado; R = 8; presupuestos de ADR-0009, 0012 y 0013. ADR-0002 está aprobado. Todo sale de una sola máquina (i7-13700HX, RTX 4070 Laptop).
 
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016 (aprobado):** cierre del día en **50 ms de simulación + 10 ms de publicación, separados** (decisión del usuario; notas de ADR-0002 y ADR-0010); presupuestos de la vista previa de ADR-0016 (fantasma ≤ 2 ms, consulta p95 < 100 ms, captura ≤ 0,5 ms; provisionales, sin medir); escala de colonos cerrada en 500 vivos con margen ×2.
+
+> **Actualizado 2026-12-03 con ADR-0023 (aprobado) y `partida/guardado` (aprobada):** la foto del microclima tiene 6 ms dentro de los 50 ms del cierre; sección propia para los presupuestos de guardado de ADR-0012.
 
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
@@ -92,7 +96,8 @@ Observación: el agua en el pico cabe a unas 10x con un paso de 60 s; **a 50x el
 |---|---|---|
 | Humedad, GPU por subpaso a 4 km, con render | ≤ 2,5 ms; como mucho un subpaso por paso; cuenta en el presupuesto de agua del fotograma | 0013 |
 | Generación de 4 km (60 s) | ≤ 5 s generación y remate, ≤ 5 s vista, el resto asentamiento; pico ≤ 512 MB | 0009 |
-| Guardado, 4 km / 8 km (provisionales) | Archivo ≤ 150 / 300 MB; parada ≤ 50 / 250 ms; guardado en segundo plano ≤ 2 / 6 s; carga ≤ 5 / 15 s | 0012 |
+| Guardado, 4 km / 8 km (provisionales) | Ver «Presupuestos de guardado» | 0012 |
+| Foto del microclima, 4 km (dentro de los 50 ms del cierre) | ≤ 6 ms en paralelo y ≤ 15 ms en un hilo (≤ 20 ms a 8 km en paralelo, provisional); publicación ≤ 0,1 ms de los 10 ms | 0023 D5 |
 | Memoria densa de la rejilla en la CPU | ≤ 128 MB a 4 km, ≤ 512 MB a 8 km (hoy ~104 / ~416) | 0008 |
 | Publicación en el cierre del día (fase 7) | ≤ 10 ms, tope propio y separado de los 50 ms de simulación del cierre | 0010 (nota del 2026-12-02) |
 
@@ -105,7 +110,17 @@ Cierra el conflicto 3 de la revisión de arquitectura (el presupuesto del cierre
 | Publicación | 7 | ≤ 10 ms (ADR-0010) | Lo que el cierre añade a la publicación del paso |
 | Total | | 60 ms | Un cierre de 58 ms cumple solo si cada parte está bajo su tope |
 
-Sigue abierto el **reparto de los 50 ms entre sistemas** (ADR-0013): el paso diario de suelo no está medido (TR-suelo-007).
+**Reparto de los 50 ms:** la foto del microclima tiene **6 ms** en paralelo (ADR-0023 D5; estimado, sin medir). Si no cabe, primero vegetación y el agua mantienen las sumas por celda de microclima y después se agranda la celda. Sigue abierto el resto del reparto entre sistemas (ADR-0013): el paso diario de suelo no está medido (TR-suelo-007).
+
+## Presupuestos de guardado (ADR-0012, P8; provisionales, en la máquina de medición)
+| Qué | 4 km | 8 km | Medido en SP-9 (estado sintético, 4 / 8 km) |
+|---|---|---|---|
+| Archivo | ≤ 150 MB | ≤ 300 MB | 38,6 / 225,9 MB |
+| Parada de la simulación | ≤ 50 ms | ≤ 250 ms | 22 / 122 ms (copia en la frontera, G-2); 0,49 / 2,19 s congelando (G-1) |
+| Guardado completo en segundo plano | ≤ 2 s | ≤ 6 s | 0,74 / 3,5 s |
+| Carga | ≤ 5 s | ≤ 15 s | 1,26 / 5,46 s |
+
+Faltan por medir una partida real, la lectura de la GPU en la parada, el hash del pie y la memoria (criterios 6 a 8 de ADR-0012). El guardado mínimo del MVP (`partida/guardado`) puede notarse como una parada breve y basta con el modo congelado, cuya parada medida supera la de la tabla (pensada para G-2): qué se le exige en el MVP está sin decidir (TR-guardado-006). La foto del microclima añade 8,4 MB (4 km) antes de comprimir (ADR-0023 D6), no incluidos en las medidas.
 
 ## Presupuestos de la vista previa (ADR-0016; provisionales, sin medir)
 Ningún spike los ha medido: el prototipo `geometria-uniones` solo midió la forma de las uniones con tramos rectos. Se miden en la primera historia de la herramienta de caminos (criterios 4 y 5 de ADR-0016); si fallan tras optimizar, se revisa D7 (alternativa 2) antes de construir el resto de herramientas.
@@ -141,6 +156,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | Rutas con la cola por paso y caché | TR-ctrans-001 a 003, TR-ocio-002 | SP-6 |
 | ~~Humedad y acuífero~~ (SP-7 y SP-7b). Faltan: vertido de la lluvia pendiente fundido en la entrada de lluvia (≤ 5 %), tope del hueco, caras cerradas, 8 km y otra GPU | TR-agua-009 | ADR-0013, primera historia |
 | Coste del paso diario de suelo y reparto de los 50 ms del cierre | TR-suelo-007 | primera historia |
+| Foto del microclima: coste con vegetación y agua reales, y con obras en todo el mapa; tolerancia del valle | TR-clima-003 | primera historia del microclima (ADR-0023, criterios 3, 5 y 6) |
 | Publicación del cierre contra sus 10 ms | TR-capas-005, TR-panel-001 | primera historia de publicación (ADR-0010) |
 | Fantasma (≤ 2 ms p95), consulta de vista previa (p95 < 100 ms) y captura (≤ 0,5 ms) | TR-trazado-001, 010; TR-terra-011 | primera historia de la herramienta de caminos (ADR-0016, criterios 4 y 5) |
 | Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |

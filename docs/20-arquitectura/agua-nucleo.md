@@ -2,8 +2,8 @@
 titulo: Diseño técnico del núcleo del agua
 sistema: transversal
 estado: borrador
-fecha: 2026-11-29
-relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
+fecha: 2026-12-03
+relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0023-microclima.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
 origen: sesión en paralelo adr-agua (sin usuario delante)
 ---
 
@@ -16,6 +16,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** R pasa de 3 a **8** pasos (notas posteriores de ADR-0001 y ADR-0002); §13 nueva con la humedad del suelo y el acuífero (ADR-0013); §2, §3, §4, §9, §10 y §11 completadas; el estado que se guarda lo fija ADR-0012. Donde este documento y un ADR difieran, manda el ADR.
 
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura:** §2, el caudal por cara (`flow`) queda en `float32` **solo como almacén**, única exención a la prohibición de `float` de ADR-0004 (decisión del usuario, 2026-12-02; TR-agua-023); §11, alcance del hash por solver (TR-determinismo-006); ajustes de render del adaptador de GPU por fijar (TR-agua-022).
+
+> **Actualizado 2026-12-03 con ADR-0023 (aprobado):** contrato de la lluvia de una tormenta (D7) en §2, §8 y §12.
 
 Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 
@@ -69,7 +71,15 @@ El resumen completo ocupa ~0,3 MB a 4 km (**E**).
 | `Rain` | unidades por celda en este paso, por región de clima. En tormenta, lo que se vierte a la lámina es la **lluvia pendiente** de cada celda (§13), dentro de esta misma entrada | — |
 | `SoilStepInput` | subpaso de humedad si toca, pasada de tormenta, trozos sucios de capas del suelo, aportes de riego, factores y descarga por tramo, petición de la foto de H (§13) | Estable, en enteros |
 
-La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por región y lo suma al paso siguiente: así no se pierde agua al redondear.
+La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por región y lo suma al paso siguiente: así no se pierde agua al redondear. En las tormentas no hace falta ese resto: el contrato siguiente es exacto.
+
+**Contrato de lluvia de una tormenta (ADR-0023 D7).**
+- En 2a, `agua.entradas` pide a clima la lluvia del paso k (`IRainSource.TryGetStormStep`, función pura de su estado y de k). Sin tormenta, nada.
+- Con tormenta, clima da la lámina total L (entero en la unidad mínima de lámina), la fracción acumulada antes y después del paso, F(j − 1) y F(j), en Q16, y la marca de primer paso. F(0) = 0 y F(D) = 65 536, con D la duración en pasos (60 a 180).
+- La lluvia del paso es ⌊L × F(j) / 65 536⌋ − ⌊L × F(j − 1) / 65 536⌋: la suma de los pasos es L exacta. Nunca lámina × fracción en `double`.
+- En el primer paso el núcleo hace la pasada de infiltración; el exceso de cada celda se vierte con la misma F (§13; ADR-0013 D4).
+- La forma son pesos enteros de `data/` (`hietograma_pesos`); en el MVP, uniforme. La validación exige duración ≥ 1 h con α > 0,7 y que ningún paso lleve más de la mitad de la lámina.
+- Clima no entrega nada de una tormenta fuera de su día y nunca escribe la entrada del agua.
 
 ### Parámetros (`data/agua/`)
 `retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
@@ -153,7 +163,7 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 Orden del paso (`partida/tiempo`, regla 12; subfases de ADR-0002 D3): fase 1 comandos; fase 2 con las subfases **2a `agua.entradas`** (cierra `CellDeltas` con extracciones y aportes pedidos desde el 2a anterior, suma por celda en orden estable y en enteros, añade la lluvia del paso y las ediciones de la fase 1), **2b `agua.paso`** (calcula N con el resumen k − R y envía la petición del paso k) y **2c `agua.publicacion`** (publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p, a partir de p + R). Los demás procesos de la fase 2 leen lo publicado en 2c. Las «fase 4» y «fase 5» de abajo y de ADR-0001 son 2b y 2c: es solo nombre.
 
 1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`. Un canal bajo una celda más alta (conducto bajo muro) es un caso a decidir en S-7 (§6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por `CellDeltas`: se aplican en la CPU en el cierre del día, tramo a tramo y pozos en orden de identificador (ADR-0013 D6). Hidrología aplica las de lámina al empezar el paso siguiente.
-2. **Fases 2 y 3 del paso k − 1 y 2a del paso k.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros en 2a: `CellDeltas`. `mundo/clima` da la lluvia del paso.
+2. **Fases 2 y 3 del paso k − 1 y 2a del paso k.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros en 2a: `CellDeltas`. `mundo/clima` da la lluvia del paso (contrato de §2; ADR-0023 D7).
 3. **2b (antes «fase 4»).** `BeginStep(k, entradas, N)` y `Advance`, atendidos por el hilo principal desde la cola del agua.
 4. **2c (antes «fase 5»).** La simulación publica (§9) el resumen k − R.
 
@@ -245,7 +255,7 @@ Registrados por la sesión principal (2026-11-29): la propuesta 011 ya existía 
 
 Además:
 - TR-agua-001 y TR-agua-003 pueden salir de `[PREGUNTA]` cuando se apruebe el ADR.
-- `mundo/clima` necesita el hietograma de diseño (lluvia repartida en 1–3 h, nunca en un paso): es una propagación de diseño, no un TR.
+- `mundo/clima` necesita el hietograma de diseño (lluvia repartida en 1–3 h, nunca en un paso): hecho (ADR-0023 D7, propagado a `mundo/clima` el 2026-12-03; TR-clima-007).
 
 ## Preguntas abiertas
 1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato interno de `maxDepth` (el tipo de `flow` quedó decidido el 2026-12-02: `float32` de almacén, §2), criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
