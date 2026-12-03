@@ -1,5 +1,8 @@
 # Revisiones — Capas de información
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Restos de ADR-0023 (aprobado el 2026-12-03): «por sitio» en la consulta de clima es la celda de microclima de 8 m (D1). Decisiones del usuario; `estado` sin cambios. Sin criterios nuevos (la consulta se prueba en herramientas de trazado, CA-96).
+
 ## Aprobación (2026-11-30)
 El usuario aprueba la especificación y sus pruebas.
 

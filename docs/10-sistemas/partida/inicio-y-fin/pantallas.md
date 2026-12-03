@@ -3,7 +3,7 @@ titulo: Pantallas de creación y de final de partida
 sistema: partida/inicio-y-fin
 estado: aprobado
 fecha: 2026-11-30
-relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md]
+relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/partida/guardado/especificacion.md]
 ---
 
 # Pantallas de creación y de final de partida
@@ -48,7 +48,7 @@ Entrar en una partida nueva se parece a abrir un mapa en blanco: una palabra, un
 8. **Resultado de la creación.**
    - **Éxito:** la pantalla se retira y el jugador ve el valle al amanecer del año 1, primavera, día 1, 06:00, en pausa y a 1x (inicio-y-fin, regla 4.6; `hora_inicio_h`). Sin tutorial, sin texto de bienvenida, sin aviso de nada: el mundo y las pilas lo cuentan.
    - **Fallo** (datos inválidos, fallo de generación o de asentamiento; inicio-y-fin, casos 3 y 4): vuelve a la pantalla de creación con **el error visible** en una banda propia sobre «Crear», con la causa legible («Dato inválido: `edad_max_fundador` menor que `edad_min_fundador`»; «No se pudo generar el valle con esta semilla»). La semilla escrita se conserva. No queda partida a medias. El error se queda hasta que el jugador cambie la semilla o pulse «Crear» de nuevo.
-9. **Confirmación al crear con otra partida en curso** (inicio-y-fin, caso 13). Diálogo modal con el texto «Empezar una partida nueva descartará la partida actual», botones «Cancelar» (foco por defecto) y «Descartar y crear». Esc o clic derecho = Cancelar. No ofrece guardar (el guardado es de `partida/guardado`, sin especificación): cuando exista, este diálogo ganará la opción «Guardar y crear» (Partes aplazadas).
+9. **Confirmación al crear con otra partida en curso** (inicio-y-fin, caso 13). Diálogo modal con el texto «Empezar una partida nueva descartará la partida actual», botones «Cancelar» (foco por defecto), «Guardar y crear» y «Descartar y crear». Esc o clic derecho = Cancelar. «Guardar y crear» sigue `partida/guardado`, regla 9: guarda como «Guardar»; si abre «Guardar como…», cancelarlo cancela también la creación; se crea solo si el guardado termina bien. El diálogo **no aparece** si la partida está sin cambios (guardado, regla 17): entonces «Crear» crea directamente. Es un solo diálogo: no se suma el de salida de guardado (reglas 18 y 19; cambio admin 2026-12-03).
 10. **Teclado y ratón** (el mando queda fuera del MVP; camara-y-controles). En esta pantalla no actúan los atajos globales de la partida (velocidad, capas, trazado): es una pantalla completa con sus teclas propias. En el campo, Intro = «Crear» y Esc = revertir el texto al que tenía al entrar al campo; fuera del campo, Esc = «Volver». Tab y Mayús+Tab recorren los controles; el foco siempre es visible.
 
 **Pantalla de final**
@@ -65,17 +65,17 @@ Entrar en una partida nueva se parece a abrir un mapa en blanco: una palabra, un
     Todos los números se formatean según el idioma. No se añade ninguna estadística nueva ni ningún cálculo (regla 12 de inicio-y-fin).
 14. **Las tres opciones** (inicio-y-fin, regla 11), como botones del mismo peso visual, en este orden y con este foco inicial: **«Seguir observando»** (foco por defecto, la menos destructiva), «Nueva partida» y «Salir al menú».
     - **Seguir observando:** cierra el panel y **desbloquea los controles de tiempo**; el tiempo **sigue En pausa** hasta que el jugador lo reanude (1 a 5, espacio); la partida sigue Terminada y el resumen no cambia. (Decisión del usuario, 2026-11-30: la opción no reanuda sola el tiempo (regla 11: «el jugador reanuda el tiempo»); propuesta a pruebas de inicio-y-fin: CA-28 dice «el tiempo corre», precisarlo.)
-    - **Nueva partida:** abre la pantalla de creación (con propuesta nueva) **sin pedir confirmación todavía**: la partida Terminada sigue existiendo hasta que se pulsa «Crear», y entonces rige la confirmación única de la regla 9 con el texto «Esta partida terminada se descartará». «Volver» devuelve al panel.
-    - **Salir al menú:** pide la misma confirmación al pulsarlo y vuelve al menú.
-    Así cada descarte del valle que se estaba mirando pide una sola confirmación, justo antes de producirse. (Decisión del usuario, 2026-11-30: confirmación también desde Terminada; propuesta a inicio-y-fin: extender el caso 13; si el guardado marca la partida como guardada, no se pide.)
-15. **Mientras se observa** (tras «Seguir observando»). Quedan disponibles la cámara, las capas de información y los controles de tiempo. Con el panel cerrado, Esc abre el menú de pausa (camara-y-controles; en él, el menú de opciones de `partida/opciones-y-mods` y la salida al menú, con la confirmación de descarte de la regla 14). Un **rótulo fijo y discreto** en una esquina dice «Partida terminada · Año N, estación, día D» (la fecha corre mientras pasa el tiempo) y lleva un botón «Resumen» que reabre el panel; desde el panel se vuelve a elegir. Las herramientas de construcción, trazado, zonas y órdenes quedan **desactivadas y ocultas**: la partida Terminada no puede cambiar su resultado (regla 11 de inicio-y-fin). (Decisión del usuario, 2026-11-30: solo mirar: cámara, capas y tiempo; sin herramientas que modifiquen el mundo; propuesta a inicio-y-fin.)
+    - **Nueva partida:** abre la pantalla de creación (con propuesta nueva) **sin pedir confirmación todavía**: la partida Terminada sigue existiendo hasta que se pulsa «Crear», y entonces rige la confirmación única de la regla 9 con el texto «Esta partida terminada se descartará» (con «Guardar y crear»; no aparece si está sin cambios). «Volver» devuelve al panel.
+    - **Salir al menú:** pide la misma confirmación al pulsarlo, con «Cancelar» (foco), «Guardar y salir» y su botón de descartar, y vuelve al menú. Sin cambios (guardado, regla 17), sale sin preguntar. «Guardar y salir» sale solo si el guardado termina bien (guardado, reglas 9 y 19).
+    Así cada descarte del valle que se estaba mirando pide una sola confirmación, justo antes de producirse. (Decisión del usuario, 2026-11-30: confirmación también desde Terminada; propuesta a inicio-y-fin: extender el caso 13; no se pide si la partida está sin cambios: `partida/guardado`, regla 17.)
+15. **Mientras se observa** (tras «Seguir observando»). Quedan disponibles la cámara, las capas de información y los controles de tiempo. Con el panel cerrado, Esc abre el menú de pausa, con las ocho entradas de `partida/guardado`, regla 1, también en una partida Terminada: «Guardar» sigue la regla 22 de guardado (no sobrescribe sin querer un guardado anterior al final) y «Salir al menú» usa un solo diálogo, el de la regla 14; «Salir del juego» y cerrar la ventana siguen la regla 18 de guardado (cambio admin 2026-12-03). Un **rótulo fijo y discreto** en una esquina dice «Partida terminada · Año N, estación, día D» (la fecha corre mientras pasa el tiempo) y lleva un botón «Resumen» que reabre el panel; desde el panel se vuelve a elegir. Las herramientas de construcción, trazado, zonas y órdenes quedan **desactivadas y ocultas**: la partida Terminada no puede cambiar su resultado (regla 11 de inicio-y-fin). (Decisión del usuario, 2026-11-30: solo mirar: cámara, capas y tiempo; sin herramientas que modifiquen el mundo; propuesta a inicio-y-fin.)
 16. **Con el panel abierto** se comporta como un panel modal (camara-y-controles): solo actúan sus teclas (Tab, Intro para la opción con foco, Esc = «Seguir observando»); espacio y 1 a 5 no reanudan el avance (inicio-y-fin, regla 10.2 y CA-27); un clic fuera no hace nada.
 17. **Pulsación accidental.** Para que el jugador que estaba pulsando teclas o clics en el momento de la extinción no active una opción sin querer, los controles del panel ignoran la entrada durante `pantalla_final_gracia_ms` desde que aparece.
-18. **Cargar una partida Terminada** muestra el mismo panel, con la misma información y las mismas opciones, en pausa (inicio-y-fin, caso 12; guardado).
+18. **Cargar una partida Terminada** muestra el mismo panel, con la misma información y las mismas opciones, en pausa (inicio-y-fin, caso 12; `partida/guardado`, regla 22). Al cargar otra partida desde ella rige la confirmación de guardado, regla 23, si tiene cambios.
 
 **Comunes (accesibilidad y presentación)**
 
-19. Rigen las reglas comunes de `interfaz/capas-de-informacion` (regla 11, no se redefinen): texto de al menos `texto_min_px` (parámetro de `interfaz/avisos`) y contraste WCAG 2.1 AA (4,5:1) sobre fondo propio (el panel de final no depende del valle de debajo); ningún dato se dice solo con color; foco de teclado siempre visible y todo operable con teclado y ratón; todos los textos traducibles, también los que llevan números; paleta de «alto contraste» elegida en opciones (`partida/opciones-y-mods`, sin definir aquí). La semilla y los nombres de colonos son datos del jugador y del juego y no se traducen.
+19. Rigen las reglas comunes de `interfaz/capas-de-informacion` (regla 11, no se redefinen): texto de al menos `texto_min_px` (parámetro de `interfaz/avisos`) y contraste WCAG 2.1 AA (4,5:1) sobre fondo propio (el panel de final no depende del valle de debajo); ningún dato se dice solo con color; foco de teclado siempre visible y todo operable con teclado y ratón; todos los textos traducibles, también los que llevan números (y los diálogos con «Guardar y …», cuyos requisitos comparte `partida/guardado`); paleta de «alto contraste» elegida en opciones (`partida/opciones-y-mods`, sin definir aquí). La semilla y los nombres de colonos son datos del jugador y del juego y no se traducen.
 20. **Nada que se anticipe.** Ninguna de las dos pantallas muestra lo que podría pasar: ni estimación de la creación, ni «te quedan N días» en la partida, ni ayuda sobre qué hacer. La pantalla de final solo cuenta lo ocurrido.
 
 ### Estados y transiciones
@@ -95,7 +95,8 @@ Los estados de la partida son de `inicio-y-fin` (Sin partida, Creando, En curso,
 - **tiempo:** el panel de final bloquea el avance normal; «Seguir observando» devuelve los controles.
 - **camara-y-controles:** teclas del campo y del panel modal; cámara quieta con el panel.
 - **capas-de-informacion y avisos:** reglas comunes de texto y accesibilidad; la pantalla de final no usa el panel de avisos.
-- **guardado, opciones-y-mods:** solo enlace (sin definir): guardar al descartar, mods activos y paleta.
+- **guardado:** «Guardar y crear», «Guardar y salir», marca «sin cambios», menú de pausa y carga de Terminada (sus reglas 1, 9, 17 a 19 y 22).
+- **opciones-y-mods:** solo enlace: mods activos y paleta.
 
 ## Fórmulas
 No hay fórmulas propias. El resumen es lectura de estados (inicio-y-fin, regla 12). Único invariante de presentación (decisión del usuario, 2026-11-30: comprobarlo como test): `fundadores + nacidos − fallecidos = 0` en el momento de la extinción, con `nacidos` sin fundadores (regla 13.5).
@@ -127,7 +128,7 @@ No hay fórmulas propias. El resumen es lectura de estados (inicio-y-fin, regla 
 | interfaz/capas-de-informacion | Débil | Reglas comunes de texto y accesibilidad | Capas disponibles al observar | Aprobada |
 | interfaz/avisos | Débil | `texto_min_px` | — | Aprobada |
 | colonos/ciclo-de-vida | Débil | Colonia extinta, nombre y edad del último colono, nacidos y fallecidos | — | Aprobada |
-| partida/guardado | Débil | — | Confirmación al descartar; carga de Terminada | Sin especificación |
+| partida/guardado | Débil | «Guardar y …», marca «sin cambios», menú de pausa | Confirmación al descartar; carga de Terminada | Aprobada |
 | partida/opciones-y-mods | Débil | Paleta de alto contraste; mods activos | — | Borrador |
 
 ## Parámetros (van a data/)
@@ -168,11 +169,10 @@ Este documento es el requisito de interfaz que pide inicio-y-fin. Lo que fija a 
 ## Partes aplazadas (fuera del MVP)
 - Selector de tamaño de 4 a 8 km (generación, regla 10): entra con la versión completa (D-A8).
 - Reservas, colonos y dureza configurables (D19: fijos por ahora).
-- «Guardar y crear» y «Guardar y salir» en las confirmaciones (con `partida/guardado`).
 - Selección de perfiles de datos en la creación. Los mods no se eligen en la creación: se gestionan en el menú principal (`partida/opciones-y-mods`, regla 16).
 - Historial de semillas, semillas favoritas y compartir semilla por enlace.
 - Mando (camara-y-controles: fuera del MVP).
-- Menú principal y menú de pausa: sin especificación propia. El menú de opciones y de mods es de `partida/opciones-y-mods` (se abre desde el menú principal y desde el de pausa); el de pausa es provisional en `camara-y-controles`. Estas pantallas solo suponen un menú principal con «Nueva partida» y «Salir».
+- Menú principal: sin especificación propia; el de pausa lo detalla `partida/guardado` (regla 1), que aporta además «Cargar partida» al principal (regla 2). El menú de opciones y de mods es de `partida/opciones-y-mods` (se abre desde el menú principal y desde el de pausa); Estas pantallas solo suponen un menú principal con «Nueva partida» y «Salir».
 
 ## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
 1. **inicio-y-fin, regla 12:** aclarar que «nacidos» no incluye a los fundadores y «fallecidos» sí.

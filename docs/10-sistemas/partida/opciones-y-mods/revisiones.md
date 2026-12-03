@@ -8,6 +8,13 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Opciones y mods
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Propagación de `partida/guardado` (aprobada el 2026-12-03), propuestas 1 y 7. Decisiones del usuario; no cambia `estado`.
+- Regla 26 nueva: opción «Guardado automático» en «Juego» (parámetro de guardado). Entra en la parte MVP.
+- Regla 20: dos rechazos más («versión anterior que ya no se admite» y «no se puede leer este archivo»); con la presentación dañada, además de la cámara por defecto, se rehace la lista de avisos y el historial empieza vacío.
+- `partida/guardado` deja de figurar «sin especificación» (regla 19, interacciones, dependencias).
+- Pruebas: CA-57 cuenta seis casos; CA-58 a CA-60 nuevos; nota de dependencia actualizada.
+
 ## Cambio admin (2026-12-02): propagación de ADR-0012
 Fuente: `docs/40-decisiones/adr-0012-guardado-y-carga.md` (D3, D6, D10–D14; «Propagaciones necesarias»). Modo admin; `estado` sin cambios.
 - Regla 19: huella por mod (ID, versión, huella de contenido que fije ADR-0021), orden de carga y hash de `data/` del conjunto; formato en ADR-0012.

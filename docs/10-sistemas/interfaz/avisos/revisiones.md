@@ -10,6 +10,10 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Propagación de `partida/guardado` (aprobada el 2026-12-03), propuesta 9: cerrada la fila «partida/guardado (sin especificación)» en Dependencias. Decisiones del usuario; `estado` sin cambios.
+- Pruebas: los criterios «diferido: `partida/guardado`» pasan a «automático (con guardado)». Sin criterios nuevos.
+
 ## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
 Fuente: ADR-0022 (aprobado el 2026-12-03), «Propagaciones». Modo admin; `estado` sin cambios.
 - Reparto simulación/presentación (Interacción con otros sistemas); visitar y descartar no son comandos.

@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Propagación de `partida/guardado` (aprobada el 2026-12-03), propuestas 2 y 8. Decisiones del usuario; `estado` sin cambios.
+- Regla 6: la cámara guardada deja de ser provisional; con la presentación dañada, cámara por defecto.
+- Regla 15: el menú de pausa se detalla en guardado (reglas 1 y 18); «Guardar como…» y la lista de partidas son modales con acciones propias (Intro y doble clic cargan, Supr borra).
+- Reglas 19 y 20: acción `guardar_rapido` (Ctrl+S, Global, por letra). Interacciones, dependencias y preguntas actualizadas.
+- Pruebas: CA-15 deja de estar diferido; CA-54 a CA-56 nuevos.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Recomendadas confirmadas por el usuario el 2026-11-30 y convertidas en «decisión del usuario»: resolución mínima 1280×720 (Parámetros y Requisitos de interfaz), teclas por defecto de las acciones nuevas en `data/`, un solo panel con foco a la vez (regla 15). Cerradas las preguntas abiertas 3, 4 y 5; siguen abiertas la 1 y la 2 (modo adaptativo y latencia; no figuraban entre las confirmadas) y la de las teclas 1 a 5 de la regla 19. Sin criterios nuevos en `pruebas.md`. `estado` sin cambios.
 

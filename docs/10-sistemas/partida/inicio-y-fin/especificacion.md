@@ -64,7 +64,7 @@ Un grupo de refugiados llega al valle al amanecer del primer día de primavera. 
     No existe otra condición de fin: no hay victoria, ni derrota por recursos, ni por tiempo, ni por población baja mientras quede un colono Vivo.
 11. **Qué pasa después de la extinción** (decisión del usuario, 2026-11-29). La partida queda en pausa, con una pantalla de final y tres opciones: **seguir observando** (cierra el panel y deja el tiempo **En pausa** hasta que el jugador lo reanude; entonces mira cómo evoluciona el valle sin colonos; la partida sigue Terminada y ya no puede cambiar su resultado; en este modo no hay herramientas que modifiquen el mundo, solo cámara, capas de consulta y control del tiempo), **nueva partida** y **salir al menú**. Encaja con el pilar «el estado del mundo se ve en el mundo» y con la regla 19 de ciclo de vida (el mundo sigue).
 12. **Resumen del final** (contenido; decisión del usuario, 2026-11-29). Muestra: semilla y tamaño, fecha de la extinción (año, estación, día), días de juego vividos (el contador de días de la fecha, día entero en curso; decisión del usuario, 2026-11-30), máxima población alcanzada, total de colonos nacidos (sin contar a los `num_colonos_iniciales` fundadores) y fallecidos (fundadores incluidos, de modo que fundadores + nacidos − fallecidos = 0) y el nombre y la edad del último colono. Todo es lectura de estados que ya existen; no introduce estadísticas nuevas ni puntuación (D4: sin objetivo ni medida impuesta).
-13. **Mods y guardado.** La creación usa los datos y mods activos (generación regla 1); el guardado registra la semilla, el tamaño, los mods y sus versiones (CLAUDE.md). El estado Terminada y su resumen son parte del estado guardado → `partida/guardado` (no especificado).
+13. **Mods y guardado.** La creación usa los datos y mods activos (generación regla 1); el guardado registra la semilla, el tamaño, los mods y sus versiones (CLAUDE.md). El estado Terminada y su resumen son parte del estado guardado → `partida/guardado` (regla 22; cambio admin 2026-12-03).
 
 ### Estados y transiciones
 Estado de la partida (lo posee este sistema; el del tiempo es de `partida/tiempo`):
@@ -76,7 +76,7 @@ Estado de la partida (lo posee este sistema; el del tiempo es de `partida/tiempo
 | En curso | Partida jugable | Fin de la creación; cargar una partida no terminada | Colonia extinta → Terminada; salir al menú |
 | Terminada | Colonia extinta; resumen visible | Colonia extinta (regla 10) | Nueva partida; salir al menú; (observando) sigue Terminada |
 
-Cargar una partida Terminada entra directamente en Terminada, en pausa, con su resumen (guardado, → pendiente).
+Cargar una partida Terminada entra directamente en Terminada, en pausa, con su resumen (`partida/guardado`, regla 22).
 
 ### Interacción con otros sistemas
 - **generacion-del-mapa:** recibe semilla y tamaño; entrega el punto de inicio, el rellano y las plantas de arranque (con la nopalera y la leña de arranque). Este sistema no genera nada.
@@ -132,7 +132,7 @@ Ejemplo: 12 → 12 plazas; con 12 fundadores, ninguno queda sin puesto genérico
 10. **Extinción durante el asentamiento o con el tiempo En pausa:** imposible durante el asentamiento (no hay pasos); en pausa no hay pasos, así que no se produce.
 11. **Extinción a 50x:** el paso en que ocurre se publica como cualquier otro; el cambio a En pausa es el de «pausa por aviso crítico» (tiempo regla 9) sin enfriamiento: la partida Terminada no se reanuda salvo con la opción «seguir observando» (regla 11).
 12. **Cargar una partida Terminada:** entra En pausa y Terminada (regla 13).
-13. **Crear una partida nueva con otra en curso:** pide confirmación y descarta la actual (el guardado es de `partida/guardado`). La confirmación se extiende a «Nueva partida» y a «Salir al menú» desde Terminada, salvo que la partida esté guardada. La de «Nueva partida» se pide **una sola vez, al pulsar «Crear»** en la pantalla de creación, no al abrirla.
+13. **Crear una partida nueva con otra en curso:** pide confirmación y descarta la actual. La confirmación se extiende a «Nueva partida» y a «Salir al menú» desde Terminada. No aparece si la partida está **sin cambios** según `partida/guardado`, regla 17, y ofrece guardar antes: «Guardar y crear» o «Guardar y salir» (guardado, reglas 9 y 19; la acción solo continúa si el guardado termina bien; cambio admin 2026-12-03). La de «Nueva partida» se pide **una sola vez, al pulsar «Crear»** en la pantalla de creación, no al abrirla.
 
 ## Dependencias
 | Sistema | Tipo | Qué usa este sistema | Qué le da | Estado |
@@ -146,7 +146,7 @@ Ejemplo: 12 → 12 plazas; con 12 fundadores, ninguno queda sin puesto genérico
 | colonos/transporte | Débil | Colocación de los fundadores en el punto de inicio (C-A5) | Comando de colocación de cada fundador (regla 1 de transporte) | Aprobada |
 | partida/tiempo | Fuerte | Estados Detenido / En pausa; `hora_inicio_h`; primer día parcial | Orden de pausar al terminar la creación y al extinguirse | Aprobada |
 | agua/hidrologia | Débil | Asentamiento previo; primer año nunca seco | — | Aprobada |
-| partida/guardado | Débil | — | Estado Terminada y su resumen; semilla y tamaño | Sin especificación |
+| partida/guardado | Débil | «Guardar y crear», «Guardar y salir», marca «sin cambios», carga de Terminada | Estado Terminada y su resumen; semilla y tamaño | Aprobada |
 | interfaz | Débil | — | Pantallas de creación y de final | Sin especificación |
 
 ## Parámetros (van a data/)
@@ -173,7 +173,7 @@ De otros sistemas (solo referencia): `tamano_mapa_m` (4.000, generación); `lena
 📌 Especificados en `partida/inicio-y-fin/pantallas.md` (la pantalla de creación y la de final son de este sistema):
 - **Pantalla de creación:** campo de semilla (con la propuesta aleatoria visible, botón para repetirla y copiar la semilla), tamaño del mapa (fijo en 4 km en el MVP) y «Crear». Nada más (D19).
 - **Pantalla de final:** resumen de la regla 12 y las tres opciones de la regla 11. Sin puntuación.
-- **Confirmación** al pulsar «Crear» con otra partida en curso o Terminada sin guardar, y al «Salir al menú» desde Terminada sin guardar (caso 13).
+- **Confirmación** al pulsar «Crear» con otra partida en curso o Terminada con cambios, y al «Salir al menú» desde Terminada con cambios (caso 13; `partida/guardado`, reglas 17 y 19), con la opción de guardar antes.
 
 ## Referencias cruzadas
 - generación: regla 1 (semilla), regla 8 (plantas de arranque), regla 10 (tamaños), V16 y V21.

@@ -33,7 +33,7 @@ Las capas de información son vistas de lectura que el jugador activa sobre el m
 - §9: los parámetros por zona son consultables.
 - §2, Transversal: el estado del mundo se ve en el mundo, antes que en un panel. Las capas no sustituyen al mundo: lo **leen con más precisión** (un valor, una escala) cuando el jugador quiere saber cuánto.
 - Criterios del usuario (2026-11-25 y 2026-11-26): solo el estado actual, nunca predicciones ni previsiones; marcas solo con la herramienta abierta o la obra en curso; el mundo sorprende; sin microgestión obligatoria; el agua no es una entidad.
-- Decisión del usuario (2026-11-26): no hay capa de microclima en el MVP; basta la consulta de un sitio.
+- Decisión del usuario (2026-11-26): no hay capa de microclima en el MVP; basta la consulta de un sitio, que da el valor de la celda de microclima de 8 m que lo contiene (ADR-0023 D1; cambio admin 2026-12-03).
 
 ## Visión general
 
@@ -62,7 +62,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
    | **Cultivos** | Estado de la celda (vacía, fase de crecimiento, madura) · Vigor actual | Relleno | `agricultura/cultivos` | Alpha |
    | **Caminos** | Estado de los tramos (normal, en obra, cortado por el agua, intransitable ahora) | Contorno | `logistica/caminos` | Alpha |
 
-   No hay capa de clima ni de microclima en el MVP (decisión del usuario, 2026-11-26). Si algún día la hay, sigue las mismas horas de la consulta de un sitio (`mundo/clima`, «Lo que aún no ha pasado no se enseña»): antes de `hora_muestra_minima` o `hora_muestra_maxima` muestra «sin datos aún», nunca el valor del día. Prioridad (decisión del usuario, 2026-11-30): MVP = agua, suelo y zonas, que son las que las especificaciones aprobadas piden para el MVP; Alpha = vegetación, cultivos y caminos, porque el mundo ya los enseña con claridad.
+   No hay capa de clima ni de microclima en el MVP (decisión del usuario, 2026-11-26). Si algún día la hay, sigue las mismas horas de la consulta de un sitio (`mundo/clima`, «Lo que aún no ha pasado no se enseña»): antes de `hora_muestra_minima` o `hora_muestra_maxima` muestra «sin datos aún», nunca el valor del día; y «por sitio» sería, como en la consulta, el valor de la celda de microclima de 8 m (ADR-0023 D1). Prioridad (decisión del usuario, 2026-11-30): MVP = agua, suelo y zonas, que son las que las especificaciones aprobadas piden para el MVP; Alpha = vegetación, cultivos y caminos, porque el mundo ya los enseña con claridad.
 
 4. **Una sola vista de relleno a la vez; los contornos se suman.** Se puede tener activa **una** vista de relleno (de cualquier capa) y, además, las capas de contorno (Zonas, Caminos) que se quieran. Activar otra vista de relleno sustituye a la anterior; no hay mezcla de colores de dos vistas de relleno (se leería mal y, con daltonismo, peor). (decisión del usuario, 2026-11-30: una de relleno más los contornos que se quieran).
 

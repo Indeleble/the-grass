@@ -10,6 +10,10 @@ relacionados:
 
 # Revisiones — Caminos
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Restos de ADR-0022 (aprobado el 2026-12-03), «Propagaciones»: caminos entrega la huella de la isla en su fin y la etiqueta de zona por sitio (D4), y su vecindad sirve a las inundaciones (D5). Decisiones del usuario; `estado` sin cambios.
+- «Estados y transiciones», interacción con avisos y «Pendiente de arquitectura» (depende de ADR-0014). Criterio nuevo CA-99.
+
 ## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
 Fuentes: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones», y `docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 4 del usuario. Modo admin; `estado` sin cambios.
 - **Barro con la humedad del mismo día** (decisión del usuario, 2026-12-02): el barro lee la foto de humedad del día que cierra (ADR-0013 D2), no la del día anterior. Corregidas la fila «Barro» de Cadencias y el párrafo «Paso diario diferido (C3)»; el reintento diario del rescate sigue leyendo los estados y tramos cortados del día anterior. CA-96 corregido.

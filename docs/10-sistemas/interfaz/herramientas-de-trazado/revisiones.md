@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Restos de ADR-0023 (aprobado el 2026-12-03): en la consulta de clima de un sitio (regla 16 y dependencias), «por sitio» es la celda de microclima de 8 m (D1). Decisiones del usuario; `estado` sin cambios. Criterio nuevo CA-96.
+
 ## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
 Decisión del usuario (2026-12-03): rango de `tolerancia_trazo_libre_m` 0,1–2 m con valor 0,5 m, y `tolerancia_geometrica_m` con mínimo de 1 mm. Las marcas pasan a «decisión del usuario» y se cierra la pregunta abierta 15. Prueba CA-95. `estado` sin cambios.
 

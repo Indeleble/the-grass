@@ -3,7 +3,7 @@ titulo: Opciones y mods
 sistema: partida/opciones-y-mods
 estado: aprobado
 fecha: 2026-11-30
-relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/40-decisiones/adr-0012-guardado-y-carga.md]
+relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/10-sistemas/partida/guardado/especificacion.md]
 ---
 
 # Opciones y mods
@@ -59,7 +59,7 @@ Abre el menú y lo deja a su gusto sin que el valle se entere: más contraste, m
 16. **Cuándo se cambian los mods.** Solo desde el menú principal, sin partida en marcha: los cambios valen para la partida que se cree o se cargue después. La pantalla de creación no ofrece mods ni parámetros (`partida/inicio-y-fin/pantallas.md`, D19): crea con los mods activos en ese momento, que se ven en el gestor. En partida el gestor se ve en modo de lectura (qué mods tiene esa partida) y no deja cambiarlos. (Decisión del usuario, 2026-11-30: mods solo editables en el menú principal; en partida, solo lectura.)
 17. **Qué puede aportar un mod que el jugador ve.** Contenido en `data/` (edificios, cultivos, recursos, materiales; con IDs estables de texto: `produccion/recursos-y-materiales`), acciones y teclas (con la validación de conflictos de `interfaz/camara-y-controles`, regla 16), opciones propias (regla 6) y variantes de paleta (regla 10). Un mod no modifica el estado: **envía comandos** como el jugador (CLAUDE.md). El gestor no ofrece nada que permita a un mod tocar el estado.
 18. **Validación al activar.** Al activar un mod, o al arrancar con mods activos, se valida: (1) su manifiesto y su versión de ModApi (F1); (2) sus dependencias (otros mods necesarios y su orden); (3) sus datos contra el esquema de `data/` (CLAUDE.md: los datos se validan al arrancar); (4) los conflictos con otros mods activos (misma ID de contenido definida dos veces, misma tecla en el mismo contexto). Un mod que no pasa queda **Con error** o **Incompatible** y no se activa; el detalle dice qué falla y dónde, en llano. Los datos base inválidos bloquean crear partida (`partida/inicio-y-fin`, regla 4.1).
-19. **Qué registra un guardado.** El guardado registra, por cada mod activo, su **ID estable**, su **versión** y su **huella de contenido**, además del **orden de carga** (CLAUDE.md; ADR-0012, D3). La huella por mod la fija ADR-0021 (por escribir). Para el conjunto cargado, el guardado anota además el hash de `data/`. El formato del archivo es de ADR-0012; las ranuras, los metadatos y el resto de la gestión de guardados son de `partida/guardado` (sin especificación). Aquí solo se fija **qué ve el jugador** al cargar (regla 20).
+19. **Qué registra un guardado.** El guardado registra, por cada mod activo, su **ID estable**, su **versión** y su **huella de contenido**, además del **orden de carga** (CLAUDE.md; ADR-0012, D3). La huella por mod la fija ADR-0021 (por escribir). Para el conjunto cargado, el guardado anota además el hash de `data/`. El formato del archivo es de ADR-0012; las ranuras, los metadatos y el resto de la gestión de guardados son de `partida/guardado`. Aquí solo se fija **qué ve el jugador** al cargar (regla 20).
 20. **Cargar una partida con mods distintos o que no se puede cargar** (el jugador ve estos casos antes de entrar; son condiciones, no órdenes). Primero, los mods:
     | Caso | Qué dice el diálogo | Qué puede elegir el jugador |
     |---|---|---|
@@ -74,17 +74,19 @@ Abre el menú y lo deja a su gusto sin que el valle se entere: más contraste, m
 
     Si con los mismos mods el hash de `data/` difiere del guardado (versión menor distinta de un mod o datos del juego actualizados), se avisa y se puede entrar o cancelar; al entrar rigen los valores actuales y el guardado siguiente anota el hash y las versiones nuevas (ADR-0012, D3 y D12).
 
-    Segundo, el propio guardado. Estos cuatro casos **rechazan la carga** antes de entrar; la partida en curso, si la hay, no se toca y no existe la carga parcial (ADR-0012, D6, D10, D11, D13 y D14):
+    Segundo, el propio guardado. Estos seis casos **rechazan la carga** antes de entrar; la partida en curso, si la hay, no se toca y no existe la carga parcial (ADR-0012, D6, D10, D11, D13 y D14):
     | Caso | Qué dice el mensaje | Detalle plegado | Qué puede elegir el jugador |
     |---|---|---|---|
     | Guardado de una versión más nueva del juego (formato del archivo o de una de sus secciones) | «Esta partida se guardó con una versión más nueva del juego» | Versión del juego del guardado, y formato o sección que no se reconoce | Cancelar |
     | Archivo dañado o truncado (cabecera, índice o un bloque que no coincide con su xxHash64; también una importación que no valida o un hash final distinto) | «El archivo de esta partida está dañado» | Sección afectada, si se puede saber, y comprobación que falló | Cancelar |
     | Falta contenido: un ID del guardado no existe con los mods cargados y no tiene alias de migración | «Falta contenido que esta partida usa» | Lista de los IDs que faltan y sistema que usa cada uno | Cancelar |
     | Valle no reconstruible: la versión del generador o el hash del valle difieren y el guardado no lleva instantánea de respaldo | «El valle de esta partida no se puede reconstruir con esta versión» | Versión del generador y hash del valle, guardados y actuales | Cancelar |
+    | Guardado de una versión anterior que ya no se admite (`partida/guardado`, regla 25) | «Esta partida se guardó con una versión anterior que ya no se puede cargar» | Versión del juego del guardado | Cancelar |
+    | El archivo ya no está o no se puede leer: borrado o movido desde fuera, o sin permiso (`partida/guardado`, regla 25) | «No se puede leer este archivo» | Causa | Cancelar |
 
     - Un ID renombrado con alias de migración no es «falta contenido». No se inventa un sustituto ni se borra nada.
     - Si la versión del generador o el hash del valle difieren pero hay instantánea de respaldo, el valle se carga de ella.
-    - Un daño que solo afecta a lo que no cambia la simulación no rechaza la carga: con los datos de presentación dañados se entra con la cámara por defecto; con el registro de órdenes dañado se entra con el registro vacío desde ese momento y se dice.
+    - Un daño que solo afecta a lo que no cambia la simulación no rechaza la carga: con los datos de presentación dañados se entra con la cámara por defecto, la lista de avisos se rehace con los avisos vivos (como visitados) y el historial empieza vacío (`partida/guardado`, caso 13; ADR-0022, D6); con el registro de órdenes dañado se entra con el registro vacío desde ese momento y se dice.
     - Una **versión menor distinta de un mod** se admite en general (tabla de mods), pero **bloquea la carga** si deja un ID ausente o cambia el valle sin que haya instantánea de respaldo: entonces rige el caso correspondiente de esta tabla, aunque el jugador ya haya elegido entrar con la versión instalada.
     - Cada mensaje es una frase llana con el detalle técnico plegado, como el mensaje al cargar de la regla 9; describe lo que ocurre, sin predicciones ni órdenes. El texto exacto lo fija el ux-designer.
 21. **Estado de los mods en partida.** Mientras corre la partida, el gestor muestra los mods activos y su versión; no hay enciende/apaga. Si un mod de código falla en ejecución (excepción, tiempo excedido), el fallo se presenta como un aviso informativo con el nombre del mod (nunca como crítico ni como pausa automática; el tipo de aviso nuevo se propone a `interfaz/avisos`, propuesta 6), y sus comandos pendientes se descartan sin cambiar el estado. El aislamiento y la política de reintento son de arquitectura. (Decisión del usuario, 2026-11-30: fallo de un mod = aviso informativo, comandos descartados.)
@@ -92,6 +94,7 @@ Abre el menú y lo deja a su gusto sin que el valle se entere: más contraste, m
 23. **Confianza en mods de código.** Los mods de código ejecutan ensamblados C#. Al activar uno por primera vez, el gestor muestra una confirmación que dice qué es («este mod ejecuta código en tu equipo») y qué referencia (solo `TheGrass.ModApi`). Sin confirmar, no se activa. Sin lista de «seguros»: el juego no certifica mods. (Decisión del usuario, 2026-11-30: confirmación una vez por mod y versión mayor.)
 24. **Controles** (en el MVP, solo lectura). Una sección muestra la asignación por defecto, agrupada por contexto, con la tecla de cada acción (de `data/`). **Reasignar** (cambiar una tecla o un botón) es de la fase posterior; mientras no exista, no hay pantalla de reasignación (`camara-y-controles`, regla 17; CA-32b). Su diseño, ya decidido, para cuando llegue: una acción, una asignación por contexto; un conflicto se muestra y no se aplica; las acciones se resuelven por su nombre en cada entrada, así que un cambio actúa desde la entrada siguiente; cambiar a mitad de un trazo no cancela el trazo (herramientas de trazado, caso diferido).
 25. **Gráficos** (aplazado, con las líneas ya fijadas). Calidad de las sombras, distancia de visión, resolución de render, pantalla completa, VSync y límite de fotogramas. Los valores de calidad no pueden cambiar lo que el jugador **lee** (los estados críticos, el agua y los colonos se ven con cualquier calidad; `interfaz/ciclo-de-luz`, regla 10). Dependen del spike R-06 (equipo de referencia).
+26. **Guardado automático** (la regla es de `partida/guardado`, reglas 13 a 16). Interruptor «Guardado automático» en la sección «Juego», activado por defecto (`autoguardado_activo_defecto`, dueño guardado). Es una opción del jugador (regla 3): no se guarda con la partida. Desactivarlo no borra los automáticos que ya existen. En el MVP no se eligen aquí el intervalo ni el número de ranuras.
 
 ### Estados y transiciones
 Estado de una opción: **Valor por defecto** → **Valor del jugador** (al cambiarla) → **Valor por defecto** (al restablecer). Casilla especial de la luz fija: Libre → En enfriamiento (tras aceptar un cambio) → Libre (pasado `enfriamiento_luz_fija_s`), con la marca «se aplica al reanudar/cargar» mientras haya un cambio sin aplicar.
@@ -108,7 +111,7 @@ Estado de un mod: **Desactivado** ↔ **Activo** (solo en el menú principal), c
 | interfaz/camara-y-controles | Asignación por defecto (lectura); opciones de cámara (aplazadas) | Acciones y teclas de los mods; validación de conflictos |
 | mundo/clima | Reducir movimiento | Lista de señales de movimiento |
 | partida/inicio-y-fin (pantallas.md) | Mods activos al crear la partida; la creación no los elige | Pantalla de creación y menú principal (enlace, sin duplicar) |
-| partida/guardado (sin especificación) | Registro de mods, versiones y huellas al guardar y al cargar | Gestión de los guardados (el formato es de ADR-0012) |
+| partida/guardado | Registro de mods, versiones y huellas al guardar y al cargar; opción «Guardado automático» | Gestión de los guardados y momento en que se abren los diálogos de carga (el formato es de ADR-0012) |
 
 ## Fórmulas
 ### F1. Compatibilidad de versión con ModApi
@@ -152,7 +155,7 @@ Razón de contraste WCAG 2.1: `(L₁ + 0,05) / (L₂ + 0,05)` con `L₁ ≥ L₂
 | partida/inicio-y-fin | Débil | Mods activos al crear | — | Aprobada |
 | produccion/recursos-y-materiales | Débil | IDs estables; recursos añadidos por mods | — | Aprobada |
 | colonos/atributos-y-habilidades | Débil | Listas y parámetros que los mods pueden cambiar | — | Aprobada |
-| partida/guardado | Débil | Registro de mods y versiones | Qué ve el jugador al cargar | Sin especificación |
+| partida/guardado | Débil | Regla de la opción «Guardado automático»; metadatos, lista y momento de la carga | Registro de mods y versiones; qué ve el jugador al cargar; opción en «Juego» | Aprobada |
 | interfaz (pantallas de menú) | Débil | — | Pantalla de opciones y de mods | Sin especificación |
 
 ## Parámetros (van a data/)
@@ -173,7 +176,7 @@ Todo valor de balance o de diseño vive en `data/`. Los valores iniciales de las
 | `factor_delta_cvd_alto` | 1,5 | ≥ 1 | Clases muy separadas | Clases próximas | Regla 10 |
 | `modapi_version` | la de `TheGrass.ModApi` | MAYOR.MENOR.PARCHE | — | — | F1 (es un valor técnico interno, fijado por el código) |
 
-De otros sistemas (solo referencia): `enfriamiento_luz_fija_s`, `hora_luz_fija` (ciclo de luz); `enfriamiento_pausa_auto_dias`, `guarda_reanudar_tras_pausa_auto_ms` (tiempo); `texto_min_px`, `delta_color_min_cvd` (avisos y capas); asignación de acciones por defecto (camara-y-controles).
+De otros sistemas (solo referencia): `autoguardado_activo_defecto` (guardado); `enfriamiento_luz_fija_s`, `hora_luz_fija` (ciclo de luz); `enfriamiento_pausa_auto_dias`, `guarda_reanudar_tras_pausa_auto_ms` (tiempo); `texto_min_px`, `delta_color_min_cvd` (avisos y capas); asignación de acciones por defecto (camara-y-controles).
 
 Validación: volúmenes en 0–1; `contraste_texto_alto_min` ≥ 4,5; `paleta_defecto` ∈ {`defecto`, `alto_contraste`}; cada opción de un mod con su identificador único y su valor por defecto en rango.
 
@@ -206,7 +209,7 @@ Validación: volúmenes en 0–1; `contraste_texto_alto_min` ≥ 4,5; `paleta_de
 7. **Borrador `partida/inicio-y-fin/pantallas.md` (otra sesión):** su dependencia con este subsistema pasa de «En redacción» a «Borrador», y su línea de aplazados «selección de mods en la creación» se resuelve aquí: los mods se gestionan en el menú principal (regla 16), no en la creación.
 
 ## Partes aplazadas
-- **MVP** (imprescindible: lo que piden las aprobadas): menú de opciones con pausa (reglas 1–5); pausa automática (7); luz fija con sus textos y mensaje (9); alto contraste (10); patrón (11); reducir movimiento (12); volumen general y de avisos (13); controles en solo lectura (24); restablecer (5).
+- **MVP** (imprescindible: lo que piden las aprobadas): menú de opciones con pausa (reglas 1–5); pausa automática (7); guardado automático (26); luz fija con sus textos y mensaje (9); alto contraste (10); patrón (11); reducir movimiento (12); volumen general y de avisos (13); controles en solo lectura (24); restablecer (5).
 - **Vertical slice** (prioridad del mapa): gestor de mods completo (14–23), registro de mods en el guardado y diálogo de carga (19–20), volúmenes de ambiente y música, y archivo de ajustes con diagnóstico (caso 1).
 - **Aplazado** (sin fecha): reasignación de teclas y opciones de cámara (sensibilidad, invertir ejes, borde, campo de visión), gráficos (25), perfiles de jugador, escala de la interfaz y tamaño del texto del jugador, perfiles de mods (conjuntos guardados) y sincronización con una tienda de mods.
 - En el MVP, sin gestor de mods: la partida se crea con los datos base y sin mods. (Decisión del usuario, 2026-11-30: sin gestor en el MVP; el soporte técnico de mods lo decide arquitectura.)
