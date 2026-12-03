@@ -1,0 +1,15 @@
+# rutas-campo rutas-campo --size 4000 --set tec_cauce_modo=1 --out ../resultados/m2-campo-4km.txt
+# 2026-12-03 11:17 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+# corridor dilate=1
+world: W=2000 cells=4000000 gen_ms=2194 nav+colony_ms=19 sectors16_build_ms=262.9 start=(1000,999) impassable_pct=0.18 wet_cells=123742 fordable=119772 road_cells=9931 footbridge_cells=1125 wall_faces=1350 H_orth_ms=1119 H_diag_ms=1583 max_slope_permil=577
+sectors16: regions=15866 components=1 edges=61889 bytes=5951892
+field r=250 m to  : build_ms p50=16.1 max=16.4 settled=62493 window=251x251 bytes=315005 x12_bytes=3780060 | homes_covered=972/1000 extract_us p50=0.8 max=103.2 mean_cells=74 cost_lookup_ns=52.7 checked_vs_A=20 mismatch=0 (acc=2)
+field r=250 m from: build_ms p50=14.8 max=15.0 settled=60055 window=251x251 bytes=315005 x12_bytes=3780060
+field r=500 m to  : build_ms p50=37.4 max=65.5 settled=250376 window=501x501 bytes=1255005 x12_bytes=15060060 | homes_covered=1000/1000 extract_us p50=0.6 max=2.0 mean_cells=75 cost_lookup_ns=3.6 checked_vs_A=20 mismatch=0 (acc=4)
+field r=500 m from: build_ms p50=33.8 max=33.9 settled=246836 window=501x501 bytes=1255005 x12_bytes=15060060
+field r=1000 m to  : build_ms p50=156.0 max=161.0 settled=1001296 window=1001x1001 bytes=5010005 x12_bytes=60120060 | homes_covered=1000/1000 extract_us p50=0.6 max=6.5 mean_cells=75 cost_lookup_ns=3.9 checked_vs_A=20 mismatch=0 (acc=4)
+field r=1000 m from: build_ms p50=154.2 max=154.7 settled=996570 window=1001x1001 bytes=5010005 x12_bytes=60120060
+field r=4000 m to  : build_ms p50=703.6 max=710.4 settled=3999295 window=2000x2000 bytes=20000000 x12_bytes=240000000 | homes_covered=1000/1000 extract_us p50=0.6 max=1242.9 mean_cells=75 cost_lookup_ns=4.0 checked_vs_A=20 mismatch=0 (acc=4)
+field r=4000 m from: build_ms p50=695.2 max=696.5 settled=3992670 window=2000x2000 bytes=20000000 x12_bytes=240000000
+memory: gc_heap_bytes=87675208 peak_working_set=355446784

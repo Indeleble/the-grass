@@ -1,0 +1,15 @@
+# rutas-conect rutas-conect --size 8000 --set tec_cauce_modo=1 --out ../resultados/m3-conect-8km.txt
+# 2026-12-03 11:07 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+world: W=4000 cells=16000000 gen_ms=6266 nav+colony_ms=59 sectors16_build_ms=701.3 start=(2000,1999) impassable_pct=0.07 wet_cells=246952 fordable=239226 road_cells=9945 footbridge_cells=1111 wall_faces=1350 H_orth_ms=1119 H_diag_ms=1583 max_slope_permil=577
+sectors16: regions=62902 components=3 edges=248735 bytes=23772040
+reference full-grid labeling: ms p50=910.8 max=912.0 components=3 bytes=64000000
+sectors 16: build_ms p50=395.9 max=409.9 regions=62902 components=3 (full grid 3) edges=248735 bytes=23772040
+  small edit (5x5 building) ms p50=0.775 max=2.828 | removal p50=0.767 max=0.887
+  split mainland (wall of 4000 faces, 250 sectors): ms p50=3.747 max=4.038 components 3->5 probe_reachable_after=False | union ms p50=3.711 max=4.783 reachable_again=True
+  storm (cut every wet cell and footbridge): changed_cells=239226 dirty_sectors=1221 components=4 total_ms p50=21.2 max=66.8 (of which full scan for changed cells p50=11.5) | end of storm ms p50=25.9
+sectors 32: build_ms p50=333.9 max=354.8 regions=15841 components=3 (full grid 3) edges=61922 bytes=17950156
+  small edit (5x5 building) ms p50=0.233 max=0.513 | removal p50=0.227 max=0.298
+  split mainland (wall of 4000 faces, 125 sectors): ms p50=2.807 max=2.832 components 3->5 probe_reachable_after=False | union ms p50=2.649 max=3.477 reachable_again=True
+  storm (cut every wet cell and footbridge): changed_cells=239226 dirty_sectors=378 components=4 total_ms p50=19.2 max=20.7 (of which full scan for changed cells p50=10.9) | end of storm ms p50=23.8
+memory: nav_bytes=112000000 gc_heap_bytes=561531312 peak_working_set=1353187328
