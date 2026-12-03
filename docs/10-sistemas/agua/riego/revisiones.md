@@ -1,5 +1,12 @@
 # Revisiones — Riego
 
+## Cambio admin (2026-12-03): restos de acequias libres
+Trazado libre de acequias (decisiones del usuario, 2026-12-03). Modo admin; `estado` sin cambios.
+- Regla 2: la acequia ocupa las celdas de su escalera de caras (la baja de cada cara, N1) y la humedad lateral nace de ellas; precisada la frase de la «celda alta». Caso límite 14.
+- Regla 9: la banda de la herramienta sigue la curva y es una distancia de referencia.
+- Pruebas: CA-24 precisado; CA-32 y CA-33 nuevos. La cadena de un arco y el largo por cara (T/n): pendiente de ADR-0020.
+- Pregunta abierta nueva (recomendada aplicada): si una celda de la cadena que no es la baja de ninguna cara debe quedar ocupada.
+
 ## Cambio admin (2026-12-01): propagación de ADR-0013
 P-8: regla 4 (riego decide con la vista de humedad: foto de H más aportes desde la foto) y regla 6 (el aporte se aplica en el paso siguiente). Prueba nueva CA-31. `estado` sin cambios.
 

@@ -62,7 +62,8 @@ Momento de referencia: la primera acequia de campo termina y, unas jornadas desp
 1. **El riego no es un objeto.** No hay entidad de riego, red ni parcela regada. Toda la infraestructura es de `agua/obras-hidraulicas` y toda la física, de `agua/hidrologia`. Un campo recibe agua por **gravedad** (regla 2), **a mano** (reglas 3 a 6) o por la lluvia (hidrología).
 
 2. **Riego por gravedad: emerge.** Una acequia con agua tiene lámina visible en las celdas que la contienen; esas celdas infiltran según su suelo (hidrología, F2) y humedecen de lado a sus vecinas (F7) hasta `alcance_humedad_lateral_m` (objetivo de calibración, 2 m con los valores por defecto). Una acequia de campo (de 0,5 m, `obras-hidraulicas`) en cada franja de celdas es la forma de repartir el agua por el campo. Nada de esto lo calcula riego: las celdas cultivadas junto a la acequia suben de humedad y las lejanas no (B: water, «Sin acequias de campo, solo las celdas adyacentes al canal reciben riego suficiente»).
-   - **La celda baja de una cara con acequia está ocupada** (`obras-hidraulicas`, regla 3 y N1): no se siembra en ella, así que el agua de la acequia no la anega como cultivo. La celda alta de la cara sí se puede sembrar y recibe la humedad lateral.
+   - **La celda baja de una cara con acequia está ocupada** (`obras-hidraulicas`, regla 3 y N1): no se siembra en ella, así que el agua de la acequia no la anega como cultivo. La otra celda de la cara no queda ocupada por esa cara: se puede sembrar si no es la baja de ninguna otra, y recibe la humedad lateral.
+   - **Trazos curvos** (trazado libre, decisión del usuario, 2026-12-03; `obras-hidraulicas`, reglas 2 y 3). La acequia ocupa las celdas de su **escalera de caras**, no las que pise la curva que se ve: de cada cara de la cadena, la de menor cota (en empate, la de menor índice). Una celda que toca varias caras (giros, uniones) queda ocupada si es la baja de alguna, y cuenta una sola vez. La humedad lateral nace de las celdas de la escalera que tienen lámina y pasa a sus vecinas por F7, a los dos lados y también en los giros; riego no mide distancias a la curva dibujada. `[PREGUNTA: aplicada la recomendada, N1 sin cambios: una celda de la cadena que no es la baja de ninguna de sus caras (un extremo, un alto del terreno) no queda ocupada, aunque la zanja visible la cruce]`. Qué cadena sigue un arco y cómo pesa en la lámina el largo por cara (reparto T/n): pendiente de ADR-0020.
    - **Consecuencia de diseño:** la separación útil entre acequias de campo es del orden del alcance de la humedad lateral. La herramienta de trazado puede enseñarlo mientras se traza (regla 9); riego no lo impone.
 
 3. **Regar a mano: la tarea.** Un trabajo genérico de la zona de cultivo (`produccion/zonas`, dominio agrícola; `colonos/trabajo`). El colono que lo tiene: elige una celda sembrada con humedad baja (regla 4), toma agua de la fuente más cercana (regla 5), la lleva en un cántaro y la vierte (regla 6). Es automático por zona, sin que el jugador marque celdas ni turnos; el jugador solo decide si una zona permite regar a mano (por defecto sí) y el cupo de colonos con la asignación manual de `colonos/trabajo`. La prioridad de la tarea frente a escardar, sembrar y cosechar la fija el nivel de prioridad de la zona (`colonos/trabajo`, regla 5). Decisión del usuario, 2026-11-30 (pregunta 1, opción a): riego a mano automático por zona; descartados: celdas pintadas y turnos por parcela. Prioridad frente a otras tareas: la de la zona (pregunta 6).
@@ -77,7 +78,7 @@ Momento de referencia: la primera acequia de campo termina y, unas jornadas desp
 
 8. **Relojes** (`partida/tiempo`, regla 4; hidrología, regla 17; decisión del usuario, 2026-11-30, opción C). Regar a mano es un **flujo de actividad × k** con `factor_calendario`: un colono mueve k veces más agua por día de juego. Lo que pide una planta es una tasa lenta (hidrología, F3). La cifra de lo que un colono puede regar (F2) está en cifras reales por día natural.
 
-9. **Herramienta de trazado.** Al trazar una acequia de campo, la herramienta enseña el alcance de la humedad lateral junto a la línea trazada, tomado de hidrología (`alcance_humedad_lateral_m`), y nada más: sin predicción del mundo (criterio del usuario). Fuera de la herramienta no hay marca de riego.
+9. **Herramienta de trazado.** Al trazar una acequia de campo, la herramienta enseña el alcance de la humedad lateral junto a la línea trazada (la curva que se ve; extensión de trazado, regla 36), tomado de hidrología (`alcance_humedad_lateral_m`), y nada más: sin predicción del mundo (criterio del usuario). La banda es una distancia de referencia, no el mapa de las celdas que se humedecerán: la humedad nace de la escalera de caras (regla 2) y puede no coincidir con su borde. Fuera de la herramienta no hay marca de riego.
 
 10. **Qué no hace riego.** No crea ni destruye agua, no construye ni excava, no siembra ni cosecha, no decide el horario de un colono, no calcula la humedad. El riego automático por compuertas y temporizadores, el goteo y la aspersión, las tuberías y las norias quedan fuera del MVP.
 
@@ -149,6 +150,7 @@ Por día de juego, el colono mueve `volumen_dia_nat × factor_calendario` (regla
 11. **Mismas órdenes y semilla:** mismo resultado a cualquier velocidad (hidrología, regla 17).
 12. **Guardar y cargar con un colono con el cántaro lleno:** el trabajo de colonos restaura la tarea; el agua llevada es parte de su estado (agua retirada aún sin aportar, saldo del sistema).
 13. **Zona de cultivo con riego a mano desactivado:** ningún colono riega; solo lo hacen las acequias y la lluvia.
+14. **Acequia curva o en ángulo junto a un campo:** las celdas ocupadas y el origen de la humedad forman una escalera aunque la zanja se vea curva (regla 2); no hay enlace en diagonal ni humedad propia de la curva.
 
 ## Dependencias
 
@@ -213,10 +215,15 @@ Los umbrales de humedad no son de riego: salen de `h_min_pct`, `h_max_pct` y `ma
 - Orden fijo de celdas y de colonos al repartir las tareas de riego en el mismo paso (determinismo).
 - Cómo se guarda el agua llevada por un colono (saldo del sistema) entre pasos.
 - Si las extracciones a lámina desde una celda de acequia se atienden en la fase 2 del paso (`agua-nucleo.md` §8).
+- Pendiente de ADR-0020: la cadena de caras de un arco y cómo entra el largo por cara (T/n) en la lámina de las celdas de la acequia, de la que salen la infiltración y la humedad lateral (regla 2).
 
 ## Preguntas abiertas
 
-Ninguna abierta. Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas):
+Una abierta (cambio admin 2026-12-03):
+
+- `[PREGUNTA: aplicada la recomendada, N1 sin cambios]` ¿Debe quedar ocupada toda celda de la cadena de una acequia, aunque no sea la baja de ninguna de sus caras (un extremo, un alto del terreno)? Aplicado: no; solo la baja de cada cara (regla 2). Cambiarlo toca `obras-hidraulicas`, regla 3.
+
+Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas):
 
 1. **Riego a mano automático por zona** (regla 3).
 2. **Umbral y objetivo por especie** (regla 4).
