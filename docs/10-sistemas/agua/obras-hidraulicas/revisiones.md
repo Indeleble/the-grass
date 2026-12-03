@@ -1,5 +1,14 @@
 # Revisiones — Obras hidráulicas
 
+## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
+Fuente: ADR-0020 (aprobado el 2026-12-03), «Migración» y «Decisión del usuario». De ADR-0021 nada afecta a obras. Modo admin; `estado` sin cambios.
+- Reglas 2 y 3 y F1: «largo real dentro de su celda» pasa a parte igual `T/n` del largo del trazo; soleras intermedias, un solo trazo. Regla 4 y N4 ajustadas.
+- Regla 13: conducto solo bajo muro de una celda y en cruce recto; al demoler el muro, canal abierto. Caso límite 18 cerrado.
+- F2 sin cambio, con nota: pérdida local según la apertura, a medir (S-7e).
+- Parámetros: `radio_curva_min_acequia_m` = 2 (2–50), `perdida_local_conducto` = 1,5 (1,0–2,8), `altura_conducto_m` = 0,5 (0,2–1).
+- Pendiente de arquitectura y preguntas: radio cerrado; carga de estrés ≤ 10 % con 2.000 acequias (S-7d).
+- Pruebas: CA-26 sin condicional, CA-39 (`T/n` ± 1 mm), CA-40 (rango); CA-42 a CA-46 nuevos.
+
 ## Aprobación (2026-11-30)
 El usuario confirma N1 (la cara con acequia ocupa solo su celda baja) y aprueba la especificación y sus pruebas.
 
