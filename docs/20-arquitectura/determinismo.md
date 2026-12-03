@@ -2,7 +2,7 @@
 titulo: Arquitectura — bucle de pasos, comandos y determinismo
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-30
+fecha: 2026-12-03
 relacionados:
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -27,6 +27,9 @@ relacionados:
   - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
   - docs/40-decisiones/adr-0022-avisos.md
   - docs/40-decisiones/adr-0023-microclima.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
+  - docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md
 ---
 
 # Bucle de pasos, comandos y determinismo
@@ -38,6 +41,8 @@ relacionados:
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016:** §6, alcance del hash por solver (decisión del usuario; TR-determinismo-006); §5, exención del caudal `float32` y geometría en enteros de milímetro; §2.2, C3 verificado en `logistica/caminos` y barro con la H del mismo día; §7, hilo de trabajo de la vista previa (ADR-0016 D7 y D9).
 >
 > **Actualizado 2026-12-03 con ADR-0022 (avisos) y ADR-0023 (microclima), aprobados:** §2, procesos de avisos en las fases 3 y 6, foto del microclima en la fase 5 y lluvia por hietograma en 2a; §4, propósito `clima.tormenta_inicio`; §6, estado de avisos y foto del microclima dentro del hash.
+
+> **Actualizado 2026-12-03 con ADR-0020, 0021 y 0024 (aprobados):** §2, listas de extracciones en 2a y mods en la fase 4; §3, creación de la partida; §4 y §5, `IModRandom` y números en `ModApi`; §6, caudales de canal, `mod:<id>`, presupuesto de operaciones y runtime de referencia.
 
 Fase 4 de `/create-architecture` (flujo de datos) en lo que toca al tiempo, los comandos y el determinismo. Recoge lo que ya deciden las especificaciones aprobadas y los ADR-0002 a ADR-0005.
 
@@ -57,14 +62,14 @@ Decidido por ADR-0002 (SP-2): `paso_mundo_s` = 60 (1.440 pasos por día; en `dat
 | 1 | Órdenes y comandos pendientes en orden total (§3) | El dueño del estado, al aplicar cada comando | Cotas cambiadas y canales van a `ElevationEdits` y `ChannelEdits` del agua (`agua-nucleo` §8) |
 | 2 | Procesos por paso, con la fecha del inicio del paso, en el orden declarado (§2.1) | Cada proceso, solo su estado | El contador suma k al terminar la fase |
 | 3 | Si el paso cierra el día: anuncio y pasos diarios internos en el orden declarado (§2.2) | Cada sistema, solo su estado | Ven los días naturales hasta las 24:00 |
-| 4 | Suscriptores externos (mods), por identificador estable, anuncio por anuncio | Nadie: solo leen y emiten comandos | Errores aislados (`mods.md`) |
+| 4 | Suscriptores externos (mods), por comparación ordinal del ID del mod, anuncio por anuncio | Nadie: solo leen y emiten comandos (cada mod, además, su estado privado) | Comandos y avisos retenidos; una llamada que falla (excepción o presupuesto de operaciones) los descarta (ADR-0021 D8) |
 | 5 | Avanza el reloj; si cierra el día, clima cambia (estación, año, tiempo del día, sorteos y foto del microclima en celdas de 8 m) | Tiempo y clima | Clima es el único que cambia aquí. Foto ≤ 6 ms en paralelo a 4 km (ADR-0023 D5) |
 | 6 | `avisos.resolver`: recorre el búfer de avisos del paso en orden, aplica F2 como predicado con el inicio del paso, asigna `AlertId`, enlaza las inundaciones y entrega las apariciones críticas y escaladas | Avisos (simulación) | La pausa la decide el planificador al terminar el paso (ADR-0022 D2 y D8) |
 | 7 (técnica) | Publicación doble y, si toca, hash (ADR-0002 D7 y D11) | Nadie | No cambia estado |
 
 Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica en la fase 1 de k + 1.
 
-**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: extracciones y aportes de los sistemas, sumados en orden estable a `CellDeltas`, más la lluvia del paso (que pide a clima como función pura de su estado y de k, con la fracción acumulada entera del hietograma; ADR-0023 D7) y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R (**R = 8**) y envía la petición del paso k, con el subpaso de humedad si toca (§8) (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
+**Subfases del agua dentro de la fase 2** (ADR-0002 D3; conflicto C1 resuelto): son los tres primeros procesos de la fase 2. 2a `agua.entradas`: cierra las listas `Withdrawals` y `Transfers` (por celda, ordinal del sistema e identificador de quien pide, **sin sumar**) y `Deposits` (sumados por celda), en orden canónico y en enteros (ADR-0020 D7), más la lluvia del paso (que pide a clima como función pura de su estado y de k, con la fracción acumulada entera del hietograma; ADR-0023 D7) y las ediciones de la fase 1; 2b `agua.paso`: calcula N con el resumen k − R (**R = 8**) y envía la petición del paso k, con el subpaso de humedad si toca (§8) (espera si ese resumen no ha llegado); 2c `agua.publicacion`: publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p (a partir de p + R). ADR-0001 y `agua-nucleo` llaman a estas subfases «fase 4» y «fase 5»: es solo nombre.
 
 ### 2.1 Orden declarado de la fase 2 (lo que dicen las especificaciones)
 - Agua (2a–2c) temprano: lo que lee la lámina del paso va después.
@@ -95,6 +100,7 @@ Todo comando emitido en k, en cualquier fase y por cualquier origen, se aplica e
 - **Operaciones indivisibles:** un traspaso de recursos, un servicio de necesidades, un ciclo de proceso, `extraer_celda` y un plano entero se aplican como una sola operación o ninguna (TR-recur-001, TR-nec-005, TR-proc-002, TR-min-001, TR-trazado-011).
 - **Viajes cortos** (C2, TR-ltrans-003): **resuelto** por ADR-0002 D10 y ADR-0003 D4/D6. Sin excepción de aplicación en el mismo paso: los traspasos son comandos de la fase 1; el colono conserva el tiempo sobrante como crédito (tope de un paso) y, en cadenas de tramos más cortos que un paso, emite en k los traspasos siguientes de su viaje con su instante dentro de k + 1 (viaje encadenado); la fase 1 los aplica en orden de instante y, si uno se rechaza, descarta los posteriores del viaje. Pérdida esperada 0 %, por medir con logística real (CA-52) y SimCli.
 - **Rechazo y resultado:** `CommandOutcome` (aplicado o rechazado, código de motivo, valor entero opcional); consultable durante un paso, no entra en el hash. Buzón del jugador aparte de la cola, sellado al empezar el paso; sin deshacer en la simulación. Comandos de mods en la misma cola, retenidos hasta que la llamada al mod termina bien (ADR-0003 D5, D8–D10).
+- **Creación de la partida (ADR-0024 D2):** solo entonces, los comandos pendientes se aplican sin dar un paso (en orden de `CommandKey`, con el paso 0; un rechazo hace fallar la creación). Un test de arquitectura impide usar ese punto desde otro sitio.
 - **Registro de órdenes:** solo las del jugador, con su paso y su resultado. Repetir una partida = misma semilla + mismos datos y mods + registro.
 
 Esquema (interno, no es ModApi):
@@ -125,13 +131,14 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
 - Propósitos e IDs: de texto estable de `data/` o constantes del sistema, convertidos con un hash estable propio (nunca `string.GetHashCode`), para que un mod que añade un atributo no desplace las tiradas de otro.
 - **Decidido (ADR-0005, aprobado; decisión del usuario A-3, 2026-11-30):** azar por clave sin estado, con **xxHash64** sobre una clave de forma fija e índice derivado con **SplitMix64**; vectores dorados en los tests. Las distribuciones reales dependen de ADR-0004 (`DetMath`). El mismo xxHash64 sirve al hash del estado (ADR-0002 D11).
 - Distribuciones (normal, Weibull, muestra sin repetición) a partir de enteros, con las funciones de §5.
-- `ModApi` da a los mods la misma derivación, con su ID de mod en la clave (TR-mods-006). Nada lee el reloj del sistema.
+- `ModApi` define `IModRandom` y `Simulation` la implementa sobre `KeyedRandom`, con el prefijo `mod:<id>/` puesto por el anfitrión; el mod no recibe la semilla (ADR-0021 D1 y D7). Nada lee el reloj del sistema.
 
 ## 5. Números (ADR-0004, aprobado)
+- **Dónde viven (ADR-0021 D1):** cantidades, `Ratio`, `RationalAccumulator`, `DetMath` y `Distributions` en `TheGrass.ModApi.Numerics`; una sola implementación, que usa `Simulation`.
 - **Lo que se conserva** (agua, tierra, recursos, horas de trabajo, avance de obras): `long` en unidad mínima por magnitud: **volumen en cm³** (no mm³, que desborda al sumar un mapa de 8 km), masa en g, agua en 0,1 L (ADR-0001 D4), tiempo y trabajo en ms. Aritmética `checked` y productos intermedios en 128 bits (ADR-0004 D1 y D2).
 - **k no entero** (1461/240): `RationalAccumulator` por puesto o acto que reparte 6 o 7 unidades sin deriva (SP-4 M7: diferencia 0 en 10⁹ actos) (TR-tiempo-009, TR-proc-003). El tiempo y los días naturales, con enteros y `Ratio` desde el contador (TR-tiempo-002).
 - **Lo real** (atributos, clima, ocio, Tobler): **opción B, decisión del usuario (2026-11-30): `double` con funciones propias en C# (`DetMath`) sin FMA**, igual en todos los equipos (SP-4: mismo hash con y sin FMA, error ~1e-15, 1,7–2,5x el coste de `Math`). Reducciones de `double` con particiones fijas combinadas en orden de partición (D9). `float` y coma fija quedan descartados (no dan la resolución de atributos).
-- **`float` prohibido en `Simulation` y `ModApi`, con una sola exención** (decisión del usuario, 2026-12-02; notas de ADR-0001 y ADR-0004; TR-agua-023): el caudal por cara del agua en `float32`, solo como almacén en los tipos de estado de `TheGrass.Simulation.Water`, admitido en el test de arquitectura por lista nominal y cerrada. `PathVertex` no la necesita: va en enteros de milímetro (nota de ADR-0010).
+- **`float` prohibido en `Simulation` y `ModApi`, con una sola exención** (decisión del usuario, 2026-12-02; notas de ADR-0001 y ADR-0004; TR-agua-023): el caudal por cara del agua (y, desde ADR-0020 D9, el de canal y el del enlace de conducto) en `float32`, solo como almacén en los tipos de estado de `TheGrass.Simulation.Water`, admitido en el test de arquitectura por lista nominal y cerrada. `PathVertex` no la necesita: va en enteros de milímetro (nota de ADR-0010).
 - **Geometría (ADR-0016 D2):** coordenadas públicas en enteros de milímetro (`Mm2`), decisiones discretas con predicados exactos en `long` o `Int128`, y `double` solo en puntos derivados, con `+ − × ÷` y `Sqrt` y un redondeo único al milímetro (`GeoRound`). Ningún `double` cruza una interfaz pública de geometría.
 - Generación: sin trascendentes en las comparaciones (tangentes precalculadas; TR-mapa-009).
 
@@ -148,6 +155,9 @@ Cambio respecto al borrador anterior: `Validate` y `Apply` pasan del comando al 
   4. **Cargar un guardado es exacto en cualquier equipo** (ADR-0012): el estado cargado da el hash del archivo; lo que diverge después es lo que calcule otro solver u otra GPU.
   - El valle generado sí es igual en todos los equipos: el agua asentada no entra en su hash (TR-mapa-010).
   - La consulta de vista previa y su hilo (ADR-0016) no escriben estado ni entran en el hash.
+- **Canales (ADR-0020 D9):** la resolución del trazo y las soleras son enteras, iguales en todos los equipos; los caudales de canal y de conducto entran en el hash por sus bits. Entre GPU y gemela, tolerancia en la lámina e igualdad bit a bit en lo entero (extracciones, traslados y lo servido).
+- **Mods (ADR-0021):** la sección `mod:<id>` entra en el hash (`Save` pura y canónica); `fallo_de_mod` es determinista (excepción o presupuesto de operaciones, nunca el reloj). La partida depende también del conjunto de mods de código.
+- **Runtime (ADR-0021 D11):** la referencia es .NET 8 (exportado, SimCli, tests); el juego lanzado desde el editor corre en .NET 10 y no se fija. Una ruta crítica compara el hash de una partida corta con semilla fija entre editor y SimCli.
 - Cada sistema con tests de semilla fija; lo no exacto, por propiedades (conservación, rangos, estabilidad) con tolerancias de `data/` o `pruebas.md` (`.claude/rules/simulation.md`).
 
 ## 7. Hilos

@@ -5,6 +5,10 @@ estado: borrador
 fecha: 2026-12-03
 relacionados:
   - docs/40-decisiones/adr-0023-microclima.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
+  - docs/30-investigacion/spike-coste-canales.md
+  - docs/30-investigacion/spike-acequias-libres.md
   - docs/10-sistemas/partida/guardado/especificacion.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -38,6 +42,8 @@ relacionados:
 > **Actualizado 2026-12-03 con ADR-0023 (aprobado) y `partida/guardado` (aprobada):** la foto del microclima tiene 6 ms dentro de los 50 ms del cierre; sección propia para los presupuestos de guardado de ADR-0012.
 
 > **Actualizado 2026-12-03 (decisiones del usuario):** el tope de 128 MB es solo de la rejilla del terreno; el microclima tiene 40 MB propios (celda de 8 m); en el MVP se acepta la parada del guardado en modo congelado.
+
+> **Actualizado 2026-12-03 con ADR-0020 y ADR-0021 (aprobados):** presupuestos de canales (el de 2.000 acequias, exigido; S-7d en curso) y de llamadas a mods; formato del guardado del MVP sin compresión.
 
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
@@ -104,6 +110,21 @@ Observación: el agua en el pico cabe a unas 10x con un paso de 60 s; **a 50x el
 | Memoria del microclima, presupuesto propio con celda de 8 m | ≤ 40 MB (4 km); se mide en su primera historia y se revisa si se valora la celda de 4 o 2 m | 0008 (nota del 2026-12-03), 0023 |
 | Publicación en el cierre del día (fase 7) | ≤ 10 ms, tope propio y separado de los 50 ms de simulación del cierre | 0010 (nota del 2026-12-02) |
 
+## Presupuestos de canales (ADR-0020 D3)
+Sobrecoste del paso del agua frente al núcleo sin canales, a 4 km, en la GPU y en la gemela.
+
+| Caso | Presupuesto | Medido (S-7b, formato TF) |
+|---|---|---|
+| Sin acequias | ≤ 5 % | +1,6 % en GPU; gemela +1,7 a +2,3 % |
+| 200 acequias de 200 m | ≤ 5 % | +1,4 a +1,6 % |
+| 2.000 acequias (400 km) | **≤ 10 %, exigido** (decisión del usuario) | +10,7 %: **no cumple todavía**. S-7d (en curso) optimiza el núcleo; la historia de acequias queda bloqueada hasta que se cumpla |
+| Memoria de GPU de los canales | 0,7 / 1,3 / 6,7 MB (0 / 200 / 2.000); 27 MB a 8 km con 8.000 | S-7b |
+| `apply_sources` con 10.000 entradas | ≤ 0,15 ms | 0,12 ms |
+| Subpasos por la cara corta (SCp) | hasta +36 a +41 % solo si una acequia es el agua más profunda | S-7b, S-7c |
+
+## Llamadas a mods (ADR-0021)
+Una llamada vacía cuesta 0,1–0,7 µs (SP-10). El tope por llamada es `presupuesto_operaciones_por_llamada` = 10.000 (≈ 3,5 ms en el peor caso, extrapolado; a calibrar en el vertical slice). El tiempo de reloj es solo diagnóstico.
+
 ## Cierre del día: 50 ms + 10 ms (decisión del usuario, 2026-12-02)
 Cierra el conflicto 3 de la revisión de arquitectura (el presupuesto del cierre no tenía dueño de la suma). Son dos topes **separados**; cada parte se mide contra el suyo y no se compensan:
 
@@ -123,7 +144,7 @@ Cierra el conflicto 3 de la revisión de arquitectura (el presupuesto del cierre
 | Guardado completo en segundo plano | ≤ 2 s | ≤ 6 s | 0,74 / 3,5 s |
 | Carga | ≤ 5 s | ≤ 15 s | 1,26 / 5,46 s |
 
-Faltan por medir una partida real, la lectura de la GPU en la parada, el hash del pie y la memoria (criterios 6 a 8 de ADR-0012). **MVP (decisión del usuario, 2026-12-03; nota de ADR-0012):** el guardado mínimo (`partida/guardado`, P1) es en modo congelado y se acepta su parada (~0,5 s a 4 km), con «Guardando…» visible antes de la parada. El presupuesto de parada de 50 ms y la copia en segundo plano (G-2) se exigen desde el vertical slice, y el formato en disco puede cambiar sin compatibilidad hasta entonces (P15). La foto del microclima añade 8,4 MB (4 km) antes de comprimir (ADR-0023 D6), no incluidos en las medidas.
+Faltan por medir una partida real, la lectura de la GPU en la parada, el hash del pie y la memoria (criterios 6 a 8 de ADR-0012). **MVP (decisión del usuario, 2026-12-03; notas de ADR-0012):** el guardado mínimo (`partida/guardado`, P1) es **sin compresión** (archivos 3–3,5 veces mayores, aceptado: unos 135 MB con 10⁶ plantas y 400–460 MB estimados con 10⁷ a 4 km); el presupuesto de archivo (P8) se exige desde el vertical slice. Es en modo congelado y se acepta su parada (~0,5 s a 4 km, medida con compresión; sin comprimir no está medida), con «Guardando…» visible antes de la parada. El presupuesto de parada de 50 ms y la copia en segundo plano (G-2) se exigen desde el vertical slice, y el formato en disco puede cambiar sin compatibilidad hasta entonces (P15). La foto del microclima añade 8,4 MB (4 km) antes de comprimir (ADR-0023 D6), no incluidos en las medidas.
 
 ## Presupuestos de la vista previa (ADR-0016; provisionales, sin medir)
 Ningún spike los ha medido: el prototipo `geometria-uniones` solo midió la forma de las uniones con tramos rectos. Se miden en la primera historia de la herramienta de caminos (criterios 4 y 5 de ADR-0016); si fallan tras optimizar, se revisa D7 (alternativa 2) antes de construir el resto de herramientas.
@@ -162,6 +183,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | Foto del microclima: coste con vegetación y agua reales, y con obras en todo el mapa; tolerancia del valle | TR-clima-003 | primera historia del microclima (ADR-0023, criterios 3, 5 y 6) |
 | Publicación del cierre contra sus 10 ms | TR-capas-005, TR-panel-001 | primera historia de publicación (ADR-0010) |
 | Fantasma (≤ 2 ms p95), consulta de vista previa (p95 < 100 ms) y captura (≤ 0,5 ms) | TR-trazado-001, 010; TR-terra-011 | primera historia de la herramienta de caminos (ADR-0016, criterios 4 y 5) |
+| Canales: sobrecoste con 2.000 acequias ≤ 10 % (S-7d), y con el núcleo real, activación dispersa y render; coste de un `ChannelEdit` con TF | TR-agua-015 | S-7d; ADR-0020, criterios 1 y 5 |
 | Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |
 | Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma | TR-render-001, 003; TR-veg-007; TR-luz-003 | SP-8 |
 | ~~Guardado y carga~~ (SP-9, estado sintético). Faltan: partida real, parada con la lectura de la GPU, hash del pie y memoria | TR-guardado-004 | ADR-0012, criterios 6–8 |

@@ -2,7 +2,7 @@
 titulo: Arquitectura — datos, registro de contenido y ajustes
 sistema: arquitectura
 estado: borrador
-fecha: 2026-11-30
+fecha: 2026-12-03
 relacionados:
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -17,6 +17,9 @@ relacionados:
   - docs/40-decisiones/adr-0004-numeros-exactos.md
   - docs/40-decisiones/adr-0022-avisos.md
   - docs/40-decisiones/adr-0023-microclima.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
+  - docs/30-investigacion/spike-mods.md
 ---
 
 # Datos, registro de contenido y ajustes
@@ -26,6 +29,8 @@ relacionados:
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** sección nueva «Parámetros que fijan ADR-0009, 0012 y 0013».
 
 > **Actualizado 2026-12-03 con ADR-0022 y ADR-0023 (aprobados):** sección nueva «Catálogo de avisos y parámetros del microclima».
+
+> **Actualizado 2026-12-03 con ADR-0020 y ADR-0021 (aprobados) y SP-10:** operaciones de parche y mods, carpeta de mods y manifiesto, datos de las acequias y parámetros de mods.
 
 Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-alm-004, TR-edif-002, TR-rec-005, TR-min-005, TR-zonas-008, TR-cult-003, TR-proc-005, TR-suelo-004, TR-mapa-006, TR-camara-003, TR-luz-007). Decide ADR-0007 (aprobado, tras el mini-spike SP-5). Regla vigente: `.claude/rules/data.md`.
 
@@ -37,7 +42,7 @@ Requisitos: TR-datos-001 a 007 y los esquemas de cada sistema (TR-recur-004, TR-
 ## Registro de contenido
 - **Ensamblado `TheGrass.Content`** (`src/Content`, ADR-0007; lo crea la primera historia, con permiso del usuario): lee `data/` y los mods de datos, migra, valida con JsonSchema.Net y compone las capas; entrega a `Simulation` un `ContentSet` tipado e inmutable. Los tipos (`ResourceDef`…), el `ContentSet`, el registro por ID y el hash viven en `Simulation` (C# puro); `Content` los construye y `Simulation` nunca lo referencia. Lo enlaza el punto de entrada (`Game`, `SimCli`, tests).
 - Una tabla tipada por tipo de contenido (recursos, sustratos, especies, cultivos, tipos de edificio, almacenamiento, procesos, zonas, avisos, capas…), construida al arrancar y **inmutable durante la partida**.
-- Capas de carga: juego base, después cada mod en el orden efectivo (F2 de opciones y mods). Para un mismo ID gana el último; cada entrada guarda su origen para el gestor («cambia contenido existente»). Operaciones: añadir, sustituir entera, parchear campos (TR-datos-006). Si el parche entra en el MVP o en el vertical slice lo decide ADR-0021; el registro lo admite desde el principio.
+- Capas de carga: juego base, después cada mod en el orden efectivo (F2 de opciones y mods). Para un mismo ID gana el último; cada entrada guarda su origen para el gestor («cambia contenido existente»). Operaciones: añadir, sustituir entera, parchear campos (TR-datos-006). `anadir`, `sustituir` y `parchear` están desde el MVP, con capas en memoria; la partida del MVP se crea sin mods. `anadir_a` y `quitar_de` (sobre listas de escalares) llegan con el cargador, en el vertical slice (ADR-0021 D12; nota de ADR-0007).
 - El ID entero es el índice en la tabla de esta carga; en el guardado va el **ID de texto** (TR-guardado-003), y al cargar se vuelve a resolver.
 
 ## Validación al arrancar
@@ -79,7 +84,7 @@ Cada parámetro vive en el archivo del sistema dueño; los demás lo citan por s
 
 La opción B de SP-5 (JSONC con modelo tipado, solo BCL) paraba en el primer error y no podía llevar la clase `_mundo` en el esquema. Migración, parche, `_mundo` y hash no dependen del formato.
 
-**Capas y parches:** RFC 7396 con tres operaciones (`anadir`, `sustituir`, `parchear`), desde el MVP; las listas se sustituyen enteras (ADR-0007 D5).
+**Capas y parches:** RFC 7396 con tres operaciones (`anadir`, `sustituir`, `parchear`), desde el MVP; las listas se sustituyen enteras (ADR-0007 D5). El orden de las capas es el orden de carga efectivo de los mods (ADR-0021 D5). SP-10 confirmó que JsonSchema.Net 7.4.0 carga y da el mismo resultado en consola, editor y exportado.
 
 ## Parámetros que fijan ADR-0009, 0012 y 0013
 Todos con esquema y validación; los nombres de archivo los fija la historia.
@@ -95,6 +100,12 @@ Todos con esquema y validación; los nombres de archivo los fija la historia.
 | Días de G del asentamiento | por medir con ventana | `data/` (ADR-0001 D12) | 0009 D13 |
 | `paso_mundo_s` | 60 | `data/partida/tiempo`; se guarda con la partida | 0002 D1 |
 
+**Acequias (ADR-0020 D10), por tipo, en `data/agua/obras-hidraulicas/`:** `radio_curva_min_acequia_m` (2 m, rango 2–50), `perdida_local_conducto` (1,5; 1,0–2,8), `altura_conducto_m` (0,5; 0,2–1), además de los que ya pide la especificación.
+
+**Mods (ADR-0021 D8), en `data/partida/mods`, técnicos y no parcheables:** `presupuesto_operaciones_por_llamada` (10.000) y `presupuesto_operaciones_inicio` (1.000.000), dentro del hash de `data/`; `aviso_tiempo_llamada_ms` (2) y `mod_sin_respuesta_s` (10), fuera.
+
+**Manifiesto de mod (ADR-0021 D4):** `mod.jsonc`, validado con esquema en `Content`; un mod de datos declara `modapi_min` como versión del formato y de los esquemas que espera.
+
 **No van en `data/`** (constantes técnicas, con comentario): tamaño de bloque y filtros del archivo de guardado (ADR-0012 D7), tablas φ y ψ (se generan al arrancar), cos 22,5° y la ventana de T4, intervalo de cancelación del generador.
 
 **Hash de `data/` y guardado:** la cabecera lleva el hash y las versiones de esquema; si difiere con los mismos mods, aviso sin bloqueo. Un ID ausente al cargar se resuelve con una tabla de alias de migración o se rechaza la carga (ADR-0012 D11).
@@ -103,12 +114,12 @@ Todos con esquema y validación; los nombres de archivo los fija la historia.
 Asignación de acciones y contextos, capas y paletas, secciones del panel, curva del ciclo de luz, textos: mismo formato y mismo validador, cargados por `Presentation`/`Game`. Pueden leer datos de la simulación (franjas de tiempo) para validar, nunca al revés.
 
 ## Ajustes del jugador (TR-opciones-001, 002)
-- Archivo por instalación en la carpeta de usuario de Godot (`user://`; ruta exacta en el ADR), con versión propia. No entra en la partida ni en el hash; nada cruza a `Simulation`.
+- Archivo por instalación en la carpeta de usuario de Godot (`user://`; ruta exacta al implementar, TR-opciones-002), con versión propia. No entra en la partida ni en el hash; nada cruza a `Simulation`.
 - Valores por defecto en `data/` (opciones y mods, regla 5); opciones de mods registradas con ID estable; un valor de una opción retirada se ignora.
 - Ilegible o de otra versión: valores por defecto, aviso llano y el archivo roto se conserva (caso 1).
-- Carpeta de mods del jugador: también bajo `user://` (propuesta; la ruta es de ADR-0021).
+- Carpeta de mods del jugador: `user://mods/<id>/` (ADR-0021 D4). SimCli y los tests reciben la carpeta y la lista ordenada por parámetro.
 
 ## Preguntas abiertas
 1. ~~Formato de `data/`~~ y ~~convención `_mundo`~~: cerradas por ADR-0007 (aprobado).
-2. [PREGUNTA] Si los mods de datos con parche entran en el MVP o en el vertical slice (el registro ya admite las tres operaciones; lo decide ADR-0021).
-3. [PREGUNTA] Verificar JsonSchema.Net 7.4.0 (API, licencia, transitivas) con Context7 y su carga dentro de un proyecto Godot mono y en el juego exportado (ADR-0007, «Qué probar»).
+2. Cerrada (ADR-0021 D12): en el MVP no hay mods; `anadir`, `sustituir` y `parchear` en el registro; `anadir_a` y `quitar_de`, en el vertical slice.
+3. [PREGUNTA] Verificar la API de JsonSchema.Net 7.4.0 con Context7 antes de la primera historia de datos (ADR-0007, «Qué probar»). La carga en Godot mono y en el exportado quedó confirmada por SP-10 (M11).
