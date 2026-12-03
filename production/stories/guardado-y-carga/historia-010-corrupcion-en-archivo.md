@@ -1,7 +1,7 @@
 # Historia 010: Rechazo de archivos corruptos o truncados
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — `[PREGUNTA]` de TR-guardado-006 (formato del MVP)
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/guardado-y-carga/historia-005-carga-que-construye-un-mundo-nuevo.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; production/stories/guardado-y-carga/historia-008-bloques-verificados-y-compresion.md
+- Depende de: production/stories/guardado-y-carga/historia-005-carga-que-construye-un-mundo-nuevo.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; production/stories/guardado-y-carga/historia-008-bloques-verificados.md
 - Desbloquea: historia 015
 
 ## Definición de hecho (copiada de CLAUDE.md)
