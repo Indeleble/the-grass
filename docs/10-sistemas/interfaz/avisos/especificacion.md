@@ -5,6 +5,7 @@ estado: aprobado
 fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
+  - docs/10-sistemas/partida/guardado/especificacion.md
   - docs/00-vision/pilares.md
   - production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md
   - docs/10-sistemas/mapa-de-sistemas.md
@@ -427,7 +428,7 @@ La fórmula `punto_isla` se define como:
 | interfaz/ciclo-de-luz (borrador) | Débil | Contrato de noche de `partida/tiempo`; el aspecto de sus marcas no depende de la luz, el tono, la niebla ni la hora; las críticas, siempre encima; «nadie llega», con oclusión; el agua no tapa ninguna (su regla 10, con las decisiones del 2026-11-26 tras la segunda revisión) | La lista (sus Dependencias y Referencias cruzadas, 2026-11-26) |
 | partida/opciones-y-mods (aprobada) | Débil | Opción de pausa automática (regla 7); volumen general y de avisos (regla 13); alto contraste (10) y reducir movimiento (12) | Aviso informativo `fallo_de_mod` (su regla 21) |
 | interfaz/capas-de-informacion (panel del colono y lista, borrador) | Débil | — | `texto_min_px` compartido (su dueño sigue siendo avisos) |
-| partida/guardado (sin especificación) | Débil | La lista, el historial, los avisos vivos y el registro de inundaciones avisadas de la estación (regla 20) | Provisional |
+| partida/guardado (aprobada) | Débil | La lista, el historial, los avisos vivos y el registro de inundaciones avisadas de la estación (regla 20) | Sí: «Interacción con otros sistemas» y caso límite 13 (cambio admin 2026-12-03) |
 | colonos/necesidades (borrador) | Fuerte (es emisor) | `colono_en_carencia` y `sin_existencias` (regla 6) | Sí: regla 24 |
 | construccion/obras (borrador) | Débil | Ningún aviso propio en el MVP (regla 6, «Emisores sin aviso propio») | Sí: lo declara |
 | produccion/zonas (aprobada) | Fuerte (es emisor) | `edificio_sin_explotacion` (regla 6) | Sí: regla 8 (2026-11-27) |
