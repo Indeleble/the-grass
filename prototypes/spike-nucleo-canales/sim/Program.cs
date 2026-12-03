@@ -1,0 +1,39 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) canales de cara y obras hidráulicas en el solver / Fecha: 2026-12-03
+// Usage: dotnet Canales.dll <linea|conducto|compuerta|fuentes|pozos|det> [--out file] [--threads n]
+namespace Canales;
+
+public static class Program
+{
+    public static int Main(string[] argv)
+    {
+        string cmd = argv.Length > 0 ? argv[0] : "help";
+        string? Opt(string k) { int i = Array.IndexOf(argv, "--" + k); return i >= 0 && i + 1 < argv.Length ? argv[i + 1] : null; }
+        var c = Cfg.Load(Opt("config") ?? Path.Combine(AppContext.BaseDirectory, "canales.params.json"));
+        int th = int.Parse(Opt("threads") ?? "16");
+        using var log = new Log(Opt("out"));
+        log.Line($"# canales {cmd} threads={th} dotnet={Environment.Version} cpus={Environment.ProcessorCount} os={Environment.OSVersion}");
+        switch (cmd)
+        {
+            case "linea": Escenarios.SinRef = argv.Contains("--sin-ref"); if (Opt("opts") is string o) Escenarios.Opts = o.Split(','); Escenarios.RunLinea(c, log, th); break;
+            case "coste": CosteCpu.RunCoste(c, log, th); break;
+            case "detcoste": CosteCpu.RunDet(c, log); break;
+            case "conducto": Escenarios.RunConducto(c, log, th); break;
+            case "compuerta": Escenarios.RunCompuerta(c, log, th); break;
+            case "fuentes": Fuentes.RunAll(c, log); break;
+            case "pozos": Fuentes.RunPozos(c, log); break;
+            case "det": Escenarios.RunDet(c, log); break;
+            // S-7c: libre --which rectas|arcos|ca39|det|recalculo [--opts S,U,EM,EMf]
+            case "libre":
+                {
+                    string w = Opt("which") ?? "rectas"; var opts = (Opt("opts") ?? "S,U,EM,EMf").Split(',');
+                    if (w == "ca39") Libre.Ca39(c, log);
+                    else if (w == "det") Libre.RunDet(c, log);
+                    else if (w == "recalculo") Libre.RunRecalculo(c, log);
+                    else Libre.RunBatch(c, log, th, w, opts);
+                    break;
+                }
+            default: log.Line("commands: linea conducto compuerta fuentes pozos det"); break;
+        }
+        return 0;
+    }
+}
