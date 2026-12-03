@@ -5,7 +5,7 @@
 // no-channel path without reading the index.
 namespace Canales;
 
-public enum CpuLayout { None, Dense, S7, S7F, P, PF }
+public enum CpuLayout { None, Dense, S7, S7F, P, PF, PFc } // S-7d: PFc = PF + per-cell activation (only cells with a record take the channel path)
 
 public sealed class CpuCore
 {
@@ -32,7 +32,8 @@ public sealed class CpuCore
         Build();
     }
 
-    private bool Flagged => L is CpuLayout.S7F or CpuLayout.PF;
+    private bool Flagged => L is CpuLayout.S7F or CpuLayout.PF or CpuLayout.PFc;
+    private bool CellCh(int i, bool tileCh) => tileCh && (L != CpuLayout.PFc || _idx[i] >= 0);
 
     /// <summary>(Re)builds the channel tables from the geometry (ChannelEdits). Keeps the dynamic state of the same records.</summary>
     public void Build()
@@ -89,7 +90,7 @@ public sealed class CpuCore
         switch (L)
         {
             case CpuLayout.S7 or CpuLayout.S7F: { int r = _idx[i]; if (r < 0) return; int b = r * RowF; wc = _row[b]; zc = _row[b + 1]; lc = _row[b + 2]; return; }
-            case CpuLayout.P or CpuLayout.PF:
+            case CpuLayout.P or CpuLayout.PF or CpuLayout.PFc:
                 {
                     int r = _idx[i]; if (r < 0) return; uint x = _rec[r * 4];
                     wc = (float)(x & 0xFFFF) * Packing.Cm;
@@ -107,7 +108,7 @@ public sealed class CpuCore
         {
             case CpuLayout.S7 or CpuLayout.S7F:
                 { int r = _idx[i]; if (r < 0) return; int b = r * RowF + 8 + d * 6; w = _row[b]; bed = _row[b + 1]; len = _row[b + 2]; dynAt = r * DynF + d; return; }
-            case CpuLayout.P or CpuLayout.PF:
+            case CpuLayout.P or CpuLayout.PF or CpuLayout.PFc:
                 {
                     int r = _idx[i]; if (r < 0) return; dynAt = r * 2 + d; uint fw = _rec[r * 4 + 1 + d]; if (fw == 0) return;
                     w = (float)(fw & 0xFFFF) * Packing.Cm; bed = MathF.Max(G.Z[i], G.Z[j]) - (float)(fw >> 16) * Packing.Tenth;
@@ -126,7 +127,7 @@ public sealed class CpuCore
         switch (L)
         {
             case CpuLayout.S7 or CpuLayout.S7F: return ref _dyn[at];
-            case CpuLayout.P or CpuLayout.PF: return ref _qcRec[at];
+            case CpuLayout.P or CpuLayout.PF or CpuLayout.PFc: return ref _qcRec[at];
             default: return ref (d == 0 ? _qcE : _qcS)[at];
         }
     }
@@ -205,7 +206,7 @@ public sealed class CpuCore
                 for (int x = tx * T; x < x1; x++)
                 {
                     int i = y * _nx + x;
-                    if (!ch) { _eta[i] = G.Z[i] + (float)V[i] * _uToD; continue; }
+                    if (!CellCh(i, ch)) { _eta[i] = G.Z[i] + (float)V[i] * _uToD; continue; }
                     Trench(i, out float wc, out float zc, out float lc); _eta[i] = EtaTrench(i, V[i], wc, zc, lc);
                 }
             }
@@ -216,10 +217,11 @@ public sealed class CpuCore
             for (int tx = 0; tx < _ntx; tx++)
             {
                 bool ch = _flag.Length > 0 && _flag[ty * _ntx + tx] != 0;
+                bool tch = ch;
                 int x1 = Math.Min(_nx, tx * T + T);
                 for (int x = tx * T; x < x1; x++)
                 {
-                    int i = y * _nx + x;
+                    int i = y * _nx + x; ch = CellCh(i, tch);
                     for (int d = 0; d < 2; d++)
                     {
                         bool hasNb = d == 0 ? x + 1 < _nx : y + 1 < _ny;
@@ -246,7 +248,7 @@ public sealed class CpuCore
                     int val = V[i] - _mE[i] - _mS[i];
                     if (x > 0) val += _mE[i - 1];
                     if (y > 0) val += _mS[i - _nx];
-                    if (ch)
+                    if (CellCh(i, ch))
                     {
                         if (G.Sink[i] && val > 0) { acc += val; val = 0; }
                         if (G.Inlet[i]) val += units / _inletCount + (_inletRank[i] < units % _inletCount ? 1 : 0);
@@ -307,7 +309,7 @@ public static class CosteCpu
         foreach (var (load, na, cluster) in loads)
         {
             var (g, v0) = CostMap(c, k.lado_celdas, na, cluster);
-            var group = Enum.GetValues<CpuLayout>().Select(l => new CpuCore(g, c.agua, l, v0) { Threads = threads }).ToList();
+            var group = new[] { CpuLayout.None, CpuLayout.S7F, CpuLayout.PF, CpuLayout.PFc }.Select(l => new CpuCore(g, c.agua, l, v0) { Threads = threads }).ToList();
             foreach (var s in group) for (int w = 0; w < warm; w++) s.Substep(k.dt_s, 0);
             var res = group.ToDictionary(s => s.L, _ => new List<double>());
             for (int p = 0; p < passes; p++)
@@ -332,7 +334,7 @@ public static class CosteCpu
         foreach (var name in new[] { "S-1x1-w1", "SCs-1x1-w1", "compuerta" })
         {
             var twin = Escenarios.RunTwin(c, Packing.QuantizeCase(Escenarios.Build(c, name)), 16, out var ns);
-            foreach (var layout in new[] { CpuLayout.S7, CpuLayout.S7F, CpuLayout.P, CpuLayout.PF })
+            foreach (var layout in new[] { CpuLayout.S7, CpuLayout.S7F, CpuLayout.P, CpuLayout.PF, CpuLayout.PFc })
             {
                 var hs = new List<string>(); long imb = 0, neg = 0;
                 foreach (int th in new[] { 16, 1 })
