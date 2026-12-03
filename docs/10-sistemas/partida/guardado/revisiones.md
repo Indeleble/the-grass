@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Guardado y carga
 
+## Aprobación (2026-12-03)
+El usuario aprueba la especificación y sus pruebas: P1–P16 y las cinco aclaraciones de la revisión lean (pausa y velocidad no son cambios; un solo diálogo al salir de una partida Terminada; metadatos dañados → identificador nuevo y fuera de la rotación; formato ilegible no es «Archivo dañado»; recomprobar cambios tras esperar un guardado en curso).
+
 ## 2026-12-03 — Primer borrador (sesión en paralelo `esp-guardado`, sin usuario)
 - Especificación y pruebas (CA-01 a CA-39) redactadas sobre ADR-0012 y las especificaciones aprobadas de partida e interfaz, leídas por secciones.
 - 16 decisiones aplicadas como recomendadas (P1–P16), pendientes de confirmar.

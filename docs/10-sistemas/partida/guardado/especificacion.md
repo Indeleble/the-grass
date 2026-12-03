@@ -1,7 +1,7 @@
 ---
 titulo: Guardado y carga
 sistema: partida/guardado
-estado: borrador
+estado: aprobado
 fecha: 2026-12-03
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/pantallas.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md]
 ---

@@ -1,7 +1,7 @@
 ---
 titulo: Pruebas — Guardado y carga
 sistema: partida/guardado
-estado: borrador
+estado: aprobado
 fecha: 2026-12-03
 relacionados: [./especificacion.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/10-sistemas/partida/opciones-y-mods/pruebas.md]
 ---
