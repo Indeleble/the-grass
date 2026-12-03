@@ -1,0 +1,9 @@
+# canales libre threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+RECALC acequias=200 (200 m each) threads=1: ms median=7.32 max=10.92 hash=bf9898ef8db1d219
+RECALC acequias=200 (200 m each) threads=16: ms median=2.58 max=3.31 hash=bf9898ef8db1d219
+RECALC acequias=200: primitives=276 (stroke bytes ≈ 9824: 2 Mm2 x 8 B + sag 8 B per primitive) faces=19412 (face list bytes ≈ 155296: cell 4 B + dir/flags 2 B + L 2 B) polyline_points=3684 L min/max=1301/2455 mm (split U) excursions_dropped=0 invalid_chains=0
+RECALC acequias=2000 (200 m each) threads=1: ms median=69.19 max=69.51 hash=a8036536d038c86e
+RECALC acequias=2000 (200 m each) threads=16: ms median=6.71 max=15.96 hash=a8036536d038c86e
+RECALC acequias=2000: primitives=2699 (stroke bytes ≈ 96776: 2 Mm2 x 8 B + sag 8 B per primitive) faces=184859 (face list bytes ≈ 1478872: cell 4 B + dir/flags 2 B + L 2 B) polyline_points=37202 L min/max=1152/3570 mm (split U) excursions_dropped=3 invalid_chains=0
+MACHINE 2026-12-03 12:28:29 cpu_load=3% gpu=[0 %, 210 MHz, 42] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 12:28:31 cpu_load=6% gpu=[0 %, 210 MHz, 41] other_dotnet_godot=0  (after)

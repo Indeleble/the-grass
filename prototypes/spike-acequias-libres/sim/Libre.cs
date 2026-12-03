@@ -24,6 +24,7 @@ public sealed class Resolved
     public List<int> PrimEnd = new();     // polyline index of the last vertex of each primitive (option UP)
     public bool RepeatedCell, RepeatedFace;
     public int Corners;                   // crossings exactly through a grid corner
+    public int Excursions;                // A→B→A through the same face, dropped (change 2)
 }
 
 public static class Libre
@@ -121,6 +122,13 @@ public static class Libre
     {
         var (nx, ny) = Next(cx, cy, e);
         var f = (Math.Min(cx, nx), Math.Min(cy, ny), e.axis, 0);
+        // S-7c change 2: back through the face just crossed (a curve nearly tangent to a grid line dips into the next cell and
+        // comes back): the excursion is dropped (its cell and both crossings); its length stays in T
+        if (r.Cells.Count >= 2 && r.Cells[^2] == (nx, ny))
+        {
+            faces.Remove(f); seen.Remove((cx, cy)); r.Cells.RemoveAt(r.Cells.Count - 1); r.FaceS.RemoveAt(r.FaceS.Count - 1);
+            cx = nx; cy = ny; r.Excursions++; return;
+        }
         if (!faces.Add(f)) r.RepeatedFace = true;
         if (!seen.Add((nx, ny))) r.RepeatedCell = true;
         cx = nx; cy = ny; r.Cells.Add((cx, cy)); r.FaceS.Add(s);
@@ -474,6 +482,23 @@ public static class Libre
         return res;
     }
 
+    /// <summary>Where the chain first revisits a cell: the cells around it and the polyline vertices nearby (diagnostic).</summary>
+    private static string Diag(Resolved r)
+    {
+        var first = new Dictionary<(int, int), int>();
+        for (int k = 0; k < r.Cells.Count; k++)
+        {
+            if (first.TryGetValue(r.Cells[k], out int k0))
+            {
+                long s0 = k0 > 0 ? r.FaceS[k0 - 1] : 0, s1 = r.FaceS[k - 1];
+                var verts = Enumerable.Range(0, r.Poly.Count).Where(i => r.PolyS[i] >= s0 - 50 && r.PolyS[i] <= s1 + 50).Select(i => $"({r.Poly[i].X},{r.Poly[i].Y})");
+                return $"revisit cell {r.Cells[k]} at chain {k0} and {k}, s {s0}..{s1} mm; cells {string.Join(' ', r.Cells.Skip(Math.Max(0, k0 - 1)).Take(k - k0 + 3))}; vertices {string.Join(' ', verts)}";
+            }
+            first[r.Cells[k]] = k;
+        }
+        return "";
+    }
+
     public static void RunRecalculo(Cfg c, Log log)
     {
         long lMin = GeoRound(CellMm / Math.Sqrt(2));
@@ -485,7 +510,7 @@ public static class Libre
                 var hs = new ulong[strokes.Count];
                 Parallel.For(0, strokes.Count, new ParallelOptions { MaxDegreeOfParallelism = threads }, k =>
                 {
-                    var r = Resolve(strokes[k]); var L = Split(r, "EMf", lMin);
+                    var r = Resolve(strokes[k]); var L = Split(r, "U", lMin);
                     if (L.Sum() != r.T) throw new InvalidOperationException("sum");
                     ulong h = Fnv.Add(Fnv.Seed, L); foreach (var cc in r.Cells) h = Fnv.Add(h, new[] { cc.x, cc.y }); hs[k] = h;
                 });
@@ -499,8 +524,8 @@ public static class Libre
                 log.Line($"RECALC acequias={count} (200 m each) threads={th}: ms median={Log.F(Escenarios.Median(ms), "0.00")} max={Log.F(ms.Max(), "0.00")} hash={h:x16}");
             }
             long faces = 0, prims = 0, polyPts = 0, minL = long.MaxValue, maxL = 0; int bad = 0;
-            foreach (var st in strokes) { var r = Resolve(st); var L = Split(r, "EMf", lMin); faces += L.Length; prims += st.Count; polyPts += r.Poly.Count; minL = Math.Min(minL, L.Min()); maxL = Math.Max(maxL, L.Max()); if (r.RepeatedCell || r.RepeatedFace) bad++; }
-            log.Line($"RECALC acequias={count}: primitives={prims} (stroke bytes ≈ {prims * 24 + count * 16}: 2 Mm2 x 8 B + sag 8 B per primitive) faces={faces} (face list bytes ≈ {faces * 8}: cell 4 B + dir/flags 2 B + L 2 B) polyline_points={polyPts} L min/max={minL}/{maxL} mm invalid_chains={bad}");
+            int exc = 0; foreach (var st in strokes) { var r = Resolve(st); var L = Split(r, "U", lMin); faces += L.Length; exc += r.Excursions; prims += st.Count; polyPts += r.Poly.Count; minL = Math.Min(minL, L.Min()); maxL = Math.Max(maxL, L.Max()); if (r.RepeatedCell || r.RepeatedFace) { bad++; if (bad <= 5) log.Line($"RECALC invalid: prims={string.Join(" ; ", st.Select(p => $"({p.A.X},{p.A.Y})->({p.B.X},{p.B.Y}) sag={p.Sag}"))} repeated_cell={r.RepeatedCell} repeated_face={r.RepeatedFace} cells={r.Cells.Count} corners={r.Corners} {Diag(r)}"); } }
+            log.Line($"RECALC acequias={count}: primitives={prims} (stroke bytes ≈ {prims * 24 + count * 16}: 2 Mm2 x 8 B + sag 8 B per primitive) faces={faces} (face list bytes ≈ {faces * 8}: cell 4 B + dir/flags 2 B + L 2 B) polyline_points={polyPts} L min/max={minL}/{maxL} mm (split U) excursions_dropped={exc} invalid_chains={bad}");
         }
     }
 }

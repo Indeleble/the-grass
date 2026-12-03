@@ -1,0 +1,6 @@
+# canales libre threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+DET twin LIB-EM-22.5-w1: threads 16/16/1 hashes 7be852350b696ae1 7be852350b696ae1 7be852350b696ae1 identical=True max_abs_imbalance=0
+DET twin LIB-EMf-R5-w1: threads 16/16/1 hashes 9c2fc0e26c5d4c88 9c2fc0e26c5d4c88 9c2fc0e26c5d4c88 identical=True max_abs_imbalance=0
+DET twin LIB-U-10-w0.5: threads 16/16/1 hashes 000b073d124d61d6 000b073d124d61d6 000b073d124d61d6 identical=True max_abs_imbalance=0
+MACHINE 2026-12-03 12:27:50 cpu_load=5% gpu=[0 %, 210 MHz, 42] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 12:28:28 cpu_load=0% gpu=[0 %, 210 MHz, 42] other_dotnet_godot=0  (after)
