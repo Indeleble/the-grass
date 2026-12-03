@@ -5,12 +5,12 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 98 |
+| borrador | 100 |
 | en-revision | 0 |
 | aprobado | 80 |
 | Preguntas abiertas | 26 (17 sin el registro TR) |
 
-Cuenta los 178 documentos con cabecera YAML (los README no la llevan). Aprobados: 37 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 19 ADR (0001 a 0013, 0016 y 0020 a 0024). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 180 documentos con cabecera YAML (los README no la llevan). Aprobados: 37 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 19 ADR (0001 a 0013, 0016 y 0020 a 0024). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
 **Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-12-03: generación 2, hidrología 4, atributos 3, tiempo 1, caminos 1, obras hidráulicas 1, extensión de trazado 2, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 9; total 26. Los documentos temáticos de `20-arquitectura/` y los ADR llevan su cuenta en su lista y no se suman. Las fichas de `30-investigacion/` no se recuentan.
 
@@ -32,7 +32,7 @@ Cuenta los 178 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | suelo | [aprobado](10-sistemas/mundo/suelo/especificacion.md) | [borrador](10-sistemas/mundo/suelo/pruebas.md) | — | — | 0 |
 | | clima | [aprobado](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 |
 | [agua](10-sistemas/agua/README.md) | hidrologia | [aprobado](10-sistemas/agua/hidrologia/especificacion.md) | [borrador](10-sistemas/agua/hidrologia/pruebas.md) | — | — | 4 (spike R-04) |
-| | obras-hidraulicas | [aprobado](10-sistemas/agua/obras-hidraulicas/especificacion.md) | [aprobado](10-sistemas/agua/obras-hidraulicas/pruebas.md) | — | [0020](40-decisiones/adr-0020-canales-y-obras-hidraulicas.md) | 1 (S-7c) |
+| | obras-hidraulicas | [aprobado](10-sistemas/agua/obras-hidraulicas/especificacion.md) | [aprobado](10-sistemas/agua/obras-hidraulicas/pruebas.md) | — | [0020](40-decisiones/adr-0020-canales-y-obras-hidraulicas.md) | 1 (compuerta en un conducto) |
 | | riego | [aprobado](10-sistemas/agua/riego/especificacion.md) | [aprobado](10-sistemas/agua/riego/pruebas.md) | — | [0020](40-decisiones/adr-0020-canales-y-obras-hidraulicas.md) | 0 |
 | [ecologia](10-sistemas/ecologia/README.md) | estado-ecologico | pendiente | pendiente | — | — | 0 |
 | | vegetacion | [aprobado](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 0 |
@@ -86,7 +86,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 ## Arquitectura
 - [Arquitectura](20-arquitectura/README.md): índice de la carpeta
 - [Visión general](20-arquitectura/vision-general.md): borrador, 5 preguntas abiertas
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 9 preguntas abiertas; 290 TR vigentes: 211 resueltos, 19 parciales y 60 sin ADR
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 9 preguntas abiertas; 291 TR vigentes: 212 resueltos, 19 parciales y 60 sin ADR
 - [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-03d, sin preguntas abiertas
 - [Ensamblados, capas y dueños](20-arquitectura/capas.md): borrador, 1 pregunta abierta
 - [Bucle de pasos, comandos y determinismo](20-arquitectura/determinismo.md): borrador, 3 preguntas abiertas
@@ -147,6 +147,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — canales de cara en la esquina (S-7)](30-investigacion/spike-esquina-canales.md): borrador, resultado parcial, 2 preguntas
 - [Spike — coste de los canales de cara (S-7b)](30-investigacion/spike-coste-canales.md): borrador, suficiente para ADR-0020, 2 preguntas
 - [Spike — acequias con trazado libre (S-7c)](30-investigacion/spike-acequias-libres.md): borrador, suficiente para ADR-0020, 1 pregunta (cerrada en ADR-0020)
+- [Spike — núcleo de canales con 2.000 acequias (S-7d)](30-investigacion/spike-nucleo-canales.md): borrador, suficiente; TFx adoptado (nota de ADR-0020)
+- [Spike — pérdida local de la compuerta (S-7e)](30-investigacion/spike-compuerta.md): borrador, concluyente; compuerta GR adoptada (nota de ADR-0020)
 - [Spike — carga de mods (SP-10)](30-investigacion/spike-mods.md): borrador, suficiente para ADR-0021, 5 preguntas (cerradas en ADR-0021, salvo lo que se mide en la historia del cargador)
 - [Análisis de los huecos TR-guardado-006 y TR-partida-002](30-investigacion/analisis-huecos-guardado-partida.md): borrador, sin preguntas abiertas
 
@@ -165,9 +167,9 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 8. **Calibración pendiente** de materia orgánica en suelo y vegetación (erial a fértil en unos 10 años): se calibra con el soak.
 9. **Fechas de cabecera**: varios documentos modificados después conservan su fecha anterior (entre ellos las especificaciones y ADR con propagaciones o notas del 2026-12-01 al 03). El índice sigue las cabeceras.
 10. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`.
-11. **Propagaciones pendientes**: las de ADR-0020 y ADR-0021 a especificaciones aprobadas (obras hidráulicas, riego, extensión de trazado, hidrología, opciones y mods, avisos) no están hechas.
+11. **Propagaciones de ADR-0020 y ADR-0021**: aplicadas en obras hidráulicas y riego; las de extensión de trazado, hidrología, opciones y mods y avisos, sin comprobar en esta pasada.
 12. **ADR pendientes**: 0014, 0015 y 0017 a 0019 no existen todavía.
-13. **Texto manual desfasado en `20-arquitectura/README.md`**: dice 16 ADR aprobados y que faltan 0020 y 0021; son 19. Solo se informa.
+13. **Manifiesto de control desfasado**: sigue diciendo que las historias de acequias esperan a S-7d y las de compuertas a la medida de pérdida local. Solo se informa.
 
-Cabeceras: los 178 documentos tienen `estado` válido (ninguno `sustituido`). Enlaces: los de las tablas de los README de carpeta y las rutas de `relacionados:` apuntan a archivos existentes; los del texto manual no se han verificado en esta pasada.
+Cabeceras: los 180 documentos tienen `estado` válido (ninguno `sustituido`). Enlaces: los de las tablas de los README de carpeta y las rutas de `relacionados:` apuntan a archivos existentes; los del texto manual no se han verificado en esta pasada.
 <!-- indice:fin -->
