@@ -11,6 +11,13 @@ relacionados:
 
 # Revisiones — Herramientas de trazado, extensión
 
+## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
+Fuente: ADR-0020 (aprobado el 2026-12-03), «Migración» y «Decisión del usuario». De ADR-0021 nada afecta a la extensión. Modo admin; `estado` sin cambios.
+- Regla 32, F `caras(trazo)` y casos límite: reparto `T/n`, soleras intermedias en un solo trazo, vuelta inmediata sin caras.
+- Radio: `radio_curva_min_acequia_m` = 2 m (2–50); cierra la pregunta 1.
+- `conducto_no_admitido`: muro de más de una celda o giro dentro del muro; el cruce recto de una celda se admite. `[PREGUNTA: aplicada la recomendada]`: se mantiene también la solera sobre la coronación (nueva pregunta 1).
+- Pruebas: CE-27 y CE-98 ajustados; CE-100 nuevo.
+
 ## Cambio admin (2026-12-03): restos de acequias libres
 Decisiones del usuario (2026-12-03). Modo admin; `estado` sin cambios.
 - Regla 30: los tramos de camino sirven de referencia a las guías al trazar una acequia (confirmado).

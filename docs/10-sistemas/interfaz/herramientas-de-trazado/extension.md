@@ -10,6 +10,7 @@ relacionados:
   - docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas-extension.md
   - docs/10-sistemas/interfaz/herramientas-de-trazado/revisiones-extension.md
   - docs/10-sistemas/agua/obras-hidraulicas/especificacion.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
   - docs/10-sistemas/agua/riego/especificacion.md
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/produccion/zonas/especificacion.md
@@ -116,14 +117,14 @@ Las teclas, contextos, niveles, perfiles y asignación por defecto son de `inter
 
 32. **Acequia: trazar** (`obras-hidraulicas`, reglas 2–5; F1).
     - **Lo que el jugador dibuja es una curva libre**, con la misma libertad que un camino (base, reglas 10 y 11; ADR-0016 D3): **puntos de control** sobre el terreno (clic o toque) en modo **recto** o **curva** (tangente o de tres puntos), o **trazo libre** (arrastre, o dos clics armados) suavizado con `tolerancia_trazo_libre_m`. El resultado son rectas y arcos tangentes, en milímetros, con imán y guías (regla 30) y con el fantasma de la base (regla 11: la forma ya suavizada y ajustada que crearía el clic). No se pintan caras una a una. (decisión del usuario, 2026-12-03; sustituye la del 2026-11-30, según la cual la herramienta unía los puntos con la secuencia de caras más próxima a la recta)
-    - **Radio mínimo por tipo de acequia** (`radio_curva_min_acequia_m`, de `agua/obras-hidraulicas`): como en caminos, un arco más cerrado se abre hasta el radio mínimo y la parte queda «ajustada» (`radio_curva_min`, decisión del usuario, 2026-12-03) sobre la silueta original discontinua. Al cambiar el tipo de lo ya trazado, se vuelve a aplicar el del tipo nuevo. Valor y rango: `[PREGUNTA: pendiente de ADR-0020; S-7c recomienda 2 m]`.
-    - **Cómo la ve el agua:** la curva se resuelve a una **cadena 4-conexa de caras de celda** (en escalera) en la que cada cara lleva el **largo real del trazo dentro de su celda** (E2; opción SC del spike S-7 generalizada a cualquier ángulo y curva). **La malla visible sigue la curva; el agua se mueve por las celdas.** El enlace en diagonal sigue apagado. Los detalles del cálculo: pendiente de ADR-0020 / S-7c. (decisión del usuario, 2026-12-03)
+    - **Radio mínimo por tipo de acequia** (`radio_curva_min_acequia_m`, de `agua/obras-hidraulicas`): como en caminos, un arco más cerrado se abre hasta el radio mínimo y la parte queda «ajustada» (`radio_curva_min`, decisión del usuario, 2026-12-03) sobre la silueta original discontinua. Al cambiar el tipo de lo ya trazado, se vuelve a aplicar el del tipo nuevo. Valor: 2 m en los dos tipos del juego, rango de datos 2–50 m (ADR-0020, D2; decisión del usuario, 2026-12-03).
+    - **Cómo la ve el agua:** la curva se resuelve a una **cadena 4-conexa de caras de celda** (en escalera) en la que cada cara lleva una **parte igual `T/n` del largo del trazo** (E2; `obras-hidraulicas`, F1; ADR-0020, D2). **La malla visible sigue la curva; el agua se mueve por las celdas.** El enlace en diagonal sigue apagado. Una acequia con soleras fijadas en puntos intermedios es un solo trazo; un cambio de tipo la parte en trazos distintos. (decisión del usuario, 2026-12-03)
     - El **sentido** es el del trazado: el primer punto es el arranque (aguas arriba), y la solera desciende desde él (F1). Una flecha lo muestra. **Invertir sentido** vuelve a calcular la solera desde el otro extremo. El agua que lleva la acequia es la de hoy en las celdas; la herramienta no la dibuja corriendo.
     - **Tipo de acequia:** los de `data/` (en el MVP, estrecha de 0,5 m y ancha de 1 m: `ancho_acequia_m`). El tipo se aplica a lo que se traza desde ese momento y se cambia en lo ya trazado seleccionándolo (regla 6 de la base). Un mod puede añadir tipos dentro de los rangos de validación.
     - **Pendiente** (`obras-hidraulicas`, regla 3; F1): propuesta `pendiente_trazado_defecto`; el jugador la escribe o la sube y baja en pasos de `paso_pendiente_trazado_m_por_m`, con el rango de datos (0–0,05) y el mismo campo numérico que las alturas (Requisitos de interfaz de la base: foco, Intro, Esc, coma y punto). Es una opción del trazo: la solera nunca sube.
     - **Fijar la solera de un punto** (regla 3): con un punto del trazo seleccionado, se escribe su cota o se toma con el **cuentagotas** de la base (reglas 12 y 19: lecho por defecto, superficie del agua con el modificador). El resto del trazo recalcula la solera desde ese punto con la pendiente. Lo fijado no puede subir respecto al punto anterior: si lo hace, la parte queda con la solera del punto anterior y se ve «ajustada» con su motivo `solera_no_sube` (la silueta original discontinua).
     - **Perfil de solera** (regla 36): en vivo mientras se traza.
-    - **Empalmar:** el primer punto sobre una acequia existente (o del plano) arranca una **rama**; un punto final sobre ella cierra un nodo de unión (casos límite 14 de obras hidráulicas: dos caras de la misma celda). Un trazo no puede usar una cara que ya tiene canal. La forma visible de la unión entre curvas y cómo casa con las caras: pendiente de ADR-0020 / S-7c.
+    - **Empalmar:** el primer punto sobre una acequia existente (o del plano) arranca una **rama**; un punto final sobre ella cierra un nodo de unión (casos límite 14 de obras hidráulicas: dos caras de la misma celda). Un trazo no puede usar una cara que ya tiene canal. La rama es otro trazo, con su propio largo T; la celda común la comparten sin compartir cara (ADR-0020, D2). La malla de cada zanja sigue su trazo.
     - **Tierra excavada** (`obras-hidraulicas`, regla 4): se dibuja una línea del tramo al **acopio** junto a la acequia donde irá el montón, como el acopio de la base (regla 24) y se cuenta en el resumen.
     - **Demoler una acequia** no es una acción de la herramienta: se hace desde su ficha (`construccion/obras`, regla 10). Editar nodos (mover, añadir o borrar), tanto en una acequia del plano como en una construida, queda aplazado («Partes aplazadas»; decisión del usuario, 2026-12-03): en el plano se selecciona un punto (su solera) o un trazo (tipo y pendiente), y para cambiar la forma se deshace o se vuelve a trazar.
 
@@ -149,8 +150,8 @@ Las teclas, contextos, niveles, perfiles y asignación por defecto son de `inter
 | Tramo con la solera a más de `profundidad_max_acequia_m` bajo el terreno (`profundidad_max_acequia`) | No construible | Obras hidráulicas, regla 3 y F1 |
 | Cara en una celda con edificio, camino de tierra, pozo o shaduf (`cara_ocupada`); otra acequia no la causa: dos acequias comparten celda pero no cara (`cara_con_canal`) | No construible | Obras hidráulicas, regla 3 y 10 |
 | Cara que ya tiene canal, propio o de otra acequia del plano (`cara_con_canal`) | No construible | Obras hidráulicas, casos límite 14 |
-| Cruce de un muro de terraformación con la solera sobre la coronación del muro, o que el solver no admite (`conducto_no_admitido`) | No construible | Obras hidráulicas, regla 13 (pendiente técnico S-7) |
-| Cruce de un muro con la solera bajo la coronación (conducto cubierto; la compuerta de esa cara es la toma de un embalse) | Construible (dato: «conducto bajo el muro») | Obras hidráulicas, regla 13; decisión del usuario, 2026-11-30 (si el solver no lo admite, `conducto_no_admitido`, hasta que el ADR S-7 lo resuelva) |
+| Cruce de un muro de terraformación de más de una celda de grueso, con un giro dentro del muro, o con la solera sobre su coronación `[PREGUNTA: aplicada la recomendada: se mantiene este tercer caso]` (`conducto_no_admitido`) | No construible | Obras hidráulicas, regla 13; ADR-0020, D5 |
+| Cruce recto de un muro de una celda de grueso con la solera bajo la coronación (conducto cubierto; la compuerta de cualquiera de sus dos caras es la toma de un embalse) | Construible (dato: «conducto bajo el muro») | Obras hidráulicas, regla 13; decisiones del usuario, 2026-11-30 y 2026-12-03 |
 | Solera fijada por el jugador que sube respecto al punto anterior | Ajustada | Esta extensión, regla 32 |
 | Curva más cerrada que el radio mínimo del tipo de acequia (`radio_curva_min`) | Ajustada | Esta extensión, regla 32; obras, regla 3 |
 | Tramo de excavación (acequia, pozo) en celdas con agua visible hoy (`profundidad_visible_min_m`): «la obra esperará bajo agua» (`tramo_bajo_agua`) | Construible con aviso (nota: no cuenta en la revalidación) | Obras hidráulicas, regla 5; obras, regla 7 |
@@ -287,12 +288,11 @@ Las reglas numéricas de construcción son de `agua/obras-hidraulicas` (F1–F4)
 
 ### E2. Caras de un trazo de acequia
 
-`caras(trazo)` = la secuencia de caras de una **cadena 4-conexa de celdas** que sigue la **curva** del trazo (rectas y arcos, regla 32), con el primer punto como arranque: las caras son las que separan cada dos celdas consecutivas (ADR-0016 D5, aprobado el 2026-12-02, para el recorrido entre celdas), y **cada cara lleva el largo real del trazo dentro de su celda**, que es la L de F1 de obras hidráulicas (opción SC del spike S-7, generalizada a cualquier ángulo y curva; decisión del usuario, 2026-12-03). Resolución en la herramienta y misma que la simulación (el fantasma y la validación usan el mismo cálculo). **El enlace en diagonal sigue apagado:** una esquina se resuelve con sus dos caras. Pendiente de ADR-0020 / S-7c: qué cadena sigue un arco, cómo se reparte el largo entre las caras (también en los extremos, en los giros y en las uniones) y qué ocurre con los largos muy cortos.
-
+`caras(trazo)` = la secuencia de caras de una **cadena 4-conexa de celdas** que sigue la **curva** del trazo (rectas y arcos, regla 32), con el primer punto como arranque: las caras son las que separan cada dos celdas consecutivas (ADR-0016 D5, aprobado el 2026-12-02, para el recorrido entre celdas), y **cada una de las n caras lleva una parte igual `T/n` del largo T del trazo**, que es la L de F1 de obras hidráulicas (ADR-0020, D2; decisión del usuario, 2026-12-03). No hay largo mínimo ni fusión de caras; si el trazo vuelve por la cara que acaba de cruzar, esa excursión no deja caras y su largo sigue contando en T. Resolución en la herramienta y misma que la simulación (el fantasma y la validación usan el mismo cálculo). **El enlace en diagonal sigue apagado:** una esquina se resuelve con sus dos caras.
 ## Casos límite
 
 - **Trazo de acequia de un solo punto o sin caras** (por ejemplo, los dos puntos en la misma celda): se descarta sin preguntar al terminarlo, como un trazo de la base.
-- **Curva libre cuya cadena vuelve a pasar por una cara que ya usa:** `cara_con_canal` en la segunda pasada; si solo comparte la celda, es un nodo de unión.
+- **Curva libre cuya cadena vuelve a pasar por una cara que ya usa:** `cara_con_canal` en la segunda pasada (salvo la vuelta inmediata por la cara recién cruzada, que no deja caras; ver `caras(trazo)` en Fórmulas); si solo comparte la celda, es un nodo de unión.
 - **Trazo de acequia que cruza una pasarela:** válido (el agua pasa bajo ella). **Que cruza un camino de tierra:** `cara_ocupada`, no construible (sin drenaje).
 - **Trazo que atraviesa un río o cauce:** válido; el perfil muestra la lámina de hoy como dato. El agua no es causa (regla 29).
 - **Trazo con la solera sobre el agua de arranque:** válido y sin aviso; el surco se verá seco.
@@ -343,7 +343,7 @@ Solo la extensión añade uno; todos los demás son de otras especificaciones y 
 |---|---|---|---|---|---|
 | `paso_pendiente_trazado_m_por_m` | 0,001 | 0,0001–0,01 | Ajuste grueso de la pendiente | Muchos pasos para cambiarla | Regla 32; `pendiente_trazado_defecto` (rango 0–0,05) |
 
-Se usan sin duplicarlos los de la base (`distancia_iman_px`, `distancia_iman_max_m`, `paso_altura_m`, `area_min_m2`, `tolerancia_geometrica_m`, `tolerancia_trazo_libre_m`, `paso_angulo_grados`, `paso_distancia_guia_m`, `captura_angulo_automatica_grados`, `longitud_visible_guia_m`, `activacion_automatica_perpendicular`, `metros_por_pixel_max_trazado`), de `agua/obras-hidraulicas` (`radio_curva_min_acequia_m`, por tipo, valor `[PREGUNTA: pendiente de ADR-0020; S-7c recomienda 2 m]`; `pendiente_trazado_defecto`, `profundidad_acequia_m`, `profundidad_max_acequia_m`, `ancho_acequia_m`, `profundidad_pozo_m`, `nivel_pozo_seco_frac` (solo como dato de la ficha, nunca como causa), `altura_max_shaduf_m`, `altura_vertido_m`, `apertura_media`), de `agua/hidrologia` (`alcance_humedad_lateral_m`, `profundidad_visible_min_m`), de `produccion/zonas` (`m2_por_trabajador`, `superficie_minima_m2`, `m2_por_plaza`) y de `construccion/edificios` (`m2_por_plaza_vivienda`, `superficie_min_m2`, `lado_min_m`, `lado_max_m`, `desnivel_max_huella_m`).
+Se usan sin duplicarlos los de la base (`distancia_iman_px`, `distancia_iman_max_m`, `paso_altura_m`, `area_min_m2`, `tolerancia_geometrica_m`, `tolerancia_trazo_libre_m`, `paso_angulo_grados`, `paso_distancia_guia_m`, `captura_angulo_automatica_grados`, `longitud_visible_guia_m`, `activacion_automatica_perpendicular`, `metros_por_pixel_max_trazado`), de `agua/obras-hidraulicas` (`radio_curva_min_acequia_m`, por tipo: 2 m, rango 2–50 m; `pendiente_trazado_defecto`, `profundidad_acequia_m`, `profundidad_max_acequia_m`, `ancho_acequia_m`, `profundidad_pozo_m`, `nivel_pozo_seco_frac` (solo como dato de la ficha, nunca como causa), `altura_max_shaduf_m`, `altura_vertido_m`, `apertura_media`), de `agua/hidrologia` (`alcance_humedad_lateral_m`, `profundidad_visible_min_m`), de `produccion/zonas` (`m2_por_trabajador`, `superficie_minima_m2`, `m2_por_plaza`) y de `construccion/edificios` (`m2_por_plaza_vivienda`, `superficie_min_m2`, `lado_min_m`, `lado_max_m`, `desnivel_max_huella_m`).
 
 ## Requisitos visuales y sonoros
 
@@ -378,6 +378,7 @@ Mientras se use greybox, lo que cuenta es que se lea. Valen todos los requisitos
 |---|---|---|
 | herramientas-de-trazado (base) | Reglas 1–9; 10 y 11 (modos en planta, imán, guías, fantasma); tabla de la regla 3; estados; requisitos visuales | Reglas 27–46 |
 | ADR-0016 (aprobado) | D2, D3 (milímetros, trazos, curvas), D5 (E1, E2) | Reglas 30 y 32; E1, E2 |
+| ADR-0020 (aprobado) | D2 (trazo a caras, reparto `T/n`, radio mínimo, comando), D5 (conducto) | Reglas 32; causas; E2 |
 | agua/obras-hidraulicas | Reglas 1–8, 10, 13; F1–F4; casos límite 1, 8, 10, 14; parámetros | Reglas 31–36; causas; casos límite |
 | agua/riego | Regla 9 (`alcance_humedad_lateral_m`); regla 2 (la celda baja ocupada) | Regla 36 |
 | agua/hidrologia | `alcance_humedad_lateral_m`, `profundidad_visible_min_m`; nivel V/V_max; tramo de acuífero | Reglas 34–36 |
@@ -391,7 +392,7 @@ Mientras se use greybox, lo que cuenta es que se lea. Valen todos los requisitos
 
 ## Pendiente de arquitectura (→ ADR)
 
-- **Resolución del trazo a caras** (E2): la herramienta usa el mismo cálculo que la simulación para el fantasma. El trazo libre, las rectas y los arcos son los de **ADR-0016 D3**; la cadena 4-conexa, **ADR-0016 D5** (enlace en diagonal apagado). **Pendiente de ADR-0020 / S-7c:** el largo real por cara para cualquier ángulo y curva; las uniones y giros; qué guardan el comando y el estado para que la malla visible siga la curva (ADR-0016 D3 solo prevé las caras resueltas en el comando de acequias); y el radio mínimo por tipo.
+- **Resolución del trazo a caras** (E2): la herramienta usa el mismo cálculo que la simulación para el fantasma. El trazo libre, las rectas y los arcos son los de **ADR-0016 D3**; la cadena 4-conexa, **ADR-0016 D5** (enlace en diagonal apagado). **Resuelto en ADR-0020 D2:** el reparto `T/n`, giros y uniones, el radio mínimo, y que el comando de acequias lleva el trazo, el tipo, la pendiente, las soleras fijadas y la lista de caras resuelta (el manejador la comprueba).
 - **Resolución de celdas de una forma** (E1) con el tamaño de celda del ADR del terreno. **Resuelto en ADR-0016 D5:** centro de la celda con regla de borde fija; el comando de zona lleva las celdas por tramos de fila.
 - **Consulta de la vista previa** para tres tipos de plano más: una consulta pura por herramienta, con la misma coalescencia y marca «calculando» que la base. El perfil de solera y la lista de celdas inválidas son parte del resultado. **Resuelto en ADR-0016 D7 y D8:** la misma consulta que la base, con un evaluador por dueño del plano; el plano de acequias lleva en el comando la lista de caras ya resuelta, en orden de trazo.
 - **Un plano de zonas o de acequias como un solo comando** frente a N comandos de edificios (regla 27): cómo se sella en la cola de `partida/tiempo`.
@@ -424,7 +425,9 @@ Esta extensión **no edita** ninguna aprobada. Lo que haría falta, para la prin
 
 ## Preguntas abiertas
 
-1. `[PREGUNTA: pendiente de ADR-0020; S-7c recomienda 2 m]` Valor y rango de `radio_curva_min_acequia_m` por tipo (regla 32; Parámetros).
+1. `[PREGUNTA: aplicada la recomendada: se mantiene]` ¿Un cruce de muro con la solera **sobre** su coronación sigue siendo `conducto_no_admitido`? ADR-0020 (D5) solo nombra el muro de más de una celda y el giro dentro del muro; se conserva lo que ya decía la tabla de causas.
+
+Cerrada con ADR-0020 (decisión del usuario, 2026-12-03): `radio_curva_min_acequia_m` = 2 m en los dos tipos, rango 2–50 m (regla 32; Parámetros).
 
 Cerradas por decisión del usuario el 2026-12-03: los tramos de camino sirven de referencia a las guías al trazar una acequia (regla 30); el código de causa `radio_curva_min`, en la clase «ajustada» (regla 32 y tabla de causas); y editar nodos de una acequia del plano, por ahora no («Partes aplazadas»).
 
