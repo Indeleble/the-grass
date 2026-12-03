@@ -157,7 +157,7 @@ Con `n` automáticos de la partida y `R = autoguardado_ranuras`: si `n < R`, se 
 | `n` | Automáticos de la partida en el disco | archivos | ≥ 0 | carpeta de partidas |
 | `R` | Ranuras rotativas | archivos | 1–10 | este sistema (3) |
 
-Ejemplo: R = 3 con automáticos de los días 4, 5 y 6; el del día 7 deja 5, 6 y 7. Espacio orientativo a 4 km: 39–134 MB por guardado (ADR-0012), hasta unos 400 MB de automáticos por partida.
+Ejemplo: R = 3 con automáticos de los días 4, 5 y 6; el del día 7 deja 5, 6 y 7. Espacio orientativo a 4 km con compresión (vertical slice): 39–134 MB por guardado (ADR-0012), hasta unos 400 MB de automáticos por partida. En el MVP, sin compresión, los archivos son 3 a 3,5 veces mayores (unos 135 MB con 10⁶ plantas y 400–460 MB, estimado, con 10⁷).
 
 ## Casos límite
 1. **Guardar en pausa con órdenes en cola:** se guardan; tras cargar, el indicador de tiempo dice cuántas hay (tiempo, requisitos de interfaz).
@@ -254,11 +254,11 @@ De la cabecera salen semilla, tamaño, versión del juego, mods (ID, versión, o
 11. **ADR-0022 (nota posterior):** su pendiente sobre `partida/guardado` (lista sin sección `presentacion`) queda respondido en el caso 13.
 
 ## Pendiente de arquitectura (→ ADR)
-- Con P1: el MVP necesita escribir a disco; basta el modo congelado de ADR-0012 (D9). Confirmar qué parte del formato (D3, D7, D8) se adelanta.
+- Con P1: el MVP necesita escribir a disco; basta el modo congelado de ADR-0012 (D9). **Cerrado (decisión del usuario, 2026-12-03; nota de ADR-0012):** en el MVP el formato lleva D3, D4 y D7 **sin compresión**; los archivos son mayores (3 a 3,5 veces) y se acepta. D8 (compresión) y el presupuesto de tamaño de ADR-0012 (su P8, 150 MB a 4 km; no la P8 de esta especificación) se exigen **desde el vertical slice**.
 - Ruta de la carpeta de partidas, nombre de archivo a partir del nombre visible y limpieza de temporales.
-- Verificación propia del bloque `metadatos` (la cabecera tiene la suya) y su evolución con `version_metadatos`.
+- Verificación propia del bloque `metadatos` (la cabecera tiene la suya) y su evolución con `version_metadatos`. **Cerrado (2026-12-03; nota de ADR-0012):** marco `version_metadatos`, longitud, contenido y xxHash64; si el hash no cuadra o la versión no se conoce, «sin datos» y la carga sigue (caso 14).
 - Generación de `partida_id` en `Game`, fuera de la simulación.
-- Distinguir al cargar «versión anterior no admitida» de «archivo dañado».
+- Distinguir al cargar «versión anterior no admitida» de «archivo dañado». **Cerrado (2026-12-03; nota de ADR-0012):** marco de cabecera igual en todas las versiones (marca, `version_formato`, longitud, cabecera y xxHash64 de todo lo anterior); íntegra y con número menor es «versión anterior no admitida», y si el hash no cuadra es «dañado» (reglas 23 y 25).
 - Detección de la causa de un fallo de escritura (disco lleno, permisos).
 - Recarga de datos y de mods de código al cargar desde una partida en curso con otro conjunto de mods.
 

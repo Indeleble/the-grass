@@ -8,6 +8,12 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Guardado y carga
 
+## Cambio admin (2026-12-03): formato del MVP
+Autorizado por el usuario. Recoge la decisión del 2026-12-03 (nota de ADR-0012) sin cambiar reglas, casos ni pruebas ni `estado`:
+- «Pendiente de arquitectura»: cerrados el corte del formato (MVP sin compresión; archivos mayores; compresión y presupuesto de tamaño desde el vertical slice), el marco de `metadatos` («sin datos» si falla) y el marco de cabecera (versión anterior frente a dañado).
+- F3, ejemplo: el espacio orientativo distingue el MVP sin compresión.
+- Las huellas de la revisión de abajo son anteriores a este cambio.
+
 ## Aprobación (2026-12-03)
 El usuario aprueba la especificación y sus pruebas: P1–P16 y las cinco aclaraciones de la revisión lean (pausa y velocidad no son cambios; un solo diálogo al salir de una partida Terminada; metadatos dañados → identificador nuevo y fuera de la rotación; formato ilegible no es «Archivo dañado»; recomprobar cambios tras esperar un guardado en curso).
 
