@@ -1,0 +1,59 @@
+# Historia 018: Pausa automática y enfriamiento
+
+> **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/bucle-y-hash-018-pausa-automatica
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 9
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-16, CA-18, CA-18b (y CA-18b2, CA-18c, CA-18c2), CA-19b
+**Requisitos**: TR-tiempo-006, TR-tiempo-015
+**ADR**: ADR-0002 — Bucle, fases, orden y hash (estado: aprobado), D8; ADR-0022 — Avisos (estado: aprobado)
+**Resumen del ADR**: el ejecutor se detiene siempre tras un paso con aviso crítico nuevo; el planificador decide con la opción y el enfriamiento, datos de presentación.
+**Versión del ADR**: ADR-0002 2026-12-01
+**Ensamblado**: Presentation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (Presentation)**:
+- Obligatorio: la decisión de pausa es de presentación.
+- Prohibido: guardar el enfriamiento; decidir si un aviso es nuevo (eso es de avisos).
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-16 y CA-18: pausa al terminar el paso del aviso sin ejecutar el resto del lote; un aviso que sigue activo no vuelve a pausar.
+- [ ] CA-18b, CA-18b2 y CA-18c: enfriamiento por clave de identidad, en días de juego y desde la última pausa, con sus fronteras.
+- [ ] CA-18c2: una escalada a crítico cuenta como aparición; otra clave pausa siempre.
+- [ ] CA-19b: si en el mismo paso llega Pausar, queda En pausa y no se abre el enfriamiento.
+
+## Notas de implementación
+- Los avisos son un doble que entrega la clave de identidad. `enfriamiento_pausa_auto_dias` llega de los datos (historia 015); 0 = sin enfriamiento.
+
+## Fuera de alcance
+- Historia 019: guarda. La marca «no ha pausado» en pantalla y el historial: épica de avisos.
+
+## Archivos
+- src/Presentation/Time/AutoPause.cs
+- src/Presentation/Time/StepPlanner.cs
+- tests/Presentation.Tests/Time/AutoPauseTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md
+- Desbloquea: historia 019 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
