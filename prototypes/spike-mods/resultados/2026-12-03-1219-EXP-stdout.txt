@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+contexto = EXP
+godot = 4.7.2-stable (official)
+ctx.juego = IsolatedComponentLoadContext(C:/GameDev/The Grass/.claude/worktrees/spike-mods/prototypes/spike-mods/exportado/data_SpikeGodot_windows_x86_64/SpikeGodot.dll)(IsolatedComponentLoadContext)
+runtime = .NET 8.0.34
+ctx.anfitrion = IsolatedComponentLoadContext(C:/GameDev/The Grass/.claude/worktrees/spike-mods/prototypes/spike-mods/exportado/data_SpikeGodot_windows_x86_64/SpikeGodot.dll)(IsolatedComponentLoadContext)
+ctx.modapi_anfitrion = IsolatedComponentLoadContext(C:/GameDev/The Grass/.claude/worktrees/spike-mods/prototypes/spike-mods/exportado/data_SpikeGodot_windows_x86_64/SpikeGodot.dll)(IsolatedComponentLoadContext)
+ctx.default_tiene_modapi = False
+anfitrion.shareddep = 1
+M1.AlcColeccionable.ok = carga=si; ctx_mod=mod:ok(ModAlc); ctx_modapi_visto_por_mod=IsolatedComponentLoadContext(C:/GameDev/The Grass/.claude/worktrees/spike-mods/prototypes/spike-mods/exportado/data_SpikeGodot_windows_x86_64/SpikeGodot.dll)(IsolatedComponentLoadContext); imod_identico=True; paso: cola=[colocar_edificio] fallo=-
+M3.AlcColeccionable.dep2 = carga=si; ctx_mod=mod:dep2(ModAlc); ctx_modapi_visto_por_mod=IsolatedComponentLoadContext(C:/GameDev/The Grass/.claude/worktrees/spike-mods/prototypes/spike-mods/exportado/data_SpikeGodot_windows_x86_64/SpikeGodot.dll)(IsolatedComponentLoadContext); imod_identico=True; paso: cola=[dep_v2_v2-api] fallo=-
+M1.AlcNulo.ok = carga=no; ctx_mod=mod:ok(ModAlc); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=False; paso=-
+M3.AlcNulo.dep2 = carga=no; ctx_mod=mod:dep2(ModAlc); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=False; paso=-
+M1.LoadFile.ok = carga=no; ctx_mod=Assembly.LoadFile(C:\GameDev\The Grass\.claude\worktrees\spike-mods\prototypes\spike-mods\exportado\mods\ok\ModOk.dll)(IndividualAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=False; paso=-
+M3.LoadFile.dep2 = carga=no; ctx_mod=Assembly.LoadFile(C:\GameDev\The Grass\.claude\worktrees\spike-mods\prototypes\spike-mods\exportado\mods\dep2\ModDep2.dll)(IndividualAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=False; paso=-
+M1.LoadFrom.ok = carga=no; ctx_mod=Default(DefaultAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=False; paso=-
+M3.LoadFrom.dep2 = carga=no; ctx_mod=Default(DefaultAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=False; paso=-
+M2.AlcColeccionable.descarga = descargado=si; pasadas_gc=2
+M4.cola = mod:ok:colocar_edificio(x=1,y=12) | mod:ok:colocar_edificio(x=2,y=12) | mod:ok:colocar_edificio(x=3,y=12)
+M5.cola_emisores = mod:ok,mod:ok,mod:ok
+M5.avisos = fallo_de_mod(falla,1): InvalidOperationException: fallo provocado el día 1 | fallo_de_mod(falla,2): InvalidOperationException: fallo provocado el día 2 | fallo_de_mod(falla,3): InvalidOperationException: fallo provocado el día 3
+M5.anfitrion_sigue = si
+M6.ok.us = mediana=0,2; max=4,3; n=20
+M6.lento.us = mediana=723,4; max=799,6; n=20
+M8.T1.reloj.cortadas_por_pasada = [16,14,9] de 20; limite_ms=0,723
+M8.T3.operaciones.cortadas_por_pasada = [20,20,20] de 20; limite_ops=1000
+M11.jsonschema = 7.0.0.0 ctx=IsolatedComponentLoadContext(C:/GameDev/The Grass/.claude/worktrees/spike-mods/prototypes/spike-mods/exportado/data_SpikeGodot_windows_x86_64/SpikeGodot.dll)(IsolatedComponentLoadContext)
+M11.datos_ok.madera = origen=base; {"id":"madera","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["construccion"],"descripcion":"tronco"}
+M11.datos_ok.piedra = origen=datos_ok; {"id":"piedra","unidad":"kg","masa_por_unidad_kg":2.5}
+M11.datos_ok.mijo = origen=datos_ok; {"id":"mijo","unidad":"kg","masa_por_unidad_kg":0.8,"etiquetas":["comida","grano"]}
+M11.datos_ok.adobe = origen=datos_ok; {"id":"adobe","unidad":"pieza","masa_por_unidad_kg":8,"etiquetas":["construccion"]}
+M11.datos_ok.errores = ninguno
+M11.datos_ok.hash = CCFD1B777E9DE09F
+M11.datos_malo.madera = origen=base; {"id":"madera","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["construccion"],"descripcion":"tronco"}
+M11.datos_malo.piedra = origen=base; {"id":"piedra","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["construccion"]}
+M11.datos_malo.mijo = origen=base; {"id":"mijo","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["comida"],"descripcion":"grano"}
+M11.datos_malo.errores = mods/datos_malo/datos/recursos.jsonc:/operaciones/0/unidad: enum: Value should match one of the values specified by the enum | mods/datos_malo/datos/recursos.jsonc:/operaciones/1: anadir con ID existente «madera» | mods/datos_malo/datos/recursos.jsonc:/operaciones/2/masa_por_unidad_kg: exclusiveMinimum: -1 should be greater than 0 | mods/datos_malo/datos/recursos.jsonc:/operaciones/3: parchear un ID que no existe «inexistente»
+M11.datos_malo.hash = -
+M9.inicio.colision = base
+M9.carga_a_replace_true = True
+M9.tras_a.colision = a
+M9.tras_a.mod_a_hola = hola desde mod_a
+M9.carga_b_replace_false = True
+M9.tras_b.colision = a
+M9.tras_b.mod_b_hola = hola desde mod_b
+M9.tras_b.mod_a_hola = hola desde mod_a
+M9.recarga_b_replace_true = True
+M9.tras_b2.colision = b
+M9.tres_mod_a = Resource
+M10.gdscript = ejecutado: mod_a

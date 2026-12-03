@@ -13,7 +13,8 @@ $log = Join-Path $res "$fecha-registro.txt"
 function Paso([string]$t) { "== $t" | Tee-Object -FilePath $log -Append | Write-Host }
 function Ejecutar([string]$exe, [string[]]$a) {
     "> $exe $($a -join ' ')" | Out-File $log -Append
-    & $exe @a 2>&1 | Out-File $log -Append
+    $ErrorActionPreference = 'Continue' # native stderr is logged, not thrown
+    & $exe @a 2>&1 | ForEach-Object { "$_" } | Out-File $log -Append
     "exit=$LASTEXITCODE" | Out-File $log -Append
 }
 
@@ -43,7 +44,7 @@ foreach ($m in 'mod_a', 'mod_b') {
     $dir = Join-Path $raiz "pcks\$m"
     Ejecutar $godot @('--headless', '--path', $dir, '--import')
     Ejecutar $godot @('--headless', '--path', $dir, '--export-pack', 'Windows Desktop', (Join-Path $inst "pcks\$m.pck"))
-    $rutas = [regex]::Matches([IO.File]::ReadAllText((Join-Path $inst "pcks\$m.pck"), [Text.Encoding]::Latin1), '(res://)?[A-Za-z0-9_./-]+\.(txt|tscn|tres|gd|gdc|binary|bin|cfg|remap|import)') |
+    $rutas = [regex]::Matches([IO.File]::ReadAllText((Join-Path $inst "pcks\$m.pck"), [Text.Encoding]::GetEncoding(28591)), '(res://)?[A-Za-z0-9_./-]+\.(txt|tscn|tres|gd|gdc|binary|bin|cfg|remap|import)') |
         ForEach-Object { $_.Value } | Sort-Object -Unique
     $rutas | Out-File (Join-Path $res "$fecha-pck-$m-rutas.txt")
 }
@@ -60,12 +61,21 @@ Ejecutar $godot (@('--headless', '--path', $godotDir) + $argsJuego + @("--salida
 Paso 'EXP (exportado release Windows x86_64)'
 if (Test-Path $exp) { Remove-Item -Recurse -Force $exp }
 New-Item -ItemType Directory -Force $exp | Out-Null
+# The .NET export needs a solution next to the project (not versioned: *.sln is ignored).
+if (-not (Test-Path (Join-Path $godotDir 'SpikeGodot.sln'))) {
+    Ejecutar 'dotnet' @('new', 'sln', '-n', 'SpikeGodot', '-o', $godotDir)
+    Ejecutar 'dotnet' @('sln', (Join-Path $godotDir 'SpikeGodot.sln'), 'add', (Join-Path $godotDir 'SpikeGodot.csproj'))
+}
 Ejecutar $godot @('--headless', '--path', $godotDir, '--export-release', 'Windows Desktop', (Join-Path $exp 'SpikeGodot.exe'))
 foreach ($d in 'mods', 'data', 'pcks') { Copy-Item -Recurse (Join-Path $inst $d) (Join-Path $exp $d) }
 Copy-Item (Join-Path $inst 'parametros.json') $exp
 $argsExp = @('--headless', '--', "--parametros=$(Join-Path $exp 'parametros.json')", "--mods=$(Join-Path $exp 'mods')",
     "--datos=$(Join-Path $exp 'data')", "--pcks=$(Join-Path $exp 'pcks')", "--salida=$(Join-Path $res "$fecha-EXP.txt")")
-Ejecutar (Join-Path $exp 'SpikeGodot.console.exe') $argsExp
+# The release export has no console wrapper here: run the GUI exe and wait for it (the report goes to --salida).
+"> SpikeGodot.exe $($argsExp -join ' ')" | Out-File $log -Append
+$pr = Start-Process -FilePath (Join-Path $exp 'SpikeGodot.exe') -ArgumentList ($argsExp | ForEach-Object { "`"$_`"" }) -Wait -PassThru `
+    -RedirectStandardOutput (Join-Path $res "$fecha-EXP-stdout.txt") -RedirectStandardError (Join-Path $res "$fecha-EXP-stderr.txt")
+"exit=$($pr.ExitCode)" | Out-File $log -Append
 
 Paso 'M12 coste de la exportación'
 $dataDir = Get-ChildItem $exp -Directory | Where-Object Name -like 'data_*' | Select-Object -First 1

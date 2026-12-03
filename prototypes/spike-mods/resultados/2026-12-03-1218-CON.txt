@@ -1,0 +1,37 @@
+contexto = CON
+runtime = .NET 8.0.34
+ctx.anfitrion = Default(DefaultAssemblyLoadContext)
+ctx.modapi_anfitrion = Default(DefaultAssemblyLoadContext)
+ctx.default_tiene_modapi = True
+anfitrion.shareddep = 1
+M1.AlcColeccionable.ok = carga=si; ctx_mod=mod:ok(ModAlc); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[colocar_edificio] fallo=-
+M3.AlcColeccionable.dep2 = carga=si; ctx_mod=mod:dep2(ModAlc); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[dep_v2_v2-api] fallo=-
+M1.AlcNulo.ok = carga=si; ctx_mod=mod:ok(ModAlc); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[colocar_edificio] fallo=-
+M3.AlcNulo.dep2 = carga=si; ctx_mod=mod:dep2(ModAlc); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[] fallo=FileNotFoundException: Could not load file or assembly 'SharedDep, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null'. El sistema no puede encontrar el archivo especificado.
+M1.LoadFile.ok = carga=si; ctx_mod=Assembly.LoadFile(C:\GameDev\The Grass\.claude\worktrees\spike-mods\prototypes\spike-mods\instalado\mods\ok\ModOk.dll)(IndividualAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[colocar_edificio] fallo=-
+M3.LoadFile.dep2 = carga=si; ctx_mod=Assembly.LoadFile(C:\GameDev\The Grass\.claude\worktrees\spike-mods\prototypes\spike-mods\instalado\mods\dep2\ModDep2.dll)(IndividualAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[] fallo=FileNotFoundException: Could not load file or assembly 'SharedDep, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null'. El sistema no puede encontrar el archivo especificado.
+M1.LoadFrom.ok = carga=si; ctx_mod=Default(DefaultAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[colocar_edificio] fallo=-
+M3.LoadFrom.dep2 = carga=si; ctx_mod=Default(DefaultAssemblyLoadContext); ctx_modapi_visto_por_mod=Default(DefaultAssemblyLoadContext); imod_identico=True; paso: cola=[] fallo=FileLoadException: Could not load file or assembly 'SharedDep, Version=2.0.0.0, Culture=neutral, PublicKeyToken=null'. Could not find or load a specific file. (0x80131621)
+M2.AlcColeccionable.descarga = descargado=si; pasadas_gc=2
+M4.cola = mod:ok:colocar_edificio(x=1,y=12) | mod:ok:colocar_edificio(x=2,y=12) | mod:ok:colocar_edificio(x=3,y=12)
+M5.cola_emisores = mod:ok,mod:ok,mod:ok
+M5.avisos = fallo_de_mod(falla,1): InvalidOperationException: fallo provocado el día 1 | fallo_de_mod(falla,2): InvalidOperationException: fallo provocado el día 2 | fallo_de_mod(falla,3): InvalidOperationException: fallo provocado el día 3
+M5.anfitrion_sigue = si
+M6.ok.us = mediana=0.2; max=3.1; n=20
+M6.lento.us = mediana=692.0; max=746.7; n=20
+M7.T2.bucle = join_a_tiempo=no; abort=PlatformNotSupportedException; vivo_tras_abort_e_interrupt=si
+M7.T3.lento = fallo=ModBudgetExceededException: lento: más de 1000 operaciones en una llamada; cola=0; us=1596
+M8.T1.reloj.cortadas_por_pasada = [20,20,20] de 20; limite_ms=0.692
+M8.T3.operaciones.cortadas_por_pasada = [20,20,20] de 20; limite_ops=1000
+M11.jsonschema = 7.0.0.0 ctx=Default(DefaultAssemblyLoadContext)
+M11.datos_ok.madera = origen=base; {"id":"madera","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["construccion"],"descripcion":"tronco"}
+M11.datos_ok.piedra = origen=datos_ok; {"id":"piedra","unidad":"kg","masa_por_unidad_kg":2.5}
+M11.datos_ok.mijo = origen=datos_ok; {"id":"mijo","unidad":"kg","masa_por_unidad_kg":0.8,"etiquetas":["comida","grano"]}
+M11.datos_ok.adobe = origen=datos_ok; {"id":"adobe","unidad":"pieza","masa_por_unidad_kg":8,"etiquetas":["construccion"]}
+M11.datos_ok.errores = ninguno
+M11.datos_ok.hash = CCFD1B777E9DE09F
+M11.datos_malo.madera = origen=base; {"id":"madera","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["construccion"],"descripcion":"tronco"}
+M11.datos_malo.piedra = origen=base; {"id":"piedra","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["construccion"]}
+M11.datos_malo.mijo = origen=base; {"id":"mijo","unidad":"kg","masa_por_unidad_kg":1,"etiquetas":["comida"],"descripcion":"grano"}
+M11.datos_malo.errores = mods/datos_malo/datos/recursos.jsonc:/operaciones/0/unidad: enum: Value should match one of the values specified by the enum | mods/datos_malo/datos/recursos.jsonc:/operaciones/1: anadir con ID existente «madera» | mods/datos_malo/datos/recursos.jsonc:/operaciones/2/masa_por_unidad_kg: exclusiveMinimum: -1 should be greater than 0 | mods/datos_malo/datos/recursos.jsonc:/operaciones/3: parchear un ID que no existe «inexistente»
+M11.datos_malo.hash = -
