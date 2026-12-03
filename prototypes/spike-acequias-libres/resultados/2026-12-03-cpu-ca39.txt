@@ -1,0 +1,6 @@
+# canales libre threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+CA39 U: faces=212 corners=106 interior L min/max = 1415/1416 mm (1414 ± 1: False) first=1415 last=1416 bed drop interior = 0.00425..0.00425 m sum=300000 T=300000
+CA39 EM: faces=212 corners=106 interior L min/max = 1414/1415 mm (1414 ± 1: True) first=1414 last=1601 bed drop interior = 0.00424..0.00425 m sum=300000 T=300000
+CA39 EMf: faces=212 corners=106 interior L min/max = 1414/1415 mm (1414 ± 1: True) first=1414 last=1601 bed drop interior = 0.00424..0.00425 m sum=300000 T=300000
+MACHINE 2026-12-03 12:17:52 cpu_load=9% gpu=[0 %, 2175 MHz, 44] other_dotnet_godot=1 12772:dotnet.exe (before)
+MACHINE 2026-12-03 12:17:54 cpu_load=10% gpu=[0 %, 2175 MHz, 45] other_dotnet_godot=0  (after)
