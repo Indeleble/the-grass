@@ -371,6 +371,13 @@ public interface IBuildingCommands
     CommandTicket Place(string buildingTypeId, long cellX, long cellY, int rotation);
     CommandTicket Demolish(long buildingId);
 }
+// Works emitter (TR-obras-003). Shape only: names and parameters come with the works story.
+public interface IWorkCommands
+{
+    CommandTicket Order(string workTypeId, long fromX, long fromY, long toX, long toY);
+    CommandTicket Cancel(long segmentId);
+    CommandTicket SetPriority(long segmentId, int priority);
+}
 public interface ICommandResults
 {
     // Available during the step in which the command was applied (ADR-0003 D5).
@@ -393,6 +400,9 @@ public interface IModAlerts
     void Appear(string alertTypeId, long subject, long qualifier, in ModAlertData data);
     void End(string alertTypeId, long subject, long qualifier);
 }
+
+// Values only; fields mirror the alert row data of ADR-0022 D3 and are fixed with the alerts story.
+public readonly record struct ModAlertData(long Value, long Place);
 
 // Maps to the mod:<id> section of the save file (ADR-0012 D4).
 public interface IModSaveHook
@@ -601,4 +611,5 @@ Todas llevan la recomendada aplicada en el texto.
 Hecha por la propia sesión (sin subagentes, por encargo); una revisión independiente queda para `/architecture-review` en otra sesión.
 - **Godot y C# (lente del godot-csharp-specialist):** el contexto C es el único medido que funciona en editor y exportado; devolver el ensamblado del anfitrión desde `Load` es la forma documentada de compartir un contrato entre contextos. `LoadResourcePack` se usa como midió SP-10. Cuatro puntos quedan «sin verificar» y están en la tabla de compatibilidad y en D13: desmontar un `.pck`, leer su tabla sin montarlo, `AssemblyDependencyResolver` sin `.deps.json`, y los tres archivos de `--export-pack`. La separación se respeta: `Simulation` no gana reflexión, archivos ni reloj; `ModApi` solo la BCL. Riesgo añadido a «Riesgos»: script incrustado en un recurso. Resultado: sin bloqueos; CONCERNS por lo no verificado.
 - **Arquitectura (lente del technical-director):** cubre los TR de la fila 20 de `vision-general.md` más TR-cult-003, TR-proc-005, TR-tiempo-013 y TR-datos-006 del encargo. Dos choques con texto aprobado, declarados y con salida (opción 3 de la skill: excepción anotada con nota posterior): el ensamblado de los tipos numéricos (ADR-0004) y el sitio del cargador (ADR-0011). Un cambio de letra en una especificación aprobada (regla 21) que solo puede aplicarse con `/propagate-design-change`. La lista de lectores no se fija: es deliberado, pero deja TR-mods-008 en `parcial` hasta que cada sistema aporte el suyo. Resultado: CONCERNS (nada bloquea el borrador; D1 conviene decidirla pronto).
+- **Cobertura del encargo (comprobada al retomar la sesión):** contexto de carga (D3), anfitrión y choque 2 (D1, D2), superficie y F1 (D6, D7), F2 y manifiesto (D4, D5), ganchos y primera versión (D7), aislamiento y reintento (D8), guardado y huella (D9), `.pck` (D10), runtime (D11), MVP y vertical slice (D12), tests (D13). El esbozo de `IWorkCommands`, `IBuildingCommands` y `ModAlertData` es solo de forma: sus campos los fijan las historias de obras, edificios y avisos.
 - **Sincronía con las especificaciones:** `modapi_min`, `modapi_max_excl`, `modapi_version`, `fallo_de_mod`, los estados «Con error» e «Incompatible» y la sección `mod:<id>` usan los nombres de las especificaciones y de los ADR. Nombres nuevos de este ADR: `mod.jsonc`, `requiere`, `version_min`, `presupuesto_operaciones_por_llamada`, `presupuesto_operaciones_inicio`, `aviso_tiempo_llamada_ms`, `mod_sin_respuesta_s`, `accion_de_mod`. **Aviso:** la regla 21 dice «tiempo excedido» y este ADR lo cambia por el presupuesto de operaciones. Nombres de comandos de edificios y obras: NOT ASSESSED (sus especificaciones no se leyeron; el esbozo de `IBuildingCommands` es orientativo).
