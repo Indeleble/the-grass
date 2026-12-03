@@ -8,14 +8,14 @@ Estado: en construcción. Existen el registro TR, la visión general y los docum
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [Visión general](vision-general.md) | borrador | 2026-12-03 | 5 |
-| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) | borrador | 2026-12-03 | 10 |
-| [Manifiesto de control](manifiesto-de-control.md) | borrador | 2026-12-03 | 1 |
+| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) | borrador | 2026-12-03 | 9 |
+| [Manifiesto de control](manifiesto-de-control.md) | borrador | 2026-12-03 | 0 |
 | [Ensamblados, capas y dueños](capas.md) | borrador | 2026-12-03 | 1 |
-| [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-11-30 | 3 |
-| [Datos, registro de contenido y ajustes](datos.md) | borrador | 2026-11-30 | 2 |
+| [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-12-03 | 3 |
+| [Datos, registro de contenido y ajustes](datos.md) | borrador | 2026-12-03 | 1 |
 | [Rejilla del terreno y generación](rejilla-del-terreno.md) | borrador | 2026-12-03 | 1 |
 | [Escalas y presupuestos de rendimiento](rendimiento.md) | borrador | 2026-12-03 | 2 |
-| [Mods y TheGrass.ModApi](mods.md) | borrador | 2026-11-30 | 3 |
-| [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-12-03 | 6 |
+| [Mods y TheGrass.ModApi](mods.md) | borrador | 2026-12-03 | 1 |
+| [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-12-03 | 4 |
 | [Revisión de arquitectura 2026-12-02](revision-arquitectura-2026-12-02.md) | borrador | 2026-12-02 | 0 (7 decididas en el propio informe) |
 <!-- indice:fin -->

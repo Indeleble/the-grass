@@ -19,6 +19,9 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 | [ADR-0012 — Guardado y carga](adr-0012-guardado-y-carga.md) | aprobado | 2026-12-02 | 0 |
 | [ADR-0013 — Humedad del suelo y acuífero](adr-0013-humedad-y-acuifero.md) | aprobado | 2026-12-01 | 1 |
 | [ADR-0016 — Geometría compartida](adr-0016-geometria-compartida.md) | aprobado | 2026-12-02 | 0 |
+| [ADR-0020 — Canales y obras hidráulicas en el solver del agua](adr-0020-canales-y-obras-hidraulicas.md) | aprobado | 2026-12-03 | 0 |
+| [ADR-0021 — TheGrass.ModApi, carga y aislamiento de mods](adr-0021-modapi-y-mods.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0022 — Avisos: dónde viven, identidad y registro](adr-0022-avisos.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0023 — Microclima: resolución, radios grandes y foto diaria](adr-0023-microclima.md) | aprobado | 2026-12-03 | 0 |
+| [ADR-0024 — Secuencia de creación de la partida](adr-0024-secuencia-de-creacion-de-la-partida.md) | aprobado | 2026-12-03 | 0 |
 <!-- indice:fin -->
