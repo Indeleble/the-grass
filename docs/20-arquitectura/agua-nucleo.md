@@ -47,7 +47,7 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 |---|---|---|---|
 | `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. La fórmula del caudal sigue **(a contrastar)** con el prototipo |
 
-Los canales no son campos densos de cada cara: son una **tabla dispersa de clave natural por índice de cara** (`2i + d`), estado de la rejilla (ADR-0008 D4; ADR-0020 D1). **Hay canal mientras existe la fila**, no mientras el ancho efectivo sea mayor que 0.
+Los canales no son campos densos de cada cara: son una **tabla dispersa de clave natural por índice de cara** (`2i + d`), estado de la rejilla (ADR-0008 D4; ADR-0020 D1). **Hay canal mientras existe la fila**, también con la compuerta cerrada.
 
 | Campo de la fila | Tipo | Unidad | Notas |
 |---|---|---|---|
