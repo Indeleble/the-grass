@@ -19,7 +19,8 @@ public static class Bench
             if (mode == "coste") Coste(rd, c, log, false);
             else if (mode == "coste8") Coste(rd, c, log, true);
             else if (mode == "equivb") EquivB(rd, c, log);
-            else if (mode == "equiv") Equiv(rd, c, log);
+            else if (mode == "equiv") Equiv(rd, c, log, ["D-1x1-w1", "SCs-1x1-w1", "S-1x1-w1", "C3KF", "C2", "compuerta"]);
+            else if (mode == "equivc") Equiv(rd, c, log, Libre.DetCases); // S-7c: A6-2
             else if (mode == "fuentes") FuentesGpu(rd, c, log);
             else log("modes: coste equiv fuentes");
         }
@@ -123,15 +124,17 @@ public static class Bench
         }
     }
 
-    private static void Equiv(RenderingDevice rd, Cfg c, Action<string> log)
+    private static Caso Any(Cfg c, string name) => name.StartsWith("LIB-") ? Libre.Named(c, name) : Escenarios.Build(c, name);
+
+    private static void Equiv(RenderingDevice rd, Cfg c, Action<string> log, string[] names)
     {
-        foreach (var name in new[] { "D-1x1-w1", "SCs-1x1-w1", "S-1x1-w1", "C3KF", "C2", "compuerta" })
+        foreach (var name in names)
         {
-            var twin = Escenarios.RunTwin(c, Escenarios.Build(c, name), 16, out var ns);
+            var twin = Escenarios.RunTwin(c, Any(c, name), 16, out var ns);
             var hashes = new List<string>(); int[]? vg = null; long imb = 0;
             foreach (int split in new[] { 0, 0, 7 })
             {
-                var cs = Escenarios.Build(c, name);
+                var cs = Any(c, name);
                 using var s = new GpuCanal(rd, cs.G, c.agua, 2, cs.V0);
                 double carry = 0;
                 for (int st = 0; st < ns.Count; st++)

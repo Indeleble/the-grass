@@ -342,7 +342,7 @@ public static class Escenarios
     /// <summary>Generic twin run of a case (used for determinism and by the GPU bench as the reference and source of substep counts).</summary>
     public static CanalWater RunTwin(Cfg c, Caso cs, int threads, out List<int> ns)
     {
-        var p = c.agua; var m = new CanalWater(cs.G, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength };
+        var p = c.agua; var m = new CanalWater(cs.G, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength, PlannerChannelAware = cs.PlannerChannelAware }; // S-7c: SCp too
         double carry = 0;
         for (int s = 0; s < cs.Steps; s++)
         {

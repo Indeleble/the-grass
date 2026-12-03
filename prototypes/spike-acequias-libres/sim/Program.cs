@@ -22,6 +22,16 @@ public static class Program
             case "fuentes": Fuentes.RunAll(c, log); break;
             case "pozos": Fuentes.RunPozos(c, log); break;
             case "det": Escenarios.RunDet(c, log); break;
+            // S-7c: libre --which rectas|arcos|ca39|det|recalculo [--opts S,U,EM,EMf]
+            case "libre":
+                {
+                    string w = Opt("which") ?? "rectas"; var opts = (Opt("opts") ?? "S,U,EM,EMf").Split(',');
+                    if (w == "ca39") Libre.Ca39(c, log);
+                    else if (w == "det") Libre.RunDet(c, log);
+                    else if (w == "recalculo") Libre.RunRecalculo(c, log);
+                    else Libre.RunBatch(c, log, th, w, opts);
+                    break;
+                }
             default: log.Line("commands: linea conducto compuerta fuentes pozos det"); break;
         }
         return 0;
