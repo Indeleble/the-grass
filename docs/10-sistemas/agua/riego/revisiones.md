@@ -1,5 +1,12 @@
 # Revisiones — Riego
 
+## Cambio admin (2026-12-03): fase de las extracciones y decisiones confirmadas
+Decisiones del usuario; ADR-0020 D1, D2 y D7. Modo admin; `estado` sin cambios.
+- Regla 5 y «Pendiente de arquitectura»: las extracciones desde una celda de acequia son entradas corrientes de la lista de D7, cerrada en `agua.entradas` (2a). Dejan de estar pendientes.
+- Regla 2 y «Pendiente de arquitectura»: quitado «pendiente de ADR-0020» sobre la cadena de un arco y el largo `T/n` (D2).
+- Regla 6: confirmado que el colono que llega antes de conocerse lo servido espera para verter; pregunta cerrada.
+- La otra decisión confirmada (si el colono muere antes de la respuesta, el agua servida va a la celda de su hogar) es del agua de beber, de `colonos/necesidades`; riego no la cita y el caso 8 (cántaro: celda más cercana) no cambia.
+
 ## Cambio admin (2026-12-03): saldo diferido de extracciones
 ADR-0020 D7 (hidrología, regla 12 y CA-15h). Modo admin; `estado` sin cambios.
 - Regla 6 y caso 8: el aporte de un cántaro se emite solo cuando se conoce lo servido a su extracción, nunca en el mismo paso.
