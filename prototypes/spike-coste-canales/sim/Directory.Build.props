@@ -1,0 +1,12 @@
+<Project>
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1 -->
+  <!-- No importa el Directory.Build.props de la raíz: código desechable. MSBuild se detiene en este fichero. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

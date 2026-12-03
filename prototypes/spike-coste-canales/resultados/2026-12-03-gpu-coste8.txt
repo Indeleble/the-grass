@@ -1,0 +1,17 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-coste-canales\prototypes\spike-coste-canales\resultados\2026-12-03-gpu-coste8.txt bench=canales mode=coste8
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+COSTE sheet 0,05 m everywhere, dt 0,4 s, warm 30, 3 passes x 200 substeps interleaved, acequias of 100 cells (straight E, straight S, 45° chain; seeds of S-7), every tile dispatched
+COSTE 8km-N0 none: ms_per_substep median=3.007 max=3.427 passes=3.427/3.006/3.007 vs_none=0.0% channel_cells=0 marked_tiles=0/62500 (0.0%) channel_bytes_MB=0.0 imbalance=0
+COSTE 8km-N0 S7: ms_per_substep median=3.280 max=3.282 passes=3.280/3.282/3.280 vs_none=9.1% channel_cells=0 marked_tiles=0/62500 (0.0%) channel_bytes_MB=61.0 imbalance=0
+COSTE 8km-N0 PF: ms_per_substep median=3.067 max=3.067 passes=3.067/3.067/3.067 vs_none=2.0% channel_cells=0 marked_tiles=0/62500 (0.0%) channel_bytes_MB=61.3 imbalance=0
+COSTE 8km-N0 TF: ms_per_substep median=3.049 max=3.049 passes=3.049/3.048/3.049 vs_none=1.4% channel_cells=0 marked_tiles=0/62500 (0.0%) channel_bytes_MB=2.9 imbalance=0
+COSTE 8km-N800 none: ms_per_substep median=3.003 max=3.118 passes=3.118/3.003/3.000 vs_none=0.0% channel_cells=80121 marked_tiles=7077/62500 (11.3%) channel_bytes_MB=0.0 imbalance=0
+COSTE 8km-N800 S7: ms_per_substep median=3.362 max=3.363 passes=3.363/3.362/3.360 vs_none=12.0% channel_cells=80121 marked_tiles=7077/62500 (11.3%) channel_bytes_MB=81.8 imbalance=0
+COSTE 8km-N800 PF: ms_per_substep median=3.092 max=3.093 passes=3.092/3.093/3.092 vs_none=3.0% channel_cells=80121 marked_tiles=7077/62500 (11.3%) channel_bytes_MB=63.7 imbalance=0
+COSTE 8km-N800 TF: ms_per_substep median=3.028 max=3.029 passes=3.029/3.028/3.027 vs_none=0.8% channel_cells=80121 marked_tiles=7077/62500 (11.3%) channel_bytes_MB=5.3 imbalance=0
+COSTE 8km-N8000 none: ms_per_substep median=3.006 max=3.032 passes=3.032/3.006/3.006 vs_none=0.0% channel_cells=781259 marked_tiles=42985/62500 (68.8%) channel_bytes_MB=0.0 imbalance=0
+COSTE 8km-N8000 S7: ms_per_substep median=4.150 max=4.150 passes=4.147/4.150/4.150 vs_none=38.0% channel_cells=781259 marked_tiles=42985/62500 (68.8%) channel_bytes_MB=263.7 imbalance=0
+COSTE 8km-N8000 PF: ms_per_substep median=3.399 max=3.400 passes=3.395/3.399/3.400 vs_none=13.0% channel_cells=781259 marked_tiles=42985/62500 (68.8%) channel_bytes_MB=85.1 imbalance=0
+COSTE 8km-N8000 TF: ms_per_substep median=3.357 max=3.358 passes=3.348/3.358/3.357 vs_none=11.6% channel_cells=781259 marked_tiles=42985/62500 (68.8%) channel_bytes_MB=26.7 imbalance=0
+MACHINE 2026-12-03 11:59:42 cpu_load=6% gpu=[0 %, 330 MHz, 51] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 12:00:40 cpu_load=22% gpu=[0 %, 510 MHz, 54] other_dotnet_godot=0  (after)
