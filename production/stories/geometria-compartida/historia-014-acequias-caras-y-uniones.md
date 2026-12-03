@@ -1,7 +1,7 @@
 # Historia 014: Acequias: del trazo a las caras
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Bloqueada — spike S-7d: la carga de estrés (2.000 acequias) debe cumplir ≤ 10 % antes de la historia de acequias (ADR-0020, decisión del usuario, 2026-12-03)
+> **Estado**: Lista (desbloqueada por S-7d el 2026-12-03: TFx cumple la carga de estrés, +2,9 %; nota posterior de ADR-0020)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -29,6 +29,7 @@
 - [ ] CA-G014-3: GIVEN un trazo que vuelve por la cara que acaba de cruzar THEN se quitan la excursión y sus dos cruces y su largo sigue en `T`.
 - [ ] CA-G014-4: GIVEN n caras THEN `L_k` = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋ y la suma es `T` en todo trazo; CA-39 de obras hidráulicas con el trazo de centro a centro da 1,414 m ± 0,001 a 45°.
 - [ ] CA-G014-5: GIVEN un trazo que vuelve a pasar por una cara propia THEN el resultado es `cara_con_canal`; GIVEN una cara ya ocupada por otra obra (lector de prueba) THEN `cara_ocupada`.
+- [ ] CA-G014-6 (medición, sin test xUnit): GIVEN el banco de coste del spike S-7d (`prototypes/spike-nucleo-canales/`, `scripts/medir-gpu.ps1 -Only costed`), sin acequias, a 4 km WHEN se repite la medida THEN TFx cuesta ≤ 5 % más que el núcleo sin canales y ≤ 0,5 puntos más que TF (S-7d midió +1,4 % y 0,6 puntos); el resultado y el estado de la máquina se anotan en «Evidencias», y si sigue sin cumplir se consulta al usuario.
 - [ ] Determinismo: mismo trazo, misma cadena, en cualquier equipo.
 - [ ] Rendimiento: coste de resolver un trazo anotado.
 
@@ -53,7 +54,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: spike S-7d (`docs/30-investigacion/spike-nucleo-canales.md`); production/stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md; historia-007-celdas-de-una-forma-e1.md
+- Depende de: production/stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md; historia-007-celdas-de-una-forma-e1.md
 - Desbloquea: comandos de acequias
 
 ## Definición de hecho (copiada de CLAUDE.md)

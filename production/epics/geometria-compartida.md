@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (13 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (14 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general
@@ -24,7 +24,7 @@ Fuera de esta épica: el fantasma, la consulta en su hilo (`IPreviewExecutor`), 
 | TR-trazado-001 | Fantasma: mismo cálculo determinista que la simulación | ✅ ADR-0016 D1, D6 (coste sin medir: criterio 4) |
 | TR-trazado-003 | Uniones robustas en milímetros enteros, con batería de tests | ✅ ADR-0016 D2, D4 |
 | TR-trazado-004 | Posiciones cuantizadas una sola vez y en una dirección | ✅ ADR-0016 D2 |
-| TR-trazado-009 | E1 (celdas) y E2 (caras) con el mismo cálculo | ✅ ADR-0016 D5, ADR-0020 D2 (la historia de E2, a la espera de S-7d) |
+| TR-trazado-009 | E1 (celdas) y E2 (caras) con el mismo cálculo | ✅ ADR-0016 D5, ADR-0020 D2 |
 | TR-trazado-010 | Vista previa pura, motivos estables, versión del estado (parte de dominio: evaluador y huella) | ✅ ADR-0016 D7, D8 |
 | TR-trazado-012 | Ajuste del trazo libre con radio mínimo | ✅ ADR-0016 D3, ADR-0020 D2 |
 | TR-cam-008 | Red, muestreo, geometría del paso y pilares | ✅ parcial ADR-0016 D3, D4, D10; ❌ uso del paso en el coste de ruta (ADR-0014 sin escribir) |
@@ -47,14 +47,14 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 011 | [Uniones compuestas y límites](../stories/geometria-compartida/historia-011-uniones-compuestas-y-limites.md) | Lógica | Lista | 0016 |
 | 012 | [Cota de las uniones](../stories/geometria-compartida/historia-012-cota-de-las-uniones.md) | Lógica | Lista | 0016 |
 | 013 | [Evaluador, evaluación y huella](../stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md) | Integración | Lista | 0016, 0003 |
-| 014 | [Acequias: del trazo a las caras](../stories/geometria-compartida/historia-014-acequias-caras-y-uniones.md) | Lógica | Bloqueada (spike S-7d) | 0016, 0020 |
+| 014 | [Acequias: del trazo a las caras](../stories/geometria-compartida/historia-014-acequias-caras-y-uniones.md) | Lógica | Lista | 0016, 0020 |
 | 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
 
-Sin historia (límite de 15): primitivas del paso y su coste de ruta (ADR-0014); índice espacial a escala de la red (ADR-0015); enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (cuando exista su historia, espera al spike S-7e); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
+Sin historia (límite de 15): primitivas del paso y su coste de ruta (ADR-0014); índice espacial a escala de la red (ADR-0015); enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
 
 ## Bloqueos
-- **Bloqueado (spike S-7d, en curso):** la historia de acequias (014). ADR-0020 (aprobado el 2026-12-03) exige que la carga de estrés de 2.000 acequias cueste ≤ 10 % en el paso del agua; el último dato es +10,7 %.
-- **Compuertas:** no tienen historia aquí; cuando exista (obras hidráulicas), espera al spike S-7e (pérdida local según la apertura).
+- **Desbloqueada (S-7d, 2026-12-03):** la historia de acequias (014). La carga de estrés de 2.000 acequias cuesta +2,9 % con TFx (≤ 10 %; nota posterior de ADR-0020); la historia repite la medida sin acequias.
+- **Compuertas:** no tienen historia aquí. S-7e decidió la compuerta de fondo GR; el usuario pide **S-7f** (en curso: Courant al reabrir y depósito profundo) antes de las historias del agua.
 - **Bloqueado (ADR-0014, sin escribir):** primitivas del paso y su uso en el coste de ruta (TR-cam-008; D10 dice «a confirmar en ADR-0014»). El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) las confirma con 8 vecinos, pero deja `[PREGUNTA]` la diagonal junto a una celda ocupada sin muro. `[PREGUNTA: aplicada la recomendada: la historia de las primitivas del paso nace bloqueada hasta aprobar ADR-0014]`
 - **Bloqueado (ADR-0015, sin escribir):** índice espacial por trozo a escala para las consultas sobre la red; el SP-6 aporta a ADR-0015, no lo decide.
 - **Bloqueado (ADR-0017, sin escribir):** dibujo del fantasma, del plano y de los caminos (TR-trazado-007).
