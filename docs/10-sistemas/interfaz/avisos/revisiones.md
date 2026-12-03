@@ -10,6 +10,16 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Fuente: ADR-0022 (aprobado el 2026-12-03), «Propagaciones». Modo admin; `estado` sin cambios.
+- Reparto simulación/presentación (Interacción con otros sistemas); visitar y descartar no son comandos.
+- Identidad `AlertKey` e identificador secuencial (regla 4); F2 como predicado en la fase 6, en pasos enteros (regla 13, F2, Cadencias); F3 exacta con enteros.
+- Inundaciones: hidrología publica los sitios que entran y salen; «cubrir» es por sitio; sin tope que cambie el comportamiento, 8 MB a 4 km (reglas 13 y 20).
+- Guardado: vivos, huellas e inundaciones en la sección de estado; lista e historial en `presentacion`, fuera del hash (regla 20, casos límite).
+- Mods: solo sus tipos, emisión en la fase 4 (reglas 3, Interacción).
+- «Pendiente de arquitectura» reducido a lo que queda (ADR-0014, 0018, 0021, textos, coste).
+- Pruebas: CA-111 a CA-117; CA-88 ya no depende de un ADR.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 Recomendada confirmada por el usuario el 2026-11-30: identidad de `fallo_de_mod` = mod y día (regla 6, pregunta 24 cerrada). Sin otros hallazgos en avisos ni criterios nuevos en `pruebas.md`. `estado` sin cambios.
 

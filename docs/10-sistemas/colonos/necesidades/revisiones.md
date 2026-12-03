@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Fuente: «Propagaciones» de ADR-0023. `Tmin_hogar` es la de la celda de microclima (8 m) del sitio del hogar. Sin menciones a «miles». Prueba CA-100. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): avisos de la revisión cruzada b
 Sesión adm-rc-avisos. **N-A2:** los criterios de la jornada (D-B1) repetían CA-94 y CA-95; pasan a CA-98 y CA-99 (los de orden de gravedad y «colonos sin plaza» conservan CA-94 y CA-95). La especificación no citaba esos IDs. **N-A3:** necesidades queda como dueña de `jornada_max_h`; trabajo lo cita sin valor. `estado` sin cambios.
 

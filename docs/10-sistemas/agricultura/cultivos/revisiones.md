@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Cultivos
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Fuente: «Propagaciones» de ADR-0023. Cultivos lee la foto del microclima por la celda (8 m) del sitio, sin interpolar. Prueba CA-33. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): restos de la revisión cruzada
 Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): la tarea `abonar` (compost y ceniza desde la pila local de la zona de cultivo, `horas_abonar_m2` = 0,02 provisional hasta el soak) pasa de `[PREGUNTA: aplicada la recomendada]` a decisión del usuario y se quita de las preguntas abiertas; CA-L15 lo cita. `estado` sin cambios.
 

@@ -6,6 +6,7 @@ fecha: 2026-11-26
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
+  - docs/40-decisiones/adr-0023-microclima.md
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
@@ -73,7 +74,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
 4. **Tormentas** (antes en la regla 4 de hidrología). Al empezar cada estación, clima sortea en qué días caen sus `tormentas_por_estacion` tormentas, en días distintos, y qué parte de la lluvia lleva cada una.
    - La lluvia de la estación es `lluvia_mm_estacion` × el factor de lluvia del tipo de año.
    - Cada tormenta se aparta como mucho `variacion_tormenta` del reparto igual, y la suma de la estación es siempre exacta.
-   - Cada tormenta cae en un día de juego y lleva su **duración** en horas (decisión del usuario, 2026-11-29; ADR-0001 D6): la lluvia se reparte en esa duración (hietograma) y nunca entra en un solo paso. La duración es un parámetro de `data/` (`duracion_tormenta_h`, rango por ahora 1–3 h) y la fija el sorteo de la tormenta. Es variable: cambiará según avance la partida y el clima regional [PREGUNTA: la regla de esa evolución es de diseño futuro; no se inventa]. Es un evento: ni su número ni su lámina ni su duración se multiplican por `factor_calendario` (`partida/tiempo`, regla 4). La suma de la estación sigue siendo exacta.
+   - Cada tormenta cae en un día de juego y lleva su **duración** en horas (decisión del usuario, 2026-11-29; ADR-0001 D6): la lluvia se reparte en esa duración (hietograma) y nunca entra en un solo paso. La duración es un parámetro de `data/` (`duracion_tormenta_h`, rango por ahora 1–3 h) y la fija el sorteo de la tormenta, uniforme en **minutos enteros** entre el mínimo y el máximo, ambos incluidos (un minuto es un paso de mundo; ADR-0023 D7). El **paso de inicio** se sortea también, uniforme entre los pasos que dejan la tormenta entera dentro de su día (en el día 1, parcial, desde su primer paso). La **forma** (hietograma) es una lista de pesos enteros en `data/` (`hietograma_pesos`) estirada sobre la duración; en el MVP es uniforme. Clima entrega a hidrología la lluvia de cada paso cuando se la pide: lámina total, fracción acumulada antes y después del paso y marca de primer paso, en enteros, con suma exacta (ADR-0023 D7). Es variable: cambiará según avance la partida y el clima regional [PREGUNTA: la regla de esa evolución es de diseño futuro; no se inventa]. Es un evento: ni su número ni su lámina ni su duración se multiplican por `factor_calendario` (`partida/tiempo`, regla 4). La suma de la estación sigue siendo exacta.
    - Los días sin tormenta no llueve.
    - Una estación tiene tormentas si y solo si su `lluvia_mm_estacion` es mayor que 0; la validación rechaza los datos que no lo cumplen (decisión del usuario, 2026-11-26, revisión). Como el factor del año nunca baja de 0,2, ninguna estación con tormentas se queda sin lluvia.
    - Los días y el reparto de la estación e del año n dependen solo de la semilla, de n y de e.
@@ -88,12 +89,12 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
 9. **Extremos sin eventos** (elección del usuario, 2026-11-26). No hay olas de calor, heladas ni vendavales con nombre. Los extremos salen de las colas del sorteo diario (reglas 6 y 7) y de la persistencia de la anomalía (regla 6), y la sequía sale del año seco (regla 3). Ninguno es un objeto del juego ni tiene aviso propio.
 
 **Microclima local**
-10. **Una foto por sitio y por día** (elección del usuario, 2026-11-26). Cada día, clima calcula en cada sitio:
+10. **Una foto por celda de microclima y por día** (elección del usuario, 2026-11-26; ADR-0023, aprobado el 2026-12-03). La **celda de microclima** mide 8 m en el MVP (`lado_microclima_celdas` = 4 celdas del terreno); el usuario quiere valorar más adelante bajarla a 4 m o incluso a 2 m. En todo este documento, la foto «por sitio» es el valor de la celda de microclima del sitio: un sitio lee la suya, sin interpolar (la presentación puede interpolar para dibujar; la simulación, no). Las fórmulas F6 a F9 se aplican exactas sobre las entradas de la celda. Cada día, clima calcula en cada celda:
     - la temperatura local, mínima y máxima (F7);
     - la humedad ambiental local (F8);
     - el viento local (F9).
 
-    Usa el clima regional del día, el relieve, y la vegetación y el agua tal como quedaron al cerrar el día anterior. La foto no cambia durante el día.
+    Usa el clima regional del día, el relieve, y la vegetación y la humedad del suelo tal como quedaron al cerrar el día anterior. El **agua visible** es la del último paso diario diferido de hidrología, la del cierre del día anterior a ese: un día más vieja que la cobertura y H (ADR-0023 D2, aceptado por el usuario el 2026-12-03). La foto no cambia durante el día. La foto es estado: se guarda y entra en el hash (ADR-0023 D6).
 11. **Factores de la temperatura local** (elección del usuario, 2026-11-26). Todos son físicos y se suman a la regional (F7):
     - **Altitud:** el gradiente térmico, aplicado a la diferencia de cota con la de referencia. La cota de un sitio con muro es la del terreno sin muros, como la usa terraformación (decisión del usuario, 2026-11-26, tras la tercera revisión), no la coronación del muro.
     - **Solana y umbría:** la pendiente y la orientación suben o bajan la máxima. Se miden sobre el relieve suavizado en un radio `radio_ladera_m`, no en la celda, para que un muro o un talud no cuenten como una solana plena y aterrazar una umbría no borre su efecto (F6; decisión del usuario, 2026-11-26, tras la segunda revisión). A partir de `pendiente_solana_ref_grados` la ladera cuenta entera. Que una ladera natural llegue a la solana plena no se afirma aquí: se mide sobre el relieve suavizado y se comprueba en el spike R-04 (decisión del usuario, 2026-11-26, tras la tercera revisión). El efecto es de cada estación (`a_sol_c`), interpolado entre estaciones como la temperatura (F3): mayor en invierno, con el sol bajo (decisión del usuario, 2026-11-26, revisión y segunda revisión).
@@ -103,14 +104,14 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
     - **Nubes de tormenta:** un día de tormenta, el cielo cubierto baja la máxima (decisión del usuario, 2026-11-26, revisión).
 
     Los factores de vegetación, agua y suelo son el canal por el que el jugador cambia el microclima (pilar 1). La cobertura y el agua cuentan como medias en un radio `radio_microclima_m` alrededor del sitio, así que un bosque refresca también su entorno. La cobertura incluye los cultivos según su fase: un campo verde cuenta y uno segado o en barbecho no (decisión del usuario, 2026-11-26, revisión; lo publica `ecologia/vegetacion` con `agricultura/cultivos`).
-    - **Agua visible** es un sitio en estado Con agua o Inundado de `agua/hidrologia` al cerrar la fase 3 del día (decisión del usuario, 2026-11-26, tras la segunda revisión).
+    - **Agua visible** es un sitio en estado Con agua o Inundado de `agua/hidrologia` según su último paso diario diferido, el que haya terminado antes de la foto (decisión del usuario, 2026-11-26, tras la segunda revisión; antigüedad, ADR-0023 D2).
     - Un sitio con agua visible tiene cobertura 0 para el microclima: clima la pone a 0 al leerla, publique lo que publique vegetación (decisión del usuario, 2026-11-26, tras la segunda revisión). Así, en cada sitio y en la media del radio, cobertura + agua ≤ 1.
 
     **Variación física de ± `variacion_microclima_max_c`** (10 °C; decisión del usuario, 2026-11-26, tras la segunda revisión). La suma de estos factores, sin la altitud, nunca aparta la máxima ni la mínima local más de 10 °C de la regional, ni hacia arriba ni hacia abajo. La altitud no cuenta dentro de ese margen: es física aparte, el gradiente térmico. La validación de los datos lo garantiza con las sumas de F7.
 12. **Humedad ambiental local:** la regional más lo que aportan el agua cercana y la cobertura vegetal, con un tope de 100 (F8).
 13. **Viento local** (F9; decisión del usuario, 2026-11-26, revisión). Hay dos lecturas, y ninguna pasa de `viento_max_ms`:
     - **a ras de suelo:** el regional por la exposición del relieve (más en crestas y lomas, menos en fondos) y por el abrigo de la vegetación del radio. Es el que leen la vegetación, los cultivos, el polvo y la presentación;
-    - **a la altura de un rotor:** el regional por la exposición del relieve, sin el abrigo de la vegetación, que queda por debajo. Es el que lee `energia/mecanica` para los molinos.
+    - **a la altura de un rotor:** el regional por la exposición del relieve, sin el abrigo de la vegetación, que queda por debajo. Es el que leerá `energia/mecanica` para los molinos. **No se calcula ni se guarda en la foto hasta que exista `energia/mecanica`** (Alpha; ADR-0023 D5, decisión del usuario, 2026-12-03).
 14. **Helada y calor: dos condiciones independientes** (decisión del usuario, 2026-11-26, revisión). Se llaman «condiciones», no «marcas»: en los pilares, las marcas son solo de la obra y de la herramienta (decisión del usuario, 2026-11-26, tras la segunda revisión). Con la foto del día, un sitio tiene la condición **Helada** si su mínima local queda por debajo de `umbral_helada_c`, y la condición **Calor** si su máxima local alcanza `umbral_calor_c` (Estados). Un sitio puede tener las dos el mismo día, como un desierto con helada de madrugada y calor a mediodía; con los valores propuestos no ocurre.
     - Sirven para leer el mundo: la escarcha y la reverberación de la Fantasía.
     - Cada lector decide sus propios umbrales con las temperaturas: un cultivo concreto tiene su propia temperatura de daño, y eso es de `agricultura/cultivos`.
@@ -120,7 +121,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
     1. Pasa a la estación y al año nuevos, si cambian.
     2. Sortea el tipo de año, si empieza un año, y las tormentas, si empieza una estación.
     3. Sortea el tiempo regional del día nuevo: anomalía, temperatura, viento y humedad.
-    4. Calcula la foto del microclima con la vegetación y el agua ya cerradas en la fase 3.
+    4. Calcula la foto del microclima con la vegetación y la humedad del suelo ya cerradas en la fase 3 y el agua visible del último paso diario diferido de hidrología (regla 10).
 
     Las fases 1 a 4 de ese paso ven todavía el clima del día que se cierra, y la fase 6 (avisos) ve ya el nuevo. Dentro del día, el clima no cambia. Clima no tiene procesos por paso ni pasos diarios internos.
 16. **Antes de la partida.** Durante el asentamiento, clima solo da las condiciones de primavera que pide hidrología: la ET0 de primavera, sin tormentas (su regla 16). Al terminar el asentamiento, clima calcula el año 1 (normal), las tormentas de su primavera, el tiempo del día 1 y su microclima. El día 1 es parcial (`partida/tiempo`, regla 3), pero tiene el tiempo de un día entero.
@@ -128,7 +129,7 @@ La recompensa llega con los años y es local. El jugador no puede traer lluvia (
     - Lo sorteado por adelantado (el tipo de año y los días de tormenta que quedan en la estación) es interno. No se muestra, no lo lee ningún otro sistema y ninguna capa, consulta ni aviso lo muestra ni lo deduce. Sus efectos en el presente (el caudal del río, la lámina de la tormenta del día) sí se ven, porque son el mundo.
     - El tipo de año tampoco se muestra al jugador. Solo sus efectos están en el mundo (Fantasía).
     - Hidrología lee el tipo de año en curso para calcular el caudal del río, y la tormenta solo el día en que cae.
-18. **Determinismo.** Clima usa tiradas por clave (ADR-0005, A-3) con propósitos propios con nombre `<sistema>.<propósito>`, uno para el tipo de año, las tormentas, la temperatura y el viento. Cada tirada depende solo de la semilla, el propósito y su clave (año; año, estación e índice; día), sin estado entre tiradas. Así, cambiar un parámetro de uno no desplaza los sorteos de los demás. Con la misma semilla y los mismos `data/`, el clima regional de la partida entera es el mismo y no depende de nada que haga el jugador. El microclima, en cambio, sí depende del valle (→ ADR-0005: tiradas por clave).
+18. **Determinismo.** Clima usa tiradas por clave (ADR-0005, A-3) con propósitos propios con nombre `<sistema>.<propósito>`, uno para el tipo de año, las tormentas, su duración, su inicio (`clima.tormenta_inicio`, propio para no desplazar los demás sorteos; ADR-0023 D7), la temperatura y el viento. Cada tirada depende solo de la semilla, el propósito y su clave (año; año, estación e índice; día), sin estado entre tiradas. Así, cambiar un parámetro de uno no desplaza los sorteos de los demás. Con la misma semilla y los mismos `data/`, el clima regional de la partida entera es el mismo y no depende de nada que haga el jugador. El microclima, en cambio, sí depende del valle (→ ADR-0005: tiradas por clave).
 19. **Lo que el jugador no puede hacer:**
     - cambiar la lluvia, la ET0, el tipo de año, ni la temperatura o el viento regionales (D14);
     - saber qué tiempo hará.
@@ -156,17 +157,17 @@ Nadie le envía comandos a clima: su estado solo cambia en la fase 5, con los so
 | Sistema | Entra a clima | Sale de clima | Dueño |
 |---|---|---|---|
 | partida/tiempo | Fecha, estación, año, cambios de estación y año, fase 5 | — | Tiempo (calendario y fases); clima (su cambio en la fase 5) |
-| agua/hidrologia | Estado (Con agua o Inundado: agua visible) y humedad del suelo por sitio, cerrados en la fase 3 (para F7 y F8) | Tipo de año en curso; la tormenta del día y su lámina; ET0 de la estación | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
+| agua/hidrologia | Humedad del suelo por sitio, cerrada en la fase 3, y estado Con agua o Inundado (agua visible) del último paso diario diferido (para F7 y F8; ADR-0023 D2) | Tipo de año en curso; la lluvia de cada paso de la tormenta del día cuando la pide (lámina total, fracción acumulada antes y después, primer paso; ADR-0023 D7); ET0 de la estación | Clima (los sorteos y los valores); hidrología (cómo los aplica) |
 | mundo/generacion-del-mapa, mundo/terraformacion | Cota por sitio, de la que clima deriva la pendiente, la orientación y la forma del relieve (F6); punto de inicio (cota de referencia) | — | Ellos (el terreno); clima (lo que deriva de él) |
-| ecologia/vegetacion (borrador) | Cobertura vegetal por sitio, con los cultivos según su fase (regla 11); la misma que usan hidrología y suelo | Temperaturas mínima y máxima locales a ras de suelo (el microclima, que vegetación lee para su viabilidad y su vigor; no lee la humedad ambiental ni el viento) | Vegetación (cobertura, viabilidad); clima (el microclima) |
+| ecologia/vegetacion (borrador) | Cobertura vegetal por sitio, con los cultivos según su fase (regla 11); la misma que usan hidrología y suelo | Temperaturas mínima y máxima locales a ras de suelo, las de la celda de microclima del sitio (el microclima, que vegetación lee para su viabilidad y su vigor; no lee la humedad ambiental ni el viento) | Vegetación (cobertura, viabilidad); clima (el microclima) |
 | mundo/suelo (borrador) | — | Temperatura local a ras de suelo, solo en el futuro: en el MVP suelo no la usa (la mineralización depende de la humedad y de la cobertura; suelo, pregunta 8, opción a; decisión del usuario, 2026-11-27) | Clima (el dato); suelo (si lo lee, más adelante) |
-| agricultura/cultivos, ecologia/estado-ecologico | — | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor | Clima (el dato); ellos (sus umbrales y efectos; cultivos, también la cobertura de sus campos según su fase) |
-| colonos/necesidades | — | Temperatura local (el frío, para el calor mínimo) | Clima (el dato); necesidades (el umbral y el consumo de leña) |
-| energia/mecanica (Alpha) | — | Viento local a la altura de un rotor, sin abrigo de la vegetación, con su dirección (regla 13) | Clima (el dato); energía (el molino) |
+| agricultura/cultivos, ecologia/estado-ecologico | — | Temperatura, humedad ambiental y viento a ras de suelo locales (de la celda de microclima del sitio); condiciones Helada y Calor | Clima (el dato); ellos (sus umbrales y efectos; cultivos, también la cobertura de sus campos según su fase) |
+| colonos/necesidades | — | Temperatura local de la celda de microclima del sitio (el frío, para el calor mínimo) | Clima (el dato); necesidades (el umbral y el consumo de leña) |
+| energia/mecanica (Alpha) | — | Viento local a la altura de un rotor, sin abrigo de la vegetación, con su dirección (regla 13); se añade a la foto cuando exista (ADR-0023 D5) | Clima (el dato); energía (el molino) |
 | colonos/salud (Vertical slice) | — | Más adelante, humo y polvo locales (regla 20) | Clima |
 | interfaz/capas-de-informacion, interfaz/avisos | — | El clima del día y la foto del microclima. Nunca el tipo de año ni las tormentas futuras (regla 17) | Clima (el dato) |
 | Presentación (cielo, lluvia, escarcha, polvo, sonido) | — | El tiempo del día, la tormenta del día, Helada y Calor por sitio, el viento | Clima (el dato) |
-| partida/guardado | — | El estado del clima: cota de referencia, tipo de año, tormentas de la estación, y anomalía del día (el azar por clave no tiene estado que guardar) | Guardado |
+| partida/guardado | — | El estado del clima: cota de referencia, tipo de año, tormentas de la estación (con su paso de inicio y su duración), anomalía del día y la foto del microclima (ADR-0023 D6; el azar por clave no tiene estado que guardar) | Guardado |
 
 ## Fórmulas
 
@@ -274,6 +275,8 @@ Las fórmulas se definen como:
 
 `tpi_loc = z − z̄(radio_relieve_m)` · `tpi_valle = z − z̄(radio_valle_m)`
 
+**Sobre la rejilla de microclima** (ADR-0023 D2 a D4). z es la cota media del terreno sin muros de la celda de microclima. Cada z̄(r) es la media en disco de las celdas cuyo centro dista como mucho r del centro de la celda, con el reflejo impar en el borde sobre las cotas medias de celda. Un radio de 256 m o más (con los valores propuestos, solo `radio_valle_m`) se calcula sobre la cota media por trozo de 32 m, interpolada, con una **tolerancia de 0,5 m** en z̄(`radio_valle_m`) frente al disco exacto sobre celdas de 2 m (a confirmar midiendo; ADR-0023 D3). El relieve suavizado en `radio_ladera_m` es la media en disco, y su pendiente y orientación salen por diferencias centradas entre celdas de microclima vecinas. La foto siguiente a una terraformación ya la refleja.
+
 `hond = max(clamp(−tpi_loc / profundidad_hondonada_m, 0, 1), valle)`, con `valle = clamp(−tpi_valle / profundidad_valle_m, 0, 1)` si tpi_loc ≤ 0, y `valle = 0` si tpi_loc > 0
 
 `expo = clamp(1 + tpi_loc / desnivel_exposicion_m, expo_min, expo_max)`
@@ -289,7 +292,7 @@ La solana se mide sobre el relieve suavizado (decisión del usuario, 2026-11-26,
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
-| z, z̄(r) | float | — | m | calculado | Cota del sitio y cota media en el radio r, con reflejo impar fuera del mapa (generación y terraformación) |
+| z, z̄(r) | float | — | m | calculado | Cota media de la celda de microclima y cota media en el radio r, con reflejo impar fuera del mapa (generación y terraformación) |
 | pendiente_s, orientación_s | float | 0–90 / [0, 360) | ° | calculado | Del relieve suavizado en `radio_ladera_m` alrededor del sitio |
 | `radio_ladera_m` | float | 5–200 | m | data/ | Radio del relieve suavizado para la solana y la umbría |
 | `radio_relieve_m` | float | 50–1000 | m | data/ | Escala de la hondonada local y de la loma |
@@ -315,16 +318,16 @@ Las fórmulas se definen como:
 
 `T_min_loc = T_min_reg + Δ_alt − a_hond × hond × (1 − min(1, v_reg / v_mezcla)) × (1 − tormenta) + b_veg × cob + b_agua × agua − b_desnudo × desnudo × (1 − tormenta)`
 
-con `Δ_alt = −gradiente_termico_c_km × (z − z_ref) / 1000` y `desnudo = max(0, 1 − cob − agua) × (1 − H/100)`; z es la cota del terreno sin muros (regla 11)
+con `Δ_alt = −gradiente_termico_c_km × (z − z_ref) / 1000` y `desnudo = max(0, 1 − cob − agua) × (1 − H/100)`; z es la cota media del terreno sin muros de la celda de microclima (regla 11)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
 | `gradiente_termico_c_km` | float | 4–10 | °C/km | data/ | Gradiente térmico del aire; el estándar es 6,5 |
 | z_ref | float | — | m | calculado | Cota del punto de inicio al terminar la generación; fija y guardada (regla 1) |
-| cob | float | 0–1 | — | calculado | Cobertura media de vegetación, con los cultivos según su fase, en `radio_microclima_m` (regla 11) |
-| agua | float | 0–1 | — | calculado | Fracción de sitios con agua visible (estado Con agua o Inundado de hidrología, cerrado en la fase 3) en `radio_microclima_m`. Como clima pone a 0 la cobertura de un sitio con agua visible, cob + agua ≤ 1 |
-| H | float | 0–100 | % | calculado | Humedad del suelo del sitio (hidrología) |
+| cob | float | 0–1 | — | calculado | Cobertura media de vegetación, con los cultivos según su fase, en el disco de `radio_microclima_m` sobre la rejilla de microclima; fuera del mapa no cuenta (regla 11; ADR-0023 D3) |
+| agua | float | 0–1 | — | calculado | Fracción de sitios con agua visible (estado Con agua o Inundado de hidrología en su último paso diario diferido) en el disco de `radio_microclima_m` sobre la rejilla de microclima. Como clima pone a 0 la cobertura de un sitio con agua visible, cob + agua ≤ 1 |
+| H | float | 0–100 | % | calculado | Media de la humedad del suelo de los sitios de la celda de microclima (hidrología, foto del cierre; ADR-0023 D2) |
 | desnudo | float | 0–1 | — | calculado | Cuánto de suelo desnudo y seco hay, descontando la cobertura y el agua visible del radio: 1 en un erial seco sin vegetación ni agua, 0 con cobertura y agua que suman 1 o con el suelo saturado |
 | tormenta | int | 0 o 1 | — | calculado | 1 si el día es de tormenta (regla 4) |
 | a_sol = `a_sol_c` | float | 0–6 | °C | data/ | Efecto de la solana y la umbría sobre la máxima, por estación (mayor en invierno) e interpolado entre los centros de las estaciones (F3) |
@@ -356,7 +359,7 @@ Como cob + agua ≤ 1, la vegetación y el agua no suman sus efectos enteros a l
 
 ### F8. Humedad ambiental local
 
-La fórmula HR_loc se define como:
+La fórmula HR_loc se define como (con las entradas de la celda de microclima, F7):
 
 `HR_loc = min(100, HR_reg + c_agua × agua + c_veg × cob)`, con HR_reg la `humedad_ambiental_pct` del día, o la `humedad_tormenta_pct` del día el día de tormenta, interpoladas entre los centros de las estaciones como en F3 (regla 8).
 
@@ -373,7 +376,7 @@ La fórmula HR_loc se define como:
 
 ### F9. Viento local
 
-La fórmula v_loc se define como:
+La fórmula v_loc se define como (con las entradas de la celda de microclima, F7; `v_rotor` no se calcula hasta que exista `energia/mecanica`, regla 13):
 
 `v_loc = min(v_max, v_reg × expo × (1 − abrigo_veg × cob))` (a ras de suelo) · `v_rotor = min(v_max, v_reg × expo)` (a la altura de un rotor, regla 13)
 
@@ -394,8 +397,8 @@ La fórmula v_loc se define como:
 - **Si una estación tiene tormentas y lluvia 0, o lluvia y ninguna tormenta:** la validación rechaza los datos y nombra el parámetro (regla 4; F2). Con datos válidos, una estación con tormentas siempre tiene lluvia, porque el factor del año no baja de 0,2: no hay tormentas sin agua.
 - **Si la anomalía llega a su tope:** se recorta a ±`anomalia_max_c`, también el primer día de la partida, y la del día siguiente parte del valor recortado (F4).
 - **Si en el mismo paso cambian el año, la estación y el día:** se aplica el orden de la regla 15: año y estación nuevos, sorteo del tipo de año y de las tormentas, tiempo del día y microclima. Los consumidores de las fases 1 a 4 ven todavía el clima del día que se cierra.
-- **El primer día de la partida es parcial:** tiene el tiempo regional de un día entero, y si le toca tormenta, la tormenta cae entera, repartida en su duración (`partida/tiempo`, regla 3; regla 16).
-- **Duración de la tormenta (2026-11-29):** nunca es 0 ni cae en un solo paso; con duración fuera de 1–3 h en `data/`, la validación rechaza los datos y nombra `duracion_tormenta_h`. Si una tormenta empezara tan tarde que no cupiera en el día, el instante de inicio es del ADR [PREGUNTA: la franja de inicio es de diseño futuro].
+- **El primer día de la partida es parcial:** tiene el tiempo regional de un día entero, y si le toca tormenta, la tormenta cae entera, repartida en su duración y empezando no antes de su primer paso (`partida/tiempo`, regla 3; regla 16).
+- **Duración de la tormenta (2026-11-29):** nunca es 0 ni cae en un solo paso; con duración fuera de 1–3 h en `data/`, la validación rechaza los datos y nombra `duracion_tormenta_h`. Ninguna tormenta empieza tan tarde que no quepa en el día: su paso de inicio se sortea entre los que la dejan entera dentro de él (regla 4; ADR-0023 D7). La franja horaria preferida sigue siendo diseño futuro [PREGUNTA: franja horaria de inicio].
 - **Si el jugador planta, tala, terraforma o el agua cambia a mitad del día:** el microclima no cambia hasta la foto del día siguiente (regla 10). Plantar nunca cambia la lluvia (D14).
 - **Si el radio del microclima o del relieve sale del mapa** (decisión del usuario, 2026-11-26, revisión): la cobertura y el agua se promedian solo con los sitios del mapa; fuera del mapa no hay valle que contar. La cota media z̄ se calcula con el relieve del borde reflejado de forma que continúe su pendiente (reflejo impar), para que el borde no cree hondonadas ni lomas falsas (F6).
 - **Si un sitio es un muro, una pared de roca o tiene lámina de agua:** se le calcula el microclima igual, con la cota del terreno sin muros y su entorno. Que su cobertura sea 0 en un muro o en roca lo garantiza vegetación (contrato de vegetación; clima solo pone a 0 la de un sitio con agua visible, regla 11), y con lámina su H es la de hidrología. Que alguien lo use es cosa de ese sistema.
@@ -415,7 +418,7 @@ La fórmula v_loc se define como:
 - **Si se terraforma el rellano de inicio:** la cota de referencia no cambia (regla 1). Solo cambia el microclima de los sitios cuyo relieve cambia.
 - **Si un sistema o la interfaz piden el tiempo de un día futuro o el tipo de año:** no hay dato que dar (regla 17). El tipo de año solo lo lee hidrología, para el año en curso.
 - **Si el juego está en pausa o cambia de velocidad:** el clima solo cambia en la fase 5 del paso que cierra un día, así que la velocidad no cambia el resultado (`partida/tiempo`, regla 10).
-- **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, y la anomalía van en el guardado; las tiradas por clave no tienen estado que guardar. La foto del microclima se guarda o se recalcula, pero tiene que dar el mismo resultado (→ ADR).
+- **Si se guarda y se carga:** el clima regional sigue igual que sin guardar: la cota de referencia, el tipo de año, las tormentas de la estación, y la anomalía van en el guardado; las tiradas por clave no tienen estado que guardar. La foto del microclima se guarda con la partida y entra en el hash (ADR-0023 D6): no se recalcula al cargar.
 - **Si un mod cambia el clima o `dias_por_estacion`:** se aplica antes de empezar la partida. La interpolación de F3 y el límite de tormentas por estación (⌊D/2⌋) se ajustan a la nueva D, y el guardado registra el mod. Con otra D cambian cuántos días naturales dura una racha y cuántos días de Helada o Calor hay por estación (regla 6, clase de proceso); las tormentas por estación no cambian. Por eso, con los valores propuestos (7 tormentas en otoño), D tiene que ser al menos 14; con menos, el mod tiene que bajar también las tormentas (`partida/tiempo`, Fórmulas: «Mínimo de 10 días»). Durante la partida no se cambia (`partida/tiempo`, regla 13).
 - **Si llueve con temperatura bajo cero:** la lluvia es líquida igual (regla 2; §9).
 - **Si cambia la estación, la ET0 salta** (decisión del usuario, 2026-11-26, tras la tercera revisión): `et0_mm_dia` no se interpola, porque es el contrato aprobado de hidrología (su F3 y su F4 la leen por estación). Es una excepción declarada a «sin saltos» de la temperatura, la humedad, `a_sol_c` y la dirección. No se propone nada a hidrología.
@@ -429,7 +432,7 @@ La fórmula v_loc se define como:
 |---|---|---|---|
 | partida/tiempo (aprobado) | Fuerte | Fecha, estación, año y sus cambios; fase 5 (regla 12); `dias_por_estacion` (F3) | — |
 | mundo/generacion-del-mapa (aprobado), mundo/terraformacion (aprobado) | Fuerte (microclima) | Cota por sitio (clima deriva la pendiente y la orientación suavizadas, F6); punto de inicio al terminar la generación (cota de referencia, regla 1); `pendiente_natural_max_grados`, para validar `pendiente_solana_ref_grados` ≤ `pendiente_natural_max_grados` (F6, F7) | — |
-| agua/hidrologia (aprobado) | Débil (microclima) | Agua visible por sitio (estados Con agua o Inundado) y humedad del suelo, cerradas en la fase 3 (F7, F8). El clima regional no depende de hidrología | — |
+| agua/hidrologia (aprobado) | Débil (microclima) | Agua visible por sitio (estados Con agua o Inundado del último paso diario diferido) y humedad del suelo cerrada en la fase 3 (F7, F8). El clima regional no depende de hidrología | — |
 | ecologia/vegetacion (borrador) | Débil (microclima) | Cobertura vegetal por sitio, con los cultivos según su fase; clima la pone a 0 en los sitios con agua visible al leerla (regla 11; F7 a F9). Vegetación lee a cambio el microclima | Hasta su implementación, contrato provisional: la cobertura de las plantas iniciales, la misma que usa hidrología (ciclo 3 del mapa: vegetación publica la cobertura y clima solo la lee) |
 
 No hay ningún ciclo en el tiempo. El clima regional no depende de nada del valle. El microclima del día lee lo que hidrología y vegetación cerraron en la fase 3, y ellos leen la foto en los pasos siguientes.
@@ -438,7 +441,7 @@ No hay ningún ciclo en el tiempo. El clima regional no depende de nada del vall
 
 | Sistema | Tipo | Qué lee | ¿Lo declara? |
 |---|---|---|---|
-| agua/hidrologia | Fuerte | Tipo de año, tormenta del día con su lámina, ET0 de la estación | Sí (propagación del 2026-11-26). Sus parámetros se recalibran con el factor de lluvia del año en el spike R-04 |
+| agua/hidrologia | Fuerte | Tipo de año, la lluvia de cada paso de la tormenta del día según el hietograma (regla 4), ET0 de la estación | Sí (propagación del 2026-11-26). Sus parámetros se recalibran con el factor de lluvia del año en el spike R-04 |
 | partida/tiempo | — | Nada: solo le da el calendario. Su tabla nombra a clima | Sí. Su regla 4 recoge la cuarta clase de proceso, «muestra por día de juego» (propagada en modo admin, decisión del usuario del 2026-11-26) |
 | ecologia/vegetacion (borrador) | Fuerte | Temperaturas mínima y máxima locales a ras de suelo (no lee la humedad ambiental ni el viento; primera revisión de vegetación, 2026-11-27). Publica además la cobertura (regla 11) | Especificada (borrador) |
 | agricultura/cultivos, ecologia/estado-ecologico | Fuerte | Temperatura, humedad ambiental y viento a ras de suelo locales; condiciones Helada y Calor, contadas en días de juego (regla 6). Cultivos publica además la cobertura, según su fase (regla 11) | Aún no existen |
@@ -468,7 +471,9 @@ La validación al arrancar comprueba el rango de cada parámetro, que cada tabla
 - `profundidad_hondonada_m`, `profundidad_valle_m`, `desnivel_exposicion_m` y `v_mezcla_ms` > 0;
 - `radio_valle_m` > `radio_relieve_m`;
 - `exposicion_min` ≤ 1 ≤ `exposicion_max`;
-- `umbral_helada_c` < `umbral_calor_c`.
+- `umbral_helada_c` < `umbral_calor_c`;
+- `lado_microclima_celdas` es divisor de 16;
+- `hietograma_pesos` es una lista no vacía de enteros positivos, y ningún paso de ninguna tormenta válida lleva más de la mitad de la lámina (ADR-0023 D7); la duración mínima de `duracion_tormenta_h` es de 1 h o más.
 
 Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el parámetro. El rango que se valida es el rango seguro de la tabla, salvo en `prob_anio_seco` y `prob_anio_humedo`, que se validan con su rango válido (arriba).
 
@@ -483,8 +488,9 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 | `factor_lluvia_anio_humedo` (nuevo) | 1,4 | 1,1–2 | Tormentas enormes; deja de ser semiárido | Sin años de alivio | F2 |
 | `lluvia_mm_estacion` (primavera / verano / otoño / invierno) | 80 / 18 / 120 / 80 | 0–500 | Deja de ser semiárido | Nada que infiltrar | F2 |
 | `tormentas_por_estacion` (p / v / o / i) | 6 / 2 / 7 / 6 | 0–30 | Lluvia fina que no escurre | Tormentas enormes | F2 |
+| `hietograma_pesos` (nuevo) | [1] (uniforme en el MVP) | lista de enteros positivos | — | — | Regla 4; F2 |
 | `variacion_tormenta` | 0,6 | 0–0,9 | Tormentas muy desiguales | Todas iguales | F2 |
-| `duracion_tormenta_h` (mín. / máx.; nuevo, 2026-11-29) | 1 / 3 | 1–3 por ahora (evolución futura: [PREGUNTA]) | Aguacero que casi no se reparte | La tormenta se parece a lluvia de todo el día | Regla 4 |
+| `duracion_tormenta_h` (mín. / máx.; nuevo, 2026-11-29; sorteo en minutos enteros) | 1 / 3 | 1–3 por ahora (evolución futura: [PREGUNTA]) | Aguacero que casi no se reparte | La tormenta se parece a lluvia de todo el día | Regla 4 |
 | `et0_mm_dia` (p / v / o / i; tasa lenta, por día natural) | 4 / 7 / 3 / 1 | 0–10 | Charcas imposibles | El verano no aprieta | Regla 5; hidrología F3 y F4 |
 
 **Clima regional: temperatura, viento y humedad** (nuevos)
@@ -508,6 +514,7 @@ Un valor fuera de rango se rechaza, no se recorta, con un mensaje que nombra el 
 
 | Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
 |---|---|---|---|---|---|
+| `lado_microclima_celdas` (nuevo; técnico; no cambia en una partida empezada) | 4 (8 m; el usuario quiere valorar 4 o 2 m más adelante) | divisor de 16 | Microclima con saltos grandes | La foto no cabe en el cierre del día | Regla 10; ADR-0023 D1 |
 | `radio_microclima_m` | 30 | 5–200 | Un bosquecillo refresca medio valle | Cada árbol solo se afecta a sí mismo | F7–F9; coste (→ ADR) |
 | `radio_relieve_m` | 200 | 50–1000 | Solo cuentan los grandes valles | Cada bache es una hondonada | F6 |
 | `radio_valle_m` (> `radio_relieve_m`) | 1.000 | 300–3000 | El fondo de valle se confunde con el mapa entero | Los llanos anchos no acumulan frío | F6; coste (→ ADR) |
@@ -612,11 +619,9 @@ Opciones del jugador (Cambio admin 2026-11-30): la pausa automática, el volumen
   - propósitos de azar por clave de clima (tipo de año, tormentas, temperatura y viento; decidido en ADR-0005, aprobado), de forma que el tipo del año n dependa solo de la semilla y de n, y las tormentas solo de la semilla, el año y la estación (reglas 3, 4 y 18);
   - normal y Weibull reproducibles entre equipos (log, raíz, trigonometría) (F4, F5).
 - **Cantidades discretas:** la suma exacta de las tormentas de una estación (F2).
-- **Resolución del microclima:** por celda del terreno o en una rejilla más gruesa; cálculo de las medias en `radio_microclima_m`, `radio_relieve_m` y `radio_valle_m` (con el reflejo impar del borde), y cómo se recalcula F6 tras una terraformación para que la foto siguiente ya la refleje.
-- **Medias en radios grandes** (decisión del usuario, 2026-11-26, tras la segunda revisión): `radio_valle_m` = 1.000 m en un mapa de 4 km es caro por celda. Se admite un núcleo equivalente y una rejilla gruesa para z̄(`radio_valle_m`), con una tolerancia declarada en el ADR frente al cálculo exacto; los criterios usan esa tolerancia. El núcleo de suavizado de `radio_ladera_m` (F6) también va al ADR.
-- **Tolerancia y tipo numérico** (decisión del usuario, 2026-11-26, tras la tercera revisión): se mantiene la tolerancia por defecto de ± 1e-6 de los criterios, y el ADR exige `double` (o equivalente determinista) para las fórmulas de clima; con `float` de 32 bits no se cumpliría.
-- **Coste de la foto diaria:** todo el mapa en la fase 5 de un solo paso, el que cierra el día. A 50x es un pico de coste que puede no caber en el tope de pasos por fotograma (`partida/tiempo`, regla 11). Hay que decidir si se reparte o se precalcula, sin cambiar el resultado.
-- **Guardado:** qué estado de clima se guarda (cota de referencia, tipo de año, tormentas de la estación, anomalía; el azar por clave no se guarda) y si la foto del microclima se guarda o se recalcula al cargar con el mismo resultado.
+- **Microclima (resuelto: ADR-0023, aprobado el 2026-12-03):** celda de 8 m (`lado_microclima_celdas`; a revisar hacia 4 o 2 m), medias en disco y nivel de trozos para el valle con tolerancia de 0,5 m, recálculo tras terraformar, foto en `double` en la fase 5 y guardada con la partida (con el hash), y lluvia entregada por paso. Falta medir el coste de la foto y la tolerancia del valle en la primera historia del microclima (ADR-0023, criterios 3, 5 y 6).
+- **Tolerancia y tipo numérico** (decisión del usuario, 2026-11-26, tras la tercera revisión): se mantiene la tolerancia por defecto de ± 1e-6 de los criterios sobre las entradas de la celda, y las fórmulas de clima usan `double` (ADR-0004, ADR-0023).
+- **Guardado:** cota de referencia, tipo de año, tormentas de la estación (con inicio y duración), anomalía y foto (resuelto: ADR-0023 D6); el azar por clave no se guarda.
 - **Publicación a la vista y render:** lluvia en todo el mapa, escarcha, reverberación, viento en la vegetación y el polvo, y la opción «reducir movimiento». Presupuesto con el technical-artist.
 - **Riesgos para el spike R-04** (decisiones del usuario, 2026-11-26, tras la segunda revisión):
   - **Referencia de F7:** el clima regional es el de un suelo desnudo saturado a la cota de referencia. Con datos de estaciones reales, el erial y el aire frío podrían contar dos veces, y el punto de inicio ya sale como hondonada. Se mantiene F7 y se comprueba la calibración en el spike.
@@ -624,7 +629,7 @@ Opciones del jugador (Cambio admin 2026-11-30): la pausa automática, el volumen
   - **Tormentas poco torrenciales:** con los valores propuestos, la mayor tormenta ronda 38 mm, el limo nunca escurre y el 35 % de los días son de tormenta. Hidrología cita esos números, así que no se cambian aquí; se mide en el spike.
 
 ## Preguntas abiertas
-Una pregunta de diseño futuro abierta (2026-11-29): **[PREGUNTA] evolución de la duración de la tormenta** con el avance de la partida y el clima regional (hoy 1–3 h, regla 4); y, con ella, la franja horaria de inicio de la tormenta. La 6 y la 7 se cerraron el 2026-11-26 (al final de esta sección). Las cinco suposiciones provisionales del borrador las resolvió el usuario en la primera revisión (2026-11-26):
+Una pregunta de diseño futuro abierta (2026-11-29): **[PREGUNTA] evolución de la duración de la tormenta** con el avance de la partida y el clima regional (hoy 1–3 h, regla 4); y, con ella, la franja horaria de inicio de la tormenta (mientras no exista, el inicio se sortea entre los pasos que dejan la tormenta dentro de su día; ADR-0023 D7). La 6 y la 7 se cerraron el 2026-11-26 (al final de esta sección). Las cinco suposiciones provisionales del borrador las resolvió el usuario en la primera revisión (2026-11-26):
 1. **Cota de referencia:** la del punto de inicio al terminar la generación, fija y guardada; los valores de `data/` son los de un llano abierto a esa cota (regla 1; F7).
 2. **Humedad de un día de tormenta:** por estación, 85 / 75 / 85 / 90 %, y nunca menor que la de la estación (regla 8; F8).
 3. **Helada y Calor:** dos condiciones independientes (antes «marcas»); un sitio puede tener las dos (regla 14; Estados).

@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Fuente: «Propagaciones» de ADR-0022 y ADR-0023 (aprobados el 2026-12-03). Modo admin; `estado` sin cambios.
+- La lluvia de cada paso se pide a clima en la subfase 2a según el hietograma (regla 4, F0 paso 1, orden de la fase 2, Interacción, Dependencias). Se quita la frase heredada «la tormenta del día se suma al cerrarlo».
+- El agua visible que lee el microclima es la del último paso diario diferido (Interacción).
+- Publica los sitios que entran y salen de Inundado, en orden de índice (Estados, Interacción, Pendiente de arquitectura).
+- Pruebas: CA-07a, CA-32 y CA-34 corregidos; nuevos CA-46 y CA-47.
+
 ## Cambio admin (2026-12-01): crecida anual y Manning
 Pregunta 17 cerrada (decisión del usuario, 2026-12-01): se acepta la crecida anual de primavera; nuevo caso límite «Crecida anual de primavera» (comportamiento esperado, sin aviso previo). Pregunta 18 cerrada: parámetro `n_manning_asentamiento` = 0,035 s/m^⅓, rango 0,02–0,06, añadido a Parámetros; fuente: `prototypes/spike-agua-metodo-unico/config/params.json` (`manning_n`, heredado por los demás spikes del agua) y `spike-generacion` S-ne; sin calibración medida, `[PREGUNTA: aplicada la recomendada — 0,035]`. Sin cambio de reglas ni de criterios; `pruebas.md` intacto. `estado` sin cambios.
 

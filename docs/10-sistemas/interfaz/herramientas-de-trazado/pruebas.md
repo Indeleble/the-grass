@@ -370,3 +370,9 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | CU-20 | Casos degenerados | Trazo de longitud 0; puntos duplicados; trazo colineal con un tramo y solapado con él | I1: resultado válido o no construible con motivo, nunca una excepción |
 
 **Capturas:** el polígono de la unión en las variantes de uniones y el anuncio `union_nodo{n→n+1}` al pasar de `union_ramas_max` se comprueban con los valores vigentes de `data/` (provisionales, ver arriba).
+
+## Cambio admin (2026-12-03): confirmaciones
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-95 | GIVEN `tolerancia_trazo_libre_m` = 0,1 y 2, y `tolerancia_geometrica_m` = 0,001 WHEN arranca el juego THEN los acepta; GIVEN 0,09, 2,01 o `tolerancia_geometrica_m` = 0,0009 THEN rechaza los datos y nombra el parámetro | Parámetros (decisión del usuario, 2026-12-03) | datos |

@@ -120,3 +120,9 @@ Con la helada de floración un año de cada cuatro (`p̄` = 0,875), A sube un 14
 
 ## Valores que dependen de decisiones del usuario (2026-11-30)
 CA-01, 02, 03 (P1, P3), CA-06 (P17), CA-09 a CA-11 (P4, P5), CA-12 y CA-13 (P6), CA-17 (P12), CA-19 (P18), CA-20 y CA-21 (P10, P11), CA-23 (P20), CA-32 (P9), CA-L05 (P21), CI-03 (P10). Todos los valores numéricos son propuestas de análisis propio: se recalculan al calibrar con el soak.
+
+## Cambio admin (2026-12-03): ADR-0023
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-33 | GIVEN dos celdas de cultivo dentro de la misma celda de microclima y una tercera en la vecina, con fotos distintas WHEN corre el paso diario THEN las dos primeras reciben el mismo daño por helada o calor y la tercera el de su celda, sin interpolar | Clima, regla 10; ADR-0023 D1 | automático |

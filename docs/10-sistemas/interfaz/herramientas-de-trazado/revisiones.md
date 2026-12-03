@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Decisión del usuario (2026-12-03): rango de `tolerancia_trazo_libre_m` 0,1–2 m con valor 0,5 m, y `tolerancia_geometrica_m` con mínimo de 1 mm. Las marcas pasan a «decisión del usuario» y se cierra la pregunta abierta 15. Prueba CA-95. `estado` sin cambios.
+
 ## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
 Fuente: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones». Modo admin; `estado` sin cambios; sin cambio de reglas ni de criterios.
 - «Pendiente de arquitectura»: párrafo inicial que da por resueltos en ADR-0016 la consulta de la vista previa, la geometría del fantasma, la geometría de uniones, la precisión, el ajuste del trazo libre y el imán con la proyección; el dibujo sigue en ADR-0017.

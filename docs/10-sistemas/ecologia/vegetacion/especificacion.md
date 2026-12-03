@@ -178,7 +178,7 @@ Vegetación cambia solo su propio estado. Los demás sistemas le mandan comandos
 |---|---|---|---|
 | partida/tiempo | Contador de días naturales, `factor_calendario`, estación y cambio de estación, fase 3 (regla 12) | — | Tiempo |
 | agua/hidrologia | Humedad del suelo H y estado (Con agua, Inundado) por celda, cerrados en la fase 3 de hoy | Cobertura por celda (la del día anterior, en su F0); T_plantas por celda; `mejora_veg`, `sombra_veg` y `sombra_orilla` (pasan a vegetación con los mismos valores, globales en el MVP; decisión del usuario, 2026-11-27, pregunta 10; propagación a hidrología); `cobertura_orilla` según la regla 19 (pregunta 11) | Hidrología (la humedad y el tope del consumo); vegetación (cobertura, consumo y coeficientes) |
-| mundo/clima | Foto del microclima del día (mínima y máxima locales); ET0 de la estación (F9) | Cobertura por celda (la de hoy, en la fase 5) | Clima (el microclima); vegetación (la cobertura, y que sea 0 en muro y roca) |
+| mundo/clima | Foto del microclima del día (mínima y máxima locales de la celda de microclima, de 8 m, en la que está la celda de la planta, sin interpolar; clima, regla 10; ADR-0023); ET0 de la estación (F9) | Cobertura por celda (la de hoy, en la fase 5) | Clima (el microclima); vegetación (la cobertura, y que sea 0 en muro y roca) |
 | mundo/generacion-del-mapa | Plantas iniciales (identificador, especie, posición, edad); sustrato de la capa; mapa estático del agua | Condición de colocación de cada especie (regla 8, F4); madera, leña y residuo vegetal por planta adulta; rango de edades de colocación | Vegetación (las condiciones y las cantidades); generación (dónde coloca) |
 | mundo/terraformacion | Comando retirar (plantas de la huella); aviso de zona modificada; sustrato de la capa, muros y paredes | Madera, leña y residuo vegetal de cada planta retirada (F11); plantas de una huella (para su F3) | Terraformación (la obra y su coste); vegetación (lo que da cada planta) |
 | produccion/recoleccion | Comando talar; cosecha de fruta (`cosechado_p`) | Madera, leña y residuo vegetal de la planta talada (F11); fruta madura disponible (F13, regla 28); qué plantas hay y en qué estado | Recolección (el trabajo y el destino); vegetación (lo que da y lo que pasa con la planta) |
@@ -296,7 +296,7 @@ y después, en el mismo paso: `σ ← σ − dano_helada × [T_min_loc < t_helad
 | `dano_estres_dia` | float | 0,001–0,2 | 1/día natural | data/ | Pérdida con v = 0 |
 | `dano_helada`, `dano_calor` | float | 0–1 | por día de juego | data/ | Pérdida por un día de helada o de calor letal (muestra por día de juego, sin escalar) |
 | `t_helada_letal_c`, `t_calor_max_c` | float | −40–10 / 25–60 | °C | data/ | Umbrales de la especie, sobre la foto del microclima (clima, F7) |
-| T_min_loc, T_max_loc | float | — | °C | mundo/clima | Mínima y máxima locales del día |
+| T_min_loc, T_max_loc | float | — | °C | mundo/clima | Mínima y máxima locales del día en la celda de microclima del sitio |
 | `dano_anegamiento_dia` | float | 0–0,2 | 1/día natural | data/ | Pérdida por día natural con la celda en Con agua o Inundado |
 | [·] | int | 0 o 1 | — | calculado | 1 si se cumple |
 
@@ -515,7 +515,7 @@ La fórmula se define como:
 |---|---|---|---|
 | partida/tiempo (aprobado) | Fuerte | Contador de días naturales, `factor_calendario`, cambio de estación, fase 3 (reglas 4 y 12) | — |
 | agua/hidrologia (aprobado) | Fuerte | H y estado (Con agua, Inundado) por celda, cerrados en la fase 3 | — |
-| mundo/clima (aprobado) | Fuerte | Foto del microclima (mínima y máxima locales); ET0 de la estación | — |
+| mundo/clima (aprobado) | Fuerte | Foto del microclima (mínima y máxima locales de la celda de microclima del sitio, 8 m; ADR-0023); ET0 de la estación | — |
 | mundo/generacion-del-mapa (aprobado) | Fuerte | Plantas iniciales; sustrato de la capa; mapa estático del agua (cauce y charca, F4) | — |
 | mundo/suelo (borrador) | Fuerte | Salud del suelo 0–100 por celda como fertilidad (F3); `MO` y `pH` en bruto | Contrato entre dos borradores (requisitos S1–S6, abajo; regla 15 de suelo) hasta que los dos se aprueben. Sin suelo, el valor de F sería fijo por sustrato en `data/` (ya no hace falta `fertilidad_provisional`) |
 | mundo/terraformacion (aprobado) | Débil | Comando retirar; aviso de zona modificada; sustrato de la capa; muros y paredes; acopios y obras en curso (regla 18) | — |

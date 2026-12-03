@@ -8,6 +8,9 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Ocio
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+«Miles de colonos» y «miles de paseantes» se sustituyen por la escala decidida: 500 colonos vivos con margen ×2 (decisión del usuario, 2026-11-30). Sin cambio de reglas ni de pruebas. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): restos de la revisión cruzada
 Sesión adm-rc-restos. Confirmación del usuario (2026-11-30): pregunta 16 (`f_vel` en F4) pasa de `[PREGUNTA]` a decisión del usuario, opción (a), F4 con el colono medio; se quita de las preguntas abiertas (ya no queda ninguna) y se actualiza el texto de las marcas. `estado` sin cambios.
 

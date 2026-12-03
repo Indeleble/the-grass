@@ -127,3 +127,9 @@ Convenciones:
 
 ## Casos límite sin criterio propio
 Los casos 20 y 21 los cubre CA-50 (soak), el 7 y el 8 CA-41 y CA-42, el 9 CA-04 y CA-05, el 6 CA-16 y el 16 CA-46.
+
+## Cambio admin (2026-12-03): ADR-0023
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-100 | GIVEN dos hogares en la misma celda de microclima y un tercero en la vecina, con fotos distintas WHEN se calcula el frío del día (F4) THEN los dos primeros usan la misma `Tmin_hogar` y el tercero la de su celda, sin interpolar | Regla del frío; F4; clima, regla 10; ADR-0023 D1 | automático |
