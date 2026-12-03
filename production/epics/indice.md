@@ -4,7 +4,7 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 
 | Épica | Capa | Subsistema | Historias | Estado |
 |---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | sin crear | Lista |
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 11 historias | Lista |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | sin crear | Lista |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | sin crear | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | sin crear | Lista |

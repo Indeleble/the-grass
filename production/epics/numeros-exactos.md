@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories numeros-exactos` · **Manifiesto**: 2026-12-03c · **Orden**: 1
+> **Capa**: Base · **Estado**: Lista · **Historias**: 11 (10 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -25,6 +25,31 @@ Los demás TR que cita ADR-0004 (terra-003, alm-002, nec-002, obras-001, edif-00
 
 ## Bloqueos
 - **Bloqueado (ADR-0021, sin escribir):** qué tipos (`DetMath`, `Ratio`) expone `ModApi`, que no puede referenciar `Simulation` (manifiesto, pregunta 2; revisión M8). El resto de la épica no depende.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Ratio, la fracción exacta (piloto TDD)](../stories/numeros-exactos/historia-001-ratio-exacto.md) · S | Lógica | Lista | 0004 |
+| 002 | [Cantidades en `long` por magnitud](../stories/numeros-exactos/historia-002-cantidades-por-magnitud.md) · M | Lógica | Lista | 0004 |
+| 003 | [Acumulador racional sin deriva](../stories/numeros-exactos/historia-003-acumulador-racional.md) · S | Lógica | Lista | 0004 |
+| 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Lista | 0004 |
+| 005 | [Test de arquitectura: `float` y matemáticas no deterministas](../stories/numeros-exactos/historia-005-test-arquitectura-numeros.md) · M | Lógica | Lista | 0004, 0001 |
+| 006 | [Test de arquitectura: azar, reloj y referencias](../stories/numeros-exactos/historia-006-test-arquitectura-azar-y-referencias.md) · S | Lógica | Lista | 0005, 0011, 0007, 0006 |
+| 007 | [`DetMath` exponencial y logaritmo](../stories/numeros-exactos/historia-007-detmath-exp-log.md) · M | Lógica | Lista | 0004 |
+| 008 | [`DetMath` seno, coseno, potencias y conversión](../stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md) · M | Lógica | Lista | 0004 |
+| 009 | [Distribuciones reales](../stories/numeros-exactos/historia-009-distribuciones.md) · M | Lógica | Lista | 0004, 0005 |
+| 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Lista | 0004 |
+| 011 | [Tipos numéricos en `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0004 |
+
+**Readiness de la 001** (`/story-readiness`, 2026-12-03): pendiente.
+
+Notas de la división (2026-12-03):
+- Las reglas de calidad de los `.csproj` ya están en `Directory.Build.props`: ninguna historia las crea.
+- Carpetas nuevas `src/Simulation/Numerics/` y `tests/Simulation.Tests/Numerics/`: permiso del usuario antes de la 001 (no concedido).
+- El criterio 8 de ADR-0005 (arquitectura) se cubre aquí, en la 006. Los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli) quedan sin historia: dependen de un segundo equipo, del juego exportado y de la épica del bucle.
+- `[PREGUNTA: aplicada la recomendada: historia 010 con la pieza mínima de suma por particiones; el reparto entre hilos es de bucle-y-hash]`
+- `[PREGUNTA: aplicada la recomendada: dominio inicial de DetMath, el probado en SP-4 (historia 007)]`
+- Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
