@@ -10,6 +10,12 @@ relacionados:
 
 # Revisiones — Avisos
 
+## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
+Fuente: ADR-0021 (aprobado el 2026-12-03), «Propagaciones» y D8. De ADR-0020 nada afecta a avisos. Modo admin; `estado` sin cambios.
+- Regla 6, `fallo_de_mod`: causas excepción o presupuesto de operaciones, nunca tiempo; determinista; se descartan comandos y avisos de la llamada.
+- «Pendiente de arquitectura» (mods): resuelto por ADR-0021.
+- Pruebas: CA-110 ajustado; CA-118 nuevo.
+
 ## Cambio admin (2026-12-03): guardado y choques del manifiesto
 - Propagación de `partida/guardado` (aprobada el 2026-12-03), propuesta 9: cerrada la fila «partida/guardado (sin especificación)» en Dependencias. Decisiones del usuario; `estado` sin cambios.
 - Pruebas: los criterios «diferido: `partida/guardado`» pasan a «automático (con guardado)». Sin criterios nuevos.
