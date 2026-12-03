@@ -13,7 +13,7 @@ relacionados:
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0022-avisos.md
 origen: SP-10 de vision-general.md (paquete R-07)
-resultado: pendiente
+resultado: concluyente
 ---
 
 # Spike: carga de mods con Godot 4.7.2 mono (SP-10)
@@ -95,28 +95,88 @@ Cambios posteriores a los criterios: ninguno.
 ## Registro de ejecución
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
+| 2026-12-03 12:17 | a4a8aea | `scripts/medir-mods.ps1` | Windows 11 x64, Godot 4.7.2 mono; otra sesión podía estar midiendo | Abortada en el paso de `.pck` (fallo del script, `Latin1` no existe en PowerShell 5); salidas borradas |
+| 2026-12-03 12:18 | a4a8aea + arreglo | ídem | ídem | CON y ED completos (pasada 1); EXP falló: la exportación .NET pide un `.sln` |
+| 2026-12-03 12:19 | a4a8aea + arreglos | ídem | ídem | CON, ED y EXP completos (pasada 2 de CON y ED, única de EXP); commit de resultados c01ac38 |
 
 ## Resultados
-Pendiente.
+Archivos: `prototypes/spike-mods/resultados/2026-12-03-1218-*` y `2026-12-03-1219-*`. CON = consola .NET sin Godot; ED = juego lanzado con el binario del editor (`--path`); EXP = exportado release Windows x86_64.
+
+**Dato previo que lo explica casi todo:** Godot no carga el ensamblado del juego en el contexto por defecto, ni en el editor ni en el exportado.
+| | CON | ED | EXP |
+|---|---|---|---|
+| Contexto del juego (y de ModApi y del anfitrión) | `Default` | `PluginLoadContext` de Godot | `IsolatedComponentLoadContext` (hostfxr carga el juego como componente) |
+| `Default` contiene ModApi | sí | no | no (pero lo encuentra en la carpeta `data_*` si se le pide: carga una **segunda copia**) |
+| Runtime | .NET 8.0.34 | **.NET 10.0.15** (el binario del editor usa el runtime más nuevo instalado) | .NET 8.0.34 (autocontenido, en `data_*`) |
+
+| Métrica | Opción | CON | ED | EXP |
+|---|---|---|---|---|
+| M1 carga y `IMod` idéntico | A `LoadFile` | sí | **no**: `FileNotFoundException` de `TheGrass.ModApi` | **no**: carga, pero el mod ve otra copia de ModApi en `Default`; `IMod` no es el del anfitrión |
+| | B `LoadFrom` | sí | **no** (ídem) | **no** (ídem) |
+| | C0 contexto, `Load` → `null` | sí | **no** (ídem) | **no** (ídem) |
+| | **C contexto coleccionable que comparte ModApi** | **sí** | **sí** | **sí** |
+| M2 descarga (C) | | sí, 2 pasadas de GC (×2) | sí, 2 (×2) | sí, 2 |
+| M3 SharedDep: anfitrión 1.0.0, mod 2.0.0 | C | mod ve 2, anfitrión 1 | ídem | ídem |
+| | C0 / A / B | C0 y A: `FileNotFoundException` SharedDep 2.0.0; B: `FileLoadException` (ya hay 1.0.0 en `Default`) | no llega (M1) | no llega (M1) |
+| M4 fase 4 → cola | C | 3 comandos `mod:ok:colocar_edificio(x=día,y=12)` | ídem | ídem |
+| M5 excepción | C, `falla` + `ok` | capturada; 3 avisos `fallo_de_mod(falla,día)`; la cola solo tiene `mod:ok`; el anfitrión sigue | ídem | ídem |
+| M6 µs por llamada (mediana / máx, n = 20) | `ok` | 0,2 / 3,1–3,5 | 0,1–0,7 / 4,2–4,9 | 0,2 / 4,3 |
+| | `lento` (2000 lecturas) | 692 / 713–747 | 672–690 / 688–701 | 723 / 800 |
+| M7 cortar | T2 hilo + `Join` + `Abort` | `Join` vence; `Thread.Abort` → `PlatformNotSupportedException`; `Interrupt` no lo para; **el hilo sigue vivo** | NO MEDIDO (solo CON, según la ficha) | NO MEDIDO (ídem) |
+| | T3 presupuesto de operaciones | corta en la lectura 1001; comando descartado; 1,6 ms | — | — |
+| M8 llamadas cortadas por pasada (3 pasadas × 20, límite = mediana medida) | T1 reloj | [20,20,20] y [20,20,20] | **[7,8,8] y [14,20,20]** | **[16,14,9]** |
+| | T3 operaciones (límite 1000) | [20,20,20] ×2 | [20,20,20] ×2 | [20,20,20] |
+| M9 `.pck` | | — | `true`: `colision.txt` pasa de `base` a `a`; `false` (mod_b): sigue `a`, y `res://mods/mod_b/hola.txt` sí se lee; recargar mod_b con `true` → `b`; `.tres` del mod carga | idéntico a ED |
+| M10 GDScript dentro del `.pck` | | — | **se ejecuta** al instanciar la escena | **se ejecuta** |
+| M11 datos | | composición esperada (adobe añadido, piedra sustituida, mijo parcheado con lista sustituida y `descripcion` borrada por `null`); hash `CCFD1B777E9DE09F`; mod inválido: 4 errores con archivo y clave | idéntico, mismo hash | idéntico, mismo hash |
+| M12 exportación | | — | — | carpeta `data_SpikeGodot_windows_x86_64`: 190 DLL, 77 MB (runtime autocontenido). JsonSchema.Net 304 KB + JsonPointer.Net 25 KB + Json.More 54 KB + Humanizer 348 KB ≈ 0,7 MB; sin satélites de Humanizer; `System.Text.Json` es el del runtime (8.0.34) |
+
+Otros datos:
+- **Un `.pck` hecho con `--export-pack` (flujo normal del modder) trae, además de sus archivos, `project.binary`, `.godot/uid_cache.bin` y `.godot/global_script_class_cache.cfg`** (`resultados/…-pck-mod_a-rutas.txt`). Con `replace_files = true` sustituyen los del juego en `res://`. No se midió qué rompe (fuera de la lista cerrada; va a «Preguntas nuevas»).
+- JsonSchema.Net 7.4.0 (versión de ensamblado 7.0.0.0): licencia MIT; transitivas JsonPointer.Net 5.3.1, Json.More.Net 2.1.1 y Humanizer.Core 2.14.1, todas MIT (nuspec de la caché de NuGet; https://github.com/json-everything/json-everything). Cargan en el exportado sin configuración (H6).
+- Las plantillas de exportación no traen el envoltorio de consola en release con este preset: el exportado se lanzó con `SpikeGodot.exe --headless` y el informe se escribe a archivo.
+
+NO MEDIDO: M7 en ED y EXP (la ficha lo fijó solo en CON; el mecanismo es del runtime, no de Godot). Linux y macOS (cortado en el plan). Lo que rompe un `project.binary` ajeno cargado con `replace_files = true` (pista nueva).
 
 ## Hipótesis del análisis propio
 | Hipótesis | Estado | Dato |
 |---|---|---|
-| H1. `Assembly.LoadFile` (la documentación de Godot) basta para un mod que solo referencia ModApi | NO PROBADA | |
-| H2. En el juego lanzado desde el editor, el ensamblado del juego no vive en el contexto por defecto, así que un contexto cuyo `Load` devuelve `null` no encuentra ModApi o lo duplica | NO PROBADA | |
-| H3. Un contexto coleccionable se descarga dentro de Godot si el anfitrión no guarda referencias | NO PROBADA | |
-| H4. Un mod que tarda no se puede cortar de forma preventiva en .NET 8 y un corte por reloj no es determinista | NO PROBADA | |
-| H5. Un `.pck` puede traer GDScript que se ejecuta al instanciar una escena (código fuera de ModApi) | NO PROBADA | |
-| H6. JsonSchema.Net 7.4.0 y sus transitivas cargan en el exportado sin configuración extra | NO PROBADA | |
+| H1. `Assembly.LoadFile` (la documentación de Godot) basta para un mod que solo referencia ModApi | **REFUTADA** | Solo en CON. En ED no encuentra ModApi; en EXP carga otra copia y `IMod` deja de ser el del anfitrión (M1). La receta de la documentación vale para un mod sin API compartida |
+| H2. En el juego lanzado desde el editor, el ensamblado del juego no vive en el contexto por defecto, así que un contexto cuyo `Load` devuelve `null` no encuentra ModApi o lo duplica | **CONFIRMADA, y más amplia** | ED: `PluginLoadContext`, no lo encuentra. **También en EXP** (`IsolatedComponentLoadContext`): lo duplica |
+| H3. Un contexto coleccionable se descarga dentro de Godot si el anfitrión no guarda referencias | **CONFIRMADA** | 2 pasadas de GC en CON, ED y EXP (M2) |
+| H4. Un mod que tarda no se puede cortar de forma preventiva en .NET 8 y un corte por reloj no es determinista | **CONFIRMADA** | `Thread.Abort` no existe; el hilo sigue vivo (M7). Mismo trabajo, distinto recuento por pasada: [7,8,8], [14,20,20], [16,14,9] (M8) |
+| H5. Un `.pck` puede traer GDScript que se ejecuta al instanciar una escena (código fuera de ModApi) | **CONFIRMADA** | ED y EXP (M10) |
+| H6. JsonSchema.Net 7.4.0 y sus transitivas cargan en el exportado sin configuración extra | **CONFIRMADA** | Mismo resultado y mismo hash en CON, ED y EXP; ≈ 0,7 MB (M11, M12) |
 
 ## Conclusión
-Pendiente.
+Resultado: **CONCLUYENTE** (veredicto para ADR-0021: **SUFICIENTE**). Las cinco partes tienen respuesta en el exportado de Windows; los datos separan las opciones de carga sin ambigüedad.
+
+1. **Contexto de carga.** Solo sirve **C: un `AssemblyLoadContext` por mod, coleccionable, cuyo `Load` devuelve el ensamblado de ModApi del anfitrión (`typeof(IMod).Assembly`) y resuelve el resto con `AssemblyDependencyResolver` en la carpeta del mod.** `LoadFile`, `LoadFrom` y el contexto mínimo funcionan en una consola (tests, SimCli) pero fallan en Godot, en el editor y en el exportado, porque Godot no carga el juego en `Default`. Que funcionen en los tests y no en el juego es la trampa: el test de integración de carga tiene que ir en el juego exportado o simular un contexto no por defecto. C se descarga (2 GC) y aísla versiones: el mod usa su SharedDep 2.0 con el anfitrión en 1.0.
+2. **Mod de código.** Un mod que solo referencia ModApi (sin copiarlo a su carpeta) se carga, recibe la fase 4 y emite comandos como datos que entran a la cola con emisor `mod:<id>` (ADR-0003 D10, ADR-0022 D9).
+3. **`.pck`.** `LoadResourcePack` funciona en el exportado tal como dice la documentación: `true` sustituye, `false` conserva lo ya montado y añade lo nuevo; el orden manda. Carpeta `res://mods/<id>/` por mod y `replace_files = false` dan aislamiento entre mods. Como los mods de código no referencian Godot (CLAUDE.md), la regla «ensamblado antes que su `.pck`» de la documentación (que es para scripts C# dentro del pack) no hace falta por ese motivo; se mantiene el orden por simplicidad. Dos riesgos medidos: el `.pck` del modder trae `project.binary` y cachés de `.godot/`, y **un `.pck` puede traer GDScript que se ejecuta** (código fuera de ModApi, sin comandos ni aislamiento).
+4. **Aislamiento.** La excepción se aísla bien con captura por llamada y comandos retenidos. Un mod lento **no se puede cortar** de forma preventiva en .NET 8 (sin `Thread.Abort`; un hilo abandonado sigue consumiendo CPU). **Un corte por reloj que descarta comandos no es determinista** (mismo trabajo, recuentos distintos entre pasadas y entre ED y EXP): rompería la regla de que la misma semilla y los mismos mods dan el mismo mundo. Un **presupuesto de operaciones** contado en ModApi sí es determinista ([20,20,20] en todo), pero no ve un bucle que no llama a la API, que cuelga el paso.
+5. **Datos.** Añadir, sustituir y parchear (RFC 7396, listas enteras, `null` borra) con JsonSchema.Net 7.4.0 dan el mismo resultado y hash en consola, editor y exportado; los errores salen con archivo y clave. Licencias MIT; 3 transitivas (ninguna sorpresa de `System.Text.Json`).
+
+Hallazgo lateral: el juego lanzado desde el editor corre en **.NET 10.0.15** y el exportado en **.NET 8.0.34**. Afecta a la comparación de hashes entre el juego del editor y el exportado (`determinismo.md`), no a los mods.
+
+Recomendación (la decisión es del usuario), por los datos:
+- Carga: **C** (única que pasa M1 en ED y EXP). Sin alternativa real; `LoadFile` queda descartado para mods que referencian ModApi.
+- Corte de tiempo: (1, recomendada) **medir por reloj solo para avisar** (aviso informativo, sin descartar comandos) y **cortar de forma determinista por presupuesto de operaciones** de ModApi, cuyo exceso sí descarta los comandos y emite `fallo_de_mod`; un bucle sin llamadas a la API se documenta como límite de la opción A (confianza en el modder). (2) Corte por reloj con descarte: más simple pero no determinista; exigiría que un fallo por tiempo no entre en el hash, lo que no cabe en ADR-0003 D10. (3) Ejecutar los mods en un proceso aparte: el único corte preventivo real; no medido y caro (IPC por paso).
+- `.pck`: `replace_files = false` siempre para mods y contenido bajo `res://mods/<id>/`; la sustitución de recursos del juego, solo por datos (capas de `datos.md`), no por rutas de `res://`. Decidir qué se hace con GDScript dentro de un `.pck` (ver preguntas).
+- Datos: confirma ADR-0007 tal cual en el exportado.
 
 ## ADR propuesto
-Pendiente.
+- Título: ADR-0021 `TheGrass.ModApi`, carga y aislamiento de mods · Ubicación: `docs/40-decisiones/` (transversal) · TR: TR-mods-001, 002, 003, 005, 006 (determinismo del corte); TR-datos-006; cita TR-mods-004, 007, 008 · Alternativas para el contexto: C (recomendada) frente a `LoadFile`/`LoadFrom`/contexto mínimo (descartadas por M1); para el corte: operaciones + aviso por reloj, reloj con descarte, proceso aparte; para `.pck`: `replace_files = false` con carpeta por mod frente a sustitución libre de rutas.
+- Lo que el spike deja fijado para el ADR (con la recomendada aplicada): [PREGUNTA: aplicada la recomendada — contexto C, un `AssemblyLoadContext` coleccionable por mod que comparte solo ModApi]; [PREGUNTA: aplicada la recomendada — el exceso de presupuesto de operaciones es el único corte que descarta comandos; el tiempo de reloj solo avisa]; [PREGUNTA: aplicada la recomendada — `replace_files = false` y `res://mods/<id>/` para todo `.pck` de mod].
 
 ## Preguntas nuevas
-Pendiente.
+- [PREGUNTA] GDScript dentro de un `.pck` de mod: se ejecuta sin pasar por ModApi (M10). ¿Se rechaza al instalar (inspeccionar el `.pck` y negar `.gd`/`.gdc`/`.cs`), se permite como «código de presentación» con aviso, o se acepta por la opción A (confianza)? Recomendada: rechazar scripts en el `.pck` en la primera versión; el código entra solo por el ensamblado y ModApi.
+- [PREGUNTA] El `.pck` de `--export-pack` trae `project.binary` y cachés de `.godot/`. Con `replace_files = false` no sustituyen nada; falta medir si basta o si el instalador debe rechazar rutas fuera de `res://mods/<id>/` (spike corto o criterio de la historia del cargador).
+- [PREGUNTA] Valor del presupuesto de operaciones por llamada y del umbral de aviso por reloj (sin presupuesto de fotograma aprobado; M6 da 0,1–0,7 µs para un mod trivial y ~0,7 ms para 2000 lecturas). Política de reintento: el mod que falla, ¿sigue llamándose el día siguiente? (el spike lo siguió llamando; regla 21).
+- [PREGUNTA] El runtime del juego lanzado desde el editor (.NET 10) no es el del exportado (.NET 8): ¿se fija el runtime del editor (`DOTNET_ROLL_FORWARD`/`global.json`) o se acepta que el hash de ED y EXP pueda diferir? Para `determinismo.md` y la ficha de versión del motor.
+- [PREGUNTA] Test de carga de mods: como en consola todo «funciona», ¿el criterio de la historia del cargador exige una prueba en el exportado (o en un contexto no por defecto)?
 
 ## Revisión
-Pendiente.
+Autorrevisión (sin agentes: el encargo no los pide y la sesión va sin subagentes).
+- ¿Medición justa? Sí para lo funcional: la misma batería, los mismos mods y los mismos datos en los tres contextos, desde un único script; las opciones de carga se prueban en el mismo proceso en orden fijo (primero las aisladas; `LoadFrom` al final, porque contamina `Default`). Límite: los tiempos de M6 y M8 se tomaron con otra sesión posiblemente midiendo; por eso M8 compara recuentos y no tiempos. El límite de M8 (la mediana medida justo antes) es a propósito el caso más sensible; con un límite holgado el reloj cortaría menos, pero no sería más determinista.
+- ¿La conclusión se sigue de los datos? Sí: C es la única que pasa M1 en ED y EXP; el no determinismo del corte por reloj se ve en los propios recuentos. La recomendación del corte por operaciones añade una propuesta de diseño (T3) que el spike midió solo con un mod que llama a la API; su hueco (bucles sin llamadas) está dicho.
