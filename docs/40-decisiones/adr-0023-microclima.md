@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0023 — Microclima: resolución, radios grandes y foto diaria
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-02
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/rejilla-del-terreno.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/spike-bucle-entidades.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md]
 sustituye: nada
@@ -14,7 +14,7 @@ origen: sesión en paralelo adr-avisos-microclima (sin usuario delante); lo no d
 Fija en qué rejilla se calcula el microclima de `mundo/clima`, cómo se obtienen las medias en radios, cómo se guarda y se lee la foto diaria y cómo entrega clima la lluvia de una tormenta paso a paso. Recomendada: celda de microclima de 8 m (4 × 4 celdas del terreno), medias en disco con sumas por filas, el radio del valle sobre la rejilla de trozos (32 m), foto en `double` guardada con la partida y hietograma como fracción acumulada entera por paso.
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-02).
+2026-12-03 (decisión del usuario).
 
 ## Última verificación
 2026-12-03, frente a `mundo/clima` (aprobada: reglas 4, 10 a 17, F2, F6 a F9, Pendiente de arquitectura), el spike `spike-bucle-entidades` (M2) y los ADR 0001 (D6, D8, D14), 0002 (D2, D5, D6, D11), 0004 (D3, D5, D6, D9), 0005, 0008, 0010, 0012 (D1) y 0013 (D2, D4, D9). No usa APIs de Godot.
@@ -67,7 +67,7 @@ La especificación pide una foto diaria «por sitio» con medias en radios de 30
 `docs/30-investigacion/spike-bucle-entidades.md` (SP-2, M2): foto del clima con 4 M celdas y un radio (tabla de sumas), 29–34 ms en un hilo y 6–7 ms con 24; es la mayor parte del cierre con 10⁵ plantas. Deja abierta la rejilla gruesa («una de 8 m costaría ~1/16, no medido»). No hay medida de la foto completa (cinco medias y las fórmulas): los costes de este ADR son estimaciones (**E**) y se miden en la primera historia.
 
 ## Decisión
-**[PREGUNTA] Sin decidir por el usuario.** Recomendadas aplicadas, D1 a D8.
+**Decidida por el usuario el 2026-12-03:** D1 a D8 con las recomendadas (D1: 8 m en el MVP, a revisar hacia 4 o 2 m más adelante).
 
 ### D1. Celda de microclima de 8 m
 - `lado_microclima_celdas` = **4** (8 m): 16 celdas de microclima por trozo. Mapa de 4 km: 512 × 512 = 262.144 celdas; de 8 km: 1.024 × 1.024.
@@ -282,16 +282,17 @@ Para la sesión principal; este ADR no edita nada más.
 ## Recomendación
 Aprobar D1 a D8 con las recomendadas. Implementar D7 primero (desbloquea las tormentas del agua) y medir los criterios 3, 5 y 6 en la primera historia del microclima antes de que vegetación dependa de él.
 
-**Decisión del usuario: pendiente.**
+## Decisión del usuario
+**2026-12-03.** El usuario confirma D1 a D8 con las recomendadas (preguntas 1–10), con un matiz en D1: **8 m para el MVP, y más adelante hay que valorar bajar la celda del microclima a 4 m o incluso a 2 m** (medir coste y lectura visual; el presupuesto de la foto se revisa entonces). Aprobado el 2026-12-03. Los criterios 3, 5 y 6 (costes y tolerancia de 0,5 m) se miden en la primera historia del microclima. Las `[PREGUNTA]` que quedan en el cuerpo remiten a estas decisiones, ya cerradas.
 
 ## Preguntas abiertas
-1. `[PREGUNTA]` D1: ¿celda de microclima de 8 m, que pasa a ser la unidad de la foto y de sus criterios? Recomendada: sí.
-2. `[PREGUNTA]` D3: ¿discos exactos en la rejilla de 8 m y, para radios de 256 m o más, nivel de trozos con interpolación? Recomendada: sí.
-3. `[PREGUNTA]` D3: tolerancia de z̄(`radio_valle_m`) frente al disco exacto. Recomendada: 0,5 m, a confirmar midiendo.
-4. `[PREGUNTA]` D5: ¿el viento a la altura de un rotor se deja fuera de la foto hasta `energia/mecanica`? Recomendada: sí.
-5. `[PREGUNTA]` D5: presupuesto de la foto dentro del cierre. Recomendada: 6 ms en paralelo y 15 ms en un hilo a 4 km.
-6. `[PREGUNTA]` D6: ¿la foto se guarda y entra en el hash (8,4 MB a 4 km)? Recomendada: sí.
-7. `[PREGUNTA]` D7: forma del hietograma. Recomendada: uniforme en el MVP, con los pesos en `data/`.
-8. `[PREGUNTA]` D7: inicio de la tormenta. Recomendada: sorteo uniforme entre los pasos que la dejan entera dentro de su día; la franja horaria sigue siendo diseño futuro.
-9. `[PREGUNTA]` D7: ¿duración sorteada en minutos enteros entre el mínimo y el máximo de `duracion_tormenta_h`? Recomendada: sí.
-10. `[PREGUNTA]` D2: ¿se acepta que el agua visible de la foto sea la del cierre del día d − 1, un día más vieja que la cobertura y H (consecuencia de ADR-0002 D5)? Recomendada: sí.
+1. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D1: ¿celda de microclima de 8 m, que pasa a ser la unidad de la foto y de sus criterios? Recomendada: sí.
+2. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D3: ¿discos exactos en la rejilla de 8 m y, para radios de 256 m o más, nivel de trozos con interpolación? Recomendada: sí.
+3. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D3: tolerancia de z̄(`radio_valle_m`) frente al disco exacto. Recomendada: 0,5 m, a confirmar midiendo.
+4. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D5: ¿el viento a la altura de un rotor se deja fuera de la foto hasta `energia/mecanica`? Recomendada: sí.
+5. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D5: presupuesto de la foto dentro del cierre. Recomendada: 6 ms en paralelo y 15 ms en un hilo a 4 km.
+6. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D6: ¿la foto se guarda y entra en el hash (8,4 MB a 4 km)? Recomendada: sí.
+7. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D7: forma del hietograma. Recomendada: uniforme en el MVP, con los pesos en `data/`.
+8. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D7: inicio de la tormenta. Recomendada: sorteo uniforme entre los pasos que la dejan entera dentro de su día; la franja horaria sigue siendo diseño futuro.
+9. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D7: ¿duración sorteada en minutos enteros entre el mínimo y el máximo de `duracion_tormenta_h`? Recomendada: sí.
+10. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D2: ¿se acepta que el agua visible de la foto sea la del cierre del día d − 1, un día más vieja que la cobertura y H (consecuencia de ADR-0002 D5)? Recomendada: sí.
