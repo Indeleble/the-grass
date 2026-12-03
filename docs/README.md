@@ -86,8 +86,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 ## Arquitectura
 - [Arquitectura](20-arquitectura/README.md): índice de la carpeta
 - [Visión general](20-arquitectura/vision-general.md): borrador, 5 preguntas abiertas
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 10 preguntas abiertas; 290 TR vigentes: 187 resueltos, 26 parciales y 77 sin ADR
-- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-03b, 1 pregunta abierta (ADR-0021)
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 10 preguntas abiertas; 290 TR vigentes: 187 resueltos, 28 parciales y 75 sin ADR
+- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-03c, 1 pregunta abierta (ADR-0021)
 - [Ensamblados, capas y dueños](20-arquitectura/capas.md): borrador, 1 pregunta abierta
 - [Bucle de pasos, comandos y determinismo](20-arquitectura/determinismo.md): borrador, 3 preguntas abiertas
 - [Datos, registro de contenido y ajustes](20-arquitectura/datos.md): borrador, 2 preguntas abiertas
@@ -154,13 +154,10 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 6. **Edificios, minería y recolección**: ya no tienen preguntas abiertas con lista propia (las que quedaban llevan «aplicada la recomendada» en línea). El índice anterior contaba 1, 25 y 0.
 7. **Texto manual desfasado en herramientas de trazado**: su README habla de «una herramienta común»; la especificación define dos (caminos y terreno). Su fila de clima en Dependencias dice «viento local» y la regla 16 de clima dice «viento a ras de suelo». Solo se informa.
 8. **Calibración pendiente** de materia orgánica en suelo y vegetación (erial a fértil en unos 10 años): se calibra con el soak.
-9. **Fechas de cabecera**: varios documentos modificados después conservan su fecha anterior (entre ellos `determinismo.md`, las especificaciones y ADR con propagaciones o notas del 2026-12-01 al 03, y ADR-0022 y 0023, aprobados el 2026-12-03 con fecha 2026-12-02). El índice sigue las cabeceras.
+9. **Fechas de cabecera**: varios documentos modificados después conservan su fecha anterior (entre ellos `determinismo.md`, las especificaciones y ADR con propagaciones o notas del 2026-12-01 al 03). El índice sigue las cabeceras.
 10. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`.
-11. **Texto manual desfasado en `interfaz/README.md`**: dice que las pantallas de creación y de final no tienen carpeta ni especificación; están en `partida/inicio-y-fin/pantallas.md` (aprobado). Solo se informa.
-12. **ADR sin nota posterior** sobre decisiones del usuario del 2026-12-03 ya recogidas en el manifiesto: ADR-0005 (la entrada normaliza a NFC), ADR-0012 (el diagrama pone la lectura del solver en el hilo de simulación; la atiende el principal), ADR-0016 (`int EntityId`; los ids son `long`) y ADR-0022 (registro de inundaciones indexado por sitio y paso; la fase 6 enlaza el aviso).
-13. **Guardado en el MVP**: `partida/guardado` adelanta al MVP un guardado mínimo, y ADR-0012 y el manifiesto dejan el formato de archivo en el vertical slice (TR-guardado-006).
-14. **ADR pendientes**: 0014, 0015 y 0017 a 0021 no existen todavía.
-15. **`determinismo.md`, `datos.md` y `mods.md`** no se han revisado frente a ADR-0022 y 0023.
+11. **Guardado en el MVP**: el MVP guarda congelado y se acepta la parada (nota de ADR-0012, 2026-12-03); falta decidir qué parte del formato de archivo (D3, D7, D8) entra en el MVP (TR-guardado-006, parcial).
+12. **ADR pendientes**: 0014, 0015 y 0017 a 0021 no existen todavía.
 
 Cabeceras: los 169 documentos tienen `estado` válido (ninguno `sustituido`). Enlaces: los de las tablas de los README de carpeta y las rutas de `relacionados:` apuntan a archivos existentes; los del texto manual no se han verificado en esta pasada.
 <!-- indice:fin -->
