@@ -1,0 +1,4 @@
+# canales pozos threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+POZOS 120 days, 6 wells: balance_units=0 served_m3=4642.4 discharge_m3=895.9 dry_days=81 state_flips=7 order_violations=0 final_frac=0.035
+MACHINE 2026-12-03 11:27:37 other_dotnet_godot=1 34296:dotnet.exe (before)
+MACHINE 2026-12-03 11:27:37 other_dotnet_godot=1 34296:dotnet.exe (after)

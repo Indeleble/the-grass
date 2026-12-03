@@ -1,0 +1,7 @@
+# canales fuentes threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+FUENTES 64 cells, 1000 steps, colonos 24/step, riego 12/step, 8 shadufs (4-neighbour), R=8
+FUENTES A: max_abs_imbalance_units=4964867 fairness_violations=0 clipped_units=4964867 steps_clipped=1000 ambiguous_steps(>1 system in the chunk)=1000 served/asked=n/a hash_arrival1=d759f1a4d461c138 hash_arrival2=d759f1a4d461c138 order_independent=True
+FUENTES B: max_abs_imbalance_units=0 fairness_violations=0 clipped_units=0 steps_clipped=0 ambiguous_steps(>1 system in the chunk)=0 served/asked=57.2% hash_arrival1=4798f271a9631794 hash_arrival2=4798f271a9631794 order_independent=True
+FUENTES BT: max_abs_imbalance_units=0 fairness_violations=0 clipped_units=0 steps_clipped=0 ambiguous_steps(>1 system in the chunk)=0 served/asked=57.2% hash_arrival1=a64b0e7ca2702f6a hash_arrival2=a64b0e7ca2702f6a order_independent=True
+MACHINE 2026-12-03 11:27:35 other_dotnet_godot=1 34296:dotnet.exe (before)
+MACHINE 2026-12-03 11:27:36 other_dotnet_godot=1 34296:dotnet.exe (after)

@@ -1,0 +1,13 @@
+# canales conducto threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+CONDUCTO reservoir 60 x 60 m (3600 m2), 1.5 m deep, wall +2.5 m 2 m thick, channel w=0.5 m, conduit h=0.5 m, 3 h
+ANALYTIC Cd=0.6: notch (C1) t50_min=45.8 | orifice (C2) t50_min=74.2
+ANALYTIC Cd=1: notch (C1) t50_min=27.5 | orifice (C2) t50_min=44.5
+CONDUCTO C0 slot=0: t50_min=never peak_Q_m3s=0.000 wall_top_water_max_m3=0.000 sign_flips_conduit_face=0 courant_max ch=0.00 surf=0.79 slot=0.00 cap_hits=0 negatives=0 substeps_total=26100 imbalance_units=0 hash=32d6592fb5760745
+CONDUCTO C1 slot=0: t50_min=56.0 peak_Q_m3s=3.462 wall_top_water_max_m3=0.076 sign_flips_conduit_face=1865 courant_max ch=1.60 surf=1.42 slot=0.00 cap_hits=7574559 negatives=0 substeps_total=23670 imbalance_units=0 hash=cd58dd0c63f73c1d
+CONDUCTO C2 slot=0.05: t50_min=112.4 peak_Q_m3s=3.027 wall_top_water_max_m3=0.161 sign_flips_conduit_face=6275 courant_max ch=1.53 surf=1.44 slot=2.78 cap_hits=12730054 negatives=0 substeps_total=28819 imbalance_units=0 hash=56a27d47cc9902cc
+CONDUCTO C2 slot=0.01: t50_min=119.5 peak_Q_m3s=2.742 wall_top_water_max_m3=0.244 sign_flips_conduit_face=8866 courant_max ch=1.53 surf=1.44 slot=6.39 cap_hits=12517456 negatives=0 substeps_total=29729 imbalance_units=0 hash=1905b770598e91d5
+CONDUCTO C3 slot=0: t50_min=23.4 peak_Q_m3s=3.227 wall_top_water_max_m3=0.071 sign_flips_conduit_face=0 courant_max ch=1.41 surf=1.43 slot=0.00 cap_hits=2542427 negatives=0 substeps_total=16641 imbalance_units=0 hash=537a04b01258c42f
+CONDUCTO C3K slot=0: t50_min=37.4 peak_Q_m3s=2.343 wall_top_water_max_m3=0.074 sign_flips_conduit_face=0 courant_max ch=1.09 surf=1.44 slot=0.00 cap_hits=2680464 negatives=0 substeps_total=18306 imbalance_units=0 hash=a1f92b53589e4370
+CONDUCTO C3KF slot=0: t50_min=56.1 peak_Q_m3s=2.204 wall_top_water_max_m3=0.075 sign_flips_conduit_face=0 courant_max ch=1.04 surf=1.44 slot=0.00 cap_hits=6115867 negatives=0 substeps_total=22462 imbalance_units=0 hash=d8c19c1858222007
+MACHINE 2026-12-03 11:27:17 other_dotnet_godot=1 34296:dotnet.exe (before)
+MACHINE 2026-12-03 11:27:31 other_dotnet_godot=1 34296:dotnet.exe (after)

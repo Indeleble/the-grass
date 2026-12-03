@@ -1,0 +1,7 @@
+# canales det threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+DET twin D-1x1-w1: threads 16/16/1 hashes f6023866590ef782 f6023866590ef782 f6023866590ef782 identical=True
+DET twin SC-2x1-w1: threads 16/16/1 hashes 7a99fb8fc092b9ba 7a99fb8fc092b9ba 7a99fb8fc092b9ba identical=True
+DET twin C2: threads 16/16/1 hashes 56a27d47cc9902cc 56a27d47cc9902cc 56a27d47cc9902cc identical=True
+DET twin compuerta: threads 16/16/1 hashes d7918e80fd38010b d7918e80fd38010b d7918e80fd38010b identical=True
+MACHINE 2026-12-03 11:27:38 other_dotnet_godot=1 34296:dotnet.exe (before)
+MACHINE 2026-12-03 11:28:07 other_dotnet_godot=1 34296:dotnet.exe (after)
