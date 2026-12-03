@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0022 — Avisos: dónde viven, identidad y registro
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-02
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md]
 sustituye: nada
@@ -14,7 +14,7 @@ origen: sesión en paralelo adr-avisos-microclima (sin usuario delante); lo no d
 Fija qué parte de `interfaz/avisos` es estado de la simulación y qué parte es presentación. Recomendada: un sistema `avisos` en `Simulation` que recibe las publicaciones de los emisores en un búfer del paso y resuelve en la fase 6 la identidad, la histéresis F2, la escalada, el registro de vivos y el registro de inundaciones de la estación; `Presentation` lleva la lista, el historial, F1, «nuevo/visitado/descartado» y el sonido, y el planificador decide la pausa.
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-02).
+2026-12-03 (decisión del usuario).
 
 ## Última verificación
 2026-12-02, frente a `interfaz/avisos` (aprobada: reglas 1 a 21, Estados, Cadencias, F1 a F3, Pendiente de arquitectura), `partida/tiempo` (regla 9), `partida/opciones-y-mods` (reglas 7, 13 y 21) y los ADR 0002, 0003, 0006, 0008, 0010, 0011 y 0012. No usa APIs de Godot.
@@ -69,7 +69,7 @@ La especificación de avisos se declara de presentación, pero lo que decide si 
 Sin spike: no hay pregunta de medición que cambie la decisión. El coste del registro de inundaciones (D5) se mide en la primera historia de `inundacion` con la tormenta de diseño (criterio 6); la especificación lo remitía al spike R-04, que no lo midió.
 
 ## Decisión
-**[PREGUNTA] Sin decidir por el usuario.** Recomendadas aplicadas, D1 a D9.
+**Decidida por el usuario el 2026-12-03:** D1 a D9 con las recomendadas.
 
 ### D1. Reparto
 | Qué | Dónde | Por qué |
@@ -303,14 +303,15 @@ Para la sesión principal; este ADR no edita nada más.
 ## Recomendación
 Aprobar D1 a D9 con las recomendadas e implementar primero D1 a D3 y D8 con los avisos de necesidades y de órdenes rechazadas; D4 y D5 cuando exista ADR-0014.
 
-**Decisión del usuario: pendiente.**
+## Decisión del usuario
+**2026-12-03.** El usuario confirma D1 a D9 con las recomendadas (preguntas 1–8). Aprobado el 2026-12-03. Las `[PREGUNTA]` que quedan en el cuerpo remiten a estas decisiones, ya cerradas.
 
 ## Preguntas abiertas
-1. `[PREGUNTA]` D1: ¿el núcleo (identidad, F2, escalada, vivos, inundaciones) en `Simulation` con hash, y la lista en `Presentation`? Recomendada: sí (alternativa 2).
-2. `[PREGUNTA]` D6: ¿la lista y el historial se guardan en la sección `presentacion`, fuera del hash, aceptando que si se pierde se rehace la lista sin historial? Recomendada: sí.
-3. `[PREGUNTA]` D2: ¿F2 como predicado evaluado en la fase 6 con el inicio del paso, sin proceso al principio del paso? Recomendada: sí (mismo resultado).
-4. `[PREGUNTA]` D5: ¿registro de inundaciones sin tope que cambie el comportamiento, con presupuesto de 8 MB a 4 km vigilado en el soak? Recomendada: sí.
-5. `[PREGUNTA]` D5: ¿hidrología publica la lista de sitios que entran y salen de Inundado, y avisos calcula las componentes? Recomendada: sí.
-6. `[PREGUNTA]` D4: ¿la identidad de una isla en espera se compara con una huella por filas guardada en su fin? Recomendada: sí; se confirma con ADR-0014.
-7. `[PREGUNTA]` D3: algo de la colonia retirado mientras su sitio sigue Inundado, ¿sigue contando como cubierto? Recomendada: sí (por sitio).
-8. `[PREGUNTA]` D9: ¿los mods de código emiten en la fase 4 por el mismo búfer, solo tipos de su mod? Recomendada: sí; lo fija ADR-0021.
+1. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D1: ¿el núcleo (identidad, F2, escalada, vivos, inundaciones) en `Simulation` con hash, y la lista en `Presentation`? Recomendada: sí (alternativa 2).
+2. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D6: ¿la lista y el historial se guardan en la sección `presentacion`, fuera del hash, aceptando que si se pierde se rehace la lista sin historial? Recomendada: sí.
+3. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D2: ¿F2 como predicado evaluado en la fase 6 con el inicio del paso, sin proceso al principio del paso? Recomendada: sí (mismo resultado).
+4. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D5: ¿registro de inundaciones sin tope que cambie el comportamiento, con presupuesto de 8 MB a 4 km vigilado en el soak? Recomendada: sí.
+5. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D5: ¿hidrología publica la lista de sitios que entran y salen de Inundado, y avisos calcula las componentes? Recomendada: sí.
+6. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D4: ¿la identidad de una isla en espera se compara con una huella por filas guardada en su fin? Recomendada: sí; se confirma con ADR-0014.
+7. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D3: algo de la colonia retirado mientras su sitio sigue Inundado, ¿sigue contando como cubierto? Recomendada: sí (por sitio).
+8. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. D9: ¿los mods de código emiten en la fase 4 por el mismo búfer, solo tipos de su mod? Recomendada: sí; lo fija ADR-0021.
