@@ -202,7 +202,7 @@ void main() {
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 layout(set = 0, binding = 0, std430) restrict buffer VB { int v[]; };
 layout(set = 0, binding = 1, std430) restrict readonly buffer EB { uvec4 e[]; };   // cell, amount, kind, dest
-layout(set = 0, binding = 2, std430) restrict writeonly buffer SB { uint served[]; };
+layout(set = 0, binding = 2, std430) restrict buffer SB { uint served[]; };
 layout(push_constant, std430) uniform P { int count; int transfers; int pad0; int pad1; } p;
 // floor(a·b / c) with a·b < 2^64 and the result < 2^32: schoolbook division of the 64-bit product
 uint mulDiv(uint a, uint b, uint c) {
@@ -396,32 +396,91 @@ void main() {
     }
 
     // ------------------------------------------------------------------ apply_sources (contract B/BT)
+    // Parallel variant: pass 1, one thread per cell segment of the canonical list (segments start where the cell changes; the
+    // simulation already sorts, so it sends the starts); pass 2, one thread per entry adds inflows and transfers with atomicAdd
+    // (integer sums commute: same result as the serial walk and the twin).
+    private const string ApplyParHead = @"#version 450
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+layout(set = 0, binding = 0, std430) restrict buffer VB { int v[]; };
+layout(set = 0, binding = 1, std430) restrict readonly buffer EB { uvec4 e[]; };
+layout(set = 0, binding = 2, std430) restrict buffer SB { uint served[]; };
+layout(set = 0, binding = 3, std430) restrict readonly buffer GB { uint seg[]; }; // segment starts, plus the end of the extractions
+layout(push_constant, std430) uniform P { int count; int transfers; int segs; int pad1; } p;
+uint mulDiv(uint a, uint b, uint c) {
+    uint hi, lo; umulExtended(a, b, hi, lo);
+    uint q = 0u; uint r = 0u;
+    for (int bit = 63; bit >= 0; bit--) {
+        uint top = r >> 31;
+        r = (r << 1) | ((bit >= 32 ? (hi >> (bit - 32)) : (lo >> bit)) & 1u);
+        if (top != 0u || r >= c) { r -= c; if (bit < 32) q |= (1u << bit); }
+    }
+    return q;
+}
+";
+    private const string ApplySegSrc = ApplyParHead + @"
+void main() {
+    int s0 = int(gl_GlobalInvocationID.x);
+    if (s0 >= p.segs) return;
+    int i = int(seg[s0]), j = int(seg[s0 + 1]); uint cell = e[i].x; uint total = 0u;
+    for (int k = i; k < j; k++) total += e[k].y;
+    uint s = min(total, uint(max(v[cell], 0))); uint given = 0u;
+    for (int k = i; k < j; k++) { uint sv = mulDiv(e[k].y, s, total); served[k] = sv; given += sv; }
+    uint left = s - given;
+    for (int k = i; k < j && left > 0u; k++) { served[k] += 1u; left--; }
+    v[cell] -= int(s);
+}";
+    private const string ApplyAddSrc = ApplyParHead + @"
+void main() {
+    int k = int(gl_GlobalInvocationID.x);
+    if (k >= p.count) return;
+    if (e[k].z == 1u) { atomicAdd(v[e[k].x], int(e[k].y)); served[k] = 0u; }
+    else if (e[k].z == 2u && p.transfers != 0) atomicAdd(v[e[k].w], int(served[k]));
+}";
+
     public sealed class Apply : IDisposable
     {
-        private readonly RenderingDevice _rd; private readonly Rid _sh, _pipe; private Rid _v, _e, _s, _set; private int _cap;
+        private readonly RenderingDevice _rd; private readonly Rid _sh, _pipe, _shS, _pS, _shA, _pA; private Rid _v, _e, _s, _g, _set, _setS, _setA; private int _cap;
         public Apply(RenderingDevice rd, int[] v0, int capacity)
         {
             _rd = rd; _sh = Compile(rd, ApplySrc); _pipe = rd.ComputePipelineCreate(_sh); _cap = capacity;
+            _shS = Compile(rd, ApplySegSrc); _pS = rd.ComputePipelineCreate(_shS); _shA = Compile(rd, ApplyAddSrc); _pA = rd.ComputePipelineCreate(_shA);
             _v = rd.StorageBufferCreate((uint)(v0.Length * 4), Bytes(v0)); _e = rd.StorageBufferCreate((uint)(capacity * 16), new byte[capacity * 16]); _s = rd.StorageBufferCreate((uint)(capacity * 4), new byte[capacity * 4]);
-            var u = new Godot.Collections.Array<RDUniform>();
-            foreach (var (b, rid) in new[] { (0, _v), (1, _e), (2, _s) }) { var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(rid); u.Add(ru); }
-            _set = rd.UniformSetCreate(u, _sh, 0);
+            _g = rd.StorageBufferCreate((uint)((capacity + 1) * 4), new byte[(capacity + 1) * 4]);
+            _set = MakeSet(_sh, false); _setS = MakeSet(_shS, true); _setA = MakeSet(_shA, true);
         }
-        /// <summary>Uploads the canonical list, runs the kernel; returns the GPU wall time (ms) of submit + sync.</summary>
-        public double Run(Entry[] list, bool transfers)
+        private Rid MakeSet(Rid sh, bool withSeg)
+        {
+            var u = new Godot.Collections.Array<RDUniform>();
+            var list = new List<(int, Rid)> { (0, _v), (1, _e), (2, _s) }; if (withSeg) list.Add((3, _g));
+            foreach (var (b, rid) in list) { var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(rid); u.Add(ru); }
+            return _rd.UniformSetCreate(u, sh, 0);
+        }
+        /// <summary>Uploads the canonical list, runs the kernel (serial or parallel); returns the wall time (ms) of submit + sync.</summary>
+        public double Run(Entry[] list, bool transfers, bool parallel = false)
         {
             if (list.Length > _cap) throw new InvalidOperationException("list over capacity");
             var data = new uint[list.Length * 4];
             for (int k = 0; k < list.Length; k++) { data[4 * k] = (uint)list[k].Cell; data[4 * k + 1] = (uint)list[k].Amount; data[4 * k + 2] = (uint)list[k].Kind; data[4 * k + 3] = (uint)list[k].Dest; }
             if (data.Length > 0) _rd.BufferUpdate(_e, 0, (uint)(data.Length * 4), Bytes(data));
-            var push = new byte[16]; BitConverter.TryWriteBytes(push.AsSpan(0), list.Length); BitConverter.TryWriteBytes(push.AsSpan(4), transfers ? 1 : 0);
+            var starts = new List<uint>(); int ext = 0;
+            for (int k = 0; k < list.Length && list[k].Kind != 1; k++) { if (k == 0 || list[k].Cell != list[k - 1].Cell) starts.Add((uint)k); ext = k + 1; }
+            int segs = starts.Count; starts.Add((uint)ext);
+            _rd.BufferUpdate(_g, 0, (uint)(starts.Count * 4), Bytes(starts.ToArray()));
+            var push = new byte[16]; BitConverter.TryWriteBytes(push.AsSpan(0), list.Length); BitConverter.TryWriteBytes(push.AsSpan(4), transfers ? 1 : 0); BitConverter.TryWriteBytes(push.AsSpan(8), segs);
             var sw = Stopwatch.StartNew();
-            long cl = _rd.ComputeListBegin(); _rd.ComputeListBindComputePipeline(cl, _pipe); _rd.ComputeListBindUniformSet(cl, _set, 0);
-            _rd.ComputeListSetPushConstant(cl, push, 16); _rd.ComputeListDispatch(cl, 1, 1, 1); _rd.ComputeListEnd(); _rd.Submit(); _rd.Sync();
+            long cl = _rd.ComputeListBegin();
+            if (!parallel) { _rd.ComputeListBindComputePipeline(cl, _pipe); _rd.ComputeListBindUniformSet(cl, _set, 0); _rd.ComputeListSetPushConstant(cl, push, 16); _rd.ComputeListDispatch(cl, 1, 1, 1); }
+            else
+            {
+                _rd.ComputeListBindComputePipeline(cl, _pS); _rd.ComputeListBindUniformSet(cl, _setS, 0); _rd.ComputeListSetPushConstant(cl, push, 16); _rd.ComputeListDispatch(cl, (uint)Math.Max(1, (segs + 63) / 64), 1, 1);
+                _rd.ComputeListAddBarrier(cl);
+                _rd.ComputeListBindComputePipeline(cl, _pA); _rd.ComputeListBindUniformSet(cl, _setA, 0); _rd.ComputeListSetPushConstant(cl, push, 16); _rd.ComputeListDispatch(cl, (uint)Math.Max(1, (list.Length + 63) / 64), 1, 1);
+            }
+            _rd.ComputeListEnd(); _rd.Submit(); _rd.Sync();
             return sw.Elapsed.TotalMilliseconds;
         }
         public int[] V() { var b = _rd.BufferGetData(_v); var v = new int[b.Length / 4]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
         public int[] Served(int count) { if (count == 0) return []; var b = _rd.BufferGetData(_s, 0, (uint)(count * 4)); var v = new int[count]; Buffer.BlockCopy(b, 0, v, 0, b.Length); return v; }
-        public void Dispose() { foreach (var r in new[] { _set, _pipe, _sh, _v, _e, _s }) if (r.IsValid) _rd.FreeRid(r); }
+        public void Dispose() { foreach (var r in new[] { _set, _setS, _setA, _pipe, _pS, _pA, _sh, _shS, _shA, _v, _e, _s, _g }) if (r.IsValid) _rd.FreeRid(r); }
     }
 }

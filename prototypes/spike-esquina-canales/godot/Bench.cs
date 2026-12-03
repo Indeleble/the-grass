@@ -122,26 +122,26 @@ public static class Bench
         foreach (var contract in new[] { "BT", "B" })
         {
             var twin = Fuentes.Run(p, contract, 1, c.agua.retardo_r);
-            var rng = new Rng(p.semilla); Fuentes.Shadufs(p, rng); var v0 = Fuentes.Initial(p, rng);
-            using var a = new GpuCanal.Apply(rd, v0, 4096);
-            ulong h = Fnv.Seed;
-            foreach (var list in twin.Lists)
+            foreach (bool par in new[] { false, true })
             {
-                a.Run(list, contract == "BT");
-                h = Fnv.Add(h, a.Served(list.Length)); h = Fnv.Add(h, a.V());
+                var rng = new Rng(p.semilla); Fuentes.Shadufs(p, rng); var v0 = Fuentes.Initial(p, rng);
+                using var a = new GpuCanal.Apply(rd, v0, 4096);
+                ulong h = Fnv.Seed;
+                foreach (var list in twin.Lists) { a.Run(list, contract == "BT", par); h = Fnv.Add(h, a.Served(list.Length)); h = Fnv.Add(h, a.V()); }
+                log($"FUENTES-GPU {contract} {(par ? "parallel" : "serial")}: steps={twin.Lists.Count} gpu_hash={h:x16} twin_hash={twin.Hash:x16} identical={h == twin.Hash}");
             }
-            log($"FUENTES-GPU {contract}: steps={twin.Lists.Count} gpu_hash={h:x16} twin_hash={twin.Hash:x16} identical={h == twin.Hash}");
         }
-        // cost of the serial apply on a 4 km water buffer
+        // cost on a 4 km water buffer
         var big = new int[4_000_000]; var r2 = new Rng(5); for (int i = 0; i < big.Length; i++) big[i] = r2.Int(4000);
         foreach (int count in p.entradas_coste)
-        {
-            using var a = new GpuCanal.Apply(rd, big, count);
-            var e = new List<Entry>(); var r3 = new Rng(9);
-            for (int k = 0; k < count; k++) e.Add(new Entry { Cell = r3.Int(big.Length), Amount = 1 + r3.Int(2000), Kind = k % 10 == 0 ? 1 : k % 10 == 1 ? 2 : 0, Dest = r3.Int(big.Length), System = k % 3, Requester = k });
-            var list = Fuentes.Canonical(e); var ms = new List<double>();
-            for (int rep = 0; rep < 23; rep++) { double t = a.Run(list, true); if (rep >= 3) ms.Add(t); }
-            log($"FUENTES-COSTE entries={count}: ms median={Log.F(Med(ms), "0.000")} max={Log.F(ms.Max(), "0.000")} (submit + sync of one dispatch, serial single invocation)");
-        }
+            foreach (bool par in new[] { false, true })
+            {
+                using var a = new GpuCanal.Apply(rd, big, count);
+                var e = new List<Entry>(); var r3 = new Rng(9);
+                for (int k = 0; k < count; k++) e.Add(new Entry { Cell = r3.Int(big.Length), Amount = 1 + r3.Int(2000), Kind = k % 10 == 0 ? 1 : k % 10 == 1 ? 2 : 0, Dest = r3.Int(big.Length), System = k % 3, Requester = k });
+                var list = Fuentes.Canonical(e); var ms = new List<double>();
+                for (int rep = 0; rep < 23; rep++) { double t = a.Run(list, true, par); if (rep >= 3) ms.Add(t); }
+                log($"FUENTES-COSTE entries={count} {(par ? "parallel" : "serial")}: ms median={Log.F(Med(ms), "0.000")} max={Log.F(ms.Max(), "0.000")} (submit + sync, wall clock)");
+            }
     }
 }
