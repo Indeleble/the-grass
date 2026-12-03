@@ -10,6 +10,11 @@ relacionados:
 
 # Revisiones — Tiempo de juego
 
+## Cambio admin (2026-12-03): guardado y choques del manifiesto
+- Propagación de `partida/guardado` (aprobada el 2026-12-03), propuesta 4: no se guarda en Detenido (caso 13) y dependencia cerrada. Decisiones del usuario; `estado` sin cambios.
+- Alineación con el hietograma de ADR-0023 D7: la tormenta entra paso a paso durante su día; el texto del cierre del día ya no dice que hidrología la aplique al cerrar (regla 4, regla 12). La referencia del invariante de F2 (que la aplica entera al empezar el día) no cambia: es una regla de comparación entre calendarios.
+- Pruebas: CA-23d (b1) alineado; CA-67 y CA-68 nuevos.
+
 ## Cambio admin (2026-12-01): propagación de ADR-0013
 P-9: Parámetros nuevos `subpasos_por_dia_natural` = 4 y `R_h` = 20 (técnicos, guardados con la partida; subir n no mejora la precisión). Prueba nueva CA-66. `estado` sin cambios.
 
