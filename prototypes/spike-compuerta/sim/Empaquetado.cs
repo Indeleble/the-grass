@@ -39,7 +39,7 @@ public static class Packing
     public static bool HasRecord(Geo g, int i)
     {
         bool own = false; for (int d = 0; d < Geo.NL; d++) own |= g.W[d][i] > 0;
-        return own || g.Wc[i] > 0 || g.Inlet[i] || g.Sink[i] || g.Nd[i] > 0;
+        return own || g.Wc[i] > 0 || g.Inlet[i] || g.Sink[i] || g.Nd[i] > 0 || g.GateFace[0][i] || g.GateFace[1][i];
     }
 
     public static bool IsExtended(Geo g, int i)
@@ -48,6 +48,7 @@ public static class Packing
         for (int d = 2; d < Geo.NL; d++) if (g.W[d][i] > 0) return true;
         for (int d = 0; d < 2; d++)
         {
+            if (g.GateFace[d][i]) return true; // S-7e: a gate face keeps its extended record whatever its opening (stable set)
             if (g.W[d][i] <= 0) continue;
             if (!float.IsPositiveInfinity(g.H[d][i]) || g.K[d][i] != 0f || g.Free[d][i]) return true;
             if (!Fits(g, i, d)) return true;

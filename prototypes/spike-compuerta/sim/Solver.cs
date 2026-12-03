@@ -13,6 +13,8 @@ public sealed class Geo
     public readonly int Nx, Ny, N; public readonly float Dx;
     public readonly float[] Z;
     public readonly float[][] W, B, L, H, K; public readonly bool[][] Free; // [link][cell]; K: local loss coefficient of a conduit (entrance + exit), 0 otherwise
+    // S-7e: gate face. Its roof H is the leaf (not inherited by the cells) and K and the free outfall act only while the leaf touches the water
+    public readonly bool[][] Gate, GateFace; // GateFace: marks the face as a gate (its record stays extended at any opening)
     public float[] Wc = [], Zc = [], Lc = [], Zr = [], Ws = []; public byte[] Nd = [];
     public bool[] Sink, Inlet;
     public float SlotFrac;
@@ -20,8 +22,8 @@ public sealed class Geo
     public Geo(int nx, int ny, float dx, float[] z)
     {
         Nx = nx; Ny = ny; N = nx * ny; Dx = dx; Z = z;
-        W = new float[NL][]; B = new float[NL][]; L = new float[NL][]; H = new float[NL][]; K = new float[NL][]; Free = new bool[NL][];
-        for (int d = 0; d < NL; d++) { W[d] = new float[N]; B[d] = new float[N]; L[d] = new float[N]; H[d] = new float[N]; K[d] = new float[N]; Free[d] = new bool[N]; Array.Fill(H[d], float.PositiveInfinity); }
+        W = new float[NL][]; B = new float[NL][]; L = new float[NL][]; H = new float[NL][]; K = new float[NL][]; Free = new bool[NL][]; Gate = new bool[NL][]; GateFace = new bool[NL][];
+        for (int d = 0; d < NL; d++) { W[d] = new float[N]; B[d] = new float[N]; L[d] = new float[N]; H[d] = new float[N]; K[d] = new float[N]; Free[d] = new bool[N]; Gate[d] = new bool[N]; GateFace[d] = new bool[N]; Array.Fill(H[d], float.PositiveInfinity); }
         Sink = new bool[N]; Inlet = new bool[N];
     }
 
@@ -51,7 +53,7 @@ public sealed class Geo
             {
                 if (owner < 0 || owner >= N || W[d][owner] <= 0) return;
                 w = MathF.Max(w, W[d][owner]); zc = MathF.Min(zc, B[d][owner]); sumL += L[d][owner]; cnt++;
-                if (!float.IsPositiveInfinity(H[d][owner])) zr = MathF.Min(zr, B[d][owner] + H[d][owner]);
+                if (!float.IsPositiveInfinity(H[d][owner]) && !Gate[d][owner]) zr = MathF.Min(zr, B[d][owner] + H[d][owner]);
                 if (d >= 2) nd++;
             }
             int x = i % Nx, y = i / Nx;
@@ -97,7 +99,7 @@ public sealed class CanalWater
     private float _minChannelLength = -1f;
     public int LastN; public long Substeps;
     // diagnostics (twin only)
-    public float MaxCourantChannel, MaxCourantSurface, MaxCourantSlot; public long CapHits, Negatives;
+    public float MaxCourantChannel, MaxCourantSurface, MaxCourantSlot; public int MaxCourantChannelAt = -1; public long CapHits, Negatives;
     public int WatchLink = -1, WatchCell = -1; public int SignFlips; private float _lastWatch;
     public List<int> NHistory = new();
     public bool Measuring = true; // Courant and cap diagnostics; the scenarios turn them on after the warm-up (2R steps) too
@@ -168,15 +170,20 @@ public sealed class CanalWater
         }
         if (wch > 0f)
         {
-            hc = MathF.Min(MathF.Max(ei, ej) - G.B[d][i], G.H[d][i]);
+            float hr = MathF.Max(ei, ej) - G.B[d][i];
+            hc = MathF.Min(hr, G.H[d][i]);
             if (hc > hmin)
             {
+                // S-7e: a gate leaf above the water is an open channel (no loss, no outfall); conduits always count
+                bool touch = !G.Gate[d][i] || hr > G.H[d][i];
                 // free outfall (option C3KF): neither end of a conduit link counts below the conduit mid-height (head of an orifice)
-                float fe = G.Free[d][i] ? G.B[d][i] + 0.5f * hc : float.NegativeInfinity;
-                float slope = (MathF.Max(ej, fe) - MathF.Max(ei, fe)) / G.L[d][i]; qc = Inertial(qc, hc, slope, dt, G.K[d][i] / (2f * G.L[d][i])); flux += qc * wch;
+                float fe = G.Free[d][i] && touch ? G.B[d][i] + 0.5f * hc : float.NegativeInfinity;
+                float kk = touch ? G.K[d][i] : 0f;
+                float slope = (MathF.Max(ej, fe) - MathF.Max(ei, fe)) / G.L[d][i]; qc = Inertial(qc, hc, slope, dt, kk / (2f * G.L[d][i])); flux += qc * wch;
             }
             else { qc = 0f; hc = 0f; }
         }
+        else qc = 0f; // S-7e: ADR-0020 D1, a closed gate (no channel width) drops its channel flow
         int m = 0;
         if (flux != 0f)
         {
@@ -192,7 +199,11 @@ public sealed class CanalWater
         {
             // Courant with the applied (capped) flow
             if (ho > hmin) Courant(qo, ho, dt, G.Dx, ref MaxCourantSurface);
-            if (hc > hmin) { Courant(qc, hc, dt, G.L[d][i], ref MaxCourantChannel); SlotCourant(i, j, d, dt); }
+            if (hc > hmin)
+            {
+                float before = MaxCourantChannel; Courant(qc, hc, dt, G.L[d][i], ref MaxCourantChannel); SlotCourant(i, j, d, dt);
+                if (MaxCourantChannel > before) MaxCourantChannelAt = i * 8 + d; // S-7e: where (cell, link); racy but only a diagnostic
+            }
         }
         if (d < 2) Qo[d][i] = qo;
         Qc[d][i] = qc; Rm[d][i] = rem;

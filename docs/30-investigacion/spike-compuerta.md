@@ -68,6 +68,11 @@ Las tres se expresan con lo que ya tiene el registro extendido (ancho, techo `H`
 | G12 | Coste de la gemela | ms por paso | S1 | dato | — |
 | G13 | Rango de `perdida_compuerta` (GR) | — | S1-K | dato: el que mantiene G1 | aclaración |
 
+Cambios posteriores a los criterios (ningún umbral se mueve; anotados antes de guardar ninguna medida):
+1. **S1 sin aliviadero (prueba de humo).** El depósito con aporte y aliviadero (celdas sumidero) oscila: el núcleo local-inercial amplifica un tablero de ajedrez en el agua quieta y profunda del depósito (0,72 m), con cientos de miles de topes del donante, y el nivel baja 20 cm; un depósito grande de 100 × 100 m también oscila. No es la compuerta (pasa con la compuerta abierta). S1 pasa a un **depósito de nivel fijo**: 3 × 10 celdas con el fondo a solera − 0,1 m y la lámina a solera + 0,22 m, que la gemela repone tras cada subpaso (lo repuesto entra en el balance como aporte). Es una condición de contorno solo de la gemela: **G10 (GPU) se mide con S2**. La oscilación del depósito va a «Pendiente».
+2. **Caudal de la cara a 0 al cerrar** (ADR-0020 D1, aprobado) en la gemela y en la GPU, para las tres opciones.
+3. **Referencia de S2 que no cabe en la zanja:** con apertura 0,1 la subida analítica (0,42–0,82 m) supera la zanja; se informa como «rebosa en la referencia» y se compara si el modelo rebosa, no la subida.
+
 Lista cerrada: G1–G13, como mucho 3 pasadas cada una. `Release`; mismas cargas y aperturas para las tres opciones. Lo que salga fuera va a «Pendiente».
 
 ## Plan

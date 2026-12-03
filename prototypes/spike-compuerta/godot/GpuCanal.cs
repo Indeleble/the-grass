@@ -105,10 +105,10 @@ Ch getCh(int i, int x, int y) {
 }
 
 // link parameters W, B, L, H, K, F of link d owned by cell i (j = its neighbour)
-void linkP(int i, int j, int d, Ch c, out float W, out float B, out float L, out float H, out float K, out bool F) {
-    W = 0.0; B = 0.0; L = p.dx; H = 3.0e38; K = 0.0; F = false;
+void linkP(int i, int j, int d, Ch c, out float W, out float B, out float L, out float H, out float K, out float F) {
+    W = 0.0; B = 0.0; L = p.dx; H = 3.0e38; K = 0.0; F = 0.0;
 #if MODE == 2 || MODE == 3 || MODE == 4
-    if (c.k >= 0) { int b = c.k * 44 + 8 + d * 6; W = cst[b]; B = cst[b + 1]; L = cst[b + 2]; H = cst[b + 3]; K = cst[b + 4]; F = cst[b + 5] != 0.0; }
+    if (c.k >= 0) { int b = c.k * 44 + 8 + d * 6; W = cst[b]; B = cst[b + 1]; L = cst[b + 2]; H = cst[b + 3]; K = cst[b + 4]; F = cst[b + 5]; }
 #endif
 #if MODE == 3 || MODE == 4
     else if (c.r >= 0 && d < 2) {
@@ -145,7 +145,7 @@ float inertial(float q, float h, float slope, float kl) {
 }
 
 int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, inout float qo, inout float qc, inout float rem) {
-    float W, B, L, H, K; bool F;
+    float W, B, L, H, K; float F;
     linkP(i, j, d, ci, W, B, L, H, K, F);
     precise float flux = 0.0;
     if (d < 2) {
@@ -153,13 +153,16 @@ int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, 
         if (ho > p.hmin) { precise float slope = (ej - ei) / p.dx; qo = inertial(qo, ho, slope, 0.0); flux += qo * (p.dx - W); } else qo = 0.0;
     }
     if (W > 0.0) {
-        precise float hc = min(max(ei, ej) - B, H);
+        precise float hr = max(ei, ej) - B;
+        precise float hc = min(hr, H);
         if (hc > p.hmin) {
-            precise float fe = F ? B + 0.5 * hc : -3.0e38;
+            bool touch = F < 1.5 || hr > H; // S-7e: a gate leaf above the water is an open channel
+            precise float fe = (F != 0.0 && touch) ? B + 0.5 * hc : -3.0e38;
+            precise float kk = touch ? K : 0.0;
             precise float slope = (max(ej, fe) - max(ei, fe)) / L;
-            qc = inertial(qc, hc, slope, K / (2.0 * L)); flux += qc * W;
+            qc = inertial(qc, hc, slope, kk / (2.0 * L)); flux += qc * W;
         } else qc = 0.0;
-    }
+    } else qc = 0.0; // S-7e: ADR-0020 D1
     int m = 0;
     if (flux != 0.0) {
         bool pos = flux > 0.0;
@@ -394,7 +397,7 @@ void main() {
             idx[i] = n++;
             rows.AddRange(new[] { g.Wc[i], g.Zc[i], g.Lc[i], float.IsPositiveInfinity(g.Zr[i]) ? Big : g.Zr[i], g.Ws[i], g.Nd[i], g.Inlet[i] ? 1f : 0f, g.Sink[i] ? 1f : 0f });
             for (int d = 0; d < Geo.NL; d++)
-                rows.AddRange(new[] { g.W[d][i], g.B[d][i], g.L[d][i] > 0 ? g.L[d][i] : Geo.DefaultLength(g.Dx, d), float.IsPositiveInfinity(g.H[d][i]) ? Big : g.H[d][i], g.K[d][i], g.Free[d][i] ? 1f : 0f });
+                rows.AddRange(new[] { g.W[d][i], g.B[d][i], g.L[d][i] > 0 ? g.L[d][i] : Geo.DefaultLength(g.Dx, d), float.IsPositiveInfinity(g.H[d][i]) ? Big : g.H[d][i], g.K[d][i], g.Gate[d][i] ? 2f : g.Free[d][i] ? 1f : 0f }); // S-7e: 2 = gate
         }
         return (idx, rows.ToArray(), n);
     }

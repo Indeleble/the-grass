@@ -32,7 +32,7 @@ public sealed class CosteP { public int lado_celdas { get; set; } public int[] a
 public sealed class Cfg
 {
     public AguaP agua { get; set; } = new(); public LineaP linea { get; set; } = new(); public ConductoP conducto { get; set; } = new();
-    public CompuertaP compuerta { get; set; } = new(); public FuentesP fuentes { get; set; } = new(); public PozosP pozos { get; set; } = new(); public CosteP coste { get; set; } = new();
+    public CompuertaP compuerta { get; set; } = new(); public FuentesP fuentes { get; set; } = new(); public PozosP pozos { get; set; } = new(); public CosteP coste { get; set; } = new(); public GateP gate { get; set; } = new();
     public static Cfg Load(string path) => JsonSerializer.Deserialize<Cfg>(File.ReadAllText(path)) ?? throw new InvalidOperationException(path);
 }
 

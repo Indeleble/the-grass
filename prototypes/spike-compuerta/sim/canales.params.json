@@ -56,6 +56,31 @@
     "aperturas": [1.0, 0.5, 0.0, 1.0],
     "pasos_por_fase": 120
   },
+  "gate": {
+    "_nota": "S-7e (2026-12-03). k_valores: Borda-Carnot K = (1/(cc*r) - 1)^2 con cc = 0,61 (análisis propio); 1 = sin hoja en el agua. perdida_compuerta 2,7 = 1/0,61^2 (Cd de compuerta de arista viva); rango 2,0-4,0 = Cd 0,71-0,5.",
+    "opciones": ["F2", "GK", "GR"],
+    "aperturas": [1.0, 0.9, 0.75, 0.5, 0.25, 0.1, 0.0, 1.0],
+    "pasos_por_fase": 120,
+    "ultimos": 10,
+    "ventana_oscilacion": 60,
+    "cc": 0.61,
+    "cd_banda": [0.5, 0.7],
+    "k_aperturas": [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0],
+    "k_valores": [0.0, 236.95, 30.885, 5.1925, 1.4062, 0.6748, 0.0],
+    "perdida_compuerta": 2.7,
+    "perdidas_rango": [2.0, 2.7, 4.0],
+    "profundidad_acequia_m": 0.3,
+    "s1": {
+      "largo_m": 400,
+      "ancho_m": 20,
+      "deposito_celdas": 3,
+      "fondo_deposito_m": 0.1,
+      "nivel_inicial_m": 0.22,
+      "aporte_m3s": 0.0,
+      "ancho_canal_m": 0.5,
+      "x_control_m": 300
+    }
+  },
   "fuentes": {
     "celdas": 64,
     "pasos": 1000,

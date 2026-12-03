@@ -1,6 +1,6 @@
-# SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7c acequias libres (copiado de spike-coste-canales) / Fecha: 2026-12-03
+# SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7e compuerta (copiado de spike-acequias-libres) / Fecha: 2026-12-03
 # Prints the dotnet / Godot processes that are not this worktree's (another session using the machine), the CPU load and the GPU load.
-$me = 'spike-acequias-libres'
+$me = 'spike-compuerta'
 $procs = Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(dotnet|Godot.*)\.exe$' -and $_.CommandLine -notmatch 'VBCSCompiler|MSBuild\.dll|vstest' -and $_.CommandLine -notmatch $me }
 $other = @($procs | ForEach-Object { "$($_.ProcessId):$($_.Name)" })
 $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average

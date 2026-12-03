@@ -11,6 +11,7 @@ public sealed class Caso
     public bool PlannerMinLength;
     public bool PlannerChannelAware; // S-7b option SCp
     public Action<Caso, int>? BeforeStep; // ChannelEdits at a step boundary (gate)
+    public Action<CanalWater>? AfterSub; // S-7e: fixed-level pond (Dirichlet boundary), after every substep
     public Func<Geo, int, bool> CountsEast = (_, _) => false; // control column (E faces) for the discharge
     public HashSet<int> Canal = new();
 }
@@ -336,6 +337,7 @@ public static class Escenarios
         "C3K" => Conducto(c, "C3K", 0f),
         "C3KF" => Conducto(c, "C3KF", 0f),
         "compuerta" => Compuerta(c),
+        _ when name.StartsWith("S1-") || name.StartsWith("S2-") => Gates.Named(c, name), // S-7e
         _ => throw new ArgumentException(name)
     };
 
@@ -343,6 +345,7 @@ public static class Escenarios
     public static CanalWater RunTwin(Cfg c, Caso cs, int threads, out List<int> ns)
     {
         var p = c.agua; var m = new CanalWater(cs.G, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength, PlannerChannelAware = cs.PlannerChannelAware }; // S-7c: SCp too
+        if (cs.AfterSub != null) m.AfterSubstep = _ => cs.AfterSub(m);
         double carry = 0;
         for (int s = 0; s < cs.Steps; s++)
         {

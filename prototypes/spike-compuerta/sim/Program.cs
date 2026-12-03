@@ -32,7 +32,14 @@ public static class Program
                     else Libre.RunBatch(c, log, th, w, opts);
                     break;
                 }
-            default: log.Line("commands: linea conducto compuerta fuentes pozos det"); break;
+            // S-7e: gate --which s1|s2|sk|det
+            case "gate":
+                {
+                    string w = Opt("which") ?? "s1";
+                    if (w == "s1") Gates.RunS1(c, log, th); else if (w == "s2") Gates.RunS2(c, log, th); else if (w == "sk") Gates.RunSK(c, log, th); else if (w == "debug") Gates.Debug(c, log); else Gates.RunDet(c, log);
+                    break;
+                }
+            default: log.Line("commands: linea conducto compuerta fuentes pozos det gate"); break;
         }
         return 0;
     }
