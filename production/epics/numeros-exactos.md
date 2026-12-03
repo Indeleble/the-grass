@@ -1,6 +1,6 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (11 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 1
-> **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.Simulation`)
+> **Capa**: Base · **Estado**: Lista · **Historias**: 13 (13 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 1
+> **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general
 Cantidades en `long` de unidad mínima, `Ratio` y acumulador racional compartido, y reales en `double` con `DetMath` propio sin FMA, con vectores dorados. Como primera épica de la Base incluye las reglas de calidad de los `.csproj` (`TreatWarningsAsErrors`, `Nullable`) y la ampliación del test de arquitectura (sin `float` salvo la lista cerrada del caudal, sin Godot, sin `Random` ni `DateTime`). Su primera historia hace de piloto del flujo TDD.
@@ -10,6 +10,7 @@ Cantidades en `long` de unidad mínima, `Ratio` y acumulador racional compartido
 |---|---|---|
 | ADR-0004 | `long` por magnitud, `Ratio`, `RationalAccumulator`; `double` con `DetMath`; exención nominal del caudal `float32` | aprobado |
 | ADR-0011 | Reglas de referencias entre ensamblados que comprueba el test de arquitectura | aprobado |
+| ADR-0021 D1, D6 | Los tipos numéricos exactos viven en `ModApi`; superficie con versión y lista dorada | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -24,13 +25,14 @@ Cantidades en `long` de unidad mínima, `Ratio` y acumulador racional compartido
 Los demás TR que cita ADR-0004 (terra-003, alm-002, nec-002, obras-001, edif-001, trab-002, suelo-005, proc-003, proc-004, recur-002, clima-002, cult-004, ciclo-002, atrib-001, ocio-006, cam-010, mapa-009) usan estos tipos y se cierran en la épica de su sistema.
 
 ## Bloqueos
-- **Bloqueado (ADR-0021, sin escribir):** qué tipos (`DetMath`, `Ratio`) expone `ModApi`, que no puede referenciar `Simulation` (manifiesto, pregunta 2; revisión M8). El resto de la épica no depende.
+Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos expone `ModApi`: cantidades, `Ratio`, `RationalAccumulator`, `DetMath` y `Distributions` viven en `src/ModApi/Numerics/`. `Apportion` y la suma por particiones se quedan en `Simulation`.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Ratio, la fracción exacta (piloto TDD)](../stories/numeros-exactos/historia-001-ratio-exacto.md) · S | Lógica | Lista | 0004 |
-| 012 | [`default(Ratio)` vale 0/1](../stories/numeros-exactos/historia-012-ratio-default-cero.md) · S · va tras la 001 y antes de la 003 | Lógica | Lista | 0004 |
+| 013 | [Mover `Ratio` a `ModApi`](../stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md) · S · refactor, tras la 001 y antes de la 012 | Lógica | Lista | 0021, 0004 |
+| 012 | [`default(Ratio)` vale 0/1](../stories/numeros-exactos/historia-012-ratio-default-cero.md) · S · va tras la 013 y antes de la 003 | Lógica | Lista | 0004, 0021 |
 | 002 | [Cantidades en `long` por magnitud](../stories/numeros-exactos/historia-002-cantidades-por-magnitud.md) · M | Lógica | Lista | 0004 |
 | 003 | [Acumulador racional sin deriva](../stories/numeros-exactos/historia-003-acumulador-racional.md) · S | Lógica | Lista | 0004 |
 | 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Lista | 0004 |
@@ -40,15 +42,15 @@ Los demás TR que cita ADR-0004 (terra-003, alm-002, nec-002, obras-001, edif-00
 | 008 | [`DetMath` seno, coseno, potencias y conversión](../stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md) · M | Lógica | Lista | 0004 |
 | 009 | [Distribuciones reales](../stories/numeros-exactos/historia-009-distribuciones.md) · M | Lógica | Lista | 0004, 0005 |
 | 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Lista | 0004 |
-| 011 | [Tipos numéricos en `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0004 |
+| 011 | [Test de superficie de `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · S | Integración | Lista | 0021, 0004 |
 
 **Readiness de la 001** (`/story-readiness`, 2026-12-03): **READY**. Especificación aprobada, ADR-0004 aprobado y en su versión (2026-11-30), manifiesto 2026-12-03c, 2 archivos, 4 criterios más rendimiento, sin dependencias ni preguntas abiertas. Dos salvedades: TR-determinismo-004 figura como `resuelto` (vigente según la leyenda del registro; la lista de la skill dice `activo`), y antes de `/dev-story` hace falta el permiso del usuario para las dos carpetas nuevas.
 
-Orden: 001 → 012 → 002 a 011. La 012 (decisión del usuario, 2026-12-03: `default(Ratio)` = 0/1) va antes que la 003, que ya almacena `Ratio`. La dependencia 003 → 012 está anotada aquí y en la 012; la ficha de la 003 no la recoge todavía.
+Orden: 001 → 013 → 012 → 002 a 010 → 011. La 013 mueve `Ratio` a `ModApi` (ADR-0021 D1); la 012 (`default(Ratio)` = 0/1) va antes que la 003, que ya almacena `Ratio`.
 
 Notas de la división (2026-12-03):
 - Las reglas de calidad de los `.csproj` ya están en `Directory.Build.props`: ninguna historia las crea.
-- Carpetas nuevas `src/Simulation/Numerics/` y `tests/Simulation.Tests/Numerics/`: permiso del usuario antes de la 001 (no concedido).
+- Carpetas nuevas `src/Simulation/Numerics/` y `tests/Simulation.Tests/Numerics/`: permiso del usuario antes de la 001. `src/ModApi/Numerics/`: permiso antes de la 013.
 - El criterio 8 de ADR-0005 (arquitectura) se cubre aquí, en la 006. Los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli) quedan sin historia: dependen de un segundo equipo, del juego exportado y de la épica del bucle.
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: historia 010 con la pieza mínima de suma por particiones; el reparto entre hilos es de bucle-y-hash]`
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: dominio inicial de DetMath, el probado en SP-4 (historia 007)]`

@@ -13,11 +13,11 @@
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3 (seno, coseno y raíz bit a bit); criterios de ADR-0004 (D6, D7, D10)
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09
 **Requisitos**: TR-determinismo-003
-**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado)
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado): `DetMath` vive en `TheGrass.ModApi.Numerics`
 **Resumen del ADR**: seno y coseno propios, `Pow(x, y) = Exp(y · Log(x))`, potencias enteras por productos en orden fijo y una única función comprobada de `double` a entero.
-**Versión del ADR**: 2026-11-30
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna (solo Simulation)
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: seno, coseno y potencias por `DetMath`; `double` → entero solo con la función que comprueba el rango; vectores dorados.
 - Prohibido: trascendentes de `System.Math`, FMA; `NaN` o infinito en el estado.
@@ -40,7 +40,7 @@
 - Tabla de Tobler (ADR-0014).
 
 ## Archivos
-- src/Simulation/Numerics/DetMath.cs
+- src/ModApi/Numerics/DetMath.cs
 - tests/Simulation.Tests/Numerics/DetMathTrigTests.cs
 - tests/Simulation.Tests/Numerics/DetMathPowAndConversionTests.cs
 - tests/Simulation.Tests/Numerics/DecimalReference.cs
