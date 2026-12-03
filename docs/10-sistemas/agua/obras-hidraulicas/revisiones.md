@@ -42,6 +42,13 @@ Huellas (git hash-object):
 - docs/10-sistemas/agua/hidrologia/especificacion.md: 90e32d718c886c2fb5a8dd54ba2f91f9429909d1
 - .claude/skills/design-review/SKILL.md: 2309d98c9c53d4c085aa81026d1efbbf3315c78b
 
+## Cambio admin (2026-12-03): acequias con trazado libre
+Decisiones del usuario (2026-12-03). Modo admin; `estado` sin cambios.
+- Reglas 1–4 y F1: curva libre como la de caminos; cadena 4-conexa de caras con el largo real del trazo por cara (L pasa a L_i, calculado); obra visible sobre la curva; enlace en diagonal apagado. Detalle: ADR-0020 / S-7c.
+- Parámetro nuevo `radio_curva_min_acequia_m` por tipo; valor y rango `[PREGUNTA: lo fija el spike S-7c]`.
+- Casos límite 14 precisado y 18 nuevo; «esquina en diagonal» pasa a «trazado libre, S-7c y ADR-0020».
+- `pruebas.md`: CA-03 precisado; nuevos CA-39 a CA-41. La regla 5 no cambia.
+
 ## Cambio admin (2026-11-30): revisión cruzada
 N2 y N3 (y la marca de la regla 3 y de la regla 8, antes `[PREGUNTA: aplicada la recomendada]`) pasan a «decisión del usuario, 2026-11-30» y desaparecen de las preguntas abiertas. Sin cambio de reglas ni de `pruebas.md`. La entrada siguiente conserva su texto original.
 

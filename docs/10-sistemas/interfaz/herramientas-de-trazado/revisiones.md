@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-12-03): acequias con trazado libre
+Decisión del usuario (2026-12-03): la herramienta de acequias tiene la misma libertad que la de caminos. En la base solo se amplía el alcance: guías de la regla 11, `tolerancia_trazo_libre_m` y el ajuste del trazo libre valen también para acequias (reglas y criterios en `extension.md` y `pruebas-extension.md`). `estado` sin cambios; sin criterios nuevos en `pruebas.md`.
+
 ## Cambio admin (2026-12-03): guardado y choques del manifiesto
 - Restos de ADR-0023 (aprobado el 2026-12-03): en la consulta de clima de un sitio (regla 16 y dependencias), «por sitio» es la celda de microclima de 8 m (D1). Decisiones del usuario; `estado` sin cambios. Criterio nuevo CA-96.
 

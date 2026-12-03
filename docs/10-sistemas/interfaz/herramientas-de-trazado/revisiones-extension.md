@@ -11,6 +11,14 @@ relacionados:
 
 # Revisiones — Herramientas de trazado, extensión
 
+## Cambio admin (2026-12-03): acequias con trazado libre
+Decisiones del usuario (2026-12-03). Modo admin; `estado` sin cambios.
+- Reglas 28, 30, 31 y 32: la herramienta de acequias tiene la misma libertad que la de caminos (puntos, rectas y arcos, trazo libre con `tolerancia_trazo_libre_m`, imán, guías). Sustituye la decisión del 2026-11-30 de la regla 32 (secuencia de caras más próxima a la recta) y, para acequias, la de la regla 30 (sin guías).
+- E2: cadena 4-conexa que sigue la curva, con el largo real del trazo por cara (SC de S-7 generalizada); la malla sigue la curva; enlace en diagonal apagado. Detalle: ADR-0020 / S-7c.
+- Radio mínimo por tipo (`radio_curva_min_acequia_m`, en obras hidráulicas), causa «ajustada» `radio_curva_min`; valor y rango pendientes de S-7c.
+- `pruebas-extension.md`: CE-10, CE-12 y CE-21 precisados; nuevos CE-92 a CE-99. `conducto_no_admitido` sin cambios.
+- Preguntas abiertas: 3 nuevas.
+
 ## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
 Fuente: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones». Modo admin; `estado` sin cambios.
 - **E2** y regla de las acequias: la secuencia de caras es la de una cadena 4-conexa de celdas; la esquina en diagonal queda apagada hasta ADR-0020 (S-7).
