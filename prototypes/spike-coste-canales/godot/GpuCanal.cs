@@ -1,4 +1,5 @@
 // SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) canales de cara en el núcleo fusionado de la GPU / Fecha: 2026-12-03
+// S-7b (2026-12-03): modes 3 (packed by index) and 4 (packed by tile), tile flag (FLAG) with a uniform fast path, bindings 16–19.
 // Fused kernel (one dispatch per substep, 16×16 workgroups, every tile dispatched) with face channels. Same arithmetic as the twin
 // (sim/Solver.cs) except pow vs cbrt. Each thread owns the links of its cell (E, S and, in sparse mode, SE, SW, E2, S2), shares the
 // moves in shared memory and recomputes the incoming links of other tiles from the owner's inputs (same function, same inputs).
@@ -18,7 +19,15 @@ public sealed class GpuCanal : IDisposable
 
     private const string Src = @"#version 450
 #define MODE __MODE__
+#define FLAG __FLAG__
+#define EXT 0x20000000u
+#define INL 0x08000000u
+#define SNK 0x10000000u
 layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+layout(set = 0, binding = 16, std430) restrict readonly buffer PR { uvec4 prec[]; };
+layout(set = 0, binding = 17, std430) restrict readonly buffer TB { uint tb[]; };
+layout(set = 0, binding = 18, std430) restrict readonly buffer D2I { vec2 d2in[]; };
+layout(set = 0, binding = 19, std430) restrict writeonly buffer D2O { vec2 d2out[]; };
 layout(set = 0, binding = 0, std430) restrict readonly buffer ZB { float z[]; };
 layout(set = 0, binding = 1, std430) restrict readonly buffer VI { int vin[]; };
 layout(set = 0, binding = 2, std430) restrict writeonly buffer VO { int vout[]; };
@@ -36,7 +45,7 @@ layout(set = 0, binding = 13, std430) restrict readonly buffer DT { uint dT[]; }
 layout(set = 0, binding = 14, std430) restrict readonly buffer QCI { vec2 qcin[]; };
 layout(set = 0, binding = 15, std430) restrict writeonly buffer QCO { vec2 qcout[]; };
 layout(push_constant, std430) uniform P {
-    int nx; int ny; int k; int pad0;
+    int nx; int ny; int k; int ntx;
     float dt; float dx; float g; float n2;
     float hmin; float unit; float uToD; float toU;
 } p;
@@ -44,17 +53,48 @@ layout(push_constant, std430) uniform P {
 const int OX[6] = int[6](1, 0, 1, -1, 2, 0);
 const int OY[6] = int[6](0, 1, 1, 1, 0, 2);
 shared int sm[6][256];
+bool gCh; // this workgroup runs the channel path (uniform per workgroup: tile flag)
 
-struct Ch { bool has; int k; float wc; float zc; float lc; float zr; float ws; int nd; bool inlet; bool sink; };
+// k: S-7 row (modes 2, and 3/4 for extended cells) or -1; r: packed record (modes 3/4) or -1
+struct Ch { bool has; int k; int r; float wc; float zc; float lc; float zr; float ws; int nd; bool inlet; bool sink; uvec4 pw; };
 
-Ch getCh(int i) {
-    Ch c; c.has = false; c.k = -1; c.wc = 0.0; c.zc = 0.0; c.lc = 0.0; c.zr = 3.0e38; c.ws = 0.0; c.nd = 0; c.inlet = false; c.sink = false;
+void readRow(inout Ch c, int k) {
+    int b = k * 44; c.has = true; c.k = k;
+    c.wc = cst[b]; c.zc = cst[b + 1]; c.lc = cst[b + 2]; c.zr = cst[b + 3]; c.ws = cst[b + 4]; c.nd = int(cst[b + 5]);
+    c.inlet = cst[b + 6] != 0.0; c.sink = cst[b + 7] != 0.0;
+}
+
+int recOf(int i, int x, int y) {
+#if MODE == 3
+    return idx[i];
+#elif MODE == 4
+    int b = ((y >> 4) * p.ntx + (x >> 4)) * 12;
+    int base = int(tb[b]); if (base < 0) return -1;
+    int li = ((y & 15) << 4) | (x & 15); int w = li >> 5; uint m = tb[b + 1 + w];
+    uint bit = 1u << uint(li & 31); if ((m & bit) == 0u) return -1;
+    uint pre = (tb[b + 9 + (w >> 2)] >> uint((w & 3) * 8)) & 0xFFu;
+    return base + int(pre) + bitCount(m & (bit - 1u));
+#else
+    return -1;
+#endif
+}
+
+Ch getCh(int i, int x, int y) {
+    Ch c; c.has = false; c.k = -1; c.r = -1; c.wc = 0.0; c.zc = 0.0; c.lc = 0.0; c.zr = 3.0e38; c.ws = 0.0; c.nd = 0; c.inlet = false; c.sink = false; c.pw = uvec4(0u);
+    if (!gCh) return c;
 #if MODE == 2
     int k = idx[i];
-    if (k >= 0) {
-        int b = k * 44; c.has = true; c.k = k;
-        c.wc = cst[b]; c.zc = cst[b + 1]; c.lc = cst[b + 2]; c.zr = cst[b + 3]; c.ws = cst[b + 4]; c.nd = int(cst[b + 5]);
-        c.inlet = cst[b + 6] != 0.0; c.sink = cst[b + 7] != 0.0;
+    if (k >= 0) readRow(c, k);
+#elif MODE == 3 || MODE == 4
+    int r = recOf(i, x, y);
+    if (r >= 0) {
+        uvec4 w = prec[r]; c.has = true; c.r = r; c.pw = w;
+        if ((w.w & EXT) != 0u) readRow(c, int(w.w & 0x1FFFFFFFu));
+        else {
+            precise float wc = float(w.x & 0xFFFFu) * 0.01; c.wc = wc;
+            if (w.x != 0u) { precise float zc = z[i] - float(w.x >> 16) * 0.0001; c.zc = zc; precise float lc = float((w.w >> 18) & 0x1FFu) * 0.01; c.lc = lc; }
+            c.inlet = (w.w & INL) != 0u; c.sink = (w.w & SNK) != 0u;
+        }
     }
 #elif MODE == 1
     uint t = dT[i];
@@ -67,8 +107,18 @@ Ch getCh(int i) {
 // link parameters W, B, L, H, K, F of link d owned by cell i (j = its neighbour)
 void linkP(int i, int j, int d, Ch c, out float W, out float B, out float L, out float H, out float K, out bool F) {
     W = 0.0; B = 0.0; L = p.dx; H = 3.0e38; K = 0.0; F = false;
-#if MODE == 2
-    if (c.has) { int b = c.k * 44 + 8 + d * 6; W = cst[b]; B = cst[b + 1]; L = cst[b + 2]; H = cst[b + 3]; K = cst[b + 4]; F = cst[b + 5] != 0.0; }
+#if MODE == 2 || MODE == 3 || MODE == 4
+    if (c.k >= 0) { int b = c.k * 44 + 8 + d * 6; W = cst[b]; B = cst[b + 1]; L = cst[b + 2]; H = cst[b + 3]; K = cst[b + 4]; F = cst[b + 5] != 0.0; }
+#endif
+#if MODE == 3 || MODE == 4
+    else if (c.r >= 0 && d < 2) {
+        uint w = d == 0 ? c.pw.y : c.pw.z;
+        if (w != 0u) {
+            precise float ww = float(w & 0xFFFFu) * 0.01; W = ww;
+            precise float bb = max(z[i], z[j]) - float(w >> 16) * 0.0001; B = bb;
+            precise float ll = float((c.pw.w >> uint(d * 9)) & 0x1FFu) * 0.01; L = ll;
+        }
+    }
 #elif MODE == 1
     if (d < 2) { uint w = d == 0 ? dE[i] : dS[i]; if (w != 0u) { W = float(w & 0xFFFFu) / 100.0; B = max(z[i], z[j]) - float(w >> 16) / 100.0; } }
 #endif
@@ -127,8 +177,8 @@ bool linkExists(int x, int y, int d, Ch c, int i) {
     int xx = x + OX[d], yy = y + OY[d];
     if (xx < 0 || xx >= p.nx || yy >= p.ny) return false;
     if (d < 2) return true;
-#if MODE == 2
-    return c.has && cst[c.k * 44 + 8 + d * 6] > 0.0;
+#if MODE == 2 || MODE == 3 || MODE == 4
+    return c.k >= 0 && cst[c.k * 44 + 8 + d * 6] > 0.0;
 #else
     return false;
 #endif
@@ -137,8 +187,11 @@ bool linkExists(int x, int y, int d, Ch c, int i) {
 // dynamic state of the links of a cell: qc[0..5], rem[2..5] (rem of E and S live in qin)
 void loadDyn(Ch c, int i, inout float dy[10]) {
     for (int t = 0; t < 10; t++) dy[t] = 0.0;
-#if MODE == 2
-    if (c.has) { int b = c.k * 12; for (int t = 0; t < 10; t++) dy[t] = din[b + t]; }
+#if MODE == 2 || MODE == 3 || MODE == 4
+    if (c.k >= 0) { int b = c.k * 12; for (int t = 0; t < 10; t++) dy[t] = din[b + t]; }
+#endif
+#if MODE == 3 || MODE == 4
+    else if (c.r >= 0) { vec2 q = d2in[c.r]; dy[0] = q.x; dy[1] = q.y; }
 #elif MODE == 1
     vec2 q = qcin[i]; dy[0] = q.x; dy[1] = q.y;
 #endif
@@ -147,18 +200,29 @@ void loadDyn(Ch c, int i, inout float dy[10]) {
 void main() {
     int lx = int(gl_LocalInvocationID.x), ly = int(gl_LocalInvocationID.y), li = ly * 16 + lx;
     int x = int(gl_GlobalInvocationID.x), y = int(gl_GlobalInvocationID.y);
+    int wg = int(gl_WorkGroupID.y) * p.ntx + int(gl_WorkGroupID.x);
+#if MODE == 0
+    gCh = false;
+#elif MODE == 4
+    gCh = tb[wg * 12 + 11] != 0u;
+#elif FLAG == 1
+    gCh = tb[wg] != 0u;
+#else
+    gCh = true;
+#endif
+    int nl = gCh ? 6 : 2;
     bool inside = x < p.nx && y < p.ny;
     int i = y * p.nx + x;
     int mo[6] = int[6](0, 0, 0, 0, 0, 0);
     Ch ci; int vi = 0; float ei = 0.0;
     if (inside) {
-        ci = getCh(i); vi = vin[i]; ei = eta(i, vi, ci);
+        ci = getCh(i, x, y); vi = vin[i]; ei = eta(i, vi, ci);
         vec4 qs = qin[i];
         float dy[10]; loadDyn(ci, i, dy);
-        for (int d = 0; d < 6; d++) {
+        for (int d = 0; d < nl; d++) {
             if (!linkExists(x, y, d, ci, i)) { if (d == 0) { qs.x = 0.0; qs.y = 0.0; } if (d == 1) { qs.z = 0.0; qs.w = 0.0; } continue; }
             int j = (y + OY[d]) * p.nx + x + OX[d];
-            Ch cj = getCh(j); int vj = vin[j]; float ej = eta(j, vj, cj);
+            Ch cj = getCh(j, x + OX[d], y + OY[d]); int vj = vin[j]; float ej = eta(j, vj, cj);
             float qo = d == 0 ? qs.x : (d == 1 ? qs.z : 0.0);
             float rem = d == 0 ? qs.y : (d == 1 ? qs.w : dy[4 + d]);
             float qc = dy[d];
@@ -167,8 +231,11 @@ void main() {
             dy[d] = qc;
         }
         qout[i] = qs;
-#if MODE == 2
-        if (ci.has) { int b = ci.k * 12; for (int t = 0; t < 10; t++) dout[b + t] = dy[t]; }
+#if MODE == 2 || MODE == 3 || MODE == 4
+        if (ci.k >= 0) { int b = ci.k * 12; for (int t = 0; t < 10; t++) dout[b + t] = dy[t]; }
+#endif
+#if MODE == 3 || MODE == 4
+        else if (ci.r >= 0) d2out[ci.r] = vec2(dy[0], dy[1]);
 #elif MODE == 1
         qcout[i] = vec2(dy[0], dy[1]);
 #endif
@@ -177,12 +244,12 @@ void main() {
     barrier();
     if (inside) {
         int val = vi - mo[0] - mo[1] - mo[2] - mo[3] - mo[4] - mo[5];
-        for (int d = 0; d < 6; d++) {
+        for (int d = 0; d < nl; d++) {
             int sx = x - OX[d], sy = y - OY[d];
             if (sx < 0 || sx >= p.nx || sy < 0) continue;
             int lsx = lx - OX[d], lsy = ly - OY[d];
             if (lsx >= 0 && lsx < 16 && lsy >= 0 && lsy < 16) { val += sm[d][lsy * 16 + lsx]; continue; }
-            int si = sy * p.nx + sx; Ch cs = getCh(si);
+            int si = sy * p.nx + sx; Ch cs = getCh(si, sx, sy);
             if (!linkExists(sx, sy, d, cs, si)) continue;
             int vs = vin[si]; float es = eta(si, vs, cs);
             vec4 q4 = qin[si]; float dy2[10]; loadDyn(cs, si, dy2);
@@ -235,27 +302,38 @@ void main() {
 }";
 
     private readonly RenderingDevice _rd;
-    private readonly Rid[] _b = new Rid[16];
+    private readonly Rid[] _b = new Rid[20];
     private readonly Rid _sh, _pipe, _set0, _set1;
-    private readonly Geo _g; private readonly AguaP _p; private readonly int _mode; private readonly int _nCh;
+    private readonly Geo _g; private readonly AguaP _p; private readonly int _mode; private readonly int _nCh; private readonly bool _flag;
     private readonly byte[] _push = new byte[48];
     private readonly int _maxSub;
     public long UnitsIn, UnitsOut, UnitsStart;
     public string Device => _rd.GetDeviceName();
     public int Channels => _nCh;
     public long ChannelBytes { get; }
+    public int MarkedTiles { get; }
+    public int ExtendedCells { get; }
 
-    public GpuCanal(RenderingDevice rd, Geo g, AguaP p, int mode, int[] v0, int maxSub = 4096)
+    /// <summary>mode: 0 none, 1 dense, 2 S-7 sparse, 3 packed by index, 4 packed by tile (always flagged); flag: tile flag (modes 2, 3).</summary>
+    public GpuCanal(RenderingDevice rd, Geo g, AguaP p, int mode, int[] v0, bool flag = false, int maxSub = 4096)
     {
-        _rd = rd; _g = g; _p = p; _mode = mode; _maxSub = maxSub; int n = g.N;
-        _sh = Compile(_rd, Src.Replace("__MODE__", mode.ToString()));
+        _rd = rd; _g = g; _p = p; _mode = mode; _maxSub = maxSub; _flag = flag || mode == 4; int n = g.N;
+        _sh = Compile(_rd, Src.Replace("__MODE__", mode.ToString()).Replace("__FLAG__", _flag ? "1" : "0"));
         _pipe = _rd.ComputePipelineCreate(_sh);
         _b[0] = Buf(Bytes(g.Z)); _b[1] = Buf(Bytes(v0)); _b[2] = Buf(Bytes(v0));
         _b[3] = Buf(new byte[(long)n * 16]); _b[4] = Buf(new byte[(long)n * 16]);
         var (idx, cst, nCh) = Sparse(g); _nCh = nCh;
-        _b[5] = Buf(mode == 2 ? Bytes(idx) : new byte[4]);
-        _b[6] = Buf(mode == 2 && nCh > 0 ? Bytes(cst) : new byte[4 * CsStride]);
-        _b[7] = Buf(new byte[Math.Max(1, nCh) * DynStride * 4]); _b[8] = Buf(new byte[Math.Max(1, nCh) * DynStride * 4]);
+        int tiles = ((g.Nx + 15) / 16) * ((g.Ny + 15) / 16);
+        var flags = Packing.TileFlags(g, out int marked); MarkedTiles = marked;
+        var (pidx, prec, _, ext) = Packing.ByIndex(g); ExtendedCells = ext;
+        bool packed = mode == 3 || mode == 4;
+        // S-7 rows: whole table in mode 2; in the packed modes only needed by extended cells (the table stays row-indexed here;
+        // the memory count below charges only the extended rows)
+        bool needRows = mode == 2 || (packed && ext > 0);
+        _b[5] = Buf(mode == 2 || mode == 3 ? Bytes(mode == 2 ? idx : pidx) : new byte[4]);
+        _b[6] = Buf(needRows && nCh > 0 ? Bytes(cst) : new byte[4 * CsStride]);
+        int dynRows = needRows ? Math.Max(1, nCh) : 1;
+        _b[7] = Buf(new byte[dynRows * DynStride * 4]); _b[8] = Buf(new byte[dynRows * DynStride * 4]);
         _b[9] = Buf(new byte[maxSub * 4]); _b[10] = Buf(new byte[4]);
         if (mode == 1)
         {
@@ -267,11 +345,21 @@ void main() {
         else
         {
             for (int k = 11; k <= 15; k++) _b[k] = Buf(new byte[16]);
-            ChannelBytes = mode == 2 ? (long)n * 4 + (long)nCh * (CsStride + 2 * DynStride) * 4 : 0;
+            long rows = (long)(CsStride + 2 * DynStride) * 4;
+            ChannelBytes = mode == 2 ? (long)n * 4 + nCh * rows : 0;
+            if (mode == 3) ChannelBytes = (long)n * 4 + (long)nCh * (16 + 2 * 8) + ext * rows;
+            if (mode == 4) ChannelBytes = (long)tiles * Packing.TileWords * 4 + (long)nCh * (16 + 2 * 8) + ext * rows;
+            if (_flag && mode != 4) ChannelBytes += tiles * 4L;
         }
+        uint[] tb = mode == 4 ? Packing.ByTile(g, flags).tiles : flags;
+        _recByTile = mode == 4;
+        _b[16] = Buf(packed && nCh > 0 ? Bytes(mode == 4 ? Packing.ByTile(g, flags).rec : prec) : new byte[16]);
+        _b[17] = Buf(Bytes(tb));
+        _b[18] = Buf(new byte[Math.Max(1, packed ? nCh : 1) * 8]); _b[19] = Buf(new byte[Math.Max(1, packed ? nCh : 1) * 8]);
         _set0 = Set(false); _set1 = Set(true);
         foreach (var x in v0) UnitsStart += x;
     }
+    private readonly bool _recByTile;
 
     public static Rid Compile(RenderingDevice rd, string src)
     {
@@ -289,7 +377,7 @@ void main() {
         for (int b = 0; b < _b.Length; b++)
         {
             int src = b;
-            if (swapped) src = b switch { 1 => 2, 2 => 1, 3 => 4, 4 => 3, 7 => 8, 8 => 7, 14 => 15, 15 => 14, _ => b };
+            if (swapped) src = b switch { 1 => 2, 2 => 1, 3 => 4, 4 => 3, 7 => 8, 8 => 7, 14 => 15, 15 => 14, 18 => 19, 19 => 18, _ => b };
             var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(_b[src]); u.Add(ru);
         }
         return _rd.UniformSetCreate(u, _sh, 0);
@@ -333,7 +421,15 @@ void main() {
     {
         var (idx, cst, n) = Sparse(_g);
         if (n != _nCh) throw new InvalidOperationException("channel cell set changed");
-        _rd.BufferUpdate(_b[6], 0, (uint)(cst.Length * 4), Bytes(cst));
+        if (_mode == 2 || ExtendedCells > 0) _rd.BufferUpdate(_b[6], 0, (uint)(cst.Length * 4), Bytes(cst));
+        if (_mode == 3 || _mode == 4)
+        {
+            var flags = Packing.TileFlags(_g, out _);
+            var (pidx, prec, _, ext) = Packing.ByIndex(_g);
+            if (ext != ExtendedCells) throw new InvalidOperationException("extended set changed");
+            var rec = _recByTile ? Packing.ByTile(_g, flags).rec : prec;
+            _rd.BufferUpdate(_b[16], 0, (uint)(rec.Length * 4), Bytes(rec));
+        }
     }
 
     private int _parity;
@@ -341,7 +437,7 @@ void main() {
     {
         var s = new Span<byte>(_push);
         float unit = (float)_p.UnitM3, area = _g.Dx * _g.Dx;
-        BitConverter.TryWriteBytes(s[0..], _g.Nx); BitConverter.TryWriteBytes(s[4..], _g.Ny); BitConverter.TryWriteBytes(s[8..], k);
+        BitConverter.TryWriteBytes(s[0..], _g.Nx); BitConverter.TryWriteBytes(s[4..], _g.Ny); BitConverter.TryWriteBytes(s[8..], k); BitConverter.TryWriteBytes(s[12..], (_g.Nx + 15) / 16);
         BitConverter.TryWriteBytes(s[16..], dt); BitConverter.TryWriteBytes(s[20..], _g.Dx); BitConverter.TryWriteBytes(s[24..], _p.g); BitConverter.TryWriteBytes(s[28..], _p.manning_n * _p.manning_n);
         BitConverter.TryWriteBytes(s[32..], _p.profundidad_min_flujo_m); BitConverter.TryWriteBytes(s[36..], unit); BitConverter.TryWriteBytes(s[40..], unit / area); BitConverter.TryWriteBytes(s[44..], 1f / unit);
     }
