@@ -3,7 +3,7 @@ titulo: Diseño técnico del núcleo del agua
 sistema: transversal
 estado: borrador
 fecha: 2026-12-03
-relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0023-microclima.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
+relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md, docs/30-investigacion/spike-esquina-canales.md, docs/30-investigacion/spike-coste-canales.md, docs/30-investigacion/spike-acequias-libres.md, docs/40-decisiones/adr-0023-microclima.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
 origen: sesión en paralelo adr-agua (sin usuario delante)
 ---
 
@@ -18,6 +18,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura:** §2, el caudal por cara (`flow`) queda en `float32` **solo como almacén**, única exención a la prohibición de `float` de ADR-0004 (decisión del usuario, 2026-12-02; TR-agua-023); §11, alcance del hash por solver (TR-determinismo-006); ajustes de render del adaptador de GPU por fijar (TR-agua-022).
 
 > **Actualizado 2026-12-03 con ADR-0023 (aprobado):** contrato de la lluvia de una tormenta (D7) en §2, §8 y §12.
+
+> **Actualizado 2026-12-03 con ADR-0020 (aprobado):** canales y obras hidráulicas en §2, §3, §4, §6 y §8 (el contrato de extracciones BT sustituye al anterior); cerradas las preguntas 2, 5 y 6. S-7d (coste del núcleo con 2.000 acequias) y S-7e, en curso.
 
 Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 
@@ -42,10 +44,21 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
 | `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. La fórmula del caudal sigue **(a contrastar)** con el prototipo |
-| `channelWidth` | entero de 16 bits | cm | 0 = sin canal. 50–100 para una acequia (§6) |
-| `channelBed` | entero de 16 bits | cm bajo la cota de la cara | Profundidad de la solera del canal |
+
+Los canales no son campos densos de cada cara: son una **tabla dispersa de clave natural por índice de cara** (`2i + d`), estado de la rejilla (ADR-0008 D4; ADR-0020 D1). **Hay canal mientras existe la fila**, no mientras el ancho efectivo sea mayor que 0.
+
+| Campo de la fila | Tipo | Unidad | Notas |
+|---|---|---|---|
+| `channelWidth` | `ushort` | cm | Ancho **nominal** del tipo (50 o 100) |
+| `channelBed` | `int32` | 0,1 mm bajo la cota de la cara | Solera (ADR-0008 D4) |
+| `channelLength` | `ushort` | mm | `L_k`, la parte uniforme `T/n` del largo del trazo; 2000 en recta alineada |
+| `opening` | `ushort` | milésimas (0–1000) | Apertura de la compuerta; 1000 sin compuerta |
+| `conduit` | marca | — | Una de las dos caras de un conducto bajo muro (§6) |
+
+El solver guarda además el caudal de canal de la cara y el del enlace de conducto, en `float32` de almacén (ADR-0020 D9; ver la exención, abajo).
 
 **Exención de `float` (revisión de arquitectura del 2026-12-02, conflicto 1; notas posteriores de ADR-0001 y ADR-0004).** ADR-0004 prohíbe `float` en `Simulation`. El caudal por cara es la **única exención**, nominal y cerrada:
+- Cubre también el **caudal de canal** y el del **enlace de conducto**, dentro de los tipos ya exentos (ADR-0020 D9; notas posteriores de ADR-0001 y ADR-0004).
 - Vale solo como **almacén** en los tipos de estado de `TheGrass.Simulation.Water` (el `WaterState` y lo que se exporta al hash y al guardado: ADR-0001 D13 y D16, ADR-0012 D4). El test de arquitectura la admite por una lista de tipos por nombre; ampliar esa lista exige una decisión del usuario.
 - Nada más queda exento: ningún cálculo, parámetro ni local en `float`, ni `MathF`. La gemela calcula en `double` con `DetMath` y redondea a `float32` al guardar el caudal.
 - En el hash y en el guardado el caudal entra por sus bits (`float32`), como dice ADR-0012.
@@ -58,7 +71,10 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 | Resumen: `maxDepth` | entero en 0,1 mm en lo que llega a `Simulation` (la exención de `float` solo cubre `flow`); el formato interno del solver de GPU, **(a contrastar)** | Lámina máxima del trozo al acabar el paso |
 | Resumen: `volume` | entero de 64 bits | Suma de `water`: para el balance y para los demás sistemas |
 | Resumen: `wetCells` | entero de 16 bits | Celdas con lámina |
-| Resumen: `clippedExtraction` | entero de 32 bits | Extracción pedida y no servida (§8) |
+| Resumen: `maxChannelDepth` | entero en 0,1 mm | La mayor lámina sobre el fondo de zanja entre las celdas con zanja del trozo (§4) |
+| Marca «tiene canales» y registros | GPU: 48 B por trozo y un registro de 16 B por celda con canal, más 8 B de caudal de canal (formato TF; PF de recambio) | Marca si hay una celda con registro a ≤ 2 celdas del trozo. Un trozo sin marca ejecuta el núcleo sin canales (ADR-0020 D3) |
+
+Lo servido por cada entrada de extracción o traslado vuelve con el resumen del paso, en el orden de entrada; `clippedExtraction` ya no existe (§8).
 
 El resumen completo ocupa ~0,3 MB a 4 km (**E**).
 
@@ -66,8 +82,10 @@ El resumen completo ocupa ~0,3 MB a 4 km (**E**).
 | Lista | Contenido | Orden |
 |---|---|---|
 | `ElevationEdits` | (celda, cota efectiva nueva) | Por índice de celda; una entrada por celda |
-| `ChannelEdits` | (cara, ancho, solera) | Por índice de cara |
-| `CellDeltas` | (celda, unidades con signo): extracciones y aportes puntuales | Por índice de celda, ya sumadas en la simulación |
+| `ChannelEdits` | (cara, ancho, solera, largo, apertura, marca de conducto), o borrado de la fila | Por índice de cara |
+| `Withdrawals` | (celda, sistema, quien pide, unidades) | Celda, ordinal del sistema, identificador de quien pide |
+| `Transfers` | (celda de toma, celda de descarga, sistema, quien pide, unidades) | El mismo, por la celda de toma |
+| `Deposits` | (celda, unidades), ya sumados por celda | Celda |
 | `Rain` | unidades por celda en este paso, por región de clima. En tormenta, lo que se vierte a la lámina es la **lluvia pendiente** de cada celda (§13), dentro de esta misma entrada | — |
 | `SoilStepInput` | subpaso de humedad si toca, pasada de tormenta, trozos sucios de capas del suelo, aportes de riego, factores y descarga por tramo, petición de la foto de H (§13) | Estable, en enteros |
 
@@ -85,23 +103,23 @@ La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por r
 `retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
 
 ### Memoria (4 km, **E**, cuenta propia)
-`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB + canales 32 MB ≈ 144 MB de GPU. A 8 km, ~0,6 GB. Los canales pueden ir en una lista dispersa si se quiere bajar: el estado canónico de los canales es disperso en la CPU (ADR-0008 D4) y la forma del búfer de la GPU es de ADR-0020. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
+`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB ≈ 112 MB de GPU, más los canales: **0,7 / 1,3 / 6,7 MB** con 0 / 200 / 2.000 acequias a 4 km y 27 MB a 8 km con 8.000 (medido en S-7b, **M**; sustituye los 32 MB densos). A 8 km, ~0,5 GB. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
 
 ## 3. Orden de los núcleos en un paso
 Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.
 
 | Momento | Núcleo | Qué hace |
 |---|---|---|
-| Subpaso 0, una vez | `apply_edits` | Escribe `ElevationEdits` y `ChannelEdits`. El agua de la celda no cambia: si la cota sube, sube su superficie y saldrá por las caras |
-| Subpaso 0, una vez | `apply_sources` | Suma `Rain` y `CellDeltas`. Una extracción se recorta al agua que hay y anota lo no servido |
+| Subpaso 0, una vez | `apply_edits` | Escribe `ElevationEdits` y `ChannelEdits`. El agua de la celda no cambia: si la cota sube, sube su superficie y saldrá por las caras. Al pasar una apertura a 0, pone a 0 el caudal de canal de la cara |
+| Subpaso 0, una vez | `apply_sources` | Sirve `Withdrawals` y `Transfers` (reparto BT, §8), suma lo servido a las descargas y después `Deposits` y `Rain`. Presupuesto ≤ 0,15 ms con 10.000 entradas (medido 0,12) |
 | Cada `cadencia_activacion` subpasos, empezando en el 0 | `activate` | Marca activo cada trozo con agua, con entradas o con un vecino (3 × 3) con agua **(a contrastar)**. La lista tiene capacidad fija: todos los trozos |
 | Cada subpaso | `step_fused` | Un solo núcleo que, para cada celda de un trozo activo, calcula el caudal de sus cuatro caras y actualiza su agua y sus caudales este y sur. Lee la copia vieja y escribe la nueva; después se intercambian |
 | Tras el último subpaso, una vez | `summarize` | Calcula el resumen por trozo y lanza su lectura asíncrona. Si hay una lámina completa pedida, lanza también esa lectura |
 
 ### `step_fused`, por dentro **(a contrastar)**
-1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal (§6).
+1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal, y el enlace de conducto salta la celda de muro (§6). Un trozo sin marca ejecuta exactamente el núcleo sin canales.
 2. **De caudal a unidades enteras:** volumen = caudal × ancho × Δt, redondeado hacia cero a unidades de 0,1 L.
-3. **Tope del donante:** una cara no saca más de 1/4 del agua vieja de la celda que da (división entera). Con cuatro caras, una celda nunca queda en negativo.
+3. **Tope del donante:** una cara no saca más de 1/4 del agua vieja de la celda que da (división entera). Con cuatro caras, una celda nunca queda en negativo. En las dos celdas de un enlace de conducto el tope pasa a 1/5 (**a contrastar** con el prototipo).
 4. **Agua nueva** = agua vieja + entradas − salidas, en enteros.
 
 Regla que hace exacto el balance: **las dos celdas de una cara calculan el mismo entero**. El caudal de una cara se calcula siempre en la misma orientación (de oeste a este, de norte a sur) y con las mismas operaciones en el mismo orden, lo evalúe la celda que lo evalúe. Así el resultado no depende del orden de las celdas ni del número de hilos.
@@ -111,10 +129,11 @@ Lo calcula la simulación en CPU (`WaterSubstepPlanner`), no el solver.
 
 1. `h_max` = el mayor `maxDepth` de los trozos del resumen del paso k − R.
 2. Δt = `alpha_cfl` × `lado_celda` / √(g × `h_max`) **(a contrastar: si el prototipo añade la velocidad)**.
-3. N = techo(duración del paso / Δt), con el mínimo `subpasos_minimos`.
+3. N₁ = techo(duración del paso / Δt), con el mínimo `subpasos_minimos`.
+4. **Planificador SCp (ADR-0020 D4):** N₂ se calcula igual con **el largo de cara de canal más corto** de la tabla de caras (en cm) y el mayor `maxChannelDepth` del resumen k − R; sin canales, N₂ = 0. N = máx(N₁, N₂). Es global, no por trozo. Con la cara más corta (1,414 m) cuesta hasta +36 a +41 % de subpasos solo cuando una acequia es el agua más profunda del mapa; con río, 0.
 
 Reglas:
-- Solo entran el resumen k − R y los parámetros. Ni el reloj ni los fps.
+- Solo entran el resumen k − R, la tabla de caras y los parámetros. Ni el reloj ni los fps.
 - Si el resumen k − R no ha llegado, se espera. R = **8**. Con R = 3 no hubo ninguna espera en S-4 (**M**; con R = 1, en la mitad de los fotogramas), pero con el render en el dispositivo principal R = 3 pierde un 25 % del tiempo real a 50x y R = 8, un 0,07 % (SP-7b, **M**). Los demás sistemas ven el agua con 8 pasos de retardo.
 - **Pasos 0 a R − 1** de una partida nueva: se usa el resumen del estado inicial, que la generación calcula al acabar el asentamiento.
 - **Al cargar:** el guardado trae los R resúmenes pendientes. Sin ellos, los primeros pasos tendrían otros subpasos y otro hash.
@@ -144,13 +163,17 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 **La vista** puede dibujar la lámina a medio paso (es la misma textura) o la del último paso completo. Lo decide el contrato con la vista (TR-agua-006).
 
 ## 6. Canal de cara (acequias de 0,5–1 m)
-- Una acequia no baja la celda. Cada cara que cruza lleva `channelWidth` y `channelBed`.
-- En `step_fused`, la cara con canal suma un segundo caudal: el de una sección rectangular del ancho del canal, con la solera en `channelBed` y la misma superficie libre de las dos celdas **(a contrastar con el prototipo de S-7 P4)**.
+Lo fija ADR-0020; la geometría del trazo (E2, ida y vuelta, reparto `L_k`) está en su D2.
+- Una acequia no baja la celda. Es de **trazado libre**: una escalera de caras 4-conexa en la que cada cara lleva la **parte uniforme del largo del trazo**, `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm (suma `T` exacta; sin largo mínimo ni fusión de caras). El enlace en diagonal sigue apagado.
+- En `step_fused`, la cara con canal suma un segundo caudal: el de una sección rectangular del **ancho efectivo** ⌊ancho × apertura / 1000⌋ cm, con la solera en `channelBed` y la misma superficie libre de las dos celdas. El almacenamiento de la zanja usa el ancho nominal, también con la compuerta cerrada (**a contrastar**).
+- **Zanja de una celda (derivada):** fondo = la solera más baja de sus caras con canal; superficie en planta = ½ · Σ (ancho × largo) de ellas, o ancho × largo de su única cara en un extremo. Las uniones de tres o más caras, **sin medir con agua**.
 - El agua del canal es agua de las celdas: no hay un almacén aparte. El tope del donante se aplica a la suma de los dos caudales de la cara.
-- Coste: un caudal más por cara con canal.
-- Medido (S-7 P4, **M**): caudal en régimen con error ≤ 1,3 %; llegada con 0–3 min de retraso en recta y hasta 9 min en la diagonal de 1 m. En diagonal falta corregir el largo de la zanja en las celdas de esquina (sin medir).
-- Quién crea los canales, con qué herramienta y con qué anchos: la especificación `agua/obras-hidraulicas` (borrador revisado, 2026-11-30; acequia ≤ 1 m, y de campo de 0,5 m).
-- **Conducto bajo muro (a decidir en S-7):** una cara con canal bajo una celda vecina más alta (`obras-hidraulicas`, regla 13) no tiene definición en el solver: no está claro si la solera por debajo de la cota de la celda alta puede llevar agua sin que la cota efectiva del muro lo impida. Depende de S-7; CA-26 de obras queda condicionada a lo que decida. **[PREGUNTA: aplicada la recomendada — no admitido en el MVP hasta que S-7 lo mida]**
+- **Compuerta (D6):** el ancho efectivo es ancho × apertura, por `ChannelEdits`. La apertura media casi no regula (pasa el 100 % del caudal); la pérdida local según la apertura se mide antes de la historia de compuertas.
+- **Conducto bajo muro (D5, C3KF):** admitido solo en cruce recto de un muro de una celda. Es un enlace de A a B que salta la celda de muro M, de largo 2 × `lado_celda`, con techo (altura del conducto), pérdida local K y salida libre; ancho, el menor de los efectivos de sus dos caras. M no guarda agua ni cambia su cota. K = 1,5 (1,0–2,8) y altura 0,5 m (0,2–1) por tipo de acequia en `data/`. Si se demuele el muro, queda canal abierto. Un muro más grueso o un giro: `conducto_no_admitido`.
+- **Formato (D3):** estado canónico, la tabla dispersa en la CPU; en la GPU, TF (marca por trozo y registro de 16 B) con una sola cuantización para gemela y GPU (ancho en cm, solera y fondo en 0,1 mm, largo en cm; decodificación `precise`). El formato del búfer no cambia el resultado.
+- **Coste:** sobrecoste ≤ 5 % sin acequias y con 200 (medido +1,4 a +1,6 % TF; gemela, +1,7 a +2,3 % sin acequias); con 2.000, **criterio ≤ 10 %**, medido +10,7 %: **no cumple todavía**; S-7d (en curso) optimiza el núcleo antes de la historia de acequias.
+- Medido: S-7 P4 (caudal en régimen con error ≤ 1,3 %), S-7b y S-7c (rectas a cualquier ángulo y arcos). Un primer llenado en seco con R = 8 y 1 m de ancho llega un 20 % tarde (aceptado como dato).
+- Quién crea los canales y con qué anchos: `agua/obras-hidraulicas`.
 
 ## 7. Obstáculos de cota elevada
 - El solver solo conoce `bedElevation`, la cota efectiva de la celda. La simulación la calcula: cota del terreno más lo que suben los cimientos y los muros (`construccion/edificios`, regla 10). Al demoler, vuelve a la del terreno.
@@ -160,10 +183,10 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 - Coste (S-5 P3, **M**): ≤ 0,1 ms con hasta 10 000 celdas editadas. Lo que cuesta es la física: una presa que corta el valle sube el pico un 8 %.
 
 ## 8. Entrada de comandos en la fase 1
-Orden del paso (`partida/tiempo`, regla 12; subfases de ADR-0002 D3): fase 1 comandos; fase 2 con las subfases **2a `agua.entradas`** (cierra `CellDeltas` con extracciones y aportes pedidos desde el 2a anterior, suma por celda en orden estable y en enteros, añade la lluvia del paso y las ediciones de la fase 1), **2b `agua.paso`** (calcula N con el resumen k − R y envía la petición del paso k) y **2c `agua.publicacion`** (publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p, a partir de p + R). Los demás procesos de la fase 2 leen lo publicado en 2c. Las «fase 4» y «fase 5» de abajo y de ADR-0001 son 2b y 2c: es solo nombre.
+Orden del paso (`partida/tiempo`, regla 12; subfases de ADR-0002 D3): fase 1 comandos; fase 2 con las subfases **2a `agua.entradas`** (cierra las listas `Withdrawals`, `Transfers` y `Deposits` con lo pedido desde el 2a anterior, en orden canónico y en enteros, y añade la lluvia del paso y las ediciones de la fase 1), **2b `agua.paso`** (calcula N con el resumen k − R y envía la petición del paso k) y **2c `agua.publicacion`** (publica el resumen k − R y, si toca, pide la lámina o da por usable la pedida en p, a partir de p + R). Los demás procesos de la fase 2 leen lo publicado en 2c. Las «fase 4» y «fase 5» de abajo y de ADR-0001 son 2b y 2c: es solo nombre.
 
-1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits`. Un canal bajo una celda más alta (conducto bajo muro) es un caso a decidir en S-7 (§6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por `CellDeltas`: se aplican en la CPU en el cierre del día, tramo a tramo y pozos en orden de identificador (ADR-0013 D6). Hidrología aplica las de lámina al empezar el paso siguiente.
-2. **Fases 2 y 3 del paso k − 1 y 2a del paso k.** Los sistemas piden extracciones y aportes. La simulación los suma por celda en orden estable y en enteros en 2a: `CellDeltas`. `mundo/clima` da la lluvia del paso (contrato de §2; ADR-0023 D7).
+1. **Fase 1.** Los comandos de terraformación y de edificios cambian el terreno y las obras en la simulación. Esta recalcula la cota efectiva de las celdas tocadas y las mete en `ElevationEdits`; los canales, en `ChannelEdits` (el conducto bajo muro, con su marca; §6). Las extracciones de pozos al acuífero son diarias (F3 de `obras-hidraulicas`; F5 de hidrología) y no pasan por el solver: se aplican en la CPU en el cierre del día, tramo a tramo y pozos en orden de identificador (ADR-0013 D6). Hidrología aplica las de lámina al empezar el paso siguiente.
+2. **Fases 2 y 3 del paso k − 1 y 2a del paso k.** Los sistemas piden extracciones, traslados y depósitos. La simulación los ordena en 2a en las tres listas de §2; las extracciones y los traslados **no se suman por celda**. `mundo/clima` da la lluvia del paso (contrato de §2; ADR-0023 D7).
 3. **2b (antes «fase 4»).** `BeginStep(k, entradas, N)` y `Advance`, atendidos por el hilo principal desde la cola del agua.
 4. **2c (antes «fase 5»).** La simulación publica (§9) el resumen k − R.
 
@@ -171,7 +194,16 @@ Reglas:
 - Las listas tienen capacidad fija. Si un paso trae más ediciones, se aplican en varios lotes dentro del subpaso 0, en el mismo orden.
 - Un trozo con ediciones o entradas se marca activo.
 - No se recalcula nada global al editar: ni el mapa ni las listas.
-- **Extracción mayor que el agua que hay:** el núcleo sirve lo que hay y anota lo no servido en el resumen. La simulación lo sabe R pasos después y ajusta entonces el saldo. **[PREGUNTA: aplicada la recomendada]** Hay que contrastarlo con la regla 12 de hidrología.
+
+**Contrato de extracciones (BT, ADR-0020 D7; sustituye el anterior).** En `apply_sources`, antes del primer subpaso:
+1. Por celda con peticiones (extracciones y tomas juntas): servido = mín(pedido total, agua de la celda al empezar el paso, antes de lluvia, aportes y descargas) (**a contrastar** con el primer test de la gemela).
+2. Reparto a igual fracción: cada entrada recibe ⌊su pedido × servido / pedido⌋ (producto en 64 bits); las unidades sobrantes, una a cada entrada en orden canónico. Nadie recibe más de lo que pidió ni difiere en más de 0,1 L de su fracción.
+3. Lo servido de cada traslado se suma a su celda de descarga en el mismo `apply_sources` (el shaduf es un traslado: no crea agua).
+4. Se suman lluvia y depósitos.
+- Lo servido por entrada vuelve con el resumen del paso (R pasos después), en el mismo orden; la simulación ajusta entonces el saldo de cada sistema (hidrología, regla 12). El saldo del shaduf se cierra en el acto.
+- Si un paso trae más entradas que la capacidad, se aplican en lotes en el subpaso 0, cortando solo entre celdas.
+- Las peticiones sin respuesta (hasta R pasos) son estado de la simulación y se guardan con las entradas acumuladas.
+- En la GPU, un hilo por celda pedida y `atomicAdd`: idéntico bit a bit a la gemela.
 
 ## 9. Publicación a los demás sistemas
 Ningún sistema lee el solver. La simulación publica dos cosas, cada una con su número de paso:
@@ -228,7 +260,8 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 | Guardar y cargar | Exportar, cargar y seguir da el mismo hash que no parar |
 | Activación | Con la activación dispersa y con todo activo, el mismo resultado **(a contrastar: si el prototipo lo garantiza)** |
 | Obstáculos | El agua rodea y rebasa; subir la cota de una celda con agua conserva el agua |
-| Canal de cara | Caudal en régimen dentro del 5 % del de referencia; sin canal, no llega |
+| Canal de cara | Los criterios de validación de ADR-0020: rectas, arcos, giros y uniones (caudal ≤ 5 %, llegada y almacenado ≤ 10 %, balance 0), vaciado por conducto, `L_k` suma `T`, hash igual entre formatos y con 1 y 16 hilos |
+| Extracciones | Balance 0; cada entrada recibe su fracción ± 1 unidad; mismo resultado con las entradas barajadas; GPU = gemela bit a bit |
 | Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m. Tormentas de 1 y 3 h: pico ≤ 5 % frente a la 2D de 2 m |
 | Datos | La validación rechaza α > 0,7 con un hietograma de menos de 1 h |
 | Soak | Hash por día sin regresiones con semilla fija |
@@ -259,11 +292,11 @@ Además:
 
 ## Preguntas abiertas
 1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato interno de `maxDepth` (el tipo de `flow` quedó decidido el 2026-12-02: `float32` de almacén, §2), criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
-2. **[PREGUNTA: aplicada la recomendada]** Extracción no servida: se recorta en el núcleo y se conoce R pasos después (§8).
+2. Cerrada (ADR-0020 D7, 2026-12-03): contrato BT (§8).
 3. Cerrada (conflicto C3 resuelto, ADR-0002 D5; propagada a `partida/tiempo` el 2026-11-30): el paso diario de hidrología evalúa con la foto del último paso del día, R pasos después, como paso diario diferido en la fase 3 del paso p + R (§9).
 4. Cerrada (usuario, 2026-11-29; ADR-0001 D14): 10 ms por fotograma durante la tormenta repartida, en datos. Medido en S-9.
-5. **[PREGUNTA]** Canales en la GPU: ¿buffer denso (32 MB a 4 km) o lista dispersa? El estado canónico ya es disperso en la CPU (ADR-0008 D4); el búfer del solver lo decide ADR-0020.
-6. **[PREGUNTA]** Corrección del largo de la zanja en las celdas de esquina de un canal en diagonal (sin medir).
+5. Cerrada (ADR-0020 D3, 2026-12-03): marca por trozo y registro empaquetado TF.
+6. Cerrada (ADR-0020 D2, 2026-12-03): largo uniforme `T/n` y planificador SCp (§4, §6).
 7. Del ADR-0001 quedan abiertas: duración del soak con la gemela, días de G en el asentamiento (ADR-0009 D13: se fijan midiendo con ventana) y la tolerancia con obstáculos. Cerradas: A1 con `TheGrass.WaterGpu` y guardado de los caudales (D13, D16).
 8. **[PREGUNTA]** Humedad (ADR-0013, criterios que no bloquean): evaporación libre de la charca con 10 y 15 días por estación, coste del vertido de la lluvia pendiente fundido en la entrada de lluvia y recarga bajo lámina sobre grava; suma de percolación en trozos que pisan dos tramos.
 9. **[PREGUNTA]** Revalidar con R = 8 el pico de la tormenta (4,9 % medido con R = 3).
