@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories geometria-compartida` · **Manifiesto**: 2026-12-03c · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 · **Manifiesto**: 2026-12-03c · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general
@@ -29,6 +29,29 @@ Fuera de esta épica: el fantasma, la consulta en su hilo (`IPreviewExecutor`), 
 | TR-cam-008 | Red, muestreo, geometría del paso y pilares | ✅ parcial ADR-0016 D3, D4, D10; ❌ uso del paso en el coste de ruta (ADR-0014 sin escribir) |
 
 TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de terraformación. TR-trazado-007 (dibujo del fantasma, ADR-0017 sin escribir) es de Presentación.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Puntos en milímetros y redondeo](../stories/geometria-compartida/historia-001-puntos-en-milimetros-y-redondeo.md) | Lógica | Lista | 0016, 0004 |
+| 002 | [Predicados exactos](../stories/geometria-compartida/historia-002-predicados-exactos.md) | Lógica | Lista | 0016 |
+| 003 | [Trazos de rectas y arcos](../stories/geometria-compartida/historia-003-trazos-rectas-y-arcos.md) | Lógica | Lista | 0016 |
+| 004 | [Modos de curva](../stories/geometria-compartida/historia-004-modos-de-curva.md) | Lógica | Lista | 0016 |
+| 005 | [Muestreo de arcos](../stories/geometria-compartida/historia-005-muestreo-de-arcos.md) | Lógica | Lista | 0016 |
+| 006 | [Ajuste del trazo libre de caminos](../stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md) | Lógica | Lista | 0016 |
+| 007 | [Celdas de una forma (E1)](../stories/geometria-compartida/historia-007-celdas-de-una-forma-e1.md) | Lógica | Lista | 0016, 0008 |
+| 008 | [Supercubierta y huella de camino](../stories/geometria-compartida/historia-008-supercubierta-y-huella-de-camino.md) | Lógica | Lista | 0016 |
+| 009 | [Punto del eje más cercano](../stories/geometria-compartida/historia-009-punto-del-eje-mas-cercano.md) | Lógica | Lista | 0016 |
+| 010 | [Unión de un nodo](../stories/geometria-compartida/historia-010-union-de-un-nodo.md) | Lógica | Lista | 0016 |
+| 011 | [Uniones compuestas y límites](../stories/geometria-compartida/historia-011-uniones-compuestas-y-limites.md) | Lógica | Lista | 0016 |
+| 012 | [Cota de las uniones](../stories/geometria-compartida/historia-012-cota-de-las-uniones.md) | Lógica | Lista | 0016 |
+| 013 | [Evaluador, evaluación y huella](../stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md) | Integración | Lista | 0016, 0003 |
+| 014 | [Acequias: caras, trazo libre y uniones](../stories/geometria-compartida/historia-014-acequias-caras-y-uniones.md) | Lógica | Bloqueada (ADR-0020) | 0016, 0020 |
+| 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
+
+Sin historia (límite de 15): primitivas del paso y su coste de ruta (ADR-0014); índice espacial a escala de la red (ADR-0015); enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; esquina en diagonal de E2 (ADR-0020); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
+
+La decisión del usuario del 2026-12-03 (trazado libre de acequias, `extension.md` regla 32) cierra la revisión que cita «Bloqueos»; lo pendiente es ADR-0020.
 
 ## Bloqueos
 - **Bloqueado (revisión del usuario en curso, ADR-0016 E2 y D5, ADR-0020):** trazado libre de acequias, cadena de caras E2, modo de esquina en diagonal, lista de caras del comando de acequias (D3) y las uniones camino–acequia y acequia–acequia que dependen de las caras (D4). `[PREGUNTA: aplicada la recomendada: se bloquea todo lo que toca acequias; E1, la supercubierta, la diagonal del paso (D10) y el ajuste libre de caminos no esperan a esa revisión]`

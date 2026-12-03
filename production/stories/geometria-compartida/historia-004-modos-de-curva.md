@@ -1,0 +1,62 @@
+# Historia 004: Curva tangente, curva de tres puntos y apertura al radio mínimo
+
+> **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/geometria-compartida-004-modos-de-curva
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), regla 2
+**Pruebas**: `docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas.md`, matriz de uniones (quiebros «ajustada», I6)
+**Requisitos**: TR-cam-008
+**ADR**: ADR-0016 — Geometría compartida (estado: aprobado), D3
+**Resumen del ADR**: curva tangente = un arco definido por la tangente de salida y el punto final; tres puntos = uno o dos arcos tangentes; un arco más cerrado que el mínimo se sustituye por el del radio mínimo y la parte queda «ajustada».
+**Versión del ADR**: 2026-12-02
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: derivados con `+ − × ÷` y `Sqrt` y `GeoRound`.
+- Prohibido: trascendentes; Bézier.
+- Límite: radio ≥ `radio_curva_min_m`.
+
+## Criterios de aceptación
+- [ ] CA-GEO004-1: GIVEN tangente de salida y punto final WHEN modo tangente THEN un arco (o recta si es colineal) tangente en el inicio, dentro de 1 mm.
+- [ ] CA-GEO004-2: GIVEN inicio, control y final WHEN modo tres puntos THEN uno o dos arcos con tangencia continua.
+- [ ] CA-GEO004-3: GIVEN un arco pedido más cerrado que el mínimo THEN sale el del radio mínimo y la parte queda marcada «ajustada»; la comprobación entera de la historia 003 la admite.
+- [ ] CA-GEO004-4: puntos coincidentes o un caso sin solución (final detrás sobre la tangente) devuelven «sin solución» como resultado, no excepción `[PREGUNTA: aplicada la recomendada]`.
+- [ ] Determinismo: vectores dorados de ambos modos.
+- [ ] Rendimiento: sin asignaciones innecesarias en el fotograma.
+
+## Notas de implementación
+- La misma función la usan fantasma y evaluador.
+
+## Fuera de alcance
+- Historia 006: trazo libre. Trazado libre de acequias: bloqueado (historia 014).
+
+## Archivos
+- src/Simulation/Geometry/CurveModes.cs
+- src/Simulation/Geometry/ArcFromTangent.cs
+- src/Simulation/Geometry/FittedPart.cs
+- tests/Simulation.Tests/Geometria/CurveModesTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/geometria-compartida/historia-003-trazos-rectas-y-arcos.md
+- Desbloquea: historia 006
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

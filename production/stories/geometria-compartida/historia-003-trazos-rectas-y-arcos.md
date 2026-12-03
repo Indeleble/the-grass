@@ -1,0 +1,63 @@
+# Historia 003: Trazo canónico de rectas y arcos y radio mínimo
+
+> **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/geometria-compartida-003-trazos-rectas-y-arcos
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), reglas 1 y 2
+**Pruebas**: criterios de ADR-0016 (D3)
+**Requisitos**: TR-cam-008
+**ADR**: ADR-0016 — Geometría compartida (estado: aprobado), D3 y nota del 2026-12-03 (ids `long`)
+**Resumen del ADR**: un `Stroke` es una lista de puntos (`Mm2`, ancla, altura opcional) unidos por rectas o arcos (flecha entera con signo); |flecha| ≤ media cuerda; radio mínimo exacto en `long`.
+**Versión del ADR**: 2026-12-02
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: trazos = rectas y arcos; identificadores `long`.
+- Prohibido: Bézier o splines como forma canónica; `float`.
+- Límite: —
+
+## Criterios de aceptación
+- [ ] CA-GEO003-1: GIVEN cuerda c, flecha f y r_min WHEN se comprueba c²/4 + f² ≥ 2·|f|·r_min THEN el límite exacto se admite y 1 mm más cerrado no; flecha 0 (recta) siempre vale.
+- [ ] CA-GEO003-2: `Stroke` válido: al menos 2 puntos y exactamente puntos − 1 primitivas; |flecha| ≤ media cuerda; dos puntos consecutivos iguales o cualquier incumplimiento lanzan `ArgumentException` `[PREGUNTA: aplicada la recomendada: tipo y puntos coincidentes]`.
+- [ ] CA-GEO003-3: `Anchor` con tipo Ninguno no lleva id; Nodo o Tramo con id ≤ 0 lanza `ArgumentOutOfRangeException`; `default(Anchor)` = Ninguno; `default(Primitive)` = recta.
+- [ ] CA-GEO003-4: un `Stroke` es inmutable: cambiar los arrays de origen no lo cambia.
+- [ ] Determinismo: todo entero.
+- [ ] Rendimiento: sin impacto.
+
+## Notas de implementación
+- Un arco de más de 180° se parte en dos antes de construir el trazo.
+
+## Fuera de alcance
+- Historias 004 y 006: modos de curva y ajuste libre. Estado de la red: épica de caminos.
+
+## Archivos
+- src/Simulation/Geometry/Stroke.cs
+- src/Simulation/Geometry/Anchor.cs
+- src/Simulation/Geometry/Primitive.cs
+- src/Simulation/Geometry/ArcRadius.cs
+- tests/Simulation.Tests/Geometria/StrokeTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/geometria-compartida/historia-001-puntos-en-milimetros-y-redondeo.md
+- Desbloquea: historias 004, 005, 006, 013
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
