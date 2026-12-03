@@ -88,7 +88,51 @@ Lista cerrada: M1–M6, máximo 3 pasadas por medida (5 en M3, que es barata). L
 |---|---|---|---|---|
 
 ## Resultados
-Pendiente.
+Terreno: valle `valle-1`, cauce (b) medio. 4 km: 2.000×2.000 celdas, 0,18 % intransitable, 123.742 celdas con agua (119.772 vadeables), 1 componente en seco. 8 km: 4.000×4.000, 3 componentes en seco (dos piezas aisladas en el borde). Colonia sintética: 9.931 celdas de camino, 1.125 de pasarela, 1.350 caras con valla. Cifras en `prototypes/spike-rutas/resultados/` (un fichero por medida, con la cabecera de la máquina).
+
+### M3 Conectividad (sectores de 16 y de 32)
+| Medida | 4 km, S=16 | 4 km, S=32 | 8 km, S=16 | 8 km, S=32 | Criterio |
+|---|---|---|---|---|---|
+| Referencia: etiquetar la rejilla entera | 204 ms | — | 911 ms | — | (TR-cam-007: 256–920 ms) |
+| Construir sectores, regiones y componentes (arranque, carga) | 101 ms | 85 ms | 396 ms | 334 ms | dato |
+| Regiones / aristas | 15.866 / 61.889 | 4.086 / 15.597 | 62.902 / 248.735 | 15.841 / 61.922 | — |
+| Edición pequeña (casa 5×5), p50 / máx | 0,22 / 2,25 ms | 0,08 / 0,11 ms | 0,78 / 2,83 ms | 0,23 / 0,51 ms | dato |
+| **Partir la tierra firme** (valla de borde a borde: 2.000 / 4.000 caras), p50 / máx | **1,69 / 2,14 ms** (1→3 comp.) | **1,35 / 1,47 ms** | **3,75 / 4,04 ms** | **2,81 / 2,83 ms** | ≤ 4 ms: **cumple**, salvo el máximo de S=16 a 8 km (4,04) |
+| Unión (quitar la valla), p50 | 1,59 ms | 1,44 ms | 3,71 ms | 2,65 ms | dato |
+| Tormenta (toda el agua y las pasarelas a la vez: 119.772 / 239.226 celdas) | 26,9 ms (629 sectores; 3,2 de recorrer el agua) | 7,3 ms (193) | 21,2 ms (máx 66,8; 11,5 de recorrido) | 19,2 ms (378) | dato: **no cabe en 4 ms** |
+| Fin de la tormenta | 29,7 ms | 9,0 ms | 25,9 ms | 23,8 ms | dato |
+| Memoria de sectores (+ 7 B/celda de la rejilla de rutas: 28 / 112 MB) | 6,0 MB | 4,5 MB | 23,8 MB | 18,0 MB | ≤ 256 MB a 8 km: cumple |
+
+- El coste de una edición lo domina el reetiquetado global del grafo de regiones (lineal en regiones: 16 k a 4 km, 63 k a 8 km), no el relleno de los sectores. Reetiquetar solo cuando una edición quita una arista o parte una región (y unir por conjuntos disjuntos al añadir) lo bajaría; no se ha medido.
+- La tormenta parte el valle (4 km: 1→2 componentes; 8 km: 3→4): es el caso real de «partir la tierra firme» por el agua.
+
+### M1 Coste por ruta (100 pares por clase; p50 / p95 en ms; exceso de coste frente a A en %, p50 / máx)
+| Clase | A (óptimo) | A-w (×1,5) | B JPS | C (pasillo, dilatación 1) | C-w | C dilatación 2 |
+|---|---|---|---|---|---|---|
+| 100 m (4 km) | 0,34 / 3,2 | 0,14 / 1,5 · 0 / 4,2 % | 0,68 / 7,3 · 4 inválidas · máx 122 % | 0,36 / 1,0 · 0 / 3,9 % | 0,13 / 0,9 · 0 / 4,2 % | 0,34 / 1,9 · 0 / 0,2 % |
+| 300 m | 3,0 / 12,0 | 1,3 / 7,8 · 0 / 4,0 % | 1,3 / 2,8 · 13 inválidas · máx 75 % | 1,2 / 2,4 · 0 / **36 %** | 1,0 / 2,0 · 0 / 36 % | 2,1 / 4,3 · 0 / 23 % |
+| 1.000 m | 39 / 159 | 16 / 96 · 0,06 / 6,3 % | 2,4 / 12,8 · 19 inválidas · máx 107 % | 3,9 / 8,4 · 0,42 / **27 %** | 4,2 / 9,0 · 0,72 / 27 % | 7,3 / 16,0 · 0,03 / 26 % |
+| 2.000 m | 168 / 241 | 81 / 126 · 0,19 / 3,7 % | 4,0 / 52 · 44 inválidas + 1 sin ruta · máx 73 % | 8,1 / 9,9 · 2,3 / 13,1 % | 9,7 / 11,4 · 2,5 / 14,4 % | 14,8 / 18,5 · 0,7 / 13,0 % |
+| 5.000 m (8 km) | 1.237 / 1.502 | 579 / 708 · 0,06 / 1,5 % | 22 / 211 · 54 inválidas · máx 20 % | 22,0 / 26,3 · 1,4 / 6,1 % | 25,8 / 30,8 | — |
+
+- A 8 km las clases de 100–2.000 m dan lo mismo que a 4 km (±10 %): el coste depende de la distancia, no del tamaño del mapa.
+- **B (JPS) queda descartada**: entre el 4 % y el 54 % de sus rutas cruzan una valla o un paso prohibido con el modelo real y, de las válidas, el exceso de tiempo llega al 73–132 %. Es el resultado esperado de una rejilla de coste uniforme frente a F2 (Tobler, superficie) y muros en caras.
+- **A sola no cabe**: 39 ms de mediana a 1 km y 168 ms a 2 km; A-w la divide por 2 y su exceso real es pequeño (≤ 6,3 %), pero sigue lejos.
+- **C** acota las expansiones (≈ 28 k a 1 km, 56 k a 2 km, 138 k a 5 km) y su tiempo crece lineal con la distancia (≈ 4 ms/km). Exceso de mediana ≤ 2,3 % (cumple ≤ 5 %), pero **el máximo pasa del 15 % a 300 m (36 %) y a 1 km (27 %)**: el grafo de regiones usa centroides y lentitud media, y un pasillo de un sector no siempre contiene la ruta óptima (p. ej., un camino que corre por el sector vecino). Dilatar 2 duplica el tiempo y apenas baja el máximo (23–26 %). C-w no aporta dentro del pasillo.
+- **Destino inalcanzable sin componentes** (en tormenta, a la otra orilla): A recorre todo su componente, 0,50–0,59 s y 2,2 M de nodos a 4 km (20 MB de nodos); 1,6–1,7 s y 8,5 M a 8 km (78 MB). Con los componentes: 15–180 ns. TR-cam-003 queda resuelto con los componentes de C.
+- Nodos de búsqueda en páginas de 16×16: 7–13 MB de pico por buscador en rutas de ≤ 2 km; 61 MB a 5 km.
+
+### M2 Campo de flujo (destino: un comedor; «hacia» y «desde»)
+| Radio | Construir (p50) 4 km | 8 km | Memoria por campo | 12 campos (6 destinos × 2) |
+|---|---|---|---|---|
+| 250 m | 16 ms | 11 ms | 0,3 MB | 3,8 MB |
+| 500 m | 37 ms | 33 ms | 1,3 MB | 15 MB |
+| 1.000 m | 156 ms | 157 ms | 5,0 MB | **60 MB** (≤ 100 MB: cumple) |
+| Mapa entero | 704 ms | 3.144 ms | 20 / 80 MB | 240 / 960 MB (no cumple) |
+
+- Extraer la ruta de una casa al comedor: 0,6 µs de mediana (≈ 75 celdas); leer el coste F4: ≈ 4 ns. 0 diferencias de coste y de camino frente a A en 20 comprobaciones por radio: el campo da la ruta óptima.
+- Con 250 m el campo no cubre el 3 % de las casas: el radio sale de la colonia, no de un número fijo.
+- Construir un campo de 1 km no cabe en un paso (156 ms): se hace fuera del paso (hilo de fondo o repartido en pasos) y mientras tanto se usa C.
 
 ## Hipótesis del análisis propio
 Pendiente.
