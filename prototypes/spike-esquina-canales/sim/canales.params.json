@@ -14,6 +14,8 @@
     "retardo_r": 8
   },
   "linea": {
+    "_h_rio_m": "carga con río: el paso lo fija el agua más profunda del mapa (cauce de 1,4 m, S-4), no la acequia",
+    "h_rio_m": 1.4,
     "largo_m": 300,
     "margen_m": 24,
     "pendiente_acequia": 0.001,

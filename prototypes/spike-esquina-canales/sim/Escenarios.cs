@@ -83,15 +83,15 @@ public static class Escenarios
                 float w = a.anchos_m[wi]; double q = a.caudales_m3s[wi];
                 log.Line($"== line {ax}:{ay} (angle {Log.F(Math.Atan2(ay, ax) * 180 / Math.PI, "0.0")} deg), width {w} m, inflow {q} m3/s");
                 Res? rf = null;
-                foreach (var opt in new[] { "ref", "S", "SC", "SC*", "D", "DC" })
-                {
-                    if (opt == "DC" && ax == ay) continue; // DC == D at 45°
-                    if (SinRef && opt == "ref") continue;
-                    var cs = Linea(c, new LineSpec(ax, ay, w, q, opt));
-                    var r = RunLine(c, cs, threads, opt == "ref");
-                    Report(log, opt, r, rf, q, a);
-                    if (opt == "ref") rf = r;
-                }
+                if (!SinRef) { var cr = Linea(c, new LineSpec(ax, ay, w, q, "ref")); rf = RunLine(c, cr, threads, true, 0f); Report(log, "ref (0.5 m, R=1)", rf, null, q, a); }
+                foreach (var (load, floor) in new[] { ("aislada", 0f), ("con-rio", a.h_rio_m) })
+                    foreach (var opt in new[] { "S", "SC", "SC*", "D", "DC" })
+                    {
+                        if (opt == "DC" && ax == ay) continue; // DC == D at 45°
+                        var cs = Linea(c, new LineSpec(ax, ay, w, q, opt));
+                        var r = RunLine(c, cs, threads, false, floor);
+                        Report(log, $"{opt} [{load}]", r, rf, q, a);
+                    }
             }
     }
 
@@ -111,10 +111,11 @@ public static class Escenarios
         m.MaxCourantChannel = 0; m.MaxCourantSurface = 0; m.CapHits = 0;
     }
 
-    private static Res RunLine(Cfg c, Caso cs, int threads, bool reference)
+    private static Res RunLine(Cfg c, Caso cs, int threads, bool reference, float floor)
     {
         var a = c.linea; var g = cs.G; var p = c.agua;
-        var m = new CanalWater(g, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength };
+        if (reference) { p = System.Text.Json.JsonSerializer.Deserialize<AguaP>(System.Text.Json.JsonSerializer.Serialize(c.agua))!; p.retardo_r = 1; } // the reference plans with the previous step (as P4)
+        var m = new CanalWater(g, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength, PlannerFloorH = floor };
         // control columns: E faces at the column boundary and SE links crossing it, within |s| <= band
         int nc = a.controles_m.Length; var cols = new int[nc];
         double dl = Math.Sqrt(2), ox = a.celda_m / 2.0; // ox is the same for every resolution (x origin = centre of the first 2 m cell)

@@ -88,6 +88,7 @@ public sealed class CanalWater
     public long UnitsIn, UnitsOut, UnitsStart;
     public int Threads = 16;
     public bool PlannerUsesMinLength;
+    public float PlannerFloorH; // "con río" load: the deepest water of the map (the river) fixes the step, as in the 4 km map
     public readonly Queue<float> HLag = new();
     public int LastN; public long Substeps;
     // diagnostics (twin only)
@@ -203,7 +204,7 @@ public sealed class CanalWater
 
     public int PlanSubsteps()
     {
-        float h = HLag.Dequeue();
+        float h = MathF.Max(HLag.Dequeue(), PlannerFloorH);
         float lmin = PlannerUsesMinLength ? G.MinChannelLength() : G.Dx;
         return P.Substeps(lmin, h);
     }
