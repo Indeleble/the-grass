@@ -1,7 +1,7 @@
 # SPIKE — NO PARA PRODUCCIÓN
-# Pregunta: S-7c (ADR-0020), A6-2: hash de la GPU entre pasadas con trazos libres (dispositivo local, sin render) / Fecha: 2026-12-03
+# Pregunta: S-7d (ADR-0020 D3): coste y equivalencia de las variantes del núcleo TF (dispositivo local, sin render) / Fecha: 2026-12-03
 # One launch runs the closed list and writes resultados/2026-12-03-gpu-<name><tag>.txt with the machine state before/after.
-#   pwsh -NoProfile -File "C:\GameDev\The Grass\.claude\worktrees\spike-coste-canales\prototypes\spike-coste-canales\scripts\medir-gpu.ps1" [-Only a,b] [-Tag x]
+#   pwsh -NoProfile -File "C:\GameDev\The Grass\.claude\worktrees\spike-nucleo-canales\prototypes\spike-nucleo-canales\scripts\medir-gpu.ps1" [-Only a,b] [-Tag x]
 param([string]$Only = '', [string]$Tag = '')
 $ErrorActionPreference = 'Continue' # Godot prints RID-leak warnings on stderr at exit
 $root = Split-Path -Parent $PSScriptRoot
@@ -10,7 +10,7 @@ $proj = Join-Path $root 'godot'
 $res = Join-Path $root 'resultados'
 dotnet build (Join-Path $proj 'SpikeGodot.csproj') -nologo -v q | Out-Null
 & $godot --headless --path $proj --import 2>&1 | Out-Null
-$runs = [ordered]@{ 'equivc' = 'bench=canales mode=equivc' }
+$runs = [ordered]@{ 'equivd' = 'bench=canales mode=equivd'; 'costed' = 'bench=canales mode=costed' }
 $sel = if ($Only) { $Only.Split(',') } else { $runs.Keys }
 foreach ($name in $sel) {
     $out = Join-Path $res "2026-12-03-gpu-$name$Tag.txt"

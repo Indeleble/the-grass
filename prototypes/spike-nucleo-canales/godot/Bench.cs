@@ -1,4 +1,5 @@
 // SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) coste, determinismo y equivalencia de la GPU / Fecha: 2026-12-03
+// S-7d: bench=canales mode=costed (G1, G2 and G5: TF options, hash of V after the timed passes), mode=equivd (G2 on the S-7b/S-7c cases)
 // S-7b: bench=canales mode=coste (4 km, groups per load), mode=coste8 (8 km), mode=equivb (K6/K7, quantized geometry, all layouts)
 // bench=canales mode=coste  : M16/M17 — ms per substep at 4 km, every tile dispatched, modes none/dense/sparse with N acequias
 // bench=canales mode=equiv  : M19/M20 — the twin's cases on the GPU with the twin's substep counts: hash run 1 = run 2 = split, GPU vs twin
@@ -19,6 +20,8 @@ public static class Bench
             if (mode == "coste") Coste(rd, c, log, false);
             else if (mode == "coste8") Coste(rd, c, log, true);
             else if (mode == "equivb") EquivB(rd, c, log);
+            else if (mode == "costed") CosteD(rd, c, log);
+            else if (mode == "equivd") EquivD(rd, c, log);
             else if (mode == "equiv") Equiv(rd, c, log, ["D-1x1-w1", "SCs-1x1-w1", "S-1x1-w1", "C3KF", "C2", "compuerta"]);
             else if (mode == "equivc") Equiv(rd, c, log, Libre.DetCases); // S-7c: A6-2
             else if (mode == "fuentes") FuentesGpu(rd, c, log);
@@ -88,6 +91,75 @@ public static class Bench
                 }
             }
             finally { foreach (var (_, s) in group) s.Dispose(); }
+        }
+    }
+
+    // ------------------------------------------------------------------ S-7d: G1, G2, G5
+    public static readonly (string name, int opt)[] VariantsD =
+        [("TF", 0), ("TFx", GpuCanal.OptXl), ("TFs", GpuCanal.OptXl | GpuCanal.OptSh), ("TFdx", GpuCanal.OptXl | GpuCanal.OptSplit), ("TFds", GpuCanal.OptXl | GpuCanal.OptSh | GpuCanal.OptSplit)];
+
+    private static GpuCanal MakeD(RenderingDevice rd, Geo g, AguaP p, int[] v0, string name) =>
+        name == "none" ? new GpuCanal(rd, g, p, 0, v0) : name == "S7" ? new GpuCanal(rd, g, p, 2, v0) : new GpuCanal(rd, g, p, 4, v0, true, opt: VariantsD.First(v => v.name == name).opt);
+
+    /// <summary>G1/G5 at 4 km (the S-7b loads), "none" inside every group, passes interleaved; G2: hash of V after the same substeps.</summary>
+    private static void CosteD(RenderingDevice rd, Cfg c, Action<string> log)
+    {
+        var k = c.coste;
+        var loads = new List<(string, int, int, int)> { ("4km-N0", 2000, 0, 0), ("4km-N200", 2000, 200, 0), ("4km-N200-agrupada", 2000, 200, 500), ("4km-N2000", 2000, 2000, 0) };
+        string[] names = ["none", .. VariantsD.Select(v => v.name)];
+        log($"COSTED sheet {k.lamina_m} m everywhere, dt {k.dt_s} s, warm {k.calentamiento}, {k.pasadas} passes x {k.subpasos} substeps interleaved, acequias of {k.celdas_por_acequia} cells (seeds of S-7)");
+        foreach (var (load, side, na, cluster) in loads)
+        {
+            var (g, v0) = CostMap(c, side, na, false, cluster);
+            var group = new List<(string name, GpuCanal s)>();
+            try
+            {
+                foreach (var name in names) group.Add((name, MakeD(rd, g, c.agua, v0, name)));
+                foreach (var (_, s) in group) s.Time(k.dt_s, k.calentamiento);
+                var res = group.ToDictionary(v => v.name, _ => new List<double>());
+                for (int pass = 0; pass < k.pasadas; pass++) foreach (var (name, s) in group) res[name].Add(s.Time(k.dt_s, k.subpasos));
+                double baseMed = Med(res["none"]), tfMed = Med(res["TF"]); int tiles = ((side + 15) / 16) * ((side + 15) / 16);
+                string? tfHash = null;
+                foreach (var (name, s) in group)
+                {
+                    double med = Med(res[name]), max = res[name].Max();
+                    string h = $"{Fnv.Add(Fnv.Seed, s.ReadV()):x16}"; if (name == "TF") tfHash = h;
+                    log($"COSTED {load} {name}: ms_per_substep median={Log.F(med, "0.000")} max={Log.F(max, "0.000")} passes={string.Join('/', res[name].Select(x => Log.F(x, "0.000")))} vs_none={Log.F(100 * (med - baseMed) / baseMed, "0.0")}% vs_TF_points={Log.F(100 * (med - tfMed) / baseMed, "0.0")} hashV={h} equals_TF={(tfHash == null ? "-" : (h == tfHash).ToString())} channel_cells={s.Channels} marked_tiles={s.MarkedTiles}/{tiles} channel_bytes_MB={Log.F(s.ChannelBytes / 1048576.0, "0.00")} imbalance={s.Imbalance()}");
+                }
+            }
+            finally { foreach (var (_, s) in group) s.Dispose(); }
+        }
+    }
+
+    /// <summary>G2: the S-7b cases (quantized) and the S-7c cases, every S-7d variant: run 1 = run 2 = split in chunks of 7, equal to TF.</summary>
+    private static void EquivD(RenderingDevice rd, Cfg c, Action<string> log)
+    {
+        var cases = new List<string> { "S-1x1-w1", "SCs-1x1-w1", "D-1x1-w1", "C3KF", "compuerta" }; cases.AddRange(Libre.DetCases);
+        foreach (var name in cases)
+        {
+            Caso Build() => name.StartsWith("LIB-") ? Packing.QuantizeCase(Libre.Named(c, name)) : Packing.QuantizeCase(Escenarios.Build(c, name));
+            Escenarios.RunTwin(c, Build(), 16, out var ns);
+            string? refHash = null;
+            foreach (var vname in new[] { "S7" }.Concat(VariantsD.Select(v => v.name)))
+            {
+                var hashes = new List<string>(); long imb = 0; int ext = 0, marked = 0;
+                foreach (int split in new[] { 0, 0, 7 })
+                {
+                    var cs = Build();
+                    using var s = MakeD(rd, cs.G, c.agua, cs.V0, vname);
+                    double carry = 0;
+                    for (int st = 0; st < ns.Count; st++)
+                    {
+                        if (cs.BeforeStep != null) { cs.BeforeStep(cs, st); s.UploadChannels(); }
+                        var u = CanalWater.InflowUnits(ref carry, cs.Q, ns[st], c.agua.paso_mundo_s, c.agua.UnitM3);
+                        s.Step(ns[st], u, split);
+                    }
+                    imb = Math.Max(imb, Math.Abs(s.Imbalance())); ext = s.ExtendedCells; marked = s.MarkedTiles;
+                    hashes.Add($"{Fnv.Add(Fnv.Seed, s.ReadV()):x16}");
+                }
+                refHash ??= hashes[0];
+                log($"EQUIVD {name} {vname}: steps={ns.Count} substeps={ns.Sum()} hash run1/run2/split7={string.Join('/', hashes)} deterministic={hashes.Distinct().Count() == 1} equals_S7={hashes[0] == refHash} extended_cells={ext} marked_tiles={marked} max_abs_imbalance={imb}");
+            }
         }
     }
 

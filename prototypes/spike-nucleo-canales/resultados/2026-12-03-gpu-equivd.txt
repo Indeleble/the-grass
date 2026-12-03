@@ -1,0 +1,52 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-nucleo-canales\prototypes\spike-nucleo-canales\resultados\2026-12-03-gpu-equivd.txt bench=canales mode=equivd
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+EQUIVD S-1x1-w1 S7: steps=120 substeps=6981 hash run1/run2/split7=d2f57045b3172360/d2f57045b3172360/d2f57045b3172360 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD S-1x1-w1 TF: steps=120 substeps=6981 hash run1/run2/split7=d2f57045b3172360/d2f57045b3172360/d2f57045b3172360 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD S-1x1-w1 TFx: steps=120 substeps=6981 hash run1/run2/split7=d2f57045b3172360/d2f57045b3172360/d2f57045b3172360 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD S-1x1-w1 TFs: steps=120 substeps=6981 hash run1/run2/split7=d2f57045b3172360/d2f57045b3172360/d2f57045b3172360 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD S-1x1-w1 TFdx: steps=120 substeps=6981 hash run1/run2/split7=d2f57045b3172360/d2f57045b3172360/d2f57045b3172360 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD S-1x1-w1 TFds: steps=120 substeps=6981 hash run1/run2/split7=d2f57045b3172360/d2f57045b3172360/d2f57045b3172360 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD SCs-1x1-w1 S7: steps=120 substeps=9489 hash run1/run2/split7=ef74601400de093f/ef74601400de093f/ef74601400de093f deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD SCs-1x1-w1 TF: steps=120 substeps=9489 hash run1/run2/split7=ef74601400de093f/ef74601400de093f/ef74601400de093f deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD SCs-1x1-w1 TFx: steps=120 substeps=9489 hash run1/run2/split7=ef74601400de093f/ef74601400de093f/ef74601400de093f deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD SCs-1x1-w1 TFs: steps=120 substeps=9489 hash run1/run2/split7=ef74601400de093f/ef74601400de093f/ef74601400de093f deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD SCs-1x1-w1 TFdx: steps=120 substeps=9489 hash run1/run2/split7=ef74601400de093f/ef74601400de093f/ef74601400de093f deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD SCs-1x1-w1 TFds: steps=120 substeps=9489 hash run1/run2/split7=ef74601400de093f/ef74601400de093f/ef74601400de093f deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD D-1x1-w1 S7: steps=120 substeps=6763 hash run1/run2/split7=cd255c9b0976da3f/cd255c9b0976da3f/cd255c9b0976da3f deterministic=True equals_S7=True extended_cells=107 marked_tiles=14 max_abs_imbalance=0
+EQUIVD D-1x1-w1 TF: steps=120 substeps=6763 hash run1/run2/split7=cd255c9b0976da3f/cd255c9b0976da3f/cd255c9b0976da3f deterministic=True equals_S7=True extended_cells=107 marked_tiles=14 max_abs_imbalance=0
+EQUIVD D-1x1-w1 TFx: steps=120 substeps=6763 hash run1/run2/split7=cd255c9b0976da3f/cd255c9b0976da3f/cd255c9b0976da3f deterministic=True equals_S7=True extended_cells=107 marked_tiles=14 max_abs_imbalance=0
+EQUIVD D-1x1-w1 TFs: steps=120 substeps=6763 hash run1/run2/split7=cd255c9b0976da3f/cd255c9b0976da3f/cd255c9b0976da3f deterministic=True equals_S7=True extended_cells=107 marked_tiles=14 max_abs_imbalance=0
+EQUIVD D-1x1-w1 TFdx: steps=120 substeps=6763 hash run1/run2/split7=cd255c9b0976da3f/cd255c9b0976da3f/cd255c9b0976da3f deterministic=True equals_S7=True extended_cells=107 marked_tiles=14 max_abs_imbalance=0
+EQUIVD D-1x1-w1 TFds: steps=120 substeps=6763 hash run1/run2/split7=cd255c9b0976da3f/cd255c9b0976da3f/cd255c9b0976da3f deterministic=True equals_S7=True extended_cells=107 marked_tiles=14 max_abs_imbalance=0
+EQUIVD C3KF S7: steps=180 substeps=22462 hash run1/run2/split7=7b65ca657290363d/7b65ca657290363d/7b65ca657290363d deterministic=True equals_S7=True extended_cells=2 marked_tiles=6 max_abs_imbalance=0
+EQUIVD C3KF TF: steps=180 substeps=22462 hash run1/run2/split7=7b65ca657290363d/7b65ca657290363d/7b65ca657290363d deterministic=True equals_S7=True extended_cells=2 marked_tiles=6 max_abs_imbalance=0
+EQUIVD C3KF TFx: steps=180 substeps=22462 hash run1/run2/split7=7b65ca657290363d/7b65ca657290363d/7b65ca657290363d deterministic=True equals_S7=True extended_cells=2 marked_tiles=6 max_abs_imbalance=0
+EQUIVD C3KF TFs: steps=180 substeps=22462 hash run1/run2/split7=7b65ca657290363d/7b65ca657290363d/7b65ca657290363d deterministic=True equals_S7=True extended_cells=2 marked_tiles=6 max_abs_imbalance=0
+EQUIVD C3KF TFdx: steps=180 substeps=22462 hash run1/run2/split7=7b65ca657290363d/7b65ca657290363d/7b65ca657290363d deterministic=True equals_S7=True extended_cells=2 marked_tiles=6 max_abs_imbalance=0
+EQUIVD C3KF TFds: steps=180 substeps=22462 hash run1/run2/split7=7b65ca657290363d/7b65ca657290363d/7b65ca657290363d deterministic=True equals_S7=True extended_cells=2 marked_tiles=6 max_abs_imbalance=0
+EQUIVD compuerta S7: steps=480 substeps=29112 hash run1/run2/split7=576101ebd4be40fc/576101ebd4be40fc/576101ebd4be40fc deterministic=True equals_S7=True extended_cells=0 marked_tiles=13 max_abs_imbalance=0
+EQUIVD compuerta TF: steps=480 substeps=29112 hash run1/run2/split7=576101ebd4be40fc/576101ebd4be40fc/576101ebd4be40fc deterministic=True equals_S7=True extended_cells=0 marked_tiles=13 max_abs_imbalance=0
+EQUIVD compuerta TFx: steps=480 substeps=29112 hash run1/run2/split7=576101ebd4be40fc/576101ebd4be40fc/576101ebd4be40fc deterministic=True equals_S7=True extended_cells=0 marked_tiles=13 max_abs_imbalance=0
+EQUIVD compuerta TFs: steps=480 substeps=29112 hash run1/run2/split7=576101ebd4be40fc/576101ebd4be40fc/576101ebd4be40fc deterministic=True equals_S7=True extended_cells=0 marked_tiles=13 max_abs_imbalance=0
+EQUIVD compuerta TFdx: steps=480 substeps=29112 hash run1/run2/split7=576101ebd4be40fc/576101ebd4be40fc/576101ebd4be40fc deterministic=True equals_S7=True extended_cells=0 marked_tiles=13 max_abs_imbalance=0
+EQUIVD compuerta TFds: steps=480 substeps=29112 hash run1/run2/split7=576101ebd4be40fc/576101ebd4be40fc/576101ebd4be40fc deterministic=True equals_S7=True extended_cells=0 marked_tiles=13 max_abs_imbalance=0
+EQUIVD LIB-EM-22.5-w1 S7: steps=120 substeps=45333 hash run1/run2/split7=d4f5da44b35ab0f7/d4f5da44b35ab0f7/d4f5da44b35ab0f7 deterministic=True equals_S7=True extended_cells=0 marked_tiles=18 max_abs_imbalance=0
+EQUIVD LIB-EM-22.5-w1 TF: steps=120 substeps=45333 hash run1/run2/split7=d4f5da44b35ab0f7/d4f5da44b35ab0f7/d4f5da44b35ab0f7 deterministic=True equals_S7=True extended_cells=0 marked_tiles=18 max_abs_imbalance=0
+EQUIVD LIB-EM-22.5-w1 TFx: steps=120 substeps=45333 hash run1/run2/split7=d4f5da44b35ab0f7/d4f5da44b35ab0f7/d4f5da44b35ab0f7 deterministic=True equals_S7=True extended_cells=0 marked_tiles=18 max_abs_imbalance=0
+EQUIVD LIB-EM-22.5-w1 TFs: steps=120 substeps=45333 hash run1/run2/split7=d4f5da44b35ab0f7/d4f5da44b35ab0f7/d4f5da44b35ab0f7 deterministic=True equals_S7=True extended_cells=0 marked_tiles=18 max_abs_imbalance=0
+EQUIVD LIB-EM-22.5-w1 TFdx: steps=120 substeps=45333 hash run1/run2/split7=d4f5da44b35ab0f7/d4f5da44b35ab0f7/d4f5da44b35ab0f7 deterministic=True equals_S7=True extended_cells=0 marked_tiles=18 max_abs_imbalance=0
+EQUIVD LIB-EM-22.5-w1 TFds: steps=120 substeps=45333 hash run1/run2/split7=d4f5da44b35ab0f7/d4f5da44b35ab0f7/d4f5da44b35ab0f7 deterministic=True equals_S7=True extended_cells=0 marked_tiles=18 max_abs_imbalance=0
+EQUIVD LIB-EMf-R5-w1 S7: steps=120 substeps=9558 hash run1/run2/split7=d28aece6eae9bbb0/d28aece6eae9bbb0/d28aece6eae9bbb0 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD LIB-EMf-R5-w1 TF: steps=120 substeps=9558 hash run1/run2/split7=d28aece6eae9bbb0/d28aece6eae9bbb0/d28aece6eae9bbb0 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD LIB-EMf-R5-w1 TFx: steps=120 substeps=9558 hash run1/run2/split7=d28aece6eae9bbb0/d28aece6eae9bbb0/d28aece6eae9bbb0 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD LIB-EMf-R5-w1 TFs: steps=120 substeps=9558 hash run1/run2/split7=d28aece6eae9bbb0/d28aece6eae9bbb0/d28aece6eae9bbb0 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD LIB-EMf-R5-w1 TFdx: steps=120 substeps=9558 hash run1/run2/split7=d28aece6eae9bbb0/d28aece6eae9bbb0/d28aece6eae9bbb0 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD LIB-EMf-R5-w1 TFds: steps=120 substeps=9558 hash run1/run2/split7=d28aece6eae9bbb0/d28aece6eae9bbb0/d28aece6eae9bbb0 deterministic=True equals_S7=True extended_cells=0 marked_tiles=14 max_abs_imbalance=0
+EQUIVD LIB-U-10-w0.5 S7: steps=120 substeps=7837 hash run1/run2/split7=64faf86fb34c4fcd/64faf86fb34c4fcd/64faf86fb34c4fcd deterministic=True equals_S7=True extended_cells=0 marked_tiles=16 max_abs_imbalance=0
+EQUIVD LIB-U-10-w0.5 TF: steps=120 substeps=7837 hash run1/run2/split7=64faf86fb34c4fcd/64faf86fb34c4fcd/64faf86fb34c4fcd deterministic=True equals_S7=True extended_cells=0 marked_tiles=16 max_abs_imbalance=0
+EQUIVD LIB-U-10-w0.5 TFx: steps=120 substeps=7837 hash run1/run2/split7=64faf86fb34c4fcd/64faf86fb34c4fcd/64faf86fb34c4fcd deterministic=True equals_S7=True extended_cells=0 marked_tiles=16 max_abs_imbalance=0
+EQUIVD LIB-U-10-w0.5 TFs: steps=120 substeps=7837 hash run1/run2/split7=64faf86fb34c4fcd/64faf86fb34c4fcd/64faf86fb34c4fcd deterministic=True equals_S7=True extended_cells=0 marked_tiles=16 max_abs_imbalance=0
+EQUIVD LIB-U-10-w0.5 TFdx: steps=120 substeps=7837 hash run1/run2/split7=64faf86fb34c4fcd/64faf86fb34c4fcd/64faf86fb34c4fcd deterministic=True equals_S7=True extended_cells=0 marked_tiles=16 max_abs_imbalance=0
+EQUIVD LIB-U-10-w0.5 TFds: steps=120 substeps=7837 hash run1/run2/split7=64faf86fb34c4fcd/64faf86fb34c4fcd/64faf86fb34c4fcd deterministic=True equals_S7=True extended_cells=0 marked_tiles=16 max_abs_imbalance=0
+MACHINE 2026-12-03 17:16:12 cpu_load=22% gpu=[0 %, 210 MHz, 43] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 17:18:33 cpu_load=3% gpu=[0 %, 2475 MHz, 50] other_dotnet_godot=0  (after)

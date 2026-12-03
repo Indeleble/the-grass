@@ -1,4 +1,6 @@
 // SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) canales de cara en el núcleo fusionado de la GPU / Fecha: 2026-12-03
+// S-7d (2026-12-03): options on mode 4 — XL (links 2–5 only in tiles with an extended cell in reach), SH (record index of the tile
+// and its 1-cell halo in shared memory), LIST (workgroup → tile from a list: separate dispatches for unmarked / marked tiles).
 // S-7b (2026-12-03): modes 3 (packed by index) and 4 (packed by tile), tile flag (FLAG) with a uniform fast path, bindings 16–19.
 // Fused kernel (one dispatch per substep, 16×16 workgroups, every tile dispatched) with face channels. Same arithmetic as the twin
 // (sim/Solver.cs) except pow vs cbrt. Each thread owns the links of its cell (E, S and, in sparse mode, SE, SW, E2, S2), shares the
@@ -20,6 +22,9 @@ public sealed class GpuCanal : IDisposable
     private const string Src = @"#version 450
 #define MODE __MODE__
 #define FLAG __FLAG__
+#define XL __XL__
+#define SH __SH__
+#define LIST __LIST__
 #define EXT 0x20000000u
 #define INL 0x08000000u
 #define SNK 0x10000000u
@@ -28,6 +33,7 @@ layout(set = 0, binding = 16, std430) restrict readonly buffer PR { uvec4 prec[]
 layout(set = 0, binding = 17, std430) restrict readonly buffer TB { uint tb[]; };
 layout(set = 0, binding = 18, std430) restrict readonly buffer D2I { vec2 d2in[]; };
 layout(set = 0, binding = 19, std430) restrict writeonly buffer D2O { vec2 d2out[]; };
+layout(set = 0, binding = 20, std430) restrict readonly buffer TL { uint tlist[]; };
 layout(set = 0, binding = 0, std430) restrict readonly buffer ZB { float z[]; };
 layout(set = 0, binding = 1, std430) restrict readonly buffer VI { int vin[]; };
 layout(set = 0, binding = 2, std430) restrict writeonly buffer VO { int vout[]; };
@@ -54,6 +60,9 @@ const int OX[6] = int[6](1, 0, 1, -1, 2, 0);
 const int OY[6] = int[6](0, 1, 1, 1, 0, 2);
 shared int sm[6][256];
 bool gCh; // this workgroup runs the channel path (uniform per workgroup: tile flag)
+bool gExt; // the tile has an extended cell within 2 cells (links 2–5 needed); always true without XL
+int gTx, gTy; // tile origin (cells)
+shared int srec[324]; // SH: record index of the 18 × 18 cells (tile + 1-cell halo), -1 none
 
 // k: S-7 row (modes 2, and 3/4 for extended cells) or -1; r: packed record (modes 3/4) or -1
 struct Ch { bool has; int k; int r; float wc; float zc; float lc; float zr; float ws; int nd; bool inlet; bool sink; uvec4 pw; };
@@ -79,6 +88,8 @@ int recOf(int i, int x, int y) {
 #endif
 }
 
+int haloRec(int x, int y) { return x < 0 || x >= p.nx || y < 0 || y >= p.ny ? -1 : recOf(y * p.nx + x, x, y); }
+
 Ch getCh(int i, int x, int y) {
     Ch c; c.has = false; c.k = -1; c.r = -1; c.wc = 0.0; c.zc = 0.0; c.lc = 0.0; c.zr = 3.0e38; c.ws = 0.0; c.nd = 0; c.inlet = false; c.sink = false; c.pw = uvec4(0u);
     if (!gCh) return c;
@@ -86,7 +97,11 @@ Ch getCh(int i, int x, int y) {
     int k = idx[i];
     if (k >= 0) readRow(c, k);
 #elif MODE == 3 || MODE == 4
+#if SH == 1 && MODE == 4
+    int r = gExt ? recOf(i, x, y) : srec[(y - gTy + 1) * 18 + (x - gTx + 1)];
+#else
     int r = recOf(i, x, y);
+#endif
     if (r >= 0) {
         uvec4 w = prec[r]; c.has = true; c.r = r; c.pw = w;
         if ((w.w & EXT) != 0u) readRow(c, int(w.w & 0x1FFFFFFFu));
@@ -199,20 +214,40 @@ void loadDyn(Ch c, int i, inout float dy[10]) {
 
 void main() {
     int lx = int(gl_LocalInvocationID.x), ly = int(gl_LocalInvocationID.y), li = ly * 16 + lx;
-    int x = int(gl_GlobalInvocationID.x), y = int(gl_GlobalInvocationID.y);
+#if LIST == 1
+    int wg = int(tlist[gl_WorkGroupID.x]);
+    gTx = (wg % p.ntx) * 16; gTy = (wg / p.ntx) * 16;
+#else
     int wg = int(gl_WorkGroupID.y) * p.ntx + int(gl_WorkGroupID.x);
+    gTx = int(gl_WorkGroupID.x) * 16; gTy = int(gl_WorkGroupID.y) * 16;
+#endif
+    int x = gTx + lx, y = gTy + ly;
+    gExt = true;
 #if MODE == 0
     gCh = false;
 #elif MODE == 4
-    gCh = tb[wg * 12 + 11] != 0u;
+    uint fl = tb[wg * 12 + 11]; gCh = fl != 0u;
+#if XL == 1
+    gExt = (fl & 2u) != 0u;
+#endif
 #elif FLAG == 1
     gCh = tb[wg] != 0u;
 #else
     gCh = true;
 #endif
-    int nl = gCh ? 6 : 2;
+    int nl = gCh && gExt ? 6 : 2;
     bool inside = x < p.nx && y < p.ny;
     int i = y * p.nx + x;
+#if SH == 1 && MODE == 4
+    if (gCh && !gExt) { // uniform per workgroup
+        srec[(ly + 1) * 18 + lx + 1] = inside ? recOf(i, x, y) : -1;
+        if (ly == 0) srec[lx + 1] = haloRec(x, y - 1);
+        if (ly == 15) srec[17 * 18 + lx + 1] = haloRec(x, y + 1);
+        if (lx == 0) srec[(ly + 1) * 18] = haloRec(x - 1, y);
+        if (lx == 15) srec[(ly + 1) * 18 + 17] = haloRec(x + 1, y);
+    }
+    barrier();
+#endif
     int mo[6] = int[6](0, 0, 0, 0, 0, 0);
     Ch ci; int vi = 0; float ei = 0.0;
     if (inside) {
@@ -302,8 +337,10 @@ void main() {
 }";
 
     private readonly RenderingDevice _rd;
-    private readonly Rid[] _b = new Rid[20];
+    private readonly Rid[] _b = new Rid[21];
     private readonly Rid _sh, _pipe, _set0, _set1;
+    // S-7d split dispatch: no-channel kernel over the unmarked-tile list, channel kernel over the marked-tile list
+    private readonly Rid _sh0, _pipe0, _listU, _listM, _setU0, _setU1, _setM0, _setM1; private readonly int _nU, _nM; private readonly bool _split;
     private readonly Geo _g; private readonly AguaP _p; private readonly int _mode; private readonly int _nCh; private readonly bool _flag;
     private readonly byte[] _push = new byte[48];
     private readonly int _maxSub;
@@ -315,10 +352,17 @@ void main() {
     public int ExtendedCells { get; }
 
     /// <summary>mode: 0 none, 1 dense, 2 S-7 sparse, 3 packed by index, 4 packed by tile (always flagged); flag: tile flag (modes 2, 3).</summary>
-    public GpuCanal(RenderingDevice rd, Geo g, AguaP p, int mode, int[] v0, bool flag = false, int maxSub = 4096)
+    /// <summary>S-7d opt (mode 4 only): 1 = XL, 2 = SH, 4 = split dispatch over tile lists.</summary>
+    public const int OptXl = 1, OptSh = 2, OptSplit = 4;
+    private static string Source(int mode, bool flag, int opt, bool list) => Src.Replace("__MODE__", mode.ToString()).Replace("__FLAG__", flag ? "1" : "0")
+        .Replace("__XL__", (opt & OptXl) != 0 ? "1" : "0").Replace("__SH__", (opt & OptSh) != 0 ? "1" : "0").Replace("__LIST__", list ? "1" : "0");
+
+    public GpuCanal(RenderingDevice rd, Geo g, AguaP p, int mode, int[] v0, bool flag = false, int maxSub = 4096, int opt = 0)
     {
         _rd = rd; _g = g; _p = p; _mode = mode; _maxSub = maxSub; _flag = flag || mode == 4; int n = g.N;
-        _sh = Compile(_rd, Src.Replace("__MODE__", mode.ToString()).Replace("__FLAG__", _flag ? "1" : "0"));
+        if (opt != 0 && mode != 4) throw new ArgumentException("S-7d options are for mode 4");
+        _split = (opt & OptSplit) != 0;
+        _sh = Compile(_rd, Source(mode, _flag, opt, _split));
         _pipe = _rd.ComputePipelineCreate(_sh);
         _b[0] = Buf(Bytes(g.Z)); _b[1] = Buf(Bytes(v0)); _b[2] = Buf(Bytes(v0));
         _b[3] = Buf(new byte[(long)n * 16]); _b[4] = Buf(new byte[(long)n * 16]);
@@ -348,16 +392,42 @@ void main() {
             long rows = (long)(CsStride + 2 * DynStride) * 4;
             ChannelBytes = mode == 2 ? (long)n * 4 + nCh * rows : 0;
             if (mode == 3) ChannelBytes = (long)n * 4 + (long)nCh * (16 + 2 * 8) + ext * rows;
-            if (mode == 4) ChannelBytes = (long)tiles * Packing.TileWords * 4 + (long)nCh * (16 + 2 * 8) + ext * rows;
+            if (mode == 4) ChannelBytes = (long)tiles * Packing.TileWords * 4 + (long)nCh * (16 + 2 * 8) + ext * rows + (_split ? tiles * 4L : 0);
             if (_flag && mode != 4) ChannelBytes += tiles * 4L;
         }
         uint[] tb = mode == 4 ? Packing.ByTile(g, flags).tiles : flags;
+        if (mode == 4) foreach (int t in ExtTiles(g)) if (tb[t * Packing.TileWords + 11] != 0) tb[t * Packing.TileWords + 11] |= 2u; // bit 1: extended in reach
         _recByTile = mode == 4;
         _b[16] = Buf(packed && nCh > 0 ? Bytes(mode == 4 ? Packing.ByTile(g, flags).rec : prec) : new byte[16]);
         _b[17] = Buf(Bytes(tb));
         _b[18] = Buf(new byte[Math.Max(1, packed ? nCh : 1) * 8]); _b[19] = Buf(new byte[Math.Max(1, packed ? nCh : 1) * 8]);
-        _set0 = Set(false); _set1 = Set(true);
+        _b[20] = Buf(new byte[4]);
+        _set0 = Set(false, _sh, _b[20]); _set1 = Set(true, _sh, _b[20]);
+        if (_split)
+        {
+            var mk = new List<uint>(); var um = new List<uint>();
+            for (int t = 0; t < tiles; t++) (flags[t] != 0 ? mk : um).Add((uint)t);
+            _nU = um.Count; _nM = mk.Count;
+            _listU = Buf(Bytes(um.Count > 0 ? um.ToArray() : new uint[1])); _listM = Buf(Bytes(mk.Count > 0 ? mk.ToArray() : new uint[1]));
+            _sh0 = Compile(_rd, Source(0, false, 0, true)); _pipe0 = _rd.ComputePipelineCreate(_sh0);
+            _setU0 = Set(false, _sh0, _listU); _setU1 = Set(true, _sh0, _listU);
+            _setM0 = Set(false, _sh, _listM); _setM1 = Set(true, _sh, _listM);
+        }
         foreach (var x in v0) UnitsStart += x;
+    }
+
+    /// <summary>Tiles with an extended cell (diagonal, conduit, roof…) within 2 cells: they keep links 2–5 (same dilation as the flag).</summary>
+    private static IEnumerable<int> ExtTiles(Geo g)
+    {
+        int ntx = (g.Nx + 15) / 16; var set = new HashSet<int>();
+        for (int i = 0; i < g.N; i++)
+        {
+            if (!Packing.HasRecord(g, i) || !Packing.IsExtended(g, i)) continue;
+            int x = i % g.Nx, y = i / g.Nx;
+            for (int oy = -2; oy <= 2; oy += 2) for (int ox = -2; ox <= 2; ox += 2)
+                set.Add((Math.Clamp(y + oy, 0, g.Ny - 1) / 16) * ntx + Math.Clamp(x + ox, 0, g.Nx - 1) / 16);
+        }
+        return set;
     }
     private readonly bool _recByTile;
 
@@ -371,16 +441,16 @@ void main() {
     private Rid Buf(byte[] data) => _rd.StorageBufferCreate((uint)data.Length, data);
     public static byte[] Bytes<T>(T[] a) where T : struct => MemoryMarshal.AsBytes<T>(a).ToArray();
 
-    private Rid Set(bool swapped)
+    private Rid Set(bool swapped, Rid shader, Rid list)
     {
         var u = new Godot.Collections.Array<RDUniform>();
         for (int b = 0; b < _b.Length; b++)
         {
             int src = b;
             if (swapped) src = b switch { 1 => 2, 2 => 1, 3 => 4, 4 => 3, 7 => 8, 8 => 7, 14 => 15, 15 => 14, 18 => 19, 19 => 18, _ => b };
-            var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(_b[src]); u.Add(ru);
+            var ru = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = b }; ru.AddId(b == 20 ? list : _b[src]); u.Add(ru);
         }
-        return _rd.UniformSetCreate(u, _sh, 0);
+        return _rd.UniformSetCreate(u, shader, 0);
     }
 
     /// <summary>Channel table from the twin's geometry: every cell with a trench, an own link, an inlet or a sink.</summary>
@@ -442,6 +512,23 @@ void main() {
         BitConverter.TryWriteBytes(s[32..], _p.profundidad_min_flujo_m); BitConverter.TryWriteBytes(s[36..], unit); BitConverter.TryWriteBytes(s[40..], unit / area); BitConverter.TryWriteBytes(s[44..], 1f / unit);
     }
 
+    /// <summary>Records one substep: one dispatch over every tile, or (split) the two tile lists; then a barrier.</summary>
+    private void Record(long cl, uint gx, uint gy)
+    {
+        if (!_split)
+        {
+            _rd.ComputeListBindComputePipeline(cl, _pipe); _rd.ComputeListBindUniformSet(cl, _parity == 0 ? _set0 : _set1, 0);
+            _rd.ComputeListSetPushConstant(cl, _push, (uint)_push.Length); _rd.ComputeListDispatch(cl, gx, gy, 1);
+        }
+        else
+        {
+            if (_nU > 0) { _rd.ComputeListBindComputePipeline(cl, _pipe0); _rd.ComputeListBindUniformSet(cl, _parity == 0 ? _setU0 : _setU1, 0); _rd.ComputeListSetPushConstant(cl, _push, (uint)_push.Length); _rd.ComputeListDispatch(cl, (uint)_nU, 1, 1); }
+            if (_nM > 0) { _rd.ComputeListBindComputePipeline(cl, _pipe); _rd.ComputeListBindUniformSet(cl, _parity == 0 ? _setM0 : _setM1, 0); _rd.ComputeListSetPushConstant(cl, _push, (uint)_push.Length); _rd.ComputeListDispatch(cl, (uint)_nM, 1, 1); }
+        }
+        _rd.ComputeListAddBarrier(cl);
+        _parity ^= 1;
+    }
+
     /// <summary>One world step with n substeps; split > 0 submits the substeps in chunks of that size (frame split, ADR-0001 D6).</summary>
     public void Step(int n, int[] units, int split = 0)
     {
@@ -456,9 +543,7 @@ void main() {
             for (int k = k0; k < Math.Min(n, k0 + chunk); k++)
             {
                 Push(dt, k);
-                _rd.ComputeListBindComputePipeline(cl, _pipe); _rd.ComputeListBindUniformSet(cl, _parity == 0 ? _set0 : _set1, 0);
-                _rd.ComputeListSetPushConstant(cl, _push, (uint)_push.Length); _rd.ComputeListDispatch(cl, gx, gy, 1); _rd.ComputeListAddBarrier(cl);
-                _parity ^= 1;
+                Record(cl, gx, gy);
             }
             _rd.ComputeListEnd(); _rd.Submit(); _rd.Sync();
         }
@@ -474,9 +559,7 @@ void main() {
         for (int k = 0; k < count; k++)
         {
             Push(dt, 0);
-            _rd.ComputeListBindComputePipeline(cl, _pipe); _rd.ComputeListBindUniformSet(cl, _parity == 0 ? _set0 : _set1, 0);
-            _rd.ComputeListSetPushConstant(cl, _push, (uint)_push.Length); _rd.ComputeListDispatch(cl, gx, gy, 1); _rd.ComputeListAddBarrier(cl);
-            _parity ^= 1;
+            Record(cl, gx, gy);
         }
         _rd.ComputeListEnd(); _rd.Submit(); _rd.Sync();
         return sw.Elapsed.TotalMilliseconds / count;
@@ -487,7 +570,7 @@ void main() {
 
     public void Dispose()
     {
-        foreach (var r in new[] { _set0, _set1, _pipe, _sh }) if (r.IsValid) _rd.FreeRid(r);
+        foreach (var r in new[] { _setU0, _setU1, _setM0, _setM1, _set0, _set1, _pipe0, _pipe, _sh0, _sh, _listU, _listM }) if (r.IsValid) _rd.FreeRid(r);
         foreach (var b in _b) if (b.IsValid) _rd.FreeRid(b);
     }
 
