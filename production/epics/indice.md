@@ -12,6 +12,7 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | sin crear | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | sin crear | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | sin crear | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | sin crear | Lista |
 
 ## Épicas de la Base pendientes de crear (tras la tanda de 8)
 | Épica | Módulo | ADRs | Bloqueos previstos |
