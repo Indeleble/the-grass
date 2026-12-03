@@ -283,3 +283,4 @@ Elegida A-3 y confirmadas las preguntas 2 a 4. Aprobado el 2026-11-30, tras ADR-
 
 ## Notas posteriores
 - **2026-12-02 (revisión de arquitectura, texto residual; admin; sin cambiar ninguna decisión ni texto anterior).** Donde «Depende de» dice «ADR-0004 (aún no existe)»: ADR-0004 existe y está aprobado desde el 2026-11-30 (opción B, `DetMath` en `double` sin FMA). La dependencia sigue siendo solo la de las distribuciones reales.
+- **2026-12-03 (admin, decisión del usuario; sin cambiar el texto anterior).** La semilla escrita como texto la **normaliza a NFC la capa de entrada** (ADR-0009 D7); **`Simulation` no normaliza**. La conversión a 64 bits se hace sobre los bytes UTF-8 que le llegan (pregunta 2 de este ADR, que se refiere a lo que hace `Simulation`).
