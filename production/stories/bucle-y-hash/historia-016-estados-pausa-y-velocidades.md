@@ -1,0 +1,60 @@
+# Historia 016: Estados del planificador: pausa, reanudar y velocidades
+
+> **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/bucle-y-hash-016-estados-pausa-y-velocidades
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 7 a 9 y «Estados y transiciones»
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-05, CA-19, CA-29, CA-44
+**Requisitos**: TR-tiempo-015, TR-tiempo-006
+**ADR**: ADR-0002 — Bucle, fases, orden y hash (estado: aprobado), D8
+**Resumen del ADR**: estados, estado pedido y velocidades son del planificador en presentación; la pausa retira los pasos no empezados.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Presentation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (Presentation)**:
+- Obligatorio: el planificador autoriza y pausa; reloj y entrada inyectados.
+- Prohibido: escribir en la simulación o tocar la cola.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-19: test parametrizado, una aserción por celda de la tabla de estados (4 estados × 8 entradas).
+- [ ] CA-05: en Detenido ninguna entrada cambia estado ni velocidad.
+- [ ] CA-29: cambiar de velocidad durante un paso no cambia la duración del paso en curso (a ≥ 1x).
+- [ ] CA-44: las teclas emiten Elegir velocidad por índice y las etiquetas salen de `velocidades`; un índice fuera de 0–4 → `ArgumentOutOfRangeException`.
+
+## Notas de implementación
+- El aviso crítico es una entrada del planificador (doble de avisos).
+- El valor por defecto del estado es Detenido.
+
+## Fuera de alcance
+- Historias 017 (reloj de pasos), 018 y 019 (pausa automática y guarda), 021 (tramos largos).
+
+## Archivos
+- src/Presentation/Time/TimeControlState.cs
+- src/Presentation/Time/StepPlanner.cs
+- tests/Presentation.Tests/Time/TimeControlStateTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md
+- Desbloquea: historias 017 y 018 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

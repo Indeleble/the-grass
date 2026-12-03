@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista · **Historias**: 11 (10 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 1
+> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (11 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -30,6 +30,7 @@ Los demás TR que cita ADR-0004 (terra-003, alm-002, nec-002, obras-001, edif-00
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Ratio, la fracción exacta (piloto TDD)](../stories/numeros-exactos/historia-001-ratio-exacto.md) · S | Lógica | Lista | 0004 |
+| 012 | [`default(Ratio)` vale 0/1](../stories/numeros-exactos/historia-012-ratio-default-cero.md) · S · va tras la 001 y antes de la 003 | Lógica | Lista | 0004 |
 | 002 | [Cantidades en `long` por magnitud](../stories/numeros-exactos/historia-002-cantidades-por-magnitud.md) · M | Lógica | Lista | 0004 |
 | 003 | [Acumulador racional sin deriva](../stories/numeros-exactos/historia-003-acumulador-racional.md) · S | Lógica | Lista | 0004 |
 | 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Lista | 0004 |
@@ -42,6 +43,8 @@ Los demás TR que cita ADR-0004 (terra-003, alm-002, nec-002, obras-001, edif-00
 | 011 | [Tipos numéricos en `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0004 |
 
 **Readiness de la 001** (`/story-readiness`, 2026-12-03): **READY**. Especificación aprobada, ADR-0004 aprobado y en su versión (2026-11-30), manifiesto 2026-12-03c, 2 archivos, 4 criterios más rendimiento, sin dependencias ni preguntas abiertas. Dos salvedades: TR-determinismo-004 figura como `resuelto` (vigente según la leyenda del registro; la lista de la skill dice `activo`), y antes de `/dev-story` hace falta el permiso del usuario para las dos carpetas nuevas.
+
+Orden: 001 → 012 → 002 a 011. La 012 (decisión del usuario, 2026-12-03: `default(Ratio)` = 0/1) va antes que la 003, que ya almacena `Ratio`. La dependencia 003 → 012 está anotada aquí y en la 012; la ficha de la 003 no la recoge todavía.
 
 Notas de la división (2026-12-03):
 - Las reglas de calidad de los `.csproj` ya están en `Directory.Build.props`: ninguna historia las crea.

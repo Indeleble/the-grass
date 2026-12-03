@@ -1,0 +1,61 @@
+# Historia 006: Las fases del paso y su contexto
+
+> **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/bucle-y-hash-006-fases-del-paso
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23g, CA-23h (a, b), CA-23e2
+**Requisitos**: TR-tiempo-012
+**ADR**: ADR-0002 — Bucle, fases, orden y hash (estado: aprobado), D2; ADR-0003 (fase 1)
+**Resumen del ADR**: fases 0–7; la fecha del inicio del paso queda fija para las fases 1 a 4; el contador suma al terminar la fase 2; cada proceso escribe solo su estado.
+**Versión del ADR**: ADR-0002 2026-12-01; ADR-0003 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: fases fijas; un proceso escribe solo el estado de su sistema; los procesos por paso aplican `StepSeconds`.
+- Prohibido: partir un paso; leer reloj, fps, hilos o velocidad dentro de un paso.
+- Límite: paso normal sin agua p99 ≤ 4 ms (1.000 colonos); aquí se anota el coste del bucle vacío.
+
+## Criterios de aceptación
+- [ ] CA-23g (c, e): en el paso que empieza a las 23:59 del día 15 de primavera los procesos de la fase 2 leen la fecha del inicio; el contador cuenta el paso k solo desde la fase 3; los de la fase 2 leen los días naturales del inicio y la fase 6 los del final.
+- [ ] CA-23g (b, d) y CA-23b (con un proceso falso): lo escrito por una orden de la fase 1 y por un proceso anterior de la fase 2 se lee en el mismo paso; un comando de un proceso se aplica en la fase 1 de k + 1.
+- [ ] CA-23e2: un proceso que intenta cambiar el estado de otro sistema solo puede hacerlo por comando, que se aplica en k + 1.
+- [ ] Determinismo: dos ejecuciones con procesos falsos dan el mismo estado.
+
+## Notas de implementación
+- La garantía de escritura propia es por construcción: un proceso recibe del resto interfaces de solo lectura; el «sumidero de errores» de CA-23e2 queda para quien lo especifique. `[PREGUNTA: aplicada la recomendada: sin detección de escrituras en ejecución]`
+- Las fases 5, 6 y 7 son huecos con interfaces que rellenan clima, avisos y publicación.
+
+## Fuera de alcance
+- Historia 007: anuncios y fase 5. 008: fase 4. 009: pasos diarios.
+
+## Archivos
+- src/Simulation/Loop/StepContext.cs
+- src/Simulation/Loop/IStepProcess.cs
+- src/Simulation/Loop/SimulationStep.cs
+- tests/Simulation.Tests/Loop/SimulationStepTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde; /soak-test cuando exista SimCli.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md; historia-005-orden-de-procesos.md; production/stories/comandos/historia-004-resultados-y-rechazos.md
+- Desbloquea: historias 007 a 011 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

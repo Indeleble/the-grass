@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories entidades` · **Manifiesto**: 2026-12-03c · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (10 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general
@@ -23,6 +23,28 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 ## Bloqueos
 - **Bloqueado (ADR-0015, sin escribir):** índices espaciales sobre las tablas (parte de TR-veg-001) e índices de reservas y asignación.
 - **Bloqueado (ADR-0021, sin escribir):** mods que cambian puestos u otras tablas.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Tabla e identidad](../stories/entidades/historia-001-tabla-e-identidad.md) · M | Lógica | Lista | 0006 |
+| 002 | [Bajas y compactación](../stories/entidades/historia-002-bajas-y-compactacion.md) · S | Lógica | Lista | 0006 |
+| 003 | [Columnas adjuntas](../stories/entidades/historia-003-columnas-adjuntas.md) · M | Lógica | Lista | 0006 |
+| 004 | [Tablas hijas](../stories/entidades/historia-004-tabla-hija.md) · S | Lógica | Lista | 0006 |
+| 005 | [Tablas de clave natural](../stories/entidades/historia-005-tabla-de-clave-natural.md) · S | Lógica | Lista | 0006 |
+| 006 | [Índices derivados](../stories/entidades/historia-006-indices-derivados.md) · S | Lógica | Lista | 0006 |
+| 007 | [Bloques en paralelo](../stories/entidades/historia-007-bloques-en-paralelo.md) · M | Lógica | Lista | 0006, 0002 |
+| 008 | [Exportación canónica](../stories/entidades/historia-008-exportacion-canonica.md) · M | Lógica | Lista | 0006, 0002, 0012 |
+| 009 | [Importación y continuidad](../stories/entidades/historia-009-importacion-y-continuidad.md) · M | Integración | Lista | 0006, 0012 |
+| 010 | [Escala y soak](../stories/entidades/historia-010-escala-y-soak.md) · M | Integración | Lista | 0006 |
+| 011 | [Índices espaciales y reservas](../stories/entidades/historia-011-indices-espaciales-y-reservas.md) · M | Lógica | Bloqueada (ADR-0015) | 0015, 0006 |
+| 012 | [Mods y tablas](../stories/entidades/historia-012-tablas-y-mods.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0006 |
+
+Notas de la división (2026-12-03):
+- La 009 espera al lector canónico (comandos 013) y al contrato `ISavableState` (guardado-y-carga).
+- El test de arquitectura «sin ECS» (criterio 9 de ADR-0006) ya está en numeros-exactos 006.
+- Carpetas nuevas `src/Simulation/Entities/` y `tests/Simulation.Tests/Entities/`: permiso del usuario, no concedido.
+- Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

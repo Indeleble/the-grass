@@ -1,0 +1,60 @@
+# Historia 003: Columnas adjuntas con un dueño cada una
+
+> **Épica**: entidades (`production/epics/entidades.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/entidades-003-columnas-adjuntas
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), atributos por colono; criterios de ADR-0006
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23e2 (cada proceso escribe lo suyo); criterio 7 de ADR-0006
+**Requisitos**: TR-colonos-001
+**ADR**: ADR-0006 — Almacenamiento de entidades (estado: aprobado), D2, D4
+**Resumen del ADR**: la tabla tiene un dueño de la identidad; otros sistemas tienen columnas adjuntas alineadas fila a fila, cada una con un único escritor; el valor inicial lo pone el dueño de la columna.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: reglas como funciones puras sobre `ref`/`in` de structs; el proceso es el adaptador; columnas de plantas y montones solo `unmanaged`.
+- Prohibido: escribir columnas de otro sistema.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-E003-1: tras altas, bajas y compactación aleatorias, todas las columnas tienen la longitud de la tabla y cada fila sigue con su id.
+- [ ] CA-E003-2: una columna adjunta se declara con su sistema dueño y valor inicial; las filas nuevas y las ya existentes lo reciben; los demás obtienen solo la vista de lectura.
+- [ ] CA-E003-3: columna ancha de `filas × ancho` con ancho fijado al crearla (atributos × categorías), alineada igual; ancho ≤ 0 → `ArgumentOutOfRangeException`.
+- [ ] Tipo de valor: sistema dueño vacío → `ArgumentException`; añadir columnas con el registro de la tabla cerrado → `InvalidOperationException`; sin valor inicial, la fila nueva recibe `default`. `[PREGUNTA: aplicada la recomendada]`
+
+## Notas de implementación
+- Columnas adjuntas de mods: ADR-0021 (historia 012).
+
+## Fuera de alcance
+- Tablas hijas (historia 004).
+
+## Archivos
+- src/Simulation/Entities/EntityTable.cs
+- src/Simulation/Entities/Column.cs
+- src/Simulation/Entities/WideColumn.cs
+- tests/Simulation.Tests/Entities/AttachedColumnTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/entidades/historia-002-bajas-y-compactacion.md
+- Desbloquea: historias 004 y 008 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories bucle-y-hash` · **Manifiesto**: 2026-12-03c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 23 (22 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -36,6 +36,39 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 - **Bloqueado (ADR-0021, sin escribir):** suscriptores de mod en la fase 4 a través de `ModApi` (la fase y su orden por ID sí se construyen, con suscriptores falsos).
 - **No bloquea, pero queda sin medir hasta SP-6 y ADR-0014/0015:** coste por paso con rutas y asignación reales.
 - **Permiso del usuario:** `tools/SimCli`, `src/Presentation` y `tests/Presentation.Tests` son nuevos.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Escritor canónico y hash por sistema](../stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md) · M | Lógica | Lista | 0002, 0004 |
+| 002 | [Reloj y calendario en enteros](../stories/bucle-y-hash/historia-002-reloj-y-calendario.md) · M | Lógica | Lista | 0002, 0004 |
+| 003 | [Días naturales y factor de calendario](../stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md) · S | Lógica | Lista | 0002, 0004 |
+| 004 | [Datos de tiempo del mundo](../stories/bucle-y-hash/historia-004-datos-de-tiempo-del-mundo.md) · M | Datos | Lista | 0002, 0007 |
+| 005 | [Descriptores y orden de procesos](../stories/bucle-y-hash/historia-005-orden-de-procesos.md) · M | Lógica | Lista | 0002 |
+| 006 | [Fases del paso](../stories/bucle-y-hash/historia-006-fases-del-paso.md) · M | Integración | Lista | 0002, 0003 |
+| 007 | [Anuncios y fase del reloj](../stories/bucle-y-hash/historia-007-anuncios-y-fase-del-reloj.md) · S | Lógica | Lista | 0002 |
+| 008 | [Suscriptores externos](../stories/bucle-y-hash/historia-008-suscriptores-externos.md) · S | Integración | Lista | 0002, 0003 |
+| 009 | [Pasos diarios y diferidos](../stories/bucle-y-hash/historia-009-pasos-diarios-y-diferidos.md) · M | Lógica | Lista | 0002 |
+| 010 | [Particiones fijas](../stories/bucle-y-hash/historia-010-particiones-fijas.md) · M | Lógica | Lista | 0002, 0004 |
+| 011 | [Hash del mundo y ejecutor en línea](../stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md) · M | Integración | Lista | 0002 |
+| 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Lista | 0002, 0007, 0009, 0011 |
+| 013 | [Ejecutor en hilo propio](../stories/bucle-y-hash/historia-013-ejecutor-en-hilo-propio.md) · M | Integración | Lista | 0002 |
+| 014 | [Duraciones reales y franjas](../stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md) · M | Lógica | Lista | 0002, 0011 |
+| 015 | [Validación de franjas y velocidades](../stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md) · M | Datos | Lista | 0002, 0007, 0011 |
+| 016 | [Estados, pausa y velocidades](../stories/bucle-y-hash/historia-016-estados-pausa-y-velocidades.md) · M | Lógica | Lista | 0002 |
+| 017 | [Reloj de pasos, tope y atraso](../stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md) · L | Integración | Lista | 0002 |
+| 018 | [Pausa automática y enfriamiento](../stories/bucle-y-hash/historia-018-pausa-automatica.md) · M | Lógica | Lista | 0002, 0022 |
+| 019 | [Guarda contra el reflejo](../stories/bucle-y-hash/historia-019-guarda-contra-el-reflejo.md) · M | Lógica | Lista | 0002 |
+| 020 | [Velocidad real](../stories/bucle-y-hash/historia-020-velocidad-real.md) · M | Lógica | Lista | 0002 |
+| 021 | [Tramos largos e interpolación](../stories/bucle-y-hash/historia-021-tramos-largos-e-interpolacion.md) · M | Lógica | Lista | 0002 |
+| 022 | [La velocidad no cambia el resultado](../stories/bucle-y-hash/historia-022-la-velocidad-no-cambia-el-resultado.md) · M | Integración | Lista | 0002 |
+| 023 | [Suscriptores de mod por `ModApi`](../stories/bucle-y-hash/historia-023-suscriptores-de-mod.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0002 |
+
+Notas de la división (2026-12-03):
+- La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.
+- Permiso del usuario, no concedido: `src/Simulation/Hashing/`, `Time/` y `Loop/` (y sus carpetas de test), `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation` y `tests/Presentation.Tests`.
+- Sin historia: asentamiento (CA-03, CA-04, CA-04b: estado-de-la-partida), guardado del calendario (CA-36 a CA-38: guardado-y-carga), capturas e interfaz (CA-14, CA-60), coste por fotograma en Game (criterios 7 y 8 de ADR-0002) y hash entre equipos (criterio 9).
+- Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

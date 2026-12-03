@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories comandos` · **Manifiesto**: 2026-12-03c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (14 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -31,6 +31,30 @@ Los comandos concretos de cada sistema (terra-004, recur-001, recur-003, nec-005
 
 ## Bloqueos
 - **Bloqueado (ADR-0021, sin escribir):** superficie de comandos en `ModApi`, límites y reintentos de un mod que falla (TR-mods-002, TR-mods-005).
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Tipos de comando, registro y forma](../stories/comandos/historia-001-tipos-de-comando-y-forma.md) · M | Lógica | Lista | 0003, 0007 |
+| 002 | [`CommandKey`: orden total](../stories/comandos/historia-002-clave-de-orden.md) · S | Lógica | Lista | 0003 |
+| 003 | [Cola y emisores](../stories/comandos/historia-003-cola-y-emisores.md) · M | Lógica | Lista | 0003 |
+| 004 | [Resultados, rechazos y diagnóstico](../stories/comandos/historia-004-resultados-y-rechazos.md) · S | Lógica | Lista | 0003 |
+| 005 | [Atomicidad entre dueños](../stories/comandos/historia-005-atomicidad-entre-duenos.md) · S | Lógica | Lista | 0003 |
+| 006 | [Test de arquitectura de comandos](../stories/comandos/historia-006-test-arquitectura-comandos.md) · S | Lógica | Lista | 0003 |
+| 007 | [Buzón del jugador](../stories/comandos/historia-007-buzon-del-jugador.md) · M | Lógica | Lista | 0003 |
+| 008 | [Registro de órdenes y repetición](../stories/comandos/historia-008-registro-de-ordenes.md) · M | Lógica | Lista | 0003 |
+| 009 | [Instante y viaje encadenado](../stories/comandos/historia-009-instante-y-viaje-encadenado.md) · S | Lógica | Lista | 0003, 0002 |
+| 010 | [Dueños de entradas y salidas de recursos](../stories/comandos/historia-010-registro-de-duenos-de-recursos.md) · S | Lógica | Lista | 0003, 0007 |
+| 011 | [Retención por llamada de mod](../stories/comandos/historia-011-retencion-por-llamada-de-mod.md) · S | Lógica | Lista | 0003 |
+| 012 | [Huella de confirmación](../stories/comandos/historia-012-huella-de-confirmacion.md) · S | Lógica | Lista | 0003, 0002 |
+| 013 | [Códecs y la cola en el hash](../stories/comandos/historia-013-codecs-y-hash-de-la-cola.md) · M | Lógica | Lista | 0003, 0002 |
+| 014 | [Guardar y cargar la cola](../stories/comandos/historia-014-guardar-y-cargar-la-cola.md) · S | Integración | Lista | 0012, 0003 |
+| 015 | [Comandos en `ModApi`](../stories/comandos/historia-015-comandos-en-modapi.md) · L | Integración | Bloqueada (ADR-0021) | 0021, 0003 |
+
+Notas de la división (2026-12-03):
+- Las historias 012 y 013 esperan a la 001 de bucle-y-hash (escritor canónico); la 014, al contrato `ISavableState` de guardado-y-carga.
+- Carpetas nuevas `src/Simulation/Commands/` y `tests/Simulation.Tests/Commands/` (y `src/Simulation/Hashing/` en la 013): permiso del usuario, no concedido.
+- Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
