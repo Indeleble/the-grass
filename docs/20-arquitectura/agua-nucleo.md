@@ -19,7 +19,9 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 
 > **Actualizado 2026-12-03 con ADR-0023 (aprobado):** contrato de la lluvia de una tormenta (D7) en §2, §8 y §12.
 
-> **Actualizado 2026-12-03 con ADR-0020 (aprobado):** canales y obras hidráulicas en §2, §3, §4, §6 y §8 (el contrato de extracciones BT sustituye al anterior); cerradas las preguntas 2, 5 y 6. S-7d (coste del núcleo con 2.000 acequias) y S-7e, en curso.
+> **Actualizado 2026-12-03 con ADR-0020 (aprobado):** canales y obras hidráulicas en §2, §3, §4, §6 y §8 (el contrato de extracciones BT sustituye al anterior); cerradas las preguntas 2, 5 y 6.
+
+> **Actualizado 2026-12-03 con S-7d y S-7e (notas posteriores de ADR-0020):** §2, §3 y §6 recogen el núcleo TFx (bit «extendida») y la compuerta de fondo GR. S-7f (Courant al reabrir y oscilación del depósito profundo), en curso, antes de las historias del agua.
 
 Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 
@@ -72,7 +74,7 @@ El solver guarda además el caudal de canal de la cara y el del enlace de conduc
 | Resumen: `volume` | entero de 64 bits | Suma de `water`: para el balance y para los demás sistemas |
 | Resumen: `wetCells` | entero de 16 bits | Celdas con lámina |
 | Resumen: `maxChannelDepth` | entero en 0,1 mm | La mayor lámina sobre el fondo de zanja entre las celdas con zanja del trozo (§4) |
-| Marca «tiene canales» y registros | GPU: 48 B por trozo y un registro de 16 B por celda con canal, más 8 B de caudal de canal (formato TF; PF de recambio) | Marca si hay una celda con registro a ≤ 2 celdas del trozo. Un trozo sin marca ejecuta el núcleo sin canales (ADR-0020 D3) |
+| Marca «tiene canales» y registros | GPU: 48 B por trozo y un registro de 16 B por celda con canal, más 8 B de caudal de canal (formato TF; PF de recambio) | Marca si hay una celda con registro a ≤ 2 celdas del trozo, y lleva el bit «extendida» (hay una celda extendida a ≤ 2 celdas; TFx). Un trozo sin marca ejecuta el núcleo sin canales (ADR-0020 D3 y nota de S-7d) |
 
 Lo servido por cada entrada de extracción o traslado vuelve con el resumen del paso, en el orden de entrada; `clippedExtraction` ya no existe (§8).
 
@@ -117,7 +119,7 @@ Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.
 | Tras el último subpaso, una vez | `summarize` | Calcula el resumen por trozo y lanza su lectura asíncrona. Si hay una lámina completa pedida, lanza también esa lectura |
 
 ### `step_fused`, por dentro **(a contrastar)**
-1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal, y el enlace de conducto salta la celda de muro (§6). Un trozo sin marca ejecuta exactamente el núcleo sin canales.
+1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal, y el enlace de conducto salta la celda de muro (§6). Un trozo sin marca ejecuta exactamente el núcleo sin canales. **Número de enlaces (TFx, nota de S-7d en ADR-0020):** en un trozo marcado sin el bit «extendida» cada celda recorre solo los enlaces E y S (y sus entrantes); con el bit, los seis. El bit se mantiene junto con la marca, también al editar canales: una celda extendida sin bit perdería sus enlaces diagonales o de conducto.
 2. **De caudal a unidades enteras:** volumen = caudal × ancho × Δt, redondeado hacia cero a unidades de 0,1 L.
 3. **Tope del donante:** una cara no saca más de 1/4 del agua vieja de la celda que da (división entera). Con cuatro caras, una celda nunca queda en negativo. En las dos celdas de un enlace de conducto el tope pasa a 1/5 (**a contrastar** con el prototipo).
 4. **Agua nueva** = agua vieja + entradas − salidas, en enteros.
@@ -165,13 +167,13 @@ Excepción a S1 solo para el agua (ADR-0001, D6). Sin medir todavía: es la prim
 ## 6. Canal de cara (acequias de 0,5–1 m)
 Lo fija ADR-0020; la geometría del trazo (E2, ida y vuelta, reparto `L_k`) está en su D2.
 - Una acequia no baja la celda. Es de **trazado libre**: una escalera de caras 4-conexa en la que cada cara lleva la **parte uniforme del largo del trazo**, `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm (suma `T` exacta; sin largo mínimo ni fusión de caras). El enlace en diagonal sigue apagado.
-- En `step_fused`, la cara con canal suma un segundo caudal: el de una sección rectangular del **ancho efectivo** ⌊ancho × apertura / 1000⌋ cm, con la solera en `channelBed` y la misma superficie libre de las dos celdas. El almacenamiento de la zanja usa el ancho nominal, también con la compuerta cerrada (**a contrastar**).
+- En `step_fused`, la cara con canal suma un segundo caudal: el de una sección rectangular del ancho del canal, con la solera en `channelBed` y la misma superficie libre de las dos celdas; la compuerta limita su altura (más abajo). El almacenamiento de la zanja usa el ancho nominal, también con la compuerta cerrada (**a contrastar**).
 - **Zanja de una celda (derivada):** fondo = la solera más baja de sus caras con canal; superficie en planta = ½ · Σ (ancho × largo) de ellas, o ancho × largo de su única cara en un extremo. Las uniones de tres o más caras, **sin medir con agua**.
 - El agua del canal es agua de las celdas: no hay un almacén aparte. El tope del donante se aplica a la suma de los dos caudales de la cara.
-- **Compuerta (D6):** el ancho efectivo es ancho × apertura, por `ChannelEdits`. La apertura media casi no regula (pasa el 100 % del caudal); la pérdida local según la apertura se mide antes de la historia de compuertas.
+- **Compuerta (D6, nota de S-7e; GR, compuerta de fondo):** la apertura, por `ChannelEdits`, limita la lámina que conduce la cara a `apertura × profundidad_acequia_m`, con la pérdida local `perdida_compuerta` (2,7; 2,0–4,0) y salida libre, solo mientras la hoja toca el agua; si no, canal abierto. El ancho no cambia; con 0, por el canal no pasa agua. Usa el registro extendido (la marca de salida libre gana el valor «compuerta»). A media altura pasa el 82–90 % del caudal de una toma (**M**); +0,2–0,55 % de coste. Compuerta en una cara de conducto: [PREGUNTA] en la nota de ADR-0020. El Courant de la reapertura (1,02–1,21) lo estudia S-7f.
 - **Conducto bajo muro (D5, C3KF):** admitido solo en cruce recto de un muro de una celda. Es un enlace de A a B que salta la celda de muro M, de largo 2 × `lado_celda`, con techo (altura del conducto), pérdida local K y salida libre; ancho, el menor de los efectivos de sus dos caras. M no guarda agua ni cambia su cota. K = 1,5 (1,0–2,8) y altura 0,5 m (0,2–1) por tipo de acequia en `data/`. Si se demuele el muro, queda canal abierto. Un muro más grueso o un giro: `conducto_no_admitido`.
 - **Formato (D3):** estado canónico, la tabla dispersa en la CPU; en la GPU, TF (marca por trozo y registro de 16 B) con una sola cuantización para gemela y GPU (ancho en cm, solera y fondo en 0,1 mm, largo en cm; decodificación `precise`). El formato del búfer no cambia el resultado.
-- **Coste:** sobrecoste ≤ 5 % sin acequias y con 200 (medido +1,4 a +1,6 % TF; gemela, +1,7 a +2,3 % sin acequias); con 2.000, **criterio ≤ 10 %**, medido +10,7 %: **no cumple todavía**; S-7d (en curso) optimiza el núcleo antes de la historia de acequias.
+- **Coste:** sobrecoste ≤ 5 % sin acequias y con 200 (medido +1,4 a +1,6 % TF; gemela, +1,7 a +2,3 % sin acequias); con 2.000, **criterio ≤ 10 %**, que **cumple TFx: +2,9 %** (S-7d, **M**; TF, +10,8 %), con el mismo hash. Sin acequias TFx midió +1,4 % (0,6 puntos sobre TF, probable ruido): se repite en la historia.
 - Medido: S-7 P4 (caudal en régimen con error ≤ 1,3 %), S-7b y S-7c (rectas a cualquier ángulo y arcos). Un primer llenado en seco con R = 8 y 1 m de ancho llega un 20 % tarde (aceptado como dato).
 - Quién crea los canales y con qué anchos: `agua/obras-hidraulicas`.
 
