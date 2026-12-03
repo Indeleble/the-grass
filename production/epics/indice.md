@@ -14,13 +14,30 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 | [Tablas de entidades](entidades.md) | Base | transversal | sin crear | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | sin crear | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | sin crear | Lista |
+| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | sin crear | Lista |
 
-## Épicas de la Base pendientes de crear (tras la tanda de 8)
-| Épica | Módulo | ADRs | Bloqueos previstos |
+Con estas 11 quedan creadas las épicas de la Base.
+
+## Orden y dependencias
+El orden de las ocho primeras es el de su cabecera; las tres últimas van detrás.
+
+| Orden | Épica | Depende de | Bloqueos |
 |---|---|---|---|
-| Geometría compartida del dominio | `Simulation.Geometry` y `Simulation.Preview` | 0016 | ADR-0020 (esquina en diagonal de E2), ADR-0014 (geometría del paso en el coste de ruta), ADR-0017 (dibujo del fantasma) |
-| Recursos y materiales (catálogo y traspasos) | recursos | 0003, 0004, 0007, 0012 | ADR-0015 (reservas e índices), ADR-0018 (montones), ADR-0021 (mods) |
-| Estado de la partida | inicio y fin (parte de estado) | 0010 D11, 0012 D4, 0005 | La secuencia de creación completa necesita generación y ciclo de vida (Núcleo y Funcionalidad) |
+| 1 | numeros-exactos | — | ver la épica |
+| 2 | azar-determinista | 1 | ADR-0021 |
+| 3 | registro-de-contenido | 1 | ADR-0021 |
+| 4 | comandos | 1, 3 | ADR-0021 |
+| 5 | bucle-y-hash | 1–4 | ver la épica |
+| 6 | publicacion-a-la-vista | 5 | ADR-0014, 0017, 0021 |
+| 7 | guardado-y-carga | 3–5 | ADR-0021 y huecos de TR-guardado |
+| 8 | entidades | 5, 7 | ADR-0015, 0021 |
+| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | Revisión del usuario (acequias y diagonales: ADR-0016 E2 y D5, ADR-0020); ADR-0014, 0015, 0017, 0020 |
+| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | ADR-0015, 0018, 0021; TR-recur-006 sin ADR |
+| 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | ADR-0014, 0021; TR-partida-002 sin ADR |
+
+El SP-6 (rutas, PARCIAL) solo añade anotaciones de bloqueo por ADR-0014 y ADR-0015; no los resuelve.
+
+Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: aplicada la recomendada: las dependencias se deducen de los módulos y los ADR de cada épica; /create-stories las confirma]`
 
 ## Decisiones aplicadas sin el usuario (2026-12-03)
 - `[PREGUNTA: aplicada la recomendada: la puerta parcial del 2026-12-02 sirve como puerta; no hay informe en production/informes/puertas/]`
@@ -29,7 +46,17 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 - `[PREGUNTA: aplicada la recomendada: las reglas de calidad de los .csproj y el test de arquitectura van en la épica de números; SimCli, en la del bucle]`
 - `[PREGUNTA: aplicada la recomendada: los TR propios de un sistema que cubre un ADR de la Base no se listan como filas aquí; se cierran en la épica de su sistema]`
 - `[PREGUNTA: aplicada la recomendada: guardado-y-carga se crea con huecos (TR-guardado-006 a 008, 010 y 012) que se deciden en sus historias o en ADR-0021]`
-- Revisión del producer: **NOT ASSESSED** (sesión sin subagentes).
+- Revisión del producer: **NOT ASSESSED** (sesión sin subagentes), también para las tres épicas siguientes.
+
+### Tanda de las tres últimas (2026-12-03)
+- `[PREGUNTA: aplicada la recomendada: crear las tres épicas y escribirlas, órdenes 9 a 11]`
+- `[PREGUNTA: aplicada la recomendada: en geometría se bloquea todo lo que toca acequias; E1, la supercubierta, la diagonal del paso y el ajuste libre de caminos no esperan a la revisión del usuario]`
+- `[PREGUNTA: aplicada la recomendada: las primitivas del paso nacen bloqueadas hasta aprobar ADR-0014]`
+- `[PREGUNTA: aplicada la recomendada: el contrato de lectura y los lectores de captura quedan en geometría y esperan a la rejilla]`
+- `[PREGUNTA: aplicada la recomendada: recursos va en la Base]`
+- `[PREGUNTA: aplicada la recomendada: aceptar el hueco de TR-recur-006 y resolverlo en su historia, sin ADR nuevo]`
+- `[PREGUNTA: aplicada la recomendada: estado-de-la-partida cubre la máquina de estados y el orquestador con pasos falsos; los pasos reales, en las épicas de su sistema]`
+- `[PREGUNTA: aplicada la recomendada: aceptar el hueco de TR-partida-002; sus historias nacen bloqueadas hasta que el usuario decida entre ADR corto o nota]`
 
 ## Siguiente paso
 `/create-stories numeros-exactos`. Su primera historia hace de piloto del flujo TDD.
