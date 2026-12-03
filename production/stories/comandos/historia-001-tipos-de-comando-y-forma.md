@@ -1,0 +1,64 @@
+# Historia 001: Tipos de comando, registro y validación de forma
+
+> **Épica**: comandos (`production/epics/comandos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/comandos-001-tipos-de-comando-y-forma
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8 y 10; criterios de ADR-0003 (D1, D2 a, D10)
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-15e (aquí solo la forma y los orígenes)
+**Requisitos**: TR-trazado-006, TR-mods-002 (parcial: la superficie es de ADR-0021)
+**ADR**: ADR-0003 — Comandos (estado: aprobado); ADR-0007 — Datos y convenciones (estado: aprobado)
+**Resumen del ADR**: el comando es un `readonly record struct` inmutable sin lógica; la forma se valida al emitir sin leer estado; los tipos se registran al arrancar con ID de texto y versión, y el registro se cierra antes del primer paso.
+**Versión del ADR**: ADR-0003 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: comando = `readonly record struct` inmutable sin lógica, en el namespace de su dueño, con `ICommand<TOwner>`, ID de texto, versión y códec; validar forma al emitir.
+- Prohibido: `float`, referencias a objetos, tiradas ni reloj real dentro de un comando.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-C001-1 (registro): GIVEN un registro abierto WHEN se registra un tipo con ID de texto, versión y orígenes permitidos THEN se consulta por tipo y por ID; GIVEN un ID repetido, un tipo C# repetido o el registro ya cerrado THEN `InvalidOperationException` que nombra el ID.
+- [ ] CA-C001-2 (forma): GIVEN un tipo no registrado, un origen no autorizado, un ID de contenido inexistente o un campo fuera del rango del propio comando WHEN se comprueba la forma THEN `ArgumentException` que nombra el tipo y el motivo, y nada se encola; GIVEN un comando correcto THEN se acepta sin leer ningún estado.
+- [ ] CA-C001-3 (tipos de valor y parseo): ID de comando admitido: `<sistema>.<nombre>`, minúsculas ASCII, dígitos y `_` (`recursos.traspaso`, `suelo.aplicar_enmienda`); rechazados con `ArgumentException`: `""`, `Recursos.traspaso`, `recursos`, `recursos.tras paso`, `recursos.añadir`; versión < 1 → `ArgumentOutOfRangeException`. `default(CommandOrigin)` = jugador, `default(EmitterId)` = índice 0, `default(ReasonCode)` = id 0 = «sin motivo». `[PREGUNTA: aplicada la recomendada: excepciones, formato del ID y significado de los default; ADR-0003 no los fija]`
+- [ ] Rendimiento: sin impacto esperado — registro solo al arrancar.
+
+## Notas de implementación
+- Namespace `TheGrass.Simulation.Commands`. Marcador `ICommand<TOwner>`; el registro guarda ID, versión, orígenes, etapa (`Terrain`/`General`) y la comprobación de forma de cada tipo.
+- La comprobación de forma la aporta quien registra: es una función sin acceso al estado. Un fallo es un error de programación del emisor. `[PREGUNTA: aplicada la recomendada: la comprobación de forma se pasa al registrar el tipo]`
+- La existencia de IDs de contenido se comprueba contra el registro de contenido (ADR-0007); en memoria son enteros.
+- Sin concretos de ningún sistema: los tests usan comandos falsos.
+
+## Fuera de alcance
+- Historia 002: clave de orden. Historia 003: cola. Historia 013: códecs. Historia 015: superficie en `ModApi`.
+
+## Archivos
+- src/Simulation/Commands/ICommand.cs
+- src/Simulation/Commands/CommandOrigin.cs
+- src/Simulation/Commands/CommandTypeRegistry.cs
+- tests/Simulation.Tests/Commands/CommandTypeRegistryTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md; production/stories/registro-de-contenido/historia-001-registro-por-id.md
+- Condición previa (permiso del usuario, no concedido): crear las carpetas nuevas `src/Simulation/Commands/` y `tests/Simulation.Tests/Commands/`.
+- Desbloquea: historias 002, 006 y 010 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

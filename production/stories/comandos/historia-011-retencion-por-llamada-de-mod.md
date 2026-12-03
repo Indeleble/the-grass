@@ -1,0 +1,59 @@
+# Historia 011: Los comandos de una llamada a un mod se retienen hasta que termina bien
+
+> **Épica**: comandos (`production/epics/comandos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/comandos-011-retencion-por-llamada-de-mod
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 21
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23e (con un mod falso)
+**Requisitos**: TR-mods-005 (parte decidida: descartar los pendientes; límites y reintentos, ADR-0021)
+**ADR**: ADR-0003 — Comandos (estado: aprobado), D10
+**Resumen del ADR**: los comandos de una llamada a un mod se retienen y solo pasan a la cola si la llamada termina bien; si falla o excede su tiempo, se descartan.
+**Versión del ADR**: 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: origen mod, emisor = ID del mod; un mod envía datos, no escribe estado.
+- Prohibido: depender del orden de carga de los mods.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-C011-1: GIVEN una llamada falsa que emite dos comandos y termina bien THEN los dos entran en la cola del paso siguiente, con origen mod y su emisor.
+- [ ] CA-C011-2: GIVEN una llamada que emite y lanza una excepción, o que el llamante marca como excedida, THEN ninguno entra, el estado no cambia y los comandos de otros mods del mismo paso se aplican.
+- [ ] CA-C011-3: GIVEN una llamada descartada THEN no consume secuencia: la siguiente emisión del mod sigue en la cuenta anterior; abrir una llamada con otra abierta del mismo mod → `InvalidOperationException`. `[PREGUNTA: aplicada la recomendada: lo descartado no consume secuencia]`
+- [ ] Determinismo: una excepción determinista de un mod da la misma cola en dos ejecuciones.
+
+## Notas de implementación
+- La detección del tiempo excedido, sus límites y la política de reintento son de ADR-0021: aquí el llamante solo decide confirmar o descartar.
+
+## Fuera de alcance
+- Historia 015: la fachada pública en `ModApi`.
+
+## Archivos
+- src/Simulation/Commands/ModCommandScope.cs
+- src/Simulation/Commands/CommandSink.cs
+- tests/Simulation.Tests/Commands/ModCommandScopeTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/comandos/historia-003-cola-y-emisores.md
+- Desbloquea: historia 015 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

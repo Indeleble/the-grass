@@ -1,0 +1,60 @@
+# Historia 014: Exportar e importar la cola: las órdenes siguen en cola tras cargar
+
+> **Épica**: comandos (`production/epics/comandos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: historia/comandos-014-guardar-y-cargar-la-cola
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8 y 12; caso 10
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-15d
+**Requisitos**: TR-tiempo-014, TR-guardado-002
+**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D1; ADR-0003 D11
+**Resumen del ADR**: todo sistema con estado exporta e importa lo suyo con `StateVersion`; la importación valida y rechaza lo corrupto.
+**Versión del ADR**: ADR-0012 2026-12-02; ADR-0003 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `ISavableState` con `StateVersion` y test exportar → importar; `ImportState` valida y rechaza.
+- Prohibido: exportar o importar estado ajeno; cargar a medias.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-C014-1: GIVEN una cola con órdenes en cola (O1, O2), comandos de sistema pendientes y contadores WHEN se exporta e importa en un mundo nuevo THEN el hash del sistema coincide y hay 2 órdenes retirables.
+- [ ] CA-C014-2 (CA-15d, con dobles): GIVEN la partida cargada y otra que no se guardó WHEN avanzan los mismos pasos THEN O1 y O2 se aplican en el paso k + 1 en ese orden y el estado y el hash de la cola coinciden.
+- [ ] CA-C014-3 (parseo): `StateVersion` desconocida, secuencia pendiente mayor que el contador de su emisor o claves desordenadas → `InvalidDataException`, sin cambiar el mundo de destino.
+- [ ] Determinismo: exportar dos veces el mismo estado da los mismos bytes.
+
+## Notas de implementación
+- `ISavableState` lo define la épica guardado-y-carga; esta historia lo implementa, no lo redefine.
+- El buzón sin sellar forma parte de lo guardado (las órdenes en cola).
+
+## Fuera de alcance
+- Archivo, bloques y compresión (guardado-y-carga). El contador «N órdenes en cola» en pantalla (Presentación).
+
+## Archivos
+- src/Simulation/Commands/CommandQueueState.cs
+- src/Simulation/Commands/PlayerCommandInbox.cs
+- tests/Simulation.Tests/Commands/CommandQueueSaveTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde, más /soak-test cuando exista SimCli.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; la historia del contrato `ISavableState` de production/stories/guardado-y-carga/
+- Desbloquea: Ninguna
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
