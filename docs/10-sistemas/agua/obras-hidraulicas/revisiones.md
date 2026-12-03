@@ -1,5 +1,9 @@
 # Revisiones — Obras hidráulicas
 
+## Cambio admin (2026-12-03): compuerta cerrada
+ADR-0020 D1. Modo admin; `estado` sin cambios.
+- Regla 6 y F2: «con 0, la cara no tiene canal» pasa a «no pasa agua por el canal; la cara sigue siendo de acequia». Nota de F2 ajustada.
+
 ## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
 Fuente: ADR-0020 (aprobado el 2026-12-03), «Migración» y «Decisión del usuario». De ADR-0021 nada afecta a obras. Modo admin; `estado` sin cambios.
 - Reglas 2 y 3 y F1: «largo real dentro de su celda» pasa a parte igual `T/n` del largo del trazo; soleras intermedias, un solo trazo. Regla 4 y N4 ajustadas.
