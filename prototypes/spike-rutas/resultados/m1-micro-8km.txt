@@ -1,0 +1,38 @@
+# rutas-micro rutas-micro --size 8000 --set tec_cauce_modo=1 --out ../resultados/m1-micro-8km.txt
+# 2026-12-03 11:12 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+# corridor dilate=1
+world: W=4000 cells=16000000 gen_ms=6166 nav+colony_ms=57 sectors16_build_ms=693.7 start=(2000,1999) impassable_pct=0.07 wet_cells=246952 fordable=239226 road_cells=9945 footbridge_cells=1111 wall_faces=1350 H_orth_ms=1119 H_diag_ms=1583 max_slope_permil=577
+sectors16: regions=62902 components=3 edges=248735 bytes=23772040
+jps_mask_build_ms=244.0
+class 100 m: pairs=100 A_not_found=0 C_fallbacks=0 B_not_found=0 B_invalid=5 node_store_peak_bytes=8015648
+  A      ms p50=0.312 p95=2.718 max=125.216 mean=2.357 | expanded p50=1964 max=783700 | excess% p50=0.00 p95=0.00 max=0.00 n=0
+  A-w    ms p50=0.111 p95=1.691 max=86.925 mean=1.502 | expanded p50=799 max=569229 | excess% p50=0.00 p95=1.19 max=3.63 n=100
+  B-jps  ms p50=1.729 p95=14.262 max=21.863 mean=3.587 | expanded p50=5 max=330 | excess% p50=0.49 p95=59.49 max=132.32 n=95
+  C      ms p50=0.304 p95=0.890 max=8.190 mean=0.506 | expanded p50=1952 max=60855 | excess% p50=0.00 p95=0.00 max=4.00 n=100
+  C-w    ms p50=0.115 p95=0.815 max=8.847 mean=0.336 | expanded p50=799 max=59118 | excess% p50=0.00 p95=1.57 max=4.00 n=100
+class 300 m: pairs=100 A_not_found=0 C_fallbacks=0 B_not_found=0 B_invalid=13 node_store_peak_bytes=9421088
+  A      ms p50=2.728 p95=15.157 max=161.663 mean=8.193 | expanded p50=18415 max=938980 | excess% p50=0.00 p95=0.00 max=0.00 n=0
+  A-w    ms p50=1.117 p95=10.473 max=96.708 mean=4.567 | expanded p50=7532 max=623915 | excess% p50=0.00 p95=1.96 max=4.03 n=100
+  B-jps  ms p50=3.933 p95=8.917 max=15.361 mean=3.882 | expanded p50=7 max=1428 | excess% p50=0.97 p95=65.04 max=79.23 n=87
+  C      ms p50=1.168 p95=2.839 max=8.379 mean=1.464 | expanded p50=8827 max=62441 | excess% p50=0.00 p95=2.25 max=23.26 n=100
+  C-w    ms p50=0.899 p95=1.758 max=9.180 mean=1.177 | expanded p50=6289 max=61911 | excess% p50=0.00 p95=2.78 max=23.26 n=100
+class 1000 m: pairs=100 A_not_found=0 C_fallbacks=0 B_not_found=0 B_invalid=17 node_store_peak_bytes=11432480
+  A      ms p50=38.970 p95=91.773 max=215.284 mean=45.612 | expanded p50=224882 max=1157899 | excess% p50=0.00 p95=0.00 max=0.00 n=0
+  A-w    ms p50=18.877 p95=55.716 max=123.411 mean=21.782 | expanded p50=101625 max=708193 | excess% p50=0.01 p95=1.32 max=7.32 n=100
+  B-jps  ms p50=5.185 p95=42.270 max=88.970 mean=10.259 | expanded p50=24 max=3490 | excess% p50=4.01 p95=54.25 max=84.78 n=83
+  C      ms p50=3.862 p95=6.531 max=10.746 mean=4.261 | expanded p50=28407 max=74356 | excess% p50=0.26 p95=12.12 max=28.21 n=100
+  C-w    ms p50=4.253 p95=7.849 max=11.266 mean=4.494 | expanded p50=26576 max=72954 | excess% p50=0.43 p95=12.46 max=28.24 n=100
+class 2000 m: pairs=100 A_not_found=0 C_fallbacks=0 B_not_found=1 B_invalid=37 node_store_peak_bytes=12771104
+  A      ms p50=172.259 p95=258.285 max=268.722 mean=176.256 | expanded p50=846521 max=1306269 | excess% p50=0.00 p95=0.00 max=0.00 n=0
+  A-w    ms p50=81.378 p95=123.138 max=143.123 mean=78.960 | expanded p50=375088 max=659957 | excess% p50=0.08 p95=1.39 max=4.24 n=100
+  B-jps  ms p50=8.681 p95=136.079 max=217.761 mean=28.321 | expanded p50=110 max=6787 | excess% p50=9.32 p95=25.44 max=112.42 n=62
+  C      ms p50=8.405 p95=10.697 max=12.445 mean=8.482 | expanded p50=56041 max=75084 | excess% p50=1.19 p95=8.68 max=17.31 n=100
+  C-w    ms p50=9.787 p95=12.125 max=13.724 mean=9.719 | expanded p50=54691 max=73911 | excess% p50=1.45 p95=8.74 max=17.48 n=100
+class 5000 m: pairs=100 A_not_found=0 C_fallbacks=0 B_not_found=0 B_invalid=54 node_store_peak_bytes=60726560
+  A      ms p50=1237.119 p95=1502.065 max=1639.660 mean=1233.603 | expanded p50=5069056 max=6579866 | excess% p50=0.00 p95=0.00 max=0.00 n=0
+  A-w    ms p50=579.234 p95=708.215 max=761.014 mean=574.992 | expanded p50=2271653 max=3033547 | excess% p50=0.06 p95=0.88 max=1.50 n=100
+  B-jps  ms p50=22.248 p95=211.420 max=437.253 mean=59.929 | expanded p50=243 max=5603 | excess% p50=6.73 p95=13.40 max=20.37 n=46
+  C      ms p50=21.952 p95=26.334 max=28.484 mean=22.266 | expanded p50=138198 max=157714 | excess% p50=1.39 p95=5.26 max=6.08 n=100
+  C-w    ms p50=25.816 p95=30.801 max=34.485 mean=26.444 | expanded p50=137068 max=156287 | excess% p50=1.45 p95=5.31 max=6.09 n=100
+memory: nav_bytes=112000000 sectors_bytes=23772040 jps_mask_bytes=16000000 gc_heap_bytes=435411512 peak_working_set=1356099584

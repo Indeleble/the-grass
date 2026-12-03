@@ -1,0 +1,14 @@
+# rutas-micro rutas-micro --size 8000 --solo-inalcanzables --set tec_cauce_modo=1 --out ../resultados/m1-inalcanzables-8km.txt
+# 2026-12-03 11:17 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+# corridor dilate=1
+world: W=4000 cells=16000000 gen_ms=7751 nav+colony_ms=60 sectors16_build_ms=661.2 start=(2000,1999) impassable_pct=0.07 wet_cells=246952 fordable=239226 road_cells=9945 footbridge_cells=1111 wall_faces=1350 H_orth_ms=1119 H_diag_ms=1583 max_slope_permil=577
+sectors16: regions=62902 components=3 edges=248735 bytes=23772040
+jps_mask_build_ms=245.7
+storm on: components=4
+unreachable 0: dst=(0,0) region_size=256 A_result=-1 A_ms=1706.9 expanded=8539286 node_store_peak_bytes=77651744 component_check_ns=119.4 reachable=False
+unreachable 1: dst=(656,80) region_size=256 A_result=-1 A_ms=1606.1 expanded=8539286 node_store_peak_bytes=77651744 component_check_ns=26.0 reachable=False
+unreachable 2: dst=(1280,160) region_size=256 A_result=-1 A_ms=1618.4 expanded=8539286 node_store_peak_bytes=77651744 component_check_ns=25.0 reachable=False
+unreachable 3: dst=(160,288) region_size=256 A_result=-1 A_ms=1628.1 expanded=8539286 node_store_peak_bytes=77651744 component_check_ns=14.8 reachable=False
+unreachable 4: dst=(784,368) region_size=256 A_result=-1 A_ms=1603.3 expanded=8539286 node_store_peak_bytes=77651744 component_check_ns=16.3 reachable=False
+memory: nav_bytes=112000000 sectors_bytes=23742984 jps_mask_bytes=16000000 gc_heap_bytes=586435680 peak_working_set=1415544832

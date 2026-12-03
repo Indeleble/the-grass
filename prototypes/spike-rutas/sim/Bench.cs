@@ -119,6 +119,7 @@ public static class Bench
         var rng = new Xs(6);
         var names = new[] { "A", "A-w", "B-jps", "C", "C-w" };
         bool warm = false;
+        if (a.Flag("solo-inalcanzables")) classes.Clear();
         foreach (int dist in classes)
         {
             var list = new List<(int s, int d)>();
@@ -149,12 +150,14 @@ public static class Bench
             for (int k = 0; k < 5; k++)
                 log.Line($"  {names[k],-6} ms p50={F(Pct(ms[k], .5))} p95={F(Pct(ms[k], .95))} max={F(ms[k].Max())} mean={F(ms[k].Average())} | expanded p50={Pct(exp[k], .5)} max={exp[k].Max()} | excess% p50={F(Pct(exc[k], .5), "0.00")} p95={F(Pct(exc[k], .95), "0.00")} max={F(exc[k].Count > 0 ? exc[k].Max() : 0, "0.00")} n={exc[k].Count}");
         }
-        // unreachable destinations with plain A* (no components): explores the whole component of the origin
+        // unreachable destinations with plain A* (no components): explores the whole component of the origin.
+        // The storm (every wet cell cut) splits the valley, so the far bank becomes unreachable.
+        sec.Update(sec.DirtyOf(g.SetStorm(true))); log.Line($"storm on: components={sec.Components}");
         int start = e.C.Cy * g.W + e.C.Cx; int compS = -1; for (int t = 0; compS < 0; t++) { int c = RandomCellAt(e, ref rng, e.C.Cx, e.C.Cy, 0, 50); if (c >= 0) { start = c; compS = sec.RComp[sec.RegionOf(c)]; } }
         int found = 0;
-        for (int r = 0; r < sec.RCount && found < 5; r += 1 + sec.RCount / 997)
+        for (int r = 0; r < sec.RCount && found < 5; r += 1 + sec.RCount / 97)
         {
-            if (sec.RSize[r] < 4 || sec.RComp[r] == compS) continue;
+            if (sec.RSize[r] < 1 || sec.RComp[r] == compS) continue;
             int s0 = sec.RSec[r], x0 = (s0 % sec.SW) << sec.Shift, y0 = (s0 / sec.SW) << sec.Shift, dst = -1;
             for (int y = y0; y < y0 + sec.S && dst < 0; y++) for (int x = x0; x < x0 + sec.S; x++) { int c = y * g.W + x; if (sec.RegionOf(c) == r) { dst = c; break; } }
             srch.Expanded = 0; var t1 = Stopwatch.GetTimestamp(); int res = srch.AStar(start, dst, 100, false); double tms = Stopwatch.GetElapsedTime(t1).TotalMilliseconds;
