@@ -77,7 +77,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 5. **Bajo agua.** Un tramo de acequia en celdas con agua visible espera, como cualquier tramo de excavación (`construccion/obras`, regla 7; histéresis de hidrología). La obra se deshace con una demolición (obras, regla 10): la cara pierde el canal en el paso siguiente y la tierra no se recupera.
 
-6. **Compuerta.** Va sobre una cara de acequia ya construida o a la vez que ella, y tiene tres aperturas en datos: cerrada (0), media y abierta (1). Cambiar la apertura es una **orden del jugador, instantánea, sin colono** (no es microgestión obligatoria: la compuerta nace abierta y la acequia funciona sin tocarla); entra en la fase 1 del paso siguiente. El ancho de canal efectivo de la cara es `ancho × apertura` (F2); con 0 (cerrada), por el canal de la cara no pasa agua, pero la cara sigue siendo de acequia (ADR-0020, D1). Una compuerta no mueve agua: solo cambia el ancho de un canal. Cada tramo de obra de una compuerta pide el material de su tipo en datos. Sin niveles automáticos de lanzamiento: abrir al llenarse un embalse sería una regla de comportamiento del agua que el agua no tiene (pilar 2). Decisión del usuario, 2026-11-30 (pregunta 5, opción a): apertura manual en tres posiciones; descartadas: solo abierta/cerrada y la automática por lámina.
+6. **Compuerta.** Va sobre una cara de acequia ya construida o a la vez que ella, y tiene tres aperturas en datos: cerrada (0), media y abierta (1). Cambiar la apertura es una **orden del jugador, instantánea, sin colono** (no es microgestión obligatoria: la compuerta nace abierta y la acequia funciona sin tocarla); entra en la fase 1 del paso siguiente. La compuerta es de **fondo**: la hoja sube y baja dentro de la acequia y la apertura fija su altura (F2); el ancho del canal no cambia. Con 0 (cerrada), por el canal de la cara no pasa agua, pero la cara sigue siendo de acequia (ADR-0020, D1). La posición media no es la mitad del caudal: frena una toma (pasa el 82–90 % con la carga medida) y sube la lámina aguas arriba (ADR-0020, nota de S-7e; decisión del usuario, 2026-12-03). Una compuerta no mueve agua: solo cambia por dónde pasa. Cada tramo de obra de una compuerta pide el material de su tipo en datos. Sin niveles automáticos de lanzamiento: abrir al llenarse un embalse sería una regla de comportamiento del agua que el agua no tiene (pilar 2). Decisión del usuario, 2026-11-30 (pregunta 5, opción a): apertura manual en tres posiciones; descartadas: solo abierta/cerrada y la automática por lámina.
 
 7. **Pozo.** Una excavación en una celda hasta una profundidad `profundidad_pozo_m` (en datos por tipo) con un tramo de excavación y otro de revestimiento. Al terminar, ofrece un **punto de toma**: los colonos (o `agua/riego`) retiran agua del acuífero del tramo de la celda con un comando de extracción al acuífero (F3). El pozo no genera flujo superficial: el agua extraída la lleva el que la saca.
    - **Pozo seco:** el nivel del agua del subsuelo es más bajo que el fondo del pozo cuando el acuífero de su tramo está por debajo de `nivel_pozo_seco_frac` de su capacidad (V/V_max), con la histéresis de los estados. Hasta que el acuífero se recupere, no da agua. Decisión del usuario, 2026-11-30 (pregunta 7, opción a): nivel único por tramo, derivado de V/V_max y común a todos los pozos del tramo; descartados: nivel freático por celda y profundidad fijada en generación.
@@ -99,7 +99,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 12. **Dique y presa: terraformación, sin rotura en el MVP.** Un dique es un muro o un relleno (terraformación, reglas 9 a 11 y 14: se puede levantar bajo el agua); el agua lo rebasa por la coronación o rodea (ADR-0001 §7). Un embalse es lo que el agua hace detrás: no tiene identidad. El borrador pide rotura del dique (D12); sin erosión no hay mecanismo físico, así que se aplaza (regla 11). El jugador puede vaciar un embalse con una compuerta en una acequia bajo el muro (regla 13) o rebajando la coronación con terraformación. Decisión del usuario, 2026-11-30 (pregunta 2, opción a): dique sin rotura en el MVP; descartada la rotura por material con daño aguas abajo.
 
-13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. **Alcance** (ADR-0020, D5; decisión del usuario, 2026-12-03): solo se admite el **cruce recto de un muro de una celda de grueso** (dos caras seguidas y alineadas, una a cada lado de la celda de muro); un muro más grueso o un giro dentro del muro no se pueden trazar. El conducto solo lleva lámina hasta `altura_conducto_m`, tiene una pérdida de carga propia (`perdida_local_conducto`) y no guarda agua en la celda de muro; una compuerta en cualquiera de sus dos caras es la toma. Si se **demuele el muro**, esas dos caras pasan a ser canal abierto: la zanja ya estaba cavada debajo.
+13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. **Alcance** (ADR-0020, D5; decisión del usuario, 2026-12-03): solo se admite el **cruce recto de un muro de una celda de grueso** (dos caras seguidas y alineadas, una a cada lado de la celda de muro); un muro más grueso o un giro dentro del muro no se pueden trazar. El conducto solo lleva lámina hasta `altura_conducto_m`, tiene una pérdida de carga propia (`perdida_local_conducto`) y no guarda agua en la celda de muro; una compuerta en cualquiera de sus dos caras es la toma (`[PREGUNTA]` qué hace ahí la posición media con la compuerta de fondo; «Preguntas abiertas»). Si se **demuele el muro**, esas dos caras pasan a ser canal abierto: la zanja ya estaba cavada debajo.
 
 14. **Relojes y tiempo observable** (`partida/tiempo`, regla 4; hidrología, regla 17; decisión del usuario, 2026-11-30, opción C). El trabajo de los colonos (excavar, operar el shaduf, sacar agua de un pozo) es una **actividad × k** con `factor_calendario`. La capacidad de una máquina o de un pozo (`extraccion_max_pozo_m3_dia`) es una **tasa lenta** por día natural × k. Las obras y sus efectos en caras (canales, compuertas) son estados, sin reloj.
 
@@ -158,11 +158,21 @@ Los estados son del mundo y se leen: ningún aviso de lo que podría pasar (crit
 **Rango de salida:** solera ≤ cota del terreno − `profundidad_acequia` en todas las caras y creciente de profundidad con el terreno que sube. Si `cota_terreno_i − solera_i` > `profundidad_max_acequia_m`, el tramo no se puede trazar (regla 3).
 **Ejemplo:** 10 caras en llano, en recta alineada con la rejilla, con pendiente 0,003, ancho 0,5 y profundidad 0,3: L = 2, `solera_i` baja 0,006 por cara; la profundidad es 0,3 a 0,354 m. V = 0,5 × (0,3 + … + 0,354) × 2 ≈ 3,3 m³.
 
-### F2. Ancho efectivo con compuerta
+### F2. Altura de la hoja de una compuerta
 
-`ancho_efectivo = ancho × apertura`, con `apertura` ∈ {0; `apertura_media`; 1}. Con 0, por el canal de la cara no pasa agua; la cara sigue siendo de acequia (ADR-0020, D1). Las aperturas viven en `data/` y deben ser 0, algo entre 0 y 1 (ancho mínimo ≥ 0,05 m físicos, validación) y 1.
+`altura_hoja = apertura × profundidad_acequia`, con `apertura` ∈ {0; `apertura_media`; 1}, medida desde la solera. Mientras la lámina de la cara está por encima de la hoja, el paso por debajo es un orificio: `Q ≈ C_d × ancho × altura_hoja × √(2 × g × Δh)`, con `C_d = 1/√perdida_compuerta` y salida libre. Con la hoja por encima del agua (y siempre con apertura 1) la compuerta no frena: la cara es canal abierto. Con 0, por el canal de la cara no pasa agua; la cara sigue siendo de acequia (ADR-0020, D1). La fórmula describe el resultado esperado; el caudal lo calcula el solver.
 
-**Nota (ADR-0020, D1 y D6; decisión del usuario, 2026-12-03):** F2 se aplica tal cual. Con apertura 0 la cara sigue contando como cara con canal (ocupación, regla 3; caso límite 14; bloqueo de columna, N1). Pérdida local según la apertura, a medir (spike S-7e) antes de la historia de compuertas: medido tal cual, la apertura media deja pasar todo el caudal.
+**Variables:**
+| Variable | Tipo | Rango | Unidad | Origen | Descripción |
+|---|---|---|---|---|---|
+| `apertura` | float | 0; 0,1–0,9; 1 | — | data/ (`apertura_media`) | Fracción de la altura de la zanja |
+| `profundidad_acequia` | float | 0,1–1 | m | data/ | La misma de F1 |
+| `perdida_compuerta` | float | 2,0–4,0 | — | data/ | Pérdida local bajo la hoja (`C_d` 0,71–0,50) |
+| Δh | float | ≥ 0 | m | calculado | Desnivel de la superficie libre entre los dos lados |
+
+**Ejemplo (spike S-7e):** acequia de 0,5 m, zanja de 0,3 m, `apertura_media` = 0,5: la hoja queda a 0,15 m. Desde una toma con 0,22 m de carga pasa el 82–90 % del caudal abierto; con un caudal fijo de 0,03 m³/s la lámina aguas arriba sube 2–3 cm. A un cuarto de altura pasa algo menos del 60–70 %. Las aperturas pequeñas hacen rebosar y rodear (caso límite 7).
+
+**Nota (ADR-0020, D1 y nota posterior de S-7e; decisión del usuario, 2026-12-03):** compuerta de fondo (GR); sustituye al ancho efectivo `ancho × apertura`, que no regulaba. Con apertura 0 la cara sigue contando como cara con canal (ocupación, regla 3; caso límite 14; bloqueo de columna, N1). `apertura_media` = 0,5 es la hoja a media altura: lo físico, no «la mitad del caudal».
 
 ### F3. Extracción de un pozo y reparto del acuífero
 
@@ -240,7 +250,8 @@ Valores iniciales propuestos; rutas propuestas bajo `data/agua/obras-hidraulicas
 | `radio_curva_min_acequia_m` (por tipo de acequia) | 2 (los dos tipos) | 2–50 | No se pueden trazar curvas cerradas | Por debajo de 2 m no hay medida de que el agua siga bien la escalera | Regla 3; extensión de trazado, regla 32; `radio_curva_min_m` de caminos |
 | `perdida_local_conducto` (por tipo de acequia) | 1,5 | 1,0–2,8 | El embalse se vacía muy despacio | Se vacía más deprisa de lo medido | Regla 13 |
 | `altura_conducto_m` (por tipo de acequia) | 0,5 | 0,2–1 (sin medir fuera de 0,5) | Sin medida | El conducto casi no lleva | Regla 13 |
-| `apertura_media` | 0,5 | 0,1–0,9 | Casi abierta | Casi cerrada | F2 |
+| `apertura_media` (fracción de la altura de la zanja) | 0,5 | 0,1–0,9 | Casi abierta: la hoja apenas toca el agua | Casi cerrada; con ≤ 0,1 el modelo frena un 24 % más que la banda del orificio | F2; `profundidad_acequia_m` |
+| `perdida_compuerta` | 2,7 | 2,0–4,0 | La compuerta frena de más (4,0 queda en el borde de la banda medida) | Frena menos | F2 |
 | `profundidad_pozo_m` | 6 | 2–30 | Excavar cuesta mucho | Solo da agua con acuífero casi lleno | Regla 7 |
 | `extraccion_max_pozo_m3_dia` (por día natural) | 20 | 1–200 | Un pozo agota un tramo | El pozo no sirve para regar | F3, k |
 | `nivel_pozo_seco_frac` | 0,05 | 0–0,5 | Pozos secos con el acuífero casi lleno | Nunca se secan | Regla 7 |
@@ -253,7 +264,7 @@ Valores iniciales propuestos; rutas propuestas bajo `data/agua/obras-hidraulicas
 | `P_colono_w` | 60 | 20–120 | Sin límite por altura | Casi nada sube | F4, atributos |
 | Material de pozo y compuerta (ids de `recursos-y-materiales`) | — | — | — | — | Regla 7 (decisión 12: se declara en el tipo; los ids se fijan al crear `data/`) |
 
-La validación al arrancar rechaza (no recorta) un valor fuera de rango con un mensaje que nombra el parámetro; `apertura_media` entre 0 y 1; `profundidad_acequia_m` ≤ `profundidad_max_acequia_m`.
+La validación al arrancar rechaza (no recorta) un valor fuera de rango con un mensaje que nombra el parámetro; `apertura_media` y `perdida_compuerta` dentro de su rango; `profundidad_acequia_m` ≤ `profundidad_max_acequia_m`.
 
 ## Requisitos visuales y sonoros
 
@@ -294,14 +305,18 @@ La validación al arrancar rechaza (no recorta) un valor fuera de rango con un m
 Resuelto por **ADR-0020** (aprobado el 2026-12-03): trazado libre (reparto `T/n`, radio mínimo, qué se guarda), representación del canal por cara y orden de `ChannelEdits`, conducto bajo muro, compuerta, extracciones y traslado del shaduf, y pozos fuera del solver.
 
 Sigue pendiente:
-- **Carga de estrés exigida:** con 2.000 acequias (400 km en 4 km²) el sobrecoste del paso del agua es ≤ 10 % (decisión del usuario, 2026-12-03). Medido +10,7 %: el spike **S-7d** lo optimiza, y la historia de acequias queda bloqueada hasta que se cumpla.
-- **Compuerta:** pérdida local según la apertura, a medir (spike S-7e) antes de su historia (F2).
+- **Carga de estrés exigida:** con 2.000 acequias (400 km en 4 km²) el sobrecoste del paso del agua es ≤ 10 % (decisión del usuario, 2026-12-03). **Se cumple** con el núcleo TFx (+2,9 %, spike S-7d; nota de ADR-0020). La medida sin acequias se repite en la historia.
+- **Courant al reabrir una compuerta y oscilación de un depósito profundo:** spike **S-7f** (en curso), antes de las historias del agua.
 - Extracción al acuífero: comando y orden en el paso diario (F0, F5).
 - Aplicación de la ocupación de celdas (regla 3) entre simulación y terraformación.
 
 ## Preguntas abiertas
 
-Ninguna abierta. El valor y el rango de `radio_curva_min_acequia_m` quedaron cerrados con ADR-0020 (decisión del usuario, 2026-12-03): 2 m en los dos tipos, rango 2–50 m.
+Una abierta (cambio admin 2026-12-03, compuerta GR):
+
+- `[PREGUNTA]` Compuerta en una cara de un conducto bajo muro (regla 13). El conducto ya limita su altura (`altura_conducto_m`) y tiene su pérdida; el spike S-7e no midió compuerta con conducto. Cerrada, no pasa agua; ¿qué hace la posición media? Sin decidir.
+
+El valor y el rango de `radio_curva_min_acequia_m` quedaron cerrados con ADR-0020 (decisión del usuario, 2026-12-03): 2 m en los dos tipos, rango 2–50 m.
 
 **N4 (decisión del usuario, 2026-12-03).** La acequia se traza con la misma libertad que un camino; el agua la ve como escalera de caras con el largo del trazo repartido a partes iguales, `T/n` (reglas 1–3, F1; ADR-0020).
 
@@ -321,7 +336,7 @@ Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas, 1–13):
 12. **Material de revestimiento del pozo y de la compuerta:** se declara en el tipo; ids al crear `data/`.
 13. **Acequia no bajo camino de tierra** (reglas 3 y 10).
 
-**Pendientes técnicos (no son preguntas):** carga de estrés (S-7d); pérdida local de la compuerta (S-7e); orden y reloj de la extracción al acuífero frente a «extracciones al empezar el paso» de hidrología (reglas 7 y F3); calibración de `P_colono_w`, η y `Q_cubo` en el soak.
+**Pendientes técnicos (no son preguntas):** repetir sin acequias la medida de TFx (S-7d); Courant al reabrir y oscilación del depósito profundo (S-7f, en curso); orden y reloj de la extracción al acuífero frente a «extracciones al empezar el paso» de hidrología (reglas 7 y F3); calibración de `P_colono_w`, η y `Q_cubo` en el soak.
 
 **Decisión nueva de la revisión del 2026-11-30 (confirmada por el usuario):**
 - **N1 (cerrada, usuario, 2026-11-30).** Qué celda ocupa una cara con acequia: solo la de menor cota para sembrar y edificar, y ambas bloquean su columna (regla 3).

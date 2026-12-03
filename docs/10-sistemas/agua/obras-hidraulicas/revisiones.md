@@ -1,5 +1,13 @@
 # Revisiones — Obras hidráulicas
 
+## Cambio admin (2026-12-03): compuerta GR
+Decisión del usuario sobre S-7e (`docs/30-investigacion/spike-compuerta.md`) y S-7d; notas posteriores de ADR-0020. Modo admin; `estado` sin cambios.
+- Regla 6 y F2: compuerta de fondo. «Ancho efectivo = ancho × apertura» pasa a «altura de la hoja = apertura × profundidad»; el ancho no cambia. `apertura_media` = 0,5 es la hoja a media altura (deja pasar 82–90 %).
+- Parámetro nuevo `perdida_compuerta` = 2,7 (2,0–4,0). Se quita la validación del ancho mínimo de 0,05 m: la apertura ya no cambia el ancho.
+- Pruebas: CA-11 reescrito; CA-47 nuevo (respuesta a media apertura dentro de la banda del orificio); CA-46 anota que S-7d cumple.
+- Pregunta abierta nueva: compuerta en una cara de conducto (sin medir ni decidir).
+- Pendiente: carga de estrés cumplida (TFx); S-7f (Courant al reabrir, depósito profundo), en curso.
+
 ## Cambio admin (2026-12-03): compuerta cerrada
 ADR-0020 D1. Modo admin; `estado` sin cambios.
 - Regla 6 y F2: «con 0, la cara no tiene canal» pasa a «no pasa agua por el canal; la cara sigue siendo de acequia». Nota de F2 ajustada.
