@@ -2,10 +2,10 @@
 titulo: Spike — Rutas a escala (SP-6)
 sistema: transversal
 estado: borrador
-fecha: 2026-12-02
+fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/10-sistemas/colonos/transporte/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, docs/10-sistemas/colonos/ocio/especificacion.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0016-geometria-compartida.md, docs/30-investigacion/spike-bucle-entidades.md, docs/30-investigacion/spike-terreno-agua-caminos.md]
 origen: nuevo (SP-6 de vision-general.md)
-resultado: pendiente   # pendiente | concluyente | parcial | no-concluyente
+resultado: parcial   # pendiente | concluyente | parcial | no-concluyente
 ---
 
 # Spike: rutas a escala (SP-6)
@@ -72,7 +72,7 @@ Qué es: por cada destino compartido (comedores y almacenes), un Dijkstra desde 
 | M5 Hilos y determinismo: la jornada con lotes reales en 1, 8 y 24 hilos | ms por paso, hash | `rutas-hilos`: mejor configuración de M4 y A+caché; tope 200 y sin tope | 4 km | Hash idéntico con 1, 8 y 24 hilos y en dos ejecuciones; dato de ms | CLAUDE.md; ADR-0002 |
 | M6 Memoria por estructura | MB | suma de arrays (rejilla de rutas, sectores, nodos de búsqueda por hilo, caché, campos) y pico del proceso, en las salidas de M3, M4 y M2 | 4 y 8 km | Dato; rutas ≤ 256 MB a 8 km `[PREGUNTA: aplicada la recomendada]` | Propuesto |
 
-Cambios posteriores a los criterios: ninguno.
+Cambios posteriores a los criterios: ninguno en criterios ni métricas. Añadidos al medir (variantes y datos extra, sin tocar los criterios): (1) A* sin reabrir nodos cerrados (con reapertura, A-w llegaba a 96 M de expansiones en una ruta; con la heurística octil, que es consistente, A no cambia); (2) variante de C con pasillo dilatado 2, porque el máximo de exceso de C no cumplía; (3) tope de 5 rutas por paso como dato extra en M4; (4) los destinos inalcanzables de M1 se buscan con la tormenta activa (en seco, el mapa de 4 km tiene un solo componente); (5) M4 a 8 km con 1 pasada y solo las dos configuraciones con campos (las mejores a 4 km); (6) M5 añade C+D y el tope 100.
 
 Lista cerrada: M1–M6, máximo 3 pasadas por medida (5 en M3, que es barata). Lo que no está aquí va a «Pendiente».
 
@@ -86,6 +86,13 @@ Lista cerrada: M1–M6, máximo 3 pasadas por medida (5 en M3, que es barata). L
 ## Registro de ejecución
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
+| 2026-12-03 | aef3fdb | `rutas-conect` (4 y 8 km) | x64, 24 hilos lógicos, Windows 11, .NET 8.0.34, GC de estación | `m3-conect-4km.txt`, `m3-conect-8km.txt` |
+| 2026-12-03 | aef3fdb / 0aef95e | `rutas-micro` (4 km, 4 km dilatación 2, 8 km, inalcanzables 4 y 8 km) | ídem | `m1-*.txt` |
+| 2026-12-03 | 0aef95e | `rutas-campo` (4 y 8 km) | ídem | `m2-campo-*.txt` |
+| 2026-12-03 | 0aef95e | `rutas-jornada` (4 km: 6 configuraciones × 6 topes; 8 km: 2 × 4) | ídem | `m4-jornada-*.txt` |
+| 2026-12-03 | 0aef95e | `rutas-hilos` (4 km: 3 configuraciones × 3 topes × 1/8/24 hilos × 2 ejecuciones) | ídem | `m5-hilos-4km.txt` |
+
+Todo reproducible con `prototypes/spike-rutas/scripts/medir-rutas.ps1`. **Una sola máquina x64** (24 hilos lógicos, gama alta): no es el equipo de referencia de ADR-0002 P9; hay que repetir M4 y M5 en él.
 
 ## Resultados
 Terreno: valle `valle-1`, cauce (b) medio. 4 km: 2.000×2.000 celdas, 0,18 % intransitable, 123.742 celdas con agua (119.772 vadeables), 1 componente en seco. 8 km: 4.000×4.000, 3 componentes en seco (dos piezas aisladas en el borde). Colonia sintética: 9.931 celdas de camino, 1.125 de pasarela, 1.350 caras con valla. Cifras en `prototypes/spike-rutas/resultados/` (un fichero por medida, con la cabecera de la máquina).
@@ -134,17 +141,99 @@ Terreno: valle `valle-1`, cauce (b) medio. 4 km: 2.000×2.000 celdas, 0,18 % int
 - Con 250 m el campo no cubre el 3 % de las casas: el radio sale de la colonia, no de un número fijo.
 - Construir un campo de 1 km no cabe en un paso (156 ms): se hace fuera del paso (hilo de fondo o repartido en pasos) y mientras tanto se usa C.
 
+### M4 Jornada con cola (1.000 colonos, 1 día = 1.440 pasos, 1 hilo; mediana de 3 pasadas a 4 km, 1 pasada a 8 km)
+Carga del día: 27.113 peticiones (4.000 de necesidad, 2.000 de trabajo, 17.113 de acarreo de 143 porteadores, 4.000 de ocio); seis picos de 1.000 peticiones en el mismo paso (06:00, 07:00, 13:00, 14:00, 18:00 ocio, 20:00); tormenta de 10:00 a 15:00 (pasos 600–900) que corta el agua y las pasarelas y replanifica a 244 colonos. Con la caché (por par origen–destino, vaciada en cada cambio de transitabilidad) solo 10.153 peticiones buscan ruta (37 %); 14.807 salen de la caché o de un duplicado del mismo lote; 2.397 son inalcanzables en la tormenta (resuelto por componentes, O(1)). Con campos (D: 2 comedores y 4 almacenes, radio 1 km, «hacia» y «desde») 6.226 de esas 10.153 se resuelven siguiendo el campo.
+
+| Config. (4 km) | Tope | p50 | p99 | máx | Pasos > 2 ms | Pasos > 8,3 ms | Espera máx (pasos) | Tiempo de búsqueda del día |
+|---|---|---|---|---|---|---|---|---|
+| A + caché | 200 | 0 | 291 ms | 2.596 ms | 672 | 577 | 4 | 46 s |
+| A + caché | ninguno | 0 | 263 ms | 8.615 ms | 657 | 593 | 0 | 43 s |
+| C + caché | 25 | 4,3 ms | 51 ms | 60 ms | 931 | 436 | **249** (quedan 862 al final) | 12 s |
+| C + caché | 100 | 0 | 122 ms | 267 ms | 659 | 338 | 9 | 14 s |
+| C-w + caché | 100 | 0 | 80 ms | 200 ms | 613 | 233 | 9 | 9 s |
+| C + caché + D | 5 | 0,003 | 0,04 ms | 15 ms | 2 | 2 | **899** (no se vacía) | 0,01 s |
+| C + caché + D | 100 | 0 | 80 ms | 262 ms | 74 | 69 | 9 | 5,6 s |
+| C + caché + D | 200 | 0 | 63 ms | 474 ms | 71 | 65 | 4 | 4,8 s |
+| C-w + caché + D | 100 | 0 | 63 ms | 246 ms | 73 | 67 | 9 | 4,6 s |
+| C-w + caché + D | 200 | 0 | 50 ms | 460 ms | 69 | 63 | 4 | 4,3 s |
+| C-w + caché + D | ninguno | 0 | 59 ms | 2.493 ms | 68 | 61 | 0 | 5,5 s |
+
+- **Ninguna configuración cumple a la vez p99 ≤ 2 ms y espera ≤ 10 pasos con un hilo.** Los dos criterios chocan en los picos: 1.000 peticiones en un paso necesitan un tope ≥ 100 para esperar ≤ 10 pasos, y 100 búsquedas de C cuestan 50–150 ms.
+- Con campos, el 95 % de los pasos no tiene trabajo de rutas (> 2 ms solo ≈ 70 de 1.440). Lo que queda son los picos y, sobre todo, el **ocio** (pasos 1.080–1.130): 4.000 paseos a sitios al azar alrededor de casa, todos distintos, sin caché ni campo posibles.
+- Los campos reducen el tiempo de búsqueda del día de 9–14 s a 4–6 s; un día entero de rutas cuesta ~5 s de CPU frente a los 2,9 s que da el criterio (1.440 × 2 ms).
+- A 1x (417 ms reales por paso) todo cabe con cualquier tope ≥ 25 salvo el pico sin tope; a 50x (8,3 ms) no.
+- La reconstrucción de los 12 campos tras la tormenta: 2,0–4,9 s en total (fuera del paso). El paso de la tormenta (conectividad + vaciar caché + replanes): 7–35 ms.
+- 8 km: los mismos números con C+D y C-w+D (p99 27–67 ms, espera 4–9 con tope ≥ 100); solo sube la conectividad de la tormenta (25 ms). Memoria máxima del proceso: 1,4 GB, casi todo del generador del terreno.
+
+### M5 Hilos y determinismo (4 km, lotes en paralelo, mediana de 2 ejecuciones)
+El lote del paso se resuelve en tres fases: (1) secuencial en orden de petición: componentes, caché y duplicados; (2) en paralelo, en trozos contiguos, un buscador por hilo; (3) secuencial en orden de petición: escribir en la caché y publicar.
+
+| Config. | Tope | 1 hilo p99 / máx | 8 hilos p99 / máx | 24 hilos p99 / máx | Pasos > 8,3 ms (24 h) | Hash (1 = 8 = 24, dos ejecuciones) |
+|---|---|---|---|---|---|---|
+| C-w + D | 100 | 48 / 185 ms | 13,2 / 43 ms | 7,8 / 28 ms | 14 | idéntico (`530EEAA4…`) |
+| C-w + D | 200 | 38 / 366 ms | 9,5 / 81 ms | 6,3 / 37 ms | 7 | idéntico |
+| C-w + D | ninguno | 30 / 1.365 ms | 6,1 / 244 ms | **4,8** / 127 ms | 2 | idéntico |
+| C + D | 200 | 56 / 391 ms | 10,6 / 88 ms | 7,4 / 51 ms | 8,5 | idéntico |
+| A + caché | 200 | 199 / 1.323 ms | 43 / 284 ms | 34 / 159 ms | 237 | idéntico |
+
+- **Determinismo: cumple.** El hash de todas las rutas del día (coste y vértices de giro, en orden de petición) es el mismo con 1, 8 y 24 hilos y en las dos ejecuciones, en las 27 filas; y coincide con el de M4 (secuencial). Los empates se resuelven por (f, id de celda) en el montículo; el paralelo no decide nada que dependa del orden de llegada.
+- Ocho hilos dividen el p99 por 4–5; 24 hilos, por 6–8. **Ni con 24 hilos se llega a p99 ≤ 2 ms**; con 8 hilos y tope 200, 25 de 1.440 pasos pasan de 8,3 ms (los del ocio).
+
+### M6 Memoria (estructuras de rutas)
+| Estructura | 4 km | 8 km |
+|---|---|---|
+| Rejilla de rutas (lentitud Q10 ×2, muros, camino, ocupación: 7 B/celda) | 28 MB | 112 MB |
+| Sectores de 16 (regiones, componentes, aristas) | 6,0 MB | 23,8 MB |
+| Campos (12, radio 1 km) | 60 MB | 60 MB |
+| Caché de un día (6.800–7.200 entradas, en vértices de giro) | 1,3–1,6 MB | ídem |
+| Nodos de búsqueda por hilo (páginas de 16×16): jornada / ruta de 2 km / 5 km / inalcanzable sin componentes | 0,4 MB / 13 MB / — / 20 MB | 0,8 MB / 13 MB / 61 MB / 78 MB |
+| **Total rutas** (sin nodos) | **≈ 96 MB** | **≈ 197 MB** (≤ 256 MB: cumple) |
+
 ## Hipótesis del análisis propio
-Pendiente.
+- La ruta no depende del colono (colonos/transporte, regla 3): por eso una caché por par de celdas y los campos sirven a todos. Confirmado: 63 % de aciertos en la jornada.
+- El coste por sentido (Tobler) obliga a dos campos por destino: confirmado; los dos cuestan lo mismo.
+- Un pasillo de sectores con regiones de centroide basta para la ruta casi óptima: **solo a medias** (mediana ≤ 2,3 %, máximos de 13–36 %).
+- La conectividad por sectores hace barato partir la tierra firme: confirmado (1,3–3,8 ms frente a 204–911 ms).
 
 ## Conclusión
-Pendiente.
+**Resultado: parcial.** Respuesta a la pregunta:
+- **Vecindad y primitivas:** 8 vecinos con diagonal de 2828 mm, muro como cara y diagonal solo con las cuatro caras de la esquina libres (ADR-0016 D10) funcionan en todas las opciones de coste variable y dan rutas válidas; **confirma D10**. Es lo que deja fuera a JPS.
+- **Algoritmo:** A* entero con montículo (f, id) sobre la rejilla, **restringido a un pasillo de sectores** (C) para rutas largas. A sola no cabe (40–170 ms por ruta de 1–2 km); JPS da rutas inválidas.
+- **Conectividad:** sectores de 16×16 (el trozo de ADR-0008) con regiones y componentes globales: «no hay ruta» en O(1) (TR-cam-003), partir la tierra firme en 1,7 ms a 4 km y 3,8 ms a 8 km (TR-cam-007: **cumple ≤ 4 ms**, justo a 8 km). Una tormenta que corta todo el agua de golpe cuesta 20–30 ms: no cabe en un paso.
+- **Caché:** por par de celdas, vaciada con cada cambio de transitabilidad; 63 % de aciertos; 1,5 MB al día.
+- **Campos de flujo** para comedores y almacenes (radio 1 km, 60 MB, ~150 ms cada uno fuera del paso): la ruta y el coste F4 salen en < 1 µs y son óptimos.
+- **Determinismo:** cumple con 1, 8 y 24 hilos (mismo hash).
+- **Lo que no cumple:** el presupuesto de rutas por paso (p99 ≤ 2 ms) en los picos de 1.000 peticiones simultáneas, ni con 24 hilos (4,8 ms), y el máximo de exceso de C (≤ 15 %). Ni la conectividad ni la memoria son el problema; lo es **el número de búsquedas distintas en un mismo paso** (sobre todo el ocio).
 
 ## ADR propuesto
-Pendiente.
+**ADR-0014 «Rutas, conectividad y desplazamiento de colonos»** — opción recomendada (para que el usuario decida):
+1. Rejilla de rutas propia de 7 B/celda (lentitud Q10 por celda calculada de superficie, agua y vegetación; muros por cara; camino; ocupación), actualizada por los comandos que cambian el suelo. Coste del paso en ms enteros por sentido con Tobler por tabla.
+2. 8 vecinos con las primitivas de ADR-0016 D10.
+3. Sectores de 16×16 con regiones, grafo de regiones y componentes globales; actualización por sectores tocados en la fase 1. Consulta de alcanzabilidad O(1) antes de toda búsqueda.
+4. Búsqueda: A* entero (f, id) dentro de un pasillo de sectores del grafo de regiones (dilatación 1); sin pasillo para rutas cortas (< 2 sectores).
+5. Campos de flujo «hacia» y «desde» para los destinos compartidos (comedores, almacenes y lo que el ADR-0015 declare), de radio en `data/`, reconstruidos fuera del paso tras un cambio; mientras tanto, la búsqueda normal.
+6. Caché por par de celdas, vaciada (o invalidada por sectores, sin medir) con cada cambio de transitabilidad.
+7. Cola de rutas FIFO con `rutas_max_por_paso` en `data/`, lote resuelto en tres fases (secuencial–paralelo–secuencial) en orden de petición; ruta publicada en vértices de giro (ADR-0010).
+8. Para cumplir el presupuesto en los picos hace falta **al menos una** de estas, aún sin medir (siguiente iteración del spike o del soak):
+   - **(a) tope por trabajo, no por número**: `rutas_max_por_paso` en nodos expandidos (determinista), con búsquedas que se reanudan en el paso siguiente. Recomendada.
+   - (b) repartir los picos en el diseño (cada colono empieza su turno o su ocio con un desfase propio) → afecta a colonos/trabajo y ocio: `[PREGUNTA]`.
+   - (c) paseos de ocio sin búsqueda: el destino del tramo lo elige el propio paseo sobre un campo local de la casa («desde casa», radio del paseo) → afecta a colonos/ocio.
+   - (d) aceptar el presupuesto P9 solo a 1x y subir el tope de pasos con atraso a 50x (crédito de tiempo de ADR-0002).
+9. La tormenta (o cualquier edición masiva) aplica la conectividad repartida en varios pasos o en su propio presupuesto, no dentro de los 4 ms.
+
+**Alternativas:** (i) A* sin jerarquía + caché + campos: más simple, óptimo, pero 4–10 veces más caro por búsqueda (A+caché: p99 34 ms con 24 hilos). (ii) HPA* completo con costes precalculados entre entradas por sentido: acotaría mejor el exceso, pero cada cambio de barro o de camino recalcula aristas; sin medir. (iii) JPS: descartada (coste uniforme, rutas inválidas). (iv) Sectores de 32: ediciones y tormenta más baratas (7 ms a 4 km), pasillos más anchos; sin medir en rutas.
+
+**Aporta a ADR-0015:** el coste de camino F4 a un destino compartido es una lectura del campo (≈ 4 ns), y la alcanzabilidad es la comparación de componentes (≈ 20 ns): la asignación a escala puede usar ambos sin búsquedas. Un destino no compartido necesita búsqueda (1–10 ms): la asignación no debe pedir F4 a muchos candidatos no compartidos en un mismo paso.
 
 ## Preguntas nuevas
-Pendiente.
+- `[PREGUNTA: aplicada la recomendada — la diagonal junto a una celda ocupada sin muro se permite]` (modelo común).
+- `[PREGUNTA: aplicada la recomendada — factores de la celda de destino; pendiente con la distancia real del paso]` (modelo común).
+- `[PREGUNTA: aplicada la recomendada]` criterios de M1 (exceso ≤ 5 % / ≤ 15 %), M2 (≤ 100 MB de campos), M4 (p99 ≤ 2 ms, espera ≤ 10 pasos), M6 (≤ 256 MB) y tiempo máximo de una sesión.
+- `[PREGUNTA]` Hardware de referencia de ADR-0002 P9: las cifras son de una máquina de 24 hilos; hay que repetir M4 y M5 allí.
+- `[PREGUNTA]` ¿Exceso de coste de ruta aceptable (C llega al 36 % en algún par)? Si no, hace falta un pasillo mejor (costes de región por sentido) o una heurística de distancia a nivel de región.
+- `[PREGUNTA]` ¿Los picos de turno y de ocio son simultáneos por diseño o cada colono puede llevar un desfase? (opción 8b).
+- `[PREGUNTA]` ¿Puede el paseo de ocio elegir su tramo sobre un campo local en vez de pedir una ruta a un sitio al azar? (opción 8c).
+- Pendiente (fuera de la lista cerrada): medir 8a, la invalidación de la caché por sectores, el reetiquetado incremental de componentes, sectores de 32 en rutas y la jornada en el equipo de referencia.
 
 ## Revisión
-Pendiente.
+Sin revisar (sesión sin usuario). La revisa la sesión principal junto con ADR-0014.
