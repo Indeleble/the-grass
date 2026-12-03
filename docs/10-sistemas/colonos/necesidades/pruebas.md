@@ -133,3 +133,11 @@ Los casos 20 y 21 los cubre CA-50 (soak), el 7 y el 8 CA-41 y CA-42, el 9 CA-04 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
 | CA-100 | GIVEN dos hogares en la misma celda de microclima y un tercero en la vecina, con fotos distintas WHEN se calcula el frío del día (F4) THEN los dos primeros usan la misma `Tmin_hogar` y el tercero la de su celda, sin interpolar | Regla del frío; F4; clima, regla 10; ADR-0023 D1 | automático |
+
+## Cambio admin (2026-12-03): saldo diferido de extracciones
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-101 | GIVEN un adulto que bebe 1,5 l, con un doble de hidrología que devuelve lo servido R pasos después, y la extracción emitida justo antes del paso diario WHEN corre ese paso diario THEN el nivel aún no ha subido, el colono no ha pedido otra vez y el aporte no incluye esos 1,5 l; al llegar la respuesta sube el nivel por lo recibido y los 1,5 l van en el aporte del paso diario siguiente; si el colono muere antes de la respuesta, van igualmente en ese aporte, a la celda del hogar que tenía | Regla 13, regla 21; hidrología, regla 12 y CA-15h; ADR-0020 D7 | automático |
+
+CA-29 y CA-30 se leen con lo servido ya conocido: el nivel sube y el aporte del día cuenta cuando llega la respuesta.

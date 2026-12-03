@@ -8,6 +8,12 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-12-03): saldo diferido de extracciones
+ADR-0020 D7 (hidrología, regla 12 y CA-15h). Modo admin; `estado` sin cambios.
+- Reglas 13 y 21: el nivel de agua sube cuando se conoce lo servido; lo que no tenga respuesta en el paso diario se aporta al día siguiente.
+- Pruebas: CA-101 nuevo; nota sobre CA-29 y CA-30.
+- Pregunta 25 (recomendada aplicada): agua de un colono que muere antes de la respuesta.
+
 ## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
 Fuente: «Propagaciones» de ADR-0023. `Tmin_hogar` es la de la celda de microclima (8 m) del sitio del hogar. Sin menciones a «miles». Prueba CA-100. `estado` sin cambios.
 
