@@ -37,6 +37,8 @@ relacionados:
 
 > **Actualizado 2026-12-03 con ADR-0023 (aprobado) y `partida/guardado` (aprobada):** la foto del microclima tiene 6 ms dentro de los 50 ms del cierre; sección propia para los presupuestos de guardado de ADR-0012.
 
+> **Actualizado 2026-12-03 (decisiones del usuario):** el tope de 128 MB es solo de la rejilla del terreno; el microclima tiene 40 MB propios (celda de 8 m); en el MVP se acepta la parada del guardado en modo congelado.
+
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
 ## Escalas de diseño
@@ -98,7 +100,8 @@ Observación: el agua en el pico cabe a unas 10x con un paso de 60 s; **a 50x el
 | Generación de 4 km (60 s) | ≤ 5 s generación y remate, ≤ 5 s vista, el resto asentamiento; pico ≤ 512 MB | 0009 |
 | Guardado, 4 km / 8 km (provisionales) | Ver «Presupuestos de guardado» | 0012 |
 | Foto del microclima, 4 km (dentro de los 50 ms del cierre) | ≤ 6 ms en paralelo y ≤ 15 ms en un hilo (≤ 20 ms a 8 km en paralelo, provisional); publicación ≤ 0,1 ms de los 10 ms | 0023 D5 |
-| Memoria densa de la rejilla en la CPU | ≤ 128 MB a 4 km, ≤ 512 MB a 8 km (hoy ~104 / ~416) | 0008 |
+| Memoria densa de la rejilla del terreno en la CPU (el tope es solo de la rejilla) | ≤ 128 MB a 4 km, ≤ 512 MB a 8 km (hoy ~104 / ~416) | 0008 (nota del 2026-12-03) |
+| Memoria del microclima, presupuesto propio con celda de 8 m | ≤ 40 MB (4 km); se mide en su primera historia y se revisa si se valora la celda de 4 o 2 m | 0008 (nota del 2026-12-03), 0023 |
 | Publicación en el cierre del día (fase 7) | ≤ 10 ms, tope propio y separado de los 50 ms de simulación del cierre | 0010 (nota del 2026-12-02) |
 
 ## Cierre del día: 50 ms + 10 ms (decisión del usuario, 2026-12-02)
@@ -116,11 +119,11 @@ Cierra el conflicto 3 de la revisión de arquitectura (el presupuesto del cierre
 | Qué | 4 km | 8 km | Medido en SP-9 (estado sintético, 4 / 8 km) |
 |---|---|---|---|
 | Archivo | ≤ 150 MB | ≤ 300 MB | 38,6 / 225,9 MB |
-| Parada de la simulación | ≤ 50 ms | ≤ 250 ms | 22 / 122 ms (copia en la frontera, G-2); 0,49 / 2,19 s congelando (G-1) |
+| Parada de la simulación (desde el vertical slice, con G-2) | ≤ 50 ms | ≤ 250 ms | 22 / 122 ms (copia en la frontera, G-2); 0,49 / 2,19 s congelando (G-1) |
 | Guardado completo en segundo plano | ≤ 2 s | ≤ 6 s | 0,74 / 3,5 s |
 | Carga | ≤ 5 s | ≤ 15 s | 1,26 / 5,46 s |
 
-Faltan por medir una partida real, la lectura de la GPU en la parada, el hash del pie y la memoria (criterios 6 a 8 de ADR-0012). El guardado mínimo del MVP (`partida/guardado`) puede notarse como una parada breve y basta con el modo congelado, cuya parada medida supera la de la tabla (pensada para G-2): qué se le exige en el MVP está sin decidir (TR-guardado-006). La foto del microclima añade 8,4 MB (4 km) antes de comprimir (ADR-0023 D6), no incluidos en las medidas.
+Faltan por medir una partida real, la lectura de la GPU en la parada, el hash del pie y la memoria (criterios 6 a 8 de ADR-0012). **MVP (decisión del usuario, 2026-12-03; nota de ADR-0012):** el guardado mínimo (`partida/guardado`, P1) es en modo congelado y se acepta su parada (~0,5 s a 4 km), con «Guardando…» visible antes de la parada. El presupuesto de parada de 50 ms y la copia en segundo plano (G-2) se exigen desde el vertical slice, y el formato en disco puede cambiar sin compatibilidad hasta entonces (P15). La foto del microclima añade 8,4 MB (4 km) antes de comprimir (ADR-0023 D6), no incluidos en las medidas.
 
 ## Presupuestos de la vista previa (ADR-0016; provisionales, sin medir)
 Ningún spike los ha medido: el prototipo `geometria-uniones` solo midió la forma de las uniones con tramos rectos. Se miden en la primera historia de la herramienta de caminos (criterios 4 y 5 de ADR-0016); si fallan tras optimizar, se revisa D7 (alternativa 2) antes de construir el resto de herramientas.

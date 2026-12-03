@@ -28,7 +28,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-03b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-03c (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (16, todos aprobados):** 0001 a 0013, 0016, 0022 y 0023 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
@@ -164,7 +164,8 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Mandan sobre `data/`:** calendario, `paso_mundo_s`, `subpasos_por_dia_natural` y R — fuente: A-0012 D3
 - **ID ausente:** alias de migración o rechazo con la lista — fuente: A-0012 D11
 - **El guardado registra mods con versión y orden**; su estado va en `mod:<id>` — fuente: A-0012 D12, `CLAUDE.md`
-- **Orden de implementación:** exportar, importar e ida y vuelta desde la primera historia; formato de archivo en el vertical slice; sin compatibilidad prometida antes — fuente: A-0012 D10, Migración
+- **Orden de implementación:** exportar, importar e ida y vuelta desde la primera historia; en el MVP, escritura a disco con el guardado mínimo; el formato puede cambiar sin compatibilidad hasta el vertical slice — fuente: A-0012 D10, Migración y notas 2026-12-03
+- **Guardado mínimo del MVP en modo congelado:** se acepta su parada (~0,5 s a 4 km), con «Guardando…» visible antes de la parada; la parada ≤ 50 ms y la copia en segundo plano (G-2) se exigen desde el vertical slice — fuente: A-0012 D9 y nota 2026-12-03; decisión del usuario
 
 **Geometría (`Simulation.Geometry`, `Simulation.Preview`)**
 - **Posiciones horizontales públicas en `Mm2`, alturas `int32` en 0,1 mm; decisiones discretas en enteros exactos** (`long`/`Int128`); derivados con `+ − × ÷` y `Sqrt`, redondeados con `GeoRound` — fuente: A-0016 D2
@@ -205,7 +206,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Paso normal sin agua:** p99 ≤ 4 ms (1.000 colonos) — fuente: A-0002 P9
 - **Cierre del día:** ≤ 50 ms de simulación (fases 3 y 5, 10⁵ plantas) **más** ≤ 10 ms de publicación (fase 7), separados — fuente: A-0002 y A-0010 (notas 2026-12-02)
 - **Publicación por paso:** objetivo ≤ 0,3 ms p99 con 1.000 colonos — fuente: A-0010
-- **Guardado (provisional), 4 km / 8 km:** archivo ≤ 150 / 300 MB; parada ≤ 50 / 250 ms; segundo plano ≤ 2 / 6 s; carga ≤ 5 / 15 s — fuente: A-0012
+- **Guardado (provisional), 4 km / 8 km:** archivo ≤ 150 / 300 MB; parada ≤ 50 / 250 ms y segundo plano ≤ 2 / 6 s (desde el vertical slice); carga ≤ 5 / 15 s — fuente: A-0012 y nota 2026-12-03
 - **Datos:** 2 s para cargar y validar el juego base y 500 ms por mod (a confirmar) — fuente: A-0007
 
 ---
@@ -291,7 +292,8 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 ### Límites de rendimiento
 - **Agua:** 4 ms de GPU por fotograma a 60 fps; 10 ms repartiendo una tormenta (en `data/`) — fuente: A-0001 D14
 - **Humedad:** ≤ 2,5 ms de GPU por subpaso a 4 km, dentro del presupuesto del agua — fuente: A-0013
-- **Memoria densa de rejilla en CPU:** ≤ 128 MB (4 km) y ≤ 512 MB (8 km) — fuente: A-0008 D9
+- **Memoria densa de la rejilla del terreno en CPU:** ≤ 128 MB (4 km) y ≤ 512 MB (8 km); el tope es solo de la rejilla — fuente: A-0008 D9 y nota 2026-12-03
+- **Memoria del microclima:** presupuesto propio ≤ 40 MB con celda de 8 m; se mide en su primera historia y se revisa si se valora la celda de 4 o 2 m — fuente: A-0008 (nota 2026-12-03), A-0023
 - **Hash de la rejilla:** objetivo ≤ 10 / 20 ms — fuente: A-0008 D11
 - **Generación 4 km:** 60 s en total (5 generación, 5 vista, 50 asentamiento); pico ≤ 512 MB; hueco de cancelación ≤ 500 ms — fuente: A-0009 D12, D13
 - **Microclima 4 km:** foto ≤ 6 ms en paralelo y ≤ 15 ms en un hilo (≤ 20 ms a 8 km, provisional); publicación ≤ 0,1 ms — fuente: A-0023 D5
@@ -503,5 +505,6 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-03c:** dos reglas de las decisiones del usuario del 2026-12-03: guardado mínimo del MVP en modo congelado con parada aceptada (Base) y presupuesto propio de memoria del microclima, con el tope de 128 MB solo para la rejilla (Núcleo).
 - **2026-12-03b:** cerradas las preguntas 1, 3, 4, 5 y 6 con las decisiones del usuario del 2026-12-03. Reglas nuevas en la Base (ids `long`; lectura del agua al guardar en el hilo principal) y en el Núcleo (enlace del aviso de inundación en la fase 6; lista e historial en `presentacion`); precisada la de la semilla (NFC en la entrada). Queda abierta la 2 (A-0021).
 - **2026-12-03:** primera versión, a partir de los 16 ADR aprobados.

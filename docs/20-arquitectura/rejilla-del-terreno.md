@@ -62,7 +62,7 @@ Requisitos: TR-mapa-001 a 011, TR-terra-002, 005, 006, 008 a 011, TR-min-006, TR
 | Microclima | clima | Rejilla de **8 m** (`lado_microclima_celdas` = 4; 512 × 512): foto diaria de cuatro `double` por celda, en el hash y el guardado; entradas y capa de relieve derivadas (ADR-0023 D1 a D6). El usuario quiere valorar más adelante 4 m o 2 m | Foto 8,4 MB (33,6 MB a 8 km), con tres búferes; entradas y relieve ~8 MB (estimado) |
 | Celdas de paseo (32 m) | ocio | Rejilla gruesa, ~15.600 celdas a 4 km | pequeño |
 
-A 8 km todo lo denso se multiplica por 4. Presupuesto de ADR-0008 D9: ≤ 128 MB a 4 km y ≤ 512 MB a 8 km; el total denso en la CPU, con la foto de H, es de ~104 / ~416 MB.
+A 8 km todo lo denso se multiplica por 4. Presupuesto de ADR-0008 D9: ≤ 128 MB a 4 km y ≤ 512 MB a 8 km; el total denso en la CPU, con la foto de H, es de ~104 / ~416 MB. El tope es **solo de la rejilla del terreno**; el microclima tiene presupuesto propio de **40 MB** con celda de 8 m, que se mide en su primera historia y se revisa si se valora la celda de 4 o 2 m (decisión del usuario, 2026-12-03; nota de ADR-0008).
 
 **Guardado del terreno (ADR-0012 D5 y D6):** semilla normalizada, versión del generador, hash del valle y los **trozos editados enteros** (T-B) con filtro F en la altura, más las capas dispersas; instantánea completa opcional solo ante un cambio del generador. SP-9: el terreno pesa 0–7 % del archivo (0,5 MB comprimidos a 4 km con 5 % editado).
 
@@ -103,4 +103,4 @@ Al aplicar un tramo: trozos sucios de la vista, cota efectiva al agua (`Elevatio
 3. Escalón vertical (TR-terra-008): decidido en ADR-0008 D6 (entidad de cara vertical).
 4. Normalización de la semilla: decidida en ADR-0009 D7 (NFC en la capa de entrada; la partida guarda y compara el texto ya normalizado).
 5. Presupuesto de memoria: decidido en ADR-0008 D9 (≤ 128 MB a 4 km, ≤ 512 MB a 8 km).
-6. [PREGUNTA] ¿La memoria del microclima (tres búferes de la foto más entradas y relieve, ~33 MB a 4 km, estimado en ADR-0023) cuenta contra los ≤ 128 MB de ADR-0008 D9? Si cuenta, con los ~104 MB actuales no cabe. Bajar la celda a 4 m o 2 m la multiplicaría por 4 o por 16.
+6. Cerrada (decisión del usuario, 2026-12-03): la memoria del microclima (~33 MB a 4 km, estimado en ADR-0023) no cuenta contra los ≤ 128 MB de ADR-0008 D9; tiene presupuesto propio de 40 MB con celda de 8 m. Se mide en su primera historia y se revisa si se valora la celda de 4 m o 2 m, que la multiplicaría por 4 o por 16.
