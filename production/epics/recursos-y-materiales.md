@@ -1,5 +1,5 @@
 # Épica: Recursos y materiales (catálogo y traspasos)
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories recursos-y-materiales` · **Manifiesto**: 2026-12-03c · **Orden**: 10
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 · **Manifiesto**: 2026-12-03c · **Orden**: 10
 > **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (aprobada) · **Módulo**: recursos (`TheGrass.Simulation`)
 
 `[PREGUNTA: aplicada la recomendada: recursos va en la Base, como en la especificación y en capas.md; la fase 6 de vision-general lo nombra también en el Núcleo (capas.md, pregunta 2)]`
@@ -31,6 +31,27 @@ Fuera de esta épica: las reglas de cada almacén, acopio, obra y transporte (su
 | TR-recur-007 | Aspecto enlazado desde `data/` y dibujo de cientos de montones | ❌ sin ADR aprobado (ADR-0018 sin escribir); Presentación |
 
 El guardado del estado de recursos usa el contrato de ADR-0012 D1 (exportar, importar e ida y vuelta desde la primera historia). TR-alm-002 (hueco exacto) y TR-nec-005 se cierran en la épica de su sistema.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Definición tipada del catálogo](../stories/recursos-y-materiales/historia-001-definicion-tipada-del-catalogo.md) | Lógica | Lista | 0007, 0004 |
+| 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Lista | 0007 |
+| 003 | [Recursos del MVP](../stories/recursos-y-materiales/historia-003-recursos-del-mvp.md) | Datos | Lista | 0007 |
+| 004 | [Validación del deterioro](../stories/recursos-y-materiales/historia-004-validacion-del-deterioro.md) | Datos | Lista | 0007 |
+| 005 | [Sitios, lotes y mezcla](../stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md) | Lógica | Lista | 0004, 0006, 0012 |
+| 006 | [Entradas y salidas con dueño](../stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md) | Integración | Lista | 0003 |
+| 007 | [Existencias F3](../stories/recursos-y-materiales/historia-007-existencias-f3.md) | Lógica | Lista | 0003, 0004 |
+| 008 | [Reservas](../stories/recursos-y-materiales/historia-008-reservas.md) | Lógica | Lista | 0003 |
+| 009 | [Traspasos indivisibles](../stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md) | Integración | Lista | 0003 |
+| 010 | [Cuenta de conservación F4](../stories/recursos-y-materiales/historia-010-cuenta-de-conservacion-f4.md) | Integración | Lista | N/A |
+| 011 | [Guardado de recursos](../stories/recursos-y-materiales/historia-011-guardado-completo-de-recursos.md) | Integración | Lista | 0012 |
+| 012 | [Montones como sitios](../stories/recursos-y-materiales/historia-012-montones-como-sitios.md) | Lógica | Lista | 0003, 0006 |
+| 013 | [Celda libre más cercana](../stories/recursos-y-materiales/historia-013-celda-libre-mas-cercana.md) | Integración | Bloqueada (rejilla, agua, ADR-0015) | 0003, 0008, 0015 |
+| 014 | [Montones bajo agua](../stories/recursos-y-materiales/historia-014-montones-bajo-agua.md) | Integración | Bloqueada (agua) | 0001, 0002, 0010 |
+| 015 | [Almacenamiento que deja de existir](../stories/recursos-y-materiales/historia-015-almacenamiento-que-deja-de-existir.md) | Lógica | Lista | 0003 |
+
+Orden: 012 va antes que 009. Sin historia (otra épica): CA-18h y CA-24b (vegetación); recursos, devoluciones y dueños de mods de código (ADR-0021); aspecto y dibujo (ADR-0018); avance del deterioro (fuera del MVP).
 
 ## Bloqueos
 - **Bloqueado (ADR-0015, sin escribir):** índices de reservas, existencias y huecos a escala, y búsqueda de la celda libre más cercana sin límite de distancia con índice espacial. El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) solo aporta a ADR-0015 el coste de camino y la alcanzabilidad; la regla 9 mide en línea recta y no espera a ADR-0014.

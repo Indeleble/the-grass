@@ -1,5 +1,5 @@
 # Épica: Publicación de la simulación a la vista
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories publicacion-a-la-vista` · **Manifiesto**: 2026-12-03c · **Orden**: 6
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 · **Manifiesto**: 2026-12-03c · **Orden**: 6
 > **Especificación**: transversal; `partida/tiempo`, `partida/inicio-y-fin` (y `pantallas.md`), `interfaz/capas-de-informacion` (aprobadas) · **Módulo**: publicación (`TheGrass.Simulation.Publication`; réplica en `TheGrass.Presentation`)
 
 ## Visión general
@@ -25,6 +25,27 @@ Publicación inmutable por paso en la fase 7: conjunto de 8 búferes con fusión
 | TR-partida-004 | Resumen de la partida Terminada | ✅ ADR-0010 D11 |
 
 TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y terra-001 usan este contrato y se cierran en la épica de su sistema.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Contrato de publicación](../stories/publicacion-a-la-vista/historia-001-contrato-de-publicacion.md) | Lógica | Lista | 0010 |
+| 002 | [Conjunto de búferes y fusión](../stories/publicacion-a-la-vista/historia-002-conjunto-de-buferes-y-fusion.md) | Lógica | Lista | 0010, 0002 |
+| 003 | [Formas referencia y trozo](../stories/publicacion-a-la-vista/historia-003-formas-referencia-y-trozo.md) | Lógica | Lista | 0010 |
+| 004 | [Interés de la vista y capas diarias](../stories/publicacion-a-la-vista/historia-004-interes-de-la-vista-y-capas-diarias.md) | Lógica | Lista | 0010 |
+| 005 | [Publicación completa](../stories/publicacion-a-la-vista/historia-005-publicacion-completa.md) | Lógica | Lista | 0010 |
+| 006 | [Canal del estado de la partida](../stories/publicacion-a-la-vista/historia-006-canal-del-estado-de-la-partida.md) | Lógica | Lista | 0010 |
+| 007 | [Marcos de colonos y recorrido](../stories/publicacion-a-la-vista/historia-007-marcos-de-colonos-y-recorrido.md) | Lógica | Lista | 0010, 0016 |
+| 008 | [Cadencia declarada en datos](../stories/publicacion-a-la-vista/historia-008-cadencia-declarada-en-datos.md) | Lógica | Lista | 0010, 0007 |
+| 009 | [Mismo hash con y sin publicación](../stories/publicacion-a-la-vista/historia-009-mismo-hash-con-y-sin-publicacion.md) | Integración | Lista | 0010, 0002 |
+| 010 | [Coste de la publicación](../stories/publicacion-a-la-vista/historia-010-coste-de-la-publicacion.md) | Integración | Lista | 0010 |
+| 011 | [Ensamblado Presentation](../stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md) | Integración | Lista (permiso de carpetas) | 0011 |
+| 012 | [Réplica de la vista](../stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md) | Integración | Lista | 0010, 0011 |
+| 013 | [Interpolación del colono](../stories/publicacion-a-la-vista/historia-013-interpolacion-del-colono.md) | Lógica | Lista | 0010 |
+| 014 | [Interpolación de hora y estación](../stories/publicacion-a-la-vista/historia-014-interpolacion-de-hora-y-estacion.md) | Lógica | Lista | 0010 |
+| 015 | [Refresco limitado](../stories/publicacion-a-la-vista/historia-015-refresco-limitado.md) | Lógica | Lista | 0010 |
+
+Sin historia todavía (esperan a su ADR o a otra épica): tope de subidas al render por fotograma (ADR-0017); contenido de las rutas de colonos (ADR-0014); publicadores y tipos de mods (ADR-0021); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
 
 ## Bloqueos
 - **Bloqueado (ADR-0014, sin escribir):** el contenido de las rutas publicadas de colonos (`PathVertex` tiene tipo; quién lo llena, no).

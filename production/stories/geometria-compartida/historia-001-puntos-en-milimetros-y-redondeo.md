@@ -1,0 +1,65 @@
+# Historia 001: `Mm2`, alturas, `GeoRound` y test de arquitectura de la geometría
+
+> **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/geometria-compartida-001-puntos-en-milimetros-y-redondeo
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (estado: aprobado), «Precisión» y Parámetros
+**Pruebas**: criterios de ADR-0016 (D2; validación 6)
+**Requisitos**: TR-trazado-004
+**ADR**: ADR-0016 — Geometría compartida (estado: aprobado), D2; ADR-0004 (D5, D6, D10, aprobado)
+**Resumen del ADR**: posiciones públicas en `Mm2` (`int32`), alturas en 0,1 mm; los derivados se calculan en `double` con `+ − × ÷` y `Sqrt` y se redondean con una única función con comprobación de rango.
+**Versión del ADR**: 2026-12-02
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `Mm2` y `int32` en 0,1 mm; derivados redondeados con `GeoRound`; límites y tolerancias de `data/` convertidos a enteros al cargar.
+- Prohibido: `float` o trascendentes en `Simulation.Geometry`; `double` en una interfaz pública.
+- Límite: —
+
+## Criterios de aceptación
+- [ ] CA-GEO001-1: GIVEN un `double` en milímetros WHEN `GeoRound` THEN redondea al entero más cercano, con empates alejándose de cero `[PREGUNTA: aplicada la recomendada: regla de empate; ADR-0016 no la fija]`, igual para negativos.
+- [ ] CA-GEO001-2: `NaN`, infinito o fuera del rango de `int32` lanzan `ArgumentOutOfRangeException` `[PREGUNTA: aplicada la recomendada: tipo de excepción]`.
+- [ ] CA-GEO001-3: `default(Mm2)` = (0, 0); la igualdad es por componentes.
+- [ ] CA-GEO001-4: GIVEN `tolerancia_geometrica_m` = 0,001 o menor WHEN se convierte a milímetros THEN es 1 mm como mínimo; un valor negativo o cero lanza `ArgumentOutOfRangeException`.
+- [ ] CA-GEO001-5: el test de arquitectura falla si `Simulation.Geometry` usa `float`, `MathF` o trascendentes de `System.Math`, o expone `double` en una firma pública.
+- [ ] Determinismo: solo operaciones exactas.
+- [ ] Rendimiento: sin asignaciones.
+
+## Notas de implementación
+- `Mm2(int X, int Z)` de ADR-0016 «Interfaces». Los parámetros llegan tipados; los archivos de `data/` son de las épicas de herramientas y caminos.
+
+## Fuera de alcance
+- Historia 002: predicados.
+
+## Archivos
+- src/Simulation/Geometry/Mm2.cs
+- src/Simulation/Geometry/GeoRound.cs
+- src/Simulation/Geometry/GeometryTolerance.cs
+- tests/Simulation.Tests/Geometria/GeoRoundTests.cs
+- tests/Simulation.Tests/Geometria/GeometryArchitectureTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md
+- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Geometry/` y `tests/Simulation.Tests/Geometria/`.
+- Desbloquea: historias 002 a 013
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

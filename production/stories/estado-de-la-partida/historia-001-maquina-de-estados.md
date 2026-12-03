@@ -1,0 +1,63 @@
+# Historia 001: Máquina de estados de la partida
+
+> **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/estado-de-la-partida-001-maquina-de-estados
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), «Estados y transiciones», reglas 10 y 11
+**Pruebas**: `docs/10-sistemas/partida/inicio-y-fin/pruebas.md`, CA-35
+**Requisitos**: TR-partida-001
+**ADR**: ADR-0010 — Publicación a la vista (D11, aprobado); ADR-0003 (aprobado); ADR-0012 (D1, aprobado)
+**Resumen del ADR**: el estado de la partida tiene dueño en `Simulation`, cambia solo por sus transiciones y se publica por un canal propio.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `IHashableState` e `ISavableState` con test en la primera historia con estado; cambios solo por comandos.
+- Prohibido: Godot; reloj real.
+- Límite: —
+
+## Criterios de aceptación
+- [ ] CA-35 (transiciones): GIVEN una partida Terminada WHEN llega «nueva partida» o «salir al menú» THEN pasa a Creando o a Sin partida.
+- [ ] CA-EST001-2: son válidas exactamente las transiciones de la tabla; cualquier otra se rechaza sin cambios.
+- [ ] CA-EST001-3: `default(GameStatus)` es Sin partida.
+- [ ] CA-EST001-4: exportar → importar → mismo hash; un valor desconocido al importar lanza `InvalidDataException`.
+- [ ] Determinismo: sin azar.
+- [ ] Rendimiento: sin impacto.
+
+## Notas de implementación
+- «Sin partida» y «Creando» no tienen pasos: las transiciones son llamadas del orquestador y del anfitrión; en curso, por comando.
+- `[PREGUNTA: aplicada la recomendada: carpeta src/Simulation/GameStatus/]`
+
+## Fuera de alcance
+- Confirmaciones y pantallas: Presentación. Orquestador: historia 004.
+
+## Archivos
+- src/Simulation/GameStatus/GameStatus.cs
+- src/Simulation/GameStatus/GameStateMachine.cs
+- tests/Simulation.Tests/Partida/GameStateMachineTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Partida/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md; épicas bucle-y-hash y comandos
+- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/GameStatus/` y `tests/Simulation.Tests/Partida/`.
+- Desbloquea: historias 002, 003, 006; publicacion-a-la-vista 006
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
