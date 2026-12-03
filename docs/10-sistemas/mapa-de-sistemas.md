@@ -2,8 +2,9 @@
 titulo: Mapa de sistemas
 sistema: transversal
 estado: borrador
-fecha: 2026-11-30
+fecha: 2026-12-03
 relacionados:
+  - docs/40-decisiones/adr-0022-avisos.md
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
   - docs/10-sistemas/trazabilidad-borradores.md
@@ -18,6 +19,7 @@ relacionados:
 - Capas: Base 3, Núcleo 18, Funcionalidad 21, Presentación 8.
 - Prioridad: MVP 31, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Especificaciones escritas (2026-11-30): el diseño del MVP está completo y aprobado: 36 especificaciones (32 subsistemas más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods). Revisión cruzada del 2026-11-30 (`revision-cruzada-2026-11-30.md`) con sus bloqueos resueltos por el usuario y propagados en admin; el detalle, en la tabla.
+- Desde el 2026-12-01: `partida/guardado` aprobada (2026-12-03), con parte en el MVP; con ella son 37 especificaciones aprobadas. Los ADR 0009, 0012, 0013, 0016, 0022 y 0023 se han propagado a las especificaciones ya aprobadas que dice cada fila.
 - «Primera versión» de la descripción (D30, ánimo en el núcleo) = Vertical slice: `colonos/animo` no entra en el MVP (decisión del usuario, 2026-11-30).
 - Prioridades decididas con el usuario el 2026-11-21, a partir del orden de protección de los pilares (1 > 3 > 2 > 5 > 4) y de la revisión del creative-director.
 - Revisión de alcance del producer y respuestas del usuario (2026-11-21): `docs/30-investigacion/revision-alcance-2026-11-21.md`. El mapa del MVP mide **4 km de lado** (el mínimo de D1).
@@ -38,16 +40,16 @@ Estado de la especificación leído de las cabeceras.
 
 | # | Sistema/subsistema | Capa | Prioridad | Estado de la especificación | Depende de |
 |---|---|---|---|---|---|
-| 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25) | — |
+| 1 | partida/tiempo | Base | MVP | aprobado (2026-11-25; propagado ADR-0013 el 2026-12-01) | — |
 | 2 | produccion/recursos-y-materiales | Base | MVP | aprobado (2026-11-26) | tiempo (débil); hidrología (débil: lámina por celda para los montones sueltos); generación (débil: catálogo de sustratos y su `tipo`); terraformación (débil: criterio de lámina para la celda libre y acopio automático). Lo leen vegetación, recolección, transporte, terraformación y caminos |
-| 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8); recursos (débil: leña de arranque `lena_arranque_min_m3`) |
-| 4 | mundo/clima | Núcleo | MVP | aprobado (2026-11-26) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
-| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25) | generación, clima, tiempo; suelo y vegetación (borradores, contrato entre especificaciones; ciclos 2 y 3); ciclo de luz (débil, su vista) |
+| 3 | mundo/generacion-del-mapa | Base | MVP (fundacional) | aprobado (2026-11-26; propagados SP-1b y ADR-0009 el 2026-12-01) | hidrología (ciclo 1), vegetación (viabilidad de especies; ciclo 8); recursos (débil: leña de arranque `lena_arranque_min_m3`) |
+| 4 | mundo/clima | Núcleo | MVP | aprobado (2026-11-26; propagado ADR-0023 el 2026-12-03: microclima en celdas de 8 m y lluvia por paso) | tiempo; generación y terraformación (relieve); hidrología y vegetación (débil, microclima; ciclos 3 y 9) |
+| 5 | agua/hidrologia | Núcleo | MVP (fundacional) | aprobado (2026-11-25; propagados ADR-0013 el 2026-12-01 y ADR-0022 y 0023 el 2026-12-03: publica los sitios que entran y salen de Inundado y pide la lluvia por paso) | generación, clima, tiempo; suelo y vegetación (borradores, contrato entre especificaciones; ciclos 2 y 3); ciclo de luz (débil, su vista) |
 | 6 | mundo/suelo | Núcleo | MVP | aprobado (2026-11-27) | generación y terraformación (columna de estratos, capa fértil); hidrología (humedad del suelo, fase 3); vegetación (aporte y cobertura del día anterior; contrato entre borradores, ciclo 3); tiempo; recursos (débil: etiqueta `enmienda`, atributos `mo_pct` y `ph`); procesos (débil). Sin lectura de clima en el MVP. Lo leen hidrología (propiedades hidráulicas), vegetación, cultivos, ganadería, riego, estado ecológico y capas de información |
-| 7 | ecologia/vegetacion | Núcleo | MVP | aprobado (2026-11-27) | hidrología, clima, tiempo, generación (fuertes); suelo (salud como fertilidad; contrato entre borradores); terraformación, recursos, cultivos, caminos y edificios (débiles). Publica cobertura, consumo de agua y aporte de materia orgánica que leen hidrología, clima y suelo |
+| 7 | ecologia/vegetacion | Núcleo | MVP | aprobado (2026-11-27; propagado ADR-0023 el 2026-12-03) | hidrología, clima, tiempo, generación (fuertes); suelo (salud como fertilidad; contrato entre borradores); terraformación, recursos, cultivos, caminos y edificios (débiles). Publica cobertura, consumo de agua y aporte de materia orgánica que leen hidrología, clima y suelo |
 | 8 | produccion/zonas | Núcleo | MVP | aprobado (2026-11-27; modelo de zonas urbanas, explotación y trabajadores aplicado el 2026-11-27, con 3 propuestas por confirmar P-A a P-C) | generación, recursos; almacenamiento (contrato que zonas confirma); necesidades (comedor de la jornada); avisos (`edificio_sin_explotacion`); edificios, trabajo (aforo, genéricos y reparto), obras (constructores), recolección y minería (zonas de explotación), procesos, transporte, inicio y fin (campamento), ciclo de vida (Bosque de difuntos) y la extensión de trazado leen sus requisitos («Requisitos que deja a otros sistemas») |
 | 9 | colonos/atributos-y-habilidades | Núcleo | MVP | aprobado (2026-11-26) | tiempo; ciclo de vida y trabajo por contrato provisional (ciclos 10 y 11); inicio y fin y necesidades (débil) |
-| 10 | colonos/necesidades | Núcleo | MVP | aprobado (2026-11-27) | tiempo (horario validado con sus franjas), recursos (comida y ceniza, que define), avisos (dos tipos nuevos), generación (`lena_arranque_min_m3` = 7), atributos (jornada), clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26); hidrología (agua visible como fuente); almacenamiento (comida); edificios (vivienda); ciclo de vida, trabajo y transporte (contratos provisionales) |
+| 10 | colonos/necesidades | Núcleo | MVP | aprobado (2026-11-27; propagado ADR-0023 el 2026-12-03) | tiempo (horario validado con sus franjas), recursos (comida y ceniza, que define), avisos (dos tipos nuevos), generación (`lena_arranque_min_m3` = 7), atributos (jornada), clima (el frío, para el calor mínimo; decisión del usuario, 2026-11-26); hidrología (agua visible como fuente); almacenamiento (comida); edificios (vivienda); ciclo de vida, trabajo y transporte (contratos provisionales) |
 | 11 | colonos/trabajo | Núcleo | MVP | aprobado (2026-11-29) | zonas (fuerte: aforo, genéricos, zonas de explotación, campamento), obras (constructores), necesidades (comedor), inicio y fin (campamento), atributos, tiempo; atributos, necesidades, tiempo; ciclo de vida y transporte de colonos (contratos provisionales); recolección y procesos (débiles: reciben las horas); ánimo, herramientas y edificios (débiles: modificadores de eficiencia) |
 | 12 | colonos/ciclo-de-vida | Núcleo | MVP | aprobado (2026-11-29) | tiempo, atributos, necesidades, vegetación (el árbol del difunto), zonas (zona Bosque de difuntos, propuesta), avisos; trabajo, salud e inicio y fin (débiles, contratos provisionales) |
 | 13 | construccion/obras | Núcleo | MVP | aprobado (2026-11-27) | recursos; zonas (constructores del dominio construcción y del campamento); trabajo y transporte (contratos provisionales); generación e hidrología (débiles). Ejecuta los tramos de terraformación, caminos y almacenamiento (y luego edificios y obras hidráulicas) |
@@ -56,12 +58,12 @@ Estado de la especificación leído de las cabeceras.
 | 16 | produccion/recoleccion | Núcleo | MVP | aprobado (2026-11-29) (tipos de explotación `tala` y `recoleccion`; el campamento acorta el camino crítico del día 31) | generación, vegetación, zonas (fuerte: zonas de explotación, capacidad y destino por zona urbana), recursos, almacenamiento, trabajo, transporte, edificios; terraformación, atributos, necesidades y tiempo (débiles). Recolección es la superficie y lo suelto (plantas); el subsuelo es de `produccion/mineria`. Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
 | 16b | produccion/mineria | Núcleo | MVP | aprobado (2026-11-29) | terraformación (`extraer_celda`), generación, suelo, zonas (tipo `extraccion`, dominio minería), recursos, almacenamiento (`pila_de_material`), hidrología, trabajo, edificios; atributos (categoría Minería). Canteras, arcilla y grava; el subsuelo es de minería y la superficie de recolección |
 | 17 | logistica/almacenamiento | Núcleo | MVP | aprobado (2026-11-27) | recursos (fuerte); zonas (contrato confirmado por su borrador); obras (preparación y vaciados; borrador); comida admitida en la pila exterior (decisión del usuario, 2026-11-27); hidrología (débil: lámina); terraformación y tiempo (débiles). Frontera propuesta con transporte (`logistica/almacenamiento`, «Frontera propuesta») |
-| 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
+| 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26; propagado ADR-0016 el 2026-12-02) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | aprobado (2026-11-29) | almacenamiento, caminos, trabajo |
-| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25) | obras, generación (tipo tierra o roca del sustrato), hidrología; ciclo de luz (débil: marca de tramo bajo agua); comparte `horas_retirar_planta` con recolección |
+| 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25; propagado ADR-0016 el 2026-12-02) | obras, generación (tipo tierra o roca del sustrato), hidrología; ciclo de luz (débil: marca de tramo bajo agua); comparte `horas_retirar_planta` con recolección |
 | 21 | agua/obras-hidraulicas | Funcionalidad | MVP (acequia, compuerta, pozo y shaduf; N1) | aprobado (2026-11-30) | hidrología, terraformación, obras, tiempo. Lo leen riego, necesidades, la extensión de herramientas de trazado y minería (desagüe, aplazado) |
-| 22 | agua/riego | Funcionalidad | MVP | aprobado (2026-11-30) | hidrología, obras hidráulicas, cultivos, vegetación, trabajo, tiempo. Sin estado propio: acequias, infiltración lateral y la tarea «regar a mano». Lo leen cultivos y capas de información |
-| 23 | agricultura/cultivos | Funcionalidad | MVP | aprobado (2026-11-30) | suelo, hidrología, clima, zonas, trabajo (riego cuando exista). Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
+| 22 | agua/riego | Funcionalidad | MVP | aprobado (2026-11-30; propagado ADR-0013 el 2026-12-01) | hidrología, obras hidráulicas, cultivos, vegetación, trabajo, tiempo. Sin estado propio: acequias, infiltración lateral y la tarea «regar a mano». Lo leen cultivos y capas de información |
+| 23 | agricultura/cultivos | Funcionalidad | MVP | aprobado (2026-11-30; propagado ADR-0023 el 2026-12-03) | suelo, hidrología, clima, zonas, trabajo (riego cuando exista). Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
 | 24 | partida/inicio-y-fin | Funcionalidad | MVP | aprobado (2026-11-29); pantallas de creación y de final en `pantallas.md`, aprobado (2026-11-30) | generación, ciclo de vida, recursos, zonas (el campamento como zona urbana implícita con `aforo_inicial_campamento`, comedor y almacenamiento inicial). Requisito de necesidades (D3): pila de ~1 m³ de leña almacenada en el campamento (`lena_inicial_campamento_m3` = 1). Requisito de recolección (R24, 2026-11-29): límites por defecto de la pila del campamento, `limite_lena_campamento_m3` = 4,0 y `limite_madera_campamento_m3` = 6,0 (provisionales hasta el soak) |
 | 25 | agricultura/ganaderia | Funcionalidad | Vertical slice | sin especificación | cultivos, vegetación, suelo |
 | 26 | ecologia/reforestacion | Funcionalidad | Vertical slice | sin especificación | vegetación, obras, zonas |
@@ -77,15 +79,15 @@ Estado de la especificación leído de las cabeceras.
 | 36 | ecologia/fauna | Funcionalidad | Alpha | sin especificación | vegetación, hidrología |
 | 37 | energia/mecanica | Funcionalidad | Alpha | sin especificación | hidrología (caudal), clima (viento), ganadería, procesos |
 | 38 | energia/vapor-y-carbon | Funcionalidad | Alpha | sin especificación | recolección (leña), procesos, clima, salud |
-| 39 | colonos/ocio | Funcionalidad | MVP (paseo) y Alpha (ocio general y laboral) | aprobado (2026-11-29; MVP: pasear) | necesidades, trabajo, colonos/transporte, caminos, tiempo, zonas (MVP); ánimo, edificios y cocina en la visión completa |
+| 39 | colonos/ocio | Funcionalidad | MVP (paseo) y Alpha (ocio general y laboral) | aprobado (2026-11-29; MVP: pasear; escala de 500 colonos el 2026-12-03) | necesidades, trabajo, colonos/transporte, caminos, tiempo, zonas (MVP); ánimo, edificios y cocina en la visión completa |
 | 40 | energia/electricidad | Funcionalidad | Visión completa | sin especificación | mecánica, vapor |
 | 41 | interfaz/camara-y-controles | Presentación | MVP | aprobado | generación; ciclo de luz (débil: pulso, selección y resalte) |
-| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25); extensión aprobada (2026-11-30, `extension.md`) | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
+| 42 | interfaz/herramientas-de-trazado | Presentación | MVP (base y extensión) | aprobado (base, 2026-11-25); extensión aprobada (2026-11-30, `extension.md`); propagado ADR-0016 el 2026-12-02; rangos de tolerancia confirmados el 2026-12-03 | base: caminos, terraformación; extensión: obras hidráulicas, zonas, edificios; ciclo de luz (débil: marcas) |
 | 43 | interfaz/capas-de-informacion | Presentación | MVP | aprobado (2026-11-30; capas). Panel del colono y lista de colonos: `panel-del-colono.md`, aprobado (2026-11-30) | datos: hidrología, suelo, vegetación, cultivos, zonas, caminos; acciones: cámara y controles; débiles: herramientas de trazado, ciclo de luz, avisos, opciones y mods; estado ecológico cuando exista; atributos (es la dueña del panel del colono y de la lista de colonos; decisión del usuario, 2026-11-26) |
-| 44 | interfaz/avisos | Presentación | MVP (críticos) | aprobado (2026-11-26) | salud, hidrología, ciclo de vida y otros; ciclo de luz (débil: marcas críticas) |
+| 44 | interfaz/avisos | Presentación (su núcleo, en la simulación: ADR-0022) | MVP (críticos) | aprobado (2026-11-26; propagado ADR-0022 el 2026-12-03) | salud, hidrología (sitios que entran y salen de Inundado), caminos (huella de la isla), ciclo de vida y otros; ciclo de luz (débil: marcas críticas). Identidad, histéresis, escalada, vivos e inundaciones son estado de la simulación; lista, historial y sonido, de la presentación |
 | 45 | interfaz/ayuda | Presentación | Vertical slice | sin especificación | todos |
-| 46 | partida/guardado | Presentación | Vertical slice | sin especificación | todos |
-| 47 | partida/opciones-y-mods | Presentación | Vertical slice (en el MVP: menú de opciones, alto contraste, reducir movimiento y volúmenes general y de avisos) | aprobado (2026-11-30) | guardado, tiempo, ciclo de luz, cámara y controles, capas de información, avisos; ModApi (R-07, ADR pendiente) |
+| 46 | partida/guardado | Presentación | Vertical slice (en el MVP, el guardado mínimo: guardar, cargar, borrar y autoguardado) | aprobado (2026-12-03) | tiempo, inicio y fin, opciones y mods, cámara y controles; débiles: capas de información, avisos, ciclo de luz. El estado que se guarda lo exporta cada sistema (ADR-0012) |
+| 47 | partida/opciones-y-mods | Presentación | Vertical slice (en el MVP: menú de opciones, alto contraste, reducir movimiento y volúmenes general y de avisos) | aprobado (2026-11-30; propagado ADR-0012 el 2026-12-02) | guardado, tiempo, ciclo de luz, cámara y controles, capas de información, avisos; ModApi (R-07, ADR pendiente) |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | aprobado (2026-11-29; subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
 
@@ -94,6 +96,7 @@ Estado de la especificación leído de las cabeceras.
 | Subsistema | En su prioridad | Más adelante |
 |---|---|---|
 | construccion/edificios | Planta rectangular | Planta libre con muros y tejado generados (D8, R-03): trabajo futuro sin nivel asignado |
+| partida/guardado | Guardar, cargar, borrar y guardado automático (MVP) | Guardado en segundo plano sin parada perceptible y compresión, miniatura, selector de intervalo y ranuras y «Continuar» (Vertical slice); renombrar, ordenar, exportar, nube y carga rápida (sin fecha) |
 | logistica/transporte | A pie (MVP) | Animales de carga y carros (Alpha); ferrocarril de vapor (Visión completa) |
 | colonos/salud | Prevención y herboristería (Vertical slice) | Enfermería (Alpha); hospital y quirófano (Visión completa) |
 | produccion/cocina | Cocina básica (Vertical slice) | Taberna y fermentación (Visión completa) |
@@ -205,7 +208,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 38 | progresion/investigacion | Vertical slice | Funcionalidad | systems-designer | M |
 | 39 | progresion/ruinas | Vertical slice | Funcionalidad | world-builder | S |
 | 40 | progresion/tecnologias | Vertical slice | Funcionalidad | economy-designer | L |
-| 41 | partida/guardado | Vertical slice | Presentación | ux-designer | S |
+| 41 | partida/guardado | Vertical slice (parte MVP) | Presentación | ux-designer | S |
 | 42 | partida/opciones-y-mods | Vertical slice | Presentación | ux-designer | S |
 | 43 | interfaz/ayuda | Vertical slice | Presentación | ux-designer | M |
 | 44 | ecologia/fauna | Alpha | Funcionalidad | world-builder | M |
