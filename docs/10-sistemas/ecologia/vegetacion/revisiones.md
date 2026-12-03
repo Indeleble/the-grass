@@ -10,6 +10,9 @@ relacionados:
 
 # Registro de revisiones — Vegetación
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Fuente: «Propagaciones» de ADR-0023. La foto del microclima se lee por la celda de microclima (8 m) del sitio, sin interpolar (Interacción, F5, Dependencias). Prueba CA-69. `estado` sin cambios.
+
 ## Cambio admin (2026-11-30): propagación de cultivos/transporte
 Fuente: `agricultura/cultivos` (propuesta 1, pregunta 14; aprobada). `estado: aprobado` se mantiene. Regla 18: una celda con un cultivo anual en curso no es libre para la herbácea ni la dispersión. F7 (`c_cult`) y F8 (`T_cultivos`): se leen del cierre de ayer; los perennes cuentan con la cobertura y el consumo de su especie, sin suma de cultivos. `[PREGUNTA: aplicada la recomendada — sin escarda en el MVP; la alternativa (malas hierbas conviven) queda descartada por el usuario, pregunta 14]`. Pruebas: pendiente de añadir un criterio de la celda con cultivo no libre (propuesta para la principal o una sesión de pruebas).
 
