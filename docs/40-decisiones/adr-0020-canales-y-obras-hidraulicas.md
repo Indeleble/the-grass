@@ -412,3 +412,23 @@ Todas cerradas el 2026-12-03 (ver «Decisión del usuario»).
 10. **Conducto: ¿solo muro de una celda y cruce recto en el MVP?** Recomendada: **sí**, hasta medir más geometrías. Menor.
 11. **Demoler el muro sobre un conducto.** Recomendada: **queda canal abierto**; no se prohíbe. Menor.
 - Pendiente técnico (no es pregunta de diseño). Interpretaciones técnicas no aisladas en S-7: el reparto se hace contra el agua del inicio del paso (D7) y la zanja conserva su ancho nominal con la compuerta cerrada (D1). Se fijan con el primer test de la gemela.
+
+## Notas posteriores
+
+### 2026-12-03: S-7d, núcleo TFx (D3 y «Rendimiento»). Decisión del usuario
+Fuente: [`spike-nucleo-canales.md`](../30-investigacion/spike-nucleo-canales.md) (SUFICIENTE, una sola máquina).
+- **Se adopta TFx.** La marca por trozo lleva además el bit **«extendida»** (hay alguna celda extendida a ≤ 2 celdas del trozo). Un trozo marcado **sin** ese bit recorre solo los enlaces **E y S** (y sus entrantes); con él, los seis. Sin memoria nueva y sin cambiar el formato de D3. El bit se calcula donde se calcula la marca, también en cada `ChannelEdit` que cree o quite una celda extendida.
+- **Mismo resultado:** hash igual que TF en los casos de S-7b y S-7c, determinista y balance 0.
+- **Rendimiento (GPU, 4 km, frente al núcleo sin canales):** 2.000 acequias **+2,9 %** (TF +10,8 % en la misma tanda): **cumple el ≤ 10 % exigido**; 200 dispersas +0,5 %, agrupadas +2,7 %; sin acequias +1,4 %. Gemela con activación por celda (PFc), +1,1 y +6,2 % con 2.000 (ruido de ±5 puntos).
+- Sin acequias, TFx quedó 0,6 puntos sobre TF, con un margen propio del spike de 0,5. Es el mismo camino de código y parece ruido: **la medida se repite en la historia**.
+- **La historia de acequias deja de estar bloqueada.** Donde D3 y «Rendimiento» dicen «no cumple todavía» o «+10,7 %», vale esta nota.
+
+### 2026-12-03: S-7e, compuerta de fondo GR (D6). Decisión del usuario
+Fuente: [`spike-compuerta.md`](../30-investigacion/spike-compuerta.md) (CONCLUYENTE, una sola máquina y una geometría de acequia). **Sustituye a «F2 tal cual» de D6** y, para la compuerta, al «ancho efectivo» de D1.
+- La compuerta es una **compuerta de fondo** en la cara (C3KF aplicado a una cara): la apertura limita la lámina que conduce la cara a `apertura × profundidad_acequia_m`, con la pérdida local `perdida_compuerta` (dato, 2,7; rango 2,0–4,0) y salida libre, **solo mientras la hoja toca el agua**; si no, la cara es canal abierto.
+- El ancho de la cara no cambia. Cerrada (0), por el canal no pasa agua, y la fila sigue contando como cara con canal (D1); `apply_edits` pone a 0 su caudal.
+- El registro extendido de D3 lleva techo, pérdida y la marca de salida libre con un valor más («compuerta»). No cambia el formato.
+- `apertura_media` = **0,5 = hoja a media altura**: no deja pasar la mitad del caudal, sino el **82–90 %** desde una toma con 22 cm de carga. Es lo físico.
+- Medido: a media apertura la toma pasa 0,0298 m³/s, el 82 % de su caudal abierto (referencia de orificio, 0,0285–0,0314), y con caudal fijo la lámina sube 2,5 cm (referencia, 1,7–3,3); balance 0; mismo hash en gemela y GPU; +0,2–0,55 % de coste con 200–2.000 compuertas. A apertura 0,1 queda un 24 % por debajo de la banda.
+- **Fuera de lo medido:** al reabrir de golpe el Courant llega a 1,02–1,21 (en las tres opciones del spike) y un depósito profundo con aporte o aliviadero oscila. Los estudia **S-7f** (en curso), antes de las historias del agua.
+- [PREGUNTA] Compuerta en una cara de conducto (D5 toma «el menor de los anchos efectivos»): con GR la apertura ya no cambia el ancho y el spike no midió compuerta con conducto. Cerrada, el enlace no lleva agua; qué hace la posición media está sin decidir.
