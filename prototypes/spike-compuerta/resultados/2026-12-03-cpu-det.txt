@@ -1,0 +1,7 @@
+# canales gate threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+DET twin S1-GK: threads 16/16/1 hashes 8758cec2257f7822 8758cec2257f7822 8758cec2257f7822 identical=True
+DET twin S1-GR: threads 16/16/1 hashes aad7abd96607feb2 aad7abd96607feb2 aad7abd96607feb2 identical=True
+DET twin S2-GK: threads 16/16/1 hashes 5c7f3bf1a816fe4c 5c7f3bf1a816fe4c 5c7f3bf1a816fe4c identical=True
+DET twin S2-GR: threads 16/16/1 hashes 3bf06344f5eecf27 3bf06344f5eecf27 3bf06344f5eecf27 identical=True
+MACHINE 2026-12-03 17:25:56 cpu_load=1% gpu=[0 %, 210 MHz, 44] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 17:26:53 cpu_load=1% gpu=[0 %, 210 MHz, 42] other_dotnet_godot=0  (after)

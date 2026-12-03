@@ -1,0 +1,7 @@
+# canales gate threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+S1-K GR at opening 0.5 with K = 2/2.7/4 (Cd = 1/sqrt(K)); 120 steps per phase
+S1-K K=2 (Cd=0.71): Q_media=0.0308 (85.0% of Q(1)) pond_head_m=0.2200 ref_Q(Cd 0.71)=0.0314 err_vs_own_Cd=-2.0% band=0.0285..0.0314 in_band=True flips=0 courant_after_2R ch=0.76 ch_at=(30,5,d0) surf=0.75 cap_hits_after=15904 negatives=0 imbalance_units=0 substeps=17040 hash=5a4d339f65dd24f0
+S1-K K=2.7 (Cd=0.61): Q_media=0.0298 (82.1% of Q(1)) pond_head_m=0.2200 ref_Q(Cd 0.61)=0.0303 err_vs_own_Cd=-1.7% band=0.0285..0.0314 in_band=True flips=0 courant_after_2R ch=0.76 ch_at=(30,5,d0) surf=0.75 cap_hits_after=15904 negatives=0 imbalance_units=0 substeps=17040 hash=de5bba4d6eccbd51
+S1-K K=4 (Cd=0.50): Q_media=0.0281 (77.6% of Q(1)) pond_head_m=0.2200 ref_Q(Cd 0.50)=0.0285 err_vs_own_Cd=-1.3% band=0.0285..0.0314 in_band=False flips=0 courant_after_2R ch=0.76 ch_at=(30,5,d0) surf=0.75 cap_hits_after=15904 negatives=0 imbalance_units=0 substeps=17040 hash=89560aad3f1cc61d
+MACHINE 2026-12-03 17:25:50 cpu_load=0% gpu=[0 %, 210 MHz, 45] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 17:25:55 cpu_load=1% gpu=[0 %, 210 MHz, 45] other_dotnet_godot=0  (after)
