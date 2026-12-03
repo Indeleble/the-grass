@@ -1,13 +1,13 @@
 # Historia 001: Ratio, la fracción exacta (piloto del flujo TDD)
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-001-ratio-exacto
+> **Rama**: sesion/dev-numeros-001
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-03
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; la historia es transversal y sus criterios salen de ADR-0004 (D3, D4 y «Criterios de validación» 8)
@@ -51,11 +51,38 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+2026-12-03, con `Ratio` solo en firmas (`dotnet build` sin warnings):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Numerics.RatioTests"`
+
+Los 19 casos nuevos fallan, todos por `System.NotImplementedException` de las firmas:
+
+| Test (`RatioTests`) | Casos | Fallo |
+|---|---|---|
+| `Constructor_ReducesWithPositiveDenominator` | 3 | `NotImplementedException` en `Ratio..ctor` |
+| `Constructor_ZeroDenominator_Throws` | 1 | esperaba `ArgumentException`, llegó `NotImplementedException` |
+| `ParseDecimal_DecimalText_ReturnsExactReducedRatio` | 5 | `NotImplementedException` en `Ratio.ParseDecimal` |
+| `ParseDecimal_NotADecimal_ThrowsFormatException` | 2 | esperaba `FormatException`, llegó `NotImplementedException` |
+| `ParseDecimal_DoesNotFitInLong_ThrowsOverflowException` | 2 | esperaba `OverflowException`, llegó `NotImplementedException` |
+| `FloorOf_ReturnsFloorOfProduct` | 4 | `NotImplementedException` en `Ratio..ctor` |
+| `FloorOf_ResultDoesNotFitInLong_ThrowsOverflowException` | 1 | `NotImplementedException` en `Ratio..ctor` |
+| `ParseDecimal_SpanishCurrentCulture_ReadsDotAsDecimalPoint` | 1 | `NotImplementedException` en `Ratio.ParseDecimal` |
+
+```
+Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.FormatException)
+Actual:   typeof(System.NotImplementedException)
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Numerics.Ratio..ctor(Int64 numerator, Int64 denominator) in ...\src\Simulation\Numerics\Ratio.cs:line 10
+Con error! - Con error: 19, Superado: 0, Omitido: 0, Total: 19 - TheGrass.Simulation.Tests.dll (net8.0)
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: Ninguna
-- Condición previa (permiso del usuario, no concedido todavía): crear las carpetas nuevas `src/Simulation/Numerics/` y `tests/Simulation.Tests/Numerics/`. `/dev-story` lo pide antes de escribir.
+- Condición previa cumplida (permiso del usuario, 2026-12-03): crear las carpetas nuevas `src/Simulation/Numerics/` y `tests/Simulation.Tests/Numerics/`.
 - Desbloquea: historias 002 a 005 y 010 de esta épica; production/stories/azar-determinista/historia-001-hash-estable.md; production/stories/registro-de-contenido/historia-001-registro-por-id.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
