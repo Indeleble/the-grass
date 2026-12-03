@@ -7,6 +7,7 @@ Lo que ve el jugador al guardar y cargar: partidas, ranuras, autoguardado y mods
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | aprobado | 2026-12-03 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-12-03 | 0 |
+| [Revisiones](revisiones.md) | borrador | 2026-12-03 | 0 |
 <!-- indice:fin -->
