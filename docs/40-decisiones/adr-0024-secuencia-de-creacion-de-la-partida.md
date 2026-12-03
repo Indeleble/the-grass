@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0024 — Secuencia de creación de la partida
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/analisis-huecos-guardado-partida.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/pantallas.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0009-generacion-del-mapa.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0021-modapi-y-mods.md]
 sustituye: nada
@@ -13,7 +13,7 @@ sustituye: nada
 Crear una partida escribe un mundo entero sin que haya pasado ningún paso, y ningún ADR dice cómo. Se propone un orquestador en `Simulation` que construye un mundo nuevo con pasos en orden fijo, escribe lo que son actos (campamento, existencias, fundadores y su colocación) con los comandos de siempre aplicados fuera de un paso, y entrega el mundo solo si todo sale bien.
 
 ## Fecha de la decisión
-Pendiente: el usuario no ha decidido (borrador del 2026-12-03).
+2026-12-03 (decisión del usuario).
 
 ## Última verificación
 2026-12-03, frente a `partida/inicio-y-fin` (reglas, estados y casos) y sus pantallas (reglas 5 a 9), ADR-0003 (D3 a D10), ADR-0009 (D13), ADR-0010 (D11), ADR-0012 (D13) y ADR-0021 (D12).
@@ -60,7 +60,7 @@ Pendiente: el usuario no ha decidido (borrador del 2026-12-03).
 Sin spike: no hay nada que medir para elegir. Los tiempos de generación son de SP de generación (ADR-0009) y el asentamiento se mide al implementarlo.
 
 ## Decisión
-`[PREGUNTA: aplicada la recomendada en D2, D3 y D4; ver «Preguntas abiertas»]`
+**Decidida por el usuario el 2026-12-03:** D1 a D4 con las recomendadas.
 
 ### D1. Un orquestador en `Simulation` con pasos en orden fijo
 - `CreationOrchestrator` recibe la petición ya validada (semilla como texto y tamaño), el contenido cargado y la lista de pasos, y construye un **mundo nuevo**.
@@ -68,7 +68,7 @@ Sin spike: no hay nada que medir para elegir. Los tiempos de generación son de 
 - Cada paso es una implementación de `ICreationStep` inyectada; los reales llegan con la épica de su sistema y los tests usan pasos falsos. El orquestador rechaza una lista incompleta o desordenada.
 - `validacion` comprueba la petición y los parámetros de la creación. La validación general de `data/` y de los mods ya ocurrió al arrancar.
 
-### D2. Cómo se escribe el estado inicial `[PREGUNTA: aplicada la recomendada]`
+### D2. Cómo se escribe el estado inicial (decisión del usuario, 2026-12-03)
 - **Construcción:** `generacion` y `asentamiento` forman el mundo. Cada dueño se inicia desde el mapa generado (ADR-0009) y desde el asentamiento del agua (ADR-0001 D12), como al importar un guardado: no son comandos.
 - **Actos:** campamento, almacenamiento, existencias, fundadores y colocación se hacen con **comandos**, con el mismo registro, validación, manejadores y orden de ADR-0003.
 - El orquestador ofrece **aplicar lo pendiente** sin dar un paso: aplica los comandos en orden de `CommandKey`, con el número de paso actual (0); no corre ninguna otra fase, no avanza el contador, la fecha ni el tiempo.
@@ -78,12 +78,12 @@ Sin spike: no hay nada que medir para elegir. Los tiempos de generación son de 
 - Al entregar la partida la cola está vacía. Los contadores de secuencia quedan avanzados y se guardan como siempre. El registro de órdenes del jugador queda vacío.
 - Este punto de aplicación **solo existe durante la creación**; un test de arquitectura impide usarlo desde otro sitio.
 
-### D3. Hilo `[PREGUNTA: aplicada la recomendada]`
+### D3. Hilo (decisión del usuario, 2026-12-03)
 - En el juego, la creación corre en un hilo de fondo con las reglas del hilo de simulación (ADR-0002): habla con el solver por la cola del agua, que atiende el hilo principal, y la pantalla sigue viva.
 - En SimCli y en los tests corre en línea. Mismo resultado.
 - El mundo no es visible para nadie hasta la entrega: no hay estado compartido mientras se construye.
 
-### D4. Todo o nada `[PREGUNTA: aplicada la recomendada]`
+### D4. Todo o nada (decisión del usuario, 2026-12-03)
 - La partida anterior, si la había, se descarta **antes** de empezar, ya confirmado y, si se pidió, guardada (`partida/guardado`, regla 19). No conviven dos mundos en memoria.
 - El resultado es uno de tres: **creada** (el mundo), **fallida** (fase, código estable de motivo y detalle) o **abortada** (cierre del juego).
 - Un fallo o una excepción de un paso descarta el mundo a medias y deja Sin partida con el error publicado. No se reintenta ni se cambia la semilla.
@@ -212,7 +212,11 @@ Sin subagentes (regla de ahorro); las dos revisiones las hace esta sesión.
 - **Coherencia:** el único punto que toca una decisión aprobada es el segundo punto de aplicación (ADR-0003); se hace explícito y pide nota. NOT ASSESSED: que los comandos de campamento y fundadores de cada especificación admitan los datos que D2 supone.
 - **Sincronía con las especificaciones:** sin nombres cambiados (`crear_colono_inicial`, `hora_inicio_h`, fases de pantallas regla 7).
 
+## Decisión del usuario
+**2026-12-03.** El usuario elige un ADR corto (y no una nota) y confirma D2, D3 y D4 con las recomendadas. Aprobado el 2026-12-03.
+
 ## Preguntas abiertas
-1. `[PREGUNTA]` D2, cómo se escribe el estado inicial. Recomendada (aplicada): con los comandos de siempre, aplicados sin pasar el tiempo; un rechazo hace fallar la creación. Alternativa: métodos directos de cada sistema.
-2. `[PREGUNTA]` D3, hilo. Recomendada (aplicada): en segundo plano, con la pantalla viva. Alternativa: en el hilo principal, repartida por fotogramas.
-3. `[PREGUNTA]` D4, partida anterior. Recomendada (aplicada): se descarta antes de crear la nueva. Alternativa: conservarla hasta que la nueva termine bien, con dos mundos en memoria.
+Todas cerradas el 2026-12-03 con la recomendada.
+1. Cerrada. D2, cómo se escribe el estado inicial. Recomendada (aplicada): con los comandos de siempre, aplicados sin pasar el tiempo; un rechazo hace fallar la creación. Alternativa: métodos directos de cada sistema.
+2. Cerrada. D3, hilo. Recomendada (aplicada): en segundo plano, con la pantalla viva. Alternativa: en el hilo principal, repartida por fotogramas.
+3. Cerrada. D4, partida anterior. Recomendada (aplicada): se descarta antes de crear la nueva. Alternativa: conservarla hasta que la nueva termine bien, con dos mundos en memoria.
