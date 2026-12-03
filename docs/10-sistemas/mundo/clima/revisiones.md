@@ -10,6 +10,13 @@ relacionados:
 
 # Registro de revisiones — Clima
 
+## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
+Fuente: «Propagaciones» y «Decisión del usuario» de ADR-0023 (aprobado el 2026-12-03). Modo admin; `estado` sin cambios.
+- Foto por celda de microclima de 8 m (el usuario quiere valorar más adelante 4 o 2 m); H media de la celda; agua visible del último paso diario diferido; discos y nivel de trozos con tolerancia de 0,5 m; viento a la altura de un rotor fuera hasta energía; foto guardada y en el hash.
+- Tormentas: duración en minutos enteros, inicio sorteado dentro del día (propósito `clima.tormenta_inicio`), hietograma uniforme con pesos en `data/`, lluvia entregada por paso.
+- Parámetros nuevos `lado_microclima_celdas` y `hietograma_pesos`. «Pendiente de arquitectura» actualizado.
+- Pruebas: convención de celda; CA-28, CA-31, CA-45, CA-55, CA-56, CA-62, CA-63, CA-64 y CA-65 corregidos; nuevos CA-79 a CA-85.
+
 ## Revisión — 2026-11-26 — Verdict: NEEDS REVISION (corregida en la misma sesión)
 Modo: full · Tamaño: L · Especialistas: world-builder, systems-designer, qa-tester; síntesis del creative-director
 Bloqueos: 5 · Recomendaciones: 14 · Veredicto anterior resuelto: primera
