@@ -1,0 +1,7 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-acequias-libres\prototypes\spike-acequias-libres\resultados\2026-12-03-gpu-equivc.txt bench=canales mode=equivc
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+EQUIV LIB-EM-22.5-w1: steps=120 substeps=45459 gpu_hash run1/run2/split7=c2829514f2b75470/c2829514f2b75470/c2829514f2b75470 gpu_deterministic=True twin_hashV=50b1710471225baa gpu_equals_twin=False cells_differing=130/13366 max_cell_diff_units=3 volume_gpu_m3=55.348 volume_twin_m3=55.348 rel_volume_diff=0.0e0 gpu_imbalance=0 twin_imbalance=0
+EQUIV LIB-EMf-R5-w1: steps=120 substeps=9528 gpu_hash run1/run2/split7=f4787c71f2df03c8/f4787c71f2df03c8/f4787c71f2df03c8 gpu_deterministic=True twin_hashV=59075fab39e5efd3 gpu_equals_twin=False cells_differing=300/3451 max_cell_diff_units=480 volume_gpu_m3=74.387 volume_twin_m3=74.391 rel_volume_diff=-6.0e-5 gpu_imbalance=0 twin_imbalance=0
+EQUIV LIB-U-10-w0.5: steps=120 substeps=7835 gpu_hash run1/run2/split7=b768fd3a378a44ae/b768fd3a378a44ae/b768fd3a378a44ae gpu_deterministic=True twin_hashV=f6ae9931ec64f64d gpu_equals_twin=False cells_differing=146/8600 max_cell_diff_units=6 volume_gpu_m3=28.031 volume_twin_m3=28.031 rel_volume_diff=3.6e-6 gpu_imbalance=0 twin_imbalance=0
+MACHINE 2026-12-03 12:28:50 cpu_load=0% gpu=[0 %, 210 MHz, 40] other_dotnet_godot=0  (before)
+MACHINE 2026-12-03 12:29:10 cpu_load=7% gpu=[0 %, 2490 MHz, 47] other_dotnet_godot=0  (after)
