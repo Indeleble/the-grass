@@ -72,7 +72,7 @@ Momento de referencia: la primera acequia de campo termina y, unas jornadas desp
 
 5. **De dónde se toma el agua.** De las fuentes que la colonia puede alcanzar andando: un **pozo** con agua (`obras-hidraulicas`, regla 7), o la **lámina visible** de una celda del valle (hidrología, regla 12: la extracción retira de una celda concreta). Una celda de acequia con lámina visible vale. Se elige la más cercana por camino, dentro de `radio_toma_m`, sin preferencia de tipo (en empate de distancia, el pozo y luego el orden fijo de celdas); un pozo en estado Seco no es fuente. Si no hay ninguna, la tarea no se hace: el colono pasa a otro trabajo del genérico y no hay aviso propio. Las cisternas, aplazadas en `obras-hidraulicas`, no son fuente en el MVP. Decisión del usuario, 2026-11-30 (pregunta 3, opción a): pozo o lámina visible; descartada la cisterna hasta que exista.
 
-6. **Verter el agua (aporte).** El riego retira agua de la fuente con una extracción y la devuelve a la celda destino con un **aporte al suelo** (hidrología, regla 12): llena el hueco de la capa activa (W_max − W) y, si sobra, el exceso pasa a la lámina de la celda. **El aporte se aplica en el paso siguiente** (P-8, ADR-0013 D9): llena el hueco y el exceso pasa a la lámina en 0,1 L enteros; mientras tanto la celda cuenta como regada en la vista de humedad (regla 4). La dosis de cada viaje es la del cántaro (F1) y nunca más que lo que falta para `H_obj`. El saldo de agua retirada es del sistema riego: lo devuelve él mismo (W11 de hidrología). Si el agua de un cántaro no se vierte (el colono muere, el cultivo se pierde), su agua vuelve a la celda más cercana como aporte del mismo sistema: nada desaparece (pilar 3).
+6. **Verter el agua (aporte).** El riego retira agua de la fuente con una extracción y la devuelve a la celda destino con un **aporte al suelo** (hidrología, regla 12): llena el hueco de la capa activa (W_max − W) y, si sobra, el exceso pasa a la lámina de la celda. **El aporte se aplica en el paso siguiente** (P-8, ADR-0013 D9): llena el hueco y el exceso pasa a la lámina en 0,1 L enteros; mientras tanto la celda cuenta como regada en la vista de humedad (regla 4). La dosis de cada viaje es la del cántaro (F1) y nunca más que lo que falta para `H_obj`. El saldo de agua retirada es del sistema riego: lo devuelve él mismo (W11 de hidrología). **Saldo diferido** (ADR-0020 D7; hidrología, regla 12): lo servido a una extracción se conoce unos pasos de agua después y el saldo se ajusta entonces; el aporte de un cántaro no se emite antes, ni en el mismo paso que su extracción, y lleva la cantidad servida. `[PREGUNTA: aplicada la recomendada — si el colono llega a la celda antes de conocerse lo servido, espera a conocerlo para verter]`. Si el agua de un cántaro no se vierte (el colono muere, el cultivo se pierde), su agua vuelve a la celda más cercana como aporte del mismo sistema, en cuanto se conozca lo servido: nada desaparece (pilar 3).
 
 7. **Eficiencia: sale de la física.** El borrador pide una tabla de eficiencias (manual baja, gravedad media, terraza alta, tubería muy alta). No hay parámetro de eficiencia: lo que se pierde es lo que la física del agua hace con ella. A mano, casi todo el agua queda en el suelo de la celda (se vierte directamente); por gravedad, parte infiltra por el trayecto y parte evapora de la lámina, según el suelo y la estación (hidrología, F2 y F4); en una terraza, el muro estanco la retiene (terraformación). No se publica ninguna métrica de eficiencia: lo que el jugador ve es el suelo, la franja húmeda y el cultivo (principio transversal; sin predicciones). Decisión del usuario, 2026-11-30 (pregunta 4, opción a): sin parámetro ni métrica de eficiencia; descartado el indicador en la ficha.
 
@@ -144,7 +144,7 @@ Por día de juego, el colono mueve `volumen_dia_nat × factor_calendario` (regla
 5. **Celda sembrada con agua visible** (acequia que desborda, crecida): no se riega; el cultivo sufre anegamiento por sus propias reglas (cultivos, F3).
 6. **Celda perdida o sin cultivo:** no se riega.
 7. **Muchos colonos y pocas celdas con déficit:** los colonos se reparten por el orden fijo de celdas; una celda no recibe dos cántaros a la vez más allá de su hueco.
-8. **Colono interrumpido (noche, enfermedad, muerte):** el cántaro se vierte en la celda más cercana como aporte del mismo sistema (regla 6). Nada desaparece.
+8. **Colono interrumpido (noche, enfermedad, muerte):** el cántaro se vierte en la celda más cercana como aporte del mismo sistema (regla 6); si aún no se conoce lo servido, el aporte se emite cuando se conoce. Nada desaparece.
 9. **Cántaro vertido en una celda saturada:** el exceso pasa a la lámina de la celda (hidrología, regla 12) y sigue la gravedad.
 10. **Cultivo que no usa riego** (secano, nopal): su `h_min_pct` bajo evita regarlo a menudo; no hay regla especial.
 11. **Mismas órdenes y semilla:** mismo resultado a cualquier velocidad (hidrología, regla 17).
@@ -213,14 +213,15 @@ Los umbrales de humedad no son de riego: salen de `h_min_pct`, `h_max_pct` y `ma
 ## Pendiente de arquitectura (→ ADR)
 
 - Orden fijo de celdas y de colonos al repartir las tareas de riego en el mismo paso (determinismo).
-- Cómo se guarda el agua llevada por un colono (saldo del sistema) entre pasos.
+- Cómo se guarda el agua llevada por un colono entre pasos. El saldo del sistema y las peticiones aún sin respuesta ya los resuelve ADR-0020 (D7).
 - Si las extracciones a lámina desde una celda de acequia se atienden en la fase 2 del paso (`agua-nucleo.md` §8).
 - Pendiente de ADR-0020: la cadena de caras de un arco y cómo entra el largo por cara (T/n) en la lámina de las celdas de la acequia, de la que salen la infiltración y la humedad lateral (regla 2).
 
 ## Preguntas abiertas
 
-Una abierta (cambio admin 2026-12-03):
+Dos abiertas (cambio admin 2026-12-03):
 
+- `[PREGUNTA: aplicada la recomendada]` Si el colono llega a la celda antes de conocerse lo servido a su extracción, ¿espera para verter? Aplicado: sí (regla 6). Alternativa: vierte sin esperar y el aporte se emite después, sin el colono.
 - `[PREGUNTA: aplicada la recomendada, N1 sin cambios]` ¿Debe quedar ocupada toda celda de la cadena de una acequia, aunque no sea la baja de ninguna de sus caras (un extremo, un alto del terreno)? Aplicado: no; solo la baja de cada cara (regla 2). Cambiarlo toca `obras-hidraulicas`, regla 3.
 
 Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas):

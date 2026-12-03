@@ -1,5 +1,11 @@
 # Revisiones — Riego
 
+## Cambio admin (2026-12-03): saldo diferido de extracciones
+ADR-0020 D7 (hidrología, regla 12 y CA-15h). Modo admin; `estado` sin cambios.
+- Regla 6 y caso 8: el aporte de un cántaro se emite solo cuando se conoce lo servido a su extracción, nunca en el mismo paso.
+- Pruebas: CA-34 nuevo. «Pendiente de arquitectura»: el saldo y las peticiones sin respuesta quedan resueltos por D7.
+- Pregunta abierta nueva (recomendada aplicada): el colono espera junto a la celda si llega antes que la respuesta.
+
 ## Cambio admin (2026-12-03): restos de acequias libres
 Trazado libre de acequias (decisiones del usuario, 2026-12-03). Modo admin; `estado` sin cambios.
 - Regla 2: la acequia ocupa las celdas de su escalera de caras (la baja de cada cara, N1) y la humedad lateral nace de ellas; precisada la frase de la «celda alta». Caso límite 14.
