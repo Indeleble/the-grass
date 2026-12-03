@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 14 (13 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (17 listas: 13 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -10,6 +10,7 @@ Lectura de `data/` en JSONC con un JSON Schema por archivo, validación en tres 
 |---|---|---|
 | ADR-0007 | JSONC + JSON Schema 2020-12 con JsonSchema.Net en `TheGrass.Content`; convenciones | aprobado |
 | ADR-0004 D4 | Cantidades y fracciones convertidas desde el texto sin pasar por `double` | aprobado |
+| ADR-0021 | Carpeta, manifiesto, orden, inspección, contexto, `.pck` y `anadir_a`/`quitar_de`; el cargador, en el vertical slice | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -25,7 +26,7 @@ Lectura de `data/` en JSONC con un JSON Schema por archivo, validación en tres 
 Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zonas-008, cult-003, proc-005, suelo-004, mapa-006, camara-003, luz-007, nec-004, atrib-004) los escribe la historia de su sistema con este mecanismo.
 
 ## Bloqueos
-- **Bloqueado (ADR-0021, sin escribir):** carga de mods de código y de recursos, esquemas ampliables por mods de capas y panel (TR-capas-004, TR-panel-003), cultivos y procesos añadidos por un mod de código.
+- Sin bloqueos por ADR. ADR-0021 (aprobado) lleva el cargador al vertical slice (historias 014 a 017). Capas, panel, cultivos y procesos de un mod son solo datos (D7): sus esquemas van en las épicas de esos sistemas.
 - **Antes de la primera historia:** comprobar versión, API y **licencia** de JsonSchema.Net 7.4.0 (ADR-0007, nota; revisión M7).
 - **Permiso del usuario:** la carpeta `src/Content` es nueva.
 
@@ -45,7 +46,10 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 011 | [`ContentLoader` de extremo a extremo](../stories/registro-de-contenido/historia-011-cargador-de-contenido.md) · M | Integración | Lista | 0007 |
 | 012 | [Datos de presentación](../stories/registro-de-contenido/historia-012-datos-de-presentacion.md) · S | Integración | Lista | 0007, 0011 |
 | 013 | [Carga en Godot y en el juego exportado](../stories/registro-de-contenido/historia-013-carga-en-godot-y-exportado.md) · M | Integración | Lista | 0007 |
-| 014 | [Mods de código y esquemas ampliables](../stories/registro-de-contenido/historia-014-mods-de-codigo-y-esquemas-ampliables.md) · L | Integración | Bloqueada (ADR-0021) | 0021, 0007 |
+| 014 | [Manifiesto, orden y huella de mods](../stories/registro-de-contenido/historia-014-manifiesto-orden-y-huella-de-mods.md) · L · vertical slice | Integración | Lista | 0021, 0007 |
+| 015 | [Inspección y contexto de carga; `ModApi` 1.0.0](../stories/registro-de-contenido/historia-015-inspeccion-y-contexto-de-carga.md) · L · vertical slice | Integración | Lista | 0021 |
+| 016 | [`anadir_a` y `quitar_de`](../stories/registro-de-contenido/historia-016-anadir-a-y-quitar-de.md) · S · vertical slice | Lógica | Lista | 0021, 0007 |
+| 017 | [`.pck` de mods](../stories/registro-de-contenido/historia-017-pck-de-mods.md) · L · vertical slice | Integración | Lista | 0021 |
 
 Notas de la división (2026-12-03):
 - Condiciones de permiso del usuario, no concedidas: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001); `src/Content/` y el paquete JsonSchema.Net (003). La verificación de versión, API y licencia es el criterio CA-RC003-1.

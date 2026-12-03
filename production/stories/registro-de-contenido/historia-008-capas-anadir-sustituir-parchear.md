@@ -32,9 +32,9 @@
 - [ ] Rendimiento: ver historia 011.
 
 ## Notas de implementación
-- Las capas entran en memoria como parámetro: sin carpeta de mods ni orden efectivo, que son de ADR-0021. Se prueban sin mods reales.
+- Las capas entran en memoria como parámetro: sin carpeta de mods ni orden efectivo (ADR-0021 D5, historia 014, vertical slice). Se prueban sin mods reales (ADR-0021 D12: es lo que entra en el MVP).
 - CA-RC008-3: [decisión del usuario, 2026-12-03: confirmada la recomendada: esas tres combinaciones son error; ADR-0007 no las describe]
-- `anadir_a` y `quitar_de` los define ADR-0021 (historia 014).
+- `anadir_a` y `quitar_de` no entran en el MVP (ADR-0021 D12): historia 016.
 
 ## Fuera de alcance
 - Historia 009: revalidación y hash compuesto.
