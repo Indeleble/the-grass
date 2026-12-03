@@ -7,7 +7,7 @@ Calendario (día, estación, año), velocidades de simulación y pausa. La durac
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | aprobado | 2026-11-26 | 2 (2 y 3, aplazadas) |
+| [Especificación](especificacion.md) | aprobado | 2026-11-26 | 1 (la 3, aplazada) |
 | [Pruebas](pruebas.md) | borrador | 2026-11-26 | 0 |
 | [Revisiones](revisiones.md) | borrador | 2026-11-26 | 0 |
 | [Propuesta: tiempo observable](propuesta-tiempo-observable.md) | borrador | 2026-11-30 | 0 (9 líneas con la marca, históricas) |

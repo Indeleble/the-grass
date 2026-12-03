@@ -7,7 +7,7 @@ Lo que enmarca una partida: el tiempo de juego, cómo empieza y cómo acaba, el 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [tiempo/](tiempo/README.md) | 1 aprobado · 3 borrador | 2026-11-30 | 2 (aplazadas) |
+| [tiempo/](tiempo/README.md) | 1 aprobado · 3 borrador | 2026-11-30 | 1 (aplazada) |
 | [inicio-y-fin/](inicio-y-fin/README.md) | 4 aprobado · 2 borrador | 2026-11-30 | 0 |
 | [guardado/](guardado/README.md) | sin documentos | | 0 |
 | [opciones-y-mods/](opciones-y-mods/README.md) | 2 aprobado · 1 borrador | 2026-11-30 | 0 |

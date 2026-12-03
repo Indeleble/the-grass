@@ -5,5 +5,18 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [ADR-0001 — Método del agua](adr-0001-metodo-del-agua.md) | aprobado | 2026-11-29 | 3 |
+| [ADR-0001 — Método del agua](adr-0001-metodo-del-agua.md) | aprobado | 2026-11-29 | 2 |
+| [ADR-0002 — Bucle, fases, orden y hash](adr-0002-bucle-fases-orden-y-hash.md) | aprobado | 2026-11-30 | 2 |
+| [ADR-0003 — Comandos](adr-0003-comandos.md) | aprobado | 2026-11-30 | 2 |
+| [ADR-0004 — Cantidades exactas y números deterministas](adr-0004-numeros-exactos.md) | aprobado | 2026-11-30 | 1 |
+| [ADR-0005 — Azar determinista por clave](adr-0005-azar-determinista.md) | aprobado | 2026-11-30 | 0 |
+| [ADR-0006 — Almacenamiento de entidades](adr-0006-entidades.md) | aprobado | 2026-12-01 | 0 |
+| [ADR-0007 — Datos, registro de contenido y convenciones](adr-0007-datos-y-convenciones.md) | aprobado | 2026-11-30 | 0 |
+| [ADR-0008 — Rejilla del terreno](adr-0008-rejilla-del-terreno.md) | aprobado | 2026-12-01 | 0 |
+| [ADR-0009 — Generación determinista del mapa](adr-0009-generacion-del-mapa.md) | aprobado | 2026-12-01 | 1 |
+| [ADR-0010 — Publicación de la simulación a la vista](adr-0010-publicacion-a-la-vista.md) | aprobado | 2026-12-01 | 0 |
+| [ADR-0011 — Presentación sin Godot](adr-0011-presentacion-sin-godot.md) | aprobado | 2026-12-01 | 0 |
+| [ADR-0012 — Guardado y carga](adr-0012-guardado-y-carga.md) | aprobado | 2026-12-02 | 0 |
+| [ADR-0013 — Humedad del suelo y acuífero](adr-0013-humedad-y-acuifero.md) | aprobado | 2026-12-01 | 1 |
+| [ADR-0016 — Geometría compartida](adr-0016-geometria-compartida.md) | aprobado | 2026-12-02 | 0 |
 <!-- indice:fin -->

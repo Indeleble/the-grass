@@ -1,18 +1,18 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-11-30 (pasada de estados tras aprobar procesos, obras hidráulicas, riego y capas de información, integrar `adm-agua-capas` y las cuatro sesiones de especificaciones pequeñas: panel del colono, pantallas, extensión de trazado y opciones y mods). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-12-02 (tras aprobar ADR-0002 a 0013 y 0016, las fichas de SP-1 a SP-9 y la revisión de arquitectura). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 74 |
+| borrador | 90 |
 | en-revision | 0 |
-| aprobado | 60 |
-| Preguntas abiertas | 26 (18 sin el registro TR) |
+| aprobado | 73 |
+| Preguntas abiertas | 24 (14 sin el registro TR) |
 
-Cuenta los 134 documentos con cabecera YAML (los README no la llevan). Aprobados: 36 especificaciones (32 de subsistema más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods), 21 documentos de pruebas (necesidades, obras, zonas, trabajo, ciclo de vida, edificios, recolección, minería, ocio, cultivos, colonos/transporte, logística/transporte, inicio y fin, procesos, obras hidráulicas, riego, capas de información, panel del colono, pantallas, extensión de trazado y opciones y mods), 2 documentos de visión (descripción del juego y pilares) y 1 ADR (ADR-0001, método del agua). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 163 documentos con cabecera YAML (los README no la llevan). Aprobados: 36 especificaciones (32 de subsistema más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods), 21 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 14 ADR (0001 a 0013 y 0016). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
-**Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-11-30: generación 4, hidrología 4, atributos 4 (la 3, orden de la fase 3, resuelta el 2026-11-29), necesidades 0, tiempo 2, caminos 1, herramientas 0, mapa de sistemas 2, `colonos/transporte` 1 (en su README; su especificación, aprobada, queda en 0) y registro TR 8; total 26. Cultivos, `logistica/transporte` e inicio y fin quedan en 0 al aprobarse. El ADR-0001 (aprobado) y `agua-nucleo.md` llevan 3 líneas con la marca cada uno y no se suman. Las fichas de `30-investigacion/` no se recuentan (listas propias de preguntas nuevas). Recuento bruto con Grep de `[PREGUNTA`: 405 líneas en 66 archivos, la mayoría históricas o repetidas (la propuesta del modelo de trabajo suma 82; caminos/revisiones, 30; el registro TR, 55).
+**Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-12-02: generación 2, hidrología 4, atributos 3, tiempo 1, caminos 1, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 10; total 24. Los documentos temáticos de `20-arquitectura/` y los ADR llevan su cuenta en su lista y no se suman. Las fichas de `30-investigacion/` no se recuentan.
 
 ## Visión
 - [Visión](00-vision/README.md): índice de la carpeta
@@ -27,7 +27,7 @@ Cuenta los 134 documentos con cabecera YAML (los README no la llevan). Aprobados
 
 | Sistema | Subsistema | Especificación | Pruebas | Técnica | ADRs | Preguntas |
 |---|---|---|---|---|---|---|
-| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [aprobado](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 4 |
+| [mundo](10-sistemas/mundo/README.md) | generacion-del-mapa | [aprobado](10-sistemas/mundo/generacion-del-mapa/especificacion.md) | [borrador](10-sistemas/mundo/generacion-del-mapa/pruebas.md) | — | — | 2 |
 | | terraformacion | [aprobado](10-sistemas/mundo/terraformacion/especificacion.md) | [borrador](10-sistemas/mundo/terraformacion/pruebas.md) | — | — | 0 |
 | | suelo | [aprobado](10-sistemas/mundo/suelo/especificacion.md) | [borrador](10-sistemas/mundo/suelo/pruebas.md) | — | — | 0 |
 | | clima | [aprobado](10-sistemas/mundo/clima/especificacion.md) | [borrador](10-sistemas/mundo/clima/pruebas.md) | — | — | 0 |
@@ -38,7 +38,7 @@ Cuenta los 134 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | vegetacion | [aprobado](10-sistemas/ecologia/vegetacion/especificacion.md) | [borrador](10-sistemas/ecologia/vegetacion/pruebas.md) | — | — | 0 |
 | | fauna | pendiente | pendiente | — | — | 0 |
 | | reforestacion | pendiente | pendiente | — | — | 0 |
-| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 4 (1 y 2 aplazadas; 4 y 6 de otras especificaciones) |
+| [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 3 (1 y 2 aplazadas; 4 de otra especificación) |
 | | ciclo-de-vida | [aprobado](10-sistemas/colonos/ciclo-de-vida/especificacion.md) | [aprobado](10-sistemas/colonos/ciclo-de-vida/pruebas.md) | — | — | 0 (todas decididas) |
 | | necesidades | [aprobado](10-sistemas/colonos/necesidades/especificacion.md) | [aprobado](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (19 y 20 resueltas el 2026-11-29) |
 | | trabajo | [aprobado](10-sistemas/colonos/trabajo/especificacion.md) | [aprobado](10-sistemas/colonos/trabajo/pruebas.md) | — | — | 0 (todas decididas el 2026-11-29) |
@@ -67,7 +67,7 @@ Cuenta los 134 documentos con cabecera YAML (los README no la llevan). Aprobados
 | [progresion](10-sistemas/progresion/README.md) | investigacion | pendiente | pendiente | — | — | 0 |
 | | tecnologias | pendiente | pendiente | — | — | 0 |
 | | ruinas | pendiente | pendiente | — | — | 0 |
-| [partida](10-sistemas/partida/README.md) | tiempo | [aprobado](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 2 (aplazadas) |
+| [partida](10-sistemas/partida/README.md) | tiempo | [aprobado](10-sistemas/partida/tiempo/especificacion.md) | [borrador](10-sistemas/partida/tiempo/pruebas.md) | — | — | 1 (aplazada) |
 | | inicio-y-fin | [aprobado](10-sistemas/partida/inicio-y-fin/especificacion.md) | [aprobado](10-sistemas/partida/inicio-y-fin/pruebas.md) | — | — | 0 |
 | | inicio-y-fin: pantallas | [aprobado](10-sistemas/partida/inicio-y-fin/pantallas.md) | [aprobado](10-sistemas/partida/inicio-y-fin/pruebas-pantallas.md) | — | — | 0 |
 | | guardado | pendiente | pendiente | — | — | 0 |
@@ -84,13 +84,34 @@ Cuenta los 134 documentos con cabecera YAML (los README no la llevan). Aprobados
 Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones.md` (borrador), salvo las pendientes. `produccion/zonas` guarda también la [propuesta del modelo de trabajo](10-sistemas/produccion/zonas/propuesta-modelo-de-trabajo.md) (borrador) y `partida/tiempo`, la [propuesta del tiempo observable](10-sistemas/partida/tiempo/propuesta-tiempo-observable.md) (borrador, 2026-11-30).
 
 ## Arquitectura
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 8 preguntas abiertas (decisiones de ADR sin tomar). Falta el resto de la arquitectura (capas, flujo); el único ADR es el del agua (aprobado).
-
-- [Diseño técnico del núcleo del agua](20-arquitectura/agua-nucleo.md): borrador, 3 preguntas abiertas
+- [Arquitectura](20-arquitectura/README.md): índice de la carpeta
+- [Visión general](20-arquitectura/vision-general.md): borrador, 5 preguntas abiertas
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 10 preguntas abiertas; 283 TR vigentes: 179 resueltos, 26 parciales y 78 sin ADR
+- [Ensamblados, capas y dueños](20-arquitectura/capas.md): borrador, 2 preguntas abiertas
+- [Bucle de pasos, comandos y determinismo](20-arquitectura/determinismo.md): borrador, 3 preguntas abiertas
+- [Datos, registro de contenido y ajustes](20-arquitectura/datos.md): borrador, 2 preguntas abiertas
+- [Rejilla del terreno y generación](20-arquitectura/rejilla-del-terreno.md): borrador, sin preguntas abiertas
+- [Escalas y presupuestos de rendimiento](20-arquitectura/rendimiento.md): borrador, 2 preguntas abiertas
+- [Mods y TheGrass.ModApi](20-arquitectura/mods.md): borrador, 3 preguntas abiertas
+- [Diseño técnico del núcleo del agua](20-arquitectura/agua-nucleo.md): borrador, 6 preguntas abiertas
+- [Revisión de arquitectura 2026-12-02](20-arquitectura/revision-arquitectura-2026-12-02.md): borrador; FAIL de cobertura del MVP; sus 7 preguntas, decididas en el propio informe
 
 ## Decisiones transversales
 - [Decisiones (ADR)](40-decisiones/README.md): índice de la carpeta
-- [ADR-0001 — Método del agua](40-decisiones/adr-0001-metodo-del-agua.md): aprobado, 3 líneas con la marca
+- [ADR-0001 — Método del agua](40-decisiones/adr-0001-metodo-del-agua.md): aprobado, 2 preguntas abiertas
+- [ADR-0002 — Bucle, fases, orden y hash](40-decisiones/adr-0002-bucle-fases-orden-y-hash.md): aprobado, 2 (P8 y P11, no bloquean)
+- [ADR-0003 — Comandos](40-decisiones/adr-0003-comandos.md): aprobado, 2
+- [ADR-0004 — Cantidades exactas y números deterministas](40-decisiones/adr-0004-numeros-exactos.md): aprobado, 1
+- [ADR-0005 — Azar determinista por clave](40-decisiones/adr-0005-azar-determinista.md): aprobado
+- [ADR-0006 — Almacenamiento de entidades](40-decisiones/adr-0006-entidades.md): aprobado
+- [ADR-0007 — Datos, registro de contenido y convenciones](40-decisiones/adr-0007-datos-y-convenciones.md): aprobado
+- [ADR-0008 — Rejilla del terreno](40-decisiones/adr-0008-rejilla-del-terreno.md): aprobado
+- [ADR-0009 — Generación determinista del mapa](40-decisiones/adr-0009-generacion-del-mapa.md): aprobado, 1 (días de G y Terrain3D)
+- [ADR-0010 — Publicación de la simulación a la vista](40-decisiones/adr-0010-publicacion-a-la-vista.md): aprobado
+- [ADR-0011 — Presentación sin Godot](40-decisiones/adr-0011-presentacion-sin-godot.md): aprobado
+- [ADR-0012 — Guardado y carga](40-decisiones/adr-0012-guardado-y-carga.md): aprobado
+- [ADR-0013 — Humedad del suelo y acuífero](40-decisiones/adr-0013-humedad-y-acuifero.md): aprobado, 1 (percolación en trozos de dos tramos)
+- [ADR-0016 — Geometría compartida](40-decisiones/adr-0016-geometria-compartida.md): aprobado
 
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
@@ -108,6 +129,14 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Realismo del agua: fenómenos, ejes y renuncias](30-investigacion/agua-realismo-y-renuncias.md): borrador
 - [Spike 9 — tormenta de G repartida en fotogramas y optimizaciones exactas](30-investigacion/spike-agua-fotogramas-optimizacion.md): borrador, 2 preguntas nuevas
 - [Síntesis de la investigación del agua](30-investigacion/sintesis-agua.md): borrador (2026-11-29), con las 12 decisiones del usuario (P1) y sin preguntas abiertas
+- [Spike — bucle y entidades (SP-2 y SP-3)](30-investigacion/spike-bucle-entidades.md): borrador
+- [Spike — formato de data/ (SP-5)](30-investigacion/spike-formato-datos.md): borrador
+- [Spike — números deterministas (SP-4)](30-investigacion/spike-numeros-deterministas.md): borrador
+- [Spike — generación del mapa (SP-1)](30-investigacion/spike-generacion.md): borrador
+- [Spike — generación del mapa, continuación (SP-1b)](30-investigacion/spike-generacion-b.md): borrador
+- [Spike — humedad y acuífero (SP-7)](30-investigacion/spike-humedad-acuifero.md): borrador
+- [Spike — humedad y acuífero, medición (SP-7b)](30-investigacion/spike-humedad-acuifero-b.md): borrador
+- [Spike — guardado (SP-9)](30-investigacion/spike-guardado.md): borrador
 
 ## Referencias
 - [Referencias](90-referencias/README.md): índice de la carpeta
@@ -121,19 +150,13 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 5. **Necesidades, preguntas 19 y 20**: resueltas el 2026-11-29 (J1 y la recomendada) y aplicadas en `colonos/necesidades` en modo admin; sin problema pendiente.
 6. **Edificios, minería y recolección**: ya no tienen preguntas abiertas con lista propia (las que quedaban llevan «aplicada la recomendada» en línea). El índice anterior contaba 1, 25 y 0.
 7. **Texto manual desfasado en herramientas de trazado**: su README habla de «una herramienta común»; la especificación define dos (caminos y terreno). Su fila de clima en Dependencias dice «viento local» y la regla 16 de clima dice «viento a ras de suelo». Solo se informa.
-8. **Mapa de sistemas**: 2 preguntas abiertas en su texto. Sus filas de las seis aprobadas se actualizaron el 2026-11-29 y `produccion/mineria` tiene fila propia (16b).
-9. **Revisiones independientes pendientes**: las especificaciones aprobadas o en borrador con `revisiones.md` en borrador necesitan un `/design-review` en sesión nueva donde no se haya hecho (en particular generación 4.ª ronda y tiempo 8.ª; trabajo, ciclo de vida, ocio, edificios, recolección y minería se aprobaron el 2026-11-29 tras su segunda revisión).
-10. **Calibración pendiente** de materia orgánica en suelo y vegetación (erial a fértil en unos 10 años): se calibra con el soak.
-11. **Recuento bruto de `[PREGUNTA`** (405 líneas) muy superior al criterio único (26): la mayoría están en `propuesta-modelo-de-trabajo.md`, `revisiones.md` y fichas de investigación; son históricas.
-12. **Parámetro retirado**: `margen_borde_rio_m` desaparece de terraformación, caminos, herramientas y generación (T-D3); generación usa `tramo_recto_borde_rio_m`.
-13. **Fechas de `inicio-y-fin`**: las tres cabeceras dicen 2026-11-29, aunque el índice de la carpeta decía 2026-11-30; el índice sigue ahora las cabeceras. Si la aprobación fue el 2026-11-30, hay que actualizar las cabeceras (no es tarea de esta skill).
-14. **Tiempo observable**: `partida/tiempo/especificacion.md` y `pruebas.md` conservan la fecha 2026-11-26 aunque `revisiones.md` registra cambios posteriores; la propuesta nueva (`propuesta-tiempo-observable.md`, 2026-11-30) sigue en borrador con 9 líneas con la marca. Solo se informa.
-15. **ADR-0001 aprobado con 3 líneas con la marca**: revisar si son preguntas abiertas o históricas; no se suman al recuento.
-16. **Revisiones independientes pendientes de las cuatro aprobadas hoy** (cultivos, colonos/transporte, logística/transporte, inicio y fin): sus `revisiones.md` siguen en borrador.
-17. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`. Sus README los listan como borrador.
-18. **Texto manual desfasado en `interfaz/README.md`**: el pendiente de la capa «cultivos» y la carpeta de capas «sin documentos» son anteriores a la aprobación de capas (2026-11-30). Las pantallas de creación y de final siguen sin carpeta. Solo se informa.
-19. **Mapa de sistemas**: faltan o están desfasadas las filas de procesos, obras hidráulicas, riego y capas, y minería aparece dos veces. Se corrige a mano en esta misma pasada (fuera de la skill).
-20. **Panel del colono, pantallas, extensión de trazado y opciones y mods**: aprobados el 2026-11-30 tras revisión lean (todas las recomendadas aceptadas). Quedan unas 30 propuestas a especificaciones aprobadas para una sesión admin, y tres menores: resolución mínima de soporte (pantallas), ADR S-7 y tamaño de celda del terreno (extensión).
+8. **Calibración pendiente** de materia orgánica en suelo y vegetación (erial a fértil en unos 10 años): se calibra con el soak.
+9. **Fechas de cabecera**: varios documentos modificados después conservan su fecha anterior (entre ellos `vision-general.md`, `capas.md`, `determinismo.md`, `rendimiento.md` y el registro TR, actualizados el 2026-12-02 con nota en el cuerpo). El índice sigue las cabeceras.
+10. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`.
+11. **Texto manual desfasado en `20-arquitectura/README.md`**: dice que solo existen el registro TR, el núcleo del agua y el ADR-0001. Solo se informa.
+12. **`colonos/ocio`** (aprobada) aún dice «miles de colonos» y «miles de paseantes»; la escala decidida es 500 vivos con margen ×2. Va por `/propagate-design-change`.
+13. **Registro TR**: las preguntas 15 a 17 de su lista están antes de la 13 y la 14.
+14. **ADR pendientes**: 0014, 0015 y 0017 a 0023 no existen todavía; no hay manifiesto de control.
 
-Cabeceras: los 134 documentos tienen `titulo`, `sistema`, `estado`, `fecha` y `relacionados`; todos los `estado` son válidos (un ADR, aprobado; ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han vuelto a verificar uno a uno en esta pasada. Profundidad bajo `10-sistemas/`: correcta (2 niveles). Cada carpeta de `docs/` tiene README con marcas `indice`.
+Cabeceras: los 163 documentos tienen `estado` válido (ninguno `sustituido`). Enlaces: los de las tablas de índice apuntan a archivos existentes; los de `relacionados:` y los del texto manual no se han verificado en esta pasada.
 <!-- indice:fin -->

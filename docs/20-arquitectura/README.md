@@ -7,6 +7,14 @@ Estado: en construcción. Hoy existen el registro TR, el diseño técnico del n�
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) | borrador | 2026-11-27 | 8 |
-| [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-11-29 | 3 |
+| [Visión general](vision-general.md) | borrador | 2026-11-30 | 5 |
+| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) | borrador | 2026-11-30 | 10 |
+| [Ensamblados, capas y dueños](capas.md) | borrador | 2026-11-30 | 2 |
+| [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-11-30 | 3 |
+| [Datos, registro de contenido y ajustes](datos.md) | borrador | 2026-11-30 | 2 |
+| [Rejilla del terreno y generación](rejilla-del-terreno.md) | borrador | 2026-11-30 | 0 |
+| [Escalas y presupuestos de rendimiento](rendimiento.md) | borrador | 2026-11-30 | 2 |
+| [Mods y TheGrass.ModApi](mods.md) | borrador | 2026-11-30 | 3 |
+| [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-11-29 | 6 |
+| [Revisión de arquitectura 2026-12-02](revision-arquitectura-2026-12-02.md) | borrador | 2026-12-02 | 0 (7 decididas en el propio informe) |
 <!-- indice:fin -->

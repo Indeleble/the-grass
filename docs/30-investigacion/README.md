@@ -20,4 +20,12 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Estado del arte del agua](estado-del-arte-agua.md) | borrador | 2026-11-27 | — |
 | [Realismo del agua: fenómenos, ejes y renuncias](agua-realismo-y-renuncias.md) | borrador | 2026-11-27 | — |
 | [Síntesis de la investigación del agua](sintesis-agua.md) | borrador | 2026-11-29 | — |
+| [Spike — bucle y entidades (SP-2 y SP-3)](spike-bucle-entidades.md) | borrador | 2026-11-30 | — |
+| [Spike — formato de data/ (SP-5)](spike-formato-datos.md) | borrador | 2026-11-30 | — |
+| [Spike — números deterministas (SP-4)](spike-numeros-deterministas.md) | borrador | 2026-11-30 | — |
+| [Spike — generación del mapa (SP-1)](spike-generacion.md) | borrador | 2026-12-01 | — |
+| [Spike — generación del mapa, continuación (SP-1b)](spike-generacion-b.md) | borrador | 2026-12-01 | — |
+| [Spike — humedad y acuífero (SP-7)](spike-humedad-acuifero.md) | borrador | 2026-12-01 | — |
+| [Spike — humedad y acuífero, medición (SP-7b)](spike-humedad-acuifero-b.md) | borrador | 2026-12-01 | — |
+| [Spike — guardado (SP-9)](spike-guardado.md) | borrador | 2026-12-01 | — |
 <!-- indice:fin -->
