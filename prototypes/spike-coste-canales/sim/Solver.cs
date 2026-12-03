@@ -90,6 +90,11 @@ public sealed class CanalWater
     public bool PlannerUsesMinLength;
     public float PlannerFloorH; // "con río" load: the deepest water of the map (the river) fixes the step, as in the 4 km map
     public readonly Queue<float> HLag = new();
+    // S-7b, option SCp: the summary also carries the deepest channel flow depth (cells with a trench), lagged R steps like h_max;
+    // the planner adds the CFL of the shortest channel face with that depth (global here; per tile in the game)
+    public bool PlannerChannelAware;
+    public readonly Queue<float> HcLag = new();
+    private float _minChannelLength = -1f;
     public int LastN; public long Substeps;
     // diagnostics (twin only)
     public float MaxCourantChannel, MaxCourantSurface, MaxCourantSlot; public long CapHits, Negatives;
