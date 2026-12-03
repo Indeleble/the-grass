@@ -41,6 +41,11 @@ Para las que piden ver el juego (arranque, escena principal):
 - Si no: pregunta con AskUserQuestion. Primera pregunta siempre: "¿Has arrancado el juego en este commit, en esta sesión?". Si no, esas rutas quedan NO EJECUTADO y no se pregunta el resto.
 Las historias cerradas desde el último informe de smoke (`production/informes/smoke/`) aportan sus rutas: léelas de `production/stories/` (estado Hecha, fecha posterior).
 
+### Rutas críticas de ADR-0021 (pendientes de implementar)
+Aún no hay cargador de mods ni SimCli. Mientras falte lo que cada una necesita, el informe la lista como `[-] PENDIENTE DE IMPLEMENTAR` y cuenta como aviso (PASS WITH WARNINGS), no como NOT ASSESSED. Cuando exista, es una ruta crítica como las demás.
+- **Hash editor / SimCli (D11):** la partida corta de referencia, con semilla fija, da el mismo hash en el juego lanzado desde el editor (corre en .NET 10) y en SimCli (.NET 8, el runtime de referencia). Hash distinto = determinismo roto = FAIL. Semilla y días: **[PREGUNTA]** los mismos de la comprobación 5. Necesita SimCli.
+- **Cargador en el juego exportado (D13):** un guion exporta el juego y pasa la batería de SP-10 (mod de datos, de código y de recursos; mod que falla; `.pck` con ruta ajena y con script). Va fuera de `dotnet test`, necesita las plantillas de exportación y al usuario. Obligatoria al cerrar la historia del cargador, en cada cambio de Godot (`/setup-engine upgrade`) y antes de publicar; fuera de esos momentos se informa `NO APLICA`.
+
 ## 4. Informe
 Pregunta: "¿Puedo escribir `production/informes/smoke/smoke-<AAAA-MM-DD>.md`?"
 ```
