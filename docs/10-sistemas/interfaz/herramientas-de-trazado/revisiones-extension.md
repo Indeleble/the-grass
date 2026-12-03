@@ -11,6 +11,14 @@ relacionados:
 
 # Revisiones — Herramientas de trazado, extensión
 
+## Cambio admin (2026-12-03): restos de acequias libres
+Decisiones del usuario (2026-12-03). Modo admin; `estado` sin cambios.
+- Regla 30: los tramos de camino sirven de referencia a las guías al trazar una acequia (confirmado).
+- Regla 32: confirmado el código de causa `radio_curva_min` en clase «ajustada».
+- Editar nodos de una acequia del plano: por ahora no; en «Partes aplazadas» (regla 32).
+- «Preguntas abiertas»: cierran dos de las tres; queda el valor y rango de `radio_curva_min_acequia_m`, pendiente de ADR-0020 (S-7c recomienda 2 m, sin fijarlo).
+- Propuesta 6 (cámara y controles) anotada como aplicada. `pruebas-extension.md`: CE-96 cubre la referencia de acequia y la de camino.
+
 ## Cambio admin (2026-12-03): acequias con trazado libre
 Decisiones del usuario (2026-12-03). Modo admin; `estado` sin cambios.
 - Reglas 28, 30, 31 y 32: la herramienta de acequias tiene la misma libertad que la de caminos (puntos, rectas y arcos, trazo libre con `tolerancia_trazo_libre_m`, imán, guías). Sustituye la decisión del 2026-11-30 de la regla 32 (secuencia de caras más próxima a la recta) y, para acequias, la de la regla 30 (sin guías).

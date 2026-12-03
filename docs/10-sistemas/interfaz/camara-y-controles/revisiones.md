@@ -10,6 +10,13 @@ relacionados:
 
 # Revisiones — Cámara y controles
 
+## Cambio admin (2026-12-03): restos de acequias libres
+- Fuente: `interfaz/herramientas-de-trazado/extension.md`, reglas 28 y 30 (decisiones del usuario, 2026-12-03). Modo admin; `estado` sin cambios.
+- Regla 19, fila Acequia (4): modo en planta (M), curva de tres puntos (X), trazo libre y gesto armado, imán (I, Alt) y guías (Z, Y, K, J, Mayús), con las teclas y la cadena de "volver" de Trazar. Sin modo en alzado ni límite de pendiente.
+- Regla 15: el campo del valor de guía (J) vale también en Acequia. Referencias cruzadas actualizadas.
+- Pruebas: CA-57 a CA-60.
+- Visto y sin tocar: en `pruebas.md` ya estaban repetidos los IDs CA-27j y CA-49.
+
 ## Cambio admin (2026-12-03): guardado y choques del manifiesto
 - Propagación de `partida/guardado` (aprobada el 2026-12-03), propuestas 2 y 8. Decisiones del usuario; `estado` sin cambios.
 - Regla 6: la cámara guardada deja de ser provisional; con la presentación dañada, cámara por defecto.
