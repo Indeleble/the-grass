@@ -1,0 +1,65 @@
+# Historia 001: Contrato de publicación, publicadores por dueño y publicación inmutable
+
+> **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/publicacion-a-la-vista-001-contrato-de-publicacion
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md` (estado: aprobado), regla 13; `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobado), «Vista»
+**Pruebas**: `docs/10-sistemas/interfaz/capas-de-informacion/pruebas.md`, CA-57 (el relleno sale de un mismo paso); criterios de ADR-0010 (D1, D3)
+**Requisitos**: TR-render-002
+**ADR**: ADR-0010 — Publicación de la simulación a la vista (estado: aprobado)
+**Resumen del ADR**: publicación inmutable por paso en la fase 7; cada dueño publica solo lo suyo con un `IStatePublisher`, en orden ordinal de su ID; la vista solo lee publicaciones con número de paso.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: tipos en `TheGrass.Simulation.Publication`; fase 7, orden ordinal de ID; cada dueño publica solo lo suyo.
+- Prohibido: publicar cambia estado, consume azar o emite comandos; la vista recibe referencias al estado de trabajo.
+- Límite: publicación por paso, objetivo ≤ 0,3 ms p99 con 1.000 colonos (se mide en la historia 010).
+
+## Criterios de aceptación
+- [ ] CA-PUB001-1: GIVEN publicadores falsos registrados en otro orden WHEN se ejecuta la fase 7 del paso k THEN se llaman en orden ordinal de `PublisherId` y la publicación lleva `Step` = k y `FirstStep` = k.
+- [ ] CA-PUB001-2: GIVEN dos publicadores con el mismo ID WHEN se registran THEN falla al arrancar con `InvalidOperationException` nombrando el ID `[PREGUNTA: aplicada la recomendada: el tipo de excepción; ADR-0010 no lo fija]`.
+- [ ] CA-PUB001-3: GIVEN una publicación escrita WHEN el publicador cambia después su estado de origen THEN la publicación no cambia; solo se lee por `ReadOnlySpan` u objetos inmutables.
+- [ ] CA-PUB001-4: GIVEN una publicación sellada WHEN se intenta escribir en ella en depuración THEN lanza `InvalidOperationException` `[PREGUNTA: aplicada la recomendada: el tipo]`.
+- [ ] Determinismo: publicar no escribe ningún estado.
+- [ ] Rendimiento: sin asignaciones por paso en el escritor una vez dimensionado el búfer.
+
+## Notas de implementación
+- Contratos de ADR-0010 «Interfaces»: `StepPublication`, `IStatePublisher`, `PublicationWriter`, `PublishContext`. Un span no puede ser campo de una clase: los getters lo construyen desde un array reutilizado y un contador.
+- Esta historia solo crea el sobre (paso, primer paso, sellado); cada sección (colonos, trozos, referencias) la añade su historia.
+
+## Fuera de alcance
+- Historia 002: conjunto de búferes y fusión. Historia 003: formas B y C. Historia 007: colonos.
+
+## Archivos
+- src/Simulation/Publication/IStatePublisher.cs
+- src/Simulation/Publication/PublicationWriter.cs
+- src/Simulation/Publication/StepPublication.cs
+- src/Simulation/Publication/PublisherRegistry.cs
+- tests/Simulation.Tests/Publicacion/PublicationContractTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md (`ContentId`); épica bucle-y-hash (la historia de las fases del paso; sus historias se escriben en paralelo)
+- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Publication/` y `tests/Simulation.Tests/Publicacion/`.
+- Desbloquea: historias 002 a 009 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
