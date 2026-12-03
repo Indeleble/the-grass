@@ -18,8 +18,11 @@ relacionados:
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
   - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
   - docs/40-decisiones/adr-0022-avisos.md
   - docs/40-decisiones/adr-0023-microclima.md
+  - docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/capas.md
   - docs/20-arquitectura/rendimiento.md
@@ -28,8 +31,8 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-03c (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
-> **ADRs incluidos (16, todos aprobados):** 0001 a 0013, 0016, 0022 y 0023 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
+> **Versión del manifiesto:** 2026-12-03d (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **ADRs incluidos (19, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0024 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
 
@@ -42,8 +45,9 @@ relacionados:
 
 ### Alcance y puerta (decisiones del usuario, 2026-12-02)
 - **Puerta parcial:** se pueden abrir las épicas de la **Base**; los ADR de Núcleo siguen en paralelo (revisión, decisión 7).
-- **Mods en el MVP:** solo el registro de contenido con parches y la frontera de `ModApi`, **sin cargador** (revisión, decisión 6; `capas.md`).
-- **Sin ADR aprobado no se programa:** rutas (0014), índices y asignación (0015), render (0017–0019), canales (0020), mods (0021). Este manifiesto no tiene reglas propias de ellos (`CLAUDE.md`).
+- **Mods en el MVP:** registro de contenido con parches, tipos numéricos y contratos `0.x` en `ModApi` y anfitrión mínimo en `Simulation` con mods de prueba en la solución; **sin cargador, carpeta de mods ni gestor** (revisión, decisión 6; A-0021 D12).
+- **Sin ADR aprobado no se programa:** rutas (0014), índices y asignación (0015), render (0017–0019). Este manifiesto no tiene reglas propias de ellos (`CLAUDE.md`).
+- **Historias bloqueadas por medida:** las de acequias, hasta que S-7d cumpla ≤ 10 % con 2.000 (A-0020 D3); las de compuertas esperan la medida de pérdida local (A-0020 D6).
 
 ### Convenciones de nombres
 - C#: las que fija `.editorconfig` (namespaces por archivo, `using` fuera del namespace, llaves obligatorias, CA1502 como error).
@@ -53,21 +57,22 @@ relacionados:
 ### Librerías aprobadas
 - **JsonSchema.Net 7.4.0**, solo en `TheGrass.Content`; única dependencia externa del producto (A-0007). Comprobar versión, API y licencia antes de la primera historia de datos (A-0007, nota).
 - **xUnit** en tests (A-0011, `capas.md`). **GodotSharp** solo en `Game` y `WaterGpu` (A-0001 D13).
-- BCL para lo demás: xxHash64 propio (A-0005), compresión `System.IO.Compression` (A-0012), `System.Reflection.Metadata` en el test de arquitectura (A-0004).
+- BCL para lo demás: xxHash64 propio (A-0005), compresión `System.IO.Compression` (A-0012), `System.Reflection.Metadata` en el test de arquitectura (A-0004) y en la inspección de mods, y `AssemblyLoadContext` y `AssemblyDependencyResolver` en el cargador (A-0021).
 - Sin ECS (A-0006). Terrain3D no tiene ADR que lo apruebe (pendiente A-0017). Cualquier otra dependencia, se pregunta.
 
 ### Referencias entre ensamblados
 | Ensamblado | Puede referenciar | Nunca |
 |---|---|---|
-| `TheGrass.ModApi` | BCL | Godot, `Simulation`, `Presentation`, `Game` |
+| `TheGrass.ModApi` | BCL | Godot, `Simulation`, `Content`, `Presentation`, `Game` |
 | `TheGrass.Simulation` | `ModApi`, BCL | Godot, `Content`, `Presentation`, `WaterGpu`, `Game`, JsonSchema.Net, librerías de ECS |
-| `TheGrass.Content` | `Simulation`, `ModApi` (tipos), JsonSchema.Net | Godot, `Presentation`, `Game`, `WaterGpu` |
+| `TheGrass.Content` (datos y cargador de mods) | `Simulation`, `ModApi`, JsonSchema.Net | Godot, `Presentation`, `Game`, `WaterGpu` |
 | `TheGrass.Presentation` | `Simulation`, `ModApi` | Godot, `Content`, `Game`, JsonSchema.Net |
 | `TheGrass.WaterGpu` | `Simulation` (contrato), GodotSharp | `data/`, reglas de juego |
 | `TheGrass.Game` | todos los anteriores, GodotSharp | — |
 | `tools/SimCli` | `Simulation`, `Content`, `Presentation` (solo normalizar la semilla) | Godot, `WaterGpu` |
+| Mod de código | `TheGrass.ModApi`, BCL, sus dependencias privadas | Godot, cualquier otro `TheGrass.*` |
 
-Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y su nota. `src/Content`, `src/Presentation`, `src/WaterGpu`, `tests/Presentation.Tests` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
+Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3. `src/Content`, `src/Presentation`, `src/WaterGpu`, `tests/Presentation.Tests` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
 
 ### Presupuestos de rendimiento
 Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop). **Sin presupuesto aprobado** para el fotograma completo ni para la memoria total y de GPU (R-04, `rendimiento.md`). Las cifras por sistema están en su sección.
@@ -82,6 +87,10 @@ Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Lap
 - Vectores dorados de `DetMath` y del azar en otra CPU x64, en ARM64 y en el juego exportado — A-0004, A-0005.
 - Terrain3D con 4.7.2 mono (importación, `update_maps`, colisión, altura en centro o vértice) — A-0008, A-0009.
 - Ruta de la carpeta de datos del jugador — A-0012. `Presentation` (net8) enlazada desde `Game` — A-0011.
+- Núcleos de canales en el dispositivo principal con render y activación dispersa; coste de un `ChannelEdit` con TF — A-0020.
+- Desmontar un `.pck`; leer su tabla sin montarlo; `AssemblyDependencyResolver` sin `.deps.json`; `project.binary` y cachés de un `.pck` de `--export-pack` con `replace_files = false`; Linux y macOS — A-0021.
+- Hash igual entre el juego lanzado desde el editor (.NET 10) y SimCli o el exportado (.NET 8) — A-0021 D11.
+- Asentamiento desde el hilo de fondo de la creación con el solver de GPU atendido por el principal, con la pantalla viva — A-0024.
 
 ---
 
@@ -116,11 +125,24 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Solo se registran las órdenes del jugador**, con su resultado; los rechazos de sistemas se cuentan por tipo y emisor — fuente: A-0003 D5
 - **Las órdenes entran por el buzón del jugador**; un lote no se parte entre pasos — fuente: A-0003 D8
 
+**Creación de la partida**
+- **Solo por el orquestador de `Simulation`**, con pasos en orden fijo `validacion` → `generacion` → `asentamiento` → `campamento` → `fundadores` → entrega; el orquestador rechaza una lista incompleta o desordenada — fuente: A-0024 D1
+- **Campamento, almacenamiento, existencias, fundadores y colocación se escriben con comandos**, aplicados sin dar un paso (en orden de `CommandKey`, paso 0, hasta vaciar la cola, con máximo de rondas); un rechazo o una excepción hace fallar la creación entera — fuente: A-0024 D2, A-0003 (nota 2026-12-03)
+- **Al entregar:** contador 0, cola vacía, registro de órdenes vacío, En pausa a 1x y publicación completa — fuente: A-0024 D2, D5
+- **Todo o nada:** la partida anterior se descarta antes; el resultado es creada, fallida (fase, motivo, detalle) o abortada; sin reintento ni cambio de semilla — fuente: A-0024 D4
+- **En el juego corre en un hilo de fondo con las reglas del hilo de simulación**; en SimCli y tests, en línea, con el mismo resultado; el asentamiento hace los días de `data/` — fuente: A-0024 D3, D6
+
+**Anfitrión de mods (`Simulation.Mods`)**
+- **Toda llamada a un mod pasa por el anfitrión**, en la fase 4 y por comparación ordinal del ID: captura de excepción, comandos y avisos retenidos y cuenta de operaciones (el presupuesto de operaciones y la sección `mod:<id>`, desde el vertical slice) — fuente: A-0021 D2, D5, D8, D12
+- **Una llamada que falla** (excepción o presupuesto de operaciones, aunque el mod capture la excepción) descarta sus comandos y avisos, y el anfitrión emite `fallo_de_mod` (clave mod, día); es determinista; sin suspensión — fuente: A-0021 D8, A-0003 y A-0022 (notas 2026-12-03)
+- **`Initialize` que falla impide empezar; `Load` que falla rechaza la carga; `Save` que falla cancela ese guardado** — fuente: A-0021 D8
+
 **Números**
 - **Toda cantidad que se conserva o acumula es `long`** en cm³ (sólidos), g, 0,1 L (agua) o ms; aritmética `checked`; intermedios en 128 bits — fuente: A-0004 D1, D2
 - **Factores no enteros como `Ratio`**; k = 1461/240 con `RationalAccumulator`; su resto es estado, entra en hash y guardado; ninguna división pierde el resto — fuente: A-0004 D3
 - **Los reales son `double`**; exp, log, seno, coseno y potencias pasan por `DetMath`, con dominio declarado y vectores dorados bit a bit — fuente: A-0004 D5–D7
-- **Única exención a la prohibición de `float`:** el caudal por cara del agua en `float32`, solo como almacén (lista nominal y cerrada de tipos en el test; ampliarla exige decisión del usuario) — fuente: A-0004 y A-0001 (notas 2026-12-02)
+- **Única exención a la prohibición de `float`:** el caudal por cara del agua, el de canal y el del enlace de conducto en `float32`, solo como almacén dentro de los tipos ya exentos (lista nominal y cerrada en el test; ampliarla exige decisión del usuario) — fuente: A-0004 y A-0001 (notas 2026-12-02 y 2026-12-03), A-0020 D9
+- **Cantidades, `Ratio`, `RationalAccumulator`, `DetMath` y `Distributions` viven en `TheGrass.ModApi.Numerics`**, una sola implementación que `Simulation` usa; `Apportion`, `StableHash`, `KeyedRandom`, `WorldSeed` y `RollKey`, en `Simulation` — fuente: A-0021 D1, A-0004 (nota 2026-12-03)
 - **Reducciones de `double` en orden fijo de particiones**; `double` → entero solo con la función que comprueba el rango; ningún `NaN` ni infinito en el estado — fuente: A-0004 D9, D10
 - **Cambiar un bit de `DetMath` o de una distribución sube `DetMath.Version`** y exige aprobación del usuario — fuente: A-0004 D11
 
@@ -160,10 +182,14 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Guardar solo en frontera de paso**; `CaptureForSave` solo copia; segundo plano y congelado dan los mismos bytes crudos — fuente: A-0012 D2, D9
 - **La lectura del agua al guardar la atiende el hilo principal**, desde la cola del agua; el hilo de simulación no llama al solver de GPU — fuente: A-0002 D7, A-0012 D2; decisión del usuario, 2026-12-03
 - **`ImportState` valida y rechaza; `RebuildDerived` reconstruye**; la carga construye un mundo nuevo y solo sustituye si termina bien; se comprueba el hash del pie y se entra En pausa a 1x — fuente: A-0012 D1, D13
-- **Formato:** cabecera, secciones en orden de `SystemId`, bloques de 4 MB con xxHash64, Deflate `Fastest`, índice al final; escritura en temporal y renombrado; `Simulation` recibe un `Stream` — fuente: A-0012 D3, D4, D7, D8
+- **Formato:** cabecera, secciones en orden de `SystemId`, bloques de 4 MB con xxHash64, compresión y filtro declarados por sección, índice con la posición absoluta de cada sección; escritura en temporal y renombrado; `Simulation` recibe un `Stream` — fuente: A-0012 D3, D4, D7 y nota 2026-12-03
+- **En el MVP: D3 entero, D4 y D7, sin compresión** (único identificador «ninguno»); D8 (Deflate `Fastest`), filtro F, instantánea, G-2, lectores de versiones anteriores, `mod:<id>` con contenido y el presupuesto de tamaño, desde el vertical slice; `terreno_autonomo` siempre «no» y un «sí» se rechaza; el rechazo por valle no reconstruible sí entra — fuente: A-0012 (nota 2026-12-03); decisión del usuario
+- **Marco de cabecera, igual en todas las versiones:** marca, `version_formato`, longitud, cabecera y xxHash64 de todo lo anterior; íntegra y con número menor, «versión anterior no admitida»; hash que no cuadra, «dañado» — fuente: A-0012 (nota 2026-12-03)
+- **Marco de `metadatos`:** `version_metadatos`, longitud, contenido y xxHash64; si falla o la versión no se conoce, «sin datos» y la carga sigue — fuente: A-0012 (nota 2026-12-03)
 - **Mandan sobre `data/`:** calendario, `paso_mundo_s`, `subpasos_por_dia_natural` y R — fuente: A-0012 D3
 - **ID ausente:** alias de migración o rechazo con la lista — fuente: A-0012 D11
-- **El guardado registra mods con versión y orden**; su estado va en `mod:<id>` — fuente: A-0012 D12, `CLAUDE.md`
+- **La cabecera registra por mod ID, versión, orden y huella** (SHA-256 sobre (ruta, longitud, SHA-256) de lo que el juego carga, en orden ordinal de ruta); misma versión con otra huella avisa y deja entrar — fuente: A-0012 D12 y nota 2026-12-03, A-0021 D9, `CLAUDE.md`
+- **Estado de mod solo por `IModSaveHook` en `mod:<id>`** (versión del mod, `StateVersion`, bytes); sin gancho no hay sección; `Save` pura y canónica, en la frontera de paso y también al calcular el hash — fuente: A-0021 D9
 - **Orden de implementación:** exportar, importar e ida y vuelta desde la primera historia; en el MVP, escritura a disco con el guardado mínimo; el formato puede cambiar sin compatibilidad hasta el vertical slice — fuente: A-0012 D10, Migración y notas 2026-12-03
 - **Guardado mínimo del MVP en modo congelado:** se acepta su parada (~0,5 s a 4 km), con «Guardando…» visible antes de la parada; la parada ≤ 50 ms y la copia en segundo plano (G-2) se exigen desde el vertical slice — fuente: A-0012 D9 y nota 2026-12-03; decisión del usuario
 
@@ -171,8 +197,9 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Posiciones horizontales públicas en `Mm2`, alturas `int32` en 0,1 mm; decisiones discretas en enteros exactos** (`long`/`Int128`); derivados con `+ − × ÷` y `Sqrt`, redondeados con `GeoRound` — fuente: A-0016 D2
 - **Trazos = rectas y arcos (flecha entera)**; solo nodos y tramos con sus primitivas son estado; lo demás de la red es derivado — fuente: A-0016 D3
 - **Uniones en forma canónica con lista de vértices compartida** — fuente: A-0016 D4
-- **Formas a celdas o caras solo con `GridResolve`** (E1 semiabierta, supercubierta, E2 4-conexa; diagonal apagada hasta A-0020) — fuente: A-0016 D5
+- **Formas a celdas o caras solo con `GridResolve`** (E1 semiabierta, supercubierta, E2 4-conexa; **la diagonal de E2 sigue apagada**) — fuente: A-0016 D5
 - **Un evaluador puro por dueño de plano**, que solo recibe interfaces de lectura; lo llaman el manejador (`CanApply`) y la vista previa; huella solo de la parte estructural; todo lo que lee está publicado — fuente: A-0016 D8
+- **Trazo de acequia a caras:** E2 sobre la polilínea del trazo canónico (arcos hasta 10 mm), cadena 4-conexa con la regla de ida y vuelta, largo por cara `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm, sin largo mínimo ni fusión; solo en `GridResolve` — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
 - **Límites y tolerancias de `data/`, convertidos a enteros al cargar** — fuente: A-0016
 
 ### Prohibido
@@ -185,6 +212,10 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca resolver por «el primero que llega» ni por el orden de un contenedor, de registro o de carga** — fuente: A-0002, A-0003, A-0006
 - **Nunca aplicar un comando en el paso en que se emite ni desde dentro de otro** — fuente: A-0003
 - **Nunca `float`, referencias a objetos, tiradas ni reloj real dentro de un comando** — fuente: A-0003
+- **Nunca aplicar comandos fuera de la fase 1 salvo en la creación** (test de arquitectura); **nunca entregar ni publicar un mundo a medio crear** — fuente: A-0024
+- **Nunca usar `DateTime`, `Random` ni el reloj para decidir cuánto asienta la creación; nunca sortear la semilla propuesta en `Simulation`** — fuente: A-0024 D6, D7
+- **Nunca reflexión, archivos, contextos de carga ni reloj en el anfitrión de mods; nunca decidir por reloj descartar, suspender o avisar** — fuente: A-0021
+- **Nunca que el orden de carga gobierne la fase 4, `Initialize`, comandos o avisos** — fuente: A-0021 D5
 - **Nunca deshacer en la simulación**, porque el mundo no es reversible; **nunca registrar comandos de sistemas o mods** — fuente: A-0003 D9, D5
 - **Nunca `float` ni `MathF`** (salvo la exención del caudal); **nunca `System.Math` trascendental, FMA, `System.Runtime.Intrinsics` ni `Vector<T>`**, porque cambian los bits entre equipos — fuente: A-0004 D5, D6 y nota
 - **Nunca acumular cantidades conservadas en `double`; nunca mm³** (desborda a 8 km) **ni coma fija para los reales** (no cumple resolución) — fuente: A-0004
@@ -206,7 +237,8 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Paso normal sin agua:** p99 ≤ 4 ms (1.000 colonos) — fuente: A-0002 P9
 - **Cierre del día:** ≤ 50 ms de simulación (fases 3 y 5, 10⁵ plantas) **más** ≤ 10 ms de publicación (fase 7), separados — fuente: A-0002 y A-0010 (notas 2026-12-02)
 - **Publicación por paso:** objetivo ≤ 0,3 ms p99 con 1.000 colonos — fuente: A-0010
-- **Guardado (provisional), 4 km / 8 km:** archivo ≤ 150 / 300 MB; parada ≤ 50 / 250 ms y segundo plano ≤ 2 / 6 s (desde el vertical slice); carga ≤ 5 / 15 s — fuente: A-0012 y nota 2026-12-03
+- **Guardado (provisional), 4 km / 8 km:** archivo ≤ 150 / 300 MB (desde el vertical slice; en el MVP, sin compresión, 3–3,5 veces mayor, aceptado); parada ≤ 50 / 250 ms y segundo plano ≤ 2 / 6 s (desde el vertical slice); carga ≤ 5 / 15 s — fuente: A-0012 y notas 2026-12-03
+- **Mods:** `presupuesto_operaciones_por_llamada` = 10.000 e inicio 1.000.000 (en `data/partida/mods`, en el hash, no parcheables) — fuente: A-0021 D8
 - **Datos:** 2 s para cargar y validar el juego base y 500 ms por mod (a confirmar) — fuente: A-0007
 
 ---
@@ -247,6 +279,14 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **R, α (0,85), trozo, cadencia de activación, presupuesto por fotograma y días de asentamiento en `data/`**; con α > 0,7 se rechaza un hietograma de menos de 1 h — fuente: A-0001 D8
 - **Lámina para caminos con cadencia en `data/agua/`** (`cadencia_lamina_caminos_pasos`) — fuente: A-0010 D10
 
+**Canales**
+- **Tabla dispersa por índice de cara, estado de la rejilla:** ancho nominal (cm), solera (0,1 mm), largo (mm), apertura (milésimas) y marca de conducto; **hay canal mientras existe la fila** — fuente: A-0020 D1, A-0008 (nota 2026-12-03)
+- **Entradas del paso: `ChannelEdits`, `Withdrawals`, `Transfers`, `Deposits` y lluvia**, cerradas en 2a en orden canónico; `CellDeltas` ya no existe — fuente: A-0020 D7, A-0002 (nota 2026-12-03)
+- **Extracciones por entrada con traslados:** servido = mín(pedido, agua de la celda al empezar el paso), reparto a igual fracción en enteros con producto de 64 bits, lo servido de un traslado va a su descarga en el mismo `apply_sources`; lo servido vuelve con el resumen; lotes cortando solo entre celdas; peticiones sin respuesta, guardadas — fuente: A-0020 D7
+- **Planificador:** N = máx(N₁, N₂), con la cara de canal más corta y `maxChannelDepth` del resumen k − R; solo resumen, tabla de caras y parámetros — fuente: A-0020 D4
+- **Toda geometría de canal pasa por una única cuantización** (gemela y GPU); un trozo sin marca ejecuta el núcleo sin canales; la marca cubre toda celda con registro a ≤ 2 celdas; el formato del búfer no cambia el resultado — fuente: A-0020 D3
+- **Conducto (C3KF):** enlace de A a B que salta la celda de muro, solo cruce recto de un muro de una celda; compuerta = ancho × apertura, y al pasar a 0 `apply_edits` anula el caudal de canal — fuente: A-0020 D5, D6
+
 **Humedad y acuífero**
 - **Núcleo de humedad solo con aritmética entera, igual rama a rama en C# y GLSL; GPU y gemela, mismo hash** — fuente: A-0013 D1
 - **Unidad f = 0,1 L / 65 536**; los traspasos, en 0,1 L enteros, con resto por celda o tramo — fuente: A-0013 D3, A-0004 (nota 2026-12-01)
@@ -277,6 +317,8 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 
 ### Prohibido
 - **Nunca otra rejilla del agua (8 m, refinado, red 1D) ni obstáculos como muro infinito** — fuente: A-0001, A-0008
+- **Nunca deducir que hay canal del ancho efectivo; nunca calcular el largo de cara por celda, primitiva o largo mínimo; nunca encender la diagonal de E2** — fuente: A-0020
+- **Nunca sumar extracciones por celda antes del núcleo ni recortarlas por trozo; nunca guardar agua en la celda de muro de un conducto ni cambiar su cota** — fuente: A-0020
 - **Nunca usar un resumen distinto de k − R; nunca despacho indirecto; nunca leer el estado de trabajo del solver** — fuente: A-0001
 - **Nunca que el reparto en fotogramas cambie núcleos o argumentos; nunca la tormenta entera en un paso con α > 0,7** — fuente: A-0001
 - **Nunca guardar una altura en `float` o `double`; nunca exponer los arreglos de la rejilla con escritura; nunca modificar la base de la columna; nunca `Dictionary` o `GetHashCode` en caminos que afecten al resultado** — fuente: A-0008
@@ -292,6 +334,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 ### Límites de rendimiento
 - **Agua:** 4 ms de GPU por fotograma a 60 fps; 10 ms repartiendo una tormenta (en `data/`) — fuente: A-0001 D14
 - **Humedad:** ≤ 2,5 ms de GPU por subpaso a 4 km, dentro del presupuesto del agua — fuente: A-0013
+- **Canales (sobrecoste del paso del agua, 4 km, GPU y gemela):** ≤ 5 % sin acequias y con 200; **≤ 10 % con 2.000** (no cumple aún: S-7d); `apply_sources` ≤ 0,15 ms con 10.000 entradas — fuente: A-0020 D3
 - **Memoria densa de la rejilla del terreno en CPU:** ≤ 128 MB (4 km) y ≤ 512 MB (8 km); el tope es solo de la rejilla — fuente: A-0008 D9 y nota 2026-12-03
 - **Memoria del microclima:** presupuesto propio ≤ 40 MB con celda de 8 m; se mide en su primera historia y se revisa si se valora la celda de 4 o 2 m — fuente: A-0008 (nota 2026-12-03), A-0023
 - **Hash de la rejilla:** objetivo ≤ 10 / 20 ms — fuente: A-0008 D11
@@ -305,7 +348,11 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin. Valen además todas las reglas de la Base y del Núcleo.
 
 ### Obligatorio
-- **Los planos de terraformación y obras hidráulicas usan su evaluador puro compartido**; el comando de acequias lleva la lista de caras ya resuelta (cadena conexa que la simulación valida) — fuente: A-0016 D3, D8
+- **Los planos de terraformación y obras hidráulicas usan su evaluador puro compartido** — fuente: A-0016 D8
+- **El comando de acequias lleva trazo canónico, tipo, pendiente, soleras fijadas y lista de caras; el manejador resuelve el trazo con la misma función y rechaza si no coincide**; el largo por cara no viaja — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
+- **Estado de una acequia:** trazo, tipo, pendiente, soleras fijadas y obra de sus tramos; la cadena de caras es derivada, con test «reconstruido = incremental», y si al cargar no cuadra con la tabla de caras el guardado es corrupto; un trazo se reparte entero y solo un cambio de tipo lo parte — fuente: A-0020 D2, A-0012 (nota 2026-12-03)
+- **Radio mínimo, pérdida y altura del conducto y aperturas, por tipo en `data/agua/obras-hidraulicas/`** (`radio_curva_min_acequia_m` = 2, rango 2–50) — fuente: A-0020 D2, D5, D10
+- **Pozos fuera del solver** (acuífero en CPU, cierre del día); shaduf = traslado; riego y colonos extraen con entradas corrientes — fuente: A-0020 D7, D8
 - **El cálculo del plano de terreno es incremental por tramo y da lo mismo que el completo** — fuente: A-0016 D9
 - **Planos de acequias y zonas: un comando atómico; edificios: lote de comandos independientes** — fuente: A-0003 D6
 - **Riego decide con la vista de humedad** (foto de H + aportes dispersos) — fuente: A-0013 D8
@@ -328,13 +375,17 @@ Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y f
 - **JSONC con un JSON Schema por archivo, `$schema` y `version_esquema`** — fuente: A-0007
 - **Validar al arrancar en tres pasos** (esquema, referencias, cruzadas en orden topológico), con todos los errores de un archivo en una pasada: `archivo:línea [clave] motivo` — fuente: A-0007
 - **Migrar en memoria, sin reescribir archivos** — fuente: A-0007
-- **Capas base y mods con `anadir`, `sustituir` y `parchear` (RFC 7396)**; se revalida el resultado y cada entrada guarda su origen — fuente: A-0007
+- **Capas base y mods con `anadir`, `sustituir` y `parchear` (RFC 7396)**, en el orden de carga efectivo; se revalida el resultado y cada entrada guarda su origen; `anadir_a` y `quitar_de` (listas de escalares), en el vertical slice — fuente: A-0007 y nota 2026-12-03, A-0021 D5, D12
+- **Cargador de mods (`Content.Mods`, vertical slice):** `mods/<id>/mod.jsonc` validado, versiones y orden de carga (ciclos y dependencias), huella, y la instancia `IMod` entregada al anfitrión — fuente: A-0021 D2, D4, D5, D9
+- **Inspeccionar el ensamblado sin ejecutarlo:** referencias a Godot u otro `TheGrass.*`, destino distinto de `net8.0` o `ModApi` más nuevo bloquean; reloj, azar, hilos y `float` propios solo avisan — fuente: A-0021 D3
+- **Un `AssemblyLoadContext` coleccionable por mod**, cuyo `Load` devuelve el `ModApi` del anfitrión; descarga al volver al menú o cambiar de conjunto — fuente: A-0021 D3
 - **Cada campo numérico declara `x-clase`; `_mundo` si y solo si es `mundo`; cada parámetro tiene un solo dueño (`x-duena`) y se cita por clave** — fuente: A-0007
 - **Cantidades y fracciones convertidas desde el texto** sin pasar por `double`; si no son múltiplo de la unidad mínima, la carga falla — fuente: A-0004 D4
 
 ### Prohibido
 - **Nunca lógica ni expresiones en `data/`; nunca hash sobre el texto de los archivos** — fuente: A-0007
 - **Nunca TOML ni validación solo con la BCL** (no valida esquemas y para en el primer error) — fuente: A-0007
+- **Nunca `Assembly.LoadFile` ni `LoadFrom` para un mod** (fallan en Godot); **nunca Godot ni `.pck` en el cargador** — fuente: A-0021
 
 ### Límites de rendimiento
 - **Carga:** ver «Datos» en la Base — fuente: A-0007
@@ -342,24 +393,29 @@ Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y f
 ---
 
 ## TheGrass.ModApi (API pública con versión)
-La superficie la fija A-0021, sin escribir. En el MVP: registro de contenido con parches y la frontera; sin cargador.
+Frontera de los mods y casa de los tipos numéricos exactos (A-0021). `0.x` hasta el cargador; `1.0.0` con él.
 
 ### Obligatorio
-- **Solo BCL; contratos públicos con versión** — fuente: `capas.md`, `CLAUDE.md`
-- **Un mod solo emite comandos (origen Mod, emisor = su ID)**; los de una llamada se retienen hasta que termina bien — fuente: A-0003 D10
-- **Un mod de código actúa como suscriptor de la fase 4**, ordenado por su ID: lee y emite — fuente: A-0002
-- **Azar de mod solo por el servicio de la API**, con el prefijo `mod:<id>/` puesto por el juego — fuente: A-0005
-- **Estado de mod por el gancho de guardado** (sección `mod:<id>`, dentro del hash) — fuente: A-0012 D12
-- **Avisos de mod:** tipos declarados en datos y emisión en fase 4 limitada a sus tipos — fuente: A-0022 D9
+- **Solo BCL** — fuente: `capas.md`, `CLAUDE.md`, A-0021
+- **Aloja `TheGrass.ModApi.Numerics`** (cantidades, `Ratio`, `RationalAccumulator`, `DetMath`, `Distributions`): una sola implementación, la que usa `Simulation` — fuente: A-0021 D1, A-0004 (nota 2026-12-03)
+- **Versión semántica en `ModApiInfo.Version` y lista dorada de la superficie pública**; todo cambio actualiza ambas; interfaces que implementa el mod, congeladas dentro de un MAYOR — fuente: A-0021 D6
+- **Servicios válidos solo durante una llamada del anfitrión**; lectores que devuelven valores e IDs en orden estable; contenido por ID de texto, entidades por `long` — fuente: A-0021 D7
+- **Un mod solo emite comandos (origen Mod, emisor = su ID)** por fachadas tipadas; los de una llamada se retienen hasta que termina bien — fuente: A-0003 D10, A-0021 D7, D8
+- **Primera versión:** anuncios (también el de paso), tiempo, comandos de edificios y de obras, resultado de los comandos propios, azar (`IModRandom`, prefijo `mod:<id>/` puesto por el juego) y avisos de tipos propios; los lectores entran con la historia de su sistema — fuente: A-0021 D7, A-0005
+- **Contenido solo por datos** (tipos de edificio, aviso, capas y columnas sobre lo publicado, cultivos, procesos, ocio, necesidades, sustratos, opciones y teclas) — fuente: A-0021 D7, A-0022 D9
+- **Estado de mod por `IModSaveHook`** (sección `mod:<id>`, dentro del hash; con el cargador) — fuente: A-0021 D9, A-0012 D12
 - **`paso_mundo_s` y `pasos_por_s_max`, solo lectura** — fuente: A-0002
 - **Mismas prohibiciones numéricas y de azar que `Simulation`** — fuente: A-0004, A-0005
 
 ### Prohibido
-- **Nunca referenciar Godot ni `Simulation`** — fuente: A-0011, `capas.md`
-- **Nunca exponer manejadores, interfaces de escritura, el solver, tablas, la rejilla interna ni la semilla en bruto** — fuente: A-0001, A-0003, A-0005, A-0006, A-0008
+- **Nunca referenciar Godot, `Simulation`, `Content`, `Presentation` ni `Game`; nunca duplicar los tipos numéricos en `Simulation`** — fuente: A-0011, A-0021
+- **Nunca exponer manejadores, interfaces de escritura, el solver, tablas, colecciones vivas, la rejilla interna, tipos de `Simulation`, el entero de carga, la semilla, los ajustes del jugador ni el guardado de otros** — fuente: A-0001, A-0003, A-0005, A-0006, A-0008, A-0021
 - **Nunca `float`** (sin exenciones aquí) — fuente: A-0004
 - **Nunca JsonSchema.Net ni otro paquete externo** — fuente: A-0007
-- **Nunca procesos de mod en las fases 2 y 3 en el MVP** — fuente: A-0002
+- **Nunca procesos de mod en las fases 2 y 3 ni comportamiento de mod dentro de cultivos, procesos u ocio**; tipos de comando propios y publicadores de código, aplazados — fuente: A-0002, A-0021 D7
+
+### Límites de rendimiento
+- Sin presupuesto de tiempo por llamada: corta el presupuesto de operaciones (Base) — fuente: A-0021 D8
 
 ---
 
@@ -403,9 +459,10 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 ### Obligatorio
 - **Solo `GpuWaterSolver : IWaterSolver` y sus sombreadores**; dispositivo principal, núcleo fusionado, despacho directo — fuente: A-0001 D2, D13
 - **Recibe todo por la interfaz, en orden estable y en enteros** — fuente: A-0001, A-0013 D9
-- **Todo cambio del núcleo, a la vez en gemela y GPU, con equivalencia** (agua: tolerancia; humedad: mismo hash) — fuente: A-0001, A-0013
+- **Todo cambio del núcleo, a la vez en gemela y GPU, con equivalencia** (agua: tolerancia; humedad y lo entero de las extracciones: bit a bit) — fuente: A-0001, A-0013
 - **Foto de H y sumas, solo con lectura asíncrona** — fuente: A-0013 D8
 - **Listas de trozos activos de capacidad fija, sin desbordar** — fuente: A-0001
+- **Canales en formato TF** (marca por trozo y registro de 16 B; PF de recambio), decodificación `precise`; extracciones y traslados con un hilo por celda pedida y `atomicAdd`, idénticos a la gemela — fuente: A-0020 D3, D7
 
 ### Prohibido
 - **Nunca leer `data/`, calcular capas derivadas, decidir subpasos, ordenar entradas ni contener balance** — fuente: A-0001, A-0013
@@ -427,6 +484,8 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **El agua visible se dibuja desde las texturas del solver** — fuente: A-0010 D9
 - **Entrega `CameraFrame` cada fotograma; el picking va contra la rejilla, no contra la física** — fuente: A-0011
 - **Recorta y normaliza la semilla (por `Presentation`) y genera en una tarea de fondo** — fuente: A-0009 D7, D12
+- **Sortea la semilla propuesta aquí, con una fuente de azar inyectada**, y lanza la creación en un hilo de fondo — fuente: A-0024 D3, D7
+- **Mods:** resuelve `user://mods`, valida y monta cada `.pck` con `replace_files = false` bajo `res://mods/<id>/` y después del ensamblado, muestra el gestor, la confirmación de código, los diagnósticos y «mod sin respuesta» — fuente: A-0021 D2, D8, D10
 - **Pone rutas y archivos del guardado y entrega un `Stream`**; `data/` va junto al ejecutable — fuente: A-0012, A-0007
 - **Convierte milímetros a `float` solo al dibujar** — fuente: A-0010 (nota), A-0016 D1
 - **Un sonido de aviso por paso; las marcas del mundo salen del estado de caminos, no de los avisos** — fuente: A-0022 D1, D8
@@ -437,6 +496,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Nunca el agua ni otra regla de juego en `Game`; nunca excepciones para que `Simulation` use Godot** — fuente: A-0001
 - **Nunca leer la rejilla, las tablas o el estado de trabajo** — fuente: A-0008, A-0010
 - **Nunca que su azar visual llegue a un comando o a la simulación** (puede proponer una semilla) — fuente: A-0005
+- **Nunca cargar ensamblados de mod por su cuenta; nunca montar un `.pck` con rutas ajenas, scripts o librerías nativas, ni instanciar escenas de un mod; nunca devolver a la simulación el tiempo medido de un mod** — fuente: A-0021
 
 ### Límites de rendimiento
 - **Coste de la simulación en el hilo principal** ≤ 0,5 ms por fotograma — fuente: A-0002 P9
@@ -451,6 +511,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Imprime hash total (y por sistema a petición), hash de `data/` y mods cargados; admite hash en cada paso** — fuente: A-0002 D11, A-0007, `tests.md`
 - **Imprime los sucesos de aviso y los contadores de rechazos de comandos de sistemas** — fuente: A-0022 D2, A-0003 D5
 - **Prepara la semilla igual que `Game`** (única razón para referenciar `Presentation`) — fuente: A-0009 D7, A-0011 (nota)
+- **Carga mods por `Content` con carpeta y lista ordenada por parámetro** (con el cargador) e imprime los diagnósticos de tiempo de mods; crea la partida en línea — fuente: A-0021 D2, D4, D8, A-0024 D3
 
 ### Prohibido
 - **Nunca Godot ni `WaterGpu`** — fuente: `capas.md`
@@ -472,6 +533,8 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Interfaces de escritura (incluida `ITerrainEditor`) solo en manejadores; comandos sin mutables, `float` ni referencias** — fuente: A-0003, A-0008
 - **Sin `float` ni trascendentes en `Simulation.Geometry`; evaluadores solo con interfaces de lectura** — fuente: A-0016
 
+- **Lista dorada de la superficie de `ModApi`; los mods de prueba solo referencian `ModApi`; el punto de aplicación de comandos fuera de la fase 1 solo lo usa la creación** — fuente: A-0021 D6, D13, A-0024
+
 **Determinismo, por sistema y global**
 - **Doble ejecución, 1 frente a N hilos, ejecutor en línea frente a hilo propio y varias velocidades y pausas: mismo hash** — fuente: A-0002
 - **Continuidad:** N pasos = N/2 + guardar + cargar + N/2 — fuente: A-0012, A-0002 D11
@@ -482,6 +545,10 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Balance exacto** de agua, humedad, tierra y masa, con igualdad — fuente: A-0001, A-0004, A-0013
 - **GPU frente a gemela** dentro de la tolerancia (IoU ≥ 0,997; ≥ 0,99 con obstáculo) — fuente: A-0001
 - **Vista previa = aplicación:** misma evaluación y huella con lectores de captura y de estado — fuente: A-0016
+- **Anfitrión de mods:** orden por ID, retención, descarte, `fallo_de_mod`, corte determinista, ida y vuelta de `mod:<id>`; invertir el orden de carga no cambia el hash — fuente: A-0021 D13
+- **Cargador:** test con contexto no por defecto en la suite y ruta crítica en el exportado (historia del cargador, cada cambio de Godot, antes de publicar); ruta crítica de hash editor/SimCli — fuente: A-0021 D11, D13
+- **Canales:** caudal ≤ 5 %, llegada y almacenado ≤ 10 % (rectas, arcos, giros, uniones), balance 0, vaciado por conducto, `Σ L_k = T`, hash igual entre formatos y tras guardar y cargar; extracciones ± 1 unidad e iguales con las entradas barajadas — fuente: A-0020
+- **Creación:** orden de fases, misma secuencia de comandos y hash en dos creaciones, fallo en cada fase sin mundo, guardar nada más crear — fuente: A-0024
 - **Datos:** cada archivo pasa su esquema; `x-clase` y `_mundo` concuerdan; sin claves repetidas — fuente: A-0007
 - **`/soak-test` con semilla fija** sin deriva de coste, hash ni memoria — fuente: A-0002, A-0006, `CLAUDE.md`
 
@@ -498,13 +565,14 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han tocado desde aquí. Los números se conservan.
 
 1. Cerrada (decisión del usuario, 2026-12-03). **Normalización de la semilla:** manda A-0009 D7; la entrada normaliza a NFC y `Simulation` no.
-2. [PREGUNTA] **Qué expone `ModApi`.** A-0004 y A-0005 dicen que `ModApi` expone `DetMath`, `Ratio` y el azar, pero `ModApi` no referencia `Simulation` (A-0011, `capas.md`). Los tipos tendrían que vivir en `ModApi` o ser interfaces suyas. Pendiente de A-0021.
+2. Cerrada (A-0021 D1 y D7, 2026-12-03). **Qué expone `ModApi` (choque 2):** los tipos numéricos viven en `ModApi` y `Simulation` los usa desde ahí; el azar llega por `IModRandom`, implementado en `Simulation`.
 3. Cerrada (decisión del usuario, 2026-12-03). **Lectura del agua al guardar:** la atiende el hilo principal (A-0002 D7).
 4. Cerrada (decisión del usuario, 2026-12-03). **Lista e historial de avisos:** en `presentacion` (A-0022 D6; nota posterior de A-0012).
 5. Cerrada (decisión del usuario, 2026-12-03). **`AlertId` de una inundación:** el registro de inundaciones va indexado por sitio y paso; la fase 6 enlaza el aviso.
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-03d:** incorporados ADR-0020 (canales), ADR-0021 (ModApi y mods) y ADR-0024 (creación de la partida), con las notas posteriores del 2026-12-03 en ADR-0001 a 0004, 0007, 0008, 0011, 0012, 0016 y 0022. Nuevo: canales y extracciones, anfitrión y cargador de mods, sección `ModApi` reescrita (números en `ModApi`; cerrada la pregunta 2), creación de la partida y formato del guardado del MVP (sin compresión y marcos). Reglas cambiadas: `CellDeltas` desaparece; comando de acequias con trazo; mods en el MVP con anfitrión mínimo; exención de `float` ampliada; Deflate pasa al vertical slice.
 - **2026-12-03c:** dos reglas de las decisiones del usuario del 2026-12-03: guardado mínimo del MVP en modo congelado con parada aceptada (Base) y presupuesto propio de memoria del microclima, con el tope de 128 MB solo para la rejilla (Núcleo).
 - **2026-12-03b:** cerradas las preguntas 1, 3, 4, 5 y 6 con las decisiones del usuario del 2026-12-03. Reglas nuevas en la Base (ids `long`; lectura del agua al guardar en el hilo principal) y en el Núcleo (enlace del aviso de inundación en la fase 6; lista e historial en `presentacion`); precisada la de la semilla (NFC en la entrada). Queda abierta la 2 (A-0021).
 - **2026-12-03:** primera versión, a partir de los 16 ADR aprobados.
