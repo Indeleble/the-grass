@@ -1,11 +1,11 @@
 ---
 titulo: ADR-0021 — TheGrass.ModApi, carga y aislamiento de mods
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/mods.md, docs/20-arquitectura/datos.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/manifiesto-de-control.md, docs/30-investigacion/spike-mods.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0022-avisos.md]
 sustituye: nada
-origen: sesión en paralelo adr-mods (sin usuario delante); lo no decidido lleva la recomendada aplicada y marcada [PREGUNTA]
+origen: sesión en paralelo adr-mods (sin usuario delante); el usuario confirmó todas las recomendadas el 2026-12-03
 ---
 
 # ADR-0021 — TheGrass.ModApi, carga y aislamiento de mods
@@ -13,10 +13,10 @@ origen: sesión en paralelo adr-mods (sin usuario delante); lo no decidido lleva
 ## Resumen
 Fija cómo se cargan, se ordenan, se aíslan y se guardan los mods de datos, de recursos y de código, y qué es `TheGrass.ModApi`. Recomendada: los tipos numéricos exactos viven en `ModApi` y `Simulation` los usa desde ahí; un **anfitrión** dentro de `Simulation` llama a los mods en la fase 4 con comandos retenidos y un **presupuesto de operaciones** determinista; un **cargador** sin Godot en `Content` descubre, valida y carga cada mod en un `AssemblyLoadContext` coleccionable que solo comparte `ModApi`; `Game` monta los `.pck` con `replace_files = false`. En el MVP solo existen la frontera y el anfitrión mínimo; el cargador llega con el gestor en el vertical slice.
 
-**Ninguna decisión está tomada por el usuario.** D1 a D13 llevan la recomendada aplicada y marcada `[PREGUNTA]`; la lista completa está en «Preguntas abiertas».
+**Decidido por el usuario el 2026-12-03:** D1 a D13 con las recomendadas (preguntas 1–20 de «Preguntas abiertas», todas cerradas).
 
 ## Fecha de la decisión
-2026-12-03 (borrador; sin decisión del usuario)
+2026-12-03 (decisión del usuario).
 
 ## Última verificación
 2026-12-03, frente al spike SP-10 (`docs/30-investigacion/spike-mods.md`, entero), `mods.md` (entero), `partida/opciones-y-mods` (reglas 14 a 23, F1, F2 y «Pendiente de arquitectura»), y por secciones los ADR aprobados 0002, 0003, 0004, 0005, 0007, 0010, 0011, 0012 y 0022, `capas.md`, `datos.md`, `vision-general.md` y el manifiesto de control. Las APIs de Godot y de .NET que cita son las que midió SP-10 en Godot 4.7.2 mono; lo que no midió está marcado «sin verificar».
@@ -96,14 +96,14 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 - Datos: mismo resultado y mismo hash en consola, editor y exportado (M11): ADR-0007 se confirma.
 
 ## Decisión
-`[PREGUNTA]` en todas: recomendada aplicada, pendiente del usuario.
+**Decidida por el usuario el 2026-12-03:** D1 a D13 con las recomendadas (preguntas 1–20).
 
 ### D1. Los tipos numéricos exactos viven en `ModApi` (choque 2)
 - Los tipos que ADR-0004 dice que reciben los mods —envoltorios de cantidad, `Ratio`, `RationalAccumulator`, `DetMath` y `Distributions`— se implementan en el ensamblado `TheGrass.ModApi`, espacio de nombres `TheGrass.ModApi.Numerics`. `Simulation` ya referencia `ModApi` y los usa desde ahí: hay **una sola implementación** y un solo tipo.
 - `Apportion`, `StableHash`, `KeyedRandom`, `WorldSeed` y `RollKey` se quedan en `Simulation` (un mod no los necesita).
 - El azar no se mueve: `ModApi` define la interfaz `IModRandom` y `Simulation` la implementa sobre `KeyedRandom` (D7).
 - Las prohibiciones de ADR-0004 y ADR-0005 ya valen para los dos ensamblados, así que el test de arquitectura no cambia de regla.
-- `[PREGUNTA: aplicada la recomendada — tipos numéricos en ModApi; las historias 001 a 009 de numeros-exactos pasan de src/Simulation/Numerics a src/ModApi/Numerics]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — tipos numéricos en ModApi; las historias 001 a 009 de numeros-exactos pasan de src/Simulation/Numerics a src/ModApi/Numerics]`
 
 ### D2. Reparto: anfitrión en `Simulation`, cargador en `Content`, `.pck` y gestor en `Game`
 | Pieza | Ensamblado | Qué hace | Qué no hace |
@@ -115,7 +115,7 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 
 - El punto de entrada (`Game`, SimCli o un test) llama al cargador de `Content` y entrega al anfitrión las instancias. Así SimCli y los tests cargan mods de datos y de código sin `Game` (paquete R-07); solo los `.pck` necesitan el juego.
 - `Content` ya lee las carpetas de mods de datos, ya referencia `ModApi` y ya tiene el validador de esquemas para el manifiesto: no hace falta un ensamblado nuevo.
-- `[PREGUNTA: aplicada la recomendada — cargador sin Godot en Content; matiza «cargador de mods» en la columna Game de ADR-0011 y capas.md]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — cargador sin Godot en Content; matiza «cargador de mods» en la columna Game de ADR-0011 y capas.md]`
 
 ### D3. Contexto de carga: un `AssemblyLoadContext` coleccionable por mod
 - Un contexto por mod de código, coleccionable, con nombre `mod:<id>`. Su `Load`:
@@ -128,7 +128,7 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
   - **Avisa** (dato en el detalle del mod, no bloquea): uso de `System.Random`, `DateTime`, `Stopwatch`, `Guid.NewGuid`, `Environment.TickCount`, hilos y tareas, `float`, `MathF` o los miembros de `System.Math` que prohíbe ADR-0004. El texto es un hecho: «usa reloj, azar o coma flotante propios: su partida puede no reproducirse igual».
   - Las dependencias privadas del mod no se inspeccionan (cualquier librería usa `DateTime`).
 - **Descarga:** al volver al menú principal o al cargar una partida con otro conjunto, el anfitrión suelta sus referencias y el cargador llama a `Unload`. No se exige que la descarga termine: si el contexto sigue vivo tras 10 recogidas, se anota en el registro de diagnóstico. No hay recarga en caliente durante una partida (regla 16).
-- `[PREGUNTA: aplicada la recomendada — contexto C del spike; referencias prohibidas bloquean; reloj, azar y float propios solo avisan]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — contexto C del spike; referencias prohibidas bloquean; reloj, azar y float propios solo avisan]`
 
 ### D4. Carpeta y manifiesto
 - **Carpeta de mods del jugador:** `user://mods/` (TR-opciones-002). Un mod es una carpeta `user://mods/<id>/`; el nombre de la carpeta debe ser el ID. SimCli y los tests reciben una carpeta de mods y una lista ordenada por parámetro.
@@ -154,7 +154,7 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
   | `ensamblado` | ruta relativa | no | por defecto `<id>.dll` si existe |
   | `pck` | ruta relativa | no | por defecto `<id>.pck` si existe |
 - Un mod de datos puro también declara `modapi_min`: es la versión del formato de datos y de los esquemas que espera (ADR-0007 dejaba aquí si la versión del formato entra en `ModApi`: entra por esta vía, sin tipos nuevos).
-- `[PREGUNTA: aplicada la recomendada — user://mods/<id>/ con mod.jsonc y tipo deducido]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — user://mods/<id>/ con mod.jsonc y tipo deducido]`
 
 ### D5. Orden de carga (F2) y qué gobierna
 - **Orden efectivo:** la lista del jugador corregida según F2, con un algoritmo fijo: (1) se detectan los ciclos de `requiere`; sus mods quedan Incompatibles y salen de la lista; (2) se recorre la lista de izquierda a derecha y el primer mod que vaya antes que una de sus dependencias se mueve justo detrás de la última de ellas; se repite hasta que no haya ninguno. Una dependencia que falta, está desactivada o no llega a `version_min` deja al mod Incompatible. El resultado depende solo de la lista y de los manifiestos.
@@ -169,7 +169,7 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
   6. Recursos: `Game` valida y monta cada `.pck` (D10), después del ensamblado de su mod.
   7. Al crear o cargar una partida: el anfitrión llama a `Initialize` de cada mod por orden de ID; al cargar, después llama a `Load` de su gancho (D9).
 - Un mod que falla en los pasos 1 a 6 queda Con error o Incompatible y no se activa (regla 18); los que dependen de él, Incompatibles.
-- `[PREGUNTA: aplicada la recomendada — el orden de carga gobierna datos y .pck; Initialize y fase 4, por ID]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — el orden de carga gobierna datos y .pck; Initialize y fase 4, por ID]`
 
 ### D6. Versionado de `ModApi` (F1)
 - `ModApi` lleva una versión semántica `MAYOR.MENOR.PARCHE` como constante pública (`ModApiInfo.Version`); es el `modapi_version` de la especificación. La versión de ensamblado es `MAYOR.MENOR.0.0`.
@@ -179,7 +179,7 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 - **Mientras no exista el cargador (MVP), `ModApi` es `0.x`** y no promete compatibilidad. La `1.0.0` se fija con el primer cargador, en el vertical slice.
 - **Test de superficie:** la lista de tipos y miembros públicos de `ModApi` se compara con una lista dorada en el repositorio; cualquier cambio se ve en la revisión y obliga a subir la versión según la regla.
 - `DetMath.Version` no es versión de `ModApi`: cambia mundos, no firmas, y la gobiernan ADR-0004 y ADR-0012.
-- `[PREGUNTA: aplicada la recomendada — semántico con lista dorada de la superficie; 0.x hasta el cargador]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — semántico con lista dorada de la superficie; 0.x hasta el cargador]`
 
 ### D7. Superficie y puntos de extensión
 **Reglas de toda la superficie:**
@@ -218,8 +218,8 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 - **Por qué cultivos, procesos y ocio solo por datos:** un comportamiento de mod dentro de esos sistemas sería código ajeno en las fases 2 y 3, que ADR-0002 cierra. Un mod de código que quiera un cultivo nuevo lo declara en datos y actúa sobre él con comandos, como el jugador. Con esto, «el cultivo añadido por un mod de código y su registro en el guardado» (TR-cult-003) no necesita mecanismo propio: es un ID de texto más (ADR-0012 D11).
 - **Opciones y determinismo:** los ajustes del jugador no entran en el hash, así que un mod de código **no lee opciones**. Una opción o una acción que deba cambiar la simulación llega como comando del jugador (queda en el registro de órdenes) y el mod guarda el valor en su estado. Es la segunda tanda.
 - **Estado del mod:** es privado; lo cambia el propio mod durante sus llamadas y entra en el hash por el gancho (D9). Si una llamada falla, sus comandos y avisos se descartan pero **lo que el mod haya cambiado en su memoria no se deshace**; como el fallo es determinista (D8), el resultado sigue siendo reproducible.
-- `[PREGUNTA: aplicada la recomendada — primera versión: anuncios, tiempo, comandos de edificios y obras, resultados, azar y avisos; contenido por datos; cultivos, procesos y ocio solo por datos]`
-- `[PREGUNTA: aplicada la recomendada — existe el anuncio «paso» (una llamada por paso a quien se suscriba), con el mismo presupuesto]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — primera versión: anuncios, tiempo, comandos de edificios y obras, resultados, azar y avisos; contenido por datos; cultivos, procesos y ocio solo por datos]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — existe el anuncio «paso» (una llamada por paso a quien se suscriba), con el mismo presupuesto]`
 
 ### D8. Aislamiento
 - **Cada llamada** a código de un mod (`Initialize`, un manejador de anuncio, `Save`, `Load`) va envuelta: captura de toda excepción, comandos y avisos **retenidos** durante la llamada, contador de operaciones a cero.
@@ -240,10 +240,10 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
   | `presupuesto_operaciones_inicio` | 1.000.000 | `Initialize` |
   | `aviso_tiempo_llamada_ms` | 2 | solo diagnóstico; fuera del hash |
   | `mod_sin_respuesta_s` | 10 | solo `Game`; fuera del hash |
-- `[PREGUNTA: aplicada la recomendada — el presupuesto de operaciones descarta y avisa; el tiempo solo se mide y se muestra en el gestor]`
-- `[PREGUNTA: aplicada la recomendada — sin suspensión: se sigue llamando al mod; un aviso por mod y día]`
-- `[PREGUNTA: aplicada la recomendada — valores iniciales de la tabla, a calibrar en el vertical slice]`
-- `[PREGUNTA: aplicada la recomendada — vigilancia de «mod sin respuesta» en Game, con oferta de cerrar]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — el presupuesto de operaciones descarta y avisa; el tiempo solo se mide y se muestra en el gestor]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — sin suspensión: se sigue llamando al mod; un aviso por mod y día]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — valores iniciales de la tabla, a calibrar en el vertical slice]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — vigilancia de «mod sin respuesta» en Game, con oferta de cerrar]`
 
 ### D9. Guardado: gancho sobre `mod:<id>` y huella de contenido
 - **Gancho:** un mod con estado registra un `IModSaveHook` en `Initialize`. La sección `mod:<id>` (ADR-0012 D4) contiene: la versión del mod (texto), `StateVersion` (entero del mod) y los bytes que devuelve `Save`. Un mod sin gancho no tiene sección.
@@ -253,7 +253,7 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 - **Huella de contenido por mod** (cabecera, ADR-0012 D3; regla 19): SHA-256 sobre la lista, en orden ordinal de ruta relativa, de `(ruta, longitud, SHA-256 de los bytes)` de los archivos **que el juego carga** del mod: `mod.jsonc`, `data/**`, el ensamblado y sus dependencias privadas, y el `.pck`. Es una huella de bytes: un comentario cambiado la cambia.
 - **Al cargar**, mismo ID y misma versión con otra huella: se trata como la «versión distinta, mismo mayor» de la regla 20 (aviso «X: el contenido del mod ha cambiado desde que se guardó»; entrar o cancelar). No bloquea por sí sola; siguen rigiendo ADR-0012 D11 (ID ausente) y D6 (valle).
 - La huella se calcula al activar y al arrancar; puede guardarse en una caché de `user://` por (ruta, tamaño, fecha de modificación) para no releer un `.pck` grande. La caché no es estado de la partida.
-- `[PREGUNTA: aplicada la recomendada — gancho de bytes opacos con StateVersion; huella de bytes por mod; huella distinta avisa y deja entrar]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — gancho de bytes opacos con StateVersion; huella de bytes por mod; huella distinta avisa y deja entrar]`
 
 ### D10. `.pck` de recursos
 - Todo `.pck` de mod se monta con `replace_files = false` y su contenido va bajo `res://mods/<id>/`. Los recursos del juego no se sustituyen por rutas de `res://`: se sustituyen por datos (la entrada de datos del mod apunta a su recurso).
@@ -264,15 +264,15 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 - **El juego no instancia escenas de un mod en la primera versión.** Carga de un mod solo recursos referenciados desde datos y del tipo que espera (textura, malla, material, sonido). Qué tipos exactos, lo fija el ADR de render que los consuma, dentro de esta regla.
 - **Riesgo que queda** (dicho en la confirmación del gestor, no oculto): un recurso puede llevar un script incrustado que la comprobación por extensión no ve. La primera versión no lo analiza.
 - **Desmontar:** Godot no ofrece desmontar un `.pck` (sin verificar). Un `.pck` montado se queda hasta cerrar el juego; con carpeta propia y `false` no molesta a otra partida. Si cambia el `.pck` de un ID ya montado en este proceso (mod actualizado sin cerrar el juego), el gestor dice que ese cambio vale al reiniciar.
-- `[PREGUNTA: aplicada la recomendada — replace_files=false y res://mods/<id>/; rutas ajenas rechazadas salvo los tres archivos de --export-pack]`
-- `[PREGUNTA: aplicada la recomendada — scripts en un .pck rechazados por extensión; sin escenas de mods en la primera versión; el riesgo del script incrustado, documentado]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — replace_files=false y res://mods/<id>/; rutas ajenas rechazadas salvo los tres archivos de --export-pack]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — scripts en un .pck rechazados por extensión; sin escenas de mods en la primera versión; el riesgo del script incrustado, documentado]`
 
 ### D11. Runtime del editor (.NET 10) frente al exportado (.NET 8)
 - **El runtime de referencia es .NET 8:** el del juego exportado, SimCli y los tests. Los mods de código se compilan para `net8.0`; otro destino bloquea (D3).
 - **No se fija el runtime del editor.** El hash no debería depender del runtime: `DetMath` solo usa `+ − × ÷` y `Math.Sqrt` (ADR-0004) y el azar es aritmética entera (ADR-0005). Se **comprueba** en vez de suponerlo: una ruta crítica compara el hash de una partida corta con semilla fija entre el juego lanzado desde el editor y SimCli.
 - Si esa comprobación falla, es un defecto de determinismo a investigar (y entonces sí se valoraría fijar el runtime del editor con `DOTNET_ROLL_FORWARD` en el lanzador, sin verificar que Godot lo respete).
 - Para los mods no cambia nada: el contexto C funciona igual en los dos (SP-10).
-- `[PREGUNTA: aplicada la recomendada — no fijar el runtime del editor; .NET 8 de referencia y comparación de hash editor/SimCli como ruta crítica]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — no fijar el runtime del editor; .NET 8 de referencia y comparación de hash editor/SimCli como ruta crítica]`
 
 ### D12. Qué entra en el MVP y qué en el vertical slice (decisión 13)
 | | MVP | Vertical slice (con el gestor) | Después |
@@ -286,14 +286,14 @@ No cubre: el gestor de mods como interfaz (`partida/opciones-y-mods`, ux-designe
 
 - **`anadir_a` y `quitar_de`** (ADR-0007, pregunta 2): no entran en el MVP (no hay mods). Entran con el cargador como dos operaciones más sobre un campo de lista de una entrada existente: `anadir_a` añade al final los valores que no estén, en el orden dado; `quitar_de` quita los que estén; aplicarlas a un campo que no es lista de escalares es un error de validación con archivo y clave. La sintaxis la fija la historia junto al esquema de capas.
 - El anfitrión mínimo entra en el MVP porque la retención de ADR-0003 D10 y `fallo_de_mod` de ADR-0022 D9 ya están en épicas de la Base y porque prueban la frontera sin cargador. No contradice la decisión 13: no hay cargador, ni carpeta de mods, ni gestor.
-- `[PREGUNTA: aplicada la recomendada — reparto de la tabla; anfitrión mínimo en el MVP con mods de prueba en la solución]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — reparto de la tabla; anfitrión mínimo en el MVP con mods de prueba en la solución]`
 
 ### D13. Tests
 1. **Anfitrión** (`tests/Simulation.Tests`): mods de prueba en la solución (uno que emite, uno que lanza, uno que agota el presupuesto y captura la excepción, uno con estado). Orden por ID, retención, descarte, `fallo_de_mod`, determinismo del corte, ida y vuelta de `mod:<id>`.
 2. **Arquitectura:** los mods de prueba solo referencian `ModApi`; lista dorada de la superficie (D6); `ModApi` sin `Simulation`.
 3. **Cargador en consola, con contexto no por defecto:** el test carga una segunda copia del conjunto (`ModApi`, `Simulation`, `Content`) en un contexto propio desde una carpeta que el contexto por defecto no sondea, y ejecuta ahí el cargador. Reproduce lo que hace Godot: una carga con `LoadFile` fallaría igual que en SP-10. Sin esta precaución el test pasaría en consola con cualquier técnica (la trampa de SP-10).
 4. **Ruta crítica en el exportado** (fuera de `dotnet test`: necesita las plantillas de exportación, que no están en el repositorio): un guion exporta el juego y pasa la batería de SP-10 convertida en comprobaciones (mod de datos, de código y de recursos; mod que falla; `.pck` con ruta ajena y con script). Obligatoria para cerrar la historia del cargador, en cada `/setup-engine upgrade` y antes de una versión pública. `/smoke-check` la lista como ruta que necesita al usuario.
-- `[PREGUNTA: aplicada la recomendada — test con contexto no por defecto en la suite normal y ruta crítica en el exportado para la historia del cargador y cada cambio de Godot]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada — test con contexto no por defecto en la suite normal y ruta crítica en el exportado para la historia del cargador y cada cambio de Godot]`
 
 ### Diagrama
 ```
@@ -571,28 +571,31 @@ Ninguno se sustituye.
 8. Un mod que referencia Godot o `Simulation`, uno con un `.pck` con ruta ajena y uno con un `.gd` quedan sin activar, con el motivo.
 9. Hash igual entre el juego lanzado desde el editor y SimCli en la partida corta de referencia (D11).
 
+## Decisión del usuario
+**2026-12-03.** El usuario confirma D1 a D13 con las recomendadas (preguntas 1–20). Aprobado el 2026-12-03. D1: los tipos numéricos exactos viven en `ModApi` (`src/ModApi/Numerics/`); el piloto `Ratio` se mueve allí en un commit de refactor.
+
 ## Preguntas abiertas
-Todas llevan la recomendada aplicada en el texto.
-1. [PREGUNTA] **D1, choque 2.** ¿Los tipos numéricos exactos (cantidades, `Ratio`, acumulador, `DetMath`, distribuciones) viven en `ModApi` y `Simulation` los usa desde ahí? Recomendada: sí. Alternativas: interfaces en `ModApi`; tercer ensamblado `TheGrass.Numerics`. Afecta a `numeros-exactos/001`–`009`.
-2. [PREGUNTA] **D2, cargador.** ¿El cargador sin Godot va en `Content` y `Game` se queda con `.pck`, rutas y gestor? Recomendada: sí. Alternativas: ensamblado nuevo `TheGrass.ModLoader`; todo en `Game` (SimCli y tests sin mods de código).
-3. [PREGUNTA] **D3, contexto e inspección.** Contexto coleccionable por mod que comparte solo `ModApi`; referencias a Godot o a otro `TheGrass.*` bloquean; reloj, azar y `float` propios solo avisan. Recomendada: así. Alternativa: bloquear también lo segundo.
-4. [PREGUNTA] **D4, carpeta y manifiesto.** `user://mods/<id>/` con `mod.jsonc` y los campos de la tabla; el tipo del mod se deduce. Recomendada: así.
-5. [PREGUNTA] **D5, orden.** El orden de carga (F2) gobierna solo datos y `.pck`; `Initialize`, fase 4, comandos y avisos, por ID del mod. Recomendada: así.
-6. [PREGUNTA] **D6, versión.** Semántico con lista dorada de la superficie; `0.x` hasta el cargador y `1.0.0` con él; interfaces que implementa el mod, congeladas dentro de un mayor. Recomendada: así.
-7. [PREGUNTA] **D7, primera versión.** Anuncios, tiempo, comandos de edificios y de obras, resultados, azar y avisos por código; todo el contenido por datos; cultivos, procesos, ocio y necesidades **solo** por datos; publicador de capas por código, tipos de comando propios y dueños de recursos, aplazados. Recomendada: así.
-8. [PREGUNTA] **D7, anuncio «paso».** ¿Un mod puede suscribirse a cada paso (hasta 2.400 llamadas por segundo a velocidad máxima)? Recomendada: sí, con el mismo presupuesto. Alternativa: solo anuncios de día y de sucesos.
-9. [PREGUNTA] **D7, opciones y acciones de un mod de código.** Un mod de código no lee los ajustes del jugador; una acción u opción que cambie la simulación llega como comando del jugador (`accion_de_mod`). Recomendada: así, en la segunda tanda.
-10. [PREGUNTA] **D8, corte.** El presupuesto de operaciones descarta y emite `fallo_de_mod`; el tiempo de reloj solo se mide y se muestra en el gestor, sin aviso. Recomendada: así (cambia la letra de la regla 21). Alternativa para el tiempo: un aviso de presentación fuera del registro.
-11. [PREGUNTA] **D8, reintento.** Recomendada: seguir llamando al mod; un aviso por mod y día. Alternativas: sin llamadas el resto del día de juego; suspender tras N fallos.
-12. [PREGUNTA] **D8, valores.** `presupuesto_operaciones_por_llamada` = 10.000, `presupuesto_operaciones_inicio` = 1.000.000, `aviso_tiempo_llamada_ms` = 2, `mod_sin_respuesta_s` = 10. Recomendada: estos como iniciales, a calibrar en el vertical slice.
-13. [PREGUNTA] **D8, mod sin respuesta.** ¿`Game` vigila un paso atascado en un mod y ofrece cerrar el juego? Recomendada: sí.
-14. [PREGUNTA] **D8, fallos fuera de la fase 4.** `Initialize` que falla impide empezar; `Load` que falla rechaza la carga; `Save` que falla cancela ese guardado. Recomendada: así.
-15. [PREGUNTA] **D9, guardado.** Gancho de bytes opacos con `StateVersion`; huella de bytes por mod; misma versión con otra huella avisa y deja entrar. Recomendada: así. Alternativa: que bloquee.
-16. [PREGUNTA] **D10, `.pck`.** `replace_files = false`, `res://mods/<id>/`, rutas ajenas rechazadas salvo los tres archivos de `--export-pack`. Recomendada: así; se confirma midiendo en la historia del cargador.
-17. [PREGUNTA] **D10, scripts en un `.pck`.** Rechazar por extensión, no instanciar escenas de mods en la primera versión y documentar el riesgo del script incrustado. Recomendada: así. Alternativas: tratar todo mod con `.pck` como «ejecuta código» en la confirmación de la regla 23; analizar los recursos (spike).
-18. [PREGUNTA] **D11, runtime.** No fijar el runtime del editor; .NET 8 de referencia; comparar el hash editor/SimCli como ruta crítica. Recomendada: así.
-19. [PREGUNTA] **D12, reparto MVP / vertical slice.** MVP: números en `ModApi`, contratos `0.x` y anfitrión mínimo con mods de prueba en la solución. Vertical slice: cargador, presupuesto, gancho, `.pck`, `anadir_a`/`quitar_de`. Recomendada: así.
-20. [PREGUNTA] **D13, tests.** Test del cargador con contexto no por defecto en la suite normal y ruta crítica en el exportado (historia del cargador, cada cambio de Godot, antes de publicar). Recomendada: así.
+Todas cerradas el 2026-12-03 con la recomendada.
+1. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D1, choque 2.** ¿Los tipos numéricos exactos (cantidades, `Ratio`, acumulador, `DetMath`, distribuciones) viven en `ModApi` y `Simulation` los usa desde ahí? Recomendada: sí. Alternativas: interfaces en `ModApi`; tercer ensamblado `TheGrass.Numerics`. Afecta a `numeros-exactos/001`–`009`.
+2. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D2, cargador.** ¿El cargador sin Godot va en `Content` y `Game` se queda con `.pck`, rutas y gestor? Recomendada: sí. Alternativas: ensamblado nuevo `TheGrass.ModLoader`; todo en `Game` (SimCli y tests sin mods de código).
+3. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D3, contexto e inspección.** Contexto coleccionable por mod que comparte solo `ModApi`; referencias a Godot o a otro `TheGrass.*` bloquean; reloj, azar y `float` propios solo avisan. Recomendada: así. Alternativa: bloquear también lo segundo.
+4. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D4, carpeta y manifiesto.** `user://mods/<id>/` con `mod.jsonc` y los campos de la tabla; el tipo del mod se deduce. Recomendada: así.
+5. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D5, orden.** El orden de carga (F2) gobierna solo datos y `.pck`; `Initialize`, fase 4, comandos y avisos, por ID del mod. Recomendada: así.
+6. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D6, versión.** Semántico con lista dorada de la superficie; `0.x` hasta el cargador y `1.0.0` con él; interfaces que implementa el mod, congeladas dentro de un mayor. Recomendada: así.
+7. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D7, primera versión.** Anuncios, tiempo, comandos de edificios y de obras, resultados, azar y avisos por código; todo el contenido por datos; cultivos, procesos, ocio y necesidades **solo** por datos; publicador de capas por código, tipos de comando propios y dueños de recursos, aplazados. Recomendada: así.
+8. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D7, anuncio «paso».** ¿Un mod puede suscribirse a cada paso (hasta 2.400 llamadas por segundo a velocidad máxima)? Recomendada: sí, con el mismo presupuesto. Alternativa: solo anuncios de día y de sucesos.
+9. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D7, opciones y acciones de un mod de código.** Un mod de código no lee los ajustes del jugador; una acción u opción que cambie la simulación llega como comando del jugador (`accion_de_mod`). Recomendada: así, en la segunda tanda.
+10. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D8, corte.** El presupuesto de operaciones descarta y emite `fallo_de_mod`; el tiempo de reloj solo se mide y se muestra en el gestor, sin aviso. Recomendada: así (cambia la letra de la regla 21). Alternativa para el tiempo: un aviso de presentación fuera del registro.
+11. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D8, reintento.** Recomendada: seguir llamando al mod; un aviso por mod y día. Alternativas: sin llamadas el resto del día de juego; suspender tras N fallos.
+12. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D8, valores.** `presupuesto_operaciones_por_llamada` = 10.000, `presupuesto_operaciones_inicio` = 1.000.000, `aviso_tiempo_llamada_ms` = 2, `mod_sin_respuesta_s` = 10. Recomendada: estos como iniciales, a calibrar en el vertical slice.
+13. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D8, mod sin respuesta.** ¿`Game` vigila un paso atascado en un mod y ofrece cerrar el juego? Recomendada: sí.
+14. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D8, fallos fuera de la fase 4.** `Initialize` que falla impide empezar; `Load` que falla rechaza la carga; `Save` que falla cancela ese guardado. Recomendada: así.
+15. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D9, guardado.** Gancho de bytes opacos con `StateVersion`; huella de bytes por mod; misma versión con otra huella avisa y deja entrar. Recomendada: así. Alternativa: que bloquee.
+16. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D10, `.pck`.** `replace_files = false`, `res://mods/<id>/`, rutas ajenas rechazadas salvo los tres archivos de `--export-pack`. Recomendada: así; se confirma midiendo en la historia del cargador.
+17. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D10, scripts en un `.pck`.** Rechazar por extensión, no instanciar escenas de mods en la primera versión y documentar el riesgo del script incrustado. Recomendada: así. Alternativas: tratar todo mod con `.pck` como «ejecuta código» en la confirmación de la regla 23; analizar los recursos (spike).
+18. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D11, runtime.** No fijar el runtime del editor; .NET 8 de referencia; comparar el hash editor/SimCli como ruta crítica. Recomendada: así.
+19. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D12, reparto MVP / vertical slice.** MVP: números en `ModApi`, contratos `0.x` y anfitrión mínimo con mods de prueba en la solución. Vertical slice: cargador, presupuesto, gancho, `.pck`, `anadir_a`/`quitar_de`. Recomendada: así.
+20. Cerrada (decisión del usuario, 2026-12-03), recomendada confirmada. **D13, tests.** Test del cargador con contexto no por defecto en la suite normal y ruta crítica en el exportado (historia del cargador, cada cambio de Godot, antes de publicar). Recomendada: así.
 
 ## Propagaciones (propuestas; no se aplican aquí)
 | Destino | Qué |
