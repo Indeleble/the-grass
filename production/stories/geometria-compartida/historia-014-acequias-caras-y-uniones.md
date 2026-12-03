@@ -1,42 +1,48 @@
-# Historia 014: Acequias: caras, trazo libre y uniones
+# Historia 014: Acequias: del trazo a las caras
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Bloqueada — ADR-0020 en curso (sin aprobar): resolución a caras de acequias con trazado libre
+> **Estado**: Bloqueada — spike S-7d: la carga de estrés (2.000 acequias) debe cumplir ≤ 10 % antes de la historia de acequias (ADR-0020, decisión del usuario, 2026-12-03)
 > **Capa**: Base
 > **Tipo**: Lógica
-> **Estimación**: L (se dividirá al aprobarse ADR-0020)
+> **Estimación**: L
 > **Rama**: historia/geometria-compartida-014-acequias-caras-y-uniones
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md` (estado: aprobado), regla 32 (trazado libre de acequias)
-**Pruebas**: `docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas-extension.md` (casos de acequias, a seleccionar al aprobarse ADR-0020); `docs/30-investigacion/spike-acequias-libres.md` (S-7c, no es criterio)
+**Pruebas**: `docs/10-sistemas/interfaz/herramientas-de-trazado/pruebas-extension.md` (casos de acequias); ADR-0020 «Criterios de validación» 7 (parte de resolución)
 **Requisitos**: TR-trazado-009 (E2), TR-trazado-012 (acequias)
-**ADR**: ADR-0016 — Geometría compartida (aprobado), D3, D4, D5 y nota del 2026-12-03; ADR-0020 (en borrador, en curso)
-**Resumen del ADR**: la acequia usa los modos de trazado de caminos (decisión del usuario, 2026-12-03); la resolución a caras con el largo real del trazo y lo que llevan comando y estado son de ADR-0020; el enlace en diagonal sigue apagado.
-**Versión del ADR**: 2026-12-02
+**ADR**: ADR-0020 — Canales y obras hidráulicas (estado: aprobado), D2, D9, D10; ADR-0016 — Geometría compartida (estado: aprobado), D3, D4, D5 y nota del 2026-12-03
+**Resumen del ADR**: función pura y entera que resuelve el trazo canónico a la cadena de caras: largo total `T` en mm, reparto `L_k` = `T/n`, regla de la esquina exacta y de la ida y vuelta, sin largo mínimo ni fusión de caras.
+**Versión del ADR**: ADR-0020 2026-12-03; ADR-0016 2026-12-02
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: formas a caras solo con `GridResolve` (E2 4-conexa; diagonal apagada hasta ADR-0020).
-- Prohibido: `float`.
-- Límite: —
+- Obligatorio: formas a caras solo con la resolución de `Simulation.Geometry`, la misma para la herramienta y el manejador.
+- Prohibido: `float`; valores de diseño en el código (radio mínimo en `data/`).
+- Límite: referencia de ADR-0020, ~35 µs por trazo.
 
 ## Criterios de aceptación
-- [ ] Se redactan al aprobarse ADR-0020: cadena de caras de un trazo (recta, arco y libre), largo real por celda, ida y vuelta, causas `cara_ocupada` y `cara_con_canal`, unión acequia–acequia derivada de las caras.
-- [ ] Determinismo: mismo trazo, misma cadena.
-- [ ] Rendimiento: a fijar.
+- [ ] CA-G014-1: GIVEN un trazo de rectas y arcos THEN la polilínea en mm parte los arcos por mitades hasta 10 mm de flecha y `T` es la suma de segmentos, cada uno redondeado una sola vez con `GeoRound`.
+- [ ] CA-G014-2: GIVEN la polilínea THEN las caras son sus cruces con la rejilla (celdas semiabiertas de 2000 mm) ordenados por fracción exacta; en una esquina exacta manda la celda cuyo centro queda más cerca y, en empate, la de menor índice.
+- [ ] CA-G014-3: GIVEN un trazo que vuelve por la cara que acaba de cruzar THEN se quitan la excursión y sus dos cruces y su largo sigue en `T`.
+- [ ] CA-G014-4: GIVEN n caras THEN `L_k` = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋ y la suma es `T` en todo trazo; CA-39 de obras hidráulicas con el trazo de centro a centro da 1,414 m ± 0,001 a 45°.
+- [ ] CA-G014-5: GIVEN un trazo que vuelve a pasar por una cara propia THEN el resultado es `cara_con_canal`; GIVEN una cara ya ocupada por otra obra (lector de prueba) THEN `cara_ocupada`.
+- [ ] Determinismo: mismo trazo, misma cadena, en cualquier equipo.
+- [ ] Rendimiento: coste de resolver un trazo anotado.
 
 ## Notas de implementación
-- No implementar nada de la cadena E2 antes de ADR-0020.
+- La unión acequia–acequia no es otra primitiva: cada acequia es su trazo, con su `T`; la celda común se deriva de la tabla de caras (D2), que es de la rejilla.
+- El radio mínimo (`radio_curva_min_acequia_m`, 2 m, rango 2–50) entra como parámetro; el dato lo crea la historia de obras hidráulicas.
 
 ## Fuera de alcance
-- Hidráulica y forma visible: ADR-0020 y ADR-0017.
+- Comando y comparación de la lista de caras en el manejador, solera F1, tabla de caras, estado y reconstrucción de la cadena (obras hidráulicas y rejilla). Hidráulica, conducto y compuerta. Forma visible (ADR-0017).
 
 ## Archivos
-- src/Simulation/Geometry/GridResolve.cs (previsto)
-- tests/Simulation.Tests/Geometria/ChannelFacesTests.cs (previsto)
+- src/Simulation/Geometry/ChannelResolve.cs
+- src/Simulation/Geometry/ChannelChain.cs
+- tests/Simulation.Tests/Geometria/ChannelFacesTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -47,7 +53,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: ADR-0020; production/stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md
+- Depende de: spike S-7d (`docs/30-investigacion/spike-nucleo-canales.md`); production/stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md; historia-007-celdas-de-una-forma-e1.md
 - Desbloquea: comandos de acequias
 
 ## Definición de hecho (copiada de CLAUDE.md)
