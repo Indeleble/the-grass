@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-03
 relacionados: [docs/30-investigacion/spike-esquina-canales.md, docs/20-arquitectura/agua-nucleo.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md]
 origen: «Pendiente» 1 y 2 de S-7 (PARCIAL); decisión del usuario (2026-12-03) de estudiar el coste antes de redactar ADR-0020; sesión en paralelo spike-coste-canales, sin usuario delante
-resultado: "(en curso)"
+resultado: "SUFICIENTE para ADR-0020: marca por trozo + registro empaquetado de 16 B (TF por trozo o PF por índice) cumple ≤ 5 % sin acequias y con 200 (GPU +1,4–3,0 %, gemela −0,8 a +3,8 %), mismo hash que S-7 y balance 0; con 2.000 acequias (estrés) ninguna opción cumple ≤ 10 % (TF +10,7 %, PF +13,4 %, gemela +14 %); planificador SCp = SC* en la carga aislada y = SC con río (−26 a −29 % de subpasos frente a SC*)"
 ---
 
 # Spike S-7b: ¿pueden los canales de cara (ADR-0001 D7, ADR-0008 D4) costar ≤ 5 % del paso del agua a 4 km sin acequias, y lo que fije esta ficha con ellas, en la GPU y en la gemela, con balance 0 y el mismo hash?
@@ -88,22 +88,121 @@ Para que los formatos sean comparables bit a bit, la geometría de las pruebas d
 ## Registro de ejecución
 | Fecha | Commit | Comando | Resultado (`resultados/`) | Máquina |
 |---|---|---|---|---|
+| 2026-12-03 | 1fcf4d7 + modos de GPU (955f50b) | `scripts/medir-gpu.ps1 -Only equivb` | `2026-12-03-gpu-equivb.txt` (K6, K7) | RTX 4070 Laptop, driver 581.57; sin procesos ajenos |
+| 2026-12-03 | 955f50b | `scripts/medir-gpu.ps1 -Only coste,coste8` | `2026-12-03-gpu-coste.txt`, `2026-12-03-gpu-coste8.txt` (K1, K3–K5) | ídem; CPU 6–27 % (la compilación de la propia tanda), GPU 0 % antes; sin procesos ajenos |
+| 2026-12-03 | 1574654 (código), tanda antes del commit | `scripts/medir-cpu.ps1 -Only detcoste` | `2026-12-03-cpu-detcoste.txt` (K8) | i7-13700HX, 16 hilos; sin procesos ajenos |
+| 2026-12-03 | 1574654 | `scripts/medir-cpu.ps1 -Only coste,linea` | `2026-12-03-cpu-coste.txt` (K2), `2026-12-03-cpu-linea.txt` (K9) | ídem; CPU 6 % antes |
+
+**Carga de la máquina:** en ninguna tanda había procesos `dotnet`/Godot ajenos (la sesión SP-6 no estaba midiendo); ninguna medida se repitió por carga ni se marca como contaminada. Dos salvedades: (1) en la GPU, el **máximo** de la primera variante de cada grupo (siempre N) recoge la subida del reloj (1,0 ms frente a 0,75 de mediana en la primera pasada); las medianas no se ven afectadas. (2) En la gemela, N varía un 7 % entre grupos (43,0–46,3 ms, mismo código): ruido de unos ±3 puntos en las diferencias de la gemela.
 
 ## Resultados
-(pendiente)
+Todo **M** (medido en esta máquina), salvo lo marcado **E** (cuenta).
+
+### K6, K7, K8 — el formato no cambia el resultado
+| Caso (geometría cuantizada) | S7 / S7F / P / PF / TF en la GPU: pasada 1 = 2 = repartida en tramos de 7 | Igual a S7 (K7) | Balance GPU | Gemela de coste S7 / S7F / P / PF: 16 hilos = 1 hilo = `CanalWater` (K8) | Balance gemela |
+|---|---|---|---|---|---|
+| S 45° w = 1 | sí | sí (las 5) | 0 | sí (las 4) | 0 |
+| SC* 45° w = 1 | sí | sí | 0 | sí | 0 |
+| D 45° w = 1 (107 celdas extendidas) | sí | sí | 0 | — (la gemela de coste es solo ortogonal) | — |
+| C3KF (2 celdas extendidas) | sí | sí | 0 | — | — |
+| Compuerta (con `ChannelEdits`) | sí | sí | 0 | sí | 0 |
+
+Los cinco formatos dan **el mismo hash** que el núcleo de S-7 sobre la misma geometría; la gemela de coste con la marca y el registro empaquetado da el mismo hash que `CanalWater` con 1 y 16 hilos. El conducto y la diagonal pasan por la extensión al registro de S-7 sin cambiar el resultado. En estos casos pequeños la marca solo deja fuera de 0 a la mitad de los trozos (la compuerta: 13 de 26): la equivalencia del camino rápido se prueba de verdad en la carga de coste (balance 0 en todas las variantes).
+
+### K1, K4, K5 — coste en la GPU a 4 km (`2026-12-03-gpu-coste.txt`)
+ms por subpaso (mediana de 3 pasadas; el máximo de todas las variantes, salvo N, ≤ 1,5 % sobre la mediana salvo la primera pasada de D y S7/S7F) y sobrecoste frente a N medido en el mismo grupo.
+
+| Carga | Trozos con marca (K4) | N (ms) | D | S7 | S7F | P | PF | TF |
+|---|---|---|---|---|---|---|---|---|
+| N = 0 | 0 % | 0,754 | +61,6 % | +8,4 % | **+1,7 %** | +7,1 % | **+1,8 %** | **+1,6 %** |
+| N = 200 dispersa | 10,9 % | 0,751 | +62,3 % | +11,7 % | +6,6 % | +8,3 % | **+3,0 %** | **+1,4 %** |
+| N = 200 agrupada (1 km²) | 4,3 % | 0,753 | +61,7 % | +11,7 % | +5,9 % | +7,9 % | **+2,6 %** | **+1,6 %** |
+| N = 2.000 dispersa | 67,1 % | 0,753 | +61,5 % | +38,6 % | +39,4 % | +16,1 % | +13,4 % | +10,7 % |
+| **Criterio K1** | | | ≤ 5 % (N = 0 y 200), ≤ 10 % (N = 2.000) | | | | | |
+| Cumple | | | no | no | N = 0 sí; 200 no | no | 0 y 200 sí; 2.000 no | 0 y 200 sí; 2.000 no (por 0,7 puntos) |
+
+Memoria de los canales (K5, cuenta de búferes): D 106,8 MB siempre; S7 15,3 / 20,4 / 65,9 MB (N = 0 / 200 / 2.000); P y PF 15,3 / 15,9 / 21,3 MB (casi todo es el índice por celda); **TF 0,7 / 1,3 / 6,7 MB** (sin índice por celda: 48 B por trozo + 32 B por celda con canal).
+
+- **La marca quita el coste fijo** (S7 +8,4 % → S7F +1,7 %; queda ~1,7 %: leer la marca, el bucle con límite variable y más registros en el núcleo). Pero con 2.000 acequias al azar marca el 67 % de los trozos y no ayuda nada (S7F = S7).
+- **El registro empaquetado quita el coste variable** (N = 2.000: S7 +38,6 % → P +16,1 %): lo caro era leer 44 + 12 `float` por celda con canal y por vecina.
+- **Las dos juntas** cumplen con N = 0 y N = 200 (dispersa y agrupada). TF es la más rápida y la que menos memoria usa; PF queda a +1,2–2,7 puntos.
+- **Con N = 2.000 ninguna cumple ≤ 10 %**, ni el M16 de S-7 (≤ 5 %). Es la carga de estrés: 400 km de acequia, el 5 % de las celdas con canal y dos tercios de los trozos marcados; el coste ya no es del formato sino del trabajo del canal en cada cara.
+- El denso cuesta +61 % con o sin canales: descartado.
+
+### K3 — 8 km en la GPU (`2026-12-03-gpu-coste8.txt`)
+| Carga | Trozos con marca | N (ms) | S7 | PF | TF | Memoria S7 / PF / TF |
+|---|---|---|---|---|---|---|
+| N = 0 | 0 % | 3,007 | +9,1 % | +2,0 % | +1,4 % | 61,0 / 61,3 / 2,9 MB |
+| N = 800 (densidad de N = 200 a 4 km) | 11,3 % | 3,003 | +12,0 % | +3,0 % | +0,8 % | 81,8 / 63,7 / 5,3 MB |
+| N = 8.000 | 68,8 % | 3,006 | +38,0 % | +13,0 % | +11,6 % | 263,7 / 85,1 / 26,7 MB |
+
+Escala como a 4 km (N es 4,0 veces el de 4 km: lineal con las celdas). A 8 km el índice por celda de PF ya son 61 MB; TF se queda en unos pocos MB.
+
+### K2 — coste en la gemela (16 hilos, `2026-12-03-cpu-coste.txt`)
+| Carga | N (ms) | D | S7 | S7F | P | PF |
+|---|---|---|---|---|---|---|
+| N = 0 | 43,0 | +29,0 % | +15,7 % | **+1,7 %** | +15,5 % | **+2,3 %** |
+| N = 200 dispersa | 46,3 | +20,0 % | +7,7 % | **+0,6 %** | +8,6 % | **+3,8 %** |
+| N = 200 agrupada | 45,1 | +22,4 % | +13,3 % | **+1,0 %** | +10,0 % | **−0,8 %** |
+| N = 2.000 | 46,0 | +25,6 % | +15,5 % | +14,2 % | +16,1 % | +14,0 % |
+
+- En la CPU **solo cuenta la marca** (el registro de la gemela se lee en la cara propia; la lámina de la vecina ya está calculada): S7F y PF cumplen con N = 0 y 200 y empatan dentro del ruido (±3 puntos). Con N = 2.000 ninguna cumple ≤ 10 % (+14 %).
+- Coste absoluto de la gemela a 4 km: ~45 ms por subpaso con 16 hilos (un núcleo de prueba, no el de `src/`).
+
+### K9 — planificador con la lámina de canal (SCp; `2026-12-03-cpu-linea.txt`)
+| Línea, w | Carga | SC | SC* | **SCp** | Subpasos en 2 h SC / SC* / SCp |
+|---|---|---|---|---|---|
+| 45°, 0,5 | aislada | no (Courant 1,67; 39,8 m³ al campo) | sí | **sí (= SC*)** | 7.434 / 9.489 / **9.489** |
+| | con río | sí | sí | **sí (= SC)** | 16.800 / 23.760 / **16.800** |
+| 45°, 1 | aislada | no | no (t50 +20 %) | **no (t50 +20 %, = SC*)** | 7.482 / 9.489 / 9.489 |
+| | con río | sí | sí | **sí** | 16.800 / 23.760 / **16.800** |
+| 1:2, 0,5 | aislada | no | sí | **sí** | 6.793 / 9.015 / 9.015 |
+| | con río | sí | sí | **sí** | 16.800 / 22.560 / **16.800** |
+| 1:2, 1 | aislada | no | no (t50 +20 %) | **no (t50 +20 %, = SC*)** | 6.830 / 9.015 / 9.015 |
+| | con río | sí | sí | **sí** | 16.800 / 22.560 / **16.800** |
+
+- SCp da **exactamente** SC* cuando la acequia es el agua más profunda (mismo hash de resultados: Courant en régimen 0,89, 0 m³ al campo, almacenado −2,3 a +0,5 %) y **exactamente** SC con río (Courant 0,49–0,52, los mismos 16.800 subpasos): ahorra el 26–29 % de subpasos que SC* añadía a todo el mapa.
+- Los dos «no» de SCp son la llegada (M2: +2 min sobre 10, +20 %) con w = 1 m en la carga aislada; S-7 ya los tenía con SC* y vienen del arranque en seco con R = 8 (Pendiente 5 de S-7), no del planificador.
+- Balance 0 y 0 celdas negativas en todas las pasadas.
 
 ## Hipótesis
 | Hipótesis (origen) | Veredicto | Dato |
 |---|---|---|
-| Con una marca por trozo, los trozos sin canal no pagan nada (S-7, Pendiente 1) | | |
-| El coste variable del disperso es sobre todo el tamaño del registro (272 B; S-7) | | |
-| Las acequias dispersas al azar marcan una fracción pequeña de los trozos (análisis propio) | | |
-| El planificador con la lámina máxima de canal hace estable SC en la carga aislada sin el coste de SC* (S-7, recomendación P1) | | |
+| Con una marca por trozo, los trozos sin canal no pagan nada (S-7, Pendiente 1) | **CONFIRMADA casi** | Sin acequias, +1,6–1,8 % en la GPU y +1,7–2,3 % en la gemela (no 0: la marca y el núcleo más grande cuestan algo) |
+| El coste variable del disperso es sobre todo el tamaño del registro (272 B; S-7) | **CONFIRMADA en la GPU, REFUTADA en la gemela** | GPU N = 2.000: S7 +38,6 % → P +16,1 %; gemela: S7 +15,5 % ≈ P +16,1 % |
+| Las acequias dispersas al azar marcan una fracción pequeña de los trozos (análisis propio) | **REFUTADA con N = 2.000; CONFIRMADA con N = 200** | 10,9 % (200), 4,3 % (200 agrupadas), 67 % (2.000) |
+| El planificador con la lámina máxima de canal hace estable SC en la carga aislada sin el coste de SC* (S-7, recomendación P1) | **CONFIRMADA** | Aislada = SC* (Courant 0,89, 0 m³ al campo); con río = SC (16.800 subpasos frente a 22.560–23.760) |
 
 ## Conclusión
-(pendiente)
+**Veredicto: SUFICIENTE** para decidir el formato de los canales de ADR-0020 (TR-agua-015) y el planificador de la cara corta (TR-agua-016): los datos separan las opciones con los criterios fijados antes de medir, y la recomendada cumple en las cargas realistas (N = 0 y 200, dispersas y agrupadas, a 4 y 8 km) en la GPU y en la gemela, con el mismo hash que S-7 y balance 0. **Incumplimiento que queda:** en la carga de estrés (2.000 acequias, 400 km) ninguna opción cumple ≤ 10 % (TF +10,7 %, PF +13,4 %, gemela +14 %). Una sola máquina (portátil x64, RTX 4070 Laptop).
+
+**Revisión de la medición (sin agentes: el encargo pide no lanzarlos).** ¿Es justa? Todas las variantes comparten carga, semilla, Δt y lámina, se miden intercaladas y con N dentro de cada grupo; los formatos se comprueban iguales bit a bit antes de cronometrarlos (K7, K8). La referencia N corre el bucle de 2 enlaces (en S-7, 6 con los 4 vacíos); medida igual (0,754 ms), así que no favorece a nadie. Ninguna variante recibió más optimización que las demás, salvo que TF y PF son las únicas con registro de 16 B (esa es la opción). ¿Se sigue la conclusión? Sí: la marca explica el coste fijo y el registro el variable en la GPU; en la gemela solo la marca. El 10 % de N = 2.000 lo fijó esta ficha (`[PREGUNTA]` aplicada) y no se mueve: TF lo incumple por 0,7 puntos.
+
+### Recomendación (ordenada por los datos; la elección es del usuario)
+**Búfer de canales de la GPU (TR-agua-015):**
+1. **TF — registro empaquetado por trozo con máscara y marca.** 48 B por trozo + 16 B de registro + 8 B de caudal de canal por celda con canal; sin índice por celda. El más rápido (+1,4–1,6 % con N = 0–200; +10,7 % con 2.000) y el que menos memoria pide (1,3 MB a 4 km con 200 acequias; 27 MB a 8 km con 8.000). Coste: insertar o quitar una celda con canal reordena los registros del trozo (no medido: un `ChannelEdit` reescribe el bloque de su trozo, o se reserva hueco por trozo).
+2. **PF — registro empaquetado por índice con marca.** +0,4–1,6 puntos sobre TF (+2,7 con 2.000) y el índice por celda (15 MB a 4 km, 61 MB a 8 km). Más simple de editar: un registro nuevo se añade al final y solo cambia el índice de la celda.
+3. **S7F** (el disperso de S-7 con marca): cumple sin acequias, no con 200 (+5,9–6,6 %).
+4. Descartadas: S7 sin marca (+8–12 %), P sin marca (+7–8 %), denso (+61 %).
+- En las tres primeras: la celda con diagonal, conducto (C3KF) o techo lleva un registro extendido (el de S-7), sin cambiar el resultado (K7).
+- **Gemela:** marca por trozo con el registro que se quiera (S7F o PF empatan); el estado canónico sigue siendo el disperso por cara de ADR-0008 D4.
+
+**Planificador (TR-agua-016, opción SC de S-7):** **SCp** — el resumen por trozo lleva la lámina máxima de canal y el planificador toma N = máx(N con `Δx` y la lámina máxima; N con el largo de cara más corto y la lámina de canal). Cuesta lo de SC* solo cuando una acequia es el agua más profunda; con río, nada. Alternativa: SC* (+26–41 % de subpasos en todo el mapa siempre).
+
+### ADR propuesto
+- **ADR-0020 — Canales de cara y obras hidráulicas en el solver** (transversal; el mismo de S-7). Esta ficha cierra su parte P6 / TR-agua-015 y la parte del planificador de TR-agua-016.
+- **Alternativas que llevar:** búfer TF / PF / S7F / denso; planificador SCp / SC*.
+- **Propagaciones si se elige lo recomendado:** agua-nucleo §2 (por cara: «`channelBed` en cm» → en la unidad de ADR-0008 D4, 0,1 mm; memoria de canales 32 MB → ~1–7 MB con TF a 4 km; por trozo: marca «tiene canales» y bloque de registros; resumen: `maxChannelDepth`), §3 (`step_fused`: camino rápido por trozo sin canales), §4 (planificador con la cara corta), §6 (coste del canal: +1,4–3 % con 200 acequias, no «un caudal más por cara»); ADR-0001 D15 (nota: la marca por trozo es una optimización del núcleo que sí gana ≥ 5 %).
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — criterios de K1 con acequias (N = 200 ≤ 5 %, N = 2.000 ≤ 10 %).]
+- [PREGUNTA] ¿Hace falta que la carga de estrés (2.000 acequias, 400 km en 4 km²) cumpla ≤ 10 %, o basta con dato? Ninguna opción lo cumple (TF +10,7 %).
+- [PREGUNTA] TF o PF: TF es más rápido y casi no usa memoria; PF es más simple de editar. Sin medir el coste de los `ChannelEdits` en TF.
 
 ## Pendiente (fuera de la lista cerrada)
+1. Coste de un `ChannelEdit` con TF (reescritura del bloque del trozo o hueco reservado) frente a PF.
+2. Coste con activación dispersa de trozos y con el render (S-9); aquí todos los trozos se despachan.
+3. El resumen por trozo con `maxChannelDepth` en la GPU (aquí el planificador SCp se mide en la gemela, global; por trozo sería menos conservador).
+4. Llegada con w = 1 m en la carga aislada (+20 % con SC* y SCp): arranque en seco con R = 8 (Pendiente 5 de S-7).
+5. Bajar el coste con N = 2.000 (TF +10,7 %): menos trabajo por cara con canal (p. ej. leer el registro de la vecina solo si tiene zanja). No medido.
+6. Promover a la base de spikes: `sim/Empaquetado.cs` (cuantización y formatos) y los modos 3/4 del núcleo de la GPU (propuesta para la principal).
