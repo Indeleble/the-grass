@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-03
 relacionados: [docs/20-arquitectura/vision-general.md, docs/20-arquitectura/agua-nucleo.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/40-decisiones/adr-0016-geometria-compartida.md, docs/10-sistemas/agua/obras-hidraulicas/especificacion.md, docs/10-sistemas/agua/riego/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/30-investigacion/spike-humedad-acuifero-b.md]
 origen: prototipo S-7 que pide ADR-0020 «Canales de cara y obras hidráulicas en el solver» (vision-general.md, fila 19); sesión en paralelo spike-esquina, sin usuario delante
-resultado: "en curso"
+resultado: "PARCIAL: esquina con escalera 4-conexa y largo corregido (SC) cumple con río y con planificador que vea la cara corta; diagonal D sin ventaja; conducto como enlace con pérdida y salida libre (C3KF) en la banda del orificio; compuerta por ChannelEdits (la media apenas regula); contrato BT de extracciones con traslados, balance 0 y GPU = gemela en enteros; coste del canal disperso +8 a +38 % (no cumple 5 %, núcleo sin optimizar)"
 ---
 
 # Spike S-7: ¿puede el solver del agua (ADR-0001, rejilla de 2 m de ADR-0008) llevar las obras hidráulicas del MVP —acequia con esquina en diagonal, conducto bajo muro, compuerta, shaduf— y las extracciones con balance 0, CFL estable por cara, determinismo y un coste aceptable a 4 km?
@@ -126,12 +126,46 @@ Reglas de medida: `Release`; tiempos de GPU con 30 subpasos de calentamiento y 3
 ## Registro de ejecución
 | Fecha | Commit | Comando | Resultado (`resultados/`) | Máquina |
 |---|---|---|---|---|
+| 2026-12-03 | 9e60c40 | `scripts/medir-cpu.ps1` (linea, conducto, compuerta, fuentes, pozos, det) | `2026-12-03-{linea,conducto,compuerta,fuentes,pozos,det}.txt` | i7-13700HX, 16 hilos; 1 proceso `dotnet` ajeno a la sesión (sin carga medible) |
+| 2026-12-03 | 6affebc + `writeonly` corregido (e4578ff) | `scripts/medir-gpu.ps1 -Only equiv` | `2026-12-03-gpu-equiv.txt` | RTX 4070 Laptop, driver 581.57, dispositivo local; la línea de CPU corría a la vez (la equivalencia no mide tiempos) |
+| 2026-12-03 | 24fd8a4 | `scripts/medir-cpu.ps1 -Only linea -Tag -r1-conrio` | `2026-12-03-linea-r1-conrio.txt` (referencia en escalera, descartada: cambio 4) | ídem |
+| 2026-12-03 | e4578ff | `scripts/medir-gpu.ps1 -Only fuentes` | `2026-12-03-gpu-fuentes.txt` | GPU sola |
+| 2026-12-03 | e4578ff | `scripts/medir-gpu.ps1 -Only coste` | `2026-12-03-gpu-coste.txt` | máquina libre (la tanda de CPU ya había terminado); reloj de la GPU tras la medida 2.475 MHz |
+| 2026-12-03 | fa6efe5 | `scripts/medir-cpu.ps1 -Only linea -Tag -ref-alineada` | `2026-12-03-linea-ref-alineada.txt` (P1 definitivo) | i7-13700HX |
 
 ## Resultados
 Todo **M** (medido en esta máquina), salvo lo marcado **E** (cuenta). Archivos en `prototypes/spike-esquina-canales/resultados/`.
 
-### P1 — Esquina en diagonal
-__P1__
+### P1 — Esquina en diagonal (`2026-12-03-linea-ref-alineada.txt`)
+Ladera de 300 m de acequia, zanja de 0,3 m, pendiente 0,001 a lo largo y 0,01 hacia el campo, 2 h; controles a 75/150/225 m. Referencia: el mismo canal alineado con la rejilla a 0,5 m (cambio 4): t50 en 225 m = 11 min (w = 0,5) y 10 min (w = 1); almacenado 28,7 y 55,8 m³; agua en el campo 0,75 y 1,51 m³. La tabla da el control más lejano (225 m); el caudal en régimen llega al 100 % en **todas** las candidatas (M1 y M5 se cumplen siempre: error ≤ 1,3 %, ninguna bloquea). t50 se mide al minuto: 10 % son 1 min.
+
+| Línea, w | Opción | Carga | Llegada t50 (M2 ≤ 10 %) | Almacenado (M3 ≤ 10 %) | Campo, m³ (M4) | Courant en régimen (M6 ≤ 1) | Subpasos en 2 h | Cumple M1–M7 |
+|---|---|---|---|---|---|---|---|---|
+| 45°, 0,5 | S | aislada / con río | +55 % / +55 % | +52 % / +50 % | 0 / 0 | 0,87 / 0,37 | 6.981 / 16.800 | no / no |
+| | SC | aislada / con río | +55 % / 0 % | +137 % / −3,5 % | **39,8** / 0 | **1,67** / 0,52 | 7.434 / 16.800 | no / **sí** |
+| | SC* | aislada / con río | +9 % / 0 % | −2,2 % / −3,7 % | 0 / 0 | 0,89 / 0,37 | 9.489 / 23.760 | **sí / sí** |
+| | D | aislada / con río | +9 % / 0 % | −1,6 % / −4,0 % | 0,13 / 0 | 0,63 / 0,26 | 6.776 / 16.800 | **sí / sí** |
+| 45°, 1 | S | aislada / con río | +70 % / +70 % | +56 % / +54 % | 0 / 0 | 0,87 / 0,37 | | no / no |
+| | SC | aislada / con río | +60 % / +10 % | +97 % / −0,9 % | **53,1** / 0 | **1,70** / 0,51 | | no / **sí** |
+| | SC* | aislada / con río | +20 % / +10 % | +0,5 % / −1,1 % | 0 / 0 | 0,89 / 0,37 | | no (t50) / **sí** |
+| | D | aislada / con río | +40 % / +10 % | +20 % / −1,4 % | **10,9** / 0 | 0,63 / 0,26 | | no / **sí** |
+| 1:2, 0,5 | S | aislada / con río | +45 % / +45 % | +42 % / +40 % | 0 / 0 | 0,88 / 0,37 | | no / no |
+| | SC | aislada / con río | +55 % / 0 % | +39 % / −3,7 % | **11,2** / 0 | **1,24** / 0,49 | | no / **sí** |
+| | SC* | aislada / con río | +9 % / 0 % | −2,3 % / −3,7 % | 0 / 0 | 0,89 / 0,37 | | **sí / sí** |
+| | D | aislada / con río | +18 % / +9 % | +8,6 % / +6,1 % | 0,21 / 0 | 0,88 / 0,37 | | no / **sí** |
+| | DC | aislada / con río | +36 % / 0 % | +24 % / −3,8 % | **7,4** / 0 | 0,96 / 0,40 | | no / **sí** |
+| 1:2, 1 | S | aislada / con río | +60 % / +60 % | +46 % / +44 % | 0 / 0 | 0,88 / 0,37 | | no / no |
+| | SC | aislada / con río | +60 % / +10 % | +40 % / −1,1 % | **20,6** / 0 | **1,22** / 0,49 | | no / **sí** |
+| | SC* | aislada / con río | +20 % / +10 % | +0,4 % / −1,1 % | 0 / 0 | 0,89 / 0,37 | 9.015 / 22.560 | no (t50) / **sí** |
+| | D | aislada / con río | +60 % / +20 % | +38 % / +9,0 % | **15,1** / 0 | 0,89 / 0,36 | | no / no (t50) |
+| | DC | aislada / con río | +50 % / +10 % | +31 % / −1,2 % | **16,7** / 0 | 0,98 / 0,39 | | no / **sí** |
+
+- **S (lo que hay) no cumple en ningún caso:** almacena un 40–56 % más y llega un 45–70 % más tarde que el canal recto. Confirma TR-agua-016 y el +27 % que P4 había visto con 1 m.
+- **La corrección del largo arregla la fidelidad** (SC, SC*, DC con río: almacenado −1 a −4 %, llegada 0–10 %).
+- **Pero el largo corto exige su CFL.** Con la acequia como agua más profunda (carga aislada) y el planificador de hoy (solo Δx), SC se sale (Courant 1,2–1,7) y desborda al campo 11–53 m³. SC* (el planificador usa el largo más corto) es estable siempre, a cambio de +36 % de subpasos en esa carga y +41 % en la carga con río, **para todo el mapa** (el planificador es global). Con río, SC sin tocar el planificador ya es estable (0,49–0,52): el río fija un Δt que cubre la cara corta mientras la lámina de la acequia sea menor que la mitad de la del cauce, aproximadamente (**E**: √(1,59/0,35) / √2 ≈ 1,5).
+- **D (enlace en diagonal) no aporta sobre SC:** a 45° iguala a SC con río, pero en 1:2 sin corregir llega un 20 % tarde (el camino ortogonal + diagonal es un 8 % más largo que la recta) y corregido (DC) da lo mismo que SC. Además, en la carga aislada D y DC desbordan en el arranque (7–17 m³): el tope del donante pasa a 1/6 en las celdas con dos enlaces diagonales y estrangula el canal cuando el Δt es grande. Y exige más núcleo (hasta 6 enlaces por celda, búfer de enlaces, regla de muro en la esquina de ADR-0016).
+- **Arranque con el resumen retrasado (dato):** en la carga aislada, los 2R primeros pasos tienen Courant 1,7–3,9 en todas las opciones (la acequia empieza seca y el planificador no lo sabe hasta R pasos después); el tope del donante lo absorbe, sin negativos y con balance 0. Con río no pasa (0 saltos del tope).
+- Balance 0 y ninguna celda negativa en las 40 pasadas. Referencia en escalera (descartada, cambio 4) en `2026-12-03-linea.txt` y `2026-12-03-linea-r1-conrio.txt`.
 
 ### P2 — Conducto bajo muro (`2026-12-03-conducto.txt`)
 Embalse de 60 × 60 m con 1,5 m de agua, muro de 2 m de grueso y +2,5 m, acequia de 0,5 m con la solera en el fondo; aguas abajo, cauce 1 m más bajo. Bandas analíticas de t50 (vaciado al 50 %): ranura (vertedero) 27,5–45,8 min; orificio 44,5–74,2 min (C_d 1,0–0,6).
@@ -175,13 +209,29 @@ Acequia recta de 400 m (w = 0,5 m, 0,03 m³/s), compuerta en 200 m; apertura 1 �
 | BT — B + traslados en el mismo `apply_sources` | **0** | 0 incumplimientos | sí | **idéntico** (serie y paralelo) |
 
 - Con A el shaduf crea agua (aporte entero en la descarga aunque la toma se recorte) y el saldo de cada sistema no se puede corregir: el recorte llega por trozo. **A queda descartada por M12 y M13.** A′ (aporte del shaduf R pasos después) necesita saber lo servido por entrada: es B.
-- Coste de `apply_sources` sobre la lámina de 4 km (GPU, ms de envío + espera): en serie (una invocación) 1,46 ms con 1.000 entradas y 11,8 ms con 10.000; **en paralelo** (un hilo por celda pedida y otro por entrada, con `atomicAdd` para aportes y traslados) **0,07 y 0,11 ms**, con el mismo hash que la gemela.
+- Coste de `apply_sources` sobre la lámina de 4 km (GPU, ms de envío + espera): en serie (una invocación) 1,49 ms con 1.000 entradas y 13,5 ms con 10.000; **en paralelo** (un hilo por celda pedida y otro por entrada, con `atomicAdd` para aportes y traslados) **0,07 y 0,12 ms**, con el mismo hash que la gemela.
 
 ### P5 — Pozos (`2026-12-03-pozos.txt`)
 1 tramo, 6 pozos, 120 días, rachas de recarga: **balance 0**, 0 incumplimientos del orden por identificador, 7 cambios de estado seco/con agua en 120 días (histéresis de 0,02: sin parpadeo de un día a otro), 81 días secos (los pedidos de la carga superan la recarga a propósito). El solver no interviene (ADR-0013 D6): no hace falta nada en ADR-0020 salvo citarlo.
 
 ### P6 — Coste, memoria y determinismo
-__P6__
+**Coste a 4 km (M16, `2026-12-03-gpu-coste.txt`):** 2.000 × 2.000 celdas con 5 cm de lámina en todo el mapa, todos los trozos despachados (peor caso, sin activación), Δt fijo de 0,4 s; 3 pasadas de 200 subpasos intercaladas, tras 30 de calentamiento. Acequias de 100 celdas (200 m) en recta E, recta S y escalera a 45°.
+
+| Núcleo | Acequias (celdas con canal) | ms por subpaso, mediana (máx.) | Frente a sin canales | Memoria de canales |
+|---|---|---|---|---|
+| Sin canales | 0 | 0,754 (0,754) | — | 0 |
+| Disperso | 0 | 0,818 (0,818) | **+8,4 %** | 15,3 MB |
+| Disperso | 200 (19.934) | 0,836 (0,837) | **+10,8 %** | 20,4 MB |
+| Disperso | 2.000 (195.417) | 1,043 (1,044) | **+38,3 %** | 65,9 MB |
+| Disperso con enlaces D | 2.000 (165.095) | 1,013 (1,013) | +34,3 % | 58,1 MB |
+| Denso | 0 / 200 / 2.000 | 1,215–1,217 | **+61 %** | 106,8 MB |
+
+- **No cumple M16** (≤ 5 % con N = 2.000) tal como está escrito el núcleo del spike. El coste fijo del disperso (+8,4 % sin ninguna acequia) es leer el índice de la celda y de sus vecinas; el variable, los registros de 44 `float` por celda con canal. El denso lee tres palabras por celda en todo el mapa.
+- Escala de la carga: N = 200 son 40 km de acequia en 4 km² (más que una colonia del MVP); N = 2.000, 400 km. Las pasadas son muy estables (dispersión < 0,3 %).
+- El «sin canales» del spike es un núcleo fusionado sin activación ni trozos: el coste relativo vale; el absoluto no es el de G con el render (S-9).
+- Optimizaciones no medidas (a «Pendiente»): una marca por trozo «tiene canales» (rama uniforme: los trozos sin canal pagarían 0), registros empaquetados (agua-nucleo §2: 8 B por celda) y leer el registro de la vecina solo si su bit de canal está puesto.
+
+**Memoria (M17, cuenta):** disperso = índice de 4 B por celda (15 MB a 4 km, 61 MB a 8 km) + 272 B por celda con canal en el formato del spike (52 MB con 200.000 celdas; empaquetado, ~16 B: **E**). Denso empaquetado como agua-nucleo §2: 31 MB a 4 km y 122 MB a 8 km, más 61/244 MB del caudal del canal por cara si se guarda en denso.
 
 **Determinismo de la gemela (M18, `2026-12-03-det.txt`):** D a 45°, SC 1:2, C2 y compuerta: el mismo hash con 16, 16 y 1 hilos.
 
@@ -199,10 +249,60 @@ __P6__
 La GPU es determinista y su resultado no depende del reparto en fotogramas (ADR-0001 D6). Frente a la gemela no es igual bit a bit (`pow` frente a `Cbrt`, D11), como se esperaba; la diferencia crece donde el flujo es caótico (arranque de D con desbordes, vaciado del embalse). Las extracciones y traslados (enteros) sí son idénticos bit a bit.
 
 ## Hipótesis
-(pendiente)
+| Hipótesis (origen) | Veredicto | Dato |
+|---|---|---|
+| En diagonal falta corregir el largo de la zanja en las esquinas (agua-nucleo §6, TR-agua-016) | **CONFIRMADA** | S: +40–56 % de almacenado, +45–70 % de llegada; con el largo corregido, −4 a +0,5 % y 0–10 % |
+| El enlace en diagonal (modo diagonal de E2) resuelve mejor la esquina que la escalera (ADR-0016, análisis propio) | **REFUTADA** | Sin corrección falla en 1:2 (+20 % de llegada); corregido (DC) iguala a SC; estrangula el canal en el arranque (tope 1/6) |
+| El planificador solo con la lámina máxima y Δx basta para los canales (agua-nucleo §4) | **REFUTADA en la carga aislada, CONFIRMADA con río** | SC aislada: Courant 1,2–1,7 y desbordes; con río 0,49–0,52 |
+| Un conducto bajo muro se puede representar con agua en la celda de muro (C1, C2; análisis propio) | **REFUTADA** | Oscila (1.865–8.866 cambios de signo), vacía 2–2,5 veces más despacio; Preissmann con Courant 2,8–6,4 |
+| Un conducto como enlace sobre el muro con pérdida local reproduce un orificio (C3KF, propuesta nueva) | **CONFIRMADA** (una geometría) | t50 = 56,1 min, dentro de 44,5–74,2; sin oscilación; balance 0 |
+| La compuerta es solo un cambio de ancho del canal (F2) | **CONFIRMADA** (técnica); la apertura media apenas regula | 100 % del caudal con 0,5 y +6 mm de lámina |
+| Recortar por celda y anotar lo no servido por trozo basta (agua-nucleo §8, recomendada aplicada) | **REFUTADA** | 497 m³ creados en 1.000 pasos; el recorte no se puede repartir entre sistemas |
+| La lista por entrada con traslados (BT) cierra el balance y da en la GPU lo mismo que en la CPU | **CONFIRMADA** | Desbalance 0, 0 incumplimientos de reparto, hash GPU = gemela (serie y paralelo), 0,07–0,12 ms |
+| El canal cuesta «un caudal más por cara con canal» (agua-nucleo §6) | **REFUTADA tal como está escrito el núcleo** | +8,4 % sin ninguna acequia (índice), +38 % con 5 % de celdas con canal; denso +61 % |
+| GPU igual bit a bit a la gemela en el agua | **REFUTADA, como preveía D11**; **CONFIRMADA** en lo entero | Volumen −8,6·10⁻³ a 8,9·10⁻⁶; extracciones idénticas |
 
 ## Conclusión
-(pendiente)
+**Resultado: PARCIAL.** Los datos separan las opciones de P1–P5 con los criterios fijados; P6 (coste) no cumple M16 con el núcleo del spike y faltan las optimizaciones para saber si alguna lo cumple. Una sola máquina (portátil x64, RTX 4070 Laptop): los tiempos valen para ella.
+
+**Revisión de la medición (sin agentes: S-7 no es un R del paquete y el encargo pide no lanzar subagentes).** ¿Es justa? Las opciones de P1 comparten carga, semilla, R y criterio; la referencia se cambió dos veces (cambios 3 y 4, anotados antes de repetir) porque la referencia en escalera tenía el defecto medido: el cambio favorece a todas por igual y los datos antiguos quedan guardados. El conducto añadió opciones tras ver C1/C2 (cambio 2), con los mismos criterios. El coste mide un núcleo sin optimizar en las tres variantes por igual. ¿Se sigue la conclusión de los datos? Sí para P1–P5; en P6 solo se concluye el orden relativo (disperso < denso) y que el coste fijo del índice ya supera el 5 %.
+
+### Recomendación (ordenada por los datos; la elección es del usuario)
+**P1, esquina en diagonal:**
+1. **SC — escalera 4-conexa con largo corregido** (recomendada). Cumple todo con río y, con la acequia como agua más profunda, si el planificador ve la cara corta. Coste: un largo por cara con canal (`channelLength`, o derivarlo de la cadena al trazar) y que el resumen por trozo lleve la lámina máxima de canal para que el planificador aplique `Δt ≤ α·L_f/√(g·h_canal)` solo cuando la acequia manda (SC*, global, cuesta +36–41 % de subpasos: no conviene como regla fija). **El modo diagonal de E2 (ADR-0016) sigue apagado.**
+2. **DC — enlace en diagonal con largo corregido.** Misma fidelidad que SC; más núcleo (enlaces SE/SW, tope 1/(4 + enlaces), regla de muro de ADR-0016) y desbordes de arranque. Solo si la vista o el diseño piden que el agua «corte» la esquina.
+3. **S — sin corrección.** Más simple; incumple llegada y almacenado (+45–70 %).
+
+**P2, conducto bajo muro (TR-agua-019):**
+1. **C3KF — conducto como enlace que salta la celda de muro**, con techo `h_cond`, pérdida local K (dato de la obra) y carga de salida libre. Cumple la banda del orificio sin oscilar. Coste: un tipo de enlace más (E2/S2 de dos celdas) en el núcleo y su búfer; la celda de muro no se toca. Con él, `conducto_no_admitido` deja de hacer falta y CA-26 se puede probar.
+2. **C0 — no admitido** (hoy): el embalse solo sale por coronación; CA-26 «no aplica».
+3. Descartadas: C1 (ranura) y C2 (Preissmann): oscilan y vacían a la mitad de velocidad.
+
+**P3, compuerta:** F2 tal cual (ancho × apertura por `ChannelEdits`), con el estado de la cara a 0 al cerrar. **Alternativa** si la apertura media debe regular: pérdida local K(apertura) en la cara de la compuerta (como C3K), sin medir.
+
+**P4, contrato de extracciones (TR-agua-020, TR-riego-003):**
+1. **BT — lista canónica por entrada (celda, sistema, quien pide) con traslados**, servida en `apply_sources` en paralelo (un hilo por celda pedida, reparto a igual fracción con resto a las primeras entradas; aportes y traslados con `atomicAdd`); lo servido por entrada vuelve con el resumen (R pasos) y la simulación ajusta el saldo. El shaduf es un traslado (toma → descarga) en el mismo paso: no crea agua y no hay agua en tránsito.
+2. **B** — igual, con el shaduf entregando R pasos después (agua en tránsito R pasos, saldo propio). Balance 0, pero el shaduf tarda 8 pasos en verter.
+3. Descartada: **A** (la de agua-nucleo §8).
+
+**P5, pozos:** nada nuevo; ADR-0020 cita ADR-0013 D6.
+
+**P6, almacenamiento en la GPU (TR-agua-015):** **disperso** (índice por celda + tabla de celdas con canal; 15 MB + ~16 B por celda con canal empaquetado, **E**) frente a denso (+61 % de coste en todo el mapa). Antes de aprobarlo, medir la marca por trozo y el registro empaquetado (Pendiente 1).
+
+### ADR propuesto
+- **Título:** ADR-0020 — Canales de cara y obras hidráulicas en el solver. Transversal (`docs/40-decisiones/`).
+- **TR que cubre:** TR-agua-015 (parcial: falta P6 optimizado), 016, 019, 020; TR-ohid-001 (añade `channelLength` y, para conductos, `channelRoof`/`channelLoss` al canal por cara, o un enlace de conducto aparte); TR-riego-003 (extracciones a lámina de una celda de acequia por la lista BT en la fase 2a); TR-agua-018 (solo cita).
+- **Alternativas que llevar:** P1 SC / DC / S; P2 C3KF / C0; P3 F2 / F2 + pérdida; P4 BT / B; P6 disperso / denso.
+- **Propagaciones que dispara si se elige lo recomendado:** agua-nucleo §2 (entradas: `CellDeltas` pasa a lista por entrada con traslados; resumen con lo servido por entrada y la lámina máxima de canal), §4 (planificador con la cara corta), §6 (canal: largo y conducto), §8 (contrato); ADR-0008 D4 (campos del canal por cara); ADR-0016 E2 (la diagonal sigue apagada; el largo corregido sale de la cadena); obras hidráulicas regla 13 y CA-26; extensión de trazado (`conducto_no_admitido` y hallazgo 11 de `revisiones-extension.md`); hidrología regla 12 (reparto a igual fracción: lo cumple BT).
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — criterios M2, M3, M4, M6, M9 y M16, ver la tabla.]
+- [PREGUNTA] ¿Debe la compuerta a media apertura regular de verdad (pérdida local) o basta el ancho × apertura de F2?
+- [PREGUNTA] K del conducto (1,5) y la altura del conducto: ¿datos por tipo de obra en `data/`? (obras hidráulicas no los tiene).
+
+## Pendiente (fuera de la lista cerrada)
+1. Coste del canal con una marca «tiene canales» por trozo y registros empaquetados; con activación dispersa y con el render (S-9).
+2. Planificador con la lámina máxima de canal en el resumen (SC sin SC* global): medir la carga aislada.
+3. Conducto C3KF con otras geometrías (muro de 2 celdas, embalse con salida sumergida, varias tomas).
+4. Esquinas con giro de 90° y uniones de acequia (3+ caras por celda).
+5. El efecto de R = 8 en el arranque de una acequia sin río cerca (desbordes de arranque con D/DC y SC).
