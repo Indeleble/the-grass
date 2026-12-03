@@ -1,0 +1,65 @@
+# Historia 004: Guardar en la frontera de paso y continuidad en memoria
+
+> **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: L
+> **Rama**: historia/guardado-y-carga-004-continuidad-en-memoria
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), reglas 9 y 20; `partida/tiempo` (aprobada), regla 8 y caso 10
+**Pruebas**: `docs/10-sistemas/partida/guardado/pruebas.md`, CA-09, CA-10; `partida/tiempo/pruebas.md`, CA-15d, CA-36
+**Requisitos**: TR-guardado-002, TR-tiempo-014
+**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D2, D9 (congelado); ADR-0002 (D7, D11); ADR-0003 (D11)
+**Resumen del ADR**: se guarda solo en frontera de paso, con la cola pendiente entera; en modo congelado se exporta el estado vivo, sección por sistema en orden de `SystemId`.
+**Versión del ADR**: 2026-12-02
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: guardar solo en frontera de paso; orden de implementación: exportar, importar e ida y vuelta primero.
+- Prohibido: guardar publicaciones, índices, estado de azar o fecha real.
+- Límite: —
+
+## Criterios de aceptación
+- [ ] CA-09: GIVEN una orden dada en pausa WHEN se exporta, se importa en un mundo nuevo y se reanuda THEN se aplica en el primer paso y el hash coincide con el de la ejecución sin guardar.
+- [ ] CA-10: GIVEN la misma semilla y órdenes WHEN una ejecución guarda varias veces y otra no THEN el hash final es idéntico.
+- [ ] CA-GUA004-1: N pasos seguidos dan el mismo hash que N/2 + guardar + cargar + N/2, con cola pendiente y dos órdenes en pausa.
+- [ ] CA-GUA004-2: GIVEN una petición de guardado a mitad de un paso THEN se atiende entre el final de la fase 7 y el inicio del paso siguiente, con el contador de paso k.
+- [ ] CA-GUA004-3: dos guardados del mismo estado dan los mismos bytes.
+- [ ] Determinismo: es el objeto de la historia.
+- [ ] Rendimiento: la parada no se presupuesta aquí (sin sistemas reales).
+
+## Notas de implementación
+- Sin formato de archivo: las secciones se guardan en memoria, una por `ISavableState`, en orden ordinal de `SystemId`. El formato en disco es de las historias 006 a 008 (bloqueadas).
+- Calendario y cola: sus dueños (épicas bucle-y-hash y comandos) implementan `ISavableState`; si sus historias no lo hacen, se para y se consulta.
+
+## Fuera de alcance
+- Historia 005: rechazo y sustitución del mundo. Historia 015: camino completo a disco.
+
+## Archivos
+- src/Simulation/Saving/SaveCoordinator.cs
+- src/Simulation/Saving/SaveMode.cs
+- src/Simulation/Saving/StateSectionSet.cs
+- tests/Simulation.Tests/Guardado/ContinuityTests.cs
+- tests/Simulation.Tests/Guardado/FakeWorld.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md; production/stories/guardado-y-carga/historia-003-ids-de-contenido-y-ausentes.md; épicas bucle-y-hash (ejecutor, calendario) y comandos (cola y códecs)
+- Desbloquea: historias 005 y 015
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
