@@ -3,7 +3,7 @@ titulo: ADR-0023 — Microclima: resolución, radios grandes y foto diaria
 sistema: transversal
 estado: borrador
 fecha: 2026-12-02
-relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/rejilla-del-terreno.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/spike-bucle-entidades.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md]
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/rejilla-del-terreno.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/spike-bucle-entidades.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md]
 sustituye: nada
 origen: sesión en paralelo adr-avisos-microclima (sin usuario delante); lo no decidido lleva la recomendada aplicada y marcada [PREGUNTA]
 ---
@@ -17,7 +17,7 @@ Fija en qué rejilla se calcula el microclima de `mundo/clima`, cómo se obtiene
 Pendiente (borrador del 2026-12-02).
 
 ## Última verificación
-2026-12-02, frente a `mundo/clima` (aprobada: reglas 4, 10 a 17, F2, F6 a F9, Pendiente de arquitectura), el spike `spike-bucle-entidades` (M2) y los ADR 0001 (D6, D8, D14), 0002 (D2, D5, D6, D11), 0004 (D3, D5, D6, D9), 0005, 0008, 0010, 0012 (D1) y 0013 (D2, D4, D9). No usa APIs de Godot.
+2026-12-03, frente a `mundo/clima` (aprobada: reglas 4, 10 a 17, F2, F6 a F9, Pendiente de arquitectura), el spike `spike-bucle-entidades` (M2) y los ADR 0001 (D6, D8, D14), 0002 (D2, D5, D6, D11), 0004 (D3, D5, D6, D9), 0005, 0008, 0010, 0012 (D1) y 0013 (D2, D4, D9). No usa APIs de Godot.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -43,7 +43,7 @@ No cubre: TR-clima-006 (render de lluvia, escarcha, viento y polvo: ADR-0019); e
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0001 (entrada de lluvia, D8, D14), ADR-0002 (fase 5, cierre en paralelo, hash), ADR-0004 (`double`, `DetMath`, reparto entero), ADR-0005 (azar por clave), ADR-0008 (rejilla, trozos de 16 × 16, versión por trozo), ADR-0010 (objeto inmutable diario), ADR-0012 (guardado), ADR-0013 (foto de H, pasada de tormenta, lluvia pendiente). Todos aprobados |
+| Depende de | ADR-0001 (entrada de lluvia, D8, D14), ADR-0002 (fase 5, cierre en paralelo, hash), ADR-0004 (`double`, `DetMath`, reparto entero), ADR-0005 (azar por clave), ADR-0006 (las rejillas no son tablas de entidades), ADR-0008 (rejilla, trozos de 16 × 16, versión por trozo), ADR-0010 (objeto inmutable diario), ADR-0012 (guardado), ADR-0013 (foto de H, pasada de tormenta, lluvia pendiente). Todos aprobados |
 | Permite | ADR-0019 (clima en pantalla) |
 | Bloquea | Historias de clima (microclima y tormentas); las de tormenta del agua (necesitan D7); viabilidad de vegetación y cultivos; el calor mínimo de necesidades |
 | Nota de orden | D7 se puede implementar antes que D1 a D6 |
@@ -60,6 +60,8 @@ La especificación pide una foto diaria «por sitio» con medias en radios de 30
 - La lluvia entra en la subfase 2a (ADR-0002 D3); con α = 0,85 nunca entera en un paso (ADR-0001 D8). La infiltración de la tormenta se hace al empezar y el exceso se vierte según el hietograma, con reparto entero y tablas Q16 en la GPU (ADR-0013 D4, D5).
 - Clima no anuncia nada: hidrología solo ve la tormenta el día en que cae (regla 17).
 - La especificación admite la rejilla gruesa y un núcleo equivalente para el valle, con tolerancia declarada aquí; y pide ± 1e-6 en sus fórmulas.
+- Las rejillas no son tablas de entidades: son arrays por índice de celda (ADR-0006, ADR-0008).
+- Las medias en radios son operaciones sobre la rejilla, no geometría compartida con las herramientas: este ADR no añade nada a ADR-0016.
 
 ### Spike
 `docs/30-investigacion/spike-bucle-entidades.md` (SP-2, M2): foto del clima con 4 M celdas y un radio (tabla de sumas), 29–34 ms en un hilo y 6–7 ms con 24; es la mayor parte del cierre con 10⁵ plantas. Deja abierta la rejilla gruesa («una de 8 m costaría ~1/16, no medido»). No hay medida de la foto completa (cinco medias y las fórmulas): los costes de este ADR son estimaciones (**E**) y se miden en la primera historia.
@@ -83,17 +85,18 @@ Por celda de microclima, sumas enteras de sus 16 sitios (exactas, sin orden que 
 | Cobertura: suma de la de los sitios sin agua visible | Capa de cobertura de vegetación, con cultivos | Cada día |
 | H: suma | Foto de H del cierre (ADR-0013) | Cada día |
 
-- La agregación recorre el mapa por bandas de filas de trozos (ADR-0002 D6). Es la parte más cara de la foto (D5).
+- La agregación recorre el mapa por bandas de filas de trozos (ADR-0002 D6). Junto con los discos y las fórmulas, es de lo que más cuesta de la foto («Rendimiento»).
+- **Antigüedad del agua visible:** la foto se calcula en el paso p que cierra el día d, y el último paso diferido de hidrología fue el de p anterior + R. El agua visible es, por tanto, la del cierre del día d − 1: un día más vieja que la que pide la regla 10. La cobertura y H sí son las del cierre de d.
 - H de la fórmula de `desnudo` es la media de la celda de microclima.
 
 ### D3. Medias en radios
 - **Disco sobre la rejilla de microclima** para `radio_microclima_m` (cobertura y agua), `radio_ladera_m` y `radio_relieve_m` (cota): entran las celdas cuyo centro dista del centro como mucho el radio (comparación en enteros). Se calcula con sumas acumuladas por fila: un tramo por fila del disco.
   - Cobertura y agua: solo cuentan las celdas dentro del mapa (pregunta 5 de clima).
   - Cota: fuera del mapa, reflejo impar sobre las cotas medias de celda (`z_fuera = 2 × z_borde − z_reflejado`), con un margen del ancho del radio.
-- **Nivel de trozos para los radios grandes.** Un radio de 256 m o más se calcula sobre la cota media por trozo (32 m): disco de trozos alrededor de cada trozo, y el valor de cada celda de microclima se interpola bilinealmente entre los cuatro centros de trozo vecinos, en `double` y en orden fijo. Con los valores propuestos solo `radio_valle_m` (1.000 m) usa este nivel. El umbral (8 trozos de radio) es una constante técnica.
+- **Nivel de trozos para los radios grandes.** Un radio de 256 m o más se calcula sobre la cota media por trozo (32 m), con el mismo reflejo impar fuera del mapa: disco de trozos alrededor de cada trozo, y el valor de cada celda de microclima se interpola bilinealmente entre los cuatro centros de trozo vecinos, en `double` y en orden fijo. Con los valores propuestos solo `radio_valle_m` (1.000 m) usa este nivel. El umbral (8 trozos de radio) es una constante técnica.
 - **Tolerancia declarada (TR-clima-003):** z̄(`radio_valle_m`) calculada así difiere del disco exacto sobre celdas de 2 m en **≤ 0,5 m** en los valles de referencia `[PREGUNTA: sin medir; recomendada 0,5 m, que es ≤ 0,05 °C con los valores propuestos; se confirma con el criterio 3]`. Los criterios de `pruebas.md` que tocan el valle usan esa tolerancia.
 - **Suavizado de la ladera:** el relieve suavizado es la media en disco de `radio_ladera_m`; su gradiente, por diferencias centradas a ± 1 celda de microclima. En un plano inclinado da su misma pendiente y orientación, también en el borde. Un radio menor que media celda deja la cota media de la celda.
-- **Solana sin trigonometría por celda:** con el gradiente g, `sin(pendiente) = |g| / √(1 + |g|²)` y `cos(orientación − solana) = (g · u) / |g|`, con u el vector de la solana; `DetMath` solo se usa una vez por foto para u y para el seno de referencia. Con g = 0, sol = 0.
+- **Solana sin trigonometría por celda:** con g el gradiente de la cota suavizada (apunta cuesta arriba; la ladera mira cuesta abajo), `sin(pendiente) = |g| / √(1 + |g|²)` y `cos(orientación − solana) = −(g · u) / |g|`, con u el vector horizontal unitario hacia `orientacion_solana_grados`. F6 se aplica tal cual: `sol = min(1, sin(pendiente) / sin(referencia)) × cos(…)`. `DetMath` solo se usa una vez por foto, para u y para el seno de referencia. Con g = 0, sol = 0.
 
 ### D4. Capa de relieve y recálculo tras terraformar
 - Los términos que solo dependen de la cota (tpi_loc, tpi_valle, expo, sol) forman la **capa de relieve**, derivada: no entra en el hash ni en el guardado y solo la lee la foto.
@@ -115,12 +118,12 @@ Por celda de microclima, sumas enteras de sus 16 sitios (exactas, sin orden que 
 
 ### D7. Hietograma y entrega de la lluvia
 - **Tormenta:** día, lámina total (entero en la unidad mínima de lámina, ADR-0004), duración en pasos y paso de inicio dentro del día.
-- **Duración:** sorteo por clave, uniforme en minutos enteros entre el mínimo y el máximo de `duracion_tormenta_h` (60 a 180 pasos).
+- **Duración:** sorteo por clave, uniforme en minutos enteros entre el mínimo y el máximo de `duracion_tormenta_h`, ambos incluidos; con `paso_mundo_s` = 60 (ADR-0002), un minuto es un paso (60 a 180 pasos).
 - **Inicio:** `[PREGUNTA: la franja horaria es de diseño futuro]` Recomendada: sorteo por clave, uniforme entre los pasos que dejan la tormenta entera dentro de su día (en el día 1, parcial, desde su primer paso). Propósito de azar propio (`clima.tormenta_inicio`), para no desplazar los sorteos de F2.
 - **Forma:** lista de pesos enteros en `data/` (`hietograma_pesos`), que se estira sobre la duración. `[PREGUNTA]` Recomendada: uniforme (un solo peso) en el MVP, que es la forma con la que se midieron los presupuestos de ADR-0001; una forma con pico se prueba midiendo antes el coste del agua.
 - **Fracción acumulada entera:** para el paso j de la tormenta (1…D), `F(j)` = fracción acumulada en Q16, creciente, con F(0) = 0 y F(D) = 65.536 exactos. La lluvia del paso es `⌊L × F(j) / 65.536⌋ − ⌊L × F(j − 1) / 65.536⌋`: la suma de los pasos es L por construcción (ADR-0004 D3).
 - **Entrega:** `agua.entradas` (subfase 2a) pide a clima la lluvia del paso k. Clima responde con una función pura de su estado y de k: sin tormenta, nada; con tormenta, la lámina total, `F(j − 1)` y `F(j)`, y la marca de primer paso. Con eso el núcleo hace la pasada de infiltración en el primer paso y vierte el exceso de cada celda con la misma F (ADR-0013 D4). Fuera del día de la tormenta, clima no entrega nada de ella (regla 17).
-- **Validación de datos:** duración mínima ≥ 60 pasos con α > 0,7 (ADR-0001); ningún paso lleva más de la mitad de la lámina; pesos positivos.
+- **Validación de datos:** duración mínima ≥ 1 h con α > 0,7 (ADR-0001); ningún paso lleva más de la mitad de la lámina; pesos enteros positivos.
 - **Día de tormenta:** la marca `tormenta` de F7 y F8 vale para el día entero, empiece cuando empiece la lluvia.
 
 ### D8. Humo y polvo
@@ -215,7 +218,7 @@ public interface IRainSource
 - La especificación y sus criterios cambian «por sitio» por «por celda de microclima» (Propagaciones).
 - El valle lleva tolerancia.
 - 8,4 MB más de guardado y de hash a 4 km.
-- El agua visible de la foto es la del día anterior (ya decidido en ADR-0002 D5).
+- El agua visible de la foto va un día por detrás de la cobertura y de H (consecuencia de ADR-0002 D5, D2).
 
 ## Riesgos
 - La agregación de las capas finas cuesta más de lo estimado → primera salida de D5 (sumas mantenidas por sus dueños).
@@ -291,4 +294,4 @@ Aprobar D1 a D8 con las recomendadas. Implementar D7 primero (desbloquea las tor
 7. `[PREGUNTA]` D7: forma del hietograma. Recomendada: uniforme en el MVP, con los pesos en `data/`.
 8. `[PREGUNTA]` D7: inicio de la tormenta. Recomendada: sorteo uniforme entre los pasos que la dejan entera dentro de su día; la franja horaria sigue siendo diseño futuro.
 9. `[PREGUNTA]` D7: ¿duración sorteada en minutos enteros entre el mínimo y el máximo de `duracion_tormenta_h`? Recomendada: sí.
-10. `[PREGUNTA]` D2: ¿se acepta que el agua visible de la foto sea la del día anterior (consecuencia de ADR-0002 D5)? Recomendada: sí.
+10. `[PREGUNTA]` D2: ¿se acepta que el agua visible de la foto sea la del cierre del día d − 1, un día más vieja que la cobertura y H (consecuencia de ADR-0002 D5)? Recomendada: sí.
