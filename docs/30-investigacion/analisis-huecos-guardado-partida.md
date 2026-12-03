@@ -13,7 +13,9 @@ relacionados:
 
 # Análisis de los huecos TR-guardado-006 y TR-partida-002
 
-Dos huecos bloquean historias de la Base. Este documento propone; no decide. Las recomendadas están aplicadas y marcadas `[PREGUNTA]`.
+Dos huecos bloqueaban historias de la Base. Este documento proponía; no decidía.
+
+> **Cerrado (2026-12-03, decisión del usuario).** Formato del MVP: corte B (nota de ADR-0012), con archivos mayores sin comprimir aceptados y el presupuesto de tamaño desde el vertical slice; marco de cabecera (TR-guardado-010) y de `metadatos` (TR-guardado-008) como se recomendaba; **ADR-0024 aprobado** (TR-partida-002). Los TR están `resuelto` en el registro. El texto de las alternativas se conserva como análisis.
 
 ## Hueco A: TR-guardado-006, qué parte del formato entra en el MVP
 
@@ -41,7 +43,7 @@ Dos huecos bloquean historias de la Base. Este documento propone; no decide. Las
 | C. Sin bloques | D3, D4 y un solo xxHash64 por sección | La historia 008 casi desaparece | Se cambia el índice y el lector en el vertical slice; no se ahorra casi nada |
 | D. Volcado simple | Cabecera mínima y estado seguido, con un hash al final | Lo más rápido | No cumple CA-25, CA-31 ni CA-40 y se tira entero |
 
-### Corte propuesto (B) `[PREGUNTA: aplicada la recomendada]`
+### Corte propuesto (B) — decidido el 2026-12-03
 | Parte de ADR-0012 | En el MVP | Vertical slice o después |
 |---|---|---|
 | D3 cabecera | Todos los campos, en el orden de la tabla, con su xxHash64. Los valores cuyo dueño aún no existe los entrega el anfitrión o el test. Por mod: ID, versión, orden y la huella de 32 bytes (ADR-0021 D9) | Cálculo de la huella (llega con el cargador); historial de versiones por las que pasó la partida; `terreno_autonomo` se escribe «no» y un «sí» se rechaza |
@@ -60,9 +62,9 @@ Sin compresión, el archivo ocupa 3 a 3,5 veces más. Con las medidas sintética
 ### Dos huecos pequeños del mismo grupo
 Bloquean las historias 011 y 012 aunque se responda TR-guardado-006.
 
-**TR-guardado-010 (reconocer una versión anterior).** `[PREGUNTA: aplicada la recomendada]` Marco fijo para todas las versiones: marca del archivo · `version_formato` · longitud de la cabecera · cabecera · xxHash64 de todo lo anterior. Así cualquier versión del juego verifica la cabecera de cualquier otra antes de interpretarla: hash correcto y número menor es «versión anterior»; hash incorrecto es «dañado». Alternativas: mirar solo el número sin verificar (un byte dañado se anuncia como versión antigua); un lector por cada versión antigua (trabajo sin uso antes del vertical slice).
+**TR-guardado-010 (reconocer una versión anterior).** Decidido: marco fijo para todas las versiones: marca del archivo · `version_formato` · longitud de la cabecera · cabecera · xxHash64 de todo lo anterior. Así cualquier versión del juego verifica la cabecera de cualquier otra antes de interpretarla: hash correcto y número menor es «versión anterior»; hash incorrecto es «dañado». Alternativas: mirar solo el número sin verificar (un byte dañado se anuncia como versión antigua); un lector por cada versión antigua (trabajo sin uso antes del vertical slice).
 
-**TR-guardado-008 (`metadatos`).** `[PREGUNTA: aplicada la recomendada]` El mismo marco: `version_metadatos` · longitud · contenido canónico · xxHash64. Hash incorrecto o versión desconocida: «sin datos» y la partida carga. El índice guarda la posición absoluta de cada sección, de modo que un `metadatos` dañado (longitud incluida) no impide encontrarlas. Alternativa: `metadatos` como una sección más del índice (la lista de partidas tendría que leer el final de cada archivo).
+**TR-guardado-008 (`metadatos`).** Decidido: el mismo marco, `version_metadatos` · longitud · contenido canónico · xxHash64. Hash incorrecto o versión desconocida: «sin datos» y la partida carga. El índice guarda la posición absoluta de cada sección, de modo que un `metadatos` dañado (longitud incluida) no impide encontrarlas. Alternativa: `metadatos` como una sección más del índice (la lista de partidas tendría que leer el final de cada archivo).
 
 ### Historias que desbloquea
 | Historia | Con TR-guardado-006 | Además necesita | Cambio de criterios propuesto |
@@ -103,17 +105,18 @@ Secuencia de creación como operación determinista en `Simulation`; el sorteo d
 | **C. ADR corto (recomendada)** | ADR-0024 | Decide en un sitio la escritura inicial, el hilo, el fallo, las fases y la semilla propuesta |
 | D. Sin ADR, en la historia | La interfaz de paso la fija la historia 004 | La forma de la interfaz depende justo de lo que falta, y la heredan generación, almacenamiento, ciclo de vida y transporte |
 
-Recomendada: **C** `[PREGUNTA: aplicada la recomendada]`. Borrador en `docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md`.
+Decidida **C**: `docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md`, aprobado el 2026-12-03.
 
-### Historias que desbloquea (al aprobar ADR-0024)
+### Historias que desbloquea (ADR-0024 aprobado)
 - estado-de-la-partida 004 (orquestador). Añadir a sus criterios la aplicación de comandos sin avanzar el contador (ADR-0024 D2); conviene revisar su lista de archivos.
 - estado-de-la-partida 005 (fase, progreso y fallo).
 - La 008 sigue bloqueada por ciclo de vida.
 
 ## Preguntas abiertas
-1. `[PREGUNTA]` Corte del formato en el MVP: B (esqueleto completo sin compresión).
-2. `[PREGUNTA]` Aceptar archivos 3 a 3,5 veces mayores en el MVP y exigir el presupuesto de tamaño desde el vertical slice.
-3. `[PREGUNTA]` TR-guardado-010: marco fijo de cabecera.
-4. `[PREGUNTA]` TR-guardado-008: mismo marco para `metadatos` y posiciones absolutas en el índice.
-5. `[PREGUNTA]` TR-partida-002: ADR corto en vez de nota.
-6. Las de ADR-0024.
+Ninguna. Cerradas el 2026-12-03 (decisión del usuario):
+1. Cerrada. Corte del formato en el MVP: B (esqueleto completo sin compresión).
+2. Cerrada. Aceptados los archivos 3 a 3,5 veces mayores en el MVP; el presupuesto de tamaño se exige desde el vertical slice.
+3. Cerrada. TR-guardado-010: marco fijo de cabecera.
+4. Cerrada. TR-guardado-008: mismo marco para `metadatos` y posiciones absolutas en el índice.
+5. Cerrada. TR-partida-002: ADR corto (ADR-0024, aprobado).
+6. Cerradas las de ADR-0024.
