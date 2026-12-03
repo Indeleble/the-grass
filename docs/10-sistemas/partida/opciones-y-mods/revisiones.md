@@ -8,6 +8,14 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Opciones y mods
 
+## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
+Fuente: `docs/40-decisiones/adr-0021-modapi-y-mods.md` («Propagaciones», «Decisión del usuario»). De ADR-0020 nada afecta a este subsistema. Modo admin; `estado` sin cambios.
+- Regla 21: «tiempo excedido» pasa a «presupuesto de operaciones excedido»; se descartan comandos y avisos de la llamada, sin suspensión; el tiempo es solo un dato en el gestor; «mod sin respuesta».
+- Regla 20: caso «misma versión, contenido distinto» (huella): avisa y deja entrar. Regla 19: huella de ADR-0021 D9.
+- Regla 16: un `.pck` actualizado vale al reiniciar. Regla 18: scripts y librerías nativas en un `.pck`, rechazados. Regla 22: aviso de reloj, azar o coma flotante en el detalle.
+- Parámetros de D8 (10.000, 1.000.000, 2 ms, 10 s); requisitos de interfaz y pendiente de arquitectura ajustados.
+- Pruebas: CA-38 y CA-39 ajustados; CA-61 a CA-67 nuevos.
+
 ## Cambio admin (2026-12-03): guardado y choques del manifiesto
 - Propagación de `partida/guardado` (aprobada el 2026-12-03), propuestas 1 y 7. Decisiones del usuario; no cambia `estado`.
 - Regla 26 nueva: opción «Guardado automático» en «Juego» (parámetro de guardado). Entra en la parte MVP.
