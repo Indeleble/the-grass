@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories registro-de-contenido` · **Manifiesto**: 2026-12-03c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 14 (13 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -28,6 +28,35 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 - **Bloqueado (ADR-0021, sin escribir):** carga de mods de código y de recursos, esquemas ampliables por mods de capas y panel (TR-capas-004, TR-panel-003), cultivos y procesos añadidos por un mod de código.
 - **Antes de la primera historia:** comprobar versión, API y **licencia** de JsonSchema.Net 7.4.0 (ADR-0007, nota; revisión M7).
 - **Permiso del usuario:** la carpeta `src/Content` es nueva.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Registro tipado e inmutable por ID](../stories/registro-de-contenido/historia-001-registro-por-id.md) · M | Lógica | Lista | 0007 |
+| 002 | [Hash SHA-256 del modelo canónico](../stories/registro-de-contenido/historia-002-hash-del-contenido.md) · M | Lógica | Lista | 0007 |
+| 003 | [`TheGrass.Content` y lectura de JSONC](../stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md) · M | Integración | Lista (permiso: `src/Content`) | 0007 |
+| 004 | [Validación por esquema](../stories/registro-de-contenido/historia-004-validacion-por-esquema.md) · M | Lógica | Lista | 0007 |
+| 005 | [Convenciones: unidades, `_mundo` y dueño](../stories/registro-de-contenido/historia-005-convenciones-de-esquema.md) · M | Lógica | Lista | 0007 |
+| 006 | [Cantidades y fracciones desde el texto](../stories/registro-de-contenido/historia-006-cantidades-desde-texto.md) · S | Lógica | Lista | 0004, 0007 |
+| 007 | [Migración en memoria](../stories/registro-de-contenido/historia-007-migracion-en-memoria.md) · S | Lógica | Lista | 0007 |
+| 008 | [Capas: `anadir`, `sustituir`, `parchear`](../stories/registro-de-contenido/historia-008-capas-anadir-sustituir-parchear.md) · M | Lógica | Lista | 0007 |
+| 009 | [Validación de capas y hash compuesto](../stories/registro-de-contenido/historia-009-validacion-de-capas.md) · M | Integración | Lista | 0007 |
+| 010 | [Referencias y validaciones cruzadas](../stories/registro-de-contenido/historia-010-referencias-y-validaciones-cruzadas.md) · M | Lógica | Lista | 0007 |
+| 011 | [`ContentLoader` de extremo a extremo](../stories/registro-de-contenido/historia-011-cargador-de-contenido.md) · M | Integración | Lista | 0007 |
+| 012 | [Datos de presentación](../stories/registro-de-contenido/historia-012-datos-de-presentacion.md) · S | Integración | Lista | 0007, 0011 |
+| 013 | [Carga en Godot y en el juego exportado](../stories/registro-de-contenido/historia-013-carga-en-godot-y-exportado.md) · M | Integración | Lista | 0007 |
+| 014 | [Mods de código y esquemas ampliables](../stories/registro-de-contenido/historia-014-mods-de-codigo-y-esquemas-ampliables.md) · L | Integración | Bloqueada (ADR-0021) | 0021, 0007 |
+
+Notas de la división (2026-12-03):
+- Condiciones de permiso del usuario, no concedidas: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001); `src/Content/` y el paquete JsonSchema.Net (003). La verificación de versión, API y licencia es el criterio CA-RC003-1.
+- Ninguna historia crea archivos en `data/`: el primero llega con la historia de su sistema, con el test que valida la carpeta real.
+- `[PREGUNTA: aplicada la recomendada: namespace y carpeta src/Simulation/Content; tests de Content en tests/Simulation.Tests/Datos]`
+- `[PREGUNTA: aplicada la recomendada: cita por clave con un campo marcado x-cita (005)]`
+- `[PREGUNTA: aplicada la recomendada: anadir de un ID existente y sustituir o parchear de uno ausente son error (008)]`
+- `[PREGUNTA: aplicada la recomendada: no correr referencias ni cruzadas que leen una tabla con errores (010)]`
+- `[PREGUNTA: aplicada la recomendada: esquema junto a su archivo, <nombre>.schema.json (011)]`
+- `[PREGUNTA: aplicada la recomendada: datos de presentación fuera del hash de simulación (012)]`
+- Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

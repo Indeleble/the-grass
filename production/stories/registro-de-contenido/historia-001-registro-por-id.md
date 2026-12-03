@@ -1,0 +1,65 @@
+# Historia 001: Registro de contenido tipado e inmutable por ID
+
+> **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/registro-de-contenido-001-registro-por-id
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (formato e IDs)
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-01 (mismo resultado en cada ejecución); criterios de ADR-0007 (Decisión 3 y 9)
+**Requisitos**: TR-datos-001, TR-datos-006 (IDs)
+**ADR**: ADR-0007 — Formato de datos, registro de contenido, validación y convenciones (estado: aprobado)
+**Resumen del ADR**: los tipos tipados, el `ContentSet` y el registro viven en `Simulation`; los IDs son texto ASCII en minúsculas y `_`, convertidos a entero al cargar; el entero nunca se guarda.
+**Versión del ADR**: 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: tipos, `ContentSet`, registro y hash en `Simulation`; IDs de texto a entero al cargar.
+- Prohibido: modificar el registro en partida; usar IDs enteros entre ejecuciones; JsonSchema.Net en `Simulation`.
+- Límite: los bucles no buscan por texto.
+
+## Criterios de aceptación
+- [ ] CA-RC001-1: GIVEN entradas con IDs `lena`, `agua`, `adobe` WHEN se construye una tabla THEN `IdOf`, `Get`, `TextIdOf` y `OriginOf` devuelven lo que corresponde.
+- [ ] CA-RC001-2: GIVEN un ID repetido, vacío, con mayúsculas o con caracteres fuera de `a-z`, `0-9` y `_` THEN la construcción falla nombrando el ID.
+- [ ] CA-RC001-3: GIVEN las mismas entradas en otro orden de inserción THEN los enteros asignados son los mismos (orden ordinal del ID).
+- [ ] CA-RC001-4: GIVEN una tabla construida WHEN se modifica la colección de origen THEN la tabla no cambia, y no expone ninguna operación de escritura.
+- [ ] Determinismo: la asignación de enteros depende solo del conjunto de IDs.
+- [ ] Rendimiento: sin impacto esperado — `Get` por índice, sin búsquedas por texto.
+
+## Notas de implementación
+- Contratos de ADR-0007 «Interfaces»: `IContentTable<T>`, `ContentSet`. `IContentSource` llega en la historia 011.
+- Namespace `TheGrass.Simulation.Content`.
+- Ningún ID de juego ni valor: solo mecanismo.
+
+## Fuera de alcance
+- Historia 002: hash. Capas y mods: historias 008 y 009. Esquemas de cada sistema: sus épicas.
+
+## Archivos
+- src/Simulation/Content/IContentTable.cs
+- src/Simulation/Content/ContentTable.cs
+- src/Simulation/Content/ContentSet.cs
+- tests/Simulation.Tests/Datos/ContentTableTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (piloto del flujo)
+- Condición previa (permiso del usuario, no concedido todavía): crear las carpetas nuevas `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/`.
+- Desbloquea: historias 002, 003 y 008 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

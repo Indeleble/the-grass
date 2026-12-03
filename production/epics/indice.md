@@ -4,9 +4,9 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 
 | Épica | Capa | Subsistema | Historias | Estado |
 |---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | sin crear | Lista |
-| [Azar determinista por clave](azar-determinista.md) | Base | transversal | sin crear | Lista |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | sin crear | Lista |
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 11 historias | Lista |
+| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 historias | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 14 historias | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | sin crear | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | sin crear | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | sin crear | Lista |
@@ -59,4 +59,4 @@ Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: apli
 - `[PREGUNTA: aplicada la recomendada: aceptar el hueco de TR-partida-002; sus historias nacen bloqueadas hasta que el usuario decida entre ADR corto o nota]`
 
 ## Siguiente paso
-`/create-stories numeros-exactos`. Su primera historia hace de piloto del flujo TDD.
+`/dev-story production/stories/numeros-exactos/historia-001-ratio-exacto.md` (piloto del flujo TDD), con el permiso de sus carpetas nuevas. Quedan por dividir en historias las épicas 4 a 11.

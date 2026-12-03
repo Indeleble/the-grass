@@ -1,0 +1,60 @@
+# Historia 003: Tiradas enteras exactas: `Below` y `Chance`
+
+> **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/azar-determinista-003-below-y-chance
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura» (comparaciones exactas con 1/365,25); criterios de ADR-0005 («Criterios de validación» 6)
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-35b (comparación exacta)
+**Requisitos**: TR-determinismo-002
+**ADR**: ADR-0005 — Azar determinista por clave (estado: aprobado); ADR-0004 D4 y D8 (estado: aprobado)
+**Resumen del ADR**: `Below(n)` por multiplicación alta y `Chance(num, den)` comparando en enteros de 128 bits, sin pasar por reales.
+**Versión del ADR**: ADR-0005 2026-11-30; ADR-0004 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: probabilidades de datos con `Chance` en enteros.
+- Prohibido: convertir a real para comparar; la misma clave e índice para dos decisiones.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] CA-AZ003-1: GIVEN `bound` 1, 2 y `ulong.MaxValue` THEN `Below` da siempre un valor menor que `bound` y es la parte alta del producto bits × bound (comprobada con vectores); GIVEN `bound` 0 THEN excepción.
+- [ ] CA-AZ003-2: GIVEN `Chance(0, d)` THEN siempre falso; `Chance(d, d)` THEN siempre verdadero; denominador 0 o numerador mayor que el denominador THEN excepción.
+- [ ] CA-AZ003-3: GIVEN la probabilidad 4/1461 (1/365,25) y bits a un lado y otro de la frontera exacta THEN el resultado es el de la comparación en 128 bits.
+- [ ] Determinismo: mismos clave e índice, mismo resultado.
+- [ ] Rendimiento: sin impacto esperado — una multiplicación de 128 bits.
+
+## Notas de implementación
+- `UInt128` o `Math.BigMul`; reducción sin rechazo.
+- Los bordes de `Below` y `Chance` se prueban con una función interna que toma los bits, para no depender de buscar claves.
+
+## Fuera de alcance
+- Historia 004: elección ponderada y rechazo.
+
+## Archivos
+- src/Simulation/Randomness/KeyedRandom.cs
+- tests/Simulation.Tests/Randomness/BelowAndChanceTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/azar-determinista/historia-002-azar-por-clave.md
+- Desbloquea: production/stories/azar-determinista/historia-004-eleccion-ponderada-y-rechazo.md
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

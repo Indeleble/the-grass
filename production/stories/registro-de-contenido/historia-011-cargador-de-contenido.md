@@ -1,0 +1,64 @@
+# Historia 011: `ContentLoader`: de la carpeta de datos al `ContentSet`
+
+> **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/registro-de-contenido-011-cargador-de-contenido
+> **Versión del manifiesto**: 2026-12-03c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-35b; criterios de ADR-0007 («Criterios de validación»)
+**Requisitos**: TR-datos-001, TR-datos-002, TR-datos-003
+**ADR**: ADR-0007 — Datos y convenciones (estado: aprobado)
+**Resumen del ADR**: `ContentLoader` implementa `IContentSource`: lee, migra, valida, compone y construye el `ContentSet` tipado con su hash, antes de crear la partida.
+**Versión del ADR**: 2026-11-30
+**Ensamblado**: Content (y el contrato en Simulation)
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: entregar un `ContentSet` tipado e inmutable; validar al arrancar.
+- Prohibido: hash sobre el texto; que `Simulation` referencie `Content`.
+- Límite: 2 s para cargar y validar el juego base (a confirmar).
+
+## Criterios de aceptación
+- [ ] CA-RC011-1: GIVEN una carpeta temporal de prueba con dos tablas, sus esquemas y una referencia entre ellas WHEN se carga THEN salen las tablas tipadas y el hash.
+- [ ] CA-RC011-2: GIVEN los mismos archivos con comentarios añadidos o quitados y en dos ejecuciones THEN el hash es el mismo.
+- [ ] CA-RC011-3: GIVEN errores en dos archivos THEN no hay `ContentSet` y la excepción reúne los errores de los dos.
+- [ ] CA-RC011-4: GIVEN 1.000 entradas sintéticas WHEN se mide en la máquina de referencia THEN la carga queda por debajo de 2 s (medida anotada; fuera de la batería normal).
+- [ ] Determinismo: el orden de enumeración del disco no afecta al resultado.
+
+## Notas de implementación
+- La ruta de la carpeta la recibe el cargador; la pone `Game` o SimCli.
+- Dónde está cada esquema: [PREGUNTA: aplicada la recomendada: `<nombre>.schema.json` junto a `<nombre>.jsonc`; ADR-0007 no fija la disposición]
+- No se crea ningún archivo en `data/`: el primero lo crea la historia de su sistema, que añade el test que valida la carpeta real entera (`.claude/rules/data.md`).
+
+## Fuera de alcance
+- Historia 013: Godot. Imprimir el hash en SimCli.
+
+## Archivos
+- src/Simulation/Content/IContentSource.cs
+- src/Content/ContentLoader.cs
+- src/Content/TableBinding.cs
+- tests/Simulation.Tests/Datos/ContentLoaderTests.cs
+- tests/Simulation.Tests/Datos/ContentLoaderPerformanceTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: historias 002, 005, 006, 007, 009 y 010 de esta épica (production/stories/registro-de-contenido/)
+- Desbloquea: historias 012 y 013 de esta épica; los esquemas de cada sistema
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories azar-determinista` · **Manifiesto**: 2026-12-03c · **Orden**: 2
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (7 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general
@@ -23,6 +23,25 @@ TR-atrib-002, ciclo-001, veg-004, clima-001 y partida-003 usan esta fuente: sus 
 
 ## Bloqueos
 - **Bloqueado (ADR-0021, sin escribir):** el servicio de azar en `ModApi` y su gancho (TR-mods-006).
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [xxHash64 y hash estable de textos](../stories/azar-determinista/historia-001-hash-estable.md) · S | Lógica | Lista | 0005, 0009 |
+| 002 | [`KeyedRandom`: clave e índice](../stories/azar-determinista/historia-002-azar-por-clave.md) · M | Lógica | Lista | 0005 |
+| 003 | [`Below` y `Chance`](../stories/azar-determinista/historia-003-below-y-chance.md) · S | Lógica | Lista | 0005, 0004 |
+| 004 | [Elección ponderada y rechazo](../stories/azar-determinista/historia-004-eleccion-ponderada-y-rechazo.md) · S | Lógica | Lista | 0005, 0004 |
+| 005 | [Propósitos declarados una sola vez](../stories/azar-determinista/historia-005-registro-de-propositos.md) · S | Lógica | Lista | 0005 |
+| 006 | [Batería estadística](../stories/azar-determinista/historia-006-bateria-estadistica.md) · S | Lógica | Lista | 0005 |
+| 007 | [Tiradas reales por clave](../stories/azar-determinista/historia-007-reales-por-clave.md) · S | Lógica | Lista | 0005, 0004 |
+| 008 | [Azar para mods en `ModApi`](../stories/azar-determinista/historia-008-azar-de-mods.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0005 |
+
+Notas de la división (2026-12-03):
+- Carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`: permiso del usuario antes de la 001 (no concedido).
+- El test de arquitectura (ADR-0005, criterio 8) está en numeros-exactos 006. El criterio 5 (clima) va en la épica de clima y el 9 (hash de SimCli) en la del bucle.
+- `[PREGUNTA: aplicada la recomendada: Chance con numerador mayor que el denominador y Below(0) lanzan excepción; ADR-0005 no lo dice]`
+- `[PREGUNTA: aplicada la recomendada: la forma <sistema>.<propósito>[@n] se valida en el registro de propósitos]`
+- Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
