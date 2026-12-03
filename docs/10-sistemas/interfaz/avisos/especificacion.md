@@ -17,6 +17,7 @@ relacionados:
   - docs/10-sistemas/interfaz/camara-y-controles/especificacion.md
   - docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md
   - docs/40-decisiones/adr-0022-avisos.md
+  - docs/40-decisiones/adr-0021-modapi-y-mods.md
 ---
 
 # Avisos
@@ -111,7 +112,7 @@ Pilares: el principio transversal (el mundo muestra, el aviso confirma y lleva l
 
    | `colono_fallecido` | `colonos/ciclo-de-vida`, regla 2: uno o más colonos pasan a Fallecido (cambio aprobado por el usuario, 2026-11-29) | Suceso | Informativo (nunca pausa) | El día de juego; agrupado por día: un solo aviso con todas las muertes del día | Ninguna · los colonos fallecidos del día, su edad y su causa | El árbol plantado por el primer difunto (menor identificador), si ya existe; si no, el hogar que tenía | Ninguna: no hay cadáver (ciclo de vida, regla 3); el rastro en el mundo es el árbol del difunto |
 
-   | `fallo_de_mod` | `partida/opciones-y-mods`, regla 21 (decisión del usuario, 2026-11-30; cambio admin 2026-11-30): un mod de código falla en ejecución (excepción o tiempo excedido) y sus comandos pendientes se descartan sin cambiar el estado | Suceso | Informativo; **nunca escala, nunca crítico y nunca pausa automática** | El mod y el día de juego; agrupado por día: un solo aviso por mod y día (decisión del usuario, 2026-11-30: la identidad es el mod y el día, para que un mod que falla en cada paso no llene la lista) | El mod, con su nombre y versión · que sus comandos pendientes se descartaron; el detalle técnico va al registro de mods, no al aviso | Ninguno: no hay lugar en el mundo | Ninguna: no hay estado en el mundo (regla 3: un informativo sin lugar no necesita señal) |
+   | `fallo_de_mod` | `partida/opciones-y-mods`, regla 21 (decisión del usuario, 2026-11-30; cambio admin 2026-11-30): un mod de código falla en ejecución (excepción o presupuesto de operaciones excedido; **nunca por tiempo**, así que el aviso es determinista: ADR-0021, D8) y los comandos y avisos de esa llamada se descartan sin cambiar el estado | Suceso | Informativo; **nunca escala, nunca crítico y nunca pausa automática** | El mod y el día de juego; agrupado por día: un solo aviso por mod y día (decisión del usuario, 2026-11-30: la identidad es el mod y el día, para que un mod que falla en cada paso no llene la lista) | El mod, con su nombre y versión · que sus comandos pendientes se descartaron; el detalle técnico va al registro de mods, no al aviso | Ninguno: no hay lugar en el mundo | Ninguna: no hay estado en el mundo (regla 3: un informativo sin lugar no necesita señal) |
 
    No hay tipo de aviso de tramo del cauce cortado (regla 1; decisión del usuario, 2026-11-26).
 
@@ -513,7 +514,7 @@ Sigue pendiente:
 - **Islas e inundaciones:** la vecindad de sitios y la etiqueta de zona por sitio las da ADR-0014 (sin escribir); ADR-0022 D4 y D5 no se implementan antes.
 - **Coste del registro de inundaciones:** se mide en la primera historia de `inundacion` con la tormenta de diseño (ADR-0022, criterio de validación 6).
 - **Registro de tramos cortados avisados** con su marca «avisado aislando»: es de caminos (su regla 16), que lo guarda; avisos solo lo lee.
-- **Mods:** la superficie de `TheGrass.ModApi` para declarar y emitir (ADR-0021). La validación de un tipo crítico (regla 2) ya está decidida.
+- **Mods:** la forma de la superficie de `TheGrass.ModApi` para declarar y emitir, y las causas de `fallo_de_mod`, las fija ADR-0021 (aprobado el 2026-12-03; D7 y D8). La validación de un tipo crítico (regla 2) ya está decidida.
 - **Render:** coste del contorno de islas grandes y de muchos iconos a distancia (ADR-0018; presupuesto del spike R-06).
 - **Textos:** plantillas traducibles con parámetros (números, nombres de colonos, identificadores de obra).
 

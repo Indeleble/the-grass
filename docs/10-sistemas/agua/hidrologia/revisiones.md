@@ -10,6 +10,11 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
+Fuente: ADR-0020 (aprobado el 2026-12-03), D7 y «Migración». De ADR-0021 nada afecta a hidrología. Modo admin; `estado` sin cambios.
+- Regla 12: el pendiente queda resuelto por D7 (reparto contra el agua del inicio del paso; saldo ajustado cuando vuelve lo servido; traslado cerrado en el acto; peticiones sin respuesta en el guardado). Casos límite y «Pendiente de arquitectura» ajustados.
+- Pruebas: CA-15h (extracción y aporte) ajustado porque el aporte ya no puede usar en el mismo paso el saldo de esa extracción; CA-15k nuevo. ID duplicado corregido: el CA-15h de los pozos (F5) pasa a CA-15j.
+
 ## Cambio admin (2026-12-03): ADR-0022, ADR-0023 y confirmaciones
 Fuente: «Propagaciones» de ADR-0022 y ADR-0023 (aprobados el 2026-12-03). Modo admin; `estado` sin cambios.
 - La lluvia de cada paso se pide a clima en la subfase 2a según el hietograma (regla 4, F0 paso 1, orden de la fase 2, Interacción, Dependencias). Se quita la frase heredada «la tormenta del día se suma al cerrarlo».

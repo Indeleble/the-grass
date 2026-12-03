@@ -7,6 +7,7 @@ relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
+  - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
   - docs/20-arquitectura/agua-nucleo.md
   - docs/10-sistemas/agua/hidrologia/especificacion.md
   - docs/10-sistemas/agua/riego/especificacion.md
@@ -65,14 +66,14 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
    - **Shaduf:** una máquina manual en la orilla, con una celda de toma y una de descarga.
    Los mods de datos pueden añadir tipos de acequia (ancho y profundidad) dentro de los rangos de validación; los de código usan comandos.
 
-2. **El canal vive en las caras (ADR-0001 D7; `agua-nucleo.md` §6).** Cada cara de acequia tiene `ancho` (0,5 o 1 m, según el tipo), `solera` (cota del fondo) y **largo** L: el largo real del trazo dentro de su celda (F1; cómo se guarda o se deriva: pendiente de ADR-0020 / S-7c). **La obra visible sigue la curva trazada; el agua se mueve por las celdas.** La cota de ninguna celda cambia. El agua del canal es agua de las celdas: no hay almacén aparte. Hidrología recibe el canal como `ChannelEdits` en la fase 1 del paso siguiente al fin del tramo (hidrología, regla 15); no valida ni rechaza por el estado del agua.
+2. **El canal vive en las caras (ADR-0001 D7; `agua-nucleo.md` §6).** Cada cara de acequia tiene `ancho` (0,5 o 1 m, según el tipo), `solera` (cota del fondo) y **largo** L: una parte igual `T/n` del largo T del trazo entre sus n caras (F1; ADR-0020, D2). **La obra visible sigue la curva trazada; el agua se mueve por las celdas.** La cota de ninguna celda cambia. El agua del canal es agua de las celdas: no hay almacén aparte. Hidrología recibe el canal como `ChannelEdits` en la fase 1 del paso siguiente al fin del tramo (hidrología, regla 15); no valida ni rechaza por el estado del agua.
 
-3. **Trazado y solera (la herramienta, F1).** El jugador traza una **curva libre**, con la misma libertad que un camino (puntos, rectas y arcos tangentes, trazo libre suavizado, guías: `interfaz/herramientas-de-trazado/extension.md`, reglas 30 y 32; geometría en milímetros de ADR-0016), con el **radio mínimo de curva de su tipo** (`radio_curva_min_acequia_m`). La curva se resuelve a una cadena 4-conexa de caras (en escalera) en la que cada cara lleva el largo real del trazo dentro de su celda (opción SC del spike S-7, generalizada a cualquier ángulo y curva); el enlace en diagonal sigue apagado; los detalles del cálculo son pendiente de ADR-0020 / S-7c. (decisión del usuario, 2026-12-03) Para cada cara, la herramienta propone una solera: desciende desde la celda de arranque con `pendiente_trazado_defecto` por metro de trazo y nunca sube (F1). El jugador puede cambiar la pendiente o fijar la solera de un punto. **Física, no reglas:** si el terreno sube, la solera sigue bajando y el corte es más profundo (más coste); si la solera queda por encima de la superficie del agua, el agua no entra; si baja con el terreno, va más rápido. La herramienta enseña el perfil mientras se traza (un cálculo de la herramienta, no una predicción del mundo) y nada más.
+3. **Trazado y solera (la herramienta, F1).** El jugador traza una **curva libre**, con la misma libertad que un camino (puntos, rectas y arcos tangentes, trazo libre suavizado, guías: `interfaz/herramientas-de-trazado/extension.md`, reglas 30 y 32; geometría en milímetros de ADR-0016), con el **radio mínimo de curva de su tipo** (`radio_curva_min_acequia_m`). La curva se resuelve a una cadena 4-conexa de caras (en escalera) en la que cada cara lleva una **parte igual `T/n` del largo del trazo**, sin largo mínimo ni fusión de caras; el enlace en diagonal sigue apagado (el cálculo es de ADR-0020, D2). Un trazo se reparte entero: una acequia con **soleras fijadas en puntos intermedios es un solo trazo** (las soleras fijadas son alturas de sus puntos y F1 corre entre ellas); solo un tipo de acequia distinto es otro trazo. El radio mínimo es el mismo en los dos tipos del juego (Parámetros). (decisión del usuario, 2026-12-03) Para cada cara, la herramienta propone una solera: desciende desde la celda de arranque con `pendiente_trazado_defecto` por metro de trazo y nunca sube (F1). El jugador puede cambiar la pendiente o fijar la solera de un punto. **Física, no reglas:** si el terreno sube, la solera sigue bajando y el corte es más profundo (más coste); si la solera queda por encima de la superficie del agua, el agua no entra; si baja con el terreno, va más rápido. La herramienta enseña el perfil mientras se traza (un cálculo de la herramienta, no una predicción del mundo) y nada más.
    - **Tope constructivo:** una acequia no se puede cavar más honda que `profundidad_max_acequia_m` por debajo del terreno. Es un límite de lo que un surco estrecho aguanta, no una protección: el tramo que lo supera no se puede trazar; el jugador lo evita con un túnel (fuera del MVP) o con una zanja ancha de terraformación.
    - **Ocupación:** una celda con un pozo o shaduf, o la celda de **menor cota** de una cara con acequia (la que fija `cota_terreno_i`; en empate, la de menor índice), queda **ocupada** (no se siembra ni se edifica en ella; las pasarelas sí la cruzan). Las **dos** celdas de una cara con acequia quedan bloqueadas para cambiar su columna de estratos mientras la acequia exista (se demuele antes: `construccion/obras`, regla 10). No se puede trazar por una celda con edificio ni con camino de tierra: el agua cruza un camino con una pasarela (`logistica/caminos`, sin drenaje). (Decisión del usuario, 2026-11-30, N1: una cara con acequia ocupa solo su celda baja para sembrar y edificar, y bloquea la columna de las dos.) Decisión del usuario, 2026-11-30: solera por pendiente descendente con tope de profundidad (pregunta 4), celdas ocupadas (10) y sin acequia bajo camino (13). La revisión (2026-11-30) solo concreta qué celda de la cara es la ocupada.
    - **Quién ocupa celda libre** (Cambio admin 2026-11-30, `interfaz/herramientas-de-trazado/extension.md`, propuesta 4b): el **pozo** y el **shaduf** se colocan solo en **celdas libres** (sin edificio, camino de tierra, acopio, otra obra hidráulica ni encargo sin terminar) y las ocupan; la **compuerta** no ocupa celda propia: va sobre una cara de acequia y le vale la ocupación de la cara. Del shaduf queda ocupada la celda de **descarga**: la máquina está donde se entrega el agua; la toma, con lámina, no se siembra ni se edifica de por sí. **Excepción:** si la descarga es la **celda de arranque de una acequia** (regla 8), no choca con la ocupación de esa cara: la celda cuenta una sola vez como ocupada. (decisión del usuario, 2026-11-30: el shaduf ocupa la celda de descarga)
 
-4. **Excavación y material (pilar 3).** Cada tramo de acequia es un tramo de obra de tipo excavación: su volumen sale de F1, con el largo real del trazo. La tierra sacada **no desaparece**: se deposita como material suelto junto a la acequia, con la misma regla de `mundo/terraformacion` para el excedente de una excavación: el **acopio**. Las acequias no necesitan material de entrada. Decisión del usuario, 2026-11-30 (pregunta 9, opción a): el material excavado va a un montón suelto junto al tramo, como en una zanja de terraformación; descartadas: ignorarlo (< 0,5 m³ por cara) y levantar un bordo.
+4. **Excavación y material (pilar 3).** Cada tramo de acequia es un tramo de obra de tipo excavación: su volumen sale de F1, con el largo de cada cara. La tierra sacada **no desaparece**: se deposita como material suelto junto a la acequia, con la misma regla de `mundo/terraformacion` para el excedente de una excavación: el **acopio**. Las acequias no necesitan material de entrada. Decisión del usuario, 2026-11-30 (pregunta 9, opción a): el material excavado va a un montón suelto junto al tramo, como en una zanja de terraformación; descartadas: ignorarlo (< 0,5 m³ por cara) y levantar un bordo.
 
 5. **Bajo agua.** Un tramo de acequia en celdas con agua visible espera, como cualquier tramo de excavación (`construccion/obras`, regla 7; histéresis de hidrología). La obra se deshace con una demolición (obras, regla 10): la cara pierde el canal en el paso siguiente y la tierra no se recupera.
 
@@ -98,7 +99,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 12. **Dique y presa: terraformación, sin rotura en el MVP.** Un dique es un muro o un relleno (terraformación, reglas 9 a 11 y 14: se puede levantar bajo el agua); el agua lo rebasa por la coronación o rodea (ADR-0001 §7). Un embalse es lo que el agua hace detrás: no tiene identidad. El borrador pide rotura del dique (D12); sin erosión no hay mecanismo físico, así que se aplaza (regla 11). El jugador puede vaciar un embalse con una compuerta en una acequia bajo el muro (regla 13) o rebajando la coronación con terraformación. Decisión del usuario, 2026-11-30 (pregunta 2, opción a): dique sin rotura en el MVP; descartada la rotura por material con daño aguas abajo.
 
-13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. Pendiente técnico (no es pregunta): si el solver admite una cara con canal bajo una celda más alta (ADR; S-7). Si no lo admite, vale la alternativa descartada: la salida de un embalse solo por coronación, y CA-26 pasa a «no aplica».
+13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. **Alcance** (ADR-0020, D5; decisión del usuario, 2026-12-03): solo se admite el **cruce recto de un muro de una celda de grueso** (dos caras seguidas y alineadas, una a cada lado de la celda de muro); un muro más grueso o un giro dentro del muro no se pueden trazar. El conducto solo lleva lámina hasta `altura_conducto_m`, tiene una pérdida de carga propia (`perdida_local_conducto`) y no guarda agua en la celda de muro; una compuerta en cualquiera de sus dos caras es la toma. Si se **demuele el muro**, esas dos caras pasan a ser canal abierto: la zanja ya estaba cavada debajo.
 
 14. **Relojes y tiempo observable** (`partida/tiempo`, regla 4; hidrología, regla 17; decisión del usuario, 2026-11-30, opción C). El trabajo de los colonos (excavar, operar el shaduf, sacar agua de un pozo) es una **actividad × k** con `factor_calendario`. La capacidad de una máquina o de un pozo (`extraccion_max_pozo_m3_dia`) es una **tasa lenta** por día natural × k. Las obras y sus efectos en caras (canales, compuertas) son estados, sin reloj.
 
@@ -146,7 +147,9 @@ Los estados son del mundo y se leen: ningún aviso de lo que podría pasar (crit
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | `pendiente` | float | 0–0,05 | m/m | data/ (`pendiente_trazado_defecto`) o el jugador | Caída por metro del trazado |
-| L_i | float | > 0 | m | calculado | Largo real del trazo dentro de la celda de la cara i: el tamaño de celda (2 m) en recta alineada con la rejilla; Δx/√2 ≈ 1,414 m en una recta a 45° (SC, spike S-7); en cualquier otro ángulo, curva, extremo o unión, pendiente de ADR-0020 / S-7c |
+| L_i | entero | > 0 | mm | calculado | Parte igual del largo del trazo: `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋`, con k de 0 a n−1; la suma de los L es T exacto. Vale el tamaño de celda (2 m) en recta alineada con la rejilla y 1,414 m en una recta a 45° de centro a centro (ADR-0020, D2) |
+| T | entero | > 0 | mm | calculado | Largo del trazo entero, curvas incluidas |
+| n | entero | ≥ 1 | caras | calculado | Número de caras de la cadena del trazo |
 | `profundidad_acequia` | float | 0,1–1 | m | data/ | Profundidad mínima bajo el terreno |
 | `ancho` | float | 0,5–1 | m | data/ por tipo (D7) | Ancho del canal |
 | `cota_terreno_i` | float | — | m | calculado | Cota de la cara |
@@ -158,6 +161,8 @@ Los estados son del mundo y se leen: ningún aviso de lo que podría pasar (crit
 ### F2. Ancho efectivo con compuerta
 
 `ancho_efectivo = ancho × apertura`, con `apertura` ∈ {0; `apertura_media`; 1}. Con 0, la cara no tiene canal. Las aperturas viven en `data/` y deben ser 0, algo entre 0 y 1 (ancho mínimo ≥ 0,05 m físicos, validación) y 1.
+
+**Nota (ADR-0020, D1 y D6; decisión del usuario, 2026-12-03):** F2 se aplica tal cual. Con apertura 0 la cara no lleva agua, pero sigue siendo una cara de la acequia (ocupación, regla 3; caso límite 14). Pérdida local según la apertura, a medir (spike S-7e) antes de la historia de compuertas: medido tal cual, la apertura media deja pasar todo el caudal.
 
 ### F3. Extracción de un pozo y reparto del acuífero
 
@@ -205,7 +210,7 @@ Pozo seco (regla 7): `X_pozo = 0` mientras el pozo esté en estado Seco (V/V_max
 15. **Mod con una acequia más ancha que la celda:** la validación de datos lo rechaza con un mensaje que nombra el parámetro.
 16. **Partida sin colonos:** las obras a medias se quedan paradas; los pozos y acequias terminados siguen siendo físicos; el shaduf no funciona.
 17. **Velocidad del juego y pausa:** no cambian el resultado (`partida/tiempo`, regla 10).
-18. **Esquinas, diagonales y curvas:** el agua pasa por la escalera de caras (dos caras en cada esquina), sin enlace en diagonal; la zanja que se ve sigue la curva. El largo por cara corrige la distancia de más de la escalera (regla 3). Giros de 90°, uniones de tres o más caras y largos muy cortos: pendiente de ADR-0020 / S-7c.
+18. **Esquinas, diagonales y curvas:** el agua pasa por la escalera de caras (dos caras en cada esquina), sin enlace en diagonal; la zanja que se ve sigue la curva. El reparto `T/n` corrige la distancia de más de la escalera (regla 3). Los giros no tienen trato especial y no hay largo mínimo. Si el trazo vuelve por la cara que acaba de cruzar, esa excursión no deja caras, pero su largo cuenta en T. Una acequia que nace de otra es otro trazo con su propio T; la celda común la comparten (uniones de tres o más caras: sin medir con agua, criterio en `pruebas.md`) (ADR-0020, D1 y D2).
 
 ## Dependencias
 
@@ -232,7 +237,9 @@ Valores iniciales propuestos; rutas propuestas bajo `data/agua/obras-hidraulicas
 | `profundidad_acequia_m` | 0,3 | 0,1–1 | Coste de excavar alto | La acequia casi no lleva | F1 |
 | `profundidad_max_acequia_m` | 1,2 | 0,5–3 | Surcos que se hunden | Imposible cortar lomas | Regla 3 |
 | `pendiente_trazado_defecto` | 0,003 | 0–0,05 | El agua corre demasiado | Estanca | F1 |
-| `radio_curva_min_acequia_m` (por tipo de acequia) | `[PREGUNTA: lo fija el spike S-7c]` | `[PREGUNTA: lo fija el spike S-7c]` | No se pueden trazar curvas cerradas | Curvas más cerradas de lo que la escalera de caras sigue bien | Regla 3; extensión de trazado, regla 32; `radio_curva_min_m` de caminos |
+| `radio_curva_min_acequia_m` (por tipo de acequia) | 2 (los dos tipos) | 2–50 | No se pueden trazar curvas cerradas | Por debajo de 2 m no hay medida de que el agua siga bien la escalera | Regla 3; extensión de trazado, regla 32; `radio_curva_min_m` de caminos |
+| `perdida_local_conducto` (por tipo de acequia) | 1,5 | 1,0–2,8 | El embalse se vacía muy despacio | Se vacía más deprisa de lo medido | Regla 13 |
+| `altura_conducto_m` (por tipo de acequia) | 0,5 | 0,2–1 (sin medir fuera de 0,5) | Sin medida | El conducto casi no lleva | Regla 13 |
 | `apertura_media` | 0,5 | 0,1–0,9 | Casi abierta | Casi cerrada | F2 |
 | `profundidad_pozo_m` | 6 | 2–30 | Excavar cuesta mucho | Solo da agua con acuífero casi lleno | Regla 7 |
 | `extraccion_max_pozo_m3_dia` (por día natural) | 20 | 1–200 | Un pozo agota un tramo | El pozo no sirve para regar | F3, k |
@@ -284,17 +291,19 @@ La validación al arrancar rechaza (no recorta) un valor fuera de rango con un m
 
 ## Pendiente de arquitectura (→ ADR)
 
-- Trazado libre de una acequia (largo real por cara para cualquier ángulo y curva, giros, uniones, radio mínimo y qué se guarda para que la obra visible siga la curva): spike S-7c y ADR-0020 (punto de partida: opción SC de `docs/30-investigacion/spike-esquina-canales.md`; `agua-nucleo.md` §6). El enlace en diagonal sigue apagado.
-- Cara con canal bajo una celda más alta (desagüe de fondo, regla 13): lo admite o no el solver.
+Resuelto por **ADR-0020** (aprobado el 2026-12-03): trazado libre (reparto `T/n`, radio mínimo, qué se guarda), representación del canal por cara y orden de `ChannelEdits`, conducto bajo muro, compuerta, extracciones y traslado del shaduf, y pozos fuera del solver.
+
+Sigue pendiente:
+- **Carga de estrés exigida:** con 2.000 acequias (400 km en 4 km²) el sobrecoste del paso del agua es ≤ 10 % (decisión del usuario, 2026-12-03). Medido +10,7 %: el spike **S-7d** lo optimiza, y la historia de acequias queda bloqueada hasta que se cumpla.
+- **Compuerta:** pérdida local según la apertura, a medir (spike S-7e) antes de su historia (F2).
 - Extracción al acuífero: comando y orden en el paso diario (F0, F5).
-- Representación del canal por cara (`channelWidth`, `channelBed`) y orden estable de `ChannelEdits`.
 - Aplicación de la ocupación de celdas (regla 3) entre simulación y terraformación.
 
 ## Preguntas abiertas
 
-Abierta: `[PREGUNTA: lo fija el spike S-7c]` valor y rango de `radio_curva_min_acequia_m` por tipo (Parámetros; regla 3).
+Ninguna abierta. El valor y el rango de `radio_curva_min_acequia_m` quedaron cerrados con ADR-0020 (decisión del usuario, 2026-12-03): 2 m en los dos tipos, rango 2–50 m.
 
-**N4 (decisión del usuario, 2026-12-03).** La acequia se traza con la misma libertad que un camino; el agua la ve como escalera de caras con el largo real del trazo (reglas 1–3, F1).
+**N4 (decisión del usuario, 2026-12-03).** La acequia se traza con la misma libertad que un camino; el agua la ve como escalera de caras con el largo del trazo repartido a partes iguales, `T/n` (reglas 1–3, F1; ADR-0020).
 
 Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas, 1–13):
 
@@ -312,7 +321,7 @@ Decisiones del usuario, 2026-11-30 (aceptó todas las recomendadas, 1–13):
 12. **Material de revestimiento del pozo y de la compuerta:** se declara en el tipo; ids al crear `data/`.
 13. **Acequia no bajo camino de tierra** (reglas 3 y 10).
 
-**Pendientes técnicos (no son preguntas):** trazado libre (S-7c y ADR-0020); conducto bajo muro (solver); orden y reloj de la extracción al acuífero frente a «extracciones al empezar el paso» de hidrología (reglas 7 y F3); calibración de `P_colono_w`, η y `Q_cubo` en el soak.
+**Pendientes técnicos (no son preguntas):** carga de estrés (S-7d); pérdida local de la compuerta (S-7e); orden y reloj de la extracción al acuífero frente a «extracciones al empezar el paso» de hidrología (reglas 7 y F3); calibración de `P_colono_w`, η y `Q_cubo` en el soak.
 
 **Decisión nueva de la revisión del 2026-11-30 (confirmada por el usuario):**
 - **N1 (cerrada, usuario, 2026-11-30).** Qué celda ocupa una cara con acequia: solo la de menor cota para sembrar y edificar, y ambas bloquean su columna (regla 3).
