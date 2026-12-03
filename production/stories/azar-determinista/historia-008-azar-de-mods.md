@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-AZ008-1: GIVEN un propósito registrado por el anfitrión para el mod `a` con nombre `n` THEN `Bits`, `Below` y `Chance` dan lo mismo que `KeyedRandom` con el propósito `mod:a/n` y la misma clave e índice.
-- [ ] CA-AZ008-2: GIVEN dos mods que registran el mismo nombre THEN sus propósitos y tiradas son distintos; un nombre que intente salirse de su prefijo (con `/` o `:`) o vacío se rechaza. `[PREGUNTA: aplicada la recomendada: rechazar «/» y «:» en el nombre]`
+- [ ] CA-AZ008-2: GIVEN dos mods que registran el mismo nombre THEN sus propósitos y tiradas son distintos; un nombre que intente salirse de su prefijo (con `/` o `:`) o vacío se rechaza. `[decisión del usuario, 2026-12-03: confirmada la recomendada: rechazar «/» y «:» en el nombre]`
 - [ ] CA-AZ008-3: GIVEN el mismo nombre registrado dos veces por un mod THEN falla nombrando el mod y el propósito.
 - [ ] CA-AZ008-4: GIVEN la superficie de `ModApi` THEN no hay ningún miembro que devuelva la semilla ni `KeyedRandom`, y un `ModRollPurpose` no registrado por ese mod lanza excepción.
 - [ ] Determinismo: dos ejecuciones con la misma semilla dan las mismas tiradas, con cualquier orden de registro.

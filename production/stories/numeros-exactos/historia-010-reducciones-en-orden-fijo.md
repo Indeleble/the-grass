@@ -30,7 +30,7 @@
 - [ ] Rendimiento: sin impacto esperado — suma lineal.
 
 ## Notas de implementación
-- `PartitionedSum` se queda en `TheGrass.Simulation.Numerics`: ADR-0021 D1 no la mueve a `ModApi`. `[PREGUNTA: aplicada la recomendada: queda en Simulation, como el reparto]`
+- `PartitionedSum` se queda en `TheGrass.Simulation.Numerics`: ADR-0021 D1 no la mueve a `ModApi`. `[decisión del usuario, 2026-12-03: confirmada la recomendada: queda en Simulation, como el reparto]`
 - Solo la pieza numérica: calcular el parcial de una partición y combinar en orden. El reparto entre hilos es `IPartitionRunner` (ADR-0002 D6, épica bucle-y-hash).
 - El tamaño de partición lo pasa el llamador.
 

@@ -46,7 +46,7 @@
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Integración · **Exigido**: ruta crítica en el juego exportado, revisada por el usuario; test xUnit de la parte que no use Godot, antes que la implementación. `[PREGUNTA: aplicada la recomendada: la validación en Game se verifica por la ruta crítica]`
+**Tipo**: Integración · **Exigido**: ruta crítica en el juego exportado, revisada por el usuario; test xUnit de la parte que no use Godot, antes que la implementación. `[decisión del usuario, 2026-12-03: confirmada la recomendada: la validación en Game se verifica por la ruta crítica]`
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 

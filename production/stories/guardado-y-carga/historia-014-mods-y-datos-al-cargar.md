@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-36 (inicio y fin): GIVEN una partida con mods activos WHEN se guarda THEN registra semilla, tamaño, mods y versiones.
 - [ ] CA-GUA014-1: mod ausente o de otro mayor bloquea; misma mayor con otra versión avisa y deja entrar; los mods activos no usados se desactivan para la partida.
-- [ ] CA-GUA014-2: un ID que no sea ASCII en minúsculas, dígitos y `_`, o una versión que no sea `MAYOR.MENOR.PARCHE`, en la cabecera o en la lista recibida, se rechaza (`InvalidDataException` en la cabecera). `[PREGUNTA: aplicada la recomendada: el tipo de excepción]`
+- [ ] CA-GUA014-2: un ID que no sea ASCII en minúsculas, dígitos y `_`, o una versión que no sea `MAYOR.MENOR.PARCHE`, en la cabecera o en la lista recibida, se rechaza (`InvalidDataException` en la cabecera). `[decisión del usuario, 2026-12-03: confirmada la recomendada: el tipo de excepción]`
 - [ ] CA-GUA014-3: GIVEN el mismo ID y versión con otra huella THEN avisa «el contenido del mod ha cambiado desde que se guardó» y deja entrar o cancelar; no bloquea por sí sola.
 - [ ] Determinismo: mismo orden de carga que el guardado.
 - [ ] Rendimiento: sin impacto.

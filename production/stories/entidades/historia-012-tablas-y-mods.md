@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - El orden estable (por ID) de cada enumeración lo prueba la historia que añade ese lector.
-- `[PREGUNTA: aplicada la recomendada: la historia entrega el test de reglas; ADR-0021 deja los lectores concretos a cada sistema]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: la historia entrega el test de reglas; ADR-0021 deja los lectores concretos a cada sistema]`
 - Sin cambiar ADR-0006.
 
 ## Fuera de alcance

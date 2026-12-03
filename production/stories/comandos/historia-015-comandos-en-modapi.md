@@ -33,7 +33,7 @@
 
 ## Notas de implementación
 - La retención por llamada ya está en la historia 011.
-- Las fachadas concretas (`IBuildingCommands`, `IWorkCommands`) llegan con las historias de edificios y obras (ADR-0021 D7). Hasta entonces ningún mod emite comandos por la API pública; CA-23e de extremo a extremo se completa con la primera fachada. `[PREGUNTA: aplicada la recomendada: aquí solo el mecanismo, sin inventar campos de edificios u obras]`
+- Las fachadas concretas (`IBuildingCommands`, `IWorkCommands`) llegan con las historias de edificios y obras (ADR-0021 D7). Hasta entonces ningún mod emite comandos por la API pública; CA-23e de extremo a extremo se completa con la primera fachada. `[decisión del usuario, 2026-12-03: confirmada la recomendada: aquí solo el mecanismo, sin inventar campos de edificios u obras]`
 
 ## Fuera de alcance
 - Llamadas, captura de fallos y `fallo_de_mod` (bucle-y-hash 023 y 024). Tipos de comando propios de mods y dueños de recursos (aplazados, D7).

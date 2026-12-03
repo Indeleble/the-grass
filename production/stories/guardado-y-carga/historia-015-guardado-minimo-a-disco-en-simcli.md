@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - Regenerar el valle (paso 4 de D13) llega con la generación.
-- SimCli escribe en la ruta que recibe; el escritor con temporal y renombrado es de la historia 009 (bloqueada). `[PREGUNTA: aplicada la recomendada: la 015 no espera a la 009]`
+- SimCli escribe en la ruta que recibe; el escritor con temporal y renombrado es de la historia 009 (bloqueada). `[decisión del usuario, 2026-12-03: confirmada la recomendada: la 015 no espera a la 009]`
 - La parada sin compresión no está medida: esta historia la registra.
 
 ## Fuera de alcance

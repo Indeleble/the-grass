@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-RC016-1: GIVEN una entrada con la lista [a, b] y una capa con `anadir_a` [b, c, d] THEN queda [a, b, c, d] y la entrada tiene como origen la capa.
 - [ ] CA-RC016-2: GIVEN `quitar_de` [a, z] THEN se quita `a` y `z` se ignora.
-- [ ] CA-RC016-3: GIVEN cualquiera de las dos sobre un campo que no es lista de escalares, o sobre un ID ausente THEN error de validación con archivo y clave. `[PREGUNTA: aplicada la recomendada: sobre un ID ausente es error, como parchear]`
+- [ ] CA-RC016-3: GIVEN cualquiera de las dos sobre un campo que no es lista de escalares, o sobre un ID ausente THEN error de validación con archivo y clave. `[decisión del usuario, 2026-12-03: confirmada la recomendada: sobre un ID ausente es error, como parchear]`
 - [ ] Determinismo: mismas capas en el mismo orden, mismo resultado y mismo hash.
 - [ ] Rendimiento: ver historia 011.
 

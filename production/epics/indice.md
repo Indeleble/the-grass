@@ -69,15 +69,15 @@ Carpetas y proyectos nuevos que piden las historias, además de los que anota ca
 - `[PREGUNTA: aplicada la recomendada: estado-de-la-partida cubre la máquina de estados y el orquestador con pasos falsos; los pasos reales, en las épicas de su sistema]`
 
 ### Ajuste a lo aprobado el 2026-12-03 (ADR-0020, 0021, 0024 y formato del guardado)
-- `[PREGUNTA: aplicada la recomendada: la suma por particiones (numeros-exactos 010) se queda en Simulation, como Apportion; ADR-0021 D1 no la nombra]`
-- `[PREGUNTA: aplicada la recomendada: comandos 015 entrega ticket y resultado sin fachadas de edificios u obras; el caso de extremo a extremo con un mod que emite se completa con la primera fachada]`
-- `[PREGUNTA: aplicada la recomendada: fallo_de_mod sale del anfitrión por una interfaz interna; la fila del aviso es de la épica de avisos]`
-- `[PREGUNTA: aplicada la recomendada: IModRandom rechaza «/» y «:» en el nombre del propósito]`
-- `[PREGUNTA: aplicada la recomendada: entidades 012 queda en el test de reglas de los lectores]`
-- `[PREGUNTA: aplicada la recomendada: anadir_a o quitar_de sobre un ID ausente es error]`
-- `[PREGUNTA: aplicada la recomendada: la validación del .pck en Game se verifica por la ruta crítica del exportado]`
-- `[PREGUNTA: aplicada la recomendada: guardado-y-carga 015 no espera a la 009 (temporal y renombrado)]`
-- `[PREGUNTA: aplicada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: la suma por particiones (numeros-exactos 010) se queda en Simulation, como Apportion; ADR-0021 D1 no la nombra]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: comandos 015 entrega ticket y resultado sin fachadas de edificios u obras; el caso de extremo a extremo con un mod que emite se completa con la primera fachada]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: fallo_de_mod sale del anfitrión por una interfaz interna; la fila del aviso es de la épica de avisos]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: IModRandom rechaza «/» y «:» en el nombre del propósito]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: entidades 012 queda en el test de reglas de los lectores]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: anadir_a o quitar_de sobre un ID ausente es error]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: la validación del .pck en Game se verifica por la ruta crítica del exportado]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: guardado-y-carga 015 no espera a la 009 (temporal y renombrado)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
 `/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md`; después la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7d (desbloquea geometria-compartida 014), el S-7e (compuertas) y TR-guardado-007 (guardado-y-carga 009).
