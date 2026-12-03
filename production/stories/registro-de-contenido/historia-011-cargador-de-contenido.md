@@ -32,7 +32,7 @@
 
 ## Notas de implementación
 - La ruta de la carpeta la recibe el cargador; la pone `Game` o SimCli.
-- Dónde está cada esquema: [PREGUNTA: aplicada la recomendada: `<nombre>.schema.json` junto a `<nombre>.jsonc`; ADR-0007 no fija la disposición]
+- Dónde está cada esquema: [decisión del usuario, 2026-12-03: confirmada la recomendada: `<nombre>.schema.json` junto a `<nombre>.jsonc`; ADR-0007 no fija la disposición]
 - No se crea ningún archivo en `data/`: el primero lo crea la historia de su sistema, que añade el test que valida la carpeta real entera (`.claude/rules/data.md`).
 
 ## Fuera de alcance

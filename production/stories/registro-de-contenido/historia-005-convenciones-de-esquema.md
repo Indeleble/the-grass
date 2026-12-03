@@ -33,7 +33,7 @@
 
 ## Notas de implementación
 - La clave citada de CA-RC005-3 es solo un ejemplo de prueba en memoria.
-- La forma exacta de la cita por clave en un archivo: [PREGUNTA: aplicada la recomendada: una cadena `<sistema>.<clave>` en un campo que su esquema marca con `x-cita`; ADR-0007 solo dice «por clave»]
+- La forma exacta de la cita por clave en un archivo: [decisión del usuario, 2026-12-03: confirmada la recomendada: una cadena `<sistema>.<clave>` en un campo que su esquema marca con `x-cita`; ADR-0007 solo dice «por clave»]
 - La prueba «cada esquema describe su registro tipado» (pregunta 4) la escribe la historia de cada esquema.
 
 ## Fuera de alcance

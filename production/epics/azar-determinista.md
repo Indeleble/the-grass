@@ -39,8 +39,8 @@ TR-atrib-002, ciclo-001, veg-004, clima-001 y partida-003 usan esta fuente: sus 
 Notas de la división (2026-12-03):
 - Carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`: permiso del usuario antes de la 001 (no concedido).
 - El test de arquitectura (ADR-0005, criterio 8) está en numeros-exactos 006. El criterio 5 (clima) va en la épica de clima y el 9 (hash de SimCli) en la del bucle.
-- `[PREGUNTA: aplicada la recomendada: Chance con numerador mayor que el denominador y Below(0) lanzan excepción; ADR-0005 no lo dice]`
-- `[PREGUNTA: aplicada la recomendada: la forma <sistema>.<propósito>[@n] se valida en el registro de propósitos]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: Chance con numerador mayor que el denominador y Below(0) lanzan excepción; ADR-0005 no lo dice]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: la forma <sistema>.<propósito>[@n] se valida en el registro de propósitos]`
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica

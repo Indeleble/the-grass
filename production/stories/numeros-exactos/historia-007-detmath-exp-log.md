@@ -33,7 +33,7 @@
 
 ## Notas de implementación
 - Piezas `OwnMath` de SP-4 como referencia; se reescriben con TDD, no se copian.
-- Dominio: [PREGUNTA: aplicada la recomendada: se parte del probado en SP-4 (`exp` en [−20, 2]; `log` en los argumentos positivos de sus cargas W2–W5, que el informe del spike da) y se amplía con vectores nuevos cuando una historia de sistema lo pida; ADR-0004, pregunta 8, lo dejaba a la primera historia de `DetMath`]
+- Dominio: [decisión del usuario, 2026-12-03: confirmada la recomendada: se parte del probado en SP-4 (`exp` en [−20, 2]; `log` en los argumentos positivos de sus cargas W2–W5, que el informe del spike da) y se amplía con vectores nuevos cuando una historia de sistema lo pida; ADR-0004, pregunta 8, lo dejaba a la primera historia de `DetMath`]
 - Primer rojo: el test de error frente a la referencia. Los vectores dorados se congelan después de que el error pase.
 - Tolerancia 1e-12: valor técnico del test (SP-4 midió ~1e-15).
 

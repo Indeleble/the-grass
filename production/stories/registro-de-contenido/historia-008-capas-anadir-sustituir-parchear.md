@@ -33,7 +33,7 @@
 
 ## Notas de implementación
 - Las capas entran en memoria como parámetro: sin carpeta de mods ni orden efectivo, que son de ADR-0021. Se prueban sin mods reales.
-- CA-RC008-3: [PREGUNTA: aplicada la recomendada: esas tres combinaciones son error; ADR-0007 no las describe]
+- CA-RC008-3: [decisión del usuario, 2026-12-03: confirmada la recomendada: esas tres combinaciones son error; ADR-0007 no las describe]
 - `anadir_a` y `quitar_de` los define ADR-0021 (historia 014).
 
 ## Fuera de alcance

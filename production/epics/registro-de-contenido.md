@@ -50,12 +50,12 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 Notas de la división (2026-12-03):
 - Condiciones de permiso del usuario, no concedidas: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001); `src/Content/` y el paquete JsonSchema.Net (003). La verificación de versión, API y licencia es el criterio CA-RC003-1.
 - Ninguna historia crea archivos en `data/`: el primero llega con la historia de su sistema, con el test que valida la carpeta real.
-- `[PREGUNTA: aplicada la recomendada: namespace y carpeta src/Simulation/Content; tests de Content en tests/Simulation.Tests/Datos]`
-- `[PREGUNTA: aplicada la recomendada: cita por clave con un campo marcado x-cita (005)]`
-- `[PREGUNTA: aplicada la recomendada: anadir de un ID existente y sustituir o parchear de uno ausente son error (008)]`
-- `[PREGUNTA: aplicada la recomendada: no correr referencias ni cruzadas que leen una tabla con errores (010)]`
-- `[PREGUNTA: aplicada la recomendada: esquema junto a su archivo, <nombre>.schema.json (011)]`
-- `[PREGUNTA: aplicada la recomendada: datos de presentación fuera del hash de simulación (012)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: namespace y carpeta src/Simulation/Content; tests de Content en tests/Simulation.Tests/Datos]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: cita por clave con un campo marcado x-cita (005)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: anadir de un ID existente y sustituir o parchear de uno ausente son error (008)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: no correr referencias ni cruzadas que leen una tabla con errores (010)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: esquema junto a su archivo, <nombre>.schema.json (011)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: datos de presentación fuera del hash de simulación (012)]`
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica

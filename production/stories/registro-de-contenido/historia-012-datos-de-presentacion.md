@@ -32,7 +32,7 @@
 
 ## Notas de implementación
 - Los tipos concretos de presentación los define quien referencia `Content` (`Game`); el mecanismo es genérico.
-- CA-RC012-3: [PREGUNTA: aplicada la recomendada: los datos de presentación no entran en el hash de simulación; ADR-0007 solo excluye expresamente los ajustes del jugador]
+- CA-RC012-3: [decisión del usuario, 2026-12-03: confirmada la recomendada: los datos de presentación no entran en el hash de simulación; ADR-0007 solo excluye expresamente los ajustes del jugador]
 - Los ajustes del jugador quedan fuera.
 
 ## Fuera de alcance

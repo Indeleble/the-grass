@@ -47,8 +47,8 @@ Notas de la división (2026-12-03):
 - Las reglas de calidad de los `.csproj` ya están en `Directory.Build.props`: ninguna historia las crea.
 - Carpetas nuevas `src/Simulation/Numerics/` y `tests/Simulation.Tests/Numerics/`: permiso del usuario antes de la 001 (no concedido).
 - El criterio 8 de ADR-0005 (arquitectura) se cubre aquí, en la 006. Los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli) quedan sin historia: dependen de un segundo equipo, del juego exportado y de la épica del bucle.
-- `[PREGUNTA: aplicada la recomendada: historia 010 con la pieza mínima de suma por particiones; el reparto entre hilos es de bucle-y-hash]`
-- `[PREGUNTA: aplicada la recomendada: dominio inicial de DetMath, el probado en SP-4 (historia 007)]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: historia 010 con la pieza mínima de suma por particiones; el reparto entre hilos es de bucle-y-hash]`
+- `[decisión del usuario, 2026-12-03: confirmada la recomendada: dominio inicial de DetMath, el probado en SP-4 (historia 007)]`
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica

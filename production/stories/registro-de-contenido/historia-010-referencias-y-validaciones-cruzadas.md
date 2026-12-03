@@ -33,7 +33,7 @@
 
 ## Notas de implementación
 - Un validador es código del sistema dueño; aquí solo el mecanismo, probado con validadores de prueba.
-- CA-RC010-4: [PREGUNTA: aplicada la recomendada: saltar lo que depende de una tabla con errores; ADR-0007 no lo dice]
+- CA-RC010-4: [decisión del usuario, 2026-12-03: confirmada la recomendada: saltar lo que depende de una tabla con errores; ADR-0007 no lo dice]
 
 ## Fuera de alcance
 - Las validaciones de cada sistema (TR-nec-004, TR-atrib-004).
