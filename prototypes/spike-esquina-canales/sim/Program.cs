@@ -1,0 +1,27 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) canales de cara y obras hidráulicas en el solver / Fecha: 2026-12-03
+// Usage: dotnet Canales.dll <linea|conducto|compuerta|fuentes|pozos|det> [--out file] [--threads n]
+namespace Canales;
+
+public static class Program
+{
+    public static int Main(string[] argv)
+    {
+        string cmd = argv.Length > 0 ? argv[0] : "help";
+        string? Opt(string k) { int i = Array.IndexOf(argv, "--" + k); return i >= 0 && i + 1 < argv.Length ? argv[i + 1] : null; }
+        var c = Cfg.Load(Opt("config") ?? Path.Combine(AppContext.BaseDirectory, "canales.params.json"));
+        int th = int.Parse(Opt("threads") ?? "16");
+        using var log = new Log(Opt("out"));
+        log.Line($"# canales {cmd} threads={th} dotnet={Environment.Version} cpus={Environment.ProcessorCount} os={Environment.OSVersion}");
+        switch (cmd)
+        {
+            case "linea": Escenarios.SinRef = argv.Contains("--sin-ref"); Escenarios.RunLinea(c, log, th); break;
+            case "conducto": Escenarios.RunConducto(c, log, th); break;
+            case "compuerta": Escenarios.RunCompuerta(c, log, th); break;
+            case "fuentes": Fuentes.RunAll(c, log); break;
+            case "pozos": Fuentes.RunPozos(c, log); break;
+            case "det": Escenarios.RunDet(c, log); break;
+            default: log.Line("commands: linea conducto compuerta fuentes pozos det"); break;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,16 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-esquina\prototypes\spike-esquina-canales\resultados\2026-12-03-gpu-coste.txt bench=canales mode=coste
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+COSTE 2000x2000 cells (4 km), sheet 0,05 m everywhere, dt 0,4 s, warm 30, 3 passes x 200 substeps, acequias of 100 cells (straight E, straight S, 45° chain)
+COSTE none: ms_per_substep median=0.754 max=0.754 passes=0.754/0.754/0.752 vs_none=0.0% channel_cells=0 channel_bytes_MB=0.0 imbalance=0
+COSTE dense-N0: ms_per_substep median=1.215 max=1.217 passes=1.217/1.215/1.215 vs_none=61.2% channel_cells=0 channel_bytes_MB=106.8 imbalance=0
+COSTE sparse-N0: ms_per_substep median=0.818 max=0.818 passes=0.817/0.818/0.818 vs_none=8.4% channel_cells=0 channel_bytes_MB=15.3 imbalance=0
+COSTE dense-N200: ms_per_substep median=1.217 max=1.217 passes=1.215/1.217/1.217 vs_none=61.3% channel_cells=19934 channel_bytes_MB=106.8 imbalance=0
+COSTE sparse-N200: ms_per_substep median=0.836 max=0.837 passes=0.836/0.837/0.835 vs_none=10.8% channel_cells=19934 channel_bytes_MB=20.4 imbalance=0
+COSTE dense-N2000: ms_per_substep median=1.216 max=1.216 passes=1.216/1.215/1.216 vs_none=61.3% channel_cells=195417 channel_bytes_MB=106.8 imbalance=0
+COSTE sparse-N2000: ms_per_substep median=1.043 max=1.044 passes=1.044/1.042/1.043 vs_none=38.3% channel_cells=195417 channel_bytes_MB=65.9 imbalance=0
+COSTE sparseD-N2000: ms_per_substep median=1.013 max=1.013 passes=1.013/1.013/1.013 vs_none=34.3% channel_cells=165095 channel_bytes_MB=58.1 imbalance=0
+MEMORIA 4 km: dense_MB=107 (agua-nucleo §2 packed: 31 + flows 61) sparse_index_MB=15 + per channel cell 272 B (200k channel cells = 51.9 MB)
+MEMORIA 8 km: dense_MB=427 (agua-nucleo §2 packed: 122 + flows 244) sparse_index_MB=61 + per channel cell 272 B (200k channel cells = 51.9 MB)
+MACHINE 2026-12-03 11:35:37 other_dotnet_godot=1 23128:dotnet.exe (before)
+NVIDIA GeForce RTX 4070 Laptop GPU, 581.57, 2475 MHz, 50 (nvidia-smi after)
+MACHINE 2026-12-03 11:35:49 other_dotnet_godot=1 23128:dotnet.exe (after)

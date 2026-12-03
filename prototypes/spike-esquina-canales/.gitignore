@@ -1,0 +1,4 @@
+# SPIKE — NO PARA PRODUCCIÓN
+bin/
+obj/
+.godot/

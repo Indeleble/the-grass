@@ -1,0 +1,9 @@
+# canales compuerta threads=16 dotnet=8.0.34 cpus=24 os=Microsoft Windows NT 10.0.26300.0
+COMPUERTA canal 400 m, w=0.5 m, Q=0.03 m3/s, gate at x=200 m, openings 1/0.5/0/1 every 120 steps, control x=300 m
+COMPUERTA phase opening=1: Q_control_last10=0.0300 m3/s (100.0% of inflow) gate_face_m3_phase=196.4 level_above_trench_bottom_upstream_m=0.195 field_m3=0.00 imbalance_units=0 negatives=0
+COMPUERTA phase opening=0.5: Q_control_last10=0.0300 m3/s (100.0% of inflow) gate_face_m3_phase=215.8 level_above_trench_bottom_upstream_m=0.201 field_m3=0.00 imbalance_units=0 negatives=0
+COMPUERTA phase opening=0: Q_control_last10=0.0283 m3/s (94.5% of inflow) gate_face_m3_phase=98.2 level_above_trench_bottom_upstream_m=0.314 field_m3=112.31 imbalance_units=0 negatives=0
+COMPUERTA phase opening=1: Q_control_last10=0.0300 m3/s (100.0% of inflow) gate_face_m3_phase=221.8 level_above_trench_bottom_upstream_m=0.195 field_m3=112.11 imbalance_units=0 negatives=0
+COMPUERTA end: courant_max all ch=2.27 surf=0.86 after_2R ch=1.04 surf=0.86 cap_hits first_2R=6721 after=27481 hash=d7918e80fd38010b
+MACHINE 2026-12-03 11:27:32 other_dotnet_godot=1 34296:dotnet.exe (before)
+MACHINE 2026-12-03 11:27:35 other_dotnet_godot=1 34296:dotnet.exe (after)

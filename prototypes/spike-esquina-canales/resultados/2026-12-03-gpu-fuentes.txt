@@ -1,0 +1,13 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-esquina\prototypes\spike-esquina-canales\resultados\2026-12-03-gpu-fuentes.txt bench=canales mode=fuentes
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+FUENTES-GPU BT serial: steps=1000 gpu_hash=a64b0e7ca2702f6a twin_hash=a64b0e7ca2702f6a identical=True
+FUENTES-GPU BT parallel: steps=1000 gpu_hash=a64b0e7ca2702f6a twin_hash=a64b0e7ca2702f6a identical=True
+FUENTES-GPU B serial: steps=1000 gpu_hash=4798f271a9631794 twin_hash=4798f271a9631794 identical=True
+FUENTES-GPU B parallel: steps=1000 gpu_hash=4798f271a9631794 twin_hash=4798f271a9631794 identical=True
+FUENTES-COSTE entries=1000 serial: ms median=1.487 max=1.699 (submit + sync, wall clock)
+FUENTES-COSTE entries=1000 parallel: ms median=0.073 max=0.103 (submit + sync, wall clock)
+FUENTES-COSTE entries=10000 serial: ms median=13.510 max=13.540 (submit + sync, wall clock)
+FUENTES-COSTE entries=10000 parallel: ms median=0.124 max=0.259 (submit + sync, wall clock)
+MACHINE 2026-12-03 11:34:55 other_dotnet_godot=1 23128:dotnet.exe (before)
+NVIDIA GeForce RTX 4070 Laptop GPU, 581.57, 2490 MHz, 48 (nvidia-smi after)
+MACHINE 2026-12-03 11:35:00 other_dotnet_godot=1 23128:dotnet.exe (after)
