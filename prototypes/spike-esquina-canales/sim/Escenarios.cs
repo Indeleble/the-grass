@@ -83,7 +83,7 @@ public static class Escenarios
                 float w = a.anchos_m[wi]; double q = a.caudales_m3s[wi];
                 log.Line($"== line {ax}:{ay} (angle {Log.F(Math.Atan2(ay, ax) * 180 / Math.PI, "0.0")} deg), width {w} m, inflow {q} m3/s");
                 Res? rf = null;
-                if (!SinRef) { var cr = Linea(c, new LineSpec(ax, ay, w, q, "ref")); rf = RunLine(c, cr, threads, true, 0f); Report(log, "ref (0.5 m, R=1)", rf, null, q, a); }
+                if (!SinRef) { var cr = Linea(c, new LineSpec(1, 0, w, q, "ref")); rf = RunLine(c, cr, threads, true, 0f); Report(log, "ref (0.5 m, R=1, same canal aligned with the grid)", rf, null, q, a); }
                 foreach (var (load, floor) in new[] { ("aislada", 0f), ("con-rio", a.h_rio_m) })
                     foreach (var opt in new[] { "S", "SC", "SC*", "D", "DC" })
                     {
