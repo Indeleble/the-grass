@@ -30,7 +30,7 @@
 - [ ] CA-23e (c1, c2): un suscriptor falso que lanza una excepción queda registrado con su emisor, sus comandos se descartan y el estado no cambia.
 
 ## Notas de implementación
-- Con suscriptores falsos; los de mod llegan por `ModApi` (ADR-0021, bloqueado, historia 023).
+- Con suscriptores falsos; los de mod llegan por `ModApi` (ADR-0021, aprobado; historia 023).
 - Usa el ámbito de retención de comandos (comandos 011).
 
 ## Fuera de alcance

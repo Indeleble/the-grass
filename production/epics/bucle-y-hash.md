@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 23 (22 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (25 listas: 24 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -12,6 +12,7 @@ Paso de 60 s y calendario en enteros, fases fijas, descriptores de proceso con o
 | ADR-0004 | Tiempo exacto y reducciones en orden fijo | aprobado |
 | ADR-0003 | Fase 1 de comandos | aprobado |
 | ADR-0001 | Alcance del hash por solver (nota) y subfases del agua | aprobado |
+| ADR-0021 | Anfitrión de mods en la fase 4, aislamiento y presupuesto de operaciones | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -33,7 +34,7 @@ Paso de 60 s y calendario en enteros, fases fijas, descriptores de proceso con o
 Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, trab-003, ciclo-005, ocio-004, ltrans-006, obras-005, edif-004, zonas-007, nec-001, clima-004, agua-021, camara-005, recur-003) se cierran en la épica de su sistema. La fase 6 (avisos, ADR-0022) es de la épica de avisos del Núcleo; aquí solo el hueco.
 
 ## Bloqueos
-- **Bloqueado (ADR-0021, sin escribir):** suscriptores de mod en la fase 4 a través de `ModApi` (la fase y su orden por ID sí se construyen, con suscriptores falsos).
+- Sin bloqueos por ADR-0021 (aprobado): el anfitrión y los mods de prueba van en el MVP (023 y 024); el presupuesto de operaciones, en el vertical slice (025).
 - **No bloquea, pero queda sin medir hasta SP-6 y ADR-0014/0015:** coste por paso con rutas y asignación reales.
 - **Permiso del usuario:** `tools/SimCli`, `src/Presentation` y `tests/Presentation.Tests` son nuevos.
 
@@ -62,11 +63,13 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 020 | [Velocidad real](../stories/bucle-y-hash/historia-020-velocidad-real.md) · M | Lógica | Lista | 0002 |
 | 021 | [Tramos largos e interpolación](../stories/bucle-y-hash/historia-021-tramos-largos-e-interpolacion.md) · M | Lógica | Lista | 0002 |
 | 022 | [La velocidad no cambia el resultado](../stories/bucle-y-hash/historia-022-la-velocidad-no-cambia-el-resultado.md) · M | Integración | Lista | 0002 |
-| 023 | [Suscriptores de mod por `ModApi`](../stories/bucle-y-hash/historia-023-suscriptores-de-mod.md) · M | Integración | Bloqueada (ADR-0021) | 0021, 0002 |
+| 023 | [Anfitrión de mods: contratos y fase 4](../stories/bucle-y-hash/historia-023-suscriptores-de-mod.md) · M | Integración | Lista | 0021, 0002 |
+| 024 | [Mods de prueba y `fallo_de_mod`](../stories/bucle-y-hash/historia-024-mods-de-prueba-y-fallo.md) · M | Integración | Lista | 0021 |
+| 025 | [Presupuesto de operaciones y observador](../stories/bucle-y-hash/historia-025-presupuesto-de-operaciones.md) · M · vertical slice | Integración | Lista | 0021 |
 
 Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.
-- Permiso del usuario, no concedido: `src/Simulation/Hashing/`, `Time/` y `Loop/` (y sus carpetas de test), `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation` y `tests/Presentation.Tests`.
+- Permiso del usuario, no concedido: `src/Simulation/Hashing/`, `Time/` y `Loop/` (y sus carpetas de test), `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation`, `tests/Presentation.Tests`, `src/Simulation/Mods/` y `tests/TestMods/`.
 - Sin historia: asentamiento (CA-03, CA-04, CA-04b: estado-de-la-partida), guardado del calendario (CA-36 a CA-38: guardado-y-carga), capturas e interfaz (CA-14, CA-60), coste por fotograma en Game (criterios 7 y 8 de ADR-0002) y hash entre equipos (criterio 9).
 - Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
