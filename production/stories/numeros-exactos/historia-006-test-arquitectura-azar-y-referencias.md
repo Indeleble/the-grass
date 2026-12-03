@@ -15,7 +15,7 @@
 **Requisitos**: TR-determinismo-001
 **ADR**: ADR-0005 — Azar determinista por clave (estado: aprobado); ADR-0011 — Presentación sin Godot (estado: aprobado); ADR-0007 — Datos (estado: aprobado); ADR-0006 — Entidades (estado: aprobado)
 **Resumen del ADR**: `Simulation` y `ModApi` no usan `Random`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount` ni `string.GetHashCode`; las referencias entre ensamblados siguen la tabla del manifiesto.
-**Versión del ADR**: ADR-0005 2026-11-30; ADR-0011 2026-12-01; ADR-0007 2026-11-30; ADR-0006 2026-11-30
+**Versión del ADR**: ADR-0005 2026-11-30; ADR-0011 2026-12-01; ADR-0007 2026-11-30; ADR-0006 2026-12-01
 **Ensamblado**: Simulation y ModApi (solo el test)
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
