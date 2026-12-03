@@ -127,7 +127,75 @@ Reglas de medida: `Release`; tiempos de GPU con 30 subpasos de calentamiento y 3
 |---|---|---|---|---|
 
 ## Resultados
-(pendiente)
+Todo **M** (medido en esta máquina), salvo lo marcado **E** (cuenta). Archivos en `prototypes/spike-esquina-canales/resultados/`.
+
+### P1 — Esquina en diagonal
+__P1__
+
+### P2 — Conducto bajo muro (`2026-12-03-conducto.txt`)
+Embalse de 60 × 60 m con 1,5 m de agua, muro de 2 m de grueso y +2,5 m, acequia de 0,5 m con la solera en el fondo; aguas abajo, cauce 1 m más bajo. Bandas analíticas de t50 (vaciado al 50 %): ranura (vertedero) 27,5–45,8 min; orificio 44,5–74,2 min (C_d 1,0–0,6).
+
+| Opción | t50 (min) | En la banda (M9) | Oscilación (cambios de signo del caudal del conducto) | Courant máx. canal / superficie / ranura | Agua sobre el muro (m³, M10) | Balance |
+|---|---|---|---|---|---|---|
+| C0 no admitido | nunca | — (no vacía) | 0 | — / 0,79 / — | 0 | 0 |
+| C1 ranura | 56,0 | **no** (más lento que la banda de vertedero) | 1.865 | 1,60 / 1,42 / — | 0,076 | 0 |
+| C2 conducto + Preissmann 5 % | 112,4 | **no** (más lento) | 6.275 | 1,53 / 1,44 / 2,78 | 0,161 | 0 |
+| C2 conducto + Preissmann 1 % | 119,5 | **no** | 8.866 | 1,53 / 1,44 / 6,39 | 0,244 | 0 |
+| C3 enlace sobre el muro | 23,4 | **no** (más rápido que el orificio) | 0 | 1,41 / 1,43 / — | 0,071 | 0 |
+| C3K con pérdida K = 1,5 | 37,4 | **no** (más rápido) | 0 | 1,09 / 1,44 / — | 0,074 | 0 |
+| **C3KF** con pérdida y salida libre | **56,1** | **sí** (orificio con C_d ≈ 0,8) | **0** | 1,04 / 1,44 / — | 0,075 | 0 |
+
+- C1 y C2 guardan el agua del conducto en la celda de muro (zanja de 0,5 × 2 m): el almacenamiento es tan pequeño que el tope del donante salta en cada subpaso (7,6–12,7 millones de veces) y el caudal oscila; con la ranura de Preissmann el Courant de la onda de presión llega a 2,8–6,4. Vacían 2–2,5 veces más despacio que un orificio real.
+- C3 (el conducto como un enlace que salta la celda de muro) no oscila. Sin pérdidas, el método local-inercial (sin término convectivo) sobrestima el caudal; con K de manual y la carga medida sobre media altura del conducto (C3KF), el vaciado cae en la banda del orificio.
+- El agua sobre la coronación (0,07–0,24 m³) llega **desde aguas abajo**: el chorro inunda el cauce de salida y moja las celdas de muro vecinas. Con C0 es 0: el embalse no se filtra por el muro en ninguna opción (su lámina, 1,5 m, nunca alcanza los 2,5 m).
+- El Courant > 1 de la superficie (1,42–1,44) es del propio embalse al arrancar el vaciado (velocidades de ~3 m/s junto a la toma): el planificador solo mira la lámina (agua-nucleo §4, «a contrastar: si el prototipo añade la velocidad»). Lo absorbe el tope del donante; balance 0 y ninguna celda negativa en todas.
+
+### P3 — Compuerta (`2026-12-03-compuerta.txt`)
+Acequia recta de 400 m (w = 0,5 m, 0,03 m³/s), compuerta en 200 m; apertura 1 → 0,5 → 0 → 1 cada 120 pasos.
+
+| Apertura | Caudal en 300 m (últimos 10 pasos) | Lámina aguas arriba sobre la solera | Agua en el campo | Balance |
+|---|---|---|---|---|
+| 1 | 100,0 % | 0,195 m | 0 | 0 |
+| 0,5 | 100,0 % | 0,201 m | 0 | 0 |
+| 0 | 94,5 % (rebosa y rodea la cara por la superficie: 98 m³ en la fase) | 0,314 m (zanja de 0,3 m llena) | 112 m³ | 0 |
+| 1 | 100,0 % | 0,195 m | 112 m³ (queda en el campo) | 0 |
+
+- La compuerta como `ChannelEdits` (F2) funciona sin nada nuevo en el solver: balance 0, determinista (M18) y física (con 0 el agua se acumula, rebosa y rodea, caso límite 7 de obras).
+- **La apertura media casi no regula** (+6 mm de lámina; el caudal pasa entero): estrechar una sola cara de 2 m apenas cambia la conducción de una acequia que gobierna el rozamiento a lo largo de 200 m. Una compuerta real a media apertura es un orificio con pérdida local; si el diseño quiere que «la mitad» regule, la pérdida local de C3K/C3KF aplicada a la cara de la compuerta es la vía (no medida).
+- Al reabrir, la cara recupera el caudal de canal que tenía al cerrarse (el estado de la cara no se pone a 0 al cerrar). Igual en la GPU y en la gemela; conviene anularlo en `apply_edits` (detalle de implementación).
+
+### P4 — Extracciones y shaduf (`2026-12-03-fuentes.txt`, `2026-12-03-gpu-fuentes.txt`)
+64 celdas, 1.000 pasos; por paso 24 pedidos de colonos, 12 de riego, 8 shadufs (toma y descarga 4-vecinas) y 1–8 lluvias; demanda mayor que el agua (se sirve el 57 %).
+
+| Contrato | Desbalance máx. (agua + saldos + tránsito) | Reparto a igual fracción (M12) | Independiente del orden de llegada (M14) | GPU = gemela (M20) |
+|---|---|---|---|---|
+| A — `CellDeltas` por celda, recorte por trozo | **4.964.867 unidades** (497 m³ creados en 1.000 pasos) | no se puede atribuir: los 1.000 pasos con recorte tienen ≥ 2 sistemas en el trozo | sí | — |
+| B — lista por entrada, lo servido con el resumen; el shaduf entrega R pasos después | **0** | 0 incumplimientos | sí | **idéntico** (serie y paralelo) |
+| BT — B + traslados en el mismo `apply_sources` | **0** | 0 incumplimientos | sí | **idéntico** (serie y paralelo) |
+
+- Con A el shaduf crea agua (aporte entero en la descarga aunque la toma se recorte) y el saldo de cada sistema no se puede corregir: el recorte llega por trozo. **A queda descartada por M12 y M13.** A′ (aporte del shaduf R pasos después) necesita saber lo servido por entrada: es B.
+- Coste de `apply_sources` sobre la lámina de 4 km (GPU, ms de envío + espera): en serie (una invocación) 1,46 ms con 1.000 entradas y 11,8 ms con 10.000; **en paralelo** (un hilo por celda pedida y otro por entrada, con `atomicAdd` para aportes y traslados) **0,07 y 0,11 ms**, con el mismo hash que la gemela.
+
+### P5 — Pozos (`2026-12-03-pozos.txt`)
+1 tramo, 6 pozos, 120 días, rachas de recarga: **balance 0**, 0 incumplimientos del orden por identificador, 7 cambios de estado seco/con agua en 120 días (histéresis de 0,02: sin parpadeo de un día a otro), 81 días secos (los pedidos de la carga superan la recarga a propósito). El solver no interviene (ADR-0013 D6): no hace falta nada en ADR-0020 salvo citarlo.
+
+### P6 — Coste, memoria y determinismo
+__P6__
+
+**Determinismo de la gemela (M18, `2026-12-03-det.txt`):** D a 45°, SC 1:2, C2 y compuerta: el mismo hash con 16, 16 y 1 hilos.
+
+**GPU (M19, M20, `2026-12-03-gpu-equiv.txt`; dispositivo local, núcleo disperso con los pasos de la gemela):**
+
+| Caso | Hash GPU pasada 1 = 2 = repartida en tramos de 7 subpasos | Celdas distintas de la gemela | Diferencia de volumen | Balance GPU |
+|---|---|---|---|---|
+| S 45° w = 1 | sí | 171 / 14.017 (máx. 10 unidades) | −1,2·10⁻⁶ | 0 |
+| SC* 45° w = 1 | sí | 183 / 14.017 (máx. 7) | 8,9·10⁻⁶ | 0 |
+| D 45° w = 1 | sí | 232 / 14.017 (máx. 1.013) | −8,6·10⁻³ | 0 |
+| C3KF | sí | 1.516 / 1.830 | 3,1·10⁻³ | 0 |
+| C2 (Preissmann 5 %) | sí | 1.767 / 1.830 | −6,1·10⁻³ | 0 |
+| Compuerta | sí | 592 / 4.000 | 6,7·10⁻⁶ | 0 |
+
+La GPU es determinista y su resultado no depende del reparto en fotogramas (ADR-0001 D6). Frente a la gemela no es igual bit a bit (`pow` frente a `Cbrt`, D11), como se esperaba; la diferencia crece donde el flujo es caótico (arranque de D con desbordes, vaciado del embalse). Las extracciones y traslados (enteros) sí son idénticos bit a bit.
 
 ## Hipótesis
 (pendiente)
