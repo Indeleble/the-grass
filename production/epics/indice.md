@@ -12,10 +12,10 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 15 | 0 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 15 (1) | 1 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 12 | 11 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 13 | 2 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 14 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 13 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 7 | 1 | Lista |
-| **Total** | | | **159** | **152 (6)** | **7** | |
+| **Total** | | | **159** | **153 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -32,11 +32,11 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 6 | publicacion-a-la-vista | 5 | ADR-0014 y 0017 (partes sin historia) |
 | 7 | guardado-y-carga | 3–5 | 009: TR-guardado-007 |
 | 8 | entidades | 5, 7 | 011: ADR-0015 |
-| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 014: spike S-7d; 015: rejilla |
+| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla |
 | 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua, ADR-0015; 014: agua |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
 
-Las compuertas no tienen historia todavía; cuando exista, espera al spike S-7e.
+Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). Antes de las historias del agua va el spike S-7f, en curso.
 
 Entre historias hay cruces que no siguen el orden de las épicas:
 - numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).
@@ -80,4 +80,4 @@ Carpetas y proyectos nuevos que piden las historias, además de los que anota ca
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-`/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md`; después la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7d (desbloquea geometria-compartida 014), el S-7e (compuertas) y TR-guardado-007 (guardado-y-carga 009).
+`/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md`; después la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7f (antes de las historias del agua) y TR-guardado-007 (guardado-y-carga 009).
