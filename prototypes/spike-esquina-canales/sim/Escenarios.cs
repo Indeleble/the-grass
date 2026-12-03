@@ -72,6 +72,7 @@ public static class Escenarios
         return cs;
     }
 
+    public static bool SinRef;
     public static void RunLinea(Cfg c, Log log, int threads)
     {
         var a = c.linea;
@@ -85,6 +86,7 @@ public static class Escenarios
                 foreach (var opt in new[] { "ref", "S", "SC", "SC*", "D", "DC" })
                 {
                     if (opt == "DC" && ax == ay) continue; // DC == D at 45°
+                    if (SinRef && opt == "ref") continue;
                     var cs = Linea(c, new LineSpec(ax, ay, w, q, opt));
                     var r = RunLine(c, cs, threads, opt == "ref");
                     Report(log, opt, r, rf, q, a);

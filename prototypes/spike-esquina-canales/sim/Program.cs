@@ -14,7 +14,7 @@ public static class Program
         log.Line($"# canales {cmd} threads={th} dotnet={Environment.Version} cpus={Environment.ProcessorCount} os={Environment.OSVersion}");
         switch (cmd)
         {
-            case "linea": Escenarios.RunLinea(c, log, th); break;
+            case "linea": Escenarios.SinRef = argv.Contains("--sin-ref"); Escenarios.RunLinea(c, log, th); break;
             case "conducto": Escenarios.RunConducto(c, log, th); break;
             case "compuerta": Escenarios.RunCompuerta(c, log, th); break;
             case "fuentes": Fuentes.RunAll(c, log); break;
