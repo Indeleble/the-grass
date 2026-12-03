@@ -334,3 +334,6 @@ Aprobar D1–D10 con las recomendadas, y medir los criterios 4 y 5 en la primera
 8. Cerrada (decisión del usuario, 2026-12-02), recomendada confirmada. D8: en pausa, ¿la vista previa cuenta los planos propios en cola como existentes (recomendada)?
 9. Cerrada (decisión del usuario, 2026-12-02), recomendada confirmada. D10: primitivas del paso (diagonal de 2828 mm, muro como cara, diagonal solo con la esquina libre). Recomendada: sí, a confirmar en ADR-0014.
 10. Cerrada (decisión del usuario, 2026-12-02), recomendada confirmada. El comando de acequias lleva las caras ya resueltas y el de caminos los trazos canónicos (recomendada), en vez de puntos de control sin resolver.
+
+## Notas posteriores
+- **2026-12-03 (admin, choques del manifiesto; decisión del usuario; sin cambiar el texto anterior).** Los identificadores de entidad son **`long`** (ADR-0006 D1), no `int`. En «Interfaces», `Anchor(AnchorKind Kind, int EntityId)` se lee como `Anchor(AnchorKind Kind, long EntityId)`; lo mismo vale para cualquier identificador de nodo o de tramo de este ADR (anclas, red, comandos y piezas). Los ordinales de contenido y los índices de fila no son identificadores de entidad y no cambian.
