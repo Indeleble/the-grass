@@ -113,6 +113,15 @@ public sealed class CanalWater
         // steps 0..R-1 use the summary of the initial state (agua-nucleo §4)
         float h0 = 0f; for (int i = 0; i < g.N; i++) if (V[i] > 0) h0 = MathF.Max(h0, FlowDepth(i, V[i]));
         for (int k = 0; k < p.retardo_r; k++) HLag.Enqueue(h0);
+        float hc0 = ChannelDepth();
+        for (int k = 0; k < p.retardo_r; k++) HcLag.Enqueue(hc0);
+    }
+
+    /// <summary>Deepest flow depth over the cells with a trench (the summary field of option SCp).</summary>
+    public float ChannelDepth()
+    {
+        float h = 0f; for (int i = 0; i < G.N; i++) if (G.Wc[i] > 0f && V[i] > 0) h = MathF.Max(h, FlowDepth(i, V[i]));
+        return h;
     }
 
     /// <summary>Free surface of cell i (trench, conduit + slot, then the whole cell). Same expression order as the GLSL eta().</summary>
@@ -210,8 +219,15 @@ public sealed class CanalWater
     public int PlanSubsteps()
     {
         float h = MathF.Max(HLag.Dequeue(), PlannerFloorH);
+        float hc = HcLag.Dequeue();
         float lmin = PlannerUsesMinLength ? G.MinChannelLength() : G.Dx;
-        return P.Substeps(lmin, h);
+        int n = P.Substeps(lmin, h);
+        if (PlannerChannelAware)
+        {
+            if (_minChannelLength < 0f) _minChannelLength = G.MinChannelLength();
+            n = Math.Max(n, P.Substeps(_minChannelLength, hc));
+        }
+        return n;
     }
 
     /// <summary>One world step with n substeps; units[k] go to the inlet cells at the end of substep k.</summary>
@@ -268,7 +284,7 @@ public sealed class CanalWater
             AfterSubstep?.Invoke(k);
         }
         float hmax = 0f; for (int i = 0; i < G.N; i++) if (V[i] > 0) hmax = MathF.Max(hmax, FlowDepth(i, V[i]));
-        HLag.Enqueue(hmax); LastN = n; Substeps += n; NHistory.Add(n);
+        HLag.Enqueue(hmax); HcLag.Enqueue(ChannelDepth()); LastN = n; Substeps += n; NHistory.Add(n);
     }
 
     private int[]? _inletRank;

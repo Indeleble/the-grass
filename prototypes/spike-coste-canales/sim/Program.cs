@@ -14,7 +14,9 @@ public static class Program
         log.Line($"# canales {cmd} threads={th} dotnet={Environment.Version} cpus={Environment.ProcessorCount} os={Environment.OSVersion}");
         switch (cmd)
         {
-            case "linea": Escenarios.SinRef = argv.Contains("--sin-ref"); Escenarios.RunLinea(c, log, th); break;
+            case "linea": Escenarios.SinRef = argv.Contains("--sin-ref"); if (Opt("opts") is string o) Escenarios.Opts = o.Split(','); Escenarios.RunLinea(c, log, th); break;
+            case "coste": CosteCpu.RunCoste(c, log, th); break;
+            case "detcoste": CosteCpu.RunDet(c, log); break;
             case "conducto": Escenarios.RunConducto(c, log, th); break;
             case "compuerta": Escenarios.RunCompuerta(c, log, th); break;
             case "fuentes": Fuentes.RunAll(c, log); break;

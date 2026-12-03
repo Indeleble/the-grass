@@ -9,6 +9,7 @@ public sealed class Caso
 {
     public string Name = ""; public Geo G = null!; public int[] V0 = []; public double Q; public int Steps;
     public bool PlannerMinLength;
+    public bool PlannerChannelAware; // S-7b option SCp
     public Action<Caso, int>? BeforeStep; // ChannelEdits at a step boundary (gate)
     public Func<Geo, int, bool> CountsEast = (_, _) => false; // control column (E faces) for the discharge
     public HashSet<int> Canal = new();
@@ -61,18 +62,20 @@ public static class Escenarios
                 double mx = (chain[k].x + chain[k + 1].x + 1) * cell / 2.0, my = (chain[k].y + chain[k + 1].y + 1) * cell / 2.0;
                 links.Add((owner, d, T(mx, my)));
             }
-            float corr = s.Opt is "SC" or "SC*" or "DC" ? (float)(Lc / nominal) : 1f;
+            float corr = s.Opt is "SC" or "SC*" or "SCp" or "DC" ? (float)(Lc / nominal) : 1f;
             foreach (var (owner, d, tm) in links)
                 g.SetChannel(owner, d, s.W, (float)(-a.pendiente_acequia * tm) - a.profundidad_zanja_m, Geo.DefaultLength(cell, d) * corr);
             foreach (var p in chain) cs.Canal.Add(p.y * nx + p.x);
             g.Inlet[chain[0].y * nx + chain[0].x] = true; g.Sink[chain[^1].y * nx + chain[^1].x] = true;
             cs.PlannerMinLength = s.Opt == "SC*";
+            cs.PlannerChannelAware = s.Opt == "SCp";
         }
         g.Derive(); cs.G = g; cs.V0 = new int[g.N];
         return cs;
     }
 
     public static bool SinRef;
+    public static string[] Opts = ["S", "SC", "SC*", "D", "DC"]; // S-7b: --opts SC,SC*,SCp
     public static void RunLinea(Cfg c, Log log, int threads)
     {
         var a = c.linea;
@@ -85,7 +88,7 @@ public static class Escenarios
                 Res? rf = null;
                 if (!SinRef) { var cr = Linea(c, new LineSpec(1, 0, w, q, "ref")); rf = RunLine(c, cr, threads, true, 0f); Report(log, "ref (0.5 m, R=1, same canal aligned with the grid)", rf, null, q, a); }
                 foreach (var (load, floor) in new[] { ("aislada", 0f), ("con-rio", a.h_rio_m) })
-                    foreach (var opt in new[] { "S", "SC", "SC*", "D", "DC" })
+                    foreach (var opt in Opts)
                     {
                         if (opt == "DC" && ax == ay) continue; // DC == D at 45°
                         var cs = Linea(c, new LineSpec(ax, ay, w, q, opt));
@@ -115,7 +118,7 @@ public static class Escenarios
     {
         var a = c.linea; var g = cs.G; var p = c.agua;
         if (reference) { p = System.Text.Json.JsonSerializer.Deserialize<AguaP>(System.Text.Json.JsonSerializer.Serialize(c.agua))!; p.retardo_r = 1; } // the reference plans with the previous step (as P4)
-        var m = new CanalWater(g, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength, PlannerFloorH = floor };
+        var m = new CanalWater(g, p, cs.V0) { Threads = threads, PlannerUsesMinLength = cs.PlannerMinLength, PlannerChannelAware = cs.PlannerChannelAware, PlannerFloorH = floor };
         // control columns: E faces at the column boundary and SE links crossing it, within |s| <= band
         int nc = a.controles_m.Length; var cols = new int[nc];
         double dl = Math.Sqrt(2), ox = a.celda_m / 2.0; // ox is the same for every resolution (x origin = centre of the first 2 m cell)
