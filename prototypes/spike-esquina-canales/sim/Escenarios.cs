@@ -325,6 +325,7 @@ public static class Escenarios
         "SC-1x1-w1" => Linea(c, new LineSpec(1, 1, 1f, 0.06, "SC")),
         "SC-2x1-w1" => Linea(c, new LineSpec(2, 1, 1f, 0.06, "SC")),
         "S-1x1-w1" => Linea(c, new LineSpec(1, 1, 1f, 0.06, "S")),
+        "SCs-1x1-w1" => Linea(c, new LineSpec(1, 1, 1f, 0.06, "SC*")),
         "C2" => Conducto(c, "C2", c.conducto.ranuras_frac[0]),
         "C1" => Conducto(c, "C1", 0f),
         "C3" => Conducto(c, "C3", 0f),
