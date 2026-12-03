@@ -28,7 +28,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-03 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas)
+> **Versión del manifiesto:** 2026-12-03b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (16, todos aprobados):** 0001 a 0013, 0016, 0022 y 0023 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
@@ -132,6 +132,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 
 **Entidades**
 - **Tablas propias:** columna `Id` estrictamente creciente, contador por tabla que se exporta; el id no se reutiliza; toda referencia guardada es el id — fuente: A-0006 D1, D3
+- **Los ids son `long`, también en las interfaces entre sistemas** (el `int EntityId` orientativo de A-0016 se lee `long`) — fuente: A-0006 D1; decisión del usuario, 2026-12-03
 - **Bajas marcadas y compactadas en orden** antes de acabar el proceso; recorrido siempre por fila ascendente — fuente: A-0006 D5, D6
 - **Reglas como funciones puras sobre `ref`/`in` de structs**; el proceso es el adaptador — fuente: A-0006 D9
 - **Paralelismo por bloques fijos de filas**; altas y bajas por búfer de partición — fuente: A-0006 D7
@@ -157,6 +158,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Todo sistema con estado implementa `ISavableState`** (solo lo suyo) con `StateVersion` y test exportar → importar en su primera historia — fuente: A-0012 D1
 - **Lo exportado más la cabecera reconstruye lo que entra en el hash**; contenido como ordinal sobre una lista de IDs de texto — fuente: A-0012 D1, A-0006 D8
 - **Guardar solo en frontera de paso**; `CaptureForSave` solo copia; segundo plano y congelado dan los mismos bytes crudos — fuente: A-0012 D2, D9
+- **La lectura del agua al guardar la atiende el hilo principal**, desde la cola del agua; el hilo de simulación no llama al solver de GPU — fuente: A-0002 D7, A-0012 D2; decisión del usuario, 2026-12-03
 - **`ImportState` valida y rechaza; `RebuildDerived` reconstruye**; la carga construye un mundo nuevo y solo sustituye si termina bien; se comprueba el hash del pie y se entra En pausa a 1x — fuente: A-0012 D1, D13
 - **Formato:** cabecera, secciones en orden de `SystemId`, bloques de 4 MB con xxHash64, Deflate `Fastest`, índice al final; escritura en temporal y renombrado; `Simulation` recibe un `Stream` — fuente: A-0012 D3, D4, D7, D8
 - **Mandan sobre `data/`:** calendario, `paso_mundo_s`, `subpasos_por_dia_natural` y R — fuente: A-0012 D3
@@ -187,7 +189,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca acumular cantidades conservadas en `double`; nunca mm³** (desborda a 8 km) **ni coma fija para los reales** (no cumple resolución) — fuente: A-0004
 - **Nunca un generador con estado, `System.Random`, `Random.Shared`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount` ni `string.GetHashCode`** — fuente: A-0005
 - **Nunca meter en una clave el entero de carga, una posición en lista o el tiempo real; nunca la misma clave e índice para dos decisiones** — fuente: A-0005
-- **Nunca `Simulation` normaliza ni recorta el texto de la semilla**; llega ya preparado por la capa de entrada — fuente: A-0009 D7
+- **Nunca `Simulation` normaliza ni recorta el texto de la semilla**; llega ya recortado y normalizado a NFC por la capa de entrada — fuente: A-0009 D7, que manda sobre el «sin normalización» de A-0005 (decisión del usuario, 2026-12-03)
 - **Nunca ECS (Arch, Friflo u otro)**, porque no garantiza el orden — fuente: A-0006
 - **Nunca reutilizar un id, derivarlo de la fila o guardar una fila entre pasos; nunca *swap-remove* ni huecos reutilizados; nunca altas, bajas o compactación durante un recorrido o en una partición** — fuente: A-0006
 - **Nunca escribir columnas de otro sistema ni recorrer `Dictionary`/`HashSet` de entidades** — fuente: A-0006
@@ -266,6 +268,8 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Identidad, F2, escalada, registro de vivos e inundaciones en `Simulation`, con hash y guardado** — fuente: A-0022 D1, D7
 - **Emitir = anotar en el búfer del paso con `IAlertSink`**; orden total fase → proceso → partición → llamada; solo hechos ocurridos — fuente: A-0022 D2
 - **`avisos.resolver` (fase 6) único escritor de vivos**; `avisos.inundaciones` y `avisos.reinicio_estacion` (diferidos), del registro de inundaciones — fuente: A-0022
+- **El registro de inundaciones se indexa por sitio y paso; el aviso de cada inundación lo enlaza la fase 6** (los procesos diferidos no asignan `AlertId`) — fuente: A-0022 D5; decisión del usuario, 2026-12-03
+- **Lista e historial de avisos se guardan en `presentacion`**, fuera del hash; la sección de estado `avisos` lleva vivos, huellas e inundaciones — fuente: A-0022 D6, D7 y nota de A-0012; decisión del usuario, 2026-12-03
 - **F2 en pasos enteros; tablas ordenadas; entidades por id y contenido por ordinal** — fuente: A-0022 D2, D3
 - **Inundaciones incrementales** a partir de los sitios que entran y salen (los publica hidrología) — fuente: A-0022 D5
 - **Catálogo en `data/avisos/`**; un crítico sin señal en el mundo no valida — fuente: A-0022 D1, D9
@@ -489,11 +493,15 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 ---
 
 ## Preguntas abiertas
-Contradicciones o huecos entre ADR detectados al redactar. Donde hay regla aplicada, se dice cuál; los ADR no se han tocado.
+Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han tocado desde aquí. Los números se conservan.
 
-1. [PREGUNTA] **Normalización de la semilla.** A-0005 («Función y clave») dice «sin normalización Unicode»; A-0009 D7 (posterior) normaliza a NFC en la capa de entrada. Aplicado A-0009: `Simulation` no normaliza; la entrada sí.
+1. Cerrada (decisión del usuario, 2026-12-03). **Normalización de la semilla:** manda A-0009 D7; la entrada normaliza a NFC y `Simulation` no.
 2. [PREGUNTA] **Qué expone `ModApi`.** A-0004 y A-0005 dicen que `ModApi` expone `DetMath`, `Ratio` y el azar, pero `ModApi` no referencia `Simulation` (A-0011, `capas.md`). Los tipos tendrían que vivir en `ModApi` o ser interfaces suyas. Pendiente de A-0021.
-3. [PREGUNTA] **Lectura del solver al guardar.** El diagrama de A-0012 pone «leer solver (bloqueante)» en el hilo de simulación; A-0002 D7 prohíbe llamar al solver de GPU desde él. Aplicado A-0002: la lectura la atiende el hilo principal.
-4. [PREGUNTA] **Lista e historial de avisos.** La tabla de A-0012 D4 los pone en la sección de estado; A-0022 D6 (posterior), en `presentacion`. Aplicado A-0022; falta la nota en A-0012.
-5. [PREGUNTA] **`AlertId` de una inundación.** A-0022 solo deja escribir el registro de inundaciones a los procesos diferidos, pero su tabla guarda el `AlertId`, que asigna `avisos.resolver` en la fase 6.
-6. [PREGUNTA] **Tipo del id.** La interfaz orientativa de A-0016 usa `int EntityId`; A-0006 D1 fija ids `long`.
+3. Cerrada (decisión del usuario, 2026-12-03). **Lectura del agua al guardar:** la atiende el hilo principal (A-0002 D7).
+4. Cerrada (decisión del usuario, 2026-12-03). **Lista e historial de avisos:** en `presentacion` (A-0022 D6; nota posterior de A-0012).
+5. Cerrada (decisión del usuario, 2026-12-03). **`AlertId` de una inundación:** el registro de inundaciones va indexado por sitio y paso; la fase 6 enlaza el aviso.
+6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
+
+## Cambios por versión
+- **2026-12-03b:** cerradas las preguntas 1, 3, 4, 5 y 6 con las decisiones del usuario del 2026-12-03. Reglas nuevas en la Base (ids `long`; lectura del agua al guardar en el hilo principal) y en el Núcleo (enlace del aviso de inundación en la fase 6; lista e historial en `presentacion`); precisada la de la semilla (NFC en la entrada). Queda abierta la 2 (A-0021).
+- **2026-12-03:** primera versión, a partir de los 16 ADR aprobados.
