@@ -110,7 +110,7 @@ Todo **M** (medido en esta máquina), salvo lo marcado **E** (cuenta).
 Los cinco formatos dan **el mismo hash** que el núcleo de S-7 sobre la misma geometría; la gemela de coste con la marca y el registro empaquetado da el mismo hash que `CanalWater` con 1 y 16 hilos. El conducto y la diagonal pasan por la extensión al registro de S-7 sin cambiar el resultado. En estos casos pequeños la marca solo deja fuera de 0 a la mitad de los trozos (la compuerta: 13 de 26): la equivalencia del camino rápido se prueba de verdad en la carga de coste (balance 0 en todas las variantes).
 
 ### K1, K4, K5 — coste en la GPU a 4 km (`2026-12-03-gpu-coste.txt`)
-ms por subpaso (mediana de 3 pasadas; el máximo de todas las variantes, salvo N, ≤ 1,5 % sobre la mediana salvo la primera pasada de D y S7/S7F) y sobrecoste frente a N medido en el mismo grupo.
+ms por subpaso (mediana de 3 pasadas) y sobrecoste frente a N medido en el mismo grupo. Los máximos (en el archivo) de las primeras variantes de cada grupo recogen la subida del reloj de la GPU en la primera pasada (hasta +25 %); las pasadas 2 y 3 difieren < 0,5 % y las medianas son estables entre grupos (N: 0,751–0,754 ms).
 
 | Carga | Trozos con marca (K4) | N (ms) | D | S7 | S7F | P | PF | TF |
 |---|---|---|---|---|---|---|---|---|
@@ -161,7 +161,7 @@ Escala como a 4 km (N es 4,0 veces el de 4 km: lineal con las celdas). A 8 km el
 | 1:2, 1 | aislada | no | no (t50 +20 %) | **no (t50 +20 %, = SC*)** | 6.830 / 9.015 / 9.015 |
 | | con río | sí | sí | **sí** | 16.800 / 22.560 / **16.800** |
 
-- SCp da **exactamente** SC* cuando la acequia es el agua más profunda (mismo hash de resultados: Courant en régimen 0,89, 0 m³ al campo, almacenado −2,3 a +0,5 %) y **exactamente** SC con río (Courant 0,49–0,52, los mismos 16.800 subpasos): ahorra el 26–29 % de subpasos que SC* añadía a todo el mapa.
+- SCp da **exactamente** SC* cuando la acequia es el agua más profunda (el mismo hash del estado en las 8 pasadas: Courant en régimen 0,89, 0 m³ al campo, almacenado −2,3 a +0,5 %) y **exactamente** SC con río (Courant 0,49–0,52, los mismos 16.800 subpasos): ahorra el 26–29 % de subpasos que SC* añadía a todo el mapa.
 - Los dos «no» de SCp son la llegada (M2: +2 min sobre 10, +20 %) con w = 1 m en la carga aislada; S-7 ya los tenía con SC* y vienen del arranque en seco con R = 8 (Pendiente 5 de S-7), no del planificador.
 - Balance 0 y 0 celdas negativas en todas las pasadas.
 
