@@ -45,12 +45,12 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 | 014 | [Interpolación de hora y estación](../stories/publicacion-a-la-vista/historia-014-interpolacion-de-hora-y-estacion.md) | Lógica | Lista | 0010 |
 | 015 | [Refresco limitado](../stories/publicacion-a-la-vista/historia-015-refresco-limitado.md) | Lógica | Lista | 0010 |
 
-Sin historia todavía (esperan a su ADR o a otra épica): tope de subidas al render por fotograma (ADR-0017); contenido de las rutas de colonos (ADR-0014); publicadores y tipos de mods (ADR-0021); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
+Sin historia todavía (esperan a su ADR o a otra épica): tope de subidas al render por fotograma (ADR-0017); contenido de las rutas de colonos (ADR-0014); publicador de capas por código (aplazado por ADR-0021 D7); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
 
 ## Bloqueos
 - **Bloqueado (ADR-0014, sin escribir):** el contenido de las rutas publicadas de colonos (`PathVertex` tiene tipo; quién lo llena, no).
 - **Bloqueado (ADR-0017, sin escribir):** tope de subidas al render por fotograma y su valor.
-- **Bloqueado (ADR-0021, sin escribir):** tipos publicados ampliables por mods (TR-capas-004, TR-panel-003).
+- ADR-0021 (aprobado) no bloquea: las capas y columnas de un mod son datos sobre campos ya publicados y llegan con el cargador (vertical slice, épicas de capas y panel); el publicador por código queda aplazado (TR-capas-004, TR-panel-003).
 - **Permiso del usuario:** `src/Presentation` y `tests/Presentation.Tests` son nuevos.
 
 ## Definición de hecho de la épica
