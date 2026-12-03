@@ -34,7 +34,7 @@
 ## Notas de implementación
 - `tolerancia_trazo_libre_m` (provisional 0,5) llega como parámetro tipado; el archivo de `data/` es de la épica de la herramienta.
 - Las uniones se buscan después del ajuste, no antes.
-- Solo caminos: el trazo libre de acequias es de la historia 014 (ADR-0020, bloqueada por el spike S-7d).
+- Solo caminos: el trazo libre de acequias es de la historia 014 (ADR-0020; S-7d cumplido el 2026-12-03).
 
 ## Fuera de alcance
 - Captura de muestras del cursor: Presentación.
