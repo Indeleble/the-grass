@@ -140,6 +140,65 @@ public sealed class EntityTableTests
         Assert.Equal(long.MaxValue, table.NextId);
     }
 
+    // The position of the failing column among three: first, middle and last.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Add_WhenAColumnFails_LeavesTheTableAsItWas(int failingPosition)
+    {
+        var (table, columns, failing) = TableWithAFailingColumn(failingPosition);
+        table.MarkRemoved(1);
+        failing.IsFailing = true;
+
+        Assert.Throws<ColumnFailureException>(() => table.Add());
+
+        Assert.Equal(3, table.Count);
+        Assert.Equal(4, table.NextId);
+        Assert.Equal(1, table.MarkedCount);
+        Assert.Equal([false, true, false], Enumerable.Range(0, table.Count).Select(table.IsRemoved));
+        Assert.Equal([1L, 2L, 3L], table.Ids.ToArray().Select(id => id.Value));
+        Assert.All(columns, column => Assert.Equal([1L, 2L, 3L], column.Rows.ToArray()));
+        Assert.Equal(3, failing.Count);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Add_AfterAFailedAdd_IssuesTheSameIdOnceAndKeepsColumnsAligned(int failingPosition)
+    {
+        var (table, columns, failing) = TableWithAFailingColumn(failingPosition);
+        failing.IsFailing = true;
+        Assert.Throws<ColumnFailureException>(() => table.Add());
+        failing.IsFailing = false;
+
+        var added = table.Add();
+        var following = table.Add();
+
+        Assert.Equal([4L, 5L], [added.Value, following.Value]);
+        Assert.Equal([1L, 2L, 3L, 4L, 5L], table.Ids.ToArray().Select(id => id.Value));
+        Assert.All(columns, column => Assert.Equal([1L, 2L, 3L, 0L, 0L], column.Rows.ToArray()));
+        Assert.Equal(5, failing.Count);
+        Assert.False(table.IsRemoved(3));
+    }
+
+    [Fact]
+    public void Add_WhenAWideColumnCannotGrow_LeavesTheTableAsItWas()
+    {
+        var table = new EntityTable<FirstId>();
+        var narrow = table.AddColumn<int>("needs");
+        // Four rows of this width do not fit in an array, so its first growth overflows.
+        var wide = table.AddWideColumn<int>("attributes", int.MaxValue);
+
+        Assert.Throws<OverflowException>(() => table.Add());
+
+        Assert.Equal(0, table.Count);
+        Assert.Equal(1, table.NextId);
+        Assert.Equal(0, narrow.Count);
+        Assert.Equal(0, wide.Count);
+    }
+
     [Theory]
     [InlineData(0L)]
     [InlineData(-1L)]
@@ -173,6 +232,67 @@ public sealed class EntityTableTests
 
         return table;
     }
+
+    // Three rows, two real columns holding the id of their row, and one that fails on demand.
+    private static (EntityTable<FirstId> Table, Column<long>[] Columns, FailingColumn Failing)
+        TableWithAFailingColumn(int failingPosition)
+    {
+        var table = TableWith(3);
+        var failing = new FailingColumn();
+        var columns = new Column<long>[2];
+        var attached = 0;
+        for (var position = 0; position <= columns.Length; position++)
+        {
+            if (position == failingPosition)
+            {
+                table.Attach(failing);
+            }
+            else
+            {
+                columns[attached++] = table.AddColumn<long>("needs");
+            }
+        }
+
+        foreach (var column in columns)
+        {
+            for (var row = 0; row < table.Count; row++)
+            {
+                column[row] = table.IdAt(row).Value;
+            }
+        }
+
+        return (table, columns, failing);
+    }
+
+    private sealed class FailingColumn : IAttachedColumn
+    {
+        public bool IsFailing { get; set; }
+
+        public int Count { get; private set; }
+
+        public void AppendRow()
+        {
+            if (IsFailing)
+            {
+                throw new ColumnFailureException();
+            }
+
+            Count++;
+        }
+
+        public void RemoveRows(ReadOnlySpan<bool> removed)
+        {
+            var dropped = 0;
+            for (var row = 0; row < Count; row++)
+            {
+                dropped += removed[row] ? 1 : 0;
+            }
+
+            Count -= dropped;
+        }
+    }
+
+    private sealed class ColumnFailureException : Exception;
 
     private readonly record struct FirstId : IEntityId<FirstId>
     {

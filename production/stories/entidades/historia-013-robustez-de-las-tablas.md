@@ -1,13 +1,13 @@
 # Historia 013: Robustez de las tablas
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-013-robustez-de-las-tablas
+> **Rama**: sesion/dev-entidades-013
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/almacenamiento/especificacion.md` (estado: aprobado), existencias por edificio; criterios de ADR-0006
@@ -50,6 +50,11 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Entities.ColumnStorageTests|FullyQualifiedName~Add_WhenA|FullyQualifiedName~Add_AfterAFailedAdd|FullyQualifiedName~Insert_WhenTheRowData|FullyQualifiedName~RemoveParent_StopsHolding"` → 21 fallan, 11 pasan, 32 en total.
+- CA-E013-1, `Add_WhenAColumnFails_LeavesTheTableAsItWas` (3), `Add_AfterAFailedAdd_…` (3), `Add_WhenAWideColumnCannotGrow_…` (1): `Expected: 3 / Actual: 4`; `Expected: [1, 2, 3, 4, 5] / Actual: [···, 2, 3, 4, 4, 5]` (id repetido); `Expected: 0 / Actual: 1`.
+- CA-E013-3, `ColumnStorageTests.RemoveRange_InvalidArguments_ThrowAndChangeNothing` (12): `Expected: "rowCount" / Actual: null`; `Expected: typeof(System.ArgumentOutOfRangeException) / Actual: typeof(System.ArgumentException) : Destination is too short`.
+- CA-E013-2, `ChildTableTests.Insert_WhenTheRowDataCannotGrow_…` (2): `System.NotImplementedException` en el constructor con la costura de prueba, que solo es una firma.
+- Sin fallo inicial (solo añaden test sobre código que ya funciona): CA-E013-4 (`InsertAt_WideRows_…`, `RemoveRange_WideRows_…`, 9) y CA-E013-5 (`RemoveParent_StopsHoldingWhatItsRowsReferenced`, 2). Se comprueban rompiendo el comportamiento (abajo).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

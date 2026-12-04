@@ -162,7 +162,8 @@ public sealed class EntityTable<TId>
         }
     }
 
-    private void Attach(IAttachedColumn column)
+    // Internal so tests can attach a column that fails on demand.
+    internal void Attach(IAttachedColumn column)
     {
         for (var row = 0; row < Count; row++)
         {
