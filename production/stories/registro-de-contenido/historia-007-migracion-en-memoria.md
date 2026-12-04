@@ -64,7 +64,9 @@ Con error:    22, Superado:     0, Omitido:     0, Total:    22
 ```
 **Verde final** (lo rellena /dev-story):
 
-`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1220 pasan, 0 fallan. `dotnet build` con 0 advertencias; `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1221 pasan, 0 fallan. `dotnet build` con 0 advertencias; `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+
+**Corregido en /revisar-codigo:** un número escrito por un paso no tenía texto y `QuantityConverter` lo rechazaba. Fallo inicial de `TryMigrate_NumbersWrittenByAStep_ConvertToExactAmounts`: `recursos.jsonc:1 [masa_kg] debe ser un número`. El árbol migrado se vuelve a leer desde su texto.
 
 **TD-027** (resuelta aquí): el árbol migrado lleva un índice de líneas reconstruido, así que `LineOf` tiene línea para todos sus nodos. Un nodo movido conserva la suya; uno nuevo toma la de lo que había con su nombre en el mismo objeto o, si no, la del nodo que lo contiene. Tests: `Validate_MigratedTreeWithAddedAndMovedNodes_ReportsEveryErrorWithALine`, `LineOf_NodesOfAMigratedTree_FollowTheNodeOrItsHolder`, `LineOf_ValueRewrittenUnderTheSameName_KeepsItsLine`.
 
