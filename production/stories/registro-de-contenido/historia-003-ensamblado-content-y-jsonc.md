@@ -1,7 +1,7 @@
 # Historia 003: Ensamblado `TheGrass.Content` y lectura de JSONC
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -25,11 +25,11 @@
 - `[2026-12-04: reglas revisadas contra el manifiesto 2026-12-04b (opción (a), decisión del usuario). Los cambios desde 2026-12-03c son de agua y canales: no afectan a criterios ni alcance.]`
 
 ## Criterios de aceptación
-- [ ] CA-RC003-1: GIVEN JsonSchema.Net 7.4.0 WHEN se prepara la historia THEN quedan anotadas en «Evidencias» la versión, las transitivas, la licencia leída del paquete y la API que se usará; si la licencia no es MIT sin condiciones, se para y se consulta.
-- [ ] CA-RC003-2: GIVEN un texto JSONC con comentarios y comas finales THEN se lee como árbol, y cada nodo conserva su número de línea.
-- [ ] CA-RC003-3: GIVEN un texto con un error de sintaxis o una clave repetida en un objeto THEN hay un único error con el formato `archivo:línea [clave] motivo`.
-- [ ] CA-RC003-4: GIVEN la solución THEN `Simulation` y `ModApi` no referencian `Content` ni JsonSchema.Net (test de arquitectura en verde).
-- [ ] Rendimiento: sin impacto esperado — carga única al arrancar.
+- [x] CA-RC003-1: GIVEN JsonSchema.Net 7.4.0 WHEN se prepara la historia THEN quedan anotadas en «Evidencias» la versión, las transitivas, la licencia leída del paquete y la API que se usará; si la licencia no es MIT sin condiciones, se para y se consulta. — «Verificación de JsonSchema.Net»
+- [x] CA-RC003-2: GIVEN un texto JSONC con comentarios y comas finales THEN se lee como árbol, y cada nodo conserva su número de línea. — `TryRead_CommentsAndTrailingCommas_ReadsTheTree`, `LineOf_AnyNode_ReturnsTheLineWhereItsValueStarts`, `LineOf_UnusualText_StillCountsLines`
+- [x] CA-RC003-3: GIVEN un texto con un error de sintaxis o una clave repetida en un objeto THEN hay un único error con el formato `archivo:línea [clave] motivo`. — `TryRead_SyntaxError_GivesOneErrorWithFileLineAndKey`, `TryRead_RepeatedKey_GivesOneErrorAtTheRepetition`, `TryRead_SameNameInDifferentPlaces_IsNotRepeated`
+- [x] CA-RC003-4: GIVEN la solución THEN `Simulation` y `ModApi` no referencian `Content` ni JsonSchema.Net (test de arquitectura en verde). — `ReferenciasProhibidasTests.Ensamblado_NoReferenciaNadaProhibido`
+- [x] Rendimiento: sin impacto esperado — carga única al arrancar.
 
 ## Notas de implementación
 - `JsonCommentHandling.Skip` y `AllowTrailingCommas` (BCL). Las líneas salen de `Utf8JsonReader`.
@@ -74,7 +74,25 @@ Con error ...ToString_ErrorWithoutLine_OmitsIt [FAIL]
      at TheGrass.Content.JsoncReader.TryRead(...) in src\Content\JsoncReader.cs
 Con error! - Con error:    35, Superado:     0, Omitido:     0, Total:    35
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-04): `dotnet test tests/Simulation.Tests` — 709 pasan, 0 fallan (35 de `JsoncReaderTests`, incluidos los de arquitectura); `dotnet build TheGrass.sln` con 0 advertencias; `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+**Commits**: `3f428a5` test → `f9ccdb9` test (corrección) → `25ecd9c` feat → `b06b12c` refactor.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04). La historia no cambia `Simulation`.
+- Implementada por la propia sesión `dev-contenido-003`, sin subagente (`.claude/rules/sesiones.md`).
+- Corrección de un test entre el rojo y el verde (`f9ccdb9`): ante un comentario sin cerrar se esperaba la línea 3 y el lector señala la 2, donde se abre; se fijó la 2.
+
+## Decisiones propias
+- Árbol: `JsonNode` (BCL) más las líneas consultadas por puntero JSON (RFC 6901), el mismo que da JsonSchema.Net en `InstanceLocation` (`JsoncDocument` en `JsoncReader.cs`).
+- La línea de un nodo es aquella donde empieza su valor, no la de su nombre (`JsoncDocument.LineOf`).
+- Clave en los mensajes: nombres separados por puntos y los elementos de lista por su índice (`lista.1.id`); la raíz es `$`. En un error de sintaxis es la clave más interna ya identificada (`NodeIndex.CurrentKey`).
+- Motivos en español: `clave repetida` y `sintaxis no válida (<texto técnico>)` (`JsoncReader`).
+- Clave repetida: comparación ordinal del nombre ya decodificado (`"a"` y `"a"` son la misma; `id` e `Id`, no).
+- Una cadena que no se puede decodificar (sustituto suelto) es un error de sintaxis (`JsoncReader.FindFirstError`).
+- `ContentError.Line` es anulable, como en las interfaces de ADR-0007; sin línea el formato es `archivo [clave] motivo`.
+- API: `bool JsoncReader.TryRead(file, text, out document, out error)`; el lector recibe texto y no abre archivos.
+- Paquete fijado como `[7.4.0]` (versión exacta) en `Content.csproj`.
+- `JsoncDocument` va en `JsoncReader.cs`, para no pasar de 6 archivos.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md
