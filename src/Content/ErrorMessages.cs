@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace TheGrass.Content;
 
 /// <summary>Spanish texts for the modder, with the technical text of the validator in parentheses (ADR-0007).</summary>
@@ -8,6 +10,19 @@ internal static class ErrorMessages
     public const string SchemaReferenceInvalid = "«$schema» debe ser un texto no vacío";
     public const string SchemaVersionAbsent = "falta «version_esquema», un número entero";
     public const string SchemaVersionInvalid = "«version_esquema» debe ser un número entero";
+    public const string NumericFieldWithoutClass = "falta «x-clase» («natural» o «mundo») en un campo numérico";
+    public const string UnknownClass = "«x-clase» debe ser «natural» o «mundo»";
+    public const string WorldFieldWithoutSuffix = "«x-clase» es «mundo»: el nombre debe acabar en «_mundo»";
+    public const string SuffixOnNaturalField = "el nombre acaba en «_mundo» pero «x-clase» es «natural»";
+    public const string SuffixBeforeUnit = "«_mundo» va al final, tras la unidad";
+    public const string SchemaWithoutOwner = "el esquema no declara su sistema dueño";
+
+    public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
+
+    public static string RepeatedParameter(string firstFile, int firstLine) =>
+        string.Create(CultureInfo.InvariantCulture, $"parámetro repetido: ya está en {firstFile}:{firstLine}");
+
+    public static string UnknownCitation(string key) => $"la clave citada «{key}» no existe";
 
     public static string ForKeyword(string keyword, string technicalText)
     {
