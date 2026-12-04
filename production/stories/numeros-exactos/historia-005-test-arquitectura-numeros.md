@@ -1,13 +1,13 @@
 # Historia 005: El test de arquitectura prohíbe `float` y las matemáticas no deterministas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/numeros-exactos-005-test-arquitectura-numeros
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-005
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0004 (pautas «Test de arquitectura», «Criterios de validación» 9 y nota del 2026-12-02)
@@ -19,8 +19,9 @@
 **Ensamblado**: Simulation y ModApi (solo el test)
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: test sin `float`, `MathF`, miembros prohibidos de `System.Math`, intrínsecos ni `Vector<T>` (metadatos e IL), con la única lista cerrada del caudal.
-- Prohibido: ampliar la lista sin decisión del usuario.
+- Obligatorio: test sin `float`, `MathF`, miembros prohibidos de `System.Math`, intrínsecos ni `Vector<T>` en `Simulation` y `ModApi` (metadatos e IL), con la única lista cerrada del caudal.
+- Obligatorio: la exención es el caudal por cara, el de canal y el del enlace de conducto en `float32`, solo como almacén dentro de los tipos ya exentos (lista nominal).
+- Prohibido: ampliar la lista sin decisión del usuario; en `ModApi` no hay exenciones.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -50,6 +51,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Arquitectura/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ForbiddenNumericApiTests --logger "console;verbosity=minimal"`, con el comprobador solo en firmas (los 50 casos fallan):
+```
+Con error ...ForbiddenNumericApiTests.NumericsVector_IsReported(method: "GenericVector", api: "System.Numerics.Vector`1")
+   System.NotImplementedException : The method or operation is not implemented.
+     at ...ForbiddenApiScanner.Scan(Assembly assembly, IReadOnlyCollection`1 floatStorageExemptions)
+Con error ...ForbiddenNumericApiTests.ProductionExemptionList_IsEmpty
+   System.NotImplementedException : The method or operation is not implemented.
+     at ...ForbiddenApiScanner.get_ProductionFloatStorageExemptions()
+Con error! - Con error: 50, Superado: 0, Omitido: 0, Total: 50
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
