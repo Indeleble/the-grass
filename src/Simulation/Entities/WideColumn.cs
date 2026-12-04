@@ -2,40 +2,58 @@ using System;
 
 namespace TheGrass.Simulation.Entities;
 
-public sealed class WideColumn<T>
+/// <summary>
+/// An attached column holding a fixed number of values per row, stored row after row
+/// (ADR-0006, D4). Ownership and traversal rule are those of <see cref="Column{T}"/>.
+/// </summary>
+public sealed class WideColumn<T> : IAttachedColumn
     where T : struct
 {
-    internal WideColumn()
+    private readonly ColumnStorage<T> _storage;
+    private readonly T _initialValue;
+
+    internal WideColumn(string ownerSystemId, int width, T initialValue)
     {
+        _storage = new ColumnStorage<T>(width);
+        OwnerSystemId = ownerSystemId;
+        _initialValue = initialValue;
+        ReadOnlyView = new ReadOnlyWideColumn<T>(this);
     }
 
-    public string OwnerSystemId => throw new NotImplementedException();
+    public string OwnerSystemId { get; }
 
-    public int Width => throw new NotImplementedException();
+    public ReadOnlyWideColumn<T> ReadOnlyView { get; }
 
-    public int Count => throw new NotImplementedException();
+    public int Width => _storage.Width;
 
-    public Span<T> Rows => throw new NotImplementedException();
+    /// <summary>Number of rows, not of values.</summary>
+    public int Count => _storage.Count;
 
-    public ReadOnlyWideColumn<T> ReadOnlyView => throw new NotImplementedException();
+    /// <summary>All <c>Count × Width</c> values.</summary>
+    public Span<T> Rows => _storage.Values;
 
-    public Span<T> RowAt(int row) => throw new NotImplementedException();
+    public Span<T> RowAt(int row) => _storage.RowAt(row);
+
+    void IAttachedColumn.AppendRow() => _storage.Append(_initialValue);
+
+    void IAttachedColumn.RemoveRows(ReadOnlySpan<bool> removed) => _storage.RemoveRows(removed);
 }
 
+/// <summary>What a system that does not own a wide column sees of it.</summary>
 public sealed class ReadOnlyWideColumn<T>
     where T : struct
 {
-    internal ReadOnlyWideColumn()
-    {
-    }
+    private readonly WideColumn<T> _column;
 
-    public string OwnerSystemId => throw new NotImplementedException();
+    internal ReadOnlyWideColumn(WideColumn<T> column) => _column = column;
 
-    public int Width => throw new NotImplementedException();
+    public string OwnerSystemId => _column.OwnerSystemId;
 
-    public int Count => throw new NotImplementedException();
+    public int Width => _column.Width;
 
-    public ReadOnlySpan<T> Rows => throw new NotImplementedException();
+    public int Count => _column.Count;
 
-    public ReadOnlySpan<T> RowAt(int row) => throw new NotImplementedException();
+    public ReadOnlySpan<T> Rows => _column.Rows;
+
+    public ReadOnlySpan<T> RowAt(int row) => _column.RowAt(row);
 }

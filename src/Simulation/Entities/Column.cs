@@ -2,88 +2,65 @@ using System;
 
 namespace TheGrass.Simulation.Entities;
 
-/// <summary>
-/// One contiguous column of a table. It grows by doubling and its capacity is not state
-/// (ADR-0006, D5).
-/// </summary>
-public sealed class Column<T>
-    where T : struct
+/// <summary>What a table tells its attached columns so they stay aligned row by row.</summary>
+internal interface IAttachedColumn
 {
-    // Technical value: it only decides when the first copies happen, never any result.
-    private const int InitialCapacity = 4;
+    void AppendRow();
 
-    private T[] _values = [];
-
-    internal Column()
-    {
-    }
-
-    public string OwnerSystemId => throw new NotImplementedException();
-
-    public ReadOnlyColumn<T> ReadOnlyView => throw new NotImplementedException();
-
-    public int Count { get; private set; }
-
-    public Span<T> Rows => _values.AsSpan(0, Count);
-
-    public ref T this[int row]
-    {
-        get
-        {
-            ThrowIfOutside(row);
-            return ref _values[row];
-        }
-    }
-
-    /// <summary>
-    /// Stable removal: survivors keep their relative order. The mask may be this column's own rows,
-    /// because a row is never written before it has been read.
-    /// </summary>
-    internal void RemoveRows(ReadOnlySpan<bool> removed)
-    {
-        var kept = 0;
-        for (var row = 0; row < Count; row++)
-        {
-            if (!removed[row])
-            {
-                _values[kept] = _values[row];
-                kept++;
-            }
-        }
-
-        Count = kept;
-    }
-
-    private void ThrowIfOutside(int row)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(row);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Count);
-    }
-
-    internal void Append(T value)
-    {
-        if (Count == _values.Length)
-        {
-            Array.Resize(ref _values, Math.Max(InitialCapacity, checked(Count * 2)));
-        }
-
-        _values[Count] = value;
-        Count++;
-    }
+    void RemoveRows(ReadOnlySpan<bool> removed);
 }
 
+/// <summary>
+/// A column attached to a table and written by a single system: only the owner keeps this object,
+/// everyone else gets <see cref="ReadOnlyView"/> (ADR-0006, D2).
+/// </summary>
+/// <remarks>
+/// Traversal rule: <see cref="Rows"/> spans every row from 0 to <see cref="Count"/>, including the
+/// ones marked for removal, and nothing guards it. Either walk the table's
+/// <see cref="EntityTable{TId}.LiveRows"/> or check <see cref="EntityTable{TId}.IsRemoved"/> while
+/// marks are pending. A span or a ref is only valid until the next add or compaction.
+/// </remarks>
+public sealed class Column<T> : IAttachedColumn
+    where T : struct
+{
+    private readonly ColumnStorage<T> _storage = new();
+    private readonly T _initialValue;
+
+    internal Column(string ownerSystemId, T initialValue)
+    {
+        OwnerSystemId = ownerSystemId;
+        _initialValue = initialValue;
+        ReadOnlyView = new ReadOnlyColumn<T>(this);
+    }
+
+    public string OwnerSystemId { get; }
+
+    public ReadOnlyColumn<T> ReadOnlyView { get; }
+
+    public int Count => _storage.Count;
+
+    public Span<T> Rows => _storage.Values;
+
+    public ref T this[int row] => ref _storage[row];
+
+    void IAttachedColumn.AppendRow() => _storage.Append(_initialValue);
+
+    void IAttachedColumn.RemoveRows(ReadOnlySpan<bool> removed) => _storage.RemoveRows(removed);
+}
+
+/// <summary>What a system that does not own a column sees of it, with the same traversal rule.</summary>
 public sealed class ReadOnlyColumn<T>
     where T : struct
 {
-    internal ReadOnlyColumn()
-    {
-    }
+    private readonly Column<T> _column;
 
-    public string OwnerSystemId => throw new NotImplementedException();
+    internal ReadOnlyColumn(Column<T> column) => _column = column;
 
-    public int Count => throw new NotImplementedException();
+    public string OwnerSystemId => _column.OwnerSystemId;
 
-    public ReadOnlySpan<T> Rows => throw new NotImplementedException();
+    public int Count => _column.Count;
 
-    public ref readonly T this[int row] => throw new NotImplementedException();
+    public ReadOnlySpan<T> Rows => _column.Rows;
+
+    public ref readonly T this[int row] => ref _column[row];
 }
