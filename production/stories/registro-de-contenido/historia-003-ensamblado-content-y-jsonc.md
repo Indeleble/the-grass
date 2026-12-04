@@ -83,6 +83,8 @@ Con error! - Con error:    35, Superado:     0, Omitido:     0, Total:    35
 - Corrección de un test entre el rojo y el verde (`f9ccdb9`): ante un comentario sin cerrar se esperaba la línea 3 y el lector señala la 2, donde se abre; se fijó la 2.
 
 ## Decisiones propias
+`[PREGUNTA: aplicada la recomendada en cada una; sesión sin ventana, pendientes de confirmar en /story-done]`
+
 - Árbol: `JsonNode` (BCL) más las líneas consultadas por puntero JSON (RFC 6901), el mismo que da JsonSchema.Net en `InstanceLocation` (`JsoncDocument` en `JsoncReader.cs`).
 - La línea de un nodo es aquella donde empieza su valor, no la de su nombre (`JsoncDocument.LineOf`).
 - Clave en los mensajes: nombres separados por puntos y los elementos de lista por su índice (`lista.1.id`); la raíz es `$`. En un error de sintaxis es la clave más interna ya identificada (`NodeIndex.CurrentKey`).
