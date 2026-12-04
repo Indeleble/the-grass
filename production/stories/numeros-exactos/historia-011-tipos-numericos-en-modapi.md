@@ -32,7 +32,7 @@
 - [ ] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
-- La lista dorada nace con los tipos numéricos ya creados (historias 013, 002, 003, 007 a 009).
+- La lista dorada nace con los tipos numéricos ya creados (historias 013, 002, 012, 014, 003, 007 a 009); la 014 añade `IComparable<T>` en las cuatro magnitudes y en `Ratio`, y los operadores `< > <= >=` de `Ratio`.
 - Desde esta historia, toda historia que cambie la superficie de `ModApi` actualiza `modapi-superficie.txt` y la versión según D6.
 - `DetMath.Version` no es la versión de `ModApi`.
 
