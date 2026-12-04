@@ -25,7 +25,8 @@ internal enum ForbiddenUseKind
 
 internal sealed record ForbiddenUse(string TypeName, string MemberName, ForbiddenUseKind Kind, string Api);
 
-// Walks metadata and IL looking for the numeric types and members banned by ADR-0004 D5 and D6.
+// Walks metadata and IL looking for the numeric types and members banned by ADR-0004 D5 and D6, and for
+// the global randomness, clock and per-process hash banned by ADR-0005.
 internal static class ForbiddenApiScanner
 {
     // Closed list of types, by full name, that may keep float32 storage (ADR-0004, note 2026-12-02).
@@ -40,6 +41,7 @@ internal static class ForbiddenApiScanner
 
         return metadata.TypeDefinitions
             .SelectMany(type => new TypeScan(peReader, metadata, type, floatStorageExemptions).Run())
+            .Concat(StringHashCalls.Find(assembly))
             .Distinct()
             .ToList();
     }
@@ -48,6 +50,8 @@ internal static class ForbiddenApiScanner
 file static class ForbiddenApis
 {
     public const string Float = "System.Single";
+
+    public const string StringHashCode = "System.String.GetHashCode";
 
     private const string IntrinsicsNamespace = "System.Runtime.Intrinsics.";
 
@@ -58,6 +62,14 @@ file static class ForbiddenApis
         "System.Numerics.Vector2", "System.Numerics.Vector3", "System.Numerics.Vector4",
         "System.Numerics.Quaternion", "System.Numerics.Plane",
         "System.Numerics.Matrix3x2", "System.Numerics.Matrix4x4",
+        "System.Random", "System.DateTime",
+    ]);
+
+    // Banned members of types that are otherwise allowed.
+    private static readonly FrozenSet<string> QualifiedMembers = FrozenSet.ToFrozenSet(
+    [
+        "System.Guid.NewGuid", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
+        StringHashCode,
     ]);
 
     // Every door to the same operations: Math, double itself and the generic math interfaces declaring them.
@@ -83,8 +95,13 @@ file static class ForbiddenApis
     public static bool IsForbiddenType(string typeName) =>
         Types.Contains(typeName) || typeName.StartsWith(IntrinsicsNamespace, StringComparison.Ordinal);
 
-    public static bool IsForbiddenMember(string typeName, string memberName) =>
-        MemberOwners.Contains(typeName) && Members.Contains(memberName);
+    public static bool IsForbiddenMember(string qualifiedName)
+    {
+        var dot = qualifiedName.LastIndexOf('.');
+
+        return QualifiedMembers.Contains(qualifiedName)
+            || (dot > 0 && MemberOwners.Contains(qualifiedName[..dot]) && Members.Contains(qualifiedName[(dot + 1)..]));
+    }
 }
 
 file sealed class TypeScan
@@ -209,15 +226,9 @@ file sealed class TypeScan
     private void Report(string memberName, ForbiddenUseKind kind, IEnumerable<string> names)
     {
         // Referenced members arrive already qualified, so they are not types and need their own check.
-        var forbidden = names.Where(name => ForbiddenApis.IsForbiddenType(name) || IsQualifiedForbiddenMember(name));
+        var forbidden = names.Where(name => ForbiddenApis.IsForbiddenType(name) || ForbiddenApis.IsForbiddenMember(name));
 
         _found.AddRange(forbidden.Select(api => new ForbiddenUse(_typeName, memberName, kind, api)));
-    }
-
-    private static bool IsQualifiedForbiddenMember(string name)
-    {
-        var dot = name.LastIndexOf('.');
-        return dot > 0 && ForbiddenApis.IsForbiddenMember(name[..dot], name[(dot + 1)..]);
     }
 
     // Every type name (and referenced member) that an IL token or a type handle brings into the code.
@@ -255,14 +266,232 @@ file sealed class TypeScan
         call.DecodeSignature(_names, null).SelectMany(names => names).Concat(NamesInToken(call.Method));
 }
 
-file readonly record struct Instruction(ILOpCode OpCode, EntityHandle? Token);
+// "text".GetHashCode() compiles to a virtual call on System.Object, so the member reference alone does
+// not tell a string receiver apart: the types on the evaluation stack have to be followed.
+file static class StringHashCalls
+{
+    private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic
+        | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    public static IEnumerable<ForbiddenUse> Find(Assembly assembly) =>
+        from type in assembly.GetTypes()
+        from method in type.GetMembers(Declared).OfType<MethodBase>()
+        where HashesAString(method)
+        select new ForbiddenUse(type.FullName!, method.Name, ForbiddenUseKind.Instruction, ForbiddenApis.StringHashCode);
+
+    private static bool HashesAString(MethodBase method) =>
+        method.GetMethodBody() is { } body && new ReceiverTracker(method, body).HashesAString();
+}
+
+// Follows the static type of every stack slot through one method body. Unknown types are null.
+file sealed class ReceiverTracker
+{
+    private static readonly MethodInfo ObjectHashCode = typeof(object).GetMethod(nameof(GetHashCode))!;
+
+    private readonly MethodBase _method;
+    private readonly MethodBody _body;
+    private readonly List<Instruction> _instructions;
+
+    // Stacks carried by the jumps (and exception handlers) that lead to an offset.
+    private readonly Dictionary<int, List<Type?>> _incoming = [];
+    private List<Type?> _stack = [];
+    private bool _fallsThrough = true;
+
+    public ReceiverTracker(MethodBase method, MethodBody body)
+    {
+        _method = method;
+        _body = body;
+        _instructions = IlReader.Read(body.GetILAsByteArray() ?? []);
+    }
+
+    public bool HashesAString()
+    {
+        if (!_instructions.Exists(UsesObjectHashCode))
+        {
+            return false;
+        }
+
+        SeedExceptionHandlers();
+        foreach (var instruction in _instructions)
+        {
+            Arrive(instruction.Offset);
+            if (UsesObjectHashCode(instruction) && _stack[^1] == typeof(string))
+            {
+                return true;
+            }
+
+            Execute(instruction);
+        }
+
+        return false;
+    }
+
+    private bool UsesObjectHashCode(Instruction instruction) =>
+        (instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldvirtftn)
+        && ResolveMethod(instruction).Equals(ObjectHashCode);
+
+    private void SeedExceptionHandlers()
+    {
+        foreach (var clause in _body.ExceptionHandlingClauses)
+        {
+            if (clause.Flags == ExceptionHandlingClauseOptions.Clause)
+            {
+                _incoming[clause.HandlerOffset] = [clause.CatchType];
+            }
+            else if (clause.Flags == ExceptionHandlingClauseOptions.Filter)
+            {
+                _incoming[clause.FilterOffset] = [typeof(object)];
+                _incoming[clause.HandlerOffset] = [typeof(object)];
+            }
+        }
+    }
+
+    private void Arrive(int offset)
+    {
+        if (_incoming.TryGetValue(offset, out var incoming))
+        {
+            _stack = _fallsThrough ? Merge(_stack, incoming) : [.. incoming];
+        }
+        else if (!_fallsThrough)
+        {
+            _stack = [];
+        }
+
+        _fallsThrough = true;
+    }
+
+    private void Execute(Instruction instruction)
+    {
+        var popped = Pop(PopCount(instruction));
+        _stack.AddRange(Pushed(instruction, popped));
+        if (instruction.OpCode is ILOpCode.Leave or ILOpCode.Leave_s)
+        {
+            _stack.Clear();
+        }
+
+        foreach (var target in instruction.Targets)
+        {
+            _incoming[target] = _incoming.TryGetValue(target, out var known) ? Merge(known, _stack) : [.. _stack];
+        }
+
+        _fallsThrough = instruction.Code.FlowControl is not (FlowControl.Branch or FlowControl.Return or FlowControl.Throw);
+    }
+
+    // Where two paths meet, a slot that may hold a string counts as one.
+    private static List<Type?> Merge(List<Type?> first, List<Type?> second) =>
+        first.Zip(second, (left, right) => left == typeof(string) ? left : right).ToList();
+
+    private List<Type?> Pop(int count)
+    {
+        var popped = _stack.GetRange(_stack.Count - count, count);
+        _stack.RemoveRange(_stack.Count - count, count);
+
+        return popped;
+    }
+
+    private int PopCount(Instruction instruction) => instruction.Code.StackBehaviourPop switch
+    {
+        StackBehaviour.Pop0 => 0,
+        StackBehaviour.Varpop => VariablePopCount(instruction),
+        // The remaining names list one entry per popped value, such as Popref_popi.
+        var behaviour => behaviour.ToString().Split('_').Length,
+    };
+
+    private int VariablePopCount(Instruction instruction)
+    {
+        if (instruction.OpCode == ILOpCode.Ret)
+        {
+            return _stack.Count;
+        }
+
+        if (instruction.OpCode == ILOpCode.Calli)
+        {
+            throw new NotSupportedException($"Function pointer call next to GetHashCode in {_method.Name}.");
+        }
+
+        var called = ResolveMethod(instruction);
+        var hasReceiver = !called.IsStatic && instruction.OpCode != ILOpCode.Newobj;
+
+        return called.GetParameters().Length + (hasReceiver ? 1 : 0);
+    }
+
+    private IEnumerable<Type?> Pushed(Instruction instruction, List<Type?> popped)
+    {
+        if (instruction.OpCode == ILOpCode.Dup)
+        {
+            return [popped[0], popped[0]];
+        }
+
+        return instruction.Code.StackBehaviourPush switch
+        {
+            StackBehaviour.Push0 => [],
+            StackBehaviour.Varpush => ReturnedBy(ResolveMethod(instruction)),
+            _ => [TypeProducedBy(instruction, popped)],
+        };
+    }
+
+    private static IEnumerable<Type?> ReturnedBy(MethodBase called) =>
+        called is MethodInfo method && method.ReturnType != typeof(void) ? [method.ReturnType] : [];
+
+    private Type? TypeProducedBy(Instruction instruction, List<Type?> popped) => instruction.OpCode switch
+    {
+        ILOpCode.Ldstr => typeof(string),
+        ILOpCode.Ldarg or ILOpCode.Ldarg_s or ILOpCode.Ldarg_0 or ILOpCode.Ldarg_1
+            or ILOpCode.Ldarg_2 or ILOpCode.Ldarg_3 => ArgumentType(instruction.VariableIndex),
+        ILOpCode.Ldloc or ILOpCode.Ldloc_s or ILOpCode.Ldloc_0 or ILOpCode.Ldloc_1
+            or ILOpCode.Ldloc_2 or ILOpCode.Ldloc_3 => _body.LocalVariables[instruction.VariableIndex].LocalType,
+        ILOpCode.Ldfld or ILOpCode.Ldsfld =>
+            _method.Module.ResolveField(instruction.Argument, TypeArguments(), MethodArguments())!.FieldType,
+        ILOpCode.Newobj => ResolveMethod(instruction).DeclaringType,
+        ILOpCode.Castclass or ILOpCode.Isinst or ILOpCode.Ldelem or ILOpCode.Ldobj or ILOpCode.Unbox_any =>
+            _method.Module.ResolveType(instruction.Argument, TypeArguments(), MethodArguments()),
+        ILOpCode.Ldelem_ref or ILOpCode.Ldind_ref => popped[0]?.GetElementType(),
+        _ => null,
+    };
+
+    private Type? ArgumentType(int index)
+    {
+        if (!_method.IsStatic)
+        {
+            if (index == 0)
+            {
+                return _method.DeclaringType;
+            }
+
+            index--;
+        }
+
+        return _method.GetParameters()[index].ParameterType;
+    }
+
+    private MethodBase ResolveMethod(Instruction instruction) =>
+        _method.Module.ResolveMethod(instruction.Argument, TypeArguments(), MethodArguments())!;
+
+    private Type[]? TypeArguments() => _method.DeclaringType?.GetGenericArguments();
+
+    private Type[]? MethodArguments() => _method.IsGenericMethod ? _method.GetGenericArguments() : null;
+}
+
+// Argument is the raw operand: a metadata token or a variable index, depending on the opcode.
+file readonly record struct Instruction(int Offset, OpCode Code, int Argument, ImmutableArray<int> Targets)
+{
+    public ILOpCode OpCode => (ILOpCode)unchecked((ushort)Code.Value);
+
+    public EntityHandle? Token => Code.OperandType is OperandType.InlineField or OperandType.InlineMethod
+        or OperandType.InlineSig or OperandType.InlineTok or OperandType.InlineType
+            ? MetadataTokens.EntityHandle(Argument)
+            : null;
+
+    // The short forms, such as ldarg.2, carry the index in the opcode itself.
+    public int VariableIndex => Code.OperandType == OperandType.InlineNone ? Code.Name![^1] - '0' : Argument;
+}
 
 file static class IlReader
 {
-    private static readonly FrozenDictionary<ushort, OperandType> OperandTypes = typeof(OpCodes)
+    private static readonly FrozenDictionary<ushort, OpCode> KnownOpCodes = typeof(OpCodes)
         .GetFields(BindingFlags.Public | BindingFlags.Static)
         .Select(field => (OpCode)field.GetValue(null)!)
-        .ToFrozenDictionary(opCode => unchecked((ushort)opCode.Value), opCode => opCode.OperandType);
+        .ToFrozenDictionary(opCode => unchecked((ushort)opCode.Value));
 
     public static bool IsFloatConstant(ILOpCode opCode) => opCode == ILOpCode.Ldc_r4;
 
@@ -278,6 +507,7 @@ file static class IlReader
         var offset = 0;
         while (offset < il.Length)
         {
+            var start = offset;
             ushort code = il[offset++];
             if (code == 0xFE)
             {
@@ -285,22 +515,48 @@ file static class IlReader
                 code = (ushort)(0xFE00 | il[offset++]);
             }
 
-            var operandType = OperandTypes[code];
+            var opCode = KnownOpCodes[code];
             var operand = il.AsSpan(offset);
-            instructions.Add(new Instruction((ILOpCode)code, ReadToken(operandType, operand)));
-            offset += OperandSize(operandType, operand);
+            var next = offset + OperandSize(opCode.OperandType, operand);
+            instructions.Add(new Instruction(
+                start, opCode, ReadArgument(opCode.OperandType, operand), ReadTargets(opCode.OperandType, operand, next)));
+            offset = next;
         }
 
         return instructions;
     }
 
-    private static EntityHandle? ReadToken(OperandType operandType, ReadOnlySpan<byte> operand) => operandType switch
+    private static int ReadArgument(OperandType operandType, ReadOnlySpan<byte> operand) => operandType switch
     {
+        OperandType.ShortInlineVar => operand[0],
+        OperandType.InlineVar => BinaryPrimitives.ReadUInt16LittleEndian(operand),
         OperandType.InlineField or OperandType.InlineMethod or OperandType.InlineSig
-            or OperandType.InlineTok or OperandType.InlineType =>
-            MetadataTokens.EntityHandle(BinaryPrimitives.ReadInt32LittleEndian(operand)),
-        _ => null,
+            or OperandType.InlineTok or OperandType.InlineType or OperandType.InlineString =>
+            BinaryPrimitives.ReadInt32LittleEndian(operand),
+        _ => 0,
     };
+
+    // Branch operands are relative to the following instruction.
+    private static ImmutableArray<int> ReadTargets(OperandType operandType, ReadOnlySpan<byte> operand, int next)
+    {
+        switch (operandType)
+        {
+            case OperandType.ShortInlineBrTarget:
+                return [next + (sbyte)operand[0]];
+            case OperandType.InlineBrTarget:
+                return [next + BinaryPrimitives.ReadInt32LittleEndian(operand)];
+            case OperandType.InlineSwitch:
+                var targets = ImmutableArray.CreateBuilder<int>();
+                for (var at = sizeof(int); at < OperandSize(operandType, operand); at += sizeof(int))
+                {
+                    targets.Add(next + BinaryPrimitives.ReadInt32LittleEndian(operand[at..]));
+                }
+
+                return targets.ToImmutable();
+            default:
+                return [];
+        }
+    }
 
     // Operand sizes in bytes, fixed by ECMA-335.
     private static int OperandSize(OperandType operandType, ReadOnlySpan<byte> operand) => operandType switch

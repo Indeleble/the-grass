@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -7,33 +8,96 @@ namespace TheGrass.Simulation.Tests.Arquitectura;
 
 public class ReferenciasProhibidasTests
 {
-    private static readonly string[] GodotAssemblies = ["GodotSharp", "GodotSharpEditor"];
+    private const string Simulation = "TheGrass.Simulation";
+    private const string ModApi = "TheGrass.ModApi";
+
+    // Arch and Friflo are the ECS libraries ruled out by ADR-0006.
+    private static readonly string[] ForbiddenForBoth =
+    [
+        "GodotSharp", "GodotSharpEditor", "TheGrass.Presentation", "TheGrass.Content", "TheGrass.Game",
+        "JsonSchema.Net", "Arch", "Friflo",
+    ];
+
+    // The "never" column of the reference table in the control manifest.
+    private static readonly Dictionary<string, string[]> ForbiddenByAssembly = new()
+    {
+        [Simulation] = [.. ForbiddenForBoth, "TheGrass.WaterGpu"],
+        [ModApi] = [.. ForbiddenForBoth, Simulation],
+    };
 
     [Theory]
-    [InlineData("TheGrass.Simulation")]
-    [InlineData("TheGrass.ModApi")]
-    public void Ensamblado_NoReferenciaGodot(string assemblyName)
+    [InlineData(Simulation)]
+    [InlineData(ModApi)]
+    public void Ensamblado_NoReferenciaNadaProhibido(string assemblyName)
     {
         var assembly = Assembly.Load(assemblyName);
 
-        var found = FindReferences(assembly, GodotAssemblies);
+        var found = FindReferences(assembly, ForbiddenByAssembly[assemblyName]);
+
+        Assert.Empty(found);
+    }
+
+    [Theory]
+    [InlineData(Simulation, "GodotSharp")]
+    [InlineData(Simulation, "GodotSharpEditor")]
+    [InlineData(Simulation, "TheGrass.Presentation")]
+    [InlineData(Simulation, "TheGrass.Content")]
+    [InlineData(Simulation, "TheGrass.Game")]
+    [InlineData(Simulation, "TheGrass.WaterGpu")]
+    [InlineData(Simulation, "JsonSchema.Net")]
+    [InlineData(Simulation, "Arch")]
+    [InlineData(Simulation, "Arch.System")]
+    [InlineData(Simulation, "Friflo.Engine.ECS")]
+    [InlineData(ModApi, "GodotSharp")]
+    [InlineData(ModApi, "GodotSharpEditor")]
+    [InlineData(ModApi, "TheGrass.Simulation")]
+    [InlineData(ModApi, "TheGrass.Presentation")]
+    [InlineData(ModApi, "TheGrass.Content")]
+    [InlineData(ModApi, "TheGrass.Game")]
+    [InlineData(ModApi, "JsonSchema.Net")]
+    [InlineData(ModApi, "Arch")]
+    [InlineData(ModApi, "Arch.System")]
+    [InlineData(ModApi, "Friflo.Engine.ECS")]
+    public void ReferenciaVetada_SeDetecta(string assemblyName, string reference)
+    {
+        var found = FindForbidden([reference], ForbiddenByAssembly[assemblyName]);
+
+        Assert.Equal([reference], found);
+    }
+
+    [Theory]
+    [InlineData(Simulation, "TheGrass.ModApi")]
+    [InlineData(Simulation, "System.Runtime")]
+    [InlineData(Simulation, "Architecture")]
+    [InlineData(ModApi, "System.Runtime")]
+    public void ReferenciaPermitida_NoSeMarca(string assemblyName, string reference)
+    {
+        var found = FindForbidden([reference], ForbiddenByAssembly[assemblyName]);
 
         Assert.Empty(found);
     }
 
     [Fact]
-    public void Comprobador_DetectaUnaReferenciaProhibida()
+    public void Comprobador_DetectaUnaReferenciaReal()
     {
         var found = FindReferences(typeof(ReferenciasProhibidasTests).Assembly, ["System.Runtime"]);
 
-        Assert.NotEmpty(found);
+        Assert.Contains("System.Runtime", found);
     }
 
     private static List<string> FindReferences(Assembly assembly, IEnumerable<string> forbiddenNames)
     {
-        return assembly.GetReferencedAssemblies()
-            .Select(reference => reference.Name ?? string.Empty)
-            .Where(name => forbiddenNames.Contains(name))
-            .ToList();
+        var references = assembly.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty);
+
+        return FindForbidden(references, forbiddenNames);
     }
+
+    private static List<string> FindForbidden(IEnumerable<string> references, IEnumerable<string> forbiddenNames)
+    {
+        return references.Where(name => forbiddenNames.Any(forbidden => IsInFamily(name, forbidden))).ToList();
+    }
+
+    // A forbidden name also covers its companion assemblies, such as Arch.System.
+    private static bool IsInFamily(string name, string family) =>
+        name == family || name.StartsWith($"{family}.", StringComparison.Ordinal);
 }
