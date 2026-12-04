@@ -114,8 +114,9 @@ Con error! - Con error:    35, Superado:     0, Omitido:     0, Total:    35
 ### Sugerencias de la revisión (sin deuda técnica)
 1. El texto técnico del error de sintaxis incluye el `LineNumber` de `System.Text.Json`, contado desde 0, y no coincide con la línea del mensaje (`JsoncReader.FindFirstError`). **Para resolver en la historia 004.**
 2. BOM al principio del archivo. **Para la historia 011.**
-
-El resto de las sugerencias no se transmitió con detalle a la sesión de cierre y no queda recogido aquí.
+3. Con varias claves repetidas solo se informa la primera. Cumple CA-RC003-3.
+4. El test de arquitectura mira las referencias del ensamblado compilado: no vería un paquete declarado en un csproj y sin usar.
+5. Menores: `ReaderOptions` y `TreeOptions` repiten los mismos ajustes, y falta un test de objeto truncado (`{"a":1`).
 
 ## Decisiones fuera del diseño
 - Las diez de «Decisiones propias» · se quedan con la recomendada aplicada, 2026-12-04 (usuario); se enseñarán juntas al cerrar la épica.
