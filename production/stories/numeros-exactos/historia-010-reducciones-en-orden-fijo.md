@@ -1,13 +1,13 @@
 # Historia 010: Sumas de `double` en particiones y orden fijos
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-010-reducciones-en-orden-fijo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-010
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3 (sumas de pesos en orden fijo); criterios de ADR-0004 (D9, «Criterios de validación» 5)
@@ -19,8 +19,8 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: reducciones de `double` en orden fijo de particiones.
-- Prohibido: `Parallel.For` con estado por hilo, `AsParallel`, `Task` con continuaciones dentro de un paso.
+- Obligatorio: reducciones de `double` en orden fijo de particiones; ningún `NaN` ni infinito en el estado (A-0004 D9, D10); todo paralelismo usa `IPartitionRunner` con particiones definidas por los datos y combina en orden de partición (A-0002 D6).
+- Prohibido: `Parallel.For` con estado por hilo, `AsParallel`, `Task` con continuaciones dentro de un paso; leer el número de hilos dentro de un paso (A-0002).
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -47,6 +47,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+```
+dotnet test tests/Simulation.Tests --filter PartitionedSumTests --logger "console;verbosity=minimal"
+(solo las firmas, con NotImplementedException)
+
+PartitionedSumTests.Combine_PartialsFromSeveralThreadsInReverseOrder_HasTheSameBitsAsOneThread [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+    at TheGrass.Simulation.Numerics.PartitionedSum.PartitionCount(...)
+PartitionedSumTests.NonPositivePartitionSize_Throws(partitionSize: 0) [FAIL]
+  Assert.Throws() Failure: Exception type was not an exact match
+  Expected: typeof(System.ArgumentOutOfRangeException)
+  Actual:   typeof(System.NotImplementedException)
+Con error! - Con error: 36, Superado: 0, Omitido: 0, Total: 36
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
