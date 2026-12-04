@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-04
 relacionados: [docs/30-investigacion/spike-estabilidad-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-esquina-canales.md, docs/30-investigacion/spike-compuerta.md, docs/30-investigacion/spike-nucleo-canales.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md, docs/20-arquitectura/agua-nucleo.md]
 origen: decisión del usuario (2026-12-04) de adoptar el remedio de S-7f aceptando su coste, con validación previa de lo que S-7f dejó sin medir («Pendiente» 1–3); sesión en paralelo spike-remedio-agua, sin usuario delante
-resultado: "pendiente"
+resultado: "PARCIAL — C3KF (t50 59 min) y GR (G1, G4, Courant ≤ 0,97) cumplen; a 8 km θ cuesta −0,8 a −4,5 % por subpaso (por paso, +17–28 % con los subpasos); hash y balance cumplen; th_h no aporta. θ incumple la IoU de la meseta del hidrograma (0,86) y la tormenta frente a int, pero int vacía los charcos (−57 % de volumen frente a la 2D de 0,5 m); frente a 0,5 m el remedio es la única variante con IoU ≥ 0,9 (volumen −11 %)"
 ---
 
 # Spike S-7g: ¿el remedio de S-7f (`factor_cfl_2d` = 0,8 en el planificador de superficie y θ = 0,9 de de Almeida en el caudal de superficie) mantiene el hidrograma y la tormenta de S-4, el conducto C3KF y la compuerta GR dentro de sus criterios originales, y cuánto cuesta a 8 km?
@@ -84,16 +84,125 @@ Sobre la gemela de canales (`sim/`) y la GPU (`godot/`): `none`, `rem` (`pa=0.8,
 ## Registro de ejecución
 | Fecha | Commit | Comando | Resultado | Máquina |
 |---|---|---|---|---|
+| 2026-12-04 | 593ff27 | `scripts/medir-cpu.ps1` (t1-valle, t2-canales) | `resultados/2026-12-04-cpu-t1-valle.txt`, `…-t2-canales.txt` | CPU 2–10 %, GPU 0 %, sin otros `dotnet`/Godot |
+| 2026-12-04 | 5a7d6a6 + `remt` | `medir-cpu.ps1 -Only t3-diag` | `…-cpu-t3-diag.txt` | CPU 0–13 %, sin otros |
+| 2026-12-04 | 5ee79e1 | `scripts/medir-gpu.ps1` (estab-rem, estab-remh, remcoste8) | `…-gpu-*.txt` | CPU 0–7 %, GPU 0 % antes, sin otros |
+
+**Cambio en cómo se mide (los criterios no cambian):** la tanda t1 mostró que la tormenta fallaba frente a `int` y que `int` y `a0` dejaban la mitad de agua que `rem`. Para saber cuál está bien se añadió **t3-diag (aislamiento, fuera de la lista):** la tormenta frente a la 2D de **0,5 m en coma flotante** (`RefWater` de S-4, paso adaptativo; la misma referencia que el hidrograma) y cada mitad del remedio por separado: **rema** (solo el planificador, α · 0,8) y **remt** (solo θ, α 0,85).
 
 ## Resultados
-(pendiente)
+Todo **M** en esta máquina. Gemela en `float`; balance 0 exacto en todas las ejecuciones (valle, canales y GPU).
+
+### 1. Hidrograma de S-4 (crecida, 1 km, frente a la 2D de 0,5 m; `…-t1-valle.txt`, `…-t3-diag.txt`)
+| Variante | Pico 248/496/752 m | t50 (ref. 56/76/101 min) | IoU meseta (> 5 cm) | IoU tras la recesión | Subpasos totales | ¿V1/V2? |
+|---|---|---|---|---|---|---|
+| a0 (ADR-0001 sin remedio) | 0,0 / 0,1 / 0,2 % | 57 / 77 / 104 | **0,929** | 0,430 | 32.794 | cumple |
+| **rem** | 0,0 / 0,2 / 0,4 % | 55 / 74 / 102 | **0,862** | **0,782** | 42.258 (**+28,9 %**) | **V1 falla (IoU)**; V2 cumple |
+| remh | 0,0 / 0,2 / 0,4 % | 54 / 74 / 102 | 0,861 | 0,775 | 42.282 | ídem |
+| rema (solo planificador) | 0,0 / 0,1 / 0,2 % | 57 / 77 / 104 | 0,929 | 0,429 | 40.534 (+23,6 %) | cumple |
+| remt (solo θ) | 0,1 / 0,1 / 0,4 % | 55 / 74 / 102 | 0,864 | 0,767 | 34.050 (+3,8 %) | V1 falla |
+
+- El pico y la llegada no cambian (≤ 0,4 %, ≤ 3 min). **La IoU de la meseta baja de 0,929 a 0,862 y la causa es θ** (remt igual; rema no cambia nada): con θ hay un 8 % más de celdas con más de 5 cm en la meseta (19.441 frente a 18.038; la referencia tiene 16.750).
+- A la vez, **tras la recesión la IoU sube de 0,43 a 0,78**: sin θ, el núcleo vacía los charcos de la llanura que la referencia conserva (a0 deja 3.982 celdas mojadas; la referencia, 9.259).
+- V5 (volumen del hidrograma): **NO MEDIDO** — `fid` no escribe el volumen final; el balance es 0.
+
+### 2. Tormenta de S-4 (20 mm en un paso, escorrentía 100 %, 1 km, 3 h)
+Frente a `int` (la referencia de S-4, α 0,7; `…-t1-valle.txt`):
+
+| Variante | Pico 248/496/752/992 m | Minuto del pico (int 25/23/38/2) | IoU 1 h (> 5 cm) | Volumen a 3 h (int 2.246 m³) | ¿V3/V4/V5? |
+|---|---|---|---|---|---|
+| a0 | +9,9 / +6,4 / +0,3 / **−11,6 %** | 23 / 21 / 43 / **49** | 0,951 | 2.276 (+1,3 %) | falla (pico) |
+| **rem** | −6,6 / **−11,1** / −11,0 / −9,4 % | 26 / 24 / 41 / 2 | **0,868** | **4.585 (+104 %)** | **falla** (pico, IoU, volumen; llegada a 752 m: +3 min) |
+| remh | −6,7 / −11,2 / −11,1 / −9,4 % | 26 / 24 / 41 / 2 | 0,869 | 4.850 | falla |
+
+Frente a la 2D de **0,5 m en coma flotante** (aislamiento, `…-t3-diag.txt`; volumen de la referencia a 3 h: **5.168 m³**):
+
+| Variante | Error del pico 248/496/752/992 m | IoU 1 h (> 5 cm) | IoU al final (> 5 cm) | Volumen a 3 h | Subpasos |
+|---|---|---|---|---|---|
+| int (S-4) | −1,7 / +21,0 / +26,0 / −8,1 % | 0,809 | 0,188 | 2.246 (**−57 %**) | 21.706 |
+| a0 | +8,0 / +28,7 / +26,3 / −18,8 % | 0,849 | 0,188 | 2.276 (**−56 %**) | 18.244 |
+| **rem** | −8,2 / +7,5 / +12,1 / −16,7 % | **0,931** | **0,536** | 4.585 (**−11 %**) | 22.260 (+22,0 % frente a a0) |
+| rema | +4,1 / +29,5 / +28,4 / −10,1 % | 0,847 | 0,188 | 2.261 | 23.538 |
+| remt | −7,5 / +9,5 / +13,2 / −20,4 % | 0,928 | 0,512 | 4.500 | 17.956 |
+
+- **La referencia de S-4 (`int`) está contaminada por la oscilación de S-7f:** como el depósito DA (que bajaba 247 mm), los charcos y las vaguadas de la llanura se vacían por el ciclo límite de los enteros. `int` y `a0` pierden el 56–57 % del agua que la 2D fina conserva a las 3 h; con θ (rem, remt), el 11 %. Por eso rem «falla» frente a `int`: lo que cambia es que retiene el agua donde la referencia fina también la retiene.
+- **Frente a la referencia fina, rem es mejor que int y a0 en todo**: IoU 1 h 0,931 (cumple ≥ 0,9; int 0,809 y a0 0,849 no), volumen −11 % (frente a −56 %), error máximo del pico 16,7 % (frente a 26–29 %). **Ninguna variante de 2 m cumple el pico ≤ 5 % frente a 0,5 m** (es la resolución del terreno: S-4 eligió por eso la 2D de 2 m como referencia de la tormenta).
+- θ es lo que cambia la tormenta (remt ≈ rem); el planificador solo (rema) apenas.
+- Dato fuera de la pregunta: **a0 (α 0,85 con R = 8, el núcleo aprobado) ya incumple la tormenta frente a `int`** (−11,6 % en la cara de 992 m, pico 47 min tarde); rema no (−10,1 % pero a su minuto). ADR-0001 dejó la tormenta con R = 8 «a revalidar en la primera historia del agua».
+
+### 3. Conducto C3KF y compuerta GR (`…-t2-canales.txt`)
+| Métrica | Sin remedio | rem | remh | Criterio |
+|---|---|---|---|---|
+| K1 C3KF t50 | 56,1 min | **59,0** | 59,0 | 44,5–74,2 → **cumple** |
+| K2 C3KF cambios de signo; negativas; balance | 0; 0; 0 | **0; 0; 0** | 0; 0; 0 | cumple |
+| K3 C3KF caudal punta; topes; Courant canal / superficie | 2,20 m³/s; 6,1 M; 1,04 / 1,44 | 0,935 m³/s; 0,25 M; 0,93 / 0,66 | 0,935; 0,25 M; 0,93 / 0,66 | dato (orificio ≈ 0,8) |
+| G1 GR S1 media apertura | 0,0298 | **0,0298** | 0,0298 | 0,0285–0,0314 → **cumple** |
+| G4 GR S2 media apertura, subida | 0,0249 m | **0,0248 m** | 0,0248 m | 0,017–0,033 → **cumple** |
+| G6 GR Courant del canal tras 2R (S1 / S2) | 1,21 / 1,02 | **0,97 / 0,83** | 0,97 / 0,83 | ≤ 1 → **cumple** |
+| G7 negativas; cambios de signo; balance | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 | cumple |
+| G3 aperturas 0,1 / 0,25 / 0,75 / 0,9 | 0,0085 / 0,0206 / 0,0363 / 0,0363 | idénticas | idénticas | dato (como S-7e: 0,75 y 0,9 exactas, 0,25 en el borde, 0,1 corta) |
+
+C3KF y GR siguen dentro de sus referencias con el remedio. El t50 de C3KF casi no cambia (56 → 59 min), aunque el caudal punta cae de 2,2 a 0,94 m³/s (el de antes era la oscilación del embalse). GR da el mismo caudal y la misma subida con y sin remedio: su depósito de 22 cm oscilaba poco.
+
+### 4. Coste a 8 km en la GPU (`…-gpu-remcoste8.txt`; RTX 4070 Laptop, 3 × 200 subpasos)
+| Carga 8 km | sin canal | TFx | TFx+θ | TFx+θ_h | ¿C1? |
+|---|---|---|---|---|---|
+| N0 | 3,016 | 3,055 | 2,919 (**−4,5 %**) | 2,924 (−4,3 %) | cumple |
+| N200 | 3,007 | 3,051 | 2,927 (**−4,1 %**) | 2,925 (−4,1 %) | cumple |
+| N2000 | 3,003 | 3,033 | 3,007 (**−0,8 %**) | 3,017 (−0,5 %) | cumple |
+
+(ms por subpaso, mediana; el máximo está a ≤ 0,01 ms). Pasadas con una dispersión ≤ 0,3 %.
+- **C1 cumple:** a 8 km θ no encarece en ninguna carga (a 4 km, S-7f midió +4,4 % con 2.000 acequias). Como en S-7f, la variante con θ abarata, probablemente por el código que genera el compilador (no se ha investigado).
+- **C2 (coste por paso):** ms por subpaso −0,8 a −4,5 % × subpasos +22 % (tormenta) a +29 % (hidrograma) ⇒ **+17 a +28 % por paso** donde manda el agua de superficie. Lo pone el planificador (rema +24 % de subpasos en el hidrograma); θ añade +4 % en el hidrograma (retiene agua más honda).
+- **C3:** el hash de la GPU a 8 km es idéntico en dos instancias y en la repartida en 7 (N0, N200 y N2000), con balance 0. En DA, DQ y S2-GR con rem y remh, pasada 1 = 2 = repartida en 7; volumen frente a la gemela 0 a 1,2·10⁻⁶ (D11).
+
+### 5. Variante `th_h` (0,10 m)
+- **H1:** cumple en los depósitos: amplitud 1,0–1,5 mm, E 0,94–1,00, 0 topes, nivel de DA 21,7 mm sobre la coronación (= rem). DA-0,1m: 4,0 mm, E 1,00 (= rem, 3,99 mm). **H2:** hash idéntico con 16, 16 y 1 hilos.
+- En el valle da lo mismo que rem (hidrograma IoU 0,861; tormenta 0,869): las caras con más de 10 cm son las que cambian el resultado, así que `th_h` no protege la llanura.
+- **H3: no abarata** (N2000: −0,5 % frente a −0,8 % de θ; dentro del ruido).
+
+### Hipótesis
+| Hipótesis | Estado | Dato |
+|---|---|---|
+| El remedio no cambia la escorrentía ni la llegada de la crecida (S-7f, «Pendiente» 1) | **REFUTADA en parte**: el pico y la llegada no cambian (≤ 0,4 % y ≤ 3 min), pero sí el agua que queda en la llanura y en las vaguadas | §1, §2 |
+| La referencia `int` de S-4 vale para juzgar la tormenta | **REFUTADA**: pierde el 57 % del agua que conserva la 2D fina, por el ciclo límite de los enteros | §2 |
+| `th_h` abarata o protege la lámina fina | **REFUTADA** | §4, §5 |
+| El remedio arregla C3KF y GR | **CONFIRMADA** | §3 |
 
 ## Conclusión
-(pendiente)
+**Veredicto: PARCIAL.** C3KF, GR, coste a 8 km, hash y balance cumplen. Hay dos fallos al pie de la letra y los dos los causa θ: la IoU de la meseta del hidrograma (0,862 < 0,9) y la tormenta frente a `int` (pico −11 %, IoU 0,868, volumen +104 %). El aislamiento frente a la referencia fina muestra que el criterio de la tormenta se fijó contra una referencia contaminada por la misma oscilación que el remedio quita. Frente a la 2D de 0,5 m, el remedio mejora a `int` y a `a0` en extensión, volumen y pico, y es la única variante que cumple IoU ≥ 0,9. La meseta del hidrograma es la única métrica medida contra la referencia fina en la que empeora (0,929 → 0,862), y a cambio la recesión mejora de 0,43 a 0,78. Una sola máquina.
+
+### Recomendación (ordenada por los datos; la elección es del usuario)
+1. **Mantener el remedio de S-7f (`factor_cfl_2d` 0,8 + θ 0,9 en la superficie), sin `th_h` (recomendada).** Quita la oscilación y con ella el vaciado artificial de charcos, vaguadas y embalses, cumple C3KF/GR, y a 8 km no encarece el subpaso. Coste real: +17 a +28 % por paso donde manda la superficie. Hay que cambiar el criterio de la tormenta a la referencia fina (ver «Preguntas abiertas») y aceptar la meseta del hidrograma en 0,86.
+2. **Solo el planificador (rema).** No cambia el hidrograma ni la tormenta frente a `int`, pero deja el ciclo límite de los enteros (S-7f: los depósitos oscilan 0,3–1,7 m con Rα solo): no sirve para obras hidráulicas.
+3. **Sin remedio.** Ya incumple la tormenta frente a `int` con R = 8 (§2) y vacía los charcos.
+- `th_h` no se recomienda: no abarata ni cambia el resultado. El parámetro sobra.
+
+### Texto propuesto para las notas (modo admin; parte del de S-7f)
+**ADR-0001** (nota posterior):
+> **Nota (2026-12-04, S-7f y S-7g):** el núcleo local-inercial tiene dos inestabilidades en agua quieta y honda. (1) Courant 2D: el planificador de superficie usa `α_sup = α · factor_cfl_2d` (`factor_cfl_2d` = 0,8 en datos; α sigue en 0,85); el del canal (cadena 1D) no cambia. (2) Los movimientos enteros con resto sostienen un ciclo límite que vacía depósitos, charcos y vaguadas: el caudal de superficie lleva la difusión θ de de Almeida et al. (2012), con `θ = 0,9` en datos y numerador `θ·q + (1 − θ)·(q_ant + q_sig)/2 − g·h·Δt·S` (caudales viejos de las caras vecinas en la misma dirección; en el borde, el propio). θ se aplica en todas las caras de superficie mojadas, sin lámina mínima, y no en el canal. Balance 0 y hash sin cambios (gemela con 1 y N hilos; GPU entre pasadas, a 8 km incluido). Coste: +22–29 % de subpasos donde manda la superficie; por subpaso, −4,5 a +4,4 % según la carga (S-7f a 4 km, S-7g a 8 km): **+17 a +28 % por paso**. Fidelidad (S-7g): crecida igual en pico y llegada; frente a la 2D de 0,5 m, la tormenta conserva el agua de las vaguadas (volumen −11 % frente a −56 % sin remedio, IoU 0,93). La meseta del hidrograma queda en IoU 0,86. **La tormenta se valida frente a la 2D fina, no frente a la gemela de 2 m sin remedio** (que oscilaba).
+
+**ADR-0020** (nota a D4–D6):
+> **Nota (2026-12-04, S-7f y S-7g):** el Courant > 1 al reabrir (S-7e) era la oscilación del depósito, no la velocidad de la compuerta. Con la nota de ADR-0001, GR queda en Courant ≤ 0,97 (S1) y 0,83 (S2), con G1 (0,0298 m³/s) y G4 (0,025 m) dentro de su banda, y C3KF vacía el embalse con t50 = 59 min (banda del orificio 44,5–74,2), sin cambios de signo y con un caudal punta de 0,94 m³/s (antes 2,2, que era la oscilación). SCp no cambia.
+
+**`agua-nucleo.md`:** §3 (`step_fused`: dos lecturas más de `q` por cara de superficie, solo con θ < 1; sin rama por lámina); §4 (planificador: N₁ con `α_sup`; se cierra la opción «a contrastar» de la velocidad); tabla de cifras: añadir el coste por paso con el remedio (+17 a +28 %) y anotar que las cifras de la tormenta de S-4 se midieron sin remedio.
+
+### ADR propuesto
+Ninguno nuevo: las notas de arriba y un parámetro en datos (`factor_cfl_2d`, `theta_difusion`; `th_h` no).
 
 ## Preguntas abiertas
-- [PREGUNTA: aplicada la recomendada — `th_h` = 0,10 m.]
+- [PREGUNTA: aplicada la recomendada — `th_h` = 0,10 m para medir la variante; resultado: no se adopta.]
 - [PREGUNTA: aplicada la recomendada — V2, V4, V5, C1 y H3, ver la tabla.]
+- [PREGUNTA: aplicada la recomendada — **la tormenta se valida frente a la 2D de 0,5 m en coma flotante**, con IoU 1 h ≥ 0,9 y volumen como criterios, y el pico como dato: ninguna variante de 2 m baja del 16 % de error del pico frente a 0,5 m, y `int` ya no vale como referencia. Cambia el criterio S2 de S-4 y lo decide el usuario.]
+- [PREGUNTA: aplicada la recomendada — **aceptar la IoU 0,86 de la meseta del hidrograma** (< 0,9): pico y llegada iguales, recesión 0,43 → 0,78. Alternativa: averiguar antes por qué θ moja un 8 % más de llanura en la meseta (ver «Pendiente»).]
 - [PREGUNTA] Falta un TR de estabilidad del núcleo (sesión principal, `/create-architecture`).
 
+## Revisión (sin agentes: el prompt pide no lanzar subagentes)
+- **¿La medición es justa?** Misma gemela, semilla, terreno, caudales, máscara de lluvia y salidas que S-4. El remedio es la misma expresión que la gemela de canales de S-7f (S-7f ya comparó esa gemela con la GPU). Desigualdades: (1) el valle se mide solo en la gemela (CPU); la GPU solo mide el coste y el hash. (2) `a0` usa subpasos pares y R = 8, como el núcleo fusionado, e `int` no, porque es la referencia de S-4 tal cual. (3) El mapa de coste tiene una lámina de 5 cm, por debajo de `th_h`, así que TFx+θ_h casi no aplica θ y aun así cuesta lo mismo que TFx+θ.
+- **¿La conclusión se sigue de los datos?** Sí en C3KF/GR, coste y hash. En la tormenta, que `int` esté contaminada se infiere de su volumen frente a la referencia fina en coma flotante (−57 %) y de S-7f (el ciclo límite vacía depósitos). No se midió celda a celda dónde está el agua que falta.
+
 ## Pendiente (fuera de la lista cerrada)
+1. Por qué θ moja un 8 % más de celdas en la meseta del hidrograma (¿charcos de la llanura llenados en la subida que la referencia fina tampoco vacía?, ¿difusión del frente?). Mapa de diferencias celda a celda frente a la 0,5 m.
+2. La tormenta con R = 8 y α 0,85 (a0) incumple frente a `int` en la cara de 992 m (pico 47 min tarde): revisar con la revalidación de R = 8 de ADR-0001.
+3. Tormenta repartida en horas (S9 de S-4) y tormenta a 4 km con el remedio, en la GPU.
+4. Otras máquinas (D11).
