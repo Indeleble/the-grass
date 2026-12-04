@@ -60,7 +60,8 @@ public sealed class JsoncDocument
                 : lines[member.HolderPointer];
         }
 
-        return new JsoncDocument(root, lines);
+        // Read again so that a number a step wrote has a text to convert from, like one of the file.
+        return new JsoncDocument(JsonNode.Parse(root.ToJsonString()), lines);
     }
 
     // Every node below another, each holder before its own members.
