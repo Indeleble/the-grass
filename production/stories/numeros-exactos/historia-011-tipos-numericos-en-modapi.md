@@ -27,6 +27,7 @@
 - [ ] CA-N011-1: GIVEN el ensamblado `TheGrass.ModApi` WHEN se enumeran sus tipos y miembros públicos en orden ordinal THEN coinciden línea a línea con la lista dorada del repositorio.
 - [ ] CA-N011-2: GIVEN una superficie de prueba con un miembro añadido, quitado o con la firma cambiada WHEN se compara THEN el test falla y nombra el tipo y el miembro.
 - [ ] CA-N011-3: GIVEN `ModApiInfo.Version` THEN es `MAYOR.MENOR.PARCHE` con MAYOR = 0, y la versión del ensamblado es `MAYOR.MENOR.0.0`.
+- [ ] CA-N011-4 (sugerencia de `/revisar-codigo` de la historia 013, 2026-12-04): GIVEN el ensamblado `TheGrass.ModApi` WHEN se leen sus referencias THEN no referencia `TheGrass.Simulation`, `TheGrass.Content`, `TheGrass.Presentation` ni `TheGrass.Game` (ADR-0021, pautas); hoy `ReferenciasProhibidasTests` solo prohíbe Godot.
 - [ ] Determinismo: el volcado de la superficie no depende del orden de la reflexión.
 - [ ] Rendimiento: sin impacto esperado — solo tests.
 
@@ -43,6 +44,7 @@
 - src/ModApi/ModApi.csproj (versión del ensamblado)
 - tests/Simulation.Tests/Arquitectura/ModApiSurfaceTests.cs
 - tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
+- tests/Simulation.Tests/Arquitectura/ReferenciasProhibidasTests.cs (CA-N011-4)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
