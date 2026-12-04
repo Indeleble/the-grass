@@ -13,6 +13,7 @@ public sealed class EntityTable<TId>
     private const long FirstId = 1;
 
     private readonly Column<TId> _ids = new();
+    private readonly Column<bool> _removed = new();
 
     public EntityTable()
         : this(FirstId)
@@ -26,42 +27,83 @@ public sealed class EntityTable<TId>
         NextId = nextId;
     }
 
+    /// <summary>Number of rows, including the ones marked for removal and not yet compacted.</summary>
     public int Count => _ids.Count;
+
+    public int MarkedCount { get; private set; }
 
     /// <summary>State: an id is never reused, so the counter must be hashed and saved.</summary>
     public long NextId { get; private set; }
 
-    /// <summary>The only traversal order: ascending row, which is ascending id.</summary>
+    /// <summary>The raw id column, ascending by row; it still holds the marked rows.</summary>
     public ReadOnlySpan<TId> Ids => _ids.Rows;
+
+    /// <summary>The only traversal order: ascending row, which is ascending id.</summary>
+    public LiveRows<TId> LiveRows => new(this);
+
+    /// <summary>Changes whenever rows may have appeared or moved, so a traversal can detect it.</summary>
+    internal int StructureVersion { get; private set; }
 
     public TId Add()
     {
         var following = checked(NextId + 1);
         var id = TId.FromValue(NextId);
         _ids.Append(id);
+        _removed.Append(false);
         NextId = following;
+        StructureVersion++;
         return id;
     }
 
     public TId IdAt(int row) => _ids[row];
 
-    public int MarkedCount => throw new NotImplementedException();
-
-    public LiveRows<TId> LiveRows => throw new NotImplementedException();
-
-    public bool IsRemoved(int row) => throw new NotImplementedException();
-
-    public void MarkRemoved(int row) => throw new NotImplementedException();
-
-    public void Compact() => throw new NotImplementedException();
-
-    public void EnsureNoMarkedRows() => throw new NotImplementedException();
+    public bool IsRemoved(int row) => _removed[row];
 
     public bool TryGetRow(TId id, out int row)
     {
         var found = Ids.BinarySearch(new ById(id.Value));
-        row = Math.Max(found, 0);
-        return found >= 0;
+        var isLive = found >= 0 && !IsRemoved(found);
+        row = isLive ? found : 0;
+        return isLive;
+    }
+
+    /// <summary>Marking a row twice is a single removal. No row moves until <see cref="Compact"/>.</summary>
+    public void MarkRemoved(int row)
+    {
+        if (IsRemoved(row))
+        {
+            return;
+        }
+
+        _removed[row] = true;
+        MarkedCount++;
+    }
+
+    /// <summary>
+    /// Drops the marked rows keeping the order of the survivors. The owner of the table calls it
+    /// before the process that marked them ends (ADR-0006, D5).
+    /// </summary>
+    public void Compact()
+    {
+        // Counted even without marks, so compacting inside a traversal fails whatever the data.
+        StructureVersion++;
+        if (MarkedCount == 0)
+        {
+            return;
+        }
+
+        _ids.RemoveRows(_removed.Rows);
+        _removed.RemoveRows(_removed.Rows);
+        MarkedCount = 0;
+    }
+
+    /// <summary>The step boundary invariant: no table ends a step with marked rows (ADR-0006, D5).</summary>
+    public void EnsureNoMarkedRows()
+    {
+        if (MarkedCount != 0)
+        {
+            throw new InvalidOperationException($"{MarkedCount} rows are still marked for removal.");
+        }
     }
 
     private readonly struct ById(long value) : IComparable<TId>
