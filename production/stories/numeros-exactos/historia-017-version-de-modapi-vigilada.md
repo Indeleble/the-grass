@@ -1,13 +1,13 @@
 # Historia 017: La superficie de `ModApi` obliga a subir la versión
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-017-version-de-modapi-vigilada
+> **Rama**: sesion/dev-numeros-017
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
@@ -47,6 +47,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModApiSurfaceTests" --logger "console;verbosity=minimal"` (solo firmas): 14 fallan, 6 pasan, 20 en total.
+- `AssertMatches_*` (CA-N017-1), p. ej. `AssertMatches_SurfaceChangedWithTheSameVersion_FailsSayingSo`: `Expected: typeof(Xunit.Sdk.XunitException) Actual: typeof(System.NotImplementedException)`.
+- `FindGoldenList_*` y `ModApi_SurfaceMatchesTheGoldenList` (CA-N017-3): `System.NotImplementedException ... at ModApiSurface.FindGoldenList`.
+
+CA-N017-3, defecto reproducido con el código anterior (`dotnet test ... -p:ContinuousIntegrationBuild=true`): `ModApi_SurfaceMatchesTheGoldenList` → `DirectoryNotFoundException : Could not find a part of the path 'C:\_\tests\Simulation.Tests\Arquitectura\modapi-superficie.txt'`.
+
+CA-N017-2: `PackageVersion_IsTheApiVersion` pasa desde el principio porque las versiones ya coinciden; se comprobó que falla poniendo temporalmente `<Version>0.2.0</Version>` en `ModApi.csproj`: `Expected: "0.1.0" Actual: "0.2.0"` (cambio revertido, sin commit).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

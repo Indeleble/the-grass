@@ -18,19 +18,15 @@ internal static class ModApiSurface
     public static IReadOnlyList<string> Describe(IEnumerable<Type> types) =>
         types.SelectMany(DescribeType).Order(StringComparer.Ordinal).ToList();
 
-    /// <summary>Fails unless both lists are equal line by line, listing what was removed (-) and added (+).</summary>
-    public static void AssertMatches(IReadOnlyList<string> golden, IReadOnlyList<string> actual)
-    {
-        var differences = golden.Except(actual).Select(line => "- " + line)
-            .Concat(actual.Except(golden).Select(line => "+ " + line))
-            .ToList();
+    /// <summary>
+    /// Fails unless the golden file records the given version and its lines equal the surface line by line,
+    /// listing what was removed (-) and added (+).
+    /// </summary>
+    public static void AssertMatches(IReadOnlyList<string> goldenFile, IReadOnlyList<string> actual, string version) =>
+        throw new NotImplementedException();
 
-        Assert.True(
-            differences.Count == 0,
-            "The public surface differs from the golden list. Update the list and ModApiInfo.Version (ADR-0021 D6):\n"
-            + string.Join('\n', differences));
-        Assert.Equal(golden, actual);
-    }
+    /// <summary>Path of the golden list in the source tree that contains the given directory.</summary>
+    public static string FindGoldenList(string startDirectory) => throw new NotImplementedException();
 
     private static IEnumerable<string> DescribeType(Type type)
     {
