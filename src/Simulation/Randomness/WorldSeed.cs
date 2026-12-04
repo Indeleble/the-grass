@@ -5,5 +5,6 @@ namespace TheGrass.Simulation.Randomness;
 /// <summary>64-bit seed of a game, derived once from its seed text (ADR-0005).</summary>
 public readonly record struct WorldSeed(ulong Value)
 {
-    public static WorldSeed FromText(ReadOnlySpan<char> text) => throw new NotImplementedException();
+    /// <summary>The text is taken as given: the input layer trims and normalizes it (ADR-0009 D7).</summary>
+    public static WorldSeed FromText(ReadOnlySpan<char> text) => new(StableHash.OfText(text));
 }
