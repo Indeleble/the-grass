@@ -31,7 +31,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-04b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-04c (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (19, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0024 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
@@ -217,9 +217,9 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca reflexión, archivos, contextos de carga ni reloj en el anfitrión de mods; nunca decidir por reloj descartar, suspender o avisar** — fuente: A-0021
 - **Nunca que el orden de carga gobierne la fase 4, `Initialize`, comandos o avisos** — fuente: A-0021 D5
 - **Nunca deshacer en la simulación**, porque el mundo no es reversible; **nunca registrar comandos de sistemas o mods** — fuente: A-0003 D9, D5
-- **Nunca `float` ni `MathF`** (salvo la exención del caudal); **nunca `System.Math` trascendental, FMA, `System.Runtime.Intrinsics` ni `Vector<T>`**, porque cambian los bits entre equipos — fuente: A-0004 D5, D6 y nota
+- **Nunca `float` ni `MathF`** (salvo la exención del caudal), tampoco con otro nombre (`Vector2/3/4`, `Quaternion`, `Plane`, `Matrix3x2`, `Matrix4x4`); **nunca trascendentales ni FMA de `System.Math`, `System.Double` o la matemática genérica, `System.Runtime.Intrinsics`, `Vector<T>`, `Half`, `Complex`, `NFloat` ni `BigInteger.Log`/`Log10`**, porque cambian los bits entre equipos — fuente: A-0004 D5, D6 y notas
 - **Nunca acumular cantidades conservadas en `double`; nunca mm³** (desborda a 8 km) **ni coma fija para los reales** (no cumple resolución) — fuente: A-0004
-- **Nunca un generador con estado, `System.Random`, `Random.Shared`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount` ni `string.GetHashCode`** — fuente: A-0005
+- **Nunca un generador con estado, `System.Random`, `Random.Shared`, `RandomNumberGenerator`, `DateTime`, `DateTimeOffset`, `Stopwatch`, `TimeProvider`, `Guid.NewGuid`, `Environment.TickCount`/`TickCount64`, `System.HashCode` ni `string.GetHashCode`** (tampoco vía `StringComparer` o `EqualityComparer<string>`) — fuente: A-0005, A-0004 nota del 2026-12-04
 - **Nunca meter en una clave el entero de carga, una posición en lista o el tiempo real; nunca la misma clave e índice para dos decisiones** — fuente: A-0005
 - **Nunca `Simulation` normaliza ni recorta el texto de la semilla**; llega ya recortado y normalizado a NFC por la capa de entrada — fuente: A-0009 D7, que manda sobre el «sin normalización» de A-0005 (decisión del usuario, 2026-12-03)
 - **Nunca ECS (Arch, Friflo u otro)**, porque no garantiza el orden — fuente: A-0006
@@ -530,8 +530,8 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 
 **Test de arquitectura** (se amplía el existente)
 - **Sin Godot en `Simulation`, `ModApi` y `Presentation`; `Simulation` y `ModApi` sin `Presentation`; `ModApi` sin `Simulation`** — fuente: A-0011
-- **Sin `float`, `MathF`, miembros prohibidos de `System.Math`, intrínsecos ni `Vector<T>`** en `Simulation` y `ModApi` (metadatos e IL), con la única lista cerrada del caudal — fuente: A-0004 y nota
-- **Sin `Random`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount` ni `string.GetHashCode`** — fuente: A-0005
+- **Sin los tipos y miembros numéricos prohibidos** (`float` y sus disfraces, trascendentales y FMA del sistema, intrínsecos, `Half`, `Complex`, `NFloat`) en `Simulation` y `ModApi` (metadatos e IL), con la única lista cerrada del caudal — fuente: A-0004 y notas
+- **Sin azar, relojes ni hash por proceso del sistema** (la lista de «No debe nunca» de arriba) — fuente: A-0005, A-0004 nota del 2026-12-04
 - **Sin JsonSchema.Net ni `Content` en `Simulation`, `ModApi` y `Presentation`; sin ECS** — fuente: A-0007, A-0006
 - **Interfaces de escritura (incluida `ITerrainEditor`) solo en manejadores; comandos sin mutables, `float` ni referencias** — fuente: A-0003, A-0008
 - **Sin `float` ni trascendentes en `Simulation.Geometry`; evaluadores solo con interfaces de lectura** — fuente: A-0016
@@ -575,6 +575,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-04c:** nota posterior del 2026-12-04 de ADR-0004: prohibiciones del test de arquitectura de las historias numeros-exactos 006, 015 y 016 (otros tipos numéricos, otras vías a las funciones del sistema, azar, relojes y hash por proceso). La otra nota nueva de ADR-0001 (tormentas de 1 y 3 h) no cambia reglas.
 - **2026-12-04b:** notas posteriores del 2026-12-04 de ADR-0001 y ADR-0020 (S-7f y S-7g): remedio de estabilidad del agua en la superficie (`factor_cfl_2d`, `theta_difusion`) y nueva referencia de la tormenta.
 - **2026-12-04:** notas posteriores de ADR-0020: núcleo TFx (S-7d), compuerta de fondo GR (S-7e; sustituye a «ancho × apertura») y compuerta sobre conducto solo abierta o cerrada. Se quita el bloqueo de las historias de acequias y compuertas. No entra nada de S-7f (sin nota en ningún ADR todavía).
 - **2026-12-03d:** incorporados ADR-0020 (canales), ADR-0021 (ModApi y mods) y ADR-0024 (creación de la partida), con las notas posteriores del 2026-12-03 en ADR-0001 a 0004, 0007, 0008, 0011, 0012, 0016 y 0022. Nuevo: canales y extracciones, anfitrión y cargador de mods, sección `ModApi` reescrita (números en `ModApi`; cerrada la pregunta 2), creación de la partida y formato del guardado del MVP (sin compresión y marcos). Reglas cambiadas: `CellDeltas` desaparece; comando de acequias con trazo; mods en el MVP con anfitrión mínimo; exención de `float` ampliada; Deflate pasa al vertical slice.

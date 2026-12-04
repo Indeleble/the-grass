@@ -271,7 +271,7 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 | Obstáculos | El agua rodea y rebasa; subir la cota de una celda con agua conserva el agua |
 | Canal de cara | Los criterios de validación de ADR-0020: rectas, arcos, giros y uniones (caudal ≤ 5 %, llegada y almacenado ≤ 10 %, balance 0), vaciado por conducto, `L_k` suma `T`, hash igual entre formatos y con 1 y 16 hilos |
 | Extracciones | Balance 0; cada entrada recibe su fracción ± 1 unidad; mismo resultado con las entradas barajadas; GPU = gemela bit a bit |
-| Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m (en la meseta se acepta IoU 0,86 con el remedio). Tormenta de S-4 (en un paso): frente a la 2D de 0,5 m en coma flotante, IoU y volumen como criterio y el pico como dato (nota de ADR-0001 del 2026-12-04). Tormentas de 1 y 3 h: pico ≤ 5 % frente a la 2D de 2 m, sin medir con el remedio ([PREGUNTA] en esa nota) |
+| Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m (en la meseta se acepta IoU 0,86 con el remedio). Tormenta de S-4 (en un paso): frente a la 2D de 0,5 m en coma flotante, IoU y volumen como criterio y el pico como dato (nota de ADR-0001 del 2026-12-04). Tormentas de 1 y 3 h: pico ≤ 5 % frente a la 2D de 2 m, sin medir con el remedio; se revisa al programar el agua (nota de ADR-0001 del 2026-12-04) |
 | Datos | La validación rechaza α > 0,7 con un hietograma de menos de 1 h |
 | Soak | Hash por día sin regresiones con semilla fija |
 | Humedad | GPU y gemela con la misma entrada dan el mismo hash (sin tolerancia); balance exactamente 0 con riego, edición de columna, tormenta, descarga y pozos (ADR-0013) |
@@ -310,7 +310,7 @@ Además:
 8. **[PREGUNTA]** Humedad (ADR-0013, criterios que no bloquean): evaporación libre de la charca con 10 y 15 días por estación, coste del vertido de la lluvia pendiente fundido en la entrada de lluvia y recarga bajo lámina sobre grava; suma de percolación en trozos que pisan dos tramos.
 9. **[PREGUNTA]** Revalidar con R = 8 el pico de la tormenta (4,9 % medido con R = 3).
 10. **[PREGUNTA]** Adaptador de GPU (TR-agua-022; revisión del 2026-12-02, M1 a M3): modelo de hilos de render y si hace falta `RenderingServer.CallOnRenderThread`, driver fijado en el proyecto, tamaño del búfer de transferencia para la lámina de 16 MB y la foto de H de 8 MB, e hilo en que llega la retrollamada de `BufferGetDataAsync`. Sin verificar en Godot 4.7.2; se fija y se comprueba al arrancar en la primera historia del agua.
-11. **[PREGUNTA]** Referencia de las tormentas repartidas en 1 y 3 h con el remedio de estabilidad: S-7g solo midió la de S-4 (en un paso). ¿Pasan también a la 2D de 0,5 m en coma flotante o siguen frente a la de 2 m? (§11; nota de ADR-0001 del 2026-12-04).
+11. Cerrada (usuario, 2026-12-04). Las tormentas repartidas en 1 y 3 h siguen frente a la 2D de 2 m; la referencia se revisa al programar el agua, cuando se midan con el remedio de estabilidad (§11; nota de ADR-0001 del 2026-12-04).
 
 ## 13. Humedad del suelo y acuífero (ADR-0013)
 - **Dónde:** F2, F3, F4 y F7 en sombreadores del mismo dispositivo y cola que el agua, densos (todo el mapa), en **aritmética entera** de 32 bits (fracciones Q16). La gemela en `Simulation` es la misma aritmética rama a rama. El acuífero (F5) vive en la CPU.
