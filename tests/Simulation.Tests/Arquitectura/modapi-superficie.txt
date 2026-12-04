@@ -1,0 +1,121 @@
+TheGrass.ModApi.ModApiInfo field const System.String Version
+TheGrass.ModApi.ModApiInfo type static class
+TheGrass.ModApi.Numerics.DetMath field const System.Int32 Version
+TheGrass.ModApi.Numerics.DetMath method static System.Double Cos(System.Double radians)
+TheGrass.ModApi.Numerics.DetMath method static System.Double Exp(System.Double x)
+TheGrass.ModApi.Numerics.DetMath method static System.Double Log(System.Double x)
+TheGrass.ModApi.Numerics.DetMath method static System.Double Pow(System.Double x, System.Double y)
+TheGrass.ModApi.Numerics.DetMath method static System.Double Pow(System.Double x, System.Int32 exponent)
+TheGrass.ModApi.Numerics.DetMath method static System.Double Sin(System.Double radians)
+TheGrass.ModApi.Numerics.DetMath method static System.Double Sqrt(System.Double x)
+TheGrass.ModApi.Numerics.DetMath method static System.Int64 ToInt64Checked(System.Double x)
+TheGrass.ModApi.Numerics.DetMath type static class
+TheGrass.ModApi.Numerics.Distributions method static System.Double OpenUnit(System.UInt64 bits)
+TheGrass.ModApi.Numerics.Distributions method static System.Double StandardNormal(System.UInt64 bits)
+TheGrass.ModApi.Numerics.Distributions method static System.Double Unit(System.UInt64 bits)
+TheGrass.ModApi.Numerics.Distributions method static System.Double Weibull(System.UInt64 bits, System.Double scale, System.Double shape)
+TheGrass.ModApi.Numerics.Distributions method static TheGrass.ModApi.Numerics.RingOffset RingPoint(System.UInt64 angleBits, System.UInt64 radiusBits, System.Double minRadius, System.Double maxRadius)
+TheGrass.ModApi.Numerics.Distributions type static class
+TheGrass.ModApi.Numerics.Duration constructor (System.Int64 Milliseconds)
+TheGrass.ModApi.Numerics.Duration method System.Boolean Equals(TheGrass.ModApi.Numerics.Duration other)
+TheGrass.ModApi.Numerics.Duration method System.Int32 CompareTo(TheGrass.ModApi.Numerics.Duration other)
+TheGrass.ModApi.Numerics.Duration method System.Void Deconstruct(out System.Int64 Milliseconds)
+TheGrass.ModApi.Numerics.Duration method static System.Boolean op_Equality(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static System.Boolean op_GreaterThan(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static System.Boolean op_GreaterThanOrEqual(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static System.Boolean op_Inequality(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static System.Boolean op_LessThan(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static System.Boolean op_LessThanOrEqual(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static TheGrass.ModApi.Numerics.Duration op_Addition(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method static TheGrass.ModApi.Numerics.Duration op_Subtraction(TheGrass.ModApi.Numerics.Duration left, TheGrass.ModApi.Numerics.Duration right)
+TheGrass.ModApi.Numerics.Duration method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.Numerics.Duration method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.Numerics.Duration method virtual System.String ToString()
+TheGrass.ModApi.Numerics.Duration property System.Int64 Milliseconds { get; init; }
+TheGrass.ModApi.Numerics.Duration type readonly struct : System.IComparable`1[TheGrass.ModApi.Numerics.Duration], System.IEquatable`1[TheGrass.ModApi.Numerics.Duration]
+TheGrass.ModApi.Numerics.Mass constructor (System.Int64 Grams)
+TheGrass.ModApi.Numerics.Mass method System.Boolean Equals(TheGrass.ModApi.Numerics.Mass other)
+TheGrass.ModApi.Numerics.Mass method System.Int32 CompareTo(TheGrass.ModApi.Numerics.Mass other)
+TheGrass.ModApi.Numerics.Mass method System.Void Deconstruct(out System.Int64 Grams)
+TheGrass.ModApi.Numerics.Mass method static System.Boolean op_Equality(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static System.Boolean op_GreaterThan(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static System.Boolean op_GreaterThanOrEqual(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static System.Boolean op_Inequality(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static System.Boolean op_LessThan(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static System.Boolean op_LessThanOrEqual(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static TheGrass.ModApi.Numerics.Mass op_Addition(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method static TheGrass.ModApi.Numerics.Mass op_Subtraction(TheGrass.ModApi.Numerics.Mass left, TheGrass.ModApi.Numerics.Mass right)
+TheGrass.ModApi.Numerics.Mass method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.Numerics.Mass method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.Numerics.Mass method virtual System.String ToString()
+TheGrass.ModApi.Numerics.Mass property System.Int64 Grams { get; init; }
+TheGrass.ModApi.Numerics.Mass type readonly struct : System.IComparable`1[TheGrass.ModApi.Numerics.Mass], System.IEquatable`1[TheGrass.ModApi.Numerics.Mass]
+TheGrass.ModApi.Numerics.Ratio constructor (System.Int64 numerator, System.Int64 denominator)
+TheGrass.ModApi.Numerics.Ratio method System.Boolean Equals(TheGrass.ModApi.Numerics.Ratio other)
+TheGrass.ModApi.Numerics.Ratio method System.Int32 CompareTo(TheGrass.ModApi.Numerics.Ratio other)
+TheGrass.ModApi.Numerics.Ratio method System.Int64 FloorOf(System.Int64 amount)
+TheGrass.ModApi.Numerics.Ratio method static System.Boolean op_Equality(TheGrass.ModApi.Numerics.Ratio left, TheGrass.ModApi.Numerics.Ratio right)
+TheGrass.ModApi.Numerics.Ratio method static System.Boolean op_GreaterThan(TheGrass.ModApi.Numerics.Ratio left, TheGrass.ModApi.Numerics.Ratio right)
+TheGrass.ModApi.Numerics.Ratio method static System.Boolean op_GreaterThanOrEqual(TheGrass.ModApi.Numerics.Ratio left, TheGrass.ModApi.Numerics.Ratio right)
+TheGrass.ModApi.Numerics.Ratio method static System.Boolean op_Inequality(TheGrass.ModApi.Numerics.Ratio left, TheGrass.ModApi.Numerics.Ratio right)
+TheGrass.ModApi.Numerics.Ratio method static System.Boolean op_LessThan(TheGrass.ModApi.Numerics.Ratio left, TheGrass.ModApi.Numerics.Ratio right)
+TheGrass.ModApi.Numerics.Ratio method static System.Boolean op_LessThanOrEqual(TheGrass.ModApi.Numerics.Ratio left, TheGrass.ModApi.Numerics.Ratio right)
+TheGrass.ModApi.Numerics.Ratio method static TheGrass.ModApi.Numerics.Ratio ParseDecimal(System.ReadOnlySpan`1[System.Char] text)
+TheGrass.ModApi.Numerics.Ratio method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.Numerics.Ratio method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.Numerics.Ratio method virtual System.String ToString()
+TheGrass.ModApi.Numerics.Ratio property System.Int64 Denominator { get; }
+TheGrass.ModApi.Numerics.Ratio property System.Int64 Numerator { get; }
+TheGrass.ModApi.Numerics.Ratio type readonly struct : System.IComparable`1[TheGrass.ModApi.Numerics.Ratio], System.IEquatable`1[TheGrass.ModApi.Numerics.Ratio]
+TheGrass.ModApi.Numerics.RationalAccumulator constructor (System.Int64 remainder, TheGrass.ModApi.Numerics.Ratio factor)
+TheGrass.ModApi.Numerics.RationalAccumulator method System.Int64 Take(System.Int64 amount, TheGrass.ModApi.Numerics.Ratio factor)
+TheGrass.ModApi.Numerics.RationalAccumulator property System.Int64 Remainder { get; }
+TheGrass.ModApi.Numerics.RationalAccumulator type struct
+TheGrass.ModApi.Numerics.RingOffset constructor (System.Double Angle, System.Double Radius, System.Double X, System.Double Y)
+TheGrass.ModApi.Numerics.RingOffset method System.Boolean Equals(TheGrass.ModApi.Numerics.RingOffset other)
+TheGrass.ModApi.Numerics.RingOffset method System.Void Deconstruct(out System.Double Angle, out System.Double Radius, out System.Double X, out System.Double Y)
+TheGrass.ModApi.Numerics.RingOffset method static System.Boolean op_Equality(TheGrass.ModApi.Numerics.RingOffset left, TheGrass.ModApi.Numerics.RingOffset right)
+TheGrass.ModApi.Numerics.RingOffset method static System.Boolean op_Inequality(TheGrass.ModApi.Numerics.RingOffset left, TheGrass.ModApi.Numerics.RingOffset right)
+TheGrass.ModApi.Numerics.RingOffset method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.Numerics.RingOffset method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.Numerics.RingOffset method virtual System.String ToString()
+TheGrass.ModApi.Numerics.RingOffset property System.Double Angle { get; init; }
+TheGrass.ModApi.Numerics.RingOffset property System.Double Radius { get; init; }
+TheGrass.ModApi.Numerics.RingOffset property System.Double X { get; init; }
+TheGrass.ModApi.Numerics.RingOffset property System.Double Y { get; init; }
+TheGrass.ModApi.Numerics.RingOffset type readonly struct : System.IEquatable`1[TheGrass.ModApi.Numerics.RingOffset]
+TheGrass.ModApi.Numerics.Volume constructor (System.Int64 CubicCentimetres)
+TheGrass.ModApi.Numerics.Volume method System.Boolean Equals(TheGrass.ModApi.Numerics.Volume other)
+TheGrass.ModApi.Numerics.Volume method System.Int32 CompareTo(TheGrass.ModApi.Numerics.Volume other)
+TheGrass.ModApi.Numerics.Volume method System.Void Deconstruct(out System.Int64 CubicCentimetres)
+TheGrass.ModApi.Numerics.Volume method static System.Boolean op_Equality(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static System.Boolean op_GreaterThan(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static System.Boolean op_GreaterThanOrEqual(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static System.Boolean op_Inequality(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static System.Boolean op_LessThan(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static System.Boolean op_LessThanOrEqual(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static TheGrass.ModApi.Numerics.Volume op_Addition(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method static TheGrass.ModApi.Numerics.Volume op_Subtraction(TheGrass.ModApi.Numerics.Volume left, TheGrass.ModApi.Numerics.Volume right)
+TheGrass.ModApi.Numerics.Volume method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.Numerics.Volume method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.Numerics.Volume method virtual System.String ToString()
+TheGrass.ModApi.Numerics.Volume property System.Int64 CubicCentimetres { get; init; }
+TheGrass.ModApi.Numerics.Volume type readonly struct : System.IComparable`1[TheGrass.ModApi.Numerics.Volume], System.IEquatable`1[TheGrass.ModApi.Numerics.Volume]
+TheGrass.ModApi.Numerics.WaterVolume constructor (System.Int64 TenthsOfLitre)
+TheGrass.ModApi.Numerics.WaterVolume method System.Boolean Equals(TheGrass.ModApi.Numerics.WaterVolume other)
+TheGrass.ModApi.Numerics.WaterVolume method System.Int32 CompareTo(TheGrass.ModApi.Numerics.WaterVolume other)
+TheGrass.ModApi.Numerics.WaterVolume method System.Void Deconstruct(out System.Int64 TenthsOfLitre)
+TheGrass.ModApi.Numerics.WaterVolume method TheGrass.ModApi.Numerics.Volume ToVolume()
+TheGrass.ModApi.Numerics.WaterVolume method static System.Boolean op_Equality(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static System.Boolean op_GreaterThan(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static System.Boolean op_GreaterThanOrEqual(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static System.Boolean op_Inequality(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static System.Boolean op_LessThan(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static System.Boolean op_LessThanOrEqual(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static TheGrass.ModApi.Numerics.WaterVolume op_Addition(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method static TheGrass.ModApi.Numerics.WaterVolume op_Subtraction(TheGrass.ModApi.Numerics.WaterVolume left, TheGrass.ModApi.Numerics.WaterVolume right)
+TheGrass.ModApi.Numerics.WaterVolume method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.Numerics.WaterVolume method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.Numerics.WaterVolume method virtual System.String ToString()
+TheGrass.ModApi.Numerics.WaterVolume property System.Int64 TenthsOfLitre { get; init; }
+TheGrass.ModApi.Numerics.WaterVolume type readonly struct : System.IComparable`1[TheGrass.ModApi.Numerics.WaterVolume], System.IEquatable`1[TheGrass.ModApi.Numerics.WaterVolume]
