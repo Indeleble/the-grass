@@ -41,7 +41,8 @@ internal static class FloatBodyFixture
 
     public static double StackOnlyCast(double value) => (double)(float)value;
 
-    public static double Constant() => 1.5f;
+    // Boxed: with a double return type the compiler would fold the literal into a double constant.
+    public static object Constant() => 1.5f;
 
     public static double ForeignFloatResult(string text) => Convert.ToSingle(text, CultureInfo.InvariantCulture);
 
