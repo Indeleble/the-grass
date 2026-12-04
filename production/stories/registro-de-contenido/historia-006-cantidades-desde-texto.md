@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC006-1: GIVEN `0.000336` en un campo `_m3` THEN son 336 cm³; `0.0168` son 16.800 cm³; una masa en `_kg` pasa a g y una duración en `_s` o `_h` a ms.
-- [ ] CA-RC006-2: GIVEN `0.0000001` en un campo `_m3` THEN la carga falla con archivo, línea y clave.
-- [ ] CA-RC006-3: GIVEN `0.25` y `"4/1461"` en campos de factor THEN quedan 1/4 y 4/1461; denominador 0 o texto mal formado es un error con archivo y clave.
-- [ ] CA-RC006-4: GIVEN un parámetro real y la cultura `es-ES` THEN se lee igual que con la invariante.
-- [ ] Determinismo: la conversión usa el texto del número, no su `double`.
-- [ ] Rendimiento: sin impacto esperado — una vez al cargar.
+- [x] CA-RC006-1: GIVEN `0.000336` en un campo `_m3` THEN son 336 cm³; `0.0168` son 16.800 cm³; una masa en `_kg` pasa a g y una duración en `_s` o `_h` a ms. — `TryVolume_CubicMetres_GivesCubicCentimetres`, `TryMass_Kilograms_GivesGrams`, `TryDuration_SecondsOrHours_GivesMilliseconds`, `TryWater_Litres_GivesTenthsOfLitre`
+- [x] CA-RC006-2: GIVEN `0.0000001` en un campo `_m3` THEN la carga falla con archivo, línea y clave. — `TryVolume_NotAMultipleOfTheUnit_FailsWithFileLineAndKey`, `TryVolume_ValueWithoutExactAmount_Fails`
+- [x] CA-RC006-3: GIVEN `0.25` y `"4/1461"` en campos de factor THEN quedan 1/4 y 4/1461; denominador 0 o texto mal formado es un error con archivo y clave. — `TryFactor_DecimalOrFraction_GivesTheExactRatio`, `TryFactor_ZeroDenominatorOrBadText_FailsWithFileAndKey`
+- [x] CA-RC006-4: GIVEN un parámetro real y la cultura `es-ES` THEN se lee igual que con la invariante. — `TryReal_SpanishCulture_ReadsAsTheInvariantOne`
+- [x] Determinismo: la conversión usa el texto del número, no su `double`. — `TryVolume_ValueWithoutExactAmount_Fails("1.0000000000000000000000000000001")`
+- [x] Rendimiento: sin impacto esperado — una vez al cargar.
 
 ## Notas de implementación
 - El texto del número sale del lector (`JsonElement.GetRawText` o el token de `Utf8JsonReader`).
@@ -41,6 +41,10 @@
 
 ## Archivos
 - src/Content/QuantityConverter.cs
+- src/Content/FileReport.cs (extraído de `SchemaValidator`)
+- src/Content/SchemaValidator.cs
+- src/Content/JsoncReader.cs
+- src/Content/ErrorMessages.cs
 - tests/Simulation.Tests/Datos/QuantityConverterTests.cs
 
 ## Casos de prueba
@@ -61,6 +65,24 @@ Con error ...QuantityConverterTests.Validate_EnormousNumber_GivesAnErrorWithFile
      at TheGrass.Content.SchemaValidator.SchemaErrors(...)
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 1197 pasan, 0 fallan. `dotnet build`: 0 advertencias. `dotnet format --verify-no-changes`: sin cambios.
+Commits: test `27c670c` → refactor `bb57e74` (`FileReport` a su archivo) → feat `bede498`.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario, aceptada). El cambio es de `Content`; no toca `Simulation`.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c (opción a). Los cambios intermedios no tocan las reglas de `Content`. Las versiones de los ADR coinciden.
+- `/story-readiness` no se ha ejecutado en esta sesión.
+- Implementado por la propia sesión, sin subagente (`.claude/rules/sesiones.md`, ahorro de tokens).
+- TD-026 corregido aquí: `SchemaValidator` lanzaba `FormatException` con `1e400`. Ahora `JsoncReader` rechaza con archivo, línea y clave todo número que no cabe en `decimal`.
+
+## Decisiones propias
+`[PREGUNTA: aplicada la recomendada]` en todas:
+- Agua: se lee de campos `_l` (×10, unidad 0,1 L). No hay conversión de agua escrita en `_m3` (`QuantityConverter.cs`, `WaterUnits`).
+- Un factor numérico admite signo y exponente; la fracción `"n/d"` solo cifras sin signo ni espacios.
+- Las cantidades negativas se convierten; el rango lo fija el esquema.
+- Pedir un campo ausente o con la unidad de otra magnitud es un error del llamante (excepción), no un `ContentError`.
+- No se admiten listas de cantidades (el puntero acaba en el índice, sin unidad en el nombre): ningún criterio las pide.
+- Un número que no cabe en `decimal` (más de unos 7,9e28 en valor absoluto) se rechaza al leer, en cualquier campo, también en reales.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md; production/stories/numeros-exactos/historia-002-cantidades-por-magnitud.md
