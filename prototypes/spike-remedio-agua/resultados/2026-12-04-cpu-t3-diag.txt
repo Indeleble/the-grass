@@ -1,0 +1,71 @@
+MACHINE 2026-12-04 10:10:10 cpu_load=0% gpu=[0 %, 210 MHz, 41] other_dotnet_godot=0  (before)
+# tormenta-fid tormenta-fid --methods int,a0,rem,rema,remt --config valle/agua.params.json --valle valle/valle/valle.params.json --out C:\GameDev\The Grass\.claude\worktrees\spike-remedio-agua\prototypes\spike-remedio-agua\resultados\_tmp.txt
+# 2026-12-04 10:10 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+TORMENTA-FID 1 km rain=20 mm runoff=1 hours=3 faces=248/496/752/992 thresholds=0.05/0.01 m
+(reference = ref on a 0.5 m grid)
+REF ms_per_step median=4849 volume_end_m3=5168 cells_processed=1,918,464 substeps_total=108623 closure=-8.6e-9
+REF face x=248: peak=1.640 at_min=4
+REF face x=496: peak=2.285 at_min=22
+REF face x=752: peak=2.356 at_min=39
+REF face x=992: peak=3.916 at_min=2
+CAND int: ms_per_step median=124.7 max=241.9 volume_end_m3=2246 substeps_last=120 substeps_total=21706 cell_substeps_last=21,686,272 active_tiles=705 imbalance_units=0
+  face x=248: peak=1.611 err=-1.7% at_min=25
+  face x=496: peak=2.763 err=21.0% at_min=23
+  face x=752: peak=2.968 err=26.0% at_min=38
+  face x=992: peak=3.600 err=-8.1% at_min=2
+  extent >0.05 m: IoU_1h=0.809 (cand 12443 / ref 15337) IoU_end=0.188 (cand 1090 / ref 5762)
+  extent >0.01 m: IoU_1h=0.903 (cand 22799 / ref 24948) IoU_end=0.240 (cand 2830 / ref 11720)
+  -> max|peak_err|=26.0% IoU_1h(visible)=0.809: FAILS
+CAND a0: ms_per_step median=97.8 max=190.7 volume_end_m3=2276 substeps_last=94 substeps_total=18244 cell_substeps_last=16,981,504 active_tiles=705 imbalance_units=0
+  face x=248: peak=1.771 err=8.0% at_min=23
+  face x=496: peak=2.940 err=28.7% at_min=21
+  face x=752: peak=2.976 err=26.3% at_min=43
+  face x=992: peak=3.181 err=-18.8% at_min=49
+  extent >0.05 m: IoU_1h=0.849 (cand 13053 / ref 15337) IoU_end=0.188 (cand 1094 / ref 5762)
+  extent >0.01 m: IoU_1h=0.922 (cand 23275 / ref 24948) IoU_end=0.240 (cand 2828 / ref 11720)
+  -> max|peak_err|=28.7% IoU_1h(visible)=0.849: FAILS
+CAND rem: ms_per_step median=139.0 max=253.4 volume_end_m3=4585 substeps_last=120 substeps_total=22260 cell_substeps_last=22,038,528 active_tiles=717 imbalance_units=0
+  face x=248: peak=1.505 err=-8.2% at_min=26
+  face x=496: peak=2.456 err=7.5% at_min=24
+  face x=752: peak=2.641 err=12.1% at_min=41
+  face x=992: peak=3.261 err=-16.7% at_min=2
+  extent >0.05 m: IoU_1h=0.931 (cand 14301 / ref 15337) IoU_end=0.536 (cand 3188 / ref 5762)
+  extent >0.01 m: IoU_1h=0.959 (cand 24221 / ref 24948) IoU_end=0.719 (cand 8645 / ref 11720)
+  -> max|peak_err|=16.7% IoU_1h(visible)=0.931: FAILS
+CAND rema: ms_per_step median=114.5 max=274.6 volume_end_m3=2261 substeps_last=118 substeps_total=23538 cell_substeps_last=21,320,704 active_tiles=706 imbalance_units=0
+  face x=248: peak=1.708 err=4.1% at_min=24
+  face x=496: peak=2.957 err=29.5% at_min=21
+  face x=752: peak=3.025 err=28.4% at_min=40
+  face x=992: peak=3.519 err=-10.1% at_min=2
+  extent >0.05 m: IoU_1h=0.847 (cand 13037 / ref 15337) IoU_end=0.188 (cand 1090 / ref 5762)
+  extent >0.01 m: IoU_1h=0.923 (cand 23309 / ref 24948) IoU_end=0.240 (cand 2830 / ref 11720)
+  -> max|peak_err|=29.5% IoU_1h(visible)=0.847: FAILS
+CAND remt: ms_per_step median=107.8 max=263.7 volume_end_m3=4500 substeps_last=96 substeps_total=17956 cell_substeps_last=17,620,992 active_tiles=717 imbalance_units=0
+  face x=248: peak=1.517 err=-7.5% at_min=26
+  face x=496: peak=2.502 err=9.5% at_min=24
+  face x=752: peak=2.667 err=13.2% at_min=41
+  face x=992: peak=3.118 err=-20.4% at_min=2
+  extent >0.05 m: IoU_1h=0.928 (cand 14265 / ref 15337) IoU_end=0.512 (cand 3037 / ref 5762)
+  extent >0.01 m: IoU_1h=0.957 (cand 24177 / ref 24948) IoU_end=0.699 (cand 8377 / ref 11720)
+  -> max|peak_err|=20.4% IoU_1h(visible)=0.928: FAILS
+# fid fid --methods rema,remt --config valle/agua.params.json --valle valle/valle/valle.params.json --out C:\GameDev\The Grass\.claude\worktrees\spike-remedio-agua\prototypes\spike-remedio-agua\resultados\_tmp.txt
+# 2026-12-04 10:29 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# threads_used=16 affinity=0xFFFF unit_l=0.1 tile=16 act_every=8 multires={"factor":4,"profundidad_lamina_m":0.05,"rugosidad_cauce_m":0.15,"pasos_para_engrosar":5,"histeresis_engrosar":0.5,"max_subpasos_gruesos":8,"trozo_bloques":4}
+FID 1 km valley ref=0.5 m cand=2 m faces=248/496/752 m Qlow=0.183 Qpeak=3.026 steps=330 criteria: IoU>=0.9 peak_err<=5%
+(reference from cache resultados\cache\ref-fid-42-0.5-0.1-60.json)
+REF ms_per_step median=1160 wet_plateau=16750 wet_end=9259 cells_processed=605,696 substeps_total=161006 closure=-2.5e-2
+REF face x=248: base=0.181 peak=3.024 t50_min=56
+REF face x=496: base=0.175 peak=3.020 t50_min=76
+REF face x=752: base=0.164 peak=3.008 t50_min=101
+CAND rema: ms_per_step median=40.70 max=74.09 imbalance_units=0 substeps_last=122 substeps_total=40534 cell_substeps_last=6,277,632 active_tiles=201 imbalance_units=0
+  face x=248: peak_err=0.0% t50_min=57
+  face x=496: peak_err=0.1% t50_min=77
+  face x=752: peak_err=0.2% t50_min=104
+  extent plateau IoU=0.929 (cand 18039 / ref 16750 cells) | after recession IoU=0.429 | max|peak_err|=0.2% -> MEETS the fidelity criteria
+CAND remt: ms_per_step median=44.75 max=79.81 imbalance_units=0 substeps_last=100 substeps_total=34050 cell_substeps_last=5,529,600 active_tiles=216 imbalance_units=0
+  face x=248: peak_err=0.1% t50_min=55
+  face x=496: peak_err=0.1% t50_min=74
+  face x=752: peak_err=0.4% t50_min=102
+  extent plateau IoU=0.864 (cand 19376 / ref 16750 cells) | after recession IoU=0.767 | max|peak_err|=0.4% -> FAILS the fidelity criteria
+MACHINE 2026-12-04 10:29:58 cpu_load=13% gpu=[0 %, 2175 MHz, 44] other_dotnet_godot=0  (after)
