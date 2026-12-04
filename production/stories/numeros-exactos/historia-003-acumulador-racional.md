@@ -1,13 +1,13 @@
 # Historia 003: Acumulador racional sin deriva
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-003-acumulador-racional
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-003
+> **Versión del manifiesto**: 2026-12-03d
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 4 (k = `factor_calendario` = 1461/240)
@@ -20,7 +20,8 @@
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: k con `RationalAccumulator`; su resto es estado y entra en hash y guardado; ninguna división pierde el resto; `checked` e intermedios en 128 bits.
-- Prohibido: acumular en `double`.
+- Obligatorio (`ModApi`, 2026-12-03d): solo la BCL; `RationalAccumulator` vive en `TheGrass.ModApi.Numerics`, una sola implementación; mismas prohibiciones numéricas y de azar que `Simulation`. La versión semántica y la lista dorada de la superficie son de la historia 011.
+- Prohibido: acumular en `double`; `float`; duplicar el tipo en `Simulation`.
 - Límite: una división entera por acto.
 
 ## Criterios de aceptación
@@ -51,6 +52,18 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~RationalAccumulatorTests --logger "console;verbosity=minimal"`, con solo las firmas (`NotImplementedException`). Fallan los 20 casos de `RationalAccumulatorTests`:
+
+```
+Con error ...RationalAccumulatorTests.Take_OneBillionAtOnce_DeliversExactTotalWithoutRemainder
+   System.NotImplementedException : The method or operation is not implemented.
+Con error ...RationalAccumulatorTests.Take_NegativeAmount_ThrowsArgumentOutOfRangeException(amount: -1)
+   Assert.Throws() Failure: Exception type was not an exact match
+   Expected: typeof(System.ArgumentOutOfRangeException)
+   Actual:   typeof(System.NotImplementedException)
+Con error! - Con error: 20, Superado: 0, Omitido: 0, Total: 20
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
