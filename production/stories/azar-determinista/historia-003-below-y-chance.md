@@ -1,7 +1,7 @@
 # Historia 003: Tiradas enteras exactas: `Below` y `Chance`
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,7 +76,21 @@ El único que pasa es `DeathBoundary_IsTheExactFrontierIn128Bits`, que no prueba
 - Desbloquea: production/stories/azar-determinista/historia-004-eleccion-ponderada-y-rechazo.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado: desviación aceptada (ver notas de cierre)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, nada visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (aplazados: ninguno; el de rendimiento, por inspección) · **Desviaciones**: cierra sin `/soak-test`, aceptado por el usuario hasta que exista SimCli (bucle-y-hash 012); las de la sección «Desviaciones» · **Evidencias**: `tests/Simulation.Tests/Randomness/BelowAndChanceTests.cs`; al cerrar, `dotnet build` sin warnings, 522/522 tests y `dotnet format --verify-no-changes` limpio; soak no ejecutado; sin capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+Sugerencias de la revisión (registradas como deuda en `production/informes/deuda-tecnica.md`):
+1. Pasar `InternalsVisibleTo` de `KeyedRandom.cs` a `Simulation.csproj`, porque afecta a todo el ensamblado (TD-008).
+2. Documentar las excepciones con `<exception>` en `Below` y `Chance` (TD-009).
+
+## Decisiones fuera del diseño
+- `InternalsVisibleTo("TheGrass.Simulation.Tests")` como atributo en `KeyedRandom.cs` (`src/Simulation/Randomness/KeyedRandom.cs`) · se queda, 2026-12-04; moverlo al `.csproj` queda como TD-008
+- Las funciones internas que toman los bits se llaman `Reduce` y `Succeeds` (mismo archivo) · se queda, 2026-12-04
+- `bound` 0, denominador 0 y numerador mayor que el denominador lanzan `ArgumentOutOfRangeException` (mismo archivo) · se queda, 2026-12-04
+- Sesgo de `Below` sin rechazo aceptado, como fija ADR-0005; anotado en el comentario (mismo archivo) · se queda, 2026-12-04

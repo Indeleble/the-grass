@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-04 · Entradas: 7
+Última actualización: 2026-12-04 · Entradas: 9
 
 | ID | Categoría | Descripción (qué y por qué se aceptó) | Archivos | Esfuerzo | Impacto | Prioridad | Estado | Añadida | Historia |
 |----|-----------|---------------------------------------|----------|----------|---------|-----------|--------|---------|----------|
@@ -10,3 +10,5 @@
 | TD-005 | Rendimiento | `KeyedRandom.Bits(key, index)` recalcula H en cada llamada; ADR-0005 quiere que muchas tiradas de un sujeto cuesten una sola H (10^7 tiradas: unos 130 ms frente a 30-60 ms estimados). La primera historia de vegetación debería poder obtener la base una vez, sin cambiar valores. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Randomness/KeyedRandom.cs | S | Medio | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 002) |
 | TD-006 | Test | En el test de hilos, una excepción dentro de un `Thread` tumbaría el proceso de tests en vez de hacerlo fallar. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Randomness/KeyedRandomTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 002) |
 | TD-007 | Test | `KeyedRandom_HasNoWritableField` no detectaría una caché mutable en un campo `readonly`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Randomness/KeyedRandomTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 002) |
+| TD-008 | Calidad de código | Pasar `InternalsVisibleTo` de `KeyedRandom.cs` a `Simulation.csproj`, porque afecta a todo el ensamblado. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Randomness/KeyedRandom.cs, src/Simulation/Simulation.csproj | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 003) |
+| TD-009 | Documentación | Documentar las excepciones con `<exception>` en `Below` y `Chance`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Randomness/KeyedRandom.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 003) |
