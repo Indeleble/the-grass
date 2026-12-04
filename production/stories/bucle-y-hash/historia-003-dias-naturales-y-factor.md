@@ -59,6 +59,7 @@ Con error:    19, Superado:     0, Omitido:     0, Total:    19
 ```
 **Verde final** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests`: 1073 pasan, 0 fallan (19 de ellos de `NaturalDaysTests`) · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios. Sin refactor.
+**Refuerzo tras la revisión**: `SameWorldTime_GivesTheSameNaturalDays_WhateverTheWorldStep` (pasos de 30 y 1.800 s) falla en sus 4 casos con el paso fijado a 60 en `NaturalDays.At` (cambio temporal, no commiteado; los otros 19 pasan) y pasa con la implementación actual: 1077 pasan, 0 fallan, build sin warnings y formato sin cambios.
 
 ## Desviaciones
 - Soak: aplazado hasta que exista SimCli. Desviación aceptada por el usuario; la casilla de la definición de hecho queda sin marcar.

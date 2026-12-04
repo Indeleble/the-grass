@@ -87,6 +87,22 @@ public class NaturalDaysTests
         Assert.Equal(expected, ToDouble(naturalDays), Tolerance);
     }
 
+    // F2: natural days depend on the world time elapsed, whatever the length of a step.
+    [Theory]
+    [InlineData(30, Midnight, 5_184_000L, 1_461, 4)]
+    [InlineData(1_800, Midnight, 5_184_000L, 1_461, 4)]
+    [InlineData(30, SixInTheMorning, 64_800L, 1_461, 320)]
+    [InlineData(1_800, SixInTheMorning, 64_800L, 1_461, 320)]
+    public void SameWorldTime_GivesTheSameNaturalDays_WhateverTheWorldStep(
+        int worldStepSeconds, int startSecondOfDay, long worldSeconds, long numerator, long denominator)
+    {
+        var calendar = new Calendar(worldStepSeconds, daysPerSeason: 15, startSecondOfDay);
+
+        Ratio naturalDays = NaturalDays.At(calendar, worldSeconds / worldStepSeconds);
+
+        Assert.Equal(new Ratio(numerator, denominator), naturalDays);
+    }
+
     // CA-46 (values).
     [Theory]
     [InlineData(SixInTheMorning, 86_040, 116_393, 320, 363.728125)]
