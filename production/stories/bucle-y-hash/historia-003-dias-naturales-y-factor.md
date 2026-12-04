@@ -26,10 +26,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-06: `factor_calendario` con `dias_por_estacion` = 15, 10 y 90 es 6,0875, 9,13125 y 1,0145833 (± 1e-6), obtenido de un `Ratio` exacto (1461/240, …).
-- [ ] CA-09: 0, 60 y 6.000 días desde las 00:00 dan 0; 365,25 y 36.525; de una vez o año a año, diferencia 0.
-- [ ] CA-46 (valores): con `hora_inicio_h` = 6 y 9, el contador vale 4,565625 y 3,8046875 al cerrar el día 1, y 363,728125 y 362,9671875 al empezar el año 2.
-- [ ] CA-48: 60 días con 15 y 360 con 90 suben exactamente 1 año natural. Desbordamiento: 6.000.000 de días dan 36.525.000 (CA-39) sin error.
+- [x] CA-06: `factor_calendario` con `dias_por_estacion` = 15, 10 y 90 es 6,0875, 9,13125 y 1,0145833 (± 1e-6), obtenido de un `Ratio` exacto (1461/240, …). — `Factor_IsAnExactRatio`
+- [x] CA-09: 0, 60 y 6.000 días desde las 00:00 dan 0; 365,25 y 36.525; de una vez o año a año, diferencia 0. — `DaysFromMidnight_GiveTheExactNaturalDays`, `YearByYear_AndAtOnce_DifferByZero`
+- [x] CA-46 (valores): con `hora_inicio_h` = 6 y 9, el contador vale 4,565625 y 3,8046875 al cerrar el día 1, y 363,728125 y 362,9671875 al empezar el año 2. — `ClosingDay1_CountsOnlyThePartialDay`, `StartingYear2_YearOneIsShortByThePartialDay`
+- [x] CA-48: 60 días con 15 y 360 con 90 suben exactamente 1 año natural. Desbordamiento: 6.000.000 de días dan 36.525.000 (CA-39) sin error. — `ACalendarYearOfDays_RaisesExactlyOneNaturalYear`, `SixMillionDays_Give36525000NaturalDays`
 
 ## Notas de implementación
 - La utilidad de días naturales es una función pura del contador y del calendario; no hay acumulado guardado.
@@ -58,6 +58,18 @@ System.NotImplementedException : The method or operation is not implemented.
 Con error:    19, Superado:     0, Omitido:     0, Total:    19
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 1073 pasan, 0 fallan (19 de ellos de `NaturalDaysTests`) · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios. Sin refactor.
+
+## Desviaciones
+- Soak: aplazado hasta que exista SimCli. Desviación aceptada por el usuario; la casilla de la definición de hecho queda sin marcar.
+- Manifiesto: la historia citaba la versión 2026-12-03c; se actualizó a 2026-12-04c y sus reglas (opción (a)). Las versiones de ADR-0002 y ADR-0004 coincidían.
+- Implementada por la propia sesión, sin subagentes (`.claude/rules/sesiones.md`, «Sin subagentes por defecto»). `/story-readiness` no consta ejecutado.
+
+## Decisiones propias
+- API: `Calendar.Factor` (el `factor_calendario` como `Ratio`) y `NaturalDays.At(calendar, stepCount)`, clase estática sin estado (`Calendar.cs`, `NaturalDays.cs`).
+- El año natural de 365,25 días queda como constante universal 1461/4 en el código, con comentario (`Calendar.cs`).
+- Un contador cuyo resultado reducido no cabe en un `Ratio` lanza `OverflowException` (ADR-0004 D2); los productos intermedios no desbordan porque el contador se reduce antes contra el denominador, sin `Int128` (`NaturalDays.cs`).
+- `Calendar` expone como `internal` `WorldStepSeconds` y `SecondsPerDay` para `NaturalDays` (`Calendar.cs`).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md
