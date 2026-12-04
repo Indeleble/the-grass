@@ -1,7 +1,7 @@
 # Historia 006: El test de arquitectura prohíbe azar global, reloj y referencias indebidas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -90,4 +90,22 @@ Los 11 que pasan son guardas: `Simulation` y `ModApi` sin hallazgos ni referenci
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A: solo añade tests.
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: nada visible.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: cerrada sin soak, desviación aceptada por el usuario hasta que exista SimCli (bucle-y-hash 012); la historia solo añade tests y no toca `src/` ni `data/`. Las demás, en «Desviaciones». · **Evidencias**: tras traer `main`, `dotnet build TheGrass.sln` con 0 advertencias, `dotnet test tests/Simulation.Tests` 458/458 y `dotnet format TheGrass.sln --verify-no-changes` sin cambios; el test (6339f6a) va antes que la implementación (d4adf98). Sin soak ni capturas.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+**Sugerencias de la revisión**:
+1. Otras puertas al reloj y al azar sin vetar: `DateTimeOffset`, `Stopwatch`, `TimeProvider`, `RandomNumberGenerator` y hash de textos vía `StringComparer` / `EqualityComparer<string>` / `HashCode`. Decisión del usuario (2026-12-04): se amplía la historia numeros-exactos 016 (S → M) y entran en la nota pendiente del ADR (0004 o 0005). No van a deuda.
+2. No se detecta un `string` en una variable `object` o genérico `T`, y que `ModApi` no use paquetes externos no se comprueba con lista de permitidos. — TD-001
+3. Sin test del seguimiento de IL para `switch`, `catch ... when` ni más de 255 variables. — TD-002
+4. Los tests `*_HasNoForbidden...` duplicados en dos clases hacen el mismo escaneo. — TD-003
+5. `ForbiddenApiScanner.cs` ronda 600 líneas: separar el seguimiento de IL. — TD-004
+
+## Decisiones fuera del diseño
+- `System.DateTime` y `System.Random` se prohíben como tipos enteros (`ForbiddenApis`) · se queda, 2026-12-04
+- `Environment.TickCount64` se prohíbe junto a `TickCount` (`ForbiddenApis`) · se queda, 2026-12-04
+- Todo receptor de tipo estático `string` en `GetHashCode` se marca siguiendo la pila del IL (`ReceiverTracker`) · se queda, 2026-12-04
+- Referencias vetadas según toda la tabla del manifiesto, incluidas `TheGrass.Game` y `TheGrass.WaterGpu` (`ReferenciasProhibidasTests`) · se queda, 2026-12-04
+- Un nombre vetado cubre su familia (`ReferenciasProhibidasTests`) · se queda, 2026-12-04
