@@ -1,7 +1,7 @@
 # Historia 002: Hash SHA-256 del modelo tipado canónico
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -95,7 +95,19 @@ El vector dorado se calculó aparte (PowerShell: `BinaryWriter` y `SHA256` sobre
 - Desbloquea: historias 009 y 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — sin ejecutar: no existe SimCli (desviación aceptada)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 6 (aplazado: rendimiento, a la historia 011, CA-RC011-4) · **Desviaciones**: soak sin ejecutar (NOT ASSESSED) hasta que exista SimCli, aceptado por el usuario; las de «Desviaciones» · **Evidencias**: `ContentHashTests` (27); tras `git merge main` (`a47f060`, sin conflictos): `dotnet build` con 0 advertencias, `dotnet test tests/Simulation.Tests` 894 de 894 (incluido el test de arquitectura), `dotnet format TheGrass.sln --verify-no-changes` sin cambios y `src/Content` compila; sin soak ni captura
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (las 6 quedan como notas en «Revisión», sin implementar y sin deuda técnica) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+Las de «Decisiones propias» se quedan con la recomendada aplicada (respuesta del usuario, 2026-12-04); se le enseñarán juntas al cerrar la épica.
+- El origen de la entrada no entra en el hash (`ContentTable.cs`) · se queda, 2026-12-04
+- `ContentSet.Create(tables)` calcula el hash; se mantiene el constructor de ADR-0007 (`ContentSet.cs`) · se queda, 2026-12-04
+- Cada tipo de entrada implementa `IContentRecord`; lo que no se pueda escribir hace fallar la creación (`ContentHashWriter.cs`, `ContentTable.cs`) · se queda, 2026-12-04
+- Forma canónica y hash en hexadecimal en minúsculas, sin byte de versión del formato (`ContentHashWriter.cs`, `ContentTable.cs`) · se queda, 2026-12-04
+- `-0.0` se escribe como `0.0`; `NaN`, infinitos y sustitutos sueltos fallan (`ContentHashWriter.cs`) · se queda, 2026-12-04
+- El escritor solo tiene texto, entero y `double`; una fracción va como numerador y denominador (`ContentHashWriter.cs`) · se queda, 2026-12-04
