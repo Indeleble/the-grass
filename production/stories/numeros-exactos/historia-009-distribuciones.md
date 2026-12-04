@@ -1,7 +1,7 @@
 # Historia 009: Distribuciones reales sobre `DetMath`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -83,7 +83,7 @@ Pasan ya en el rojo los casos que comprueban la propia referencia (código de te
 - Los vectores dorados no tienen fallo inicial útil: se congelan desde la implementación ya verificada, como en las historias 007 y 008.
 - Tres casos de `Pow_RealPowerOutsideDomain_Throws` (historia 008) cambian de argumentos porque los antiguos ya están dentro del dominio ampliado.
 
-**Decisiones propias** (sin ventana) [PREGUNTA: aplicada la recomendada]:
+**Decisiones propias** (sin ventana; resueltas al cerrar, ver «Decisiones fuera del diseño»):
 1. `DetMath.Exp` pasa a [−37, 4] y `DetMath.Log` a [2⁻⁵³, 53·ln 2]; `Pow` real hereda ambos. `DetMath.Version` sigue en 1: solo se añaden tramos.
 2. `Weibull` exige forma finita ≥ 1 (clima usa 1–4): con formas menores, parte de las tiradas pediría exponentes muy fuera de `Exp`. Es más estricto que «no positivas lanzan».
 3. `Weibull` exige escala finita > 0 y lanza si el resultado desborda. Clima admite λ = 0 («calma total»): ese caso lo resuelve clima sin llamar.
@@ -101,3 +101,25 @@ Pasan ya en el rojo los casos que comprueban la propia referencia (código de te
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — aplazado hasta SimCli (aceptado por el usuario)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible
 - [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS, sin cambios obligatorios (2026-12-04)
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno; el de rendimiento, sin medir porque nada llama aún a las funciones) · **Veredicto**: COMPLETE WITH NOTES · **Evidencias**: tras traer `main`, `dotnet build` sin warnings, 1054 tests superados en Debug y en Release, `dotnet format --verify-no-changes` limpio; soak no ejecutado; sin capturas (nada visible)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+**Desviaciones** (aceptadas por el usuario, 2026-12-04):
+- `/soak-test` no ejecutado: aún no existe SimCli.
+- Vectores dorados congelados en un commit posterior al `feat` (en el `feat` fallaban sus 5 tests).
+- Tres casos de `Pow_RealPowerOutsideDomain_Throws` (historia 008) cambian de argumentos.
+**Notas**:
+- La historia cita CA-09 de `docs/10-sistemas/partida/tiempo/pruebas.md`, que no trata de distribuciones. La especificación no se toca.
+- Las sugerencias de la revisión quedan en `production/informes/deuda-tecnica.md` (TD-030 a TD-034).
+**Pendiente**:
+- Ajustar la F5 de la especificación del clima a −ln u (hoy escribe −ln(1 − u); misma distribución), por `/propagate-design-change`, más adelante.
+
+## Decisiones fuera del diseño
+- `DetMath.Exp` pasa a [−37, 4] y `DetMath.Log` a [2⁻⁵³, 53·ln 2]; `Pow` real hereda ambos; `DetMath.Version` sigue en 1 (`DetMath.cs`) · se queda, 2026-12-04 (recomendada)
+- `Weibull` exige forma finita ≥ 1 (`Distributions.cs`) · se queda, confirmada por el usuario, 2026-12-04
+- `Weibull` usa −ln u, como ADR-0004 D8, y decrece al crecer los bits (`Distributions.cs`) · se queda, confirmada por el usuario, 2026-12-04
+- `Weibull` exige escala finita > 0 y lanza si el resultado desborda; la «calma total» (λ = 0) la resuelve clima sin llamar (`Distributions.cs`) · se queda, 2026-12-04 (recomendada)
+- `RingPoint(angleBits, radiusBits, minRadius, maxRadius)` con θ y r sobre `Unit`, devuelve `RingOffset` relativo al centro (`Distributions.cs`) · se queda, 2026-12-04 (recomendada)
+- Radios: 0 ≤ mínimo < máximo, cuadrado del máximo finito y radio recortado al máximo (`Distributions.cs`) · se queda, 2026-12-04 (recomendada)
+- `DetMath.TwoPi` y `DetMath.Polynomial` pasan a `internal` (`DetMath.cs`) · se queda, 2026-12-04 (recomendada)

@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (14 hechas, 2 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 hechas, 1 lista, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general
@@ -41,7 +41,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 006 | [Test de arquitectura: azar, reloj y referencias](../stories/numeros-exactos/historia-006-test-arquitectura-azar-y-referencias.md) · S | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0005, 0011, 0007, 0006 |
 | 007 | [`DetMath` exponencial y logaritmo](../stories/numeros-exactos/historia-007-detmath-exp-log.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 008 | [`DetMath` seno, coseno, potencias y conversión](../stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
-| 009 | [Distribuciones reales](../stories/numeros-exactos/historia-009-distribuciones.md) · M | Lógica | Lista | 0004, 0005 |
+| 009 | [Distribuciones reales](../stories/numeros-exactos/historia-009-distribuciones.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004, 0005 |
 | 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 011 | [Test de superficie de `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · S | Integración | Lista | 0021, 0004 |
 | 015 | [Test de arquitectura: otras puertas a las matemáticas no deterministas](../stories/numeros-exactos/historia-015-test-arquitectura-huecos-double-y-vectores.md) · S · tras la 005 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004 |
