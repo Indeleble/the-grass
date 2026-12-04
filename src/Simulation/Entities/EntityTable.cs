@@ -44,6 +44,14 @@ public sealed class EntityTable<TId>
     /// <summary>Changes whenever rows may have appeared or moved, so a traversal can detect it.</summary>
     internal int StructureVersion { get; private set; }
 
+    public Column<T> AddColumn<T>(string ownerSystemId, T initialValue = default)
+        where T : struct => throw new NotImplementedException();
+
+    public WideColumn<T> AddWideColumn<T>(string ownerSystemId, int width, T initialValue = default)
+        where T : struct => throw new NotImplementedException();
+
+    public void CloseColumnRegistry() => throw new NotImplementedException();
+
     public TId Add()
     {
         var following = checked(NextId + 1);

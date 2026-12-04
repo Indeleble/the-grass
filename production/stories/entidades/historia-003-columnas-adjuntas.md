@@ -1,13 +1,13 @@
 # Historia 003: Columnas adjuntas con un dueño cada una
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/entidades-003-columnas-adjuntas
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-entidades-003
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), atributos por colono; criterios de ADR-0006
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: reglas como funciones puras sobre `ref`/`in` de structs; el proceso es el adaptador; columnas de plantas y montones solo `unmanaged`.
-- Prohibido: escribir columnas de otro sistema.
+- Prohibido: escribir columnas de otro sistema; altas, bajas o compactación durante un recorrido; guardar una fila entre pasos.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -49,6 +49,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~AttachedColumnTests" --logger "console;verbosity=minimal"` con las firmas sin comportamiento:
+```
+Con error AttachedColumnTests.AddColumn_OnATableWithRows_GivesTheInitialValueToOldAndNewRows
+   System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Entities.EntityTable`1.AddColumn[T](String ownerSystemId, T initialValue)
+Con error AttachedColumnTests.AddWideColumn_WidthNotPositive_Throws(width: 0)
+   Expected: typeof(System.ArgumentOutOfRangeException)
+   Actual:   typeof(System.NotImplementedException)
+Con error! - Con error: 24, Superado: 2, Omitido: 0, Total: 26
+```
+Los 2 que pasan en rojo son `ReadOnlyViews_OfferNoWayToWrite` (dos tipos): comprueban la superficie pública de las vistas, que ya fijan las firmas; guardan contra que se les añada escritura.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
