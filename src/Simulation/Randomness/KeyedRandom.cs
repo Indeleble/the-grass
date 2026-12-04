@@ -1,5 +1,9 @@
 using System;
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+
+// The edges of Below and Chance are tested with chosen bits instead of searching for keys that give them.
+[assembly: InternalsVisibleTo("TheGrass.Simulation.Tests")]
 
 namespace TheGrass.Simulation.Randomness;
 
@@ -13,6 +17,18 @@ public sealed class KeyedRandom(WorldSeed seed)
 
     /// <summary>The 64 bits of roll <paramref name="index"/> of a key.</summary>
     public ulong Bits(in RollKey key, uint index = 0) => SplitMix64.Output(HashOf(key), index);
+
+    /// <summary>Integer in [0, <paramref name="bound"/>).</summary>
+    public ulong Below(in RollKey key, ulong bound, uint index = 0) => throw new NotImplementedException();
+
+    /// <summary>True with probability <paramref name="numerator"/>/<paramref name="denominator"/>.</summary>
+    public bool Chance(in RollKey key, ulong numerator, ulong denominator, uint index = 0) =>
+        throw new NotImplementedException();
+
+    internal static ulong Reduce(ulong bits, ulong bound) => throw new NotImplementedException();
+
+    internal static bool Succeeds(ulong bits, ulong numerator, ulong denominator) =>
+        throw new NotImplementedException();
 
     private ulong HashOf(in RollKey key)
     {

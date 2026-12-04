@@ -1,13 +1,13 @@
 # Historia 003: Tiradas enteras exactas: `Below` y `Chance`
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-003-below-y-chance
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-003
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura» (comparaciones exactas con 1/365,25); criterios de ADR-0005 («Criterios de validación» 6)
@@ -19,8 +19,8 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: probabilidades de datos con `Chance` en enteros.
-- Prohibido: convertir a real para comparar; la misma clave e índice para dos decisiones.
+- Obligatorio: probabilidades de datos con `Chance` en enteros; azar por clave sin estado con `KeyedRandom` inyectado, nunca estático; `KeyedRandom` vive en `Simulation`.
+- Prohibido: convertir a real para comparar; la misma clave e índice para dos decisiones; un generador con estado, `System.Random`, `Random.Shared`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount` o `string.GetHashCode`; `float` o `MathF`.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -47,6 +47,15 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~BelowAndChanceTests`, con `Below`, `Chance`, `Reduce` y `Succeeds` solo como firmas:
+```
+Below_IsTheReducedBitsOfTheSameKeyAndIndex(bound: 2) [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Randomness.KeyedRandom.Below(RollKey& key, UInt64 bound, UInt32 index)
+Chance_InvalidFraction_Throws(numerator: 1462, denominator: 1461) [FAIL]
+Con error!  - Con error: 36, Superado: 1, Omitido: 0, Total: 37
+```
+El único que pasa es `DeathBoundary_IsTheExactFrontierIn128Bits`, que no prueba comportamiento: comprueba con `BigInteger` la constante de la frontera de 4/1461 (cazó un valor mal calculado a mano antes del commit).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
