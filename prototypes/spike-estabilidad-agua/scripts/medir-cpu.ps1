@@ -30,7 +30,7 @@ foreach ($r in @('none', 'pv=1', 'pe=1', 'cl=1', 'cf=1', $combo, $comboB)) { for
 $runs['t3-reapertura'] = $t3
 # 4. combination: S-7c, determinism, regression of S-7b/S-7
 $t4 = @()
-foreach ($r in @('none', $comboB)) {
+foreach ($r in @('none', $combo)) {
     foreach ($w in @('rectas', 'arcos')) { $t4 += , @('libre', '--which', $w, '--rem', $r) }
     foreach ($cmd in @('linea', 'conducto', 'compuerta')) { $t4 += , @($cmd, '--rem', $r) }
     $t4 += , @('estab', '--which', 'det', '--rem', $r)

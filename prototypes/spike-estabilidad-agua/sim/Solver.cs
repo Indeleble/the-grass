@@ -85,20 +85,21 @@ public sealed class Geo
 public sealed class Remedies
 {
     public float Theta = 1f;      // Rθ: de Almeida theta on the surface flow (1 = off)
+    public float ThetaMinH;       // Rθh: theta only on surface faces with flow depth >= this (m; 0 = every wet face)
     public float CourantBeta;     // CL: |q| <= h·max(0, β·L/dt − √(gh)) on every face (0 = off)
     public float FroudeMax;       // CF: |q|/h <= Fr·√(gh) on every face (0 = off)
     public bool ImplicitFriction; // Rf: friction with the new q (root of the quadratic)
     public float PlannerAlphaScale = 1f; // Rα: N1 (surface) with α × this (1/√2 for the 2D limit)
     public bool PlannerVelocity;  // CV: summary carries the max wave speed |q|/h + √(gh) of surface and channel faces
     public bool PlannerEdit;      // CE: N2 × (1 + √2) during R steps after a ChannelEdit that raises an opening
-    public override string ToString() => $"theta={Theta} cl={CourantBeta} cf={FroudeMax} fi={ImplicitFriction} pa={PlannerAlphaScale} pv={PlannerVelocity} pe={PlannerEdit}";
+    public override string ToString() => $"theta={Theta} th_h={ThetaMinH} cl={CourantBeta} cf={FroudeMax} fi={ImplicitFriction} pa={PlannerAlphaScale} pv={PlannerVelocity} pe={PlannerEdit}";
     public static Remedies Parse(string? s)
     {
         var r = new Remedies(); if (string.IsNullOrEmpty(s) || s == "none") return r;
         foreach (var kv in s.Split(','))
         {
             var p = kv.Split('='); float v = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
-            switch (p[0]) { case "theta": r.Theta = v; break; case "cl": r.CourantBeta = v; break; case "cf": r.FroudeMax = v; break; case "fi": r.ImplicitFriction = v != 0; break; case "pa": r.PlannerAlphaScale = v; break; case "pv": r.PlannerVelocity = v != 0; break; case "pe": r.PlannerEdit = v != 0; break; default: throw new ArgumentException(p[0]); }
+            switch (p[0]) { case "theta": r.Theta = v; break; case "th_h": r.ThetaMinH = v; break; case "cl": r.CourantBeta = v; break; case "cf": r.FroudeMax = v; break; case "fi": r.ImplicitFriction = v != 0; break; case "pa": r.PlannerAlphaScale = v; break; case "pv": r.PlannerVelocity = v != 0; break; case "pe": r.PlannerEdit = v != 0; break; default: throw new ArgumentException(p[0]); }
         }
         return r;
     }
@@ -222,7 +223,7 @@ public sealed class CanalWater
         if (d < 2)
         {
             ho = MathF.Max(ei, ej) - MathF.Max(G.Z[i], G.Z[j]);
-            if (ho > hmin) { float slope = (ej - ei) / G.Dx; float th = Rem.Theta; qo = Inertial(qo, ho, slope, dt, 0f, th < 1f ? NeighbourAvg(i, j, d, qo) : 0f, th); qo = Limit(qo, ho, G.Dx, dt); flux += qo * (G.Dx - wch); } else { qo = 0f; ho = 0f; }
+            if (ho > hmin) { float slope = (ej - ei) / G.Dx; float th = ho >= Rem.ThetaMinH ? Rem.Theta : 1f; qo = Inertial(qo, ho, slope, dt, 0f, th < 1f ? NeighbourAvg(i, j, d, qo) : 0f, th); qo = Limit(qo, ho, G.Dx, dt); flux += qo * (G.Dx - wch); } else { qo = 0f; ho = 0f; }
         }
         if (wch > 0f)
         {

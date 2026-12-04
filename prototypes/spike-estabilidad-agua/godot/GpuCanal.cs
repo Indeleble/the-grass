@@ -25,6 +25,7 @@ public sealed class GpuCanal : IDisposable
 #define XL __XL__
 #define THETA_ON __THON__
 #define THETA __THETA__
+#define THETA_H __THETAH__
 #define CL_ON __CLON__
 #define CLB __CLB__
 #define EXT 0x20000000u
@@ -148,7 +149,7 @@ float eta(int i, int v, Ch c) {
 
 float inertial(float q, float h, float slope, float kl, float qa) {
 #if THETA_ON == 1
-    precise float num = THETA * q + (1.0 - THETA) * qa - p.g * h * p.dt * slope;
+    precise float num = h >= THETA_H ? THETA * q + (1.0 - THETA) * qa - p.g * h * p.dt * slope : q - p.g * h * p.dt * slope;
 #else
     precise float num = q - p.g * h * p.dt * slope;
 #endif
@@ -367,7 +368,7 @@ void main() {
         if (xl && mode != 4) throw new ArgumentException("XL is for mode 4");
         rem ??= CanalWater.Rem; var ic = System.Globalization.CultureInfo.InvariantCulture;
         _sh = Compile(_rd, Src.Replace("__MODE__", mode.ToString()).Replace("__FLAG__", _flag ? "1" : "0").Replace("__XL__", xl ? "1" : "0")
-            .Replace("__THON__", rem.Theta < 1f ? "1" : "0").Replace("__THETA__", rem.Theta.ToString("0.0######", ic))
+            .Replace("__THON__", rem.Theta < 1f ? "1" : "0").Replace("__THETA__", rem.Theta.ToString("0.0######", ic)).Replace("__THETAH__", rem.ThetaMinH.ToString("0.0######", ic))
             .Replace("__CLON__", rem.CourantBeta > 0f ? "1" : "0").Replace("__CLB__", rem.CourantBeta.ToString("0.0######", ic)));
         _pipe = _rd.ComputePipelineCreate(_sh);
         _b[0] = Buf(Bytes(g.Z)); _b[1] = Buf(Bytes(v0)); _b[2] = Buf(Bytes(v0));

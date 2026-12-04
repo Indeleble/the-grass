@@ -1,7 +1,7 @@
 # SPIKE — NO PARA PRODUCCIÓN
-# Pregunta: S-7e (ADR-0020 D6), G10 y G11: hash de la GPU con compuertas y coste a 4 km (dispositivo local, sin render) / Fecha: 2026-12-03
-# One launch runs the closed list and writes resultados/2026-12-03-gpu-<name><tag>.txt with the machine state before/after.
-#   pwsh -NoProfile -File "C:\GameDev\The Grass\.claude\worktrees\spike-compuerta\prototypes\spike-compuerta\scripts\medir-gpu.ps1" [-Only a,b] [-Tag x]
+# Pregunta: S-7f estabilidad del núcleo del agua: K7 (hash de la GPU con los remedios) y K8 (coste sobre TFx a 4 km) (dispositivo local, sin render) / Fecha: 2026-12-04
+# One launch runs the closed list and writes resultados/2026-12-04-gpu-<name><tag>.txt with the machine state before/after.
+#   pwsh -NoProfile -File "C:\GameDev\The Grass\.claude\worktrees\spike-estabilidad-agua\prototypes\spike-estabilidad-agua\scripts\medir-gpu.ps1" [-Only a,b] [-Tag x]
 param([string]$Only = '', [string]$Tag = '')
 $ErrorActionPreference = 'Continue' # Godot prints RID-leak warnings on stderr at exit
 $root = Split-Path -Parent $PSScriptRoot
@@ -10,10 +10,10 @@ $proj = Join-Path $root 'godot'
 $res = Join-Path $root 'resultados'
 dotnet build (Join-Path $proj 'SpikeGodot.csproj') -nologo -v q | Out-Null
 & $godot --headless --path $proj --import 2>&1 | Out-Null
-$runs = [ordered]@{ 'gate' = 'bench=canales mode=gate'; 'gatecoste' = 'bench=canales mode=gatecoste' }
+$runs = [ordered]@{ 'estab-sin' = 'bench=canales mode=estab rem=none'; 'estab-con' = 'bench=canales mode=estab rem=pa=0.8,theta=0.9'; 'estabcoste' = 'bench=canales mode=estabcoste rem=theta=0.9,cl=1' }
 $sel = if ($Only) { $Only.Split(',') } else { $runs.Keys }
 foreach ($name in $sel) {
-    $out = Join-Path $res "2026-12-03-gpu-$name$Tag.txt"
+    $out = Join-Path $res "2026-12-04-gpu-$name$Tag.txt"
     $argList = @('--path', $proj, '--rendering-driver', 'vulkan', '--', "out=$out") + $runs[$name].Split(' ')
     Write-Host "== $name : $($runs[$name])"
     $before = & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'estado-maquina.ps1')

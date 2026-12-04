@@ -131,10 +131,10 @@ public static class Bench
         var k = c.coste; float th = CanalWater.Rem.Theta < 1f ? CanalWater.Rem.Theta : 0.9f, cl = CanalWater.Rem.CourantBeta > 0f ? CanalWater.Rem.CourantBeta : 1f;
         var variants = new (string name, int mode, bool xl, Remedies rem)[]
         {
-            ("none", 0, false, new Remedies()), ("TFx", 4, true, new Remedies()), ("TFx+theta", 4, true, new Remedies { Theta = th }),
-            ("TFx+CL", 4, true, new Remedies { CourantBeta = cl }), ("TFx+theta+CL", 4, true, new Remedies { Theta = th, CourantBeta = cl })
+            ("none", 0, false, new Remedies()), ("TFx", 4, true, new Remedies()), ("TFx+theta", 4, true, new Remedies { Theta = th, ThetaMinH = CanalWater.Rem.ThetaMinH }),
+            ("TFx+CL", 4, true, new Remedies { CourantBeta = cl }), ("TFx+theta+CL", 4, true, new Remedies { Theta = th, ThetaMinH = CanalWater.Rem.ThetaMinH, CourantBeta = cl })
         };
-        log($"ESTABCOSTE sheet {k.lamina_m} m everywhere, dt {k.dt_s} s, warm {k.calentamiento}, {k.pasadas} passes x {k.subpasos} substeps interleaved; theta={th} CL beta={cl}");
+        log($"ESTABCOSTE sheet {k.lamina_m} m everywhere, dt {k.dt_s} s, warm {k.calentamiento}, {k.pasadas} passes x {k.subpasos} substeps interleaved; theta={th} th_h={CanalWater.Rem.ThetaMinH} CL beta={cl}");
         foreach (var (load, side, na, cluster) in new[] { ("4km-N0", 2000, 0, 0), ("4km-N200", 2000, 200, 0), ("4km-N200-agrupada", 2000, 200, 500), ("4km-N2000", 2000, 2000, 0) })
         {
             var (g, v0) = CostMap(c, side, na, false, cluster);

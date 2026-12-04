@@ -43,6 +43,7 @@ public static class Estabilidad
         "D1D" => Build(c, "DA", 0.7f, 20, 1),
         "DA-2m" => Build(c, "DA", 2.0f),
         "DA-0.3m" => Build(c, "DA", 0.3f),
+        "DA-0.1m" => Build(c, "DA", 0.1f), // S-7f: added after the closed list, to place the theta depth threshold (th_h)
         "DA-n" => Build(c, "DA", 0.7f),
         "DQ1D" => Build(c, "DQ", 0.7f, 20, 1),
         "DQ-n" => Build(c, "DQ", 0.7f),
