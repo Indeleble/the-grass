@@ -1,7 +1,7 @@
 # Historia 004: Validación por esquema con todos los errores en una pasada
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -72,7 +72,7 @@ Con error! - Con error:    36, Superado:    27, Omitido:     0, Total:    63
 - Seis archivos en lugar de los cuatro previstos, por el pendiente de la revisión de la 003.
 
 ## Decisiones propias
-`[PREGUNTA: aplicada la recomendada en todas]`
+`[decisión del usuario, 2026-12-04: las menores se cierran con la recomendada; todas se quedan]`
 
 - «Clave con ID»: un elemento de lista se nombra por su `id` si es un texto no vacío (`recursos.lena.masa_g`); si no, por su posición. SP-5 lo escribía `recursos[lena].masa_g`; se mantiene la forma con puntos de la historia 003 (`SchemaValidator.FileReport.KeyOf`).
 - Una clave obligatoria ausente da un error por clave, con la línea del objeto al que le falta (`FileReport.AbsentFrom`).
@@ -94,4 +94,11 @@ Con error! - Con error:    36, Superado:    27, Omitido:     0, Total:    63
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado; ver «Desviaciones»
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (rendimiento N/A, historia 011) · **Desviaciones**: sin soak (no existe SimCli; aceptada por el usuario); 6 archivos en lugar de 4 (dentro del límite, aceptado) · **Evidencias**: tras `git merge main`, `dotnet build TheGrass.sln` con 0 advertencias, `dotnet test tests/Simulation.Tests` 1004/1004 y `dotnet format TheGrass.sln --verify-no-changes` sin cambios; test `3ae3e3e` antes que feat `2b6d2bf`, refactor `e92816c` aparte
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo), sin cambios obligatorios; sugerencias en deuda técnica (TD-026 a TD-029) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Todas las de «Decisiones propias» (arriba) · se quedan, 2026-12-04
