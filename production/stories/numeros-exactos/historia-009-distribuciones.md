@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N009-1: GIVEN bits 0 y `ulong.MaxValue` THEN `Unit` = (bits >> 11) × 2⁻⁵³ da 0 y 1 − 2⁻⁵³, y `OpenUnit` = (2 × (bits >> 12) + 1) × 2⁻⁵³ nunca da 0 ni 1.
-- [ ] CA-N009-2: GIVEN la tabla de referencia de la normal estándar (incluidas las dos colas extremas de `OpenUnit`) THEN el error absoluto es ≤ 1e-6, la función es monótona en la muestra y los vectores dorados coinciden bit a bit.
-- [ ] CA-N009-3: GIVEN escala y forma dadas THEN `Weibull` = escala × Exp(Log(−Log(u)) / forma) con error absoluto ≤ 1e-6 y vectores bit a bit; escala o forma no positivas lanzan excepción.
-- [ ] CA-N009-4: GIVEN r_min, r_max y dos valores u THEN el punto del anillo usa θ = 2π·u₁ y r = Sqrt(r_min² + u₂·(r_max² − r_min²)), con r en [r_min, r_max] y vectores bit a bit.
-- [ ] Determinismo: los mismos bits de entrada dan los mismos bits de salida en Debug y Release.
-- [ ] Rendimiento: sin impacto esperado — aún no hay paso que las use.
+- [x] CA-N009-1: GIVEN bits 0 y `ulong.MaxValue` THEN `Unit` = (bits >> 11) × 2⁻⁵³ da 0 y 1 − 2⁻⁵³, y `OpenUnit` = (2 × (bits >> 12) + 1) × 2⁻⁵³ nunca da 0 ni 1. — `Unit_IsTheHigh53BitsTimesTwoToMinus53`, `OpenUnit_IsTheOddMultipleOfTwoToMinus53`, `UnitAndOpenUnit_OverTheSample_StayInTheirIntervals`
+- [x] CA-N009-2: GIVEN la tabla de referencia de la normal estándar (incluidas las dos colas extremas de `OpenUnit`) THEN el error absoluto es ≤ 1e-6, la función es monótona en la muestra y los vectores dorados coinciden bit a bit. — `StandardNormal_ReferenceQuantiles_…`, `StandardNormal_SampleTailsAndPieceChanges_…`, `StandardNormal_OverTheOrderedSample_NeverDecreases`, `StandardNormal_GoldenVectors_…`
+- [x] CA-N009-3: GIVEN escala y forma dadas THEN `Weibull` = escala × Exp(Log(−Log(u)) / forma) con error absoluto ≤ 1e-6 y vectores bit a bit; escala o forma no positivas lanzan excepción. — `Weibull_SampleAndTails_…`, `Weibull_IsScaleTimesExpOfLogOfMinusLogOverShape`, `Weibull_ScaleOrShapeOutsideDomain_Throws`, `Weibull_GoldenVectors_…`
+- [x] CA-N009-4: GIVEN r_min, r_max y dos valores u THEN el punto del anillo usa θ = 2π·u₁ y r = Sqrt(r_min² + u₂·(r_max² − r_min²)), con r en [r_min, r_max] y vectores bit a bit. — `RingPoint_UsesTheAngleAndAreaUniformRadiusOfTheFormula`, `RingPoint_RadiusStaysBetweenTheTwoRadii`, `RingPoint_ExampleOfTheSpecification`, `RingPoint_GoldenVectors_…`
+- [x] Determinismo: los mismos bits de entrada dan los mismos bits de salida en Debug y Release. — vectores dorados en verde en Debug y en Release; `Distributions_FromSeveralThreads_…`
+- [x] Rendimiento: sin impacto esperado — aún no hay paso que las use. — sin medir: nada las llama todavía
 
 ## Notas de implementación
 - Las funciones toman `ulong`: no dependen de `KeyedRandom` (épica azar-determinista, historia 007).
@@ -69,13 +69,35 @@ Con error: 46, Superado: 97, Total: 143
 ```
 Pasan ya en el rojo los casos que comprueban la propia referencia (código de test). Los vectores dorados se congelan después de que el error pase, como en las historias 007 y 008: sus tablas entran vacías.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests` en Debug y con `-c Release`: 999 superados, 0 con error. `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpio.
+
+**Error**: normal dentro de 1e-6 absoluto frente a la función de distribución en `decimal` (`NormalReference`: colas hasta 2⁻⁵³, cambios de tramo de AS 241 y rejilla) y frente a los cuantiles publicados; no hizo falta Box-Muller. Weibull dentro de 1e-6 absoluto frente a `decimal`. `Exp` y `Log` dentro de 1e-12 relativo en los tramos añadidos.
+
+**Vectores dorados**: normal, Weibull, punto del anillo y los tramos nuevos de `Exp` y `Log`, congelados en un commit posterior al verde, con instrumentación temporal que no se commitea. Las tablas anteriores no cambian: ningún bit ya publicado se mueve.
+
+**Desviaciones**:
+- `/soak-test` aplazado hasta que exista SimCli (decisión del usuario).
+- Implementada por la propia sesión, sin subagentes (`sesiones.md`, ahorro de tokens).
+- Manifiesto actualizado de 2026-12-03c a 2026-12-04c (regla «Prohibido» de la capa); sin cambios en criterios ni alcance.
+- `/story-readiness` no se había ejecutado.
+- Los vectores dorados no tienen fallo inicial útil: se congelan desde la implementación ya verificada, como en las historias 007 y 008.
+- Tres casos de `Pow_RealPowerOutsideDomain_Throws` (historia 008) cambian de argumentos porque los antiguos ya están dentro del dominio ampliado.
+
+**Decisiones propias** (sin ventana) [PREGUNTA: aplicada la recomendada]:
+1. `DetMath.Exp` pasa a [−37, 4] y `DetMath.Log` a [2⁻⁵³, 53·ln 2]; `Pow` real hereda ambos. `DetMath.Version` sigue en 1: solo se añaden tramos.
+2. `Weibull` exige forma finita ≥ 1 (clima usa 1–4): con formas menores, parte de las tiradas pediría exponentes muy fuera de `Exp`. Es más estricto que «no positivas lanzan».
+3. `Weibull` exige escala finita > 0 y lanza si el resultado desborda. Clima admite λ = 0 («calma total»): ese caso lo resuelve clima sin llamar.
+4. `Weibull` decrece al crecer los bits (usa −ln u, como ADR-0004 D8; la F5 de clima escribe −ln(1 − u), misma distribución).
+5. El anillo es `RingPoint(angleBits, radiusBits, minRadius, maxRadius)`, con θ y r sobre `Unit`, y devuelve `RingOffset(Angle, Radius, X, Y)` relativo al centro.
+6. Radios: 0 ≤ mínimo < máximo y cuadrado del máximo finito; el radio se recorta al máximo por si el redondeo lo pasara.
+7. `DetMath.TwoPi` y `DetMath.Polynomial` pasan a `internal` para no duplicarlos.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md
 - Desbloquea: production/stories/azar-determinista/historia-007-reales-por-clave.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — aplazado hasta SimCli (aceptado por el usuario)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible
 - [ ] /revisar-codigo aprobado.
