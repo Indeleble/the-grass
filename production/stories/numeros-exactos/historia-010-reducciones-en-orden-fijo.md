@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N010-1: GIVEN una lista fija de `double` de magnitudes muy distintas y un tamaño de partición WHEN los parciales se calculan en 1 hilo y, en otra ejecución, en varios hilos y en orden inverso THEN la suma combinada tiene los mismos bits.
-- [ ] CA-N010-2: GIVEN una lista vacía THEN la suma es 0; GIVEN un tamaño de partición no positivo, `NaN` o infinito THEN excepción.
-- [ ] Determinismo: el resultado depende solo de los datos y del tamaño de partición, nunca del número de hilos.
-- [ ] Rendimiento: sin impacto esperado — suma lineal.
+- [x] CA-N010-1: GIVEN una lista fija de `double` de magnitudes muy distintas y un tamaño de partición WHEN los parciales se calculan en 1 hilo y, en otra ejecución, en varios hilos y en orden inverso THEN la suma combinada tiene los mismos bits. — `Combine_PartialsFromSeveralThreadsInReverseOrder_HasTheSameBitsAsOneThread`
+- [x] CA-N010-2: GIVEN una lista vacía THEN la suma es 0; GIVEN un tamaño de partición no positivo, `NaN` o infinito THEN excepción. — `Sum_EmptyList_IsPositiveZero`, `NonPositivePartitionSize_Throws`, `NonFiniteValue_Throws`
+- [x] Determinismo: el resultado depende solo de los datos y del tamaño de partición, nunca del número de hilos. — `Combine_AnyNumberOfThreads_HasTheSameBitsAsSum`, `Sum_CutSensitiveList_DependsOnThePartitionSize`
+- [x] Rendimiento: sin impacto esperado — suma lineal. — una pasada por los valores y otra por los parciales, sin reservas de memoria (revisión del código)
 
 ## Notas de implementación
 - `PartitionedSum` se queda en `TheGrass.Simulation.Numerics`: ADR-0021 D1 no la mueve a `ModApi`. `[decisión del usuario, 2026-12-03: confirmada la recomendada: queda en Simulation, como el reparto]`
@@ -62,6 +62,29 @@ PartitionedSumTests.NonPositivePartitionSize_Throws(partitionSize: 0) [FAIL]
 Con error! - Con error: 36, Superado: 0, Omitido: 0, Total: 36
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests` → `Con error: 0, Superado: 710, Omitido: 0, Total: 710`. `dotnet build` sin warnings (0 advertencias, 0 errores) y `dotnet format --verify-no-changes` sin cambios.
+Soak: aplazado hasta que exista SimCli.
+Refactor: no hace falta.
+
+**Desviaciones**:
+- Implementada en la sesión, sin subagentes (`.claude/rules/sesiones.md`, ahorro de tokens).
+- La rama es la de sesión (`sesion/dev-numeros-010`).
+- Manifiesto: reglas actualizadas de 2026-12-03c a 2026-12-04b (sin cambios en criterios ni alcance).
+- Soak aplazado hasta que exista SimCli (decisión del usuario).
+
+**Decisiones propias**:
+- API: `PartitionCount(valueCount, partitionSize)`, `Partial(values, partitionSize, partitionIndex)`, `Combine(partials)` y `Sum(values, partitionSize)` (las cuatro en un hilo; el reparto es de `IPartitionRunner`).
+- Particiones: tramos consecutivos del tamaño pedido; la última puede ser más corta. Cada una y la combinación se suman de la primera a la última, partiendo de `+0.0` (la suma vacía es `+0.0`; una de solo `-0.0` también).
+- `NaN`, infinito, tamaño no positivo, índice fuera de rango o número de valores negativo: `ArgumentOutOfRangeException`.
+- Valores finitos cuya suma desborda `double`: `OverflowException`, para que no salga ningún infinito (A-0004 D10).
+- Sin suma compensada (Kahan o por pares): se pide reproducibilidad, no más precisión.
+
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (2026-12-04).
+
+Sugerencias de la revisión:
+1. Ningún test fija que una suma de solo `-0.0` da `+0.0` (decisión propia anotada arriba).
+2. En `PartialsInReverseOrderOnThreads`, una excepción dentro de un hilo tumbaría el proceso de tests en lugar de hacer fallar el test: capturarla y relanzarla tras `Join`.
+3. La línea «Pruebas» cita CA-09 de tiempo (contador de días naturales), que no trata de reducciones: revisar la referencia.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
