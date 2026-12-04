@@ -38,12 +38,7 @@ internal sealed class ColumnStorage<T>
     }
 
     /// <summary>Appends one row with every value set to <paramref name="value"/>.</summary>
-    public void Append(T value)
-    {
-        ReserveRow();
-        Count++;
-        RowAt(Count - 1).Fill(value);
-    }
+    public void Append(T value) => InsertAt(Count, value);
 
     /// <summary>
     /// Makes room for one more row without adding it. Whoever writes several storages at once
