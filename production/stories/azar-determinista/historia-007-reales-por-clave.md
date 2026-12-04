@@ -1,7 +1,7 @@
 # Historia 007: Tiradas reales por clave
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3; `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), F3 y F8 (normales)
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09
+**Pruebas**: criterios de ADR-0005 y ADR-0004 D8
 **Requisitos**: TR-determinismo-002
 **ADR**: ADR-0005 — Azar determinista por clave (estado: aprobado); ADR-0004 D8 (estado: aprobado)
 **Resumen del ADR**: `Unit`, normal y Weibull por clave aplican las distribuciones de ADR-0004 a los 64 bits de `KeyedRandom`; una probabilidad calculada en ejecución se compara con `Unit(key) < p`.
@@ -80,7 +80,21 @@ Valores dorados: se obtuvieron antes de escribir el código de la historia aplic
 - Desbloquea: Ninguna en estas tres épicas
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado (no existe SimCli); desviación aceptada por el usuario
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado porque no existe SimCli (aceptada por el usuario); ADVISORY: `/story-readiness` no consta como ejecutada · **Evidencias**: `tests/Simulation.Tests/Randomness/KeyedDistributionsTests.cs`; al cerrar, tras `git merge main`: build con 0 advertencias, 1120 tests en verde, `dotnet format --verify-no-changes` sin cambios; test (`6812b43`) antes que implementación (`b1cd04a`); sin soak
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (ejecutada en la sesión de desarrollo); las 4 sugerencias quedan como TD-043 a TD-046 · **Captura revisada por**: N/A
+- **Línea «Pruebas»**: citaba CA-09 de `tiempo/pruebas.md`, que no trata de tiradas reales; sustituida al cerrar por «criterios de ADR-0005 y ADR-0004 D8» (decisión del usuario). La especificación no se ha tocado.
+- **Pendiente para ocio**: el punto en un anillo por clave (ocio F3) necesitará historia cuando se implemente ocio.
+
+## Decisiones fuera del diseño
+- Fachada de métodos de extensión sobre `KeyedRandom`: `Unit`, `StandardNormal`, `Weibull`, `UnitBelow` (`KeyedDistributions.cs`) · se queda, 2026-12-04
+- La comparación `Unit(key) < p` se llama `UnitBelow` y no es una sobrecarga de `Chance` (`KeyedDistributions.cs`) · se queda, 2026-12-04
+- `UnitBelow` lanza `ArgumentOutOfRangeException` con p fuera de [0, 1] o `NaN`; −0,0 cuenta como 0 (`KeyedDistributions.cs`) · se queda, 2026-12-04
+- El dominio de escala y forma de Weibull lo valida solo `Distributions` (`KeyedDistributions.cs`) · se queda, 2026-12-04
+- Orden de parámetros de `Weibull`: clave, escala, forma e índice opcional, 0 (`KeyedDistributions.cs`) · se queda, 2026-12-04
+- El punto en un anillo por clave no se expone (`KeyedDistributions.cs`) · se queda, 2026-12-04
