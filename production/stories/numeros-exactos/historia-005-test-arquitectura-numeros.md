@@ -1,7 +1,7 @@
 # Historia 005: El test de arquitectura prohíbe `float` y las matemáticas no deterministas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -81,7 +81,25 @@ Con error! - Con error: 50, Superado: 0, Omitido: 0, Total: 50
 - Desbloquea: historias 006 y 007 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no aplica: solo añade tests.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — no aplica.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4, más rendimiento (aplazados: ninguno) · **Desviaciones**: ninguna bloqueante; `/story-readiness` no ejecutado · **Evidencias**: `ForbiddenNumericApiTests`; tras traer `main` (con la 004), build sin warnings, `dotnet format --verify-no-changes` sin cambios y 306/306 tests en verde, sin hallazgos en `Simulation` ni `ModApi`; lista de exención vacía. Soak: no aplica (sin cambios en `src/Simulation` ni `data/`).
+**Historial**: `2b37b20` test → `049747c` test → `fd364da` feat.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+### Pendiente de decisión del usuario (sugerencias 1 y 2 de la revisión, sin implementar)
+1. Los miembros de `System.Double` equivalentes a los prohibidos de `System.Math` (p. ej. `double.Exp`, `double.Pow`) no se marcan: falta decidir cómo taparlo.
+2. `System.Numerics.Vector2/3/4`, `Quaternion` y `Matrix4x4` no se marcan por su nombre: falta decidir cómo taparlo.
+
+El resto de sugerencias de la revisión no es obligatorio y no genera deuda técnica; su texto no está en el repositorio ni llegó a la sesión de cierre.
+
+## Decisiones fuera del diseño
+Se enseñarán juntas al usuario al cerrar la épica.
+- «Almacenar» en un tipo exento son sus campos y las instrucciones de almacén listadas arriba; la aritmética sobre valores ya cargados no se detecta dentro de él (`ForbiddenApiScanner`) · se queda la recomendada, 2026-12-04
+- La exención casa por nombre completo exacto, sin tipos anidados ni generados (`ForbiddenApiScanner`) · se queda la recomendada, 2026-12-04
+- `ModApi` se analiza siempre con la lista vacía (`ForbiddenNumericApiTests`) · se queda la recomendada, 2026-12-04
+- De `System.Numerics` solo se prohíben `Vector` y `Vector<T>` (`ForbiddenApiScanner`) · se queda la recomendada, 2026-12-04; ampliarlo es la pendiente 2
