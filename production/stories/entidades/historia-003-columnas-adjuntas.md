@@ -1,7 +1,7 @@
 # Historia 003: Columnas adjuntas con un dueño cada una
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-E003-1: tras altas, bajas y compactación aleatorias, todas las columnas tienen la longitud de la tabla y cada fila sigue con su id.
-- [ ] CA-E003-2: una columna adjunta se declara con su sistema dueño y valor inicial; las filas nuevas y las ya existentes lo reciben; los demás obtienen solo la vista de lectura.
-- [ ] CA-E003-3: columna ancha de `filas × ancho` con ancho fijado al crearla (atributos × categorías), alineada igual; ancho ≤ 0 → `ArgumentOutOfRangeException`.
-- [ ] Tipo de valor: sistema dueño vacío → `ArgumentException`; añadir columnas con el registro de la tabla cerrado → `InvalidOperationException`; sin valor inicial, la fila nueva recibe `default`. `[PREGUNTA: aplicada la recomendada]`
+- [x] CA-E003-1: tras altas, bajas y compactación aleatorias, todas las columnas tienen la longitud de la tabla y cada fila sigue con su id. (`RandomAddsRemovalsAndCompactions_KeepEveryColumnAlignedWithTheIds`)
+- [x] CA-E003-2: una columna adjunta se declara con su sistema dueño y valor inicial; las filas nuevas y las ya existentes lo reciben; los demás obtienen solo la vista de lectura. (`AddColumn_OnATableWithRows_GivesTheInitialValueToOldAndNewRows`, `NewRow_AfterCompaction_GetsTheInitialValueNotALeftover`, `Columns_OfDifferentOwners_AreIndependent`, `ReadOnlyView_FollowsTheColumnThroughStructuralChanges`, `ReadOnlyViews_OfferNoWayToWrite`)
+- [x] CA-E003-3: columna ancha de `filas × ancho` con ancho fijado al crearla (atributos × categorías), alineada igual; ancho ≤ 0 → `ArgumentOutOfRangeException`. (`WideColumn_HasRowsTimesWidthValuesWithTheInitialOne`, `WideColumn_CompactionMovesWholeRows_AndTheViewSeesThem`, `AddWideColumn_WidthNotPositive_Throws`)
+- [x] Tipo de valor: sistema dueño vacío → `ArgumentException`; añadir columnas con el registro de la tabla cerrado → `InvalidOperationException`; sin valor inicial, la fila nueva recibe `default`. `[PREGUNTA: aplicada la recomendada]` (`AddingAColumn_WithoutAnOwnerSystem_Throws`, `AddingAColumn_AfterTheRegistryIsClosed_Throws`, `ColumnsWithoutAnInitialValue_GiveNewRowsTheDefault`)
 
 ## Notas de implementación
 - Los mods no adjuntan columnas: su estado es privado (ADR-0021 D7; historia 012).
@@ -41,6 +41,7 @@
 - src/Simulation/Entities/EntityTable.cs
 - src/Simulation/Entities/Column.cs
 - src/Simulation/Entities/WideColumn.cs
+- src/Simulation/Entities/ColumnStorage.cs
 - tests/Simulation.Tests/Entities/AttachedColumnTests.cs
 
 ## Casos de prueba
@@ -61,6 +62,25 @@ Con error! - Con error: 24, Superado: 2, Omitido: 0, Total: 26
 ```
 Los 2 que pasan en rojo son `ReadOnlyViews_OfferNoWayToWrite` (dos tipos): comprueban la superficie pública de las vistas, que ya fijan las firmas; guardan contra que se les añada escritura.
 **Verde final** (lo rellena /dev-story):
+`dotnet build`: 0 advertencias, 0 errores · `dotnet test tests/Simulation.Tests`: 1264 de 1264 · `dotnet format --verify-no-changes`: sin cambios · `1757a2c` (test) antes que `3f2828b` (feat) · sin refactor aparte.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- Manifiesto actualizado de 2026-12-03c a 2026-12-04c (opción a); en las reglas de la historia solo se añaden dos prohibiciones que ya estaban en el manifiesto.
+- Implementada por la propia sesión, sin subagente (`.claude/rules/sesiones.md`, «Sin subagentes por defecto»).
+- `/story-readiness` no consta ejecutado.
+- Quinto archivo, `ColumnStorage.cs`, no previsto en la lista (dentro del límite de 6 y de las rutas reclamadas).
+
+## Decisiones propias
+- La propiedad de escritura es el propio objeto: `AddColumn`/`AddWideColumn` devuelven la columna escribible y el dueño entrega a los demás `ReadOnlyView`; la tabla no tiene búsqueda de columnas por nombre ni por dueño (`EntityTable.cs`).
+- Las vistas de lectura son clases selladas aparte, no una interfaz, para que no se puedan convertir a la columna escribible (`Column.cs`, `WideColumn.cs`).
+- El registro se cierra solo con `CloseColumnRegistry` (idempotente); un alta no lo cierra, así que se pueden adjuntar columnas a tablas con filas (`EntityTable.cs`).
+- Dueño nulo o en blanco se rechaza; no se valida el formato `<sistema>.<proceso>` ni se limita a una columna por dueño (`EntityTable.cs`).
+- Al adjuntar, el valor inicial lo reciben también las filas marcadas sin compactar (`EntityTable.cs`).
+- Columna ancha: un único valor inicial para todas las posiciones; `Count` son filas, `Rows` los `Count × Width` valores y `RowAt` una fila (`WideColumn.cs`).
+- Regla de recorrido (TD-062): los `Span` de 0 a `Count` incluyen las filas marcadas y no están protegidos; se recorre con `LiveRows` o se consulta `IsRemoved`; un `Span` o `ref` vale hasta el siguiente alta o compactación. Fijada en el comentario de `Column<T>` y en `ColumnSpans_HoldMarkedRowsUntilCompaction_AndLiveRowsSkipsThem`.
+- Al compactar solo se limpia la cola si el tipo contiene referencias (TD-063) (`ColumnStorage.cs`).
+- Ids y marcas usan `ColumnStorage` directamente, sin dueño; el coste de `Compact` medido en la 002 no se ha vuelto a medir (`EntityTable.cs`).
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-002-bajas-y-compactacion.md
