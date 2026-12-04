@@ -66,6 +66,18 @@ public class ModApiSurfaceTests
     }
 
     [Fact]
+    public void Describe_ListsGenericConstraintsVarianceAndNullDefaults()
+    {
+        const string Variant = "TheGrass.Simulation.Tests.Arquitectura.ISurfaceFixtureVariance`2[TInput,TOutput]";
+
+        var actual = ModApiSurface.Describe([typeof(ISurfaceFixtureVariance<,>)]);
+
+        Assert.Contains(
+            Variant + " type interface<in TInput : class, System.IDisposable, new(), out TOutput>", actual);
+        Assert.Contains(Variant + " method abstract System.Void Name(System.String label = default)", actual);
+    }
+
+    [Fact]
     public void AssertMatches_SameSurface_Passes()
     {
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
@@ -275,6 +287,12 @@ public sealed class SurfaceFixture : IDisposable
     public void Dispose()
     {
     }
+}
+
+public interface ISurfaceFixtureVariance<in TInput, out TOutput>
+    where TInput : class, IDisposable, new()
+{
+    void Name(string? label = null);
 }
 
 public enum SurfaceFixtureKind : byte
