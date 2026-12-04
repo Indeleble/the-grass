@@ -13,14 +13,15 @@ public sealed class ChildTable<TParentId, TRow>
 {
     private readonly ColumnStorage<TParentId> _parents = new();
     private readonly ColumnStorage<int> _orders = new();
-    private readonly ColumnStorage<TRow> _rows = new();
+    private readonly ColumnStorage<TRow> _rows;
 
     public ChildTable()
+        : this(null)
     {
     }
 
     /// <summary>For tests: runs before the row data grows, so that growth can be made to fail.</summary>
-    internal ChildTable(Action beforeRowGrowth) => throw new NotImplementedException();
+    internal ChildTable(Action? beforeRowGrowth) => _rows = new(beforeGrowth: beforeRowGrowth);
 
     public int Count => _parents.Count;
 
