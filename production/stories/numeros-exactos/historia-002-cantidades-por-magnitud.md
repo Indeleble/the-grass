@@ -1,13 +1,13 @@
 # Historia 002: Cantidades en `long` por magnitud
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/numeros-exactos-002-cantidades-por-magnitud
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-002
+> **Versión del manifiesto**: 2026-12-03d
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0004 (D1, D2, «Criterios de validación» 10)
@@ -20,7 +20,8 @@
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: toda cantidad que se conserva o acumula es `long` en cm³, g, 0,1 L o ms; aritmética `checked`; intermedios en 128 bits.
-- Prohibido: acumular en `double`; mm³.
+- Obligatorio (`ModApi`): solo BCL; las cantidades viven en `TheGrass.ModApi.Numerics`, una sola implementación que `Simulation` usa; mismas prohibiciones numéricas y de azar que `Simulation`.
+- Prohibido: acumular en `double`; mm³; `float`; paquetes externos; referenciar Godot, `Simulation`, `Content`, `Presentation` o `Game`; duplicar los tipos en `Simulation`.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -53,6 +54,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~QuantityTests"`, con solo las firmas (cuerpos con `NotImplementedException`):
+```
+Subtract_ResultOutsideLong_ThrowsOverflowException(magnitude: "Duration", left: 0, right: -9223372036854775808)
+   Expected: typeof(System.OverflowException)
+   Actual:   typeof(System.NotImplementedException)
+   at TheGrass.ModApi.Numerics.Duration.op_Subtraction(Duration left, Duration right)
+ToVolume_ResultOutsideLong_ThrowsOverflowException(tenthsOfLitre: -92233720368547759)
+   at TheGrass.ModApi.Numerics.WaterVolume.ToVolume()
+Con error! - Con error: 77, Superado: 4, Omitido: 0, Total: 81
+```
+Fallan con `NotImplementedException`: `Add_*`, `Subtract_*`, `Compare_*`, `ToVolume_*` y `Default_IsZeroInItsUnit`. Los 4 que ya pasan son `Operators_OnlyAcceptTheirOwnMagnitude`: guarda estructural de «mezclar magnitudes no compila», que las propias firmas cumplen; no prueba comportamiento.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
