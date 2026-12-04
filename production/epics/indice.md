@@ -5,17 +5,17 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 | Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 16 | 15 | 1 | 0 | Lista |
-| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 6 | 2 | 0 | Lista |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 5 | 12 (4) | 0 | Lista |
+| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 7 | 1 | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 6 | 11 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 0 | 15 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 25 | 3 | 22 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 0 | 15 (1) | 1 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 12 | 1 | 10 | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 12 | 2 | 9 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 0 | 14 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 0 | 13 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **162** | **30** | **126 (6)** | **6** | |
+| **Total** | | | **162** | **33** | **123 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -82,4 +82,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-30 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). TD-040 (`x-flujo` sin comprobar) necesita historia. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
+33 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). TD-040 (`x-flujo` sin comprobar) necesita historia. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).

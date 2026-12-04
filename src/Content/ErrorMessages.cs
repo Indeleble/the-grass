@@ -16,6 +16,12 @@ internal static class ErrorMessages
     public const string SuffixOnNaturalField = "el nombre acaba en «_mundo» pero «x-clase» es «natural»";
     public const string SuffixBeforeUnit = "«_mundo» va al final, tras la unidad";
     public const string SchemaWithoutOwner = "el esquema no declara su sistema dueño";
+    public const string RepeatedName = "clave repetida";
+    public const string NumberTooLarge = "número demasiado grande";
+    public const string NotANumber = "debe ser un número";
+    public const string NotAMultipleOfUnit = "no es múltiplo de la unidad mínima";
+    public const string AmountOutOfRange = "valor fuera del rango admitido";
+    public const string NotAFactor = "debe ser un número o una fracción «n/d» con «d» distinto de 0";
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
