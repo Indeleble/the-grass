@@ -28,6 +28,7 @@
 - [ ] CA-N003-2: GIVEN un solo `Take(1_000_000_000, 1461/240)` THEN entrega ⌊10⁹·1461/240⌋ = 6.087.500.000 con resto 0.
 - [ ] CA-N003-3: GIVEN un acumulador a mitad de una serie WHEN se reconstruye otro desde su `Remainder` THEN los dos entregan la misma secuencia; GIVEN un resto fuera de [0, denominador) al reconstruir THEN se rechaza.
 - [ ] CA-N003-4: GIVEN `cantidad × numerador` mayor que `long.MaxValue` pero con cociente que cabe THEN el resultado es exacto; si el cociente no cabe, excepción.
+- [ ] CA-N003-5 (decisión del usuario, 2026-12-04): GIVEN un resto fuera de [0, denominador) al reconstruir THEN `ArgumentOutOfRangeException`; GIVEN un cociente que no cabe en `long` THEN `OverflowException`; GIVEN `default` THEN es un acumulador con resto 0 (como uno nuevo); GIVEN `Take` con cantidad negativa THEN `ArgumentOutOfRangeException` (un acto entrega y no devuelve; los ajustes se hacen con la resta de cantidades).
 - [ ] Determinismo: la misma serie de actos da la misma secuencia de entregas y de restos.
 - [ ] Rendimiento: sin impacto esperado — una división entera por acto.
 
