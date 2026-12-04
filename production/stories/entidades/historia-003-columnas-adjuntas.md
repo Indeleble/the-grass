@@ -1,7 +1,7 @@
 # Historia 003: Columnas adjuntas con un dueño cada una
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -27,7 +27,7 @@
 - [x] CA-E003-1: tras altas, bajas y compactación aleatorias, todas las columnas tienen la longitud de la tabla y cada fila sigue con su id. (`RandomAddsRemovalsAndCompactions_KeepEveryColumnAlignedWithTheIds`)
 - [x] CA-E003-2: una columna adjunta se declara con su sistema dueño y valor inicial; las filas nuevas y las ya existentes lo reciben; los demás obtienen solo la vista de lectura. (`AddColumn_OnATableWithRows_GivesTheInitialValueToOldAndNewRows`, `NewRow_AfterCompaction_GetsTheInitialValueNotALeftover`, `Columns_OfDifferentOwners_AreIndependent`, `ReadOnlyView_FollowsTheColumnThroughStructuralChanges`, `ReadOnlyViews_OfferNoWayToWrite`)
 - [x] CA-E003-3: columna ancha de `filas × ancho` con ancho fijado al crearla (atributos × categorías), alineada igual; ancho ≤ 0 → `ArgumentOutOfRangeException`. (`WideColumn_HasRowsTimesWidthValuesWithTheInitialOne`, `WideColumn_CompactionMovesWholeRows_AndTheViewSeesThem`, `AddWideColumn_WidthNotPositive_Throws`)
-- [x] Tipo de valor: sistema dueño vacío → `ArgumentException`; añadir columnas con el registro de la tabla cerrado → `InvalidOperationException`; sin valor inicial, la fila nueva recibe `default`. `[PREGUNTA: aplicada la recomendada]` (`AddingAColumn_WithoutAnOwnerSystem_Throws`, `AddingAColumn_AfterTheRegistryIsClosed_Throws`, `ColumnsWithoutAnInitialValue_GiveNewRowsTheDefault`)
+- [x] Tipo de valor: sistema dueño vacío → `ArgumentException`; añadir columnas con el registro de la tabla cerrado → `InvalidOperationException`; sin valor inicial, la fila nueva recibe `default`. `[decisión del usuario, 2026-12-04: confirmada la recomendada]` (`AddingAColumn_WithoutAnOwnerSystem_Throws`, `AddingAColumn_AfterTheRegistryIsClosed_Throws`, `ColumnsWithoutAnInitialValue_GiveNewRowsTheDefault`)
 
 ## Notas de implementación
 - Los mods no adjuntan columnas: su estado es privado (ADR-0021 D7; historia 012).
@@ -81,6 +81,14 @@ Los 2 que pasan en rojo son `ReadOnlyViews_OfferNoWayToWrite` (dos tipos): compr
 - Regla de recorrido (TD-062): los `Span` de 0 a `Count` incluyen las filas marcadas y no están protegidos; se recorre con `LiveRows` o se consulta `IsRemoved`; un `Span` o `ref` vale hasta el siguiente alta o compactación. Fijada en el comentario de `Column<T>` y en `ColumnSpans_HoldMarkedRowsUntilCompaction_AndLiveRowsSkipsThem`.
 - Al compactar solo se limpia la cola si el tipo contiene referencias (TD-063) (`ColumnStorage.cs`).
 - Ids y marcas usan `ColumnStorage` directamente, sin dueño; el coste de `Compact` medido en la 002 no se ha vuelto a medir (`EntityTable.cs`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado porque aún no existe SimCli (aceptada por el usuario); `ColumnStorage.cs` fuera de «Archivos», dentro del límite de 6 (aceptada); `/story-readiness` no consta · **Evidencias**: `tests/Simulation.Tests/Entities/AttachedColumnTests.cs`; tras `git merge main`, build 0 advertencias, 1299 de 1299 tests y `dotnet format --verify-no-changes` sin cambios; `1757a2c` (test) antes que `3f2828b` (feat); refactor aparte `b94c01c`, posterior al «Verde final»
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (sesión de desarrollo) · **Captura revisada por**: N/A
+**Sugerencias de la revisión**: la 2 (`WideColumn.Rows` confunde) resuelta en `b94c01c` (renombrado a `Values`), no va a deuda; las 1, 3, 4, 5 y 6 anotadas como TD-078 a TD-082. TD-062 y TD-063 cerradas.
+
+## Decisiones fuera del diseño
+- Todas las de «Decisiones propias» y el comportamiento del tipo de valor del cuarto criterio · se quedan, 2026-12-04 (decisión del usuario: la recomendada)
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-002-bajas-y-compactacion.md
