@@ -68,6 +68,7 @@ Fallan con `NotImplementedException`: `Add_*`, `Subtract_*`, `Compare_*`, `ToVol
 **Verde final** (lo rellena /dev-story):
 `dotnet build`: 0 advertencias, 0 errores · `dotnet format --verify-no-changes`: sin cambios · `dotnet test tests/Simulation.Tests`: `Con error: 0, Superado: 125, Omitido: 0, Total: 125`.
 Refactor: no hace falta; las cuatro estructuras se parecen porque cada magnitud es un tipo distinto (ADR-0004), y una base genérica sería más compleja que lo repetido.
+Refactor de los tests tras `/revisar-codigo` (decisión del usuario, 2026-12-04), sin cambio de comportamiento: lista de magnitudes en una sola fuente y nombres más claros en `QuantityTests.cs`; build y formato limpios, 125 tests en verde.
 
 ## Desviaciones
 - Implementada por la propia sesión, sin `godot-csharp-specialist`: `sesiones.md` («Sin subagentes por defecto»).
