@@ -1,7 +1,7 @@
 # Historia 014: Cantidades y `Ratio` comparables
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -67,7 +67,7 @@ Con error! - Con error:    64, Superado:     0, Omitido:     0, Total:    64
 Cobertura (`ComparableTests`): CA-N014-1 `CompareTo_Magnitude_AgreesWithItsOperators`; CA-N014-2 `DefaultComparer_Magnitude_OrdersByAmountInTheSmallestUnit`; CA-N014-3 `CompareTo_Ratio_OrdersByExactValue`, `CompareTo_RatiosOfTheSameValue_ReturnsZero`, `CompareTo_DefaultRatioAndConstructedZero_ReturnsZero`, `Sort_Ratios_OrdersByExactValue`, `Operators_Ratio_AgreeWithCompareTo`; CA-N014-4 `QuantityTests`, `RatioTests` y `RatioDefaultTests` sin modificar; determinismo `Sort_SameMagnitudesInTwoStartingOrders_GivesTheSameResult` y `Sort_SameRatiosInTwoStartingOrders_GivesTheSameResult`. Rendimiento: por inspección del código, sin medición.
 
 **Desviaciones y decisiones propias**:
-- `[PREGUNTA: aplicada la recomendada — añadir <, >, <= y >= a Ratio]` El analizador CA1036 (warning como error) los exige a un tipo con `IComparable<T>` y la historia no los nombraba (`src/ModApi/Numerics/Ratio.cs`). La alternativa era suprimir la regla. Amplían la superficie de `ModApi`: la historia 011 debe incluirlos.
+- Añadir `<`, `>`, `<=` y `>=` a `Ratio` (decisión del usuario, 2026-12-04). El analizador CA1036 (warning como error) los exige a un tipo con `IComparable<T>` y la historia no los nombraba (`src/ModApi/Numerics/Ratio.cs`). La alternativa era suprimir la regla. Amplían la superficie de `ModApi`: la historia 011 debe incluirlos.
 - Implementada por la propia sesión, sin `godot-csharp-specialist` (`.claude/rules/sesiones.md`, sin subagentes por defecto).
 - Sin refactor: no hizo falta.
 - Sin `/soak-test`: solo cambia tipos de `ModApi`, no el estado de la simulación, y SimCli aún no existe.
@@ -77,7 +77,14 @@ Cobertura (`ComparableTests`): CA-N014-1 `CompareTo_Magnitude_AgreesWithItsOpera
 - Va antes que: cualquier historia que ordene cantidades o fracciones (la primera prevista, numeros-exactos 003)
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin soak: SimCli aún no existe; desviación aceptada por el usuario.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: sin `/soak-test` hasta que exista SimCli (aceptada por el usuario, 2026-12-04) · **Evidencias**: `tests/Simulation.Tests/Numerics/ComparableTests.cs`; `dotnet test tests/Simulation.Tests` 189 de 189; `dotnet build --no-incremental` con 0 advertencias; `dotnet format --verify-no-changes` sin cambios; test (068d832) antes que implementación (f20c154). Sin soak ni capturas.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (2026-12-04), sin cambios obligatorios. Sugerencia 1 (helper en el test): no se aplica. Sugerencia 2 (la historia 011 debe citar la 014): la hace la sesión principal; pendiente. · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- `Ratio` expone `<`, `>`, `<=` y `>=`, exigidos por CA1036 (`src/ModApi/Numerics/Ratio.cs`); amplían la superficie de `ModApi` y la historia 011 debe incluirlos · se queda, 2026-12-04
