@@ -34,6 +34,7 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — acequias con trazado libre (S-7c)](spike-acequias-libres.md) | borrador | 2026-12-03 | 1 |
 | [Spike — núcleo de canales con 2.000 acequias (S-7d)](spike-nucleo-canales.md) | borrador | 2026-12-03 | 3 |
 | [Spike — pérdida local de la compuerta (S-7e)](spike-compuerta.md) | borrador | 2026-12-03 | 4 |
+| [Spike — estabilidad del núcleo del agua (S-7f)](spike-estabilidad-agua.md) | borrador | 2026-12-03 | 6 |
 | [Spike — carga de mods (SP-10)](spike-mods.md) | borrador | 2026-12-03 | 5 |
 | [Análisis de los huecos TR-guardado-006 y TR-partida-002](analisis-huecos-guardado-partida.md) | borrador | 2026-12-03 | 0 |
 <!-- indice:fin -->
