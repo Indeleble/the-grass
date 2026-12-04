@@ -1,13 +1,13 @@
 # Historia 009: Distribuciones reales sobre `DetMath`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/numeros-exactos-009-distribuciones
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-009
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3 (punto en el anillo); criterios de ADR-0004 (D8, «Criterios de validación» 1 y 4)
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: reales en `double` por `DetMath`; cambiar un bit de una distribución sube `DetMath.Version`.
-- Prohibido: generador con estado, `System.Random`, trascendentes de `System.Math`.
+- Prohibido: generador con estado, `System.Random`, trascendentes de `System.Math` y sus otras vías (otros tipos numéricos, relojes, hash por proceso; lista de `ForbiddenApiScanner.cs`).
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -43,6 +43,9 @@
 
 ## Archivos
 - src/ModApi/Numerics/Distributions.cs
+- src/ModApi/Numerics/DetMath.cs
+- tests/Simulation.Tests/Numerics/DetMathExpLogTests.cs
+- tests/Simulation.Tests/Numerics/DetMathPowAndConversionTests.cs
 - tests/Simulation.Tests/Numerics/DistributionsTests.cs
 - tests/Simulation.Tests/Numerics/NormalReference.cs
 
@@ -52,6 +55,19 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DistributionsTests|FullyQualifiedName~DetMathExpLogTests|FullyQualifiedName~DetMathPowAndConversionTests"`, con `Distributions` solo en firmas (`NotImplementedException`) y `DetMath` sin tocar.
+```
+DistributionsTests.OpenUnit_IsTheOddMultipleOfTwoToMinus53(bits: 0, ...) [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+DistributionsTests.Weibull_ScaleOrShapeOutsideDomain_Throws(scale: 0, shape: 2) [FAIL]
+  Assert.Throws() Failure: Exception type was not an exact match
+DetMathExpLogTests.Log_OnTheAddedStretches_IsWithinRelativeToleranceOfReference [FAIL]
+  System.ArgumentOutOfRangeException : The argument must be in [2,3283064365386963E-10, 22,18070977791825].
+DetMathExpLogTests.Exp_BelowTheFirstDomain_IsWithinRelativeToleranceOfReference [FAIL]
+  System.ArgumentOutOfRangeException : The argument must be in [-20, 2].
+Con error: 46, Superado: 97, Total: 143
+```
+Pasan ya en el rojo los casos que comprueban la propia referencia (código de test). Los vectores dorados se congelan después de que el error pase, como en las historias 007 y 008: sus tablas entran vacías.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

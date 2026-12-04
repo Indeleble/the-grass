@@ -9,11 +9,17 @@ namespace TheGrass.Simulation.Tests.Numerics;
 
 public class DetMathExpLogTests
 {
-    // Declared domain: what SP-4 measured in its loads W2-W5 (story 007, ADR-0004 D6).
+    // First domain: what SP-4 measured in its loads W2-W5 (story 007, ADR-0004 D6). Its golden vectors stay frozen.
     private const double ExpMin = -20.0;
     private const double ExpMax = 2.0;
     private const double LogMin = 1.0 / 4294967296.0; // 2^-32
     private const double LogMax = 22.18070977791825; // 32 ln 2 = -ln(2^-32)
+
+    // Declared domain since story 009: what the distributions need from every OpenUnit and a Weibull shape >= 1.
+    private const double WideExpMin = -37.0;
+    private const double WideExpMax = 4.0;
+    private const double WideLogMin = 1.0 / 9007199254740992.0; // 2^-53, the smallest OpenUnit
+    private const double WideLogMax = 36.7368005696771; // 53 ln 2 = -ln(2^-53)
 
     private const double Ln2 = 0.69314718055994530942;
     private const double Sqrt2 = 1.41421356237309504880;
@@ -65,8 +71,8 @@ public class DetMathExpLogTests
     }
 
     [Theory]
-    [InlineData(-20.000000000000004)]
-    [InlineData(2.0000000000000004)]
+    [InlineData(-37.00000000000001)]
+    [InlineData(4.000000000000001)]
     [InlineData(-1e300)]
     [InlineData(1e300)]
     [InlineData(double.NaN)]
@@ -78,8 +84,8 @@ public class DetMathExpLogTests
     }
 
     [Theory]
-    [InlineData(2.328306436538696e-10)]
-    [InlineData(22.180709777918253)]
+    [InlineData(1.1102230246251564e-16)]
+    [InlineData(36.73680056967711)]
     [InlineData(double.Epsilon)]
     [InlineData(0.0)]
     [InlineData(-1.0)]
@@ -97,6 +103,44 @@ public class DetMathExpLogTests
     public void Log_NegativeZero_Throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => DetMath.Log(-0.0));
+    }
+
+    // Below -20 the 28 places of decimal leave e^x too few digits, so the reciprocal is compared with e^-x.
+    [Fact]
+    public void Exp_BelowTheFirstDomain_IsWithinRelativeToleranceOfReference()
+    {
+        foreach (double x in ExpAddedBelow().Concat(Grid(WideExpMin, ExpMin)))
+        {
+            AssertClose(DecimalReference.Exp(-x), DecimalReference.FromDouble(1.0 / DetMath.Exp(x)), RelativeTolerance, x);
+        }
+    }
+
+    [Fact]
+    public void Exp_AboveTheFirstDomain_IsWithinRelativeToleranceOfReference()
+    {
+        var arguments = ExpAddedAbove().Concat(Grid(ExpMax, WideExpMax));
+
+        AssertRelativeError(DetMath.Exp, DecimalReference.Exp, arguments, RelativeTolerance);
+    }
+
+    [Fact]
+    public void Log_OnTheAddedStretches_IsWithinRelativeToleranceOfReference()
+    {
+        var arguments = LogAdded().Concat(Grid(WideLogMin, LogMin)).Concat(Grid(LogMax, WideLogMax));
+
+        AssertRelativeError(DetMath.Log, DecimalReference.Log, arguments, RelativeTolerance);
+    }
+
+    [Fact]
+    public void Exp_GoldenVectorsOfTheAddedStretches_AreBitIdentical()
+    {
+        AssertGoldenVectors(DetMath.Exp, ExpAddedBelow().Concat(ExpAddedAbove()), DetMathGoldenVectors.ExpAdded);
+    }
+
+    [Fact]
+    public void Log_GoldenVectorsOfTheAddedStretches_AreBitIdentical()
+    {
+        AssertGoldenVectors(DetMath.Log, LogAdded(), DetMathGoldenVectors.LogAdded);
     }
 
     [Fact]
@@ -211,6 +255,51 @@ public class DetMathExpLogTests
             .SelectMany(e => Enumerable.Range(0, 128).Select(j => Math.ScaleB(1.0 + (j / 128.0), e)))
             .Where(x => x <= LogMax);
 
+    // The added stretches: their edges, both sides of every change of n or of binary exponent, and a spread sample.
+    private static IEnumerable<double> ExpAddedBelow()
+    {
+        double[] edges = [WideExpMin, Math.BitIncrement(WideExpMin), -36.7368005696771, Math.BitDecrement(ExpMin)];
+        var reductionChanges = Enumerable.Range(-53, 24)
+            .Select(k => (k + 0.5) * Ln2)
+            .SelectMany(x => new[] { Neighbour(x, -4), Neighbour(x, 4) });
+        var sample = Enumerable.Range(1, SampleSize).Select(i => WideExpMin + ((ExpMin - WideExpMin) * Spread(i)));
+
+        return edges.Concat(reductionChanges).Concat(sample);
+    }
+
+    private static IEnumerable<double> ExpAddedAbove()
+    {
+        double[] edges = [Math.BitIncrement(ExpMax), Math.BitDecrement(WideExpMax), WideExpMax];
+        var reductionChanges = Enumerable.Range(3, 3)
+            .Select(k => (k + 0.5) * Ln2)
+            .SelectMany(x => new[] { Neighbour(x, -4), Neighbour(x, 4) });
+        var sample = Enumerable.Range(1, SampleSize).Select(i => ExpMax + ((WideExpMax - ExpMax) * Spread(i)));
+
+        return edges.Concat(reductionChanges).Concat(sample);
+    }
+
+    private static IEnumerable<double> LogAdded()
+    {
+        double[] edges =
+        [
+            WideLogMin, Math.BitIncrement(WideLogMin), Math.BitDecrement(LogMin), Math.BitIncrement(LogMax), 32.0,
+            Math.BitDecrement(32.0), Math.BitDecrement(WideLogMax), WideLogMax,
+        ];
+        var mantissaSplits = Enumerable.Range(-53, 21)
+            .Select(e => Math.ScaleB(Sqrt2, e))
+            .SelectMany(x => new[] { x, Math.BitIncrement(x) });
+        var exponentChanges = Enumerable.Range(-52, 20)
+            .Select(e => Math.ScaleB(1.0, e))
+            .SelectMany(x => new[] { Math.BitDecrement(x), x });
+        var sample = Enumerable.Range(1, SampleSize)
+            .Select(i => Math.ScaleB(1.0 + Spread(i), (i * 7 % 20) - 52));
+
+        return edges.Concat(mantissaSplits).Concat(exponentChanges).Concat(sample);
+    }
+
+    private static IEnumerable<double> Grid(double from, double to) =>
+        Enumerable.Range(0, 1001).Select(i => i == 1000 ? to : from + ((to - from) * i / 1000.0));
+
     private static bool IsNeighbourOfOne(double x) => x == Math.BitDecrement(1.0) || x == Math.BitIncrement(1.0);
 
     // The table lists the arguments too, so a change in the generators cannot silently change what is frozen.
@@ -290,6 +379,10 @@ public class DetMathExpLogTests
 /// </summary>
 file static class DetMathGoldenVectors
 {
+    public const string ExpAdded = "";
+
+    public const string LogAdded = "";
+
     public const string Exp = """
         C034000000000000:3E21B48655F37267 C033FFFFFFFFFFFF:3E21B48655F37279 BFF0000000000000:3FD78B56362CEF38
         8000000000000001:3FF0000000000000 8000000000000000:3FF0000000000000 0000000000000000:3FF0000000000000

@@ -8,7 +8,7 @@ namespace TheGrass.Simulation.Tests.Numerics;
 
 public class DetMathPowAndConversionTests
 {
-    // Domain of Log, inherited by the base of the real power.
+    // Edges of the first domain of Log; the frozen sample of the real power is built on them.
     private const double LogMin = 1.0 / 4294967296.0; // 2^-32
     private const double LogMax = 22.18070977791825; // 32 ln 2
 
@@ -111,7 +111,7 @@ public class DetMathPowAndConversionTests
         }
     }
 
-    // Base ten squared is outside the domain of the real power (2 ln 10 > 2), not of the integer one.
+    // Base ten squared is outside the domain of the real power (2 ln 10 > 4), not of the integer one.
     [Fact]
     public void Pow_IntegerExponent_IsNotBoundByTheDomainOfExp()
     {
@@ -155,10 +155,10 @@ public class DetMathPowAndConversionTests
 
     // The base must be in the domain of Log, and exponent * ln(base) in the domain of Exp.
     [Theory]
-    [InlineData(1e-10, 0.5)]
-    [InlineData(23.0, 0.5)]
+    [InlineData(1e-17, 0.5)]
+    [InlineData(37.0, 0.5)]
     [InlineData(10.0, 2.0)]
-    [InlineData(0.5, 30.0)]
+    [InlineData(0.5, 54.0)]
     [InlineData(2.0, double.NaN)]
     [InlineData(2.0, double.PositiveInfinity)]
     [InlineData(1.0, double.PositiveInfinity)]
