@@ -1,13 +1,13 @@
 # Historia 018: Errores en las migraciones
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/registro-de-contenido-018-errores-en-las-migraciones
+> **Rama**: sesion/dev-contenido-018
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -44,6 +44,11 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SchemaMigrationTests" --logger "console;verbosity=minimal"`
+- `Register_StepThatCouldNeverRun_IsRejected` (0, -1, 3, 4, `int.MinValue`, `int.MaxValue`): `Assert.Throws() Failure: No exception was thrown · Expected: typeof(System.ArgumentOutOfRangeException)`
+- `TryMigrate_StepThatThrows_FailsNamingFileAndStartingVersion` (1, 2): `System.InvalidOperationException : boom`
+- `TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile` (4 archivos) y `TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile`: la excepción sale de `TryMigrate`
+- Resumen: `Con error: 13, Superado: 26, Total: 39`. `Register_StepBelowTheCurrentVersion_IsAccepted` (1, 2) ya pasaba: guarda la frontera aceptada.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
