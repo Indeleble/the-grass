@@ -1,13 +1,13 @@
 # Historia 004: Elección ponderada en orden fijo y muestreo por rechazo
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-004-eleccion-ponderada-y-rechazo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-004
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3 «Sorteo»; `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), F7
@@ -20,6 +20,8 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: elección ponderada en orden fijo; rechazo con máximo de intentos de `data/`.
+- Obligatorio: azar por clave sin estado, con `KeyedRandom` inyectado, nunca estático; `KeyedRandom`, `WorldSeed` y `RollKey` viven en `Simulation`.
+- Obligatorio: reducciones de `double` en orden fijo; ningún `NaN` ni infinito en el estado.
 - Prohibido: acumular en el orden de un `Dictionary` o `HashSet`.
 - Límite: sin presupuesto propio.
 
@@ -51,6 +53,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WeightedChoiceTests|FullyQualifiedName~RejectionSamplerTests"`, con solo las firmas:
+```
+RejectionSamplerTests.FirstAccepted_StopsAtTheAcceptedAttempt(winner: 3)
+   System.NotImplementedException : The method or operation is not implemented.
+WeightedChoiceTests.Choose_WhenTheThresholdEqualsTheFirstWeight_TakesTheSecond
+   System.NotImplementedException : The method or operation is not implemented.
+WeightedChoiceTests.Choose_WithAnInvalidWeight_Throws(invalid: -1)
+   Expected: typeof(System.ArgumentException)  Actual: typeof(System.NotImplementedException)
+Con error! - Con error: 39, Superado: 0, Omitido: 0, Total: 39
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
