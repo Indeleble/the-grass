@@ -20,8 +20,13 @@ internal sealed class FileReport(string file, JsoncDocument document)
 
     public ContentError AbsentFromRoot(string name, string reason) => AbsentFrom(string.Empty, name, reason);
 
-    // Dotted names, with the elements of a list named by their ID when they have one.
-    private string KeyOf(string pointer)
+    /// <returns>The node at a pointer of the file; null for the literal null.</returns>
+    public JsonNode? NodeAt(string pointer) => Walk(pointer).Node;
+
+    private string KeyOf(string pointer) => Walk(pointer).Key;
+
+    // The key has dotted names, with the elements of a list named by their ID when they have one.
+    private (JsonNode? Node, string Key) Walk(string pointer)
     {
         var node = document.Root;
         var names = new List<string>();
@@ -40,7 +45,7 @@ internal sealed class FileReport(string file, JsoncDocument document)
             }
         }
 
-        return string.Join('.', names);
+        return (node, string.Join('.', names));
     }
 
     private static string? IdOf(JsonNode? element) =>

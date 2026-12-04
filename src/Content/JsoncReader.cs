@@ -59,9 +59,9 @@ public static class JsoncReader
         {
             while (reader.Read())
             {
-                if (!index.TryAdd(ref reader, lines.AdvanceTo(utf8, (int)reader.TokenStartIndex)))
+                if (index.Add(ref reader, lines.AdvanceTo(utf8, (int)reader.TokenStartIndex)) is var (key, reason))
                 {
-                    return new ContentError(file, lines.Current, index.CurrentKey, "clave repetida");
+                    return new ContentError(file, lines.Current, key, reason);
                 }
             }
         }
@@ -125,16 +125,16 @@ public static class JsoncReader
             }
         }
 
-        /// <returns>False if the token repeats a name of the current object.</returns>
-        public bool TryAdd(ref Utf8JsonReader reader, int line)
+        /// <returns>Where and why the token cannot be accepted; null if it can.</returns>
+        public (string Key, string Reason)? Add(ref Utf8JsonReader reader, int line)
         {
             switch (reader.TokenType)
             {
                 case JsonTokenType.PropertyName:
-                    return _open.Peek().TryName(reader.GetString()!);
+                    return _open.Peek().TryName(reader.GetString()!) ? null : (CurrentKey, ErrorMessages.RepeatedName);
                 case JsonTokenType.EndObject or JsonTokenType.EndArray:
                     _open.Pop();
-                    return true;
+                    return null;
                 case JsonTokenType.String:
                     // Decoding now reports a broken string here, not later when the tree is used.
                     _ = reader.GetString();
@@ -148,7 +148,10 @@ public static class JsoncReader
                 _open.Push(new Container(path, reader.TokenType == JsonTokenType.StartArray));
             }
 
-            return true;
+            // The schema validator reads every number as a decimal and throws on one that does not fit.
+            return reader.TokenType == JsonTokenType.Number && !reader.TryGetDecimal(out _)
+                ? (path.Key, ErrorMessages.NumberTooLarge)
+                : null;
         }
     }
 
