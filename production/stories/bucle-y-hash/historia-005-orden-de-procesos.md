@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-B005-1 (CA-23g a): GIVEN tres procesos «agua», «río» y «rescate de caminos» (ancla `último`) registrados en orden inverso THEN el orden es agua, río, rescate.
-- [ ] CA-B005-2: GIVEN procesos sin dependencias, también «Z» y «a», THEN el desempate es ordinal y la lista es la misma con cualquier orden de registro; la lista de un conjunto de descriptores falsos con las aristas de D4 coincide con una lista dorada.
-- [ ] CA-B005-3: GIVEN un ciclo, un «después de» a un ID inexistente, dos anclas iguales en una fase o un ID repetido THEN error de arranque (`InvalidOperationException`) que nombra los procesos.
-- [ ] Tipo de valor: ID vacío o sin la forma `<sistema>.<proceso>` → `ArgumentException`; una arista entre fases distintas es un error; `default` de `StepPhase` (0) no es una fase válida y se rechaza. `[PREGUNTA: aplicada la recomendada: aristas entre fases = error]`
+- [x] CA-B005-1 (CA-23g a): GIVEN tres procesos «agua», «río» y «rescate de caminos» (ancla `último`) registrados en orden inverso THEN el orden es agua, río, rescate. — `Build_WaterRiverAndAnchoredRescueRegisteredInReverse_RunsInDeclaredOrder`
+- [x] CA-B005-2: GIVEN procesos sin dependencias, también «Z» y «a», THEN el desempate es ordinal y la lista es la misma con cualquier orden de registro; la lista de un conjunto de descriptores falsos con las aristas de D4 coincide con una lista dorada. — `Build_ProcessesWithoutEdges_AreOrderedByOrdinalComparisonInAnyRegistrationOrder` (con la salvedad sobre «Z» de las notas), `Build_FakeProcessesWithTheEdgesOfTheDesign_MatchTheGoldenListInAnyRegistrationOrder`
+- [x] CA-B005-3: GIVEN un ciclo, un «después de» a un ID inexistente, dos anclas iguales en una fase o un ID repetido THEN error de arranque (`InvalidOperationException`) que nombra los procesos. — `Build_Cycle_…`, `Build_AfterAnUnknownId_…`, `Build_BeforeAnUnknownId_…`, `Build_TwoEqualAnchorsInAPhase_…`, `Build_RepeatedId_…`
+- [x] Tipo de valor: ID vacío o sin la forma `<sistema>.<proceso>` → `ArgumentException`; una arista entre fases distintas es un error; `default` de `StepPhase` (0) no es una fase válida y se rechaza. `[PREGUNTA: aplicada la recomendada: aristas entre fases = error]` — `Descriptor_IdNotOfTheForm_…`, `Build_EdgeBetweenPhases_…`, `Descriptor_ValueThatIsNotAPhase_…`
 
 ## Notas de implementación
 - Los descriptores se declaran en código. La lista dorada del MVP la fijan las épicas de cada sistema al registrar sus procesos reales.
@@ -40,6 +40,7 @@
 ## Archivos
 - src/Simulation/Loop/ProcessDescriptor.cs
 - src/Simulation/Loop/ProcessSchedule.cs
+- src/Simulation/Loop/GlobalSuppressions.cs (CA1716 sobre el espacio de nombres `Loop`, fijado por ADR-0002)
 - tests/Simulation.Tests/Loop/ProcessScheduleTests.cs
 
 ## Casos de prueba
@@ -59,6 +60,12 @@ Con error ...ProcessScheduleTests.Descriptor_IdNotOfTheForm_ThrowsArgumentExcept
 ```
 Los demás tests nuevos fallan igual (`NotImplementedException` en el constructor de `ProcessDescriptor`).
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → 1271 superados, 0 con error · `dotnet build`: 0 advertencias, 0 errores · `dotnet format --verify-no-changes`: sin cambios.
+
+## Desviaciones
+- Soak: aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04). Aceptada.
+- Implementada en la propia sesión, sin agente especialista (`.claude/rules/sesiones.md`, ahorro de tokens).
+- `/story-readiness` no consta ejecutado.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
