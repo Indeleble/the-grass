@@ -24,11 +24,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC005-1: GIVEN un esquema con un campo numérico sin `x-clase`, uno `mundo` sin `_mundo`, uno `natural` con `_mundo` y uno con `_mundo` antes de la unidad THEN la comprobación nombra los cuatro.
-- [ ] CA-RC005-2: GIVEN la misma clave de parámetro en dos esquemas o dos archivos THEN falla nombrando la clave y los dos sitios; GIVEN un esquema sin `x-duena` THEN falla.
-- [ ] CA-RC005-3: GIVEN un archivo que cita `necesidades.jornada_max_h` por clave y la clave existe THEN pasa; si no existe, error con archivo y clave.
-- [ ] CA-RC005-4: GIVEN un conjunto de esquemas correcto THEN la comprobación pasa y dice cuántos esquemas recorrió.
-- [ ] Determinismo: errores en orden estable de archivo y clave.
+- [x] CA-RC005-1: GIVEN un esquema con un campo numérico sin `x-clase`, uno `mundo` sin `_mundo`, uno `natural` con `_mundo` y uno con `_mundo` antes de la unidad THEN la comprobación nombra los cuatro. — `SchemaConventionsTests.Check_FourViolations_NamesTheFourWithFileLineAndKey`
+- [x] CA-RC005-2: GIVEN la misma clave de parámetro en dos esquemas o dos archivos THEN falla nombrando la clave y los dos sitios; GIVEN un esquema sin `x-duena` THEN falla. — `ParameterOwnershipTests.Check_SameKeyInTwoSchemas_…`, `Check_SameKeyInTwoDataFiles_…`, `Check_SchemaWithoutOwner_Fails`
+- [x] CA-RC005-3: GIVEN un archivo que cita `necesidades.jornada_max_h` por clave y la clave existe THEN pasa; si no existe, error con archivo y clave. — `Check_CitationOfAnExistingKey_Passes`, `Check_CitationOfAnAbsentKey_FailsNamingFileAndKey`
+- [x] CA-RC005-4: GIVEN un conjunto de esquemas correcto THEN la comprobación pasa y dice cuántos esquemas recorrió. — `Check_CorrectSchemas_PassesAndTellsHowManyItWalked`, `Check_CorrectSet_PassesAndTellsHowManySchemasItWalked`
+- [x] Determinismo: errores en orden estable de archivo y clave. — `Check_SeveralFilesInAnyOrder_…`, `Check_SeveralErrorsInAnyOrder_…`
 - [ ] Rendimiento: ver historia 011.
 
 ## Notas de implementación
@@ -42,6 +42,8 @@
 ## Archivos
 - src/Content/SchemaConventions.cs
 - src/Content/ParameterOwnership.cs
+- src/Content/SchemaTree.cs
+- src/Content/ErrorMessages.cs
 - tests/Simulation.Tests/Datos/SchemaConventionsTests.cs
 - tests/Simulation.Tests/Datos/ParameterOwnershipTests.cs
 
@@ -61,6 +63,28 @@ dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SchemaConvention
 Con error! - Con error: 41, Superado: 0, Omitido: 0, Total: 41
 ```
 **Verde final** (lo rellena /dev-story):
+
+```
+dotnet build                            0 advertencias, 0 errores
+dotnet format --verify-no-changes       sin cambios
+dotnet test tests/Simulation.Tests      Con error: 0, Superado: 1095, Total: 1095 (41 de esta historia)
+```
+
+## Desviaciones
+- Sin `/soak-test`: aplazado hasta que exista SimCli (decisión del usuario; desviación aceptada). La historia no cambia `src/Simulation`.
+- Manifiesto: la historia citaba 2026-12-03c; actualizada a 2026-12-04c. Las reglas de la capa `Content` que cita no cambian.
+- 6 archivos en lugar de los 4 previstos (`SchemaTree.cs` y `ErrorMessages.cs`): en el límite.
+- Sin subagentes: implementó y revisó la propia sesión (`.claude/rules/sesiones.md`, ahorro de tokens).
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Parámetro es cada clave de la raíz de un esquema o de un archivo, salvo `$schema` y `version_esquema`; lo de dentro de sus valores son campos y puede repetirse. Una tabla repartida en dos archivos se señala como repetida.
+- [PREGUNTA: aplicada la recomendada] Una clave citada existe si la declara un esquema cuyo `x-duena` es el sistema citado; no se exige que un archivo le dé valor.
+- [PREGUNTA: aplicada la recomendada] `_mundo` en medio de un nombre solo es falta si el campo es `mundo`; en uno `natural` es una palabra (`paso_mundo_s`).
+- Es numérico un campo con `type` `integer` o `number`, o `const` o `enum` con números, también dentro de listas, mapas, ramas y `$ref`. `x-clase` va en el campo o en la definición a la que remite.
+- Un `$ref` que no se puede seguir dentro del mismo esquema es un error.
+- `x-cita: true` va en el esquema de la propia cadena (en una lista, en sus `items`).
+- La pareja archivo de datos–esquema la entrega quien llama (`DataFile`); la comprobación no resuelve `$schema`.
+- Los parámetros repetidos se anotan en el segundo sitio en orden ordinal de archivo, y el motivo nombra el primero.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-004-validacion-por-esquema.md
