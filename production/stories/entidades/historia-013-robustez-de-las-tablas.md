@@ -24,11 +24,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-E013-1 (TD-078): GIVEN una columna cuyo `AppendRow` falla WHEN se llama a `EntityTable.Add` THEN la tabla queda como estaba y la siguiente alta no repite id ni desalinea columnas.
-- [ ] CA-E013-2 (TD-098): la atomicidad de `ChildTable.Insert` tiene test.
-- [ ] CA-E013-3 (TD-100): `ColumnStorage.RemoveRange` rechaza argumentos no válidos, incluido `rowCount` negativo, sin cambiar `Count`.
-- [ ] CA-E013-4 (TD-099): `InsertAt` y `RemoveRange` con ancho mayor que 1 tienen test.
-- [ ] CA-E013-5 (TD-097): un test comprueba que `ChildTable.RemoveParent` deja de retener lo referenciado.
+- [x] CA-E013-1 (TD-078): GIVEN una columna cuyo `AppendRow` falla WHEN se llama a `EntityTable.Add` THEN la tabla queda como estaba y la siguiente alta no repite id ni desalinea columnas. — `Add_WhenAColumnFails_LeavesTheTableAsItWas`, `Add_AfterAFailedAdd_IssuesTheSameIdOnceAndKeepsColumnsAligned`, `Add_WhenAWideColumnCannotGrow_LeavesTheTableAsItWas`
+- [x] CA-E013-2 (TD-098): la atomicidad de `ChildTable.Insert` tiene test. — `Insert_WhenTheRowDataCannotGrow_ChangesNothingAndCanBeRetried`
+- [x] CA-E013-3 (TD-100): `ColumnStorage.RemoveRange` rechaza argumentos no válidos, incluido `rowCount` negativo, sin cambiar `Count`. — `RemoveRange_InvalidArguments_ThrowAndChangeNothing`
+- [x] CA-E013-4 (TD-099): `InsertAt` y `RemoveRange` con ancho mayor que 1 tienen test. — `InsertAt_WideRows_MovesWholeRowsAndFillsTheNewOne`, `RemoveRange_WideRows_DropsWholeRowsKeepingTheOrderOfTheRest`
+- [x] CA-E013-5 (TD-097): un test comprueba que `ChildTable.RemoveParent` deja de retener lo referenciado. — `RemoveParent_StopsHoldingWhatItsRowsReferenced`
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04.
@@ -56,6 +56,17 @@ N/A — implementar contra los criterios de aceptación
 - CA-E013-2, `ChildTableTests.Insert_WhenTheRowDataCannotGrow_…` (2): `System.NotImplementedException` en el constructor con la costura de prueba, que solo es una firma.
 - Sin fallo inicial (solo añaden test sobre código que ya funciona): CA-E013-4 (`InsertAt_WideRows_…`, `RemoveRange_WideRows_…`, 9) y CA-E013-5 (`RemoveParent_StopsHoldingWhatItsRowsReferenced`, 2). Se comprueban rompiendo el comportamiento (abajo).
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests` → 1417 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
+Comprobación de rotura (temporal, revertida): sin `_rows.ReserveRow()` en `ChildTable.Insert`, rellenando solo el primer valor en `InsertAt`, copiando sin multiplicar por el ancho y sin `ReleaseRowsFrom` en `RemoveRange` → 8 fallan, 17 pasan: `Insert_WhenTheRowData…` (2), `InsertAt_WideRows_…` (3), `RemoveRange_WideRows_…(1, 2)` (1) y `RemoveParent_StopsHolding…` (2).
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli: desviación aceptada por decisión del usuario.
+- Sesión sin ventana y sin subagentes: la implementó la propia sesión.
+
+## Decisiones
+- El alta de `EntityTable` deshace las columnas ya ampliadas (en vez de reservar antes en todas): reservar exigía ampliar `IAttachedColumn` y llevaba la historia a 7 archivos. La máscara para deshacer se asigna solo cuando falla un alta.
+- Costuras de prueba internas: `EntityTable.Attach` pasa a `internal`; `ChildTable` y `ColumnStorage` aceptan una acción opcional antes de crecer.
+- `ColumnStorage.RemoveRange` lanza `ArgumentOutOfRangeException`; `rowCount` 0 sigue siendo válido, también con `firstRow == Count`.
 
 ## Dependencias
 - Depende de: historias 003 y 004 de esta épica
