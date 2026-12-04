@@ -31,6 +31,8 @@
 
 ## Notas de implementación
 - R llega de `data/`; su carga la hace la épica del agua si el parámetro es suyo. El método de integración lo declara cada proceso: el bucle no integra.
+- De la revisión de la historia 005 (sugerencia 4, TD-086): no se comprueba la coherencia entre fase y cadencia de un `ProcessDescriptor`.
+- De la revisión de la historia 005 (sugerencia 5, TD-087): se admiten aristas de fase 3 entre `DayClose` y `DeferredDayClose`, que corren en pasos distintos: la arista no garantiza ningún orden entre ellos.
 
 ## Fuera de alcance
 - Historia 010: paralelismo. La exportación del diferido pendiente se completa con guardado-y-carga.

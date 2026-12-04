@@ -1,7 +1,7 @@
 # Historia 005: Descriptores de proceso y orden topológico
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,14 +25,14 @@
 
 ## Criterios de aceptación
 - [x] CA-B005-1 (CA-23g a): GIVEN tres procesos «agua», «río» y «rescate de caminos» (ancla `último`) registrados en orden inverso THEN el orden es agua, río, rescate. — `Build_WaterRiverAndAnchoredRescueRegisteredInReverse_RunsInDeclaredOrder`
-- [x] CA-B005-2: GIVEN procesos sin dependencias, también «Z» y «a», THEN el desempate es ordinal y la lista es la misma con cualquier orden de registro; la lista de un conjunto de descriptores falsos con las aristas de D4 coincide con una lista dorada. — `Build_ProcessesWithoutEdges_AreOrderedByOrdinalComparisonInAnyRegistrationOrder` (con la salvedad sobre «Z» de las notas), `Build_FakeProcessesWithTheEdgesOfTheDesign_MatchTheGoldenListInAnyRegistrationOrder`
+- [x] CA-B005-2: GIVEN procesos sin dependencias, también `prueba.x_` y `prueba.x1` (par en el que la comparación ordinal y la cultural difieren), THEN el desempate es ordinal (`prueba.x1` antes que `prueba.x_`) y la lista es la misma con cualquier orden de registro; la lista de un conjunto de descriptores falsos con las aristas de D4 coincide con una lista dorada. — `Build_ProcessesWithoutEdges_AreOrderedByOrdinalComparisonInAnyRegistrationOrder`, `Build_FakeProcessesWithTheEdgesOfTheDesign_MatchTheGoldenListInAnyRegistrationOrder`
 - [x] CA-B005-3: GIVEN un ciclo, un «después de» a un ID inexistente, dos anclas iguales en una fase o un ID repetido THEN error de arranque (`InvalidOperationException`) que nombra los procesos. — `Build_Cycle_…`, `Build_AfterAnUnknownId_…`, `Build_BeforeAnUnknownId_…`, `Build_TwoEqualAnchorsInAPhase_…`, `Build_RepeatedId_…`
-- [x] Tipo de valor: ID vacío o sin la forma `<sistema>.<proceso>` → `ArgumentException`; una arista entre fases distintas es un error; `default` de `StepPhase` (0) no es una fase válida y se rechaza. `[PREGUNTA: aplicada la recomendada: aristas entre fases = error]` — `Descriptor_IdNotOfTheForm_…`, `Build_EdgeBetweenPhases_…`, `Descriptor_ValueThatIsNotAPhase_…`
+- [x] Tipo de valor: ID vacío o sin la forma `<sistema>.<proceso>` → `ArgumentException`; una arista entre fases distintas es un error; `default` de `StepPhase` (0) no es una fase válida y se rechaza. Aristas entre fases = error (decidido por el usuario, 2026-12-04). — `Descriptor_IdNotOfTheForm_…`, `Build_EdgeBetweenPhases_…`, `Descriptor_ValueThatIsNotAPhase_…`
 
 ## Notas de implementación
 - Los descriptores se declaran en código. La lista dorada del MVP la fijan las épicas de cada sistema al registrar sus procesos reales.
 - Nota posterior de ADR-0002 (2026-12-03): la lista dorada incluye `avisos.inundaciones` y `avisos.reinicio_estacion` (fase 3, diferidos) y `avisos.resolver` (fase 6).
-- `[PREGUNTA: aplicada la recomendada: el ID sigue la convención de ADR-0005 y ADR-0007 (ASCII en minúsculas y «_», que cita D4). «Z» (CA-B005-2) no puede ser un ID y se rechaza; el desempate ordinal se prueba con un par en el que ordinal y cultural difieren («x1» antes que «x_»)]`
+- Decidido por el usuario (2026-12-04): el ID sigue los ADR (ADR-0005 y ADR-0007, que cita D4): ASCII en minúsculas y «_». «Z» no puede ser un ID y se rechaza; el desempate ordinal se prueba con `prueba.x1` antes que `prueba.x_`.
 
 ## Fuera de alcance
 - Historia 006: ejecutar las fases.
@@ -73,7 +73,20 @@ Los demás tests nuevos fallan igual (`NotImplementedException` en el constructo
 - Desbloquea: historia 006 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: no existe SimCli; desviación aceptada.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible.)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS, sin cambios obligatorios.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado (no existe SimCli), aceptada por el usuario; `GlobalSuppressions.cs` añadido a «Archivos» durante el desarrollo, dentro del límite de 6, aceptado; avisos de la revisión anotados como deuda técnica (TD-083 a TD-090).
+**Evidencias**: tras traer `main`, `dotnet build` 0 advertencias y 0 errores, `dotnet test tests/Simulation.Tests` 1332 superados y 0 con error, `dotnet format --verify-no-changes` sin cambios; commit de test (547f6f0) anterior al de implementación (e5fe31b).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (ejecutada en la sesión de desarrollo), sin cambios obligatorios · **Captura revisada por**: N/A
+**CA-B005-2**: texto corregido al cerrar. El original pedía «Z» y «a» como IDs; el usuario decidió (2026-12-04) seguir los ADR (IDs en ASCII minúsculas y «_»). El desempate ordinal se prueba con `prueba.x1` antes que `prueba.x_`. No se tocan la especificación ni los ADR.
+
+## Decisiones fuera del diseño
+- El ID es `<sistema>.<proceso>` en ASCII minúsculas, dígitos y «_», empezando cada parte por letra (`ProcessDescriptor.IdForm`) · se queda, 2026-12-04
+- Una arista entre fases distintas es un error de arranque (`ProcessSchedule.RejectUnusableEdge`) · se queda, 2026-12-04
+- Una fase fuera del enumerado, incluido 0, se rechaza (`ProcessDescriptor`) · se queda, 2026-12-04
+- Un ancla equivale a una arista con todos los demás procesos de su fase; si otra arista la contradice, es un ciclo (`ProcessSchedule.AddAnchorEdges`) · se queda, 2026-12-04
+- El mismo ancla en fases distintas se admite, y la misma arista declarada desde los dos extremos no es un ciclo (`ProcessSchedule`) · se queda, 2026-12-04
