@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace TheGrass.Simulation.Entities;
 
@@ -12,8 +13,12 @@ public sealed class EntityTable<TId>
     // 0 means "none", so no table ever issues it (ADR-0006, D1).
     private const long FirstId = 1;
 
-    private readonly Column<TId> _ids = new();
-    private readonly Column<bool> _removed = new();
+    private readonly ColumnStorage<TId> _ids = new();
+    private readonly ColumnStorage<bool> _removed = new();
+
+    // A list, so columns follow the table in registration order.
+    private readonly List<IAttachedColumn> _attached = [];
+    private bool _isColumnRegistryClosed;
 
     public EntityTable()
         : this(FirstId)
@@ -35,8 +40,11 @@ public sealed class EntityTable<TId>
     /// <summary>State: an id is never reused, so the counter must be hashed and saved.</summary>
     public long NextId { get; private set; }
 
-    /// <summary>The raw id column, ascending by row; it still holds the marked rows.</summary>
-    public ReadOnlySpan<TId> Ids => _ids.Rows;
+    /// <summary>
+    /// The raw id column, ascending by row; it still holds the marked rows, under the traversal rule
+    /// of <see cref="Column{T}"/>.
+    /// </summary>
+    public ReadOnlySpan<TId> Ids => _ids.Values;
 
     /// <summary>The only traversal order: ascending row, which is ascending id.</summary>
     public LiveRows<TId> LiveRows => new(this);
@@ -44,12 +52,43 @@ public sealed class EntityTable<TId>
     /// <summary>Changes whenever rows may have appeared or moved, so a traversal can detect it.</summary>
     internal int StructureVersion { get; private set; }
 
+    /// <summary>
+    /// Attaches a column that follows this table row by row. Every row, present and future, starts
+    /// with <paramref name="initialValue"/>. The returned object is the only way to write it.
+    /// </summary>
+    public Column<T> AddColumn<T>(string ownerSystemId, T initialValue = default)
+        where T : struct
+    {
+        EnsureColumnCanBeAdded(ownerSystemId);
+        var column = new Column<T>(ownerSystemId, initialValue);
+        Attach(column);
+        return column;
+    }
+
+    /// <summary>Like <see cref="AddColumn"/>, with <paramref name="width"/> values per row.</summary>
+    public WideColumn<T> AddWideColumn<T>(string ownerSystemId, int width, T initialValue = default)
+        where T : struct
+    {
+        EnsureColumnCanBeAdded(ownerSystemId);
+        var column = new WideColumn<T>(ownerSystemId, width, initialValue);
+        Attach(column);
+        return column;
+    }
+
+    /// <summary>Ends the wiring of the table: no column can be attached afterwards.</summary>
+    public void CloseColumnRegistry() => _isColumnRegistryClosed = true;
+
     public TId Add()
     {
         var following = checked(NextId + 1);
         var id = TId.FromValue(NextId);
         _ids.Append(id);
         _removed.Append(false);
+        foreach (var column in _attached)
+        {
+            column.AppendRow();
+        }
+
         NextId = following;
         StructureVersion++;
         return id;
@@ -92,8 +131,15 @@ public sealed class EntityTable<TId>
             return;
         }
 
-        _ids.RemoveRows(_removed.Rows);
-        _removed.RemoveRows(_removed.Rows);
+        foreach (var column in _attached)
+        {
+            column.RemoveRows(_removed.Values);
+        }
+
+        _ids.RemoveRows(_removed.Values);
+
+        // Last, because it is the mask of all the others.
+        _removed.RemoveRows(_removed.Values);
         MarkedCount = 0;
     }
 
@@ -104,6 +150,26 @@ public sealed class EntityTable<TId>
         {
             throw new InvalidOperationException($"{MarkedCount} rows are still marked for removal.");
         }
+    }
+
+    private void EnsureColumnCanBeAdded(string ownerSystemId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(ownerSystemId);
+        if (_isColumnRegistryClosed)
+        {
+            throw new InvalidOperationException(
+                $"The column registry of the table is closed; '{ownerSystemId}' cannot attach a column.");
+        }
+    }
+
+    private void Attach(IAttachedColumn column)
+    {
+        for (var row = 0; row < Count; row++)
+        {
+            column.AppendRow();
+        }
+
+        _attached.Add(column);
     }
 
     private readonly struct ById(long value) : IComparable<TId>

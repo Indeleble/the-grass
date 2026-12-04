@@ -2,70 +2,65 @@ using System;
 
 namespace TheGrass.Simulation.Entities;
 
+/// <summary>What a table tells its attached columns so they stay aligned row by row.</summary>
+internal interface IAttachedColumn
+{
+    void AppendRow();
+
+    void RemoveRows(ReadOnlySpan<bool> removed);
+}
+
 /// <summary>
-/// One contiguous column of a table. It grows by doubling and its capacity is not state
-/// (ADR-0006, D5).
+/// A column attached to a table and written by a single system: only the owner keeps this object,
+/// everyone else gets <see cref="ReadOnlyView"/> (ADR-0006, D2).
 /// </summary>
-internal sealed class Column<T>
+/// <remarks>
+/// Traversal rule: <see cref="Rows"/> spans every row from 0 to <see cref="Count"/>, including the
+/// ones marked for removal, and nothing guards it. Either walk the table's
+/// <see cref="EntityTable{TId}.LiveRows"/> or check <see cref="EntityTable{TId}.IsRemoved"/> while
+/// marks are pending. A span or a ref is only valid until the next add or compaction.
+/// </remarks>
+public sealed class Column<T> : IAttachedColumn
     where T : struct
 {
-    // Technical value: it only decides when the first copies happen, never any result.
-    private const int InitialCapacity = 4;
+    private readonly ColumnStorage<T> _storage = new();
+    private readonly T _initialValue;
 
-    private T[] _values = [];
-
-    public int Count { get; private set; }
-
-    public ReadOnlySpan<T> Rows => _values.AsSpan(0, Count);
-
-    public T this[int row]
+    internal Column(string ownerSystemId, T initialValue)
     {
-        get
-        {
-            ThrowIfOutside(row);
-            return _values[row];
-        }
-
-        set
-        {
-            ThrowIfOutside(row);
-            _values[row] = value;
-        }
+        OwnerSystemId = ownerSystemId;
+        _initialValue = initialValue;
+        ReadOnlyView = new ReadOnlyColumn<T>(this);
     }
 
-    /// <summary>
-    /// Stable removal: survivors keep their relative order. The mask may be this column's own rows,
-    /// because a row is never written before it has been read.
-    /// </summary>
-    public void RemoveRows(ReadOnlySpan<bool> removed)
-    {
-        var kept = 0;
-        for (var row = 0; row < Count; row++)
-        {
-            if (!removed[row])
-            {
-                _values[kept] = _values[row];
-                kept++;
-            }
-        }
+    public string OwnerSystemId { get; }
 
-        Count = kept;
-    }
+    public ReadOnlyColumn<T> ReadOnlyView { get; }
 
-    private void ThrowIfOutside(int row)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(row);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Count);
-    }
+    public int Count => _storage.Count;
 
-    public void Append(T value)
-    {
-        if (Count == _values.Length)
-        {
-            Array.Resize(ref _values, Math.Max(InitialCapacity, checked(Count * 2)));
-        }
+    public Span<T> Rows => _storage.Values;
 
-        _values[Count] = value;
-        Count++;
-    }
+    public ref T this[int row] => ref _storage[row];
+
+    void IAttachedColumn.AppendRow() => _storage.Append(_initialValue);
+
+    void IAttachedColumn.RemoveRows(ReadOnlySpan<bool> removed) => _storage.RemoveRows(removed);
+}
+
+/// <summary>What a system that does not own a column sees of it, with the same traversal rule.</summary>
+public sealed class ReadOnlyColumn<T>
+    where T : struct
+{
+    private readonly Column<T> _column;
+
+    internal ReadOnlyColumn(Column<T> column) => _column = column;
+
+    public string OwnerSystemId => _column.OwnerSystemId;
+
+    public int Count => _column.Count;
+
+    public ReadOnlySpan<T> Rows => _column.Rows;
+
+    public ref readonly T this[int row] => ref _column[row];
 }
