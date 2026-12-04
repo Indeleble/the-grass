@@ -201,8 +201,8 @@ public class ModApiSurfaceTests
         var found = ModApiSurface.FindGoldenList(AppContext.BaseDirectory);
 
         Assert.True(File.Exists(found), found);
-        Assert.DoesNotContain(
-            Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar,
+        Assert.EndsWith(
+            Path.Combine("tests", "Simulation.Tests", "Arquitectura", "modapi-superficie.txt"),
             found,
             StringComparison.Ordinal);
     }

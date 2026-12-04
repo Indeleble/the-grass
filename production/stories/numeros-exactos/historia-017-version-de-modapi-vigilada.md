@@ -57,7 +57,7 @@ CA-N017-2: `PackageVersion_IsTheApiVersion` pasa desde el principio porque las v
 **Verde final** (lo rellena /dev-story):
 
 - `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1395 pasan, 0 fallan. `dotnet build` sin warnings y `dotnet format --verify-no-changes` sin cambios.
-- `dotnet test ... -p:ContinuousIntegrationBuild=true --filter "FullyQualifiedName~ModApiSurfaceTests"`: 20 pasan, 0 fallan (ejecutado antes del test de caracterización del refactor).
+- `dotnet test ... -p:ContinuousIntegrationBuild=true --filter "FullyQualifiedName~ModApiSurfaceTests"`: 21 pasan, 0 fallan (repetido tras la revisión).
 
 **Desviaciones y decisiones**:
 - `/story-readiness` no se ejecutó antes de empezar.

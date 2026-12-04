@@ -50,11 +50,11 @@ internal static class ModApiSurface
         Assert.Equal(golden, actual);
     }
 
-    // The golden list is read from the source tree, so that the reviewed file is the one compared. It is
-    // searched upwards from the build output: caller file paths are rewritten by deterministic builds.
     /// <summary>Path of the golden list in the source tree that contains the given directory.</summary>
     public static string FindGoldenList(string startDirectory)
     {
+        // The golden list is read from the source tree, so that the reviewed file is the one compared. It is
+        // searched upwards from the build output: caller file paths are rewritten by deterministic builds.
         var found = SelfAndAncestors(new DirectoryInfo(startDirectory))
             .Select(root => Path.Combine(root.FullName, "tests", "Simulation.Tests", "Arquitectura", GoldenFileName))
             .FirstOrDefault(File.Exists);
