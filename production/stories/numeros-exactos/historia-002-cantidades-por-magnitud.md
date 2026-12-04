@@ -25,13 +25,13 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N002-1: GIVEN dos valores de la misma magnitud (`Volume`, `Mass`, `WaterVolume`, `Duration`) WHEN se suman, restan y comparan THEN el resultado es exacto en la unidad mínima, y mezclar magnitudes no compila (cada una es un tipo distinto sin conversión implícita).
-- [ ] CA-N002-2: GIVEN un resultado que no cabe en `long` WHEN se suma o resta THEN se lanza `OverflowException`; GIVEN una suma de 2,88e16 cm³ (el volumen de un mapa de 12 km) THEN no desborda.
-- [ ] CA-N002-3: GIVEN 1 unidad de `WaterVolume` WHEN se convierte a volumen THEN son exactamente 100 cm³.
-- [ ] CA-N002-4: GIVEN 1.440 duraciones de 60.000 ms WHEN se suman THEN dan exactamente 86.400.000 ms.
-- [ ] CA-N002-5 (decisión del usuario, 2026-12-04): GIVEN `default` de cada magnitud THEN vale 0 en su unidad; GIVEN 3 − 5 de la misma magnitud THEN el resultado es −2 y es un valor válido (los tipos llevan signo para diferencias y balances; impedir existencias negativas es del sistema dueño). Solo el desbordamiento lanza `OverflowException`.
-- [ ] Determinismo: el resultado de sumar la misma lista en cualquier orden es idéntico.
-- [ ] Rendimiento: sin impacto esperado — tipos de valor sin asignaciones.
+- [x] CA-N002-1: GIVEN dos valores de la misma magnitud (`Volume`, `Mass`, `WaterVolume`, `Duration`) WHEN se suman, restan y comparan THEN el resultado es exacto en la unidad mínima, y mezclar magnitudes no compila (cada una es un tipo distinto sin conversión implícita). — `Add_SameMagnitude_IsExactToTheUnit`, `Subtract_SameMagnitude_IsExactToTheUnit`, `Compare_SameMagnitude_OrdersByAmount`, `Operators_OnlyAcceptTheirOwnMagnitude`
+- [x] CA-N002-2: GIVEN un resultado que no cabe en `long` WHEN se suma o resta THEN se lanza `OverflowException`; GIVEN una suma de 2,88e16 cm³ (el volumen de un mapa de 12 km) THEN no desborda. — `Add_ResultOutsideLong_ThrowsOverflowException`, `Subtract_ResultOutsideLong_ThrowsOverflowException`, `Add_ResultAtTheLimitsOfLong_DoesNotThrow`, `Add_VolumeOfATwelveKilometreMap_DoesNotOverflow`
+- [x] CA-N002-3: GIVEN 1 unidad de `WaterVolume` WHEN se convierte a volumen THEN son exactamente 100 cm³. — `ToVolume_WaterVolume_IsOneHundredCubicCentimetresPerUnit`, `ToVolume_ResultOutsideLong_ThrowsOverflowException`
+- [x] CA-N002-4: GIVEN 1.440 duraciones de 60.000 ms WHEN se suman THEN dan exactamente 86.400.000 ms. — `Add_OneThousandFourHundredFortyMinutes_IsExactlyOneDay`
+- [x] CA-N002-5 (decisión del usuario, 2026-12-04): GIVEN `default` de cada magnitud THEN vale 0 en su unidad; GIVEN 3 − 5 de la misma magnitud THEN el resultado es −2 y es un valor válido (los tipos llevan signo para diferencias y balances; impedir existencias negativas es del sistema dueño). Solo el desbordamiento lanza `OverflowException`. — `Default_IsZeroInItsUnit`, `Subtract_LargerFromSmaller_IsAValidNegativeAmount`
+- [x] Determinismo: el resultado de sumar la misma lista en cualquier orden es idéntico. — `Add_SameListInAnyOrder_GivesTheSameTotal` (sin desbordamiento en las sumas parciales; ver Decisiones propias)
+- [x] Rendimiento: sin impacto esperado — tipos de valor sin asignaciones. — por construcción: `readonly record struct` de un `long`; sin medición
 
 ## Notas de implementación
 - Un envoltorio `readonly record struct` por magnitud (decisión del usuario, ADR-0004 pregunta 4). Namespace `TheGrass.ModApi.Numerics`.
@@ -66,6 +66,21 @@ Con error! - Con error: 77, Superado: 4, Omitido: 0, Total: 81
 ```
 Fallan con `NotImplementedException`: `Add_*`, `Subtract_*`, `Compare_*`, `ToVolume_*` y `Default_IsZeroInItsUnit`. Los 4 que ya pasan son `Operators_OnlyAcceptTheirOwnMagnitude`: guarda estructural de «mezclar magnitudes no compila», que las propias firmas cumplen; no prueba comportamiento.
 **Verde final** (lo rellena /dev-story):
+`dotnet build`: 0 advertencias, 0 errores · `dotnet format --verify-no-changes`: sin cambios · `dotnet test tests/Simulation.Tests`: `Con error: 0, Superado: 125, Omitido: 0, Total: 125`.
+Refactor: no hace falta; las cuatro estructuras se parecen porque cada magnitud es un tipo distinto (ADR-0004), y una base genérica sería más compleja que lo repetido.
+
+## Desviaciones
+- Implementada por la propia sesión, sin `godot-csharp-specialist`: `sesiones.md` («Sin subagentes por defecto»).
+- Soak aplazado hasta que exista SimCli. No se ha ejecutado ninguna ejecución headless.
+- Manifiesto actualizado en la historia de 2026-12-03c a 2026-12-03d (decisión del usuario, 2026-12-04).
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Solo `+`, `-`, `<`, `>`, `<=`, `>=` (más la igualdad del `record`): sin `IComparable<T>`, así que ordenar una lista de cantidades exige dar el criterio; sin negación, `Zero`, producto por `Ratio` ni suma de colecciones (`src/ModApi/Numerics/*.cs`).
+- [PREGUNTA: aplicada la recomendada] La conversión se llama `WaterVolume.ToVolume()`, lanza `OverflowException` si no cabe y no existe la inversa, que perdería el resto (`WaterVolume.cs`).
+- [PREGUNTA: aplicada la recomendada] Con cantidades con signo cerca de los límites de `long`, una suma parcial puede desbordar en un orden y no en otro: la independencia del orden vale para el total cuando ninguna suma parcial desborda. No se añade suma en 128 bits.
+
+## Preguntas abiertas
+Las tres de «Decisiones propias», para `/story-done`.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md
