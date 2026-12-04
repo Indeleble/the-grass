@@ -20,6 +20,7 @@ public sealed class GateP
 
 public static class Gates
 {
+    public static int BoostR = 8; // S-7f: set from agua.retardo_r at start
     /// <summary>The ChannelEdit of a gate face for an option and an opening (one per step boundary, phase 1).</summary>
     public static void Apply(Geo g, int face, float w, float bed, string opt, float ap, GateP gp, float k = -1f)
     {
@@ -29,6 +30,9 @@ public static class Gates
         if (opt == "GR" && ap < 1f) { roof = ap * gp.profundidad_acequia_m; loss = k >= 0f ? k : gp.perdida_compuerta; }
         g.SetChannel(face, 0, width, bed, 0f, roof, loss);
         g.Free[0][face] = opt == "GR"; g.Gate[0][face] = opt == "GR"; g.GateFace[0][face] = true;
+        // S-7f CE: an edit that raises the opening arms the planner boost for R steps (R = the lag; 8 in the params)
+        if (g.Opening.TryGetValue(face, out float before) && ap > before) g.BoostSteps = BoostR;
+        g.Opening[face] = ap;
         g.Derive();
     }
 

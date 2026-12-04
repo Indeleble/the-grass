@@ -14,10 +14,19 @@ public sealed class AguaP
     public double UnitM3 => unidad_agua_l / 1000.0;
 
     /// <summary>Substeps of one world step from the lagged deepest flow depth (ADR-0001 §4), with the shortest gradient length lmin.</summary>
-    public int Substeps(float lmin, float hmax)
+    public int Substeps(float lmin, float hmax, float alphaScale = 1f)
     {
         float h = MathF.Max(hmax * (1f + margen_cfl_relativo) + margen_cfl_m, 0.02f);
-        float dt = Math.Clamp(alfa_cfl * lmin / MathF.Sqrt(g * h), dt_min_s, dt_max_s);
+        float a = alphaScale == 1f ? alfa_cfl : alfa_cfl * alphaScale; // S-7f Rα
+        float dt = Math.Clamp(a * lmin / MathF.Sqrt(g * h), dt_min_s, dt_max_s);
+        return Math.Max(1, (int)MathF.Ceiling(paso_mundo_s / dt));
+    }
+
+    /// <summary>S-7f CV: substeps so that the lagged max wave speed c (with the relative margin) keeps Courant ≤ α on length l.</summary>
+    public int SubstepsSpeed(float l, float c)
+    {
+        if (c <= 0f) return 1;
+        float dt = Math.Clamp(alfa_cfl * l / (c * (1f + margen_cfl_relativo)), dt_min_s, dt_max_s);
         return Math.Max(1, (int)MathF.Ceiling(paso_mundo_s / dt));
     }
 }

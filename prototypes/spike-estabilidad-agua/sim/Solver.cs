@@ -5,6 +5,7 @@
 //  - per link: width W, absolute bed B, gradient length L (option SC shortens it in a diagonal run) and conduit height H (option C2);
 //  - per cell, derived from its links (not state): trench width, bottom, length, conduit roof and Preissmann slot width;
 //  - donor cap 1/(4 + diagonal links of the donor) so that no cell goes negative with option D.
+// S-7f (2026-12-03): remedies behind CanalWater.Rem (theta diffusion, Courant/Froude limiters, implicit friction, planner options).
 // Every float expression is written in the same order as the GLSL kernel (godot/GpuCanal.cs); only cbrt (C#) vs pow (GLSL) differ.
 namespace Canales;
 
@@ -18,6 +19,7 @@ public sealed class Geo
     public float[] Wc = [], Zc = [], Lc = [], Zr = [], Ws = []; public byte[] Nd = [];
     public bool[] Sink, Inlet;
     public float SlotFrac;
+    public int BoostSteps; public readonly Dictionary<int, float> Opening = new(); // S-7f CE: steps left with the reopening boost; last opening per gate face
 
     public Geo(int nx, int ny, float dx, float[] z)
     {
@@ -79,8 +81,35 @@ public sealed class Geo
     }
 }
 
+/// <summary>S-7f remedies (all off by default = the S-7e core).</summary>
+public sealed class Remedies
+{
+    public float Theta = 1f;      // Rθ: de Almeida theta on the surface flow (1 = off)
+    public float CourantBeta;     // CL: |q| <= h·max(0, β·L/dt − √(gh)) on every face (0 = off)
+    public float FroudeMax;       // CF: |q|/h <= Fr·√(gh) on every face (0 = off)
+    public bool ImplicitFriction; // Rf: friction with the new q (root of the quadratic)
+    public float PlannerAlphaScale = 1f; // Rα: N1 (surface) with α × this (1/√2 for the 2D limit)
+    public bool PlannerVelocity;  // CV: summary carries the max wave speed |q|/h + √(gh) of surface and channel faces
+    public bool PlannerEdit;      // CE: N2 × (1 + √2) during R steps after a ChannelEdit that raises an opening
+    public override string ToString() => $"theta={Theta} cl={CourantBeta} cf={FroudeMax} fi={ImplicitFriction} pa={PlannerAlphaScale} pv={PlannerVelocity} pe={PlannerEdit}";
+    public static Remedies Parse(string? s)
+    {
+        var r = new Remedies(); if (string.IsNullOrEmpty(s) || s == "none") return r;
+        foreach (var kv in s.Split(','))
+        {
+            var p = kv.Split('='); float v = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
+            switch (p[0]) { case "theta": r.Theta = v; break; case "cl": r.CourantBeta = v; break; case "cf": r.FroudeMax = v; break; case "fi": r.ImplicitFriction = v != 0; break; case "pa": r.PlannerAlphaScale = v; break; case "pv": r.PlannerVelocity = v != 0; break; case "pe": r.PlannerEdit = v != 0; break; default: throw new ArgumentException(p[0]); }
+        }
+        return r;
+    }
+}
+
 public sealed class CanalWater
 {
+    public static Remedies Rem = new(); // S-7f: set once per process from --rem
+    private readonly float[][] _qoOld = new float[2][]; // S-7f Rθ: old surface flows (neighbour faces read them; Qo is written in place)
+    public long PondCapHits; public bool[]? PondMask; // S-7f: donor-cap hits whose donor is a pond cell (K4)
+    public readonly Queue<float> VsLag = new(), VcLag = new(); // S-7f CV: lagged max wave speeds
     public readonly Geo G; public readonly AguaP P;
     public readonly int[] V; private readonly int[] _vNew;
     public readonly float[][] Qo = new float[2][], Qc = new float[Geo.NL][], Rm = new float[Geo.NL][];
@@ -108,7 +137,7 @@ public sealed class CanalWater
     public CanalWater(Geo g, AguaP p, int[] v0)
     {
         G = g; P = p; int n = g.N; V = (int[])v0.Clone(); _vNew = new int[n]; _eta = new float[n];
-        for (int d = 0; d < 2; d++) Qo[d] = new float[n];
+        for (int d = 0; d < 2; d++) { Qo[d] = new float[n]; _qoOld[d] = new float[n]; }
         for (int d = 0; d < Geo.NL; d++) { Qc[d] = new float[n]; Rm[d] = new float[n]; _m[d] = new int[n]; }
         _unit = (float)p.UnitM3; _area = g.Dx * g.Dx; _uToD = _unit / _area; _toUnitsPerM3 = 1f / _unit;
         foreach (var x in V) UnitsStart += x;
@@ -117,6 +146,7 @@ public sealed class CanalWater
         for (int k = 0; k < p.retardo_r; k++) HLag.Enqueue(h0);
         float hc0 = ChannelDepth();
         for (int k = 0; k < p.retardo_r; k++) HcLag.Enqueue(hc0);
+        for (int k = 0; k < p.retardo_r; k++) { VsLag.Enqueue(0f); VcLag.Enqueue(0f); } // still water at start
     }
 
     /// <summary>Deepest flow depth over the cells with a trench (the summary field of option SCp).</summary>
@@ -148,11 +178,37 @@ public sealed class CanalWater
     /// <summary>Water above the cell's own ground (outside the trench/conduit/slot), m³.</summary>
     public double AboveGround(int i) => Math.Max(0.0, Eta(i, V[i]) - G.Z[i]) * _area;
 
-    private float Inertial(float q, float h, float slope, float dt, float kl = 0f)
+    private float Inertial(float q, float h, float slope, float dt, float kl = 0f, float qAvg = 0f, float theta = 1f)
     {
         float g = P.g, n2 = P.manning_n * P.manning_n;
         // local loss (option C3K): steady state gives the orifice law ΔH = K·v²/(2g); with kl = 0 the term adds exactly 0
-        return (q - g * h * dt * slope) / (1f + g * dt * n2 * MathF.Abs(q) / (h * h * MathF.Cbrt(h)) + dt * kl * MathF.Abs(q) / h);
+        // S-7f Rθ: numerator θ·q + (1 − θ)·avg(neighbours); with θ = 1 the original expression is kept as is
+        float num = theta < 1f ? theta * q + (1f - theta) * qAvg - g * h * dt * slope : q - g * h * dt * slope;
+        if (Rem.ImplicitFriction)
+        {
+            // S-7f Rf: q·(1 + a·|q|) = num with the new q: q = 2·num / (1 + √(1 + 4·a·|num|))
+            float a = g * dt * n2 / (h * h * MathF.Cbrt(h)) + dt * kl / h;
+            return 2f * num / (1f + MathF.Sqrt(1f + 4f * a * MathF.Abs(num)));
+        }
+        return num / (1f + g * dt * n2 * MathF.Abs(q) / (h * h * MathF.Cbrt(h)) + dt * kl * MathF.Abs(q) / h);
+    }
+
+    /// <summary>S-7f CL and CF: limits a face flow by the face Courant (β) or Froude number. Off: returns q unchanged.</summary>
+    private float Limit(float q, float h, float l, float dt)
+    {
+        float c = MathF.Sqrt(P.g * h);
+        if (Rem.CourantBeta > 0f) { float lim = h * MathF.Max(0f, Rem.CourantBeta * l / dt - c); q = MathF.Min(MathF.Max(q, -lim), lim); }
+        if (Rem.FroudeMax > 0f) { float lim = Rem.FroudeMax * h * c; q = MathF.Min(MathF.Max(q, -lim), lim); }
+        return q;
+    }
+
+    /// <summary>S-7f Rθ: mean of the old flows of the faces before and after this one in the same direction (own flow at the border).</summary>
+    private float NeighbourAvg(int i, int j, int d, float own)
+    {
+        int x = i % G.Nx, y = i / G.Nx, xj = j % G.Nx, yj = j / G.Nx;
+        float qp = d == 0 ? (x > 0 ? _qoOld[0][i - 1] : own) : (y > 0 ? _qoOld[1][i - G.Nx] : own);
+        float qn = d == 0 ? (xj + 1 < G.Nx ? _qoOld[0][j] : own) : (yj + 1 < G.Ny ? _qoOld[1][j] : own);
+        return 0.5f * (qp + qn);
     }
 
     /// <summary>Integer move over link d of cell i (positive: i → neighbour). Writes the link state only when commit is true.</summary>
@@ -166,7 +222,7 @@ public sealed class CanalWater
         if (d < 2)
         {
             ho = MathF.Max(ei, ej) - MathF.Max(G.Z[i], G.Z[j]);
-            if (ho > hmin) { float slope = (ej - ei) / G.Dx; qo = Inertial(qo, ho, slope, dt); flux += qo * (G.Dx - wch); } else { qo = 0f; ho = 0f; }
+            if (ho > hmin) { float slope = (ej - ei) / G.Dx; float th = Rem.Theta; qo = Inertial(qo, ho, slope, dt, 0f, th < 1f ? NeighbourAvg(i, j, d, qo) : 0f, th); qo = Limit(qo, ho, G.Dx, dt); flux += qo * (G.Dx - wch); } else { qo = 0f; ho = 0f; }
         }
         if (wch > 0f)
         {
@@ -179,7 +235,7 @@ public sealed class CanalWater
                 // free outfall (option C3KF): neither end of a conduit link counts below the conduit mid-height (head of an orifice)
                 float fe = G.Free[d][i] && touch ? G.B[d][i] + 0.5f * hc : float.NegativeInfinity;
                 float kk = touch ? G.K[d][i] : 0f;
-                float slope = (MathF.Max(ej, fe) - MathF.Max(ei, fe)) / G.L[d][i]; qc = Inertial(qc, hc, slope, dt, kk / (2f * G.L[d][i])); flux += qc * wch;
+                float slope = (MathF.Max(ej, fe) - MathF.Max(ei, fe)) / G.L[d][i]; qc = Inertial(qc, hc, slope, dt, kk / (2f * G.L[d][i])); qc = Limit(qc, hc, G.L[d][i], dt); flux += qc * wch;
             }
             else { qc = 0f; hc = 0f; }
         }
@@ -189,7 +245,7 @@ public sealed class CanalWater
         {
             int donor = flux > 0f ? i : j; int donorV = flux > 0f ? vi : vj; int div = 4 + G.Nd[donor];
             float capFlux = (float)donorV * _unit / ((float)div * dt);
-            if (MathF.Abs(flux) > capFlux) { float s = capFlux / MathF.Abs(flux); qo *= s; qc *= s; flux *= s; if (diag && Measuring) Interlocked.Increment(ref CapHits); }
+            if (MathF.Abs(flux) > capFlux) { float s = capFlux / MathF.Abs(flux); qo *= s; qc *= s; flux *= s; if (diag && Measuring) { Interlocked.Increment(ref CapHits); if (PondMask != null && PondMask[donor]) Interlocked.Increment(ref PondCapHits); } }
             float tot = rem + flux * dt * _toUnitsPerM3;
             m = (int)tot; int capU = donorV / div;
             if (m > capU) { m = capU; rem = 0f; } else if (m < -capU) { m = -capU; rem = 0f; } else rem = tot - (float)m;
@@ -230,15 +286,35 @@ public sealed class CanalWater
     public int PlanSubsteps()
     {
         float h = MathF.Max(HLag.Dequeue(), PlannerFloorH);
-        float hc = HcLag.Dequeue();
+        float hc = HcLag.Dequeue(), vs = VsLag.Dequeue(), vc = VcLag.Dequeue();
         float lmin = PlannerUsesMinLength ? G.MinChannelLength() : G.Dx;
-        int n = P.Substeps(lmin, h);
+        int n = P.Substeps(lmin, h, Rem.PlannerAlphaScale);
         if (PlannerChannelAware)
         {
             if (_minChannelLength < 0f) _minChannelLength = G.MinChannelLength();
-            n = Math.Max(n, P.Substeps(_minChannelLength, hc));
+            int n2 = P.Substeps(_minChannelLength, hc);
+            // S-7f CE: the edit is CPU state of this step; u <= √(2gΔη) with Δη <= h bounds the face Courant by (1 + √2)·√(gh)
+            if (Rem.PlannerEdit && G.BoostSteps > 0) { n2 = (int)MathF.Ceiling(n2 * (1f + MathF.Sqrt(2f))); G.BoostSteps--; }
+            n = Math.Max(n, n2);
+            if (Rem.PlannerVelocity) n = Math.Max(n, P.SubstepsSpeed(_minChannelLength, vc));
         }
+        if (Rem.PlannerVelocity) n = Math.Max(n, P.SubstepsSpeed(G.Dx, vs));
         return n;
+    }
+
+    /// <summary>S-7f CV: max wave speed |q|/h + √(gh) over the wet surface faces and the wet channel faces of the current state.</summary>
+    private (float s, float c) WaveSpeeds()
+    {
+        float ms = 0f, mc = 0f, hmin = P.profundidad_min_flujo_m;
+        for (int i = 0; i < G.N; i++) _eta[i] = Eta(i, V[i]);
+        for (int i = 0; i < G.N; i++)
+            for (int d = 0; d < Geo.NL; d++)
+            {
+                if (!G.HasNb(i, d)) continue; int j = G.Nb(i, d); float ei = _eta[i], ej = _eta[j];
+                if (d < 2) { float ho = MathF.Max(ei, ej) - MathF.Max(G.Z[i], G.Z[j]); if (ho > hmin) ms = MathF.Max(ms, MathF.Abs(Qo[d][i]) / ho + MathF.Sqrt(P.g * ho)); }
+                if (G.W[d][i] > 0f) { float hc = MathF.Min(MathF.Max(ei, ej) - G.B[d][i], G.H[d][i]); if (hc > hmin) mc = MathF.Max(mc, MathF.Abs(Qc[d][i]) / hc + MathF.Sqrt(P.g * hc)); }
+            }
+        return (ms, mc);
     }
 
     /// <summary>One world step with n substeps; units[k] go to the inlet cells at the end of substep k.</summary>
@@ -250,6 +326,7 @@ public sealed class CanalWater
         for (int k = 0; k < n; k++)
         {
             Parallel.For(0, G.Ny, po, y => { for (int x = 0; x < G.Nx; x++) { int i = y * G.Nx + x; _eta[i] = Eta(i, V[i]); } });
+            if (Rem.Theta < 1f) { Array.Copy(Qo[0], _qoOld[0], G.N); Array.Copy(Qo[1], _qoOld[1], G.N); }
             Parallel.For(0, G.Ny, po, y =>
             {
                 for (int x = 0; x < G.Nx; x++)
@@ -295,7 +372,8 @@ public sealed class CanalWater
             AfterSubstep?.Invoke(k);
         }
         float hmax = 0f; for (int i = 0; i < G.N; i++) if (V[i] > 0) hmax = MathF.Max(hmax, FlowDepth(i, V[i]));
-        HLag.Enqueue(hmax); HcLag.Enqueue(ChannelDepth()); LastN = n; Substeps += n; NHistory.Add(n);
+        HLag.Enqueue(hmax); HcLag.Enqueue(ChannelDepth());
+        if (Rem.PlannerVelocity) { var (ws, wc) = WaveSpeeds(); VsLag.Enqueue(ws); VcLag.Enqueue(wc); } else { VsLag.Enqueue(0f); VcLag.Enqueue(0f); } LastN = n; Substeps += n; NHistory.Add(n);
     }
 
     private int[]? _inletRank;
