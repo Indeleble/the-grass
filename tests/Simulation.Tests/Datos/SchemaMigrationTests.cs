@@ -152,6 +152,24 @@ public class SchemaMigrationTests
         Assert.Same(document, migrated);
     }
 
+    // CA-RC007-1: the amounts a step writes convert like those written in a version 2 file.
+    [Fact]
+    public void TryMigrate_NumbersWrittenByAStep_ConvertToExactAmounts()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, root =>
+        {
+            root["masa_kg"] = 2;
+            root["volumen_m3"] = 0.5;
+        });
+
+        var converter = new QuantityConverter(File, Migrate(migrations, WithVersion(1)));
+
+        Assert.True(converter.TryMass("/masa_kg", out var mass, out var massError), massError?.ToString());
+        Assert.True(converter.TryVolume("/volumen_m3", out var volume, out var volumeError), volumeError?.ToString());
+        Assert.Equal((2_000L, 500_000L), (mass.Grams, volume.CubicCentimetres));
+    }
+
     // Determinism
     [Fact]
     public void TryMigrate_SameInputTwice_GivesTheSameTree()
