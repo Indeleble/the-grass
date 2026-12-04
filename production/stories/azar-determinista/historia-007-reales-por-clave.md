@@ -1,13 +1,13 @@
 # Historia 007: Tiradas reales por clave
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-007-reales-por-clave
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-007
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ocio/especificacion.md` (estado: aprobado), F3; `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), F3 y F8 (normales)
@@ -45,7 +45,17 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con las cuatro firmas vacías en `KeyedDistributions`,
+`dotnet test tests/Simulation.Tests --filter KeyedDistributionsTests --logger "console;verbosity=minimal"`
+```
+Con error! - Con error:    25, Superado:     0, Omitido:     0, Total:    25
+KeyedDistributionsTests.Unit_IsTheDistributionOfTheBitsOfTheSameKeyAndIndex [FAIL]
+  Assert.All() Failure: 1000 out of 1000 items in the collection did not pass.
+       Error: The method or operation is not implemented.
+```
+Los 25 casos (tabla dorada, composición con `Bits`, índice por defecto, dominio de Weibull, p = 0, p = 1, frontera estricta, p fuera de [0, 1] y varios hilos) caen por la firma sin implementar.
+
+Valores dorados: se obtuvieron antes de escribir el código de la historia aplicando `Distributions` (historia 009) a los bits de la tabla dorada de `KeyedRandom`. Una comprobación aparte en Python (`statistics.NormalDist.inv_cdf` y `math`) da el mismo `Unit` en las 8 filas y la misma normal y Weibull salvo 1 ulp en una fila.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
