@@ -1,7 +1,7 @@
 # Historia 003: Acumulador racional sin deriva
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 4 (k = `factor_calendario` = 1461/240)
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09 y CA-57 (acumulador sin deriva; aquí se cubre en el tipo con CA-N003-1, sin el doble de flujo de actividad)
 **Requisitos**: TR-tiempo-009, TR-tiempo-002
 **ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado)
 **Resumen del ADR**: `RationalAccumulator` guarda un resto entero por puesto o acto; es el mismo tipo para tiempo, procesos y recursos, y vive en `TheGrass.ModApi.Numerics`.
@@ -113,7 +113,22 @@ Con error! - Con error: 3, Superado: 32, Omitido: 0, Total: 35
 - Desbloquea: Ninguna en estas tres épicas
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — sin soak: desviación aceptada por el usuario hasta que exista SimCli.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 8 de 8 (aplazados: ninguno; el de rendimiento, por lectura del código) · **Desviaciones**: sin `/soak-test`, aceptada por el usuario hasta que exista SimCli; implementada sin `godot-csharp-specialist` · **Evidencias**: `dotnet build` con 0 advertencias, `dotnet test tests/Simulation.Tests` 224 de 224, `dotnet format --verify-no-changes` sin cambios; sin soak ni capturas
+**Revisión**: /revisar-codigo (segunda ronda) APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+**Aviso para la historia de guardado**: al reconstruir con factor 0 se admite un resto mayor que el denominador del factor anterior; un resto corrupto en un guardado hecho en pausa no se rechazaría al cargar, sino en el primer `Take` con factor distinto de 0.
+
+## Decisiones fuera del diseño
+- `Take` rechaza un factor negativo (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- El acumulador no guarda el factor; `Take` exige que el resto sea menor que el nuevo denominador reducido (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- La cantidad 0 se admite (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- El factor 0 entrega 0 y conserva el resto (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- Cada cambio de factor deja un error menor de 1 unidad; el acumulado al alternar factores se decide en la primera historia que varíe el factor a menudo (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- Al reconstruir con factor 0 se admite cualquier resto no negativo (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- `struct` mutable sin igualdad propia ni `IComparable<T>` (`RationalAccumulator.cs`) · se queda, 2026-12-04
+- Un acto que desborda deja el resto como estaba (`RationalAccumulator.cs`) · se queda, 2026-12-04
