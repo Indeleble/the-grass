@@ -1,13 +1,13 @@
 # Historia 001: Escritor canónico y hash por sistema
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-bucle-001
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: 2026-12-04 (/dev-story, sesión sin ventana dev-bucle-001)
+> **Última actualización**: 2026-12-04 (/story-done, sesión sin ventana dev-bucle-001)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 10 (mismo resultado)
@@ -75,7 +75,26 @@ En los tests que esperan otra excepción: `Actual: typeof(System.NotImplementedE
 - Desbloquea: production/stories/comandos/historia-012-huella-de-confirmacion.md y historia-013-codecs-y-hash-de-la-cola.md; historia 011 de esta épica; épica entidades
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — **Desviación aceptada**: aplazado hasta que exista SimCli.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak aplazado hasta que exista SimCli (aceptado por el usuario) · **Evidencias**: tras `git merge main`, `dotnet build` sin warnings, `dotnet test tests/Simulation.Tests` 926 pasan y 0 fallan, `dotnet format --verify-no-changes` OK; test (d3efe51) antes que implementación (a138d06); soak N/A hasta SimCli; sin capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES
+
+### Sugerencias de la revisión (notas, sin implementar)
+1. `CanonicalWriter` guarda en memoria todo el estado de cada sistema y conserva el búfer del mayor. Con la rejilla del terreno conviene el hash por bloques, lo que exige ampliar `XxHash64`.
+2. El coste medido (~0,24 ms/MB) es escribiendo `long` uno a uno. El objetivo de la rejilla (ADR-0008) se mide en su historia, escribiendo bloques de bytes.
+3. El comentario de `Write(ReadOnlySpan<byte>)` debería decir que los bytes han de venir ya en little-endian.
+4. Un identificador de sistema con UTF-16 inválido falla en `Compute`, no en el constructor.
+
+## Decisiones fuera del diseño
+Se quedan con la recomendada (usuario, 2026-12-04); se enseñarán juntas al cerrar la épica.
+- Excepciones por entrada no válida, `Int128` como dos `long` (primero el bajo) y longitud del texto como `int32` de bytes (CA-B001-3; `CanonicalWriter.cs`, `StateHasher.cs`) · se queda, 2026-12-04
+- `Write(ReadOnlySpan<byte>)` escribe los bytes tal cual, sin longitud (`CanonicalWriter.cs`) · se queda, 2026-12-04
+- Un texto con un sustituto UTF-16 suelto es error (`CanonicalWriter.cs`) · se queda, 2026-12-04
+- Composición del hash total y semilla 0 en todos los hashes (`StateHasher.cs`, `CanonicalWriter.cs`) · se queda, 2026-12-04
+- `StateHasher` recibe y valida los sistemas en el constructor, lee el identificador una sola vez y reutiliza un búfer (`StateHasher.cs`) · se queda, 2026-12-04
