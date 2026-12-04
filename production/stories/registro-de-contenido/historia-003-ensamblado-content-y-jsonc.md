@@ -1,7 +1,7 @@
 # Historia 003: Ensamblado `TheGrass.Content` y lectura de JSONC
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -83,7 +83,7 @@ Con error! - Con error:    35, Superado:     0, Omitido:     0, Total:    35
 - Corrección de un test entre el rojo y el verde (`f9ccdb9`): ante un comentario sin cerrar se esperaba la línea 3 y el lector señala la 2, donde se abre; se fijó la 2.
 
 ## Decisiones propias
-`[PREGUNTA: aplicada la recomendada en cada una; sesión sin ventana, pendientes de confirmar en /story-done]`
+`[decisión del usuario, 2026-12-04: se quedan con la recomendada; se enseñarán juntas al cerrar la épica]`
 
 - Árbol: `JsonNode` (BCL) más las líneas consultadas por puntero JSON (RFC 6901), el mismo que da JsonSchema.Net en `InstanceLocation` (`JsoncDocument` en `JsoncReader.cs`).
 - La línea de un nodo es aquella donde empieza su valor, no la de su nombre (`JsoncDocument.LineOf`).
@@ -102,7 +102,20 @@ Con error! - Con error:    35, Superado:     0, Omitido:     0, Total:    35
 - Desbloquea: historias 004, 006 y 007 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado; ver «Notas de cierre»
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4, más la línea de rendimiento (aplazados: ninguno) · **Desviaciones**: cierre sin soak (aceptado por el usuario hasta que exista SimCli; la historia no cambia `src/Simulation` ni `data/`); versión del manifiesto 2026-12-04b frente a 2026-12-04c (el cambio no afecta a la historia, según el usuario) · **Evidencias**: tras `git merge main` (`f1f5c8b`), `dotnet build TheGrass.sln` con 0 advertencias, `dotnet test tests/Simulation.Tests` 867 pasan y 0 fallan, `dotnet format TheGrass.sln --verify-no-changes` sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+### Sugerencias de la revisión (sin deuda técnica)
+1. El texto técnico del error de sintaxis incluye el `LineNumber` de `System.Text.Json`, contado desde 0, y no coincide con la línea del mensaje (`JsoncReader.FindFirstError`). **Para resolver en la historia 004.**
+2. BOM al principio del archivo. **Para la historia 011.**
+
+El resto de las sugerencias no se transmitió con detalle a la sesión de cierre y no queda recogido aquí.
+
+## Decisiones fuera del diseño
+- Las diez de «Decisiones propias» · se quedan con la recomendada aplicada, 2026-12-04 (usuario); se enseñarán juntas al cerrar la épica.
