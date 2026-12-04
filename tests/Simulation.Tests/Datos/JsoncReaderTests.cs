@@ -94,6 +94,8 @@ public class JsoncReaderTests
         Assert.Equal(key, error.Key);
         Assert.StartsWith("sintaxis no válida (", error.Reason, System.StringComparison.Ordinal);
         Assert.StartsWith($"{File}:{line} [{key}] sintaxis", error.ToString(), System.StringComparison.Ordinal);
+        // The library counts lines from 0: only the line of the message is shown.
+        Assert.DoesNotContain("LineNumber", error.Reason, System.StringComparison.Ordinal);
     }
 
     [Theory]

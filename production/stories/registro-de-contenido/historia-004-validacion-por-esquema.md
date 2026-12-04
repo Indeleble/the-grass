@@ -1,13 +1,13 @@
 # Historia 004: Validación por esquema con todos los errores en una pasada
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-004-validacion-por-esquema
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-004
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 17 (contenido en `data/`)
@@ -49,7 +49,17 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SchemaValidatorTests|FullyQualifiedName~JsoncReaderTests"`, solo con las firmas):
+```
+...SchemaValidatorTests.Validate_FileWithTenErrors_ReportsAllOfThemWithFileLineKeyAndReason [FAIL]
+...SchemaValidatorTests.Validate_ValidFile_HasNoErrors [FAIL]
+...SchemaValidatorTests.Validate_HeaderMissingOrWrong_IsAnError(...) [FAIL]
+...SchemaValidatorTests.Validate_Errors_ComeOrderedByLineAndThenKey [FAIL]
+  System.NotImplementedException (SchemaValidator.Validate)
+...JsoncReaderTests.TryRead_SyntaxError_GivesOneErrorWithFileLineAndKey(...) [FAIL]
+  DoesNotContain "LineNumber": el motivo aún lo lleva
+Con error! - Con error:    36, Superado:    27, Omitido:     0, Total:    63
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
