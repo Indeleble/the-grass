@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-04 · Entradas: 20
+Última actualización: 2026-12-04 · Entradas: 23
 
 | ID | Categoría | Descripción (qué y por qué se aceptó) | Archivos | Esfuerzo | Impacto | Prioridad | Estado | Añadida | Historia |
 |----|-----------|---------------------------------------|----------|----------|---------|-----------|--------|---------|----------|
@@ -23,3 +23,6 @@
 | TD-018 | Calidad de código | La igualdad de `ContentSet` compara `Tables` por referencia; el contenido se compara por `Hash`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Content/ContentSet.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
 | TD-019 | Test | Mover los tests de `ContentSet` a su propio archivo cuando crezcan. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Datos/ContentTableTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
 | TD-020 | Calidad de código | Un `TextId` nulo forzado contra las anotaciones daría `NullReferenceException` en vez de un error con el ID. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Content/ContentTable.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
+| TD-021 | Test | El comprobador no detecta el hash de un texto vía `IEqualityComparer<string>` o `IEqualityComparer` (aunque sea `StringComparer.Ordinal`), ni `GetHashCode()` sobre una tupla o un record con textos. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Arquitectura/ForbiddenApiScanner.cs, tests/Simulation.Tests/Arquitectura/ForbiddenClockAndRandomTests.cs | S | Medio | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: numeros-exactos 016) |
+| TD-022 | Calidad de código | `AsksTheTextEqualityComparerForAHash` vive en `ReceiverTracker`: separarlo al refactorizar el fichero. Aceptada: sugerencia de la revisión; un refactor va en su propio commit. | tests/Simulation.Tests/Arquitectura/ForbiddenApiScanner.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: numeros-exactos 016) |
+| TD-023 | Calidad de código | En `StorageWithBannedNumericsFixture.Logarithm`, `Flow.X.CompareTo(0)` solo evita CA1822; `Level.GetHashCode()` sería más claro. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Arquitectura/ForbiddenNumericFixtures.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: numeros-exactos 016) |

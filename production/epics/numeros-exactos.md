@@ -45,7 +45,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Lista | 0004 |
 | 011 | [Test de superficie de `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · S | Integración | Lista | 0021, 0004 |
 | 015 | [Test de arquitectura: otras puertas a las matemáticas no deterministas](../stories/numeros-exactos/historia-015-test-arquitectura-huecos-double-y-vectores.md) · S · tras la 005 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004 |
-| 016 | [Test de arquitectura: `Complex`, `Half`, `NFloat`, `BigInteger.Log` y otras puertas al reloj, al azar y al hash](../stories/numeros-exactos/historia-016-test-arquitectura-complex-half-nfloat.md) · M · tras la 015 y la 006 (decisión del usuario, 2026-12-04) | Lógica | Lista | 0004, 0005 |
+| 016 | [Test de arquitectura: `Complex`, `Half`, `NFloat`, `BigInteger.Log` y otras puertas al reloj, al azar y al hash](../stories/numeros-exactos/historia-016-test-arquitectura-complex-half-nfloat.md) · M · tras la 015 y la 006 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004, 0005 |
 
 **Readiness de la 001** (`/story-readiness`, 2026-12-03): **READY**. Especificación aprobada, ADR-0004 aprobado y en su versión (2026-11-30), manifiesto 2026-12-03c, 2 archivos, 4 criterios más rendimiento, sin dependencias ni preguntas abiertas. Dos salvedades: TR-determinismo-004 figura como `resuelto` (vigente según la leyenda del registro; la lista de la skill dice `activo`), y antes de `/dev-story` hace falta el permiso del usuario para las dos carpetas nuevas.
 

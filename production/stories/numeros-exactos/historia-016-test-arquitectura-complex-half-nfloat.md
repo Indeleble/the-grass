@@ -1,7 +1,7 @@
 # Historia 016: El test de arquitectura cierra `Complex`, `Half`, `NFloat`, los logaritmos de `BigInteger` y otras puertas al reloj, al azar y al hash
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M (era S; ampliada por decisión del usuario, 2026-12-04)
@@ -90,7 +90,23 @@ Refactor: no hace falta (el de `ForbiddenApiScanner.cs`, deuda, queda fuera).
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A: solo tests.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 y rendimiento (aplazados: ninguno) · **Desviaciones**: ninguna bloqueante; sin soak (la historia solo añade tests); implementada sin subagentes y en la rama de sesión · **Evidencias**: tras `git merge main` (986a52a), `dotnet build` sin warnings, `dotnet test tests/Simulation.Tests` 674 de 674 (559 en la rama antes de traer `main`) y `dotnet format --verify-no-changes` sin cambios; sin hallazgos en el código nuevo de `src/Simulation`; test (12c9104) antes que implementación (a54eedd); sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+Sugerencias de la revisión (anotadas como deuda):
+1. Sin detectar: el hash de un texto vía `IEqualityComparer<string>` o `IEqualityComparer` (aunque sea `StringComparer.Ordinal`), y `GetHashCode()` sobre una tupla o un record con textos. (TD-021)
+2. `AsksTheTextEqualityComparerForAHash` vive en `ReceiverTracker`: separarlo al refactorizar el fichero. (TD-022)
+3. En `StorageWithBannedNumericsFixture.Logarithm`, `Flow.X.CompareTo(0)` solo evita CA1822; `Level.GetHashCode()` sería más claro. (TD-023)
+
+## Decisiones fuera del diseño
+- `System.HashCode` se prohíbe entero, porque su semilla cambia en cada proceso (`ForbiddenApiScanner.cs`) · se queda, 2026-12-04 (confirmada la recomendada)
+- Solo se deja pasar el `GetHashCode` marcado `[CompilerGenerated]` (el de los `record`); lambdas y funciones locales sí se miran (`ForbiddenApiScanner.cs`) · se queda, 2026-12-04
+- `StringComparer.GetHashCode` se prohíbe en sus dos sobrecargas con argumento; el hash del propio comparador no se marca (`ForbiddenApiScanner.cs`) · se queda, 2026-12-04
+- `EqualityComparer<T>` solo se marca cuando `T` es exactamente `string` (`ForbiddenApiScanner.cs`) · se queda, 2026-12-04
+- De `BigInteger`, solo `Log` y `Log10`; `Log2` entero sigue permitido (`ForbiddenApiScanner.cs`) · se queda, 2026-12-04
