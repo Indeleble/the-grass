@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (5 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 2
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (5 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general

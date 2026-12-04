@@ -73,7 +73,7 @@ Con error! - Con error: 39, Superado: 0, Omitido: 0, Total: 39
 - No consta ejecución previa de `/story-readiness`.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] CA-AZ004-2: se aplica a la letra la regla «Σ > u × Σ W» (ocio F3, CA-AZ004-1). En `double`, 0,6 × 1,5 queda justo por debajo de 0,9, así que el `double` 0,6 da chopo y el siguiente (0,60000000000000009) da taray.
+- [decisión del usuario, 2026-12-04: confirmada la recomendada] CA-AZ004-2: se aplica a la letra la regla «Σ > u × Σ W» (ocio F3, CA-AZ004-1). En `double`, 0,6 × 1,5 queda justo por debajo de 0,9, así que el `double` 0,6 da chopo y el siguiente (0,60000000000000009) da taray.
 - API: `WeightedChoice.Choose(ReadOnlySpan<double> weights, double u)` devuelve el índice; recibe `u` como `double`, sin sobrecarga para los bits.
 - API: `RejectionSampler.FirstAccepted(uint maxAttempts, Func<uint, bool> accepts)` devuelve el número del intento aceptado o `null` («agotado»); la clave la conserva quien llama.
 - `u` fuera de [0, 1) o `NaN` lanza `ArgumentOutOfRangeException`; peso negativo o no finito, también; lista vacía, suma 0 o suma que desborda a infinito, `ArgumentException`.
@@ -100,7 +100,7 @@ Sugerencias de la revisión (anotadas, sin implementar y sin deuda técnica):
 - El lambda que recibe `RejectionSampler.FirstAccepted` puede reservar memoria en quien llama.
 
 ## Decisiones fuera del diseño
-- Frontera de CA-AZ004-2: el `double` 0,6 da chopo y el siguiente (0,60000000000000009) da taray (`WeightedChoice.cs`, `WeightedChoiceTests.cs`) · recomendada aplicada, **pendiente de confirmar por el usuario**, 2026-12-04
+- Frontera de CA-AZ004-2: el `double` 0,6 da chopo y el siguiente (0,60000000000000009) da taray (`WeightedChoice.cs`, `WeightedChoiceTests.cs`) · recomendada aplicada y **confirmada por el usuario**, 2026-12-04
 - `WeightedChoice.Choose(ReadOnlySpan<double> weights, double u)` devuelve el índice y recibe `u` como `double`, sin sobrecarga para los bits (`WeightedChoice.cs`) · se queda con la recomendada, 2026-12-04
 - `RejectionSampler.FirstAccepted(uint maxAttempts, Func<uint, bool> accepts)` devuelve el intento aceptado o `null` («agotado»); la clave la conserva quien llama (`RejectionSampler.cs`) · se queda con la recomendada, 2026-12-04
 - `u` fuera de [0, 1) o `NaN`, y peso negativo o no finito: `ArgumentOutOfRangeException`; lista vacía, suma 0 o suma que desborda: `ArgumentException` (`WeightedChoice.cs`) · se queda con la recomendada, 2026-12-04

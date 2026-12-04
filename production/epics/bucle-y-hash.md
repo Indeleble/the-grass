@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (25 listas: 24 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (1 hecha; 24 listas: 23 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general

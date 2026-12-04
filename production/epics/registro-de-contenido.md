@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (17 listas: 13 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (3 hechas; 14 listas: 10 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -27,8 +27,8 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 
 ## Bloqueos
 - Sin bloqueos por ADR. ADR-0021 (aprobado) lleva el cargador al vertical slice (historias 014 a 017). Capas, panel, cultivos y procesos de un mod son solo datos (D7): sus esquemas van en las épicas de esos sistemas.
-- **Antes de la primera historia:** comprobar versión, API y **licencia** de JsonSchema.Net 7.4.0 (ADR-0007, nota; revisión M7).
-- **Permiso del usuario:** la carpeta `src/Content` es nueva.
+- Versión, API y **licencia** de JsonSchema.Net 7.4.0 (ADR-0007, nota; revisión M7): comprobadas en la historia 003.
+- Permiso del usuario para la carpeta `src/Content`: concedido el 2026-12-04.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
@@ -52,7 +52,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 017 | [`.pck` de mods](../stories/registro-de-contenido/historia-017-pck-de-mods.md) · L · vertical slice | Integración | Lista | 0021 |
 
 Notas de la división (2026-12-03):
-- Condiciones de permiso del usuario: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001), no concedidas al dividir; `src/Content/` y el paquete JsonSchema.Net (003), **concedidas el 2026-12-04**. La verificación de versión, API y licencia es el criterio CA-RC003-1 (cumplido).
+- Condiciones de permiso del usuario: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001), **concedidas el 2026-12-04**; `src/Content/` y el paquete JsonSchema.Net (003), **concedidas el 2026-12-04**. La verificación de versión, API y licencia es el criterio CA-RC003-1 (cumplido).
 - De la revisión de la 003 (2026-12-04): en la **004**, el texto técnico del error de sintaxis incluye el `LineNumber` contado desde 0; en la **011**, el BOM al principio del archivo.
 - Ninguna historia crea archivos en `data/`: el primero llega con la historia de su sistema, con el test que valida la carpeta real.
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: namespace y carpeta src/Simulation/Content; tests de Content en tests/Simulation.Tests/Datos]`

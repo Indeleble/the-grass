@@ -1,21 +1,21 @@
 # Índice de épicas
 
-Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
+Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
 
-| Épica | Capa | Subsistema | Historias | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
-|---|---|---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 16 | 16 | 0 | Lista |
-| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 8 | 0 | Lista |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 17 (4) | 0 | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 15 | 0 | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 25 | 25 (1) | 0 | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 15 | 0 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 15 (1) | 1 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 12 | 11 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 14 | 1 | Lista |
-| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 13 | 2 | Lista |
-| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 7 | 1 | Lista |
-| **Total** | | | **162** | **156 (6)** | **6** | |
+| Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
+|---|---|---|---|---|---|---|---|
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 16 | 14 | 2 | 0 | Lista |
+| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 5 | 3 | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 3 | 14 (4) | 0 | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 0 | 15 | 0 | Lista |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 25 | 1 | 24 (1) | 0 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 0 | 15 (1) | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 12 | 1 | 10 | 1 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 0 | 14 | 1 | Lista |
+| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 0 | 13 | 2 | Lista |
+| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
+| **Total** | | | **162** | **24** | **132 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -82,4 +82,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-numeros-exactos 001, 013, 012, 014, 002 y 003, 004 y 005 cerradas e integradas (2026-12-04, soak aplazado hasta SimCli). Quedan desbloqueadas la 006 y la 007. azar-determinista 001 cerrada e integrada (desbloquea sus historias 002 y 005). numeros-exactos 015 (huecos del test de arquitectura) cerrada e integrada. Siguientes candidatas: numeros-exactos 006 y 007, azar-determinista 002. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
+24 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Siguientes candidatas: numeros-exactos 009, registro-de-contenido 004 y bucle-y-hash 002 (pide permiso para `src/Simulation/Time/` y `tests/Simulation.Tests/Time/`). Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).

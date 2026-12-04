@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (14 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (14 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general

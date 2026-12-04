@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (16 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 1
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (14 hechas, 2 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general

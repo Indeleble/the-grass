@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (15 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (15 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general

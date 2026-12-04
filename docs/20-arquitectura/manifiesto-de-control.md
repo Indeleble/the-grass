@@ -72,7 +72,7 @@ relacionados:
 | `tools/SimCli` | `Simulation`, `Content`, `Presentation` (solo normalizar la semilla) | Godot, `WaterGpu` |
 | Mod de código | `TheGrass.ModApi`, BCL, sus dependencias privadas | Godot, cualquier otro `TheGrass.*` |
 
-Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3. `src/Content`, `src/Presentation`, `src/WaterGpu`, `tests/Presentation.Tests` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
+Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3. `src/Presentation`, `src/WaterGpu`, `tests/Presentation.Tests` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
 
 ### Presupuestos de rendimiento
 Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop). **Sin presupuesto aprobado** para el fotograma completo ni para la memoria total y de GPU (R-04, `rendimiento.md`). Las cifras por sistema están en su sección.
