@@ -54,19 +54,14 @@ public static class JsoncReader
     private static ContentError? FindFirstError(string file, ReadOnlySpan<byte> utf8, NodeIndex index)
     {
         var reader = new Utf8JsonReader(utf8, ReaderOptions);
-        var line = 1;
-        var counted = 0;
+        var lines = new LineCounter();
         try
         {
             while (reader.Read())
             {
-                var tokenStart = (int)reader.TokenStartIndex;
-                line += utf8[counted..tokenStart].Count((byte)'\n');
-                counted = tokenStart;
-
-                if (!index.TryAdd(ref reader, line))
+                if (!index.TryAdd(ref reader, lines.AdvanceTo(utf8, (int)reader.TokenStartIndex)))
                 {
-                    return new ContentError(file, line, index.CurrentKey, "clave repetida");
+                    return new ContentError(file, lines.Current, index.CurrentKey, "clave repetida");
                 }
             }
         }
@@ -78,7 +73,7 @@ public static class JsoncReader
         catch (InvalidOperationException exception)
         {
             // Raised for a string that cannot be decoded, such as an unpaired surrogate escape.
-            return SyntaxError(file, line, index.CurrentKey, exception.Message);
+            return SyntaxError(file, lines.Current, index.CurrentKey, exception.Message);
         }
 
         return null;
@@ -86,6 +81,21 @@ public static class JsoncReader
 
     private static ContentError SyntaxError(string file, int line, string key, string detail) =>
         new(file, line, key, $"sintaxis no válida ({detail})");
+
+    /// <summary>The reader gives byte offsets only; this turns increasing offsets into line numbers.</summary>
+    private sealed class LineCounter
+    {
+        private int _counted;
+
+        public int Current { get; private set; } = 1;
+
+        public int AdvanceTo(ReadOnlySpan<byte> utf8, int offset)
+        {
+            Current += utf8[_counted..offset].Count((byte)'\n');
+            _counted = offset;
+            return Current;
+        }
+    }
 
     /// <summary>Follows the tokens to know where each node is and which names each object already has.</summary>
     private sealed class NodeIndex
