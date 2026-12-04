@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N011-1: GIVEN el ensamblado `TheGrass.ModApi` WHEN se enumeran sus tipos y miembros públicos en orden ordinal THEN coinciden línea a línea con la lista dorada del repositorio.
-- [ ] CA-N011-2: GIVEN una superficie de prueba con un miembro añadido, quitado o con la firma cambiada WHEN se compara THEN el test falla y nombra el tipo y el miembro.
-- [ ] CA-N011-3: GIVEN `ModApiInfo.Version` THEN es `MAYOR.MENOR.PARCHE` con MAYOR = 0, y la versión del ensamblado es `MAYOR.MENOR.0.0`.
-- [ ] CA-N011-4 (sugerencia de `/revisar-codigo` de la historia 013, 2026-12-04): GIVEN el ensamblado `TheGrass.ModApi` WHEN se leen sus referencias THEN no referencia `TheGrass.Simulation`, `TheGrass.Content`, `TheGrass.Presentation` ni `TheGrass.Game` (ADR-0021, pautas); hoy `ReferenciasProhibidasTests` solo prohíbe Godot.
-- [ ] Determinismo: el volcado de la superficie no depende del orden de la reflexión.
-- [ ] Rendimiento: sin impacto esperado — solo tests.
+- [x] CA-N011-1: GIVEN el ensamblado `TheGrass.ModApi` WHEN se enumeran sus tipos y miembros públicos en orden ordinal THEN coinciden línea a línea con la lista dorada del repositorio. — `ModApi_SurfaceMatchesTheGoldenList`, `Describe_*`
+- [x] CA-N011-2: GIVEN una superficie de prueba con un miembro añadido, quitado o con la firma cambiada WHEN se compara THEN el test falla y nombra el tipo y el miembro. — `AssertMatches_AddedMember_…`, `_RemovedMember_…`, `_ChangedSignature_…`
+- [x] CA-N011-3: GIVEN `ModApiInfo.Version` THEN es `MAYOR.MENOR.PARCHE` con MAYOR = 0, y la versión del ensamblado es `MAYOR.MENOR.0.0`. — `Version_IsSemanticWithMajorZero`, `AssemblyVersion_IsMajorMinorOfTheApiVersion`
+- [x] CA-N011-4 (sugerencia de `/revisar-codigo` de la historia 013, 2026-12-04): GIVEN el ensamblado `TheGrass.ModApi` WHEN se leen sus referencias THEN no referencia `TheGrass.Simulation`, `TheGrass.Content`, `TheGrass.Presentation` ni `TheGrass.Game` (ADR-0021, pautas). — ya cubierto: `ReferenciasProhibidasTests.Ensamblado_NoReferenciaNadaProhibido` y `ReferenciaVetada_SeDetecta`
+- [x] Determinismo: el volcado de la superficie no depende del orden de la reflexión. — `Describe_DoesNotDependOnTheOrderOfTheTypes`
+- [x] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
 - La lista dorada nace con los tipos numéricos ya creados (historias 013, 002, 012, 014, 003, 007 a 009); la 014 añade `IComparable<T>` en las cuatro magnitudes y en `Ratio`, y los operadores `< > <= >=` de `Ratio`.
@@ -42,9 +42,9 @@
 ## Archivos
 - src/ModApi/ModApiInfo.cs
 - src/ModApi/ModApi.csproj (versión del ensamblado)
+- tests/Simulation.Tests/Arquitectura/ModApiSurface.cs
 - tests/Simulation.Tests/Arquitectura/ModApiSurfaceTests.cs
 - tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
-- tests/Simulation.Tests/Arquitectura/ReferenciasProhibidasTests.cs (CA-N011-4)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -64,6 +64,22 @@ AssemblyVersion_IsMajorMinorOfTheApiVersion:
 ```
 CA-N011-4 no tiene fallo inicial: `ReferenciasProhibidasTests` ya prohíbe en `ModApi` los cuatro ensamblados (filas `ReferenciaVetada_SeDetecta` y `Ensamblado_NoReferenciaNadaProhibido`), así que no se ha tocado.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → 1154 superados, 0 fallan · `dotnet build` 0 advertencias · `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+Soak: no cambia la simulación (solo la versión de `ModApi` y tests).
+
+**Desviaciones**:
+- Implementado por la propia sesión, sin `godot-csharp-specialist` (regla de ahorro de `sesiones.md`).
+- `/story-readiness` no se ejecutó.
+- Manifiesto: la historia se escribió con 2026-12-03c; actualizada a 2026-12-04c (reglas de la capa).
+- `ReferenciasProhibidasTests.cs` no se toca (CA-N011-4 ya cubierto); `ModApiSurface.cs` se añade a «Archivos».
+
+**Decisiones propias** (en `ModApiSurface.cs` salvo indicación):
+- La lista incluye los miembros `protected` de tipos no sellados; no incluye los tipos anidados `protected`.
+- De las constantes se anota la firma, no el valor (así `DetMath.Version` no obliga a tocar la lista); de los miembros de enum, sí el valor.
+- Los nombres de parámetro, los valores por defecto, `params`/`ref`/`in`/`out`, `init` y las restricciones genéricas cuentan como firma; la nulabilidad de referencias no se anota.
+- La lista dorada se lee del árbol de fuentes con `[CallerFilePath]` y no se regenera sola: el fallo lista las líneas `-` y `+`.
+- `ModApi.csproj` repite la versión (`Version` y `AssemblyVersion` literales); un test compara la del ensamblado.
+- La versión queda en `0.1.0`: la lista dorada nace con ella.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-009-distribuciones.md; historia-003-acumulador-racional.md; historia-002-cantidades-por-magnitud.md
