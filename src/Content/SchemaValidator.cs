@@ -10,12 +10,20 @@ namespace TheGrass.Content;
 /// <summary>First validation step of ADR-0007: one file against its JSON Schema.</summary>
 public sealed class SchemaValidator
 {
+    internal const string SchemaVersion = "version_esquema";
+
     private const string SchemaReference = "$schema";
-    private const string SchemaVersion = "version_esquema";
 
     private readonly JsonSchema _schema;
 
     public SchemaValidator(string schemaText) => _schema = JsonSchema.FromText(schemaText);
+
+    /// <summary>The version as written: 1.0 is not accepted, although JSON Schema would call it an integer.</summary>
+    internal static bool TryReadVersion(JsonObject root, out long version)
+    {
+        version = 0;
+        return root[SchemaVersion] is JsonValue value && value.TryGetValue(out version);
+    }
 
     /// <returns>Every error of the file, ordered by line and key; empty if the file is valid.</returns>
     public IReadOnlyList<ContentError> Validate(string file, JsoncDocument document)
@@ -48,11 +56,11 @@ public sealed class SchemaValidator
             yield return report.At("/" + SchemaReference, ErrorMessages.SchemaReferenceInvalid);
         }
 
-        if (!root.TryGetPropertyValue(SchemaVersion, out var version))
+        if (!root.ContainsKey(SchemaVersion))
         {
             yield return report.AbsentFromRoot(SchemaVersion, ErrorMessages.SchemaVersionAbsent);
         }
-        else if (!IsInteger(version))
+        else if (!TryReadVersion(root, out _))
         {
             yield return report.At("/" + SchemaVersion, ErrorMessages.SchemaVersionInvalid);
         }
@@ -60,9 +68,6 @@ public sealed class SchemaValidator
 
     private static bool IsNonEmptyText(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue(out string? text) && text.Length > 0;
-
-    // As written: 1.0 is not accepted, although JSON Schema would call it an integer.
-    private static bool IsInteger(JsonNode? node) => node is JsonValue value && value.TryGetValue(out long _);
 
     private List<ContentError> SchemaErrors(FileReport report, JsonObject root)
     {
