@@ -1,13 +1,13 @@
 # Historia 006: Batería estadística con claves secuenciales
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-006-bateria-estadistica
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-006
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/mundo/clima/especificacion.md` (estado: aprobado), regla 3 (el año n depende solo de la semilla y de n); criterios de ADR-0005 («Criterios de validación» 7)
@@ -21,6 +21,7 @@
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: azar por clave sin estado.
 - Prohibido: `System.Random` en los tests como fuente de las claves.
+- Prohibido (manifiesto 2026-12-04c): en `Simulation`, azar, relojes y hash por proceso del sistema. No afecta a esta historia, que no toca `src/`.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -47,6 +48,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~KeyedRandomStatisticsTests" --logger "console;verbosity=minimal"` (batería solo con firmas):
+```
+Con error ...KeyedRandomStatisticsTests.Run_SourceThatReturnsTheKey_FailsEveryCheck [FAIL]   (CA-AZ006-3)
+   System.NotImplementedException : The method or operation is not implemented.
+     at ...StatisticalBattery.Run(RollSource source)
+Con error! - Con error:    11, Superado:     0, Omitido:     0, Total:    11
+```
+Los 11 tests fallan por la misma razón (`Uniformity`, `NeighborCorrelation` o `Run` sin implementar).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
