@@ -3,7 +3,7 @@ using System;
 namespace TheGrass.ModApi.Numerics;
 
 /// <summary>Exact fraction of two <see cref="long"/> values (ADR-0004).</summary>
-public readonly record struct Ratio
+public readonly record struct Ratio : IComparable<Ratio>
 {
     // Stored shifted so that the zeroed memory of default(Ratio) reads as 0/1.
     private readonly long _denominatorMinusOne;
@@ -64,6 +64,19 @@ public readonly record struct Ratio
 
         return checked((long)quotient);
     }
+
+    // Denominators are positive, so cross-multiplying keeps the order, and the product of two
+    // longs always fits in an Int128.
+    public int CompareTo(Ratio other) =>
+        ((Int128)Numerator * other.Denominator).CompareTo((Int128)other.Numerator * Denominator);
+
+    public static bool operator <(Ratio left, Ratio right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(Ratio left, Ratio right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(Ratio left, Ratio right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(Ratio left, Ratio right) => left.CompareTo(right) >= 0;
 
     private static Int128 GreatestCommonDivisor(Int128 first, Int128 second)
     {
