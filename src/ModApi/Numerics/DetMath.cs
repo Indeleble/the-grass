@@ -14,11 +14,12 @@ public static class DetMath
 
     // The constants below are mathematics and the technical limits of this library, not design values.
 
-    // Domains are those measured by SP-4; they grow, with new golden vectors, when a system needs it.
-    private const double ExpMin = -20.0;
-    private const double ExpMax = 2.0;
-    private const double LogMin = 1.0 / 4294967296.0; // 2^-32
-    private const double LogMax = 22.18070977791825; // 32 ln 2
+    // Domains start at what SP-4 measured and grow, with new golden vectors, when a caller needs it. Today they cover
+    // the Weibull draw of Distributions: every OpenUnit, down to 2^-53, and a shape of at least 1.
+    private const double ExpMin = -37.0; // just below ln 2^-53
+    private const double ExpMax = 4.0; // just above ln(53 ln 2)
+    private const double LogMin = 1.0 / 9007199254740992.0; // 2^-53
+    private const double LogMax = 36.7368005696771; // 53 ln 2
 
     // ln 2 split so that n * Ln2High is exact for the small n of a range reduction.
     private const double Ln2High = 6.93147180369123816490e-01;
@@ -26,7 +27,7 @@ public static class DetMath
     private const double InverseLn2 = 1.44269504088896338700;
     private const double Sqrt2 = 1.41421356237309504880;
 
-    private const double TwoPi = 6.28318530717958647693;
+    internal const double TwoPi = 6.28318530717958647693;
     private const double TwoOverPi = 0.63661977236758134308;
 
     // pi / 2 split so that k * HalfPiHigh is exact for the small k of a range reduction.
@@ -72,7 +73,7 @@ public static class DetMath
         -1.0 / 3628800.0, 1.0 / 40320.0, -1.0 / 720.0, 1.0 / 24.0, -1.0 / 2.0, 1.0,
     ];
 
-    /// <summary>e^x for x in [-20, 2].</summary>
+    /// <summary>e^x for x in [-37, 4].</summary>
     /// <exception cref="ArgumentOutOfRangeException">x is outside the domain or not a number.</exception>
     public static double Exp(double x)
     {
@@ -85,7 +86,7 @@ public static class DetMath
         return Math.ScaleB(Polynomial(ExpSeries, r), (int)n);
     }
 
-    /// <summary>Natural logarithm of x for x in [2^-32, 32 ln 2].</summary>
+    /// <summary>Natural logarithm of x for x in [2^-53, 53 ln 2].</summary>
     /// <exception cref="ArgumentOutOfRangeException">x is outside the domain or not a number.</exception>
     public static double Log(double x)
     {
@@ -206,7 +207,7 @@ public static class DetMath
     }
 
     // Horner's rule, highest degree first. The order of operations is part of the result bits.
-    private static double Polynomial(ReadOnlySpan<double> coefficients, double x)
+    internal static double Polynomial(ReadOnlySpan<double> coefficients, double x)
     {
         double sum = coefficients[0];
         for (int i = 1; i < coefficients.Length; i++)
