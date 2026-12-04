@@ -1,7 +1,7 @@
 # Historia 002: Hash SHA-256 del modelo tipado canónico
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC002-1: GIVEN el mismo contenido en dos ejecuciones y con las entradas en otro orden THEN el hash es el mismo (y coincide con un vector dorado).
-- [ ] CA-RC002-2: GIVEN el cambio de un valor, de un ID o de la tabla de una entrada THEN el hash cambia.
-- [ ] CA-RC002-3: GIVEN los decimales `1.50` y `1.5` convertidos a `Ratio` o `double` THEN el hash es el mismo; la cultura actual no influye.
-- [ ] CA-RC002-4: GIVEN dos campos de texto adyacentes («ab» + «c» frente a «a» + «bc») THEN los hashes difieren.
-- [ ] Determinismo: el hash depende solo del modelo tipado.
-- [ ] Rendimiento: dentro de los 2 s de carga del juego base (se mide en la historia 011).
+- [x] CA-RC002-1: GIVEN el mismo contenido en dos ejecuciones y con las entradas en otro orden THEN el hash es el mismo (y coincide con un vector dorado). — `Hash_SampleContent_MatchesTheGoldenVector`, `Hash_NoTables_MatchesTheGoldenVector`, `Hash_EntriesAndTablesInAnotherOrder_IsTheSame`
+- [x] CA-RC002-2: GIVEN el cambio de un valor, de un ID o de la tabla de una entrada THEN el hash cambia. — `Hash_OneValueChanges_Changes`, `Hash_OneIdChanges_Changes`, `Hash_EntryMovedToAnotherTable_Changes`, `Hash_TableRenamed_Changes`
+- [x] CA-RC002-3: GIVEN los decimales `1.50` y `1.5` convertidos a `Ratio` o `double` THEN el hash es el mismo; la cultura actual no influye. — `Hash_SameRatioWrittenTwoWays_IsTheSame`, `Hash_SameDoubleWrittenTwoWays_IsTheSame`, `Hash_OtherCurrentCulture_IsTheSame`
+- [x] CA-RC002-4: GIVEN dos campos de texto adyacentes («ab» + «c» frente a «a» + «bc») THEN los hashes difieren. — `Hash_AdjacentTextsSplitElsewhere_Differs`
+- [x] Determinismo: el hash depende solo del modelo tipado. — vector dorado, `Hash_OnlyTheOriginChanges_IsTheSame`
+- [ ] Rendimiento: dentro de los 2 s de carga del juego base (se mide en la historia 011). — aplazado a la 011
 
 ## Notas de implementación
 - Cada tipo de entrada escribe sus campos en un escritor canónico propio del contenido (`System.Security.Cryptography`, BCL). El escritor canónico del estado (ADR-0002) es de la épica del bucle.
@@ -40,6 +40,7 @@
 - Guardar el hash en la cabecera e imprimirlo en SimCli.
 
 ## Archivos
+Reales (4):
 - src/Simulation/Content/ContentHashWriter.cs
 - src/Simulation/Content/ContentSet.cs
 - src/Simulation/Content/ContentTable.cs
@@ -63,6 +64,22 @@ Con error: 27, Superado: 0, Omitido: 0, Total: 27
 ```
 El vector dorado se calculó aparte (PowerShell: `BinaryWriter` y `SHA256` sobre la forma canónica), antes de escribir la implementación.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 776 pasan, 0 fallan (27 de `ContentHashTests`) · `dotnet build`: 0 advertencias · `dotnet format TheGrass.sln --verify-no-changes`: sin cambios. Sin refactor aparte. Test `73ed03f` antes que implementación `eb929fd`.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario).
+- Reglas del manifiesto actualizadas de 2026-12-03c a 2026-12-04c (opción (a), respuesta del usuario); sin cambios en criterios ni alcance.
+- Sin `/story-readiness` previo.
+- Implementada en la propia sesión, sin lanzar `godot-csharp-specialist` (`.claude/rules/sesiones.md`: sin subagentes por defecto), con los mismos pasos.
+- 4 archivos de código y tests; `IContentTable.cs`, reclamado como quinto por si acaso, no se ha tocado.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` El origen de la entrada (juego base o mod) no entra en el hash: no es modelo, y los mods van aparte en la cabecera (`ContentTable.cs`).
+- `[PREGUNTA: aplicada la recomendada]` `ContentSet.Create(tables)` calcula el hash; el constructor `ContentSet(Tables, Hash)` de ADR-0007 se mantiene (`ContentSet.cs`).
+- `[PREGUNTA: aplicada la recomendada]` Cada tipo de entrada implementa `IContentRecord`; una tabla o una entrada que no se pueda escribir hace fallar la creación, nombrándola. `ContentTable<T>` no restringe `T`: la recorre por una interfaz interna, sin ampliar `IContentTable<T>`.
+- `[PREGUNTA: aplicada la recomendada]` Forma canónica: número de tablas; por tabla (orden ordinal de nombre) nombre y número de entradas; por entrada (orden ordinal de ID) ID y campos. Enteros de 64 bits little-endian, texto como longitud en bytes más UTF-8, `double` por sus bits. Resultado en hexadecimal en minúsculas. Sin byte de versión del formato.
+- `[PREGUNTA: aplicada la recomendada]` `-0.0` se escribe como `0.0`; `NaN`, infinitos y texto con un sustituto suelto fallan.
+- `[PREGUNTA: aplicada la recomendada]` El escritor solo tiene texto, entero y `double` (no hay quien use otros). Una fracción se escribe como numerador y denominador, ya reducidos por `Ratio`: `Simulation` aún no referencia `ModApi`.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/numeros-exactos/historia-001-ratio-exacto.md
