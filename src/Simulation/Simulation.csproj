@@ -7,4 +7,9 @@
     <RootNamespace>TheGrass.Simulation</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Public exact-number types and DetMath live in ModApi (ADR-0021 D1). -->
+    <ProjectReference Include="..\ModApi\ModApi.csproj" />
+  </ItemGroup>
+
 </Project>
