@@ -1,13 +1,13 @@
 # Historia 001: Escritor canónico y hash por sistema
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-001-escritor-canonico-y-hash
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-001
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04 (/dev-story, sesión sin ventana dev-bucle-001)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 10 (mismo resultado)
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: todo sistema con estado implementa `IHashableState` con test de doble ejecución; sistemas por ID ordinal; escritor canónico; xxHash64 por sistema y total.
-- Prohibido: recorrer `Dictionary`/`HashSet` sin ordenar; meter presentación en el hash.
+- Prohibido: recorrer `Dictionary`/`HashSet` sin ordenar; meter presentación en el hash; `float`, relojes, azar con estado, `System.HashCode` y `string.GetHashCode` (tampoco vía `StringComparer` o `EqualityComparer<string>`), según el test de arquitectura (nota 2026-12-04 de ADR-0004).
 - Límite: sin presupuesto propio; se anota el coste por MB.
 
 ## Criterios de aceptación
@@ -48,12 +48,22 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Hashing/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation.Tests.Hashing"`, con solo las firmas (`CanonicalWriterTests`, `StateHasherTests`):
+```
+System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error: 32, Superado: 0, Omitido: 0, Total: 32
+```
+En los tests que esperan otra excepción: `Actual: typeof(System.NotImplementedException)`.
 **Verde final** (lo rellena /dev-story):
+
+## Desviaciones
+- `/soak-test` aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04).
+- Manifiesto actualizado de 2026-12-03c a 2026-12-04c (opción (a)): las reglas de hash no cambian; solo se precisa «Prohibido». Criterios y alcance, sin cambios.
+- Implementada por la propia sesión, sin subagente (regla de ahorro de tokens de las sesiones en paralelo).
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-001-hash-estable.md
-- Condición previa (permiso del usuario, no concedido): crear las carpetas nuevas `src/Simulation/Hashing/` y `tests/Simulation.Tests/Hashing/`.
+- Condición previa (permiso del usuario, concedido el 2026-12-04): crear las carpetas nuevas `src/Simulation/Hashing/` y `tests/Simulation.Tests/Hashing/`.
 - Desbloquea: production/stories/comandos/historia-012-huella-de-confirmacion.md y historia-013-codecs-y-hash-de-la-cola.md; historia 011 de esta épica; épica entidades
 
 ## Definición de hecho (copiada de CLAUDE.md)
