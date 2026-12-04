@@ -1,0 +1,101 @@
+using System;
+
+namespace TheGrass.ModApi.Numerics;
+
+/// <summary>
+/// Real functions that give the same bits on every run (ADR-0004 D6): only + - * / and exact helpers of
+/// <see cref="Math"/>, no fused multiply-add. Each function declares its domain and rejects anything outside it.
+/// </summary>
+public static class DetMath
+{
+    /// <summary>Changing a single bit of any result raises it and needs the user's approval (ADR-0004 D11).</summary>
+    public const int Version = 1;
+
+    // The constants below are mathematics and the technical limits of this library, not design values.
+
+    // Domains are those measured by SP-4; they grow, with new golden vectors, when a system needs it.
+    private const double ExpMin = -20.0;
+    private const double ExpMax = 2.0;
+    private const double LogMin = 1.0 / 4294967296.0; // 2^-32
+    private const double LogMax = 22.18070977791825; // 32 ln 2
+
+    // ln 2 split so that n * Ln2High is exact for the small n of a range reduction.
+    private const double Ln2High = 6.93147180369123816490e-01;
+    private const double Ln2Low = 1.90821492927058770002e-10;
+    private const double InverseLn2 = 1.44269504088896338700;
+    private const double Sqrt2 = 1.41421356237309504880;
+
+    private const int MantissaBits = 52;
+    private const int ExponentBias = 1023;
+    private const long MantissaMask = (1L << MantissaBits) - 1;
+
+    // Taylor series of exp, 1/13! down to 1/0!: on |r| <= ln 2 / 2 the first dropped term is below 1e-17.
+    private static ReadOnlySpan<double> ExpSeries =>
+    [
+        1.0 / 6227020800.0, 1.0 / 479001600.0, 1.0 / 39916800.0, 1.0 / 3628800.0, 1.0 / 362880.0,
+        1.0 / 40320.0, 1.0 / 5040.0, 1.0 / 720.0, 1.0 / 120.0, 1.0 / 24.0, 1.0 / 6.0, 1.0 / 2.0, 1.0, 1.0,
+    ];
+
+    // atanh(s) / s in powers of s^2, 1/23 down to 1: on |s| <= 0.172 the first dropped term is below 1e-19.
+    private static ReadOnlySpan<double> AtanhSeries =>
+    [
+        1.0 / 23.0, 1.0 / 21.0, 1.0 / 19.0, 1.0 / 17.0, 1.0 / 15.0, 1.0 / 13.0,
+        1.0 / 11.0, 1.0 / 9.0, 1.0 / 7.0, 1.0 / 5.0, 1.0 / 3.0, 1.0,
+    ];
+
+    /// <summary>e^x for x in [-20, 2].</summary>
+    /// <exception cref="ArgumentOutOfRangeException">x is outside the domain or not a number.</exception>
+    public static double Exp(double x)
+    {
+        CheckDomain(x, ExpMin, ExpMax);
+
+        // x = n ln 2 + r, so e^x = 2^n e^r.
+        double n = Math.Round(x * InverseLn2);
+        double r = (x - (n * Ln2High)) - (n * Ln2Low);
+
+        return Math.ScaleB(Polynomial(ExpSeries, r), (int)n);
+    }
+
+    /// <summary>Natural logarithm of x for x in [2^-32, 32 ln 2].</summary>
+    /// <exception cref="ArgumentOutOfRangeException">x is outside the domain or not a number.</exception>
+    public static double Log(double x)
+    {
+        CheckDomain(x, LogMin, LogMax);
+
+        // x = 2^e m with m in [sqrt 2 / 2, sqrt 2]; ln m = 2 atanh((m - 1) / (m + 1)).
+        long bits = BitConverter.DoubleToInt64Bits(x);
+        int exponent = (int)(bits >> MantissaBits) - ExponentBias;
+        double mantissa = BitConverter.Int64BitsToDouble((bits & MantissaMask) | ((long)ExponentBias << MantissaBits));
+        if (mantissa > Sqrt2)
+        {
+            mantissa *= 0.5;
+            exponent++;
+        }
+
+        double s = (mantissa - 1.0) / (mantissa + 1.0);
+        double logMantissa = 2.0 * s * Polynomial(AtanhSeries, s * s);
+
+        return ((exponent * Ln2High) + logMantissa) + (exponent * Ln2Low);
+    }
+
+    private static void CheckDomain(double x, double min, double max)
+    {
+        // Written as a negation so that NaN, which compares false with everything, is rejected too.
+        if (!(x >= min && x <= max))
+        {
+            throw new ArgumentOutOfRangeException(nameof(x), x, $"The argument must be in [{min:R}, {max:R}].");
+        }
+    }
+
+    // Horner's rule, highest degree first. The order of operations is part of the result bits.
+    private static double Polynomial(ReadOnlySpan<double> coefficients, double x)
+    {
+        double sum = coefficients[0];
+        for (int i = 1; i < coefficients.Length; i++)
+        {
+            sum = coefficients[i] + (x * sum);
+        }
+
+        return sum;
+    }
+}

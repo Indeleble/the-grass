@@ -39,7 +39,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 005 | [Test de arquitectura: `float` y matemáticas no deterministas](../stories/numeros-exactos/historia-005-test-arquitectura-numeros.md) · M | Lógica | Hecha (2026-12-04) | 0004, 0001 |
 | 006 | [Test de arquitectura: azar, reloj y referencias](../stories/numeros-exactos/historia-006-test-arquitectura-azar-y-referencias.md) · S | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0005, 0011, 0007, 0006 |
-| 007 | [`DetMath` exponencial y logaritmo](../stories/numeros-exactos/historia-007-detmath-exp-log.md) · M | Lógica | Lista | 0004 |
+| 007 | [`DetMath` exponencial y logaritmo](../stories/numeros-exactos/historia-007-detmath-exp-log.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 008 | [`DetMath` seno, coseno, potencias y conversión](../stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md) · M | Lógica | Lista | 0004 |
 | 009 | [Distribuciones reales](../stories/numeros-exactos/historia-009-distribuciones.md) · M | Lógica | Lista | 0004, 0005 |
 | 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Lista | 0004 |
