@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\..\src\ModApi\ModApi.csproj" />
+    <ProjectReference Include="..\..\src\Content\Content.csproj" />
   </ItemGroup>
 
 </Project>
