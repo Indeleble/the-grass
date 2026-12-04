@@ -33,7 +33,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 001 | [Ratio, la fracción exacta (piloto TDD)](../stories/numeros-exactos/historia-001-ratio-exacto.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 013 | [Mover `Ratio` a `ModApi`](../stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md) · S · refactor, tras la 001 y antes de la 012 | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0021, 0004 |
 | 012 | [`default(Ratio)` vale 0/1](../stories/numeros-exactos/historia-012-ratio-default-cero.md) · S · va tras la 013 y antes de la 003 | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004, 0021 |
-| 014 | [Cantidades y `Ratio` comparables](../stories/numeros-exactos/historia-014-cantidades-comparables.md) · S · tras la 002 y antes de la 003 (decisión del usuario, 2026-12-04) | Lógica | Lista | 0004, 0021 |
+| 014 | [Cantidades y `Ratio` comparables](../stories/numeros-exactos/historia-014-cantidades-comparables.md) · S · tras la 002 y antes de la 003 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004, 0021 |
 | 002 | [Cantidades en `long` por magnitud](../stories/numeros-exactos/historia-002-cantidades-por-magnitud.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 003 | [Acumulador racional sin deriva](../stories/numeros-exactos/historia-003-acumulador-racional.md) · S | Lógica | Lista | 0004 |
 | 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Lista | 0004 |
