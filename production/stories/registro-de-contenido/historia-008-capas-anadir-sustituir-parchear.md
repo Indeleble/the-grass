@@ -24,11 +24,11 @@
 - Límite: 500 ms por mod (a confirmar; se mide en la historia 011).
 
 ## Criterios de aceptación
-- [ ] CA-RC008-1: GIVEN base y una capa que añade `x`, sustituye `y` y parchea `z` THEN el resultado es el esperado y `x`, `y`, `z` tienen como origen la capa.
-- [ ] CA-RC008-2: GIVEN un parche con una lista y con un valor `null` THEN la lista se sustituye entera y `null` elimina la clave (RFC 7396).
-- [ ] CA-RC008-3: GIVEN `anadir` de un ID existente, o `sustituir` o `parchear` de un ID ausente THEN error con el ID y la capa.
-- [ ] CA-RC008-4: GIVEN dos capas que parchean la misma clave THEN gana la última del orden recibido.
-- [ ] Determinismo: mismas capas en el mismo orden, mismo resultado.
+- [x] CA-RC008-1: GIVEN base y una capa que añade `x`, sustituye `y` y parchea `z` THEN el resultado es el esperado y `x`, `y`, `z` tienen como origen la capa. (`TryCompose_LayerThatAddsReplacesAndPatches_GivesTheComposedEntries`, `…_GivesEachEntryTheLastLayerThatTouchedIt`)
+- [x] CA-RC008-2: GIVEN un parche con una lista y con un valor `null` THEN la lista se sustituye entera y `null` elimina la clave (RFC 7396). (`TryCompose_PatchWithAList_ReplacesTheWholeList`, `TryCompose_PatchWithNull_RemovesTheKeyIfItIsThere`, `TryCompose_PatchWithAnObject_MergesItKeyByKey`, `TryCompose_Replace_KeepsNothingOfTheOldEntry`)
+- [x] CA-RC008-3: GIVEN `anadir` de un ID existente, o `sustituir` o `parchear` de un ID ausente THEN error con el ID y la capa. (`TryCompose_OperationThatDoesNotFitTheId_FailsNamingTheIdAndTheLayer`, `TryCompose_SeveralBadChanges_ReportsThemAllInOrderAndGivesNoEntries`, `TryCompose_ChangeWithoutATextId_FailsNamingTheLayer`)
+- [x] CA-RC008-4: GIVEN dos capas que parchean la misma clave THEN gana la última del orden recibido. (`TryCompose_TwoLayersPatchingTheSameKey_TheLastOneReceivedWins`)
+- [x] Determinismo: mismas capas en el mismo orden, mismo resultado. (`TryCompose_SameLayersTwice_GivesTheSameResult`, `TryCompose_EntriesDeclaredOutOfOrder_GivesThemInOrdinalOrderOfId`)
 - [ ] Rendimiento: ver historia 011.
 
 ## Notas de implementación
@@ -42,6 +42,7 @@
 ## Archivos
 - src/Content/ContentLayer.cs
 - src/Content/LayerComposer.cs
+- src/Content/ErrorMessages.cs
 - tests/Simulation.Tests/Datos/LayerComposerTests.cs
 
 ## Casos de prueba
@@ -57,6 +58,24 @@ System.NotImplementedException : The method or operation is not implemented.
 Con error! - Con error:    24, Superado:     0, Omitido:     0, Total:    24
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 1297 superados, 0 fallan. `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios. Sin refactor.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04): desviación aceptada.
+- Implementada por la propia sesión, sin `godot-csharp-specialist` (`.claude/rules/sesiones.md`, ahorro de tokens).
+- Manifiesto actualizado de 2026-12-03c a 2026-12-04c: los cambios intermedios (ADR-0001, ADR-0004, ADR-0020) no tocan las reglas de `Content`. ADR-0007 sin cambio de versión.
+- «Pruebas» cita CA-01 de `tiempo/pruebas.md`, que trata de la duración del día y no de capas; la especificación no se toca.
+- `/story-readiness` no consta ejecutado.
+
+## Decisiones propias
+- `LayerComposer` compone una tabla por llamada; el juego base es la primera capa de la lista (`ContentLayer.cs`, `LayerComposer.cs`).
+- El destino de cada cambio es el `id` de su propia entrada, así un parche no puede renombrarla; sin `id` de texto no vacío es un error con clave `$`.
+- Error de composición: `File` = origen de la capa, `Line` = null, `Key` = ID; el motivo nombra la operación y la capa (`ErrorMessages.cs`).
+- Se recogen todos los cambios que no encajan; con alguno, no se devuelve ninguna entrada.
+- Los cambios de una misma capa se aplican en orden, así que una capa puede parchear lo que ella misma acaba de añadir.
+- El origen de una entrada es la última capa que la tocó.
+- Las entradas salen en orden ordinal de ID y las capas recibidas no se modifican.
+- El formato del ID (`a-z`, `0-9`, `_`) no se comprueba aquí: ya lo hacen el esquema y `ContentTable`.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md
