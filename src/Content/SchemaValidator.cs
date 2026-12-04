@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -13,7 +12,6 @@ public sealed class SchemaValidator
 {
     private const string SchemaReference = "$schema";
     private const string SchemaVersion = "version_esquema";
-    private const string RootKey = "$";
 
     private readonly JsonSchema _schema;
 
@@ -25,10 +23,10 @@ public sealed class SchemaValidator
         ArgumentNullException.ThrowIfNull(document);
         if (document.Root is not JsonObject root)
         {
-            return [new ContentError(file, document.LineOf(string.Empty), RootKey, ErrorMessages.RootIsNotAnObject)];
+            return [new ContentError(file, document.LineOf(string.Empty), FileReport.RootKey, ErrorMessages.RootIsNotAnObject)];
         }
 
-        var report = new FileReport(file, document, root);
+        var report = new FileReport(file, document);
         var headerErrors = HeaderErrors(report, root).ToList();
         var headerKeys = headerErrors.Select(error => error.Key).ToHashSet(StringComparer.Ordinal);
         var schemaErrors = SchemaErrors(report, root).Where(error => !headerKeys.Contains(error.Key));
@@ -151,43 +149,4 @@ public sealed class SchemaValidator
     }
 
     private static string LastSegment(string path) => path[(path.LastIndexOf('/') + 1)..];
-
-    /// <summary>Turns places of one file, given as JSON pointers, into errors that name line and key.</summary>
-    private sealed class FileReport(string file, JsoncDocument document, JsonObject root)
-    {
-        public ContentError At(string pointer, string reason) =>
-            new(file, document.LineOf(pointer), pointer.Length == 0 ? RootKey : KeyOf(pointer), reason);
-
-        /// <summary>An absent key has no line of its own: it takes that of the object that lacks it.</summary>
-        public ContentError AbsentFrom(string objectPointer, string name, string reason) =>
-            new(file, document.LineOf(objectPointer), objectPointer.Length == 0 ? name : $"{KeyOf(objectPointer)}.{name}", reason);
-
-        public ContentError AbsentFromRoot(string name, string reason) => AbsentFrom(string.Empty, name, reason);
-
-        // Dotted names, with the elements of a list named by their ID when they have one.
-        private string KeyOf(string pointer)
-        {
-            JsonNode? node = root;
-            var names = new List<string>();
-            foreach (var segment in pointer.Split('/').Skip(1))
-            {
-                var name = segment.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
-                if (node is JsonArray list)
-                {
-                    node = list[int.Parse(name, CultureInfo.InvariantCulture)];
-                    names.Add(IdOf(node) ?? name);
-                }
-                else
-                {
-                    node = node![name];
-                    names.Add(name);
-                }
-            }
-
-            return string.Join('.', names);
-        }
-
-        private static string? IdOf(JsonNode? element) =>
-            element is JsonObject entry && IsNonEmptyText(entry["id"]) ? entry["id"]!.GetValue<string>() : null;
-    }
 }
