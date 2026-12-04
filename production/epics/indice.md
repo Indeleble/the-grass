@@ -80,4 +80,4 @@ Carpetas y proyectos nuevos que piden las historias, además de los que anota ca
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-`/story-done production/stories/numeros-exactos/historia-001-ratio-exacto.md`; después la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7f (antes de las historias del agua) y TR-guardado-007 (guardado-y-carga 009).
+numeros-exactos 001 cerrada e integrada (2026-12-04); siguiente, la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7f (antes de las historias del agua) y TR-guardado-007 (guardado-y-carga 009).

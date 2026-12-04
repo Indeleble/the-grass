@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (implementada en `sesion/dev-numeros-001`, pendiente de /story-done e integración)
+- Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (Hecha e integrada en main el 2026-12-04)
 - Condición previa: permiso del usuario para la carpeta nueva `src/ModApi/Numerics/`. `/dev-story` lo pide antes de escribir.
 - Va antes que: production/stories/numeros-exactos/historia-012-ratio-default-cero.md
 - Desbloquea: historias 012, 002 y 007 de esta épica
