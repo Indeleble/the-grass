@@ -1,13 +1,13 @@
 # Historia 012: `default(Ratio)` vale 0/1
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-012-ratio-default-cero
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-012
+> **Versión del manifiesto**: 2026-12-03d
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; la historia es transversal y sus criterios salen de la decisión del usuario del 2026-12-03 y de ADR-0004 (D3, D4)
@@ -19,7 +19,7 @@
 **Ensamblado**: ModApi
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: factores no enteros como `Ratio`; aritmética `checked` con intermedios en 128 bits.
+- Obligatorio: factores no enteros como `Ratio`; aritmética `checked` con intermedios en 128 bits; `Ratio` vive en `TheGrass.ModApi.Numerics`, una sola implementación que usa `Simulation`.
 - Prohibido: `float` y `MathF`; Godot; `DateTime`, `Random`.
 - Límite: sin presupuesto propio.
 
@@ -51,6 +51,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RatioDefaultTests" --logger "console;verbosity=minimal"` (2026-12-04, build sin warnings)
+```
+Default_IsZeroOverOne, NewArrayElement_IsZeroOverOne, UnassignedField_IsZeroOverOne
+  Assert.Equal() Failure: Values differ   Expected: Tuple (0, 1)   Actual: Tuple (0, 0)
+Default_FloorOfAnyAmount_ReturnsZero (long.MinValue, -1, 0, 1, long.MaxValue)
+  System.DivideByZeroException : Attempted to divide by zero.   (Ratio.FloorOf)
+Default_EqualsConstructedZero
+  Assert.True() Failure   Expected: True   Actual: False
+Con error: 9, Superado: 13, Omitido: 0, Total: 22
+```
+Los 13 que ya pasan son guardas de comportamiento que no cambia (CA-N012-3, CA-N012-4 y CA-N012-5): protegen la implementación, no prueban nada nuevo.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
