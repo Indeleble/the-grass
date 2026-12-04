@@ -1,7 +1,7 @@
 # Historia 004: Elección ponderada en orden fijo y muestreo por rechazo
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -26,12 +26,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-AZ004-1: GIVEN pesos (2,15; 0,63; 1) y u THEN se elige el primer k con Σ_{i≤k} W_i > u × Σ W: u = 0 da el primero; u × Σ = 2,15 da el segundo; el mayor u < 1 da el tercero.
-- [ ] CA-AZ004-2: GIVEN pesos chopo 0,9 y taray 0,6, en ese orden THEN u < 0,6 da chopo y u ≥ 0,6 (en la aritmética de `double`, con los valores de frontera fijados en el test) da taray.
-- [ ] CA-AZ004-3: GIVEN una lista vacía, un peso negativo, `NaN`, infinito o suma 0 THEN excepción; un peso 0 no sale nunca.
-- [ ] CA-AZ004-4: GIVEN un muestreo por rechazo con máximo N WHEN ningún intento se acepta THEN consume los índices 0 a N − 1 y devuelve «agotado»; si se acepta el intento j, no consume más.
-- [ ] Determinismo: mismos pesos en el mismo orden y misma u, mismo elegido.
-- [ ] Rendimiento: sin impacto esperado — lineal en el número de candidatos.
+- [x] CA-AZ004-1: GIVEN pesos (2,15; 0,63; 1) y u THEN se elige el primer k con Σ_{i≤k} W_i > u × Σ W: u = 0 da el primero; u × Σ = 2,15 da el segundo; el mayor u < 1 da el tercero. — `Choose_WithZeroRoll_TakesTheFirst`, `Choose_WhenTheThresholdEqualsTheFirstWeight_TakesTheSecond`, `Choose_WithTheLargestRollBelowOne_TakesTheLast`
+- [x] CA-AZ004-2: GIVEN pesos chopo 0,9 y taray 0,6, en ese orden THEN u < 0,6 da chopo y u ≥ 0,6 (en la aritmética de `double`, con los valores de frontera fijados en el test) da taray. — `Choose_SplitsPoplarAndTamariskAtSixTenths` (el `double` 0,6 da chopo; ver Decisiones propias)
+- [x] CA-AZ004-3: GIVEN una lista vacía, un peso negativo, `NaN`, infinito o suma 0 THEN excepción; un peso 0 no sale nunca. — `Choose_WithoutWeights_Throws`, `Choose_WithAnInvalidWeight_Throws`, `Choose_WhenTheWeightsAddUpToZero_Throws`, `Choose_NeverTakesAZeroWeight`, `Choose_WhenTheThresholdRoundsUpToTheSum_TakesTheLastPositiveWeight`
+- [x] CA-AZ004-4: GIVEN un muestreo por rechazo con máximo N WHEN ningún intento se acepta THEN consume los índices 0 a N − 1 y devuelve «agotado»; si se acepta el intento j, no consume más. — `FirstAccepted_WhenNothingIsAccepted_ConsumesEveryIndexAndIsExhausted`, `FirstAccepted_StopsAtTheAcceptedAttempt`
+- [x] Determinismo: mismos pesos en el mismo orden y misma u, mismo elegido. — `Choose_WithTheSameWeightsAndRoll_TakesTheSame`, `FirstAccepted_OverTheRollsOfOneKey_IsTheSameInTwoRuns`
+- [x] Rendimiento: sin impacto esperado — lineal en el número de candidatos. — por inspección (dos pasadas sobre los pesos, sin reservas en `Choose`)
 
 ## Notas de implementación
 - La elección recibe u como `double` (la produce la historia 007) o los bits de la tirada; no depende de ella para probarse.
@@ -64,6 +64,21 @@ WeightedChoiceTests.Choose_WithAnInvalidWeight_Throws(invalid: -1)
 Con error! - Con error: 39, Superado: 0, Omitido: 0, Total: 39
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 713 superados, 0 fallos. `dotnet build` sin advertencias; `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- `/soak-test` aplazado hasta que exista SimCli (respuesta dada a la sesión sin ventana).
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04b (opción a); ningún cambio afecta a criterios ni alcance.
+- Sin subagente implementador: lo escribió la propia sesión (ahorro de tokens, `.claude/rules/sesiones.md`), con los mismos pasos.
+- No consta ejecución previa de `/story-readiness`.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] CA-AZ004-2: se aplica a la letra la regla «Σ > u × Σ W» (ocio F3, CA-AZ004-1). En `double`, 0,6 × 1,5 queda justo por debajo de 0,9, así que el `double` 0,6 da chopo y el siguiente (0,60000000000000009) da taray.
+- API: `WeightedChoice.Choose(ReadOnlySpan<double> weights, double u)` devuelve el índice; recibe `u` como `double`, sin sobrecarga para los bits.
+- API: `RejectionSampler.FirstAccepted(uint maxAttempts, Func<uint, bool> accepts)` devuelve el número del intento aceptado o `null` («agotado»); la clave la conserva quien llama.
+- `u` fuera de [0, 1) o `NaN` lanza `ArgumentOutOfRangeException`; peso negativo o no finito, también; lista vacía, suma 0 o suma que desborda a infinito, `ArgumentException`.
+- Un máximo de 0 intentos lanza `ArgumentOutOfRangeException`.
+- Si `u × Σ` redondea hasta Σ (solo con sumas subnormales), sale el último peso positivo.
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-003-below-y-chance.md
