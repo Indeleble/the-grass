@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
 namespace TheGrass.Simulation.Tests.Arquitectura;
 
-// Deliberate violations of ADR-0004 D5/D6: they only exist so the scanner has something to find.
+// Deliberate violations: they only exist so the scanner has something to find. The banned list is wider
+// than ADR-0004 D5/D6: it also closes other numeric types and other doors to the same operations.
 
 internal sealed class FloatFieldFixture
 {
@@ -300,6 +303,75 @@ internal static class NumericsStructLocalFixture
     }
 }
 
+internal sealed class WideNumericFieldFixture
+{
+    internal Complex Complex = Complex.One;
+    internal Half Half = (Half)1.0;
+    internal NFloat NFloat = (NFloat)1.0;
+}
+
+internal static class WideNumericParameterFixture
+{
+    public static int TakesComplex(Complex value) => value.GetHashCode();
+
+    public static int TakesHalf(Half value) => value.GetHashCode();
+
+    public static int TakesNFloat(NFloat value) => value.GetHashCode();
+}
+
+// Calling a method on each local takes its address, so the slot survives in Release too.
+internal static class WideNumericLocalFixture
+{
+    public static int LocalComplex()
+    {
+        Complex local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalHalf()
+    {
+        Half local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalNFloat()
+    {
+        NFloat local = default;
+        return local.GetHashCode();
+    }
+}
+
+// Only double crosses each signature, so the finding has to come from the body.
+internal static class WideNumericCallFixture
+{
+    public static double ComplexExp(double x) => Complex.Exp(x).Real;
+
+    public static double HalfSin(double x) => (double)Half.Sin((Half)x);
+
+    public static double NFloatPow(double x) => NFloat.Pow((NFloat)x, (NFloat)x);
+}
+
+internal static class BigIntegerLogFixture
+{
+    public static double Natural(BigInteger x) => BigInteger.Log(x);
+
+    public static double WithBase(BigInteger x) => BigInteger.Log(x, 2.0);
+
+    public static double Decimal(BigInteger x) => BigInteger.Log10(x);
+
+    public static Func<BigInteger, double> DelegateToLog10() => BigInteger.Log10;
+}
+
+// The integer operations of BigInteger, Log2 among them, are exact.
+internal static class AllowedBigIntegerFixture
+{
+    public static BigInteger Integers(BigInteger x) =>
+        BigInteger.Log2(x) + BigInteger.ModPow(x, x, x) + BigInteger.GreatestCommonDivisor(x, x)
+        + BigInteger.DivRem(x, x).Remainder + BigInteger.Abs(x) + BigInteger.Parse("1", CultureInfo.InvariantCulture);
+
+    public static double Narrow(BigInteger x) => (double)x;
+}
+
 internal static class AllowedDoubleFixture
 {
     public static double Reals(double x) =>
@@ -320,8 +392,18 @@ internal static class AllowedDoubleFixture
 internal sealed class StorageWithBannedNumericsFixture
 {
     internal Vector2 Flow = Vector2.One;
+    internal Half Level = (Half)1.0;
 
     public double Compute(double value) => double.Exp(value) + Flow.GetHashCode();
+
+    public double Logarithm(BigInteger value) => BigInteger.Log(value) + Flow.X.CompareTo(0);
+
+    public long Stamp() => Stopwatch.GetTimestamp() + Level.GetHashCode();
+
+    public int Mix(int value) => HashCode.Combine(value, Level);
+
+    public int Key(string text) =>
+        StringComparer.Ordinal.GetHashCode(text) + EqualityComparer<string>.Default.GetHashCode(text) + Level.GetHashCode();
 }
 
 internal static class MathFFixture

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Arquitectura;
@@ -11,6 +13,13 @@ public class ForbiddenClockAndRandomTests
     private const string Random = "System.Random";
     private const string DateTimeType = "System.DateTime";
     private const string StringHash = "System.String.GetHashCode";
+    private const string OffsetType = "System.DateTimeOffset";
+    private const string StopwatchType = "System.Diagnostics.Stopwatch";
+    private const string TimeProviderType = "System.TimeProvider";
+    private const string CryptoRandom = "System.Security.Cryptography.RandomNumberGenerator";
+    private const string ComparerHash = "System.StringComparer.GetHashCode";
+    private const string EqualityHash = "System.Collections.Generic.EqualityComparer<System.String>.GetHashCode";
+    private const string HashCodeType = "System.HashCode";
 
     private static readonly Assembly Fixtures = typeof(ForbiddenClockAndRandomTests).Assembly;
 
@@ -40,6 +49,10 @@ public class ForbiddenClockAndRandomTests
     [InlineData(nameof(ClockAndRandomFixture.Ticks), "System.Environment.get_TickCount")]
     [InlineData(nameof(ClockAndRandomFixture.LongTicks), "System.Environment.get_TickCount64")]
     [InlineData(nameof(ClockAndRandomFixture.LiteralHash), StringHash)]
+    [InlineData(nameof(ClockAndRandomFixture.OffsetNow), OffsetType)]
+    [InlineData(nameof(ClockAndRandomFixture.StopwatchTimestamp), StopwatchType)]
+    [InlineData(nameof(ClockAndRandomFixture.ProviderTimestamp), TimeProviderType)]
+    [InlineData(nameof(ClockAndRandomFixture.CryptoInteger), CryptoRandom)]
     public void ForbiddenClockOrRandomCall_IsReported(string method, string api)
     {
         AssertReported(typeof(ClockAndRandomFixture), method, ForbiddenUseKind.Instruction, api);
@@ -111,6 +124,66 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(HashingRecordFixture), "get_Key", ForbiddenUseKind.Instruction, StringHash);
     }
 
+    [Theory]
+    [InlineData("_offset", OffsetType)]
+    [InlineData("_stopwatch", StopwatchType)]
+    [InlineData("_provider", TimeProviderType)]
+    [InlineData("_generator", CryptoRandom)]
+    public void OtherClockOrRandomField_IsReported(string field, string api)
+    {
+        AssertReported(typeof(OtherClockAndRandomFieldFixture), field, ForbiddenUseKind.Field, api);
+    }
+
+    [Theory]
+    [InlineData(nameof(ComparerHashFixture.Ordinal), ComparerHash)]
+    [InlineData(nameof(ComparerHashFixture.IgnoringCase), ComparerHash)]
+    [InlineData(nameof(ComparerHashFixture.TextAsObject), ComparerHash)]
+    [InlineData(nameof(ComparerHashFixture.ComparerAsDelegate), ComparerHash)]
+    [InlineData(nameof(ComparerHashFixture.DefaultEquality), EqualityHash)]
+    [InlineData(nameof(ComparerHashFixture.EqualityAsDelegate), EqualityHash)]
+    public void StringHashThroughComparer_IsReported(string method, string api)
+    {
+        AssertReported(typeof(ComparerHashFixture), method, ForbiddenUseKind.Instruction, api);
+    }
+
+    // Lambdas and local functions are user code, although the compiler marks what it emits for them.
+    [Theory]
+    [InlineData(nameof(ComparerHashFixture.InsideLambda))]
+    [InlineData(nameof(ComparerHashFixture.InsideLocalFunction))]
+    public void StringHashInsideCompilerEmittedMethod_IsReported(string method)
+    {
+        var found = FindWithNested(typeof(ComparerHashFixture));
+
+        Assert.Contains(
+            found,
+            use => use.Api == EqualityHash && use.MemberName.Contains($"<{method}>", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void RecordHashingItsStringItself_IsReported()
+    {
+        AssertReported(
+            typeof(OwnHashRecordFixture), nameof(GetHashCode), ForbiddenUseKind.Instruction, EqualityHash);
+    }
+
+    [Theory]
+    [InlineData(nameof(HashCodeFixture.Combine))]
+    [InlineData(nameof(HashCodeFixture.Accumulate))]
+    public void HashCodeUse_IsReported(string method)
+    {
+        AssertReported(typeof(HashCodeFixture), method, ForbiddenUseKind.Instruction, HashCodeType);
+    }
+
+    [Theory]
+    [InlineData(typeof(AllowedComparerFixture))]
+    [InlineData(typeof(PlainRecordStructFixture))]
+    public void ComparerUseThatHashesNoTextItself_IsNotReported(Type type)
+    {
+        var found = FindWithNested(type);
+
+        Assert.Empty(found);
+    }
+
     private static void AssertReported(Type type, string member, ForbiddenUseKind kind, string api)
     {
         Assert.Contains(new ForbiddenUse(type.FullName!, member, kind, api), FindIn(type));
@@ -122,9 +195,18 @@ public class ForbiddenClockAndRandomTests
             .Where(use => use.TypeName == type.FullName)
             .ToList();
     }
+
+    private static List<ForbiddenUse> FindWithNested(Type type)
+    {
+        return ForbiddenApiScanner.Scan(Fixtures, [])
+            .Where(use => use.TypeName == type.FullName
+                || use.TypeName.StartsWith($"{type.FullName}+", StringComparison.Ordinal))
+            .ToList();
+    }
 }
 
-// Deliberate violations of ADR-0005: they only exist so the scanner has something to find.
+// Deliberate violations: they only exist so the scanner has something to find. The banned list is wider
+// than ADR-0005: it also closes other doors to the clock, to randomness and to per-process hashes.
 
 internal static class ClockAndRandomFixture
 {
@@ -141,7 +223,86 @@ internal static class ClockAndRandomFixture
     public static long LongTicks() => Environment.TickCount64;
 
     public static int LiteralHash() => "a".GetHashCode();
+
+    public static long OffsetNow() => DateTimeOffset.UtcNow.Ticks;
+
+    public static long StopwatchTimestamp() => Stopwatch.GetTimestamp();
+
+    public static long ProviderTimestamp() => TimeProvider.System.GetTimestamp();
+
+    public static int CryptoInteger() => RandomNumberGenerator.GetInt32(2);
 }
+
+internal sealed class OtherClockAndRandomFieldFixture(
+    DateTimeOffset offset, Stopwatch? stopwatch, TimeProvider? provider, RandomNumberGenerator? generator)
+{
+    private readonly DateTimeOffset _offset = offset;
+    private readonly Stopwatch? _stopwatch = stopwatch;
+    private readonly TimeProvider? _provider = provider;
+    private readonly RandomNumberGenerator? _generator = generator;
+
+    public bool Touch() => _offset == default && _stopwatch is null && _provider is null && _generator is null;
+}
+
+internal static class ComparerHashFixture
+{
+    public static int Ordinal(string text) => StringComparer.Ordinal.GetHashCode(text);
+
+    public static int IgnoringCase(string text) => StringComparer.OrdinalIgnoreCase.GetHashCode(text);
+
+    public static int TextAsObject(object text) => StringComparer.Ordinal.GetHashCode(text);
+
+    public static Func<string, int> ComparerAsDelegate() => StringComparer.Ordinal.GetHashCode;
+
+    public static int DefaultEquality(string text) => EqualityComparer<string>.Default.GetHashCode(text);
+
+    public static Func<string, int> EqualityAsDelegate() => EqualityComparer<string>.Default.GetHashCode;
+
+    public static Func<string, int> InsideLambda() => text => EqualityComparer<string>.Default.GetHashCode(text);
+
+    public static int InsideLocalFunction(string text)
+    {
+        return Hash(text) + Hash(text);
+
+        static int Hash(string value) => EqualityComparer<string>.Default.GetHashCode(value);
+    }
+}
+
+internal static class HashCodeFixture
+{
+    public static int Combine(int first, int second) => HashCode.Combine(first, second);
+
+    public static int Accumulate(int value)
+    {
+        var hash = new HashCode();
+        hash.Add(value);
+        return hash.ToHashCode();
+    }
+}
+
+internal static class AllowedComparerFixture
+{
+    public static int OrdinalDictionary(string key) =>
+        new Dictionary<string, int>(StringComparer.Ordinal) { [key] = 1 }[key];
+
+    public static bool OrdinalEquality(string text) =>
+        StringComparer.Ordinal.Equals(text, text) && EqualityComparer<string>.Default.Equals(text, text);
+
+    // The hash of the comparer object itself, not of a text.
+    public static int OfTheComparer() => StringComparer.Ordinal.GetHashCode();
+
+    public static int OfNumber(int number) => EqualityComparer<int>.Default.GetHashCode(number);
+
+    // An array hashes by reference, whatever its elements are.
+    public static int OfTextArray(string[] texts) => EqualityComparer<string[]>.Default.GetHashCode(texts);
+}
+
+internal sealed record OwnHashRecordFixture(string Name)
+{
+    public override int GetHashCode() => EqualityComparer<string>.Default.GetHashCode(Name);
+}
+
+internal readonly record struct PlainRecordStructFixture(string Name, string Other);
 
 internal sealed class ClockAndRandomFieldFixture(Random? random, DateTime moment)
 {

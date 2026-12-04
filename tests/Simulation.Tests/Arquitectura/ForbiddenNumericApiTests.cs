@@ -207,8 +207,53 @@ public class ForbiddenNumericApiTests
     }
 
     [Theory]
+    [InlineData("Complex", "System.Numerics.Complex")]
+    [InlineData("Half", "System.Half")]
+    [InlineData("NFloat", "System.Runtime.InteropServices.NFloat")]
+    public void WideNumericType_IsReportedAsFieldParameterAndLocal(string type, string api)
+    {
+        AssertReported(typeof(WideNumericFieldFixture), type, ForbiddenUseKind.Field, api);
+        AssertReported(typeof(WideNumericParameterFixture), $"Takes{type}", ForbiddenUseKind.Parameter, api);
+        AssertReported(typeof(WideNumericLocalFixture), $"Local{type}", ForbiddenUseKind.Local, api);
+    }
+
+    [Theory]
+    [InlineData(nameof(WideNumericCallFixture.ComplexExp), "System.Numerics.Complex")]
+    [InlineData(nameof(WideNumericCallFixture.HalfSin), "System.Half")]
+    [InlineData(nameof(WideNumericCallFixture.NFloatPow), "System.Runtime.InteropServices.NFloat")]
+    public void CallToWideNumericMember_IsReported(string method, string api)
+    {
+        AssertReported(typeof(WideNumericCallFixture), method, ForbiddenUseKind.Instruction, api);
+    }
+
+    [Theory]
+    [InlineData(nameof(BigIntegerLogFixture.Natural), "Log")]
+    [InlineData(nameof(BigIntegerLogFixture.WithBase), "Log")]
+    [InlineData(nameof(BigIntegerLogFixture.Decimal), "Log10")]
+    [InlineData(nameof(BigIntegerLogFixture.DelegateToLog10), "Log10")]
+    public void BigIntegerLogarithm_IsReported(string method, string member)
+    {
+        AssertReported(
+            typeof(BigIntegerLogFixture), method, ForbiddenUseKind.Instruction, $"System.Numerics.BigInteger.{member}");
+    }
+
+    [Fact]
+    public void OtherBigIntegerMembers_AreNotReported()
+    {
+        var found = FindIn(typeof(AllowedBigIntegerFixture), []);
+
+        Assert.Empty(found);
+    }
+
+    [Theory]
     [InlineData(nameof(StorageWithBannedNumericsFixture.Flow), nameof(ForbiddenUseKind.Field), "System.Numerics.Vector2")]
     [InlineData(nameof(StorageWithBannedNumericsFixture.Compute), nameof(ForbiddenUseKind.Instruction), "System.Double.Exp")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Level), nameof(ForbiddenUseKind.Field), "System.Half")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Logarithm), nameof(ForbiddenUseKind.Instruction), "System.Numerics.BigInteger.Log")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Stamp), nameof(ForbiddenUseKind.Instruction), "System.Diagnostics.Stopwatch")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Mix), nameof(ForbiddenUseKind.Instruction), "System.HashCode")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Key), nameof(ForbiddenUseKind.Instruction), "System.StringComparer.GetHashCode")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Key), nameof(ForbiddenUseKind.Instruction), "System.Collections.Generic.EqualityComparer<System.String>.GetHashCode")]
     public void ExemptType_MayNotUseBannedNumerics(string member, string kind, string api)
     {
         var type = typeof(StorageWithBannedNumericsFixture);

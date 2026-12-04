@@ -1,13 +1,13 @@
 # Historia 016: El test de arquitectura cierra `Complex`, `Half`, `NFloat`, los logaritmos de `BigInteger` y otras puertas al reloj, al azar y al hash
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M (era S; ampliada por decisión del usuario, 2026-12-04)
-> **Rama**: historia/numeros-exactos-016-test-arquitectura-complex-half-nfloat
+> **Rama**: sesion/dev-numeros-016
 > **Versión del manifiesto**: 2026-12-04b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0004 (D5, D6, pauta «Test de arquitectura»)
@@ -55,6 +55,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Arquitectura/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Arquitectura.Forbidden" --logger "console;verbosity=minimal"` → `Con error: 35, Superado: 154, Total: 189`. Los 35 fallos son aserciones `Assert.Contains() Failure`:
+- CA-N016-1: `WideNumericType_IsReportedAsFieldParameterAndLocal` (Complex, Half, NFloat)
+- CA-N016-2: `CallToWideNumericMember_IsReported` (ComplexExp, HalfSin, NFloatPow)
+- CA-N016-3: `BigIntegerLogarithm_IsReported` (Natural, WithBase, Decimal, DelegateToLog10)
+- CA-N016-5: `ForbiddenClockOrRandomCall_IsReported` (OffsetNow, StopwatchTimestamp, ProviderTimestamp, CryptoInteger), `OtherClockOrRandomField_IsReported` (4)
+- CA-N016-6: `StringHashThroughComparer_IsReported` (6), `StringHashInsideCompilerEmittedMethod_IsReported` (2), `RecordHashingItsStringItself_IsReported`, `HashCodeUse_IsReported` (2)
+- Almacén exento: `ExemptType_MayNotUseBannedNumerics` (Level, Logarithm, Stamp, Mix, Key ×2)
+
+```
+Assert.Contains() Failure: Item not found in collection
+Collection: []
+Not found:  ForbiddenUse { TypeName = TheGrass.Simulation.Tests.Arquitectura.HashCodeFixture, MemberName = Combine, Kind = Instruction, Api = System.HashCode }
+```
+Los tests «no se marca» (`OtherBigIntegerMembers_AreNotReported`, `ComparerUseThatHashesNoTextItself_IsNotReported`, `Simulation`/`ModApi` sin hallazgos, lista de exención vacía) pasan ya antes de implementar: son guardas.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
