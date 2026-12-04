@@ -1,7 +1,7 @@
 # Historia 010: Sumas de `double` en particiones y orden fijos
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -95,3 +95,17 @@ Sugerencias de la revisión:
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: sin soak (SimCli no existe todavía; el usuario acepta cerrar sin él) · **Evidencias**: `tests/Simulation.Tests/Numerics/PartitionedSumTests.cs`; `dotnet test tests/Simulation.Tests` 710 de 710, `dotnet build` sin warnings y `dotnet format --verify-no-changes` sin cambios, repetidos al cerrar; `e8f74db` (test) anterior a `b9766f9` (feat). Soak: no ejecutado. Captura: N/A.
+**Veredicto de /story-done**: NOT ASSESSED solo por el soak; cerrada como `Hecha` por decisión del usuario.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Sugerencias de la revisión**: las tres de «Revisión» quedan como notas, sin implementar y sin deuda técnica (decisión del usuario, 2026-12-04).
+
+## Decisiones fuera del diseño
+Se quedan con la recomendada aplicada (usuario, 2026-12-04); se enseñarán juntas al cerrar la épica.
+- API `PartitionCount`, `Partial`, `Combine` y `Sum`, todas en un hilo (`src/Simulation/Numerics/PartitionedSum.cs`) · se queda
+- Particiones consecutivas del tamaño pedido, la última puede ser más corta; sumas en orden desde `+0.0` (la vacía y la de solo `-0.0` dan `+0.0`) (mismo archivo) · se queda
+- `NaN`, infinito, tamaño no positivo, índice fuera de rango o número de valores negativo: `ArgumentOutOfRangeException` (mismo archivo) · se queda
+- Desbordamiento al sumar valores finitos: `OverflowException` (mismo archivo) · se queda
+- Sin suma compensada (mismo archivo) · se queda
