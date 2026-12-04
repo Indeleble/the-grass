@@ -24,11 +24,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-AZ007-1: GIVEN una tabla dorada de (semilla, clave, índice) → `Unit`, normal estándar y Weibull THEN coincide bit a bit.
-- [ ] CA-AZ007-2: GIVEN una clave e índice THEN cada tirada real es la distribución aplicada a `Bits(key, index)` y consume un solo índice.
-- [ ] CA-AZ007-3: GIVEN p = 0 y p = 1 THEN `Unit(key) < p` es siempre falso y siempre verdadero; p fuera de [0, 1] o `NaN` THEN excepción.
-- [ ] Determinismo: mismos bits desde varios hilos.
-- [ ] Rendimiento: sin impacto esperado — se anota el coste medido.
+- [x] CA-AZ007-1: GIVEN una tabla dorada de (semilla, clave, índice) → `Unit`, normal estándar y Weibull THEN coincide bit a bit. — `KeyedDraws_GoldenTable_MatchBitForBit`
+- [x] CA-AZ007-2: GIVEN una clave e índice THEN cada tirada real es la distribución aplicada a `Bits(key, index)` y consume un solo índice. — `Unit_…`, `StandardNormal_…` y `Weibull_IsTheDistributionOfTheBitsOfTheSameKeyAndIndex`, `RealDraws_WithoutIndex_AreTheFirstRoll`
+- [x] CA-AZ007-3: GIVEN p = 0 y p = 1 THEN `Unit(key) < p` es siempre falso y siempre verdadero; p fuera de [0, 1] o `NaN` THEN excepción. — `UnitBelow_ProbabilityZero_IsNeverTrue`, `UnitBelow_ProbabilityOne_IsAlwaysTrue`, `UnitBelow_AroundTheRollOfTheSameKeyAndIndex_IsStrictlyBelow`, `UnitBelow_ProbabilityOutsideZeroToOne_Throws`
+- [x] Determinismo: mismos bits desde varios hilos. — `RealDraws_FromSeveralThreads_GiveTheSameBits`
+- [x] Rendimiento: sin impacto esperado — se anota el coste medido. — «Evidencias → Coste medido»
 
 ## Notas de implementación
 - Métodos de extensión o fachada sobre `KeyedRandom`; ninguna distribución se reimplementa.
@@ -56,7 +56,24 @@ KeyedDistributionsTests.Unit_IsTheDistributionOfTheBitsOfTheSameKeyAndIndex [FAI
 Los 25 casos (tabla dorada, composición con `Bits`, índice por defecto, dominio de Weibull, p = 0, p = 1, frontera estricta, p fuera de [0, 1] y varios hilos) caen por la firma sin implementar.
 
 Valores dorados: se obtuvieron antes de escribir el código de la historia aplicando `Distributions` (historia 009) a los bits de la tabla dorada de `KeyedRandom`. Una comprobación aparte en Python (`statistics.NormalDist.inv_cdf` y `math`) da el mismo `Unit` en las 8 filas y la misma normal y Weibull salvo 1 ulp en una fila.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` (0 advertencias, 0 errores), `dotnet format --verify-no-changes` sin cambios y `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → 1079 pasan, 0 fallan.
+
+**Coste medido** (Release, un hilo, 2.000.000 de llamadas por caso, rondas 2.ª y 3.ª; con test temporal no versionado, medida orientativa): `Bits` 18 ns; `Unit` 13–23 ns; `UnitBelow` 13–14 ns; normal 26–65 ns; Weibull 63 ns. 4.000.000 de tiradas (Weibull y normal) asignan 64 B en total: nada por llamada.
+
+## Desviaciones
+- **Soak aplazado** hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- **CA-09 de `tiempo/pruebas.md`**, citado en «Contexto», trata del contador de días naturales y no de las tiradas reales: ningún test de esta historia lo cubre. La especificación no se toca.
+- **Manifiesto:** la historia estaba en 2026-12-03c y se actualiza a 2026-12-04c; sus reglas de capa no cambian.
+- **`/story-readiness`** no consta como ejecutada.
+- **Sin subagentes:** implementada en la propia sesión `dev-azar-007` con los pasos de `/dev-story` (`.claude/rules/sesiones.md`, ahorro de tokens). Sin refactor: no hizo falta.
+
+## Decisiones propias
+- Fachada: métodos de extensión sobre `KeyedRandom` en `KeyedDistributions` (`Unit`, `StandardNormal`, `Weibull`, `UnitBelow`).
+- La comparación `Unit(key) < p` se llama `UnitBelow` y no es una sobrecarga de `Chance`: así una fracción entera incompleta no se convierte sola a `double`.
+- `UnitBelow` valida p ∈ [0, 1] con `ArgumentOutOfRangeException`; −0,0 cuenta como 0.
+- El dominio de escala y forma de Weibull lo valida solo `Distributions`.
+- Orden de parámetros de `Weibull`: clave, escala, forma e índice (opcional, 0).
+- El punto en un anillo por clave no se expone: los criterios no lo piden.
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-002-azar-por-clave.md; production/stories/numeros-exactos/historia-009-distribuciones.md
