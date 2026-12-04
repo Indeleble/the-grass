@@ -44,7 +44,13 @@ public struct RationalAccumulator
         }
 
         // A remainder of a whole denominator or more would turn into units that nobody owes.
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(Remainder, factor.Denominator, nameof(factor));
+        if (Remainder >= factor.Denominator)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(factor),
+                factor,
+                $"The pending remainder {Remainder} is not below the denominator {factor.Denominator} of the new factor.");
+        }
 
         // The product of two longs plus a remainder always fits in an Int128.
         Int128 total = ((Int128)amount * factor.Numerator) + Remainder;
