@@ -1,7 +1,7 @@
 # Historia 005: Convenciones de esquema: unidades, `_mundo` y un solo dueño
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -77,9 +77,9 @@ dotnet test tests/Simulation.Tests      Con error: 0, Superado: 1095, Total: 109
 - Sin subagentes: implementó y revisó la propia sesión (`.claude/rules/sesiones.md`, ahorro de tokens).
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] Parámetro es cada clave de la raíz de un esquema o de un archivo, salvo `$schema` y `version_esquema`; lo de dentro de sus valores son campos y puede repetirse. Una tabla repartida en dos archivos se señala como repetida.
-- [PREGUNTA: aplicada la recomendada] Una clave citada existe si la declara un esquema cuyo `x-duena` es el sistema citado; no se exige que un archivo le dé valor.
-- [PREGUNTA: aplicada la recomendada] `_mundo` en medio de un nombre solo es falta si el campo es `mundo`; en uno `natural` es una palabra (`paso_mundo_s`).
+- [decisión del usuario, 2026-12-04: aceptada la recomendada] Parámetro es cada clave de la raíz de un esquema o de un archivo, salvo `$schema` y `version_esquema`; lo de dentro de sus valores son campos y puede repetirse. Una tabla repartida en dos archivos se señala como repetida.
+- [decisión del usuario, 2026-12-04: aceptada la recomendada] Una clave citada existe si la declara un esquema cuyo `x-duena` es el sistema citado; no se exige que un archivo le dé valor.
+- [decisión del usuario, 2026-12-04: aceptada la recomendada] `_mundo` en medio de un nombre solo es falta si el campo es `mundo`; en uno `natural` es una palabra (`paso_mundo_s`).
 - Es numérico un campo con `type` `integer` o `number`, o `const` o `enum` con números, también dentro de listas, mapas, ramas y `$ref`. `x-clase` va en el campo o en la definición a la que remite.
 - Un `$ref` que no se puede seguir dentro del mismo esquema es un error.
 - `x-cita: true` va en el esquema de la propia cadena (en una lista, en sus `items`).
@@ -91,7 +91,16 @@ dotnet test tests/Simulation.Tests      Con error: 0, Superado: 1095, Total: 109
 - Desbloquea: historia 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia `src/Simulation` ni `data/`; desviación aceptada.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (aplazado: rendimiento, a la historia 011) · **Desviaciones**: sin soak (no existe SimCli; aceptada por el usuario); 6 archivos en vez de 4 (aceptado) · **Evidencias**: `SchemaConventionsTests` y `ParameterOwnershipTests`; build sin warnings, `dotnet format` sin cambios y 1095/1095 tests; `dc48023` (test) antes que `e06f1e3` (feat)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios; sugerencias anotadas como deuda (TD-035 a TD-042) · **Captura revisada por**: N/A
+**Para la historia siguiente que cree esquemas**: la primera historia que cree esquemas en `data/` debe añadir el test que pase `SchemaConventions.Check` y `ParameterOwnership.Check` sobre los archivos reales.
+
+## Decisiones fuera del diseño
+- Las tres de «Decisiones propias» sobre qué es un parámetro, cuándo existe una cita y `_mundo` en medio de un nombre (`ParameterOwnership.cs`, `SchemaConventions.cs`) · se quedan, 2026-12-04
+- Qué campo es numérico y dónde va `x-clase`; un `$ref` que no se puede seguir es error; `x-cita` va en el esquema de la cadena; la pareja datos–esquema la entrega quien llama; el repetido se anota en el segundo sitio en orden ordinal (misma sección) · se quedan, 2026-12-04
