@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The only assembly that reads data/ (ADR-0007). Pure C#: must never reference Godot. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.Content</AssemblyName>
+    <RootNamespace>TheGrass.Content</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pinned: later binaries of this package carry a maintenance fee agreement (ADR-0007, question 5). -->
+    <PackageReference Include="JsonSchema.Net" Version="[7.4.0]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Simulation\Simulation.csproj" />
+    <ProjectReference Include="..\ModApi\ModApi.csproj" />
+  </ItemGroup>
+
+</Project>

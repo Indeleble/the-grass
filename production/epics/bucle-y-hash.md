@@ -41,7 +41,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Escritor canónico y hash por sistema](../stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md) · M | Lógica | Lista | 0002, 0004 |
+| 001 | [Escritor canónico y hash por sistema](../stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md) · M | Lógica | Hecha | 0002, 0004 |
 | 002 | [Reloj y calendario en enteros](../stories/bucle-y-hash/historia-002-reloj-y-calendario.md) · M | Lógica | Lista | 0002, 0004 |
 | 003 | [Días naturales y factor de calendario](../stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md) · S | Lógica | Lista | 0002, 0004 |
 | 004 | [Datos de tiempo del mundo](../stories/bucle-y-hash/historia-004-datos-de-tiempo-del-mundo.md) · M | Datos | Lista | 0002, 0007 |
@@ -69,7 +69,8 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 
 Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.
-- Permiso del usuario, no concedido: `src/Simulation/Hashing/`, `Time/` y `Loop/` (y sus carpetas de test), `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation`, `tests/Presentation.Tests`, `src/Simulation/Mods/` y `tests/TestMods/`.
+- Permiso del usuario, concedido el 2026-12-04: `src/Simulation/Hashing/` y `tests/Simulation.Tests/Hashing/`.
+- Permiso del usuario, no concedido: `src/Simulation/Time/` y `Loop/` (y sus carpetas de test), `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation`, `tests/Presentation.Tests`, `src/Simulation/Mods/` y `tests/TestMods/`.
 - Sin historia: asentamiento (CA-03, CA-04, CA-04b: estado-de-la-partida), guardado del calendario (CA-36 a CA-38: guardado-y-carga), capturas e interfaz (CA-14, CA-60), coste por fotograma en Game (criterios 7 y 8 de ADR-0002) y hash entre equipos (criterio 9).
 - Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 

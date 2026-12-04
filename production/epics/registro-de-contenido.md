@@ -34,8 +34,8 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Registro tipado e inmutable por ID](../stories/registro-de-contenido/historia-001-registro-por-id.md) · M | Lógica | Hecha | 0007 |
-| 002 | [Hash SHA-256 del modelo canónico](../stories/registro-de-contenido/historia-002-hash-del-contenido.md) · M | Lógica | Lista | 0007 |
-| 003 | [`TheGrass.Content` y lectura de JSONC](../stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md) · M | Integración | Lista (permiso: `src/Content`) | 0007 |
+| 002 | [Hash SHA-256 del modelo canónico](../stories/registro-de-contenido/historia-002-hash-del-contenido.md) · M | Lógica | Hecha | 0007 |
+| 003 | [`TheGrass.Content` y lectura de JSONC](../stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md) · M | Integración | Hecha | 0007 |
 | 004 | [Validación por esquema](../stories/registro-de-contenido/historia-004-validacion-por-esquema.md) · M | Lógica | Lista | 0007 |
 | 005 | [Convenciones: unidades, `_mundo` y dueño](../stories/registro-de-contenido/historia-005-convenciones-de-esquema.md) · M | Lógica | Lista | 0007 |
 | 006 | [Cantidades y fracciones desde el texto](../stories/registro-de-contenido/historia-006-cantidades-desde-texto.md) · S | Lógica | Lista | 0004, 0007 |
@@ -52,7 +52,8 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 017 | [`.pck` de mods](../stories/registro-de-contenido/historia-017-pck-de-mods.md) · L · vertical slice | Integración | Lista | 0021 |
 
 Notas de la división (2026-12-03):
-- Condiciones de permiso del usuario, no concedidas: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001); `src/Content/` y el paquete JsonSchema.Net (003). La verificación de versión, API y licencia es el criterio CA-RC003-1.
+- Condiciones de permiso del usuario: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001), no concedidas al dividir; `src/Content/` y el paquete JsonSchema.Net (003), **concedidas el 2026-12-04**. La verificación de versión, API y licencia es el criterio CA-RC003-1 (cumplido).
+- De la revisión de la 003 (2026-12-04): en la **004**, el texto técnico del error de sintaxis incluye el `LineNumber` contado desde 0; en la **011**, el BOM al principio del archivo.
 - Ninguna historia crea archivos en `data/`: el primero llega con la historia de su sistema, con el test que valida la carpeta real.
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: namespace y carpeta src/Simulation/Content; tests de Content en tests/Simulation.Tests/Datos]`
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: cita por clave con un campo marcado x-cita (005)]`

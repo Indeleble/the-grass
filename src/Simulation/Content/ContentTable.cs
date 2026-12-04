@@ -11,7 +11,7 @@ public sealed record ContentEntry<T>(string TextId, T Value, string Origin);
 /// Entries are numbered by the ordinal order of their text id, so the integers depend only on the
 /// set of ids (ADR-0007, Decision 9).
 /// </summary>
-public sealed class ContentTable<T> : IContentTable<T>
+public sealed class ContentTable<T> : IContentTable<T>, IHashedContentTable
 {
     private readonly ContentEntry<T>[] _entries;
     private readonly string[] _textIds;
@@ -35,6 +35,20 @@ public sealed class ContentTable<T> : IContentTable<T>
     public string TextIdOf(int id) => _textIds[id];
 
     public string OriginOf(int id) => _entries[id].Origin;
+
+    // The origin stays out: the hash describes the model, and the header records the mods apart.
+    void IHashedContentTable.WriteCanonical(ContentHashWriter writer)
+    {
+        writer.WriteInteger(_entries.Length);
+        foreach (var entry in _entries)
+        {
+            var record = entry.Value as IContentRecord
+                ?? throw new InvalidOperationException(
+                    $"Content entry '{entry.TextId}' (origin '{entry.Origin}') cannot be written to the content hash.");
+            writer.WriteText(entry.TextId);
+            record.WriteCanonical(writer);
+        }
+    }
 
     private static void RejectMalformedTextIds(ContentEntry<T>[] entries)
     {
