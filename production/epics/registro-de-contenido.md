@@ -33,7 +33,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Registro tipado e inmutable por ID](../stories/registro-de-contenido/historia-001-registro-por-id.md) · M | Lógica | Lista | 0007 |
+| 001 | [Registro tipado e inmutable por ID](../stories/registro-de-contenido/historia-001-registro-por-id.md) · M | Lógica | Hecha | 0007 |
 | 002 | [Hash SHA-256 del modelo canónico](../stories/registro-de-contenido/historia-002-hash-del-contenido.md) · M | Lógica | Lista | 0007 |
 | 003 | [`TheGrass.Content` y lectura de JSONC](../stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md) · M | Integración | Lista (permiso: `src/Content`) | 0007 |
 | 004 | [Validación por esquema](../stories/registro-de-contenido/historia-004-validacion-por-esquema.md) · M | Lógica | Lista | 0007 |

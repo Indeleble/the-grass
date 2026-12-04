@@ -34,6 +34,7 @@
 ## Notas de implementación
 - Cada tipo de entrada escribe sus campos en un escritor canónico propio del contenido (`System.Security.Cryptography`, BCL). El escritor canónico del estado (ADR-0002) es de la épica del bucle.
 - El orden de carga de los mods entra en el hash compuesto (historia 009).
+- `IContentTable<T>` no permite todavía contar ni recorrer las entradas, y esta historia lo necesitará (sugerencia 2 de la revisión de la 001).
 
 ## Fuera de alcance
 - Guardar el hash en la cabecera e imprimirlo en SimCli.
