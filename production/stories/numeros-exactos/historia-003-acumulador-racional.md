@@ -25,13 +25,13 @@
 - Límite: una división entera por acto.
 
 ## Criterios de aceptación
-- [ ] CA-N003-1: GIVEN el factor 1461/240 WHEN se hacen n actos de 1 unidad, para cada n hasta 10⁷ THEN lo entregado en total es exactamente ⌊n·1461/240⌋ y cada acto entrega 6 o 7.
-- [ ] CA-N003-2: GIVEN un solo `Take(1_000_000_000, 1461/240)` THEN entrega ⌊10⁹·1461/240⌋ = 6.087.500.000 con resto 0.
-- [ ] CA-N003-3: GIVEN un acumulador a mitad de una serie WHEN se reconstruye otro desde su `Remainder` THEN los dos entregan la misma secuencia; GIVEN un resto fuera de [0, denominador) al reconstruir THEN se rechaza.
-- [ ] CA-N003-4: GIVEN `cantidad × numerador` mayor que `long.MaxValue` pero con cociente que cabe THEN el resultado es exacto; si el cociente no cabe, excepción.
-- [ ] CA-N003-5 (decisión del usuario, 2026-12-04): GIVEN un resto fuera de [0, denominador) al reconstruir THEN `ArgumentOutOfRangeException`; GIVEN un cociente que no cabe en `long` THEN `OverflowException`; GIVEN `default` THEN es un acumulador con resto 0 (como uno nuevo); GIVEN `Take` con cantidad negativa THEN `ArgumentOutOfRangeException` (un acto entrega y no devuelve; los ajustes se hacen con la resta de cantidades).
-- [ ] Determinismo: la misma serie de actos da la misma secuencia de entregas y de restos.
-- [ ] Rendimiento: sin impacto esperado — una división entera por acto.
+- [x] CA-N003-1: GIVEN el factor 1461/240 WHEN se hacen n actos de 1 unidad, para cada n hasta 10⁷ THEN lo entregado en total es exactamente ⌊n·1461/240⌋ y cada acto entrega 6 o 7. — `Take_UnitActsUpToTenMillion_DeliversFloorOfAccumulatedProduct`, `Take_UnitActsUpToTenMillion_EachDeliversSixOrSeven`
+- [x] CA-N003-2: GIVEN un solo `Take(1_000_000_000, 1461/240)` THEN entrega ⌊10⁹·1461/240⌋ = 6.087.500.000 con resto 0. — `Take_OneBillionAtOnce_DeliversExactTotalWithoutRemainder`
+- [x] CA-N003-3: GIVEN un acumulador a mitad de una serie WHEN se reconstruye otro desde su `Remainder` THEN los dos entregan la misma secuencia; GIVEN un resto fuera de [0, denominador) al reconstruir THEN se rechaza. — `Constructor_FromRemainderMidSeries_ContinuesTheSameSequence`, `Constructor_RemainderAtTheEdgesOfTheRange_IsKept`, `Constructor_RemainderOutOfRange_ThrowsArgumentOutOfRangeException`
+- [x] CA-N003-4: GIVEN `cantidad × numerador` mayor que `long.MaxValue` pero con cociente que cabe THEN el resultado es exacto; si el cociente no cabe, excepción. — `Take_ProductWiderThanLong_IsExact`, `Take_LargestOperandsAndRemainder_IsExact`, `Take_QuotientDoesNotFitInLong_ThrowsOverflowException`, `Take_QuotientDoesNotFitInLong_KeepsTheRemainder`
+- [x] CA-N003-5 (decisión del usuario, 2026-12-04): GIVEN un resto fuera de [0, denominador) al reconstruir THEN `ArgumentOutOfRangeException`; GIVEN un cociente que no cabe en `long` THEN `OverflowException`; GIVEN `default` THEN es un acumulador con resto 0 (como uno nuevo); GIVEN `Take` con cantidad negativa THEN `ArgumentOutOfRangeException` (un acto entrega y no devuelve; los ajustes se hacen con la resta de cantidades). — `Default_HasZeroRemainder`, `Take_NegativeAmount_ThrowsArgumentOutOfRangeException`, `Take_ZeroAmount_DeliversNothingAndKeepsTheRemainder` y los de CA-N003-3 y CA-N003-4
+- [x] Determinismo: la misma serie de actos da la misma secuencia de entregas y de restos. — `Take_SameSeriesOfActs_GivesSameDeliveriesAndRemainders`
+- [x] Rendimiento: sin impacto esperado — una división entera por acto. — por lectura del código: un único `Int128.DivRem` en `Take`; sin medición
 
 ## Notas de implementación
 - Tras n actos con el mismo factor, lo entregado es ⌊n·num/den⌋. El resto forma parte del estado de quien lo usa: el tipo debe permitir exportarlo y reconstruirlo.
@@ -65,6 +65,23 @@ Con error ...RationalAccumulatorTests.Take_NegativeAmount_ThrowsArgumentOutOfRan
 Con error! - Con error: 20, Superado: 0, Omitido: 0, Total: 20
 ```
 **Verde final** (lo rellena /dev-story):
+
+- `dotnet build`: compilación correcta, 0 advertencias, 0 errores.
+- `dotnet format --verify-no-changes`: sin cambios.
+- `dotnet test tests/Simulation.Tests`: 209 pasan, 0 fallan, 0 omitidos.
+
+**Desviaciones** (/dev-story, 2026-12-04):
+- Implementada en la propia sesión, sin `godot-csharp-specialist` (sesiones en paralelo sin subagentes por defecto).
+- Sin `/soak-test`: aún no existe SimCli y ningún sistema usa todavía el tipo.
+- Sin commit de refactor: no hacía falta.
+
+**Decisiones propias** (/dev-story, modo sin ventana):
+- Se reconstruye con `new RationalAccumulator(resto, factor)`; el intervalo válido es [0, `factor.Denominator`) del factor reducido (80 para 1461/240). `RationalAccumulator.cs`.
+- [PREGUNTA: aplicada la recomendada: `Take` rechaza un factor negativo con `ArgumentOutOfRangeException`, porque un acto no devuelve y el resto saldría de [0, denominador)]. `RationalAccumulator.cs`.
+- [PREGUNTA: aplicada la recomendada: el acumulador no guarda el factor ni comprueba que no cambie; usar el mismo en toda la serie es contrato de quien lo usa, documentado en `Take`. Con otro denominador, el resto pendiente cambiaría de valor sin aviso]. `RationalAccumulator.cs`.
+- Un acto rechazado por desbordamiento deja el resto como estaba.
+- La cantidad 0 y el factor 0 se admiten (solo se rechazan los negativos).
+- `struct` sin igualdad propia ni `IComparable<T>`: nada compara acumuladores.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-012-ratio-default-cero.md (y, por ella, de la 013 y la 001)
