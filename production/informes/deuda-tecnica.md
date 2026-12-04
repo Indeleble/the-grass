@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-04 · Entradas: 16
+Última actualización: 2026-12-04 · Entradas: 20
 
 | ID | Categoría | Descripción (qué y por qué se aceptó) | Archivos | Esfuerzo | Impacto | Prioridad | Estado | Añadida | Historia |
 |----|-----------|---------------------------------------|----------|----------|---------|-----------|--------|---------|----------|
@@ -19,3 +19,7 @@
 | TD-014 | Calidad de código | `new RollPurpose(hash)` sigue público y permite saltarse el registro. Aceptada: sugerencia de la revisión; cerrarlo toca `RollKey.cs` y los tests de la historia 002. | src/Simulation/Randomness/RollKey.cs | S | Medio | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 005) |
 | TD-015 | Calidad de código | La sobrecarga de `Validate` con hash inyectado es una puerta de test en la API pública; podría ser `internal` con `InternalsVisibleTo`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Randomness/RollPurposeRegistry.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 005) |
 | TD-016 | Calidad de código | `PartidaRollPurposes` comparte archivo con el registro; debería tener archivo propio cuando exista la carpeta de partida. Aceptada: sugerencia de la revisión; la carpeta aún no existe. | src/Simulation/Randomness/RollPurposeRegistry.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 005) |
+| TD-017 | Test | El test de superficie pública exige la lista exacta de miembros: habrá que cambiarlo al añadir lecturas. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Datos/ContentTableTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
+| TD-018 | Calidad de código | La igualdad de `ContentSet` compara `Tables` por referencia; el contenido se compara por `Hash`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Content/ContentSet.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
+| TD-019 | Test | Mover los tests de `ContentSet` a su propio archivo cuando crezcan. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Datos/ContentTableTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
+| TD-020 | Calidad de código | Un `TextId` nulo forzado contra las anotaciones daría `NullReferenceException` en vez de un error con el ID. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Content/ContentTable.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: registro-de-contenido 001) |
