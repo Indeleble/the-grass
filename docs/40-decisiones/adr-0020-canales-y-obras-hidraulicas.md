@@ -432,3 +432,9 @@ Fuente: [`spike-compuerta.md`](../30-investigacion/spike-compuerta.md) (CONCLUYE
 - Medido: a media apertura la toma pasa 0,0298 m³/s, el 82 % de su caudal abierto (referencia de orificio, 0,0285–0,0314), y con caudal fijo la lámina sube 2,5 cm (referencia, 1,7–3,3); balance 0; mismo hash en gemela y GPU; +0,2–0,55 % de coste con 200–2.000 compuertas. A apertura 0,1 queda un 24 % por debajo de la banda.
 - **Fuera de lo medido:** al reabrir de golpe el Courant llega a 1,02–1,21 (en las tres opciones del spike) y un depósito profundo con aporte o aliviadero oscila. Los estudia **S-7f** (en curso), antes de las historias del agua.
 - [PREGUNTA] Compuerta en una cara de conducto (D5 toma «el menor de los anchos efectivos»): con GR la apertura ya no cambia el ancho y el spike no midió compuerta con conducto. Cerrada, el enlace no lleva agua; qué hace la posición media está sin decidir.
+
+### 2026-12-03: compuerta en una cara de conducto (D5 y D6). Decisión del usuario
+Cierra la `[PREGUNTA]` de la nota de S-7e.
+- Una compuerta sobre una cara de conducto está **solo abierta o cerrada** hasta que se mida el conjunto: en el MVP **no se ofrece la posición media** en una cara de conducto.
+- Abierta, el enlace es el de D5; cerrada, no lleva agua.
+- En las demás caras de acequia no cambia nada: la compuerta de fondo mantiene sus tres posiciones.
