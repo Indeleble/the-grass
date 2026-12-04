@@ -77,7 +77,7 @@ Los 2 que pasan en rojo son `ReadOnlyViews_OfferNoWayToWrite` (dos tipos): compr
 - El registro se cierra solo con `CloseColumnRegistry` (idempotente); un alta no lo cierra, así que se pueden adjuntar columnas a tablas con filas (`EntityTable.cs`).
 - Dueño nulo o en blanco se rechaza; no se valida el formato `<sistema>.<proceso>` ni se limita a una columna por dueño (`EntityTable.cs`).
 - Al adjuntar, el valor inicial lo reciben también las filas marcadas sin compactar (`EntityTable.cs`).
-- Columna ancha: un único valor inicial para todas las posiciones; `Count` son filas, `Rows` los `Count × Width` valores y `RowAt` una fila (`WideColumn.cs`).
+- Columna ancha: un único valor inicial para todas las posiciones; `Count` son filas, `Values` los `Count × Width` valores y `RowAt` una fila (`WideColumn.cs`).
 - Regla de recorrido (TD-062): los `Span` de 0 a `Count` incluyen las filas marcadas y no están protegidos; se recorre con `LiveRows` o se consulta `IsRemoved`; un `Span` o `ref` vale hasta el siguiente alta o compactación. Fijada en el comentario de `Column<T>` y en `ColumnSpans_HoldMarkedRowsUntilCompaction_AndLiveRowsSkipsThem`.
 - Al compactar solo se limpia la cola si el tipo contiene referencias (TD-063) (`ColumnStorage.cs`).
 - Ids y marcas usan `ColumnStorage` directamente, sin dueño; el coste de `Compact` medido en la 002 no se ha vuelto a medir (`EntityTable.cs`).

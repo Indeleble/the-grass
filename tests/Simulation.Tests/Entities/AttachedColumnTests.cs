@@ -150,9 +150,9 @@ public sealed class AttachedColumnTests
 
         Assert.Equal(width, column.Width);
         Assert.Equal(6, column.Count);
-        Assert.Equal(6 * width, column.Rows.Length);
+        Assert.Equal(6 * width, column.Values.Length);
         Assert.Equal(width, column.RowAt(5).Length);
-        Assert.All(column.Rows.ToArray(), value => Assert.Equal(7, value));
+        Assert.All(column.Values.ToArray(), value => Assert.Equal(7, value));
         Assert.Equal(Attributes, column.OwnerSystemId);
     }
 
@@ -162,15 +162,15 @@ public sealed class AttachedColumnTests
         var table = TableWith(3);
         var column = table.AddWideColumn<int>(Attributes, 2);
         int[] values = [10, 11, 20, 21, 30, 31];
-        values.CopyTo(column.Rows);
+        values.CopyTo(column.Values);
         var view = column.ReadOnlyView;
 
         table.MarkRemoved(1);
         table.Compact();
 
-        Assert.Equal([10, 11, 30, 31], column.Rows.ToArray());
+        Assert.Equal([10, 11, 30, 31], column.Values.ToArray());
         Assert.Equal([30, 31], view.RowAt(1).ToArray());
-        Assert.Equal(column.Rows.ToArray(), view.Rows.ToArray());
+        Assert.Equal(column.Values.ToArray(), view.Values.ToArray());
         Assert.Equal((2, 2, Attributes), (view.Count, view.Width, view.OwnerSystemId));
         Assert.Same(view, column.ReadOnlyView);
     }
@@ -242,7 +242,7 @@ public sealed class AttachedColumnTests
         table.Add();
 
         Assert.Equal([0], narrow.Rows.ToArray());
-        Assert.Equal([0, 0], wide.Rows.ToArray());
+        Assert.Equal([0, 0], wide.Values.ToArray());
     }
 
     // The traversal rule of the columns (TD-062): the spans are raw and still hold the marked rows.
@@ -353,7 +353,7 @@ public sealed class AttachedColumnTests
     {
         Assert.Equal(table.Count, narrow.Count);
         Assert.Equal(table.Count, wide.Count);
-        Assert.Equal(table.Count * Width, wide.Rows.Length);
+        Assert.Equal(table.Count * Width, wide.Values.Length);
         for (var row = 0; row < table.Count; row++)
         {
             var id = table.IdAt(row).Value;

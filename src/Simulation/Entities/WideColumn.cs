@@ -30,7 +30,7 @@ public sealed class WideColumn<T> : IAttachedColumn
     public int Count => _storage.Count;
 
     /// <summary>All <c>Count × Width</c> values.</summary>
-    public Span<T> Rows => _storage.Values;
+    public Span<T> Values => _storage.Values;
 
     public Span<T> RowAt(int row) => _storage.RowAt(row);
 
@@ -53,7 +53,7 @@ public sealed class ReadOnlyWideColumn<T>
 
     public int Count => _column.Count;
 
-    public ReadOnlySpan<T> Rows => _column.Rows;
+    public ReadOnlySpan<T> Values => _column.Values;
 
     public ReadOnlySpan<T> RowAt(int row) => _column.RowAt(row);
 }
