@@ -25,12 +25,12 @@
 
 ## Criterios de aceptación
 *Motivo (revisión de la historia 002): sin `IComparable<T>`, `list.Sort()`, `OrderBy(x => x)` o `Max()` sin selector compilan y lanzan `InvalidOperationException` al ejecutarse.*
-- [ ] CA-N014-1: GIVEN `Volume`, `Mass`, `WaterVolume` y `Duration` THEN cada una implementa `IComparable<T>` con el mismo orden que sus operadores `<` y `>`; `CompareTo` de dos valores iguales da 0.
-- [ ] CA-N014-2: GIVEN una lista de cada magnitud con negativos, cero y los extremos de `long` WHEN se llama a `Sort()` sin comparador, a `OrderBy(x => x)` y a `Max()` sin selector THEN no lanzan y el resultado es el orden del valor en la unidad mínima.
-- [ ] CA-N014-3: GIVEN `Ratio` THEN implementa `IComparable<Ratio>` comparando el valor exacto en `Int128` (sin `double`); GIVEN 1/3 y 333.333.333/1.000.000.000 THEN 1/3 es mayor; GIVEN 2/4 y 1/2 THEN `CompareTo` da 0; GIVEN `default(Ratio)` y 0/5 THEN `CompareTo` da 0; GIVEN fracciones con numeradores y denominadores cerca de `long.MaxValue` THEN no desborda.
-- [ ] CA-N014-4 (sin cambios de comportamiento): los tests de las historias 001, 002 y 012 pasan sin modificarse.
-- [ ] Determinismo: ordenar la misma lista desordenada de dos formas distintas da el mismo resultado.
-- [ ] Rendimiento: sin impacto esperado — una comparación de `long`, o un producto en `Int128` para `Ratio`.
+- [x] CA-N014-1: GIVEN `Volume`, `Mass`, `WaterVolume` y `Duration` THEN cada una implementa `IComparable<T>` con el mismo orden que sus operadores `<` y `>`; `CompareTo` de dos valores iguales da 0.
+- [x] CA-N014-2: GIVEN una lista de cada magnitud con negativos, cero y los extremos de `long` WHEN se llama a `Sort()` sin comparador, a `OrderBy(x => x)` y a `Max()` sin selector THEN no lanzan y el resultado es el orden del valor en la unidad mínima.
+- [x] CA-N014-3: GIVEN `Ratio` THEN implementa `IComparable<Ratio>` comparando el valor exacto en `Int128` (sin `double`); GIVEN 1/3 y 333.333.333/1.000.000.000 THEN 1/3 es mayor; GIVEN 2/4 y 1/2 THEN `CompareTo` da 0; GIVEN `default(Ratio)` y 0/5 THEN `CompareTo` da 0; GIVEN fracciones con numeradores y denominadores cerca de `long.MaxValue` THEN no desborda.
+- [x] CA-N014-4 (sin cambios de comportamiento): los tests de las historias 001, 002 y 012 pasan sin modificarse.
+- [x] Determinismo: ordenar la misma lista desordenada de dos formas distintas da el mismo resultado.
+- [x] Rendimiento: sin impacto esperado — una comparación de `long`, o un producto en `Int128` para `Ratio`.
 
 ## Notas de implementación
 - No se implementa la interfaz no genérica `IComparable`; basta la genérica, que usa `Comparer<T>.Default`.
@@ -63,6 +63,14 @@ System.NotImplementedException : The method or operation is not implemented.
 Con error! - Con error:    64, Superado:     0, Omitido:     0, Total:    64
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests` — 189 pasan, 0 fallan. `dotnet build` con 0 advertencias; `dotnet format --verify-no-changes` sin cambios.
+Cobertura (`ComparableTests`): CA-N014-1 `CompareTo_Magnitude_AgreesWithItsOperators`; CA-N014-2 `DefaultComparer_Magnitude_OrdersByAmountInTheSmallestUnit`; CA-N014-3 `CompareTo_Ratio_OrdersByExactValue`, `CompareTo_RatiosOfTheSameValue_ReturnsZero`, `CompareTo_DefaultRatioAndConstructedZero_ReturnsZero`, `Sort_Ratios_OrdersByExactValue`, `Operators_Ratio_AgreeWithCompareTo`; CA-N014-4 `QuantityTests`, `RatioTests` y `RatioDefaultTests` sin modificar; determinismo `Sort_SameMagnitudesInTwoStartingOrders_GivesTheSameResult` y `Sort_SameRatiosInTwoStartingOrders_GivesTheSameResult`. Rendimiento: por inspección del código, sin medición.
+
+**Desviaciones y decisiones propias**:
+- `[PREGUNTA: aplicada la recomendada — añadir <, >, <= y >= a Ratio]` El analizador CA1036 (warning como error) los exige a un tipo con `IComparable<T>` y la historia no los nombraba (`src/ModApi/Numerics/Ratio.cs`). La alternativa era suprimir la regla. Amplían la superficie de `ModApi`: la historia 011 debe incluirlos.
+- Implementada por la propia sesión, sin `godot-csharp-specialist` (`.claude/rules/sesiones.md`, sin subagentes por defecto).
+- Sin refactor: no hizo falta.
+- Sin `/soak-test`: solo cambia tipos de `ModApi`, no el estado de la simulación, y SimCli aún no existe.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-002-cantidades-por-magnitud.md y production/stories/numeros-exactos/historia-012-ratio-default-cero.md
