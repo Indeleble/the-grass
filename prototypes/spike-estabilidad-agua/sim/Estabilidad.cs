@@ -95,6 +95,47 @@ public static class Estabilidad
         foreach (var name in new[] { "DQ", "DA", "DA-2m", "DA-0.3m" }) RunOne(c, log, name, c.agua.alfa_cfl, th);
     }
 
+    /// <summary>Diagnostic replica of the surface core on a closed nx × ny pond (double, no walls, no cap): integer moves on/off, theta.
+    /// Logs max |eta − mean| every 10 min. Isolates the scheme from the rest of Solver.cs.</summary>
+    public static void Replica(Cfg c, Log log, int nx, int ny, float alpha, bool integer, double theta, int minutes)
+    {
+        double g = c.agua.g, dx = 2, n2 = c.agua.manning_n * c.agua.manning_n, h0 = 0.7, unit = c.agua.UnitM3, area = dx * dx;
+        double hp = h0 * (1 + c.agua.margen_cfl_relativo) + c.agua.margen_cfl_m;
+        int sub = (int)Math.Ceiling(c.agua.paso_mundo_s / (alpha * dx / Math.Sqrt(g * hp))); double dt = c.agua.paso_mundo_s / sub;
+        int N = nx * ny; var V = new double[N]; for (int i = 0; i < N; i++) V[i] = Math.Round(h0 * area / unit);
+        V[ny / 2 * nx + nx / 2] += Math.Round(0.01 * area / unit);
+        var q = new double[2][] { new double[N], new double[N] }; var qOld = new double[2][] { new double[N], new double[N] };
+        var r = new double[2][] { new double[N], new double[N] }; var eta = new double[N]; var dV = new double[N];
+        var sb = new System.Text.StringBuilder($"REPLICA {nx}x{ny} alpha={alpha} integer={integer} theta={theta} sub={sub}:");
+        for (int k = 0; k < sub * minutes; k++)
+        {
+            for (int i = 0; i < N; i++) eta[i] = V[i] * unit / area;
+            Array.Copy(q[0], qOld[0], N); Array.Copy(q[1], qOld[1], N); Array.Clear(dV);
+            for (int i = 0; i < N; i++)
+                for (int d = 0; d < 2; d++)
+                {
+                    int x = i % nx, y = i / nx; if (d == 0 ? x + 1 >= nx : y + 1 >= ny) continue;
+                    int j = d == 0 ? i + 1 : i + nx, st = d == 0 ? 1 : nx;
+                    bool hasP = d == 0 ? x > 0 : y > 0, hasN = d == 0 ? x + 2 < nx : y + 2 < ny;
+                    double avg = 0.5 * ((hasP ? qOld[d][i - st] : 0) + (hasN ? qOld[d][j] : 0));
+                    double h = Math.Max(eta[i], eta[j]), qo = qOld[d][i];
+                    double num = theta * qo + (1 - theta) * avg - g * h * dt * (eta[j] - eta[i]) / dx;
+                    double qn = num / (1 + g * dt * n2 * Math.Abs(qo) / (h * h * Math.Cbrt(h)));
+                    q[d][i] = qn; double mv = qn * dx * dt / unit;
+                    if (integer) { double tot = r[d][i] + mv; mv = Math.Truncate(tot); r[d][i] = tot - mv; }
+                    dV[i] -= mv; dV[j] += mv;
+                }
+            for (int i = 0; i < N; i++) V[i] += dV[i];
+            if ((k + 1) % (sub * 10) == 0)
+            {
+                double mean = 0; for (int i = 0; i < N; i++) mean += V[i]; mean = mean / N * unit / area;
+                double dm = 0; for (int i = 0; i < N; i++) dm = Math.Max(dm, Math.Abs(V[i] * unit / area - mean));
+                sb.Append($" {(k + 1) / sub}m={Log.F(dm * 1000, "0.000")}");
+            }
+        }
+        log.Line(sb.ToString());
+    }
+
     public static void RunDet(Cfg c, Log log)
     {
         foreach (var name in new[] { "DA", "DQ", "S1-GR", "S2-GR" })

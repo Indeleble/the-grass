@@ -45,7 +45,12 @@ public static class Program
             case "estab":
                 {
                     string w = Opt("which") ?? "iso"; Estabilidad.Trace = argv.Contains("--trace");
-                    if (w == "iso") Estabilidad.RunIso(c, log, th); else if (w == "set") Estabilidad.RunSet(c, log, th); else if (w == "det") Estabilidad.RunDet(c, log);
+                    if (w == "replica")
+                    {
+                        var ic = System.Globalization.CultureInfo.InvariantCulture;
+                        Estabilidad.Replica(c, log, int.Parse(Opt("nx") ?? "20"), int.Parse(Opt("ny") ?? "20"), float.Parse(Opt("alpha") ?? "0.85", ic), argv.Contains("--int"), double.Parse(Opt("theta") ?? "1", ic), int.Parse(Opt("min") ?? "240"));
+                    }
+                    else if (w == "iso") Estabilidad.RunIso(c, log, th); else if (w == "set") Estabilidad.RunSet(c, log, th); else if (w == "det") Estabilidad.RunDet(c, log);
                     else Estabilidad.RunOne(c, log, Opt("name") ?? "DA", float.Parse(Opt("alpha") ?? "0.85", System.Globalization.CultureInfo.InvariantCulture), th);
                     break;
                 }
