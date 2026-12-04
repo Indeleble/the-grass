@@ -1,13 +1,13 @@
 # Historia 008: Capas de datos: `anadir`, `sustituir` y `parchear`
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-008-capas-anadir-sustituir-parchear
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-008
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 17
@@ -50,6 +50,12 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~LayerComposerTests"`, con `LayerComposer.TryCompose` solo como firma. Los 24 tests de `LayerComposerTests` fallan; líneas que lo muestran:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Content.LayerComposer.TryCompose(...) in src\Content\LayerComposer.cs:line 14
+Con error! - Con error:    24, Superado:     0, Omitido:     0, Total:    24
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
