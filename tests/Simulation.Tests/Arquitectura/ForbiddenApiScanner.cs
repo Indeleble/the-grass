@@ -1,0 +1,358 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Frozen;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
+
+namespace TheGrass.Simulation.Tests.Arquitectura;
+
+internal enum ForbiddenUseKind
+{
+    TypeDeclaration,
+    Field,
+    ReturnType,
+    Parameter,
+    Local,
+    Instruction,
+}
+
+internal sealed record ForbiddenUse(string TypeName, string MemberName, ForbiddenUseKind Kind, string Api);
+
+// Walks metadata and IL looking for the numeric types and members banned by ADR-0004 D5 and D6.
+internal static class ForbiddenApiScanner
+{
+    // Closed list of types, by full name, that may keep float32 storage (ADR-0004, note 2026-12-02).
+    // It will hold the water state types; adding any entry needs a decision from the user.
+    public static IReadOnlyList<string> ProductionFloatStorageExemptions { get; } = [];
+
+    public static IReadOnlyList<ForbiddenUse> Scan(Assembly assembly, IReadOnlyCollection<string> floatStorageExemptions)
+    {
+        using var stream = File.OpenRead(assembly.Location);
+        using var peReader = new PEReader(stream);
+        var metadata = peReader.GetMetadataReader();
+
+        return metadata.TypeDefinitions
+            .SelectMany(type => new TypeScan(peReader, metadata, type, floatStorageExemptions).Run())
+            .Distinct()
+            .ToList();
+    }
+}
+
+file static class ForbiddenApis
+{
+    public const string Float = "System.Single";
+
+    private const string IntrinsicsNamespace = "System.Runtime.Intrinsics.";
+
+    private static readonly FrozenSet<string> Types =
+        FrozenSet.ToFrozenSet([Float, "System.MathF", "System.Numerics.Vector", "System.Numerics.Vector`1"]);
+
+    private static readonly FrozenSet<string> MathMembers = FrozenSet.ToFrozenSet(
+    [
+        "Exp", "Log", "Log2", "Log10", "Pow", "Sin", "Cos", "Tan", "Asin", "Acos", "Atan", "Atan2",
+        "Sinh", "Cosh", "Tanh", "Cbrt", "FusedMultiplyAdd",
+    ]);
+
+    public static bool IsForbiddenType(string typeName) =>
+        Types.Contains(typeName) || typeName.StartsWith(IntrinsicsNamespace, StringComparison.Ordinal);
+
+    public static bool IsForbiddenMember(string typeName, string memberName) =>
+        typeName == "System.Math" && MathMembers.Contains(memberName);
+}
+
+file sealed class TypeScan
+{
+    private readonly PEReader _peReader;
+    private readonly MetadataReader _metadata;
+    private readonly TypeDefinitionHandle _handle;
+    private readonly TypeDefinition _type;
+    private readonly string _typeName;
+    private readonly bool _mayStoreFloat;
+    private readonly TypeNameProvider _names = new();
+    private readonly List<ForbiddenUse> _found = [];
+
+    public TypeScan(
+        PEReader peReader,
+        MetadataReader metadata,
+        TypeDefinitionHandle handle,
+        IReadOnlyCollection<string> floatStorageExemptions)
+    {
+        _peReader = peReader;
+        _metadata = metadata;
+        _handle = handle;
+        _type = metadata.GetTypeDefinition(handle);
+        _typeName = TypeNameProvider.FullName(metadata, handle);
+        _mayStoreFloat = floatStorageExemptions.Contains(_typeName);
+    }
+
+    public List<ForbiddenUse> Run()
+    {
+        ScanDeclaration();
+        ScanFields();
+        foreach (var method in _type.GetMethods())
+        {
+            ScanMethod(_metadata.GetMethodDefinition(method));
+        }
+
+        return _found;
+    }
+
+    private void ScanDeclaration()
+    {
+        var parents = _type.GetInterfaceImplementations()
+            .Select(handle => _metadata.GetInterfaceImplementation(handle).Interface)
+            .Append(_type.BaseType)
+            .Where(handle => !handle.IsNil);
+
+        var name = _metadata.GetString(_type.Name);
+        foreach (var parent in parents)
+        {
+            Report(name, ForbiddenUseKind.TypeDeclaration, NamesInToken(parent));
+        }
+    }
+
+    private void ScanFields()
+    {
+        foreach (var handle in _type.GetFields())
+        {
+            var field = _metadata.GetFieldDefinition(handle);
+            var names = field.DecodeSignature(_names, null);
+
+            Report(_metadata.GetString(field.Name), ForbiddenUseKind.Field, _mayStoreFloat ? WithoutFloat(names) : names);
+        }
+    }
+
+    private void ScanMethod(MethodDefinition method)
+    {
+        var name = _metadata.GetString(method.Name);
+        var signature = method.DecodeSignature(_names, null);
+        Report(name, ForbiddenUseKind.ReturnType, signature.ReturnType);
+        Report(name, ForbiddenUseKind.Parameter, signature.ParameterTypes.SelectMany(names => names));
+
+        if (method.RelativeVirtualAddress != 0)
+        {
+            ScanBody(name, _peReader.GetMethodBody(method.RelativeVirtualAddress));
+        }
+    }
+
+    private void ScanBody(string methodName, MethodBodyBlock body)
+    {
+        if (!body.LocalSignature.IsNil)
+        {
+            var locals = _metadata.GetStandaloneSignature(body.LocalSignature).DecodeLocalSignature(_names, null);
+            Report(methodName, ForbiddenUseKind.Local, locals.SelectMany(names => names));
+        }
+
+        foreach (var instruction in IlReader.Read(body.GetILBytes() ?? []))
+        {
+            ScanInstruction(methodName, instruction);
+        }
+    }
+
+    private void ScanInstruction(string methodName, Instruction instruction)
+    {
+        if (IlReader.IsFloatConstant(instruction.OpCode)
+            || (IlReader.MovesFloatStorage(instruction.OpCode) && !_mayStoreFloat))
+        {
+            Report(methodName, ForbiddenUseKind.Instruction, [ForbiddenApis.Float]);
+        }
+
+        if (instruction.Token is { } token)
+        {
+            var names = NamesInToken(token);
+            var isStorage = _mayStoreFloat && IsStorageAccess(instruction.OpCode, token);
+            Report(methodName, ForbiddenUseKind.Instruction, isStorage ? WithoutFloat(names) : names);
+        }
+    }
+
+    private bool IsStorageAccess(ILOpCode opCode, EntityHandle token)
+    {
+        if (IlReader.AllocatesOrAddressesElements(opCode))
+        {
+            return true;
+        }
+
+        return token.Kind == HandleKind.FieldDefinition
+            && _metadata.GetFieldDefinition((FieldDefinitionHandle)token).GetDeclaringType() == _handle;
+    }
+
+    private static IEnumerable<string> WithoutFloat(IEnumerable<string> names) =>
+        names.Where(name => name != ForbiddenApis.Float);
+
+    private void Report(string memberName, ForbiddenUseKind kind, IEnumerable<string> names)
+    {
+        // Math members arrive already qualified, so they are not types and need their own check.
+        var forbidden = names.Where(name => ForbiddenApis.IsForbiddenType(name) || IsQualifiedMathMember(name));
+
+        _found.AddRange(forbidden.Select(api => new ForbiddenUse(_typeName, memberName, kind, api)));
+    }
+
+    private static bool IsQualifiedMathMember(string name)
+    {
+        var dot = name.LastIndexOf('.');
+        return dot > 0 && ForbiddenApis.IsForbiddenMember(name[..dot], name[(dot + 1)..]);
+    }
+
+    // Every type name (and referenced member) that an IL token or a type handle brings into the code.
+    private IEnumerable<string> NamesInToken(EntityHandle token) => token.Kind switch
+    {
+        HandleKind.TypeReference => [TypeNameProvider.FullName(_metadata, (TypeReferenceHandle)token)],
+        HandleKind.TypeSpecification =>
+            _metadata.GetTypeSpecification((TypeSpecificationHandle)token).DecodeSignature(_names, null),
+        HandleKind.FieldDefinition =>
+            _metadata.GetFieldDefinition((FieldDefinitionHandle)token).DecodeSignature(_names, null),
+        HandleKind.MethodDefinition =>
+            TypeNameProvider.Flatten(_metadata.GetMethodDefinition((MethodDefinitionHandle)token).DecodeSignature(_names, null)),
+        HandleKind.MemberReference => NamesInMember(_metadata.GetMemberReference((MemberReferenceHandle)token)),
+        HandleKind.MethodSpecification => NamesInGenericCall(_metadata.GetMethodSpecification((MethodSpecificationHandle)token)),
+        HandleKind.StandaloneSignature => TypeNameProvider.Flatten(
+            _metadata.GetStandaloneSignature((StandaloneSignatureHandle)token).DecodeMethodSignature(_names, null)),
+        _ => [],
+    };
+
+    private IEnumerable<string> NamesInMember(MemberReference member)
+    {
+        var parent = NamesInToken(member.Parent).ToList();
+        var signature = member.GetKind() == MemberReferenceKind.Field
+            ? member.DecodeFieldSignature(_names, null)
+            : TypeNameProvider.Flatten(member.DecodeMethodSignature(_names, null));
+        var memberName = _metadata.GetString(member.Name);
+
+        return parent.Concat(signature).Concat(parent.Select(typeName => $"{typeName}.{memberName}"));
+    }
+
+    private IEnumerable<string> NamesInGenericCall(MethodSpecification call) =>
+        call.DecodeSignature(_names, null).SelectMany(names => names).Concat(NamesInToken(call.Method));
+}
+
+file readonly record struct Instruction(ILOpCode OpCode, EntityHandle? Token);
+
+file static class IlReader
+{
+    private static readonly FrozenDictionary<ushort, OperandType> OperandTypes = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Select(field => (OpCode)field.GetValue(null)!)
+        .ToFrozenDictionary(opCode => unchecked((ushort)opCode.Value), opCode => opCode.OperandType);
+
+    public static bool IsFloatConstant(ILOpCode opCode) => opCode == ILOpCode.Ldc_r4;
+
+    public static bool MovesFloatStorage(ILOpCode opCode) => opCode is
+        ILOpCode.Conv_r4 or ILOpCode.Ldelem_r4 or ILOpCode.Stelem_r4 or ILOpCode.Ldind_r4 or ILOpCode.Stind_r4;
+
+    public static bool AllocatesOrAddressesElements(ILOpCode opCode) =>
+        opCode is ILOpCode.Newarr or ILOpCode.Ldelema;
+
+    public static List<Instruction> Read(byte[] il)
+    {
+        var instructions = new List<Instruction>();
+        var offset = 0;
+        while (offset < il.Length)
+        {
+            ushort code = il[offset++];
+            if (code == 0xFE)
+            {
+                // Two-byte opcodes carry the 0xFE prefix in the high byte.
+                code = (ushort)(0xFE00 | il[offset++]);
+            }
+
+            var operandType = OperandTypes[code];
+            var operand = il.AsSpan(offset);
+            instructions.Add(new Instruction((ILOpCode)code, ReadToken(operandType, operand)));
+            offset += OperandSize(operandType, operand);
+        }
+
+        return instructions;
+    }
+
+    private static EntityHandle? ReadToken(OperandType operandType, ReadOnlySpan<byte> operand) => operandType switch
+    {
+        OperandType.InlineField or OperandType.InlineMethod or OperandType.InlineSig
+            or OperandType.InlineTok or OperandType.InlineType =>
+            MetadataTokens.EntityHandle(BinaryPrimitives.ReadInt32LittleEndian(operand)),
+        _ => null,
+    };
+
+    // Operand sizes in bytes, fixed by ECMA-335.
+    private static int OperandSize(OperandType operandType, ReadOnlySpan<byte> operand) => operandType switch
+    {
+        OperandType.InlineNone => 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+        OperandType.InlineVar => 2,
+        OperandType.InlineI8 or OperandType.InlineR => 8,
+        OperandType.InlineSwitch => 4 + (4 * BinaryPrimitives.ReadInt32LittleEndian(operand)),
+        _ => 4,
+    };
+}
+
+// Decodes a signature into the flat list of type names it mentions, at any depth.
+file sealed class TypeNameProvider : ISignatureTypeProvider<ImmutableArray<string>, object?>
+{
+    public static string FullName(MetadataReader reader, TypeDefinitionHandle handle)
+    {
+        var type = reader.GetTypeDefinition(handle);
+        var declaring = type.GetDeclaringType();
+
+        return declaring.IsNil
+            ? Qualify(reader.GetString(type.Namespace), reader.GetString(type.Name))
+            : $"{FullName(reader, declaring)}+{reader.GetString(type.Name)}";
+    }
+
+    public static string FullName(MetadataReader reader, TypeReferenceHandle handle)
+    {
+        var type = reader.GetTypeReference(handle);
+
+        return type.ResolutionScope.Kind == HandleKind.TypeReference
+            ? $"{FullName(reader, (TypeReferenceHandle)type.ResolutionScope)}+{reader.GetString(type.Name)}"
+            : Qualify(reader.GetString(type.Namespace), reader.GetString(type.Name));
+    }
+
+    public static ImmutableArray<string> Flatten(MethodSignature<ImmutableArray<string>> signature) =>
+        [.. signature.ReturnType, .. signature.ParameterTypes.SelectMany(names => names)];
+
+    public ImmutableArray<string> GetPrimitiveType(PrimitiveTypeCode typeCode) => [Qualify("System", typeCode.ToString())];
+
+    public ImmutableArray<string> GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind) =>
+        [FullName(reader, handle)];
+
+    public ImmutableArray<string> GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind) =>
+        [FullName(reader, handle)];
+
+    public ImmutableArray<string> GetTypeFromSpecification(
+        MetadataReader reader, object? genericContext, TypeSpecificationHandle handle, byte rawTypeKind) =>
+        reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
+
+    public ImmutableArray<string> GetGenericInstantiation(
+        ImmutableArray<string> genericType, ImmutableArray<ImmutableArray<string>> typeArguments) =>
+        [.. genericType, .. typeArguments.SelectMany(names => names)];
+
+    public ImmutableArray<string> GetArrayType(ImmutableArray<string> elementType, ArrayShape shape) => elementType;
+
+    public ImmutableArray<string> GetSZArrayType(ImmutableArray<string> elementType) => elementType;
+
+    public ImmutableArray<string> GetByReferenceType(ImmutableArray<string> elementType) => elementType;
+
+    public ImmutableArray<string> GetPointerType(ImmutableArray<string> elementType) => elementType;
+
+    public ImmutableArray<string> GetPinnedType(ImmutableArray<string> elementType) => elementType;
+
+    public ImmutableArray<string> GetFunctionPointerType(MethodSignature<ImmutableArray<string>> signature) =>
+        Flatten(signature);
+
+    public ImmutableArray<string> GetModifiedType(
+        ImmutableArray<string> modifier, ImmutableArray<string> unmodifiedType, bool isRequired) =>
+        [.. modifier, .. unmodifiedType];
+
+    public ImmutableArray<string> GetGenericMethodParameter(object? genericContext, int index) => [];
+
+    public ImmutableArray<string> GetGenericTypeParameter(object? genericContext, int index) => [];
+
+    private static string Qualify(string typeNamespace, string name) =>
+        typeNamespace.Length == 0 ? name : $"{typeNamespace}.{name}";
+}
