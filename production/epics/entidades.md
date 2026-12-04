@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (4 hechas, 7 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 14 (4 hechas, 9 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general
@@ -39,6 +39,8 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 | 010 | [Escala y soak](../stories/entidades/historia-010-escala-y-soak.md) · M | Integración | Lista | 0006 |
 | 011 | [Índices espaciales y reservas](../stories/entidades/historia-011-indices-espaciales-y-reservas.md) · M | Lógica | Bloqueada (ADR-0015) | 0015, 0006 |
 | 012 | [Mods y tablas: reglas de los lectores](../stories/entidades/historia-012-tablas-y-mods.md) · S | Lógica | Lista | 0021, 0006 |
+| 013 | [Robustez de las tablas](../stories/entidades/historia-013-robustez-de-las-tablas.md) · S · deuda, antes de la 005 | Lógica | Lista | 0006 |
+| 014 | [Lectura protegida de las tablas hijas](../stories/entidades/historia-014-lectura-protegida-de-tablas-hijas.md) · S · deuda, antes de que otro sistema lea una tabla hija | Lógica | Lista | 0006 |
 
 Notas de la división (2026-12-03):
 - La 009 espera al lector canónico (comandos 013) y al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`).

@@ -50,6 +50,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-002-bajas-y-compactacion.md
+- Va antes: historia 013 de esta épica (robustez de las tablas, triaje 2026-12-04)
 - Desbloquea: historia 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

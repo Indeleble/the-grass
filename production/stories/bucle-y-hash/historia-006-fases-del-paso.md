@@ -34,6 +34,7 @@
 - Las fases 5, 6 y 7 son huecos con interfaces que rellenan clima, avisos y publicación.
 - De la revisión de la historia 005 (sugerencia 1, TD-083): `ProcessSchedule.InPhase` crea una lista y su envoltorio en cada llamada; precalcularlas por fase en `Build`, o pedirlas una vez y guardarlas, antes de usarlas en cada paso.
 - De la revisión de la historia 005 (sugerencia 4, TD-086): no se comprueba la coherencia entre fase y cadencia de un `ProcessDescriptor`.
+- Deuda asignada (triaje 2026-12-04): TD-084 (`ProcessDescriptor` guarda `After` y `Before` sin copiarlas) y TD-085 (acepta valores de `Cadence` y `Anchor` fuera del enumerado). Si con ello pasa de 6 archivos, la deuda sale a otra historia.
 
 ## Fuera de alcance
 - Historia 007: anuncios y fase 5. 008: fase 4. 009: pasos diarios.

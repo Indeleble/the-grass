@@ -55,6 +55,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md; production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md
+- Va antes: production/stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md (primeros esquemas en `data/`, triaje 2026-12-04)
 - Condición previa (permiso del usuario, no concedido): carpeta nueva `data/partida/tiempo/`.
 - Desbloquea: historia 012 de esta épica
 

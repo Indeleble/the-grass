@@ -1,0 +1,62 @@
+# Historia 018: Limpieza del comprobador de APIs prohibidas
+
+> **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/numeros-exactos-018-limpieza-del-comprobador-de-apis
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), determinismo
+**Pruebas**: criterios de arquitectura de ADR-0004 y ADR-0005
+**Requisitos**: TR-determinismo-001, TR-determinismo-003
+**ADR**: ADR-0004 — Cantidades y reales (estado: aprobado); ADR-0005 — Azar por clave (estado: aprobado)
+**Resumen del ADR**: la simulación no usa matemáticas, azar, reloj ni hashes no deterministas, y un test lo comprueba.
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0005 2026-11-30
+**Ensamblado**: tests
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: el test de arquitectura detecta las APIs prohibidas.
+- Prohibido: mezclar el refactor con los casos nuevos en un commit.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+- [ ] TD-004, TD-022, TD-003: el seguimiento de IL sale de `ForbiddenApiScanner.cs`, `AsksTheTextEqualityComparerForAHash` deja `ReceiverTracker` y los tests `*_HasNoForbidden...` duplicados quedan en uno (refactor, con los tests en verde).
+- [ ] TD-001: se detecta un `string` guardado en `object` o en un genérico `T` que recibe `GetHashCode`; `ModApi` sin paquetes externos se comprueba con lista de permitidos.
+- [ ] TD-021: se detecta el hash de un texto vía `IEqualityComparer<string>` o `IEqualityComparer`, y `GetHashCode()` sobre tuplas o records con textos.
+- [ ] TD-002: el seguimiento de IL tiene test para `switch`, `catch ... when` y más de 255 variables.
+
+## Notas de implementación
+- Origen: triaje de deuda del 2026-12-04. Si exige más de 6 archivos, parar y consultar.
+
+## Fuera de alcance
+- Detecciones nuevas fuera de estas entradas.
+
+## Archivos
+- tests/Simulation.Tests/Arquitectura/ForbiddenApiScanner.cs
+- tests/Simulation.Tests/Arquitectura/ForbiddenIlTracking.cs (nuevo)
+- tests/Simulation.Tests/Arquitectura/ForbiddenClockAndRandomTests.cs
+- tests/Simulation.Tests/Arquitectura/ForbiddenNumericApiTests.cs
+- tests/Simulation.Tests/Arquitectura/ForbiddenNumericFixtures.cs
+- tests/Simulation.Tests/Arquitectura/ReferenciasProhibidasTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-016-test-arquitectura-complex-half-nfloat.md
+- Desbloquea: nada
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

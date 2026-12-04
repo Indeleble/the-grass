@@ -55,6 +55,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-005-registro-de-propositos.md; historia-003-below-y-chance.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md
+- Va antes: production/stories/numeros-exactos/historia-017-version-de-modapi-vigilada.md (TD-065, triaje 2026-12-04)
 - Condición previa: permiso del usuario para la carpeta nueva `src/Simulation/Mods/`.
 - Desbloquea: production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md
 

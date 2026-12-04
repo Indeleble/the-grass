@@ -33,6 +33,7 @@
 
 ## Notas de implementación
 - Cómo se enseña «Con error» al jugador es de la interfaz.
+- Deuda asignada (triaje 2026-12-04): TD-092 (test de que los cambios de una misma capa se aplican en orden) y TD-093 (casos de RFC 7396: `null` dentro de una lista de un parche; `null` en `anadir` o `sustituir`), en `tests/Simulation.Tests/Datos/LayerComposerTests.cs`. Si con ello pasa de 6 archivos, la deuda sale a otra historia.
 
 ## Fuera de alcance
 - Carpeta de mods y orden efectivo (ADR-0021 D4 y D5: historia 014, vertical slice).
