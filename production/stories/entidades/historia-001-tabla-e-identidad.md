@@ -1,7 +1,7 @@
 # Historia 001: Tabla de entidades e identidad
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -94,7 +94,22 @@ Con error! - Con error: 23, Superado: 0, Omitido: 0, Total: 23
 - Desbloquea: historias 002 a 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — NOT ASSESSED: aún no existe SimCli; cierre aceptado por el usuario.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: sin /soak-test (no existe SimCli; el usuario acepta cerrar sin él, 2026-12-04) · **Evidencias**: tras `git merge main`, `dotnet build` con 0 advertencias, `dotnet test tests/Simulation.Tests` 949 de 949 y `dotnet format --verify-no-changes` sin cambios; `b120b65` (test) antes que `e5783e4` (feat); tests en `tests/Simulation.Tests/Entities/EntityTableTests.cs`; sin soak ni capturas.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+**Sugerencias de la revisión** (anotadas, sin implementar y sin deuda técnica, por decisión del usuario):
+1. `EntityTableTests.cs`, `TwoTables_WithDifferentIdTypes_OnlyAcceptTheirOwnIds`: `IsAssignableFrom` entre dos structs distintos siempre es falso y no detectaría una conversión implícita; la garantía real la da el compilador.
+2. `IEntityId.cs`: nada obliga a un struct de id a llamar a `EntityIdValue.Checked`; cada sistema que declare el suyo debería probarlo.
+3. `Column.cs`: al duplicar, la capacidad desborda al pasar de 2^30 filas, antes del límite de 2^31 del ADR.
+4. `EntityTable.cs`: la constante `FirstId` se llama igual que el struct de prueba; `FirstIssuedValue` sería más claro.
+
+## Decisiones fuera del diseño
+Se quedan con la recomendada aplicada (usuario, 2026-12-04); se enseñarán juntas al cerrar la épica.
+- Excepciones en los límites de CA-E001-3: id negativo o fila fuera de rango → `ArgumentOutOfRangeException`; contador agotado → `OverflowException` (`EntityIdValue.Checked`, `Column<T>`, `EntityTable.Add`).
+- Las enumeradas en «Decisiones propias», en Evidencias.
