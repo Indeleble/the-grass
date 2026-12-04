@@ -1,7 +1,7 @@
 # Historia 007: `DetMath` exponencial y logaritmo con vectores dorados
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -103,3 +103,22 @@ Los vectores dorados (CA-N007-1) no entran en este rojo: se congelan después de
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4, más determinismo y rendimiento (aplazados: ninguno) · **Desviaciones**: aceptadas por el usuario: cierre sin soak hasta que exista SimCli (bucle-y-hash 012); vectores dorados sin rojo previo a la implementación (se congelan después de que el error pase, como pide la historia) · **Evidencias**: `DetMathExpLogTests`; tras traer `main`, build sin warnings, 521 tests en Debug y en Release y `dotnet format --verify-no-changes` limpio; soak no ejecutado
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (494 tests en Debug y Release en la rama) · **Captura revisada por**: N/A
+
+**Sugerencias de la revisión**:
+1. `DetMathExpLogTests.cs` ronda 390 líneas: mover los vectores a `DetMathGoldenVectors.cs` en un refactor aparte (TD-008).
+2. Dos tests de la referencia `decimal` comprueban dos cosas cada uno y se podrían separar (TD-009).
+3. Historia 009: `OpenUnit` baja hasta 2⁻⁵³ y `Log` solo admite desde 2⁻³²; habrá que ampliar el dominio con vectores nuevos y revisar los argumentos de `Exp` en Weibull.
+4. Atributos F7: con los extremos de los rangos el argumento de `exp` puede bajar de −20; su historia tendrá que ampliar el dominio.
+
+## Decisiones fuera del diseño
+Las seis de «Evidencias → Decisiones propias» · se quedan, confirmada la recomendada por el usuario, 2026-12-04:
+- Dominio de `Log` [2⁻³², 32·ln 2] y de `Exp` [−20, 2] (`DetMath.cs`).
+- Fuera de dominio, `NaN` e infinitos: `ArgumentOutOfRangeException` (`DetMath.cs`).
+- Límites del dominio privados, documentados en el XML; superficie pública `Version`, `Exp` y `Log` (`DetMath.cs`).
+- Polinomios por Horner: Taylor hasta r¹³ y atanh hasta s²³; el orden de las operaciones fija los bits (`DetMath.cs`).
+- Elección de los vectores dorados: cambios de tramo y muestra por la fracción áurea (`DetMathExpLogTests.cs`).
+- Tabla dorada en una clase `file` dentro del fichero de tests (`DetMathExpLogTests.cs`; ver TD-008).
