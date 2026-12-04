@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (8 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 2
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (1 hecha, 7 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general
@@ -28,7 +28,7 @@ Sin bloqueos. ADR-0021 (aprobado) deja el servicio de azar en `IModRandom` (hist
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [xxHash64 y hash estable de textos](../stories/azar-determinista/historia-001-hash-estable.md) · S | Lógica | Lista | 0005, 0009 |
+| 001 | [xxHash64 y hash estable de textos](../stories/azar-determinista/historia-001-hash-estable.md) · S | Lógica | Hecha | 0005, 0009 |
 | 002 | [`KeyedRandom`: clave e índice](../stories/azar-determinista/historia-002-azar-por-clave.md) · M | Lógica | Lista | 0005 |
 | 003 | [`Below` y `Chance`](../stories/azar-determinista/historia-003-below-y-chance.md) · S | Lógica | Lista | 0005, 0004 |
 | 004 | [Elección ponderada y rechazo](../stories/azar-determinista/historia-004-eleccion-ponderada-y-rechazo.md) · S | Lógica | Lista | 0005, 0004 |
@@ -38,7 +38,7 @@ Sin bloqueos. ADR-0021 (aprobado) deja el servicio de azar en `IModRandom` (hist
 | 008 | [`IModRandom` y su adaptador](../stories/azar-determinista/historia-008-azar-de-mods.md) · S | Integración | Lista | 0021, 0005 |
 
 Notas de la división (2026-12-03):
-- Carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`: permiso del usuario antes de la 001 (no concedido).
+- Carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`: permiso del usuario concedido el 2026-12-04.
 - El test de arquitectura (ADR-0005, criterio 8) está en numeros-exactos 006. El criterio 5 (clima) va en la épica de clima y el 9 (hash de SimCli) en la del bucle.
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: Chance con numerador mayor que el denominador y Below(0) lanzan excepción; ADR-0005 no lo dice]`
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: la forma <sistema>.<propósito>[@n] se valida en el registro de propósitos]`
