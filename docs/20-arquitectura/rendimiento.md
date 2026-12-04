@@ -2,8 +2,10 @@
 titulo: Arquitectura — escalas y presupuestos de rendimiento
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-03
+fecha: 2026-12-04
 relacionados:
+  - docs/30-investigacion/spike-estabilidad-agua.md
+  - docs/30-investigacion/spike-remedio-agua.md
   - docs/40-decisiones/adr-0023-microclima.md
   - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
   - docs/40-decisiones/adr-0021-modapi-y-mods.md
@@ -46,6 +48,8 @@ relacionados:
 > **Actualizado 2026-12-03 con ADR-0020 y ADR-0021 (aprobados):** presupuestos de canales (el de 2.000 acequias, exigido) y de llamadas a mods; formato del guardado del MVP sin compresión.
 >
 > **Actualizado 2026-12-03 con S-7d y S-7e:** el criterio de 2.000 acequias se cumple con TFx y la compuerta de fondo GR tiene su coste medido (notas posteriores de ADR-0020). S-7f, en curso.
+>
+> **Actualizado 2026-12-04 con S-7f y S-7g:** coste del remedio de estabilidad del agua, aceptado por el usuario (sección «Estabilidad del núcleo del agua»).
 
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
@@ -125,6 +129,18 @@ Sobrecoste del paso del agua frente al núcleo sin canales, a 4 km, en la GPU y 
 | `apply_sources` con 10.000 entradas | ≤ 0,15 ms | 0,12 ms |
 | Subpasos por la cara corta (SCp) | hasta +36 a +41 % solo si una acequia es el agua más profunda | S-7b, S-7c |
 
+## Estabilidad del núcleo del agua (nota de ADR-0001 del 2026-12-04)
+Remedio `factor_cfl_2d` 0,8 y `theta_difusion` 0,9, solo en la superficie. Coste **aceptado por el usuario**; medido en una sola máquina (S-7f, S-7g). Las cifras de agua de «Presupuestos medidos» son anteriores al remedio.
+
+| Qué | Coste | Fuente |
+|---|---|---|
+| Subpasos donde manda el agua de superficie | +13 a +24 % (S-7f, depósitos y tomas); +22 a +29 % en la tormenta y el hidrograma de S-4 | S-7f, S-7g |
+| Por subpaso, 4 km | −3,7 a −2,4 % sin acequias y con 200; **+4,4 % con 2.000** | S-7f |
+| Por subpaso, 8 km (0 / 200 / 2.000 acequias) | −4,5 / −4,1 / −0,8 % | S-7g |
+| **Por paso, 8 km, donde manda la superficie** | **+17 a +28 %** | S-7g |
+
+Con río o acequia mandando el planificador del canal (SCp), el factor de superficie no añade subpasos.
+
 ## Llamadas a mods (ADR-0021)
 Una llamada vacía cuesta 0,1–0,7 µs (SP-10). El tope por llamada es `presupuesto_operaciones_por_llamada` = 10.000 (≈ 3,5 ms en el peor caso, extrapolado; a calibrar en el vertical slice). El tiempo de reloj es solo diagnóstico.
 
@@ -187,7 +203,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | Publicación del cierre contra sus 10 ms | TR-capas-005, TR-panel-001 | primera historia de publicación (ADR-0010) |
 | Fantasma (≤ 2 ms p95), consulta de vista previa (p95 < 100 ms) y captura (≤ 0,5 ms) | TR-trazado-001, 010; TR-terra-011 | primera historia de la herramienta de caminos (ADR-0016, criterios 4 y 5) |
 | Canales con el núcleo real, activación dispersa y render; repetir sin acequias TFx frente a TF; coste de un `ChannelEdit` con TF | TR-agua-015 | historia de acequias; ADR-0020, criterios 1 y 5 |
-| Courant al reabrir una compuerta (1,02–1,21) y oscilación de un depósito profundo | — | **S-7f (en curso)**, antes de las historias del agua |
+| ~~Courant al reabrir una compuerta y oscilación de un depósito profundo~~ (S-7f, S-7g; remedio adoptado). Faltan: tormenta repartida en horas y a 4 km con el remedio en la GPU, y otras máquinas | TR-agua-024 | primera historia del agua |
 | Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |
 | Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma | TR-render-001, 003; TR-veg-007; TR-luz-003 | SP-8 |
 | ~~Guardado y carga~~ (SP-9, estado sintético). Faltan: partida real, parada con la lectura de la GPU, hash del pie y memoria | TR-guardado-004 | ADR-0012, criterios 6–8 |
