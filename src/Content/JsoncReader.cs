@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
@@ -7,19 +11,162 @@ namespace TheGrass.Content;
 /// <summary>A content file read as a tree that remembers the line of every node.</summary>
 public sealed class JsoncDocument
 {
-    internal JsoncDocument(JsonNode? root) => Root = root;
+    private readonly Dictionary<string, int> _lines;
 
+    internal JsoncDocument(JsonNode? root, Dictionary<string, int> lines)
+    {
+        Root = root;
+        _lines = lines;
+    }
+
+    /// <summary>Null when the whole file is the literal null.</summary>
     public JsonNode? Root { get; }
 
-    /// <summary>Line of the node at an RFC 6901 JSON pointer; "" is the root.</summary>
-    public int LineOf(string jsonPointer) => throw new NotImplementedException();
+    /// <summary>Line where the value of the node at an RFC 6901 JSON pointer starts; "" is the root.</summary>
+    public int LineOf(string jsonPointer) => _lines[jsonPointer];
 }
 
+/// <summary>Reads JSON with comments and trailing commas, the format of data/ (ADR-0007).</summary>
 public static class JsoncReader
 {
+    private static readonly JsonReaderOptions ReaderOptions =
+        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+
+    private static readonly JsonDocumentOptions TreeOptions =
+        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+
     public static bool TryRead(
         string file,
         string text,
         [NotNullWhen(true)] out JsoncDocument? document,
-        [NotNullWhen(false)] out ContentError? error) => throw new NotImplementedException();
+        [NotNullWhen(false)] out ContentError? error)
+    {
+        var utf8 = Encoding.UTF8.GetBytes(text);
+        var index = new NodeIndex();
+        error = FindFirstError(file, utf8, index);
+        document = error is null
+            ? new JsoncDocument(JsonNode.Parse(utf8, documentOptions: TreeOptions), index.Lines)
+            : null;
+        return error is null;
+    }
+
+    // A single pass over the tokens: JsonNode keeps neither line numbers nor a useful report of repeated names.
+    private static ContentError? FindFirstError(string file, ReadOnlySpan<byte> utf8, NodeIndex index)
+    {
+        var reader = new Utf8JsonReader(utf8, ReaderOptions);
+        var line = 1;
+        var counted = 0;
+        try
+        {
+            while (reader.Read())
+            {
+                var tokenStart = (int)reader.TokenStartIndex;
+                line += utf8[counted..tokenStart].Count((byte)'\n');
+                counted = tokenStart;
+
+                if (!index.TryAdd(ref reader, line))
+                {
+                    return new ContentError(file, line, index.CurrentKey, "clave repetida");
+                }
+            }
+        }
+        catch (JsonException exception)
+        {
+            var failedLine = (int)exception.LineNumber.GetValueOrDefault() + 1;
+            return SyntaxError(file, failedLine, index.CurrentKey, exception.Message);
+        }
+        catch (InvalidOperationException exception)
+        {
+            // Raised for a string that cannot be decoded, such as an unpaired surrogate escape.
+            return SyntaxError(file, line, index.CurrentKey, exception.Message);
+        }
+
+        return null;
+    }
+
+    private static ContentError SyntaxError(string file, int line, string key, string detail) =>
+        new(file, line, key, $"sintaxis no válida ({detail})");
+
+    /// <summary>Follows the tokens to know where each node is and which names each object already has.</summary>
+    private sealed class NodeIndex
+    {
+        private readonly Stack<Container> _open = new();
+
+        public Dictionary<string, int> Lines { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The innermost key identified so far.</summary>
+        public string CurrentKey
+        {
+            get
+            {
+                if (!_open.TryPeek(out var container))
+                {
+                    return NodePath.Root.Key;
+                }
+
+                return container.PendingName is { } name ? container.Path.Child(name).Key : container.Path.Key;
+            }
+        }
+
+        /// <returns>False if the token repeats a name of the current object.</returns>
+        public bool TryAdd(ref Utf8JsonReader reader, int line)
+        {
+            switch (reader.TokenType)
+            {
+                case JsonTokenType.PropertyName:
+                    return _open.Peek().TryName(reader.GetString()!);
+                case JsonTokenType.EndObject or JsonTokenType.EndArray:
+                    _open.Pop();
+                    return true;
+                case JsonTokenType.String:
+                    // Decoding now reports a broken string here, not later when the tree is used.
+                    _ = reader.GetString();
+                    break;
+            }
+
+            var path = _open.TryPeek(out var parent) ? parent.TakeChildPath() : NodePath.Root;
+            Lines[path.Pointer] = line;
+            if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+            {
+                _open.Push(new Container(path, reader.TokenType == JsonTokenType.StartArray));
+            }
+
+            return true;
+        }
+    }
+
+    private sealed class Container(NodePath path, bool isArray)
+    {
+        private readonly HashSet<string> _names = new(StringComparer.Ordinal);
+        private int _nextElement;
+
+        public NodePath Path { get; } = path;
+
+        public string? PendingName { get; private set; }
+
+        public bool TryName(string name)
+        {
+            PendingName = name;
+            return _names.Add(name);
+        }
+
+        public NodePath TakeChildPath()
+        {
+            var segment = isArray ? (_nextElement++).ToString(CultureInfo.InvariantCulture) : PendingName!;
+            PendingName = null;
+            return Path.Child(segment);
+        }
+    }
+
+    /// <summary>The same place written as a JSON pointer, for lookups, and as a dotted key, for messages.</summary>
+    private readonly record struct NodePath(string Pointer, string Key)
+    {
+        public static NodePath Root { get; } = new(string.Empty, "$");
+
+        public NodePath Child(string segment)
+        {
+            var escaped = segment.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
+            return new($"{Pointer}/{escaped}", Pointer.Length == 0 ? segment : $"{Key}.{segment}");
+        }
+    }
 }
