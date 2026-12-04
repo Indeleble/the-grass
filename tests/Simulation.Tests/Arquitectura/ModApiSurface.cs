@@ -246,20 +246,36 @@ internal static class ModApiSurface
     private static string Parameter(ParameterInfo parameter)
     {
         var type = parameter.ParameterType;
-        var passing = parameter.IsDefined(typeof(ParamArrayAttribute), false) ? "params " : string.Empty;
-        if (type.IsByRef)
+        var valueType = type.IsByRef ? type.GetElementType()! : type;
+
+        return $"{Passing(parameter)}{valueType} {parameter.Name}{DefaultSuffix(parameter)}";
+    }
+
+    private static string Passing(ParameterInfo parameter)
+    {
+        if (!parameter.ParameterType.IsByRef)
         {
-            passing = parameter.IsOut ? "out " : parameter.IsIn ? "in " : "ref ";
-            type = type.GetElementType()!;
+            return parameter.IsDefined(typeof(ParamArrayAttribute), false) ? "params " : string.Empty;
         }
 
-        var fallback = parameter.HasDefaultValue
-            ? " = " + (Convert.ToString(parameter.DefaultValue, CultureInfo.InvariantCulture) is { Length: > 0 } text
-                ? text
-                : "default")
-            : string.Empty;
+        if (parameter.IsOut)
+        {
+            return "out ";
+        }
 
-        return $"{passing}{type} {parameter.Name}{fallback}";
+        return parameter.IsIn ? "in " : "ref ";
+    }
+
+    private static string DefaultSuffix(ParameterInfo parameter)
+    {
+        if (!parameter.HasDefaultValue)
+        {
+            return string.Empty;
+        }
+
+        var text = Convert.ToString(parameter.DefaultValue, CultureInfo.InvariantCulture);
+
+        return " = " + (string.IsNullOrEmpty(text) ? "default" : text);
     }
 
     private static string GenericSuffix(Type[] arguments)
@@ -270,6 +286,24 @@ internal static class ModApiSurface
     }
 
     private static string GenericParameter(Type argument)
+    {
+        var declaration = Variance(argument.GenericParameterAttributes) + argument.Name;
+        var constraints = Constraints(argument);
+
+        return constraints.Count == 0 ? declaration : $"{declaration} : {string.Join(", ", constraints)}";
+    }
+
+    private static string Variance(GenericParameterAttributes attributes)
+    {
+        if (attributes.HasFlag(GenericParameterAttributes.Covariant))
+        {
+            return "out ";
+        }
+
+        return attributes.HasFlag(GenericParameterAttributes.Contravariant) ? "in " : string.Empty;
+    }
+
+    private static List<string> Constraints(Type argument)
     {
         var attributes = argument.GenericParameterAttributes;
         var isStruct = attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint);
@@ -294,12 +328,6 @@ internal static class ModApiSurface
             constraints.Add("new()");
         }
 
-        var variance = attributes.HasFlag(GenericParameterAttributes.Covariant) ? "out "
-            : attributes.HasFlag(GenericParameterAttributes.Contravariant) ? "in "
-            : string.Empty;
-
-        return constraints.Count == 0
-            ? variance + argument.Name
-            : $"{variance}{argument.Name} : {string.Join(", ", constraints)}";
+        return constraints;
     }
 }
