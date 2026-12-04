@@ -13,8 +13,12 @@ public class QuantityTests
     private const long BeyondDoublePrecision = 9_007_199_254_740_993L;
     private const int ShuffleSeed = 20261204;
 
-    public static TheoryData<string> Magnitudes =>
-        [nameof(Volume), nameof(Mass), nameof(WaterVolume), nameof(Duration)];
+    private static readonly Type[] QuantityTypes =
+        [typeof(Volume), typeof(Mass), typeof(WaterVolume), typeof(Duration)];
+
+    public static TheoryData<string> Magnitudes => [.. QuantityTypes.Select(type => type.Name)];
+
+    public static TheoryData<Type> MagnitudeTypes => [.. QuantityTypes];
 
     public static TheoryData<string, long, long> OrderedPairs => PerMagnitude(
         (1L, 2L),
@@ -66,10 +70,7 @@ public class QuantityTests
     // CA-N002-1. "Mixing magnitudes does not compile" cannot be asserted at run time, so this
     // guards what would make it compile: a conversion, or an operator taking another type.
     [Theory]
-    [InlineData(typeof(Volume))]
-    [InlineData(typeof(Mass))]
-    [InlineData(typeof(WaterVolume))]
-    [InlineData(typeof(Duration))]
+    [MemberData(nameof(MagnitudeTypes))]
     public void Operators_OnlyAcceptTheirOwnMagnitude(Type magnitude)
     {
         var operators = magnitude
@@ -172,9 +173,9 @@ public class QuantityTests
     [MemberData(nameof(Magnitudes))]
     public void Default_IsZeroInItsUnit(string magnitude)
     {
-        var comparison = CompareDefaultWithZero(magnitude);
+        var isZero = DefaultEqualsZero(magnitude);
 
-        Assert.True(comparison);
+        Assert.True(isZero);
     }
 
     // CA-N002-5
@@ -206,11 +207,11 @@ public class QuantityTests
     private static TheoryData<string, long, long> PerMagnitude(params (long Left, long Right)[] pairs)
     {
         var data = new TheoryData<string, long, long>();
-        foreach (var magnitude in new[] { nameof(Volume), nameof(Mass), nameof(WaterVolume), nameof(Duration) })
+        foreach (var type in QuantityTypes)
         {
             foreach (var (left, right) in pairs)
             {
-                data.Add(magnitude, left, right);
+                data.Add(type.Name, left, right);
             }
         }
 
@@ -243,24 +244,36 @@ public class QuantityTests
         switch (magnitude)
         {
             case nameof(Volume):
-                Volume a = new(left), b = new(right);
-                return ((a < b), (a > b), (a <= b), (a >= b), (a == b));
+                {
+                    Volume first = new(left), second = new(right);
+                    return ((first < second), (first > second), (first <= second), (first >= second), (first == second));
+                }
+
             case nameof(Mass):
-                Mass c = new(left), d = new(right);
-                return ((c < d), (c > d), (c <= d), (c >= d), (c == d));
+                {
+                    Mass first = new(left), second = new(right);
+                    return ((first < second), (first > second), (first <= second), (first >= second), (first == second));
+                }
+
             case nameof(WaterVolume):
-                WaterVolume e = new(left), f = new(right);
-                return ((e < f), (e > f), (e <= f), (e >= f), (e == f));
+                {
+                    WaterVolume first = new(left), second = new(right);
+                    return ((first < second), (first > second), (first <= second), (first >= second), (first == second));
+                }
+
             case nameof(Duration):
-                Duration g = new(left), h = new(right);
-                return ((g < h), (g > h), (g <= h), (g >= h), (g == h));
+                {
+                    Duration first = new(left), second = new(right);
+                    return ((first < second), (first > second), (first <= second), (first >= second), (first == second));
+                }
+
             default:
                 throw UnknownMagnitude(magnitude);
         }
     }
 
     // Adding zero goes through the type's own arithmetic, not only through the generated equality.
-    private static bool CompareDefaultWithZero(string magnitude) => magnitude switch
+    private static bool DefaultEqualsZero(string magnitude) => magnitude switch
     {
         nameof(Volume) => default(Volume) + new Volume(0) == new Volume(0),
         nameof(Mass) => default(Mass) + new Mass(0) == new Mass(0),
