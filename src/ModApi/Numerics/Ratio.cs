@@ -65,15 +65,18 @@ public readonly record struct Ratio : IComparable<Ratio>
         return checked((long)quotient);
     }
 
-    public int CompareTo(Ratio other) => throw new NotImplementedException();
+    // Denominators are positive, so cross-multiplying keeps the order, and the product of two
+    // longs always fits in an Int128.
+    public int CompareTo(Ratio other) =>
+        ((Int128)Numerator * other.Denominator).CompareTo((Int128)other.Numerator * Denominator);
 
-    public static bool operator <(Ratio left, Ratio right) => throw new NotImplementedException();
+    public static bool operator <(Ratio left, Ratio right) => left.CompareTo(right) < 0;
 
-    public static bool operator >(Ratio left, Ratio right) => throw new NotImplementedException();
+    public static bool operator >(Ratio left, Ratio right) => left.CompareTo(right) > 0;
 
-    public static bool operator <=(Ratio left, Ratio right) => throw new NotImplementedException();
+    public static bool operator <=(Ratio left, Ratio right) => left.CompareTo(right) <= 0;
 
-    public static bool operator >=(Ratio left, Ratio right) => throw new NotImplementedException();
+    public static bool operator >=(Ratio left, Ratio right) => left.CompareTo(right) >= 0;
 
     private static Int128 GreatestCommonDivisor(Int128 first, Int128 second)
     {

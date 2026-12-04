@@ -8,7 +8,7 @@ public readonly record struct WaterVolume(long TenthsOfLitre) : IComparable<Wate
     // Universal constant: 0.1 L is 100 cm3, so it is not balance data.
     private const long CubicCentimetresPerTenthOfLitre = 100;
 
-    public int CompareTo(WaterVolume other) => throw new NotImplementedException();
+    public int CompareTo(WaterVolume other) => TenthsOfLitre.CompareTo(other.TenthsOfLitre);
 
     public Volume ToVolume() => new(checked(TenthsOfLitre * CubicCentimetresPerTenthOfLitre));
 
