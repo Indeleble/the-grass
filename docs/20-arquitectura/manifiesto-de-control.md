@@ -2,7 +2,7 @@
 titulo: Manifiesto de control
 sistema: transversal
 estado: borrador
-fecha: 2026-12-03
+fecha: 2026-12-04
 relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
@@ -31,7 +31,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-03d (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-04 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (19, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0024 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
@@ -47,7 +47,7 @@ relacionados:
 - **Puerta parcial:** se pueden abrir las épicas de la **Base**; los ADR de Núcleo siguen en paralelo (revisión, decisión 7).
 - **Mods en el MVP:** registro de contenido con parches, tipos numéricos y contratos `0.x` en `ModApi` y anfitrión mínimo en `Simulation` con mods de prueba en la solución; **sin cargador, carpeta de mods ni gestor** (revisión, decisión 6; A-0021 D12).
 - **Sin ADR aprobado no se programa:** rutas (0014), índices y asignación (0015), render (0017–0019). Este manifiesto no tiene reglas propias de ellos (`CLAUDE.md`).
-- **Historias bloqueadas por medida:** las de acequias, hasta que S-7d cumpla ≤ 10 % con 2.000 (A-0020 D3); las de compuertas esperan la medida de pérdida local (A-0020 D6).
+- **Historias bloqueadas por medida:** ninguna de acequias ni compuertas: S-7d cumple ≤ 10 % con 2.000 (TFx) y S-7e midió la pérdida local (compuerta GR) — fuente: A-0020 (notas 2026-12-03). La medida de TFx sin acequias se repite en la historia.
 
 ### Convenciones de nombres
 - C#: las que fija `.editorconfig` (namespaces por archivo, `using` fuera del namespace, llaves obligatorias, CA1502 como error).
@@ -285,7 +285,9 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Extracciones por entrada con traslados:** servido = mín(pedido, agua de la celda al empezar el paso), reparto a igual fracción en enteros con producto de 64 bits, lo servido de un traslado va a su descarga en el mismo `apply_sources`; lo servido vuelve con el resumen; lotes cortando solo entre celdas; peticiones sin respuesta, guardadas — fuente: A-0020 D7
 - **Planificador:** N = máx(N₁, N₂), con la cara de canal más corta y `maxChannelDepth` del resumen k − R; solo resumen, tabla de caras y parámetros — fuente: A-0020 D4
 - **Toda geometría de canal pasa por una única cuantización** (gemela y GPU); un trozo sin marca ejecuta el núcleo sin canales; la marca cubre toda celda con registro a ≤ 2 celdas; el formato del búfer no cambia el resultado — fuente: A-0020 D3
-- **Conducto (C3KF):** enlace de A a B que salta la celda de muro, solo cruce recto de un muro de una celda; compuerta = ancho × apertura, y al pasar a 0 `apply_edits` anula el caudal de canal — fuente: A-0020 D5, D6
+- **Conducto (C3KF):** enlace de A a B que salta la celda de muro, solo cruce recto de un muro de una celda; una compuerta sobre una cara de conducto está **solo abierta o cerrada** (en el MVP no se ofrece la posición media): abierta, el enlace de D5; cerrada, no lleva agua — fuente: A-0020 D5 y nota 2026-12-03
+- **Compuerta de fondo GR:** la apertura limita la lámina que conduce la cara a `apertura × profundidad_acequia_m`, con pérdida local `perdida_compuerta` (dato, 2,7; rango 2,0–4,0) y salida libre, solo mientras la hoja toca el agua (si no, canal abierto); el ancho de la cara no cambia; cerrada (0) no pasa agua, la fila sigue contando como cara con canal y `apply_edits` pone a 0 su caudal; va en el registro extendido sin cambiar el formato — fuente: A-0020 D6 (nota S-7e)
+- **Núcleo TFx:** la marca por trozo lleva el bit «extendida» (alguna celda extendida a ≤ 2 celdas del trozo), calculado también en cada `ChannelEdit` que cree o quite una; un trozo marcado sin él recorre solo los enlaces E y S (y sus entrantes) — fuente: A-0020 D3 (nota S-7d)
 
 **Humedad y acuífero**
 - **Núcleo de humedad solo con aritmética entera, igual rama a rama en C# y GLSL; GPU y gemela, mismo hash** — fuente: A-0013 D1
@@ -334,7 +336,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 ### Límites de rendimiento
 - **Agua:** 4 ms de GPU por fotograma a 60 fps; 10 ms repartiendo una tormenta (en `data/`) — fuente: A-0001 D14
 - **Humedad:** ≤ 2,5 ms de GPU por subpaso a 4 km, dentro del presupuesto del agua — fuente: A-0013
-- **Canales (sobrecoste del paso del agua, 4 km, GPU y gemela):** ≤ 5 % sin acequias y con 200; **≤ 10 % con 2.000** (no cumple aún: S-7d); `apply_sources` ≤ 0,15 ms con 10.000 entradas — fuente: A-0020 D3
+- **Canales (sobrecoste del paso del agua, 4 km, GPU y gemela):** ≤ 5 % sin acequias y con 200; **≤ 10 % con 2.000** (cumple con TFx, +2,9 % en GPU, S-7d, una máquina); `apply_sources` ≤ 0,15 ms con 10.000 entradas — fuente: A-0020 D3
 - **Memoria densa de la rejilla del terreno en CPU:** ≤ 128 MB (4 km) y ≤ 512 MB (8 km); el tope es solo de la rejilla — fuente: A-0008 D9 y nota 2026-12-03
 - **Memoria del microclima:** presupuesto propio ≤ 40 MB con celda de 8 m; se mide en su primera historia y se revisa si se valora la celda de 4 o 2 m — fuente: A-0008 (nota 2026-12-03), A-0023
 - **Hash de la rejilla:** objetivo ≤ 10 / 20 ms — fuente: A-0008 D11
@@ -462,7 +464,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Todo cambio del núcleo, a la vez en gemela y GPU, con equivalencia** (agua: tolerancia; humedad y lo entero de las extracciones: bit a bit) — fuente: A-0001, A-0013
 - **Foto de H y sumas, solo con lectura asíncrona** — fuente: A-0013 D8
 - **Listas de trozos activos de capacidad fija, sin desbordar** — fuente: A-0001
-- **Canales en formato TF** (marca por trozo y registro de 16 B; PF de recambio), decodificación `precise`; extracciones y traslados con un hilo por celda pedida y `atomicAdd`, idénticos a la gemela — fuente: A-0020 D3, D7
+- **Canales en formato TF** (marca por trozo, con el bit «extendida» de TFx, y registro de 16 B; PF de recambio), decodificación `precise`; extracciones y traslados con un hilo por celda pedida y `atomicAdd`, idénticos a la gemela — fuente: A-0020 D3, D7
 
 ### Prohibido
 - **Nunca leer `data/`, calcular capas derivadas, decidir subpasos, ordenar entradas ni contener balance** — fuente: A-0001, A-0013
@@ -572,6 +574,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-04:** notas posteriores de ADR-0020: núcleo TFx (S-7d), compuerta de fondo GR (S-7e; sustituye a «ancho × apertura») y compuerta sobre conducto solo abierta o cerrada. Se quita el bloqueo de las historias de acequias y compuertas. No entra nada de S-7f (sin nota en ningún ADR todavía).
 - **2026-12-03d:** incorporados ADR-0020 (canales), ADR-0021 (ModApi y mods) y ADR-0024 (creación de la partida), con las notas posteriores del 2026-12-03 en ADR-0001 a 0004, 0007, 0008, 0011, 0012, 0016 y 0022. Nuevo: canales y extracciones, anfitrión y cargador de mods, sección `ModApi` reescrita (números en `ModApi`; cerrada la pregunta 2), creación de la partida y formato del guardado del MVP (sin compresión y marcos). Reglas cambiadas: `CellDeltas` desaparece; comando de acequias con trazo; mods en el MVP con anfitrión mínimo; exención de `float` ampliada; Deflate pasa al vertical slice.
 - **2026-12-03c:** dos reglas de las decisiones del usuario del 2026-12-03: guardado mínimo del MVP en modo congelado con parada aceptada (Base) y presupuesto propio de memoria del microclima, con el tope de 128 MB solo para la rejilla (Núcleo).
 - **2026-12-03b:** cerradas las preguntas 1, 3, 4, 5 y 6 con las decisiones del usuario del 2026-12-03. Reglas nuevas en la Base (ids `long`; lectura del agua al guardar en el hilo principal) y en el Núcleo (enlace del aviso de inundación en la fase 6; lista e historial en `presentacion`); precisada la de la semilla (NFC en la entrada). Queda abierta la 2 (A-0021).
