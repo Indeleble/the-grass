@@ -82,4 +82,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-27 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Siguientes candidatas: registro-de-contenido 005, bucle-y-hash 003 y azar-determinista 007. Pendiente de propagar: la F5 de clima pasa a −ln u (decisión del usuario, 2026-12-04). Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
+27 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Siguientes candidatas: registro-de-contenido 005, bucle-y-hash 003 y azar-determinista 007. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).

@@ -254,7 +254,7 @@ La fórmula A se define como:
 
 Las fórmulas se definen como:
 
-`v_reg = min(v_max, λ[e] × (−ln(1 − u))^(1/k))` · `dir = (dir_dominante(día) + δ × (2u' − 1)) mod 360`, en [0, 360), con dir_dominante(día) interpolada entre los centros de las estaciones (F3)
+`v_reg = min(v_max, λ[e] × (−ln u)^(1/k))` · `dir = (dir_dominante(día) + δ × (2u' − 1)) mod 360`, en [0, 360), con dir_dominante(día) interpolada entre los centros de las estaciones (F3)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -262,12 +262,13 @@ Las fórmulas se definen como:
 | λ = `escala_viento_ms[e]` | float | 0–15 | m/s | data/ | Escala de Weibull de la estación |
 | k = `forma_viento` | float | 1–4 | — | data/ | Forma de Weibull: con 2 es Rayleigh, típico del viento |
 | v_max = `viento_max_ms` | float | 5–40 | m/s | data/ | Tope |
-| u, u' | float | [0, 1) | — | calculado | Sorteos por clave de viento (u < 1 y u' < 1) |
+| u | float | (0, 1) | — | calculado | Sorteo por clave de la velocidad (nunca 0 ni 1; ADR-0004 D8) |
+| u' | float | [0, 1) | — | calculado | Sorteo por clave de la dirección (u' < 1) |
 | `direccion_dominante_grados[e]` | float | [0, 360) | ° | data/ | Dirección de la que viene el viento en la estación |
 | δ = `dispersion_direccion_grados` | float | 0–180 | ° | data/ | Dispersión de la dirección |
 
 **Rango de salida:** velocidad de 0 a v_max, a 10 m sobre un llano abierto (regla 1); la media antes del recorte es λ × Γ(1 + 1/k) (0,886 λ con k = 2). Con λ = 0 hay calma total. Dirección en [0, 360).
-**Ejemplo:** λ = 4,5 y u = 0,9: v = 4,5 × √2,303 = 6,8 m/s.
+**Ejemplo:** λ = 4,5 y u = 0,1: v = 4,5 × √2,303 = 6,8 m/s.
 
 ### F6. Posición en el relieve
 
