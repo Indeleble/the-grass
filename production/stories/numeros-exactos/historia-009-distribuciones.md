@@ -34,6 +34,7 @@
 ## Notas de implementación
 - Las funciones toman `ulong`: no dependen de `KeyedRandom` (épica azar-determinista, historia 007).
 - 2π es una constante `double` literal.
+- `OpenUnit` baja hasta 2⁻⁵³ y `DetMath.Log` (historia 007) solo admite desde 2⁻³²: hay que ampliar el dominio con vectores nuevos y revisar los argumentos de `Exp` en Weibull (sugerencia 3 de la revisión de la 007).
 - Si la normal por inversa no cumpliera 1e-6, ADR-0004 prevé Box-Muller; eso toca ADR-0005: se para y se consulta.
 - La conversión del punto a celda (`Floor`) es de ocio.
 
