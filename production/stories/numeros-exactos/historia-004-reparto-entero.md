@@ -1,13 +1,13 @@
 # Historia 004: Reparto entero que conserva el total
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-004-reparto-entero
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-004
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0004 (D3, «Criterios de validación» 7)
@@ -19,8 +19,9 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: ninguna división pierde el resto; intermedios en 128 bits.
-- Prohibido: resolver por el orden de un contenedor no estable; `double` en cantidades.
+- Obligatorio: ninguna división pierde el resto; aritmética `checked` e intermedios en 128 bits.
+- Obligatorio (2026-12-03d): `Apportion` vive en `TheGrass.Simulation`, no en `ModApi`.
+- Prohibido: resolver por «el primero que llega» ni por el orden de un contenedor, de registro o de carga; `double` en cantidades; `float`.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -48,6 +49,18 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ApportionTests --logger "console;verbosity=minimal"`, con solo la firma (`NotImplementedException`). Fallan los 32 casos de `ApportionTests`:
+
+```
+Con error ...ApportionTests.Split_HundredIntoThreeEqualWeights_SumsToHundredWithPartsWithinOne
+   System.NotImplementedException : The method or operation is not implemented.
+Con error ...ApportionTests.Split_WeightSumBeyondLong_ThrowsOverflowException
+   Assert.Throws() Failure: Exception type was not an exact match
+   Expected: typeof(System.OverflowException)
+   Actual:   typeof(System.NotImplementedException)
+Con error! - Con error:    32, Superado:     0, Omitido:     0, Total:    32
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
