@@ -1,0 +1,67 @@
+# Historia 014: Cantidades y `Ratio` comparables
+
+> **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/numeros-exactos-014-cantidades-comparables
+> **Versión del manifiesto**: 2026-12-03d
+> **Última actualización**: 2026-12-04
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; la historia sale de `/revisar-codigo` de la historia 002 (2026-12-04) y de la decisión del usuario de ese día.
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-09 (aritmética exacta; aquí solo el orden de los tipos)
+**Requisitos**: TR-determinismo-004
+**ADR**: ADR-0004 — Cantidades exactas y números deterministas (estado: aprobado); ADR-0021 D1 (estado: aprobado)
+**Resumen del ADR**: cantidades en `long` por magnitud y factores como `Ratio`, en `TheGrass.ModApi.Numerics`; aritmética `checked` con intermedios en 128 bits.
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0021 2026-12-03
+**Ensamblado**: ModApi
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: aritmética `checked`; intermedios en 128 bits.
+- Prohibido: `float`, `MathF`, `double` para comparar; Godot; `DateTime`, `Random`.
+- Límite: sin presupuesto propio.
+
+## Criterios de aceptación
+*Motivo (revisión de la historia 002): sin `IComparable<T>`, `list.Sort()`, `OrderBy(x => x)` o `Max()` sin selector compilan y lanzan `InvalidOperationException` al ejecutarse.*
+- [ ] CA-N014-1: GIVEN `Volume`, `Mass`, `WaterVolume` y `Duration` THEN cada una implementa `IComparable<T>` con el mismo orden que sus operadores `<` y `>`; `CompareTo` de dos valores iguales da 0.
+- [ ] CA-N014-2: GIVEN una lista de cada magnitud con negativos, cero y los extremos de `long` WHEN se llama a `Sort()` sin comparador, a `OrderBy(x => x)` y a `Max()` sin selector THEN no lanzan y el resultado es el orden del valor en la unidad mínima.
+- [ ] CA-N014-3: GIVEN `Ratio` THEN implementa `IComparable<Ratio>` comparando el valor exacto en `Int128` (sin `double`); GIVEN 1/3 y 333.333.333/1.000.000.000 THEN 1/3 es mayor; GIVEN 2/4 y 1/2 THEN `CompareTo` da 0; GIVEN `default(Ratio)` y 0/5 THEN `CompareTo` da 0; GIVEN fracciones con numeradores y denominadores cerca de `long.MaxValue` THEN no desborda.
+- [ ] CA-N014-4 (sin cambios de comportamiento): los tests de las historias 001, 002 y 012 pasan sin modificarse.
+- [ ] Determinismo: ordenar la misma lista desordenada de dos formas distintas da el mismo resultado.
+- [ ] Rendimiento: sin impacto esperado — una comparación de `long`, o un producto en `Int128` para `Ratio`.
+
+## Notas de implementación
+- No se implementa la interfaz no genérica `IComparable`; basta la genérica, que usa `Comparer<T>.Default`.
+- Excepciones: ninguna nueva. Formatos: no hay parseo. `default`: el de cada tipo ya fijado (0 en su unidad; 0/1 en `Ratio`).
+
+## Fuera de alcance
+- Negación, `Zero`, producto por `Ratio` y suma de colecciones (decisión del usuario, 2026-12-04: cuando una historia los pida).
+- La lista dorada de la superficie de `ModApi` (historia 011), que deberá incluir estas interfaces.
+
+## Archivos
+- src/ModApi/Numerics/Volume.cs
+- src/ModApi/Numerics/Mass.cs
+- src/ModApi/Numerics/WaterVolume.cs
+- src/ModApi/Numerics/Duration.cs
+- src/ModApi/Numerics/Ratio.cs
+- tests/Simulation.Tests/Numerics/ComparableTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-002-cantidades-por-magnitud.md y production/stories/numeros-exactos/historia-012-ratio-default-cero.md
+- Va antes que: cualquier historia que ordene cantidades o fracciones (la primera prevista, numeros-exactos 003)
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
