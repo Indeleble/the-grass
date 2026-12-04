@@ -33,6 +33,7 @@
 ## Notas de implementación
 - Los propósitos de cada sistema los declara la épica del sistema; aquí solo el mecanismo y `partida.fundador`.
 - El prefijo `mod:<id>/` es de la historia 008.
+- Al declarar `partida.fundador` se documenta que la palabra `A` de la clave es el índice del fundador; la tabla dorada de la historia 002 ya lo supone (sugerencia 4 de su revisión).
 
 ## Fuera de alcance
 - Colisiones entre IDs de las tablas de `data/` (épica registro-de-contenido).
