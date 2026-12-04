@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (3 hechas; 22 listas: 21 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (4 hechas; 21 listas: 20 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -45,7 +45,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 002 | [Reloj y calendario en enteros](../stories/bucle-y-hash/historia-002-reloj-y-calendario.md) · M | Lógica | Hecha | 0002, 0004 |
 | 003 | [Días naturales y factor de calendario](../stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md) · S | Lógica | Hecha | 0002, 0004 |
 | 004 | [Datos de tiempo del mundo](../stories/bucle-y-hash/historia-004-datos-de-tiempo-del-mundo.md) · M | Datos | Lista | 0002, 0007 |
-| 005 | [Descriptores y orden de procesos](../stories/bucle-y-hash/historia-005-orden-de-procesos.md) · M | Lógica | Lista | 0002 |
+| 005 | [Descriptores y orden de procesos](../stories/bucle-y-hash/historia-005-orden-de-procesos.md) · M | Lógica | Hecha | 0002 |
 | 006 | [Fases del paso](../stories/bucle-y-hash/historia-006-fases-del-paso.md) · M | Integración | Lista | 0002, 0003 |
 | 007 | [Anuncios y fase del reloj](../stories/bucle-y-hash/historia-007-anuncios-y-fase-del-reloj.md) · S | Lógica | Lista | 0002 |
 | 008 | [Suscriptores externos](../stories/bucle-y-hash/historia-008-suscriptores-externos.md) · S | Integración | Lista | 0002, 0003 |
@@ -71,7 +71,8 @@ Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.
 - Permiso del usuario, concedido el 2026-12-04: `src/Simulation/Hashing/` y `tests/Simulation.Tests/Hashing/`.
 - Permiso del usuario, concedido el 2026-12-04: `src/Simulation/Time/` y `tests/Simulation.Tests/Time/`.
-- Permiso del usuario, no concedido: `src/Simulation/Loop/` (y su carpeta de test), `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation`, `tests/Presentation.Tests`, `src/Simulation/Mods/` y `tests/TestMods/`.
+- Permiso del usuario, concedido el 2026-12-04: `src/Simulation/Loop/` y `tests/Simulation.Tests/Loop/`.
+- Permiso del usuario, no concedido: `data/partida/tiempo/`, `tools/SimCli`, `src/Presentation`, `tests/Presentation.Tests`, `src/Simulation/Mods/` y `tests/TestMods/`.
 - Sin historia: asentamiento (CA-03, CA-04, CA-04b: estado-de-la-partida), guardado del calendario (CA-36 a CA-38: guardado-y-carga), capturas e interfaz (CA-14, CA-60), coste por fotograma en Game (criterios 7 y 8 de ADR-0002) y hash entre equipos (criterio 9).
 - Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
