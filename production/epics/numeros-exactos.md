@@ -36,7 +36,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 014 | [Cantidades y `Ratio` comparables](../stories/numeros-exactos/historia-014-cantidades-comparables.md) · S · tras la 002 y antes de la 003 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004, 0021 |
 | 002 | [Cantidades en `long` por magnitud](../stories/numeros-exactos/historia-002-cantidades-por-magnitud.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 003 | [Acumulador racional sin deriva](../stories/numeros-exactos/historia-003-acumulador-racional.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
-| 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Lista | 0004 |
+| 004 | [Reparto entero que conserva el total](../stories/numeros-exactos/historia-004-reparto-entero.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 005 | [Test de arquitectura: `float` y matemáticas no deterministas](../stories/numeros-exactos/historia-005-test-arquitectura-numeros.md) · M | Lógica | Lista | 0004, 0001 |
 | 006 | [Test de arquitectura: azar, reloj y referencias](../stories/numeros-exactos/historia-006-test-arquitectura-azar-y-referencias.md) · S | Lógica | Lista | 0005, 0011, 0007, 0006 |
 | 007 | [`DetMath` exponencial y logaritmo](../stories/numeros-exactos/historia-007-detmath-exp-log.md) · M | Lógica | Lista | 0004 |

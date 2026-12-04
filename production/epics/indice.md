@@ -36,7 +36,7 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua, ADR-0015; 014: agua |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
 
-Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). Antes de las historias del agua va el spike S-7f, en curso.
+Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
 Entre historias hay cruces que no siguen el orden de las épicas:
 - numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).
@@ -80,4 +80,4 @@ Carpetas y proyectos nuevos que piden las historias, además de los que anota ca
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-numeros-exactos 001 cerrada e integrada (2026-12-04); siguiente, la 013 (mover `Ratio` a `ModApi`, con permiso para la carpeta) y la 012. En paralelo están pendientes el spike S-7f (antes de las historias del agua) y TR-guardado-007 (guardado-y-carga 009).
+numeros-exactos 001, 013, 012, 014, 002 y 003 y 004 cerradas e integradas (2026-12-04, soak aplazado hasta SimCli). En curso (2026-12-04): la 005 (test de arquitectura de números), que desbloquea la 006 y la 007. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
