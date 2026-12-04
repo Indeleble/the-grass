@@ -176,6 +176,60 @@ public class RationalAccumulatorTests
         Assert.Equal((0L, 79L), (delivered, accumulator.Remainder));
     }
 
+    // CA-N003-6. A pending remainder that does not fit under the new denominator would turn into whole
+    // units: 79 parts of 80 read as 79 halves would create 39 units out of nothing. 2 is the first rejected value.
+    [Theory]
+    [InlineData(79L, 0L)]
+    [InlineData(79L, 5L)]
+    [InlineData(2L, 0L)]
+    public void Take_RemainderNotBelowTheNewDenominator_ThrowsAndKeepsTheRemainder(long remainder, long amount)
+    {
+        var accumulator = new RationalAccumulator(remainder, CalendarFactor);
+
+        Assert.Throws<ArgumentOutOfRangeException>("factor", () => accumulator.Take(amount, new Ratio(1, 2)));
+        Assert.Equal(remainder, accumulator.Remainder);
+    }
+
+    // CA-N003-6. Highest remainder that still fits under the new denominator.
+    [Fact]
+    public void Take_RemainderBelowTheNewDenominator_IsCarriedOver()
+    {
+        var accumulator = new RationalAccumulator(1, CalendarFactor);
+
+        long delivered = accumulator.Take(1, new Ratio(1, 2));
+
+        Assert.Equal((1L, 0L), (delivered, accumulator.Remainder));
+    }
+
+    // CA-N003-6. A zero factor, such as a zero efficiency, is a normal act whatever is pending.
+    [Theory]
+    [InlineData(0L, 5L)]
+    [InlineData(1L, 0L)]
+    [InlineData(79L, 5L)]
+    [InlineData(79L, long.MaxValue)]
+    public void Take_ZeroFactor_DeliversNothingAndKeepsTheRemainder(long remainder, long amount)
+    {
+        var accumulator = new RationalAccumulator(remainder, CalendarFactor);
+
+        long delivered = accumulator.Take(amount, default);
+
+        Assert.Equal((0L, remainder), (delivered, accumulator.Remainder));
+    }
+
+    // CA-N003-6. The pause must not disturb the series that was running.
+    [Fact]
+    public void Take_AfterAZeroFactorAct_ContinuesTheSameSequence()
+    {
+        var uninterrupted = default(RationalAccumulator);
+        var paused = default(RationalAccumulator);
+        TakeSeries(ref uninterrupted, 1000);
+        TakeSeries(ref paused, 1000);
+
+        paused.Take(7, new Ratio(0, 1));
+
+        Assert.Equal(TakeSeries(ref uninterrupted, 1000), TakeSeries(ref paused, 1000));
+    }
+
     // Determinism
     [Fact]
     public void Take_SameSeriesOfActs_GivesSameDeliveriesAndRemainders()
