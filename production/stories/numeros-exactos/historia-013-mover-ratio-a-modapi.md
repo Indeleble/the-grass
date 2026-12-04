@@ -1,7 +1,7 @@
 # Historia 013: Mover `Ratio` a `ModApi`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -71,3 +71,13 @@ N/A — implementar contra los criterios de aceptación
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 3 de 3, más el de rendimiento (aplazados: ninguno) · **Desviaciones**: soak no ejecutado porque `tools/SimCli` todavía no existe (aceptada por el usuario, 2026-12-04: hasta que exista, las historias que cambian `Simulation` se cierran sin soak); sin fase roja ni commit `test(…)` previo por ser un refactor (decisión del usuario, 2026-12-04); las anotadas en «Desviaciones» · **Evidencias**: sobre `6376200`, `dotnet build --no-incremental` 0 advertencias y 0 errores, `dotnet test tests/Simulation.Tests` 22 de 22, `dotnet format --verify-no-changes` sin cambios; refactor en commit propio (`1b9d040`); sin soak ni capturas.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (2026-12-04), sin cambios obligatorios · **Captura revisada por**: N/A
+**Sugerencias de la revisión**:
+- Automatizar el test de que `ModApi` no referencia `Simulation`, `Content`, `Presentation` ni `Game`: pasa a la historia numeros-exactos 011 (la anota allí la sesión principal). Hoy `ReferenciasProhibidasTests` solo automatiza la prohibición de Godot; el resto de CA-N013-3 se comprueba en `ModApi.csproj`, que no tiene referencias.
+- La primera historia que use `Ratio` desde `Simulation` añade la `ProjectReference` de `Simulation` a `ModApi`.
+
+## Decisiones fuera del diseño
+- ninguna
