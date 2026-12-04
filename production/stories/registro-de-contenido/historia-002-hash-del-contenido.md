@@ -66,6 +66,15 @@ El vector dorado se calculó aparte (PowerShell: `BinaryWriter` y `SHA256` sobre
 **Verde final** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests`: 776 pasan, 0 fallan (27 de `ContentHashTests`) · `dotnet build`: 0 advertencias · `dotnet format TheGrass.sln --verify-no-changes`: sin cambios. Sin refactor aparte. Test `73ed03f` antes que implementación `eb929fd`.
 
+## Revisión
+`/revisar-codigo`, 2026-12-04, en la misma sesión: **APPROVED WITH SUGGESTIONS**, sin cambios obligatorios.
+1. El `<remarks>` de `ContentHashWriter` promete de más: texto vacío, entero 0 y `double` 0 dan los mismos bytes; la unicidad exige que cada tipo escriba siempre los mismos campos en orden, con las listas precedidas de su número.
+2. Un campo olvidado en `WriteCanonical` queda fuera del hash sin aviso: cada historia de esquema debería probar que cada campo cambia el hash.
+3. Los errores de número no finito o texto inválido no nombran tabla ni entrada (historia 011).
+4. Valorar exigir `IContentRecord` al compilar cuando existan los tipos reales.
+5. `WriteRatio(Ratio)` cuando `Simulation` referencie `ModApi`.
+6. La cita de CA-01 de `tiempo/pruebas.md` trata de la duración del día, no del hash.
+
 ## Desviaciones
 - Soak aplazado hasta que exista SimCli (decisión del usuario).
 - Reglas del manifiesto actualizadas de 2026-12-03c a 2026-12-04c (opción (a), respuesta del usuario); sin cambios en criterios ni alcance.
