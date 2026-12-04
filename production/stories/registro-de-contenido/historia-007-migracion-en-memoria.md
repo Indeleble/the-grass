@@ -1,7 +1,7 @@
 # Historia 007: Migración de esquema en memoria
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,7 +76,7 @@ Con error:    22, Superado:     0, Omitido:     0, Total:    22
 - Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c, con las reglas de la capa Content (opción a). La del ADR coincide.
 - Sin subagentes: implementó la propia sesión con los pasos de la skill (`.claude/rules/sesiones.md`, ahorro de tokens). El test de la línea de un valor reescrito entró en un segundo commit `test`, antes de la implementación.
 
-**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`
+**Decisiones propias** `[decisión del usuario, 2026-12-04: confirmada la recomendada: se quedan todas]`
 - Un `SchemaMigrations` por esquema, con la versión actual; el dueño registra cada paso como `Action<JsonObject>` (`SchemaMigrations.cs`).
 - La cabecera `version_esquema` la sube la migración tras cada paso, no el paso.
 - La cadena de pasos se comprueba entera antes de ejecutar ninguno.
@@ -93,3 +93,14 @@ Con error:    22, Superado:     0, Omitido:     0, Total:    22
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 5 (aplazado: rendimiento, a la historia 011) · **Desviaciones**: /soak-test aplazado hasta que exista SimCli (aceptada por el usuario); sin constancia de /story-readiness; avisos de la revisión anotados como TD-072 a TD-077; TD-027 cerrada · **Evidencias**: `tests/Simulation.Tests/Datos/SchemaMigrationTests.cs`; build con 0 advertencias, 1273 de 1273 tests y formato sin cambios tras traer `main`; sin soak ni captura (nada visible)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (el fallo que impedía aprobar, corregido en 839ecec y 0d2569e) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- Un `SchemaMigrations` por esquema, con la versión actual; el dueño registra cada paso como `Action<JsonObject>` (`SchemaMigrations.cs`) · se queda, 2026-12-04
+- La cabecera `version_esquema` la sube la migración tras cada paso, no el paso (`SchemaMigrations.cs`) · se queda, 2026-12-04
+- La cadena de pasos se comprueba entera antes de ejecutar ninguno (`SchemaMigrations.cs`) · se queda, 2026-12-04
+- Un archivo sin versión entera legible, o cuya raíz no es un objeto, pasa sin migrar y lo reporta la validación (`SchemaMigrations.cs`) · se queda, 2026-12-04
+- Textos de los dos motivos de versión (`ErrorMessages.cs`) · se queda, 2026-12-04
+- Reglas de líneas del árbol migrado; en las listas la posición no cuenta (`JsoncReader.cs`) · se queda, 2026-12-04
