@@ -1,13 +1,13 @@
 # Historia 006: Cantidades y fracciones desde el texto de `data/`
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/registro-de-contenido-006-cantidades-desde-texto
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-006
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (consumos pequeños exactos)
@@ -49,6 +49,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~QuantityConverterTests"`: fallan los tests de `QuantityConverterTests` (conversión, factor, real y unidad) por la firma sin implementar, y los dos de `Validate_EnormousNumber_GivesAnErrorWithFileLineAndKey` por TD-026:
+```
+Con error ...QuantityConverterTests.TryMassWaterAndDuration_NotAMultipleOfTheUnit_Fail
+  System.NotImplementedException : The method or operation is not implemented.
+Con error ...QuantityConverterTests.TryVolume_CubicMetres_GivesCubicCentimetres(field: "volumen_m3", number: "0.000001", expected: 1)
+  System.NotImplementedException
+Con error ...QuantityConverterTests.Validate_EnormousNumber_GivesAnErrorWithFileLineAndKey(key: "masa_kg")
+  System.FormatException : One of the identified items was in an invalid format.
+     at System.Text.Json.JsonElement.GetDecimal() ... at Json.Schema.MaximumKeyword.Evaluator
+     at TheGrass.Content.SchemaValidator.SchemaErrors(...)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
