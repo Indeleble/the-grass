@@ -34,6 +34,7 @@
 ## Notas de implementación
 - El texto del número sale del lector (`JsonElement.GetRawText` o el token de `Utf8JsonReader`).
 - La unidad del agua es 0,1 L. Las unidades mínimas son constantes técnicas.
+- De la revisión de la 004 (TD-026): le toca un test con un número enorme (como `1e400`), que podría lanzar una excepción en vez de dar un error con archivo, línea y clave.
 
 ## Fuera de alcance
 - Qué campos existen: los esquemas de cada sistema.

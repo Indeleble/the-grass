@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - Árbol `JsonNode`; el paso lo registra el dueño del esquema.
+- De la revisión de la 004 (TD-027): `JsoncDocument.LineOf` (`src/Content/JsoncReader.cs`) lanza `KeyNotFoundException` con los nodos que la migración añada o mueva; hay que tenerlo en cuenta antes de validar el árbol migrado.
 
 ## Fuera de alcance
 - Migración de guardados (ADR-0012).
