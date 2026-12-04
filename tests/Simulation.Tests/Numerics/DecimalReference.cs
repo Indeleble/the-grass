@@ -1,0 +1,105 @@
+using System;
+
+namespace TheGrass.Simulation.Tests.Numerics;
+
+/// <summary>
+/// High-precision exp and log in <see cref="decimal"/> (ADR-0004 D5: decimal only in tests). It shares no code or
+/// constant with <c>DetMath</c>: plain Taylor and atanh series run until the terms vanish.
+/// </summary>
+internal static class DecimalReference
+{
+    private const int MantissaBits = 52;
+    private const int ExponentBias = 1023;
+    private const long MantissaMask = (1L << MantissaBits) - 1;
+
+    private static readonly decimal Ln2 = 2m * Atanh(1m / 3m);
+
+    /// <summary>The exact binary value of the double, to the 28 places of decimal; a cast keeps only 15 digits.</summary>
+    public static decimal FromDouble(double value)
+    {
+        long bits = BitConverter.DoubleToInt64Bits(value);
+        int biased = BiasedExponent(bits);
+        long mantissa = (bits & MantissaMask) | (biased == 0 ? 0L : 1L << MantissaBits);
+        int power = Math.Max(biased, 1) - ExponentBias - MantissaBits;
+
+        decimal magnitude = mantissa;
+        for (; power > 0; power--)
+        {
+            magnitude *= 2m;
+        }
+
+        for (; power < 0; power++)
+        {
+            magnitude /= 2m;
+        }
+
+        return bits < 0 ? -magnitude : magnitude;
+    }
+
+    public static decimal Exp(double x)
+    {
+        decimal reduced = Math.Abs(FromDouble(x));
+        int halvings = 0;
+        for (; reduced > 0.5m; halvings++)
+        {
+            reduced /= 2m;
+        }
+
+        decimal result = TaylorExp(reduced);
+        for (; halvings > 0; halvings--)
+        {
+            result *= result;
+        }
+
+        return x < 0 ? 1m / result : result;
+    }
+
+    /// <summary>Positive normal arguments only.</summary>
+    public static decimal Log(double x)
+    {
+        long bits = BitConverter.DoubleToInt64Bits(x);
+        int exponent = BiasedExponent(bits) - ExponentBias;
+        double mantissa = BitConverter.Int64BitsToDouble((bits & MantissaMask) | ((long)ExponentBias << MantissaBits));
+
+        // Centred on 1 so that arguments next to 1 do not cancel exponent * ln 2 against the series.
+        if (mantissa >= 1.5)
+        {
+            mantissa /= 2.0;
+            exponent++;
+        }
+
+        decimal m = FromDouble(mantissa);
+
+        return (exponent * Ln2) + (2m * Atanh((m - 1m) / (m + 1m)));
+    }
+
+    private static int BiasedExponent(long bits) => (int)((bits >> MantissaBits) & 0x7FF);
+
+    private static decimal TaylorExp(decimal x)
+    {
+        decimal sum = 1m;
+        decimal term = 1m;
+        for (int n = 1; term != 0m; n++)
+        {
+            term = term * x / n;
+            sum += term;
+        }
+
+        return sum;
+    }
+
+    private static decimal Atanh(decimal s)
+    {
+        decimal sum = s;
+        decimal power = s;
+        decimal term = s;
+        for (int k = 3; term != 0m; k += 2)
+        {
+            power *= s * s;
+            term = power / k;
+            sum += term;
+        }
+
+        return sum;
+    }
+}
