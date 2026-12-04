@@ -1,7 +1,7 @@
 # Historia 003: Días naturales y factor de calendario exactos
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -77,7 +77,19 @@ Con error:    19, Superado:     0, Omitido:     0, Total:    19
 - Desbloquea: historias 007 y 009 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: desviación aceptada.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 4 de 4 · **Desviaciones**: soak no ejecutado (no existe SimCli; aceptada por el usuario); `/story-readiness` no consta; avisos 2 a 4 de la revisión a deuda (TD-047 a TD-049) · **Evidencias**: `tests/Simulation.Tests/Time/NaturalDaysTests.cs`; al cierre, con `main` traído (56ab6d1), `dotnet build` sin warnings, 1143 de 1143 tests y `dotnet format --verify-no-changes` sin cambios; commit de test 6ae7bc0 anterior al de implementación e9724de
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+**Sugerencia 1 de la revisión** (todos los tests usaban paso de 60 s): resuelta en f3bae82, no va a deuda. Es un test posterior a la implementación, `SameWorldTime_GivesTheSameNaturalDays_WhateverTheWorldStep`, que falla si se fija el paso a 60.
+
+## Decisiones fuera del diseño
+- API `Calendar.Factor` y `NaturalDays.At(calendar, stepCount)`, clase estática sin estado (`Calendar.cs`, `NaturalDays.cs`) · se queda, 2026-12-04
+- El año natural de 365,25 días es la constante universal 1461/4 en el código, con comentario (`Calendar.cs`) · se queda, 2026-12-04
+- Un resultado reducido que no cabe en un `Ratio` lanza `OverflowException`; el contador se reduce antes contra el denominador, sin `Int128` (`NaturalDays.cs`; TD-048) · se queda, 2026-12-04
+- `Calendar` expone como `internal` `WorldStepSeconds` y `SecondsPerDay` para `NaturalDays` (`Calendar.cs`) · se queda, 2026-12-04
+- Un contador negativo lanza `ArgumentOutOfRangeException` (`NaturalDays.cs`; ya en las notas de implementación) · se queda, 2026-12-04
