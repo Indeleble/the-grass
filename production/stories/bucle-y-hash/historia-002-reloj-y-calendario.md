@@ -1,13 +1,13 @@
 # Historia 002: Reloj y calendario en enteros
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-002-reloj-y-calendario
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-002
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 1, 2 y 13; caso 12
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: paso de mundo en `data/`; contador `long`; fecha y hora derivadas en enteros.
-- Prohibido: `float`, `double` acumulado, `DateTime`.
+- Prohibido: `float` (tampoco disfrazado en otros tipos), `double` acumulado, trascendentales y FMA del sistema; `DateTime`, `DateTimeOffset`, `Stopwatch`, `TimeProvider`, `Environment.TickCount`, generadores de azar con estado y hash por proceso (A-0004 y A-0005, notas del 2026-12-04).
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -47,11 +47,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Time/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation.Tests.Time" --logger "console;verbosity=minimal"` con solo las firmas: build sin warnings y fallan 27 de 27 tests de `CalendarTests` (por ejemplo `FullDay_FromMidnight_Takes1440StepsThatAddUpTo86400Seconds`, `DaysLater_GivesTheExpectedDateAtTheSameHour`, `SixMillionDaysLater_IsSpringDay1OfYear100001`, `NegativeStepCounter_IsRejected`, `DaysPerSeason_NotPositive_IsRejected`). Líneas del fallo:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Time.Calendar..ctor(Int32 worldStepSeconds, Int32 daysPerSeason, Int32 startSecondOfDay) in ...\src\Simulation\Time\Calendar.cs:line 10
+```
+`DefaultDate_ReadsAsTheFirstMidnightOfYear1` falla con la misma excepción desde las propiedades de `WorldDate`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
-- Condición previa (permiso del usuario, no concedido): crear las carpetas nuevas `src/Simulation/Time/` y `tests/Simulation.Tests/Time/`.
+- Condición previa (cumplida: permiso del usuario concedido el 2026-12-04): crear las carpetas nuevas `src/Simulation/Time/` y `tests/Simulation.Tests/Time/`.
 - Desbloquea: historias 003, 004 y 006 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
