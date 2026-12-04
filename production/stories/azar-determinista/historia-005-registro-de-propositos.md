@@ -1,13 +1,13 @@
 # Historia 005: Propósitos declarados una sola vez
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-005-registro-de-propositos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-005
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), caso límite 19; criterios de ADR-0005 (pautas «Qué entra en la clave» y «Propósitos», «Criterios de validación» 4)
@@ -48,6 +48,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RollPurposeRegistryTests"` (solo firmas; `PartidaRollPurposes.Founder` vacía):
+```
+Validate_SameTextDeclaredTwice_FailsNamingBothIds, Validate_TwoTextsWithTheSameHash_FailsNamingBothIds,
+Validate_TextWithoutThePurposeForm_IsRejectedNamingIt (22 casos):
+   Expected: typeof(System.ArgumentException)  Actual: typeof(System.NotImplementedException)
+Validate_TextWithThePurposeForm_IsAccepted (6 casos), Validate_VersionedPurpose_IsDistinctFromTheOriginal,
+Get_UndeclaredPurpose_FailsNamingIt, ...:
+   System.NotImplementedException : The method or operation is not implemented.
+Founder_IsThePublishedPurpose: falla la aserción (constante vacía)
+Con error:    40, Superado:     0, Total:    40
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
