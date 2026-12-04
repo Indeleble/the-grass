@@ -9,11 +9,18 @@ namespace TheGrass.ModApi.Numerics;
 /// </summary>
 public struct RationalAccumulator
 {
-    /// <summary>Rebuilds an accumulator from a remainder previously read with this factor.</summary>
+    /// <summary>
+    /// Rebuilds an accumulator from a remainder previously read. The remainder must be below the
+    /// factor's denominator, except with a zero factor: a pause keeps a remainder left by another
+    /// factor, so any non-negative one is accepted.
+    /// </summary>
     public RationalAccumulator(long remainder, Ratio factor)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(remainder);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(remainder, factor.Denominator);
+        if (factor.Numerator != 0)
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(remainder, factor.Denominator);
+        }
 
         Remainder = remainder;
     }
