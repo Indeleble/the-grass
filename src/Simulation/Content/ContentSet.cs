@@ -11,5 +11,11 @@ public sealed record ContentSet(IReadOnlyDictionary<string, object> Tables, stri
     public IReadOnlyDictionary<string, object> Tables { get; } = Tables.ToImmutableSortedDictionary(StringComparer.Ordinal);
 
     /// <summary>Builds the set with the hash of its typed model.</summary>
-    public static ContentSet Create(IReadOnlyDictionary<string, object> tables) => throw new NotImplementedException();
+    public static ContentSet Create(IReadOnlyDictionary<string, object> tables)
+    {
+        var set = new ContentSet(tables, string.Empty);
+
+        // Hashing the private copy: it is the one with a stable order.
+        return set with { Hash = ContentHashWriter.HashOf(set.Tables) };
+    }
 }
