@@ -330,6 +330,18 @@ public class SchemaMigrationTests
         Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado (", error.Reason, StringComparison.Ordinal);
     }
 
+    // CA-RC018-1: an error is one line, even when the message of the exception is not.
+    [Fact]
+    public void TryMigrate_StepThatThrowsWithAMessageOfSeveralLines_GivesAReasonOfOneLine()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, _ => throw new InvalidOperationException("uno\r\ndos\ntres"));
+
+        Assert.False(migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error));
+
+        Assert.Equal("la migración desde «version_esquema» 1 ha fallado (InvalidOperationException: uno dos tres)", error.Reason);
+    }
+
     // CA-RC018-2
     [Theory]
     [InlineData(int.MinValue)]
