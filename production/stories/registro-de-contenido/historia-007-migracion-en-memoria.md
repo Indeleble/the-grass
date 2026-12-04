@@ -24,10 +24,10 @@
 - Límite: ver historia 011.
 
 ## Criterios de aceptación
-- [ ] CA-RC007-1: GIVEN un archivo de prueba v1 y su equivalente v2 THEN, tras migrar, los dos dan el mismo árbol y el mismo hash del modelo.
-- [ ] CA-RC007-2: GIVEN pasos 1→2 y 2→3 THEN se aplican en orden; el archivo en disco no cambia.
-- [ ] CA-RC007-3: GIVEN una versión sin paso de migración o mayor que la conocida THEN error con archivo, versión leída y versión esperada.
-- [ ] Determinismo: mismo árbol de entrada, mismo árbol de salida.
+- [x] CA-RC007-1: GIVEN un archivo de prueba v1 y su equivalente v2 THEN, tras migrar, los dos dan el mismo árbol y el mismo hash del modelo. — `TryMigrate_Version1File_GivesTheSameTreeAsItsVersion2Equivalent`, `..._GivesTheSameModelHashAsItsVersion2Equivalent`
+- [x] CA-RC007-2: GIVEN pasos 1→2 y 2→3 THEN se aplican en orden; el archivo en disco no cambia. — `TryMigrate_TwoSteps_AppliesThoseTheFileLacksInVersionOrder`, `TryMigrate_EachStep_SeesTheVersionLeftByThePreviousOne`, `TryMigrate_StepsThatChangeTheTree_LeaveTheDocumentReadFromTheFileUntouched` (la migración recibe el documento ya leído, sin ruta ni flujo: no puede escribir)
+- [x] CA-RC007-3: GIVEN una versión sin paso de migración o mayor que la conocida THEN error con archivo, versión leída y versión esperada. — `TryMigrate_VersionThatCannotReachTheCurrentOne_FailsNamingFileAndBothVersions`, `TryMigrate_GapAfterTheFirstStep_FailsWithoutApplyingAny`
+- [x] Determinismo: mismo árbol de entrada, mismo árbol de salida. — `TryMigrate_SameInputTwice_GivesTheSameTree`
 - [ ] Rendimiento: ver historia 011.
 
 ## Notas de implementación
@@ -38,8 +38,11 @@
 - Migración de guardados (ADR-0012).
 
 ## Archivos
-- src/Content/SchemaMigrations.cs
-- tests/Simulation.Tests/Datos/SchemaMigrationTests.cs
+- src/Content/SchemaMigrations.cs (nuevo)
+- src/Content/JsoncReader.cs (`JsoncDocument.Rewrite`: copia cambiada que conserva las líneas)
+- src/Content/SchemaValidator.cs (lectura de `version_esquema` compartida)
+- src/Content/ErrorMessages.cs (dos motivos de versión)
+- tests/Simulation.Tests/Datos/SchemaMigrationTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -60,6 +63,24 @@ Validate_MigratedTreeWithAddedAndMovedNodes_ReportsEveryErrorWithALine [FAIL]
 Con error:    22, Superado:     0, Omitido:     0, Total:    22
 ```
 **Verde final** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1220 pasan, 0 fallan. `dotnet build` con 0 advertencias; `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+
+**TD-027** (resuelta aquí): el árbol migrado lleva un índice de líneas reconstruido, así que `LineOf` tiene línea para todos sus nodos. Un nodo movido conserva la suya; uno nuevo toma la de lo que había con su nombre en el mismo objeto o, si no, la del nodo que lo contiene. Tests: `Validate_MigratedTreeWithAddedAndMovedNodes_ReportsEveryErrorWithALine`, `LineOf_NodesOfAMigratedTree_FollowTheNodeOrItsHolder`, `LineOf_ValueRewrittenUnderTheSameName_KeepsItsLine`.
+
+**Desviaciones**
+- /soak-test aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada. La historia no cambia `Simulation`.
+- /story-readiness: sin constancia de ejecución.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c, con las reglas de la capa Content (opción a). La del ADR coincide.
+- Sin subagentes: implementó la propia sesión con los pasos de la skill (`.claude/rules/sesiones.md`, ahorro de tokens). El test de la línea de un valor reescrito entró en un segundo commit `test`, antes de la implementación.
+
+**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`
+- Un `SchemaMigrations` por esquema, con la versión actual; el dueño registra cada paso como `Action<JsonObject>` (`SchemaMigrations.cs`).
+- La cabecera `version_esquema` la sube la migración tras cada paso, no el paso.
+- La cadena de pasos se comprueba entera antes de ejecutar ninguno.
+- Un archivo sin versión entera legible (o cuya raíz no es un objeto) pasa sin migrar: lo reporta la validación por esquema.
+- Motivos: ««version_esquema» N es posterior a la conocida: se espera la M» y «no hay migración desde «version_esquema» N: se espera la M» (`ErrorMessages.cs`).
+- Reglas de líneas del árbol migrado (ver TD-027, `JsoncReader.cs`); en las listas la posición no cuenta.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-002-hash-del-contenido.md; production/stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md
