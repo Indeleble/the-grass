@@ -1,7 +1,7 @@
 # Historia 015: El test de arquitectura tapa las otras puertas a las matemáticas no deterministas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,13 +24,13 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N015-1: GIVEN tipos de prueba que llaman a `double.Exp`, `double.Log`, `double.Sin`, `double.Pow` y `double.FusedMultiplyAdd` y a un miembro de cada familia restante de la lista de «Notas de implementación» WHEN el comprobador los analiza THEN detecta cada uno y nombra el tipo y el miembro.
-- [ ] CA-N015-2: GIVEN un método genérico que llama a una función prohibida a través de una interfaz de `System.Numerics` (por ejemplo `T.Exp` con `T : IExponentialFunctions<T>`) THEN se detecta.
-- [ ] CA-N015-3: GIVEN llamadas a `Math.SinCos`, `Math.Asinh`, `Math.Acosh`, `Math.Atanh`, `Math.ReciprocalEstimate` y `Math.ReciprocalSqrtEstimate` THEN se detectan.
-- [ ] CA-N015-4: GIVEN un campo, un parámetro o una variable local de tipo `System.Numerics.Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Plane`, `Matrix3x2` o `Matrix4x4` THEN se detecta cada uno.
-- [ ] CA-N015-5: GIVEN llamadas a `double.Sqrt`, `Abs`, `Floor`, `Round` y `ScaleB`, y usos de `System.Numerics.BigInteger` THEN no se marcan.
-- [ ] CA-N015-6: GIVEN `TheGrass.Simulation` y `TheGrass.ModApi` THEN no hay ningún hallazgo, y la lista de exención sigue vacía.
-- [ ] Rendimiento: sin impacto esperado — solo tests.
+- [x] CA-N015-1: GIVEN tipos de prueba que llaman a `double.Exp`, `double.Log`, `double.Sin`, `double.Pow` y `double.FusedMultiplyAdd` y a un miembro de cada familia restante de la lista de «Notas de implementación» WHEN el comprobador los analiza THEN detecta cada uno y nombra el tipo y el miembro. — `ForbiddenDoubleMember_IsReported`, `ForbiddenDoubleMemberTakenAsDelegate_IsReported`
+- [x] CA-N015-2: GIVEN un método genérico que llama a una función prohibida a través de una interfaz de `System.Numerics` (por ejemplo `T.Exp` con `T : IExponentialFunctions<T>`) THEN se detecta. — `ForbiddenMemberThroughNumericsInterface_IsReported`
+- [x] CA-N015-3: GIVEN llamadas a `Math.SinCos`, `Math.Asinh`, `Math.Acosh`, `Math.Atanh`, `Math.ReciprocalEstimate` y `Math.ReciprocalSqrtEstimate` THEN se detectan. — `ForbiddenMathMember_IsReported`
+- [x] CA-N015-4: GIVEN un campo, un parámetro o una variable local de tipo `System.Numerics.Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Plane`, `Matrix3x2` o `Matrix4x4` THEN se detecta cada uno. — `NumericsFloatStruct_IsReportedAsFieldParameterAndLocal`, `ExemptType_MayNotUseBannedNumerics`
+- [x] CA-N015-5: GIVEN llamadas a `double.Sqrt`, `Abs`, `Floor`, `Round` y `ScaleB`, y usos de `System.Numerics.BigInteger` THEN no se marcan. — `AllowedDoubleMembersAndBigInteger_AreNotReported`
+- [x] CA-N015-6: GIVEN `TheGrass.Simulation` y `TheGrass.ModApi` THEN no hay ningún hallazgo, y la lista de exención sigue vacía. — `Simulation_HasNoForbiddenNumericUse`, `ModApi_HasNoForbiddenNumericUse`, `ProductionExemptionList_IsEmpty`
+- [x] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
 - Se amplía el comprobador de la historia 005; sin dependencias nuevas.
@@ -71,6 +71,20 @@ Con error! - Con error:    65, Superado:    51, Omitido:     0, Total:   116
 
 `AllowedDoubleMembersAndBigInteger_AreNotReported` (CA-N015-5) y los de `Simulation` y `ModApi` (CA-N015-6) son guardas contra falsos positivos: pasan antes y después.
 **Verde final** (lo rellena /dev-story):
+
+- `dotnet build TheGrass.sln`: 0 advertencias, 0 errores.
+- `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 372 pasan, 0 fallan.
+- La clase `ForbiddenNumericApiTests` también en `-c Release`: 116 pasan, 0 fallan.
+- `Simulation` y `ModApi` sin hallazgos; `ProductionFloatStorageExemptions` vacía.
+- Soak: no se ejecuta; la historia solo añade tests (no cambia la simulación).
+
+**Desviaciones**: la rama es la de la sesión en paralelo (`sesion/dev-numeros-015`). Sin subagentes (`.claude/rules/sesiones.md`): la propia sesión hizo el papel del programador con los mismos pasos. Todos los miembros de la lista existen en .NET 8: no se omite ninguno.
+
+**Decisiones propias**:
+- Una sola lista de miembros para `System.Math`, `System.Double` y las siete interfaces que los declaran (`ForbiddenApis`).
+- Un miembro referenciado se atribuye solo a su tipo declarante, no a los argumentos genéricos de este: sin eso, `Journal<double>.Log` daría un falso `System.Double.Log` (guarda en `AllowedDoubleFixture`).
+- Los tests cubren los 41 miembros de la lista en `double`, no solo uno por familia, y uno por cada interfaz.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md
