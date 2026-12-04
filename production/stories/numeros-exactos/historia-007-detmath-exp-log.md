@@ -1,13 +1,13 @@
 # Historia 007: `DetMath` exponencial y logaritmo con vectores dorados
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/numeros-exactos-007-detmath-exp-log
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-007
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), F7 (usa `exp`); criterios de ADR-0004 (D6, D7, D11, «Criterios de validación» 1 y 4)
@@ -20,7 +20,8 @@
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: reales en `double`; exp, log y potencias por `DetMath`, con dominio declarado y vectores dorados; cambiar un bit sube `DetMath.Version` y exige aprobación del usuario; ningún `NaN` ni infinito.
-- Prohibido: `float`, `MathF`, trascendentes de `System.Math`, FMA, intrínsecos.
+- Obligatorio (`ModApi`): solo la BCL; `DetMath` vive en `TheGrass.ModApi.Numerics`, una sola implementación, la que usa `Simulation`; mismas prohibiciones numéricas y de azar que `Simulation`. La lista dorada de la superficie pública y `ModApiInfo.Version` son de la historia 011.
+- Prohibido: `float` (sin exenciones en `ModApi`), `MathF`, trascendentes de `System.Math`, FMA, intrínsecos; referenciar Godot, `Simulation` u otro paquete externo.
 - Límite: referencia de SP-4, 5–8 ns por llamada (no es presupuesto aprobado).
 
 ## Criterios de aceptación
@@ -52,6 +53,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DetMathExpLogTests" --logger "console;verbosity=minimal"`, con `DetMath` solo en firmas (`NotImplementedException`, `Version = 0`). Fallan los tests de error frente a la referencia, dominio, versión e hilos; los 10 casos que comprueban la propia referencia `decimal` pasan (son del código de test).
+```
+Exp_ArgumentOutsideDomain_Throws(x: NaN) [FAIL]
+  Expected: typeof(System.ArgumentOutOfRangeException)
+  Actual:   typeof(System.NotImplementedException)
+Log_ArgumentOutsideDomain_Throws(x: 0) [FAIL]   (misma razón)
+Exp_SampleAndGrid_IsWithinRelativeToleranceOfReference [FAIL]
+Log_SampleAndGrid_IsWithinRelativeToleranceOfReference [FAIL]
+Exp_FromSeveralThreads_GivesTheSameBitsAsFromOne [FAIL]
+Log_FromSeveralThreads_GivesTheSameBitsAsFromOne [FAIL]
+Log_NegativeZero_Throws [FAIL]
+Version_IsOne [FAIL]
+```
+Los vectores dorados (CA-N007-1) no entran en este rojo: se congelan después de que el error pase (Notas de implementación).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
