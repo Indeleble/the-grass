@@ -32,6 +32,7 @@
 ## Notas de implementación
 - Aquí solo los parámetros de la simulación: `paso_mundo_s`, `pasos_por_s_max`, `dias_por_estacion`, `hora_inicio_h`. Velocidades, franjas y opciones son datos de presentación (historia 015). `subpasos_por_dia_natural` y `R_h` los cargan las épicas de agua.
 - Todo valor nuevo va a `data/partida/tiempo` con su esquema.
+- Validación que le toca a esta historia (revisión de la historia 002, 2026-12-04; TD-024): `Calendar` no valida `startSecondOfDay`. Un valor negativo da una fecha imposible y uno que no sea múltiplo del paso hace que un paso cruce la medianoche. Hay que rechazarlo antes de que llegue al calendario (CA-34).
 
 ## Fuera de alcance
 - Historia 015: validación de franjas y velocidades.

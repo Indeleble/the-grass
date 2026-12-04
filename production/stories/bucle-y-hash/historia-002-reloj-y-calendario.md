@@ -1,7 +1,7 @@
 # Historia 002: Reloj y calendario en enteros
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -27,7 +27,7 @@
 - [x] CA-01: GIVEN pasos de 60 s WHEN pasa un día de 00:00 a 00:00 THEN son 1.440 pasos, la suma es exactamente 86.400 s, tras 1.439 son las 23:59 y la hora vuelve a 00:00, nunca 24:00 (aquí sin las dos duraciones reales, que son de la historia 014). — `FullDay_FromMidnight_…`, `LastStepOfTheDay_…`, `TimeOfDay_NeverReaches24Hours`
 - [x] CA-02: las fechas de CA-02 con `dias_por_estacion` = 15, 10 y 90. — `DaysLater_GivesTheExpectedDateAtTheSameHour`
 - [x] CA-39: GIVEN la utilidad de test que adelanta el calendario 6.000.000 días THEN año 100.001, primavera, día 1, sin desbordamiento (la parte de días naturales, historia 003; la de interfaz, Presentación). — `SixMillionDaysLater_…`, `LargestStepCounter_DoesNotOverflow`
-- [x] Tipo de valor: `paso_mundo_s` que no divide 86.400 o 1.800, `dias_por_estacion` ≤ 0 o contador negativo → `ArgumentOutOfRangeException`; `default(WorldDate)` no es una fecha válida: el año, el día y la estación se crean solo desde el calendario y `default` se lee como año 1, primavera, día 1, 00:00. `[PREGUNTA: aplicada la recomendada: `default(WorldDate)` = inicio, guardando desplazados año y día]` — `DefaultDate_…`, `Dates_AreCreatedOnlyByTheCalendar`, `WorldStep_…` (rechazo y límites), `DaysPerSeason_NotPositive_IsRejected`, `NegativeStepCounter_IsRejected`
+- [x] Tipo de valor: `paso_mundo_s` que no divide 86.400 o 1.800, `dias_por_estacion` ≤ 0 o contador negativo → `ArgumentOutOfRangeException`; `default(WorldDate)` no es una fecha válida: el año, el día y la estación se crean solo desde el calendario y `default` se lee como año 1, primavera, día 1, 00:00. Decidido (usuario, 2026-12-04): `default(WorldDate)` = inicio, guardando desplazados año y día. — `DefaultDate_…`, `Dates_AreCreatedOnlyByTheCalendar`, `WorldStep_…` (rechazo y límites), `DaysPerSeason_NotPositive_IsRejected`, `NegativeStepCounter_IsRejected`
 
 ## Notas de implementación
 - Los parámetros llegan inyectados (los carga la historia 004). La hora de inicio forma parte del calendario.
@@ -74,7 +74,19 @@ System.NotImplementedException : The method or operation is not implemented.
 - Desbloquea: historias 003, 004 y 006 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: desviación aceptada.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 4 de 4 (de CA-01 y CA-39, las partes de las historias 003, 014 y Presentación quedan en ellas) · **Desviaciones**: soak no ejecutado (no existe SimCli; aceptada por el usuario); `/story-readiness` no consta; avisos de la revisión a deuda (TD-024, TD-025) · **Evidencias**: `tests/Simulation.Tests/Time/CalendarTests.cs`; al cierre, `dotnet build` sin warnings, 976 de 976 tests y `dotnet format --verify-no-changes` sin cambios; commit de test 61898df anterior al de implementación d1e8dbe
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- API `new Calendar(worldStepSeconds, daysPerSeason, startSecondOfDay)` y `DateAt(stepCount)`; el calendario no guarda el contador (`Calendar.cs`) · se queda, 2026-12-04
+- La hora de inicio llega en segundos desde las 00:00 y no se valida en el calendario (`Calendar.cs`; historia 004, TD-024) · se queda, 2026-12-04
+- `WorldDate` expone `Year` (`long`), `Season`, `Day` (desde 1), `SecondOfDay`, `Hour` y `Minute` (`WorldDate.cs`) · se queda, 2026-12-04
+- Un paso ≤ 0 lanza `ArgumentOutOfRangeException` (`Calendar.cs`) · se queda, 2026-12-04
+- `default(WorldDate)` se lee como año 1, primavera, día 1, 00:00 (`WorldDate.cs`) · se queda, 2026-12-04
+- Sin `Ratio` ni `DetMath`: `Simulation.csproj` sigue sin referencia a `ModApi` · se queda, 2026-12-04
