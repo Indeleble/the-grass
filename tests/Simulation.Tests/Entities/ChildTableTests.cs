@@ -231,7 +231,7 @@ public sealed class ChildTableTests
                 throw new GrowthFailureException();
             }
         });
-        // The last key goes in last but one, so the failed insertion falls in the middle.
+        // The second key is held back, so that after other rows its insertion falls in the middle.
         (long Parent, int Order, string Text)[] before = [.. SortedKeys.Where((_, i) => i != 1).Take(rowsBefore)];
         foreach (var (parent, order, text) in before)
         {
