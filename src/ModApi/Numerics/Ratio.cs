@@ -1,6 +1,6 @@
 using System;
 
-namespace TheGrass.Simulation.Numerics;
+namespace TheGrass.ModApi.Numerics;
 
 /// <summary>Exact fraction of two <see cref="long"/> values (ADR-0004).</summary>
 public readonly record struct Ratio

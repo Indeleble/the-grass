@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using TheGrass.Simulation.Numerics;
+using TheGrass.ModApi.Numerics;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Numerics;
