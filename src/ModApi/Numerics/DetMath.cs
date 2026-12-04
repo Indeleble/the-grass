@@ -78,6 +78,18 @@ public static class DetMath
         return ((exponent * Ln2High) + logMantissa) + (exponent * Ln2Low);
     }
 
+    public static double Sin(double radians) => throw new NotImplementedException();
+
+    public static double Cos(double radians) => throw new NotImplementedException();
+
+    public static double Sqrt(double x) => throw new NotImplementedException();
+
+    public static double Pow(double x, double y) => throw new NotImplementedException();
+
+    public static double Pow(double x, int exponent) => throw new NotImplementedException();
+
+    public static long ToInt64Checked(double x) => throw new NotImplementedException();
+
     private static void CheckDomain(double x, double min, double max)
     {
         // Written as a negation so that NaN, which compares false with everything, is rejected too.
