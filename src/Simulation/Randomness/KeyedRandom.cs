@@ -19,16 +19,26 @@ public sealed class KeyedRandom(WorldSeed seed)
     public ulong Bits(in RollKey key, uint index = 0) => SplitMix64.Output(HashOf(key), index);
 
     /// <summary>Integer in [0, <paramref name="bound"/>).</summary>
-    public ulong Below(in RollKey key, ulong bound, uint index = 0) => throw new NotImplementedException();
+    public ulong Below(in RollKey key, ulong bound, uint index = 0) => Reduce(Bits(key, index), bound);
 
     /// <summary>True with probability <paramref name="numerator"/>/<paramref name="denominator"/>.</summary>
     public bool Chance(in RollKey key, ulong numerator, ulong denominator, uint index = 0) =>
-        throw new NotImplementedException();
+        Succeeds(Bits(key, index), numerator, denominator);
 
-    internal static ulong Reduce(ulong bits, ulong bound) => throw new NotImplementedException();
+    // Multiply-high without rejection (ADR-0005): one roll per index, with a bias below bound / 2^64.
+    internal static ulong Reduce(ulong bits, ulong bound)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(bound);
+        return Math.BigMul(bits, bound, out _);
+    }
 
-    internal static bool Succeeds(ulong bits, ulong numerator, ulong denominator) =>
-        throw new NotImplementedException();
+    // The high half is below the numerator exactly when bits * denominator < numerator * 2^64.
+    internal static bool Succeeds(ulong bits, ulong numerator, ulong denominator)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(denominator);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(numerator, denominator);
+        return Reduce(bits, denominator) < numerator;
+    }
 
     private ulong HashOf(in RollKey key)
     {
