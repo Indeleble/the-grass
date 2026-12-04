@@ -238,6 +238,19 @@ public class SchemaMigrationTests
         Assert.Equal(5, migrated.LineOf("/recursos/1/id"));
     }
 
+    // TD-027: an error on a rewritten value, such as the version itself, points where the key is written.
+    [Fact]
+    public void LineOf_ValueRewrittenUnderTheSameName_KeepsItsLine()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, root => root["recursos"]![0]!["peso_g"] = null);
+
+        var migrated = Migrate(migrations, Version1);
+
+        Assert.Equal(3, migrated.LineOf("/version_esquema"));
+        Assert.Equal(6, migrated.LineOf("/recursos/0/peso_g"));
+    }
+
     private static SchemaMigrations ToVersion2()
     {
         var migrations = new SchemaMigrations(2);
