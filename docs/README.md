@@ -5,12 +5,12 @@
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 101 |
+| borrador | 102 |
 | en-revision | 0 |
 | aprobado | 80 |
 | Preguntas abiertas | 25 (16 sin el registro TR) |
 
-Cuenta los 181 documentos con cabecera YAML (los README no la llevan). Aprobados: 37 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 19 ADR (0001 a 0013, 0016 y 0020 a 0024). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 182 documentos con cabecera YAML (los README no la llevan). Aprobados: 37 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 19 ADR (0001 a 0013, 0016 y 0020 a 0024). Hay 17 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 3 `revisiones.md` (ver "Problemas encontrados").
 
 **Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-12-04: generación 2, hidrología 4, atributos 3, tiempo 1, caminos 1, extensión de trazado 2, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 9; total 25. Los documentos temáticos de `20-arquitectura/` y los ADR llevan su cuenta en su lista y no se suman. Las fichas de `30-investigacion/` no se recuentan.
 
@@ -86,8 +86,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 ## Arquitectura
 - [Arquitectura](20-arquitectura/README.md): índice de la carpeta
 - [Visión general](20-arquitectura/vision-general.md): borrador, 5 preguntas abiertas
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 9 preguntas abiertas; 292 TR vigentes: 212 resueltos, 20 parciales y 60 sin ADR
-- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-04, sin preguntas abiertas
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 9 preguntas abiertas; 292 TR vigentes: 213 resueltos, 19 parciales y 60 sin ADR
+- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-04b, sin preguntas abiertas
 - [Ensamblados, capas y dueños](20-arquitectura/capas.md): borrador, 1 pregunta abierta
 - [Bucle de pasos, comandos y determinismo](20-arquitectura/determinismo.md): borrador, 3 preguntas abiertas
 - [Datos, registro de contenido y ajustes](20-arquitectura/datos.md): borrador, 1 pregunta abierta
@@ -149,7 +149,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — acequias con trazado libre (S-7c)](30-investigacion/spike-acequias-libres.md): borrador, suficiente para ADR-0020, 1 pregunta (cerrada en ADR-0020)
 - [Spike — núcleo de canales con 2.000 acequias (S-7d)](30-investigacion/spike-nucleo-canales.md): borrador, suficiente; TFx adoptado (nota de ADR-0020)
 - [Spike — pérdida local de la compuerta (S-7e)](30-investigacion/spike-compuerta.md): borrador, concluyente; compuerta GR adoptada (nota de ADR-0020)
-- [Spike — estabilidad del núcleo del agua (S-7f)](30-investigacion/spike-estabilidad-agua.md): borrador, resultado parcial; remedio adoptado, pendiente de validar (S-7g)
+- [Spike — estabilidad del núcleo del agua (S-7f)](30-investigacion/spike-estabilidad-agua.md): borrador, resultado parcial; remedio adoptado (notas de ADR-0001 y ADR-0020)
+- [Spike — validación del remedio de estabilidad del agua (S-7g)](30-investigacion/spike-remedio-agua.md): borrador, resultado parcial; remedio aceptado con su coste y desviaciones
 - [Spike — carga de mods (SP-10)](30-investigacion/spike-mods.md): borrador, suficiente para ADR-0021, 5 preguntas (cerradas en ADR-0021, salvo lo que se mide en la historia del cargador)
 - [Análisis de los huecos TR-guardado-006 y TR-partida-002](30-investigacion/analisis-huecos-guardado-partida.md): borrador, sin preguntas abiertas
 

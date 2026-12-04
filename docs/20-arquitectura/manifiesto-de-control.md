@@ -31,7 +31,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-04 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-04b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (19, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0024 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
@@ -278,6 +278,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Se guardan lámina, caudales por cara, R resúmenes, láminas pendientes y entradas acumuladas** — fuente: A-0001 D16, A-0012 D2
 - **R, α (0,85), trozo, cadencia de activación, presupuesto por fotograma y días de asentamiento en `data/`**; con α > 0,7 se rechaza un hietograma de menos de 1 h — fuente: A-0001 D8
 - **Lámina para caminos con cadencia en `data/agua/`** (`cadencia_lamina_caminos_pasos`) — fuente: A-0010 D10
+- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,8) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion` 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04)
 
 **Canales**
 - **Tabla dispersa por índice de cara, estado de la rejilla:** ancho nominal (cm), solera (0,1 mm), largo (mm), apertura (milésimas) y marca de conducto; **hay canal mientras existe la fila** — fuente: A-0020 D1, A-0008 (nota 2026-12-03)
@@ -574,6 +575,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-04b:** notas posteriores del 2026-12-04 de ADR-0001 y ADR-0020 (S-7f y S-7g): remedio de estabilidad del agua en la superficie (`factor_cfl_2d`, `theta_difusion`) y nueva referencia de la tormenta.
 - **2026-12-04:** notas posteriores de ADR-0020: núcleo TFx (S-7d), compuerta de fondo GR (S-7e; sustituye a «ancho × apertura») y compuerta sobre conducto solo abierta o cerrada. Se quita el bloqueo de las historias de acequias y compuertas. No entra nada de S-7f (sin nota en ningún ADR todavía).
 - **2026-12-03d:** incorporados ADR-0020 (canales), ADR-0021 (ModApi y mods) y ADR-0024 (creación de la partida), con las notas posteriores del 2026-12-03 en ADR-0001 a 0004, 0007, 0008, 0011, 0012, 0016 y 0022. Nuevo: canales y extracciones, anfitrión y cargador de mods, sección `ModApi` reescrita (números en `ModApi`; cerrada la pregunta 2), creación de la partida y formato del guardado del MVP (sin compresión y marcos). Reglas cambiadas: `CellDeltas` desaparece; comando de acequias con trazo; mods en el MVP con anfitrión mínimo; exención de `float` ampliada; Deflate pasa al vertical slice.
 - **2026-12-03c:** dos reglas de las decisiones del usuario del 2026-12-03: guardado mínimo del MVP en modo congelado con parada aceptada (Base) y presupuesto propio de memoria del microclima, con el tope de 128 MB solo para la rejilla (Núcleo).

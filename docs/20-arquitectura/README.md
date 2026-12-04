@@ -14,8 +14,8 @@ Estado: en construcción. Existen el registro TR, la visión general y los docum
 | [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-12-03 | 3 |
 | [Datos, registro de contenido y ajustes](datos.md) | borrador | 2026-12-03 | 1 |
 | [Rejilla del terreno y generación](rejilla-del-terreno.md) | borrador | 2026-12-03 | 1 |
-| [Escalas y presupuestos de rendimiento](rendimiento.md) | borrador | 2026-12-03 | 2 |
+| [Escalas y presupuestos de rendimiento](rendimiento.md) | borrador | 2026-12-04 | 2 |
 | [Mods y TheGrass.ModApi](mods.md) | borrador | 2026-12-03 | 1 |
-| [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-12-03 | 4 |
+| [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-12-04 | 4 |
 | [Revisión de arquitectura 2026-12-02](revision-arquitectura-2026-12-02.md) | borrador | 2026-12-02 | 0 (7 decididas en el propio informe) |
 <!-- indice:fin -->
