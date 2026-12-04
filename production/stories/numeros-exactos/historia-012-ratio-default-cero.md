@@ -28,7 +28,8 @@
 - [ ] CA-N012-1: GIVEN `default(Ratio)`, y también un elemento de un array recién creado o un campo sin asignar, THEN `Numerator` = 0 y `Denominator` = 1, y `FloorOf` de cualquier `long` (incluidos `long.MinValue` y `long.MaxValue`) devuelve 0 sin excepción.
 - [ ] CA-N012-2: GIVEN `default(Ratio)` y `new Ratio(0, 5)` THEN son iguales (`==`, `Equals`) y tienen el mismo `GetHashCode`.
 - [ ] CA-N012-3 (sin cambios de comportamiento): los tests de la historia 001 pasan sin modificarse; denominador 0 sigue lanzando `ArgumentException`; (`long.MinValue`, −2) sigue valiendo y (1, `long.MinValue`) sigue lanzando `OverflowException`; el denominador `long.MaxValue` se conserva.
-- [ ] CA-N012-4 (parseo, sin cambios): `ParseDecimal` sigue rechazando negativos (`"-0.25"`, decisión del usuario), `+`, espacios, coma, exponente, `".5"` y `"5."` con `FormatException`; lo que no cabe en `long`, `OverflowException`.
+- [ ] CA-N012-4 (parseo, sin cambios): `ParseDecimal` sigue rechazando negativos (`"-0.25"`, decisión del usuario), `+`, espacios, coma, exponente, `".5"`, `"5."` y `"1.2.3"` con `FormatException`; lo que no cabe en `long`, `OverflowException`.
+- [ ] CA-N012-5 (suelo negativo exacto; sugerencia 1 de `/revisar-codigo` de la historia 001, 2026-12-04): GIVEN `Ratio(1, 3)` WHEN `FloorOf(-3)` THEN −1 (y no −2: el suelo solo baja cuando el producto no es múltiplo exacto). Las sugerencias 2 y 3 de esa revisión las cubren CA-N012-4 y CA-N012-3.
 - [ ] Rendimiento: sin impacto esperado — una suma al leer el denominador.
 
 ## Notas de implementación
