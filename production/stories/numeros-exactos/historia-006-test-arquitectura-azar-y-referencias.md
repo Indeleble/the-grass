@@ -1,7 +1,7 @@
 # Historia 006: El test de arquitectura prohíbe azar global, reloj y referencias indebidas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N006-1: GIVEN `TheGrass.Simulation` y `TheGrass.ModApi` WHEN se ejecuta el test THEN no usan ninguno de los miembros prohibidos.
-- [ ] CA-N006-2: GIVEN tipos de prueba con `new Random()`, `Random.Shared`, `DateTime.Now`, `Guid.NewGuid()`, `Environment.TickCount` y `"a".GetHashCode()` WHEN el comprobador los analiza THEN detecta cada uno.
-- [ ] CA-N006-3: GIVEN las referencias de `Simulation` y `ModApi` THEN no incluyen Godot, `TheGrass.Presentation`, `TheGrass.Content`, JsonSchema.Net ni un ECS (Arch, Friflo), y `ModApi` no referencia `Simulation`; GIVEN una lista de prohibidos que incluye una referencia real THEN el comprobador la detecta.
-- [ ] Rendimiento: sin impacto esperado — solo tests.
+- [x] CA-N006-1: GIVEN `TheGrass.Simulation` y `TheGrass.ModApi` WHEN se ejecuta el test THEN no usan ninguno de los miembros prohibidos. — `Simulation_HasNoForbiddenClockOrRandomUse`, `ModApi_HasNoForbiddenClockOrRandomUse`
+- [x] CA-N006-2: GIVEN tipos de prueba con `new Random()`, `Random.Shared`, `DateTime.Now`, `Guid.NewGuid()`, `Environment.TickCount` y `"a".GetHashCode()` WHEN el comprobador los analiza THEN detecta cada uno. — `ForbiddenClockOrRandomCall_IsReported`, `StringHashCode_IsReportedWhereverTheStringComesFrom`
+- [x] CA-N006-3: GIVEN las referencias de `Simulation` y `ModApi` THEN no incluyen Godot, `TheGrass.Presentation`, `TheGrass.Content`, JsonSchema.Net ni un ECS (Arch, Friflo), y `ModApi` no referencia `Simulation`; GIVEN una lista de prohibidos que incluye una referencia real THEN el comprobador la detecta. — `Ensamblado_NoReferenciaNadaProhibido`, `ReferenciaVetada_SeDetecta`, `ReferenciaPermitida_NoSeMarca`, `Comprobador_DetectaUnaReferenciaReal`
+- [x] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
 - Se amplía `ReferenciasProhibidasTests.cs` y el comprobador de la historia 005.
@@ -64,12 +64,30 @@ Con error! - Con error:    51, Superado:    11, Omitido:     0, Total:    62
 Los 11 que pasan son guardas: `Simulation` y `ModApi` sin hallazgos ni referencias vetadas (CA-N006-1 y 3), receptores que no son `string`, el `record` sin llamada propia, referencias permitidas y la detección de una referencia real.
 **Verde final** (lo rellena /dev-story):
 
+- `dotnet build TheGrass.sln`: 0 advertencias, 0 errores.
+- `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test tests/Simulation.Tests`: 458 pasan, 0 fallan; igual en `-c Release`.
+- `Simulation` y `ModApi` sin hallazgos y sin referencias vetadas; `src/` sin cambios.
+- Soak: no se ejecuta; la historia solo añade tests (no cambia la simulación).
+
+**Desviaciones**:
+- La rama es la de la sesión en paralelo (`sesion/dev-numeros-006`). Sin subagentes (`.claude/rules/sesiones.md`): la propia sesión hizo el papel del programador con los mismos pasos. `/story-readiness` no se ejecutó antes.
+- Reglas actualizadas del manifiesto 2026-12-03c al 2026-12-04b: los cambios no afectan a los criterios ni al alcance.
+- En el commit `feat` se corrigió un test de la fase roja: `Comprobador_DetectaUnaReferenciaReal` exigía solo `System.Runtime`, y esa familia incluye `System.Runtime.Intrinsics`; pasa a `Assert.Contains`.
+
+**Decisiones propias**:
+- `System.DateTime` y `System.Random` se prohíben como tipos enteros (también campos, firmas y herencia), no solo `DateTime.Now` (`ForbiddenApis`).
+- `Environment.TickCount64` se prohíbe junto a `TickCount` (`ForbiddenApis`).
+- `"a".GetHashCode()` compila como llamada a `object.GetHashCode`: el comprobador sigue el tipo de la pila en el IL y marca todo receptor de tipo estático `string`; donde se juntan dos caminos, basta con que uno traiga un `string` (`ReceiverTracker`).
+- Referencias vetadas según toda la tabla del manifiesto: además de las del criterio, `TheGrass.Game` en las dos y `TheGrass.WaterGpu` en `Simulation` (`ReferenciasProhibidasTests`).
+- Un nombre vetado cubre su familia (`Arch` incluye `Arch.System`; `Friflo`, `Friflo.Engine.ECS`).
+
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A: solo añade tests.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: nada visible.
 - [ ] /revisar-codigo aprobado.
