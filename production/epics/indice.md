@@ -4,7 +4,7 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 
 | Épica | Capa | Subsistema | Historias | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 15 | 15 | 0 | Lista |
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 16 | 16 | 0 | Lista |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 8 | 0 | Lista |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 17 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 15 | 0 | Lista |
@@ -15,7 +15,7 @@ Manifiesto de control: **2026-12-03c**. Capa Base bajo la **puerta parcial** del
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 14 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 13 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 7 | 1 | Lista |
-| **Total** | | | **161** | **155 (6)** | **6** | |
+| **Total** | | | **162** | **156 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -53,6 +53,8 @@ Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: apli
 Carpetas y proyectos nuevos que piden las historias, además de los que anota cada épica: `src/ModApi/Numerics/` (numeros-exactos 013), `src/Simulation/Mods/` (azar 008, comandos 015), `tests/TestMods/` (bucle-y-hash 024), `src/Content/Mods/` (registro-de-contenido 014) y `src/Game/Mods/` (017).
 
 ## Decisiones aplicadas sin el usuario (2026-12-03)
+Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas).
+
 - `[PREGUNTA: aplicada la recomendada: la puerta parcial del 2026-12-02 sirve como puerta; no hay informe en production/informes/puertas/]`
 - `[PREGUNTA: aplicada la recomendada: orden de las épicas según el orden de implementación de la revisión de arquitectura (0004, 0005 y 0007, 0003, 0002, 0010 y 0012 D1, 0006), no el del mapa de sistemas, cuyas capas no coinciden con los módulos]`
 - `[PREGUNTA: aplicada la recomendada: crear las ocho épicas]`
