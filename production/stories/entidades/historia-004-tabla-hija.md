@@ -1,7 +1,7 @@
 # Historia 004: Tablas hijas para datos de longitud variable
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-E004-1: inserciones en cualquier orden de llegada dejan la tabla ordenada por (id del padre, orden). — `Insert_InAnyArrivalOrder_KeepsTheTableSortedByParentAndOrder`, `Insert_ThousandRowsShuffled_MatchesTheSortedReference`, `Insert_ExtremeKeys_AreAcceptedAndSorted`
 - [x] CA-E004-2: se obtienen como `Span` las filas de un padre; quitar un padre quita las suyas y conserva el orden del resto. — `RowsOf_Parent_SpansItsRowsInOrder`, `RowsOf_WritingThroughTheSpan_ChangesOnlyThatRow`, `RemoveParent_DropsItsRowsAndKeepsTheOrderOfTheRest`, `RemoveParent_OnlyParent_LeavesTheTableEmptyAndReusable`
-- [x] CA-E004-3 (tipo de valor): clave (padre, orden) repetida → `InvalidOperationException`; padre `default` (0) u orden negativo → `ArgumentOutOfRangeException`; pedir un padre sin filas da un span vacío. `[PREGUNTA: aplicada la recomendada]` — `Insert_RepeatedKey_ThrowsAndChangesNothing`, `Insert_DefaultParent_ThrowsAndChangesNothing`, `Insert_NegativeOrder_ThrowsAndChangesNothing`, `RowsOf_DefaultParent_Throws`, `RemoveParent_DefaultParent_ThrowsAndChangesNothing`, `RowsOf_ParentWithoutRows_IsEmpty`, `RowsOf_EmptyTable_IsEmpty`
+- [x] CA-E004-3 (tipo de valor): clave (padre, orden) repetida → `InvalidOperationException`; padre `default` (0) u orden negativo → `ArgumentOutOfRangeException`; pedir un padre sin filas da un span vacío. (Recomendada confirmada por el usuario, 2026-12-04.) — `Insert_RepeatedKey_ThrowsAndChangesNothing`, `Insert_DefaultParent_ThrowsAndChangesNothing`, `Insert_NegativeOrder_ThrowsAndChangesNothing`, `RowsOf_DefaultParent_Throws`, `RemoveParent_DefaultParent_ThrowsAndChangesNothing`, `RowsOf_ParentWithoutRows_IsEmpty`, `RowsOf_EmptyTable_IsEmpty`
 - [x] Rendimiento: sin impacto esperado — miles de filas; inserción lineal aceptada. — sin medición, por el propio criterio
 
 ## Notas de implementación
@@ -83,7 +83,22 @@ Con error ...ChildTableTests.Insert_RepeatedKey_ThrowsAndChangesNothing(parent: 
 - Desbloquea: historia 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado: no existe SimCli; desviación aceptada.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: sin soak (no existe SimCli, aceptada); `ColumnStorage.cs` no figuraba en «Archivos» al crear la historia y la ruta de la especificación se corrigió a `logistica/almacenamiento` (aceptado por el usuario); avisos anotados como deuda TD-096 a TD-104 (TD-096 prioritaria: resolver antes de que otro sistema lea una tabla hija) · **Evidencias**: tras `git merge main`, `dotnet build` sin advertencias, `dotnet test tests/Simulation.Tests` 1385 superados y 0 con error, `dotnet format --verify-no-changes` sin cambios; commit de test (3b46057) anterior al de implementación (c528760) y refactor aparte (8e8c50d); soak y capturas: no hay
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (ejecutado en la sesión de desarrollo) · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES
+
+## Decisiones fuera del diseño
+- Claves inválidas: repetida → `InvalidOperationException`; padre `default` u orden negativo → `ArgumentOutOfRangeException`; padre sin filas → span vacío (`ChildTable.cs`) · se queda, 2026-12-04
+- API `ChildTable<TParentId, TRow>` con `Insert`, `RowsOf`, `RemoveParent`, `Count`, `Parents`, `Orders` y `Rows` (`ChildTable.cs`) · se queda, 2026-12-04
+- El padre `default` se rechaza también en `RowsOf` y `RemoveParent` (`ChildTable.cs`) · se queda, 2026-12-04
+- `RemoveParent` de un padre sin filas no hace nada (`ChildTable.cs`) · se queda, 2026-12-04
+- El orden lo da quien inserta; admite huecos y no se renumera (`ChildTable.cs`) · se queda, 2026-12-04
+- Alta atómica: se reserva sitio en los tres almacenes antes de escribir (`ChildTable.Insert`) · se queda, 2026-12-04
+- Claves de solo lectura; los datos (`Rows`, `RowsOf`) los puede escribir quien tenga la tabla (`ChildTable.cs`; ver TD-096) · se queda, 2026-12-04
+- Sin baja de una sola fila, vista de solo lectura ni guarda de recorrido (`ChildTable.cs`) · se queda, 2026-12-04
