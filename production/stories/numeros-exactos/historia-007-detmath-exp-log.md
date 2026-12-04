@@ -1,7 +1,7 @@
 # Historia 007: `DetMath` exponencial y logaritmo con vectores dorados
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,12 +25,12 @@
 - Límite: referencia de SP-4, 5–8 ns por llamada (no es presupuesto aprobado).
 
 ## Criterios de aceptación
-- [ ] CA-N007-1: GIVEN la tabla dorada de (argumento → resultado) en bits hexadecimales, con los bordes del dominio, los cambios de tramo de la reducción de rango y una muestra fija WHEN se evalúan `Exp` y `Log` THEN la igualdad es bit a bit en Debug y en Release.
-- [ ] CA-N007-2: GIVEN esa muestra y una referencia de alta precisión en `decimal` (solo en tests) THEN el error relativo está dentro de la tolerancia del test, no mayor que 1e-12.
-- [ ] CA-N007-3: GIVEN un argumento fuera del dominio declarado, `NaN` o un infinito THEN se lanza una excepción.
-- [ ] CA-N007-4: GIVEN `DetMath.Version` THEN vale 1.
-- [ ] Determinismo: los mismos argumentos dan los mismos bits desde 1 y desde varios hilos.
-- [ ] Rendimiento: sin impacto esperado — aún no hay paso; se anota el coste medido por llamada.
+- [x] CA-N007-1: GIVEN la tabla dorada de (argumento → resultado) en bits hexadecimales, con los bordes del dominio, los cambios de tramo de la reducción de rango y una muestra fija WHEN se evalúan `Exp` y `Log` THEN la igualdad es bit a bit en Debug y en Release. — `Exp_GoldenVectors_AreBitIdentical`, `Log_GoldenVectors_AreBitIdentical`
+- [x] CA-N007-2: GIVEN esa muestra y una referencia de alta precisión en `decimal` (solo en tests) THEN el error relativo está dentro de la tolerancia del test, no mayor que 1e-12. — `Exp_SampleAndGrid_IsWithinRelativeToleranceOfReference`, `Log_SampleAndGrid_IsWithinRelativeToleranceOfReference`, `Log_NeighbourOfOne_IsWithinRelativeToleranceOfSeries`
+- [x] CA-N007-3: GIVEN un argumento fuera del dominio declarado, `NaN` o un infinito THEN se lanza una excepción. — `Exp_ArgumentOutsideDomain_Throws`, `Log_ArgumentOutsideDomain_Throws`, `Log_NegativeZero_Throws`
+- [x] CA-N007-4: GIVEN `DetMath.Version` THEN vale 1. — `Version_IsOne`
+- [x] Determinismo: los mismos argumentos dan los mismos bits desde 1 y desde varios hilos. — `Exp_FromSeveralThreads_GivesTheSameBitsAsFromOne`, `Log_FromSeveralThreads_GivesTheSameBitsAsFromOne`
+- [x] Rendimiento: sin impacto esperado — aún no hay paso; se anota el coste medido por llamada. — ver Evidencias → Coste
 
 ## Notas de implementación
 - Piezas `OwnMath` de SP-4 como referencia; se reescriben con TDD, no se copian.
@@ -68,6 +68,31 @@ Version_IsOne [FAIL]
 ```
 Los vectores dorados (CA-N007-1) no entran en este rojo: se congelan después de que el error pase (Notas de implementación).
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests` en Debug y con `-c Release`: 494 superados, 0 con error (incluidos los tests de arquitectura de números, azar y reloj, sin cambios ni exenciones). `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpio.
+
+**Verificación de la referencia `decimal`** (`DecimalReference`): no comparte código ni constantes con `DetMath` (Taylor y atanh hasta que el término se anula, ln 2 calculado como 2·atanh(1/3), `double` convertido bit a bit). Se comprueba sola, y esos tests pasaban ya en el rojo: cifras publicadas de e, 1/e, e², e⁻²⁰, ln 2, ln 10 y ln 0,5; `Exp(Log(x)) = x` a 1e-16 en la rejilla de `Log`; acuerdo con `System.Math` a 1e-15 en las dos rejillas; y conversión exacta de 0,1. Límite: a un ulp de 1 el logaritmo vale ~1e-16 y las 28 cifras decimales de `decimal` dejan la referencia en ~12 dígitos (medido 9,0e-13 de diferencia); esos dos argumentos se comparan con la serie `d − d²/2`.
+
+**Error medido** (muestra y rejilla): `Exp` ≤ 1,6e-16 relativo; `Log` ≤ 2,3e-16 en la rejilla.
+
+**Vectores dorados**: 98 de `Exp` y 175 de `Log`, congelados en commits posteriores al verde del test de error.
+
+**Corrección de la revisión**: la primera tabla de `Log` solo cubría una selección de exponentes. Se ampliaron los argumentos a todos los cambios de tramo del dominio; `Log_GoldenVectors_AreBitIdentical` falló (14 de 15 tests de `Log_` en verde, incluido el de error sobre los argumentos nuevos) y después se congeló la tabla. La implementación no cambió.
+
+**Coste** (Release, máquina de desarrollo, 20 M llamadas, tras la primera ronda de calentamiento, bucle incluido): `Exp` 7,4–8,2 ns; `Log` 7,8–7,9 ns. Referencia de SP-4: 5–8 ns. Medido con un test temporal que no se commitea.
+
+**Desviaciones**:
+- `/soak-test` aplazado hasta que exista SimCli.
+- Implementada por la propia sesión, sin subagentes (`sesiones.md`, ahorro de tokens).
+- Manifiesto actualizado de 2026-12-03c a 2026-12-04b (reglas de la capa); sin cambios en criterios ni alcance.
+- Los vectores dorados no tienen fallo inicial: se congelan desde la implementación ya verificada (Notas de implementación).
+
+**Decisiones propias** (sin ventana: aplicada la recomendada):
+1. Dominio de `Log`: [2⁻³², 32·ln 2], los argumentos positivos de W2–W5 según el código y `params.json` de SP-4 (el informe no los enumera). `Exp`: [−20, 2].
+2. Fuera de dominio, `NaN` e infinitos: `ArgumentOutOfRangeException`.
+3. Los límites del dominio son privados y se documentan en el XML de cada función; la superficie pública es `Version`, `Exp` y `Log`.
+4. Polinomios: Taylor hasta r¹³ para `exp` y atanh hasta s²³ para `log`, por Horner con coeficientes constantes. El orden de las operaciones fija los bits.
+5. Vectores: los 32 cambios de tramo de `exp`; en `log`, √2·2ᵉ y 2ᵉ para todos los exponentes del dominio; muestra fija por la fracción áurea (sin azar, `KeyedRandom` no existe aún en esta rama).
+6. La tabla dorada va en una clase `file` dentro del fichero de tests, para no salir de los ficheros reclamados.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md; historia-013-mover-ratio-a-modapi.md (carpeta `src/ModApi/Numerics/`)
