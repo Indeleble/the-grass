@@ -94,7 +94,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Rejilla del terreno y generación](20-arquitectura/rejilla-del-terreno.md): borrador, 1 pregunta abierta
 - [Escalas y presupuestos de rendimiento](20-arquitectura/rendimiento.md): borrador, 2 preguntas abiertas
 - [Mods y TheGrass.ModApi](20-arquitectura/mods.md): borrador, 1 pregunta abierta
-- [Diseño técnico del núcleo del agua](20-arquitectura/agua-nucleo.md): borrador, 4 preguntas abiertas
+- [Diseño técnico del núcleo del agua](20-arquitectura/agua-nucleo.md): borrador, 5 preguntas abiertas
 - [Revisión de arquitectura 2026-12-02](20-arquitectura/revision-arquitectura-2026-12-02.md): borrador; FAIL de cobertura del MVP; sus 7 preguntas, decididas en el propio informe
 
 ## Decisiones transversales

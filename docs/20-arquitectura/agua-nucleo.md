@@ -310,6 +310,7 @@ Además:
 8. **[PREGUNTA]** Humedad (ADR-0013, criterios que no bloquean): evaporación libre de la charca con 10 y 15 días por estación, coste del vertido de la lluvia pendiente fundido en la entrada de lluvia y recarga bajo lámina sobre grava; suma de percolación en trozos que pisan dos tramos.
 9. **[PREGUNTA]** Revalidar con R = 8 el pico de la tormenta (4,9 % medido con R = 3).
 10. **[PREGUNTA]** Adaptador de GPU (TR-agua-022; revisión del 2026-12-02, M1 a M3): modelo de hilos de render y si hace falta `RenderingServer.CallOnRenderThread`, driver fijado en el proyecto, tamaño del búfer de transferencia para la lámina de 16 MB y la foto de H de 8 MB, e hilo en que llega la retrollamada de `BufferGetDataAsync`. Sin verificar en Godot 4.7.2; se fija y se comprueba al arrancar en la primera historia del agua.
+11. **[PREGUNTA]** Referencia de las tormentas repartidas en 1 y 3 h con el remedio de estabilidad: S-7g solo midió la de S-4 (en un paso). ¿Pasan también a la 2D de 0,5 m en coma flotante o siguen frente a la de 2 m? (§11; nota de ADR-0001 del 2026-12-04).
 
 ## 13. Humedad del suelo y acuífero (ADR-0013)
 - **Dónde:** F2, F3, F4 y F7 en sombreadores del mismo dispositivo y cola que el agua, densos (todo el mapa), en **aritmética entera** de 32 bits (fracciones Q16). La gemela en `Simulation` es la misma aritmética rama a rama. El acuífero (F5) vive en la CPU.
