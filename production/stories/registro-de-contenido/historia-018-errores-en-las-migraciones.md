@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC018-1 (TD-072): GIVEN un paso de migración que lanza sobre un archivo mal formado THEN `TryMigrate` devuelve un `ContentError` con el archivo y la versión de partida, sin propagar la excepción. (Decisión del usuario, 2026-12-04: recomendada.)
-- [ ] CA-RC018-2 (TD-074): `Register` rechaza un `fromVersion` menor que 1 o mayor o igual que la versión actual.
-- [ ] TD-077: `Register` documenta que la relectura del árbol migrado no repite el control de número demasiado grande.
+- [x] CA-RC018-1 (TD-072): GIVEN un paso de migración que lanza sobre un archivo mal formado THEN `TryMigrate` devuelve un `ContentError` con el archivo y la versión de partida, sin propagar la excepción. (Decisión del usuario, 2026-12-04: recomendada.) — `TryMigrate_StepThatThrows_FailsNamingFileAndStartingVersion`, `TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile`, `TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile`
+- [x] CA-RC018-2 (TD-074): `Register` rechaza un `fromVersion` menor que 1 o mayor o igual que la versión actual. — `Register_StepThatCouldNeverRun_IsRejected`, `Register_StepBelowTheCurrentVersion_IsAccepted`
+- [x] TD-077: `Register` documenta que la relectura del árbol migrado no repite el control de número demasiado grande. — comentario `<remarks>` de `Register` (sin test: es documentación)
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04.
@@ -50,6 +50,15 @@ N/A — implementar contra los criterios de aceptación
 - `TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile` (4 archivos) y `TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile`: la excepción sale de `TryMigrate`
 - Resumen: `Con error: 13, Superado: 26, Total: 39`. `Register_StepBelowTheCurrentVersion_IsAccepted` (1, 2) ya pasaba: guarda la frontera aceptada.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1400 de 1400, 0 fallan · `dotnet build` con 0 advertencias · `dotnet format --verify-no-changes` sin cambios. Sin refactor.
+
+**Desviaciones**: /soak-test aplazado hasta que exista SimCli (decisión del usuario); el cambio es de `Content`, no de `Simulation`. Sin constancia de /story-readiness. Implementada en la propia sesión, sin subagente (`sesiones.md`).
+
+**Decisiones propias**:
+- Motivo del error: `la migración desde «version_esquema» N ha fallado (<tipo>: <mensaje>)`, en la línea y clave de `version_esquema`; N es la versión del archivo, no la del paso que falla.
+- Se atrapa cualquier excepción, también la que sale al releer lo que escribió el paso (p. ej. `double.NaN`).
+- El texto vive en `SchemaMigrations.cs` y no en `ErrorMessages.cs`, que no estaba entre las rutas reclamadas.
+- `Register` rechaza con `ArgumentOutOfRangeException`.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-007-migracion-en-memoria.md
