@@ -61,6 +61,15 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests --logger "console;verbosity=quiet"` — 523 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
 
+## Revisión
+`/revisar-codigo` (2026-12-04, misma sesión, sin subagente): **APPROVED WITH SUGGESTIONS**, sin cambios obligatorios.
+- El test de superficie pública exige la lista exacta de miembros: una lectura nueva obliga a cambiarlo.
+- `IContentTable<T>` no permite contar ni recorrer entradas; la historia 002 lo necesitará.
+- La igualdad de `ContentSet` compara `Tables` por referencia: comparar contenidos por `Hash`.
+- Mover los tests de `ContentSet` a `ContentSetTests.cs` cuando crezcan.
+- Un `TextId` nulo forzado contra las anotaciones daría `NullReferenceException`.
+- Info: ADR-0007 D1 no menciona los dígitos en los IDs; CA-RC001-2 sí los admite.
+
 ## Desviaciones
 - Soak: aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04). No hay estado de partida ni proceso por paso afectados.
 - Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04b (opción (a)); las reglas de contenido no cambian.
