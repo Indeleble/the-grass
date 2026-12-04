@@ -24,11 +24,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-AZ003-1: GIVEN `bound` 1, 2 y `ulong.MaxValue` THEN `Below` da siempre un valor menor que `bound` y es la parte alta del producto bits × bound (comprobada con vectores); GIVEN `bound` 0 THEN excepción.
-- [ ] CA-AZ003-2: GIVEN `Chance(0, d)` THEN siempre falso; `Chance(d, d)` THEN siempre verdadero; denominador 0 o numerador mayor que el denominador THEN excepción.
-- [ ] CA-AZ003-3: GIVEN la probabilidad 4/1461 (1/365,25) y bits a un lado y otro de la frontera exacta THEN el resultado es el de la comparación en 128 bits.
-- [ ] Determinismo: mismos clave e índice, mismo resultado.
-- [ ] Rendimiento: sin impacto esperado — una multiplicación de 128 bits.
+- [x] CA-AZ003-1: GIVEN `bound` 1, 2 y `ulong.MaxValue` THEN `Below` da siempre un valor menor que `bound` y es la parte alta del producto bits × bound (comprobada con vectores); GIVEN `bound` 0 THEN excepción. — `Reduce_IsTheHighHalfOfTheProduct`, `Below_IsTheReducedBitsOfTheSameKeyAndIndex`, `Below_ZeroBound_Throws`
+- [x] CA-AZ003-2: GIVEN `Chance(0, d)` THEN siempre falso; `Chance(d, d)` THEN siempre verdadero; denominador 0 o numerador mayor que el denominador THEN excepción. — `Chance_ZeroNumerator_IsNeverTrue`, `Chance_NumeratorEqualToDenominator_IsAlwaysTrue`, `Chance_InvalidFraction_Throws`
+- [x] CA-AZ003-3: GIVEN la probabilidad 4/1461 (1/365,25) y bits a un lado y otro de la frontera exacta THEN el resultado es el de la comparación en 128 bits. — `Succeeds_AroundOneIn365Point25_ComparesExactly`, `DeathBoundary_IsTheExactFrontierIn128Bits`, `Chance_IsTheExactComparisonOfTheSameKeyAndIndex`
+- [x] Determinismo: mismos clave e índice, mismo resultado. — `BelowAndChance_SameKeyAndIndex_GiveTheSameResult`
+- [x] Rendimiento: sin impacto esperado — una multiplicación de 128 bits. — por inspección de `KeyedRandom.Reduce`
 
 ## Notas de implementación
 - `UInt128` o `Math.BigMul`; reducción sin rechazo.
@@ -57,6 +57,19 @@ Con error!  - Con error: 36, Superado: 1, Omitido: 0, Total: 37
 ```
 El único que pasa es `DeathBoundary_IsTheExactFrontierIn128Bits`, que no prueba comportamiento: comprueba con `BigInteger` la constante de la frontera de 4/1461 (cazó un valor mal calculado a mano antes del commit).
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 522 superados, 0 con error. `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- `/soak-test` aplazado hasta que exista SimCli (respuesta dada a la sesión sin ventana).
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04b (opción a); ningún cambio afecta a criterios ni alcance.
+- Sin subagente implementador: lo escribió la propia sesión (ahorro de tokens, `.claude/rules/sesiones.md`), con los mismos pasos.
+- No consta ejecución previa de `/story-readiness`.
+
+## Decisiones propias
+- `InternalsVisibleTo("TheGrass.Simulation.Tests")` va como atributo en `KeyedRandom.cs`, no en el `.csproj` (no estaba reclamado).
+- Las funciones internas que toman los bits se llaman `Reduce(bits, bound)` y `Succeeds(bits, num, den)`.
+- `bound` 0, denominador 0 y numerador mayor que el denominador lanzan `ArgumentOutOfRangeException`.
+- Sesgo de `Below` sin rechazo (menor que `bound` / 2⁶⁴) aceptado, como fija ADR-0005; con `bound` enorme deja de ser despreciable (anotado en el comentario).
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-002-azar-por-clave.md
