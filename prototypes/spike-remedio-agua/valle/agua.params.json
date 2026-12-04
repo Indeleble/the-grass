@@ -1,0 +1,102 @@
+{
+  "_nota": "SPIKE — NO PARA PRODUCCIÓN. Valores copiados de spike-agua-metodo-unico/config/params.json (propuestas de las especificaciones) o fijados con el usuario el 2026-11-27 (criterios). Manning, g, CFL y los umbrales numéricos son técnicos del spike, no de balance.",
+  "agua": {
+    "g": 9.81,
+    "manning_n": 0.035,
+    "alfa_cfl": 0.7,
+    "dt_min_s": 0.02,
+    "dt_max_s": 4.0,
+    "profundidad_min_flujo_m": 0.0001,
+    "profundidad_activa_m": 0.0005,
+    "tamano_trozo": 16,
+    "activacion_cada_subpasos": 8,
+    "margen_cfl_relativo": 0.1,
+    "margen_cfl_m": 0.05,
+    "paso_mundo_s": 60,
+    "caudal_primavera_m3s": 0.3,
+    "caudal_verano_m3s": 0.03,
+    "factor_pico_crecida": 4,
+    "dias_por_estacion": 15,
+    "dias_naturales_por_anio": 365.25,
+    "estaciones_por_anio": 4,
+    "lamina_tormenta_mm": 20,
+    "profundidad_visible_min_m": 0.05,
+    "unidad_agua_l": 0.1
+  },
+  "multires": {
+    "factor": 4,
+    "profundidad_lamina_m": 0.05,
+    "rugosidad_cauce_m": 0.15,
+    "pasos_para_engrosar": 5,
+    "histeresis_engrosar": 0.5,
+    "max_subpasos_gruesos": 8,
+    "trozo_bloques": 4
+  },
+  "lts": {
+    "_nota": "spike-agua-render-paso-local (2026-11-27): paso local en el tiempo (S5) y retardo de la lectura asíncrona (S4). Técnicos del spike.",
+    "niveles_max": 3,
+    "retardo_subpasos_gpu": 3,
+    "margen_nivel_sensibilidad_m": 0.01
+  },
+  "remedio": {
+    "_nota": "S-7g (2026-12-04): núcleo de ADR-0001 (alfa 0,85, R = 8) y remedio de S-7f (factor_cfl_2d 0,8, theta 0,9). th_h_m: variante con lámina mínima [PREGUNTA: aplicada la recomendada — 0,10 m, ver la ficha]. El alfa_cfl 0,7 de arriba es el de la referencia int de S-4.",
+    "alfa_adr": 0.85,
+    "retardo_r": 8,
+    "factor_cfl_2d": 0.8,
+    "theta": 0.9,
+    "th_h_m": 0.1
+  },
+  "tiempo": {
+    "duracion_dia_real_s": 240,
+    "velocidades": [1, 2, 5, 10, 20, 50],
+    "velocidad_objetivo": 10
+  },
+  "presupuesto": {
+    "fraccion_cpu_max": 0.25,
+    "hilos_referencia": 16,
+    "mascara_afinidad": 65535,
+    "gpu_ms_por_fotograma": 4,
+    "fps": 60
+  },
+  "fidelidad": {
+    "lado_m": 1000,
+    "celda_ref_m": 0.5,
+    "celda_cand_m": 2,
+    "ruido_amplitud_m": 0.1,
+    "jitter_centro_m": 0,
+    "caras_control_x_m": [248, 496, 752],
+    "horas_calentamiento": 0.5,
+    "horas_subida": 1,
+    "horas_meseta": 2,
+    "horas_bajada": 1,
+    "horas_final": 1,
+    "margen_borde_m": 150,
+    "iou_min": 0.9,
+    "error_pico_max": 0.05
+  },
+  "coste": {
+    "lado_m": 4000,
+    "celda_m": 2,
+    "horas_calentamiento": 4,
+    "pasos_medidos": 20,
+    "repeticiones": 5
+  },
+  "tormenta": {
+    "fracciones_escorrentia": [1.0, 0.25, 0.05],
+    "escala_parche_m": 60,
+    "pasos_coste": 120,
+    "lado_fidelidad_m": 1000,
+    "horas_fidelidad": 3,
+    "fraccion_fidelidad": 1.0
+  },
+  "depresiones": {
+    "lado_m": 1000,
+    "celda_m": 2,
+    "radio_charcas_m": [10, 18, 30],
+    "profundidad_charcas_m": [0.8, 1.5, 2.0],
+    "dy_charcas_m": [150, -170, 260],
+    "x_charcas_m": [300, 550, 780],
+    "lluvias_mm": [20, 60],
+    "horas_drenaje": 6
+  }
+}
