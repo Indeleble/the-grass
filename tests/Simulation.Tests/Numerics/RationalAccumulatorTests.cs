@@ -92,6 +92,41 @@ public class RationalAccumulatorTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new RationalAccumulator(remainder, CalendarFactor));
     }
 
+    // CA-N003-3. A save taken during a pause only knows the zero factor, not the one that left the remainder.
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(79L)]
+    [InlineData(long.MaxValue)]
+    public void Constructor_ZeroFactor_KeepsAnyNonNegativeRemainder(long remainder)
+    {
+        var fromDefault = new RationalAccumulator(remainder, default);
+        var fromZeroOverOne = new RationalAccumulator(remainder, new Ratio(0, 1));
+
+        Assert.Equal((remainder, remainder), (fromDefault.Remainder, fromZeroOverOne.Remainder));
+    }
+
+    // CA-N003-3, CA-N003-5
+    [Theory]
+    [InlineData(-1L)]
+    [InlineData(long.MinValue)]
+    public void Constructor_NegativeRemainderWithZeroFactor_ThrowsArgumentOutOfRangeException(long remainder)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new RationalAccumulator(remainder, default));
+    }
+
+    // CA-N003-3
+    [Fact]
+    public void Constructor_RebuiltDuringAPause_ContinuesTheSameSequenceAfterIt()
+    {
+        var original = default(RationalAccumulator);
+        TakeSeries(ref original, 1000);
+
+        var rebuilt = new RationalAccumulator(original.Remainder, default);
+        rebuilt.Take(7, default);
+
+        Assert.Equal(TakeSeries(ref original, 1000), TakeSeries(ref rebuilt, 1000));
+    }
+
     // CA-N003-4. amount * 3 does not fit in a long but the quotient by 4 does.
     [Fact]
     public void Take_ProductWiderThanLong_IsExact()
