@@ -51,20 +51,40 @@ file static class ForbiddenApis
 
     private const string IntrinsicsNamespace = "System.Runtime.Intrinsics.";
 
-    private static readonly FrozenSet<string> Types =
-        FrozenSet.ToFrozenSet([Float, "System.MathF", "System.Numerics.Vector", "System.Numerics.Vector`1"]);
-
-    private static readonly FrozenSet<string> MathMembers = FrozenSet.ToFrozenSet(
+    // The System.Numerics structs are float32 storage and arithmetic under another name.
+    private static readonly FrozenSet<string> Types = FrozenSet.ToFrozenSet(
     [
-        "Exp", "Log", "Log2", "Log10", "Pow", "Sin", "Cos", "Tan", "Asin", "Acos", "Atan", "Atan2",
-        "Sinh", "Cosh", "Tanh", "Cbrt", "FusedMultiplyAdd",
+        Float, "System.MathF", "System.Numerics.Vector", "System.Numerics.Vector`1",
+        "System.Numerics.Vector2", "System.Numerics.Vector3", "System.Numerics.Vector4",
+        "System.Numerics.Quaternion", "System.Numerics.Plane",
+        "System.Numerics.Matrix3x2", "System.Numerics.Matrix4x4",
+    ]);
+
+    // Every door to the same operations: Math, double itself and the generic math interfaces declaring them.
+    private static readonly FrozenSet<string> MemberOwners = FrozenSet.ToFrozenSet(
+    [
+        "System.Math", "System.Double",
+        "System.Numerics.IExponentialFunctions`1", "System.Numerics.ILogarithmicFunctions`1",
+        "System.Numerics.IPowerFunctions`1", "System.Numerics.ITrigonometricFunctions`1",
+        "System.Numerics.IHyperbolicFunctions`1", "System.Numerics.IRootFunctions`1",
+        "System.Numerics.IFloatingPointIeee754`1",
+    ]);
+
+    private static readonly FrozenSet<string> Members = FrozenSet.ToFrozenSet(
+    [
+        "Exp", "ExpM1", "Exp2", "Exp2M1", "Exp10", "Exp10M1",
+        "Log", "LogP1", "Log2", "Log2P1", "Log10", "Log10P1", "Pow",
+        "Sin", "Cos", "Tan", "SinCos", "SinPi", "CosPi", "TanPi", "SinCosPi",
+        "Asin", "Acos", "Atan", "Atan2", "AsinPi", "AcosPi", "AtanPi", "Atan2Pi",
+        "Sinh", "Cosh", "Tanh", "Asinh", "Acosh", "Atanh",
+        "Cbrt", "Hypot", "RootN", "FusedMultiplyAdd", "ReciprocalEstimate", "ReciprocalSqrtEstimate",
     ]);
 
     public static bool IsForbiddenType(string typeName) =>
         Types.Contains(typeName) || typeName.StartsWith(IntrinsicsNamespace, StringComparison.Ordinal);
 
     public static bool IsForbiddenMember(string typeName, string memberName) =>
-        typeName == "System.Math" && MathMembers.Contains(memberName);
+        MemberOwners.Contains(typeName) && Members.Contains(memberName);
 }
 
 file sealed class TypeScan
@@ -188,13 +208,13 @@ file sealed class TypeScan
 
     private void Report(string memberName, ForbiddenUseKind kind, IEnumerable<string> names)
     {
-        // Math members arrive already qualified, so they are not types and need their own check.
-        var forbidden = names.Where(name => ForbiddenApis.IsForbiddenType(name) || IsQualifiedMathMember(name));
+        // Referenced members arrive already qualified, so they are not types and need their own check.
+        var forbidden = names.Where(name => ForbiddenApis.IsForbiddenType(name) || IsQualifiedForbiddenMember(name));
 
         _found.AddRange(forbidden.Select(api => new ForbiddenUse(_typeName, memberName, kind, api)));
     }
 
-    private static bool IsQualifiedMathMember(string name)
+    private static bool IsQualifiedForbiddenMember(string name)
     {
         var dot = name.LastIndexOf('.');
         return dot > 0 && ForbiddenApis.IsForbiddenMember(name[..dot], name[(dot + 1)..]);
@@ -225,7 +245,10 @@ file sealed class TypeScan
             : TypeNameProvider.Flatten(member.DecodeMethodSignature(_names, null));
         var memberName = _metadata.GetString(member.Name);
 
-        return parent.Concat(signature).Concat(parent.Select(typeName => $"{typeName}.{memberName}"));
+        // The declaring type comes first; any other parent name is a generic argument and owns nothing.
+        var qualified = parent.Take(1).Select(typeName => $"{typeName}.{memberName}");
+
+        return parent.Concat(signature).Concat(qualified);
     }
 
     private IEnumerable<string> NamesInGenericCall(MethodSpecification call) =>
