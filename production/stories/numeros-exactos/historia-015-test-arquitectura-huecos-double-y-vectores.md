@@ -1,7 +1,7 @@
 # Historia 015: El test de arquitectura tapa las otras puertas a las matemáticas no deterministas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -91,7 +91,22 @@ Con error! - Con error:    65, Superado:    51, Omitido:     0, Total:   116
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A: solo añade tests.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6, más el de rendimiento (aplazados: ninguno) · **Desviaciones**: ninguna bloqueante; sin soak (la historia solo añade tests; el usuario acepta cerrar sin él hasta que exista SimCli) · **Evidencias**: tras `git merge main` (con azar-determinista 001), build 0 advertencias, `dotnet format --verify-no-changes` sin cambios, 399/399 tests; test (`6cb2f8d`) antes que la implementación (`c4e3b76`)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+### Sugerencias de la revisión (no obligatorias)
+1. Siguen sin detectarse `System.Numerics.Complex`, `System.Half`, `NFloat` y `BigInteger.Log`/`Log10` (deducido leyendo el código, sin test). Pendiente de decisión del usuario; no se anota como deuda.
+2. Los comentarios de `ForbiddenApiScanner.cs:28` y `ForbiddenNumericFixtures.cs:9` citan solo ADR-0004 D5/D6 y la lista ya es más amplia.
+3. Si los tests crecen, separar por familias la clase de tests y los fixtures.
+
+## Decisiones fuera del diseño
+Son decisiones menores: se quedan con la recomendada y se enseñarán juntas al cerrar la épica.
+- Una sola lista de miembros para `System.Math`, `System.Double` y las siete interfaces que los declaran (`ForbiddenApis`) · se queda, 2026-12-04
+- Un miembro referenciado se atribuye solo a su tipo declarante, no a los argumentos genéricos de este (`ForbiddenApiScanner.cs`; guarda en `AllowedDoubleFixture`) · se queda, 2026-12-04
+- Los tests cubren los 41 miembros de la lista en `double`, y uno por cada interfaz (`ForbiddenNumericApiTests.cs`) · se queda, 2026-12-04
