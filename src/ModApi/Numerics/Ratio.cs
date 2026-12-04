@@ -5,6 +5,9 @@ namespace TheGrass.ModApi.Numerics;
 /// <summary>Exact fraction of two <see cref="long"/> values (ADR-0004).</summary>
 public readonly record struct Ratio
 {
+    // Stored shifted so that the zeroed memory of default(Ratio) reads as 0/1.
+    private readonly long _denominatorMinusOne;
+
     public Ratio(long numerator, long denominator)
     {
         if (denominator == 0)
@@ -19,12 +22,12 @@ public readonly record struct Ratio
         Int128 divisor = GreatestCommonDivisor(Int128.Abs(signedNumerator), positiveDenominator);
 
         Numerator = checked((long)(signedNumerator / divisor));
-        Denominator = checked((long)(positiveDenominator / divisor));
+        _denominatorMinusOne = checked((long)(positiveDenominator / divisor)) - 1;
     }
 
     public long Numerator { get; }
 
-    public long Denominator { get; }
+    public long Denominator => _denominatorMinusOne + 1;
 
     /// <summary>Parses unsigned digits with an optional decimal point, e.g. "4" or "0.25".</summary>
     public static Ratio ParseDecimal(ReadOnlySpan<char> text)
