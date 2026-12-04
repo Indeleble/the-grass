@@ -4,7 +4,7 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 
 | Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|
-| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 16 | 14 | 2 | 0 | Lista |
+| [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 16 | 15 | 1 | 0 | Lista |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 8 | 5 | 3 | 0 | Lista |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 17 | 4 | 13 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 0 | 15 | 0 | Lista |
@@ -15,7 +15,7 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 0 | 14 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 0 | 13 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **162** | **26** | **130 (6)** | **6** | |
+| **Total** | | | **162** | **27** | **129 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -82,4 +82,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-26 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). numeros-exactos 009 está implementada y revisada, sin cerrar. Siguientes candidatas: registro-de-contenido 005 y bucle-y-hash 003. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
+27 historias cerradas e integradas (2026-12-04, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Siguientes candidatas: registro-de-contenido 005, bucle-y-hash 003 y azar-determinista 007. Pendiente de propagar: la F5 de clima pasa a −ln u (decisión del usuario, 2026-12-04). Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
