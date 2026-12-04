@@ -1,7 +1,7 @@
 # Historia 011: Test de superficie de `ModApi`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -86,7 +86,19 @@ Soak: no cambia la simulación (solo la versión de `ModApi` y tests).
 - Desbloquea: production/stories/azar-determinista/historia-008-azar-de-mods.md; production/stories/comandos/historia-015-comandos-en-modapi.md; production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A: no cambia la simulación
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: nada visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: aceptadas por el usuario: CA-N011-4 ya cubierto por tests anteriores (sin fallo inicial, `ReferenciasProhibidasTests.cs` sin tocar) y `ModApiSurface.cs` añadido a «Archivos»; implementado sin `godot-csharp-specialist`; sin `/story-readiness`. Avisos anotados como deuda (TD-065 a TD-071) · **Evidencias**: `ModApiSurfaceTests`, `ReferenciasProhibidasTests`; tras `git merge main`, 1249/1249 tests, `dotnet build` con 0 advertencias y `dotnet format --verify-no-changes` sin cambios; soak N/A (sin cambios de la rama en `src/Simulation` ni `data/`)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- La lista incluye los miembros `protected` de tipos no sellados, no los tipos anidados `protected` (`ModApiSurface.cs`) · se queda, 2026-12-04 (recomendada)
+- De las constantes se anota la firma, no el valor; de los miembros de enum, también el valor (`ModApiSurface.cs`) · se queda, 2026-12-04 (recomendada)
+- Cuentan como firma los nombres de parámetro, los valores por defecto, `params`/`ref`/`in`/`out`, `init` y las restricciones genéricas; la nulabilidad de referencias no (`ModApiSurface.cs`) · se queda, 2026-12-04 (recomendada)
+- La lista dorada se lee del árbol de fuentes con `[CallerFilePath]` y no se regenera sola (`ModApiSurfaceTests.cs`) · se queda, 2026-12-04 (recomendada)
+- `ModApi.csproj` repite la versión en literales y un test compara la del ensamblado (`ModApi.csproj`) · se queda, 2026-12-04 (recomendada)
+- La versión queda en `0.1.0` (`ModApiInfo.cs`) · se queda, 2026-12-04 (recomendada)
