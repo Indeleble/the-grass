@@ -1,13 +1,13 @@
 # Historia 005: Descriptores de proceso y orden topológico
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-005-orden-de-procesos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-005
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12 y «Pendiente de arquitectura» (órdenes y repetición)
@@ -31,6 +31,8 @@
 
 ## Notas de implementación
 - Los descriptores se declaran en código. La lista dorada del MVP la fijan las épicas de cada sistema al registrar sus procesos reales.
+- Nota posterior de ADR-0002 (2026-12-03): la lista dorada incluye `avisos.inundaciones` y `avisos.reinicio_estacion` (fase 3, diferidos) y `avisos.resolver` (fase 6).
+- `[PREGUNTA: aplicada la recomendada: el ID sigue la convención de ADR-0005 y ADR-0007 (ASCII en minúsculas y «_», que cita D4). «Z» (CA-B005-2) no puede ser un ID y se rechaza; el desempate ordinal se prueba con un par en el que ordinal y cultural difieren («x1» antes que «x_»)]`
 
 ## Fuera de alcance
 - Historia 006: ejecutar las fases.
@@ -46,11 +48,21 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Loop" --logger "console;verbosity=minimal"` (solo firmas; compila)
+```
+Con error TheGrass.Simulation.Tests.Loop.ProcessScheduleTests.Build_RepeatedId_ThrowsNamingIt
+ System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Loop.ProcessDescriptor..ctor(...)
+Con error ...ProcessScheduleTests.Descriptor_IdNotOfTheForm_ThrowsArgumentException(id: "agua paso")
+ Expected: typeof(System.ArgumentException)
+ Actual:   typeof(System.NotImplementedException)
+```
+Los demás tests nuevos fallan igual (`NotImplementedException` en el constructor de `ProcessDescriptor`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
-- Condición previa (permiso del usuario, no concedido): crear las carpetas nuevas `src/Simulation/Loop/` y `tests/Simulation.Tests/Loop/`.
+- Condición previa (permiso del usuario, **concedido el 2026-12-04**): crear las carpetas nuevas `src/Simulation/Loop/` y `tests/Simulation.Tests/Loop/`.
 - Desbloquea: historia 006 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
