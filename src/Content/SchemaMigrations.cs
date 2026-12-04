@@ -75,7 +75,7 @@ public sealed class SchemaMigrations(int currentVersion)
     private static string StepFailed(long version, Exception exception) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"la migración desde «version_esquema» {version} ha fallado ({exception.GetType().Name}: {exception.Message})");
+            $"la migración desde «version_esquema» {version} ha fallado ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
 
     // Checked before any step runs, so a chain with a gap does not change anything.
     private string? WhyUnreachable(long version)
