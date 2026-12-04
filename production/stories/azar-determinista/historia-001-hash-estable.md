@@ -1,13 +1,13 @@
 # Historia 001: xxHash64 propio y hash estable de textos
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-001-hash-estable
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-001
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), regla 1 (la semilla es un texto); criterios de ADR-0005 («Criterios de validación» 1)
@@ -19,8 +19,8 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: xxHash64 propio, solo `ulong`, con vectores oficiales.
-- Prohibido: `string.GetHashCode`; `Simulation` no normaliza ni recorta el texto de la semilla.
+- Obligatorio: xxHash64 propio, solo `ulong`, con vectores oficiales (A-0005); `StableHash` vive en `Simulation` (A-0021 D1, A-0004 nota 2026-12-03); vectores dorados de xxHash64 en los tests (A-0004, A-0005).
+- Prohibido: `string.GetHashCode`, `System.Random`, `Random.Shared`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount` (A-0005); `System.Runtime.Intrinsics` y `Vector<T>` (A-0004); `Simulation` no normaliza ni recorta el texto de la semilla (A-0009 D7).
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -49,11 +49,26 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Randomness" --logger "console;verbosity=minimal"`
+
+Tests: `XxHash64Tests` (`Hash_OfficialSanityVector_MatchesBitForBit` ×9, `Hash_SliceAtUnalignedOffset_MatchesOfficialVector` ×3) y `StableHashTests` (`OfText_EmptyText_IsOfficialEmptyVector`, `OfText_AnyText_…` ×3, `OfText_LongText_…` ×3, `OfText_UnderAnyCulture_IsTheSame` ×4, `OfText_NfcAndNfdForms_HashDifferently`, `OfText_BorderWhitespace_IsNotTrimmed` ×3).
+
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Randomness.XxHash64.Hash(ReadOnlySpan`1 data, UInt64 seed)
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Randomness.StableHash.OfText(ReadOnlySpan`1 text)
+Con error! - Con error: 27, Superado: 0, Omitido: 0, Total: 27
+```
+
+**Vectores oficiales**: repositorio `Cyan4973/xxHash`, etiqueta `v0.8.2`, `cli/xsum_sanity_check.c` (`XSUM_XXH64_testdata`, `XSUM_fillTestBuffer`, `PRIME32` y `PRIME64`), descargado el 2026-12-04. La tabla XXH64 cubre longitudes 0, 1, 4, 14 y 222 con semillas 0 y `PRIME32`. No hay vector oficial de la longitud 32 exacta ni de sus vecinas (31, 33): ese borde queda sin verificar contra una fuente ajena.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (piloto del flujo)
-- Condición previa (permiso del usuario, no concedido todavía): crear las carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`.
+- Condición previa (permiso del usuario, **concedido el 2026-12-04**): crear las carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`.
 - Desbloquea: historias 002 y 005 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
