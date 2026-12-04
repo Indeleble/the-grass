@@ -1,13 +1,13 @@
 # Historia 003: Días naturales y factor de calendario exactos
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/bucle-y-hash-003-dias-naturales-y-factor
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-003
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 3 a 5 y F2
@@ -19,7 +19,9 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: factores no enteros como `Ratio`; ninguna división pierde el resto.
+- Obligatorio: contador `long`; fecha y hora derivadas en enteros y `Ratio` (A-0002 D1).
+- Obligatorio: factores no enteros como `Ratio`; ninguna división pierde el resto (A-0004 D3).
+- Obligatorio: `Ratio` es el de `TheGrass.ModApi.Numerics`, una sola implementación (A-0021 D1).
 - Prohibido: acumular días naturales en `double`.
 - Límite: sin presupuesto propio.
 
@@ -47,6 +49,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Time/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NaturalDaysTests" --logger "console;verbosity=minimal"` con solo las firmas (`Calendar.Factor` y `NaturalDays.At`): build sin warnings y fallan 19 de 19 (por ejemplo `Factor_IsAnExactRatio`, `DaysFromMidnight_GiveTheExactNaturalDays`, `ClosingDay1_CountsOnlyThePartialDay`, `StartingYear2_YearOneIsShortByThePartialDay`, `NegativeStepCounter_IsRejected`). Líneas del fallo:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Time.NaturalDays.At(Calendar calendar, Int64 stepCount) in ...\src\Simulation\Time\NaturalDays.cs:line 10
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Time.Calendar.get_Factor() in ...\src\Simulation\Time\Calendar.cs:line 37
+Con error:    19, Superado:     0, Omitido:     0, Total:    19
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

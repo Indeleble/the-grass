@@ -1,4 +1,5 @@
 using System;
+using TheGrass.ModApi.Numerics;
 
 namespace TheGrass.Simulation.Time;
 
@@ -31,6 +32,9 @@ public sealed class Calendar
         _daysPerSeason = daysPerSeason;
         _startSecondOfDay = startSecondOfDay;
     }
+
+    /// <summary>Natural days that one day of the game is worth (partida/tiempo, F2).</summary>
+    public Ratio Factor => throw new NotImplementedException();
 
     /// <summary>The date after <paramref name="stepCount"/> steps since the start of the game.</summary>
     public WorldDate DateAt(long stepCount)
