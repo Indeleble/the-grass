@@ -1,13 +1,13 @@
 # Historia 002: `KeyedRandom`: clave de forma fija e índice con SplitMix64
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/azar-determinista-002-azar-por-clave
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-002
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), regla 1 y «Pendiente de arquitectura» (clave de los fundadores); criterios de ADR-0005 («Criterios de validación» 1, 2, 3 y 10)
@@ -19,8 +19,8 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: azar por clave sin estado; `KeyedRandom` inyectado, nunca estático; clave = propósito + tres palabras; tiempo como entero.
-- Prohibido: generador con estado, `System.Random`, `DateTime`; meter en la clave el entero de carga, una posición en lista o el tiempo real.
+- Obligatorio: azar por clave sin estado (xxHash64 propio, solo `ulong`, e índice con SplitMix64); `KeyedRandom` inyectado, nunca estático; `StableHash`, `KeyedRandom`, `WorldSeed` y `RollKey` en `Simulation`; clave = propósito + tres palabras: IDs de contenido como hash de su texto, entidades por su id, tiempo como entero.
+- Prohibido: generador con estado, `System.Random`, `Random.Shared`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount`, `string.GetHashCode`; meter en la clave el entero de carga, una posición en lista o el tiempo real; la misma clave e índice para dos decisiones; que `Simulation` normalice o recorte el texto de la semilla.
 - Límite: estimación de 10–20 ns por H y 2–3 ns por índice (sin presupuesto aprobado).
 
 ## Criterios de aceptación
@@ -53,6 +53,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SplitMix64Tests|FullyQualifiedName~KeyedRandomTests"` con solo las firmas:
+```
+SplitMix64Tests.Output_RosettaCodeVectors_MatchBitForBit [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+    at TheGrass.Simulation.Randomness.SplitMix64.Output(UInt64 state, UInt32 index)
+KeyedRandomTests.Bits_GoldenTable_MatchesBitForBit(seed: "the-grass", purpose: "partida.fundador", ...) [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+    at TheGrass.Simulation.Randomness.WorldSeed.FromText(ReadOnlySpan`1 text)
+Con error! - Con error: 26, Superado: 1, Omitido: 0, Total: 27
+```
+El único que pasa es `KeyedRandom_HasNoWritableField`: es una guarda estructural (una clase sin campos ya la cumple), no una prueba de comportamiento.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
