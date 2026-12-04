@@ -25,11 +25,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-AZ006-1: GIVEN 10⁶ tiradas con entidades consecutivas, y lo mismo con días e índices THEN la uniformidad (ji cuadrado por intervalos) está dentro de la tolerancia del test.
-- [ ] CA-AZ006-2: GIVEN pares de claves vecinas (entidad, día, índice) THEN la correlación está dentro de la tolerancia del test.
-- [ ] CA-AZ006-3: GIVEN una fuente defectuosa de prueba (devuelve la propia clave) THEN la batería la rechaza.
-- [ ] Determinismo: semilla fija; el resultado de la batería es el mismo en cada ejecución.
-- [ ] Rendimiento: la batería tarda menos de 30 s (valor técnico del test).
+- [x] CA-AZ006-1: GIVEN 10⁶ tiradas con entidades consecutivas, y lo mismo con días e índices THEN la uniformidad (ji cuadrado por intervalos) está dentro de la tolerancia del test. — `Uniformity_ConsecutiveKeys_IsWithinTolerance` (3 ejes), `Uniformity_EveryRollInOneInterval_GivesTheLargestChiSquare`
+- [x] CA-AZ006-2: GIVEN pares de claves vecinas (entidad, día, índice) THEN la correlación está dentro de la tolerancia del test. — `NeighborCorrelation_ConsecutiveKeys_IsWithinTolerance` (3 ejes), `NeighborCorrelation_OppositeNeighbors_IsRejected`
+- [x] CA-AZ006-3: GIVEN una fuente defectuosa de prueba (devuelve la propia clave) THEN la batería la rechaza. — `Run_SourceThatReturnsTheKey_FailsEveryCheck`
+- [x] Determinismo: semilla fija; el resultado de la batería es el mismo en cada ejecución. — `Run_SameSeedTwice_GivesTheSameResult`
+- [x] Rendimiento: la batería tarda menos de 30 s (valor técnico del test). — `Run_WholeBattery_FitsTheTimeBudget`
 
 ## Notas de implementación
 - Tolerancias como constantes técnicas del test, con comentario.
@@ -57,6 +57,14 @@ Con error! - Con error:    11, Superado:     0, Omitido:     0, Total:    11
 ```
 Los 11 tests fallan por la misma razón (`Uniformity`, `NeighborCorrelation` o `Run` sin implementar).
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → 1154 pasan, 0 fallan. `dotnet build`: 0 advertencias. `dotnet format --verify-no-changes`: sin cambios. La batería entera (`Run`) tarda menos de 1 s. `KeyedRandom` la supera con las tolerancias fijadas antes de la primera ejecución.
+
+## Desviaciones
+- Sin `/soak-test`: no cambia la simulación (solo tests) y SimCli aún no existe.
+- Implementada por la propia sesión, sin subagente (regla de ahorro de tokens de `.claude/rules/sesiones.md`).
+- `/story-readiness` no consta ejecutada.
+- La cita «Pruebas: tiempo/pruebas.md, CA-01» no trata de esta batería (CA-01 es la duración del día de juego); la batería responde al criterio de validación 7 de ADR-0005. No se toca la especificación.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c.
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-002-azar-por-clave.md
