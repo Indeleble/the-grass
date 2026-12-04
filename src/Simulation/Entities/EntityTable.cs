@@ -45,6 +45,18 @@ public sealed class EntityTable<TId>
 
     public TId IdAt(int row) => _ids[row];
 
+    public int MarkedCount => throw new NotImplementedException();
+
+    public LiveRows<TId> LiveRows => throw new NotImplementedException();
+
+    public bool IsRemoved(int row) => throw new NotImplementedException();
+
+    public void MarkRemoved(int row) => throw new NotImplementedException();
+
+    public void Compact() => throw new NotImplementedException();
+
+    public void EnsureNoMarkedRows() => throw new NotImplementedException();
+
     public bool TryGetRow(TId id, out int row)
     {
         var found = Ids.BinarySearch(new ById(id.Value));

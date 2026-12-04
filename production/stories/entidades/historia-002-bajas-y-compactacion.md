@@ -1,13 +1,13 @@
 # Historia 002: Bajas marcadas y compactación en orden
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-002-bajas-y-compactacion
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-entidades-002
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), bajas de colonos; criterios de ADR-0006
@@ -46,6 +46,19 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~Entities.CompactionTests --logger "console;verbosity=minimal"` (solo firmas con `NotImplementedException`). Fallan los 30 casos de `CompactionTests`: 23 con la excepción directa y 7 con una aserción `Throws` que recibe `NotImplementedException`.
+
+```
+Compact_WithoutMarks_ChangesNothing(rows: 0) [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Entities.EntityTable`1.Compact()
+MarkRemoved_RowOutsideTheTable_Throws(row: 3) [FAIL]
+   Expected: typeof(System.ArgumentOutOfRangeException)
+   Actual:   typeof(System.NotImplementedException)
+Con error! - Con error:    30, Superado:     0, Omitido:     0, Total:    30
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
