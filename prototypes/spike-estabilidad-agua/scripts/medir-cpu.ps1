@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Force $res | Out-Null
 dotnet build (Join-Path $sim 'Canales.csproj') -c Release -nologo -v q | Out-Null
 $dll = Join-Path $sim 'bin\Release\net8.0\Canales.dll'
 $combo = 'pa=0.8,theta=0.9'   # part A choice (Rα × 0.8 + Rθ 0.9)
-$comboB = 'pa=0.8,theta=0.9,cl=1' # + part B choice (CL β = 1)
+$comboB = 'pa=0.8,theta=0.9,cl=1' # + CL (measured in t2/t3 and in the first t4; discarded: it spills water onto the field)
 $runs = [ordered]@{}
 # 1. isolation (A0) and replica
 $runs['t1-iso'] = @(, @('estab', '--which', 'iso'))

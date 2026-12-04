@@ -1,0 +1,25 @@
+# godot=4.7.2-stable (official) driver=vulkan video_adapter='NVIDIA GeForce RTX 4070 Laptop GPU' dotnet=10.0.15 args=out=C:\GameDev\The Grass\.claude\worktrees\spike-estabilidad-agua\prototypes\spike-estabilidad-agua\resultados\2026-12-04-gpu-estabcoste.txt bench=canales mode=estabcoste rem=theta=0.9,cl=1
+# device='NVIDIA GeForce RTX 4070 Laptop GPU' (local RenderingDevice, no render)
+ESTABCOSTE sheet 0,05 m everywhere, dt 0,4 s, warm 30, 3 passes x 200 substeps interleaved; theta=0,9 th_h=0 CL beta=1
+ESTABCOSTE 4km-N0 none: ms_per_substep median=0.807 max=1.010 passes=1.010/0.807/0.761 vs_none=0.0% vs_TFx=4.92% imbalance=0
+ESTABCOSTE 4km-N0 TFx: ms_per_substep median=0.769 max=1.018 passes=1.018/0.764/0.769 vs_none=-4.7% vs_TFx=0.00% imbalance=0
+ESTABCOSTE 4km-N0 TFx+theta: ms_per_substep median=0.744 max=0.850 passes=0.850/0.740/0.744 vs_none=-7.7% vs_TFx=-3.17% imbalance=0
+ESTABCOSTE 4km-N0 TFx+CL: ms_per_substep median=0.767 max=0.883 passes=0.883/0.766/0.767 vs_none=-4.9% vs_TFx=-0.24% imbalance=0
+ESTABCOSTE 4km-N0 TFx+theta+CL: ms_per_substep median=0.740 max=0.855 passes=0.855/0.740/0.739 vs_none=-8.3% vs_TFx=-3.79% imbalance=0
+ESTABCOSTE 4km-N200 none: ms_per_substep median=0.839 max=1.006 passes=1.006/0.839/0.753 vs_none=0.0% vs_TFx=10.24% imbalance=0
+ESTABCOSTE 4km-N200 TFx: ms_per_substep median=0.761 max=1.030 passes=1.030/0.761/0.761 vs_none=-9.3% vs_TFx=0.00% imbalance=0
+ESTABCOSTE 4km-N200 TFx+theta: ms_per_substep median=0.743 max=0.887 passes=0.887/0.743/0.743 vs_none=-11.4% vs_TFx=-2.28% imbalance=0
+ESTABCOSTE 4km-N200 TFx+CL: ms_per_substep median=0.766 max=0.880 passes=0.880/0.762/0.766 vs_none=-8.6% vs_TFx=0.74% imbalance=0
+ESTABCOSTE 4km-N200 TFx+theta+CL: ms_per_substep median=0.743 max=0.842 passes=0.842/0.742/0.743 vs_none=-11.4% vs_TFx=-2.34% imbalance=0
+ESTABCOSTE 4km-N200-agrupada none: ms_per_substep median=0.756 max=0.758 passes=0.758/0.756/0.755 vs_none=0.0% vs_TFx=-1.75% imbalance=0
+ESTABCOSTE 4km-N200-agrupada TFx: ms_per_substep median=0.770 max=0.771 passes=0.766/0.771/0.770 vs_none=1.8% vs_TFx=0.00% imbalance=0
+ESTABCOSTE 4km-N200-agrupada TFx+theta: ms_per_substep median=0.743 max=0.746 passes=0.743/0.746/0.741 vs_none=-1.7% vs_TFx=-3.44% imbalance=0
+ESTABCOSTE 4km-N200-agrupada TFx+CL: ms_per_substep median=0.765 max=0.767 passes=0.765/0.765/0.767 vs_none=1.2% vs_TFx=-0.60% imbalance=0
+ESTABCOSTE 4km-N200-agrupada TFx+theta+CL: ms_per_substep median=0.742 max=0.745 passes=0.739/0.742/0.745 vs_none=-2.0% vs_TFx=-3.68% imbalance=0
+ESTABCOSTE 4km-N2000 none: ms_per_substep median=0.759 max=0.861 passes=0.861/0.757/0.759 vs_none=0.0% vs_TFx=-3.32% imbalance=0
+ESTABCOSTE 4km-N2000 TFx: ms_per_substep median=0.785 max=0.873 passes=0.873/0.781/0.785 vs_none=3.4% vs_TFx=0.00% imbalance=0
+ESTABCOSTE 4km-N2000 TFx+theta: ms_per_substep median=0.823 max=0.909 passes=0.909/0.819/0.823 vs_none=8.4% vs_TFx=4.84% imbalance=0
+ESTABCOSTE 4km-N2000 TFx+CL: ms_per_substep median=0.787 max=0.804 passes=0.804/0.787/0.781 vs_none=3.7% vs_TFx=0.30% imbalance=0
+ESTABCOSTE 4km-N2000 TFx+theta+CL: ms_per_substep median=0.818 max=0.819 passes=0.816/0.819/0.818 vs_none=7.8% vs_TFx=4.21% imbalance=0
+MACHINE 2026-12-04 09:43:41 cpu_load=2% gpu=[0 %, 465 MHz, 46] other_dotnet_godot=0  (before)
+MACHINE 2026-12-04 09:44:07 cpu_load=1% gpu=[0 %, 2475 MHz, 50] other_dotnet_godot=0  (after)

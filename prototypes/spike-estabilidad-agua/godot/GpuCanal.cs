@@ -147,9 +147,10 @@ float eta(int i, int v, Ch c) {
     return zi + (float(v) - vt) * p.uToD;
 }
 
-float inertial(float q, float h, float slope, float kl, float qa) {
+// surf: surface face (theta applies there only; the channel is a 1D chain, as in the twin)
+float inertial(float q, float h, float slope, float kl, float qa, bool surf) {
 #if THETA_ON == 1
-    precise float num = h >= THETA_H ? THETA * q + (1.0 - THETA) * qa - p.g * h * p.dt * slope : q - p.g * h * p.dt * slope;
+    precise float num = surf && h >= THETA_H ? THETA * q + (1.0 - THETA) * qa - p.g * h * p.dt * slope : q - p.g * h * p.dt * slope;
 #else
     precise float num = q - p.g * h * p.dt * slope;
 #endif
@@ -181,7 +182,7 @@ int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, 
     precise float flux = 0.0;
     if (d < 2) {
         precise float ho = max(ei, ej) - max(z[i], z[j]);
-        if (ho > p.hmin) { precise float slope = (ej - ei) / p.dx; qo = limitQ(inertial(qo, ho, slope, 0.0, qa), ho, p.dx); flux += qo * (p.dx - W); } else qo = 0.0;
+        if (ho > p.hmin) { precise float slope = (ej - ei) / p.dx; qo = limitQ(inertial(qo, ho, slope, 0.0, qa, true), ho, p.dx); flux += qo * (p.dx - W); } else qo = 0.0;
     }
     if (W > 0.0) {
         precise float hr = max(ei, ej) - B;
@@ -191,7 +192,7 @@ int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, 
             precise float fe = (F != 0.0 && touch) ? B + 0.5 * hc : -3.0e38;
             precise float kk = touch ? K : 0.0;
             precise float slope = (max(ej, fe) - max(ei, fe)) / L;
-            qc = limitQ(inertial(qc, hc, slope, kk / (2.0 * L), 0.0), hc, L); flux += qc * W;
+            qc = limitQ(inertial(qc, hc, slope, kk / (2.0 * L), 0.0, false), hc, L); flux += qc * W;
         } else qc = 0.0;
     } else qc = 0.0; // S-7e: ADR-0020 D1
     int m = 0;

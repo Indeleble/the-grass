@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-03
 relacionados: [docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md, docs/20-arquitectura/agua-nucleo.md, docs/30-investigacion/spike-compuerta.md, docs/30-investigacion/spike-nucleo-canales.md, docs/30-investigacion/spike-acequias-libres.md]
 origen: decisión del usuario (2026-12-03) antes de las historias del agua; dos problemas que dejó S-7e («Pendiente» 1 y 2); sesión en paralelo spike-estabilidad-agua, sin usuario delante
-resultado: "(pendiente de medir)"
+resultado: "PARCIAL — dos causas (límite de Courant 2D del esquema y oscilación sostenida por los movimientos enteros); Rα ×0,8 + θ 0,9 las quita y deja la reapertura de GR/GK ≤ 1; incumple K8 con 2.000 acequias (+4,4 %) y K9 (+13–24 % de subpasos)"
 ---
 
 # Spike S-7f: ¿qué cambio del núcleo local-inercial (ADR-0001) o del planificador SCp (ADR-0020 D4) deja el Courant ≤ 1 al reabrir una compuerta y quita la oscilación de un depósito de agua quieta y profunda, con balance 0, el mismo hash y un coste ≤ 3 % sobre el núcleo TFx?
@@ -92,10 +92,133 @@ Notas posteriores a ADR-0001 (D8 α, `step_fused` de `agua-nucleo.md` §3, §4 �
 ## Registro de ejecución
 | Fecha | Commit | Comando | Resultado | Máquina |
 |---|---|---|---|---|
+| 2026-12-04 | fda1e40 | `scripts/medir-cpu.ps1` (t1-replica, t2, t3, t4 con CL) | `resultados/2026-12-04-cpu-*.txt` | CPU 0–13 % antes, sin otros `dotnet`/Godot |
+| 2026-12-04 | fda1e40 | `medir-cpu.ps1 -Only t1-iso` (repetida: la primera no corrió por un fallo del script) | `…-cpu-t1-iso.txt` | ídem |
+| 2026-12-04 | fda1e40 | `medir-cpu.ps1 -Only t4-combinacion` (combinación sin CL) | `…-cpu-t4-combinacion.txt` | ídem; **K11 posiblemente contaminado**: una corrida de diagnóstico (`libre rectas`) se solapó 09:14–09:35 |
+| 2026-12-04 | 23bf170 + corrección | `scripts/medir-gpu.ps1` (estab-sin, estab-con, estabcoste) | `…-gpu-*.txt`; la primera tanda (`*-v1-theta-en-canal.txt`) se descarta: el GLSL aplicaba θ también al caudal del canal | CPU 1–16 %, GPU 0–1 % antes |
+
+**Cambios en cómo se mide (los criterios no cambian):**
+- Se añadió una **réplica de diagnóstico** del núcleo de superficie (`estab --which replica`: doble precisión, sin muros ni tope, enteros sí/no, θ) para separar el esquema de los enteros. No estaba en la lista; es aislamiento de la tanda 1.
+- Se añadió **DA-0,1m** (lámina de 10 cm) como dato, fuera de la lista.
+- La tanda 4 se midió con la combinación **sin CL** (`pa=0.8,theta=0.9`), porque la tanda 3 descartó CL (ver B). La variante con CL queda en `…-t4-combinacion-con-cl.txt`.
+- K10 se lee con `scripts/comparar.py` (mismo comando sin remedio y con él, línea a línea).
+- La variante θ con lámina mínima (`th_h`) quedó programada en la gemela y la GPU, pero **no se midió**: no hizo falta (el vertido al campo lo causaba CL, no θ).
 
 ## Resultados
-(pendiente)
+
+### A — Depósito: aislamiento (tanda 1)
+| Caso (α) | Amplitud última hora (mm) | E última/segunda hora | Topes del donante tras 2R | Nivel medio frente a coronación (mm) |
+|---|---|---|---|---|
+| DQ 0,60 / 0,70 / 0,75 / 0,80 / 0,85 | 940 / 725 / 700 / 1.009 / 969 | 1,13 / 0,97 / 0,39 / 1,01 / 1,00 | 0,2–9,8 M | — |
+| DA 0,60 / 0,70 / 0,75 / 0,80 / 0,85 | 660 / 641 / 609 / 906 / 651 | 1,18 / 1,07 / 1,12 / 1,07 / 0,98 | 0,2–6,6 M | −44 / −85 / −94 / −149 / **−247** |
+| D1D, DA-n, DR, DA-2m, DA-0,3m (0,85) | 421 / 598 / 624 / 1.787 / 391 | ≈ 1 | 33 k – 11,8 M | −38 / −228 / −96 / −857 / −50 |
+| DQ1D con α 0,30 y 0,10 (diagnóstico) | 67 / 60 | 1,06 / 0,90 | 0 | — |
+
+Todas fallan, incluso con α 0,10 y en 1D: **H1 se refuta como causa única.** La réplica (`…-t1-replica.txt`) separa dos causas:
+
+| Réplica 20 × 20 (o 20 × 1), 4 h | Amplitud (mm) |
+|---|---|
+| coma flotante, α 0,85 | **NaN** (explota) |
+| coma flotante, α 0,75 / 0,70 / 0,60 / 0,30 | 1,7–2,8 / 1,2–1,8 / 1,1–1,8 / 0,9–1,5 (estable) |
+| coma flotante, 1D, α 0,85 | 1,9–4,7 (estable) |
+| **enteros de 0,1 L**, α 0,30 | **100–184** (ciclo límite) |
+| enteros, 1D, α 0,85 | crece hasta NaN a los 70 min |
+| enteros, α 0,60, θ 0,9 / 0,8 | 0,7–1,0 / 0,2–0,6 |
+| coma flotante, α 0,85, θ 0,9 / 0,7 | NaN |
+
+1. **Límite de Courant 2D (H1, confirmada como una de las dos causas).** El esquema adelante-atrás explota en 2D con α 0,85 y es estable con α ≤ 0,75 (C real ≈ 0,69 ≤ 1/√2), y en 1D con 0,85. θ no lo arregla.
+2. **Los movimientos enteros con resto sostienen la oscilación (causa nueva, análisis propio).** Con agua profunda la fricción no amortigua (va con |q|/h^{7/3} y q → 0) y el esquema es neutro. El resto por cara retrasa hasta 1 unidad lo que se mueve frente a lo que dice q: ese retraso hace de amortiguación negativa y mantiene un ciclo límite de 10–20 cm con cualquier α. La amplitud no baja con una unidad 100 veces menor en el núcleo completo (`--unit 0.001`: 1.046 mm), porque el tope del donante satura la amplitud cuando ya ha crecido. La fricción implícita (Rf) no cambia nada (tanda 2), como predecía H1.
+- El «nivel que baja 20 cm» de S-7e es esta oscilación: el aliviadero solo descarga en las crestas (DA: −247 mm).
+
+### A — Remedios (tanda 2, α 0,85; `…-t2-remedios.txt`)
+| Remedio | DQ amp (mm) / E | DA amp / E / nivel (mm) | DA-2m amp / E | DA-0,3m amp / E | Topes |
+|---|---|---|---|---|---|
+| Rθ 0,9 / 0,8 / 0,7 | 774 / 700 / 700 | 618 / 489 / 484 | 1.142 / 1.021 / 804 | 457 / 444 / 443 | millones |
+| Rf | 977 | 719 | 1.679 | 418 | millones |
+| Rα 1/√2 (α 0,60) | 843 / 1,13 | 674 / 1,34 | 1.695 | 310 | 0,1–0,5 M |
+| Rα ×0,88 + θ 0,9 | 700 | 558 | 1.098 | 1,5 / 1,07 | millones salvo 0,3 m |
+| **Rα 1/√2 + θ 0,9** | **1,2 / 1,07** | **1,1 / 0,95 / +21,7** | **1,0 / 1,00** | **1,7 / 0,98** | **0** |
+| **Rα ×0,8 (α 0,68) + θ 0,9** | **1,4 / 0,94** | **1,0 / 0,98 / +21,7** | **0,8 / 0,99** | **1,5 / 0,90** | **0** |
+| ídem: D1D / DR / DA-n / DA-0,1m | 0,12 / 1,2 / 1,0 / 4,0 mm; E 0,86 / 1,03 / 1,04 / 1,00 | | | | 0 |
+
+- Ningún remedio solo basta: hacen falta **los dos**, Rα para el límite 2D y θ para los enteros.
+- **Con Rα ×0,8 + θ 0,9 se cumplen K2–K5 en DA, DQ, DA-2m y DA-0,3m:** amplitud ≤ 1,5 mm (umbral 5), E ≤ 0,99, 0 topes, balance 0 y ninguna celda negativa. El nivel de DA queda 21,7 mm sobre la coronación, que es la carga del aliviadero; con A0 bajaba 247 mm. ×0,88 (α 0,75) no basta: el margen del planificador es fino.
+- En los casos fuera de K3 (DR, DA-n, DA-0,1m), E queda en 1,00–1,04 con amplitudes de 1–4 mm: es el ruido estacionario de los enteros. No crece.
+
+### B — Reapertura (tanda 3; `…-t3-reapertura.txt`)
+Courant máximo del canal tras 2R, en todas las fases:
+
+| Opción | S1 F2 / GK / GR | S2 F2 / GK / GR | Superficie S1 / S2 | Mayor cambio de Q_control |
+|---|---|---|---|---|
+| C0 | 1,41 / 1,21 / 1,21 | 1,90 / 1,02 / 1,02 | 0,75 / 0,84–1,24 | — |
+| CV | 1,21 / 1,21 / 1,21 | 1,14 / 0,96 / 0,88 | 0,75 / 0,96–1,06 | 5,6 % |
+| CE | 1,41 / 1,21 / 1,21 | 1,90 / 0,91 / 0,93 | 0,75 / 0,85–1,24 | 6,0 % |
+| CL | 1,00 / 1,00 / 1,00 | 1,00 / 1,00 / 1,00 | 0,75 / 1,00 | **51,9 %** (F2 con 0,1: 0,0206 → 0,0099) |
+| CF | 1,24 / 1,21 / 1,21 | 1,71 / 1,02 / 1,02 | 0,75 / 1,21–1,26 | 21,4 % |
+| **Rα ×0,8 + θ 0,9 (de A)** | 1,14 / **0,97 / 0,97** | 1,52 / **0,83 / 0,83** | **0,60 / 0,55–0,59** | 5,3 %¹ |
+| Rα ×0,8 + θ 0,9 + CL | 1,00 / 0,97 / 0,97 | 1,00 / 0,83 / 0,83 | 0,60 / 0,58 | 21,8 % (F2) |
+
+¹ El 5,3 % es la fase de reapertura de S2-GK: con C0 da 0,0285 y con el remedio 0,0300, que es el caudal de entrada. El resto de fases de GK y GR no cambian (≤ 0,1 %), y G1/G4 de S-7e siguen igual (dentro o fuera de la banda, como antes).
+
+- **H2 se refuta.** El pico de 1,21 de S1 está en la cara del depósito con el canal (celda 2,5) y es **la oscilación del depósito de S1** (6 × 20 m, Courant de superficie 0,75 > 0,707, 50 k topes), no la velocidad de la compuerta. Por eso CV y CE, que miran la compuerta, no lo bajan, y el remedio del depósito sí.
+- CL deja el Courant en 1,00 por construcción, pero ahoga el chorro de F2 y en la tanda 4 saca agua al campo (S-7c aislada: PASS → FAIL[M4] en 25 casos; compuerta: 11,6 m³ en el campo con la apertura 1). **Se descarta CL.** CF tampoco baja el pico.
+- F2 sigue por encima de 1 (1,14 / 1,52) con aperturas de 0,25 y 0,1 en régimen. No es la reapertura: es el chorro de F2. F2 no es la opción elegida (S-7e recomienda GR).
+
+### Combinación elegida: Rα ×0,8 + Rθ 0,9 (tanda 4; `…-t4-combinacion.txt`)
+- **K1 en S-7c:** Courant del canal en régimen ≤ 0,99 (S, U, EM, EMf; aislada y con río); en superficie, ≤ 0,47.
+- **K6:** hash de la gemela idéntico con 16, 16 y 1 hilos en DA, DQ, S1-GR y S2-GR, con y sin remedio. Balance 0.
+- **K10 (`scripts/comparar.py`):**
+  - S-7c: **25 FAIL[M2] → PASS**, 1 FAIL[M2,M3] → FAIL[M3] y **1 PASS → FAIL[M2,M3,M4]** (`recta-45 w=0.5 EMf [aislada]`; EMf no es la recomendada de S-7c). El caudal en régimen no cambia (0,0 %). En arcos, lo almacenado cambia ≤ 2,2 %.
+  - S-7b `linea`: todos los cambios de más de 1 % van hacia la referencia. Por ejemplo, SC aislada a 45°: caudal 0,0304/0,0285/0,0269 → 0,0300 en los tres controles y agua en el campo 39,8 → 10,4 m³; D aislada: campo 10,9–16,7 → 0 m³. Las opciones elegidas de S-7b no cambian más del 1 %.
+  - S-7 `conducto`: cambia mucho porque **el embalse de 60 × 60 m × 1,5 m también oscilaba** (C3KF: 6,1 M topes; Courant de superficie 1,44). Con el remedio, C3KF pasa de un caudal punta de 2,20 a 0,935 m³/s (el orificio de manual da ≈ 0,8) y de 6,1 M a 0,25 M topes; Courant 0,93/0,66; t50 de 56 a 59 min.
+  - `compuerta`: caudal y almacenado ≤ 0,1 %; Courant tras 2R 1,04 → 0,84.
+  - Lectura: K10 se incumple al pie de la letra (cambios > 1 %), pero todos van hacia la referencia salvo el caso de EMf.
+- **K9 (subpasos frente a C0, en régimen):** +24 % en S1 (68.160 → 84.480), +23 % en S2-GR y +13 % en DA. Es el coste de Rα: N₁ de superficie sube 1/0,8 = +25 % cuando manda el agua de superficie. **K9 (0 %) no se cumple.**
+- **K11 (gemela, ms por paso):** S1-GR 2,92 → 3,73; DA 5,36 → 4,15 (sin topes). Dato.
+
+### GPU (dispositivo local, RTX 4070 Laptop; `…-gpu-estab-*.txt`, `…-gpu-estabcoste.txt`)
+- **K7:** pasada 1 = 2 = repartida en 7 en DA, DQ y S2-GR, con y sin remedio. Volumen de la GPU frente a la gemela: 0 / 0 / 4·10⁻⁷ con remedio. Sin remedio, DA da −7,9·10⁻³, porque el caos amplifica la diferencia `cbrt`/`pow`. Gemela ≠ GPU bit a bit, como ya se sabía (D11).
+- **K8 (ms por subpaso, mediana de 3 × 200; dos tandas, la segunda con el núcleo corregido):**
+
+| Carga 4 km | TFx | +θ | +CL | +θ+CL |
+|---|---|---|---|---|
+| N0 | 0,764 | −3,7 % | −0,1 % | −3,7 % |
+| N200 dispersa | 0,762 | −2,4 % | −0,1 % | −2,6 % |
+| N200 agrupada | 0,770 | −3,4 % | −0,1 % | −3,7 % |
+| N2000 | 0,787 | **+4,4 %** (1.ª tanda: +4,8 %) | −0,5 % | +3,6 % |
+
+θ lee dos caudales viejos más por cara de superficie. Abarata tres cargas, probablemente por el código que genera el compilador (no se ha investigado), y encarece la de 2.000 acequias en +4,4 %. **K8 (≤ +3 %) se cumple en tres cargas y se incumple en N2000.** Rα no cambia el coste por subpaso: cambia el número de subpasos (K9).
+
+## Conclusión
+**Veredicto: PARCIAL.** La causa está aislada y hay un remedio que cumple los criterios de estabilidad (K1 en GR/GK y S-7c, K2–K7), pero incumple dos de coste: K8 con 2.000 acequias (+4,4 %) y K9 (+13–24 % de subpasos en régimen). Las dos incumplen por poco, y la decisión de pagarlas es del usuario. Una sola máquina.
+
+### Recomendación (ordenada por los datos; la elección es del usuario)
+1. **Rα ×0,8 + Rθ 0,9 (recomendada).** Es la única combinación medida que quita la oscilación (≤ 1,5 mm, 0 topes, el nivel del aliviadero correcto) y deja el Courant ≤ 1 en GR/GK y S-7c. Corrige de paso el embalse de S-7 y la reapertura de S-7e. Cuesta +25 % de subpasos donde manda el agua de superficie y hasta +4,4 % por subpaso con 2.000 acequias.
+2. **Rα 1/√2 + Rθ 0,9.** Cumple igual, con más margen (es el límite analítico), pero cuesta +41 % de subpasos.
+3. **Sin remedio.** Los embalses, depósitos y tomas oscilan 0,3–1,8 m y pierden nivel: no vale para obras hidráulicas.
+- **CL, CF, CV y CE no se recomiendan:** no bajan el pico, o lo bajan cambiando el caudal y vertiendo agua al campo.
+
+### Propuesta de nota para ADR-0001 (modo admin; la elección es del usuario)
+> **Nota (2026-12-04, S-7f):** el núcleo local-inercial tiene dos inestabilidades en agua quieta y profunda. (1) Courant 2D: el planificador de superficie usa `α_sup = α · factor_cfl_2d` (`factor_cfl_2d` = 0,8 en datos; α sigue siendo 0,85); el del canal (cadena 1D) no cambia. (2) Los movimientos enteros con resto sostienen un ciclo límite: el caudal de superficie lleva la difusión θ de de Almeida et al. (2012), con `θ = 0,9` en datos y numerador `θ·q + (1 − θ)·(q_ant + q_sig)/2 − g·h·Δt·S` (caudales viejos de las caras vecinas en la misma dirección; en el borde, el propio). No se aplica al canal. Balance 0 y hash sin cambios. Coste: +25 % de subpasos donde manda la superficie y hasta +4,4 % por subpaso (S-7f).
+
+`agua-nucleo.md` §3 (`step_fused`: dos lecturas más de `q` por cara de superficie) y §4 (planificador: N₁ con `α_sup`; la opción «a contrastar» de la velocidad se cierra: no hace falta).
+
+### Propuesta de nota para ADR-0020 D4 (modo admin)
+> **Nota (2026-12-04, S-7f):** el Courant > 1 al reabrir (S-7e) era la oscilación del depósito, no la velocidad de la compuerta. Con la nota de ADR-0001 (S-7f), GR/GK quedan en ≤ 0,97. SCp no cambia: no lleva la velocidad (CV) ni ve la edición (CE).
+
+### ADR propuesto
+Ninguno nuevo: son notas a ADR-0001 y ADR-0020, más dos parámetros en datos (`factor_cfl_2d`, `theta_difusion`).
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — umbrales K2, K3, K8, K9 y K10, ver la tabla.]
 - [PREGUNTA] Falta un TR de estabilidad del núcleo (sesión principal, `/create-architecture`).
+- [PREGUNTA: aplicada la recomendada — Rα ×0,8 + θ 0,9 frente a 1/√2 + θ 0,9: ×0,8 cumple con 16 % menos de subpasos; ×0,88 ya no cumple, así que el margen es fino. Si se quiere margen, 1/√2.]
+- [PREGUNTA: aplicada la recomendada — aceptar K8 = +4,4 % con 2.000 acequias: queda por debajo del 5 % de ADR-0001 D15 y del 10 % de ADR-0020 D3, y las otras tres cargas abaratan. Se puede recuperar leyendo `q` de la tesela y su halo en memoria compartida (como SH de S-7d).]
+- [PREGUNTA: aplicada la recomendada — aceptar K9 (+25 % de subpasos de superficie): sin Rα el esquema explota en 2D; es el precio del límite de Courant 2D, que no se puede evitar.]
+- [PREGUNTA: aplicada la recomendada — dejar F2 fuera del criterio K1: su Courant > 1 es del chorro en régimen, no de la reapertura, y F2 no es la opción elegida en S-7e.]
+
+## Pendiente (fuera de la lista cerrada)
+1. **Hidrograma y tormenta de S-4 con el remedio:** θ y α_sup tocan la superficie, así que hay que medir que la escorrentía y la llegada de la crecida no cambian más de lo admitido. Es lo primero antes de adoptarlo.
+2. **Coste a 8 km y en la tormenta** con Rα (subpasos) y θ (por subpaso); θ en memoria compartida si K8 importa.
+3. Variante `th_h` (θ solo con lámina ≥ h): programada, sin medir. Solo hace falta si la tormenta de S-4 muestra que θ cambia la lámina fina.
+4. Otras máquinas (D11).
