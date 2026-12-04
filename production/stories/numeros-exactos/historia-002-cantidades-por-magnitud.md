@@ -28,6 +28,7 @@
 - [ ] CA-N002-2: GIVEN un resultado que no cabe en `long` WHEN se suma o resta THEN se lanza `OverflowException`; GIVEN una suma de 2,88e16 cm³ (el volumen de un mapa de 12 km) THEN no desborda.
 - [ ] CA-N002-3: GIVEN 1 unidad de `WaterVolume` WHEN se convierte a volumen THEN son exactamente 100 cm³.
 - [ ] CA-N002-4: GIVEN 1.440 duraciones de 60.000 ms WHEN se suman THEN dan exactamente 86.400.000 ms.
+- [ ] CA-N002-5 (decisión del usuario, 2026-12-04): GIVEN `default` de cada magnitud THEN vale 0 en su unidad; GIVEN 3 − 5 de la misma magnitud THEN el resultado es −2 y es un valor válido (los tipos llevan signo para diferencias y balances; impedir existencias negativas es del sistema dueño). Solo el desbordamiento lanza `OverflowException`.
 - [ ] Determinismo: el resultado de sumar la misma lista en cualquier orden es idéntico.
 - [ ] Rendimiento: sin impacto esperado — tipos de valor sin asignaciones.
 
