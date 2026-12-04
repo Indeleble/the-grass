@@ -30,6 +30,7 @@
 - [x] CA-N003-3: GIVEN un acumulador a mitad de una serie WHEN se reconstruye otro desde su `Remainder` THEN los dos entregan la misma secuencia; GIVEN un resto fuera de [0, denominador) al reconstruir THEN se rechaza. — `Constructor_FromRemainderMidSeries_ContinuesTheSameSequence`, `Constructor_RemainderAtTheEdgesOfTheRange_IsKept`, `Constructor_RemainderOutOfRange_ThrowsArgumentOutOfRangeException`
 - [x] CA-N003-4: GIVEN `cantidad × numerador` mayor que `long.MaxValue` pero con cociente que cabe THEN el resultado es exacto; si el cociente no cabe, excepción. — `Take_ProductWiderThanLong_IsExact`, `Take_LargestOperandsAndRemainder_IsExact`, `Take_QuotientDoesNotFitInLong_ThrowsOverflowException`, `Take_QuotientDoesNotFitInLong_KeepsTheRemainder`
 - [x] CA-N003-5 (decisión del usuario, 2026-12-04): GIVEN un resto fuera de [0, denominador) al reconstruir THEN `ArgumentOutOfRangeException`; GIVEN un cociente que no cabe en `long` THEN `OverflowException`; GIVEN `default` THEN es un acumulador con resto 0 (como uno nuevo); GIVEN `Take` con cantidad negativa THEN `ArgumentOutOfRangeException` (un acto entrega y no devuelve; los ajustes se hacen con la resta de cantidades). — `Default_HasZeroRemainder`, `Take_NegativeAmount_ThrowsArgumentOutOfRangeException`, `Take_ZeroAmount_DeliversNothingAndKeepsTheRemainder` y los de CA-N003-3 y CA-N003-4
+- [x] CA-N003-6 (decisión del usuario, 2026-12-04): GIVEN un resto pendiente que no es menor que el denominador reducido del factor WHEN se llama a `Take` THEN `ArgumentOutOfRangeException` (`factor`) y el resto no cambia, de modo que un cambio de factor nunca crea unidades y el error queda por debajo de 1 unidad; GIVEN el factor 0 (incluido `default(Ratio)`, 0/1) THEN entrega 0 y conserva el resto sin lanzar, antes de la comprobación anterior. — `Take_RemainderNotBelowTheNewDenominator_ThrowsAndKeepsTheRemainder`, `Take_RemainderBelowTheNewDenominator_IsCarriedOver`, `Take_ZeroFactor_DeliversNothingAndKeepsTheRemainder`, `Take_AfterAZeroFactorAct_ContinuesTheSameSequence`
 - [x] Determinismo: la misma serie de actos da la misma secuencia de entregas y de restos. — `Take_SameSeriesOfActs_GivesSameDeliveriesAndRemainders`
 - [x] Rendimiento: sin impacto esperado — una división entera por acto. — por lectura del código: un único `Int128.DivRem` en `Take`; sin medición
 
@@ -64,11 +65,21 @@ Con error ...RationalAccumulatorTests.Take_NegativeAmount_ThrowsArgumentOutOfRan
    Actual:   typeof(System.NotImplementedException)
 Con error! - Con error: 20, Superado: 0, Omitido: 0, Total: 20
 ```
+**Fallo inicial de CA-N003-6** (tras /revisar-codigo, 2026-12-04), mismo comando, antes de cambiar `Take`:
+
+```
+Con error ...Take_ZeroFactor_DeliversNothingAndKeepsTheRemainder(remainder: 79, amount: 5)
+   Assert.Equal() Failure: Values differ  Expected: Tuple (0, 79)  Actual: Tuple (79, 0)
+Con error ...Take_RemainderNotBelowTheNewDenominator_ThrowsAndKeepsTheRemainder(remainder: 79, amount: 0)
+   Assert.Throws() Failure: No exception was thrown
+Con error! - Con error: 7, Superado: 22, Omitido: 0, Total: 29
+```
+
 **Verde final** (lo rellena /dev-story):
 
 - `dotnet build`: compilación correcta, 0 advertencias, 0 errores.
 - `dotnet format --verify-no-changes`: sin cambios.
-- `dotnet test tests/Simulation.Tests`: 209 pasan, 0 fallan, 0 omitidos.
+- `dotnet test tests/Simulation.Tests`: 218 pasan, 0 fallan, 0 omitidos.
 
 **Desviaciones** (/dev-story, 2026-12-04):
 - Implementada en la propia sesión, sin `godot-csharp-specialist` (sesiones en paralelo sin subagentes por defecto).
@@ -77,10 +88,12 @@ Con error! - Con error: 20, Superado: 0, Omitido: 0, Total: 20
 
 **Decisiones propias** (/dev-story, modo sin ventana):
 - Se reconstruye con `new RationalAccumulator(resto, factor)`; el intervalo válido es [0, `factor.Denominator`) del factor reducido (80 para 1461/240). `RationalAccumulator.cs`.
-- [PREGUNTA: aplicada la recomendada: `Take` rechaza un factor negativo con `ArgumentOutOfRangeException`, porque un acto no devuelve y el resto saldría de [0, denominador)]. `RationalAccumulator.cs`.
-- [PREGUNTA: aplicada la recomendada: el acumulador no guarda el factor ni comprueba que no cambie; usar el mismo en toda la serie es contrato de quien lo usa, documentado en `Take`. Con otro denominador, el resto pendiente cambiaría de valor sin aviso]. `RationalAccumulator.cs`.
-- Un acto rechazado por desbordamiento deja el resto como estaba.
-- La cantidad 0 y el factor 0 se admiten (solo se rechazan los negativos).
+- Decisión del usuario, 2026-12-04: `Take` rechaza un factor negativo con `ArgumentOutOfRangeException`, porque un acto no devuelve y el resto saldría de [0, denominador). `RationalAccumulator.cs`.
+- Decisión del usuario, 2026-12-04: el acumulador no guarda el factor; si cambia, `Take` exige que el resto sea menor que el nuevo denominador reducido (CA-N003-6). El resto pasa a leerse en partes del nuevo denominador, con un error menor de 1 unidad. `RationalAccumulator.cs`.
+- Un acto rechazado deja el resto como estaba.
+- Decisión del usuario, 2026-12-04: la cantidad 0 se admite (solo se rechazan las negativas).
+- Decisión del usuario, 2026-12-04: el factor 0 entrega 0 y conserva el resto sin lanzar, porque una eficiencia 0 es normal (CA-N003-6). `RationalAccumulator.cs`.
+- Es un `struct` mutable: en un campo `readonly` o devuelto por una propiedad, `Take` actúa sobre una copia; lo advierte el `<summary>` del tipo.
 - `struct` sin igualdad propia ni `IComparable<T>`: nada compara acumuladores.
 
 ## Dependencias
