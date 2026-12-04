@@ -31,6 +31,8 @@
 
 ## Notas de implementación
 - Los mods no adjuntan columnas: su estado es privado (ADR-0021 D7; historia 012).
+- Esta historia fija la regla de recorrido de las columnas (de la revisión de la 002, TD-062): los `Span<T>` de 0 a `Count` incluyen las filas marcadas y no están protegidos, así que o se recorre con `LiveRows`, o se consulta `IsRemoved` mientras haya marcas pendientes.
+- Si las columnas admiten structs con referencias, `Column.RemoveRows` tiene que limpiar la cola que queda libre al compactar, que hoy conserva valores antiguos (TD-063).
 
 ## Fuera de alcance
 - Tablas hijas (historia 004).

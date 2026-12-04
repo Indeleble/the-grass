@@ -1,7 +1,7 @@
 # Historia 002: Bajas marcadas y compactación en orden
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-E002-1: tras secuencias aleatorias (semilla fija) de altas y bajas, `Id` es estrictamente creciente, el recorrido coincide con la lista ordenada de vivos y ningún id se repite. — `CompactionTests.RandomAddsAndRemovals_KeepIdsAscendingAndMatchTheLiveList`
 - [x] CA-E002-2: entre marca y compactación el recorrido salta las marcadas y `TryGetRow` no las encuentra; tras compactar no queda ninguna. — `MarkedRows_AreSkippedByTheTraversalAndNotFound`, `Compact_LeavesOnlyTheSurvivorsInOrderAndNoMarks`, `Add_AfterCompaction_AppendsALiveRowWithAFreshId`, `EnsureNoMarkedRows_BetweenMarkAndCompaction_Throws`
-- [x] CA-E002-3: marcar dos veces la misma fila no cuenta dos bajas; compactar sin marcas no cambia nada; dar altas o compactar durante un recorrido protegido → `InvalidOperationException`. `[PREGUNTA: aplicada la recomendada: contador de cambios comprobado en las vistas]` — `MarkRemoved_SameRowTwice_CountsOneRemoval`, `Compact_WithoutMarks_ChangesNothing`, `Add_DuringATraversal_Throws`, `Compact_DuringATraversal_Throws`
+- [x] CA-E002-3: marcar dos veces la misma fila no cuenta dos bajas; compactar sin marcas no cambia nada; dar altas o compactar durante un recorrido protegido → `InvalidOperationException`. Decidido (2026-12-04): contador de cambios comprobado en las vistas — `MarkRemoved_SameRowTwice_CountsOneRemoval`, `Compact_WithoutMarks_ChangesNothing`, `Add_DuringATraversal_Throws`, `Compact_DuringATraversal_Throws`
 - [x] Rendimiento: 0 asignaciones al compactar en régimen estable; coste anotado. — `Compact_InSteadyState_DoesNotAllocate`; coste en Evidencias
 
 ## Notas de implementación
@@ -77,9 +77,10 @@ Con error! - Con error:    30, Superado:     0, Omitido:     0, Total:    30
 - Manifiesto actualizado de 2026-12-03c a 2026-12-04c; las reglas de entidades no cambian.
 - Implementada por la propia sesión, sin subagente (`.claude/rules/sesiones.md`, «Sin subagentes por defecto»).
 - `/story-readiness` no consta ejecutado.
+- Una edición de `CompactionTests.cs` se hizo con un script de Python, contra `.claude/rules/shell.md`.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` La protección es el contador de cambios que comprueba la vista `LiveRows`: la excepción salta en el siguiente avance del recorrido, no dentro de `Add` o `Compact` (`LiveRows.cs`).
+- La protección es el contador de cambios que comprueba la vista `LiveRows`: la excepción salta en el siguiente avance del recorrido, no dentro de `Add` o `Compact`; si tras el cambio se sale con `break` o `return`, no salta (`LiveRows.cs`, TD-061).
 - `Compact` invalida los recorridos abiertos aunque no haya marcas, para que el error no dependa de los datos (`EntityTable.cs`).
 - Marcar durante un recorrido está permitido; las filas marcadas por delante se saltan (`LiveRows.cs`).
 - `Count` e `Ids` incluyen las filas marcadas hasta compactar; el recorrido que las salta es `LiveRows` (`EntityTable.cs`).
@@ -95,3 +96,17 @@ Con error! - Con error:    30, Superado:     0, Omitido:     0, Total:    30
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: sin /soak-test (no existe SimCli; el usuario acepta cerrar sin él); una edición de `CompactionTests.cs` con un script de Python contra `shell.md`; `LiveRows.cs` no estaba en la lista de archivos de la historia (dentro del límite de 6; aceptado por el usuario) · **Evidencias**: tras `git merge main`, `dotnet build` con 0 advertencias, `dotnet test tests/Simulation.Tests` 1238 de 1238 y `dotnet format --verify-no-changes` sin cambios; `4280ac5` (test) antes que `0c4d08e` (feat); tests en `tests/Simulation.Tests/Entities/CompactionTests.cs`; sin soak ni capturas.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (en la sesión de desarrollo) · **Captura revisada por**: N/A
+**Deuda anotada**: TD-061 a TD-064. Las reglas de recorrido y de limpieza de columnas quedan en las notas de la historia 003.
+
+## Decisiones fuera del diseño
+Todas se quedan (decisión del usuario, 2026-12-04):
+- Protección del recorrido por contador de cambios, con su límite: la excepción salta en el siguiente avance (`LiveRows.cs`).
+- `Compact` invalida los recorridos abiertos aunque no haya marcas (`EntityTable.cs`).
+- Marcar durante un recorrido está permitido; las filas marcadas por delante se saltan (`LiveRows.cs`).
+- `Count` e `Ids` incluyen las filas marcadas hasta compactar; el recorrido que las salta es `LiveRows` (`EntityTable.cs`).
+- Nombres que otras historias usan: `MarkRemoved`, `IsRemoved`, `MarkedCount`, `Compact`, `LiveRows` y `EnsureNoMarkedRows` (`EntityTable.cs`).
+- La comprobación del recorrido está activa en todas las compilaciones (`LiveRows.cs`).
