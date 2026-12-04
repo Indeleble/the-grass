@@ -95,7 +95,233 @@ internal static class ForbiddenMathFixture
 
     public static double FusedMultiplyAdd(double x) => Math.FusedMultiplyAdd(x, x, x);
 
+    public static (double, double) SinCos(double x) => Math.SinCos(x);
+
+    public static double Asinh(double x) => Math.Asinh(x);
+
+    public static double Acosh(double x) => Math.Acosh(x);
+
+    public static double Atanh(double x) => Math.Atanh(x);
+
+    public static double ReciprocalEstimate(double x) => Math.ReciprocalEstimate(x);
+
+    public static double ReciprocalSqrtEstimate(double x) => Math.ReciprocalSqrtEstimate(x);
+
     public static Func<double, double> DelegateToExp() => Math.Exp;
+}
+
+internal static class ForbiddenDoubleFixture
+{
+    public static double Exp(double x) => double.Exp(x);
+
+    public static double ExpM1(double x) => double.ExpM1(x);
+
+    public static double Exp2(double x) => double.Exp2(x);
+
+    public static double Exp2M1(double x) => double.Exp2M1(x);
+
+    public static double Exp10(double x) => double.Exp10(x);
+
+    public static double Exp10M1(double x) => double.Exp10M1(x);
+
+    public static double Log(double x) => double.Log(x);
+
+    public static double LogP1(double x) => double.LogP1(x);
+
+    public static double Log2(double x) => double.Log2(x);
+
+    public static double Log2P1(double x) => double.Log2P1(x);
+
+    public static double Log10(double x) => double.Log10(x);
+
+    public static double Log10P1(double x) => double.Log10P1(x);
+
+    public static double Pow(double x) => double.Pow(x, x);
+
+    public static double Sin(double x) => double.Sin(x);
+
+    public static double Cos(double x) => double.Cos(x);
+
+    public static double Tan(double x) => double.Tan(x);
+
+    public static (double, double) SinCos(double x) => double.SinCos(x);
+
+    public static double SinPi(double x) => double.SinPi(x);
+
+    public static double CosPi(double x) => double.CosPi(x);
+
+    public static double TanPi(double x) => double.TanPi(x);
+
+    public static (double, double) SinCosPi(double x) => double.SinCosPi(x);
+
+    public static double Asin(double x) => double.Asin(x);
+
+    public static double Acos(double x) => double.Acos(x);
+
+    public static double Atan(double x) => double.Atan(x);
+
+    public static double Atan2(double x) => double.Atan2(x, x);
+
+    public static double AsinPi(double x) => double.AsinPi(x);
+
+    public static double AcosPi(double x) => double.AcosPi(x);
+
+    public static double AtanPi(double x) => double.AtanPi(x);
+
+    public static double Atan2Pi(double x) => double.Atan2Pi(x, x);
+
+    public static double Sinh(double x) => double.Sinh(x);
+
+    public static double Cosh(double x) => double.Cosh(x);
+
+    public static double Tanh(double x) => double.Tanh(x);
+
+    public static double Asinh(double x) => double.Asinh(x);
+
+    public static double Acosh(double x) => double.Acosh(x);
+
+    public static double Atanh(double x) => double.Atanh(x);
+
+    public static double Cbrt(double x) => double.Cbrt(x);
+
+    public static double Hypot(double x) => double.Hypot(x, x);
+
+    public static double RootN(double x) => double.RootN(x, 3);
+
+    public static double FusedMultiplyAdd(double x) => double.FusedMultiplyAdd(x, x, x);
+
+    public static double ReciprocalEstimate(double x) => double.ReciprocalEstimate(x);
+
+    public static double ReciprocalSqrtEstimate(double x) => double.ReciprocalSqrtEstimate(x);
+
+    public static Func<double, double> DelegateToExp() => double.Exp;
+}
+
+// One call per System.Numerics interface that declares a banned member: here the IL never names System.Double.
+internal static class GenericMathFixture
+{
+    public static T Exponential<T>(T x)
+        where T : IExponentialFunctions<T> => T.Exp(x);
+
+    public static T Logarithmic<T>(T x)
+        where T : ILogarithmicFunctions<T> => T.Log(x);
+
+    public static T Power<T>(T x)
+        where T : IPowerFunctions<T> => T.Pow(x, x);
+
+    public static T Trigonometric<T>(T x)
+        where T : ITrigonometricFunctions<T> => T.Sin(x);
+
+    public static T Hyperbolic<T>(T x)
+        where T : IHyperbolicFunctions<T> => T.Sinh(x);
+
+    public static T Root<T>(T x)
+        where T : IRootFunctions<T> => T.Cbrt(x);
+
+    public static T Ieee754<T>(T x)
+        where T : IFloatingPointIeee754<T> => T.FusedMultiplyAdd(x, x, x);
+
+    // The member is inherited, so the IL names the declaring interface and not the constraint.
+    public static T InheritedThroughIeee754<T>(T x)
+        where T : IFloatingPointIeee754<T> => T.Exp(x);
+}
+
+internal sealed class NumericsStructFieldFixture
+{
+    internal Vector2 Vector2 = Vector2.One;
+    internal Vector3 Vector3 = Vector3.One;
+    internal Vector4 Vector4 = Vector4.One;
+    internal Quaternion Quaternion = Quaternion.Identity;
+    internal Plane Plane = new(Vector4.One);
+    internal Matrix3x2 Matrix3x2 = Matrix3x2.Identity;
+    internal Matrix4x4 Matrix4x4 = Matrix4x4.Identity;
+}
+
+internal static class NumericsStructParameterFixture
+{
+    public static int TakesVector2(Vector2 value) => value.GetHashCode();
+
+    public static int TakesVector3(Vector3 value) => value.GetHashCode();
+
+    public static int TakesVector4(Vector4 value) => value.GetHashCode();
+
+    public static int TakesQuaternion(Quaternion value) => value.GetHashCode();
+
+    public static int TakesPlane(Plane value) => value.GetHashCode();
+
+    public static int TakesMatrix3x2(Matrix3x2 value) => value.GetHashCode();
+
+    public static int TakesMatrix4x4(Matrix4x4 value) => value.GetHashCode();
+}
+
+// Calling a method on each local takes its address, so the slot survives in Release too.
+internal static class NumericsStructLocalFixture
+{
+    public static int LocalVector2()
+    {
+        Vector2 local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalVector3()
+    {
+        Vector3 local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalVector4()
+    {
+        Vector4 local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalQuaternion()
+    {
+        Quaternion local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalPlane()
+    {
+        Plane local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalMatrix3x2()
+    {
+        Matrix3x2 local = default;
+        return local.GetHashCode();
+    }
+
+    public static int LocalMatrix4x4()
+    {
+        Matrix4x4 local = default;
+        return local.GetHashCode();
+    }
+}
+
+internal static class AllowedDoubleFixture
+{
+    public static double Reals(double x) =>
+        double.Sqrt(x) + double.Abs(x) + double.Floor(x) + double.Round(x) + double.ScaleB(x, 2);
+
+    public static BigInteger Integers(BigInteger x) => BigInteger.Pow((x * x) + BigInteger.One, 2) % x;
+
+    // A banned member name on a generic type that merely takes double as an argument.
+    public static double SameNameOnGenericType(double x) => Journal<double>.Log(x);
+
+    internal static class Journal<T>
+    {
+        public static T Log(T entry) => entry;
+    }
+}
+
+// Listed as exempt in the tests: the float32 storage exemption covers none of these.
+internal sealed class StorageWithBannedNumericsFixture
+{
+    internal Vector2 Flow = Vector2.One;
+
+    public double Compute(double value) => double.Exp(value) + Flow.GetHashCode();
 }
 
 internal static class MathFFixture

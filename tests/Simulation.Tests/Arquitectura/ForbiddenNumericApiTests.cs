@@ -97,6 +97,12 @@ public class ForbiddenNumericApiTests
     [InlineData("Tanh")]
     [InlineData("Cbrt")]
     [InlineData("FusedMultiplyAdd")]
+    [InlineData("SinCos")]
+    [InlineData("Asinh")]
+    [InlineData("Acosh")]
+    [InlineData("Atanh")]
+    [InlineData("ReciprocalEstimate")]
+    [InlineData("ReciprocalSqrtEstimate")]
     public void ForbiddenMathMember_IsReported(string member)
     {
         AssertReported(typeof(ForbiddenMathFixture), member, ForbiddenUseKind.Instruction, $"System.Math.{member}");
@@ -110,6 +116,114 @@ public class ForbiddenNumericApiTests
             nameof(ForbiddenMathFixture.DelegateToExp),
             ForbiddenUseKind.Instruction,
             "System.Math.Exp");
+    }
+
+    [Theory]
+    [InlineData("Exp")]
+    [InlineData("ExpM1")]
+    [InlineData("Exp2")]
+    [InlineData("Exp2M1")]
+    [InlineData("Exp10")]
+    [InlineData("Exp10M1")]
+    [InlineData("Log")]
+    [InlineData("LogP1")]
+    [InlineData("Log2")]
+    [InlineData("Log2P1")]
+    [InlineData("Log10")]
+    [InlineData("Log10P1")]
+    [InlineData("Pow")]
+    [InlineData("Sin")]
+    [InlineData("Cos")]
+    [InlineData("Tan")]
+    [InlineData("SinCos")]
+    [InlineData("SinPi")]
+    [InlineData("CosPi")]
+    [InlineData("TanPi")]
+    [InlineData("SinCosPi")]
+    [InlineData("Asin")]
+    [InlineData("Acos")]
+    [InlineData("Atan")]
+    [InlineData("Atan2")]
+    [InlineData("AsinPi")]
+    [InlineData("AcosPi")]
+    [InlineData("AtanPi")]
+    [InlineData("Atan2Pi")]
+    [InlineData("Sinh")]
+    [InlineData("Cosh")]
+    [InlineData("Tanh")]
+    [InlineData("Asinh")]
+    [InlineData("Acosh")]
+    [InlineData("Atanh")]
+    [InlineData("Cbrt")]
+    [InlineData("Hypot")]
+    [InlineData("RootN")]
+    [InlineData("FusedMultiplyAdd")]
+    [InlineData("ReciprocalEstimate")]
+    [InlineData("ReciprocalSqrtEstimate")]
+    public void ForbiddenDoubleMember_IsReported(string member)
+    {
+        AssertReported(typeof(ForbiddenDoubleFixture), member, ForbiddenUseKind.Instruction, $"System.Double.{member}");
+    }
+
+    [Fact]
+    public void ForbiddenDoubleMemberTakenAsDelegate_IsReported()
+    {
+        AssertReported(
+            typeof(ForbiddenDoubleFixture),
+            nameof(ForbiddenDoubleFixture.DelegateToExp),
+            ForbiddenUseKind.Instruction,
+            "System.Double.Exp");
+    }
+
+    [Theory]
+    [InlineData(nameof(GenericMathFixture.Exponential), "IExponentialFunctions`1.Exp")]
+    [InlineData(nameof(GenericMathFixture.Logarithmic), "ILogarithmicFunctions`1.Log")]
+    [InlineData(nameof(GenericMathFixture.Power), "IPowerFunctions`1.Pow")]
+    [InlineData(nameof(GenericMathFixture.Trigonometric), "ITrigonometricFunctions`1.Sin")]
+    [InlineData(nameof(GenericMathFixture.Hyperbolic), "IHyperbolicFunctions`1.Sinh")]
+    [InlineData(nameof(GenericMathFixture.Root), "IRootFunctions`1.Cbrt")]
+    [InlineData(nameof(GenericMathFixture.Ieee754), "IFloatingPointIeee754`1.FusedMultiplyAdd")]
+    [InlineData(nameof(GenericMathFixture.InheritedThroughIeee754), "IExponentialFunctions`1.Exp")]
+    public void ForbiddenMemberThroughNumericsInterface_IsReported(string method, string api)
+    {
+        AssertReported(typeof(GenericMathFixture), method, ForbiddenUseKind.Instruction, $"System.Numerics.{api}");
+    }
+
+    [Theory]
+    [InlineData("Vector2")]
+    [InlineData("Vector3")]
+    [InlineData("Vector4")]
+    [InlineData("Quaternion")]
+    [InlineData("Plane")]
+    [InlineData("Matrix3x2")]
+    [InlineData("Matrix4x4")]
+    public void NumericsFloatStruct_IsReportedAsFieldParameterAndLocal(string type)
+    {
+        var api = $"System.Numerics.{type}";
+
+        AssertReported(typeof(NumericsStructFieldFixture), type, ForbiddenUseKind.Field, api);
+        AssertReported(typeof(NumericsStructParameterFixture), $"Takes{type}", ForbiddenUseKind.Parameter, api);
+        AssertReported(typeof(NumericsStructLocalFixture), $"Local{type}", ForbiddenUseKind.Local, api);
+    }
+
+    [Theory]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Flow), nameof(ForbiddenUseKind.Field), "System.Numerics.Vector2")]
+    [InlineData(nameof(StorageWithBannedNumericsFixture.Compute), nameof(ForbiddenUseKind.Instruction), "System.Double.Exp")]
+    public void ExemptType_MayNotUseBannedNumerics(string member, string kind, string api)
+    {
+        var type = typeof(StorageWithBannedNumericsFixture);
+
+        var found = FindIn(type, [type.FullName!]);
+
+        Assert.Contains(new ForbiddenUse(type.FullName!, member, Enum.Parse<ForbiddenUseKind>(kind), api), found);
+    }
+
+    [Fact]
+    public void AllowedDoubleMembersAndBigInteger_AreNotReported()
+    {
+        var found = FindIn(typeof(AllowedDoubleFixture), []);
+
+        Assert.Empty(found);
     }
 
     [Fact]

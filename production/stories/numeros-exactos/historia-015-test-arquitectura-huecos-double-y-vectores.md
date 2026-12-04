@@ -1,13 +1,13 @@
 # Historia 015: El test de arquitectura tapa las otras puertas a las matemáticas no deterministas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-015-test-arquitectura-huecos-double-y-vectores
+> **Rama**: sesion/dev-numeros-015
 > **Versión del manifiesto**: 2026-12-04b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0004 (D5, D6, pauta «Test de arquitectura»)
@@ -55,6 +55,21 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Arquitectura/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ForbiddenNumericApiTests" --logger "console;verbosity=minimal"`, con el comprobador sin tocar. La solución compila y los 65 casos nuevos de detección fallan por aserción (`Assert.Contains() Failure: Item not found in collection`):
+
+- `ForbiddenDoubleMember_IsReported` (41 casos) y `ForbiddenDoubleMemberTakenAsDelegate_IsReported` (CA-N015-1)
+- `ForbiddenMemberThroughNumericsInterface_IsReported` (8 casos, CA-N015-2)
+- `ForbiddenMathMember_IsReported` (los 6 miembros nuevos, CA-N015-3)
+- `NumericsFloatStruct_IsReportedAsFieldParameterAndLocal` (7 casos, CA-N015-4)
+- `ExemptType_MayNotUseBannedNumerics` (2 casos)
+
+```
+Not found:  ForbiddenUse { TypeName = TheGrass.Simulation.Tests.Arquitectura.ForbiddenDoubleFixture, MemberName = DelegateToExp, Kind = Instruction, Api = System.Double.Exp }
+Con error! - Con error:    65, Superado:    51, Omitido:     0, Total:   116
+```
+
+`AllowedDoubleMembersAndBigInteger_AreNotReported` (CA-N015-5) y los de `Simulation` y `ModApi` (CA-N015-6) son guardas contra falsos positivos: pasan antes y después.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
