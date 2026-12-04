@@ -1,13 +1,13 @@
 # Historia 005: Convenciones de esquema: unidades, `_mundo` y un solo dueño
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-005-convenciones-de-esquema
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-005
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 4 (k se aplica a los flujos); revisión cruzada 2026-11-30b, N-A1 y N-A3
@@ -51,6 +51,15 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+```
+dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SchemaConventionsTests|FullyQualifiedName~ParameterOwnershipTests"
+  System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Content.SchemaConventions.Check(IReadOnlyList`1 schemas)
+  System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Content.ParameterOwnership.Check(IReadOnlyList`1 schemas, IReadOnlyList`1 data)
+Con error! - Con error: 41, Superado: 0, Omitido: 0, Total: 41
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
