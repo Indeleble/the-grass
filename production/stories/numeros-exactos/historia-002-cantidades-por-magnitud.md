@@ -1,7 +1,7 @@
 # Historia 002: Cantidades en `long` por magnitud
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -74,21 +74,32 @@ Refactor de los tests tras `/revisar-codigo` (decisión del usuario, 2026-12-04)
 - Implementada por la propia sesión, sin `godot-csharp-specialist`: `sesiones.md` («Sin subagentes por defecto»).
 - Soak aplazado hasta que exista SimCli. No se ha ejecutado ninguna ejecución headless.
 - Manifiesto actualizado en la historia de 2026-12-03c a 2026-12-03d (decisión del usuario, 2026-12-04).
+- ADVISORY: la implementación usó un script de Python y comandos encadenados, contra `.claude/rules/shell.md`.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] Solo `+`, `-`, `<`, `>`, `<=`, `>=` (más la igualdad del `record`): sin `IComparable<T>`, así que ordenar una lista de cantidades exige dar el criterio; sin negación, `Zero`, producto por `Ratio` ni suma de colecciones (`src/ModApi/Numerics/*.cs`).
-- [PREGUNTA: aplicada la recomendada] La conversión se llama `WaterVolume.ToVolume()`, lanza `OverflowException` si no cabe y no existe la inversa, que perdería el resto (`WaterVolume.cs`).
-- [PREGUNTA: aplicada la recomendada] Con cantidades con signo cerca de los límites de `long`, una suma parcial puede desbordar en un orden y no en otro: la independencia del orden vale para el total cuando ninguna suma parcial desborda. No se añade suma en 128 bits.
+- (decisión del usuario, 2026-12-04) Solo `+`, `-`, `<`, `>`, `<=`, `>=` (más la igualdad del `record`): sin `IComparable<T>`, así que ordenar una lista de cantidades exige dar el criterio; sin negación, `Zero`, producto por `Ratio` ni suma de colecciones (`src/ModApi/Numerics/*.cs`).
+- (decisión del usuario, 2026-12-04) La conversión se llama `WaterVolume.ToVolume()`, lanza `OverflowException` si no cabe y no existe la inversa, que perdería el resto (`WaterVolume.cs`).
+- (decisión del usuario, 2026-12-04) Con cantidades con signo cerca de los límites de `long`, una suma parcial puede desbordar en un orden y no en otro: la independencia del orden vale para el total cuando ninguna suma parcial desborda. No se añade suma en 128 bits.
 
 ## Preguntas abiertas
-Las tres de «Decisiones propias», para `/story-done`.
+Ninguna: las tres de «Decisiones propias» se resolvieron en `/story-done` (2026-12-04).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md
 - Desbloquea: production/stories/registro-de-contenido/historia-006-cantidades-desde-texto.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — sin soak hasta que exista SimCli (desviación aceptada por el usuario, 2026-12-04)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia nada visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 7 de 7 (aplazados: ninguno; el de rendimiento, por construcción y sin medición) · **Desviaciones**: sin soak hasta que exista SimCli (aceptada por el usuario); ADVISORY: script de Python y comandos encadenados contra `shell.md`; implementada sin `godot-csharp-specialist` · **Evidencias**: `tests/Simulation.Tests/Numerics/QuantityTests.cs`; build sin advertencias, formato sin cambios y 125 de 125 tests en verde (comprobado al cerrar); `3e7c71e` (test) anterior a `b69bfe6` (feat); sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (2026-12-04), sin cambios obligatorios; las tres sugerencias de los tests se aplicaron como refactor (`b76dbae`, sin cambio de comportamiento) · **Captura revisada por**: N/A
+**Aviso de la revisión**: sin `IComparable<T>`, ordenar cantidades sin comparador lanza en ejecución. El usuario lo resuelve con la historia nueva numeros-exactos 014 (ya en `main`).
+
+## Decisiones fuera del diseño
+- Las cantidades solo tienen `+ - < > <= >=` e igualdad (`src/ModApi/Numerics/*.cs`) · se queda, 2026-12-04; la comparación sin comparador pasa a la historia 014
+- `WaterVolume.ToVolume()` lanza `OverflowException` si no cabe y no existe la inversa (`src/ModApi/Numerics/WaterVolume.cs`) · se queda, 2026-12-04
+- Cerca de los límites de `long`, la independencia del orden de suma vale para el total solo si ninguna suma parcial desborda; sin 128 bits (`src/ModApi/Numerics/*.cs`) · se queda, 2026-12-04
