@@ -32,6 +32,10 @@ $t2 += , @($canales, 'estab', '--which', 'set', '--rem', $remh)
 foreach ($r in @($rem, $remh)) { $t2 += , @($canales, 'estab', '--which', 'one', '--name', 'DA-0.1m', '--rem', $r) }
 $t2 += , @($canales, 'estab', '--which', 'det', '--rem', $remh)
 $runs['t2-canales'] = $t2
+# 3. isolation, added after t1 (the storm failed against int): storm against the float 0.5 m reference, and each half of the remedy
+$runs['t3-diag'] = @(
+    @($valle, 'tormenta-fid', '--methods', 'int,a0,rem,rema,remt'),
+    @($valle, 'fid', '--methods', 'rema,remt'))
 $sel = if ($Only) { $Only.Split(',') } else { $runs.Keys }
 foreach ($name in $sel) {
     $out = Join-Path $res "2026-12-04-cpu-$name$Tag.txt"

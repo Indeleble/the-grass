@@ -54,6 +54,7 @@ public static class Escenarios
             case "rem": return Adr("rem", g, c, th, Ctl(g.Cell), c.remedio.factor_cfl_2d, c.remedio.theta, 0f);
             case "remh": return Adr("remh", g, c, th, Ctl(g.Cell), c.remedio.factor_cfl_2d, c.remedio.theta, c.remedio.th_h_m);
             case "rema": return Adr("rema", g, c, th, Ctl(g.Cell), c.remedio.factor_cfl_2d, 1f, 0f); // planner part alone (diagnostic)
+            case "remt": return Adr("remt", g, c, th, Ctl(g.Cell), 1f, c.remedio.theta, 0f); // theta part alone (diagnostic)
             case "lts": return new LtsWater("lts", g, c.agua, c.lts.niveles_max, th, Ctl(g.Cell));
             case "lts-m1": return new LtsWater("lts-m1", g, c.agua, c.lts.niveles_max, th, Ctl(g.Cell), c.lts.margen_nivel_sensibilidad_m); // sensitivity
             case "int8":
