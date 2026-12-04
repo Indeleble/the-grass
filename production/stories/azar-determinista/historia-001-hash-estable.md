@@ -1,7 +1,7 @@
 # Historia 001: xxHash64 propio y hash estable de textos
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -78,7 +78,7 @@ Con error! - Con error: 27, Superado: 0, Omitido: 0, Total: 27
 ## Decisiones propias
 - `XxHash64` es público y la semilla es un parámetro obligatorio (`XxHash64.cs`).
 - `OfText` asigna un arreglo de bytes por llamada; no usa `stackalloc` ni búfer compartido porque los hashes de texto se calculan al cargar (`StableHash.cs`).
-- Un texto con un sustituto UTF-16 suelto se codifica como U+FFFD, el comportamiento por defecto de `Encoding.UTF8`; no se rechaza (`StableHash.cs`). [PREGUNTA: aplicada la recomendada]
+- Un texto con un sustituto UTF-16 suelto se codifica como U+FFFD, el comportamiento por defecto de `Encoding.UTF8`; no se rechaza (`StableHash.cs`). Se queda la recomendada (usuario, 2026-12-04).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (piloto del flujo)
@@ -86,7 +86,22 @@ Con error! - Con error: 27, Superado: 0, Omitido: 0, Total: 27
 - Desbloquea: historias 002 y 005 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — NOT ASSESSED: SimCli no existe; ver Notas de cierre.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Veredicto**: NOT ASSESSED (solo el soak); cerrada como `Hecha` por decisión del usuario · **Desviaciones**: sin soak, aceptado por el usuario hasta que exista SimCli (2026-12-04), y las demás de «Desviaciones» · **Evidencias**: tras `git merge main` (b1a7354, con numeros-exactos 004 y 005), `dotnet build --no-incremental` con 0 advertencias y 0 errores, `dotnet test tests/Simulation.Tests` 333 de 333 (incluido el test de arquitectura, sin cambios en su lista de exención) y `dotnet format --verify-no-changes` sin cambios; test (fa36feb) antes que implementación (b58d7b9); sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+**Sugerencias de la revisión** (no obligatorias, sin deuda técnica anotada):
+1. No hay vector oficial para las longitudes 8, 31, 32 y 33, y el borde `>= 32` solo está probado con 14 y 222 bytes.
+2. Dos textos distintos con un sustituto UTF-16 suelto pueden dar el mismo hash; se podría rechazar en la frontera (entrada o validación de `data/`).
+3. La historia 002 tendrá que serializar la clave en little-endian explícito y medir esa copia si pesa.
+
+## Decisiones fuera del diseño
+Las decisiones menores se enseñarán juntas al usuario al cerrar la épica.
+- `XxHash64` es público y la semilla es un parámetro obligatorio (`XxHash64.cs`) · se queda, 2026-12-04
+- `OfText` asigna un arreglo de bytes por llamada (`StableHash.cs`) · se queda, 2026-12-04
+- Un sustituto UTF-16 suelto se codifica como U+FFFD y no se rechaza (`StableHash.cs`) · se queda, 2026-12-04
