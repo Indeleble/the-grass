@@ -1,4 +1,6 @@
 // SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) canales de cara en el núcleo fusionado de la GPU / Fecha: 2026-12-03
+// S-7f (2026-12-04): XL of S-7d (links 2–5 only in tiles with an extended cell in reach) and the remedies theta (de Almeida) and
+// CL (face Courant limiter), compiled in from a Remedies object (same expressions as sim/Solver.cs).
 // S-7b (2026-12-03): modes 3 (packed by index) and 4 (packed by tile), tile flag (FLAG) with a uniform fast path, bindings 16–19.
 // Fused kernel (one dispatch per substep, 16×16 workgroups, every tile dispatched) with face channels. Same arithmetic as the twin
 // (sim/Solver.cs) except pow vs cbrt. Each thread owns the links of its cell (E, S and, in sparse mode, SE, SW, E2, S2), shares the
@@ -20,6 +22,11 @@ public sealed class GpuCanal : IDisposable
     private const string Src = @"#version 450
 #define MODE __MODE__
 #define FLAG __FLAG__
+#define XL __XL__
+#define THETA_ON __THON__
+#define THETA __THETA__
+#define CL_ON __CLON__
+#define CLB __CLB__
 #define EXT 0x20000000u
 #define INL 0x08000000u
 #define SNK 0x10000000u
@@ -53,6 +60,7 @@ layout(push_constant, std430) uniform P {
 const int OX[6] = int[6](1, 0, 1, -1, 2, 0);
 const int OY[6] = int[6](0, 1, 1, 1, 0, 2);
 shared int sm[6][256];
+bool gExt; // S-7f XL: the tile has an extended cell within 2 cells (links 2–5 needed); always true without XL
 bool gCh; // this workgroup runs the channel path (uniform per workgroup: tile flag)
 
 // k: S-7 row (modes 2, and 3/4 for extended cells) or -1; r: packed record (modes 3/4) or -1
@@ -138,19 +146,41 @@ float eta(int i, int v, Ch c) {
     return zi + (float(v) - vt) * p.uToD;
 }
 
-float inertial(float q, float h, float slope, float kl) {
+float inertial(float q, float h, float slope, float kl, float qa) {
+#if THETA_ON == 1
+    precise float num = THETA * q + (1.0 - THETA) * qa - p.g * h * p.dt * slope;
+#else
     precise float num = q - p.g * h * p.dt * slope;
+#endif
     precise float den = 1.0 + p.g * p.dt * p.n2 * abs(q) / (h * h * pow(h, 1.0 / 3.0)) + p.dt * kl * abs(q) / h;
     return num / den;
 }
 
-int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, inout float qo, inout float qc, inout float rem) {
+// S-7f CL: |q| <= h·max(0, β·L/dt − √(gh))
+float limitQ(float q, float h, float l) {
+#if CL_ON == 1
+    precise float c = sqrt(p.g * h);
+    precise float lim = h * max(0.0, CLB * l / p.dt - c);
+    q = min(max(q, -lim), lim);
+#endif
+    return q;
+}
+
+// S-7f theta: mean of the old flows of the faces before and after face (i → j) in direction d (own flow at the border)
+float qavg(int i, int j, int x, int y, int d, float own) {
+    float qp; float qn;
+    if (d == 0) { qp = x > 0 ? qin[i - 1].x : own; qn = x + 2 < p.nx ? qin[j].x : own; }
+    else { qp = y > 0 ? qin[i - p.nx].z : own; qn = y + 2 < p.ny ? qin[j].z : own; }
+    return 0.5 * (qp + qn);
+}
+
+int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, inout float qo, inout float qc, inout float rem, float qa) {
     float W, B, L, H, K; float F;
     linkP(i, j, d, ci, W, B, L, H, K, F);
     precise float flux = 0.0;
     if (d < 2) {
         precise float ho = max(ei, ej) - max(z[i], z[j]);
-        if (ho > p.hmin) { precise float slope = (ej - ei) / p.dx; qo = inertial(qo, ho, slope, 0.0); flux += qo * (p.dx - W); } else qo = 0.0;
+        if (ho > p.hmin) { precise float slope = (ej - ei) / p.dx; qo = limitQ(inertial(qo, ho, slope, 0.0, qa), ho, p.dx); flux += qo * (p.dx - W); } else qo = 0.0;
     }
     if (W > 0.0) {
         precise float hr = max(ei, ej) - B;
@@ -160,7 +190,7 @@ int link(int i, int j, int d, Ch ci, Ch cj, float ei, float ej, int vi, int vj, 
             precise float fe = (F != 0.0 && touch) ? B + 0.5 * hc : -3.0e38;
             precise float kk = touch ? K : 0.0;
             precise float slope = (max(ej, fe) - max(ei, fe)) / L;
-            qc = inertial(qc, hc, slope, kk / (2.0 * L)); flux += qc * W;
+            qc = limitQ(inertial(qc, hc, slope, kk / (2.0 * L), 0.0), hc, L); flux += qc * W;
         } else qc = 0.0;
     } else qc = 0.0; // S-7e: ADR-0020 D1
     int m = 0;
@@ -207,13 +237,17 @@ void main() {
 #if MODE == 0
     gCh = false;
 #elif MODE == 4
-    gCh = tb[wg * 12 + 11] != 0u;
+    uint fl = tb[wg * 12 + 11]; gCh = fl != 0u;
 #elif FLAG == 1
     gCh = tb[wg] != 0u;
 #else
     gCh = true;
 #endif
-    int nl = gCh ? 6 : 2;
+    gExt = true;
+#if MODE == 4 && XL == 1
+    gExt = (fl & 2u) != 0u;
+#endif
+    int nl = gCh && gExt ? 6 : 2;
     bool inside = x < p.nx && y < p.ny;
     int i = y * p.nx + x;
     int mo[6] = int[6](0, 0, 0, 0, 0, 0);
@@ -229,7 +263,11 @@ void main() {
             float qo = d == 0 ? qs.x : (d == 1 ? qs.z : 0.0);
             float rem = d == 0 ? qs.y : (d == 1 ? qs.w : dy[4 + d]);
             float qc = dy[d];
-            mo[d] = link(i, j, d, ci, cj, ei, ej, vi, vj, qo, qc, rem);
+            float qa = 0.0;
+#if THETA_ON == 1
+            if (d < 2) qa = qavg(i, j, x, y, d, qo);
+#endif
+            mo[d] = link(i, j, d, ci, cj, ei, ej, vi, vj, qo, qc, rem, qa);
             if (d == 0) { qs.x = qo; qs.y = rem; } else if (d == 1) { qs.z = qo; qs.w = rem; } else dy[4 + d] = rem;
             dy[d] = qc;
         }
@@ -259,7 +297,11 @@ void main() {
             float qo = d == 0 ? q4.x : (d == 1 ? q4.z : 0.0);
             float rem = d == 0 ? q4.y : (d == 1 ? q4.w : dy2[4 + d]);
             float qc = dy2[d];
-            val += link(si, i, d, cs, ci, es, ei, vs, vi, qo, qc, rem);
+            float qa = 0.0;
+#if THETA_ON == 1
+            if (d < 2) qa = qavg(si, i, sx, sy, d, qo);
+#endif
+            val += link(si, i, d, cs, ci, es, ei, vs, vi, qo, qc, rem, qa);
         }
         if (ci.sink && val > 0) { atomicAdd(sinkAcc[0], val); val = 0; }
         if (ci.inlet) val += stepUnits[p.k];
@@ -318,10 +360,15 @@ void main() {
     public int ExtendedCells { get; }
 
     /// <summary>mode: 0 none, 1 dense, 2 S-7 sparse, 3 packed by index, 4 packed by tile (always flagged); flag: tile flag (modes 2, 3).</summary>
-    public GpuCanal(RenderingDevice rd, Geo g, AguaP p, int mode, int[] v0, bool flag = false, int maxSub = 4096)
+    /// <summary>S-7f: xl = option XL of S-7d (mode 4); rem = the remedies compiled in (null: CanalWater.Rem, the twin's).</summary>
+    public GpuCanal(RenderingDevice rd, Geo g, AguaP p, int mode, int[] v0, bool flag = false, int maxSub = 4096, bool xl = false, Remedies? rem = null)
     {
         _rd = rd; _g = g; _p = p; _mode = mode; _maxSub = maxSub; _flag = flag || mode == 4; int n = g.N;
-        _sh = Compile(_rd, Src.Replace("__MODE__", mode.ToString()).Replace("__FLAG__", _flag ? "1" : "0"));
+        if (xl && mode != 4) throw new ArgumentException("XL is for mode 4");
+        rem ??= CanalWater.Rem; var ic = System.Globalization.CultureInfo.InvariantCulture;
+        _sh = Compile(_rd, Src.Replace("__MODE__", mode.ToString()).Replace("__FLAG__", _flag ? "1" : "0").Replace("__XL__", xl ? "1" : "0")
+            .Replace("__THON__", rem.Theta < 1f ? "1" : "0").Replace("__THETA__", rem.Theta.ToString("0.0######", ic))
+            .Replace("__CLON__", rem.CourantBeta > 0f ? "1" : "0").Replace("__CLB__", rem.CourantBeta.ToString("0.0######", ic)));
         _pipe = _rd.ComputePipelineCreate(_sh);
         _b[0] = Buf(Bytes(g.Z)); _b[1] = Buf(Bytes(v0)); _b[2] = Buf(Bytes(v0));
         _b[3] = Buf(new byte[(long)n * 16]); _b[4] = Buf(new byte[(long)n * 16]);
@@ -355,6 +402,7 @@ void main() {
             if (_flag && mode != 4) ChannelBytes += tiles * 4L;
         }
         uint[] tb = mode == 4 ? Packing.ByTile(g, flags).tiles : flags;
+        if (xl) foreach (int t in ExtTiles(g)) if (tb[t * Packing.TileWords + 11] != 0) tb[t * Packing.TileWords + 11] |= 2u; // bit 1: extended in reach
         _recByTile = mode == 4;
         _b[16] = Buf(packed && nCh > 0 ? Bytes(mode == 4 ? Packing.ByTile(g, flags).rec : prec) : new byte[16]);
         _b[17] = Buf(Bytes(tb));
@@ -363,6 +411,20 @@ void main() {
         foreach (var x in v0) UnitsStart += x;
     }
     private readonly bool _recByTile;
+
+    /// <summary>S-7d XL: tiles with an extended cell (diagonal, conduit, roof…) within 2 cells keep links 2–5 (same dilation as the flag).</summary>
+    private static IEnumerable<int> ExtTiles(Geo g)
+    {
+        int ntx = (g.Nx + 15) / 16; var set = new HashSet<int>();
+        for (int i = 0; i < g.N; i++)
+        {
+            if (!Packing.HasRecord(g, i) || !Packing.IsExtended(g, i)) continue;
+            int x = i % g.Nx, y = i / g.Nx;
+            for (int oy = -2; oy <= 2; oy += 2) for (int ox = -2; ox <= 2; ox += 2)
+                set.Add((Math.Clamp(y + oy, 0, g.Ny - 1) / 16) * ntx + Math.Clamp(x + ox, 0, g.Nx - 1) / 16);
+        }
+        return set;
+    }
 
     public static Rid Compile(RenderingDevice rd, string src)
     {

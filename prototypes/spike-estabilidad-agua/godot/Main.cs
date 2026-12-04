@@ -16,6 +16,7 @@ public partial class Main : Node3D
         try
         {
             var c = Canales.Cfg.Load(ProjectSettings.GlobalizePath("res://../sim/canales.params.json"));
+            Canales.CanalWater.Rem = Canales.Remedies.Parse(Arg("rem", "none")); Canales.Gates.BoostR = c.agua.retardo_r; // S-7f
             if (Arg("bench", "") == "canales") Bench.Run(Arg("mode", "equiv"), c, log.Line);
         }
         catch (Exception e) { log.Line("ERROR " + e); }

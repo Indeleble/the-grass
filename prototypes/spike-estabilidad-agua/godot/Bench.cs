@@ -1,4 +1,5 @@
 // SPIKE — NO PARA PRODUCCIÓN / Pregunta: S-7 (ADR-0020) coste, determinismo y equivalencia de la GPU / Fecha: 2026-12-03
+// S-7f: bench=canales mode=estab (K7: DA, DQ, S2-GR on TFx with the remedies of rem=…) and mode=estabcoste (K8: 4 km, TFx with and without remedies)
 // S-7b: bench=canales mode=coste (4 km, groups per load), mode=coste8 (8 km), mode=equivb (K6/K7, quantized geometry, all layouts)
 // bench=canales mode=coste  : M16/M17 — ms per substep at 4 km, every tile dispatched, modes none/dense/sparse with N acequias
 // bench=canales mode=equiv  : M19/M20 — the twin's cases on the GPU with the twin's substep counts: hash run 1 = run 2 = split, GPU vs twin
@@ -25,6 +26,8 @@ public static class Bench
             // S-7e: G10 (S2 only: S1 holds its pond level with a twin-only boundary) and G11
             else if (mode == "gate") { Equiv(rd, c, log, ["S2-F2", "S2-GK", "S2-GR"]); Equiv(rd, c, log, ["S2-GK", "S2-GR"], 4, true); }
             else if (mode == "gatecoste") GateCoste(rd, c, log);
+            else if (mode == "estab") Equiv(rd, c, log, ["DA", "DQ", "S2-GR"], 4, false, true); // S-7f K7
+            else if (mode == "estabcoste") EstabCoste(rd, c, log); // S-7f K8
             else log("modes: coste equiv fuentes");
         }
         finally { rd.Free(); }
@@ -122,6 +125,34 @@ public static class Bench
         }
     }
 
+    /// <summary>S-7f K8: TFx (TF + XL of S-7d) without remedies vs TFx with theta, with CL and with both; the four loads of S-7d; interleaved passes.</summary>
+    private static void EstabCoste(RenderingDevice rd, Cfg c, Action<string> log)
+    {
+        var k = c.coste; float th = CanalWater.Rem.Theta < 1f ? CanalWater.Rem.Theta : 0.9f, cl = CanalWater.Rem.CourantBeta > 0f ? CanalWater.Rem.CourantBeta : 1f;
+        var variants = new (string name, int mode, bool xl, Remedies rem)[]
+        {
+            ("none", 0, false, new Remedies()), ("TFx", 4, true, new Remedies()), ("TFx+theta", 4, true, new Remedies { Theta = th }),
+            ("TFx+CL", 4, true, new Remedies { CourantBeta = cl }), ("TFx+theta+CL", 4, true, new Remedies { Theta = th, CourantBeta = cl })
+        };
+        log($"ESTABCOSTE sheet {k.lamina_m} m everywhere, dt {k.dt_s} s, warm {k.calentamiento}, {k.pasadas} passes x {k.subpasos} substeps interleaved; theta={th} CL beta={cl}");
+        foreach (var (load, side, na, cluster) in new[] { ("4km-N0", 2000, 0, 0), ("4km-N200", 2000, 200, 0), ("4km-N200-agrupada", 2000, 200, 500), ("4km-N2000", 2000, 2000, 0) })
+        {
+            var (g, v0) = CostMap(c, side, na, false, cluster);
+            var group = new List<(string name, GpuCanal s)>();
+            try
+            {
+                foreach (var v in variants) group.Add((v.name, new GpuCanal(rd, g, c.agua, v.mode, v0, v.mode == 4, 4096, v.xl, v.rem)));
+                foreach (var (_, s) in group) s.Time(k.dt_s, k.calentamiento);
+                var res = group.ToDictionary(v => v.name, _ => new List<double>());
+                for (int pass = 0; pass < k.pasadas; pass++) foreach (var (name, s) in group) res[name].Add(s.Time(k.dt_s, k.subpasos));
+                double tfx = Med(res["TFx"]), none = Med(res["none"]);
+                foreach (var (name, s) in group)
+                    log($"ESTABCOSTE {load} {name}: ms_per_substep median={Log.F(Med(res[name]), "0.000")} max={Log.F(res[name].Max(), "0.000")} passes={string.Join('/', res[name].Select(x => Log.F(x, "0.000")))} vs_none={Log.F(100 * (Med(res[name]) - none) / none, "0.0")}% vs_TFx={Log.F(100 * (Med(res[name]) - tfx) / tfx, "0.00")}% imbalance={s.Imbalance()}");
+            }
+            finally { foreach (var (_, s) in group) s.Dispose(); }
+        }
+    }
+
     private static double Med(List<double> v) { var s = v.OrderBy(x => x).ToArray(); return s[s.Length / 2]; }
 
     // ------------------------------------------------------------------ M19, M20 (water)
@@ -155,9 +186,9 @@ public static class Bench
         }
     }
 
-    private static Caso Any(Cfg c, string name) => name.StartsWith("LIB-") ? Libre.Named(c, name) : Escenarios.Build(c, name);
+    private static Caso Any(Cfg c, string name) => name.StartsWith("LIB-") ? Libre.Named(c, name) : name.StartsWith('D') ? Estabilidad.Named(c, name).Cs : Escenarios.Build(c, name);
 
-    private static void Equiv(RenderingDevice rd, Cfg c, Action<string> log, string[] names, int gpuMode = 2, bool quantize = false)
+    private static void Equiv(RenderingDevice rd, Cfg c, Action<string> log, string[] names, int gpuMode = 2, bool quantize = false, bool xl = false)
     {
         Caso Make(string n) => quantize ? Packing.QuantizeCase(Any(c, n)) : Any(c, n);
         foreach (var name in names)
@@ -167,7 +198,7 @@ public static class Bench
             foreach (int split in new[] { 0, 0, 7 })
             {
                 var cs = Make(name);
-                using var s = new GpuCanal(rd, cs.G, c.agua, gpuMode, cs.V0, gpuMode == 4);
+                using var s = new GpuCanal(rd, cs.G, c.agua, gpuMode, cs.V0, gpuMode == 4, 4096, xl);
                 double carry = 0;
                 for (int st = 0; st < ns.Count; st++)
                 {
@@ -180,7 +211,7 @@ public static class Bench
             }
             var vt = twin.V; long diff = 0, maxd = 0, sumG = 0, sumT = 0;
             for (int i = 0; i < vt.Length; i++) { long d = Math.Abs((long)vt[i] - vg![i]); if (d != 0) diff++; maxd = Math.Max(maxd, d); sumG += vg[i]; sumT += vt[i]; }
-            log($"EQUIV {name} mode={gpuMode}: steps={ns.Count} substeps={ns.Sum()} gpu_hash run1/run2/split7={string.Join('/', hashes)} gpu_deterministic={hashes.Distinct().Count() == 1} twin_hashV={twin.HashV():x16} gpu_equals_twin={hashes[0] == $"{twin.HashV():x16}"} cells_differing={diff}/{vt.Length} max_cell_diff_units={maxd} volume_gpu_m3={Log.F(sumG * c.agua.UnitM3, "0.000")} volume_twin_m3={Log.F(sumT * c.agua.UnitM3, "0.000")} rel_volume_diff={Log.F(sumT == 0 ? 0 : (double)(sumG - sumT) / sumT, "0.0e0")} gpu_imbalance={imb} twin_imbalance={twin.Imbalance()}");
+            log($"EQUIV {name} mode={gpuMode} xl={xl} rem=[{CanalWater.Rem}]: steps={ns.Count} substeps={ns.Sum()} gpu_hash run1/run2/split7={string.Join('/', hashes)} gpu_deterministic={hashes.Distinct().Count() == 1} twin_hashV={twin.HashV():x16} gpu_equals_twin={hashes[0] == $"{twin.HashV():x16}"} cells_differing={diff}/{vt.Length} max_cell_diff_units={maxd} volume_gpu_m3={Log.F(sumG * c.agua.UnitM3, "0.000")} volume_twin_m3={Log.F(sumT * c.agua.UnitM3, "0.000")} rel_volume_diff={Log.F(sumT == 0 ? 0 : (double)(sumG - sumT) / sumT, "0.0e0")} gpu_imbalance={imb} twin_imbalance={twin.Imbalance()}");
         }
     }
 
