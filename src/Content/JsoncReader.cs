@@ -68,7 +68,7 @@ public static class JsoncReader
         catch (JsonException exception)
         {
             var failedLine = (int)exception.LineNumber.GetValueOrDefault() + 1;
-            return SyntaxError(file, failedLine, index.CurrentKey, exception.Message);
+            return SyntaxError(file, failedLine, index.CurrentKey, WithoutLineNumber(exception));
         }
         catch (InvalidOperationException exception)
         {
@@ -78,6 +78,13 @@ public static class JsoncReader
 
         return null;
     }
+
+    // The library counts lines from 0, which would contradict the line of the message.
+    private static string WithoutLineNumber(JsonException exception) =>
+        exception.Message.Replace(
+            string.Create(CultureInfo.InvariantCulture, $"LineNumber: {exception.LineNumber} | "),
+            string.Empty,
+            StringComparison.Ordinal);
 
     private static ContentError SyntaxError(string file, int line, string key, string detail) =>
         new(file, line, key, $"sintaxis no válida ({detail})");
