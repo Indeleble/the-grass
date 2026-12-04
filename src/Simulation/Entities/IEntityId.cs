@@ -22,5 +22,9 @@ public interface IEntityId<TSelf>
 /// <summary>The range check every id struct applies when it is built.</summary>
 public static class EntityIdValue
 {
-    public static long Checked(long value) => throw new NotImplementedException();
+    public static long Checked(long value)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(value);
+        return value;
+    }
 }
