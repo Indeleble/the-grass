@@ -1,7 +1,7 @@
 # Historia 002: `KeyedRandom`: clave de forma fija e índice con SplitMix64
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -96,3 +96,19 @@ El único que pasa es `KeyedRandom_HasNoWritableField`: es una guarda estructura
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: cerrada **sin soak**, desviación aceptada por el usuario hasta que exista SimCli (bucle-y-hash 012); las demás, en «Desviaciones» · **Evidencias**: `tests/Simulation.Tests/Randomness/SplitMix64Tests.cs` y `KeyedRandomTests.cs`; al cierre, `dotnet build` con 0 advertencias, 485/485 tests y `dotnet format --verify-no-changes` sin cambios; test (59064cc) antes que implementación (9b78291)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+**Sugerencias de la revisión**:
+1. `Bits(key, index)` recalcula H en cada llamada; el ADR-0005 quiere que muchas tiradas de un sujeto cuesten una sola H (10^7 tiradas: unos 130 ms frente a 30-60 ms estimados). La primera historia de vegetación debería poder obtener la base una vez, sin cambiar valores. (Deuda TD-005.)
+2. Test de hilos: una excepción dentro de un `Thread` tumbaría el proceso de tests en vez de hacerlo fallar. (Deuda TD-006.)
+3. `KeyedRandom_HasNoWritableField` no detectaría una caché mutable en un campo `readonly`. (Deuda TD-007.)
+4. La historia 005, al declarar `partida.fundador`, debe documentar que la palabra `A` es el índice del fundador; la tabla dorada ya lo supone. (La edición de la historia 005 queda para la sesión principal.)
+
+## Decisiones fuera del diseño
+- `RollPurpose` es solo el hash, sin fábrica desde texto; la forma `<sistema>.<propósito>` y su registro son de la historia 005 (`RollKey.cs`) · se queda, 2026-12-04
+- `WorldSeed.FromText` es la única forma con nombre de derivar la semilla desde el texto (`WorldSeed.cs`) · se queda, 2026-12-04
+- `SplitMix64.Output(state, index)` es público, como `XxHash64` (`SplitMix64.cs`) · se queda, 2026-12-04
+- Las filas de la tabla dorada posteriores a `partida.fundador` usan `lifecycle.death` y propósitos ficticios `prueba.*`; no publican ningún propósito (`KeyedRandomTests.cs`) · se queda, 2026-12-04
