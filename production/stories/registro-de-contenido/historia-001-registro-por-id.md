@@ -1,13 +1,13 @@
 # Historia 001: Registro de contenido tipado e inmutable por ID
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-001-registro-por-id
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-001
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04 (dev-story en curso)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (formato e IDs)
@@ -51,11 +51,18 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Datos" --logger "console;verbosity=minimal"`
+- `Con error: 38, Superado: 0, Total: 38`
+- `Lookups_KnownEntry_ReturnItsData`, `IdOf_*`, `Table_*`, `Construction_TextIdAtTheEdgeOfTheAlphabet_IsAccepted`: `System.NotImplementedException` en `ContentTable`1..ctor`.
+- `Construction_MalformedTextId_FailsNamingIt`, `Construction_RepeatedTextId_FailsNamingIt`: `Expected: typeof(System.ArgumentException) Actual: typeof(System.NotImplementedException)`
+- `ContentSet_SourceDictionaryModifiedAfterwards_DoesNotChange`: `Assert.Single() Failure: The collection contained 2 items`
+- `ContentSet_Tables_CannotBeWrittenThroughACast`: `Assert.Throws() Failure: No exception was thrown`
+- `ContentSet_Tables_EnumerateInOrdinalNameOrder`: `Assert.Equal() Failure: Collections differ at index 0, Expected: "a1" Actual: "ab"`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (piloto del flujo)
-- Condición previa (permiso del usuario, no concedido todavía): crear las carpetas nuevas `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/`.
+- Condición previa cumplida: permiso del usuario concedido el 2026-12-04 para crear las carpetas nuevas `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/`.
 - Desbloquea: historias 002, 003 y 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
