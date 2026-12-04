@@ -8,6 +8,10 @@ relacionados: [./especificacion.md, ./pruebas.md]
 
 # Revisiones — Necesidades
 
+## Cambio admin (2026-12-04): pregunta 25 confirmada
+Decisión del usuario (2026-12-03). Modo admin; `estado` sin cambios.
+- Pregunta 25 cerrada con la recomendada: si el colono muere antes de la respuesta, el agua servida se aporta a la celda de su hogar en el primer paso diario posterior. La marca de la regla 13 pasa a decisión del usuario; CA-101 no cambia.
+
 ## Cambio admin (2026-12-03): saldo diferido de extracciones
 ADR-0020 D7 (hidrología, regla 12 y CA-15h). Modo admin; `estado` sin cambios.
 - Reglas 13 y 21: el nivel de agua sube cuando se conoce lo servido; lo que no tenga respuesta en el paso diario se aporta al día siguiente.
