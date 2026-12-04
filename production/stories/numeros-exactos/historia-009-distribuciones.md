@@ -71,7 +71,7 @@ Pasan ya en el rojo los casos que comprueban la propia referencia (código de te
 **Verde final** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests` en Debug y con `-c Release`: 999 superados, 0 con error. `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpio.
 
-**Error**: normal dentro de 1e-6 absoluto frente a la función de distribución en `decimal` (`NormalReference`: colas hasta 2⁻⁵³, cambios de tramo de AS 241 y rejilla) y frente a los cuantiles publicados; no hizo falta Box-Muller. Weibull dentro de 1e-6 absoluto frente a `decimal`. `Exp` y `Log` dentro de 1e-12 relativo en los tramos añadidos.
+**Error**: normal dentro de 1e-6 absoluto frente a la función de distribución en `decimal` (`NormalReference`: colas hasta 2⁻⁵³, cambios de tramo de AS 241 y rejilla) y frente a los cuantiles publicados; no hizo falta Box-Muller. En la revisión, con la tolerancia apretada de forma temporal: ≤ 4·10⁻¹⁵ para u entre 2⁻¹⁶ y 1 − 2⁻¹⁶, y ≤ 10⁻¹⁰ en toda la muestra, colas incluidas. Weibull dentro de 1e-6 absoluto frente a `decimal`. `Exp` y `Log` dentro de 1e-12 relativo en los tramos añadidos.
 
 **Vectores dorados**: normal, Weibull, punto del anillo y los tramos nuevos de `Exp` y `Log`, congelados en un commit posterior al verde, con instrumentación temporal que no se commitea. Las tablas anteriores no cambian: ningún bit ya publicado se mueve.
 
@@ -100,4 +100,4 @@ Pasan ya en el rojo los casos que comprueban la propia referencia (código de te
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — aplazado hasta SimCli (aceptado por el usuario)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS, sin cambios obligatorios (2026-12-04)
