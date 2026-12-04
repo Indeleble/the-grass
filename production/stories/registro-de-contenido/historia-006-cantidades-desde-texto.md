@@ -1,7 +1,7 @@
 # Historia 006: Cantidades y fracciones desde el texto de `data/`
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,7 +76,7 @@ Commits: test `27c670c` → refactor `bb57e74` (`FileReport` a su archivo) → f
 - TD-026 corregido aquí: `SchemaValidator` lanzaba `FormatException` con `1e400`. Ahora `JsoncReader` rechaza con archivo, línea y clave todo número que no cabe en `decimal`.
 
 ## Decisiones propias
-`[PREGUNTA: aplicada la recomendada]` en todas:
+`[decisión del usuario, 2026-12-04: confirmada la recomendada]` en todas:
 - Agua: se lee de campos `_l` (×10, unidad 0,1 L). No hay conversión de agua escrita en `_m3` (`QuantityConverter.cs`, `WaterUnits`).
 - Un factor numérico admite signo y exponente; la fracción `"n/d"` solo cifras sin signo ni espacios.
 - Las cantidades negativas se convierten; el rango lo fija el esquema.
@@ -89,7 +89,19 @@ Commits: test `27c670c` → refactor `bb57e74` (`FileReport` a su archivo) → f
 - Desbloquea: historia 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado: no existe SimCli (desviación aceptada).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: soak aplazado hasta que exista SimCli (aceptada por el usuario); desviación menor de ADR-0007 en el rechazo de números enormes (TD-050); `/story-readiness` no ejecutado; avisos anotados como deuda (TD-050 a TD-055); TD-026 cerrada · **Evidencias**: `QuantityConverterTests`; `dotnet test tests/Simulation.Tests` 1197/1197, `dotnet build` 0 advertencias y `dotnet format --verify-no-changes` sin cambios, repetidos al cerrar; soak y capturas N/A
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- El agua solo se lee de campos `_l` (×10, unidad 0,1 L) (`QuantityConverter.cs`, `WaterUnits`) · se queda, 2026-12-04
+- Un factor numérico admite signo y exponente; la fracción `"n/d"` solo cifras sin signo ni espacios (`QuantityConverter.cs`, `TryFactor`) · se queda, 2026-12-04
+- Las cantidades negativas se convierten; el rango lo fija el esquema (`QuantityConverter.cs`, `ReadAmount`) · se queda, 2026-12-04
+- Pedir un campo ausente o con la unidad de otra magnitud es un error del llamante, no un `ContentError` (`QuantityConverter.cs`) · se queda, 2026-12-04
+- No se admiten listas de cantidades (`QuantityConverter.cs`, `MinimumUnitsPerWritten`) · se queda, 2026-12-04
+- Un número que no cabe en `decimal` se rechaza al leer, en cualquier campo, también en reales (`JsoncReader.cs`) · se queda, 2026-12-04
