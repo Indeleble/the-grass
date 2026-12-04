@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (7 hechas; 10 listas: 6 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (8 hechas; 9 listas: 5 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -40,7 +40,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 005 | [Convenciones: unidades, `_mundo` y dueño](../stories/registro-de-contenido/historia-005-convenciones-de-esquema.md) · M | Lógica | Hecha | 0007 |
 | 006 | [Cantidades y fracciones desde el texto](../stories/registro-de-contenido/historia-006-cantidades-desde-texto.md) · S | Lógica | Hecha | 0004, 0007 |
 | 007 | [Migración en memoria](../stories/registro-de-contenido/historia-007-migracion-en-memoria.md) · S | Lógica | Hecha | 0007 |
-| 008 | [Capas: `anadir`, `sustituir`, `parchear`](../stories/registro-de-contenido/historia-008-capas-anadir-sustituir-parchear.md) · M | Lógica | Lista | 0007 |
+| 008 | [Capas: `anadir`, `sustituir`, `parchear`](../stories/registro-de-contenido/historia-008-capas-anadir-sustituir-parchear.md) · M | Lógica | Hecha | 0007 |
 | 009 | [Validación de capas y hash compuesto](../stories/registro-de-contenido/historia-009-validacion-de-capas.md) · M | Integración | Lista | 0007 |
 | 010 | [Referencias y validaciones cruzadas](../stories/registro-de-contenido/historia-010-referencias-y-validaciones-cruzadas.md) · M | Lógica | Lista | 0007 |
 | 011 | [`ContentLoader` de extremo a extremo](../stories/registro-de-contenido/historia-011-cargador-de-contenido.md) · M | Integración | Lista | 0007 |

@@ -1,7 +1,7 @@
 # Historia 008: Capas de datos: `anadir`, `sustituir` y `parchear`
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 17
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-01; criterios de ADR-0007 (Decisión 5, pregunta 2)
+**Pruebas**: criterios de ADR-0007 (Decisión 5, pregunta 2)
 **Requisitos**: TR-datos-006
 **ADR**: ADR-0007 — Datos y convenciones (estado: aprobado)
 **Resumen del ADR**: juego base y después cada capa en orden; `anadir`, `sustituir` (entera) y `parchear` (RFC 7396, las listas se sustituyen enteras); gana el último y cada entrada guarda su origen.
@@ -64,7 +64,8 @@ Con error! - Con error:    24, Superado:     0, Omitido:     0, Total:    24
 - Soak aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04): desviación aceptada.
 - Implementada por la propia sesión, sin `godot-csharp-specialist` (`.claude/rules/sesiones.md`, ahorro de tokens).
 - Manifiesto actualizado de 2026-12-03c a 2026-12-04c: los cambios intermedios (ADR-0001, ADR-0004, ADR-0020) no tocan las reglas de `Content`. ADR-0007 sin cambio de versión.
-- «Pruebas» cita CA-01 de `tiempo/pruebas.md`, que trata de la duración del día y no de capas; la especificación no se toca.
+- «Pruebas» citaba CA-01 de `tiempo/pruebas.md`, que trata de la duración del día y no de capas; al cierre se sustituyó por los criterios de ADR-0007 (decisión del usuario, 2026-12-04). La especificación no se toca.
+- `src/Content/ErrorMessages.cs` no figuraba en «Archivos» al crear la historia; se añadió, dentro del límite: aceptado (usuario, 2026-12-04).
 - `/story-readiness` no consta ejecutado.
 
 ## Decisiones propias
@@ -82,7 +83,14 @@ Con error! - Con error:    24, Superado:     0, Omitido:     0, Total:    24
 - Desbloquea: historias 009 y 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (aplazados: rendimiento, a la historia 011) · **Desviaciones**: soak aplazado hasta que exista SimCli; línea «Pruebas» sustituida; `ErrorMessages.cs` añadido a «Archivos» · **Evidencias**: `LayerComposerTests`; tras `git merge main`, build sin warnings, 1356 tests en verde y `dotnet format --verify-no-changes` sin cambios; test (`9e006ac`) antes que implementación (`048d475`); sin soak
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (avisos: TD-091 a TD-095) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las ocho de «Decisiones propias» · se quedan, 2026-12-04 (usuario, recomendada)

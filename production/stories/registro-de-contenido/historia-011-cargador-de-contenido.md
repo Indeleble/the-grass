@@ -33,6 +33,7 @@
 ## Notas de implementación
 - La ruta de la carpeta la recibe el cargador; la pone `Game` o SimCli.
 - De la revisión de la 007 (2026-12-04): el cargador llama a `SchemaMigrations.TryMigrate` antes de validar cada archivo y la historia resuelve TD-072 (un paso sobre un archivo mal formado puede lanzar una excepción sin archivo ni línea: decidir antes si cada paso tolera cualquier árbol o si `TryMigrate` la convierte en `ContentError`) y TD-073 (el error de un archivo migrado debe indicar que se migró desde la versión N).
+- De la revisión de la 008 (2026-12-04, TD-094): un cambio de capa sin `id` de texto da un error con clave `$`, que no distingue cuál de varias entradas es; el error debe llevar la posición o la línea de la entrada.
 - Dónde está cada esquema: [decisión del usuario, 2026-12-03: confirmada la recomendada: `<nombre>.schema.json` junto a `<nombre>.jsonc`; ADR-0007 no fija la disposición]
 - No se crea ningún archivo en `data/`: el primero lo crea la historia de su sistema, que añade el test que valida la carpeta real entera (`.claude/rules/data.md`).
 
