@@ -10,6 +10,7 @@ using System.Reflection.Emit;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
+using System.Runtime.CompilerServices;
 
 namespace TheGrass.Simulation.Tests.Arquitectura;
 
@@ -25,8 +26,9 @@ internal enum ForbiddenUseKind
 
 internal sealed record ForbiddenUse(string TypeName, string MemberName, ForbiddenUseKind Kind, string Api);
 
-// Walks metadata and IL looking for the numeric types and members banned by ADR-0004 D5 and D6, and for
-// the global randomness, clock and per-process hash banned by ADR-0005.
+// Walks metadata and IL looking for banned numeric types and members, and for global randomness, clocks
+// and per-process hashes. The list starts at ADR-0004 D5/D6 and ADR-0005 and is wider than both: it also
+// closes the other .NET types that reach the same operations.
 internal static class ForbiddenApiScanner
 {
     // Closed list of types, by full name, that may keep float32 storage (ADR-0004, note 2026-12-02).
@@ -53,6 +55,8 @@ file static class ForbiddenApis
 
     public const string StringHashCode = "System.String.GetHashCode";
 
+    public const string TextEqualityHashCode = "System.Collections.Generic.EqualityComparer<System.String>.GetHashCode";
+
     private const string IntrinsicsNamespace = "System.Runtime.Intrinsics.";
 
     // The System.Numerics structs are float32 storage and arithmetic under another name.
@@ -62,14 +66,19 @@ file static class ForbiddenApis
         "System.Numerics.Vector2", "System.Numerics.Vector3", "System.Numerics.Vector4",
         "System.Numerics.Quaternion", "System.Numerics.Plane",
         "System.Numerics.Matrix3x2", "System.Numerics.Matrix4x4",
-        "System.Random", "System.DateTime",
+        // Other numeric types whose functions are no more reproducible than those of double.
+        "System.Half", "System.Numerics.Complex", "System.Runtime.InteropServices.NFloat",
+        // Randomness and clocks. HashCode is seeded anew in every process, whatever it hashes.
+        "System.Random", "System.Security.Cryptography.RandomNumberGenerator", "System.DateTime",
+        "System.DateTimeOffset", "System.Diagnostics.Stopwatch", "System.TimeProvider", "System.HashCode",
     ]);
 
     // Banned members of types that are otherwise allowed.
     private static readonly FrozenSet<string> QualifiedMembers = FrozenSet.ToFrozenSet(
     [
         "System.Guid.NewGuid", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
-        StringHashCode,
+        "System.Numerics.BigInteger.Log", "System.Numerics.BigInteger.Log10",
+        StringHashCode, "System.StringComparer.GetHashCode",
     ]);
 
     // Every door to the same operations: Math, double itself and the generic math interfaces declaring them.
@@ -266,8 +275,9 @@ file sealed class TypeScan
         call.DecodeSignature(_names, null).SelectMany(names => names).Concat(NamesInToken(call.Method));
 }
 
-// "text".GetHashCode() compiles to a virtual call on System.Object, so the member reference alone does
-// not tell a string receiver apart: the types on the evaluation stack have to be followed.
+// The hashes of a text that a member reference alone does not tell apart. "text".GetHashCode() compiles
+// to a virtual call on System.Object, so the types on the evaluation stack have to be followed; and a
+// reference to EqualityComparer`1 needs resolving to know that it closes over string.
 file static class StringHashCalls
 {
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic
@@ -276,17 +286,40 @@ file static class StringHashCalls
     public static IEnumerable<ForbiddenUse> Find(Assembly assembly) =>
         from type in assembly.GetTypes()
         from method in type.GetMembers(Declared).OfType<MethodBase>()
-        where HashesAString(method)
-        select new ForbiddenUse(type.FullName!, method.Name, ForbiddenUseKind.Instruction, ForbiddenApis.StringHashCode);
+        from api in HashesAskedBy(method)
+        select new ForbiddenUse(type.FullName!, method.Name, ForbiddenUseKind.Instruction, api);
 
-    private static bool HashesAString(MethodBase method) =>
-        method.GetMethodBody() is { } body && new ReceiverTracker(method, body).HashesAString();
+    private static IEnumerable<string> HashesAskedBy(MethodBase method)
+    {
+        if (method.GetMethodBody() is not { } body)
+        {
+            yield break;
+        }
+
+        var tracker = new ReceiverTracker(method, body);
+        if (tracker.HashesAString())
+        {
+            yield return ForbiddenApis.StringHashCode;
+        }
+
+        if (!IsHashCodeWrittenByTheCompiler(method) && tracker.AsksTheTextEqualityComparerForAHash())
+        {
+            yield return ForbiddenApis.TextEqualityHashCode;
+        }
+    }
+
+    // The GetHashCode that the compiler writes for a record hashes every string member this way. Only that
+    // method is let through: lambdas and local functions carry the same attribute but are user code.
+    private static bool IsHashCodeWrittenByTheCompiler(MethodBase method) =>
+        method.Name == nameof(GetHashCode) && method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
 }
 
 // Follows the static type of every stack slot through one method body. Unknown types are null.
 file sealed class ReceiverTracker
 {
     private static readonly MethodInfo ObjectHashCode = typeof(object).GetMethod(nameof(GetHashCode))!;
+    private static readonly MethodInfo TextEqualityHashCode =
+        typeof(EqualityComparer<string>).GetMethod(nameof(GetHashCode), [typeof(string)])!;
 
     private readonly MethodBase _method;
     private readonly MethodBody _body;
@@ -325,6 +358,11 @@ file sealed class ReceiverTracker
 
         return false;
     }
+
+    // Calls and delegates alike: both name the method as their operand.
+    public bool AsksTheTextEqualityComparerForAHash() => _instructions.Exists(instruction =>
+        instruction.Code.OperandType == OperandType.InlineMethod
+        && ResolveMethod(instruction).Equals(TextEqualityHashCode));
 
     private bool UsesObjectHashCode(Instruction instruction) =>
         (instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldvirtftn)
