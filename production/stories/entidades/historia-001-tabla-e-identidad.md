@@ -1,7 +1,7 @@
 # Historia 001: Tabla de entidades e identidad
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,10 +25,10 @@
 - Actualizadas del manifiesto 2026-12-03c al 2026-12-04c (2026-12-04): ningún cambio afecta a los criterios ni al alcance.
 
 ## Criterios de aceptación
-- [ ] CA-E001-1: GIVEN una tabla nueva WHEN se dan tres altas THEN los ids son 1, 2, 3, `NextId` 4 y el recorrido va en ese orden.
-- [ ] CA-E001-2: `TryGetRow` encuentra cada id vivo por búsqueda binaria y devuelve falso para 0, un id no creado o negativo; una referencia a una tabla no sirve en otra (tipos de id distintos).
-- [ ] CA-E001-3 (tipo de valor): `default` de cada struct de id es 0 = «ninguna»; construir uno negativo → `ArgumentOutOfRangeException`; leer una fila fuera de [0, `Count`) → `ArgumentOutOfRangeException`; alta con el contador en `long.MaxValue` → `OverflowException`. `[PREGUNTA: aplicada la recomendada: excepciones]`
-- [ ] Rendimiento: 0 asignaciones por búsqueda; el coste por alta y búsqueda se anota.
+- [x] CA-E001-1: GIVEN una tabla nueva WHEN se dan tres altas THEN los ids son 1, 2, 3, `NextId` 4 y el recorrido va en ese orden. — `ThreeAdds_OnNewTable_IssueIdsOneTwoThreeInTraversalOrder`, `ManyAdds_PastAnyInitialCapacity_KeepIdsAscendingByRow`
+- [x] CA-E001-2: `TryGetRow` encuentra cada id vivo por búsqueda binaria y devuelve falso para 0, un id no creado o negativo; una referencia a una tabla no sirve en otra (tipos de id distintos). — `TryGetRow_EveryLiveId_ReturnsItsRow`, `TryGetRow_IdThatIsNotInTheTable_ReturnsFalse`, `TryGetRow_OnEmptyTable_ReturnsFalse`, `TwoTables_WithDifferentIdTypes_OnlyAcceptTheirOwnIds`
+- [x] CA-E001-3 (tipo de valor): `default` de cada struct de id es 0 = «ninguna»; construir uno negativo → `ArgumentOutOfRangeException`; leer una fila fuera de [0, `Count`) → `ArgumentOutOfRangeException`; alta con el contador en `long.MaxValue` → `OverflowException`. `[PREGUNTA: aplicada la recomendada: excepciones]` — `DefaultId_IsZeroMeaningNone`, `NewId_Negative_Throws`, `IdAt_RowOutsideTheTable_Throws`, `IdAt_RowZeroOnEmptyTable_Throws`, `Add_LastIdBeforeTheCounterLimit_IsIssued`, `Add_WithCounterAtLimit_ThrowsAndLeavesTheTableUnchanged`, `NewTable_WithCounterBelowOne_Throws`
+- [x] Rendimiento: 0 asignaciones por búsqueda; el coste por alta y búsqueda se anota. — `TryGetRow_DoesNotAllocate`; tabla en Evidencias
 
 ## Notas de implementación
 - Namespace `TheGrass.Simulation.Entities`; la tabla genérica sobre un id `unmanaged` con fábrica estática. Capacidad por duplicación, no es estado.
@@ -60,6 +60,33 @@ Con error! - Con error: 23, Superado: 0, Omitido: 0, Total: 23
 ```
 `NewTable_WithCounterBelowOne_Throws` falla por la aserción (el constructor vacío no lanza); el resto, por `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 772 pasan, 0 fallan (23 de esta historia). `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK.
+
+**Coste** (medida puntual en Release, equipo de referencia, 1 hilo, 5.ª repetición; el código de medida no se conserva):
+
+| Filas | Alta (amortizada, con copias por duplicación) | Búsqueda (id vivo, saltando por la tabla) |
+|---|---|---|
+| 1.000 | 11,5 ns | 45 ns |
+| 100.000 | 5,0 ns | 128 ns |
+| 1.000.000 | 7,5 ns | 189 ns |
+
+0 asignaciones por búsqueda: `TryGetRow_DoesNotAllocate`.
+
+**Desviaciones**
+- /soak-test aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04). No se ha anotado hash.
+- Sin `/story-readiness` registrado; revisión del qa-tester de la épica NOT ASSESSED.
+- Implementada en la propia sesión, sin subagente programador (`sesiones.md`, ahorro de tokens).
+- Permiso del usuario (2026-12-04) para crear `src/Simulation/Entities/` y `tests/Simulation.Tests/Entities/`.
+
+**Decisiones propias** `[PREGUNTA: aplicadas las recomendadas]`
+- `new EntityTable<TId>(nextId)` público: tabla vacía con el contador avanzado (necesario para probar el límite; la importación de la 009 lo puede usar). `nextId` < 1 → `ArgumentOutOfRangeException` (`EntityTable.cs`).
+- Con el contador en `long.MaxValue` el alta lanza sin cambiar la tabla; el último id emitido es `long.MaxValue − 1` (`EntityTable.Add`).
+- Lectura de fila de la tabla: `IdAt(row)` (`EntityTable.cs`).
+- `Column<T>` es `internal` y solo lectura más `Append`; la 003 la abre con sus vistas (`Column.cs`).
+- Rango de los ids en un ayudante común `EntityIdValue.Checked`, que llama cada struct de id; las tablas concretas declaran sus structs (`IEntityId.cs`).
+- Si `TryGetRow` devuelve falso, `row` es 0 (`EntityTable.TryGetRow`).
+- CA1000 suprimido en la fábrica `static abstract` con su justificación (`IEntityId.cs`).
+- Capacidad inicial 4, constante técnica comentada (`Column.cs`).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
