@@ -1,13 +1,13 @@
 # Historia 001: Registro de contenido tipado e inmutable por ID
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-contenido-001
 > **Versión del manifiesto**: 2026-12-04b
-> **Última actualización**: 2026-12-04 (Implementada; pendiente de revisión y /story-done)
+> **Última actualización**: 2026-12-04 (Cerrada con /story-done)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (formato e IDs)
@@ -90,7 +90,26 @@ N/A — implementar contra los criterios de aceptación
 - Desbloquea: historias 002, 003 y 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — No ejecutado: desviación aceptada (ver «Notas de cierre»).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: cerrada sin soak, aceptada por el usuario hasta que exista SimCli (bucle-y-hash 012) · **Evidencias**: tras traer `main` (8c25a5b), `dotnet build` sin warnings, 636 tests en verde de 636 y `dotnet format --verify-no-changes` sin cambios; test (3676009) antes que implementación (281f838); sin soak; sin capturas (nada visible). El criterio de rendimiento se verificó por inspección.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+Sugerencias de la revisión:
+1. El test de superficie pública exige la lista exacta de miembros y habrá que cambiarlo al añadir lecturas. — TD-017
+2. `IContentTable<T>` no permite contar ni recorrer entradas; la historia 002 lo necesitará. — Nota para la historia 002.
+3. La igualdad de `ContentSet` compara `Tables` por referencia; el contenido se compara por `Hash`. — TD-018
+4. Mover los tests de `ContentSet` a su propio archivo cuando crezcan. — TD-019
+5. Un `TextId` nulo forzado daría `NullReferenceException` en vez de un error con el ID. — TD-020
+
+## Decisiones fuera del diseño
+- `ContentEntry<T>(TextId, Value, Origin)` como forma en que entran las entradas (`ContentTable.cs`) · se queda, 2026-12-04
+- ID repetido o mal formado: `ArgumentException` con el ID (y el origen si está mal formado); ID desconocido en `IdOf`: `KeyNotFoundException`; entero fuera de rango: la excepción del array (`ContentTable.cs`) · se queda, 2026-12-04
+- `IdOf` por búsqueda binaria ordinal, sin diccionario (`ContentTable.cs`) · se queda, 2026-12-04
+- `ContentSet` copia `Tables` en un `ImmutableSortedDictionary` ordinal (`ContentSet.cs`) · se queda, 2026-12-04
+- La tabla copia las entradas, no clona los valores: la inmutabilidad de cada `T` es de su tipo (`ContentTable.cs`) · se queda, 2026-12-04
+- CA1716 suprimido en `IContentTable<T>.Get` (`IContentTable.cs`) · se queda, 2026-12-04
