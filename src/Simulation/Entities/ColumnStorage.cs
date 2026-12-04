@@ -38,16 +38,41 @@ internal sealed class ColumnStorage<T>
     }
 
     /// <summary>Appends one row with every value set to <paramref name="value"/>.</summary>
-    public void Append(T value)
+    public void Append(T value) => InsertAt(Count, value);
+
+    /// <summary>
+    /// Makes room for one more row without adding it. Whoever writes several storages at once
+    /// reserves in all of them first, so that a failed allocation leaves none of them changed.
+    /// </summary>
+    public void ReserveRow()
     {
         if (Count * Width == _values.Length)
         {
             var capacityRows = Math.Max(InitialCapacityRows, checked(Count * 2));
             Array.Resize(ref _values, checked(capacityRows * Width));
         }
+    }
 
+    /// <summary>
+    /// Inserts one row at <paramref name="row"/>, which may be <see cref="Count"/>; that row and the
+    /// following ones move one place up.
+    /// </summary>
+    public void InsertAt(int row, T value)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(row, Count);
+        ReserveRow();
         Count++;
-        RowAt(Count - 1).Fill(value);
+        Values[(row * Width)..^Width].CopyTo(Values[((row + 1) * Width)..]);
+        RowAt(row).Fill(value);
+    }
+
+    /// <summary>Removes consecutive rows; the following ones move down keeping their order.</summary>
+    public void RemoveRange(int firstRow, int rowCount)
+    {
+        Values[((firstRow + rowCount) * Width)..].CopyTo(Values[(firstRow * Width)..]);
+        ReleaseRowsFrom(Count - rowCount);
+        Count -= rowCount;
     }
 
     /// <summary>
