@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (4 hechas; 13 listas: 9 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (5 hechas; 12 listas: 8 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -37,7 +37,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 002 | [Hash SHA-256 del modelo canónico](../stories/registro-de-contenido/historia-002-hash-del-contenido.md) · M | Lógica | Hecha | 0007 |
 | 003 | [`TheGrass.Content` y lectura de JSONC](../stories/registro-de-contenido/historia-003-ensamblado-content-y-jsonc.md) · M | Integración | Hecha | 0007 |
 | 004 | [Validación por esquema](../stories/registro-de-contenido/historia-004-validacion-por-esquema.md) · M | Lógica | Hecha | 0007 |
-| 005 | [Convenciones: unidades, `_mundo` y dueño](../stories/registro-de-contenido/historia-005-convenciones-de-esquema.md) · M | Lógica | Lista | 0007 |
+| 005 | [Convenciones: unidades, `_mundo` y dueño](../stories/registro-de-contenido/historia-005-convenciones-de-esquema.md) · M | Lógica | Hecha | 0007 |
 | 006 | [Cantidades y fracciones desde el texto](../stories/registro-de-contenido/historia-006-cantidades-desde-texto.md) · S | Lógica | Lista | 0004, 0007 |
 | 007 | [Migración en memoria](../stories/registro-de-contenido/historia-007-migracion-en-memoria.md) · S | Lógica | Lista | 0007 |
 | 008 | [Capas: `anadir`, `sustituir`, `parchear`](../stories/registro-de-contenido/historia-008-capas-anadir-sustituir-parchear.md) · M | Lógica | Lista | 0007 |
