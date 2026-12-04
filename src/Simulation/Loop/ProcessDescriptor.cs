@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace TheGrass.Simulation.Loop;
 
@@ -31,15 +32,37 @@ public enum Anchor : byte
 }
 
 /// <summary>What a process declares about itself so that it can be ordered (ADR-0002 D4).</summary>
-public sealed record ProcessDescriptor
+public sealed partial record ProcessDescriptor
 {
+    /// <summary>
+    /// Throws <see cref="ArgumentException"/> if <paramref name="id"/> is not <c>&lt;system&gt;.&lt;process&gt;</c>
+    /// or <paramref name="phase"/> is not one of the phases.
+    /// </summary>
     public ProcessDescriptor(
         string id,
         StepPhase phase,
         Cadence cadence,
         IReadOnlyList<string> after,
         IReadOnlyList<string> before,
-        Anchor anchor = Anchor.None) => throw new NotImplementedException();
+        Anchor anchor = Anchor.None)
+    {
+        if (!IdForm().IsMatch(id))
+        {
+            throw new ArgumentException($"Process id '{id}' is not of the form <system>.<process>.", nameof(id));
+        }
+
+        if (!Enum.IsDefined(phase))
+        {
+            throw new ArgumentException($"Process '{id}' declares {(byte)phase}, which is not a phase.", nameof(phase));
+        }
+
+        Id = id;
+        Phase = phase;
+        Cadence = cadence;
+        After = after;
+        Before = before;
+        Anchor = anchor;
+    }
 
     public string Id { get; }
 
@@ -52,4 +75,9 @@ public sealed record ProcessDescriptor
     public IReadOnlyList<string> Before { get; }
 
     public Anchor Anchor { get; }
+
+    // Stable text ids, written like roll purposes: lowercase ASCII and '_' (ADR-0005, ADR-0007).
+    // \z, because $ accepts a final newline.
+    [GeneratedRegex(@"\A[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant)]
+    private static partial Regex IdForm();
 }
