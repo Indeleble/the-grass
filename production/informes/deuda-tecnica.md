@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-04 · Entradas: 9
+Última actualización: 2026-12-04 · Entradas: 11
 
 | ID | Categoría | Descripción (qué y por qué se aceptó) | Archivos | Esfuerzo | Impacto | Prioridad | Estado | Añadida | Historia |
 |----|-----------|---------------------------------------|----------|----------|---------|-----------|--------|---------|----------|
@@ -12,3 +12,5 @@
 | TD-007 | Test | `KeyedRandom_HasNoWritableField` no detectaría una caché mutable en un campo `readonly`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Randomness/KeyedRandomTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 002) |
 | TD-008 | Calidad de código | `DetMathExpLogTests.cs` ronda 390 líneas: mover los vectores dorados a `DetMathGoldenVectors.cs`. Aceptada: sugerencia de la revisión; un refactor va en su propio commit, fuera de esta historia. | tests/Simulation.Tests/Numerics/DetMathExpLogTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: numeros-exactos 007) |
 | TD-009 | Test | Dos tests de la referencia `decimal` comprueban dos cosas cada uno y se podrían separar. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | tests/Simulation.Tests/Numerics/DetMathExpLogTests.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: numeros-exactos 007) |
+| TD-010 | Calidad de código | Pasar `InternalsVisibleTo` de `KeyedRandom.cs` a `Simulation.csproj`, porque afecta a todo el ensamblado. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Randomness/KeyedRandom.cs, src/Simulation/Simulation.csproj | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 003) |
+| TD-011 | Documentación | Documentar las excepciones con `<exception>` en `Below` y `Chance`. Aceptada: sugerencia de la revisión, no bloquea los criterios de la historia. | src/Simulation/Randomness/KeyedRandom.cs | S | Bajo | sin priorizar | Abierta | 2026-12-04 | Pendiente (origen: azar-determinista 003) |
