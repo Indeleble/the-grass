@@ -9,4 +9,7 @@ public sealed record ContentSet(IReadOnlyDictionary<string, object> Tables, stri
 {
     // A private copy keeps the registry fixed during a game, and sorted so that walking it is deterministic.
     public IReadOnlyDictionary<string, object> Tables { get; } = Tables.ToImmutableSortedDictionary(StringComparer.Ordinal);
+
+    /// <summary>Builds the set with the hash of its typed model.</summary>
+    public static ContentSet Create(IReadOnlyDictionary<string, object> tables) => throw new NotImplementedException();
 }

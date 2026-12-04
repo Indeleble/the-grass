@@ -1,13 +1,13 @@
 # Historia 002: Hash SHA-256 del modelo tipado canónico
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-002-hash-del-contenido
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-002
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (guardado)
@@ -19,8 +19,8 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: hash SHA-256 del modelo tipado canónico, en `Simulation`.
-- Prohibido: hash sobre el texto de los archivos; orden de un contenedor no estable.
+- Obligatorio: hash SHA-256 del modelo tipado canónico, en `Simulation`; los reales son `double`.
+- Prohibido: hash sobre el texto de los archivos; orden de un contenedor no estable; usar IDs enteros entre ejecuciones; `float`; reloj, azar y hash por proceso del sistema (`string.GetHashCode`, `System.HashCode`, `StringComparer`/`EqualityComparer<string>.GetHashCode`).
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -51,6 +51,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ContentHashTests" --logger "console;verbosity=minimal"` (solo firmas):
+```
+ContentHashTests.Hash_SampleContent_MatchesTheGoldenVector [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Content.ContentSet.Create(IReadOnlyDictionary`2 tables)
+ContentHashTests.Hash_TableThatCannotBeWritten_FailsNamingIt [FAIL]
+   Expected: typeof(System.InvalidOperationException)
+   Actual:   typeof(System.NotImplementedException)
+Con error: 27, Superado: 0, Omitido: 0, Total: 27
+```
+El vector dorado se calculó aparte (PowerShell: `BinaryWriter` y `SHA256` sobre la forma canónica), antes de escribir la implementación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
