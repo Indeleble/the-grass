@@ -80,4 +80,4 @@ Carpetas y proyectos nuevos que piden las historias, además de los que anota ca
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-numeros-exactos 001, 013, 012, 014, 002 y 003 cerradas e integradas (2026-12-04, soak aplazado hasta SimCli). En curso (2026-12-04): la 004 (reparto entero, implementada y revisada, falta cerrarla) y la 005 (test de arquitectura de números), que desbloquea la 006 y la 007. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
+numeros-exactos 001, 013, 012, 014, 002 y 003 y 004 cerradas e integradas (2026-12-04, soak aplazado hasta SimCli). En curso (2026-12-04): la 005 (test de arquitectura de números), que desbloquea la 006 y la 007. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
