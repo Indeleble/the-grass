@@ -2,7 +2,7 @@
 titulo: Arquitectura — visión general
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-03
+fecha: 2026-12-04
 relacionados:
   - docs/40-decisiones/adr-0022-avisos.md
   - docs/40-decisiones/adr-0023-microclima.md
@@ -51,6 +51,8 @@ relacionados:
 > **2026-12-03 (2):** aprobados **ADR-0020** (canales y obras hidráulicas), **ADR-0021** (ModApi y mods) y **ADR-0024** (creación de la partida): son **19 ADR aprobados** (0001 a 0013, 0016 y 0020 a 0024). **S-7c** y **SP-10** hechos; en curso **S-7d** (coste de los canales con 2.000 acequias) y **S-7e**. Formato del guardado del MVP decidido (nota de ADR-0012). Manifiesto de control, versión 2026-12-03d. Cuenta del registro: **211 resueltos, 19 parciales y 60 sin ADR** (32 `activo` y 28 `[PREGUNTA]`) de 290 vigentes.
 >
 > **2026-12-03 (3):** **S-7d** (SUFICIENTE) y **S-7e** (CONCLUYENTE) hechos y decididos: núcleo TFx y compuerta de fondo GR (notas posteriores de ADR-0020); la historia de acequias queda desbloqueada. **En curso S-7f** (Courant al reabrir y oscilación del depósito profundo), decidido por el usuario antes de las historias del agua. Cuenta del registro: **212 resueltos, 19 parciales y 60 sin ADR** de 291 vigentes (nuevo TR-ohid-003).
+>
+> **2026-12-04:** **S-7d**, **S-7e** y **S-7f** hechos (S-7f PARCIAL: el usuario adoptó el remedio `factor_cfl_2d` 0,8 y `theta_difusion` 0,9) y **S-7g** en curso, que lo valida. Hechas las historias **001, 002, 003, 012, 013 y 014 de `numeros-exactos`** (soak aplazado hasta SimCli). Manifiesto de control, versión 2026-12-04. Cuenta del registro: **212 resueltos, 20 parciales y 60 sin ADR** de 292 vigentes (nuevo TR-agua-024).
 
 Plano técnico del MVP de The Grass, sacado de la descripción del juego y de las **36 especificaciones aprobadas** (32 subsistemas, el panel del colono, las pantallas de creación y final, la extensión de trazado y opciones y mods). Lo escribió una ejecución delegada de `/create-architecture full` sin el usuario delante (2026-11-30): **nada de lo que tiene coste está decidido aquí**. Lo que no estaba decidido se escribe con la opción recomendada y queda en «Decisiones pendientes del usuario». Las decisiones vinculantes llegan con los ADR de la lista.
 
@@ -112,6 +114,8 @@ tests/*      ──▶        ▲   ▲
 > **Actualizado 2026-12-03:** SP-6 hecho (PARCIAL); S-7 (PARCIAL), S-7b (SUFICIENTE), S-7c y SP-10 (SUFICIENTE) hechos; en curso S-7d y S-7e; queda SP-8.
 >
 > **Actualizado 2026-12-03 (3):** S-7d (SUFICIENTE) y S-7e (CONCLUYENTE) hechos; en curso S-7f; queda SP-8.
+>
+> **Actualizado 2026-12-04:** S-7f hecho (PARCIAL); en curso S-7g; queda SP-8.
 
 Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-03 después, sin bloquearlos. Los spikes los redacta Opus (memoria: Opus en spikes).
 
@@ -129,7 +133,8 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 | S-7c Acequias con trazado libre | Acequias en escalera con largo real a cualquier ángulo y en curvas (trazado libre decidido el 2026-12-03) | TR-agua-016 | Caudal, llegada, almacenado, Courant | **HECHO**: [`spike-acequias-libres.md`](../30-investigacion/spike-acequias-libres.md). Largo uniforme `T/n` por trazo. → ADR-0020 (aprobado) |
 | S-7d Coste con 2.000 acequias | ¿Se cumple ≤ 10 % optimizando el núcleo TF (activación por trozos, empaquetado, lectura agrupada)? Exigido por el usuario | TR-agua-015 | Sobrecoste del paso a 4 km, en la GPU y en la gemela | **HECHO (SUFICIENTE)**: [`spike-nucleo-canales.md`](../30-investigacion/spike-nucleo-canales.md). TFx (bit «extendida» en la marca por trozo): +2,9 % con 2.000 acequias en la GPU. → nota de ADR-0020 D3; historia de acequias desbloqueada |
 | S-7e Pérdida local de la compuerta | ¿Qué pérdida local según la apertura hace que la compuerta regule? (con F2 tal cual, la apertura media deja pasar todo el caudal) | TR-ohid-001, 003 | Caudal según la apertura | **HECHO (CONCLUYENTE)**: [`spike-compuerta.md`](../30-investigacion/spike-compuerta.md). Compuerta de fondo GR, `perdida_compuerta` 2,7. → nota de ADR-0020 D6 |
-| S-7f Reapertura y depósito profundo | Courant al reabrir una compuerta (1,02–1,21) y oscilación de un depósito profundo con aporte o aliviadero (salieron en S-7e) | — | Courant, oscilación, balance | **EN CURSO**. Decidido por el usuario antes de las historias del agua |
+| S-7f Reapertura y depósito profundo | Courant al reabrir una compuerta (1,02–1,21) y oscilación de un depósito profundo con aporte o aliviadero (salieron en S-7e) | — | Courant, oscilación, balance | **HECHO (PARCIAL)**: [`spike-estabilidad-agua.md`](../30-investigacion/spike-estabilidad-agua.md). Remedio adoptado por el usuario (`factor_cfl_2d` 0,8 y `theta_difusion` 0,9). → TR-agua-024 |
+| S-7g Validación del remedio | ¿El remedio de S-7f mantiene la escorrentía y la crecida, y qué cuesta a 8 km y en la tormenta? | TR-agua-024 | Hidrograma, coste | **EN CURSO** |
 | SP-7 Humedad y acuífero | ¿En la GPU junto al agua (dirección del usuario) o en CPU dispersa, y cómo lo leen suelo y vegetación en la fase 3? | TR-agua-017, TR-agua-009, TR-suelo-007 | ms por día de juego, lectura de vuelta, equivalencia con la gemela | **HECHO (PARCIAL)**: [`spike-humedad-acuifero.md`](../30-investigacion/spike-humedad-acuifero.md). La GPU junto al agua separa de la CPU densa (450 ms/día) y dispersa (sin ahorro); a 50x no cabía con R = 3. → ADR-0013 (aprobado) |
 | SP-7b Humedad, tanda de medición | Cubo exponencial entero, calendario en el dispositivo principal, tormenta | TR-agua-009, 017; TR-tiempo-005 | Error, hash, ms con render, esperas | **HECHO (PARCIAL)**: [`spike-humedad-acuifero-b.md`](../30-investigacion/spike-humedad-acuifero-b.md). Subpasos repartidos (A1) sin esperas en un año a 50x con **R = 8**; 0,9–1,5 ms por subpaso, ≤ 5,6 ms agua + humedad por fotograma; con R = 3 el agua sola pierde un 25 %; pendientes la evaporación libre y la recarga sobre grava. → ADR-0013 |
 | SP-8 Render (R-06 y R-02, resto) | ¿Terrain3D con actualización visual, colisión y LOD a 8 km; vegetación con MultiMesh y rangos de visibilidad; sombras con sol móvil? | TR-render-001, 003; TR-terra-001; TR-veg-007; TR-luz-003; TR-cam-004 | Captura, ms de GPU, coste de colisión (hoy 22 ms por `Collision.Update`), plantas a distancia | ADR-0017, 0018, 0019 |
@@ -160,7 +165,7 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 | [0024](../40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md) | Secuencia de creación de la partida | aprobado |
 
 - **Roces de ADR-0001**, ya resueltos: los nombres de fases (conflicto C1) y el `RenderingDevice` principal (conflicto C5, ADR-0002 D7).
-- **Cobertura (cuenta sobre la columna «Estado» del registro, 2026-12-03 (3)):** de 291 TR vigentes, **212 resueltos**, **19 parciales** y **60 sin ADR** (32 `activo` y 28 `[PREGUNTA]`), que reparten los ADR-0014, 0015 y 0017 a 0019 y las historias. Antes de TR-ohid-003 eran 211 / 19 / 60 de 290; antes de ADR-0020, 0021 y 0024 y del formato del guardado eran 187 / 28 / 75; el 2026-12-02 (2), 179 / 26 / 78 sobre 283. La recalcula `/architecture-review`.
+- **Cobertura (cuenta sobre la columna «Estado» del registro, 2026-12-04):** de 292 TR vigentes, **212 resueltos**, **20 parciales** y **60 sin ADR** (32 `activo` y 28 `[PREGUNTA]`), que reparten los ADR-0014, 0015 y 0017 a 0019 y las historias. Antes de TR-agua-024 eran 212 / 19 / 60 de 291; antes de TR-ohid-003, 211 / 19 / 60 de 290; antes de ADR-0020, 0021 y 0024 y del formato del guardado eran 187 / 28 / 75; el 2026-12-02 (2), 179 / 26 / 78 sobre 283. La recalcula `/architecture-review`.
 
 ## ADRs necesarios (fase 7)
 Numeración propuesta (la fija `/architecture-decision`). Modelo según la política del usuario: **Fable 5.2** para los de mucho alcance (ECS, bucle de pasos y determinismo, agua/acuífero en GPU, guardado, ModApi y mods); **Opus** para los de alcance medio; **Sonnet** para convenciones y formatos menores.
@@ -234,7 +239,7 @@ Textos traducibles con parámetros (TR-avisos-007), estado de la partida y su pu
 - Por encima de ~8 km hace falta un Godot compilado con `precision=double` y ensamblados C# con `--precision=double` (documentación 4.7, verificado): coste de mantener plantillas propias.
 - Colisión de Terrain3D: 22 ms por `Collision.Update` (spike del terreno); visual sin verificar con captura.
 - Mods de código: medido en SP-10 (solo sirve un `AssemblyLoadContext` coleccionable por mod; `LoadFile` falla en Godot). Quedan sin verificar desmontar un `.pck`, leer su tabla sin montarlo y Linux y macOS (ADR-0021). Un mod puede colgar o tumbar el juego (opción de confianza).
-- Canales: el criterio de ≤ 10 % con 2.000 acequias se cumple con TFx (+2,9 %, S-7d, una sola máquina). Quedan el Courant al reabrir una compuerta y la oscilación de un depósito profundo (S-7f, en curso).
+- Canales: el criterio de ≤ 10 % con 2.000 acequias se cumple con TFx (+2,9 %, S-7d, una sola máquina). El Courant al reabrir una compuerta y la oscilación de un depósito profundo tienen remedio (S-7f, PARCIAL), pendiente de validar (S-7g, en curso; TR-agua-024).
 - GPU mínima solo estimada (ADR-0001); AMD/Intel sin probar.
 
 ## APIs de Godot que asume esta arquitectura
