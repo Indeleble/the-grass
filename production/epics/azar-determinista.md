@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (4 hechas, 4 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 2
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (5 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-03c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general
@@ -31,7 +31,7 @@ Sin bloqueos. ADR-0021 (aprobado) deja el servicio de azar en `IModRandom` (hist
 | 001 | [xxHash64 y hash estable de textos](../stories/azar-determinista/historia-001-hash-estable.md) · S | Lógica | Hecha | 0005, 0009 |
 | 002 | [`KeyedRandom`: clave e índice](../stories/azar-determinista/historia-002-azar-por-clave.md) · M | Lógica | Hecha | 0005 |
 | 003 | [`Below` y `Chance`](../stories/azar-determinista/historia-003-below-y-chance.md) · S | Lógica | Hecha | 0005, 0004 |
-| 004 | [Elección ponderada y rechazo](../stories/azar-determinista/historia-004-eleccion-ponderada-y-rechazo.md) · S | Lógica | Lista | 0005, 0004 |
+| 004 | [Elección ponderada y rechazo](../stories/azar-determinista/historia-004-eleccion-ponderada-y-rechazo.md) · S | Lógica | Hecha | 0005, 0004 |
 | 005 | [Propósitos declarados una sola vez](../stories/azar-determinista/historia-005-registro-de-propositos.md) · S | Lógica | Hecha | 0005 |
 | 006 | [Batería estadística](../stories/azar-determinista/historia-006-bateria-estadistica.md) · S | Lógica | Lista | 0005 |
 | 007 | [Tiradas reales por clave](../stories/azar-determinista/historia-007-reales-por-clave.md) · S | Lógica | Lista | 0005, 0004 |

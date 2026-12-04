@@ -1,7 +1,7 @@
 # Historia 004: Elección ponderada en orden fijo y muestreo por rechazo
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -89,3 +89,21 @@ Con error! - Con error: 39, Superado: 0, Omitido: 0, Total: 39
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno; el de rendimiento, por inspección) · **Desviaciones**: cerrada sin `/soak-test`, aceptado por el usuario hasta que exista SimCli; versión del manifiesto 2026-12-04b frente a la vigente 2026-12-04c (solo añade prohibiciones que el test de arquitectura ya hacía cumplir; no afecta) · **Evidencias**: tras `git merge main`, `dotnet build` sin advertencias, `dotnet format --verify-no-changes` limpio y `dotnet test tests/Simulation.Tests` 749 de 749; commit de test (77e9523) anterior al de implementación (366b028); sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
+
+Sugerencias de la revisión (anotadas, sin implementar y sin deuda técnica):
+- El comentario del último `return` de `WeightedChoice.Choose` es impreciso.
+- `FirstAccepted_OverTheRollsOfOneKey_IsTheSameInTwoRuns` pasaría también si las dos ejecuciones devolvieran `null`.
+- El lambda que recibe `RejectionSampler.FirstAccepted` puede reservar memoria en quien llama.
+
+## Decisiones fuera del diseño
+- Frontera de CA-AZ004-2: el `double` 0,6 da chopo y el siguiente (0,60000000000000009) da taray (`WeightedChoice.cs`, `WeightedChoiceTests.cs`) · recomendada aplicada, **pendiente de confirmar por el usuario**, 2026-12-04
+- `WeightedChoice.Choose(ReadOnlySpan<double> weights, double u)` devuelve el índice y recibe `u` como `double`, sin sobrecarga para los bits (`WeightedChoice.cs`) · se queda con la recomendada, 2026-12-04
+- `RejectionSampler.FirstAccepted(uint maxAttempts, Func<uint, bool> accepts)` devuelve el intento aceptado o `null` («agotado»); la clave la conserva quien llama (`RejectionSampler.cs`) · se queda con la recomendada, 2026-12-04
+- `u` fuera de [0, 1) o `NaN`, y peso negativo o no finito: `ArgumentOutOfRangeException`; lista vacía, suma 0 o suma que desborda: `ArgumentException` (`WeightedChoice.cs`) · se queda con la recomendada, 2026-12-04
+- Máximo de 0 intentos: `ArgumentOutOfRangeException` (`RejectionSampler.cs`) · se queda con la recomendada, 2026-12-04
+- Si `u × Σ` redondea hasta Σ (solo con sumas subnormales), sale el último peso positivo (`WeightedChoice.cs`) · se queda con la recomendada, 2026-12-04
+- Las decisiones menores se enseñarán juntas al usuario al cerrar la épica.
