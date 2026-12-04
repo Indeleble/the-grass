@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-E004-1: inserciones en cualquier orden de llegada dejan la tabla ordenada por (id del padre, orden).
-- [ ] CA-E004-2: se obtienen como `Span` las filas de un padre; quitar un padre quita las suyas y conserva el orden del resto.
-- [ ] CA-E004-3 (tipo de valor): clave (padre, orden) repetida → `InvalidOperationException`; padre `default` (0) u orden negativo → `ArgumentOutOfRangeException`; pedir un padre sin filas da un span vacío. `[PREGUNTA: aplicada la recomendada]`
-- [ ] Rendimiento: sin impacto esperado — miles de filas; inserción lineal aceptada.
+- [x] CA-E004-1: inserciones en cualquier orden de llegada dejan la tabla ordenada por (id del padre, orden). — `Insert_InAnyArrivalOrder_KeepsTheTableSortedByParentAndOrder`, `Insert_ThousandRowsShuffled_MatchesTheSortedReference`, `Insert_ExtremeKeys_AreAcceptedAndSorted`
+- [x] CA-E004-2: se obtienen como `Span` las filas de un padre; quitar un padre quita las suyas y conserva el orden del resto. — `RowsOf_Parent_SpansItsRowsInOrder`, `RowsOf_WritingThroughTheSpan_ChangesOnlyThatRow`, `RemoveParent_DropsItsRowsAndKeepsTheOrderOfTheRest`, `RemoveParent_OnlyParent_LeavesTheTableEmptyAndReusable`
+- [x] CA-E004-3 (tipo de valor): clave (padre, orden) repetida → `InvalidOperationException`; padre `default` (0) u orden negativo → `ArgumentOutOfRangeException`; pedir un padre sin filas da un span vacío. `[PREGUNTA: aplicada la recomendada]` — `Insert_RepeatedKey_ThrowsAndChangesNothing`, `Insert_DefaultParent_ThrowsAndChangesNothing`, `Insert_NegativeOrder_ThrowsAndChangesNothing`, `RowsOf_DefaultParent_Throws`, `RemoveParent_DefaultParent_ThrowsAndChangesNothing`, `RowsOf_ParentWithoutRows_IsEmpty`, `RowsOf_EmptyTable_IsEmpty`
+- [x] Rendimiento: sin impacto esperado — miles de filas; inserción lineal aceptada. — sin medición, por el propio criterio
 
 ## Notas de implementación
 - La baja del padre la pide el dueño de la tabla hija en el mismo proceso o por comando.
@@ -37,6 +37,7 @@
 
 ## Archivos
 - src/Simulation/Entities/ChildTable.cs
+- src/Simulation/Entities/ColumnStorage.cs (`ReserveRow`, `InsertAt`, `RemoveRange`)
 - tests/Simulation.Tests/Entities/ChildTableTests.cs
 
 ## Casos de prueba
@@ -56,7 +57,26 @@ Con error ...ChildTableTests.Insert_ExtremeKeys_AreAcceptedAndSorted
 Con error ...ChildTableTests.Insert_RepeatedKey_ThrowsAndChangesNothing(parent: 2, order: 3)
   System.NotImplementedException : The method or operation is not implemented.
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` — 1328 superados, 0 con error (tras el refactor). `dotnet build`: 0 advertencias. `dotnet format --verify-no-changes`: sin cambios.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c; los cambios intermedios no tocan las reglas de entidades.
+- Corregida la ruta de la especificación (`logistica/almacenamiento`, no `produccion/almacenamiento`).
+- Sin subagentes (`.claude/rules/sesiones.md`): la sesión escribió los tests, la implementación y la revisión.
+- Un archivo más que los listados al crear la historia: `ColumnStorage.cs`.
+
+## Decisiones propias
+- Nombres: `ChildTable<TParentId, TRow>` con `Insert(parent, order, row)`, `RowsOf`, `RemoveParent`, `Count`, `Parents`, `Orders` y `Rows`.
+- El padre `default` se rechaza también en `RowsOf` y `RemoveParent`, no solo al insertar.
+- `RemoveParent` de un padre sin filas no hace nada.
+- El orden lo da quien inserta; admite huecos y no se renumera.
+- Alta atómica: se reserva sitio en los tres almacenes antes de escribir en ninguno (no repite TD-078).
+- Las claves son de solo lectura; los datos (`Rows`, `RowsOf`) los puede escribir quien tenga la tabla.
+- Sin baja de una sola fila, vista de solo lectura ni guarda de recorrido: ningún criterio los pide.
+
+## Revisión (2026-12-04)
+`/revisar-codigo` en la propia sesión: **APPROVED WITH SUGGESTIONS**, sin cambios obligatorios.
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-003-columnas-adjuntas.md
