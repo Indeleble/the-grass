@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (11 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 12 (1 hecha, 10 listas, 1 bloqueada) · **Manifiesto**: 2026-12-03c · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general
@@ -27,7 +27,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Tabla e identidad](../stories/entidades/historia-001-tabla-e-identidad.md) · M | Lógica | Lista | 0006 |
+| 001 | [Tabla e identidad](../stories/entidades/historia-001-tabla-e-identidad.md) · M | Lógica | Hecha | 0006 |
 | 002 | [Bajas y compactación](../stories/entidades/historia-002-bajas-y-compactacion.md) · S | Lógica | Lista | 0006 |
 | 003 | [Columnas adjuntas](../stories/entidades/historia-003-columnas-adjuntas.md) · M | Lógica | Lista | 0006 |
 | 004 | [Tablas hijas](../stories/entidades/historia-004-tabla-hija.md) · S | Lógica | Lista | 0006 |
@@ -43,7 +43,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 Notas de la división (2026-12-03):
 - La 009 espera al lector canónico (comandos 013) y al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`).
 - El test de arquitectura «sin ECS» (criterio 9 de ADR-0006) ya está en numeros-exactos 006.
-- Carpetas nuevas `src/Simulation/Entities/` y `tests/Simulation.Tests/Entities/`: permiso del usuario, no concedido.
+- Carpetas nuevas `src/Simulation/Entities/` y `tests/Simulation.Tests/Entities/`: permiso del usuario concedido el 2026-12-04.
 - Las decisiones `[PREGUNTA: aplicada la recomendada …]` están en cada historia. Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Definición de hecho de la épica
