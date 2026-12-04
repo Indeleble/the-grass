@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-contenido-001
 > **Versión del manifiesto**: 2026-12-04b
-> **Última actualización**: 2026-12-04 (dev-story en curso)
+> **Última actualización**: 2026-12-04 (Implementada; pendiente de revisión y /story-done)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (formato e IDs)
@@ -24,12 +24,12 @@
 - Límite: los bucles no buscan por texto.
 
 ## Criterios de aceptación
-- [ ] CA-RC001-1: GIVEN entradas con IDs `lena`, `agua`, `adobe` WHEN se construye una tabla THEN `IdOf`, `Get`, `TextIdOf` y `OriginOf` devuelven lo que corresponde.
-- [ ] CA-RC001-2: GIVEN un ID repetido, vacío, con mayúsculas o con caracteres fuera de `a-z`, `0-9` y `_` THEN la construcción falla nombrando el ID.
-- [ ] CA-RC001-3: GIVEN las mismas entradas en otro orden de inserción THEN los enteros asignados son los mismos (orden ordinal del ID).
-- [ ] CA-RC001-4: GIVEN una tabla construida WHEN se modifica la colección de origen THEN la tabla no cambia, y no expone ninguna operación de escritura.
-- [ ] Determinismo: la asignación de enteros depende solo del conjunto de IDs.
-- [ ] Rendimiento: sin impacto esperado — `Get` por índice, sin búsquedas por texto.
+- [x] CA-RC001-1: GIVEN entradas con IDs `lena`, `agua`, `adobe` WHEN se construye una tabla THEN `IdOf`, `Get`, `TextIdOf` y `OriginOf` devuelven lo que corresponde. — `Lookups_KnownEntry_ReturnItsData`
+- [x] CA-RC001-2: GIVEN un ID repetido, vacío, con mayúsculas o con caracteres fuera de `a-z`, `0-9` y `_` THEN la construcción falla nombrando el ID. — `Construction_MalformedTextId_FailsNamingIt`, `Construction_RepeatedTextId_FailsNamingIt`, `Construction_TextIdAtTheEdgeOfTheAlphabet_IsAccepted`
+- [x] CA-RC001-3: GIVEN las mismas entradas en otro orden de inserción THEN los enteros asignados son los mismos (orden ordinal del ID). — `IdOf_AnyInsertionOrder_AssignsTheSameIntegers`, `IdOf_DigitsAndUnderscore_FollowOrdinalOrder`
+- [x] CA-RC001-4: GIVEN una tabla construida WHEN se modifica la colección de origen THEN la tabla no cambia, y no expone ninguna operación de escritura. — `Table_SourceCollectionModifiedAfterwards_DoesNotChange`, `Table_PublicSurface_HasOnlyTheReadOperations`
+- [x] Determinismo: la asignación de enteros depende solo del conjunto de IDs. — `IdOf_SameTextIdsWithOtherValuesAndOrigins_AssignsTheSameIntegers`
+- [x] Rendimiento: sin impacto esperado — `Get` por índice, sin búsquedas por texto. — verificado por inspección: `ContentTable.Get` indexa el array.
 
 ## Notas de implementación
 - Contratos de ADR-0007 «Interfaces»: `IContentTable<T>`, `ContentSet`. `IContentSource` llega en la historia 011.
@@ -59,6 +59,21 @@ N/A — implementar contra los criterios de aceptación
 - `ContentSet_Tables_CannotBeWrittenThroughACast`: `Assert.Throws() Failure: No exception was thrown`
 - `ContentSet_Tables_EnumerateInOrdinalNameOrder`: `Assert.Equal() Failure: Collections differ at index 0, Expected: "a1" Actual: "ab"`
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=quiet"` — 523 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
+
+## Desviaciones
+- Soak: aplazado hasta que exista SimCli (decisión del usuario, 2026-12-04). No hay estado de partida ni proceso por paso afectados.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04b (opción (a)); las reglas de contenido no cambian.
+- Implementada en la propia sesión, sin subagente (regla de ahorro de `sesiones.md`).
+- `/story-readiness` sin ejecutar antes de empezar.
+
+## Decisiones propias
+- `ContentEntry<T>(TextId, Value, Origin)`, en `ContentTable.cs`: forma en que entran las entradas.
+- ID repetido o mal formado: `ArgumentException` con el ID (y el origen si está mal formado). ID desconocido en `IdOf`: `KeyNotFoundException`. Entero fuera de rango: la excepción del propio array.
+- `IdOf` busca por búsqueda binaria ordinal sobre los IDs ordenados, sin diccionario.
+- `ContentSet` copia `Tables` en un `ImmutableSortedDictionary` ordinal (BCL): no se puede modificar y se recorre en orden estable.
+- La tabla copia las entradas, no clona los valores: la inmutabilidad de cada `T` es de su tipo.
+- CA1716 suprimido en `IContentTable<T>.Get` (nombre fijado por ADR-0007).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md (piloto del flujo)
