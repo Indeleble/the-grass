@@ -271,7 +271,7 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 | Obstáculos | El agua rodea y rebasa; subir la cota de una celda con agua conserva el agua |
 | Canal de cara | Los criterios de validación de ADR-0020: rectas, arcos, giros y uniones (caudal ≤ 5 %, llegada y almacenado ≤ 10 %, balance 0), vaciado por conducto, `L_k` suma `T`, hash igual entre formatos y con 1 y 16 hilos |
 | Extracciones | Balance 0; cada entrada recibe su fracción ± 1 unidad; mismo resultado con las entradas barajadas; GPU = gemela bit a bit |
-| Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m (en la meseta se acepta IoU 0,86 con el remedio). Tormenta: frente a la 2D de 0,5 m en coma flotante, IoU y volumen como criterio y el pico como dato (nota de ADR-0001 del 2026-12-04) |
+| Fidelidad | Hidrograma: IoU ≥ 0,9 y pico ≤ 5 % frente a la 2D de 0,5 m (en la meseta se acepta IoU 0,86 con el remedio). Tormenta de S-4 (en un paso): frente a la 2D de 0,5 m en coma flotante, IoU y volumen como criterio y el pico como dato (nota de ADR-0001 del 2026-12-04). Tormentas de 1 y 3 h: pico ≤ 5 % frente a la 2D de 2 m, sin medir con el remedio ([PREGUNTA] en esa nota) |
 | Datos | La validación rechaza α > 0,7 con un hietograma de menos de 1 h |
 | Soak | Hash por día sin regresiones con semilla fija |
 | Humedad | GPU y gemela con la misma entrada dan el mismo hash (sin tolerancia); balance exactamente 0 con riego, edición de columna, tormenta, descarga y pozos (ADR-0013) |

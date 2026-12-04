@@ -26,7 +26,7 @@ El usuario eligió **la opción recomendada en las 12 decisiones** de la secció
 
 Hidrología **no se cambia** todavía por esto: se hará con los ADR de la sección 6.
 
-**Actualización (2026-12-04, decisión del usuario; notas posteriores de ADR-0001 y ADR-0020).** Los spikes S-7f ([`spike-estabilidad-agua.md`](spike-estabilidad-agua.md)) y S-7g ([`spike-remedio-agua.md`](spike-remedio-agua.md)), posteriores a esta síntesis, hallaron que el núcleo de G oscila en agua quieta y honda. Se adopta `factor_cfl_2d` = 0,8 y la difusión θ = 0,9 de de Almeida, solo en la superficie (en `data/`), con +17 a +28 % por paso donde manda la superficie. Las cifras de abajo son **sin el remedio**. La tormenta se valida ahora frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato), no frente a la 2D de 2 m con enteros (S2); se acepta la IoU 0,86 en la meseta del hidrograma.
+**Actualización (2026-12-04, decisión del usuario; notas posteriores de ADR-0001 y ADR-0020).** Los spikes S-7f ([`spike-estabilidad-agua.md`](spike-estabilidad-agua.md)) y S-7g ([`spike-remedio-agua.md`](spike-remedio-agua.md)), posteriores a esta síntesis, hallaron que el núcleo de G oscila en agua quieta y honda. Se adopta `factor_cfl_2d` = 0,8 y la difusión θ = 0,9 de de Almeida, solo en la superficie (en `data/`), con +17 a +28 % por paso donde manda la superficie. Las cifras de abajo son **sin el remedio**. La tormenta de S-4 se valida ahora frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato), no frente a la 2D de 2 m con enteros (S2); se acepta la IoU 0,86 en la meseta del hidrograma.
 
 Junta en un solo documento los ocho spikes del agua y los dos estudios. **No hay medidas nuevas.** Cada cifra cita su ficha:
 

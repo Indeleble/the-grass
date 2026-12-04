@@ -278,7 +278,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Se guardan lámina, caudales por cara, R resúmenes, láminas pendientes y entradas acumuladas** — fuente: A-0001 D16, A-0012 D2
 - **R, α (0,85), trozo, cadencia de activación, presupuesto por fotograma y días de asentamiento en `data/`**; con α > 0,7 se rechaza un hietograma de menos de 1 h — fuente: A-0001 D8
 - **Lámina para caminos con cadencia en `data/agua/`** (`cadencia_lamina_caminos_pasos`) — fuente: A-0010 D10
-- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,8) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion` 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04)
+- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,8) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion` 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta de S-4 se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04)
 
 **Canales**
 - **Tabla dispersa por índice de cara, estado de la rejilla:** ancho nominal (cm), solera (0,1 mm), largo (mm), apertura (milésimas) y marca de conducto; **hay canal mientras existe la fila** — fuente: A-0020 D1, A-0008 (nota 2026-12-03)
