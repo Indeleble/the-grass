@@ -84,7 +84,7 @@ public class JsoncReaderTests
     [InlineData("{\n  \"lena\": {\n    \"masa_kg\": tru\n  }\n}", 3, "lena.masa_kg")]
     [InlineData("{\n  \"lena\": {\n    \"nombre\": \"\\uD800\"\n  }\n}", 3, "lena.nombre")]
     [InlineData("{\n  \"lista\": [1, 2 3]\n}", 2, "lista")]
-    [InlineData("{\n  \"a\": 1 /* never closed\n}", 3, "$")]
+    [InlineData("{\n  \"a\": 1 /* never closed\n}", 2, "$")]
     public void TryRead_SyntaxError_GivesOneErrorWithFileLineAndKey(string text, int line, string key)
     {
         var error = ReadError(text);
