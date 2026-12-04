@@ -1,7 +1,7 @@
 # Historia 005: Propósitos declarados una sola vez
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -81,7 +81,29 @@ Con error:    40, Superado:     0, Total:    40
 - Desbloquea: Ninguna en estas tres épicas
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — sin soak: desviación aceptada por el usuario
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia nada visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (aplazados: ninguno; el de rendimiento no se mide, no hay nada por tick) · **Desviaciones**: sin soak, aceptada por el usuario hasta que exista SimCli (bucle-y-hash 012); las de la sección «Desviaciones» · **Evidencias**: `RollPurposeRegistryTests`; tras traer main, 598 tests en verde, build sin advertencias y `dotnet format --verify-no-changes` sin cambios; test (2d28ac8) antes que implementación (b3a9f26); sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+Sugerencias de la revisión (1 a 5 en `production/informes/deuda-tecnica.md`, TD-012 a TD-016):
+1. `RollPurposeRegistry.cs:56`: la excepción de formato da `textId` como parámetro y el parámetro público es `textIds`.
+2. `Validate` devuelve un registro: `Create` o `Declare` dirían mejor lo que hace.
+3. `new RollPurpose(hash)` sigue público y permite saltarse el registro; cerrarlo toca `RollKey.cs` y los tests de la 002.
+4. La sobrecarga con hash inyectado es una puerta de test en la API pública; podría ser `internal` con `InternalsVisibleTo`.
+5. `PartidaRollPurposes` debería tener archivo propio cuando exista la carpeta de partida.
+6. Nada llama todavía a `Validate` al arrancar: la historia que cree el arranque debe reunir todos los propósitos, incluido `PartidaRollPurposes.Founder`.
+7. La historia 008 tendrá que ampliar la forma para admitir `mod:<id>/`.
+
+## Decisiones fuera del diseño
+Todas las de «Decisiones propias», confirmadas por el usuario con la recomendada:
+- Forma del texto: cada parte empieza por letra minúscula ASCII y sigue con minúsculas, dígitos o `_`; exactamente un punto (`RollPurposeRegistry.cs`) · se queda, 2026-12-04
+- Versión `@n` con n desde 2 y sin ceros a la izquierda (`RollPurposeRegistry.cs`) · se queda, 2026-12-04
+- `Validate` construye el registro desde una lista de textos y lanza `ArgumentException` en el primer error en orden ordinal; el texto repetido se informa como mismo hash, con los dos IDs (`RollPurposeRegistry.cs`) · se queda, 2026-12-04
+- `Get` de un propósito no declarado lanza `KeyNotFoundException` (`RollPurposeRegistry.cs`) · se queda, 2026-12-04
+- La función de hash se inyecta con una sobrecarga pública, que solo usan los tests (`RollPurposeRegistry.cs`) · se queda, 2026-12-04
+- `partida.fundador` se declara en `PartidaRollPurposes`, en el archivo del registro (`RollPurposeRegistry.cs`) · se queda, 2026-12-04
