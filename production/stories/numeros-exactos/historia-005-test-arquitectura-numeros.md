@@ -91,11 +91,16 @@ Con error! - Con error: 50, Superado: 0, Omitido: 0, Total: 50
 **Historial**: `2b37b20` test → `049747c` test → `fd364da` feat.
 **Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios · **Captura revisada por**: N/A
 
-### Pendiente de decisión del usuario (sugerencias 1 y 2 de la revisión, sin implementar)
-1. Los miembros de `System.Double` equivalentes a los prohibidos de `System.Math` (p. ej. `double.Exp`, `double.Pow`) no se marcan: falta decidir cómo taparlo.
-2. `System.Numerics.Vector2/3/4`, `Quaternion` y `Matrix4x4` no se marcan por su nombre: falta decidir cómo taparlo.
+### Sugerencias de la revisión (sin implementar)
+1. Los miembros de `System.Double` equivalentes a los prohibidos de `System.Math` (p. ej. `double.Exp`, `double.Pow`) no se marcan.
+2. `System.Numerics.Vector2/3/4`, `Quaternion` y `Matrix4x4` no se marcan por su nombre.
+3. No se miran las restricciones de genéricos (`where T : IComparable<float>`) ni los argumentos de atributos.
+4. Cuando la lista de exención tenga entradas, convendría un test que falle si un nombre ya no corresponde a ningún tipo.
+5. `NamesInToken` mezcla nombres de tipo y de miembro en la misma secuencia de texto; separarlos sería más claro.
 
-El resto de sugerencias de la revisión no es obligatorio y no genera deuda técnica; su texto no está en el repositorio ni llegó a la sesión de cierre.
+Las sugerencias 1 y 2 pasan a la historia 015 (decisión del usuario, 2026-12-04). El resto no es obligatorio y no genera deuda técnica.
+
+Pendiente para la épica del agua: guardar o calcular el hash del caudal con llamadas como `BinaryWriter.Write(float)` o `BitConverter.SingleToInt32Bits` hará fallar el test incluso dentro del tipo exento; habrá que decidir si cuenta como almacenamiento.
 
 ## Decisiones fuera del diseño
 Se enseñarán juntas al usuario al cerrar la épica.
