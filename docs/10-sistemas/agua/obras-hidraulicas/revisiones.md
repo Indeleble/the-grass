@@ -1,5 +1,11 @@
 # Revisiones — Obras hidráulicas
 
+## Cambio admin (2026-12-04): compuerta sobre conducto
+Decisión del usuario (2026-12-03); nota posterior de ADR-0020. Modo admin; `estado` sin cambios.
+- Regla 13: una compuerta en una cara de conducto está solo abierta o cerrada hasta medirla; en el MVP no se ofrece la posición media. Caso límite 19 nuevo; requisitos de interfaz ajustados.
+- Pregunta abierta cerrada: no queda ninguna.
+- Pruebas: CA-48 nuevo.
+
 ## Cambio admin (2026-12-03): compuerta GR
 Decisión del usuario sobre S-7e (`docs/30-investigacion/spike-compuerta.md`) y S-7d; notas posteriores de ADR-0020. Modo admin; `estado` sin cambios.
 - Regla 6 y F2: compuerta de fondo. «Ancho efectivo = ancho × apertura» pasa a «altura de la hoja = apertura × profundidad»; el ancho no cambia. `apertura_media` = 0,5 es la hoja a media altura (deja pasar 82–90 %).

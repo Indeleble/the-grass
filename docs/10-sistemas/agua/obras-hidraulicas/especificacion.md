@@ -99,7 +99,7 @@ Momento de referencia: el agua entra en la acequia al terminar el último tramo,
 
 12. **Dique y presa: terraformación, sin rotura en el MVP.** Un dique es un muro o un relleno (terraformación, reglas 9 a 11 y 14: se puede levantar bajo el agua); el agua lo rebasa por la coronación o rodea (ADR-0001 §7). Un embalse es lo que el agua hace detrás: no tiene identidad. El borrador pide rotura del dique (D12); sin erosión no hay mecanismo físico, así que se aplaza (regla 11). El jugador puede vaciar un embalse con una compuerta en una acequia bajo el muro (regla 13) o rebajando la coronación con terraformación. Decisión del usuario, 2026-11-30 (pregunta 2, opción a): dique sin rotura en el MVP; descartada la rotura por material con daño aguas abajo.
 
-13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. **Alcance** (ADR-0020, D5; decisión del usuario, 2026-12-03): solo se admite el **cruce recto de un muro de una celda de grueso** (dos caras seguidas y alineadas, una a cada lado de la celda de muro); un muro más grueso o un giro dentro del muro no se pueden trazar. El conducto solo lleva lámina hasta `altura_conducto_m`, tiene una pérdida de carga propia (`perdida_local_conducto`) y no guarda agua en la celda de muro; una compuerta en cualquiera de sus dos caras es la toma (`[PREGUNTA]` qué hace ahí la posición media con la compuerta de fondo; «Preguntas abiertas»). Si se **demuele el muro**, esas dos caras pasan a ser canal abierto: la zanja ya estaba cavada debajo.
+13. **Desagüe de fondo.** Una acequia puede cruzar un muro de terraformación (conducto bajo el muro): la solera de las caras que cruzan el muro puede quedar bajo su coronación, y una compuerta en esa cara es la **toma de un embalse**. Solo con celdas de muro con la cota por encima de la solera: es un conducto cubierto. Decisión del usuario, 2026-11-30 (pregunta 6, opción a): conducto cubierto permitido. **Alcance** (ADR-0020, D5; decisión del usuario, 2026-12-03): solo se admite el **cruce recto de un muro de una celda de grueso** (dos caras seguidas y alineadas, una a cada lado de la celda de muro); un muro más grueso o un giro dentro del muro no se pueden trazar. El conducto solo lleva lámina hasta `altura_conducto_m`, tiene una pérdida de carga propia (`perdida_local_conducto`) y no guarda agua en la celda de muro; una compuerta en cualquiera de sus dos caras es la toma, y ahí está **solo abierta o cerrada**: en el MVP no se ofrece la posición media en una cara de conducto, hasta medirla (caso límite 19; decisión del usuario, 2026-12-03). Si se **demuele el muro**, esas dos caras pasan a ser canal abierto: la zanja ya estaba cavada debajo.
 
 14. **Relojes y tiempo observable** (`partida/tiempo`, regla 4; hidrología, regla 17; decisión del usuario, 2026-11-30, opción C). El trabajo de los colonos (excavar, operar el shaduf, sacar agua de un pozo) es una **actividad × k** con `factor_calendario`. La capacidad de una máquina o de un pozo (`extraccion_max_pozo_m3_dia`) es una **tasa lenta** por día natural × k. Las obras y sus efectos en caras (canales, compuertas) son estados, sin reloj.
 
@@ -221,6 +221,7 @@ Pozo seco (regla 7): `X_pozo = 0` mientras el pozo esté en estado Seco (V/V_max
 16. **Partida sin colonos:** las obras a medias se quedan paradas; los pozos y acequias terminados siguen siendo físicos; el shaduf no funciona.
 17. **Velocidad del juego y pausa:** no cambian el resultado (`partida/tiempo`, regla 10).
 18. **Esquinas, diagonales y curvas:** el agua pasa por la escalera de caras (dos caras en cada esquina), sin enlace en diagonal; la zanja que se ve sigue la curva. El reparto `T/n` corrige la distancia de más de la escalera (regla 3). Los giros no tienen trato especial y no hay largo mínimo. Si el trazo vuelve por la cara que acaba de cruzar, esa excursión no deja caras, pero su largo cuenta en T. Una acequia que nace de otra es otro trazo con su propio T; la celda común la comparten (uniones de tres o más caras: sin medir con agua, criterio en `pruebas.md`) (ADR-0020, D1 y D2).
+19. **Compuerta en una cara de conducto bajo muro:** solo tiene las posiciones abierta y cerrada; la media no se ofrece y una orden que la pida se rechaza sin cambiar la apertura. Cerrada, el conducto no lleva agua. Si se demuele el muro, la cara pasa a canal abierto (regla 13) y la compuerta vuelve a tener las tres posiciones (decisión del usuario, 2026-12-03).
 
 ## Dependencias
 
@@ -275,7 +276,7 @@ La validación al arrancar rechaza (no recorta) un valor fuera de rango con un m
 ## Requisitos de interfaz
 
 - Herramienta de trazado de acequias con perfil de solera, pendiente editable y tope de profundidad, compuertas, pozos y shadufs: extensión de `interfaz/herramientas-de-trazado` (orden 25).
-- La compuerta se acciona desde su ficha (tres posiciones); capa de agua y suelo sin cambios (`interfaz/capas-de-informacion`).
+- La compuerta se acciona desde su ficha (tres posiciones; en una cara de conducto, solo abierta y cerrada, caso límite 19); capa de agua y suelo sin cambios (`interfaz/capas-de-informacion`).
 - Sin avisos propios de las obras (coherente con hidrología).
 
 ## Referencias cruzadas
@@ -312,9 +313,9 @@ Sigue pendiente:
 
 ## Preguntas abiertas
 
-Una abierta (cambio admin 2026-12-03, compuerta GR):
+Ninguna abierta.
 
-- `[PREGUNTA]` Compuerta en una cara de un conducto bajo muro (regla 13). El conducto ya limita su altura (`altura_conducto_m`) y tiene su pérdida; el spike S-7e no midió compuerta con conducto. Cerrada, no pasa agua; ¿qué hace la posición media? Sin decidir.
+La compuerta en una cara de un conducto bajo muro quedó cerrada (decisión del usuario, 2026-12-03): solo abierta o cerrada hasta medirla; en el MVP no se ofrece la posición media (regla 13, caso límite 19).
 
 El valor y el rango de `radio_curva_min_acequia_m` quedaron cerrados con ADR-0020 (decisión del usuario, 2026-12-03): 2 m en los dos tipos, rango 2–50 m.
 
