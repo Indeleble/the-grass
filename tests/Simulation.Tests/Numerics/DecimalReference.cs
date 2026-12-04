@@ -3,8 +3,8 @@ using System;
 namespace TheGrass.Simulation.Tests.Numerics;
 
 /// <summary>
-/// High-precision exp and log in <see cref="decimal"/> (ADR-0004 D5: decimal only in tests). It shares no code or
-/// constant with <c>DetMath</c>: plain Taylor and atanh series run until the terms vanish.
+/// High-precision exp, log, power, sine and cosine in <see cref="decimal"/> (ADR-0004 D5: decimal only in tests).
+/// It shares no code or constant with <c>DetMath</c>: plain Taylor and atanh series run until the terms vanish.
 /// </summary>
 internal static class DecimalReference
 {
@@ -36,9 +36,23 @@ internal static class DecimalReference
         return bits < 0 ? -magnitude : magnitude;
     }
 
-    public static decimal Exp(double x)
+    public static decimal Exp(double x) => Exp(FromDouble(x));
+
+    /// <summary>x^y for a positive normal base, without rounding y ln x to double.</summary>
+    public static decimal Pow(double x, double y) => Exp(FromDouble(y) * Log(x));
+
+    public static decimal Sin(double radians)
     {
-        decimal reduced = Math.Abs(FromDouble(x));
+        decimal x = FromDouble(radians);
+
+        return AlternatingSeries(x, x, 2);
+    }
+
+    public static decimal Cos(double radians) => AlternatingSeries(1m, FromDouble(radians), 1);
+
+    private static decimal Exp(decimal x)
+    {
+        decimal reduced = Math.Abs(x);
         int halvings = 0;
         for (; reduced > 0.5m; halvings++)
         {
@@ -52,6 +66,20 @@ internal static class DecimalReference
         }
 
         return x < 0 ? 1m / result : result;
+    }
+
+    // Taylor series of sin and cos: each term is the previous one times -x^2 / (n (n + 1)), from n = first.
+    private static decimal AlternatingSeries(decimal firstTerm, decimal x, int first)
+    {
+        decimal sum = firstTerm;
+        decimal term = firstTerm;
+        for (int n = first; term != 0m; n += 2)
+        {
+            term = -term * x * x / (n * (n + 1));
+            sum += term;
+        }
+
+        return sum;
     }
 
     /// <summary>Positive normal arguments only.</summary>
