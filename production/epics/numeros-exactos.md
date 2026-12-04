@@ -31,7 +31,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Ratio, la fracción exacta (piloto TDD)](../stories/numeros-exactos/historia-001-ratio-exacto.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
-| 013 | [Mover `Ratio` a `ModApi`](../stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md) · S · refactor, tras la 001 y antes de la 012 | Lógica | Lista | 0021, 0004 |
+| 013 | [Mover `Ratio` a `ModApi`](../stories/numeros-exactos/historia-013-mover-ratio-a-modapi.md) · S · refactor, tras la 001 y antes de la 012 | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0021, 0004 |
 | 012 | [`default(Ratio)` vale 0/1](../stories/numeros-exactos/historia-012-ratio-default-cero.md) · S · va tras la 013 y antes de la 003 | Lógica | Lista | 0004, 0021 |
 | 002 | [Cantidades en `long` por magnitud](../stories/numeros-exactos/historia-002-cantidades-por-magnitud.md) · M | Lógica | Lista | 0004 |
 | 003 | [Acumulador racional sin deriva](../stories/numeros-exactos/historia-003-acumulador-racional.md) · S | Lógica | Lista | 0004 |
