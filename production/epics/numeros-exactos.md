@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 hechas, 1 lista, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
+> **Capa**: Base · **Estado**: Hecha (2026-12-04) · **Historias**: 16 (16 hechas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general
@@ -43,7 +43,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 008 | [`DetMath` seno, coseno, potencias y conversión](../stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
 | 009 | [Distribuciones reales](../stories/numeros-exactos/historia-009-distribuciones.md) · M | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004, 0005 |
 | 010 | [Sumas de `double` en orden fijo](../stories/numeros-exactos/historia-010-reducciones-en-orden-fijo.md) · S | Lógica | Hecha (2026-12-04; soak aplazado hasta SimCli) | 0004 |
-| 011 | [Test de superficie de `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · S | Integración | Lista | 0021, 0004 |
+| 011 | [Test de superficie de `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · S | Integración | Hecha (2026-12-04; sin cambios en la simulación, sin soak) | 0021, 0004 |
 | 015 | [Test de arquitectura: otras puertas a las matemáticas no deterministas](../stories/numeros-exactos/historia-015-test-arquitectura-huecos-double-y-vectores.md) · S · tras la 005 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004 |
 | 016 | [Test de arquitectura: `Complex`, `Half`, `NFloat`, `BigInteger.Log` y otras puertas al reloj, al azar y al hash](../stories/numeros-exactos/historia-016-test-arquitectura-complex-half-nfloat.md) · M · tras la 015 y la 006 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004, 0005 |
 
@@ -64,3 +64,6 @@ Notas de la división (2026-12-03):
 - Criterios de validación de ADR-0004 verificados con test (no hay `pruebas.md` propio)
 - Build sin warnings, `dotnet format` y test de arquitectura en verde
 - /soak-test sin regresiones si la épica toca la simulación (cuando exista `tools/SimCli`)
+
+## Cierre
+Cerrada el 2026-12-04 con sus 16 historias hechas. Quedan pendientes fuera de ella: el soak de las historias que cambian la simulación (cuando exista `tools/SimCli`) y los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli), que no tienen historia.
