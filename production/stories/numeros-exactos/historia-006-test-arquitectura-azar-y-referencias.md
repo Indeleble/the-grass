@@ -1,13 +1,13 @@
 # Historia 006: El test de arquitectura prohíbe azar global, reloj y referencias indebidas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-006-test-arquitectura-azar-y-referencias
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-006
+> **Versión del manifiesto**: 2026-12-04b
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), sección «Pendiente de arquitectura»; criterios de ADR-0005 («Criterios de validación» 8) y ADR-0011
@@ -19,7 +19,7 @@
 **Ensamblado**: Simulation y ModApi (solo el test)
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: sin Godot en `Simulation` y `ModApi`; `Simulation` y `ModApi` sin `Presentation`; `ModApi` sin `Simulation`; sin JsonSchema.Net ni `Content`; sin ECS.
+- Obligatorio: sin Godot en `Simulation` y `ModApi`; `Simulation` y `ModApi` sin `Presentation`; `ModApi` sin `Simulation`; sin JsonSchema.Net ni `Content`; sin ECS. Según la tabla de referencias, tampoco `Game` (ni `WaterGpu` en `Simulation`); `ModApi` sin paquetes externos.
 - Prohibido: `System.Random`, `Random.Shared`, `DateTime`, `Guid.NewGuid`, `Environment.TickCount`, `string.GetHashCode`.
 - Límite: sin presupuesto propio.
 
@@ -49,6 +49,19 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Arquitectura/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ForbiddenClockAndRandomTests|FullyQualifiedName~ReferenciasProhibidasTests" --logger "console;verbosity=minimal"`, con el comprobador sin tocar y las listas de referencias vacías. La solución compila y los 51 casos nuevos de detección fallan por aserción:
+
+- `ForbiddenClockOrRandomCall_IsReported` (7), `ForbiddenClockOrRandomField_IsReported` (2), `TypeDerivedFromRandom_IsReported`, `StringHashCode_IsReportedWhereverTheStringComesFrom` (20), `RecordCallingStringHashCodeItself_IsReported` (CA-N006-2)
+- `ReferenciaVetada_SeDetecta` (20, CA-N006-3)
+
+```
+Not found:  ForbiddenUse { TypeName = TheGrass.Simulation.Tests.Arquitectura.ClockAndRandomFixture, MemberName = NewRandom, Kind = Instruction, Api = System.Random }
+Assert.Equal() Failure: Collections differ    Expected: ["GodotSharp"]    Actual: []
+Con error! - Con error:    51, Superado:    11, Omitido:     0, Total:    62
+```
+
+Los 11 que pasan son guardas: `Simulation` y `ModApi` sin hallazgos ni referencias vetadas (CA-N006-1 y 3), receptores que no son `string`, el `record` sin llamada propia, referencias permitidas y la detección de una referencia real.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
