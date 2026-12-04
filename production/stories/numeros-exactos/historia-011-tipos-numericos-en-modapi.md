@@ -1,13 +1,13 @@
 # Historia 011: Test de superficie de `ModApi`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-011-tipos-numericos-en-modapi
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-numeros-011
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-04
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 17
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: solo BCL, contratos con versión; todo cambio de la superficie actualiza la lista dorada y la versión.
-- Prohibido: referenciar Godot o `Simulation`; `float`.
+- Prohibido: referenciar Godot, `Simulation`, `Content`, `Presentation` ni `Game`; duplicar los tipos numéricos en `Simulation`; `float`; JsonSchema.Net u otro paquete externo.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -52,6 +52,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModApiSurfaceTests" --logger "console;verbosity=minimal"` (solo firmas: `ModApiSurface` sin cuerpo y `ModApiInfo.Version = ""`)
+```
+Con error: 11, Superado: 0, Total: 11
+ModApi_SurfaceMatchesTheGoldenList, Describe_* (3), AssertMatches_* (5):
+   System.NotImplementedException : The method or operation is not implemented.
+Version_IsSemanticWithMajorZero:
+   Assert.Matches() Failure: Pattern not found in value — Value: ""
+AssemblyVersion_IsMajorMinorOfTheApiVersion:
+   ModApiInfo.Version does not parse.
+```
+CA-N011-4 no tiene fallo inicial: `ReferenciasProhibidasTests` ya prohíbe en `ModApi` los cuatro ensamblados (filas `ReferenciaVetada_SeDetecta` y `Ensamblado_NoReferenciaNadaProhibido`), así que no se ha tocado.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
