@@ -1,7 +1,7 @@
 # Historia 008: `DetMath` seno, coseno, potencias y conversión comprobada
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -94,7 +94,19 @@ Los vectores dorados no entran en este rojo: se congelan después de que el erro
 - Desbloquea: production/stories/numeros-exactos/historia-009-distribuciones.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — aplazado hasta SimCli (aceptado por el usuario)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible
+- [x] /revisar-codigo aprobado.
+
+## Limitaciones y notas
+- `Pow` real solo admite `y·ln x` en [−20, 2]. La primera historia que necesite más amplía el dominio de `Exp` con vectores dorados nuevos.
+- Cuando `y·ln x` sale de ese dominio, la excepción de `Pow` real viene de `Exp` y su mensaje confunde: nombra el argumento de `Exp`, no `x` ni `y`. Sugerencia de la revisión, anotada y sin implementar.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: sin `/soak-test` (no existe SimCli; el usuario acepta cerrar sin él) · **Evidencias**: tras `git merge main`, 832 tests superados en Debug y en Release, build sin warnings, `dotnet format --verify-no-changes` limpio; commit de tests anterior al de implementación (`0125fc0` antes de `105baac`)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (sugerencias 1 y 2 en TD-008 y TD-009; la 3, en Limitaciones y notas) · **Captura revisada por**: N/A
+**Manifiesto**: la historia cita 2026-12-04b; el cambio 2026-12-04c solo añade prohibiciones que el test de arquitectura ya hacía cumplir y no la afecta (confirmado por el usuario).
+
+## Decisiones fuera del diseño
+- Las decisiones propias 1 a 9 de Evidencias (`src/ModApi/Numerics/DetMath.cs` y sus tests) · se quedan con la recomendada, 2026-12-04; el usuario las verá juntas al cerrar la épica.
