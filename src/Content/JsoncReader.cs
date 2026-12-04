@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -24,6 +25,71 @@ public sealed class JsoncDocument
 
     /// <summary>Line where the value of the node at an RFC 6901 JSON pointer starts; "" is the root.</summary>
     public int LineOf(string jsonPointer) => _lines[jsonPointer];
+
+    /// <summary>
+    /// A changed copy of a document whose root is an object. A node keeps its line wherever it is moved;
+    /// a new one takes that of what had its name in the same object, or else that of its holder.
+    /// </summary>
+    internal JsoncDocument Rewrite(Action<JsonObject> change)
+    {
+        var root = (JsonObject)Root!.DeepClone();
+        var ofNode = new Dictionary<JsonNode, int>(ReferenceEqualityComparer.Instance);
+        var ofName = new Dictionary<(JsonNode Holder, string Name), int>();
+        foreach (var member in MembersUnder(root, string.Empty))
+        {
+            if (member.Node is not null)
+            {
+                ofNode[member.Node] = LineOf(member.Pointer);
+            }
+
+            // Positions in a list shift, so only the names of an object say what was replaced.
+            if (member.Holder is JsonObject)
+            {
+                ofName[(member.Holder, member.Segment)] = LineOf(member.Pointer);
+            }
+        }
+
+        change(root);
+
+        var lines = new Dictionary<string, int>(StringComparer.Ordinal) { [string.Empty] = LineOf(string.Empty) };
+        foreach (var member in MembersUnder(root, string.Empty))
+        {
+            lines[member.Pointer] =
+                member.Node is not null && ofNode.TryGetValue(member.Node, out var own) ? own
+                : ofName.TryGetValue((member.Holder, member.Segment), out var replaced) ? replaced
+                : lines[member.HolderPointer];
+        }
+
+        return new JsoncDocument(root, lines);
+    }
+
+    // Every node below another, each holder before its own members.
+    private static IEnumerable<Member> MembersUnder(JsonNode holder, string pointer)
+    {
+        IEnumerable<(string Segment, JsonNode? Node)> members = holder switch
+        {
+            JsonObject entry => entry.Select(pair => (pair.Key, pair.Value)),
+            JsonArray list => list.Select((node, index) => (index.ToString(CultureInfo.InvariantCulture), node)),
+            _ => [],
+        };
+        foreach (var (segment, node) in members)
+        {
+            var member = new Member(holder, pointer, segment, node, SchemaTree.Child(pointer, segment));
+            yield return member;
+            if (node is null)
+            {
+                continue;
+            }
+
+            foreach (var below in MembersUnder(node, member.Pointer))
+            {
+                yield return below;
+            }
+        }
+    }
+
+    private readonly record struct Member(
+        JsonNode Holder, string HolderPointer, string Segment, JsonNode? Node, string Pointer);
 }
 
 /// <summary>Reads JSON with comments and trailing commas, the format of data/ (ADR-0007).</summary>

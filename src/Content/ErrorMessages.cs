@@ -23,6 +23,12 @@ internal static class ErrorMessages
     public const string AmountOutOfRange = "valor fuera del rango admitido";
     public const string NotAFactor = "debe ser un número o una fracción «n/d» con «d» distinto de 0";
 
+    public static string NewerSchemaVersion(long read, int expected) =>
+        string.Create(CultureInfo.InvariantCulture, $"«version_esquema» {read} es posterior a la conocida: se espera la {expected}");
+
+    public static string NoMigration(long read, int expected) =>
+        string.Create(CultureInfo.InvariantCulture, $"no hay migración desde «version_esquema» {read}: se espera la {expected}");
+
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
     public static string RepeatedParameter(string firstFile, int firstLine) =>
