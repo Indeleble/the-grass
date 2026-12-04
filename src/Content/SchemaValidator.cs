@@ -81,10 +81,9 @@ public sealed class SchemaValidator
     private static void Collect(FileReport report, EvaluationResults failed, List<ContentError> errors)
     {
         var countBefore = errors.Count;
-        var pointer = failed.InstanceLocation.ToString();
         foreach (var (keyword, technicalText) in failed.Errors ?? new Dictionary<string, string>())
         {
-            errors.AddRange(Explain(report, pointer, failed.EvaluationPath.ToString(), keyword, technicalText));
+            errors.AddRange(Explain(report, failed, keyword, technicalText));
         }
 
         foreach (var detail in failed.Details.Where(detail => !detail.IsValid && Applies(detail, failed)))
@@ -95,20 +94,25 @@ public sealed class SchemaValidator
         // An invalid file must never pass for valid because the library gave no text.
         if (errors.Count == countBefore)
         {
-            errors.Add(report.At(pointer, ErrorMessages.Unexplained(failed.EvaluationPath.ToString())));
+            errors.Add(Unexplained(report, failed));
         }
     }
 
+    private static ContentError Unexplained(FileReport report, EvaluationResults failed) =>
+        report.At(failed.InstanceLocation.ToString(), ErrorMessages.Unexplained(failed.EvaluationPath.ToString()));
+
     private static IEnumerable<ContentError> Explain(
-        FileReport report, string pointer, string schemaPath, string keyword, string technicalText)
+        FileReport report, EvaluationResults failed, string keyword, string technicalText)
     {
+        var pointer = failed.InstanceLocation.ToString();
+
         // A "false" subschema reports without a keyword: only the path tells where it came from.
         if (keyword.Length == 0)
         {
-            keyword = LastSegment(schemaPath);
+            keyword = LastSegment(failed.EvaluationPath.ToString());
             if (keyword != "additionalProperties")
             {
-                return [report.At(pointer, ErrorMessages.Unexplained(schemaPath))];
+                return [Unexplained(report, failed)];
             }
         }
 
