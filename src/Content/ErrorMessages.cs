@@ -36,6 +36,15 @@ internal static class ErrorMessages
 
     public static string UnknownCitation(string key) => $"la clave citada «{key}» no existe";
 
+    public static string IdAlreadyExists(string operation, string layer) =>
+        $"«{operation}» en la capa «{layer}»: el ID ya existe";
+
+    public static string IdAbsent(string operation, string layer) =>
+        $"«{operation}» en la capa «{layer}»: el ID no existe";
+
+    public static string ChangeWithoutId(string operation, string layer) =>
+        $"«{operation}» en la capa «{layer}»: la entrada necesita un «id» de texto no vacío";
+
     public static string ForKeyword(string keyword, string technicalText)
     {
         var reason = keyword switch
