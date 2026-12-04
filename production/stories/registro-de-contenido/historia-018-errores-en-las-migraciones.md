@@ -50,7 +50,9 @@ N/A — implementar contra los criterios de aceptación
 - `TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile` (4 archivos) y `TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile`: la excepción sale de `TryMigrate`
 - Resumen: `Con error: 13, Superado: 26, Total: 39`. `Register_StepBelowTheCurrentVersion_IsAccepted` (1, 2) ya pasaba: guarda la frontera aceptada.
 **Verde final** (lo rellena /dev-story):
-`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1400 de 1400, 0 fallan · `dotnet build` con 0 advertencias · `dotnet format --verify-no-changes` sin cambios. Sin refactor.
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1401 de 1401, 0 fallan · `dotnet build` con 0 advertencias · `dotnet format --verify-no-changes` sin cambios. Sin refactor.
+
+**Revisión** (/revisar-codigo, 2026-12-04): APPROVED WITH SUGGESTIONS. Corregido en ella, con test antes (`TryMigrate_StepThatThrowsWithAMessageOfSeveralLines_GivesAReasonOfOneLine`: fallaba con `uno\r\ndos\ntres` en el motivo): el mensaje de una excepción de varias líneas ya no parte el error.
 
 **Desviaciones**: /soak-test aplazado hasta que exista SimCli (decisión del usuario); el cambio es de `Content`, no de `Simulation`. Sin constancia de /story-readiness. Implementada en la propia sesión, sin subagente (`sesiones.md`).
 
