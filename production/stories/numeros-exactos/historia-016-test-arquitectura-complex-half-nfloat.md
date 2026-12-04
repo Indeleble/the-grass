@@ -1,7 +1,7 @@
 # Historia 016: El test de arquitectura cierra `Complex`, `Half`, `NFloat`, los logaritmos de `BigInteger` y otras puertas al reloj, al azar y al hash
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M (era S; ampliada por decisión del usuario, 2026-12-04)
@@ -24,13 +24,13 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N016-1: GIVEN un campo, un parámetro o una variable local de tipo `System.Numerics.Complex`, `System.Half` o `System.Runtime.InteropServices.NFloat` THEN se detecta cada uno.
-- [ ] CA-N016-2: GIVEN llamadas a miembros de esos tres tipos (por ejemplo `Complex.Exp`, `Half.Sin`, `NFloat.Pow`) THEN se detectan.
-- [ ] CA-N016-3: GIVEN llamadas a `BigInteger.Log` y `BigInteger.Log10` THEN se detectan; GIVEN otros usos de `BigInteger` THEN no se marcan.
-- [ ] CA-N016-4: GIVEN `TheGrass.Simulation` y `TheGrass.ModApi` THEN no hay ningún hallazgo, y la lista de exención sigue vacía.
-- [ ] CA-N016-5: GIVEN usos de `DateTimeOffset`, `Stopwatch`, `TimeProvider` y `System.Security.Cryptography.RandomNumberGenerator` THEN se detecta cada uno.
-- [ ] CA-N016-6: GIVEN llamadas al hash de textos vía `StringComparer.GetHashCode` y `EqualityComparer<string>.GetHashCode`, y usos de `System.HashCode`, THEN se detectan; GIVEN un `StringComparer.Ordinal` usado en un diccionario o el código que genera el compilador en un `record` THEN no se marcan.
-- [ ] Rendimiento: sin impacto esperado — solo tests.
+- [x] CA-N016-1: GIVEN un campo, un parámetro o una variable local de tipo `System.Numerics.Complex`, `System.Half` o `System.Runtime.InteropServices.NFloat` THEN se detecta cada uno. — `WideNumericType_IsReportedAsFieldParameterAndLocal`
+- [x] CA-N016-2: GIVEN llamadas a miembros de esos tres tipos (por ejemplo `Complex.Exp`, `Half.Sin`, `NFloat.Pow`) THEN se detectan. — `CallToWideNumericMember_IsReported`
+- [x] CA-N016-3: GIVEN llamadas a `BigInteger.Log` y `BigInteger.Log10` THEN se detectan; GIVEN otros usos de `BigInteger` THEN no se marcan. — `BigIntegerLogarithm_IsReported`, `OtherBigIntegerMembers_AreNotReported`
+- [x] CA-N016-4: GIVEN `TheGrass.Simulation` y `TheGrass.ModApi` THEN no hay ningún hallazgo, y la lista de exención sigue vacía. — `Simulation_HasNoForbidden*`, `ModApi_HasNoForbidden*`, `ProductionExemptionList_IsEmpty`
+- [x] CA-N016-5: GIVEN usos de `DateTimeOffset`, `Stopwatch`, `TimeProvider` y `System.Security.Cryptography.RandomNumberGenerator` THEN se detecta cada uno. — `ForbiddenClockOrRandomCall_IsReported`, `OtherClockOrRandomField_IsReported`
+- [x] CA-N016-6: GIVEN llamadas al hash de textos vía `StringComparer.GetHashCode` y `EqualityComparer<string>.GetHashCode`, y usos de `System.HashCode`, THEN se detectan; GIVEN un `StringComparer.Ordinal` usado en un diccionario o el código que genera el compilador en un `record` THEN no se marcan. — `StringHashThroughComparer_IsReported`, `StringHashInsideCompilerEmittedMethod_IsReported`, `RecordHashingItsStringItself_IsReported`, `HashCodeUse_IsReported`, `ComparerUseThatHashesNoTextItself_IsNotReported`, `RecordWithStringMember_IsNotReported`
+- [x] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
 - Se amplía el comprobador de las historias 005 y 015; sin dependencias nuevas.
@@ -70,6 +70,20 @@ Not found:  ForbiddenUse { TypeName = TheGrass.Simulation.Tests.Arquitectura.Has
 ```
 Los tests «no se marca» (`OtherBigIntegerMembers_AreNotReported`, `ComparerUseThatHashesNoTextItself_IsNotReported`, `Simulation`/`ModApi` sin hallazgos, lista de exención vacía) pasan ya antes de implementar: son guardas.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → `Con error: 0, Superado: 559, Omitido: 0, Total: 559`. `dotnet build` sin warnings (0 advertencias, 0 errores) y `dotnet format --verify-no-changes` sin cambios. `Simulation` y `ModApi` no tienen hallazgos; `src/` no se ha tocado.
+Soak: no aplica; la historia solo añade tests y no cambia la simulación.
+Refactor: no hace falta (el de `ForbiddenApiScanner.cs`, deuda, queda fuera).
+
+**Desviaciones**:
+- Implementada en la sesión, sin subagentes (`.claude/rules/sesiones.md`, ahorro de tokens).
+- La rama es la de sesión (`sesion/dev-numeros-016`).
+
+**Decisiones propias**:
+- `[PREGUNTA: aplicada la recomendada: System.HashCode se prohíbe entero]` (ya en las notas).
+- Solo se deja pasar el `GetHashCode` marcado `[CompilerGenerated]` (el de los `record`); las lambdas y funciones locales, que también llevan el atributo, sí se miran.
+- `StringComparer.GetHashCode` se prohíbe en sus dos sobrecargas con argumento (`string` y `object`); el hash del propio comparador (`object.GetHashCode()`) no se marca.
+- `EqualityComparer<T>` solo se marca cuando `T` es exactamente `string`; nombre del hallazgo: `System.Collections.Generic.EqualityComparer<System.String>.GetHashCode`.
+- De `BigInteger`, solo `Log` (sus dos sobrecargas) y `Log10`; `Log2` entero sigue permitido.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-015-test-arquitectura-huecos-double-y-vectores.md; historia-006-test-arquitectura-azar-y-referencias.md (comparten el comprobador)
