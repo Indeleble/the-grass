@@ -1,7 +1,7 @@
 # Historia 004: Reparto entero que conserva el total
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -25,11 +25,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N004-1: GIVEN un total 100 y pesos (1, 1, 1) WHEN se reparte THEN las partes suman 100 exactamente, ninguna difiere de otra en más de 1 y el resultado es el mismo en cada ejecución.
-- [ ] CA-N004-2: GIVEN totales y pesos generados con una secuencia fija de casos (incluidos total 0, pesos 0 intercalados y totales cercanos a `long.MaxValue`) THEN la suma de las partes es siempre el total y una parte de peso 0 recibe 0.
-- [ ] CA-N004-3: GIVEN una lista vacía de pesos, todos los pesos 0 o algún peso negativo con total distinto de 0 THEN se lanza una excepción; GIVEN un total negativo THEN también.
-- [ ] Determinismo: el reparto depende solo del total y de los pesos en su orden.
-- [ ] Rendimiento: sin impacto esperado — sin asignaciones (partes en un `Span<long>` del llamador).
+- [x] CA-N004-1: GIVEN un total 100 y pesos (1, 1, 1) WHEN se reparte THEN las partes suman 100 exactamente, ninguna difiere de otra en más de 1 y el resultado es el mismo en cada ejecución. — `Split_HundredIntoThreeEqualWeights_SumsToHundredWithPartsWithinOne`, `Split_UnevenDivision_PlacesTheRemainderInTheDocumentedParts`
+- [x] CA-N004-2: GIVEN totales y pesos generados con una secuencia fija de casos (incluidos total 0, pesos 0 intercalados y totales cercanos a `long.MaxValue`) THEN la suma de las partes es siempre el total y una parte de peso 0 recibe 0. — `Split_GeneratedCases_SumsToTotalAndStaysWithinOneOfTheExactShare`, `Split_BoundaryValues_GivesTheExactParts`
+- [x] CA-N004-3: GIVEN una lista vacía de pesos, todos los pesos 0 o algún peso negativo con total distinto de 0 THEN se lanza una excepción; GIVEN un total negativo THEN también. — `Split_TotalWithoutPositiveWeights_ThrowsArgumentException`, `Split_NegativeWeight_ThrowsArgumentOutOfRangeException`, `Split_NegativeTotal_ThrowsArgumentOutOfRangeException`
+- [x] Determinismo: el reparto depende solo del total y de los pesos en su orden. — `Split_ReusedDirtyBuffer_GivesTheSamePartsAsAFreshOne`, `Split_UnevenDivision_PlacesTheRemainderInTheDocumentedParts`
+- [x] Rendimiento: sin impacto esperado — sin asignaciones (partes en un `Span<long>` del llamador). — `Split_RepeatedCalls_AllocatesNothing`
 
 ## Notas de implementación
 - `Apportion` se queda en `TheGrass.Simulation.Numerics` (ADR-0021 D1: un mod no la necesita).
@@ -62,6 +62,23 @@ Con error ...ApportionTests.Split_WeightSumBeyondLong_ThrowsOverflowException
 Con error! - Con error:    32, Superado:     0, Omitido:     0, Total:    32
 ```
 **Verde final** (lo rellena /dev-story):
+
+- `dotnet build`: compilación correcta, 0 advertencias, 0 errores.
+- `dotnet format --verify-no-changes`: sin cambios.
+- `dotnet test tests/Simulation.Tests`: 256 pasan, 0 fallan, 0 omitidos.
+
+**Desviaciones** (/dev-story, 2026-12-04):
+- Implementada en la propia sesión, sin `godot-csharp-specialist` (sesiones en paralelo sin subagentes por defecto).
+- Sin `/soak-test`: aplazado hasta que exista SimCli; ningún sistema usa todavía el tipo.
+- `/story-readiness` no se había ejecutado en esta sesión.
+- Manifiesto: reglas de la historia actualizadas de 2026-12-03c a 2026-12-04b (opción (a), respuesta del usuario); sin cambios en criterios ni en alcance.
+
+**Decisiones propias** (/dev-story, modo sin ventana):
+- [PREGUNTA: aplicada la recomendada] Destino del resto: parte i = ⌊total·W(i)/W⌋ − ⌊total·W(i−1)/W⌋, con W(i) la suma de pesos hasta i. (100; 1, 1, 1) da (33, 33, 34). `Apportion.cs`.
+- [PREGUNTA: aplicada la recomendada] La suma de los pesos tiene que caber en `long`; si no, `OverflowException`. `Apportion.cs`.
+- [PREGUNTA: aplicada la recomendada] Un peso negativo se rechaza también con total 0; lista vacía o todos los pesos 0 con total 0 se admiten y dan partes 0. `Apportion.cs`.
+- [PREGUNTA: aplicada la recomendada] Excepciones: total negativo y peso negativo, `ArgumentOutOfRangeException` (`total`, `weights`); total positivo sin ningún peso positivo, `ArgumentException` (`weights`); `parts` con otra longitud que `weights`, `ArgumentException` (`parts`). `Apportion.cs`.
+- [PREGUNTA: aplicada la recomendada] Una llamada rechazada no toca `parts`. `Apportion.cs`.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md
