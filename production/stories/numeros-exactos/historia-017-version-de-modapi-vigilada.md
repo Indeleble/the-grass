@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-N017-1 (TD-065): GIVEN una lista dorada que guarda la versión WHEN cambian líneas de la superficie sin cambiar `ModApiInfo.Version` THEN el test falla y lo dice.
-- [ ] CA-N017-2 (TD-066): la versión de `ModApi.csproj` tiene un solo origen, o un test compara `Version` y `AssemblyVersion` con `ModApiInfo.Version`.
-- [ ] CA-N017-3 (TD-069): el test encuentra la lista dorada con compilación de rutas deterministas.
-- [ ] TD-071: `GenericParameter` por debajo de 30 líneas y sin ternarios anidados (refactor en commit aparte).
+- [x] CA-N017-1 (TD-065): GIVEN una lista dorada que guarda la versión WHEN cambian líneas de la superficie sin cambiar `ModApiInfo.Version` THEN el test falla y lo dice. — `AssertMatches_SurfaceChangedWithTheSameVersion_FailsSayingSo`, `ModApi_SurfaceMatchesTheGoldenList`
+- [x] CA-N017-2 (TD-066): la versión de `ModApi.csproj` tiene un solo origen, o un test compara `Version` y `AssemblyVersion` con `ModApiInfo.Version`. — `PackageVersion_IsTheApiVersion`, `AssemblyVersion_IsMajorMinorOfTheApiVersion`
+- [x] CA-N017-3 (TD-069): el test encuentra la lista dorada con compilación de rutas deterministas. — `FindGoldenList_FromTheTestOutput_FindsTheFileInTheSourceTree` y la ejecución con `ContinuousIntegrationBuild=true`
+- [x] TD-071: `GenericParameter` por debajo de 30 líneas y sin ternarios anidados (refactor en commit aparte). — commit `refactor(numeros-exactos-017)`, `Describe_ListsGenericConstraintsVarianceAndNullDefaults`
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04 (`production/informes/deuda-tecnica.md`).
@@ -39,7 +39,6 @@
 - tests/Simulation.Tests/Arquitectura/ModApiSurfaceTests.cs
 - tests/Simulation.Tests/Arquitectura/ModApiSurface.cs
 - tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
-- src/ModApi/ModApi.csproj
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -56,6 +55,18 @@ CA-N017-3, defecto reproducido con el código anterior (`dotnet test ... -p:Cont
 
 CA-N017-2: `PackageVersion_IsTheApiVersion` pasa desde el principio porque las versiones ya coinciden; se comprobó que falla poniendo temporalmente `<Version>0.2.0</Version>` en `ModApi.csproj`: `Expected: "0.1.0" Actual: "0.2.0"` (cambio revertido, sin commit).
 **Verde final** (lo rellena /dev-story):
+
+- `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1395 pasan, 0 fallan. `dotnet build` sin warnings y `dotnet format --verify-no-changes` sin cambios.
+- `dotnet test ... -p:ContinuousIntegrationBuild=true --filter "FullyQualifiedName~ModApiSurfaceTests"`: 20 pasan, 0 fallan (ejecutado antes del test de caracterización del refactor).
+
+**Desviaciones y decisiones**:
+- `/story-readiness` no se ejecutó antes de empezar.
+- Sin soak: la historia no cambia la simulación.
+- Sin subagentes (`sesiones.md`, ahorro de tokens): implementó la propia sesión.
+- CA-N017-2: se eligió la segunda opción del criterio (un test) y `ModApi.csproj` no cambia. `[PREGUNTA: aplicada la recomendada — test, sin generar la versión desde un solo origen]`
+- La lista dorada guarda la versión en una primera línea `# version X.Y.Z`. `[PREGUNTA: aplicada la recomendada — línea de cabecera en el propio fichero]`
+- La lista se busca subiendo desde la carpeta de salida de los tests, sin tocar el `.csproj` de tests. `[PREGUNTA: aplicada la recomendada]`
+- Antes del refactor de TD-071 se añadió un test de caracterización (restricciones genéricas, varianza y valor nulo por defecto), en commit propio.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md
