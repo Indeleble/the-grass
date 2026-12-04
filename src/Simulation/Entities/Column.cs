@@ -22,10 +22,40 @@ internal sealed class Column<T>
     {
         get
         {
-            ArgumentOutOfRangeException.ThrowIfNegative(row);
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Count);
+            ThrowIfOutside(row);
             return _values[row];
         }
+
+        set
+        {
+            ThrowIfOutside(row);
+            _values[row] = value;
+        }
+    }
+
+    /// <summary>
+    /// Stable removal: survivors keep their relative order. The mask may be this column's own rows,
+    /// because a row is never written before it has been read.
+    /// </summary>
+    public void RemoveRows(ReadOnlySpan<bool> removed)
+    {
+        var kept = 0;
+        for (var row = 0; row < Count; row++)
+        {
+            if (!removed[row])
+            {
+                _values[kept] = _values[row];
+                kept++;
+            }
+        }
+
+        Count = kept;
+    }
+
+    private void ThrowIfOutside(int row)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Count);
     }
 
     public void Append(T value)
