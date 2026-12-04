@@ -1,11 +1,11 @@
 # Historia 014: Cantidades y `Ratio` comparables
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-014-cantidades-comparables
+> **Rama**: sesion/dev-numeros-014
 > **Versión del manifiesto**: 2026-12-03d
 > **Última actualización**: 2026-12-04
 
@@ -54,6 +54,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Numerics/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Numerics.ComparableTests" --logger "console;verbosity=minimal"` (con solo las firmas; `CompareTo` y los operadores de `Ratio` lanzan `NotImplementedException`). Tests: `CompareTo_Magnitude_AgreesWithItsOperators`, `DefaultComparer_Magnitude_OrdersByAmountInTheSmallestUnit`, `CompareTo_Ratio_OrdersByExactValue`, `CompareTo_RatiosOfTheSameValue_ReturnsZero`, `CompareTo_DefaultRatioAndConstructedZero_ReturnsZero`, `Operators_Ratio_AgreeWithCompareTo`, `Sort_Ratios_OrdersByExactValue`, `Sort_SameMagnitudesInTwoStartingOrders_GivesTheSameResult`, `Sort_SameRatiosInTwoStartingOrders_GivesTheSameResult`.
+```
+System.InvalidOperationException : Failed to compare two elements in the array.
+---- System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.ModApi.Numerics.Ratio.CompareTo(Ratio other)
+System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error:    64, Superado:     0, Omitido:     0, Total:    64
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
