@@ -1,7 +1,7 @@
 # Historia 012: `default(Ratio)` vale 0/1
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -69,7 +69,7 @@ Los 13 que ya pasan son guardas de comportamiento que no cambia (CA-N012-3, CA-N
 - Sin soak: `tools/SimCli` aún no existe (decisión del usuario del 2026-12-04: cerrar sin soak hasta entonces).
 - Implementada por la propia sesión en paralelo, sin subagente (`.claude/rules/sesiones.md`, «Sin subagentes por defecto»).
 - Manifiesto actualizado de 2026-12-03c a 2026-12-03d (decisión del usuario) y regla de `ModApi.Numerics` añadida a las reglas de la historia. Las versiones de los ADR no cambian.
-- No consta que se ejecutara `/story-readiness`. [PREGUNTA: aplicada la recomendada, seguir con la historia]
+- ADVISORY: `/story-readiness` no se ejecutó antes de `/dev-story`. La historia ya estaba revisada al escribirse; a partir de ahora la sesión principal lo pasa antes de cada `/dev-story` (usuario, 2026-12-04).
 
 **Decisiones propias** (/dev-story):
 - Campo privado `_denominatorMinusOne` y `Denominator` calculado; la igualdad y el hash siguen siendo los generados por el `record struct` con constructor explícito (`src/ModApi/Numerics/Ratio.cs`).
@@ -80,7 +80,14 @@ Los 13 que ya pasan son guardas de comportamiento que no cambia (CA-N012-3, CA-N
 - Desbloquea: historia 003 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado: SimCli aún no existe (desviación aceptada por el usuario, 2026-12-04)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 y la nota de rendimiento, por inspección (aplazados: ninguno) · **Desviaciones**: sin soak porque `tools/SimCli` aún no existe (aceptada por el usuario); `/story-readiness` no ejecutado antes de `/dev-story` (ADVISORY) · **Evidencias**: `RatioDefaultTests` y `RatioTests`, 44/44 en verde; build sin warnings; `dotnet format --verify-no-changes` sin cambios; test `0190a09` antes que feat `5e2b724`; soak no ejecutado
+**Revisión**: /revisar-codigo APPROVED (2026-12-04), sin cambios ni sugerencias · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Ninguna. `default(Ratio)` = 0/1 con el denominador desplazado es decisión del usuario (2026-12-03); el campo privado `_denominatorMinusOne` es estructura interna.
