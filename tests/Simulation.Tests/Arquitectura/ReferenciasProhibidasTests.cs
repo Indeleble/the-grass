@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -10,11 +11,18 @@ public class ReferenciasProhibidasTests
     private const string Simulation = "TheGrass.Simulation";
     private const string ModApi = "TheGrass.ModApi";
 
+    // Arch and Friflo are the ECS libraries ruled out by ADR-0006.
+    private static readonly string[] ForbiddenForBoth =
+    [
+        "GodotSharp", "GodotSharpEditor", "TheGrass.Presentation", "TheGrass.Content", "TheGrass.Game",
+        "JsonSchema.Net", "Arch", "Friflo",
+    ];
+
     // The "never" column of the reference table in the control manifest.
     private static readonly Dictionary<string, string[]> ForbiddenByAssembly = new()
     {
-        [Simulation] = [],
-        [ModApi] = [],
+        [Simulation] = [.. ForbiddenForBoth, "TheGrass.WaterGpu"],
+        [ModApi] = [.. ForbiddenForBoth, Simulation],
     };
 
     [Theory]
@@ -74,7 +82,7 @@ public class ReferenciasProhibidasTests
     {
         var found = FindReferences(typeof(ReferenciasProhibidasTests).Assembly, ["System.Runtime"]);
 
-        Assert.Equal(["System.Runtime"], found);
+        Assert.Contains("System.Runtime", found);
     }
 
     private static List<string> FindReferences(Assembly assembly, IEnumerable<string> forbiddenNames)
@@ -86,6 +94,10 @@ public class ReferenciasProhibidasTests
 
     private static List<string> FindForbidden(IEnumerable<string> references, IEnumerable<string> forbiddenNames)
     {
-        return references.Where(name => forbiddenNames.Contains(name)).ToList();
+        return references.Where(name => forbiddenNames.Any(forbidden => IsInFamily(name, forbidden))).ToList();
     }
+
+    // A forbidden name also covers its companion assemblies, such as Arch.System.
+    private static bool IsInFamily(string name, string family) =>
+        name == family || name.StartsWith($"{family}.", StringComparison.Ordinal);
 }
