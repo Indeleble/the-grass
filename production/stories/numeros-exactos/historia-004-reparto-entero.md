@@ -1,7 +1,7 @@
 # Historia 004: Reparto entero que conserva el total
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -85,7 +85,23 @@ Con error! - Con error:    32, Superado:     0, Omitido:     0, Total:    32
 - Desbloquea: Ninguna en estas tres épicas
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — sin soak: desviación aceptada por el usuario hasta que exista SimCli.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-04 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: sin `/soak-test` (NOT ASSESSED, aún no existe SimCli), aceptada por el usuario; implementada sin `godot-csharp-specialist`; `/story-readiness` no se ejecutó · **Evidencias**: `dotnet build` con 0 advertencias, `dotnet test tests/Simulation.Tests` 256 de 256, `dotnet format --verify-no-changes` sin cambios; test `a3fba8d` antes que feat `d2f0df3`; sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (hecha en la sesión que implementó, sin contexto limpio) · **Captura revisada por**: N/A
+
+**Sugerencias de la revisión** (no aplicadas por decisión del usuario, 2026-12-04):
+- El resto cae siempre en las mismas posiciones: con pesos (1, 1, 1), el total 1 da (0, 0, 1). Un sistema que repita el reparto en el mismo orden favorece siempre a las mismas partes; tenerlo presente en la primera historia que lo use así.
+- Subir el total puede bajar una parte: con pesos (3, 1, 3), el total 2 da (0, 1, 1) y el total 3 da (1, 0, 2). No sirve calcular entregas incrementales restando dos repartos.
+- Solape de `weights` y `parts`: con el mismo búfer funciona, pero un solape desplazado daría un resultado erróneo. No está documentado ni probado.
+
+## Decisiones fuera del diseño
+- Regla del resto por reparto acumulado (`Apportion.cs`) · se queda, confirmada por el usuario, 2026-12-04
+- La suma de los pesos tiene que caber en `long`; si no, `OverflowException` (`Apportion.cs`) · se queda con la recomendada, 2026-12-04; se enseña al cerrar la épica
+- Con total 0, un peso negativo se rechaza; lista vacía o todos los pesos 0 dan partes 0 (`Apportion.cs`) · se queda con la recomendada, 2026-12-04; se enseña al cerrar la épica
+- Excepciones de cada rechazo, según «Decisiones propias» (`Apportion.cs`) · se queda con la recomendada, 2026-12-04; se enseña al cerrar la épica
+- Una llamada rechazada no modifica `parts` (`Apportion.cs`) · se queda con la recomendada, 2026-12-04; se enseña al cerrar la épica
