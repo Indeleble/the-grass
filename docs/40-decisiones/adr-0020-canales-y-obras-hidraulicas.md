@@ -438,3 +438,10 @@ Cierra la `[PREGUNTA]` de la nota de S-7e.
 - Una compuerta sobre una cara de conducto está **solo abierta o cerrada** hasta que se mida el conjunto: en el MVP **no se ofrece la posición media** en una cara de conducto.
 - Abierta, el enlace es el de D5; cerrada, no lleva agua.
 - En las demás caras de acequia no cambia nada: la compuerta de fondo mantiene sus tres posiciones.
+
+### 2026-12-04: S-7f y S-7g, estabilidad del núcleo (D4–D6). Decisión del usuario
+Fuentes: [`spike-estabilidad-agua.md`](../30-investigacion/spike-estabilidad-agua.md) y [`spike-remedio-agua.md`](../30-investigacion/spike-remedio-agua.md) (PARCIAL, una sola máquina).
+- El Courant > 1 al reabrir una compuerta (S-7e) era la **oscilación del depósito**, no la velocidad de la compuerta. Se corrige con la nota de ADR-0001 de la misma fecha (`factor_cfl_2d` 0,8 y `theta_difusion` 0,9, solo en la superficie).
+- Con ella, GR queda en Courant del canal ≤ 0,97 (S1) y 0,83 (S2), con G1 (0,0298 m³/s) y G4 (0,025 m) dentro de su banda; C3KF vacía el embalse con t50 = 59 min (banda del orificio, 44,5–74,2), sin cambios de signo y con un caudal punta de 0,94 m³/s (antes 2,2, que era la oscilación).
+- **SCp (D4) no cambia:** no lleva la velocidad ni ve la edición, y el factor del planificador de superficie no se aplica al del canal.
+- Cierra el «Fuera de lo medido» de la nota de S-7e.
