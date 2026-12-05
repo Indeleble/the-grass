@@ -29,6 +29,8 @@
 - [ ] CA-RC022-3 (TD-073): el error de un archivo migrado indica que se migró desde la versión N.
 
 ## Notas de implementación
+- De la 024 (2026-12-05): cada rama de un esquema se evalúa por cada valor y su coste no está medido; incluir en la medida un esquema con ramas.
+- El usuario permite (2026-12-05) que la historia pase de 6 archivos si hace falta.
 - Cada capa recompone las aceptadas y revalida enteras las tablas que toca: el coste puede superar los 500 ms por mod (revisión de la 009). Si no se cumple, anotar la medida y consultar antes de optimizar.
 
 ## Fuera de alcance

@@ -30,6 +30,7 @@
 - [ ] CA-B009-1: el diferido pendiente aparece en `WriteState`; R ≤ 0 o ≥ pasos del día → `ArgumentOutOfRangeException`.
 
 ## Notas de implementación
+- De la 026 (2026-12-05): TD-083 a TD-087 se resuelven allí, así que las notas de TD-086, TD-087, TD-047 y TD-049 de abajo quedan atendidas (las dos últimas, en la 027). Las cadencias por fase y la regla de aristas están en la nota de ADR-0002 del 2026-12-05. La lista dorada de `ProcessScheduleTests` declara `avisos.inundaciones` y `avisos.reinicio_estacion` como `DayClose`, y ADR-0002 los hace diferidos: al corregirlo, `avisos.inundaciones` necesita un proceso diferido de hidrología con otro identificador; `caminos.reinicio_estacion` también tendrá que ser diferido.
 - R llega de `data/`; su carga la hace la épica del agua si el parámetro es suyo. El método de integración lo declara cada proceso: el bucle no integra.
 - De la revisión de la historia 005 (sugerencia 4, TD-086): no se comprueba la coherencia entre fase y cadencia de un `ProcessDescriptor`.
 - De la revisión de la historia 005 (sugerencia 5, TD-087): se admiten aristas de fase 3 entre `DayClose` y `DeferredDayClose`, que corren en pasos distintos: la arista no garantiza ningún orden entre ellos.

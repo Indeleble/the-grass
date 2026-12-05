@@ -32,6 +32,8 @@
 - [ ] Determinismo: mismo conjunto y orden, mismos errores y mismo hash.
 
 ## Notas de implementación
+- De la 025 (2026-12-05): `LayeredTable` no conoce el archivo de su esquema y el error solo da la tabla; pasarle la ruta al conectar las capas al cargador (cubre CA-RC021-4).
+- El usuario permite (2026-12-05) que la historia pase de 6 archivos si hace falta.
 - `ValidationPipeline.Validate` trabaja sobre un archivo por tabla (`TableSource`) y `LayerValidator` no ejecuta referencias ni cruzadas: hay que unirlos (revisión de la 010).
 - Las entradas compuestas de capas no tienen línea y las referencias esperan un documento con líneas.
 - `LayeredTable.Build` corre al final y no devuelve errores (revisión de la 009).
