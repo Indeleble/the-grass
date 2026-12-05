@@ -64,11 +64,20 @@ internal sealed class SchemaTree(ContentFile file)
     public static bool IsMarked(JsonObject schema, string mark) =>
         schema[mark] is JsonValue value && value.TryGetValue(out bool set) && set;
 
+    /// <returns>An error for each subschema where the mark is written as neither true nor false.</returns>
+    public IEnumerable<ContentError> MalformedMarks(string mark) =>
+        Written()
+            .Where(written => written.Schema.Node.ContainsKey(mark) && !IsBoolean(written.Schema.Node[mark]))
+            .Select(written => Error(written.Schema.Pointer, written.Key, ErrorMessages.MarkNotBoolean(mark)));
+
+    private static bool IsBoolean(JsonNode? node) => node is JsonValue value && value.TryGetValue(out bool _);
+
     /// <returns>The subschemas that describe what is inside a list or a map: its values and its keys.</returns>
     public static IEnumerable<Subschema> Contained(Subschema schema) =>
         Single(schema, "items")
             .Concat(Listed(schema, "prefixItems"))
             .Concat(Single(schema, "contains"))
+            .Concat(Single(schema, "unevaluatedItems"))
             .Concat(Single(schema, "additionalProperties"))
             .Concat(Single(schema, "unevaluatedProperties"))
             .Concat(Single(schema, "propertyNames"))

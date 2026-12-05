@@ -19,6 +19,7 @@ internal static class ErrorMessages
     public const string FlowOfWorldClass = "un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»";
     public const string CitationMarkOutsideText = "«x-cita» solo vale en un campo de tipo «string»";
     public static string InvalidPattern(string pattern) => $"expresión no válida en «patternProperties» («{pattern}»)";
+    public static string MarkNotBoolean(string mark) => $"«{mark}» debe ser true o false";
     public const string SchemaWithoutOwner = "el esquema no declara su sistema dueño";
     public const string RepeatedName = "clave repetida";
     public const string NumberTooLarge = "número demasiado grande";

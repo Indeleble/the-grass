@@ -32,6 +32,7 @@ public static class ParameterOwnership
 
         var errors = trees.Where(tree => OwnerOf(tree) is null)
             .Select(tree => tree.Error(string.Empty, OwnerKeyword, ErrorMessages.SchemaWithoutOwner))
+            .Concat(trees.SelectMany(tree => tree.MalformedMarks(CitationKeyword)))
             .Concat(trees.SelectMany(CitationMarksOutsideText))
             .Concat(trees.SelectMany(InvalidPatterns))
             .Concat(Repeated(defined))

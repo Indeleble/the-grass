@@ -37,6 +37,7 @@ public static class SchemaConventions
         var errors = new List<ContentError>();
         foreach (var tree in schemas.Select(schema => new SchemaTree(schema)))
         {
+            errors.AddRange(tree.MalformedMarks(FlowKeyword));
             foreach (var written in tree.Written())
             {
                 Inspect(tree, written, errors);
