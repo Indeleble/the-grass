@@ -13,10 +13,18 @@ public sealed class ContentLoadException(IReadOnlyList<ContentError> errors) : E
     public IReadOnlyList<ContentError> Errors { get; } = errors;
 }
 
+/// <summary>The content of a load and the mods that were left out of it.</summary>
+public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError);
+
 /// <summary>Reads, migrates, validates and types the content of a folder (ADR-0007).</summary>
 public sealed class ContentLoader(
-    string folder, IReadOnlyList<TableBinding> tables, IReadOnlyList<ICrossValidator> validators) : IContentSource
+    string folder,
+    IReadOnlyList<TableBinding> tables,
+    IReadOnlyList<ICrossValidator> validators,
+    IReadOnlyList<SourcedLayer>? mods = null) : IContentSource
 {
+    public LoadedContent LoadWithMods() => throw new NotImplementedException($"{mods?.Count}");
+
     /// <summary>The origin of the base game: a technical id, part of the content hash.</summary>
     public const string BaseOrigin = "base";
 

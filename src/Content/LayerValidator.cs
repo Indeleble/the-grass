@@ -11,8 +11,12 @@ namespace TheGrass.Content;
 /// <param name="Name">The name of the table and of the list that holds its entries in the schema.</param>
 /// <param name="SchemaText">The JSON Schema of the files of the table.</param>
 /// <param name="Build">Turns the composed entries, already valid, into the typed table of the content set.</param>
+/// <param name="SchemaFile">The name of the schema file, for its errors; the table names them if absent.</param>
 public sealed record LayeredTable(
-    string Name, string SchemaText, Func<IReadOnlyList<ContentEntry<JsonObject>>, object> Build);
+    string Name,
+    string SchemaText,
+    Func<IReadOnlyList<ContentEntry<JsonObject>>, object> Build,
+    string? SchemaFile = null);
 
 /// <summary>One change of a layer and where its entry was written.</summary>
 public sealed record SourcedChange(string Table, LayerOperation Operation, ContentFile Source, string EntryPointer)

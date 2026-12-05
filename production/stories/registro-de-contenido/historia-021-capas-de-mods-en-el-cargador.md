@@ -1,13 +1,13 @@
 # Historia 021: Capas de mods en el cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-021-capas-de-mods-en-el-cargador
+> **Rama**: sesion/dev-contenido-cargador
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mod «Con error»
@@ -56,7 +56,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~ContentLoaderLayerTests"` → 19 con error, 0 superados, con solo firmas (`LoadWithMods`, `LoadedContent`, `LayeredTable.SchemaFile`).
+```
+LoadWithMods_* → System.NotImplementedException : 1  (ContentLoader.LoadWithMods)
+TryBuild_UnusableSchemaWithAFile_NamesTheFile → Assert.Equal() Failure: Expected: "recursos/recursos.schema.json"  Actual: "recursos"
+TryCompose_ChangesWithoutId_NamesThePositionOfEach → el motivo no lleva la posición del cambio
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
