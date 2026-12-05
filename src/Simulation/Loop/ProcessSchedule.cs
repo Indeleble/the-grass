@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace TheGrass.Simulation.Loop;
@@ -7,9 +8,11 @@ namespace TheGrass.Simulation.Loop;
 /// <summary>The single order of the processes of a game, built once at start-up (ADR-0002 D4).</summary>
 public sealed class ProcessSchedule
 {
-    private readonly ILookup<StepPhase, ProcessDescriptor> _byPhase;
+    private readonly Dictionary<StepPhase, ReadOnlyCollection<ProcessDescriptor>> _byPhase;
 
-    private ProcessSchedule(ILookup<StepPhase, ProcessDescriptor> byPhase) => _byPhase = byPhase;
+    private ProcessSchedule(ILookup<StepPhase, ProcessDescriptor> ordered) =>
+        _byPhase = Enum.GetValues<StepPhase>()
+            .ToDictionary(phase => phase, phase => ordered[phase].ToList().AsReadOnly());
 
     /// <summary>
     /// Orders the processes of each phase topologically, ties broken by ordinal comparison of the id.
@@ -32,7 +35,8 @@ public sealed class ProcessSchedule
     }
 
     /// <summary>The processes of <paramref name="phase"/>, in the order they run.</summary>
-    public IReadOnlyList<ProcessDescriptor> InPhase(StepPhase phase) => _byPhase[phase].ToList().AsReadOnly();
+    public IReadOnlyList<ProcessDescriptor> InPhase(StepPhase phase) =>
+        _byPhase.TryGetValue(phase, out var processes) ? processes : [];
 
     private static Dictionary<string, ProcessDescriptor> IndexById(List<ProcessDescriptor> sorted)
     {
@@ -86,6 +90,15 @@ public sealed class ProcessSchedule
             throw new InvalidOperationException(
                 $"Process '{process.Id}' ({process.Phase}) declares an order with '{other}' ({target.Phase}), "
                 + "which is in another phase.");
+        }
+
+        // A day close and a deferred day close never share a step (ADR-0002 D5), so an edge between
+        // them would promise an order that no step can give. Other phases run their cadences together.
+        if (process.Phase == StepPhase.Daily && target.Cadence != process.Cadence)
+        {
+            throw new InvalidOperationException(
+                $"Process '{process.Id}' ({process.Cadence}) declares an order with '{other}' ({target.Cadence}), "
+                + "which runs on other steps.");
         }
     }
 

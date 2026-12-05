@@ -139,6 +139,104 @@ public class ProcessScheduleTests
         Assert.Empty(schedule.InPhase(StepPhase.Daily));
     }
 
+    // TD-083: the lists are built once, empty phases included.
+    [Fact]
+    public void InPhase_CalledAgain_ReturnsTheSameListWithoutAllocating()
+    {
+        var schedule = ProcessSchedule.Build(DesignProcesses());
+        var phases = Enum.GetValues<StepPhase>();
+        var first = phases.Select(schedule.InPhase).ToArray();
+
+        var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+        for (var call = 0; call < 1000; call++)
+        {
+            foreach (var phase in phases)
+            {
+                schedule.InPhase(phase);
+            }
+        }
+
+        // The loop itself enumerates an array, which allocates nothing.
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
+        for (var index = 0; index < phases.Length; index++)
+        {
+            Assert.Same(first[index], schedule.InPhase(phases[index]));
+        }
+    }
+
+    [Theory]
+    [InlineData((StepPhase)0)]
+    [InlineData((StepPhase)7)]
+    public void InPhase_ValueThatIsNotAPhase_IsEmpty(StepPhase phase)
+    {
+        var schedule = ProcessSchedule.Build([PerStep("agua.paso")]);
+
+        Assert.Empty(schedule.InPhase(phase));
+    }
+
+    // TD-087: a day close and a deferred process never run in the same step, so no edge can order them.
+    [Theory]
+    [InlineData(Cadence.DayClose, true)]
+    [InlineData(Cadence.DayClose, false)]
+    [InlineData(Cadence.DeferredDayClose, true)]
+    [InlineData(Cadence.DeferredDayClose, false)]
+    public void Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth(Cadence declaring, bool declaredAsAfter)
+    {
+        var other = declaring == Cadence.DayClose ? Cadence.DeferredDayClose : Cadence.DayClose;
+        string[] edge = ["prueba.otro"];
+
+        var message = BuildError(
+            OfDay("prueba.uno", declaring, declaredAsAfter ? edge : [], declaredAsAfter ? [] : edge),
+            OfDay("prueba.otro", other));
+
+        Assert.Contains("prueba.uno", message);
+        Assert.Contains("prueba.otro", message);
+        Assert.Contains(nameof(Cadence.DayClose), message);
+        Assert.Contains(nameof(Cadence.DeferredDayClose), message);
+    }
+
+    // The deferred chain of ADR-0002 D5 and ADR-0022 D5, next to a day close one.
+    [Fact]
+    public void Build_EdgesWithinEachDailyCadence_AreAccepted()
+    {
+        var order = IdsIn(
+            StepPhase.Daily,
+            [
+                OfDay("suelo.diario", Cadence.DayClose, after: ["hidrologia.diario"]),
+                OfDay("hidrologia.diario", Cadence.DayClose),
+                OfDay("caminos.reinicio_estacion", Cadence.DeferredDayClose, after: ["avisos.inundaciones"]),
+                OfDay("avisos.reinicio_estacion", Cadence.DeferredDayClose, after: ["avisos.inundaciones"]),
+                OfDay("avisos.inundaciones", Cadence.DeferredDayClose, after: ["hidrologia.estados"]),
+                OfDay("hidrologia.estados", Cadence.DeferredDayClose),
+            ]);
+
+        Assert.Equal(
+            [
+                "hidrologia.diario",
+                "hidrologia.estados",
+                "avisos.inundaciones",
+                "avisos.reinicio_estacion",
+                "caminos.reinicio_estacion",
+                "suelo.diario",
+            ],
+            order);
+    }
+
+    // The clock and the climate share the step that closes the day, so their edge is honoured.
+    [Fact]
+    public void Build_EdgeBetweenEveryStepAndDayCloseInTheClockPhase_IsAccepted()
+    {
+        var order = IdsIn(
+            StepPhase.ClockAndClimate,
+            [
+                new ProcessDescriptor(
+                    "clima.diario", StepPhase.ClockAndClimate, Cadence.DayClose, ["tiempo.reloj"], []),
+                Process("tiempo.reloj", StepPhase.ClockAndClimate),
+            ]);
+
+        Assert.Equal(["tiempo.reloj", "clima.diario"], order);
+    }
+
     // CA-B005-3: the process that only hangs from the cycle is not part of it and is not named.
     [Fact]
     public void Build_Cycle_ThrowsNamingTheProcessesOfTheCycle()
@@ -293,6 +391,10 @@ public class ProcessScheduleTests
     private static ProcessDescriptor Daily(
         string id, string[]? after = null, string[]? before = null, Anchor anchor = Anchor.None) =>
         Process(id, StepPhase.Daily, after, before, anchor);
+
+    private static ProcessDescriptor OfDay(
+        string id, Cadence cadence, string[]? after = null, string[]? before = null) =>
+        new(id, StepPhase.Daily, cadence, after ?? [], before ?? []);
 
     private static ProcessDescriptor[] DesignProcesses() =>
     [
