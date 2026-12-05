@@ -112,10 +112,17 @@ internal static class ModApiSurface
             return $" : {Enum.GetUnderlyingType(type)}";
         }
 
-        var ancestors = type.GetInterfaces().Select(contract => contract.ToString()).Order(StringComparer.Ordinal).ToList();
+        var declared = ModApiSurfaceMetadata.Interfaces(type);
+        // An interface that only comes with the base class is annotated where that class declares it.
+        var ancestors = type.GetInterfaces()
+            .Select(contract => declared.TryGetValue(contract, out var annotations)
+                ? SurfaceTypeName.OfAncestor(contract, annotations, type)
+                : contract.ToString())
+            .Order(StringComparer.Ordinal)
+            .ToList();
         if (type.IsClass && type.BaseType is { } parent && parent != typeof(object))
         {
-            ancestors.Insert(0, parent.ToString());
+            ancestors.Insert(0, SurfaceTypeName.OfAncestor(parent, type.GetCustomAttributesData(), type));
         }
 
         return ancestors.Count == 0 ? string.Empty : " : " + string.Join(", ", ancestors);
@@ -145,8 +152,8 @@ internal static class ModApiSurface
         var name = SurfaceTypeName.Of(
             type.IsByRef ? type.GetElementType()! : type, field.GetCustomAttributesData(), field.DeclaringType!);
 
-        return $"field {Obsolete(field)}{access}{Required(field)}{storage}{reference}{name} {field.Name}"
-            + ConstantValue(field, decimalConstant);
+        return $"field {Obsolete(field)}{Promises(field.GetCustomAttributesData())}{access}{Required(field)}"
+            + $"{storage}{reference}{name} {field.Name}{ConstantValue(field, decimalConstant)}";
     }
 
     // Mods compile the value of a constant into their own assembly, so the value is part of the surface.
@@ -184,8 +191,10 @@ internal static class ModApiSurface
             return null;
         }
 
-        return $"method {Obsolete(method)}{Modifiers(method)}{Result(method.ReturnParameter)} {method.Name}"
-            + $"{SurfaceTypeName.GenericSuffix(method.GetGenericArguments())}({Parameters(method.GetParameters())})";
+        return $"method {Obsolete(method)}{Promises(method.GetCustomAttributesData())}{Modifiers(method)}"
+            + $"{Promises(method.ReturnParameter.GetCustomAttributesData())}{Result(method.ReturnParameter)} "
+            + $"{method.Name}{SurfaceTypeName.GenericSuffix(method.GetGenericArguments())}"
+            + $"({Parameters(method.GetParameters())})";
     }
 
     private static string Result(ParameterInfo result)
@@ -204,9 +213,12 @@ internal static class ModApiSurface
             return null;
         }
 
+        var onProperty = ModApiSurfacePromises.Of(property.GetCustomAttributesData()).ToList();
         var texts = accessors
-            .Select(accessor => $"{Modifiers(accessor)}{AccessorKeyword(accessor)};")
-            .Order(StringComparer.Ordinal);
+            .Select(accessor => (Accessor: accessor, Text: $"{Modifiers(accessor)}{AccessorKeyword(accessor)};"))
+            .OrderBy(entry => entry.Text, StringComparer.Ordinal)
+            .Select(entry => AccessorPromises(entry.Accessor, onProperty) + entry.Text)
+            .ToList();
         var type = property.PropertyType;
         var reference = type.IsByRef ? Reference(IsReadOnly(property.GetGetMethod(true)!.ReturnParameter)) : string.Empty;
         var name = SurfaceTypeName.Of(
@@ -215,9 +227,22 @@ internal static class ModApiSurface
         var indices = accessors[0].GetParameters().Take(property.GetIndexParameters().Length).ToList();
         var index = indices.Count == 0 ? string.Empty : $"[{Parameters(indices)}]";
 
-        return $"property {Obsolete(property)}{Required(property)}{reference}{name} {property.Name}{index}"
-            + $" {{ {string.Join(' ', texts)} }}";
+        return $"property {Obsolete(property)}{ModApiSurfacePromises.Prefix(onProperty)}{Required(property)}"
+            + $"{reference}{name} {property.Name}{index} {{ {string.Join(' ', texts)} }}";
     }
+
+    // The promises about the value of a property are recorded where it comes out or goes in. Others are repeated
+    // there by the compiler: those are written once, on the property.
+    private static string AccessorPromises(MethodInfo accessor, IEnumerable<string> onProperty)
+    {
+        var value = accessor.ReturnType == typeof(void) ? accessor.GetParameters()[^1] : accessor.ReturnParameter;
+        var attributes = accessor.GetCustomAttributesData().Concat(value.GetCustomAttributesData());
+
+        return ModApiSurfacePromises.Prefix(ModApiSurfacePromises.Of(attributes).Except(onProperty));
+    }
+
+    private static string Promises(IEnumerable<CustomAttributeData> attributes) =>
+        ModApiSurfacePromises.Prefix(ModApiSurfacePromises.Of(attributes));
 
     private static string AccessorKeyword(MethodInfo accessor)
     {
@@ -291,7 +316,13 @@ internal static class ModApiSurface
         string.Join(", ", parameters.Select(Parameter));
 
     private static string Parameter(ParameterInfo parameter) =>
-        $"{Passing(parameter)}{TypeName(parameter)} {parameter.Name}{DefaultSuffix(parameter)}";
+        $"{Promises(parameter.GetCustomAttributesData())}{Receiver(parameter)}{Passing(parameter)}"
+            + $"{TypeName(parameter)} {parameter.Name}{DefaultSuffix(parameter)}";
+
+    private static string Receiver(ParameterInfo parameter) =>
+        parameter.Position == 0 && parameter.Member.IsDefined(typeof(ExtensionAttribute), false)
+            ? "this "
+            : string.Empty;
 
     // The type of a parameter or of a return value, without the mark of being passed by reference.
     private static string TypeName(ParameterInfo parameter)
@@ -327,7 +358,7 @@ internal static class ModApiSurface
         parameter.HasDefaultValue ? " = " + Literal(parameter.DefaultValue) : string.Empty;
 
     // Text is quoted, so that "" differs from no value, and escaped, so that it never breaks the line.
-    private static string Literal(object? value) => value switch
+    internal static string Literal(object? value) => value switch
     {
         null => "default",
         string text => $"\"{Escape(text)}\"",
@@ -370,6 +401,20 @@ internal static class SurfaceTypeName
     /// </summary>
     public static string Of(Type type, IEnumerable<CustomAttributeData> attributes, MemberInfo context) =>
         Write(type, new Annotations(Read(attributes, context)));
+
+    /// <summary>The name of a base class, whose annotations are among the attributes of the deriving type.</summary>
+    public static string OfAncestor(Type ancestor, IEnumerable<CustomAttributeData> attributes, Type heir) =>
+        WithoutOwnMark(Of(ancestor, attributes, heir));
+
+    /// <summary>The name of a declared interface, given the annotations of its declaration, if it has any.</summary>
+    public static string OfAncestor(Type ancestor, NullableAnnotation[]? annotations, Type heir) =>
+        WithoutOwnMark(OfDeclared(ancestor, annotations, heir));
+
+    // Nothing derives from a nullable type: a mark on the ancestor itself only echoes the context of the heir.
+    private static string WithoutOwnMark(string name) => name.TrimEnd('?');
+
+    private static string OfDeclared(Type type, NullableAnnotation[]? annotations, MemberInfo context) =>
+        Write(type, new Annotations(annotations ?? ContextOf(context)));
 
     /// <summary>The list of generic parameters among the arguments, with variance and constraints.</summary>
     public static string GenericSuffix(Type[] arguments)
@@ -418,9 +463,10 @@ internal static class SurfaceTypeName
         }
 
         // A struct constraint already implies both the default constructor and System.ValueType.
+        var annotated = ModApiSurfaceMetadata.Constraints(argument);
         constraints.AddRange(argument.GetGenericParameterConstraints()
             .Where(constraint => !(isStruct && constraint == typeof(ValueType)))
-            .Select(constraint => constraint.ToString())
+            .Select(constraint => OfDeclared(constraint, annotated.GetValueOrDefault(constraint), ContextMember(argument)))
             .Order(StringComparer.Ordinal));
         if (!isStruct && attributes.HasFlag(GenericParameterAttributes.DefaultConstructorConstraint))
         {
@@ -431,18 +477,20 @@ internal static class SurfaceTypeName
     }
 
     // The annotation of a generic parameter itself tells its nullability constraint.
-    private static NullableAnnotation AnnotationOf(Type genericParameter)
-    {
-        var context = (MemberInfo?)genericParameter.DeclaringMethod ?? genericParameter.DeclaringType!;
+    private static NullableAnnotation AnnotationOf(Type genericParameter) =>
+        Read(genericParameter.GetCustomAttributesData(), ContextMember(genericParameter))[0];
 
-        return Read(genericParameter.GetCustomAttributesData(), context)[0];
-    }
+    private static MemberInfo ContextMember(Type genericParameter) =>
+        (MemberInfo?)genericParameter.DeclaringMethod ?? genericParameter.DeclaringType!;
 
     // The compiler leaves an annotation out where it equals the context of the nearest enclosing member.
-    private static NullableAnnotation[] Read(IEnumerable<CustomAttributeData> attributes, MemberInfo context)
+    private static NullableAnnotation[] Read(IEnumerable<CustomAttributeData> attributes, MemberInfo context) =>
+        Find(attributes, AnnotationAttribute) ?? ContextOf(context);
+
+    private static NullableAnnotation[] ContextOf(MemberInfo member)
     {
-        var found = Find(attributes, AnnotationAttribute);
-        for (var current = context; found is null && current is not null; current = current.DeclaringType)
+        NullableAnnotation[]? found = null;
+        for (var current = member; found is null && current is not null; current = current.DeclaringType)
         {
             found = Find(current.GetCustomAttributesData(), ContextAttribute);
         }
