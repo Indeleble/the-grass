@@ -56,6 +56,12 @@ internal static class ErrorMessages
             $"la migración desde «{SchemaValidator.SchemaVersion}» {read} ha fallado{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
     }
 
+    /// <summary>The key and line of such an error are those of the migrated tree, which the file does not show.</summary>
+    public static string InMigratedFile(string reason, long read) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"{reason}; el archivo se migró desde «{SchemaValidator.SchemaVersion}» {read}");
+
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
     public static string RepeatedParameter(string firstFile, int firstLine) =>

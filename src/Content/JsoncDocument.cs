@@ -20,6 +20,9 @@ public sealed class JsoncDocument
     /// <summary>Null when the whole file is the literal null.</summary>
     public JsonNode? Root { get; }
 
+    /// <summary>The schema version of the file, if the tree has been migrated from it; null if not.</summary>
+    internal long? MigratedFrom { get; private init; }
+
     /// <summary>Line where the value of the node at an RFC 6901 JSON pointer starts; "" is the root.</summary>
     public int LineOf(string jsonPointer) => _lines[jsonPointer];
 
@@ -27,14 +30,17 @@ public sealed class JsoncDocument
     /// A changed copy of a document whose root is an object. A node keeps its line wherever it is moved;
     /// a new one takes that of what had its name in the same object, or else that of its holder.
     /// </summary>
-    internal JsoncDocument Rewrite(Action<JsonObject> change)
+    internal JsoncDocument Rewrite(long fromVersion, Action<JsonObject> change)
     {
         var root = (JsonObject)Root!.DeepClone();
         var written = new WrittenLines(root, LineOf);
         change(root);
 
         // Read again so that a number a step wrote has a text to convert from, like one of the file.
-        return new JsoncDocument(JsonNode.Parse(root.ToJsonString()), written.LinesOf(root));
+        return new JsoncDocument(JsonNode.Parse(root.ToJsonString()), written.LinesOf(root))
+        {
+            MigratedFrom = fromVersion,
+        };
     }
 
     // Every node below another, each holder before its own members.

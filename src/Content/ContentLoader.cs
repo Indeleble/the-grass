@@ -58,7 +58,7 @@ public sealed class ContentLoader(
         var typed = Type(read, errors);
         if (errors.Count > 0)
         {
-            throw new ContentLoadException(errors);
+            throw new ContentLoadException(SayingWhichWereMigrated(errors, read));
         }
 
         // Without mods nothing asks the schemas to take layers.
@@ -93,6 +93,20 @@ public sealed class ContentLoader(
         }
 
         return typed;
+    }
+
+    // Done here, on every error at once: a cross check or typing may build theirs in their own way.
+    private static List<ContentError> SayingWhichWereMigrated(
+        IEnumerable<ContentError> errors, IEnumerable<ReadTable> read)
+    {
+        var migrated = read
+            .Select(table => table.Source.Data)
+            .OfType<ContentFile>()
+            .Where(data => data.Document.MigratedFrom is not null)
+            .ToDictionary(data => data.File, data => data.Document.MigratedFrom!.Value, StringComparer.Ordinal);
+        return [.. errors.Select(error => migrated.TryGetValue(error.File, out var version)
+            ? error with { Reason = ErrorMessages.InMigratedFile(error.Reason, version) }
+            : error)];
     }
 
     private ReadTable Read(TableBinding table)
