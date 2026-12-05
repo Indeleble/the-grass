@@ -1,13 +1,13 @@
 # Historia 022: Rendimiento de la carga y errores de archivos migrados
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/registro-de-contenido-022-rendimiento-de-la-carga
+> **Rama**: sesion/dev-contenido-cargador
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -49,6 +49,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~MigratedFileErrorTests"` → Con error 5, Superado 0.
+```
+Load_ErrorInAMigratedFile_SaysTheVersionItWasMigratedFrom("\"mucha\"")  String end does not match · Expected end: "; el archivo se migró desde «version_esquema» 1"
+Load_ErrorInAMigratedFile_SaysTheVersionItWasMigratedFrom("0.0005")    String: "no es múltiplo de la unidad mínima" · Expected end: "; el archivo se migró desde «version_esquema» 1"
+Load_ErrorInAMigratedFile_SaysTheVersionItWasMigratedFrom("999")       String: "demasiado pesado" · Expected end: "; el archivo se migró desde «version_esquema» 1"
+Load_ErrorInAFileMigratedFromALaterVersion_SaysThatVersion             Expected end: "; el archivo se migró desde «version_esquema» 2"
+Load_ErrorsInAMigratedAndACurrentFile_OnlyMarksTheMigratedOne          Assert.Contains() · Not found: "se migró desde"
+```
+CA-RC022-1 y 2 son medidas sobre código que ya existe (`ContentLoaderPerformanceTests`, `Explicit`): no tienen fallo inicial.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
