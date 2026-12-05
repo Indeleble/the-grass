@@ -35,6 +35,11 @@
 - La ruta de la carpeta la recibe el cargador; la pone `Game` o SimCli.
 - De la revisión de la 007 (2026-12-04): el cargador llama a `SchemaMigrations.TryMigrate` antes de validar cada archivo y la historia resuelve TD-073 (el error de un archivo migrado debe indicar que se migró desde la versión N). TD-072 pasa a la historia 018 (triaje 2026-12-04). Si TD-073 y TD-094 la llevan por encima de 6 archivos, la deuda sale a otra historia.
 - De la revisión de la 008 (2026-12-04, TD-094): un cambio de capa sin `id` de texto da un error con clave `$`, que no distingue cuál de varias entradas es; el error debe llevar la posición o la línea de la entrada.
+- De la revisión de la 009 (2026-12-05):
+  - `LayeredTable.Build` corre al final y no devuelve errores: una cantidad que no sea múltiplo de la unidad mínima o un ID mal formado lanza una excepción y tumba la carga entera, en vez de dejar «Con error» solo al mod.
+  - Cada capa recompone las aceptadas y revalida enteras las tablas que toca: el coste puede superar los 500 ms por mod (medirlo con CA-RC011-5).
+  - `ContentSet.Create(tables)` sigue siendo público y da un hash sin orden de carga: el cargador no debe usarlo para el contenido final.
+  - Si con esto la historia pasa de 6 archivos, se parte.
 - Dónde está cada esquema: [decisión del usuario, 2026-12-03: confirmada la recomendada: `<nombre>.schema.json` junto a `<nombre>.jsonc`; ADR-0007 no fija la disposición]
 - No se crea ningún archivo en `data/`: el primero lo crea la historia de su sistema, que añade el test que valida la carpeta real entera (`.claude/rules/data.md`).
 

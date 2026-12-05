@@ -94,6 +94,53 @@ public class LayerComposerTests
         AssertEntry("""{ "id": "y", "masa_g": 20 }""", entries, "y");
     }
 
+    // RFC 7396: a list is a value, so what it holds is taken as written.
+    [Fact]
+    public void TryCompose_PatchWithANullInsideAList_KeepsIt()
+    {
+        var entries = Compose(
+            Layer(BaseOrigin, Add("""{ "id": "z", "etiquetas": ["madera"] }""")),
+            Layer(ModOrigin, Patch("""{ "id": "z", "etiquetas": ["verde", null] }""")));
+
+        AssertEntry("""{ "id": "z", "etiquetas": ["verde", null] }""", entries, "z");
+    }
+
+    // Only a patch gives null a meaning of its own.
+    [Theory]
+    [InlineData(LayerOperation.Add, "x")]
+    [InlineData(LayerOperation.Replace, "z")]
+    public void TryCompose_NullInAnAddOrAReplace_KeepsTheKey(LayerOperation operation, string id)
+    {
+        var entry = $$"""{ "id": "{{id}}", "masa_g": null }""";
+
+        var entries = Compose(Base(), Layer(ModOrigin, Change(operation, entry)));
+
+        AssertEntry(entry, entries, id);
+    }
+
+    // The changes of one layer apply in order: it may patch what it has just added.
+    [Fact]
+    public void TryCompose_AddAndThenPatchInTheSameLayer_AppliesThemInOrder()
+    {
+        var entries = Compose(Layer(
+            ModOrigin,
+            Add("""{ "id": "x", "masa_g": 1, "potable": true }"""),
+            Patch("""{ "id": "x", "masa_g": 2 }"""),
+            Patch("""{ "id": "x", "masa_g": 3 }""")));
+
+        AssertEntry("""{ "id": "x", "masa_g": 3, "potable": true }""", entries, "x");
+    }
+
+    // The other way round, the patch has nothing to patch yet.
+    [Fact]
+    public void TryCompose_PatchBeforeTheAddOfTheSameLayer_Fails()
+    {
+        var error = Assert.Single(Errors(Layer(ModOrigin, Patch("""{ "id": "x" }"""), Add("""{ "id": "x" }"""))));
+
+        Assert.Equal("x", error.Key);
+        Assert.Contains("parchear", error.Reason);
+    }
+
     // CA-RC008-3
     [Theory]
     [InlineData(LayerOperation.Add, "w", "anadir")]

@@ -23,6 +23,7 @@ internal static class ErrorMessages
     public const string NotAMultipleOfUnit = "no es múltiplo de la unidad mínima";
     public const string AmountOutOfRange = "valor fuera del rango admitido";
     public const string NotAFactor = "debe ser un número o una fracción «n/d» con «d» distinto de 0";
+    public const string MissingKey = "falta la clave obligatoria";
 
     public static string NewerSchemaVersion(long read, int expected) =>
         string.Create(CultureInfo.InvariantCulture, $"«version_esquema» {read} es posterior a la conocida: se espera la {expected}");
@@ -59,11 +60,13 @@ internal static class ErrorMessages
     public static string ChangeWithoutId(string operation, string layer) =>
         $"«{operation}» en la capa «{layer}»: la entrada necesita un «id» de texto no vacío";
 
+    public static string UnknownTable(string table) => $"la tabla «{table}» no existe";
+
     public static string ForKeyword(string keyword, string technicalText)
     {
         var reason = keyword switch
         {
-            "required" => "falta la clave obligatoria",
+            "required" => MissingKey,
             "type" => "tipo no válido",
             "enum" => "valor fuera del conjunto permitido",
             "minimum" => "valor menor que el mínimo",
