@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 
 namespace TheGrass.Simulation.Tests.Arquitectura;
 
@@ -218,6 +219,271 @@ internal sealed record StableHashRecordFixture(string Name)
 }
 
 internal sealed record LinkRecordFixture(LinkRecordFixture? Next, int Count);
+
+internal static class NestedGenericHashFixture
+{
+    public static int TwoLevels(string text) => GenericRelay.Once(text);
+
+    public static int ThreeLevels(string text) => GenericRelay.Twice(text);
+
+    public static Func<string, int> AsDelegate() => GenericRelay.Once<string>;
+
+    public static int GenericTypeThenGenericMethod(string text) => new RelayingHolder<string>(text).Hash();
+
+    public static int WithinTheSameGenericType(string text) => new SelfCallingHolder<string>(text).Outer();
+
+    public static int Recursive(string text) => GenericRelay.Repeated(text, 2);
+
+    public static int RecursiveWithSwappedParameters(string text) => GenericRelay.Swapping(1, text, 1);
+
+    public static int WrappedInATuple(string text) => GenericRelay.Paired(text);
+}
+
+internal static class AllowedNestedGenericFixture
+{
+    public static int TwoLevels(int number) => GenericRelay.Once(number);
+
+    public static int WithinTheSameGenericType(int number) => new SelfCallingHolder<int>(number).Outer();
+
+    public static int RelayThatDoesNotHash(string text) => GenericRelay.Ignoring(text);
+
+    public static int Recursive(int number) => GenericRelay.Swapping(number, number, 1);
+}
+
+internal static class GenericRelay
+{
+    public static int Once<T>(T value) => GenericHasher.Of(value);
+
+    public static int Twice<T>(T value) => Once(value);
+
+    public static int Ignoring<T>(T value) => GenericHasher.Ignore(value);
+
+    public static int Paired<T>(T value) => GenericHasher.Of((value, 1));
+
+    public static int Repeated<T>(T value, int turns) => turns == 0 ? Once(value) : Repeated(value, turns - 1);
+
+    // Only the first parameter is hashed in this body; the second gets there by trading places.
+    public static int Swapping<TFirst, TSecond>(TFirst first, TSecond second, int turns) =>
+        turns == 0 ? first!.GetHashCode() : Swapping(second, first, turns - 1);
+}
+
+internal sealed class RelayingHolder<T>(T value)
+{
+    public int Hash() => GenericHasher.Of(value);
+}
+
+internal sealed class SelfCallingHolder<T>(T value)
+{
+    public int Outer() => Inner();
+
+    private int Inner() => value!.GetHashCode();
+}
+
+internal static class ForeignGenericHashFixture
+{
+    public static int Combine(string text) => HashCode.Combine(text);
+}
+
+internal static class ComparerOfHolderHashFixture
+{
+    public static int DefaultOfATuple(string text) => EqualityComparer<(string, int)>.Default.GetHashCode((text, 1));
+
+    public static int DefaultOfARecord(PlainRecordFixture record) =>
+        EqualityComparer<PlainRecordFixture>.Default.GetHashCode(record);
+
+    public static int InterfaceOfATuple(IEqualityComparer<(string, int)> comparer, string text) =>
+        comparer.GetHashCode((text, 1));
+
+    public static int InterfaceOfARecord(IEqualityComparer<PlainRecordFixture> comparer, PlainRecordFixture record) =>
+        comparer.GetHashCode(record);
+
+    public static Func<(string, int), int> DefaultAsDelegate() => EqualityComparer<(string, int)>.Default.GetHashCode;
+
+    public static int GenericDefaultOfATuple(string text) => DefaultHasher.Of((text, 1));
+}
+
+internal static class GenericComparerHashFixture
+{
+    public static int Default(string text) => DefaultHasher.Of(text);
+
+    public static int Interface(IEqualityComparer<string> comparer, string text) => DefaultHasher.Through(comparer, text);
+
+    public static Func<string, int> DefaultAsDelegate() => DefaultHasher.AsDelegate<string>();
+
+    public static int TwoLevels(string text) => DefaultHasher.Relayed(text);
+
+    public static int WrappedInATuple(string text) => DefaultHasher.OfPair(text);
+
+    public static int NonGeneric(IEqualityComparer comparer, string text) => DefaultHasher.ThroughPlain(comparer, text);
+}
+
+internal static class AllowedComparerOfNumbersFixture
+{
+    public static int DefaultOfATuple(int number) => EqualityComparer<(int, int)>.Default.GetHashCode((number, number));
+
+    public static int InterfaceOfARecord(IEqualityComparer<NumberRecordFixture> comparer, NumberRecordFixture record) =>
+        comparer.GetHashCode(record);
+
+    public static int RecordWithItsOwnHash(StableHashRecordFixture record) =>
+        EqualityComparer<StableHashRecordFixture>.Default.GetHashCode(record);
+
+    public static int GenericDefault(int number) => DefaultHasher.Of(number) + DefaultHasher.OfPair(number);
+
+    public static int GenericNonGeneric(IEqualityComparer comparer, int number) =>
+        DefaultHasher.ThroughPlain(comparer, number);
+
+    public static bool GenericEquality(string text) => DefaultHasher.Same(text);
+}
+
+internal static class DefaultHasher
+{
+    public static int Of<T>(T value) => EqualityComparer<T>.Default.GetHashCode(value!);
+
+    public static int OfPair<T>(T value) => EqualityComparer<(T, int)>.Default.GetHashCode((value, 1));
+
+    public static int Through<T>(IEqualityComparer<T> comparer, T value) => comparer.GetHashCode(value!);
+
+    public static Func<T, int> AsDelegate<T>() => value => EqualityComparer<T>.Default.GetHashCode(value!);
+
+    public static int ThroughPlain<T>(IEqualityComparer comparer, T value) => comparer.GetHashCode(value!);
+
+    public static int Relayed<T>(T value) => Of(value);
+
+    public static bool Same<T>(T value) => EqualityComparer<T>.Default.Equals(value, value);
+}
+
+internal record GenericBaseRecordFixture<T>(T Value);
+
+// The hash that the compiler writes here calls the one of its generic base.
+internal sealed record DerivedFromGenericTextRecordFixture(string Name, int Count) : GenericBaseRecordFixture<string>(Name);
+
+internal static class PlainComparerDelegateFixture
+{
+    public static Func<object, int> FromAParameter(IEqualityComparer comparer) => comparer.GetHashCode;
+
+    public static Func<object, int> FromAnOrdinalComparer() => ((IEqualityComparer)StringComparer.Ordinal).GetHashCode;
+}
+
+internal sealed class InstanceObjectFieldHashFixture
+{
+    private object _held = 0;
+
+    public int Hash(string text)
+    {
+        _held = text;
+        return _held.GetHashCode();
+    }
+}
+
+internal sealed class FieldStoredElsewhereHashFixture
+{
+    private object _held = 0;
+
+    public int Read() => _held.GetHashCode();
+
+    public void Store(string text) => _held = text;
+}
+
+internal static class StaticObjectFieldHashFixture
+{
+    private static object s_held = 0;
+
+    public static void Store(string text) => s_held = text;
+
+    public static int Read() => s_held.GetHashCode();
+}
+
+internal sealed class InitializedObjectFieldHashFixture
+{
+    private readonly object _held = "a";
+
+    public int Read() => _held.GetHashCode();
+}
+
+// The copy comes before the store that brings the text in.
+internal sealed class CopiedBetweenFieldsHashFixture
+{
+    private object _first = 0;
+    private object _second = 0;
+
+    public int Read() => _second.GetHashCode();
+
+    public void Copy() => _second = _first;
+
+    public void Store(string text) => _first = text;
+}
+
+internal sealed class GenericObjectFieldHashFixture<T>
+{
+    private object? _held;
+
+    public void Store(string text) => _held = text;
+
+    public int Read() => _held!.GetHashCode();
+}
+
+internal static class LambdaCaptureHashFixture
+{
+    public static Func<int> Capture(string text)
+    {
+        object held = text;
+        return () => held.GetHashCode();
+    }
+}
+
+internal static class IteratorHashFixture
+{
+    public static IEnumerable<int> Hashes(string text)
+    {
+        object held = text;
+        yield return 0;
+        yield return held.GetHashCode();
+    }
+}
+
+internal static class AsyncHashFixture
+{
+    public static async Task<int> Hash(string text)
+    {
+        object held = text;
+        await Task.Yield();
+        return held.GetHashCode();
+    }
+}
+
+internal sealed class TupleInObjectFieldHashFixture
+{
+    private object _held = 0;
+
+    public void Store(string text) => _held = (text, 1);
+
+    public int Read() => _held.GetHashCode();
+}
+
+// A field that can be written is hashed through its address, not through a copy of its value.
+internal sealed class TupleFieldHashFixture
+{
+    private (string Name, int Count) _pair;
+
+    public void Store(string text) => _pair = (text, 1);
+
+    public int Read() => _pair.GetHashCode();
+}
+
+internal static class AllowedObjectFieldFixture
+{
+    private static object s_number = 0;
+    private static object? s_text;
+
+    public static void Store(int number, string text)
+    {
+        s_number = number;
+        s_text = text;
+    }
+
+    // The field that holds the text is not the one that is hashed.
+    public static int Read() => s_number.GetHashCode() + (s_text is null ? 0 : 1);
+}
 
 // Shapes of IL that the tracking has to get through before it reaches the hashed string.
 internal static class ControlFlowHashFixture
