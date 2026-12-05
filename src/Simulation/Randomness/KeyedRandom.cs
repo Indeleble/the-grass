@@ -19,7 +19,8 @@ public sealed class KeyedRandom(WorldSeed seed)
     /// <summary>The 64 bits of roll <paramref name="index"/> of a key.</summary>
     public ulong Bits(in RollKey key, uint index = 0) => SplitMix64.Output(HashOf(key), index);
 
-    public RollBase BaseOf(in RollKey key) => throw new NotImplementedException();
+    /// <summary>The rolls of a key, for a caller that draws several of them.</summary>
+    public RollBase BaseOf(in RollKey key) => new(HashOf(key));
 
     /// <summary>Integer in [0, <paramref name="bound"/>).</summary>
     public ulong Below(in RollKey key, ulong bound, uint index = 0) => Reduce(Bits(key, index), bound);
@@ -45,6 +46,12 @@ public sealed class KeyedRandom(WorldSeed seed)
 
     private ulong HashOf(in RollKey key)
     {
+        // Hash 0 is default(RollPurpose): never resolved, and systems with the same words would share its rolls.
+        if (key.Purpose.Hash == 0)
+        {
+            throw new ArgumentException("The key has no roll purpose: take it from the registry.", nameof(key));
+        }
+
         Span<byte> bytes = stackalloc byte[KeyBytes];
         BinaryPrimitives.WriteUInt64LittleEndian(bytes, key.Purpose.Hash);
         BinaryPrimitives.WriteUInt64LittleEndian(bytes[8..], key.A);
