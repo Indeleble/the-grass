@@ -10,6 +10,9 @@ namespace TheGrass.Content;
 /// <summary>An object of a schema and the JSON pointer of its place in the file.</summary>
 internal sealed record Subschema(JsonObject Node, string Pointer);
 
+/// <summary>A value of a data file, its JSON pointer and every subschema that describes it.</summary>
+internal sealed record DescribedValue(string Pointer, JsonNode? Node, IReadOnlyList<Subschema> Schemas);
+
 /// <summary>A subschema where the file writes it.</summary>
 /// <param name="Schema">The subschema.</param>
 /// <param name="Path">The names of the fields that lead to it, as errors show them; empty at the root.</param>
@@ -136,6 +139,28 @@ internal sealed class SchemaTree(ContentFile file)
     /// <returns>Every subschema written in the file. A definition appears where it is written, not where it is used.</returns>
     public IEnumerable<WrittenSubschema> Written() =>
         Root is { } root ? Walk(new WrittenSubschema(root, string.Empty, null, [])) : [];
+
+    /// <returns>Every value of a data file of this schema, each holder before its own members.</returns>
+    public IEnumerable<DescribedValue> Describe(JsonNode? data) =>
+        Root is { } root ? Describe(data, string.Empty, [root]) : [];
+
+    private IEnumerable<DescribedValue> Describe(JsonNode? node, string pointer, IEnumerable<Subschema> schemas)
+    {
+        var applicable = schemas.SelectMany(SameValue).ToList();
+        IEnumerable<DescribedValue> inside = node switch
+        {
+            JsonObject members => members.SelectMany(member => Describe(
+                member.Value,
+                Child(pointer, member.Key),
+                applicable.SelectMany(schema => ForMember(schema, member.Key)))),
+            JsonArray list => list.SelectMany((element, index) => Describe(
+                element,
+                Child(pointer, index.ToString(CultureInfo.InvariantCulture)),
+                applicable.SelectMany(schema => ForElement(schema, index)))),
+            _ => [],
+        };
+        return inside.Prepend(new DescribedValue(pointer, node, applicable));
+    }
 
     /// <returns>Every subschema that describes the same value as the given one, itself first.</returns>
     public IReadOnlyList<Subschema> SameValue(Subschema schema) => Reached([schema], Branches);

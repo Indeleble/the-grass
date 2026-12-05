@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 
@@ -81,58 +80,17 @@ public static class ParameterOwnership
             .SelectMany(places => places.Skip(1).Select(place => new ContentError(
                 place.File, place.Line, place.Name, ErrorMessages.RepeatedParameter(places.First().File, places.First().Line))));
 
-    private static List<ContentError> UnknownCitations(DataFile data, HashSet<string> citable)
+    private static IEnumerable<ContentError> UnknownCitations(DataFile data, HashSet<string> citable)
     {
-        var tree = new SchemaTree(data.Schema);
-        var errors = new List<ContentError>();
-        if (tree.Root is { } root)
-        {
-            Visit(data.Content.Document.Root, [root], (string.Empty, string.Empty));
-        }
-
-        return errors;
-
-        // Walks the data and, beside it, every subschema that describes each of its values.
-        void Visit(JsonNode? node, IEnumerable<Subschema> schemas, (string Pointer, string Key) place)
-        {
-            var applicable = schemas.SelectMany(tree.SameValue).ToList();
-            if (SchemaTree.TextOf(node) is { } cited && applicable.Any(IsCitation) && !citable.Contains(cited))
-            {
-                var line = data.Content.Document.LineOf(place.Pointer);
-                errors.Add(new ContentError(data.Content.File, line, place.Key, ErrorMessages.UnknownCitation(cited)));
-            }
-
-            foreach (var (segment, name, child, childSchemas) in Children(node, applicable))
-            {
-                var key = place.Key.Length == 0 ? name : $"{place.Key}.{name}";
-                Visit(child, childSchemas, (SchemaTree.Child(place.Pointer, segment), key));
-            }
-        }
+        var report = new FileReport(data.Content.File, data.Content.Document);
+        return
+            from value in new SchemaTree(data.Schema).Describe(data.Content.Document.Root)
+            let cited = SchemaTree.TextOf(value.Node)
+            where cited is not null && value.Schemas.Any(IsCitation) && !citable.Contains(cited)
+            select report.At(value.Pointer, ErrorMessages.UnknownCitation(cited));
     }
 
     private static bool IsCitation(Subschema schema) => SchemaTree.IsMarked(schema.Node, CitationKeyword);
-
-    // Elements of a list are named by their ID when they have one, as in the errors of the schema.
-    private static IEnumerable<(string Segment, string Name, JsonNode? Node, IEnumerable<Subschema> Schemas)> Children(
-        JsonNode? node, List<Subschema> applicable) => node switch
-        {
-            JsonObject members => members.Select(member => (
-                member.Key,
-                member.Key,
-                member.Value,
-                applicable.SelectMany(schema => SchemaTree.ForMember(schema, member.Key)))),
-            JsonArray list => list.Select((element, index) =>
-            {
-                var position = index.ToString(CultureInfo.InvariantCulture);
-                var id = element is JsonObject entry ? SchemaTree.TextOf(entry["id"]) : null;
-                return (
-                    position,
-                    string.IsNullOrEmpty(id) ? position : id,
-                    element,
-                    applicable.SelectMany(schema => SchemaTree.ForElement(schema, index)));
-            }),
-            _ => [],
-        };
 
     /// <summary>One place where a parameter is declared by a schema or written by a data file.</summary>
     private sealed record Parameter(string Name, string? Owner, string File, int Line);
