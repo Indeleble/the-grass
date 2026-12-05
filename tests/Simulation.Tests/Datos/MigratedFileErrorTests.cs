@@ -75,6 +75,8 @@ public sealed class MigratedFileErrorTests : IDisposable
     [Fact]
     public void Load_ErrorInAMigratedFileOfTwoTables_SaysTheVersionItWasMigratedFrom()
     {
+        // Both tables come from one file here: the one the constructor writes would be left unclaimed.
+        File.Delete(Path.Combine(_folder.FullName, ToolData));
         Write("recursos/todo.schema.json", """
             { "type": "object", "properties": {
               "recursos": { "type": "array", "items": { "properties": { "masa_kg": { "type": "number" } } } },
