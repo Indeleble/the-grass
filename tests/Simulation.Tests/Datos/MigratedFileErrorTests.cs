@@ -93,6 +93,36 @@ public sealed class MigratedFileErrorTests : IDisposable
             "; el archivo se migró desde «version_esquema» 1", error.Reason, StringComparison.Ordinal));
     }
 
+    // CA-RC022-3: the line of the file an error cites is that of its migrated tree too.
+    [Theory]
+    [InlineData(1, "parámetro repetido: ya está en a.jsonc:2, que se migró desde «version_esquema» 1")]
+    [InlineData(CurrentVersion, "parámetro repetido: ya está en a.jsonc:2")]
+    public void Check_ParameterRepeatedFromAMigratedFile_SaysThatOneWasMigrated(int firstVersion, string expected)
+    {
+        var first = Parameters("a.jsonc", firstVersion);
+        var second = Parameters("b.jsonc", CurrentVersion);
+
+        var report = ParameterOwnership.Check([], [first, second]);
+
+        var error = Assert.Single(report.Errors);
+        Assert.Equal(("b.jsonc", expected), (error.File, error.Reason));
+    }
+
+    private static DataFile Parameters(string file, int version)
+    {
+        var text = $$"""
+            { "$schema": "x.schema.json", "version_esquema": {{version}},
+              "jornada_max_h": 8 }
+            """;
+        Assert.True(JsoncReader.TryRead(file, text, out var document, out var error), error?.ToString());
+        var migrations = new SchemaMigrations(CurrentVersion);
+        migrations.Register(1, _ => { });
+        migrations.Register(2, _ => { });
+        Assert.True(migrations.TryMigrate(file, document, out var migrated, out error), error?.ToString());
+        Assert.True(JsoncReader.TryRead("x.schema.json", "{}", out var schema, out error), error?.ToString());
+        return new DataFile(new ContentFile(file, migrated), new ContentFile("x.schema.json", schema));
+    }
+
     private ContentLoadException Failure(string resourceData = ResourceData, string toolData = ToolData)
     {
         TableBinding[] tables =
