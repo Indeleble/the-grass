@@ -1,13 +1,13 @@
 # Historia 015: Medición pendiente de las tablas
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-015-medicion-de-las-tablas
+> **Rama**: sesion/dev-entidades-015
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado); criterios de ADR-0006
@@ -45,6 +45,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: medida anotada; test xUnit si se optimiza.
 **Fallo inicial** (lo rellena /dev-story):
+
+Ejecutable de tests en `Release`, `DOTNET_TieredCompilation=0`: `TheGrass.Simulation.Tests.exe -explicit only -class TheGrass.Simulation.Tests.Entities.TablePerformanceTests -method "*Append*" -showLiveOutput`. El umbral del 10 % se supera:
+
+```
+Append_OfIds_CostsAtMostATenthMoreThanWritingTheRowDirectly [FAIL]
+  Append of Id: median 9,06 ns/row · Direct append of Id: median 3,90 ns/row
+  Append costs 132,3 % more than a direct write.
+Append_OfMarks_CostsAtMostATenthMoreThanWritingTheRowDirectly [FAIL]
+  Append of Boolean: median 7,75 ns/row · Direct append of Boolean: median 5,11 ns/row
+  Append costs 51,5 % more than a direct write.
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
