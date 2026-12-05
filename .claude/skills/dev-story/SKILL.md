@@ -70,7 +70,7 @@ Si el agente no existe, implementa esta misma sesión siguiendo exactamente los 
 **La skill comprueba:**
 1. Que los archivos que dice el agente existen. Si falta uno, el paso ha fallado: se reanuda el agente nombrando lo que falta.
 2. `dotnet build`. Debe compilar: un error de compilación no es el fallo esperado; se corrige pidiendo las firmas que falten.
-3. `dotnet test tests/Simulation.Tests --filter <los tests nuevos> --logger "console;verbosity=minimal"`. **Deben fallar, y por la razón esperada:** una aserción del criterio o un `NotImplementedException`. Un test que pasa sin implementación no prueba nada; un test que falla por otra razón (configuración, nulo inesperado) está mal escrito. En ambos casos vuelve al agente.
+3. `dotnet test TheGrass.sln --filter <los tests nuevos> --logger "console;verbosity=minimal"`. **Deben fallar, y por la razón esperada:** una aserción del criterio o un `NotImplementedException`. Un test que pasa sin implementación no prueba nada; un test que falla por otra razón (configuración, nulo inesperado) está mal escrito. En ambos casos vuelve al agente.
 4. Copia en la historia, en **Evidencias → Fallo inicial**, el comando, los tests y **solo las líneas** de salida que muestran el fallo (no la salida entera).
 5. Commit: `test(<epica>-NNN): <qué se prueba>` con los tests, las firmas y la historia. Mensaje con la línea de coautoría del proyecto.
 
@@ -83,7 +83,7 @@ Si el agente no existe, implementa esta misma sesión siguiendo exactamente los 
 
 **La skill comprueba:**
 1. Que los archivos existen, y que **no hay más de 6** entre código y tests. Si hay más, para y consulta.
-2. `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test tests/Simulation.Tests` **entero** (no solo los nuevos: no se puede romper lo anterior).
+2. `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no solo los nuevos: no se puede romper lo anterior).
 3. Si falla algo, vuelve al agente una vez con el error. Si sigue fallando, la historia queda **INCOMPLETE**.
 4. Commit: `feat(<epica>-NNN): <qué hace>`.
 

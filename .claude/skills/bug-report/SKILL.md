@@ -59,7 +59,7 @@ Lee los archivos y busca: nulos, errores por uno, condiciones de carrera, casos 
 ## verify
 Busca `production/informes/bugs/BUG-*.md` por número. Si no existe: **BLOCKED**.
 1. Comprueba si el camino de código causante sigue existiendo.
-2. Ejecuta el test de regresión del bug (`dotnet test tests/Simulation.Tests --filter <nombre>`). Si no existe, es un hueco (`/regression-suite`).
+2. Ejecuta el test de regresión del bug (`dotnet test TheGrass.sln --filter <nombre>`). Si no existe, es un hueco (`/regression-suite`).
 3. Si se reprodujo con SimCli, repite la misma semilla y el mismo día.
 4. Si no hubo test ni SimCli, o el bug es visual o de UI: pregunta al usuario si lo ha comprobado en una build con la corrección, y en cuál. Opciones: `Ya no ocurre`, `Sigue ocurriendo` o `No probado`. Un camino de código cambiado nunca vale como respuesta del usuario.
 Veredicto:

@@ -2,8 +2,9 @@
 
 ## Cómo se ejecutan
 
-- Simulación: `dotnet test tests/Simulation.Tests`
-- Todo: `dotnet test`
+- Todo (lo que se exige antes de dar algo por hecho): `dotnet test TheGrass.sln`
+- Solo simulación: `dotnet test tests/Simulation.Tests`
+- Solo presentación: `dotnet test tests/Presentation.Tests`
 
 Antes de dar algo por hecho: build sin warnings, `dotnet format --verify-no-changes` y tests en verde. "0 tests ejecutados" no es un verde.
 

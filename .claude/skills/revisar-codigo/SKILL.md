@@ -27,7 +27,7 @@ Marca cada entrada ENCONTRADO o AUSENTE: archivos a revisar, historia, especific
 ## Fase 2: Comprobaciones automáticas (si existe la solución)
 - `dotnet build`: cero warnings.
 - `dotnet format --verify-no-changes`.
-- `dotnet test tests/Simulation.Tests`: en verde.
+- `dotnet test TheGrass.sln`: en verde.
 Si no se pueden ejecutar (no hay solución todavía), esa sección es `NOT ASSESSED`.
 
 ## Fase 3: ADRs

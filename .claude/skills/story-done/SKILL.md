@@ -23,7 +23,7 @@ La ruta que se escribe tras el nombre de la skill. Sin ruta: las historias `En c
 ## Fase 2: Definición de hecho (se ejecuta, no se supone)
 1. **Rama:** estás en la rama de la historia y `git status` está limpio. Si hay cambios sin commit, son trabajo sin terminar: **BLOCKED**.
 2. **Build:** `dotnet build` sin warnings.
-3. **Tests:** `dotnet test tests/Simulation.Tests` entero, en verde. Un test en cuarentena (`tests/suite-de-regresion.md`) se nombra.
+3. **Tests:** `dotnet test TheGrass.sln` entero, en verde. Un test en cuarentena (`tests/suite-de-regresion.md`) se nombra.
 4. **Format:** `dotnet format --verify-no-changes`.
 5. **Test antes que implementación:** `git log --oneline --reverse <rama principal>..HEAD`. El primer commit con los tests (`test(…)`) tiene que ir antes que el de la implementación (`feat(…)`), y los refactors ir aparte. La sección Evidencias de la historia tiene el **Fallo inicial** y el **Verde final**. Si falta algo: **BLOCKED** ("el historial no muestra el test antes que la implementación"). Excepciones de `CLAUDE.md`: el tipo Datos, y la presentación pura o los shaders, que se verifican con captura.
 6. **Soak:** si la historia cambia la simulación (archivos en `src/Simulation` o `data/`), hace falta un `production/informes/soak/soak-*.md` con veredicto PASS o PASS WITH CONCERNS y **posterior al último commit** de la rama. Si no existe o es anterior: **BLOCKED**, `/soak-test`. Si su veredicto es NOT ASSESSED (por ejemplo, porque aún no existe SimCli): **NOT ASSESSED**, nunca PASS.
