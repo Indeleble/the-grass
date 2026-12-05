@@ -74,6 +74,61 @@ public sealed class ContentRefColumnTests
         Assert.Equal(0, writer.WrittenBytes.Length);
     }
 
+    [Fact]
+    public void AddContentRefColumn_OldAndNewRows_ReferenceNothing()
+    {
+        var table = new EntityTable<HolderId>();
+        table.Add();
+
+        var column = table.AddContentRefColumn("stores");
+        table.Add();
+
+        Assert.Equal([ContentRefColumn.None, ContentRefColumn.None], column.Rows.ToArray());
+    }
+
+    [Fact]
+    public void Write_RowsThatReferenceNothing_WritesNoneAndKeepsItOutOfTheList()
+    {
+        var content = Content("adobe", "wood");
+        var writer = new CanonicalWriter();
+
+        ContentRefColumn.Write(writer, [ContentRefColumn.None, content.IdOf("adobe"), ContentRefColumn.None], content);
+
+        var expected = new CanonicalWriter();
+        expected.WriteCount(1);
+        expected.Write("adobe");
+        expected.Write(-1);
+        expected.Write(0);
+        expected.Write(-1);
+        Assert.Equal(expected.WrittenBytes.ToArray(), writer.WrittenBytes.ToArray());
+    }
+
+    [Fact]
+    public void Write_ColumnThatOnlyReferencesNothing_WritesAnEmptyListAndNone()
+    {
+        var writer = new CanonicalWriter();
+
+        ContentRefColumn.Write(writer, [ContentRefColumn.None], Content("adobe"));
+
+        var expected = new CanonicalWriter();
+        expected.WriteCount(0);
+        expected.Write(-1);
+        Assert.Equal(expected.WrittenBytes.ToArray(), writer.WrittenBytes.ToArray());
+    }
+
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(int.MinValue)]
+    public void Write_NegativeReferenceOtherThanNone_ThrowsAndWritesNothing(int reference)
+    {
+        var writer = new CanonicalWriter();
+
+        Assert.ThrowsAny<Exception>(
+            () => ContentRefColumn.Write(writer, [ContentRefColumn.None, reference], Content("adobe")));
+
+        Assert.Equal(0, writer.WrittenBytes.Length);
+    }
+
     private static byte[] Export(IContentTable<int> content, string[] textIds)
     {
         var writer = new CanonicalWriter();
@@ -86,6 +141,11 @@ public sealed class ContentRefColumnTests
 
     private static ContentTable<int> Content(params string[] textIds) =>
         new(textIds.Select(textId => new ContentEntry<int>(textId, 0, "base")));
+
+    private readonly record struct HolderId(long Value) : IEntityId<HolderId>
+    {
+        public static HolderId FromValue(long value) => new(value);
+    }
 
     // Numbers the entries as listed, which the real table never does.
     private sealed class ListedContent(params string[] textIds) : IContentTable<int>

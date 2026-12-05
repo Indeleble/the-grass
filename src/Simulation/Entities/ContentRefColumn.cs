@@ -9,6 +9,12 @@ namespace TheGrass.Simulation.Entities;
 /// <summary>Canonical export of a column of content references (ADR-0006, D8).</summary>
 public static class ContentRefColumn
 {
+    /// <summary>The reference of a row that names no content, in the column and in its export.</summary>
+    public const int None = -1;
+
+    public static Column<int> AddContentRefColumn(this RowTable table, string ownerSystemId) =>
+        table.AddColumn<int>(ownerSystemId);
+
     /// <summary>
     /// Writes the referenced text ids once each, in ordinal order and behind their count, and then the
     /// position of every reference in that list. The load integers never reach the bytes, and content
