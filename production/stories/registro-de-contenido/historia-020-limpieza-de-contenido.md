@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-041, TD-076: escapado de punteros JSON, nombres de cabecera, nombrado de elementos por ID y clave raíz tienen un solo sitio.
-- [ ] TD-075: `JsoncDocument.Rewrite` por debajo de 30 líneas y `JsoncReader.cs` dividido.
-- [ ] La batería pasa sin cambiar ningún test de comportamiento.
+- [x] TD-041, TD-076: escapado de punteros JSON, nombres de cabecera, nombrado de elementos por ID y clave raíz tienen un solo sitio (`JsonPointerText`, `SchemaValidator.SchemaReference`/`SchemaVersion`, `EntryListValidator.Id`/`IdOf`, `FileReport.RootKey`; comprobado por búsqueda de los literales en `src/Content`).
+- [x] TD-075: `JsoncDocument.Rewrite` por debajo de 30 líneas y `JsoncReader.cs` dividido (`JsoncDocument.cs`).
+- [x] La batería pasa sin cambiar ningún test de comportamiento (`tests/` sin cambios).
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04. Se hace al cerrar la épica (historias del MVP).
@@ -35,20 +35,36 @@
 - Cambios de mensajes o de reglas.
 
 ## Archivos
-- src/Content/SchemaTree.cs
-- src/Content/ParameterOwnership.cs
-- src/Content/SchemaConventions.cs
-- src/Content/SchemaValidator.cs
+- src/Content/JsonPointerText.cs (nuevo)
+- src/Content/JsoncDocument.cs (nuevo)
 - src/Content/JsoncReader.cs
-- src/Content/JsoncDocument.cs (si se separa)
+- src/Content/SchemaTree.cs
+- src/Content/SchemaValidator.cs
+- src/Content/ErrorMessages.cs
+- src/Content/FileReport.cs
+- src/Content/EntryListValidator.cs
+- src/Content/ReferenceValidator.cs
+- src/Content/LayerComposer.cs
+- src/Content/LayerValidator.cs
+- src/Content/ParameterOwnership.cs
+- src/Content/TableBinding.cs
+
+13 archivos: el usuario permite pasar de 6 en este refactor (2026-12-05). `SchemaConventions.cs`, previsto, no necesitó cambios.
 
 ## Casos de prueba
 N/A — refactor
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: toda la batería en verde antes y después.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): no aplica (refactor, sin fase roja). Línea base antes de tocar nada: `dotnet test TheGrass.sln` — 2058 + 55 pasan, 0 fallan.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 2058 + 55 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios. Soak: no aplica (Content).
+
+## Desviaciones y decisiones
+- Se adelanta antes de cerrar la épica por decisión del usuario (2026-12-05, centrarse en la deuda); la 011 y la 019 están hechas.
+- `/story-readiness` no consta ejecutado.
+- Más de 6 archivos, permitido por el usuario (2026-12-05).
+- Archivo nuevo `JsonPointerText.cs` para escapar, desescapar y encadenar punteros; sustituye a `SchemaTree.Child`.
+- Cabecera, ID y clave raíz se quedan en el tipo que ya los declaraba (`SchemaValidator`, `EntryListValidator`, `FileReport`), sin un tipo nuevo de constantes.
 
 ## Dependencias
 - Depende de: historias 011 y 019 de esta épica
