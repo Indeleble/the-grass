@@ -15,6 +15,7 @@ internal sealed class LayerTableSchema
     private const string Properties = "properties";
     private const string Items = "items";
     private const string AdditionalProperties = "additionalProperties";
+    private const string UnevaluatedProperties = "unevaluatedProperties";
     private const string DependentSchemas = "dependentSchemas";
 
     // An entry may use the whole depth of the file it was read from; the made up file puts a root and
@@ -102,9 +103,15 @@ internal sealed class LayerTableSchema
         && tree.SameValue(schema).Any(same =>
             SchemaTree.IsNamed(same, table)
             || SchemaTree.Single(same, AdditionalProperties).Any()
+            || RulesTheUnevaluated(tree, same)
             // «if» and «not» do not describe the value, so SameValue leaves them out.
             || ConditionalKeywords.SelectMany(keyword => Under(same, keyword))
                 .Any(held => SpeaksOfList(tree, held, table, seen)));
+
+    // A list nobody names there is left to «unevaluatedProperties», unless «additionalProperties» takes it.
+    private static bool RulesTheUnevaluated(SchemaTree tree, Subschema schema) =>
+        SchemaTree.Single(schema, UnevaluatedProperties).Any()
+        && !tree.AlwaysApplying([schema]).Any(applying => applying.Node.ContainsKey(AdditionalProperties));
 
     /// <returns>The errors of the entry of a change, with the file and line where it was written.</returns>
     public IEnumerable<ContentError> ValidateEntry(SourcedChange change)
