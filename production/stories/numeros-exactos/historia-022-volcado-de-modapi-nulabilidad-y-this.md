@@ -1,7 +1,7 @@
 # Historia 022: El volcado de `ModApi` ve la nulabilidad que falta y `this`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -71,7 +71,14 @@ Describe_TellsNullabilityApartInTypeConstraints — Actual: "…ISurfaceMarker`1
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 1 de 1 (aplazados: ninguno) · **Desviaciones**: sin `/story-readiness` previo; implementada sin agente programador; archivos distintos de los previstos; arreglo de `unmanaged` fuera de TD-115; dos líneas esperadas corregidas antes del `feat` (todas aceptadas por el usuario o anotadas arriba) · **Evidencias**: `ModApiSurfaceAnnotationTests`; build sin warnings, 2404 + 55 tests en verde y formato limpio al cierre; soak N/A (solo cambian tests)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencia sobre el tamaño de `ModApiSurface.cs`: descartada) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+Las seis de «Decisiones propias» (formato de atributos y `this`, lista cerrada de once atributos, lectura desde metadatos, interfaces heredadas sin marcas, sin subir la versión de `ModApi`, `unmanaged`) · se quedan, 2026-12-05
