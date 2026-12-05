@@ -6,7 +6,7 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 |---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 21 | 21 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 25 | 16 | 9 (4) | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 25 | 18 | 7 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 1 | 14 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 7 | 20 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
@@ -15,7 +15,7 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **182** | **67** | **109 (6)** | **6** | |
+| **Total** | | | **182** | **69** | **107 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -82,4 +82,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
 
 ## Siguiente paso
-46 historias cerradas e integradas (2026-12-05, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Triaje de deuda del 2026-12-04: hechas las historias de deuda numeros-exactos 017, registro-de-contenido 018 y 019 y entidades 013; queda con plazo entidades 014 (antes de que otro sistema lea una tabla hija), y de limpieza numeros-exactos 018 y 019, azar 009 y registro-de-contenido 020. Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).
+69 historias cerradas e integradas (2026-12-05, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Las historias de deuda creadas hasta ahora están hechas; quedan 16 deudas abiertas, ninguna con historia pendiente (`production/informes/deuda-tecnica.md`). Siguiente en contenido: la 023 (parámetros sueltos), que necesita bucle-y-hash 004 junto con el permiso para `data/partida/tiempo/`. Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).

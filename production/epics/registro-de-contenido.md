@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (16 hechas; 9 listas: 5 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (18 hechas; 7 listas: 3 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -53,8 +53,8 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 018 | [Errores en las migraciones](../stories/registro-de-contenido/historia-018-errores-en-las-migraciones.md) · S · deuda, antes de la 011 | Lógica | Hecha | 0007 |
 | 019 | [Huecos en las comprobaciones de esquemas](../stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md) · M · deuda, antes de bucle-y-hash 004 | Lógica | Hecha | 0007 |
 | 020 | [Limpieza de `TheGrass.Content`](../stories/registro-de-contenido/historia-020-limpieza-de-contenido.md) · S · deuda, al cerrar la épica | Lógica | Hecha | 0007 |
-| 021 | [Capas de mods en el cargador](../stories/registro-de-contenido/historia-021-capas-de-mods-en-el-cargador.md) · M · tras la 011 | Integración | Lista | 0007 |
-| 022 | [Rendimiento de la carga y archivos migrados](../stories/registro-de-contenido/historia-022-rendimiento-de-la-carga-y-archivos-migrados.md) · S · tras la 021 | Integración | Lista | 0007 |
+| 021 | [Capas de mods en el cargador](../stories/registro-de-contenido/historia-021-capas-de-mods-en-el-cargador.md) · M · tras la 011 | Integración | Hecha | 0007 |
+| 022 | [Rendimiento de la carga y archivos migrados](../stories/registro-de-contenido/historia-022-rendimiento-de-la-carga-y-archivos-migrados.md) · S · tras la 021 | Integración | Hecha (CA-RC022-2 aplazado, TD-120) | 0007 |
 | 023 | [Parámetros sueltos y fallos del cargador](../stories/registro-de-contenido/historia-023-parametros-sueltos-y-fallos-del-cargador.md) · M · antes de bucle-y-hash 004 | Integración | Lista | 0007 |
 | 024 | [Deuda de los recorridos de esquema](../stories/registro-de-contenido/historia-024-deuda-de-recorridos-de-esquema.md) · M · deuda, tras la 020 | Lógica | Hecha | 0007 |
 | 025 | [Deuda de capas y cantidades](../stories/registro-de-contenido/historia-025-deuda-de-capas-y-cantidades.md) · M · deuda, tras la 024 | Lógica | Hecha | 0007, 0004 |

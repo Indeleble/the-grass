@@ -33,6 +33,7 @@
 - [ ] Rendimiento: manifiesto y huella dentro de los 500 ms por mod (se mide y se anota).
 
 ## Notas de implementación
+- De la 021 (2026-12-05): nada impide un mod con origen `base` ni dos con el mismo origen, y sus errores y entradas no se distinguirían; los archivos de los mods tampoco se migran todavía. El cargador recibe las capas ya leídas y ordenadas.
 - La caché de huellas de `user://` es de `Game` (historia 017 o la del gestor): aquí la huella se calcula.
 - Cultivos, procesos, ocio, capas y panel de un mod son solo datos sobre capas (ADR-0021 D7): no piden mecanismo propio aquí.
 
