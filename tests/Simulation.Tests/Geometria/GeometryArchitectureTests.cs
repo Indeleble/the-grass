@@ -42,7 +42,7 @@ public class GeometryArchitectureTests
         var found = GeometryRules.InexactUses(
             typeof(InexactGeometryFixture).Assembly, typeof(InexactGeometryFixture).FullName!);
 
-        Assert.Contains($"{method}: {api}", found);
+        Assert.Contains($"{typeof(InexactGeometryFixture).FullName}.{method}: {api}", found);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ internal static class GeometryRules
     public static IReadOnlyList<string> InexactUses(Assembly assembly, string typeNamePrefix) =>
         ForbiddenApiScanner.Scan(assembly, [])
             .Where(use => use.TypeName.StartsWith(typeNamePrefix, StringComparison.Ordinal))
-            .Select(use => $"{use.MemberName}: {use.Api}")
+            .Select(use => $"{use.TypeName}.{use.MemberName}: {use.Api}")
             .ToList();
 
     // Members, base types and interfaces that let a double cross the public surface.
