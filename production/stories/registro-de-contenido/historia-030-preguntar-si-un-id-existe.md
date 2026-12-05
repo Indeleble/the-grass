@@ -1,13 +1,14 @@
 # Historia 030: Preguntar si un ID de contenido existe
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada
+> **Motivo del bloqueo**: ampliar `IContentTable<T>` obliga a cambiar otro implementador, `ListedContent` (`tests/Simulation.Tests/Entities/ContentRefColumnTests.cs:151`), que está fuera de las rutas reclamadas por la sesión. Se desbloquea reclamando también ese archivo.
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/registro-de-contenido-030-preguntar-si-un-id-existe
+> **Rama**: sesion/dev-contenido-030
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: parada antes del test; sin cambios en el código.
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -30,6 +31,7 @@
 - src/Simulation/Content/IContentTable.cs
 - src/Simulation/Content/ContentTable.cs
 - tests/Simulation.Tests/Datos/ContentTableTests.cs
+- tests/Simulation.Tests/Entities/ContentRefColumnTests.cs (solo `ListedContent`: los miembros nuevos de la interfaz)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
