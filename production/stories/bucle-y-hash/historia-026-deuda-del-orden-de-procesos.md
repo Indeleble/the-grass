@@ -1,13 +1,13 @@
 # Historia 026: Deuda del orden de procesos
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/bucle-y-hash-026-deuda-del-orden-de-procesos
+> **Rama**: sesion/dev-bucle-026
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), orden de los procesos
@@ -47,7 +47,17 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Loop"` (68 casos; 22 fallan contra el código anterior: 21 en esa ejecución y `Descriptor_ExposedLists_CannotBeWritten` al ejecutarlo solo tras pasarle listas escribibles). Pasan desde el principio las guardas de lo que no debe cambiar (combinaciones aceptadas, aristas dentro de una cadencia, desigualdad).
+```
+InPhase_CalledAgain_ReturnsTheSameListWithoutAllocating            Expected: 0  Actual: 664000
+Descriptor_ListsChangedAfterwards_KeepsTheDeclaredContent          Expected: "prueba.antes"  Actual: "prueba.otro"
+Descriptor_ExposedLists_CannotBeWritten                            Assert.True() Failure  Actual: False
+Equals_SameContentInDifferentLists_IsEqualWithTheSameHashCode      Assert.Equal() Failure: Values differ
+Descriptor_ValueThatIsNotACadence_ThrowsNamingTheProcess           Assert.Throws() Failure: No exception was thrown
+Descriptor_ValueThatIsNotAnAnchor_ThrowsNamingTheProcess           Assert.Throws() Failure: No exception was thrown
+Descriptor_CadenceThatThePhaseDoesNotRun_ThrowsNamingTheProcess    Assert.Throws() Failure: No exception was thrown
+Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth              Assert.Throws() Failure: No exception was thrown
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
