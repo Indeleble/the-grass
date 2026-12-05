@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
@@ -58,7 +57,7 @@ public sealed class SchemaMigrations(int currentVersion)
             // or when what it wrote is read back, is reported against the file.
             catch (Exception exception)
             {
-                reason = StepFailed(version, exception);
+                reason = ErrorMessages.StepFailed(version, exception);
             }
         }
 
@@ -71,11 +70,6 @@ public sealed class SchemaMigrations(int currentVersion)
         error = new FileReport(file, document).At("/" + SchemaValidator.SchemaVersion, reason);
         return false;
     }
-
-    private static string StepFailed(long version, Exception exception) =>
-        string.Create(
-            CultureInfo.InvariantCulture,
-            $"la migración desde «version_esquema» {version} ha fallado ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
 
     // Checked before any step runs, so a chain with a gap does not change anything.
     private string? WhyUnreachable(long version)

@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 
 namespace TheGrass.Content;
@@ -28,6 +29,11 @@ internal static class ErrorMessages
 
     public static string NoMigration(long read, int expected) =>
         string.Create(CultureInfo.InvariantCulture, $"no hay migración desde «version_esquema» {read}: se espera la {expected}");
+
+    public static string StepFailed(long read, Exception exception) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"la migración desde «version_esquema» {read} ha fallado ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
