@@ -42,7 +42,7 @@ public static class LayerComposer
     private static ContentError? Apply(
         ContentChange change, string origin, SortedDictionary<string, ContentEntry<JsonObject>> composed)
     {
-        if (SchemaTree.TextOf(change.Entry["id"]) is not { Length: > 0 } id)
+        if (EntryListValidator.IdOf(change.Entry) is not { } id)
         {
             return Rejection(origin, FileReport.RootKey, ErrorMessages.ChangeWithoutId(OperationName(change.Operation), origin));
         }

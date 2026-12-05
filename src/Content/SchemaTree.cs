@@ -20,7 +20,7 @@ internal sealed record DescribedValue(string Pointer, JsonNode? Node, IReadOnlyL
 /// <param name="Surrounding">What is written around it about the same value and always applies.</param>
 internal sealed record WrittenSubschema(Subschema Schema, string Path, string? Property, IReadOnlyList<Subschema> Surrounding)
 {
-    public string Key => Path.Length == 0 ? "$" : Path;
+    public string Key => Path.Length == 0 ? FileReport.RootKey : Path;
 }
 
 /// <summary>Navigation of one schema file through the keywords that lead to other subschemas.</summary>
@@ -31,7 +31,8 @@ internal sealed class SchemaTree(ContentFile file)
     public Subschema? Root { get; } = file.Document.Root is JsonObject root ? new Subschema(root, string.Empty) : null;
 
     /// <summary>True for the two keys every file of data/ carries, which are not parameters.</summary>
-    public static bool IsHeader(string rootName) => rootName is "$schema" or "version_esquema";
+    public static bool IsHeader(string rootName) =>
+        rootName is SchemaValidator.SchemaReference or SchemaValidator.SchemaVersion;
 
     public string FileName => file.File;
 
@@ -39,9 +40,6 @@ internal sealed class SchemaTree(ContentFile file)
         new(FileName, file.Document.LineOf(pointer), key, reason);
 
     public int LineOf(Subschema schema) => file.Document.LineOf(schema.Pointer);
-
-    public static string Child(string pointer, string segment) =>
-        $"{pointer}/{segment.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal)}";
 
     public static string? TextOf(JsonNode? node) => node is JsonValue value && value.TryGetValue(out string? text) ? text : null;
 
@@ -53,12 +51,12 @@ internal sealed class SchemaTree(ContentFile file)
             yield break;
         }
 
-        var pointer = Child(schema.Pointer, keyword);
+        var pointer = JsonPointerText.Child(schema.Pointer, keyword);
         foreach (var (name, member) in members)
         {
             if (member is JsonObject node)
             {
-                yield return (name, new Subschema(node, Child(pointer, name)));
+                yield return (name, new Subschema(node, JsonPointerText.Child(pointer, name)));
             }
         }
     }
@@ -156,11 +154,11 @@ internal sealed class SchemaTree(ContentFile file)
         {
             JsonObject members => members.SelectMany(member => Describe(
                 member.Value,
-                Child(pointer, member.Key),
+                JsonPointerText.Child(pointer, member.Key),
                 applicable.SelectMany(schema => ForMember(schema, member.Key)))),
             JsonArray list => list.SelectMany((element, index) => Describe(
                 element,
-                Child(pointer, index.ToString(CultureInfo.InvariantCulture)),
+                JsonPointerText.Child(pointer, index.ToString(CultureInfo.InvariantCulture)),
                 applicable.SelectMany(schema => ForElement(schema, index)))),
             _ => [],
         };
@@ -253,9 +251,8 @@ internal sealed class SchemaTree(ContentFile file)
 
         var pointer = reference[1..];
         JsonNode? node = file.Document.Root;
-        foreach (var segment in pointer.Split('/').Skip(1))
+        foreach (var name in JsonPointerText.Segments(pointer))
         {
-            var name = segment.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
             node = node is JsonObject members ? members[name] : null;
         }
 
@@ -263,7 +260,9 @@ internal sealed class SchemaTree(ContentFile file)
     }
 
     private static IEnumerable<Subschema> Single(Subschema schema, string keyword) =>
-        schema.Node[keyword] is JsonObject node ? [new Subschema(node, Child(schema.Pointer, keyword))] : [];
+        schema.Node[keyword] is JsonObject node
+            ? [new Subschema(node, JsonPointerText.Child(schema.Pointer, keyword))]
+            : [];
 
     private static IEnumerable<Subschema> Listed(Subschema schema, string keyword)
     {
@@ -272,12 +271,12 @@ internal sealed class SchemaTree(ContentFile file)
             yield break;
         }
 
-        var pointer = Child(schema.Pointer, keyword);
+        var pointer = JsonPointerText.Child(schema.Pointer, keyword);
         for (var index = 0; index < list.Count; index++)
         {
             if (list[index] is JsonObject node)
             {
-                yield return new Subschema(node, Child(pointer, index.ToString(CultureInfo.InvariantCulture)));
+                yield return new Subschema(node, JsonPointerText.Child(pointer, index.ToString(CultureInfo.InvariantCulture)));
             }
         }
     }

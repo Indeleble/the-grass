@@ -40,7 +40,7 @@ internal static class ReferenceValidator
     /// <returns>The ids of the entries of the list a data file holds under the name of its table.</returns>
     public static IReadOnlySet<string> IdsOf(string table, ContentFile data) =>
         ((data.Document.Root as JsonObject)?[table] as JsonArray ?? [])
-            .Select(entry => SchemaTree.TextOf((entry as JsonObject)?["id"]))
+            .Select(entry => SchemaTree.TextOf((entry as JsonObject)?[EntryListValidator.Id]))
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
 
@@ -59,7 +59,7 @@ internal static class ReferenceValidator
         }
 
         var ofNames = schema.ForNames(value.Schemas);
-        return members.Select(member => (SchemaTree.Child(value.Pointer, member.Key), member.Key, ofNames));
+        return members.Select(member => (JsonPointerText.Child(value.Pointer, member.Key), member.Key, ofNames));
     }
 
     private static string? MarkFault(SchemaTree schema, WrittenSubschema written, IReadOnlySet<string> tables)

@@ -68,7 +68,7 @@ public static class ParameterOwnership
     private static IEnumerable<Parameter> Written(ContentFile data) =>
         data.Document.Root is JsonObject root
             ? root.Where(member => !SchemaTree.IsHeader(member.Key)).Select(member => new Parameter(
-                member.Key, null, data.File, data.Document.LineOf(SchemaTree.Child(string.Empty, member.Key))))
+                member.Key, null, data.File, data.Document.LineOf(JsonPointerText.Child(string.Empty, member.Key))))
             : [];
 
     private static IEnumerable<ContentError> Repeated(IEnumerable<Parameter> parameters) =>

@@ -75,7 +75,7 @@ public sealed class JsoncDocument
         };
         foreach (var (segment, node) in members)
         {
-            var member = new Member(holder, pointer, segment, node, SchemaTree.Child(pointer, segment));
+            var member = new Member(holder, pointer, segment, node, JsonPointerText.Child(pointer, segment));
             yield return member;
             if (node is null)
             {
@@ -248,12 +248,9 @@ public static class JsoncReader
     /// <summary>The same place written as a JSON pointer, for lookups, and as a dotted key, for messages.</summary>
     private readonly record struct NodePath(string Pointer, string Key)
     {
-        public static NodePath Root { get; } = new(string.Empty, "$");
+        public static NodePath Root { get; } = new(string.Empty, FileReport.RootKey);
 
-        public NodePath Child(string segment)
-        {
-            var escaped = segment.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
-            return new($"{Pointer}/{escaped}", Pointer.Length == 0 ? segment : $"{Key}.{segment}");
-        }
+        public NodePath Child(string segment) =>
+            new(JsonPointerText.Child(Pointer, segment), Pointer.Length == 0 ? segment : $"{Key}.{segment}");
     }
 }

@@ -145,9 +145,6 @@ public static class LayerValidator
         private const string Required = "required";
         private const string Properties = "properties";
         private const string Items = "items";
-        private const string Id = "id";
-        private const string SchemaReference = "$schema";
-
         private static readonly JsonDocumentOptions SchemaOptions =
             new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -181,7 +178,7 @@ public static class LayerValidator
         {
             var text = new JsonObject
             {
-                [SchemaReference] = table.Name,
+                [SchemaValidator.SchemaReference] = table.Name,
                 [SchemaValidator.SchemaVersion] = 1,
                 [table.Name] = new JsonArray([.. entries.Select(entry => entry?.DeepClone())]),
             }.ToJsonString();
@@ -205,7 +202,7 @@ public static class LayerValidator
             };
             foreach (var (segment, member) in members)
             {
-                AddLines(lines, member, SchemaTree.Child(pointer, segment), lineOf);
+                AddLines(lines, member, JsonPointerText.Child(pointer, segment), lineOf);
             }
         }
 
@@ -214,7 +211,7 @@ public static class LayerValidator
         {
             var schema = JsonNode.Parse(table.SchemaText, documentOptions: SchemaOptions)!.AsObject();
             schema.Remove(Required);
-            schema[Properties]![SchemaReference] = new JsonObject();
+            schema[Properties]![SchemaValidator.SchemaReference] = new JsonObject();
             schema[Properties]![SchemaValidator.SchemaVersion] = new JsonObject();
             if (itemsOnly)
             {
@@ -249,9 +246,9 @@ public static class LayerValidator
                 return false;
             }
 
-            var name = SchemaTree.TextOf((patch as JsonObject)?[Id]) is { Length: > 0 } id ? id : "0";
+            var name = EntryListValidator.IdOf(patch) ?? "0";
             var path = error.Key[$"{table.Name}.{name}.".Length..];
-            return path != Id && !GoesThroughAList(patch, path);
+            return path != EntryListValidator.Id && !GoesThroughAList(patch, path);
         }
 
         private static bool GoesThroughAList(JsonNode? node, string path)

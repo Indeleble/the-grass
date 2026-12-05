@@ -11,9 +11,8 @@ namespace TheGrass.Content;
 /// <summary>First validation step of ADR-0007: one file against its JSON Schema.</summary>
 public sealed class SchemaValidator
 {
+    internal const string SchemaReference = "$schema";
     internal const string SchemaVersion = "version_esquema";
-
-    private const string SchemaReference = "$schema";
 
     private readonly string? _schemaFile;
 
