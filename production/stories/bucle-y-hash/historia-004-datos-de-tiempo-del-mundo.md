@@ -1,7 +1,7 @@
 # Historia 004: Datos de tiempo del mundo en `data/` y su validación
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Parámetros» y regla 13
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-33, CA-34, CA-35c (parámetros del mundo)
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-33, CA-34 (parámetros del mundo; las franjas son de la historia 015)
 **Requisitos**: TR-tiempo-001, TR-tiempo-002
 **ADR**: ADR-0002 — Bucle, fases, orden y hash (estado: aprobado), D1; ADR-0007 — Datos y convenciones (estado: aprobado)
 **Resumen del ADR**: `paso_mundo_s` = 60 y `pasos_por_s_max` son parámetros técnicos validados en `data/partida/tiempo`; el paso se guarda con la partida y los mods no lo parchean.
@@ -99,7 +99,16 @@ dotnet test TheGrass.sln                       Presentation.Tests 55/55 · Simul
 - Desbloquea: historia 012 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado (no existe SimCli): desviación aceptada por el usuario.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 4 de 4 (aplazados: ninguno)
+**Evidencias** (repetidas al cerrar): `dotnet build TheGrass.sln --no-incremental` con 0 advertencias y 0 errores; `dotnet test TheGrass.sln` con Presentation.Tests 55/55 y Simulation.Tests 2396/2396; `dotnet format TheGrass.sln --verify-no-changes` sin cambios; `a6593b6` (test) va antes que `6c1afb5` (feat) y el refactor `6b6e2be` va aparte. 6 archivos de código, datos y tests, los de «Archivos».
+**Desviaciones** (aceptadas por el usuario): soak NOT ASSESSED hasta que exista SimCli; sin `/story-readiness`; manifiesto 2026-12-05; esquema junto a su archivo. Al cerrar se quitó de «Pruebas» la referencia a CA-35c: ninguno de sus parámetros es de esta historia.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, ejecutado en la sesión de desarrollo, sin cambios obligatorios. Sugerencias 1 (regla de 1800 s duplicada) y 2 (el validador se pasa aparte): las anota la sesión principal como deuda técnica. Sugerencia 3: descartada. · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» (en `src/Content/WorldTimeBinding.cs` y `data/partida/tiempo/tiempo.schema.json`) · se cierra con lo aplicado, 2026-12-05; **pendientes de confirmación expresa del usuario**.
