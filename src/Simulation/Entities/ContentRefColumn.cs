@@ -12,14 +12,18 @@ public static class ContentRefColumn
     /// <summary>The reference of a row that names no content, in the column and in its export.</summary>
     public const int None = -1;
 
+    /// <summary>
+    /// Attaches a column of content references whose rows start naming no content, because 0 is a
+    /// valid entry. A wide column of references must be given <see cref="None"/> as its initial value.
+    /// </summary>
     public static Column<int> AddContentRefColumn(this RowTable table, string ownerSystemId) =>
-        table.AddColumn<int>(ownerSystemId);
+        table.AddColumn(ownerSystemId, None);
 
     /// <summary>
     /// Writes the referenced text ids once each, in ordinal order and behind their count, and then the
-    /// position of every reference in that list. The load integers never reach the bytes, and content
-    /// that the column does not reference does not change them. A reference that the table cannot name
-    /// throws before anything is written.
+    /// position of every reference in that list, or <see cref="None"/> for a row that names no content.
+    /// The load integers never reach the bytes, and content that the column does not reference does not
+    /// change them. Any other reference that the table cannot name throws before anything is written.
     /// </summary>
     public static void Write<TContent>(
         ICanonicalWriter writer, ReadOnlySpan<int> references, IContentTable<TContent> content)
@@ -43,7 +47,7 @@ public static class ContentRefColumn
         var distinct = new List<int>();
         foreach (var reference in references)
         {
-            if (seen.Add(reference))
+            if (reference != None && seen.Add(reference))
             {
                 distinct.Add(reference);
             }
@@ -63,7 +67,7 @@ public static class ContentRefColumn
 
         foreach (var reference in references)
         {
-            writer.Write(ordinalOf[reference]);
+            writer.Write(reference == None ? None : ordinalOf[reference]);
         }
     }
 }
