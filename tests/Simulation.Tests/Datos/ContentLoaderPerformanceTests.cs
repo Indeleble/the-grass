@@ -154,7 +154,7 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
             """;
     }
 
-    private static string RecipeFields =>
+    private const string RecipeFields =
         """
         "tipo": { "type": "string" },
         "dato_0": { "type": "integer" }, "dato_1": { "type": "integer" },
