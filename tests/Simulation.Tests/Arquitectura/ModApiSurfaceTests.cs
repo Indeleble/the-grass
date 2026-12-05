@@ -272,6 +272,7 @@ public class ModApiSurfaceTests
             Constants + " field const System.String Empty = \"\"",
             Constants + " field const System.String? Missing = default",
             Constants + " field const System.Char Mark = 'x'",
+            Constants + " field const System.Char Terminator = '\\u0000'",
             Constants + " field const System.Double Share = 0.5",
             Constants + " field const System.Boolean Enabled = True",
             Constants + " field const System.Decimal Price = 1.5",
@@ -785,6 +786,7 @@ public class SurfaceConstants
     public const string Empty = "";
     public const string? Missing = null;
     public const char Mark = 'x';
+    public const char Terminator = '\0';
     public const double Share = 0.5;
     public const bool Enabled = true;
     public const decimal Price = 1.5m;
