@@ -1,7 +1,7 @@
 # Historia 018: Limpieza del comprobador de APIs prohibidas
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -65,7 +65,7 @@ N/A — implementar contra los criterios de aceptación
 - Ningún código de `src/` quedó señalado por las detecciones nuevas.
 
 **Decisiones propias** (sesión sin ventana; implementada sin subagente):
-- [PREGUNTA: aplicada la recomendada, fixtures nuevos en `ForbiddenHashFixtures.cs`] en lugar de `ForbiddenNumericFixtures.cs`, que no se toca; siguen siendo 6 archivos.
+- Fixtures nuevos en `ForbiddenHashFixtures.cs` en lugar de `ForbiddenNumericFixtures.cs`, que no se toca; siguen siendo 6 archivos (decisión del usuario, 2026-12-05: se queda).
 - Una variable o argumento que alguna vez recibe un texto se trata como texto en todo el método (conservador).
 - «Genérico `T`» cubre la variable local `T` y el método o tipo genérico del propio ensamblado que llama a `T.GetHashCode()` y se usa con un texto; se informa en quien pone el texto.
 - Por `IEqualityComparer` no genérico solo se informa la llamada con un argumento que lleva texto.
@@ -77,7 +77,20 @@ N/A — implementar contra los criterios de aceptación
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A, solo tests.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, nada visible.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS, sin cambios obligatorios.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Veredicto**: COMPLETE WITH NOTES · **Desviaciones**: sin bloqueos; ADVISORY: el commit `feat` `0c18261` incluye una deduplicación mínima (aceptado por el usuario); cerrada sin `/story-readiness` (aceptado) · **Evidencias**: `dotnet build` sin warnings, `dotnet test tests/Simulation.Tests` 1689/1689, `dotnet format --verify-no-changes` sin cambios; soak N/A (solo tests)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo), sin cambios obligatorios · **Captura revisada por**: N/A
+**Sugerencias de la revisión**: quedan como deuda, a anotar por la sesión principal, los huecos de detección: genéricos en dos niveles o de otro ensamblado, comparadores de tuplas o records, delegado del comparador no genérico y texto en un campo `object`. El resto se descarta (usuario, 2026-12-05).
+
+## Decisiones fuera del diseño
+- Fixtures nuevos en `ForbiddenHashFixtures.cs` (tests/Simulation.Tests/Arquitectura) · se queda, 2026-12-05
+- Una variable o argumento que alguna vez recibe un texto se trata como texto en todo el método (`ForbiddenIlTracking.cs`) · se queda, 2026-12-05
+- Alcance de «genérico `T`»: variable local `T` y método o tipo genérico del propio ensamblado; se informa en quien pone el texto (`ForbiddenIlTracking.cs`) · se queda, 2026-12-05
+- Por `IEqualityComparer` no genérico solo se informa la llamada con un argumento que lleva texto (comprobador de APIs prohibidas) · se queda, 2026-12-05
+- «Record» es el tipo cuyo `GetHashCode` escribe el compilador; uno escrito a mano no se informa (comprobador de APIs prohibidas) · se queda, 2026-12-05
+- Referencias permitidas a `ModApi`: `System.Runtime`, `System.Collections`, `System.Memory` (`ReferenciasProhibidasTests.cs`) · se queda, 2026-12-05
