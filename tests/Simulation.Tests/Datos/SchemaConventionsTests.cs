@@ -189,7 +189,7 @@ public class SchemaConventionsTests
     [InlineData("{ \"properties\": { \"n_m3_h\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"array\", \"x-clase\": \"mundo\", \"items\": { \"type\": \"number\", \"x-flujo\": true } } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\" } }, \"then\": { \"properties\": { \"n_m3_h_mundo\": { \"x-flujo\": true } } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\" } }, \"then\": { \"properties\": { \"n_m3_mundo\": { \"x-flujo\": true } } } }")]
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-flujo\": true } }, \"allOf\": [{ \"properties\": { \"n_m3_h_mundo\": { \"x-clase\": \"mundo\" } } }] }")]
     public void Check_FlowOfWorldClass_IsReported(string schema)
     {

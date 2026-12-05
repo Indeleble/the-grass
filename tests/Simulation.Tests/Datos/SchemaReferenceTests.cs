@@ -285,7 +285,7 @@ public sealed class SchemaReferenceTests : IDisposable
 
     // CA-RC028-3: "x-clase"; a field takes the class of the definition it brings from another file.
     [Theory]
-    [InlineData("""{ "type": "integer", "x-clase": "natural" }""", null)]
+    [InlineData("""{ "type": "integer", "x-clase": "natural", "x-flujo": false }""", null)]
     [InlineData("""{ "type": "integer", "x-clase": "mundo" }""", "a.schema.json:1 n_s")]
     [InlineData("""{ "type": "integer" }""", "a.schema.json:1 n_s")]
     public void CheckConventions_FieldDescribedInAnotherFile_FollowsItsClass(string definition, string? expected)

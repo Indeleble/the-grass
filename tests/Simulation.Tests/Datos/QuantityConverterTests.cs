@@ -90,13 +90,13 @@ public class QuantityConverterTests
 
     // CA-RC025-3: a list lends its unit to its elements only, and not another one
     [Theory]
-    [InlineData("caudales_m3_h", "[1]", "caudales_m3_h/0")]
+    [InlineData("caudales_m3_h", "[1]", "caudales_m3_h/0", true)]
     [InlineData("masas_kg", "[1]", "masas_kg/0")]
     [InlineData("tramos_s", "[ { \"valor\": 1 } ]", "tramos_s/0/valor")]
     [InlineData("tramos_s", "{ \"0\": 1 }", "tramos_s/0")]
-    public void TryDuration_NameWithoutTheUnit_Throws(string field, string value, string place)
+    public void TryDuration_NameWithoutTheUnit_Throws(string field, string value, string place, bool isRate = false)
     {
-        var converter = Read(field, value);
+        var converter = Read(field, value, isRate);
 
         Assert.Throws<ArgumentException>(() => converter.TryDuration(PointerTo(place), out _, out _));
     }
