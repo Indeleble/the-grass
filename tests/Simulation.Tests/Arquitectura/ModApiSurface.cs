@@ -449,7 +449,8 @@ internal static class SurfaceTypeName
         var constraints = new List<string>();
         if (isStruct)
         {
-            constraints.Add("struct");
+            // "unmanaged" is a stricter "struct", told apart only by an attribute of the parameter.
+            constraints.Add(argument.IsDefined(typeof(IsUnmanagedAttribute), false) ? "unmanaged" : "struct");
         }
 
         var annotation = AnnotationOf(argument);
