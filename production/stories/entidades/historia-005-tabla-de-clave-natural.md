@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-E005-1: altas y bajas en orden aleatorio dejan las filas en orden de clave estricto.
-- [ ] CA-E005-2: búsqueda por clave; la baja se marca y se compacta como en la tabla de ids.
-- [ ] CA-E005-3 (tipo de valor): clave repetida → `InvalidOperationException`; clave negativa → `ArgumentOutOfRangeException`; la clave 0 es válida (no hay valor «ninguna»). `[PREGUNTA: aplicada la recomendada]`
-- [ ] Rendimiento: alta lineal; coste anotado con 10.000 filas.
+- [x] CA-E005-1: altas y bajas en orden aleatorio dejan las filas en orden de clave estricto. — `RandomInsertsAndRemovals_KeepKeysStrictlyAscendingAndMatchTheReference`, `Insert_InAnyArrivalOrder_KeepsRowsInKeyOrderAndColumnsAligned`
+- [x] CA-E005-2: búsqueda por clave; la baja se marca y se compacta como en la tabla de ids. — `TryGetRow_EveryKey_ReturnsItsRow`, `TryGetRow_KeyThatIsNotInTheTable_ReturnsFalse`, `MarkedRows_AreSkippedAndNotFoundUntilCompactionDropsThem`, `Insert_WithPendingMarks_KeepsEveryMarkOnItsRow`
+- [x] CA-E005-3 (tipo de valor): clave repetida → `InvalidOperationException`; clave negativa → `ArgumentOutOfRangeException`; la clave 0 es válida (no hay valor «ninguna»). `[PREGUNTA: aplicada la recomendada]` — `Insert_RepeatedKey_ThrowsAndChangesNothing`, `Insert_NegativeKey_ThrowsAndChangesNothing`, `Insert_ExtremeKey_IsValid`
+- [x] Rendimiento: alta lineal; coste anotado con 10.000 filas. — tabla de coste en Evidencias
 
 ## Notas de implementación
 - Comparte el mecanismo de columnas; no duplica la compactación.
@@ -36,9 +36,12 @@
 - La tabla de cultivos (épica de cultivos, TR-cult-001).
 
 ## Archivos
-- src/Simulation/Entities/KeyedTable.cs
+- src/Simulation/Entities/KeyedTable.cs (nuevo)
+- src/Simulation/Entities/RowTable.cs (nuevo: lo compartido por las dos tablas)
+- src/Simulation/Entities/EntityTable.cs
 - src/Simulation/Entities/Column.cs
-- tests/Simulation.Tests/Entities/KeyedTableTests.cs
+- src/Simulation/Entities/LiveRows.cs
+- tests/Simulation.Tests/Entities/KeyedTableTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -56,6 +59,28 @@ KeyedTableTests.Insert_NegativeKey_ThrowsAndChangesNothing(key: -1) [FAIL]
 Con error! - Con error:    41, Superado:     0, Omitido:     0, Total:    41
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1486 pasan, 0 fallan (41 de esta historia). `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK.
+
+**Coste del alta con 10.000 filas** (2026-12-05, equipo de desarrollo, Release, `DOTNET_TieredCompilation=0`, columnas `long`, 5.ª repetición, media de 1.000 altas; medida con un test desechable, no versionado):
+
+| Columnas | 10.000 altas en orden aleatorio desde vacía | Alta al principio | Alta en medio | Alta al final |
+|---|---|---|---|---|
+| 1 | 5,6 ms | 2,1 µs | 1,1 µs | 0,12 µs |
+| 4 | 17,2 ms | 5,8 µs | 3,5 µs | 0,55 µs |
+
+**Desviaciones**
+- /soak-test aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada. No se ha anotado hash.
+- Sin `/story-readiness` registrado.
+- Implementada en la propia sesión, sin subagente programador (`sesiones.md`, ahorro de tokens).
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c (los cambios intermedios no tocan las reglas de entidades) y ruta de la especificación corregida (`agricultura/`, no `ecologia/`).
+- Seis archivos en lugar de los tres previstos: la compactación solo se comparte sacándola de `EntityTable` (commit de refactor, anterior al test).
+
+**Decisiones propias**
+- La clave es un `int` (índice de celda o de cara, ADR-0008), sin tipo genérico ni struct propio (`KeyedTable.cs`).
+- `Insert` devuelve la fila, válida hasta el siguiente cambio estructural (`KeyedTable.cs`).
+- Una clave marcada y sin compactar sigue ocupada: su alta lanza `InvalidOperationException`; tras compactar se puede dar otra vez, con los valores iniciales (`KeyedTable.cs`).
+- Las tablas de clave natural no tienen columnas anchas: ningún criterio ni capa prevista las pide, y habrían sacado la historia de 6 archivos (`KeyedTable.cs`, `RowTable.cs`).
+- `LiveRows` y `LiveRowEnumerator` dejan de ser genéricos y recorren cualquier `RowTable` (`LiveRows.cs`).
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-002-bajas-y-compactacion.md
