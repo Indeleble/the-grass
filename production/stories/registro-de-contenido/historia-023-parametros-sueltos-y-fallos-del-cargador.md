@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC023-1: un archivo de parámetros sueltos (claves en la raíz, sin lista) se lee, se migra, se valida y se entrega tipado, y entra en el hash.
-- [ ] CA-RC023-2: un `.jsonc` de la carpeta que ningún cargador reclama da un error que lo nombra.
-- [ ] CA-RC023-3: un esquema con un `$ref` que no se puede resolver da un `ContentError` con el archivo del esquema, sin excepción.
+- [x] CA-RC023-1: un archivo de parámetros sueltos (claves en la raíz, sin lista) se lee, se migra, se valida y se entrega tipado, y entra en el hash. — `Load_ParameterFile_GivesItsTypedValues`, `Load_ParameterFileOfAnEarlierSchemaVersion_IsMigrated`, `Load_ParameterOutOfItsSchema_IsAnErrorAlongWithThoseOfTheTables`, `Load_ParameterFile_EntersTheCompoundHash`, `Load_ChangedParameter_GivesAnotherHash` y los casos `LoadWithMods_*`
+- [x] CA-RC023-2: un `.jsonc` de la carpeta que ningún cargador reclama da un error que lo nombra. — `Load_UnclaimedJsoncFiles_AreErrorsThatNameThemAlongWithTheOthers`, `Load_HiddenUnclaimedJsoncFile_IsAnError`
+- [x] CA-RC023-3: un esquema con un `$ref` que no se puede resolver da un `ContentError` con el archivo del esquema, sin excepción. — `Load_SchemaWithAReferenceThatLeadsNowhere_IsAnErrorOfItsFile`, `Load_ReferenceThatNoDataReaches_IsAnErrorToo`, `Load_BrokenReferenceAndUnreadableData_ReportsBoth`, `Load_BrokenReferenceInAConditionalKeyword_IsAnErrorOfItsFile`
 
 ## Notas de implementación
 - Origen: revisión y cierre de la 011 (2026-12-05).
@@ -39,8 +39,27 @@
 - src/Content/ParameterBinding.cs
 - src/Content/SchemaValidator.cs
 - src/Content/ErrorMessages.cs
-- tests/Simulation.Tests/Datos/ContentLoaderTests.cs
+- src/Content/ValidationPipeline.cs
 - tests/Simulation.Tests/Datos/ParameterLoadingTests.cs
+
+## Bloqueo
+- **INCOMPLETE** (2026-12-05): queda en rojo `MigratedFileErrorTests.Load_ErrorInAMigratedFileOfTwoTables_SaysTheVersionItWasMigratedFrom`. Ese test enlaza las dos tablas a `recursos/todo.jsonc` y deja sin reclamar el `recursos/herramientas.jsonc` que escribe su constructor, que ahora es un error (CA-RC023-2). El único error de más es «ningún cargador lee este archivo».
+- Arreglo propuesto: en ese test, borrar `herramientas.jsonc` antes de cargar (`File.Delete(Path.Combine(_folder.FullName, ToolData));`). Es un 7.º archivo (`tests/Simulation.Tests/Datos/MigratedFileErrorTests.cs`) y necesita permiso del usuario.
+
+## Desviaciones
+- `ValidationPipeline.cs` no estaba en la lista: sin tocarlo, un archivo sin lista falla por «falta la lista de entradas». `ContentLoaderTests.cs` no se ha tocado: los tests nuevos van todos en `ParameterLoadingTests.cs`.
+- Soak: no aplica (no cambia `Simulation`); además está aplazado hasta que exista SimCli (decisión del usuario).
+- Sin subagentes: implementada por la propia sesión (ahorro de tokens).
+- El commit `8c9c906` corrige un test propio que esperaba mal el orden de los errores de esquema (van por nombre).
+- `/story-readiness` no consta ejecutado.
+
+## Decisiones propias
+- Los parámetros sueltos se declaran con `ParameterBinding.Of` y se entregan como una tabla de una sola entrada cuyo ID de texto es su nombre; entran en el hash como cualquier tabla (`ParameterBinding.cs`).
+- Las capas de mods no cambian archivos de parámetros: un cambio dirigido a uno deja el mod «Con error» («la tabla «x» no existe»); los validadores cruzados que los leen juzgan a cada mod con los del juego base (`ContentLoader.cs`, `ParameterBinding.cs`). [PREGUNTA: aplicada la recomendada]
+- Ningún `x-ref` puede nombrar un archivo de parámetros; los suyos sí se comprueban (`ValidationPipeline.cs`). [PREGUNTA: aplicada la recomendada]
+- «La carpeta que ningún cargador reclama» es toda la carpeta de contenido, con subcarpetas, archivos ocultos y la extensión en cualquier caja; los errores van al final, por ruta (`ContentLoader.cs`). Los datos de presentación (012) tendrán que enlazarse en el mismo cargador o ir en otra carpeta. [PREGUNTA: aplicada la recomendada]
+- Un `$ref` solo vale como `#` + puntero a un objeto del mismo archivo, la regla que ya aplica `SchemaConventions`; se comprueba aunque ningún dato llegue a él, también dentro de `if` y `not` (`SchemaValidator.cs`). [PREGUNTA: aplicada la recomendada]
+- Los fallos de un esquema se dicen también cuando su archivo de datos no se puede leer (`ValidationPipeline.cs`).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -59,7 +78,9 @@ Load_SchemaWithAReferenceThatLeadsNowhere_IsAnErrorOfItsFile(reference: "#/$defs
   Actual:   typeof(System.NotImplementedException)
 Con error! - Con error: 23, Superado: 0, Omitido: 0, Total: 23
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): **todavía no está en verde** (ver «Bloqueo»). `dotnet test TheGrass.sln`: 2388 pasan (55 de presentación y 2333 de simulación), 1 falla. Compila sin warnings y `dotnet format --verify-no-changes` es correcto.
+
+**Revisión de código** (2026-12-05, en la sesión de desarrollo): CHANGES REQUIRED, solo por el test en rojo. Detalles triviales arreglados en `7af523a` y `2d264f3`.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md
