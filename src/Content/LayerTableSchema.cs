@@ -47,7 +47,8 @@ internal sealed class LayerTableSchema
         root[Properties]![table.Name] = new JsonObject { ["type"] = "array", [Items] = items };
         var oneEntry = new SchemaValidator(root.ToJsonString());
 
-        errors = [.. wholeList.WhyUnusable.Select(found => Unusable(table.Name, found))];
+        // The validators compile a rewritten schema: its lines are not those of the file.
+        errors = [.. wholeList.WhyUnusable.Select(found => Unusable(table.Name, found with { Line = null }))];
         schema = errors.Count == 0 ? new LayerTableSchema(table.Name, oneEntry, wholeList) : null;
         return schema is not null;
     }
