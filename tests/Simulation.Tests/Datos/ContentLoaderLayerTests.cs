@@ -137,6 +137,28 @@ public sealed class ContentLoaderLayerTests : IDisposable
         Assert.Equal((RecipeData, 2), (error.File, error.Line));
     }
 
+    // CA-RC021-1: the loader compiles each schema again for every mod, also one with an id of its own.
+    [Fact]
+    public void LoadWithMods_SchemaWithAnId_AppliesOneModAfterAnother()
+    {
+        var schema = Schema(Recipes, RecipeFields).Replace(
+            "\"type\": \"object\",\n",
+            "\"$id\": \"https://thegrass.test/recetas_con_mods\", \"type\": \"object\",\n",
+            StringComparison.Ordinal);
+        Assert.Contains("$id\": \"https", schema, StringComparison.Ordinal);
+        Write(RecipeSchema, schema);
+        var first = Mod(ModA, Add(ModA, Recipes, """{ "id": "sopa", "insumo": "agua" }"""));
+        var broken = Mod("mod_c", Add("mod_c", Recipes, """{ "id": "te", "insumo": "nada" }"""));
+        var second = Mod(ModB, Add(ModB, Recipes, """{ "id": "gachas", "insumo": "lena" }"""));
+
+        var loaded = Load(first, broken, second);
+        var again = Load(first, broken, second);
+
+        Assert.Equal(["mod_c"], loaded.WithError.Select(layer => layer.Origin));
+        Assert.True(Has(RecipeTable(loaded), "gachas"));
+        Assert.Equal(loaded.Content.Hash, again.Content.Hash);
+    }
+
     // CA-RC021-2
     [Theory]
     [InlineData(LayerOperation.Add, """{ "id": "mijo", "masa_kg": 0.0005 }""", "recursos.mijo.masa_kg")]
