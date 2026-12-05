@@ -114,7 +114,7 @@ public class DistributionsTests
     {
         decimal actual = NormalReference.Cdf(double.Parse(x, CultureInfo.InvariantCulture));
 
-        Assert.InRange(Math.Abs(actual - decimal.Parse(expected, CultureInfo.InvariantCulture)), 0m, 1e-15m);
+        Assert.InRange(Math.Abs(actual - DecimalReference.Parse(expected)), 0m, 1e-15m);
     }
 
     [Fact]
@@ -183,10 +183,10 @@ public class DistributionsTests
             double angle = TwoPi * Distributions.Unit(angleBits);
             double radius = Math.Min(
                 DetMath.Sqrt((min * min) + (Distributions.Unit(radiusBits) * ((max * max) - (min * min)))), max);
-            AssertSameBits(angle, point.Angle);
-            AssertSameBits(radius, point.Radius);
-            AssertSameBits(radius * DetMath.Cos(angle), point.X);
-            AssertSameBits(radius * DetMath.Sin(angle), point.Y);
+            DetMathVectors.AssertSameBits(angle, point.Angle);
+            DetMathVectors.AssertSameBits(radius, point.Radius);
+            DetMathVectors.AssertSameBits(radius * DetMath.Cos(angle), point.X);
+            DetMathVectors.AssertSameBits(radius * DetMath.Sin(angle), point.Y);
         }
     }
 
@@ -302,9 +302,6 @@ public class DistributionsTests
 
         return DecimalReference.Log(rounded) + ((x - DecimalReference.FromDouble(rounded)) / x);
     }
-
-    private static void AssertSameBits(double expected, double actual) =>
-        Assert.Equal(DetMathVectors.Hex(expected), DetMathVectors.Hex(actual));
 }
 
 /// <summary>

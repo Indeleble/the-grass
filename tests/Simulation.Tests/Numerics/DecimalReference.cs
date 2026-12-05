@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace TheGrass.Simulation.Tests.Numerics;
 
@@ -35,6 +36,9 @@ internal static class DecimalReference
 
         return bits < 0 ? -magnitude : magnitude;
     }
+
+    /// <summary>A number written with a decimal point, whatever the culture of the machine.</summary>
+    public static decimal Parse(string digits) => decimal.Parse(digits, CultureInfo.InvariantCulture);
 
     public static decimal Exp(double x) => Exp(FromDouble(x));
 
