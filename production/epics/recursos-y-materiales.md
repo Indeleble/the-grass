@@ -1,5 +1,5 @@
 # Épica: Recursos y materiales (catálogo y traspasos)
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (13 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 10
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (1 hecha, 12 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 10
 > **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (aprobada) · **Módulo**: recursos (`TheGrass.Simulation`)
 
 `[PREGUNTA: aplicada la recomendada: recursos va en la Base, como en la especificación y en capas.md; la fase 6 de vision-general lo nombra también en el Núcleo (capas.md, pregunta 2)]`
@@ -34,7 +34,7 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Definición tipada del catálogo](../stories/recursos-y-materiales/historia-001-definicion-tipada-del-catalogo.md) | Lógica | Lista | 0007, 0004 |
+| 001 | [Definición tipada del catálogo](../stories/recursos-y-materiales/historia-001-definicion-tipada-del-catalogo.md) | Lógica | Hecha | 0007, 0004 |
 | 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Lista | 0007 |
 | 003 | [Recursos del MVP](../stories/recursos-y-materiales/historia-003-recursos-del-mvp.md) | Datos | Lista | 0007 |
 | 004 | [Validación del deterioro](../stories/recursos-y-materiales/historia-004-validacion-del-deterioro.md) | Datos | Lista | 0007 |

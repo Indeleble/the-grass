@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (4 hechas; 21 listas: 20 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (5 hechas; 22 listas: 21 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -54,7 +54,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 011 | [Hash del mundo y ejecutor en línea](../stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md) · M | Integración | Lista | 0002 |
 | 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Lista | 0002, 0007, 0009, 0011 |
 | 013 | [Ejecutor en hilo propio](../stories/bucle-y-hash/historia-013-ejecutor-en-hilo-propio.md) · M | Integración | Lista | 0002 |
-| 014 | [Duraciones reales y franjas](../stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md) · M | Lógica | Lista | 0002, 0011 |
+| 014 | [Duraciones reales y franjas](../stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md) · M | Lógica | Hecha | 0002, 0011 |
 | 015 | [Validación de franjas y velocidades](../stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md) · M | Datos | Lista | 0002, 0007, 0011 |
 | 016 | [Estados, pausa y velocidades](../stories/bucle-y-hash/historia-016-estados-pausa-y-velocidades.md) · M | Lógica | Lista | 0002 |
 | 017 | [Reloj de pasos, tope y atraso](../stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md) · L | Integración | Lista | 0002 |
@@ -66,6 +66,8 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 023 | [Anfitrión de mods: contratos y fase 4](../stories/bucle-y-hash/historia-023-suscriptores-de-mod.md) · M | Integración | Lista | 0021, 0002 |
 | 024 | [Mods de prueba y `fallo_de_mod`](../stories/bucle-y-hash/historia-024-mods-de-prueba-y-fallo.md) · M | Integración | Lista | 0021 |
 | 025 | [Presupuesto de operaciones y observador](../stories/bucle-y-hash/historia-025-presupuesto-de-operaciones.md) · M · vertical slice | Integración | Lista | 0021 |
+| 026 | [Deuda del orden de procesos](../stories/bucle-y-hash/historia-026-deuda-del-orden-de-procesos.md) · S · deuda, antes de la 006 | Lógica | Lista | 0002 |
+| 027 | [Deuda del calendario](../stories/bucle-y-hash/historia-027-deuda-del-calendario.md) · S · deuda, antes de la 004 | Lógica | Lista | 0002, 0004 |
 
 Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.

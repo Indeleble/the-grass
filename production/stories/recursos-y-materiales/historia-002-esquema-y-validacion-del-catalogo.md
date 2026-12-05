@@ -32,6 +32,12 @@
 - [ ] Rendimiento: dentro del presupuesto de carga de datos.
 
 ## Notas de implementación
+- De la revisión de la 001 (2026-12-05):
+  - La definición no tiene el nombre visible (regla 1): añadirlo aquí; después cambia el tipo y el hash de contenido.
+  - Los atributos no se validan al construirse (mínimo mayor que máximo, no finitos, lista discreta vacía o repetida, IDs repetidos): el esquema y los validadores deben rechazarlo.
+  - Hay dos vías de conversión de cantidades (`ResourceUnits.ToMinimumUnits` y `QuantityConverter`): elegir una antes de convertir.
+  - `ResourceDefinition` es un `record` con `ImmutableArray`: `==` da «distinto» entre definiciones iguales creadas por separado.
+  - El esquema usa los nombres de campo `unidad` y `masa_por_unidad_kg`.
 - El catálogo de sustratos es de generación: aquí con datos de prueba. La validación de especies (CA-24b) es de vegetación.
 - `[PREGUNTA: aplicada la recomendada: esquema en data/schemas/ según las convenciones de la épica de registro; si su historia 005 fija otra ruta, manda esa]`
 

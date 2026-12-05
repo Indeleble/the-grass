@@ -44,6 +44,33 @@ public sealed class EntityTable<TId> : RowTable
         return column;
     }
 
+    /// <summary>
+    /// Attaches an index from id to row, built from the present rows. Like a column, it is wired
+    /// before the registry closes.
+    /// </summary>
+    public IdIndex<TId> AddIdIndex(string ownerSystemId)
+    {
+        EnsureColumnCanBeAdded(ownerSystemId);
+        var index = new IdIndex<TId>(this);
+        AttachColumn(index);
+        return index;
+    }
+
+    /// <summary>
+    /// Attaches a column of owner ids that starts every row at <paramref name="initialOwner"/>, and an
+    /// index from each owner to the ids of the rows that name it. The index keeps the column, so that
+    /// nothing else can write it.
+    /// </summary>
+    public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(string ownerSystemId, TOwnerId initialOwner = default)
+        where TOwnerId : unmanaged, IEntityId<TOwnerId>
+    {
+        // The column first: the index reads it while it follows the present rows.
+        var owners = AddColumn(ownerSystemId, initialOwner);
+        var index = new OwnerIndex<TId, TOwnerId>(this, owners);
+        AttachColumn(index);
+        return index;
+    }
+
     /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>
     public TId Add()
     {
@@ -73,10 +100,15 @@ public sealed class EntityTable<TId> : RowTable
     // Rows are only ever added at the end, so any column can follow this table.
     private protected override void AddRowToColumn(IAttachedColumn column, int row) => column.AppendRow();
 
+    // For the indexes, which follow the table like columns: while a row is being added its id is not
+    // written yet, and it is the next one.
+    internal TId FollowedIdAt(int row) => row < _ids.Count ? _ids[row] : TId.FromValue(NextId);
+
     // Internal so tests can attach a column that fails on demand.
     internal void Attach(IAttachedColumn column) => AttachColumn(column);
 
-    private readonly struct ById(long value) : IComparable<TId>
+    /// <summary>Searches ids in ascending order, as the id column and the owner indexes keep them.</summary>
+    internal readonly struct ById(long value) : IComparable<TId>
     {
         public int CompareTo(TId other) => value.CompareTo(other.Value);
     }

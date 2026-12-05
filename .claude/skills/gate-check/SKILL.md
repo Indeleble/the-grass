@@ -41,7 +41,7 @@ Aplica la lista del archivo de la puerta.
 - **Que exista no basta:** lee por encima los artefactos de los que depende el veredicto para confirmar que tienen contenido real. Si solo hay plantilla, `[Por diseñar]` o una cabecera, cuenta como ausente.
 - **Estado de los documentos:** se lee de la cabecera YAML. `aprobado` lo pone solo el usuario, y es lo único que cuenta como aprobado.
 - **Veredictos de otras skills:** se leen de sus informes (`revisiones.md`, `revision-cruzada-*`, `revision-arquitectura-*`). Un NOT ASSESSED de otra revisión se propaga como NOT ASSESSED, nunca como aprobado. Un informe parcial (de un solo modo o un solo subsistema) no vale por uno completo.
-- **Comprobaciones que se ejecutan** (si existe la solución): `dotnet build` sin warnings y `dotnet test tests/Simulation.Tests`. Si no se pueden ejecutar y la puerta las pide, NOT ASSESSED.
+- **Comprobaciones que se ejecutan** (si existe la solución): `dotnet build` sin warnings y `dotnet test TheGrass.sln`. Si no se pueden ejecutar y la puerta las pide, NOT ASSESSED.
 
 ## 3. Lo que no se puede verificar
 Pregunta al usuario: "No puedo comprobar que X. ¿Se ha hecho?". Un "no" o "todavía no" es una comprobación fallida (CONCERNS o FAIL, con la skill que lo resuelve). Un "no lo sé" o no contestar deja VERIFICACIÓN MANUAL, que se convierte en NOT ASSESSED.

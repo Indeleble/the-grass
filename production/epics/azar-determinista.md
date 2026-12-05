@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Hecha (soak pendiente hasta que exista SimCli) · **Historias**: 9 (9 hechas, 0 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 2
+> **Capa**: Base · **Estado**: Lista (reabierta por la deuda del 2026-12-05) · **Historias**: 10 (9 hechas, 1 lista, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general
@@ -37,6 +37,7 @@ Sin bloqueos. ADR-0021 (aprobado) deja el servicio de azar en `IModRandom` (hist
 | 007 | [Tiradas reales por clave](../stories/azar-determinista/historia-007-reales-por-clave.md) · S | Lógica | Hecha | 0005, 0004 |
 | 008 | [`IModRandom` y su adaptador](../stories/azar-determinista/historia-008-azar-de-mods.md) · S | Integración | Hecha | 0021, 0005 |
 | 009 | [Limpieza del azar](../stories/azar-determinista/historia-009-limpieza-del-azar.md) · S · deuda, tras la 008 | Lógica | Hecha | 0005 |
+| 010 | [Propósitos sin resolver y coste de H](../stories/azar-determinista/historia-010-deuda-propositos-sin-resolver-y-coste-de-h.md) · S · deuda | Lógica | Lista | 0005 |
 
 Notas de la división (2026-12-03):
 - Carpetas nuevas `src/Simulation/Randomness/` y `tests/Simulation.Tests/Randomness/`: permiso del usuario concedido el 2026-12-04.

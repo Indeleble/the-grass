@@ -57,7 +57,7 @@ GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done
 
 ## Comandos
 - Build: `dotnet build`
-- Tests: `dotnet test tests/Simulation.Tests`
+- Tests: `dotnet test TheGrass.sln`
 - Simulación headless: `dotnet run --project tools/SimCli -- --seed <n> --days <n>`
 
 ## Idioma

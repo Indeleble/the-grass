@@ -30,6 +30,9 @@
 - [ ] Rendimiento: tiempo de importar 10⁶ filas sintéticas anotado.
 
 ## Notas de implementación
+- De la 006 (2026-12-05):
+  - El índice por dueño se queda la columna de dueños: la importación no puede escribirla como `Column<T>`; el sistema dueño crea el índice y repone cada fila con `SetOwner`, así que no hace falta reconstruirlo aparte (aunque el resumen del ADR hable de reconstruir). Se exporta desde `index.Owners.Rows`.
+  - `IdIndex` no está protegido: si la importación añade filas con ids guardados por un camino que enganche la fila antes de escribir el id, indexaría `NextId` en vez del id real. Hace falta un test.
 - Usa el lector canónico de comandos 013 y el contrato `ISavableState` de `production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`.
 
 ## Fuera de alcance

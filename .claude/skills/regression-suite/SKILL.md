@@ -49,7 +49,7 @@ Manifiesto `tests/suite-de-regresion.md`:
 # Suite de regresión
 > Actualizada: <fecha> · Tests registrados: N · Cobertura: N % de los criterios del MVP
 ## Cómo ejecutarla
-`dotnet test tests/Simulation.Tests` (y el filtro de la suite si se acuerda: [PREGUNTA] p. ej. `--filter Category=Regression`)
+`dotnet test TheGrass.sln` (y el filtro de la suite si se acuerda: [PREGUNTA] p. ej. `--filter Category=Regression`)
 ## Tests registrados
 ### <Sistema>
 | Archivo | Método | Cubre (criterio o BUG) | Añadido |

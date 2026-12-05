@@ -65,7 +65,17 @@ internal static class ErrorMessages
         $"«{operation}» en la capa «{layer}»: el ID no existe";
 
     public static string ChangeWithoutId(string operation, string layer) =>
-        $"«{operation}» en la capa «{layer}»: la entrada necesita un «id» de texto no vacío";
+        $"«{operation}» en la capa «{layer}»: {EntryWithoutId}";
+
+    public const string FileAbsent = "falta el archivo";
+    public const string NotUtf8 = "el archivo no está en UTF-8";
+    public const string EntryListAbsent = "falta la lista de entradas de la tabla";
+    public const string EntryWithoutId = "la entrada necesita un «id» de texto no vacío";
+    public const string RepeatedId = "ID repetido";
+
+    public static string NotASchema(string technicalText) => $"el archivo no es un JSON Schema válido ({technicalText})";
+
+    public static string TableRejected(string technicalText) => $"la tabla no se puede construir ({technicalText})";
 
     public static string UnknownTable(string table) => $"la tabla «{table}» no existe";
 

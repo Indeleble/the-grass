@@ -21,6 +21,8 @@
     <ProjectReference Include="..\..\src\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\..\src\ModApi\ModApi.csproj" />
     <ProjectReference Include="..\..\src\Content\Content.csproj" />
+    <!-- Loaded only by the architecture test that checks its references. -->
+    <ProjectReference Include="..\..\src\Presentation\Presentation.csproj" />
   </ItemGroup>
 
 </Project>
