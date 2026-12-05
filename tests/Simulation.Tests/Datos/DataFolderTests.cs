@@ -47,7 +47,7 @@ public sealed class DataFolderTests
     }
 
     internal static ContentSet LoadBaseGame() =>
-        new ContentLoader(Find(), [], [WorldTimeBinding.Validator], parameters: [WorldTimeBinding.Parameters]).Load();
+        new ContentLoader(Find(), [], [], parameters: [WorldTimeBinding.Parameters]).Load();
 
     /// <summary>The data/ folder of the source tree that contains the build output.</summary>
     internal static string Find()

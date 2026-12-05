@@ -154,6 +154,39 @@ public sealed class ParameterLoadingTests : IDisposable
         Assert.Equal((ResourceData, "recursos.agua"), (error.File, error.Key));
     }
 
+    // TD-122: whoever loads cannot forget the checks of a binding.
+    [Fact]
+    public void Load_ValidatorCarriedByTheBinding_RunsWithoutBeingGivenToTheLoader()
+    {
+        Write(TimeData, BaseTime.Replace("2.5", "0.5", StringComparison.Ordinal));
+        var loader = LoaderOf(TimeBinding().CheckedBy(new WithinTheLoad()));
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(() => loader.Load()).Errors);
+
+        Assert.Equal((ResourceData, "recursos.agua"), (error.File, error.Key));
+    }
+
+    // TD-122: and it judges the mods like any other.
+    [Fact]
+    public void LoadWithMods_ModThatBreaksACheckOfABinding_IsLeftOut()
+    {
+        var mod = ModThatAdds(Resources, """{ "id": "piedra", "masa_kg": 9 }""");
+
+        var loaded = LoaderOf(TimeBinding().CheckedBy(new WithinTheLoad()), mod).LoadWithMods();
+
+        Assert.Equal("recursos.piedra", Assert.Single(Assert.Single(loaded.WithError).Errors).Key);
+    }
+
+    // TD-119: a file of parameters takes no layers, so its root may ask what it wants.
+    [Fact]
+    public void Load_ParameterSchemaWithAListRuleUnderARootCondition_IsAccepted()
+    {
+        Write(TimeSchema, ParameterSchema(TimeFields + """, "extra": { "type": "array", "items": {} } """)
+            .Replace("\"required\"", "\"anyOf\": [ { \"properties\": { \"extra\": { \"maxItems\": 1 } } } ], \"required\"", StringComparison.Ordinal));
+
+        Assert.Contains(Time, Loader().Load().Tables.Keys);
+    }
+
     // CA-RC023-1
     [Fact]
     public void Load_AbsentParameterFile_IsAnError()
@@ -388,12 +421,16 @@ public sealed class ParameterLoadingTests : IDisposable
         SchemaMigrations? migrations = null,
         IReadOnlyList<SourcedLayer>? mods = null,
         ICrossValidator[]? validators = null) =>
-        new(
-            _folder.FullName,
-            [TableBinding.Of(Resources, ResourceData, new SchemaMigrations(1), BuildResource)],
-            validators ?? [],
-            mods,
-            [ParameterBinding.Of(Time, TimeData, migrations ?? new SchemaMigrations(1), BuildTime)]);
+        new(_folder.FullName, Tables(), validators ?? [], mods, [TimeBinding(migrations)]);
+
+    private ContentLoader LoaderOf(ParameterBinding time, params SourcedLayer[] mods) =>
+        new(_folder.FullName, Tables(), [], mods, [time]);
+
+    private static TableBinding[] Tables() =>
+        [TableBinding.Of(Resources, ResourceData, new SchemaMigrations(1), BuildResource)];
+
+    private static ParameterBinding TimeBinding(SchemaMigrations? migrations = null) =>
+        ParameterBinding.Of(Time, TimeData, migrations ?? new SchemaMigrations(1), BuildTime);
 
     private ContentLoadException Failure(params ICrossValidator[] validators) =>
         Assert.Throws<ContentLoadException>(() => Loader(validators: validators).Load());

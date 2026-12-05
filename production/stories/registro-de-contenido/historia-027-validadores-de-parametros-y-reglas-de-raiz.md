@@ -1,13 +1,13 @@
 # Historia 027: Validadores de parámetros y reglas condicionales de la raíz
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-027-validadores-y-reglas-de-raiz
+> **Rama**: sesion/dev-cargador-b
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -45,6 +45,18 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~Datos|FullyQualifiedName~Time"` → 34 fallan, 777 pasan (solo con firmas).
+
+```
+CalendarTests.IsWorldStep_… / FallsOnAStep_…                      System.NotImplementedException
+ParameterLoadingTests.Load_ValidatorCarriedByTheBinding_…         System.NotImplementedException
+ParameterLoadingTests.LoadWithMods_ModThatBreaksACheckOfABinding_… System.NotImplementedException
+WorldTimeDataTests (sin dar el validador al cargador): paso 7 o 128 → Assert.Throws() Failure: No exception was thrown
+WorldTimeDataTests hora "06:00\n" sin el validador                → excepción de Calendar/tipado, fuera de la lista de errores
+LayerValidationTests.TryBuild_ListRuleUnderARootCondition_…       Assert.False() Failure
+ContentLoaderLayerTests.Load_ListRuleUnderARootCondition_…        Assert.Throws() Failure: No exception was thrown
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -249,6 +249,24 @@ public sealed class ContentLoaderLayerTests : IDisposable
         Assert.Contains(Resources, error.Reason, StringComparison.Ordinal);
     }
 
+    // TD-119: it is a fault of the schema whether or not there are mods that could break the rule.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Load_ListRuleUnderARootCondition_NamesTheSchemaFileAndLine(bool withMods)
+    {
+        Write(ResourceSchema, Schema(Resources, ResourceFields).Replace(
+            "\"properties\": {\n",
+            "\"anyOf\": [ { \"properties\": { \"recursos\": { \"maxItems\": 9 } } } ],\n\"properties\": {\n",
+            StringComparison.Ordinal));
+        SourcedLayer[] mods = withMods ? [Mod(ModA, Add(ModA, Resources, """{ "id": "mijo", "masa_kg": 4 }"""))] : [];
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(mods));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Equal((ResourceSchema, 3, "anyOf"), (error.File, error.Line, error.Key));
+    }
+
     // CA-RC021-4
     [Theory]
     [InlineData("""{ "type": "object" }""")]

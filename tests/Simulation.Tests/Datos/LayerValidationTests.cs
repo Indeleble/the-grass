@@ -488,10 +488,7 @@ public class LayerValidationTests
         "if": { "required": ["version_esquema"] }, "then": { "required": ["ajuste"] }
         """)]
     [InlineData("""
-        "if": { "properties": { "ajuste": { "const": 1 } } }, "then": { "properties": { "recursos": { "minItems": 9 } } }
-        """)]
-    [InlineData("""
-        "anyOf": [ { "required": ["ajuste"] }, { "properties": { "recursos": { "minItems": 9 } } } ]
+        "anyOf": [ { "required": ["ajuste"] }, { "patternProperties": { "^aju": { "type": "integer" } } } ]
         """)]
     [InlineData("""
         "oneOf": [ { "properties": { "ajuste": { "const": 1 } } }, { "properties": { "ajuste": { "const": 2 } } } ]
@@ -513,6 +510,71 @@ public class LayerValidationTests
         var (_, withError) = BuildWith(WithRootRules(rules), Base());
 
         Assert.Empty(Describe(withError));
+    }
+
+    // TD-119: layers cannot be held to such a rule, so the schema may not write it there.
+    [Theory]
+    [InlineData("""
+        "if": { "required": ["ajuste"] }, "then": { "properties": { "recursos": { "minItems": 9 } } }
+        """, "then")]
+    [InlineData("""
+        "if": { "required": ["ajuste"] }, "else": { "properties": { "recursos": { "minItems": 9 } } }
+        """, "else")]
+    [InlineData("""
+        "if": { "properties": { "recursos": { "minItems": 3 } } }, "then": { "required": ["ajuste"] }
+        """, "if")]
+    [InlineData("""
+        "anyOf": [ { "required": ["ajuste"] }, { "properties": { "recursos": { "minItems": 9 } } } ]
+        """, "anyOf")]
+    [InlineData("""
+        "oneOf": [ { "properties": { "recursos": { "maxItems": 3 } } } ]
+        """, "oneOf")]
+    [InlineData("""
+        "not": { "properties": { "recursos": { "minItems": 3 } } }
+        """, "not")]
+    [InlineData("""
+        "dependentSchemas": { "ajuste": { "properties": { "recursos": { "maxItems": 3 } } } }
+        """, "dependentSchemas")]
+    [InlineData("""
+        "allOf": [ { "anyOf": [ { "properties": { "recursos": { "maxItems": 3 } } } ] } ]
+        """, "anyOf")]
+    [InlineData("""
+        "anyOf": [ { "allOf": [ { "not": { "properties": { "recursos": { "maxItems": 1 } } } } ] } ]
+        """, "anyOf")]
+    [InlineData("""
+        "not": { "if": { "properties": { "recursos": { "maxItems": 1 } } }, "then": false }
+        """, "not")]
+    [InlineData("""
+        "anyOf": [ { "$ref": "#/$defs/lista_corta" } ]
+        """, "anyOf")]
+    [InlineData("""
+        "anyOf": [ { "patternProperties": { "^rec": { "maxItems": 3 } } } ]
+        """, "anyOf")]
+    [InlineData("""
+        "anyOf": [ { "properties": { "recursos": false } }, { "required": ["ajuste"] } ]
+        """, "anyOf")]
+    [InlineData("""
+        "oneOf": [ { "additionalProperties": { "maxItems": 3 } } ]
+        """, "oneOf")]
+    public void TryBuild_ListRuleUnderARootCondition_IsAnErrorOfTheSchema(string rules, string keyword)
+    {
+        var table = WithRootRules(rules);
+        table = table with
+        {
+            SchemaText = table.SchemaText.Replace(
+                "\"$defs\": {", "\"$defs\": { \"lista_corta\": { \"properties\": { \"recursos\": { \"maxItems\": 3 } } },"),
+        };
+
+        var built = LayerValidator.TryBuild([table], [Base()], out _, out var withError);
+
+        Assert.False(built);
+        var error = Assert.Single(Assert.Single(withError).Errors);
+        Assert.Equal(TableName, error.File);
+        Assert.Equal(
+            $"el esquema de la tabla «{TableName}» no se puede usar: la regla de la lista bajo «{keyword}» en la raíz "
+            + "no se aplica a las capas: escríbela en «properties» o bajo «allOf»",
+            error.Reason);
+        Assert.NotNull(error.Line);
     }
 
     // CA-RC025-2: a rule of the list written under "allOf" always holds.

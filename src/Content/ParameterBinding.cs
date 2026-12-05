@@ -22,6 +22,9 @@ public sealed class ParameterBinding
         Build = build;
     }
 
+    /// <returns>The same binding, which also brings these checks to whoever loads it.</returns>
+    public ParameterBinding CheckedBy(params ICrossValidator[] validators) => throw new NotImplementedException();
+
     internal string Name { get; }
 
     internal string DataPath { get; }

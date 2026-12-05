@@ -51,6 +51,12 @@ public sealed class Calendar
             Factor.Denominator * SecondsPerDay);
     }
 
+    /// <returns>True if a step of this many seconds can be the world step.</returns>
+    public static bool IsWorldStep(int seconds) => throw new NotImplementedException();
+
+    /// <returns>True if a step starts at this second of the day.</returns>
+    public static bool FallsOnAStep(int secondOfDay, int worldStepSeconds) => throw new NotImplementedException();
+
     /// <summary>Natural days that one day of the game is worth (partida/tiempo, F2).</summary>
     public Ratio Factor { get; }
 
