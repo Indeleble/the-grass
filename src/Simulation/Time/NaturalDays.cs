@@ -11,10 +11,7 @@ public static class NaturalDays
     {
         ArgumentOutOfRangeException.ThrowIfNegative(stepCount);
 
-        Ratio factor = calendar.Factor;
-        var perStep = new Ratio(
-            factor.Numerator * calendar.WorldStepSeconds,
-            factor.Denominator * Calendar.SecondsPerDay);
+        Ratio perStep = calendar.NaturalDaysPerStep;
 
         // Reducing the counter against the denominator first means that only a result too large for
         // a Ratio overflows, never an intermediate product (ADR-0004 D2).
