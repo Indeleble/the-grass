@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/dev-contenido-030
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: desbloqueada (`ContentRefColumnTests.cs` ya reclamado); ciclo en curso.
+> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: desbloqueada (`ContentRefColumnTests.cs` ya reclamado); implementada y revisada, pendiente de /story-done.
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -24,7 +24,7 @@
 - Límite: consulta sin asignaciones.
 
 ## Criterios de aceptación
-- [ ] TD-113: `IContentTable<T>` permite saber cuántas entradas hay y si un ID entero existe, sin excepción: el primero y el último válidos dan verdadero; el siguiente al último, uno negativo y `default` según la convención actual de IDs, lo que corresponda.
+- [x] TD-113: `IContentTable<T>` permite saber cuántas entradas hay y si un ID entero existe, sin excepción: el primero y el último válidos dan verdadero; el siguiente al último, uno negativo y `default` según la convención actual de IDs, lo que corresponda. — `ContentTableTests.Count_*` y `Contains_*`
 
 ## Archivos
 - src/Simulation/Content/IContentTable.cs
@@ -47,7 +47,21 @@ Con error ContentTableTests.Contains_DefaultIdOnAnEmptyTable_IsFalse
    System.NotImplementedException : The method or operation is not implemented.
 Con error! - Con error: 9, Superado: 0, Omitido: 0, Total: 9
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): 2026-12-05.
+```
+dotnet build TheGrass.sln            -> 0 advertencias, 0 errores
+dotnet format --verify-no-changes    -> sin cambios
+dotnet test TheGrass.sln             -> Simulation.Tests 2405 pasan, Presentation.Tests 55 pasan, 0 fallan
+```
+**Revisión de código** (/revisar-codigo, 2026-12-05, en la misma sesión): APPROVED WITH SUGGESTIONS.
+
+## Desviaciones
+- /soak-test aplazado hasta que exista SimCli (aceptado por el usuario).
+- `IContentTable<T>` tiene `Count` y `Contains`, que el bloque de interfaces de ADR-0007 no recoge: ampliación aditiva pedida por la historia.
+
+## Decisiones propias
+- Nombres `Count` y `Contains(int)`; un ID válido es `0..Count-1` (confirmado por el usuario).
+- `default(int)` es 0: existe en toda tabla con entradas y no existe en la tabla vacía; `ContentRefColumn.None` (-1) no existe.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md
