@@ -11,10 +11,10 @@ origen: sesión en paralelo adr-guardado (sin usuario delante)
 # ADR-0025 — Archivos de guardado
 
 ## Resumen
-ADR-0012 D7 decide que un guardado se escribe en un temporal y se renombra, pero no dónde vive el archivo, cómo se llama, qué pasa con los temporales huérfanos ni en qué ensamblado está el código que comparten `Game` y SimCli. Este borrador presenta las alternativas y recomienda una en cada punto; **el usuario todavía no ha elegido**.
+ADR-0012 D7 decide que un guardado se escribe en un temporal y se renombra, pero no dónde vive el archivo, cómo se llama, qué pasa con los temporales huérfanos ni en qué ensamblado está el código que comparten `Game` y SimCli. Este ADR presenta las alternativas; **el usuario eligió el 2026-12-05 la recomendada en todos los puntos**. Sigue en borrador: falta su revisión y aprobación.
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-05).
+2026-12-05 (respuestas del usuario a las preguntas del borrador). Aprobación pendiente.
 
 ## Última verificación
 2026-12-05, frente a la especificación `partida/guardado` (reglas 3, 8, 14, 23 y 24; casos 8, 9, 10, 11 y 14), ADR-0012 (D7, interfaces y pautas), ADR-0011 y el manifiesto de control (versión 2026-12-05).
@@ -32,7 +32,7 @@ No cubre: la lista, la rotación, los nombres visibles y los diálogos (`partida
 | Campo | Valor |
 |---|---|
 | Motor | Godot 4.7.2 mono solo para resolver la carpeta en `Game`; el escritor es .NET 8 sin Godot |
-| Ensamblado | `Content` (recomendado en D5); `Game` y `tools/SimCli` lo usan |
+| Ensamblado | `Content` (D5); `Game` y `tools/SimCli` lo usan |
 | Capa | Base |
 | APIs de Godot usadas | `OS.GetUserDataDir()` o `ProjectSettings.GlobalizePath("user://…")`; ajustes `application/config/use_custom_user_dir` y `custom_user_dir_name` |
 | Verificación | Context7 (godot-docs): ubicación de `user://` en Windows, macOS y Linux con y sin carpeta propia, `get_user_data_dir` y los dos ajustes. Context7 (dotnet/runtime): en Unix, `File.Move(…, overwrite: true)` llama a `rename`. **Sin verificar:** los nombres en C# de las llamadas de Godot; `GlobalizePath` en un juego exportado; la implementación de `File.Move(…, overwrite: true)` en Windows y si es atómica ante un corte de luz; `FileStream.Flush(flushToDisk: true)`; el borrado de un archivo abierto por otro proceso; las rutas largas |
@@ -63,15 +63,21 @@ No cubre: la lista, la rotación, los nombres visibles y los diálogos (`partida
 Sin spike: no hay una cifra que elija entre las alternativas. El coste del volcado a disco se mide en la historia 015 o en la 009 («Criterios de validación»).
 
 ## Decisión
-[PREGUNTA: el usuario elige en D1 a D5. Lo que sigue es la propuesta recomendada; las demás opciones, con sus consecuencias, en «Alternativas consideradas».]
+Las opciones descartadas, con sus consecuencias, están en «Alternativas consideradas». La marca de cada punto recoge lo que el usuario respondió; el detalle de debajo (reglas de saneado, topes, pasos, nombres) es la propuesta del ADR y se aprueba con él.
 
-### D1. Carpeta (recomendada: carpeta de usuario propia, subcarpeta de partidas)
+### D1. Carpeta: carpeta de usuario propia, subcarpeta de partidas
+[decisión del usuario, 2026-12-05: carpeta de usuario propia, `%APPDATA%\The Grass` (C2)]
+[decisión del usuario, 2026-12-05: la subcarpeta se llama `partidas`]
+
 - `Game` activa la carpeta de usuario propia de Godot (`use_custom_user_dir`, `custom_user_dir_name = "The Grass"`) y guarda en `user://partidas/`. En Windows, `%APPDATA%\The Grass\partidas\`.
 - La ruta se resuelve en `Game` una vez, a ruta absoluta, y se pasa al resto. SimCli no tiene carpeta por defecto: recibe la ruta por parámetro.
 - Afecta a todo `user://`, incluidos `user://mods/` (ADR-0021 D4, que no cambia de forma) y el archivo de ajustes. Conviene fijarlo antes de que exista una instalación con datos.
-- [PREGUNTA: nombre de la subcarpeta, `partidas` o `saves`. Recomendada `partidas`, como la llama la especificación.]
+- Plataformas del MVP. [decisión del usuario, 2026-12-05: solo Windows se comprueba]
 
-### D2. Nombre de archivo (recomendada: nombre visible saneado y contador)
+### D2. Nombre de archivo: nombre visible saneado y contador
+[decisión del usuario, 2026-12-05: el nombre visible saneado, con contador si se repite (N1)]
+[decisión del usuario, 2026-12-05: extensión `.tgsave`]
+
 - El nombre visible vive en los metadatos; el nombre de archivo solo se deriva de él **al crear** el archivo y no vuelve a leerse como nombre visible.
 - Saneado, igual en todos los sistemas operativos (lista propia, no la del sistema anfitrión):
   1. Normalización NFC.
@@ -85,26 +91,31 @@ Sin spike: no hay una cifra que elija entre las alternativas. El coste del volca
 - **Crear un guardado nuevo** nunca pisa un archivo: si el nombre aparece entre la elección y el renombrado, el guardado falla.
 - **Guardado actual borrado** (caso 8): se vuelve a crear con el mismo nombre visible, en su ruta anterior si sigue libre.
 - La lista, la rotación (F3) y el tipo se leen de los metadatos, nunca del nombre de archivo.
-- Extensión `.tgsave` [PREGUNTA: extensión]. Extensión, topes y sustitutos son constantes técnicas, en el código y con comentario.
+- Extensión `.tgsave`. Extensión, topes y sustitutos son constantes técnicas, en el código y con comentario.
 
-### D3. Escritura (recomendada: temporal único, volcado a disco y un solo renombrado)
+### D3. Escritura: temporal único, volcado a disco y un solo renombrado
+[decisión del usuario, 2026-12-05: temporal con volcado a disco y renombrado (E1)]
+[decisión del usuario, 2026-12-05: el temporal propio se borra al momento tras un fallo]
+
 1. Se crea la carpeta si falta.
 2. Temporal en la misma carpeta que el destino: `<archivo>.tgsave.<token>.tmp`, abierto en modo «crear nuevo» y sin compartir. El token evita chocar con un huérfano o con otra instancia.
 3. El coordinador escribe en ese `Stream`.
 4. `Commit`: volcar a disco (`Flush(flushToDisk: true)`), cerrar y `File.Move(temporal, destino, overwrite)`; `overwrite` solo cuando se sustituye a propósito.
-5. Cualquier salida sin `Commit` correcto cierra y borra **solo su propio temporal** (si no puede, lo deja para D4) y propaga la excepción original sin traducirla (TR-guardado-011 la necesita). [PREGUNTA: si «no se borra ningún archivo» de CA-32 incluye el temporal propio. Aplicada la recomendada: no lo incluye.]
+5. Cualquier salida sin `Commit` correcto cierra y borra **solo su propio temporal** (si no puede, lo deja para D4) y propaga la excepción original sin traducirla (TR-guardado-011 la necesita). El «no se borra ningún archivo» de CA-32 no incluye ese temporal propio.
 6. Nunca se borra o se mueve el destino antes del renombrado, ni se borra otro archivo para hacer sitio; no hay reintento automático (el jugador tiene «Reintentar»).
 
 El volcado a disco es lo que sostiene el caso 10 ante un corte de luz: sin él, el renombrado puede llegar al disco antes que los datos y dejar el destino truncado. La durabilidad del propio renombrado queda **sin verificar**.
 
-### D4. Temporales huérfanos (recomendada: barrido al arrancar el juego)
+### D4. Temporales huérfanos: barrido al arrancar el juego
+[decisión del usuario, 2026-12-05: los temporales huérfanos se barren al arrancar (L1)]
 - Un temporal nunca aparece en la lista: la lista solo toma archivos cuyo nombre **termina** en `.tgsave` (comparación hecha en el código, no solo con el patrón de búsqueda del sistema).
 - Al arrancar, `Game` borra en la carpeta de partidas (sin entrar en subcarpetas) los archivos que cumplen el patrón exacto del temporal. Un fallo al borrar uno se ignora.
 - SimCli no barre: su carpeta es la que le den.
 - Dos instancias a la vez: en el peor caso, el guardado en curso de la otra falla sin dañar nada (comportamiento del borrado de un archivo abierto **sin verificar**).
 
-### D5. Ensamblado (recomendada: `TheGrass.Content`)
-El escritor, el patrón de temporales, el barrido y el saneado de nombres van en `Content`, que `Game` y SimCli ya referencian. Es código sin Godot, probado con `dotnet test` (`tests/Simulation.Tests` ya referencia `Content`). `Game` decide la carpeta, cuándo se barre y qué mensaje se enseña. La subcarpeta `src/Content/Saves/` es nueva: requiere permiso.
+### D5. Ensamblado: `TheGrass.Content`
+[decisión del usuario, 2026-12-05: `Content`, con la carpeta nueva `src/Content/Saves/` (A1)]
+El escritor, el patrón de temporales, el barrido y el saneado de nombres van en `Content`, que `Game` y SimCli ya referencian. Es código sin Godot, probado con `dotnet test` (`tests/Simulation.Tests` ya referencia `Content`). `Game` decide la carpeta, cuándo se barre y qué mensaje se enseña. La subcarpeta `src/Content/Saves/` es nueva y queda permitida por esa respuesta; la crea la historia, una vez aprobado el ADR.
 
 ### Diagrama
 ```
@@ -136,7 +147,7 @@ public static class SaveFiles
 ```
 
 ### Pautas de implementación
-Valen si se aprueban las recomendadas.
+Obligan cuando el ADR se apruebe.
 - **Debe:** todo guardado a disco, del juego o de SimCli, pasar por `AtomicFileWrite`.
 - **Debe:** el temporal estar en la carpeta del destino, y volcarse a disco antes de renombrar.
 - **Debe:** `Commit` llamarse solo si el coordinador dio el guardado por correcto.
@@ -153,21 +164,21 @@ Valen si se aprueban las recomendadas.
 | Opción | Consecuencias |
 |---|---|
 | C1. `user://partidas/` sin tocar ajustes | Nada que configurar. En Windows queda en `%APPDATA%\Godot\app_userdata\The Grass\`, difícil de encontrar y mezclado con otros proyectos de Godot; depende de `config/name`: renombrar el proyecto deja atrás las partidas |
-| **C2. Carpeta de usuario propia + `partidas/` (recomendada)** | `%APPDATA%\The Grass\partidas\`, estable aunque cambie `config/name`. Cambia `project.godot` y mueve todo `user://`; hacerlo tarde exige migrar |
+| **C2. Carpeta de usuario propia + `partidas/` (elegida)** | `%APPDATA%\The Grass\partidas\`, estable aunque cambie `config/name`. Cambia `project.godot` y mueve todo `user://`; hacerlo tarde exige migrar |
 | C3. Documentos del jugador | Visible y fácil de copiar. Fuera de `user://`, separada de mods y ajustes; carpetas sincronizadas en la nube pueden bloquear el renombrado o pesar mucho (135–460 MB por guardado en el MVP); API de Godot sin verificar |
 | C4. Junto al ejecutable (como `data/`) | Instalación portátil. Falla si la carpeta de instalación no permite escribir y una reinstalación puede llevarse las partidas |
 
 ### Nombre de archivo (D2)
 | Opción | Consecuencias |
 |---|---|
-| **N1. Nombre visible saneado + contador (recomendada)** | Legible al copiar y en «Archivo dañado». Pide reglas de saneado y colisión; el nombre lleva caracteres no ASCII (tildes, «—») |
+| **N1. Nombre visible saneado + contador (elegida)** | Legible al copiar y en «Archivo dañado». Pide reglas de saneado y colisión; el nombre lleva caracteres no ASCII (tildes, «—») |
 | N2. Nombre saneado solo ASCII + sufijo aleatorio | Sin problemas de normalización ni casi de colisiones. Nombres feos; en alfabetos no latinos queda casi vacío |
 | N3. Nombre opaco (fecha real o identificador), sin derivarlo del visible | Mucho más simple y sin saneado. No cumple el enunciado de TR-guardado-007 (habría que cambiarlo) y «Archivo dañado» no dice qué partida era |
 
 ### Escritura (D3)
 | Opción | Consecuencias |
 |---|---|
-| **E1. Temporal + volcado + `File.Move` con sustitución (recomendada)** | Una sola llamada para crear y para sustituir. El volcado alarga la parada del modo congelado (sin medir) |
+| **E1. Temporal + volcado + `File.Move` con sustitución (elegida)** | Una sola llamada para crear y para sustituir. El volcado alarga la parada del modo congelado (sin medir) |
 | E2. Igual, sin volcado a disco | Más rápido. Protege de un cierre del juego, no de un corte de luz: el caso 10 queda sin garantía |
 | E3. `File.Replace` con copia de seguridad | Deja la versión anterior como respaldo. Exige que el destino exista (dos caminos), ocupa el doble y la copia necesita sus propias reglas de lista y limpieza, que la especificación no tiene |
 | E4. Borrar el destino y renombrar | Descartada: deja un momento sin guardado (contradice la regla 24) |
@@ -175,7 +186,7 @@ Valen si se aprueban las recomendadas.
 ### Limpieza (D4)
 | Opción | Consecuencias |
 |---|---|
-| **L1. Barrido al arrancar (recomendada)** | Los huérfanos duran como mucho hasta el siguiente arranque. Borra sin preguntar archivos que el juego creó |
+| **L1. Barrido al arrancar (elegida)** | Los huérfanos duran como mucho hasta el siguiente arranque. Borra sin preguntar archivos que el juego creó |
 | L2. Barrido antes de cada guardado | Libera sitio justo antes de escribir; más fácil de confundir con «borrar para hacer sitio» (regla 24) y toca disco en cada guardado |
 | L3. No limpiar | Nunca borra nada. Cada corte deja cientos de MB invisibles que el jugador no ve ni puede borrar desde el juego |
 | L4. Barrer solo huérfanos con cierta antigüedad | Más prudente con dos instancias; depende del reloj, añade un umbral y retrasa la limpieza |
@@ -183,7 +194,7 @@ Valen si se aprueban las recomendadas.
 ### Ensamblado (D5)
 | Opción | Consecuencias |
 |---|---|
-| **A1. `TheGrass.Content` (recomendada)** | Sin proyecto nuevo ni referencias nuevas; ya lee disco. Amplía su papel de «datos y cargador de mods» (hay que anotarlo en `capas.md` y el manifiesto) y arrastra JsonSchema.Net, que sus dos usuarios ya tienen |
+| **A1. `TheGrass.Content` (elegida)** | Sin proyecto nuevo ni referencias nuevas; ya lee disco. Amplía su papel de «datos y cargador de mods» (hay que anotarlo en `capas.md` y el manifiesto) y arrastra JsonSchema.Net, que sus dos usuarios ya tienen |
 | A2. Proyecto nuevo `TheGrass.Storage` (`src/Storage`), solo BCL | Responsabilidad limpia. Un `.csproj`, filas nuevas en la tabla de referencias y el test de arquitectura, para muy poco código |
 | A3. `TheGrass.Presentation` | Ya existe y se prueba sin motor. SimCli solo puede usarlo para la semilla (habría que ampliar la excepción) y ADR-0011 deja la lectura y escritura de archivos de ajustes en `Game` |
 | A4. Duplicado en `Game` y SimCli (o fuente enlazada) | Sin tocar la tabla de referencias. Duplica código; el de `Game` no se prueba sin motor |
@@ -223,7 +234,7 @@ No hay guardado a disco en `src/`. La historia 015, si se hace antes, cambia des
 2. **CA-32 (archivo):** un flujo que lanza «sin espacio» a mitad deja el destino con los mismos bytes y no borra ningún archivo que existiera antes.
 3. **Nombres:** tabla de casos del saneado (caracteres prohibidos, reservados, vacío, 128 caracteres multibyte, colisión sin distinguir mayúsculas).
 4. **Medida:** tiempo del volcado con un archivo de 135 y de 460 MB.
-5. **Manual en Windows:** matar el proceso mientras guarda y volver a arrancar.
+5. **Manual en Windows:** matar el proceso mientras guarda y volver a arrancar. Es la única plataforma que se comprueba en el MVP (D1).
 
 ## Revisión antes de escribir
 Sin subagentes (instrucción de la sesión); revisión propia.
@@ -231,13 +242,20 @@ Sin subagentes (instrucción de la sesión); revisión propia.
 - **Coherencia:** no contradice ADR-0012 ni ADR-0011. A1 amplía el papel descrito de `Content` sin cambiar referencias. TR-guardado-007 quedaría cubierto entero al aprobar. Veredicto: NOT ASSESSED como aprobación (autorrevisión).
 - **Sincronía con las especificaciones:** «carpeta de partidas», «nombre visible», «guardado actual» y las reglas citadas se usan sin renombrar; `AtomicFileWrite` y `SaveFiles` son nombres nuevos.
 
+## Recomendación
+C2 con `partidas`, N1 con `.tgsave`, E1 borrando al momento el temporal propio, L1, A1 y solo Windows comprobado en el MVP.
+
+## Decisión del usuario
+Respondidas las nueve preguntas el 2026-12-05, todas con la opción recomendada (`production/informes/decisiones-2026-12-05.md`, «Segunda ronda», A1 a A9). Responder no aprueba el ADR: **sigue en borrador** hasta su revisión y aprobación.
+
 ## Preguntas abiertas
-1. [PREGUNTA] D1, carpeta: C1 `user://` por defecto · **C2 carpeta propia** · C3 Documentos · C4 junto al ejecutable.
-2. [PREGUNTA] D1, nombre de la subcarpeta: **`partidas`** · `saves`.
-3. [PREGUNTA] D2, nombre de archivo: **N1 visible saneado + contador** · N2 ASCII + sufijo aleatorio · N3 opaco.
-4. [PREGUNTA] D2, extensión: **`.tgsave`** · `.grass` · `.sav`.
-5. [PREGUNTA] D3, escritura: **E1 con volcado a disco** · E2 sin volcado · E3 `File.Replace` con respaldo.
-6. [PREGUNTA] D3, CA-32 y el temporal propio tras un fallo: **se borra al momento** · se deja para el barrido (más sitio ocupado con el disco ya lleno).
-7. [PREGUNTA] D4, limpieza: **L1 al arrancar** · L2 antes de guardar · L3 nunca · L4 por antigüedad.
-8. [PREGUNTA] D5, ensamblado: **A1 `Content`** (con subcarpeta nueva `src/Content/Saves/`) · A2 proyecto `TheGrass.Storage` · A3 `Presentation` · A4 duplicado.
-9. [PREGUNTA] Plataformas del MVP: la especificación y este ADR no dicen si Linux y macOS deben comprobarse; **solo Windows verificado a mano en el MVP** · las tres.
+Ninguna. Cerradas:
+1. D1, carpeta (frente a C1 `user://` por defecto, C3 Documentos y C4 junto al ejecutable). [decisión del usuario, 2026-12-05: C2, carpeta de usuario propia]
+2. D1, nombre de la subcarpeta (frente a `saves`). [decisión del usuario, 2026-12-05: `partidas`]
+3. D2, nombre de archivo (frente a N2 ASCII + sufijo aleatorio y N3 opaco). [decisión del usuario, 2026-12-05: N1, visible saneado + contador]
+4. D2, extensión (frente a `.grass` y `.sav`). [decisión del usuario, 2026-12-05: `.tgsave`]
+5. D3, escritura (frente a E2 sin volcado y E3 `File.Replace` con respaldo). [decisión del usuario, 2026-12-05: E1, con volcado a disco]
+6. D3, CA-32 y el temporal propio tras un fallo (frente a dejarlo para el barrido). [decisión del usuario, 2026-12-05: se borra al momento]
+7. D4, limpieza (frente a L2 antes de guardar, L3 nunca y L4 por antigüedad). [decisión del usuario, 2026-12-05: L1, al arrancar]
+8. D5, ensamblado (frente a A2 `TheGrass.Storage`, A3 `Presentation` y A4 duplicado). [decisión del usuario, 2026-12-05: A1, `Content`, con `src/Content/Saves/`]
+9. Plataformas del MVP (frente a comprobar Windows, Linux y macOS). [decisión del usuario, 2026-12-05: solo Windows se comprueba]
