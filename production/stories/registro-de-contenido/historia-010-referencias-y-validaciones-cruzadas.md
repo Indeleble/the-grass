@@ -1,7 +1,7 @@
 # Historia 010: Referencias entre tablas y validaciones cruzadas en orden
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -74,12 +74,12 @@ Tras la revisión: `Validate_ReferenceInTheNamesOfAMap_IsChecked` (2 casos) fall
 - Implementada y revisada por la propia sesión, sin subagentes (ahorro de tokens). `/story-readiness` no consta ejecutado.
 
 ## Decisiones propias
-- Cómo se declara una referencia: marca `x-ref: "<tabla>"` en un campo de tipo `string` del esquema (también en `propertyNames`). `[PREGUNTA: aplicada la recomendada: marca en el esquema, como x-cita; ADR-0007 no lo dice]`
+- Cómo se declara una referencia: marca `x-ref: "<tabla>"` en un campo de tipo `string` del esquema (también en `propertyNames`). [decisión del usuario, 2026-12-05: confirmada la recomendada: marca en el esquema, como x-cita; ADR-0007 no lo dice]
 - El destino de una referencia son los `id` de la lista que el archivo de datos tiene bajo el nombre de su tabla (`ReferenceValidator.cs`).
 - Varias marcas sobre un mismo valor (`anyOf`): basta que el ID exista en una de las tablas; si alguna de ellas tiene errores de esquema, no se comprueba.
 - Una marca mal escrita, en un campo que no es texto o a una tabla inexistente es un error de esquema de su tabla, no una excepción.
 - El orden entre validadores sale de `RunsAfter` (IDs); `Reads` limita lo que cada uno recibe. Un ID repetido o un `RunsAfter` inexistente también fallan al arrancar (como en ADR-0002 D4).
-- Una tabla con una referencia rota tampoco se entrega a las cruzadas; sí sigue sirviendo de destino de otras referencias. `[PREGUNTA: aplicada la recomendada: saltar lo que depende de una tabla con errores]`
+- Una tabla con una referencia rota tampoco se entrega a las cruzadas; sí sigue sirviendo de destino de otras referencias. [decisión del usuario, 2026-12-05: confirmada la recomendada: saltar lo que depende de una tabla con errores]
 - Un validador que va detrás de otro saltado corre igualmente si sus tablas están sanas.
 - Orden de los errores: esquema, referencias (los dos por nombre de tabla) y cruzadas en su orden de ejecución.
 - Entrada: un `TableSource` por tabla (archivo de datos, nombre y texto de su esquema). El mecanismo trabaja sobre archivos, no sobre capas compuestas: unirlo a `LayerValidator` queda para la historia 011.
@@ -89,7 +89,15 @@ Tras la revisión: `Validate_ReferenceInTheNamesOfAMap_IsChecked` (2 casos) fall
 - Desbloquea: historia 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica: no cambia la simulación.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 5 de 5 de esta historia (el de rendimiento es de la 011) · **Desviaciones**: 8 archivos de código y tests, permitido por el usuario (2026-12-05) · **Evidencias**: build sin warnings, 1679 tests en verde, `dotnet format --verify-no-changes` sin cambios, test `e7a9e73` antes que `feat` `c8c0335` (y `3a3213b` antes que `fix` `631cb2e`); soak N/A
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (en la sesión de desarrollo) · **Captura revisada por**: N/A
+**Sugerencias de la revisión**: TD-109 (nueva) y TD-108 (ampliada); descartadas por el usuario la referencia opcional con `type: ["string","null"]` rechazada y `ValidationPipelineTests.cs` de más de 300 líneas.
+
+## Decisiones fuera del diseño
+- Todas las de «Decisiones propias» (`src/Content/ReferenceValidator.cs`, `ValidationPipeline.cs`, `ValidatorOrder.cs`), incluidas la marca `x-ref` y no entregar a las cruzadas una tabla con una referencia rota · se quedan, 2026-12-05

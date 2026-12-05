@@ -41,6 +41,10 @@
   - `ContentSet.Create(tables)` sigue siendo público y da un hash sin orden de carga: el cargador no debe usarlo para el contenido final.
   - Si con esto la historia pasa de 6 archivos, se parte.
 - Del cierre de la 019 (2026-12-05): el cargador pasa a `SchemaValidator` el nombre del archivo del esquema; sin él, el error de un esquema no válido nombra el `$schema` del archivo de datos. `LayerValidator` tampoco lo pasa, así que en una tabla con capas el error nombra la tabla.
+- De la revisión de la 010 (2026-12-05):
+  - `ValidationPipeline.Validate` trabaja sobre un archivo por tabla (`TableSource`) y `LayerValidator` no ejecuta referencias ni cruzadas: la 011 tiene que unirlos.
+  - Las entradas compuestas de capas no tienen línea y las referencias esperan un documento con líneas.
+  - El mod que rompa una referencia debe quedar «Con error», y el mecanismo no sabe de capas.
 - Dónde está cada esquema: [decisión del usuario, 2026-12-03: confirmada la recomendada: `<nombre>.schema.json` junto a `<nombre>.jsonc`; ADR-0007 no fija la disposición]
 - No se crea ningún archivo en `data/`: el primero lo crea la historia de su sistema, que añade el test que valida la carpeta real entera (`.claude/rules/data.md`).
 
