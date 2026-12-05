@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Text.RegularExpressions;
+using TheGrass.Simulation.Randomness;
 
 namespace TheGrass.Simulation.Loop;
 
@@ -35,8 +38,9 @@ public enum Anchor : byte
 public sealed partial record ProcessDescriptor
 {
     /// <summary>
-    /// Throws <see cref="ArgumentException"/> if <paramref name="id"/> is not <c>&lt;system&gt;.&lt;process&gt;</c>
-    /// or <paramref name="phase"/> is not one of the phases.
+    /// Throws <see cref="ArgumentException"/> if <paramref name="id"/> is not <c>&lt;system&gt;.&lt;process&gt;</c>,
+    /// a value is outside its enum or <paramref name="phase"/> does not run <paramref name="cadence"/>.
+    /// The edge lists are copied.
     /// </summary>
     public ProcessDescriptor(
         string id,
@@ -56,11 +60,29 @@ public sealed partial record ProcessDescriptor
             throw new ArgumentException($"Process '{id}' declares {(byte)phase}, which is not a phase.", nameof(phase));
         }
 
+        if (!Enum.IsDefined(cadence))
+        {
+            throw new ArgumentException(
+                $"Process '{id}' declares {(byte)cadence}, which is not a cadence.", nameof(cadence));
+        }
+
+        if (!Runs(phase, cadence))
+        {
+            throw new ArgumentException(
+                $"Process '{id}' declares cadence {cadence}, which phase {phase} does not run.", nameof(cadence));
+        }
+
+        if (!Enum.IsDefined(anchor))
+        {
+            throw new ArgumentException(
+                $"Process '{id}' declares {(byte)anchor}, which is not an anchor.", nameof(anchor));
+        }
+
         Id = id;
         Phase = phase;
         Cadence = cadence;
-        After = after;
-        Before = before;
+        After = Copy(after);
+        Before = Copy(before);
         Anchor = anchor;
     }
 
@@ -75,6 +97,30 @@ public sealed partial record ProcessDescriptor
     public IReadOnlyList<string> Before { get; }
 
     public Anchor Anchor { get; }
+
+    /// <summary>Compares the content of the edge lists, in the order declared.</summary>
+    public bool Equals(ProcessDescriptor? other) =>
+        other is not null
+        && string.Equals(Id, other.Id, StringComparison.Ordinal)
+        && Phase == other.Phase
+        && Cadence == other.Cadence
+        && Anchor == other.Anchor
+        && After.SequenceEqual(other.After, StringComparer.Ordinal)
+        && Before.SequenceEqual(other.Before, StringComparer.Ordinal);
+
+    // The id alone is enough: equal descriptors share it. Hashed with the stable hash, because the
+    // hashes of the runtime change from one process to the next.
+    public override int GetHashCode() => StableHash.OfText(Id).GetHashCode();
+
+    private static ReadOnlyCollection<string> Copy(IReadOnlyList<string> ids) => Array.AsReadOnly(ids.ToArray());
+
+    // The table of ADR-0002 D2, D4 and D5: only phase 3 defers, only phases 3 and 5 act on the day close.
+    private static bool Runs(StepPhase phase, Cadence cadence) => phase switch
+    {
+        StepPhase.Daily => cadence is Cadence.DayClose or Cadence.DeferredDayClose,
+        StepPhase.ClockAndClimate => cadence is Cadence.EveryStep or Cadence.DayClose,
+        _ => cadence is Cadence.EveryStep,
+    };
 
     // Stable text ids, written like roll purposes: lowercase ASCII and '_' (ADR-0005, ADR-0007).
     // \z, because $ accepts a final newline.
