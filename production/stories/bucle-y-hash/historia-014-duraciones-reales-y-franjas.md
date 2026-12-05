@@ -1,13 +1,13 @@
 # Historia 014: Duraciones reales: franjas, velocidades y pasos por segundo
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-014-duraciones-reales-y-franjas
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-014
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 6 y 7; F1, F3, F4
@@ -50,12 +50,19 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --logger "console;verbosity=minimal"`, con solo las firmas (`dotnet build`: 0 avisos). Fallan los 55 casos de `StepTimingTests` por la razón esperada, p. ej.:
+```
+[FAIL] StepTimingTests.AwayFromReferenceSpeed_TheNightHasNoSlotWeight(speed: "50", expected: "4")
+  System.NotImplementedException : at StepTiming.RealSecondsPerStep(Int32 secondOfDay, Ratio speed)
+[FAIL] StepTimingTests.ShortestValidSlotAtReferenceSpeed_AsksFor660StepsPerSecond
+  System.NotImplementedException : at StepTiming.StepsPerRealSecond(Int32 secondOfDay, Ratio speed)
+Con error:    55, Superado:     0, Omitido:     0, Total:    55 - TheGrass.Presentation.Tests.dll (net8.0)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md
-- Condición previa (permiso del usuario, no concedido): crear `src/Presentation` y `tests/Presentation.Tests`.
+- Condición previa (permiso del usuario, **concedido el 2026-12-05**): crear los proyectos `src/Presentation` y `tests/Presentation.Tests` y añadirlos a `TheGrass.sln`. El proyecto de tests usa los mismos paquetes y versiones que `tests/Simulation.Tests`.
 - Desbloquea: historias 015 y 016 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
