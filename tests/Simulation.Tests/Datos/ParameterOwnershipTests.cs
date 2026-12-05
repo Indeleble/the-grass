@@ -282,6 +282,24 @@ public class ParameterOwnershipTests
         Assert.Equal([$"a.jsonc:1 [{key}] la clave citada «x.y» no existe"], Texts(report));
     }
 
+    // A boolean subschema describes its member or element as much as an object does.
+    [Theory]
+    [InlineData("""{ "type": "object", "properties": { "nota": true }, "additionalProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    [InlineData("""{ "type": "object", "patternProperties": { "^n": true }, "additionalProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    [InlineData("""{ "type": "array", "prefixItems": [true, { "type": "string", "x-cita": true }] }""", """["libre"]""")]
+    public void Check_TextDescribedByABooleanSubschema_TakesNoMarkFromElsewhere(string field, string value)
+    {
+        Assert.Empty(Texts(CheckField(field, value)));
+    }
+
+    [Fact]
+    public void Check_ElementAfterABooleanPrefixItem_KeepsItsOwnMark()
+    {
+        var report = CheckField("""{ "type": "array", "prefixItems": [true, { "type": "string", "x-cita": true }] }""", """["libre", "x.y"]""");
+
+        Assert.Equal(["a.jsonc:1 [k.1] la clave citada «x.y» no existe"], Texts(report));
+    }
+
     // TD-109: the branch is judged with the references of its own file, whatever "$id" the file takes.
     [Theory]
     [InlineData("")]
