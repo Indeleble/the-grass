@@ -24,8 +24,8 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-E014-1 (TD-096): una tabla hija ofrece una vista que lee filas, claves y filas de un padre sin permitir escribir, insertar ni quitar.
-- [ ] CA-E014-2 (TD-104): la vista da también los órdenes de las filas de un padre.
+- [x] CA-E014-1 (TD-096): una tabla hija ofrece una vista que lee filas, claves y filas de un padre sin permitir escribir, insertar ni quitar. — `ReadOnlyView_ReadsTheKeysAndRowsOfTheTable`, `ReadOnlyView_FollowsTheTableThroughInsertionsRemovalsAndWrites`, `ReadOnlyView_RowsOf_SpansTheRowsOfTheParentInOrder`, `ReadOnlyView_RowsOfAndOrdersOf_DefaultParent_Throw`, `ReadOnlyView_OffersNoWayToWriteInsertOrRemove`
+- [x] CA-E014-2 (TD-104): la vista da también los órdenes de las filas de un padre. — `OrdersOf_Parent_SpansTheOrdersOfItsRows`, `OrdersOf_DefaultParent_Throws`, `OrdersOf_EmptyTable_IsEmpty`
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04. Debe estar hecha antes de que otro sistema lea una tabla hija.
@@ -59,6 +59,24 @@ OrdersOf_DefaultParent_Throws:
 Con error: 16, Superado: 0, Total: 16
 ```
 **Verde final** (lo rellena /dev-story):
+```
+dotnet build                      → 0 advertencias, 0 errores
+dotnet format --verify-no-changes → sin cambios
+dotnet test tests/Simulation.Tests → Superado: 1662, Con error: 0
+```
+**Commits**: test `3c46355` → feat `78b6f78`; sin refactor (no hizo falta).
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- `/story-readiness` no consta ejecutado sobre esta historia.
+- La rama es `sesion/dev-entidades-014` (sesión en paralelo).
+
+## Decisiones propias
+- La vista es `ChildTable.ReadOnlyView`, una sola instancia por tabla, de tipo `ReadOnlyChildTable`, como en las columnas.
+- `OrdersOf(parent)` es público también en `ChildTable`, no solo en la vista (texto de TD-104).
+- La tabla hija no lleva identificador de dueño: el dueño es quien guarda el objeto `ChildTable`; los criterios no lo piden.
+- La implementación y la revisión las hizo la propia sesión, sin subagentes.
+- `ColumnStorage.cs`, aunque reclamado, no hizo falta tocarlo.
 
 ## Dependencias
 - Depende de: historia 004 de esta épica
@@ -68,4 +86,4 @@ Con error: 16, Superado: 0, Total: 16
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (2026-12-05: APPROVED WITH SUGGESTIONS, sin cambios obligatorios).
