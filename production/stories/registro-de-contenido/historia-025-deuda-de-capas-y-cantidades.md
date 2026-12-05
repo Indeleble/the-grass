@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-106: un `parchear` válido no queda «Con error» en un esquema cuyas entradas usan `if`/`then`, `oneOf`, `dependentRequired` o `minProperties`.
-- [ ] TD-107: un esquema de otra forma da un `ContentError` útil, y los obligatorios de la raíz escritos con `allOf` o `if` no rechazan el juego base.
-- [ ] TD-055: el agua se puede leer y las listas de cantidades se convierten, según ADR-0004 y ADR-0007.
+- [x] TD-106: un `parchear` válido no queda «Con error» en un esquema cuyas entradas usan `if`/`then`, `oneOf`, `dependentRequired` o `minProperties`. — `TryBuild_ValidPatchUnderRulesOfTheWholeEntry_IsApplied`, `TryBuild_InvalidPatchUnderRulesOfTheWholeEntry_ReportsOnlyWhatIsWrong`, `TryBuild_ValidPatchNextToAnInvalidEntry_IsNotReported`, `TryBuild_PatchUnderRulesOfTheWholeEntryNextToAnAbsentId_NamesTheAbsentId`
+- [x] TD-107: un esquema de otra forma da un `ContentError` útil, y los obligatorios de la raíz escritos con `allOf` o `if` no rechazan el juego base. — `TryBuild_SchemaOfAnotherShape_GivesAnErrorThatNamesTheTable`, `TryBuild_EntryThatIsNoObject_ReportsItsLine`, `TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame`, `TryBuild_ListRuleUnderAllOfAtTheRoot_IsStillEnforced`, `TryBuild_SchemaWithAnExpressionThatDoesNotCompile_GivesNoLine`, `TryBuild_SchemaWithAnId_TakesTheBaseGame`
+- [x] TD-055: el agua se puede leer y las listas de cantidades se convierten, según ADR-0004 y ADR-0007. — `TryWater_CubicMetres_*`, `TryAmount_ElementOfAList_TakesTheUnitOfTheList`, `TryVolume_ElementThatIsNoExactAmount_FailsWithFileLineAndKey`, `TryDuration_NameWithoutTheUnit_Throws`
 
 ## Notas de implementación
 - Origen: revisiones de la 009 y la 006; adelantada el 2026-12-05 (decisión del usuario: centrarse en la deuda).
@@ -37,10 +37,22 @@
 
 ## Archivos
 - src/Content/LayerValidator.cs
+- src/Content/LayerTableSchema.cs (nuevo: separado de `LayerValidator`)
+- src/Content/SchemaValidator.cs
 - src/Content/QuantityConverter.cs
 - src/Content/ErrorMessages.cs
 - tests/Simulation.Tests/Datos/LayerValidationTests.cs
 - tests/Simulation.Tests/Datos/QuantityConverterTests.cs
+
+Son 7: el usuario permite pasar de 6 (2026-12-05).
+
+## Decisiones y desviaciones
+- La dependencia con la 024 se da por cumplida sin estar cerrada (decisión del usuario, 2026-12-05). Rama: la de la sesión.
+- [PREGUNTA: aplicada la recomendada] Un `parchear` se sigue validando solo antes de componer; si parece incumplir algo y el resultado compuesto no falla en esa clave, no cuenta. Efecto: un valor malo que otro cambio de la misma capa corrige después ya no deja la capa «Con error».
+- [PREGUNTA: aplicada la recomendada] De la raíz del esquema, las capas solo juzgan lo que dice de la lista; `if`/`then`/`else`, `anyOf`, `oneOf`, `not` y `dependentSchemas` de la raíz (también tras `allOf` o `$ref`) no se aplican a las capas.
+- [PREGUNTA: aplicada la recomendada] Un esquema inservible rechaza el juego base (los esquemas son suyos); el error nombra la tabla, no el archivo, que `LayeredTable` no conoce.
+- [PREGUNTA: aplicada la recomendada] El agua se escribe en `_l` o en `_m3`. Un elemento de una lista (o de listas anidadas) lleva la unidad del nombre de la lista y se pide por su puntero; no hay método que devuelva la lista entera.
+- Soak: no aplica.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -59,7 +71,8 @@ TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame (9 casos): el juego
 TryWater_CubicMetres_*, TryAmount_ElementOfAList_*, TryVolume_ElementThatIsNoExactAmount_*: ArgumentException : The field ... is not written in a unit of this magnitude
 ```
 Guardas que ya pasaban: regla de la lista bajo `allOf` en la raíz y nombres sin unidad dentro de listas y mapas.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → 2198 pasan (2143 Simulation, 55 Presentation), 0 fallan · `dotnet build` 0 advertencias · `dotnet format --verify-no-changes` sin cambios. Incluye un arreglo de la revisión (test antes que `fix`): el error de un esquema reescrito daba una línea falsa.
+**Revisión de código** (2026-12-05): APPROVED WITH SUGGESTIONS.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-024-deuda-de-recorridos-de-esquema.md
