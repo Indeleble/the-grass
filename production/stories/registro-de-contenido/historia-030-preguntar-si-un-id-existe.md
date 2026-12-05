@@ -1,13 +1,13 @@
 # Historia 030: Preguntar si un ID de contenido existe
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: sesion/dev-contenido-030
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: desbloqueada (`ContentRefColumnTests.cs` ya reclamado); implementada y revisada, pendiente de /story-done.
+> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: cerrada con /story-done.
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -68,7 +68,23 @@ dotnet test TheGrass.sln             -> Simulation.Tests 2405 pasan, Presentatio
 - Desbloquea: el primer comando con un ID de contenido
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado; desviación aceptada por el usuario
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Veredicto**: NOT ASSESSED (soak), cerrada aceptando las desviaciones · **Criterios**: 1 de 1 (aplazados: ninguno)
+**Desviaciones** (aceptadas por el usuario):
+- Sin /soak-test.
+- Sin /story-readiness.
+- Cuarto archivo: `tests/Simulation.Tests/Entities/ContentRefColumnTests.cs`.
+- ADR-0007 no recoge `Count` ni `Contains`: la sesión principal añade una nota en el ADR (aprobada por el usuario; pendiente).
+- Se lanzó por error un subagente vacío.
+
+**Evidencias**: `ContentTableTests.Count_*` y `Contains_*`; al cerrar, build con 0 advertencias, `dotnet format --verify-no-changes` sin cambios y `dotnet test TheGrass.sln` con Simulation.Tests 2405 y Presentation.Tests 55 superados, 0 fallos (las pruebas de rendimiento salen como omitidas). En el historial, el test (c789c67) va antes que la implementación (12666f8); c11e9e5 ajusta después el test de la superficie pública.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Nombres `Count` y `Contains(int)`; un ID válido es `0..Count-1` (`src/Simulation/Content/IContentTable.cs`) · se queda, 2026-12-05
+- `default(int)` (0) existe en toda tabla con entradas y no en la vacía; `ContentRefColumn.None` (-1) no existe · se queda, 2026-12-05
