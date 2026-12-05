@@ -310,6 +310,58 @@ public sealed class ContentLoaderTests : IDisposable
         Assert.Contains("Leña", error.Reason, StringComparison.Ordinal);
     }
 
+    // CA-RC011-3: the cross checks and the references may not meet a table without its entry ids.
+    [Theory]
+    [InlineData("")]
+    [InlineData(""", "recursos": 7""")]
+    [InlineData(""", "recursos": [ 7 ]""")]
+    [InlineData(""", "recursos": [ { "masa_kg": 1 } ]""")]
+    [InlineData(""", "recursos": [ { "id": "agua" }, { "id": "agua" } ]""")]
+    public void Load_TableWithoutItsEntryIdsThatTheSchemaLetsThrough_SkipsWhatDependsOnIt(string list)
+    {
+        WriteValidContent();
+        Write(ResourceSchema, """{ "type": "object" }""");
+        Write(ResourceData, $$"""{ "$schema": "x", "version_esquema": 1 {{list}} }""");
+        ICrossValidator[] validators = [new IdIndex("de_recursos", Resources), new IdIndex("de_recetas", Recipes)];
+
+        var failure = Assert.Throws<ContentLoadException>(() => Loader(Bindings(), validators).Load());
+
+        Assert.Equal([ResourceData, "de_recetas"], failure.Errors.Select(error => error.File));
+    }
+
+    // CA-RC011-3: readable JSON that is no JSON Schema.
+    [Theory]
+    [InlineData("""{ "type": 5 }""")]
+    [InlineData("""{ "type": "texto" }""")]
+    [InlineData("""{ "required": "id" }""")]
+    [InlineData("""{ "properties": 5 }""")]
+    [InlineData("""{ "properties": { "recursos": { "minimum": "uno" } } }""")]
+    [InlineData("5")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public void Load_SchemaThatIsNotAJsonSchema_IsAnErrorOfItsFileAlongWithTheOthers(string schema)
+    {
+        WriteValidContent();
+        Write(ResourceSchema, schema);
+        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
+
+        var errors = Failure().Errors;
+
+        Assert.Equal([RecipeData, ResourceSchema], errors.Select(error => error.File));
+        Assert.StartsWith("el archivo no es un JSON Schema válido (", errors[1].Reason, StringComparison.Ordinal);
+    }
+
+    // CA-RC011-3: the fault of the schema does not wait for its data file to be readable.
+    [Fact]
+    public void Load_SchemaThatIsNotAJsonSchemaAndUnreadableData_ReportsBoth()
+    {
+        WriteValidContent();
+        Write(ResourceSchema, """{ "type": 5 }""");
+        Write(ResourceData, "{");
+
+        Assert.Equal([ResourceData, ResourceSchema], Failure().Errors.Select(error => error.File));
+    }
+
     // A bug of the builder is not an error of the content: it must keep its own exception.
     [Fact]
     public void Load_BuilderThatThrows_LetsItsExceptionThrough()
@@ -457,6 +509,23 @@ public sealed class ContentLoaderTests : IDisposable
     private sealed record RecipeRecord(string Input) : IContentRecord
     {
         public void WriteCanonical(ContentHashWriter writer) => writer.WriteText(Input);
+    }
+
+    /// <summary>Indexes a table by id, as a cross check would, and reports one error under its own id.</summary>
+    private sealed class IdIndex(string id, string table) : ICrossValidator
+    {
+        public string Id => id;
+
+        public IReadOnlyList<string> Reads => [table];
+
+        public IReadOnlyList<string> RunsAfter => [];
+
+        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
+        {
+            var entries = tables[table].Document.Root![table]!.AsArray()
+                .ToDictionary(entry => entry!["id"]!.GetValue<string>());
+            return [new ContentError(id, null, table, $"{entries.Count}")];
+        }
     }
 
     private sealed class Rejection : ICrossValidator
