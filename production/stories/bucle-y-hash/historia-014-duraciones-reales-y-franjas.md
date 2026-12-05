@@ -1,7 +1,7 @@
 # Historia 014: Duraciones reales: franjas, velocidades y pasos por segundo
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -42,8 +42,10 @@
 - TheGrass.sln
 - tests/Presentation.Tests/Presentation.Tests.csproj
 - tests/Presentation.Tests/Time/StepTimingTests.cs
+- tests/Simulation.Tests/Arquitectura/ReferenciasProhibidasTests.cs
+- tests/Simulation.Tests/Simulation.Tests.csproj
 
-*Esta historia creó `Presentation` y `Presentation.Tests` (permiso del 2026-12-05).*
+*Esta historia creó `Presentation` y `Presentation.Tests` (permiso del 2026-12-05). Los dos últimos archivos vienen de la sugerencia 1 de la revisión; el usuario permite los archivos de más (2026-12-05).*
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -65,6 +67,11 @@ Correctas! - Con error: 0, Superado: 1679 - TheGrass.Simulation.Tests.dll
 ```
 Sin soak: no cambia `Simulation`. Sin captura: no cambia lo visible.
 
+**Test de arquitectura de `Presentation`** (tras la revisión, 2026-12-05): `ReferenciasProhibidasTests` comprueba que `Presentation` no referencia Godot, `Content`, `Game`, JsonSchema.Net ni un ECS.
+- Fallo inicial: 1 de 42, `Ensamblado_NoReferenciaNadaProhibido("TheGrass.Presentation")`: `FileNotFoundException`, porque `Simulation.Tests` aún no referenciaba `Presentation`. Con la referencia: 42 de 42.
+- Prueba negativa: con una referencia temporal de `Presentation` a `Content` (revertida, sin commit), el mismo caso falla con `Assert.Empty() Failure: ["TheGrass.Content"]`.
+- Verde final: `dotnet build` (0 avisos), `dotnet format TheGrass.sln --verify-no-changes` (sin cambios) y `dotnet test TheGrass.sln`: 55 de `Presentation.Tests` y 1981 de `Simulation.Tests`, sin fallos.
+
 ## Desviaciones y decisiones
 - `[PREGUNTA: aplicada la recomendada — mandan las cifras de F1 con el día de 600 s]`. CA-11 conserva las del día de 240 s (2 s por hora a 5x, 0,2 s a 50x, noche de 16 s). Los tests exigen 5 s, 0,5 s y 40 s (noche a 50x: 4 s). Proponer la corrección de CA-11 por `/propagate-design-change`; el caso límite 19 de la especificación (8,7 s y 16 s) está igual.
 - El «reloj inyectado» de CA-10 es aquí la suma de las duraciones de los pasos; el planificador con `IRealTimeSource` no entra en esta historia.
@@ -78,7 +85,18 @@ Sin soak: no cambia `Simulation`. Sin captura: no cambia lo visible.
 - Desbloquea: historias 015 y 016 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: 8 archivos de código y tests, por encima de 6, permitidos por el usuario (2026-12-05); ninguna bloqueante · **Evidencias**: `StepTimingTests` (55) y `ReferenciasProhibidasTests`; soak N/A; captura N/A
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios. Sugerencia 1: aplicada aquí (el diff nuevo lo repasó esta sesión con los mismos criterios, sin cambios obligatorios); 2 y 3: las lleva la sesión principal; resto: descartadas. · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Mandan las cifras de F1 con el día de 600 s; CA-11 y el caso límite 19 se corrigen desde la principal (`StepTimingTests`) · se queda, 2026-12-05
+- El «reloj inyectado» de CA-10 es la suma de las duraciones de los pasos; sin planificador (`StepTimingTests`) · se queda, 2026-12-05
+- Franjas en segundos del día; cruzan la medianoche si el fin no es posterior al inicio y cubren el día si coinciden (`DaySlots.cs`) · se queda, 2026-12-05
+- La velocidad de referencia (1x) es una constante del código (`StepTiming.cs`) · se queda, 2026-12-05
+- Solo se rechazan velocidad ≤ 0, días negativos y segundo fuera del día; el resto lo valida la historia 015 (`StepTiming.cs`, `DaySlots.cs`) · se queda, 2026-12-05
