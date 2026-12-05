@@ -1,7 +1,7 @@
 # Historia 009: Validación de cada capa, capa «Con error» y hash compuesto
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mod «Con error»
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-35b; criterios de ADR-0007 (Decisión 5 y 10, pregunta 1, «Determinismo y mods»)
+**Pruebas**: criterios de ADR-0007 (Decisión 5 y 10, pregunta 1, «Determinismo y mods»)
 **Requisitos**: TR-datos-006, TR-datos-002
 **ADR**: ADR-0007 — Datos y convenciones (estado: aprobado)
 **Resumen del ADR**: cada entrada de una capa se valida contra `$defs` antes de componer, con su archivo y línea; el resultado compuesto se revalida; datos base inválidos bloquean la partida y un mod inválido no se activa; el orden de carga entra en el hash.
@@ -69,7 +69,7 @@ Tras la revisión: un test de cobertura (capa de dos tablas, sin fallo inicial p
 - Manifiesto actualizado de 2026-12-03c a 2026-12-04c: los cambios intermedios no tocan las reglas de `Content`. ADR-0007 sin cambio de versión.
 - `ErrorMessages.cs` y `LayerComposerTests.cs` añadidos a «Archivos» (decisión del usuario y deuda TD-092/093). `LayerComposer.cs` figuraba y no ha hecho falta tocarlo. Cinco archivos entre código y tests.
 - TD-092 y TD-093 cubiertas en `LayerComposerTests` (5 casos): pasan sin cambios de código.
-- «Pruebas» cita CA-35b de `tiempo/pruebas.md`, que trata del límite de `velocidades` y no de capas; la historia se verifica con los criterios de ADR-0007.
+- «Pruebas» citaba CA-35b de `tiempo/pruebas.md`, que trata del límite de `velocidades` y no de capas; al cierre se sustituyó por los criterios de ADR-0007 (decisión del usuario, 2026-12-05). La especificación no se toca.
 - `/story-readiness` no consta ejecutado.
 
 ## Decisiones propias
@@ -88,7 +88,14 @@ Tras la revisión: un test de cobertura (capa de dos tablas, sin fallo inicial p
 - Desbloquea: historia 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: no existe SimCli; desviación aceptada.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS)
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 5 de 5 (aplazados: rendimiento, a la historia 011) · **Desviaciones**: soak no ejecutado (no existe SimCli), cierre aceptándolo; línea «Pruebas» sustituida; `ErrorMessages.cs` y `LayerComposerTests.cs` añadidos a «Archivos» · **Evidencias**: `LayerValidationTests`, `LayerComposerTests`; tras `git merge main`, build sin warnings, 1563 tests en verde y `dotnet format --verify-no-changes` sin cambios; test (`f6d12de`) antes que implementación (`b91a651`); sin soak
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, ejecutado en la sesión de desarrollo, sin cambios obligatorios. Sugerencias: dos a deuda (TD-106, TD-107), tres a las notas de la historia 011; descartadas la clave de error `recursos.0.id` en una entrada sin `id` y el tamaño de `LayerValidator.cs` · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las ocho de «Decisiones propias» · se quedan todas, 2026-12-05 (decisión del usuario: las recomendadas)
