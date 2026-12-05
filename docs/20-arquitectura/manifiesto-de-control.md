@@ -31,7 +31,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-04c (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-05 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (19, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0024 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
@@ -103,6 +103,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Paso de mundo de 60 s** (`paso_mundo_s`, en `data/`, se guarda con la partida, los mods no lo parchean); contador `long`; fecha y hora derivadas en enteros y `Ratio`; `pasos_por_s_max` = 2.400 — fuente: A-0002 D1
 - **Fases del paso fijas:** 1 comandos, 2 procesos por paso, 3 diarios y diferidos, 4 suscriptores externos (solo leen y emiten), 5 reloj y clima, 6 avisos, 7 publicación y hash — fuente: A-0002 D2
 - **Cada proceso declara un `ProcessDescriptor`** con ID estable, fase, cadencia, antes/después y ancla opcional; orden topológico con desempate ordinal; ciclo, ID inexistente o ancla doble fallan al arrancar — fuente: A-0002 D4
+- **Cadencias por fase:** 1, 2, 4 y 6, `EveryStep`; 3, `DayClose` o `DeferredDayClose`; 5, `EveryStep` (reloj) o `DayClose` (clima). Lo que va después de un proceso diferido es diferido; un sistema con trabajo en el cierre y en el diferido declara dos procesos — fuente: A-0002 (nota 2026-12-05)
 - **Un proceso escribe solo el estado de su sistema**; lo ajeno se pide por comando — fuente: A-0002
 - **Los procesos por paso aplican `StepSeconds`**; solo los diarios usan la diferencia de días naturales; cada proceso diario declara su método de integración — fuente: A-0002 D5
 - **El paso diario diferido corre en p + R** con la lámina pedida en p; el diferido pendiente es estado — fuente: A-0002 D5
@@ -156,6 +157,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Tablas propias:** columna `Id` estrictamente creciente, contador por tabla que se exporta; el id no se reutiliza; toda referencia guardada es el id — fuente: A-0006 D1, D3
 - **Los ids son `long`, también en las interfaces entre sistemas** (el `int EntityId` orientativo de A-0016 se lee `long`) — fuente: A-0006 D1; decisión del usuario, 2026-12-03
 - **Bajas marcadas y compactadas en orden** antes de acabar el proceso; recorrido siempre por fila ascendente — fuente: A-0006 D5, D6
+- **Con bajas marcadas sin compactar, el recorrido salta las filas marcadas**; un `Span` de 0 a `Count` solo vale sin ellas — fuente: A-0006 (nota 2026-12-05)
 - **Reglas como funciones puras sobre `ref`/`in` de structs**; el proceso es el adaptador — fuente: A-0006 D9
 - **Paralelismo por bloques fijos de filas**; altas y bajas por búfer de partición — fuente: A-0006 D7
 - **Índices siempre derivados:** fuera del hash y del guardado, con test «reconstruido = incremental» — fuente: A-0006 D3, A-0002 D11
@@ -210,6 +212,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca partir un paso ni repartir un paso diario en varios** (salvo el diferido declarado) — fuente: A-0002
 - **Nunca emitir comandos o avisos directamente desde una partición** — fuente: A-0002
 - **Nunca resolver por «el primero que llega» ni por el orden de un contenedor, de registro o de carga** — fuente: A-0002, A-0003, A-0006
+- **Nunca una arista entre un proceso `DayClose` y uno `DeferredDayClose`**: corren en pasos distintos y no garantiza orden — fuente: A-0002 (nota 2026-12-05)
 - **Nunca aplicar un comando en el paso en que se emite ni desde dentro de otro** — fuente: A-0003
 - **Nunca `float`, referencias a objetos, tiradas ni reloj real dentro de un comando** — fuente: A-0003
 - **Nunca aplicar comandos fuera de la fase 1 salvo en la creación** (test de arquitectura); **nunca entregar ni publicar un mundo a medio crear** — fuente: A-0024
@@ -225,6 +228,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca ECS (Arch, Friflo u otro)**, porque no garantiza el orden — fuente: A-0006
 - **Nunca reutilizar un id, derivarlo de la fila o guardar una fila entre pasos; nunca *swap-remove* ni huecos reutilizados; nunca altas, bajas o compactación durante un recorrido o en una partición** — fuente: A-0006
 - **Nunca escribir columnas de otro sistema ni recorrer `Dictionary`/`HashSet` de entidades** — fuente: A-0006
+- **Nunca usar un `Span` o un `ref` obtenido antes de un alta, una inserción, una baja o una compactación** (tablas hijas y vistas incluidas); el código no lo detecta — fuente: A-0006 (nota 2026-12-05)
 - **Nunca modificar el registro de contenido en partida ni usar IDs enteros entre ejecuciones** — fuente: A-0007
 - **Nunca escribir en una publicación sellada o encolada; publicar nunca cambia estado, consume azar ni emite** — fuente: A-0010
 - **Nunca meter presentación en el hash ni dejar fuera estado que cambie el futuro** — fuente: A-0002
@@ -575,6 +579,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-05:** notas posteriores del 2026-12-05 de ADR-0002 (cadencias por fase y aristas entre cierre del día y diferido) y ADR-0006 (filas marcadas y referencias desfasadas). Actualización incremental de esas reglas, no regeneración completa: no se han releído los demás ADR.
 - **2026-12-04c:** nota posterior del 2026-12-04 de ADR-0004: prohibiciones del test de arquitectura de las historias numeros-exactos 006, 015 y 016 (otros tipos numéricos, otras vías a las funciones del sistema, azar, relojes y hash por proceso). La otra nota nueva de ADR-0001 (tormentas de 1 y 3 h) no cambia reglas.
 - **2026-12-04b:** notas posteriores del 2026-12-04 de ADR-0001 y ADR-0020 (S-7f y S-7g): remedio de estabilidad del agua en la superficie (`factor_cfl_2d`, `theta_difusion`) y nueva referencia de la tormenta.
 - **2026-12-04:** notas posteriores de ADR-0020: núcleo TFx (S-7d), compuerta de fondo GR (S-7e; sustituye a «ancho × apertura») y compuerta sobre conducto solo abierta o cerrada. Se quita el bloqueo de las historias de acequias y compuertas. No entra nada de S-7f (sin nota en ningún ADR todavía).
