@@ -111,6 +111,9 @@ internal static class ErrorMessages
     public static string UnusableTableSchema(string table, string detail) =>
         $"el esquema de la tabla «{table}» no se puede usar: {detail}";
 
+    public static string ListRuleUnderCondition(string keyword) =>
+        $"la regla de la lista bajo «{keyword}» en la raíz no se aplica a las capas: escríbela en «properties» o bajo «allOf»";
+
     public static string SchemaWithoutEntries(string table) =>
         $"debe describir las entradas de la lista en «properties.{table}.items»";
 

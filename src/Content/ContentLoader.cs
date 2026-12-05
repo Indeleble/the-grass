@@ -22,7 +22,7 @@ public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithEr
 /// folders is hidden or starts with a dot.
 /// </param>
 /// <param name="tables">The tables of content.</param>
-/// <param name="validators">The cross checks.</param>
+/// <param name="validators">The cross checks, other than those the files of parameters bring.</param>
 /// <param name="mods">The changes of each mod, already read, in the order they load. They change tables only.</param>
 /// <param name="parameters">The files of loose parameters.</param>
 public sealed class ContentLoader(
@@ -70,7 +70,10 @@ public sealed class ContentLoader(
         List<ContentError> errors =
         [
             .. read.SelectMany(file => file.Errors),
-            .. ValidationPipeline.Validate([.. read.Select(file => file.Source)], validators),
+            .. ValidationPipeline.Validate([.. read.Select(file => file.Source)], AllValidators()),
+            // Whether or not there are mods: it is a fault of the schema.
+            .. read.Where(file => file.Binding.Table is not null)
+                .SelectMany(file => LayerTableSchema.ListRulesUnderConditions(file.Source)),
             .. Unclaimed(read.Select(file => file.Binding.DataPath)),
         ];
         var typed = Type(read, errors);
@@ -84,6 +87,9 @@ public sealed class ContentLoader(
             ? Apply(mods, read, typed)
             : new LoadedContent(ContentSet.Create(typed, [BaseOrigin]), []);
     }
+
+    private List<ICrossValidator> AllValidators() =>
+        [.. validators, .. (parameters ?? []).SelectMany(file => file.Validators)];
 
     private IEnumerable<Binding> Bindings() =>
         tables
@@ -107,7 +113,7 @@ public sealed class ContentLoader(
             file => file.Binding.Name, file => file.Source.Data!, StringComparer.Ordinal);
         var modded = new ModdedContent(
             [.. layered.Select(file => (file.Binding.Table!, file.Source))],
-            [.. validators.Select(validator => new WithBaseParameters(validator, parameterData))],
+            [.. AllValidators().Select(validator => new WithBaseParameters(validator, parameterData))],
             layered.ToDictionary(file => file.Binding.Name, file => baseTables[file.Binding.Name], StringComparer.Ordinal));
         var withError = LayerValidator.ApplyMods([.. read.Select(file => file.Source)], layers, modded.Judge);
         var content = new Dictionary<string, object>(modded.Tables, StringComparer.Ordinal);

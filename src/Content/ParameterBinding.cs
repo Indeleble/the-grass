@@ -14,18 +14,24 @@ public sealed class ParameterBinding
         string name,
         string dataPath,
         SchemaMigrations migrations,
-        Func<ContentFile, ICollection<ContentError>, object> build)
+        Func<ContentFile, ICollection<ContentError>, object> build,
+        IReadOnlyList<ICrossValidator> validators)
     {
         Name = name;
         DataPath = dataPath;
         Migrations = migrations;
         Build = build;
+        Validators = validators;
     }
 
     /// <returns>The same binding, which also brings these checks to whoever loads it.</returns>
-    public ParameterBinding CheckedBy(params ICrossValidator[] validators) => throw new NotImplementedException();
+    public ParameterBinding CheckedBy(params ICrossValidator[] validators) =>
+        new(Name, DataPath, Migrations, Build, [.. Validators, .. validators]);
 
     internal string Name { get; }
+
+    /// <summary>The checks the loader runs along with those it is given.</summary>
+    internal IReadOnlyList<ICrossValidator> Validators { get; }
 
     internal string DataPath { get; }
 
@@ -55,7 +61,7 @@ public sealed class ParameterBinding
             var quantities = new QuantityConverter(data.File, data.Document);
             var root = new SourceEntry(name, data.Document.Root!.AsObject(), string.Empty, quantities);
             return new ContentTable<T>([new ContentEntry<T>(name, build(root, errors), ContentLoader.BaseOrigin)]);
-        });
+        }, []);
 }
 
 /// <summary>

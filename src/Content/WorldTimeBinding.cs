@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Time;
 
 namespace TheGrass.Content;
 
-/// <summary>How the parameters of world time are loaded from data/. Both members must be given to the loader.</summary>
+/// <summary>How the parameters of world time are loaded from data/.</summary>
 public static class WorldTimeBinding
 {
     /// <summary>The name of the parameters in the content set, and of their only entry.</summary>
@@ -26,14 +27,10 @@ public static class WorldTimeBinding
     private const int MinutesPerHour = 60;
     private const int MinutesPerDay = 24 * MinutesPerHour;
 
-    // ADR-0002 D1: a step must split half an hour, and therefore also a whole day.
-    private const int SecondsPerHalfHour = 1_800;
-
+    /// <summary>The file, with the rules between its values that its schema cannot write.</summary>
     public static ParameterBinding Parameters =>
-        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => Typed(root.Value));
-
-    /// <summary>The rules between the values that a schema cannot write.</summary>
-    public static ICrossValidator Validator { get; } = new StepRules();
+        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => Typed(root.Value))
+            .CheckedBy(new StepRules());
 
     /// <summary>Reads a time of day written as «hh:mm», from 00:00 to 24:00, as exact seconds of world.</summary>
     public static bool TryParseTimeOfDay(string text, out int secondOfDay)
@@ -71,7 +68,7 @@ public static class WorldTimeBinding
         IntegerOf(values, DaysPerSeason),
         TryParseTimeOfDay(TextOf(values, StartTime), out var start)
             ? start
-            : throw new InvalidOperationException("The start time was not validated: the loader lacks the validator."));
+            : throw new UnreachableException("The loader types the file only after its checks."));
 
     // The schema has bounded it; an integer may still be written as «60.0», which only decimal reads.
     private static int IntegerOf(JsonNode values, string name) => (int)values[name]!.GetValue<decimal>();
@@ -91,17 +88,18 @@ public static class WorldTimeBinding
             var data = tables[Name];
             var values = data.Document.Root!;
             var step = IntegerOf(values, WorldStep);
-            var stepSplitsHalfAnHour = SecondsPerHalfHour % step == 0;
-            if (!stepSplitsHalfAnHour)
+            var isWorldStep = Calendar.IsWorldStep(step);
+            if (!isWorldStep)
             {
-                yield return ErrorAt(data, WorldStep, "debe dividir 1800 s, y con ello también 86400 s");
+                yield return ErrorAt(
+                    data, WorldStep, $"debe dividir {Calendar.SecondsPerHalfHour} s, y con ello también un día entero");
             }
 
             if (!TryParseTimeOfDay(TextOf(values, StartTime), out var start))
             {
                 yield return ErrorAt(data, StartTime, "debe ser una hora «hh:mm»");
             }
-            else if (stepSplitsHalfAnHour && start % step != 0)
+            else if (isWorldStep && !Calendar.FallsOnAStep(start, step))
             {
                 yield return ErrorAt(data, StartTime, $"debe ser múltiplo de «{WorldStep}»");
             }
