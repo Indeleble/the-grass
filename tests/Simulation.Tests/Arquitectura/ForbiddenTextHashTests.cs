@@ -71,6 +71,7 @@ public class ForbiddenTextHashTests
     [InlineData(nameof(GenericComparerHashFixture.DefaultAsDelegate))]
     [InlineData(nameof(GenericComparerHashFixture.TwoLevels))]
     [InlineData(nameof(GenericComparerHashFixture.WrappedInATuple))]
+    [InlineData(nameof(GenericComparerHashFixture.NonGeneric))]
     public void TextHashedByAComparerOfATypeParameter_IsReported(string method)
     {
         AssertReported(typeof(GenericComparerHashFixture), method, StringHash);

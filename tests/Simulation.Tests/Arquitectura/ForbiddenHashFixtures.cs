@@ -313,6 +313,8 @@ internal static class GenericComparerHashFixture
     public static int TwoLevels(string text) => DefaultHasher.Relayed(text);
 
     public static int WrappedInATuple(string text) => DefaultHasher.OfPair(text);
+
+    public static int NonGeneric(IEqualityComparer comparer, string text) => DefaultHasher.ThroughPlain(comparer, text);
 }
 
 internal static class AllowedComparerOfNumbersFixture
@@ -327,6 +329,9 @@ internal static class AllowedComparerOfNumbersFixture
 
     public static int GenericDefault(int number) => DefaultHasher.Of(number) + DefaultHasher.OfPair(number);
 
+    public static int GenericNonGeneric(IEqualityComparer comparer, int number) =>
+        DefaultHasher.ThroughPlain(comparer, number);
+
     public static bool GenericEquality(string text) => DefaultHasher.Same(text);
 }
 
@@ -339,6 +344,8 @@ internal static class DefaultHasher
     public static int Through<T>(IEqualityComparer<T> comparer, T value) => comparer.GetHashCode(value!);
 
     public static Func<T, int> AsDelegate<T>() => value => EqualityComparer<T>.Default.GetHashCode(value!);
+
+    public static int ThroughPlain<T>(IEqualityComparer comparer, T value) => comparer.GetHashCode(value!);
 
     public static int Relayed<T>(T value) => Of(value);
 
