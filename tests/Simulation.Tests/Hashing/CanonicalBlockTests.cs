@@ -115,8 +115,9 @@ public sealed class CanonicalBlockTests
     {
         var writer = new CanonicalWriter();
 
-        Assert.Throws<ArgumentException>(() => writer.WriteBlock<double>([1.0, value]));
+        var error = Assert.Throws<ArgumentException>(() => writer.WriteBlock<double>([1.0, value]));
 
+        Assert.Equal("values", error.ParamName);
         Assert.Equal(0, writer.WrittenBytes.Length);
     }
 

@@ -64,6 +64,16 @@ public sealed class ContentRefColumnTests
         Assert.Equal(expected.WrittenBytes.ToArray(), writer.WrittenBytes.ToArray());
     }
 
+    [Fact]
+    public void Write_ReferenceTheContentCannotName_ThrowsAndWritesNothing()
+    {
+        var writer = new CanonicalWriter();
+
+        Assert.ThrowsAny<Exception>(() => ContentRefColumn.Write(writer, [0, 1], Content("adobe")));
+
+        Assert.Equal(0, writer.WrittenBytes.Length);
+    }
+
     private static byte[] Export(IContentTable<int> content, string[] textIds)
     {
         var writer = new CanonicalWriter();
