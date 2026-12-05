@@ -1,17 +1,17 @@
 # Historia 010: Referencias entre tablas y validaciones cruzadas en orden
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-010-referencias-y-validaciones-cruzadas
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-010
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md` (estado: aprobado), «Pendiente de arquitectura» (puestos contra atributos practicables)
-**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-35b; criterios de ADR-0007 (Decisión 6)
+**Pruebas**: criterios de ADR-0007 (Decisión 6, «Criterios de validación»)
 **Requisitos**: TR-datos-003
 **ADR**: ADR-0007 — Datos y convenciones (estado: aprobado)
 **Resumen del ADR**: tres pasos (esquema, referencias, cruzadas); cada validador cruzado declara las tablas que lee y corren en orden topológico.
@@ -50,6 +50,13 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Datos.ValidationPipelineTests"`, con `ValidationPipeline.Validate` solo como firma. Fallan los 31 casos; líneas que lo muestran:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Content.ValidationPipeline.Validate(...) in src\Content\ValidationPipeline.cs:line 24
+Assert.Throws() Failure ... Expected: typeof(System.InvalidOperationException)  Actual: typeof(System.NotImplementedException)
+Con error! - Con error:    31, Superado:     0, Omitido:     0, Total:    31
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
