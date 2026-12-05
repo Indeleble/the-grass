@@ -29,7 +29,11 @@ public sealed class SchemaValidator
         {
             // The library compiles every expression of the schema here.
             // It gives null, without complaint, for the literal null.
-            _schema = JsonSchema.FromText(schemaText) ?? throw new JsonException("null is not a schema");
+            var schema = JsonSchema.FromText(schemaText) ?? throw new JsonException("null is not a schema");
+
+            // It only follows a "$ref" when some data reaches it, and then throws.
+            _schemaErrors = BrokenReferences(schemaText, schemaFile ?? string.Empty);
+            _schema = _schemaErrors.Count == 0 ? schema : null;
         }
         catch (RegexParseException exception)
         {
@@ -58,8 +62,8 @@ public sealed class SchemaValidator
 
     /// <returns>
     /// Every error of the file, ordered by line and key; empty if the file is valid. A schema that is no
-    /// JSON Schema, or has an expression that does not compile, cannot judge the file: its own errors are
-    /// then the ones returned.
+    /// JSON Schema, or has an expression that does not compile or a "$ref" that leads nowhere, cannot judge
+    /// the file: its own errors are then the ones returned.
     /// </returns>
     public IReadOnlyList<ContentError> Validate(string file, JsoncDocument document)
     {
@@ -89,16 +93,75 @@ public sealed class SchemaValidator
     // only the text of the exception is left.
     private static List<ContentError> ExpressionErrors(string schemaText, string schemaFile, RegexParseException exception)
     {
-        var located = JsoncReader.TryRead(schemaFile, schemaText, out var document, out _)
-            ? new SchemaTree(new ContentFile(schemaFile, document)).InvalidPatterns()
-                .OrderBy(error => error.Line)
-                .ThenBy(error => error.Key, StringComparer.Ordinal)
-                .ToList()
-            : [];
+        var located = TreeOf(schemaText, schemaFile) is { } tree ? InFileOrder(tree.InvalidPatterns()) : [];
         return located.Count > 0
             ? located
             : [new ContentError(schemaFile, null, FileReport.RootKey, ErrorMessages.InvalidExpression(exception.Message))];
     }
+
+    private static List<ContentError> BrokenReferences(string schemaText, string schemaFile) =>
+        TreeOf(schemaText, schemaFile) is { } tree
+            ? InFileOrder(
+                from found in EverySubschema(tree)
+                let reference = tree.BrokenReference(found.Schema) ?? ReferenceFromAnotherBase(found.Schema.Node)
+                where reference is not null
+                select tree.Error(found.Schema.Pointer, found.Key, ErrorMessages.BrokenReference(reference)))
+            : [];
+
+    // The library follows a "$ref" from the nearest "$id", while the project reads it from the root of
+    // the file. Under a subschema with its own "$id" the two differ, so no reference is accepted there.
+    private static string? ReferenceFromAnotherBase(JsonObject schema)
+    {
+        for (JsonNode node = schema; node.Parent is { } parent; node = parent)
+        {
+            if (node is JsonObject members && SchemaTree.TextOf(members["$id"]) is not null)
+            {
+                return SchemaTree.TextOf(schema["$ref"]);
+            }
+        }
+
+        return null;
+    }
+
+    private static SchemaTree? TreeOf(string schemaText, string schemaFile) =>
+        JsoncReader.TryRead(schemaFile, schemaText, out var document, out _)
+            ? new SchemaTree(new ContentFile(schemaFile, document))
+            : null;
+
+    private static List<ContentError> InFileOrder(IEnumerable<ContentError> errors) =>
+        [.. errors.OrderBy(error => error.Line).ThenBy(error => error.Key, StringComparer.Ordinal)];
+
+    // The walk of the tree leaves out "if" and "not", which only ask questions: their references
+    // must lead somewhere too. What is found inside them goes by the key of the field that asks.
+    private static IEnumerable<(Subschema Schema, string Key)> EverySubschema(SchemaTree tree)
+    {
+        var pending = new Queue<(Subschema Schema, string Key)>(
+            tree.Written().Select(written => (written.Schema, written.Key)));
+        var seen = new HashSet<JsonObject>();
+        while (pending.TryDequeue(out var next))
+        {
+            if (!seen.Add(next.Schema.Node))
+            {
+                continue;
+            }
+
+            yield return next;
+            foreach (var inner in Inside(tree, next.Schema))
+            {
+                pending.Enqueue((inner, next.Key));
+            }
+        }
+    }
+
+    private static IEnumerable<Subschema> Inside(SchemaTree tree, Subschema schema) =>
+        SchemaTree.Named(schema, "properties")
+            .Concat(SchemaTree.Named(schema, "$defs"))
+            .Select(member => member.Schema)
+            .Concat(SchemaTree.Contained(schema))
+            .Concat(SchemaTree.Branches(schema))
+            .Concat(SchemaTree.Single(schema, "if"))
+            .Concat(SchemaTree.Single(schema, "not"))
+            .Concat(tree.Target(schema) is { } target ? [target] : []);
 
     // Mandatory in every file of data/, even if its schema forgets to ask for them.
     private static IEnumerable<ContentError> HeaderErrors(FileReport report, JsonObject root)
