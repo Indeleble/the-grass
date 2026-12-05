@@ -1,13 +1,13 @@
 # Historia 021: Deuda del volcado de la superficie de `ModApi`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/numeros-exactos-021-deuda-del-volcado-de-modapi
+> **Rama**: sesion/dev-numeros-021
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
@@ -50,6 +50,26 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModApiSurfaceTests" --logger "console;verbosity=minimal"` → `Con error: 14, Superado: 27, Total: 41`
+
+| Test | El volcado actual dice |
+|---|---|
+| `Describe_ListsOnlyVisibleMembersWithTheirSignatures` | `event System.EventHandler Changed` (sin `?`) |
+| `Describe_ListsGenericConstraintsVarianceAndNullDefaults` | `Name(System.String label = default)` no encontrado con `?` |
+| `Describe_MarksNullableReferencesWhereverTheyAppear` | `event System.EventHandler`1[System.String] Raised` |
+| `Describe_MarksNullableReferencesStoredAsTheContextOfTheType` | `System.String First(System.String left…` |
+| `Describe_TellsNullableGenericConstraintsApart` | `TMaybe Take(TStrict strict, …` |
+| `Describe_ListsProtectedNestedTypesOfOpenTypes` | solo las 2 líneas del tipo exterior |
+| `Describe_MarksReadOnlyMembersOfMutableStructs` | `method System.Int32 Peek()` |
+| `Describe_TellsRefFromRefReadOnly` | `Read(in System.Int32 source)` |
+| `Describe_TellsRefFieldsApart` | línea `field ref …` no encontrada |
+| `Describe_MarksRequiredMembersAndTheConstructorsThatSetThem` | `constructor (System.Int32 size)` |
+| `Describe_MarksObsoleteTypesAndMembers` | `constructor (System.Int32 size)` sin marca |
+| `Describe_TellsStaticAbstractFromStaticVirtual` | `method static System.Int32 Needed()` |
+| `Describe_QuotesTextDefaultsApartFromNull` | `System.String empty = default` |
+| `Describe_ListsTheValuesOfVisibleConstants` | `field const System.Boolean Enabled` sin valor |
+
+Los tests de TD-070 (restricciones, varianza, indexadores, `ref struct`, interfaces, eventos y campos `protected`) pasan desde el principio: la deuda es de cobertura de ramas que ya existían. `Describe_VersionConstantsOfModApi_AreListedWithoutValue` también pasa de entrada: protege la lista cerrada.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
