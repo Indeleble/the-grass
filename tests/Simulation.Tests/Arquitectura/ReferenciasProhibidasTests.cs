@@ -25,6 +25,9 @@ public class ReferenciasProhibidasTests
         [ModApi] = [.. ForbiddenForBoth, Simulation],
     };
 
+    // ModApi takes no external packages: these framework assemblies are all it may reference.
+    private static readonly string[] AllowedForModApi = ["System.Runtime", "System.Collections", "System.Memory"];
+
     [Theory]
     [InlineData(Simulation)]
     [InlineData(ModApi)]
@@ -85,12 +88,36 @@ public class ReferenciasProhibidasTests
         Assert.Contains("System.Runtime", found);
     }
 
-    private static List<string> FindReferences(Assembly assembly, IEnumerable<string> forbiddenNames)
+    [Fact]
+    public void ModApi_SoloReferenciaEnsambladosPermitidos()
     {
-        var references = assembly.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty);
+        var found = FindOutsideAllowList(ReferenceNames(Assembly.Load(ModApi)), AllowedForModApi);
 
-        return FindForbidden(references, forbiddenNames);
+        Assert.Empty(found);
     }
+
+    // A framework name does not open its whole family: System.Reactive is a package.
+    [Theory]
+    [InlineData("Newtonsoft.Json")]
+    [InlineData("System.Reactive")]
+    [InlineData("System.Runtime.Caching")]
+    [InlineData("TheGrass.Simulation")]
+    public void ReferenciaFueraDeLaLista_SeMarca(string reference)
+    {
+        var found = FindOutsideAllowList(["System.Runtime", reference], AllowedForModApi);
+
+        Assert.Equal([reference], found);
+    }
+
+    // Exact names, unlike the banned families.
+    private static List<string> FindOutsideAllowList(IEnumerable<string> references, IEnumerable<string> allowedNames) =>
+        references.Except(allowedNames, StringComparer.Ordinal).ToList();
+
+    private static IEnumerable<string> ReferenceNames(Assembly assembly) =>
+        assembly.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty);
+
+    private static List<string> FindReferences(Assembly assembly, IEnumerable<string> forbiddenNames) =>
+        FindForbidden(ReferenceNames(assembly), forbiddenNames);
 
     private static List<string> FindForbidden(IEnumerable<string> references, IEnumerable<string> forbiddenNames)
     {
