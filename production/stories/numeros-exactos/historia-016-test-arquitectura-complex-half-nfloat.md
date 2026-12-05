@@ -35,7 +35,7 @@
 ## Notas de implementación
 - Se amplía el comprobador de las historias 005 y 015; sin dependencias nuevas.
 - Los tres tipos se prohíben enteros; de `BigInteger`, solo `Log` y `Log10`.
-- Las puertas de CA-N016-5 y 016-6 vienen de la sugerencia 1 de la revisión de la 006 (decisión del usuario, 2026-12-04). `DateTimeOffset`, `Stopwatch`, `TimeProvider` y `RandomNumberGenerator` se prohíben enteros, como `DateTime` y `Random` en la 006. `[PREGUNTA: aplicada la recomendada: System.HashCode se prohíbe entero, porque su semilla cambia en cada proceso con cualquier tipo]`
+- Las puertas de CA-N016-5 y 016-6 vienen de la sugerencia 1 de la revisión de la 006 (decisión del usuario, 2026-12-04). `DateTimeOffset`, `Stopwatch`, `TimeProvider` y `RandomNumberGenerator` se prohíben enteros, como `DateTime` y `Random` en la 006. (confirmado por el usuario, 2026-12-05: System.HashCode se prohíbe entero, porque su semilla cambia en cada proceso con cualquier tipo)
 - El almacén exento del caudal no admite nada de esto.
 - De paso, los comentarios del comprobador y de los fixtures que citan solo ADR-0004 D5/D6 pasan a decir que la lista es más amplia (sugerencia 2 de la revisión de la 015).
 
@@ -79,7 +79,7 @@ Refactor: no hace falta (el de `ForbiddenApiScanner.cs`, deuda, queda fuera).
 - La rama es la de sesión (`sesion/dev-numeros-016`).
 
 **Decisiones propias**:
-- `[PREGUNTA: aplicada la recomendada: System.HashCode se prohíbe entero]` (ya en las notas).
+- (confirmado por el usuario, 2026-12-05: System.HashCode se prohíbe entero) (ya en las notas).
 - Solo se deja pasar el `GetHashCode` marcado `[CompilerGenerated]` (el de los `record`); las lambdas y funciones locales, que también llevan el atributo, sí se miran.
 - `StringComparer.GetHashCode` se prohíbe en sus dos sobrecargas con argumento (`string` y `object`); el hash del propio comparador (`object.GetHashCode()`) no se marca.
 - `EqualityComparer<T>` solo se marca cuando `T` es exactamente `string`; nombre del hallazgo: `System.Collections.Generic.EqualityComparer<System.String>.GetHashCode`.

@@ -70,10 +70,10 @@ Con error! - Con error: 50, Superado: 0, Omitido: 0, Total: 50
 - Implementada en la propia sesión, sin `godot-csharp-specialist` (regla de ahorro de tokens de `sesiones.md`).
 - Manifiesto actualizado de 2026-12-03c a 2026-12-04b: sin efecto en criterios ni alcance.
 - Un fixture estaba mal tras el rojo: `Constant() => 1.5f` con retorno `double` no emite ningún `float` (el compilador pliega la constante). Pasa a devolver `object`, en commit `test` aparte antes del `feat`.
-- [PREGUNTA: aplicada la recomendada] «Almacenar» en un tipo exento es: campos (también arrays) `float`, y en su IL `conv.r4`, `ldelem.r4`, `stelem.r4`, `ldind.r4`, `stind.r4`, `newarr`, `ldelema` y el acceso a sus propios campos. Siguen fallando en él parámetros, retornos, locales, constantes `float`, llamadas ajenas con `float` y `MathF`. La aritmética entre valores ya cargados de su almacén no se distingue en el IL y no se detecta dentro del tipo exento (sí en cualquier otro).
-- [PREGUNTA: aplicada la recomendada] La exención casa por nombre completo exacto; no alcanza a los tipos anidados ni a los generados por el compilador.
-- [PREGUNTA: aplicada la recomendada] `ModApi` se analiza siempre con la lista vacía (manifiesto: sin exenciones), no con la de producción.
-- [PREGUNTA: aplicada la recomendada] De `System.Numerics` solo se prohíben `Vector` y `Vector<T>`, la lista literal de ADR-0004 D6; `Vector2/3/4`, `Quaternion` y `Matrix4x4` no se marcan por su nombre (sí cualquier `float` que crucen sus firmas).
+- (confirmado por el usuario, 2026-12-05) «Almacenar» en un tipo exento es: campos (también arrays) `float`, y en su IL `conv.r4`, `ldelem.r4`, `stelem.r4`, `ldind.r4`, `stind.r4`, `newarr`, `ldelema` y el acceso a sus propios campos. Siguen fallando en él parámetros, retornos, locales, constantes `float`, llamadas ajenas con `float` y `MathF`. La aritmética entre valores ya cargados de su almacén no se distingue en el IL y no se detecta dentro del tipo exento (sí en cualquier otro).
+- (confirmado por el usuario, 2026-12-05) La exención casa por nombre completo exacto; no alcanza a los tipos anidados ni a los generados por el compilador.
+- (confirmado por el usuario, 2026-12-05) `ModApi` se analiza siempre con la lista vacía (manifiesto: sin exenciones), no con la de producción.
+- (confirmado por el usuario, 2026-12-05) De `System.Numerics` solo se prohíben `Vector` y `Vector<T>`, la lista literal de ADR-0004 D6; `Vector2/3/4`, `Quaternion` y `Matrix4x4` no se marcan por su nombre (sí cualquier `float` que crucen sus firmas).
 - El comprobador lee el `.dll` de cada ensamblado desde disco (`Assembly.Location`), la única E/S del test.
 
 ## Dependencias

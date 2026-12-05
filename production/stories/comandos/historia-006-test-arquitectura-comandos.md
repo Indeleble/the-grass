@@ -24,7 +24,7 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C006-1: GIVEN comandos de ejemplo con un campo mutable, un `float`, un `double` en una cantidad, una referencia a clase o un método de negocio THEN el comprobador los señala por nombre; GIVEN `Simulation` THEN ningún comando falla. `ImmutableArray<T>` de structs válidos y `string` no se admiten salvo el primero. `[PREGUNTA: aplicada la recomendada: sin `string` en comandos (referencias por ID entero) y `double` permitido solo si no es una cantidad, con lista nominal vacía]`
+- [ ] CA-C006-1: GIVEN comandos de ejemplo con un campo mutable, un `float`, un `double` en una cantidad, una referencia a clase o un método de negocio THEN el comprobador los señala por nombre; GIVEN `Simulation` THEN ningún comando falla. `ImmutableArray<T>` de structs válidos y `string` no se admiten salvo el primero. (confirmado por el usuario, 2026-12-05: sin `string` en comandos (referencias por ID entero) y `double` permitido solo si no es una cantidad, con lista nominal vacía)
 - [ ] CA-C006-2: GIVEN un tipo de ejemplo que no es manejador y recibe por constructor una interfaz marcada de escritura THEN el test falla nombrándolo; GIVEN `Simulation` THEN pasa.
 - [ ] CA-C006-3: GIVEN los tipos registrados en la etapa `Terrain` THEN coinciden con la lista fija del test (hoy vacía; los sistemas la amplían).
 - [ ] Rendimiento: sin impacto esperado — solo tests.

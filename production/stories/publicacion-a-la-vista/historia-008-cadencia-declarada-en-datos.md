@@ -25,8 +25,8 @@
 
 ## Criterios de aceptación
 - [ ] CA-PUB008-1: GIVEN los textos `diaria` y `paso` WHEN se parsean THEN dan las dos cadencias.
-- [ ] CA-PUB008-2: GIVEN `Diaria`, `PASO`, ` paso `, `semanal`, vacío o nulo THEN se rechazan con `FormatException` (nulo: `ArgumentNullException`) que nombra el texto `[PREGUNTA: aplicada la recomendada: tipos y formatos admitidos]`.
-- [ ] CA-PUB008-3: `default(PublicationCadence)` no es una cadencia válida (valor «sin declarar») y usarlo para publicar lanza `InvalidOperationException` `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-PUB008-2: GIVEN `Diaria`, `PASO`, ` paso `, `semanal`, vacío o nulo THEN se rechazan con `FormatException` (nulo: `ArgumentNullException`) que nombra el texto (confirmado por el usuario, 2026-12-05: tipos y formatos admitidos).
+- [ ] CA-PUB008-3: `default(PublicationCadence)` no es una cadencia válida (valor «sin declarar») y usarlo para publicar lanza `InvalidOperationException` (confirmado por el usuario, 2026-12-05).
 - [ ] CA-PUB008-4: GIVEN un dato `diaria` y otro `paso` falsos THEN el diario va por referencia (forma B) y el de paso se copia (forma A) o por trozo (forma C).
 - [ ] Determinismo: sin impacto.
 - [ ] Rendimiento: la cadencia se resuelve al cargar, no por paso.

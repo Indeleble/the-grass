@@ -13,7 +13,7 @@
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), regla 6 y F4
 **Pruebas**: `docs/10-sistemas/produccion/recursos-y-materiales/pruebas.md`, CA-12
 **Requisitos**: TR-recur-006
-**ADR**: N/A — TR-recur-006 sin ADR; `[PREGUNTA: aplicada la recomendada: instrumentación de prueba sin ADR nuevo, como dice la épica]`. Rigen ADR-0004 (D3) y ADR-0003 (D6)
+**ADR**: N/A — TR-recur-006 sin ADR; (confirmado por el usuario, 2026-12-05: instrumentación de prueba sin ADR nuevo, como dice la épica). Rigen ADR-0004 (D3) y ADR-0003 (D6)
 **Resumen del ADR**: N/A
 **Versión del ADR**: N/A
 **Ensamblado**: Simulation

@@ -27,7 +27,7 @@
 - [ ] CA-PUB015-1: GIVEN `refresco_panel_hz` = 2 y publicaciones a 50x con reloj inyectado WHEN pasan 10 s THEN el valor mostrado cambia como mucho 20 veces y es siempre el de la publicación vigente al vencer el intervalo.
 - [ ] CA-PUB015-2: GIVEN varios campos leídos en un refresco THEN todos tienen el mismo `Step`.
 - [ ] CA-PUB015-3: GIVEN la partida en pausa THEN se mantiene la última publicación.
-- [ ] CA-PUB015-4: un valor de refresco fuera de 1–4 lanza `ArgumentOutOfRangeException`; el límite y el valor llegan como dato tipado `[PREGUNTA: aplicada la recomendada: tipo de excepción; la validación de `data/` es del panel]`.
+- [ ] CA-PUB015-4: un valor de refresco fuera de 1–4 lanza `ArgumentOutOfRangeException`; el límite y el valor llegan como dato tipado (confirmado por el usuario, 2026-12-05: tipo de excepción; la validación de `data/` es del panel).
 - [ ] Determinismo: no toca la simulación.
 - [ ] Rendimiento: sin asignaciones por fotograma.
 

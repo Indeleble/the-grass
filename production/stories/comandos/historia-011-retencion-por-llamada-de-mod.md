@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-C011-1: GIVEN una llamada falsa que emite dos comandos y termina bien THEN los dos entran en la cola del paso siguiente, con origen mod y su emisor.
 - [ ] CA-C011-2: GIVEN una llamada que emite y lanza una excepción, o que el llamante marca como excedida, THEN ninguno entra, el estado no cambia y los comandos de otros mods del mismo paso se aplican.
-- [ ] CA-C011-3: GIVEN una llamada descartada THEN no consume secuencia: la siguiente emisión del mod sigue en la cuenta anterior; abrir una llamada con otra abierta del mismo mod → `InvalidOperationException`. `[PREGUNTA: aplicada la recomendada: lo descartado no consume secuencia]`
+- [ ] CA-C011-3: GIVEN una llamada descartada THEN no consume secuencia: la siguiente emisión del mod sigue en la cuenta anterior; abrir una llamada con otra abierta del mismo mod → `InvalidOperationException`. (confirmado por el usuario, 2026-12-05: lo descartado no consume secuencia)
 - [ ] Determinismo: una excepción determinista de un mod da la misma cola en dos ejecuciones.
 
 ## Notas de implementación

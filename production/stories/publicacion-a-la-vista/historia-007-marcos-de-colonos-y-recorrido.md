@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-PUB007-1: GIVEN colonos sintéticos WHEN se publican THEN `Colonists` va en orden de id y cada marco señala su tramo de `PathVertices` (inicio y número).
 - [ ] CA-PUB007-2: GIVEN un colono parado a mitad del paso THEN su recorrido tiene dos vértices en el mismo punto con instantes distintos; un salto va marcado en `Flags`.
-- [ ] CA-PUB007-3: recorrido válido: entre 1 y 16 vértices con instantes no decrecientes; 0, 17 o más, o un instante decreciente o negativo lanzan `ArgumentException` `[PREGUNTA: aplicada la recomendada: tipo de excepción y mínimo de 1]`.
+- [ ] CA-PUB007-3: recorrido válido: entre 1 y 16 vértices con instantes no decrecientes; 0, 17 o más, o un instante decreciente o negativo lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05: tipo de excepción y mínimo de 1).
 - [ ] CA-PUB007-4: GIVEN una fusión THEN marcos y recorridos son los del paso más nuevo.
 - [ ] Valor de `default`: `default(PathVertex)` = (0, 0, 0); `default(ColonistFrame)` sin vértices.
 - [ ] Determinismo: orden por id.

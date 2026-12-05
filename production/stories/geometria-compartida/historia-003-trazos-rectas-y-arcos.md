@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-GEO003-1: GIVEN cuerda c, flecha f y r_min WHEN se comprueba c²/4 + f² ≥ 2·|f|·r_min THEN el límite exacto se admite y 1 mm más cerrado no; flecha 0 (recta) siempre vale.
-- [ ] CA-GEO003-2: `Stroke` válido: al menos 2 puntos y exactamente puntos − 1 primitivas; |flecha| ≤ media cuerda; dos puntos consecutivos iguales o cualquier incumplimiento lanzan `ArgumentException` `[PREGUNTA: aplicada la recomendada: tipo y puntos coincidentes]`.
+- [ ] CA-GEO003-2: `Stroke` válido: al menos 2 puntos y exactamente puntos − 1 primitivas; |flecha| ≤ media cuerda; dos puntos consecutivos iguales o cualquier incumplimiento lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05: tipo y puntos coincidentes).
 - [ ] CA-GEO003-3: `Anchor` con tipo Ninguno no lleva id; Nodo o Tramo con id ≤ 0 lanza `ArgumentOutOfRangeException`; `default(Anchor)` = Ninguno; `default(Primitive)` = recta.
 - [ ] CA-GEO003-4: un `Stroke` es inmutable: cambiar los arrays de origen no lo cambia.
 - [ ] Determinismo: todo entero.

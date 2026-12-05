@@ -27,7 +27,7 @@
 - [ ] CA-C010-1: GIVEN dos declaraciones del mismo par (tipo, recurso), o una «para todos» y otra de un recurso concreto del mismo tipo, en cualquier orden, THEN error de arranque (`InvalidOperationException`) que nombra tipo, recurso y los dos dueños.
 - [ ] CA-C010-2: GIVEN un cambio sin tipo, con un tipo no declarado o de un emisor que no es el dueño THEN la consulta lo rechaza con su motivo; del dueño declarado, lo acepta.
 - [ ] CA-C010-3: GIVEN un recurso añadido por datos y una declaración «para todos» THEN queda cubierto sin cambiar código.
-- [ ] Tipo de valor: tipo de entrada o salida vacío o fuera de `<sistema>.<nombre>` → `ArgumentException`; declarar con el registro cerrado → `InvalidOperationException`; `default` del identificador de tipo = «sin tipo», siempre rechazado. `[PREGUNTA: aplicada la recomendada]`
+- [ ] Tipo de valor: tipo de entrada o salida vacío o fuera de `<sistema>.<nombre>` → `ArgumentException`; declarar con el registro cerrado → `InvalidOperationException`; `default` del identificador de tipo = «sin tipo», siempre rechazado. (confirmado por el usuario, 2026-12-05)
 
 ## Notas de implementación
 - Declaraciones en código, no en `data/`. La declaración de dueños por un mod está aplazada a la segunda tanda (ADR-0021 D7).

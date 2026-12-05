@@ -57,13 +57,13 @@
 
 ## Decisiones propias
 - Los parámetros sueltos se declaran con `ParameterBinding.Of` y se entregan como una tabla de una sola entrada cuyo ID de texto es su nombre; entran en el hash como cualquier tabla (`ParameterBinding.cs`).
-- Las capas de mods no cambian archivos de parámetros: un cambio dirigido a uno deja el mod «Con error» («la tabla «x» no existe»); los validadores cruzados que los leen juzgan a cada mod con los del juego base (`ContentLoader.cs`, `ParameterBinding.cs`). [PREGUNTA: aplicada la recomendada]
-- Ningún `x-ref` puede nombrar un archivo de parámetros; los suyos sí se comprueban (`ValidationPipeline.cs`). [PREGUNTA: aplicada la recomendada]
-- «La carpeta que ningún cargador reclama» es toda la carpeta de contenido, con subcarpetas, archivos ocultos y la extensión en cualquier caja; los errores van al final, por ruta (`ContentLoader.cs`). Los datos de presentación (012) tendrán que enlazarse en el mismo cargador o ir en otra carpeta. [PREGUNTA: aplicada la recomendada]
-- Un `$ref` solo vale como `#` + puntero a un objeto del mismo archivo, la regla que ya aplica `SchemaConventions`; se comprueba aunque ningún dato llegue a él, también dentro de `if` y `not` (`SchemaValidator.cs`). [PREGUNTA: aplicada la recomendada]
+- Las capas de mods no cambian archivos de parámetros: un cambio dirigido a uno deja el mod «Con error» («la tabla «x» no existe»); los validadores cruzados que los leen juzgan a cada mod con los del juego base (`ContentLoader.cs`, `ParameterBinding.cs`). (El usuario lo deja para más adelante, 2026-12-05: hoy no pueden; pregunta abierta en la historia 014)
+- Ningún `x-ref` puede nombrar un archivo de parámetros; los suyos sí se comprueban (`ValidationPipeline.cs`). (confirmado por el usuario, 2026-12-05)
+- «La carpeta que ningún cargador reclama» es toda la carpeta de contenido, con subcarpetas, archivos ocultos y la extensión en cualquier caja; los errores van al final, por ruta (`ContentLoader.cs`). Los datos de presentación (012) tendrán que enlazarse en el mismo cargador o ir en otra carpeta. (Usuario, 2026-12-05: sigue siendo error, pero se ignorarán los archivos ocultos y los que empiezan por punto: cambio pendiente)
+- Un `$ref` solo vale como `#` + puntero a un objeto del mismo archivo, la regla que ya aplica `SchemaConventions`; se comprueba aunque ningún dato llegue a él, también dentro de `if` y `not` (`SchemaValidator.cs`). (El usuario ha decidido permitir `$ref` entre archivos, 2026-12-05: historia nueva)
 - Los fallos de un esquema se dicen también cuando su archivo de datos no se puede leer (`ValidationPipeline.cs`).
-- Bajo un subesquema con `$id` propio (el `$id` de la raíz no cuenta) no se admite ningún `$ref`, tampoco los que la librería sabría resolver desde ese `$id`, como `#` (`SchemaValidator.cs`). [PREGUNTA: aplicada la recomendada]
-- Las marcas [PREGUNTA] de esta sección están **pendientes de confirmación** del usuario; se cierra con lo aplicado.
+- Bajo un subesquema con `$id` propio (el `$id` de la raíz no cuenta) no se admite ningún `$ref`, tampoco los que la librería sabría resolver desde ese `$id`, como `#` (`SchemaValidator.cs`). (confirmado por el usuario, 2026-12-05)
+- Las marcas de esta sección quedan resueltas por el usuario (2026-12-05); la historia se cerró con lo aplicado.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -111,4 +111,4 @@ Con error! - Con error: 2, Superado: 1, Omitido: 0, Total: 3
 **Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
 
 ## Decisiones fuera del diseño
-- Las de «Decisiones propias» · aplicadas; las marcadas [PREGUNTA], pendientes de confirmación del usuario
+- Las de «Decisiones propias» · aplicadas; las que estaban marcadas, resueltas por el usuario (2026-12-05), según se anota en cada una

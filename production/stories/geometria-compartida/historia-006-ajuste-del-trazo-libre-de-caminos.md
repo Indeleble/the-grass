@@ -27,7 +27,7 @@
 - [ ] CA-GEO006-1: GIVEN muestras sobre una recta con ruido menor que la tolerancia THEN una recta.
 - [ ] CA-GEO006-2: GIVEN quiebros de 90° y de 45° THEN curva de radio mínimo en el quiebro, marcada «ajustada».
 - [ ] CA-GEO006-3: toda salida pasa la comprobación de radio entera y tiene tangencia continua (≤ 1 mm).
-- [ ] CA-GEO006-4: 0 o 1 muestra, o todas iguales, devuelven «sin trazo» (no excepción); muestras repetidas consecutivas se ignoran `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-GEO006-4: 0 o 1 muestra, o todas iguales, devuelven «sin trazo» (no excepción); muestras repetidas consecutivas se ignoran (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: vectores dorados del ajuste.
 - [ ] Rendimiento: sin presupuesto propio; forma parte del fantasma (≤ 2 ms, se mide en la herramienta).
 

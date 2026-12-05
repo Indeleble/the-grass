@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-30 (estado): GIVEN una partida Terminada exportada WHEN se importa THEN es Terminada con el mismo resumen.
 - [ ] CA-EST006-2: el resumen contiene semilla, tamaño, fecha de extinción, días vividos, máxima población, nacidos, fallecidos y último colono con su edad; sin puntuación.
-- [ ] CA-EST006-3: cuentas negativas, nombre vacío o resumen en un estado no Terminada al importar lanzan `InvalidDataException`; `default` del resumen no es válido `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-EST006-3: cuentas negativas, nombre vacío o resumen en un estado no Terminada al importar lanzan `InvalidDataException`; `default` del resumen no es válido (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: entra en el hash.
 - [ ] Rendimiento: sin impacto.
 

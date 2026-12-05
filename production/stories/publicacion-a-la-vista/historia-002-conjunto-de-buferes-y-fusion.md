@@ -27,7 +27,7 @@
 - [ ] CA-PUB002-1: GIVEN la vista toma y devuelve cada publicación WHEN se publican k pasos THEN las recibe todas, en orden de paso, con `TryTakeNext`.
 - [ ] CA-PUB002-2: GIVEN la vista no toma nada WHEN se publican 100 pasos THEN la simulación no espera; las 7 primeras quedan en cola y el resto se fusiona en el búfer propio, con `FirstStep` < `Step`.
 - [ ] CA-PUB002-3: GIVEN pasos fusionados con sucesos y estado falsos THEN los sucesos llegan concatenados en orden de paso, sin perder ninguno, y el estado es el del paso más nuevo.
-- [ ] CA-PUB002-4: GIVEN una publicación devuelta con `Release` WHEN se lee de ella en depuración THEN lanza `InvalidOperationException` (comprobación de `Generation`); devolver dos veces o una no retenida lanza la misma `[PREGUNTA: aplicada la recomendada: el tipo]`.
+- [ ] CA-PUB002-4: GIVEN una publicación devuelta con `Release` WHEN se lee de ella en depuración THEN lanza `InvalidOperationException` (comprobación de `Generation`); devolver dos veces o una no retenida lanza la misma (confirmado por el usuario, 2026-12-05: el tipo).
 - [ ] Determinismo: el patrón de toma de la vista no cambia lo que calcula la simulación.
 - [ ] Rendimiento: el cerrojo solo cubre mover búferes entre colas; sin asignaciones por paso.
 

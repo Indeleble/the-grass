@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-GUA003-1: GIVEN una lista guardada y un registro con los mismos IDs en otro orden de carga THEN `ResolveContentIds` devuelve los enteros de esta ejecución.
-- [ ] CA-GUA003-2: GIVEN un ID renombrado con alias THEN se resuelve al nuevo; un ciclo de alias falla al arrancar con `InvalidOperationException` `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-GUA003-2: GIVEN un ID renombrado con alias THEN se resuelve al nuevo; un ciclo de alias falla al arrancar con `InvalidOperationException` (confirmado por el usuario, 2026-12-05).
 - [ ] CA-GUA003-3: GIVEN varios IDs ausentes en varias tablas THEN la carga se rechaza antes de entrar con todos ellos y el sistema que usa cada uno (resultado de rechazo, no excepción suelta).
 - [ ] CA-GUA003-4: GIVEN un ID nuevo que el guardado no conoce THEN no es un problema.
 - [ ] CA-GUA003-5: una posición ordinal fuera de la lista o un ID repetido en la lista guardada son corrupción: `InvalidDataException`.

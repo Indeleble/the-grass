@@ -25,9 +25,9 @@
 
 ## Criterios de aceptación
 - [ ] CA-PUB001-1: GIVEN publicadores falsos registrados en otro orden WHEN se ejecuta la fase 7 del paso k THEN se llaman en orden ordinal de `PublisherId` y la publicación lleva `Step` = k y `FirstStep` = k.
-- [ ] CA-PUB001-2: GIVEN dos publicadores con el mismo ID WHEN se registran THEN falla al arrancar con `InvalidOperationException` nombrando el ID `[PREGUNTA: aplicada la recomendada: el tipo de excepción; ADR-0010 no lo fija]`.
+- [ ] CA-PUB001-2: GIVEN dos publicadores con el mismo ID WHEN se registran THEN falla al arrancar con `InvalidOperationException` nombrando el ID (confirmado por el usuario, 2026-12-05: el tipo de excepción; ADR-0010 no lo fija).
 - [ ] CA-PUB001-3: GIVEN una publicación escrita WHEN el publicador cambia después su estado de origen THEN la publicación no cambia; solo se lee por `ReadOnlySpan` u objetos inmutables.
-- [ ] CA-PUB001-4: GIVEN una publicación sellada WHEN se intenta escribir en ella en depuración THEN lanza `InvalidOperationException` `[PREGUNTA: aplicada la recomendada: el tipo]`.
+- [ ] CA-PUB001-4: GIVEN una publicación sellada WHEN se intenta escribir en ella en depuración THEN lanza `InvalidOperationException` (confirmado por el usuario, 2026-12-05: el tipo).
 - [ ] Determinismo: publicar no escribe ningún estado.
 - [ ] Rendimiento: sin asignaciones por paso en el escritor una vez dimensionado el búfer.
 

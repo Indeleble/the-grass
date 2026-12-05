@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-E009-1: exportar e importar en una tabla nueva da las mismas filas columna a columna, el mismo `siguiente_id`, los mismos bloques y los índices reconstruidos iguales.
 - [ ] CA-E009-2: N pasos seguidos de altas y bajas = N/2 + exportar + importar + N/2, mismo hash, con muchas bajas antes del corte; ningún id se repite.
-- [ ] CA-E009-3 (parseo): ids no crecientes, id ≤ 0 o ≥ `siguiente_id`, recuento negativo, ordinal de contenido fuera de la lista o datos truncados → `InvalidDataException`, sin modificar el destino; un ID de contenido ausente se informa con su texto. `[PREGUNTA: aplicada la recomendada: excepciones]`
+- [ ] CA-E009-3 (parseo): ids no crecientes, id ≤ 0 o ≥ `siguiente_id`, recuento negativo, ordinal de contenido fuera de la lista o datos truncados → `InvalidDataException`, sin modificar el destino; un ID de contenido ausente se informa con su texto. (confirmado por el usuario, 2026-12-05: excepciones)
 - [ ] Rendimiento: tiempo de importar 10⁶ filas sintéticas anotado.
 
 ## Notas de implementación

@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-B001-1: GIVEN una secuencia fija con `long`, `int`, `byte`, `bool`, `Int128`, `double` (incluido −0), texto y recuento THEN los bytes y el xxHash64 coinciden con vectores dorados; −0 y 0 dan hashes distintos. — `FixedSequence_MatchesGoldenBytesAndHash`
 - [x] CA-B001-2: GIVEN sistemas falsos registrados en distinto orden THEN el hash total combina (identificador, hash) en orden ordinal y es el mismo; cambiar un valor de un sistema cambia su hash y el total, y no el de los demás. — `Compute_TwoSystems_MatchesGoldenHashes`, `Compute_AnyRegistrationOrder_CombinesInOrdinalOrder`, `Compute_OneValueChanged_ChangesOnlyThatSystemAndTheTotal`
-- [x] CA-B001-3 (tipos y parseo): NaN o infinito → `ArgumentException`; texto `null` → `ArgumentNullException`; recuento negativo → `ArgumentOutOfRangeException`; identificador de sistema repetido o vacío → `InvalidOperationException` / `ArgumentException`; texto vacío válido (longitud 0). `Int128` se escribe como dos `long`, primero el bajo; la longitud del texto es un `int32` de bytes. `[PREGUNTA: aplicada la recomendada: excepciones, orden de las mitades y ancho de la longitud]` — `Write_NonFiniteDouble_ThrowsAndWritesNothing`, `Write_NullText_ThrowsAndWritesNothing`, `WriteCount_Negative_ThrowsAndWritesNothing`, `Constructor_RepeatedId_Throws`, `Constructor_EmptyId_Throws`, `Write_EmptyText_WritesLengthZero`, `Write_NegativeInt128_WritesTwosComplementHalves`
+- [x] CA-B001-3 (tipos y parseo): NaN o infinito → `ArgumentException`; texto `null` → `ArgumentNullException`; recuento negativo → `ArgumentOutOfRangeException`; identificador de sistema repetido o vacío → `InvalidOperationException` / `ArgumentException`; texto vacío válido (longitud 0). `Int128` se escribe como dos `long`, primero el bajo; la longitud del texto es un `int32` de bytes. (confirmado por el usuario, 2026-12-05: excepciones, orden de las mitades y ancho de la longitud) — `Write_NonFiniteDouble_ThrowsAndWritesNothing`, `Write_NullText_ThrowsAndWritesNothing`, `WriteCount_Negative_ThrowsAndWritesNothing`, `Constructor_RepeatedId_Throws`, `Constructor_EmptyId_Throws`, `Write_EmptyText_WritesLengthZero`, `Write_NegativeInt128_WritesTwosComplementHalves`
 - [x] Determinismo: independiente de la cultura y del orden de bytes de la máquina. — `FixedSequence_UnderAnotherCulture_MatchesGoldenHash`; bytes dorados escritos con `BinaryPrimitives` little-endian (no se ha ejecutado en una máquina big-endian)
 
 ## Notas de implementación
@@ -58,9 +58,9 @@ En los tests que esperan otra excepción: `Actual: typeof(System.NotImplementedE
 **Coste por MB** (manifiesto): ~0,24 ms/MB (≈ 4 GB/s) en Release, escribiendo 64 MB de `long` uno a uno y calculando el hash por sistema y total; medido con un test temporal que no se guarda, en la máquina de desarrollo, con el búfer ya crecido.
 
 ## Decisiones propias
-- `Write(ReadOnlySpan<byte>)` escribe los bytes tal cual, sin longitud (quien la necesite usa `WriteCount`). `[PREGUNTA: aplicada la recomendada]`
-- Un texto con un sustituto UTF-16 suelto es error (`ArgumentException`), para que dos textos distintos no den los mismos bytes. `[PREGUNTA: aplicada la recomendada]`
-- Total = xxHash64 de: número de sistemas y, por sistema en orden ordinal, identificador y hash (como `long`). Semilla 0 en todos los hashes. `[PREGUNTA: aplicada la recomendada]`
+- `Write(ReadOnlySpan<byte>)` escribe los bytes tal cual, sin longitud (quien la necesite usa `WriteCount`). (confirmado por el usuario, 2026-12-05)
+- Un texto con un sustituto UTF-16 suelto es error (`ArgumentException`), para que dos textos distintos no den los mismos bytes. (confirmado por el usuario, 2026-12-05)
+- Total = xxHash64 de: número de sistemas y, por sistema en orden ordinal, identificador y hash (como `long`). Semilla 0 en todos los hashes. (confirmado por el usuario, 2026-12-05)
 - `StateHasher` recibe los sistemas en el constructor y valida allí los identificadores; el identificador se lee una sola vez. Reutiliza un búfer en memoria por sistema.
 - Nombres añadidos a los de ADR-0002: `CanonicalWriter` (`WrittenBytes`, `ComputeHash`, `Reset`), `StateHasher.Compute`, `StateHash`, `SystemHash`; namespace `TheGrass.Simulation.Hashing` (según la historia).
 

@@ -27,13 +27,13 @@
 - [ ] CA-GUA002-1: GIVEN un sistema falso con estado y un índice derivado WHEN se exporta, importa en uno nuevo y reconstruye THEN los dos dan el mismo hash y el índice reconstruido es igual al incremental.
 - [ ] CA-GUA002-2: GIVEN la copia de `CaptureForSave` y un cambio posterior del sistema vivo THEN `WriteState` y `ExportState` de la copia dan los bytes del momento de la copia.
 - [ ] CA-GUA002-3: GIVEN una `StateVersion` guardada mayor que la del sistema THEN `ImportState` rechaza con `InvalidDataException` que nombra el sistema; una anterior soportada se convierte en memoria.
-- [ ] CA-GUA002-4: una versión menor que 1 es inválida y lanza lo mismo `[PREGUNTA: aplicada la recomendada: versiones desde 1 y tipo de excepción]`.
+- [ ] CA-GUA002-4: una versión menor que 1 es inválida y lanza lo mismo (confirmado por el usuario, 2026-12-05: versiones desde 1 y tipo de excepción).
 - [ ] Determinismo: dos exportaciones del mismo estado dan los mismos bytes.
 - [ ] Rendimiento: sin impacto por paso.
 
 ## Notas de implementación
 - Interfaces de ADR-0012: `ISavableState`, `ISaveSnapshot`, `ILoadContext` (su resolución de IDs es la historia 003).
-- `[PREGUNTA: aplicada la recomendada: la interfaz completa, con `CaptureForSave`, desde la primera historia; el guardado en segundo plano que la aprovecha es del vertical slice]`
+- (confirmado por el usuario, 2026-12-05: la interfaz completa, con `CaptureForSave`, desde la primera historia; el guardado en segundo plano que la aprovecha es del vertical slice)
 
 ## Fuera de alcance
 - Historia 003: IDs de contenido. Historia 004: coordinador.
@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/guardado-y-carga/historia-001-lector-canonico.md; épica bucle-y-hash (`IHashableState`)
-- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Saving/` `[PREGUNTA: aplicada la recomendada: namespace TheGrass.Simulation.Saving]`.
+- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Saving/` (confirmado por el usuario, 2026-12-05: namespace TheGrass.Simulation.Saving).
 - Desbloquea: historias 003 y 004; el guardado de cada sistema
 
 ## Definición de hecho (copiada de CLAUDE.md)

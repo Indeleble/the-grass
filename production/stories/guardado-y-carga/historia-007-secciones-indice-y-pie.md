@@ -27,7 +27,7 @@
 - [ ] CA-GUA007-1: GIVEN secciones de varios sistemas WHEN se escriben y leen en un `Stream` en memoria THEN el orden y el contenido son los de D4 y el pie lleva el hash total y por sistema.
 - [ ] CA-GUA007-2: archivo sin cola válida: truncado, rechazo.
 - [ ] CA-GUA007-3: `presentacion` ausente o dañada: la carga sigue y se informa; `registro-ordenes` dañado: registro vacío y se informa.
-- [ ] CA-GUA007-4: dos secciones con el mismo ID fallan al escribir (`InvalidOperationException` `[PREGUNTA: aplicada la recomendada]`).
+- [ ] CA-GUA007-4: dos secciones con el mismo ID fallan al escribir (`InvalidOperationException` (confirmado por el usuario, 2026-12-05)).
 - [ ] CA-GUA007-5: el índice guarda la posición absoluta de cada sección, de modo que un `metadatos` dañado (longitud incluida) no impide encontrar las demás.
 - [ ] Determinismo: dos guardados del mismo estado dan los mismos bytes.
 - [ ] Rendimiento: sin impacto por paso.

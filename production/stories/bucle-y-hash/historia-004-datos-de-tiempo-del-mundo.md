@@ -111,4 +111,4 @@ dotnet test TheGrass.sln                       Presentation.Tests 55/55 · Simul
 **Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, ejecutado en la sesión de desarrollo, sin cambios obligatorios. Sugerencias 1 (regla de 1800 s duplicada) y 2 (el validador se pasa aparte): las anota la sesión principal como deuda técnica. Sugerencia 3: descartada. · **Captura revisada por**: N/A
 
 ## Decisiones fuera del diseño
-- Las de «Decisiones propias» (en `src/Content/WorldTimeBinding.cs` y `data/partida/tiempo/tiempo.schema.json`) · se cierra con lo aplicado, 2026-12-05; **pendientes de confirmación expresa del usuario**.
+- Las de «Decisiones propias» (en `src/Content/WorldTimeBinding.cs` y `data/partida/tiempo/tiempo.schema.json`) · se cierra con lo aplicado, 2026-12-05; (confirmado por el usuario, 2026-12-05).

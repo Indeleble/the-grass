@@ -30,7 +30,7 @@
 - [ ] Rendimiento: sin impacto.
 
 ## Notas de implementación
-- Las celdas las entrega el dueño. `[PREGUNTA: aplicada la recomendada: reparto entero igual entre sus celdas si la especificación no fija otro]`
+- Las celdas las entrega el dueño. (confirmado por el usuario, 2026-12-05: reparto entero igual entre sus celdas si la especificación no fija otro)
 
 ## Fuera de alcance
 - Vaciado pedido por el jugador: logística.

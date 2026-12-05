@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-GUA001-1: GIVEN valores límite de cada tipo (`long`, `int`, `byte`, `bool`, `Int128`, `double`, texto, bytes, contador) escritos con el escritor canónico WHEN se leen THEN son idénticos bit a bit.
-- [ ] CA-GUA001-2: `NaN` o infinito al leer un `double`, un `bool` distinto de 0/1, un contador negativo, un texto que no es UTF-8 válido o un final prematuro lanzan `InvalidDataException` `[PREGUNTA: aplicada la recomendada: el tipo de excepción; ADR-0012 no lo fija]`.
+- [ ] CA-GUA001-2: `NaN` o infinito al leer un `double`, un `bool` distinto de 0/1, un contador negativo, un texto que no es UTF-8 válido o un final prematuro lanzan `InvalidDataException` (confirmado por el usuario, 2026-12-05: el tipo de excepción; ADR-0012 no lo fija).
 - [ ] CA-GUA001-3: un contador mayor que los bytes restantes se rechaza antes de reservar memoria.
 - [ ] CA-GUA001-4: texto vacío es válido y distinto de ausente; no hay nulos.
 - [ ] Determinismo: la lectura no depende de la cultura ni del equipo.

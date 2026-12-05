@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-GEO013-1: GIVEN un evaluador de prueba WHEN lo llaman el manejador y un «lector de captura» falso con el mismo estado THEN misma evaluación y misma huella; la ejecución del comando con otra huella se rechaza entera.
 - [ ] CA-GEO013-2: cambiar clase, código de motivo, orden de partes o coste necesario cambia la huella; cambiar un número de un motivo o una nota, no.
-- [ ] CA-GEO013-3: `default(Fingerprint)` no es una huella válida y nunca coincide `[PREGUNTA: aplicada la recomendada]`; un código de motivo vacío lanza `ArgumentException`.
+- [ ] CA-GEO013-3: `default(Fingerprint)` no es una huella válida y nunca coincide (confirmado por el usuario, 2026-12-05); un código de motivo vacío lanza `ArgumentException`.
 - [ ] CA-GEO013-4: el test de arquitectura falla si un evaluador recibe algo que no sea interfaz de lectura; el hash del estado no cambia al evaluar.
 - [ ] Determinismo: mismo plano y lecturas, misma huella.
 - [ ] Rendimiento: sin presupuesto aquí (consulta < 100 ms se mide en la herramienta).

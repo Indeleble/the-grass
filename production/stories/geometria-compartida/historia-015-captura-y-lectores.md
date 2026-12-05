@@ -24,7 +24,7 @@
 - Límite: captura ≤ 0,5 ms (provisional).
 
 ## Criterios de aceptación
-- [ ] CA-GEO015-1: GIVEN un estado publicado THEN los lectores de la captura dan los mismos valores que los del estado en las celdas capturadas; fuera de ellas, `ArgumentOutOfRangeException` `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-GEO015-1: GIVEN un estado publicado THEN los lectores de la captura dan los mismos valores que los del estado en las celdas capturadas; fuera de ellas, `ArgumentOutOfRangeException` (confirmado por el usuario, 2026-12-05).
 - [ ] CA-GEO015-2: un trozo con la misma versión se reutiliza de la captura anterior.
 - [ ] CA-GEO015-3: la captura lleva el paso de su publicación y no cambia después.
 - [ ] Determinismo: capturar no cambia el hash.

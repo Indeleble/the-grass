@@ -27,7 +27,7 @@
 - [ ] CA-C008-1 (CA-15b): GIVEN órdenes del jugador y comandos de un sistema y un mod falsos WHEN se aplican THEN el registro contiene solo las órdenes, con su paso, secuencia y resultado.
 - [ ] CA-C008-2 (CA-15f a1, a2, e): GIVEN O1 que un dueño falso hace fallar y O2 que depende de O1 THEN las dos se rechazan sin cambiar el estado y quedan registradas como rechazadas, en ese orden; GIVEN O1 retirada antes THEN no está en el registro y solo está O2.
 - [ ] CA-C008-3 (CA-15, CA-15f c): GIVEN un registro WHEN se repite desde el mismo estado inicial THEN cada orden se aplica en su paso, con el mismo resultado, y el estado final de los dobles es idéntico.
-- [ ] Tipo de valor: un registro cuyo paso retrocede o cuya secuencia no crece se rechaza al cargar para repetir (`InvalidOperationException`); un registro vacío es válido. `[PREGUNTA: aplicada la recomendada]`
+- [ ] Tipo de valor: un registro cuyo paso retrocede o cuya secuencia no crece se rechaza al cargar para repetir (`InvalidOperationException`); un registro vacío es válido. (confirmado por el usuario, 2026-12-05)
 
 ## Notas de implementación
 - La comparación con el hash real del estado (paso k + 1.000) se hace en bucle-y-hash (historia 022); aquí, igualdad del estado de los dobles.

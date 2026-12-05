@@ -33,7 +33,7 @@
 
 ## Notas de implementación
 - «Sin partida» y «Creando» no tienen pasos: las transiciones son llamadas del orquestador y del anfitrión; en curso, por comando.
-- `[PREGUNTA: aplicada la recomendada: carpeta src/Simulation/GameStatus/]`
+- (confirmado por el usuario, 2026-12-05: carpeta src/Simulation/GameStatus/)
 
 ## Fuera de alcance
 - Confirmaciones y pantallas: Presentación. Orquestador: historia 004.
