@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-067: el volcado distingue la nulabilidad, los tipos anidados `protected`, `readonly` en miembros de un struct mutable y `ref readonly`, `required`, `[Obsolete]`, `static abstract` frente a `static virtual` y un valor por defecto `""` frente a `null`.
-- [ ] TD-068: se anotan los valores de las constantes públicas salvo una lista cerrada (`DetMath.Version`, `ModApiInfo.Version`).
-- [ ] TD-070: tienen test las ramas del volcado: restricciones `class`, `new()`, de tipo y de varianza, indexadores, `ref struct`, interfaces, eventos y campos `protected`.
+- [x] TD-067: el volcado distingue la nulabilidad, los tipos anidados `protected`, `readonly` en miembros de un struct mutable y `ref readonly`, `required`, `[Obsolete]`, `static abstract` frente a `static virtual` y un valor por defecto `""` frente a `null`. — `Describe_MarksNullable*`, `Describe_TellsNullableGenericConstraintsApart`, `Describe_ListsProtectedNestedTypesOfOpenTypes`, `Describe_MarksReadOnlyMembersOfMutableStructs`, `Describe_TellsRef*`, `Describe_MarksRequiredMembersAndTheConstructorsThatSetThem`, `Describe_MarksObsoleteTypesAndMembers`, `Describe_TellsStaticAbstractFromStaticVirtual`, `Describe_QuotesTextDefaultsApartFromNull`. Límite: no se ve la nulabilidad dentro de la lista de bases ni de las restricciones de tipo.
+- [x] TD-068: se anotan los valores de las constantes públicas salvo una lista cerrada (`DetMath.Version`, `ModApiInfo.Version`). — `Describe_ListsTheValuesOfVisibleConstants`, `Describe_VersionConstantsOfModApi_AreListedWithoutValue`
+- [x] TD-070: tienen test las ramas del volcado: restricciones `class`, `new()`, de tipo y de varianza, indexadores, `ref struct`, interfaces, eventos y campos `protected`. — `Describe_ListsReferenceConstructorAndTypeConstraints`, `Describe_ListsVarianceWithoutConstraints`, `Describe_ListsIndexersWithTheirParameters`, `Describe_ListsRefStructs`, `Describe_ListsInterfacesWithTheirBaseInterfacesAndEvents`, `Describe_ListsProtectedFieldsAndEventsOfOpenTypes`
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04; adelantada el 2026-12-05 sin esperar a `IMod` (decisión del usuario: centrarse en la deuda). Se prueba con tipos de ejemplo en los tests.
@@ -71,13 +71,29 @@ N/A — implementar contra los criterios de aceptación
 
 Los tests de TD-070 (restricciones, varianza, indexadores, `ref struct`, interfaces, eventos y campos `protected`) pasan desde el principio: la deuda es de cobertura de ramas que ya existían. `Describe_VersionConstantsOfModApi_AreListedWithoutValue` también pasa de entrada: protege la lista cerrada.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → `Con error: 0, Superado: 1763, Total: 1763`. `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios.
+
+**Versión de `ModApi`**: 0.2.0 → 0.2.1 (PARCHE, ADR-0021 D6). La superficie no cambia; la única línea dorada distinta es por el formato: `RationalAccumulator property System.Int64 Remainder { get; }` → `{ readonly get; }` (el compilador marca así el `get` automático de un struct mutable). La versión de ensamblado sigue en 0.2.0.0.
+
+**Soak**: no aplica (no cambia la simulación).
+
+**Revisión** (2026-12-05, sin subagentes, misma sesión): APPROVED WITH SUGGESTIONS. Corregido en ella: los caracteres de control se escribían crudos (`test` y `fix` propios).
+
+## Decisiones propias
+- Marcas del volcado: `?`, `class?`, `notnull`, `ref`/`ref readonly`, `readonly`, `required`, `sets-required`, `obsolete`/`obsolete-error` (el mensaje no se anota), `static abstract`/`static virtual`.
+- El `[Obsolete]` que pone el compilador (constructores con `required`, `ref struct`) se ignora, reconocido por su mensaje.
+- Texto y `char` van entre comillas y escapados; `null` y `default` siguen escribiéndose `default`.
+- Se anotan también las constantes `protected` visibles y las `const decimal`.
+- La lista cerrada sin valor está en `ModApiSurface.UnrecordedValues`.
+- La lista dorada pasó a `ModApiSurfaceGolden` (`AssertMatches`, `Find`); los nombres de tipo y los parámetros genéricos, a `SurfaceTypeName` dentro de `ModApiSurface.cs`.
+- `ModApiSurface` (unas 330 líneas) y la clase de tests pasan del umbral orientativo de 300: un método por clase de miembro, y separar los fixtures habría pedido un séptimo archivo.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-017-version-de-modapi-vigilada.md
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
