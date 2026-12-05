@@ -31,6 +31,7 @@
 - [ ] Rendimiento: ver historia 011.
 
 ## Notas de implementación
+- De la 023 (2026-12-05): todo `.jsonc` de la carpeta de contenido tiene que tener cargador; los datos de presentación se enlazan en el mismo cargador o van en otra carpeta. La convención `.schema.json` está escrita en `ParameterBinding.cs` y en `TableBinding.cs`: unificarla si se tocan.
 - Los tipos concretos de presentación los define quien referencia `Content` (`Game`); el mecanismo es genérico.
 - CA-RC012-3: [decisión del usuario, 2026-12-03: confirmada la recomendada: los datos de presentación no entran en el hash de simulación; ADR-0007 solo excluye expresamente los ajustes del jugador]
 - Los ajustes del jugador quedan fuera.
