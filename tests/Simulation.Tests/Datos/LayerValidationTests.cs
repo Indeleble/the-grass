@@ -436,6 +436,33 @@ public class LayerValidationTests
         Assert.Contains("esquema", error.Reason);
     }
 
+    // CA-RC025-2: the schema is rewritten before it is compiled, so its lines would mislead.
+    [Fact]
+    public void TryBuild_SchemaWithAnExpressionThatDoesNotCompile_GivesNoLine()
+    {
+        var schema = Schema.Replace("\"humo\": { \"type\": \"integer\" }", "\"humo\": { \"patternProperties\": { \"(\": { } } }");
+
+        var built = LayerValidator.TryBuild(
+            [new LayeredTable(TableName, schema, TypedTable)], [Base()], out _, out var withError);
+
+        Assert.False(built);
+        Assert.All(Assert.Single(withError).Errors, error => Assert.Equal((TableName, null), (error.File, error.Line)));
+    }
+
+    // CA-RC025-2: a schema with its own "$id" is compiled twice, once for one entry and once for the list.
+    [Fact]
+    public void TryBuild_SchemaWithAnId_TakesTheBaseGame()
+    {
+        const string dialect = "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",";
+        var schema = Schema.Replace(dialect, $"{dialect} \"$id\": \"https://thegrass.test/recursos\",");
+        var table = new LayeredTable(TableName, schema, TypedTable);
+
+        var (_, first) = BuildWith(table, Base());
+        var (_, second) = BuildWith(table, Base());
+
+        Assert.Empty(Describe(first.Concat(second)));
+    }
+
     // CA-RC025-2: a schema that does not ask for objects still cannot let anything else into a table.
     [Fact]
     public void TryBuild_EntryThatIsNoObject_ReportsItsLine()
