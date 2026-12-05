@@ -10,6 +10,16 @@ namespace TheGrass.Content;
 /// <summary>An object of a schema and the JSON pointer of its place in the file.</summary>
 internal sealed record Subschema(JsonObject Node, string Pointer);
 
+/// <summary>A subschema where the file writes it.</summary>
+/// <param name="Schema">The subschema.</param>
+/// <param name="Path">The names of the fields that lead to it, as errors show them; empty at the root.</param>
+/// <param name="Property">Its name when it is a member of "properties"; null otherwise.</param>
+/// <param name="Surrounding">What is written around it about the same value and always applies.</param>
+internal sealed record WrittenSubschema(Subschema Schema, string Path, string? Property, IReadOnlyList<Subschema> Surrounding)
+{
+    public string Key => Path.Length == 0 ? "$" : Path;
+}
+
 /// <summary>Navigation of one schema file through the keywords that lead to other subschemas.</summary>
 internal sealed class SchemaTree(ContentFile file)
 {
@@ -50,11 +60,34 @@ internal sealed class SchemaTree(ContentFile file)
         }
     }
 
-    /// <returns>The subschemas that describe the values inside a list or a map.</returns>
+    /// <returns>True if a mark of the project, such as "x-cita", is set on the subschema.</returns>
+    public static bool IsMarked(JsonObject schema, string mark) =>
+        schema[mark] is JsonValue value && value.TryGetValue(out bool set) && set;
+
+    /// <returns>An error for each subschema where the mark is written as neither true nor false.</returns>
+    public IEnumerable<ContentError> MalformedMarks(string mark) =>
+        Written()
+            .Where(written => written.Schema.Node.ContainsKey(mark) && !IsBoolean(written.Schema.Node[mark]))
+            .Select(written => Error(written.Schema.Pointer, written.Key, ErrorMessages.MarkNotBoolean(mark)));
+
+    private static bool IsBoolean(JsonNode? node) => node is JsonValue value && value.TryGetValue(out bool _);
+
+    /// <returns>An error for each key of "patternProperties" that is not a regular expression.</returns>
+    public IEnumerable<ContentError> InvalidPatterns() =>
+        from written in Written()
+        from member in Named(written.Schema, "patternProperties")
+        where !IsPattern(member.Name)
+        select Error(member.Schema.Pointer, written.Key, ErrorMessages.InvalidPattern(member.Name));
+
+    /// <returns>The subschemas that describe what is inside a list or a map: its values and its keys.</returns>
     public static IEnumerable<Subschema> Contained(Subschema schema) =>
         Single(schema, "items")
             .Concat(Listed(schema, "prefixItems"))
+            .Concat(Single(schema, "contains"))
+            .Concat(Single(schema, "unevaluatedItems"))
             .Concat(Single(schema, "additionalProperties"))
+            .Concat(Single(schema, "unevaluatedProperties"))
+            .Concat(Single(schema, "propertyNames"))
             .Concat(Named(schema, "patternProperties").Select(member => member.Schema));
 
     /// <returns>The subschemas that also describe the same value. "if" and "not" only ask questions.</returns>
@@ -63,16 +96,31 @@ internal sealed class SchemaTree(ContentFile file)
             .Concat(Listed(schema, "anyOf"))
             .Concat(Listed(schema, "oneOf"))
             .Concat(Single(schema, "then"))
-            .Concat(Single(schema, "else"));
+            .Concat(Single(schema, "else"))
+            .Concat(Named(schema, "dependentSchemas").Select(member => member.Schema));
 
     public static IEnumerable<Subschema> ForMember(Subschema schema, string name)
     {
         var declared = Named(schema, "properties").Where(member => member.Name == name)
             .Concat(Named(schema, "patternProperties")
-                .Where(member => Regex.IsMatch(name, member.Name, RegexOptions.CultureInvariant)))
+                .Where(member => IsPattern(member.Name) && Matches(name, member.Name)))
             .Select(member => member.Schema)
             .ToList();
         return declared.Count > 0 ? declared : Single(schema, "additionalProperties");
+    }
+
+    /// <returns>False if a key of "patternProperties" is not a regular expression.</returns>
+    public static bool IsPattern(string pattern)
+    {
+        try
+        {
+            Matches(string.Empty, pattern);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     public static IEnumerable<Subschema> ForElement(Subschema schema, int index)
@@ -85,12 +133,58 @@ internal sealed class SchemaTree(ContentFile file)
     public string? BrokenReference(Subschema schema) =>
         TextOf(schema.Node[Reference]) is { } reference && Follow(reference) is null ? reference : null;
 
+    /// <returns>Every subschema written in the file. A definition appears where it is written, not where it is used.</returns>
+    public IEnumerable<WrittenSubschema> Written() =>
+        Root is { } root ? Walk(new WrittenSubschema(root, string.Empty, null, [])) : [];
+
     /// <returns>Every subschema that describes the same value as the given one, itself first.</returns>
-    public IReadOnlyList<Subschema> SameValue(Subschema schema)
+    public IReadOnlyList<Subschema> SameValue(Subschema schema) => Reached([schema], Branches);
+
+    /// <returns>The given subschemas and those that hold wherever they do, through "$ref" and "allOf".</returns>
+    public IReadOnlyList<Subschema> AlwaysApplying(IEnumerable<Subschema> schemas) =>
+        Reached(schemas, schema => Listed(schema, "allOf"));
+
+    private IEnumerable<WrittenSubschema> Walk(WrittenSubschema written)
+    {
+        var applying = AlwaysApplying(written.Surrounding.Prepend(written.Schema));
+        return Inside(written, applying).SelectMany(Walk).Prepend(written);
+    }
+
+    private static IEnumerable<WrittenSubschema> Inside(WrittenSubschema written, IReadOnlyList<Subschema> applying)
+    {
+        var (schema, path) = (written.Schema, written.Path);
+        var properties = Named(schema, "properties").Select(member => new WrittenSubschema(
+            member.Schema,
+            path.Length == 0 ? member.Name : $"{path}.{member.Name}",
+            member.Name,
+            [.. applying.SelectMany(part => Named(part, "properties"))
+                .Where(other => other.Name == member.Name)
+                .Select(other => other.Schema)]));
+        var definitions = Named(schema, "$defs")
+            .Select(member => new WrittenSubschema(member.Schema, $"$defs.{member.Name}", null, []));
+        var contained = Contained(schema)
+            .Select(inner => new WrittenSubschema(inner, path, null, SamePlace(schema, inner, applying)));
+        var branches = Branches(schema).Select(branch => new WrittenSubschema(branch, path, null, applying));
+        return properties.Concat(definitions).Concat(contained).Concat(branches);
+    }
+
+    /// <returns>What the other subschemas write in the place where the owner writes the inner one.</returns>
+    private static List<Subschema> SamePlace(Subschema owner, Subschema inner, IEnumerable<Subschema> others)
+    {
+        var place = inner.Pointer[owner.Pointer.Length..];
+        return [.. others.SelectMany(other => Contained(other)
+            .Where(candidate => candidate.Pointer[other.Pointer.Length..] == place))];
+    }
+
+    private List<Subschema> Reached(IEnumerable<Subschema> from, Func<Subschema, IEnumerable<Subschema>> next)
     {
         var found = new List<Subschema>();
         var seen = new HashSet<JsonObject>();
-        Gather(schema);
+        foreach (var schema in from)
+        {
+            Gather(schema);
+        }
+
         return found;
 
         void Gather(Subschema current)
@@ -106,12 +200,14 @@ internal sealed class SchemaTree(ContentFile file)
                 Gather(target);
             }
 
-            foreach (var branch in Branches(current))
+            foreach (var other in next(current))
             {
-                Gather(branch);
+                Gather(other);
             }
         }
     }
+
+    private static bool Matches(string name, string pattern) => Regex.IsMatch(name, pattern, RegexOptions.CultureInvariant);
 
     // Only references into the same file: "#" followed by a JSON pointer.
     private Subschema? Follow(string reference)

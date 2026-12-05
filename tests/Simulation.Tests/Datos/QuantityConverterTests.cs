@@ -112,6 +112,53 @@ public class QuantityConverterTests
         Assert.Throws<ArgumentException>(() => converter.TryVolume(PointerTo("masa_kg"), out _, out _));
     }
 
+    // CA-RC019-2: the name of a flow ends in a unit of time, but it is not a time.
+    [Theory]
+    [InlineData("caudal_m3_h")]
+    [InlineData("velocidad_m_s")]
+    [InlineData("tasa_carga_kg_s")]
+    [InlineData("caudal_l_s")]
+    [InlineData("lluvia_mm_h")]
+    [InlineData("caudal_m3_h_mundo")]
+    [InlineData("m_s")]
+    [InlineData("calor_desgaste_por_grado_h")]
+    [InlineData("tasa_acarreo_t_h")]
+    [InlineData("tasa_acarreo_t_h_mundo")]
+    [InlineData("produccion_ud_h")]
+    [InlineData("consumo_ud_s")]
+    public void TryDuration_FieldNamedAsAFlow_Throws(string field)
+    {
+        var converter = Read(field, "1");
+
+        Assert.Throws<ArgumentException>(() => converter.TryDuration(PointerTo(field), out _, out _));
+    }
+
+    // CA-RC019-2: the boundary. A word that only looks like part of a unit does not make a flow.
+    [Theory]
+    [InlineData("t_llenado_s")]
+    [InlineData("paso_mundo_s")]
+    [InlineData("jornada_max_h")]
+    [InlineData("programa_s")]
+    [InlineData("t_s")]
+    [InlineData("tiempo_por_unidad_s")]
+    [InlineData("jornada_referencia_h")]
+    [InlineData("duracion_dia_real_s")]
+    [InlineData("delta_fotograma_max_s")]
+    [InlineData("duracion_grado_alto_h")]
+    public void TryDuration_FieldNamedAsATime_Converts(string field)
+    {
+        Assert.True(Read(field, "1").TryDuration(PointerTo(field), out _, out _));
+    }
+
+    // CA-RC019-2: the same holds for any amount, such as a density read as a volume.
+    [Fact]
+    public void TryVolume_FieldNamedAsAQuotient_Throws()
+    {
+        var converter = Read("densidad_kg_m3", "1");
+
+        Assert.Throws<ArgumentException>(() => converter.TryVolume(PointerTo("densidad_kg_m3"), out _, out _));
+    }
+
     // CA-RC006-3
     [Theory]
     [InlineData("0.25", 1L, 4L)]

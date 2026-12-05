@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 20 (10 hechas; 10 listas: 6 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 20 (11 hechas; 9 listas: 5 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -51,7 +51,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 016 | [`anadir_a` y `quitar_de`](../stories/registro-de-contenido/historia-016-anadir-a-y-quitar-de.md) · S · vertical slice | Lógica | Lista | 0021, 0007 |
 | 017 | [`.pck` de mods](../stories/registro-de-contenido/historia-017-pck-de-mods.md) · L · vertical slice | Integración | Lista | 0021 |
 | 018 | [Errores en las migraciones](../stories/registro-de-contenido/historia-018-errores-en-las-migraciones.md) · S · deuda, antes de la 011 | Lógica | Hecha | 0007 |
-| 019 | [Huecos en las comprobaciones de esquemas](../stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md) · M · deuda, antes de bucle-y-hash 004 | Lógica | Lista | 0007 |
+| 019 | [Huecos en las comprobaciones de esquemas](../stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md) · M · deuda, antes de bucle-y-hash 004 | Lógica | Hecha | 0007 |
 | 020 | [Limpieza de `TheGrass.Content`](../stories/registro-de-contenido/historia-020-limpieza-de-contenido.md) · S · deuda, al cerrar la épica | Lógica | Lista | 0007 |
 
 Notas de la división (2026-12-03):
@@ -66,6 +66,7 @@ Notas de la división (2026-12-03):
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: datos de presentación fuera del hash de simulación (012)]`
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 - Cierre de la 009 (2026-12-05): a la **011** solo le falta la 010.
+- Cierre de la 019 (2026-12-05): desbloquea **bucle-y-hash 004** en lo que dependía de esta épica. La **011** debe pasar a `SchemaValidator` el nombre del archivo del esquema.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

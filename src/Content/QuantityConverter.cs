@@ -21,7 +21,16 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     private static readonly Unit[] VolumeUnits = [new("_m3", 1_000_000)];
     private static readonly Unit[] WaterUnits = [new("_l", 10)];
     private static readonly Unit[] MassUnits = [new("_kg", 1_000)];
-    private static readonly Unit[] DurationUnits = [new("_s", 1_000), new("_h", 3_600_000)];
+    private static readonly Unit[] DurationUnits = [new("_s", 1_000), new(HourSuffix, 3_600_000)];
+
+    // Symbols of what data/ measures: one of them right before the unit of an amount makes the name a
+    // quotient, as in "_m3_h" or "_por_grado_h". Universal constants, not balance.
+    private static readonly string[] UnitSymbols =
+        ["m", "m2", "m3", "mm", "cm", "km", "l", "g", "kg", "j", "kj", "w", "kw", "ud", "grado"];
+
+    // "t" is the tonne only before hours, as in "_t_h": before seconds it names a time, as in "t_s".
+    private const string TonneSymbol = "t";
+    private const string HourSuffix = "_h";
 
     private readonly FileReport _report = new(file, document);
 
@@ -96,13 +105,19 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
         foreach (var unit in units)
         {
-            if (name.EndsWith(unit.Suffix, StringComparison.Ordinal))
+            if (name.EndsWith(unit.Suffix, StringComparison.Ordinal) && !IsQuotient(name[..^unit.Suffix.Length], unit.Suffix))
             {
                 return unit.MinimumUnits;
             }
         }
 
         throw new ArgumentException($"The field '{jsonPointer}' is not written in a unit of this magnitude.", nameof(jsonPointer));
+    }
+
+    private static bool IsQuotient(ReadOnlySpan<char> numerator, string unitSuffix)
+    {
+        var symbol = numerator[(numerator.LastIndexOf('_') + 1)..].ToString();
+        return Array.IndexOf(UnitSymbols, symbol) >= 0 || (symbol == TonneSymbol && unitSuffix == HourSuffix);
     }
 
     /// <returns>The number as written in the file; null if the node is not a number.</returns>

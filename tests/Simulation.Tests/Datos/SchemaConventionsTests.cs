@@ -84,6 +84,12 @@ public class SchemaConventionsTests
     [InlineData("\"n_s\": { \"type\": \"array\", \"prefixItems\": [{ \"type\": \"integer\" }] }")]
     [InlineData("\"n_s\": { \"type\": \"object\", \"additionalProperties\": { \"type\": \"integer\" } }")]
     [InlineData("\"n_s\": { \"type\": \"object\", \"patternProperties\": { \"^a\": { \"type\": \"integer\" } } }")]
+    // CA-RC019-3
+    [InlineData("\"n_s\": { \"dependentSchemas\": { \"a\": { \"type\": \"integer\" } } }")]
+    [InlineData("\"n_s\": { \"type\": \"array\", \"contains\": { \"type\": \"integer\" } }")]
+    [InlineData("\"n_s\": { \"type\": \"object\", \"unevaluatedProperties\": { \"type\": \"integer\" } }")]
+    [InlineData("\"n_s\": { \"type\": \"object\", \"propertyNames\": { \"const\": 3 } }")]
+    [InlineData("\"n_s\": { \"type\": \"array\", \"unevaluatedItems\": { \"type\": \"integer\" } }")]
     public void Check_NumericFieldWithoutClass_IsReported(string field)
     {
         var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ {field} }} }}"));
@@ -98,6 +104,11 @@ public class SchemaConventionsTests
     [InlineData("{ \"allOf\": [{ \"properties\": { \"n_s\": { \"type\": \"integer\" } } }] }", "n_s")]
     [InlineData("{ \"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }", "n_s")]
     [InlineData("{ \"properties\": { \"n_s\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { \"type\": \"integer\" } } }", "n_s")]
+    // CA-RC019-3
+    [InlineData("{ \"dependentSchemas\": { \"a\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"a\": { \"contains\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "a.n_s")]
+    [InlineData("{ \"properties\": { \"a\": { \"unevaluatedProperties\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "a.n_s")]
+    [InlineData("{ \"properties\": { \"a\": { \"propertyNames\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "a.n_s")]
     public void Check_NestedNumericField_IsNamedByItsPath(string schema, string key)
     {
         var report = Check(Schema("a.schema.json", schema));
@@ -146,6 +157,103 @@ public class SchemaConventionsTests
         Assert.Equal(
             ["a.schema.json:b_s", "a.schema.json:z_s", "b.schema.json:b_s", "b.schema.json:z_s"],
             report.Errors.Select(error => $"{error.File}:{error.Key}"));
+    }
+
+    // CA-RC019-1: wherever the flow mark and the class are written.
+    [Theory]
+    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"array\", \"x-clase\": \"mundo\", \"items\": { \"type\": \"number\", \"x-flujo\": true } } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\" } }, \"then\": { \"properties\": { \"n_m3_h_mundo\": { \"x-flujo\": true } } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-flujo\": true } }, \"allOf\": [{ \"properties\": { \"n_m3_h_mundo\": { \"x-clase\": \"mundo\" } } }] }")]
+    public void Check_FlowOfWorldClass_IsReported(string schema)
+    {
+        var errors = Check(Schema("a.schema.json", schema)).Errors;
+
+        // Mark and class written in two parts that always apply are named at both places.
+        Assert.NotEmpty(errors);
+        Assert.All(errors, error => Assert.Equal(
+            "un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»", error.Reason));
+    }
+
+    // CA-RC019-1: the boundary.
+    [Theory]
+    [InlineData("\"n_m3_h\": { \"type\": \"number\", \"x-clase\": \"natural\", \"x-flujo\": true }")]
+    [InlineData("\"n_m3_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": false }")]
+    public void Check_NaturalFlowOrWorldAmount_Passes(string field)
+    {
+        Assert.Empty(Texts(Check(Schema("a.schema.json", $"{{ \"properties\": {{ {field} }} }}"))));
+    }
+
+    // A mark written as anything but true or false would be ignored in silence.
+    [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("null")]
+    public void Check_FlowMarkThatIsNotBoolean_IsReported(string mark)
+    {
+        var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n_s\": {{ \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": {mark} }} }} }}"));
+
+        Assert.Equal(["a.schema.json:1 [n_s] «x-flujo» debe ser true o false"], Texts(report));
+    }
+
+    // CA-RC019-6
+    [Theory]
+    [InlineData("\"allOf\": [{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"minimum\": 1 } } }]")]
+    [InlineData("\"anyOf\": [{ \"properties\": { \"n_s\": { \"const\": 1 } } }]")]
+    [InlineData("\"oneOf\": [{ \"properties\": { \"n_s\": { \"enum\": [1, 2] } } }]")]
+    [InlineData("\"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } }")]
+    [InlineData("\"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } }")]
+    [InlineData("\"dependentSchemas\": { \"a\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }")]
+    [InlineData("\"then\": { \"allOf\": [{ \"properties\": { \"n_s\": { \"type\": \"integer\" } } }] }")]
+    [InlineData("\"then\": { \"properties\": { \"o\": { \"properties\": { \"m_s\": { \"const\": 1 } } } } }")]
+    [InlineData("\"then\": { \"properties\": { \"l\": { \"items\": { \"properties\": { \"m_s\": { \"const\": 1 } } } } } }")]
+    [InlineData("\"then\": { \"properties\": { \"r\": { \"const\": 1 } } }")]
+    public void Check_BranchRefiningAClassifiedField_Passes(string branch)
+    {
+        const string Classified = "{ \"type\": \"integer\", \"x-clase\": \"natural\" }";
+        var properties = $"\"n_s\": {Classified}, \"o\": {{ \"properties\": {{ \"m_s\": {Classified} }} }}, "
+            + $"\"l\": {{ \"items\": {{ \"properties\": {{ \"m_s\": {Classified} }} }} }}, \"r\": {{ \"$ref\": \"#/$defs/d\" }}";
+
+        var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ {properties} }}, \"$defs\": {{ \"d\": {Classified} }}, {branch} }}"));
+
+        Assert.Empty(Texts(report));
+    }
+
+    // CA-RC019-6: the class may come from a part that always applies, such as "$ref" or "allOf".
+    [Theory]
+    [InlineData("{ \"$ref\": \"#/$defs/d\", \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } }, \"$defs\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } } } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"allOf\": [{ \"properties\": { \"n_s\": { \"x-clase\": \"natural\" } } }] }")]
+    public void Check_FieldClassifiedByAPartThatAlwaysApplies_Passes(string schema)
+    {
+        Assert.Empty(Texts(Check(Schema("a.schema.json", schema))));
+    }
+
+    // CA-RC019-6: the boundary. What one condition classifies does not cover what applies without it.
+    [Theory]
+    [InlineData("{ \"then\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } } }, \"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"then\": { \"properties\": { \"n_s\": { \"x-clase\": \"natural\" } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } }, \"then\": { \"properties\": { \"m_s\": { \"type\": \"integer\" } } } }", "m_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } }, \"then\": { \"properties\": { \"o\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "o.n_s")]
+    public void Check_BranchFieldNotClassifiedAround_IsReported(string schema, string key)
+    {
+        var report = Check(Schema("a.schema.json", schema));
+
+        Assert.Equal([$"a.schema.json:1 [{key}] {NoClass}"], Texts(report));
+    }
+
+    // CA-RC019-6: a branch may not change the class.
+    [Theory]
+    [InlineData("{ \"type\": \"integer\", \"x-clase\": \"mundo\" }")]
+    [InlineData("{ \"x-clase\": \"mundo\" }")]
+    public void Check_BranchRefiningWithAnotherClass_IsReported(string refinement)
+    {
+        const string Base = "\"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } }";
+
+        var report = Check(Schema("a.schema.json", $"{{ {Base}, \"then\": {{ \"properties\": {{ \"n_s\": {refinement} }} }} }}"));
+
+        Assert.Equal(["a.schema.json:1 [n_s] «x-clase» es «mundo»: el nombre debe acabar en «_mundo»"], Texts(report));
     }
 
     private static ConventionReport Check(params ContentFile[] schemas) => SchemaConventions.Check(schemas);
