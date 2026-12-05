@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
 
@@ -17,7 +15,10 @@ public sealed record LayeredTable(
     string Name, string SchemaText, Func<IReadOnlyList<ContentEntry<JsonObject>>, object> Build);
 
 /// <summary>One change of a layer and where its entry was written.</summary>
-public sealed record SourcedChange(string Table, LayerOperation Operation, ContentFile Source, string EntryPointer);
+public sealed record SourcedChange(string Table, LayerOperation Operation, ContentFile Source, string EntryPointer)
+{
+    internal JsonNode? WrittenEntry() => new FileReport(Source.File, Source.Document).NodeAt(EntryPointer);
+}
 
 /// <summary>The changes one origin, the base game or a mod, makes to the tables, in the order they apply.</summary>
 public sealed record SourcedLayer(string Origin, IReadOnlyList<SourcedChange> Changes);
@@ -40,11 +41,17 @@ public static class LayerValidator
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentOutOfRangeException.ThrowIfZero(layers.Count);
 
-        var states = tables.Select(table => new TableState(table)).ToList();
+        content = null;
+        if (!TryPrepare(tables, out var states, out var schemaErrors))
+        {
+            // The schemas are part of the base game.
+            withError = [new LayerWithError(layers[0].Origin, schemaErrors)];
+            return false;
+        }
+
         var loadOrder = new List<string>();
         var rejected = new List<LayerWithError>();
         withError = rejected;
-        content = null;
         for (var index = 0; index < layers.Count; index++)
         {
             var isBaseGame = index == 0;
@@ -67,13 +74,31 @@ public static class LayerValidator
         return true;
     }
 
-    // A layer goes in whole or not at all: no table changes unless every one of them accepts it.
-    private static List<ContentError> Apply(SourcedLayer layer, List<TableState> states, bool isBaseGame)
+    private static bool TryPrepare(
+        IReadOnlyList<LayeredTable> tables, out List<TableState> states, out List<ContentError> errors)
     {
-        var errors = layer.Changes.SelectMany(change => EntryErrors(change, states)).ToList();
-        if (errors.Count > 0)
+        states = [];
+        errors = [];
+        foreach (var table in tables)
         {
-            return errors;
+            if (LayerTableSchema.TryCreate(table, out var schema, out var found))
+            {
+                states.Add(new TableState(table, schema));
+            }
+
+            errors.AddRange(found);
+        }
+
+        return errors.Count == 0;
+    }
+
+    // A layer goes in whole or not at all: no table changes unless every one of them accepts it.
+    private static IReadOnlyList<ContentError> Apply(SourcedLayer layer, List<TableState> states, bool isBaseGame)
+    {
+        var findings = layer.Changes.SelectMany(change => EntryFindings(change, states)).ToList();
+        if (findings.Count > 0 && !CanBeSecondGuessed(layer, findings))
+        {
+            return [.. findings.Select(finding => finding.Error)];
         }
 
         // The base game answers for every table, even for one it says nothing about.
@@ -81,7 +106,7 @@ public static class LayerValidator
             .Where(state => isBaseGame || layer.Changes.Any(change => change.Table == state.Table.Name))
             .Select(state => state.Try(layer))
             .ToList();
-        errors = attempts.SelectMany(attempt => attempt.Errors).ToList();
+        var errors = Verdict(findings, attempts);
         if (errors.Count == 0)
         {
             attempts.ForEach(attempt => attempt.Accept());
@@ -90,31 +115,61 @@ public static class LayerValidator
         return errors;
     }
 
-    private static IEnumerable<ContentError> EntryErrors(SourcedChange change, List<TableState> states)
+    // An entry that is no object cannot be composed.
+    private static bool CanBeSecondGuessed(SourcedLayer layer, List<Finding> findings) =>
+        findings.Any(finding => finding.FromPatch) && layer.Changes.All(change => change.WrittenEntry() is JsonObject);
+
+    // A patch read on its own may seem to break a rule of the whole entry, such as "oneOf" or
+    // "minProperties". What the composed result does not break is dropped; the rest keeps its line.
+    private static IReadOnlyList<ContentError> Verdict(List<Finding> findings, List<Attempt> attempts)
+    {
+        var standing = findings
+            .Where(finding => !finding.FromPatch || !attempts.Any(attempt => attempt.Disproves(finding)))
+            .Select(finding => finding.Error)
+            .ToList();
+        if (standing.Count == 0)
+        {
+            return [.. attempts.SelectMany(attempt => attempt.Errors)];
+        }
+
+        // Why a table could not be composed is told too. A change without id is already among the findings.
+        var uncomposed = attempts
+            .Where(attempt => !attempt.Composed)
+            .SelectMany(attempt => attempt.Errors)
+            .Where(error => error.Key != FileReport.RootKey);
+        return [.. standing, .. uncomposed];
+    }
+
+    private static IEnumerable<Finding> EntryFindings(SourcedChange change, List<TableState> states)
     {
         var state = states.Find(state => state.Table.Name == change.Table);
-        return state is null
+        IEnumerable<ContentError> errors = state is null
             ? [new ContentError(
                 change.Source.File,
                 change.Source.Document.LineOf(change.EntryPointer),
                 FileReport.RootKey,
                 ErrorMessages.UnknownTable(change.Table))]
             : state.Schema.ValidateEntry(change);
+        return errors.Select(error => new Finding(change.Table, change.Operation == LayerOperation.Patch, error));
     }
 
-    private static JsonNode? EntryOf(SourcedChange change) =>
-        new FileReport(change.Source.File, change.Source.Document).NodeAt(change.EntryPointer);
+    /// <summary>What one change, read on its own, seems to do wrong.</summary>
+    private sealed record Finding(string Table, bool FromPatch, ContentError Error);
 
-    private sealed record Attempt(IReadOnlyList<ContentError> Errors, Action Accept);
+    private sealed record Attempt(string Table, bool Composed, IReadOnlyList<ContentError> Errors, Action Accept)
+    {
+        public bool Disproves(Finding finding) =>
+            Composed && Table == finding.Table && !Errors.Any(error => error.Key == finding.Error.Key);
+    }
 
     /// <summary>What the accepted layers have made of one table.</summary>
-    private sealed class TableState(LayeredTable table)
+    private sealed class TableState(LayeredTable table, LayerTableSchema schema)
     {
         private readonly List<ContentLayer> _accepted = [];
 
         public LayeredTable Table { get; } = table;
 
-        public TableSchema Schema { get; } = new(table);
+        public LayerTableSchema Schema { get; } = schema;
 
         public IReadOnlyList<ContentEntry<JsonObject>> Entries { get; private set; } = [];
 
@@ -124,149 +179,18 @@ public static class LayerValidator
                 layer.Origin,
                 [.. layer.Changes
                     .Where(change => change.Table == Table.Name)
-                    .Select(change => new ContentChange(change.Operation, EntryOf(change)!.AsObject()))]);
+                    .Select(change => new ContentChange(change.Operation, change.WrittenEntry()!.AsObject()))]);
             var composed = LayerComposer.TryCompose([.. _accepted, added], out var entries, out var errors);
             if (composed)
             {
                 errors = Schema.ValidateComposed(layer.Origin, entries);
             }
 
-            return new Attempt(errors, () =>
+            return new Attempt(Table.Name, composed, errors, () =>
             {
                 _accepted.Add(added);
                 Entries = entries;
             });
-        }
-    }
-
-    /// <summary>The schema of the files of a table, applied to the entries of layers.</summary>
-    private sealed class TableSchema(LayeredTable table)
-    {
-        private const string Required = "required";
-        private const string Properties = "properties";
-        private const string Items = "items";
-        private const string Id = "id";
-        private const string SchemaReference = "$schema";
-
-        private static readonly JsonDocumentOptions SchemaOptions =
-            new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
-
-        // One entry alone cannot meet the rules of the whole list, such as how many it holds.
-        private readonly SchemaValidator _oneEntry = ValidatorOf(table, itemsOnly: true);
-        private readonly SchemaValidator _wholeList = ValidatorOf(table, itemsOnly: false);
-
-        /// <returns>The errors of the entry of a change, with the file and line where it was written.</returns>
-        public IEnumerable<ContentError> ValidateEntry(SourcedChange change)
-        {
-            var written = EntryOf(change);
-            var isPatch = change.Operation == LayerOperation.Patch;
-            var entry = isPatch && written is JsonObject patch ? WithoutRemovals(patch) : written;
-            var entryInList = $"/{table.Name}/0";
-            var errors = Validate(_oneEntry, change.Source.File, [entry], pointer =>
-                change.Source.Document.LineOf(pointer.StartsWith(entryInList, StringComparison.Ordinal)
-                    ? change.EntryPointer + pointer[entryInList.Length..]
-                    : change.EntryPointer));
-            return isPatch ? errors.Where(error => !IsAllowedInAPatch(error, entry)) : errors;
-        }
-
-        /// <returns>The errors of the composed entries: they name the origin and have no line.</returns>
-        public IReadOnlyList<ContentError> ValidateComposed(
-            string origin, IReadOnlyList<ContentEntry<JsonObject>> entries) =>
-            [.. Validate(_wholeList, origin, entries.Select(entry => entry.Value), _ => 0)
-                .Select(error => error with { Line = null })];
-
-        // The entries are validated inside a file made up around them, which has the shape the schema expects.
-        private IReadOnlyList<ContentError> Validate(
-            SchemaValidator validator, string file, IEnumerable<JsonNode?> entries, Func<string, int> lineOf)
-        {
-            var text = new JsonObject
-            {
-                [SchemaReference] = table.Name,
-                [SchemaValidator.SchemaVersion] = 1,
-                [table.Name] = new JsonArray([.. entries.Select(entry => entry?.DeepClone())]),
-            }.ToJsonString();
-
-            // Read from text, like a file: the validator expects numbers as they are read.
-            var root = JsonNode.Parse(text);
-            var lines = new Dictionary<string, int>(StringComparer.Ordinal);
-            AddLines(lines, root, string.Empty, lineOf);
-            return validator.Validate(file, new JsoncDocument(root, lines));
-        }
-
-        private static void AddLines(
-            Dictionary<string, int> lines, JsonNode? node, string pointer, Func<string, int> lineOf)
-        {
-            lines[pointer] = lineOf(pointer);
-            IEnumerable<(string Segment, JsonNode? Node)> members = node switch
-            {
-                JsonObject entry => entry.Select(pair => (pair.Key, pair.Value)),
-                JsonArray list => list.Select((element, index) => (index.ToString(CultureInfo.InvariantCulture), element)),
-                _ => [],
-            };
-            foreach (var (segment, member) in members)
-            {
-                AddLines(lines, member, SchemaTree.Child(pointer, segment), lineOf);
-            }
-        }
-
-        // The other required keys of the file, and its header, are not the business of a layer.
-        private static SchemaValidator ValidatorOf(LayeredTable table, bool itemsOnly)
-        {
-            var schema = JsonNode.Parse(table.SchemaText, documentOptions: SchemaOptions)!.AsObject();
-            schema.Remove(Required);
-            schema[Properties]![SchemaReference] = new JsonObject();
-            schema[Properties]![SchemaValidator.SchemaVersion] = new JsonObject();
-            if (itemsOnly)
-            {
-                var items = schema[Properties]![table.Name]![Items]!.DeepClone();
-                schema[Properties]![table.Name] = new JsonObject { ["type"] = "array", [Items] = items };
-            }
-
-            return new SchemaValidator(schema.ToJsonString());
-        }
-
-        // In a merge patch null removes a name: it is not a value to validate.
-        private static JsonObject WithoutRemovals(JsonObject patch)
-        {
-            var kept = new JsonObject();
-            foreach (var (name, value) in patch)
-            {
-                if (value is not null)
-                {
-                    kept[name] = value is JsonObject nested ? WithoutRemovals(nested) : value.DeepClone();
-                }
-            }
-
-            return kept;
-        }
-
-        // A patch says only what changes, so it may leave required keys out. Not its id, and not
-        // those inside a list, which replaces the old one whole.
-        private bool IsAllowedInAPatch(ContentError error, JsonNode? patch)
-        {
-            if (!error.Reason.StartsWith(ErrorMessages.MissingKey, StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            var name = SchemaTree.TextOf((patch as JsonObject)?[Id]) is { Length: > 0 } id ? id : "0";
-            var path = error.Key[$"{table.Name}.{name}.".Length..];
-            return path != Id && !GoesThroughAList(patch, path);
-        }
-
-        private static bool GoesThroughAList(JsonNode? node, string path)
-        {
-            foreach (var segment in path.Split('.'))
-            {
-                if (node is JsonArray)
-                {
-                    return true;
-                }
-
-                node = (node as JsonObject)?[segment];
-            }
-
-            return false;
         }
     }
 }

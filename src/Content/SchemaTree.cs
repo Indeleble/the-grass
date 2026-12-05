@@ -10,9 +10,6 @@ namespace TheGrass.Content;
 /// <summary>An object of a schema and the JSON pointer of its place in the file.</summary>
 internal sealed record Subschema(JsonObject Node, string Pointer);
 
-/// <summary>A value of a data file, its JSON pointer and every subschema that describes it.</summary>
-internal sealed record DescribedValue(string Pointer, JsonNode? Node, IReadOnlyList<Subschema> Schemas);
-
 /// <summary>A subschema where the file writes it.</summary>
 /// <param name="Schema">The subschema.</param>
 /// <param name="Path">The names of the fields that lead to it, as errors show them; empty at the root.</param>
@@ -20,7 +17,7 @@ internal sealed record DescribedValue(string Pointer, JsonNode? Node, IReadOnlyL
 /// <param name="Surrounding">What is written around it about the same value and always applies.</param>
 internal sealed record WrittenSubschema(Subschema Schema, string Path, string? Property, IReadOnlyList<Subschema> Surrounding)
 {
-    public string Key => Path.Length == 0 ? "$" : Path;
+    public string Key => Path.Length == 0 ? FileReport.RootKey : Path;
 }
 
 /// <summary>Navigation of one schema file through the keywords that lead to other subschemas.</summary>
@@ -31,7 +28,10 @@ internal sealed class SchemaTree(ContentFile file)
     public Subschema? Root { get; } = file.Document.Root is JsonObject root ? new Subschema(root, string.Empty) : null;
 
     /// <summary>True for the two keys every file of data/ carries, which are not parameters.</summary>
-    public static bool IsHeader(string rootName) => rootName is "$schema" or "version_esquema";
+    public static bool IsHeader(string rootName) =>
+        rootName is SchemaValidator.SchemaReference or SchemaValidator.SchemaVersion;
+
+    public ContentFile File => file;
 
     public string FileName => file.File;
 
@@ -39,9 +39,6 @@ internal sealed class SchemaTree(ContentFile file)
         new(FileName, file.Document.LineOf(pointer), key, reason);
 
     public int LineOf(Subschema schema) => file.Document.LineOf(schema.Pointer);
-
-    public static string Child(string pointer, string segment) =>
-        $"{pointer}/{segment.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal)}";
 
     public static string? TextOf(JsonNode? node) => node is JsonValue value && value.TryGetValue(out string? text) ? text : null;
 
@@ -53,12 +50,12 @@ internal sealed class SchemaTree(ContentFile file)
             yield break;
         }
 
-        var pointer = Child(schema.Pointer, keyword);
+        var pointer = JsonPointerText.Child(schema.Pointer, keyword);
         foreach (var (name, member) in members)
         {
             if (member is JsonObject node)
             {
-                yield return (name, new Subschema(node, Child(pointer, name)));
+                yield return (name, new Subschema(node, JsonPointerText.Child(pointer, name)));
             }
         }
     }
@@ -107,15 +104,20 @@ internal sealed class SchemaTree(ContentFile file)
             .Concat(Single(schema, "else"))
             .Concat(Named(schema, "dependentSchemas").Select(member => member.Schema));
 
-    public static IEnumerable<Subschema> ForMember(Subschema schema, string name)
-    {
-        var declared = Named(schema, "properties").Where(member => member.Name == name)
-            .Concat(Named(schema, "patternProperties")
-                .Where(member => IsPattern(member.Name) && Matches(name, member.Name)))
-            .Select(member => member.Schema)
-            .ToList();
-        return declared.Count > 0 ? declared : Single(schema, "additionalProperties");
-    }
+    public static IEnumerable<Subschema> ForMember(Subschema schema, string name) =>
+        IsNamed(schema, name)
+            ? Named(schema, "properties").Where(member => member.Name == name)
+                .Concat(Named(schema, "patternProperties").Where(member => Covers(member.Name, name)))
+                .Select(member => member.Schema)
+            : Single(schema, "additionalProperties");
+
+    /// <returns>True if "properties" or "patternProperties" cover the name, whatever they say about it.</returns>
+    public static bool IsNamed(Subschema schema, string name) =>
+        (schema.Node["properties"] is JsonObject properties && properties.ContainsKey(name))
+        || (schema.Node["patternProperties"] is JsonObject patterns
+            && patterns.Any(member => Covers(member.Key, name)));
+
+    private static bool Covers(string pattern, string name) => IsPattern(pattern) && Matches(name, pattern);
 
     /// <returns>False if a key of "patternProperties" is not a regular expression.</returns>
     public static bool IsPattern(string pattern)
@@ -131,45 +133,50 @@ internal sealed class SchemaTree(ContentFile file)
         }
     }
 
-    public static IEnumerable<Subschema> ForElement(Subschema schema, int index)
-    {
-        var prefix = Listed(schema, "prefixItems").ToList();
-        return index < prefix.Count ? [prefix[index]] : Single(schema, "items");
-    }
+    public static IEnumerable<Subschema> ForElement(Subschema schema, int index) =>
+        index < PrefixLength(schema)
+            ? Listed(schema, "prefixItems").Where(item => item.Pointer.EndsWith($"/{index}", StringComparison.Ordinal))
+            : Single(schema, "items");
+
+    /// <returns>How many elements "prefixItems" describes, boolean subschemas included.</returns>
+    public static int PrefixLength(Subschema schema) => (schema.Node["prefixItems"] as JsonArray)?.Count ?? 0;
 
     /// <returns>The text of a "$ref" that leads nowhere inside this file; null otherwise.</returns>
     public string? BrokenReference(Subschema schema) =>
         TextOf(schema.Node[Reference]) is { } reference && Follow(reference) is null ? reference : null;
 
-    /// <returns>Every subschema written in the file. A definition appears where it is written, not where it is used.</returns>
-    public IEnumerable<WrittenSubschema> Written() =>
-        Root is { } root ? Walk(new WrittenSubschema(root, string.Empty, null, [])) : [];
+    /// <returns>Where the "$ref" of the subschema leads inside this file; null if it has none that does.</returns>
+    public Subschema? Target(Subschema schema) =>
+        TextOf(schema.Node[Reference]) is { } reference ? Follow(reference) : null;
 
-    /// <returns>Every value of a data file of this schema, each holder before its own members.</returns>
-    public IEnumerable<DescribedValue> Describe(JsonNode? data) =>
-        Root is { } root ? Describe(data, string.Empty, [root]) : [];
-
-    private IEnumerable<DescribedValue> Describe(JsonNode? node, string pointer, IEnumerable<Subschema> schemas)
+    /// <returns>
+    /// Every subschema written in the file. A definition appears where it is written, not where it is used.
+    /// A block outside "$defs", such as "definitions", is found through the "$ref" that leads to it.
+    /// </returns>
+    public IEnumerable<WrittenSubschema> Written()
     {
-        var applicable = schemas.SelectMany(SameValue).ToList();
-        IEnumerable<DescribedValue> inside = node switch
+        if (Root is not { } root)
         {
-            JsonObject members => members.SelectMany(member => Describe(
-                member.Value,
-                Child(pointer, member.Key),
-                applicable.SelectMany(schema => ForMember(schema, member.Key)))),
-            JsonArray list => list.SelectMany((element, index) => Describe(
-                element,
-                Child(pointer, index.ToString(CultureInfo.InvariantCulture)),
-                applicable.SelectMany(schema => ForElement(schema, index)))),
-            _ => [],
-        };
-        return inside.Prepend(new DescribedValue(pointer, node, applicable));
-    }
+            return [];
+        }
 
-    /// <returns>The subschemas that describe the names of an object whose value the given ones describe.</returns>
-    public IReadOnlyList<Subschema> ForNames(IEnumerable<Subschema> schemas) =>
-        [.. schemas.SelectMany(schema => Single(schema, "propertyNames")).SelectMany(SameValue)];
+        var written = Walk(new WrittenSubschema(root, string.Empty, null, [])).ToList();
+        var seen = written.Select(found => found.Schema.Node).ToHashSet();
+
+        // The list grows while it is read: a block may lead to another.
+        for (var index = 0; index < written.Count; index++)
+        {
+            if (Target(written[index].Schema) is { } target && !seen.Contains(target.Node))
+            {
+                var path = string.Join('.', JsonPointerText.Segments(target.Pointer));
+                written.AddRange(Walk(new WrittenSubschema(target, path, null, []))
+                    .Where(found => seen.Add(found.Schema.Node))
+                    .ToList());
+            }
+        }
+
+        return written;
+    }
 
     /// <returns>Every subschema that describes the same value as the given one, itself first.</returns>
     public IReadOnlyList<Subschema> SameValue(Subschema schema) => Reached([schema], Branches);
@@ -253,31 +260,35 @@ internal sealed class SchemaTree(ContentFile file)
 
         var pointer = reference[1..];
         JsonNode? node = file.Document.Root;
-        foreach (var segment in pointer.Split('/').Skip(1))
+        foreach (var name in JsonPointerText.Segments(pointer))
         {
-            var name = segment.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
             node = node is JsonObject members ? members[name] : null;
         }
 
         return node is JsonObject found ? new Subschema(found, pointer) : null;
     }
 
-    private static IEnumerable<Subschema> Single(Subschema schema, string keyword) =>
-        schema.Node[keyword] is JsonObject node ? [new Subschema(node, Child(schema.Pointer, keyword))] : [];
+    /// <returns>The subschema of a keyword that holds one; none if it is absent or not an object.</returns>
+    public static IEnumerable<Subschema> Single(Subschema schema, string keyword) =>
+        schema.Node[keyword] is JsonObject node
+            ? [new Subschema(node, JsonPointerText.Child(schema.Pointer, keyword))]
+            : [];
 
-    private static IEnumerable<Subschema> Listed(Subschema schema, string keyword)
+    /// <returns>The subschemas of a keyword that holds a list of them, such as "allOf".</returns>
+    public static IEnumerable<Subschema> Listed(Subschema schema, string keyword)
     {
         if (schema.Node[keyword] is not JsonArray list)
         {
             yield break;
         }
 
-        var pointer = Child(schema.Pointer, keyword);
+        var pointer = JsonPointerText.Child(schema.Pointer, keyword);
         for (var index = 0; index < list.Count; index++)
         {
             if (list[index] is JsonObject node)
             {
-                yield return new Subschema(node, Child(pointer, index.ToString(CultureInfo.InvariantCulture)));
+                var position = index.ToString(CultureInfo.InvariantCulture);
+                yield return new Subschema(node, JsonPointerText.Child(pointer, position));
             }
         }
     }

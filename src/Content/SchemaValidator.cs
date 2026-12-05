@@ -11,9 +11,8 @@ namespace TheGrass.Content;
 /// <summary>First validation step of ADR-0007: one file against its JSON Schema.</summary>
 public sealed class SchemaValidator
 {
+    internal const string SchemaReference = "$schema";
     internal const string SchemaVersion = "version_esquema";
-
-    private const string SchemaReference = "$schema";
 
     private readonly string? _schemaFile;
 
@@ -43,6 +42,9 @@ public sealed class SchemaValidator
             _schemaErrors = [UnusableSchema];
         }
     }
+
+    /// <summary>Why the schema cannot judge any file; empty if it can.</summary>
+    internal IReadOnlyList<ContentError> WhyUnusable => _schemaErrors;
 
     /// <summary>The error of a text that is no JSON Schema at all; null if it is one.</summary>
     internal ContentError? UnusableSchema { get; }

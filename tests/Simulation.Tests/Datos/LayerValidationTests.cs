@@ -338,9 +338,219 @@ public class LayerValidationTests
         Assert.Equal(first.Hash, second.Hash);
     }
 
-    private static (ContentSet Content, IReadOnlyList<LayerWithError> WithError) Build(params SourcedLayer[] layers)
+    // Rules of an entry that a patch, read on its own, seems to break. The base game meets them all.
+    private const string MinimumOfNames = """
+        "allOf": [ { "properties": { "uso": { "minProperties": 2 } } } ]
+        """;
+
+    private const string NamesThatGoTogether = """
+        "allOf": [ { "properties": { "uso": { "dependentRequired": { "humo": ["calor"] } } } } ]
+        """;
+
+    private const string Conditional = """
+        "if": { "properties": { "uso": false } },
+        "then": { "properties": { "masa_g": { "minimum": 6 } } }
+        """;
+
+    private const string Alternatives = """
+        "oneOf": [
+          { "required": ["uso"], "properties": { "uso": { "properties": { "calor": { "const": 3 } } } } },
+          { "properties": { "uso": { "properties": { "calor": { "const": 0 } } } } }
+        ]
+        """;
+
+    // CA-RC025-1 (TD-106)
+    [Theory]
+    [InlineData(MinimumOfNames, """[ { "id": "lena", "uso": { "humo": 2 } } ]""", "\"humo\":2")]
+    [InlineData(NamesThatGoTogether, """[ { "id": "lena", "uso": { "humo": 2 } } ]""", "\"humo\":2")]
+    [InlineData(Conditional, """[ { "id": "lena", "masa_g": 4 } ]""", "\"masa_g\":4")]
+    [InlineData(Alternatives, """[ { "id": "lena", "uso": { "humo": 2 } } ]""", "\"humo\":2")]
+    public void TryBuild_ValidPatchUnderRulesOfTheWholeEntry_IsApplied(string rules, string entries, string patched)
     {
-        var built = LayerValidator.TryBuild([Table()], layers, out var content, out var withError);
+        var (content, withError) = BuildWith(WithEntryRules(rules), Base(), Layer(ModA, LayerOperation.Patch, entries));
+
+        Assert.Empty(Describe(withError));
+        var resources = Assert.IsType<ContentTable<Resource>>(content.Tables[TableName]);
+        Assert.Contains(patched, resources.Get(resources.IdOf("lena")).Json);
+    }
+
+    // CA-RC025-1: what is really wrong keeps its line, and nothing else is blamed.
+    [Fact]
+    public void TryBuild_InvalidPatchUnderRulesOfTheWholeEntry_ReportsOnlyWhatIsWrong()
+    {
+        var patch = Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "masa_g": "mucha", "uso": { "humo": 2 } } ]""");
+
+        var (_, withError) = BuildWith(WithEntryRules(NamesThatGoTogether), Base(), patch);
+
+        var error = Assert.Single(Assert.Single(withError).Errors);
+        Assert.Equal((1, "recursos.lena.masa_g"), (error.Line, error.Key));
+    }
+
+    // CA-RC025-1: an invalid entry elsewhere in the layer does not bring the valid patch down with it.
+    [Fact]
+    public void TryBuild_ValidPatchNextToAnInvalidEntry_IsNotReported()
+    {
+        var layer = Merge(
+            Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "uso": { "humo": 2 } } ]"""),
+            Layer(ModA, LayerOperation.Add, """[ { "id": "barro", "masa_g": 0 } ]"""));
+
+        var (_, withError) = BuildWith(WithEntryRules(NamesThatGoTogether), Base(), layer);
+
+        Assert.Equal(["recursos.barro.masa_g"], Assert.Single(withError).Errors.Select(error => error.Key));
+    }
+
+    // CA-RC025-1: if the layer cannot be composed, the reason is told.
+    [Fact]
+    public void TryBuild_PatchUnderRulesOfTheWholeEntryNextToAnAbsentId_NamesTheAbsentId()
+    {
+        var layer = Layer(ModA, LayerOperation.Patch, """
+            [ { "id": "lena", "uso": { "humo": 2 } }, { "id": "nada" } ]
+            """);
+
+        var (_, withError) = BuildWith(WithEntryRules(NamesThatGoTogether), Base(), layer);
+
+        Assert.Contains(Assert.Single(withError).Errors, error => error.Key == "nada");
+    }
+
+    // CA-RC025-2 (TD-107)
+    [Theory]
+    [InlineData("""{ "type": "object" }""")]
+    [InlineData("""{ "properties": { } }""")]
+    [InlineData("""{ "properties": { "recursos": { "type": "array" } } }""")]
+    [InlineData("""{ "properties": { "recursos": { "$ref": "#/$defs/lista" } }, "$defs": { "lista": { "items": { } } } }""")]
+    [InlineData("""{ "properties": [ ] }""")]
+    [InlineData("""[ ]""")]
+    [InlineData("""{ "properties": """)]
+    [InlineData("""{ "properties": { "recursos": { "items": { "type": 3 } } } }""")]
+    public void TryBuild_SchemaOfAnotherShape_GivesAnErrorThatNamesTheTable(string schema)
+    {
+        var built = LayerValidator.TryBuild(
+            [new LayeredTable(TableName, schema, TypedTable)], [Base()], out var content, out var withError);
+
+        Assert.False(built);
+        Assert.Null(content);
+        var layer = Assert.Single(withError);
+        Assert.Equal(BaseOrigin, layer.Origin);
+        var error = Assert.Single(layer.Errors);
+        Assert.Equal(TableName, error.File);
+        Assert.Contains("esquema", error.Reason);
+    }
+
+    // CA-RC025-2: the schema is rewritten before it is compiled, so its lines would mislead.
+    [Fact]
+    public void TryBuild_SchemaWithAnExpressionThatDoesNotCompile_GivesNoLine()
+    {
+        var schema = Schema.Replace("\"humo\": { \"type\": \"integer\" }", "\"humo\": { \"patternProperties\": { \"(\": { } } }");
+
+        var built = LayerValidator.TryBuild(
+            [new LayeredTable(TableName, schema, TypedTable)], [Base()], out _, out var withError);
+
+        Assert.False(built);
+        Assert.All(Assert.Single(withError).Errors, error => Assert.Equal((TableName, null), (error.File, error.Line)));
+    }
+
+    // CA-RC025-2: a schema with its own "$id" is compiled twice, once for one entry and once for the list.
+    [Fact]
+    public void TryBuild_SchemaWithAnId_TakesTheBaseGame()
+    {
+        const string dialect = "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",";
+        var schema = Schema.Replace(dialect, $"{dialect} \"$id\": \"https://thegrass.test/recursos\",");
+        var table = new LayeredTable(TableName, schema, TypedTable);
+
+        var (_, first) = BuildWith(table, Base());
+        var (_, second) = BuildWith(table, Base());
+
+        Assert.Empty(Describe(first.Concat(second)));
+    }
+
+    // CA-RC025-2: a schema that does not ask for objects still cannot let anything else into a table.
+    [Fact]
+    public void TryBuild_EntryThatIsNoObject_ReportsItsLine()
+    {
+        const string schema = """{ "properties": { "recursos": { "items": { } } } }""";
+
+        var built = LayerValidator.TryBuild(
+            [new LayeredTable(TableName, schema, TypedTable)],
+            [Layer(BaseOrigin, LayerOperation.Add, """[ "lena" ]""")],
+            out _,
+            out var withError);
+
+        Assert.False(built);
+        Assert.Equal(1, Assert.Single(Assert.Single(withError).Errors).Line);
+    }
+
+    // CA-RC025-2: what the root asks of a file, however it is written, is not asked of a layer.
+    [Theory]
+    [InlineData("""
+        "allOf": [ { "required": ["ajuste"] } ]
+        """)]
+    [InlineData("""
+        "if": { "required": ["version_esquema"] }, "then": { "required": ["ajuste"] }
+        """)]
+    [InlineData("""
+        "if": { "properties": { "ajuste": { "const": 1 } } }, "then": { "properties": { "recursos": { "minItems": 9 } } }
+        """)]
+    [InlineData("""
+        "anyOf": [ { "required": ["ajuste"] }, { "properties": { "recursos": { "minItems": 9 } } } ]
+        """)]
+    [InlineData("""
+        "oneOf": [ { "properties": { "ajuste": { "const": 1 } } }, { "properties": { "ajuste": { "const": 2 } } } ]
+        """)]
+    [InlineData("""
+        "not": { "properties": { "ajuste": { "const": 1 } } }
+        """)]
+    [InlineData("""
+        "$ref": "#/$defs/raiz"
+        """)]
+    [InlineData("""
+        "minProperties": 4, "dependentRequired": { "recursos": ["ajuste"] }
+        """)]
+    [InlineData("""
+        "dependentSchemas": { "recursos": { "required": ["ajuste"] } }
+        """)]
+    public void TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame(string rules)
+    {
+        var (_, withError) = BuildWith(WithRootRules(rules), Base());
+
+        Assert.Empty(Describe(withError));
+    }
+
+    // CA-RC025-2: a rule of the list written under "allOf" always holds.
+    [Fact]
+    public void TryBuild_ListRuleUnderAllOfAtTheRoot_IsStillEnforced()
+    {
+        const string rules = """
+            "allOf": [ { "properties": { "recursos": { "maxItems": 2 } } } ]
+            """;
+
+        var (_, withError) = BuildWith(
+            WithRootRules(rules), Base(), Layer(ModA, LayerOperation.Add, """[ { "id": "mijo", "masa_g": 4 } ]"""));
+
+        Assert.Equal([TableName], Assert.Single(withError).Errors.Select(error => error.Key));
+    }
+
+    private static LayeredTable WithEntryRules(string rules)
+    {
+        const string place = "\"required\": [\"id\", \"masa_g\"],";
+        return new LayeredTable(TableName, Schema.Replace(place, $"{rules.Trim()}, {place}"), TypedTable);
+    }
+
+    private static LayeredTable WithRootRules(string rules)
+    {
+        const string place = "\"required\": [\"$schema\", \"version_esquema\", \"recursos\", \"ajuste\"],";
+        var schema = Schema
+            .Replace(place, $"{rules.Trim()}, {place}")
+            .Replace("\"$defs\": {", "\"$defs\": { \"raiz\": { \"required\": [\"ajuste\"] },");
+        return new LayeredTable(TableName, schema, TypedTable);
+    }
+
+    private static (ContentSet Content, IReadOnlyList<LayerWithError> WithError) Build(params SourcedLayer[] layers) =>
+        BuildWith(Table(), layers);
+
+    private static (ContentSet Content, IReadOnlyList<LayerWithError> WithError) BuildWith(
+        LayeredTable table, params SourcedLayer[] layers)
+    {
+        var built = LayerValidator.TryBuild([table], layers, out var content, out var withError);
 
         Assert.True(built, string.Join('\n', Describe(withError)));
         return (content!, withError);

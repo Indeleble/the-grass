@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
@@ -30,13 +28,12 @@ internal sealed class FileReport(string file, JsoncDocument document)
     {
         var node = document.Root;
         var names = new List<string>();
-        foreach (var segment in pointer.Split('/').Skip(1))
+        foreach (var name in JsonPointerText.Segments(pointer))
         {
-            var name = segment.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
             if (node is JsonArray list)
             {
                 node = list[int.Parse(name, CultureInfo.InvariantCulture)];
-                names.Add(IdOf(node) ?? name);
+                names.Add(EntryListValidator.IdOf(node) ?? name);
             }
             else
             {
@@ -47,9 +44,4 @@ internal sealed class FileReport(string file, JsoncDocument document)
 
         return (node, string.Join('.', names));
     }
-
-    private static string? IdOf(JsonNode? element) =>
-        element is JsonObject entry && entry["id"] is JsonValue value && value.TryGetValue(out string? id) && id.Length > 0
-            ? id
-            : null;
 }

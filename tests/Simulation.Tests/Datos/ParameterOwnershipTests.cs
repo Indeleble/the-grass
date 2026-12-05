@@ -223,6 +223,116 @@ public class ParameterOwnershipTests
         Assert.Equal(["a.schema.json:1 [$defs.d] expresión no válida en «patternProperties» («[»)"], Texts(report));
     }
 
+    // TD-108
+    [Theory]
+    [InlineData("""{ "type": "array", "contains": { "type": "string", "x-cita": true } }""", """["x.y"]""", "k.0")]
+    [InlineData("""{ "type": "array", "prefixItems": [{ "type": "string" }], "unevaluatedItems": { "type": "string", "x-cita": true } }""", """["libre", "x.y"]""", "k.1")]
+    [InlineData("""{ "type": "object", "properties": { "nota": {} }, "unevaluatedProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre", "a": "x.y" }""", "k.a")]
+    [InlineData("""{ "type": "object", "propertyNames": { "type": "string", "x-cita": true } }""", """{ "x.y": 1 }""", "k.x.y")]
+    public void Check_CitationInsideAListOrAMap_IsVerified(string field, string value, string key)
+    {
+        var report = CheckField(field, value);
+
+        Assert.Equal([$"a.jsonc:1 [{key}] la clave citada «x.y» no existe"], Texts(report));
+    }
+
+    // TD-108: the boundary. What the schema evaluates elsewhere, or does not match "contains", is no citation.
+    [Theory]
+    [InlineData("""{ "type": "array", "contains": { "type": "string", "pattern": "^a[.]", "x-cita": true } }""", """["a.k", "libre"]""")]
+    [InlineData("""{ "type": "array", "items": { "type": "string" }, "unevaluatedItems": { "type": "string", "x-cita": true } }""", """["libre"]""")]
+    [InlineData("""{ "type": "array", "contains": { "const": "libre" }, "unevaluatedItems": { "type": "string", "x-cita": true } }""", """["libre", "a.k"]""")]
+    [InlineData("""{ "type": "object", "allOf": [{ "properties": { "nota": {} } }], "unevaluatedProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    [InlineData("""{ "type": "object", "if": { "properties": { "nota": {} } }, "unevaluatedProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    [InlineData("""{ "type": "object", "allOf": [{ "unevaluatedProperties": {} }], "unevaluatedProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    public void Check_TextThatNoCitationMarkReaches_Passes(string field, string value)
+    {
+        Assert.Empty(Texts(CheckField(field, value)));
+    }
+
+    // TD-109
+    [Theory]
+    [InlineData("""{ "anyOf": [{ "type": "string", "x-cita": true }, { "const": "ninguno" }] }""", "\"ninguno\"")]
+    [InlineData("""{ "oneOf": [{ "type": "string", "pattern": "[.]", "x-cita": true }, { "type": "string", "pattern": "^[a-z]+$" }] }""", "\"libre\"")]
+    [InlineData("""{ "type": "string", "if": { "const": "ninguno" }, "else": { "x-cita": true } }""", "\"ninguno\"")]
+    [InlineData("""{ "type": "string", "if": { "pattern": "[.]" }, "then": { "x-cita": true } }""", "\"libre\"")]
+    [InlineData("""{ "type": "object", "dependentSchemas": { "es_cita": { "properties": { "v": { "type": "string", "x-cita": true } } } } }""", """{ "v": "libre" }""")]
+    [InlineData("""{ "type": "object", "anyOf": [{ "properties": { "v": { "type": "string", "x-cita": true } } }, { "properties": { "v": { "const": "ninguno" } } }] }""", """{ "v": "ninguno" }""")]
+    [InlineData("""{ "type": "object", "propertyNames": { "anyOf": [{ "type": "string", "x-cita": true }, { "const": "ninguno" }] } }""", """{ "ninguno": 1 }""")]
+    [InlineData("""{ "type": "object", "patternProperties": { "^(v|w)\\d?$": { "anyOf": [{ "type": "string", "x-cita": true }, { "const": "a/b~c" }] } } }""", """{ "v1": "a/b~c" }""")]
+    public void Check_CitationMarkOfABranchThatTheValueDoesNotNeed_IsNotApplied(string field, string value)
+    {
+        Assert.Empty(Texts(CheckField(field, value)));
+    }
+
+    // TD-109: the boundary. The branch holds and nothing else accepts the value.
+    [Theory]
+    [InlineData("""{ "anyOf": [{ "type": "string", "x-cita": true }, { "const": "ninguno" }] }""", "\"x.y\"", "k")]
+    [InlineData("""{ "type": "string", "if": { "const": "ninguno" }, "else": { "x-cita": true } }""", "\"x.y\"", "k")]
+    [InlineData("""{ "type": "string", "if": { "pattern": "[.]" }, "then": { "x-cita": true } }""", "\"x.y\"", "k")]
+    [InlineData("""{ "type": "object", "dependentSchemas": { "es_cita": { "properties": { "v": { "type": "string", "x-cita": true } } } } }""", """{ "es_cita": 1, "v": "x.y" }""", "k.v")]
+    // A valid branch that says nothing about the member does not excuse it.
+    [InlineData("""{ "type": "object", "anyOf": [{ "properties": { "v": { "type": "string", "x-cita": true } } }, { "required": ["v"] }] }""", """{ "v": "x.y" }""", "k.v")]
+    [InlineData("""{ "type": "object", "patternProperties": { "^(v|w)\\d?$": { "anyOf": [{ "type": "string", "x-cita": true }, { "const": "a/b~c" }] } } }""", """{ "v1": "x.y" }""", "k.v1")]
+    // A branch that cannot be judged keeps its mark.
+    [InlineData("""{ "anyOf": [{ "$ref": "#/$defs/ausente", "type": "string", "x-cita": true }, { "const": "x.y" }] }""", "\"x.y\"", "k")]
+    public void Check_CitationMarkOfABranchThatTheValueNeeds_IsApplied(string field, string value, string key)
+    {
+        var report = CheckField(field, value);
+
+        Assert.Equal([$"a.jsonc:1 [{key}] la clave citada «x.y» no existe"], Texts(report));
+    }
+
+    // A boolean subschema describes its member or element as much as an object does.
+    [Theory]
+    [InlineData("""{ "type": "object", "properties": { "nota": true }, "additionalProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    [InlineData("""{ "type": "object", "patternProperties": { "^n": true }, "additionalProperties": { "type": "string", "x-cita": true } }""", """{ "nota": "libre" }""")]
+    [InlineData("""{ "type": "array", "prefixItems": [true, { "type": "string", "x-cita": true }] }""", """["libre"]""")]
+    public void Check_TextDescribedByABooleanSubschema_TakesNoMarkFromElsewhere(string field, string value)
+    {
+        Assert.Empty(Texts(CheckField(field, value)));
+    }
+
+    [Fact]
+    public void Check_ElementAfterABooleanPrefixItem_KeepsItsOwnMark()
+    {
+        var report = CheckField("""{ "type": "array", "prefixItems": [true, { "type": "string", "x-cita": true }] }""", """["libre", "x.y"]""");
+
+        Assert.Equal(["a.jsonc:1 [k.1] la clave citada «x.y» no existe"], Texts(report));
+    }
+
+    // TD-109: the branch is judged with the references of its own file, whatever "$id" the file takes.
+    [Theory]
+    [InlineData("")]
+    [InlineData("\"$id\": \"https://example.invalid/a.schema.json\", ")]
+    public void Check_BranchThatRefersWithinItsFile_IsJudged(string id)
+    {
+        var schema = Read("a.schema.json", $$"""
+            { {{id}} "x-duena": "a", "properties": { "k": { "anyOf": [ { "$ref": "#/$defs/cita" }, { "$ref": "#/$defs/nada" } ] } },
+              "$defs": { "cita": { "type": "string", "x-cita": true }, "nada": { "const": "ninguno" } } }
+            """);
+
+        Assert.Empty(Texts(Check([schema], Data("a.jsonc", "{ \"k\": \"ninguno\" }", schema))));
+        Assert.Single(Texts(Check([schema], Data("b.jsonc", "{ \"k\": \"x.y\" }", schema))));
+    }
+
+    // A branch that refers only to itself cannot be judged: it must neither hang nor drop the other marks.
+    [Fact]
+    public void Check_BranchThatOnlyRefersToItself_DoesNotHang()
+    {
+        var schema = Read("a.schema.json", """
+            { "x-duena": "a", "properties": { "k": { "anyOf": [ { "$ref": "#/$defs/ciclo" }, { "type": "string", "x-cita": true } ] } },
+              "$defs": { "ciclo": { "$ref": "#/$defs/ciclo" } } }
+            """);
+
+        Assert.Single(Texts(Check([schema], Data("a.jsonc", "{ \"k\": \"x.y\" }", schema))));
+    }
+
+    private static ConventionReport CheckField(string field, string value)
+    {
+        var schema = Read("a.schema.json", $$"""{ "x-duena": "a", "properties": { "k": {{field}} } }""");
+        return Check([schema], Data("a.jsonc", $$"""{ "k": {{value}} }""", schema));
+    }
+
     private static ConventionReport CheckWork(string member)
     {
         var work = Read("trabajo.schema.json", WorkSchema);

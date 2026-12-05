@@ -83,7 +83,7 @@ public sealed class TableBinding
     private static IEnumerable<SourceEntry> EntriesOf(string table, ContentFile data)
     {
         var quantities = new QuantityConverter(data.File, data.Document);
-        var listPointer = SchemaTree.Child(string.Empty, table);
+        var listPointer = JsonPointerText.Child(string.Empty, table);
         return data.Document.Root![table]!.AsArray().Select((node, index) =>
         {
             var entry = node!.AsObject();

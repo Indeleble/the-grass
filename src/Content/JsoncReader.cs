@@ -2,96 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
-
-/// <summary>A content file read as a tree that remembers the line of every node.</summary>
-public sealed class JsoncDocument
-{
-    private readonly Dictionary<string, int> _lines;
-
-    internal JsoncDocument(JsonNode? root, Dictionary<string, int> lines)
-    {
-        Root = root;
-        _lines = lines;
-    }
-
-    /// <summary>Null when the whole file is the literal null.</summary>
-    public JsonNode? Root { get; }
-
-    /// <summary>Line where the value of the node at an RFC 6901 JSON pointer starts; "" is the root.</summary>
-    public int LineOf(string jsonPointer) => _lines[jsonPointer];
-
-    /// <summary>
-    /// A changed copy of a document whose root is an object. A node keeps its line wherever it is moved;
-    /// a new one takes that of what had its name in the same object, or else that of its holder.
-    /// </summary>
-    internal JsoncDocument Rewrite(Action<JsonObject> change)
-    {
-        var root = (JsonObject)Root!.DeepClone();
-        var ofNode = new Dictionary<JsonNode, int>(ReferenceEqualityComparer.Instance);
-        var ofName = new Dictionary<(JsonNode Holder, string Name), int>();
-        foreach (var member in MembersUnder(root, string.Empty))
-        {
-            if (member.Node is not null)
-            {
-                ofNode[member.Node] = LineOf(member.Pointer);
-            }
-
-            // Positions in a list shift, so only the names of an object say what was replaced.
-            if (member.Holder is JsonObject)
-            {
-                ofName[(member.Holder, member.Segment)] = LineOf(member.Pointer);
-            }
-        }
-
-        change(root);
-
-        var lines = new Dictionary<string, int>(StringComparer.Ordinal) { [string.Empty] = LineOf(string.Empty) };
-        foreach (var member in MembersUnder(root, string.Empty))
-        {
-            lines[member.Pointer] =
-                member.Node is not null && ofNode.TryGetValue(member.Node, out var own) ? own
-                : ofName.TryGetValue((member.Holder, member.Segment), out var replaced) ? replaced
-                : lines[member.HolderPointer];
-        }
-
-        // Read again so that a number a step wrote has a text to convert from, like one of the file.
-        return new JsoncDocument(JsonNode.Parse(root.ToJsonString()), lines);
-    }
-
-    // Every node below another, each holder before its own members.
-    private static IEnumerable<Member> MembersUnder(JsonNode holder, string pointer)
-    {
-        IEnumerable<(string Segment, JsonNode? Node)> members = holder switch
-        {
-            JsonObject entry => entry.Select(pair => (pair.Key, pair.Value)),
-            JsonArray list => list.Select((node, index) => (index.ToString(CultureInfo.InvariantCulture), node)),
-            _ => [],
-        };
-        foreach (var (segment, node) in members)
-        {
-            var member = new Member(holder, pointer, segment, node, SchemaTree.Child(pointer, segment));
-            yield return member;
-            if (node is null)
-            {
-                continue;
-            }
-
-            foreach (var below in MembersUnder(node, member.Pointer))
-            {
-                yield return below;
-            }
-        }
-    }
-
-    private readonly record struct Member(
-        JsonNode Holder, string HolderPointer, string Segment, JsonNode? Node, string Pointer);
-}
 
 /// <summary>Reads JSON with comments and trailing commas, the format of data/ (ADR-0007).</summary>
 public static class JsoncReader
@@ -248,12 +163,9 @@ public static class JsoncReader
     /// <summary>The same place written as a JSON pointer, for lookups, and as a dotted key, for messages.</summary>
     private readonly record struct NodePath(string Pointer, string Key)
     {
-        public static NodePath Root { get; } = new(string.Empty, "$");
+        public static NodePath Root { get; } = new(string.Empty, FileReport.RootKey);
 
-        public NodePath Child(string segment)
-        {
-            var escaped = segment.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
-            return new($"{Pointer}/{escaped}", Pointer.Length == 0 ? segment : $"{Key}.{segment}");
-        }
+        public NodePath Child(string segment) =>
+            new(JsonPointerText.Child(Pointer, segment), Pointer.Length == 0 ? segment : $"{Key}.{segment}");
     }
 }

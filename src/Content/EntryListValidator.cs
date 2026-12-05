@@ -12,6 +12,10 @@ internal static class EntryListValidator
 {
     public const string Id = "id";
 
+    /// <returns>The id of an entry; null if it is no object or has no text id of its own.</returns>
+    public static string? IdOf(JsonNode? entry) =>
+        SchemaTree.TextOf((entry as JsonObject)?[Id]) is { Length: > 0 } id ? id : null;
+
     public static IEnumerable<ContentError> Check(string table, ContentFile data)
     {
         var report = new FileReport(data.File, data.Document);
@@ -22,7 +26,7 @@ internal static class EntryListValidator
         }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        var listPointer = SchemaTree.Child(string.Empty, table);
+        var listPointer = JsonPointerText.Child(string.Empty, table);
         for (var index = 0; index < list.Count; index++)
         {
             var pointer = $"{listPointer}/{index}";
@@ -30,13 +34,13 @@ internal static class EntryListValidator
             {
                 yield return report.At(pointer, ErrorMessages.EntryWithoutId);
             }
-            else if (SchemaTree.TextOf(entry[Id]) is not { Length: > 0 } id)
+            else if (IdOf(entry) is not { } id)
             {
                 yield return report.AbsentFrom(pointer, Id, ErrorMessages.EntryWithoutId);
             }
             else if (!ids.Add(id))
             {
-                yield return report.At(SchemaTree.Child(pointer, Id), ErrorMessages.RepeatedId);
+                yield return report.At(JsonPointerText.Child(pointer, Id), ErrorMessages.RepeatedId);
             }
         }
     }
