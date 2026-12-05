@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (4 hechas; 23 listas: 22 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (5 hechas; 22 listas: 21 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -54,7 +54,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 011 | [Hash del mundo y ejecutor en línea](../stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md) · M | Integración | Lista | 0002 |
 | 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Lista | 0002, 0007, 0009, 0011 |
 | 013 | [Ejecutor en hilo propio](../stories/bucle-y-hash/historia-013-ejecutor-en-hilo-propio.md) · M | Integración | Lista | 0002 |
-| 014 | [Duraciones reales y franjas](../stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md) · M | Lógica | Lista | 0002, 0011 |
+| 014 | [Duraciones reales y franjas](../stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md) · M | Lógica | Hecha | 0002, 0011 |
 | 015 | [Validación de franjas y velocidades](../stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md) · M | Datos | Lista | 0002, 0007, 0011 |
 | 016 | [Estados, pausa y velocidades](../stories/bucle-y-hash/historia-016-estados-pausa-y-velocidades.md) · M | Lógica | Lista | 0002 |
 | 017 | [Reloj de pasos, tope y atraso](../stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md) · L | Integración | Lista | 0002 |
