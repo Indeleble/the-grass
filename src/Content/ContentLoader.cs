@@ -260,7 +260,7 @@ public sealed class ContentLoader(
     private static IEnumerable<ContentError> ListRulesUnderConditions(TableSource table)
     {
         var errors = LayerTableSchema.ListRulesUnderConditions(table.SelfContained());
-        return table.Linked is { IsBundle: true } ? errors.Select(error => error with { Line = null }) : errors;
+        return table.Linked is { IsBundle: true } linked ? errors.Select(linked.AtSourceByKey) : errors;
     }
 
     private ContentFile? ReadData(Binding binding, List<ContentError> errors)

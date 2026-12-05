@@ -70,23 +70,38 @@ internal sealed class LinkedSchema
     public bool IsElsewhere(int line) => IsBundle && line <= 0;
 
     /// <returns>The path of a field as its own file writes it; empty at the root of that file.</returns>
-    public string PathInItsFile(string path)
+    public string PathInItsFile(string path) => Locate(path).Path;
+
+    /// <returns>
+    /// An error of a check that read the bundle as text, so that its line is of no file: with the file and
+    /// key where it is written.
+    /// </returns>
+    public ContentError AtSourceByKey(ContentError error)
     {
-        foreach (var name in _importNames)
+        var (file, path) = Locate(error.Key);
+        return error with { File = file ?? error.File, Line = null, Key = KeyOf(path) };
+    }
+
+    private static string KeyOf(string path) => path.Length == 0 ? FileReport.RootKey : path;
+
+    /// <returns>The other file a path of the bundle goes into, null if none, and the path inside it.</returns>
+    private (string? File, string Path) Locate(string path)
+    {
+        for (var index = 0; index < _importNames.Count; index++)
         {
-            var import = $"$defs.{name}";
+            var import = $"$defs.{_importNames[index]}";
             if (path == import)
             {
-                return string.Empty;
+                return (OtherFiles[index], string.Empty);
             }
 
             if (path.StartsWith(import + ".", StringComparison.Ordinal))
             {
-                return path[(import.Length + 1)..];
+                return (OtherFiles[index], path[(import.Length + 1)..]);
             }
         }
 
-        return path;
+        return (null, path);
     }
 
     /// <returns>An error found in <see cref="File"/>, with the file, line and key where it is written.</returns>
@@ -98,8 +113,7 @@ internal sealed class LinkedSchema
         }
 
         var (file, written) = Elsewhere[-line];
-        var path = PathInItsFile(error.Key);
-        return error with { File = file, Line = written, Key = path.Length == 0 ? FileReport.RootKey : path };
+        return error with { File = file, Line = written, Key = KeyOf(PathInItsFile(error.Key)) };
     }
 }
 
@@ -195,7 +209,7 @@ internal sealed class SchemaLinker
             from each in found
             let pattern = SchemaTree.TextOf(each.Schema.Node["pattern"])
             where pattern is not null && !SchemaTree.IsPattern(pattern)
-            select tree.Error(each.Schema.Pointer, each.Key, ErrorMessages.InvalidPattern(pattern)));
+            select tree.Error(each.Schema.Pointer, each.Key, ErrorMessages.InvalidExpression(pattern)));
     }
 
     /// <returns>False if the reference leads nowhere and nothing else says why.</returns>
@@ -231,7 +245,7 @@ internal sealed class SchemaLinker
         }
 
         _followed.Add(new FollowedReference(tree.FileName, schema.Pointer, path, pointer));
-        return _sources[path].Pointers.Contains(pointer);
+        return _sources[path].Holds(pointer);
     }
 
     private bool TryReadOther(string path)
@@ -405,9 +419,15 @@ internal sealed class SchemaLinker
     {
         public ContentFile File { get; } = file;
 
-        /// <summary>The places of the file that hold a subschema.</summary>
-        public IReadOnlySet<string> Pointers { get; } = pointers;
-
         public bool IsOpen { get; set; } = true;
+
+        /// <returns>
+        /// True if the file writes a subschema there, and a "$ref" of its own could lead to it: the rest of
+        /// the project follows no other.
+        /// </returns>
+        public bool Holds(string pointer) =>
+            pointers.Contains(pointer)
+            && new SchemaTree(File).Target(new Subschema(new JsonObject { [Reference] = "#" + pointer }, string.Empty))
+                is not null;
     }
 }
