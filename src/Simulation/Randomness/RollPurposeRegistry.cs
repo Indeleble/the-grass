@@ -58,6 +58,9 @@ public sealed partial class RollPurposeRegistry
             ? purpose
             : throw new KeyNotFoundException($"Roll purpose '{textId}' is not declared.");
 
+    /// <summary>Declares the roll purpose <paramref name="name"/> of a mod, after those of the game.</summary>
+    public RollPurpose DeclareForMod(string modId, string name) => throw new NotImplementedException();
+
     private static void RejectMalformed(string textId)
     {
         if (!PurposeForm().IsMatch(textId))

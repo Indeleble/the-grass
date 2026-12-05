@@ -1,13 +1,13 @@
 # Historia 008: `IModRandom` y su adaptador
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-008-azar-de-mods
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-azar-008
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»; `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
@@ -19,8 +19,8 @@
 **Ensamblado**: ModApi, Simulation
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: azar de mod solo por `IModRandom`, con el prefijo puesto por el juego.
-- Prohibido: exponer la semilla; referenciar `Simulation` o Godot desde `ModApi`.
+- Obligatorio: azar de mod solo por `IModRandom`, con el prefijo `mod:<id>/` puesto por el juego; versión semántica en `ModApiInfo.Version` y lista dorada de la superficie, que se actualizan juntas; `ModApi` solo referencia la BCL, con las mismas prohibiciones numéricas y de azar que `Simulation`.
+- Prohibido: exponer la semilla o tipos de `Simulation`; referenciar `Simulation` o Godot desde `ModApi`; `float` en `ModApi`.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -40,9 +40,14 @@
 - Gancho de guardado del mod (guardado-y-carga 016, vertical slice). Cargador de mods (vertical slice).
 
 ## Archivos
+Hasta 8 entre código y tests, con permiso del usuario (2026-12-05).
 - src/ModApi/IModRandom.cs
+- src/ModApi/ModApiInfo.cs
+- src/ModApi/ModApi.csproj
 - src/Simulation/Mods/ModRandom.cs
+- src/Simulation/Randomness/RollPurposeRegistry.cs
 - tests/Simulation.Tests/Randomness/ModRandomTests.cs
+- tests/Simulation.Tests/Randomness/RollPurposeRegistryTests.cs
 - tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
 
 ## Casos de prueba
@@ -51,6 +56,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModRandomTests|FullyQualifiedName~RollPurposeRegistryTests|FullyQualifiedName~ModApiSurfaceTests"` → 40 fallan, 61 pasan (los que ya existían y `ModApi_HasNoMemberThatGivesTheSeedOrTheKeyedRandom`, que es estructural: afirma una ausencia y solo con las firmas ya se cumple).
+```
+ModRandomTests.Bits_OfARegisteredPurpose_AreThoseOfThePrefixedPurpose(a: 1, b: 2, c: 3, index: 4) [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Mods.ModRandom.RegisterRollPurpose(String name)
+RollPurposeRegistryTests.DeclareForMod_IdOrNameWithoutItsForm_IsRejectedNamingBoth(modId: "a.b", name: "n") [FAIL]
+   Expected: typeof(System.ArgumentException)   Actual: typeof(System.NotImplementedException)
+ModApiSurfaceTests.ModApi_SurfaceMatchesTheGoldenList [FAIL]
+   The golden list records version 0.2.0 but ModApiInfo.Version is 0.1.0. Update its version line (ADR-0021 D6).
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

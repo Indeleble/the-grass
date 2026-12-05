@@ -158,6 +158,57 @@ public class RollPurposeRegistryTests
         Assert.Equal(forward.Message, backward.Message);
     }
 
+    [Theory]
+    [InlineData("a", "n")]
+    [InlineData("0_mod", "tres_palabras")]
+    [InlineData("a", "n@2")]
+    public void DeclareForMod_IdAndNameWithTheirForms_DeclaresThePrefixedPurpose(string modId, string name)
+    {
+        var registry = RollPurposeRegistry.Validate([Founder]);
+
+        var purpose = registry.DeclareForMod(modId, name);
+
+        Assert.Equal(new RollPurpose(StableHash.OfText($"mod:{modId}/{name}")), purpose);
+        Assert.Equal(purpose, registry.Get($"mod:{modId}/{name}"));
+    }
+
+    // Neither half may carry the separators of the prefix, nor anything else outside its own form.
+    [Theory]
+    [InlineData("", "n")]
+    [InlineData("a/b", "n")]
+    [InlineData("a:b", "n")]
+    [InlineData("a.b", "n")]
+    [InlineData("A", "n")]
+    [InlineData("a\n", "n")]
+    [InlineData("a", "")]
+    [InlineData("a", "b/n")]
+    [InlineData("a", "b:n")]
+    [InlineData("a", "partida.fundador")]
+    [InlineData("a", "N")]
+    [InlineData("a", " n")]
+    [InlineData("a", "n\n")]
+    [InlineData("a", "n@1")]
+    public void DeclareForMod_IdOrNameWithoutItsForm_IsRejectedNamingBoth(string modId, string name)
+    {
+        var registry = RollPurposeRegistry.Validate([Founder]);
+
+        var error = Assert.Throws<ArgumentException>(() => registry.DeclareForMod(modId, name));
+
+        Assert.Contains($"'{modId}'", error.Message, StringComparison.Ordinal);
+        Assert.Contains($"'{name}'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DeclareForMod_PurposeWithTheHashOfAGamePurpose_FailsNamingBothIds()
+    {
+        var registry = RollPurposeRegistry.Validate([Founder], CollidingHash);
+
+        var error = Assert.Throws<ArgumentException>(() => registry.DeclareForMod("a", "n"));
+
+        Assert.Contains($"'{Founder}' and 'mod:a/n'", error.Message, StringComparison.Ordinal);
+        Assert.Throws<KeyNotFoundException>(() => registry.Get("mod:a/n"));
+    }
+
     private static ulong CollidingHash(string textId) => 42UL;
 
     private static Dictionary<(string Purpose, string Content), ulong> RollOverContent(

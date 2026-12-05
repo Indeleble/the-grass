@@ -1,6 +1,20 @@
-# version 0.1.0
+# version 0.2.0
+TheGrass.ModApi.IModRandom method abstract System.Boolean Chance(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 numerator, System.UInt64 denominator, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
+TheGrass.ModApi.IModRandom method abstract System.UInt64 Below(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 bound, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
+TheGrass.ModApi.IModRandom method abstract System.UInt64 Bits(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
+TheGrass.ModApi.IModRandom type interface
 TheGrass.ModApi.ModApiInfo field const System.String Version
 TheGrass.ModApi.ModApiInfo type static class
+TheGrass.ModApi.ModRollPurpose constructor (System.UInt64 Hash)
+TheGrass.ModApi.ModRollPurpose method System.Boolean Equals(TheGrass.ModApi.ModRollPurpose other)
+TheGrass.ModApi.ModRollPurpose method System.Void Deconstruct(out System.UInt64 Hash)
+TheGrass.ModApi.ModRollPurpose method static System.Boolean op_Equality(TheGrass.ModApi.ModRollPurpose left, TheGrass.ModApi.ModRollPurpose right)
+TheGrass.ModApi.ModRollPurpose method static System.Boolean op_Inequality(TheGrass.ModApi.ModRollPurpose left, TheGrass.ModApi.ModRollPurpose right)
+TheGrass.ModApi.ModRollPurpose method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.ModRollPurpose method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.ModRollPurpose method virtual System.String ToString()
+TheGrass.ModApi.ModRollPurpose property System.UInt64 Hash { get; init; }
+TheGrass.ModApi.ModRollPurpose type readonly struct : System.IEquatable`1[TheGrass.ModApi.ModRollPurpose]
 TheGrass.ModApi.Numerics.DetMath field const System.Int32 Version
 TheGrass.ModApi.Numerics.DetMath method static System.Double Cos(System.Double radians)
 TheGrass.ModApi.Numerics.DetMath method static System.Double Exp(System.Double x)
