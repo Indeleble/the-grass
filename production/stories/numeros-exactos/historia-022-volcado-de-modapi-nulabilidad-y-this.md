@@ -1,13 +1,13 @@
 # Historia 022: El volcado de `ModApi` ve la nulabilidad que falta y `this`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-022-volcado-nulabilidad-y-this
+> **Rama**: sesion/dev-numeros-022
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
@@ -42,6 +42,15 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~ModApiSurfaceAnnotationTests"`: 6 fallan, 1 pasa (`…BaseClassAndInterfaces` con `System.String`, el control sin nulos).
+```
+Describe_TellsNullabilityApartInTheBaseClassAndInterfaces(System.String?) — Assert.Contains() Failure: Item not found in collection
+Describe_MarksNullableArgumentsOfBaseInterfaces — Assert.Contains() Failure: Item not found in collection
+Describe_ListsNullAnalysisAttributesOfParametersAndResults — Actual: "…System.Boolean TryFind(out System.String? found)"  (falta [NotNullWhen(True)])
+Describe_MarksTheReceiverOfExtensionMethods — Actual: "…System.Boolean IsBlank(System.String? text)"  (faltan el atributo y this)
+Describe_ListsNullAnalysisAttributesOfFieldsAndProperties — Actual: "…field System.String Loose"  (falta [MaybeNull])
+Describe_TellsNullabilityApartInTypeConstraints — Actual: "…ISurfaceMarker`1[System.String]>(TItem item)"  (esperado String?)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
