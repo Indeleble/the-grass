@@ -16,15 +16,17 @@ public sealed class ContentLoadException(IReadOnlyList<ContentError> errors) : E
 /// <summary>The content of a load and the mods that were left out of it.</summary>
 public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError);
 
-/// <summary>Reads, migrates, validates and types the content of a folder (ADR-0007).</summary>
+/// <summary>Reads, migrates, validates and types the content of a folder and its mods (ADR-0007).</summary>
+/// <param name="folder">The content folder of the base game.</param>
+/// <param name="tables">The tables of content.</param>
+/// <param name="validators">The cross checks.</param>
+/// <param name="mods">The changes of each mod, already read, in the order they load.</param>
 public sealed class ContentLoader(
     string folder,
     IReadOnlyList<TableBinding> tables,
     IReadOnlyList<ICrossValidator> validators,
     IReadOnlyList<SourcedLayer>? mods = null) : IContentSource
 {
-    public LoadedContent LoadWithMods() => throw new NotImplementedException($"{mods?.Count}");
-
     /// <summary>The origin of the base game: a technical id, part of the content hash.</summary>
     public const string BaseOrigin = "base";
 
@@ -34,9 +36,17 @@ public sealed class ContentLoader(
     // The default encoding would silently replace what is not UTF-8.
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    /// <exception cref="ContentLoadException">Any file has errors: there is no content then.</exception>
+    /// <summary>The content alone: <see cref="LoadWithMods"/> also tells which mods were left out.</summary>
+    /// <exception cref="ContentLoadException">As in <see cref="LoadWithMods"/>.</exception>
     /// <exception cref="InvalidOperationException">The validators cannot be ordered.</exception>
-    public ContentSet Load()
+    public ContentSet Load() => LoadWithMods().Content;
+
+    /// <summary>Loads the base game and applies on it the mods that have no errors.</summary>
+    /// <exception cref="ContentLoadException">
+    /// The base game has errors, or there are mods and one of its schemas cannot take layers.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The validators cannot be ordered.</exception>
+    public LoadedContent LoadWithMods()
     {
         // By name, so that nothing depends on the order the tables are given in.
         var read = tables.OrderBy(table => table.Table, StringComparer.Ordinal).Select(Read).ToList();
@@ -46,9 +56,24 @@ public sealed class ContentLoader(
             .. ValidationPipeline.Validate([.. read.Select(table => table.Source)], validators),
         ];
         var typed = Type(read, errors);
-        return errors.Count == 0
-            ? ContentSet.Create(typed, [BaseOrigin])
-            : throw new ContentLoadException(errors);
+        if (errors.Count > 0)
+        {
+            throw new ContentLoadException(errors);
+        }
+
+        // Without mods nothing asks the schemas to take layers.
+        return mods is { Count: > 0 }
+            ? Apply(mods, read, typed)
+            : new LoadedContent(ContentSet.Create(typed, [BaseOrigin]), []);
+    }
+
+    private LoadedContent Apply(
+        IReadOnlyList<SourcedLayer> layers, IReadOnlyList<ReadTable> read, Dictionary<string, object> baseTables)
+    {
+        var modded = new ModdedContent(
+            [.. read.Select(table => (table.Binding, table.Source))], validators, baseTables);
+        var withError = LayerValidator.ApplyMods([.. read.Select(table => table.Source)], layers, modded.Judge);
+        return new LoadedContent(ContentSet.Create(modded.Tables, modded.LoadOrder), withError);
     }
 
     /// <summary>Types the tables without errors, so that what typing finds is reported along with the rest.</summary>
@@ -61,7 +86,7 @@ public sealed class ContentLoader(
             if (source.Data is { } data
                 && !faulty.Contains(data.File)
                 && !faulty.Contains(source.SchemaFile)
-                && binding.Build(data, errors) is { } table)
+                && binding.Build(data, errors, _ => BaseOrigin) is { } table)
             {
                 typed.Add(binding.Table, table);
             }

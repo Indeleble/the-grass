@@ -69,8 +69,8 @@ internal static class ErrorMessages
     public static string IdAbsent(string operation, string layer) =>
         $"«{operation}» en la capa «{layer}»: el ID no existe";
 
-    public static string ChangeWithoutId(string operation, string layer) =>
-        $"«{operation}» en la capa «{layer}»: {EntryWithoutId}";
+    public static string ChangeWithoutId(string operation, string layer, int position) =>
+        string.Create(CultureInfo.InvariantCulture, $"«{operation}» en la capa «{layer}», cambio {position}: {EntryWithoutId}");
 
     public const string FileAbsent = "falta el archivo";
     public const string NotUtf8 = "el archivo no está en UTF-8";
