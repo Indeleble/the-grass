@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-10 y CA-51: duración de cada franja a 1x con 600 s por día (suma 600 ± 0,01) y asignación [inicio, fin) de cada paso.
-- [ ] CA-11 y CA-55: sin franjas fuera de 1x; duración de hora, noche, día y año a 0,1x, 0,25x, 5x y 50x.
-- [ ] CA-12 y CA-26: duración de 0 días, un día y un año; `pasos_por_s` de cada franja y velocidad, y 2.400 y 660,2 en los casos extremos (± 0,1 %).
-- [ ] Tipo de valor: decimales como exactos en milésimas (`Ratio`), sin coma flotante en las comparaciones; una velocidad ≤ 0 → `ArgumentOutOfRangeException`.
+- [x] CA-10 y CA-51: duración de cada franja a 1x con 600 s por día (suma 600 ± 0,01) y asignación [inicio, fin) de cada paso. — `SlotAtReferenceSpeed_LastsTheSumOfItsSteps`, `WholeDayAtReferenceSpeed_Lasts600Seconds`, `StepStart_BelongsToTheSlotThatHoldsIt`
+- [x] CA-11 y CA-55: sin franjas fuera de 1x; duración de hora, noche, día y año a 0,1x, 0,25x, 5x y 50x. — `AwayFromReferenceSpeed_EveryHourLastsTheSame`, `AwayFromReferenceSpeed_TheNightHasNoSlotWeight`, `WholeDays_LastTheirShareOfTheDayDividedBySpeed`
+- [x] CA-12 y CA-26: duración de 0 días, un día y un año; `pasos_por_s` de cada franja y velocidad, y 2.400 y 660,2 en los casos extremos (± 0,1 %). — `WholeDays_LastTheirShareOfTheDayDividedBySpeed`, `ProposedData_AsksForTheseStepsPerSecond`, `HundredfoldSpeedOnA60SecondDay_AsksFor2400StepsPerSecond`, `ShortestValidSlotAtReferenceSpeed_AsksFor660StepsPerSecond`
+- [x] Tipo de valor: decimales como exactos en milésimas (`Ratio`), sin coma flotante en las comparaciones; una velocidad ≤ 0 → `ArgumentOutOfRangeException`. — `Durations_AreExactFractions`, `SpeedThatIsNotPositive_IsRejected`
 
 ## Notas de implementación
 - Los datos llegan tipados (historia 015). `Ratio` de `Simulation`: `Presentation` puede referenciarlo.
@@ -43,7 +43,7 @@
 - tests/Presentation.Tests/Presentation.Tests.csproj
 - tests/Presentation.Tests/Time/StepTimingTests.cs
 
-*Si `Presentation` ya existe (lo crea la primera historia que la use), sobran el proyecto y la solución.*
+*Esta historia creó `Presentation` y `Presentation.Tests` (permiso del 2026-12-05).*
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -58,7 +58,19 @@ N/A — implementar contra los criterios de aceptación
   System.NotImplementedException : at StepTiming.StepsPerRealSecond(Int32 secondOfDay, Ratio speed)
 Con error:    55, Superado:     0, Omitido:     0, Total:    55 - TheGrass.Presentation.Tests.dll (net8.0)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` (0 avisos), `dotnet format TheGrass.sln --verify-no-changes` (sin cambios) y `dotnet test TheGrass.sln`:
+```
+Correctas! - Con error: 0, Superado:   55 - TheGrass.Presentation.Tests.dll
+Correctas! - Con error: 0, Superado: 1679 - TheGrass.Simulation.Tests.dll
+```
+Sin soak: no cambia `Simulation`. Sin captura: no cambia lo visible.
+
+## Desviaciones y decisiones
+- `[PREGUNTA: aplicada la recomendada — mandan las cifras de F1 con el día de 600 s]`. CA-11 conserva las del día de 240 s (2 s por hora a 5x, 0,2 s a 50x, noche de 16 s). Los tests exigen 5 s, 0,5 s y 40 s (noche a 50x: 4 s). Proponer la corrección de CA-11 por `/propagate-design-change`; el caso límite 19 de la especificación (8,7 s y 16 s) está igual.
+- El «reloj inyectado» de CA-10 es aquí la suma de las duraciones de los pasos; el planificador con `IRealTimeSource` no entra en esta historia.
+- Las franjas se dan en segundos del día; una franja cuyo fin no es posterior a su inicio cruza la medianoche, y si coinciden cubre el día entero.
+- La velocidad de referencia (1x) es una constante del código con su comentario (regla 7: es la referencia por definición).
+- `StepTiming` y `DaySlots` solo rechazan la velocidad ≤ 0, los días negativos y un segundo fuera del día; el resto de los datos lo valida la historia 015.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md
