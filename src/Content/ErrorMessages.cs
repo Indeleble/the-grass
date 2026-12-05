@@ -84,6 +84,12 @@ internal static class ErrorMessages
 
     public static string UnknownTable(string table) => $"la tabla «{table}» no existe";
 
+    public static string UnusableTableSchema(string table, string detail) =>
+        $"el esquema de la tabla «{table}» no se puede usar: {detail}";
+
+    public static string SchemaWithoutEntries(string table) =>
+        $"debe describir las entradas de la lista en «properties.{table}.items»";
+
     public const string ReferenceMarkNotATable = "«x-ref» debe ser el nombre de una tabla";
     public const string ReferenceMarkOutsideText = "«x-ref» solo vale en un campo de tipo «string»";
 

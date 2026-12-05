@@ -10,8 +10,9 @@ namespace TheGrass.Content;
 
 /// <summary>Converts the numbers of one file into exact amounts from their text (ADR-0004, D4).</summary>
 /// <remarks>
-/// Fields are given as JSON pointers. Asking for a field that is not in the file, or whose name carries
-/// the unit of another magnitude, is a bug of the caller and throws.
+/// Fields are given as JSON pointers; an element of a list is written in the unit of the list. Asking for
+/// a field that is not in the file, or whose name carries the unit of another magnitude, is a bug of the
+/// caller and throws.
 /// </remarks>
 public sealed class QuantityConverter(string file, JsoncDocument document)
 {
@@ -19,7 +20,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
     // Minimum units of ADR-0004 in one unit written in data/: universal constants, not balance.
     private static readonly Unit[] VolumeUnits = [new("_m3", 1_000_000)];
-    private static readonly Unit[] WaterUnits = [new("_l", 10)];
+    private static readonly Unit[] WaterUnits = [new("_l", 10), new("_m3", 10_000)];
     private static readonly Unit[] MassUnits = [new("_kg", 1_000)];
     private static readonly Unit[] DurationUnits = [new("_s", 1_000), new(HourSuffix, 3_600_000)];
 
@@ -95,9 +96,9 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return error is null;
     }
 
-    private static long MinimumUnitsPerWritten(string jsonPointer, Unit[] units)
+    private long MinimumUnitsPerWritten(string jsonPointer, Unit[] units)
     {
-        var name = jsonPointer.AsSpan(jsonPointer.LastIndexOf('/') + 1);
+        var name = NameWithUnit(jsonPointer);
         if (name.EndsWith(WorldSuffix, StringComparison.Ordinal))
         {
             name = name[..^WorldSuffix.Length];
@@ -112,6 +113,20 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         }
 
         throw new ArgumentException($"The field '{jsonPointer}' is not written in a unit of this magnitude.", nameof(jsonPointer));
+    }
+
+    // An element of a list has no name of its own: the nearest list that has one carries the unit.
+    private ReadOnlySpan<char> NameWithUnit(string jsonPointer)
+    {
+        var field = jsonPointer;
+        var slash = field.LastIndexOf('/');
+        while (slash > 0 && _report.NodeAt(field[..slash]) is JsonArray)
+        {
+            field = field[..slash];
+            slash = field.LastIndexOf('/');
+        }
+
+        return field.AsSpan(slash + 1);
     }
 
     private static bool IsQuotient(ReadOnlySpan<char> numerator, string unitSuffix)

@@ -43,6 +43,9 @@ public sealed class SchemaValidator
         }
     }
 
+    /// <summary>Why the schema cannot judge any file; empty if it can.</summary>
+    internal IReadOnlyList<ContentError> WhyUnusable => _schemaErrors;
+
     /// <summary>The error of a text that is no JSON Schema at all; null if it is one.</summary>
     internal ContentError? UnusableSchema { get; }
 
