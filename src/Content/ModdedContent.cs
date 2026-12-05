@@ -42,7 +42,12 @@ internal sealed class ModdedContent(
 
         if (errors.Count == 0)
         {
-            Keep(origin, Type(composed, entries, errors), errors);
+            var typed = Type(composed, entries, errors);
+            if (errors.Count == 0)
+            {
+                Tables = typed;
+                _loadOrder.Add(origin);
+            }
         }
 
         return [.. errors.Select(error => error with { Line = null })];
@@ -79,14 +84,5 @@ internal sealed class ModdedContent(
         }
 
         return typed;
-    }
-
-    private void Keep(string origin, Dictionary<string, object> typed, List<ContentError> errors)
-    {
-        if (errors.Count == 0)
-        {
-            Tables = typed;
-            _loadOrder.Add(origin);
-        }
     }
 }
