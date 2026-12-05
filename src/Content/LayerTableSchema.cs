@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
 
@@ -13,6 +14,10 @@ internal sealed class LayerTableSchema
 {
     private const string Properties = "properties";
     private const string Items = "items";
+
+    // An entry may use the whole depth of the file it was read from; the made up file puts a root and
+    // a list around it. If the composed content is then too deep for a file, that is said of the mod.
+    private static readonly JsonDocumentOptions MadeUpFileOptions = new() { MaxDepth = JsoncReader.MaxDepth + 2 };
 
     // What the root of a file asks only in some cases cannot be judged without the rest of the file.
     private static readonly string[] ConditionalKeywords =
@@ -134,7 +139,7 @@ internal sealed class LayerTableSchema
         }.ToJsonString();
 
         // Read from text, like a file: the validator expects numbers as they are read.
-        var root = JsonNode.Parse(text);
+        var root = JsonNode.Parse(text, documentOptions: MadeUpFileOptions);
         var lines = new Dictionary<string, int>(StringComparer.Ordinal);
         AddLines(lines, root, string.Empty, lineOf);
         return validator.Validate(file, new JsoncDocument(root, lines)).Where(IsAboutTheList);

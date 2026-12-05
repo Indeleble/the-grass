@@ -11,11 +11,14 @@ namespace TheGrass.Content;
 /// <summary>Reads JSON with comments and trailing commas, the format of data/ (ADR-0007).</summary>
 public static class JsoncReader
 {
+    /// <summary>The objects and lists a file may hold one inside another: the default of the library.</summary>
+    internal const int MaxDepth = 64;
+
     private static readonly JsonReaderOptions ReaderOptions =
-        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = MaxDepth };
 
     private static readonly JsonDocumentOptions TreeOptions =
-        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = MaxDepth };
 
     public static bool TryRead(
         string file,
