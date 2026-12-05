@@ -1,13 +1,13 @@
 # Historia 027: Deuda del calendario
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/bucle-y-hash-027-deuda-del-calendario
+> **Rama**: sesion/dev-bucle-027
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), calendario
@@ -47,6 +47,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Time/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CalendarTests|FullyQualifiedName~NaturalDaysTests"`
+- `StartSecond_OutsideTheDay_IsRejected` (7 casos) y `StartSecond_ThatIsNotAMultipleOfTheWorldStep_IsRejected` (4 casos):
+  ```
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.ArgumentOutOfRangeException)
+  Con error: 11, Superado: 54, Total: 65
+  ```
+- `StartSecond_AtTheLimitsOfTheDay_IsAccepted` y `EveryYear_AddsExactly1461Quarters_AndTheyMatchTheValueAtOnce` (TD-047) pasan ya: fijan un comportamiento que existe.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -43,23 +43,24 @@ public class NaturalDaysTests
         Assert.Equal(new Ratio(numerator, denominator), naturalDays);
     }
 
-    // CA-09: adding the yearly differences gives exactly the value computed at once.
+    // CA-09: every year adds exactly 1461/4 natural days, so year by year and at once never differ.
     [Fact]
-    public void YearByYear_AndAtOnce_DifferByZero()
+    public void EveryYear_AddsExactly1461Quarters_AndTheyMatchTheValueAtOnce()
     {
         var calendar = new Calendar(StepSeconds, daysPerSeason: 15, Midnight);
         const int years = 100;
+        const long quarterDaysPerYear = 1_461;
         long stepsPerYear = StepsFor(60);
 
-        long quarterDays = 0;
         for (int year = 0; year < years; year++)
         {
-            quarterDays += QuarterDays(NaturalDays.At(calendar, (year + 1) * stepsPerYear))
+            long added = QuarterDays(NaturalDays.At(calendar, (year + 1) * stepsPerYear))
                 - QuarterDays(NaturalDays.At(calendar, year * stepsPerYear));
+
+            Assert.Equal(quarterDaysPerYear, added);
         }
 
         Assert.Equal(new Ratio(36_525, 1), NaturalDays.At(calendar, years * stepsPerYear));
-        Assert.Equal(new Ratio(quarterDays, 4), NaturalDays.At(calendar, years * stepsPerYear));
     }
 
     // Rule 3 and F2: the counter advances with every step, not only at the close of a day.
