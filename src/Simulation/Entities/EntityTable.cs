@@ -58,12 +58,17 @@ public sealed class EntityTable<TId> : RowTable
 
     /// <summary>
     /// Attaches a column of owner ids that starts every row at <paramref name="initialOwner"/>, and an
-    /// index from each owner to the ids of the rows that name it.
+    /// index from each owner to the ids of the rows that name it. The index keeps the column, so that
+    /// nothing else can write it.
     /// </summary>
     public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(string ownerSystemId, TOwnerId initialOwner = default)
         where TOwnerId : unmanaged, IEntityId<TOwnerId>
     {
-        throw new NotImplementedException($"{ownerSystemId} {initialOwner} {Count}");
+        // The column first: the index reads it while it follows the present rows.
+        var owners = AddColumn(ownerSystemId, initialOwner);
+        var index = new OwnerIndex<TId, TOwnerId>(this, owners);
+        AttachColumn(index);
+        return index;
     }
 
     /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>

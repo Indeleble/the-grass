@@ -348,7 +348,7 @@ public sealed class DerivedIndexTests
         }
     }
 
-    // As loading does: a new index that only gets the owners of the exported column.
+    // A new index that only gets the state, the owner of each row, as a loaded one would.
     private static OwnerIndex<PostId, BuildingId> Rebuilt(
         EntityTable<PostId> table, OwnerIndex<PostId, BuildingId> source)
     {

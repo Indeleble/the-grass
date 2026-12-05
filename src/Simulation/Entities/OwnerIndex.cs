@@ -5,14 +5,14 @@ using System.Runtime.InteropServices;
 namespace TheGrass.Simulation.Entities;
 
 /// <summary>
-/// Derived index from an owner id to the ids of the rows that name it in a column, such as the posts
-/// of a building (ADR-0006, D3). The column is the state; this index is neither hashed nor saved.
-/// Attaching one to a table with rows builds it from the column.
+/// A column of owner ids, such as the building of each post, with a derived index from an owner to
+/// the ids of the rows that name it (ADR-0006, D3). The column is state, exported by its owner
+/// through <see cref="Owners"/>; the index is neither hashed nor saved.
 /// </summary>
 /// <remarks>
-/// Once indexed, the column is only written through <see cref="SetOwner"/>: a direct write goes
-/// unnoticed. Like the raw columns, the index keeps a marked row until the compaction. A span is only
-/// valid until the next add, compaction or change of owner.
+/// <see cref="SetOwner"/> is the only write of the column, so the index cannot fall behind it. Like
+/// the raw columns, the index keeps a marked row until the compaction. A span is only valid until the
+/// next add, compaction or change of owner.
 /// </remarks>
 public sealed class OwnerIndex<TId, TOwnerId> : IAttachedColumn
     where TId : unmanaged, IEntityId<TId>
@@ -36,7 +36,8 @@ public sealed class OwnerIndex<TId, TOwnerId> : IAttachedColumn
 
     public string OwnerSystemId => _owners.OwnerSystemId;
 
-    public ReadOnlyColumn<TOwnerId> Owners => throw new NotImplementedException($"{_owners.Count}");
+    /// <summary>The owner of each row, under the traversal rule of <see cref="Column{T}"/>.</summary>
+    public ReadOnlyColumn<TOwnerId> Owners => _owners.ReadOnlyView;
 
     /// <summary>What a system that does not own the column sees of the index.</summary>
     public ReadOnlyOwnerIndex<TId, TOwnerId> ReadOnlyView { get; }
