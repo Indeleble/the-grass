@@ -117,12 +117,7 @@ public sealed class OwnerIndex<TId, TOwnerId> : IAttachedColumn
     }
 
     private static int PositionOf(List<TId> ids, TId id) =>
-        CollectionsMarshal.AsSpan(ids).BinarySearch(new ById(id.Value));
-
-    private readonly struct ById(long value) : IComparable<TId>
-    {
-        public int CompareTo(TId other) => value.CompareTo(other.Value);
-    }
+        CollectionsMarshal.AsSpan(ids).BinarySearch(new EntityTable<TId>.ById(id.Value));
 }
 
 /// <summary>The queries of an <see cref="OwnerIndex{TId, TOwnerId}"/>, without the right to write.</summary>

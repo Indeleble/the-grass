@@ -111,7 +111,8 @@ public sealed class EntityTable<TId> : RowTable
     // Internal so tests can attach a column that fails on demand.
     internal void Attach(IAttachedColumn column) => AttachColumn(column);
 
-    private readonly struct ById(long value) : IComparable<TId>
+    /// <summary>Searches ids in ascending order, as the id column and the owner indexes keep them.</summary>
+    internal readonly struct ById(long value) : IComparable<TId>
     {
         public int CompareTo(TId other) => value.CompareTo(other.Value);
     }
