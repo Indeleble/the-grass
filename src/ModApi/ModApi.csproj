@@ -6,8 +6,8 @@
     <AssemblyName>TheGrass.ModApi</AssemblyName>
     <RootNamespace>TheGrass.ModApi</RootNamespace>
     <!-- Same as ModApiInfo.Version; the assembly version drops the patch (ADR-0021 D6). -->
-    <Version>0.1.0</Version>
-    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
   </PropertyGroup>
 
 </Project>
