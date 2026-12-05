@@ -1,7 +1,7 @@
 # Historia 019: Limpieza de los tests numéricos
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -89,3 +89,15 @@ Con error: 3, Superado: 0
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Veredicto**: COMPLETE WITH NOTES
+**Desviaciones** (aceptadas por el usuario): sin fase roja ni commit `feat` porque solo cambian tests; 7 archivos, con permiso del 2026-12-05. Sugerencia de la revisión sobre el tamaño de `DistributionsTests.cs`: descartada.
+**Evidencias**: en el cierre, build con 0 advertencias; `dotnet test tests/Simulation.Tests` 1694 de 1694 (numéricos 498 de 498); `dotnet format --verify-no-changes` sin cambios; las 960 entradas de vectores dorados de los archivos tocados son las mismas en `main` y en la rama; sin cambios en `src/` ni `data/`. Soak: no aplica (solo tests).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (en la sesión de desarrollo) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- `DecimalReference.Exp(decimal)`, la serie exacta que ya existía, es pública y sustituye a la corrección de primer orden de `NormalReference.Exp` (`DecimalReference.cs`) · se queda, 2026-12-05
+- El logaritmo de referencia en `decimal` también vive en `DecimalReference`, y se separan dos tests de distribuciones que comprobaban varias cosas · se queda, 2026-12-05
+- `DistributionGoldenVectors` se queda en `DistributionsTests.cs` · se queda, 2026-12-05
+- Tolerancia geométrica de `RingPoint` de 1e-11, valor técnico del test (`DistributionsTests.cs`) · se queda, 2026-12-05
