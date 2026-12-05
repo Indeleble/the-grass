@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Json.Schema;
 
 namespace TheGrass.Content;
@@ -14,9 +15,27 @@ public sealed class SchemaValidator
 
     private const string SchemaReference = "$schema";
 
-    private readonly JsonSchema _schema;
+    private readonly string? _schemaFile;
 
-    public SchemaValidator(string schemaText) => _schema = JsonSchema.FromText(schemaText);
+    // Null when the schema has an expression that does not compile; the errors then say which.
+    private readonly JsonSchema? _schema;
+    private readonly IReadOnlyList<ContentError> _expressionErrors = [];
+
+    /// <param name="schemaText">The JSON Schema.</param>
+    /// <param name="schemaFile">Its file, for the errors of the schema itself; null if it has no name here.</param>
+    public SchemaValidator(string schemaText, string? schemaFile = null)
+    {
+        _schemaFile = schemaFile;
+        try
+        {
+            // The library compiles every expression of the schema here.
+            _schema = JsonSchema.FromText(schemaText);
+        }
+        catch (RegexParseException exception)
+        {
+            _expressionErrors = ExpressionErrors(schemaText, schemaFile ?? string.Empty, exception);
+        }
+    }
 
     /// <summary>The version as written: 1.0 is not accepted, although JSON Schema would call it an integer.</summary>
     internal static bool TryReadVersion(JsonObject root, out long version)
@@ -25,7 +44,10 @@ public sealed class SchemaValidator
         return root[SchemaVersion] is JsonValue value && value.TryGetValue(out version);
     }
 
-    /// <returns>Every error of the file, ordered by line and key; empty if the file is valid.</returns>
+    /// <returns>
+    /// Every error of the file, ordered by line and key; empty if the file is valid. A schema with an
+    /// expression that does not compile cannot judge the file: its errors are then the ones returned.
+    /// </returns>
     public IReadOnlyList<ContentError> Validate(string file, JsoncDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -34,14 +56,35 @@ public sealed class SchemaValidator
             return [new ContentError(file, document.LineOf(string.Empty), FileReport.RootKey, ErrorMessages.RootIsNotAnObject)];
         }
 
+        if (_schema is null)
+        {
+            var schemaFile = _schemaFile ?? SchemaTree.TextOf(root[SchemaReference]) ?? file;
+            return [.. _expressionErrors.Select(error => error with { File = schemaFile })];
+        }
+
         var report = new FileReport(file, document);
         var headerErrors = HeaderErrors(report, root).ToList();
         var headerKeys = headerErrors.Select(error => error.Key).ToHashSet(StringComparer.Ordinal);
-        var schemaErrors = SchemaErrors(report, root).Where(error => !headerKeys.Contains(error.Key));
+        var schemaErrors = SchemaErrors(_schema, report, root).Where(error => !headerKeys.Contains(error.Key));
         return [.. headerErrors.Concat(schemaErrors)
             .OrderBy(error => error.Line)
             .ThenBy(error => error.Key, StringComparer.Ordinal)
             .ThenBy(error => error.Reason, StringComparer.Ordinal)];
+    }
+
+    // The walk of the schema gives line and key. Where it does not go, such as "not" or "pattern",
+    // only the text of the exception is left.
+    private static List<ContentError> ExpressionErrors(string schemaText, string schemaFile, RegexParseException exception)
+    {
+        var located = JsoncReader.TryRead(schemaFile, schemaText, out var document, out _)
+            ? new SchemaTree(new ContentFile(schemaFile, document)).InvalidPatterns()
+                .OrderBy(error => error.Line)
+                .ThenBy(error => error.Key, StringComparer.Ordinal)
+                .ToList()
+            : [];
+        return located.Count > 0
+            ? located
+            : [new ContentError(schemaFile, null, FileReport.RootKey, ErrorMessages.InvalidExpression(exception.Message))];
     }
 
     // Mandatory in every file of data/, even if its schema forgets to ask for them.
@@ -69,9 +112,9 @@ public sealed class SchemaValidator
     private static bool IsNonEmptyText(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue(out string? text) && text.Length > 0;
 
-    private List<ContentError> SchemaErrors(FileReport report, JsonObject root)
+    private static List<ContentError> SchemaErrors(JsonSchema schema, FileReport report, JsonObject root)
     {
-        var results = _schema.Evaluate(root, new EvaluationOptions { OutputFormat = OutputFormat.Hierarchical });
+        var results = schema.Evaluate(root, new EvaluationOptions { OutputFormat = OutputFormat.Hierarchical });
         var errors = new List<ContentError>();
         if (!results.IsValid)
         {
