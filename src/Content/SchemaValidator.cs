@@ -17,9 +17,9 @@ public sealed class SchemaValidator
 
     private readonly string? _schemaFile;
 
-    // Null when the schema has an expression that does not compile; the errors then say which.
+    // Null when the schema cannot judge any file; its own errors then say why.
     private readonly JsonSchema? _schema;
-    private readonly IReadOnlyList<ContentError> _expressionErrors = [];
+    private readonly IReadOnlyList<ContentError> _schemaErrors = [];
 
     /// <param name="schemaText">The JSON Schema.</param>
     /// <param name="schemaFile">Its file, for the errors of the schema itself; null if it has no name here.</param>
@@ -29,13 +29,23 @@ public sealed class SchemaValidator
         try
         {
             // The library compiles every expression of the schema here.
-            _schema = JsonSchema.FromText(schemaText);
+            // It gives null, without complaint, for the literal null.
+            _schema = JsonSchema.FromText(schemaText) ?? throw new JsonException("null is not a schema");
         }
         catch (RegexParseException exception)
         {
-            _expressionErrors = ExpressionErrors(schemaText, schemaFile ?? string.Empty, exception);
+            _schemaErrors = ExpressionErrors(schemaText, schemaFile ?? string.Empty, exception);
+        }
+        catch (JsonException exception)
+        {
+            var reason = ErrorMessages.NotASchema(exception.Message.ReplaceLineEndings(" "));
+            UnusableSchema = new ContentError(schemaFile ?? string.Empty, null, FileReport.RootKey, reason);
+            _schemaErrors = [UnusableSchema];
         }
     }
+
+    /// <summary>The error of a text that is no JSON Schema at all; null if it is one.</summary>
+    internal ContentError? UnusableSchema { get; }
 
     /// <summary>The version as written: 1.0 is not accepted, although JSON Schema would call it an integer.</summary>
     internal static bool TryReadVersion(JsonObject root, out long version)
@@ -45,8 +55,9 @@ public sealed class SchemaValidator
     }
 
     /// <returns>
-    /// Every error of the file, ordered by line and key; empty if the file is valid. A schema with an
-    /// expression that does not compile cannot judge the file: its errors are then the ones returned.
+    /// Every error of the file, ordered by line and key; empty if the file is valid. A schema that is no
+    /// JSON Schema, or has an expression that does not compile, cannot judge the file: its own errors are
+    /// then the ones returned.
     /// </returns>
     public IReadOnlyList<ContentError> Validate(string file, JsoncDocument document)
     {
@@ -59,7 +70,7 @@ public sealed class SchemaValidator
         if (_schema is null)
         {
             var schemaFile = _schemaFile ?? SchemaTree.TextOf(root[SchemaReference]) ?? file;
-            return [.. _expressionErrors.Select(error => error with { File = schemaFile })];
+            return [.. _schemaErrors.Select(error => error with { File = schemaFile })];
         }
 
         var report = new FileReport(file, document);
