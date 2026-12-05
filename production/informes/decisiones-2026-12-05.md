@@ -24,6 +24,22 @@ Repaso una a una de lo que estaba aplicado sin confirmar o sin decidir. Encargo 
 
 Encargo posterior del usuario: «arreglamos la deuda que tenga sentido y se pueda arreglar».
 
+## Segunda ronda (2026-12-05): ADR-0025 y rutas
+| # | Tema | Decisión |
+|---|---|---|
+| A1 | Carpeta de partidas | `%APPDATA%\The Grass` (carpeta de usuario propia) |
+| A2 | Subcarpeta | `partidas` |
+| A3 | Nombre de archivo | El nombre visible saneado, con contador si se repite |
+| A4 | Extensión | `.tgsave` |
+| A5 | Escritura | Temporal con volcado a disco y renombrado |
+| A6 | Temporal propio tras un fallo | Se borra al momento |
+| A7 | Temporales huérfanos | Se barren al arrancar |
+| A8 | Ensamblado | `Content` (carpeta nueva `src/Content/Saves/`) |
+| A9 | Plataformas del MVP | Solo Windows se comprueba |
+| G1 | Diagonal junto a una celda ocupada sin muro | Se permite (se recogerá en ADR-0014) |
+
+Responder no aprueba ADR-0025: sigue en borrador hasta su revisión y aprobación. Estado de la primera ronda: aplicadas las decisiones 3, 7, 15 y 17; la 4 y la 9 en las historias 028 y 029; la 6 en la 031; la 13 en ADR-0025.
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|

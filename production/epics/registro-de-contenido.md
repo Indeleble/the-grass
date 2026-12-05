@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 31 (19 hechas; 12 listas: 8 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 31 (22 hechas; 9 listas: 5 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -58,11 +58,11 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 023 | [Parámetros sueltos y fallos del cargador](../stories/registro-de-contenido/historia-023-parametros-sueltos-y-fallos-del-cargador.md) · M · antes de bucle-y-hash 004 | Integración | Hecha | 0007 |
 | 024 | [Deuda de los recorridos de esquema](../stories/registro-de-contenido/historia-024-deuda-de-recorridos-de-esquema.md) · M · deuda, tras la 020 | Lógica | Hecha | 0007 |
 | 025 | [Deuda de capas y cantidades](../stories/registro-de-contenido/historia-025-deuda-de-capas-y-cantidades.md) · M · deuda, tras la 024 | Lógica | Hecha | 0007, 0004 |
-| 026 | [Ocultos y mensajes del cargador](../stories/registro-de-contenido/historia-026-ocultos-mensajes-y-nombres-de-parametros.md) · S | Lógica | Lista | 0007 |
-| 027 | [Validadores de parámetros y reglas de raíz](../stories/registro-de-contenido/historia-027-validadores-de-parametros-y-reglas-de-raiz.md) · M · deuda | Lógica | Lista | 0007, 0002 |
+| 026 | [Ocultos y mensajes del cargador](../stories/registro-de-contenido/historia-026-ocultos-mensajes-y-nombres-de-parametros.md) · S | Lógica | Hecha | 0007 |
+| 027 | [Validadores de parámetros y reglas de raíz](../stories/registro-de-contenido/historia-027-validadores-de-parametros-y-reglas-de-raiz.md) · M · deuda | Lógica | Hecha | 0007, 0002 |
 | 028 | [`$ref` entre archivos de esquema](../stories/registro-de-contenido/historia-028-referencias-entre-esquemas.md) · M | Lógica | Lista | 0007 |
 | 029 | [Marca de tasa o duración](../stories/registro-de-contenido/historia-029-marca-obligatoria-de-tasa-o-duracion.md) · M | Lógica | Lista | 0007, 0004 |
-| 030 | [Preguntar si un ID existe](../stories/registro-de-contenido/historia-030-preguntar-si-un-id-existe.md) · S · deuda | Lógica | Lista | 0007 |
+| 030 | [Preguntar si un ID existe](../stories/registro-de-contenido/historia-030-preguntar-si-un-id-existe.md) · S · deuda | Lógica | Hecha | 0007 |
 | 031 | [Medida de carga con varios mods](../stories/registro-de-contenido/historia-031-medida-de-carga-con-varios-mods.md) · S · deuda | Integración | Lista | 0007 |
 
 Notas de la división (2026-12-03):
