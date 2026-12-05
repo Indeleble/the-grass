@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC019-1 (TD-040): GIVEN un campo con `x-flujo: true` y `x-clase: mundo` THEN se señala como error (ADR-0007: los flujos van en unidades naturales).
-- [ ] CA-RC019-2 (TD-054): un nombre de flujo como `caudal_m3_h` o `velocidad_m_s` no se acepta como duración.
-- [ ] CA-RC019-3 (TD-037): un número declarado solo en `dependentSchemas`, `contains`, `unevaluatedProperties` o `propertyNames` se comprueba.
-- [ ] CA-RC019-4 (TD-036): `x-cita` en algo que no sea `string` se rechaza.
-- [ ] CA-RC019-5 (TD-039): una expresión no válida en `patternProperties` da un `ContentError`, sin excepción.
-- [ ] CA-RC019-6 (TD-035): una rama que refina un campo ya clasificado sin repetir `x-clase` no se señala como falta.
+- [x] CA-RC019-1 (TD-040): GIVEN un campo con `x-flujo: true` y `x-clase: mundo` THEN se señala como error (ADR-0007: los flujos van en unidades naturales). — `Check_FlowOfWorldClass_IsReported`, `Check_NaturalFlowOrWorldAmount_Passes`
+- [x] CA-RC019-2 (TD-054): un nombre de flujo como `caudal_m3_h` o `velocidad_m_s` no se acepta como duración. — `TryDuration_FieldNamedAsAFlow_Throws`, `TryDuration_FieldNamedAsATime_Converts`
+- [x] CA-RC019-3 (TD-037): un número declarado solo en `dependentSchemas`, `contains`, `unevaluatedProperties` o `propertyNames` se comprueba. — `Check_NumericFieldWithoutClass_IsReported`, `Check_NestedNumericField_IsNamedByItsPath`
+- [x] CA-RC019-4 (TD-036): `x-cita` en algo que no sea `string` se rechaza. — `Check_CitationMarkOnSomethingThatIsNotText_IsRejected`, `Check_CitationMarkOnText_Passes`
+- [x] CA-RC019-5 (TD-039): una expresión no válida en `patternProperties` da un `ContentError`, sin excepción. — `Check_InvalidPatternInPatternProperties_GivesAnErrorInsteadOfThrowing`, `Check_InvalidPatternInADefinition_IsReported` (en las comprobaciones de convención; `SchemaValidator` queda fuera, ver Desviaciones)
+- [x] CA-RC019-6 (TD-035): una rama que refina un campo ya clasificado sin repetir `x-clase` no se señala como falta. — `Check_BranchRefiningAClassifiedField_Passes`, `Check_FieldClassifiedByAPartThatAlwaysApplies_Passes`, `Check_BranchFieldNotClassifiedAround_IsReported`, `Check_BranchRefiningWithAnotherClass_IsReported`
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04.
@@ -70,6 +70,21 @@ CA-RC019-6  Check_BranchRefiningAClassifiedField_Passes / Check_FieldClassifiedB
 Con error! - Con error: 44, Superado: 111, Total: 155
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 1512 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` correcto.
+Revisión (`revisar-codigo`): APPROVED WITH SUGGESTIONS; corregidos en ella `unevaluatedItems` y las marcas `x-cita`/`x-flujo` no booleanas (test `7b642f5` antes de `f137dd0`).
+
+## Desviaciones
+- Implementada por la propia sesión, sin subagente (ahorro de tokens). `/story-readiness` no consta ejecutado.
+- Soak: no aplica (no cambia `Simulation`).
+- `Check_FlowOfWorldClass_IsReported` se relajó en el commit `86667eb`: con la marca y la clase en dos partes que se aplican siempre, hay un error en cada sitio.
+- `SchemaValidator` (fuera de las rutas) sigue lanzando `RegexParseException` con una expresión no válida en `patternProperties` (comprobado con una sonda en la revisión).
+
+## Decisiones propias
+- Un nombre es un cociente, y no se lee como cantidad, si justo antes de la unidad hay otro símbolo: `m, m2, m3, mm, cm, km, l, g, kg, j, kj, w, kw`. Vale para todas las magnitudes (`densidad_kg_m3` tampoco es un volumen). Sigue siendo `ArgumentException`.
+- Una rama hereda `x-clase` y `x-flujo` solo de lo que se aplica siempre a su alrededor (lo propio del esquema que la contiene, `$ref` y `allOf`); lo que clasifica una condición no cubre a otra.
+- `dependentSchemas` cuenta como rama; `contains`, `unevaluatedItems`, `unevaluatedProperties` y `propertyNames`, como contenido del campo.
+- `x-cita` exige `"type": "string"` (no `["string","null"]` ni `anyOf` con `null`: la marca va en la alternativa de texto).
+- La expresión no válida y la marca `x-cita` mal puesta las señala `ParameterOwnership`; `x-flujo` no booleano, `SchemaConventions`.
 
 ## Dependencias
 - Depende de: historias 005 y 006 de esta épica
