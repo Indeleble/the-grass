@@ -1,0 +1,18 @@
+// Parameters of world time that the simulation reads (docs/10-sistemas/partida/tiempo).
+// Speeds, day bands and options belong to the presentation.
+{
+  "$schema": "tiempo.schema.json",
+  "version_esquema": 1,
+
+  // World seconds of one step (ADR-0002 D1). Saved with the game; mods do not change it.
+  "paso_mundo_s": 60,
+
+  // Most steps that one real second may ask for (ADR-0002 D1).
+  "pasos_por_s_max": 2400,
+
+  // Days of the game in each of the four seasons.
+  "dias_por_estacion": 15,
+
+  // World time at which a game starts, «hh:mm».
+  "hora_inicio_h": "06:00",
+}

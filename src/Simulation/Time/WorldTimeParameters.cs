@@ -11,5 +11,12 @@ namespace TheGrass.Simulation.Time;
 public sealed record WorldTimeParameters(
     int WorldStepSeconds, int MaxStepsPerSecond, int DaysPerSeason, int StartSecondOfDay) : IContentRecord
 {
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger(WorldStepSeconds);
+        writer.WriteInteger(MaxStepsPerSecond);
+        writer.WriteInteger(DaysPerSeason);
+        writer.WriteInteger(StartSecondOfDay);
+    }
 }
