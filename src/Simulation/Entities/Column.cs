@@ -54,7 +54,7 @@ public sealed class Column<T> : IInsertableColumn
 
     void IAttachedColumn.AppendRow() => _storage.Append(_initialValue);
 
-    void IInsertableColumn.InsertRow(int row) => throw new NotImplementedException();
+    void IInsertableColumn.InsertRow(int row) => _storage.InsertAt(row, _initialValue);
 
     void IAttachedColumn.RemoveRows(ReadOnlySpan<bool> removed) => _storage.RemoveRows(removed);
 }

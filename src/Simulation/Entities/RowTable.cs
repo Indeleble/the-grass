@@ -99,15 +99,19 @@ public abstract class RowTable
     /// <summary>Removes from the keys of the table the rows flagged in <paramref name="removed"/>.</summary>
     private protected abstract void RemoveKeys(ReadOnlySpan<bool> removed);
 
+    /// <summary>Adds the row at <paramref name="row"/> to one column, as this table adds rows.</summary>
+    private protected abstract void AddRowToColumn(IAttachedColumn column, int row);
+
     /// <summary>
-    /// Adds one row to the marks and the columns, all or nothing. The derived table reserves room for
-    /// its key before calling and writes it afterwards, so that nothing can fail in between.
+    /// Adds one row at <paramref name="row"/> to the marks and the columns, all or nothing. The derived
+    /// table reserves room for its key before calling and writes it afterwards, so that nothing can
+    /// fail in between.
     /// </summary>
-    private protected void AppendRow()
+    private protected void AddRow(int row)
     {
         _removed.ReserveRow();
-        AppendRowToColumns();
-        _removed.Append(false);
+        AddRowToColumns(row);
+        _removed.InsertAt(row, false);
         StructureVersion++;
     }
 
@@ -132,29 +136,29 @@ public abstract class RowTable
     }
 
     // A column that fails leaves itself unchanged, so only the ones before it have to be undone.
-    private void AppendRowToColumns()
+    private void AddRowToColumns(int row)
     {
-        var appended = 0;
+        var added = 0;
         try
         {
             foreach (var column in _attached)
             {
-                column.AppendRow();
-                appended++;
+                AddRowToColumn(column, row);
+                added++;
             }
         }
         catch
         {
-            RemoveNewRowFromColumns(appended);
+            RemoveNewRowFromColumns(added, row);
             throw;
         }
     }
 
-    private void RemoveNewRowFromColumns(int columnCount)
+    private void RemoveNewRowFromColumns(int columnCount, int newRow)
     {
         // Allocated only on failure: the removal flags of the table may hold marks that must survive.
         var isNewRow = new bool[Count + 1];
-        isNewRow[Count] = true;
+        isNewRow[newRow] = true;
         for (var column = 0; column < columnCount; column++)
         {
             _attached[column].RemoveRows(isNewRow);

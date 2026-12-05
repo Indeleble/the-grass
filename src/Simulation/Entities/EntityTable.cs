@@ -51,7 +51,7 @@ public sealed class EntityTable<TId> : RowTable
         var id = TId.FromValue(NextId);
 
         _ids.ReserveRow();
-        AppendRow();
+        AddRow(Count);
         _ids.Append(id);
 
         NextId = following;
@@ -69,6 +69,9 @@ public sealed class EntityTable<TId> : RowTable
     }
 
     private protected override void RemoveKeys(ReadOnlySpan<bool> removed) => _ids.RemoveRows(removed);
+
+    // Rows are only ever added at the end, so any column can follow this table.
+    private protected override void AddRowToColumn(IAttachedColumn column, int row) => column.AppendRow();
 
     // Internal so tests can attach a column that fails on demand.
     internal void Attach(IAttachedColumn column) => AttachColumn(column);
