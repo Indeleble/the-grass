@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -143,6 +144,52 @@ public class KeyedRandomTests
         var repeated = random.Bits(key);
 
         Assert.Equal(first, repeated);
+    }
+
+    // default(RollPurpose) is the one purpose that code outside the registry can write.
+    [Theory]
+    [InlineData(0UL, 0U)]
+    [InlineData(1UL, 0U)]
+    [InlineData(ulong.MaxValue, uint.MaxValue)]
+    public void Bits_OfAnUnresolvedPurpose_Throws(ulong word, uint index)
+    {
+        var random = RandomFor(Seed);
+        var key = new RollKey(default, word, word, word);
+
+        var error = Assert.Throws<ArgumentException>(() => random.Bits(key, index));
+
+        Assert.Equal("key", error.ParamName);
+    }
+
+    [Fact]
+    public void Below_OfAnUnresolvedPurpose_Throws()
+    {
+        var random = RandomFor(Seed);
+
+        var error = Assert.Throws<ArgumentException>(() => random.Below(default, 10UL));
+
+        Assert.Equal("key", error.ParamName);
+    }
+
+    [Fact]
+    public void Chance_OfAnUnresolvedPurpose_Throws()
+    {
+        var random = RandomFor(Seed);
+
+        var error = Assert.Throws<ArgumentException>(() => random.Chance(default, 1UL, 2UL));
+
+        Assert.Equal("key", error.ParamName);
+    }
+
+    // The real draws go through Bits, so they inherit the rejection.
+    [Fact]
+    public void Unit_OfAnUnresolvedPurpose_Throws()
+    {
+        var random = RandomFor(Seed);
+
+        var error = Assert.Throws<ArgumentException>(() => random.Unit(default));
+
+        Assert.Equal("key", error.ParamName);
     }
 
     // Structural guard: with no writable field there is no state to save.

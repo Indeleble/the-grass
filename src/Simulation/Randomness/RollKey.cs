@@ -12,6 +12,17 @@ public readonly record struct RollPurpose
     public ulong Hash { get; }
 }
 
+/// <summary>The rolls of one key, hashed once.</summary>
+public readonly record struct RollBase
+{
+    public ulong Bits(uint index = 0) => throw new System.NotImplementedException();
+
+    public ulong Below(ulong bound, uint index = 0) => throw new System.NotImplementedException();
+
+    public bool Chance(ulong numerator, ulong denominator, uint index = 0) =>
+        throw new System.NotImplementedException();
+}
+
 /// <summary>
 /// Canonical key of a roll: always a purpose and three subject words, 0 when unused. The purpose defines
 /// what each word means and documents it next to its constant. A word holds a content id as the stable

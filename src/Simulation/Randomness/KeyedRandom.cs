@@ -19,6 +19,8 @@ public sealed class KeyedRandom(WorldSeed seed)
     /// <summary>The 64 bits of roll <paramref name="index"/> of a key.</summary>
     public ulong Bits(in RollKey key, uint index = 0) => SplitMix64.Output(HashOf(key), index);
 
+    public RollBase BaseOf(in RollKey key) => throw new NotImplementedException();
+
     /// <summary>Integer in [0, <paramref name="bound"/>).</summary>
     public ulong Below(in RollKey key, ulong bound, uint index = 0) => Reduce(Bits(key, index), bound);
 

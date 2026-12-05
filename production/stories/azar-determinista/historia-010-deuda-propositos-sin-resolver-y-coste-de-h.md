@@ -1,13 +1,13 @@
 # Historia 010: Propósitos sin resolver y coste de H
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-010-propositos-sin-resolver
+> **Rama**: sesion/dev-azar-010
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), determinismo
@@ -47,6 +47,11 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Randomness/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~KeyedRandomBaseTests|FullyQualifiedName~UnresolvedPurpose" --logger "console;verbosity=minimal"` (solo firmas: `RollBase` y `BaseOf`):
+- `KeyedRandomTests.{Bits,Below,Chance,Unit}_OfAnUnresolvedPurpose_Throws`: `Assert.Throws() Failure: No exception was thrown · Expected: typeof(System.ArgumentException)`.
+- `KeyedRandomBaseTests.BaseOf_*` y `OneBase_*`: `System.NotImplementedException` en `KeyedRandom.BaseOf`.
+- `KeyedRandomBaseTests.DefaultBase_*_Throws`: `Expected: typeof(System.InvalidOperationException) · Actual: typeof(System.NotImplementedException)`.
+- `Con error: 23, Superado: 0, Total: 23`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
