@@ -1,7 +1,7 @@
 # Historia 001: Definición tipada de un recurso y unidades
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -79,14 +79,30 @@ Los 44 casos de `ResourceDefinitionTests` fallan por `NotImplementedException` e
 - Etiquetas, atributos y valores discretos se guardan en orden ordinal: el orden de escritura no cuenta, tampoco en el hash. (`ResourceDefinition.cs`, `ResourceAttributeDefinition.cs`)
 - La definición no guarda el ID (es la clave de `ContentTable`) ni, todavía, el nombre visible ni el deterioro.
 
-
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/numeros-exactos/historia-002-cantidades-por-magnitud.md
 - Condición previa cumplida: permiso del usuario concedido (2026-12-05) para crear `src/Simulation/Resources/` y `tests/Simulation.Tests/Recursos/`.
 - Desbloquea: historias 002 y 005
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado: no existe SimCli; desviación aceptada por el usuario
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS, sin cambios obligatorios
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 7 de 7 (aplazados: ninguno). CA-05 solo en su parte de datos (conversión); la entrada por comando durante la partida no es de esta historia.
+**Desviaciones**: aceptadas por el usuario: soak no ejecutado (no existe SimCli); sin `/story-readiness`; sin especialista; rendimiento comprobado por revisión; `ResourceAttribute.cs` renombrado a `ResourceAttributeDefinition.cs`. Las demás, en «Desviaciones».
+**Evidencias**: al cerrar, `dotnet build --no-incremental` con 0 advertencias y 0 errores; `dotnet test tests/Simulation.Tests` 1723 pasan, 0 fallan, 0 omitidos; `dotnet format --verify-no-changes` sin cambios; `68d58b8` (test, con las firmas) anterior a `d83258f` (feat); `5914b64` añade después casos al test del hash. Soak: no ejecutado. Capturas: N/A.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo, sin cambios obligatorios); sugerencias 1 a 4 pasan como notas a la historia 002 (las pone la sesión principal), 5 y 6 descartadas · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+Todas se quedan (decisión del usuario, 2026-12-05).
+- Nombres de campo en los errores: `unidad` y `masa_por_unidad_kg`; la historia 002 debe usarlos en el esquema (`ResourceDefinition.cs`).
+- Textos de unidad admitidos `m3`, `kg`, `l`, `pieza`, exactos; `default` no es una unidad (`ResourceUnit.cs`).
+- Tipos de excepción: unidad desconocida `FormatException`; masa no válida y cantidad no exacta `ArgumentException`; cantidad negativa `ArgumentOutOfRangeException`; desbordamiento `OverflowException` (`ResourceDefinition.cs`, `ResourceUnit.cs`, `ResourceMass.cs`).
+- La masa por unidad se recibe como `Mass` en gramos enteros: una más fina que 1 g la rechaza la conversión desde texto (`ResourceDefinition.cs`).
+- Las cantidades en `l` van en 0,1 L y las piezas en unidades (`ResourceUnit.cs`).
+- F2 devuelve gramos enteros y el resto como `Ratio` de gramo (`ResourceMass.cs`).
+- Etiquetas, atributos y valores discretos en orden ordinal: el orden de escritura no cuenta, tampoco en el hash (`ResourceDefinition.cs`, `ResourceAttributeDefinition.cs`).
+- La definición no guarda el ID ni, todavía, el nombre visible ni el deterioro (`ResourceDefinition.cs`).
