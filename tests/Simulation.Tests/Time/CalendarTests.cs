@@ -143,6 +143,40 @@ public class CalendarTests
             () => new Calendar(StepSeconds, daysPerSeason, Midnight));
     }
 
+    // TD-024: a negative start gives an impossible date; the day ends before 86,400.
+    [Theory]
+    [InlineData(StepSeconds, -StepSeconds)]
+    [InlineData(1, -1)]
+    [InlineData(StepSeconds, int.MinValue)]
+    [InlineData(StepSeconds, SecondsPerDay)]
+    [InlineData(1, SecondsPerDay)]
+    [InlineData(StepSeconds, SixInTheMorning + SecondsPerDay)]
+    [InlineData(StepSeconds, int.MaxValue)]
+    public void StartSecond_OutsideTheDay_IsRejected(int worldStepSeconds, int startSecondOfDay) =>
+        AssertStartSecondIsRejected(worldStepSeconds, startSecondOfDay);
+
+    // TD-024: otherwise a step would cross midnight.
+    [Theory]
+    [InlineData(StepSeconds, 1)]
+    [InlineData(StepSeconds, SixInTheMorning + 30)]
+    [InlineData(StepSeconds, SecondsPerDay - 1)]
+    [InlineData(1_800, StepSeconds)]
+    public void StartSecond_ThatIsNotAMultipleOfTheWorldStep_IsRejected(int worldStepSeconds, int startSecondOfDay) =>
+        AssertStartSecondIsRejected(worldStepSeconds, startSecondOfDay);
+
+    // TD-024: the first and the last start that a day allows.
+    [Theory]
+    [InlineData(1, Midnight)]
+    [InlineData(1, SecondsPerDay - 1)]
+    [InlineData(StepSeconds, SecondsPerDay - StepSeconds)]
+    [InlineData(1_800, SecondsPerDay - 1_800)]
+    public void StartSecond_AtTheLimitsOfTheDay_IsAccepted(int worldStepSeconds, int startSecondOfDay)
+    {
+        var calendar = new Calendar(worldStepSeconds, daysPerSeason: 15, startSecondOfDay);
+
+        AssertDate(calendar.DateAt(0), 1, Season.Spring, 1, startSecondOfDay);
+    }
+
     [Theory]
     [InlineData(-1L)]
     [InlineData(long.MinValue)]
@@ -173,6 +207,14 @@ public class CalendarTests
     }
 
     private static long StepsFor(long days) => days * StepsPerDay;
+
+    private static void AssertStartSecondIsRejected(int worldStepSeconds, int startSecondOfDay)
+    {
+        var error = Assert.Throws<ArgumentOutOfRangeException>(
+            () => new Calendar(worldStepSeconds, daysPerSeason: 15, startSecondOfDay));
+
+        Assert.Equal("startSecondOfDay", error.ParamName);
+    }
 
     private static void AssertDate(WorldDate date, long year, Season season, int day, int secondOfDay) =>
         Assert.Equal((year, season, day, secondOfDay), (date.Year, date.Season, date.Day, date.SecondOfDay));
