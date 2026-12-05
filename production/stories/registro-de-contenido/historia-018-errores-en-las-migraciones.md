@@ -1,13 +1,13 @@
 # Historia 018: Errores en las migraciones
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: sesion/dev-contenido-018
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: 2026-12-04
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -36,6 +36,7 @@
 
 ## Archivos
 - src/Content/SchemaMigrations.cs
+- src/Content/ErrorMessages.cs
 - tests/Simulation.Tests/Datos/SchemaMigrationTests.cs
 
 ## Casos de prueba
@@ -52,14 +53,19 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1401 de 1401, 0 fallan · `dotnet build` con 0 advertencias · `dotnet format --verify-no-changes` sin cambios. Sin refactor.
 
-**Revisión** (/revisar-codigo, 2026-12-04): APPROVED WITH SUGGESTIONS. Corregido en ella, con test antes (`TryMigrate_StepThatThrowsWithAMessageOfSeveralLines_GivesAReasonOfOneLine`: fallaba con `uno\r\ndos\ntres` en el motivo): el mensaje de una excepción de varias líneas ya no parte el error.
+**Revisión** (/revisar-codigo, 2026-12-04): APPROVED WITH SUGGESTIONS, sin cambios obligatorios. Corregido en ella, con test antes (`TryMigrate_StepThatThrowsWithAMessageOfSeveralLines_GivesAReasonOfOneLine`: fallaba con `uno\r\ndos\ntres` en el motivo): el mensaje de una excepción de varias líneas ya no parte el error.
+
+**Sugerencias de la revisión aplicadas** (2026-12-05, a petición del usuario):
+- El texto del error pasa a `ErrorMessages.cs` (refactor en su propio commit, 1411 de 1411 en verde).
+- El motivo nombra el paso que falla. Fallo inicial: 7 de 40 en `SchemaMigrationTests`; p. ej. `Expected: … ha fallado en el paso 1→2 (InvalidOp…` · `Actual: … ha fallado (InvalidOperationException…`.
+- Verde final: 1411 de 1411 · `dotnet build` con 0 advertencias · `dotnet format --verify-no-changes` sin cambios.
+- Diff nuevo repasado en la propia sesión con los criterios de /revisar-codigo: sin cambios obligatorios.
 
 **Desviaciones**: /soak-test aplazado hasta que exista SimCli (decisión del usuario); el cambio es de `Content`, no de `Simulation`. Sin constancia de /story-readiness. Implementada en la propia sesión, sin subagente (`sesiones.md`).
 
 **Decisiones propias**:
-- Motivo del error: `la migración desde «version_esquema» N ha fallado (<tipo>: <mensaje>)`, en la línea y clave de `version_esquema`; N es la versión del archivo, no la del paso que falla.
-- Se atrapa cualquier excepción, también la que sale al releer lo que escribió el paso (p. ej. `double.NaN`).
-- El texto vive en `SchemaMigrations.cs` y no en `ErrorMessages.cs`, que no estaba entre las rutas reclamadas.
+- Motivo del error: `la migración desde «version_esquema» N ha fallado en el paso n→n+1 (<tipo>: <mensaje>)`, en la línea y clave de `version_esquema`; N es la versión del archivo y n→n+1 el paso que falla. Si el fallo sale al releer lo escrito, no se nombra ningún paso.
+- Se atrapa cualquier excepción, también la que sale al releer lo que escribieron los pasos (p. ej. `double.NaN`).
 - `Register` rechaza con `ArgumentOutOfRangeException`.
 
 ## Dependencias
@@ -67,7 +73,15 @@ N/A — implementar contra los criterios de aceptación
 - Desbloquea: historia 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación; además, aplazado hasta SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: sin constancia de /story-readiness (aceptado); soak aplazado hasta SimCli, N/A para `Content` · **Evidencias**: `tests/Simulation.Tests/Datos/SchemaMigrationTests.cs`, 1411 de 1411
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- Forma del motivo del error de un paso fallido (`src/Content/ErrorMessages.cs`) · se queda, 2026-12-05
+- Se atrapa cualquier excepción, también la de releer (`src/Content/SchemaMigrations.cs`) · se queda, 2026-12-05
+- `Register` lanza `ArgumentOutOfRangeException` (`src/Content/SchemaMigrations.cs`) · se queda, 2026-12-05
