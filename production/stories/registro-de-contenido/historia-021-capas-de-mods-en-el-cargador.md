@@ -1,7 +1,7 @@
 # Historia 021: Capas de mods en el cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -51,6 +51,7 @@
 - src/Content/LayerComposer.cs
 - src/Content/TableBinding.cs
 - src/Content/ErrorMessages.cs
+- src/Content/JsoncReader.cs
 - tests/Simulation.Tests/Datos/ContentLoaderLayerTests.cs (nuevo)
 
 ## Casos de prueba
@@ -66,26 +67,44 @@ TryCompose_ChangesWithoutId_NamesThePositionOfEach → el motivo no lleva la pos
 ```
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → 2299 (Simulation) + 55 (Presentation) superados, 0 con error · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
 
+**Arreglo de la revisión: entrada de mod muy anidada** (test `37759fb`, arreglo `6975d49`).
+Fallo inicial: `LoadWithMods_DeeplyNestedModEntry_NeverBreaksTheLoad` → con error 2, superado 1. Con 62 y 63 listas dentro de la entrada la carga entera caía:
+```
+System.Text.Json.JsonReaderException : The maximum configured depth of 64 has been exceeded.
+   at TheGrass.Content.LayerTableSchema.Validate(...) ← ValidateEntry ← ContentLoader.LoadWithMods()
+```
+Verde final al cierre: `dotnet test TheGrass.sln` → 2310 (Simulation) + 55 (Presentation) superados, 0 con error · build sin warnings · formato sin cambios.
+
 ## Desviaciones
-- 8 archivos de código y test (permiso del usuario, 2026-12-05). `ValidationPipeline.cs` no cambia: se reutiliza tal cual sobre el contenido compuesto.
+- 9 archivos de código y test (permiso del usuario, 2026-12-05; el noveno, `JsoncReader.cs`, por el arreglo de la profundidad). `ValidationPipeline.cs` no cambia: se reutiliza tal cual sobre el contenido compuesto.
 - `LoadWithMods_SchemaWithAnId_AppliesOneModAfterAnother` se añadió en la revisión, después de la implementación: es una guarda y pasó sin cambios.
 - Soak: no aplica (`src/Simulation` no cambia).
 - Sin `/story-readiness` previo registrado.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] El cargador recibe las capas de los mods ya leídas y en su orden (`SourcedLayer`); leer la carpeta, el manifiesto y migrar sus archivos es de la historia 014.
-- [PREGUNTA: aplicada la recomendada] `LoadWithMods()` devuelve el contenido y los mods «Con error»; `Load()` (`IContentSource`) devuelve solo el contenido.
-- [PREGUNTA: aplicada la recomendada] Con mods, un esquema base que no sirve para capas (sin `properties.<tabla>.items`) bloquea la carga como fallo del juego base; sin mods no se exige.
-- [PREGUNTA: aplicada la recomendada] Cada mod se juzga sobre todo el contenido compuesto con el esquema completo de cada archivo (incluidas las reglas de raíz, con la cabecera y los parámetros del base), referencias, cruzadas y tipado; sus errores llevan el origen sin línea, también los de cantidades.
-- [PREGUNTA: aplicada la recomendada] El tipado solo corre sobre un mod que ha pasado la validación: sus errores no salen en la misma pasada.
-- [PREGUNTA: aplicada la recomendada] TD-094: el compositor, sin líneas, da la posición del cambio dentro de la capa de su tabla, contando desde 1.
+Confirmadas por el usuario (2026-12-05):
+- El cargador recibe las capas de los mods ya leídas y en su orden (`SourcedLayer`); leer la carpeta, el manifiesto y migrar sus archivos es de la historia 014.
+- `LoadWithMods()` devuelve el contenido y los mods «Con error»; `Load()` (`IContentSource`) devuelve solo el contenido.
+- Con mods, un esquema base que no sirve para capas (sin `properties.<tabla>.items`) bloquea la carga como fallo del juego base; sin mods no se exige.
+- Cada mod se juzga sobre todo el contenido compuesto con el esquema completo de cada archivo (incluidas las reglas de raíz, con la cabecera y los parámetros del base), referencias, cruzadas y tipado; sus errores llevan el origen sin línea, también los de cantidades.
+- El tipado solo corre sobre un mod que ha pasado la validación: sus errores no salen en la misma pasada.
+- TD-094: el compositor, sin líneas, da la posición del cambio dentro de la capa de su tabla, contando desde 1.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md
 - Desbloquea: historias 014 y 022 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. N/A: `src/Simulation` no cambia.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. N/A.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 (COMPLETE WITH NOTES) · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: 9 archivos con permiso; test del esquema con `$id` añadido después de la implementación (aceptado); sin `/story-readiness` (aceptado); sin soak (no aplica) · **Evidencias**: `ContentLoaderLayerTests`, 2310 + 55 tests en verde
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS en la sesión de desarrollo, sin cambios obligatorios; el arreglo posterior de la profundidad, repasado por la sesión de cierre con los mismos criterios, APPROVED WITH SUGGESTIONS (el motivo del mod demasiado anidado empieza por «sintaxis no válida») · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las seis de «Decisiones propias» (`ContentLoader`, `ModdedContent`, `LayerValidator`, `LayerComposer`) · se quedan, confirmadas por el usuario, 2026-12-05
+- La clave «recursos.0.id» en entradas sin `id` · descartada por el usuario, 2026-12-05
+- [PREGUNTA: aplicada la recomendada] Una entrada de mod que usa toda la profundidad de lectura (64) se valida; si el contenido compuesto ya no cabe en esa profundidad, el mod queda «Con error» con el motivo de lectura («sintaxis no válida (… maximum configured depth of 64 …)») (`LayerTableSchema`, `ModdedContent`) · se queda, sin confirmar
