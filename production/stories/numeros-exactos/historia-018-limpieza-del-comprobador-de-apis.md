@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-004, TD-022, TD-003: el seguimiento de IL sale de `ForbiddenApiScanner.cs`, `AsksTheTextEqualityComparerForAHash` deja `ReceiverTracker` y los tests `*_HasNoForbidden...` duplicados quedan en uno (refactor, con los tests en verde).
-- [ ] TD-001: se detecta un `string` guardado en `object` o en un genérico `T` que recibe `GetHashCode`; `ModApi` sin paquetes externos se comprueba con lista de permitidos.
-- [ ] TD-021: se detecta el hash de un texto vía `IEqualityComparer<string>` o `IEqualityComparer`, y `GetHashCode()` sobre tuplas o records con textos.
-- [ ] TD-002: el seguimiento de IL tiene test para `switch`, `catch ... when` y más de 255 variables.
+- [x] TD-004, TD-022, TD-003: el seguimiento de IL sale de `ForbiddenApiScanner.cs`, `AsksTheTextEqualityComparerForAHash` deja `ReceiverTracker` y los tests `*_HasNoForbidden...` duplicados quedan en uno (refactor, con los tests en verde). — `ProductionAssembly_HasNoForbiddenUse` y la batería en verde.
+- [x] TD-001: se detecta un `string` guardado en `object` o en un genérico `T` que recibe `GetHashCode`; `ModApi` sin paquetes externos se comprueba con lista de permitidos. — `TextHashedAfterLosingItsStaticType_IsReported`, `HashThatReachesNoText_IsNotReported`, `ModApi_SoloReferenciaEnsambladosPermitidos`, `ReferenciaFueraDeLaLista_SeMarca`.
+- [x] TD-021: se detecta el hash de un texto vía `IEqualityComparer<string>` o `IEqualityComparer`, y `GetHashCode()` sobre tuplas o records con textos. — `TextHashThroughComparerInterface_IsReported`, `HashOfATupleOrRecordWithText_IsReported`, `HashThatReachesNoText_IsNotReported`.
+- [x] TD-002: el seguimiento de IL tiene test para `switch`, `catch ... when` y más de 255 variables. — `StringHashCode_IsReportedThroughAnyControlFlow`, `WideVariableFixture_HasMoreLocalsThanAByteCanIndex`.
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04. Si exige más de 6 archivos, parar y consultar.
@@ -38,9 +38,9 @@
 ## Archivos
 - tests/Simulation.Tests/Arquitectura/ForbiddenApiScanner.cs
 - tests/Simulation.Tests/Arquitectura/ForbiddenIlTracking.cs (nuevo)
+- tests/Simulation.Tests/Arquitectura/ForbiddenHashFixtures.cs (nuevo)
 - tests/Simulation.Tests/Arquitectura/ForbiddenClockAndRandomTests.cs
 - tests/Simulation.Tests/Arquitectura/ForbiddenNumericApiTests.cs
-- tests/Simulation.Tests/Arquitectura/ForbiddenNumericFixtures.cs
 - tests/Simulation.Tests/Arquitectura/ReferenciasProhibidasTests.cs
 
 ## Casos de prueba
@@ -57,7 +57,20 @@ N/A — implementar contra los criterios de aceptación
   - TD-002, sin sembrar la pila de los filtros: el escaneo cae con `ArgumentOutOfRangeException`. Operandos de `switch` mal medidos: cae con `KeyNotFoundException`. En ambos casos fallan los cuatro casos, porque el escaneo recorre el ensamblado entero.
   - TD-003, con `System.Int64` añadido a los tipos prohibidos: fallan los dos casos de `ProductionAssembly_HasNoForbiddenUse` (`Collection was not empty`).
   - TD-004 y TD-022 (refactor): 1644 tests en verde (1646 antes; cuatro tests duplicados pasan a dos casos).
+- Falso positivo hallado en la revisión (test `920b907` antes del arreglo `9f5ebfe`): `HashThatReachesNoText_IsNotReported(AllowedHolderHashFixture)` → `Collection was not empty` (`RecordOverItsOwnHash`).
+
 **Verde final** (lo rellena /dev-story):
+- `dotnet test tests/Simulation.Tests`: 1689 pasan, 0 fallan. `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios.
+- Tests de `Arquitectura` también en Release antes del arreglo de la revisión: 280 pasan.
+- Ningún código de `src/` quedó señalado por las detecciones nuevas.
+
+**Decisiones propias** (sesión sin ventana; implementada sin subagente):
+- [PREGUNTA: aplicada la recomendada, fixtures nuevos en `ForbiddenHashFixtures.cs`] en lugar de `ForbiddenNumericFixtures.cs`, que no se toca; siguen siendo 6 archivos.
+- Una variable o argumento que alguna vez recibe un texto se trata como texto en todo el método (conservador).
+- «Genérico `T`» cubre la variable local `T` y el método o tipo genérico del propio ensamblado que llama a `T.GetHashCode()` y se usa con un texto; se informa en quien pone el texto.
+- Por `IEqualityComparer` no genérico solo se informa la llamada con un argumento que lleva texto.
+- «Record» es el tipo cuyo `GetHashCode` escribe el compilador; uno escrito a mano no se informa (su cuerpo se escanea aparte).
+- Referencias permitidas a `ModApi`: `System.Runtime`, `System.Collections`, `System.Memory` (las que usa hoy).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-016-test-arquitectura-complex-half-nfloat.md
