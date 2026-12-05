@@ -30,6 +30,7 @@
 - [ ] CA-44: las teclas emiten Elegir velocidad por índice y las etiquetas salen de `velocidades`; un índice fuera de 0–4 → `ArgumentOutOfRangeException`.
 
 ## Notas de implementación
+- De la revisión de la 014 (2026-12-05): `Ratio` no tiene aritmética y `Presentation` repite sumas y productos; decidir antes de empezar si los operadores van en `ModApi` (cambia su API pública) o en un auxiliar de `Presentation`.
 - El aviso crítico es una entrada del planificador (doble de avisos).
 - El valor por defecto del estado es Detenido.
 

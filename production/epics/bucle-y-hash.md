@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (4 hechas; 21 listas: 20 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (4 hechas; 23 listas: 22 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -66,6 +66,8 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 023 | [Anfitrión de mods: contratos y fase 4](../stories/bucle-y-hash/historia-023-suscriptores-de-mod.md) · M | Integración | Lista | 0021, 0002 |
 | 024 | [Mods de prueba y `fallo_de_mod`](../stories/bucle-y-hash/historia-024-mods-de-prueba-y-fallo.md) · M | Integración | Lista | 0021 |
 | 025 | [Presupuesto de operaciones y observador](../stories/bucle-y-hash/historia-025-presupuesto-de-operaciones.md) · M · vertical slice | Integración | Lista | 0021 |
+| 026 | [Deuda del orden de procesos](../stories/bucle-y-hash/historia-026-deuda-del-orden-de-procesos.md) · S · deuda, antes de la 006 | Lógica | Lista | 0002 |
+| 027 | [Deuda del calendario](../stories/bucle-y-hash/historia-027-deuda-del-calendario.md) · S · deuda, antes de la 004 | Lógica | Lista | 0002, 0004 |
 
 Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.

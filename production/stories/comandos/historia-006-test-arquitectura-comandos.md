@@ -30,6 +30,7 @@
 - [ ] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
+- De la revisión de la 001 (2026-12-05): `CommandTypeRegistry` no permite recorrer los tipos registrados; CA-C006-3 lo necesita, así que habrá que añadirlo aquí (un archivo más) o la comprobación no verá lo registrado.
 - Se amplía la infraestructura de `tests/Simulation.Tests/Arquitectura/` (épica numeros-exactos, historias 005 y 006); no se duplica el escáner.
 
 ## Fuera de alcance
