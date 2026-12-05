@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
 
@@ -13,6 +14,10 @@ internal sealed class LayerTableSchema
 {
     private const string Properties = "properties";
     private const string Items = "items";
+
+    // An entry may use the whole depth of the file it was read from; the made up file puts a root and
+    // a list around it. If the composed content is then too deep for a file, that is said of the mod.
+    private static readonly JsonDocumentOptions MadeUpFileOptions = new() { MaxDepth = JsoncReader.MaxDepth + 2 };
 
     // What the root of a file asks only in some cases cannot be judged without the rest of the file.
     private static readonly string[] ConditionalKeywords =
@@ -29,7 +34,7 @@ internal sealed class LayerTableSchema
 
     /// <returns>False, with the reasons, if the schema of the table cannot judge entries.</returns>
     public static bool TryCreate(
-        LayeredTable table,
+        TableSource table,
         [NotNullWhen(true)] out LayerTableSchema? schema,
         out IReadOnlyList<ContentError> errors)
     {
@@ -41,15 +46,15 @@ internal sealed class LayerTableSchema
         }
 
         var root = (JsonObject)document.Root!;
-        KeepWhatLayersCanMeet(table.Name, document);
+        KeepWhatLayersCanMeet(table.Table, document);
         var wholeList = new SchemaValidator(root.ToJsonString());
-        var items = root[Properties]![table.Name]![Items]!.DeepClone();
-        root[Properties]![table.Name] = new JsonObject { ["type"] = "array", [Items] = items };
+        var items = root[Properties]![table.Table]![Items]!.DeepClone();
+        root[Properties]![table.Table] = new JsonObject { ["type"] = "array", [Items] = items };
         var oneEntry = new SchemaValidator(root.ToJsonString());
 
         // The validators compile a rewritten schema: its lines are not those of the file.
-        errors = [.. wholeList.WhyUnusable.Select(found => Unusable(table.Name, found with { Line = null }))];
-        schema = errors.Count == 0 ? new LayerTableSchema(table.Name, oneEntry, wholeList) : null;
+        errors = [.. wholeList.WhyUnusable.Select(found => Unusable(table, found with { Line = null }))];
+        schema = errors.Count == 0 ? new LayerTableSchema(table.Table, oneEntry, wholeList) : null;
         return schema is not null;
     }
 
@@ -66,8 +71,8 @@ internal sealed class LayerTableSchema
                 : change.EntryPointer));
         var found = isPatch ? errors.Where(error => !IsAllowedInAPatch(error, entry)).ToList() : [.. errors];
 
-        // A schema may not ask for objects; a table holds nothing else.
-        if (found.Count == 0 && written is not JsonObject)
+        // A schema may not ask for objects with an id; a table holds nothing else.
+        if (found.Count == 0 && EntryListValidator.IdOf(written) is null)
         {
             var line = change.Source.Document.LineOf(change.EntryPointer);
             found.Add(new ContentError(change.Source.File, line, _table, ErrorMessages.EntryWithoutId));
@@ -83,26 +88,26 @@ internal sealed class LayerTableSchema
             .Select(error => error with { Line = null })];
 
     private static bool TryReadEntriesSchema(
-        LayeredTable table,
+        TableSource table,
         [NotNullWhen(true)] out JsoncDocument? document,
         [NotNullWhen(false)] out ContentError? error)
     {
-        if (!JsoncReader.TryRead(table.Name, table.SchemaText, out document, out var unreadable))
+        if (!JsoncReader.TryRead(table.SchemaFile, table.SchemaText, out document, out var unreadable))
         {
-            error = Unusable(table.Name, unreadable);
+            error = Unusable(table, unreadable);
             return false;
         }
 
-        var list = ((document.Root as JsonObject)?[Properties] as JsonObject)?[table.Name] as JsonObject;
+        var list = ((document.Root as JsonObject)?[Properties] as JsonObject)?[table.Table] as JsonObject;
         error = list?[Items] is null
-            ? Unusable(table.Name, new ContentError(
-                table.Name, null, $"{Properties}.{table.Name}.{Items}", ErrorMessages.SchemaWithoutEntries(table.Name)))
+            ? Unusable(table, new ContentError(
+                table.SchemaFile, null, $"{Properties}.{table.Table}.{Items}", ErrorMessages.SchemaWithoutEntries(table.Table)))
             : null;
         return error is null;
     }
 
-    private static ContentError Unusable(string table, ContentError found) =>
-        found with { File = table, Reason = ErrorMessages.UnusableTableSchema(table, found.Reason) };
+    private static ContentError Unusable(TableSource table, ContentError found) =>
+        found with { File = table.SchemaFile, Reason = ErrorMessages.UnusableTableSchema(table.Table, found.Reason) };
 
     // The header and the other keys of the file are not the business of a layer.
     private static void KeepWhatLayersCanMeet(string table, JsoncDocument document)
@@ -134,7 +139,7 @@ internal sealed class LayerTableSchema
         }.ToJsonString();
 
         // Read from text, like a file: the validator expects numbers as they are read.
-        var root = JsonNode.Parse(text);
+        var root = JsonNode.Parse(text, documentOptions: MadeUpFileOptions);
         var lines = new Dictionary<string, int>(StringComparer.Ordinal);
         AddLines(lines, root, string.Empty, lineOf);
         return validator.Validate(file, new JsoncDocument(root, lines)).Where(IsAboutTheList);

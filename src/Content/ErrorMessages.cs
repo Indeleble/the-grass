@@ -56,10 +56,25 @@ internal static class ErrorMessages
             $"la migración desde «{SchemaValidator.SchemaVersion}» {read} ha fallado{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
     }
 
+    /// <summary>The key and line of such an error are those of the migrated tree, which the file does not show.</summary>
+    public static string InMigratedFile(string reason, long read) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"{reason}; el archivo se migró desde «{SchemaValidator.SchemaVersion}» {read}");
+
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
-    public static string RepeatedParameter(string firstFile, int firstLine) =>
-        string.Create(CultureInfo.InvariantCulture, $"parámetro repetido: ya está en {firstFile}:{firstLine}");
+    /// <param name="firstFile">The file that already has the parameter.</param>
+    /// <param name="firstLine">Its line there, which is that of the migrated tree if it was migrated.</param>
+    /// <param name="firstMigratedFrom">The version that file was migrated from; null if it was not.</param>
+    public static string RepeatedParameter(string firstFile, int firstLine, long? firstMigratedFrom)
+    {
+        var migration = firstMigratedFrom is { } read
+            ? string.Create(CultureInfo.InvariantCulture, $", que se migró desde «{SchemaValidator.SchemaVersion}» {read}")
+            : string.Empty;
+        return string.Create(
+            CultureInfo.InvariantCulture, $"parámetro repetido: ya está en {firstFile}:{firstLine}{migration}");
+    }
 
     public static string UnknownCitation(string key) => $"la clave citada «{key}» no existe";
 
@@ -69,8 +84,8 @@ internal static class ErrorMessages
     public static string IdAbsent(string operation, string layer) =>
         $"«{operation}» en la capa «{layer}»: el ID no existe";
 
-    public static string ChangeWithoutId(string operation, string layer) =>
-        $"«{operation}» en la capa «{layer}»: {EntryWithoutId}";
+    public static string ChangeWithoutId(string operation, string layer, int position) =>
+        string.Create(CultureInfo.InvariantCulture, $"«{operation}» en la capa «{layer}», cambio {position}: {EntryWithoutId}");
 
     public const string FileAbsent = "falta el archivo";
     public const string NotUtf8 = "el archivo no está en UTF-8";

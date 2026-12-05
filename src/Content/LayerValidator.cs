@@ -11,8 +11,12 @@ namespace TheGrass.Content;
 /// <param name="Name">The name of the table and of the list that holds its entries in the schema.</param>
 /// <param name="SchemaText">The JSON Schema of the files of the table.</param>
 /// <param name="Build">Turns the composed entries, already valid, into the typed table of the content set.</param>
+/// <param name="SchemaFile">The name of the schema file, for its errors; the table names them if absent.</param>
 public sealed record LayeredTable(
-    string Name, string SchemaText, Func<IReadOnlyList<ContentEntry<JsonObject>>, object> Build);
+    string Name,
+    string SchemaText,
+    Func<IReadOnlyList<ContentEntry<JsonObject>>, object> Build,
+    string? SchemaFile = null);
 
 /// <summary>One change of a layer and where its entry was written.</summary>
 public sealed record SourcedChange(string Table, LayerOperation Operation, ContentFile Source, string EntryPointer)
@@ -42,7 +46,9 @@ public static class LayerValidator
         ArgumentOutOfRangeException.ThrowIfZero(layers.Count);
 
         content = null;
-        if (!TryPrepare(tables, out var states, out var schemaErrors))
+        var sources = tables.Select(
+            table => new TableSource(table.Name, null, table.SchemaFile ?? table.Name, table.SchemaText));
+        if (!TryPrepare(sources, out var states, out var schemaErrors))
         {
             // The schemas are part of the base game.
             withError = [new LayerWithError(layers[0].Origin, schemaErrors)];
@@ -55,7 +61,7 @@ public static class LayerValidator
         for (var index = 0; index < layers.Count; index++)
         {
             var isBaseGame = index == 0;
-            var errors = Apply(layers[index], states, isBaseGame);
+            var errors = Apply(layers[index], states, isBaseGame, static (_, _) => []);
             if (errors.Count == 0)
             {
                 loadOrder.Add(layers[index].Origin);
@@ -70,12 +76,45 @@ public static class LayerValidator
         }
 
         content = ContentSet.Create(
-            states.ToDictionary(state => state.Table.Name, state => state.Table.Build(state.Entries)), loadOrder);
+            tables.Zip(states).ToDictionary(pair => pair.First.Name, pair => pair.First.Build(pair.Second.Entries)),
+            loadOrder);
         return true;
     }
 
+    /// <summary>Applies mods in load order on a base game that is already valid.</summary>
+    /// <param name="baseGame">Each table with the data and schema of the base game.</param>
+    /// <param name="mods">The layers of the mods.</param>
+    /// <param name="judge">Has the last word on each mod that fits its tables.</param>
+    /// <returns>The mods left out.</returns>
+    /// <exception cref="ContentLoadException">A schema of the base game cannot take layers.</exception>
+    internal static IReadOnlyList<LayerWithError> ApplyMods(
+        IReadOnlyList<TableSource> baseGame, IReadOnlyList<SourcedLayer> mods, ContentJudge judge)
+    {
+        if (!TryPrepare(baseGame, out var states, out var schemaErrors))
+        {
+            throw new ContentLoadException(schemaErrors);
+        }
+
+        foreach (var (table, state) in baseGame.Zip(states))
+        {
+            state.Seed(table.Data!);
+        }
+
+        var rejected = new List<LayerWithError>();
+        foreach (var mod in mods)
+        {
+            var errors = Apply(mod, states, isBaseGame: false, judge);
+            if (errors.Count > 0)
+            {
+                rejected.Add(new LayerWithError(mod.Origin, errors));
+            }
+        }
+
+        return rejected;
+    }
+
     private static bool TryPrepare(
-        IReadOnlyList<LayeredTable> tables, out List<TableState> states, out List<ContentError> errors)
+        IEnumerable<TableSource> tables, out List<TableState> states, out List<ContentError> errors)
     {
         states = [];
         errors = [];
@@ -83,7 +122,7 @@ public static class LayerValidator
         {
             if (LayerTableSchema.TryCreate(table, out var schema, out var found))
             {
-                states.Add(new TableState(table, schema));
+                states.Add(new TableState(table.Table, schema));
             }
 
             errors.AddRange(found);
@@ -93,7 +132,8 @@ public static class LayerValidator
     }
 
     // A layer goes in whole or not at all: no table changes unless every one of them accepts it.
-    private static IReadOnlyList<ContentError> Apply(SourcedLayer layer, List<TableState> states, bool isBaseGame)
+    private static IReadOnlyList<ContentError> Apply(
+        SourcedLayer layer, List<TableState> states, bool isBaseGame, ContentJudge judge)
     {
         var findings = layer.Changes.SelectMany(change => EntryFindings(change, states)).ToList();
         if (findings.Count > 0 && !CanBeSecondGuessed(layer, findings))
@@ -103,10 +143,15 @@ public static class LayerValidator
 
         // The base game answers for every table, even for one it says nothing about.
         var attempts = states
-            .Where(state => isBaseGame || layer.Changes.Any(change => change.Table == state.Table.Name))
+            .Where(state => isBaseGame || layer.Changes.Any(change => change.Table == state.Name))
             .Select(state => state.Try(layer))
             .ToList();
         var errors = Verdict(findings, attempts);
+        if (errors.Count == 0)
+        {
+            errors = judge(layer.Origin, WouldHold(states, attempts));
+        }
+
         if (errors.Count == 0)
         {
             attempts.ForEach(attempt => attempt.Accept());
@@ -114,6 +159,14 @@ public static class LayerValidator
 
         return errors;
     }
+
+    /// <returns>The entries every table would hold if the attempts were accepted.</returns>
+    private static Dictionary<string, IReadOnlyList<ContentEntry<JsonObject>>> WouldHold(
+        List<TableState> states, List<Attempt> attempts) =>
+        states.ToDictionary(
+            state => state.Name,
+            state => attempts.Find(attempt => attempt.Table == state.Name)?.Entries ?? state.Entries,
+            StringComparer.Ordinal);
 
     // An entry that is no object cannot be composed.
     private static bool CanBeSecondGuessed(SourcedLayer layer, List<Finding> findings) =>
@@ -142,7 +195,7 @@ public static class LayerValidator
 
     private static IEnumerable<Finding> EntryFindings(SourcedChange change, List<TableState> states)
     {
-        var state = states.Find(state => state.Table.Name == change.Table);
+        var state = states.Find(state => state.Name == change.Table);
         IEnumerable<ContentError> errors = state is null
             ? [new ContentError(
                 change.Source.File,
@@ -156,29 +209,47 @@ public static class LayerValidator
     /// <summary>What one change, read on its own, seems to do wrong.</summary>
     private sealed record Finding(string Table, bool FromPatch, ContentError Error);
 
-    private sealed record Attempt(string Table, bool Composed, IReadOnlyList<ContentError> Errors, Action Accept)
+    private sealed record Attempt(
+        string Table,
+        bool Composed,
+        IReadOnlyList<ContentEntry<JsonObject>> Entries,
+        IReadOnlyList<ContentError> Errors,
+        Action Accept)
     {
         public bool Disproves(Finding finding) =>
             Composed && Table == finding.Table && !Errors.Any(error => error.Key == finding.Error.Key);
     }
 
     /// <summary>What the accepted layers have made of one table.</summary>
-    private sealed class TableState(LayeredTable table, LayerTableSchema schema)
+    private sealed class TableState(string name, LayerTableSchema schema)
     {
         private readonly List<ContentLayer> _accepted = [];
 
-        public LayeredTable Table { get; } = table;
+        public string Name { get; } = name;
 
         public LayerTableSchema Schema { get; } = schema;
 
         public IReadOnlyList<ContentEntry<JsonObject>> Entries { get; private set; } = [];
+
+        /// <summary>Starts from the data of a base game that has been validated as files.</summary>
+        public void Seed(ContentFile baseGame)
+        {
+            var layer = new ContentLayer(
+                ContentLoader.BaseOrigin,
+                [.. baseGame.Document.Root![Name]!.AsArray()
+                    .Select(entry => new ContentChange(LayerOperation.Add, entry!.AsObject()))]);
+
+            // Validation has already made sure that its ids compose.
+            LayerComposer.TryCompose([layer], out var entries, out _);
+            Accept(layer, entries);
+        }
 
         public Attempt Try(SourcedLayer layer)
         {
             var added = new ContentLayer(
                 layer.Origin,
                 [.. layer.Changes
-                    .Where(change => change.Table == Table.Name)
+                    .Where(change => change.Table == Name)
                     .Select(change => new ContentChange(change.Operation, change.WrittenEntry()!.AsObject()))]);
             var composed = LayerComposer.TryCompose([.. _accepted, added], out var entries, out var errors);
             if (composed)
@@ -186,11 +257,13 @@ public static class LayerValidator
                 errors = Schema.ValidateComposed(layer.Origin, entries);
             }
 
-            return new Attempt(Table.Name, composed, errors, () =>
-            {
-                _accepted.Add(added);
-                Entries = entries;
-            });
+            return new Attempt(Name, composed, entries, errors, () => Accept(added, entries));
+        }
+
+        private void Accept(ContentLayer layer, IReadOnlyList<ContentEntry<JsonObject>> entries)
+        {
+            _accepted.Add(layer);
+            Entries = entries;
         }
     }
 }

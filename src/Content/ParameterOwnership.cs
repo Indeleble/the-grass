@@ -68,13 +68,19 @@ public static class ParameterOwnership
     private static IEnumerable<Parameter> Written(ContentFile data) =>
         data.Document.Root is JsonObject root
             ? root.Where(member => !SchemaTree.IsHeader(member.Key)).Select(member => new Parameter(
-                member.Key, null, data.File, data.Document.LineOf(JsonPointerText.Child(string.Empty, member.Key))))
+                member.Key,
+                null,
+                data.File,
+                data.Document.LineOf(JsonPointerText.Child(string.Empty, member.Key)),
+                data.Document.MigratedFrom))
             : [];
 
     private static IEnumerable<ContentError> Repeated(IEnumerable<Parameter> parameters) =>
         parameters.GroupBy(parameter => parameter.Name, StringComparer.Ordinal)
-            .SelectMany(places => places.Skip(1).Select(place => new ContentError(
-                place.File, place.Line, place.Name, ErrorMessages.RepeatedParameter(places.First().File, places.First().Line))));
+            .SelectMany(places => places.Skip(1).Select(place => RepeatOf(places.First(), place)));
+
+    private static ContentError RepeatOf(Parameter first, Parameter again) =>
+        new(again.File, again.Line, again.Name, ErrorMessages.RepeatedParameter(first.File, first.Line, first.MigratedFrom));
 
     private static IEnumerable<ContentError> UnknownCitations(DataFile data, HashSet<string> citable)
     {
@@ -91,5 +97,5 @@ public static class ParameterOwnership
     private static bool IsCitation(Subschema schema) => SchemaTree.IsMarked(schema.Node, CitationKeyword);
 
     /// <summary>One place where a parameter is declared by a schema or written by a data file.</summary>
-    private sealed record Parameter(string Name, string? Owner, string File, int Line);
+    private sealed record Parameter(string Name, string? Owner, string File, int Line, long? MigratedFrom = null);
 }

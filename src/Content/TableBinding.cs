@@ -19,13 +19,13 @@ public sealed class TableBinding
 {
     private const string SchemaExtension = ".schema.json";
 
-    private readonly Func<ContentFile, ICollection<ContentError>, object?> _build;
+    private readonly Func<ContentFile, ICollection<ContentError>, Func<string, string>, object?> _build;
 
     private TableBinding(
         string table,
         string dataPath,
         SchemaMigrations migrations,
-        Func<ContentFile, ICollection<ContentError>, object?> build)
+        Func<ContentFile, ICollection<ContentError>, Func<string, string>, object?> build)
     {
         Table = table;
         DataPath = dataPath;
@@ -50,19 +50,21 @@ public sealed class TableBinding
     public static TableBinding Of<T>(
         string table, string dataPath, SchemaMigrations migrations, Func<SourceEntry, ICollection<ContentError>, T> build)
         where T : IContentRecord =>
-        new(table, dataPath, migrations, (data, errors) =>
+        new(table, dataPath, migrations, (data, errors, originOf) =>
         {
             // Typed before the table is made, so that only what the table rejects is caught there.
             var typed = EntriesOf(table, data)
-                .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), ContentLoader.BaseOrigin))
+                .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), originOf(entry.TextId)))
                 .ToList();
             return TableOf(typed, table, data.File, errors);
         });
 
     /// <param name="data">The data file of the table, already valid for its schema.</param>
     /// <param name="errors">Receives what only typing the entries finds.</param>
+    /// <param name="originOf">The origin of the entry with a text id.</param>
     /// <returns>The typed table; null if it cannot be built.</returns>
-    internal object? Build(ContentFile data, ICollection<ContentError> errors) => _build(data, errors);
+    internal object? Build(ContentFile data, ICollection<ContentError> errors, Func<string, string> originOf) =>
+        _build(data, errors, originOf);
 
     // The typed table rejects ids that a schema may have let through.
     private static ContentTable<T>? TableOf<T>(

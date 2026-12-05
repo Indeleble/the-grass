@@ -25,9 +25,10 @@ public static class LayerComposer
         var rejected = new List<ContentError>();
         foreach (var layer in layers)
         {
-            foreach (var change in layer.Changes)
+            for (var index = 0; index < layer.Changes.Count; index++)
             {
-                if (Apply(change, layer.Origin, composed) is { } error)
+                // Counted from 1, as a person would.
+                if (Apply(layer.Changes[index], index + 1, layer.Origin, composed) is { } error)
                 {
                     rejected.Add(error);
                 }
@@ -40,11 +41,12 @@ public static class LayerComposer
     }
 
     private static ContentError? Apply(
-        ContentChange change, string origin, SortedDictionary<string, ContentEntry<JsonObject>> composed)
+        ContentChange change, int position, string origin, SortedDictionary<string, ContentEntry<JsonObject>> composed)
     {
         if (EntryListValidator.IdOf(change.Entry) is not { } id)
         {
-            return Rejection(origin, FileReport.RootKey, ErrorMessages.ChangeWithoutId(OperationName(change.Operation), origin));
+            var reason = ErrorMessages.ChangeWithoutId(OperationName(change.Operation), origin, position);
+            return Rejection(origin, FileReport.RootKey, reason);
         }
 
         var exists = composed.TryGetValue(id, out var current);

@@ -52,7 +52,7 @@ public sealed class SchemaMigrations(int currentVersion)
             long? runningStep = null;
             try
             {
-                migrated = document.Rewrite(tree => Apply(tree, version, step => runningStep = step));
+                migrated = document.Rewrite(version, tree => Apply(tree, version, step => runningStep = step));
             }
             // A step is arbitrary code over a tree not yet validated: whatever it throws, while it runs
             // or when what it wrote is read back, is reported against the file.
