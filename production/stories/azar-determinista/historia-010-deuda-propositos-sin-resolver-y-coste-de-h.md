@@ -1,7 +1,7 @@
 # Historia 010: Propósitos sin resolver y coste de H
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -81,7 +81,17 @@ El control del hash 0 no se distingue del ruido de la medida (la diferencia ante
 - Desbloquea: la primera historia que tire azar desde un sistema
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — NOT ASSESSED: no existe SimCli; desviación aceptada
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia lo visible
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak NOT ASSESSED (no existe SimCli), aceptada por el usuario; coste medido con un test temporal no versionado, aceptado; `/dev-story` sin subagentes · **Evidencias**: build con 0 advertencias, 1766/1766 tests y `dotnet format --verify-no-changes` sin cambios (repetidos al cerrar); test `772df8a` antes que la implementación `870b185`; soak y capturas, ninguno
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, ejecutado en la sesión de desarrollo, sin cambios obligatorios; sugerencia 1 (los mods no pueden reutilizar la base) queda para que la principal la anote como deuda; sugerencia 2 descartada · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Tipo público `RollBase` en `RollKey.cs`, obtenido con `KeyedRandom.BaseOf(key)`, con `Bits`, `Below` y `Chance`; las distribuciones reales se sacan con `Distributions` sobre `Bits` (`src/Simulation/Randomness/`) · se queda, 2026-12-05
+- `default(RollBase)` lanza `InvalidOperationException`; se marca con un campo `bool` (`RollKey.cs`) · se queda, 2026-12-05
+- Un propósito de hash 0 lanza `ArgumentException` (parámetro `key`) al calcular H (`KeyedRandom.cs`) · se queda, 2026-12-05
+- `ModApi` no cambia: la base no se ofrece a los mods · se queda, 2026-12-05
