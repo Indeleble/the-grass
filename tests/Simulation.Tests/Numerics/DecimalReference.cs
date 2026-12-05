@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace TheGrass.Simulation.Tests.Numerics;
 
@@ -36,21 +37,13 @@ internal static class DecimalReference
         return bits < 0 ? -magnitude : magnitude;
     }
 
+    /// <summary>A number written with a decimal point, whatever the culture of the machine.</summary>
+    public static decimal Parse(string digits) => decimal.Parse(digits, CultureInfo.InvariantCulture);
+
     public static decimal Exp(double x) => Exp(FromDouble(x));
 
-    /// <summary>x^y for a positive normal base, without rounding y ln x to double.</summary>
-    public static decimal Pow(double x, double y) => Exp(FromDouble(y) * Log(x));
-
-    public static decimal Sin(double radians)
-    {
-        decimal x = FromDouble(radians);
-
-        return AlternatingSeries(x, x, 2);
-    }
-
-    public static decimal Cos(double radians) => AlternatingSeries(1m, FromDouble(radians), 1);
-
-    private static decimal Exp(decimal x)
+    /// <summary>e^x for a decimal argument: halved until the Taylor series converges fast, then squared back.</summary>
+    public static decimal Exp(decimal x)
     {
         decimal reduced = Math.Abs(x);
         int halvings = 0;
@@ -67,6 +60,18 @@ internal static class DecimalReference
 
         return x < 0 ? 1m / result : result;
     }
+
+    /// <summary>x^y for a positive normal base, without rounding y ln x to double.</summary>
+    public static decimal Pow(double x, double y) => Exp(FromDouble(y) * Log(x));
+
+    public static decimal Sin(double radians)
+    {
+        decimal x = FromDouble(radians);
+
+        return AlternatingSeries(x, x, 2);
+    }
+
+    public static decimal Cos(double radians) => AlternatingSeries(1m, FromDouble(radians), 1);
 
     // Taylor series of sin and cos: each term is the previous one times -x^2 / (n (n + 1)), from n = first.
     private static decimal AlternatingSeries(decimal firstTerm, decimal x, int first)
@@ -99,6 +104,14 @@ internal static class DecimalReference
         decimal m = FromDouble(mantissa);
 
         return (exponent * Ln2) + (2m * Atanh((m - 1m) / (m + 1m)));
+    }
+
+    /// <summary>ln x for a positive decimal argument: the rounding of x to double is corrected to first order.</summary>
+    public static decimal Log(decimal x)
+    {
+        double rounded = (double)x;
+
+        return Log(rounded) + ((x - FromDouble(rounded)) / x);
     }
 
     private static int BiasedExponent(long bits) => (int)((bits >> MantissaBits) & 0x7FF);

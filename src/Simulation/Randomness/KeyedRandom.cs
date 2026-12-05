@@ -2,7 +2,8 @@ using System;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 
-// The edges of Below and Chance are tested with chosen bits instead of searching for keys that give them.
+// The tests reach what the game must not: the edges of Below and Chance with chosen bits, instead of searching
+// for keys that give them, and purposes built from any hash, to provoke collisions.
 [assembly: InternalsVisibleTo("TheGrass.Simulation.Tests")]
 
 namespace TheGrass.Simulation.Randomness;

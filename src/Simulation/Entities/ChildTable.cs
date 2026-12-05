@@ -4,7 +4,8 @@ namespace TheGrass.Simulation.Entities;
 
 /// <summary>
 /// Variable-length data of an entity: one row per (parent id, order) key, always sorted by parent id
-/// and then by order (ADR-0006, D4). Its owner removes the rows of a parent that ceases to exist.
+/// and then by order (ADR-0006, D4). Only the owner keeps this object, and it removes the rows of a
+/// parent that ceases to exist; everyone else gets <see cref="ReadOnlyView"/> (D2).
 /// </summary>
 /// <remarks>A span or a ref is only valid until the next insertion or removal.</remarks>
 public sealed class ChildTable<TParentId, TRow>
@@ -28,7 +29,10 @@ public sealed class ChildTable<TParentId, TRow>
     {
         _orders = new(beforeGrowth: beforeOrderGrowth);
         _rows = new(beforeGrowth: beforeRowGrowth);
+        ReadOnlyView = new ReadOnlyChildTable<TParentId, TRow>(this);
     }
+
+    public ReadOnlyChildTable<TParentId, TRow> ReadOnlyView { get; }
 
     public int Count => _parents.Count;
 
@@ -55,6 +59,9 @@ public sealed class ChildTable<TParentId, TRow>
 
     /// <summary>The rows of a parent in ascending order; empty if it has none.</summary>
     public Span<TRow> RowsOf(TParentId parent) => Rows[RangeOf(parent)];
+
+    /// <summary>The order of each row of <see cref="RowsOf"/>, position by position.</summary>
+    public ReadOnlySpan<int> OrdersOf(TParentId parent) => Orders[RangeOf(parent)];
 
     /// <summary>Removing a parent without rows does nothing.</summary>
     public void RemoveParent(TParentId parent)

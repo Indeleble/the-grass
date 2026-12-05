@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 20 (12 hechas; 8 listas: 4 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 22 (12 hechas; 10 listas: 6 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -53,6 +53,8 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 018 | [Errores en las migraciones](../stories/registro-de-contenido/historia-018-errores-en-las-migraciones.md) · S · deuda, antes de la 011 | Lógica | Hecha | 0007 |
 | 019 | [Huecos en las comprobaciones de esquemas](../stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md) · M · deuda, antes de bucle-y-hash 004 | Lógica | Hecha | 0007 |
 | 020 | [Limpieza de `TheGrass.Content`](../stories/registro-de-contenido/historia-020-limpieza-de-contenido.md) · S · deuda, al cerrar la épica | Lógica | Lista | 0007 |
+| 021 | [Capas de mods en el cargador](../stories/registro-de-contenido/historia-021-capas-de-mods-en-el-cargador.md) · M · tras la 011 | Integración | Lista | 0007 |
+| 022 | [Rendimiento de la carga y archivos migrados](../stories/registro-de-contenido/historia-022-rendimiento-de-la-carga-y-archivos-migrados.md) · S · tras la 021 | Integración | Lista | 0007 |
 
 Notas de la división (2026-12-03):
 - Condiciones de permiso del usuario: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001), **concedidas el 2026-12-04**; `src/Content/` y el paquete JsonSchema.Net (003), **concedidas el 2026-12-04**. La verificación de versión, API y licencia es el criterio CA-RC003-1 (cumplido).
@@ -65,6 +67,7 @@ Notas de la división (2026-12-03):
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: esquema junto a su archivo, <nombre>.schema.json (011)]`
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: datos de presentación fuera del hash de simulación (012)]`
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
+- La 011 se parte (2026-12-05, decisión del usuario) en 011 (juego base), 021 (capas de mods, TD-094) y 022 (rendimiento y TD-073).
 - Cierre de la 009 (2026-12-05): a la **011** solo le falta la 010.
 - Cierre de la 019 (2026-12-05): desbloquea **bucle-y-hash 004** en lo que dependía de esta épica. La **011** debe pasar a `SchemaValidator` el nombre del archivo del esquema.
 - Cierre de la 010 (2026-12-05): desbloquea la **011**, que ya tiene todas sus dependencias hechas (002, 005, 006, 007, 009, 010 y 018) y debe unir referencias y cruzadas con las capas.

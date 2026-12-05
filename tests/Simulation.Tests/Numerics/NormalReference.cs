@@ -42,16 +42,8 @@ internal static class NormalReference
             sum += term;
         }
 
-        decimal tail = sum / (SqrtTwoPi * Exp(square / 2m));
+        decimal tail = sum / (SqrtTwoPi * DecimalReference.Exp(square / 2m));
 
         return x < 0.0 ? 0.5m - tail : 0.5m + tail;
-    }
-
-    /// <summary>e^x for a decimal argument: the rounding of x to double is corrected to first order.</summary>
-    public static decimal Exp(decimal x)
-    {
-        double rounded = (double)x;
-
-        return DecimalReference.Exp(rounded) * (1m + (x - DecimalReference.FromDouble(rounded)));
     }
 }

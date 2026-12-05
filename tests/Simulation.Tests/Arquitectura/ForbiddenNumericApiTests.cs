@@ -12,21 +12,15 @@ public class ForbiddenNumericApiTests
 
     private static readonly Assembly Fixtures = typeof(ForbiddenNumericApiTests).Assembly;
 
-    [Fact]
-    public void Simulation_HasNoForbiddenNumericUse()
+    // One scan covers every banned list. ModApi never gets exemptions (control manifest, ModApi).
+    [Theory]
+    [InlineData("TheGrass.Simulation", true)]
+    [InlineData("TheGrass.ModApi", false)]
+    public void ProductionAssembly_HasNoForbiddenUse(string assemblyName, bool mayExempt)
     {
         var found = ForbiddenApiScanner.Scan(
-            Assembly.Load("TheGrass.Simulation"),
-            ForbiddenApiScanner.ProductionFloatStorageExemptions);
-
-        Assert.Empty(found);
-    }
-
-    // ModApi never gets exemptions (control manifest, ModApi).
-    [Fact]
-    public void ModApi_HasNoForbiddenNumericUse()
-    {
-        var found = ForbiddenApiScanner.Scan(Assembly.Load("TheGrass.ModApi"), []);
+            Assembly.Load(assemblyName),
+            mayExempt ? ForbiddenApiScanner.ProductionFloatStorageExemptions : []);
 
         Assert.Empty(found);
     }

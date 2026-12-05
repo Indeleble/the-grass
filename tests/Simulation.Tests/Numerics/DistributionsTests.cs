@@ -16,6 +16,10 @@ public class DistributionsTests
     // Absolute error required by CA-N009-2 and CA-N009-3 (ADR-0004, validation criterion 4).
     private const double Tolerance = 1e-6;
 
+    // Technical tolerance of the test for the geometry of a ring point, relative to a turn, an area or a radius.
+    // Cancellation costs the narrowest ring of the sample, 1999-2000, about three digits of its share of area.
+    private const decimal RingTolerance = 1e-11m;
+
     private const int SampleSize = 64;
 
     // Fixed odd multiplier (2^64 / golden ratio): well spread 64-bit patterns without any source of randomness.
@@ -50,11 +54,19 @@ public class DistributionsTests
     }
 
     [Fact]
-    public void UnitAndOpenUnit_OverTheSample_StayInTheirIntervals()
+    public void Unit_OverTheSample_StaysInItsInterval()
     {
         foreach (ulong bits in SampleBits())
         {
             Assert.InRange(Distributions.Unit(bits), 0.0, 1.0 - TwoToMinus53);
+        }
+    }
+
+    [Fact]
+    public void OpenUnit_OverTheSample_StaysInItsInterval()
+    {
+        foreach (ulong bits in SampleBits())
+        {
             Assert.InRange(Distributions.OpenUnit(bits), TwoToMinus53, 1.0 - TwoToMinus53);
         }
     }
@@ -114,7 +126,7 @@ public class DistributionsTests
     {
         decimal actual = NormalReference.Cdf(double.Parse(x, CultureInfo.InvariantCulture));
 
-        Assert.InRange(Math.Abs(actual - decimal.Parse(expected, CultureInfo.InvariantCulture)), 0m, 1e-15m);
+        Assert.InRange(Math.Abs(actual - DecimalReference.Parse(expected)), 0m, 1e-15m);
     }
 
     [Fact]
@@ -123,8 +135,9 @@ public class DistributionsTests
         foreach (var (bits, scale, shape) in WeibullArguments())
         {
             decimal u = DecimalReference.FromDouble(Distributions.OpenUnit(bits));
-            decimal exponent = LogOf(-DecimalReference.Log(Distributions.OpenUnit(bits))) / DecimalReference.FromDouble(shape);
-            decimal expected = DecimalReference.FromDouble(scale) * NormalReference.Exp(exponent);
+            decimal exponent =
+                DecimalReference.Log(-DecimalReference.Log(Distributions.OpenUnit(bits))) / DecimalReference.FromDouble(shape);
+            decimal expected = DecimalReference.FromDouble(scale) * DecimalReference.Exp(exponent);
             decimal actual = DecimalReference.FromDouble(Distributions.Weibull(bits, scale, shape));
 
             Assert.True(
@@ -183,10 +196,56 @@ public class DistributionsTests
             double angle = TwoPi * Distributions.Unit(angleBits);
             double radius = Math.Min(
                 DetMath.Sqrt((min * min) + (Distributions.Unit(radiusBits) * ((max * max) - (min * min)))), max);
-            AssertSameBits(angle, point.Angle);
-            AssertSameBits(radius, point.Radius);
-            AssertSameBits(radius * DetMath.Cos(angle), point.X);
-            AssertSameBits(radius * DetMath.Sin(angle), point.Y);
+            DetMathVectors.AssertSameBits(angle, point.Angle);
+            DetMathVectors.AssertSameBits(radius, point.Radius);
+            DetMathVectors.AssertSameBits(radius * DetMath.Cos(angle), point.X);
+            DetMathVectors.AssertSameBits(radius * DetMath.Sin(angle), point.Y);
+        }
+    }
+
+    // The next three judge the point by what it must mean, without recomputing it as the implementation does.
+    // Spread evenly over the area: the share of the ring's area inside the radius is the draw itself.
+    [Fact]
+    public void RingPoint_ShareOfTheRingAreaInsideTheRadius_IsTheRadiusDraw()
+    {
+        foreach (var (angleBits, radiusBits, min, max) in RingArguments())
+        {
+            decimal radius = DecimalReference.FromDouble(Distributions.RingPoint(angleBits, radiusBits, min, max).Radius);
+            decimal inner = SquareOf(min);
+            decimal share = ((radius * radius) - inner) / (SquareOf(max) - inner);
+
+            Assert.InRange(
+                share - DecimalReference.FromDouble(Distributions.Unit(radiusBits)), -RingTolerance, RingTolerance);
+        }
+    }
+
+    // System.Math is an independent witness of the direction. A point on the centre has none.
+    [Fact]
+    public void RingPoint_DirectionOfTheCoordinates_IsTheDrawnShareOfATurn()
+    {
+        foreach (var (angleBits, radiusBits, min, max) in RingArguments())
+        {
+            RingOffset point = Distributions.RingPoint(angleBits, radiusBits, min, max);
+            if (point.Radius == 0.0)
+            {
+                continue;
+            }
+
+            double difference = (Math.Atan2(point.Y, point.X) / TwoPi) - Distributions.Unit(angleBits);
+
+            // Whole turns apart is the same direction.
+            Assert.InRange(difference - Math.Round(difference), -(double)RingTolerance, (double)RingTolerance);
+        }
+    }
+
+    [Fact]
+    public void RingPoint_DistanceOfTheCoordinatesFromTheCentre_IsTheRadius()
+    {
+        foreach (var (angleBits, radiusBits, min, max) in RingArguments())
+        {
+            RingOffset point = Distributions.RingPoint(angleBits, radiusBits, min, max);
+
+            Assert.Equal(point.Radius, Math.Sqrt((point.X * point.X) + (point.Y * point.Y)), (double)RingTolerance * max);
         }
     }
 
@@ -230,13 +289,22 @@ public class DistributionsTests
     }
 
     [Fact]
-    public void Distributions_FromSeveralThreads_GiveTheSameBitsAsFromOne()
+    public void StandardNormal_FromSeveralThreads_GivesTheSameBitsAsFromOne()
     {
-        ulong[] bits = SampleBits().ToArray();
+        DetMathVectors.AssertSameBitsFromSeveralThreads(Distributions.StandardNormal, SampleBits().ToArray());
+    }
 
-        DetMathVectors.AssertSameBitsFromSeveralThreads(Distributions.StandardNormal, bits);
-        DetMathVectors.AssertSameBitsFromSeveralThreads(b => Distributions.Weibull(b, 4.5, 2.0), bits);
-        DetMathVectors.AssertSameBitsFromSeveralThreads(b => Distributions.RingPoint(b, ~b, 30.0, 250.0).X, bits);
+    [Fact]
+    public void Weibull_FromSeveralThreads_GivesTheSameBitsAsFromOne()
+    {
+        DetMathVectors.AssertSameBitsFromSeveralThreads(b => Distributions.Weibull(b, 4.5, 2.0), SampleBits().ToArray());
+    }
+
+    [Fact]
+    public void RingPoint_FromSeveralThreads_GivesTheSameBitsAsFromOne()
+    {
+        DetMathVectors.AssertSameBitsFromSeveralThreads(
+            b => Distributions.RingPoint(b, ~b, 30.0, 250.0).X, SampleBits().ToArray());
     }
 
     private static IEnumerable<string> NormalVectors() =>
@@ -295,16 +363,7 @@ public class DistributionsTests
         VectorBits().SelectMany(b => Rings.SelectMany(
             r => new[] { (b, ~b * BitSpread, r.Min, r.Max), (~b, b, r.Min, r.Max) }));
 
-    // ln of a positive decimal: the rounding to double is corrected to first order.
-    private static decimal LogOf(decimal x)
-    {
-        double rounded = (double)x;
-
-        return DecimalReference.Log(rounded) + ((x - DecimalReference.FromDouble(rounded)) / x);
-    }
-
-    private static void AssertSameBits(double expected, double actual) =>
-        Assert.Equal(DetMathVectors.Hex(expected), DetMathVectors.Hex(actual));
+    private static decimal SquareOf(double x) => DecimalReference.FromDouble(x) * DecimalReference.FromDouble(x);
 }
 
 /// <summary>
