@@ -31,8 +31,9 @@ public sealed partial class CommandTypeRegistry
 
     /// <summary>
     /// Registers a command type with the check of its shape. Throws <see cref="ArgumentException"/> on a text
-    /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c>, <see cref="ArgumentOutOfRangeException"/> on a
-    /// version below 1 and <see cref="InvalidOperationException"/> on a repeated id or type and once closed.
+    /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c> and on no allowed origin,
+    /// <see cref="ArgumentOutOfRangeException"/> on a version below 1 and
+    /// <see cref="InvalidOperationException"/> on a repeated id or type and once closed.
     /// </summary>
     public void Register<TCommand, TOwner>(CommandDeclaration declaration, CommandShapeCheck<TCommand> shapeCheck)
         where TCommand : struct, ICommand<TOwner>
@@ -106,6 +107,12 @@ public sealed partial class CommandTypeRegistry
             throw new ArgumentOutOfRangeException(
                 nameof(declaration), declaration.Version,
                 $"Command '{declaration.TextId}' needs a version of {FirstVersion} or more.");
+        }
+
+        if (declaration.Origins.IsDefaultOrEmpty)
+        {
+            throw new ArgumentException(
+                $"Command '{declaration.TextId}' allows no origin, so nobody could send it.", nameof(declaration));
         }
     }
 
