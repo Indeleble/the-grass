@@ -24,10 +24,10 @@
 - Límite: ver historia 022.
 
 ## Criterios de aceptación
-- [ ] CA-RC011-1: GIVEN una carpeta temporal de prueba con dos tablas, sus esquemas y una referencia entre ellas WHEN se carga THEN salen las tablas tipadas y el hash.
-- [ ] CA-RC011-2: GIVEN los mismos archivos con comentarios añadidos o quitados y en dos ejecuciones THEN el hash es el mismo.
-- [ ] CA-RC011-3: GIVEN errores en dos archivos THEN no hay `ContentSet` y la excepción reúne los errores de los dos.
-- [ ] Determinismo: el orden de enumeración del disco no afecta al resultado.
+- [x] CA-RC011-1: GIVEN una carpeta temporal de prueba con dos tablas, sus esquemas y una referencia entre ellas WHEN se carga THEN salen las tablas tipadas y el hash. — `Load_TwoTablesWithAReference_GivesTheTypedTables`, `Load_ValidContent_GivesTheCompoundHashOfTheTypedModel`
+- [x] CA-RC011-2: GIVEN los mismos archivos con comentarios añadidos o quitados y en dos ejecuciones THEN el hash es el mismo. — `Load_CommentsAddedAndRemoved_GivesTheSameHash`, `Load_Twice_GivesTheSameHash`
+- [x] CA-RC011-3: GIVEN errores en dos archivos THEN no hay `ContentSet` y la excepción reúne los errores de los dos. — `Load_ErrorsInTwoFiles_ReportsBoth` y los demás casos `Load_*` de error
+- [x] Determinismo: el orden de enumeración del disco no afecta al resultado. — `Load_FilesAndBindingsInAnotherOrder_GivesTheSameHash`, `Load_BindingsInAnotherOrder_GivesTheSameErrorsInTheSameOrder`
 
 ## Notas de implementación
 - La ruta de la carpeta la recibe el cargador; la pone `Game` o SimCli.
@@ -48,7 +48,22 @@
 - src/Content/ContentLoader.cs
 - src/Content/TableBinding.cs
 - src/Content/ErrorMessages.cs
+- src/Content/ValidationPipeline.cs
 - tests/Simulation.Tests/Datos/ContentLoaderTests.cs
+
+## Desviaciones
+- `ValidationPipeline.cs` no estaba en la lista: `TableSource.Data` admite nulo, para que un archivo ilegible no genere falsos «la tabla no existe» en las demás. Son 6 archivos en total.
+- Soak aplazado hasta que exista SimCli (decisión del usuario); aceptado. En `Simulation` solo se añade la interfaz `IContentSource`.
+- Sin subagentes: implementada por la propia sesión (ahorro de tokens).
+- `/story-readiness` no consta ejecutado.
+
+## Decisiones propias
+- El cargador no enumera la carpeta: cada `TableBinding` da la ruta relativa de su archivo de datos y el esquema va al lado (`.schema.json`). Un archivo sin enlace no se lee (`TableBinding.cs`, `ContentLoader.cs`).
+- Solo tablas de entradas (una lista con el nombre de la tabla, cada una con `id`); los archivos de parámetros sueltos no se cargan todavía (`TableBinding.cs`).
+- El origen del juego base es `base` y entra en el hash compuesto (`ContentLoader.BaseOrigin`).
+- Errores en `ContentLoadException`: primero los de lectura y migración por nombre de tabla, después los de validación y por último los de tipado, que solo se ejecuta en las tablas sin errores (`ContentLoader.cs`).
+- El constructor de cada tipo recibe `SourceEntry` y una colección de errores; sus excepciones no se capturan (`TableBinding.cs`).
+- Son errores de contenido: archivo ausente, archivo que no es UTF-8, lista de la tabla ausente, entrada sin `id` de texto, ID repetido (con línea) e ID mal formado (sin línea) (`ContentLoader.cs`, `TableBinding.cs`, `ErrorMessages.cs`).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -67,7 +82,19 @@ Actual:   typeof(System.NotImplementedException)
    at TheGrass.Content.TableBinding.Of[T](...) TableBinding.cs:line 27
 Con error! - Con error: 26, Superado: 0, Omitido: 0, Total: 26
 ```
-**Verde final** (lo rellena /dev-story):
+
+Tras la revisión (commit `c247d2a`), 3 casos nuevos en rojo antes del arreglo:
+
+```
+Load_BuilderThatThrows_LetsItsExceptionThrough [FAIL]
+Load_FileThatIsNotUtf8_IsAnError(withByteOrderMark: False) [FAIL]
+Load_FileThatIsNotUtf8_IsAnError(withByteOrderMark: True) [FAIL]
+Con error! - Con error: 3, Superado: 26, Total: 29
+```
+
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests`: 1708 pasan, 0 fallan. `dotnet build` sin warnings. `dotnet format --verify-no-changes` correcto.
+
+**Revisión de código** (2026-12-05, en la misma sesión): APPROVED WITH SUGGESTIONS.
 
 ## Dependencias
 - Depende de: historias 002, 005, 006, 007, 009, 010 y 018 de esta épica (production/stories/registro-de-contenido/)
