@@ -339,3 +339,6 @@ Aprobar tras confirmar P1 a P6. Ninguna cambia la elección del usuario; P1 y P2
 **Decidido (2026-12-01):** P1 a P6 con la recomendada; P7 pasa a ADR-0012. Aprobado el 2026-12-01.
 
 **Pendiente de confirmar:** P1 a P6 (aplicadas con la recomendada) y P7.
+
+## Notas posteriores
+- **2026-12-05 (admin, decisión del usuario; TD-082 y TD-103; sin cambiar ninguna decisión ni texto anterior).** Precisa D5 y D6. (1) Entre una baja y la compactación, un recorrido salta las filas marcadas; recorrer un `Span` de 0 a `Count` solo vale sin filas marcadas. (2) Un `Span` o un `ref` obtenido antes de un alta, una inserción, una baja o una compactación queda desfasado y no se vuelve a usar; vale también para las tablas hijas y sus vistas de solo lectura. El código no lo detecta: es una regla de programación que se comprueba en la revisión, y se acepta ese límite para no añadir coste a cada acceso.
