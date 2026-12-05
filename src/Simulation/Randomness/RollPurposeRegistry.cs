@@ -18,6 +18,9 @@ public static class PartidaRollPurposes
 /// </summary>
 public sealed partial class RollPurposeRegistry
 {
+    private const string NamePattern = "[a-z][a-z0-9_]*";
+    private const string VersionPattern = "(@([2-9]|[1-9][0-9]+))?";
+
     // Only looked up, never iterated.
     private readonly Dictionary<string, RollPurpose> _purposes = new(StringComparer.Ordinal);
     private readonly Dictionary<ulong, string> _textByHash = [];
@@ -102,13 +105,10 @@ public sealed partial class RollPurposeRegistry
     }
 
     // Names are content ids: lowercase ASCII and '_' (ADR-0007). \z, because $ accepts a final newline.
-    private const string Name = "[a-z][a-z0-9_]*";
-    private const string Version = "(@([2-9]|[1-9][0-9]+))?";
-
-    [GeneratedRegex(@"\A" + Name + @"\." + Name + Version + @"\z", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A" + NamePattern + @"\." + NamePattern + VersionPattern + @"\z", RegexOptions.CultureInvariant)]
     private static partial Regex PurposeForm();
 
-    [GeneratedRegex(@"\A" + Name + Version + @"\z", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A" + NamePattern + VersionPattern + @"\z", RegexOptions.CultureInvariant)]
     private static partial Regex ModPurposeNameForm();
 
     // The id of the mod manifest (ADR-0021 D4), which unlike a content id may start with a digit.
