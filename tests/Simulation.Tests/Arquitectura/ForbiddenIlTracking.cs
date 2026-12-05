@@ -1,5 +1,6 @@
 using System;
 using System.Buffers.Binary;
+using System.Collections;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -21,11 +22,21 @@ internal static class StringHashCalls
 
     public const string TextEqualityHashCode = "System.Collections.Generic.EqualityComparer<System.String>.GetHashCode";
 
+    public const string TextInterfaceHashCode = "System.Collections.Generic.IEqualityComparer<System.String>.GetHashCode";
+
+    public const string PlainInterfaceHashCode = "System.Collections.IEqualityComparer.GetHashCode";
+
+    public const string TextHolderHashCode = "GetHashCode of a tuple or record holding text";
+
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    private static readonly MethodInfo TextEquality =
-        typeof(EqualityComparer<string>).GetMethod(nameof(GetHashCode), [typeof(string)])!;
+    // Comparers whose signature already says that they hash a text.
+    private static readonly FrozenDictionary<MethodBase, string> TextComparers = new Dictionary<MethodBase, string>
+    {
+        [typeof(EqualityComparer<string>).GetMethod(nameof(GetHashCode), [typeof(string)])!] = TextEqualityHashCode,
+        [typeof(IEqualityComparer<string>).GetMethod(nameof(GetHashCode), [typeof(string)])!] = TextInterfaceHashCode,
+    }.ToFrozenDictionary();
 
     public static IEnumerable<ForbiddenUse> Find(Assembly assembly) =>
         from type in assembly.GetTypes()
@@ -37,35 +48,148 @@ internal static class StringHashCalls
     {
         if (method.GetMethodBody() is not { } body)
         {
-            yield break;
+            return [];
         }
 
         var code = new MethodIl(method, body);
-        if (new ReceiverTracker(code).HashesAString())
-        {
-            yield return StringHashCode;
-        }
+        var asked = new ReceiverTracker(code).TextHashes()
+            .Concat(TextComparersAsked(code))
+            .Concat(GenericTextHashes.AskedBy(code));
 
-        if (!IsHashCodeWrittenByTheCompiler(method) && AsksTheTextEqualityComparerForAHash(code))
-        {
-            yield return TextEqualityHashCode;
-        }
+        // The GetHashCode that the compiler writes for a record hashes its members. Only a string hashed
+        // directly, which it never does, is still reported there.
+        return IsHashCodeWrittenByTheCompiler(method) ? asked.Where(api => api == StringHashCode) : asked;
     }
 
-    // The GetHashCode that the compiler writes for a record hashes every string member this way. Only that
-    // method is let through: lambdas and local functions carry the same attribute but are user code.
+    // Lambdas and local functions carry the same attribute as a compiler-written hash but are user code.
     private static bool IsHashCodeWrittenByTheCompiler(MethodBase method) =>
         method.Name == nameof(GetHashCode) && method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
 
     // Calls and delegates alike: both name the method as their operand.
-    private static bool AsksTheTextEqualityComparerForAHash(MethodIl code) => code.Instructions.Exists(instruction =>
-        instruction.Code.OperandType == OperandType.InlineMethod
-        && code.ResolveMethod(instruction).Equals(TextEquality));
+    private static IEnumerable<string> TextComparersAsked(MethodIl code) => code.Instructions
+        .Where(instruction => instruction.Code.OperandType == OperandType.InlineMethod)
+        .Select(instruction => TextComparers.GetValueOrDefault(code.ResolveMethod(instruction)))
+        .OfType<string>();
+}
+
+// What hashing a value of a type ends up hashing.
+internal static class TextHolders
+{
+    // The banned API that a GetHashCode on this receiver amounts to, if any.
+    public static string? ApiFor(Type? receiver)
+    {
+        var type = receiver is { IsByRef: true } ? receiver.GetElementType() : receiver;
+        if (type == typeof(string))
+        {
+            return StringHashCalls.StringHashCode;
+        }
+
+        return Holds(type) ? StringHashCalls.TextHolderHashCode : null;
+    }
+
+    // True for a text, and for a tuple or record whose hash reaches one.
+    public static bool Holds(Type? type) => type is not null && Holds(type, []);
+
+    private static bool Holds(Type type, HashSet<Type> seen)
+    {
+        if (type.IsByRef)
+        {
+            return Holds(type.GetElementType()!, seen);
+        }
+
+        return type == typeof(string) || (seen.Add(type) && PartsHashedWith(type).Any(part => Holds(part, seen)));
+    }
+
+    private static IEnumerable<Type> PartsHashedWith(Type type)
+    {
+        if (Nullable.GetUnderlyingType(type) is { } underlying)
+        {
+            return [underlying];
+        }
+
+        if (typeof(ITuple).IsAssignableFrom(type))
+        {
+            return type.GetGenericArguments();
+        }
+
+        return HasCompilerWrittenHash(type) ? InstanceFields(type) : [];
+    }
+
+    // Records, in practice. A hand-written GetHashCode is scanned on its own.
+    private static bool HasCompilerWrittenHash(Type type) =>
+        !type.IsGenericParameter
+        && type.GetMethod(nameof(GetHashCode), Type.EmptyTypes) is { } hash
+        && hash.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
+
+    private static IEnumerable<Type> InstanceFields(Type type)
+    {
+        const BindingFlags own = BindingFlags.Public | BindingFlags.NonPublic
+            | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            foreach (var field in current.GetFields(own))
+            {
+                yield return field.FieldType;
+            }
+        }
+    }
+}
+
+// A generic that hashes its own type parameter is harmless until a text is bound to it. Only generics of
+// the scanned assembly are opened, and only the hashes written in their own body.
+internal static class GenericTextHashes
+{
+    public static IEnumerable<string> AskedBy(MethodIl code) =>
+        from instruction in code.Instructions
+        where instruction.Code.OperandType == OperandType.InlineMethod
+        let called = code.ResolveMethod(instruction)
+        where IsLocalInstantiation(called, code.Method.Module)
+        from parameter in ParametersHashedBy(called.Module.ResolveMethod(called.MetadataToken)!)
+        let api = TextHolders.ApiFor(BoundTo(called, parameter))
+        where api is not null
+        select api;
+
+    private static bool IsLocalInstantiation(MethodBase called, Module module) =>
+        called.Module == module
+        && (called.IsGenericMethod || called.DeclaringType is { IsConstructedGenericType: true });
+
+    // T.GetHashCode() compiles to a constrained or boxed call on System.Object.
+    private static IEnumerable<Type> ParametersHashedBy(MethodBase definition)
+    {
+        if (definition.GetMethodBody() is not { } body)
+        {
+            yield break;
+        }
+
+        var code = new MethodIl(definition, body);
+        for (var index = 1; index < code.Instructions.Count; index++)
+        {
+            var previous = code.Instructions[index - 1];
+            if (previous.OpCode is ILOpCode.Constrained or ILOpCode.Box
+                && code.IsObjectHashCall(code.Instructions[index])
+                && code.ResolveType(previous) is { IsGenericParameter: true } parameter)
+            {
+                yield return parameter;
+            }
+        }
+    }
+
+    private static Type BoundTo(MethodBase called, Type parameter)
+    {
+        var arguments = parameter.DeclaringMethod is null
+            ? called.DeclaringType!.GetGenericArguments()
+            : called.GetGenericArguments();
+
+        return arguments[parameter.GenericParameterPosition];
+    }
 }
 
 // One method body, with its tokens resolved in the generic context of that method.
 internal sealed class MethodIl(MethodBase method, MethodBody body)
 {
+    private static readonly MethodInfo ObjectHashCode = typeof(object).GetMethod(nameof(GetHashCode))!;
+
     public MethodBase Method { get; } = method;
 
     public MethodBody Body { get; } = body;
@@ -81,48 +205,101 @@ internal sealed class MethodIl(MethodBase method, MethodBody body)
     public FieldInfo ResolveField(Instruction instruction) =>
         Method.Module.ResolveField(instruction.Argument, TypeArguments(), MethodArguments())!;
 
+    // Calls and delegates alike: both name the method as their operand.
+    public static bool NamesAMethodToRun(Instruction instruction) =>
+        instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldftn or ILOpCode.Ldvirtftn;
+
+    public bool IsObjectHashCall(Instruction instruction) =>
+        NamesAMethodToRun(instruction) && ResolveMethod(instruction).Equals(ObjectHashCode);
+
     private Type[]? TypeArguments() => Method.DeclaringType?.GetGenericArguments();
 
     private Type[]? MethodArguments() => Method.IsGenericMethod ? Method.GetGenericArguments() : null;
 }
 
-// Follows the static type of every stack slot through one method body. Unknown types are null.
+// Follows the type of every stack slot through one method body: the static one, except that a variable
+// or argument that was ever given a text, or something holding one, keeps that type. Unknown types are null.
 file sealed class ReceiverTracker(MethodIl code)
 {
-    private static readonly MethodInfo ObjectHashCode = typeof(object).GetMethod(nameof(GetHashCode))!;
+    private static readonly MethodInfo PlainInterfaceHash =
+        typeof(IEqualityComparer).GetMethod(nameof(GetHashCode), [typeof(object)])!;
 
     private readonly MethodIl _code = code;
 
+    // Variables and arguments that were given a text although their declared type does not say so.
+    private readonly Dictionary<(bool IsArgument, int Index), Type> _held = [];
+
     // Stacks carried by the jumps (and exception handlers) that lead to an offset.
     private readonly Dictionary<int, List<Type?>> _incoming = [];
+    private readonly HashSet<string> _found = [];
     private List<Type?> _stack = [];
     private bool _fallsThrough = true;
+    private bool _heldGrew;
 
-    public bool HashesAString()
+    public IReadOnlyCollection<string> TextHashes()
     {
-        if (!_code.Instructions.Exists(UsesObjectHashCode))
+        if (!_code.Instructions.Exists(IsHashCall))
         {
-            return false;
+            return _found;
         }
+
+        // Through a loop, a store further down reaches an earlier load: walk until nothing new is held.
+        do
+        {
+            Walk();
+        }
+        while (_heldGrew);
+
+        return _found;
+    }
+
+    private void Walk()
+    {
+        _incoming.Clear();
+        _stack = [];
+        _fallsThrough = true;
+        _heldGrew = false;
 
         SeedExceptionHandlers();
         foreach (var instruction in _code.Instructions)
         {
             Arrive(instruction.Offset);
-            if (UsesObjectHashCode(instruction) && _stack[^1] == typeof(string))
+            if (IsHashCall(instruction) && TextHashedBy(instruction) is { } api)
             {
-                return true;
+                _found.Add(api);
             }
 
             Execute(instruction);
         }
-
-        return false;
     }
 
-    private bool UsesObjectHashCode(Instruction instruction) =>
-        (instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Ldvirtftn)
-        && _code.ResolveMethod(instruction).Equals(ObjectHashCode);
+    private bool IsHashCall(Instruction instruction)
+    {
+        if (!MethodIl.NamesAMethodToRun(instruction))
+        {
+            return false;
+        }
+
+        var called = _code.ResolveMethod(instruction);
+
+        return called.Equals(PlainInterfaceHash)
+            || (called is MethodInfo { IsStatic: false, Name: nameof(GetHashCode) } && called.GetParameters().Length == 0);
+    }
+
+    private string? TextHashedBy(Instruction instruction)
+    {
+        var called = _code.ResolveMethod(instruction);
+        if (called.Equals(PlainInterfaceHash))
+        {
+            // The text is the argument; a delegate does not have it yet.
+            var passesIt = instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt;
+
+            return passesIt && TextHolders.Holds(_stack[^1]) ? StringHashCalls.PlainInterfaceHashCode : null;
+        }
+
+        // A call on System.Object is virtual: the receiver on the stack decides what is hashed.
+        return TextHolders.ApiFor(_code.IsObjectHashCall(instruction) ? _stack[^1] : called.DeclaringType);
+    }
 
     private void SeedExceptionHandlers()
     {
@@ -157,6 +334,7 @@ file sealed class ReceiverTracker(MethodIl code)
     private void Execute(Instruction instruction)
     {
         var popped = Pop(PopCount(instruction));
+        Remember(instruction, popped);
         _stack.AddRange(Pushed(instruction, popped));
         if (instruction.OpCode is ILOpCode.Leave or ILOpCode.Leave_s)
         {
@@ -171,9 +349,31 @@ file sealed class ReceiverTracker(MethodIl code)
         _fallsThrough = instruction.Code.FlowControl is not (FlowControl.Branch or FlowControl.Return or FlowControl.Throw);
     }
 
-    // Where two paths meet, a slot that may hold a string counts as one.
+    private void Remember(Instruction instruction, List<Type?> popped)
+    {
+        var isArgument = instruction.OpCode is ILOpCode.Starg or ILOpCode.Starg_s;
+        var isLocal = instruction.OpCode is ILOpCode.Stloc or ILOpCode.Stloc_s or ILOpCode.Stloc_0
+            or ILOpCode.Stloc_1 or ILOpCode.Stloc_2 or ILOpCode.Stloc_3;
+        if (!(isArgument || isLocal) || !TextHolders.Holds(popped[0]))
+        {
+            return;
+        }
+
+        var slot = (isArgument, instruction.VariableIndex);
+        if (!TextHolders.Holds(SlotType(isArgument, instruction.VariableIndex)))
+        {
+            _held[slot] = popped[0]!;
+            _heldGrew = true;
+        }
+    }
+
+    private Type? SlotType(bool isArgument, int index) =>
+        _held.GetValueOrDefault((isArgument, index))
+        ?? (isArgument ? ArgumentType(index) : _code.Body.LocalVariables[index].LocalType);
+
+    // Where two paths meet, a slot that may hold a text counts as one.
     private static List<Type?> Merge(List<Type?> first, List<Type?> second) =>
-        first.Zip(second, (left, right) => left == typeof(string) ? left : right).ToList();
+        first.Zip(second, (left, right) => TextHolders.Holds(left) ? left : right).ToList();
 
     private List<Type?> Pop(int count)
     {
@@ -230,17 +430,23 @@ file sealed class ReceiverTracker(MethodIl code)
     private Type? TypeProducedBy(Instruction instruction, List<Type?> popped) => instruction.OpCode switch
     {
         ILOpCode.Ldstr => typeof(string),
-        ILOpCode.Ldarg or ILOpCode.Ldarg_s or ILOpCode.Ldarg_0 or ILOpCode.Ldarg_1
-            or ILOpCode.Ldarg_2 or ILOpCode.Ldarg_3 => ArgumentType(instruction.VariableIndex),
-        ILOpCode.Ldloc or ILOpCode.Ldloc_s or ILOpCode.Ldloc_0 or ILOpCode.Ldloc_1
-            or ILOpCode.Ldloc_2 or ILOpCode.Ldloc_3 => _code.Body.LocalVariables[instruction.VariableIndex].LocalType,
+        // Only receivers care about addresses, so an address counts as what it points to.
+        ILOpCode.Ldarg or ILOpCode.Ldarg_s or ILOpCode.Ldarg_0 or ILOpCode.Ldarg_1 or ILOpCode.Ldarg_2
+            or ILOpCode.Ldarg_3 or ILOpCode.Ldarga or ILOpCode.Ldarga_s => SlotType(true, instruction.VariableIndex),
+        ILOpCode.Ldloc or ILOpCode.Ldloc_s or ILOpCode.Ldloc_0 or ILOpCode.Ldloc_1 or ILOpCode.Ldloc_2
+            or ILOpCode.Ldloc_3 or ILOpCode.Ldloca or ILOpCode.Ldloca_s => SlotType(false, instruction.VariableIndex),
         ILOpCode.Ldfld or ILOpCode.Ldsfld => _code.ResolveField(instruction).FieldType,
         ILOpCode.Newobj => _code.ResolveMethod(instruction).DeclaringType,
-        ILOpCode.Castclass or ILOpCode.Isinst or ILOpCode.Ldelem or ILOpCode.Ldobj or ILOpCode.Unbox_any =>
-            _code.ResolveType(instruction),
+        ILOpCode.Ldelem or ILOpCode.Ldobj => _code.ResolveType(instruction),
+        ILOpCode.Box => TextHolders.Holds(popped[0]) ? popped[0] : _code.ResolveType(instruction),
+        ILOpCode.Castclass or ILOpCode.Isinst or ILOpCode.Unbox_any => Cast(popped[0], _code.ResolveType(instruction)),
         ILOpCode.Ldelem_ref or ILOpCode.Ldind_ref => popped[0]?.GetElementType(),
         _ => null,
     };
+
+    // A cast to a type parameter says less than what is already known: (T)(object)text is still a text.
+    private static Type Cast(Type? value, Type target) =>
+        target.IsGenericParameter && TextHolders.Holds(value) ? value! : target;
 
     private Type? ArgumentType(int index)
     {

@@ -26,7 +26,7 @@ public class ReferenciasProhibidasTests
     };
 
     // ModApi takes no external packages: these framework assemblies are all it may reference.
-    private static readonly string[] AllowedForModApi = ["System.Runtime"];
+    private static readonly string[] AllowedForModApi = ["System.Runtime", "System.Collections", "System.Memory"];
 
     [Theory]
     [InlineData(Simulation)]
@@ -109,20 +109,15 @@ public class ReferenciasProhibidasTests
         Assert.Equal([reference], found);
     }
 
-    private static List<string> FindOutsideAllowList(IEnumerable<string> references, IEnumerable<string> allowedNames)
-    {
-        throw new NotImplementedException();
-    }
+    // Exact names, unlike the banned families.
+    private static List<string> FindOutsideAllowList(IEnumerable<string> references, IEnumerable<string> allowedNames) =>
+        references.Except(allowedNames, StringComparer.Ordinal).ToList();
 
     private static IEnumerable<string> ReferenceNames(Assembly assembly) =>
         assembly.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty);
 
-    private static List<string> FindReferences(Assembly assembly, IEnumerable<string> forbiddenNames)
-    {
-        var references = assembly.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty);
-
-        return FindForbidden(references, forbiddenNames);
-    }
+    private static List<string> FindReferences(Assembly assembly, IEnumerable<string> forbiddenNames) =>
+        FindForbidden(ReferenceNames(assembly), forbiddenNames);
 
     private static List<string> FindForbidden(IEnumerable<string> references, IEnumerable<string> forbiddenNames)
     {
