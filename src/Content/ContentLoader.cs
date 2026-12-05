@@ -103,6 +103,7 @@ public sealed class ContentLoader(
             .Select(table => table.Source.Data)
             .OfType<ContentFile>()
             .Where(data => data.Document.MigratedFrom is not null)
+            .DistinctBy(data => data.File, StringComparer.Ordinal) // two tables may be lists of one file
             .ToDictionary(data => data.File, data => data.Document.MigratedFrom!.Value, StringComparer.Ordinal);
         return [.. errors.Select(error => migrated.TryGetValue(error.File, out var version)
             ? error with { Reason = ErrorMessages.InMigratedFile(error.Reason, version) }
