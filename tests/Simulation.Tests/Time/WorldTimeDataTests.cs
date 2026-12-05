@@ -216,10 +216,10 @@ public sealed class WorldTimeDataTests : IDisposable
         return error;
     }
 
+    // TD-122: no validator is handed to the loader; the binding brings its own.
     private ContentSet LoadContent(string step, string maxSteps, string daysPerSeason, string startTime)
     {
-        var loader = new ContentLoader(
-            _folder.FullName, [], [WorldTimeBinding.Validator], parameters: [WorldTimeBinding.Parameters]);
+        var loader = new ContentLoader(_folder.FullName, [], [], parameters: [WorldTimeBinding.Parameters]);
         Directory.CreateDirectory(Path.GetDirectoryName(PathOf(SchemaPath))!);
         File.Copy(Path.Combine(DataFolderTests.Find(), SchemaPath), PathOf(SchemaPath), overwrite: true);
         File.WriteAllText(

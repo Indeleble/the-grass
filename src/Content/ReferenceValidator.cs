@@ -14,10 +14,11 @@ internal static class ReferenceValidator
     private const string ReferenceKeyword = "x-ref";
 
     /// <returns>An error for each «x-ref» of the schema that nothing could verify.</returns>
-    public static IEnumerable<ContentError> MarkErrors(SchemaTree schema, IReadOnlySet<string> tables) =>
+    public static IEnumerable<ContentError> MarkErrors(
+        SchemaTree schema, IReadOnlySet<string> tables, IReadOnlySet<string> parameterFiles) =>
         from written in schema.Written()
         where written.Schema.Node.ContainsKey(ReferenceKeyword)
-        let fault = MarkFault(schema, written, tables)
+        let fault = MarkFault(schema, written, tables, parameterFiles)
         where fault is not null
         select schema.Error(written.Schema.Pointer, written.Key, fault);
 
@@ -43,7 +44,8 @@ internal static class ReferenceValidator
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
 
-    private static string? MarkFault(SchemaTree schema, WrittenSubschema written, IReadOnlySet<string> tables)
+    private static string? MarkFault(
+        SchemaTree schema, WrittenSubschema written, IReadOnlySet<string> tables, IReadOnlySet<string> parameterFiles)
     {
         if (TargetOf(written.Schema) is not { } target)
         {
@@ -55,7 +57,7 @@ internal static class ReferenceValidator
             return ErrorMessages.ReferenceMarkOutsideText;
         }
 
-        return tables.Contains(target) ? null : ErrorMessages.UnknownTable(target);
+        return tables.Contains(target) ? null : ErrorMessages.NoSuchTable(target, parameterFiles);
     }
 
     // Several marks may describe one value, as in the branches of "anyOf".

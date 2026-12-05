@@ -134,6 +134,28 @@ public class CalendarTests
         AssertDate(date, 1, Season.Spring, 2, Midnight);
     }
 
+    // TD-122: the loader asks the calendar, so that each rule is written once.
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(StepSeconds, true)]
+    [InlineData(1_800, true)]
+    [InlineData(0, false)]
+    [InlineData(-StepSeconds, false)]
+    [InlineData(7, false)]
+    [InlineData(64, false)]
+    [InlineData(3_600, false)]
+    public void IsWorldStep_OnlyForTheDivisorsOfHalfAnHour(int seconds, bool expected) =>
+        Assert.Equal(expected, Calendar.IsWorldStep(seconds));
+
+    // TD-122
+    [Theory]
+    [InlineData(Midnight, StepSeconds, true)]
+    [InlineData(SixInTheMorning, 1_800, true)]
+    [InlineData(SixInTheMorning + 30, StepSeconds, false)]
+    [InlineData(StepSeconds, 1_800, false)]
+    public void FallsOnAStep_OnlyForTheMultiplesOfTheWorldStep(int secondOfDay, int worldStepSeconds, bool expected) =>
+        Assert.Equal(expected, Calendar.FallsOnAStep(secondOfDay, worldStepSeconds));
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]

@@ -17,9 +17,12 @@ public sealed class ContentLoadException(IReadOnlyList<ContentError> errors) : E
 public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError);
 
 /// <summary>Reads, migrates, validates and types the content of a folder and its mods (ADR-0007).</summary>
-/// <param name="folder">The content folder of the base game. Every «.jsonc» in it must have a binding.</param>
+/// <param name="folder">
+/// The content folder of the base game. Every «.jsonc» in it must have a binding, unless it or one of its
+/// folders is hidden or starts with a dot.
+/// </param>
 /// <param name="tables">The tables of content.</param>
-/// <param name="validators">The cross checks.</param>
+/// <param name="validators">The cross checks, other than those the files of parameters bring.</param>
 /// <param name="mods">The changes of each mod, already read, in the order they load. They change tables only.</param>
 /// <param name="parameters">The files of loose parameters.</param>
 public sealed class ContentLoader(
@@ -40,11 +43,12 @@ public sealed class ContentLoader(
     // The default encoding would silently replace what is not UTF-8.
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    // The defaults would pass over hidden files, unreadable folders and, outside Windows, «.JSONC».
-    private static readonly EnumerationOptions EveryFile = new()
+    // Hidden files and folders are not content. The defaults would also pass over system files,
+    // unreadable folders and, outside Windows, «.JSONC».
+    private static readonly EnumerationOptions VisibleFiles = new()
     {
         RecurseSubdirectories = true,
-        AttributesToSkip = 0,
+        AttributesToSkip = FileAttributes.Hidden,
         IgnoreInaccessible = false,
         MatchCasing = MatchCasing.CaseInsensitive,
     };
@@ -66,7 +70,10 @@ public sealed class ContentLoader(
         List<ContentError> errors =
         [
             .. read.SelectMany(file => file.Errors),
-            .. ValidationPipeline.Validate([.. read.Select(file => file.Source)], validators),
+            .. ValidationPipeline.Validate([.. read.Select(file => file.Source)], AllValidators()),
+            // Whether or not there are mods: it is a fault of the schema.
+            .. read.Where(file => file.Binding.Table is not null)
+                .SelectMany(file => LayerTableSchema.ListRulesUnderConditions(file.Source)),
             .. Unclaimed(read.Select(file => file.Binding.DataPath)),
         ];
         var typed = Type(read, errors);
@@ -81,6 +88,9 @@ public sealed class ContentLoader(
             : new LoadedContent(ContentSet.Create(typed, [BaseOrigin]), []);
     }
 
+    private List<ICrossValidator> AllValidators() =>
+        [.. validators, .. (parameters ?? []).SelectMany(file => file.Validators)];
+
     private IEnumerable<Binding> Bindings() =>
         tables
             .Select(table => new Binding(
@@ -89,9 +99,16 @@ public sealed class ContentLoader(
                 table.SchemaPath,
                 table.Migrations,
                 (data, errors) => table.Build(data, errors, _ => BaseOrigin),
+                [],
                 table))
             .Concat((parameters ?? []).Select(file => new Binding(
-                file.Name, file.DataPath, file.SchemaPath, file.Migrations, file.Build, null)));
+                file.Name,
+                file.DataPath,
+                file.SchemaPath,
+                file.Migrations,
+                file.Build,
+                [.. file.Validators.SelectMany(validator => validator.Reads)],
+                null)));
 
     // Layers see the tables only: what they leave of the parameters is what the base game says.
     private LoadedContent Apply(
@@ -103,31 +120,43 @@ public sealed class ContentLoader(
             file => file.Binding.Name, file => file.Source.Data!, StringComparer.Ordinal);
         var modded = new ModdedContent(
             [.. layered.Select(file => (file.Binding.Table!, file.Source))],
-            [.. validators.Select(validator => new WithBaseParameters(validator, parameterData))],
+            [.. AllValidators().Select(validator => new WithBaseParameters(validator, parameterData))],
             layered.ToDictionary(file => file.Binding.Name, file => baseTables[file.Binding.Name], StringComparer.Ordinal));
-        var withError = LayerValidator.ApplyMods([.. layered.Select(file => file.Source)], layers, modded.Judge);
+        var withError = LayerValidator.ApplyMods([.. read.Select(file => file.Source)], layers, modded.Judge);
         var content = new Dictionary<string, object>(modded.Tables, StringComparer.Ordinal);
         fixedFiles.ForEach(file => content.Add(file.Binding.Name, baseTables[file.Binding.Name]));
         return new LoadedContent(ContentSet.Create(content, modded.LoadOrder), withError);
     }
 
-    /// <summary>Types the files without errors, so that what typing finds is reported along with the rest.</summary>
-    private static Dictionary<string, object> Type(IEnumerable<ReadFile> read, List<ContentError> errors)
+    /// <summary>Types the files that are ready, so that what typing finds is reported along with the rest.</summary>
+    private static Dictionary<string, object> Type(IReadOnlyList<ReadFile> read, List<ContentError> errors)
     {
-        var faulty = errors.Select(error => error.File).ToHashSet(StringComparer.Ordinal);
         var typed = new Dictionary<string, object>(StringComparer.Ordinal);
-        foreach (var (binding, source, _) in read)
+        foreach (var (binding, source, _) in ReadyToType(read, errors))
         {
-            if (source.Data is { } data
-                && !faulty.Contains(data.File)
-                && !faulty.Contains(source.SchemaFile)
-                && binding.Build(data, errors) is { } table)
+            if (binding.Build(source.Data!, errors) is { } table)
             {
                 typed.Add(binding.Name, table);
             }
         }
 
         return typed;
+    }
+
+    /// <returns>The files without errors, and without them either in whatever their own checks read.</returns>
+    private static IEnumerable<ReadFile> ReadyToType(IReadOnlyList<ReadFile> read, IReadOnlyList<ContentError> errors)
+    {
+        // Taken now: typing adds errors of its own while the files are gone through.
+        var faulty = errors.Select(error => error.File).ToHashSet(StringComparer.Ordinal);
+        var sound = read
+            .Where(file => file.Source.Data is { } data
+                && !faulty.Contains(data.File)
+                && !faulty.Contains(file.Source.SchemaFile))
+            .ToList();
+        var names = sound.Select(file => file.Binding.Name).ToHashSet(StringComparer.Ordinal);
+
+        // A check is left out if what it reads has errors, and typing may count on what it says.
+        return sound.Where(file => file.Binding.CheckReads.All(names.Contains));
     }
 
     private IEnumerable<ContentError> Unclaimed(IEnumerable<string> claimed)
@@ -139,12 +168,15 @@ public sealed class ContentLoader(
         }
 
         var read = claimed.ToHashSet(StringComparer.Ordinal);
-        return Directory.EnumerateFiles(folder, DataFiles, EveryFile)
+        return Directory.EnumerateFiles(folder, DataFiles, VisibleFiles)
             .Select(path => Path.GetRelativePath(folder, path).Replace(Path.DirectorySeparatorChar, '/'))
-            .Where(path => !read.Contains(path))
+            .Where(path => !read.Contains(path) && !StartsWithADot(path))
             .Order(StringComparer.Ordinal)
             .Select(path => WholeFileError(path, ErrorMessages.UnclaimedFile));
     }
+
+    /// <returns>True if the file or one of its folders, within the content folder, starts with a dot.</returns>
+    private static bool StartsWithADot(string relativePath) => relativePath.Split('/').Any(name => name.StartsWith('.'));
 
     // Done here, on every error at once: a cross check or typing may build theirs in their own way.
     private static List<ContentError> SayingWhichWereMigrated(
@@ -225,12 +257,14 @@ public sealed class ContentLoader(
     private static ContentError WholeFileError(string path, string reason) => new(path, null, FileReport.RootKey, reason);
 
     /// <summary>One file to load. Its table is null if it holds loose parameters.</summary>
+    /// <param name="CheckReads">The names read by the checks the file brings; none for a table.</param>
     private sealed record Binding(
         string Name,
         string DataPath,
         string SchemaPath,
         SchemaMigrations Migrations,
         Func<ContentFile, ICollection<ContentError>, object?> Build,
+        IReadOnlyList<string> CheckReads,
         TableBinding? Table);
 
     private sealed record ReadFile(Binding Binding, TableSource Source, IReadOnlyList<ContentError> Errors);

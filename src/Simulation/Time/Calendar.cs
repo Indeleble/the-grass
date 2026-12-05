@@ -14,8 +14,8 @@ public sealed class Calendar
     private const int NaturalDaysPerFourYears = 1_461;
     private const int YearsInThatSpan = 4;
 
-    // ADR-0002 D1: a step must split half an hour, and therefore also a whole day.
-    private const int SecondsPerHalfHour = 1_800;
+    /// <summary>The world step must divide it, and therefore also a whole day (ADR-0002 D1).</summary>
+    public const int SecondsPerHalfHour = 1_800;
 
     private readonly int _worldStepSeconds;
     private readonly int _daysPerSeason;
@@ -24,16 +24,16 @@ public sealed class Calendar
     public Calendar(int worldStepSeconds, int daysPerSeason, int startSecondOfDay)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(worldStepSeconds);
-        if (SecondsPerHalfHour % worldStepSeconds != 0)
+        if (!IsWorldStep(worldStepSeconds))
         {
             throw new ArgumentOutOfRangeException(
-                nameof(worldStepSeconds), worldStepSeconds, "The world step must divide 1800 seconds.");
+                nameof(worldStepSeconds), worldStepSeconds, $"The world step must divide {SecondsPerHalfHour} seconds.");
         }
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(daysPerSeason);
         ArgumentOutOfRangeException.ThrowIfNegative(startSecondOfDay);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(startSecondOfDay, SecondsPerDay);
-        if (startSecondOfDay % worldStepSeconds != 0)
+        if (!FallsOnAStep(startSecondOfDay, worldStepSeconds))
         {
             // Otherwise a step would cross midnight (partida/tiempo, rule 12).
             throw new ArgumentOutOfRangeException(
@@ -50,6 +50,12 @@ public sealed class Calendar
             Factor.Numerator * worldStepSeconds,
             Factor.Denominator * SecondsPerDay);
     }
+
+    /// <returns>True if a step of this many seconds can be the world step.</returns>
+    public static bool IsWorldStep(int seconds) => seconds > 0 && SecondsPerHalfHour % seconds == 0;
+
+    /// <returns>True if a step starts at this second of the day.</returns>
+    public static bool FallsOnAStep(int secondOfDay, int worldStepSeconds) => secondOfDay % worldStepSeconds == 0;
 
     /// <summary>Natural days that one day of the game is worth (partida/tiempo, F2).</summary>
     public Ratio Factor { get; }

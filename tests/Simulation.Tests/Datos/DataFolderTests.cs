@@ -13,7 +13,8 @@ public sealed class DataFolderTests
 {
     private const string SchemaExtension = ".schema.json";
 
-    // Every binding of the base game: a «.jsonc» of data/ without one makes the load fail.
+    // Every binding of the base game: a «.jsonc» of data/ without one makes the load fail. So every table
+    // of data/ also has its schema checked for list rules under a root condition (TD-119).
     [Fact]
     public void DataFolder_LoadedWithItsBindings_HasNoErrors()
     {
@@ -47,7 +48,7 @@ public sealed class DataFolderTests
     }
 
     internal static ContentSet LoadBaseGame() =>
-        new ContentLoader(Find(), [], [WorldTimeBinding.Validator], parameters: [WorldTimeBinding.Parameters]).Load();
+        new ContentLoader(Find(), [], [], parameters: [WorldTimeBinding.Parameters]).Load();
 
     /// <summary>The data/ folder of the source tree that contains the build output.</summary>
     internal static string Find()

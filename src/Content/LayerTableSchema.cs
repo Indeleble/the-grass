@@ -14,6 +14,9 @@ internal sealed class LayerTableSchema
 {
     private const string Properties = "properties";
     private const string Items = "items";
+    private const string AdditionalProperties = "additionalProperties";
+    private const string UnevaluatedProperties = "unevaluatedProperties";
+    private const string DependentSchemas = "dependentSchemas";
 
     // An entry may use the whole depth of the file it was read from; the made up file puts a root and
     // a list around it. If the composed content is then too deep for a file, that is said of the mod.
@@ -21,7 +24,7 @@ internal sealed class LayerTableSchema
 
     // What the root of a file asks only in some cases cannot be judged without the rest of the file.
     private static readonly string[] ConditionalKeywords =
-        ["if", "then", "else", "anyOf", "oneOf", "not", "dependentSchemas"];
+        ["if", "then", "else", "anyOf", "oneOf", "not", DependentSchemas];
 
     private readonly string _table;
 
@@ -46,6 +49,9 @@ internal sealed class LayerTableSchema
         }
 
         var root = (JsonObject)document.Root!;
+
+        // Before the conditions are taken away, and with them any rule of the list they hold.
+        var unmet = ListRulesUnderConditions(table.Table, table.SchemaFile, document);
         KeepWhatLayersCanMeet(table.Table, document);
         var wholeList = new SchemaValidator(root.ToJsonString());
         var items = root[Properties]![table.Table]![Items]!.DeepClone();
@@ -53,10 +59,59 @@ internal sealed class LayerTableSchema
         var oneEntry = new SchemaValidator(root.ToJsonString());
 
         // The validators compile a rewritten schema: its lines are not those of the file.
-        errors = [.. wholeList.WhyUnusable.Select(found => Unusable(table, found with { Line = null }))];
+        errors = [.. unmet, .. wholeList.WhyUnusable.Select(found => Unusable(table, found with { Line = null }))];
         schema = errors.Count == 0 ? new LayerTableSchema(table.Table, oneEntry, wholeList) : null;
         return schema is not null;
     }
+
+    /// <returns>
+    /// An error for each condition at the root of the schema that holds a rule of the list: layers could not be
+    /// held to it. None if the schema cannot be read, which others report.
+    /// </returns>
+    public static IReadOnlyList<ContentError> ListRulesUnderConditions(TableSource table) =>
+        JsoncReader.TryRead(table.SchemaFile, table.SchemaText, out var document, out _)
+            ? ListRulesUnderConditions(table.Table, table.SchemaFile, document)
+            : [];
+
+    private static List<ContentError> ListRulesUnderConditions(string table, string schemaFile, JsoncDocument document)
+    {
+        var tree = new SchemaTree(new ContentFile(schemaFile, document));
+        if (tree.Root is not { } root)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. from applying in tree.AlwaysApplying([root])
+               from keyword in ConditionalKeywords
+               where Under(applying, keyword).Any(held => SpeaksOfList(tree, held, table, []))
+               let pointer = JsonPointerText.Child(applying.Pointer, keyword)
+               let key = string.Join('.', JsonPointerText.Segments(pointer))
+               select tree.Error(pointer, key, ErrorMessages.UnusableTableSchema(table, ErrorMessages.ListRuleUnderCondition(keyword))),
+        ];
+    }
+
+    private static IEnumerable<Subschema> Under(Subschema schema, string keyword) =>
+        keyword == DependentSchemas
+            ? SchemaTree.Named(schema, keyword).Select(member => member.Schema)
+            : SchemaTree.Single(schema, keyword).Concat(SchemaTree.Listed(schema, keyword));
+
+    /// <param name="seen">The subschemas already looked into: references may go round.</param>
+    private static bool SpeaksOfList(SchemaTree tree, Subschema schema, string table, HashSet<JsonObject> seen) =>
+        seen.Add(schema.Node)
+        && tree.SameValue(schema).Any(same =>
+            SchemaTree.IsNamed(same, table)
+            || SchemaTree.Single(same, AdditionalProperties).Any()
+            || RulesTheUnevaluated(tree, same)
+            // «if» and «not» do not describe the value, so SameValue leaves them out.
+            || ConditionalKeywords.SelectMany(keyword => Under(same, keyword))
+                .Any(held => SpeaksOfList(tree, held, table, seen)));
+
+    // A list nobody names there is left to «unevaluatedProperties», unless «additionalProperties» takes it.
+    private static bool RulesTheUnevaluated(SchemaTree tree, Subschema schema) =>
+        SchemaTree.Single(schema, UnevaluatedProperties).Any()
+        && !tree.AlwaysApplying([schema]).Any(applying => applying.Node.ContainsKey(AdditionalProperties));
 
     /// <returns>The errors of the entry of a change, with the file and line where it was written.</returns>
     public IEnumerable<ContentError> ValidateEntry(SourcedChange change)

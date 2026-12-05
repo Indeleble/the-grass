@@ -33,6 +33,11 @@ internal static class ErrorMessages
     public const string NotAFactor = "debe ser un número o una fracción «n/d» con «d» distinto de 0";
     public const string MissingKey = "falta la clave obligatoria";
 
+    public static string NestedTooDeep(int maximum) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"anidado demasiado: un archivo admite como mucho {maximum} objetos o listas uno dentro de otro, contando su raíz y, en una tabla, la lista de entradas");
+
     public static string NewerSchemaVersion(long read, int expected) =>
         string.Create(
             CultureInfo.InvariantCulture,
@@ -98,10 +103,16 @@ internal static class ErrorMessages
 
     public static string TableRejected(string technicalText) => $"la tabla no se puede construir ({technicalText})";
 
-    public static string UnknownTable(string table) => $"la tabla «{table}» no existe";
+    /// <summary>For a name given as a table that is none: it may be that of a file of parameters.</summary>
+    public static string NoSuchTable(string name, IReadOnlySet<string> parameterFiles) => parameterFiles.Contains(name)
+        ? $"«{name}» es un archivo de parámetros, no una tabla"
+        : $"la tabla «{name}» no existe";
 
     public static string UnusableTableSchema(string table, string detail) =>
         $"el esquema de la tabla «{table}» no se puede usar: {detail}";
+
+    public static string ListRuleUnderCondition(string keyword) =>
+        $"la regla de la lista bajo «{keyword}» en la raíz no se aplica a las capas: escríbela en «properties» o bajo «allOf»";
 
     public static string SchemaWithoutEntries(string table) =>
         $"debe describir las entradas de la lista en «properties.{table}.items»";

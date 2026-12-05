@@ -140,7 +140,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(ResourceSchema, error.File);
-        Assert.Equal("la tabla «tiempo» no existe", error.Reason);
+        Assert.Equal("«tiempo» es un archivo de parámetros, no una tabla", error.Reason);
     }
 
     // CA-RC023-1: the cross checks read it by its name.
@@ -152,6 +152,65 @@ public sealed class ParameterLoadingTests : IDisposable
         var error = Assert.Single(Failure(new WithinTheLoad()).Errors);
 
         Assert.Equal((ResourceData, "recursos.agua"), (error.File, error.Key));
+    }
+
+    // TD-122: whoever loads cannot forget the checks of a binding.
+    [Fact]
+    public void Load_ValidatorCarriedByTheBinding_RunsWithoutBeingGivenToTheLoader()
+    {
+        Write(TimeData, BaseTime.Replace("2.5", "0.5", StringComparison.Ordinal));
+        var loader = LoaderOf(TimeBinding().CheckedBy(new WithinTheLoad()));
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(() => loader.Load()).Errors);
+
+        Assert.Equal((ResourceData, "recursos.agua"), (error.File, error.Key));
+    }
+
+    // TD-122: and it judges the mods like any other.
+    [Fact]
+    public void LoadWithMods_ModThatBreaksACheckOfABinding_IsLeftOut()
+    {
+        var mod = ModThatAdds(Resources, """{ "id": "piedra", "masa_kg": 9 }""");
+
+        var loaded = LoaderOf(TimeBinding().CheckedBy(new WithinTheLoad()), mod).LoadWithMods();
+
+        Assert.Equal("recursos.piedra", Assert.Single(Assert.Single(loaded.WithError).Errors).Key);
+    }
+
+    // TD-122: typing may count on the checks of its binding, so a file they could not judge is not typed.
+    [Theory]
+    [InlineData("{")]
+    [InlineData("""{ "$schema": "recursos", "version_esquema": 1, "recursos": [ { "masa_kg": 1 } ] }""")]
+    public void Load_ParameterFileWhoseCheckCannotRun_IsNotTyped(string brokenResources)
+    {
+        Write(ResourceData, brokenResources);
+        var binding = ParameterBinding
+            .Of<TimeRecord>(Time, TimeData, new SchemaMigrations(1), (_, _) => throw new InvalidOperationException("typed"))
+            .CheckedBy(new WithinTheLoad());
+
+        var errors = Assert.Throws<ContentLoadException>(() => LoaderOf(binding).Load()).Errors;
+
+        Assert.Equal(ResourceData, Assert.Single(errors).File);
+    }
+
+    // TD-122: without checks of its own, what typing finds is still reported along with the rest.
+    [Fact]
+    public void Load_ParameterFileWithoutChecks_IsTypedEvenIfATableHasErrors()
+    {
+        Write(ResourceData, "{");
+        Write(TimeData, BaseTime.Replace("2.5", "2.0000001", StringComparison.Ordinal));
+
+        Assert.Equal([TimeData, ResourceData], Failure().Errors.Select(error => error.File).Order(StringComparer.Ordinal));
+    }
+
+    // TD-119: a file of parameters takes no layers, so its root may ask what it wants.
+    [Fact]
+    public void Load_ParameterSchemaWithAListRuleUnderARootCondition_IsAccepted()
+    {
+        Write(TimeSchema, ParameterSchema(TimeFields + """, "extra": { "type": "array", "items": {} } """)
+            .Replace("\"required\"", "\"anyOf\": [ { \"properties\": { \"extra\": { \"maxItems\": 1 } } } ], \"required\"", StringComparison.Ordinal));
+
+        Assert.Contains(Time, Loader().Load().Tables.Keys);
     }
 
     // CA-RC023-1
@@ -219,19 +278,6 @@ public sealed class ParameterLoadingTests : IDisposable
 
         Assert.Equal([TimeData, "partida/nueva/olvidado.JSONC", "zonas.jsonc"], errors.Select(error => error.File));
         Assert.Equal("zonas.jsonc [$] ningún cargador lee este archivo", errors[2].ToString());
-    }
-
-    // CA-RC023-2: a hidden file is not ignored either.
-    [Fact]
-    public void Load_HiddenUnclaimedJsoncFile_IsAnError()
-    {
-        Write(".oculto.jsonc", "{}");
-        File.SetAttributes(PathOf(".oculto.jsonc"), FileAttributes.Hidden);
-
-        var error = Assert.Single(Failure().Errors);
-
-        File.SetAttributes(PathOf(".oculto.jsonc"), FileAttributes.Normal);
-        Assert.Equal(".oculto.jsonc", error.File);
     }
 
     // CA-RC023-2: looking for unclaimed files needs a folder; without it, the bound ones are just absent.
@@ -401,12 +447,16 @@ public sealed class ParameterLoadingTests : IDisposable
         SchemaMigrations? migrations = null,
         IReadOnlyList<SourcedLayer>? mods = null,
         ICrossValidator[]? validators = null) =>
-        new(
-            _folder.FullName,
-            [TableBinding.Of(Resources, ResourceData, new SchemaMigrations(1), BuildResource)],
-            validators ?? [],
-            mods,
-            [ParameterBinding.Of(Time, TimeData, migrations ?? new SchemaMigrations(1), BuildTime)]);
+        new(_folder.FullName, Tables(), validators ?? [], mods, [TimeBinding(migrations)]);
+
+    private ContentLoader LoaderOf(ParameterBinding time, params SourcedLayer[] mods) =>
+        new(_folder.FullName, Tables(), [], mods, [time]);
+
+    private static TableBinding[] Tables() =>
+        [TableBinding.Of(Resources, ResourceData, new SchemaMigrations(1), BuildResource)];
+
+    private static ParameterBinding TimeBinding(SchemaMigrations? migrations = null) =>
+        ParameterBinding.Of(Time, TimeData, migrations ?? new SchemaMigrations(1), BuildTime);
 
     private ContentLoadException Failure(params ICrossValidator[] validators) =>
         Assert.Throws<ContentLoadException>(() => Loader(validators: validators).Load());
