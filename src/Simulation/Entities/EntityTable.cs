@@ -57,8 +57,8 @@ public sealed class EntityTable<TId> : RowTable
     }
 
     /// <summary>
-    /// Like <see cref="AddIdIndex"/>, from the ids in <paramref name="owners"/>, a column of this
-    /// table, to the rows that name them.
+    /// Like <see cref="AddIdIndex"/>, an index from each owner named in <paramref name="owners"/>, a
+    /// column of this table, to the ids of the rows that name it.
     /// </summary>
     public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(Column<TOwnerId> owners)
         where TOwnerId : unmanaged, IEntityId<TOwnerId>

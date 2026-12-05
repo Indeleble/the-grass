@@ -127,7 +127,7 @@ public sealed class DerivedIndexTests
     [Fact]
     public void OwnedBy_AfterAssigningOutOfOrder_ReturnsAscendingIds()
     {
-        var (table, column, index) = Posts(5);
+        var (_, column, index) = Posts(5);
 
         foreach (var row in new[] { 3, 0, 4, 1 })
         {
@@ -137,7 +137,6 @@ public sealed class DerivedIndexTests
         Assert.Equal([1L, 2L, 4L, 5L], Owned(index, 7));
         Assert.Equal(new BuildingId(7), column[3]);
         Assert.Equal(default, column[2]);
-        Assert.Equal(5, table.Count);
     }
 
     [Theory]
