@@ -24,9 +24,9 @@ public sealed class ContentTable<T> : IContentTable<T>, IHashedContentTable
         RejectRepeatedTextIds(_textIds);
     }
 
-    public int Count => throw new NotImplementedException();
+    public int Count => _entries.Length;
 
-    public bool Contains(int id) => throw new NotImplementedException();
+    public bool Contains(int id) => id >= 0 && id < _entries.Length;
 
     public int IdOf(string textId)
     {
