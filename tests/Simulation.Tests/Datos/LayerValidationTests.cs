@@ -228,6 +228,23 @@ public class LayerValidationTests
         Assert.Equal(["agua", "lena"], Ids(content));
     }
 
+    // CA-RC009-1: the layer is left out of every table, not only of the one that fails.
+    [Fact]
+    public void TryBuild_LayerThatFailsInOneTable_IsNotAppliedToTheOthersEither()
+    {
+        const string Other = "cultivos";
+        LayeredTable[] tables = [Table(), new(Other, Schema.Replace(TableName, Other), TypedTable)];
+        var baseGame = Merge(Base(), Layer(BaseOrigin, LayerOperation.Add, BaseEntries, Other));
+        var half = Merge(
+            Layer(ModA, LayerOperation.Add, """[ { "id": "mijo", "masa_g": 4 } ]"""),
+            Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "masa_g": null } ]""", Other));
+
+        Assert.True(LayerValidator.TryBuild(tables, [baseGame, half], out var content, out var withError));
+
+        Assert.Equal([ModA], withError.Select(layer => layer.Origin));
+        Assert.Equal(["agua", "lena"], Ids(content));
+    }
+
     // CA-RC009-3
     [Theory]
     [InlineData(LayerOperation.Add, """[ { "id": "agua", "masa_g": 0 }, { "id": "lena", "masa_g": 1 } ]""")]
@@ -326,14 +343,18 @@ public class LayerValidationTests
     private static SourcedLayer Base() => Layer(BaseOrigin, LayerOperation.Add, BaseEntries);
 
     // A file of a layer is here a bare list of entries; how a mod writes its file is not decided yet.
-    private static SourcedLayer Layer(string origin, LayerOperation operation, string entries)
+    private static SourcedLayer Layer(
+        string origin, LayerOperation operation, string entries, string table = TableName)
     {
         var file = File(origin, entries);
         var count = file.Document.Root!.AsArray().Count;
         return new SourcedLayer(
             origin,
-            [.. Enumerable.Range(0, count).Select(index => new SourcedChange(TableName, operation, file, $"/{index}"))]);
+            [.. Enumerable.Range(0, count).Select(index => new SourcedChange(table, operation, file, $"/{index}"))]);
     }
+
+    private static SourcedLayer Merge(SourcedLayer first, SourcedLayer second) =>
+        first with { Changes = [.. first.Changes, .. second.Changes] };
 
     private static ContentFile File(string origin, string text)
     {
