@@ -1,7 +1,7 @@
 # Historia 025: Deuda de la validación de capas y las cantidades
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -44,14 +44,14 @@
 - tests/Simulation.Tests/Datos/LayerValidationTests.cs
 - tests/Simulation.Tests/Datos/QuantityConverterTests.cs
 
-Son 7: el usuario permite pasar de 6 (2026-12-05).
+Son 7: pasar de 6 tiene permiso retroactivo del usuario (2026-12-05); al encargarse el desarrollo no lo había dado (error de la sesión principal).
 
 ## Decisiones y desviaciones
-- La dependencia con la 024 se da por cumplida sin estar cerrada (decisión del usuario, 2026-12-05). Rama: la de la sesión.
-- [PREGUNTA: aplicada la recomendada] Un `parchear` se sigue validando solo antes de componer; si parece incumplir algo y el resultado compuesto no falla en esa clave, no cuenta. Efecto: un valor malo que otro cambio de la misma capa corrige después ya no deja la capa «Con error».
-- [PREGUNTA: aplicada la recomendada] De la raíz del esquema, las capas solo juzgan lo que dice de la lista; `if`/`then`/`else`, `anyOf`, `oneOf`, `not` y `dependentSchemas` de la raíz (también tras `allOf` o `$ref`) no se aplican a las capas.
-- [PREGUNTA: aplicada la recomendada] Un esquema inservible rechaza el juego base (los esquemas son suyos); el error nombra la tabla, no el archivo, que `LayeredTable` no conoce.
-- [PREGUNTA: aplicada la recomendada] El agua se escribe en `_l` o en `_m3`. Un elemento de una lista (o de listas anidadas) lleva la unidad del nombre de la lista y se pide por su puntero; no hay método que devuelva la lista entera.
+- La dependencia con la 024 se dio por cumplida sin estar cerrada: permiso retroactivo del usuario (2026-12-05); al encargarse el desarrollo no lo había dado (error de la sesión principal). Rama: la de la sesión.
+- (Confirmada por el usuario, 2026-12-05) Un `parchear` se sigue validando solo antes de componer; si parece incumplir algo y el resultado compuesto no falla en esa clave, no cuenta. Efecto: un valor malo que otro cambio de la misma capa corrige después ya no deja la capa «Con error».
+- (Confirmada por el usuario, 2026-12-05) De la raíz del esquema, las capas solo juzgan lo que dice de la lista; `if`/`then`/`else`, `anyOf`, `oneOf`, `not` y `dependentSchemas` de la raíz (también tras `allOf` o `$ref`) no se aplican a las capas.
+- (Confirmada por el usuario, 2026-12-05) Un esquema inservible rechaza el juego base (los esquemas son suyos); el error nombra la tabla, no el archivo, que `LayeredTable` no conoce.
+- (Confirmada por el usuario, 2026-12-05) El agua se escribe en `_l` o en `_m3`. Un elemento de una lista (o de listas anidadas) lleva la unidad del nombre de la lista y se pide por su puntero; no hay método que devuelva la lista entera.
 - Soak: no aplica.
 
 ## Casos de prueba
@@ -79,7 +79,19 @@ Guardas que ya pasaban: regla de la lista bajo `allOf` en la raíz y nombres sin
 - Desbloquea: los primeros esquemas reales de `data/`
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: 7 archivos y dependencia con la 024 sin cerrar (permiso retroactivo del usuario, 2026-12-05); sin `/story-readiness` (aceptado) · **Evidencias**: build 0 advertencias, `dotnet test TheGrass.sln` 2143 + 55 en verde, formato sin cambios, `test` (`bda40d1`) antes que `feat` (`63a28f5`) y `test` (`e0858b6`) antes que `fix` (`351791a`), tests de cada criterio en `tests/Simulation.Tests/Datos/`; soak no aplica
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sesión de desarrollo), sin cambios obligatorios; la sugerencia 1 (reglas condicionales de la raíz sobre la lista) la anota la sesión principal como deuda; la 3 (el error de esquema no nombra el archivo), en la historia 021; la 2, descartada · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · Fusión en `main`: todavía no (usuario)
+
+## Decisiones fuera del diseño
+Detalle en «Decisiones y desviaciones».
+- Un `parchear` que parece incumplir antes de componer no cuenta si el resultado compuesto no falla en esa clave (`src/Content/LayerValidator.cs`) · se queda, 2026-12-05
+- Las reglas condicionales y alternativas de la raíz del esquema no se aplican a las capas (`src/Content/LayerTableSchema.cs`) · se queda, 2026-12-05
+- Un esquema inservible rechaza el juego base; el error nombra la tabla, no el archivo · se queda, 2026-12-05
+- El agua se escribe en `_l` o `_m3`; un elemento de lista lleva la unidad de la lista y se pide por puntero (`src/Content/QuantityConverter.cs`) · se queda, 2026-12-05
