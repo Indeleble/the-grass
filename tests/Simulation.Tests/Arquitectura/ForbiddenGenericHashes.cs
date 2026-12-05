@@ -38,14 +38,14 @@ internal static class GenericTextHashes
         var pending = new Stack<MethodBase>([definition]);
         while (pending.TryPop(out var method))
         {
-            if (hashed.ContainsKey(method))
+            if (!hashed.TryAdd(method, []) || method.GetMethodBody() is not { } body)
             {
                 continue;
             }
 
-            var code = method.GetMethodBody() is { } body ? new MethodIl(method, body) : null;
-            hashed[method] = code is null ? [] : ParametersHashedIn(code).ToHashSet();
-            foreach (var called in code is null ? [] : GenericCallsIn(code, modules))
+            var code = new MethodIl(method, body);
+            hashed[method].UnionWith(ParametersHashedIn(code));
+            foreach (var called in GenericCallsIn(code, modules))
             {
                 calls.Add((method, called));
                 pending.Push(DefinitionOf(called));
