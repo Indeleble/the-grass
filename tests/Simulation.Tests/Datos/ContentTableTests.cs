@@ -176,11 +176,11 @@ public class ContentTableTests
 
         var members = type
             .GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
-            .Where(member => member is not ConstructorInfo and not MethodInfo { IsSpecialName: true })
+            .Where(member => member is not ConstructorInfo)
             .Select(member => member.Name)
             .Order(StringComparer.Ordinal);
 
-        Assert.Equal(["Contains", "Count", "Get", "IdOf", "OriginOf", "TextIdOf"], members);
+        Assert.Equal(["Contains", "Count", "Get", "IdOf", "OriginOf", "TextIdOf", "get_Count"], members);
     }
 
     [Fact]
