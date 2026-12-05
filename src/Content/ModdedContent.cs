@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
@@ -64,8 +65,28 @@ internal sealed class ModdedContent(
             return baseGame with { Data = new ContentFile(origin, document) };
         }
 
-        errors.Add(error);
+        errors.Add(NamingTheEntry(error, baseGame.Table, entries));
         return baseGame;
+    }
+
+    // The reader stops before there is a tree to name the entry from: its key only has the position.
+    private static ContentError NamingTheEntry(
+        ContentError error, string table, IReadOnlyList<ContentEntry<JsonObject>> entries)
+    {
+        var list = $"{table}.";
+        if (!error.Key.StartsWith(list, StringComparison.Ordinal))
+        {
+            return error;
+        }
+
+        var names = error.Key[list.Length..].Split('.');
+        if (!int.TryParse(names[0], NumberStyles.None, CultureInfo.InvariantCulture, out var position))
+        {
+            return error;
+        }
+
+        names[0] = entries[position].TextId;
+        return error with { Key = list + string.Join('.', names) };
     }
 
     private Dictionary<string, object> Type(
