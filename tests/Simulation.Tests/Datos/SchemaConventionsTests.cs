@@ -89,6 +89,7 @@ public class SchemaConventionsTests
     [InlineData("\"n_s\": { \"type\": \"array\", \"contains\": { \"type\": \"integer\" } }")]
     [InlineData("\"n_s\": { \"type\": \"object\", \"unevaluatedProperties\": { \"type\": \"integer\" } }")]
     [InlineData("\"n_s\": { \"type\": \"object\", \"propertyNames\": { \"const\": 3 } }")]
+    [InlineData("\"n_s\": { \"type\": \"array\", \"unevaluatedItems\": { \"type\": \"integer\" } }")]
     public void Check_NumericFieldWithoutClass_IsReported(string field)
     {
         var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ {field} }} }}"));
@@ -183,6 +184,18 @@ public class SchemaConventionsTests
     public void Check_NaturalFlowOrWorldAmount_Passes(string field)
     {
         Assert.Empty(Texts(Check(Schema("a.schema.json", $"{{ \"properties\": {{ {field} }} }}"))));
+    }
+
+    // A mark written as anything but true or false would be ignored in silence.
+    [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("null")]
+    public void Check_FlowMarkThatIsNotBoolean_IsReported(string mark)
+    {
+        var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n_s\": {{ \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": {mark} }} }} }}"));
+
+        Assert.Equal(["a.schema.json:1 [n_s] «x-flujo» debe ser true o false"], Texts(report));
     }
 
     // CA-RC019-6

@@ -186,6 +186,18 @@ public class ParameterOwnershipTests
         Assert.Empty(Texts(Check([Read("a.schema.json", $"{{ \"x-duena\": \"a\", {members} }}")])));
     }
 
+    // A mark written as anything but true or false would be ignored in silence.
+    [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("null")]
+    public void Check_CitationMarkThatIsNotBoolean_IsReported(string mark)
+    {
+        var report = Check([Read("a.schema.json", $"{{ \"x-duena\": \"a\", \"properties\": {{ \"k\": {{ \"type\": \"string\", \"x-cita\": {mark} }} }} }}")]);
+
+        Assert.Equal(["a.schema.json:1 [k] «x-cita» debe ser true o false"], Texts(report));
+    }
+
     // CA-RC019-5: the data walks through the broken pattern, which is where it used to throw.
     [Fact]
     public void Check_InvalidPatternInPatternProperties_GivesAnErrorInsteadOfThrowing()
