@@ -118,13 +118,32 @@ internal static class GeometryRules
             .Select(use => $"{use.MemberName}: {use.Api}")
             .ToList();
 
-    // Members of visible types that let a double cross the public surface.
-    public static IReadOnlyList<string> PublicDoubles(IEnumerable<Type> types) =>
-        (from type in types
-         where type.IsVisible
-         from member in type.GetMembers(Declared)
-         where SignatureOf(member).Any(MentionsDouble)
-         select $"{type.Name}.{member.Name}").ToList();
+    // Members, base types and interfaces that let a double cross the public surface.
+    public static IReadOnlyList<string> PublicDoubles(IEnumerable<Type> types)
+    {
+        var reachable = types.Where(IsReachable).ToList();
+        var members =
+            from type in reachable
+            from member in type.GetMembers(Declared)
+            where SignatureOf(member).Any(MentionsDouble)
+            select $"{type.Name}.{member.Name}";
+
+        // An explicit implementation hides the member, but the interface still shows the double.
+        var parents =
+            from type in reachable
+            from parent in ParentsOf(type)
+            where MentionsDouble(parent)
+            select $"{type.Name}: {parent.Name}";
+
+        return members.Concat(parents).ToList();
+    }
+
+    // Visible from other assemblies, counting what only a derived class there can see.
+    private static bool IsReachable(Type type) =>
+        type.IsVisible || ((type.IsNestedFamily || type.IsNestedFamORAssem) && IsReachable(type.DeclaringType!));
+
+    private static IEnumerable<Type> ParentsOf(Type type) =>
+        type.BaseType is { } baseType ? type.GetInterfaces().Append(baseType) : type.GetInterfaces();
 
     // The types a member shows to code outside the assembly; a hidden member shows none.
     private static IEnumerable<Type> SignatureOf(MemberInfo member) => member switch
