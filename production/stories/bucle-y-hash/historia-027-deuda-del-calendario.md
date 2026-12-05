@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-024: `Calendar` rechaza un `startSecondOfDay` negativo, fuera del día o que no sea múltiplo del paso.
-- [ ] TD-047: el test comprueba que cada año difiere exactamente 1461/4 días naturales.
-- [ ] TD-049: los factores se calculan una vez y no en cada llamada, midiendo antes y después.
+- [x] TD-024: `Calendar` rechaza un `startSecondOfDay` negativo, fuera del día o que no sea múltiplo del paso. — `StartSecond_OutsideTheDay_IsRejected`, `StartSecond_ThatIsNotAMultipleOfTheWorldStep_IsRejected`, `StartSecond_AtTheLimitsOfTheDay_IsAccepted`
+- [x] TD-047: el test comprueba que cada año difiere exactamente 1461/4 días naturales. — `EveryYear_AddsExactly1461Quarters_AndTheyMatchTheValueAtOnce`
+- [x] TD-049: los factores se calculan una vez y no en cada llamada, midiendo antes y después. — medida en Evidencias; resultados cubiertos por `NaturalDaysTests`
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04; adelantada el 2026-12-05 (decisión del usuario: centrarse en la deuda).
@@ -56,13 +56,33 @@ N/A — implementar contra los criterios de aceptación
   ```
 - `StartSecond_AtTheLimitsOfTheDay_IsAccepted` y `EveryYear_AddsExactly1461Quarters_AndTheyMatchTheValueAtOnce` (TD-047) pasan ya: fijan un comportamiento que existe.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 1758 superados, 0 con error. `dotnet build` sin warnings y `dotnet format --verify-no-changes` sin cambios.
+
+**Medida de TD-049** (Release, .NET 8.0.34, 7 rondas de 5.000.000 de llamadas con un test temporal con `Stopwatch`, no versionado; paso 60 s, estación de 15 días, inicio 6:00):
+
+| Llamada | Antes (mediana; rango) | Después (mediana; rango) |
+|---|---|---|
+| `Calendar.Factor` | 97 ns; 82–140 | 0,3 ns; 0,3–0,5 |
+| `NaturalDays.At` | 761 ns; 701–833 | 327 ns; 311–374 |
+
+La misma suma de resultados antes y después en las dos mediciones. Se aplica el cambio: `NaturalDays.At` cuesta menos de la mitad.
+
+**Desviaciones**
+- /soak-test aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- TD-047 y TD-049 no tienen fallo inicial: uno refuerza un test sobre un comportamiento que ya se cumplía y el otro es un refactor sin cambio de resultados.
+- Sin subagentes: la sesión escribió tests e implementación (prompt de la sesión, ahorro de tokens).
+- La rama es `sesion/dev-bucle-027`, no la que nombraba la historia.
+
+**Decisiones propias**
+- La hora de inicio válida es `[0, 86400)` y múltiplo del paso; el rango de diseño de 6 a 10 h queda para la validación de datos (historia 004).
+- El valor de días naturales por paso se guarda en `Calendar` (`internal NaturalDaysPerStep`); `WorldStepSeconds` y `SecondsPerDay` pasan a privados porque ya nadie los usa fuera.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica: nada visible.)
+- [x] /revisar-codigo aprobado. (2026-12-05: APPROVED, hecha por la misma sesión que implementó.)
