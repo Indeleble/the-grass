@@ -24,9 +24,9 @@
 - Límite: 2 s para cargar y validar el juego base y 500 ms por mod (a confirmar).
 
 ## Criterios de aceptación
-- [ ] CA-RC022-1 (antes CA-RC011-4): GIVEN 1.000 entradas sintéticas WHEN se mide en la máquina de referencia THEN la carga queda por debajo de 2 s (medida anotada; fuera de la batería normal).
-- [ ] CA-RC022-2 (antes CA-RC011-5): GIVEN ese juego base y la capa de un mod sintético con 1.000 cambios WHEN se mide THEN el mod añade menos de 500 ms a la carga (medida anotada; fuera de la batería normal). `[PREGUNTA: aplicada la recomendada: 1.000 cambios y medir lo que añade el mod sobre la carga sin él]`
-- [ ] CA-RC022-3 (TD-073): el error de un archivo migrado indica que se migró desde la versión N.
+- [x] CA-RC022-1 (antes CA-RC011-4): GIVEN 1.000 entradas sintéticas WHEN se mide en la máquina de referencia THEN la carga queda por debajo de 2 s (medida anotada; fuera de la batería normal). — `ContentLoaderPerformanceTests.BaseGame_*`; cifras en Evidencias.
+- [ ] CA-RC022-2 (antes CA-RC011-5): GIVEN ese juego base y la capa de un mod sintético con 1.000 cambios WHEN se mide THEN el mod añade menos de 500 ms a la carga (medida anotada; fuera de la batería normal). `[PREGUNTA: aplicada la recomendada: 1.000 cambios y medir lo que añade el mod sobre la carga sin él]` — **medido y no cumplido en todas las rondas**: con esquema plano cumple siempre; con ramas cumplen la primera carga y la mediana, y la ronda más lenta de 7 lo supera (537 y 564 ms en dos ejecuciones). No se ha optimizado.
+- [x] CA-RC022-3 (TD-073): el error de un archivo migrado indica que se migró desde la versión N. — `MigratedFileErrorTests`.
 
 ## Notas de implementación
 - De la 024 (2026-12-05): cada rama de un esquema se evalúa por cada valor y su coste no está medido; incluir en la medida un esquema con ramas.
@@ -37,11 +37,12 @@
 - Optimizar la composición de capas sin consultar.
 
 ## Archivos
-- src/Content/SchemaMigrations.cs
-- src/Content/JsoncReader.cs
+- src/Content/ContentLoader.cs
 - src/Content/ErrorMessages.cs
-- tests/Simulation.Tests/Datos/SchemaMigrationTests.cs
+- src/Content/JsoncDocument.cs
+- src/Content/SchemaMigrations.cs
 - tests/Simulation.Tests/Datos/ContentLoaderPerformanceTests.cs
+- tests/Simulation.Tests/Datos/MigratedFileErrorTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -59,7 +60,35 @@ Load_ErrorsInAMigratedAndACurrentFile_OnlyMarksTheMigratedOne          Assert.Co
 ```
 CA-RC022-1 y 2 son medidas sobre código que ya existe (`ContentLoaderPerformanceTests`, `Explicit`): no tienen fallo inicial.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → 2305 + 55 pasan, 0 fallan · build sin warnings · `dotnet format --verify-no-changes` OK.
+Segundo rojo, de la revisión: `Load_ErrorInAMigratedFileOfTwoTables_…` daba `ArgumentException: An item with the same key has already been added. Key: recursos/todo.jsonc` (commit `3d83316`, arreglado en `5bd81c1`).
+
+**Medidas de carga** (2026-12-05, Release, JIT por niveles por defecto, un proceso por método, sin otras sesiones de la principal en marcha). Máquina: Intel Core i7-13700HX (16 núcleos, 24 hilos), 32 GB, Windows 11 Home 10.0.26300, .NET 8.0.34.
+Contenido sintético: 500 recursos y 500 recetas (2 insumos con `x-ref` y masa). «Con ramas»: `oneOf` de 4 ramas por receta y `anyOf` de 2 en un campo de cada recurso. Mod: 1.000 cambios (500 altas y 500 parches, mitad por tabla), en dos archivos que se leen dentro de la medida. 7 rondas; «primera» es la primera carga del proceso.
+
+| Medida | Primera | Mediana (6 siguientes) | Mín – máx (6 siguientes) | Límite |
+|---|---|---|---|---|
+| Juego base, plano | 257,9 ms | 139,9 ms | 119,0 – 162,7 ms | 2.000 ms |
+| Juego base, con ramas | 274,1 ms | 212,8 ms | 170,2 – 220,2 ms | 2.000 ms |
+| Mod, plano (lo que añade) | 178,9 ms | 272,1 ms | 145,1 – 358,6 ms | 500 ms |
+| Mod, con ramas, ejecución 1 | 322,7 ms | 342,5 ms | 241,1 – **537,4** ms | 500 ms |
+| Mod, con ramas, ejecución 2 | 339,4 ms | 293,7 ms | 189,4 – **564,4** ms | 500 ms |
+
+Lo que añade el mod es una resta de dos cargas y la carga sin mod varía mucho de ronda a ronda (61 – 209 ms después de la primera), así que la cifra tiene ese ruido. La causa de las rondas lentas no se ha investigado. En la primera ronda del mod, el camino del juego base ya está compilado, porque antes se carga sin mod.
+Para repetirlas: compilar en Release y ejecutar el exe de `Simulation.Tests` con `-explicit only -method TheGrass.Simulation.Tests.Datos.ContentLoaderPerformanceTests.<nombre> -showLiveOutput`.
+
+## Desviaciones
+- La 021, de la que depende, sigue sin cerrar: permiso del usuario (2026-12-05) para continuar sobre ella en la misma rama.
+- Archivos distintos de los previstos: `JsoncDocument.cs` (la clase salió de `JsoncReader.cs`), `ContentLoader.cs`, y tests en `MigratedFileErrorTests.cs` en vez de `SchemaMigrationTests.cs` (necesitan E/S y aquel archivo ya pasa de 400 líneas). 6 archivos entre código y tests.
+- CA-RC022-2 no se cumple en la ronda más lenta con ramas; anotado sin optimizar, como pide la historia. `Mod_BranchedSchema` falla hoy al ejecutarlo a propósito.
+- Sin `/soak-test`: no cambia `Simulation`.
+
+## Decisiones propias
+- El motivo acaba en «; el archivo se migró desde «version_esquema» N», en todos los errores cuyo archivo se haya migrado: esquema, referencias, validadores cruzados y tipado (`ErrorMessages.InMigratedFile`, `ContentLoader.SayingWhichWereMigrated`).
+- Se añade en el cargador: quien llame a `SchemaValidator` o `ValidationPipeline` por su cuenta no lo ve.
+- N es la versión que traía el archivo, no la del último paso.
+- Las medidas exigen el límite a la peor de las 7 rondas, no a la mediana (`ContentLoaderPerformanceTests`).
+- Reparto del contenido sintético y de los 1.000 cambios descrito arriba.
 
 ## Dependencias
 - Depende de: historias 011 y 021 de esta épica (production/stories/registro-de-contenido/)
