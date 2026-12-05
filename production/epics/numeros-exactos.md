@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista (reabierta por el triaje de deuda del 2026-12-04) · **Historias**: 21 (19 hechas, 2 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
+> **Capa**: Base · **Estado**: Hecha (soak pendiente hasta que exista SimCli) · **Historias**: 21 (21 hechas, 0 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general
@@ -49,8 +49,8 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 017 | [La superficie de `ModApi` obliga a subir la versión](../stories/numeros-exactos/historia-017-version-de-modapi-vigilada.md) · S · deuda, antes de azar-determinista 008 | Integración | Hecha (2026-12-05; solo tests, sin soak) | 0021 |
 | 018 | [Limpieza del comprobador de APIs prohibidas](../stories/numeros-exactos/historia-018-limpieza-del-comprobador-de-apis.md) · M · deuda | Lógica | Hecha (2026-12-05; solo tests, sin soak) | 0004, 0005 |
 | 019 | [Limpieza de los tests numéricos](../stories/numeros-exactos/historia-019-limpieza-de-tests-numericos.md) · S · deuda | Lógica | Hecha (2026-12-05; solo tests, sin soak) | 0004 |
-| 020 | [Huecos del comprobador de hash de textos](../stories/numeros-exactos/historia-020-deuda-de-huecos-del-comprobador-de-hash.md) · M · deuda | Lógica | Lista | 0005 |
-| 021 | [Deuda del volcado de la superficie de `ModApi`](../stories/numeros-exactos/historia-021-deuda-del-volcado-de-modapi.md) · M · deuda | Integración | Lista | 0021 |
+| 020 | [Huecos del comprobador de hash de textos](../stories/numeros-exactos/historia-020-deuda-de-huecos-del-comprobador-de-hash.md) · M · deuda | Lógica | Hecha (2026-12-05; solo tests, sin soak) | 0005 |
+| 021 | [Deuda del volcado de la superficie de `ModApi`](../stories/numeros-exactos/historia-021-deuda-del-volcado-de-modapi.md) · M · deuda | Integración | Hecha (2026-12-05; sin soak) | 0021 |
 
 **Readiness de la 001** (`/story-readiness`, 2026-12-03): **READY**. Especificación aprobada, ADR-0004 aprobado y en su versión (2026-11-30), manifiesto 2026-12-03c, 2 archivos, 4 criterios más rendimiento, sin dependencias ni preguntas abiertas. Dos salvedades: TR-determinismo-004 figura como `resuelto` (vigente según la leyenda del registro; la lista de la skill dice `activo`), y antes de `/dev-story` hace falta el permiso del usuario para las dos carpetas nuevas.
 
@@ -71,4 +71,4 @@ Notas de la división (2026-12-03):
 - /soak-test sin regresiones si la épica toca la simulación (cuando exista `tools/SimCli`)
 
 ## Cierre
-Cerrada el 2026-12-04 con sus 16 historias hechas y reabierta el mismo día para las historias de deuda 017 a 019 (017 a 019 hechas el 2026-12-05; ese día se añaden las de deuda 020 y 021, pendientes). Quedan pendientes fuera de ella: el soak de las historias que cambian la simulación (cuando exista `tools/SimCli`) y los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli), que no tienen historia.
+Cerrada el 2026-12-04 con sus 16 historias hechas y reabierta el mismo día para las historias de deuda 017 a 019 (017 a 019 hechas el 2026-12-05; las de deuda 020 y 021, añadidas ese día, quedan hechas también). Quedan pendientes fuera de ella: el soak de las historias que cambian la simulación (cuando exista `tools/SimCli`) y los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli), que no tienen historia.
