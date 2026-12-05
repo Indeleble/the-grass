@@ -32,11 +32,29 @@ public static class ParameterOwnership
 
         var errors = trees.Where(tree => OwnerOf(tree) is null)
             .Select(tree => tree.Error(string.Empty, OwnerKeyword, ErrorMessages.SchemaWithoutOwner))
+            .Concat(trees.SelectMany(CitationMarksOutsideText))
+            .Concat(trees.SelectMany(InvalidPatterns))
             .Concat(Repeated(defined))
             .Concat(Repeated(files.SelectMany(file => Written(file.Content))))
             .Concat(files.SelectMany(file => UnknownCitations(file, citable)));
         return ConventionReport.Of(schemas.Count, errors);
     }
+
+    // A citation is a key written as text: marked on anything else, nothing would verify it.
+    private static IEnumerable<ContentError> CitationMarksOutsideText(SchemaTree tree) =>
+        tree.Written()
+            .Where(written => IsCitation(written.Schema) && !IsText(tree, written))
+            .Select(written => tree.Error(written.Schema.Pointer, written.Key, ErrorMessages.CitationMarkOutsideText));
+
+    private static bool IsText(SchemaTree tree, WrittenSubschema written) =>
+        tree.AlwaysApplying(written.Surrounding.Prepend(written.Schema))
+            .Any(schema => SchemaTree.TextOf(schema.Node["type"]) == "string");
+
+    private static IEnumerable<ContentError> InvalidPatterns(SchemaTree tree) =>
+        from written in tree.Written()
+        from member in SchemaTree.Named(written.Schema, "patternProperties")
+        where !SchemaTree.IsPattern(member.Name)
+        select tree.Error(member.Schema.Pointer, written.Key, ErrorMessages.InvalidPattern(member.Name));
 
     private static string? OwnerOf(SchemaTree tree) =>
         SchemaTree.TextOf(tree.Root?.Node[OwnerKeyword]) is { Length: > 0 } owner ? owner : null;
@@ -97,8 +115,7 @@ public static class ParameterOwnership
         }
     }
 
-    private static bool IsCitation(Subschema schema) =>
-        schema.Node[CitationKeyword] is JsonValue mark && mark.TryGetValue(out bool cites) && cites;
+    private static bool IsCitation(Subschema schema) => SchemaTree.IsMarked(schema.Node, CitationKeyword);
 
     // Elements of a list are named by their ID when they have one, as in the errors of the schema.
     private static IEnumerable<(string Segment, string Name, JsonNode? Node, IEnumerable<Subschema> Schemas)> Children(

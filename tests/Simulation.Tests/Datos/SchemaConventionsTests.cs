@@ -168,9 +168,12 @@ public class SchemaConventionsTests
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-flujo\": true } }, \"allOf\": [{ \"properties\": { \"n_m3_h_mundo\": { \"x-clase\": \"mundo\" } } }] }")]
     public void Check_FlowOfWorldClass_IsReported(string schema)
     {
-        var error = Assert.Single(Check(Schema("a.schema.json", schema)).Errors);
+        var errors = Check(Schema("a.schema.json", schema)).Errors;
 
-        Assert.Equal("un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»", error.Reason);
+        // Mark and class written in two parts that always apply are named at both places.
+        Assert.NotEmpty(errors);
+        Assert.All(errors, error => Assert.Equal(
+            "un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»", error.Reason));
     }
 
     // CA-RC019-1: the boundary.

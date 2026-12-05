@@ -23,6 +23,10 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     private static readonly Unit[] MassUnits = [new("_kg", 1_000)];
     private static readonly Unit[] DurationUnits = [new("_s", 1_000), new("_h", 3_600_000)];
 
+    // Symbols of physical units: one of them right before the unit of an amount makes the name a quotient,
+    // as in "_m3_h". Universal constants, not balance.
+    private static readonly string[] UnitSymbols = ["m", "m2", "m3", "mm", "cm", "km", "l", "g", "kg", "j", "kj", "w", "kw"];
+
     private readonly FileReport _report = new(file, document);
 
     public bool TryVolume(string jsonPointer, out Volume volume, [NotNullWhen(false)] out ContentError? error)
@@ -96,7 +100,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
         foreach (var unit in units)
         {
-            if (name.EndsWith(unit.Suffix, StringComparison.Ordinal))
+            if (name.EndsWith(unit.Suffix, StringComparison.Ordinal) && !EndsInUnitSymbol(name[..^unit.Suffix.Length]))
             {
                 return unit.MinimumUnits;
             }
@@ -104,6 +108,9 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
         throw new ArgumentException($"The field '{jsonPointer}' is not written in a unit of this magnitude.", nameof(jsonPointer));
     }
+
+    private static bool EndsInUnitSymbol(ReadOnlySpan<char> name) =>
+        Array.IndexOf(UnitSymbols, name[(name.LastIndexOf('_') + 1)..].ToString()) >= 0;
 
     /// <returns>The number as written in the file; null if the node is not a number.</returns>
     private static string? NumberText(JsonNode? node) =>

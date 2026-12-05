@@ -26,6 +26,7 @@ public sealed record ConventionReport(int SchemasChecked, IReadOnlyList<ContentE
 public static class SchemaConventions
 {
     private const string ClassKeyword = "x-clase";
+    private const string FlowKeyword = "x-flujo";
     private const string NaturalClass = "natural";
     private const string WorldClass = "mundo";
     private const string WorldSuffix = "_mundo";
@@ -36,59 +37,55 @@ public static class SchemaConventions
         var errors = new List<ContentError>();
         foreach (var tree in schemas.Select(schema => new SchemaTree(schema)))
         {
-            if (tree.Root is { } root)
+            foreach (var written in tree.Written())
             {
-                Walk(tree, root, string.Empty, errors);
+                Inspect(tree, written, errors);
             }
         }
 
         return ConventionReport.Of(schemas.Count, errors);
     }
 
-    // Follows the text of the file only: a definition is checked where it is written, not where it is used.
-    private static void Walk(SchemaTree tree, Subschema schema, string path, List<ContentError> errors)
+    private static void Inspect(SchemaTree tree, WrittenSubschema written, List<ContentError> errors)
     {
-        if (tree.BrokenReference(schema) is { } reference)
+        if (tree.BrokenReference(written.Schema) is { } reference)
         {
-            errors.Add(tree.Error(schema.Pointer, path.Length == 0 ? "$" : path, ErrorMessages.BrokenReference(reference)));
+            errors.Add(tree.Error(written.Schema.Pointer, written.Key, ErrorMessages.BrokenReference(reference)));
         }
 
-        foreach (var (name, field) in SchemaTree.Named(schema, "properties"))
+        var isHeader = written.Property is { } property && written.Path == property && SchemaTree.IsHeader(property);
+        if (written.Property is { } name && !isHeader && FieldFault(tree, name, written) is { } fault)
         {
-            var key = path.Length == 0 ? name : $"{path}.{name}";
-            var isHeader = path.Length == 0 && SchemaTree.IsHeader(name);
-            if (!isHeader)
-            {
-                CheckField(tree, (name, key), field, errors);
-            }
-
-            Walk(tree, field, key, errors);
-        }
-
-        foreach (var (name, definition) in SchemaTree.Named(schema, "$defs"))
-        {
-            Walk(tree, definition, $"$defs.{name}", errors);
-        }
-
-        foreach (var inner in SchemaTree.Contained(schema).Concat(SchemaTree.Branches(schema)))
-        {
-            Walk(tree, inner, path, errors);
+            errors.Add(tree.Error(written.Schema.Pointer, written.Key, fault));
         }
     }
 
-    private static void CheckField(SchemaTree tree, (string Name, string Key) field, Subschema schema, List<ContentError> errors)
+    // A branch may refine a field without repeating what is written around it: that still holds for it.
+    private static string? FieldFault(SchemaTree tree, string name, WrittenSubschema written)
     {
-        if (IsNumeric(tree, schema, []) && Fault(field.Name, ClassOf(tree, schema)) is { } fault)
-        {
-            errors.Add(tree.Error(schema.Pointer, field.Key, fault));
-        }
+        Subschema[] field = [written.Schema];
+        var around = tree.AlwaysApplying(written.Surrounding);
+        var ownClass = ClassOf(tree, field);
+        var ownFlow = Holds(tree, field, IsFlow);
+        var speaksOfUnits = ownClass is not null || ownFlow;
+        var isNumeric = Holds(tree, field, DeclaresNumber) || (speaksOfUnits && Holds(tree, around, DeclaresNumber));
+        return isNumeric
+            ? Fault(name, ownClass ?? ClassOf(tree, around), ownFlow || Holds(tree, around, IsFlow))
+            : null;
     }
 
-    // A list or a map of numbers is a numeric field too.
-    private static bool IsNumeric(SchemaTree tree, Subschema field, HashSet<JsonObject> visited) =>
-        visited.Add(field.Node)
-        && tree.SameValue(field).Any(schema =>
-            DeclaresNumber(schema.Node) || SchemaTree.Contained(schema).Any(inner => IsNumeric(tree, inner, visited)));
+    // What a list or a map holds belongs to the field too.
+    private static bool Holds(SchemaTree tree, IEnumerable<Subschema> field, Func<JsonObject, bool> declares)
+    {
+        var visited = new HashSet<JsonObject>();
+        return field.Any(Search);
+
+        bool Search(Subschema current) =>
+            visited.Add(current.Node)
+            && tree.SameValue(current).Any(schema => declares(schema.Node) || SchemaTree.Contained(schema).Any(Search));
+    }
+
+    private static bool IsFlow(JsonObject schema) => SchemaTree.IsMarked(schema, FlowKeyword);
 
     private static bool DeclaresNumber(JsonObject schema) =>
         IsNumericType(schema["type"])
@@ -100,15 +97,21 @@ public static class SchemaConventions
 
     private static bool IsNumber(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number;
 
-    private static JsonNode? ClassOf(SchemaTree tree, Subschema field) =>
-        tree.SameValue(field).Select(schema => schema.Node[ClassKeyword]).FirstOrDefault(declared => declared is not null);
+    private static JsonNode? ClassOf(SchemaTree tree, IEnumerable<Subschema> field) =>
+        field.SelectMany(tree.SameValue).Select(schema => schema.Node[ClassKeyword]).FirstOrDefault(declared => declared is not null);
 
     /// <returns>What breaks the convention in a numeric field; null if nothing does.</returns>
-    private static string? Fault(string name, JsonNode? declaredClass)
+    private static string? Fault(string name, JsonNode? declaredClass, bool isFlow)
     {
         if (declaredClass is null)
         {
             return ErrorMessages.NumericFieldWithoutClass;
+        }
+
+        // ADR-0007: flows are written in natural units; the simulation applies the world factor.
+        if (isFlow && SchemaTree.TextOf(declaredClass) == WorldClass)
+        {
+            return ErrorMessages.FlowOfWorldClass;
         }
 
         var endsInSuffix = name.EndsWith(WorldSuffix, StringComparison.Ordinal);
