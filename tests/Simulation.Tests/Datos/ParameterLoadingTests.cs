@@ -234,6 +234,19 @@ public sealed class ParameterLoadingTests : IDisposable
         Assert.Equal(".oculto.jsonc", error.File);
     }
 
+    // CA-RC023-2: looking for unclaimed files needs a folder; without it, the bound ones are just absent.
+    [Fact]
+    public void Load_AbsentContentFolder_OnlySaysThatTheBoundFilesAreAbsent()
+    {
+        _folder.Delete(recursive: true);
+
+        var errors = Failure().Errors;
+        _folder.Create(); // for Dispose
+
+        Assert.Equal([ResourceSchema, ResourceData, TimeSchema, TimeData], errors.Select(error => error.File));
+        Assert.All(errors, error => Assert.Equal("falta el archivo", error.Reason));
+    }
+
     // CA-RC023-3
     [Theory]
     [InlineData("#/$defs/ausente")]
