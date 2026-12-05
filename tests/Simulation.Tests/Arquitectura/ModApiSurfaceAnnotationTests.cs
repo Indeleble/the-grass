@@ -53,13 +53,13 @@ public class ModApiSurfaceAnnotationTests
             Contract + $" method abstract System.Void Sure<TItem : {Marker}[System.String]>(TItem item)");
     }
 
-    // The compiler writes this constraint as a modified type: reading the constraints must cope with it.
+    // Stricter than "struct": a mod that passes a struct holding references stops compiling.
     [Fact]
-    public void Describe_ReadsUnmanagedConstraints()
+    public void Describe_TellsUnmanagedFromStructConstraints()
     {
         const string Contract = Space + "ISurfaceUnmanaged`1[TValue]";
 
-        AssertSurface(typeof(ISurfaceUnmanaged<>), Contract + " type interface<TValue : struct>");
+        AssertSurface(typeof(ISurfaceUnmanaged<>), Contract + " type interface<TValue : unmanaged>");
     }
 
     [Fact]
