@@ -13,12 +13,16 @@ internal sealed class ColumnStorage<T>
     // Technical value: it only decides when the first copies happen, never any result.
     private const int InitialCapacityRows = 4;
 
+    private readonly Action? _beforeGrowth;
     private T[] _values = [];
 
-    public ColumnStorage(int width = 1)
+    /// <param name="width">Values per row.</param>
+    /// <param name="beforeGrowth">For tests: runs before the capacity grows, so that growth can fail.</param>
+    public ColumnStorage(int width = 1, Action? beforeGrowth = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         Width = width;
+        _beforeGrowth = beforeGrowth;
     }
 
     public int Width { get; }
@@ -48,6 +52,7 @@ internal sealed class ColumnStorage<T>
     {
         if (Count * Width == _values.Length)
         {
+            _beforeGrowth?.Invoke();
             var capacityRows = Math.Max(InitialCapacityRows, checked(Count * 2));
             Array.Resize(ref _values, checked(capacityRows * Width));
         }
@@ -70,6 +75,11 @@ internal sealed class ColumnStorage<T>
     /// <summary>Removes consecutive rows; the following ones move down keeping their order.</summary>
     public void RemoveRange(int firstRow, int rowCount)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(firstRow);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(firstRow, Count);
+        ArgumentOutOfRangeException.ThrowIfNegative(rowCount);
+        // Compared against what is left, so that a huge count cannot overflow the sum.
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(rowCount, Count - firstRow);
         Values[((firstRow + rowCount) * Width)..].CopyTo(Values[(firstRow * Width)..]);
         ReleaseRowsFrom(Count - rowCount);
         Count -= rowCount;

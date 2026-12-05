@@ -12,8 +12,23 @@ public sealed class ChildTable<TParentId, TRow>
     where TRow : struct
 {
     private readonly ColumnStorage<TParentId> _parents = new();
-    private readonly ColumnStorage<int> _orders = new();
-    private readonly ColumnStorage<TRow> _rows = new();
+    private readonly ColumnStorage<int> _orders;
+    private readonly ColumnStorage<TRow> _rows;
+
+    public ChildTable()
+        : this(null)
+    {
+    }
+
+    /// <summary>
+    /// For tests: each action runs before the row data or the orders grow, so that growth can be
+    /// made to fail.
+    /// </summary>
+    internal ChildTable(Action? beforeRowGrowth, Action? beforeOrderGrowth = null)
+    {
+        _orders = new(beforeGrowth: beforeOrderGrowth);
+        _rows = new(beforeGrowth: beforeRowGrowth);
+    }
 
     public int Count => _parents.Count;
 

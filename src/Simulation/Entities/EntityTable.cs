@@ -78,16 +78,18 @@ public sealed class EntityTable<TId>
     /// <summary>Ends the wiring of the table: no column can be attached afterwards.</summary>
     public void CloseColumnRegistry() => _isColumnRegistryClosed = true;
 
+    /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>
     public TId Add()
     {
         var following = checked(NextId + 1);
         var id = TId.FromValue(NextId);
+
+        // The table's own storages grow first, so nothing can fail once the columns have the row.
+        _ids.ReserveRow();
+        _removed.ReserveRow();
+        AppendRowToColumns();
         _ids.Append(id);
         _removed.Append(false);
-        foreach (var column in _attached)
-        {
-            column.AppendRow();
-        }
 
         NextId = following;
         StructureVersion++;
@@ -152,6 +154,36 @@ public sealed class EntityTable<TId>
         }
     }
 
+    // A column that fails leaves itself unchanged, so only the ones before it have to be undone.
+    private void AppendRowToColumns()
+    {
+        var appended = 0;
+        try
+        {
+            foreach (var column in _attached)
+            {
+                column.AppendRow();
+                appended++;
+            }
+        }
+        catch
+        {
+            RemoveNewRowFromColumns(appended);
+            throw;
+        }
+    }
+
+    private void RemoveNewRowFromColumns(int columnCount)
+    {
+        // Allocated only on failure: the removal flags of the table may hold marks that must survive.
+        var isNewRow = new bool[Count + 1];
+        isNewRow[Count] = true;
+        for (var column = 0; column < columnCount; column++)
+        {
+            _attached[column].RemoveRows(isNewRow);
+        }
+    }
+
     private void EnsureColumnCanBeAdded(string ownerSystemId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ownerSystemId);
@@ -162,7 +194,8 @@ public sealed class EntityTable<TId>
         }
     }
 
-    private void Attach(IAttachedColumn column)
+    // Internal so tests can attach a column that fails on demand.
+    internal void Attach(IAttachedColumn column)
     {
         for (var row = 0; row < Count; row++)
         {

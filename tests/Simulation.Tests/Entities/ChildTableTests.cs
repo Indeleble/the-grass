@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TheGrass.Simulation.Entities;
 using Xunit;
 
@@ -216,6 +217,91 @@ public sealed class ChildTableTests
         Assert.Equal(["third", "last"], Texts(table.RowsOf(new Id(long.MaxValue))));
     }
 
+    // Every storage grows on the first insertion and again on the fifth; the row data after both keys.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void Insert_WhenTheRowDataCannotGrow_ChangesNothingAndCanBeRetried(int rowsBefore) =>
+        AssertAFailedGrowthChangesNothing(rowsBefore, fail => new ChildTable<Id, Tag>(beforeRowGrowth: fail));
+
+    // The orders grow between the parents and the row data, so both neighbours could be left ahead.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void Insert_WhenTheOrdersCannotGrow_ChangesNothingAndCanBeRetried(int rowsBefore) =>
+        AssertAFailedGrowthChangesNothing(
+            rowsBefore,
+            fail => new ChildTable<Id, Tag>(beforeRowGrowth: null, beforeOrderGrowth: fail));
+
+    private static void AssertAFailedGrowthChangesNothing(
+        int rowsBefore,
+        Func<Action, ChildTable<Id, Tag>> createTable)
+    {
+        var isFailing = false;
+        var table = createTable(() =>
+        {
+            if (isFailing)
+            {
+                throw new GrowthFailureException();
+            }
+        });
+        // The second key is held back, so that after other rows its insertion falls in the middle.
+        (long Parent, int Order, string Text)[] before = [.. SortedKeys.Where((_, i) => i != 1).Take(rowsBefore)];
+        foreach (var (parent, order, text) in before)
+        {
+            table.Insert(new Id(parent), order, new Tag(text));
+        }
+
+        var (newParent, newOrder, newText) = SortedKeys[1];
+        isFailing = true;
+
+        Assert.Throws<GrowthFailureException>(
+            () => table.Insert(new Id(newParent), newOrder, new Tag(newText)));
+
+        Assert.Equal(before, Contents(table));
+
+        isFailing = false;
+        table.Insert(new Id(newParent), newOrder, new Tag(newText));
+        Assert.Equal(before.Append(SortedKeys[1]).OrderBy(key => (key.Parent, key.Order)), Contents(table));
+    }
+
+    // Parent 1 has more rows than parent 2, so removing either leaves slots nothing overwrites.
+    [Theory]
+    [InlineData(1L)]
+    [InlineData(2L)]
+    public void RemoveParent_StopsHoldingWhatItsRowsReferenced(long removed)
+    {
+        var table = new ChildTable<Id, Holder>();
+        var held = Hold(table, removed);
+
+        table.RemoveParent(new Id(removed));
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.All(held, reference => Assert.False(reference.IsAlive));
+        GC.KeepAlive(table);
+    }
+
+    // Not inlined, so that no local of the test keeps the targets alive.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<WeakReference> Hold(ChildTable<Id, Holder> table, long watchedParent)
+    {
+        var watched = new List<WeakReference>();
+        (long Parent, int Order)[] keys = [(1, 0), (1, 1), (1, 2), (2, 0)];
+        foreach (var (parent, order) in keys)
+        {
+            var target = new object();
+            table.Insert(new Id(parent), order, new Holder(target));
+            if (parent == watchedParent)
+            {
+                watched.Add(new WeakReference(target));
+            }
+        }
+
+        return watched;
+    }
+
     private static ChildTable<Id, Tag> SampleTable()
     {
         var table = new ChildTable<Id, Tag>();
@@ -255,6 +341,10 @@ public sealed class ChildTableTests
 
     // A row that names itself, so a misplaced value shows in the assertion.
     private readonly record struct Tag(string Text);
+
+    private readonly record struct Holder(object Target);
+
+    private sealed class GrowthFailureException : Exception;
 
     private readonly record struct Id : IEntityId<Id>
     {
