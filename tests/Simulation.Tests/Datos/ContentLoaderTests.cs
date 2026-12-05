@@ -310,6 +310,40 @@ public sealed class ContentLoaderTests : IDisposable
         Assert.Contains("Leña", error.Reason, StringComparison.Ordinal);
     }
 
+    // A bug of the builder is not an error of the content: it must keep its own exception.
+    [Fact]
+    public void Load_BuilderThatThrows_LetsItsExceptionThrough()
+    {
+        WriteValidContent();
+        var bindings = new[]
+        {
+            Bindings()[0],
+            TableBinding.Of<RecipeRecord>(
+                Recipes, RecipeData, new SchemaMigrations(1), (_, _) => throw new ArgumentException("bug")),
+        };
+
+        var failure = Assert.Throws<ArgumentException>(() => Loader(bindings).Load());
+
+        Assert.Equal("bug", failure.Message);
+    }
+
+    // CA-RC011-3: a file saved in another encoding must not load with its text silently altered.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Load_FileThatIsNotUtf8_IsAnError(bool withByteOrderMark)
+    {
+        WriteValidContent();
+        byte[] mark = withByteOrderMark ? [0xEF, 0xBB, 0xBF] : [];
+        // «ñ» as a single byte, as Windows-1252 writes it, inside a comment.
+        File.WriteAllBytes(
+            PathOf(ResourceData), [.. mark, .. "// le"u8, 0xF1, .. "a\n"u8, .. Encoding.UTF8.GetBytes(ValidResources)]);
+
+        var error = Assert.Single(Failure().Errors);
+
+        Assert.Equal($"{ResourceData} [$] el archivo no está en UTF-8", error.ToString());
+    }
+
     // CA-RC011-3
     [Fact]
     public void Load_Failure_ShowsEveryErrorInItsMessage()
