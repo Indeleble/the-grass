@@ -24,15 +24,10 @@ public class ForbiddenTextHashTests
     [InlineData(nameof(NestedGenericHashFixture.WithinTheSameGenericType))]
     [InlineData(nameof(NestedGenericHashFixture.Recursive))]
     [InlineData(nameof(NestedGenericHashFixture.RecursiveWithSwappedParameters))]
+    [InlineData(nameof(NestedGenericHashFixture.WrappedInATuple))]
     public void TextHashedThroughSeveralGenerics_IsReported(string method)
     {
         AssertReported(typeof(NestedGenericHashFixture), method, StringHash);
-    }
-
-    [Fact]
-    public void TextWrappedInATupleByAGeneric_IsReported()
-    {
-        AssertReported(typeof(NestedGenericHashFixture), nameof(NestedGenericHashFixture.WrappedInATuple), TextHolderHash);
     }
 
     [Fact]
@@ -65,7 +60,6 @@ public class ForbiddenTextHashTests
     [InlineData(nameof(ComparerOfHolderHashFixture.InterfaceOfARecord))]
     [InlineData(nameof(ComparerOfHolderHashFixture.DefaultAsDelegate))]
     [InlineData(nameof(ComparerOfHolderHashFixture.GenericDefaultOfATuple))]
-    [InlineData(nameof(ComparerOfHolderHashFixture.GenericDefaultOfAPair))]
     public void HashOfATextHolderThroughAComparer_IsReported(string method)
     {
         AssertReported(typeof(ComparerOfHolderHashFixture), method, TextHolderHash);
@@ -76,6 +70,7 @@ public class ForbiddenTextHashTests
     [InlineData(nameof(GenericComparerHashFixture.Interface))]
     [InlineData(nameof(GenericComparerHashFixture.DefaultAsDelegate))]
     [InlineData(nameof(GenericComparerHashFixture.TwoLevels))]
+    [InlineData(nameof(GenericComparerHashFixture.WrappedInATuple))]
     public void TextHashedByAComparerOfATypeParameter_IsReported(string method)
     {
         AssertReported(typeof(GenericComparerHashFixture), method, StringHash);

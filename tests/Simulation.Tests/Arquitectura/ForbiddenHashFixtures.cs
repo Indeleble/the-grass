@@ -300,8 +300,6 @@ internal static class ComparerOfHolderHashFixture
     public static Func<(string, int), int> DefaultAsDelegate() => EqualityComparer<(string, int)>.Default.GetHashCode;
 
     public static int GenericDefaultOfATuple(string text) => DefaultHasher.Of((text, 1));
-
-    public static int GenericDefaultOfAPair(string text) => DefaultHasher.OfPair(text);
 }
 
 internal static class GenericComparerHashFixture
@@ -313,6 +311,8 @@ internal static class GenericComparerHashFixture
     public static Func<string, int> DefaultAsDelegate() => DefaultHasher.AsDelegate<string>();
 
     public static int TwoLevels(string text) => DefaultHasher.Relayed(text);
+
+    public static int WrappedInATuple(string text) => DefaultHasher.OfPair(text);
 }
 
 internal static class AllowedComparerOfNumbersFixture
