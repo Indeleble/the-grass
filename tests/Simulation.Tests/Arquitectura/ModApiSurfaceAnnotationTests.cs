@@ -53,6 +53,15 @@ public class ModApiSurfaceAnnotationTests
             Contract + $" method abstract System.Void Sure<TItem : {Marker}[System.String]>(TItem item)");
     }
 
+    // The compiler writes this constraint as a modified type: reading the constraints must cope with it.
+    [Fact]
+    public void Describe_ReadsUnmanagedConstraints()
+    {
+        const string Contract = Space + "ISurfaceUnmanaged`1[TValue]";
+
+        AssertSurface(typeof(ISurfaceUnmanaged<>), Contract + " type interface<TValue : struct>");
+    }
+
     [Fact]
     public void Describe_ListsNullAnalysisAttributesOfParametersAndResults()
     {
@@ -146,6 +155,11 @@ public interface ISurfaceNullTypeConstraints<TLoose, TStrict, TNested>
 
     void Sure<TItem>(TItem item)
         where TItem : ISurfaceMarker<string>;
+}
+
+public interface ISurfaceUnmanaged<TValue>
+    where TValue : unmanaged
+{
 }
 
 public sealed class SurfaceAnalysedMethods

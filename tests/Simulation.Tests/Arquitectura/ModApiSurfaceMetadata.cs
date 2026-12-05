@@ -34,7 +34,7 @@ internal static class ModApiSurfaceMetadata
             .GetConstraints()
             .Select(metadata.GetGenericParameterConstraint)
             .Select(row => (row.Type, Annotations: Annotations(metadata, row.GetCustomAttributes())))
-            // Rows without annotations are never resolved: "unmanaged" writes one that reflection cannot resolve.
+            // Only annotated rows are resolved, which leaves alone the modified type that "unmanaged" writes.
             .Where(row => row.Annotations is not null)
             .ToDictionary(
                 row => Resolve(genericParameter.DeclaringType!, genericParameter.DeclaringMethod, row.Type),
