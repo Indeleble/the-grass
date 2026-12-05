@@ -14,7 +14,7 @@ namespace TheGrass.Simulation.Tests.Entities;
 /// </summary>
 public sealed class TablePerformanceTests(ITestOutputHelper output)
 {
-    private const string System = "test.performance";
+    private const string OwnerSystemId = "test.performance";
 
     // One marked row out of ten, as in the measure of story entidades 002.
     private const int MarkedEvery = 10;
@@ -54,7 +54,7 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
             .Select(_ => Nanoseconds(table.TimeCompactions(compactions)) / ((double)compactions * rows))
             .ToArray();
 
-        Report($"Compact, {rows} rows, indices {indices}", "ns/row", nsPerRow);
+        Report($"Compact, {rows} rows, indices {indices}", nsPerRow);
         Assert.Equal(rows, table.Count);
     }
 
@@ -75,8 +75,8 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
             throughSpan[round] = NanosecondsPerItem((long)passes * rows, () => table.SumThroughIds(passes), expected);
         }
 
-        Report($"IdAt, {rows} rows, indices {indices}", "ns/row", throughIdAt);
-        Report($"Ids span, {rows} rows, indices {indices}", "ns/row", throughSpan);
+        Report($"IdAt, {rows} rows, indices {indices}", throughIdAt);
+        Report($"Ids span, {rows} rows, indices {indices}", throughSpan);
     }
 
     [Fact(Explicit = true)]
@@ -106,8 +106,8 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
         }
 
         var overhead = (Median(real) / Median(direct)) - 1;
-        Report($"Append of {typeof(T).Name}", "ns/row", real);
-        Report($"Direct append of {typeof(T).Name}", "ns/row", direct);
+        Report($"Append of {typeof(T).Name}", real);
+        Report($"Direct append of {typeof(T).Name}", direct);
         ReportGrowingAppends(value);
         output.WriteLine($"Overhead of Append over the direct write: {overhead:P1}");
 #if DEBUG
@@ -128,8 +128,8 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
             direct[round] = NanosecondsPerGrowingAppend(() => Fill(new DirectAppendStorage<T>(), value));
         }
 
-        Report($"Append of {typeof(T).Name} with growth", "ns/row", real);
-        Report($"Direct append of {typeof(T).Name} with growth", "ns/row", direct);
+        Report($"Append of {typeof(T).Name} with growth", real);
+        Report($"Direct append of {typeof(T).Name} with growth", direct);
     }
 
     // Collected first, so that neither side pays for the garbage of the other.
@@ -207,8 +207,8 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
 
     private static double Median(double[] values) => values.Order().ElementAt(values.Length / 2);
 
-    private void Report(string what, string unit, double[] values) =>
-        output.WriteLine($"{what}: median {Median(values):F2} {unit} (min {values.Min():F2}, max {values.Max():F2})");
+    private void Report(string what, double[] nsPerRow) =>
+        output.WriteLine($"{what}: median {Median(nsPerRow):F2} ns/row (min {nsPerRow.Min():F2}, max {nsPerRow.Max():F2})");
 
     /// <summary>
     /// The append as it was before it went through <c>InsertAt</c>, with the same fields, row width and
@@ -217,6 +217,8 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
     private sealed class DirectAppendStorage<T>(int width = 1)
         where T : struct
     {
+        private const int InitialCapacityRows = 4;
+
         private T[] _values = [];
 
         private int Width { get; } = width;
@@ -236,7 +238,7 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
         {
             if (Count * Width == _values.Length)
             {
-                var capacityRows = Math.Max(4, checked(Count * 2));
+                var capacityRows = Math.Max(InitialCapacityRows, checked(Count * 2));
                 Array.Resize(ref _values, checked(capacityRows * Width));
             }
         }
@@ -261,12 +263,12 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
             _rows = rows;
             if (indices is Indices.Id or Indices.Both)
             {
-                _table.AddIdIndex(System);
+                _table.AddIdIndex(OwnerSystemId);
             }
 
             if (indices is Indices.Owner or Indices.Both)
             {
-                _owners = _table.AddOwnerIndex<Id>(System);
+                _owners = _table.AddOwnerIndex<Id>(OwnerSystemId);
             }
 
             Refill();
