@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using TheGrass.ModApi;
+using TheGrass.ModApi.Numerics;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Arquitectura;
@@ -18,9 +21,29 @@ internal static class ModApiSurface
     private const BindingFlags DeclaredMembers = BindingFlags.DeclaredOnly | BindingFlags.Instance
         | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
-    /// <summary>The surface of the given types in ordinal order. Every line starts with the type name.</summary>
+    // The compiler puts these on constructors and types for the sake of older compilers: no author wrote them.
+    private static readonly string[] CompilerGuards =
+    [
+        "Constructors of types with required members are not supported in this version of your compiler.",
+        "Types with embedded references are not supported in this version of your compiler.",
+    ];
+
+    // The closed list of constants whose value is not recorded: both are raised on purpose and have their own rules.
+    private static readonly string[] UnrecordedValues =
+    [
+        $"{typeof(ModApiInfo)}.{nameof(ModApiInfo.Version)}",
+        $"{typeof(DetMath)}.{nameof(DetMath.Version)}",
+    ];
+
+    /// <summary>
+    /// The surface of the given types, and of their protected nested types, in ordinal order. Every line starts
+    /// with the type name.
+    /// </summary>
     public static IReadOnlyList<string> Describe(IEnumerable<Type> types) =>
-        types.SelectMany(DescribeType).Order(StringComparer.Ordinal).ToList();
+        types.SelectMany(type => ProtectedNested(type).Prepend(type))
+            .SelectMany(DescribeType)
+            .Order(StringComparer.Ordinal)
+            .ToList();
 
     /// <summary>
     /// Fails unless the golden file records the given version and its lines equal the surface line by line,
@@ -80,9 +103,25 @@ internal static class ModApiSurface
         return goldenFile[0][VersionPrefix.Length..];
     }
 
+    // Protected nested types are not exported types, yet a mod that derives from the outer type sees them.
+    private static IEnumerable<Type> ProtectedNested(Type type) =>
+        type.IsSealed
+            ? []
+            : type.GetNestedTypes(BindingFlags.NonPublic).Where(IsProtected).SelectMany(WithVisibleNested);
+
+    private static IEnumerable<Type> WithVisibleNested(Type type) =>
+        type.GetNestedTypes(BindingFlags.Public)
+            .SelectMany(WithVisibleNested)
+            .Concat(ProtectedNested(type))
+            .Prepend(type);
+
+    private static bool IsProtected(Type nested) => nested.IsNestedFamily || nested.IsNestedFamORAssem;
+
     private static IEnumerable<string> DescribeType(Type type)
     {
-        yield return $"{type} type {TypeKind(type)}{Ancestors(type)}{GenericSuffix(type.GetGenericArguments())}";
+        var access = IsProtected(type) ? "protected " : string.Empty;
+        yield return $"{type} type {Obsolete(type)}{access}{TypeKind(type)}{Ancestors(type)}"
+            + GenericSuffix(type.GetGenericArguments());
 
         foreach (var member in type.GetMembers(DeclaredMembers))
         {
@@ -93,7 +132,7 @@ internal static class ModApiSurface
                 PropertyInfo property => DescribeProperty(property),
                 EventInfo declaredEvent => DescribeEvent(declaredEvent),
                 MethodInfo method => DescribeMethod(method),
-                // Nested types are exported types of their own.
+                // Nested types are described as types of their own.
                 _ => null,
             };
             if (line is not null)
@@ -117,7 +156,7 @@ internal static class ModApiSurface
 
         if (type.IsValueType)
         {
-            var isReadOnly = type.IsDefined(typeof(IsReadOnlyAttribute), false) ? "readonly " : string.Empty;
+            var isReadOnly = IsReadOnly(type) ? "readonly " : string.Empty;
             return isReadOnly + (type.IsByRefLike ? "ref struct" : "struct");
         }
 
@@ -145,7 +184,6 @@ internal static class ModApiSurface
         return ancestors.Count == 0 ? string.Empty : " : " + string.Join(", ", ancestors);
     }
 
-    // Only the values of enum members are listed: for other constants the surface is the signature.
     private static string? DescribeField(FieldInfo field)
     {
         var isVisible = field.IsPublic || ((field.IsFamily || field.IsFamilyOrAssembly) && IsOpen(field));
@@ -155,23 +193,51 @@ internal static class ModApiSurface
         }
 
         var access = field.IsPublic ? string.Empty : "protected ";
+        // A decimal constant is stored as a static readonly field that carries its value in an attribute.
+        var decimalConstant = field.GetCustomAttribute<DecimalConstantAttribute>();
         var storage = field switch
         {
-            { IsLiteral: true } => "const ",
+            _ when field.IsLiteral || decimalConstant is not null => "const ",
             { IsStatic: true, IsInitOnly: true } => "static readonly ",
             { IsStatic: true } => "static ",
             { IsInitOnly: true } => "readonly ",
             _ => string.Empty,
         };
-        var value = field.DeclaringType!.IsEnum
-            ? string.Create(CultureInfo.InvariantCulture, $" = {field.GetRawConstantValue()}")
-            : string.Empty;
+        var type = field.FieldType;
+        var reference = type.IsByRef ? Reference(IsReadOnly(field)) : string.Empty;
+        var name = SurfaceTypeName.Of(
+            type.IsByRef ? type.GetElementType()! : type, field.GetCustomAttributesData(), field.DeclaringType!);
 
-        return $"field {access}{storage}{field.FieldType} {field.Name}{value}";
+        return $"field {Obsolete(field)}{access}{Required(field)}{storage}{reference}{name} {field.Name}"
+            + ConstantValue(field, decimalConstant);
     }
 
-    private static string? DescribeConstructor(ConstructorInfo constructor) =>
-        IsVisible(constructor) ? $"constructor {Modifiers(constructor)}({Parameters(constructor.GetParameters())})" : null;
+    // Mods compile the value of a constant into their own assembly, so the value is part of the surface.
+    private static string ConstantValue(FieldInfo field, DecimalConstantAttribute? decimalConstant)
+    {
+        var isConstant = field.IsLiteral || decimalConstant is not null;
+        if (!isConstant || UnrecordedValues.Contains($"{field.DeclaringType}.{field.Name}"))
+        {
+            return string.Empty;
+        }
+
+        return " = " + Literal(field.IsLiteral ? field.GetRawConstantValue() : decimalConstant!.Value);
+    }
+
+    private static string? DescribeConstructor(ConstructorInfo constructor)
+    {
+        if (!IsVisible(constructor))
+        {
+            return null;
+        }
+
+        var setsRequired = constructor.IsDefined(typeof(SetsRequiredMembersAttribute), false)
+            ? "sets-required "
+            : string.Empty;
+
+        return $"constructor {Obsolete(constructor)}{Modifiers(constructor)}{setsRequired}"
+            + $"({Parameters(constructor.GetParameters())})";
+    }
 
     // Operators are the only special-name methods that no property or event line already covers.
     private static string? DescribeMethod(MethodInfo method)
@@ -181,8 +247,16 @@ internal static class ModApiSurface
             return null;
         }
 
-        return $"method {Modifiers(method)}{method.ReturnType} {method.Name}"
+        return $"method {Obsolete(method)}{Modifiers(method)}{Result(method.ReturnParameter)} {method.Name}"
             + $"{GenericSuffix(method.GetGenericArguments())}({Parameters(method.GetParameters())})";
+    }
+
+    private static string Result(ParameterInfo result)
+    {
+        var type = result.ParameterType;
+        var reference = type.IsByRef ? Reference(IsReadOnly(result)) : string.Empty;
+
+        return reference + TypeName(result);
     }
 
     private static string? DescribeProperty(PropertyInfo property)
@@ -196,10 +270,16 @@ internal static class ModApiSurface
         var texts = accessors
             .Select(accessor => $"{Modifiers(accessor)}{AccessorKeyword(accessor)};")
             .Order(StringComparer.Ordinal);
-        var indices = property.GetIndexParameters();
-        var index = indices.Length == 0 ? string.Empty : $"[{Parameters(indices)}]";
+        var type = property.PropertyType;
+        var reference = type.IsByRef ? Reference(IsReadOnly(property.GetGetMethod(true)!.ReturnParameter)) : string.Empty;
+        var name = SurfaceTypeName.Of(
+            type.IsByRef ? type.GetElementType()! : type, property.GetCustomAttributesData(), property.DeclaringType!);
+        // The parameters of an accessor, unlike those of the property, lead to the annotations that apply to them.
+        var indices = accessors[0].GetParameters().Take(property.GetIndexParameters().Length).ToList();
+        var index = indices.Count == 0 ? string.Empty : $"[{Parameters(indices)}]";
 
-        return $"property {property.PropertyType} {property.Name}{index} {{ {string.Join(' ', texts)} }}";
+        return $"property {Obsolete(property)}{Required(property)}{reference}{name} {property.Name}{index}"
+            + $" {{ {string.Join(' ', texts)} }}";
     }
 
     private static string AccessorKeyword(MethodInfo accessor)
@@ -215,8 +295,15 @@ internal static class ModApiSurface
     private static string? DescribeEvent(EventInfo declaredEvent)
     {
         var add = declaredEvent.GetAddMethod(true)!;
+        if (!IsVisible(add))
+        {
+            return null;
+        }
 
-        return IsVisible(add) ? $"event {Modifiers(add)}{declaredEvent.EventHandlerType} {declaredEvent.Name}" : null;
+        var name = SurfaceTypeName.Of(
+            declaredEvent.EventHandlerType!, declaredEvent.GetCustomAttributesData(), declaredEvent.DeclaringType!);
+
+        return $"event {Obsolete(declaredEvent)}{Modifiers(add)}{name} {declaredEvent.Name}";
     }
 
     // A protected member is part of the surface only where a mod can derive from the type.
@@ -230,25 +317,52 @@ internal static class ModApiSurface
         var access = method.IsPublic ? string.Empty : "protected ";
         var kind = method switch
         {
+            { IsStatic: true, IsAbstract: true } => "static abstract ",
+            { IsStatic: true, IsVirtual: true } => "static virtual ",
             { IsStatic: true, IsConstructor: false } => "static ",
             { IsAbstract: true } => "abstract ",
             // A final virtual method is a sealed interface implementation: nothing to override.
             { IsVirtual: true, IsFinal: false } => "virtual ",
             _ => string.Empty,
         };
+        // Only members of mutable structs carry the attribute: they promise not to change the value.
+        var readOnly = IsReadOnly(method) ? "readonly " : string.Empty;
 
-        return access + kind;
+        return access + kind + readOnly;
+    }
+
+    private static bool IsReadOnly(ICustomAttributeProvider element) =>
+        element.IsDefined(typeof(IsReadOnlyAttribute), false);
+
+    private static string Reference(bool isReadOnly) => isReadOnly ? "ref readonly " : "ref ";
+
+    private static string Required(MemberInfo member) =>
+        member.IsDefined(typeof(RequiredMemberAttribute), false) ? "required " : string.Empty;
+
+    private static string Obsolete(MemberInfo member)
+    {
+        var obsolete = member.GetCustomAttribute<ObsoleteAttribute>(false);
+        if (obsolete is null || CompilerGuards.Contains(obsolete.Message))
+        {
+            return string.Empty;
+        }
+
+        return obsolete.IsError ? "obsolete-error " : "obsolete ";
     }
 
     private static string Parameters(IEnumerable<ParameterInfo> parameters) =>
         string.Join(", ", parameters.Select(Parameter));
 
-    private static string Parameter(ParameterInfo parameter)
+    private static string Parameter(ParameterInfo parameter) =>
+        $"{Passing(parameter)}{TypeName(parameter)} {parameter.Name}{DefaultSuffix(parameter)}";
+
+    // The type of a parameter or of a return value, without the mark of being passed by reference.
+    private static string TypeName(ParameterInfo parameter)
     {
         var type = parameter.ParameterType;
-        var valueType = type.IsByRef ? type.GetElementType()! : type;
 
-        return $"{Passing(parameter)}{valueType} {parameter.Name}{DefaultSuffix(parameter)}";
+        return SurfaceTypeName.Of(
+            type.IsByRef ? type.GetElementType()! : type, parameter.GetCustomAttributesData(), parameter.Member);
     }
 
     private static string Passing(ParameterInfo parameter)
@@ -263,20 +377,32 @@ internal static class ModApiSurface
             return "out ";
         }
 
-        return parameter.IsIn ? "in " : "ref ";
-    }
-
-    private static string DefaultSuffix(ParameterInfo parameter)
-    {
-        if (!parameter.HasDefaultValue)
+        // A "ref readonly" parameter is also marked as input: it has to be told apart first.
+        if (parameter.IsDefined(typeof(RequiresLocationAttribute), false))
         {
-            return string.Empty;
+            return Reference(true);
         }
 
-        var text = Convert.ToString(parameter.DefaultValue, CultureInfo.InvariantCulture);
-
-        return " = " + (string.IsNullOrEmpty(text) ? "default" : text);
+        return parameter.IsIn ? "in " : Reference(false);
     }
+
+    private static string DefaultSuffix(ParameterInfo parameter) =>
+        parameter.HasDefaultValue ? " = " + Literal(parameter.DefaultValue) : string.Empty;
+
+    // Text is quoted, so that "" differs from no value, and escaped, so that it never breaks the line.
+    private static string Literal(object? value) => value switch
+    {
+        null => "default",
+        string text => $"\"{Escape(text)}\"",
+        char character => $"'{Escape(character.ToString())}'",
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture)!,
+    };
+
+    private static string Escape(string text) => text
+        .Replace("\\", "\\\\", StringComparison.Ordinal)
+        .Replace("\"", "\\\"", StringComparison.Ordinal)
+        .Replace("\r", "\\r", StringComparison.Ordinal)
+        .Replace("\n", "\\n", StringComparison.Ordinal);
 
     private static string GenericSuffix(Type[] arguments)
     {
@@ -313,9 +439,14 @@ internal static class ModApiSurface
             constraints.Add("struct");
         }
 
+        var annotation = SurfaceTypeName.AnnotationOf(argument);
         if (attributes.HasFlag(GenericParameterAttributes.ReferenceTypeConstraint))
         {
-            constraints.Add("class");
+            constraints.Add(annotation == NullableAnnotation.Nullable ? "class?" : "class");
+        }
+        else if (!isStruct && annotation == NullableAnnotation.NotNull)
+        {
+            constraints.Add("notnull");
         }
 
         // A struct constraint already implies both the default constructor and System.ValueType.
@@ -329,5 +460,98 @@ internal static class ModApiSurface
         }
 
         return constraints;
+    }
+}
+
+/// <summary>The values the compiler writes in its nullability metadata.</summary>
+internal enum NullableAnnotation : byte
+{
+    Oblivious = 0,
+    NotNull = 1,
+    Nullable = 2,
+}
+
+/// <summary>A type name as <see cref="Type.ToString"/> writes it, with "?" after every nullable reference.</summary>
+internal static class SurfaceTypeName
+{
+    private const string AnnotationAttribute = "System.Runtime.CompilerServices.NullableAttribute";
+    private const string ContextAttribute = "System.Runtime.CompilerServices.NullableContextAttribute";
+
+    /// <summary>
+    /// The name of the type of an element, given the attributes of the element and the member that encloses it.
+    /// </summary>
+    public static string Of(Type type, IEnumerable<CustomAttributeData> attributes, MemberInfo context) =>
+        Write(type, new Annotations(Read(attributes, context)));
+
+    /// <summary>The annotation of a generic parameter itself, which tells its nullability constraint.</summary>
+    public static NullableAnnotation AnnotationOf(Type genericParameter)
+    {
+        var context = (MemberInfo?)genericParameter.DeclaringMethod ?? genericParameter.DeclaringType!;
+
+        return Read(genericParameter.GetCustomAttributesData(), context)[0];
+    }
+
+    // The compiler leaves an annotation out where it equals the context of the nearest enclosing member.
+    private static NullableAnnotation[] Read(IEnumerable<CustomAttributeData> attributes, MemberInfo context)
+    {
+        var found = Find(attributes, AnnotationAttribute);
+        for (var current = context; found is null && current is not null; current = current.DeclaringType)
+        {
+            found = Find(current.GetCustomAttributesData(), ContextAttribute);
+        }
+
+        return found ?? [NullableAnnotation.Oblivious];
+    }
+
+    private static NullableAnnotation[]? Find(IEnumerable<CustomAttributeData> attributes, string name)
+    {
+        var attribute = attributes.FirstOrDefault(data => data.AttributeType.FullName == name);
+
+        return attribute?.ConstructorArguments[0].Value switch
+        {
+            byte single => [(NullableAnnotation)single],
+            IEnumerable<CustomAttributeTypedArgument> several =>
+                [.. several.Select(argument => (NullableAnnotation)(byte)argument.Value!)],
+            _ => null,
+        };
+    }
+
+    // The annotations follow the type in pre-order. Non-generic value types take none, and neither does the
+    // Nullable<T> wrapper, whose name already says what it is.
+    private static string Write(Type type, Annotations annotations)
+    {
+        if (Nullable.GetUnderlyingType(type) is { } underlying)
+        {
+            return $"{type.GetGenericTypeDefinition().FullName}[{Write(underlying, annotations)}]";
+        }
+
+        if (type is { IsValueType: true, IsGenericType: false, IsGenericParameter: false })
+        {
+            return type.ToString();
+        }
+
+        var mark = annotations.Next() == NullableAnnotation.Nullable ? "?" : string.Empty;
+        if (type.IsArray)
+        {
+            var element = type.GetElementType()!;
+            var brackets = type.ToString()[element.ToString().Length..];
+            return Write(element, annotations) + brackets + mark;
+        }
+
+        if (!type.IsGenericType)
+        {
+            return type + mark;
+        }
+
+        var arguments = string.Join(',', type.GetGenericArguments().Select(argument => Write(argument, annotations)));
+        return $"{type.GetGenericTypeDefinition().FullName}[{arguments}]{mark}";
+    }
+
+    // A single annotation stands for every position of the type.
+    private sealed class Annotations(NullableAnnotation[] values)
+    {
+        private int _next;
+
+        public NullableAnnotation Next() => values.Length == 1 ? values[0] : values[_next++];
     }
 }
