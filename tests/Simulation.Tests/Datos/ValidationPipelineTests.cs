@@ -119,7 +119,7 @@ public class ValidationPipelineTests
 
         var error = Assert.Single(Validate(ResourceTable(), recipes));
 
-        Assert.Equal(("recetas.schema.json", "insumo", reason), (error.File, error.Key, error.Reason));
+        Assert.Equal(("recetas.schema.json", "recetas.insumo", reason), (error.File, error.Key, error.Reason));
         Assert.NotNull(error.Line);
     }
 

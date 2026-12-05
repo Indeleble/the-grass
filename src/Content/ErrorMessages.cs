@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace TheGrass.Content;
 
@@ -66,6 +68,29 @@ internal static class ErrorMessages
         $"«{operation}» en la capa «{layer}»: la entrada necesita un «id» de texto no vacío";
 
     public static string UnknownTable(string table) => $"la tabla «{table}» no existe";
+
+    public const string ReferenceMarkNotATable = "«x-ref» debe ser el nombre de una tabla";
+    public const string ReferenceMarkOutsideText = "«x-ref» solo vale en un campo de tipo «string»";
+
+    public static string UnknownReference(string id, IReadOnlyList<string> tables)
+    {
+        var targets = tables.Count == 1
+            ? $"la tabla «{tables[0]}»"
+            : $"las tablas {string.Join(", ", tables.Select(table => $"«{table}»"))}";
+        return $"el ID «{id}» no existe en {targets}";
+    }
+
+    public static string RepeatedValidator(string validator) => $"hay dos validadores con el ID «{validator}»";
+
+    public static string ValidatorReadsUnknownTable(string validator, string table) =>
+        $"el validador «{validator}» lee la tabla «{table}», que no existe";
+
+    public static string ValidatorAfterUnknownOne(string validator, string other) =>
+        $"el validador «{validator}» va después de «{other}», que no existe";
+
+    /// <param name="cycle">Each validator goes after the next one; the last repeats the first.</param>
+    public static string ValidatorCycle(IEnumerable<string> cycle) =>
+        $"ciclo entre validadores: {string.Join(" → ", cycle.Select(validator => $"«{validator}»"))}";
 
     public static string ForKeyword(string keyword, string technicalText)
     {
