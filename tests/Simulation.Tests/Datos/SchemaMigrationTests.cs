@@ -288,7 +288,7 @@ public class SchemaMigrationTests
                 File,
                 2,
                 "version_esquema",
-                $"la migración desde «version_esquema» {fileVersion} ha fallado (InvalidOperationException: boom)"),
+                $"la migración desde «version_esquema» {fileVersion} ha fallado en el paso 2→3 (InvalidOperationException: boom)"),
             error);
     }
 
@@ -312,10 +312,10 @@ public class SchemaMigrationTests
         Assert.False(succeeded);
         Assert.Null(migrated);
         Assert.Equal((File, 1, "version_esquema"), (error!.File, error.Line!.Value, error.Key));
-        Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado (", error.Reason, StringComparison.Ordinal);
+        Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado en el paso 1→2 (", error.Reason, StringComparison.Ordinal);
     }
 
-    // CA-RC018-1: a value that cannot be written only fails once the step has returned.
+    // CA-RC018-1: a value that cannot be written only fails once the step has returned, so no step is blamed.
     [Fact]
     public void TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile()
     {
@@ -339,7 +339,7 @@ public class SchemaMigrationTests
 
         Assert.False(migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error));
 
-        Assert.Equal("la migración desde «version_esquema» 1 ha fallado (InvalidOperationException: uno dos tres)", error.Reason);
+        Assert.Equal("la migración desde «version_esquema» 1 ha fallado en el paso 1→2 (InvalidOperationException: uno dos tres)", error.Reason);
     }
 
     // CA-RC018-2
