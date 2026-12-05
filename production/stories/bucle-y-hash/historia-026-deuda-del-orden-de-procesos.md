@@ -24,11 +24,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-083: `InPhase` no crea objetos en cada llamada.
-- [ ] TD-084: `ProcessDescriptor` copia `After` y `Before`; cambiarlas después no afecta, y la igualdad compara su contenido.
-- [ ] TD-085: un valor de `Cadence` o `Anchor` fuera del enumerado se rechaza.
-- [ ] TD-086: una combinación de fase y cadencia incoherente con ADR-0002 se rechaza nombrando el proceso.
-- [ ] TD-087: una arista de fase 3 entre `DayClose` y `DeferredDayClose` sin garantía de orden se rechaza. Si ADR-0002 la admite expresamente, se documenta en vez de rechazarla y se marca `[PREGUNTA]`.
+- [x] TD-083: `InPhase` no crea objetos en cada llamada. — `InPhase_CalledAgain_ReturnsTheSameListWithoutAllocating`
+- [x] TD-084: `ProcessDescriptor` copia `After` y `Before`; cambiarlas después no afecta, y la igualdad compara su contenido. — `Descriptor_ListsChangedAfterwards_KeepsTheDeclaredContent`, `Descriptor_ExposedLists_CannotBeWritten`, `Equals_*`
+- [x] TD-085: un valor de `Cadence` o `Anchor` fuera del enumerado se rechaza. — `Descriptor_ValueThatIsNotACadence_ThrowsNamingTheProcess`, `Descriptor_ValueThatIsNotAnAnchor_ThrowsNamingTheProcess`
+- [x] TD-086: una combinación de fase y cadencia incoherente con ADR-0002 se rechaza nombrando el proceso. — `Descriptor_CadenceThatThePhaseDoesNotRun_ThrowsNamingTheProcess`, `Descriptor_CadenceThatThePhaseRuns_IsAccepted`
+- [x] TD-087: una arista de fase 3 entre `DayClose` y `DeferredDayClose` sin garantía de orden se rechaza. Si ADR-0002 la admite expresamente, se documenta en vez de rechazarla y se marca `[PREGUNTA]`. — `Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth`, `Build_EdgesWithinEachDailyCadence_AreAccepted` (ADR-0002 no la admite expresamente)
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04; adelantada el 2026-12-05 (decisión del usuario: centrarse en la deuda).
@@ -58,7 +58,22 @@ Descriptor_ValueThatIsNotAnAnchor_ThrowsNamingTheProcess           Assert.Throws
 Descriptor_CadenceThatThePhaseDoesNotRun_ThrowsNamingTheProcess    Assert.Throws() Failure: No exception was thrown
 Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth              Assert.Throws() Failure: No exception was thrown
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests` — 1781 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK. Los tests `InPhase_ValueThatIsNotAPhase_IsEmpty` y `Equals_SameEdgesDeclaredInAnotherOrder_IsNotEqual` se añadieron en la revisión como guardas (pasan desde el principio).
+
+## Desviaciones
+- /soak-test aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- /story-readiness no se ejecutó sobre esta historia antes de implementarla.
+- Implementada y revisada por la propia sesión, sin subagentes (ahorro de tokens).
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] TD-086, tabla fase → cadencias: fases 1, 2, 4 y 6, solo `EveryStep`; fase 3, `DayClose` o `DeferredDayClose`; fase 5, `EveryStep` (reloj) o `DayClose` (clima). ADR-0002 no fija las de las fases 1, 4 y 6; los mods de la fase 4 no declaran procesos en el MVP (ADR-0021).
+- [PREGUNTA: aplicada la recomendada] TD-087: en la fase 3 se rechaza cualquier arista entre las dos cadencias, también la de un diferido «después de» un cierre del día (el tiempo ya la cumple, pero no la arista). Consecuencia: `caminos.reinicio_estacion`, que va después de la evaluación de Inundado, tendrá que declararse diferido, y el paso diario de hidrología, repartirse en un proceso del cierre y otro diferido con identificadores distintos.
+- TD-084: la igualdad compara las aristas en el orden declarado; el código hash sale solo del identificador, con el hash estable.
+- TD-085 y TD-086 se rechazan en el constructor (`ArgumentException`); TD-087, al construir el orden (`InvalidOperationException`).
+
+## Preguntas abiertas
+- [PREGUNTA: aplicada la recomendada] La tabla fase → cadencias de TD-086.
+- [PREGUNTA: aplicada la recomendada] El alcance del rechazo de TD-087 (las dos direcciones).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-005-orden-de-procesos.md
@@ -68,4 +83,4 @@ Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth              Assert.Throws
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (2026-12-05, APPROVED WITH SUGGESTIONS).
