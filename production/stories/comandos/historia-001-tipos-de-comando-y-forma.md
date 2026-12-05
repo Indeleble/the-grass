@@ -24,10 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C001-1 (registro): GIVEN un registro abierto WHEN se registra un tipo con ID de texto, versión y orígenes permitidos THEN se consulta por tipo y por ID; GIVEN un ID repetido, un tipo C# repetido o el registro ya cerrado THEN `InvalidOperationException` que nombra el ID.
-- [ ] CA-C001-2 (forma): GIVEN un tipo no registrado, un origen no autorizado, un ID de contenido inexistente o un campo fuera del rango del propio comando WHEN se comprueba la forma THEN `ArgumentException` que nombra el tipo y el motivo, y nada se encola; GIVEN un comando correcto THEN se acepta sin leer ningún estado.
-- [ ] CA-C001-3 (tipos de valor y parseo): ID de comando admitido: `<sistema>.<nombre>`, minúsculas ASCII, dígitos y `_` (`recursos.traspaso`, `suelo.aplicar_enmienda`); rechazados con `ArgumentException`: `""`, `Recursos.traspaso`, `recursos`, `recursos.tras paso`, `recursos.añadir`; versión < 1 → `ArgumentOutOfRangeException`. `default(CommandOrigin)` = jugador, `default(EmitterId)` = índice 0, `default(ReasonCode)` = id 0 = «sin motivo». `[PREGUNTA: aplicada la recomendada: excepciones, formato del ID y significado de los default; ADR-0003 no los fija]`
-- [ ] Rendimiento: sin impacto esperado — registro solo al arrancar.
+- [x] CA-C001-1 (registro): GIVEN un registro abierto WHEN se registra un tipo con ID de texto, versión y orígenes permitidos THEN se consulta por tipo y por ID; GIVEN un ID repetido, un tipo C# repetido o el registro ya cerrado THEN `InvalidOperationException` que nombra el ID.
+- [x] CA-C001-2 (forma): GIVEN un tipo no registrado, un origen no autorizado, un ID de contenido inexistente o un campo fuera del rango del propio comando WHEN se comprueba la forma THEN `ArgumentException` que nombra el tipo y el motivo, y nada se encola; GIVEN un comando correcto THEN se acepta sin leer ningún estado.
+- [x] CA-C001-3 (tipos de valor y parseo): ID de comando admitido: `<sistema>.<nombre>`, minúsculas ASCII, dígitos y `_` (`recursos.traspaso`, `suelo.aplicar_enmienda`); rechazados con `ArgumentException`: `""`, `Recursos.traspaso`, `recursos`, `recursos.tras paso`, `recursos.añadir`; versión < 1 → `ArgumentOutOfRangeException`. `default(CommandOrigin)` = jugador, `default(EmitterId)` = índice 0, `default(ReasonCode)` = id 0 = «sin motivo». `[PREGUNTA: aplicada la recomendada: excepciones, formato del ID y significado de los default; ADR-0003 no los fija]`
+- [x] Rendimiento: sin impacto esperado — registro solo al arrancar.
+
+Cobertura (`CommandTypeRegistryTests`): CA-C001-1 — `Register_OpenRegistry_*`, `Register_Repeated*`, `Register_ClosedRegistry_*`; CA-C001-2 — `CheckShape_*`; CA-C001-3 — `Register_WellFormedTextId_*`, `Register_MalformedTextId_*`, `Register_VersionBelowOne_*`, `Defaults_*`. «Nada se encola»: la cola es de la historia 003; aquí la comprobación lanza antes de que haya nada que encolar.
 
 ## Notas de implementación
 - Namespace `TheGrass.Simulation.Commands`. Marcador `ICommand<TOwner>`; el registro guarda ID, versión, orígenes, etapa (`Terrain`/`General`) y la comprobación de forma de cada tipo.
@@ -60,7 +62,24 @@ Con error: 35, Superado: 1, Omitido: 0, Total: 36
 ```
 Fallan los tests de registro, forma y parseo. El superado es `Defaults_MeanPlayerFirstEmitterAndNoReason`: el significado de los `default` es la propia declaración de los tipos, necesaria para compilar.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 1717 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
+Añadido en la revisión (test `d12aeea` antes que `020ca8f`): `Register_WithoutOrigins_FailsNamingTheId` falló con `Assert.Throws() Failure: No exception was thrown` (2 casos).
+**Revisión** (/revisar-codigo, 2026-12-05, en la misma sesión): APPROVED WITH SUGGESTIONS.
 
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c; las reglas de comandos no cambian.
+- `/story-readiness` no se ha ejecutado sobre esta historia.
+- Implementada en la propia sesión, sin subagentes (ahorro de tokens).
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` Un tipo sin orígenes permitidos no se registra (`ArgumentException`).
+- `[PREGUNTA: aplicada la recomendada]` Consultar un tipo o ID no registrado lanza `KeyNotFoundException`.
+- La comprobación de forma es `CommandShapeCheck<TCommand>`: recibe solo el comando y devuelve el motivo, o null.
+- `CheckShape` devuelve el registro del tipo; comprueba el origen antes que los campos.
+- `Register<TCommand, TOwner>` exige `ICommand<TOwner>` en compilación y guarda el dueño.
+- `ApplyStage`, `EmitterId` y `ReasonCode` viven en `CommandOrigin.cs`; `ReasonCode.None` es el `default`.
+- `Close()` repetido no hace nada.
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md; production/stories/registro-de-contenido/historia-001-registro-por-id.md
 - Condición previa (permiso del usuario, concedido el 2026-12-05): crear las carpetas nuevas `src/Simulation/Commands/` y `tests/Simulation.Tests/Commands/`.
