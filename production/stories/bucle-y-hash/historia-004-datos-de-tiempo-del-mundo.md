@@ -1,13 +1,13 @@
 # Historia 004: Datos de tiempo del mundo en `data/` y su validación
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-004-datos-de-tiempo-del-mundo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-004
+> **Versión del manifiesto**: 2026-12-05
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Parámetros» y regla 13
@@ -39,11 +39,13 @@
 
 ## Archivos
 - data/partida/tiempo/tiempo.jsonc
-- data/esquemas/partida-tiempo.schema.json
+- data/partida/tiempo/tiempo.schema.json
 - src/Simulation/Time/WorldTimeParameters.cs
+- src/Content/WorldTimeBinding.cs
 - tests/Simulation.Tests/Time/WorldTimeDataTests.cs
+- tests/Simulation.Tests/Datos/DataFolderTests.cs
 
-*La ruta del esquema es la que fije registro-de-contenido; si exige más archivos de carga, parar y consultar.*
+*Cambio respecto a la historia redactada: el esquema va junto a su archivo (convención de registro-de-contenido 011 y 023), no en `data/esquemas/`. Permiso del usuario para crear `data/partida/tiempo/`: concedido el 2026-12-05.*
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -51,6 +53,19 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+```
+dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~WorldTimeDataTests|FullyQualifiedName~DataFolderTests"
+
+DataFolderTests.DataFolder_LoadedWithItsBindings_HasNoErrors [FAIL]
+   No data folder at C:\GameDev\The Grass\.claude\worktrees\dev-bucle-004\data
+WorldTimeDataTests.Load_StartTimeAtItsLimits_IsAccepted(written: "\"10:00\"", expected: 36000) [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.  (WorldTimeBinding.get_Validator)
+WorldTimeDataTests.TryParseTimeOfDay_AnythingElse_IsRejected(text: "24:01") [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.  (WorldTimeBinding.TryParseTimeOfDay)
+
+Con error! - Con error: 60, Superado: 0, Omitido: 0, Total: 60
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
