@@ -110,12 +110,12 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     public void Load_OtherUnclaimedJsoncFiles_AreStillErrors()
     {
         Write("recursos/recursos.copia.jsonc", "{}");
-        Write("partida./notas.jsonc", "{}");
+        Write("partida.v2/notas.jsonc", "{}");
         Write("nuevo.jsonc", "{}");
         Write(".borrador.jsonc", "{}");
 
         Assert.Equal(
-            ["nuevo.jsonc", "partida./notas.jsonc", "recursos/recursos.copia.jsonc"],
+            ["nuevo.jsonc", "partida.v2/notas.jsonc", "recursos/recursos.copia.jsonc"],
             Failure().Errors.Select(error => error.File));
     }
 
