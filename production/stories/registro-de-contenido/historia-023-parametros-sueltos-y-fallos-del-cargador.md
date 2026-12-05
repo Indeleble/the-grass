@@ -1,13 +1,13 @@
 # Historia 023: Archivos de parámetros sueltos y fallos que quedan en el cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-023-parametros-sueltos
+> **Rama**: sesion/dev-contenido-023
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -48,6 +48,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ParameterLoadingTests"` (23 casos, con solo las firmas):
+
+```
+Load_ParameterFile_EntersTheCompoundHash [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+Load_SchemaWithAReferenceThatLeadsNowhere_IsAnErrorOfItsFile(reference: "#/$defs/ausente") [FAIL]
+  Expected: typeof(TheGrass.Content.ContentLoadException)
+  Actual:   typeof(System.NotImplementedException)
+Con error! - Con error: 23, Superado: 0, Omitido: 0, Total: 23
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

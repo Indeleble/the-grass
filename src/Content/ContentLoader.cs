@@ -25,7 +25,8 @@ public sealed class ContentLoader(
     string folder,
     IReadOnlyList<TableBinding> tables,
     IReadOnlyList<ICrossValidator> validators,
-    IReadOnlyList<SourcedLayer>? mods = null) : IContentSource
+    IReadOnlyList<SourcedLayer>? mods = null,
+    IReadOnlyList<ParameterBinding>? parameters = null) : IContentSource
 {
     /// <summary>The origin of the base game: a technical id, part of the content hash.</summary>
     public const string BaseOrigin = "base";
@@ -48,6 +49,11 @@ public sealed class ContentLoader(
     /// <exception cref="InvalidOperationException">The validators cannot be ordered.</exception>
     public LoadedContent LoadWithMods()
     {
+        if (parameters is { Count: > 0 })
+        {
+            throw new NotImplementedException();
+        }
+
         // By name, so that nothing depends on the order the tables are given in.
         var read = tables.OrderBy(table => table.Table, StringComparer.Ordinal).Select(Read).ToList();
         List<ContentError> errors =
