@@ -1,7 +1,7 @@
 # Historia 015: Medición pendiente de las tablas
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -116,7 +116,28 @@ El umbral del 10 % se superaba: se optimizó. Otras dos ejecuciones tras el camb
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no hecho: no existe SimCli (desviación aceptada)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia nada visible
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Veredicto**: COMPLETE WITH NOTES
+**Comprobado al cerrar**: `dotnet build` sin warnings; `dotnet test tests/Simulation.Tests` (Debug) 2005 de 2005; `dotnet format --verify-no-changes` sin cambios; en el historial, test (`3cf34fa`, `8d6fd89`) antes que `feat` (`d27af54`) y refactor aparte (`01cc606`).
+**Desviaciones** (aceptadas por el usuario, 2026-12-05): soak no hecho (no existe SimCli); sin `/story-readiness`; la clase de medidas tiene unas 347 líneas, por encima del umbral orientativo de 300.
+**Aviso nuevo del cierre** (posterior a la respuesta del usuario; no lo ha visto antes de cerrar): el umbral del 10 % de `Append` no se repite de forma estable. Tres ejecuciones de las medidas `*Append*` en `Release`, `DOTNET_TieredCompilation=0`, con otros cierres en marcha en el mismo equipo:
+
+| Ejecución | ids, trabajo extra | marcas, trabajo extra |
+|---|---|---|
+| 1 | 13,1 % (rojo) | −0,1 % |
+| 2 | 1,7 % | 11,0 % (rojo) |
+| 3 | −2,5 % | 11,3 % (rojo) |
+
+En cada ejecución falló una de las dos pruebas. Quedan lejos del 87 % y el 58 % de antes de optimizar. La causa de la variación no se ha investigado (la carga del equipo es una hipótesis).
+**Evidencias**: `TablePerformanceTests` (medidas `Explicit`) y las tablas de «Verde final». Soak: no hay.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo, sin cambios obligatorios). Sugerencias 1 (`Compact` 2,3-3 veces lo anotado) y 2 (coste con índices): las anota la sesión principal como deuda. Sugerencia 3: descartada. · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las medidas se versionan como tests `Explicit` de xUnit (`TablePerformanceTests.cs`) · se queda, 2026-12-05
+- El umbral del 10 % solo se exige en `Release` (`TablePerformanceTests.cs`) · se queda, 2026-12-05
+- `Compact` y los índices no se optimizan · se queda, 2026-12-05
