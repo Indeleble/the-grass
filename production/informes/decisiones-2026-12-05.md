@@ -53,7 +53,7 @@ Antes de programar: ADR de identificadores en inglés (con la tabla) y ADR del s
 Responder no aprueba ADR-0025: sigue en borrador hasta su revisión y aprobación. Estado de la primera ronda: aplicadas las decisiones 3, 7, 15 y 17; la 4 y la 9 en las historias 028 y 029; la 6 en la 031; la 13 en ADR-0025.
 
 ## Cuarta ronda (2026-12-05): preguntas de ADR-0026, ADR-0027 y ADR-0025
-Responder no aprueba ningún ADR: siguen en borrador. Pendiente llevar estas respuestas a los tres.
+Responder no aprueba ningún ADR: siguen en borrador. Respuestas recogidas en los tres el 2026-12-05; pendientes `TR-idioma-001` a `005`, el glosario y las preguntas nuevas de los ADR.
 
 | # | Tema | Decisión |
 |---|---|---|
