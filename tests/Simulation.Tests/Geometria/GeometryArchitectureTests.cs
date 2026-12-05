@@ -87,12 +87,48 @@ public class GeometryArchitectureTests
 
 internal static class GeometryRules
 {
-    // Banned numeric uses of the types whose full name starts with the prefix.
+    private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic
+        | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    // Banned numeric uses of the types whose full name starts with the prefix. No float storage is exempt:
+    // the water exemption never reaches the geometry.
     public static IReadOnlyList<string> InexactUses(Assembly assembly, string typeNamePrefix) =>
-        throw new NotImplementedException();
+        ForbiddenApiScanner.Scan(assembly, [])
+            .Where(use => use.TypeName.StartsWith(typeNamePrefix, StringComparison.Ordinal))
+            .Select(use => $"{use.MemberName}: {use.Api}")
+            .ToList();
 
     // Members of visible types that let a double cross the public surface.
-    public static IReadOnlyList<string> PublicDoubles(IEnumerable<Type> types) => throw new NotImplementedException();
+    public static IReadOnlyList<string> PublicDoubles(IEnumerable<Type> types) =>
+        (from type in types
+         where type.IsVisible
+         from member in type.GetMembers(Declared)
+         where SignatureOf(member).Any(MentionsDouble)
+         select $"{type.Name}.{member.Name}").ToList();
+
+    // The types a member shows to code outside the assembly; a hidden member shows none.
+    private static IEnumerable<Type> SignatureOf(MemberInfo member) => member switch
+    {
+        FieldInfo field when field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly => [field.FieldType],
+        MethodBase method when IsExposed(method) => SignatureOfMethod(method),
+        PropertyInfo property when property.GetAccessors(nonPublic: true).Any(IsExposed) => [property.PropertyType],
+        EventInfo happening when IsExposed(happening.AddMethod!) => [happening.EventHandlerType!],
+        _ => [],
+    };
+
+    private static bool IsExposed(MethodBase method) => method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly;
+
+    private static IEnumerable<Type> SignatureOfMethod(MethodBase method)
+    {
+        var parameters = method.GetParameters().Select(parameter => parameter.ParameterType);
+
+        return method is MethodInfo returning ? parameters.Append(returning.ReturnType) : parameters;
+    }
+
+    private static bool MentionsDouble(Type type) =>
+        type == typeof(double)
+        || (type.HasElementType && MentionsDouble(type.GetElementType()!))
+        || type.GetGenericArguments().Any(MentionsDouble);
 }
 
 internal static class InexactGeometryFixture
