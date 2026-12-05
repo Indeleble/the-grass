@@ -12,7 +12,8 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 1800,
-      "x-clase": "natural"
+      "x-clase": "natural",
+      "x-flujo": false
     },
     "pasos_por_s_max": {
       "description": "The maximum is only that of the 32-bit integer that keeps it.",

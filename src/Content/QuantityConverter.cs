@@ -10,9 +10,10 @@ namespace TheGrass.Content;
 
 /// <summary>Converts the numbers of one file into exact amounts from their text (ADR-0004, D4).</summary>
 /// <remarks>
-/// Fields are given as JSON pointers; an element of a list is written in the unit of the list. Asking for
-/// a field that is not in the file, or whose name carries the unit of another magnitude, is a bug of the
-/// caller and throws.
+/// Fields are given as JSON pointers; an element of a list is written in the unit of the list. A time is
+/// only read if the schema of the document says with "x-flujo" whether it is a duration or a rate. Asking
+/// for a field that is not in the file, whose name carries the unit of another magnitude, or as what its
+/// schema does not mark it, is a bug of the caller and throws.
 /// </remarks>
 public sealed class QuantityConverter(string file, JsoncDocument document)
 {
@@ -22,16 +23,14 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     private static readonly Unit[] VolumeUnits = [new("_m3", 1_000_000)];
     private static readonly Unit[] WaterUnits = [new("_l", 10), new("_m3", 10_000)];
     private static readonly Unit[] MassUnits = [new("_kg", 1_000)];
-    private static readonly Unit[] DurationUnits = [new("_s", 1_000), new(HourSuffix, 3_600_000)];
+    // Of a time, the schema says whether it is a rate: its name is not asked.
+    private static readonly Unit[] DurationUnits =
+        [new("_s", 1_000, MayBeQuotient: false), new("_h", 3_600_000, MayBeQuotient: false)];
 
     // Symbols of what data/ measures: one of them right before the unit of an amount makes the name a
-    // quotient, as in "_m3_h" or "_por_grado_h". Universal constants, not balance.
+    // quotient, as in "_kg_m3". Universal constants, not balance.
     private static readonly string[] UnitSymbols =
         ["m", "m2", "m3", "mm", "cm", "km", "l", "g", "kg", "j", "kj", "w", "kw", "ud", "grado"];
-
-    // "t" is the tonne only before hours, as in "_t_h": before seconds it names a time, as in "t_s".
-    private const string TonneSymbol = "t";
-    private const string HourSuffix = "_h";
 
     private readonly FileReport _report = new(file, document);
 
@@ -58,21 +57,29 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
     public bool TryDuration(string jsonPointer, out Duration duration, [NotNullWhen(false)] out ContentError? error)
     {
+        DemandMark(jsonPointer, asRate: false);
         var converted = TryAmount(jsonPointer, DurationUnits, out var amount, out error);
         duration = new Duration(amount);
         return converted;
     }
 
     /// <summary>A rate, exact, in the units it is written in.</summary>
-    public bool TryRate(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error) =>
-        throw new NotImplementedException();
+    public bool TryRate(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error)
+    {
+        DemandMark(jsonPointer, asRate: true);
+        rate = default;
+        var reason = NumberText(_report.NodeAt(jsonPointer)) is { } number
+            ? ReadExactRatio(number, out rate)
+            : ErrorMessages.NotANumber;
+        return Succeeded(jsonPointer, reason, out error);
+    }
 
     /// <summary>A factor is written as a decimal number or as a text "n/d".</summary>
     public bool TryFactor(string jsonPointer, out Ratio factor, [NotNullWhen(false)] out ContentError? error)
     {
         factor = default;
         var node = _report.NodeAt(jsonPointer);
-        var reason = NumberText(node) is { } number ? ReadDecimalFactor(number, out factor) : ReadFraction(node, out factor);
+        var reason = NumberText(node) is { } number ? ReadExactRatio(number, out factor) : ReadFraction(node, out factor);
         return Succeeded(jsonPointer, reason, out error);
     }
 
@@ -100,9 +107,29 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return error is null;
     }
 
+    private void DemandMark(string jsonPointer, bool asRate)
+    {
+        var marks = document.Schema is { } schema
+            ? SchemaConventions.MarksAt(schema, document, NamePointer(jsonPointer), jsonPointer)
+            : default;
+        if (marks != new FlowMarks(asRate, !asRate))
+        {
+            throw new ArgumentException(Mismatch(jsonPointer, marks), nameof(jsonPointer));
+        }
+    }
+
+    private static string Mismatch(string jsonPointer, FlowMarks marks) => marks switch
+    {
+        { Rate: true, Duration: false } => $"The field '{jsonPointer}' is marked as a rate, not a duration.",
+        { Rate: false, Duration: true } => $"The field '{jsonPointer}' is marked as a duration, not a rate.",
+        { Rate: true, Duration: true } => $"The schema marks the field '{jsonPointer}' both as a duration and as a rate.",
+        _ => $"No schema says with «x-flujo» whether the field '{jsonPointer}' is a duration or a rate.",
+    };
+
     private long MinimumUnitsPerWritten(string jsonPointer, Unit[] units)
     {
-        var name = NameWithUnit(jsonPointer);
+        var field = NamePointer(jsonPointer);
+        var name = field.AsSpan(field.LastIndexOf('/') + 1);
         if (name.EndsWith(WorldSuffix, StringComparison.Ordinal))
         {
             name = name[..^WorldSuffix.Length];
@@ -110,7 +137,8 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
         foreach (var unit in units)
         {
-            if (name.EndsWith(unit.Suffix, StringComparison.Ordinal) && !IsQuotient(name[..^unit.Suffix.Length], unit.Suffix))
+            if (name.EndsWith(unit.Suffix, StringComparison.Ordinal)
+                && !(unit.MayBeQuotient && IsQuotient(name[..^unit.Suffix.Length])))
             {
                 return unit.MinimumUnits;
             }
@@ -120,7 +148,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     }
 
     // An element of a list has no name of its own: the nearest list that has one carries the unit.
-    private ReadOnlySpan<char> NameWithUnit(string jsonPointer)
+    private string NamePointer(string jsonPointer)
     {
         var field = jsonPointer;
         var slash = field.LastIndexOf('/');
@@ -130,14 +158,11 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
             slash = field.LastIndexOf('/');
         }
 
-        return field.AsSpan(slash + 1);
+        return field;
     }
 
-    private static bool IsQuotient(ReadOnlySpan<char> numerator, string unitSuffix)
-    {
-        var symbol = numerator[(numerator.LastIndexOf('_') + 1)..].ToString();
-        return Array.IndexOf(UnitSymbols, symbol) >= 0 || (symbol == TonneSymbol && unitSuffix == HourSuffix);
-    }
+    private static bool IsQuotient(ReadOnlySpan<char> numerator) =>
+        Array.IndexOf(UnitSymbols, numerator[(numerator.LastIndexOf('_') + 1)..].ToString()) >= 0;
 
     /// <returns>The number as written in the file; null if the node is not a number.</returns>
     private static string? NumberText(JsonNode? node) =>
@@ -169,7 +194,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return null;
     }
 
-    private static string? ReadDecimalFactor(string number, out Ratio factor)
+    private static string? ReadExactRatio(string number, out Ratio factor)
     {
         factor = default;
         if (!DecimalText.TryParse(number, out var numerator, out var denominator))
@@ -213,7 +238,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
     private static bool FitsInLong(BigInteger value) => value >= long.MinValue && value <= long.MaxValue;
 
-    private readonly record struct Unit(string Suffix, long MinimumUnits);
+    private readonly record struct Unit(string Suffix, long MinimumUnits, bool MayBeQuotient = true);
 
     /// <summary>Reads the text of a JSON number as an exact fraction: neither double nor decimal, which round.</summary>
     private static class DecimalText

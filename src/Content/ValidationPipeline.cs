@@ -92,6 +92,8 @@ public static class ValidationPipeline
             return new TableCheck(table, null, [unusable]);
         }
 
+        // Typing reads the same document, and asks the schema what its times are.
+        table.Data?.Document.DescribeWith(linked.File);
         var schema = new SchemaTree(linked.File);
         return new TableCheck(table, schema,
         [
