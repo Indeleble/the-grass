@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using TheGrass.Simulation.Content;
 
 namespace TheGrass.Content;
@@ -21,6 +22,9 @@ public sealed class ContentLoader(
 
     // Stands for an absent schema, so that its table still exists for the others.
     private const string NoSchema = "{}";
+
+    // The default encoding would silently replace what is not UTF-8.
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     /// <exception cref="ContentLoadException">Any file has errors: there is no content then.</exception>
     /// <exception cref="InvalidOperationException">The validators cannot be ordered.</exception>
@@ -90,15 +94,32 @@ public sealed class ContentLoader(
     private string? ReadText(string path, List<ContentError> errors)
     {
         var fullPath = Path.Combine(folder, path);
-        if (File.Exists(fullPath))
+        if (!File.Exists(fullPath))
         {
-            // Drops the byte order mark some editors write.
-            return File.ReadAllText(fullPath);
+            errors.Add(WholeFileError(path, ErrorMessages.FileAbsent));
+            return null;
         }
 
-        errors.Add(new ContentError(path, null, FileReport.RootKey, ErrorMessages.FileAbsent));
-        return null;
+        ReadOnlySpan<byte> bytes = File.ReadAllBytes(fullPath);
+
+        // Some editors write a byte order mark: it is not part of the text.
+        if (bytes.StartsWith(Encoding.UTF8.Preamble))
+        {
+            bytes = bytes[Encoding.UTF8.Preamble.Length..];
+        }
+
+        try
+        {
+            return StrictUtf8.GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            errors.Add(WholeFileError(path, ErrorMessages.NotUtf8));
+            return null;
+        }
     }
+
+    private static ContentError WholeFileError(string path, string reason) => new(path, null, FileReport.RootKey, reason);
 
     private sealed record ReadTable(TableBinding Binding, TableSource Source, IReadOnlyList<ContentError> Errors);
 }

@@ -20,18 +20,18 @@ public sealed class TableBinding
     private const string Id = "id";
     private const string SchemaExtension = ".schema.json";
 
-    private readonly Func<IReadOnlyList<SourceEntry>, ICollection<ContentError>, object> _typed;
+    private readonly Func<ContentFile, ICollection<ContentError>, object?> _build;
 
     private TableBinding(
         string table,
         string dataPath,
         SchemaMigrations migrations,
-        Func<IReadOnlyList<SourceEntry>, ICollection<ContentError>, object> typed)
+        Func<ContentFile, ICollection<ContentError>, object?> build)
     {
         Table = table;
         DataPath = dataPath;
         Migrations = migrations;
-        _typed = typed;
+        _build = build;
     }
 
     internal string Table { get; }
@@ -51,42 +51,49 @@ public sealed class TableBinding
     public static TableBinding Of<T>(
         string table, string dataPath, SchemaMigrations migrations, Func<SourceEntry, ICollection<ContentError>, T> build)
         where T : IContentRecord =>
-        new(table, dataPath, migrations, (entries, errors) => new ContentTable<T>(entries
-            .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), ContentLoader.BaseOrigin))
-            .ToList()));
+        new(table, dataPath, migrations, (data, errors) =>
+        {
+            // Typed before the table is made, so that only what the table rejects is caught there.
+            var typed = EntriesOf(table, data, errors)
+                .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), ContentLoader.BaseOrigin))
+                .ToList();
+            return TableOf(typed, table, data.File, errors);
+        });
 
     /// <param name="data">The data file of the table, already valid for its schema.</param>
     /// <param name="errors">Receives what only typing the entries finds.</param>
     /// <returns>The typed table; null if it cannot be built.</returns>
-    internal object? Build(ContentFile data, ICollection<ContentError> errors)
+    internal object? Build(ContentFile data, ICollection<ContentError> errors) => _build(data, errors);
+
+    // The typed table rejects ids that a schema may have let through.
+    private static ContentTable<T>? TableOf<T>(
+        List<ContentEntry<T>> entries, string table, string file, ICollection<ContentError> errors)
     {
-        var entries = EntriesOf(data, errors);
         try
         {
-            return _typed(entries, errors);
+            return new ContentTable<T>(entries);
         }
-        // The typed table rejects ids that a schema may have let through.
         catch (ArgumentException exception)
         {
-            errors.Add(new ContentError(data.File, null, Table, ErrorMessages.TableRejected(exception.Message)));
+            errors.Add(new ContentError(file, null, table, ErrorMessages.TableRejected(exception.Message)));
             return null;
         }
     }
 
     // A schema may ask for none of this, and the typed table cannot do without it.
-    private List<SourceEntry> EntriesOf(ContentFile data, ICollection<ContentError> errors)
+    private static List<SourceEntry> EntriesOf(string table, ContentFile data, ICollection<ContentError> errors)
     {
         var report = new FileReport(data.File, data.Document);
         var entries = new List<SourceEntry>();
-        if ((data.Document.Root as JsonObject)?[Table] is not JsonArray list)
+        if ((data.Document.Root as JsonObject)?[table] is not JsonArray list)
         {
-            errors.Add(report.AbsentFromRoot(Table, ErrorMessages.EntryListAbsent));
+            errors.Add(report.AbsentFromRoot(table, ErrorMessages.EntryListAbsent));
             return entries;
         }
 
         var quantities = new QuantityConverter(data.File, data.Document);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        var listPointer = SchemaTree.Child(string.Empty, Table);
+        var listPointer = SchemaTree.Child(string.Empty, table);
         for (var index = 0; index < list.Count; index++)
         {
             var pointer = $"{listPointer}/{index}";
