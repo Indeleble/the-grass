@@ -1,13 +1,13 @@
 # Historia 009: Limpieza del azar
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/azar-determinista-009-limpieza-del-azar
+> **Rama**: sesion/dev-azar-009
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), determinismo
@@ -50,6 +50,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~KeyedRandomStatisticsTests|FullyQualifiedName~RollPurposeRegistryTests|FullyQualifiedName~KeyedDistributionsTests"`
+- `RollPurpose_HasNoPublicConstructorNorSetter`: `Assert.Empty() Failure: Collection: [Void .ctor(UInt64)]`
+- `Registry_HasNoPublicMethodThatTakesAHashFunction`: `Assert.DoesNotContain() Failure: Filter matched in collection` (`Func<string, ulong> hash`)
+- `Uniformity_SourceMoreRegularThanChance_IsRejected`: `Measurement { ... Statistic = 0,012288, Limit = 347,7, Passed = True }`
+- `LowBitsUniformity_*`: `NotImplementedException` en `StatisticalBattery.LowBitsUniformity`
+- `NeighborCorrelation_*` por la tercera palabra y las diagonales, `Run_WholeBattery_ChecksBothEnds…` y el resto de `Run_*`: `NotImplementedException` en `StatisticalBattery.KeyAt`
+
+Sin fallo inicial (criterios que endurecen o documentan código que ya funciona):
+- TD-044: `RealDraws_WithoutIndex_AreTheFirstRoll` (6 claves) pasa. Comprobado que detecta la rotura: con `UnitBelow(..., uint index = 1)` fallan los 6 casos; cambio revertido.
+- TD-045: solo comentario.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

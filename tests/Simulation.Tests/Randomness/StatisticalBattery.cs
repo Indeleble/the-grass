@@ -4,22 +4,27 @@ using System.Linq;
 
 namespace TheGrass.Simulation.Tests.Randomness;
 
-/// <summary>The part of a key that varies between rolls: entity, day and roll index.</summary>
-public readonly record struct SampleKey(ulong Entity, ulong Day, uint Index);
+/// <summary>The part of a key that varies between rolls: entity, day, roll index and third word.</summary>
+public readonly record struct SampleKey(ulong Entity, ulong Day, uint Index, ulong ThirdWord = 0);
 
-/// <summary>The component that takes consecutive values while the other two stay fixed.</summary>
-public enum KeyAxis
+/// <summary>
+/// The components of a key that take consecutive values together while the others stay fixed: one is an axis,
+/// two are a diagonal.
+/// </summary>
+[Flags]
+public enum KeyAxes
 {
-    Entity,
-    Day,
-    Index,
+    Entity = 1,
+    Day = 2,
+    Index = 4,
+    ThirdWord = 8,
 }
 
 /// <summary>The 64 bits a source of randomness gives for a key.</summary>
 public delegate ulong RollSource(SampleKey key);
 
-/// <summary>One statistic of the battery along one axis, with the largest value it accepts.</summary>
-public sealed record Measurement(KeyAxis Axis, double Statistic, double Limit)
+/// <summary>One statistic of the battery along some axes, with the largest value it accepts.</summary>
+public sealed record Measurement(string Check, KeyAxes Axes, double Statistic, double Limit)
 {
     public bool Passed => Statistic <= Limit;
 }
@@ -30,6 +35,12 @@ public static class StatisticalBattery
     public const int SampleSize = 1_000_000;
 
     public const int IntervalCount = 256;
+
+    public const string HighBits = "uniformity of the high bits";
+
+    public const string LowBits = "uniformity of the low bits";
+
+    public const string Correlation = "correlation of neighbors";
 
     // Technical tolerances of the test, not balance values. Both are set by how often an ideal source would
     // exceed them, about once in 10,000: the seed is fixed, so a run never flickers.
@@ -48,37 +59,41 @@ public static class StatisticalBattery
     private const double UnitScale = 1.0 / 18446744073709551616.0;
 
     /// <summary>Chi-square of the rolls of consecutive keys over equal intervals of the 64-bit range.</summary>
-    public static Measurement Uniformity(RollSource source, KeyAxis axis)
+    public static Measurement Uniformity(RollSource source, KeyAxes axes)
     {
         var observed = new int[IntervalCount];
         for (var step = 0; step < SampleSize; step++)
         {
-            observed[source(KeyAt(axis, step)) >> IntervalShift]++;
+            observed[source(KeyAt(axes, step)) >> IntervalShift]++;
         }
 
         const double Expected = (double)SampleSize / IntervalCount;
         var chiSquare = observed.Sum(count => (count - Expected) * (count - Expected) / Expected);
-        return new Measurement(axis, chiSquare, MaxChiSquare);
+        return new Measurement(HighBits, axes, chiSquare, MaxChiSquare);
     }
 
-    /// <summary>Absolute correlation between the rolls of keys that are neighbors along an axis.</summary>
-    public static Measurement NeighborCorrelation(RollSource source, KeyAxis axis)
+    /// <summary>The same chi-square over the values of the lowest bits.</summary>
+    public static Measurement LowBitsUniformity(RollSource source, KeyAxes axes) =>
+        throw new NotImplementedException();
+
+    /// <summary>Absolute correlation between the rolls of keys that are neighbors along some axes.</summary>
+    public static Measurement NeighborCorrelation(RollSource source, KeyAxes axes)
     {
         // One value more than the sample, so that there are SampleSize pairs of neighbors.
         var values = new double[SampleSize + 1];
         for (var step = 0; step < values.Length; step++)
         {
-            values[step] = source(KeyAt(axis, step)) * UnitScale;
+            values[step] = source(KeyAt(axes, step)) * UnitScale;
         }
 
         var correlation = Pearson(values.AsSpan(0, SampleSize), values.AsSpan(1, SampleSize));
-        return new Measurement(axis, Math.Abs(correlation), MaxCorrelation);
+        return new Measurement(Correlation, axes, Math.Abs(correlation), MaxCorrelation);
     }
 
     /// <summary>Every check along every axis.</summary>
     public static IReadOnlyList<Measurement> Run(RollSource source)
     {
-        var axes = Enum.GetValues<KeyAxis>();
+        var axes = Enum.GetValues<KeyAxes>();
         return
         [
             .. axes.Select(axis => Uniformity(source, axis)),
@@ -86,16 +101,16 @@ public static class StatisticalBattery
         ];
     }
 
-    // Entities and days count from 1, as ids and dates do; roll indices count from 0.
-    private static SampleKey KeyAt(KeyAxis axis, int step)
+    // Entities, days and third words count from 1, as ids and dates do; roll indices count from 0.
+    private static SampleKey KeyAt(KeyAxes axes, int step)
     {
         var first = new SampleKey(Entity: 1, Day: 1, Index: 0);
-        return axis switch
+        return axes switch
         {
-            KeyAxis.Entity => first with { Entity = first.Entity + (ulong)step },
-            KeyAxis.Day => first with { Day = first.Day + (ulong)step },
-            KeyAxis.Index => first with { Index = first.Index + (uint)step },
-            _ => throw new ArgumentOutOfRangeException(nameof(axis)),
+            KeyAxes.Entity => first with { Entity = first.Entity + (ulong)step },
+            KeyAxes.Day => first with { Day = first.Day + (ulong)step },
+            KeyAxes.Index => first with { Index = first.Index + (uint)step },
+            _ => throw new NotImplementedException(),
         };
     }
 
