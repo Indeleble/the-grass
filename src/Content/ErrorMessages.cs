@@ -64,8 +64,17 @@ internal static class ErrorMessages
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
-    public static string RepeatedParameter(string firstFile, int firstLine) =>
-        string.Create(CultureInfo.InvariantCulture, $"parámetro repetido: ya está en {firstFile}:{firstLine}");
+    /// <param name="firstFile">The file that already has the parameter.</param>
+    /// <param name="firstLine">Its line there, which is that of the migrated tree if it was migrated.</param>
+    /// <param name="firstMigratedFrom">The version that file was migrated from; null if it was not.</param>
+    public static string RepeatedParameter(string firstFile, int firstLine, long? firstMigratedFrom)
+    {
+        var migration = firstMigratedFrom is { } read
+            ? string.Create(CultureInfo.InvariantCulture, $", que se migró desde «{SchemaValidator.SchemaVersion}» {read}")
+            : string.Empty;
+        return string.Create(
+            CultureInfo.InvariantCulture, $"parámetro repetido: ya está en {firstFile}:{firstLine}{migration}");
+    }
 
     public static string UnknownCitation(string key) => $"la clave citada «{key}» no existe";
 
