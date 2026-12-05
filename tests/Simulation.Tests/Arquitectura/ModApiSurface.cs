@@ -335,11 +335,17 @@ internal static class ModApiSurface
         _ => Convert.ToString(value, CultureInfo.InvariantCulture)!,
     };
 
-    private static string Escape(string text) => text
-        .Replace("\\", "\\\\", StringComparison.Ordinal)
-        .Replace("\"", "\\\"", StringComparison.Ordinal)
-        .Replace("\r", "\\r", StringComparison.Ordinal)
-        .Replace("\n", "\\n", StringComparison.Ordinal);
+    private static string Escape(string text) => string.Concat(text.Select(Escape));
+
+    private static string Escape(char character) => character switch
+    {
+        '\\' => "\\\\",
+        '"' => "\\\"",
+        '\r' => "\\r",
+        '\n' => "\\n",
+        _ when char.IsControl(character) => string.Create(CultureInfo.InvariantCulture, $"\\u{(int)character:x4}"),
+        _ => character.ToString(),
+    };
 }
 
 /// <summary>The values the compiler writes in its nullability metadata.</summary>
