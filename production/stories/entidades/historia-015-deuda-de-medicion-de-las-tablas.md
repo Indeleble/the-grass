@@ -56,6 +56,15 @@ Append_OfMarks_CostsAtMostATenthMoreThanWritingTheRowDirectly [FAIL]
   Append of Boolean: median 7,75 ns/row · Direct append of Boolean: median 5,11 ns/row
   Append costs 51,5 % more than a direct write.
 ```
+
+Esa referencia directa no tenía el ancho por fila del almacenamiento real, así que sumaba un coste ajeno a `InsertAt`. Se corrigió la referencia (segundo commit de test) y se repitió con el mismo código: sigue en rojo.
+
+```
+Append of Id: median 10,12 ns/row · Direct append of Id: median 5,41 ns/row
+Append costs 87,1 % more than a direct write.
+Append of Boolean: median 13,58 ns/row · Direct append of Boolean: median 8,57 ns/row
+Append costs 58,5 % more than a direct write.
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

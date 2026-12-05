@@ -211,13 +211,15 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
         output.WriteLine($"{what}: median {Median(values):F2} {unit} (min {values.Min():F2}, max {values.Max():F2})");
 
     /// <summary>
-    /// The append as it was before it went through <c>InsertAt</c>, with the same fields and checks: what
-    /// the real one is compared against.
+    /// The append as it was before it went through <c>InsertAt</c>, with the same fields, row width and
+    /// checks, so that the path is the only difference with the real one.
     /// </summary>
-    private sealed class DirectAppendStorage<T>
+    private sealed class DirectAppendStorage<T>(int width = 1)
         where T : struct
     {
         private T[] _values = [];
+
+        private int Width { get; } = width;
 
         public int Count { get; private set; }
 
@@ -232,9 +234,10 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
 
         private void ReserveRow()
         {
-            if (Count == _values.Length)
+            if (Count * Width == _values.Length)
             {
-                Array.Resize(ref _values, Math.Max(4, checked(Count * 2)));
+                var capacityRows = Math.Max(4, checked(Count * 2));
+                Array.Resize(ref _values, checked(capacityRows * Width));
             }
         }
 
@@ -242,7 +245,7 @@ public sealed class TablePerformanceTests(ITestOutputHelper output)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(row);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Count);
-            return _values.AsSpan(row, 1);
+            return _values.AsSpan(row * Width, Width);
         }
     }
 
