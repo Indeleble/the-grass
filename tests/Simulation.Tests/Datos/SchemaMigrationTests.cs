@@ -269,6 +269,109 @@ public class SchemaMigrationTests
         Assert.Equal(6, migrated.LineOf("/recursos/0/peso_g"));
     }
 
+    // CA-RC018-1: the reason names the version of the file, not that of the step that failed.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TryMigrate_StepThatThrows_FailsNamingFileAndStartingVersion(int fileVersion)
+    {
+        var migrations = new SchemaMigrations(3);
+        migrations.Register(1, _ => { });
+        migrations.Register(2, _ => throw new InvalidOperationException("boom"));
+
+        var succeeded = migrations.TryMigrate(File, Read(WithVersion(fileVersion)), out var migrated, out var error);
+
+        Assert.False(succeeded);
+        Assert.Null(migrated);
+        Assert.Equal(
+            new ContentError(
+                File,
+                2,
+                "version_esquema",
+                $"la migración desde «version_esquema» {fileVersion} ha fallado en el paso 2→3 (InvalidOperationException: boom)"),
+            error);
+    }
+
+    // CA-RC018-1: what a step does with a file that lacks, or gives another shape to, what it expects.
+    [Theory]
+    [InlineData("{ \"version_esquema\": 1 }")]
+    [InlineData("{ \"version_esquema\": 1, \"recursos\": 7 }")]
+    [InlineData("{ \"version_esquema\": 1, \"recursos\": [ null ] }")]
+    [InlineData("{ \"version_esquema\": 1, \"recursos\": [ {} ], \"extra\": 0 }")]
+    public void TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile(string text)
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, root =>
+        {
+            var entry = root["recursos"]!.AsArray()[0]!.AsObject();
+            entry["masa_g"] = (long)entry["peso_g"]!;
+        });
+
+        var succeeded = migrations.TryMigrate(File, Read(text), out var migrated, out var error);
+
+        Assert.False(succeeded);
+        Assert.Null(migrated);
+        Assert.Equal((File, 1, "version_esquema"), (error!.File, error.Line!.Value, error.Key));
+        Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado en el paso 1→2 (", error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-RC018-1: a value that cannot be written only fails once the step has returned, so no step is blamed.
+    [Fact]
+    public void TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, root => root["masa_kg"] = double.NaN);
+
+        var succeeded = migrations.TryMigrate(File, Read(WithVersion(1)), out var migrated, out var error);
+
+        Assert.False(succeeded);
+        Assert.Null(migrated);
+        Assert.Equal(File, error!.File);
+        Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado (", error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-RC018-1: an error is one line, even when the message of the exception is not.
+    [Fact]
+    public void TryMigrate_StepThatThrowsWithAMessageOfSeveralLines_GivesAReasonOfOneLine()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, _ => throw new InvalidOperationException("uno\r\ndos\ntres"));
+
+        Assert.False(migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error));
+
+        Assert.Equal("la migración desde «version_esquema» 1 ha fallado en el paso 1→2 (InvalidOperationException: uno dos tres)", error.Reason);
+    }
+
+    // CA-RC018-2
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(int.MaxValue)]
+    public void Register_StepThatCouldNeverRun_IsRejected(int fromVersion)
+    {
+        var migrations = new SchemaMigrations(3);
+
+        var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => migrations.Register(fromVersion, _ => { }));
+
+        Assert.Equal("fromVersion", thrown.ParamName);
+    }
+
+    // CA-RC018-2: both ends of the accepted range.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Register_StepBelowTheCurrentVersion_IsAccepted(int fromVersion)
+    {
+        var migrations = new SchemaMigrations(3);
+
+        var thrown = Record.Exception(() => migrations.Register(fromVersion, _ => { }));
+
+        Assert.Null(thrown);
+    }
+
     private static SchemaMigrations ToVersion2()
     {
         var migrations = new SchemaMigrations(2);

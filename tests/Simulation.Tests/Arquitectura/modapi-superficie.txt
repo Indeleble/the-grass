@@ -1,3 +1,4 @@
+# version 0.1.0
 TheGrass.ModApi.ModApiInfo field const System.String Version
 TheGrass.ModApi.ModApiInfo type static class
 TheGrass.ModApi.Numerics.DetMath field const System.Int32 Version

@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Lista (reabierta por el triaje de deuda del 2026-12-04) · **Historias**: 19 (16 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
+> **Capa**: Base · **Estado**: Lista (reabierta por el triaje de deuda del 2026-12-04) · **Historias**: 19 (17 hechas, 2 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general
@@ -46,7 +46,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado el 2026-12-03, D1) cierra qué tipos ex
 | 011 | [Test de superficie de `ModApi`](../stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md) · S | Integración | Hecha (2026-12-04; sin cambios en la simulación, sin soak) | 0021, 0004 |
 | 015 | [Test de arquitectura: otras puertas a las matemáticas no deterministas](../stories/numeros-exactos/historia-015-test-arquitectura-huecos-double-y-vectores.md) · S · tras la 005 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004 |
 | 016 | [Test de arquitectura: `Complex`, `Half`, `NFloat`, `BigInteger.Log` y otras puertas al reloj, al azar y al hash](../stories/numeros-exactos/historia-016-test-arquitectura-complex-half-nfloat.md) · M · tras la 015 y la 006 (decisión del usuario, 2026-12-04) | Lógica | Hecha (2026-12-04; solo tests, sin soak) | 0004, 0005 |
-| 017 | [La superficie de `ModApi` obliga a subir la versión](../stories/numeros-exactos/historia-017-version-de-modapi-vigilada.md) · S · deuda, antes de azar-determinista 008 | Integración | Lista | 0021 |
+| 017 | [La superficie de `ModApi` obliga a subir la versión](../stories/numeros-exactos/historia-017-version-de-modapi-vigilada.md) · S · deuda, antes de azar-determinista 008 | Integración | Hecha (2026-12-05; solo tests, sin soak) | 0021 |
 | 018 | [Limpieza del comprobador de APIs prohibidas](../stories/numeros-exactos/historia-018-limpieza-del-comprobador-de-apis.md) · M · deuda | Lógica | Lista | 0004, 0005 |
 | 019 | [Limpieza de los tests numéricos](../stories/numeros-exactos/historia-019-limpieza-de-tests-numericos.md) · S · deuda | Lógica | Lista | 0004 |
 
@@ -69,4 +69,4 @@ Notas de la división (2026-12-03):
 - /soak-test sin regresiones si la épica toca la simulación (cuando exista `tools/SimCli`)
 
 ## Cierre
-Cerrada el 2026-12-04 con sus 16 historias hechas y reabierta el mismo día para las historias de deuda 017 a 019. Quedan pendientes fuera de ella: el soak de las historias que cambian la simulación (cuando exista `tools/SimCli`) y los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli), que no tienen historia.
+Cerrada el 2026-12-04 con sus 16 historias hechas y reabierta el mismo día para las historias de deuda 017 a 019 (017 hecha el 2026-12-05; pendientes 018 y 019). Quedan pendientes fuera de ella: el soak de las historias que cambian la simulación (cuando exista `tools/SimCli`) y los criterios 2, 3 y 5 de ADR-0004 (otra CPU, juego exportado, hash de SimCli), que no tienen historia.
