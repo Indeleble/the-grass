@@ -21,6 +21,9 @@ public class ForbiddenClockAndRandomTests
     private const string ComparerHash = "System.StringComparer.GetHashCode";
     private const string EqualityHash = "System.Collections.Generic.EqualityComparer<System.String>.GetHashCode";
     private const string HashCodeType = "System.HashCode";
+    private const string TextInterfaceHash = "System.Collections.Generic.IEqualityComparer<System.String>.GetHashCode";
+    private const string PlainInterfaceHash = "System.Collections.IEqualityComparer.GetHashCode";
+    private const string TextHolderHash = "GetHashCode of a tuple or record holding text";
 
     private static readonly Assembly Fixtures = typeof(ForbiddenClockAndRandomTests).Assembly;
 
@@ -105,6 +108,67 @@ public class ForbiddenClockAndRandomTests
         var read = IlReader.Read(body.GetILAsByteArray()!);
 
         Assert.Contains(read, instruction => instruction.OpCode == ILOpCode.Ldloc && instruction.VariableIndex > byte.MaxValue);
+    }
+
+    [Theory]
+    [InlineData(nameof(ErasedTextHashFixture.InObjectLocal), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.LiteralInObjectLocal), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.AssignedInOneBranch), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.AssignedLaterInALoop), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.InReassignedObjectParameter), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.CopiedBetweenLocals), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.InGenericLocal), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.AsGenericArgument), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.AsReferenceConstrainedArgument), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.AsGenericDelegate), StringHash)]
+    [InlineData(nameof(ErasedTextHashFixture.InGenericType), StringHash)]
+    public void TextHashedAfterLosingItsStaticType_IsReported(string method, string api)
+    {
+        AssertReported(typeof(ErasedTextHashFixture), method, ForbiddenUseKind.Instruction, api);
+    }
+
+    [Theory]
+    [InlineData(nameof(ComparerInterfaceHashFixture.Generic), TextInterfaceHash)]
+    [InlineData(nameof(ComparerInterfaceHashFixture.GenericFromAParameter), TextInterfaceHash)]
+    [InlineData(nameof(ComparerInterfaceHashFixture.GenericAsDelegate), TextInterfaceHash)]
+    [InlineData(nameof(ComparerInterfaceHashFixture.NonGeneric), PlainInterfaceHash)]
+    [InlineData(nameof(ComparerInterfaceHashFixture.NonGenericFromAParameter), PlainInterfaceHash)]
+    [InlineData(nameof(ComparerInterfaceHashFixture.NonGenericOverATextTuple), PlainInterfaceHash)]
+    public void TextHashThroughComparerInterface_IsReported(string method, string api)
+    {
+        AssertReported(typeof(ComparerInterfaceHashFixture), method, ForbiddenUseKind.Instruction, api);
+    }
+
+    [Theory]
+    [InlineData(nameof(TextHolderHashFixture.Tuple))]
+    [InlineData(nameof(TextHolderHashFixture.TupleParameter))]
+    [InlineData(nameof(TextHolderHashFixture.NestedTuple))]
+    [InlineData(nameof(TextHolderHashFixture.LongTuple))]
+    [InlineData(nameof(TextHolderHashFixture.NullableTuple))]
+    [InlineData(nameof(TextHolderHashFixture.ReferenceTuple))]
+    [InlineData(nameof(TextHolderHashFixture.BoxedTuple))]
+    [InlineData(nameof(TextHolderHashFixture.TupleAsGenericArgument))]
+    [InlineData(nameof(TextHolderHashFixture.Record))]
+    [InlineData(nameof(TextHolderHashFixture.RecordStruct))]
+    [InlineData(nameof(TextHolderHashFixture.RecordInObjectLocal))]
+    [InlineData(nameof(TextHolderHashFixture.RecordAsDelegate))]
+    [InlineData(nameof(TextHolderHashFixture.RecordHoldingATuple))]
+    [InlineData(nameof(TextHolderHashFixture.RecordInheritingTheText))]
+    [InlineData(nameof(TextHolderHashFixture.GenericRecord))]
+    public void HashOfATupleOrRecordWithText_IsReported(string method)
+    {
+        AssertReported(typeof(TextHolderHashFixture), method, ForbiddenUseKind.Instruction, TextHolderHash);
+    }
+
+    [Theory]
+    [InlineData(typeof(ErasedNumberHashFixture))]
+    [InlineData(typeof(AllowedComparerInterfaceFixture))]
+    [InlineData(typeof(AllowedHolderHashFixture))]
+    public void HashThatReachesNoText_IsNotReported(Type type)
+    {
+        var found = FindWithNested(type);
+
+        Assert.Empty(found);
     }
 
     [Fact]

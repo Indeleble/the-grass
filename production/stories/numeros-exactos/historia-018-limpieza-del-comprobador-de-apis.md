@@ -49,6 +49,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+- TD-001 y TD-021, `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: 37 con error, 1652 superados.
+  - `TextHashedAfterLosingItsStaticType_IsReported` (11 casos), `TextHashThroughComparerInterface_IsReported` (6) y `HashOfATupleOrRecordWithText_IsReported` (15): `Assert.Contains() Failure: Item not found in collection`.
+  - `ModApi_SoloReferenciaEnsambladosPermitidos` y `ReferenciaFueraDeLaLista_SeMarca` (4): `System.NotImplementedException`.
+- Sin fallo inicial (cubren código que ya funcionaba o son refactor); se comprobó que fallan al romper el comportamiento y se restauró:
+  - TD-002, índice de variable ancha leído como un byte: `StringHashCode_IsReportedThroughAnyControlFlow("BeyondByteVariables")` → `Item not found in collection`; `WideVariableFixture_HasMoreLocalsThanAByteCanIndex` → `Filter not matched`.
+  - TD-002, sin sembrar la pila de los filtros: el escaneo cae con `ArgumentOutOfRangeException`. Operandos de `switch` mal medidos: cae con `KeyNotFoundException`. En ambos casos fallan los cuatro casos, porque el escaneo recorre el ensamblado entero.
+  - TD-003, con `System.Int64` añadido a los tipos prohibidos: fallan los dos casos de `ProductionAssembly_HasNoForbiddenUse` (`Collection was not empty`).
+  - TD-004 y TD-022 (refactor): 1644 tests en verde (1646 antes; cuatro tests duplicados pasan a dos casos).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

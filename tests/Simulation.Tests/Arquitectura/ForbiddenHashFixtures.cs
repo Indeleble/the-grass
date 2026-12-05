@@ -1,9 +1,213 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace TheGrass.Simulation.Tests.Arquitectura;
 
 // Deliberate violations and look-alikes: they only exist so the IL tracking has something to follow.
+
+// A text held where its static type no longer says so.
+internal static class ErasedTextHashFixture
+{
+    public static int InObjectLocal(string text)
+    {
+        object held = text;
+        return held.GetHashCode();
+    }
+
+    public static int LiteralInObjectLocal()
+    {
+        object held = "a";
+        return held.GetHashCode();
+    }
+
+    public static int AssignedInOneBranch(bool first, string text, object other)
+    {
+        object held = other;
+        if (first)
+        {
+            held = text;
+        }
+
+        return held.GetHashCode();
+    }
+
+    // The store comes after the hash in the IL, and reaches it through the back edge.
+    public static int AssignedLaterInALoop(string text, object other)
+    {
+        object held = other;
+        var sum = 0;
+        for (var turn = 0; turn < 2; turn++)
+        {
+            sum += held.GetHashCode();
+            held = text;
+        }
+
+        return sum;
+    }
+
+    public static int InReassignedObjectParameter(object held, string text)
+    {
+        held = text;
+        return held.GetHashCode();
+    }
+
+    public static int CopiedBetweenLocals(string text)
+    {
+        object first = text;
+        object second = first;
+        return second.GetHashCode() + first.GetHashCode();
+    }
+
+    public static int InGenericLocal<T>(string text)
+    {
+        T held = (T)(object)text;
+        return held!.GetHashCode();
+    }
+
+    public static int AsGenericArgument(string text) => GenericHasher.Of(text);
+
+    public static int AsReferenceConstrainedArgument(string text) => GenericHasher.OfReference(text);
+
+    public static Func<string, int> AsGenericDelegate() => GenericHasher.Of<string>;
+
+    public static int InGenericType(string text) => new GenericHolder<string>(text).Hash();
+}
+
+internal static class ErasedNumberHashFixture
+{
+    public static int InObjectLocal(int number)
+    {
+        object held = number;
+        return held.GetHashCode();
+    }
+
+    public static int AsGenericArgument(int number) => GenericHasher.Of(number);
+
+    public static int InGenericType(int number) => new GenericHolder<int>(number).Hash();
+
+    public static int GenericThatDoesNotHash(string text) => GenericHasher.Ignore(text);
+
+    // The local that held the text is not the one that is hashed.
+    public static int NextToATextLocal(string text, object other)
+    {
+        object held = text;
+        object hashed = other;
+        return hashed.GetHashCode() + (held is null ? 0 : 1);
+    }
+}
+
+internal static class GenericHasher
+{
+    public static int Of<T>(T value) => value!.GetHashCode();
+
+    public static int OfReference<T>(T value)
+        where T : class => value.GetHashCode();
+
+    public static int Ignore<T>(T value) => value is null ? 0 : 1;
+}
+
+internal sealed class GenericHolder<T>(T value)
+{
+    public int Hash() => value!.GetHashCode();
+}
+
+internal static class ComparerInterfaceHashFixture
+{
+    public static int Generic(string text) => ((IEqualityComparer<string>)StringComparer.Ordinal).GetHashCode(text);
+
+    public static int GenericFromAParameter(IEqualityComparer<string> comparer, string text) => comparer.GetHashCode(text);
+
+    public static Func<string, int> GenericAsDelegate(IEqualityComparer<string> comparer) => comparer.GetHashCode;
+
+    public static int NonGeneric(string text) => ((IEqualityComparer)StringComparer.Ordinal).GetHashCode(text);
+
+    public static int NonGenericFromAParameter(IEqualityComparer comparer, string text) => comparer.GetHashCode(text);
+
+    public static int NonGenericOverATextTuple(IEqualityComparer comparer, string text) => comparer.GetHashCode((text, 1));
+}
+
+internal static class AllowedComparerInterfaceFixture
+{
+    public static int OfNumbers(IEqualityComparer<int> comparer, int number) => comparer.GetHashCode(number);
+
+    public static int NonGenericOfANumber(IEqualityComparer comparer, int number) => comparer.GetHashCode(number);
+
+    public static bool Equality(IEqualityComparer<string> comparer, string text) => comparer.Equals(text, text);
+}
+
+internal static class TextHolderHashFixture
+{
+    public static int Tuple(string text) => (text, 1).GetHashCode();
+
+    public static int TupleParameter((int Count, string Name) pair) => pair.GetHashCode();
+
+    public static int NestedTuple(((string Name, int Count) Inner, int Outer) pair) => pair.GetHashCode();
+
+    public static int LongTuple(string text) => (1, 2, 3, 4, 5, 6, 7, text).GetHashCode();
+
+    public static int NullableTuple((string Name, int Count)? pair) => pair.GetHashCode();
+
+    public static int ReferenceTuple(Tuple<string, int> pair) => pair.GetHashCode();
+
+    public static int BoxedTuple(string text)
+    {
+        object held = (text, 1);
+        return held.GetHashCode();
+    }
+
+    public static int TupleAsGenericArgument(string text) => GenericHasher.Of((text, 1));
+
+    public static int Record(PlainRecordFixture record) => record.GetHashCode();
+
+    public static int RecordStruct(PlainRecordStructFixture record) => record.GetHashCode();
+
+    public static int RecordInObjectLocal(PlainRecordFixture record)
+    {
+        object held = record;
+        return held.GetHashCode();
+    }
+
+    public static Func<int> RecordAsDelegate(PlainRecordFixture record) => record.GetHashCode;
+
+    public static int RecordHoldingATuple(WrappingRecordFixture record) => record.GetHashCode();
+
+    public static int RecordInheritingTheText(DerivedTextRecordFixture record) => record.GetHashCode();
+
+    public static int GenericRecord(GenericRecordFixture<string> record) => record.GetHashCode();
+}
+
+internal static class AllowedHolderHashFixture
+{
+    public static int NumberTuple(int number) => (number, number).GetHashCode();
+
+    public static int NumberRecord(NumberRecordFixture record) => record.GetHashCode();
+
+    public static int GenericRecord(GenericRecordFixture<int> record) => record.GetHashCode();
+
+    // Its hand-written hash is scanned on its own, so asking for it is fine.
+    public static int RecordWithItsOwnHash(StableHashRecordFixture record) => record.GetHashCode();
+
+    public static int SelfReferencingRecord(LinkRecordFixture record) => record.GetHashCode();
+}
+
+internal sealed record WrappingRecordFixture((string Name, int Count) Pair);
+
+internal record TextRecordFixture(string Name);
+
+internal sealed record DerivedTextRecordFixture(string Name, int Count) : TextRecordFixture(Name);
+
+internal sealed record GenericRecordFixture<T>(T Value);
+
+internal sealed record NumberRecordFixture(int Count);
+
+internal sealed record StableHashRecordFixture(string Name)
+{
+    public override int GetHashCode() => Name.Length;
+}
+
+internal sealed record LinkRecordFixture(LinkRecordFixture? Next, int Count);
 
 // Shapes of IL that the tracking has to get through before it reaches the hashed string.
 internal static class ControlFlowHashFixture
