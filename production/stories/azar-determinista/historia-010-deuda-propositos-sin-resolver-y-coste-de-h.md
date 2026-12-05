@@ -24,10 +24,10 @@
 - Límite: medir y anotar el coste de 10⁷ tiradas antes y después.
 
 ## Criterios de aceptación
-- [ ] TD-110: tirar con `default(RollPurpose)` (hash 0) lanza excepción en vez de dar valores.
-- [ ] TD-005: un llamante puede obtener la base de una clave una vez y sacar de ella varias tiradas, con los mismos valores que hoy.
-- [ ] Los vectores dorados no cambian.
-- [ ] Rendimiento: coste anotado de 10⁷ tiradas, con y sin base reutilizada, y del control del hash 0.
+- [x] TD-110: tirar con `default(RollPurpose)` (hash 0) lanza excepción en vez de dar valores. — `KeyedRandomTests.*_OfAnUnresolvedPurpose_Throws`, `KeyedRandomBaseTests.BaseOf_OfAnUnresolvedPurpose_Throws`
+- [x] TD-005: un llamante puede obtener la base de una clave una vez y sacar de ella varias tiradas, con los mismos valores que hoy. — `KeyedRandomBaseTests.OneBase_*`, `BaseOf_*`
+- [x] Los vectores dorados no cambian. — `KeyedRandomTests.Bits_GoldenTable_MatchesBitForBit` sin tocar, en verde
+- [x] Rendimiento: coste anotado de 10⁷ tiradas, con y sin base reutilizada, y del control del hash 0. — Evidencias → Coste
 
 ## Notas de implementación
 - Origen: revisiones de azar-determinista 002 y 009; adelantada el 2026-12-05 (decisión del usuario: centrarse en la deuda).
@@ -53,6 +53,28 @@ N/A — implementar contra los criterios de aceptación
 - `KeyedRandomBaseTests.DefaultBase_*_Throws`: `Expected: typeof(System.InvalidOperationException) · Actual: typeof(System.NotImplementedException)`.
 - `Con error: 23, Superado: 0, Total: 23`.
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"`: `Con error: 0, Superado: 1766, Total: 1766`. `dotnet build` con 0 advertencias; `dotnet format --verify-no-changes` sin cambios.
+
+**Coste de 10⁷ tiradas** (Release, .NET 8, un hilo, mejor de 15 repeticiones; test temporal de medida, no versionado):
+
+| Medida | Antes | Después (dos ejecuciones) |
+|---|---|---|
+| `Bits(key, i)`, una clave | 133,7 ms | 128,9 / 138,1 ms |
+| Una base y `Bits(i)` | — | 10,6 / 10,5 ms |
+| 10⁶ sujetos × 10 tiradas, con una base por sujeto | — | 23,2 / 23,9 ms |
+| 10⁶ sujetos × 10 tiradas, con `Bits(key, i)` | — | 134,7 / 161,1 ms |
+
+El control del hash 0 no se distingue del ruido de la medida (la diferencia antes/después cae dentro de la que hay entre dos ejecuciones iguales).
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- `/dev-story` sin subagentes (ahorro de tokens): implementó la propia sesión.
+
+## Decisiones propias
+- La base es un tipo público `RollBase` en `RollKey.cs`, obtenido con `KeyedRandom.BaseOf(key)`, con `Bits`, `Below` y `Chance`. Las distribuciones reales se sacan con `Distributions` sobre `Bits`; no se duplican en `KeyedDistributions`.
+- `default(RollBase)` lanza `InvalidOperationException`: sin eso tiraría desde la base 0, el mismo fallo silencioso que TD-110. Se marca con un campo `bool`, no con un valor centinela, porque cualquier H de 64 bits es posible.
+- Un propósito de hash 0 lanza `ArgumentException` (parámetro `key`) al calcular H, así que lo heredan `Bits`, `Below`, `Chance`, `BaseOf` y las distribuciones.
+- `ModApi` no cambia: la base no se ofrece a los mods.
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-009-limpieza-del-azar.md
