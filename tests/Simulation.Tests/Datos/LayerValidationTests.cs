@@ -245,6 +245,24 @@ public class LayerValidationTests
         Assert.Equal(["agua", "lena"], Ids(content));
     }
 
+    // Layers are made of entries: what the schema asks of the header of a file does not reach them.
+    [Theory]
+    [InlineData("""
+        "version_esquema": { "const": 3 }
+        """)]
+    [InlineData("""
+        "version_esquema": { "type": "integer", "minimum": 2 }
+        """)]
+    public void TryBuild_SchemaThatConstrainsTheHeader_StillTakesTheEntries(string version)
+    {
+        var schema = Schema.Replace("\"version_esquema\": { \"type\": \"integer\" }", version.Trim());
+
+        var built = LayerValidator.TryBuild(
+            [new LayeredTable(TableName, schema, TypedTable)], [Base()], out _, out var withError);
+
+        Assert.True(built, string.Join('\n', Describe(withError)));
+    }
+
     // CA-RC009-3
     [Theory]
     [InlineData(LayerOperation.Add, """[ { "id": "agua", "masa_g": 0 }, { "id": "lena", "masa_g": 1 } ]""")]
