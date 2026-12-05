@@ -24,13 +24,13 @@
 - Límite: los bucles no buscan por texto.
 
 ## Criterios de aceptación
-- [ ] CA-01: GIVEN un recurso con unidad «toneladas» WHEN se construye THEN se rechaza nombrando el recurso y el campo.
-- [ ] CA-02: masa por unidad 0 o −1 se rechaza; 0,001 se acepta; un recurso en kg con masa 2 se rechaza y con 1 se acepta.
-- [ ] CA-REC001-3: unidades admitidas: los textos `m3`, `kg`, `l`, `pieza`; `M3`, `m³`, ` kg `, vacío o `fanega` se rechazan con `FormatException` `[PREGUNTA: aplicada la recomendada: textos y tipo de excepción]`; `default` de la unidad no es válido.
-- [ ] CA-05 (datos): una cantidad de 2,5 de un recurso en piezas se rechaza al convertir.
-- [ ] CA-REC001-5: masa de una cantidad (F2) exacta en gramos, sin pérdida de resto no declarada.
-- [ ] Determinismo: la asignación de enteros depende solo del conjunto de IDs.
-- [ ] Rendimiento: sin impacto por paso.
+- [x] CA-01: GIVEN un recurso con unidad «toneladas» WHEN se construye THEN se rechaza nombrando el recurso y el campo. — `Create_UnknownUnit_IsRejectedNamingTheResourceAndTheField`
+- [x] CA-02: masa por unidad 0 o −1 se rechaza; 0,001 se acepta; un recurso en kg con masa 2 se rechaza y con 1 se acepta. — `Create_MassPerUnitNotPositive_…`, `Create_MassPerUnitOfOneGram_IsAccepted`, `Create_KilogramResourceWithAnotherMass_…`, `Create_KilogramResourceWithMassOne_IsAccepted`
+- [x] CA-REC001-3: unidades admitidas: los textos `m3`, `kg`, `l`, `pieza`; `M3`, `m³`, ` kg `, vacío o `fanega` se rechazan con `FormatException` `[PREGUNTA: aplicada la recomendada: textos y tipo de excepción]`; `default` de la unidad no es válido. — `Parse_AdmittedText_GivesItsUnit`, `Parse_AnyOtherText_IsAFormatError`, `DefaultUnit_IsNotValid`
+- [x] CA-05 (datos): una cantidad de 2,5 de un recurso en piezas se rechaza al convertir. — `ToMinimumUnits_AmountFinerThanTheMinimumUnit_IsRejected`
+- [x] CA-REC001-5: masa de una cantidad (F2) exacta en gramos, sin pérdida de resto no declarada. — `MassOf_WholeGrams_HasNoRemainder`, `MassOf_FractionOfAGram_IsDeclaredAsRemainder`, `MassOf_ProductBeyondLongWithAResultThatFits_IsExact`, `MassOf_ResultBeyondLong_Overflows`
+- [x] Determinismo: la asignación de enteros depende solo del conjunto de IDs. — `Table_EntriesInAnotherOrder_GetTheSameIntegersAndHash`, `Hash_TagsAndAttributesDeclaredInAnotherOrder_IsTheSame`
+- [x] Rendimiento: sin impacto por paso. — nada de lo añadido se ejecuta por paso (revisión de código; ningún proceso lo usa)
 
 ## Notas de implementación
 - Reutiliza `ContentTable` y los tipos de cantidad de la épica de números. La lectura de JSONC es la historia 002.
@@ -42,7 +42,7 @@
 ## Archivos
 - src/Simulation/Resources/ResourceDefinition.cs
 - src/Simulation/Resources/ResourceUnit.cs
-- src/Simulation/Resources/ResourceAttribute.cs
+- src/Simulation/Resources/ResourceAttributeDefinition.cs
 - src/Simulation/Resources/ResourceMass.cs
 - tests/Simulation.Tests/Recursos/ResourceDefinitionTests.cs
 
@@ -61,7 +61,24 @@ Con error! - Con error: 44, Superado: 0, Omitido: 0, Total: 44
 ```
 Los 44 casos de `ResourceDefinitionTests` fallan por `NotImplementedException` en las firmas vacías.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` → 1723 pasan, 0 fallan, 0 omitidos. `dotnet build` sin advertencias; `dotnet format --verify-no-changes` sin cambios.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario); desviación aceptada.
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-04c (opción (a), decisión del usuario). Las reglas de la historia no cambian; los tipos de cantidad viven en `ModApi`. Las versiones de los ADR coinciden.
+- `ResourceAttribute.cs` pasa a `ResourceAttributeDefinition.cs`: el analizador CA1711 prohíbe tipos acabados en `Attribute`.
+- Implementada por la propia sesión, sin `godot-csharp-specialist` (el prompt pedía no usar subagentes).
+- Sin constancia de `/story-readiness` previo.
+
+## Decisiones propias
+- Nombres de campo en los errores: `unidad` y `masa_por_unidad_kg`; la historia 002 debe usarlos en el esquema. (`ResourceDefinition.cs`)
+- Unidad desconocida → `FormatException`; masa no válida y cantidad no exacta → `ArgumentException`; cantidad negativa → `ArgumentOutOfRangeException`; desbordamiento → `OverflowException`.
+- La masa por unidad se recibe como `Mass` (g enteros): una masa más fina que 1 g la rechaza la conversión desde texto. (`ResourceDefinition.cs`)
+- Las cantidades en `l` van en 0,1 L (ADR-0004, agua) y las piezas en unidades. (`ResourceUnit.cs`)
+- F2 devuelve gramos enteros y el resto como `Ratio` de gramo. (`ResourceMass.cs`)
+- Etiquetas, atributos y valores discretos se guardan en orden ordinal: el orden de escritura no cuenta, tampoco en el hash. (`ResourceDefinition.cs`, `ResourceAttributeDefinition.cs`)
+- La definición no guarda el ID (es la clave de `ContentTable`) ni, todavía, el nombre visible ni el deterioro.
+
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/numeros-exactos/historia-002-cantidades-por-magnitud.md
