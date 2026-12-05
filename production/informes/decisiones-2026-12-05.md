@@ -52,6 +52,32 @@ Antes de programar: ADR de identificadores en inglés (con la tabla) y ADR del s
 
 Responder no aprueba ADR-0025: sigue en borrador hasta su revisión y aprobación. Estado de la primera ronda: aplicadas las decisiones 3, 7, 15 y 17; la 4 y la 9 en las historias 028 y 029; la 6 en la 031; la 13 en ADR-0025.
 
+## Cuarta ronda (2026-12-05): preguntas de ADR-0026, ADR-0027 y ADR-0025
+Responder no aprueba ningún ADR: siguen en borrador. Pendiente llevar estas respuestas a los tres.
+
+| # | Tema | Decisión |
+|---|---|---|
+| P1 | «partida» en inglés | `game` (no la recomendada; ojo a la confusión con el ensamblado `src/Game`) |
+| P2 | Ortografía | Británica (se quedan `CubicMetre` y `Litre`) |
+| P3 | Reparto de la migración | 6 historias de ≤6 archivos sin contar tests |
+| P4 | Migración de esquema | Excepción: sin pasos, `schema_version` sigue en 1 |
+| P5 | Nombres en especificaciones aprobadas | Sistema a sistema, antes de su primera historia de datos |
+| P6 | Glosario | Aceptado, con ortografía británica |
+| P7 | `TR-idioma-001` | Se añade |
+| P8 | Glosario vivo | `docs/20-arquitectura/glosario-de-identificadores.md` |
+| T1 | Formato de los textos | PO de Godot (no la recomendada) |
+| T2 | Ubicación | Carpeta central `data/locale/<lang>/` |
+| T3 | Sintaxis de las frases | ICU MessageFormat con librería externa (no la recomendada; la librería concreta se propone y se verifica su licencia antes de añadirla) |
+| T4 | Géneros | Concordancia desde el inicio (no la recomendada) |
+| T5 | Textos de mods | Fusión por clave, gana el último |
+| T6 | Nombres de colonos | Lista única para todos los idiomas |
+| T7 | Cambio de idioma | Sin reiniciar |
+| T8 | Unidades | Solo métrico |
+| T9 | `TR-idioma-002` a `005` | Se añaden |
+| T10 | API de texto para mods de código | Fuera del MVP |
+| T11 | Especificación | Nueva: `interfaz/idioma-y-textos` |
+| A2' | Subcarpeta de guardado | `saves` (sustituye a `partidas` de A2) |
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|
