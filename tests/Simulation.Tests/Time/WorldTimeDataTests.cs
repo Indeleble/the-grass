@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using TheGrass.Content;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Datos;
 using TheGrass.Simulation.Time;
@@ -29,6 +30,19 @@ public sealed class WorldTimeDataTests : IDisposable
         var parameters = ParametersOf(DataFolderTests.LoadBaseGame());
 
         Assert.Equal(new WorldTimeParameters(60, 2_400, 15, 6 * 3_600), parameters);
+    }
+
+    // CA-RC029-3: the real schema says that the step is a duration.
+    [Fact]
+    public void BaseData_WorldStep_IsMarkedAsADuration()
+    {
+        var data = ReadBase(WorldTimeBinding.DataPath);
+        data.Document.DescribeWith(ReadBase(SchemaPath));
+        var quantities = new QuantityConverter(data.File, data.Document);
+
+        Assert.True(quantities.TryDuration($"/{Step}", out var step, out var error), error?.ToString());
+
+        Assert.Equal(new Duration(60_000), step);
     }
 
     // CA-33
@@ -238,4 +252,11 @@ public sealed class WorldTimeDataTests : IDisposable
     }
 
     private string PathOf(string relative) => Path.Combine(_folder.FullName, relative);
+
+    private static ContentFile ReadBase(string relative)
+    {
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), relative));
+        Assert.True(JsoncReader.TryRead(relative, text, out var document, out var error), error?.ToString());
+        return new ContentFile(relative, document);
+    }
 }

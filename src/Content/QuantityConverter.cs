@@ -63,6 +63,10 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return converted;
     }
 
+    /// <summary>A rate, exact, in the units it is written in.</summary>
+    public bool TryRate(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error) =>
+        throw new NotImplementedException();
+
     /// <summary>A factor is written as a decimal number or as a text "n/d".</summary>
     public bool TryFactor(string jsonPointer, out Ratio factor, [NotNullWhen(false)] out ContentError? error)
     {

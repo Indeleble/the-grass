@@ -1,13 +1,13 @@
 # Historia 029: Marca obligatoria de tasa o duración
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-029-marca-de-tasa-o-duracion
+> **Rama**: sesion/dev-cargador-c
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -44,7 +44,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~TimeMarkTests|FullyQualifiedName~DataFolderTests|FullyQualifiedName~BaseData_WorldStep"` → 27 fallan, 16 pasan (casos frontera y `DataFolderTests`). Firmas vacías: `JsoncDocument.DescribeWith` y `QuantityConverter.TryRate` lanzan `NotImplementedException`.
+```
+Check_TimeFieldWithoutMark_IsAnError(name: "espera_s") [FAIL]  Expected: ["a.schema.json:1 [espera_s] falta «x-flujo» en un c"···]  Actual: []
+Check_TimeFieldMarkedBothWays_IsAnError [FAIL]  Expected: 1  Actual: 0
+TryDuration_FieldMarkedAsARate_ThrowsSayingSo, Load_ParameterMarkedAsARate_FailsWhenReadAsADuration [FAIL]  Expected: typeof(System.ArgumentException)
+BaseData_WorldStep_IsMarkedAsADuration [FAIL]  System.NotImplementedException (JsoncDocument.DescribeWith)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

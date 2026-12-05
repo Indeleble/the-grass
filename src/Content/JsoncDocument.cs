@@ -23,6 +23,9 @@ public sealed class JsoncDocument
     /// <summary>The schema version of the file, if the tree has been migrated from it; null if not.</summary>
     internal long? MigratedFrom { get; private init; }
 
+    /// <summary>Gives the document the schema that says what its numbers are.</summary>
+    public void DescribeWith(ContentFile schema) => throw new NotImplementedException();
+
     /// <summary>Line where the value of the node at an RFC 6901 JSON pointer starts; "" is the root.</summary>
     public int LineOf(string jsonPointer) => _lines[jsonPointer];
 

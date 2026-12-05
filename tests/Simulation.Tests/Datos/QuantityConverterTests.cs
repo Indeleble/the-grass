@@ -171,7 +171,7 @@ public class QuantityConverterTests
         Assert.Throws<ArgumentException>(() => converter.TryVolume(PointerTo("masa_kg"), out _, out _));
     }
 
-    // CA-RC019-2: the name of a flow ends in a unit of time, but it is not a time.
+    // CA-RC019-2, through the mark since CA-RC029-2: a flow ends in a unit of time, but it is not a time.
     [Theory]
     [InlineData("caudal_m3_h")]
     [InlineData("velocidad_m_s")]
@@ -187,7 +187,7 @@ public class QuantityConverterTests
     [InlineData("consumo_ud_s")]
     public void TryDuration_FieldNamedAsAFlow_Throws(string field)
     {
-        var converter = Read(field, "1");
+        var converter = Read(field, "1", isRate: true);
 
         Assert.Throws<ArgumentException>(() => converter.TryDuration(PointerTo(field), out _, out _));
     }
@@ -303,11 +303,20 @@ public class QuantityConverterTests
 
     private static string PointerTo(string field) => $"/recursos/0/{field}";
 
-    // The value is on line 4.
-    private static QuantityConverter Read(string field, string value)
+    // The value is on line 4. Its schema marks the field as a duration, or as a rate.
+    private static QuantityConverter Read(string field, string value, bool isRate = false)
     {
         var text = $"{{\n  \"recursos\": [\n    {{ \"id\": \"lena\",\n      \"{field}\": {value} }}\n  ]\n}}";
-        Assert.True(JsoncReader.TryRead(File, text, out var document, out var error), error?.ToString());
+        var mark = isRate ? "true" : "false";
+        var schema = $"{{ \"properties\": {{ \"recursos\": {{ \"items\": {{ \"properties\": {{ \"{field}\": {{ \"x-flujo\": {mark} }} }} }} }} }} }}";
+        var document = Document(File, text);
+        document.DescribeWith(new ContentFile("recursos.schema.json", Document("recursos.schema.json", schema)));
         return new QuantityConverter(File, document);
+    }
+
+    private static JsoncDocument Document(string file, string text)
+    {
+        Assert.True(JsoncReader.TryRead(file, text, out var document, out var error), error?.ToString());
+        return document;
     }
 }
