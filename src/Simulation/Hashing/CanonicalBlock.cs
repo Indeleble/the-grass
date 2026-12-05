@@ -27,11 +27,15 @@ public static class CanonicalBlock
         }
 
         var bytes = MemoryMarshal.AsBytes(values);
-        EnsureFinite(bytes, Unsafe.SizeOf<T>(), doubleOffsets);
+        if (!AreFinite(bytes, Unsafe.SizeOf<T>(), doubleOffsets))
+        {
+            throw new ArgumentException("NaN and infinity cannot enter the state.", nameof(values));
+        }
+
         writer.Write(bytes);
     }
 
-    private static void EnsureFinite(ReadOnlySpan<byte> bytes, int valueSize, int[] doubleOffsets)
+    private static bool AreFinite(ReadOnlySpan<byte> bytes, int valueSize, int[] doubleOffsets)
     {
         foreach (var offset in doubleOffsets)
         {
@@ -39,10 +43,12 @@ public static class CanonicalBlock
             {
                 if (!double.IsFinite(MemoryMarshal.Read<double>(bytes[at..])))
                 {
-                    throw new ArgumentException("NaN and infinity cannot enter the state.", nameof(bytes));
+                    return false;
                 }
             }
         }
+
+        return true;
     }
 
     // Where the doubles of a value are, or null if its memory cannot be written as it is: its fields
