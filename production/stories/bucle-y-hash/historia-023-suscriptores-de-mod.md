@@ -36,6 +36,7 @@
 - La fase y su orden ya existen (historia 008); el anfitrión se enchufa ahí.
 - `IModContext` ofrece en esta historia `Time`, `Results` (comandos 015) y `Random` (azar-determinista 008). `Alerts`, `Buildings` y `Works` llegan con sus sistemas.
 - Los mods de prueba de aquí son clases del proyecto de tests; el proyecto que solo referencia `ModApi` es la historia 024.
+- De la revisión de azar-determinista 008: `RollPurposeRegistry` acumula los propósitos que declaran los mods; si el anfitrión reutiliza el mismo registro al crear o cargar otra partida en el mismo proceso, el segundo `Initialize` falla con "declares the roll purpose twice" y la partida no empieza. Hace falta un registro por partida.
 
 ## Fuera de alcance
 - Captura de fallos y `fallo_de_mod` (024). Presupuesto de operaciones y observador (025). Sección `mod:<id>` (guardado-y-carga 016). Carga de ensamblados (registro-de-contenido 015).
