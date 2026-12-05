@@ -31,6 +31,7 @@
 ## Notas de implementación
 - La carga sintética vive en tests y no es contenido del juego. La medida con la planta real es de la épica de vegetación (criterio 8).
 - Si SimCli necesitara una opción para activarla, parar y consultar. `[PREGUNTA: aplicada la recomendada: el soak sintético se hace con un test largo marcado, sin tocar SimCli]`
+- De la revisión de la 008: no se han medido los MB/s de la exportación (límite del manifiesto). Los ids se escriben uno a uno y cada referencia a contenido consulta un HashSet y un Dictionary; medirlo con 10⁶ plantas.
 
 ## Fuera de alcance
 - Plantas reales.
