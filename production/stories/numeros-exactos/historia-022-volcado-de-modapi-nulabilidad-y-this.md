@@ -24,17 +24,16 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-115: el volcado distingue la nulabilidad en la lista de bases y en las restricciones de tipo, los atributos de análisis de nulos y el `this` de los métodos de extensión.
+- [x] TD-115: el volcado distingue la nulabilidad en la lista de bases y en las restricciones de tipo, los atributos de análisis de nulos y el `this` de los métodos de extensión. — `ModApiSurfaceAnnotationTests`
 
 ## Notas de implementación
 - Si cambian líneas de la lista dorada solo por el formato, subir PARCHE.
 
 ## Archivos
 - tests/Simulation.Tests/Arquitectura/ModApiSurface.cs
-- tests/Simulation.Tests/Arquitectura/ModApiSurfaceTests.cs
-- tests/Simulation.Tests/Arquitectura/modapi-superficie.txt
-- src/ModApi/ModApi.csproj
-- src/ModApi/ModApiInfo.cs
+- tests/Simulation.Tests/Arquitectura/ModApiSurfaceMetadata.cs
+- tests/Simulation.Tests/Arquitectura/ModApiSurfacePromises.cs
+- tests/Simulation.Tests/Arquitectura/ModApiSurfaceAnnotationTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -52,6 +51,19 @@ Describe_ListsNullAnalysisAttributesOfFieldsAndProperties — Actual: "…field 
 Describe_TellsNullabilityApartInTypeConstraints — Actual: "…ISurfaceMarker`1[System.String]>(TItem item)"  (esperado String?)
 ```
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln`: 2404 (Simulation) + 55 (Presentation) pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- Implementada por la propia sesión, sin agente programador (ahorro de tokens).
+- No consta un `/story-readiness` previo.
+- Dos líneas esperadas del primer commit de test estaban mal: `[AllowNull]` y `[MaybeNull]` de una propiedad constan en el accesor, no en la propiedad. Corregidas en commit aparte antes del `feat`.
+
+## Decisiones propias
+- Formato: atributos entre corchetes sin el sufijo `Attribute`, en orden ordinal, delante del elemento; `this ` tras los atributos del primer parámetro (`ModApiSurface.cs`, `ModApiSurfacePromises.cs`).
+- Lista cerrada: los once atributos de análisis de nulos de `System.Diagnostics.CodeAnalysis` (`ModApiSurfacePromises.cs`).
+- La nulabilidad de interfaces y restricciones se lee de los metadatos del ensamblado: reflexión no la expone (`ModApiSurfaceMetadata.cs`).
+- Una interfaz que solo llega por la clase base se escribe sin marcas; consta en la línea de la base (`ModApiSurface.cs`).
+- Sin cambios en la lista dorada: no se sube la versión de `ModApi`.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-021-deuda-del-volcado-de-modapi.md
