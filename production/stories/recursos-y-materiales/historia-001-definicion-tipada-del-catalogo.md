@@ -1,13 +1,13 @@
 # Historia 001: Definición tipada de un recurso y unidades
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/recursos-y-materiales-001-definicion-tipada-del-catalogo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-recursos-001
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), reglas 1, 3, 4 y 5; F2
@@ -34,6 +34,7 @@
 
 ## Notas de implementación
 - Reutiliza `ContentTable` y los tipos de cantidad de la épica de números. La lectura de JSONC es la historia 002.
+- Los tipos de cantidad (`Mass`, `Volume`, `WaterVolume`, `Ratio`) viven en `TheGrass.ModApi` (manifiesto 2026-12-03d).
 
 ## Fuera de alcance
 - Historia 002: esquema y validaciones cruzadas. 003: `data/`.
@@ -50,12 +51,21 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Recursos" --logger "console;verbosity=minimal"`, con solo las firmas:
+```
+Create_UnknownUnit_IsRejectedNamingTheResourceAndTheField [FAIL]
+   Expected: typeof(System.FormatException)  Actual: typeof(System.NotImplementedException)
+MassOf_FractionOfAGram_IsDeclaredAsRemainder [FAIL]
+   System.NotImplementedException : The method or operation is not implemented. (ResourceDefinition.Create)
+Con error! - Con error: 44, Superado: 0, Omitido: 0, Total: 44
+```
+Los 44 casos de `ResourceDefinitionTests` fallan por `NotImplementedException` en las firmas vacías.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/numeros-exactos/historia-002-cantidades-por-magnitud.md
-- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Resources/` y `tests/Simulation.Tests/Recursos/`.
+- Condición previa cumplida: permiso del usuario concedido (2026-12-05) para crear `src/Simulation/Resources/` y `tests/Simulation.Tests/Recursos/`.
 - Desbloquea: historias 002 y 005
 
 ## Definición de hecho (copiada de CLAUDE.md)
