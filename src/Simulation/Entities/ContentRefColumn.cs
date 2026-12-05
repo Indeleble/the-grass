@@ -18,9 +18,9 @@ public static class ContentRefColumn
     public static void Write<TContent>(
         ICanonicalWriter writer, ReadOnlySpan<int> references, IContentTable<TContent> content)
     {
-        var used = DistinctInOrderOfAppearance(references);
-        var textIds = used.Select(content.TextIdOf).ToArray();
-        Array.Sort(textIds, used, StringComparer.Ordinal);
+        var referenced = DistinctInOrderOfAppearance(references);
+        var textIds = referenced.Select(content.TextIdOf).ToArray();
+        Array.Sort(textIds, referenced, StringComparer.Ordinal);
 
         writer.WriteCount(textIds.Length);
         foreach (var textId in textIds)
@@ -28,7 +28,7 @@ public static class ContentRefColumn
             writer.Write(textId);
         }
 
-        WriteOrdinals(writer, references, used);
+        WriteOrdinals(writer, references, referenced);
     }
 
     private static int[] DistinctInOrderOfAppearance(ReadOnlySpan<int> references)
