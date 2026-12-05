@@ -42,19 +42,8 @@ internal static class DecimalReference
 
     public static decimal Exp(double x) => Exp(FromDouble(x));
 
-    /// <summary>x^y for a positive normal base, without rounding y ln x to double.</summary>
-    public static decimal Pow(double x, double y) => Exp(FromDouble(y) * Log(x));
-
-    public static decimal Sin(double radians)
-    {
-        decimal x = FromDouble(radians);
-
-        return AlternatingSeries(x, x, 2);
-    }
-
-    public static decimal Cos(double radians) => AlternatingSeries(1m, FromDouble(radians), 1);
-
-    private static decimal Exp(decimal x)
+    /// <summary>e^x for a decimal argument: halved until the Taylor series converges fast, then squared back.</summary>
+    public static decimal Exp(decimal x)
     {
         decimal reduced = Math.Abs(x);
         int halvings = 0;
@@ -71,6 +60,18 @@ internal static class DecimalReference
 
         return x < 0 ? 1m / result : result;
     }
+
+    /// <summary>x^y for a positive normal base, without rounding y ln x to double.</summary>
+    public static decimal Pow(double x, double y) => Exp(FromDouble(y) * Log(x));
+
+    public static decimal Sin(double radians)
+    {
+        decimal x = FromDouble(radians);
+
+        return AlternatingSeries(x, x, 2);
+    }
+
+    public static decimal Cos(double radians) => AlternatingSeries(1m, FromDouble(radians), 1);
 
     // Taylor series of sin and cos: each term is the previous one times -x^2 / (n (n + 1)), from n = first.
     private static decimal AlternatingSeries(decimal firstTerm, decimal x, int first)

@@ -185,10 +185,7 @@ public class DetMathExpLogTests
     {
         foreach (double x in LogGrid())
         {
-            // Exp takes a double, so the rounding of the logarithm to double is corrected to first order.
-            decimal log = DecimalReference.Log(x);
-            double rounded = (double)log;
-            decimal back = DecimalReference.Exp(rounded) * (1m + (log - DecimalReference.FromDouble(rounded)));
+            decimal back = DecimalReference.Exp(DecimalReference.Log(x));
 
             AssertClose(DecimalReference.FromDouble(x), back, 1e-16m);
         }

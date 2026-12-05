@@ -124,7 +124,7 @@ public class DistributionsTests
         {
             decimal u = DecimalReference.FromDouble(Distributions.OpenUnit(bits));
             decimal exponent = LogOf(-DecimalReference.Log(Distributions.OpenUnit(bits))) / DecimalReference.FromDouble(shape);
-            decimal expected = DecimalReference.FromDouble(scale) * NormalReference.Exp(exponent);
+            decimal expected = DecimalReference.FromDouble(scale) * DecimalReference.Exp(exponent);
             decimal actual = DecimalReference.FromDouble(Distributions.Weibull(bits, scale, shape));
 
             Assert.True(
