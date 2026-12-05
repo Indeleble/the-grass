@@ -1,7 +1,7 @@
 # Historia 001: `Mm2`, alturas, `GeoRound` y test de arquitectura de la geometría
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,8 +24,8 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [x] CA-GEO001-1: GIVEN un `double` en milímetros WHEN `GeoRound` THEN redondea al entero más cercano, con empates alejándose de cero `[PREGUNTA: aplicada la recomendada: regla de empate; ADR-0016 no la fija]`, igual para negativos. — `GeoRoundTests.Value_RoundsToNearestWithTiesAwayFromZero`, `ValueThatRoundsIntoInt32_IsAccepted`
-- [x] CA-GEO001-2: `NaN`, infinito o fuera del rango de `int32` lanzan `ArgumentOutOfRangeException` `[PREGUNTA: aplicada la recomendada: tipo de excepción]`. — `GeoRoundTests.NotANumberInfiniteOrOutsideInt32_IsRejected`
+- [x] CA-GEO001-1: GIVEN un `double` en milímetros WHEN `GeoRound` THEN redondea al entero más cercano, con empates alejándose de cero (regla de empate que ADR-0016 no fija; confirmada por el usuario el 2026-12-05), igual para negativos. — `GeoRoundTests.Value_RoundsToNearestWithTiesAwayFromZero`, `ValueThatRoundsIntoInt32_IsAccepted`
+- [x] CA-GEO001-2: `NaN`, infinito o fuera del rango de `int32` lanzan `ArgumentOutOfRangeException` (tipo de excepción confirmado por el usuario el 2026-12-05). — `GeoRoundTests.NotANumberInfiniteOrOutsideInt32_IsRejected`
 - [x] CA-GEO001-3: `default(Mm2)` = (0, 0); la igualdad es por componentes. — `GeoRoundTests.DefaultPoint_IsTheOrigin`, `PointsWithTheSameComponents_AreEqual`, `PointsDifferingInAComponent_AreNotEqual`
 - [x] CA-GEO001-4: GIVEN `tolerancia_geometrica_m` = 0,001 o menor WHEN se convierte a milímetros THEN es 1 mm como mínimo; un valor negativo o cero lanza `ArgumentOutOfRangeException`. — `GeoRoundTests.PositiveTolerance_ConvertsToWholeMillimetresNeverBelowOne`, `ZeroNegativeOrTooLargeTolerance_IsRejected`
 - [x] CA-GEO001-5: el test de arquitectura falla si `Simulation.Geometry` usa `float`, `MathF` o trascendentes de `System.Math`, o expone `double` en una firma pública. — `GeometryArchitectureTests` (real y con violaciones de muestra)
@@ -85,7 +85,21 @@ El único que pasa es `SimulationGeometry_HasTypesToCheck`, la guarda contra un 
 - Desbloquea: historias 002 a 013
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: no existe SimCli; desviación aceptada.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS, sin cambios obligatorios.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 7 de 7 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado porque no existe SimCli (aceptada por el usuario); `/story-readiness` no ejecutado (aceptado por el usuario) · **Evidencias**: `GeoRoundTests` y `GeometryArchitectureTests`; al cierre, `dotnet build` sin warnings, 1751 de 1751 tests y `dotnet format --verify-no-changes` OK; soak y capturas, ninguno
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo), sin cambios obligatorios. Sugerencias 1 (`GeoRound` internal) y 2 (regla de sin `double` público solo en `Geometry`): las anota la sesión principal como deuda técnica. Sugerencias 3 y 4: descartadas · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES
+
+## Decisiones fuera del diseño
+- `GeoRound` redondea los empates alejándose de cero, también en negativos (`GeoRound.cs`) · se queda, 2026-12-05
+- `NaN`, infinito o fuera de `int32` lanzan `ArgumentOutOfRangeException` (`GeoRound.cs`) · se queda, 2026-12-05
+- `GeoRound.ToInt32(double)` es `internal` y sin unidad en el nombre: sirve para milímetros y para alturas en 0,1 mm (`GeoRound.cs`) · se queda, 2026-12-05
+- La tolerancia entra como `Ratio` en metros (`GeometryTolerance.cs`) · se queda, 2026-12-05
+- La tolerancia redondea al milímetro más cercano, empates alejándose de cero, nunca baja de 1 mm; cero, negativa o fuera de `int32` lanzan `ArgumentOutOfRangeException` (`GeometryTolerance.cs`) · se queda, 2026-12-05
+- Las alturas no tienen tipo propio: `int32` en 0,1 mm · se queda, 2026-12-05
+- La comprobación de arquitectura de la geometría no exime ningún `float`, y la de `double` mira miembros visibles (también `protected`), tipos base e interfaces (`GeometryArchitectureTests.cs`) · se queda, 2026-12-05
