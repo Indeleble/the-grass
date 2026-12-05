@@ -98,8 +98,7 @@ public sealed class DerivedIndexTests
     {
         var random = new Random(seed);
         var table = new EntityTable<PostId>();
-        var column = table.AddColumn<BuildingId>(Work);
-        var incremental = table.AddOwnerIndex(column);
+        var incremental = table.AddOwnerIndex<BuildingId>(Work);
 
         for (var step = 0; step < RandomOperations; step++)
         {
@@ -112,22 +111,22 @@ public sealed class DerivedIndexTests
                 ChangeAtRandom(table, random);
             }
 
-            AssertMatchesTheColumn(table, column, incremental);
+            AssertMatchesTheColumn(table, incremental);
             if (step % RebuildEvery == 0)
             {
-                AssertMatchesTheColumn(table, column, table.AddOwnerIndex(column));
+                AssertSameAnswers(incremental, Rebuilt(table, incremental));
             }
         }
 
         table.Compact();
-        AssertMatchesTheColumn(table, column, incremental);
-        AssertMatchesTheColumn(table, column, table.AddOwnerIndex(column));
+        AssertMatchesTheColumn(table, incremental);
+        AssertSameAnswers(incremental, Rebuilt(table, incremental));
     }
 
     [Fact]
     public void OwnedBy_AfterAssigningOutOfOrder_ReturnsAscendingIds()
     {
-        var (_, column, index) = Posts(5);
+        var (_, index) = Posts(5);
 
         foreach (var row in new[] { 3, 0, 4, 1 })
         {
@@ -135,15 +134,15 @@ public sealed class DerivedIndexTests
         }
 
         Assert.Equal([1L, 2L, 4L, 5L], Owned(index, 7));
-        Assert.Equal(new BuildingId(7), column[3]);
-        Assert.Equal(default, column[2]);
+        Assert.Equal(new BuildingId(7), index.Owners[3]);
+        Assert.Equal(default, index.Owners[2]);
     }
 
     [Theory]
     [MemberData(nameof(Reassignments))]
     public void SetOwner_OnAnOwnedRow_MovesItToTheNewOwnerOnly(long newOwner, long[] first, long[] second)
     {
-        var (_, column, index) = Posts(3);
+        var (_, index) = Posts(3);
         for (var row = 0; row < 3; row++)
         {
             index.SetOwner(row, new BuildingId(7));
@@ -153,26 +152,40 @@ public sealed class DerivedIndexTests
 
         Assert.Equal(first, Owned(index, 7));
         Assert.Equal(second, Owned(index, 8));
-        Assert.Equal(new BuildingId(newOwner), column[1]);
+        Assert.Equal(new BuildingId(newOwner), index.Owners[1]);
     }
 
     [Fact]
-    public void OwnerIndex_OfAColumnWithAnInitialOwner_IncludesTheRowsBornWithIt()
+    public void OwnerIndex_WithAnInitialOwner_IncludesTheRowsBornWithIt()
     {
         var table = new EntityTable<PostId>();
         AddRows(table, 2);
-        var column = table.AddColumn(Work, new BuildingId(4));
-        var index = table.AddOwnerIndex(column);
+        var index = table.AddOwnerIndex(Work, new BuildingId(4));
 
         table.Add();
 
         Assert.Equal([1L, 2L, 3L], Owned(index, 4));
+        AssertMatchesTheColumn(table, index);
+    }
+
+    // A second way to write the column would leave the index with old answers and no error.
+    [Theory]
+    [InlineData(typeof(OwnerIndex<PostId, BuildingId>))]
+    [InlineData(typeof(ReadOnlyOwnerIndex<PostId, BuildingId>))]
+    public void OwnerIndex_HandsOutNoWritableOwnerColumn(Type index)
+    {
+        var results = index.GetMethods().Select(method => method.ReturnType).ToArray();
+
+        Assert.Contains(typeof(ReadOnlyColumn<BuildingId>), results);
+        Assert.DoesNotContain(typeof(Column<BuildingId>), results);
+        Assert.DoesNotContain(typeof(Span<BuildingId>), results);
+        Assert.DoesNotContain(results, result => result.IsByRef);
     }
 
     [Fact]
     public void OwnedBy_KeepsAMarkedChildUntilTheCompaction()
     {
-        var (table, _, index) = Posts(3);
+        var (table, index) = Posts(3);
         for (var row = 0; row < 3; row++)
         {
             index.SetOwner(row, new BuildingId(7));
@@ -188,13 +201,14 @@ public sealed class DerivedIndexTests
     [Fact]
     public void ReadOnlyView_AnswersLikeTheIndex()
     {
-        var (_, column, index) = Posts(2);
+        var (_, index) = Posts(2);
         var view = index.ReadOnlyView;
 
         index.SetOwner(1, new BuildingId(7));
 
         Assert.Equal([new PostId(2)], view.OwnedBy(new BuildingId(7)).ToArray());
-        Assert.Equal(column.OwnerSystemId, view.OwnerSystemId);
+        Assert.Equal([default, new BuildingId(7)], view.Owners.Rows.ToArray());
+        Assert.Equal(Work, view.OwnerSystemId);
     }
 
     [Theory]
@@ -224,7 +238,7 @@ public sealed class DerivedIndexTests
     [InlineData(long.MaxValue)]
     public void OwnedBy_ADefaultEmptiedOrUnknownOwner_IsEmpty(long owner)
     {
-        var (table, _, index) = Posts(2);
+        var (table, index) = Posts(2);
         index.SetOwner(0, new BuildingId(7));
         table.MarkRemoved(0);
         table.Compact();
@@ -235,7 +249,7 @@ public sealed class DerivedIndexTests
     [Fact]
     public void Queries_OnAnEmptyTable_FindNothing()
     {
-        var (table, _, owners) = Posts(0);
+        var (table, owners) = Posts(0);
         var ids = table.AddIdIndex(Work);
 
         Assert.False(ids.TryGetRow(default, out _));
@@ -248,20 +262,19 @@ public sealed class DerivedIndexTests
     [InlineData(2)]
     public void SetOwner_OnARowOutsideTheTable_ThrowsAndChangesNothing(int row)
     {
-        var (table, column, index) = Posts(2);
+        var (table, index) = Posts(2);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => index.SetOwner(row, new BuildingId(7)));
 
         Assert.True(index.OwnedBy(new BuildingId(7)).IsEmpty);
-        AssertMatchesTheColumn(table, column, index);
+        AssertMatchesTheColumn(table, index);
     }
 
     [Fact]
     public void Add_WhenALaterColumnFails_LeavesTheIndexesUnchanged()
     {
         var table = new EntityTable<PostId>();
-        var column = table.AddColumn(Work, new BuildingId(4));
-        var owners = table.AddOwnerIndex(column);
+        var owners = table.AddOwnerIndex(Work, new BuildingId(4));
         var ids = table.AddIdIndex(Work);
         table.Add();
         var failing = new FailingColumn();
@@ -273,40 +286,29 @@ public sealed class DerivedIndexTests
         Assert.Equal(1, ids.Count);
         Assert.False(ids.TryGetRow(new PostId(2), out _));
         Assert.Equal([1L], Owned(owners, 4));
+        Assert.Equal(1, owners.Owners.Count);
         failing.IsFailing = false;
         table.Add();
         AssertMatchesTheTable(table, ids);
-        AssertMatchesTheColumn(table, column, owners);
+        AssertMatchesTheColumn(table, owners);
     }
 
     [Fact]
     public void AddingAnIndex_AfterTheRegistryIsClosed_Throws()
     {
         var table = new EntityTable<PostId>();
-        var column = table.AddColumn<BuildingId>(Work);
         table.CloseColumnRegistry();
 
         Assert.Throws<InvalidOperationException>(() => table.AddIdIndex(Work));
-        Assert.Throws<InvalidOperationException>(() => table.AddOwnerIndex(column));
+        Assert.Throws<InvalidOperationException>(() => table.AddOwnerIndex<BuildingId>(Work));
     }
 
-    [Fact]
-    public void AddOwnerIndex_OverAColumnOfAnotherTable_Throws()
+    private static (EntityTable<PostId> Table, OwnerIndex<PostId, BuildingId> Index) Posts(int rows)
     {
         var table = new EntityTable<PostId>();
-        var foreign = new EntityTable<PostId>().AddColumn<BuildingId>(Work);
-
-        Assert.Throws<ArgumentException>(() => table.AddOwnerIndex(foreign));
-    }
-
-    private static (EntityTable<PostId> Table, Column<BuildingId> Column, OwnerIndex<PostId, BuildingId> Index) Posts(
-        int rows)
-    {
-        var table = new EntityTable<PostId>();
-        var column = table.AddColumn<BuildingId>(Work);
-        var index = table.AddOwnerIndex(column);
+        var index = table.AddOwnerIndex<BuildingId>(Work);
         AddRows(table, rows);
-        return (table, column, index);
+        return (table, index);
     }
 
     private static void AddRows(EntityTable<PostId> table, int rows)
@@ -346,16 +348,39 @@ public sealed class DerivedIndexTests
         }
     }
 
-    // The column is the reference: a marked row stays in the view until the compaction.
-    private static void AssertMatchesTheColumn(
-        EntityTable<PostId> table, Column<BuildingId> column, OwnerIndex<PostId, BuildingId> index)
+    // As loading does: a new index that only gets the owners of the exported column.
+    private static OwnerIndex<PostId, BuildingId> Rebuilt(
+        EntityTable<PostId> table, OwnerIndex<PostId, BuildingId> source)
     {
+        var rebuilt = table.AddOwnerIndex<BuildingId>(Work);
+        for (var row = 0; row < table.Count; row++)
+        {
+            rebuilt.SetOwner(row, source.Owners[row]);
+        }
+
+        return rebuilt;
+    }
+
+    private static void AssertSameAnswers(
+        OwnerIndex<PostId, BuildingId> expected, OwnerIndex<PostId, BuildingId> actual)
+    {
+        Assert.Equal(expected.Owners.Rows.ToArray(), actual.Owners.Rows.ToArray());
+        for (var owner = 0L; owner < Owners; owner++)
+        {
+            Assert.Equal(Owned(expected, owner), Owned(actual, owner));
+        }
+    }
+
+    // The column is the reference: a marked row stays in the view until the compaction.
+    private static void AssertMatchesTheColumn(EntityTable<PostId> table, OwnerIndex<PostId, BuildingId> index)
+    {
+        Assert.Equal(table.Count, index.Owners.Count);
         for (var owner = 1L; owner < Owners; owner++)
         {
             var expected = new List<long>();
             for (var row = 0; row < table.Count; row++)
             {
-                if (column[row].Value == owner)
+                if (index.Owners[row].Value == owner)
                 {
                     expected.Add(table.IdAt(row).Value);
                 }

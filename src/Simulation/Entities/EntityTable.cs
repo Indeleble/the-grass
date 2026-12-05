@@ -57,22 +57,13 @@ public sealed class EntityTable<TId> : RowTable
     }
 
     /// <summary>
-    /// Like <see cref="AddIdIndex"/>, an index from each owner named in <paramref name="owners"/>, a
-    /// column of this table, to the ids of the rows that name it.
+    /// Attaches a column of owner ids that starts every row at <paramref name="initialOwner"/>, and an
+    /// index from each owner to the ids of the rows that name it.
     /// </summary>
-    public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(Column<TOwnerId> owners)
+    public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(string ownerSystemId, TOwnerId initialOwner = default)
         where TOwnerId : unmanaged, IEntityId<TOwnerId>
     {
-        ArgumentNullException.ThrowIfNull(owners);
-        EnsureColumnCanBeAdded(owners.OwnerSystemId);
-        if (!IsAttached(owners))
-        {
-            throw new ArgumentException("The column belongs to another table.", nameof(owners));
-        }
-
-        var index = new OwnerIndex<TId, TOwnerId>(this, owners);
-        AttachColumn(index);
-        return index;
+        throw new NotImplementedException($"{ownerSystemId} {initialOwner} {Count}");
     }
 
     /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>

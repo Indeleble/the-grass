@@ -36,6 +36,8 @@ public sealed class OwnerIndex<TId, TOwnerId> : IAttachedColumn
 
     public string OwnerSystemId => _owners.OwnerSystemId;
 
+    public ReadOnlyColumn<TOwnerId> Owners => throw new NotImplementedException($"{_owners.Count}");
+
     /// <summary>What a system that does not own the column sees of the index.</summary>
     public ReadOnlyOwnerIndex<TId, TOwnerId> ReadOnlyView { get; }
 
@@ -130,6 +132,8 @@ public sealed class ReadOnlyOwnerIndex<TId, TOwnerId>
     internal ReadOnlyOwnerIndex(OwnerIndex<TId, TOwnerId> index) => _index = index;
 
     public string OwnerSystemId => _index.OwnerSystemId;
+
+    public ReadOnlyColumn<TOwnerId> Owners => _index.Owners;
 
     public ReadOnlySpan<TId> OwnedBy(TOwnerId owner) => _index.OwnedBy(owner);
 }
