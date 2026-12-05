@@ -49,15 +49,16 @@ public sealed class SchemaMigrations(int currentVersion)
         var reason = WhyUnreachable(version);
         if (reason is null && version < currentVersion)
         {
+            long? runningStep = null;
             try
             {
-                migrated = document.Rewrite(tree => Apply(tree, version));
+                migrated = document.Rewrite(tree => Apply(tree, version, step => runningStep = step));
             }
             // A step is arbitrary code over a tree not yet validated: whatever it throws, while it runs
             // or when what it wrote is read back, is reported against the file.
             catch (Exception exception)
             {
-                reason = ErrorMessages.StepFailed(version, exception);
+                reason = ErrorMessages.MigrationFailed(version, runningStep, exception);
             }
         }
 
@@ -90,12 +91,16 @@ public sealed class SchemaMigrations(int currentVersion)
         return null;
     }
 
-    private void Apply(JsonObject tree, long version)
+    // Reports the step in progress, and null once none is: reading the tree back is no step's turn.
+    private void Apply(JsonObject tree, long version, Action<long?> running)
     {
         for (var from = version; from < currentVersion; from++)
         {
+            running(from);
             _steps[from](tree);
             tree[SchemaValidator.SchemaVersion] = from + 1;
         }
+
+        running(null);
     }
 }

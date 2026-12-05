@@ -30,10 +30,18 @@ internal static class ErrorMessages
     public static string NoMigration(long read, int expected) =>
         string.Create(CultureInfo.InvariantCulture, $"no hay migración desde «version_esquema» {read}: se espera la {expected}");
 
-    public static string StepFailed(long read, Exception exception) =>
-        string.Create(
+    /// <param name="read">The version of the file.</param>
+    /// <param name="failingStep">The version the failing step starts from, or null if no step was running.</param>
+    /// <param name="exception">What was thrown.</param>
+    public static string MigrationFailed(long read, long? failingStep, Exception exception)
+    {
+        var step = failingStep is { } from
+            ? string.Create(CultureInfo.InvariantCulture, $" en el paso {from}→{from + 1}")
+            : string.Empty;
+        return string.Create(
             CultureInfo.InvariantCulture,
-            $"la migración desde «version_esquema» {read} ha fallado ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
+            $"la migración desde «version_esquema» {read} ha fallado{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
+    }
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
