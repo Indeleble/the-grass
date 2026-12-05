@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-111a: se detecta `T.GetHashCode()` con `string` a través de dos niveles de genéricos y de un genérico de `ModApi`.
-- [ ] TD-111b: se detecta el hash de tuplas o records con textos vía `EqualityComparer<…>.Default` e `IEqualityComparer<>`, y `EqualityComparer<T>.Default.GetHashCode(v)` con `T = string`.
-- [ ] TD-111c: se detecta el delegado `comparer.GetHashCode` del comparador no genérico.
-- [ ] TD-111d: se detecta el texto guardado en un campo `object` (también los de lambdas, iteradores y `async`) al llamar a `GetHashCode()`.
+- [x] TD-111a: se detecta `T.GetHashCode()` con `string` a través de dos niveles de genéricos y de un genérico de `ModApi`. — `ForbiddenTextHashTests.TextHashedThroughSeveralGenerics_IsReported`, `GenericsOfModApi_AreOpened`, `TextHashedByAGenericOfAnOpenedAssembly_IsReported`
+- [x] TD-111b: se detecta el hash de tuplas o records con textos vía `EqualityComparer<…>.Default` e `IEqualityComparer<>`, y `EqualityComparer<T>.Default.GetHashCode(v)` con `T = string`. — `HashOfATextHolderThroughAComparer_IsReported`, `TextHashedByAComparerOfATypeParameter_IsReported`
+- [x] TD-111c: se detecta el delegado `comparer.GetHashCode` del comparador no genérico. — `NonGenericComparerHashAsDelegate_IsReported`
+- [x] TD-111d: se detecta el texto guardado en un campo `object` (también los de lambdas, iteradores y `async`) al llamar a `GetHashCode()`. — `TextHashedFromAField_IsReported`
 
 ## Notas de implementación
 - Origen: revisión de la 018 (2026-12-05). Si algún caso pide un análisis desproporcionado, anotar por qué y dejarlo fuera.
@@ -37,11 +37,10 @@
 - Detecciones que no sean de hash de textos.
 
 ## Archivos
-- tests/Simulation.Tests/Arquitectura/ForbiddenApiScanner.cs
 - tests/Simulation.Tests/Arquitectura/ForbiddenIlTracking.cs
-- tests/Simulation.Tests/Arquitectura/ForbiddenIlReader.cs
+- tests/Simulation.Tests/Arquitectura/ForbiddenGenericHashes.cs (nuevo)
 - tests/Simulation.Tests/Arquitectura/ForbiddenHashFixtures.cs
-- tests/Simulation.Tests/Arquitectura/ForbiddenClockAndRandomTests.cs
+- tests/Simulation.Tests/Arquitectura/ForbiddenTextHashTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -64,6 +63,22 @@ Con error! - Con error: 35, Superado: 4, Omitido: 0, Total: 39
 ```
 (Muestra de los 35. Los 4 que pasan son los casos permitidos, guardas contra falsos positivos.)
 **Verde final** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests`: 2011 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` correcto. Ninguna detección nueva señala código de `src/`.
+Hueco añadido en la revisión (comparador no genérico sobre un parámetro de tipo): fallo inicial `TextHashedByAComparerOfATypeParameter_IsReported(method: "NonGeneric")`, 1 de 40, antes de implementarlo.
+Soak: no aplica (solo tests).
+
+**Desviaciones y decisiones**:
+- `/story-readiness` no consta. Implementada sin subagente (ahorro de tokens). `Rama` y `Archivos` actualizados; las versiones de ADR y manifiesto coincidían.
+- Dos expectativas de los tests se corrigieron en el commit de implementación: cuando un genérico envuelve su parámetro en una tupla, el informe nombra lo ligado al parámetro (`System.String.GetHashCode`).
+- Además de los genéricos del ensamblado analizado, solo se abren los de `ModApi`; los del runtime no. `ModApi` no tiene hoy genéricos que hagan hash: el recorrido entre ensamblados se prueba con uno del runtime.
+- El delegado del comparador no genérico se señala siempre, aunque luego solo reciba números.
+- Un campo que recibe un texto en cualquier punto del ensamblado cuenta como texto en todas sus lecturas.
+- Se detecta también el hash de una tupla guardada en un campo que no es `readonly` (se lee por dirección).
+
+**Fuera, por análisis desproporcionado**:
+- Texto que llega a un campo a través de un parámetro (constructor, propiedad, método), de `ref`/`out` o de un elemento de colección: exige seguir valores entre métodos.
+- Genéricos llamados por despacho virtual o de interfaz: no se sabe qué implementación se ejecuta.
+- Iteradores y métodos `async` genéricos que hacen hash de su parámetro: el cuerpo está en una máquina de estados que nadie llama por su nombre.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-018-limpieza-del-comprobador-de-apis.md
