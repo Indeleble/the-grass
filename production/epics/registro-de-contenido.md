@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 20 (11 hechas; 9 listas: 5 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 20 (12 hechas; 8 listas: 4 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -42,7 +42,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 007 | [Migración en memoria](../stories/registro-de-contenido/historia-007-migracion-en-memoria.md) · S | Lógica | Hecha | 0007 |
 | 008 | [Capas: `anadir`, `sustituir`, `parchear`](../stories/registro-de-contenido/historia-008-capas-anadir-sustituir-parchear.md) · M | Lógica | Hecha | 0007 |
 | 009 | [Validación de capas y hash compuesto](../stories/registro-de-contenido/historia-009-validacion-de-capas.md) · M | Integración | Hecha | 0007 |
-| 010 | [Referencias y validaciones cruzadas](../stories/registro-de-contenido/historia-010-referencias-y-validaciones-cruzadas.md) · M | Lógica | Lista | 0007 |
+| 010 | [Referencias y validaciones cruzadas](../stories/registro-de-contenido/historia-010-referencias-y-validaciones-cruzadas.md) · M | Lógica | Hecha | 0007 |
 | 011 | [`ContentLoader` de extremo a extremo](../stories/registro-de-contenido/historia-011-cargador-de-contenido.md) · M | Integración | Lista | 0007 |
 | 012 | [Datos de presentación](../stories/registro-de-contenido/historia-012-datos-de-presentacion.md) · S | Integración | Lista | 0007, 0011 |
 | 013 | [Carga en Godot y en el juego exportado](../stories/registro-de-contenido/historia-013-carga-en-godot-y-exportado.md) · M | Integración | Lista | 0007 |
@@ -67,6 +67,7 @@ Notas de la división (2026-12-03):
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 - Cierre de la 009 (2026-12-05): a la **011** solo le falta la 010.
 - Cierre de la 019 (2026-12-05): desbloquea **bucle-y-hash 004** en lo que dependía de esta épica. La **011** debe pasar a `SchemaValidator` el nombre del archivo del esquema.
+- Cierre de la 010 (2026-12-05): desbloquea la **011**, que ya tiene todas sus dependencias hechas (002, 005, 006, 007, 009, 010 y 018) y debe unir referencias y cruzadas con las capas.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
