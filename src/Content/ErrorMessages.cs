@@ -26,6 +26,11 @@ internal static class ErrorMessages
     public static string InvalidExpression(string technicalText) => $"expresión no válida en el esquema ({technicalText})";
     public const string SchemaWithoutOwner = "el esquema no declara su sistema dueño";
     public const string RepeatedName = "clave repetida";
+
+    public static string NestedTooDeep(int maximum) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"anidado demasiado: un archivo admite como mucho {maximum} objetos o listas uno dentro de otro, contando su raíz y, en una tabla, la lista de entradas");
     public const string NumberTooLarge = "número demasiado grande";
     public const string NotANumber = "debe ser un número";
     public const string NotAMultipleOfUnit = "no es múltiplo de la unidad mínima";
@@ -98,7 +103,10 @@ internal static class ErrorMessages
 
     public static string TableRejected(string technicalText) => $"la tabla no se puede construir ({technicalText})";
 
-    public static string UnknownTable(string table) => $"la tabla «{table}» no existe";
+    /// <summary>For a name given as a table that is none: it may be that of a file of parameters.</summary>
+    public static string NoSuchTable(string name, IReadOnlySet<string> parameterFiles) => parameterFiles.Contains(name)
+        ? $"«{name}» es un archivo de parámetros, no una tabla"
+        : $"la tabla «{name}» no existe";
 
     public static string UnusableTableSchema(string table, string detail) =>
         $"el esquema de la tabla «{table}» no se puede usar: {detail}";

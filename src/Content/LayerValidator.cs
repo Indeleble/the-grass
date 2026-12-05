@@ -58,10 +58,11 @@ public static class LayerValidator
         var loadOrder = new List<string>();
         var rejected = new List<LayerWithError>();
         withError = rejected;
+        var target = new LayerTarget(states, new HashSet<string>(StringComparer.Ordinal));
         for (var index = 0; index < layers.Count; index++)
         {
             var isBaseGame = index == 0;
-            var errors = Apply(layers[index], states, isBaseGame, static (_, _) => []);
+            var errors = Apply(layers[index], target, isBaseGame, static (_, _) => []);
             if (errors.Count == 0)
             {
                 loadOrder.Add(layers[index].Origin);
@@ -82,7 +83,9 @@ public static class LayerValidator
     }
 
     /// <summary>Applies mods in load order on a base game that is already valid.</summary>
-    /// <param name="baseGame">Each table with the data and schema of the base game.</param>
+    /// <param name="baseGame">
+    /// Each table and file of parameters with the data and schema of the base game. Layers change the tables only.
+    /// </param>
     /// <param name="mods">The layers of the mods.</param>
     /// <param name="judge">Has the last word on each mod that fits its tables.</param>
     /// <returns>The mods left out.</returns>
@@ -90,20 +93,25 @@ public static class LayerValidator
     internal static IReadOnlyList<LayerWithError> ApplyMods(
         IReadOnlyList<TableSource> baseGame, IReadOnlyList<SourcedLayer> mods, ContentJudge judge)
     {
-        if (!TryPrepare(baseGame, out var states, out var schemaErrors))
+        var tables = baseGame.Where(source => source.HasEntries).ToList();
+        var parameterFiles = baseGame.Where(source => !source.HasEntries)
+            .Select(source => source.Table)
+            .ToHashSet(StringComparer.Ordinal);
+        if (!TryPrepare(tables, out var states, out var schemaErrors))
         {
             throw new ContentLoadException(schemaErrors);
         }
 
-        foreach (var (table, state) in baseGame.Zip(states))
+        foreach (var (table, state) in tables.Zip(states))
         {
             state.Seed(table.Data!);
         }
 
         var rejected = new List<LayerWithError>();
+        var target = new LayerTarget(states, parameterFiles);
         foreach (var mod in mods)
         {
-            var errors = Apply(mod, states, isBaseGame: false, judge);
+            var errors = Apply(mod, target, isBaseGame: false, judge);
             if (errors.Count > 0)
             {
                 rejected.Add(new LayerWithError(mod.Origin, errors));
@@ -133,9 +141,10 @@ public static class LayerValidator
 
     // A layer goes in whole or not at all: no table changes unless every one of them accepts it.
     private static IReadOnlyList<ContentError> Apply(
-        SourcedLayer layer, List<TableState> states, bool isBaseGame, ContentJudge judge)
+        SourcedLayer layer, LayerTarget target, bool isBaseGame, ContentJudge judge)
     {
-        var findings = layer.Changes.SelectMany(change => EntryFindings(change, states)).ToList();
+        var states = target.Tables;
+        var findings = layer.Changes.SelectMany(change => EntryFindings(change, target)).ToList();
         if (findings.Count > 0 && !CanBeSecondGuessed(layer, findings))
         {
             return [.. findings.Select(finding => finding.Error)];
@@ -193,18 +202,21 @@ public static class LayerValidator
         return [.. standing, .. uncomposed];
     }
 
-    private static IEnumerable<Finding> EntryFindings(SourcedChange change, List<TableState> states)
+    private static IEnumerable<Finding> EntryFindings(SourcedChange change, LayerTarget target)
     {
-        var state = states.Find(state => state.Name == change.Table);
+        var state = target.Tables.Find(state => state.Name == change.Table);
         IEnumerable<ContentError> errors = state is null
             ? [new ContentError(
                 change.Source.File,
                 change.Source.Document.LineOf(change.EntryPointer),
                 FileReport.RootKey,
-                ErrorMessages.UnknownTable(change.Table))]
+                ErrorMessages.NoSuchTable(change.Table, target.ParameterFiles))]
             : state.Schema.ValidateEntry(change);
         return errors.Select(error => new Finding(change.Table, change.Operation == LayerOperation.Patch, error));
     }
+
+    /// <summary>What layers apply on, and the names they could mistake for one of its tables.</summary>
+    private sealed record LayerTarget(List<TableState> Tables, IReadOnlySet<string> ParameterFiles);
 
     /// <summary>What one change, read on its own, seems to do wrong.</summary>
     private sealed record Finding(string Table, bool FromPatch, ContentError Error);

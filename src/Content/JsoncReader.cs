@@ -14,8 +14,9 @@ public static class JsoncReader
     /// <summary>The objects and lists a file may hold one inside another: the default of the library.</summary>
     internal const int MaxDepth = 64;
 
+    // One level more than admitted, so that going too deep is told in our words and not by the library.
     private static readonly JsonReaderOptions ReaderOptions =
-        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = MaxDepth };
+        new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = MaxDepth + 1 };
 
     private static readonly JsonDocumentOptions TreeOptions =
         new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = MaxDepth };
@@ -130,6 +131,11 @@ public static class JsoncReader
             Lines[path.Pointer] = line;
             if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
             {
+                if (_open.Count == MaxDepth)
+                {
+                    return (path.Key, ErrorMessages.NestedTooDeep(MaxDepth));
+                }
+
                 _open.Push(new Container(path, reader.TokenType == JsonTokenType.StartArray));
             }
 

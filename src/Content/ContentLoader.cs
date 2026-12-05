@@ -17,7 +17,10 @@ public sealed class ContentLoadException(IReadOnlyList<ContentError> errors) : E
 public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError);
 
 /// <summary>Reads, migrates, validates and types the content of a folder and its mods (ADR-0007).</summary>
-/// <param name="folder">The content folder of the base game. Every «.jsonc» in it must have a binding.</param>
+/// <param name="folder">
+/// The content folder of the base game. Every «.jsonc» in it must have a binding, unless it or one of its
+/// folders is hidden or starts with a dot.
+/// </param>
 /// <param name="tables">The tables of content.</param>
 /// <param name="validators">The cross checks.</param>
 /// <param name="mods">The changes of each mod, already read, in the order they load. They change tables only.</param>
@@ -40,11 +43,12 @@ public sealed class ContentLoader(
     // The default encoding would silently replace what is not UTF-8.
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    // The defaults would pass over hidden files, unreadable folders and, outside Windows, «.JSONC».
-    private static readonly EnumerationOptions EveryFile = new()
+    // Hidden files and folders are not content. The defaults would also pass over system files,
+    // unreadable folders and, outside Windows, «.JSONC».
+    private static readonly EnumerationOptions VisibleFiles = new()
     {
         RecurseSubdirectories = true,
-        AttributesToSkip = 0,
+        AttributesToSkip = FileAttributes.Hidden,
         IgnoreInaccessible = false,
         MatchCasing = MatchCasing.CaseInsensitive,
     };
@@ -105,7 +109,7 @@ public sealed class ContentLoader(
             [.. layered.Select(file => (file.Binding.Table!, file.Source))],
             [.. validators.Select(validator => new WithBaseParameters(validator, parameterData))],
             layered.ToDictionary(file => file.Binding.Name, file => baseTables[file.Binding.Name], StringComparer.Ordinal));
-        var withError = LayerValidator.ApplyMods([.. layered.Select(file => file.Source)], layers, modded.Judge);
+        var withError = LayerValidator.ApplyMods([.. read.Select(file => file.Source)], layers, modded.Judge);
         var content = new Dictionary<string, object>(modded.Tables, StringComparer.Ordinal);
         fixedFiles.ForEach(file => content.Add(file.Binding.Name, baseTables[file.Binding.Name]));
         return new LoadedContent(ContentSet.Create(content, modded.LoadOrder), withError);
@@ -139,12 +143,15 @@ public sealed class ContentLoader(
         }
 
         var read = claimed.ToHashSet(StringComparer.Ordinal);
-        return Directory.EnumerateFiles(folder, DataFiles, EveryFile)
+        return Directory.EnumerateFiles(folder, DataFiles, VisibleFiles)
             .Select(path => Path.GetRelativePath(folder, path).Replace(Path.DirectorySeparatorChar, '/'))
-            .Where(path => !read.Contains(path))
+            .Where(path => !read.Contains(path) && !StartsWithADot(path))
             .Order(StringComparer.Ordinal)
             .Select(path => WholeFileError(path, ErrorMessages.UnclaimedFile));
     }
+
+    /// <returns>True if the file or one of its folders, within the content folder, starts with a dot.</returns>
+    private static bool StartsWithADot(string relativePath) => relativePath.Split('/').Any(name => name.StartsWith('.'));
 
     // Done here, on every error at once: a cross check or typing may build theirs in their own way.
     private static List<ContentError> SayingWhichWereMigrated(
