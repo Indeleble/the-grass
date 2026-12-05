@@ -43,7 +43,7 @@ Historias que ya existen en la carpeta: nunca se reescriben. Solo se añaden his
 Si una historia mezcla tipos, gana el de mayor riesgo. El tipo decide qué evidencia pide `/story-done`.
 
 ## Fase 4: Redactar
-Agrupa los criterios que comparten implementación. Orden: comportamiento base primero, casos límite después, UI al final. **Tamaño:** 1-4 criterios y **6 archivos o menos** (código más tests). Si no cabe, se divide. Por cada historia:
+Agrupa los criterios que comparten implementación. Orden: comportamiento base primero, casos límite después, UI al final. **Tamaño:** 1-4 criterios y **6 archivos o menos** (los de test no cuentan). Si no cabe, se divide. Por cada historia:
 - **Requisito:** el TR-ID. Si no hay ninguno que encaje: `TR-<sistema>-???` y se dice. Estados del registro: `resuelto` (por un ADR aprobado) y `activo` valen; `parcial` vale si lo que le falta no afecta a la historia; si la historia depende de algo en `[PREGUNTA]` (o `parcial [PREGUNTA]`), nace **Bloqueada**; `obsoleto` o `sustituido por TR-…` no se citan.
 - **Tipos de valor y parseo:** si la historia crea o cambia un tipo de valor o un parser, sus criterios fijan el tipo de excepción de cada error, los formatos admitidos y los rechazados (con ejemplos) y qué vale `default`. Si la especificación o el ADR no lo dicen: `[PREGUNTA]`.
 - **ADR:**

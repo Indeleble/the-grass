@@ -43,7 +43,7 @@ La ruta que se escribe tras el nombre de la skill. Sin ruta: las historias `En c
 Un criterio sin probar de Lógica o Integración es **BLOCKED**: la regla de TDD exige un test por criterio.
 
 ## Fase 4: Desviaciones y alcance
-- **Alcance:** `git diff --name-only <rama principal>..HEAD` comparado con `## Archivos`. Un archivo de más está **FUERA DE ALCANCE**. **Más de 6 archivos** de código y tests, salvo que el usuario lo aprobara durante `/dev-story`: **BLOCKED** (`CLAUDE.md`).
+- **Alcance:** `git diff --name-only <rama principal>..HEAD` comparado con `## Archivos`. Un archivo de más está **FUERA DE ALCANCE**. **Más de 6 archivos** sin contar los de test, salvo que el usuario lo aprobara durante `/dev-story`: **BLOCKED** (`CLAUDE.md`).
 - **Premisas:** en los archivos cambiados, `using Godot` o tipos de Godot en Simulation o ModApi (**BLOCKING**); `DateTime.Now` o `Random` sin semilla en la simulación (**BLOCKING**); literales de diseño fuera de `data/` sin comentario que los justifique (**BLOCKING**).
 - **Especificación y ADR:** busca en los archivos cambiados los nombres y patrones que la especificación define y que el ADR o el manifiesto prohíben. Contradecirlos es **BLOCKING**; apartarse sin romper nada es **ADVISORY** (decide el usuario).
 - **Manifiesto:** si la versión de la historia es anterior a la del manifiesto, **ADVISORY**.

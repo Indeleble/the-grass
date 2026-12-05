@@ -14,7 +14,7 @@ Implementa una historia siguiendo el ciclo de §15b y de `CLAUDE.md`. **La skill
 
 ## Reglas del proyecto
 - Lee `CLAUDE.md`, `.claude/rules/codigo.md`, `.claude/rules/tests.md` y la regla del ensamblado que toque (`simulation.md` o `game.md`).
-- **Más de 6 archivos o algo fuera del alcance de la historia: se para y se consulta** (`CLAUDE.md`).
+- **Más de 6 archivos (los de test no cuentan) o algo fuera del alcance de la historia: se para y se consulta** (`CLAUDE.md`).
 - Todo valor de diseño nuevo va a `data/`, con la unidad en el nombre; nunca un literal en el código.
 - Una decisión de arquitectura que el ADR no cubre no se toma: se informa.
 - Commits pequeños, en la rama de la historia. Nunca en `main`/`master`. Nunca `push`.
@@ -82,7 +82,7 @@ Si el agente no existe, implementa esta misma sesión siguiendo exactamente los 
 - Respuesta: archivos tocados; **decisiones propias** (cualquier valor, orden, nombre o caso que la historia y su especificación no decían, una línea cada una y dónde está); dudas; si ha terminado o no.
 
 **La skill comprueba:**
-1. Que los archivos existen, y que **no hay más de 6** entre código y tests. Si hay más, para y consulta.
+1. Que los archivos existen, y que **no hay más de 6** sin contar los de test. Si hay más, para y consulta.
 2. `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no solo los nuevos: no se puede romper lo anterior).
 3. Si falla algo, vuelve al agente una vez con el error. Si sigue fallando, la historia queda **INCOMPLETE**.
 4. Commit: `feat(<epica>-NNN): <qué hace>`.

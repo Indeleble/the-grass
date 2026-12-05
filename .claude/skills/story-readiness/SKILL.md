@@ -50,7 +50,7 @@ Di "Revisando N historias."
 
 **Alcance**
 - [ ] **Estimación** (S, M o L), no el texto de la plantilla.
-- [ ] **Archivos previstos: 6 o menos.** Si son más, hay que dividir la historia (`CLAUDE.md`).
+- [ ] **Archivos previstos: 6 o menos, sin contar los de test.** Si son más, hay que dividir la historia (`CLAUDE.md`).
 - [ ] **Fuera de alcance** dicho.
 - [ ] **Dependencias** listadas, o "Ninguna".
 - [ ] **Rama** nombrada.

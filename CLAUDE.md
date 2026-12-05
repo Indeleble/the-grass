@@ -38,7 +38,7 @@ Sistemas núcleo: economía, IA de ciudadanos, recursos, agua y energía, mapa p
 ## Flujo de trabajo
 GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done.
 - Una historia por rama; commits pequeños.
-- Si una tarea toca más de 6 archivos o sale del alcance de la historia: para y consulta.
+- Si una tarea toca más de 6 archivos (los de test no cuentan) o sale del alcance de la historia: para y consulta.
 - Haz /clear entre historias.
 
 ## Sesiones en paralelo

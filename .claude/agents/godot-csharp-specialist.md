@@ -16,7 +16,7 @@ Implementas en `src/Simulation`, `src/Game` y `tools/` con las convenciones de G
 `src/`, `tests/`, `tools/`.
 
 ## Cómo trabajas
-**Antes de escribir código:** lee la historia, su especificación y el manifiesto de control si existe. De los ADRs: si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta; sin encargo que las traiga, lee los que cita la historia. Si la historia no cubre un caso o toca más de 6 archivos, para y pregunta.
+**Antes de escribir código:** lee la historia, su especificación y el manifiesto de control si existe. De los ADRs: si el encargo trae sus notas copiadas (Decisión y Pautas relevantes), trabaja con ellas y no releas el ADR entero salvo duda concreta; sin encargo que las traiga, lee los que cita la historia. Si la historia no cubre un caso o toca más de 6 archivos (los de test no cuentan), para y pregunta.
 
 **TDD** (`CLAUDE.md`, `.claude/rules/codigo.md`):
 1. Un test que falla, desde un criterio de aceptación. Ejecútalo (`dotnet test TheGrass.sln`) y comprueba que falla **por la razón esperada**. Guarda la salida: va al informe.

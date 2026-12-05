@@ -1,0 +1,25 @@
+# Decisiones del usuario (2026-12-05)
+
+Repaso una a una de lo que estaba aplicado sin confirmar o sin decidir. Encargo posterior: cerrar todo lo abierto y después arreglar toda la deuda técnica.
+
+| # | Tema | Decisión | Qué hay que hacer | Estado |
+|---|---|---|---|---|
+| 1 | Mods y archivos de parámetros sueltos | Dejarlo para más adelante (hoy no pueden) | Pregunta abierta en registro-de-contenido 014 | Pendiente |
+| 2 | `x-ref` hacia un archivo de parámetros | No se permite | Quitar la marca; TD-121 se arregla con la deuda | Pendiente |
+| 3 | `.jsonc` sin cargador | Sigue siendo error, pero se ignoran los ocultos y los que empiezan por punto | Código | Pendiente |
+| 4 | `$ref` en esquemas | Permitir entre archivos | Historia nueva | Pendiente |
+| 5 | Datos de tiempo del mundo | Conforme | Quitar la marca en bucle-y-hash 004 | Pendiente |
+| 6 | Límite de 500 ms por mod | Se juzga con la primera carga | CA-RC022-2 cumplido; el test exige la primera carga; TD-120 se reduce a varios mods y esquemas reales | Pendiente |
+| 7 | Textos para modders | El de migración se queda; el de anidamiento excesivo se aclara en español | Código | Pendiente |
+| 8 | Errores de carga en cascada | Conforme | Quitar las marcas | Pendiente |
+| 9 | Tasas frente a duraciones | Marca obligatoria en el esquema; no se deduce del nombre | Historia nueva | Pendiente |
+| 10 | Formato de las huellas | Conforme, sin byte de versión | Quitar las marcas | Pendiente |
+| 11 | Marcas técnicas antiguas en historias cerradas | Confirmadas todas | Quitar las marcas | Pendiente |
+| 12 | Derribo de un almacén | Reparto a partes iguales entre sus celdas | Quitar la marca en recursos 015 | Pendiente |
+| 13 | Archivos de guardado (TR-guardado-007) | Redactar un ADR en borrador | ADR | Pendiente |
+| 14 | Descarte de un viaje encadenado | Lo hace la cola | Quitar la marca en comandos 009 | Pendiente |
+| 15 | CA-56 y regla 11 de tiempo | Corregir según ADR-0002 D9 | Documentos aprobados | Pendiente |
+| 16 | Marcas de historias sin programar | Confirmadas todas | Quitar las marcas | Pendiente |
+| 17 | Límites de código | Umbrales confirmados como guía; el límite de 6 archivos deja de contar los tests | `CLAUDE.md`, reglas y skills | Pendiente |
+
+Sobre TD-105, el encargo de arreglar toda la deuda sustituye a la decisión anterior de dejarla hasta el cargador.
