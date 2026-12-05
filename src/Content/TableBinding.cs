@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
 
@@ -15,6 +17,31 @@ public sealed record SourceEntry(string TextId, JsonObject Value, string EntryPo
 /// <summary>One table of content: where its file is and how its entries become typed records.</summary>
 public sealed class TableBinding
 {
+    private const string Id = "id";
+    private const string SchemaExtension = ".schema.json";
+
+    private readonly Func<IReadOnlyList<SourceEntry>, ICollection<ContentError>, object> _typed;
+
+    private TableBinding(
+        string table,
+        string dataPath,
+        SchemaMigrations migrations,
+        Func<IReadOnlyList<SourceEntry>, ICollection<ContentError>, object> typed)
+    {
+        Table = table;
+        DataPath = dataPath;
+        Migrations = migrations;
+        _typed = typed;
+    }
+
+    internal string Table { get; }
+
+    internal string DataPath { get; }
+
+    internal string SchemaPath => Path.ChangeExtension(DataPath, SchemaExtension);
+
+    internal SchemaMigrations Migrations { get; }
+
     /// <param name="table">The name of the table and of the list that holds its entries in the data file.</param>
     /// <param name="dataPath">
     /// The data file, relative to the content folder and with «/»; its schema is next to it, as «.schema.json».
@@ -24,5 +51,63 @@ public sealed class TableBinding
     public static TableBinding Of<T>(
         string table, string dataPath, SchemaMigrations migrations, Func<SourceEntry, ICollection<ContentError>, T> build)
         where T : IContentRecord =>
-        throw new NotImplementedException();
+        new(table, dataPath, migrations, (entries, errors) => new ContentTable<T>(entries
+            .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), ContentLoader.BaseOrigin))
+            .ToList()));
+
+    /// <param name="data">The data file of the table, already valid for its schema.</param>
+    /// <param name="errors">Receives what only typing the entries finds.</param>
+    /// <returns>The typed table; null if it cannot be built.</returns>
+    internal object? Build(ContentFile data, ICollection<ContentError> errors)
+    {
+        var entries = EntriesOf(data, errors);
+        try
+        {
+            return _typed(entries, errors);
+        }
+        // The typed table rejects ids that a schema may have let through.
+        catch (ArgumentException exception)
+        {
+            errors.Add(new ContentError(data.File, null, Table, ErrorMessages.TableRejected(exception.Message)));
+            return null;
+        }
+    }
+
+    // A schema may ask for none of this, and the typed table cannot do without it.
+    private List<SourceEntry> EntriesOf(ContentFile data, ICollection<ContentError> errors)
+    {
+        var report = new FileReport(data.File, data.Document);
+        var entries = new List<SourceEntry>();
+        if ((data.Document.Root as JsonObject)?[Table] is not JsonArray list)
+        {
+            errors.Add(report.AbsentFromRoot(Table, ErrorMessages.EntryListAbsent));
+            return entries;
+        }
+
+        var quantities = new QuantityConverter(data.File, data.Document);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var listPointer = SchemaTree.Child(string.Empty, Table);
+        for (var index = 0; index < list.Count; index++)
+        {
+            var pointer = $"{listPointer}/{index}";
+            if (list[index] is not JsonObject entry)
+            {
+                errors.Add(report.At(pointer, ErrorMessages.EntryWithoutId));
+            }
+            else if (SchemaTree.TextOf(entry[Id]) is not { Length: > 0 } id)
+            {
+                errors.Add(report.AbsentFrom(pointer, Id, ErrorMessages.EntryWithoutId));
+            }
+            else if (!ids.Add(id))
+            {
+                errors.Add(report.At(SchemaTree.Child(pointer, Id), ErrorMessages.RepeatedId));
+            }
+            else
+            {
+                entries.Add(new SourceEntry(id, entry, pointer, quantities));
+            }
+        }
+
+        return entries;
+    }
 }

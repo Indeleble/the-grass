@@ -7,10 +7,12 @@ namespace TheGrass.Content;
 
 /// <summary>A table to validate: its data file and the text of the schema that describes it.</summary>
 /// <param name="Table">The name of the table and of the list that holds its entries in the data file.</param>
-/// <param name="Data">The data file.</param>
+/// <param name="Data">
+/// The data file; null if it could not be read. Its table still exists, but nothing that reads it runs.
+/// </param>
 /// <param name="SchemaFile">The name of the schema file, for its errors.</param>
 /// <param name="SchemaText">The JSON Schema.</param>
-public sealed record TableSource(string Table, ContentFile Data, string SchemaFile, string SchemaText);
+public sealed record TableSource(string Table, ContentFile? Data, string SchemaFile, string SchemaText);
 
 /// <summary>The three validation steps of ADR-0007: schema, references between tables and cross checks.</summary>
 public static class ValidationPipeline
@@ -35,9 +37,10 @@ public static class ValidationPipeline
         // Before any step: validators that cannot run stop the start, whatever the data holds.
         var ordered = ValidatorOrder.Of(validators, names);
         var schemas = byName.Values.Select(table => CheckSchema(table, names)).ToList();
-        var references = CheckReferences([.. schemas.Where(check => check.Errors.Count == 0)]);
+        var references = CheckReferences(
+            [.. schemas.Where(check => check.Errors.Count == 0 && check.Source.Data is not null)]);
         var fit = references.Where(check => check.Errors.Count == 0)
-            .ToDictionary(check => check.Source.Table, check => check.Source.Data, StringComparer.Ordinal);
+            .ToDictionary(check => check.Source.Table, check => check.Source.Data!, StringComparer.Ordinal);
 
         return
         [
@@ -59,7 +62,7 @@ public static class ValidationPipeline
         return new TableCheck(table, schema,
         [
             .. ReferenceValidator.MarkErrors(schema, names),
-            .. validator.Validate(table.Data.File, table.Data.Document),
+            .. table.Data is { } data ? validator.Validate(data.File, data.Document) : [],
         ]);
     }
 
@@ -68,13 +71,13 @@ public static class ValidationPipeline
     {
         var ids = wellFormed.ToDictionary(
             check => check.Source.Table,
-            check => ReferenceValidator.IdsOf(check.Source.Table, check.Source.Data),
+            check => ReferenceValidator.IdsOf(check.Source.Table, check.Source.Data!),
             StringComparer.Ordinal);
         return
         [
             .. wellFormed.Select(check => check with
             {
-                Errors = [.. ReferenceValidator.Check(check.Schema!, check.Source.Data, ids)],
+                Errors = [.. ReferenceValidator.Check(check.Schema!, check.Source.Data!, ids)],
             }),
         ];
     }
