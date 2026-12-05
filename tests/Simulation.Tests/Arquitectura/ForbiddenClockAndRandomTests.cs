@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Security.Cryptography;
 using Xunit;
 
@@ -81,6 +82,29 @@ public class ForbiddenClockAndRandomTests
     public void StringHashCode_IsReportedWhereverTheStringComesFrom(string method)
     {
         AssertReported(typeof(StringHashFixture), method, ForbiddenUseKind.Instruction, StringHash);
+    }
+
+    [Theory]
+    [InlineData(nameof(ControlFlowHashFixture.AfterSwitch))]
+    [InlineData(nameof(ControlFlowHashFixture.InsideFilter))]
+    [InlineData(nameof(ControlFlowHashFixture.InsideFilteredHandler))]
+    [InlineData(nameof(ControlFlowHashFixture.BeyondByteVariables))]
+    public void StringHashCode_IsReportedThroughAnyControlFlow(string method)
+    {
+        AssertReported(typeof(ControlFlowHashFixture), method, ForbiddenUseKind.Instruction, StringHash);
+    }
+
+    // Guards the fixture: without these locals the wide variable opcodes would not be exercised.
+    [Fact]
+    public void WideVariableFixture_HasMoreLocalsThanAByteCanIndex()
+    {
+        var body = typeof(ControlFlowHashFixture)
+            .GetMethod(nameof(ControlFlowHashFixture.BeyondByteVariables))!
+            .GetMethodBody()!;
+
+        var read = IlReader.Read(body.GetILAsByteArray()!);
+
+        Assert.Contains(read, instruction => instruction.OpCode == ILOpCode.Ldloc && instruction.VariableIndex > byte.MaxValue);
     }
 
     [Fact]
