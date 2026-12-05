@@ -310,6 +310,27 @@ public sealed class ContentLoaderLayerTests : IDisposable
             errors.Select(error => error.Reason));
     }
 
+    // CA-RC021-1: a bare entry may use the whole depth a file is read with; the list and the root it
+    // is later put into do not fit in it. Whatever happens to the mod, the load goes on.
+    [Theory]
+    [InlineData(61, false)]
+    [InlineData(62, true)]
+    [InlineData(63, true)]
+    public void LoadWithMods_DeeplyNestedModEntry_NeverBreaksTheLoad(int nestedLists, bool leftOut)
+    {
+        Write(ResourceSchema, Schema(Resources, ResourceFields + """, "extra": {} """));
+        var nested = new string('[', nestedLists) + new string(']', nestedLists);
+        var deep = Mod(ModA, Add(ModA, Resources, $$"""{ "id": "barro", "masa_kg": 3, "extra": {{nested}} }"""));
+        var good = Mod(ModB, Add(ModB, Resources, """{ "id": "mijo", "masa_kg": 4 }"""));
+
+        var loaded = Load(deep, good);
+
+        Assert.Equal(leftOut ? [ModA] : [], loaded.WithError.Select(layer => layer.Origin));
+        Assert.All(loaded.WithError, layer => Assert.NotEmpty(layer.Errors));
+        Assert.Equal(!leftOut, Has(ResourceTable(loaded), "barro"));
+        Assert.True(Has(ResourceTable(loaded), "mijo"));
+    }
+
     // Determinism
     [Fact]
     public void LoadWithMods_SameModsTwice_GivesTheSameErrorsAndHash()
