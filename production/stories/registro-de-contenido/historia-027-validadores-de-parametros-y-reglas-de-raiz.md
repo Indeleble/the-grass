@@ -1,7 +1,7 @@
 # Historia 027: Validadores de parámetros y reglas condicionales de la raíz
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -58,12 +58,19 @@ WorldTimeDataTests hora "06:00\n" sin el validador                → excepción
 LayerValidationTests.TryBuild_ListRuleUnderARootCondition_…       Assert.False() Failure
 ContentLoaderLayerTests.Load_ListRuleUnderARootCondition_…        Assert.Throws() Failure: No exception was thrown
 ```
+Arreglos de las sugerencias de revisión (2026-12-05), `--filter "FullyQualifiedName~ParameterLoadingTests|FullyQualifiedName~LayerValidationTests"` → 4 fallan, 105 pasan:
+
+```
+ParameterLoadingTests.Load_ParameterFileWhoseCheckCannotRun_IsNotTyped (2 casos)  InvalidOperationException : typed
+LayerValidationTests.TryBuild_ListRuleUnderARootCondition_… (2 casos con unevaluatedProperties)  Assert.False() Failure
+Guardas que pasan sin implementación: Load_ParameterFileWithoutChecks_IsTypedEvenIfATableHasErrors y los 2 casos nuevos de TryBuild_RootRulesAboutTheRestOfTheFile_…
+```
 **Verde final** (lo rellena /dev-story):
 
-`dotnet test TheGrass.sln` → 2441 + 55 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK.
+`dotnet test TheGrass.sln` → 2448 + 55 pasan, 0 fallan; las mediciones de rendimiento se omiten · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK.
 
 **Desviaciones**
-- La 026, de la que depende, no está cerrada: van en cadena en la misma rama (aceptado en el reparto).
+- Se encadenó sobre la 026 sin cerrar, en la misma rama (aceptado por el usuario, 2026-12-05). La 026 se cierra a la vez, antes que esta.
 - `/soak-test` aplazado hasta que exista SimCli (cambia `Simulation`: `Calendar` expone sus dos reglas, sin cambiar lo que calcula).
 - Dos casos de `TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame` (story 025) eran justo lo que TD-119 pide señalar: pasan al test del error.
 
@@ -72,13 +79,32 @@ ContentLoaderLayerTests.Load_ListRuleUnderARootCondition_…        Assert.Throw
 - [PREGUNTA: aplicada la recomendada] Cuenta como regla de la lista nombrarla en `properties` o `patternProperties`, o un `additionalProperties` objeto, en cualquier punto bajo la condición, incluida la pregunta de `if`; también bajo `then` y `else`. Exigir solo la presencia de la lista (`required`) no cuenta.
 - Los validadores viajan con `ParameterBinding.CheckedBy(...)`; `WorldTimeBinding.Validator` deja de ser público.
 - La regla de que la hora de inicio caiga en un paso, también repetida, queda en `Calendar.FallsOnAStep`.
+- Arreglo (2026-12-05): un archivo de parámetros con validadores no se tipa si alguno de los archivos que leen tiene cualquier error, aunque el validador llegara a correr; sus errores de tipado salen en la carga siguiente (`ContentLoader.ReadyToType`).
+- Arreglo (2026-12-05): bajo una condición en la raíz, un `unevaluatedProperties` objeto cuenta como regla de la lista, salvo que haya un `additionalProperties` en el mismo sitio; `false` no cuenta, igual que `additionalProperties: false` (`LayerTableSchema.RulesTheUnevaluated`).
+
+**Revisión de código** (2026-12-05, sesiones de desarrollo): APPROVED WITH SUGGESTIONS.
+- Sugerencia 1, un archivo de parámetros se tipaba aunque su validador se hubiera saltado: **arreglada** el 2026-12-05.
+- Sugerencia 2, `unevaluatedProperties` bajo una condición en la raíz no se señalaba: **arreglada** el 2026-12-05.
+- Sugerencia 3, se señala un caso inofensivo: **descartada** por el usuario.
+- Repaso de los arreglos (2026-12-05, misma sesión): sin cambios obligatorios. El registro interno `ContentLoader.Binding` pasa a 7 parámetros: excepción justificada, es un registro de datos privado.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-026-ocultos-mensajes-y-nombres-de-parametros.md
 - Desbloquea: bucle-y-hash 012 (SimCli)
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado hasta SimCli (desviación aceptada).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 2 de 2 (aplazados: ninguno) · **Desviaciones**: soak aplazado hasta SimCli; sin /story-readiness; encadenada sobre la 026 sin cerrar; archivos distintos de los previstos (todo aceptado por el usuario) · **Evidencias**: `ParameterLoadingTests`, `LayerValidationTests`, `ContentLoaderLayerTests`, `DataFolderTests`, `WorldTimeDataTests`, `CalendarTests`; soak NOT ASSESSED (sin SimCli); captura N/A
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (1 y 2 arregladas, 3 descartada) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- La regla de la lista bajo condiciones en la raíz se señala haya o no mods (`ContentLoader`, `LayerValidator.TryBuild`) · se queda, 2026-12-05
+- Qué cuenta como regla de la lista (`LayerTableSchema.SpeaksOfList`) · se queda, 2026-12-05
+- Los validadores viajan con `ParameterBinding.CheckedBy(...)` · aplicada, pendiente de confirmación
+- La regla de la hora de inicio queda en `Calendar.FallsOnAStep` · aplicada, pendiente de confirmación
+- Un archivo de parámetros no se tipa si lo que leen sus validadores tiene cualquier error (`ContentLoader.ReadyToType`) · aplicada, pendiente de confirmación
+- `unevaluatedProperties` bajo condiciones: cuenta si es objeto y no hay `additionalProperties` al lado (`LayerTableSchema.RulesTheUnevaluated`) · aplicada, pendiente de confirmación
