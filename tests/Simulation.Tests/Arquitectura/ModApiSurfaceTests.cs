@@ -42,9 +42,9 @@ public class ModApiSurfaceTests
     public void ModApi_SurfaceMatchesTheGoldenList()
     {
         var actual = ModApiSurface.Describe(Assembly.Load("TheGrass.ModApi").GetExportedTypes());
-        var golden = File.ReadAllLines(ModApiSurface.FindGoldenList(AppContext.BaseDirectory));
+        var golden = File.ReadAllLines(ModApiSurfaceGolden.Find(AppContext.BaseDirectory));
 
-        ModApiSurface.AssertMatches(golden, actual, ModApiInfo.Version);
+        ModApiSurfaceGolden.AssertMatches(golden, actual, ModApiInfo.Version);
     }
 
     [Fact]
@@ -372,7 +372,7 @@ public class ModApiSurfaceTests
     {
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
 
-        ModApiSurface.AssertMatches(Golden(Recorded, actual), actual, Recorded);
+        ModApiSurfaceGolden.AssertMatches(Golden(Recorded, actual), actual, Recorded);
     }
 
     [Fact]
@@ -381,7 +381,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
         var golden = Golden(Recorded, actual.Where(line => line != FillLine));
 
-        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurface.AssertMatches(golden, actual, Recorded));
+        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.AssertMatches(golden, actual, Recorded));
 
         Assert.Contains("+ " + FillLine, failure.Message, StringComparison.Ordinal);
     }
@@ -393,7 +393,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
         var golden = Golden(Recorded, actual.Append(Removed).Order(StringComparer.Ordinal));
 
-        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurface.AssertMatches(golden, actual, Recorded));
+        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.AssertMatches(golden, actual, Recorded));
 
         Assert.Contains("- " + Removed, failure.Message, StringComparison.Ordinal);
     }
@@ -405,7 +405,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
         var golden = Golden(Recorded, actual.Select(line => line == FillLine ? previous : line));
 
-        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurface.AssertMatches(golden, actual, Recorded));
+        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.AssertMatches(golden, actual, Recorded));
 
         Assert.Contains("- " + previous, failure.Message, StringComparison.Ordinal);
         Assert.Contains("+ " + FillLine, failure.Message, StringComparison.Ordinal);
@@ -418,7 +418,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
         var golden = Golden(Recorded, actual.Reverse());
 
-        Assert.ThrowsAny<XunitException>(() => ModApiSurface.AssertMatches(golden, actual, Recorded));
+        Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.AssertMatches(golden, actual, Recorded));
     }
 
     [Theory]
@@ -432,7 +432,7 @@ public class ModApiSurfaceTests
         var after = isAddition ? actual : without;
 
         var failure = Assert.ThrowsAny<XunitException>(
-            () => ModApiSurface.AssertMatches(Golden(Recorded, before), after, Recorded));
+            () => ModApiSurfaceGolden.AssertMatches(Golden(Recorded, before), after, Recorded));
 
         Assert.Contains(
             "The public surface changed but ModApiInfo.Version is still " + Recorded,
@@ -447,7 +447,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
         var golden = Golden(Recorded, actual.Where(line => line != FillLine));
 
-        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurface.AssertMatches(golden, actual, Raised));
+        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.AssertMatches(golden, actual, Raised));
 
         Assert.Contains("Update the golden list", failure.Message, StringComparison.Ordinal);
         Assert.Contains("+ " + FillLine, failure.Message, StringComparison.Ordinal);
@@ -460,7 +460,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
 
         var failure = Assert.ThrowsAny<XunitException>(
-            () => ModApiSurface.AssertMatches(Golden(Recorded, actual), actual, Raised));
+            () => ModApiSurfaceGolden.AssertMatches(Golden(Recorded, actual), actual, Raised));
 
         Assert.Contains(Recorded, failure.Message, StringComparison.Ordinal);
         Assert.Contains(Raised, failure.Message, StringComparison.Ordinal);
@@ -472,7 +472,7 @@ public class ModApiSurfaceTests
         var actual = ModApiSurface.Describe([typeof(SurfaceFixture)]);
 
         var failure = Assert.ThrowsAny<XunitException>(
-            () => ModApiSurface.AssertMatches([.. actual], actual, Recorded));
+            () => ModApiSurfaceGolden.AssertMatches([.. actual], actual, Recorded));
 
         Assert.Contains("# version", failure.Message, StringComparison.Ordinal);
     }
@@ -480,7 +480,7 @@ public class ModApiSurfaceTests
     [Fact]
     public void AssertMatches_EmptyList_FailsSayingTheVersionLineIsMissing()
     {
-        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurface.AssertMatches([], [], Recorded));
+        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.AssertMatches([], [], Recorded));
 
         Assert.Contains("# version", failure.Message, StringComparison.Ordinal);
     }
@@ -488,7 +488,7 @@ public class ModApiSurfaceTests
     [Fact]
     public void FindGoldenList_FromTheTestOutput_FindsTheFileInTheSourceTree()
     {
-        var found = ModApiSurface.FindGoldenList(AppContext.BaseDirectory);
+        var found = ModApiSurfaceGolden.Find(AppContext.BaseDirectory);
 
         Assert.True(File.Exists(found), found);
         Assert.EndsWith(
@@ -502,7 +502,7 @@ public class ModApiSurfaceTests
     {
         var root = Path.GetPathRoot(AppContext.BaseDirectory)!;
 
-        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurface.FindGoldenList(root));
+        var failure = Assert.ThrowsAny<XunitException>(() => ModApiSurfaceGolden.Find(root));
 
         Assert.Contains(root, failure.Message, StringComparison.Ordinal);
     }
