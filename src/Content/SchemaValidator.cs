@@ -103,10 +103,25 @@ public sealed class SchemaValidator
         TreeOf(schemaText, schemaFile) is { } tree
             ? InFileOrder(
                 from found in EverySubschema(tree)
-                let reference = tree.BrokenReference(found.Schema)
+                let reference = tree.BrokenReference(found.Schema) ?? ReferenceFromAnotherBase(found.Schema.Node)
                 where reference is not null
                 select tree.Error(found.Schema.Pointer, found.Key, ErrorMessages.BrokenReference(reference)))
             : [];
+
+    // The library follows a "$ref" from the nearest "$id", while the project reads it from the root of
+    // the file. Under a subschema with its own "$id" the two differ, so no reference is accepted there.
+    private static string? ReferenceFromAnotherBase(JsonObject schema)
+    {
+        for (JsonNode node = schema; node.Parent is { } parent; node = parent)
+        {
+            if (node is JsonObject members && SchemaTree.TextOf(members["$id"]) is not null)
+            {
+                return SchemaTree.TextOf(schema["$ref"]);
+            }
+        }
+
+        return null;
+    }
 
     private static SchemaTree? TreeOf(string schemaText, string schemaFile) =>
         JsoncReader.TryRead(schemaFile, schemaText, out var document, out _)
