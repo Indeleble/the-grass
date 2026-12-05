@@ -257,7 +257,7 @@ public sealed class KeyedTableTests
     }
 
     [Theory]
-    [InlineData(1)]
+    [InlineData(0)]
     [InlineData(20)]
     public void Insert_DuringATraversal_Throws(int atKey) =>
         AssertTraversalFails(atKey, table => table.Insert(100));
@@ -367,7 +367,6 @@ public sealed class KeyedTableTests
     private static void AssertTraversalFails(int atKey, Action<KeyedTable> change)
     {
         var table = TableWith(SampleKeys);
-        table.Insert(1);
 
         Assert.Throws<InvalidOperationException>(() =>
         {
