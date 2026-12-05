@@ -217,14 +217,28 @@ public sealed class ChildTableTests
         Assert.Equal(["third", "last"], Texts(table.RowsOf(new Id(long.MaxValue))));
     }
 
-    // The row data grows on the first insertion and again on the fifth, after both keys have grown.
+    // Every storage grows on the first insertion and again on the fifth; the row data after both keys.
     [Theory]
     [InlineData(0)]
     [InlineData(4)]
-    public void Insert_WhenTheRowDataCannotGrow_ChangesNothingAndCanBeRetried(int rowsBefore)
+    public void Insert_WhenTheRowDataCannotGrow_ChangesNothingAndCanBeRetried(int rowsBefore) =>
+        AssertAFailedGrowthChangesNothing(rowsBefore, fail => new ChildTable<Id, Tag>(beforeRowGrowth: fail));
+
+    // The orders grow between the parents and the row data, so both neighbours could be left ahead.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void Insert_WhenTheOrdersCannotGrow_ChangesNothingAndCanBeRetried(int rowsBefore) =>
+        AssertAFailedGrowthChangesNothing(
+            rowsBefore,
+            fail => new ChildTable<Id, Tag>(beforeRowGrowth: null, beforeOrderGrowth: fail));
+
+    private static void AssertAFailedGrowthChangesNothing(
+        int rowsBefore,
+        Func<Action, ChildTable<Id, Tag>> createTable)
     {
         var isFailing = false;
-        var table = new ChildTable<Id, Tag>(() =>
+        var table = createTable(() =>
         {
             if (isFailing)
             {
