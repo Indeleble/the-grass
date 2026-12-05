@@ -22,4 +22,15 @@ Repaso una a una de lo que estaba aplicado sin confirmar o sin decidir. Encargo 
 | 16 | Marcas de historias sin programar | Confirmadas todas | Quitar las marcas | Pendiente |
 | 17 | Límites de código | Umbrales confirmados como guía; el límite de 6 archivos deja de contar los tests | `CLAUDE.md`, reglas y skills | Pendiente |
 
-Sobre TD-105, el encargo de arreglar toda la deuda sustituye a la decisión anterior de dejarla hasta el cargador.
+Encargo posterior del usuario: «arreglamos la deuda que tenga sentido y se pueda arreglar».
+
+## Reparto de las 16 deudas abiertas
+| Deuda | Qué se hace | Motivo si se deja |
+|---|---|---|
+| TD-113, TD-115, TD-117, TD-118, TD-119, TD-120, TD-121, TD-122 | Se arreglan ahora (TD-117, TD-118 y TD-120: medir e investigar; optimizar solo si es barato y la medida lo pide) | — |
+| TD-028 | Se deja | No hay nada que arreglar hasta que cambie la versión de JsonSchema.Net; los tests ya lo cubren |
+| TD-079, TD-080, TD-102 | Se dejan | Son reglas sobre tablas de vegetación y montones, que no existen |
+| TD-105 | Se deja | Decisión anterior: hasta el cargador de mods; hoy no hay mods compilados |
+| TD-112 | Se deja | Pide `Simulation.Preview` o una cuantización en `Presentation`, que no existen |
+| TD-114 | Se deja | Cambia la superficie de `ModApi` sin ningún mod que tire azar |
+| TD-116 | Se deja | Los huecos que quedan piden un análisis desproporcionado; SimCli verificará el hash entre procesos |
