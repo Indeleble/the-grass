@@ -71,12 +71,34 @@ public sealed class MigratedFileErrorTests : IDisposable
         Assert.Contains("se migró desde", errors.Single(error => error.File == ResourceData).Reason, StringComparison.Ordinal);
     }
 
-    private ContentLoadException Failure()
+    // CA-RC022-3: nothing forbids two tables to be lists of one file.
+    [Fact]
+    public void Load_ErrorInAMigratedFileOfTwoTables_SaysTheVersionItWasMigratedFrom()
+    {
+        Write("recursos/todo.schema.json", """
+            { "type": "object", "properties": {
+              "recursos": { "type": "array", "items": { "properties": { "masa_kg": { "type": "number" } } } },
+              "herramientas": { "type": "array" } } }
+            """);
+        Write("recursos/todo.jsonc", """
+            { "$schema": "todo.schema.json", "version_esquema": 1,
+              "recursos": [ { "id": "lena", "peso_kg": "mucha" } ],
+              "herramientas": [ { "id": "azada", "masa_kg": 2 } ] }
+            """);
+
+        var errors = Failure("recursos/todo.jsonc", "recursos/todo.jsonc").Errors;
+
+        Assert.NotEmpty(errors);
+        Assert.All(errors, error => Assert.EndsWith(
+            "; el archivo se migró desde «version_esquema» 1", error.Reason, StringComparison.Ordinal));
+    }
+
+    private ContentLoadException Failure(string resourceData = ResourceData, string toolData = ToolData)
     {
         TableBinding[] tables =
         [
-            TableBinding.Of(Resources, ResourceData, Migrations(), BuildRecord),
-            TableBinding.Of(Tools, ToolData, Migrations(), BuildRecord),
+            TableBinding.Of(Resources, resourceData, Migrations(), BuildRecord),
+            TableBinding.Of(Tools, toolData, Migrations(), BuildRecord),
         ];
         var loader = new ContentLoader(_folder.FullName, tables, [new TooHeavy()]);
 
