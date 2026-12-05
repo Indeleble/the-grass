@@ -505,6 +505,13 @@ public class LayerValidationTests
     [InlineData("""
         "dependentSchemas": { "recursos": { "required": ["ajuste"] } }
         """)]
+    // TD-119: these say nothing of the list. It was already there to close, or never reaches "unevaluated".
+    [InlineData("""
+        "anyOf": [ { "required": ["ajuste"] }, { "unevaluatedProperties": false } ]
+        """)]
+    [InlineData("""
+        "anyOf": [ { "additionalProperties": true, "unevaluatedProperties": { "maxItems": 3 } } ]
+        """)]
     public void TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame(string rules)
     {
         var (_, withError) = BuildWith(WithRootRules(rules), Base());
@@ -556,6 +563,12 @@ public class LayerValidationTests
     [InlineData("""
         "oneOf": [ { "additionalProperties": { "maxItems": 3 } } ]
         """, "oneOf")]
+    [InlineData("""
+        "anyOf": [ { "unevaluatedProperties": { "maxItems": 3 } }, { "required": ["ajuste"] } ]
+        """, "anyOf")]
+    [InlineData("""
+        "if": { "required": ["ajuste"] }, "then": { "allOf": [ { "unevaluatedProperties": { "maxItems": 3 } } ] }
+        """, "then")]
     public void TryBuild_ListRuleUnderARootCondition_IsAnErrorOfTheSchema(string rules, string keyword)
     {
         var table = WithRootRules(rules);

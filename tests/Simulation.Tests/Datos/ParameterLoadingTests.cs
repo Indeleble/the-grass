@@ -177,6 +177,32 @@ public sealed class ParameterLoadingTests : IDisposable
         Assert.Equal("recursos.piedra", Assert.Single(Assert.Single(loaded.WithError).Errors).Key);
     }
 
+    // TD-122: typing may count on the checks of its binding, so a file they could not judge is not typed.
+    [Theory]
+    [InlineData("{")]
+    [InlineData("""{ "$schema": "recursos", "version_esquema": 1, "recursos": [ { "masa_kg": 1 } ] }""")]
+    public void Load_ParameterFileWhoseCheckCannotRun_IsNotTyped(string brokenResources)
+    {
+        Write(ResourceData, brokenResources);
+        var binding = ParameterBinding
+            .Of<TimeRecord>(Time, TimeData, new SchemaMigrations(1), (_, _) => throw new InvalidOperationException("typed"))
+            .CheckedBy(new WithinTheLoad());
+
+        var errors = Assert.Throws<ContentLoadException>(() => LoaderOf(binding).Load()).Errors;
+
+        Assert.Equal(ResourceData, Assert.Single(errors).File);
+    }
+
+    // TD-122: without checks of its own, what typing finds is still reported along with the rest.
+    [Fact]
+    public void Load_ParameterFileWithoutChecks_IsTypedEvenIfATableHasErrors()
+    {
+        Write(ResourceData, "{");
+        Write(TimeData, BaseTime.Replace("2.5", "2.0000001", StringComparison.Ordinal));
+
+        Assert.Equal([TimeData, ResourceData], Failure().Errors.Select(error => error.File).Order(StringComparer.Ordinal));
+    }
+
     // TD-119: a file of parameters takes no layers, so its root may ask what it wants.
     [Fact]
     public void Load_ParameterSchemaWithAListRuleUnderARootCondition_IsAccepted()
