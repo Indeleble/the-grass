@@ -75,6 +75,24 @@ public class ValidationPipelineTests
             Validate(ResourceTable(), recipes).Select(error => $"{error.Line} {error.Key}"));
     }
 
+    // CA-RC010-1: the names of a map may be references too.
+    [Theory]
+    [InlineData("""{ "type": "string", "x-ref": "recursos" }""")]
+    [InlineData("""{ "$ref": "#/$defs/recurso" }""")]
+    public void Validate_ReferenceInTheNamesOfAMap_IsChecked(string names)
+    {
+        const string Definitions = """ "recurso": { "type": "string", "x-ref": "recursos" } """;
+        var recipes = Table(Recipes, $$""" "coste": { "type": "object", "propertyNames": {{names}} } """, """
+            [ { "id": "pan",
+                "coste": { "lena": 1,
+                           "trigo": 2 } } ]
+            """, Definitions);
+
+        Assert.Equal(
+            ["5 recetas.pan.coste.trigo"],
+            Validate(ResourceTable(), recipes).Select(error => $"{error.Line} {error.Key}"));
+    }
+
     // CA-RC010-1: a table may point to itself.
     [Fact]
     public void Validate_ReferenceWithinTheSameTable_IsChecked()
