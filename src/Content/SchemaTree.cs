@@ -276,7 +276,8 @@ internal sealed class SchemaTree(ContentFile file)
         {
             if (list[index] is JsonObject node)
             {
-                yield return new Subschema(node, JsonPointerText.Child(pointer, index.ToString(CultureInfo.InvariantCulture)));
+                var position = index.ToString(CultureInfo.InvariantCulture);
+                yield return new Subschema(node, JsonPointerText.Child(pointer, position));
             }
         }
     }

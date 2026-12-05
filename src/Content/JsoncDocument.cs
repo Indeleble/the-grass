@@ -34,7 +34,7 @@ public sealed class JsoncDocument
         change(root);
 
         // Read again so that a number a step wrote has a text to convert from, like one of the file.
-        return new JsoncDocument(JsonNode.Parse(root.ToJsonString()), written.For(root));
+        return new JsoncDocument(JsonNode.Parse(root.ToJsonString()), written.LinesOf(root));
     }
 
     // Every node below another, each holder before its own members.
@@ -82,7 +82,7 @@ public sealed class JsoncDocument
         }
 
         /// <returns>The line of every pointer of the tree as it is now.</returns>
-        public Dictionary<string, int> For(JsonObject changed)
+        public Dictionary<string, int> LinesOf(JsonObject changed)
         {
             var lines = new Dictionary<string, int>(StringComparer.Ordinal) { [string.Empty] = _ofRoot };
             foreach (var member in MembersUnder(changed, string.Empty))

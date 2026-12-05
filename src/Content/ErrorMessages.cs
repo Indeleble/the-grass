@@ -8,11 +8,12 @@ namespace TheGrass.Content;
 /// <summary>Spanish texts for the modder, with the technical text of the validator in parentheses (ADR-0007).</summary>
 internal static class ErrorMessages
 {
-    public const string RootIsNotAnObject = "el archivo debe ser un objeto con «$schema» y «version_esquema»";
-    public const string SchemaReferenceAbsent = "falta «$schema»";
-    public const string SchemaReferenceInvalid = "«$schema» debe ser un texto no vacío";
-    public const string SchemaVersionAbsent = "falta «version_esquema», un número entero";
-    public const string SchemaVersionInvalid = "«version_esquema» debe ser un número entero";
+    public const string RootIsNotAnObject =
+        $"el archivo debe ser un objeto con «{SchemaValidator.SchemaReference}» y «{SchemaValidator.SchemaVersion}»";
+    public const string SchemaReferenceAbsent = $"falta «{SchemaValidator.SchemaReference}»";
+    public const string SchemaReferenceInvalid = $"«{SchemaValidator.SchemaReference}» debe ser un texto no vacío";
+    public const string SchemaVersionAbsent = $"falta «{SchemaValidator.SchemaVersion}», un número entero";
+    public const string SchemaVersionInvalid = $"«{SchemaValidator.SchemaVersion}» debe ser un número entero";
     public const string NumericFieldWithoutClass = "falta «x-clase» («natural» o «mundo») en un campo numérico";
     public const string UnknownClass = "«x-clase» debe ser «natural» o «mundo»";
     public const string WorldFieldWithoutSuffix = "«x-clase» es «mundo»: el nombre debe acabar en «_mundo»";
@@ -33,10 +34,14 @@ internal static class ErrorMessages
     public const string MissingKey = "falta la clave obligatoria";
 
     public static string NewerSchemaVersion(long read, int expected) =>
-        string.Create(CultureInfo.InvariantCulture, $"«version_esquema» {read} es posterior a la conocida: se espera la {expected}");
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"«{SchemaValidator.SchemaVersion}» {read} es posterior a la conocida: se espera la {expected}");
 
     public static string NoMigration(long read, int expected) =>
-        string.Create(CultureInfo.InvariantCulture, $"no hay migración desde «version_esquema» {read}: se espera la {expected}");
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"no hay migración desde «{SchemaValidator.SchemaVersion}» {read}: se espera la {expected}");
 
     /// <param name="read">The version of the file.</param>
     /// <param name="failingStep">The version the failing step starts from, or null if no step was running.</param>
@@ -48,7 +53,7 @@ internal static class ErrorMessages
             : string.Empty;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"la migración desde «version_esquema» {read} ha fallado{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
+            $"la migración desde «{SchemaValidator.SchemaVersion}» {read} ha fallado{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
     }
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";

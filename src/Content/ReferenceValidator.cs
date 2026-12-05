@@ -40,7 +40,7 @@ internal static class ReferenceValidator
     /// <returns>The ids of the entries of the list a data file holds under the name of its table.</returns>
     public static IReadOnlySet<string> IdsOf(string table, ContentFile data) =>
         ((data.Document.Root as JsonObject)?[table] as JsonArray ?? [])
-            .Select(entry => SchemaTree.TextOf((entry as JsonObject)?[EntryListValidator.Id]))
+            .Select(EntryListValidator.IdOf)
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
 
