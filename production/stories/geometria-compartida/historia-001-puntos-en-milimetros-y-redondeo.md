@@ -1,13 +1,13 @@
 # Historia 001: `Mm2`, alturas, `GeoRound` y test de arquitectura de la geometría
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-001-puntos-en-milimetros-y-redondeo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-001
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (estado: aprobado), «Precisión» y Parámetros
@@ -20,7 +20,7 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: `Mm2` y `int32` en 0,1 mm; derivados redondeados con `GeoRound`; límites y tolerancias de `data/` convertidos a enteros al cargar.
-- Prohibido: `float` o trascendentes en `Simulation.Geometry`; `double` en una interfaz pública.
+- Prohibido: `float` o trascendentes en `Simulation.Geometry` (tampoco con otro nombre: `Vector2/3/4`, `Half`, `NFloat`, FMA, intrínsecos, `Vector<T>`…; ni azar, relojes ni hash por proceso: lista completa en el manifiesto); `double` en una interfaz pública.
 - Límite: —
 
 ## Criterios de aceptación
@@ -50,12 +50,22 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet build` sin warnings con solo firmas; `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation.Tests.Geometria" --logger "console;verbosity=minimal"`:
+```
+GeoRoundTests.DefaultPoint_IsTheOrigin [FAIL]
+  System.NotImplementedException  at Mm2.get_X()
+GeoRoundTests.Value_RoundsToNearestWithTiesAwayFromZero(value: 2,5, expected: 3) [FAIL]
+  System.NotImplementedException  at GeoRound.ToInt32(Double value)
+GeometryArchitectureTests.SimulationGeometry_ExposesNoDoubleInPublicSignatures [FAIL]
+  System.NotImplementedException  at GeometryRules.PublicDoubles(IEnumerable`1 types)
+Con error! - Con error: 68, Superado: 1, Omitido: 0, Total: 69
+```
+El único que pasa es `SimulationGeometry_HasTypesToCheck`, la guarda contra un filtro vacío (las firmas ya existen). En CA-GEO001-5 el comportamiento pedido es la propia comprobación: `GeometryRules` nace como firma en el propio test y se implementa en el commit verde.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md
-- Condición previa (permiso del usuario, no concedido todavía): crear `src/Simulation/Geometry/` y `tests/Simulation.Tests/Geometria/`.
+- Condición previa (permiso del usuario, **concedido el 2026-12-05**): crear `src/Simulation/Geometry/` y `tests/Simulation.Tests/Geometria/`.
 - Desbloquea: historias 002 a 013
 
 ## Definición de hecho (copiada de CLAUDE.md)
