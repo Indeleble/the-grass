@@ -26,17 +26,17 @@ internal static class ErrorMessages
     public static string InvalidExpression(string technicalText) => $"expresión no válida en el esquema ({technicalText})";
     public const string SchemaWithoutOwner = "el esquema no declara su sistema dueño";
     public const string RepeatedName = "clave repetida";
-
-    public static string NestedTooDeep(int maximum) =>
-        string.Create(
-            CultureInfo.InvariantCulture,
-            $"anidado demasiado: un archivo admite como mucho {maximum} objetos o listas uno dentro de otro, contando su raíz y, en una tabla, la lista de entradas");
     public const string NumberTooLarge = "número demasiado grande";
     public const string NotANumber = "debe ser un número";
     public const string NotAMultipleOfUnit = "no es múltiplo de la unidad mínima";
     public const string AmountOutOfRange = "valor fuera del rango admitido";
     public const string NotAFactor = "debe ser un número o una fracción «n/d» con «d» distinto de 0";
     public const string MissingKey = "falta la clave obligatoria";
+
+    public static string NestedTooDeep(int maximum) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"anidado demasiado: un archivo admite como mucho {maximum} objetos o listas uno dentro de otro, contando su raíz y, en una tabla, la lista de entradas");
 
     public static string NewerSchemaVersion(long read, int expected) =>
         string.Create(
