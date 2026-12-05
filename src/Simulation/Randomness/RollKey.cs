@@ -2,7 +2,8 @@ namespace TheGrass.Simulation.Randomness;
 
 /// <summary>
 /// Stable identity of a kind of roll: the stable hash of its text id (ADR-0005). Outside this assembly only
-/// <see cref="RollPurposeRegistry"/> gives one, so that every purpose is declared and checked for collisions.
+/// <see cref="RollPurposeRegistry"/> gives one with a hash, so that every purpose is declared and checked for
+/// collisions; <c>default</c>, with hash 0, is the one a struct cannot forbid.
 /// </summary>
 public readonly record struct RollPurpose
 {
