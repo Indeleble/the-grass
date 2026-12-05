@@ -42,7 +42,14 @@ internal sealed class ColumnStorage<T>
     }
 
     /// <summary>Appends one row with every value set to <paramref name="value"/>.</summary>
-    public void Append(T value) => InsertAt(Count, value);
+    public void Append(T value)
+    {
+        // Not InsertAt(Count): every column of a new row comes here, and going through the move of an
+        // empty tail made an append about 1.5 to 2 times as expensive (measured in story entidades 015).
+        ReserveRow();
+        Count++;
+        RowAt(Count - 1).Fill(value);
+    }
 
     /// <summary>
     /// Makes room for one more row without adding it. Whoever writes several storages at once
