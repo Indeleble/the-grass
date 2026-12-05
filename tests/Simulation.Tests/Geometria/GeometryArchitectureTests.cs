@@ -72,6 +72,26 @@ public class GeometryArchitectureTests
         Assert.Contains($"{nameof(PublicDoubleFixture)}.{member}", found);
     }
 
+    [Theory]
+    [InlineData(typeof(DoubleBaseTypeFixture), "DoubleBaseTypeFixture: List`1")]
+    [InlineData(typeof(ExplicitDoubleFixture), "ExplicitDoubleFixture: IProgress`1")]
+    public void DoubleInABaseTypeOrInterface_IsReported(Type type, string expected)
+    {
+        var found = GeometryRules.PublicDoubles([type]);
+
+        Assert.Contains(expected, found);
+    }
+
+    [Fact]
+    public void DoubleInAProtectedNestedType_IsReported()
+    {
+        var nested = typeof(ProtectedNestedFixture).GetNestedType("Inner", BindingFlags.NonPublic)!;
+
+        var found = GeometryRules.PublicDoubles([nested]);
+
+        Assert.Contains("Inner.Returns", found);
+    }
+
     [Fact]
     public void DoubleBehindTheSurface_IsNotReported()
     {
@@ -191,4 +211,25 @@ public class HiddenDoubleFixture
 internal static class InternalDoubleFixture
 {
     public static double Returns(double value) => value;
+}
+
+#pragma warning disable CA1710 // The name says what the check has to catch, not what the type is.
+public class DoubleBaseTypeFixture : List<double>;
+#pragma warning restore CA1710
+
+public class ExplicitDoubleFixture : IProgress<double>
+{
+    void IProgress<double>.Report(double value)
+    {
+    }
+}
+
+public class ProtectedNestedFixture
+{
+#pragma warning disable CA1034 // A visible nested type is the case the check has to catch.
+    protected static class Inner
+    {
+        public static double Returns() => 0;
+    }
+#pragma warning restore CA1034
 }
