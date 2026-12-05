@@ -21,13 +21,14 @@
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: entregar un `ContentSet` tipado e inmutable; validar al arrancar.
 - Prohibido: hash sobre el texto; que `Simulation` referencie `Content`.
-- Límite: 2 s para cargar y validar el juego base (a confirmar).
+- Límite: 2 s para cargar y validar el juego base y 500 ms por mod (a confirmar).
 
 ## Criterios de aceptación
 - [ ] CA-RC011-1: GIVEN una carpeta temporal de prueba con dos tablas, sus esquemas y una referencia entre ellas WHEN se carga THEN salen las tablas tipadas y el hash.
 - [ ] CA-RC011-2: GIVEN los mismos archivos con comentarios añadidos o quitados y en dos ejecuciones THEN el hash es el mismo.
 - [ ] CA-RC011-3: GIVEN errores en dos archivos THEN no hay `ContentSet` y la excepción reúne los errores de los dos.
 - [ ] CA-RC011-4: GIVEN 1.000 entradas sintéticas WHEN se mide en la máquina de referencia THEN la carga queda por debajo de 2 s (medida anotada; fuera de la batería normal).
+- [ ] CA-RC011-5: GIVEN el juego base de CA-RC011-4 y la capa de un mod sintético con 1.000 cambios WHEN se mide en la máquina de referencia THEN el mod añade menos de 500 ms a la carga (límite de ADR-0007, a confirmar; medida anotada, fuera de la batería normal). `[PREGUNTA: aplicada la recomendada: 1.000 cambios y medir lo que añade el mod sobre la carga sin él]`
 - [ ] Determinismo: el orden de enumeración del disco no afecta al resultado.
 
 ## Notas de implementación
