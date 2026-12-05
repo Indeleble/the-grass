@@ -1,7 +1,7 @@
 # Historia 020: Limpieza de `TheGrass.Content`
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -49,7 +49,7 @@
 - src/Content/ParameterOwnership.cs
 - src/Content/TableBinding.cs
 
-13 archivos: el usuario permite pasar de 6 en este refactor (2026-12-05). `SchemaConventions.cs`, previsto, no necesitó cambios.
+13 archivos: pasar de 6 tiene permiso retroactivo del usuario (2026-12-05); al encargarse el desarrollo no lo había dado (error de la sesión principal). `SchemaConventions.cs`, previsto, no necesitó cambios.
 
 ## Casos de prueba
 N/A — refactor
@@ -62,7 +62,7 @@ N/A — refactor
 ## Desviaciones y decisiones
 - Se adelanta antes de cerrar la épica por decisión del usuario (2026-12-05, centrarse en la deuda); la 011 y la 019 están hechas.
 - `/story-readiness` no consta ejecutado.
-- Más de 6 archivos, permitido por el usuario (2026-12-05).
+- Más de 6 archivos: permiso retroactivo del usuario (2026-12-05); al encargarse el desarrollo no lo había dado (error de la sesión principal).
 - Archivo nuevo `JsonPointerText.cs` para escapar, desescapar y encadenar punteros; sustituye a `SchemaTree.Child`.
 - Cabecera, ID y clave raíz se quedan en el tipo que ya los declaraba (`SchemaValidator`, `EntryListValidator`, `FileReport`), sin un tipo nuevo de constantes.
 
@@ -71,7 +71,15 @@ N/A — refactor
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Refactor: sin fase roja.)
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: 13 archivos (permiso retroactivo del usuario, 2026-12-05); sin `/story-readiness` (aceptado) · **Evidencias**: build 0 advertencias, `dotnet test TheGrass.sln` 2143 + 55 en verde (rama completa, con 024 y 025), formato sin cambios, búsqueda de literales en `src/Content`, `tests/` sin cambios en los commits de la 020; soak no aplica
+**Revisión**: /revisar-codigo APPROVED (sesión de desarrollo); sugerencias descartadas por el usuario · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · Fusión en `main`: todavía no (usuario)
+
+## Decisiones fuera del diseño
+- `JsonPointerText.cs` para los punteros; cabecera, ID y clave raíz en el tipo que ya los declaraba · se queda, 2026-12-05
