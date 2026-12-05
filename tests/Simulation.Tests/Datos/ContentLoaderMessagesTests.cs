@@ -154,6 +154,9 @@ public sealed class ContentLoaderMessagesTests : IDisposable
         var error = Assert.Single(rejected.Errors);
         Assert.Equal((Mod, TooDeep), (error.File, error.Reason));
         Assert.Null(error.Line);
+
+        // Like every error of composition, it names the entry by its id and not by its position.
+        Assert.StartsWith("recursos.mijo.extra.0.0.", error.Key, StringComparison.Ordinal);
     }
 
     // CA-RC026-2: the deepest entry that still fits.
