@@ -43,12 +43,8 @@ public static class ParameterOwnership
     // A citation is a key written as text: marked on anything else, nothing would verify it.
     private static IEnumerable<ContentError> CitationMarksOutsideText(SchemaTree tree) =>
         tree.Written()
-            .Where(written => IsCitation(written.Schema) && !IsText(tree, written))
+            .Where(written => IsCitation(written.Schema) && !tree.IsText(written))
             .Select(written => tree.Error(written.Schema.Pointer, written.Key, ErrorMessages.CitationMarkOutsideText));
-
-    private static bool IsText(SchemaTree tree, WrittenSubschema written) =>
-        tree.AlwaysApplying(written.Surrounding.Prepend(written.Schema))
-            .Any(schema => SchemaTree.TextOf(schema.Node["type"]) == "string");
 
     private static string? OwnerOf(SchemaTree tree) =>
         SchemaTree.TextOf(tree.Root?.Node[OwnerKeyword]) is { Length: > 0 } owner ? owner : null;

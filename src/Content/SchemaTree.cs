@@ -75,6 +75,11 @@ internal sealed class SchemaTree(ContentFile file)
 
     private static bool IsBoolean(JsonNode? node) => node is JsonValue value && value.TryGetValue(out bool _);
 
+    /// <returns>True if what holds for the subschema says its value is a text.</returns>
+    public bool IsText(WrittenSubschema written) =>
+        AlwaysApplying(written.Surrounding.Prepend(written.Schema))
+            .Any(schema => TextOf(schema.Node["type"]) == "string");
+
     /// <returns>An error for each key of "patternProperties" that is not a regular expression.</returns>
     public IEnumerable<ContentError> InvalidPatterns() =>
         from written in Written()
