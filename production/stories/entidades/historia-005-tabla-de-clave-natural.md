@@ -46,6 +46,15 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~KeyedTableTests" --logger "console;verbosity=minimal"`, con solo las firmas de `KeyedTable` y de `IInsertableColumn`. Los 41 casos fallan por `NotImplementedException`:
+```
+KeyedTableTests.Insert_InAnyArrivalOrder_KeepsRowsInKeyOrderAndColumnsAligned(arrival: [8, 20, 0, 9, 3]) [FAIL]
+KeyedTableTests.TryGetRow_EveryKey_ReturnsItsRow [FAIL]
+KeyedTableTests.Insert_RepeatedKey_ThrowsAndChangesNothing(key: 8) [FAIL]
+KeyedTableTests.Insert_NegativeKey_ThrowsAndChangesNothing(key: -1) [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error:    41, Superado:     0, Omitido:     0, Total:    41
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
