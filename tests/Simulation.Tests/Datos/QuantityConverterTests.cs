@@ -42,6 +42,65 @@ public class QuantityConverterTests
         Assert.Equal(new WaterVolume(expected), water);
     }
 
+    // CA-RC025-3 (TD-055): water is also written in cubic metres, in the same unit of 0.1 L
+    [Theory]
+    [InlineData("agua_m3", "0.0001", 1L)]
+    [InlineData("agua_m3", "1", 10_000L)]
+    [InlineData("deposito_agua_m3_mundo", "2.5", 25_000L)]
+    public void TryWater_CubicMetres_GivesTenthsOfLitre(string field, string number, long expected)
+    {
+        Assert.True(Read(field, number).TryWater(PointerTo(field), out var water, out _));
+
+        Assert.Equal(new WaterVolume(expected), water);
+    }
+
+    // CA-RC025-3: finer than 0.1 L, and a flow
+    [Fact]
+    public void TryWater_CubicMetresThatAreNoAmount_FailOrThrow()
+    {
+        Assert.False(Read("agua_m3", "0.00005").TryWater(PointerTo("agua_m3"), out _, out _));
+        Assert.Throws<ArgumentException>(() => Read("caudal_m3_h", "1").TryWater(PointerTo("caudal_m3_h"), out _, out _));
+    }
+
+    // CA-RC025-3 (TD-055): an element of a list is written in the unit of the list
+    [Fact]
+    public void TryAmount_ElementOfAList_TakesTheUnitOfTheList()
+    {
+        Assert.True(Read("volumenes_m3", "[0, 2]").TryVolume(PointerTo("volumenes_m3/1"), out var volume, out _));
+        Assert.True(Read("reservas_l", "[0.5]").TryWater(PointerTo("reservas_l/0"), out var water, out _));
+        Assert.True(Read("masas_kg_mundo", "[3]").TryMass(PointerTo("masas_kg_mundo/0"), out var mass, out _));
+        Assert.True(Read("tramos_s", "[[1], [2, 4]]").TryDuration(PointerTo("tramos_s/1/1"), out var duration, out _));
+
+        Assert.Equal(
+            (new Volume(2_000_000), new WaterVolume(5), new Mass(3_000), new Duration(4_000)),
+            (volume, water, mass, duration));
+    }
+
+    // CA-RC025-3: CA-RC006-2 holds for each element
+    [Fact]
+    public void TryVolume_ElementThatIsNoExactAmount_FailsWithFileLineAndKey()
+    {
+        var converter = Read("volumenes_m3", "[1, 0.0000001]");
+
+        var converted = converter.TryVolume(PointerTo("volumenes_m3/1"), out _, out var error);
+
+        Assert.False(converted);
+        Assert.StartsWith($"{File}:4 [recursos.lena.volumenes_m3.1] ", error!.ToString(), StringComparison.Ordinal);
+    }
+
+    // CA-RC025-3: a list lends its unit to its elements only, and not another one
+    [Theory]
+    [InlineData("caudales_m3_h", "[1]", "caudales_m3_h/0")]
+    [InlineData("masas_kg", "[1]", "masas_kg/0")]
+    [InlineData("tramos_s", "[ { \"valor\": 1 } ]", "tramos_s/0/valor")]
+    [InlineData("tramos_s", "{ \"0\": 1 }", "tramos_s/0")]
+    public void TryDuration_NameWithoutTheUnit_Throws(string field, string value, string place)
+    {
+        var converter = Read(field, value);
+
+        Assert.Throws<ArgumentException>(() => converter.TryDuration(PointerTo(place), out _, out _));
+    }
+
     // CA-RC006-1
     [Theory]
     [InlineData("0.001", 1L)]

@@ -47,7 +47,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~LayerValidationTests|FullyQualifiedName~QuantityConverterTests"` → 31 fallan, 114 pasan. Motivos:
+```
+TryBuild_ValidPatchUnderRulesOfTheWholeEntry_IsApplied (4 casos): Assert.Empty() Failure: Collection was not empty
+TryBuild_InvalidPatchUnderRulesOfTheWholeEntry_ReportsOnlyWhatIsWrong: Assert.Single() Failure: The collection contained 2 items
+TryBuild_ValidPatchNextToAnInvalidEntry_IsNotReported: Assert.Equal() Failure: Collections differ at index 0
+TryBuild_PatchUnderRulesOfTheWholeEntryNextToAnAbsentId_NamesTheAbsentId: Assert.Contains() Failure
+TryBuild_SchemaOfAnotherShape_GivesAnErrorThatNamesTheTable: NullReferenceException / InvalidOperationException / JsonReaderException / 2 errores sin la tabla
+TryBuild_EntryThatIsNoObject_ReportsItsLine: InvalidOperationException : The node must be of type 'JsonObject'
+TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame (9 casos): el juego base queda rechazado
+TryWater_CubicMetres_*, TryAmount_ElementOfAList_*, TryVolume_ElementThatIsNoExactAmount_*: ArgumentException : The field ... is not written in a unit of this magnitude
+```
+Guardas que ya pasaban: regla de la lista bajo `allOf` en la raíz y nombres sin unidad dentro de listas y mapas.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
