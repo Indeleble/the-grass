@@ -30,6 +30,14 @@ public sealed class Calendar
         }
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(daysPerSeason);
+        ArgumentOutOfRangeException.ThrowIfNegative(startSecondOfDay);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(startSecondOfDay, SecondsPerDay);
+        if (startSecondOfDay % worldStepSeconds != 0)
+        {
+            // Otherwise a step would cross midnight (partida/tiempo, F1).
+            throw new ArgumentOutOfRangeException(
+                nameof(startSecondOfDay), startSecondOfDay, "The start time must be a multiple of the world step.");
+        }
 
         WorldStepSeconds = worldStepSeconds;
         _daysPerSeason = daysPerSeason;
