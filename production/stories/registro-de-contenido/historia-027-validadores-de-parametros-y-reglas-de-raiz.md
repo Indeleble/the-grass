@@ -24,8 +24,8 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] TD-122: un archivo de parámetros lleva sus validadores consigo: quien carga no puede olvidarlos. La regla «el paso divide 1.800 s» está escrita en un solo sitio.
-- [ ] TD-119: una regla de la lista escrita bajo `if`, `anyOf`, `oneOf`, `not` o `dependentSchemas` en la raíz de un esquema de tabla se señala como error del esquema, y un test lo comprueba sobre los esquemas de `data/`.
+- [x] TD-122: un archivo de parámetros lleva sus validadores consigo: quien carga no puede olvidarlos. La regla «el paso divide 1.800 s» está escrita en un solo sitio. (`ParameterLoadingTests.Load_ValidatorCarriedByTheBinding_…`, `…LoadWithMods_ModThatBreaksACheckOfABinding_IsLeftOut`, `WorldTimeDataTests`, que ya no da validadores al cargador, y `CalendarTests.IsWorldStep_…`)
+- [x] TD-119: una regla de la lista escrita bajo `if`, `anyOf`, `oneOf`, `not` o `dependentSchemas` en la raíz de un esquema de tabla se señala como error del esquema, y un test lo comprueba sobre los esquemas de `data/`. (`LayerValidationTests.TryBuild_ListRuleUnderARootCondition_IsAnErrorOfTheSchema`, `ContentLoaderLayerTests.Load_ListRuleUnderARootCondition_…`; sobre `data/`, `DataFolderTests.DataFolder_LoadedWithItsBindings_HasNoErrors`, hoy sin ningún esquema de tabla que revisar)
 
 ## Fuera de alcance
 - Aplicar esas reglas condicionales a las capas.
@@ -38,6 +38,7 @@
 - src/Content/ErrorMessages.cs
 - src/Simulation/Time/Calendar.cs
 - tests/Simulation.Tests/Datos/
+- tests/Simulation.Tests/Time/ (CalendarTests.cs, WorldTimeDataTests.cs)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -58,6 +59,19 @@ LayerValidationTests.TryBuild_ListRuleUnderARootCondition_…       Assert.False
 ContentLoaderLayerTests.Load_ListRuleUnderARootCondition_…        Assert.Throws() Failure: No exception was thrown
 ```
 **Verde final** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln` → 2441 + 55 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK.
+
+**Desviaciones**
+- La 026, de la que depende, no está cerrada: van en cadena en la misma rama (aceptado en el reparto).
+- `/soak-test` aplazado hasta que exista SimCli (cambia `Simulation`: `Calendar` expone sus dos reglas, sin cambiar lo que calcula).
+- Dos casos de `TryBuild_RootRulesAboutTheRestOfTheFile_StillTakeTheBaseGame` (story 025) eran justo lo que TD-119 pide señalar: pasan al test del error.
+
+**Decisiones propias**
+- [PREGUNTA: aplicada la recomendada] La regla de la raíz se señala al cargar haya o no mods (`ContentLoader`) y en `LayerValidator.TryBuild`: la falta es del esquema, no depende de lo que instale el jugador.
+- [PREGUNTA: aplicada la recomendada] Cuenta como regla de la lista nombrarla en `properties` o `patternProperties`, o un `additionalProperties` objeto, en cualquier punto bajo la condición, incluida la pregunta de `if`; también bajo `then` y `else`. Exigir solo la presencia de la lista (`required`) no cuenta.
+- Los validadores viajan con `ParameterBinding.CheckedBy(...)`; `WorldTimeBinding.Validator` deja de ser público.
+- La regla de que la hora de inicio caiga en un paso, también repetida, queda en `Calendar.FallsOnAStep`.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-026-ocultos-mensajes-y-nombres-de-parametros.md
