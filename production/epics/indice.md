@@ -11,11 +11,11 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 4 | 23 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 0 | 15 (1) | 1 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 14 | 8 | 5 | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 15 | 9 | 5 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **178** | **55** | **117 (6)** | **6** | |
+| **Total** | | | **179** | **56** | **117 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
