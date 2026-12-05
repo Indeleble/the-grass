@@ -190,7 +190,17 @@ internal static class AllowedHolderHashFixture
     public static int RecordWithItsOwnHash(StableHashRecordFixture record) => record.GetHashCode();
 
     public static int SelfReferencingRecord(LinkRecordFixture record) => record.GetHashCode();
+
+    // The text sits in the base record, behind a hand-written hash.
+    public static int RecordOverItsOwnHash(DerivedStableRecordFixture record) => record.GetHashCode();
 }
+
+internal record StableBaseRecordFixture(string Name)
+{
+    public override int GetHashCode() => Name.Length;
+}
+
+internal sealed record DerivedStableRecordFixture(string Name, int Count) : StableBaseRecordFixture(Name);
 
 internal sealed record WrappingRecordFixture((string Name, int Count) Pair);
 
