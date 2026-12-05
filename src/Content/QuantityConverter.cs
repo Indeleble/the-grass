@@ -23,6 +23,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     private static readonly Unit[] VolumeUnits = [new("_m3", 1_000_000)];
     private static readonly Unit[] WaterUnits = [new("_l", 10), new("_m3", 10_000)];
     private static readonly Unit[] MassUnits = [new("_kg", 1_000)];
+
     // Of a time, the schema says whether it is a rate: its name is not asked.
     private static readonly Unit[] DurationUnits =
         [new("_s", 1_000, MayBeQuotient: false), new("_h", 3_600_000, MayBeQuotient: false)];
