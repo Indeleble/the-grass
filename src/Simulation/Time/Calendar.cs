@@ -35,7 +35,7 @@ public sealed class Calendar
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(startSecondOfDay, SecondsPerDay);
         if (startSecondOfDay % worldStepSeconds != 0)
         {
-            // Otherwise a step would cross midnight (partida/tiempo, F1).
+            // Otherwise a step would cross midnight (partida/tiempo, rule 12).
             throw new ArgumentOutOfRangeException(
                 nameof(startSecondOfDay), startSecondOfDay, "The start time must be a multiple of the world step.");
         }

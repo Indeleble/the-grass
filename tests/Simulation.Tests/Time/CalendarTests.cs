@@ -152,13 +152,8 @@ public class CalendarTests
     [InlineData(1, SecondsPerDay)]
     [InlineData(StepSeconds, SixInTheMorning + SecondsPerDay)]
     [InlineData(StepSeconds, int.MaxValue)]
-    public void StartSecond_OutsideTheDay_IsRejected(int worldStepSeconds, int startSecondOfDay)
-    {
-        var error = Assert.Throws<ArgumentOutOfRangeException>(
-            () => new Calendar(worldStepSeconds, daysPerSeason: 15, startSecondOfDay));
-
-        Assert.Equal("startSecondOfDay", error.ParamName);
-    }
+    public void StartSecond_OutsideTheDay_IsRejected(int worldStepSeconds, int startSecondOfDay) =>
+        AssertStartSecondIsRejected(worldStepSeconds, startSecondOfDay);
 
     // TD-024: otherwise a step would cross midnight.
     [Theory]
@@ -166,13 +161,8 @@ public class CalendarTests
     [InlineData(StepSeconds, SixInTheMorning + 30)]
     [InlineData(StepSeconds, SecondsPerDay - 1)]
     [InlineData(1_800, StepSeconds)]
-    public void StartSecond_ThatIsNotAMultipleOfTheWorldStep_IsRejected(int worldStepSeconds, int startSecondOfDay)
-    {
-        var error = Assert.Throws<ArgumentOutOfRangeException>(
-            () => new Calendar(worldStepSeconds, daysPerSeason: 15, startSecondOfDay));
-
-        Assert.Equal("startSecondOfDay", error.ParamName);
-    }
+    public void StartSecond_ThatIsNotAMultipleOfTheWorldStep_IsRejected(int worldStepSeconds, int startSecondOfDay) =>
+        AssertStartSecondIsRejected(worldStepSeconds, startSecondOfDay);
 
     // TD-024: the first and the last start that a day allows.
     [Theory]
@@ -217,6 +207,14 @@ public class CalendarTests
     }
 
     private static long StepsFor(long days) => days * StepsPerDay;
+
+    private static void AssertStartSecondIsRejected(int worldStepSeconds, int startSecondOfDay)
+    {
+        var error = Assert.Throws<ArgumentOutOfRangeException>(
+            () => new Calendar(worldStepSeconds, daysPerSeason: 15, startSecondOfDay));
+
+        Assert.Equal("startSecondOfDay", error.ParamName);
+    }
 
     private static void AssertDate(WorldDate date, long year, Season season, int day, int secondOfDay) =>
         Assert.Equal((year, season, day, secondOfDay), (date.Year, date.Season, date.Day, date.SecondOfDay));
