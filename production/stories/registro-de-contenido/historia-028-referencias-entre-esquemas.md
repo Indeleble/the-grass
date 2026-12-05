@@ -1,13 +1,13 @@
 # Historia 028: `$ref` entre archivos de esquema
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-028-referencias-entre-esquemas
+> **Rama**: sesion/dev-cargador-c
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -46,6 +46,23 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~SchemaReferenceTests"` → `Con error: 22, Superado: 19, Total: 41`. Fallan porque ningún `$ref` a otro archivo se sigue todavía:
+
+```
+Load_ReferenceToADefinitionOfAnotherFile_AcceptsValidData
+  ContentLoadException : partida/tiempo.schema.json:3 [extra] no se puede seguir «$ref» dentro del esquema (../comun/medidas.schema.json#/$defs/paso)
+Load_DataAgainstADefinitionOfAnotherFile_IsAnErrorOfTheData
+  Expected: "partida/tiempo.jsonc:2 extra"   Actual: "partida/tiempo.schema.json:3 extra"
+Load_CycleBetweenFiles_IsAnErrorOfTheFileThatClosesIt
+  Expected: "comun/otras.schema.json"        Actual: "partida/tiempo.schema.json"
+CheckConventions_FieldWithoutClassInAnotherFile_IsAnErrorOfThatFileOnce
+  Expected: "comun.schema.json:3 $defs.bloque.n_s"   Actual: "a.schema.json:1 b"
+CheckOwnership_ParameterBroughtInByTwoSystems_IsRepeated
+  Assert.Single() Failure: The collection was empty
+```
+
+Los 19 que ya pasan son guardas de CA-RC028-2 (una referencia que no se puede seguir ya era un error) y casos que coinciden por azar con el comportamiento de partida; valen como regresión.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
