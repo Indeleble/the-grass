@@ -73,7 +73,7 @@ public sealed class ContentLoader(
             .. ValidationPipeline.Validate([.. read.Select(file => file.Source)], AllValidators()),
             // Whether or not there are mods: it is a fault of the schema.
             .. read.Where(file => file.Binding.Table is not null)
-                .SelectMany(file => LayerTableSchema.ListRulesUnderConditions(file.Source)),
+                .SelectMany(file => ListRulesUnderConditions(file.Source)),
             .. Unclaimed(read.Select(file => file.Binding.DataPath)),
         ];
         var typed = Type(read, errors);
@@ -119,10 +119,11 @@ public sealed class ContentLoader(
         var parameterData = fixedFiles.ToDictionary(
             file => file.Binding.Name, file => file.Source.Data!, StringComparer.Ordinal);
         var modded = new ModdedContent(
-            [.. layered.Select(file => (file.Binding.Table!, file.Source))],
+            [.. layered.Select(file => (file.Binding.Table!, file.Source.SelfContained()))],
             [.. AllValidators().Select(validator => new WithBaseParameters(validator, parameterData))],
             layered.ToDictionary(file => file.Binding.Name, file => baseTables[file.Binding.Name], StringComparer.Ordinal));
-        var withError = LayerValidator.ApplyMods([.. read.Select(file => file.Source)], layers, modded.Judge);
+        var withError = LayerValidator.ApplyMods(
+            [.. read.Select(file => file.Source.SelfContained())], layers, modded.Judge);
         var content = new Dictionary<string, object>(modded.Tables, StringComparer.Ordinal);
         fixedFiles.ForEach(file => content.Add(file.Binding.Name, baseTables[file.Binding.Name]));
         return new LoadedContent(ContentSet.Create(content, modded.LoadOrder), withError);
@@ -151,7 +152,8 @@ public sealed class ContentLoader(
         var sound = read
             .Where(file => file.Source.Data is { } data
                 && !faulty.Contains(data.File)
-                && !faulty.Contains(file.Source.SchemaFile))
+                && !faulty.Contains(file.Source.SchemaFile)
+                && !(file.Source.Linked?.OtherFiles.Any(faulty.Contains) ?? false))
             .ToList();
         var names = sound.Select(file => file.Binding.Name).ToHashSet(StringComparer.Ordinal);
 
@@ -205,8 +207,60 @@ public sealed class ContentLoader(
             schema is null ? null : data,
             binding.SchemaPath,
             schema ?? NoSchema,
-            HasEntries: binding.Table is not null);
+            HasEntries: binding.Table is not null)
+        {
+            Linked = schema is null ? null : Link(binding.SchemaPath, schema),
+        };
         return new ReadFile(binding, source, errors);
+    }
+
+    /// <returns>Null if the schema cannot be read, which the validation says.</returns>
+    private LinkedSchema? Link(string path, string schema) =>
+        JsoncReader.TryRead(path, schema, out var document, out _)
+            ? SchemaLinker.Link(new ContentFile(path, document), ReadOtherSchema)
+            : null;
+
+    private ContentFile? ReadOtherSchema(string path, ICollection<ContentError> errors)
+    {
+        if (!IsFileAsWritten(path) || ReadText(path, errors) is not { } text)
+        {
+            return null;
+        }
+
+        if (JsoncReader.TryRead(path, text, out var document, out var error))
+        {
+            return new ContentFile(path, document);
+        }
+
+        errors.Add(error);
+        return null;
+    }
+
+    // The file system may take another case, or a trailing dot, for the same name: the content would then
+    // load on one system and not on another, and one file would pass for two.
+    private bool IsFileAsWritten(string relativePath)
+    {
+        var path = folder;
+        foreach (var name in relativePath.Split('/'))
+        {
+            if (!Directory.Exists(path)
+                || !Directory.EnumerateFileSystemEntries(path)
+                    .Any(entry => string.Equals(Path.GetFileName(entry), name, StringComparison.Ordinal)))
+            {
+                return false;
+            }
+
+            path = Path.Combine(path, name);
+        }
+
+        return File.Exists(path);
+    }
+
+    // In a schema that takes from other files, the lines the check sees are of none of them.
+    private static IEnumerable<ContentError> ListRulesUnderConditions(TableSource table)
+    {
+        var errors = LayerTableSchema.ListRulesUnderConditions(table.SelfContained());
+        return table.Linked is { IsBundle: true } ? errors.Select(error => error with { Line = null }) : errors;
     }
 
     private ContentFile? ReadData(Binding binding, List<ContentError> errors)
@@ -226,7 +280,7 @@ public sealed class ContentLoader(
         return null;
     }
 
-    private string? ReadText(string path, List<ContentError> errors)
+    private string? ReadText(string path, ICollection<ContentError> errors)
     {
         var fullPath = Path.Combine(folder, path);
         if (!File.Exists(fullPath))

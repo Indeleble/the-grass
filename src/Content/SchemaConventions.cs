@@ -14,8 +14,10 @@ public sealed record ConventionReport(int SchemasChecked, IReadOnlyList<ContentE
 {
     public bool Passed => Errors.Count == 0;
 
+    // A fault in a file that others read is found once for each of them.
     internal static ConventionReport Of(int schemasChecked, IEnumerable<ContentError> errors) =>
         new(schemasChecked, [.. errors
+            .Distinct()
             .OrderBy(error => error.File, StringComparer.Ordinal)
             .ThenBy(error => error.Key, StringComparer.Ordinal)
             .ThenBy(error => error.Line)
@@ -35,26 +37,37 @@ public static class SchemaConventions
     {
         ArgumentNullException.ThrowIfNull(schemas);
         var errors = new List<ContentError>();
-        foreach (var tree in schemas.Select(schema => new SchemaTree(schema)))
+        var files = SchemaLinker.Among(schemas);
+        foreach (var linked in schemas.Select(schema => SchemaLinker.Link(schema, files)))
         {
-            errors.AddRange(tree.MalformedMarks(FlowKeyword));
-            foreach (var written in tree.Written())
-            {
-                Inspect(tree, written, errors);
-            }
+            errors.AddRange(linked.Errors.Count > 0 ? linked.Errors : Faults(linked));
         }
 
         return ConventionReport.Of(schemas.Count, errors);
     }
 
-    private static void Inspect(SchemaTree tree, WrittenSubschema written, List<ContentError> errors)
+    private static IEnumerable<ContentError> Faults(LinkedSchema linked)
+    {
+        var tree = new SchemaTree(linked.File);
+        List<ContentError> errors = [.. tree.MalformedMarks(FlowKeyword)];
+        foreach (var written in tree.Written())
+        {
+            var isHeader = written.Property is { } property
+                && linked.PathInItsFile(written.Path) == property
+                && SchemaTree.IsHeader(property);
+            Inspect(tree, written, isHeader, errors);
+        }
+
+        return errors.Select(linked.AtSource);
+    }
+
+    private static void Inspect(SchemaTree tree, WrittenSubschema written, bool isHeader, List<ContentError> errors)
     {
         if (tree.BrokenReference(written.Schema) is { } reference)
         {
             errors.Add(tree.Error(written.Schema.Pointer, written.Key, ErrorMessages.BrokenReference(reference)));
         }
 
-        var isHeader = written.Property is { } property && written.Path == property && SchemaTree.IsHeader(property);
         if (written.Property is { } name && !isHeader && FieldFault(tree, name, written) is { } fault)
         {
             errors.Add(tree.Error(written.Schema.Pointer, written.Key, fault));

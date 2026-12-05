@@ -16,7 +16,15 @@ namespace TheGrass.Content;
 /// False for a file of loose parameters: it has no entry list and no «x-ref» can name it.
 /// </param>
 public sealed record TableSource(
-    string Table, ContentFile? Data, string SchemaFile, string SchemaText, bool HasEntries = true);
+    string Table, ContentFile? Data, string SchemaFile, string SchemaText, bool HasEntries = true)
+{
+    /// <summary>The schema with the other files it reads; null if it is given alone.</summary>
+    internal LinkedSchema? Linked { get; init; }
+
+    /// <returns>The same table with a schema that needs no other file, whose lines are then of no file.</returns>
+    internal TableSource SelfContained() =>
+        Linked is { IsBundle: true } linked ? this with { SchemaText = linked.TextOr(SchemaText), Linked = null } : this;
+}
 
 /// <summary>
 /// The three validation steps of ADR-0007: schema, references between tables and cross checks. The first one
@@ -55,7 +63,8 @@ public static class ValidationPipeline
 
         return
         [
-            .. schemas.SelectMany(check => check.Errors),
+            // Two tables may read the same other file, with the same faults.
+            .. schemas.SelectMany(check => check.Errors).Distinct(),
             .. references.SelectMany(check => check.Errors),
             .. CrossCheck(ordered, fit),
         ];
@@ -69,17 +78,24 @@ public static class ValidationPipeline
             return new TableCheck(table, null, [unreadable]);
         }
 
-        var validator = new SchemaValidator(table.SchemaText, table.SchemaFile);
+        var linked = table.Linked
+            ?? SchemaLinker.Link(new ContentFile(table.SchemaFile, document), SchemaLinker.NoOtherFiles);
+        if (linked.Errors.Count > 0)
+        {
+            return new TableCheck(table, null, linked.Errors);
+        }
+
+        var validator = new SchemaValidator(linked.TextOr(table.SchemaText), table.SchemaFile);
         if (validator.UnusableSchema is { } unusable)
         {
             // Nothing in it can be read, and its fault does not depend on the data file.
             return new TableCheck(table, null, [unusable]);
         }
 
-        var schema = new SchemaTree(new ContentFile(table.SchemaFile, document));
+        var schema = new SchemaTree(linked.File);
         return new TableCheck(table, schema,
         [
-            .. ReferenceValidator.MarkErrors(schema, citable, parameterFiles),
+            .. ReferenceValidator.MarkErrors(schema, citable, parameterFiles).Select(linked.AtSource),
             // The faults of the schema do not wait for its data file to be readable.
             .. table.Data is { } data ? DataErrors(table, validator, data) : validator.WhyUnusable,
         ]);
