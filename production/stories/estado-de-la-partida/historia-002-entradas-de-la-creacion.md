@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-03 (dominio): GIVEN semilla vacía WHEN se intenta crear THEN se rechaza, no se usa semilla oculta y no cambia el estado.
 - [ ] CA-05: tamaño 6000 m se rechaza; 4000 m se admite.
-- [ ] CA-EST002-3: nula lanza `ArgumentNullException`; vacía o solo espacios, rechazo con código estable (resultado, no excepción); «abc» y «ABC» son distintas; el texto se guarda tal cual; `default` de las entradas no es válido `[PREGUNTA: aplicada la recomendada: tratar el texto de solo espacios como vacío sin recortarlo]`.
+- [ ] CA-EST002-3: nula lanza `ArgumentNullException`; vacía o solo espacios, rechazo con código estable (resultado, no excepción); «abc» y «ABC» son distintas; el texto se guarda tal cual; `default` de las entradas no es válido (confirmado por el usuario, 2026-12-05: tratar el texto de solo espacios como vacío sin recortarlo).
 - [ ] Determinismo: sin azar.
 - [ ] Rendimiento: sin impacto.
 

@@ -27,7 +27,7 @@
 - [ ] CA-PUB006-1: GIVEN el canal recién creado THEN la vista lee «Sin partida», sin fase, progreso 0, sin error y sin resumen.
 - [ ] CA-PUB006-2: GIVEN el dueño publica un estado nuevo sin que haya ningún paso THEN la vista lo lee entero; una referencia leída antes no cambia.
 - [ ] CA-PUB006-3: GIVEN un estado Terminada con resumen THEN las lecturas sucesivas devuelven la misma instancia del resumen (semilla, tamaño, fecha de extinción, días vividos, máxima población, nacidos, fallecidos, último colono y su edad).
-- [ ] CA-PUB006-4: un progreso fuera de [0, 1] o un resumen en un estado distinto de Terminada lanza `ArgumentException` `[PREGUNTA: aplicada la recomendada: validaciones y tipo; ADR-0010 no los fija]`.
+- [ ] CA-PUB006-4: un progreso fuera de [0, 1] o un resumen en un estado distinto de Terminada lanza `ArgumentException` (confirmado por el usuario, 2026-12-05: validaciones y tipo; ADR-0010 no los fija).
 - [ ] Determinismo: sin impacto.
 - [ ] Rendimiento: sin impacto esperado — una referencia.
 

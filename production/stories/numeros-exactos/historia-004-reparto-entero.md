@@ -74,11 +74,11 @@ Con error! - Con error:    32, Superado:     0, Omitido:     0, Total:    32
 - Manifiesto: reglas de la historia actualizadas de 2026-12-03c a 2026-12-04b (opción (a), respuesta del usuario); sin cambios en criterios ni en alcance.
 
 **Decisiones propias** (/dev-story, modo sin ventana):
-- [PREGUNTA: aplicada la recomendada] Destino del resto: parte i = ⌊total·W(i)/W⌋ − ⌊total·W(i−1)/W⌋, con W(i) la suma de pesos hasta i. (100; 1, 1, 1) da (33, 33, 34). `Apportion.cs`.
-- [PREGUNTA: aplicada la recomendada] La suma de los pesos tiene que caber en `long`; si no, `OverflowException`. `Apportion.cs`.
-- [PREGUNTA: aplicada la recomendada] Un peso negativo se rechaza también con total 0; lista vacía o todos los pesos 0 con total 0 se admiten y dan partes 0. `Apportion.cs`.
-- [PREGUNTA: aplicada la recomendada] Excepciones: total negativo y peso negativo, `ArgumentOutOfRangeException` (`total`, `weights`); total positivo sin ningún peso positivo, `ArgumentException` (`weights`); `parts` con otra longitud que `weights`, `ArgumentException` (`parts`). `Apportion.cs`.
-- [PREGUNTA: aplicada la recomendada] Una llamada rechazada no toca `parts`. `Apportion.cs`.
+- (confirmado por el usuario, 2026-12-05) Destino del resto: parte i = ⌊total·W(i)/W⌋ − ⌊total·W(i−1)/W⌋, con W(i) la suma de pesos hasta i. (100; 1, 1, 1) da (33, 33, 34). `Apportion.cs`.
+- (confirmado por el usuario, 2026-12-05) La suma de los pesos tiene que caber en `long`; si no, `OverflowException`. `Apportion.cs`.
+- (confirmado por el usuario, 2026-12-05) Un peso negativo se rechaza también con total 0; lista vacía o todos los pesos 0 con total 0 se admiten y dan partes 0. `Apportion.cs`.
+- (confirmado por el usuario, 2026-12-05) Excepciones: total negativo y peso negativo, `ArgumentOutOfRangeException` (`total`, `weights`); total positivo sin ningún peso positivo, `ArgumentException` (`weights`); `parts` con otra longitud que `weights`, `ArgumentException` (`parts`). `Apportion.cs`.
+- (confirmado por el usuario, 2026-12-05) Una llamada rechazada no toca `parts`. `Apportion.cs`.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md

@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-C002-1: GIVEN claves que difieren en un solo campo WHEN se comparan THEN manda, en este orden, paso, etapa (`Terrain` antes), instante, origen (jugador, sistema, mod), emisor y secuencia; barajar la lista y ordenarla da siempre la misma secuencia (CA-15e).
 - [ ] CA-C002-2: GIVEN los ID de emisor «a», «Z» y «b» en cualquier orden de alta THEN los índices siguen la comparación ordinal («Z», «a», «b»); GIVEN un mod más THEN las claves de los sistemas no cambian; GIVEN un ID repetido THEN `InvalidOperationException`.
-- [ ] CA-C002-3 (tipo de valor): `default(CommandKey)` es paso 0, `Terrain`, instante 0, jugador, emisor 0, secuencia 0; la clave no valida rangos (lo hace la emisión) ni lanza excepciones; un emisor con ID `""` → `ArgumentException`. `[PREGUNTA: aplicada la recomendada: la clave no valida y el default es la primera clave posible]`
+- [ ] CA-C002-3 (tipo de valor): `default(CommandKey)` es paso 0, `Terrain`, instante 0, jugador, emisor 0, secuencia 0; la clave no valida rangos (lo hace la emisión) ni lanza excepciones; un emisor con ID `""` → `ArgumentException`. (confirmado por el usuario, 2026-12-05: la clave no valida y el default es la primera clave posible)
 - [ ] Determinismo: el orden no depende de la cultura, de hilos ni del orden de carga.
 
 ## Notas de implementación

@@ -27,10 +27,10 @@
 - [ ] CA-C005-1: GIVEN un comando falso «plantar» cuyo manejador consume del libro de existencias de otro dueño falso WHEN falla la comprobación propia o la del libro THEN ninguno de los dos estados cambia; WHEN pasan las dos THEN cambian los dos en la misma aplicación.
 - [ ] CA-C005-2: GIVEN un comando de tamaño variable (`ImmutableArray` de elementos) con un elemento inválido THEN se rechaza entero y no se aplica ningún elemento.
 - [ ] CA-C005-3: GIVEN un efecto sobre otro dueño que no hace falta en el mismo instante WHEN el manejador lo pide THEN sale como un comando nuevo de origen sistema que se aplica en el paso siguiente.
-- [ ] CA-C005-4 (tipo de valor): un comando con `ImmutableArray` en `default` es un error de forma al emitir (`ArgumentException`); un array vacío lo decide cada tipo. `[PREGUNTA: aplicada la recomendada]`
+- [ ] CA-C005-4 (tipo de valor): un comando con `ImmutableArray` en `default` es un error de forma al emitir (`ArgumentException`); un array vacío lo decide cada tipo. (confirmado por el usuario, 2026-12-05)
 
 ## Notas de implementación
-- Las interfaces estrechas llevan un marcador común para que la historia 006 las reconozca. `[PREGUNTA: aplicada la recomendada: marcador `IOwnerWriteAccess`]`
+- Las interfaces estrechas llevan un marcador común para que la historia 006 las reconozca. (confirmado por el usuario, 2026-12-05: marcador `IOwnerWriteAccess`)
 - Recursos como dueño único de las cantidades y el comando de zona por tramos de fila se implementan en las épicas de recursos y de zonas; aquí solo el patrón, con dobles.
 
 ## Fuera de alcance

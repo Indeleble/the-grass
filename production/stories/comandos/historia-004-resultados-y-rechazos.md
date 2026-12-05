@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - El motivo es un ID estable declarado por el dueño; el texto lo pone la presentación. Un `CommandOutcome` rechazado lleva `ResultValue` 0.
-- `default(CommandOutcome)` es «no aplicado, sin motivo» y nunca lo devuelve la cola. `[PREGUNTA: aplicada la recomendada: sin constructor que lo impida]`
+- `default(CommandOutcome)` es «no aplicado, sin motivo» y nunca lo devuelve la cola. (confirmado por el usuario, 2026-12-05: sin constructor que lo impida)
 
 ## Fuera de alcance
 - Historia 008: registro de órdenes del jugador. El aviso al jugador es de la épica de avisos; imprimir los contadores, de bucle-y-hash (SimCli).

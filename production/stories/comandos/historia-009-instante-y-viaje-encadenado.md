@@ -26,11 +26,11 @@
 ## Criterios de aceptación
 - [ ] CA-C009-1: GIVEN traspasos con instante 20 000 ms de un emisor de índice menor y 10 000 ms de otro mayor, y comandos de instante 0 THEN se aplican primero los de instante 0 y después 10 000 antes que 20 000; la etapa `Terrain` sigue antes que todo.
 - [ ] CA-C009-2: GIVEN un viaje de tres traspasos WHEN el segundo se rechaza THEN el tercero se descarta sin aplicarse ni cambiar el estado, y los traspasos de otro viaje se aplican.
-- [ ] CA-C009-3 (tipo de valor): con `paso_mundo_s` = 60 inyectado, instante 0 y 59 999 se aceptan; −1 y 60 000 → `ArgumentOutOfRangeException` al emitir; un comando que no es `ITimedCommand` tiene siempre instante 0. `[PREGUNTA: aplicada la recomendada: excepciones]`
+- [ ] CA-C009-3 (tipo de valor): con `paso_mundo_s` = 60 inyectado, instante 0 y 59 999 se aceptan; −1 y 60 000 → `ArgumentOutOfRangeException` al emitir; un comando que no es `ITimedCommand` tiene siempre instante 0. (confirmado por el usuario, 2026-12-05: excepciones)
 - [ ] Determinismo: el orden de emisión entre colonos no cambia la secuencia de aplicación.
 
 ## Notas de implementación
-- `ITimedCommand` lleva además el identificador de viaje; la cola descarta los posteriores del viaje rechazado, para no repetirlo en cada dueño. ADR-0003 dice «para que el dueño lo reconozca» y sus interfaces solo declaran `InstantMs`. `[PREGUNTA: aplicada la recomendada: el descarte lo hace la cola]`
+- `ITimedCommand` lleva además el identificador de viaje; la cola descarta los posteriores del viaje rechazado, para no repetirlo en cada dueño. ADR-0003 dice «para que el dueño lo reconozca» y sus interfaces solo declaran `InstantMs`. (confirmado por el usuario, 2026-12-05: el descarte lo hace la cola)
 - El crédito de tiempo es estado del colono (épica de transporte); aquí solo la clave y el descarte.
 
 ## Fuera de alcance

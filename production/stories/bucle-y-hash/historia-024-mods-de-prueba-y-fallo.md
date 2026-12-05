@@ -32,7 +32,7 @@
 - [ ] Rendimiento: sin impacto esperado cuando ningún mod falla.
 
 ## Notas de implementación
-- La notificación sale por una interfaz interna del anfitrión (falsa en el test); la fila del aviso `fallo_de_mod` es de la épica de avisos (ADR-0022 D9). `[PREGUNTA: aplicada la recomendada]`
+- La notificación sale por una interfaz interna del anfitrión (falsa en el test); la fila del aviso `fallo_de_mod` es de la épica de avisos (ADR-0022 D9). (confirmado por el usuario, 2026-12-05)
 - El descarte de avisos retenidos llega con `IModAlerts` (épica de avisos).
 - Sin fachada de comandos pública todavía (comandos 015): el caso de emisión usa el traductor interno.
 

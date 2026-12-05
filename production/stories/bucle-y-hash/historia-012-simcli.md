@@ -30,7 +30,7 @@
 - [ ] Rendimiento: imprime el tiempo total y por paso, fuera de las líneas que se comparan.
 
 ## Notas de implementación
-- La semilla es un texto que `Simulation` no normaliza. Mientras no exista `Presentation` con el recorte y la normalización NFC, SimCli pasa el argumento tal cual y solo admite ASCII sin espacios. `[PREGUNTA: aplicada la recomendada: se enlaza el normalizador compartido cuando exista]`
+- La semilla es un texto que `Simulation` no normaliza. Mientras no exista `Presentation` con el recorte y la normalización NFC, SimCli pasa el argumento tal cual y solo admite ASCII sin espacios. (confirmado por el usuario, 2026-12-05: se enlaza el normalizador compartido cuando exista)
 - Sin sistemas reales todavía: el mundo es el reloj, la cola y los datos cargados.
 
 ## Fuera de alcance

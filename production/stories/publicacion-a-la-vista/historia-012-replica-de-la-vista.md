@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-PUB012-1: GIVEN un `FullSnapshot` y publicaciones posteriores WHEN se aplican THEN la réplica inicia con él e ignora trozos de pasos anteriores o iguales a su origen.
 - [ ] CA-PUB012-2: GIVEN pasos al azar (semilla), tomas aleatorias y fusiones THEN la réplica incremental es igual a la construida desde una publicación completa del mismo paso, y la secuencia de sucesos recibida es la de todos los pasos.
-- [ ] CA-PUB012-3: `ChunkVersion(capa, trozo)` es el paso de la última edición; capa o trozo inexistente lanza `ArgumentOutOfRangeException`; sin datos, versión 0 `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-PUB012-3: `ChunkVersion(capa, trozo)` es el paso de la última edición; capa o trozo inexistente lanza `ArgumentOutOfRangeException`; sin datos, versión 0 (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: tomas con semilla fija.
 - [ ] Rendimiento: aplicar es proporcional a los trozos sucios.
 

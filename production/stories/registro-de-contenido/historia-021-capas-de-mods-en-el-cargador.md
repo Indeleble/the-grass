@@ -107,4 +107,4 @@ Confirmadas por el usuario (2026-12-05):
 ## Decisiones fuera del diseño
 - Las seis de «Decisiones propias» (`ContentLoader`, `ModdedContent`, `LayerValidator`, `LayerComposer`) · se quedan, confirmadas por el usuario, 2026-12-05
 - La clave «recursos.0.id» en entradas sin `id` · descartada por el usuario, 2026-12-05
-- [PREGUNTA: aplicada la recomendada] Una entrada de mod que usa toda la profundidad de lectura (64) se valida; si el contenido compuesto ya no cabe en esa profundidad, el mod queda «Con error» con el motivo de lectura («sintaxis no válida (… maximum configured depth of 64 …)») (`LayerTableSchema`, `ModdedContent`) · se queda, sin confirmar
+- (confirmado por el usuario, 2026-12-05) Una entrada de mod que usa toda la profundidad de lectura (64) se valida; si el contenido compuesto ya no cabe en esa profundidad, el mod queda «Con error» con el motivo de lectura («sintaxis no válida (… maximum configured depth of 64 …)») (`LayerTableSchema`, `ModdedContent`) · se queda; el texto del motivo por anidamiento excesivo se aclarará en español: cambio pendiente (usuario, 2026-12-05)

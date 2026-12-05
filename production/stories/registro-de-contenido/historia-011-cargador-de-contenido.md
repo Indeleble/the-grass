@@ -21,7 +21,7 @@
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: entregar un `ContentSet` tipado e inmutable; validar al arrancar.
 - Prohibido: hash sobre el texto; que `Simulation` referencie `Content`.
-- Límite: ver historia 022.
+- Límite: ver historia 022 (los 500 ms por mod se juzgan con la primera carga; usuario, 2026-12-05).
 
 ## Criterios de aceptación
 - [x] CA-RC011-1: GIVEN una carpeta temporal de prueba con dos tablas, sus esquemas y una referencia entre ellas WHEN se carga THEN salen las tablas tipadas y el hash. — `Load_TwoTablesWithAReference_GivesTheTypedTables`, `Load_ValidContent_GivesTheCompoundHashOfTheTypedModel`
@@ -65,8 +65,8 @@
 - Solo tablas de entradas (una lista con el nombre de la tabla, cada una con `id`); los archivos de parámetros sueltos no se cargan todavía (`TableBinding.cs`).
 - El origen del juego base es `base` y entra en el hash compuesto (`ContentLoader.BaseOrigin`).
 - Errores en `ContentLoadException`: primero los de lectura y migración por nombre de tabla, después los de validación y por último los de tipado, que solo se ejecuta en las tablas sin errores (`ContentLoader.cs`).
-- La lista de la tabla y los `id` se comprueban en el primer paso de validación, y solo en los archivos que su esquema acepta, para no repetir errores. Una tabla que falla ahí queda fuera de las referencias (como origen y como destino) y de las validaciones cruzadas que la leen (`ValidationPipeline.cs`, `EntryListValidator.cs`). [PREGUNTA: aplicada la recomendada, sin confirmar]
-- Un esquema que no es JSON Schema da un solo error, sin línea, con el texto «el archivo no es un JSON Schema válido (…)», aunque su archivo de datos falte o no se pueda leer (`SchemaValidator.cs`, `ErrorMessages.cs`). [PREGUNTA: aplicada la recomendada, sin confirmar]
+- La lista de la tabla y los `id` se comprueban en el primer paso de validación, y solo en los archivos que su esquema acepta, para no repetir errores. Una tabla que falla ahí queda fuera de las referencias (como origen y como destino) y de las validaciones cruzadas que la leen (`ValidationPipeline.cs`, `EntryListValidator.cs`). (confirmado por el usuario, 2026-12-05)
+- Un esquema que no es JSON Schema da un solo error, sin línea, con el texto «el archivo no es un JSON Schema válido (…)», aunque su archivo de datos falte o no se pueda leer (`SchemaValidator.cs`, `ErrorMessages.cs`). (confirmado por el usuario, 2026-12-05)
 - El constructor de cada tipo recibe `SourceEntry` y una colección de errores; sus excepciones no se capturan (`TableBinding.cs`).
 - Son errores de contenido: archivo ausente, archivo que no es UTF-8, lista de la tabla ausente, entrada sin `id` de texto, ID repetido (con línea) e ID mal formado (sin línea) (`ContentLoader.cs`, `TableBinding.cs`, `ErrorMessages.cs`).
 
@@ -129,4 +129,4 @@ Con error! - Con error: 14, Superado: 29, Total: 43
 
 ## Decisiones fuera del diseño
 - Las seis primeras de «Decisiones propias» · se quedan, decisión del usuario, 2026-12-05
-- Las dos marcadas `[PREGUNTA]` en «Decisiones propias», nacidas de los arreglos · aplicada la recomendada, pendientes de confirmar
+- Las dos de «Decisiones propias» nacidas de los arreglos · aplicada la recomendada (confirmado por el usuario, 2026-12-05)

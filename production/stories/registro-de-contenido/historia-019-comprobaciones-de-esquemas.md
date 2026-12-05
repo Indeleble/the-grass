@@ -90,7 +90,7 @@ Revisión (`revisar-codigo`): APPROVED WITH SUGGESTIONS; corregidos en ella `une
 - `Check_FlowOfWorldClass_IsReported` se relajó en el commit `86667eb`: con la marca y la clase en dos partes que se aplican siempre, hay un error en cada sitio.
 - 10 archivos de código y tests, con permiso del usuario (8, más `SchemaValidator.cs` y su test).
 - `LayerValidator` (fuera de las rutas) no pasa a `SchemaValidator` el archivo del esquema: en una tabla con capas, el error de expresión no válida nombra la tabla.
-- Una tasa cuyo nombre no lleva el numerador (p. ej. `desgaste_h`, en puntos/h) no se distingue por el nombre de una duración.
+- Una tasa cuyo nombre no lleva el numerador (p. ej. `desgaste_h`, en puntos/h) no se distingue por el nombre de una duración. El usuario ha decidido una marca obligatoria en el esquema para tasa o duración (2026-12-05): historia nueva.
 
 ## Decisiones propias
 - Un nombre es un cociente, y no se lee como cantidad, si justo antes de la unidad hay otro símbolo: `m, m2, m3, mm, cm, km, l, g, kg, j, kj, w, kw`. Vale para todas las magnitudes (`densidad_kg_m3` tampoco es un volumen). Sigue siendo `ArgumentException`.
@@ -98,9 +98,9 @@ Revisión (`revisar-codigo`): APPROVED WITH SUGGESTIONS; corregidos en ella `une
 - `dependentSchemas` cuenta como rama; `contains`, `unevaluatedItems`, `unevaluatedProperties` y `propertyNames`, como contenido del campo.
 - `x-cita` exige `"type": "string"` (no `["string","null"]` ni `anyOf` con `null`: la marca va en la alternativa de texto).
 - La expresión no válida y la marca `x-cita` mal puesta las señala `ParameterOwnership`; `x-flujo` no booleano, `SchemaConventions`.
-- `[PREGUNTA: aplicada la recomendada]` `SchemaValidator` recibe el nombre del esquema como parámetro opcional; sin él, el error nombra el `$schema` del archivo de datos.
-- `[PREGUNTA: aplicada la recomendada]` Con una expresión que no compila no se valida el archivo: solo se devuelven los errores del esquema. Fuera de lo que recorre `SchemaTree` (`if`, `not`, `pattern`), un error con clave `$`, sin línea.
-- `[PREGUNTA: aplicada la recomendada]` Se añaden `ud` y `grado` a los símbolos de cociente; `t` solo ante `_h` (`t_s` sigue siendo una duración).
+- (confirmado por el usuario, 2026-12-05) `SchemaValidator` recibe el nombre del esquema como parámetro opcional; sin él, el error nombra el `$schema` del archivo de datos.
+- (confirmado por el usuario, 2026-12-05) Con una expresión que no compila no se valida el archivo: solo se devuelven los errores del esquema. Fuera de lo que recorre `SchemaTree` (`if`, `not`, `pattern`), un error con clave `$`, sin línea.
+- (confirmado por el usuario, 2026-12-05) Se añaden `ud` y `grado` a los símbolos de cociente; `t` solo ante `_h` (`t_s` sigue siendo una duración).
 
 ## Dependencias
 - Depende de: historias 005 y 006 de esta épica
@@ -121,4 +121,4 @@ Revisión (`revisar-codigo`): APPROVED WITH SUGGESTIONS; corregidos en ella `une
 ## Decisiones fuera del diseño
 - Cocientes, herencia en ramas, palabras clave nuevas y `x-cita` solo con `"type": "string"` (Decisiones propias) · se quedan, 2026-12-05
 - `Check_FlowOfWorldClass_IsReported` admite un error en cada sitio · se queda, 2026-12-05; el error doble con la marca y la clase en dos partes, descartado
-- Las tres marcadas `[PREGUNTA: aplicada la recomendada]` en Decisiones propias · pendientes de confirmar por el usuario
+- Las tres de «Decisiones propias» con la recomendada aplicada · (confirmado por el usuario, 2026-12-05)

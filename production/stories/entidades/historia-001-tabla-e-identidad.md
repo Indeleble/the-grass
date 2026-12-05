@@ -27,7 +27,7 @@
 ## Criterios de aceptación
 - [x] CA-E001-1: GIVEN una tabla nueva WHEN se dan tres altas THEN los ids son 1, 2, 3, `NextId` 4 y el recorrido va en ese orden. — `ThreeAdds_OnNewTable_IssueIdsOneTwoThreeInTraversalOrder`, `ManyAdds_PastAnyInitialCapacity_KeepIdsAscendingByRow`
 - [x] CA-E001-2: `TryGetRow` encuentra cada id vivo por búsqueda binaria y devuelve falso para 0, un id no creado o negativo; una referencia a una tabla no sirve en otra (tipos de id distintos). — `TryGetRow_EveryLiveId_ReturnsItsRow`, `TryGetRow_IdThatIsNotInTheTable_ReturnsFalse`, `TryGetRow_OnEmptyTable_ReturnsFalse`, `TwoTables_WithDifferentIdTypes_OnlyAcceptTheirOwnIds`
-- [x] CA-E001-3 (tipo de valor): `default` de cada struct de id es 0 = «ninguna»; construir uno negativo → `ArgumentOutOfRangeException`; leer una fila fuera de [0, `Count`) → `ArgumentOutOfRangeException`; alta con el contador en `long.MaxValue` → `OverflowException`. `[PREGUNTA: aplicada la recomendada: excepciones]` — `DefaultId_IsZeroMeaningNone`, `NewId_Negative_Throws`, `IdAt_RowOutsideTheTable_Throws`, `IdAt_RowZeroOnEmptyTable_Throws`, `Add_LastIdBeforeTheCounterLimit_IsIssued`, `Add_WithCounterAtLimit_ThrowsAndLeavesTheTableUnchanged`, `NewTable_WithCounterBelowOne_Throws`
+- [x] CA-E001-3 (tipo de valor): `default` de cada struct de id es 0 = «ninguna»; construir uno negativo → `ArgumentOutOfRangeException`; leer una fila fuera de [0, `Count`) → `ArgumentOutOfRangeException`; alta con el contador en `long.MaxValue` → `OverflowException`. (confirmado por el usuario, 2026-12-05: excepciones) — `DefaultId_IsZeroMeaningNone`, `NewId_Negative_Throws`, `IdAt_RowOutsideTheTable_Throws`, `IdAt_RowZeroOnEmptyTable_Throws`, `Add_LastIdBeforeTheCounterLimit_IsIssued`, `Add_WithCounterAtLimit_ThrowsAndLeavesTheTableUnchanged`, `NewTable_WithCounterBelowOne_Throws`
 - [x] Rendimiento: 0 asignaciones por búsqueda; el coste por alta y búsqueda se anota. — `TryGetRow_DoesNotAllocate`; tabla en Evidencias
 
 ## Notas de implementación
@@ -78,7 +78,7 @@ Con error! - Con error: 23, Superado: 0, Omitido: 0, Total: 23
 - Implementada en la propia sesión, sin subagente programador (`sesiones.md`, ahorro de tokens).
 - Permiso del usuario (2026-12-04) para crear `src/Simulation/Entities/` y `tests/Simulation.Tests/Entities/`.
 
-**Decisiones propias** `[PREGUNTA: aplicadas las recomendadas]`
+**Decisiones propias** (confirmado por el usuario, 2026-12-05)
 - `new EntityTable<TId>(nextId)` público: tabla vacía con el contador avanzado (necesario para probar el límite; la importación de la 009 lo puede usar). `nextId` < 1 → `ArgumentOutOfRangeException` (`EntityTable.cs`).
 - Con el contador en `long.MaxValue` el alta lanza sin cambiar la tabla; el último id emitido es `long.MaxValue − 1` (`EntityTable.Add`).
 - Lectura de fila de la tabla: `IdAt(row)` (`EntityTable.cs`).

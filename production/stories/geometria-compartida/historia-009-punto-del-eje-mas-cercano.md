@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-GEO009-1: GIVEN un punto junto a un tramo THEN devuelve el punto del eje en `Mm2`, la longitud acumulada y la distancia al cuadrado.
-- [ ] CA-GEO009-2: empate entre dos tramos: gana el de menor identificador `long`; dentro de un tramo, la menor longitud acumulada `[PREGUNTA: aplicada la recomendada: desempate dentro del tramo]`.
+- [ ] CA-GEO009-2: empate entre dos tramos: gana el de menor identificador `long`; dentro de un tramo, la menor longitud acumulada (confirmado por el usuario, 2026-12-05: desempate dentro del tramo).
 - [ ] CA-GEO009-3: sin candidatos o más allá de la distancia máxima: «ninguno» (no excepción).
 - [ ] Determinismo: independiente del orden de los candidatos.
 - [ ] Rendimiento: lineal en los candidatos dados.

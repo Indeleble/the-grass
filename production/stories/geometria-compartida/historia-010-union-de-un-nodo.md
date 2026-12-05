@@ -27,7 +27,7 @@
 - [ ] CA-GEO010-1: GIVEN T, X, Y, estrella, lateral y anchos distintos WHEN se construyen THEN la suma de áreas de las piezas = área del contorno, en enteros (I9).
 - [ ] CA-GEO010-2: cada arista interior se usa dos veces en sentidos opuestos.
 - [ ] CA-GEO010-3: las mismas ramas en cualquier orden dan las mismas piezas y vértices.
-- [ ] CA-GEO010-4: menos de 2 ramas o un ancho ≤ 0 lanzan `ArgumentException` `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-GEO010-4: menos de 2 ramas o un ancho ≤ 0 lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: hash de piezas igual en dos construcciones.
 - [ ] Rendimiento: forma parte del fantasma (≤ 2 ms, se mide en la herramienta).
 

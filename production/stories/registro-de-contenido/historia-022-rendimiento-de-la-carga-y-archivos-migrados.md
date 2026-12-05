@@ -113,6 +113,6 @@ Para repetirlas: compilar en Release y ejecutar el exe de `Simulation.Tests` con
 
 ## Decisiones fuera del diseño
 - Medir con 1.000 cambios lo que añade el mod sobre la carga sin él (CA-RC022-2) · se queda, confirmada por el usuario, 2026-12-05
-- CA-RC022-2 aplazado y límite de 500 ms por mod «a confirmar» · decisión del usuario, 2026-12-05
-- [PREGUNTA: aplicada la recomendada] Las de «Decisiones propias» sin marca previa (texto y alcance de «el archivo se migró desde…», qué es N, límite exigido a la peor ronda, reparto del contenido sintético) · se quedan, sin confirmación expresa
-- [PREGUNTA: aplicada la recomendada] Si el archivo citado por «parámetro repetido» se migró, el motivo añade «, que se migró desde «version_esquema» N» (`ErrorMessages.RepeatedParameter`, `ParameterOwnership`) · se queda, sin confirmar
+- CA-RC022-2 aplazado y límite de 500 ms por mod «a confirmar» · decisión del usuario, 2026-12-05. Decisión posterior (2026-12-05): el límite de 500 ms por mod se juzga con la primera carga; el criterio lo marcará la historia que ajuste el test
+- (confirmado por el usuario, 2026-12-05) Las de «Decisiones propias» sin marca previa (texto y alcance de «el archivo se migró desde…», qué es N, reparto del contenido sintético) · se quedan; el límite exigido a la peor ronda se sustituye: se juzga con la primera carga
+- (confirmado por el usuario, 2026-12-05) Si el archivo citado por «parámetro repetido» se migró, el motivo añade «, que se migró desde «version_esquema» N» (`ErrorMessages.RepeatedParameter`, `ParameterOwnership`) · se queda

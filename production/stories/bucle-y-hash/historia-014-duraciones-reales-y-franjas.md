@@ -73,7 +73,7 @@ Sin soak: no cambia `Simulation`. Sin captura: no cambia lo visible.
 - Verde final: `dotnet build` (0 avisos), `dotnet format TheGrass.sln --verify-no-changes` (sin cambios) y `dotnet test TheGrass.sln`: 55 de `Presentation.Tests` y 1981 de `Simulation.Tests`, sin fallos.
 
 ## Desviaciones y decisiones
-- `[PREGUNTA: aplicada la recomendada — mandan las cifras de F1 con el día de 600 s]`. CA-11 conserva las del día de 240 s (2 s por hora a 5x, 0,2 s a 50x, noche de 16 s). Los tests exigen 5 s, 0,5 s y 40 s (noche a 50x: 4 s). Proponer la corrección de CA-11 por `/propagate-design-change`; el caso límite 19 de la especificación (8,7 s y 16 s) está igual.
+- Mandan las cifras de F1 con el día de 600 s. CA-11 conservaba las del día de 240 s (2 s por hora a 5x, 0,2 s a 50x, noche de 16 s) y el caso límite 19 de la especificación (8,7 s y 16 s) estaba igual; la corrección está aplicada (2026-12-05). Los tests exigen 5 s, 0,5 s y 40 s (noche a 50x: 4 s).
 - El «reloj inyectado» de CA-10 es aquí la suma de las duraciones de los pasos; el planificador con `IRealTimeSource` no entra en esta historia.
 - Las franjas se dan en segundos del día; una franja cuyo fin no es posterior a su inicio cruza la medianoche, y si coinciden cubre el día entero.
 - La velocidad de referencia (1x) es una constante del código con su comentario (regla 7: es la referencia por definición).

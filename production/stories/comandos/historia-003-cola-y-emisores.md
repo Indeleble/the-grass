@@ -26,14 +26,14 @@
 ## Criterios de aceptación
 - [ ] CA-C003-1: GIVEN un comando emitido en el paso k, también desde un manejador durante la fase 1 de k, THEN no se aplica en k y se aplica en la fase 1 de k + 1.
 - [ ] CA-C003-2: GIVEN dos comandos de sistema C1 (borra el nodo N de un dueño falso) y C2 (une un camino a N) emitidos en ese orden, y las mismas emisiones con los emisores registrados o invocados en otro orden, WHEN se aplican THEN C1 se aplica y C2 se rechaza sin cambiar el estado, igual en todas las ejecuciones (CA-23h a, CA-15e).
-- [ ] CA-C003-3: GIVEN un sink de un emisor WHEN emite en varios pasos THEN su secuencia crece de 1 en 1, empieza en 1 y no se reinicia; no puede emitir en nombre de otro; en el desbordamiento de `long` lanza `OverflowException`; `default(CommandTicket)` (secuencia 0) no corresponde a ningún comando. `[PREGUNTA: aplicada la recomendada: la secuencia empieza en 1]`
+- [ ] CA-C003-3: GIVEN un sink de un emisor WHEN emite en varios pasos THEN su secuencia crece de 1 en 1, empieza en 1 y no se reinicia; no puede emitir en nombre de otro; en el desbordamiento de `long` lanza `OverflowException`; `default(CommandTicket)` (secuencia 0) no corresponde a ningún comando. (confirmado por el usuario, 2026-12-05: la secuencia empieza en 1)
 - [ ] Rendimiento: 0 asignaciones por comando de tamaño fijo en régimen estable (ADR-0003, «Criterios de validación»); el coste por comando se anota.
 
 ## Notas de implementación
 - `Validate` valida todo sin mutar y solo entonces `Apply`; búferes tipados por tipo de comando, sin boxing, reutilizados entre pasos, con un índice ordenado de claves.
 - La emisión en paralelo acumula por partición y vuelca en orden de partición antes de numerar (se prueba al llegar `IPartitionRunner`, épica bucle-y-hash).
 - La cola expone «aplicar los pendientes del paso k»; quién la llama es el bucle.
-- La cola es estado: su hash y su exportación llegan en las historias 013 y 014, porque el escritor canónico es de bucle-y-hash. `[PREGUNTA: aplicada la recomendada: no se adelanta el hash a esta historia, aunque el manifiesto lo pide en la primera historia de cada sistema]`
+- La cola es estado: su hash y su exportación llegan en las historias 013 y 014, porque el escritor canónico es de bucle-y-hash. (confirmado por el usuario, 2026-12-05: no se adelanta el hash a esta historia, aunque el manifiesto lo pide en la primera historia de cada sistema)
 
 ## Fuera de alcance
 - Historia 004: resultados. Historia 007: buzón del jugador. Historia 009: instante.

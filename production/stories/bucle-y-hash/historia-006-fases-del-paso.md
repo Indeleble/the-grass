@@ -30,7 +30,7 @@
 - [ ] Determinismo: dos ejecuciones con procesos falsos dan el mismo estado.
 
 ## Notas de implementación
-- La garantía de escritura propia es por construcción: un proceso recibe del resto interfaces de solo lectura; el «sumidero de errores» de CA-23e2 queda para quien lo especifique. `[PREGUNTA: aplicada la recomendada: sin detección de escrituras en ejecución]`
+- La garantía de escritura propia es por construcción: un proceso recibe del resto interfaces de solo lectura; el «sumidero de errores» de CA-23e2 queda para quien lo especifique. (confirmado por el usuario, 2026-12-05: sin detección de escrituras en ejecución)
 - Las fases 5, 6 y 7 son huecos con interfaces que rellenan clima, avisos y publicación.
 - De la revisión de la historia 005 (sugerencia 1, TD-083): `ProcessSchedule.InPhase` crea una lista y su envoltorio en cada llamada; precalcularlas por fase en `Build`, o pedirlas una vez y guardarlas, antes de usarlas en cada paso.
 - De la revisión de la historia 005 (sugerencia 4, TD-086): no se comprueba la coherencia entre fase y cadencia de un `ProcessDescriptor`.

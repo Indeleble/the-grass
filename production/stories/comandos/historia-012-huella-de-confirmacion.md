@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-C012-1: GIVEN un evaluador falso (clase y motivo por parte, coste) WHEN se evalúa dos veces el mismo estado THEN la huella es la misma; si cambia una clase, un motivo, el coste o el orden de las partes, cambia.
 - [ ] CA-C012-2: GIVEN un comando confirmado con huella y un estado que cambia antes de aplicarse THEN se rechaza entero con el motivo «el resultado ha cambiado» y nada cambia; sin cambio, se aplica.
-- [ ] CA-C012-3 (tipo de valor): `default` de la huella (0) es una huella como otra y solo coincide si la evaluación da 0; un comando que nace de vista previa declara su campo y no se emite sin él. Vector dorado de una evaluación fija. `[PREGUNTA: aplicada la recomendada: sin valor reservado para «sin huella»]`
+- [ ] CA-C012-3 (tipo de valor): `default` de la huella (0) es una huella como otra y solo coincide si la evaluación da 0; un comando que nace de vista previa declara su campo y no se emite sin él. Vector dorado de una evaluación fija. (confirmado por el usuario, 2026-12-05: sin valor reservado para «sin huella»)
 - [ ] Rendimiento: sin asignaciones por huella en régimen estable; se anota el coste.
 
 ## Notas de implementación

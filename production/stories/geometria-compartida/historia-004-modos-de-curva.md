@@ -27,7 +27,7 @@
 - [ ] CA-GEO004-1: GIVEN tangente de salida y punto final WHEN modo tangente THEN un arco (o recta si es colineal) tangente en el inicio, dentro de 1 mm.
 - [ ] CA-GEO004-2: GIVEN inicio, control y final WHEN modo tres puntos THEN uno o dos arcos con tangencia continua.
 - [ ] CA-GEO004-3: GIVEN un arco pedido más cerrado que el mínimo THEN sale el del radio mínimo y la parte queda marcada «ajustada»; la comprobación entera de la historia 003 la admite.
-- [ ] CA-GEO004-4: puntos coincidentes o un caso sin solución (final detrás sobre la tangente) devuelven «sin solución» como resultado, no excepción `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-GEO004-4: puntos coincidentes o un caso sin solución (final detrás sobre la tangente) devuelven «sin solución» como resultado, no excepción (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: vectores dorados de ambos modos.
 - [ ] Rendimiento: sin asignaciones innecesarias en el fotograma.
 

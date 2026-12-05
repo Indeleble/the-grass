@@ -1,7 +1,7 @@
 # Historia 009: Escritura en temporal y renombrado
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — TR-guardado-007: carpeta, nombre de archivo y limpieza sin ADR; y `[PREGUNTA]` en qué ensamblado vive (lo usan `Game` y SimCli)
+> **Estado**: Bloqueada — TR-guardado-007: carpeta, nombre de archivo y limpieza sin ADR; y `[PREGUNTA]` en qué ensamblado vive (lo usan `Game` y SimCli). El usuario ha decidido redactar un ADR en borrador para TR-guardado-007 (2026-12-05)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S

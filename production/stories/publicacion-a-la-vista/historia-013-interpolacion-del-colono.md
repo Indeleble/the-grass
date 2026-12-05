@@ -27,7 +27,7 @@
 - [ ] CA-PUB013-1: GIVEN un recorrido con un giro WHEN f recorre [0, 1] THEN el punto está siempre sobre la polilínea (no corta la esquina).
 - [ ] CA-PUB013-2: GIVEN dos vértices en el mismo punto con instantes distintos THEN el colono permanece parado entre ellos.
 - [ ] CA-PUB013-3: GIVEN f congelada THEN la misma posición; GIVEN un salto o `FirstStep` < `Step` THEN devuelve la posición final sin interpolar.
-- [ ] CA-PUB013-4: f < 0 o > 1 se recorta a [0, 1]; f `NaN` lanza `ArgumentException` `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-PUB013-4: f < 0 o > 1 se recorta a [0, 1]; f `NaN` lanza `ArgumentException` (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: función pura.
 - [ ] Rendimiento: sin asignaciones.
 

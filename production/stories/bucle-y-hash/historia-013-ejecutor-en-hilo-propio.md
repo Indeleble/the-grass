@@ -27,7 +27,7 @@
 - [ ] CA-B013-1: las mismas órdenes en los mismos pasos, en línea y en hilo propio, dan los mismos hashes (criterio 3 de ADR-0002).
 - [ ] CA-B013-2: autorizar hasta k y retirar deja sin ejecutar solo los no empezados; el paso en curso termina; un resultado por paso ejecutado, en orden.
 - [ ] CA-B013-3: con un aviso crítico falso en el paso k no se ejecuta k + 1 aunque esté autorizado; una excepción en un proceso detiene el ejecutor y llega al anfitrión.
-- [ ] Tipo de valor: autorizar hacia atrás no hace nada; usar el ejecutor tras cerrarlo → `ObjectDisposedException`; `default(StepResult)` no se devuelve (`TryTakeResult` falso). `[PREGUNTA: aplicada la recomendada]`
+- [ ] Tipo de valor: autorizar hacia atrás no hace nada; usar el ejecutor tras cerrarlo → `ObjectDisposedException`; `default(StepResult)` no se devuelve (`TryTakeResult` falso). (confirmado por el usuario, 2026-12-05)
 
 ## Notas de implementación
 - El hash y el guardado se piden desde el anfitrión y se atienden entre dos pasos. La cola del agua es de la épica del agua.

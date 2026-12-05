@@ -26,12 +26,12 @@
 ## Criterios de aceptación
 - [ ] CA-C013-1: GIVEN cada tipo registrado (falsos, incluido uno de tamaño variable y uno con instante) WHEN se escribe y se lee THEN se obtiene un comando igual; un test falla si un tipo registrado no tiene códec.
 - [ ] CA-C013-2: GIVEN una cola con comandos pendientes de jugador, sistema y mod y órdenes selladas THEN `WriteState` escribe contadores y comandos en orden de clave; dos ejecuciones dan el mismo hash, y cambiar una secuencia o un campo lo cambia.
-- [ ] CA-C013-3 (parseo): ID de tipo desconocido, versión mayor que la registrada, datos truncados o número de elementos negativo → `InvalidDataException` que nombra el tipo cuando se conoce; una versión anterior soportada se lee; el comando `default` de cada tipo hace ida y vuelta salvo que su forma lo prohíba. `[PREGUNTA: aplicada la recomendada: excepciones]`
+- [ ] CA-C013-3 (parseo): ID de tipo desconocido, versión mayor que la registrada, datos truncados o número de elementos negativo → `InvalidDataException` que nombra el tipo cuando se conoce; una versión anterior soportada se lee; el comando `default` de cada tipo hace ida y vuelta salvo que su forma lo prohíba. (confirmado por el usuario, 2026-12-05: excepciones)
 - [ ] CA-C013-4: el registro de órdenes (paso, secuencia, comando, resultado) hace ida y vuelta.
 
 ## Notas de implementación
 - El ID de texto del tipo se escribe, nunca el entero de carga; las referencias a contenido, según ADR-0006 P4 y ADR-0012 D1.
-- ADR-0002 solo define el escritor: el lector canónico (`ICanonicalReader`) se crea aquí, con la interfaz de ADR-0012 «Interfaces», y es el único: guardado-y-carga 001 lo endurece, no crea otro. `[PREGUNTA: aplicada la recomendada]`
+- ADR-0002 solo define el escritor: el lector canónico (`ICanonicalReader`) se crea aquí, con la interfaz de ADR-0012 «Interfaces», y es el único: guardado-y-carga 001 lo endurece, no crea otro. (confirmado por el usuario, 2026-12-05)
 - Más de 6 archivos si el lector crece: parar y consultar.
 
 ## Fuera de alcance

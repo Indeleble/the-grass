@@ -27,7 +27,7 @@
 - [ ] CA-B010-1: el mismo trabajo con 1, 4 y 24 hilos ejecuta las mismas particiones, cada una una vez, y la suma de `double` y la lista combinada de búferes son idénticas bit a bit.
 - [ ] CA-B010-2: comandos acumulados por partición se numeran tras combinar en orden de partición: misma secuencia con 1 y N hilos.
 - [ ] CA-B010-3: conflicto entre particiones resuelto por la clave menor, no por llegada.
-- [ ] Tipo de valor: 0 particiones no ejecuta nada; un número negativo o menos de 1 hilo → `ArgumentOutOfRangeException`; la excepción de una partición se propaga al terminar la sección (la de la partición de menor índice). `[PREGUNTA: aplicada la recomendada]`
+- [ ] Tipo de valor: 0 particiones no ejecuta nada; un número negativo o menos de 1 hilo → `ArgumentOutOfRangeException`; la excepción de una partición se propaga al terminar la sección (la de la partición de menor índice). (confirmado por el usuario, 2026-12-05)
 
 ## Notas de implementación
 - Grupo de hilos de trabajo propio; el número de hilos es configuración del anfitrión. Reutiliza la suma por particiones de numeros-exactos 010.

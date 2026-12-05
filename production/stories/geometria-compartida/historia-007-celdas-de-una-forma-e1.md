@@ -28,7 +28,7 @@
 - [ ] CA-GEO007-1: GIVEN un centro justo en un borde izquierdo o superior THEN entra; en uno derecho o inferior, no.
 - [ ] CA-GEO007-2: GIVEN formas adyacentes al azar (semilla) que comparten bordes THEN ninguna celda está en dos ni falta ninguna de la unión.
 - [ ] CA-GEO007-3: la salida va ordenada por (fila, x inicial) sin solapes; forma menor que una celda sin centros dentro: lista vacía.
-- [ ] CA-GEO007-4: menos de 3 vértices lanza `ArgumentException`; lo que cae fuera del mapa se recorta `[PREGUNTA: aplicada la recomendada]`.
+- [ ] CA-GEO007-4: menos de 3 vértices lanza `ArgumentException`; lo que cae fuera del mapa se recorta (confirmado por el usuario, 2026-12-05).
 - [ ] Determinismo: mismo polígono desde cualquier vértice inicial y sentido, mismas celdas.
 - [ ] Rendimiento: lineal en filas por aristas.
 

@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-GUA006-1: GIVEN una cabecera escrita WHEN se lee con `ReadHeader` THEN todos los campos de D3 vuelven iguales y no se lee más allá.
-- [ ] CA-GUA006-2: `version_formato` mayor que la del juego: rechazo propio; marca de archivo distinta, hash distinto o truncada: «dañado» (`InvalidDataException` `[PREGUNTA: aplicada la recomendada]`).
+- [ ] CA-GUA006-2: `version_formato` mayor que la del juego: rechazo propio; marca de archivo distinta, hash distinto o truncada: «dañado» (`InvalidDataException` (confirmado por el usuario, 2026-12-05)).
 - [ ] CA-GUA006-3: dos cabeceras del mismo estado son iguales byte a byte.
 - [ ] CA-GUA006-4: `lado_trozo_celdas` distinto de 16 se rechaza.
 - [ ] CA-GUA006-5: cada mod de la cabecera vuelve con ID, versión, orden y huella de 32 bytes; una huella de otro tamaño se rechaza al escribir.

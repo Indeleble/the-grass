@@ -83,12 +83,12 @@ El vector dorado se calculó aparte (PowerShell: `BinaryWriter` y `SHA256` sobre
 - 4 archivos de código y tests; `IContentTable.cs`, reclamado como quinto por si acaso, no se ha tocado.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` El origen de la entrada (juego base o mod) no entra en el hash: no es modelo, y los mods van aparte en la cabecera (`ContentTable.cs`).
-- `[PREGUNTA: aplicada la recomendada]` `ContentSet.Create(tables)` calcula el hash; el constructor `ContentSet(Tables, Hash)` de ADR-0007 se mantiene (`ContentSet.cs`).
-- `[PREGUNTA: aplicada la recomendada]` Cada tipo de entrada implementa `IContentRecord`; una tabla o una entrada que no se pueda escribir hace fallar la creación, nombrándola. `ContentTable<T>` no restringe `T`: la recorre por una interfaz interna, sin ampliar `IContentTable<T>`.
-- `[PREGUNTA: aplicada la recomendada]` Forma canónica: número de tablas; por tabla (orden ordinal de nombre) nombre y número de entradas; por entrada (orden ordinal de ID) ID y campos. Enteros de 64 bits little-endian, texto como longitud en bytes más UTF-8, `double` por sus bits. Resultado en hexadecimal en minúsculas. Sin byte de versión del formato.
-- `[PREGUNTA: aplicada la recomendada]` `-0.0` se escribe como `0.0`; `NaN`, infinitos y texto con un sustituto suelto fallan.
-- `[PREGUNTA: aplicada la recomendada]` El escritor solo tiene texto, entero y `double` (no hay quien use otros). Una fracción se escribe como numerador y denominador, ya reducidos por `Ratio`: `Simulation` aún no referencia `ModApi`.
+- (confirmado por el usuario, 2026-12-05) El origen de la entrada (juego base o mod) no entra en el hash: no es modelo, y los mods van aparte en la cabecera (`ContentTable.cs`).
+- (confirmado por el usuario, 2026-12-05) `ContentSet.Create(tables)` calcula el hash; el constructor `ContentSet(Tables, Hash)` de ADR-0007 se mantiene (`ContentSet.cs`).
+- (confirmado por el usuario, 2026-12-05) Cada tipo de entrada implementa `IContentRecord`; una tabla o una entrada que no se pueda escribir hace fallar la creación, nombrándola. `ContentTable<T>` no restringe `T`: la recorre por una interfaz interna, sin ampliar `IContentTable<T>`.
+- (confirmado por el usuario, 2026-12-05) Forma canónica: número de tablas; por tabla (orden ordinal de nombre) nombre y número de entradas; por entrada (orden ordinal de ID) ID y campos. Enteros de 64 bits little-endian, texto como longitud en bytes más UTF-8, `double` por sus bits. Resultado en hexadecimal en minúsculas. Sin byte de versión del formato.
+- (confirmado por el usuario, 2026-12-05) `-0.0` se escribe como `0.0`; `NaN`, infinitos y texto con un sustituto suelto fallan.
+- (confirmado por el usuario, 2026-12-05) El escritor solo tiene texto, entero y `double` (no hay quien use otros). Una fracción se escribe como numerador y denominador, ya reducidos por `Ratio`: `Simulation` aún no referencia `ModApi`.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-001-registro-por-id.md; production/stories/numeros-exactos/historia-001-ratio-exacto.md

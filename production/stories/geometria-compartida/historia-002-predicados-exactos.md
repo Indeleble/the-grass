@@ -28,7 +28,7 @@
 - [ ] CA-GEO002-2: punto en polígono distingue dentro, fuera y sobre el borde, también en un vértice.
 - [ ] CA-GEO002-3: orden angular de ramas por cuadrante y producto vectorial; dos direcciones idénticas dan empate explícito.
 - [ ] CA-GEO002-4: GIVEN un ángulo mínimo de `data/` WHEN se comparan dos ramas a ese ángulo, 0,01° menos y 0,01° más THEN decide sin trascendentes en la comparación.
-- [ ] CA-GEO002-5: un ángulo fuera de (0°, 180°) al convertirlo lanza `ArgumentOutOfRangeException` `[PREGUNTA: aplicada la recomendada]`; un vector nulo, `ArgumentException`.
+- [ ] CA-GEO002-5: un ángulo fuera de (0°, 180°) al convertirlo lanza `ArgumentOutOfRangeException` (confirmado por el usuario, 2026-12-05); un vector nulo, `ArgumentException`.
 - [ ] Determinismo: la conversión del ángulo usa `DetMath`.
 - [ ] Rendimiento: sin asignaciones.
 

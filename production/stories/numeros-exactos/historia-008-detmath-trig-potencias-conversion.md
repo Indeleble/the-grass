@@ -78,7 +78,7 @@ Los vectores dorados no entran en este rojo: se congelan después de que el erro
 - Manifiesto actualizado de 2026-12-03c a 2026-12-04b (reglas de la capa); sin cambios en criterios ni alcance.
 - Los vectores dorados no tienen fallo inicial: se congelan desde la implementación ya verificada, como en la historia 007.
 
-**Decisiones propias** (sin ventana) [PREGUNTA: aplicada la recomendada]:
+**Decisiones propias** (sin ventana) (confirmado por el usuario, 2026-12-05):
 1. La potencia entera es una sobrecarga `Pow(double, int)`; un exponente `double` con valor entero usa la potencia real y sus bits pueden diferir.
 2. Exponente entero en [0, 64], sin negativos; base finita; un resultado que desborda lanza excepción (el subdesbordamiento a 0 se admite).
 3. Productos de izquierda a derecha (`x * x * x`), no por cuadrados.
