@@ -34,7 +34,7 @@ public static class ParameterOwnership
             .Select(tree => tree.Error(string.Empty, OwnerKeyword, ErrorMessages.SchemaWithoutOwner))
             .Concat(trees.SelectMany(tree => tree.MalformedMarks(CitationKeyword)))
             .Concat(trees.SelectMany(CitationMarksOutsideText))
-            .Concat(trees.SelectMany(InvalidPatterns))
+            .Concat(trees.SelectMany(tree => tree.InvalidPatterns()))
             .Concat(Repeated(defined))
             .Concat(Repeated(files.SelectMany(file => Written(file.Content))))
             .Concat(files.SelectMany(file => UnknownCitations(file, citable)));
@@ -50,12 +50,6 @@ public static class ParameterOwnership
     private static bool IsText(SchemaTree tree, WrittenSubschema written) =>
         tree.AlwaysApplying(written.Surrounding.Prepend(written.Schema))
             .Any(schema => SchemaTree.TextOf(schema.Node["type"]) == "string");
-
-    private static IEnumerable<ContentError> InvalidPatterns(SchemaTree tree) =>
-        from written in tree.Written()
-        from member in SchemaTree.Named(written.Schema, "patternProperties")
-        where !SchemaTree.IsPattern(member.Name)
-        select tree.Error(member.Schema.Pointer, written.Key, ErrorMessages.InvalidPattern(member.Name));
 
     private static string? OwnerOf(SchemaTree tree) =>
         SchemaTree.TextOf(tree.Root?.Node[OwnerKeyword]) is { Length: > 0 } owner ? owner : null;

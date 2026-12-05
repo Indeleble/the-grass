@@ -72,6 +72,13 @@ internal sealed class SchemaTree(ContentFile file)
 
     private static bool IsBoolean(JsonNode? node) => node is JsonValue value && value.TryGetValue(out bool _);
 
+    /// <returns>An error for each key of "patternProperties" that is not a regular expression.</returns>
+    public IEnumerable<ContentError> InvalidPatterns() =>
+        from written in Written()
+        from member in Named(written.Schema, "patternProperties")
+        where !IsPattern(member.Name)
+        select Error(member.Schema.Pointer, written.Key, ErrorMessages.InvalidPattern(member.Name));
+
     /// <returns>The subschemas that describe what is inside a list or a map: its values and its keys.</returns>
     public static IEnumerable<Subschema> Contained(Subschema schema) =>
         Single(schema, "items")
