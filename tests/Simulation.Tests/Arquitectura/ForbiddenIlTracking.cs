@@ -38,6 +38,9 @@ internal static class TextHashCalls
         [typeof(IEqualityComparer<string>).GetMethod(nameof(GetHashCode), [typeof(string)])!] = TextInterfaceHashCode,
     }.ToFrozenDictionary();
 
+    // Other assemblies whose generics are opened when the scanned one binds a text to them.
+    public static IReadOnlyList<Assembly> ForeignGenericsOpened { get; } = [];
+
     public static IEnumerable<ForbiddenUse> Find(Assembly assembly) =>
         from type in assembly.GetTypes()
         from method in type.GetMembers(Declared).OfType<MethodBase>()
@@ -141,6 +144,9 @@ internal static class TextHolders
 // the scanned assembly are opened, and only the hashes written in their own body.
 internal static class GenericTextHashes
 {
+    public static IEnumerable<string> AskedBy(MethodIl code, IReadOnlyList<Assembly> opened) =>
+        throw new NotImplementedException();
+
     public static IEnumerable<string> AskedBy(MethodIl code) =>
         from instruction in code.Instructions
         where instruction.Code.OperandType == OperandType.InlineMethod

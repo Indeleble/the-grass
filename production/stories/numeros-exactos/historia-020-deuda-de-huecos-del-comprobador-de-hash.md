@@ -1,13 +1,13 @@
 # Historia 020: Huecos del comprobador de hash de textos
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/numeros-exactos-020-huecos-del-comprobador-de-hash
+> **Rama**: sesion/dev-numeros-020
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), determinismo
@@ -49,6 +49,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ForbiddenTextHashTests" --logger "console;verbosity=minimal"`
+```
+TextHashedThroughSeveralGenerics_IsReported(method: "TwoLevels") [FAIL]          Assert.Contains() Failure: Item not found in collection
+TextWrappedInATupleByAGeneric_IsReported [FAIL]
+HashOfATextHolderThroughAComparer_IsReported(method: "DefaultOfATuple") [FAIL]
+TextHashedByAComparerOfATypeParameter_IsReported(method: "Default") [FAIL]
+NonGenericComparerHashAsDelegate_IsReported(method: "FromAParameter") [FAIL]
+TextHashedFromAField_IsReported(type: IteratorHashFixture) [FAIL]                 Assert.Contains() Failure: Filter not matched in collection
+TextHashedFromAField_IsReported(type: TupleFieldHashFixture) [FAIL]
+GenericsOfModApi_AreOpened [FAIL]
+TextHashedByAGenericOfAnOpenedAssembly_IsReported [FAIL]                           System.NotImplementedException
+Con error! - Con error: 35, Superado: 4, Omitido: 0, Total: 39
+```
+(Muestra de los 35. Los 4 que pasan son los casos permitidos, guardas contra falsos positivos.)
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
