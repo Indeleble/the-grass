@@ -24,13 +24,13 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-GEO001-1: GIVEN un `double` en milímetros WHEN `GeoRound` THEN redondea al entero más cercano, con empates alejándose de cero `[PREGUNTA: aplicada la recomendada: regla de empate; ADR-0016 no la fija]`, igual para negativos.
-- [ ] CA-GEO001-2: `NaN`, infinito o fuera del rango de `int32` lanzan `ArgumentOutOfRangeException` `[PREGUNTA: aplicada la recomendada: tipo de excepción]`.
-- [ ] CA-GEO001-3: `default(Mm2)` = (0, 0); la igualdad es por componentes.
-- [ ] CA-GEO001-4: GIVEN `tolerancia_geometrica_m` = 0,001 o menor WHEN se convierte a milímetros THEN es 1 mm como mínimo; un valor negativo o cero lanza `ArgumentOutOfRangeException`.
-- [ ] CA-GEO001-5: el test de arquitectura falla si `Simulation.Geometry` usa `float`, `MathF` o trascendentes de `System.Math`, o expone `double` en una firma pública.
-- [ ] Determinismo: solo operaciones exactas.
-- [ ] Rendimiento: sin asignaciones.
+- [x] CA-GEO001-1: GIVEN un `double` en milímetros WHEN `GeoRound` THEN redondea al entero más cercano, con empates alejándose de cero `[PREGUNTA: aplicada la recomendada: regla de empate; ADR-0016 no la fija]`, igual para negativos. — `GeoRoundTests.Value_RoundsToNearestWithTiesAwayFromZero`, `ValueThatRoundsIntoInt32_IsAccepted`
+- [x] CA-GEO001-2: `NaN`, infinito o fuera del rango de `int32` lanzan `ArgumentOutOfRangeException` `[PREGUNTA: aplicada la recomendada: tipo de excepción]`. — `GeoRoundTests.NotANumberInfiniteOrOutsideInt32_IsRejected`
+- [x] CA-GEO001-3: `default(Mm2)` = (0, 0); la igualdad es por componentes. — `GeoRoundTests.DefaultPoint_IsTheOrigin`, `PointsWithTheSameComponents_AreEqual`, `PointsDifferingInAComponent_AreNotEqual`
+- [x] CA-GEO001-4: GIVEN `tolerancia_geometrica_m` = 0,001 o menor WHEN se convierte a milímetros THEN es 1 mm como mínimo; un valor negativo o cero lanza `ArgumentOutOfRangeException`. — `GeoRoundTests.PositiveTolerance_ConvertsToWholeMillimetresNeverBelowOne`, `ZeroNegativeOrTooLargeTolerance_IsRejected`
+- [x] CA-GEO001-5: el test de arquitectura falla si `Simulation.Geometry` usa `float`, `MathF` o trascendentes de `System.Math`, o expone `double` en una firma pública. — `GeometryArchitectureTests` (real y con violaciones de muestra)
+- [x] Determinismo: solo operaciones exactas. — `GeometryArchitectureTests.SimulationGeometry_UsesOnlyExactOperations`
+- [x] Rendimiento: sin asignaciones. — `GeoRoundTests.RoundingComparingAndConverting_DoNotAllocate`
 
 ## Notas de implementación
 - `Mm2(int X, int Z)` de ADR-0016 «Interfaces». Los parámetros llegan tipados; los archivos de `data/` son de las épicas de herramientas y caminos.
@@ -61,7 +61,23 @@ GeometryArchitectureTests.SimulationGeometry_ExposesNoDoubleInPublicSignatures [
 Con error! - Con error: 68, Superado: 1, Omitido: 0, Total: 69
 ```
 El único que pasa es `SimulationGeometry_HasTypesToCheck`, la guarda contra un filtro vacío (las firmas ya existen). En CA-GEO001-5 el comportamiento pedido es la propia comprobación: `GeometryRules` nace como firma en el propio test y se implementa en el commit verde.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --logger "console;verbosity=minimal"` — Superado 1751, con error 0. `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK.
+
+**Segundo ciclo (de la revisión):** `DoubleInABaseTypeOrInterface_IsReported` (2 casos) y `DoubleInAProtectedNestedType_IsReported` fallaron con `Assert.Contains() Failure: Item not found in collection` (3 con error, 69 superados) antes de ampliar la comprobación.
+
+## Decisiones propias
+- `GeoRound.ToInt32(double)` es `internal`: ningún `double` cruza una interfaz pública. Sin unidad en el nombre porque sirve para milímetros y para alturas en 0,1 mm.
+- La tolerancia entra como `Ratio` en metros (`GeometryTolerance.MillimetresFromMetres`), exacta y sin `double` público.
+- Entre milímetros enteros, la tolerancia redondea al más cercano, empates alejándose de cero (0,0015 m → 2 mm), y nunca baja de 1 mm. Si no cabe en `int32`, `ArgumentOutOfRangeException`.
+- Las alturas no tienen tipo propio: `int32` en 0,1 mm, como en «Interfaces» de ADR-0016.
+- La comprobación de arquitectura de la geometría no aplica ninguna exención de `float`, y la de `double` mira miembros visibles (también `protected`), tipos base e interfaces.
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- Sin subagentes: tests e implementación los escribió la misma sesión (instrucción del usuario).
+- `/story-readiness` no consta ejecutado.
+- Manifiesto actualizado de 2026-12-03c a 2026-12-04c (reglas de la historia ampliadas). La versión de ADR-0016 coincide.
+- En CA-GEO001-5 el comportamiento es la propia comprobación: `GeometryRules` vive en el test y usa de `ForbiddenApiScanner` solo `Scan`, `TypeName`, `MemberName` y `Api`.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md
