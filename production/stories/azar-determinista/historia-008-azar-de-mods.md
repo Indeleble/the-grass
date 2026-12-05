@@ -1,7 +1,7 @@
 # Historia 008: `IModRandom` y su adaptador
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -77,7 +77,7 @@ ModApiSurfaceTests.ModApi_SurfaceMatchesTheGoldenList [FAIL]
 - 8 archivos entre código y tests y carpeta nueva `src/Simulation/Mods/`: con permiso del usuario (2026-12-05).
 
 ## Decisiones propias
-- El nombre de un propósito de mod tiene la forma `<propósito>[@n]` de los del juego (`[a-z][a-z0-9_]*`, versión desde 2), más estricta que rechazar solo `/`, `:` y vacío. `[PREGUNTA: aplicada la recomendada; relajarla después no rompe mods, endurecerla sí]`
+- El nombre de un propósito de mod tiene la forma `<propósito>[@n]` de los del juego (`[a-z][a-z0-9_]*`, versión desde 2), más estricta que rechazar solo `/`, `:` y vacío. `[decisión del usuario, 2026-12-05: confirmada la recomendada; relajarla después no rompe mods, endurecerla sí]`
 - El id del mod se valida en `RollPurposeRegistry.DeclareForMod` con la forma del manifiesto (ADR-0021 D4: `[a-z0-9_]+`).
 - Los propósitos de mod se declaran en el mismo `RollPurposeRegistry` de la partida, para que el choque de hash con los del juego o de otro mod falle nombrando los dos.
 - Un propósito no registrado, repetido o mal formado lanza `ArgumentException`.
@@ -95,3 +95,15 @@ ModApiSurfaceTests.ModApi_SurfaceMatchesTheGoldenList [FAIL]
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 6 de 6 (aplazados: ninguno; rendimiento por construcción, sin medida) · **Desviaciones**: soak aplazado hasta que exista SimCli (aceptada por el usuario); 8 archivos y carpeta `src/Simulation/Mods/` (permitido por el usuario, 2026-12-05); manifiesto puesto al día a 2026-12-04c (aceptado) · **Evidencias**: `ModRandomTests`, `RollPurposeRegistryTests`, `ModApiSurfaceTests`; tras `git merge main`, `dotnet test tests/Simulation.Tests` 1526 pasan, 0 fallan; build sin warnings y format sin cambios; test (58caa16) antes que implementación (51c1d52), refactor aparte (52260dd); sin soak
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo), sin cambios obligatorios. La sugerencia sobre un registro de propósitos por partida queda anotada en bucle-y-hash 023; las demás, descartadas por el usuario · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Nombre de propósito de mod con la forma estricta `<propósito>[@n]` (`RollPurposeRegistry.DeclareForMod`) · se queda, 2026-12-05
+- Id del mod validado con la forma del manifiesto, `[a-z0-9_]+` (`RollPurposeRegistry.DeclareForMod`) · se queda, 2026-12-05
+- Los propósitos de mod se declaran en el `RollPurposeRegistry` de la partida (`ModRandom`) · se queda, 2026-12-05
+- Un propósito no registrado, repetido o mal formado lanza `ArgumentException` (`ModRandom`, `RollPurposeRegistry`) · se queda, 2026-12-05
+- Un `ModRandom` por mod ofrece `RegisterRollPurpose` al anfitrión; `ModRollPurpose` en `IModRandom.cs` · se queda, 2026-12-05
+- `ModApi` pasa a 0.2.0 (`ModApiInfo`, `ModApi.csproj`, lista dorada) · se queda, 2026-12-05
