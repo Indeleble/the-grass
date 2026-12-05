@@ -38,6 +38,18 @@ Encargo posterior del usuario: «arreglamos la deuda que tenga sentido y se pued
 | A9 | Plataformas del MVP | Solo Windows se comprueba |
 | G1 | Diagonal junto a una celda ocupada sin muro | Se permite (se recogerá en ADR-0014) |
 
+## Tercera ronda (2026-12-05): idioma y traducción
+El usuario: «Programación, modding, etc exclusivamente en inglés pero el juego debe poder traducirse a varios idiomas».
+
+| # | Tema | Decisión |
+|---|---|---|
+| I1 | Claves de `data/`, marcas de esquema, operaciones de mod, identificadores y rutas en español | Pasan a inglés ya, antes de seguir con contenido nuevo |
+| I2 | Mensajes de error de la carga de datos | Solo inglés |
+| I3 | Idiomas del juego | Inglés como texto de referencia y respaldo, más español |
+| I4 | Documentos de diseño, ADR, historias y conversación | Siguen en español; solo cambian los identificadores técnicos que citan, con tabla de equivalencias |
+
+Antes de programar: ADR de identificadores en inglés (con la tabla) y ADR del sistema de traducción, ambos para aprobación del usuario.
+
 Responder no aprueba ADR-0025: sigue en borrador hasta su revisión y aprobación. Estado de la primera ronda: aplicadas las decisiones 3, 7, 15 y 17; la 4 y la 9 en las historias 028 y 029; la 6 en la 031; la 13 en ADR-0025.
 
 ## Reparto de las 16 deudas abiertas
