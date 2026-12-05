@@ -73,6 +73,8 @@ internal static class ErrorMessages
     public const string EntryWithoutId = "la entrada necesita un «id» de texto no vacío";
     public const string RepeatedId = "ID repetido";
 
+    public static string NotASchema(string technicalText) => $"el archivo no es un JSON Schema válido ({technicalText})";
+
     public static string TableRejected(string technicalText) => $"la tabla no se puede construir ({technicalText})";
 
     public static string UnknownTable(string table) => $"la tabla «{table}» no existe";

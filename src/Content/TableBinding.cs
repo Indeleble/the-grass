@@ -17,7 +17,6 @@ public sealed record SourceEntry(string TextId, JsonObject Value, string EntryPo
 /// <summary>One table of content: where its file is and how its entries become typed records.</summary>
 public sealed class TableBinding
 {
-    private const string Id = "id";
     private const string SchemaExtension = ".schema.json";
 
     private readonly Func<ContentFile, ICollection<ContentError>, object?> _build;
@@ -54,7 +53,7 @@ public sealed class TableBinding
         new(table, dataPath, migrations, (data, errors) =>
         {
             // Typed before the table is made, so that only what the table rejects is caught there.
-            var typed = EntriesOf(table, data, errors)
+            var typed = EntriesOf(table, data)
                 .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), ContentLoader.BaseOrigin))
                 .ToList();
             return TableOf(typed, table, data.File, errors);
@@ -80,41 +79,16 @@ public sealed class TableBinding
         }
     }
 
-    // A schema may ask for none of this, and the typed table cannot do without it.
-    private static List<SourceEntry> EntriesOf(string table, ContentFile data, ICollection<ContentError> errors)
+    // Validation has already checked the list and its ids (EntryListValidator).
+    private static IEnumerable<SourceEntry> EntriesOf(string table, ContentFile data)
     {
-        var report = new FileReport(data.File, data.Document);
-        var entries = new List<SourceEntry>();
-        if ((data.Document.Root as JsonObject)?[table] is not JsonArray list)
-        {
-            errors.Add(report.AbsentFromRoot(table, ErrorMessages.EntryListAbsent));
-            return entries;
-        }
-
         var quantities = new QuantityConverter(data.File, data.Document);
-        var ids = new HashSet<string>(StringComparer.Ordinal);
         var listPointer = SchemaTree.Child(string.Empty, table);
-        for (var index = 0; index < list.Count; index++)
+        return data.Document.Root![table]!.AsArray().Select((node, index) =>
         {
-            var pointer = $"{listPointer}/{index}";
-            if (list[index] is not JsonObject entry)
-            {
-                errors.Add(report.At(pointer, ErrorMessages.EntryWithoutId));
-            }
-            else if (SchemaTree.TextOf(entry[Id]) is not { Length: > 0 } id)
-            {
-                errors.Add(report.AbsentFrom(pointer, Id, ErrorMessages.EntryWithoutId));
-            }
-            else if (!ids.Add(id))
-            {
-                errors.Add(report.At(SchemaTree.Child(pointer, Id), ErrorMessages.RepeatedId));
-            }
-            else
-            {
-                entries.Add(new SourceEntry(id, entry, pointer, quantities));
-            }
-        }
-
-        return entries;
+            var entry = node!.AsObject();
+            var id = entry[EntryListValidator.Id]!.GetValue<string>();
+            return new SourceEntry(id, entry, $"{listPointer}/{index}", quantities);
+        });
     }
 }
