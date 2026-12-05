@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Engine-free presentation logic (ADR-0011): must never reference Godot or Content. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.Presentation</AssemblyName>
+    <RootNamespace>TheGrass.Presentation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Simulation\Simulation.csproj" />
+    <ProjectReference Include="..\ModApi\ModApi.csproj" />
+  </ItemGroup>
+
+</Project>

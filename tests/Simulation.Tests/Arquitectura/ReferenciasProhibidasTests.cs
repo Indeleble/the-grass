@@ -10,19 +10,21 @@ public class ReferenciasProhibidasTests
 {
     private const string Simulation = "TheGrass.Simulation";
     private const string ModApi = "TheGrass.ModApi";
+    private const string Presentation = "TheGrass.Presentation";
 
     // Arch and Friflo are the ECS libraries ruled out by ADR-0006.
-    private static readonly string[] ForbiddenForBoth =
+    private static readonly string[] ForbiddenForAll =
     [
-        "GodotSharp", "GodotSharpEditor", "TheGrass.Presentation", "TheGrass.Content", "TheGrass.Game",
+        "GodotSharp", "GodotSharpEditor", "TheGrass.Content", "TheGrass.Game",
         "JsonSchema.Net", "Arch", "Friflo",
     ];
 
     // The "never" column of the reference table in the control manifest.
     private static readonly Dictionary<string, string[]> ForbiddenByAssembly = new()
     {
-        [Simulation] = [.. ForbiddenForBoth, "TheGrass.WaterGpu"],
-        [ModApi] = [.. ForbiddenForBoth, Simulation],
+        [Simulation] = [.. ForbiddenForAll, Presentation, "TheGrass.WaterGpu"],
+        [ModApi] = [.. ForbiddenForAll, Presentation, Simulation],
+        [Presentation] = ForbiddenForAll,
     };
 
     // ModApi takes no external packages: these framework assemblies are all it may reference.
@@ -31,6 +33,7 @@ public class ReferenciasProhibidasTests
     [Theory]
     [InlineData(Simulation)]
     [InlineData(ModApi)]
+    [InlineData(Presentation)]
     public void Ensamblado_NoReferenciaNadaProhibido(string assemblyName)
     {
         var assembly = Assembly.Load(assemblyName);
@@ -61,6 +64,13 @@ public class ReferenciasProhibidasTests
     [InlineData(ModApi, "Arch")]
     [InlineData(ModApi, "Arch.System")]
     [InlineData(ModApi, "Friflo.Engine.ECS")]
+    [InlineData(Presentation, "GodotSharp")]
+    [InlineData(Presentation, "GodotSharpEditor")]
+    [InlineData(Presentation, "TheGrass.Content")]
+    [InlineData(Presentation, "TheGrass.Game")]
+    [InlineData(Presentation, "JsonSchema.Net")]
+    [InlineData(Presentation, "Arch")]
+    [InlineData(Presentation, "Friflo.Engine.ECS")]
     public void ReferenciaVetada_SeDetecta(string assemblyName, string reference)
     {
         var found = FindForbidden([reference], ForbiddenByAssembly[assemblyName]);
@@ -73,6 +83,8 @@ public class ReferenciasProhibidasTests
     [InlineData(Simulation, "System.Runtime")]
     [InlineData(Simulation, "Architecture")]
     [InlineData(ModApi, "System.Runtime")]
+    [InlineData(Presentation, "TheGrass.Simulation")]
+    [InlineData(Presentation, "TheGrass.ModApi")]
     public void ReferenciaPermitida_NoSeMarca(string assemblyName, string reference)
     {
         var found = FindForbidden([reference], ForbiddenByAssembly[assemblyName]);
