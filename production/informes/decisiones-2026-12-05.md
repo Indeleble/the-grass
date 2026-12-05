@@ -78,6 +78,29 @@ Responder no aprueba ningún ADR: siguen en borrador. Respuestas recogidas en lo
 | T11 | Especificación | Nueva: `interfaz/idioma-y-textos` |
 | A2' | Subcarpeta de guardado | `saves` (sustituye a `partidas` de A2) |
 
+## Quinta ronda (2026-12-05): preguntas nuevas de ADR-0025, 0026 y 0027
+Pendiente llevarlas a los ADR y proponer el cambio de `colonos/ciclo-de-vida` (aprobada).
+
+| # | Tema | Decisión |
+|---|---|---|
+| N1 | Sexo del colono | Los colonos tienen sexo; poder gestar es consecuencia del sexo femenino; los textos se personalizan por sexo |
+| N1b | Parejas | Se forma cualquier pareja; solo tiene hijos la de mujer y hombre |
+| N1c | Nombres de colonos | Lista única entre idiomas, separada en mujer, hombre y neutra; quien no se relaciona solo de forma heterosexual lleva nombre neutro |
+| N1d | Orientación | Fijada al nacer: heterosexual, homosexual o bisexual, con probabilidades en `data/`; cada cual se empareja según la suya; heterosexual lleva nombre según su sexo y las otras dos, neutro |
+| N2 | Librería ICU | MessageFormat 8.0.0, con permiso para añadirla cuando llegue la historia que la use |
+| N3 | Lector de PO | Propio, en `Content` |
+| N4 | Género de un nombre | Clave `<key>.gender` |
+| N5 | Plural de un nombre | El `.name` puede ser un patrón `plural` |
+| N6 | `#` en plurales | Prohibido |
+| N7 | Mod que cambia un nombre sin su género | Hereda y diagnostica |
+| N8 | Errores de texto en un mod | De forma, mod con error; de significado, se descarta la entrada |
+| N9 | Huella del mod | Los `.po` cuentan |
+| N10 | PO sin JSON Schema | Se valida por código y se anota la excepción |
+| N11 | Carpetas nuevas | Permitidas: `src/Content/Locale/` y `src/Presentation/Text/` |
+| Q1 | `Game` en C# | Prohibido como carpeta, espacio de nombres o tipo fuera de `src/Game`; `GameSession` si hace falta |
+| Q2 | Verbos británicos | `-ise` |
+| A10 | Nombre de archivo de reserva | `game` |
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|

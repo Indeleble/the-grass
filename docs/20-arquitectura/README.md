@@ -8,7 +8,8 @@ Estado: en construcción. Existen el registro TR, la visión general y los docum
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [Visión general](vision-general.md) | borrador | 2026-12-04 | 5 |
-| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) (294 TR, 292 vigentes) | borrador | 2026-12-04 | 9 |
+| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) (299 TR, 297 vigentes) | borrador | 2026-12-05 | 9 |
+| [Glosario de identificadores](glosario-de-identificadores.md) | borrador | 2026-12-05 | 0 |
 | [Manifiesto de control](manifiesto-de-control.md) | borrador | 2026-12-04 | 0 |
 | [Ensamblados, capas y dueños](capas.md) | borrador | 2026-12-03 | 1 |
 | [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-12-03 | 3 |
