@@ -64,6 +64,7 @@ Describe_TellsNullabilityApartInTypeConstraints — Actual: "…ISurfaceMarker`1
 - La nulabilidad de interfaces y restricciones se lee de los metadatos del ensamblado: reflexión no la expone (`ModApiSurfaceMetadata.cs`).
 - Una interfaz que solo llega por la clase base se escribe sin marcas; consta en la línea de la base (`ModApiSurface.cs`).
 - Sin cambios en la lista dorada: no se sube la versión de `ModApi`.
+- Añadido tras la revisión, fuera de TD-115: la restricción `unmanaged` se escribe como tal y no como `struct` (test antes que arreglo).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-021-deuda-del-volcado-de-modapi.md
