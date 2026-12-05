@@ -1,4 +1,4 @@
-# version 0.2.0
+# version 0.2.1
 TheGrass.ModApi.IModRandom method abstract System.Boolean Chance(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 numerator, System.UInt64 denominator, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Below(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 bound, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Bits(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
@@ -84,7 +84,7 @@ TheGrass.ModApi.Numerics.Ratio property System.Int64 Numerator { get; }
 TheGrass.ModApi.Numerics.Ratio type readonly struct : System.IComparable`1[TheGrass.ModApi.Numerics.Ratio], System.IEquatable`1[TheGrass.ModApi.Numerics.Ratio]
 TheGrass.ModApi.Numerics.RationalAccumulator constructor (System.Int64 remainder, TheGrass.ModApi.Numerics.Ratio factor)
 TheGrass.ModApi.Numerics.RationalAccumulator method System.Int64 Take(System.Int64 amount, TheGrass.ModApi.Numerics.Ratio factor)
-TheGrass.ModApi.Numerics.RationalAccumulator property System.Int64 Remainder { get; }
+TheGrass.ModApi.Numerics.RationalAccumulator property System.Int64 Remainder { readonly get; }
 TheGrass.ModApi.Numerics.RationalAccumulator type struct
 TheGrass.ModApi.Numerics.RingOffset constructor (System.Double Angle, System.Double Radius, System.Double X, System.Double Y)
 TheGrass.ModApi.Numerics.RingOffset method System.Boolean Equals(TheGrass.ModApi.Numerics.RingOffset other)
