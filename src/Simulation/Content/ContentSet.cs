@@ -18,4 +18,8 @@ public sealed record ContentSet(IReadOnlyDictionary<string, object> Tables, stri
         // Hashing the private copy: it is the one with a stable order.
         return set with { Hash = ContentHashWriter.HashOf(set.Tables) };
     }
+
+    /// <summary>Builds the set with the compound hash: the typed model and the order its layers were loaded in.</summary>
+    public static ContentSet Create(IReadOnlyDictionary<string, object> tables, IReadOnlyList<string> loadOrder) =>
+        throw new NotImplementedException();
 }

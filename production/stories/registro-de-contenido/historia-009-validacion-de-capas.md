@@ -1,13 +1,13 @@
 # Historia 009: Validación de cada capa, capa «Con error» y hash compuesto
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-009-validacion-de-capas
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-contenido-009
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mod «Con error»
@@ -41,8 +41,10 @@
 ## Archivos
 - src/Content/LayerComposer.cs
 - src/Content/LayerValidator.cs
+- src/Content/ErrorMessages.cs
 - src/Simulation/Content/ContentSet.cs
 - tests/Simulation.Tests/Datos/LayerValidationTests.cs
+- tests/Simulation.Tests/Datos/LayerComposerTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -50,6 +52,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Datos.Layer"`, con `LayerValidator.TryBuild` y `ContentSet.Create(tables, loadOrder)` solo como firmas. Fallan los 29 casos de `LayerValidationTests`; líneas que lo muestran:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Content.LayerValidator.TryBuild(...) in src\Content\LayerValidator.cs:line 34        (28)
+   at TheGrass.Simulation.Content.ContentSet.Create(...) in src\Simulation\Content\ContentSet.cs:line 24   (1)
+Con error! - Con error:    29, Superado:    29, Omitido:     0, Total:    58
+```
+Los 29 que pasan son `LayerComposerTests`, incluidos los 5 casos nuevos de TD-092 y TD-093: cubren comportamiento que ya existía (historia 008), así que no tienen fallo inicial.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
