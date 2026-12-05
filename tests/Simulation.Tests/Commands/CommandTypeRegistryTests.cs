@@ -188,6 +188,20 @@ public class CommandTypeRegistryTests
         Assert.Contains($"'{TransferId}'", error.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Register_WithoutOrigins_FailsNamingTheId(bool leftDefault)
+    {
+        var registry = new CommandTypeRegistry();
+        var declaration = new CommandDeclaration(TransferId, 1, ApplyStage.General, leftDefault ? default : []);
+
+        var error = Assert.Throws<ArgumentException>(
+            () => registry.Register<FakeTransfer, FakeOwner>(declaration, Accept));
+
+        Assert.Contains($"'{TransferId}'", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Defaults_MeanPlayerFirstEmitterAndNoReason()
     {
@@ -216,7 +230,7 @@ public class CommandTypeRegistryTests
 
     private static CommandDeclaration Declaration(
         string textId, int version = 1, ApplyStage stage = ApplyStage.General, params CommandOrigin[] origins) =>
-        new(textId, version, stage, [.. origins]);
+        new(textId, version, stage, origins.Length == 0 ? [CommandOrigin.System] : [.. origins]);
 
     private static string? Accept(in FakeTransfer command) => null;
 
