@@ -299,6 +299,37 @@ public sealed class ParameterLoadingTests : IDisposable
         Assert.Contains("$ref", error.Reason, StringComparison.Ordinal);
     }
 
+    // CA-RC023-3: a subschema with its own "$id" starts its references anew, so one that the root
+    // could satisfy leads nowhere from there.
+    [Theory]
+    [InlineData("""{ "$id": "https://example.invalid/extra", "$ref": "#/$defs/paso" }""")]
+    [InlineData("""{ "$id": "https://example.invalid/extra", "allOf": [ { "$ref": "#/$defs/paso" } ] }""")]
+    public void Load_ReferenceUnderASubschemaWithItsOwnId_IsAnErrorOfItsFile(string field)
+    {
+        Write(TimeSchema, SchemaWithADefinition(field));
+        Write(TimeData, BaseTime.Replace("\"paso_s\"", "\"extra\": 1, \"paso_s\"", StringComparison.Ordinal));
+
+        var error = Assert.Single(Failure().Errors);
+
+        Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
+        Assert.Equal("no se puede seguir «$ref» dentro del esquema (#/$defs/paso)", error.Reason);
+    }
+
+    // CA-RC023-3: the "$id" of the file itself changes nothing.
+    [Fact]
+    public void Load_ReferenceInASchemaWithAnId_IsFollowed()
+    {
+        Write(TimeSchema, SchemaWithADefinition("""{ "$ref": "#/$defs/paso" }""")
+            .Replace("\"required\"", "\"$id\": \"https://example.invalid/tiempo\", \"required\"", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("\"paso_s\"", "\"extra\": 1, \"paso_s\"", StringComparison.Ordinal));
+
+        Assert.Contains(Time, Loader().Load().Tables.Keys);
+    }
+
+    private static string SchemaWithADefinition(string extraField) =>
+        ParameterSchema(TimeFields + $$""", "extra": {{extraField}}""")
+            .Replace("\"required\"", "\"$defs\": { \"paso\": { \"type\": \"integer\" } }, \"required\"", StringComparison.Ordinal);
+
     private static string TableSchema(string fields) =>
         $$"""
         {
