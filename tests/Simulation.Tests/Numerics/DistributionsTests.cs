@@ -17,7 +17,7 @@ public class DistributionsTests
     private const double Tolerance = 1e-6;
 
     // Technical tolerance of the test for the geometry of a ring point, relative to a turn, an area or a radius.
-    // The narrowest ring of the sample, 1999-2000, loses about six digits to cancellation.
+    // Cancellation costs the narrowest ring of the sample, 1999-2000, about three digits of its share of area.
     private const decimal RingTolerance = 1e-11m;
 
     private const int SampleSize = 64;
@@ -127,7 +127,8 @@ public class DistributionsTests
         foreach (var (bits, scale, shape) in WeibullArguments())
         {
             decimal u = DecimalReference.FromDouble(Distributions.OpenUnit(bits));
-            decimal exponent = LogOf(-DecimalReference.Log(Distributions.OpenUnit(bits))) / DecimalReference.FromDouble(shape);
+            decimal exponent =
+                DecimalReference.Log(-DecimalReference.Log(Distributions.OpenUnit(bits))) / DecimalReference.FromDouble(shape);
             decimal expected = DecimalReference.FromDouble(scale) * DecimalReference.Exp(exponent);
             decimal actual = DecimalReference.FromDouble(Distributions.Weibull(bits, scale, shape));
 
@@ -346,14 +347,6 @@ public class DistributionsTests
             r => new[] { (b, ~b * BitSpread, r.Min, r.Max), (~b, b, r.Min, r.Max) }));
 
     private static decimal SquareOf(double x) => DecimalReference.FromDouble(x) * DecimalReference.FromDouble(x);
-
-    // ln of a positive decimal: the rounding to double is corrected to first order.
-    private static decimal LogOf(decimal x)
-    {
-        double rounded = (double)x;
-
-        return DecimalReference.Log(rounded) + ((x - DecimalReference.FromDouble(rounded)) / x);
-    }
 }
 
 /// <summary>

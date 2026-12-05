@@ -106,6 +106,14 @@ internal static class DecimalReference
         return (exponent * Ln2) + (2m * Atanh((m - 1m) / (m + 1m)));
     }
 
+    /// <summary>ln x for a positive decimal argument: the rounding of x to double is corrected to first order.</summary>
+    public static decimal Log(decimal x)
+    {
+        double rounded = (double)x;
+
+        return Log(rounded) + ((x - FromDouble(rounded)) / x);
+    }
+
     private static int BiasedExponent(long bits) => (int)((bits >> MantissaBits) & 0x7FF);
 
     private static decimal TaylorExp(decimal x)
