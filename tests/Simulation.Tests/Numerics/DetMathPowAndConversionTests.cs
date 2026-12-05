@@ -107,6 +107,12 @@ public class DetMathPowAndConversionTests
     public void Pow_IntegerExponent_IsNotBoundByTheDomainOfExp()
     {
         Assert.Equal(100.0, DetMath.Pow(10.0, 2));
+    }
+
+    // A negative base has no logarithm: only the integer power takes it.
+    [Fact]
+    public void Pow_IntegerExponent_AcceptsANegativeBase()
+    {
         Assert.Equal(-8.0, DetMath.Pow(-2.0, 3));
     }
 
@@ -209,13 +215,23 @@ public class DetMathPowAndConversionTests
     }
 
     [Fact]
-    public void PowAndSqrt_FromSeveralThreads_GiveTheSameBitsAsFromOne()
+    public void Pow_RealExponentFromSeveralThreads_GivesTheSameBitsAsFromOne()
     {
-        var arguments = PowArguments().ToArray();
+        DetMathVectors.AssertSameBitsFromSeveralThreads(p => DetMath.Pow(p.Base, p.Exponent), PowArguments().ToArray());
+    }
 
-        DetMathVectors.AssertSameBitsFromSeveralThreads(p => DetMath.Pow(p.Base, p.Exponent), arguments);
-        DetMathVectors.AssertSameBitsFromSeveralThreads(p => DetMath.Sqrt(p.Base), arguments);
+    [Fact]
+    public void Pow_IntegerExponentFromSeveralThreads_GivesTheSameBitsAsFromOne()
+    {
         DetMathVectors.AssertSameBitsFromSeveralThreads(x => DetMath.Pow(x, MaxIntegerExponent / 2), IntegerBases);
+    }
+
+    [Fact]
+    public void Sqrt_FromSeveralThreads_GivesTheSameBitsAsFromOne()
+    {
+        var arguments = PowArguments().Select(p => p.Base).ToArray();
+
+        DetMathVectors.AssertSameBitsFromSeveralThreads(DetMath.Sqrt, arguments);
     }
 
     // Edges of both domains and a fixed spread sample whose exponent * ln(base) covers the domain of Exp.

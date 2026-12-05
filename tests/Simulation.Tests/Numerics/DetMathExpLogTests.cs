@@ -193,17 +193,23 @@ public class DetMathExpLogTests
 
     // System.Math is not deterministic across machines, but it is an independent witness to about one ulp.
     [Fact]
-    public void DecimalReference_AgreesWithSystemMathToAFewUlps()
+    public void DecimalReferenceExp_AgreesWithSystemMathToAFewUlps()
     {
         AssertRelativeError(Math.Exp, DecimalReference.Exp, ExpGrid(), 1e-15m);
-        AssertRelativeError(Math.Log, DecimalReference.Log, LogGrid(), 1e-15m);
     }
 
     [Fact]
-    public void DecimalReferenceFromDouble_KeepsTheExactBinaryValue()
+    public void DecimalReferenceLog_AgreesWithSystemMathToAFewUlps()
     {
-        Assert.Equal(0.1000000000000000055511151231m, DecimalReference.FromDouble(0.1));
-        Assert.Equal(-1.0000000000000002220446049250m, DecimalReference.FromDouble(-1.0000000000000002));
+        AssertRelativeError(Math.Log, DecimalReference.Log, LogGrid(), 1e-15m);
+    }
+
+    [Theory]
+    [InlineData(0.1, "0.1000000000000000055511151231")]
+    [InlineData(-1.0000000000000002, "-1.0000000000000002220446049250")]
+    public void DecimalReferenceFromDouble_KeepsTheExactBinaryValue(double value, string expected)
+    {
+        Assert.Equal(DecimalReference.Parse(expected), DecimalReference.FromDouble(value));
     }
 
     // Edges, both sides of every change of n = round(x / ln 2), and a fixed spread sample.

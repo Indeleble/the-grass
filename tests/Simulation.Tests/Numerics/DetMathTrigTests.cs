@@ -85,19 +85,32 @@ public class DetMathTrigTests
     // The reference is verified on its own, against published digits and an independent library.
     // The last two rows are the distance from the double nearest to pi, and to pi / 2, to the real number.
     [Theory]
-    [InlineData(1.0, "0.8414709848078965066525023216", "0.5403023058681397174009366074")]
-    [InlineData(3.141592653589793, "0.0000000000000001224646799147", "-1")]
-    [InlineData(1.5707963267948966, "1", "0.0000000000000000612323399574")]
-    public void DecimalReferenceSinAndCos_MatchPublishedDigits(double x, string sin, string cos)
+    [InlineData(1.0, "0.8414709848078965066525023216")]
+    [InlineData(3.141592653589793, "0.0000000000000001224646799147")]
+    [InlineData(1.5707963267948966, "1")]
+    public void DecimalReferenceSin_MatchesPublishedDigits(double x, string expected)
     {
-        Assert.InRange(Math.Abs(DecimalReference.Sin(x) - DecimalReference.Parse(sin)), 0m, 1e-26m);
-        Assert.InRange(Math.Abs(DecimalReference.Cos(x) - DecimalReference.Parse(cos)), 0m, 1e-26m);
+        AssertMatchesPublishedDigits(expected, DecimalReference.Sin(x));
+    }
+
+    [Theory]
+    [InlineData(1.0, "0.5403023058681397174009366074")]
+    [InlineData(3.141592653589793, "-1")]
+    [InlineData(1.5707963267948966, "0.0000000000000000612323399574")]
+    public void DecimalReferenceCos_MatchesPublishedDigits(double x, string expected)
+    {
+        AssertMatchesPublishedDigits(expected, DecimalReference.Cos(x));
     }
 
     [Fact]
-    public void DecimalReferenceSinAndCos_AgreeWithSystemMathToAFewUlps()
+    public void DecimalReferenceSin_AgreesWithSystemMathToAFewUlps()
     {
         AssertAbsoluteError(Math.Sin, DecimalReference.Sin, Grid(), 1e-15m);
+    }
+
+    [Fact]
+    public void DecimalReferenceCos_AgreesWithSystemMathToAFewUlps()
+    {
         AssertAbsoluteError(Math.Cos, DecimalReference.Cos, Grid(), 1e-15m);
     }
 
@@ -121,6 +134,9 @@ public class DetMathTrigTests
         Enumerable.Range(0, GridSteps + 1).Select(i => Math.Min(TwoPi * i / GridSteps, TwoPi));
 
     private static IEnumerable<double> AllArguments() => GoldenArguments().Concat(Grid());
+
+    private static void AssertMatchesPublishedDigits(string expected, decimal actual) =>
+        Assert.InRange(Math.Abs(actual - DecimalReference.Parse(expected)), 0m, 1e-26m);
 
     private static void AssertAbsoluteError(
         Func<double, double> function, Func<double, decimal> reference, IEnumerable<double> arguments, decimal tolerance)
