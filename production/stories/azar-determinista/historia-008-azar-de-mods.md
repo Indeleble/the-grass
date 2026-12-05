@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-AZ008-1: GIVEN un propósito registrado por el anfitrión para el mod `a` con nombre `n` THEN `Bits`, `Below` y `Chance` dan lo mismo que `KeyedRandom` con el propósito `mod:a/n` y la misma clave e índice.
-- [ ] CA-AZ008-2: GIVEN dos mods que registran el mismo nombre THEN sus propósitos y tiradas son distintos; un nombre que intente salirse de su prefijo (con `/` o `:`) o vacío se rechaza. `[decisión del usuario, 2026-12-03: confirmada la recomendada: rechazar «/» y «:» en el nombre]`
-- [ ] CA-AZ008-3: GIVEN el mismo nombre registrado dos veces por un mod THEN falla nombrando el mod y el propósito.
-- [ ] CA-AZ008-4: GIVEN la superficie de `ModApi` THEN no hay ningún miembro que devuelva la semilla ni `KeyedRandom`, y un `ModRollPurpose` no registrado por ese mod lanza excepción.
-- [ ] Determinismo: dos ejecuciones con la misma semilla dan las mismas tiradas, con cualquier orden de registro.
-- [ ] Rendimiento: sin impacto esperado — una indirección por tirada.
+- [x] (`ModRandomTests.Bits_…`, `Below_…`, `Chance_OfARegisteredPurpose_…`) CA-AZ008-1: GIVEN un propósito registrado por el anfitrión para el mod `a` con nombre `n` THEN `Bits`, `Below` y `Chance` dan lo mismo que `KeyedRandom` con el propósito `mod:a/n` y la misma clave e índice.
+- [x] (`ModRandomTests.RegisterRollPurpose_SameNameInTwoMods_…`, `…_NameThatCouldLeaveThePrefix_…`, `RollPurposeRegistryTests.DeclareForMod_IdOrNameWithoutItsForm_…`) CA-AZ008-2: GIVEN dos mods que registran el mismo nombre THEN sus propósitos y tiradas son distintos; un nombre que intente salirse de su prefijo (con `/` o `:`) o vacío se rechaza. `[decisión del usuario, 2026-12-03: confirmada la recomendada: rechazar «/» y «:» en el nombre]`
+- [x] (`ModRandomTests.RegisterRollPurpose_SameNameTwice_FailsNamingModAndPurpose`) CA-AZ008-3: GIVEN el mismo nombre registrado dos veces por un mod THEN falla nombrando el mod y el propósito.
+- [x] (`ModRandomTests.ModApi_HasNoMemberThatGivesTheSeedOrTheKeyedRandom`, `Rolls_OfAPurposeNobodyRegistered_…`, `Rolls_OfThePurposeOfAnotherModOrOfTheGame_Throw`) CA-AZ008-4: GIVEN la superficie de `ModApi` THEN no hay ningún miembro que devuelva la semilla ni `KeyedRandom`, y un `ModRollPurpose` no registrado por ese mod lanza excepción.
+- [x] (`ModRandomTests.Rolls_WithTheSameSeedAndAnyRegistrationOrder_AreTheSame`) Determinismo: dos ejecuciones con la misma semilla dan las mismas tiradas, con cualquier orden de registro.
+- [x] (por construcción, sin medida) Rendimiento: sin impacto esperado — una indirección por tirada y una consulta al conjunto de propósitos registrados.
 
 ## Notas de implementación
 - La firma sigue el esbozo de ADR-0021 «Interfaces» (`IModRandom`, `ModRollPurpose`); los nombres definitivos quedan en la lista dorada.
@@ -68,6 +68,21 @@ ModApiSurfaceTests.ModApi_SurfaceMatchesTheGoldenList [FAIL]
    The golden list records version 0.2.0 but ModApiInfo.Version is 0.1.0. Update its version line (ADR-0021 D6).
 ```
 **Verde final** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests` → 1485 pasan, 0 fallan. `dotnet build` sin warnings y `dotnet format --verify-no-changes` sin cambios (tras el refactor).
+
+## Desviaciones
+- Soak aplazado hasta que exista SimCli (decisión del usuario): desviación aceptada.
+- Versión del manifiesto puesta al día de 2026-12-03c a 2026-12-04c, con sus reglas (opción recomendada).
+- 8 archivos entre código y tests y carpeta nueva `src/Simulation/Mods/`: con permiso del usuario (2026-12-05).
+
+## Decisiones propias
+- El nombre de un propósito de mod tiene la forma `<propósito>[@n]` de los del juego (`[a-z][a-z0-9_]*`, versión desde 2), más estricta que rechazar solo `/`, `:` y vacío. `[PREGUNTA: aplicada la recomendada; relajarla después no rompe mods, endurecerla sí]`
+- El id del mod se valida en `RollPurposeRegistry.DeclareForMod` con la forma del manifiesto (ADR-0021 D4: `[a-z0-9_]+`).
+- Los propósitos de mod se declaran en el mismo `RollPurposeRegistry` de la partida, para que el choque de hash con los del juego o de otro mod falle nombrando los dos.
+- Un propósito no registrado, repetido o mal formado lanza `ArgumentException`.
+- `ModRandom` (uno por mod) ofrece `RegisterRollPurpose` al anfitrión; `ModRollPurpose` va en `IModRandom.cs`.
+- `ModApi` pasa a 0.2.0 (solo se añade: MENOR).
 
 ## Dependencias
 - Depende de: production/stories/azar-determinista/historia-005-registro-de-propositos.md; historia-003-below-y-chance.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md
