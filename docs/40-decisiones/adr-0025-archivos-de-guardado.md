@@ -67,9 +67,9 @@ Las opciones descartadas, con sus consecuencias, están en «Alternativas consid
 
 ### D1. Carpeta: carpeta de usuario propia, subcarpeta de partidas
 [decisión del usuario, 2026-12-05: carpeta de usuario propia, `%APPDATA%\The Grass` (C2)]
-[decisión del usuario, 2026-12-05: la subcarpeta se llama `partidas`]
+[decisión del usuario, 2026-12-05: la subcarpeta se llama `saves` («Cuarta ronda», A2'; sustituye a `partidas` de la «Segunda ronda», A2, por I1: identificadores técnicos en inglés, ADR-0026)]
 
-- `Game` activa la carpeta de usuario propia de Godot (`use_custom_user_dir`, `custom_user_dir_name = "The Grass"`) y guarda en `user://partidas/`. En Windows, `%APPDATA%\The Grass\partidas\`.
+- `Game` activa la carpeta de usuario propia de Godot (`use_custom_user_dir`, `custom_user_dir_name = "The Grass"`) y guarda en `user://saves/`. En Windows, `%APPDATA%\The Grass\saves\`.
 - La ruta se resuelve en `Game` una vez, a ruta absoluta, y se pasa al resto. SimCli no tiene carpeta por defecto: recibe la ruta por parámetro.
 - Afecta a todo `user://`, incluidos `user://mods/` (ADR-0021 D4, que no cambia de forma) y el archivo de ajustes. Conviene fijarlo antes de que exista una instalación con datos.
 - Plataformas del MVP. [decisión del usuario, 2026-12-05: solo Windows se comprueba]
@@ -85,7 +85,7 @@ Las opciones descartadas, con sus consecuencias, están en «Alternativas consid
   3. Fuera los espacios de los extremos y los puntos y espacios finales; fuera los puntos iniciales.
   4. Los nombres reservados de Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, solos o seguidos de punto) reciben un prefijo `_`.
   5. Recorte a un tope en bytes UTF-8 sin partir un carácter (propuesta: 200 con sufijo y extensión, para dejar sitio al sufijo temporal dentro de 255).
-  6. Si queda vacío, `partida`.
+  6. Si queda vacío, `game`. [PREGUNTA: aplicada la recomendada `game` (antes `partida`): es un nombre de archivo que pone el código, no el jugador, y «partida» es `game` en inglés (ADR-0026)]
 - **Colisión** (sin distinguir mayúsculas): ` (2)`, ` (3)`… antes de la extensión.
 - **Guardar sobre un guardado existente** (guardado actual, «Sustituir», caso 9) reutiliza la ruta de ese archivo; no se deriva de nuevo.
 - **Crear un guardado nuevo** nunca pisa un archivo: si el nombre aparece entre la elección y el renombrado, el guardado falla.
@@ -119,10 +119,10 @@ El escritor, el patrón de temporales, el barrido y el saneado de nombres van en
 
 ### Diagrama
 ```
- Game ── carpeta (user://partidas) ──┐
-                                     ├──► Content: SaveFileNames · AtomicFileWrite ──► disco
- SimCli ── ruta por parámetro ───────┘                     │ Stream
-                                          Simulation: ISaveCoordinator (ADR-0012)
+ Game ── carpeta (user://saves) ──┐
+                                  ├──► Content: SaveFileNames · AtomicFileWrite ──► disco
+ SimCli ── ruta por parámetro ────┘                     │ Stream
+                                       Simulation: ISaveCoordinator (ADR-0012)
 ```
 
 ### Interfaces
@@ -163,8 +163,8 @@ Obligan cuando el ADR se apruebe.
 ### Carpeta (D1)
 | Opción | Consecuencias |
 |---|---|
-| C1. `user://partidas/` sin tocar ajustes | Nada que configurar. En Windows queda en `%APPDATA%\Godot\app_userdata\The Grass\`, difícil de encontrar y mezclado con otros proyectos de Godot; depende de `config/name`: renombrar el proyecto deja atrás las partidas |
-| **C2. Carpeta de usuario propia + `partidas/` (elegida)** | `%APPDATA%\The Grass\partidas\`, estable aunque cambie `config/name`. Cambia `project.godot` y mueve todo `user://`; hacerlo tarde exige migrar |
+| C1. `user://saves/` sin tocar ajustes | Nada que configurar. En Windows queda en `%APPDATA%\Godot\app_userdata\The Grass\`, difícil de encontrar y mezclado con otros proyectos de Godot; depende de `config/name`: renombrar el proyecto deja atrás las partidas |
+| **C2. Carpeta de usuario propia + `saves/` (elegida)** | `%APPDATA%\The Grass\saves\`, estable aunque cambie `config/name`. Cambia `project.godot` y mueve todo `user://`; hacerlo tarde exige migrar |
 | C3. Documentos del jugador | Visible y fácil de copiar. Fuera de `user://`, separada de mods y ajustes; carpetas sincronizadas en la nube pueden bloquear el renombrado o pesar mucho (135–460 MB por guardado en el MVP); API de Godot sin verificar |
 | C4. Junto al ejecutable (como `data/`) | Instalación portátil. Falla si la carpeta de instalación no permite escribir y una reinstalación puede llevarse las partidas |
 
@@ -243,15 +243,17 @@ Sin subagentes (instrucción de la sesión); revisión propia.
 - **Sincronía con las especificaciones:** «carpeta de partidas», «nombre visible», «guardado actual» y las reglas citadas se usan sin renombrar; `AtomicFileWrite` y `SaveFiles` son nombres nuevos.
 
 ## Recomendación
-C2 con `partidas`, N1 con `.tgsave`, E1 borrando al momento el temporal propio, L1, A1 y solo Windows comprobado en el MVP.
+C2 con `saves`, N1 con `.tgsave`, E1 borrando al momento el temporal propio, L1, A1 y solo Windows comprobado en el MVP.
 
 ## Decisión del usuario
-Respondidas las nueve preguntas el 2026-12-05, todas con la opción recomendada (`production/informes/decisiones-2026-12-05.md`, «Segunda ronda», A1 a A9). Responder no aprueba el ADR: **sigue en borrador** hasta su revisión y aprobación.
+Respondidas las nueve preguntas el 2026-12-05, todas con la opción recomendada (`production/informes/decisiones-2026-12-05.md`, «Segunda ronda», A1 a A9). Después, el mismo día, la subcarpeta (A2) pasó de `partidas` a `saves` («Cuarta ronda», A2'). Responder no aprueba el ADR: **sigue en borrador** hasta su revisión y aprobación.
 
 ## Preguntas abiertas
-Ninguna. Cerradas:
+1. Abierta. [PREGUNTA: aplicada la recomendada] D2, nombre de archivo cuando el saneado queda vacío: `game` (recomendada) / `save` / mantener `partida`.
+
+Cerradas:
 1. D1, carpeta (frente a C1 `user://` por defecto, C3 Documentos y C4 junto al ejecutable). [decisión del usuario, 2026-12-05: C2, carpeta de usuario propia]
-2. D1, nombre de la subcarpeta (frente a `saves`). [decisión del usuario, 2026-12-05: `partidas`]
+2. D1, nombre de la subcarpeta (frente a `partidas`, elegida primero). [decisión del usuario, 2026-12-05, «Cuarta ronda»: `saves`]
 3. D2, nombre de archivo (frente a N2 ASCII + sufijo aleatorio y N3 opaco). [decisión del usuario, 2026-12-05: N1, visible saneado + contador]
 4. D2, extensión (frente a `.grass` y `.sav`). [decisión del usuario, 2026-12-05: `.tgsave`]
 5. D3, escritura (frente a E2 sin volcado y E3 `File.Replace` con respaldo). [decisión del usuario, 2026-12-05: E1, con volcado a disco]
