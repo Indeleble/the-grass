@@ -89,6 +89,7 @@ internal static class ErrorMessages
 
     public const string FileAbsent = "falta el archivo";
     public const string NotUtf8 = "el archivo no está en UTF-8";
+    public const string UnclaimedFile = "ningún cargador lee este archivo";
     public const string EntryListAbsent = "falta la lista de entradas de la tabla";
     public const string EntryWithoutId = "la entrada necesita un «id» de texto no vacío";
     public const string RepeatedId = "ID repetido";

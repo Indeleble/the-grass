@@ -12,7 +12,11 @@ namespace TheGrass.Content;
 /// </param>
 /// <param name="SchemaFile">The name of the schema file, for its errors.</param>
 /// <param name="SchemaText">The JSON Schema.</param>
-public sealed record TableSource(string Table, ContentFile? Data, string SchemaFile, string SchemaText);
+/// <param name="HasEntries">
+/// False for a file of loose parameters: it has no entry list and no «x-ref» can name it.
+/// </param>
+public sealed record TableSource(
+    string Table, ContentFile? Data, string SchemaFile, string SchemaText, bool HasEntries = true);
 
 /// <summary>
 /// The three validation steps of ADR-0007: schema, references between tables and cross checks. The first one
@@ -39,7 +43,10 @@ public static class ValidationPipeline
 
         // Before any step: validators that cannot run stop the start, whatever the data holds.
         var ordered = ValidatorOrder.Of(validators, names);
-        var schemas = byName.Values.Select(table => CheckSchema(table, names)).ToList();
+        var citable = byName.Values.Where(table => table.HasEntries)
+            .Select(table => table.Table)
+            .ToHashSet(StringComparer.Ordinal);
+        var schemas = byName.Values.Select(table => CheckSchema(table, citable)).ToList();
         var references = CheckReferences(
             [.. schemas.Where(check => check.Errors.Count == 0 && check.Source.Data is not null)]);
         var fit = references.Where(check => check.Errors.Count == 0)
@@ -71,21 +78,22 @@ public static class ValidationPipeline
         return new TableCheck(table, schema,
         [
             .. ReferenceValidator.MarkErrors(schema, names),
-            .. table.Data is { } data ? DataErrors(table.Table, validator, data) : [],
+            // The faults of the schema do not wait for its data file to be readable.
+            .. table.Data is { } data ? DataErrors(table, validator, data) : validator.WhyUnusable,
         ]);
     }
 
     // The entry list is asked for only of a file its schema accepts, so that nothing is reported twice.
-    private static IReadOnlyList<ContentError> DataErrors(string table, SchemaValidator validator, ContentFile data)
+    private static IReadOnlyList<ContentError> DataErrors(TableSource table, SchemaValidator validator, ContentFile data)
     {
         var errors = validator.Validate(data.File, data.Document);
-        return errors.Count > 0 ? errors : [.. EntryListValidator.Check(table, data)];
+        return errors.Count > 0 || !table.HasEntries ? errors : [.. EntryListValidator.Check(table.Table, data)];
     }
 
     /// <param name="wellFormed">The tables without errors of schema: the only ones that can be read.</param>
     private static List<TableCheck> CheckReferences(IReadOnlyList<TableCheck> wellFormed)
     {
-        var ids = wellFormed.ToDictionary(
+        var ids = wellFormed.Where(check => check.Source.HasEntries).ToDictionary(
             check => check.Source.Table,
             check => ReferenceValidator.IdsOf(check.Source.Table, check.Source.Data!),
             StringComparer.Ordinal);
