@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -52,7 +53,7 @@ internal sealed class DataDescription(SchemaTree schema)
 
     // The alternatives that say nothing about the inner value are dropped: they do not accept it as it is.
     private ValueReading Below(
-        ValueReading holder, JsonNode? inner, System.Func<ValueReading, IEnumerable<Subschema>> describing)
+        ValueReading holder, JsonNode? inner, Func<ValueReading, IEnumerable<Subschema>> describing)
     {
         var own = holder.Schema is null
             ? []
@@ -170,9 +171,7 @@ internal sealed class DataDescription(SchemaTree schema)
         || reading.Applied.Any(part => Evaluates(part, name));
 
     private static bool Declares(Subschema subschema, string name) =>
-        subschema.Node.ContainsKey(AdditionalProperties)
-        || (subschema.Node["properties"] is JsonObject declared && declared.ContainsKey(name))
-        || SchemaTree.ForPattern(subschema, name);
+        subschema.Node.ContainsKey(AdditionalProperties) || SchemaTree.IsNamed(subschema, name);
 
     private IEnumerable<Subschema> ForElement(ValueReading holder, int index, JsonNode? element)
     {
@@ -189,6 +188,6 @@ internal sealed class DataDescription(SchemaTree schema)
 
     private bool Covers(Subschema subschema, int index, JsonNode? element) =>
         subschema.Node.ContainsKey(Items)
-        || (subschema.Node["prefixItems"] is JsonArray prefix && index < prefix.Count)
+        || index < SchemaTree.PrefixLength(subschema)
         || SchemaTree.Single(subschema, Contains).Any(contained => _judge.Holds(contained, element) != false);
 }

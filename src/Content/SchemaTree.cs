@@ -104,20 +104,20 @@ internal sealed class SchemaTree(ContentFile file)
             .Concat(Single(schema, "else"))
             .Concat(Named(schema, "dependentSchemas").Select(member => member.Schema));
 
-    public static IEnumerable<Subschema> ForMember(Subschema schema, string name)
-    {
-        var declared = Named(schema, "properties").Where(member => member.Name == name)
-            .Concat(Named(schema, "patternProperties")
-                .Where(member => IsPattern(member.Name) && Matches(name, member.Name)))
-            .Select(member => member.Schema)
-            .ToList();
-        return declared.Count > 0 ? declared : Single(schema, "additionalProperties");
-    }
+    public static IEnumerable<Subschema> ForMember(Subschema schema, string name) =>
+        IsNamed(schema, name)
+            ? Named(schema, "properties").Where(member => member.Name == name)
+                .Concat(Named(schema, "patternProperties").Where(member => Covers(member.Name, name)))
+                .Select(member => member.Schema)
+            : Single(schema, "additionalProperties");
 
-    /// <returns>True if a key of "patternProperties" covers the name, whatever it says about it.</returns>
-    public static bool ForPattern(Subschema schema, string name) =>
-        schema.Node["patternProperties"] is JsonObject patterns
-        && patterns.Any(member => IsPattern(member.Key) && Matches(name, member.Key));
+    /// <returns>True if "properties" or "patternProperties" cover the name, whatever they say about it.</returns>
+    public static bool IsNamed(Subschema schema, string name) =>
+        (schema.Node["properties"] is JsonObject properties && properties.ContainsKey(name))
+        || (schema.Node["patternProperties"] is JsonObject patterns
+            && patterns.Any(member => Covers(member.Key, name)));
+
+    private static bool Covers(string pattern, string name) => IsPattern(pattern) && Matches(name, pattern);
 
     /// <returns>False if a key of "patternProperties" is not a regular expression.</returns>
     public static bool IsPattern(string pattern)
@@ -133,11 +133,13 @@ internal sealed class SchemaTree(ContentFile file)
         }
     }
 
-    public static IEnumerable<Subschema> ForElement(Subschema schema, int index)
-    {
-        var prefix = Listed(schema, "prefixItems").ToList();
-        return index < prefix.Count ? [prefix[index]] : Single(schema, "items");
-    }
+    public static IEnumerable<Subschema> ForElement(Subschema schema, int index) =>
+        index < PrefixLength(schema)
+            ? Listed(schema, "prefixItems").Where(item => item.Pointer.EndsWith($"/{index}", StringComparison.Ordinal))
+            : Single(schema, "items");
+
+    /// <returns>How many elements "prefixItems" describes, boolean subschemas included.</returns>
+    public static int PrefixLength(Subschema schema) => (schema.Node["prefixItems"] as JsonArray)?.Count ?? 0;
 
     /// <returns>The text of a "$ref" that leads nowhere inside this file; null otherwise.</returns>
     public string? BrokenReference(Subschema schema) =>
