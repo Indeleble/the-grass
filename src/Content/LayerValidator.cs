@@ -146,6 +146,7 @@ public static class LayerValidator
         private const string Properties = "properties";
         private const string Items = "items";
         private const string Id = "id";
+        private const string SchemaReference = "$schema";
 
         private static readonly JsonDocumentOptions SchemaOptions =
             new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
@@ -180,7 +181,7 @@ public static class LayerValidator
         {
             var text = new JsonObject
             {
-                ["$schema"] = table.Name,
+                [SchemaReference] = table.Name,
                 [SchemaValidator.SchemaVersion] = 1,
                 [table.Name] = new JsonArray([.. entries.Select(entry => entry?.DeepClone())]),
             }.ToJsonString();
@@ -208,11 +209,13 @@ public static class LayerValidator
             }
         }
 
-        // The other required keys of the file are not the business of a layer.
+        // The other required keys of the file, and its header, are not the business of a layer.
         private static SchemaValidator ValidatorOf(LayeredTable table, bool itemsOnly)
         {
             var schema = JsonNode.Parse(table.SchemaText, documentOptions: SchemaOptions)!.AsObject();
             schema.Remove(Required);
+            schema[Properties]![SchemaReference] = new JsonObject();
+            schema[Properties]![SchemaValidator.SchemaVersion] = new JsonObject();
             if (itemsOnly)
             {
                 var items = schema[Properties]![table.Name]![Items]!.DeepClone();
