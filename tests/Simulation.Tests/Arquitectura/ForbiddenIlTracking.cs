@@ -126,7 +126,8 @@ internal static class TextHolders
         const BindingFlags own = BindingFlags.Public | BindingFlags.NonPublic
             | BindingFlags.Instance | BindingFlags.DeclaredOnly;
 
-        for (var current = type; current is not null; current = current.BaseType)
+        // A base with a hand-written hash decides for itself what it does with its own fields.
+        for (var current = type; current is not null && HasCompilerWrittenHash(current); current = current.BaseType)
         {
             foreach (var field in current.GetFields(own))
             {
