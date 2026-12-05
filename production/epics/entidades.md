@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: 14 (6 hechas, 7 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 14 (7 hechas, 6 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general
@@ -34,7 +34,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 | 005 | [Tablas de clave natural](../stories/entidades/historia-005-tabla-de-clave-natural.md) · S | Lógica | Hecha | 0006 |
 | 006 | [Índices derivados](../stories/entidades/historia-006-indices-derivados.md) · S | Lógica | Lista | 0006 |
 | 007 | [Bloques en paralelo](../stories/entidades/historia-007-bloques-en-paralelo.md) · M | Lógica | Lista | 0006, 0002 |
-| 008 | [Exportación canónica](../stories/entidades/historia-008-exportacion-canonica.md) · M | Lógica | Lista | 0006, 0002, 0012 |
+| 008 | [Exportación canónica](../stories/entidades/historia-008-exportacion-canonica.md) · M | Lógica | Hecha | 0006, 0002, 0012 |
 | 009 | [Importación y continuidad](../stories/entidades/historia-009-importacion-y-continuidad.md) · M | Integración | Lista | 0006, 0012 |
 | 010 | [Escala y soak](../stories/entidades/historia-010-escala-y-soak.md) · M | Integración | Lista | 0006 |
 | 011 | [Índices espaciales y reservas](../stories/entidades/historia-011-indices-espaciales-y-reservas.md) · M | Lógica | Bloqueada (ADR-0015) | 0015, 0006 |
@@ -42,7 +42,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 | 013 | [Robustez de las tablas](../stories/entidades/historia-013-robustez-de-las-tablas.md) · S · deuda, antes de la 005 | Lógica | Hecha | 0006 |
 | 014 | [Lectura protegida de las tablas hijas](../stories/entidades/historia-014-lectura-protegida-de-tablas-hijas.md) · S · deuda, antes de que otro sistema lea una tabla hija | Lógica | Lista | 0006 |
 
-La 013 y la 005 están hechas (2026-12-05): la 008 queda con todas sus dependencias hechas.
+La 013, la 005 y la 008 están hechas (2026-12-05).
 
 Notas de la división (2026-12-03):
 - La 009 espera al lector canónico (comandos 013) y al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`).

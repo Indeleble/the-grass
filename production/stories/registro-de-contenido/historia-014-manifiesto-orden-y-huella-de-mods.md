@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/registro-de-contenido/historia-009-validacion-de-capas.md; historia-011-cargador-de-contenido.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md (`ModApiInfo.Version`)
+- Depende de: production/stories/registro-de-contenido/historia-009-validacion-de-capas.md; historia-011-cargador-de-contenido.md; historia-021-capas-de-mods-en-el-cargador.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md (`ModApiInfo.Version`)
 - Condición previa: permiso del usuario para la carpeta nueva `src/Content/Mods/`.
 - Desbloquea: historias 015 y 017 de esta épica; production/stories/guardado-y-carga/historia-014-mods-y-datos-al-cargar.md (huella real)
 

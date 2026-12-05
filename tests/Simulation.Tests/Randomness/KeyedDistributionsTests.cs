@@ -17,7 +17,8 @@ public class KeyedDistributionsTests
     private const double Scale = 4.5;
     private const double Shape = 2.0;
 
-    // Golden table: these values freeze every world; changing one raises DetMath.Version (ADR-0004 D11).
+    // Golden table: these values freeze every world. A change in the distributions raises DetMath.Version
+    // (ADR-0004 D11); a change in the bits of a key requires an ADR (ADR-0005).
     // Their keys are rows of the golden table of KeyedRandomTests. An independent Python implementation
     // (statistics.NormalDist, which is also AS 241, and math) gives the same Unit and at most 1 ulp apart
     // for the others.
@@ -83,20 +84,30 @@ public class KeyedDistributionsTests
             BitsOf(random.Weibull(roll.Key, Scale, Shape, roll.Index))));
     }
 
-    [Fact]
-    public void RealDraws_WithoutIndex_AreTheFirstRoll()
+    // Strictly below the next double after roll 0 and not below roll 0 itself: only a roll equal to roll 0
+    // does both, so UnitBelow cannot be drawing another index.
+    [Theory]
+    [InlineData(1UL)]
+    [InlineData(2UL)]
+    [InlineData(3UL)]
+    [InlineData(5UL)]
+    [InlineData(8UL)]
+    [InlineData(13UL)]
+    public void RealDraws_WithoutIndex_AreTheFirstRoll(ulong subject)
     {
         var random = RandomFor(Seed);
-        var key = KeyOf(1);
+        var key = KeyOf(subject);
+        var first = random.Unit(key, 0U);
 
         var drawn = (
             random.Unit(key),
             random.StandardNormal(key),
             random.Weibull(key, Scale, Shape),
-            random.UnitBelow(key, random.Unit(key, 0U)));
+            random.UnitBelow(key, first),
+            random.UnitBelow(key, Math.BitIncrement(first)));
 
         Assert.Equal(
-            (random.Unit(key, 0U), random.StandardNormal(key, 0U), random.Weibull(key, Scale, Shape, 0U), false),
+            (first, random.StandardNormal(key, 0U), random.Weibull(key, Scale, Shape, 0U), false, true),
             drawn);
     }
 
