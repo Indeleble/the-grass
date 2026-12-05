@@ -92,7 +92,7 @@ public static class WorldTimeBinding
             if (!isWorldStep)
             {
                 yield return ErrorAt(
-                    data, WorldStep, $"debe dividir {Calendar.SecondsPerHalfHour} s, y con ello también un día entero");
+                    data, WorldStep, $"debe dividir {Calendar.SecondsPerHalfHour} s, y con ello también 86400 s");
             }
 
             if (!TryParseTimeOfDay(TextOf(values, StartTime), out var start))
