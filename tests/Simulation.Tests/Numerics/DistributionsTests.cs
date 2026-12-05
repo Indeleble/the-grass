@@ -54,11 +54,19 @@ public class DistributionsTests
     }
 
     [Fact]
-    public void UnitAndOpenUnit_OverTheSample_StayInTheirIntervals()
+    public void Unit_OverTheSample_StaysInItsInterval()
     {
         foreach (ulong bits in SampleBits())
         {
             Assert.InRange(Distributions.Unit(bits), 0.0, 1.0 - TwoToMinus53);
+        }
+    }
+
+    [Fact]
+    public void OpenUnit_OverTheSample_StaysInItsInterval()
+    {
+        foreach (ulong bits in SampleBits())
+        {
             Assert.InRange(Distributions.OpenUnit(bits), TwoToMinus53, 1.0 - TwoToMinus53);
         }
     }
@@ -281,13 +289,22 @@ public class DistributionsTests
     }
 
     [Fact]
-    public void Distributions_FromSeveralThreads_GiveTheSameBitsAsFromOne()
+    public void StandardNormal_FromSeveralThreads_GivesTheSameBitsAsFromOne()
     {
-        ulong[] bits = SampleBits().ToArray();
+        DetMathVectors.AssertSameBitsFromSeveralThreads(Distributions.StandardNormal, SampleBits().ToArray());
+    }
 
-        DetMathVectors.AssertSameBitsFromSeveralThreads(Distributions.StandardNormal, bits);
-        DetMathVectors.AssertSameBitsFromSeveralThreads(b => Distributions.Weibull(b, 4.5, 2.0), bits);
-        DetMathVectors.AssertSameBitsFromSeveralThreads(b => Distributions.RingPoint(b, ~b, 30.0, 250.0).X, bits);
+    [Fact]
+    public void Weibull_FromSeveralThreads_GivesTheSameBitsAsFromOne()
+    {
+        DetMathVectors.AssertSameBitsFromSeveralThreads(b => Distributions.Weibull(b, 4.5, 2.0), SampleBits().ToArray());
+    }
+
+    [Fact]
+    public void RingPoint_FromSeveralThreads_GivesTheSameBitsAsFromOne()
+    {
+        DetMathVectors.AssertSameBitsFromSeveralThreads(
+            b => Distributions.RingPoint(b, ~b, 30.0, 250.0).X, SampleBits().ToArray());
     }
 
     private static IEnumerable<string> NormalVectors() =>
