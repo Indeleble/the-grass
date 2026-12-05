@@ -1,13 +1,13 @@
 # Historia 019: Limpieza de los tests numéricos
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/numeros-exactos-019-limpieza-de-tests-numericos
+> **Rama**: sesion/dev-numeros-019
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), determinismo
@@ -34,6 +34,7 @@
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04.
 - Son 7 archivos: antes de `/dev-story` hace falta el permiso del usuario; sin él, TD-033 sale de la historia.
+- **Permiso dado (2026-12-05):** el usuario permite los 7 archivos, con TD-033 incluida.
 
 ## Fuera de alcance
 - Cambios en `DetMath` o en las distribuciones.
