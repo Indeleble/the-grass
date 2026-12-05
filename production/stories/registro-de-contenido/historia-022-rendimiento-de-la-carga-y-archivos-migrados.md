@@ -1,7 +1,7 @@
 # Historia 022: Rendimiento de la carga y errores de archivos migrados
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [x] CA-RC022-1 (antes CA-RC011-4): GIVEN 1.000 entradas sintéticas WHEN se mide en la máquina de referencia THEN la carga queda por debajo de 2 s (medida anotada; fuera de la batería normal). — `ContentLoaderPerformanceTests.BaseGame_*`; cifras en Evidencias.
-- [ ] CA-RC022-2 (antes CA-RC011-5): GIVEN ese juego base y la capa de un mod sintético con 1.000 cambios WHEN se mide THEN el mod añade menos de 500 ms a la carga (medida anotada; fuera de la batería normal). `[PREGUNTA: aplicada la recomendada: 1.000 cambios y medir lo que añade el mod sobre la carga sin él]` — **medido y no cumplido en todas las rondas**: con esquema plano cumple siempre; con ramas cumplen la primera carga y la mediana, y la ronda más lenta de 7 lo supera (537 y 564 ms en dos ejecuciones). No se ha optimizado.
+- [ ] CA-RC022-2 (antes CA-RC011-5): GIVEN ese juego base y la capa de un mod sintético con 1.000 cambios WHEN se mide THEN el mod añade menos de 500 ms a la carga (medida anotada; fuera de la batería normal). 1.000 cambios y medir lo que añade el mod sobre la carga sin él (confirmado por el usuario, 2026-12-05) — **APLAZADO por decisión del usuario (2026-12-05); no se da por cumplido**: con esquema plano cumple siempre; con ramas la primera carga (323 – 339 ms) y la mediana cumplen, y la peor ronda de 7 dio 537 – 564 ms en dos ejecuciones. La medida tiene ruido y su causa no se ha investigado. El límite sigue «a confirmar». Revisar con los primeros esquemas reales o el hardware objetivo, incluido el caso de varios mods. No se ha optimizado.
 - [x] CA-RC022-3 (TD-073): el error de un archivo migrado indica que se migró desde la versión N. — `MigratedFileErrorTests`.
 
 ## Notas de implementación
@@ -40,6 +40,8 @@
 - src/Content/ContentLoader.cs
 - src/Content/ErrorMessages.cs
 - src/Content/JsoncDocument.cs
+- src/Content/JsoncReader.cs
+- src/Content/ParameterOwnership.cs
 - src/Content/SchemaMigrations.cs
 - tests/Simulation.Tests/Datos/ContentLoaderPerformanceTests.cs
 - tests/Simulation.Tests/Datos/MigratedFileErrorTests.cs
@@ -63,6 +65,10 @@ CA-RC022-1 y 2 son medidas sobre código que ya existe (`ContentLoaderPerformanc
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → 2305 + 55 pasan, 0 fallan · build sin warnings · `dotnet format --verify-no-changes` OK.
 Segundo rojo, de la revisión: `Load_ErrorInAMigratedFileOfTwoTables_…` daba `ArgumentException: An item with the same key has already been added. Key: recursos/todo.jsonc` (commit `3d83316`, arreglado en `5bd81c1`).
 
+**Arreglo de la revisión: «parámetro repetido» y archivo citado migrado** (test `6e2c8e0`, implementación `a183425`).
+Fallo inicial: `Check_ParameterRepeatedFromAMigratedFile_SaysThatOneWasMigrated` → con error 1 (el archivo citado migrado desde la versión 1: el motivo no lo decía), superado 1 (el citado sin migrar).
+Verde final al cierre: `dotnet test TheGrass.sln` → 2310 (Simulation) + 55 (Presentation) superados, 0 con error · build sin warnings · formato sin cambios.
+
 **Medidas de carga** (2026-12-05, Release, JIT por niveles por defecto, un proceso por método, sin otras sesiones de la principal en marcha). Máquina: Intel Core i7-13700HX (16 núcleos, 24 hilos), 32 GB, Windows 11 Home 10.0.26300, .NET 8.0.34.
 Contenido sintético: 500 recursos y 500 recetas (2 insumos con `x-ref` y masa). «Con ramas»: `oneOf` de 4 ramas por receta y `anyOf` de 2 en un campo de cada recurso. Mod: 1.000 cambios (500 altas y 500 parches, mitad por tabla), en dos archivos que se leen dentro de la medida. 7 rondas; «primera» es la primera carga del proceso.
 
@@ -78,9 +84,10 @@ Lo que añade el mod es una resta de dos cargas y la carga sin mod varía mucho 
 Para repetirlas: compilar en Release y ejecutar el exe de `Simulation.Tests` con `-explicit only -method TheGrass.Simulation.Tests.Datos.ContentLoaderPerformanceTests.<nombre> -showLiveOutput`.
 
 ## Desviaciones
-- La 021, de la que depende, sigue sin cerrar: permiso del usuario (2026-12-05) para continuar sobre ella en la misma rama.
-- Archivos distintos de los previstos: `JsoncDocument.cs` (la clase salió de `JsoncReader.cs`), `ContentLoader.cs`, y tests en `MigratedFileErrorTests.cs` en vez de `SchemaMigrationTests.cs` (necesitan E/S y aquel archivo ya pasa de 400 líneas). 6 archivos entre código y tests.
-- CA-RC022-2 no se cumple en la ronda más lenta con ramas; anotado sin optimizar, como pide la historia. `Mod_BranchedSchema` falla hoy al ejecutarlo a propósito.
+- Se desarrolló sobre la 021 sin cerrar, en la misma rama: permiso del usuario (2026-12-05). La 021 se cerró antes que esta.
+- Archivos distintos de los previstos (aceptado por el usuario): `JsoncDocument.cs` (la clase salió de `JsoncReader.cs`), `ContentLoader.cs`, `ParameterOwnership.cs` (arreglo de la revisión), y tests en `MigratedFileErrorTests.cs` en vez de `SchemaMigrationTests.cs` (necesitan E/S y aquel archivo ya pasa de 400 líneas). 8 archivos entre código y tests, con permiso del usuario.
+- CA-RC022-2 aplazado: no se cumple en la ronda más lenta con ramas; anotado sin optimizar. `Mod_BranchedSchema` puede fallar al ejecutarlo a propósito.
+- Sin `/story-readiness` previo registrado.
 - Sin `/soak-test`: no cambia `Simulation`.
 
 ## Decisiones propias
@@ -95,7 +102,17 @@ Para repetirlas: compilar en Release y ejecutar el exe de `Simulation.Tests` con
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. N/A: `src/Simulation` no cambia.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. N/A.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 (COMPLETE WITH NOTES) · **Criterios**: 2 de 3 (aplazados: CA-RC022-2, por decisión del usuario) · **Desviaciones**: 8 archivos con permiso, distintos de los previstos (aceptado); sin `/story-readiness` (aceptado); sin soak (no aplica) · **Evidencias**: `MigratedFileErrorTests`, medidas de `ContentLoaderPerformanceTests` (tomadas antes de los dos arreglos de la revisión, no repetidas), 2310 + 55 tests en verde
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS en la sesión de desarrollo, sin cambios obligatorios; el arreglo posterior del parámetro repetido, repasado por la sesión de cierre con los mismos criterios, sin cambios obligatorios · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Medir con 1.000 cambios lo que añade el mod sobre la carga sin él (CA-RC022-2) · se queda, confirmada por el usuario, 2026-12-05
+- CA-RC022-2 aplazado y límite de 500 ms por mod «a confirmar» · decisión del usuario, 2026-12-05
+- [PREGUNTA: aplicada la recomendada] Las de «Decisiones propias» sin marca previa (texto y alcance de «el archivo se migró desde…», qué es N, límite exigido a la peor ronda, reparto del contenido sintético) · se quedan, sin confirmación expresa
+- [PREGUNTA: aplicada la recomendada] Si el archivo citado por «parámetro repetido» se migró, el motivo añade «, que se migró desde «version_esquema» N» (`ErrorMessages.RepeatedParameter`, `ParameterOwnership`) · se queda, sin confirmar
