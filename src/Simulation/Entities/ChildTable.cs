@@ -30,6 +30,10 @@ public sealed class ChildTable<TParentId, TRow>
         _rows = new(beforeGrowth: beforeRowGrowth);
     }
 
+    public ReadOnlyChildTable<TParentId, TRow> ReadOnlyView => throw new NotImplementedException();
+
+    public ReadOnlySpan<int> OrdersOf(TParentId parent) => throw new NotImplementedException();
+
     public int Count => _parents.Count;
 
     public ReadOnlySpan<TParentId> Parents => _parents.Values;

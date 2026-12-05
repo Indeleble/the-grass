@@ -1,13 +1,13 @@
 # Historia 014: Lectura protegida de las tablas hijas
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-014-lectura-protegida-de-tablas-hijas
+> **Rama**: sesion/dev-entidades-014
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/almacenamiento/especificacion.md` (estado: aprobado), existencias por edificio; criterios de ADR-0006
@@ -44,6 +44,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+```
+dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ChildTableTests.ReadOnlyView|FullyQualifiedName~ChildTableTests.OrdersOf"
+
+ReadOnlyView_ReadsTheKeysAndRowsOfTheTable, ReadOnlyView_FollowsTheTableThroughInsertionsRemovalsAndWrites,
+ReadOnlyView_RowsOf_SpansTheRowsOfTheParentInOrder (5), ReadOnlyView_RowsOfAndOrdersOf_DefaultParent_Throw,
+ReadOnlyView_OffersNoWayToWriteInsertOrRemove, OrdersOf_EmptyTable_IsEmpty:
+   System.NotImplementedException ... at ChildTable`2.get_ReadOnlyView()
+OrdersOf_Parent_SpansTheOrdersOfItsRows (5):
+   System.NotImplementedException ... at ChildTable`2.OrdersOf(TParentId parent)
+OrdersOf_DefaultParent_Throws:
+   Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)
+
+Con error: 16, Superado: 0, Total: 16
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
