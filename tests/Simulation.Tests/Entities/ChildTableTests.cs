@@ -233,6 +233,115 @@ public sealed class ChildTableTests
             rowsBefore,
             fail => new ChildTable<Id, Tag>(beforeRowGrowth: null, beforeOrderGrowth: fail));
 
+    [Fact]
+    public void ReadOnlyView_ReadsTheKeysAndRowsOfTheTable()
+    {
+        var table = SampleTable();
+
+        var view = table.ReadOnlyView;
+
+        Assert.Equal(SortedKeys, Contents(view));
+    }
+
+    [Fact]
+    public void ReadOnlyView_FollowsTheTableThroughInsertionsRemovalsAndWrites()
+    {
+        var table = new ChildTable<Id, Tag>();
+        var view = table.ReadOnlyView;
+
+        // Enough rows to grow every storage several times after the view was taken.
+        for (var order = 0; order < OrdersPerParent; order++)
+        {
+            table.Insert(new Id(2), order, new Tag($"2:{order}"));
+        }
+
+        table.Insert(new Id(1), 0, new Tag("1:0"));
+        table.RemoveParent(new Id(2));
+        table.RowsOf(new Id(1))[0] = new Tag("written by the owner");
+
+        Assert.Equal([(1L, 0, "written by the owner")], Contents(view));
+        Assert.Same(view, table.ReadOnlyView);
+    }
+
+    [Theory]
+    [InlineData(1L, "1:0 1:5")]
+    [InlineData(2L, "2:3")]
+    [InlineData(7L, "7:0 7:1")]
+    [InlineData(3L, "")]
+    [InlineData(long.MaxValue, "")]
+    public void ReadOnlyView_RowsOf_SpansTheRowsOfTheParentInOrder(long parent, string expected)
+    {
+        var view = SampleTable().ReadOnlyView;
+
+        var rows = view.RowsOf(new Id(parent));
+
+        Assert.Equal(expected, string.Join(' ', Texts(rows)));
+    }
+
+    [Fact]
+    public void ReadOnlyView_RowsOfAndOrdersOf_DefaultParent_Throw()
+    {
+        var view = SampleTable().ReadOnlyView;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.RowsOf(default).Length);
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.OrdersOf(default).Length);
+    }
+
+    // The whole public surface is listed, so any new way in has to be looked at here.
+    [Fact]
+    public void ReadOnlyView_OffersNoWayToWriteInsertOrRemove()
+    {
+        var view = SampleTable().ReadOnlyView.GetType();
+
+        var methods = view.GetMethods().Where(method => method.DeclaringType == view).ToArray();
+
+        Assert.Equal(
+            ["OrdersOf", "RowsOf", "get_Count", "get_Orders", "get_Parents", "get_Rows"],
+            methods.Select(method => method.Name).Order(StringComparer.Ordinal));
+        Assert.All(methods, method =>
+        {
+            Assert.False(method.ReturnType.IsByRef, method.Name);
+            Assert.False(
+                method.ReturnType.IsGenericType && method.ReturnType.GetGenericTypeDefinition() == typeof(Span<>),
+                method.Name);
+        });
+        Assert.Empty(view.GetFields());
+        Assert.Empty(view.GetConstructors());
+    }
+
+    [Theory]
+    [InlineData(1L, "0 5")]
+    [InlineData(2L, "3")]
+    [InlineData(7L, "0 1")]
+    [InlineData(3L, "")]
+    [InlineData(long.MaxValue, "")]
+    public void OrdersOf_Parent_SpansTheOrdersOfItsRows(long parent, string expected)
+    {
+        var table = SampleTable();
+
+        Assert.Equal(expected, string.Join(' ', table.OrdersOf(new Id(parent)).ToArray()));
+        Assert.Equal(expected, string.Join(' ', table.ReadOnlyView.OrdersOf(new Id(parent)).ToArray()));
+    }
+
+    [Fact]
+    public void OrdersOf_DefaultParent_Throws()
+    {
+        var table = SampleTable();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => table.OrdersOf(default).Length);
+    }
+
+    [Fact]
+    public void OrdersOf_EmptyTable_IsEmpty()
+    {
+        var table = new ChildTable<Id, Tag>();
+
+        Assert.True(table.ReadOnlyView.OrdersOf(new Id(1)).IsEmpty);
+    }
+
+    private static List<(long Parent, int Order, string Text)> Contents(ReadOnlyChildTable<Id, Tag> view) =>
+        Contents(view.Count, view.Parents, view.Orders, view.Rows);
+
     private static void AssertAFailedGrowthChangesNothing(
         int rowsBefore,
         Func<Action, ChildTable<Id, Tag>> createTable)
@@ -313,16 +422,23 @@ public sealed class ChildTableTests
         return table;
     }
 
-    private static List<(long Parent, int Order, string Text)> Contents(ChildTable<Id, Tag> table)
-    {
-        Assert.Equal(table.Count, table.Parents.Length);
-        Assert.Equal(table.Count, table.Orders.Length);
-        Assert.Equal(table.Count, table.Rows.Length);
+    private static List<(long Parent, int Order, string Text)> Contents(ChildTable<Id, Tag> table) =>
+        Contents(table.Count, table.Parents, table.Orders, table.Rows);
 
-        var contents = new List<(long, int, string)>(table.Count);
-        for (var row = 0; row < table.Count; row++)
+    private static List<(long Parent, int Order, string Text)> Contents(
+        int count,
+        ReadOnlySpan<Id> parents,
+        ReadOnlySpan<int> orders,
+        ReadOnlySpan<Tag> rows)
+    {
+        Assert.Equal(count, parents.Length);
+        Assert.Equal(count, orders.Length);
+        Assert.Equal(count, rows.Length);
+
+        var contents = new List<(long, int, string)>(count);
+        for (var row = 0; row < count; row++)
         {
-            contents.Add((table.Parents[row].Value, table.Orders[row], table.Rows[row].Text));
+            contents.Add((parents[row].Value, orders[row], rows[row].Text));
         }
 
         return contents;
