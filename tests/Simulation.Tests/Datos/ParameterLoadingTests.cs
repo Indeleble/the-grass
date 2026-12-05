@@ -140,7 +140,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(ResourceSchema, error.File);
-        Assert.Equal("la tabla «tiempo» no existe", error.Reason);
+        Assert.Equal("«tiempo» es un archivo de parámetros, no una tabla", error.Reason);
     }
 
     // CA-RC023-1: the cross checks read it by its name.
@@ -219,19 +219,6 @@ public sealed class ParameterLoadingTests : IDisposable
 
         Assert.Equal([TimeData, "partida/nueva/olvidado.JSONC", "zonas.jsonc"], errors.Select(error => error.File));
         Assert.Equal("zonas.jsonc [$] ningún cargador lee este archivo", errors[2].ToString());
-    }
-
-    // CA-RC023-2: a hidden file is not ignored either.
-    [Fact]
-    public void Load_HiddenUnclaimedJsoncFile_IsAnError()
-    {
-        Write(".oculto.jsonc", "{}");
-        File.SetAttributes(PathOf(".oculto.jsonc"), FileAttributes.Hidden);
-
-        var error = Assert.Single(Failure().Errors);
-
-        File.SetAttributes(PathOf(".oculto.jsonc"), FileAttributes.Normal);
-        Assert.Equal(".oculto.jsonc", error.File);
     }
 
     // CA-RC023-2: looking for unclaimed files needs a folder; without it, the bound ones are just absent.

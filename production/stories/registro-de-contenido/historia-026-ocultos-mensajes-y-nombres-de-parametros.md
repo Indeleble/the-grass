@@ -1,13 +1,13 @@
 # Historia 026: Archivos ocultos y mensajes de error del cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/registro-de-contenido-026-ocultos-y-mensajes
+> **Rama**: sesion/dev-cargador-b
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -46,6 +46,12 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~ContentLoaderMessagesTests|FullyQualifiedName~ParameterLoadingTests"` → 12 fallan, 30 pasan.
+- CA-RC026-1: `Load_UnclaimedJsoncFileUnderANameStartingWithADot_IsIgnored` (4 casos), `Load_HiddenUnclaimedJsoncFile_IsIgnored`, `Load_UnclaimedJsoncFileInsideAHiddenFolder_IsIgnored` → `ContentLoadException : partida/oculto.jsonc [$] ningún cargador lee este archivo`; `Load_OtherUnclaimedJsoncFiles_AreStillErrors` → `Expected: "nuevo.jsonc" Actual: ".borrador.jsonc"`.
+- CA-RC026-2: `LoadWithMods_ModTooDeepOnceComposed_IsLeftOutSayingSoAndTheMaximum`, `TryRead_FileDeeperThanTheMaximum_SaysSoWithItsLine` → `Actual: "sintaxis no válida (The maximum configured depth o…"`.
+- CA-RC026-3: `LoadWithMods_ModThatChangesAParameterFile_IsToldItIsNotATable`, `Load_ReferenceThatNamesAParameterFile_SaysItIsNotATable`, `Load_ReferenceToAParameterFile_IsAnErrorOfTheSchema` → `Actual: "la tabla «tiempo» no existe"`.
+- Pasan sin implementación a propósito (guardas de frontera): carpeta de contenido que empieza por punto, archivo oculto con cargador, 64 niveles (archivo y mod) y nombre que no existe.
+- `Load_HiddenUnclaimedJsoncFile_IsAnError` (CA-RC023-2) se retira: la decisión 3 lo invierte.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
