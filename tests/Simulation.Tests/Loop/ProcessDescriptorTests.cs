@@ -52,6 +52,14 @@ public class ProcessDescriptorTests
         Assert.NotEqual(one, PerStep([after], [before]));
     }
 
+    [Fact]
+    public void Equals_SameEdgesDeclaredInAnotherOrder_IsNotEqual()
+    {
+        var one = PerStep(["prueba.a", "prueba.b"], []);
+
+        Assert.NotEqual(one, PerStep(["prueba.b", "prueba.a"], []));
+    }
+
     // Every other declared field still tells two descriptors apart.
     [Fact]
     public void Equals_AnyOtherFieldDifferent_IsNotEqual()

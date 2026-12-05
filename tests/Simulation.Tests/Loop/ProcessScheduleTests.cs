@@ -164,6 +164,16 @@ public class ProcessScheduleTests
         }
     }
 
+    [Theory]
+    [InlineData((StepPhase)0)]
+    [InlineData((StepPhase)7)]
+    public void InPhase_ValueThatIsNotAPhase_IsEmpty(StepPhase phase)
+    {
+        var schedule = ProcessSchedule.Build([PerStep("agua.paso")]);
+
+        Assert.Empty(schedule.InPhase(phase));
+    }
+
     // TD-087: a day close and a deferred process never run in the same step, so no edge can order them.
     [Theory]
     [InlineData(Cadence.DayClose, true)]
