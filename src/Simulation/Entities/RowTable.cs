@@ -125,6 +125,8 @@ public abstract class RowTable
         }
     }
 
+    private protected bool IsAttached(IAttachedColumn column) => _attached.Contains(column);
+
     private protected void AttachColumn(IAttachedColumn column)
     {
         for (var row = 0; row < Count; row++)

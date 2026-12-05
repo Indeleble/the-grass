@@ -1,31 +1,140 @@
 using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace TheGrass.Simulation.Entities;
 
-public sealed class OwnerIndex<TId, TOwnerId>
+/// <summary>
+/// Derived index from an owner id to the ids of the rows that name it in a column, such as the posts
+/// of a building (ADR-0006, D3). The column is the state; this index is neither hashed nor saved.
+/// Attaching one to a table with rows builds it from the column.
+/// </summary>
+/// <remarks>
+/// Once indexed, the column is only written through <see cref="SetOwner"/>: a direct write goes
+/// unnoticed. Like the raw columns, the index keeps a marked row until the compaction. A span is only
+/// valid until the next add, compaction or change of owner.
+/// </remarks>
+public sealed class OwnerIndex<TId, TOwnerId> : IAttachedColumn
     where TId : unmanaged, IEntityId<TId>
     where TOwnerId : unmanaged, IEntityId<TOwnerId>
 {
-    internal OwnerIndex()
+    private readonly EntityTable<TId> _table;
+    private readonly Column<TOwnerId> _owners;
+
+    // The owner each row is indexed under: the column may have compacted before this index does.
+    private readonly ColumnStorage<long> _indexedOwners = new();
+
+    // Only ever looked up: its order is not defined. Each list is sorted by ascending id.
+    private readonly Dictionary<long, List<TId>> _owned = [];
+
+    internal OwnerIndex(EntityTable<TId> table, Column<TOwnerId> owners)
     {
+        _table = table;
+        _owners = owners;
+        ReadOnlyView = new ReadOnlyOwnerIndex<TId, TOwnerId>(this);
     }
 
-    public ReadOnlyOwnerIndex<TId, TOwnerId> ReadOnlyView => throw new NotImplementedException();
+    public string OwnerSystemId => _owners.OwnerSystemId;
 
-    public void SetOwner(int row, TOwnerId owner) => throw new NotImplementedException();
+    /// <summary>What a system that does not own the column sees of the index.</summary>
+    public ReadOnlyOwnerIndex<TId, TOwnerId> ReadOnlyView { get; }
 
-    public ReadOnlySpan<TId> OwnedBy(TOwnerId owner) => throw new NotImplementedException();
+    /// <summary>Writes the owner of a row in the column and in the index; <c>default</c> is none.</summary>
+    public void SetOwner(int row, TOwnerId owner)
+    {
+        var previous = _indexedOwners[row];
+        if (previous != owner.Value)
+        {
+            var id = _table.IdAt(row);
+            Link(owner.Value, id);
+            Unlink(previous, id);
+            _indexedOwners[row] = owner.Value;
+        }
+
+        _owners[row] = owner;
+    }
+
+    /// <summary>The ids owned, ascending; empty for <c>default</c> and for an owner of nothing.</summary>
+    public ReadOnlySpan<TId> OwnedBy(TOwnerId owner) =>
+        _owned.TryGetValue(owner.Value, out var ids) ? CollectionsMarshal.AsSpan(ids) : [];
+
+    // The column was attached before this index, so it already holds the row.
+    void IAttachedColumn.AppendRow()
+    {
+        var row = _indexedOwners.Count;
+        var owner = _owners[row].Value;
+
+        _indexedOwners.ReserveRow();
+        Link(owner, _table.FollowedIdAt(row));
+        _indexedOwners.Append(owner);
+    }
+
+    void IAttachedColumn.RemoveRows(ReadOnlySpan<bool> removed)
+    {
+        for (var row = 0; row < removed.Length; row++)
+        {
+            if (removed[row])
+            {
+                Unlink(_indexedOwners[row], _table.FollowedIdAt(row));
+            }
+        }
+
+        _indexedOwners.RemoveRows(removed);
+    }
+
+    // All or nothing: a list that cannot take the id is left as it was.
+    private void Link(long owner, TId id)
+    {
+        if (owner == 0)
+        {
+            return;
+        }
+
+        if (_owned.TryGetValue(owner, out var ids))
+        {
+            ids.Insert(~PositionOf(ids, id), id);
+        }
+        else
+        {
+            _owned.Add(owner, [id]);
+        }
+    }
+
+    // An owner without rows leaves no entry, as in an index built from scratch.
+    private void Unlink(long owner, TId id)
+    {
+        if (owner == 0)
+        {
+            return;
+        }
+
+        var ids = _owned[owner];
+        ids.RemoveAt(PositionOf(ids, id));
+        if (ids.Count == 0)
+        {
+            _owned.Remove(owner);
+        }
+    }
+
+    private static int PositionOf(List<TId> ids, TId id) =>
+        CollectionsMarshal.AsSpan(ids).BinarySearch(new ById(id.Value));
+
+    private readonly struct ById(long value) : IComparable<TId>
+    {
+        public int CompareTo(TId other) => value.CompareTo(other.Value);
+    }
 }
 
+/// <summary>The queries of an <see cref="OwnerIndex{TId, TOwnerId}"/>, without the right to write.</summary>
 public sealed class ReadOnlyOwnerIndex<TId, TOwnerId>
     where TId : unmanaged, IEntityId<TId>
     where TOwnerId : unmanaged, IEntityId<TOwnerId>
 {
-    internal ReadOnlyOwnerIndex()
-    {
-    }
+    private readonly OwnerIndex<TId, TOwnerId> _index;
 
-    public string OwnerSystemId => throw new NotImplementedException();
+    internal ReadOnlyOwnerIndex(OwnerIndex<TId, TOwnerId> index) => _index = index;
 
-    public ReadOnlySpan<TId> OwnedBy(TOwnerId owner) => throw new NotImplementedException();
+    public string OwnerSystemId => _index.OwnerSystemId;
+
+    public ReadOnlySpan<TId> OwnedBy(TOwnerId owner) => _index.OwnedBy(owner);
 }

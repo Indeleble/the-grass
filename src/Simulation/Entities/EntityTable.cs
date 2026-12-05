@@ -44,10 +44,36 @@ public sealed class EntityTable<TId> : RowTable
         return column;
     }
 
-    public IdIndex<TId> AddIdIndex(string ownerSystemId) => throw new NotImplementedException();
+    /// <summary>
+    /// Attaches an index from id to row, built from the present rows. Like a column, it is wired
+    /// before the registry closes.
+    /// </summary>
+    public IdIndex<TId> AddIdIndex(string ownerSystemId)
+    {
+        EnsureColumnCanBeAdded(ownerSystemId);
+        var index = new IdIndex<TId>(this);
+        AttachColumn(index);
+        return index;
+    }
 
+    /// <summary>
+    /// Like <see cref="AddIdIndex"/>, from the ids in <paramref name="owners"/>, a column of this
+    /// table, to the rows that name them.
+    /// </summary>
     public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(Column<TOwnerId> owners)
-        where TOwnerId : unmanaged, IEntityId<TOwnerId> => throw new NotImplementedException();
+        where TOwnerId : unmanaged, IEntityId<TOwnerId>
+    {
+        ArgumentNullException.ThrowIfNull(owners);
+        EnsureColumnCanBeAdded(owners.OwnerSystemId);
+        if (!IsAttached(owners))
+        {
+            throw new ArgumentException("The column belongs to another table.", nameof(owners));
+        }
+
+        var index = new OwnerIndex<TId, TOwnerId>(this, owners);
+        AttachColumn(index);
+        return index;
+    }
 
     /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>
     public TId Add()
@@ -77,6 +103,10 @@ public sealed class EntityTable<TId> : RowTable
 
     // Rows are only ever added at the end, so any column can follow this table.
     private protected override void AddRowToColumn(IAttachedColumn column, int row) => column.AppendRow();
+
+    // For the indexes, which follow the table like columns: while a row is being added its id is not
+    // written yet, and it is the next one.
+    internal TId FollowedIdAt(int row) => row < _ids.Count ? _ids[row] : TId.FromValue(NextId);
 
     // Internal so tests can attach a column that fails on demand.
     internal void Attach(IAttachedColumn column) => AttachColumn(column);
