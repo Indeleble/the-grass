@@ -1,13 +1,13 @@
 # Historia 017: La superficie de `ModApi` obliga a subir la versión
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: sesion/dev-numeros-017
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: 2026-12-04
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
@@ -63,17 +63,29 @@ CA-N017-2: `PackageVersion_IsTheApiVersion` pasa desde el principio porque las v
 - `/story-readiness` no se ejecutó antes de empezar.
 - Sin soak: la historia no cambia la simulación.
 - Sin subagentes (`sesiones.md`, ahorro de tokens): implementó la propia sesión.
-- CA-N017-2: se eligió la segunda opción del criterio (un test) y `ModApi.csproj` no cambia. `[PREGUNTA: aplicada la recomendada — test, sin generar la versión desde un solo origen]`
-- La lista dorada guarda la versión en una primera línea `# version X.Y.Z`. `[PREGUNTA: aplicada la recomendada — línea de cabecera en el propio fichero]`
-- La lista se busca subiendo desde la carpeta de salida de los tests, sin tocar el `.csproj` de tests. `[PREGUNTA: aplicada la recomendada]`
-- Antes del refactor de TD-071 se añadió un test de caracterización (restricciones genéricas, varianza y valor nulo por defecto), en commit propio.
+- CA-N017-2: se eligió la segunda opción del criterio (un test) y `ModApi.csproj` no cambia. Decisión del usuario, 2026-12-05: se queda.
+- La lista dorada guarda la versión en una primera línea `# version X.Y.Z`. Decisión del usuario, 2026-12-05: se queda.
+- La lista se busca subiendo desde la carpeta de salida de los tests, sin tocar el `.csproj` de tests. Decisión del usuario, 2026-12-05: se queda.
+- Antes del refactor de TD-071 se añadió un test de caracterización (restricciones genéricas, varianza y valor nulo por defecto), en commit propio. Decisión del usuario, 2026-12-05: se queda.
+- `/revisar-codigo` (en la sesión de desarrollo): APPROVED WITH SUGGESTIONS, sin cambios obligatorios.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md
 - Desbloquea: production/stories/azar-determinista/historia-008-azar-de-mods.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no aplica: la simulación no cambia.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — no aplica: nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: `/story-readiness` no se ejecutó antes de empezar; `ModApi.csproj` no figura en «Archivos» (no cambia) y el campo «Rama» es el de la sesión: aceptado por el usuario · **Evidencias**: `dotnet build` sin warnings, 1395 tests en verde, `dotnet format --verify-no-changes` sin cambios, 21 tests de `ModApiSurfaceTests` en verde con `ContinuousIntegrationBuild=true`; soak no aplica; sin captura
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Deuda**: TD-065, TD-066, TD-069 y TD-071 cerradas; nueva TD-105. Las demás sugerencias de la revisión se descartan (decisión del usuario).
+
+## Decisiones fuera del diseño
+- La versión del paquete se vigila con un test, sin generarla desde un solo origen (`ModApiSurfaceTests.cs`) · se queda, 2026-12-05
+- La lista dorada guarda la versión como primera línea `# version X.Y.Z` (`modapi-superficie.txt`) · se queda, 2026-12-05
+- La lista dorada se busca subiendo desde la carpeta de salida de los tests (`ModApiSurface.cs`) · se queda, 2026-12-05
+- Test de caracterización en commit propio antes del refactor de TD-071 (`ModApiSurfaceTests.cs`) · se queda, 2026-12-05
