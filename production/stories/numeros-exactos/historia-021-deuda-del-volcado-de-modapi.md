@@ -1,7 +1,7 @@
 # Historia 021: Deuda del volcado de la superficie de `ModApi`
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -97,3 +97,16 @@ Los tests de TD-070 (restricciones, varianza, indexadores, `ref struct`, interfa
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: sin bloqueos; avisos: cerrada sin /story-readiness (aceptado); sugerencias de la revisión 1 a 3 (nulabilidad en bases y restricciones de tipo, atributos de análisis de nulos, `this` de extensión) quedan para que la sesión principal las anote como una deuda; la 4, descartada. ModApi 0.2.0 → 0.2.1 aceptado · **Evidencias**: `dotnet build` sin warnings, `dotnet test tests/Simulation.Tests` 1763/1763, `dotnet format --verify-no-changes` sin cambios; test (`de66eb7`) antes que implementación (`d5f698c`), refactor aparte (`8907d53`); soak no aplica; sin capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (sesión de desarrollo) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Marcas del volcado `?`, `class?`, `notnull`, `ref`/`ref readonly`, `readonly`, `required`, `sets-required`, `obsolete`/`obsolete-error` sin el mensaje, `static abstract`/`static virtual` (`ModApiSurface.cs`) · se queda, 2026-12-05
+- El `[Obsolete]` que pone el compilador se ignora, reconocido por su mensaje (`ModApiSurface.cs`) · se queda, 2026-12-05
+- Texto y `char` entre comillas y escapados; `null` y `default` se escriben `default` (`ModApiSurface.cs`) · se queda, 2026-12-05
+- Se anotan también las constantes `protected` visibles y las `const decimal` (`ModApiSurface.cs`) · se queda, 2026-12-05
+- Lista cerrada de constantes sin valor en `ModApiSurface.UnrecordedValues` · se queda, 2026-12-05
+- Lista dorada en `ModApiSurfaceGolden`; nombres de tipo y parámetros genéricos en `SurfaceTypeName` · se queda, 2026-12-05
+- `ModApiSurface` y su clase de tests pasan del umbral orientativo de 300 líneas · se queda, 2026-12-05
