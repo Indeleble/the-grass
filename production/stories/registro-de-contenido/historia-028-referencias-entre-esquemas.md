@@ -24,21 +24,24 @@
 - Límite: 2 s para cargar el juego base (a confirmar).
 
 ## Criterios de aceptación
-- [ ] CA-RC028-1 (decisión 4, 2026-12-05): un `$ref` puede apuntar a una definición de otro archivo de esquema de la misma carpeta de contenido, con ruta relativa, y los datos se validan contra ella.
-- [ ] CA-RC028-2: un archivo o puntero inexistente, una ruta que salga de la carpeta, una dirección de red o un ciclo entre archivos dan un `ContentError` con el archivo del esquema, sin excepción.
-- [ ] CA-RC028-3: las comprobaciones de unidades, dueño y referencias (`x-clase`, `x-cita`, `x-ref`) se aplican también a lo traído de otro archivo.
-- [ ] Determinismo: el resultado no depende del orden de lectura.
+- [x] CA-RC028-1 (decisión 4, 2026-12-05): un `$ref` puede apuntar a una definición de otro archivo de esquema de la misma carpeta de contenido, con ruta relativa, y los datos se validan contra ella. — `Load_ReferenceTo…`, `Load_DataAgainstADefinitionOfAnotherFile_IsAnErrorOfTheData`, `Load_ReferencesThroughSeveralFiles_AreFollowedFromEachFile`, `LoadWithMods_EntryOfATableDescribedInAnotherFile_IsValidatedAgainstIt`
+- [x] CA-RC028-2: un archivo o puntero inexistente, una ruta que salga de la carpeta, una dirección de red o un ciclo entre archivos dan un `ContentError` con el archivo del esquema, sin excepción. — `Load_ReferenceThatCannotBeFollowed_IsAnErrorOfItsSchema`, `Load_BrokenReferenceInTheOtherFile_IsAnErrorOfThatFile`, `Load_CycleBetweenFiles_IsAnErrorOfTheFileThatClosesIt`, `Load_OtherFileThatIsNoSchema_IsAnErrorOfThatFile`
+- [x] CA-RC028-3: las comprobaciones de unidades, dueño y referencias (`x-clase`, `x-cita`, `x-ref`) se aplican también a lo traído de otro archivo. — `CheckConventions_*`, `CheckOwnership_*`, `Load_CitationOfAnAbsentEntryDescribedInAnotherFile_IsAnError`, `Load_ReferenceMarkToNoTableInAnotherFile_IsAnErrorOfThatFileOnce`, `Load_ListRuleUnderAConditionInAnotherFile_IsAnErrorOfThatFile`
+- [x] Determinismo: el resultado no depende del orden de lectura. — `CheckConventions_SchemasInAnyOrder_GiveTheSameErrors`; el cargador lee por nombre y los archivos traídos se ordenan por ruta
 
 ## Notas de implementación
 - Lo que ADR-0007 no fije (dónde van las definiciones compartidas, cómo se declaran), aplicar la recomendada y marcar `[PREGUNTA]`. No crear archivos en `data/`.
 - Si hacen falta más de 6 archivos sin contar tests, parar y consultar.
 
 ## Archivos
-- src/Content/SchemaValidator.cs
-- src/Content/SchemaTree.cs
+6 de 6 sin contar tests:
+- src/Content/SchemaLinker.cs (nuevo)
 - src/Content/ContentLoader.cs
-- src/Content/ErrorMessages.cs
-- tests/Simulation.Tests/Datos/
+- src/Content/ValidationPipeline.cs
+- src/Content/SchemaConventions.cs
+- src/Content/ParameterOwnership.cs
+- src/Content/SchemaValidator.cs
+- tests/Simulation.Tests/Datos/SchemaReferenceTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -64,6 +67,25 @@ CheckOwnership_ParameterBroughtInByTwoSystems_IsRepeated
 
 Los 19 que ya pasan son guardas de CA-RC028-2 (una referencia que no se puede seguir ya era un error) y casos que coinciden por azar con el comportamiento de partida; valen como regresión.
 **Verde final** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln` → Simulation.Tests 2509 pasan, Presentation.Tests 55 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
+
+**Revisión** (misma sesión, sin subagentes): tres defectos hallados, con su test en rojo (`f3e5b06`) y su arreglo (`8ed54fe`): puntero externo a través de una lista, motivo de una expresión no válida en `pattern`, y regla de lista bajo condición escrita en otro archivo. Veredicto: APPROVED WITH SUGGESTIONS. Soak: no aplica (no cambia `Simulation`).
+
+## Desviaciones
+- `/story-readiness` no se había ejecutado.
+- La lista de archivos prevista (4) no bastaba: son 6; `SchemaTree.cs` y `ErrorMessages.cs` no se tocan.
+- `SchemaLinker.cs` tiene unas 430 líneas con dos clases (`LinkedSchema` y `SchemaLinker`, cada una por debajo de 300): separarlas sería el séptimo archivo. `ContentLoader.cs` pasa de 300 líneas (unas 325) por el mismo motivo.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Una referencia a otro archivo es `ruta.schema.json` o `ruta.schema.json#/puntero`, relativa al archivo que la escribe, con «/»; sin esquema de dirección, sin «/» inicial y con las mayúsculas exactas del disco.
+- [PREGUNTA: aplicada la recomendada] Las definiciones compartidas van en cualquier `*.schema.json` de la carpeta de contenido, dentro de `$defs` (o el archivo entero); no se fija carpeta y no se ha creado nada en `data/`.
+- [PREGUNTA: aplicada la recomendada] Un archivo de definiciones declara su `x-duena` como cualquier esquema.
+- [PREGUNTA: aplicada la recomendada] El ciclo se juzga entre archivos, aunque los punteros no formen bucle. Un archivo puede nombrarse a sí mismo.
+- [PREGUNTA: aplicada la recomendada] El puntero debe llevar a un subesquema que el otro archivo escriba y que un `$ref` suyo pudiera seguir (no a través de una lista).
+- [PREGUNTA: aplicada la recomendada] Un ciclo usa el mensaje de referencia rota, con el texto del `$ref` que lo cierra.
+- [PREGUNTA: aplicada la recomendada] Todo `$ref` roto del otro archivo es error, aunque nadie use esa definición.
+- [PREGUNTA: aplicada la recomendada] Un parámetro traído de otro archivo lo declara el esquema que lo trae.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-027-validadores-de-parametros-y-reglas-de-raiz.md
