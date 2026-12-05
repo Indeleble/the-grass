@@ -1,7 +1,7 @@
 # Historia 020: Huecos del comprobador de hash de textos
 
 > **Épica**: numeros-exactos (`production/epics/numeros-exactos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -85,7 +85,17 @@ Soak: no aplica (solo tests).
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica: solo tests.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica: nada visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: sin `/story-readiness` (aceptado por el usuario); casos fuera por análisis desproporcionado (ver «Fuera, por análisis desproporcionado») · **Evidencias**: tras `git merge main`, `dotnet test TheGrass.sln`: Simulation.Tests 2098/2098 y Presentation.Tests 55/55; `dotnet build` con 0 warnings; `dotnet format --verify-no-changes` correcto; ninguna detección señala código de `src/`. Soak: no aplica. Capturas: no aplica.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo), sin cambios obligatorios. Sugerencias 1 a 4 (huecos): las anota la sesión principal como una deuda; sugerencia 5: descartada. · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES
+## Decisiones fuera del diseño
+- Además de los genéricos del ensamblado analizado, solo se abren los de `ModApi`, no los del runtime (`tests/Simulation.Tests/Arquitectura/ForbiddenGenericHashes.cs`) · se queda, 2026-12-05
+- El delegado del comparador no genérico se señala siempre, aunque solo reciba números (`tests/Simulation.Tests/Arquitectura/ForbiddenIlTracking.cs`) · se queda, 2026-12-05
+- Un campo que recibe un texto en cualquier punto del ensamblado cuenta como texto en todas sus lecturas (`ForbiddenIlTracking.cs`) · se queda, 2026-12-05
+- También se detecta el hash de una tupla guardada en un campo que no es `readonly` (`ForbiddenIlTracking.cs`) · se queda, 2026-12-05
