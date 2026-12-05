@@ -1,7 +1,7 @@
 # Historia 005: Tablas de clave natural
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-E005-1: altas y bajas en orden aleatorio dejan las filas en orden de clave estricto. — `RandomInsertsAndRemovals_KeepKeysStrictlyAscendingAndMatchTheReference`, `Insert_InAnyArrivalOrder_KeepsRowsInKeyOrderAndColumnsAligned`
 - [x] CA-E005-2: búsqueda por clave; la baja se marca y se compacta como en la tabla de ids. — `TryGetRow_EveryKey_ReturnsItsRow`, `TryGetRow_KeyThatIsNotInTheTable_ReturnsFalse`, `MarkedRows_AreSkippedAndNotFoundUntilCompactionDropsThem`, `Insert_WithPendingMarks_KeepsEveryMarkOnItsRow`
-- [x] CA-E005-3 (tipo de valor): clave repetida → `InvalidOperationException`; clave negativa → `ArgumentOutOfRangeException`; la clave 0 es válida (no hay valor «ninguna»). `[PREGUNTA: aplicada la recomendada]` — `Insert_RepeatedKey_ThrowsAndChangesNothing`, `Insert_NegativeKey_ThrowsAndChangesNothing`, `Insert_ExtremeKey_IsValid`
+- [x] CA-E005-3 (tipo de valor): clave repetida → `InvalidOperationException`; clave negativa → `ArgumentOutOfRangeException`; la clave 0 es válida (no hay valor «ninguna»). (decisión confirmada por el usuario, 2026-12-05) — `Insert_RepeatedKey_ThrowsAndChangesNothing`, `Insert_NegativeKey_ThrowsAndChangesNothing`, `Insert_ExtremeKey_IsValid`
 - [x] Rendimiento: alta lineal; coste anotado con 10.000 filas. — tabla de coste en Evidencias
 
 ## Notas de implementación
@@ -88,7 +88,19 @@ Con error! - Con error:    41, Superado:     0, Omitido:     0, Total:    41
 - Desbloquea: historia 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — no ejecutado (no existe SimCli): desviación aceptada
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia lo visible
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado (no existe SimCli); 6 archivos de código y tests en lugar de 3; ruta de la especificación corregida; sin `/story-readiness`; todas aceptadas por el usuario · **Evidencias**: `tests/Simulation.Tests/Entities/KeyedTableTests.cs` (1486 pasan en total); coste del alta anotado en Evidencias; soak y capturas N/A
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo, sin cambios obligatorios; las sugerencias que quedaban se descartan y no van a deuda) · **Captura revisada por**: N/A
+**Veredicto**: NOT ASSESSED (soak: sin SimCli no se puede comprobar; lo resuelve /soak-test cuando exista) · cerrada igualmente aceptando la desviación, decisión del usuario
+
+## Decisiones fuera del diseño
+- La clave es un `int`, sin tipo genérico ni struct propio (`KeyedTable.cs`) · se queda, 2026-12-05
+- `Insert` devuelve la fila, válida hasta el siguiente cambio estructural (`KeyedTable.cs`) · se queda, 2026-12-05
+- Una clave marcada y sin compactar sigue ocupada (`KeyedTable.cs`) · se queda, 2026-12-05
+- Las tablas de clave natural no tienen columnas anchas (`KeyedTable.cs`, `RowTable.cs`) · se queda, 2026-12-05
+- `LiveRows` y `LiveRowEnumerator` no son genéricos (`LiveRows.cs`) · se queda, 2026-12-05
