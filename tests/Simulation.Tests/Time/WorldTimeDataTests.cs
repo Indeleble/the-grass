@@ -89,7 +89,8 @@ public sealed class WorldTimeDataTests : IDisposable
         Assert.Equal(23_400, Load(step: "1800", startTime: "\"06:30\"").StartSecondOfDay);
     }
 
-    // CA-B004-1: 128 and 3600 divide a day but not half an hour.
+    // CA-B004-1: 128 and 3600 divide a day but not half an hour. A wrong step is one fault: the start
+    // time, which does not fit in a step of 7, is not blamed too.
     [Theory]
     [InlineData("-60")]
     [InlineData("0")]
@@ -173,13 +174,6 @@ public sealed class WorldTimeDataTests : IDisposable
         var failure = Failure(daysPerSeason: "9", startTime: "\"6,5\"");
 
         Assert.Equal([DaysPerSeason, StartTime], failure.Errors.Select(error => error.Key).Order(StringComparer.Ordinal));
-    }
-
-    // A wrong step is one fault: the start time is not also blamed for not fitting in it.
-    [Fact]
-    public void Load_WrongStep_IsReportedOnce()
-    {
-        AssertRejected(Step, step: "7");
     }
 
     [Theory]
