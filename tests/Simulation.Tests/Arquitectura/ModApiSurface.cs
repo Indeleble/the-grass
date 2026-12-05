@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -11,6 +12,9 @@ namespace TheGrass.Simulation.Tests.Arquitectura;
 /// <summary>Text form of a public API surface, one line per type and per member (ADR-0021 D6).</summary>
 internal static class ModApiSurface
 {
+    private const string GoldenFileName = "modapi-superficie.txt";
+    private const string VersionPrefix = "# version ";
+
     private const BindingFlags DeclaredMembers = BindingFlags.DeclaredOnly | BindingFlags.Instance
         | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -18,18 +22,62 @@ internal static class ModApiSurface
     public static IReadOnlyList<string> Describe(IEnumerable<Type> types) =>
         types.SelectMany(DescribeType).Order(StringComparer.Ordinal).ToList();
 
-    /// <summary>Fails unless both lists are equal line by line, listing what was removed (-) and added (+).</summary>
-    public static void AssertMatches(IReadOnlyList<string> golden, IReadOnlyList<string> actual)
+    /// <summary>
+    /// Fails unless the golden file records the given version and its lines equal the surface line by line,
+    /// listing what was removed (-) and added (+).
+    /// </summary>
+    public static void AssertMatches(IReadOnlyList<string> goldenFile, IReadOnlyList<string> actual, string version)
     {
+        var recorded = RecordedVersion(goldenFile);
+        var golden = goldenFile.Skip(1).ToList();
         var differences = golden.Except(actual).Select(line => "- " + line)
             .Concat(actual.Except(golden).Select(line => "+ " + line))
             .ToList();
 
+        if (differences.Count > 0)
+        {
+            var advice = recorded == version
+                ? $"The public surface changed but ModApiInfo.Version is still {version}. Raise it and update"
+                    + " the golden list and its version line (ADR-0021 D6):"
+                : $"The public surface changed. Update the golden list and its version line to {version} (ADR-0021 D6):";
+            Assert.Fail(advice + "\n" + string.Join('\n', differences));
+        }
+
         Assert.True(
-            differences.Count == 0,
-            "The public surface differs from the golden list. Update the list and ModApiInfo.Version (ADR-0021 D6):\n"
-            + string.Join('\n', differences));
+            recorded == version,
+            $"The golden list records version {recorded} but ModApiInfo.Version is {version}."
+            + " Update its version line (ADR-0021 D6).");
         Assert.Equal(golden, actual);
+    }
+
+    /// <summary>Path of the golden list in the source tree that contains the given directory.</summary>
+    public static string FindGoldenList(string startDirectory)
+    {
+        // The golden list is read from the source tree, so that the reviewed file is the one compared. It is
+        // searched upwards from the build output: caller file paths are rewritten by deterministic builds.
+        var found = SelfAndAncestors(new DirectoryInfo(startDirectory))
+            .Select(root => Path.Combine(root.FullName, "tests", "Simulation.Tests", "Arquitectura", GoldenFileName))
+            .FirstOrDefault(File.Exists);
+
+        Assert.True(found is not null, $"No {GoldenFileName} in the source tree above {startDirectory}");
+        return found;
+    }
+
+    private static IEnumerable<DirectoryInfo> SelfAndAncestors(DirectoryInfo directory)
+    {
+        for (var current = directory; current is not null; current = current.Parent)
+        {
+            yield return current;
+        }
+    }
+
+    private static string RecordedVersion(IReadOnlyList<string> goldenFile)
+    {
+        Assert.True(
+            goldenFile.Count > 0 && goldenFile[0].StartsWith(VersionPrefix, StringComparison.Ordinal),
+            $"The golden list must start with the line \"{VersionPrefix}<ModApiInfo.Version>\" (ADR-0021 D6).");
+
+        return goldenFile[0][VersionPrefix.Length..];
     }
 
     private static IEnumerable<string> DescribeType(Type type)
@@ -198,20 +246,36 @@ internal static class ModApiSurface
     private static string Parameter(ParameterInfo parameter)
     {
         var type = parameter.ParameterType;
-        var passing = parameter.IsDefined(typeof(ParamArrayAttribute), false) ? "params " : string.Empty;
-        if (type.IsByRef)
+        var valueType = type.IsByRef ? type.GetElementType()! : type;
+
+        return $"{Passing(parameter)}{valueType} {parameter.Name}{DefaultSuffix(parameter)}";
+    }
+
+    private static string Passing(ParameterInfo parameter)
+    {
+        if (!parameter.ParameterType.IsByRef)
         {
-            passing = parameter.IsOut ? "out " : parameter.IsIn ? "in " : "ref ";
-            type = type.GetElementType()!;
+            return parameter.IsDefined(typeof(ParamArrayAttribute), false) ? "params " : string.Empty;
         }
 
-        var fallback = parameter.HasDefaultValue
-            ? " = " + (Convert.ToString(parameter.DefaultValue, CultureInfo.InvariantCulture) is { Length: > 0 } text
-                ? text
-                : "default")
-            : string.Empty;
+        if (parameter.IsOut)
+        {
+            return "out ";
+        }
 
-        return $"{passing}{type} {parameter.Name}{fallback}";
+        return parameter.IsIn ? "in " : "ref ";
+    }
+
+    private static string DefaultSuffix(ParameterInfo parameter)
+    {
+        if (!parameter.HasDefaultValue)
+        {
+            return string.Empty;
+        }
+
+        var text = Convert.ToString(parameter.DefaultValue, CultureInfo.InvariantCulture);
+
+        return " = " + (string.IsNullOrEmpty(text) ? "default" : text);
     }
 
     private static string GenericSuffix(Type[] arguments)
@@ -222,6 +286,24 @@ internal static class ModApiSurface
     }
 
     private static string GenericParameter(Type argument)
+    {
+        var declaration = Variance(argument.GenericParameterAttributes) + argument.Name;
+        var constraints = Constraints(argument);
+
+        return constraints.Count == 0 ? declaration : $"{declaration} : {string.Join(", ", constraints)}";
+    }
+
+    private static string Variance(GenericParameterAttributes attributes)
+    {
+        if (attributes.HasFlag(GenericParameterAttributes.Covariant))
+        {
+            return "out ";
+        }
+
+        return attributes.HasFlag(GenericParameterAttributes.Contravariant) ? "in " : string.Empty;
+    }
+
+    private static List<string> Constraints(Type argument)
     {
         var attributes = argument.GenericParameterAttributes;
         var isStruct = attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint);
@@ -246,12 +328,6 @@ internal static class ModApiSurface
             constraints.Add("new()");
         }
 
-        var variance = attributes.HasFlag(GenericParameterAttributes.Covariant) ? "out "
-            : attributes.HasFlag(GenericParameterAttributes.Contravariant) ? "in "
-            : string.Empty;
-
-        return constraints.Count == 0
-            ? variance + argument.Name
-            : $"{variance}{argument.Name} : {string.Join(", ", constraints)}";
+        return constraints;
     }
 }
