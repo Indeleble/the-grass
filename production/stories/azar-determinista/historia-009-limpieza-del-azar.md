@@ -1,7 +1,7 @@
 # Historia 009: Limpieza del azar
 
 > **Épica**: azar-determinista (`production/epics/azar-determinista.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -88,3 +88,16 @@ El generador actual pasa todas las medidas nuevas de la batería sin tocar ni é
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: soak aplazado hasta que exista SimCli (NOT ASSESSED, aceptada por el usuario); sin /story-readiness y 7 archivos de código y tests (permiso del usuario, 2026-12-05); constructor de `RollPurpose` interno frente al esquema de ADR-0005, que no se toca (documento aprobado) · **Evidencias**: `RollPurposeRegistryTests`, `KeyedDistributionsTests`, `KeyedRandomStatisticsTests`; tras `git merge main`, `dotnet test tests/Simulation.Tests` 1704 pasan, 0 fallan; build sin warnings y format sin cambios; test (4101fa3) antes que implementación (5e66a31), refactor aparte (114af79); sin soak
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (en la sesión de desarrollo), sin cambios obligatorios. Arreglada la sugerencia de la batería repetida: `KeyedRandomStatisticsTests` comparte una ejecución (`KeyedBatteryRun`) y la clase pasa de 19 s a 7 s, sin cambiar comprobaciones, umbrales ni valores. `default(RollPurpose)` queda como TD-110; las demás sugerencias (correlación desde una sola clave base y desfase 1, guardas por reflexión que no cubren una futura fábrica, antidiagonales sin medir), descartadas por el usuario · **Captura revisada por**: N/A
+**Deuda**: resueltas TD-014, TD-044, TD-045, TD-058, TD-059 y TD-060; nueva TD-110
+
+## Decisiones fuera del diseño
+- La sobrecarga `RollPurposeRegistry.Validate(textIds, hash)` pasa a interna (`RollPurposeRegistry.cs`) · se queda, 2026-12-05
+- Cola baja del ji cuadrado en 179,4 (`StatisticalBattery.cs`) · se queda, 2026-12-05
+- «Bits bajos»: los 8 de menor peso, con los límites de los altos (`StatisticalBattery.cs`) · se queda, 2026-12-05
+- «Pares diagonales»: las 6 parejas de componentes, solo correlación; la tercera palabra parte de 0 (`StatisticalBattery.cs`) · se queda, 2026-12-05
+- `KeyAxis` pasa a `KeyAxes` (`[Flags]`) y `Measurement` dice qué comprobación es (`StatisticalBattery.cs`) · se queda, 2026-12-05
+- Sin subagentes: implementó y revisó la propia sesión · se queda, 2026-12-05
