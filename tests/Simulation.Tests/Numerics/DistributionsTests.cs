@@ -16,6 +16,10 @@ public class DistributionsTests
     // Absolute error required by CA-N009-2 and CA-N009-3 (ADR-0004, validation criterion 4).
     private const double Tolerance = 1e-6;
 
+    // Technical tolerance of the test for the geometry of a ring point, relative to a turn, an area or a radius.
+    // The narrowest ring of the sample, 1999-2000, loses about six digits to cancellation.
+    private const decimal RingTolerance = 1e-11m;
+
     private const int SampleSize = 64;
 
     // Fixed odd multiplier (2^64 / golden ratio): well spread 64-bit patterns without any source of randomness.
@@ -190,6 +194,52 @@ public class DistributionsTests
         }
     }
 
+    // The next three judge the point by what it must mean, without recomputing it as the implementation does.
+    // Spread evenly over the area: the share of the ring's area inside the radius is the draw itself.
+    [Fact]
+    public void RingPoint_ShareOfTheRingAreaInsideTheRadius_IsTheRadiusDraw()
+    {
+        foreach (var (angleBits, radiusBits, min, max) in RingArguments())
+        {
+            decimal radius = DecimalReference.FromDouble(Distributions.RingPoint(angleBits, radiusBits, min, max).Radius);
+            decimal inner = SquareOf(min);
+            decimal share = ((radius * radius) - inner) / (SquareOf(max) - inner);
+
+            Assert.InRange(
+                share - DecimalReference.FromDouble(Distributions.Unit(radiusBits)), -RingTolerance, RingTolerance);
+        }
+    }
+
+    // System.Math is an independent witness of the direction. A point on the centre has none.
+    [Fact]
+    public void RingPoint_DirectionOfTheCoordinates_IsTheDrawnShareOfATurn()
+    {
+        foreach (var (angleBits, radiusBits, min, max) in RingArguments())
+        {
+            RingOffset point = Distributions.RingPoint(angleBits, radiusBits, min, max);
+            if (point.Radius == 0.0)
+            {
+                continue;
+            }
+
+            double difference = (Math.Atan2(point.Y, point.X) / TwoPi) - Distributions.Unit(angleBits);
+
+            // Whole turns apart is the same direction.
+            Assert.InRange(difference - Math.Round(difference), -(double)RingTolerance, (double)RingTolerance);
+        }
+    }
+
+    [Fact]
+    public void RingPoint_DistanceOfTheCoordinatesFromTheCentre_IsTheRadius()
+    {
+        foreach (var (angleBits, radiusBits, min, max) in RingArguments())
+        {
+            RingOffset point = Distributions.RingPoint(angleBits, radiusBits, min, max);
+
+            Assert.Equal(point.Radius, Math.Sqrt((point.X * point.X) + (point.Y * point.Y)), (double)RingTolerance * max);
+        }
+    }
+
     [Fact]
     public void RingPoint_RadiusStaysBetweenTheTwoRadii()
     {
@@ -294,6 +344,8 @@ public class DistributionsTests
     private static IEnumerable<(ulong AngleBits, ulong RadiusBits, double Min, double Max)> RingArguments() =>
         VectorBits().SelectMany(b => Rings.SelectMany(
             r => new[] { (b, ~b * BitSpread, r.Min, r.Max), (~b, b, r.Min, r.Max) }));
+
+    private static decimal SquareOf(double x) => DecimalReference.FromDouble(x) * DecimalReference.FromDouble(x);
 
     // ln of a positive decimal: the rounding to double is corrected to first order.
     private static decimal LogOf(decimal x)
