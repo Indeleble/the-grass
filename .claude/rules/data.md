@@ -9,5 +9,6 @@ paths:
 - Cada archivo lleva su versión de esquema. Un cambio de esquema exige una migración y se anota en el informe de la historia.
 - Los datos no contienen lógica: las fórmulas se parametrizan (coeficientes, puntos de una curva). Un lenguaje de expresiones solo entra con un ADR.
 - Un test valida todos los archivos de esta carpeta contra su esquema.
+- Una referencia a un ID de otra tabla se declara en el esquema del campo con `x-ref: "<tabla>"`, y la carga comprueba que el ID existe.
 - Un cambio de un valor de balance se anota en el informe de la historia y no se hace sin la revisión del economy-designer o del systems-designer. Si el valor sale de una especificación aprobada, primero `/propagate-design-change`.
 - Solo se saca a datos lo que un diseñador o un modder querría cambiar razonablemente.

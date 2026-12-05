@@ -37,7 +37,7 @@ public sealed partial class RollPurposeRegistry
         Validate(textIds, static textId => StableHash.OfText(textId));
 
     /// <summary>Same validation with another hash, so that a collision can be provoked.</summary>
-    public static RollPurposeRegistry Validate(IEnumerable<string> textIds, Func<string, ulong> hash)
+    internal static RollPurposeRegistry Validate(IEnumerable<string> textIds, Func<string, ulong> hash)
     {
         // Ordinal order, so that the error reported does not depend on the order of declaration.
         var sorted = textIds.Order(StringComparer.Ordinal).ToList();

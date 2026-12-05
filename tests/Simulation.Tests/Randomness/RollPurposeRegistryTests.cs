@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using TheGrass.Simulation.Randomness;
 using Xunit;
 
@@ -207,6 +208,28 @@ public class RollPurposeRegistryTests
 
         Assert.Contains($"'{Founder}' and 'mod:a/n'", error.Message, StringComparison.Ordinal);
         Assert.Throws<KeyNotFoundException>(() => registry.Get("mod:a/n"));
+    }
+
+    // Structural guards: outside Simulation, only the registry can give a purpose its hash. These tests can
+    // still build one, because the assembly is visible to them.
+    [Fact]
+    public void RollPurpose_HasNoPublicConstructorNorSetter()
+    {
+        var purpose = typeof(RollPurpose);
+
+        Assert.Empty(purpose.GetConstructors());
+        Assert.All(purpose.GetProperties(), property => Assert.Null(property.GetSetMethod()));
+        Assert.Empty(purpose.GetFields());
+    }
+
+    [Fact]
+    public void Registry_HasNoPublicMethodThatTakesAHashFunction()
+    {
+        var parameters = typeof(RollPurposeRegistry)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance)
+            .SelectMany(method => method.GetParameters());
+
+        Assert.DoesNotContain(parameters, parameter => parameter.ParameterType == typeof(Func<string, ulong>));
     }
 
     private static ulong CollidingHash(string textId) => 42UL;

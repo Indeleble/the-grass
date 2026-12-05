@@ -5,8 +5,8 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 | Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 19 | 17 | 2 | 0 | Lista |
-| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 9 | 8 | 1 | 0 | Lista |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 20 | 11 | 9 (4) | 0 | Lista |
+| [Azar determinista por clave](azar-determinista.md) | Base | transversal | 9 | 9 | 0 | 0 | Hecha |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 22 | 12 | 10 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 0 | 15 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 25 | 4 | 21 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
@@ -15,7 +15,7 @@ Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versione
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 0 | 14 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 0 | 13 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **171** | **46** | **119 (6)** | **6** | |
+| **Total** | | | **173** | **48** | **119 (6)** | **6** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
