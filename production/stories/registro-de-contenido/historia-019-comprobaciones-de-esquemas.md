@@ -1,13 +1,13 @@
 # Historia 019: Huecos en las comprobaciones de esquemas
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-019-comprobaciones-de-esquemas
+> **Rama**: sesion/dev-contenido-019
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -33,7 +33,8 @@
 
 ## Notas de implementación
 - Origen: triaje de deuda del 2026-12-04.
-- Son 7 archivos: antes de `/dev-story` hace falta el permiso del usuario; sin él, TD-035 y TD-054 se separan.
+- Permiso del usuario (2026-12-05): la historia puede tocar hasta 8 archivos entre código y tests, incluido `src/Content/ErrorMessages.cs`. TD-035 y TD-054 se quedan.
+- En `ErrorMessages.cs` solo se añaden textos nuevos, sin reordenar: la rama de registro-de-contenido 009 también añade textos.
 
 ## Fuera de alcance
 - TD-055 (agua y listas de cantidades): espera a los primeros esquemas con cantidades.
@@ -43,6 +44,7 @@
 - src/Content/SchemaTree.cs
 - src/Content/ParameterOwnership.cs
 - src/Content/QuantityConverter.cs
+- src/Content/ErrorMessages.cs
 - tests/Simulation.Tests/Datos/SchemaConventionsTests.cs
 - tests/Simulation.Tests/Datos/ParameterOwnershipTests.cs
 - tests/Simulation.Tests/Datos/QuantityConverterTests.cs
@@ -53,6 +55,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SchemaConventionsTests|FullyQualifiedName~ParameterOwnershipTests|FullyQualifiedName~QuantityConverterTests"`
+```
+CA-RC019-1  Check_FlowOfWorldClass_IsReported [FAIL] (6 casos)
+CA-RC019-2  TryDuration_FieldNamedAsAFlow_Throws(field: "velocidad_m_s") [FAIL]  Assert.Throws() Failure: No exception was thrown (7 casos)
+            TryVolume_FieldNamedAsAQuotient_Throws [FAIL]
+CA-RC019-3  Check_NumericFieldWithoutClass_IsReported / Check_NestedNumericField_IsNamedByItsPath [FAIL]  Actual: [] (8 casos)
+CA-RC019-4  Check_CitationMarkOnSomethingThatIsNotText_IsRejected [FAIL]  Actual: [] (8 casos)
+CA-RC019-5  Check_InvalidPatternInPatternProperties_GivesAnErrorInsteadOfThrowing [FAIL]
+            System.Text.RegularExpressions.RegexParseException : Invalid pattern '(' at offset 1. Not enough )'s.
+            Check_InvalidPatternInADefinition_IsReported [FAIL]  Actual: []
+CA-RC019-6  Check_BranchRefiningAClassifiedField_Passes / Check_FieldClassifiedByAPartThatAlwaysApplies_Passes /
+            Check_BranchRefiningWithAnotherClass_IsReported [FAIL]
+Con error! - Con error: 44, Superado: 111, Total: 155
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

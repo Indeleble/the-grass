@@ -159,6 +159,58 @@ public class ParameterOwnershipTests
             report.Errors.Select(error => $"{error.File}:{error.Key}"));
     }
 
+    // CA-RC019-4
+    [Theory]
+    [InlineData("\"properties\": { \"k\": { \"type\": \"integer\", \"x-cita\": true } }", "k")]
+    [InlineData("\"properties\": { \"k\": { \"type\": \"array\", \"items\": { \"type\": \"string\" }, \"x-cita\": true } }", "k")]
+    [InlineData("\"properties\": { \"k\": { \"x-cita\": true } }", "k")]
+    [InlineData("\"properties\": { \"k\": { \"type\": [\"string\", \"null\"], \"x-cita\": true } }", "k")]
+    [InlineData("\"properties\": { \"k\": { \"anyOf\": [{ \"type\": \"null\" }, { \"type\": \"string\" }], \"x-cita\": true } }", "k")]
+    [InlineData("\"properties\": { \"k\": { \"items\": { \"type\": \"object\", \"x-cita\": true } } }", "k")]
+    [InlineData("\"$defs\": { \"d\": { \"type\": \"number\", \"x-cita\": true } }", "$defs.d")]
+    [InlineData("\"type\": \"object\", \"x-cita\": true", "$")]
+    public void Check_CitationMarkOnSomethingThatIsNotText_IsRejected(string members, string key)
+    {
+        var report = Check([Read("a.schema.json", $"{{ \"x-duena\": \"a\", {members} }}")]);
+
+        Assert.Equal([$"a.schema.json:1 [{key}] «x-cita» solo vale en un campo de tipo «string»"], Texts(report));
+    }
+
+    // CA-RC019-4: the boundary. The type may be written in another part that always applies.
+    [Theory]
+    [InlineData("\"properties\": { \"k\": { \"$ref\": \"#/$defs/d\", \"x-cita\": true } }, \"$defs\": { \"d\": { \"type\": \"string\" } }")]
+    [InlineData("\"properties\": { \"k\": { \"type\": \"string\" } }, \"then\": { \"properties\": { \"k\": { \"x-cita\": true } } }")]
+    [InlineData("\"properties\": { \"k\": { \"type\": \"integer\", \"x-cita\": false } }")]
+    public void Check_CitationMarkOnText_Passes(string members)
+    {
+        Assert.Empty(Texts(Check([Read("a.schema.json", $"{{ \"x-duena\": \"a\", {members} }}")])));
+    }
+
+    // CA-RC019-5: the data walks through the broken pattern, which is where it used to throw.
+    [Fact]
+    public void Check_InvalidPatternInPatternProperties_GivesAnErrorInsteadOfThrowing()
+    {
+        var schema = Read("a.schema.json", "{ \"x-duena\": \"a\", \"properties\": { \"k\": { \"patternProperties\": {\n \"(\": {},\n \"^a\": { \"type\": \"string\", \"x-cita\": true } } } } }");
+
+        var report = Check([schema], Data("a.jsonc", "{ \"k\": { \"ab\": \"x.y\" } }", schema));
+
+        Assert.Equal(
+            [
+                "a.jsonc:1 [k.ab] la clave citada «x.y» no existe",
+                "a.schema.json:2 [k] expresión no válida en «patternProperties» («(»)",
+            ],
+            Texts(report));
+    }
+
+    // CA-RC019-5: also where no data walks.
+    [Fact]
+    public void Check_InvalidPatternInADefinition_IsReported()
+    {
+        var report = Check([Read("a.schema.json", "{ \"x-duena\": \"a\", \"$defs\": { \"d\": { \"patternProperties\": { \"[\": {} } } } }")]);
+
+        Assert.Equal(["a.schema.json:1 [$defs.d] expresión no válida en «patternProperties» («[»)"], Texts(report));
+    }
+
     private static ConventionReport CheckWork(string member)
     {
         var work = Read("trabajo.schema.json", WorkSchema);
