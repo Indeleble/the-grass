@@ -184,6 +184,9 @@ internal static class TextHolders
 // One method body, with its tokens resolved in the generic context of that method.
 internal sealed class MethodIl(MethodBase method, MethodBody body)
 {
+    public static readonly MethodInfo PlainComparerHash =
+        typeof(IEqualityComparer).GetMethod(nameof(GetHashCode), [typeof(object)])!;
+
     private static readonly MethodInfo ObjectHashCode = typeof(object).GetMethod(nameof(GetHashCode))!;
 
     public MethodBase Method { get; } = method;
@@ -211,6 +214,9 @@ internal sealed class MethodIl(MethodBase method, MethodBody body)
     public bool IsObjectHashCall(Instruction instruction) =>
         NamesAMethodToRun(instruction) && ResolveMethod(instruction).Equals(ObjectHashCode);
 
+    public bool IsPlainComparerHashCall(Instruction instruction) =>
+        NamesAMethodToRun(instruction) && ResolveMethod(instruction).Equals(PlainComparerHash);
+
     private Type[]? TypeArguments() => Method.DeclaringType?.GetGenericArguments();
 
     private Type[]? MethodArguments() => Method.IsGenericMethod ? Method.GetGenericArguments() : null;
@@ -221,9 +227,6 @@ internal sealed class MethodIl(MethodBase method, MethodBody body)
 // are null.
 file sealed class ReceiverTracker(MethodIl code, FieldContents fields)
 {
-    private static readonly MethodInfo PlainInterfaceHash =
-        typeof(IEqualityComparer).GetMethod(nameof(GetHashCode), [typeof(object)])!;
-
     private readonly MethodIl _code = code;
     private readonly FieldContents _fields = fields;
 
@@ -286,14 +289,14 @@ file sealed class ReceiverTracker(MethodIl code, FieldContents fields)
 
         var called = _code.ResolveMethod(instruction);
 
-        return called.Equals(PlainInterfaceHash)
+        return called.Equals(MethodIl.PlainComparerHash)
             || (called is MethodInfo { IsStatic: false, Name: nameof(GetHashCode) } && called.GetParameters().Length == 0);
     }
 
     private string? TextHashedBy(Instruction instruction)
     {
         var called = _code.ResolveMethod(instruction);
-        if (called.Equals(PlainInterfaceHash))
+        if (called.Equals(MethodIl.PlainComparerHash))
         {
             // The text is the argument. A delegate does not have it yet and may be given one anywhere.
             var passesIt = instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt;

@@ -79,7 +79,8 @@ internal static class GenericTextHashes
     }
 
     // The hashes written in the body itself. T.GetHashCode() compiles to a constrained or boxed call on
-    // System.Object, and a comparer names the type that it hashes.
+    // System.Object, a value given to the non-generic comparer is boxed just before, and a generic
+    // comparer names the type that it hashes.
     private static IEnumerable<Type> ParametersHashedIn(MethodIl code)
     {
         // The one that the compiler writes for a record is reported where somebody asks for it.
@@ -88,9 +89,10 @@ internal static class GenericTextHashes
             return [];
         }
 
-        var ofObject =
+        var ofValues =
             from pair in code.Instructions.Zip(code.Instructions.Skip(1))
-            where pair.First.OpCode is ILOpCode.Constrained or ILOpCode.Box && code.IsObjectHashCall(pair.Second)
+            where (pair.First.OpCode is ILOpCode.Constrained or ILOpCode.Box && code.IsObjectHashCall(pair.Second))
+                || (pair.First.OpCode == ILOpCode.Box && code.IsPlainComparerHashCall(pair.Second))
             select code.ResolveType(pair.First);
 
         var ofComparers =
@@ -100,7 +102,7 @@ internal static class GenericTextHashes
             where compared is not null
             select compared;
 
-        return ofObject.Concat(ofComparers).SelectMany(TextHolders.TypeParametersHashedWith);
+        return ofValues.Concat(ofComparers).SelectMany(TextHolders.TypeParametersHashedWith);
     }
 
     private static MethodBase DefinitionOf(MethodBase called) => called.Module.ResolveMethod(called.MetadataToken)!;
