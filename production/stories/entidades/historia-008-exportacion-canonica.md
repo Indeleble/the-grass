@@ -1,13 +1,13 @@
 # Historia 008: Exportación canónica de las tablas al hash
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/entidades-008-exportacion-canonica
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-entidades-008
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), mismo estado al cargar; criterios de ADR-0006
@@ -19,7 +19,7 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: entidades en orden de id; escritor canónico; cada sistema exporta sus columnas.
+- Obligatorio: entidades en orden de id; escritor canónico; cada sistema exporta sus columnas; contenido como ordinal sobre una lista de IDs de texto; contador por tabla que se exporta; ids `long`; índices derivados fuera.
 - Prohibido: guardar enteros de carga, filas o índices.
 - Límite: sin presupuesto propio; MB/s anotados.
 
@@ -46,6 +46,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+```
+dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TableExportTests|FullyQualifiedName~ContentRefColumnTests|FullyQualifiedName~CanonicalBlockTests"
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Entities.TableExport.WriteOwnedRows[TId](...)   (y WriteRows)
+  at TheGrass.Simulation.Entities.ContentRefColumn.Write[TContent](...)
+Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.InvalidOperationException) | typeof(System.ArgumentException)
+Actual:   typeof(System.NotImplementedException)
+  at TheGrass.Simulation.Hashing.CanonicalBlock.WriteBlock[T](...)
+Con error: 33, Superado: 0, Omitido: 0, Total: 33
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
