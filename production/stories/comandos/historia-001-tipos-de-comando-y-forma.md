@@ -1,13 +1,13 @@
 # Historia 001: Tipos de comando, registro y validación de forma
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/comandos-001-tipos-de-comando-y-forma
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-comandos-001
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8 y 10; criterios de ADR-0003 (D1, D2 a, D10)
@@ -50,11 +50,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation.Tests.Commands" --logger "console;verbosity=minimal"`, solo con firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Commands.CommandTypeRegistry.Register[TCommand,TOwner](...)
+Assert.Throws() Failure: Exception type was not an exact match
+  Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)
+Con error: 35, Superado: 1, Omitido: 0, Total: 36
+```
+Fallan los tests de registro, forma y parseo. El superado es `Defaults_MeanPlayerFirstEmitterAndNoReason`: el significado de los `default` es la propia declaración de los tipos, necesaria para compilar.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-001-ratio-exacto.md; production/stories/registro-de-contenido/historia-001-registro-por-id.md
-- Condición previa (permiso del usuario, no concedido): crear las carpetas nuevas `src/Simulation/Commands/` y `tests/Simulation.Tests/Commands/`.
+- Condición previa (permiso del usuario, concedido el 2026-12-05): crear las carpetas nuevas `src/Simulation/Commands/` y `tests/Simulation.Tests/Commands/`.
 - Desbloquea: historias 002, 006 y 010 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
