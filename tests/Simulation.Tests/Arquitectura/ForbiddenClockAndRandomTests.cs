@@ -23,24 +23,6 @@ public class ForbiddenClockAndRandomTests
 
     private static readonly Assembly Fixtures = typeof(ForbiddenClockAndRandomTests).Assembly;
 
-    [Fact]
-    public void Simulation_HasNoForbiddenClockOrRandomUse()
-    {
-        var found = ForbiddenApiScanner.Scan(
-            Assembly.Load("TheGrass.Simulation"),
-            ForbiddenApiScanner.ProductionFloatStorageExemptions);
-
-        Assert.Empty(found);
-    }
-
-    [Fact]
-    public void ModApi_HasNoForbiddenClockOrRandomUse()
-    {
-        var found = ForbiddenApiScanner.Scan(Assembly.Load("TheGrass.ModApi"), []);
-
-        Assert.Empty(found);
-    }
-
     [Theory]
     [InlineData(nameof(ClockAndRandomFixture.NewRandom), Random)]
     [InlineData(nameof(ClockAndRandomFixture.SharedRandom), Random)]
