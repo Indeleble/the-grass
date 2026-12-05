@@ -30,6 +30,7 @@
 - [ ] Parseo: horas `"hh:mm"` como en la historia 004; un decimal con más de 3 cifras se rechaza; todos los errores en una pasada.
 
 ## Notas de implementación
+- De la 004 (2026-12-05): la validación del máximo de F4 contra `pasos_por_s_max` necesita las franjas y no se hizo allí; comprobar que esta historia la recoge.
 - CA-56 y la frase «la validación comprueba la latencia en todas las velocidades» de la regla 11 quedan superadas por la excepción de tramos largos (ADR-0002 D9): a 0,1x y 0,25x no se valida. `[PREGUNTA: aplicada la recomendada: manda ADR-0002 D9; proponer la corrección de CA-56 por /propagate-design-change]`
 - CA-32 se lee con cinco velocidades (nota de `pruebas.md`).
 

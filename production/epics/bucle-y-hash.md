@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (7 hechas; 20 listas: 19 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (8 hechas; 19 listas: 18 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -44,7 +44,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 001 | [Escritor canónico y hash por sistema](../stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md) · M | Lógica | Hecha | 0002, 0004 |
 | 002 | [Reloj y calendario en enteros](../stories/bucle-y-hash/historia-002-reloj-y-calendario.md) · M | Lógica | Hecha | 0002, 0004 |
 | 003 | [Días naturales y factor de calendario](../stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md) · S | Lógica | Hecha | 0002, 0004 |
-| 004 | [Datos de tiempo del mundo](../stories/bucle-y-hash/historia-004-datos-de-tiempo-del-mundo.md) · M | Datos | Lista | 0002, 0007 |
+| 004 | [Datos de tiempo del mundo](../stories/bucle-y-hash/historia-004-datos-de-tiempo-del-mundo.md) · M | Datos | Hecha | 0002, 0007 |
 | 005 | [Descriptores y orden de procesos](../stories/bucle-y-hash/historia-005-orden-de-procesos.md) · M | Lógica | Hecha | 0002 |
 | 006 | [Fases del paso](../stories/bucle-y-hash/historia-006-fases-del-paso.md) · M | Integración | Lista | 0002, 0003 |
 | 007 | [Anuncios y fase del reloj](../stories/bucle-y-hash/historia-007-anuncios-y-fase-del-reloj.md) · S | Lógica | Lista | 0002 |
