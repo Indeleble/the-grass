@@ -282,6 +282,33 @@ public class ParameterOwnershipTests
         Assert.Equal([$"a.jsonc:1 [{key}] la clave citada «x.y» no existe"], Texts(report));
     }
 
+    // TD-109: the branch is judged with the references of its own file, whatever "$id" the file takes.
+    [Theory]
+    [InlineData("")]
+    [InlineData("\"$id\": \"https://example.invalid/a.schema.json\", ")]
+    public void Check_BranchThatRefersWithinItsFile_IsJudged(string id)
+    {
+        var schema = Read("a.schema.json", $$"""
+            { {{id}} "x-duena": "a", "properties": { "k": { "anyOf": [ { "$ref": "#/$defs/cita" }, { "$ref": "#/$defs/nada" } ] } },
+              "$defs": { "cita": { "type": "string", "x-cita": true }, "nada": { "const": "ninguno" } } }
+            """);
+
+        Assert.Empty(Texts(Check([schema], Data("a.jsonc", "{ \"k\": \"ninguno\" }", schema))));
+        Assert.Single(Texts(Check([schema], Data("b.jsonc", "{ \"k\": \"x.y\" }", schema))));
+    }
+
+    // A branch that refers only to itself cannot be judged: it must neither hang nor drop the other marks.
+    [Fact]
+    public void Check_BranchThatOnlyRefersToItself_DoesNotHang()
+    {
+        var schema = Read("a.schema.json", """
+            { "x-duena": "a", "properties": { "k": { "anyOf": [ { "$ref": "#/$defs/ciclo" }, { "type": "string", "x-cita": true } ] } },
+              "$defs": { "ciclo": { "$ref": "#/$defs/ciclo" } } }
+            """);
+
+        Assert.Single(Texts(Check([schema], Data("a.jsonc", "{ \"k\": \"x.y\" }", schema))));
+    }
+
     private static ConventionReport CheckField(string field, string value)
     {
         var schema = Read("a.schema.json", $$"""{ "x-duena": "a", "properties": { "k": {{field}} } }""");

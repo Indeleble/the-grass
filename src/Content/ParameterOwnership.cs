@@ -80,11 +80,13 @@ public static class ParameterOwnership
     {
         var report = new FileReport(data.Content.File, data.Content.Document);
         return
-            from value in new SchemaTree(data.Schema).Describe(data.Content.Document.Root)
-            let cited = SchemaTree.TextOf(value.Node)
-            where cited is not null && value.Schemas.Any(IsCitation) && !citable.Contains(cited)
-            select report.At(value.Pointer, ErrorMessages.UnknownCitation(cited));
+            from written in new DataDescription(new SchemaTree(data.Schema)).Texts(data.Content.Document.Root)
+            where written.Reading.Marks(CitationOf).Any() && !citable.Contains(written.Text)
+            select report.At(written.Pointer, ErrorMessages.UnknownCitation(written.Text));
     }
+
+    /// <returns>The keyword if the subschema is marked as a citation; null otherwise.</returns>
+    internal static string? CitationOf(Subschema schema) => IsCitation(schema) ? CitationKeyword : null;
 
     private static bool IsCitation(Subschema schema) => SchemaTree.IsMarked(schema.Node, CitationKeyword);
 
