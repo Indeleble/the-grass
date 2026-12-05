@@ -1,7 +1,7 @@
 # Historia 026: Deuda del orden de procesos
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -66,21 +66,29 @@ Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth              Assert.Throws
 - Implementada y revisada por la propia sesión, sin subagentes (ahorro de tokens).
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] TD-086, tabla fase → cadencias: fases 1, 2, 4 y 6, solo `EveryStep`; fase 3, `DayClose` o `DeferredDayClose`; fase 5, `EveryStep` (reloj) o `DayClose` (clima). ADR-0002 no fija las de las fases 1, 4 y 6; los mods de la fase 4 no declaran procesos en el MVP (ADR-0021).
-- [PREGUNTA: aplicada la recomendada] TD-087: en la fase 3 se rechaza cualquier arista entre las dos cadencias, también la de un diferido «después de» un cierre del día (el tiempo ya la cumple, pero no la arista). Consecuencia: `caminos.reinicio_estacion`, que va después de la evaluación de Inundado, tendrá que declararse diferido, y el paso diario de hidrología, repartirse en un proceso del cierre y otro diferido con identificadores distintos.
+- TD-086 (confirmada por el usuario, 2026-12-05), tabla fase → cadencias: fases 1, 2, 4 y 6, solo `EveryStep`; fase 3, `DayClose` o `DeferredDayClose`; fase 5, `EveryStep` (reloj) o `DayClose` (clima). ADR-0002 no fija las de las fases 1, 4 y 6; los mods de la fase 4 no declaran procesos en el MVP (ADR-0021).
+- TD-087 (confirmada por el usuario, 2026-12-05): en la fase 3 se rechaza cualquier arista entre las dos cadencias, también la de un diferido «después de» un cierre del día (el tiempo ya la cumple, pero no la arista). Consecuencia: `caminos.reinicio_estacion`, que va después de la evaluación de Inundado, tendrá que declararse diferido, y el paso diario de hidrología, repartirse en un proceso del cierre y otro diferido con identificadores distintos.
 - TD-084: la igualdad compara las aristas en el orden declarado; el código hash sale solo del identificador, con el hash estable.
 - TD-085 y TD-086 se rechazan en el constructor (`ArgumentException`); TD-087, al construir el orden (`InvalidOperationException`).
 
 ## Preguntas abiertas
-- [PREGUNTA: aplicada la recomendada] La tabla fase → cadencias de TD-086.
-- [PREGUNTA: aplicada la recomendada] El alcance del rechazo de TD-087 (las dos direcciones).
+Ninguna. La tabla fase → cadencias de TD-086 y el alcance del rechazo de TD-087 (las dos direcciones) quedan confirmados por el usuario (2026-12-05); la principal añade una nota en ADR-0002.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-005-orden-de-procesos.md
 - Desbloquea: nada; las historias 006 y 009 la dan por hecha
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [x] /revisar-codigo aprobado (2026-12-05, APPROVED WITH SUGGESTIONS).
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: no existe SimCli; desviación aceptada.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado (2026-12-05, APPROVED WITH SUGGESTIONS, sin cambios obligatorios).
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado (no existe SimCli) y /story-readiness no ejecutado, ambas aceptadas por el usuario · **Evidencias**: `dotnet build` sin warnings; `dotnet test tests/Simulation.Tests` 1781 de 1781; `dotnet format --verify-no-changes` sin cambios; el commit `test(bucle-026)` (87eb54a) precede al `feat` (ef7da17) y el refactor va aparte (c8857fe); sin soak ni captura
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (ejecutado en la sesión de desarrollo), sin cambios obligatorios. Sugerencia 1 (lista dorada con cadencias que no son las reales): la principal la anota en la historia 009. Sugerencia 2: descartada · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- TD-086: tabla fase → cadencias (`src/Simulation/Loop/ProcessDescriptor.cs`) · se queda, confirmada por el usuario, 2026-12-05
+- TD-087: se rechaza en la fase 3 cualquier arista entre `DayClose` y `DeferredDayClose`, en las dos direcciones (`src/Simulation/Loop/ProcessSchedule.cs`) · se queda, confirmada por el usuario, 2026-12-05
+- TD-084: la igualdad compara las aristas en el orden declarado y el código hash sale solo del identificador (`ProcessDescriptor.cs`) · se queda; sin pregunta individual, entra con el cierre pedido por el usuario, 2026-12-05
+- TD-085 y TD-086 se rechazan con `ArgumentException` en el constructor; TD-087, con `InvalidOperationException` al construir el orden · se queda; sin pregunta individual, entra con el cierre pedido por el usuario, 2026-12-05
