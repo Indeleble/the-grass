@@ -25,6 +25,38 @@ public class ContentTableTests
         Assert.Equal(origin, table.OriginOf(id));
     }
 
+    // The casts keep these tests on the contract, which is what a command sees.
+    [Fact]
+    public void Count_TableWithEntries_IsTheNumberOfEntries()
+    {
+        Assert.Equal(3, ((IContentTable<int>)SampleTable()).Count);
+    }
+
+    [Fact]
+    public void Count_EmptyTable_IsZero()
+    {
+        Assert.Equal(0, ((IContentTable<int>)TableOf()).Count);
+    }
+
+    // 0 is also default(int), the first entry of any table that has one; -1 is ContentRefColumn.None.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    [InlineData(-1, false)]
+    [InlineData(int.MinValue, false)]
+    [InlineData(int.MaxValue, false)]
+    public void Contains_IdAroundTheEdgesOfTheTable_TellsWhetherItExists(int id, bool expected)
+    {
+        Assert.Equal(expected, ((IContentTable<int>)SampleTable()).Contains(id));
+    }
+
+    [Fact]
+    public void Contains_DefaultIdOnAnEmptyTable_IsFalse()
+    {
+        Assert.False(((IContentTable<int>)TableOf()).Contains(default));
+    }
+
     [Fact]
     public void IdOf_UnknownTextId_FailsNamingIt()
     {
@@ -148,7 +180,7 @@ public class ContentTableTests
             .Select(member => member.Name)
             .Order(StringComparer.Ordinal);
 
-        Assert.Equal(["Get", "IdOf", "OriginOf", "TextIdOf"], members);
+        Assert.Equal(["Contains", "Count", "Get", "IdOf", "OriginOf", "TextIdOf", "get_Count"], members);
     }
 
     [Fact]
