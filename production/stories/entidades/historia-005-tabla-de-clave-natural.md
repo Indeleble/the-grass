@@ -1,16 +1,16 @@
 # Historia 005: Tablas de clave natural
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-005-tabla-de-clave-natural
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-entidades-005
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
-**Especificación**: `docs/10-sistemas/ecologia/cultivos/especificacion.md` (estado: aprobado), cultivo por celda; criterios de ADR-0006
+**Especificación**: `docs/10-sistemas/agricultura/cultivos/especificacion.md` (estado: aprobado), cultivo por celda; criterios de ADR-0006
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-20; criterio 1 de ADR-0006
 **Requisitos**: TR-determinismo-005 (orden de colecciones)
 **ADR**: ADR-0006 — Almacenamiento de entidades (estado: aprobado), D4, D5

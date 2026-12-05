@@ -17,7 +17,7 @@ internal interface IAttachedColumn
 /// <remarks>
 /// Traversal rule: <see cref="Rows"/> spans every row from 0 to <see cref="Count"/>, including the
 /// ones marked for removal, and nothing guards it. Either walk the table's
-/// <see cref="EntityTable{TId}.LiveRows"/> or check <see cref="EntityTable{TId}.IsRemoved"/> while
+/// <see cref="RowTable.LiveRows"/> or check <see cref="RowTable.IsRemoved"/> while
 /// marks are pending. A span or a ref is only valid until the next add or compaction.
 /// </remarks>
 public sealed class Column<T> : IAttachedColumn
