@@ -24,10 +24,10 @@
 - Límite: dentro del presupuesto de carga (2 s el juego base, a confirmar).
 
 ## Criterios de aceptación
-- [ ] CA-33: `dias_por_estacion` = 9 y 91 se rechazan nombrándolo; 10 y 90 se aceptan.
-- [ ] CA-34: `hora_inicio_h` 05:59 y 10:01 se rechazan; 06:00 y 10:00 se aceptan; un valor no múltiplo del paso se rechaza.
-- [ ] CA-B004-1: `paso_mundo_s` que no divide 86.400 y 1.800 se rechaza nombrándolo; `pasos_por_s_max` ≤ 0 también.
-- [ ] Parseo: horas como `"hh:mm"` de `00:00` a `24:00`; se rechazan `"6:00"`, `"24:01"`, `"06:60"`, `"06:00:00"` y `""`; un error de datos entra en la lista de errores de la validación (mismo mecanismo que registro-de-contenido), sin recortar valores.
+- [x] CA-33: `dias_por_estacion` = 9 y 91 se rechazan nombrándolo; 10 y 90 se aceptan. — `Load_DaysPerSeasonOutOfRange_IsRejectedByName`, `Load_DaysPerSeasonAtItsLimits_IsAccepted`
+- [x] CA-34: `hora_inicio_h` 05:59 y 10:01 se rechazan; 06:00 y 10:00 se aceptan; un valor no múltiplo del paso se rechaza. — `Load_StartTimeOutOfRangeOrFormat_IsRejectedByName`, `Load_StartTimeAtItsLimits_IsAccepted`, `Load_StartTimeThatIsNotAMultipleOfTheStep_IsRejectedByName`, `Load_StartTimeThatIsAMultipleOfALongStep_IsAccepted`
+- [x] CA-B004-1: `paso_mundo_s` que no divide 86.400 y 1.800 se rechaza nombrándolo; `pasos_por_s_max` ≤ 0 también. — `Load_WorldStepThatDoesNotSplitTheDayAndHalfAnHour_IsRejectedByName`, `Load_WorldStepThatSplitsHalfAnHour_IsAccepted`, `Load_MaxStepsPerSecondOutOfRange_IsRejectedByName`, `Load_MaxStepsPerSecondAtItsLimits_IsAccepted`
+- [x] Parseo: horas como `"hh:mm"` de `00:00` a `24:00`; se rechazan `"6:00"`, `"24:01"`, `"06:60"`, `"06:00:00"` y `""`; un error de datos entra en la lista de errores de la validación (mismo mecanismo que registro-de-contenido), sin recortar valores. — `TryParseTimeOfDay_HoursAndMinutes_GivesSecondsOfWorld`, `TryParseTimeOfDay_AnythingElse_IsRejected`, `Load_SeveralWrongValues_ReportsThemTogether`
 
 ## Notas de implementación
 - Aquí solo los parámetros de la simulación: `paso_mundo_s`, `pasos_por_s_max`, `dias_por_estacion`, `hora_inicio_h`. Velocidades, franjas y opciones son datos de presentación (historia 015). `subpasos_por_dia_natural` y `R_h` los cargan las épicas de agua.
@@ -67,6 +67,30 @@ WorldTimeDataTests.TryParseTimeOfDay_AnythingElse_IsRejected(text: "24:01") [FAI
 Con error! - Con error: 60, Superado: 0, Omitido: 0, Total: 60
 ```
 **Verde final** (lo rellena /dev-story):
+
+```
+dotnet build TheGrass.sln --no-incremental     0 advertencias, 0 errores
+dotnet format TheGrass.sln --verify-no-changes sin cambios
+dotnet test TheGrass.sln                       Presentation.Tests 55/55 · Simulation.Tests 2396/2396
+```
+
+**Revisión de código** (2026-12-05, en la misma sesión, sin subagentes): APPROVED WITH SUGGESTIONS. Corregido: un test duplicado.
+
+## Desviaciones
+- `/soak-test` aplazado hasta que exista SimCli (decisión del usuario; desviación aceptada).
+- `/story-readiness` no se ejecutó antes de implementar.
+- Manifiesto actualizado en la historia de 2026-12-03c a 2026-12-05 (decisión del usuario). La versión de ADR-0002 coincide.
+- El esquema va en `data/partida/tiempo/`, no en `data/esquemas/` (ver «Archivos»).
+- La nota sobre TD-024 de «Notas de implementación» ya estaba resuelta por la historia 027: `Calendar` valida `startSecondOfDay`. Aquí se rechaza además en la carga, antes de que llegue al calendario.
+
+## Decisiones propias
+- Nombre de los parámetros en el `ContentSet`: `tiempo` (`WorldTimeBinding.Name`).
+- Los rangos de `dias_por_estacion` y `hora_inicio_h` (este como expresión regular) están en el esquema, no en el código.
+- La divisibilidad del paso y el múltiplo de `hora_inicio_h` son un `ICrossValidator` (`tiempo.paso`), para dar línea y clave. Quien cargue debe pasar `WorldTimeBinding.Parameters` y `WorldTimeBinding.Validator`.
+- Con un paso no válido no se añade además el error de que la hora no es múltiplo.
+- `pasos_por_s_max` no tiene máximo de diseño: el del esquema es el del entero de 32 bits.
+- `paso_mundo_s` admite `60.0` (es un entero para JSON Schema).
+- Los tres campos numéricos son `x-clase: natural`; el dueño del esquema es `tiempo`.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md; production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md; production/stories/registro-de-contenido/historia-023-parametros-sueltos-y-fallos-del-cargador.md
