@@ -98,7 +98,7 @@ public sealed class ContentLoader(
         IReadOnlyList<SourcedLayer> layers, IReadOnlyList<ReadFile> read, Dictionary<string, object> baseTables)
     {
         var layered = read.Where(file => file.Binding.Table is not null).ToList();
-        var fixedFiles = read.Except(layered).ToList();
+        var fixedFiles = read.Where(file => file.Binding.Table is null).ToList();
         var parameterData = fixedFiles.ToDictionary(
             file => file.Binding.Name, file => file.Source.Data!, StringComparer.Ordinal);
         var modded = new ModdedContent(

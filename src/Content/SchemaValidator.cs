@@ -62,8 +62,8 @@ public sealed class SchemaValidator
 
     /// <returns>
     /// Every error of the file, ordered by line and key; empty if the file is valid. A schema that is no
-    /// JSON Schema, or has an expression that does not compile, cannot judge the file: its own errors are
-    /// then the ones returned.
+    /// JSON Schema, or has an expression that does not compile or a "$ref" that leads nowhere, cannot judge
+    /// the file: its own errors are then the ones returned.
     /// </returns>
     public IReadOnlyList<ContentError> Validate(string file, JsoncDocument document)
     {
