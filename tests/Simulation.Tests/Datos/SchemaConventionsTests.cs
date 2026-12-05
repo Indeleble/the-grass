@@ -116,6 +116,30 @@ public class SchemaConventionsTests
         Assert.Equal([$"a.schema.json:1 [{key}] {NoClass}"], Texts(report));
     }
 
+    // TD-108: a block outside "$defs" is only reached through "$ref", and what it nests counts too.
+    [Theory]
+    [InlineData("{ \"properties\": { \"a\": { \"$ref\": \"#/definitions/d\" } }, \"definitions\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "definitions.d.n_s")]
+    [InlineData("{ \"properties\": { \"a\": { \"$ref\": \"#/piezas/uno\" } }, \"piezas\": { \"uno\": { \"items\": { \"$ref\": \"#/piezas/dos\" } }, \"dos\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "piezas.dos.n_s")]
+    [InlineData("{ \"$defs\": { \"d\": { \"$ref\": \"#/definitions/e\" } }, \"definitions\": { \"e\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "definitions.e.n_s")]
+    public void Check_NumberInABlockOutsideDefs_IsReported(string schema, string key)
+    {
+        var report = Check(Schema("a.schema.json", schema));
+
+        Assert.Equal([$"a.schema.json:1 [{key}] {NoClass}"], Texts(report));
+    }
+
+    // TD-108: the boundary. A block reached twice, or from inside itself, is walked once.
+    [Fact]
+    public void Check_RecursiveBlockOutsideDefs_IsWalkedOnce()
+    {
+        const string Recursive = "{ \"properties\": { \"a\": { \"$ref\": \"#/definitions/d\" }, \"b\": { \"$ref\": \"#/definitions/d\" } }, "
+            + "\"definitions\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\" }, \"hijo\": { \"$ref\": \"#/definitions/d\" } } } } }";
+
+        var report = Check(Schema("a.schema.json", Recursive));
+
+        Assert.Equal([$"a.schema.json:1 [definitions.d.n_s] {NoClass}"], Texts(report));
+    }
+
     [Fact]
     public void Check_UnknownClass_IsReported()
     {

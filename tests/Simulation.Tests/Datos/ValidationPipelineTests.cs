@@ -125,6 +125,54 @@ public class ValidationPipelineTests
         Assert.All(found, error => Assert.Contains("«edificios», «recursos»", error.Reason, StringComparison.Ordinal));
     }
 
+    // TD-108
+    [Theory]
+    [InlineData("""{ "type": "array", "contains": { "type": "string", "x-ref": "recursos" } }""", """["nada"]""", "recetas.pan.uso.0")]
+    [InlineData("""{ "type": "array", "prefixItems": [{ "type": "string" }], "unevaluatedItems": { "type": "string", "x-ref": "recursos" } }""", """["libre", "nada"]""", "recetas.pan.uso.1")]
+    [InlineData("""{ "type": "object", "unevaluatedProperties": { "type": "string", "x-ref": "recursos" } }""", """{ "a": "nada" }""", "recetas.pan.uso.a")]
+    public void Validate_ReferenceInsideAListOrAMap_IsChecked(string field, string value, string key)
+    {
+        var recipes = Table(Recipes, $"\"uso\": {field}", $$"""[ { "id": "pan", "uso": {{value}} } ]""");
+
+        Assert.Equal([key], Keys(Validate(ResourceTable(), recipes)));
+    }
+
+    // TD-109
+    [Theory]
+    [InlineData("\"ninguno\"", 0)]
+    [InlineData("\"lena\"", 0)]
+    [InlineData("\"nada\"", 1)]
+    public void Validate_ReferenceOfAnAlternative_IsNotAskedOfAValueOfAnother(string value, int errors)
+    {
+        const string Field = """
+            "uso": { "anyOf": [ { "type": "string", "x-ref": "recursos" }, { "const": "ninguno" } ] }
+            """;
+        var recipes = Table(Recipes, Field, $$"""[ { "id": "pan", "uso": {{value}} } ]""");
+
+        Assert.Equal(errors, Validate(ResourceTable(), recipes).Count);
+    }
+
+    // TD-109: only the branch that holds for the entry says what its field refers to.
+    [Theory]
+    [InlineData("recurso", "lena", 0)]
+    [InlineData("recurso", "casa", 1)]
+    [InlineData("edificio", "casa", 0)]
+    [InlineData("edificio", "lena", 1)]
+    [InlineData("libre", "nada", 0)]
+    public void Validate_ReferenceOfADiscriminatedBranch_FollowsTheBranchThatHolds(string kind, string id, int errors)
+    {
+        const string Field = """
+            "uso": { "type": "object", "oneOf": [
+              { "properties": { "tipo": { "const": "recurso" }, "de": { "type": "string", "x-ref": "recursos" } } },
+              { "properties": { "tipo": { "const": "edificio" }, "de": { "type": "string", "x-ref": "edificios" } } },
+              { "properties": { "tipo": { "const": "libre" }, "de": { "type": "string" } } } ] }
+            """;
+        var recipes = Table(Recipes, Field, $$"""[ { "id": "pan", "uso": { "tipo": "{{kind}}", "de": "{{id}}" } } ]""");
+        var buildings = Table(Buildings, string.Empty, """[ { "id": "casa" } ]""");
+
+        Assert.Equal(errors, Validate(ResourceTable(), buildings, recipes).Count);
+    }
+
     // CA-RC010-3: a reference to a table that does not exist is a fault of the schema.
     [Theory]
     [InlineData("""{ "type": "string", "x-ref": "recursoss" }""", "la tabla «recursoss» no existe")]

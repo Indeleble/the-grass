@@ -1,13 +1,13 @@
 # Historia 024: Deuda de los recorridos de esquema
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-024-deuda-de-recorridos-de-esquema
+> **Rama**: sesion/dev-contenido-deuda
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -46,7 +46,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Datos"` → 22 fallan, 501 pasan. Compila; todos fallan en la aserción del criterio:
+- TD-108: `Check_CitationInsideAListOrAMap_IsVerified`, `Validate_ReferenceInsideAListOrAMap_IsChecked`, `Check_NumberInABlockOutsideDefs_IsReported`, `Check_RecursiveBlockOutsideDefs_IsWalkedOnce` → `Expected: [".. la clave citada «x.y» no existe"] / Actual: []`.
+- TD-109: `Validate_ReferenceOfAnAlternative_IsNotAskedOfAValueOfAnother("ninguno")` → `Expected: 0 / Actual: 1`; `Validate_ReferenceOfADiscriminatedBranch_FollowsTheBranchThatHolds` y `Check_CitationMarkOfABranchThatTheValueDoesNotNeed_IsNotApplied`, igual.
+- Los casos de frontera que hoy ya pasan (lo que ninguna marca alcanza, la marca que la rama sí exige) quedan como guardas.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
