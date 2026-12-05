@@ -1,13 +1,13 @@
 # Historia 006: Índices derivados: id → fila y por dueño
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-006-indices-derivados
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-entidades-006
+> **Versión del manifiesto**: 2026-12-04c
+> **Última actualización**: 2026-12-05
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/construccion/edificios/especificacion.md` (estado: aprobado), puestos por edificio; criterios de ADR-0006
@@ -47,7 +47,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter DerivedIndexTests --logger "console;verbosity=minimal"`, con solo las firmas.
+```
+IdIndex_AfterACompaction_PointsToTheNewRows(marked: [0]) [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Entities.EntityTable`1.AddIdIndex(String ownerSystemId)
+SetOwner_OnAnOwnedRow_MovesItToTheNewOwnerOnly(newOwner: 0, ...) [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Entities.EntityTable`1.AddOwnerIndex[TOwnerId](Column`1 owners)
+AddingAnIndex_AfterTheRegistryIsClosed_Throws [FAIL]
+  Expected: typeof(System.InvalidOperationException)  Actual: typeof(System.NotImplementedException)
+Con error: 33, Superado: 0, Total: 33
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

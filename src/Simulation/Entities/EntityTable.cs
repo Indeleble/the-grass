@@ -44,6 +44,11 @@ public sealed class EntityTable<TId> : RowTable
         return column;
     }
 
+    public IdIndex<TId> AddIdIndex(string ownerSystemId) => throw new NotImplementedException();
+
+    public OwnerIndex<TId, TOwnerId> AddOwnerIndex<TOwnerId>(Column<TOwnerId> owners)
+        where TOwnerId : unmanaged, IEntityId<TOwnerId> => throw new NotImplementedException();
+
     /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>
     public TId Add()
     {
