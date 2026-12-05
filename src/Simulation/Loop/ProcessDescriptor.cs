@@ -55,29 +55,10 @@ public sealed partial record ProcessDescriptor
             throw new ArgumentException($"Process id '{id}' is not of the form <system>.<process>.", nameof(id));
         }
 
-        if (!Enum.IsDefined(phase))
-        {
-            throw new ArgumentException($"Process '{id}' declares {(byte)phase}, which is not a phase.", nameof(phase));
-        }
-
-        if (!Enum.IsDefined(cadence))
-        {
-            throw new ArgumentException(
-                $"Process '{id}' declares {(byte)cadence}, which is not a cadence.", nameof(cadence));
-        }
-
-        if (!Runs(phase, cadence))
-        {
-            throw new ArgumentException(
-                $"Process '{id}' declares cadence {cadence}, which phase {phase} does not run.", nameof(cadence));
-        }
-
-        if (!Enum.IsDefined(anchor))
-        {
-            throw new ArgumentException(
-                $"Process '{id}' declares {(byte)anchor}, which is not an anchor.", nameof(anchor));
-        }
-
+        RejectUndefined(id, phase, "a phase", nameof(phase));
+        RejectUndefined(id, cadence, "a cadence", nameof(cadence));
+        RejectUndefined(id, anchor, "an anchor", nameof(anchor));
+        RejectCadenceNotRunBy(id, phase, cadence);
         Id = id;
         Phase = phase;
         Cadence = cadence;
@@ -113,6 +94,24 @@ public sealed partial record ProcessDescriptor
     public override int GetHashCode() => StableHash.OfText(Id).GetHashCode();
 
     private static ReadOnlyCollection<string> Copy(IReadOnlyList<string> ids) => Array.AsReadOnly(ids.ToArray());
+
+    private static void RejectUndefined<TEnum>(string id, TEnum value, string kind, string parameter)
+        where TEnum : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new ArgumentException($"Process '{id}' declares {value:D}, which is not {kind}.", parameter);
+        }
+    }
+
+    private static void RejectCadenceNotRunBy(string id, StepPhase phase, Cadence cadence)
+    {
+        if (!Runs(phase, cadence))
+        {
+            throw new ArgumentException(
+                $"Process '{id}' declares cadence {cadence}, which phase {phase} does not run.", nameof(cadence));
+        }
+    }
 
     // The table of ADR-0002 D2, D4 and D5: only phase 3 defers, only phases 3 and 5 act on the day close.
     private static bool Runs(StepPhase phase, Cadence cadence) => phase switch
