@@ -213,6 +213,51 @@ public sealed class SchemaReferenceTests : IDisposable
         Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
     }
 
+    // CA-RC028-2: as with a local one, a pointer may not go through a position of a list: nothing
+    // of the project would follow it there.
+    [Fact]
+    public void Load_ReferenceThroughAListOfAnotherFile_IsAnErrorOfItsSchema()
+    {
+        const string Reference = ToShared + "#/$defs/paso/allOf/0";
+        Write(Shared, """{ "$defs": { "paso": { "allOf": [ { "type": "integer" } ] } } }""");
+        WriteTime($$"""{ "$ref": "{{Reference}}" }""", "1");
+
+        var error = Assert.Single(Failure().Errors);
+
+        Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
+        Assert.Equal($"no se puede seguir «$ref» dentro del esquema ({Reference})", error.Reason);
+    }
+
+    // CA-RC028-2: the reason speaks of the keyword that is written.
+    [Fact]
+    public void Load_InvalidPatternInTheOtherFile_DoesNotBlameAnotherKeyword()
+    {
+        Write(Shared, """{ "$defs": { "paso": { "pattern": "(" } } }""");
+
+        var error = Assert.Single(Failure().Errors);
+
+        Assert.Equal((Shared, "$defs.paso"), (error.File, error.Key));
+        Assert.Equal("expresión no válida en el esquema (()", error.Reason);
+    }
+
+    // CA-RC028-3: a rule of the list that layers could not be held to, written in another file.
+    [Fact]
+    public void Load_ListRuleUnderAConditionInAnotherFile_IsAnErrorOfThatFile()
+    {
+        Write(Shared, """{ "$defs": { "regla": { "anyOf": [ { "properties": { "recursos": { "maxItems": 5 } } } ] } } }""");
+        Write(ResourceSchema, $$"""
+            { "type": "object", "allOf": [ { "$ref": "{{ToShared}}#/$defs/regla" } ], "properties": {
+              "$schema": { "type": "string" }, "version_esquema": { "type": "integer" },
+              "recursos": { "type": "array", "items": {{ResourceItems}} } } }
+            """);
+        WriteTime("""{ "type": "integer" }""", "1");
+
+        var error = Assert.Single(Failure().Errors);
+
+        Assert.Equal((Shared, "$defs.regla.anyOf"), (error.File, error.Key));
+        Assert.Null(error.Line);
+    }
+
     // CA-RC028-3: "x-ref" brought from another file is checked against the data.
     [Fact]
     public void Load_CitationOfAnAbsentEntryDescribedInAnotherFile_IsAnError()
