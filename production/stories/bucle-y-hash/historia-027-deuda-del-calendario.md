@@ -1,7 +1,7 @@
 # Historia 027: Deuda del calendario
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -85,4 +85,11 @@ La misma suma de resultados antes y después en las dos mediciones. Se aplica el
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica: nada visible.)
-- [x] /revisar-codigo aprobado. (2026-12-05: APPROVED, hecha por la misma sesión que implementó.)
+- [x] /revisar-codigo aprobado. (2026-12-05: APPROVED, sin sugerencias pendientes, hecha por la misma sesión que implementó.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: /soak-test sin ejecutar porque no existe SimCli (NOT ASSESSED; el usuario cierra aceptándola); sin /story-readiness (aceptado); TD-047 y TD-049 sin fallo inicial; que los factores se calculen una sola vez (TD-049) no lo fija un test, se apoya en el código y en la medida · **Evidencias**: en el cierre, `dotnet build` sin advertencias, `dotnet test tests/Simulation.Tests` 1758 de 1758 y `dotnet format --verify-no-changes` sin cambios; test (57928d5) antes que la implementación (6fdd30d) y refactors aparte (d958111, 8c64260); 4 archivos de código y tests, todos en `## Archivos`; sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED, sin sugerencias pendientes · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- La hora de inicio válida es `[0, 86400)` y múltiplo del paso; el rango de diseño de 6 a 10 h queda para la validación de datos, historia 004 (`src/Simulation/Time/Calendar.cs`) · se queda, 2026-12-05
+- Los días naturales por paso se guardan en `Calendar` (`internal NaturalDaysPerStep`); `WorldStepSeconds` y `SecondsPerDay` pasan a privados (`src/Simulation/Time/Calendar.cs`, `NaturalDays.cs`) · se queda, 2026-12-05
