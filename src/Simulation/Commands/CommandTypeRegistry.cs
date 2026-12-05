@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Text.RegularExpressions;
 
 namespace TheGrass.Simulation.Commands;
 
@@ -18,20 +20,113 @@ public delegate string? CommandShapeCheck<TCommand>(in TCommand command)
     where TCommand : struct;
 
 /// <summary>The command types of a game, registered at start-up and closed before the first step.</summary>
-public sealed class CommandTypeRegistry
+public sealed partial class CommandTypeRegistry
 {
-    /// <summary>Registers a command type with the check of its shape.</summary>
+    private const int FirstVersion = 1;
+
+    // Only looked up, never iterated.
+    private readonly Dictionary<Type, Entry> _byType = [];
+    private readonly Dictionary<string, Entry> _byTextId = new(StringComparer.Ordinal);
+    private bool _isClosed;
+
+    /// <summary>
+    /// Registers a command type with the check of its shape. Throws <see cref="ArgumentException"/> on a text
+    /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c>, <see cref="ArgumentOutOfRangeException"/> on a
+    /// version below 1 and <see cref="InvalidOperationException"/> on a repeated id or type and once closed.
+    /// </summary>
     public void Register<TCommand, TOwner>(CommandDeclaration declaration, CommandShapeCheck<TCommand> shapeCheck)
-        where TCommand : struct, ICommand<TOwner> => throw new NotImplementedException();
+        where TCommand : struct, ICommand<TOwner>
+    {
+        RejectIfClosed(declaration.TextId);
+        RejectMalformed(declaration);
+        RejectRepeated(declaration.TextId, typeof(TCommand));
+
+        var entry = new Entry(new CommandRegistration(declaration, typeof(TCommand), typeof(TOwner)), shapeCheck);
+        _byType.Add(typeof(TCommand), entry);
+        _byTextId.Add(declaration.TextId, entry);
+    }
 
     /// <summary>Ends the registration.</summary>
-    public void Close() => throw new NotImplementedException();
+    public void Close() => _isClosed = true;
 
-    public CommandRegistration Get(Type commandType) => throw new NotImplementedException();
+    public CommandRegistration Get(Type commandType) =>
+        _byType.TryGetValue(commandType, out var entry)
+            ? entry.Registration
+            : throw new KeyNotFoundException($"Command type '{commandType.Name}' is not registered.");
 
-    public CommandRegistration Get(string textId) => throw new NotImplementedException();
+    public CommandRegistration Get(string textId) =>
+        _byTextId.TryGetValue(textId, out var entry)
+            ? entry.Registration
+            : throw new KeyNotFoundException($"Command '{textId}' is not registered.");
 
-    /// <summary>Checks the shape of a command an emitter of <paramref name="origin"/> is about to send.</summary>
+    /// <summary>
+    /// Checks the shape of a command an emitter of <paramref name="origin"/> is about to send, without reading
+    /// any state. A failure is a programming error of the emitter and throws <see cref="ArgumentException"/>.
+    /// </summary>
     public CommandRegistration CheckShape<TCommand>(CommandOrigin origin, in TCommand command)
-        where TCommand : struct => throw new NotImplementedException();
+        where TCommand : struct
+    {
+        if (!_byType.TryGetValue(typeof(TCommand), out var entry))
+        {
+            throw new ArgumentException(
+                $"Command type '{typeof(TCommand).Name}' is not registered.", nameof(command));
+        }
+
+        var declaration = entry.Registration.Declaration;
+        if (!declaration.Origins.Contains(origin))
+        {
+            throw new ArgumentException(
+                $"Command '{declaration.TextId}' cannot be sent by origin {origin}.", nameof(origin));
+        }
+
+        var flaw = ((CommandShapeCheck<TCommand>)entry.ShapeCheck)(in command);
+        return flaw is null
+            ? entry.Registration
+            : throw new ArgumentException($"Command '{declaration.TextId}' is malformed: {flaw}.", nameof(command));
+    }
+
+    private void RejectIfClosed(string textId)
+    {
+        if (_isClosed)
+        {
+            throw new InvalidOperationException($"Command '{textId}' cannot be registered: the registry is closed.");
+        }
+    }
+
+    private static void RejectMalformed(CommandDeclaration declaration)
+    {
+        if (!TextIdForm().IsMatch(declaration.TextId))
+        {
+            throw new ArgumentException(
+                $"Command id '{declaration.TextId}' is not of the form <system>.<name>.", nameof(declaration));
+        }
+
+        if (declaration.Version < FirstVersion)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(declaration), declaration.Version,
+                $"Command '{declaration.TextId}' needs a version of {FirstVersion} or more.");
+        }
+    }
+
+    private void RejectRepeated(string textId, Type commandType)
+    {
+        if (_byTextId.ContainsKey(textId))
+        {
+            throw new InvalidOperationException($"Command '{textId}' is registered twice.");
+        }
+
+        if (_byType.TryGetValue(commandType, out var other))
+        {
+            throw new InvalidOperationException(
+                $"Command '{textId}' cannot be registered: type '{commandType.Name}' is already registered as "
+                + $"'{other.Registration.Declaration.TextId}'.");
+        }
+    }
+
+    // Lowercase ASCII, digits and '_' on both sides of one dot. \z, because $ accepts a final newline.
+    [GeneratedRegex(@"\A[a-z0-9_]+\.[a-z0-9_]+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex TextIdForm();
+
+    private sealed record Entry(CommandRegistration Registration, Delegate ShapeCheck);
 }
