@@ -1,14 +1,13 @@
 # Historia 030: Preguntar si un ID de contenido existe
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Bloqueada
-> **Motivo del bloqueo**: ampliar `IContentTable<T>` obliga a cambiar otro implementador, `ListedContent` (`tests/Simulation.Tests/Entities/ContentRefColumnTests.cs:151`), que está fuera de las rutas reclamadas por la sesión. Se desbloquea reclamando también ese archivo.
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: sesion/dev-contenido-030
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: parada antes del test; sin cambios en el código.
+> **Última actualización**: 2026-12-05 — sesión dev-contenido-030: desbloqueada (`ContentRefColumnTests.cs` ya reclamado); ciclo en curso.
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -38,7 +37,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-05, con `Count` y `Contains` solo como firmas.
+```
+dotnet test TheGrass.sln --filter "FullyQualifiedName~ContentTableTests.Count_|FullyQualifiedName~ContentTableTests.Contains_" --logger "console;verbosity=minimal"
+Con error ContentTableTests.Count_TableWithEntries_IsTheNumberOfEntries
+Con error ContentTableTests.Count_EmptyTable_IsZero
+Con error ContentTableTests.Contains_IdAroundTheEdgesOfTheTable_TellsWhetherItExists (id: 0, 2, 3, -1, int.MinValue, int.MaxValue)
+Con error ContentTableTests.Contains_DefaultIdOnAnEmptyTable_IsFalse
+   System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error: 9, Superado: 0, Omitido: 0, Total: 9
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -152,6 +152,10 @@ public sealed class ContentRefColumnTests
     {
         private readonly List<string> _textIds = [.. textIds];
 
+        public int Count => _textIds.Count;
+
+        public bool Contains(int id) => id >= 0 && id < _textIds.Count;
+
         public int IdOf(string textId) => _textIds.IndexOf(textId);
 
         public int Get(int id) => throw new NotSupportedException();

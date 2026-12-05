@@ -24,6 +24,10 @@ public sealed class ContentTable<T> : IContentTable<T>, IHashedContentTable
         RejectRepeatedTextIds(_textIds);
     }
 
+    public int Count => throw new NotImplementedException();
+
+    public bool Contains(int id) => throw new NotImplementedException();
+
     public int IdOf(string textId)
     {
         var id = Array.BinarySearch(_textIds, textId, StringComparer.Ordinal);

@@ -9,6 +9,10 @@ namespace TheGrass.Simulation.Content;
 /// </remarks>
 public interface IContentTable<T>
 {
+    int Count { get; }
+
+    bool Contains(int id);
+
     int IdOf(string textId);
 
     // CA1716 only protects implementers written in other languages; the name is the ADR-0007 contract.
