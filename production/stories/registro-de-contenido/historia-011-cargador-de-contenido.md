@@ -1,13 +1,13 @@
 # Historia 011: `ContentLoader`: de la carpeta de datos al `ContentSet`
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/registro-de-contenido-011-cargador-de-contenido
+> **Rama**: sesion/dev-contenido-011
 > **Versión del manifiesto**: 2026-12-04c
-> **Última actualización**: 2026-12-05 (partida en 011, 021 y 022)
+> **Última actualización**: 2026-12-05 (en curso)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -56,6 +56,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ContentLoaderTests` (26 casos de `ContentLoaderTests`, con solo las firmas):
+
+```
+Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(TheGrass.Content.ContentLoadException)
+Actual:   typeof(System.NotImplementedException)
+---- System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Content.TableBinding.Of[T](...) TableBinding.cs:line 27
+Con error! - Con error: 26, Superado: 0, Omitido: 0, Total: 26
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
