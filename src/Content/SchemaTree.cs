@@ -167,6 +167,10 @@ internal sealed class SchemaTree(ContentFile file)
         return inside.Prepend(new DescribedValue(pointer, node, applicable));
     }
 
+    /// <returns>The subschemas that describe the names of an object whose value the given ones describe.</returns>
+    public IReadOnlyList<Subschema> ForNames(IEnumerable<Subschema> schemas) =>
+        [.. schemas.SelectMany(schema => Single(schema, "propertyNames")).SelectMany(SameValue)];
+
     /// <returns>Every subschema that describes the same value as the given one, itself first.</returns>
     public IReadOnlyList<Subschema> SameValue(Subschema schema) => Reached([schema], Branches);
 

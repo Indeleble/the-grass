@@ -30,12 +30,11 @@ internal static class ReferenceValidator
         var report = new FileReport(data.File, data.Document);
         return
             from value in schema.Describe(data.Document.Root)
-            let id = SchemaTree.TextOf(value.Node)
-            where id is not null
-            let targets = TargetsOf(value.Schemas)
+            from written in TextsOf(schema, value)
+            let targets = TargetsOf(written.Schemas)
             where targets.Count > 0 && targets.All(idsByTable.ContainsKey)
-            where !targets.Any(table => idsByTable[table].Contains(id))
-            select report.At(value.Pointer, ErrorMessages.UnknownReference(id, targets));
+            where !targets.Any(table => idsByTable[table].Contains(written.Text))
+            select report.At(written.Pointer, ErrorMessages.UnknownReference(written.Text, targets));
     }
 
     /// <returns>The ids of the entries of the list a data file holds under the name of its table.</returns>
@@ -44,6 +43,24 @@ internal static class ReferenceValidator
             .Select(entry => SchemaTree.TextOf((entry as JsonObject)?["id"]))
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
+
+    // A value that is a text, and the names of one that is an object. A name is reported where its value is.
+    private static IEnumerable<(string Pointer, string Text, IReadOnlyList<Subschema> Schemas)> TextsOf(
+        SchemaTree schema, DescribedValue value)
+    {
+        if (SchemaTree.TextOf(value.Node) is { } text)
+        {
+            return [(value.Pointer, text, value.Schemas)];
+        }
+
+        if (value.Node is not JsonObject members)
+        {
+            return [];
+        }
+
+        var ofNames = schema.ForNames(value.Schemas);
+        return members.Select(member => (SchemaTree.Child(value.Pointer, member.Key), member.Key, ofNames));
+    }
 
     private static string? MarkFault(SchemaTree schema, WrittenSubschema written, IReadOnlySet<string> tables)
     {
