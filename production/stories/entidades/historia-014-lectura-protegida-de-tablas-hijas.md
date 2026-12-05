@@ -1,7 +1,7 @@
 # Historia 014: Lectura protegida de las tablas hijas
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -83,7 +83,17 @@ dotnet test tests/Simulation.Tests → Superado: 1662, Con error: 0
 - Desbloquea: la primera historia en la que otro sistema lea una tabla hija
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No ejecutado: no existe SimCli; desviación aceptada por el usuario.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible.)
 - [x] /revisar-codigo aprobado (2026-12-05: APPROVED WITH SUGGESTIONS, sin cambios obligatorios).
+
+## Notas de cierre
+**Cerrada**: 2026-12-05 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 2 de 2 (aplazados: ninguno) · **Desviaciones**: soak no ejecutado (no existe SimCli) y `/story-readiness` sin ejecutar, ambas aceptadas por el usuario · **Evidencias**: `tests/Simulation.Tests/Entities/ChildTableTests.cs`; build con 0 advertencias, `dotnet format --verify-no-changes` sin cambios y 1662 de 1662 tests en verde al cerrar; test `3c46355` antes que feat `78b6f78`; soak y capturas N/A.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, sin cambios obligatorios (ejecutada en la sesión de desarrollo); las tres sugerencias, descartadas por el usuario · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+Las de «Decisiones propias»; el usuario decidió el 2026-12-05 que se quedan:
+- La vista es `ChildTable.ReadOnlyView`, una sola instancia por tabla, de tipo `ReadOnlyChildTable` (`src/Simulation/Entities/ReadOnlyChildTable.cs`) · se queda, 2026-12-05
+- `OrdersOf(parent)` es público en `ChildTable` y en la vista (`src/Simulation/Entities/ChildTable.cs`) · se queda, 2026-12-05
+- La tabla hija no lleva identificador de dueño: el dueño es quien guarda el objeto `ChildTable` (`src/Simulation/Entities/ChildTable.cs`) · se queda, 2026-12-05
