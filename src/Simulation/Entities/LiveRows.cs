@@ -6,23 +6,21 @@ namespace TheGrass.Simulation.Entities;
 /// The traversal of a table: rows in ascending order, skipping the ones marked for removal. Rows
 /// may be marked while it runs, but adding or compacting makes its next step throw (ADR-0006, D5).
 /// </summary>
-public readonly ref struct LiveRows<TId>
-    where TId : unmanaged, IEntityId<TId>
+public readonly ref struct LiveRows
 {
-    private readonly EntityTable<TId> _table;
+    private readonly RowTable _table;
 
-    internal LiveRows(EntityTable<TId> table) => _table = table;
+    internal LiveRows(RowTable table) => _table = table;
 
-    public LiveRowEnumerator<TId> GetEnumerator() => new(_table);
+    public LiveRowEnumerator GetEnumerator() => new(_table);
 }
 
-public ref struct LiveRowEnumerator<TId>
-    where TId : unmanaged, IEntityId<TId>
+public ref struct LiveRowEnumerator
 {
-    private readonly EntityTable<TId> _table;
+    private readonly RowTable _table;
     private readonly int _startVersion;
 
-    internal LiveRowEnumerator(EntityTable<TId> table)
+    internal LiveRowEnumerator(RowTable table)
     {
         _table = table;
         _startVersion = table.StructureVersion;

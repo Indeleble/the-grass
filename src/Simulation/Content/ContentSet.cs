@@ -18,4 +18,26 @@ public sealed record ContentSet(IReadOnlyDictionary<string, object> Tables, stri
         // Hashing the private copy: it is the one with a stable order.
         return set with { Hash = ContentHashWriter.HashOf(set.Tables) };
     }
+
+    /// <summary>Builds the set with the compound hash: the typed model and the order its layers were loaded in.</summary>
+    public static ContentSet Create(IReadOnlyDictionary<string, object> tables, IReadOnlyList<string> loadOrder)
+    {
+        var set = Create(tables);
+        var compound = new Dictionary<string, object> { ["load_order"] = new LoadOrder(set.Hash, loadOrder) };
+        return set with { Hash = ContentHashWriter.HashOf(compound) };
+    }
+
+    // Written as a table of its own so that the compound hash goes through the same canonical writer.
+    private sealed class LoadOrder(string modelHash, IReadOnlyList<string> origins) : IHashedContentTable
+    {
+        public void WriteCanonical(ContentHashWriter writer)
+        {
+            writer.WriteText(modelHash);
+            writer.WriteInteger(origins.Count);
+            foreach (var origin in origins)
+            {
+                writer.WriteText(origin);
+            }
+        }
+    }
 }
