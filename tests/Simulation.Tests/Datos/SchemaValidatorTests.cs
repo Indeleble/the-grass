@@ -8,6 +8,8 @@ namespace TheGrass.Simulation.Tests.Datos;
 
 public class SchemaValidatorTests
 {
+    private const string SchemaFile = "a.schema.json";
+
     // CA-RC004-1
     [Fact]
     public void Validate_FileWithTenErrors_ReportsAllOfThemWithFileLineKeyAndReason()
@@ -129,10 +131,45 @@ public class SchemaValidatorTests
         Assert.Equal(["2 z", "3 a", "3 b"], errors.Select(error => $"{error.Line} {error.Key}"));
     }
 
-    private static IReadOnlyList<ContentError> Validate(string schema, string text)
+    // CA-RC019-5: whether or not the data walks through the broken pattern.
+    [Theory]
+    [InlineData("{ \"k\": { \"ab\": 1 } }")]
+    [InlineData("{}")]
+    public void Validate_InvalidPatternInPatternProperties_GivesAnErrorOfTheSchemaInsteadOfThrowing(string members)
+    {
+        const string Schema = "{ \"properties\": { \"k\": { \"patternProperties\": {\n \"(\": {} } } } }";
+
+        var error = Assert.Single(Validate(Schema, WithHeader(members), SchemaFile));
+
+        Assert.Equal("a.schema.json:2 [k] expresión no válida en «patternProperties» («(»)", error.ToString());
+    }
+
+    // CA-RC019-5: in places the walk of the schema does not enter, the validator is the one that finds it.
+    [Theory]
+    [InlineData("{ \"not\": { \"patternProperties\": { \"(\": {} } } }")]
+    [InlineData("{ \"if\": { \"patternProperties\": { \"(\": {} } } }")]
+    [InlineData("{ \"properties\": { \"a\": { \"pattern\": \"(\" } } }")]
+    public void Validate_InvalidExpressionElsewhereInTheSchema_GivesAnErrorOfTheSchemaInsteadOfThrowing(string schema)
+    {
+        var error = Assert.Single(Validate(schema, WithHeader("{ \"a\": \"x\" }"), SchemaFile));
+
+        Assert.Equal((SchemaFile, "$"), (error.File, error.Key));
+        Assert.StartsWith("expresión no válida en el esquema (", error.Reason, StringComparison.Ordinal);
+    }
+
+    // Without the name of the schema file, the file says which one it follows.
+    [Fact]
+    public void Validate_InvalidPatternOfAnUnnamedSchema_NamesItAsTheFileRefersToIt()
+    {
+        var error = Assert.Single(Validate("{ \"patternProperties\": { \"(\": {} } }", WithHeader("{}")));
+
+        Assert.Equal("s", error.File);
+    }
+
+    private static IReadOnlyList<ContentError> Validate(string schema, string text, string? schemaFile = null)
     {
         Assert.True(JsoncReader.TryRead(SchemaFixtures.File, text, out var document, out var error), error?.ToString());
-        return new SchemaValidator(schema).Validate(SchemaFixtures.File, document);
+        return new SchemaValidator(schema, schemaFile).Validate(SchemaFixtures.File, document);
     }
 
     /// <summary>Adds the mandatory header on the first line of an object.</summary>

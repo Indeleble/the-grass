@@ -121,6 +121,11 @@ public class QuantityConverterTests
     [InlineData("lluvia_mm_h")]
     [InlineData("caudal_m3_h_mundo")]
     [InlineData("m_s")]
+    [InlineData("calor_desgaste_por_grado_h")]
+    [InlineData("tasa_acarreo_t_h")]
+    [InlineData("tasa_acarreo_t_h_mundo")]
+    [InlineData("produccion_ud_h")]
+    [InlineData("consumo_ud_s")]
     public void TryDuration_FieldNamedAsAFlow_Throws(string field)
     {
         var converter = Read(field, "1");
@@ -135,6 +140,11 @@ public class QuantityConverterTests
     [InlineData("jornada_max_h")]
     [InlineData("programa_s")]
     [InlineData("t_s")]
+    [InlineData("tiempo_por_unidad_s")]
+    [InlineData("jornada_referencia_h")]
+    [InlineData("duracion_dia_real_s")]
+    [InlineData("delta_fotograma_max_s")]
+    [InlineData("duracion_grado_alto_h")]
     public void TryDuration_FieldNamedAsATime_Converts(string field)
     {
         Assert.True(Read(field, "1").TryDuration(PointerTo(field), out _, out _));
