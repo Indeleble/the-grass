@@ -83,8 +83,9 @@ public class ModApiSurfaceAnnotationTests
             Type + " type sealed class",
             Type + " constructor ()",
             Type + " field [MaybeNull] System.String Loose",
-            Type + " property [AllowNull] System.String Title { get; set; }",
-            Type + " property [MaybeNull] System.String Found { get; }",
+            // The compiler records these two on the accessor they affect, not on the property.
+            Type + " property System.String Title { get; [AllowNull] set; }",
+            Type + " property System.String Found { [MaybeNull] get; }",
             Type + " property System.String Slot { [MaybeNull] get; [AllowNull] set; }",
             Type + " property [MemberNotNullWhen(True, \"Loose\")] System.Boolean Ready { get; }");
     }
