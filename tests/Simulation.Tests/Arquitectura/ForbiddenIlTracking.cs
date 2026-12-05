@@ -16,7 +16,7 @@ namespace TheGrass.Simulation.Tests.Arquitectura;
 // The hashes of a text that a member reference alone does not tell apart. "text".GetHashCode() compiles
 // to a virtual call on System.Object, so the types on the evaluation stack have to be followed; and a
 // reference to EqualityComparer`1 needs resolving to know that it closes over string.
-internal static class StringHashCalls
+internal static class TextHashCalls
 {
     public const string StringHashCode = "System.String.GetHashCode";
 
@@ -81,10 +81,10 @@ internal static class TextHolders
         var type = receiver is { IsByRef: true } ? receiver.GetElementType() : receiver;
         if (type == typeof(string))
         {
-            return StringHashCalls.StringHashCode;
+            return TextHashCalls.StringHashCode;
         }
 
-        return Holds(type) ? StringHashCalls.TextHolderHashCode : null;
+        return Holds(type) ? TextHashCalls.TextHolderHashCode : null;
     }
 
     // True for a text, and for a tuple or record whose hash reaches one.
@@ -295,7 +295,7 @@ file sealed class ReceiverTracker(MethodIl code)
             // The text is the argument; a delegate does not have it yet.
             var passesIt = instruction.OpCode is ILOpCode.Call or ILOpCode.Callvirt;
 
-            return passesIt && TextHolders.Holds(_stack[^1]) ? StringHashCalls.PlainInterfaceHashCode : null;
+            return passesIt && TextHolders.Holds(_stack[^1]) ? TextHashCalls.PlainInterfaceHashCode : null;
         }
 
         // A call on System.Object is virtual: the receiver on the stack decides what is hashed.

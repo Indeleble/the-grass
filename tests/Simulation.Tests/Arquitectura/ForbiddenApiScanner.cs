@@ -39,7 +39,7 @@ internal static class ForbiddenApiScanner
 
         return metadata.TypeDefinitions
             .SelectMany(type => new TypeScan(peReader, metadata, type, floatStorageExemptions).Run())
-            .Concat(StringHashCalls.Find(assembly))
+            .Concat(TextHashCalls.Find(assembly))
             .Distinct()
             .ToList();
     }
@@ -70,7 +70,7 @@ file static class ForbiddenApis
     [
         "System.Guid.NewGuid", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
         "System.Numerics.BigInteger.Log", "System.Numerics.BigInteger.Log10",
-        StringHashCalls.StringHashCode, "System.StringComparer.GetHashCode",
+        TextHashCalls.StringHashCode, "System.StringComparer.GetHashCode",
     ]);
 
     // Every door to the same operations: Math, double itself and the generic math interfaces declaring them.

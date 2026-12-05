@@ -111,20 +111,20 @@ public class ForbiddenClockAndRandomTests
     }
 
     [Theory]
-    [InlineData(nameof(ErasedTextHashFixture.InObjectLocal), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.LiteralInObjectLocal), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.AssignedInOneBranch), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.AssignedLaterInALoop), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.InReassignedObjectParameter), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.CopiedBetweenLocals), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.InGenericLocal), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.AsGenericArgument), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.AsReferenceConstrainedArgument), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.AsGenericDelegate), StringHash)]
-    [InlineData(nameof(ErasedTextHashFixture.InGenericType), StringHash)]
-    public void TextHashedAfterLosingItsStaticType_IsReported(string method, string api)
+    [InlineData(nameof(ErasedTextHashFixture.InObjectLocal))]
+    [InlineData(nameof(ErasedTextHashFixture.LiteralInObjectLocal))]
+    [InlineData(nameof(ErasedTextHashFixture.AssignedInOneBranch))]
+    [InlineData(nameof(ErasedTextHashFixture.AssignedLaterInALoop))]
+    [InlineData(nameof(ErasedTextHashFixture.InReassignedObjectParameter))]
+    [InlineData(nameof(ErasedTextHashFixture.CopiedBetweenLocals))]
+    [InlineData(nameof(ErasedTextHashFixture.InGenericLocal))]
+    [InlineData(nameof(ErasedTextHashFixture.AsGenericArgument))]
+    [InlineData(nameof(ErasedTextHashFixture.AsReferenceConstrainedArgument))]
+    [InlineData(nameof(ErasedTextHashFixture.AsGenericDelegate))]
+    [InlineData(nameof(ErasedTextHashFixture.InGenericType))]
+    public void TextHashedAfterLosingItsStaticType_IsReported(string method)
     {
-        AssertReported(typeof(ErasedTextHashFixture), method, ForbiddenUseKind.Instruction, api);
+        AssertReported(typeof(ErasedTextHashFixture), method, ForbiddenUseKind.Instruction, StringHash);
     }
 
     [Theory]
