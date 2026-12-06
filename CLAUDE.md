@@ -61,4 +61,6 @@ GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done
 - Simulación headless: `dotnet run --project tools/SimCli -- --seed <n> --days <n>`
 
 ## Idioma
-Conversación y documentos de diseño en español. Código y comentarios en inglés.
+- Conversación, documentos de diseño, ADR, historias e informes: en español.
+- Todo lo técnico, solo en inglés británico (salvo los nombres que imponen las API de .NET, Godot o librerías): código y comentarios; carpetas, archivos, claves y valores de `data/`; marcas de esquema; manifiesto y operaciones de mods; IDs de texto (contenido, procesos, comandos, propósitos de azar, avisos); secciones del guardado; SimCli; errores y diagnósticos. Los documentos citan esos identificadores en inglés (convención: ADR-0026; glosario: `docs/20-arquitectura/glosario-de-identificadores.md`).
+- El texto que ve el jugador no se escribe en el código ni en los datos de simulación: va en archivos de idioma, `data/locale/<lang>/` (ADR-0027). Inglés es el idioma de referencia y de respaldo; el juego sale con inglés y español.
