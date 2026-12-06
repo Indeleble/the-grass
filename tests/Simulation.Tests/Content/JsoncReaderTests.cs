@@ -1,0 +1,145 @@
+using TheGrass.Content;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Content;
+
+public class JsoncReaderTests
+{
+    private const string File = "recursos.jsonc";
+
+    private const string Commented = """
+        // header comment
+        {
+          "schema_version": 1, // trailing comment
+          /* block comment
+             over two lines */
+          "recursos": [
+            { "id": "lena", "etiquetas": ["madera", "combustible",], },
+            {
+              "id": "agua",
+              "masa_kg":
+                1.5,
+              "potable": true,
+              "nota": null,
+            },
+          ],
+        }
+        """;
+
+    [Fact]
+    public void TryRead_CommentsAndTrailingCommas_ReadsTheTree()
+    {
+        var document = Read(Commented);
+
+        var root = document.Root!;
+        var resources = root["recursos"]!.AsArray();
+        Assert.Equal(1, root["schema_version"]!.GetValue<int>());
+        Assert.Equal(2, resources.Count);
+        Assert.Equal("lena", resources[0]!["id"]!.GetValue<string>());
+        Assert.Equal(2, resources[0]!["etiquetas"]!.AsArray().Count);
+        Assert.Equal(1.5m, resources[1]!["masa_kg"]!.GetValue<decimal>());
+        Assert.True(resources[1]!["potable"]!.GetValue<bool>());
+        Assert.Null(resources[1]!["nota"]);
+    }
+
+    // Pointers follow RFC 6901. A node is on the line where its value starts.
+    [Theory]
+    [InlineData("", 2)]
+    [InlineData("/schema_version", 3)]
+    [InlineData("/recursos", 6)]
+    [InlineData("/recursos/0", 7)]
+    [InlineData("/recursos/0/id", 7)]
+    [InlineData("/recursos/0/etiquetas/1", 7)]
+    [InlineData("/recursos/1", 8)]
+    [InlineData("/recursos/1/id", 9)]
+    [InlineData("/recursos/1/masa_kg", 11)]
+    [InlineData("/recursos/1/potable", 12)]
+    [InlineData("/recursos/1/nota", 13)]
+    public void LineOf_AnyNode_ReturnsTheLineWhereItsValueStarts(string jsonPointer, int expectedLine)
+    {
+        var document = Read(Commented);
+
+        Assert.Equal(expectedLine, document.LineOf(jsonPointer));
+    }
+
+    [Theory]
+    [InlineData("{\r\n  \"a\": 1,\r\n  \"b\": 2\r\n}", "/b", 3)]
+    [InlineData("{\n  \"ñandú_€\": \"árbol 🌳\",\n  \"b\": 2\n}", "/b", 3)]
+    [InlineData("{\n  \"a/b~c\": 1\n}", "/a~1b~0c", 2)]
+    [InlineData("\n\n7", "", 3)]
+    public void LineOf_UnusualText_StillCountsLines(string text, string jsonPointer, int expectedLine)
+    {
+        var document = Read(text);
+
+        Assert.Equal(expectedLine, document.LineOf(jsonPointer));
+    }
+
+    // The key is the innermost one already identified when the reader fails; "$" is the root.
+    [Theory]
+    [InlineData("", 1, "$")]
+    [InlineData("// only a comment\n", 2, "$")]
+    [InlineData("{}\n{}", 2, "$")]
+    [InlineData("{\n  \"a\": 1\n  \"b\": 2\n}", 3, "$")]
+    [InlineData("{\n  \"lena\": {\n    \"masa_kg\" 1\n  }\n}", 3, "lena")]
+    [InlineData("{\n  \"lena\": {\n    \"masa_kg\": tru\n  }\n}", 3, "lena.masa_kg")]
+    [InlineData("{\n  \"lena\": {\n    \"nombre\": \"\\uD800\"\n  }\n}", 3, "lena.nombre")]
+    [InlineData("{\n  \"lista\": [1, 2 3]\n}", 2, "lista")]
+    [InlineData("{\n  \"a\": 1 /* never closed\n}", 2, "$")]
+    public void TryRead_SyntaxError_GivesOneErrorWithFileLineAndKey(string text, int line, string key)
+    {
+        var error = ReadError(text);
+
+        Assert.Equal(File, error.File);
+        Assert.Equal(line, error.Line);
+        Assert.Equal(key, error.Key);
+        Assert.StartsWith("invalid syntax (", error.Reason, System.StringComparison.Ordinal);
+        Assert.StartsWith($"{File}:{line} [{key}] invalid syntax", error.ToString(), System.StringComparison.Ordinal);
+        // The library counts lines from 0: only the line of the message is shown.
+        Assert.DoesNotContain("LineNumber", error.Reason, System.StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{\n  \"a\": 1,\n  \"a\": 2\n}", 3, "a")]
+    [InlineData("{\n  \"lena\": {\n    \"id\": 1,\n    \"id\": 1\n  }\n}", 4, "lena.id")]
+    [InlineData("{\n  \"lista\": [\n    {},\n    { \"id\": 1,\n      \"id\": 2 }\n  ]\n}", 5, "lista.1.id")]
+    [InlineData("{ \"a\": 1, \"\\u0061\": 2 }", 1, "a")]
+    [InlineData("{\n  \"a\": {},\n  \"a\": [],\n  \"a\": 3,\n  broken", 3, "a")]
+    public void TryRead_RepeatedKey_GivesOneErrorAtTheRepetition(string text, int line, string key)
+    {
+        var error = ReadError(text);
+
+        Assert.Equal($"{File}:{line} [{key}] repeated key", error.ToString());
+    }
+
+    [Theory]
+    [InlineData("{ \"a\": { \"id\": 1 }, \"b\": { \"id\": 2 } }")]
+    [InlineData("[ { \"id\": 1 }, { \"id\": 2 } ]")]
+    [InlineData("{ \"id\": { \"id\": 1 } }")]
+    [InlineData("{ \"id\": 1, \"Id\": 2 }")]
+    public void TryRead_SameNameInDifferentPlaces_IsNotRepeated(string text)
+    {
+        Assert.True(JsoncReader.TryRead(File, text, out _, out var error), error?.ToString());
+    }
+
+    // Composition errors carry the origin without a line (ADR-0007, question 1).
+    [Fact]
+    public void ToString_ErrorWithoutLine_OmitsIt()
+    {
+        var error = new ContentError(File, null, "lena", "motivo");
+
+        Assert.Equal("recursos.jsonc [lena] motivo", error.ToString());
+    }
+
+    private static JsoncDocument Read(string text)
+    {
+        Assert.True(JsoncReader.TryRead(File, text, out var document, out var error), error?.ToString());
+        return document;
+    }
+
+    private static ContentError ReadError(string text)
+    {
+        Assert.False(JsoncReader.TryRead(File, text, out var document, out var error));
+        Assert.Null(document);
+        return error;
+    }
+}
