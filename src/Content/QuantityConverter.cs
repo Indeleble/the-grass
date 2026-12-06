@@ -162,8 +162,14 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return field;
     }
 
-    private static bool IsQuotient(ReadOnlySpan<char> numerator) =>
-        Array.IndexOf(UnitSymbols, numerator[(numerator.LastIndexOf('_') + 1)..].ToString()) >= 0;
+    // "mass_per_unit_kg" is a mass per unit of a resource, not a quotient: after "per" the symbol is a plain word.
+    private static bool IsQuotient(ReadOnlySpan<char> numerator)
+    {
+        var cut = numerator.LastIndexOf('_');
+        var symbol = numerator[(cut + 1)..].ToString();
+        var afterPer = cut >= 0 && numerator[..cut].EndsWith("_per", StringComparison.Ordinal);
+        return !afterPer && Array.IndexOf(UnitSymbols, symbol) >= 0;
+    }
 
     /// <returns>The number as written in the file; null if the node is not a number.</returns>
     private static string? NumberText(JsonNode? node) =>

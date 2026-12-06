@@ -45,7 +45,7 @@ public static class SchemaConventions
     private const string WorldSuffix = "_world";
 
     // Units of time a name can end in: universal constants. "_min" is left out, as it reads as a minimum.
-    private static readonly string[] TimeSuffixes = ["_s", "_h", "_dia", "_dias"];
+    private static readonly string[] TimeSuffixes = ["_s", "_h", "_day", "_days"];
 
     public static ConventionReport Check(IReadOnlyList<ContentFile> schemas)
     {
