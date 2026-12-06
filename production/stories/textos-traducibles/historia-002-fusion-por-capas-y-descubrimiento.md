@@ -1,7 +1,7 @@
 # Historia 002: Fusión por capas y descubrimiento de idiomas
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En revisión (implementada; falta el cierre de /story-done por la principal)
 > **Capa**: Presentación (pieza en `Content`)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -54,12 +54,23 @@ N/A — implementar contra los criterios de aceptación. Fronteras: tres capas c
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Simulation.Tests/Content/Locale/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
-**Verde final** (lo rellena /dev-story): —
+**Fallo inicial**: commit de tests con esqueleto que lanza `NotImplementedException`: `dotnet test --filter LocaleMergerTests` → 17 con error, 0 superados (todos por «The method or operation is not implemented»).
+**Verde final**: `dotnet test TheGrass.sln` → 2764 superados, 0 con error; `dotnet build` 0 advertencias; `dotnet format --verify-no-changes` limpio. Soak: N/A (no toca `Simulation` ni `data/`).
 
 ## Dependencias
 - Depende de: `historia-001-lector-de-po.md`
 - Desbloquea: 004, 016, 017
+
+## Revisión de código
+Resultado (revisión lean, misma sesión): **APPROVED WITH SUGGESTIONS**. Arquitectura, determinismo (orden ordinal, sin cultura ni reloj) y TDD correctos; sin Godot.
+- **Carpeta sin `language.po` en un idioma que otra capa sí ofrece**: no se avisa y sus entradas se funden (un mod que corrige o traduce otro idioma, D8). Solo se avisa si ninguna capa lo ofrece. Consecuencia: es lectura propia del criterio «Descubrimiento»; si la principal prefiere avisar siempre, hay que cambiar `OfferedLanguages` y dos tests.
+- **Si la única capa con `language.po` de un idioma falla por forma**, otra capa sin `language.po` aún podría dejar ese idioma con entradas pero sin metadatos. Consecuencia: la historia 004 (metadatos) debe rechazar un idioma sin `language.name`/`language.*`; no se corrige aquí.
+- **Una capa con error de forma se excluye entera** (todos sus idiomas), según N8 «el mod queda con error». Consecuencia: en el juego base el llamador (historia 016/arranque) debe bloquear con `LocaleSet.HasErrors`; esta pieza no bloquea.
+- **Entrada/Salida de disco dentro de `LocaleMerger`** (`Directory`/`File`). Consecuencia: los tests usan carpetas temporales; si el cargador de mods (ADR-0021) acaba entregando textos ya leídos o un sistema de archivos virtual, habrá que extraer una interfaz entonces, no antes.
+- **`LanguageWithoutLanguageFile` lleva en `File` la carpeta y sin línea.** Consecuencia: el gestor de mods debe mostrar la carpeta, no un archivo.
+
+## Notas de cierre (pendiente del sí de la principal/usuario)
+**Criterios**: 7 de 7 con test (CA-08, sin traducir, descubrimiento, origen, género heredado, orden/errores/sin default; el rendimiento queda «sin medir» hasta la 017, como pide la historia) · **Archivos**: los 4 de `src/` y el test de la lista, sin añadidos · **Decisiones fuera del diseño**: (1) el idioma parcheado sin `language.po` no avisa (ver revisión); (2) un idioma cuyo único contenido es la cabecera no existe (criterio «sin default»); (3) el aviso de género heredado exige que la entrada `.gender` anterior exista y que la capa no la redefina, no que el nombre anterior exista.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
