@@ -25,6 +25,8 @@ public enum TextDiagnosticKind
     InvalidGenderBranch,
     InvalidSexBranch,
     MissingEnglishName,
+    MissingTranslation,
+    MissingKey,
 }
 
 /// <summary>An error drops the entry (mod) or blocks the start (base game); a warning only informs.</summary>

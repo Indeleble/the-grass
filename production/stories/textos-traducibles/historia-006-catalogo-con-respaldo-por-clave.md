@@ -1,13 +1,13 @@
 # Historia 006: Catálogo: respaldo por clave y `⟦clave⟧`
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-006-catalogo-con-respaldo-por-clave
+> **Rama**: sesion/dev-texto-validadores
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), regla 4, casos límite 1 y 2, regla 16
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación. Fronteras: clave con `m
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TextCatalogueFallbackTests"` — 24 de 25 fallan: `System.NotImplementedException : The method or operation is not implemented.` (14, firmas vacías de `TextCatalogue` y `LanguageChain`), `Assert.Throws() Failure: No exception was thrown` (8, `TextKey` sin validación) y `Assert.Equal() Failure: Strings differ` (`default(TextKey).Value` es nulo en vez de vacío).
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias

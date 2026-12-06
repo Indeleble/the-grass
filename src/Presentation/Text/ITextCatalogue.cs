@@ -1,0 +1,15 @@
+using System.Collections.Generic;
+
+namespace TheGrass.Presentation.Text;
+
+/// <summary>Resolves texts by key with the fallback chain active language, its fallback, then English (ADR-0027 D3).</summary>
+public interface ITextCatalogue
+{
+    string Language { get; }
+
+    void SelectLanguage(string language);
+
+    string Text(TextKey key);
+
+    IReadOnlyDictionary<TextKey, string> StaticTexts(string language);
+}
