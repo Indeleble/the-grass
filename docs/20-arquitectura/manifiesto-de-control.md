@@ -23,18 +23,23 @@ relacionados:
   - docs/40-decisiones/adr-0022-avisos.md
   - docs/40-decisiones/adr-0023-microclima.md
   - docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md
+  - docs/40-decisiones/adr-0025-archivos-de-guardado.md
+  - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
+  - docs/40-decisiones/adr-0027-traduccion.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/capas.md
+  - docs/20-arquitectura/glosario-de-identificadores.md
   - docs/20-arquitectura/rendimiento.md
   - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
 ---
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-06 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-06b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (22, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0027 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
-> «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
+> «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
+> **Nombres en español aún vigentes en código** (hasta cerrar `registro-de-contenido` 032 a 037, en curso): se citan como están y, entre paréntesis, su equivalente de la tabla de A-0026; ver «Nombres vigentes y su equivalente» en Globales.
 
 ## Globales
 
@@ -50,22 +55,45 @@ relacionados:
 - **Historias bloqueadas por medida:** ninguna de acequias ni compuertas: S-7d cumple ≤ 10 % con 2.000 (TFx) y S-7e midió la pérdida local (compuerta GR) — fuente: A-0020 (notas 2026-12-03). La medida de TFx sin acequias se repite en la historia.
 
 ### Idioma e identificadores (A-0026, aprobado el 2026-12-06; TR-idioma-001)
-- **Todo identificador técnico en inglés:** código, rutas, claves y valores cerrados de `data/`, marcas de esquema, manifiesto y operaciones de mod, IDs de texto, secciones del guardado y salida de herramientas. Errores técnicos (carga de datos, mods, excepciones, diagnósticos) solo en inglés y sin pasar por la traducción — fuente: A-0026
-- **Ortografía británica** (`-ise`) en identificadores, claves, comentarios y mensajes, salvo los nombres que impone una API de .NET, Godot o una librería externa — fuente: A-0026
-- **Nombres nuevos con la convención de A-0026 y el glosario vivo** (`docs/20-arquitectura/glosario-de-identificadores.md`): `[min_|max_]<frase>_<unidad>[_world]`, `_per_`; un término que falte se añade al glosario en la misma historia — fuente: A-0026
-- **Nunca** un espacio de nombres, carpeta o tipo de C# llamado `Game` fuera de `src/Game` (la partida es `game` en datos e IDs; en C#, `GameSession`) — fuente: A-0026
-- **Nunca** un identificador en español en `src/`, `data/`, `tests/` ni en un mod de ejemplo, ni mostrar un ID como texto del juego, ni renombrar un ID publicado después de la migración — fuente: A-0026
-- **Migración:** hasta que se cierren las historias M-1 a M-6, los nombres en español de esta hoja (`version_esquema`, `x-clase`, `x-flujo`, `x-duena`, `_mundo`, `anadir`/`sustituir`/`parchear`…) son los vigentes en código; sus equivalentes están en la tabla de A-0026. No se escribe contenido nuevo con nombres en español — fuente: A-0026
+El inglés británico de todo lo técnico y la regla de qué va en `data/locale/` ya los carga `CLAUDE.md` («Idioma»); no se repiten. Lo que añade A-0026, por ensamblado y capa en cada sección:
+- **Nombres nuevos con la convención de A-0026 y el glosario vivo** (`docs/20-arquitectura/glosario-de-identificadores.md`): `[min_|max_]<frase>_<unidad>[_world]`, `_per_`, unidad al final (solo seguida de `_world`); IDs de proceso, comando y propósito `<system>.<name>` (verbo en infinitivo para lo que hace algo); un término que falte se añade al glosario en la misma historia — fuente: A-0026 («Convención para derivar nombres nuevos», pautas)
+- **Nunca** un espacio de nombres, carpeta o tipo de C# llamado exactamente `Game` fuera de `src/Game` (la partida es `game` solo en carpetas de `data/`, IDs y claves; en C#, `GameSession`; un tipo puede empezar por `Game`, p. ej. `GameRollPurposes`) — fuente: A-0026 (Q1)
+- **Nunca** un identificador en español en `src/`, `data/`, `tests/` ni en un mod de ejemplo; **nunca** mostrar un ID como texto del juego; **nunca** renombrar un ID de texto publicado después de la migración (se crea otro; propósitos, `@n`) — fuente: A-0026 pautas, A-0005
+- **Los nombres que impone una API de .NET, Godot o una librería** se escriben como los define su API (`Color`, `Initialize`…); los campos propios que los rodean, en británico (`fillColour`) — fuente: A-0026 R11
+- **Errores técnicos** (carga de datos, mods, excepciones, diagnósticos): solo inglés, comillas simples `'…'`, texto técnico entre paréntesis, y nunca por la traducción — fuente: A-0026 R8, A-0007 (nota 2026-12-06)
+- **Migración:** hasta cerrar M-1 a M-6 (`registro-de-contenido` 032 a 037) rigen los nombres en español de la tabla siguiente; **no se escribe contenido nuevo con nombres en español**; sin pasos de migración (`schema_version` sigue en 1; una copia con claves viejas falla al cargar); al cerrar M-6 la tabla se vacía en la próxima regeneración — fuente: A-0026 (P4, Migración)
+- **Los vectores dorados que cambien con el renombrado** (propósitos de azar, orden de la lista dorada de procesos) se calculan con la referencia independiente de su historia original, no con el código bajo prueba — fuente: A-0026 (Riesgos), A-0005
+
+### Nombres vigentes y su equivalente (A-0026; vigentes en código hasta cerrar M-1 a M-6)
+| Vigente en código | Equivalente (A-0026) | Dónde se cita aquí |
+|---|---|---|
+| `version_esquema`, `x-clase`, `x-flujo`, `x-duena`, `x-cita` | `schema_version`, `x-class`, `x-flow`, `x-owner`, `x-cites` | `Content` |
+| `_mundo`, `_por_`, valor `mundo`, símbolos `ud` y `grado` | `_world`, `_per_`, `world`, `unit`, `deg` | `Content`, Globales |
+| `anadir`, `sustituir`, `parchear`; `anadir_a`, `quitar_de` | `add`, `replace`, `patch`; `add_to`, `remove_from` | `Content` |
+| `paso_mundo_s`, `pasos_por_s_max`, `data/partida/tiempo` | `world_step_s`, `max_steps_per_s`, `data/game/time` | Base (bucle) |
+| propósito `partida.fundador`, clase `PartidaRollPurposes` | `game.founder`, `GameRollPurposes` | Base (azar) |
+| procesos `avisos.resolver`, `avisos.inundaciones`, `avisos.reinicio_estacion`, `agua.paso`… (lista dorada de 31) | `alerts.resolve`, `alerts.floods`, `alerts.season_reset`, `water.step`… (tabla «Procesos» de A-0026) | Base (bucle), Núcleo |
+| `fallo_de_mod`, `data/partida/mods`, `presupuesto_operaciones_por_llamada` | `mod_failure`, `data/game/mods`, `operation_budget_per_call` | Base (mods) |
+| manifiesto de mod: `nombre`, `autor`, `descripcion`, `requiere`, `version_min`, `ensamblado` | `name`, `author`, `description`, `requires`, `min_version`, `assembly` | `Content` (mods) |
+| secciones y campos del guardado: `registro-ordenes`, `terreno-instantanea`, `version_formato`, `version_metadatos`, `terreno_autonomo`, `partida_id`, `user://partidas/` | `command-log`, `terrain-snapshot`, `format_version`, `metadata_version`, `standalone_terrain`, `game_id`, `user://saves/` | Base (guardado) |
+| `subpasos_por_dia_natural`, `cadencia_lamina_caminos_pasos`, `theta_difusion`, `perdida_compuerta`, `lado_microclima_celdas`, `hietograma_pesos`, `radio_curva_min_acequia_m`, `paso_real_max_s`, `refresco_panel_hz`, `capa_agua_refresco_hz` | `substeps_per_natural_day`, `road_sheet_cadence_steps`, `diffusion_theta`, `gate_loss`, `microclimate_side_cells`, `hyetograph_weights`, `min_ditch_curve_radius_m`, `max_real_step_s`, `panel_refresh_hz`, `water_layer_refresh_hz` | Núcleo, Funcionalidad, Presentation |
+| `data/avisos/`, `histeresis_resolucion_dias`, `pasos_por_dia` | `data/ui/alerts/`, `resolution_hysteresis_days`, `steps_per_day` | Núcleo (avisos) |
+| propósitos `sexo`, `orientacion`, `nombre`, `concepcion`, `especie_funeraria`, `candidato`, `sorteo`, `preferencia_paseo`; anclas `primero`/`último` | `lifecycle.sex`, `lifecycle.orientation`, `lifecycle.name`, `conception`, `funeral_species`, `candidate`, `draw`, `walk_preference`; `first`/`last` | Base (azar, bucle) |
+Lo que A-0026 no recoge (`factor_cfl_2d`, `presupuesto_operaciones_inicio`, `aviso_tiempo_llamada_ms`, `mod_sin_respuesta_s`, `accion_de_mod`, secciones `metadatos`, `presentacion`, `avisos`, `clima`…) se deriva con la convención y el glosario al implementarlo; hasta entonces se cita como en el ADR. Fuente: A-0026 (tabla de equivalencias) y las notas del 2026-12-06 de A-0002, A-0003, A-0005, A-0007, A-0012, A-0021 y A-0022.
 
 ### Textos traducibles (A-0027, aprobado el 2026-12-06; TR-idioma-002 a 005)
-- **Todo texto que ve el jugador se pide por clave** (las de contenido derivan del ID); `en` completo y respaldo por clave hasta `en`; archivos PO en `data/locale/<lang>/`, frases en ICU MessageFormat (sin `msgid_plural`, `msgctxt` ni `#`) — fuente: A-0027
-- **`Content` lee y funde los PO; `Presentation` valida y compone toda frase; `Game` solo pinta.** Género declarado por clave `<key>.gender` en los idiomas con géneros; `X_sex` con cada colono que sea parámetro, leído de su ficha — fuente: A-0027
-- **Siempre una cultura explícita** a la librería ICU — fuente: A-0027
-- **Nunca** texto traducible, claves de idioma ni la librería ICU en `Simulation` o `ModApi`; nunca un literal visible en escena o código de `Game` o `Presentation`; nunca una frase por concatenación; nunca traducir un error técnico ni un ID — fuente: A-0027
+Qué va en `data/locale/` y los idiomas de referencia y respaldo, en `CLAUDE.md` («Idioma»). Reglas de A-0027 que no recoge, por ensamblado y capa en cada sección:
+- **Todo texto que ve el jugador se pide por clave** (`<table>.<id>.name|description`, `alerts.<type>.title|body`, `reasons.<system>.<reason>`, `ui.<screen>.<element>`, `language.<field>`, `<key>.gender`); segmentos ASCII `[a-z0-9_]` separados por punto — fuente: A-0027 D2
+- **Reparto:** `Simulation` y `ModApi` publican IDs, tipos y parámetros tipados; `Content` lee y funde los PO; `Presentation` valida y compone toda frase; `Game` solo pinta — fuente: A-0027 D7
+- **Siempre una cultura explícita** a la librería ICU; nunca la cultura actual — fuente: A-0027 D4, pautas
+- **Los textos no entran en el hash de datos ni en el de estado; el guardado no contiene textos traducidos** (avisos e historial guardan tipo y parámetros y se recomponen) — fuente: A-0027 D10
+- **Excepción anotada a «todo en `data/` con esquema validado»:** los PO se validan por código (lector de `Content` y validador de `Presentation`), no con JSON Schema — fuente: A-0027 D9 (N10)
 
 ### Guardado a disco (A-0025, aprobado el 2026-12-06; TR-guardado-007)
-- **Todo guardado a disco, del juego o de SimCli, pasa por `AtomicFileWrite`:** temporal en la carpeta del destino, volcado a disco antes de renombrar, `Commit` solo si el coordinador dio el guardado por correcto; carpeta `%APPDATA%\The Grass\saves`, extensión `.tgsave`, nombre de archivo del nombre visible saneado (igual en todos los sistemas) y `game` si queda vacío — fuente: A-0025
-- **Nunca** rutas, carpetas ni nombres de archivo en `Simulation`; nunca borrar o mover el destino antes del renombrado ni borrar un guardado para hacer sitio; el barrido de temporales huérfanos solo borra lo que cumple el patrón exacto y no entra en subcarpetas; nunca identificar un guardado por su nombre de archivo — fuente: A-0025
+- **Todo guardado a disco, del juego o de SimCli, pasa por `AtomicFileWrite`** (en `src/Content/Saves/`): temporal en la carpeta del destino, volcado a disco antes de renombrar, `Commit` solo si el coordinador dio el guardado por correcto — fuente: A-0025 D3, pautas
+- **Carpeta de usuario propia** `%APPDATA%\The Grass`, guardados en `saves/`, extensión `.tgsave`, nombre de archivo del nombre visible saneado (igual en todos los sistemas) y `game` si queda vacío — fuente: A-0025 D1, D2
+- **Nunca** borrar o mover el destino antes del renombrado ni borrar un guardado para hacer sitio; el barrido de temporales huérfanos solo borra lo que cumple el patrón exacto y no entra en subcarpetas; nunca identificar un guardado, su tipo o su partida por el nombre de archivo — fuente: A-0025 pautas
+- Reglas por ensamblado: `Simulation` (sin rutas), `Content` (escritor, saneado, barrido), `Game` (carpeta, cuándo barrer), SimCli (ruta por parámetro) — ver sus secciones.
 
 ### Convenciones de nombres
 - C#: las que fija `.editorconfig` (namespaces por archivo, `using` fuera del namespace, llaves obligatorias, CA1502 como error).
@@ -76,7 +104,7 @@ relacionados:
 - **JsonSchema.Net 7.4.0**, solo en `TheGrass.Content`; única dependencia externa del producto (A-0007). Comprobar versión, API y licencia antes de la primera historia de datos (A-0007, nota).
 - **xUnit** en tests (A-0011, `capas.md`). **GodotSharp** solo en `Game` y `WaterGpu` (A-0001 D13).
 - BCL para lo demás: xxHash64 propio (A-0005), compresión `System.IO.Compression` (A-0012), `System.Reflection.Metadata` en el test de arquitectura (A-0004) y en la inspección de mods, y `AssemblyLoadContext` y `AssemblyDependencyResolver` en el cargador (A-0021).
-- **MessageFormat 8.0.0** (MIT según su repositorio), solo en `TheGrass.Presentation`: elegida y con permiso del usuario concedido (A-0027, N2) para añadirla **cuando llegue la historia que la use**; hoy no está en ningún proyecto. Comprobar versión, API y licencia al añadirla.
+- **MessageFormat 8.0.0** (MIT según su repositorio; el `.nuspec` no declara licencia), solo en `TheGrass.Presentation` y con versión fijada (la 8.0.0 cambió su API pública): elegida y con permiso del usuario concedido (A-0027, N2) para añadirla **cuando llegue la historia que la use**; hoy no está en ningún proyecto. Comprobar versión, API y licencia al añadirla. Se descartan ICU4N (sin `MessageFormat` público) e icu.net (sin parámetros con nombre y binarios nativos) — fuente: A-0027 («Librería ICU»)
 - Sin ECS (A-0006). Terrain3D no tiene ADR que lo apruebe (pendiente A-0017). Cualquier otra dependencia, se pregunta.
 
 ### Referencias entre ensamblados
@@ -84,14 +112,17 @@ relacionados:
 |---|---|---|
 | `TheGrass.ModApi` | BCL | Godot, `Simulation`, `Content`, `Presentation`, `Game` |
 | `TheGrass.Simulation` | `ModApi`, BCL | Godot, `Content`, `Presentation`, `WaterGpu`, `Game`, JsonSchema.Net, librerías de ECS |
-| `TheGrass.Content` (datos y cargador de mods) | `Simulation`, `ModApi`, JsonSchema.Net | Godot, `Presentation`, `Game`, `WaterGpu` |
-| `TheGrass.Presentation` | `Simulation`, `ModApi` | Godot, `Content`, `Game`, JsonSchema.Net |
+| `TheGrass.Content` (datos, cargador de mods, escritura atómica de guardados en `src/Content/Saves/` y lector de PO en `src/Content/Locale/`) | `Simulation`, `ModApi`, JsonSchema.Net | Godot, `Presentation`, `Game`, `WaterGpu`, la librería ICU |
+| `TheGrass.Presentation` (textos en `src/Presentation/Text/`) | `Simulation`, `ModApi`, MessageFormat (la librería ICU, solo aquí) | Godot, `Content`, `Game`, JsonSchema.Net |
 | `TheGrass.WaterGpu` | `Simulation` (contrato), GodotSharp | `data/`, reglas de juego |
 | `TheGrass.Game` | todos los anteriores, GodotSharp | — |
-| `tools/SimCli` | `Simulation`, `Content`, `Presentation` (solo normalizar la semilla) | Godot, `WaterGpu` |
+| `tools/SimCli` | `Simulation`, `Content` (incluido `AtomicFileWrite`), `Presentation` (solo normalizar la semilla) | Godot, `WaterGpu` |
 | Mod de código | `TheGrass.ModApi`, BCL, sus dependencias privadas | Godot, cualquier otro `TheGrass.*` |
+| `tests/Presentation.Tests` | `Presentation`, `Simulation`, `ModApi`; `Content` solo para probar el recorrido entero de los textos | Godot |
 
-Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3. `src/Presentation` y `tests/Presentation.Tests` existen desde el 2026-12-05 (bucle-y-hash 014). `src/WaterGpu` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
+Carpetas nuevas **autorizadas** por el usuario (las crea la historia que las use, no antes): `src/Content/Saves/` (A-0025 D5, A1), `src/Content/Locale/` y `src/Presentation/Text/` (A-0027 D7, N11). Cualquier otra carpeta, proyecto o referencia nueva, se pregunta (`CLAUDE.md`).
+
+Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3, A-0025 D5, A-0027 D7. `src/Presentation` y `tests/Presentation.Tests` existen desde el 2026-12-05 (bucle-y-hash 014). `src/WaterGpu` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
 
 ### Presupuestos de rendimiento
 Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop). **Sin presupuesto aprobado** para el fotograma completo ni para la memoria total y de GPU (R-04, `rendimiento.md`). Las cifras por sistema están en su sección.
@@ -110,8 +141,8 @@ Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Lap
 - Desmontar un `.pck`; leer su tabla sin montarlo; `AssemblyDependencyResolver` sin `.deps.json`; `project.binary` y cachés de un `.pck` de `--export-pack` con `replace_files = false`; Linux y macOS — A-0021.
 - Hash igual entre el juego lanzado desde el editor (.NET 10) y SimCli o el exportado (.NET 8) — A-0021 D11.
 - Asentamiento desde el hilo de fondo de la creación con el solver de GPU atendido por el principal, con la pantalla viva — A-0024.
-- Carga de PO desde fuera de `res://` (mods), traducción automática de controles creados en código, `CultureInfo` y la librería ICU en el juego exportado, y qué traducción gana entre dos del mismo idioma cargadas por separado — A-0027 (se verifican en su primera historia).
-- Carpeta de usuario propia `%APPDATA%\The Grass` fijada en `project.godot` y barrido de temporales al arrancar; solo Windows se comprueba — A-0025.
+- Carga de PO desde fuera de `res://` (mods; `ResourceLoader.load` de una ruta absoluta), traducción automática de un `Control` con un `Translation` creado en código y su refresco al cambiar de idioma, nombres en C# (`TranslationServer.SetLocale`, `Translation.AddMessage`), tipografía con los glifos de `es`, `CultureInfo` y la librería ICU en el juego exportado, y qué traducción gana entre dos del mismo idioma cargadas por separado — A-0027 (se verifican en su primera historia). Sin ejecutar: MessageFormat 8.0.0 (ejecución, coste, que los tipos del analizador sirvan al validador, juego exportado) — A-0027 («Librería ICU»).
+- Carpeta de usuario propia `%APPDATA%\The Grass` fijada en `project.godot` (`use_custom_user_dir`, `custom_user_dir_name`), `OS.GetUserDataDir()` o `ProjectSettings.GlobalizePath("user://…")` en el exportado, y barrido de temporales al arrancar; solo Windows se comprueba — A-0025. Sin verificar (BCL): `File.Move(…, overwrite: true)` en Windows y si es atómico ante un corte de luz, `FileStream.Flush(flushToDisk: true)`, borrado de un archivo abierto por otro proceso, rutas largas, coste del volcado de 135–460 MB en la parada — A-0025.
 
 ---
 
@@ -121,9 +152,9 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 ### Obligatorio
 
 **Bucle, fases y orden**
-- **Paso de mundo de 60 s** (`paso_mundo_s`, en `data/`, se guarda con la partida, los mods no lo parchean); contador `long`; fecha y hora derivadas en enteros y `Ratio`; `pasos_por_s_max` = 2.400 — fuente: A-0002 D1
+- **Paso de mundo de 60 s** (`paso_mundo_s`, equivalente `world_step_s`; en `data/game/time`, hoy `data/partida/tiempo`; se guarda con la partida, los mods no lo parchean); contador `long`; fecha y hora derivadas en enteros y `Ratio`; `pasos_por_s_max` (`max_steps_per_s`) = 2.400 — fuente: A-0002 D1 y nota 2026-12-06
 - **Fases del paso fijas:** 1 comandos, 2 procesos por paso, 3 diarios y diferidos, 4 suscriptores externos (solo leen y emiten), 5 reloj y clima, 6 avisos, 7 publicación y hash — fuente: A-0002 D2
-- **Cada proceso declara un `ProcessDescriptor`** con ID estable, fase, cadencia, antes/después y ancla opcional; orden topológico con desempate ordinal; ciclo, ID inexistente o ancla doble fallan al arrancar — fuente: A-0002 D4
+- **Cada proceso declara un `ProcessDescriptor`** con ID estable `<system>.<name>` (los del código actual en español, p. ej. `agua.paso` = `water.step`; los nuevos, en inglés), fase, cadencia, antes/después y ancla opcional (`first`/`last`; en código ya son `Anchor.First`/`Last`); orden topológico con desempate ordinal; ciclo, ID inexistente o ancla doble fallan al arrancar — fuente: A-0002 D4
 - **Cadencias por fase:** 1, 2, 4 y 6, `EveryStep`; 3, `DayClose` o `DeferredDayClose`; 5, `EveryStep` (reloj) o `DayClose` (clima). Lo que va después de un proceso diferido es diferido; un sistema con trabajo en el cierre y en el diferido declara dos procesos — fuente: A-0002 (nota 2026-12-05)
 - **Un proceso escribe solo el estado de su sistema**; lo ajeno se pide por comando — fuente: A-0002
 - **Los procesos por paso aplican `StepSeconds`**; solo los diarios usan la diferencia de días naturales; cada proceso diario declara su método de integración — fuente: A-0002 D5
@@ -156,7 +187,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 
 **Anfitrión de mods (`Simulation.Mods`)**
 - **Toda llamada a un mod pasa por el anfitrión**, en la fase 4 y por comparación ordinal del ID: captura de excepción, comandos y avisos retenidos y cuenta de operaciones (el presupuesto de operaciones y la sección `mod:<id>`, desde el vertical slice) — fuente: A-0021 D2, D5, D8, D12
-- **Una llamada que falla** (excepción o presupuesto de operaciones, aunque el mod capture la excepción) descarta sus comandos y avisos, y el anfitrión emite `fallo_de_mod` (clave mod, día); es determinista; sin suspensión — fuente: A-0021 D8, A-0003 y A-0022 (notas 2026-12-03)
+- **Una llamada que falla** (excepción o presupuesto de operaciones, aunque el mod capture la excepción) descarta sus comandos y avisos, y el anfitrión emite `fallo_de_mod` (`mod_failure`; clave mod, día); es determinista; sin suspensión — fuente: A-0021 D8, A-0003 y A-0022 (notas 2026-12-03)
 - **`Initialize` que falla impide empezar; `Load` que falla rechaza la carga; `Save` que falla cancela ese guardado** — fuente: A-0021 D8
 
 **Números**
@@ -171,7 +202,8 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 **Azar**
 - **Azar por clave sin estado:** xxHash64 (propio, solo `ulong`, con vectores oficiales) e índice con SplitMix64; `KeyedRandom` inyectado, nunca estático — fuente: A-0005
 - **Clave = propósito + tres palabras:** IDs de contenido como hash de su texto, entidades por su id, tiempo como entero; dos hashes iguales fallan al arrancar — fuente: A-0005
-- **Cada propósito se declara una vez y no cambia de significado** (si cambia el algoritmo, `<nombre>@2`) — fuente: A-0005
+- **Cada propósito se declara una vez y no cambia de significado** (si cambia el algoritmo, `<nombre>@2`); los propósitos nuevos son `<system>.<purpose>` en inglés, y los actuales en español se renombran una sola vez en M-5 y M-6 (`partida.fundador` = `game.founder`, `GameRollPurposes`), desde cuando «un propósito publicado no cambia de nombre» — fuente: A-0005 y notas 2026-12-06, A-0026 R5
+- **Ficha del colono:** sexo, orientación y nombre se sortean al crearla en ese orden, con los propósitos `lifecycle.sex`, `lifecycle.orientation` (elección ponderada exacta) y `lifecycle.name`, y **se guardan en la ficha**: ya no se recalculan; no existe el propósito `gestante` ni `prob_gestante` (sustituido por `prob_mujer`, `female_probability`) — fuente: A-0005 (nota 2026-12-06, S4), A-0026 (tabla de sexo y orientación; vale cuando se aplique la propuesta de `colonos/ciclo-de-vida`)
 - **Probabilidades de datos con `Chance` en enteros**; elección ponderada en orden fijo; rechazo con máximo de intentos de `data/` — fuente: A-0005, A-0004 D8
 
 **Entidades**
@@ -185,7 +217,8 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Columnas de plantas y montones, solo `unmanaged`** — fuente: A-0006
 
 **Contenido**
-- **Tipos de datos, `ContentSet`, registro y hash viven en `Simulation`**; los IDs de texto se convierten a entero al cargar; el hash es SHA-256 del modelo tipado canónico — fuente: A-0007
+- **Tipos de datos, `ContentSet`, registro y hash viven en `Simulation`**; los IDs de texto se convierten a entero al cargar; el hash es SHA-256 del modelo tipado canónico (no cambia al renombrar claves; sí podría el nombre de tabla — ver `ContentHashWriter`, M-4) — fuente: A-0007, A-0026 (Determinismo)
+- **`IContentTable<T>` expone `Count` y `Contains(int id)`**: un ID válido va de 0 a `Count` − 1; se pregunta antes de consultar, sin provocar excepción — fuente: A-0007 (nota 2026-12-05)
 
 **Publicación**
 - **La vista solo lee publicaciones inmutables con número de paso**; tipos en `TheGrass.Simulation.Publication` — fuente: A-0010 D1, D3
@@ -209,12 +242,18 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **En el MVP: D3 entero, D4 y D7, sin compresión** (único identificador «ninguno»); D8 (Deflate `Fastest`), filtro F, instantánea, G-2, lectores de versiones anteriores, `mod:<id>` con contenido y el presupuesto de tamaño, desde el vertical slice; `terreno_autonomo` siempre «no» y un «sí» se rechaza; el rechazo por valle no reconstruible sí entra — fuente: A-0012 (nota 2026-12-03); decisión del usuario
 - **Marco de cabecera, igual en todas las versiones:** marca, `version_formato`, longitud, cabecera y xxHash64 de todo lo anterior; íntegra y con número menor, «versión anterior no admitida»; hash que no cuadra, «dañado» — fuente: A-0012 (nota 2026-12-03)
 - **Marco de `metadatos`:** `version_metadatos`, longitud, contenido y xxHash64; si falla o la versión no se conoce, «sin datos» y la carga sigue — fuente: A-0012 (nota 2026-12-03)
-- **Mandan sobre `data/`:** calendario, `paso_mundo_s`, `subpasos_por_dia_natural` y R — fuente: A-0012 D3
+- **Secciones y campos con nombre en inglés** (`command-log`, `terrain-snapshot`, `format_version`, `metadata_version`, `standalone_terrain`, `game_id`; hoy `registro-ordenes`, `terreno-instantanea`, `version_formato`, `version_metadatos`, `terreno_autonomo`, `partida_id`); los demás nombres de sección se derivan con la convención y el glosario al implementarlos; `mod:<id>` no cambia — fuente: A-0012 (nota 2026-12-06), A-0026 R6
+- **`Simulation` solo recibe y entrega un `Stream`**: la carpeta, el nombre y el escritor de archivos son de `Content` (`AtomicFileWrite`), `Game` y SimCli; la coordinación de guardado no abre archivos — fuente: A-0025 (pautas), A-0012
+- **Mandan sobre `data/`:** calendario, `paso_mundo_s` (`world_step_s`), `subpasos_por_dia_natural` (`substeps_per_natural_day`) y R — fuente: A-0012 D3
 - **ID ausente:** alias de migración o rechazo con la lista — fuente: A-0012 D11
 - **La cabecera registra por mod ID, versión, orden y huella** (SHA-256 sobre (ruta, longitud, SHA-256) de lo que el juego carga, en orden ordinal de ruta); misma versión con otra huella avisa y deja entrar — fuente: A-0012 D12 y nota 2026-12-03, A-0021 D9, `CLAUDE.md`
 - **Estado de mod solo por `IModSaveHook` en `mod:<id>`** (versión del mod, `StateVersion`, bytes); sin gancho no hay sección; `Save` pura y canónica, en la frontera de paso y también al calcular el hash — fuente: A-0021 D9
 - **Orden de implementación:** exportar, importar e ida y vuelta desde la primera historia; en el MVP, escritura a disco con el guardado mínimo; el formato puede cambiar sin compatibilidad hasta el vertical slice — fuente: A-0012 D10, Migración y notas 2026-12-03
 - **Guardado mínimo del MVP en modo congelado:** se acepta su parada (~0,5 s a 4 km), con «Guardando…» visible antes de la parada; la parada ≤ 50 ms y la copia en segundo plano (G-2) se exigen desde el vertical slice — fuente: A-0012 D9 y nota 2026-12-03; decisión del usuario
+
+**Textos (lo que `Simulation` publica para ellos)**
+- **Publica IDs de contenido, tipos de aviso o motivo y parámetros tipados** (números y cantidades, no frases); el sexo de cada colono, también el de los fallecidos, sale de su ficha para que la presentación entregue `X_sex` — fuente: A-0027 D1, D4, D5, D7; A-0022
+- **Los nombres propios de colonos** (listas `female_names`, `male_names`, `neutral_names`, hoy `nombres`) son contenido de `ciclo-de-vida`, únicos para todos los idiomas, y la simulación solo copia el nombre — es la única excepción a «sin texto visible en datos de simulación» — fuente: A-0027 D1 (N1c, N1d, T6), A-0026
 
 **Geometría (`Simulation.Geometry`, `Simulation.Preview`)**
 - **Posiciones horizontales públicas en `Mm2`, alturas `int32` en 0,1 mm; decisiones discretas en enteros exactos** (`long`/`Int128`); derivados con `+ − × ÷` y `Sqrt`, redondeados con `GeoRound` — fuente: A-0016 D2
@@ -255,6 +294,9 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca meter presentación en el hash ni dejar fuera estado que cambie el futuro** — fuente: A-0002
 - **Nunca guardar enteros de carga, filas, índices, cachés, publicaciones, estado de azar, fecha u hora ni datos del equipo** — fuente: A-0012
 - **Nunca exportar o importar estado ajeno, cargar a medias o sustituir un ID ausente; nunca la copia o el hilo de guardado escriben estado** — fuente: A-0012
+- **Nunca rutas, carpetas ni nombres de archivo en `Simulation`** — fuente: A-0025 pautas
+- **Nunca texto traducible, claves de idioma ni la librería ICU en `Simulation`** — fuente: A-0027 pautas, D7
+- **Nunca un espacio de nombres, carpeta o tipo `Game` dentro de `Simulation`** (usar el nombre del subsistema, p. ej. `Time`, `Saves`, o `GameSession`) — fuente: A-0026 (Q1)
 - **Nunca guardar como diferencias con el terreno generado** (ahorra < 1 %) **ni como semilla + registro de comandos** (cargar exigiría repetir la partida) — fuente: A-0012 D5, A-0003
 - **Nunca `float` ni trascendentes en `Simulation.Geometry` ni en un evaluador; nunca decidir con ángulos o distancias de trascendentes; nunca Bézier ni splines como forma canónica** — fuente: A-0016
 
@@ -263,7 +305,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Cierre del día:** ≤ 50 ms de simulación (fases 3 y 5, 10⁵ plantas) **más** ≤ 10 ms de publicación (fase 7), separados — fuente: A-0002 y A-0010 (notas 2026-12-02)
 - **Publicación por paso:** objetivo ≤ 0,3 ms p99 con 1.000 colonos — fuente: A-0010
 - **Guardado (provisional), 4 km / 8 km:** archivo ≤ 150 / 300 MB (desde el vertical slice; en el MVP, sin compresión, 3–3,5 veces mayor, aceptado); parada ≤ 50 / 250 ms y segundo plano ≤ 2 / 6 s (desde el vertical slice); carga ≤ 5 / 15 s — fuente: A-0012 y notas 2026-12-03
-- **Mods:** `presupuesto_operaciones_por_llamada` = 10.000 e inicio 1.000.000 (en `data/partida/mods`, en el hash, no parcheables) — fuente: A-0021 D8
+- **Mods:** `presupuesto_operaciones_por_llamada` (`operation_budget_per_call`) = 10.000 e inicio 1.000.000 (`presupuesto_operaciones_inicio`, nombre inglés por derivar) (en `data/partida/mods`, futuro `data/game/mods`; en el hash, no parcheables) — fuente: A-0021 D8
 - **Datos:** 2 s para cargar y validar el juego base y 500 ms por mod (a confirmar) — fuente: A-0007
 
 ---
@@ -302,8 +344,8 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **La gemela da el mismo hash con cualquier número de hilos**; todo cambio del núcleo se hace en gemela y GPU y pasa la equivalencia — fuente: A-0001
 - **Se guardan lámina, caudales por cara, R resúmenes, láminas pendientes y entradas acumuladas** — fuente: A-0001 D16, A-0012 D2
 - **R, α (0,85), trozo, cadencia de activación, presupuesto por fotograma y días de asentamiento en `data/`**; con α > 0,7 se rechaza un hietograma de menos de 1 h — fuente: A-0001 D8
-- **Lámina para caminos con cadencia en `data/agua/`** (`cadencia_lamina_caminos_pasos`) — fuente: A-0010 D10
-- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,8) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion` 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta de S-4 se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04)
+- **Lámina para caminos con cadencia en `data/agua/`** (`cadencia_lamina_caminos_pasos` = `road_sheet_cadence_steps`) — fuente: A-0010 D10
+- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,8) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion`, `diffusion_theta`, 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta de S-4 se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04)
 
 **Canales**
 - **Tabla dispersa por índice de cara, estado de la rejilla:** ancho nominal (cm), solera (0,1 mm), largo (mm), apertura (milésimas) y marca de conducto; **hay canal mientras existe la fila** — fuente: A-0020 D1, A-0008 (nota 2026-12-03)
@@ -312,13 +354,13 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Planificador:** N = máx(N₁, N₂), con la cara de canal más corta y `maxChannelDepth` del resumen k − R; solo resumen, tabla de caras y parámetros — fuente: A-0020 D4
 - **Toda geometría de canal pasa por una única cuantización** (gemela y GPU); un trozo sin marca ejecuta el núcleo sin canales; la marca cubre toda celda con registro a ≤ 2 celdas; el formato del búfer no cambia el resultado — fuente: A-0020 D3
 - **Conducto (C3KF):** enlace de A a B que salta la celda de muro, solo cruce recto de un muro de una celda; una compuerta sobre una cara de conducto está **solo abierta o cerrada** (en el MVP no se ofrece la posición media): abierta, el enlace de D5; cerrada, no lleva agua — fuente: A-0020 D5 y nota 2026-12-03
-- **Compuerta de fondo GR:** la apertura limita la lámina que conduce la cara a `apertura × profundidad_acequia_m`, con pérdida local `perdida_compuerta` (dato, 2,7; rango 2,0–4,0) y salida libre, solo mientras la hoja toca el agua (si no, canal abierto); el ancho de la cara no cambia; cerrada (0) no pasa agua, la fila sigue contando como cara con canal y `apply_edits` pone a 0 su caudal; va en el registro extendido sin cambiar el formato — fuente: A-0020 D6 (nota S-7e)
+- **Compuerta de fondo GR:** la apertura limita la lámina que conduce la cara a `apertura × profundidad_acequia_m`, con pérdida local `perdida_compuerta` (`gate_loss`; dato, 2,7; rango 2,0–4,0) y salida libre, solo mientras la hoja toca el agua (si no, canal abierto); el ancho de la cara no cambia; cerrada (0) no pasa agua, la fila sigue contando como cara con canal y `apply_edits` pone a 0 su caudal; va en el registro extendido sin cambiar el formato — fuente: A-0020 D6 (nota S-7e)
 - **Núcleo TFx:** la marca por trozo lleva el bit «extendida» (alguna celda extendida a ≤ 2 celdas del trozo), calculado también en cada `ChannelEdit` que cree o quite una; un trozo marcado sin él recorre solo los enlaces E y S (y sus entrantes) — fuente: A-0020 D3 (nota S-7d)
 
 **Humedad y acuífero**
 - **Núcleo de humedad solo con aritmética entera, igual rama a rama en C# y GLSL; GPU y gemela, mismo hash** — fuente: A-0013 D1
 - **Unidad f = 0,1 L / 65 536**; los traspasos, en 0,1 L enteros, con resto por celda o tramo — fuente: A-0013 D3, A-0004 (nota 2026-12-01)
-- **Un subpaso como mucho por paso, calendario función del número de paso**; `subpasos_por_dia_natural` (4) y `R_h` (20) en `data/` — fuente: A-0013 D2, D5
+- **Un subpaso como mucho por paso, calendario función del número de paso**; `subpasos_por_dia_natural` (`substeps_per_natural_day`, 4) y `R_h` (20) en `data/` — fuente: A-0013 D2, D5
 - **El cierre usa la foto de H pedida en p − R_h**; si no ha llegado, espera la lectura asíncrona — fuente: A-0013 D2, D8
 - **Infiltración en dos clases** (tormenta como evento; lámina como tasa); el vertido del exceso va fundido en la entrada de lluvia — fuente: A-0013 D4
 - **Tablas φ y ψ Q16 generadas con `DetMath.Exp`**, con vector dorado — fuente: A-0013 D5
@@ -327,11 +369,11 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Capas derivadas, solo trozos sucios, calculadas por hidrología** y entregadas al solver — fuente: A-0013 D9
 
 **Clima y microclima**
-- **Celda de 8 m** (`lado_microclima_celdas` = 4, en `data/mundo/clima`, guardado); lectura sin interpolar; entradas como sumas enteras — fuente: A-0023 D1, D2
+- **Celda de 8 m** (`lado_microclima_celdas` = `microclimate_side_cells` = 4, en `data/mundo/clima`, guardado); lectura sin interpolar; entradas como sumas enteras — fuente: A-0023 D1, D2
 - **Radios como discos; ≥ 256 m sobre nivel de trozos**; sin trigonometría por celda — fuente: A-0023 D3
 - **Capa de relieve derivada, con test «incremental = completo»** — fuente: A-0023 D4
 - **Foto entera en la fase 5 del paso que cierra el día; entra en hash y guardado** — fuente: A-0023 D5, D6
-- **Lluvia por paso desde la fracción acumulada Q16** (`IRainSource`, función pura); suma exacta; pesos `hietograma_pesos` en `data/` — fuente: A-0023 D7
+- **Lluvia por paso desde la fracción acumulada Q16** (`IRainSource`, función pura); suma exacta; pesos `hietograma_pesos` (`hyetograph_weights`) en `data/` — fuente: A-0023 D7
 
 **Avisos (simulación)**
 - **Identidad, F2, escalada, registro de vivos e inundaciones en `Simulation`, con hash y guardado** — fuente: A-0022 D1, D7
@@ -341,7 +383,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Lista e historial de avisos se guardan en `presentacion`**, fuera del hash; la sección de estado `avisos` lleva vivos, huellas e inundaciones — fuente: A-0022 D6, D7 y nota de A-0012; decisión del usuario, 2026-12-03
 - **F2 en pasos enteros; tablas ordenadas; entidades por id y contenido por ordinal** — fuente: A-0022 D2, D3
 - **Inundaciones incrementales** a partir de los sitios que entran y salen (los publica hidrología) — fuente: A-0022 D5
-- **Catálogo en `data/avisos/`**; un crítico sin señal en el mundo no valida — fuente: A-0022 D1, D9
+- **Catálogo en `data/avisos/`** (`data/ui/alerts/`); un crítico sin señal en el mundo no valida; procesos `avisos.resolver`, `avisos.inundaciones` y `avisos.reinicio_estacion` = `alerts.resolve`, `alerts.floods` y `alerts.season_reset`; parámetros `histeresis_resolucion_dias` y `pasos_por_dia` = `resolution_hysteresis_days` y `steps_per_day` — fuente: A-0022 D1, D9 y nota 2026-12-06
 
 ### Prohibido
 - **Nunca otra rejilla del agua (8 m, refinado, red 1D) ni obstáculos como muro infinito** — fuente: A-0001, A-0008
@@ -379,7 +421,7 @@ Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y f
 - **Los planos de terraformación y obras hidráulicas usan su evaluador puro compartido** — fuente: A-0016 D8
 - **El comando de acequias lleva trazo canónico, tipo, pendiente, soleras fijadas y lista de caras; el manejador resuelve el trazo con la misma función y rechaza si no coincide**; el largo por cara no viaja — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
 - **Estado de una acequia:** trazo, tipo, pendiente, soleras fijadas y obra de sus tramos; la cadena de caras es derivada, con test «reconstruido = incremental», y si al cargar no cuadra con la tabla de caras el guardado es corrupto; un trazo se reparte entero y solo un cambio de tipo lo parte — fuente: A-0020 D2, A-0012 (nota 2026-12-03)
-- **Radio mínimo, pérdida y altura del conducto y aperturas, por tipo en `data/agua/obras-hidraulicas/`** (`radio_curva_min_acequia_m` = 2, rango 2–50) — fuente: A-0020 D2, D5, D10
+- **Radio mínimo, pérdida y altura del conducto y aperturas, por tipo en `data/agua/obras-hidraulicas/`** (`radio_curva_min_acequia_m` = `min_ditch_curve_radius_m` = 2, rango 2–50) — fuente: A-0020 D2, D5, D10
 - **Pozos fuera del solver** (acuífero en CPU, cierre del día); shaduf = traslado; riego y colonos extraen con entradas corrientes — fuente: A-0020 D7, D8
 - **El cálculo del plano de terreno es incremental por tramo y da lo mismo que el completo** — fuente: A-0016 D9
 - **Planos de acequias y zonas: un comando atómico; edificios: lote de comandos independientes** — fuente: A-0003 D6
@@ -400,23 +442,36 @@ Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y f
 
 ### Obligatorio
 - **Es el único que lee `data/`**; entrega a `Simulation` un `ContentSet` tipado e inmutable — fuente: A-0007
-- **JSONC con un JSON Schema por archivo, `$schema` y `version_esquema`** — fuente: A-0007
+- **JSONC con un JSON Schema por archivo, `$schema` y `version_esquema` (`schema_version`)** — fuente: A-0007 y nota 2026-12-06
 - **Validar al arrancar en tres pasos** (esquema, referencias, cruzadas en orden topológico), con todos los errores de un archivo en una pasada: `archivo:línea [clave] motivo` — fuente: A-0007
 - **Migrar en memoria, sin reescribir archivos** — fuente: A-0007
-- **Capas base y mods con `anadir`, `sustituir` y `parchear` (RFC 7396)**, en el orden de carga efectivo; se revalida el resultado y cada entrada guarda su origen; `anadir_a` y `quitar_de` (listas de escalares), en el vertical slice — fuente: A-0007 y nota 2026-12-03, A-0021 D5, D12
+- **Capas base y mods con `anadir`, `sustituir` y `parchear` (`add`, `replace`, `patch`; RFC 7396)**, en el orden de carga efectivo; se revalida el resultado y cada entrada guarda su origen; `anadir_a` y `quitar_de` (`add_to`, `remove_from`; listas de escalares), en el vertical slice — fuente: A-0007 y nota 2026-12-03, A-0021 D5, D12
 - **Cargador de mods (`Content.Mods`, vertical slice):** `mods/<id>/mod.jsonc` validado, versiones y orden de carga (ciclos y dependencias), huella, y la instancia `IMod` entregada al anfitrión — fuente: A-0021 D2, D4, D5, D9
 - **Inspeccionar el ensamblado sin ejecutarlo:** referencias a Godot u otro `TheGrass.*`, destino distinto de `net8.0` o `ModApi` más nuevo bloquean; reloj, azar, hilos y `float` propios solo avisan — fuente: A-0021 D3
 - **Un `AssemblyLoadContext` coleccionable por mod**, cuyo `Load` devuelve el `ModApi` del anfitrión; descarga al volver al menú o cambiar de conjunto — fuente: A-0021 D3
-- **Cada campo numérico declara `x-clase`; `_mundo` si y solo si es `mundo`; cada parámetro tiene un solo dueño (`x-duena`) y se cita por clave** — fuente: A-0007
+- **Cada campo numérico declara `x-clase` (`x-class`); `_mundo` (`_world`) si y solo si es `mundo` (`world`); cada parámetro tiene un solo dueño (`x-duena`, `x-owner`) y se cita por clave (`x-cita`, `x-cites`)** — fuente: A-0007 y nota 2026-12-06
+- **Mensajes de error propios en inglés**, con `archivo:línea [clave] motivo` y el texto técnico entre paréntesis; comillas simples `'…'` — fuente: A-0026 R8, A-0007 (nota 2026-12-06)
+- **Manifiesto de mod en inglés** (`name`, `author`, `description`, `requires`, `min_version`, `assembly`; sin cambio: `id`, `version`, `modapi_min`, `modapi_max_excl`, `pck`) — hoy los nombres españoles de A-0021 D4 — fuente: A-0021 (nota 2026-12-06), A-0026 R4
+- **Escritura atómica de guardados (`src/Content/Saves/`, carpeta autorizada):** `AtomicFileWrite` (`Begin`, `Stream`, `Commit`, `Dispose`) con temporal único `<archivo>.tgsave.<token>.tmp` en la carpeta del destino, abierto en modo «crear nuevo» y sin compartir; `Commit` = `Flush(flushToDisk: true)`, cerrar y `File.Move(temporal, destino, overwrite)` con `overwrite` solo al sustituir a propósito; sin `Commit` correcto cierra y borra **solo su propio temporal** y propaga la excepción original sin traducirla; sin reintento automático — fuente: A-0025 D3
+- **`SaveFiles`:** `NewFileName` saneado igual en todos los sistemas (NFC; `< > : " / \ | ? *` y control → `_`; sin espacios, puntos o espacios finales ni puntos iniciales; reservados de Windows con prefijo `_`; tope en bytes UTF-8 sin partir un carácter; `game` si queda vacío; colisión sin distinguir mayúsculas con ` (2)`, ` (3)`…); guardar sobre uno existente reutiliza su ruta; crear uno nuevo nunca pisa un archivo; `IsSaveFile` acepta solo nombres que **terminan** en `.tgsave` (comparación en el código, no solo con el patrón del sistema); `DeleteOrphanTemporaries` solo en la carpeta dada, sin subcarpetas y con el patrón exacto, y un fallo al borrar se ignora; extensión, topes y sustitutos son constantes técnicas con comentario — fuente: A-0025 D2, D4
+- **Lector de PO (`src/Content/Locale/`, carpeta autorizada):** lector propio del subconjunto de A-0027 D3 (cabecera con `Language` igual a la carpeta y `charset=UTF-8`; `msgid` = clave; `#, fuzzy` o `msgstr` vacío = sin traducir) que valida **solo la forma** (sintaxis, cabecera, construcciones prohibidas, forma de clave, clave repetida en un origen), con errores en inglés, archivo, línea y clave; funde las capas por (idioma, clave) en el orden efectivo de carga (el juego base primero, gana el último; una entrada sin traducir no sustituye); entrega por idioma entradas (`PoEntry`: clave, texto, origen, archivo, línea) en tipos de la BCL; no interpreta ICU ni compone — fuente: A-0027 D3, D7, D8, D9
+- **Los `.po` de un mod entran en su huella** (están bajo `data/**`); un mod de solo textos es un mod y se registra en el guardado — fuente: A-0027 D8 (N9), A-0021 D9
+- **Un error de forma en un mod marca el mod con error; en el juego base bloquea el arranque**; una traducción que falta nunca es error al arrancar — fuente: A-0027 D9 (N8)
+- **Carpetas de datos nuevas con nombres de A-0026:** `data/<system>/<subsystem>/<subsystem>.jsonc` en kebab-case inglés (`data/game/time/time.jsonc`; hoy `data/partida/tiempo/tiempo.jsonc`); carga y validación en 2 s para el juego base y 500 ms por mod, también con los idiomas (sin medir) — fuente: A-0026 convención 8, A-0027 («Rendimiento»)
 - **Cantidades y fracciones convertidas desde el texto** sin pasar por `double`; si no son múltiplo de la unidad mínima, la carga falla — fuente: A-0004 D4
 
 ### Prohibido
 - **Nunca lógica ni expresiones en `data/`; nunca hash sobre el texto de los archivos** — fuente: A-0007
 - **Nunca TOML ni validación solo con la BCL** (no valida esquemas y para en el primer error) — fuente: A-0007
 - **Nunca `Assembly.LoadFile` ni `LoadFrom` para un mod** (fallan en Godot); **nunca Godot ni `.pck` en el cargador** — fuente: A-0021
+- **Nunca borrar o mover el destino antes del renombrado ni borrar un guardado para hacer sitio; nunca que el barrido borre algo fuera del patrón exacto del temporal ni entre en subcarpetas; nunca leer un nombre de archivo como nombre visible, tipo o partida; nunca borrar el temporal ajeno de otra instancia** — fuente: A-0025 D2–D4, pautas
+- **Nunca interpretar patrones ICU, componer frases ni referenciar la librería ICU, `Presentation` o Godot en el lector de PO**; nunca admitir `msgid_plural`, `msgstr[n]`, `msgctxt` ni `.mo` (error de forma) — fuente: A-0027 D3, D7
+- **Nunca traducir un error técnico** — fuente: A-0026 R8, A-0027 D1
+- **Nunca un identificador, clave o comentario en español en `src/Content` ni en `data/`, salvo los nombres vigentes de la tabla de Globales hasta cerrar M-1 a M-6** — fuente: A-0026
 
 ### Límites de rendimiento
-- **Carga:** ver «Datos» en la Base — fuente: A-0007
+- **Carga:** ver «Datos» en la Base; los idiomas se cargan y validan dentro del mismo presupuesto (sin medir) — fuente: A-0007, A-0027
+- **Guardado a disco:** el volcado entra en la parada del modo congelado (~0,5 s a 4 km aceptada); sin medir, a medir con 135 y 460 MB — fuente: A-0025
 
 ---
 
@@ -434,11 +489,15 @@ Frontera de los mods y casa de los tipos numéricos exactos (A-0021). `0.x` hast
 - **Estado de mod por `IModSaveHook`** (sección `mod:<id>`, dentro del hash; con el cargador) — fuente: A-0021 D9, A-0012 D12
 - **`paso_mundo_s` y `pasos_por_s_max`, solo lectura** — fuente: A-0002
 - **Mismas prohibiciones numéricas y de azar que `Simulation`** — fuente: A-0004, A-0005
+- **Nombres de la superficie pública en inglés británico** (también operaciones de mod y manifiesto, `mod_failure`); la lista dorada pasa de `modapi-superficie.txt` a `modapi-surface.txt` sin cambiar la superficie — fuente: A-0026 R4, «Interfaces»
+- **Los mods de código publican avisos con tipo y parámetros y traen sus textos como PO** (`data/locale/<lang>/` del mod); sin API de texto en el MVP; el mod puede traducir `mods.<id>.name` y `mods.<id>.description` — fuente: A-0027 D8 (T10)
 
 ### Prohibido
 - **Nunca referenciar Godot, `Simulation`, `Content`, `Presentation` ni `Game`; nunca duplicar los tipos numéricos en `Simulation`** — fuente: A-0011, A-0021
 - **Nunca exponer manejadores, interfaces de escritura, el solver, tablas, colecciones vivas, la rejilla interna, tipos de `Simulation`, el entero de carga, la semilla, los ajustes del jugador ni el guardado de otros** — fuente: A-0001, A-0003, A-0005, A-0006, A-0008, A-0021
 - **Nunca `float`** (sin exenciones aquí) — fuente: A-0004
+- **Nunca texto traducible, claves de idioma, la librería ICU, rutas ni nombres de archivo en `ModApi`** — fuente: A-0027 pautas, A-0025 pautas
+- **Nunca un identificador en español en la superficie nueva** — fuente: A-0026
 - **Nunca JsonSchema.Net ni otro paquete externo** — fuente: A-0007
 - **Nunca procesos de mod en las fases 2 y 3 ni comportamiento de mod dentro de cultivos, procesos u ocio**; tipos de comando propios y publicadores de código, aplazados — fuente: A-0002, A-0021 D7
 
@@ -454,11 +513,11 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Toda la lógica de interfaz vive aquí:** herramientas, cámara y gestos, curva de luz y destellos, capas, panel y lista, lista de avisos, opciones, pantallas — fuente: A-0011
 - **Tiempo (`IRealTimeSource`) y entrada inyectados; tipos `System.Numerics`; datos de presentación tipados que entrega `Game`** — fuente: A-0011
 - **Lee solo `ISimulationView` y la réplica; ordena solo por el buzón del jugador, un lote por gesto** — fuente: A-0011, A-0003 D8
-- **El planificador de pasos (reloj inyectado) autoriza, pausa y reescala el tramo en curso**; `paso_real_max_s` solo se valida a ≥ 1x — fuente: A-0002 D8, D9
+- **El planificador de pasos (reloj inyectado) autoriza, pausa y reescala el tramo en curso**; `paso_real_max_s` (`max_real_step_s`) solo se valida a ≥ 1x — fuente: A-0002 D8, D9
 - **La réplica aplica todas las publicaciones en orden y es igual a la de una publicación completa; se devuelve cada búfer en cuanto sobra** — fuente: A-0010 D2, D4
 - **Interpolación en funciones puras**, sobre la ruta publicada — fuente: A-0010 D7
-- **Panel y lista de la misma publicación, texto como mucho a `refresco_panel_hz`; el cursor da el valor publicado, del mismo paso que el relleno** — fuente: A-0010 D5, D6
-- **Capas Profundidad y Flujo y su cursor salen de la misma lámina**, pedida como mucho a `capa_agua_refresco_hz` — fuente: A-0010 D9
+- **Panel y lista de la misma publicación, texto como mucho a `refresco_panel_hz` (`panel_refresh_hz`); el cursor da el valor publicado, del mismo paso que el relleno** — fuente: A-0010 D5, D6
+- **Capas Profundidad y Flujo y su cursor salen de la misma lámina**, pedida como mucho a `capa_agua_refresco_hz` (`water_layer_refresh_hz`) — fuente: A-0010 D9
 - **El punto resuelto se cuantiza a `Mm2` una sola vez; el fantasma se calcula en el hilo principal con `Simulation.Geometry`, incremental** — fuente: A-0016 D2, D6
 - **La vista previa corre en su hilo (`IPreviewExecutor`, con versión en línea) sobre una `WorldCapture`**: una en vuelo y una pendiente; el resultado se recoge en `OnFrame` — fuente: A-0016 D7, A-0011 (nota)
 - **Al confirmar se consulta la publicación más reciente**; si cambia lo estructural, no se envía — fuente: A-0016 D7
@@ -466,8 +525,21 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Lista, historial (con su tope), nuevo/visitado/descartado y F1 de avisos, a partir de los sucesos; se guardan en la sección `presentacion`** — fuente: A-0022 D6
 - **Recorte y normalización NFC de la semilla**, compartidos con SimCli — fuente: A-0009 D7
 
+**Textos (`src/Presentation/Text/`, carpeta autorizada; A-0027)**
+- **Compone toda frase** con `ITextCatalogue` (`SelectLanguage`, `Text`, `Format`, `StaticTexts`): recibe de `Game` entradas `TextEntry` (el mapeo desde `PoEntry` es de `Game`), es el único ensamblado que referencia MessageFormat y no lee archivos — fuente: A-0027 D7, «Interfaces»
+- **Respaldo por clave:** idioma activo → `language.fallback` (sin ciclos) → `en`; `en` completo; clave que falta también en `en`: `⟦clave⟧` y un diagnóstico, nunca texto vacío ni excepción; parámetro que falta en ejecución: `⟦clave⟧` y diagnóstico — fuente: A-0027 D3, D9
+- **Cultura explícita por idioma:** un `CultureInfo` propio para la regla de plural, con el formato de número de la cultura invariante y los separadores de `language.po`; el número que elige la categoría de plural se pasa ya redondeado a los decimales que se enseñan, como `int` o `decimal`; unidades SI sin traducir; «piezas», «días»… son claves con plural — fuente: A-0027 D4
+- **Construcciones ICU admitidas solo:** `{x}`, `{x, number}`, `{x, number, integer}`, `{x, plural, …}` (con `=N` entero) y `{x, select, …}`, con `other` obligatorio; todo lo demás (`date`, `time`, `currency`, `selectordinal`, `offset`) y **`#` son error**; parámetros con nombre en `[a-z0-9_]` — fuente: A-0027 D4
+- **Género y sexo:** por cada parámetro que es referencia a contenido entrega `X_gender` (`other` si el nombre no tiene género); por cada colono, `X_sex` con `female`, `male` u `other` (`other` solo sin dato); los sufijos `_gender` y `_sex` quedan reservados; un `.name` puede ser un patrón plural al que se pasa `count` — fuente: A-0027 D5
+- **Valida al arrancar el significado:** metadatos (`language.name`, respaldo, separadores, `language.genders`, `language.plural_categories`), cada `msgstr` recorrido entero incluidas las ramas anidadas, huecos (parámetros de una traducción ⊆ los de `en` más `X_gender` y `X_sex`), plurales (categorías CLDR declaradas, `other`; `en` y `es`: `one other`), géneros y sexo, y `en` con `name` en toda entrada de contenido; en el juego base, un error bloquea el arranque; en un mod, descarta solo esa entrada y queda en el diagnóstico — fuente: A-0027 D9
+- **Compone una vez por idioma los textos estáticos** (sin parámetros, con su respaldo resuelto) y los modelos de vista con parámetros; **al cambiar de idioma** cambia de catálogo y recompone sus modelos de vista y el historial de avisos, sin reiniciar — fuente: A-0027 D3, D6, D10
+- **Un mod que cambia un nombre sin redeclarar su `.gender` hereda el anterior** y se anota un diagnóstico — fuente: A-0027 D8 (N7)
+
 ### Prohibido
 - **Nunca Godot, ni sus tipos; nunca `Content` ni JsonSchema.Net** — fuente: A-0011, A-0007
+- **Nunca un literal visible en código de `Presentation`; nunca una frase por concatenación de trozos traducidos; nunca `msgid_plural`, `msgctxt` ni `#`; nunca la cultura actual ni la de la máquina con la librería ICU; nunca traducir un error técnico ni un ID, ni mostrar un ID como texto** — fuente: A-0027 pautas, A-0026 pautas
+- **Nunca una clave de texto que no sea constante conocida o derivada de un ID** (el test de código lo comprueba) — fuente: A-0027 («Tests», 4)
+- **Nunca un espacio de nombres, carpeta o tipo `Game` en `Presentation`** — fuente: A-0026 (Q1)
 - **Nunca escribir en la simulación, tocar la cola, leer fuera de la vista ni tomar cerrojos de la simulación** — fuente: A-0011, A-0003, A-0016
 - **Nunca `DateTime`, `Stopwatch` ni `Random` global** — fuente: A-0011
 - **Nunca retener un span, array o publicación tras `Release`; nunca interpolar a través de una fusión o un salto** — fuente: A-0010
@@ -479,6 +551,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 
 ### Límites de rendimiento
 - **Fantasma** ≤ 2 ms p95 por fotograma; **captura** ≤ 0,5 ms; **consulta** p95 < 100 ms (provisionales) — fuente: A-0016
+- **Textos:** componer solo cuando cambia un modelo de vista, nunca por paso de simulación; sin presupuesto en ms (sin medir) — fuente: A-0027 («Rendimiento»)
 
 ---
 
@@ -515,6 +588,11 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Sortea la semilla propuesta aquí, con una fuente de azar inyectada**, y lanza la creación en un hilo de fondo — fuente: A-0024 D3, D7
 - **Mods:** resuelve `user://mods`, valida y monta cada `.pck` con `replace_files = false` bajo `res://mods/<id>/` y después del ensamblado, muestra el gestor, la confirmación de código, los diagnósticos y «mod sin respuesta» — fuente: A-0021 D2, D8, D10
 - **Pone rutas y archivos del guardado y entrega un `Stream`**; `data/` va junto al ejecutable — fuente: A-0012, A-0007
+- **Carpeta de usuario propia:** activa `use_custom_user_dir` con `custom_user_dir_name = "The Grass"` en `project.godot`; resuelve `user://saves/` una vez a ruta absoluta y la pasa al resto; `user://mods/` y los ajustes cuelgan de la misma carpeta — fuente: A-0025 D1, A-0021 D4
+- **Escribe los guardados solo con `AtomicFileWrite`** (de `Content`), llama a `Commit` solo si el coordinador dio el guardado por correcto, **barre los temporales huérfanos al arrancar** (solo en la carpeta de guardados) y la lista toma solo lo que `IsSaveFile` acepta; decide el mensaje que se enseña ante un fallo — fuente: A-0025 D3, D4, pautas
+- **Textos:** pasa las entradas de `Content` (PO) a `Presentation` mapeándolas a `TextEntry`, fija el idioma (por defecto el del sistema si existe; si no, `en`), vuelca los textos estáticos en un `Translation` por idioma creado en código (`add_message`) y cambia el idioma del motor y refresca los controles al cambiar de idioma; los controles con parámetros se pintan con la traducción automática desactivada — fuente: A-0027 D3, D6, D7
+- **Solo pinta:** texto de escena y de código que sea una clave de `en`; los textos con parámetros los compone `Presentation` — fuente: A-0027 D6, pautas
+- **Tipografía que cubra los glifos de `es`** y los nombres propios de los colonos — fuente: A-0027 («Qué probar», D1)
 - **Convierte milímetros a `float` solo al dibujar** — fuente: A-0010 (nota), A-0016 D1
 - **Un sonido de aviso por paso; las marcas del mundo salen del estado de caminos, no de los avisos** — fuente: A-0022 D1, D8
 - **Todo lo visible se verifica con captura revisada por el usuario** — fuente: A-0011, `game.md`
@@ -524,6 +602,9 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Nunca el agua ni otra regla de juego en `Game`; nunca excepciones para que `Simulation` use Godot** — fuente: A-0001
 - **Nunca leer la rejilla, las tablas o el estado de trabajo** — fuente: A-0008, A-0010
 - **Nunca que su azar visual llegue a un comando o a la simulación** (puede proponer una semilla) — fuente: A-0005
+- **Nunca un literal visible en una escena o en código de `Game`** (`text`, `tooltip_text`, `placeholder_text` y `title` no vacíos de los `.tscn` son claves de `en`); **nunca componer una frase ni concatenar trozos traducidos; nunca traducir un error ni un ID; nunca leer un PO con el cargador de Godot** (los lee `Content`) — fuente: A-0027 pautas, D7 (N3)
+- **Nunca borrar, mover o sustituir un guardado fuera de `AtomicFileWrite`; nunca un nombre de archivo de guardado como nombre visible** — fuente: A-0025
+- **Nunca un tipo de `src/Game` con el prefijo `Game` para algo que no sea la partida** (el prefijo `Game` se reserva a lo que se refiere a la partida, p. ej. `GameRollPurposes`, fuera de `src/Game`) — fuente: A-0026 (Q1)
 - **Nunca cargar ensamblados de mod por su cuenta; nunca montar un `.pck` con rutas ajenas, scripts o librerías nativas, ni instanciar escenas de un mod; nunca devolver a la simulación el tiempo medido de un mod** — fuente: A-0021
 
 ### Límites de rendimiento
@@ -540,9 +621,13 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Imprime los sucesos de aviso y los contadores de rechazos de comandos de sistemas** — fuente: A-0022 D2, A-0003 D5
 - **Prepara la semilla igual que `Game`** (única razón para referenciar `Presentation`) — fuente: A-0009 D7, A-0011 (nota)
 - **Carga mods por `Content` con carpeta y lista ordenada por parámetro** (con el cargador) e imprime los diagnósticos de tiempo de mods; crea la partida en línea — fuente: A-0021 D2, D4, D8, A-0024 D3
+- **Guarda con `AtomicFileWrite`** (de `Content`) en la ruta que recibe por parámetro; no tiene carpeta por defecto ni barre temporales; hasta que exista, la historia 015 puede escribir directamente y cambia después a `AtomicFileWrite` — fuente: A-0025 D1, D4, «Migración»
+- **Opciones, salida, métricas y registros en inglés británico**, sin traducción; los errores, en inglés — fuente: A-0026 R7, R8
 
 ### Prohibido
 - **Nunca Godot ni `WaterGpu`** — fuente: `capas.md`
+- **Nunca barrer temporales ni elegir una carpeta de guardados por defecto** — fuente: A-0025 D1, D4
+- **Nunca una referencia a `Presentation` para algo que no sea normalizar la semilla** (los textos no entran en SimCli) — fuente: A-0009 D7, A-0011 (nota), A-0027 D1
 
 ### Límites de rendimiento
 - Sin presupuesto aprobado; la gemela es lenta (soak largo a 4 km sin resolver, A-0001, pregunta 4).
@@ -561,6 +646,9 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Interfaces de escritura (incluida `ITerrainEditor`) solo en manejadores; comandos sin mutables, `float` ni referencias** — fuente: A-0003, A-0008
 - **Sin `float` ni trascendentes en `Simulation.Geometry`; evaluadores solo con interfaces de lectura** — fuente: A-0016
 
+- **Sin la librería ICU en `Simulation` y `ModApi`; `Presentation` sin Godot ni `Content`** (los tests de `Presentation` sí pueden referenciar `Content` para el recorrido entero) — fuente: A-0027 («Tests», 8), D7
+- **Sin segmento de espacio de nombres `Game` distinto de `TheGrass.Game`** (test de M-6) — fuente: A-0026 (Q1)
+- **Sin restos en español** (test de M-6, aún no existe): recorre claves y rutas de `data/` y los literales de texto de `src/` y falla con caracteres no ASCII o con palabras de una lista corta de restos conocidos (`_mundo`, `version_esquema`, `x-clase`, `anadir`…); los valores traducidos de `data/locale/` quedan fuera (se revisan sus rutas y claves) — fuente: A-0026 (Riesgos)
 - **Lista dorada de la superficie de `ModApi`; los mods de prueba solo referencian `ModApi`; el punto de aplicación de comandos fuera de la fase 1 solo lo usa la creación** — fuente: A-0021 D6, D13, A-0024
 
 **Determinismo, por sistema y global**
@@ -578,10 +666,14 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Canales:** caudal ≤ 5 %, llegada y almacenado ≤ 10 % (rectas, arcos, giros, uniones), balance 0, vaciado por conducto, `Σ L_k = T`, hash igual entre formatos y tras guardar y cargar; extracciones ± 1 unidad e iguales con las entradas barajadas — fuente: A-0020
 - **Creación:** orden de fases, misma secuencia de comandos y hash en dos creaciones, fallo en cada fase sin mundo, guardar nada más crear — fuente: A-0024
 - **Datos:** cada archivo pasa su esquema; `x-clase` y `_mundo` concuerdan; sin claves repetidas — fuente: A-0007
+- **Guardado a disco (A-0025):** un guardado válido sigue cargable tras una escritura abandonada a mitad (temporal huérfano puesto por el test), la lista no toma el temporal y el barrido lo borra (CA-36); un flujo que lanza «sin espacio» deja el destino con los mismos bytes y no borra ningún archivo (CA-32); tabla de saneado (prohibidos, reservados, vacío, 128 caracteres multibyte, colisión sin distinguir mayúsculas); medida del volcado con 135 y 460 MB; manual en Windows: matar el proceso mientras guarda — fuente: A-0025 («Criterios de validación»)
+- **Textos (A-0027):** (1) **cobertura:** `en` y `es` del juego base con todas las claves y géneros exigibles, listando las que faltan; (2) **coherencia** de huecos, plurales y géneros entre idiomas, y que la librería devuelva las categorías declaradas; (3) **sin literales en escenas** (propiedades `text`, `tooltip_text`, `placeholder_text`, `title` no vacías = clave de `en`); (4) **sin literales en código** de `src/Game` y `src/Presentation` (excepción anotada: depuración); (5) **composición:** respaldo, plural, género de contenido, `X_sex` (`female`, `male`, sin dato), `other`, parámetro que falta, cambio de idioma y resultado idéntico con la cultura de la máquina cambiada; (6) **lector de PO:** subconjunto, cada error con su línea, fusión de capas; (7) **pseudoidioma** generado, revisado con captura — fuente: A-0027 («Tests»)
+- **Renombrado (A-0026):** vectores dorados regenerados con la referencia independiente de su historia original (el informe lo muestra); el orden de la lista dorada de procesos cambia donde decide el desempate ordinal y se revisa en el diff de M-6 — fuente: A-0026 (Riesgos, «Procesos»)
 - **`/soak-test` con semilla fija** sin deriva de coste, hash ni memoria — fuente: A-0002, A-0006, `CLAUDE.md`
 
 ### Prohibido
 - **Nunca que `Presentation.Tests` necesite Godot** — fuente: A-0011
+- **Nunca nombres de test, carpeta o archivo de `tests/` en español** (`Arquitectura`, `Datos`, `Geometria`, `Recursos` pasan a `Architecture`, `Content`, `Geometry`, `Resources` en M-6; `ReferenciasProhibidasTests` = `ForbiddenReferencesTests`) — fuente: A-0026 (tabla «Tests»)
 - **Nunca copiar un prototipo a `src/`:** se reescribe con TDD — fuente: A-0001, A-0009, `codigo.md`
 
 ### Límites de rendimiento
@@ -600,6 +692,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-06b (regeneración completa):** primera regeneración entera desde el 2026-12-03; los 22 ADR aprobados (0001 a 0013, 0016, 0020 a 0027) con sus notas posteriores. **Cambian mandatos** (por eso sube la versión): (1) ficha del colono: sexo, orientación y nombre se sortean en ese orden con `lifecycle.sex`, `lifecycle.orientation` y `lifecycle.name` y se guardan, y `gestante` desaparece (A-0005, nota 2026-12-06); (2) `IContentTable<T>` con `Count` y `Contains` (A-0007, nota 2026-12-05, antes no recogida); (3) los textos no entran en el hash ni en el guardado, y la simulación publica el sexo de cada colono también de los fallecidos (A-0027 D5, D10); (4) los `.po` de un mod entran en su huella y la herencia del género se diagnostica (A-0027 D8); (5) nombres de sección y campo del guardado, del manifiesto de mod y de la superficie de `ModApi` en inglés (A-0026 R4, R6); (6) tests nuevos: cobertura y coherencia de textos, sin literales, sin restos en español, `Game`, vectores dorados con referencia independiente; (7) `Game`: carpeta de usuario propia, barrido de temporales y textos. **Reglas movidas de capa:** las de A-0025, A-0026 y A-0027, que estaban solo en Globales, se reparten ahora entre `Simulation` (Base), `Content` (nueva sección `src/Content/Saves/` y `src/Content/Locale/`), `Presentation` (`src/Presentation/Text/`), `ModApi`, `Game`, SimCli y tests; Globales conserva solo lo transversal. **Nuevo en Globales:** tabla «Nombres vigentes y su equivalente», que enlaza cada nombre en español vigente en código con su inglés de A-0026; la tabla de referencias entre ensamblados autoriza las tres carpetas nuevas y `tests/Presentation.Tests`. **Quitadas:** ninguna regla. De los ADR 0001 a 0024 solo se releyeron sus notas posteriores del 2026-12-04 al 2026-12-06 y la de A-0007 del 2026-12-05; las demás reglas se conservan del manifiesto anterior, derivadas de sus secciones de mandatos en las versiones previas.
 - **2026-12-06:** incorporados ADR-0025 (archivos de guardado), ADR-0026 (identificadores técnicos en inglés y migración) y ADR-0027 (textos traducibles), aprobados el 2026-12-06. Reglas nuevas en Globales (idioma, textos, guardado a disco, librería MessageFormat y APIs sin verificar). Actualización incremental, no regeneración completa: no se han releído los demás ADR. Pendiente: reglas de `Content`, `Presentation` y `Game` por ensamblado, que se aplican desde las secciones Globales hasta la próxima regeneración.
 - **2026-12-05:** notas posteriores del 2026-12-05 de ADR-0002 (cadencias por fase y aristas entre cierre del día y diferido) y ADR-0006 (filas marcadas y referencias desfasadas). Actualización incremental de esas reglas, no regeneración completa: no se han releído los demás ADR.
 - **2026-12-04c:** nota posterior del 2026-12-04 de ADR-0004: prohibiciones del test de arquitectura de las historias numeros-exactos 006, 015 y 016 (otros tipos numéricos, otras vías a las funciones del sistema, azar, relojes y hash por proceso). La otra nota nueva de ADR-0001 (tormentas de 1 y 3 h) no cambia reglas.
