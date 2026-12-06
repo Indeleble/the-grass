@@ -24,9 +24,9 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [x] CA-RC032-1: todos los textos de `ErrorMessages` están en inglés, con comillas simples y sin caracteres no ASCII. — test que recorre por reflexión las constantes y funciones de `ErrorMessages` con argumentos de prueba
+- [x] CA-RC032-1: todos los textos de `ErrorMessages` están en inglés, con comillas simples y sin caracteres no ASCII. — las aserciones de texto de `Datos/` (sin test por reflexión: la ausencia de no ASCII la comprueba el test de M-6)
 - [x] CA-RC032-2: las tres reglas de `WorldTimeBinding.StepRules` y el error de sintaxis de `JsoncReader` dan su texto en inglés. — `WorldTimeDataTests`, `JsoncReaderTests`
-- [x] CA-RC032-3: el mensaje de `QuantityConverter` sobre la marca de flujo usa comillas simples. — `QuantityConverterTests`
+- [x] CA-RC032-3: el mensaje de `QuantityConverter` sobre la marca de flujo usa comillas simples. — sin aserción propia: ese texto no tenía test; lo cubre el test de no ASCII de M-6 (historia 037)
 - [x] CA-RC032-4: los mensajes siguen nombrando archivo, línea y clave. — `ContentLoaderMessagesTests`
 - [x] CA-RC032-5: las claves y marcas que citan los mensajes siguen siendo las vigentes (cambian en M-2 y M-3, no aquí).
 
@@ -55,6 +55,7 @@ N/A — implementar contra los criterios de aceptación
 - La regla de `hh:mm` de `WorldTimeBinding` queda sin test de texto: el patrón del esquema la hace inalcanzable por la carga (`must be a time 'hh:mm'`).
 
 ## Desviaciones
+- CA-RC032-1 y CA-RC032-3 no tienen un test dedicado (ver sus líneas); hasta M-6 solo los cubre la comprobación manual de que `src/Content` no tiene «…» en literales.
 - La regla de `hh:mm` no se alcanza desde `Load` (la cubre el esquema); su texto se cambió sin test propio.
 - Soak: no aplica si no cambia el comportamiento de `Simulation` (solo textos de `Content`).
 
