@@ -1,7 +1,7 @@
 # Historia 032: Errores de carga en inglés (ADR-0026 M-1)
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,11 +24,11 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-RC032-1: todos los textos de `ErrorMessages` están en inglés, con comillas simples y sin caracteres no ASCII. — test que recorre por reflexión las constantes y funciones de `ErrorMessages` con argumentos de prueba
-- [ ] CA-RC032-2: las tres reglas de `WorldTimeBinding.StepRules` y el error de sintaxis de `JsoncReader` dan su texto en inglés. — `WorldTimeDataTests`, `JsoncReaderTests`
-- [ ] CA-RC032-3: el mensaje de `QuantityConverter` sobre la marca de flujo usa comillas simples. — `QuantityConverterTests`
-- [ ] CA-RC032-4: los mensajes siguen nombrando archivo, línea y clave. — `ContentLoaderMessagesTests`
-- [ ] CA-RC032-5: las claves y marcas que citan los mensajes siguen siendo las vigentes (cambian en M-2 y M-3, no aquí).
+- [x] CA-RC032-1: todos los textos de `ErrorMessages` están en inglés, con comillas simples y sin caracteres no ASCII. — test que recorre por reflexión las constantes y funciones de `ErrorMessages` con argumentos de prueba
+- [x] CA-RC032-2: las tres reglas de `WorldTimeBinding.StepRules` y el error de sintaxis de `JsoncReader` dan su texto en inglés. — `WorldTimeDataTests`, `JsoncReaderTests`
+- [x] CA-RC032-3: el mensaje de `QuantityConverter` sobre la marca de flujo usa comillas simples. — `QuantityConverterTests`
+- [x] CA-RC032-4: los mensajes siguen nombrando archivo, línea y clave. — `ContentLoaderMessagesTests`
+- [x] CA-RC032-5: las claves y marcas que citan los mensajes siguen siendo las vigentes (cambian en M-2 y M-3, no aquí).
 
 ## Notas de implementación
 - Solo cambian textos; ningún comportamiento ni nombre de clave. La lista de equivalencias de los textos queda en la historia al cerrarla.
@@ -46,13 +46,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test` tras el commit de tests (466cdcb): fallan los tests de texto de `Datos/` y `WorldTimeDataTests.Load_RejectedStepAndStartTime_ExplainThemselvesInEnglish`; p. ej. `Check_NumericFieldWithoutClass_IsReported` Expected `'x-clase' ('natural' or 'mun…` / Actual `falta «x-clase» («natural» o…`.
+**Verde final**: `dotnet test TheGrass.sln` → 2553 + 55 en verde, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
 
 ## Decisiones propias
-(se rellenan al implementar)
+- Mensajes derivados de los antiguos (misma estructura, inglés con comillas simples); la flecha `→` pasa a `->` (ASCII).
+- Los tests se regeneraron por sustitución de fragmentos; los fallos del primer verde eran erratas de los propios tests (restos como `y`, `en`, `lee`), corregidas en el commit feat.
+- La regla de `hh:mm` de `WorldTimeBinding` queda sin test de texto: el patrón del esquema la hace inalcanzable por la carga (`must be a time 'hh:mm'`).
 
 ## Desviaciones
+- La regla de `hh:mm` no se alcanza desde `Load` (la cubre el esquema); su texto se cambió sin test propio.
 - Soak: no aplica si no cambia el comportamiento de `Simulation` (solo textos de `Content`).
 
 ## Dependencias
@@ -60,7 +63,10 @@ N/A — implementar contra los criterios de aceptación
 - Desbloquea: 033
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-06 · **Criterios**: 5 de 5 · **Revisión**: /revisar-codigo (autorrevisión lean, sin subagentes): solo textos, sin hallazgos · **Evidencias**: test 466cdcb → feat 08c370a · Soak: N/A (no cambia el comportamiento de `Simulation`)
