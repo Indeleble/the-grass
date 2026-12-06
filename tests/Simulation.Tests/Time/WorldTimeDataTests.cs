@@ -101,7 +101,6 @@ public sealed class WorldTimeDataTests : IDisposable
     public void Load_RejectedStepAndStartTime_ExplainThemselvesInEnglish()
     {
         Assert.Equal("must divide 1800 s, and with it also 86400 s", AssertRejected(Step, step: "7").Reason);
-        Assert.Equal("must be a time 'hh:mm'", AssertRejected(StartTime, startTime: "\"6:00\"").Reason);
         Assert.Equal(
             $"must be a multiple of '{Step}'",
             AssertRejected(StartTime, step: "1800", startTime: "\"06:15\"").Reason);

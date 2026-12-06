@@ -124,7 +124,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         { Rate: true, Duration: false } => $"The field '{jsonPointer}' is marked as a rate, not a duration.",
         { Rate: false, Duration: true } => $"The field '{jsonPointer}' is marked as a duration, not a rate.",
         { Rate: true, Duration: true } => $"The schema marks the field '{jsonPointer}' both as a duration and as a rate.",
-        _ => $"No schema says with «x-flujo» whether the field '{jsonPointer}' is a duration or a rate.",
+        _ => $"No schema says with 'x-flujo' whether the field '{jsonPointer}' is a duration or a rate.",
     };
 
     private long MinimumUnitsPerWritten(string jsonPointer, Unit[] units)

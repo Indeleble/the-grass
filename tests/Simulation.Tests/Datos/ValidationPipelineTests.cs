@@ -30,7 +30,7 @@ public class ValidationPipelineTests
         var error = Assert.Single(Validate(ResourceTable(), recipes));
 
         Assert.Equal(
-            "recetas.jsonc:5 [recetas.pan.insumo] the ID 'trigo' does not exist en the table 'recursos'", error.ToString());
+            "recetas.jsonc:5 [recetas.pan.insumo] the ID 'trigo' does not exist in the table 'recursos'", error.ToString());
     }
 
     // CA-RC010-1
@@ -277,7 +277,7 @@ public class ValidationPipelineTests
         var failure = Assert.Throws<InvalidOperationException>(() => ValidationPipeline.Validate(
             [ResourceTable()], [new Probe("a", run), new Probe("puestos", run, reads: [Resources, "atributos"])]));
 
-        Assert.Equal("the validator 'puestos' lee the table 'atributos', which does not exist", failure.Message);
+        Assert.Equal("the validator 'puestos' reads the table 'atributos', which does not exist", failure.Message);
         Assert.Empty(run);
     }
 

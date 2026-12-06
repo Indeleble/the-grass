@@ -73,7 +73,7 @@ public static class JsoncReader
             StringComparison.Ordinal);
 
     private static ContentError SyntaxError(string file, int line, string key, string detail) =>
-        new(file, line, key, $"sintaxis no válida ({detail})");
+        new(file, line, key, $"invalid syntax ({detail})");
 
     /// <summary>The reader gives byte offsets only; this turns increasing offsets into line numbers.</summary>
     private sealed class LineCounter

@@ -433,7 +433,7 @@ public class LayerValidationTests
         Assert.Equal(BaseOrigin, layer.Origin);
         var error = Assert.Single(layer.Errors);
         Assert.Equal(TableName, error.File);
-        Assert.Contains("esquema", error.Reason);
+        Assert.Contains("schema", error.Reason, System.StringComparison.OrdinalIgnoreCase);
     }
 
     // CA-RC025-2: the schema is rewritten before it is compiled, so its lines would mislead.

@@ -68,7 +68,7 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         Assert.Equal([ToolData, ResourceData], errors.Select(error => error.File).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("migr", errors.Single(error => error.File == ToolData).Reason, StringComparison.Ordinal);
-        Assert.Contains("se migró desde", errors.Single(error => error.File == ResourceData).Reason, StringComparison.Ordinal);
+        Assert.Contains("was migrated from", errors.Single(error => error.File == ResourceData).Reason, StringComparison.Ordinal);
     }
 
     // CA-RC022-3: nothing forbids two tables to be lists of one file.

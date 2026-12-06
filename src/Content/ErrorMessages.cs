@@ -5,51 +5,51 @@ using System.Linq;
 
 namespace TheGrass.Content;
 
-/// <summary>Spanish texts for the modder, with the technical text of the validator in parentheses (ADR-0007).</summary>
+/// <summary>English texts for the modder, with the technical text of the validator in parentheses (ADR-0007).</summary>
 internal static class ErrorMessages
 {
     public const string RootIsNotAnObject =
-        $"el archivo debe ser un objeto con «{SchemaValidator.SchemaReference}» y «{SchemaValidator.SchemaVersion}»";
-    public const string SchemaReferenceAbsent = $"falta «{SchemaValidator.SchemaReference}»";
-    public const string SchemaReferenceInvalid = $"«{SchemaValidator.SchemaReference}» debe ser un texto no vacío";
-    public const string SchemaVersionAbsent = $"falta «{SchemaValidator.SchemaVersion}», un número entero";
-    public const string SchemaVersionInvalid = $"«{SchemaValidator.SchemaVersion}» debe ser un número entero";
-    public const string NumericFieldWithoutClass = "falta «x-clase» («natural» o «mundo») en un campo numérico";
-    public const string UnknownClass = "«x-clase» debe ser «natural» o «mundo»";
-    public const string WorldFieldWithoutSuffix = "«x-clase» es «mundo»: el nombre debe acabar en «_mundo»";
-    public const string SuffixOnNaturalField = "el nombre acaba en «_mundo» pero «x-clase» es «natural»";
-    public const string SuffixBeforeUnit = "«_mundo» va al final, tras la unidad";
-    public const string FlowOfWorldClass = "un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»";
+        $"the file must be an object with '{SchemaValidator.SchemaReference}' and '{SchemaValidator.SchemaVersion}'";
+    public const string SchemaReferenceAbsent = $"'{SchemaValidator.SchemaReference}' is missing";
+    public const string SchemaReferenceInvalid = $"'{SchemaValidator.SchemaReference}' must be a non-empty text";
+    public const string SchemaVersionAbsent = $"'{SchemaValidator.SchemaVersion}' is missing, an integer";
+    public const string SchemaVersionInvalid = $"'{SchemaValidator.SchemaVersion}' must be an integer";
+    public const string NumericFieldWithoutClass = "'x-clase' ('natural' or 'mundo') is missing on a numeric field";
+    public const string UnknownClass = "'x-clase' must be 'natural' or 'mundo'";
+    public const string WorldFieldWithoutSuffix = "'x-clase' is 'mundo': the name must end in '_mundo'";
+    public const string SuffixOnNaturalField = "the name ends in '_mundo' but 'x-clase' is 'natural'";
+    public const string SuffixBeforeUnit = "'_mundo' goes last, after the unit";
+    public const string FlowOfWorldClass = "a flow ('x-flujo') is in natural units: 'x-clase' must be 'natural'";
     public const string TimeFieldWithoutMark =
-        "falta «x-flujo» en un campo que acaba en una unidad de tiempo: true si es una tasa, false si es una duración";
-    public const string TimeFieldMarkedBothWays = "«x-flujo» está como true y como false: el campo es una tasa o una duración";
-    public const string CitationMarkOutsideText = "«x-cita» solo vale en un campo de tipo «string»";
-    public static string InvalidPattern(string pattern) => $"expresión no válida en «patternProperties» («{pattern}»)";
-    public static string MarkNotBoolean(string mark) => $"«{mark}» debe ser true o false";
-    public static string InvalidExpression(string technicalText) => $"expresión no válida en el esquema ({technicalText})";
-    public const string SchemaWithoutOwner = "el esquema no declara su sistema dueño";
-    public const string RepeatedName = "clave repetida";
-    public const string NumberTooLarge = "número demasiado grande";
-    public const string NotANumber = "debe ser un número";
-    public const string NotAMultipleOfUnit = "no es múltiplo de la unidad mínima";
-    public const string AmountOutOfRange = "valor fuera del rango admitido";
-    public const string NotAFactor = "debe ser un número o una fracción «n/d» con «d» distinto de 0";
-    public const string MissingKey = "falta la clave obligatoria";
+        "'x-flujo' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
+    public const string TimeFieldMarkedBothWays = "'x-flujo' is set as both true and false: the field is a rate or a duration";
+    public const string CitationMarkOutsideText = "'x-cita' only applies to a field of type 'string'";
+    public static string InvalidPattern(string pattern) => $"invalid expression in 'patternProperties' ('{pattern}')";
+    public static string MarkNotBoolean(string mark) => $"'{mark}' must be true or false";
+    public static string InvalidExpression(string technicalText) => $"invalid expression in the schema ({technicalText})";
+    public const string SchemaWithoutOwner = "the schema does not declare its owner system";
+    public const string RepeatedName = "repeated key";
+    public const string NumberTooLarge = "number too large";
+    public const string NotANumber = "must be a number";
+    public const string NotAMultipleOfUnit = "not a multiple of the minimum unit";
+    public const string AmountOutOfRange = "value out of the accepted range";
+    public const string NotAFactor = "must be a number or a fraction 'n/d' with 'd' other than 0";
+    public const string MissingKey = "required key is missing";
 
     public static string NestedTooDeep(int maximum) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"anidado demasiado: un archivo admite como mucho {maximum} objetos o listas uno dentro de otro, contando su raíz y, en una tabla, la lista de entradas");
+            $"nested too deeply: a file allows at most {maximum} objects or lists inside one another, counting its root and, in a table, the entry list");
 
     public static string NewerSchemaVersion(long read, int expected) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"«{SchemaValidator.SchemaVersion}» {read} es posterior a la conocida: se espera la {expected}");
+            $"'{SchemaValidator.SchemaVersion}' {read} is newer than the known one: expected {expected}");
 
     public static string NoMigration(long read, int expected) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"no hay migración desde «{SchemaValidator.SchemaVersion}» {read}: se espera la {expected}");
+            $"there is no migration from '{SchemaValidator.SchemaVersion}' {read}: expected {expected}");
 
     /// <param name="read">The version of the file.</param>
     /// <param name="failingStep">The version the failing step starts from, or null if no step was running.</param>
@@ -57,23 +57,23 @@ internal static class ErrorMessages
     public static string MigrationFailed(long read, long? failingStep, Exception exception)
     {
         var step = failingStep is { } from
-            ? string.Create(CultureInfo.InvariantCulture, $" en el paso {from}→{from + 1}")
+            ? string.Create(CultureInfo.InvariantCulture, $" at step {from}->{from + 1}")
             : string.Empty;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"la migración desde «{SchemaValidator.SchemaVersion}» {read} ha fallado{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
+            $"the migration from '{SchemaValidator.SchemaVersion}' {read} failed{step} ({exception.GetType().Name}: {exception.Message.ReplaceLineEndings(" ")})");
     }
 
     /// <summary>The key and line of such an error are those of the migrated tree, which the file does not show.</summary>
     public static string InMigratedFile(string reason, long read) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"{reason}; el archivo se migró desde «{SchemaValidator.SchemaVersion}» {read}");
+            $"{reason}; the file was migrated from '{SchemaValidator.SchemaVersion}' {read}");
 
-    public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
+    public static string BrokenReference(string reference) => $"cannot follow '$ref' inside the schema ({reference})";
 
     public static string ReferenceLoop(string reference) =>
-        $"«$ref» que vuelve a sí mismo sin pasar por ningún dato dentro del esquema ({reference})";
+        $"'$ref' that leads back to itself without passing through any data inside the schema ({reference})";
 
     /// <param name="firstFile">The file that already has the parameter.</param>
     /// <param name="firstLine">Its line there, which is that of the migrated tree if it was migrated.</param>
@@ -81,86 +81,86 @@ internal static class ErrorMessages
     public static string RepeatedParameter(string firstFile, int firstLine, long? firstMigratedFrom)
     {
         var migration = firstMigratedFrom is { } read
-            ? string.Create(CultureInfo.InvariantCulture, $", que se migró desde «{SchemaValidator.SchemaVersion}» {read}")
+            ? string.Create(CultureInfo.InvariantCulture, $", which was migrated from '{SchemaValidator.SchemaVersion}' {read}")
             : string.Empty;
         return string.Create(
-            CultureInfo.InvariantCulture, $"parámetro repetido: ya está en {firstFile}:{firstLine}{migration}");
+            CultureInfo.InvariantCulture, $"repeated parameter: already in {firstFile}:{firstLine}{migration}");
     }
 
-    public static string UnknownCitation(string key) => $"la clave citada «{key}» no existe";
+    public static string UnknownCitation(string key) => $"the cited key '{key}' does not exist";
 
     public static string IdAlreadyExists(string operation, string layer) =>
-        $"«{operation}» en la capa «{layer}»: el ID ya existe";
+        $"'{operation}' in layer '{layer}': the ID already exists";
 
     public static string IdAbsent(string operation, string layer) =>
-        $"«{operation}» en la capa «{layer}»: el ID no existe";
+        $"'{operation}' in layer '{layer}': the ID does not exist";
 
     public static string ChangeWithoutId(string operation, string layer, int position) =>
-        string.Create(CultureInfo.InvariantCulture, $"«{operation}» en la capa «{layer}», cambio {position}: {EntryWithoutId}");
+        string.Create(CultureInfo.InvariantCulture, $"'{operation}' in layer '{layer}', change {position}: {EntryWithoutId}");
 
-    public const string FileAbsent = "falta el archivo";
-    public const string NotUtf8 = "el archivo no está en UTF-8";
-    public const string UnclaimedFile = "ningún cargador lee este archivo";
-    public const string EntryListAbsent = "falta la lista de entradas de la tabla";
-    public const string EntryWithoutId = "la entrada necesita un «id» de texto no vacío";
-    public const string RepeatedId = "ID repetido";
+    public const string FileAbsent = "the file is missing";
+    public const string NotUtf8 = "the file is not in UTF-8";
+    public const string UnclaimedFile = "no loader reads this file";
+    public const string EntryListAbsent = "the table's entry list is missing";
+    public const string EntryWithoutId = "the entry needs a non-empty text 'id'";
+    public const string RepeatedId = "repeated ID";
 
-    public static string NotASchema(string technicalText) => $"el archivo no es un JSON Schema válido ({technicalText})";
+    public static string NotASchema(string technicalText) => $"the file is not a valid JSON Schema ({technicalText})";
 
-    public static string TableRejected(string technicalText) => $"la tabla no se puede construir ({technicalText})";
+    public static string TableRejected(string technicalText) => $"the table cannot be built ({technicalText})";
 
     /// <summary>For a name given as a table that is none: it may be that of a file of parameters.</summary>
     public static string NoSuchTable(string name, IReadOnlySet<string> parameterFiles) => parameterFiles.Contains(name)
-        ? $"«{name}» es un archivo de parámetros, no una tabla"
-        : $"la tabla «{name}» no existe";
+        ? $"'{name}' is a parameter file, not a table"
+        : $"the table '{name}' does not exist";
 
     public static string UnusableTableSchema(string table, string detail) =>
-        $"el esquema de la tabla «{table}» no se puede usar: {detail}";
+        $"the schema of table '{table}' cannot be used: {detail}";
 
     public static string ListRuleUnderCondition(string keyword) =>
-        $"la regla de la lista bajo «{keyword}» en la raíz no se aplica a las capas: escríbela en «properties» o bajo «allOf»";
+        $"the list rule under '{keyword}' at the root does not apply to layers: write it in 'properties' or under 'allOf'";
 
     public static string SchemaWithoutEntries(string table) =>
-        $"debe describir las entradas de la lista en «properties.{table}.items»";
+        $"it must describe the list entries in 'properties.{table}.items'";
 
-    public const string ReferenceMarkNotATable = "«x-ref» debe ser el nombre de una tabla";
-    public const string ReferenceMarkOutsideText = "«x-ref» solo vale en un campo de tipo «string»";
+    public const string ReferenceMarkNotATable = "'x-ref' must be the name of a table";
+    public const string ReferenceMarkOutsideText = "'x-ref' only applies to a field of type 'string'";
 
     public static string UnknownReference(string id, IReadOnlyList<string> tables)
     {
         var targets = tables.Count == 1
-            ? $"la tabla «{tables[0]}»"
-            : $"las tablas {string.Join(", ", tables.Select(table => $"«{table}»"))}";
-        return $"el ID «{id}» no existe en {targets}";
+            ? $"the table '{tables[0]}'"
+            : $"the tables {string.Join(", ", tables.Select(table => $"'{table}'"))}";
+        return $"the ID '{id}' does not exist in {targets}";
     }
 
-    public static string RepeatedValidator(string validator) => $"hay dos validadores con el ID «{validator}»";
+    public static string RepeatedValidator(string validator) => $"there are two validators with the ID '{validator}'";
 
     public static string ValidatorReadsUnknownTable(string validator, string table) =>
-        $"el validador «{validator}» lee la tabla «{table}», que no existe";
+        $"the validator '{validator}' reads the table '{table}', which does not exist";
 
     public static string ValidatorAfterUnknownOne(string validator, string other) =>
-        $"el validador «{validator}» va después de «{other}», que no existe";
+        $"the validator '{validator}' goes after '{other}', which does not exist";
 
     /// <param name="cycle">Each validator goes after the next one; the last repeats the first.</param>
     public static string ValidatorCycle(IEnumerable<string> cycle) =>
-        $"ciclo entre validadores: {string.Join(" → ", cycle.Select(validator => $"«{validator}»"))}";
+        $"cycle between validators: {string.Join(" -> ", cycle.Select(validator => $"'{validator}'"))}";
 
     public static string ForKeyword(string keyword, string technicalText)
     {
         var reason = keyword switch
         {
             "required" => MissingKey,
-            "type" => "tipo no válido",
-            "enum" => "valor fuera del conjunto permitido",
-            "minimum" => "valor menor que el mínimo",
-            "maximum" => "valor mayor que el máximo",
-            "additionalProperties" => "clave no permitida",
-            _ => $"no cumple la regla «{keyword}» del esquema",
+            "type" => "invalid type",
+            "enum" => "value outside the allowed set",
+            "minimum" => "value below the minimum",
+            "maximum" => "value above the maximum",
+            "additionalProperties" => "key not allowed",
+            _ => $"does not meet the rule '{keyword}' of the schema",
         };
         return $"{reason} ({technicalText})";
     }
 
     /// <summary>For failures the validator does not explain, such as "not".</summary>
-    public static string Unexplained(string schemaPath) => $"no cumple el esquema ({schemaPath})";
+    public static string Unexplained(string schemaPath) => $"does not meet the schema ({schemaPath})";
 }

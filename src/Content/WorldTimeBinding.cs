@@ -92,16 +92,16 @@ public static class WorldTimeBinding
             if (!isWorldStep)
             {
                 yield return ErrorAt(
-                    data, WorldStep, $"debe dividir {Calendar.SecondsPerHalfHour} s, y con ello también 86400 s");
+                    data, WorldStep, $"must divide {Calendar.SecondsPerHalfHour} s, and with it also 86400 s");
             }
 
             if (!TryParseTimeOfDay(TextOf(values, StartTime), out var start))
             {
-                yield return ErrorAt(data, StartTime, "debe ser una hora «hh:mm»");
+                yield return ErrorAt(data, StartTime, "must be a time 'hh:mm'");
             }
             else if (isWorldStep && !Calendar.FallsOnAStep(start, step))
             {
-                yield return ErrorAt(data, StartTime, $"debe ser múltiplo de «{WorldStep}»");
+                yield return ErrorAt(data, StartTime, $"must be a multiple of '{WorldStep}'");
             }
         }
 

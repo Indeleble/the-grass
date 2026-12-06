@@ -27,7 +27,7 @@ public class SchemaValidatorTests
     [InlineData("{ \"properties\": { \"a\": { \"minimum\": 3 } } }", "{ \"a\": 2 }", "value below the minimum", "at least 3")]
     [InlineData("{ \"properties\": { \"$schema\": {}, \"version_esquema\": {} }, \"additionalProperties\": false }", "{ \"a\": 2 }", "key not allowed", "false schema")]
     [InlineData("{ \"properties\": { \"a\": { \"minLength\": 3 } } }", "{ \"a\": \"x\" }", "does not meet the rule 'minLength' of the schema", "3")]
-    public void Validate_SchemaKeywordFails_GivesSpanishReasonAndKeepsTechnicalText(
+    public void Validate_SchemaKeywordFails_GivesEnglishReasonAndKeepsTechnicalText(
         string schema, string members, string reason, string technicalFragment)
     {
         var error = Assert.Single(Validate(schema, WithHeader(members)));
@@ -91,7 +91,7 @@ public class SchemaValidatorTests
     [InlineData("{\n \"version_esquema\": 1 }", "recursos.jsonc:1 [$schema] '$schema' is missing")]
     [InlineData("{\n \"$schema\": 3, \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
     [InlineData("{\n \"$schema\": \"\", \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
-    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [version_esquema] 'version_esquema' is missing, un número entero")]
+    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [version_esquema] 'version_esquema' is missing, an integer")]
     [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": \"1\" }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
     [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.5 }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
     [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.0 }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
