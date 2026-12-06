@@ -2,7 +2,7 @@
 titulo: Panel del colono y lista de colonos
 sistema: interfaz/capas-de-informacion
 estado: aprobado
-fecha: 2026-11-30
+fecha: 2026-12-06
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -73,7 +73,7 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
 
    El orden se declara en `data/` (un mod de datos puede añadir una sección a la lista solo si un sistema publica el dato: regla 21).
 
-6. **Identidad y estado.** Nombre, edad en años enteros, etapa en texto y estado: **Vivo**, o **Fallecido** con la fecha, la edad al morir y la causa (todo de `colonos/ciclo-de-vida`). Si está **embarazada**, «Embarazada» como estado, **sin fecha de parto** (ciclo de vida, regla 25). La fecha se escribe con el calendario de `partida/tiempo` («Primavera, año 3, día 7»), nunca como contador interno. Botones de la cabecera: «Seguir» (regla 14), «Cerrar».
+6. **Identidad y estado.** Nombre, **sexo** (mujer u hombre; decisión del usuario, 2026-12-06, S5), edad en años enteros, etapa en texto y estado: **Vivo**, o **Fallecido** con la fecha, la edad al morir y la causa (todo de `colonos/ciclo-de-vida`). Si está **embarazada**, «Embarazada» como estado, **sin fecha de parto** (ciclo de vida, regla 25). La fecha se escribe con el calendario de `partida/tiempo` («Primavera, año 3, día 7»), nunca como contador interno. Botones de la cabecera: «Seguir» (regla 14), «Cerrar». **La orientación no se muestra** (S5); los textos del panel sobre el colono concuerdan con su sexo (ADR-0027 D5).
 
 7. **Ahora.** Lo que hace en este momento, en texto, con la causa:
    - **Actividad** de necesidades («Trabajando», «Durmiendo», «Yendo a beber», «Comiendo»…) y, en ocio, la de `colonos/ocio` («Paseando», «De paseo, parado», «Esperando a la puerta (tiempo libre)»; en ocio laboral, «Paseando (sin trabajo: sin zona de explotación)» o «(sin trabajo: explotación agotada)» con la causa de trabajo). **Nada del destino de ocio elegido ni de cuánto durará.**
@@ -196,7 +196,7 @@ La ordenación es estable y su resultado depende solo del estado publicado y del
 17. **Dos fichas en historial al borrar un fallecido:** los fallecidos no se borran en el MVP; si el dato desapareciera, el enlace dice «No consta» (caso 4).
 18. **Luz de noche o con luz fija:** las pantallas se dibujan con su propia luminosidad y siguen siendo legibles a cualquier hora del ciclo de luz (`interfaz/ciclo-de-luz`).
 19. **Mod que declara una sección sin texto traducible o sin estado vacío:** el juego no arranca; el mensaje nombra el mod y la sección (regla 21).
-20. **Colono embarazada:** «Embarazada» sin fecha de parto (regla 6); un hijo que nace aparece en Familia en cuanto lo publica ciclo de vida, no antes.
+20. **Colono embarazada:** solo una mujer puede estarlo (su sexo se ve en Identidad, regla 6); «Embarazada» sin fecha de parto (regla 6); un hijo que nace aparece en Familia en cuanto lo publica ciclo de vida, no antes.
 
 ## Dependencias
 
@@ -205,7 +205,7 @@ La ordenación es estable y su resultado depende solo del estado publicado y del
 | colonos/atributos-y-habilidades (aprobada) | Valores efectivos, innatos, ganancias, factor de edad, habilidades por categoría, último día de práctica, horas de hoy, fecha de inicio | Nada | Atributos (el dato) |
 | colonos/necesidades (aprobada) | Niveles y estados de las cuatro necesidades, refugio, actividad, hogar, temperatura mínima de hoy, sin plaza, carencias, consumo de ayer | Nada | Necesidades |
 | colonos/trabajo (aprobada) | Puesto, motivo, días, idoneidad, eficiencia con desglose, horas de hoy, jornada, fijaciones y exclusiones, resumen | Comandos de asignación manual (fijar, quitar, quitar exclusión) | Trabajo (el dato y las reglas) |
-| colonos/ciclo-de-vida (aprobada) | Nombre, edad, etapa, estado, causa, padres, pareja e hijos, embarazo, árbol del difunto, resumen de ayer | Comando «replantar» | Ciclo de vida |
+| colonos/ciclo-de-vida (aprobada) | Nombre, sexo (no la orientación), edad, etapa, estado, causa, padres, pareja e hijos, embarazo, árbol del difunto, resumen de ayer | Comando «replantar» | Ciclo de vida |
 | colonos/ocio (aprobada) | Actividad de ocio en texto, causa de trabajo en ocio laboral | Nada | Ocio |
 | colonos/transporte (aprobada) | Motivo y destino, velocidad con desglose, parado o inalcanzable | Nada | Transporte |
 | produccion/recursos-y-materiales (aprobada) | Existencias de comida y leña | Nada | Recursos |
@@ -269,7 +269,7 @@ Fuera del MVP (nada del MVP depende de ellas):
 | colonos/atributos-y-habilidades | Panel (atributos, desglose, habilidades y su estado), lista ordenable y filtrable, datos que lee la vista, fallecidos, panel de zona (no es de aquí) | Requisitos de interfaz; preguntas 6, 7 y 9 |
 | colonos/necesidades | Cuatro necesidades, refugio, actividad y hogar, temperatura, lista, resumen | Requisitos de interfaz |
 | colonos/trabajo | Puesto, motivo, idoneidad, eficiencia, jornada, valores de lista, resumen; asignación manual (31 a 34) | Requisitos de interfaz; reglas 17, 31 a 34 |
-| colonos/ciclo-de-vida | Identidad, familia (también fallecidos), embarazo, árbol del difunto, replantar, lista, resumen | Requisitos de interfaz; reglas 22 y 25 |
+| colonos/ciclo-de-vida | Identidad (con sexo), familia (también fallecidos), embarazo, árbol del difunto, replantar, lista, resumen | Requisitos de interfaz; reglas 22 y 25 |
 | colonos/ocio | Actividad en texto, causa de trabajo en ocio laboral, valor «en ocio» | Requisitos de interfaz |
 | colonos/transporte | Motivo y destino, velocidad con desglose, parado o inalcanzable | Requisitos de interfaz |
 | partida/tiempo | Calendario, día de 600 s | Reglas 3 y 4 |

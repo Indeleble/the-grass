@@ -106,3 +106,13 @@ Huellas (git hash-object; especificación y pruebas tras las correcciones de est
 ## Cambio admin (2026-11-30): propuestas de panel, pantallas, extensión y opciones
 
 Aplicadas las propuestas 6 y 11 del panel del colono: regla 25 publica nombre, padres, pareja e identificador estable también de los fallecidos; textos traducibles y cadencia en `data/`. Criterio nuevo CA-83.
+
+## Cambio admin (2026-12-06): sexo, orientación y nombres de los colonos
+
+**Origen:** decisiones del usuario del 2026-12-05 («Quinta ronda»: N1, N1b, N1c, N1d) y del 2026-12-06 («Sexta ronda»: S1 a S10; «Séptima ronda», V5: aplicar la propuesta), en `production/informes/decisiones-2026-12-05.md`. Propuesta: `propuesta-sexo-y-orientacion-2026-12-06.md`, aplicada tal cual por la sesión principal en modo admin.
+
+**Qué cambió en la especificación:** Resumen; reglas 1, 12 (ahora «Sexo y orientación», con la tabla de compatibilidad), 12b (nueva: nombre en tres listas), 13 (candidatos compatibles por orientación), 15 (solo la mujer gesta; condición 4 simétrica; C19 sin objeto), 16, 17, 24 y 25; estados; interacción y requisitos 5, 14 y 19; F5 y F6 (fertilidad del hombre, S7); casos 10, 16 y 19 y nuevos 27 a 31; parámetros (`prob_mujer`, `pesos_orientacion`, tres listas de nombres, `fertilidad_hombre_por_edad`), calibración y modders; panel del colono; pendiente de arquitectura 1 y 3; preguntas 5, 11 y 19 anotadas. `puede_gestar` y `prob_gestante` desaparecen.
+
+**Qué cambió en las pruebas:** CA-01, 02, 21 a 30, 32, 55, 57, 59, 63 y 67; CA-82 retirado con nota (el ID no se renumera); CA-84 a CA-94 nuevos.
+
+**Pendiente:** [PREGUNTA] el umbral y la semilla de CA-55 y la calibración de partida se rehacen con el soak. Las entradas anteriores de este registro (líneas sobre `puede_gestar`, C19 y nombres) son historia y no se tocan.

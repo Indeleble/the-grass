@@ -2,7 +2,7 @@
 titulo: Pruebas — Panel del colono y lista de colonos
 sistema: interfaz/capas-de-informacion
 estado: aprobado
-fecha: 2026-11-30
+fecha: 2026-12-06
 relacionados:
   - docs/10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md
   - docs/10-sistemas/interfaz/capas-de-informacion/pruebas.md
@@ -101,6 +101,7 @@ relacionados:
 | CP-63 | GIVEN una partida recién cargada o iniciada sin ningún paso publicado WHEN se abre un panel THEN dice «Sin datos aún» | Regla 20; caso límite 14 | automático |
 | CP-64 | GIVEN dos colonos con el mismo nombre WHEN se muestran en la lista y en el historial THEN se distinguen por la edad y por el ID, y el orden es estable | Caso límite 9 | automático |
 | CP-65 | GIVEN el panel y la lista con la partida a cualquier hora del ciclo de luz WHEN se ven THEN conservan luminosidad propia y contraste | Caso límite 18 | captura |
+| CP-66 | GIVEN un colono de cada sexo, y con cada una de las tres orientaciones WHEN se abre su ficha THEN la sección Identidad muestra su sexo (mujer u hombre) y el texto concuerda con él; en ningún sitio del panel ni de la lista aparece la orientación (decisión del usuario, 2026-12-06, S5). CP-12 no cambia de comportamiento | Regla 6; caso límite 20 | automático |
 
 ## Diferido
 

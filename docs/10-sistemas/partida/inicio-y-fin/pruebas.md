@@ -2,7 +2,7 @@
 titulo: Pruebas — Inicio y fin de la partida
 sistema: partida/inicio-y-fin
 estado: aprobado
-fecha: 2026-11-29
+fecha: 2026-12-06
 relacionados: [./especificacion.md]
 ---
 
@@ -32,7 +32,7 @@ relacionados: [./especificacion.md]
 | CA-20 | GIVEN la partida creada WHEN se asigna una zona de recolección al campamento antes del día 28 con los 12 recogiendo THEN hay ≥ 828 kg recogidos al día 31 y no hay hambre; asignada el día 30 sí la hay | Regla 7; caso 7 (recolección tabla d) | soak |
 | CA-21 | GIVEN el soak con semilla fija WHEN la partida corre el año 1 THEN el primer día aplica 0,75 días de juego de tasas lentas y edad (4,57 días naturales), y el año 1 suma 363,73 días naturales | Regla 9 | automático |
 | CA-22 | GIVEN una partida nueva WHEN se simula el año 1 con las semillas del soak THEN el agua nunca falta en el cauce junto al campamento durante el primer año | Regla 9 (hidrología) | soak |
-| CA-23 | GIVEN doce fundadores todos sin `puede_gestar` (sorteo forzado) WHEN se crea THEN se crean igual, sin reajustar el sorteo, y la colonia acaba extinguiéndose por vejez | Caso 6 | automático |
+| CA-23 | GIVEN doce fundadores sin ninguna pareja posible de mujer y hombre compatibles (sorteo forzado: los doce del mismo sexo) WHEN se crea THEN se crean igual, sin reajustar el sorteo, y la colonia acaba extinguiéndose por vejez | Caso 6 | automático |
 | CA-24 | GIVEN una colonia con un solo colono Vivo WHEN muere THEN ciclo de vida publica Colonia extinta, la partida pasa a Terminada con causa `extincion` y el tiempo a En pausa | Regla 10 | automático |
 | CA-25 | GIVEN una colonia con 5 colonos Vivos WHEN mueren 4 THEN la partida sigue En curso (no hay otra condición de fin, ni por población baja ni por recursos) | Regla 10 | automático |
 | CA-26 | GIVEN el último colono y una gestante pendiente muertos en el mismo paso, o un hijo que iba a nacer en ese paso WHEN se aplican las muertes THEN hay una sola Colonia extinta, el hijo no se crea y el resumen nombra como último colono al de menor identificador de ese paso | Casos 8 y 9 | automático |

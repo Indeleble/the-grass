@@ -2,8 +2,9 @@
 titulo: Ciclo de vida
 sistema: colonos/ciclo-de-vida
 estado: aprobado
-fecha: 2026-11-29
+fecha: 2026-12-06
 relacionados:
+  - docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
   - docs/00-vision/borradores/colonist-attributes.md
@@ -22,7 +23,7 @@ relacionados:
 # Ciclo de vida
 
 ## Resumen
-Cada colono nace, crece por cinco etapas (infancia, adolescencia, adultez, madurez y vejez) y muere. La edad es una función del calendario. La muerte llega por dos vías: la privación prolongada que dicta `colonos/necesidades` (determinista) y un riesgo diario que depende de la edad, de la Salud del colono y de si pasa carencias. La esperanza de vida no es un número: sale de esas condiciones (con los valores propuestos, unos 56 años). Los adultos sin pareja se emparejan solos, las parejas con una gestante fértil conciben si no pasan carencias y hay sitio para el hijo, y el hijo nace tras una gestación. Por cada difunto se planta un árbol de una especie viable en la zona **Bosque de difuntos**, un tercer tipo de zona que delimita el jugador (decisión del usuario, 2026-11-27); si el árbol muere, el árbol muerto o su tocón dejan ver el sitio y el jugador puede replantarlo. Los bosques funerarios no tienen bonus propio: sus efectos son los de los árboles que viven. El jugador no actúa sobre nadie: crea las condiciones (comida, casas con plazas libres, agua cerca, un bosque de difuntos donde el árbol prospere) y ve el resultado en la colonia y en el paisaje.
+Cada colono nace, crece por cinco etapas (infancia, adolescencia, adultez, madurez y vejez) y muere. La edad es una función del calendario. La muerte llega por dos vías: la privación prolongada que dicta `colonos/necesidades` (determinista) y un riesgo diario que depende de la edad, de la Salud del colono y de si pasa carencias. La esperanza de vida no es un número: sale de esas condiciones (con los valores propuestos, unos 56 años). Cada colono nace con un sexo (mujer u hombre) y una orientación (heterosexual, homosexual o bisexual). Los adultos sin pareja se emparejan solos, cada uno según su orientación; las parejas de una mujer fértil y un hombre conciben si no pasan carencias y hay sitio para el hijo, y el hijo nace tras una gestación. Por cada difunto se planta un árbol de una especie viable en la zona **Bosque de difuntos**, un tercer tipo de zona que delimita el jugador (decisión del usuario, 2026-11-27); si el árbol muere, el árbol muerto o su tocón dejan ver el sitio y el jugador puede replantarlo. Los bosques funerarios no tienen bonus propio: sus efectos son los de los árboles que viven. El jugador no actúa sobre nadie: crea las condiciones (comida, casas con plazas libres, agua cerca, un bosque de difuntos donde el árbol prospere) y ve el resultado en la colonia y en el paisaje.
 
 > **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `partida/tiempo, colonos/atributos-y-habilidades, colonos/necesidades (fuertes); ecologia/vegetacion (fuerte, para el árbol del difunto); produccion/zonas (fuerte, para la zona Bosque de difuntos: propuesta de tercer tipo de zona, ni urbana ni de explotación); interfaz/avisos (débil); colonos/trabajo, colonos/salud, colonos/animo, partida/inicio-y-fin, partida/guardado (contratos provisionales)` · Pilares: `Pilar 5. Una comunidad de generaciones; Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -55,7 +56,7 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 ### Reglas
 
 **A. La ficha del colono**
-1. **Identidad.** Cada colono tiene un identificador entero estable, creciente y nunca reutilizado (los muertos conservan el suyo), un **nombre** (de la lista de `data/`, sorteado por clave (semilla, colono, `nombre`); los nombres pueden repetirse; decisión del usuario, 2026-11-27, pregunta 11), su `contador_nacimiento` (en días naturales, puede ser negativo en los fundadores), sus padres (los dos, o ninguno en los fundadores), su pareja actual, y si puede gestar (regla 12; decisión del usuario, 2026-11-27, pregunta 5). Los hijos de un colono se derivan de los padres de los demás, no se guardan.
+1. **Identidad.** Cada colono tiene un identificador entero estable, creciente y nunca reutilizado (los muertos conservan el suyo), su **sexo** y su **orientación** (regla 12; decisión del usuario, 2026-12-05), un **nombre** (regla 12b; los nombres pueden repetirse), su `contador_nacimiento` (en días naturales, puede ser negativo en los fundadores), sus padres (los dos, o ninguno en los fundadores) y su pareja actual. Sexo, orientación y nombre se fijan al crear la ficha y no cambian nunca. Los tres se guardan en la ficha (decisión del usuario, 2026-12-06, S4). Los hijos de un colono se derivan de los padres de los demás, no se guardan.
 2. **Estado vital.** Un colono está **Vivo** o **Fallecido**. Fallecido guarda la fecha de muerte (el contador), la edad con que murió y la causa, y no cambia más: no tiene posición ni actividad, no ocupa plaza, no está en ninguna lista de trabajo y deja de contar en la población. Su ficha, sus padres y sus hijos se conservan siempre (para la herencia: atributos, regla 7 y caso 12; y para ver a los padres: atributos, requisito 9).
 3. **Sin cadáver.** El difunto desaparece del mundo en el paso en que se aplica su muerte (este sistema emite el comando de retirada a transporte en ese mismo paso: C-A5); su memoria es el árbol (regla 20). Es una simplificación de esta versión (D15: el ritual es un detalle): no hay entierro ni cuerpos.
 
@@ -82,17 +83,39 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 11. **La esperanza de vida es emergente.** No hay edad máxima ni esperanza de vida en `data/`: se mide (F8). Cambia con la Salud (herencia y declive), con las carencias (comida, agua, calor, descanso), y cambiará con enfermedades y accidentes de salud. La interfaz muestra la edad media al morir de los fallecidos (dato pasado), nunca una esperanza proyectada (regla 25).
 
 **D. Parejas y nacimientos**
-12. **Quién puede gestar** (decisión del usuario, 2026-11-27, pregunta 5). Cada colono tiene una marca `puede_gestar` fijada al nacer (o al crear a los fundadores) con probabilidad `prob_gestante`, por clave (semilla, colono, `gestante`). Un hijo necesita una pareja con al menos una persona que pueda gestar y que sea fértil (F6).
-13. **Formación de parejas** (sin intervención del jugador; sin afinidad, que D9 aplaza). En el paso diario, tras las muertes (**los sorteados para morir ese día no participan**: no sortean pareja ni son candidatos; C17, decidido por el usuario, 2026-11-29), cada colono Vivo sin pareja, con `edad ≥ edad_pareja_min_anios`, fuera del luto (regla 14) y no emparejado ya ese día, en orden de identificador, sortea con la probabilidad de F4, con la tirada por clave (semilla, colono, día, `pareja`). Si sale, elige pareja entre los colonos disponibles que cumplan: Vivos, sin pareja, con `edad ≥ edad_pareja_min_anios`, fuera del luto, con diferencia de edad ≤ `diferencia_edad_max_anios` y sin parentesco impedido (ascendientes, descendientes y hermanos; decisión del usuario, 2026-11-27, pregunta 9); la elección es una tirada por clave (semilla, colono, día, `pareja_elige`) sobre la lista de candidatos ordenada por identificador. Una pareja son dos colonos; no hay más de una pareja por colono; no hay separación.
+12. **Sexo y orientación** (decisión del usuario, 2026-12-05; sustituye a la de la pregunta 5). Al crear la ficha de un colono (al nacer o al crear a los fundadores) se fijan:
+    - su **sexo**: `mujer` con probabilidad `prob_mujer`, `hombre` en otro caso, por clave (semilla, colono, `sexo`);
+    - su **orientación**: `heterosexual`, `homosexual` o `bisexual`, por sorteo ponderado con `pesos_orientacion`, por clave (semilla, colono, `orientacion`), en ese orden.
+
+    El sexo no se hereda ni depende del de los padres; la orientación tampoco. **Solo una mujer puede gestar.** Un hijo necesita una pareja de una mujer y un hombre, los dos fértiles (F6; la fertilidad del hombre, S7). No hay más valores de sexo ni de orientación en el MVP; las listas de valores son cerradas (no son datos).
+
+    **Compatibilidad.** Un colono **admite** a otro si su orientación lo permite: heterosexual, al de otro sexo; homosexual, al del mismo sexo; bisexual, a cualquiera. Dos colonos son **compatibles** si cada uno admite al otro.
+
+    | | Mujer het. | Mujer hom. | Mujer bi. | Hombre het. | Hombre hom. | Hombre bi. |
+    |---|---|---|---|---|---|---|
+    | **Mujer het.** | no | no | no | sí, con hijos | no | sí, con hijos |
+    | **Mujer hom.** | no | sí | sí | no | no | no |
+    | **Mujer bi.** | no | sí | sí | sí, con hijos | no | sí, con hijos |
+    | **Hombre het.** | sí, con hijos | no | sí, con hijos | no | no | no |
+    | **Hombre hom.** | no | no | no | no | sí | sí |
+    | **Hombre bi.** | sí, con hijos | no | sí, con hijos | no | sí | sí |
+12b. **Nombre.** El nombre sale de una de tres listas de `data/`, únicas para todos los idiomas (decisión del usuario, 2026-12-05, T6 y N1c): `nombres_mujer`, `nombres_hombre` y `nombres_neutros`. Un colono **heterosexual** toma la lista de su sexo; uno **homosexual** o **bisexual**, la neutra (N1d). Se sortea por clave (semilla, colono, `nombre`) sobre la lista que le toca, después de fijar sexo y orientación. Sin apellidos; el hijo no hereda nombre; los nombres pueden repetirse.
+
+    **Consecuencia que se debe conocer:** un nombre de la lista neutra dice al jugador que ese colono no es heterosexual, y uno de las otras dos listas, que lo es. La orientación queda a la vista en el nombre aunque el panel no la muestre (pregunta 5).
+13. **Formación de parejas** (sin intervención del jugador; sin afinidad, que D9 aplaza). En el paso diario, tras las muertes (**los sorteados para morir ese día no participan**: no sortean pareja ni son candidatos; C17, decidido por el usuario, 2026-11-29), cada colono Vivo sin pareja, con `edad ≥ edad_pareja_min_anios`, fuera del luto (regla 14) y no emparejado ya ese día, en orden de identificador, sortea con la probabilidad de F4, con la tirada por clave (semilla, colono, día, `pareja`). Si sale, elige pareja entre los colonos disponibles que cumplan: Vivos, sin pareja, con `edad ≥ edad_pareja_min_anios`, fuera del luto, con diferencia de edad ≤ `diferencia_edad_max_anios` sin parentesco impedido (ascendientes, descendientes y hermanos; decisión del usuario, 2026-11-27, pregunta 9) y compatibles con él por orientación (los dos se admiten: regla 12 y tabla de compatibilidad); la elección es una tirada por clave (semilla, colono, día, `pareja_elige`) sobre la lista de candidatos ordenada por identificador (todos los candidatos compatibles pesan lo mismo: pregunta 6; decisión del usuario, 2026-12-06, S6). Una pareja son dos colonos; no hay más de una pareja por colono; no hay separación. Si no hay ningún candidato compatible, no se forma pareja ese día. La orientación decide quién es candidato, no a quién se prefiere (la afinidad sigue aplazada por D9).
+    - Un colono puede quedarse **sin pareja toda la vida** por falta de candidatos: sexos descompensados por el azar, o un homosexual sin otro compatible en una colonia pequeña.
+    - Una pareja del mismo sexo no se separa y no tiene hijos: un bisexual emparejado con alguien de su sexo no tendrá hijos.
 14. **Viudedad.** Si un miembro muere, el otro queda sin pareja y no sortea nueva pareja durante `espera_viudedad_anios` (años). El duelo de ánimo es de `colonos/animo`.
-15. **Concepción.** En el paso diario, para cada pareja de dos Vivos sin gestación en curso (en orden del identificador menor de la pareja), la persona fértil que puede gestar (si ambas pueden gestar, **de las que cumplen las condiciones 1 y 2 y tienen fertilidad > 0, la de menor identificador**; C19, decidido por el usuario, 2026-11-29; si ninguna, la pareja no concibe ese día) concibe con la probabilidad de F5, con la tirada por clave (semilla, gestante, día, `concepcion`), si:
+15. **Concepción.** En el paso diario, para cada pareja **de una mujer y un hombre**, los dos Vivos y sin gestación en curso (en orden del identificador menor de la pareja), **la mujer** concibe con la probabilidad de F5 (que usa la fertilidad de la mujer y la del hombre), con la tirada por clave (semilla, gestante, día, `concepcion`), si:
     1. han pasado `espera_posparto_anios` desde su último parto;
     2. ninguna necesidad con nivel de la gestante está En carencia o Agotada (estado al cierre del día, de necesidades);
     3. su hogar puede acoger al hijo: es una vivienda con al menos una plaza libre (de necesidades) o es el campamento con al menos una plaza libre de las `plazas_campamento` (de `partida/inicio-y-fin`) (decisión del usuario, 2026-11-27, pregunta 6; E-A10 de la revisión cruzada: el campamento también tiene tope, para que la carencia no sea el único freno; decisión del usuario, 2026-11-30, pregunta 20; valor 12 en `partida/inicio-y-fin`, provisional hasta el soak). **Sin reserva** (C18, decidido por el usuario, 2026-11-29): la plaza solo se comprueba al concebir; en la gestación no se reserva. Al nacer, necesidades da prioridad al hijo para la plaza libre de sus padres (su requisito 10) y, si no queda ninguna, aplica su regla de colono sin plaza.
-    4. la gestante **no está sorteada para morir ese día** (C17): quien muere ese día no concibe.
+    4. **ninguno de los dos** está sorteado para morir ese día (C17; decisión del usuario, 2026-12-06, pregunta 11: simétrica con la mujer): quien muere ese día no concibe.
+
+    Una pareja de dos mujeres o de dos hombres no sortea concepción (decisión del usuario, 2026-12-05, N1b). **C19 queda sin objeto:** en una pareja con hijos solo hay una persona que puede gestar. En esta regla y en las siguientes, «la gestante» es la mujer de la pareja.
     Al concebir, la pareja queda con una gestación que termina en `gestacion_dias_naturales` días naturales (reloj natural: tiempo, regla 4; con los valores propuestos, el parto cae en el cierre del día de juego 46 tras la concepción: 45 × 6,0875 = 273,9375 < 274). No hay efecto sobre el trabajo ni las necesidades durante la gestación en el MVP.
-16. **Parto.** El paso diario cuyo contador alcanza el fin de la gestación emite `nacer(hijo, padre, madre, contador)` y deja a la gestante disponible tras `espera_posparto_anios`. Un parto es un hijo (no hay mellizos en el MVP). El `contador_nacimiento` es el del cierre del día que lo emite. **Una gestante sorteada para morir ese día no emite `nacer`** (la gestación se pierde, caso 2; C17). El comando se aplica en la fase 1 del paso siguiente, **y en la fase 1 las muertes del sistema se aplican antes que los nacimientos** (C17); en ese momento este sistema crea la ficha con un identificador nuevo (siguiente entero libre, en el orden de las parejas), le pone nombre, sortea `puede_gestar`, y avisa a atributos, que calcula los innatos (F3 de atributos) en la misma fase 1, antes de que nadie lea al colono (respuesta a la pregunta 3 de atributos, subcaso 1). El hijo nace con los niveles de necesidades en `nivel_inicial` y el hogar de sus padres (necesidades, regla 16 y caso 8).
-17. **Condiciones, no órdenes.** El jugador no puede: emparejar a nadie, impedir ni provocar un embarazo, elegir el nombre, la edad ni el sexo de un colono, ni matar o salvar a nadie. Lo que sí influye, de forma indirecta: la comida, el agua y la leña que evitan carencias, las plazas libres en las casas y su cercanía, y todo lo que mejore la Salud (salud, después).
+16. **Parto.** El paso diario cuyo contador alcanza el fin de la gestación emite `nacer(hijo, padre, madre, contador)` y deja a la gestante disponible tras `espera_posparto_anios`. Un parto es un hijo (no hay mellizos en el MVP). El `contador_nacimiento` es el del cierre del día que lo emite. **Una gestante sorteada para morir ese día no emite `nacer`** (la gestación se pierde, caso 2; C17). El comando se aplica en la fase 1 del paso siguiente, **y en la fase 1 las muertes del sistema se aplican antes que los nacimientos** (C17); en ese momento este sistema crea la ficha con un identificador nuevo (siguiente entero libre, en el orden de las parejas), **sortea su sexo y su orientación (regla 12), le pone nombre (regla 12b)**, y avisa a atributos, que calcula los innatos (F3 de atributos) en la misma fase 1, antes de que nadie lea al colono (respuesta a la pregunta 3 de atributos, subcaso 1). El hijo nace con los niveles de necesidades en `nivel_inicial` y el hogar de sus padres (necesidades, regla 16 y caso 8). En `nacer(hijo, padre, madre, contador)`, la madre es la gestante y el padre, el hombre de la pareja en el momento de concebir.
+17. **Condiciones, no órdenes.** El jugador no puede: emparejar a nadie, impedir ni provocar un embarazo, elegir el nombre, la edad, el sexo ni la orientación de un colono, ni matar o salvar a nadie. Lo que sí influye, de forma indirecta: la comida, el agua y la leña que evitan carencias, las plazas libres en las casas y su cercanía, y todo lo que mejore la Salud (salud, después).
 
 **E. El árbol del difunto** (D15, D28, D36)
 18. **El bosque funerario no tiene mecánica propia.** Este sistema planta un árbol por difunto y nada más. Lo que dé de ánimo o de ecología un grupo de esos árboles lo dan los árboles vivos que hay (vegetación: cobertura, sombra, hojarasca; ánimo: lo que lean del paisaje). No hay bonus plano ni contador de «bosque funerario» (pilares, 1, «No cumple»).
@@ -104,9 +127,9 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 21. **El sitio se recuerda.** Cada difunto guarda su **sitio funerario**: la celda y el identificador del árbol (vegetación lo expone por la etiqueta del comando). El estado del árbol (vivo, muerto en pie, tocón o desaparecido) es el de vegetación (su regla 13): el árbol muerto o su tocón **marcan el sitio en el mundo**, sin marca de interfaz (pilares, pilar 5; decisión del usuario, 2026-11-26). Cuando el árbol desaparece (pasa `anios_tocon`), el sitio sigue en la ficha del difunto, pero ya no hay nada en el mundo: es la consecuencia de no replantar.
 22. **Replantar** (decisión del usuario, 2026-11-27, pregunta 4). El jugador puede ordenar «replantar» sobre el árbol muerto, el tocón o el sitio de un difunto cuyo árbol no vive. La orden es del jugador (entra en el registro de órdenes; tiempo, regla 10), actúa sobre un sitio y no sobre un colono. Se valida al aplicarse: el árbol anterior no está vivo y el difunto es de esta colonia. Se elige especie y celda como en la regla 20 (la celda del sitio anterior es candidata solo si vegetación la da libre para plantar), y se envía `plantar` con la misma etiqueta. Si no hay celda candidata (sin zona o zonas llenas), el difunto pasa a pendiente (regla 19) y la orden no se pierde. El árbol nuevo reemplaza al anterior como árbol del difunto: el sitio apunta al nuevo. Si el árbol está vivo, la orden se rechaza. El tocón o el árbol muerto no se talan: siguen su ciclo de vegetación (regla 13). La planta nueva es la que dice vegetación: una plántula.
 23. **Extinción** (D4). Si al aplicarse una muerte no queda ningún colono Vivo, este sistema publica el estado **Colonia extinta**. El último difunto tiene su árbol como los demás (regla 19: el mundo sigue). Qué pasa después (el fin de la partida, qué se muestra) es de `partida/inicio-y-fin`, que lee ese estado. No hay otra condición de derrota.
-24. **Fundadores** (los crea `partida/inicio-y-fin`). Este sistema ofrece `crear_colono_inicial(edad)`: crea la ficha de un fundador con la edad dada (su `contador_nacimiento` es `−edad × 365,25`), sin padres ni pareja, con nombre y marca `puede_gestar`; atributos le da los innatos (F8 de atributos). El número y las edades lo decide inicio y fin (B: 12 colonos de 16 a 45). Los fundadores no tienen parentesco entre sí en el MVP (decisión del usuario, 2026-11-27, pregunta 9).
+24. **Fundadores** (los crea `partida/inicio-y-fin`). Este sistema ofrece `crear_colono_inicial(edad)`: crea la ficha de un fundador con la edad dada (su `contador_nacimiento` es `−edad × 365,25`), sin padres ni pareja, con sexo, orientación y nombre fijados como en un nacimiento (reglas 12 y 12b), cada uno por su tirada por clave; atributos le da los innatos (F8 de atributos). La firma `crear_colono_inicial(edad)` no cambia: `partida/inicio-y-fin` no elige sexo ni orientación. Sorteo por fundador y sin forzar nada (decisión del usuario, 2026-12-06, S3). El número y las edades lo decide inicio y fin (B: 12 colonos de 16 a 45). Los fundadores no tienen parentesco entre sí en el MVP (decisión del usuario, 2026-11-27, pregunta 9).
 25. **Sin predicciones** (criterio del usuario, 2026-11-25). Este sistema publica lo que ya pasa: edades, parejas, gestaciones en curso (un estado, no una predicción), nacimientos y muertes ya ocurridos, y la edad media al morir. Ningún texto dice cuántos años le quedan a alguien, cuándo nacerá un niño ni cuánto durará la población. El panel del colono muestra «Embarazada» como estado, sin fecha de parto (es el modelo decidido en la pregunta 5, 2026-11-27).
-    **Datos que se publican por colono, también de los fallecidos** (Cambio admin 2026-11-30, `panel-del-colono.md`, propuestas 6 y 11): el nombre, los **padres** y la **pareja** (los que tuvo, congelados al morir) y un **identificador estable** (el de la ficha, que no cambia ni se reutiliza) que la lista usa para desempatar. El texto de estado y de causa se publica como cadena traducible (clave y parámetros), y ciclo de vida declara en `data/` la **cadencia** (`diaria` o `paso`) de cada dato que lee el panel, sin valores propuestos aquí.
+    **Datos que se publican por colono, también de los fallecidos** (Cambio admin 2026-11-30, `panel-del-colono.md`, propuestas 6 y 11): el nombre, el **sexo** (lo necesita la concordancia de los textos: ADR-0027 D5) y la **orientación** (qué enseña la interfaz es la pregunta 5: el panel muestra el sexo y no la orientación, decisión del usuario, 2026-12-06, S5), los **padres** y la **pareja** (los que tuvo, congelados al morir) y un **identificador estable** (el de la ficha, que no cambia ni se reutiliza) que la lista usa para desempatar. El texto de estado y de causa se publica como cadena traducible (clave y parámetros), y ciclo de vida declara en `data/` la **cadencia** (`diaria` o `paso`) de cada dato que lee el panel, sin valores propuestos aquí.
 26. **Avisos** (`interfaz/avisos`, regla 7; decisión del usuario, 2026-11-27, pregunta 12). Un solo tipo, de estado: `colono_fallecido`, informativo, sin pausa. Dice que ha muerto un colono (nombre, edad, causa) y su señal en el mundo es la plántula del árbol; si el árbol aún no está (pendiente: sin zona, zona llena o plantado en curso), el aviso lo es igualmente y su punto de vista es el hogar del difunto. Varios en el mismo día se agrupan en uno. No hay avisos de nacimiento, de embarazo, de pareja ni de la muerte de un árbol funerario: se ven en el mundo y en la lista. La extinción no es un aviso de este sistema: es el fin de partida.
 
 ### Estados y transiciones
@@ -114,7 +137,7 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 
 | Estado | Condición | Qué pasa | Pasa a |
 |---|---|---|---|
-| Vivo | Nació (o es fundador) y no ha muerto | Envejece con el contador; sorteo diario de muerte; puede emparejarse y gestar | Fallecido, al aplicarse `morir` |
+| Vivo | Nació (o es fundador) y no ha muerto | Envejece con el contador; sorteo diario de muerte; puede emparejarse y, si es mujer, gestar | Fallecido, al aplicarse `morir` |
 | Fallecido | Se aplicó `morir` | Ficha congelada, sin posición ni plaza; árbol del difunto | — |
 
 **Pareja (por colono Vivo, adulto)**
@@ -122,14 +145,14 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 | Estado | Condición | Qué pasa | Pasa a |
 |---|---|---|---|
 | Sin pareja | Sin pareja y edad ≥ `edad_pareja_min_anios`, fuera del luto | Sortea pareja cada día (F4) | En pareja |
-| En pareja | Pareja Viva | Concibe si cumple la regla 15 | Viudo, si el otro muere |
+| En pareja | Pareja Viva | Si es de mujer y hombre, concibe si cumple la regla 15 | Viudo, si el otro muere |
 | Viudo | Su pareja murió hace menos de `espera_viudedad_anios` | No sortea pareja | Sin pareja, pasado el plazo |
 
 **Gestación (por pareja)**
 
 | Estado | Condición | Qué pasa | Pasa a |
 |---|---|---|---|
-| Sin gestación | Pareja de dos Vivos | Concibe si cumple la regla 15 | Gestando |
+| Sin gestación | Pareja de una mujer y un hombre, Vivos | Concibe si cumple la regla 15 | Gestando |
 | Gestando | Concibió | Cuenta días naturales; no cambia nada más | Posparto, al parto; Sin gestación, si la gestante muere |
 | Posparto | La gestante parió hace menos de `espera_posparto_anios` (el plazo es de la gestante, reglas 15.1 y 16) | Ella no concibe | Sin gestación |
 
@@ -156,10 +179,11 @@ Este sistema es el dueño de la ficha civil: identidad, nacimiento, edad, pareja
 | colonos/transporte | — | Comando de colocar al nacido en el hogar de sus padres y comando de retirar al difunto (C-A5) | Transporte (posición) |
 | colonos/salud | `riesgo_extra_anual` por colono (cero hasta que exista) | Edad, etapa, evento de muerte | Salud (riesgos); ciclo de vida (la muerte) |
 | colonos/animo | — | Familia de cada difunto, fecha de muerte, estado del árbol (por vegetación) | Ánimo (duelo, ritual); ciclo de vida (los hechos) |
-| partida/inicio-y-fin | Número y edades de los fundadores; reacción a la extinción | `crear_colono_inicial`, población (vivos), estado Colonia extinta | Inicio y fin |
+| partida/inicio-y-fin | Número y edades de los fundadores; reacción a la extinción | `crear_colono_inicial(edad)` (sin cambio de contrato), población (vivos), estado Colonia extinta | Inicio y fin |
 | interfaz/avisos | — | `colono_fallecido` | Avisos (gravedad, orden); ciclo de vida (cuándo) |
-| interfaz/capas-de-informacion | Orden «replantar» del jugador | Los datos de «Requisitos de interfaz» | Interfaz |
-| partida/guardado | — | Ficha, parejas, gestaciones, árboles, lista de pendientes, siguiente identificador | Guardado |
+| interfaz/capas-de-informacion | Orden «replantar» del jugador | Los datos de «Requisitos de interfaz»; además el sexo (y la orientación, según la pregunta 5) | Interfaz |
+| interfaz/idioma-y-textos (sin escribir) | — | El sexo de cada colono citado en un texto (concordancia, ADR-0027 D5) | Idioma y textos |
+| partida/guardado | — | Ficha (con sexo, orientación y nombre), parejas, gestaciones, árboles, lista de pendientes, siguiente identificador | Guardado |
 
 ### Requisitos para otros sistemas
 Provisionales: cada sistema los confirma al especificarse (o al propagar).
@@ -171,7 +195,7 @@ Provisionales: cada sistema los confirma al especificarse (o al propagar).
 4. Las horas de quien muere durante el día se descartan: el colono se congela en el momento de su muerte (decisión del usuario, 2026-11-27, pregunta 10; trabajo, regla 18).
 
 **A `colonos/atributos-y-habilidades`** (confirma su contrato provisional; cambia su pregunta 1 y 3)
-5. La edad se lee del contador al leer; la de un Fallecido es la que tenía al morir. Un nacimiento tiene siempre **dos padres conocidos** en el MVP; el caso 13 de atributos (un solo padre) no se da, y queda para mods o ampliaciones.
+5. La edad se lee del contador al leer; la de un Fallecido es la que tenía al morir. Un nacimiento tiene siempre **dos padres conocidos** en el MVP (ahora siempre una mujer y un hombre; atributos no lee el sexo); el caso 13 de atributos (un solo padre) no se da, y queda para mods o ampliaciones.
 6. Al aplicarse `nacer` en la fase 1, atributos calcula los innatos del recién nacido con su F3, con las ganancias de los padres de ese momento, antes de que nadie lea al hijo (subcaso 1 de su pregunta 3).
 7. Ver a los padres (su requisito 9): este sistema da los dos padres de cada colono, también fallecidos, y la pareja y los hijos.
 8. Etapas visibles (su requisito 8): este sistema define cinco etapas; la vista distingue al menos niño, adulto y anciano por la silueta o la postura (Requisitos visuales).
@@ -186,7 +210,7 @@ Provisionales: cada sistema los confirma al especificarse (o al propagar).
 13. Vegetación da la viabilidad v (F3) de una especie en una celda y si una celda está libre para plantar, para elegir sitio y especie sin plantar (su pregunta 13b: contrato provisional que este sistema cierra).
 
 **A `partida/inicio-y-fin`** (`docs/10-sistemas/partida/inicio-y-fin/especificacion.md`, borrador; Cambio admin 2026-11-29)
-14. Crea los fundadores con `crear_colono_inicial(edad)`: 12 colonos de 16 a 45 años (B), sin parentesco ni parejas ni gestaciones de partida (decisión del usuario, 2026-11-27, pregunta 9). Lee el estado **Colonia extinta** (regla 23) como único fin de partida (D4). **Extinción frente a nacimiento en el mismo paso** (decisión del usuario, 2026-11-29): la extinción es definitiva y el hijo no se crea; si tras aplicar las muertes de la fase 1 no queda ningún colono Vivo, el `nacer` de ese paso se rechaza (caso 4).
+14. Crea los fundadores con `crear_colono_inicial(edad)`: 12 colonos de 16 a 45 años (B), sin parentesco ni parejas ni gestaciones de partida (decisión del usuario, 2026-11-27, pregunta 9). El sexo y la orientación los sortea ciclo de vida, por fundador (regla 24). Lee el estado **Colonia extinta** (regla 23) como único fin de partida (D4). **Extinción frente a nacimiento en el mismo paso** (decisión del usuario, 2026-11-29): la extinción es definitiva y el hijo no se crea; si tras aplicar las muertes de la fase 1 no queda ningún colono Vivo, el `nacer` de ese paso se rechaza (caso 4).
 15. Lee la población (colonos Vivos) para lo que necesite (por ejemplo, los créditos o el resumen del final); no hay aquí una condición de victoria.
 
 **A `interfaz/avisos`** (documento aprobado: propuesta)
@@ -198,7 +222,7 @@ Provisionales: cada sistema los confirma al especificarse (o al propagar).
 **A `colonos/animo`** (sin especificar)
 18. Lee la familia de cada difunto, la fecha de muerte y el estado del árbol (de vegetación) para el duelo y el ritual. Los bosques funerarios dan lo que dan los árboles vivos: sin contador propio (regla 18).
 **A `partida/guardado`** y **a `colonos/transporte`**
-19. Guardado guarda las fichas, parejas, gestaciones, el siguiente identificador y la lista de árboles pendientes. Este sistema (y `partida/inicio-y-fin` para los colonos iniciales) emite los comandos que colocan al nacido en el hogar de sus padres y que retiran al difunto; transporte los aplica y mantiene al muerto como «Fallecido» (inmóvil) hasta recibir el de retirada, que este sistema emite en el mismo paso de la muerte (C-A5).
+19. Guardado guarda las fichas (con sexo, orientación y nombre), parejas, gestaciones, el siguiente identificador y la lista de árboles pendientes. Este sistema (y `partida/inicio-y-fin` para los colonos iniciales) emite los comandos que colocan al nacido en el hogar de sus padres y que retiran al difunto; transporte los aplica y mantiene al muerto como «Fallecido» (inmóvil) hasta recibir el de retirada, que este sistema emite en el mismo paso de la muerte (C-A5).
 
 **A `produccion/zonas`** (documento aprobado: propuesta para `/propagate-design-change`)
 20. Un tipo de zona nuevo, **Bosque de difuntos** (decisión del usuario, 2026-11-27): el jugador la delimita como cualquier zona (se amplía, se reduce, se borra) y su función la define este sistema (regla 19). Sin plazas, sin procesos operativos, sin puestos y sin demanda de colonos: ni entra en el reparto de plazas ni en el trabajo. Puede haber varias. Las celdas de la zona siguen siendo suelo normal para vegetación; solo cambia que este sistema planta en ellas. Zonas publica a este sistema sus celdas y los cambios.
@@ -261,22 +285,24 @@ Los valores iniciales son propuestas; su lugar es `data/` (Parámetros). `dias_n
 **Ejemplo:** un adulto sin pareja: 0,6 × 6,0875 / 365,25 = 0,01 por día. Si solo él sortease, la espera media sería de 1,7 años; como también puede elegirlo otro, es menor: con dos candidatos mutuos, la tasa es 1,2 por año y la espera, unos 0,8 años (unos 50 días de juego).
 
 ### F5. Concepción
-`p_concepcion = min(1, tasa_concepcion_anual × fertilidad(edad_gestante) × dias_naturales_del_dia / 365,25)` por pareja elegible (regla 15) y por día.
+`p_concepcion = min(1, tasa_concepcion_anual × fertilidad_mujer(edad_mujer) × fertilidad_hombre(edad_hombre) × dias_naturales_del_dia / 365,25)` por pareja elegible (regla 15) y por día (decisión del usuario, 2026-12-06, S7: la edad del hombre cuenta). Con la fertilidad de cualquiera de los dos en 0, la pareja no concibe.
 
-`fertilidad(edad)` es la interpolación lineal de la tabla `fertilidad_por_edad` (propuesta: 16 → 0; 18 → 1; 35 → 1; 45 → 0), 0 fuera del rango.
+`fertilidad_mujer` es la interpolación lineal de la tabla `fertilidad_por_edad` (propuesta: 16 → 0; 18 → 1; 35 → 1; 45 → 0), 0 fuera del rango; `fertilidad_hombre`, la misma interpolación lineal sobre la tabla nueva `fertilidad_hombre_por_edad` (valores propuestos en Parámetros; 0 fuera del rango).
 
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | `tasa_concepcion_anual` | real | 0–3 | 1/año | data/ | Propuesta: 0,45 |
 | `gestacion_dias_naturales` | real | 200–300 | días naturales | data/ | Propuesta: 274 (unos 9 meses; el parto, en el cierre del día de juego 46) |
 | `espera_posparto_anios` | real | 0–3 | años | data/ | Propuesta: 0,5 |
-| `prob_gestante` | real | 0–1 | — | data/ | Propuesta: 0,5 |
+| `fertilidad_hombre_por_edad` | lista de (edad, fertilidad) | edades crecientes; valores 0–1 | — | data/ | Propuesta: 16 → 0; 18 → 1; 50 → 1; 65 → 0 |
+
+(`prob_gestante` sale de esta tabla: pasa a Parámetros como `prob_mujer`.)
 
 **Rango de salida:** de 0 a 1.
-**Ejemplo:** una gestante de 25 años en una pareja que cumple la regla 15: 0,45 × 6,0875 / 365,25 = 0,0075 por día de juego. Ciclo por hijo: gestación 0,75 años + posparto 0,5 + espera media 2,2 = unos **3,5 años**, es decir, 0,29 partos por año y pareja fértil; en una vida fértil de 18 a 40 años, unos 6 hijos.
+**Ejemplo:** una mujer de 25 años y un hombre en edad plena, en una pareja que cumple la regla 15: 0,45 × 6,0875 / 365,25 = 0,0075 por día de juego (con la fertilidad del hombre en 1 las cifras no cambian; con un hombre fuera de su meseta se multiplican por su fertilidad). Ciclo por hijo: gestación 0,75 años + posparto 0,5 + espera media 2,2 = unos **3,5 años**, es decir, 0,29 partos por año y pareja fértil; en una vida fértil de 18 a 40 años, unos 6 hijos.
 
 ### F6. Fertilidad
-`fertilidad(edad)` es la tabla `fertilidad_por_edad` de F5, con edades crecientes y valores de 0 a 1. Una pareja concibe como máximo una vez al día y la gestante solo tiene una gestación a la vez (regla 15).
+`fertilidad_mujer` es la tabla `fertilidad_por_edad` y `fertilidad_hombre`, la tabla `fertilidad_hombre_por_edad` de F5; las dos con edades crecientes y valores de 0 a 1. Una pareja concibe como máximo una vez al día y la gestante solo tiene una gestación a la vez (regla 15).
 
 ### F7. Sitio y especie del árbol del difunto
 Sea `Z` el conjunto de celdas de las zonas Bosque de difuntos (regla 19; todas las zonas juntas: Q14):
@@ -306,16 +332,16 @@ Con la Salud efectiva igual a la referencia, sin carencias, el riesgo de la tabl
 7. **Si el árbol del difunto muere y el jugador no hace nada:** el árbol muerto, luego el tocón, luego nada (vegetación, regla 13: `anios_tocon` = 5). El sitio sigue en la ficha. La orden de replantar vale mientras el difunto no tenga árbol vivo, aunque ya no haya nada en el mundo.
 8. **Si el jugador ordena replantar un árbol vivo o un sitio que no es de un difunto:** se rechaza en la validación al aplicarse, como cualquier orden (tiempo, regla 8); el aviso agrupado de órdenes rechazadas es de tiempo.
 9. **Si muere el último colono:** estado Colonia extinta; el árbol del último difunto se planta igualmente (regla 19); el fin lo decide inicio y fin (regla 23). Si mueren los dos últimos el mismo día, ambos se aplican en orden de identificador; la extinción se declara al aplicarse el segundo.
-10. **Si quedan solo niños:** la colonia no está extinta (D4). Sin tutores (no hay cuidado de niños en el MVP) viven como los demás; sin comida, mueren por privación; al alcanzar la adolescencia trabajan. Llegarán a adultos y se emparejarán si hay candidatos compatibles. Si todos son parientes impedidos entre sí (hermanos), no se forman parejas y la colonia se apaga por vejez: es la consecuencia de la regla 13 con la decisión de la pregunta 9 (2026-11-27).
+10. **Si quedan solo niños:** la colonia no está extinta (D4). Sin tutores (no hay cuidado de niños en el MVP) viven como los demás; sin comida, mueren por privación; al alcanzar la adolescencia trabajan. Llegarán a adultos y se emparejarán si hay candidatos compatibles. Si todos son parientes impedidos entre sí (hermanos), no se forman parejas y la colonia se apaga por vejez: es la consecuencia de la regla 13 con la decisión de la pregunta 9 (2026-11-27). Lo mismo si entre los que quedan no hay ninguna pareja posible de mujer y hombre compatibles.
 11. **Si un colono es muy viejo (por encima del último punto de la tabla):** el riesgo se queda en el valor del último punto (≥ 1 por año): con riesgo 1 por año, la probabilidad diaria es 1/60 por día de juego y la de morir dentro del año, 1 − (59/60)^60 ≈ 63 %.
 12. **Si hay muchas muertes el mismo día (una hambruna, por ejemplo):** los comandos se aplican por identificador, uno por colono; los árboles se eligen en ese orden, así que el primero elige primero el mejor sitio; las celdas de los `plantar` ya emitidos ese paso no son candidatas para los siguientes (C16). Es determinista. El aviso `colono_fallecido` es uno solo con todos (regla 26).
 13. **Si los datos de la tabla de riesgo dejan un riesgo 0 en una edad:** es válido (rango 0–5); el colono no muere por riesgo a esa edad.
 14. **Si un fundador de 14 a 16 años es adolescente:** trabaja con capacidad 0,7 (regla 6) y aún no se empareja (regla 5); el rango de edades de B (16 a 45) no lo incluye en el MVP.
 15. **Si cambia la hora de inicio (`hora_inicio_h`):** el primer día es parcial (tiempo, regla 3); `dias_naturales_del_dia` ya lo recoge: el sorteo de muerte, pareja y concepción del primer día usa la parte del día que cuenta, no un día entero.
-16. **Si se carga una partida con un mod que cambia la tabla de riesgo, de fertilidad o las etapas:** los valores nuevos mandan desde la carga (propuesta; → ADR de guardado y mods); las gestaciones en curso conservan su fecha de parto.
+16. **Si se carga una partida con un mod que cambia la tabla de riesgo, de fertilidad o las etapas:** los valores nuevos mandan desde la carga (propuesta; → ADR de guardado y mods); las gestaciones en curso conservan su fecha de parto. Un mod que cambie `prob_mujer`, `pesos_orientacion` o las listas de nombres solo afecta a los colonos que se creen después de la carga; los existentes conservan sexo, orientación y nombre (depende de la pregunta 4).
 17. **Si un mod añade una etapa o cambia el número de etapas:** las etapas de la regla 5 son una lista de `data/` con identificador, edad de inicio y `capacidad_laboral`. Las de madurez y vejez leen los números de atributos; el mod no puede mover esos dos sin cambiar atributos.
 18. **Si el jugador sube el número de plazas libres en una vivienda:** la regla 15 (3) deja de bloquear la concepción para quien vive allí. Es el vínculo con la construcción.
-19. **Si una pareja no cumple la regla 15 de forma permanente (por ejemplo, la gestante nunca pasa de la franja fértil):** no concibe; no hay evento ni aviso (regla 25).
+19. **Si una pareja no cumple la regla 15 de forma permanente (por ejemplo, la gestante nunca pasa de la franja fértil, o la pareja es del mismo sexo):** no concibe; no hay evento ni aviso (regla 25).
 20. **Estrategias degeneradas.** El jugador no actúa sobre el sistema, así que no puede explotarlo directamente. Las plazas libres vacías «solo para criar» no son una trampa: hace falta construir. La natalidad sin comida lleva a la muerte por privación de los niños (la carencia triplica su riesgo y la privación los mata): el mercado de colonos baratos no existe. La población está limitada por la comida, el agua, el calor y las plazas, no por un tope: D2 (hasta unos cientos) lo vigila el soak.
 21. **Partidas muy largas:** la ficha de un fallecido crece sin límite durante siglos de juego: el ADR decide cómo se guarda y si se archiva (Pendiente de arquitectura). El identificador entero y la edad son holgados.
 22. **Primer día de la partida:** los fundadores están Vivos con su edad; ninguno está emparejado ni gestando. El primer sorteo de pareja es el del primer paso diario.
@@ -323,6 +349,11 @@ Con la Salud efectiva igual a la referencia, sin carencias, el riesgo de la tabl
 24. **Si la zona tiene celdas libres pero todas de viabilidad mínima:** se planta igualmente la mejor especie en la mejor celda (caso 6). La zona no se rechaza ni se avisa: el valle decide.
 25. **Si el jugador delimita una zona con pendientes en la lista:** se plantan en el paso diario siguiente, por identificador de difunto, hasta que se llenen las celdas libres; los que no caben siguen pendientes (caso 5).
 26. **Si hay varias zonas Bosque de difuntos:** el sitio se busca en todas a la vez, la mejor celda de todos (decisión del usuario, 2026-11-28, Q14); una zona sin celdas libres no impide plantar en otra.
+27. **Si todos los adultos vivos son del mismo sexo:** no nace nadie más. No hay aviso ni texto que lo anuncie (regla 25). La colonia se apaga por vejez salvo que crezca algún niño del otro sexo.
+28. **Si un colono no tiene ningún candidato compatible:** sigue sorteando cada día y no se empareja. No hay aviso.
+29. **Si `prob_mujer` vale 0 o 1, o un peso de orientación vale 0:** es válido; con 0 o 1 ninguna pareja tiene hijos. Si los tres pesos valen 0, se rechaza al arrancar.
+30. **Si una lista de nombres está vacía:** se rechaza al arrancar, aunque con los pesos dados no vaya a usarse.
+31. **Si el hombre de una pareja ya no es fértil (fertilidad 0 por su edad) y la mujer sí:** la pareja no concibe, y tampoco si el hombre aún no lo es. El hombre no sustituye a otro: el colono no cambia de pareja (regla 13, sin separación). La mujer queda sin hijos hasta que enviude y se vuelva a emparejar (luto, regla 13).
 
 ## Dependencias
 
@@ -369,7 +400,8 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 - `factor_salud_min` ≤ 1 ≤ `factor_salud_max`;
 - `edad_pareja_min_anios` ≥ `edad_fin_adolescencia_anios`;
 - `especies_funerarias` existe en la lista de especies de vegetación y tiene al menos una;
-- `nombres` no está vacía;
+- `nombres_mujer`, `nombres_hombre` y `nombres_neutros` no están vacías; `pesos_orientacion` tiene los tres valores, ninguno negativo y alguno mayor que 0;
+- `fertilidad_hombre_por_edad` cumple la misma validación que `fertilidad_por_edad`: edades estrictamente crecientes, la primera `≥ 0`, valores de 0 a 1;
 - `gestacion_dias_naturales` > 0 y `espera_posparto_anios` ≥ 0.
 
 **Contenido**
@@ -379,7 +411,9 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 | `etapas` | `id`, `edad_inicio_anios` (solo infancia, adolescencia y adultez; las otras leen de atributos), `capacidad_laboral` | infancia 0 (0), adolescencia 14 (0,7), adultez 17 (1), madurez (1), vejez (1) |
 | `riesgo_por_edad` | lista de (`edad_anios`, `tasa_anual`) | La de F2 |
 | `fertilidad_por_edad` | lista de (`edad_anios`, `fertilidad`) | 16 → 0; 18 → 1; 35 → 1; 45 → 0 |
-| `nombres` | lista de cadenas | Una lista corta neutral, ampliable por mods (decisión del usuario, 2026-11-27, pregunta 11) |
+| `nombres_mujer`, `nombres_hombre`, `nombres_neutros` | lista de cadenas cada una | Unas 30 por lista, propuestas por quien escriba `data/` y revisadas por el usuario (decisión del usuario, 2026-12-06, S8) |
+| `pesos_orientacion` | `heterosexual`, `homosexual`, `bisexual` | 90, 5 y 5 (decisión del usuario, 2026-12-06, S2) |
+| `fertilidad_hombre_por_edad` | lista de (`edad_anios`, `fertilidad`) | 16 → 0; 18 → 1; 50 → 1; 65 → 0 (decisión del usuario, 2026-12-06, pregunta 12: estos valores) |
 | `especies_funerarias` | lista de IDs de especie | Árboles de vegetación (chopo, taray…), por confirmar |
 
 **Valores**
@@ -401,12 +435,20 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 | `tasa_concepcion_anual` | 0,45 | 0–3 | Natalidad explosiva | Sin relevo generacional | F5; F8 |
 | `gestacion_dias_naturales` | 274 | 200–300 | Hijos muy tarde | Hijos casi inmediatos | Regla 16 |
 | `espera_posparto_anios` | 0,5 | 0–3 | Pocos hijos por pareja | Hijos seguidos | Regla 15 |
-| `prob_gestante` | 0,5 | 0–1 | Todas las personas pueden gestar | Ninguna pareja tiene hijos | Regla 12 |
+| `prob_mujer` | 0,5 (decisión del usuario, 2026-12-06, S1) | 0,3–0,7 (válido 0–1) | Faltan hombres: pocas parejas con hijos; con 1, ninguna | Faltan mujeres: lo mismo | Reglas 12, 13 y 15 |
+| `pesos_orientacion` | 90 / 5 / 5 (decisión del usuario, 2026-12-06, S2) | heterosexual + bisexual ≥ 60 % | Con mucho peso homosexual, pocas parejas con hijos | Con peso 0, esa orientación no existe | Reglas 12, 12b y 13 |
+| `fertilidad_hombre_por_edad` | 16 → 0; 18 → 1; 50 → 1; 65 → 0 (pregunta 12) | meseta de 1 al menos de 18 a 45 años | Meseta larguísima: ninguna diferencia con hoy | Meseta corta: las parejas dejan de concebir por la edad del hombre y baja la natalidad | Reglas 13 y 15; F5; diferencia de edad máxima de la pareja |
 | `v_min_funeraria` | 0,5 | 0–1 | Casi ninguna especie elegible: siempre la mejor | Cualquier especie elegible | F7; vegetación |
 
 **Calibración de partida.** Con los valores propuestos, una colonia de 12 fundadores adultos con comida y plazas, con tres parejas fértiles, tiene unos 0,9 partos por año de calendario (0,29 por pareja, F5), pasa de 12 a unos 17 colonos en 10 años de calendario (la primera pareja tarda unos 0,8 años y el primer parto llega hacia los 3,8: unos 1,9 partos por pareja en 10 años, menos unas 0,7 muertes) (unos 48 minutos reales a 50x) y llega al equilibrio por la comida y las plazas, no por un tope. Todo es provisional hasta el soak, con cultivos, recolección y salud (necesidades, pregunta 16).
 
-**Para los modders:** la tabla de riesgo, la de fertilidad, las etapas, las especies funerarias y los nombres son datos. Un mod de código puede emitir `morir` (nuevas causas) a través de `TheGrass.ModApi`, sin escribir el estado.
+**Calibración con sexo y orientación (2026-12-06).** El texto anterior supone «tres parejas fértiles» entre los doce fundadores. La cuenta cambia de forma, no mucho de tamaño:
+- **Antes:** hasta 6 parejas; cada una tenía a alguien que podía gestar con probabilidad 0,75: unas 4,5 parejas con posible gestante, antes de mirar las edades.
+- **Con el cambio** (`prob_mujer` 0,5): las parejas de mujer y hombre son como mucho el menor de los dos grupos; con 12 fundadores, 4,65 de media. Los pesos 90/5/5 lo bajan a algo más de 4. Antes de mirar las edades.
+- La natalidad esperada es parecida, pero con más varianza entre partidas (depende del reparto de sexos). **El soak debe volver a medirla** (CA-55, CA-57) y este texto de calibración se reescribe con sus cifras.
+- **Efecto de la edad del hombre (S7):** con los valores propuestos, los fundadores de 16 a 45 años tienen fertilidad 1 desde los 18 y 0 a los 16 y 17, así que casi no cambia la natalidad inicial. Sí cambia en la colonia vieja: una pareja con un hombre de más de 50 años concibe cada vez menos y deja de hacerlo a los 65, aunque la mujer sea fértil (antes solo contaba la mujer).
+
+**Para los modders:** la tabla de riesgo, las dos de fertilidad, las etapas, las especies funerarias, las tres listas de nombres, `prob_mujer` y `pesos_orientacion` son datos. Los valores de sexo y de orientación no: son una lista cerrada. Un mod de código puede emitir `morir` (nuevas causas) a través de `TheGrass.ModApi`, sin escribir el estado.
 
 ## Requisitos visuales y sonoros
 - **La edad se ve** (atributos, requisito 8): al menos niño, adulto y anciano se distinguen por la silueta o la postura, no solo por el color (un cuerpo más pequeño, un cuerpo erguido, un cuerpo algo encorvado y más lento). Los adolescentes y la madurez pueden reutilizar la del adulto en el greybox.
@@ -418,8 +460,9 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 Casi todo es consulta. La única acción del jugador es «replantar» (regla 22). Textos de claves de traducción, con plurales, nunca solo por color.
 
 **Panel del colono** (`interfaz/capas-de-informacion`)
-- Nombre, edad en años enteros, etapa en texto, estado (Vivo, o Fallecido con la fecha, la edad y la causa).
+- Nombre, **sexo**, edad en años enteros, etapa en texto, estado (Vivo, o Fallecido con la fecha, la edad y la causa).
 - Los padres, la pareja y los hijos, enlazados, **también los fallecidos** (atributos, requisito 9).
+- Se muestra el sexo y no la orientación (decisión del usuario, 2026-12-06, S5). Los textos sobre un colono concuerdan con su sexo (ADR-0027 D5). Sin diferencia de silueta por sexo en el greybox (S9).
 - «Embarazada», si procede, sin fecha de parto (regla 25; decisión del usuario, 2026-11-27, pregunta 5).
 - Si es un difunto, su árbol: el estado (vivo, muerto, tocón, sin árbol, pendiente) y un acceso a él. Es una consulta, no una marca en el mundo.
 
@@ -449,9 +492,9 @@ Casi todo es consulta. La única acción del jugador es «replantar» (regla 22)
 | `docs/00-vision/pilares.md` | Pilar 5 y «No cumple» del pilar 1 (bonus plano) | Reglas 18 a 21 |
 
 ## Pendiente de arquitectura (→ ADR)
-1. **Tipo numérico y tiradas por clave.** Las tiradas de muerte, pareja, concepción, nombre y especie salen de una clave (semilla, colono, día, propósito), no de un flujo secuencial (mismo criterio que atributos, ADR 2). Hace falta un generador por clave determinista y exacto en comparaciones con 1/365,25 días y con tablas.
+1. **Tipo numérico y tiradas por clave.** Las tiradas de muerte, pareja, concepción, sexo, orientación, nombre y especie salen de una clave (semilla, colono, día, propósito), no de un flujo secuencial (mismo criterio que atributos, ADR 2). Hace falta un generador por clave determinista y exacto en comparaciones con 1/365,25 días y con tablas. El sorteo de orientación es una elección ponderada exacta, como la de la especie funeraria.
 2. **Edad exacta.** `contador − contador_nacimiento` con fracciones de día natural durante siglos; el ADR define el tipo (con el de atributos y tiempo).
-3. **Almacenamiento de fichas.** Cientos de vivos y miles de fallecidos tras siglos (casos 21); si se archivan los fallecidos antiguos. La ficha, la pareja y la gestación son estado; la edad no.
+3. **Almacenamiento de fichas.** Cientos de vivos y miles de fallecidos tras siglos (casos 21); si se archivan los fallecidos antiguos. La ficha, la pareja y la gestación son estado; la edad no. La ficha gana sexo y orientación (estado, entran en el hash).
 4. **Búsqueda de sitio funerario.** Consultas de viabilidad y de celdas libres sobre las celdas de las zonas Bosque de difuntos (coste por muerte y por reintento de pendiente, no por paso); una zona grande con muchas muertes en un día puede pesar: el ADR decide si se mantiene un índice de candidatas ordenado por viabilidad que se invalide al cambiar la zona o plantar. Con la lista de pendientes sin zona, el reintento diario debe ser barato.
 5. **Orden entre sistemas en la fase 3** (decidido, 2026-11-27: regla 10 y atributos, pregunta 3): trabajo → atributos → ciclo de vida → necesidades. El ADR lo fija en el orden de procesos.
 6. **Estado de una gestación y de un árbol pendiente** en el guardado, y migración si un mod cambia la tabla de riesgo.
@@ -474,7 +517,7 @@ Las preguntas 1 a 12 están decididas (2026-11-27) y las **13, 14 y 15** (nacida
    - **(a, recomendada) El jugador, con una orden sobre el sitio:** es una condición (pilar 2), no una orden sobre un colono.
    - (b) La colonia replanta sola tras un plazo: el sitio nunca se pierde, pero el jugador pierde el papel.
    - (c) Ambas.
-5. **Decidido por el usuario (2026-11-27): (a), marca `puede_gestar`. ¿Quién puede gestar?** (regla 12)
+5. **Sin efecto desde el 2026-12-05:** el usuario decide que los colonos tienen sexo (opción b, con orientación); ver regla 12. *(Antes: Decidido por el usuario (2026-11-27): (a), marca `puede_gestar`. ¿Quién puede gestar?)* (regla 12)
    - **(a, recomendada) Una marca `puede_gestar` por colono** (probabilidad 0,5) y una pareja puede tener hijos si alguno puede y es fértil: sin sexo ni género en las reglas.
    - (b) Dos sexos en datos, y la pareja es de uno de cada.
    - (c) Sin gestación: cualquier pareja de adultos tiene hijos (más simple, sin fertilidad por persona).
@@ -496,7 +539,7 @@ Las preguntas 1 a 12 están decididas (2026-11-27) y las **13, 14 y 15** (nacida
 10. **Decidido por el usuario (2026-11-27): (a), trabajo → atributos → ciclo de vida → necesidades y horas de la muerte descartadas. Orden del paso diario y subcasos de atributos** (pregunta 3 de atributos; requisitos a trabajo, 3 y 4)
     - **(a, recomendada) Trabajo → atributos → ciclo de vida → necesidades;** atributos calcula los innatos del recién nacido al aplicarse `nacer`; las horas de quien muere ese día se descartan (el colono se congela al morir).
     - (b) Las horas del día de la muerte se aplican; el resto igual.
-11. **Decidido por el usuario (2026-11-27): (a), lista corta en `data/`. ¿Nombres?** (regla 1)
+11. **Cambiada el 2026-12-05:** tres listas (mujer, hombre y neutra); ver regla 12b. *(Antes: Decidido por el usuario (2026-11-27): (a), lista corta en `data/`. ¿Nombres?)* (regla 1)
     - **(a, recomendada) Una lista corta en `data/`, sin apellidos y con repetidos permitidos;** el hijo no hereda nombre. Los mods la amplían.
     - (b) Nombre y apellido de familia (el apellido hereda), con más datos.
 12. **Decidido por el usuario (2026-11-27): (a), informativo sin pausa. ¿Aviso por cada muerte?** (regla 26)
@@ -529,7 +572,7 @@ Nacen de la revisión; no reabren las preguntas 1 a 15. **Las cuatro están deci
 18. **Decidido por el usuario (2026-11-29): (a), C18: sin reserva.** ¿Se reserva la plaza libre durante la gestación? (regla 15.3). La plaza solo se mira al concebir; en los 46 días de gestación la puede contar otra pareja o la puede ocupar otro colono.
     - **(a, recomendada) Sin reserva.** La plaza solo se comprueba al concebir. Al nacer, necesidades da prioridad al hijo para la plaza libre de sus padres (requisito 10) y, si no queda ninguna, aplica su regla de colono sin plaza. Sin contratos nuevos.
     - (b) La concepción reserva una plaza de la vivienda hasta el parto. Es un contrato nuevo con necesidades (aprobada).
-19. **Decidido por el usuario (2026-11-29): (a), C19: la de menor identificador de las que pueden.** Si los dos miembros pueden gestar, ¿quién concibe cuando la de menor identificador no puede? (regla 15). Por ejemplo, porque está en posparto, en carencia o fuera de la franja fértil.
+19. **Sin objeto desde el 2026-12-05** (C19 deja de poder ocurrir: solo la mujer gesta; regla 15). *(Antes: Decidido por el usuario (2026-11-29): (a), C19: la de menor identificador de las que pueden.)* Si los dos miembros pueden gestar, ¿quién concibe cuando la de menor identificador no puede? (regla 15). Por ejemplo, porque está en posparto, en carencia o fuera de la franja fértil.
 20. **Decidido por el usuario (2026-11-30): el campamento exige plaza libre para concebir, con `plazas_campamento`** (E-A10, regla 15.3). El parámetro es de `partida/inicio-y-fin` (regla 5; valor 12, provisional hasta el soak, su pregunta abierta 1); este sistema solo lo lee. Sin plaza libre en el campamento, no concibe quien tiene allí su hogar.
     - **(a, recomendada)** De las que pueden gestar y cumplen las condiciones 15.1 y 15.2 con fertilidad mayor que 0, la de menor identificador.
     - (b) Siempre la de menor identificador; si no cumple, la pareja no concibe ese día.
