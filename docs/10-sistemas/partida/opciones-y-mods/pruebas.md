@@ -2,7 +2,7 @@
 titulo: Pruebas — Opciones y mods
 sistema: partida/opciones-y-mods
 estado: aprobado
-fecha: 2026-11-30
+fecha: 2026-12-06
 relacionados: [./especificacion.md]
 ---
 
@@ -79,6 +79,8 @@ Fase: **MVP** = parte imprescindible; **VS** = Vertical slice; **Dif** = aplazad
 | CA-65 | GIVEN un `.pck` de un mod ya montado en este proceso WHEN el mod se actualiza sin cerrar el juego THEN el gestor dice que ese cambio vale al reiniciar | Regla 16; ADR-0021 D10 | automático | VS |
 | CA-66 | GIVEN un mod cuyo `.pck` contiene un `.gd`, `.gdc`, `.cs`, `.gdextension` o una librería nativa WHEN se activa THEN queda Con error, no se activa y el detalle nombra la ruta | Regla 18; ADR-0021 D10 | automático | VS |
 | CA-67 | GIVEN los parámetros de mods de `data/partida/mods` WHEN arranca la validación THEN un valor no positivo se rechaza nombrándolo; cambiar un presupuesto de operaciones cambia el hash de `data/` y cambiar `aviso_tiempo_llamada_ms` o `mod_sin_respuesta_s` no | Parámetros; ADR-0021 D8 | automático | VS |
+| CA-68 | Los de `interfaz/idioma-y-textos` **CA-01** (selector «Idioma» en Opciones → Juego con el nombre propio de cada idioma, también los de mods) y **CA-32** («Restablecer» devuelve el idioma al por defecto y borra el ajuste) se comprueban en esta pantalla; no se repiten aquí | Reglas 5 y 27; idioma-y-textos reglas 2 y 3 | según idioma-y-textos | MVP |
+| CA-69 | Los de `interfaz/idioma-y-textos` **CA-09** y **CA-10** (marca de advertencia en la fila del mod con el detalle de los fallos de textos al pasar el cursor) se comprueban en el gestor de mods; no se repiten aquí | Regla 22; idioma-y-textos regla 14 | según idioma-y-textos | VS |
 
 ## Notas
 - Los criterios CA-15, CA-16, CA-19, CA-20, CA-23, CA-27 y CA-57 se verifican con captura (godot-mcp-runtime) y revisión del usuario; los umbrales los fija el ux-designer con simulación de daltonismo.

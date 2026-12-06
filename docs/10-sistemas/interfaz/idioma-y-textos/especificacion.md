@@ -135,7 +135,7 @@ La longitud del pseudotexto se define con aritmética entera (el cociente con de
 | `partida/tiempo` | Débil | Estación, día y hora para el formato visible | Sí |
 | ADR-0027 (traducción) y ADR-0026 (identificadores) | Fuerte | Mecánica de claves, PO, ICU y respaldo | Sí |
 
-Debe ser bidireccional: `ciclo-de-vida` ya lista este subsistema en sus requisitos para otros sistemas (sexo para la concordancia). `partida/opciones-y-mods`, `interfaz/avisos` y `partida/tiempo` no lo nombran todavía [PREGUNTA: propagar a esas tres con `/propagate-design-change` cuando se apruebe esta especificación; ver pregunta 5].
+Debe ser bidireccional: `ciclo-de-vida` ya lista este subsistema en sus requisitos para otros sistemas (sexo para la concordancia). `partida/opciones-y-mods`, `interfaz/avisos` y `partida/tiempo` lo nombran desde la propagación del 2026-12-06 (pregunta 5, resuelta).
 
 ## Parámetros (van a data/)
 | Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
@@ -219,8 +219,8 @@ Redactado por Claude por decisión del usuario y aceptado tal cual el 2026-12-06
 | partida | game | f | La partida guardada o en curso; «saved game» para el archivo |
 
 ## Preguntas abiertas
-Las preguntas 1 a 4 de la primera versión (estilo común, idioma guardado que ya no existe, coincidencia del idioma del sistema por idioma sin región, idiomas de derecha a izquierda fuera del MVP) y la revisión del glosario las respondió el usuario el 2026-12-06 con «recomendadas»: quedan decididas y no hay nada abierto de ellas. Queda una tarea, no una decisión:
+Las preguntas 1 a 4 de la primera versión (estilo común, idioma guardado que ya no existe, coincidencia del idioma del sistema por idioma sin región, idiomas de derecha a izquierda fuera del MVP) y la revisión del glosario las respondió el usuario el 2026-12-06 con «recomendadas»: quedan decididas y no hay nada abierto de ellas. Quedaba una tarea, no una decisión (hecha):
 
-5. **Propagación a otras especificaciones aprobadas** (Dependencias): `partida/opciones-y-mods`, `interfaz/avisos` y `partida/tiempo` deberían nombrar este subsistema. [PREGUNTA] Se hace con `/propagate-design-change` cuando se apruebe esta especificación.
+5. **Propagación a otras especificaciones aprobadas** (Dependencias): `partida/opciones-y-mods`, `interfaz/avisos` y `partida/tiempo` nombran este subsistema. Resuelta: se propagó el 2026-12-06, tras la aprobación. Ya no hay nada abierto.
 
 Las preguntas 6 a 11, de la revisión de diseño independiente de 2026-12-06 (detalle en `revisiones.md`), las respondió el usuario el mismo día con la primera opción de cada una (la recomendada): «el agua» sin artículo en las frases (6), grupos con «colonos» sin adjetivos concertados (7), año solo en calendario y partida (8), «Restablecer» devuelve el idioma por defecto (9), coincidencia exacta y luego sin región (10) y el mod que cierra un ciclo de respaldo se ignora (11). Ya no hay nada abierto de ellas. Ver las reglas 2, 3, 7, 8 y 11 y el caso 3.

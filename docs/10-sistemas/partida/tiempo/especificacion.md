@@ -2,9 +2,10 @@
 titulo: Tiempo de juego
 sistema: partida/tiempo
 estado: aprobado
-fecha: 2026-11-26
+fecha: 2026-12-06
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
+  - docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md
   - docs/00-vision/pilares.md
   - prototypes/duracion-del-dia/INFORME.md
   - docs/10-sistemas/agua/hidrologia/especificacion.md
@@ -374,6 +375,7 @@ La validación rechaza los datos cuyo máximo de F4 supere `pasos_por_s_max`. Es
 | colonos/necesidades | Débil | Su horario por defecto sirve para elegir las franjas (regla 6) | Borrador (`colonos/necesidades`, regla 6): las franjas `dormir` y `trabajo` de su horario empiezan y acaban en un límite de las franjas de tiempo y todos sus límites son múltiplos de `paso_mundo_s`; se valida con los datos de los dos sistemas (cambio aprobado por el usuario, 2026-11-27). Sus horas coinciden con las propuestas en `data/` |
 | interfaz/avisos | Débil | Aparición o escalada a crítico de un aviso, con su clave de identidad, que dispara la pausa automática (regla 9); histéresis en sus avisos críticos; historial de avisos críticos (caso 17) | Especificada (borrador, 2026-11-26): fija la histéresis y el historial (sus reglas 13 y 20). Sin avisos, no hay pausa automática |
 | partida/opciones-y-mods | Débil | Opciones de pausa automática (activa por defecto) y de luz fija | Sin especificación |
+| interfaz/idioma-y-textos | Débil | Formatea fecha y hora del mundo y traduce los nombres de estación (su regla 11): hora de 24 h; fecha corta «Día 12, Primavera», con hora «Día 12, Primavera · 14:30» y sin año; «Año N» solo en el panel de calendario o de partida. Tiempo conserva los valores (día, estación, año, hora); no recibe nada de ese subsistema | Aprobada (2026-12-06); propagado el mismo día |
 
 **Qué depende de tiempo**
 
@@ -495,6 +497,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final. La vi
 | interfaz/herramientas-de-trazado | Regla 8 (trazar en pausa, órdenes en cola, retirar) | Regla 8; Interfaz |
 | interfaz/ciclo-de-luz | Curva de luz, sol, filtro y luz fija (trasladados de tiempo) | Requisitos visuales; caso 14 |
 | logistica/caminos | Procesos una vez por día de juego; el barro, tras la humedad del suelo de hidrología, y el orden (su «Cadencias»); el rescate por paso y su reintento diario (su regla 8, «Rescate»); Cortado y Construido (su regla 9, «Paso cortado», y su «Cadencias»); el reinicio por estación de los avisos de Cortado y de isla del agua (su «Cadencias»; regla 16) | Regla 12 (fases 2 y 3) |
+| interfaz/idioma-y-textos | Regla 11 (formato visible de fecha y hora, 24 h, año solo en calendario o partida; nombres de estación como claves del idioma) | Dependencias |
 | prototypes/duracion-del-dia/INFORME.md | Valores de partida y decisiones del prototipo de D18; velocidades del orden de 50x | Origen; reglas 5 a 7; Parámetros |
 
 ## Pendiente de arquitectura (→ ADR)

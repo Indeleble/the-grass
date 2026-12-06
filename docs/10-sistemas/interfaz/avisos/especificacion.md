@@ -2,9 +2,10 @@
 titulo: Avisos
 sistema: interfaz/avisos
 estado: aprobado
-fecha: 2026-11-26
+fecha: 2026-12-06
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
+  - docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md
   - docs/10-sistemas/partida/guardado/especificacion.md
   - docs/00-vision/pilares.md
   - production/informes/cambios-de-diseno/propuesta-pilares-2026-11-25.md
@@ -425,6 +426,7 @@ La fórmula `punto_isla` se define como:
 | logistica/caminos (aprobada) | Fuerte | Avisos de la regla 16 y estado de islas, atrapados y destinos para las marcas | La lista: fuerte para islas y destinos, débil para el resto. Ya recoge (propagación en modo admin del 2026-11-26): sin vados; tramo cortado por el agua también en un camino, con su señal; pasarela Cortada en el borde = isla del agua; reaviso del corte que pasa a aislar (regla 16); continuidad de la isla tras reabrirse un tramo (regla 8) |
 | mundo/terraformacion (aprobada) | Fuerte (es emisor) | Avisos de la regla 15 | La lista como débil («la marca en el mundo basta»), coherente: sus avisos son informativos |
 | agua/hidrologia (aprobada) | Fuerte (es emisor) | Inundado (el tramo del cauce cortado no se avisa) | La lista. Ya dice que el tramo del cauce cortado no se avisa nunca (requisitos de interfaz) y que una celda del cauce nunca está Inundado (Estados; la regla 13 tampoco la usa para unir orillas) |
+| interfaz/idioma-y-textos (aprobada) | Fuerte | Textos de título, cuerpo y motivo por clave en el idioma activo; historial recompuesto al cambiar de idioma; plantilla de grupo sin concordancia (reglas 2 y 7; caso 13) | Idioma y textos pone el cómo se dice; avisos, qué se avisa. Propagado el 2026-12-06 |
 | interfaz/herramientas-de-trazado (aprobada) | Ninguna en esta dirección | Remite a avisos las marcas de isla, «atrapado» y «nadie llega» | La lista como débil |
 | interfaz/ciclo-de-luz (borrador) | Débil | Contrato de noche de `partida/tiempo`; el aspecto de sus marcas no depende de la luz, el tono, la niebla ni la hora; las críticas, siempre encima; «nadie llega», con oclusión; el agua no tapa ninguna (su regla 10, con las decisiones del 2026-11-26 tras la segunda revisión) | La lista (sus Dependencias y Referencias cruzadas, 2026-11-26) |
 | partida/opciones-y-mods (aprobada) | Débil | Opción de pausa automática (regla 7); volumen general y de avisos (regla 13); alto contraste (10) y reducir movimiento (12) | Aviso informativo `fallo_de_mod` (su regla 21) |
@@ -504,6 +506,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 | agua/hidrologia | Regla 6 (el agua no es una entidad); regla 14 y Estados (Inundado; el tramo del cauce cortado no se avisa); requisitos de interfaz (avisos solo del estado actual) | Reglas 1, 6, 13 |
 | interfaz/herramientas-de-trazado | Regla 3 (avisos del plano, fuera de aquí; silueta de Ajustada); «Cómo se ven reemplazo, partido e islas»; convención de distancia de las marcas | Visión general; regla 14; requisitos visuales |
 | interfaz/camara-y-controles | Regla 7 (llevar la vista, pulso de llegada); regla 15 (contextos y condiciones); regla 19 (Tab, Mayús+Tab, Ctrl+Tab, º y Mayús+º; contexto 5, panel de avisos con foco); casos límite (dos peticiones seguidas) | Reglas 9, 17; Interacción |
+| interfaz/idioma-y-textos | Reglas 2 y 7 (idioma activo, plantillas de grupo) y caso 13 (recomposición del historial); ADR-0027 D10 | Pendiente de arquitectura (Textos) |
 | interfaz/ciclo-de-luz | Contrato de noche y de luz fija; regla 10 (aspecto de las marcas independiente de la luz, el tono, la niebla y la hora; las críticas, siempre encima; el agua no tapa ninguna marca) | Regla 16; requisitos visuales |
 
 ## Pendiente de arquitectura (→ ADR)
@@ -516,7 +519,7 @@ Sigue pendiente:
 - **Registro de tramos cortados avisados** con su marca «avisado aislando»: es de caminos (su regla 16), que lo guarda; avisos solo lo lee.
 - **Mods:** la forma de la superficie de `TheGrass.ModApi` para declarar y emitir, y las causas de `fallo_de_mod`, las fija ADR-0021 (aprobado el 2026-12-03; D7 y D8). La validación de un tipo crítico (regla 2) ya está decidida.
 - **Render:** coste del contorno de islas grandes y de muchos iconos a distancia (ADR-0018; presupuesto del spike R-06).
-- **Textos:** plantillas traducibles con parámetros (números, nombres de colonos, identificadores de obra).
+- **Textos:** plantillas traducibles con parámetros (números, nombres de colonos, identificadores de obra). Los textos de título, cuerpo y motivo de cada aviso se piden **por clave en el idioma activo** (`interfaz/idioma-y-textos`, regla 2 y caso 13; ADR-0027 D10): el historial guarda tipo, parámetros y causa, no el texto, y se recompone al instante al cambiar de idioma. Un aviso que nombra a **varios colonos** usa la plantilla de grupo, sin concordancia de género (idioma-y-textos, regla 7: «Han muerto 3 colonos», nunca «Colonos fallecidos: 3»); uno que nombra a un colono concuerda con su sexo. Esto cambia solo cómo se dice: la identidad, la escalada y el catálogo de avisos no cambian.
 
 ## Preguntas abiertas
 
