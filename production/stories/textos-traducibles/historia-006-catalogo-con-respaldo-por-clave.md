@@ -70,9 +70,9 @@ N/A — implementar contra los criterios de aceptación. Fronteras: clave con `m
 
 ## Revisión de código
 Fecha: 2026-12-06 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ITextCatalogue.cs, TextCatalogue.cs, TextKey.cs, LanguageChain.cs, TextDiagnostic.cs
-1. `StaticTexts` entrega el patrón tal cual: un texto sin parámetros con `''` o `'{'` sale con los apóstrofos sin resolver — Consecuencia: el jugador vería `It''s` en un texto estático volcado al motor — Propuesta: arreglar ahora en la 007 (`StaticTexts` debe componer cada texto con el compositor)
+1. `StaticTexts` entrega el patrón tal cual: un texto sin parámetros con `''` o `'{'` sale con los apóstrofos sin resolver — Consecuencia: el jugador vería `It''s` en un texto estático volcado al motor — Propuesta: arreglar ahora en la 007 (`StaticTexts` debe componer cada texto con el compositor) — **resuelta en la 007** (`StaticTexts` compone) 
 2. Una entrada de mod descartada (historia 005) deja el respaldo por idioma, no «el texto anterior» de la capa base que pide el caso límite 7, porque la fusión de la 002 solo conserva la entrada ganadora — Consecuencia: un mod con una plantilla rota sobre un texto del juego en `es` muestra el texto en `en`, no el de `es` — Propuesta: decisión de la principal (la 002 tendría que conservar la entrada sustituida) / deuda (disparador: historia 016)
-3. `ITextCatalogue` aún no tiene `Format` (el manifiesto la lista) — Consecuencia: ninguna hasta la 007, que trae `TextArguments` y la añade — Propuesta: arreglar en la 007
+3. `ITextCatalogue` aún no tiene `Format` (el manifiesto la lista) — Consecuencia: ninguna hasta la 007, que trae `TextArguments` y la añade — Propuesta: arreglar en la 007 — **resuelta en la 007** (`Format`)
 4. `SelectLanguage` lanza `ArgumentException` con un idioma no instalado — Consecuencia: la 014 debe elegir siempre entre los idiomas ofrecidos (regla 15 de la especificación) — Propuesta: descartar (decisión de la 014)
 
 ## Notas de cierre
