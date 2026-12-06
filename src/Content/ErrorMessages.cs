@@ -72,6 +72,9 @@ internal static class ErrorMessages
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
 
+    public static string ReferenceLoop(string reference) =>
+        $"«$ref» que vuelve a sí mismo sin pasar por ningún dato dentro del esquema ({reference})";
+
     /// <param name="firstFile">The file that already has the parameter.</param>
     /// <param name="firstLine">Its line there, which is that of the migrated tree if it was migrated.</param>
     /// <param name="firstMigratedFrom">The version that file was migrated from; null if it was not.</param>
