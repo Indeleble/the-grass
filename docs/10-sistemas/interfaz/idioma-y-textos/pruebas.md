@@ -41,4 +41,4 @@ relacionados: [./especificacion.md]
 | CA-29 | GIVEN el historial de avisos con varios avisos WHEN se cambia de idioma THEN todos se recomponen en el nuevo idioma | Regla 2; caso 13 | automático |
 | CA-30 | GIVEN la fila «Idioma» del selector WHEN se recorre con teclado y mando THEN se puede elegir sin ratón | Requisitos de interfaz | captura |
 
-Casos que dependen de preguntas abiertas: CA-03 y CA-04 (preguntas 2 y 3), CA-26 (pregunta 2).
+Sin criterios pendientes de preguntas abiertas: las decisiones de CA-03, CA-04 y CA-26 las confirmó el usuario el 2026-12-06.

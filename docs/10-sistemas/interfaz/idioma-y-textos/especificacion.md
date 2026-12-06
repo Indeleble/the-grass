@@ -41,10 +41,10 @@ No aplica: subsistema transversal. El jugador no lo nota cuando funciona: lee la
 ### Reglas
 1. **Idiomas del MVP (D, I3):** inglés (`en`, referencia y respaldo) y español (`es`). Un mod de datos puede añadir idiomas (ADR-0027 D6); el juego no distingue los suyos de los de un mod en la interfaz.
 2. **Elegir idioma (D).** Un selector **Idioma** en Opciones, sección **Juego** (`partida/opciones-y-mods`). Lista los idiomas instalados, cada uno **escrito en su propio nombre** («English», «Español»; el nombre sale del archivo del idioma). El cambio es **inmediato**, sin reiniciar (T7), se guarda en el archivo de ajustes del jugador (por instalación, no en la partida) y no cambia el resultado de la simulación (ni el hash de estado ni el de datos).
-3. **Idioma por defecto (D).** Si el ajuste no existe (primer arranque), se usa el idioma del sistema si el juego lo tiene; si no, inglés. **No hay pregunta de idioma al arrancar.** La coincidencia es por idioma, sin región (`es-MX` y `es-ES` usan `es`) [PREGUNTA: aplicada la recomendada; ver pregunta 3].
+3. **Idioma por defecto (D).** Si el ajuste no existe (primer arranque), se usa el idioma del sistema si el juego lo tiene; si no, inglés. **No hay pregunta de idioma al arrancar.** La coincidencia es por idioma, sin región (`es-MX` y `es-ES` usan `es`) (decisión del usuario, 2026-12-06).
 4. **Texto que falta (D).** Si el idioma activo no tiene la clave, se muestra el texto en el siguiente idioma de respaldo y, en último caso, en inglés, **sin marca visible**. El hueco queda en el diagnóstico y en el gestor de mods si es de un mod. Si falta también en inglés, se muestra `⟦clave⟧` y se anota un diagnóstico; nunca texto vacío ni excepción.
 5. **Variante y trato (D).** Inglés **británico** (colour, metre, centre). Español **neutro, con tuteo al jugador** («Elige una opción»), sin regionalismos.
-6. **Estilo común** [PREGUNTA: aplicada la recomendada; ver pregunta 1]:
+6. **Estilo común** (decisión del usuario, 2026-12-06):
    - Mayúscula solo inicial en etiquetas, botones, títulos y encabezados («Opciones del juego», no «Opciones Del Juego»).
    - Sin punto final en etiquetas, botones y descripciones emergentes de una línea; con punto en frases completas de avisos y motivos.
    - Comillas «…» en español y “…” en inglés. Un apóstrofo real se escribe `'` en inglés; en una frase ICU, `''` (ADR-0027 D4).
@@ -61,9 +61,9 @@ No aplica: subsistema transversal. El jugador no lo nota cuando funciona: lee la
 10. **Unidades (D, T8).** Solo métricas, con símbolos SI sin traducir (`m`, `m³`, `kg`, `L`); el nombre de una unidad no SI («piezas», «días») es una clave con plural. Sin opción imperial.
 11. **Fecha y hora del mundo (D).** Hora de 24 h en ambos idiomas («14:30»). Fecha como día de la estación y estación («Día 12, Primavera» / «Day 12, Spring»); los nombres de estación y la palabra «día» son claves del idioma. No dependen del formato del sistema operativo.
 12. **Maquetación (D).** Cada pantalla y cada control debe seguir siendo legible con **+40 %** de texto respecto al inglés (parámetro `text_growth_margin_pct`). Un texto que no cabe se **ajusta a más líneas** si el control lo permite, y si no se **recorta con puntos suspensivos** y su texto completo sale en una descripción emergente; nunca se superpone a otro control ni se sale de la pantalla. Se comprueba con un **pseudoidioma de prueba** (no visible para el jugador) que alarga cada texto en ese porcentaje.
-13. **Tipografía (D).** La del juego cubre **alfabeto latino con acentos** (inglés, español y otros idiomas latinos, y los nombres de las tres listas de colonos). Otros alfabetos son cosa de un mod que traiga su tipografía. Los idiomas que se escriben de derecha a izquierda quedan **fuera del MVP** [PREGUNTA: aplicada la recomendada; ver pregunta 4].
+13. **Tipografía (D).** La del juego cubre **alfabeto latino con acentos** (inglés, español y otros idiomas latinos, y los nombres de las tres listas de colonos). Otros alfabetos son cosa de un mod que traiga su tipografía. Los idiomas que se escriben de derecha a izquierda quedan **fuera del MVP** (decisión del usuario, 2026-12-06).
 14. **Fallos de textos en mods (D).** Un mod de textos con un archivo mal formado, una entrada que se descarta o un nombre sin género heredado se muestra en el **gestor de mods** con una **marca de advertencia** en su fila y el detalle al pasar el cursor. En el juego se usa el texto de respaldo, sin diálogos ni mensajes que interrumpan.
-15. **Idioma guardado que ya no existe** (el mod que lo traía está desactivado o borrado): se usa el idioma por defecto (regla 3), sin borrar el ajuste guardado; al volver a instalarlo, vuelve ese idioma. El selector muestra los idiomas disponibles [PREGUNTA: aplicada la recomendada; ver pregunta 2].
+15. **Idioma guardado que ya no existe** (el mod que lo traía está desactivado o borrado): se usa el idioma por defecto (regla 3), sin borrar el ajuste guardado; al volver a instalarlo, vuelve ese idioma. El selector muestra los idiomas disponibles (decisión del usuario, 2026-12-06).
 16. **Errores técnicos** (carga de datos, mods, excepciones, diagnósticos) **no se traducen** y salen en inglés (ADR-0026 R8). Nunca se muestra un ID de contenido como si fuera un texto del juego.
 
 ### Estados y transiciones
@@ -171,7 +171,7 @@ El modder no cambia estos parámetros: son del juego. Un mod cambia **textos**, 
 Ya decidido en ADR-0027; queda por comprobar en el motor y el exportado (ADR-0027, «Compatibilidad con el motor»): carga de PO desde fuera de `res://`, traducción automática de controles creados en código, `CultureInfo` y la librería ICU en el juego exportado, y qué traducción gana entre dos del mismo idioma cargadas por separado. Sin preguntas nuevas de implementación.
 
 ## Glosario del jugador
-Propuesta (decisión del usuario, 2026-12-06: la redacta Claude para revisión). Son los términos que ve el jugador, no los identificadores técnicos (esos están en `docs/20-arquitectura/glosario-de-identificadores.md`). Inglés británico. «Género» es el del español (`m`, `f`); el inglés no tiene. Un término de un sistema que aún no se escribe se confirma al escribir su contenido.
+Redactado por Claude por decisión del usuario y aceptado tal cual el 2026-12-06 («recomendadas»). Son los términos que ve el jugador, no los identificadores técnicos (esos están en `docs/20-arquitectura/glosario-de-identificadores.md`). Inglés británico. «Género» es el del español (`m`, `f`); el inglés no tiene. Un término de un sistema que aún no se escribe se confirma al escribir su contenido.
 
 | Español | English | Género (es) | Nota |
 |---|---|---|---|
@@ -218,9 +218,6 @@ Propuesta (decisión del usuario, 2026-12-06: la redacta Claude para revisión).
 | partida | game | f | La partida guardada o en curso; «saved game» para el archivo |
 
 ## Preguntas abiertas
-1. **Estilo común de los textos** (regla 6): mayúscula solo inicial; sin punto final en etiquetas y con punto en frases; comillas «…» / “…”; espacio que no se parte entre número y unidad. [PREGUNTA: aplicada la recomendada] Alternativas: mayúsculas de título en inglés, puntuación distinta.
-2. **Idioma guardado que ya no existe** (regla 15): se usa el por defecto sin borrar el ajuste. [PREGUNTA: aplicada la recomendada] Alternativa: reponer el idioma por defecto y borrar el ajuste.
-3. **Coincidencia del idioma del sistema** (regla 3): por idioma, sin región (`es-MX` → `es`). [PREGUNTA: aplicada la recomendada] Alternativa: coincidencia exacta con región.
-4. **Idiomas de derecha a izquierda** (regla 13): fuera del MVP. [PREGUNTA: aplicada la recomendada] Alternativa: soporte desde el principio (afecta a toda la maquetación).
+Las preguntas 1 a 4 de la primera versión (estilo común, idioma guardado que ya no existe, coincidencia del idioma del sistema por idioma sin región, idiomas de derecha a izquierda fuera del MVP) y la revisión del glosario las respondió el usuario el 2026-12-06 con «recomendadas»: quedan decididas y no hay nada abierto de ellas. Queda una tarea, no una decisión:
+
 5. **Propagación a otras especificaciones aprobadas** (Dependencias): `partida/opciones-y-mods`, `interfaz/avisos` y `partida/tiempo` deberían nombrar este subsistema. [PREGUNTA] Se hace con `/propagate-design-change` cuando se apruebe esta especificación.
-6. **Glosario del jugador** (inglés ↔ español): lo redacté yo, por tu decisión; falta tu revisión de los términos, sobre todo «dwelling», «sluice gate», «storehouse», «prickly pear (nopal)» y «partner» / «couple». [PREGUNTA]
