@@ -21,13 +21,13 @@ public class ProcessScheduleTests
     [Fact]
     public void Build_WaterRiverAndAnchoredRescueRegisteredInReverse_RunsInDeclaredOrder()
     {
-        var water = PerStep("hidrologia.agua");
-        var river = PerStep("hidrologia.rio", after: ["hidrologia.agua"]);
-        var rescue = PerStep("caminos.rescate", anchor: Anchor.Last);
+        var water = PerStep("hydrology.water");
+        var river = PerStep("hydrology.river", after: ["hydrology.water"]);
+        var rescue = PerStep("roads.rescue", anchor: Anchor.Last);
 
         var order = IdsIn(StepPhase.PerStep, [rescue, river, water]);
 
-        Assert.Equal(["hidrologia.agua", "hidrologia.rio", "caminos.rescate"], order);
+        Assert.Equal(["hydrology.water", "hydrology.river", "roads.rescue"], order);
     }
 
     [Fact]
@@ -35,9 +35,9 @@ public class ProcessScheduleTests
     {
         var order = IdsIn(
             StepPhase.PerStep,
-            [PerStep("agua.paso"), PerStep("zonas.inicio", anchor: Anchor.First), PerStep("obras.paso")]);
+            [PerStep("water.step"), PerStep("zones.start", anchor: Anchor.First), PerStep("worksites.step")]);
 
-        Assert.Equal(["zonas.inicio", "agua.paso", "obras.paso"], order);
+        Assert.Equal(["zones.start", "water.step", "worksites.step"], order);
     }
 
     [Fact]
@@ -46,12 +46,12 @@ public class ProcessScheduleTests
         var order = IdsIn(
             StepPhase.PerStep,
             [
-                PerStep("prueba.a", after: ["prueba.b"]),
-                PerStep("prueba.b"),
-                PerStep("prueba.c", before: ["prueba.b"]),
+                PerStep("test.a", after: ["test.b"]),
+                PerStep("test.b"),
+                PerStep("test.c", before: ["test.b"]),
             ]);
 
-        Assert.Equal(["prueba.c", "prueba.b", "prueba.a"], order);
+        Assert.Equal(["test.c", "test.b", "test.a"], order);
     }
 
     [Fact]
@@ -59,9 +59,9 @@ public class ProcessScheduleTests
     {
         var order = IdsIn(
             StepPhase.PerStep,
-            [PerStep("prueba.b", after: ["prueba.a"]), PerStep("prueba.a", before: ["prueba.b"])]);
+            [PerStep("test.b", after: ["test.a"]), PerStep("test.a", before: ["test.b"])]);
 
-        Assert.Equal(["prueba.a", "prueba.b"], order);
+        Assert.Equal(["test.a", "test.b"], order);
     }
 
     // CA-B005-2: ordinal puts '1' before '_'; a culture comparison does the opposite.
@@ -69,12 +69,12 @@ public class ProcessScheduleTests
     public void Build_ProcessesWithoutEdges_AreOrderedByOrdinalComparisonInAnyRegistrationOrder()
     {
         ProcessDescriptor[] processes =
-            [PerStep("prueba.x_"), PerStep("prueba.x1"), PerStep("prueba.a"), PerStep("agua.z")];
+            [PerStep("test.x_"), PerStep("test.x1"), PerStep("test.a"), PerStep("water.z")];
 
         foreach (var registration in Registrations(processes))
         {
             Assert.Equal(
-                ["agua.z", "prueba.a", "prueba.x1", "prueba.x_"],
+                ["test.a", "test.x1", "test.x_", "water.z"],
                 IdsIn(StepPhase.PerStep, registration));
         }
     }
@@ -85,40 +85,40 @@ public class ProcessScheduleTests
     {
         string[] perStep =
         [
-            "agua.entradas",
-            "agua.paso",
-            "agua.publicacion",
-            "caminos.bajo_agua",
-            "edificios.anegado",
-            "edificios.publicar",
-            "logistica.puestos",
-            "obras.puestos",
-            "zonas.reparto",
-            "trabajo.asignar",
-            "necesidades.paso",
-            "colonos_transporte.paso",
-            "logistica.viajes",
-            "ocio.paso",
-            "caminos.rescate",
+            "logistics.posts",
+            "water.inputs",
+            "water.step",
+            "water.publish",
+            "buildings.waterlogged",
+            "buildings.publish",
+            "roads.underwater",
+            "worksites.posts",
+            "zones.allocation",
+            "work.assign",
+            "needs.step",
+            "leisure.step",
+            "settler_transport.step",
+            "logistics.trips",
+            "roads.rescue",
         ];
         string[] daily =
         [
-            "deterioro.diario",
-            "hidrologia.diario",
-            "avisos.inundaciones",
-            "avisos.reinicio_estacion",
-            "caminos.diario",
-            "caminos.reinicio_estacion",
-            "maduracion.diario",
-            "paseo.rejilla",
-            "pozos.diario",
-            "suelo.diario",
-            "trabajo.diario",
-            "atributos.diario",
-            "ciclo_de_vida.diario",
-            "necesidades.diario",
-            "vegetacion.diario",
-            "cultivos.diario",
+            "decay.daily",
+            "hydrology.daily",
+            "alerts.floods",
+            "alerts.season_reset",
+            "ripening.daily",
+            "roads.daily",
+            "roads.season_reset",
+            "soil.daily",
+            "vegetation.daily",
+            "crops.daily",
+            "walk.grid",
+            "wells.daily",
+            "work.daily",
+            "attributes.daily",
+            "lifecycle.daily",
+            "needs.daily",
         ];
 
         foreach (var registration in Registrations(DesignProcesses()))
@@ -127,14 +127,14 @@ public class ProcessScheduleTests
 
             Assert.Equal(perStep, Ids(schedule.InPhase(StepPhase.PerStep)));
             Assert.Equal(daily, Ids(schedule.InPhase(StepPhase.Daily)));
-            Assert.Equal(["avisos.resolver"], Ids(schedule.InPhase(StepPhase.Alerts)));
+            Assert.Equal(["alerts.resolve"], Ids(schedule.InPhase(StepPhase.Alerts)));
         }
     }
 
     [Fact]
     public void InPhase_PhaseWithoutProcesses_IsEmpty()
     {
-        var schedule = ProcessSchedule.Build([PerStep("agua.paso")]);
+        var schedule = ProcessSchedule.Build([PerStep("water.step")]);
 
         Assert.Empty(schedule.InPhase(StepPhase.Daily));
     }
@@ -169,7 +169,7 @@ public class ProcessScheduleTests
     [InlineData((StepPhase)7)]
     public void InPhase_ValueThatIsNotAPhase_IsEmpty(StepPhase phase)
     {
-        var schedule = ProcessSchedule.Build([PerStep("agua.paso")]);
+        var schedule = ProcessSchedule.Build([PerStep("water.step")]);
 
         Assert.Empty(schedule.InPhase(phase));
     }
@@ -183,14 +183,14 @@ public class ProcessScheduleTests
     public void Build_EdgeBetweenDayCloseAndDeferred_ThrowsNamingBoth(Cadence declaring, bool declaredAsAfter)
     {
         var other = declaring == Cadence.DayClose ? Cadence.DeferredDayClose : Cadence.DayClose;
-        string[] edge = ["prueba.otro"];
+        string[] edge = ["test.other"];
 
         var message = BuildError(
-            OfDay("prueba.uno", declaring, declaredAsAfter ? edge : [], declaredAsAfter ? [] : edge),
-            OfDay("prueba.otro", other));
+            OfDay("test.one", declaring, declaredAsAfter ? edge : [], declaredAsAfter ? [] : edge),
+            OfDay("test.other", other));
 
-        Assert.Contains("prueba.uno", message);
-        Assert.Contains("prueba.otro", message);
+        Assert.Contains("test.one", message);
+        Assert.Contains("test.other", message);
         Assert.Contains(nameof(Cadence.DayClose), message);
         Assert.Contains(nameof(Cadence.DeferredDayClose), message);
     }
@@ -202,22 +202,22 @@ public class ProcessScheduleTests
         var order = IdsIn(
             StepPhase.Daily,
             [
-                OfDay("suelo.diario", Cadence.DayClose, after: ["hidrologia.diario"]),
-                OfDay("hidrologia.diario", Cadence.DayClose),
-                OfDay("caminos.reinicio_estacion", Cadence.DeferredDayClose, after: ["avisos.inundaciones"]),
-                OfDay("avisos.reinicio_estacion", Cadence.DeferredDayClose, after: ["avisos.inundaciones"]),
-                OfDay("avisos.inundaciones", Cadence.DeferredDayClose, after: ["hidrologia.estados"]),
-                OfDay("hidrologia.estados", Cadence.DeferredDayClose),
+                OfDay("soil.daily", Cadence.DayClose, after: ["hydrology.daily"]),
+                OfDay("hydrology.daily", Cadence.DayClose),
+                OfDay("roads.season_reset", Cadence.DeferredDayClose, after: ["alerts.floods"]),
+                OfDay("alerts.season_reset", Cadence.DeferredDayClose, after: ["alerts.floods"]),
+                OfDay("alerts.floods", Cadence.DeferredDayClose, after: ["hydrology.states"]),
+                OfDay("hydrology.states", Cadence.DeferredDayClose),
             ]);
 
         Assert.Equal(
             [
-                "hidrologia.diario",
-                "hidrologia.estados",
-                "avisos.inundaciones",
-                "avisos.reinicio_estacion",
-                "caminos.reinicio_estacion",
-                "suelo.diario",
+                "hydrology.daily",
+                "hydrology.states",
+                "alerts.floods",
+                "alerts.season_reset",
+                "roads.season_reset",
+                "soil.daily",
             ],
             order);
     }
@@ -230,11 +230,11 @@ public class ProcessScheduleTests
             StepPhase.ClockAndClimate,
             [
                 new ProcessDescriptor(
-                    "clima.diario", StepPhase.ClockAndClimate, Cadence.DayClose, ["tiempo.reloj"], []),
-                Process("tiempo.reloj", StepPhase.ClockAndClimate),
+                    "climate.daily", StepPhase.ClockAndClimate, Cadence.DayClose, ["time.clock"], []),
+                Process("time.clock", StepPhase.ClockAndClimate),
             ]);
 
-        Assert.Equal(["tiempo.reloj", "clima.diario"], order);
+        Assert.Equal(["time.clock", "climate.daily"], order);
     }
 
     // CA-B005-3: the process that only hangs from the cycle is not part of it and is not named.
@@ -242,52 +242,52 @@ public class ProcessScheduleTests
     public void Build_Cycle_ThrowsNamingTheProcessesOfTheCycle()
     {
         var message = BuildError(
-            PerStep("prueba.uno", after: ["prueba.tres"]),
-            PerStep("prueba.dos", after: ["prueba.uno"]),
-            PerStep("prueba.tres", after: ["prueba.dos"]),
-            PerStep("agua.colgado", after: ["prueba.tres"]));
+            PerStep("test.one", after: ["test.three"]),
+            PerStep("test.two", after: ["test.one"]),
+            PerStep("test.three", after: ["test.two"]),
+            PerStep("water.dangling", after: ["test.three"]));
 
-        Assert.Contains("prueba.uno", message);
-        Assert.Contains("prueba.dos", message);
-        Assert.Contains("prueba.tres", message);
-        Assert.DoesNotContain("agua.colgado", message);
+        Assert.Contains("test.one", message);
+        Assert.Contains("test.two", message);
+        Assert.Contains("test.three", message);
+        Assert.DoesNotContain("water.dangling", message);
     }
 
     [Fact]
     public void Build_ProcessAfterItself_ThrowsNamingIt()
     {
-        var message = BuildError(PerStep("prueba.uno", after: ["prueba.uno"]));
+        var message = BuildError(PerStep("test.one", after: ["test.one"]));
 
-        Assert.Contains("prueba.uno", message);
+        Assert.Contains("test.one", message);
     }
 
     [Fact]
     public void Build_EdgeThatContradictsAnAnchor_ThrowsACycle()
     {
         var message = BuildError(
-            PerStep("prueba.final", before: ["prueba.otro"], anchor: Anchor.Last),
-            PerStep("prueba.otro"));
+            PerStep("test.final", before: ["test.other"], anchor: Anchor.Last),
+            PerStep("test.other"));
 
-        Assert.Contains("prueba.final", message);
-        Assert.Contains("prueba.otro", message);
+        Assert.Contains("test.final", message);
+        Assert.Contains("test.other", message);
     }
 
     [Fact]
     public void Build_AfterAnUnknownId_ThrowsNamingBoth()
     {
-        var message = BuildError(PerStep("prueba.uno", after: ["prueba.nadie"]));
+        var message = BuildError(PerStep("test.one", after: ["test.nobody"]));
 
-        Assert.Contains("prueba.uno", message);
-        Assert.Contains("prueba.nadie", message);
+        Assert.Contains("test.one", message);
+        Assert.Contains("test.nobody", message);
     }
 
     [Fact]
     public void Build_BeforeAnUnknownId_ThrowsNamingBoth()
     {
-        var message = BuildError(PerStep("prueba.uno", before: ["prueba.nadie"]));
+        var message = BuildError(PerStep("test.one", before: ["test.nobody"]));
 
-        Assert.Contains("prueba.uno", message);
-        Assert.Contains("prueba.nadie", message);
+        Assert.Contains("test.one", message);
+        Assert.Contains("test.nobody", message);
     }
 
     [Theory]
@@ -296,11 +296,11 @@ public class ProcessScheduleTests
     public void Build_TwoEqualAnchorsInAPhase_ThrowsNamingBoth(Anchor anchor)
     {
         var message = BuildError(
-            PerStep("prueba.uno", anchor: anchor),
-            PerStep("prueba.dos", anchor: anchor));
+            PerStep("test.one", anchor: anchor),
+            PerStep("test.two", anchor: anchor));
 
-        Assert.Contains("prueba.uno", message);
-        Assert.Contains("prueba.dos", message);
+        Assert.Contains("test.one", message);
+        Assert.Contains("test.two", message);
     }
 
     [Fact]
@@ -308,20 +308,20 @@ public class ProcessScheduleTests
     {
         var schedule = ProcessSchedule.Build(
             [
-                PerStep("prueba.uno", anchor: Anchor.Last),
-                Daily("prueba.dos", anchor: Anchor.Last),
+                PerStep("test.one", anchor: Anchor.Last),
+                Daily("test.two", anchor: Anchor.Last),
             ]);
 
-        Assert.Equal(["prueba.uno"], Ids(schedule.InPhase(StepPhase.PerStep)));
-        Assert.Equal(["prueba.dos"], Ids(schedule.InPhase(StepPhase.Daily)));
+        Assert.Equal(["test.one"], Ids(schedule.InPhase(StepPhase.PerStep)));
+        Assert.Equal(["test.two"], Ids(schedule.InPhase(StepPhase.Daily)));
     }
 
     [Fact]
     public void Build_RepeatedId_ThrowsNamingIt()
     {
-        var message = BuildError(PerStep("prueba.repetido"), Daily("prueba.repetido"));
+        var message = BuildError(PerStep("test.repeated"), Daily("test.repeated"));
 
-        Assert.Contains("prueba.repetido", message);
+        Assert.Contains("test.repeated", message);
     }
 
     [Theory]
@@ -329,29 +329,29 @@ public class ProcessScheduleTests
     [InlineData(false)]
     public void Build_EdgeBetweenPhases_ThrowsNamingBoth(bool declaredAsAfter)
     {
-        string[] edge = ["prueba.diario"];
+        string[] edge = ["test.daily"];
         var perStep = declaredAsAfter
-            ? PerStep("prueba.paso", after: edge)
-            : PerStep("prueba.paso", before: edge);
+            ? PerStep("test.step", after: edge)
+            : PerStep("test.step", before: edge);
 
-        var message = BuildError(perStep, Daily("prueba.diario"));
+        var message = BuildError(perStep, Daily("test.daily"));
 
-        Assert.Contains("prueba.paso", message);
-        Assert.Contains("prueba.diario", message);
+        Assert.Contains("test.step", message);
+        Assert.Contains("test.daily", message);
     }
 
     [Theory]
     [InlineData("")]
-    [InlineData("agua")]
-    [InlineData(".paso")]
-    [InlineData("agua.")]
-    [InlineData("agua.paso.extra")]
-    [InlineData("agua paso")]
-    [InlineData("agua.paso\n")]
-    [InlineData("agua.paso@2")]
-    [InlineData("1agua.paso")]
-    [InlineData("Agua.paso")]
-    [InlineData("prueba.Z")]
+    [InlineData("water")]
+    [InlineData(".step")]
+    [InlineData("water.")]
+    [InlineData("water.step.extra")]
+    [InlineData("water step")]
+    [InlineData("water.step\n")]
+    [InlineData("water.step@2")]
+    [InlineData("1water.step")]
+    [InlineData("Water.step")]
+    [InlineData("test.Z")]
     public void Descriptor_IdNotOfTheForm_ThrowsArgumentException(string id)
     {
         Assert.Throws<ArgumentException>(() => PerStep(id));
@@ -362,7 +362,7 @@ public class ProcessScheduleTests
     [InlineData((StepPhase)7)]
     public void Descriptor_ValueThatIsNotAPhase_ThrowsArgumentException(StepPhase phase)
     {
-        Assert.Throws<ArgumentException>(() => Process("agua.paso", phase));
+        Assert.Throws<ArgumentException>(() => Process("water.step", phase));
     }
 
     [Theory]
@@ -370,7 +370,7 @@ public class ProcessScheduleTests
     [InlineData(StepPhase.Alerts)]
     public void Descriptor_FirstAndLastPhase_AreAccepted(StepPhase phase)
     {
-        Assert.Equal(phase, Process("agua.paso", phase).Phase);
+        Assert.Equal(phase, Process("water.step", phase).Phase);
     }
 
     private static ProcessDescriptor Process(
@@ -398,38 +398,38 @@ public class ProcessScheduleTests
 
     private static ProcessDescriptor[] DesignProcesses() =>
     [
-        PerStep("agua.entradas"),
-        PerStep("agua.paso", after: ["agua.entradas"]),
-        PerStep("agua.publicacion", after: ["agua.paso"]),
-        PerStep("edificios.anegado", after: ["agua.publicacion"]),
-        PerStep("edificios.publicar", after: ["edificios.anegado"], before: ["necesidades.paso"]),
-        PerStep("caminos.bajo_agua", after: ["agua.publicacion"]),
-        PerStep("obras.puestos", after: ["agua.publicacion", "caminos.bajo_agua"], before: ["trabajo.asignar"]),
-        PerStep("logistica.puestos", before: ["trabajo.asignar"]),
-        PerStep("zonas.reparto", before: ["trabajo.asignar"]),
-        PerStep("trabajo.asignar"),
-        PerStep("necesidades.paso", after: ["trabajo.asignar"]),
-        PerStep("colonos_transporte.paso", after: ["necesidades.paso"]),
-        PerStep("logistica.viajes", after: ["colonos_transporte.paso"]),
-        PerStep("ocio.paso", after: ["necesidades.paso", "trabajo.asignar"]),
-        PerStep("caminos.rescate", anchor: Anchor.Last),
-        Daily("hidrologia.diario"),
-        Daily("suelo.diario", after: ["hidrologia.diario"]),
-        Daily("vegetacion.diario", after: ["suelo.diario"]),
-        Daily("cultivos.diario", after: ["vegetacion.diario"]),
-        Daily("caminos.diario", after: ["hidrologia.diario"]),
-        Daily("avisos.inundaciones", after: ["hidrologia.diario"]),
-        Daily("avisos.reinicio_estacion", after: ["avisos.inundaciones"]),
-        Daily("caminos.reinicio_estacion", after: ["avisos.inundaciones"]),
-        Daily("trabajo.diario"),
-        Daily("atributos.diario", after: ["trabajo.diario"]),
-        Daily("ciclo_de_vida.diario", after: ["atributos.diario"]),
-        Daily("necesidades.diario", after: ["ciclo_de_vida.diario"]),
-        Daily("pozos.diario"),
-        Daily("paseo.rejilla"),
-        Daily("maduracion.diario"),
-        Daily("deterioro.diario"),
-        Process("avisos.resolver", StepPhase.Alerts),
+        PerStep("water.inputs"),
+        PerStep("water.step", after: ["water.inputs"]),
+        PerStep("water.publish", after: ["water.step"]),
+        PerStep("buildings.waterlogged", after: ["water.publish"]),
+        PerStep("buildings.publish", after: ["buildings.waterlogged"], before: ["needs.step"]),
+        PerStep("roads.underwater", after: ["water.publish"]),
+        PerStep("worksites.posts", after: ["water.publish", "roads.underwater"], before: ["work.assign"]),
+        PerStep("logistics.posts", before: ["work.assign"]),
+        PerStep("zones.allocation", before: ["work.assign"]),
+        PerStep("work.assign"),
+        PerStep("needs.step", after: ["work.assign"]),
+        PerStep("settler_transport.step", after: ["needs.step"]),
+        PerStep("logistics.trips", after: ["settler_transport.step"]),
+        PerStep("leisure.step", after: ["needs.step", "work.assign"]),
+        PerStep("roads.rescue", anchor: Anchor.Last),
+        Daily("hydrology.daily"),
+        Daily("soil.daily", after: ["hydrology.daily"]),
+        Daily("vegetation.daily", after: ["soil.daily"]),
+        Daily("crops.daily", after: ["vegetation.daily"]),
+        Daily("roads.daily", after: ["hydrology.daily"]),
+        Daily("alerts.floods", after: ["hydrology.daily"]),
+        Daily("alerts.season_reset", after: ["alerts.floods"]),
+        Daily("roads.season_reset", after: ["alerts.floods"]),
+        Daily("work.daily"),
+        Daily("attributes.daily", after: ["work.daily"]),
+        Daily("lifecycle.daily", after: ["attributes.daily"]),
+        Daily("needs.daily", after: ["lifecycle.daily"]),
+        Daily("wells.daily"),
+        Daily("walk.grid"),
+        Daily("ripening.daily"),
+        Daily("decay.daily"),
+        Process("alerts.resolve", StepPhase.Alerts),
     ];
 
     // Fixed permutations: the declared one, its reverse and every rotation.

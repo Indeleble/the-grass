@@ -5,16 +5,16 @@ using System.Text.RegularExpressions;
 
 namespace TheGrass.Simulation.Randomness;
 
-/// <summary>Roll purposes of the partida system.</summary>
-public static class PartidaRollPurposes
+/// <summary>Roll purposes of the game system.</summary>
+public static class GameRollPurposes
 {
     /// <summary>Rolls of a founder. Word A of the key is the founder index; B and C are unused.</summary>
-    public const string Founder = "partida.fundador";
+    public const string Founder = "game.founder";
 }
 
 /// <summary>
 /// The roll purposes of a game (ADR-0005): those of the game, validated once at start-up, and those the mods
-/// declare while they are initialized. Declaring is not thread-safe.
+/// declare while they are initialised. Declaring is not thread-safe.
 /// </summary>
 public sealed partial class RollPurposeRegistry
 {

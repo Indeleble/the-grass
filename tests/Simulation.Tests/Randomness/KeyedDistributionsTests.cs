@@ -11,7 +11,7 @@ namespace TheGrass.Simulation.Tests.Randomness;
 public class KeyedDistributionsTests
 {
     private const string Seed = "the-grass";
-    private const string Founder = "partida.fundador";
+    private const string Founder = "game.founder";
     private const int ThreadCount = 8;
     private const int SampleSize = 1000;
     private const double Scale = 4.5;
@@ -22,23 +22,25 @@ public class KeyedDistributionsTests
     // Their keys are rows of the golden table of KeyedRandomTests. An independent Python implementation
     // (statistics.NormalDist, which is also AS 241, and math) gives the same Unit and at most 1 ulp apart
     // for the others.
+    // The rows of game.founder (ADR-0026, M-5) were recomputed that way: the Python values of 4 of the 15 doubles are 1 ulp
+    // from the frozen ones below, which are those of DetMath.
     [Theory]
     [InlineData(Seed, Founder, 1UL, 0UL, 0UL, 0U, 4.5, 2.0,
-        0x3FD47B2FB8BCE63EUL, 0xBFDDEDEB98F7617EUL, 0x401336A68E1E4903UL)]
+        0x3FEB003E0082C568UL, 0x3FF0296CDF12581DUL, 0x3FFDACAAF13D0B13UL)]
     [InlineData(Seed, Founder, 12UL, 0UL, 0UL, 0U, 4.5, 2.0,
-        0x3FB793CE034D63F8UL, 0xBFF53F3D55EE752BUL, 0x401BCC2D12D311F9UL)]
+        0x3FE4D0C9A5C9516FUL, 0x3FD8BEA0B8DE270EUL, 0x40079B9390371E91UL)]
     [InlineData(Seed, Founder, 1UL, 0UL, 0UL, 1U, 4.5, 2.0,
-        0x3FD3F773ABA8478AUL, 0xBFDF604462173148UL, 0x40136D459F848B10UL)]
+        0x3F9A50FD873498C0UL, 0xBFFF2B8C93EF179FUL, 0x4021389528592550UL)]
     [InlineData("", Founder, 1UL, 0UL, 0UL, 0U, 1.0, 1.0,
-        0x3FDBEDBB0333199AUL, 0xBFC47F81D77BBB8CUL, 0x3FEA890E9332D8AEUL)]
+        0x3FEE68B51605DA62UL, 0x3FFA5C8820D46F75UL, 0x3FAA1C426FD3E970UL)]
     [InlineData("Valle del Año", Founder, 1UL, 0UL, 0UL, 0U, 70.0, 3.5,
-        0x3FC28C44C5E6B3FCUL, 0xBFF0EFC30CDCF13FUL, 0x40551F35EEBE7557UL)]
+        0x3FEA5F6531820DEEUL, 0x3FEDCD061395701FUL, 0x4045E34D9F35BE2EUL)]
     [InlineData(Seed, "lifecycle.death", 7UL, 365UL, 0UL, 0U, 70.0, 3.5,
         0x3FE6A97A319FDB82UL, 0x3FE18A079AACC684UL, 0x4049D3158223243CUL)]
-    [InlineData(Seed, "prueba.tres_palabras", 1UL, 2UL, 3UL, 0U, 0.25, 1.5,
-        0x3FC287439638C944UL, 0xBFF0F28240456BF0UL, 0x3FD8D35C9E4E3B7BUL)]
-    [InlineData(Seed, "prueba.limites", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 4.5, 2.0,
-        0x3FC37A6D013CC640UL, 0xBFF06F3A8A392E81UL, 0x4018B2C31AFDE550UL)]
+    [InlineData(Seed, "test.three_words", 1UL, 2UL, 3UL, 0U, 0.25, 1.5,
+        0x3FE1B7CB98BE0DBCUL, 0x3FC14701EBDD3443UL, 0x3FC68A378B4DCD9BUL)]
+    [InlineData(Seed, "test.limits", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 4.5, 2.0,
+        0x3FDD86645EA71BD0UL, 0xBFB8DADC4D54C574UL, 0x400FAA2285FE1635UL)]
     public void KeyedDraws_GoldenTable_MatchBitForBit(
         string seed, string purpose, ulong a, ulong b, ulong c, uint index, double scale, double shape,
         ulong unit, ulong normal, ulong weibull)
@@ -192,7 +194,7 @@ public class KeyedDistributionsTests
 
     private static RollPurpose PurposeOf(string text) => new(StableHash.OfText(text));
 
-    private static RollKey KeyOf(ulong subject) => new(PurposeOf("prueba.reales"), subject);
+    private static RollKey KeyOf(ulong subject) => new(PurposeOf("test.reals"), subject);
 
     private static List<(RollKey Key, uint Index)> SampleRolls() =>
         Enumerable.Range(0, SampleSize)

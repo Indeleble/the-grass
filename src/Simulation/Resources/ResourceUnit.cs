@@ -20,8 +20,8 @@ public static class ResourceUnits
         "m3" => ResourceUnit.CubicMetre,
         "kg" => ResourceUnit.Kilogram,
         "l" => ResourceUnit.Litre,
-        "pieza" => ResourceUnit.Piece,
-        _ => throw new FormatException($"'{text}' is not a unit; the units are 'm3', 'kg', 'l' and 'pieza'."),
+        "piece" => ResourceUnit.Piece,
+        _ => throw new FormatException($"'{text}' is not a unit; the units are 'm3', 'kg', 'l' and 'piece'."),
     };
 
     /// <summary>How many of the minimum units of ADR-0004, the ones amounts are stored in, make one unit.</summary>

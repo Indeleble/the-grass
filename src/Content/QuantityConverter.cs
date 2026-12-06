@@ -11,13 +11,13 @@ namespace TheGrass.Content;
 /// <summary>Converts the numbers of one file into exact amounts from their text (ADR-0004, D4).</summary>
 /// <remarks>
 /// Fields are given as JSON pointers; an element of a list is written in the unit of the list. A time is
-/// only read if the schema of the document says with "x-flujo" whether it is a duration or a rate. Asking
+/// only read if the schema of the document says with "x-flow" whether it is a duration or a rate. Asking
 /// for a field that is not in the file, whose name carries the unit of another magnitude, or as what its
 /// schema does not mark it, is a bug of the caller and throws.
 /// </remarks>
 public sealed class QuantityConverter(string file, JsoncDocument document)
 {
-    private const string WorldSuffix = "_mundo";
+    private const string WorldSuffix = "_world";
 
     // Minimum units of ADR-0004 in one unit written in data/: universal constants, not balance.
     private static readonly Unit[] VolumeUnits = [new("_m3", 1_000_000)];
@@ -31,7 +31,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     // Symbols of what data/ measures: one of them right before the unit of an amount makes the name a
     // quotient, as in "_kg_m3". Universal constants, not balance.
     private static readonly string[] UnitSymbols =
-        ["m", "m2", "m3", "mm", "cm", "km", "l", "g", "kg", "j", "kj", "w", "kw", "ud", "grado"];
+        ["m", "m2", "m3", "mm", "cm", "km", "l", "g", "kg", "j", "kj", "w", "kw", "unit", "deg"];
 
     private readonly FileReport _report = new(file, document);
 
@@ -124,7 +124,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         { Rate: true, Duration: false } => $"The field '{jsonPointer}' is marked as a rate, not a duration.",
         { Rate: false, Duration: true } => $"The field '{jsonPointer}' is marked as a duration, not a rate.",
         { Rate: true, Duration: true } => $"The schema marks the field '{jsonPointer}' both as a duration and as a rate.",
-        _ => $"No schema says with «x-flujo» whether the field '{jsonPointer}' is a duration or a rate.",
+        _ => $"No schema says with 'x-flow' whether the field '{jsonPointer}' is a duration or a rate.",
     };
 
     private long MinimumUnitsPerWritten(string jsonPointer, Unit[] units)
@@ -162,8 +162,14 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return field;
     }
 
-    private static bool IsQuotient(ReadOnlySpan<char> numerator) =>
-        Array.IndexOf(UnitSymbols, numerator[(numerator.LastIndexOf('_') + 1)..].ToString()) >= 0;
+    // "mass_per_unit_kg" is a mass per unit of a resource, not a quotient: after "per" the symbol is a plain word.
+    private static bool IsQuotient(ReadOnlySpan<char> numerator)
+    {
+        var cut = numerator.LastIndexOf('_');
+        var symbol = numerator[(cut + 1)..].ToString();
+        var afterPer = cut >= 0 && numerator[..cut].EndsWith("_per", StringComparison.Ordinal);
+        return !afterPer && Array.IndexOf(UnitSymbols, symbol) >= 0;
+    }
 
     /// <returns>The number as written in the file; null if the node is not a number.</returns>
     private static string? NumberText(JsonNode? node) =>

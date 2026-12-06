@@ -14,7 +14,7 @@ namespace TheGrass.Simulation.Tests.Randomness;
 public sealed class KeyedBatteryRun
 {
     private const string Seed = "the-grass";
-    private const string Purpose = "prueba.bateria";
+    private const string Purpose = "test.battery";
 
     public KeyedBatteryRun()
     {

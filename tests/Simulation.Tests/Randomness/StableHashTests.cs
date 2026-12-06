@@ -16,7 +16,7 @@ public class StableHashTests
     }
 
     [Theory]
-    [InlineData("partida.fundador")]
+    [InlineData("game.founder")]
     [InlineData("Ñandú, árbol y 🌱")]
     [InlineData("a text whose UTF-8 form is clearly longer than one 32 byte stripe")]
     public void OfText_AnyText_IsSeedZeroHashOfItsUtf8Bytes(string text)
@@ -74,14 +74,14 @@ public class StableHashTests
     }
 
     [Theory]
-    [InlineData(" valle")]
-    [InlineData("valle ")]
+    [InlineData(" valley")]
+    [InlineData("valley ")]
     [InlineData("\tvalle\n")]
     public void OfText_BorderWhitespace_IsNotTrimmed(string padded)
     {
         var hash = StableHash.OfText(padded);
 
-        Assert.NotEqual(StableHash.OfText("valle"), hash);
+        Assert.NotEqual(StableHash.OfText("valley"), hash);
         Assert.Equal(HashOfUtf8(padded), hash);
     }
 

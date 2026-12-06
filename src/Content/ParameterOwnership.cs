@@ -11,8 +11,8 @@ public sealed record DataFile(ContentFile Content, ContentFile Schema);
 /// <summary>One owner per parameter (ADR-0007): no repeated keys, and citations by key that exist.</summary>
 public static class ParameterOwnership
 {
-    private const string OwnerKeyword = "x-duena";
-    private const string CitationKeyword = "x-cita";
+    private const string OwnerKeyword = "x-owner";
+    private const string CitationKeyword = "x-cites";
 
     public static ConventionReport Check(IReadOnlyList<ContentFile> schemas, IReadOnlyList<DataFile> data)
     {

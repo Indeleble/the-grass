@@ -12,7 +12,7 @@ namespace TheGrass.Content;
 public sealed class SchemaValidator
 {
     internal const string SchemaReference = "$schema";
-    internal const string SchemaVersion = "version_esquema";
+    internal const string SchemaVersion = "schema_version";
 
     private readonly string? _schemaFile;
 

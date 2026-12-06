@@ -10,17 +10,17 @@ namespace TheGrass.Content;
 public static class WorldTimeBinding
 {
     /// <summary>The name of the parameters in the content set, and of their only entry.</summary>
-    public const string Name = "tiempo";
+    public const string Name = "time";
 
     /// <summary>The data file, relative to the content folder.</summary>
-    public const string DataPath = "partida/tiempo/tiempo.jsonc";
+    public const string DataPath = "game/time/time.jsonc";
 
-    private const string WorldStep = "paso_mundo_s";
-    private const string MaxStepsPerSecond = "pasos_por_s_max";
-    private const string DaysPerSeason = "dias_por_estacion";
-    private const string StartTime = "hora_inicio_h";
+    private const string WorldStep = "world_step_s";
+    private const string MaxStepsPerSecond = "max_steps_per_s";
+    private const string DaysPerSeason = "days_per_season";
+    private const string StartTime = "start_time_h";
 
-    // The shape of «hh:mm» and the units of time: universal constants.
+    // The shape of 'hh:mm' and the units of time: universal constants.
     private const int TimeOfDayLength = 5;
     private const int ColonAt = 2;
     private const int SecondsPerMinute = 60;
@@ -32,7 +32,7 @@ public static class WorldTimeBinding
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => Typed(root.Value))
             .CheckedBy(new StepRules());
 
-    /// <summary>Reads a time of day written as «hh:mm», from 00:00 to 24:00, as exact seconds of world.</summary>
+    /// <summary>Reads a time of day written as 'hh:mm', from 00:00 to 24:00, as exact seconds of world.</summary>
     public static bool TryParseTimeOfDay(string text, out int secondOfDay)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -70,14 +70,14 @@ public static class WorldTimeBinding
             ? start
             : throw new UnreachableException("The loader types the file only after its checks."));
 
-    // The schema has bounded it; an integer may still be written as «60.0», which only decimal reads.
+    // The schema has bounded it; an integer may still be written as '60.0', which only decimal reads.
     private static int IntegerOf(JsonNode values, string name) => (int)values[name]!.GetValue<decimal>();
 
     private static string TextOf(JsonNode values, string name) => values[name]!.GetValue<string>();
 
     private sealed class StepRules : ICrossValidator
     {
-        public string Id => "tiempo.paso";
+        public string Id => "time.step";
 
         public IReadOnlyList<string> Reads => [Name];
 
@@ -92,16 +92,16 @@ public static class WorldTimeBinding
             if (!isWorldStep)
             {
                 yield return ErrorAt(
-                    data, WorldStep, $"debe dividir {Calendar.SecondsPerHalfHour} s, y con ello también 86400 s");
+                    data, WorldStep, $"must divide {Calendar.SecondsPerHalfHour} s, and with it also 86400 s");
             }
 
             if (!TryParseTimeOfDay(TextOf(values, StartTime), out var start))
             {
-                yield return ErrorAt(data, StartTime, "debe ser una hora «hh:mm»");
+                yield return ErrorAt(data, StartTime, "must be a time 'hh:mm'");
             }
             else if (isWorldStep && !Calendar.FallsOnAStep(start, step))
             {
-                yield return ErrorAt(data, StartTime, $"debe ser múltiplo de «{WorldStep}»");
+                yield return ErrorAt(data, StartTime, $"must be a multiple of '{WorldStep}'");
             }
         }
 

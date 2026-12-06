@@ -120,7 +120,7 @@ public class ModRandomTests
         var other = new ModRandom(Random, purposes, "b");
 
         AssertEveryRollIsRejected(mod, other.RegisterRollPurpose("n"));
-        AssertEveryRollIsRejected(mod, new ModRollPurpose(purposes.Get(PartidaRollPurposes.Founder).Hash));
+        AssertEveryRollIsRejected(mod, new ModRollPurpose(purposes.Get(GameRollPurposes.Founder).Hash));
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public class ModRandomTests
         });
     }
 
-    private static RollPurposeRegistry NewRegistry() => RollPurposeRegistry.Validate([PartidaRollPurposes.Founder]);
+    private static RollPurposeRegistry NewRegistry() => RollPurposeRegistry.Validate([GameRollPurposes.Founder]);
 
     private static ModRandom NewMod(string id) => new(Random, NewRegistry(), id);
 
