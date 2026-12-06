@@ -14,16 +14,16 @@ internal static class ErrorMessages
     public const string SchemaReferenceInvalid = $"'{SchemaValidator.SchemaReference}' must be a non-empty text";
     public const string SchemaVersionAbsent = $"'{SchemaValidator.SchemaVersion}' is missing, an integer";
     public const string SchemaVersionInvalid = $"'{SchemaValidator.SchemaVersion}' must be an integer";
-    public const string NumericFieldWithoutClass = "'x-clase' ('natural' or 'mundo') is missing on a numeric field";
-    public const string UnknownClass = "'x-clase' must be 'natural' or 'mundo'";
-    public const string WorldFieldWithoutSuffix = "'x-clase' is 'mundo': the name must end in '_mundo'";
-    public const string SuffixOnNaturalField = "the name ends in '_mundo' but 'x-clase' is 'natural'";
-    public const string SuffixBeforeUnit = "'_mundo' goes last, after the unit";
-    public const string FlowOfWorldClass = "a flow ('x-flujo') is in natural units: 'x-clase' must be 'natural'";
+    public const string NumericFieldWithoutClass = "'x-class' ('natural' or 'world') is missing on a numeric field";
+    public const string UnknownClass = "'x-class' must be 'natural' or 'world'";
+    public const string WorldFieldWithoutSuffix = "'x-class' is 'world': the name must end in '_world'";
+    public const string SuffixOnNaturalField = "the name ends in '_world' but 'x-class' is 'natural'";
+    public const string SuffixBeforeUnit = "'_world' goes last, after the unit";
+    public const string FlowOfWorldClass = "a flow ('x-flow') is in natural units: 'x-class' must be 'natural'";
     public const string TimeFieldWithoutMark =
-        "'x-flujo' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
-    public const string TimeFieldMarkedBothWays = "'x-flujo' is set as both true and false: the field is a rate or a duration";
-    public const string CitationMarkOutsideText = "'x-cita' only applies to a field of type 'string'";
+        "'x-flow' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
+    public const string TimeFieldMarkedBothWays = "'x-flow' is set as both true and false: the field is a rate or a duration";
+    public const string CitationMarkOutsideText = "'x-cites' only applies to a field of type 'string'";
     public static string InvalidPattern(string pattern) => $"invalid expression in 'patternProperties' ('{pattern}')";
     public static string MarkNotBoolean(string mark) => $"'{mark}' must be true or false";
     public static string InvalidExpression(string technicalText) => $"invalid expression in the schema ({technicalText})";

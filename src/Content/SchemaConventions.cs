@@ -25,7 +25,7 @@ public sealed record ConventionReport(int SchemasChecked, IReadOnlyList<ContentE
             .ThenBy(error => error.Reason, StringComparer.Ordinal)]);
 }
 
-/// <summary>What "x-flujo" says of a value: true marks it as a rate, false as a duration.</summary>
+/// <summary>What "x-flow" says of a value: true marks it as a rate, false as a duration.</summary>
 internal readonly record struct FlowMarks(bool Rate, bool Duration)
 {
     public static FlowMarks operator |(FlowMarks left, FlowMarks right) =>
@@ -38,11 +38,11 @@ internal readonly record struct FlowMarks(bool Rate, bool Duration)
 /// </summary>
 public static class SchemaConventions
 {
-    private const string ClassKeyword = "x-clase";
-    private const string FlowKeyword = "x-flujo";
+    private const string ClassKeyword = "x-class";
+    private const string FlowKeyword = "x-flow";
     private const string NaturalClass = "natural";
-    private const string WorldClass = "mundo";
-    private const string WorldSuffix = "_mundo";
+    private const string WorldClass = "world";
+    private const string WorldSuffix = "_world";
 
     // Units of time a name can end in: universal constants. "_min" is left out, as it reads as a minimum.
     private static readonly string[] TimeSuffixes = ["_s", "_h", "_dia", "_dias"];
@@ -218,7 +218,7 @@ public static class SchemaConventions
         return SchemaTree.TextOf(declaredClass) switch
         {
             NaturalClass => endsInSuffix ? ErrorMessages.SuffixOnNaturalField : null,
-            // "_mundo" in the middle of a natural name is a word, as in "paso_mundo_s".
+            // "_world" in the middle of a natural name is a word, as in "paso_mundo_s".
             WorldClass when endsInSuffix => null,
             WorldClass => name.Contains(WorldSuffix + "_", StringComparison.Ordinal)
                 ? ErrorMessages.SuffixBeforeUnit

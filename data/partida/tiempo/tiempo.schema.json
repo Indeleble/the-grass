@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "x-duena": "tiempo",
+  "x-owner": "tiempo",
   "type": "object",
   "additionalProperties": false,
   "required": ["paso_mundo_s", "pasos_por_s_max", "dias_por_estacion", "hora_inicio_h"],
@@ -12,21 +12,21 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 1800,
-      "x-clase": "natural",
-      "x-flujo": false
+      "x-class": "natural",
+      "x-flow": false
     },
     "pasos_por_s_max": {
       "description": "The maximum is only that of the 32-bit integer that keeps it.",
       "type": "integer",
       "minimum": 1,
       "maximum": 2147483647,
-      "x-clase": "natural"
+      "x-class": "natural"
     },
     "dias_por_estacion": {
       "type": "integer",
       "minimum": 10,
       "maximum": 90,
-      "x-clase": "natural"
+      "x-class": "natural"
     },
     "hora_inicio_h": {
       "description": "«hh:mm» from 06:00 to 10:00. The loader also checks that it is a multiple of paso_mundo_s.",

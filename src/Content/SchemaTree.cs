@@ -60,7 +60,7 @@ internal sealed class SchemaTree(ContentFile file)
         }
     }
 
-    /// <returns>True if a mark of the project, such as "x-cita", is set on the subschema.</returns>
+    /// <returns>True if a mark of the project, such as "x-cites", is set on the subschema.</returns>
     public static bool IsMarked(JsonObject schema, string mark) =>
         schema[mark] is JsonValue value && value.TryGetValue(out bool set) && set;
 
