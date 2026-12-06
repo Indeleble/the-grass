@@ -1,0 +1,33 @@
+// Given names of settlers (docs/10-sistemas/colonos/ciclo-de-vida, rule 12b). They are proper names: the same in
+// every language of the game, so they live here and not in data/locale/. No surnames.
+//
+// Names: proposal, pending the review of the user (S8). Change any of them freely; no code depends on them.
+//
+// A settler takes its name from the neutral list when it is not heterosexual, so the player can read that from
+// the name (rule 12b). That is why the neutral list holds names that serve anyone and do not sound like the other
+// two lists. Keep that in mind when editing it.
+//
+// Each list: about thirty names, no repeats inside it or between lists, no spaces around, letters only
+// (accents, apostrophes and hyphens allowed). None is the name of a well-known real person.
+{
+  "$schema": "names.schema.json",
+  "schema_version": 1,
+
+  "female_names": [
+    "Aitana", "Ángela", "Beatriz", "Brígida", "Carmen", "Dolores", "Elena", "Fátima", "Gabriela", "Hilda",
+    "Inés", "Irene", "Julia", "Karina", "Lucía", "María", "Nerea", "Núria", "Olalla", "Paula",
+    "Quirina", "Rosa", "Sofía", "Teresa", "Úrsula", "Valeria", "Wanda", "Ximena", "Yolanda", "Zoe"
+  ],
+
+  "male_names": [
+    "Aarón", "Álvaro", "Bruno", "Carlos", "Damián", "Eloy", "Ernesto", "Félix", "Gonzalo", "Héctor",
+    "Íñigo", "Ismael", "Jaime", "Jesús", "Kilian", "Lucas", "Mateo", "Nicolás", "Óscar", "Pablo",
+    "Quentin", "Rubén", "Santiago", "Tomás", "Uriel", "Víctor", "Walter", "Xavier", "Yago", "Zacarías"
+  ],
+
+  "neutral_names": [
+    "Alexis", "Ámbar", "Ariel", "Briar", "Cris", "Dani", "Eden", "Fénix", "Gael", "Helio",
+    "Índigo", "Jun", "Kai", "Lumen", "Marlow", "Noa", "Ónix", "Quinn", "Ren", "Río",
+    "Robin", "Sage", "Sasha", "Sol", "Tai", "Umay", "Wren", "Xael", "Yael", "Zen"
+  ]
+}
