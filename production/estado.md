@@ -7,7 +7,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - **Historias:** 77 hechas de 190 (+6 de la migración a inglés en curso). Tabla por épica: `production/epics/indice.md`.
 - **Código en `main`:** `dotnet test TheGrass.sln` en verde, 2552 tests de Simulation y 55 de Presentation (2026-12-06).
 - **ADR aprobados:** 22 (0001 a 0013, 0016 y 0020 a 0027). Faltan 0014, 0015, 0017, 0018 y 0019. Lista: `docs/40-decisiones/README.md`.
-- **Manifiesto de control:** versión 2026-12-06 (`docs/20-arquitectura/manifiesto-de-control.md`).
+- **Manifiesto de control:** versión 2026-12-06b (`docs/20-arquitectura/manifiesto-de-control.md`).
 - **Deuda técnica:** `production/informes/deuda-tecnica.md` (123 entradas, 12 abiertas; cada una con su historia o su disparador).
 - **Última push a `origin`:** 9dbb79b. Lo posterior no está subido.
 

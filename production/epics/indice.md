@@ -1,6 +1,6 @@
 # Índice de épicas
 
-Manifiesto de control: **2026-12-06** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
+Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
 
 | Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|
