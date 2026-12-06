@@ -28,7 +28,7 @@ public class RollPurposeRegistryTests
         var error = Assert.Throws<ArgumentException>(
             () => RollPurposeRegistry.Validate([Founder, Death], CollidingHash));
 
-        Assert.Contains($"'{Death}' and '{Founder}'", error.Message, StringComparison.Ordinal);
+        Assert.Contains($"'{Founder}' and '{Death}'", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -131,7 +131,8 @@ public class RollPurposeRegistryTests
     {
         var error = Assert.Throws<ArgumentException>(() => RollPurposeRegistry.Validate(textIds));
 
-        Assert.Contains($"'{Death}' and '{Death}'", error.Message, StringComparison.Ordinal);
+        // The first conflict in ordinal order: "game.founder" now sorts before "lifecycle.death".
+        Assert.Contains($"'{Founder}' and '{Founder}'", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

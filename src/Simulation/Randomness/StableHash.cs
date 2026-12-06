@@ -7,7 +7,7 @@ namespace TheGrass.Simulation.Randomness;
 public static class StableHash
 {
     /// <summary>
-    /// xxHash64, seed 0, of the UTF-8 bytes of the text exactly as given: nothing is normalized or
+    /// xxHash64, seed 0, of the UTF-8 bytes of the text exactly as given: nothing is normalised or
     /// trimmed here (ADR-0009 D7).
     /// </summary>
     public static ulong OfText(ReadOnlySpan<char> text)
