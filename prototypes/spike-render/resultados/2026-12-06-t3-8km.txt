@@ -1,0 +1,36 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=t3 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t3-8km.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas size-km=8
+valley size_m=8000 cells=16000000 gen_ms=375
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=8000 regions=16 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=49 add_regions_ms=304 build_ms=473 colour_compressed=False
+roads km=100.0 segments=4000 tiles=5137 tile_bytes=16384 tiles_mb=80.3 atlas=8192x10368 atlas_mb_with_mips=108.0 index_kb=244 ms_per_tile=0.048
+  t3 8km view=cerca terrain=on pass=0 gpu_med=0.532 gpu_p99=0.587 eng_cpu_med=0.062 eng_cpu_p99=0.091 own_med=0.000 own_p99=0.000 frame_gpu_med=0.536 wall_med=0.934 prims=160816 draws=24 objects=52
+  t3 8km view=cerca terrain=on pass=1 gpu_med=0.444 gpu_p99=0.532 eng_cpu_med=0.062 eng_cpu_p99=0.094 own_med=0.000 own_p99=0.000 frame_gpu_med=0.448 wall_med=0.802 prims=160816 draws=24 objects=52
+  t3 8km view=cerca terrain=on pass=2 gpu_med=0.443 gpu_p99=0.448 eng_cpu_med=0.061 eng_cpu_p99=0.091 own_med=0.000 own_p99=0.000 frame_gpu_med=0.447 wall_med=0.769 prims=160816 draws=24 objects=52
+RESULT t3 8km view=cerca terrain=on gpu_med=0.444 gpu_p99=0.586 gpu_med_range=0.443-0.532 eng_cpu_med=0.062 eng_cpu_p99=0.092 own_med=0.000 own_p99=0.000 frame_gpu_med=0.448 frame_gpu_p99=0.591 wall_med=0.802 prims=160816 draws=24
+  t3 8km view=cerca terrain=off pass=0 gpu_med=0.080 gpu_p99=0.082 eng_cpu_med=0.048 eng_cpu_p99=0.073 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.347 prims=0 draws=0 objects=0
+  t3 8km view=cerca terrain=off pass=1 gpu_med=0.080 gpu_p99=0.082 eng_cpu_med=0.047 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.344 prims=0 draws=0 objects=0
+  t3 8km view=cerca terrain=off pass=2 gpu_med=0.080 gpu_p99=0.081 eng_cpu_med=0.047 eng_cpu_p99=0.068 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.350 prims=0 draws=0 objects=0
+RESULT t3 8km view=cerca terrain=off gpu_med=0.080 gpu_p99=0.082 gpu_med_range=0.080-0.080 eng_cpu_med=0.047 eng_cpu_p99=0.074 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 frame_gpu_p99=0.088 wall_med=0.347 prims=0 draws=0
+RESULT t3 8km view=cerca terrain_gpu_ms=0.364 terrain_prims=160816
+  t3 8km view=media terrain=on pass=0 gpu_med=0.499 gpu_p99=0.504 eng_cpu_med=0.060 eng_cpu_p99=0.075 own_med=0.000 own_p99=0.000 frame_gpu_med=0.503 wall_med=0.861 prims=130144 draws=25 objects=47
+  t3 8km view=media terrain=on pass=1 gpu_med=0.499 gpu_p99=0.505 eng_cpu_med=0.060 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.503 wall_med=0.830 prims=130144 draws=25 objects=47
+  t3 8km view=media terrain=on pass=2 gpu_med=0.499 gpu_p99=0.514 eng_cpu_med=0.066 eng_cpu_p99=0.082 own_med=0.000 own_p99=0.000 frame_gpu_med=0.504 wall_med=0.823 prims=130144 draws=25 objects=47
+RESULT t3 8km view=media terrain=on gpu_med=0.499 gpu_p99=0.509 gpu_med_range=0.499-0.499 eng_cpu_med=0.060 eng_cpu_p99=0.081 own_med=0.000 own_p99=0.000 frame_gpu_med=0.503 frame_gpu_p99=0.515 wall_med=0.830 prims=130144 draws=25
+  t3 8km view=media terrain=off pass=0 gpu_med=0.080 gpu_p99=0.081 eng_cpu_med=0.046 eng_cpu_p99=0.091 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.345 prims=0 draws=0 objects=0
+  t3 8km view=media terrain=off pass=1 gpu_med=0.080 gpu_p99=0.081 eng_cpu_med=0.045 eng_cpu_p99=0.059 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.365 prims=0 draws=0 objects=0
+  t3 8km view=media terrain=off pass=2 gpu_med=0.080 gpu_p99=0.081 eng_cpu_med=0.046 eng_cpu_p99=0.072 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.344 prims=0 draws=0 objects=0
+RESULT t3 8km view=media terrain=off gpu_med=0.080 gpu_p99=0.081 gpu_med_range=0.080-0.080 eng_cpu_med=0.046 eng_cpu_p99=0.073 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 frame_gpu_p99=0.086 wall_med=0.345 prims=0 draws=0
+RESULT t3 8km view=media terrain_gpu_ms=0.419 terrain_prims=130144
+  t3 8km view=lejos terrain=on pass=0 gpu_med=0.552 gpu_p99=0.567 eng_cpu_med=0.060 eng_cpu_p99=0.099 own_med=0.000 own_p99=0.000 frame_gpu_med=0.556 wall_med=0.860 prims=40784 draws=9 objects=14
+  t3 8km view=lejos terrain=on pass=1 gpu_med=0.552 gpu_p99=0.557 eng_cpu_med=0.059 eng_cpu_p99=0.092 own_med=0.000 own_p99=0.000 frame_gpu_med=0.556 wall_med=0.861 prims=40784 draws=9 objects=14
+  t3 8km view=lejos terrain=on pass=2 gpu_med=0.551 gpu_p99=0.559 eng_cpu_med=0.057 eng_cpu_p99=0.166 own_med=0.000 own_p99=0.000 frame_gpu_med=0.556 wall_med=0.905 prims=40784 draws=9 objects=14
+RESULT t3 8km view=lejos terrain=on gpu_med=0.552 gpu_p99=0.561 gpu_med_range=0.551-0.552 eng_cpu_med=0.059 eng_cpu_p99=0.115 own_med=0.000 own_p99=0.000 frame_gpu_med=0.556 frame_gpu_p99=0.566 wall_med=0.861 prims=40784 draws=9
+capture t3-8km-lejos-costuras.png
+  t3 8km view=lejos terrain=off pass=0 gpu_med=0.080 gpu_p99=0.083 eng_cpu_med=0.047 eng_cpu_p99=0.075 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.351 prims=0 draws=0 objects=0
+  t3 8km view=lejos terrain=off pass=1 gpu_med=0.080 gpu_p99=0.083 eng_cpu_med=0.048 eng_cpu_p99=0.069 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.349 prims=0 draws=0 objects=0
+  t3 8km view=lejos terrain=off pass=2 gpu_med=0.080 gpu_p99=0.082 eng_cpu_med=0.047 eng_cpu_p99=0.070 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 wall_med=0.349 prims=0 draws=0 objects=0
+RESULT t3 8km view=lejos terrain=off gpu_med=0.080 gpu_p99=0.083 gpu_med_range=0.080-0.080 eng_cpu_med=0.047 eng_cpu_p99=0.071 own_med=0.000 own_p99=0.000 frame_gpu_med=0.084 frame_gpu_p99=0.087 wall_med=0.349 prims=0 draws=0
+RESULT t3 8km view=lejos terrain_gpu_ms=0.472 terrain_prims=40784
+capture t3-8km-rasante-costuras.png
+# done

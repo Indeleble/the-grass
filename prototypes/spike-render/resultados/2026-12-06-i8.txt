@@ -1,0 +1,47 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=i8 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-i8.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=112
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=81 build_ms=208 colour_compressed=False
+colonists n=1000 tris_near=72 tris_mid=48 vat=144x64
+  i8 base view=cerca sun_shadow=False pass=0 gpu_med=0.405 gpu_p99=0.460 eng_cpu_med=0.059 eng_cpu_p99=0.087 own_med=0.140 own_p99=0.208 frame_gpu_med=0.425 wall_med=0.711 prims=161600 draws=27 objects=53
+  i8 base view=cerca sun_shadow=False pass=1 gpu_med=0.401 gpu_p99=0.410 eng_cpu_med=0.057 eng_cpu_p99=0.080 own_med=0.136 own_p99=0.179 frame_gpu_med=0.422 wall_med=0.677 prims=161600 draws=27 objects=53
+  i8 base view=cerca sun_shadow=False pass=2 gpu_med=0.401 gpu_p99=0.414 eng_cpu_med=0.062 eng_cpu_p99=0.099 own_med=0.144 own_p99=0.373 frame_gpu_med=0.422 wall_med=0.680 prims=161600 draws=27 objects=53
+RESULT i8 base view=cerca sun_shadow=False gpu_med=0.401 gpu_p99=0.459 gpu_med_range=0.401-0.405 eng_cpu_med=0.059 eng_cpu_p99=0.096 own_med=0.140 own_p99=0.263 frame_gpu_med=0.422 frame_gpu_p99=0.479 wall_med=0.680 prims=161600 draws=27
+  i8 colonists view=cerca sun_shadow=False pass=0 gpu_med=0.445 gpu_p99=0.454 eng_cpu_med=0.075 eng_cpu_p99=0.114 own_med=0.147 own_p99=0.200 frame_gpu_med=0.466 wall_med=0.763 prims=194680 draws=30 objects=56
+  i8 colonists view=cerca sun_shadow=False pass=1 gpu_med=0.445 gpu_p99=0.465 eng_cpu_med=0.074 eng_cpu_p99=0.126 own_med=0.147 own_p99=0.283 frame_gpu_med=0.466 wall_med=0.737 prims=194726 draws=30 objects=56
+  i8 colonists view=cerca sun_shadow=False pass=2 gpu_med=0.446 gpu_p99=0.451 eng_cpu_med=0.065 eng_cpu_p99=0.085 own_med=0.137 own_p99=0.188 frame_gpu_med=0.467 wall_med=0.726 prims=194726 draws=30 objects=56
+RESULT i8 colonists view=cerca sun_shadow=False gpu_med=0.445 gpu_p99=0.459 gpu_med_range=0.445-0.446 eng_cpu_med=0.074 eng_cpu_p99=0.124 own_med=0.147 own_p99=0.226 frame_gpu_med=0.466 frame_gpu_p99=0.480 wall_med=0.737 prims=194726 draws=30
+RESULT i8 view=cerca sun_shadow=False colonists_gpu_ms=0.044 own_cpu_med=0.147 own_cpu_p99=0.226 per_level=30/631/339
+  i8 base view=cerca sun_shadow=True pass=0 gpu_med=0.741 gpu_p99=0.753 eng_cpu_med=0.101 eng_cpu_p99=0.203 own_med=0.143 own_p99=0.285 frame_gpu_med=0.761 wall_med=1.068 prims=427880 draws=74 objects=53
+  i8 base view=cerca sun_shadow=True pass=1 gpu_med=0.741 gpu_p99=0.750 eng_cpu_med=0.105 eng_cpu_p99=0.143 own_med=0.145 own_p99=0.246 frame_gpu_med=0.761 wall_med=1.060 prims=427880 draws=74 objects=53
+  i8 base view=cerca sun_shadow=True pass=2 gpu_med=0.741 gpu_p99=0.752 eng_cpu_med=0.098 eng_cpu_p99=0.135 own_med=0.141 own_p99=0.192 frame_gpu_med=0.762 wall_med=1.076 prims=427880 draws=74 objects=53
+RESULT i8 base view=cerca sun_shadow=True gpu_med=0.741 gpu_p99=0.753 gpu_med_range=0.741-0.741 eng_cpu_med=0.101 eng_cpu_p99=0.163 own_med=0.143 own_p99=0.231 frame_gpu_med=0.761 frame_gpu_p99=0.775 wall_med=1.068 prims=427880 draws=74
+  i8 colonists view=cerca sun_shadow=True pass=0 gpu_med=0.805 gpu_p99=0.822 eng_cpu_med=0.110 eng_cpu_p99=0.199 own_med=0.142 own_p99=0.226 frame_gpu_med=0.827 wall_med=1.149 prims=470096 draws=81 objects=56
+  i8 colonists view=cerca sun_shadow=True pass=1 gpu_med=0.805 gpu_p99=0.812 eng_cpu_med=0.106 eng_cpu_p99=0.170 own_med=0.140 own_p99=0.215 frame_gpu_med=0.827 wall_med=1.179 prims=470050 draws=81 objects=56
+  i8 colonists view=cerca sun_shadow=True pass=2 gpu_med=0.805 gpu_p99=0.812 eng_cpu_med=0.107 eng_cpu_p99=0.222 own_med=0.139 own_p99=0.294 frame_gpu_med=0.827 wall_med=1.180 prims=470096 draws=81 objects=56
+RESULT i8 colonists view=cerca sun_shadow=True gpu_med=0.805 gpu_p99=0.814 gpu_med_range=0.805-0.805 eng_cpu_med=0.107 eng_cpu_p99=0.204 own_med=0.140 own_p99=0.240 frame_gpu_med=0.827 frame_gpu_p99=0.844 wall_med=1.179 prims=470096 draws=81
+RESULT i8 view=cerca sun_shadow=True colonists_gpu_ms=0.064 own_cpu_med=0.140 own_cpu_p99=0.240 per_level=31/633/336
+  i8 base view=media sun_shadow=False pass=0 gpu_med=0.451 gpu_p99=0.458 eng_cpu_med=0.060 eng_cpu_p99=0.096 own_med=0.127 own_p99=0.181 frame_gpu_med=0.471 wall_med=0.735 prims=123976 draws=24 objects=44
+  i8 base view=media sun_shadow=False pass=1 gpu_med=0.450 gpu_p99=0.455 eng_cpu_med=0.056 eng_cpu_p99=0.089 own_med=0.126 own_p99=0.196 frame_gpu_med=0.471 wall_med=0.729 prims=123976 draws=24 objects=44
+  i8 base view=media sun_shadow=False pass=2 gpu_med=0.450 gpu_p99=0.458 eng_cpu_med=0.057 eng_cpu_p99=0.141 own_med=0.130 own_p99=0.232 frame_gpu_med=0.470 wall_med=0.729 prims=123976 draws=24 objects=44
+RESULT i8 base view=media sun_shadow=False gpu_med=0.450 gpu_p99=0.458 gpu_med_range=0.450-0.451 eng_cpu_med=0.057 eng_cpu_p99=0.103 own_med=0.127 own_p99=0.207 frame_gpu_med=0.471 frame_gpu_p99=0.478 wall_med=0.729 prims=123976 draws=24
+  i8 colonists view=media sun_shadow=False pass=0 gpu_med=0.501 gpu_p99=0.515 eng_cpu_med=0.063 eng_cpu_p99=0.107 own_med=0.130 own_p99=0.186 frame_gpu_med=0.522 wall_med=0.788 prims=125976 draws=27 objects=47
+  i8 colonists view=media sun_shadow=False pass=1 gpu_med=0.501 gpu_p99=0.505 eng_cpu_med=0.062 eng_cpu_p99=0.103 own_med=0.129 own_p99=0.199 frame_gpu_med=0.522 wall_med=0.784 prims=125976 draws=27 objects=47
+  i8 colonists view=media sun_shadow=False pass=2 gpu_med=0.501 gpu_p99=0.524 eng_cpu_med=0.062 eng_cpu_p99=0.096 own_med=0.127 own_p99=0.198 frame_gpu_med=0.522 wall_med=0.784 prims=125976 draws=27 objects=47
+RESULT i8 colonists view=media sun_shadow=False gpu_med=0.501 gpu_p99=0.512 gpu_med_range=0.501-0.501 eng_cpu_med=0.062 eng_cpu_p99=0.103 own_med=0.129 own_p99=0.198 frame_gpu_med=0.522 frame_gpu_p99=0.541 wall_med=0.784 prims=125976 draws=27
+RESULT i8 view=media sun_shadow=False colonists_gpu_ms=0.051 own_cpu_med=0.129 own_cpu_p99=0.198 per_level=0/0/1000
+  i8 base view=media sun_shadow=True pass=0 gpu_med=0.635 gpu_p99=0.651 eng_cpu_med=0.085 eng_cpu_p99=0.113 own_med=0.128 own_p99=0.209 frame_gpu_med=0.656 wall_med=0.977 prims=169928 draws=37 objects=44
+  i8 base view=media sun_shadow=True pass=1 gpu_med=0.635 gpu_p99=0.641 eng_cpu_med=0.087 eng_cpu_p99=0.128 own_med=0.132 own_p99=0.205 frame_gpu_med=0.655 wall_med=0.970 prims=169928 draws=37 objects=44
+  i8 base view=media sun_shadow=True pass=2 gpu_med=0.636 gpu_p99=0.641 eng_cpu_med=0.094 eng_cpu_p99=0.141 own_med=0.134 own_p99=0.188 frame_gpu_med=0.656 wall_med=0.931 prims=169928 draws=37 objects=44
+RESULT i8 base view=media sun_shadow=True gpu_med=0.635 gpu_p99=0.642 gpu_med_range=0.635-0.636 eng_cpu_med=0.087 eng_cpu_p99=0.136 own_med=0.132 own_p99=0.207 frame_gpu_med=0.656 frame_gpu_p99=0.663 wall_med=0.970 prims=169928 draws=37
+  i8 colonists view=media sun_shadow=True pass=0 gpu_med=0.681 gpu_p99=0.689 eng_cpu_med=0.103 eng_cpu_p99=0.153 own_med=0.137 own_p99=0.197 frame_gpu_med=0.702 wall_med=0.984 prims=171928 draws=44 objects=47
+  i8 colonists view=media sun_shadow=True pass=1 gpu_med=0.681 gpu_p99=0.688 eng_cpu_med=0.091 eng_cpu_p99=0.132 own_med=0.131 own_p99=0.198 frame_gpu_med=0.702 wall_med=1.026 prims=171928 draws=44 objects=47
+  i8 colonists view=media sun_shadow=True pass=2 gpu_med=0.681 gpu_p99=0.688 eng_cpu_med=0.101 eng_cpu_p99=0.142 own_med=0.135 own_p99=0.191 frame_gpu_med=0.702 wall_med=0.979 prims=171928 draws=44 objects=47
+RESULT i8 colonists view=media sun_shadow=True gpu_med=0.681 gpu_p99=0.688 gpu_med_range=0.681-0.681 eng_cpu_med=0.101 eng_cpu_p99=0.142 own_med=0.135 own_p99=0.197 frame_gpu_med=0.702 frame_gpu_p99=0.710 wall_med=0.984 prims=171928 draws=44
+RESULT i8 view=media sun_shadow=True colonists_gpu_ms=0.046 own_cpu_med=0.135 own_cpu_p99=0.197 per_level=0/0/1000
+capture i8-colonos-cerca-0.png
+capture i8-colonos-cerca-1.png
+capture i8-colonos-cerca-2.png
+capture i8-colonos-cerca-3.png
+# done

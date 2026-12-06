@@ -1,0 +1,63 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=t9 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t9.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=121
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=85 build_ms=218 colour_compressed=False
+roads km=50.0 segments=2000 tiles=2387 tile_bytes=16384 tiles_mb=37.3 atlas=8192x4864 atlas_mb_with_mips=50.7 index_kb=61 ms_per_tile=0.049
+  t9 view=media cfg=normal mesh_size_read=48 mesh_lods_read=7 pass=0 gpu_med=0.478 gpu_p99=0.539 eng_cpu_med=0.059 eng_cpu_p99=0.121 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 wall_med=0.811 prims=123976 draws=24 objects=44
+  t9 view=media cfg=normal mesh_size_read=48 mesh_lods_read=7 pass=1 gpu_med=0.475 gpu_p99=0.484 eng_cpu_med=0.060 eng_cpu_p99=0.140 own_med=0.000 own_p99=0.000 frame_gpu_med=0.480 wall_med=0.770 prims=123976 draws=24 objects=44
+  t9 view=media cfg=normal mesh_size_read=48 mesh_lods_read=7 pass=2 gpu_med=0.475 gpu_p99=0.480 eng_cpu_med=0.059 eng_cpu_p99=0.111 own_med=0.000 own_p99=0.000 frame_gpu_med=0.480 wall_med=0.767 prims=123976 draws=24 objects=44
+RESULT t9 view=media cfg=normal mesh_size_read=48 mesh_lods_read=7 gpu_med=0.475 gpu_p99=0.538 gpu_med_range=0.475-0.478 eng_cpu_med=0.059 eng_cpu_p99=0.121 own_med=0.000 own_p99=0.000 frame_gpu_med=0.480 frame_gpu_p99=0.543 wall_med=0.770 prims=123976 draws=24
+RESULT t9 view=media cfg=normal gpu=0.475 saving_ms=0.000 prims=123976
+capture t9-media-normal.png
+  t9 view=media cfg=size32 mesh_size_read=32 mesh_lods_read=7 pass=0 gpu_med=0.428 gpu_p99=0.436 eng_cpu_med=0.063 eng_cpu_p99=0.101 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 wall_med=0.696 prims=52224 draws=16 objects=38
+  t9 view=media cfg=size32 mesh_size_read=32 mesh_lods_read=7 pass=1 gpu_med=0.428 gpu_p99=0.446 eng_cpu_med=0.061 eng_cpu_p99=0.119 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 wall_med=0.703 prims=52224 draws=16 objects=38
+  t9 view=media cfg=size32 mesh_size_read=32 mesh_lods_read=7 pass=2 gpu_med=0.428 gpu_p99=0.442 eng_cpu_med=0.061 eng_cpu_p99=0.172 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 wall_med=0.708 prims=52224 draws=16 objects=38
+RESULT t9 view=media cfg=size32 mesh_size_read=32 mesh_lods_read=7 gpu_med=0.428 gpu_p99=0.440 gpu_med_range=0.428-0.428 eng_cpu_med=0.061 eng_cpu_p99=0.121 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 frame_gpu_p99=0.447 wall_med=0.703 prims=52224 draws=16
+RESULT t9 view=media cfg=size32 gpu=0.428 saving_ms=0.047 prims=52224
+  t9 view=media cfg=size24 mesh_size_read=24 mesh_lods_read=7 pass=0 gpu_med=0.391 gpu_p99=0.403 eng_cpu_med=0.057 eng_cpu_p99=0.106 own_med=0.000 own_p99=0.000 frame_gpu_med=0.396 wall_med=0.659 prims=29632 draws=16 objects=37
+  t9 view=media cfg=size24 mesh_size_read=24 mesh_lods_read=7 pass=1 gpu_med=0.391 gpu_p99=0.407 eng_cpu_med=0.059 eng_cpu_p99=0.106 own_med=0.000 own_p99=0.000 frame_gpu_med=0.396 wall_med=0.665 prims=29632 draws=16 objects=37
+  t9 view=media cfg=size24 mesh_size_read=24 mesh_lods_read=7 pass=2 gpu_med=0.391 gpu_p99=0.409 eng_cpu_med=0.063 eng_cpu_p99=0.085 own_med=0.000 own_p99=0.000 frame_gpu_med=0.397 wall_med=0.658 prims=29632 draws=16 objects=37
+RESULT t9 view=media cfg=size24 mesh_size_read=24 mesh_lods_read=7 gpu_med=0.391 gpu_p99=0.408 gpu_med_range=0.391-0.391 eng_cpu_med=0.059 eng_cpu_p99=0.104 own_med=0.000 own_p99=0.000 frame_gpu_med=0.396 frame_gpu_p99=0.414 wall_med=0.659 prims=29632 draws=16
+RESULT t9 view=media cfg=size24 gpu=0.391 saving_ms=0.084 prims=29632
+capture t9-media-size24.png
+  t9 view=media cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 pass=0 gpu_med=0.428 gpu_p99=0.437 eng_cpu_med=0.063 eng_cpu_p99=0.124 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 wall_med=0.715 prims=52224 draws=16 objects=38
+  t9 view=media cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 pass=1 gpu_med=0.428 gpu_p99=0.434 eng_cpu_med=0.060 eng_cpu_p99=0.086 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 wall_med=0.715 prims=52224 draws=16 objects=38
+  t9 view=media cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 pass=2 gpu_med=0.428 gpu_p99=0.442 eng_cpu_med=0.059 eng_cpu_p99=0.087 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 wall_med=0.704 prims=52224 draws=16 objects=38
+RESULT t9 view=media cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 gpu_med=0.428 gpu_p99=0.440 gpu_med_range=0.428-0.428 eng_cpu_med=0.060 eng_cpu_p99=0.103 own_med=0.000 own_p99=0.000 frame_gpu_med=0.433 frame_gpu_p99=0.447 wall_med=0.715 prims=52224 draws=16
+RESULT t9 view=media cfg=size32-road300 gpu=0.428 saving_ms=0.047 prims=52224
+capture t9-media-size32-road300.png
+  t9 view=media cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 pass=0 gpu_med=0.394 gpu_p99=0.408 eng_cpu_med=0.056 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.399 wall_med=0.666 prims=43232 draws=12 objects=32
+  t9 view=media cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 pass=1 gpu_med=0.394 gpu_p99=0.413 eng_cpu_med=0.056 eng_cpu_p99=0.110 own_med=0.000 own_p99=0.000 frame_gpu_med=0.399 wall_med=0.664 prims=43232 draws=12 objects=32
+  t9 view=media cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 pass=2 gpu_med=0.394 gpu_p99=0.398 eng_cpu_med=0.055 eng_cpu_p99=0.107 own_med=0.000 own_p99=0.000 frame_gpu_med=0.399 wall_med=0.666 prims=43232 draws=12 objects=32
+RESULT t9 view=media cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 gpu_med=0.394 gpu_p99=0.409 gpu_med_range=0.394-0.394 eng_cpu_med=0.056 eng_cpu_p99=0.106 own_med=0.000 own_p99=0.000 frame_gpu_med=0.399 frame_gpu_p99=0.413 wall_med=0.666 prims=43232 draws=12
+RESULT t9 view=media cfg=lods6-size32 gpu=0.394 saving_ms=0.081 prims=43232
+  t9 view=lejos cfg=normal mesh_size_read=48 mesh_lods_read=7 pass=0 gpu_med=0.494 gpu_p99=0.510 eng_cpu_med=0.063 eng_cpu_p99=0.092 own_med=0.000 own_p99=0.000 frame_gpu_med=0.499 wall_med=0.775 prims=61984 draws=13 objects=22
+  t9 view=lejos cfg=normal mesh_size_read=48 mesh_lods_read=7 pass=1 gpu_med=0.494 gpu_p99=0.501 eng_cpu_med=0.056 eng_cpu_p99=0.095 own_med=0.000 own_p99=0.000 frame_gpu_med=0.499 wall_med=0.793 prims=61984 draws=13 objects=22
+  t9 view=lejos cfg=normal mesh_size_read=48 mesh_lods_read=7 pass=2 gpu_med=0.494 gpu_p99=0.498 eng_cpu_med=0.055 eng_cpu_p99=0.089 own_med=0.000 own_p99=0.000 frame_gpu_med=0.499 wall_med=0.786 prims=61984 draws=13 objects=22
+RESULT t9 view=lejos cfg=normal mesh_size_read=48 mesh_lods_read=7 gpu_med=0.494 gpu_p99=0.507 gpu_med_range=0.494-0.494 eng_cpu_med=0.056 eng_cpu_p99=0.095 own_med=0.000 own_p99=0.000 frame_gpu_med=0.499 frame_gpu_p99=0.512 wall_med=0.786 prims=61984 draws=13
+RESULT t9 view=lejos cfg=normal gpu=0.494 saving_ms=0.000 prims=61984
+capture t9-lejos-normal.png
+  t9 view=lejos cfg=size32 mesh_size_read=32 mesh_lods_read=7 pass=0 gpu_med=0.410 gpu_p99=0.430 eng_cpu_med=0.062 eng_cpu_p99=0.098 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 wall_med=0.705 prims=24736 draws=13 objects=19
+  t9 view=lejos cfg=size32 mesh_size_read=32 mesh_lods_read=7 pass=1 gpu_med=0.410 gpu_p99=0.423 eng_cpu_med=0.053 eng_cpu_p99=0.101 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 wall_med=0.676 prims=24736 draws=13 objects=19
+  t9 view=lejos cfg=size32 mesh_size_read=32 mesh_lods_read=7 pass=2 gpu_med=0.410 gpu_p99=0.420 eng_cpu_med=0.055 eng_cpu_p99=0.109 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 wall_med=0.680 prims=24736 draws=13 objects=19
+RESULT t9 view=lejos cfg=size32 mesh_size_read=32 mesh_lods_read=7 gpu_med=0.410 gpu_p99=0.423 gpu_med_range=0.410-0.410 eng_cpu_med=0.055 eng_cpu_p99=0.104 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 frame_gpu_p99=0.429 wall_med=0.680 prims=24736 draws=13
+RESULT t9 view=lejos cfg=size32 gpu=0.410 saving_ms=0.084 prims=24736
+  t9 view=lejos cfg=size24 mesh_size_read=24 mesh_lods_read=7 pass=0 gpu_med=0.369 gpu_p99=0.382 eng_cpu_med=0.052 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.374 wall_med=0.632 prims=12448 draws=10 objects=17
+  t9 view=lejos cfg=size24 mesh_size_read=24 mesh_lods_read=7 pass=1 gpu_med=0.369 gpu_p99=0.387 eng_cpu_med=0.056 eng_cpu_p99=0.080 own_med=0.000 own_p99=0.000 frame_gpu_med=0.374 wall_med=0.641 prims=12448 draws=10 objects=17
+  t9 view=lejos cfg=size24 mesh_size_read=24 mesh_lods_read=7 pass=2 gpu_med=0.369 gpu_p99=0.392 eng_cpu_med=0.059 eng_cpu_p99=0.072 own_med=0.000 own_p99=0.000 frame_gpu_med=0.374 wall_med=0.643 prims=12448 draws=10 objects=17
+RESULT t9 view=lejos cfg=size24 mesh_size_read=24 mesh_lods_read=7 gpu_med=0.369 gpu_p99=0.389 gpu_med_range=0.369-0.369 eng_cpu_med=0.056 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.374 frame_gpu_p99=0.394 wall_med=0.641 prims=12448 draws=10
+RESULT t9 view=lejos cfg=size24 gpu=0.369 saving_ms=0.125 prims=12448
+capture t9-lejos-size24.png
+  t9 view=lejos cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 pass=0 gpu_med=0.668 gpu_p99=0.686 eng_cpu_med=0.056 eng_cpu_p99=0.134 own_med=0.000 own_p99=0.000 frame_gpu_med=0.674 wall_med=1.070 prims=24736 draws=13 objects=19
+  t9 view=lejos cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 pass=1 gpu_med=0.410 gpu_p99=0.423 eng_cpu_med=0.054 eng_cpu_p99=0.101 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 wall_med=0.676 prims=24736 draws=13 objects=19
+  t9 view=lejos cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 pass=2 gpu_med=0.410 gpu_p99=0.423 eng_cpu_med=0.054 eng_cpu_p99=0.107 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 wall_med=0.675 prims=24736 draws=13 objects=19
+RESULT t9 view=lejos cfg=size32-road300 mesh_size_read=32 mesh_lods_read=7 gpu_med=0.410 gpu_p99=0.675 gpu_med_range=0.410-0.668 eng_cpu_med=0.054 eng_cpu_p99=0.111 own_med=0.000 own_p99=0.000 frame_gpu_med=0.415 frame_gpu_p99=0.682 wall_med=0.676 prims=24736 draws=13
+RESULT t9 view=lejos cfg=size32-road300 gpu=0.410 saving_ms=0.084 prims=24736
+capture t9-lejos-size32-road300.png
+  t9 view=lejos cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 pass=0 gpu_med=0.221 gpu_p99=0.223 eng_cpu_med=0.051 eng_cpu_p99=0.075 own_med=0.000 own_p99=0.000 frame_gpu_med=0.226 wall_med=0.479 prims=14672 draws=7 objects=11
+  t9 view=lejos cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 pass=1 gpu_med=0.221 gpu_p99=0.226 eng_cpu_med=0.054 eng_cpu_p99=0.078 own_med=0.000 own_p99=0.000 frame_gpu_med=0.226 wall_med=0.480 prims=14672 draws=7 objects=11
+  t9 view=lejos cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 pass=2 gpu_med=0.221 gpu_p99=0.223 eng_cpu_med=0.057 eng_cpu_p99=0.069 own_med=0.000 own_p99=0.000 frame_gpu_med=0.226 wall_med=0.483 prims=14672 draws=7 objects=11
+RESULT t9 view=lejos cfg=lods6-size32 mesh_size_read=32 mesh_lods_read=6 gpu_med=0.221 gpu_p99=0.223 gpu_med_range=0.221-0.221 eng_cpu_med=0.054 eng_cpu_p99=0.077 own_med=0.000 own_p99=0.000 frame_gpu_med=0.226 frame_gpu_p99=0.229 wall_med=0.480 prims=14672 draws=7
+RESULT t9 view=lejos cfg=lods6-size32 gpu=0.221 saving_ms=0.273 prims=14672
+# done

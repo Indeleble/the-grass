@@ -1,0 +1,18 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=i2 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-i2.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=123
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=83 build_ms=218 colour_compressed=False
+plants count=100000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=97 tris_levels_tree=216/34/4 shrub=120/20/4
+RESULT i2 plants=100000 block_m=64 plants_per_block_mean=25 rebuild_us_med=9.3 rebuild_us_p99=17.2 blocks_per_ms_med=107.5 blocks_per_ms_p99=58.1 samples=1701
+  i2 plants=100000 2-blocks-per-frame pass=0 gpu_med=0.568 gpu_p99=0.642 eng_cpu_med=1.199 eng_cpu_p99=1.573 own_med=0.031 own_p99=0.076 frame_gpu_med=0.576 wall_med=1.724 prims=219024 draws=1806 objects=1826
+  i2 plants=100000 2-blocks-per-frame pass=1 gpu_med=0.551 gpu_p99=0.578 eng_cpu_med=1.193 eng_cpu_p99=1.550 own_med=0.026 own_p99=0.043 frame_gpu_med=0.558 wall_med=1.696 prims=219024 draws=1806 objects=1826
+  i2 plants=100000 2-blocks-per-frame pass=2 gpu_med=0.547 gpu_p99=0.574 eng_cpu_med=1.146 eng_cpu_p99=1.617 own_med=0.027 own_p99=0.038 frame_gpu_med=0.554 wall_med=1.665 prims=219024 draws=1806 objects=1826
+RESULT i2 plants=100000 2-blocks-per-frame gpu_med=0.551 gpu_p99=0.636 gpu_med_range=0.547-0.568 eng_cpu_med=1.193 eng_cpu_p99=1.608 own_med=0.027 own_p99=0.070 frame_gpu_med=0.558 frame_gpu_p99=0.647 wall_med=1.696 prims=219024 draws=1806
+plants count=1000000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=286 tris_levels_tree=216/34/4 shrub=120/20/4
+RESULT i2 plants=1000000 block_m=64 plants_per_block_mean=252 rebuild_us_med=39.7 rebuild_us_p99=63.5 blocks_per_ms_med=25.2 blocks_per_ms_p99=15.7 samples=1701
+  i2 plants=1000000 2-blocks-per-frame pass=0 gpu_med=1.273 gpu_p99=1.932 eng_cpu_med=1.103 eng_cpu_p99=1.400 own_med=0.121 own_p99=0.171 frame_gpu_med=1.286 wall_med=1.687 prims=1094440 draws=1806 objects=1826
+  i2 plants=1000000 2-blocks-per-frame pass=1 gpu_med=1.060 gpu_p99=1.078 eng_cpu_med=1.108 eng_cpu_p99=1.351 own_med=0.120 own_p99=0.186 frame_gpu_med=1.073 wall_med=1.696 prims=1094440 draws=1806 objects=1826
+  i2 plants=1000000 2-blocks-per-frame pass=2 gpu_med=1.057 gpu_p99=1.076 eng_cpu_med=1.134 eng_cpu_p99=1.500 own_med=0.121 own_p99=0.204 frame_gpu_med=1.070 wall_med=1.727 prims=1094440 draws=1806 objects=1826
+RESULT i2 plants=1000000 2-blocks-per-frame gpu_med=1.060 gpu_p99=1.917 gpu_med_range=1.057-1.273 eng_cpu_med=1.108 eng_cpu_p99=1.422 own_med=0.121 own_p99=0.186 frame_gpu_med=1.073 frame_gpu_p99=1.932 wall_med=1.696 prims=1094440 draws=1806
+# done

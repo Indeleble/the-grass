@@ -1,0 +1,9 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=t6 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t6-4km.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas size-km=4
+valley size_m=4000 cells=4000000 gen_ms=122
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=86 build_ms=217 colour_compressed=False
+RESULT t6 size_m=4000 build_to_first_frame_s=0.248 convert_ms=14 add_regions_and_update_ms=86
+RESULT t7 size_m=4000 video_mem_mb=149 texture_mem_mb=107 static_mem_mb=64 (static includes the replica arrays: 23 MB)
+capture t6-4km-lejos.png
+# done

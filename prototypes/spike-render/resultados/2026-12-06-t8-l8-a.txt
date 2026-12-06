@@ -1,0 +1,264 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=full out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t8-l8-a.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=134
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=16 add_regions_ms=89 build_ms=235 colour_compressed=False
+roads km=50.0 segments=2000 tiles=2387 tile_bytes=16384 tiles_mb=37.3 atlas=8192x4864 atlas_mb_with_mips=50.7 index_kb=61 ms_per_tile=0.053
+plants count=100000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=110 tris_levels_tree=216/34/4 shrub=120/20/4
+colonists n=1000 tris_near=72 tris_mid=48 vat=144x64
+  t8 view=media weather=seco level=0 full pass=0 gpu_med=1.110 gpu_p99=1.142 eng_cpu_med=1.449 eng_cpu_p99=2.279 own_med=0.448 own_p99=0.695 frame_gpu_med=1.132 wall_med=2.469 prims=1428084 draws=1836 objects=1836
+  t8 view=media weather=seco level=0 full pass=1 gpu_med=1.112 gpu_p99=1.136 eng_cpu_med=1.449 eng_cpu_p99=2.282 own_med=0.434 own_p99=0.712 frame_gpu_med=1.133 wall_med=2.450 prims=1421076 draws=1835 objects=1836
+  t8 view=media weather=seco level=0 full pass=2 gpu_med=1.109 gpu_p99=1.133 eng_cpu_med=1.438 eng_cpu_p99=2.487 own_med=0.451 own_p99=0.707 frame_gpu_med=1.130 wall_med=2.454 prims=1420276 draws=1833 objects=1836
+RESULT t8 view=media weather=seco level=0 full gpu_med=1.110 gpu_p99=1.137 gpu_med_range=1.109-1.112 eng_cpu_med=1.449 eng_cpu_p99=2.377 own_med=0.448 own_p99=0.712 frame_gpu_med=1.132 frame_gpu_p99=1.160 wall_med=2.454 prims=1420276 draws=1833
+RESULT t8 view=media weather=seco level=0 frame_gpu=1.132 frame_gpu_p99=1.160 viewport_gpu=1.110 own_cpu_med=0.448 own_cpu_p99=0.712 engine_cpu_med=1.449 engine_cpu_p99=2.377 wall_med=2.454
+  t8 view=media weather=lluvia level=0 full pass=0 gpu_med=1.113 gpu_p99=4.410 eng_cpu_med=1.475 eng_cpu_p99=2.513 own_med=0.438 own_p99=0.844 frame_gpu_med=1.153 wall_med=2.546 prims=1452508 draws=1831 objects=1837
+  t8 view=media weather=lluvia level=0 full pass=1 gpu_med=1.126 gpu_p99=4.467 eng_cpu_med=1.427 eng_cpu_p99=2.235 own_med=0.419 own_p99=0.648 frame_gpu_med=1.171 wall_med=2.415 prims=1454084 draws=1833 objects=1837
+  t8 view=media weather=lluvia level=0 full pass=2 gpu_med=1.108 gpu_p99=1.132 eng_cpu_med=1.427 eng_cpu_p99=2.084 own_med=0.425 own_p99=0.573 frame_gpu_med=1.150 wall_med=2.431 prims=1459492 draws=1834 objects=1837
+RESULT t8 view=media weather=lluvia level=0 full gpu_med=1.113 gpu_p99=4.409 gpu_med_range=1.108-1.126 eng_cpu_med=1.427 eng_cpu_p99=2.421 own_med=0.425 own_p99=0.739 frame_gpu_med=1.153 frame_gpu_p99=4.601 wall_med=2.431 prims=1459492 draws=1834
+RESULT t8 view=media weather=lluvia level=0 frame_gpu=1.153 frame_gpu_p99=4.601 viewport_gpu=1.113 own_cpu_med=0.425 own_cpu_p99=0.739 engine_cpu_med=1.427 engine_cpu_p99=2.421 wall_med=2.431
+capture t8-media-lluvia.png
+  t8 view=media weather=lluvia without=terreno+caminos pass=0 gpu_med=0.542 gpu_p99=0.564 eng_cpu_med=1.409 eng_cpu_p99=2.250 own_med=0.427 own_p99=0.728 frame_gpu_med=0.584 wall_med=2.392 prims=1295756 draws=1797 objects=1793
+  t8 view=media weather=lluvia without=terreno+caminos pass=1 gpu_med=0.586 gpu_p99=0.614 eng_cpu_med=1.411 eng_cpu_p99=1.979 own_med=0.425 own_p99=0.588 frame_gpu_med=0.629 wall_med=2.390 prims=1295756 draws=1797 objects=1793
+RESULT t8 view=media weather=lluvia without=terreno+caminos gpu_med=0.586 gpu_p99=0.610 gpu_med_range=0.542-0.586 eng_cpu_med=1.411 eng_cpu_p99=2.175 own_med=0.427 own_p99=0.644 frame_gpu_med=0.629 frame_gpu_p99=0.700 wall_med=2.392 prims=1295756 draws=1797
+RESULT t8part view=media weather=lluvia level=0 part=terreno+caminos gpu_ms=0.524 own_cpu_ms=-0.002 engine_cpu_ms=0.016
+  t8 view=media weather=lluvia without=caminos pass=0 gpu_med=1.107 gpu_p99=1.123 eng_cpu_med=1.480 eng_cpu_p99=2.371 own_med=0.439 own_p99=0.637 frame_gpu_med=1.150 wall_med=2.509 prims=1478852 draws=1839 objects=1837
+  t8 view=media weather=lluvia without=caminos pass=1 gpu_med=1.108 gpu_p99=1.127 eng_cpu_med=1.494 eng_cpu_p99=2.394 own_med=0.442 own_p99=0.589 frame_gpu_med=1.151 wall_med=2.513 prims=1474500 draws=1837 objects=1837
+RESULT t8 view=media weather=lluvia without=caminos gpu_med=1.108 gpu_p99=1.127 gpu_med_range=1.107-1.108 eng_cpu_med=1.494 eng_cpu_p99=2.394 own_med=0.442 own_p99=0.624 frame_gpu_med=1.151 frame_gpu_p99=1.212 wall_med=2.513 prims=1474500 draws=1837
+RESULT t8part view=media weather=lluvia level=0 part=caminos gpu_ms=0.002 own_cpu_ms=-0.017 engine_cpu_ms=-0.067
+  t8 view=media weather=lluvia without=plantas pass=0 gpu_med=1.050 gpu_p99=1.069 eng_cpu_med=0.174 eng_cpu_p99=0.232 own_med=0.407 own_p99=0.546 frame_gpu_med=1.091 wall_med=1.411 prims=1379452 draws=55 objects=55
+  t8 view=media weather=lluvia without=plantas pass=1 gpu_med=1.050 gpu_p99=1.067 eng_cpu_med=0.158 eng_cpu_p99=0.268 own_med=0.379 own_p99=0.540 frame_gpu_med=1.091 wall_med=1.427 prims=1374044 draws=53 objects=55
+RESULT t8 view=media weather=lluvia without=plantas gpu_med=1.050 gpu_p99=1.068 gpu_med_range=1.050-1.050 eng_cpu_med=0.174 eng_cpu_p99=0.265 own_med=0.407 own_p99=0.546 frame_gpu_med=1.091 frame_gpu_p99=1.150 wall_med=1.427 prims=1374044 draws=53
+RESULT t8part view=media weather=lluvia level=0 part=plantas gpu_ms=0.062 own_cpu_ms=0.018 engine_cpu_ms=1.253
+  t8 view=media weather=lluvia without=colonos pass=0 gpu_med=1.126 gpu_p99=1.154 eng_cpu_med=1.522 eng_cpu_p99=2.406 own_med=0.470 own_p99=0.684 frame_gpu_med=1.167 wall_med=2.606 prims=1462484 draws=1829 objects=1834
+  t8 view=media weather=lluvia without=colonos pass=1 gpu_med=1.121 gpu_p99=1.146 eng_cpu_med=1.505 eng_cpu_p99=2.591 own_med=0.461 own_p99=0.684 frame_gpu_med=1.163 wall_med=2.567 prims=1457492 draws=1826 objects=1834
+RESULT t8 view=media weather=lluvia without=colonos gpu_med=1.126 gpu_p99=1.150 gpu_med_range=1.121-1.126 eng_cpu_med=1.522 eng_cpu_p99=2.432 own_med=0.470 own_p99=0.684 frame_gpu_med=1.167 frame_gpu_p99=1.235 wall_med=2.606 prims=1457492 draws=1826
+RESULT t8part view=media weather=lluvia level=0 part=colonos gpu_ms=-0.014 own_cpu_ms=-0.044 engine_cpu_ms=-0.095
+  t8 view=media weather=lluvia without=sombras pass=0 gpu_med=0.928 gpu_p99=0.960 eng_cpu_med=1.341 eng_cpu_p99=2.105 own_med=0.441 own_p99=0.592 frame_gpu_med=0.970 wall_med=2.332 prims=1419732 draws=1817 objects=1837
+  t8 view=media weather=lluvia without=sombras pass=1 gpu_med=0.929 gpu_p99=0.966 eng_cpu_med=1.331 eng_cpu_p99=2.110 own_med=0.427 own_p99=0.590 frame_gpu_med=0.973 wall_med=2.307 prims=1419732 draws=1817 objects=1837
+RESULT t8 view=media weather=lluvia without=sombras gpu_med=0.929 gpu_p99=0.964 gpu_med_range=0.928-0.929 eng_cpu_med=1.341 eng_cpu_p99=2.110 own_med=0.441 own_p99=0.592 frame_gpu_med=0.973 frame_gpu_p99=1.048 wall_med=2.332 prims=1419732 draws=1817
+RESULT t8part view=media weather=lluvia level=0 part=sombras gpu_ms=0.180 own_cpu_ms=-0.015 engine_cpu_ms=0.086
+  t8 view=media weather=lluvia without=cielo pass=0 gpu_med=1.128 gpu_p99=1.152 eng_cpu_med=1.487 eng_cpu_p99=2.405 own_med=0.446 own_p99=0.722 frame_gpu_med=1.169 wall_med=2.528 prims=1468292 draws=1837 objects=1837
+  t8 view=media weather=lluvia without=cielo pass=1 gpu_med=1.126 gpu_p99=1.142 eng_cpu_med=1.439 eng_cpu_p99=2.343 own_med=0.441 own_p99=0.607 frame_gpu_med=1.168 wall_med=2.465 prims=1461092 draws=1835 objects=1837
+RESULT t8 view=media weather=lluvia without=cielo gpu_med=1.128 gpu_p99=1.148 gpu_med_range=1.126-1.128 eng_cpu_med=1.487 eng_cpu_p99=2.347 own_med=0.446 own_p99=0.684 frame_gpu_med=1.169 frame_gpu_p99=1.234 wall_med=2.528 prims=1461092 draws=1835
+RESULT t8part view=media weather=lluvia level=0 part=cielo gpu_ms=-0.016 own_cpu_ms=-0.021 engine_cpu_ms=-0.060
+  t8 view=media weather=lluvia without=niebla pass=0 gpu_med=1.120 gpu_p99=1.141 eng_cpu_med=1.491 eng_cpu_p99=2.338 own_med=0.461 own_p99=0.721 frame_gpu_med=1.161 wall_med=2.565 prims=1473700 draws=1835 objects=1837
+  t8 view=media weather=lluvia without=niebla pass=1 gpu_med=1.120 gpu_p99=1.144 eng_cpu_med=1.531 eng_cpu_p99=2.512 own_med=0.469 own_p99=0.755 frame_gpu_med=1.161 wall_med=2.642 prims=1469092 draws=1834 objects=1837
+RESULT t8 view=media weather=lluvia without=niebla gpu_med=1.120 gpu_p99=1.143 gpu_med_range=1.120-1.120 eng_cpu_med=1.531 eng_cpu_p99=2.389 own_med=0.469 own_p99=0.755 frame_gpu_med=1.161 frame_gpu_p99=1.229 wall_med=2.642 prims=1469092 draws=1834
+RESULT t8part view=media weather=lluvia level=0 part=niebla gpu_ms=-0.008 own_cpu_ms=-0.044 engine_cpu_ms=-0.104
+  t8 view=media weather=lluvia without=lluvia pass=0 gpu_med=1.112 gpu_p99=1.131 eng_cpu_med=1.510 eng_cpu_p99=2.578 own_med=0.471 own_p99=0.752 frame_gpu_med=1.133 wall_med=2.577 prims=1426716 draws=1832 objects=1836
+  t8 view=media weather=lluvia without=lluvia pass=1 gpu_med=1.110 gpu_p99=1.129 eng_cpu_med=1.514 eng_cpu_p99=2.270 own_med=0.484 own_p99=0.612 frame_gpu_med=1.131 wall_med=2.616 prims=1426716 draws=1831 objects=1836
+RESULT t8 view=media weather=lluvia without=lluvia gpu_med=1.112 gpu_p99=1.131 gpu_med_range=1.110-1.112 eng_cpu_med=1.514 eng_cpu_p99=2.476 own_med=0.484 own_p99=0.736 frame_gpu_med=1.133 frame_gpu_p99=1.153 wall_med=2.616 prims=1426716 draws=1831
+RESULT t8part view=media weather=lluvia level=0 part=lluvia gpu_ms=0.020 own_cpu_ms=-0.058 engine_cpu_ms=-0.087
+  t8 view=media weather=lluvia without=superficie-agua pass=0 gpu_med=0.997 gpu_p99=1.018 eng_cpu_med=1.431 eng_cpu_p99=2.352 own_med=0.445 own_p99=0.755 frame_gpu_med=1.040 wall_med=2.463 prims=938220 draws=1831 objects=1836
+  t8 view=media weather=lluvia without=superficie-agua pass=1 gpu_med=0.995 gpu_p99=1.018 eng_cpu_med=1.411 eng_cpu_p99=2.171 own_med=0.433 own_p99=0.710 frame_gpu_med=1.039 wall_med=2.414 prims=939796 draws=1834 objects=1836
+RESULT t8 view=media weather=lluvia without=superficie-agua gpu_med=0.997 gpu_p99=1.018 gpu_med_range=0.995-0.997 eng_cpu_med=1.431 eng_cpu_p99=2.327 own_med=0.445 own_p99=0.736 frame_gpu_med=1.040 frame_gpu_p99=1.106 wall_med=2.463 prims=939796 draws=1834
+RESULT t8part view=media weather=lluvia level=0 part=superficie-agua gpu_ms=0.113 own_cpu_ms=-0.020 engine_cpu_ms=-0.004
+  t8 view=media weather=lluvia without=interfaz(iconos+contorno+fantasma) pass=0 gpu_med=0.992 gpu_p99=1.016 eng_cpu_med=1.398 eng_cpu_p99=2.293 own_med=0.437 own_p99=0.607 frame_gpu_med=1.035 wall_med=2.388 prims=832064 draws=1832 objects=1831
+  t8 view=media weather=lluvia without=interfaz(iconos+contorno+fantasma) pass=1 gpu_med=0.990 gpu_p99=1.010 eng_cpu_med=1.371 eng_cpu_p99=2.113 own_med=0.438 own_p99=0.703 frame_gpu_med=1.033 wall_med=2.362 prims=831264 draws=1831 objects=1831
+RESULT t8 view=media weather=lluvia without=interfaz(iconos+contorno+fantasma) gpu_med=0.992 gpu_p99=1.015 gpu_med_range=0.990-0.992 eng_cpu_med=1.398 eng_cpu_p99=2.214 own_med=0.438 own_p99=0.683 frame_gpu_med=1.035 frame_gpu_p99=1.100 wall_med=2.388 prims=831264 draws=1831
+RESULT t8part view=media weather=lluvia level=0 part=interfaz(iconos+contorno+fantasma) gpu_ms=0.118 own_cpu_ms=-0.013 engine_cpu_ms=0.029
+  t8 view=media weather=tormenta level=0 full pass=0 gpu_med=0.938 gpu_p99=0.970 eng_cpu_med=1.699 eng_cpu_p99=2.096 own_med=0.515 own_p99=0.634 frame_gpu_med=0.992 wall_med=3.036 prims=1459732 draws=1817 objects=1837
+  t8 view=media weather=tormenta level=0 full pass=1 gpu_med=0.945 gpu_p99=0.985 eng_cpu_med=1.312 eng_cpu_p99=1.985 own_med=0.428 own_p99=0.564 frame_gpu_med=1.001 wall_med=2.285 prims=1459732 draws=1817 objects=1837
+  t8 view=media weather=tormenta level=0 full pass=2 gpu_med=0.942 gpu_p99=0.977 eng_cpu_med=1.361 eng_cpu_p99=2.142 own_med=0.457 own_p99=0.693 frame_gpu_med=0.997 wall_med=2.360 prims=1459732 draws=1817 objects=1837
+RESULT t8 view=media weather=tormenta level=0 full gpu_med=0.942 gpu_p99=0.978 gpu_med_range=0.938-0.945 eng_cpu_med=1.361 eng_cpu_p99=2.118 own_med=0.457 own_p99=0.634 frame_gpu_med=0.997 frame_gpu_p99=1.124 wall_med=2.360 prims=1459732 draws=1817
+RESULT t8 view=media weather=tormenta level=0 frame_gpu=0.997 frame_gpu_p99=1.124 viewport_gpu=0.942 own_cpu_med=0.457 own_cpu_p99=0.634 engine_cpu_med=1.361 engine_cpu_p99=2.118 wall_med=2.360
+  t8 view=media weather=tormenta without=terreno+caminos pass=0 gpu_med=0.523 gpu_p99=0.546 eng_cpu_med=1.462 eng_cpu_p99=2.237 own_med=0.485 own_p99=0.664 frame_gpu_med=0.577 wall_med=2.619 prims=1335756 draws=1793 objects=1793
+  t8 view=media weather=tormenta without=terreno+caminos pass=1 gpu_med=0.529 gpu_p99=0.685 eng_cpu_med=1.493 eng_cpu_p99=2.241 own_med=0.503 own_p99=0.731 frame_gpu_med=0.590 wall_med=2.615 prims=1335756 draws=1793 objects=1793
+RESULT t8 view=media weather=tormenta without=terreno+caminos gpu_med=0.529 gpu_p99=0.679 gpu_med_range=0.523-0.529 eng_cpu_med=1.493 eng_cpu_p99=2.241 own_med=0.503 own_p99=0.716 frame_gpu_med=0.590 frame_gpu_p99=0.865 wall_med=2.619 prims=1335756 draws=1793
+RESULT t8part view=media weather=tormenta level=0 part=terreno+caminos gpu_ms=0.407 own_cpu_ms=-0.046 engine_cpu_ms=-0.132
+  t8 view=media weather=tormenta without=caminos pass=0 gpu_med=0.920 gpu_p99=0.953 eng_cpu_med=1.327 eng_cpu_p99=2.154 own_med=0.429 own_p99=0.591 frame_gpu_med=0.976 wall_med=2.302 prims=1459732 draws=1817 objects=1837
+  t8 view=media weather=tormenta without=caminos pass=1 gpu_med=0.922 gpu_p99=0.954 eng_cpu_med=1.315 eng_cpu_p99=1.921 own_med=0.420 own_p99=0.564 frame_gpu_med=0.978 wall_med=2.279 prims=1459732 draws=1817 objects=1837
+RESULT t8 view=media weather=tormenta without=caminos gpu_med=0.922 gpu_p99=0.954 gpu_med_range=0.920-0.922 eng_cpu_med=1.327 eng_cpu_p99=2.124 own_med=0.429 own_p99=0.591 frame_gpu_med=0.978 frame_gpu_p99=1.104 wall_med=2.302 prims=1459732 draws=1817
+RESULT t8part view=media weather=tormenta level=0 part=caminos gpu_ms=0.019 own_cpu_ms=0.028 engine_cpu_ms=0.034
+  t8 view=media weather=tormenta without=plantas pass=0 gpu_med=0.881 gpu_p99=0.902 eng_cpu_med=0.151 eng_cpu_p99=0.203 own_med=0.416 own_p99=0.598 frame_gpu_med=0.936 wall_med=1.243 prims=1364684 draws=35 objects=55
+  t8 view=media weather=tormenta without=plantas pass=1 gpu_med=0.881 gpu_p99=0.904 eng_cpu_med=0.123 eng_cpu_p99=0.166 own_med=0.378 own_p99=0.533 frame_gpu_med=0.936 wall_med=1.233 prims=1364684 draws=35 objects=55
+RESULT t8 view=media weather=tormenta without=plantas gpu_med=0.881 gpu_p99=0.904 gpu_med_range=0.881-0.881 eng_cpu_med=0.151 eng_cpu_p99=0.194 own_med=0.416 own_p99=0.595 frame_gpu_med=0.936 frame_gpu_p99=1.049 wall_med=1.243 prims=1364684 draws=35
+RESULT t8part view=media weather=tormenta level=0 part=plantas gpu_ms=0.061 own_cpu_ms=0.041 engine_cpu_ms=1.210
+  t8 view=media weather=tormenta without=colonos pass=0 gpu_med=0.947 gpu_p99=0.979 eng_cpu_med=1.317 eng_cpu_p99=2.066 own_med=0.428 own_p99=0.583 frame_gpu_med=1.001 wall_med=2.292 prims=1457732 draws=1814 objects=1834
+  t8 view=media weather=tormenta without=colonos pass=1 gpu_med=0.947 gpu_p99=0.987 eng_cpu_med=1.308 eng_cpu_p99=1.948 own_med=0.422 own_p99=0.577 frame_gpu_med=1.002 wall_med=2.269 prims=1457732 draws=1814 objects=1834
+RESULT t8 view=media weather=tormenta without=colonos gpu_med=0.947 gpu_p99=0.987 gpu_med_range=0.947-0.947 eng_cpu_med=1.317 eng_cpu_p99=2.061 own_med=0.428 own_p99=0.582 frame_gpu_med=1.002 frame_gpu_p99=1.127 wall_med=2.292 prims=1457732 draws=1814
+RESULT t8part view=media weather=tormenta level=0 part=colonos gpu_ms=-0.005 own_cpu_ms=0.029 engine_cpu_ms=0.044
+  t8 view=media weather=tormenta without=sombras pass=0 gpu_med=0.944 gpu_p99=0.971 eng_cpu_med=1.826 eng_cpu_p99=2.370 own_med=0.539 own_p99=0.735 frame_gpu_med=0.999 wall_med=3.237 prims=1459732 draws=1817 objects=1837
+  t8 view=media weather=tormenta without=sombras pass=1 gpu_med=0.948 gpu_p99=0.991 eng_cpu_med=1.315 eng_cpu_p99=2.089 own_med=0.429 own_p99=0.584 frame_gpu_med=1.003 wall_med=2.297 prims=1459732 draws=1817 objects=1837
+RESULT t8 view=media weather=tormenta without=sombras gpu_med=0.948 gpu_p99=0.985 gpu_med_range=0.944-0.948 eng_cpu_med=1.826 eng_cpu_p99=2.203 own_med=0.539 own_p99=0.723 frame_gpu_med=1.003 frame_gpu_p99=1.132 wall_med=3.237 prims=1459732 draws=1817
+RESULT t8part view=media weather=tormenta level=0 part=sombras gpu_ms=-0.006 own_cpu_ms=-0.081 engine_cpu_ms=-0.465
+  t8 view=media weather=tormenta without=cielo pass=0 gpu_med=0.942 gpu_p99=0.975 eng_cpu_med=1.360 eng_cpu_p99=2.067 own_med=0.451 own_p99=0.605 frame_gpu_med=0.997 wall_med=2.362 prims=1459732 draws=1817 objects=1837
+  t8 view=media weather=tormenta without=cielo pass=1 gpu_med=0.943 gpu_p99=0.983 eng_cpu_med=1.327 eng_cpu_p99=2.062 own_med=0.427 own_p99=0.685 frame_gpu_med=0.999 wall_med=2.299 prims=1459732 draws=1817 objects=1837
+RESULT t8 view=media weather=tormenta without=cielo gpu_med=0.943 gpu_p99=0.983 gpu_med_range=0.942-0.943 eng_cpu_med=1.360 eng_cpu_p99=2.067 own_med=0.451 own_p99=0.624 frame_gpu_med=0.999 frame_gpu_p99=1.126 wall_med=2.362 prims=1459732 draws=1817
+RESULT t8part view=media weather=tormenta level=0 part=cielo gpu_ms=-0.002 own_cpu_ms=0.007 engine_cpu_ms=0.001
+  t8 view=media weather=tormenta without=niebla pass=0 gpu_med=0.929 gpu_p99=0.964 eng_cpu_med=1.368 eng_cpu_p99=2.133 own_med=0.453 own_p99=0.583 frame_gpu_med=0.985 wall_med=2.383 prims=1459732 draws=1817 objects=1837
+  t8 view=media weather=tormenta without=niebla pass=1 gpu_med=0.929 gpu_p99=0.968 eng_cpu_med=1.457 eng_cpu_p99=2.270 own_med=0.486 own_p99=0.708 frame_gpu_med=0.985 wall_med=2.598 prims=1459732 draws=1817 objects=1837
+RESULT t8 view=media weather=tormenta without=niebla gpu_med=0.929 gpu_p99=0.966 gpu_med_range=0.929-0.929 eng_cpu_med=1.457 eng_cpu_p99=2.219 own_med=0.486 own_p99=0.611 frame_gpu_med=0.985 frame_gpu_p99=1.113 wall_med=2.598 prims=1459732 draws=1817
+RESULT t8part view=media weather=tormenta level=0 part=niebla gpu_ms=0.013 own_cpu_ms=-0.028 engine_cpu_ms=-0.096
+  t8 view=media weather=tormenta without=lluvia pass=0 gpu_med=0.902 gpu_p99=0.935 eng_cpu_med=1.384 eng_cpu_p99=2.315 own_med=0.466 own_p99=0.763 frame_gpu_med=0.924 wall_med=2.439 prims=1379732 draws=1816 objects=1836
+  t8 view=media weather=tormenta without=lluvia pass=1 gpu_med=0.901 gpu_p99=0.928 eng_cpu_med=1.450 eng_cpu_p99=2.174 own_med=0.490 own_p99=0.634 frame_gpu_med=0.923 wall_med=2.503 prims=1379732 draws=1816 objects=1836
+RESULT t8 view=media weather=tormenta without=lluvia gpu_med=0.902 gpu_p99=0.932 gpu_med_range=0.901-0.902 eng_cpu_med=1.450 eng_cpu_p99=2.222 own_med=0.490 own_p99=0.727 frame_gpu_med=0.924 frame_gpu_p99=0.954 wall_med=2.503 prims=1379732 draws=1816
+RESULT t8part view=media weather=tormenta level=0 part=lluvia gpu_ms=0.073 own_cpu_ms=-0.033 engine_cpu_ms=-0.089
+  t8 view=media weather=tormenta without=superficie-agua pass=0 gpu_med=0.827 gpu_p99=0.867 eng_cpu_med=1.308 eng_cpu_p99=2.102 own_med=0.430 own_p99=0.598 frame_gpu_med=0.884 wall_med=2.290 prims=935444 draws=1816 objects=1836
+  t8 view=media weather=tormenta without=superficie-agua pass=1 gpu_med=0.830 gpu_p99=0.865 eng_cpu_med=1.305 eng_cpu_p99=2.049 own_med=0.420 own_p99=0.561 frame_gpu_med=0.886 wall_med=2.276 prims=935444 draws=1816 objects=1836
+RESULT t8 view=media weather=tormenta without=superficie-agua gpu_med=0.830 gpu_p99=0.866 gpu_med_range=0.827-0.830 eng_cpu_med=1.308 eng_cpu_p99=2.091 own_med=0.430 own_p99=0.591 frame_gpu_med=0.886 frame_gpu_p99=1.007 wall_med=2.290 prims=935444 draws=1816
+RESULT t8part view=media weather=tormenta level=0 part=superficie-agua gpu_ms=0.111 own_cpu_ms=0.027 engine_cpu_ms=0.053
+  t8 view=media weather=tormenta without=interfaz(iconos+contorno+fantasma) pass=0 gpu_med=0.796 gpu_p99=0.835 eng_cpu_med=1.295 eng_cpu_p99=2.126 own_med=0.422 own_p99=0.617 frame_gpu_med=0.854 wall_med=2.257 prims=825312 draws=1811 objects=1831
+  t8 view=media weather=tormenta without=interfaz(iconos+contorno+fantasma) pass=1 gpu_med=0.793 gpu_p99=0.833 eng_cpu_med=1.623 eng_cpu_p99=2.104 own_med=0.506 own_p99=0.624 frame_gpu_med=0.850 wall_med=2.932 prims=825312 draws=1811 objects=1831
+RESULT t8 view=media weather=tormenta without=interfaz(iconos+contorno+fantasma) gpu_med=0.796 gpu_p99=0.835 gpu_med_range=0.793-0.796 eng_cpu_med=1.623 eng_cpu_p99=2.116 own_med=0.506 own_p99=0.624 frame_gpu_med=0.854 frame_gpu_p99=0.974 wall_med=2.932 prims=825312 draws=1811
+RESULT t8part view=media weather=tormenta level=0 part=interfaz(iconos+contorno+fantasma) gpu_ms=0.143 own_cpu_ms=-0.049 engine_cpu_ms=-0.262
+  t8 view=media weather=tormenta-degradada level=9 full pass=0 gpu_med=0.894 gpu_p99=0.917 eng_cpu_med=0.992 eng_cpu_p99=1.344 own_med=0.403 own_p99=0.537 frame_gpu_med=0.934 wall_med=1.832 prims=1316008 draws=1304 objects=1326
+  t8 view=media weather=tormenta-degradada level=9 full pass=1 gpu_med=0.896 gpu_p99=0.917 eng_cpu_med=0.991 eng_cpu_p99=1.210 own_med=0.401 own_p99=0.534 frame_gpu_med=0.938 wall_med=1.830 prims=1316008 draws=1304 objects=1326
+  t8 view=media weather=tormenta-degradada level=9 full pass=2 gpu_med=0.894 gpu_p99=0.915 eng_cpu_med=1.054 eng_cpu_p99=1.539 own_med=0.427 own_p99=0.682 frame_gpu_med=0.936 wall_med=1.938 prims=1316008 draws=1304 objects=1326
+RESULT t8 view=media weather=tormenta-degradada level=9 full gpu_med=0.894 gpu_p99=0.917 gpu_med_range=0.894-0.896 eng_cpu_med=0.992 eng_cpu_p99=1.438 own_med=0.403 own_p99=0.580 frame_gpu_med=0.936 frame_gpu_p99=1.005 wall_med=1.832 prims=1316008 draws=1304
+RESULT t8 view=media weather=tormenta-degradada level=9 frame_gpu=0.936 frame_gpu_p99=1.005 viewport_gpu=0.894 own_cpu_med=0.403 own_cpu_p99=0.580 engine_cpu_med=0.992 engine_cpu_p99=1.438 wall_med=1.832
+  t8 view=media weather=tormenta-degradada without=terreno+caminos pass=0 gpu_med=0.473 gpu_p99=0.492 eng_cpu_med=1.011 eng_cpu_p99=1.456 own_med=0.413 own_p99=0.639 frame_gpu_med=0.514 wall_med=1.857 prims=1263784 draws=1288 objects=1288
+  t8 view=media weather=tormenta-degradada without=terreno+caminos pass=1 gpu_med=0.473 gpu_p99=0.487 eng_cpu_med=1.194 eng_cpu_p99=1.599 own_med=0.503 own_p99=0.618 frame_gpu_med=0.514 wall_med=2.310 prims=1263784 draws=1288 objects=1288
+RESULT t8 view=media weather=tormenta-degradada without=terreno+caminos gpu_med=0.473 gpu_p99=0.491 gpu_med_range=0.473-0.473 eng_cpu_med=1.194 eng_cpu_p99=1.552 own_med=0.503 own_p99=0.639 frame_gpu_med=0.514 frame_gpu_p99=0.580 wall_med=2.310 prims=1263784 draws=1288
+RESULT t8part view=media weather=tormenta-degradada level=9 part=terreno+caminos gpu_ms=0.422 own_cpu_ms=-0.100 engine_cpu_ms=-0.202
+  t8 view=media weather=tormenta-degradada without=caminos pass=0 gpu_med=0.873 gpu_p99=0.895 eng_cpu_med=1.057 eng_cpu_p99=1.533 own_med=0.420 own_p99=0.606 frame_gpu_med=0.915 wall_med=1.929 prims=1316008 draws=1304 objects=1326
+  t8 view=media weather=tormenta-degradada without=caminos pass=1 gpu_med=0.873 gpu_p99=0.899 eng_cpu_med=1.262 eng_cpu_p99=1.599 own_med=0.523 own_p99=0.622 frame_gpu_med=0.915 wall_med=2.449 prims=1316008 draws=1304 objects=1326
+RESULT t8 view=media weather=tormenta-degradada without=caminos gpu_med=0.873 gpu_p99=0.897 gpu_med_range=0.873-0.873 eng_cpu_med=1.262 eng_cpu_p99=1.599 own_med=0.523 own_p99=0.622 frame_gpu_med=0.915 frame_gpu_p99=0.982 wall_med=2.449 prims=1316008 draws=1304
+RESULT t8part view=media weather=tormenta-degradada level=9 part=caminos gpu_ms=0.022 own_cpu_ms=-0.120 engine_cpu_ms=-0.270
+  t8 view=media weather=tormenta-degradada without=plantas pass=0 gpu_med=0.884 gpu_p99=0.900 eng_cpu_med=0.141 eng_cpu_p99=0.206 own_med=0.407 own_p99=0.550 frame_gpu_med=0.925 wall_med=1.209 prims=1252932 draws=27 objects=49
+  t8 view=media weather=tormenta-degradada without=plantas pass=1 gpu_med=0.884 gpu_p99=0.907 eng_cpu_med=0.161 eng_cpu_p99=0.218 own_med=0.434 own_p99=0.569 frame_gpu_med=0.926 wall_med=1.216 prims=1252932 draws=27 objects=49
+RESULT t8 view=media weather=tormenta-degradada without=plantas gpu_med=0.884 gpu_p99=0.903 gpu_med_range=0.884-0.884 eng_cpu_med=0.161 eng_cpu_p99=0.217 own_med=0.434 own_p99=0.566 frame_gpu_med=0.926 frame_gpu_p99=0.984 wall_med=1.216 prims=1252932 draws=27
+RESULT t8part view=media weather=tormenta-degradada level=9 part=plantas gpu_ms=0.010 own_cpu_ms=-0.031 engine_cpu_ms=0.831
+  t8 view=media weather=tormenta-degradada without=colonos pass=0 gpu_med=0.896 gpu_p99=0.913 eng_cpu_med=1.274 eng_cpu_p99=1.598 own_med=0.520 own_p99=0.610 frame_gpu_med=0.936 wall_med=2.483 prims=1314008 draws=1301 objects=1323
+  t8 view=media weather=tormenta-degradada without=colonos pass=1 gpu_med=0.898 gpu_p99=0.917 eng_cpu_med=0.969 eng_cpu_p99=1.428 own_med=0.402 own_p99=0.563 frame_gpu_med=0.938 wall_med=1.801 prims=1314008 draws=1301 objects=1323
+RESULT t8 view=media weather=tormenta-degradada without=colonos gpu_med=0.898 gpu_p99=0.917 gpu_med_range=0.896-0.898 eng_cpu_med=1.274 eng_cpu_p99=1.543 own_med=0.520 own_p99=0.602 frame_gpu_med=0.938 frame_gpu_p99=1.003 wall_med=2.483 prims=1314008 draws=1301
+RESULT t8part view=media weather=tormenta-degradada level=9 part=colonos gpu_ms=-0.002 own_cpu_ms=-0.118 engine_cpu_ms=-0.282
+  t8 view=media weather=tormenta-degradada without=sombras pass=0 gpu_med=0.898 gpu_p99=0.913 eng_cpu_med=1.247 eng_cpu_p99=1.580 own_med=0.522 own_p99=0.651 frame_gpu_med=0.940 wall_med=2.428 prims=1316008 draws=1304 objects=1326
+  t8 view=media weather=tormenta-degradada without=sombras pass=1 gpu_med=0.899 gpu_p99=0.920 eng_cpu_med=1.020 eng_cpu_p99=1.506 own_med=0.446 own_p99=0.618 frame_gpu_med=0.941 wall_med=1.905 prims=1316008 draws=1304 objects=1326
+RESULT t8 view=media weather=tormenta-degradada without=sombras gpu_med=0.899 gpu_p99=0.919 gpu_med_range=0.898-0.899 eng_cpu_med=1.247 eng_cpu_p99=1.566 own_med=0.522 own_p99=0.646 frame_gpu_med=0.941 frame_gpu_p99=1.004 wall_med=2.428 prims=1316008 draws=1304
+RESULT t8part view=media weather=tormenta-degradada level=9 part=sombras gpu_ms=-0.004 own_cpu_ms=-0.120 engine_cpu_ms=-0.255
+  t8 view=media weather=tormenta-degradada without=cielo pass=0 gpu_med=0.894 gpu_p99=0.912 eng_cpu_med=1.090 eng_cpu_p99=1.488 own_med=0.495 own_p99=0.686 frame_gpu_med=0.935 wall_med=2.176 prims=1316008 draws=1304 objects=1326
+  t8 view=media weather=tormenta-degradada without=cielo pass=1 gpu_med=0.896 gpu_p99=0.921 eng_cpu_med=0.963 eng_cpu_p99=1.480 own_med=0.400 own_p99=0.606 frame_gpu_med=0.937 wall_med=1.802 prims=1316008 draws=1304 objects=1326
+RESULT t8 view=media weather=tormenta-degradada without=cielo gpu_med=0.896 gpu_p99=0.921 gpu_med_range=0.894-0.896 eng_cpu_med=1.090 eng_cpu_p99=1.485 own_med=0.495 own_p99=0.668 frame_gpu_med=0.937 frame_gpu_p99=1.006 wall_med=2.176 prims=1316008 draws=1304
+RESULT t8part view=media weather=tormenta-degradada level=9 part=cielo gpu_ms=-0.001 own_cpu_ms=-0.092 engine_cpu_ms=-0.098
+  t8 view=media weather=tormenta-degradada without=niebla pass=0 gpu_med=0.883 gpu_p99=0.907 eng_cpu_med=1.007 eng_cpu_p99=1.507 own_med=0.423 own_p99=0.616 frame_gpu_med=0.925 wall_med=1.863 prims=1316008 draws=1304 objects=1326
+  t8 view=media weather=tormenta-degradada without=niebla pass=1 gpu_med=0.887 gpu_p99=0.911 eng_cpu_med=0.945 eng_cpu_p99=1.407 own_med=0.391 own_p99=0.549 frame_gpu_med=0.930 wall_med=1.765 prims=1316008 draws=1304 objects=1326
+RESULT t8 view=media weather=tormenta-degradada without=niebla gpu_med=0.887 gpu_p99=0.910 gpu_med_range=0.883-0.887 eng_cpu_med=1.007 eng_cpu_p99=1.490 own_med=0.423 own_p99=0.599 frame_gpu_med=0.930 frame_gpu_p99=0.991 wall_med=1.863 prims=1316008 draws=1304
+RESULT t8part view=media weather=tormenta-degradada level=9 part=niebla gpu_ms=0.007 own_cpu_ms=-0.020 engine_cpu_ms=-0.015
+  t8 view=media weather=tormenta-degradada without=lluvia pass=0 gpu_med=0.878 gpu_p99=0.906 eng_cpu_med=1.178 eng_cpu_p99=1.566 own_med=0.503 own_p99=0.718 frame_gpu_med=0.900 wall_med=2.332 prims=1276008 draws=1303 objects=1325
+  t8 view=media weather=tormenta-degradada without=lluvia pass=1 gpu_med=0.879 gpu_p99=0.896 eng_cpu_med=0.940 eng_cpu_p99=1.434 own_med=0.395 own_p99=0.565 frame_gpu_med=0.900 wall_med=1.752 prims=1276008 draws=1303 objects=1325
+RESULT t8 view=media weather=tormenta-degradada without=lluvia gpu_med=0.879 gpu_p99=0.899 gpu_med_range=0.878-0.879 eng_cpu_med=1.178 eng_cpu_p99=1.566 own_med=0.503 own_p99=0.718 frame_gpu_med=0.900 frame_gpu_p99=0.923 wall_med=2.332 prims=1276008 draws=1303
+RESULT t8part view=media weather=tormenta-degradada level=9 part=lluvia gpu_ms=0.036 own_cpu_ms=-0.100 engine_cpu_ms=-0.186
+  t8 view=media weather=tormenta-degradada without=superficie-agua pass=0 gpu_med=0.772 gpu_p99=0.795 eng_cpu_med=1.256 eng_cpu_p99=1.750 own_med=0.526 own_p99=0.613 frame_gpu_med=0.815 wall_med=2.452 prims=791720 draws=1303 objects=1325
+  t8 view=media weather=tormenta-degradada without=superficie-agua pass=1 gpu_med=0.771 gpu_p99=0.792 eng_cpu_med=0.981 eng_cpu_p99=1.461 own_med=0.406 own_p99=0.644 frame_gpu_med=0.814 wall_med=1.824 prims=791720 draws=1303 objects=1325
+RESULT t8 view=media weather=tormenta-degradada without=superficie-agua gpu_med=0.772 gpu_p99=0.795 gpu_med_range=0.771-0.772 eng_cpu_med=1.256 eng_cpu_p99=1.593 own_med=0.526 own_p99=0.620 frame_gpu_med=0.815 frame_gpu_p99=0.882 wall_med=2.452 prims=791720 draws=1303
+RESULT t8part view=media weather=tormenta-degradada level=9 part=superficie-agua gpu_ms=0.121 own_cpu_ms=-0.123 engine_cpu_ms=-0.264
+  t8 view=media weather=tormenta-degradada without=interfaz(iconos+contorno+fantasma) pass=0 gpu_med=0.713 gpu_p99=0.742 eng_cpu_med=0.919 eng_cpu_p99=1.095 own_med=0.385 own_p99=0.491 frame_gpu_med=0.755 wall_med=1.720 prims=681588 draws=1298 objects=1320
+  t8 view=media weather=tormenta-degradada without=interfaz(iconos+contorno+fantasma) pass=1 gpu_med=0.712 gpu_p99=0.737 eng_cpu_med=1.249 eng_cpu_p99=1.510 own_med=0.520 own_p99=0.652 frame_gpu_med=0.754 wall_med=2.426 prims=681588 draws=1298 objects=1320
+RESULT t8 view=media weather=tormenta-degradada without=interfaz(iconos+contorno+fantasma) gpu_med=0.713 gpu_p99=0.740 gpu_med_range=0.712-0.713 eng_cpu_med=1.249 eng_cpu_p99=1.501 own_med=0.520 own_p99=0.600 frame_gpu_med=0.755 frame_gpu_p99=0.824 wall_med=2.426 prims=681588 draws=1298
+RESULT t8part view=media weather=tormenta-degradada level=9 part=interfaz(iconos+contorno+fantasma) gpu_ms=0.181 own_cpu_ms=-0.118 engine_cpu_ms=-0.257
+  t8 view=lejos weather=seco level=0 full pass=0 gpu_med=0.946 gpu_p99=0.954 eng_cpu_med=0.368 eng_cpu_p99=0.541 own_med=0.420 own_p99=0.631 frame_gpu_med=0.967 wall_med=1.253 prims=1222692 draws=23 objects=32
+  t8 view=lejos weather=seco level=0 full pass=1 gpu_med=0.946 gpu_p99=0.954 eng_cpu_med=0.406 eng_cpu_p99=0.483 own_med=0.464 own_p99=0.553 frame_gpu_med=0.967 wall_med=1.249 prims=1222692 draws=23 objects=32
+  t8 view=lejos weather=seco level=0 full pass=2 gpu_med=0.946 gpu_p99=0.953 eng_cpu_med=0.364 eng_cpu_p99=0.510 own_med=0.425 own_p99=0.597 frame_gpu_med=0.967 wall_med=1.254 prims=1222692 draws=23 objects=32
+RESULT t8 view=lejos weather=seco level=0 full gpu_med=0.946 gpu_p99=0.954 gpu_med_range=0.946-0.946 eng_cpu_med=0.368 eng_cpu_p99=0.516 own_med=0.425 own_p99=0.609 frame_gpu_med=0.967 frame_gpu_p99=0.976 wall_med=1.253 prims=1222692 draws=23
+RESULT t8 view=lejos weather=seco level=0 frame_gpu=0.967 frame_gpu_p99=0.976 viewport_gpu=0.946 own_cpu_med=0.425 own_cpu_p99=0.609 engine_cpu_med=0.368 engine_cpu_p99=0.516 wall_med=1.253
+  t8 view=lejos weather=lluvia level=0 full pass=0 gpu_med=0.966 gpu_p99=0.975 eng_cpu_med=0.416 eng_cpu_p99=0.546 own_med=0.464 own_p99=0.626 frame_gpu_med=1.005 wall_med=1.299 prims=1262692 draws=24 objects=33
+  t8 view=lejos weather=lluvia level=0 full pass=1 gpu_med=0.966 gpu_p99=0.975 eng_cpu_med=0.403 eng_cpu_p99=0.483 own_med=0.449 own_p99=0.526 frame_gpu_med=1.005 wall_med=1.297 prims=1262692 draws=24 objects=33
+  t8 view=lejos weather=lluvia level=0 full pass=2 gpu_med=0.966 gpu_p99=0.974 eng_cpu_med=0.429 eng_cpu_p99=0.518 own_med=0.476 own_p99=0.608 frame_gpu_med=1.005 wall_med=1.304 prims=1262692 draws=24 objects=33
+RESULT t8 view=lejos weather=lluvia level=0 full gpu_med=0.966 gpu_p99=0.975 gpu_med_range=0.966-0.966 eng_cpu_med=0.416 eng_cpu_p99=0.528 own_med=0.464 own_p99=0.608 frame_gpu_med=1.005 frame_gpu_p99=1.067 wall_med=1.299 prims=1262692 draws=24
+RESULT t8 view=lejos weather=lluvia level=0 frame_gpu=1.005 frame_gpu_p99=1.067 viewport_gpu=0.966 own_cpu_med=0.464 own_cpu_p99=0.608 engine_cpu_med=0.416 engine_cpu_p99=0.528 wall_med=1.299
+capture t8-lejos-lluvia.png
+  t8 view=lejos weather=tormenta level=0 full pass=0 gpu_med=0.860 gpu_p99=0.875 eng_cpu_med=0.323 eng_cpu_p99=0.480 own_med=0.461 own_p99=0.602 frame_gpu_med=0.906 wall_med=1.195 prims=1302692 draws=24 objects=33
+  t8 view=lejos weather=tormenta level=0 full pass=1 gpu_med=0.860 gpu_p99=0.880 eng_cpu_med=0.294 eng_cpu_p99=0.387 own_med=0.426 own_p99=0.540 frame_gpu_med=0.908 wall_med=1.198 prims=1302692 draws=24 objects=33
+  t8 view=lejos weather=tormenta level=0 full pass=2 gpu_med=0.862 gpu_p99=0.883 eng_cpu_med=0.322 eng_cpu_p99=0.412 own_med=0.465 own_p99=0.538 frame_gpu_med=0.912 wall_med=1.210 prims=1302692 draws=24 objects=33
+RESULT t8 view=lejos weather=tormenta level=0 full gpu_med=0.860 gpu_p99=0.881 gpu_med_range=0.860-0.862 eng_cpu_med=0.322 eng_cpu_p99=0.431 own_med=0.461 own_p99=0.589 frame_gpu_med=0.908 frame_gpu_p99=1.008 wall_med=1.198 prims=1302692 draws=24
+RESULT t8 view=lejos weather=tormenta level=0 frame_gpu=0.908 frame_gpu_p99=1.008 viewport_gpu=0.860 own_cpu_med=0.461 own_cpu_p99=0.589 engine_cpu_med=0.322 engine_cpu_p99=0.431 wall_med=1.198
+  t8 view=lejos weather=tormenta-degradada level=9 full pass=0 gpu_med=0.788 gpu_p99=0.796 eng_cpu_med=0.337 eng_cpu_p99=0.444 own_med=0.467 own_p99=0.619 frame_gpu_med=0.825 wall_med=1.114 prims=1225444 draws=24 objects=30
+  t8 view=lejos weather=tormenta-degradada level=9 full pass=1 gpu_med=0.789 gpu_p99=0.797 eng_cpu_med=0.298 eng_cpu_p99=0.388 own_med=0.440 own_p99=0.554 frame_gpu_med=0.826 wall_med=1.103 prims=1225444 draws=24 objects=30
+  t8 view=lejos weather=tormenta-degradada level=9 full pass=2 gpu_med=0.789 gpu_p99=0.809 eng_cpu_med=0.337 eng_cpu_p99=0.446 own_med=0.474 own_p99=0.601 frame_gpu_med=0.828 wall_med=1.123 prims=1225444 draws=24 objects=30
+RESULT t8 view=lejos weather=tormenta-degradada level=9 full gpu_med=0.789 gpu_p99=0.799 gpu_med_range=0.788-0.789 eng_cpu_med=0.337 eng_cpu_p99=0.441 own_med=0.467 own_p99=0.600 frame_gpu_med=0.826 frame_gpu_p99=0.876 wall_med=1.114 prims=1225444 draws=24
+RESULT t8 view=lejos weather=tormenta-degradada level=9 frame_gpu=0.826 frame_gpu_p99=0.876 viewport_gpu=0.789 own_cpu_med=0.467 own_cpu_p99=0.600 engine_cpu_med=0.337 engine_cpu_p99=0.441 wall_med=1.114
+  t8 view=cerca weather=seco level=0 full pass=0 gpu_med=1.082 gpu_p99=1.116 eng_cpu_med=1.121 eng_cpu_p99=1.855 own_med=0.467 own_p99=0.757 frame_gpu_med=1.103 wall_med=2.061 prims=1757006 draws=1280 objects=1219
+  t8 view=cerca weather=seco level=0 full pass=1 gpu_med=1.088 gpu_p99=1.118 eng_cpu_med=1.115 eng_cpu_p99=1.820 own_med=0.460 own_p99=0.729 frame_gpu_med=1.109 wall_med=2.033 prims=1754616 draws=1280 objects=1219
+  t8 view=cerca weather=seco level=0 full pass=2 gpu_med=1.087 gpu_p99=1.114 eng_cpu_med=1.138 eng_cpu_p99=1.741 own_med=0.481 own_p99=0.708 frame_gpu_med=1.108 wall_med=2.070 prims=1731762 draws=1275 objects=1219
+RESULT t8 view=cerca weather=seco level=0 full gpu_med=1.087 gpu_p99=1.117 gpu_med_range=1.082-1.088 eng_cpu_med=1.121 eng_cpu_p99=1.820 own_med=0.467 own_p99=0.729 frame_gpu_med=1.108 frame_gpu_p99=1.139 wall_med=2.061 prims=1731762 draws=1275
+RESULT t8 view=cerca weather=seco level=0 frame_gpu=1.108 frame_gpu_p99=1.139 viewport_gpu=1.087 own_cpu_med=0.467 own_cpu_p99=0.729 engine_cpu_med=1.121 engine_cpu_p99=1.820 wall_med=2.061
+  t8 view=cerca weather=lluvia level=0 full pass=0 gpu_med=1.092 gpu_p99=1.127 eng_cpu_med=1.135 eng_cpu_p99=1.617 own_med=0.484 own_p99=0.618 frame_gpu_med=1.133 wall_med=2.087 prims=1755988 draws=1274 objects=1220
+  t8 view=cerca weather=lluvia level=0 full pass=1 gpu_med=1.103 gpu_p99=1.124 eng_cpu_med=1.111 eng_cpu_p99=1.585 own_med=0.461 own_p99=0.623 frame_gpu_med=1.143 wall_med=2.040 prims=1763600 draws=1277 objects=1220
+  t8 view=cerca weather=lluvia level=0 full pass=2 gpu_med=1.098 gpu_p99=1.125 eng_cpu_med=1.366 eng_cpu_p99=1.765 own_med=0.560 own_p99=0.646 frame_gpu_med=1.139 wall_med=2.606 prims=1771768 draws=1279 objects=1220
+RESULT t8 view=cerca weather=lluvia level=0 full gpu_med=1.098 gpu_p99=1.126 gpu_med_range=1.092-1.103 eng_cpu_med=1.135 eng_cpu_p99=1.709 own_med=0.484 own_p99=0.638 frame_gpu_med=1.139 frame_gpu_p99=1.205 wall_med=2.087 prims=1771768 draws=1279
+RESULT t8 view=cerca weather=lluvia level=0 frame_gpu=1.139 frame_gpu_p99=1.205 viewport_gpu=1.098 own_cpu_med=0.484 own_cpu_p99=0.638 engine_cpu_med=1.135 engine_cpu_p99=1.709 wall_med=2.087
+capture t8-cerca-lluvia.png
+  t8 view=cerca weather=tormenta level=0 full pass=0 gpu_med=0.780 gpu_p99=0.803 eng_cpu_med=0.948 eng_cpu_p99=1.448 own_med=0.435 own_p99=0.614 frame_gpu_med=0.831 wall_med=1.820 prims=1536706 draws=1194 objects=1220
+  t8 view=cerca weather=tormenta level=0 full pass=1 gpu_med=0.785 gpu_p99=0.811 eng_cpu_med=0.933 eng_cpu_p99=1.392 own_med=0.430 own_p99=0.689 frame_gpu_med=0.839 wall_med=1.800 prims=1536752 draws=1194 objects=1220
+  t8 view=cerca weather=tormenta level=0 full pass=2 gpu_med=0.784 gpu_p99=0.808 eng_cpu_med=1.140 eng_cpu_p99=1.486 own_med=0.537 own_p99=0.641 frame_gpu_med=0.838 wall_med=2.335 prims=1536636 draws=1194 objects=1220
+RESULT t8 view=cerca weather=tormenta level=0 full gpu_med=0.784 gpu_p99=0.808 gpu_med_range=0.780-0.785 eng_cpu_med=0.948 eng_cpu_p99=1.448 own_med=0.435 own_p99=0.678 frame_gpu_med=0.838 frame_gpu_p99=0.958 wall_med=1.820 prims=1536636 draws=1194
+RESULT t8 view=cerca weather=tormenta level=0 frame_gpu=0.838 frame_gpu_p99=0.958 viewport_gpu=0.784 own_cpu_med=0.435 own_cpu_p99=0.678 engine_cpu_med=0.948 engine_cpu_p99=1.448 wall_med=1.820
+  t8 view=cerca weather=tormenta-degradada level=9 full pass=0 gpu_med=0.720 gpu_p99=0.739 eng_cpu_med=0.908 eng_cpu_p99=1.432 own_med=0.446 own_p99=0.730 frame_gpu_med=0.760 wall_med=1.761 prims=1379898 draws=1089 objects=1120
+  t8 view=cerca weather=tormenta-degradada level=9 full pass=1 gpu_med=0.723 gpu_p99=0.749 eng_cpu_med=0.907 eng_cpu_p99=1.376 own_med=0.442 own_p99=0.699 frame_gpu_med=0.764 wall_med=1.763 prims=1379944 draws=1089 objects=1120
+  t8 view=cerca weather=tormenta-degradada level=9 full pass=2 gpu_med=0.723 gpu_p99=0.753 eng_cpu_med=0.891 eng_cpu_p99=1.253 own_med=0.434 own_p99=0.580 frame_gpu_med=0.765 wall_med=1.738 prims=1379944 draws=1089 objects=1120
+RESULT t8 view=cerca weather=tormenta-degradada level=9 full gpu_med=0.723 gpu_p99=0.748 gpu_med_range=0.720-0.723 eng_cpu_med=0.907 eng_cpu_p99=1.370 own_med=0.442 own_p99=0.711 frame_gpu_med=0.764 frame_gpu_p99=0.828 wall_med=1.761 prims=1379944 draws=1089
+RESULT t8 view=cerca weather=tormenta-degradada level=9 frame_gpu=0.764 frame_gpu_p99=0.828 viewport_gpu=0.723 own_cpu_med=0.442 own_cpu_p99=0.711 engine_cpu_med=0.907 engine_cpu_p99=1.370 wall_med=1.761
+  l8 level=0 pass=0 gpu_med=1.119 gpu_p99=1.136 eng_cpu_med=2.008 eng_cpu_p99=2.694 own_med=0.560 own_p99=0.770 frame_gpu_med=1.160 wall_med=3.450 prims=1459492 draws=1832 objects=1837
+  l8 level=0 pass=1 gpu_med=1.125 gpu_p99=1.146 eng_cpu_med=1.491 eng_cpu_p99=2.389 own_med=0.454 own_p99=0.601 frame_gpu_med=1.166 wall_med=2.542 prims=1464900 draws=1835 objects=1837
+  l8 level=0 pass=2 gpu_med=1.127 gpu_p99=1.158 eng_cpu_med=1.558 eng_cpu_p99=2.486 own_med=0.494 own_p99=0.734 frame_gpu_med=1.169 wall_med=2.687 prims=1461092 draws=1834 objects=1837
+RESULT l8 level=0 gpu_med=1.125 gpu_p99=1.153 gpu_med_range=1.119-1.127 eng_cpu_med=1.558 eng_cpu_p99=2.550 own_med=0.494 own_p99=0.744 frame_gpu_med=1.166 frame_gpu_p99=1.234 wall_med=2.687 prims=1461092 draws=1834
+RESULT l8 level=0 frame_gpu=1.166 saving_vs_previous=0.000 engine_cpu=1.558
+capture l8-media-nivel0.png
+  l8 level=1 pass=0 gpu_med=1.128 gpu_p99=1.155 eng_cpu_med=1.473 eng_cpu_p99=2.048 own_med=0.461 own_p99=0.585 frame_gpu_med=1.162 wall_med=2.545 prims=1441092 draws=1835 objects=1837
+  l8 level=1 pass=1 gpu_med=1.133 gpu_p99=1.153 eng_cpu_med=1.515 eng_cpu_p99=2.316 own_med=0.474 own_p99=0.602 frame_gpu_med=1.168 wall_med=2.611 prims=1449092 draws=1835 objects=1837
+  l8 level=1 pass=2 gpu_med=1.135 gpu_p99=1.156 eng_cpu_med=1.536 eng_cpu_p99=2.376 own_med=0.480 own_p99=0.619 frame_gpu_med=1.170 wall_med=2.634 prims=1453700 draws=1834 objects=1837
+RESULT l8 level=1 gpu_med=1.133 gpu_p99=1.155 gpu_med_range=1.128-1.135 eng_cpu_med=1.515 eng_cpu_p99=2.328 own_med=0.474 own_p99=0.602 frame_gpu_med=1.168 frame_gpu_p99=1.207 wall_med=2.611 prims=1453700 draws=1834
+RESULT l8 level=1 frame_gpu=1.168 saving_vs_previous=-0.002 engine_cpu=1.515
+  l8 level=2 pass=0 gpu_med=1.124 gpu_p99=1.146 eng_cpu_med=1.471 eng_cpu_p99=2.554 own_med=0.457 own_p99=0.748 frame_gpu_med=1.159 wall_med=2.515 prims=1446716 draws=1829 objects=1837
+  l8 level=2 pass=1 gpu_med=1.122 gpu_p99=1.141 eng_cpu_med=1.496 eng_cpu_p99=2.424 own_med=0.464 own_p99=0.696 frame_gpu_med=1.157 wall_med=2.563 prims=1446716 draws=1828 objects=1837
+  l8 level=2 pass=2 gpu_med=1.123 gpu_p99=1.148 eng_cpu_med=1.450 eng_cpu_p99=2.211 own_med=0.453 own_p99=0.607 frame_gpu_med=1.158 wall_med=2.480 prims=1446716 draws=1830 objects=1837
+RESULT l8 level=2 gpu_med=1.123 gpu_p99=1.147 gpu_med_range=1.122-1.124 eng_cpu_med=1.471 eng_cpu_p99=2.445 own_med=0.457 own_p99=0.710 frame_gpu_med=1.158 frame_gpu_p99=1.196 wall_med=2.515 prims=1446716 draws=1830
+RESULT l8 level=2 frame_gpu=1.158 saving_vs_previous=0.010 engine_cpu=1.471
+  l8 level=3 pass=0 gpu_med=1.098 gpu_p99=1.123 eng_cpu_med=1.441 eng_cpu_p99=2.232 own_med=0.442 own_p99=0.615 frame_gpu_med=1.134 wall_med=2.469 prims=1405124 draws=1819 objects=1837
+  l8 level=3 pass=1 gpu_med=1.090 gpu_p99=1.111 eng_cpu_med=1.436 eng_cpu_p99=2.280 own_med=0.448 own_p99=0.739 frame_gpu_med=1.127 wall_med=2.478 prims=1407500 draws=1821 objects=1837
+  l8 level=3 pass=2 gpu_med=1.088 gpu_p99=1.113 eng_cpu_med=1.434 eng_cpu_p99=2.211 own_med=0.449 own_p99=0.618 frame_gpu_med=1.124 wall_med=2.468 prims=1412908 draws=1822 objects=1837
+RESULT l8 level=3 gpu_med=1.090 gpu_p99=1.120 gpu_med_range=1.088-1.098 eng_cpu_med=1.436 eng_cpu_p99=2.247 own_med=0.448 own_p99=0.663 frame_gpu_med=1.127 frame_gpu_p99=1.168 wall_med=2.469 prims=1412908 draws=1822
+RESULT l8 level=3 frame_gpu=1.127 saving_vs_previous=0.031 engine_cpu=1.436
+  l8 level=4 pass=0 gpu_med=1.075 gpu_p99=1.099 eng_cpu_med=1.419 eng_cpu_p99=2.186 own_med=0.466 own_p99=0.763 frame_gpu_med=1.110 wall_med=2.469 prims=1407500 draws=1821 objects=1837
+  l8 level=4 pass=1 gpu_med=1.076 gpu_p99=1.101 eng_cpu_med=1.412 eng_cpu_p99=2.190 own_med=0.451 own_p99=0.671 frame_gpu_med=1.111 wall_med=2.442 prims=1406716 draws=1820 objects=1837
+  l8 level=4 pass=2 gpu_med=1.078 gpu_p99=1.104 eng_cpu_med=1.376 eng_cpu_p99=2.187 own_med=0.426 own_p99=0.621 frame_gpu_med=1.113 wall_med=2.361 prims=1406716 draws=1820 objects=1837
+RESULT l8 level=4 gpu_med=1.076 gpu_p99=1.102 gpu_med_range=1.075-1.078 eng_cpu_med=1.412 eng_cpu_p99=2.190 own_med=0.451 own_p99=0.709 frame_gpu_med=1.111 frame_gpu_p99=1.150 wall_med=2.442 prims=1406716 draws=1820
+RESULT l8 level=4 frame_gpu=1.111 saving_vs_previous=0.016 engine_cpu=1.412
+  l8 level=5 pass=0 gpu_med=1.077 gpu_p99=1.102 eng_cpu_med=1.464 eng_cpu_p99=2.325 own_med=0.457 own_p99=0.767 frame_gpu_med=1.112 wall_med=2.501 prims=1406716 draws=1820 objects=1837
+  l8 level=5 pass=1 gpu_med=1.076 gpu_p99=1.104 eng_cpu_med=1.381 eng_cpu_p99=2.291 own_med=0.434 own_p99=0.614 frame_gpu_med=1.112 wall_med=2.367 prims=1406716 draws=1820 objects=1837
+  l8 level=5 pass=2 gpu_med=1.075 gpu_p99=1.100 eng_cpu_med=1.448 eng_cpu_p99=2.301 own_med=0.463 own_p99=0.657 frame_gpu_med=1.111 wall_med=2.517 prims=1411324 draws=1820 objects=1837
+RESULT l8 level=5 gpu_med=1.076 gpu_p99=1.102 gpu_med_range=1.075-1.077 eng_cpu_med=1.448 eng_cpu_p99=2.304 own_med=0.457 own_p99=0.690 frame_gpu_med=1.112 frame_gpu_p99=1.157 wall_med=2.501 prims=1411324 draws=1820
+RESULT l8 level=5 frame_gpu=1.112 saving_vs_previous=-0.001 engine_cpu=1.448
+  l8 level=6 pass=0 gpu_med=1.078 gpu_p99=1.100 eng_cpu_med=1.374 eng_cpu_p99=2.217 own_med=0.436 own_p99=0.726 frame_gpu_med=1.113 wall_med=2.366 prims=1412908 draws=1822 objects=1837
+  l8 level=6 pass=1 gpu_med=1.079 gpu_p99=1.105 eng_cpu_med=1.363 eng_cpu_p99=1.707 own_med=0.429 own_p99=0.517 frame_gpu_med=1.114 wall_med=2.343 prims=1412908 draws=1822 objects=1837
+  l8 level=6 pass=2 gpu_med=1.077 gpu_p99=1.101 eng_cpu_med=1.477 eng_cpu_p99=2.146 own_med=0.487 own_p99=0.634 frame_gpu_med=1.112 wall_med=2.552 prims=1408300 draws=1822 objects=1837
+RESULT l8 level=6 gpu_med=1.078 gpu_p99=1.102 gpu_med_range=1.077-1.079 eng_cpu_med=1.374 eng_cpu_p99=2.168 own_med=0.436 own_p99=0.641 frame_gpu_med=1.113 frame_gpu_p99=1.151 wall_med=2.366 prims=1408300 draws=1822
+RESULT l8 level=6 frame_gpu=1.113 saving_vs_previous=-0.001 engine_cpu=1.374
+  l8 level=7 pass=0 gpu_med=0.912 gpu_p99=0.953 eng_cpu_med=1.684 eng_cpu_p99=2.091 own_med=0.527 own_p99=0.611 frame_gpu_med=0.948 wall_med=2.972 prims=1399732 draws=1817 objects=1837
+  l8 level=7 pass=1 gpu_med=0.913 gpu_p99=0.954 eng_cpu_med=1.325 eng_cpu_p99=2.205 own_med=0.452 own_p99=0.641 frame_gpu_med=0.948 wall_med=2.319 prims=1399732 draws=1817 objects=1837
+  l8 level=7 pass=2 gpu_med=0.916 gpu_p99=0.954 eng_cpu_med=1.265 eng_cpu_p99=1.945 own_med=0.438 own_p99=0.633 frame_gpu_med=0.951 wall_med=2.250 prims=1399732 draws=1817 objects=1837
+RESULT l8 level=7 gpu_med=0.913 gpu_p99=0.954 gpu_med_range=0.912-0.916 eng_cpu_med=1.325 eng_cpu_p99=2.128 own_med=0.452 own_p99=0.640 frame_gpu_med=0.948 frame_gpu_p99=0.998 wall_med=2.319 prims=1399732 draws=1817
+RESULT l8 level=7 frame_gpu=0.948 saving_vs_previous=0.165 engine_cpu=1.325
+  l8 level=8 pass=0 gpu_med=0.899 gpu_p99=0.920 eng_cpu_med=1.296 eng_cpu_p99=1.575 own_med=0.527 own_p99=0.653 frame_gpu_med=0.934 wall_med=2.508 prims=1367760 draws=1312 objects=1332
+  l8 level=8 pass=1 gpu_med=0.901 gpu_p99=0.931 eng_cpu_med=0.981 eng_cpu_p99=1.541 own_med=0.412 own_p99=0.605 frame_gpu_med=0.935 wall_med=1.827 prims=1367760 draws=1312 objects=1332
+  l8 level=8 pass=2 gpu_med=0.901 gpu_p99=0.926 eng_cpu_med=0.961 eng_cpu_p99=1.525 own_med=0.409 own_p99=0.585 frame_gpu_med=0.935 wall_med=1.812 prims=1367760 draws=1312 objects=1332
+RESULT l8 level=8 gpu_med=0.901 gpu_p99=0.928 gpu_med_range=0.899-0.901 eng_cpu_med=0.981 eng_cpu_p99=1.575 own_med=0.412 own_p99=0.621 frame_gpu_med=0.935 frame_gpu_p99=0.979 wall_med=1.827 prims=1367760 draws=1312
+RESULT l8 level=8 frame_gpu=0.935 saving_vs_previous=0.013 engine_cpu=0.981
+  l8 level=9 pass=0 gpu_med=0.889 gpu_p99=0.906 eng_cpu_med=1.069 eng_cpu_p99=1.558 own_med=0.463 own_p99=0.666 frame_gpu_med=0.924 wall_med=1.995 prims=1296008 draws=1304 objects=1326
+  l8 level=9 pass=1 gpu_med=0.889 gpu_p99=0.913 eng_cpu_med=0.983 eng_cpu_p99=1.465 own_med=0.413 own_p99=0.603 frame_gpu_med=0.924 wall_med=1.828 prims=1296008 draws=1304 objects=1326
+  l8 level=9 pass=2 gpu_med=0.889 gpu_p99=0.911 eng_cpu_med=1.225 eng_cpu_p99=1.759 own_med=0.515 own_p99=0.753 frame_gpu_med=0.924 wall_med=2.384 prims=1296008 draws=1304 objects=1326
+RESULT l8 level=9 gpu_med=0.889 gpu_p99=0.910 gpu_med_range=0.889-0.889 eng_cpu_med=1.069 eng_cpu_p99=1.628 own_med=0.463 own_p99=0.721 frame_gpu_med=0.924 frame_gpu_p99=0.962 wall_med=1.995 prims=1296008 draws=1304
+RESULT l8 level=9 frame_gpu=0.924 saving_vs_previous=0.011 engine_cpu=1.069
+capture l8-media-nivel9.png
+  l8 storm level=0 pass=0 gpu_med=0.941 gpu_p99=0.975 eng_cpu_med=1.338 eng_cpu_p99=2.088 own_med=0.462 own_p99=0.615 frame_gpu_med=0.995 wall_med=2.365 prims=1459732 draws=1817 objects=1837
+  l8 storm level=0 pass=1 gpu_med=0.944 gpu_p99=0.978 eng_cpu_med=1.271 eng_cpu_p99=2.184 own_med=0.437 own_p99=0.582 frame_gpu_med=0.999 wall_med=2.249 prims=1459732 draws=1817 objects=1837
+  l8 storm level=0 pass=2 gpu_med=0.945 gpu_p99=0.982 eng_cpu_med=1.300 eng_cpu_p99=2.183 own_med=0.447 own_p99=0.725 frame_gpu_med=1.001 wall_med=2.286 prims=1459732 draws=1817 objects=1837
+RESULT l8 storm level=0 gpu_med=0.944 gpu_p99=0.981 gpu_med_range=0.941-0.945 eng_cpu_med=1.300 eng_cpu_p99=2.183 own_med=0.447 own_p99=0.642 frame_gpu_med=0.999 frame_gpu_p99=1.127 wall_med=2.286 prims=1459732 draws=1817
+RESULT l8 storm level=0 frame_gpu=0.999
+  l8 storm level=1 pass=0 gpu_med=0.921 gpu_p99=0.957 eng_cpu_med=1.280 eng_cpu_p99=2.114 own_med=0.442 own_p99=0.599 frame_gpu_med=0.961 wall_med=2.254 prims=1419732 draws=1817 objects=1837
+  l8 storm level=1 pass=1 gpu_med=0.924 gpu_p99=0.961 eng_cpu_med=1.259 eng_cpu_p99=1.562 own_med=0.429 own_p99=0.562 frame_gpu_med=0.965 wall_med=2.217 prims=1419732 draws=1817 objects=1837
+  l8 storm level=1 pass=2 gpu_med=0.921 gpu_p99=0.964 eng_cpu_med=1.718 eng_cpu_p99=2.243 own_med=0.532 own_p99=0.659 frame_gpu_med=0.963 wall_med=3.073 prims=1419732 draws=1817 objects=1837
+RESULT l8 storm level=1 gpu_med=0.921 gpu_p99=0.963 gpu_med_range=0.921-0.924 eng_cpu_med=1.280 eng_cpu_p99=2.143 own_med=0.442 own_p99=0.636 frame_gpu_med=0.963 frame_gpu_p99=1.044 wall_med=2.254 prims=1419732 draws=1817
+RESULT l8 storm level=1 frame_gpu=0.963
+  l8 storm level=8 pass=0 gpu_med=0.909 gpu_p99=0.933 eng_cpu_med=0.978 eng_cpu_p99=1.640 own_med=0.414 own_p99=0.700 frame_gpu_med=0.950 wall_med=1.840 prims=1387760 draws=1312 objects=1332
+  l8 storm level=8 pass=1 gpu_med=0.910 gpu_p99=0.936 eng_cpu_med=0.942 eng_cpu_p99=1.474 own_med=0.410 own_p99=0.627 frame_gpu_med=0.951 wall_med=1.790 prims=1387760 draws=1312 objects=1332
+  l8 storm level=8 pass=2 gpu_med=0.908 gpu_p99=0.932 eng_cpu_med=1.263 eng_cpu_p99=1.475 own_med=0.520 own_p99=0.603 frame_gpu_med=0.949 wall_med=2.455 prims=1387760 draws=1312 objects=1332
+RESULT l8 storm level=8 gpu_med=0.909 gpu_p99=0.934 gpu_med_range=0.908-0.910 eng_cpu_med=0.978 eng_cpu_p99=1.533 own_med=0.414 own_p99=0.672 frame_gpu_med=0.950 frame_gpu_p99=1.021 wall_med=1.840 prims=1387760 draws=1312
+RESULT l8 storm level=8 frame_gpu=0.950
+  l8 storm level=9 pass=0 gpu_med=0.898 gpu_p99=0.922 eng_cpu_med=0.999 eng_cpu_p99=1.613 own_med=0.417 own_p99=0.723 frame_gpu_med=0.939 wall_med=1.844 prims=1316008 draws=1304 objects=1326
+  l8 storm level=9 pass=1 gpu_med=0.899 gpu_p99=0.918 eng_cpu_med=0.985 eng_cpu_p99=1.459 own_med=0.416 own_p99=0.586 frame_gpu_med=0.940 wall_med=1.836 prims=1316008 draws=1304 objects=1326
+  l8 storm level=9 pass=2 gpu_med=0.900 gpu_p99=0.922 eng_cpu_med=1.035 eng_cpu_p99=1.565 own_med=0.446 own_p99=0.659 frame_gpu_med=0.941 wall_med=1.920 prims=1316008 draws=1304 objects=1326
+RESULT l8 storm level=9 gpu_med=0.899 gpu_p99=0.922 gpu_med_range=0.898-0.900 eng_cpu_med=0.999 eng_cpu_p99=1.556 own_med=0.417 own_p99=0.637 frame_gpu_med=0.940 frame_gpu_p99=1.007 wall_med=1.844 prims=1316008 draws=1304
+RESULT l8 storm level=9 frame_gpu=0.940
+# done

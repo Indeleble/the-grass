@@ -1,0 +1,117 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=i1 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-i1.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=126
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=15 add_regions_ms=88 build_ms=231 colour_compressed=False
+  i1 base (terrain only) view=cerca pass=0 gpu_med=0.407 gpu_p99=0.462 eng_cpu_med=0.070 eng_cpu_p99=0.099 own_med=0.000 own_p99=0.000 frame_gpu_med=0.411 wall_med=0.725 prims=161600 draws=27 objects=53
+  i1 base (terrain only) view=cerca pass=1 gpu_med=0.403 gpu_p99=0.407 eng_cpu_med=0.061 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.408 wall_med=0.666 prims=161600 draws=27 objects=53
+  i1 base (terrain only) view=cerca pass=2 gpu_med=0.403 gpu_p99=0.410 eng_cpu_med=0.059 eng_cpu_p99=0.113 own_med=0.000 own_p99=0.000 frame_gpu_med=0.408 wall_med=0.675 prims=161600 draws=27 objects=53
+RESULT i1 base (terrain only) view=cerca gpu_med=0.403 gpu_p99=0.461 gpu_med_range=0.403-0.407 eng_cpu_med=0.061 eng_cpu_p99=0.104 own_med=0.000 own_p99=0.000 frame_gpu_med=0.408 frame_gpu_p99=0.466 wall_med=0.675 prims=161600 draws=27
+  i1 base (terrain only) view=media pass=0 gpu_med=0.451 gpu_p99=0.456 eng_cpu_med=0.058 eng_cpu_p99=0.110 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 wall_med=0.732 prims=123976 draws=24 objects=44
+  i1 base (terrain only) view=media pass=1 gpu_med=0.452 gpu_p99=0.460 eng_cpu_med=0.058 eng_cpu_p99=0.106 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 wall_med=0.735 prims=123976 draws=24 objects=44
+  i1 base (terrain only) view=media pass=2 gpu_med=0.452 gpu_p99=0.463 eng_cpu_med=0.064 eng_cpu_p99=0.090 own_med=0.000 own_p99=0.000 frame_gpu_med=0.457 wall_med=0.724 prims=123976 draws=24 objects=44
+RESULT i1 base (terrain only) view=media gpu_med=0.452 gpu_p99=0.462 gpu_med_range=0.451-0.452 eng_cpu_med=0.058 eng_cpu_p99=0.107 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 frame_gpu_p99=0.467 wall_med=0.732 prims=123976 draws=24
+  i1 base (terrain only) view=lejos pass=0 gpu_med=0.478 gpu_p99=0.484 eng_cpu_med=0.059 eng_cpu_p99=0.075 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 wall_med=0.758 prims=61984 draws=13 objects=22
+  i1 base (terrain only) view=lejos pass=1 gpu_med=0.477 gpu_p99=0.482 eng_cpu_med=0.055 eng_cpu_p99=0.106 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.797 prims=61984 draws=13 objects=22
+  i1 base (terrain only) view=lejos pass=2 gpu_med=0.478 gpu_p99=0.490 eng_cpu_med=0.055 eng_cpu_p99=0.103 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 wall_med=0.773 prims=61984 draws=13 objects=22
+RESULT i1 base (terrain only) view=lejos gpu_med=0.478 gpu_p99=0.489 gpu_med_range=0.477-0.478 eng_cpu_med=0.055 eng_cpu_p99=0.104 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 frame_gpu_p99=0.495 wall_med=0.773 prims=61984 draws=13
+plants count=100000 block_m=32 blocks=15625 lots=89217 nodes=False create_ms=370 tris_levels_tree=216/34/4 shrub=120/20/4
+  i1 plants=100000 block=32 view=cerca pass=0 gpu_med=1.090 gpu_p99=2.269 eng_cpu_med=3.237 eng_cpu_p99=4.625 own_med=0.000 own_p99=0.000 frame_gpu_med=1.096 wall_med=4.490 prims=256518 draws=4192 objects=4218
+  i1 plants=100000 block=32 view=cerca pass=1 gpu_med=1.232 gpu_p99=1.268 eng_cpu_med=3.236 eng_cpu_p99=4.464 own_med=0.000 own_p99=0.000 frame_gpu_med=1.239 wall_med=4.427 prims=256518 draws=4192 objects=4218
+  i1 plants=100000 block=32 view=cerca pass=2 gpu_med=1.243 gpu_p99=1.935 eng_cpu_med=3.338 eng_cpu_p99=5.117 own_med=0.000 own_p99=0.000 frame_gpu_med=1.251 wall_med=4.587 prims=256518 draws=4192 objects=4218
+RESULT i1 plants=100000 block=32 view=cerca gpu_med=1.232 gpu_p99=2.264 gpu_med_range=1.090-1.243 eng_cpu_med=3.237 eng_cpu_p99=4.658 own_med=0.000 own_p99=0.000 frame_gpu_med=1.239 frame_gpu_p99=2.272 wall_med=4.490 prims=256518 draws=4192
+RESULT i1 plants=100000 block_m=32 view=cerca plants_gpu_ms=0.829 plants_gpu_p99_total=2.264 engine_cpu_ms=3.237 engine_cpu_extra_ms=3.176 engine_cpu_p99=4.658 draws=4192 prims=256518 create_ms=370
+  i1 plants=100000 block=32 view=media pass=0 gpu_med=1.242 gpu_p99=2.892 eng_cpu_med=5.599 eng_cpu_p99=7.996 own_med=0.000 own_p99=0.000 frame_gpu_med=1.249 wall_med=7.534 prims=215964 draws=6486 objects=6506
+  i1 plants=100000 block=32 view=media pass=1 gpu_med=1.431 gpu_p99=3.081 eng_cpu_med=5.484 eng_cpu_p99=7.819 own_med=0.000 own_p99=0.000 frame_gpu_med=1.439 wall_med=7.423 prims=215964 draws=6486 objects=6506
+  i1 plants=100000 block=32 view=media pass=2 gpu_med=1.372 gpu_p99=3.154 eng_cpu_med=5.470 eng_cpu_p99=7.674 own_med=0.000 own_p99=0.000 frame_gpu_med=1.380 wall_med=7.384 prims=215964 draws=6486 objects=6506
+RESULT i1 plants=100000 block=32 view=media gpu_med=1.372 gpu_p99=3.088 gpu_med_range=1.242-1.431 eng_cpu_med=5.484 eng_cpu_p99=7.819 own_med=0.000 own_p99=0.000 frame_gpu_med=1.380 frame_gpu_p99=3.100 wall_med=7.423 prims=215964 draws=6486
+RESULT i1 plants=100000 block_m=32 view=media plants_gpu_ms=0.920 plants_gpu_p99_total=3.088 engine_cpu_ms=5.484 engine_cpu_extra_ms=5.426 engine_cpu_p99=7.819 draws=6486 prims=215964 create_ms=370
+  i1 plants=100000 block=32 view=lejos pass=0 gpu_med=0.479 gpu_p99=0.818 eng_cpu_med=0.308 eng_cpu_p99=0.383 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.774 prims=61984 draws=13 objects=22
+  i1 plants=100000 block=32 view=lejos pass=1 gpu_med=0.477 gpu_p99=0.480 eng_cpu_med=0.299 eng_cpu_p99=0.360 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.760 prims=61984 draws=13 objects=22
+  i1 plants=100000 block=32 view=lejos pass=2 gpu_med=0.477 gpu_p99=0.480 eng_cpu_med=0.299 eng_cpu_p99=0.362 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.758 prims=61984 draws=13 objects=22
+RESULT i1 plants=100000 block=32 view=lejos gpu_med=0.477 gpu_p99=0.818 gpu_med_range=0.477-0.479 eng_cpu_med=0.299 eng_cpu_p99=0.381 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 frame_gpu_p99=0.824 wall_med=0.760 prims=61984 draws=13
+RESULT i1 plants=100000 block_m=32 view=lejos plants_gpu_ms=-0.001 plants_gpu_p99_total=0.818 engine_cpu_ms=0.299 engine_cpu_extra_ms=0.244 engine_cpu_p99=0.381 draws=13 prims=61984 create_ms=370
+plants count=100000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=88 tris_levels_tree=216/34/4 shrub=120/20/4
+  i1 plants=100000 block=64 view=cerca pass=0 gpu_med=0.469 gpu_p99=0.492 eng_cpu_med=0.812 eng_cpu_p99=0.975 own_med=0.000 own_p99=0.000 frame_gpu_med=0.474 wall_med=1.176 prims=264976 draws=1183 objects=1209
+  i1 plants=100000 block=64 view=cerca pass=1 gpu_med=0.469 gpu_p99=0.493 eng_cpu_med=0.807 eng_cpu_p99=0.955 own_med=0.000 own_p99=0.000 frame_gpu_med=0.473 wall_med=1.172 prims=264976 draws=1183 objects=1209
+  i1 plants=100000 block=64 view=cerca pass=2 gpu_med=0.468 gpu_p99=0.489 eng_cpu_med=0.809 eng_cpu_p99=1.047 own_med=0.000 own_p99=0.000 frame_gpu_med=0.473 wall_med=1.174 prims=264976 draws=1183 objects=1209
+RESULT i1 plants=100000 block=64 view=cerca gpu_med=0.469 gpu_p99=0.490 gpu_med_range=0.468-0.469 eng_cpu_med=0.809 eng_cpu_p99=0.985 own_med=0.000 own_p99=0.000 frame_gpu_med=0.473 frame_gpu_p99=0.495 wall_med=1.174 prims=264976 draws=1183
+RESULT i1 plants=100000 block_m=64 view=cerca plants_gpu_ms=0.066 plants_gpu_p99_total=0.490 engine_cpu_ms=0.809 engine_cpu_extra_ms=0.748 engine_cpu_p99=0.985 draws=1183 prims=264976 create_ms=88
+capture i1-1e5-64m-cerca.png
+  i1 plants=100000 block=64 view=media pass=0 gpu_med=0.548 gpu_p99=0.570 eng_cpu_med=1.309 eng_cpu_p99=1.618 own_med=0.000 own_p99=0.000 frame_gpu_med=0.553 wall_med=1.923 prims=219024 draws=1806 objects=1826
+  i1 plants=100000 block=64 view=media pass=1 gpu_med=0.547 gpu_p99=0.576 eng_cpu_med=1.149 eng_cpu_p99=1.440 own_med=0.000 own_p99=0.000 frame_gpu_med=0.553 wall_med=1.606 prims=219024 draws=1806 objects=1826
+  i1 plants=100000 block=64 view=media pass=2 gpu_med=0.547 gpu_p99=0.576 eng_cpu_med=1.158 eng_cpu_p99=1.495 own_med=0.000 own_p99=0.000 frame_gpu_med=0.553 wall_med=1.609 prims=219024 draws=1806 objects=1826
+RESULT i1 plants=100000 block=64 view=media gpu_med=0.547 gpu_p99=0.576 gpu_med_range=0.547-0.548 eng_cpu_med=1.158 eng_cpu_p99=1.585 own_med=0.000 own_p99=0.000 frame_gpu_med=0.553 frame_gpu_p99=0.582 wall_med=1.609 prims=219024 draws=1806
+RESULT i1 plants=100000 block_m=64 view=media plants_gpu_ms=0.095 plants_gpu_p99_total=0.576 engine_cpu_ms=1.158 engine_cpu_extra_ms=1.100 engine_cpu_p99=1.585 draws=1806 prims=219024 create_ms=88
+capture i1-1e5-64m-media.png
+  i1 plants=100000 block=64 view=lejos pass=0 gpu_med=0.478 gpu_p99=0.480 eng_cpu_med=0.186 eng_cpu_p99=0.234 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.766 prims=61984 draws=13 objects=22
+  i1 plants=100000 block=64 view=lejos pass=1 gpu_med=0.478 gpu_p99=0.479 eng_cpu_med=0.189 eng_cpu_p99=0.259 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.769 prims=61984 draws=13 objects=22
+  i1 plants=100000 block=64 view=lejos pass=2 gpu_med=0.478 gpu_p99=0.480 eng_cpu_med=0.187 eng_cpu_p99=0.250 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.769 prims=61984 draws=13 objects=22
+RESULT i1 plants=100000 block=64 view=lejos gpu_med=0.478 gpu_p99=0.480 gpu_med_range=0.478-0.478 eng_cpu_med=0.187 eng_cpu_p99=0.249 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 frame_gpu_p99=0.485 wall_med=0.769 prims=61984 draws=13
+RESULT i1 plants=100000 block_m=64 view=lejos plants_gpu_ms=0.000 plants_gpu_p99_total=0.480 engine_cpu_ms=0.187 engine_cpu_extra_ms=0.132 engine_cpu_p99=0.249 draws=13 prims=61984 create_ms=88
+capture i1-1e5-64m-lejos.png
+plants count=100000 block_m=128 blocks=1024 lots=6144 nodes=False create_ms=33 tris_levels_tree=216/34/4 shrub=120/20/4
+  i1 plants=100000 block=128 view=cerca pass=0 gpu_med=0.455 gpu_p99=0.462 eng_cpu_med=0.281 eng_cpu_p99=0.388 own_med=0.000 own_p99=0.000 frame_gpu_med=0.460 wall_med=0.740 prims=277162 draws=330 objects=356
+  i1 plants=100000 block=128 view=cerca pass=1 gpu_med=0.455 gpu_p99=0.461 eng_cpu_med=0.282 eng_cpu_p99=0.375 own_med=0.000 own_p99=0.000 frame_gpu_med=0.460 wall_med=0.742 prims=277162 draws=330 objects=356
+  i1 plants=100000 block=128 view=cerca pass=2 gpu_med=0.455 gpu_p99=0.461 eng_cpu_med=0.298 eng_cpu_p99=0.409 own_med=0.000 own_p99=0.000 frame_gpu_med=0.460 wall_med=0.765 prims=277162 draws=330 objects=356
+RESULT i1 plants=100000 block=128 view=cerca gpu_med=0.455 gpu_p99=0.461 gpu_med_range=0.455-0.455 eng_cpu_med=0.282 eng_cpu_p99=0.396 own_med=0.000 own_p99=0.000 frame_gpu_med=0.460 frame_gpu_p99=0.466 wall_med=0.742 prims=277162 draws=330
+RESULT i1 plants=100000 block_m=128 view=cerca plants_gpu_ms=0.052 plants_gpu_p99_total=0.461 engine_cpu_ms=0.282 engine_cpu_extra_ms=0.221 engine_cpu_p99=0.396 draws=330 prims=277162 create_ms=33
+  i1 plants=100000 block=128 view=media pass=0 gpu_med=0.526 gpu_p99=0.530 eng_cpu_med=0.351 eng_cpu_p99=0.437 own_med=0.000 own_p99=0.000 frame_gpu_med=0.531 wall_med=0.814 prims=224200 draws=488 objects=508
+  i1 plants=100000 block=128 view=media pass=1 gpu_med=0.529 gpu_p99=0.532 eng_cpu_med=0.352 eng_cpu_p99=0.436 own_med=0.000 own_p99=0.000 frame_gpu_med=0.534 wall_med=0.813 prims=224200 draws=488 objects=508
+  i1 plants=100000 block=128 view=media pass=2 gpu_med=0.529 gpu_p99=0.532 eng_cpu_med=0.356 eng_cpu_p99=0.432 own_med=0.000 own_p99=0.000 frame_gpu_med=0.534 wall_med=0.817 prims=224200 draws=488 objects=508
+RESULT i1 plants=100000 block=128 view=media gpu_med=0.529 gpu_p99=0.532 gpu_med_range=0.526-0.529 eng_cpu_med=0.352 eng_cpu_p99=0.436 own_med=0.000 own_p99=0.000 frame_gpu_med=0.534 frame_gpu_p99=0.537 wall_med=0.814 prims=224200 draws=488
+RESULT i1 plants=100000 block_m=128 view=media plants_gpu_ms=0.077 plants_gpu_p99_total=0.532 engine_cpu_ms=0.352 engine_cpu_extra_ms=0.294 engine_cpu_p99=0.436 draws=488 prims=224200 create_ms=33
+  i1 plants=100000 block=128 view=lejos pass=0 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.156 eng_cpu_p99=0.223 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.807 prims=61984 draws=13 objects=22
+  i1 plants=100000 block=128 view=lejos pass=1 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.151 eng_cpu_p99=0.224 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.784 prims=61984 draws=13 objects=22
+  i1 plants=100000 block=128 view=lejos pass=2 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.147 eng_cpu_p99=0.221 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.773 prims=61984 draws=13 objects=22
+RESULT i1 plants=100000 block=128 view=lejos gpu_med=0.479 gpu_p99=0.482 gpu_med_range=0.479-0.480 eng_cpu_med=0.151 eng_cpu_p99=0.224 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 frame_gpu_p99=0.487 wall_med=0.784 prims=61984 draws=13
+RESULT i1 plants=100000 block_m=128 view=lejos plants_gpu_ms=0.001 plants_gpu_p99_total=0.482 engine_cpu_ms=0.151 engine_cpu_extra_ms=0.096 engine_cpu_p99=0.224 draws=13 prims=61984 create_ms=33
+plants count=1000000 block_m=32 blocks=15625 lots=93750 nodes=False create_ms=472 tris_levels_tree=216/34/4 shrub=120/20/4
+  i1 plants=1000000 block=32 view=cerca pass=0 gpu_med=1.067 gpu_p99=1.097 eng_cpu_med=3.410 eng_cpu_p99=4.676 own_med=0.000 own_p99=0.000 frame_gpu_med=1.072 wall_med=4.776 prims=1111158 draws=4498 objects=4524
+  i1 plants=1000000 block=32 view=cerca pass=1 gpu_med=1.358 gpu_p99=1.413 eng_cpu_med=3.427 eng_cpu_p99=5.292 own_med=0.000 own_p99=0.000 frame_gpu_med=1.363 wall_med=4.777 prims=1111158 draws=4498 objects=4524
+  i1 plants=1000000 block=32 view=cerca pass=2 gpu_med=1.432 gpu_p99=1.479 eng_cpu_med=3.421 eng_cpu_p99=5.014 own_med=0.000 own_p99=0.000 frame_gpu_med=1.438 wall_med=4.784 prims=1111158 draws=4498 objects=4524
+RESULT i1 plants=1000000 block=32 view=cerca gpu_med=1.358 gpu_p99=1.475 gpu_med_range=1.067-1.432 eng_cpu_med=3.421 eng_cpu_p99=5.129 own_med=0.000 own_p99=0.000 frame_gpu_med=1.363 frame_gpu_p99=1.483 wall_med=4.777 prims=1111158 draws=4498
+RESULT i1 plants=1000000 block_m=32 view=cerca plants_gpu_ms=0.955 plants_gpu_p99_total=1.475 engine_cpu_ms=3.421 engine_cpu_extra_ms=3.360 engine_cpu_p99=5.129 draws=4498 prims=1111158 create_ms=472
+  i1 plants=1000000 block=32 view=media pass=0 gpu_med=2.219 gpu_p99=3.012 eng_cpu_med=5.787 eng_cpu_p99=7.781 own_med=0.000 own_p99=0.000 frame_gpu_med=2.225 wall_med=7.829 prims=1060966 draws=7010 objects=7030
+  i1 plants=1000000 block=32 view=media pass=1 gpu_med=2.233 gpu_p99=2.762 eng_cpu_med=5.835 eng_cpu_p99=8.426 own_med=0.000 own_p99=0.000 frame_gpu_med=2.241 wall_med=7.847 prims=1060966 draws=7010 objects=7030
+  i1 plants=1000000 block=32 view=media pass=2 gpu_med=2.321 gpu_p99=2.800 eng_cpu_med=5.963 eng_cpu_p99=8.728 own_med=0.000 own_p99=0.000 frame_gpu_med=2.330 wall_med=7.953 prims=1060966 draws=7010 objects=7030
+RESULT i1 plants=1000000 block=32 view=media gpu_med=2.233 gpu_p99=3.008 gpu_med_range=2.219-2.321 eng_cpu_med=5.835 eng_cpu_p99=8.479 own_med=0.000 own_p99=0.000 frame_gpu_med=2.241 frame_gpu_p99=3.015 wall_med=7.847 prims=1060966 draws=7010
+RESULT i1 plants=1000000 block_m=32 view=media plants_gpu_ms=1.781 plants_gpu_p99_total=3.008 engine_cpu_ms=5.835 engine_cpu_extra_ms=5.777 engine_cpu_p99=8.479 draws=7010 prims=1060966 create_ms=472
+  i1 plants=1000000 block=32 view=lejos pass=0 gpu_med=0.567 gpu_p99=0.570 eng_cpu_med=0.317 eng_cpu_p99=0.380 own_med=0.000 own_p99=0.000 frame_gpu_med=0.572 wall_med=0.872 prims=61984 draws=13 objects=22
+  i1 plants=1000000 block=32 view=lejos pass=1 gpu_med=0.478 gpu_p99=0.480 eng_cpu_med=0.303 eng_cpu_p99=0.361 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 wall_med=0.755 prims=61984 draws=13 objects=22
+  i1 plants=1000000 block=32 view=lejos pass=2 gpu_med=0.478 gpu_p99=0.481 eng_cpu_med=0.327 eng_cpu_p99=0.435 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 wall_med=0.771 prims=61984 draws=13 objects=22
+RESULT i1 plants=1000000 block=32 view=lejos gpu_med=0.478 gpu_p99=0.570 gpu_med_range=0.478-0.567 eng_cpu_med=0.317 eng_cpu_p99=0.406 own_med=0.000 own_p99=0.000 frame_gpu_med=0.483 frame_gpu_p99=0.575 wall_med=0.771 prims=61984 draws=13
+RESULT i1 plants=1000000 block_m=32 view=lejos plants_gpu_ms=0.000 plants_gpu_p99_total=0.570 engine_cpu_ms=0.317 engine_cpu_extra_ms=0.262 engine_cpu_p99=0.406 draws=13 prims=61984 create_ms=472
+plants count=1000000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=279 tris_levels_tree=216/34/4 shrub=120/20/4
+  i1 plants=1000000 block=64 view=cerca pass=0 gpu_med=0.920 gpu_p99=0.956 eng_cpu_med=0.808 eng_cpu_p99=1.026 own_med=0.000 own_p99=0.000 frame_gpu_med=0.925 wall_med=1.233 prims=1209730 draws=1183 objects=1209
+  i1 plants=1000000 block=64 view=cerca pass=1 gpu_med=0.921 gpu_p99=0.945 eng_cpu_med=0.823 eng_cpu_p99=0.933 own_med=0.000 own_p99=0.000 frame_gpu_med=0.926 wall_med=1.230 prims=1209730 draws=1183 objects=1209
+  i1 plants=1000000 block=64 view=cerca pass=2 gpu_med=0.922 gpu_p99=0.946 eng_cpu_med=0.808 eng_cpu_p99=1.025 own_med=0.000 own_p99=0.000 frame_gpu_med=0.927 wall_med=1.237 prims=1209730 draws=1183 objects=1209
+RESULT i1 plants=1000000 block=64 view=cerca gpu_med=0.921 gpu_p99=0.946 gpu_med_range=0.920-0.922 eng_cpu_med=0.808 eng_cpu_p99=1.020 own_med=0.000 own_p99=0.000 frame_gpu_med=0.926 frame_gpu_p99=0.953 wall_med=1.233 prims=1209730 draws=1183
+RESULT i1 plants=1000000 block_m=64 view=cerca plants_gpu_ms=0.518 plants_gpu_p99_total=0.946 engine_cpu_ms=0.808 engine_cpu_extra_ms=0.747 engine_cpu_p99=1.020 draws=1183 prims=1209730 create_ms=279
+  i1 plants=1000000 block=64 view=media pass=0 gpu_med=1.055 gpu_p99=1.063 eng_cpu_med=1.109 eng_cpu_p99=1.668 own_med=0.000 own_p99=0.000 frame_gpu_med=1.060 wall_med=1.573 prims=1094440 draws=1806 objects=1826
+  i1 plants=1000000 block=64 view=media pass=1 gpu_med=1.056 gpu_p99=1.067 eng_cpu_med=1.122 eng_cpu_p99=1.640 own_med=0.000 own_p99=0.000 frame_gpu_med=1.061 wall_med=1.609 prims=1094440 draws=1806 objects=1826
+  i1 plants=1000000 block=64 view=media pass=2 gpu_med=1.057 gpu_p99=1.063 eng_cpu_med=1.347 eng_cpu_p99=1.626 own_med=0.000 own_p99=0.000 frame_gpu_med=1.061 wall_med=1.986 prims=1094440 draws=1806 objects=1826
+RESULT i1 plants=1000000 block=64 view=media gpu_med=1.056 gpu_p99=1.064 gpu_med_range=1.055-1.057 eng_cpu_med=1.122 eng_cpu_p99=1.644 own_med=0.000 own_p99=0.000 frame_gpu_med=1.061 frame_gpu_p99=1.069 wall_med=1.609 prims=1094440 draws=1806
+RESULT i1 plants=1000000 block_m=64 view=media plants_gpu_ms=0.604 plants_gpu_p99_total=1.064 engine_cpu_ms=1.122 engine_cpu_extra_ms=1.064 engine_cpu_p99=1.644 draws=1806 prims=1094440 create_ms=279
+  i1 plants=1000000 block=64 view=lejos pass=0 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.187 eng_cpu_p99=0.253 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.775 prims=61984 draws=13 objects=22
+  i1 plants=1000000 block=64 view=lejos pass=1 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.194 eng_cpu_p99=0.277 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.779 prims=61984 draws=13 objects=22
+  i1 plants=1000000 block=64 view=lejos pass=2 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.188 eng_cpu_p99=0.244 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.776 prims=61984 draws=13 objects=22
+RESULT i1 plants=1000000 block=64 view=lejos gpu_med=0.479 gpu_p99=0.482 gpu_med_range=0.479-0.479 eng_cpu_med=0.188 eng_cpu_p99=0.257 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 frame_gpu_p99=0.487 wall_med=0.776 prims=61984 draws=13
+RESULT i1 plants=1000000 block_m=64 view=lejos plants_gpu_ms=0.001 plants_gpu_p99_total=0.482 engine_cpu_ms=0.188 engine_cpu_extra_ms=0.133 engine_cpu_p99=0.257 draws=13 prims=61984 create_ms=279
+plants count=1000000 block_m=128 blocks=1024 lots=6144 nodes=False create_ms=251 tris_levels_tree=216/34/4 shrub=120/20/4
+  i1 plants=1000000 block=128 view=cerca pass=0 gpu_med=0.864 gpu_p99=0.890 eng_cpu_med=0.325 eng_cpu_p99=0.408 own_med=0.000 own_p99=0.000 frame_gpu_med=0.868 wall_med=1.204 prims=1370760 draws=330 objects=356
+  i1 plants=1000000 block=128 view=cerca pass=1 gpu_med=0.863 gpu_p99=0.887 eng_cpu_med=0.326 eng_cpu_p99=0.436 own_med=0.000 own_p99=0.000 frame_gpu_med=0.868 wall_med=1.195 prims=1370760 draws=330 objects=356
+  i1 plants=1000000 block=128 view=cerca pass=2 gpu_med=0.864 gpu_p99=0.891 eng_cpu_med=0.326 eng_cpu_p99=0.402 own_med=0.000 own_p99=0.000 frame_gpu_med=0.869 wall_med=1.196 prims=1370760 draws=330 objects=356
+RESULT i1 plants=1000000 block=128 view=cerca gpu_med=0.864 gpu_p99=0.889 gpu_med_range=0.863-0.864 eng_cpu_med=0.326 eng_cpu_p99=0.408 own_med=0.000 own_p99=0.000 frame_gpu_med=0.868 frame_gpu_p99=0.896 wall_med=1.196 prims=1370760 draws=330
+RESULT i1 plants=1000000 block_m=128 view=cerca plants_gpu_ms=0.461 plants_gpu_p99_total=0.889 engine_cpu_ms=0.326 engine_cpu_extra_ms=0.265 engine_cpu_p99=0.408 draws=330 prims=1370760 create_ms=251
+  i1 plants=1000000 block=128 view=media pass=0 gpu_med=1.012 gpu_p99=1.040 eng_cpu_med=0.417 eng_cpu_p99=0.570 own_med=0.000 own_p99=0.000 frame_gpu_med=1.017 wall_med=1.340 prims=1147384 draws=488 objects=508
+  i1 plants=1000000 block=128 view=media pass=1 gpu_med=1.013 gpu_p99=1.041 eng_cpu_med=0.392 eng_cpu_p99=0.476 own_med=0.000 own_p99=0.000 frame_gpu_med=1.018 wall_med=1.364 prims=1147384 draws=488 objects=508
+  i1 plants=1000000 block=128 view=media pass=2 gpu_med=1.012 gpu_p99=1.039 eng_cpu_med=0.416 eng_cpu_p99=0.568 own_med=0.000 own_p99=0.000 frame_gpu_med=1.017 wall_med=1.362 prims=1147384 draws=488 objects=508
+RESULT i1 plants=1000000 block=128 view=media gpu_med=1.012 gpu_p99=1.040 gpu_med_range=1.012-1.013 eng_cpu_med=0.416 eng_cpu_p99=0.560 own_med=0.000 own_p99=0.000 frame_gpu_med=1.017 frame_gpu_p99=1.045 wall_med=1.362 prims=1147384 draws=488
+RESULT i1 plants=1000000 block_m=128 view=media plants_gpu_ms=0.560 plants_gpu_p99_total=1.040 engine_cpu_ms=0.416 engine_cpu_extra_ms=0.358 engine_cpu_p99=0.560 draws=488 prims=1147384 create_ms=251
+  i1 plants=1000000 block=128 view=lejos pass=0 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.155 eng_cpu_p99=0.249 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.809 prims=61984 draws=13 objects=22
+  i1 plants=1000000 block=128 view=lejos pass=1 gpu_med=0.479 gpu_p99=0.481 eng_cpu_med=0.148 eng_cpu_p99=0.201 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.771 prims=61984 draws=13 objects=22
+  i1 plants=1000000 block=128 view=lejos pass=2 gpu_med=0.479 gpu_p99=0.482 eng_cpu_med=0.146 eng_cpu_p99=0.216 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.778 prims=61984 draws=13 objects=22
+RESULT i1 plants=1000000 block=128 view=lejos gpu_med=0.479 gpu_p99=0.482 gpu_med_range=0.479-0.479 eng_cpu_med=0.148 eng_cpu_p99=0.226 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 frame_gpu_p99=0.486 wall_med=0.778 prims=61984 draws=13
+RESULT i1 plants=1000000 block_m=128 view=lejos plants_gpu_ms=0.001 plants_gpu_p99_total=0.482 engine_cpu_ms=0.148 engine_cpu_extra_ms=0.093 engine_cpu_p99=0.226 draws=13 prims=61984 create_ms=251
+# done

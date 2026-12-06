@@ -1,0 +1,21 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=l6 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-l6.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=131
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=86 build_ms=224 colour_compressed=False
+roads km=50.0 segments=2000 tiles=2387 tile_bytes=16384 tiles_mb=37.3 atlas=8192x4864 atlas_mb_with_mips=50.7 index_kb=61 ms_per_tile=0.051
+capture l6-marcas-dia-lineal.png
+RESULT l6 cond=dia-lineal mark_above_water=e54033 d=0 mark_below_surface=e54033 d=0 critical_behind_wall_art_pixels=395/841 (dashed: expected ~half of the disc)
+capture l6-marcas-noche-lineal.png
+RESULT l6 cond=noche-lineal mark_above_water=e54033 d=0 mark_below_surface=e54033 d=0 critical_behind_wall_art_pixels=395/841 (dashed: expected ~half of the disc)
+capture l6-marcas-dia-lluvia.png
+RESULT l6 cond=dia-lluvia mark_above_water=e54033 d=0 mark_below_surface=e54033 d=0 critical_behind_wall_art_pixels=395/841 (dashed: expected ~half of the disc)
+capture l6-marcas-dia-niebla-densa.png
+RESULT l6 cond=dia-niebla-densa mark_above_water=e54033 d=0 mark_below_surface=e54033 d=0 critical_behind_wall_art_pixels=395/841 (dashed: expected ~half of the disc)
+capture l6-marcas-dia-filmic.png
+RESULT l6 cond=dia-filmic mark_above_water=f34f3e d=15 mark_below_surface=f34f3e d=15 critical_behind_wall_art_pixels=0/841 (dashed: expected ~half of the disc)
+capture l6-marcas-dia-aces.png
+RESULT l6 cond=dia-aces mark_above_water=ff543e d=26 mark_below_surface=ff543e d=26 critical_behind_wall_art_pixels=0/841 (dashed: expected ~half of the disc)
+capture l6-marcas-dia-glow.png
+RESULT l6 cond=dia-glow mark_above_water=e54033 d=0 mark_below_surface=e54033 d=0 critical_behind_wall_art_pixels=395/841 (dashed: expected ~half of the disc)
+# done

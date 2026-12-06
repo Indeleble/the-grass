@@ -1,0 +1,26 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=t5 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t5.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=120
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=13 add_regions_ms=84 build_ms=214 colour_compressed=False
+  t5 ghost route=rebuild pass=0 gpu_med=0.502 gpu_p99=0.568 eng_cpu_med=0.106 eng_cpu_p99=0.220 own_med=0.288 own_p99=0.404 frame_gpu_med=0.506 wall_med=0.816 prims=117508 draws=25 objects=46
+  t5 ghost route=rebuild pass=1 gpu_med=0.501 gpu_p99=0.510 eng_cpu_med=0.110 eng_cpu_p99=0.173 own_med=0.288 own_p99=0.539 frame_gpu_med=0.505 wall_med=0.774 prims=117508 draws=25 objects=46
+  t5 ghost route=rebuild pass=2 gpu_med=0.501 gpu_p99=0.512 eng_cpu_med=0.108 eng_cpu_p99=0.162 own_med=0.261 own_p99=0.452 frame_gpu_med=0.505 wall_med=0.792 prims=117508 draws=25 objects=46
+RESULT t5 ghost route=rebuild gpu_med=0.501 gpu_p99=0.568 gpu_med_range=0.501-0.502 eng_cpu_med=0.108 eng_cpu_p99=0.176 own_med=0.288 own_p99=0.478 frame_gpu_med=0.505 frame_gpu_p99=0.572 wall_med=0.792 prims=117508 draws=25
+RESULT t5 route=rebuild cpu_own_med=0.288 cpu_own_p99=0.478 vertices=1989 triangles=2340
+  t5 ghost route=update-region pass=0 gpu_med=0.501 gpu_p99=0.514 eng_cpu_med=0.058 eng_cpu_p99=0.086 own_med=0.126 own_p99=0.259 frame_gpu_med=0.507 wall_med=0.860 prims=117508 draws=25 objects=46
+  t5 ghost route=update-region pass=1 gpu_med=0.501 gpu_p99=0.524 eng_cpu_med=0.059 eng_cpu_p99=0.084 own_med=0.126 own_p99=0.184 frame_gpu_med=0.507 wall_med=0.830 prims=117508 draws=25 objects=46
+  t5 ghost route=update-region pass=2 gpu_med=0.501 gpu_p99=0.516 eng_cpu_med=0.064 eng_cpu_p99=0.113 own_med=0.128 own_p99=0.190 frame_gpu_med=0.507 wall_med=0.818 prims=117508 draws=25 objects=46
+RESULT t5 ghost route=update-region gpu_med=0.501 gpu_p99=0.520 gpu_med_range=0.501-0.501 eng_cpu_med=0.059 eng_cpu_p99=0.102 own_med=0.126 own_p99=0.223 frame_gpu_med=0.507 frame_gpu_p99=0.526 wall_med=0.830 prims=117508 draws=25
+RESULT t5 route=update-region cpu_own_med=0.126 cpu_own_p99=0.223 vertices=1989 triangles=2340
+  t5 ghost visible pass=0 gpu_med=0.501 gpu_p99=0.512 eng_cpu_med=0.058 eng_cpu_p99=0.096 own_med=0.000 own_p99=0.000 frame_gpu_med=0.504 wall_med=0.825 prims=117508 draws=25 objects=46
+  t5 ghost visible pass=1 gpu_med=0.501 gpu_p99=0.516 eng_cpu_med=0.059 eng_cpu_p99=0.163 own_med=0.000 own_p99=0.000 frame_gpu_med=0.504 wall_med=0.811 prims=117508 draws=25 objects=46
+  t5 ghost visible pass=2 gpu_med=0.502 gpu_p99=0.513 eng_cpu_med=0.057 eng_cpu_p99=0.116 own_med=0.000 own_p99=0.000 frame_gpu_med=0.504 wall_med=0.815 prims=117508 draws=25 objects=46
+RESULT t5 ghost visible gpu_med=0.501 gpu_p99=0.514 gpu_med_range=0.501-0.502 eng_cpu_med=0.058 eng_cpu_p99=0.116 own_med=0.000 own_p99=0.000 frame_gpu_med=0.504 frame_gpu_p99=0.517 wall_med=0.815 prims=117508 draws=25
+capture t5-fantasma.png
+  t5 ghost hidden pass=0 gpu_med=0.495 gpu_p99=0.500 eng_cpu_med=0.057 eng_cpu_p99=0.104 own_med=0.000 own_p99=0.000 frame_gpu_med=0.498 wall_med=0.802 prims=115168 draws=21 objects=42
+  t5 ghost hidden pass=1 gpu_med=0.495 gpu_p99=0.503 eng_cpu_med=0.054 eng_cpu_p99=0.098 own_med=0.000 own_p99=0.000 frame_gpu_med=0.498 wall_med=0.811 prims=115168 draws=21 objects=42
+  t5 ghost hidden pass=2 gpu_med=0.496 gpu_p99=0.511 eng_cpu_med=0.055 eng_cpu_p99=0.121 own_med=0.000 own_p99=0.000 frame_gpu_med=0.499 wall_med=0.794 prims=115168 draws=21 objects=42
+RESULT t5 ghost hidden gpu_med=0.495 gpu_p99=0.506 gpu_med_range=0.495-0.496 eng_cpu_med=0.055 eng_cpu_p99=0.104 own_med=0.000 own_p99=0.000 frame_gpu_med=0.498 frame_gpu_p99=0.511 wall_med=0.802 prims=115168 draws=21
+RESULT t5 ghost_gpu_ms=0.006
+# done
