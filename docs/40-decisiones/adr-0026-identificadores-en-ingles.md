@@ -13,10 +13,10 @@ sustituye: nada (corrige puntos concretos de ADR-0005 y ADR-0007 con notas poste
 Todo lo que lee un programador o un modder (código, claves y rutas de `data/`, marcas de esquema, formato de mods, IDs de texto, procesos, comandos, propósitos de azar y errores técnicos) pasa a estar solo en inglés, y este ADR fija la regla, la tabla de equivalencias español → inglés de lo que ya existe y la convención para derivar lo que aún no está en código. La migración son 12 archivos de `src/`, 2 de `data/` y unos 45 de tests, en 6 historias, ahora que no hay guardados, mods ni SimCli que romper.
 
 ## Fecha de la decisión
-2026-12-05 (decisiones I1, I2 e I4 del usuario, `production/informes/decisiones-2026-12-05.md`, «Tercera ronda», y P1–P8, «Cuarta ronda»). Responder las preguntas no es aprobar: la redacción y la tabla siguen pendientes de su revisión.
+2026-12-05 (decisiones I1, I2 e I4 del usuario, `production/informes/decisiones-2026-12-05.md`, «Tercera ronda», P1–P8, «Cuarta ronda», y Q1–Q2, «Quinta ronda»). Responder las preguntas no es aprobar: la redacción y la tabla siguen pendientes de su revisión.
 
 ## Última verificación
-2026-12-05, frente a `src/`, `data/`, `tests/` (inventario con Grep en el commit `290d855`), los ADR 0002, 0003, 0005, 0007, 0012, 0021, 0022 y 0025 y el manifiesto de control. No toca APIs de Godot.
+2026-12-05, frente a `src/`, `data/`, `tests/` (inventario con Grep en el commit `290d855`), los ADR 0002, 0003, 0005, 0007, 0012, 0021, 0022 y 0025 y el manifiesto de control. No toca APIs de Godot. El 2026-12-06 se comprobó con Grep que `puede_gestar`, `prob_gestante` y el propósito `gestante` no existen en `src/`, `tests/` ni `data/`.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -28,9 +28,9 @@ Todo lo que lee un programador o un modder (código, claves y rutas de `data/`, 
 | TR-datos-001, TR-datos-006 | IDs de texto estables, ASCII | Los IDs se congelan ya en inglés, antes de que exista el primer guardado |
 | TR-mods-001, TR-mods-003 | Mods de datos y manifiesto | El modder escribe un solo idioma: claves, operaciones y manifiesto en inglés |
 | TR-determinismo-002, TR-partida-003 | Propósitos de azar estables entre versiones | El único propósito publicado se renombra una vez, con sus vectores dorados, antes de la primera versión |
-| TR-idioma-001 (nuevo; lo añade la principal al registro) | Identificadores técnicos, datos y formato de mods solo en inglés | R1–R11 |
+| TR-idioma-001 | Identificadores técnicos, datos y formato de mods solo en inglés | R1–R11 |
 
-[decisión del usuario, 2026-12-05, P7] `TR-idioma-001` se añade a `requisitos-tecnicos.md`, con origen en las decisiones I1 e I2. A la fecha de este texto todavía no está en el registro.
+[decisión del usuario, 2026-12-05, P7] `TR-idioma-001` se añade a `requisitos-tecnicos.md`, con origen en las decisiones I1 e I2. Ya está en el registro (comprobado el 2026-12-06).
 
 ## Compatibilidad con el motor
 | Campo | Valor |
@@ -75,7 +75,7 @@ Ninguna decisión de comportamiento cambia: solo nombres.
 Sin spike: no hay nada que medir. El inventario se hizo con Grep sobre `src/`, `data/` y `tests/`.
 
 ## Decisión
-**Decidido por el usuario (2026-12-05):** la regla (I1, I2, I4); el sistema `partida` se llama `game` (P1); ortografía británica (P2); 6 historias (P3); sin pasos de migración (P4); los nombres de las especificaciones, sistema a sistema (P5); el glosario, aceptado con ortografía británica (P6), con `TR-idioma-001` (P7) y un documento vivo (P8). **El ADR sigue en borrador:** falta su revisión y aprobación.
+**Decidido por el usuario (2026-12-05):** la regla (I1, I2, I4); el sistema `partida` se llama `game` (P1); ortografía británica (P2); 6 historias (P3); sin pasos de migración (P4); los nombres de las especificaciones, sistema a sistema (P5); el glosario, aceptado con ortografía británica (P6), con `TR-idioma-001` (P7) y un documento vivo (P8); la regla de `Game` en C# (Q1) y los verbos con `-ise` (Q2). **El ADR sigue en borrador:** falta su revisión y aprobación.
 
 ### La regla
 - **R1. Código.** Tipos, miembros, espacios de nombres, comentarios, nombres de archivo y de carpeta de `src/`, `tests/` y `tools/` (salvo los scripts de sesión de `tools/`, que son del flujo de trabajo y siguen en español).
@@ -88,13 +88,13 @@ Sin spike: no hay nada que medir. El inventario se hizo con Grep sobre `src/`, `
 - **R8. Errores técnicos.** Errores de carga de datos y de mods, excepciones, aserciones y diagnósticos: solo inglés, sin pasar por el sistema de traducción (ADR-0027). Las comillas tipográficas «…» de los mensajes pasan a comillas simples `'…'`, como ya usan las excepciones de `Simulation`.
 - **R9. Lo que no es identificador.** El texto que ve el jugador no se escribe en ninguno de los sitios anteriores: va en archivos de idioma (ADR-0027). Un ID nunca se muestra como texto del juego.
 - **R10. Documentos.** `docs/`, `production/`, `.claude/` y la conversación siguen en español, también sus nombres de archivo y carpeta (`.claude/rules/docs.md` no cambia). Cuando citan un identificador técnico, citan el inglés. Las fases, estados y conceptos de diseño se siguen nombrando en español en la prosa.
-- **R11. Ortografía británica** [decisión del usuario, 2026-12-05, P2] en todo lo de R1–R8: identificadores, claves, comentarios y mensajes (`CubicMetre`, `Litre`, `colour`, `behaviour`, `neighbour`, `centre`, `catalogue`). Para los verbos, `-ise` (`normalise`, `serialise`, `initialise`). [PREGUNTA: aplicada la recomendada `-ise` frente a `-ize` (Oxford)]
+- **R11. Ortografía británica** [decisión del usuario, 2026-12-05, P2] en todo lo de R1–R8: identificadores, claves, comentarios y mensajes (`CubicMetre`, `Litre`, `colour`, `behaviour`, `neighbour`, `centre`, `catalogue`). Para los verbos, `-ise` (`normalise`, `serialise`, `initialise`). [decisión del usuario, 2026-12-05, «Quinta ronda», Q2: `-ise`, frente a `-ize` (Oxford)]
   - **Excepción: los nombres que imponen .NET, Godot o una librería externa** se escriben como los define su API: tipos, miembros, interfaces implementadas y métodos redefinidos (`Color`, `ISerializable`, `JsonSerializer.Deserialize`, `String.Normalize`, `Initialize` si se redefine). La excepción cubre ese nombre, no los propios que lo rodean: un campo nuestro que guarde un `Color` se llama `fillColour`.
   - El idioma inglés **del juego** (los textos de `data/locale/en/`, ADR-0027) no es un identificador; su variante se fija en la especificación de idioma y textos.
 
 ### Convención para derivar nombres nuevos
 Para los parámetros e IDs de las especificaciones que aún no están en código (cientos, en español):
-1. **Glosario antes que traducción libre.** Un término de diseño tiene una sola palabra inglesa y se usa siempre la misma. El glosario vivo es `docs/20-arquitectura/glosario-de-identificadores.md` [decisión del usuario, 2026-12-05, P8]: lo crea y mantiene la sesión principal a partir de las tablas de este ADR, que quedan como su punto de partida. Un término que no esté se añade al glosario en la historia que lo introduce (la escritura en el documento la hace la principal); no se improvisa en el código.
+1. **Glosario antes que traducción libre.** Un término de diseño tiene una sola palabra inglesa y se usa siempre la misma. El glosario vivo es `docs/20-arquitectura/glosario-de-identificadores.md` [decisión del usuario, 2026-12-05, P8]: ya existe y lo mantiene la sesión principal a partir de las tablas de este ADR, que quedan como su punto de partida. Un término que no esté se añade al glosario en la historia que lo introduce (la escritura en el documento la hace la principal); no se improvisa en el código.
 2. **Forma.** `snake_case`, ASCII en minúsculas, palabras completas. Abreviaturas admitidas: `min`, `max`, `id` y los símbolos de unidad.
 3. **Orden de las palabras: el natural en inglés**, con el calificador delante y la unidad al final: `[min_|max_]<frase nominal>_<unidad>[_world]`. `radio_curva_min_acequia_m` → `min_ditch_curve_radius_m`; `paso_real_max_s` → `max_real_step_s`; `limite_lena_campamento_m3_mundo` → `camp_firewood_limit_m3_world`. Así la unidad es siempre lo último (o lo penúltimo, ante `_world`).
 4. **Cocientes:** `_por_` → `_per_` (`subpasos_por_dia_natural` → `substeps_per_natural_day`).
@@ -109,7 +109,7 @@ Para los parámetros e IDs de las especificaciones que aún no están en código
 
 Comprobado con Grep el 2026-12-05 (`src/`, `tests/`, `data/`, `tools/`): hoy no hay ninguna carpeta `data/game/`, ningún espacio de nombres con un segmento `Game` fuera de `TheGrass.Game`, ni carpeta `Game` fuera de `src/Game`; los nombres nuevos (`data/game/time/`, `game.founder`, `GameRollPurposes`) **no chocan**. `data/game/` y `src/Game/` cuelgan de raíces distintas, también en un sistema de archivos sin distinción de mayúsculas.
 
-Para que siga sin chocar [PREGUNTA: aplicada la recomendada]:
+Para que siga sin chocar [decisión del usuario, 2026-12-05, «Quinta ronda», Q1: prohibido `Game` como carpeta, espacio de nombres o tipo fuera de `src/Game`; `GameSession` si hace falta]:
 - `game` es nombre del sistema solo en texto: carpetas de `data/`, IDs (`game.<name>`) y claves.
 - En C# **no se crea** ningún espacio de nombres, carpeta ni tipo llamado exactamente `Game` fuera de `src/Game`. Motivo: dentro de `TheGrass.*`, el nombre simple `Game` ya resuelve al espacio de nombres `TheGrass.Game`, así que un tipo llamado `Game` solo se podría usar con el nombre completo, y un segundo segmento `Game` (`TheGrass.Simulation.Game`) haría que `Game.X` significara cosas distintas según desde dónde se escriba. El código del sistema usa el nombre del subsistema (`Time`, `Saves`) o, si hace falta uno de sistema, `GameSession`.
 - Un tipo puede **empezar** por `Game` (`GameRollPurposes`) cuando se refiere a la partida; los del ensamblado `src/Game` no usan ese prefijo para otra cosa.
@@ -223,6 +223,19 @@ El orden de la lista dorada **cambia** donde decide el desempate ordinal del ide
 | propósitos `concepcion`, `gestante`, `nombre`, `especie_funeraria`, `candidato`, `sorteo`, `preferencia_paseo` | `conception`, `pregnancy`, `name`, `funeral_species`, `candidate`, `draw`, `walk_preference` | ADR-0005, pautas |
 | anclas `primero` / `último` | `first` / `last` (en código ya son `Anchor.First`/`Last`) | ADR-0002 D4 |
 
+**Sexo, orientación y nombres de los colonos** (decisión del usuario, 2026-12-05, «Quinta ronda», N1 a N1d; aún sin código ni datos). Los nombres en español son los de `docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md`, que propone el cambio de la especificación aprobada: valen cuando esa propuesta se apruebe y se aplique.
+| Español | Inglés | Nota |
+|---|---|---|
+| `sexo`; valores `mujer`, `hombre` | `sex`; `female`, `male` | Conjunto cerrado (R2) |
+| `orientacion`; valores `heterosexual`, `homosexual`, `bisexual` | `orientation`; los mismos tres | Conjunto cerrado |
+| `prob_mujer` (sustituye a `prob_gestante`) | `female_probability` | |
+| `pesos_orientacion` | `orientation_weights` | Claves: los tres valores de `orientation` |
+| `nombres_mujer`, `nombres_hombre`, `nombres_neutros` (sustituyen a `nombres`) | `female_names`, `male_names`, `neutral_names` | Las cadenas de las listas son nombres propios, no identificadores: no se traducen ni siguen R5 |
+| propósitos `sexo`, `orientacion` | `lifecycle.sex`, `lifecycle.orientation` | |
+| propósito `nombre` | `lifecycle.name` (sin cambio respecto a la fila de arriba) | |
+| `puede_gestar`, `prob_gestante`, propósito `gestante` (`pregnancy` en la fila de arriba) | desaparecen | No llegaron a existir en código: no hay nada que migrar |
+| parámetro de texto `X_sex` (`settler_sex`); valores `female`, `male`, `other` | ya en inglés | ADR-0027 D5 |
+
 ### Glosario de sistemas y términos (base de la convención)
 | Español | Inglés | Español | Inglés |
 |---|---|---|---|
@@ -255,7 +268,7 @@ El orden de la lista dorada **cambia** donde decide el desempate ordinal del ide
 | anegado / inundado / bajo agua | `waterlogged` / `flooded` / `underwater` | lámina (de agua) | `sheet` |
 | cuenta de mundo | `world count` (`_world`) | etiqueta | `tag` |
 
-[decisión del usuario, 2026-12-05, P6] Glosario aceptado, con ortografía británica (incluidos `worksites`, `post`, `sheet`, `waterlogged` y `daylight`). Idioma y textos (ADR-0027) añade: archivos de idioma `locale`, especificación `interfaz/idioma-y-textos` → `ui.language_and_text`.
+[decisión del usuario, 2026-12-05, P6] Glosario aceptado, con ortografía británica (incluidos `worksites`, `post`, `sheet`, `waterlogged` y `daylight`). Idioma y textos (ADR-0027) añade: archivos de idioma `locale`, especificación `interfaz/idioma-y-textos` → `ui.language_and_text`. La «Quinta ronda» añade los términos sexo → `sex`, mujer → `female`, hombre → `male`, orientación → `orientation` y nombre (propio) → `name` (tabla «Sexo, orientación y nombres de los colonos»); al glosario vivo los lleva la principal.
 
 ### Texto propuesto para la sección «Idioma» de CLAUDE.md
 La aplica la principal, con aprobación explícita:
@@ -363,8 +376,8 @@ Se recomienda hacerlas en una sola sesión y seguidas.
   - ADR-0007: D1, D5, D7, D8; preguntas 2 y 3; notas del 2026-12-03.
   - ADR-0012: nombres de sección. ADR-0021: manifiesto, `fallo_de_mod`, `data/partida/mods` → `data/game/mods`. ADR-0022: procesos, `data/avisos/`, parámetros.
 - **ADR-0025** (borrador): ya recoge `user://saves/`; la historia guardado-y-carga 009 y el manifiesto, si citan `partidas`, los pone al día la principal.
-- **Registro TR:** la principal añade `TR-idioma-001`.
-- **Glosario vivo:** la principal crea `docs/20-arquitectura/glosario-de-identificadores.md`.
+- **Registro TR:** `TR-idioma-001` ya está añadido.
+- **Glosario vivo:** lo mantiene la principal en `docs/20-arquitectura/glosario-de-identificadores.md`; le faltan los términos de la tabla «Sexo, orientación y nombres de los colonos».
 - **Manifiesto de control:** se regenera con `/create-control-manifest` (cita `x-clase`, `x-duena`, `version_esquema`, `anadir_a` y unos 20 parámetros).
 - **`docs/20-arquitectura/`** (`datos.md`, `determinismo.md`, `mods.md`): la principal sustituye los identificadores citados.
 - **Épicas e historias sin empezar** que citen nombres viejos: la principal las pone al día al repartir.
@@ -378,9 +391,11 @@ Se recomienda hacerlas en una sola sesión y seguidas.
 5. `/architecture-review` no encuentra identificadores en español citados como vigentes en ADR, manifiesto ni historias.
 
 ## Preguntas abiertas
-Abiertas (aplicada la recomendada):
-- **Q1.** [PREGUNTA: aplicada la recomendada] Convivencia de `game` con `src/Game`: prohibir `Game` como espacio de nombres, carpeta o tipo de C# fuera de `src/Game`, con `GameSession` si hace falta un nombre de sistema (recomendada) / otro nombre de sistema solo en C# / sin regla.
-- **Q2.** [PREGUNTA: aplicada la recomendada] Verbos en la ortografía británica: `-ise` (recomendada) / `-ize` (Oxford).
+Ninguna abierta.
+
+Cerradas el 2026-12-05 («Quinta ronda»):
+- **Q1.** `Game` prohibido en C# como carpeta, espacio de nombres o tipo fuera de `src/Game`; `GameSession` si hace falta un nombre de sistema (frente a otro nombre de sistema solo en C# y a no poner regla). [decisión del usuario]
+- **Q2.** Verbos con `-ise` (frente a `-ize`, Oxford). [decisión del usuario]
 
 Cerradas el 2026-12-05 («Cuarta ronda»):
 - **P1.** «partida» = `game`. [decisión del usuario]
