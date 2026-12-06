@@ -13,8 +13,8 @@ namespace TheGrass.Simulation.Resources;
 public sealed record ResourceDefinition : IContentRecord
 {
     // The names of the fields in data/, which is what whoever has to fix an error reads.
-    private const string UnitField = "unidad";
-    private const string MassField = "masa_por_unidad_kg";
+    private const string UnitField = "unit";
+    private const string MassField = "mass_per_unit_kg";
 
     private readonly ImmutableArray<string> _tags = [];
     private readonly ImmutableArray<ResourceAttributeDefinition> _attributes = [];

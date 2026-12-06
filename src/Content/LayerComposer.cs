@@ -71,9 +71,9 @@ public static class LayerComposer
     // The names the modder writes.
     private static string OperationName(LayerOperation operation) => operation switch
     {
-        LayerOperation.Add => "anadir",
-        LayerOperation.Replace => "sustituir",
-        LayerOperation.Patch => "parchear",
+        LayerOperation.Add => "add",
+        LayerOperation.Replace => "replace",
+        LayerOperation.Patch => "patch",
         _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
     };
 
