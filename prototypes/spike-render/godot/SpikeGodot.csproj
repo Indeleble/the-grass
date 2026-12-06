@@ -1,10 +1,11 @@
 <Project Sdk="Godot.NET.Sdk/4.7.2">
-  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1 -->
-  <!-- El nombre debe ser <assembly_name>.csproj o Godot no lo compila (docs/90-referencias/godot/version.md). -->
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿caben terreno, instancias y luz en la tabla D11 de ADR-0017? (SP-8) / Fecha: 2026-12-06 -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>SpikeGodot</RootNamespace>
     <AssemblyName>SpikeGodot</AssemblyName>
+    <!-- Godot runs the Debug assembly: optimise it so the CPU numbers are those of optimised code. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 </Project>

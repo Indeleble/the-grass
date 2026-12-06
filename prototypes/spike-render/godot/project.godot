@@ -1,16 +1,17 @@
-; SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1
+; SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿caben terreno, instancias y luz en la tabla D11 de ADR-0017? (SP-8) / Fecha: 2026-12-06
 config_version=5
 
 [application]
 
-config/name="SpikeGodot"
+config/name="SpikeRender"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+run/low_processor_mode=false
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=640
+window/size/viewport_height=360
 window/vsync/vsync_mode=0
 
 [dotnet]
@@ -21,6 +22,7 @@ project/assembly_name="SpikeGodot"
 
 enabled=PackedStringArray()
 
-[physics]
+[rendering]
 
-3d/physics_engine="Jolt Physics"
+lights_and_shadows/directional_shadow/size=4096
+anti_aliasing/quality/msaa_3d=0
