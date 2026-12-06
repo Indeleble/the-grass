@@ -265,6 +265,82 @@ public class PoReaderTests
         Assert.Contains("fuzzy", error.Reason);
     }
 
+    // --- Comment lines written by msgmerge and Poedit ---
+
+    [Theory]
+    [InlineData("#~ msgid \"ui.old\"")]
+    [InlineData("#~ msgstr \"Old\"")]
+    [InlineData("#~| msgid \"ui.older\"")]
+    [InlineData("#| msgid \"ui.previous fuzzy\"")]
+    [InlineData("#| msgctxt \"previous\"")]
+    public void Read_ObsoleteOrPreviousTextLine_IsIgnored(string line)
+    {
+        var result = Read(WithHeader("msgid \"ui.a\"", "msgstr \"x\"", "", line, "", "msgid \"ui.b\"", "msgstr \"y\""));
+
+        Assert.False(result.HasErrors);
+        Assert.Equal(["ui.a", "ui.b"], result.Translated.Select(entry => entry.Key));
+        Assert.Empty(result.Untranslated);
+    }
+
+    [Fact]
+    public void Read_ObsoleteBlock_DoesNotCountAsAnEntryNorAsARepeatedKey()
+    {
+        var result = Read(WithHeader(
+            "msgid \"ui.a\"",
+            "msgstr \"x\"",
+            "",
+            "#~ msgid \"ui.a\"",
+            "#~ msgstr \"Old\"",
+            "",
+            "#~ msgid \"ui.gone\"",
+            "#~ msgstr \"\""));
+
+        Assert.False(result.HasErrors);
+        Assert.Equal("ui.a", result.Translated.Single().Key);
+        Assert.Empty(result.Untranslated);
+    }
+
+    [Fact]
+    public void Read_ObsoleteLineRightAfterAnEntry_KeepsTheEntry()
+    {
+        var result = Read(WithHeader("msgid \"ui.a\"", "msgstr \"x\"", "#~ msgid \"ui.gone\"", "#~ msgstr \"y\""));
+
+        Assert.False(result.HasErrors);
+        Assert.Equal(new PoEntry("ui.a", "x", Origin, File, 6), result.Translated.Single());
+    }
+
+    [Fact]
+    public void Read_ReferenceComment_IsIgnored()
+    {
+        var result = Read(WithHeader("#: src/menu.cs:12", "msgid \"ui.a\"", "msgstr \"x\""));
+
+        Assert.False(result.HasErrors);
+        Assert.Equal("ui.a", result.Translated.Single().Key);
+    }
+
+    [Fact]
+    public void Read_BlockOfOnlyComments_IsNotAnError()
+    {
+        var result = Read(WithHeader("# Section: menu", "#. Note", "#: ref", "", "msgid \"ui.a\"", "msgstr \"x\""));
+
+        Assert.False(result.HasErrors);
+        Assert.Equal("ui.a", result.Translated.Single().Key);
+    }
+
+    [Fact]
+    public void Read_FuzzyEntryAfterAPreviousTextLine_IsStillUntranslated()
+    {
+        var result = Read(WithHeader(
+            "#, fuzzy",
+            "#| msgid \"ui.a.old\"",
+            "msgid \"ui.a\"",
+            "msgstr \"Text\""));
+
+        Assert.False(result.HasErrors);
+        Assert.Empty(result.Translated);
+        Assert.Equal("ui.a", result.Untranslated.Single().Key);
+    }
+
     [Theory]
     [InlineData("msgid \"ui.a\"\nmsgstr \"unclosed")]
     [InlineData("msgid ui.a\nmsgstr \"x\"")]
