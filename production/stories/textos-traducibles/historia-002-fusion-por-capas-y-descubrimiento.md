@@ -1,7 +1,7 @@
 # Historia 002: Fusión por capas y descubrimiento de idiomas
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En revisión (implementada; falta el cierre de /story-done por la principal)
+> **Estado**: Hecha — 2026-12-06. Cerrada por la principal al integrar la rama (tests en verde, revisión lean escrita en la historia); la sesión sin ventana no podía pasar el `/story-done` interactivo.
 > **Capa**: Presentación (pieza en `Content`)
 > **Tipo**: Lógica
 > **Estimación**: M

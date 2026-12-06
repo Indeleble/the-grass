@@ -1,7 +1,7 @@
 # Historia 003: MessageFormat y validador de patrones
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha — 2026-12-06. Cerrada por la principal al integrar: la anotación de la dependencia (licencia, versión y commit del repositorio) está en «Librerías aprobadas» del manifiesto de control.
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -25,7 +25,7 @@
 - Límite: componer solo cuando cambia un modelo de vista.
 
 ## Criterios de aceptación
-- [ ] Dependencia (falta solo la anotación en el registro de terceros, que escribe la principal; el resto, cubierto por `OnlyPresentationReferencesTheMessageFormatPackage`): `Presentation.csproj` añade `PackageReference` a MessageFormat con `Version="[8.0.0]"`; `Simulation`, `ModApi` y `Content` no la referencian (test de arquitectura, ADR-0027 «Tests» 8); el registro de terceros anota que el `.nupkg` no lleva licencia y que la MIT sale del `LICENSE` del repositorio en el commit `dae6f0b`.
+- [x] Dependencia (anotada en el manifiesto de control, «Librerías aprobadas», el 2026-12-06; el resto, cubierto por `OnlyPresentationReferencesTheMessageFormatPackage`): `Presentation.csproj` añade `PackageReference` a MessageFormat con `Version="[8.0.0]"`; `Simulation`, `ModApi` y `Content` no la referencian (test de arquitectura, ADR-0027 «Tests» 8); el registro de terceros anota que el `.nupkg` no lleva licencia y que la MIT sale del `LICENSE` del repositorio en el commit `dae6f0b`.
 - [x] Patrones válidos: GIVEN `{x}`, `{x, number}`, `{x, plural, =0 {…} one {…} other {…}}`, `{x, select, … other {…}}`, anidados (`select` ⊃ `plural`, `plural` ⊃ `select`), apóstrofo `''` y `'{'…'}'` WHEN se validan THEN no hay error.
 - [x] Construcciones rechazadas (cada una con archivo, línea y clave, en inglés): `date`, `time`, `selectordinal`, `offset`, `number, percent`, `number, currency`, **`number, integer`** (decisión 1a), tipo desconocido, estilo desconocido, `#` en cualquier nivel de un `plural` (incluido dentro de un `select` anidado), llaves desequilibradas, nombre de parámetro fuera de `[a-z0-9_]`, clave de plural que no sea categoría CLDR o `=` + entero (`=1.5`, `onee`), `plural` o `select` sin `other` (CA-10, plural sin `other`).
 - [x] Ramas anidadas: GIVEN un error dentro de una rama que la librería solo analizaría al usarla WHEN se valida THEN el validador lo encuentra igualmente; el error lleva el archivo, la línea y la clave de la entrada (los de la librería llegan con línea y columna 0).

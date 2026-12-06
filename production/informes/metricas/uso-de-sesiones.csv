@@ -24,3 +24,5 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-06 14:55,dev-ciclo-datos,sonnet,56,84,137647,3932944,49819,1.4422,662,0
 2026-12-06 15:06,dev-ciclo-datos,sonnet,28,30,55862,672866,8574,0.3765,155,0
 2026-12-06 15:44,dev-mediciones,sonnet,54,84,142398,3830539,45264,1.4055,1469,0
+2026-12-06 16:10,dev-locale-merge,sonnet,39,48,80050,1418926,21170,0.6739,396,0
+2026-12-06 16:10,dev-validador-icu,sonnet,72,88,116712,3827925,31480,1.1646,493,0

@@ -42,8 +42,8 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Lector de PO del subconjunto](../stories/textos-traducibles/historia-001-lector-de-po.md) | Lógica | Hecha | 0027, 0026 |
-| 002 | [Fusión por capas y descubrimiento de idiomas](../stories/textos-traducibles/historia-002-fusion-por-capas-y-descubrimiento.md) | Lógica | Lista | 0027, 0021 |
-| 003 | [MessageFormat y validador de patrones](../stories/textos-traducibles/historia-003-messageformat-y-validador-de-patrones.md) | Lógica | Lista | 0027 |
+| 002 | [Fusión por capas y descubrimiento de idiomas](../stories/textos-traducibles/historia-002-fusion-por-capas-y-descubrimiento.md) | Lógica | Hecha | 0027, 0021 |
+| 003 | [MessageFormat y validador de patrones](../stories/textos-traducibles/historia-003-messageformat-y-validador-de-patrones.md) | Lógica | Hecha | 0027 |
 | 004 | [Validador de metadatos y respaldo sin ciclos](../stories/textos-traducibles/historia-004-validador-de-metadatos-y-respaldo.md) | Lógica | Lista | 0027 |
 | 005 | [Validador de entradas: huecos, plurales, género y sexo](../stories/textos-traducibles/historia-005-validador-de-entradas.md) | Lógica | Lista | 0027 |
 | 006 | [Catálogo: respaldo por clave y `⟦clave⟧`](../stories/textos-traducibles/historia-006-catalogo-con-respaldo-por-clave.md) | Lógica | Lista | 0027 |
