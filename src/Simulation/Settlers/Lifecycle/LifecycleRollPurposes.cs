@@ -4,16 +4,30 @@ using TheGrass.Simulation.Randomness;
 
 namespace TheGrass.Simulation.Settlers.Lifecycle;
 
-/// <summary>The roll purposes of the life cycle, resolved once from the registry.</summary>
+/// <summary>
+/// The roll purposes of the life cycle, declared once. Word A of the key of each is the settler id; B and C
+/// are unused.
+/// </summary>
 public sealed class LifecycleRollPurposes
 {
-    public static IReadOnlyList<string> TextIds => throw new NotImplementedException();
+    public const string SexId = "lifecycle.sex";
+    public const string OrientationId = "lifecycle.orientation";
+    public const string NameId = "lifecycle.name";
 
-    public LifecycleRollPurposes(RollPurposeRegistry registry) => throw new NotImplementedException();
+    /// <summary>What the game declares to the registry, in the order the traits are rolled.</summary>
+    public static IReadOnlyList<string> TextIds { get; } = [SexId, OrientationId, NameId];
 
-    public RollPurpose ForSex => throw new NotImplementedException();
+    public LifecycleRollPurposes(RollPurposeRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        ForSex = registry.Get(SexId);
+        ForOrientation = registry.Get(OrientationId);
+        ForName = registry.Get(NameId);
+    }
 
-    public RollPurpose ForOrientation => throw new NotImplementedException();
+    public RollPurpose ForSex { get; }
 
-    public RollPurpose ForName => throw new NotImplementedException();
+    public RollPurpose ForOrientation { get; }
+
+    public RollPurpose ForName { get; }
 }
