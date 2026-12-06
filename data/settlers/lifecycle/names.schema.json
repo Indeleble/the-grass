@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "lifecycle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["female_names", "male_names", "neutral_names"],
+  "$defs": {
+    "given_names": {
+      "description": "Proper names, the same in every language. No spaces around, no repeats.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "pattern": "^\\S(.*\\S)?$" }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "female_names": { "$ref": "#/$defs/given_names" },
+    "male_names": { "$ref": "#/$defs/given_names" },
+    "neutral_names": { "$ref": "#/$defs/given_names" }
+  }
+}

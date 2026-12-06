@@ -1,0 +1,83 @@
+// Parameters and tables of the life cycle of settlers (docs/10-sistemas/colonos/ciclo-de-vida).
+// The names of the settlers are in names.jsonc. Initial values are proposals until the soak calibrates them.
+{
+  "$schema": "lifecycle.schema.json",
+  "schema_version": 1,
+
+  // Work capacity of each stage (0 to 1). Where maturity and old age start is of attributes, not written here.
+  "stages": [
+    { "id": "childhood", "work_capacity": 0 },
+    { "id": "adolescence", "work_capacity": 0.7 },
+    { "id": "adulthood", "work_capacity": 1 },
+    { "id": "maturity", "work_capacity": 1 },
+    { "id": "old_age", "work_capacity": 1 }
+  ],
+
+  // Ages at which childhood and adolescence end (F1).
+  "childhood_end_age_years": 14,
+  "adolescence_end_age_years": 17,
+
+  // Yearly risk of death by age (F2): linear interpolation, constant after the last point.
+  // The last point must be 100 years or more with a rate of 1 or more, so that life is finite.
+  "mortality_by_age": [
+    { "age_years": 0, "rate_per_year": 0.030 },
+    { "age_years": 1, "rate_per_year": 0.010 },
+    { "age_years": 5, "rate_per_year": 0.004 },
+    { "age_years": 14, "rate_per_year": 0.002 },
+    { "age_years": 30, "rate_per_year": 0.003 },
+    { "age_years": 45, "rate_per_year": 0.008 },
+    { "age_years": 55, "rate_per_year": 0.025 },
+    { "age_years": 65, "rate_per_year": 0.070 },
+    { "age_years": 75, "rate_per_year": 0.180 },
+    { "age_years": 85, "rate_per_year": 0.400 },
+    { "age_years": 100, "rate_per_year": 1.000 }
+  ],
+
+  // Effect of health on the risk of death (F2): the mean health of the population, and how much each
+  // point below it adds (1 = one per cent), with the limits of the resulting factor.
+  "health_reference_points": 50,
+  "health_risk_slope": 1,
+  "health_factor_min": 0.5,
+  "health_factor_max": 2,
+
+  // Factor of the risk while a need is in deprivation or exhausted (F2).
+  "deprivation_risk_factor": 3,
+
+  // Forming pairs (F4).
+  "pair_formation_rate_per_year": 0.6,
+  "pair_min_age_years": 17,
+  "pair_max_age_gap_years": 15,
+  "widowhood_wait_years": 1,
+
+  // Conception, gestation and the wait after a birth (F5).
+  "conception_rate_per_year": 0.45,
+  "gestation_natural_days": 274,
+  "postpartum_wait_years": 0.5,
+
+  // Fertility by age (F5, F6): linear interpolation, zero outside the range of the table.
+  "female_fertility_by_age": [
+    { "age_years": 16, "fertility": 0 },
+    { "age_years": 18, "fertility": 1 },
+    { "age_years": 35, "fertility": 1 },
+    { "age_years": 45, "fertility": 0 }
+  ],
+  "male_fertility_by_age": [
+    { "age_years": 16, "fertility": 0 },
+    { "age_years": 18, "fertility": 1 },
+    { "age_years": 50, "fertility": 1 },
+    { "age_years": 65, "fertility": 0 }
+  ],
+
+  // Probability that a new settler is female, and the weights (not percentages) of each orientation.
+  "female_probability": 0.5,
+  "orientation_weights": {
+    "heterosexual": 90,
+    "homosexual": 5,
+    "bisexual": 5
+  },
+
+  // Tree of the dead (F7): the minimum viability for a species to be a choice, and the species.
+  // The ids are those of vegetation, which has not written them yet (story 018 of this epic).
+  "funerary_min_viability": 0.5,
+  "funerary_species": ["poplar", "tamarisk"],
+}

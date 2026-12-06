@@ -13,6 +13,11 @@ internal static class SpanishRemnants
         + @"|\bpieza\b|\bpartida\b|\bfundador\b|paso_mundo|dias_por|hora_inicio|masa_por|\bunidad\b|\btiempo\b|_dias?\b",
         RegexOptions.CultureInvariant);
 
+    // Proper names are data content, the same in every language, and carry accents; only these three fields.
+    private static readonly Regex ProperNameLists = new(
+        "(\"(?:female|male|neutral)_names\"\\s*:\\s*)\\[[^\\]]*\\]",
+        RegexOptions.CultureInvariant);
+
     private static readonly Regex StringLiteral = new("\"(?:[^\"\\\\]|\\\\.)*\"", RegexOptions.CultureInvariant);
 
     /// <returns>Each remnant of the text: an old name or a character outside ASCII.</returns>
@@ -34,6 +39,9 @@ internal static class SpanishRemnants
 
         return found;
     }
+
+    /// <returns>Each remnant of a data file; the values of the proper-name lists are skipped (ADR-0027 D1).</returns>
+    public static IReadOnlyList<string> InData(string jsonc) => InText(ProperNameLists.Replace(jsonc, "$1[]"));
 
     /// <returns>Each remnant inside the string literals of the C# text; comments are not looked at.</returns>
     public static IReadOnlyList<string> InLiterals(string csharp)
