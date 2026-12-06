@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace TheGrass.Presentation.Text;
@@ -18,6 +19,8 @@ public sealed class TextCatalogue : ITextCatalogue
     private readonly List<TextDiagnostic> _diagnostics = [];
     private readonly HashSet<(TextDiagnosticKind Kind, string Language, string Key)> _reported = [];
     private readonly ParameterCollector _collector = new();
+    private readonly MessageComposer _composer = new();
+    private readonly Dictionary<string, CultureInfo> _cultures = new(StringComparer.Ordinal);
 
     public TextCatalogue(
         IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> languages,
@@ -45,10 +48,23 @@ public sealed class TextCatalogue : ITextCatalogue
         Language = language;
     }
 
-    public string Text(TextKey key) =>
-        TryResolve(Language, key.Value, out var text) ? text : MissingKey(key.Value);
+    public string Text(TextKey key) => Format(key, default);
 
-    public string Format(TextKey key, TextArguments arguments) => throw new NotImplementedException();
+    public string Format(TextKey key, TextArguments arguments)
+    {
+        if (!TryResolve(Language, key.Value, out var pattern, out var foundIn))
+        {
+            return MissingKey(key.Value);
+        }
+
+        if (TryCompose(foundIn, pattern, arguments, out var text, out var error))
+        {
+            return text;
+        }
+
+        Report(TextDiagnosticKind.CompositionFailed, foundIn, key.Value, error, TextSeverity.Error);
+        return Marked(key.Value);
+    }
 
     public IReadOnlyDictionary<TextKey, string> StaticTexts(string language)
     {
@@ -61,9 +77,10 @@ public sealed class TextCatalogue : ITextCatalogue
             .Order(StringComparer.Ordinal);
         foreach (var key in keys)
         {
-            if (TryResolve(language, key, out var text)
-                && _collector.Collect(text).Parameters.Count == 0
-                && TextKey.TryCreate(key, out var textKey))
+            if (TryResolve(language, key, out var pattern, out var foundIn)
+                && _collector.Collect(pattern).Parameters.Count == 0
+                && TextKey.TryCreate(key, out var textKey)
+                && TryCompose(foundIn, pattern, default, out var text, out _))
             {
                 result[textKey] = text;
             }
@@ -92,13 +109,14 @@ public sealed class TextCatalogue : ITextCatalogue
         }
     }
 
-    private bool TryResolve(string language, string key, out string text)
+    private bool TryResolve(string language, string key, out string text, out string foundIn)
     {
         foreach (var code in LanguageChain.Resolve(language, _metadata))
         {
             if (_texts.TryGetValue(code, out var texts) && texts.TryGetValue(key, out var found))
             {
                 text = found;
+                foundIn = code;
                 if (code != language)
                 {
                     Report(TextDiagnosticKind.MissingTranslation, language, key, $"language '{language}' has no text; used '{code}'", TextSeverity.Warning);
@@ -109,13 +127,42 @@ public sealed class TextCatalogue : ITextCatalogue
         }
 
         text = string.Empty;
+        foundIn = string.Empty;
         return false;
     }
+
+    private bool TryCompose(string language, string pattern, TextArguments arguments, out string text, out string error)
+    {
+        try
+        {
+            return _composer.TryCompose(pattern, arguments, CultureOf(language), out text, out error);
+        }
+        catch (ArgumentException exception)
+        {
+            text = string.Empty;
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    private CultureInfo CultureOf(string language)
+    {
+        if (!_cultures.TryGetValue(language, out var culture))
+        {
+            var metadata = _metadata[language];
+            culture = TextCulture.Create(language, metadata.DecimalSeparator, metadata.GroupSeparator);
+            _cultures[language] = culture;
+        }
+
+        return culture;
+    }
+
+    private static string Marked(string key) => $"⟦{key}⟧";
 
     private string MissingKey(string key)
     {
         Report(TextDiagnosticKind.MissingKey, Language, key, "no text for the key in any language of the fallback chain", TextSeverity.Error);
-        return $"⟦{key}⟧";
+        return Marked(key);
     }
 
     private void Report(TextDiagnosticKind kind, string language, string key, string detail, TextSeverity severity)

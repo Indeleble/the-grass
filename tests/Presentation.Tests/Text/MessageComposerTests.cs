@@ -87,6 +87,7 @@ public class MessageComposerTests
 
         Assert.Equal("O'Neil {x} arrived", catalogue.Format(new TextKey("ui.arrived"), TextArguments.Of(("name", "O'Neil {x}"))));
         Assert.Equal("It''s {x} arrived", catalogue.Format(new TextKey("ui.arrived"), TextArguments.Of(("name", "It''s {x}"))));
+        Assert.Equal("'{x}' arrived", catalogue.Format(new TextKey("ui.arrived"), TextArguments.Of(("name", "'{x}'"))));
     }
 
     [Fact]
