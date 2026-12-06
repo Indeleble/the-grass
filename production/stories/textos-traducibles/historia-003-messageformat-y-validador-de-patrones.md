@@ -1,13 +1,13 @@
 # Historia 003: MessageFormat y validador de patrones
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/textos-traducibles-003-messageformat-y-validador-de-patrones
+> **Rama**: sesion/dev-validador-icu
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 6, 9; caso 7 y 16
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación. Los 18 patrones inváli
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests/Presentation.Tests.csproj --logger "console;verbosity=minimal"` — 38 con error, 63 superados, 101 en total. Fallan los de `PatternValidatorTests` (`ValidPattern_HasNoIssues`, `RejectedPattern_ReportsItsKind`, `ErrorInsideNestedBranch_IsFoundWithTheEntrySource`, `Describe_NamesFileLineAndKeyInEnglish`, `Issue_IsNeverTheDefaultValue`, `SeveralProblems_AreAllReported`, `ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage`) con `System.NotImplementedException : The method or operation is not implemented.` (firmas vacías). Pasan ya `MessageFormatExceptionsTests` y `OnlyPresentationReferencesTheMessageFormatPackage`: caracterizan la librería ya referenciada y el `.csproj`, no necesitan el validador.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
