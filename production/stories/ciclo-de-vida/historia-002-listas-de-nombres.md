@@ -1,0 +1,62 @@
+# Historia 002: Las tres listas de nombres
+
+> **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Datos
+> **Estimación**: S
+> **Rama**: historia/ciclo-de-vida-002-listas-de-nombres
+> **Versión del manifiesto**: 2026-12-06b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 12b y «Contenido» (S8: unas 30 por lista, propuestas por quien escriba `data/` y revisadas por el usuario)
+**Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-01 (tres listas no vacías), CA-88 (la lista que toca la prueba en la 005)
+**Requisitos**: TR-datos-001, TR-idioma-001, TR-idioma-002 (los nombres propios son la excepción anotada a «sin texto en datos»)
+**ADR**: ADR-0027 — Traducción (estado: aprobado), D1; ADR-0007 (estado: aprobado)
+**Resumen del ADR**: los nombres propios de colonos son contenido de ciclo de vida, únicos para todos los idiomas; la simulación solo copia el nombre.
+**Versión del ADR**: ADR-0027 2026-12-05 · ADR-0007 2026-11-30
+**Ensamblado**: Simulation (datos en `data/`)
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: claves `female_names`, `male_names`, `neutral_names`; el nombre es el mismo en cualquier idioma del juego.
+- Prohibido: apellidos; nombres en archivos de idioma (`data/locale/`); valores de balance.
+- Límite: sin impacto de rendimiento.
+
+## Criterios de aceptación
+- [ ] CA-01 (listas): GIVEN `data/settlers/lifecycle/names.jsonc` WHEN se carga THEN existen `female_names`, `male_names` y `neutral_names`, cada una con unas 30 cadenas no vacías, sin duplicados dentro de la lista, sin espacios sobrantes y en UTF-8.
+- [ ] CA-59 (parte de nombres): GIVEN una de las tres listas vacía WHEN se valida contra el esquema THEN se rechaza con un error de carga que nombra la lista.
+- [ ] Los nombres son propuestos para revisión: el archivo lleva un comentario con «propuesta, pendiente de revisión del usuario (S8)» y el informe lo repite; ningún nombre es de una persona real conocida ni lleva marca de orientación.
+- [ ] Rendimiento: sin impacto esperado.
+
+## Notas de implementación
+- Un nombre de la lista neutra dice al jugador que el colono no es heterosexual (regla 12b, «Consecuencia que se debe conocer»): la lista neutra debe usar nombres que de verdad sirvan a cualquiera y no suenen a las otras dos; se anota en el comentario.
+- Se propone, no se decide: el usuario cambia lo que quiera sin tocar código.
+Todo valor nuevo va a `data/` (`data/settlers/lifecycle/names.jsonc` → `female_names`, `male_names`, `neutral_names`).
+
+## Fuera de alcance
+- Historia 005: el sorteo del nombre y la elección de lista por sexo y orientación.
+- Los textos traducidos: los nombres no se traducen.
+
+## Archivos
+- data/settlers/lifecycle/names.jsonc
+- data/settlers/lifecycle/names.schema.json
+- tests/Simulation.Tests/Settlers/Lifecycle/NamesDataTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde; revisión del usuario de las listas.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: `production/stories/registro-de-contenido/` (esquema y validación); permiso del usuario para `data/settlers/lifecycle/`
+- Desbloquea: 003, 005
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

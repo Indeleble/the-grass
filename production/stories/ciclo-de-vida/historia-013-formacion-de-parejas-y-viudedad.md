@@ -1,0 +1,60 @@
+# Historia 013: Formación de parejas y viudedad
+
+> **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/ciclo-de-vida-013-formacion-de-parejas-y-viudedad
+> **Versión del manifiesto**: 2026-12-06b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 13 y 14, F4, estados «Pareja»
+**Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-19, CA-20, CA-23, CA-24, CA-50 (pareja), CA-80 (parte de pareja)
+**Requisitos**: TR-ciclo-001, TR-ciclo-005
+**ADR**: ADR-0005 (estado: aprobado); ADR-0002 (estado: aprobado)
+**Resumen del ADR**: tirada por clave (semilla, colono, día, `pareja` y `pareja_elige`); el paso diario recorre por id y no depende del orden de entrada.
+**Versión del ADR**: ADR-0005 2026-11-30 · ADR-0002 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: propósitos `lifecycle.partner` y `lifecycle.partner_pick`; tras las muertes del día; los sorteados para morir no sortean ni son candidatos; cada colono sortea en orden de id y un emparejado ese día ya no sortea ni es candidato; no más de una pareja por colono; sin separación.
+- Prohibido: afinidad o preferencia entre candidatos; avisos de pareja.
+- Límite: coste por sorteo que sale, no por colono; medido en 026.
+
+## Criterios de aceptación
+- [ ] CA-19 y CA-20: GIVEN dos adultos sin pareja, compatibles, con `p_pareja` = 0,01 y la tirada 0,0099 del primero WHEN corre el paso diario THEN eligen pareja entre los candidatos y quedan emparejados; con 0,01 exacto, no; `p_pareja` vale 0,01 con `partner_formation_rate_per_year` 0,6 (± 1e-9) y 0,0075 el primer día parcial de las 06:00 (CA-50).
+- [ ] CA-23: GIVEN tres colonos sin pareja, compatibles, con tiradas que los eligen a todos WHEN corre el paso diario THEN las parejas se forman por id (el menor elige primero) y el resultado es el mismo con la lista invertida.
+- [ ] CA-24: GIVEN una pareja en la que muere uno WHEN se aplica la muerte con el contador c THEN el superviviente no sortea hasta c + 365,25 días naturales: en c + 359,1625 sigue en luto y en c + 365,25 (igualdad) sortea.
+- [ ] CA-80 (parte): GIVEN colonos sorteados para morir el mismo día THEN no sortean pareja ni son candidatos.
+
+## Notas de implementación
+- La elección entre candidatos usa la lista de la 012 y una tirada por clave `lifecycle.partner_pick` sobre ella (todos pesan igual).
+- No hay aviso ni evento visible: se ve en el mundo y en la lista.
+
+## Fuera de alcance
+- Historia 012: candidatos y compatibilidad. Historias 014 y 015: concepción.
+
+## Archivos
+- src/Simulation/Settlers/Lifecycle/PartnerFormation.cs
+- src/Simulation/Settlers/Lifecycle/WidowhoodRule.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/PartnerFormationTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 009, 010, 012
+- Desbloquea: 015
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
