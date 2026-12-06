@@ -14,12 +14,12 @@ relacionados: [./especificacion.md]
 | CA-02 | GIVEN una partida en curso con un aviso abierto WHEN el jugador cambia de idioma THEN las pantallas, el aviso y el historial se recomponen al instante, sin reiniciar, y el hash de estado y el de datos no cambian | Reglas 2 y casos 13 | automático |
 | CA-03 | GIVEN un primer arranque sin ajuste y el idioma del sistema `es` WHEN arranca el juego THEN usa `es` sin preguntar; con un idioma del sistema que el juego no tiene usa `en` | Regla 3; caso 14 | automático |
 | CA-04 | GIVEN el idioma del sistema `es-MX` WHEN se elige el idioma por defecto THEN se usa `es` | Regla 3 | automático |
-| CA-05 | GIVEN una clave ausente en `es` y presente en `en` WHEN se muestra THEN sale el texto en inglés sin marca y hay un diagnóstico | Regla 4; caso 1 | automático |
+| CA-05 | GIVEN una clave ausente, vacía o `#, fuzzy` en `es` y presente en `en` WHEN se muestra THEN sale el texto en inglés sin marca y hay un diagnóstico | Regla 4; caso 1 | automático |
 | CA-06 | GIVEN una clave ausente en `es` y en `en` WHEN se muestra THEN sale `⟦clave⟧`, hay un diagnóstico y no se lanza ninguna excepción | Regla 4; caso 2 | automático |
 | CA-07 | GIVEN dos idiomas cuyos `language.fallback` forman un ciclo WHEN arranca el juego THEN ambos se rechazan, no salen en el selector y el motivo aparece en el diagnóstico | Caso 3 | automático |
 | CA-08 | GIVEN dos mods que definen el mismo idioma WHEN se cargan THEN se funden por clave y gana el último en el orden de carga | Caso 5 | automático |
 | CA-09 | GIVEN un mod que cambia el nombre de un recurso sin repetir su género WHEN se compone una frase con él THEN usa el género anterior y la fila del mod muestra una advertencia con el detalle | Regla 14; caso 6 | automático + captura |
-| CA-10 | GIVEN un mod con una entrada de significado incorrecto (plural sin `other`) WHEN se carga THEN la entrada se descarta, se usa el texto anterior y la fila del mod muestra una advertencia; un archivo mal formado marca el mod entero | Regla 14; casos 7 y 16 | automático |
+| CA-10 | GIVEN un mod con una entrada de significado incorrecto (plural sin `other`, o un parámetro que el juego no entrega) WHEN se carga THEN la entrada se descarta, se usa el texto anterior y la fila del mod muestra una advertencia; un archivo mal formado marca el mod entero | Regla 14; casos 7 y 16 | automático |
 | CA-11 | GIVEN un colono mujer y otro hombre con el mismo suceso («ha muerto») WHEN se compone la frase en español THEN la mujer y el hombre concuerdan con su sexo, y en inglés no cambia la forma | Regla 7 | automático |
 | CA-12 | GIVEN un colono con nombre de la lista neutra WHEN se compone una frase THEN concuerda con su sexo, no usa la rama `other` | Regla 7 | automático |
 | CA-13 | GIVEN un aviso sobre tres colonos de ambos sexos WHEN se compone en español THEN la frase no contiene concordancia de género con ningún colono | Regla 7; caso 9 | automático |

@@ -42,24 +42,24 @@ No aplica: subsistema transversal. El jugador no lo nota cuando funciona: lee la
 1. **Idiomas del MVP (D, I3):** inglés (`en`, referencia y respaldo) y español (`es`). Un mod de datos puede añadir idiomas (ADR-0027 D6); el juego no distingue los suyos de los de un mod en la interfaz.
 2. **Elegir idioma (D).** Un selector **Idioma** en Opciones, sección **Juego** (`partida/opciones-y-mods`). Lista los idiomas instalados, cada uno **escrito en su propio nombre** («English», «Español»; el nombre sale del archivo del idioma). El cambio es **inmediato**, sin reiniciar (T7), se guarda en el archivo de ajustes del jugador (por instalación, no en la partida) y no cambia el resultado de la simulación (ni el hash de estado ni el de datos).
 3. **Idioma por defecto (D).** Si el ajuste no existe (primer arranque), se usa el idioma del sistema si el juego lo tiene; si no, inglés. **No hay pregunta de idioma al arrancar.** La coincidencia es por idioma, sin región (`es-MX` y `es-ES` usan `es`) (decisión del usuario, 2026-12-06).
-4. **Texto que falta (D).** Si el idioma activo no tiene la clave, se muestra el texto en el siguiente idioma de respaldo y, en último caso, en inglés, **sin marca visible**. El hueco queda en el diagnóstico y en el gestor de mods si es de un mod. Si falta también en inglés, se muestra `⟦clave⟧` y se anota un diagnóstico; nunca texto vacío ni excepción.
+4. **Texto que falta (D).** Una clave con `msgstr` vacío o marcada `#, fuzzy` cuenta como ausente (ADR-0027 D3). Si el idioma activo no tiene la clave, se muestra el texto en el siguiente idioma de respaldo y, en último caso, en inglés, **sin marca visible**. El hueco queda en el diagnóstico y en el gestor de mods si es de un mod. Si falta también en inglés, se muestra `⟦clave⟧` y se anota un diagnóstico; nunca texto vacío ni excepción.
 5. **Variante y trato (D).** Inglés **británico** (colour, metre, centre). Español **neutro, con tuteo al jugador** («Elige una opción»), sin regionalismos.
 6. **Estilo común** (decisión del usuario, 2026-12-06):
    - Mayúscula solo inicial en etiquetas, botones, títulos y encabezados («Opciones del juego», no «Opciones Del Juego»).
    - Sin punto final en etiquetas, botones y descripciones emergentes de una línea; con punto en frases completas de avisos y motivos.
    - Comillas «…» en español y “…” en inglés. Un apóstrofo real se escribe `'` en inglés; en una frase ICU, `''` (ADR-0027 D4).
-   - Entre el número y su unidad, un espacio que no se parte: «12 m», «3,5 kg».
+   - Entre el número y su unidad, un espacio que no se parte: «12 m», «3.5 kg» (punto decimal en todos los idiomas, regla 9).
    - Nada de abreviaturas inventadas: las únicas son los símbolos de unidad.
 7. **Colonos en las frases (D, N1 y N12).**
    - Todo texto que nombre a **un** colono concuerda con su **sexo** (`female`, `male`): «Elena ha muerto» / «Marcos ha muerto», «Pedro está cansado» / «Marta está cansada». Un colono con nombre de la lista neutra concuerda también por su sexo, como los demás.
-   - Un texto sobre **varios** colonos, que pueden ser de ambos sexos, se redacta **sin género** («Colonos fallecidos: 3», «Han muerto 3 colonos» solo si la palabra no obliga a concordar el resto de la frase).
+   - Un texto sobre **varios** colonos, que pueden ser de ambos sexos, se redacta **sin género** («Colonos fallecidos: 3», «Han muerto 3 colonos» solo si la palabra no obliga a concordar el resto de la frase) [PREGUNTA 7: «colonos» y «fallecidos» ya son masculinos plurales; falta definir qué cuenta como «sin género»].
    - La rama `other` se usa solo cuando el sexo del colono no se puede obtener (colono no identificado, dato ausente). Su redacción también evita la concordancia.
    - **Los nombres propios no se traducen ni se declinan** (D1 de ADR-0027): se insertan tal cual como parámetro, sean de la lista de mujer, de hombre o neutra.
    - El panel del colono muestra el **sexo** («Sexo: mujer» / «Sex: female») y **no la orientación** (D, S5). La orientación no aparece en ningún texto.
-8. **Contenido con género.** Todo nombre de contenido que pueda ser parámetro de una frase declara su género por idioma (`<clave>.gender`, ADR-0027 D5): en español, masculino o femenino («la leña», «el mijo»); en inglés no hay género. Un caso especial es «el agua»: es femenina, pero lleva «el» por empezar con «a» tónica («el agua limpia»); la frase del idioma escribe el artículo que corresponda y no lo calcula el programa, así que ese nombre declara femenino y la plantilla del idioma elige la forma. Un nombre que cambia un mod y no repite su género **hereda el anterior** y se anota en el diagnóstico (N7).
+8. **Contenido con género.** Todo nombre de contenido que pueda ser parámetro de una frase declara su género por idioma (`<clave>.gender`, ADR-0027 D5): en español, masculino o femenino («la leña», «el mijo»); en inglés no hay género. Un caso especial es «el agua»: es femenina, pero lleva «el» por empezar con «a» tónica («el agua limpia»); la frase del idioma escribe el artículo que corresponda y no lo calcula el programa, así que ese nombre declara femenino y la plantilla del idioma elige la forma [PREGUNTA 6: la plantilla solo ve `resource_gender`; no puede distinguir «agua» de «leña», así que no puede escribir «el» solo para ella]. Un nombre que cambia un mod y no repite su género **hereda el anterior** y se anota en el diagnóstico (N7).
 9. **Números y cantidades (D).** Igual en todos los idiomas: punto decimal y coma de miles («1,234.5»), con los decimales que enseña cada pantalla. Los plurales los resuelve la frase («1 colono», «3 colonos»; «1 settler», «3 settlers»). Cantidades grandes: completas con separadores, sin notación abreviada.
 10. **Unidades (D, T8).** Solo métricas, con símbolos SI sin traducir (`m`, `m³`, `kg`, `L`); el nombre de una unidad no SI («piezas», «días») es una clave con plural. Sin opción imperial.
-11. **Fecha y hora del mundo (D).** Hora de 24 h en ambos idiomas («14:30»). Fecha como día de la estación y estación («Día 12, Primavera» / «Day 12, Spring»); los nombres de estación y la palabra «día» son claves del idioma. No dependen del formato del sistema operativo.
+11. **Fecha y hora del mundo (D).** Hora de 24 h en ambos idiomas («14:30»). Fecha como día de la estación y estación («Día 12, Primavera» / «Day 12, Spring»), y con hora «Día 12, Primavera · 14:30»; los nombres de estación y la palabra «día» son claves del idioma. No dependen del formato del sistema operativo.
 12. **Maquetación (D).** Cada pantalla y cada control debe seguir siendo legible con **+40 %** de texto respecto al inglés (parámetro `text_growth_margin_pct`). Un texto que no cabe se **ajusta a más líneas** si el control lo permite, y si no se **recorta con puntos suspensivos** y su texto completo sale en una descripción emergente; nunca se superpone a otro control ni se sale de la pantalla. Se comprueba con un **pseudoidioma de prueba** (no visible para el jugador) que alarga cada texto en ese porcentaje.
 13. **Tipografía (D).** La del juego cubre **alfabeto latino con acentos** (inglés, español y otros idiomas latinos, y los nombres de las tres listas de colonos). Otros alfabetos son cosa de un mod que traiga su tipografía. Los idiomas que se escriben de derecha a izquierda quedan **fuera del MVP** (decisión del usuario, 2026-12-06).
 14. **Fallos de textos en mods (D).** Un mod de textos con un archivo mal formado, una entrada que se descarta o un nombre sin género heredado se muestra en el **gestor de mods** con una **marca de advertencia** en su fila y el detalle al pasar el cursor. En el juego se usa el texto de respaldo, sin diálogos ni mensajes que interrumpan.
@@ -83,7 +83,7 @@ El idioma activo cambia por una acción del jugador (regla 2) o al cargar el aju
 |---|---|---|---|
 | `partida/opciones-y-mods` | El ajuste de idioma; la lista de mods y su estado | La fila **Idioma** de la sección Juego; la marca de advertencia de textos por mod | Opciones y mods posee la pantalla y el archivo de ajustes; idioma y textos, el contenido de la fila y de la marca |
 | `interfaz/avisos` | Tipo, parámetros y causa de cada aviso | Textos de título, cuerpo y motivo en el idioma activo; recomposición del historial al cambiar de idioma | Avisos (qué se avisa); idioma y textos (cómo se dice) |
-| `colonos/ciclo-de-vida` | Nombre, sexo y orientación de cada colono (los de la ficha); las tres listas de nombres | El sexo, para la concordancia y el panel (nunca la orientación) | Ciclo de vida (los datos); idioma y textos (el uso en frases) |
+| `colonos/ciclo-de-vida` | Nombre y sexo de cada colono (los de la ficha; la orientación **no** entra en este subsistema, `ciclo-de-vida` solo le entrega el sexo) | El sexo, para la concordancia y el panel | Ciclo de vida (los datos); idioma y textos (el uso en frases) |
 | `interfaz/capas-de-informacion` (panel del colono) | Datos del colono | Etiquetas y estados en el idioma activo; «Sexo» | Capas de información |
 | `partida/tiempo` | Estación, día y hora del mundo | El formato visible (regla 11) y los nombres de estación | Tiempo (los valores); idioma y textos (cómo se escriben) |
 | Todas las especificaciones con textos | Nombre y descripción de su contenido; motivos y actividades | Claves de texto (`<tabla>.<id>.name`, `…description`) en el idioma activo | Cada sistema escribe su contenido; idioma y textos fija el estilo |
@@ -93,9 +93,9 @@ La simulación no recibe nada de este subsistema: no hay comandos, y el idioma n
 ## Fórmulas
 Una sola, para el pseudoidioma de prueba:
 
-La fórmula longitud del pseudotexto se define como:
+La longitud del pseudotexto se define con aritmética entera (el cociente con decimales de coma flotante daría `ceil(10 × 1,4)` = 15 por 14,000000000000002):
 
-`longitud_pseudo = ceil(longitud × (1 + text_growth_margin_pct / 100))`
+`longitud_pseudo = (longitud × (100 + text_growth_margin_pct) + 99) div 100`   (división entera, equivale al techo)
 
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
@@ -105,7 +105,7 @@ La fórmula longitud del pseudotexto se define como:
 | `longitud_pseudo` | int | 0–∞ | caracteres | calculado | Longitud del texto del pseudoidioma |
 
 **Rango de salida:** igual o mayor que la longitud original; con margen 0 no cambia el texto.
-**Ejemplo:** «Colonos fallecidos» (18 caracteres) con margen 40 → `ceil(18 × 1,4)` = 26 caracteres.
+**Ejemplo:** «Colonos fallecidos» (18 caracteres) con margen 40 → (18 × 140 + 99) div 100 = 26 caracteres. Frontera: 10 caracteres con margen 40 → 14 (no 15).
 
 ## Casos límite
 1. **Si falta una clave en el idioma activo y existe en inglés:** se muestra la del inglés, sin marca; diagnóstico (regla 4).
@@ -141,9 +141,10 @@ Debe ser bidireccional: `ciclo-de-vida` ya lista este subsistema en sus requisit
 | Parámetro | Valor inicial propuesto | Rango seguro | Qué se rompe si es muy alto | … si es muy bajo | Interactúa con |
 |---|---|---|---|---|---|
 | `text_growth_margin_pct` | 40 | 20–100 | Pantallas más anchas de lo necesario y recortes tempranos | Textos traducidos que se cortan o se solapan | Regla 12; pseudoidioma |
-| `reference_language` | `en` | cualquier idioma completo | — | — | Reglas 3 y 4 (respaldo final) |
 
-El modder no cambia estos parámetros: son del juego. Un mod cambia **textos**, no reglas de estilo. Los demás valores (formato de número, nombre del idioma, separadores) viven en el archivo de cada idioma (ADR-0027, `language.po`).
+`en` como idioma de referencia y respaldo final **no es un parámetro**: es fijo por ADR-0027 D3 y CLAUDE.md («inglés es el idioma de referencia y de respaldo»); la versión anterior lo listaba como `reference_language` con «cualquier idioma completo», lo que contradecía la regla 4 (corregido en la revisión de diseño de 2026-12-06).
+
+El modder no cambia este parámetro: es del juego. Un mod cambia **textos**, no reglas de estilo. Los demás valores (nombre del idioma, separadores) viven en el archivo de cada idioma (ADR-0027, `language.po`); en el MVP los separadores son los mismos en `en` y `es` (regla 9).
 
 ## Requisitos visuales y sonoros
 - **Tipografía:** latino con acentos (regla 13); altura mínima de letra y contraste: los de `interfaz/avisos` (`texto_min_px`, WCAG AA); no hay texto dentro de imágenes (todo texto es una clave).
@@ -221,3 +222,11 @@ Redactado por Claude por decisión del usuario y aceptado tal cual el 2026-12-06
 Las preguntas 1 a 4 de la primera versión (estilo común, idioma guardado que ya no existe, coincidencia del idioma del sistema por idioma sin región, idiomas de derecha a izquierda fuera del MVP) y la revisión del glosario las respondió el usuario el 2026-12-06 con «recomendadas»: quedan decididas y no hay nada abierto de ellas. Queda una tarea, no una decisión:
 
 5. **Propagación a otras especificaciones aprobadas** (Dependencias): `partida/opciones-y-mods`, `interfaz/avisos` y `partida/tiempo` deberían nombrar este subsistema. [PREGUNTA] Se hace con `/propagate-design-change` cuando se apruebe esta especificación.
+
+Nuevas, de la revisión de diseño de 2026-12-06 (detalle y opciones en `revisiones.md`; la recomendada va primero):
+6. **«El agua» (regla 8).** [PREGUNTA] (a) recomendada: las frases con nombre de contenido no llevan artículo («Agua agotada», «{resource}: agotada») y el artículo, donde haga falta, va en el propio nombre o en una clave `<key>.article`; (b) un tercer valor de género `feminine_el` en `language.genders` (todas las frases necesitan su rama); (c) frases por ID con excepción para el agua.
+7. **Grupos de colonos de ambos sexos (regla 7, caso 9, CA-13).** [PREGUNTA] (a) recomendada: se admite el sustantivo «colonos» (masculino plural genérico, RAE) pero ningún adjetivo o participio concertado con él: se escribe «Han muerto 3 colonos» o «Fallecimientos: 3» (nombre abstracto), no «Colonos fallecidos: 3»; (b) evitar también el sustantivo: «Han muerto 3 personas» (femenino, pero sin adjetivo); (c) formas dobles «colonos y colonas».
+8. **El año en la fecha (regla 11).** [PREGUNTA] (a) recomendada: no se muestra el año en la fecha corta y sí en el panel de calendario/partida («Año 3»); (b) siempre «Día 12, Primavera, año 3»; (c) nunca. `partida/tiempo` regla 2 cuenta años y ADR-0027 D4 prevé `{year}`.
+9. **«Restablecer» en Opciones → Juego (regla 2; `opciones-y-mods` regla 5).** [PREGUNTA] (a) recomendada: devuelve el idioma al de la regla 3 (el del sistema, o inglés) y borra el ajuste guardado; (b) no toca el idioma; (c) lo pone siempre en inglés.
+10. **Idioma del sistema con región (regla 3).** [PREGUNTA] (a) recomendada: coincidencia exacta primero (`pt_BR` si existe), después por idioma sin región, después `en`; (b) solo sin región, un único idioma por lengua.
+11. **Ciclo de respaldo creado por un mod (caso 3).** [PREGUNTA] (a) recomendada: el mod que cierra el ciclo se marca con error y su aportación al respaldo se ignora; los idiomas del juego base nunca se rechazan por un mod; (b) se rechazan todos los idiomas del ciclo, como está escrito.
