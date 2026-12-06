@@ -1,13 +1,13 @@
 # Historia 028: `$ref` entre archivos de esquema
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-cargador-c
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: 2026-12-05
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -92,7 +92,15 @@ Los 19 que ya pasan son guardas de CA-RC028-2 (una referencia que no se puede se
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A, no cambia `Simulation`.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS.
+
+## Notas de cierre
+**Cerrada**: 2026-12-06 · **Criterios**: 4 de 4 · **Desviaciones**: sin soak (no cambia `Simulation`); archivos sin contar tests: 8 en total (los 6 previstos más `SchemaTree.cs` y `ErrorMessages.cs`, añadidos el 2026-12-06 para el `$ref` local autorreferente, a petición del usuario) · **Evidencias**: `dotnet test TheGrass.sln` 2552 + 55 en verde, `dotnet build` sin warnings, `dotnet format --verify-no-changes` sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Un `$ref` local que vuelve a sí mismo** (`{"$ref": "#/$defs/a"}` con `a` → `a`, por ciclo de dos o por `allOf`): sin arreglo hundía el proceso de tests (`TestPipelineException` tras ~90 s; el desbordamiento de pila no se captura). Test en rojo `aca229f`, arreglo `2dd2c82`: `SchemaTree.LeadsBackToItself` lo detecta al compilar el esquema y es un error del esquema con línea (`ErrorMessages.ReferenceLoop`). Una recursión que baja por los datos (árbol) no cuenta como ciclo.
+## Decisiones fuera del diseño
+- Texto del error de ciclo local: «$ref que vuelve a sí mismo sin pasar por ningún dato dentro del esquema (…)» (`ErrorMessages.ReferenceLoop`) · se queda, 2026-12-06
+- Las de «Decisiones propias» · se quedan, 2026-12-06
