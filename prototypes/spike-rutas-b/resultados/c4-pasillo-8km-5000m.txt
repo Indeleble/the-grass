@@ -1,0 +1,16 @@
+# rutasb-micro rutasb-micro --hilos 4 --size 8000 --solo-largas --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-rutas-b\prototypes\spike-rutas-b\scripts\..\resultados\c4-pasillo-8km-5000m.txt
+# 2026-12-06 20:38 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+world: W=4000 cells=16000000 gen_ms=7212 start=(2000,1999) wet=246952 floodable=514400 road_cells=9945 footbridge_cells=1111 new_road_cells=506 wall_faces=1350 buildings=316 dilate=1
+rutas params: delay=30 radius_m=1000 count_cap=200 work_cap=0 work_unit_lb_ms=0 block=8 cadence=15 flood=600-750-900 max_mm=600 road_step=500 mud=0.6
+sectors Centroid: build_ms(threads=4)=1026 edge_costs_ms=0 | build_ms(1 thread)=617 edge_costs_ms=0 regions=62902 edges=248735 bytes=30039256
+sectors Exact: build_ms(threads=4)=6291 edge_costs_ms=5588 | build_ms(1 thread)=19581 edge_costs_ms=18905 regions=62902 edges=248735 bytes=30039256
+sectors Estimate: build_ms(threads=4)=580 edge_costs_ms=4 | build_ms(1 thread)=546 edge_costs_ms=8 regions=62902 edges=248735 bytes=30039256
+  edit 5x5 Centroid: update_ms p50=1.041 max=2.410 of_which_edge_costs p50=0.000
+  edit 5x5 Exact: update_ms p50=1.779 max=4.584 of_which_edge_costs p50=0.745
+  edit 5x5 Estimate: update_ms p50=1.071 max=2.753 of_which_edge_costs p50=0.002
+class 5000 m: pairs=100 A_ms p50=1678.791 p95=2075.609 corridor_failed=0
+  C-sp6    ms p50=28.232 p95=41.109 max=45.849 | corridor_ms p50=4.333 p95=6.996 | work(sectors) p50=547 max=621 | excess% p50=1.38 p95=4.30 max=5.35 n=100 worst=(1722,2032)->(3677,723)
+  C-exact  ms p50=29.060 p95=42.126 max=53.524 | corridor_ms p50=5.328 p95=8.015 | work(sectors) p50=550 max=625 | excess% p50=0.34 p95=2.89 max=4.25 n=100 worst=(1902,1835)->(243,3594)
+  C-estim  ms p50=29.782 p95=44.370 max=50.437 | corridor_ms p50=5.068 p95=9.158 | work(sectors) p50=548 max=628 | excess% p50=2.01 p95=4.83 max=6.35 n=100 worst=(1990,1992)->(463,247)
+memory: gc_heap_bytes=1173724040 peak_working_set=1575960576
