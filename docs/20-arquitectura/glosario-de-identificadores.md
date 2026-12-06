@@ -87,6 +87,24 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | listas de nombres (mujer, hombre, neutra) | `female_names`, `male_names`, `neutral_names` |
 | fertilidad por edad (mujer, hombre) | `female_fertility_by_age`, `male_fertility_by_age` |
 
+## Términos de ciclo de vida (historias 001 a 003, 2026-12-06)
+Nombres derivados con la convención de ADR-0026 al implementar los datos y la definición de `colonos/ciclo-de-vida`.
+
+| Español | Inglés |
+|---|---|
+| etapas / infancia / adolescencia / adultez / madurez / vejez | `stages` / `childhood` / `adolescence` / `adulthood` / `maturity` / `old_age` |
+| capacidad de trabajo | `work_capacity` |
+| fin de la infancia y de la adolescencia (años) | `childhood_end_age_years`, `adolescence_end_age_years` |
+| mortalidad por edad; tasa por año; edad en años | `mortality_by_age`, `rate_per_year`, `age_years` |
+| fertilidad (por edad) | `fertility` |
+| puntos de referencia de salud; pendiente del riesgo; factor de salud mínimo y máximo | `health_reference_points`, `health_risk_slope`, `health_factor_min`, `health_factor_max` |
+| factor de riesgo por carencia | `deprivation_risk_factor` |
+| formación de parejas: tasa anual, edad mínima, diferencia máxima de edad, espera de viudedad | `pair_formation_rate_per_year`, `pair_min_age_years`, `pair_max_age_gap_years`, `widowhood_wait_years` |
+| concepción: tasa anual; gestación en días naturales; espera posparto | `conception_rate_per_year`, `gestation_natural_days`, `postpartum_wait_years` |
+| especie funeraria; viabilidad mínima | `funerary_species`, `funerary_min_viability` |
+| álamo / taray (IDs provisionales hasta el catálogo de vegetación) | `poplar` / `tamarisk` |
+| listas de nombres: mujer, hombre, neutra | `female_names`, `male_names`, `neutral_names` (conjunto `lifecycle_names`) |
+
 ## Preguntas abiertas
 
 Ninguna.

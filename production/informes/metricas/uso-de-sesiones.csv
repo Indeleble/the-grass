@@ -20,3 +20,6 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-06 14:47,dev-ciclo-datos,sonnet,22,24,80724,658969,5808,0.4469,49,0
 2026-12-06 14:47,dev-po-reader,sonnet,41,50,92127,1706335,29410,0.8333,407,0
 2026-12-06 14:48,dev-ciclo-datos,sonnet,47,60,103562,2461378,25883,0.9193,355,0
+2026-12-06 15:02,fix-po-comentarios,sonnet,23,28,52173,581138,6442,0.3313,141,0
+2026-12-06 14:55,dev-ciclo-datos,sonnet,56,84,137647,3932944,49819,1.4422,662,0
+2026-12-06 15:06,dev-ciclo-datos,sonnet,28,30,55862,672866,8574,0.3765,155,0
