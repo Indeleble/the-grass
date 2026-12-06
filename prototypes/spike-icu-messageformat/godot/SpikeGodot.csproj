@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿sirve MessageFormat 8.0.0 para ADR-0027? / Fecha: 2026-12-06 (base v1.1) -->
+  <!-- El nombre debe ser <assembly_name>.csproj o Godot no lo compila (docs/90-referencias/godot/version.md). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>SpikeGodot</RootNamespace>
+    <AssemblyName>SpikeGodot</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Permiso del usuario (2026-12-06, «Mide librería»): solo en este prototipo. -->
+    <PackageReference Include="MessageFormat" Version="[8.0.0]" />
+  </ItemGroup>
+</Project>
