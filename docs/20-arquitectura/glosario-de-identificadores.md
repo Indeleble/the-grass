@@ -81,6 +81,11 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | cuenta de mundo | `world count` (sufijo `_world`) |
 | etiqueta | `tag` |
 | archivos de idioma | `locale` |
+| sexo / mujer / hombre | `sex` / `female` / `male` |
+| orientación / heterosexual / homosexual / bisexual | `orientation` / `heterosexual` / `homosexual` / `bisexual` |
+| `prob_mujer`, `pesos_orientacion` | `female_probability`, `orientation_weights` |
+| listas de nombres (mujer, hombre, neutra) | `female_names`, `male_names`, `neutral_names` |
+| fertilidad por edad (mujer, hombre) | `female_fertility_by_age`, `male_fertility_by_age` |
 
 ## Preguntas abiertas
 
