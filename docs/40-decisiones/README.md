@@ -23,6 +23,7 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 | [ADR-0016 — Geometría compartida](adr-0016-geometria-compartida.md) | aprobado | 2026-12-02 | 0 |
 | [ADR-0017 — Render del terreno y de sus ediciones](adr-0017-render-del-terreno.md) | borrador | 2026-12-06 | por contar |
 | [ADR-0018 — Render de instancias](adr-0018-render-de-instancias.md) | borrador | 2026-12-06 | por contar |
+| [ADR-0019 — Luz, sombras y entorno](adr-0019-luz-sombras-y-entorno.md) | borrador | 2026-12-06 | 9 |
 | [ADR-0020 — Canales y obras hidráulicas en el solver del agua](adr-0020-canales-y-obras-hidraulicas.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0021 — TheGrass.ModApi, carga y aislamiento de mods](adr-0021-modapi-y-mods.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0022 — Avisos: dónde viven, identidad y registro](adr-0022-avisos.md) | aprobado | 2026-12-03 | 0 |
