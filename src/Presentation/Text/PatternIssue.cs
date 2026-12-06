@@ -1,4 +1,4 @@
-using System;
+using System.Globalization;
 
 namespace TheGrass.Presentation.Text;
 
@@ -22,5 +22,7 @@ public sealed record PatternSource(string File, int Line, string Key);
 /// <summary>One problem found in a pattern. Position is the offset inside the text level where it was found.</summary>
 public sealed record PatternIssue(PatternSource Source, PatternIssueKind Kind, int Position, string Text)
 {
-    public string Describe() => throw new NotImplementedException();
+    public string Describe() => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{Source.File}:{Source.Line}: entry '{Source.Key}': {Kind} at {Position} ('{Text}')");
 }

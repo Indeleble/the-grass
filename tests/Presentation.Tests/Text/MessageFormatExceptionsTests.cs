@@ -54,12 +54,12 @@ public class MessageFormatExceptionsTests
     }
 
     [Fact]
-    public void EveryLibraryException_DerivesFromMessageFormatterException()
+    public void Hierarchy_IsNotUniform_SoCompositionMustCatchEachBase()
     {
-        Assert.True(typeof(MessageFormatterException).IsAssignableFrom(typeof(VariableNotFoundException)));
-        Assert.True(typeof(MessageFormatterException).IsAssignableFrom(typeof(FormatterNotFoundException)));
-        Assert.True(typeof(MessageFormatterException).IsAssignableFrom(typeof(UnsupportedFormatStyleException)));
-        Assert.True(typeof(MessageFormatterException).IsAssignableFrom(typeof(UnbalancedBracesException)));
+        Assert.Equal(typeof(MessageFormatterException), typeof(VariableNotFoundException).BaseType);
+        Assert.Equal(typeof(MessageFormatterException), typeof(UnsupportedFormatStyleException).BaseType);
+        Assert.Equal(typeof(Exception), typeof(FormatterNotFoundException).BaseType);
+        Assert.Equal(typeof(ArgumentException), typeof(UnbalancedBracesException).BaseType);
     }
 
     [Fact]
