@@ -16,6 +16,13 @@ internal static class LifecycleDataBindings
     internal static ParameterBinding Lifecycle =>
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => new ValidatedFile(root.Value.ToJsonString()));
 
+    internal const string NamesName = "lifecycle_names";
+
+    internal const string NamesDataPath = "settlers/lifecycle/names.jsonc";
+
+    internal static ParameterBinding Names =>
+        ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => new ValidatedFile(root.Value.ToJsonString()));
+
     /// <summary>The file as it was validated; its text is what the content hash sees.</summary>
     private sealed record ValidatedFile(string Json) : IContentRecord
     {

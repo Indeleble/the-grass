@@ -1,13 +1,13 @@
 # Historia 002: Las tres listas de nombres
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-002-listas-de-nombres
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/dev-ciclo-datos
+> **Versión del manifiesto**: 2026-12-06c
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 12b y «Contenido» (S8: unas 30 por lista, propuestas por quien escriba `data/` y revisadas por el usuario)
@@ -49,7 +49,12 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde; revisión del usuario de las listas.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~NamesDataTests"`: los tests de `NamesDataTests` fallan con `System.IO.FileNotFoundException : Could not find file '...\data\settlers\lifecycle
+ames.jsonc'` (aún no existe el archivo ni el esquema).
 **Verde final** (lo rellena /dev-story):
+
+## Desviaciones y decisiones propias
+- Encadenada tras la 001 sin integrarla (permiso de la principal; comparten el binding de pruebas `LifecycleDataBindings`).
 
 ## Dependencias
 - Depende de: `production/stories/registro-de-contenido/` (esquema y validación); permiso del usuario para `data/settlers/lifecycle/`
