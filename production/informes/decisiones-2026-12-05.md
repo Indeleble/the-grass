@@ -101,6 +101,22 @@ Pendiente llevarlas a los ADR y proponer el cambio de `colonos/ciclo-de-vida` (a
 | Q2 | Verbos británicos | `-ise` |
 | A10 | Nombre de archivo de reserva | `game` |
 
+## Sexta ronda (2026-12-06): propuesta de sexo y orientación (ciclo de vida)
+Sobre `docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md`. Todas las recomendadas salvo la 7. Pendiente llevarlas a la propuesta y ejecutar `/propagate-design-change`.
+
+| # | Tema | Decisión |
+|---|---|---|
+| S1 | `prob_mujer` | 0,5 |
+| S2 | `pesos_orientacion` (hetero / homo / bi) | 90 / 5 / 5 |
+| S3 | Fundadores | Sorteo como en un nacimiento, sin forzar |
+| S4 | Sexo, orientación y nombre | Se guardan en la ficha |
+| S5 | Panel del colono | Muestra el sexo, no la orientación |
+| S6 | Elección entre candidatos compatibles | Todos pesan igual |
+| S7 | Edad del hombre en la concepción | Tabla de fertilidad propia, en datos (no la recomendada; valores por proponer con [PREGUNTA]) |
+| S8 | Listas de nombres | Unas 30 por lista, las propone Claude y revisa el usuario |
+| S9 | Aspecto | Sin diferencia por sexo en el greybox |
+| S10 | Concordancia con nombre neutro | Por el sexo del colono |
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|
