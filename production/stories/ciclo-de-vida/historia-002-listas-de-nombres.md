@@ -1,7 +1,7 @@
 # Historia 002: Las tres listas de nombres
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Hecha, pendiente de revisión de nombres (S8: el usuario aún no ha aprobado las listas)
+> **Estado**: Hecha — listas de nombres revisadas y aceptadas por el usuario el 2026-12-06 (S8), incluidos los nombres neutros que suenan a diminutivo («Dani», «Cris»).
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S

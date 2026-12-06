@@ -50,7 +50,7 @@ Requisitos cubiertos por ADRs aprobados: 7 de 9 propios (TR-ciclo-001 a 003, 005
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Datos: tablas y parámetros](../stories/ciclo-de-vida/historia-001-datos-de-ciclo-de-vida.md) | Datos | Hecha | 0007, 0026 |
-| 002 | [Datos: las tres listas de nombres](../stories/ciclo-de-vida/historia-002-listas-de-nombres.md) | Datos | Hecha, pendiente de revisión de nombres (S8) | 0007, 0027 |
+| 002 | [Datos: las tres listas de nombres](../stories/ciclo-de-vida/historia-002-listas-de-nombres.md) | Datos | Hecha (listas aceptadas por el usuario, 2026-12-06) | 0007, 0027 |
 | 003 | [Definición tipada y validación](../stories/ciclo-de-vida/historia-003-definicion-tipada-y-validacion.md) | Lógica | Hecha | 0007 |
 | 004 | [Ficha del colono, tabla y hash](../stories/ciclo-de-vida/historia-004-ficha-del-colono-y-tabla.md) | Lógica | Lista | 0006, 0002 |
 | 005 | [Sexo, orientación y nombre por clave](../stories/ciclo-de-vida/historia-005-sexo-orientacion-y-nombre.md) | Lógica | Lista | 0005 |
