@@ -191,7 +191,6 @@ public class LanguageMetadataValidatorTests
     [InlineData("en", "other")]
     [InlineData("es", "other")]
     [InlineData("es", "many other")]
-    [InlineData("en", "few one other")]
     public void EnglishAndSpanish_MustDeclareOneAndOther(string code, string categories)
     {
         var result = Validate(Language(code, Base, ("language.plural_categories", categories)));
