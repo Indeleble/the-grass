@@ -1,0 +1,14 @@
+# godot=4.7.2-stable (official) exported=False editor=True cpu=13th Gen Intel(R) Core(TM) i7-13700HX dotnet=10.0.15 args=mode=bench out=C:\GameDev\The Grass\.claude\worktrees\spike-icu\prototypes\spike-icu-messageformat\resultados\2026-12-06-1128-ED-bench.txt
+[1] info library=Jeffijoe.MessageFormat version=8.0.0.0 informational=8.0.0+dae6f0b05094893f4f5e51ec46a0f0d68ba9ed54 tfm=.NETCoreApp,Version=v8.0 location=""
+[1] info runtime=.NET 10.0.15 os=Microsoft Windows 10.0.26300 cores=24 cpu="Intel64 Family 6 Model 191 Stepping 2, GenuineIntel" machineCulture=es-ES machineUICulture=es-ES
+[6] sample="Él cargó 1.234 troncos (617 kg)"
+[6] cache=True pass=1 phrases=100000 total_ms=476,7 us_per_phrase=4,767 bytes_per_phrase=3115
+[6] cache=True pass=2 phrases=100000 total_ms=245,3 us_per_phrase=2,453 bytes_per_phrase=3043
+[6] cache=True pass=3 phrases=100000 total_ms=251,6 us_per_phrase=2,516 bytes_per_phrase=3043
+[6] PASS cache=True median_us=2,516 max_us=4,767 median_bytes=3043 (criterion <= 20 us)
+[6] cache=False pass=1 phrases=100000 total_ms=462,8 us_per_phrase=4,628 bytes_per_phrase=4455
+[6] cache=False pass=2 phrases=100000 total_ms=407,2 us_per_phrase=4,072 bytes_per_phrase=4411
+[6] cache=False pass=3 phrases=100000 total_ms=412,5 us_per_phrase=4,125 bytes_per_phrase=4411
+[6] DATA cache=False median_us=4,125 max_us=4,628 median_bytes=4411
+[6] sink=18190612
+# end allPass=True

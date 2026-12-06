@@ -1,0 +1,26 @@
+; SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿sirve MessageFormat 8.0.0 para ADR-0027? / Fecha: 2026-12-06 (base v1.1, copiada de spike-traduccion-motor)
+config_version=5
+
+[application]
+
+config/name="SpikeGodot"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=360
+window/vsync/vsync_mode=0
+
+[dotnet]
+
+project/assembly_name="SpikeGodot"
+
+[editor_plugins]
+
+enabled=PackedStringArray()
+
+[internationalization]
+
+locale/fallback="en"

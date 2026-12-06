@@ -1,0 +1,134 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+# godot=4.7.2-stable (official) exported=True editor=False cpu=13th Gen Intel(R) Core(TM) i7-13700HX dotnet=8.0.34 args=mode=checks out=C:\GameDev\The Grass\.claude\worktrees\spike-icu\prototypes\spike-icu-messageformat\resultados\2026-12-06-1128-EXP-checks.txt
+[1] info library=Jeffijoe.MessageFormat version=8.0.0.0 informational=8.0.0+dae6f0b05094893f4f5e51ec46a0f0d68ba9ed54 tfm=.NETCoreApp,Version=v8.0 location="C:\GameDev\The Grass\.claude\worktrees\spike-icu\prototypes\spike-icu-messageformat\exportado\data_SpikeGodot_windows_x86_64\Jeffijoe.MessageFormat.dll"
+[1] info runtime=.NET 8.0.34 os=Microsoft Windows 10.0.26300 cores=24 cpu="Intel64 Family 6 Model 191 Stepping 2, GenuineIntel" machineCulture=es-ES machineUICulture=es-ES
+[2 en var] PASS got="Ana arrived" expected="Ana arrived"
+[2 es var] PASS got="Ana llegó" expected="Ana llegó"
+[2 en number-double] PASS got="1,234.5 kg" expected="1,234.5 kg"
+[2 es number-double] PASS got="1.234,5 kg" expected="1.234,5 kg"
+[2 en number-decimal] PASS got="1,234.5 kg" expected="1,234.5 kg"
+[2 es number-decimal] PASS got="1.234,5 kg" expected="1.234,5 kg"
+[2 en number-int] PASS got="1,234,567" expected="1,234,567"
+[2 es number-int] PASS got="1.234.567" expected="1.234.567"
+[2 en number-integer] FAIL got="12345" expected="12,345"
+[2 es number-integer] FAIL got="12345" expected="12.345"
+[2 en plural=0] PASS got="no logs" expected="no logs"
+[2 en plural-one] PASS got="1 log" expected="1 log"
+[2 en plural-other] PASS got="2 logs" expected="2 logs"
+[2 en plural-1000] PASS got="1,000 logs" expected="1,000 logs"
+[2 es plural=0] PASS got="ningún tronco" expected="ningún tronco"
+[2 es plural-one] PASS got="1 tronco" expected="1 tronco"
+[2 es plural-other] PASS got="2 troncos" expected="2 troncos"
+[2 es plural-1000] PASS got="1.000 troncos" expected="1.000 troncos"
+[2 es plural-decimal] PASS got="1 tronco" expected="1 tronco"
+[2 en select-female] PASS got="She rests" expected="She rests"
+[2 en select-male] PASS got="He rests" expected="He rests"
+[2 en select-other] PASS got="They rest" expected="They rest"
+[2 es select-female] PASS got="Ella descansa" expected="Ella descansa"
+[2 es select-male] PASS got="Él descansa" expected="Él descansa"
+[2 es select-other] PASS got="Descansa" expected="Descansa"
+[2 es select>plural] PASS got="Ella cargó 1 tronco" expected="Ella cargó 1 tronco"
+[2 es select>plural] PASS got="Él cargó 1.500 troncos" expected="Él cargó 1.500 troncos"
+[2 en plural>select] PASS got="She found 1 stone" expected="She found 1 stone"
+[2 en plural>select] PASS got="They found 3 stones" expected="They found 3 stones"
+[2 en apos-double] PASS got="Ana's house" expected="Ana's house"
+[2 en apos-braces] PASS got="It's {literal} and Ana" expected="It's {literal} and Ana"
+[2 en apos-lone] PASS got="Don't wait, Ana" expected="Don't wait, Ana"
+[2 es apos-in-plural] PASS got="1 d'un" expected="1 d'un"
+[2 en apos-pound] PASS got="#7" expected="#7"
+[2 en names] PASS got="wood x3" expected="wood x3"
+[3 en 0] PASS got="other" expected="other"
+[3 en 1] PASS got="one" expected="one"
+[3 en 2] PASS got="other" expected="other"
+[3 es 0] PASS got="other" expected="other"
+[3 es 1] PASS got="one" expected="one"
+[3 es 2] PASS got="other" expected="other"
+[3 es 1000000] PASS got="many" expected="many"
+[3 es 2000000] PASS got="many" expected="many"
+[3 es 1000001] PASS got="other" expected="other"
+[3 pt-BR 0] PASS got="one" expected="one"
+[3 pt-BR 1] PASS got="one" expected="one"
+[3 pt-BR 2] PASS got="other" expected="other"
+[3 pt-BR 1000000] PASS got="many" expected="many"
+[3 pt-PT 0] PASS got="other" expected="other"
+[3 pt-PT 1] PASS got="one" expected="one"
+[3 ru 1] PASS got="one" expected="one"
+[3 ru 2] PASS got="few" expected="few"
+[3 ru 5] PASS got="many" expected="many"
+[3 ru 11] PASS got="many" expected="many"
+[3 ru 21] PASS got="one" expected="one"
+[3 ru 22] PASS got="few" expected="few"
+[3] NOTED invariant(root) n=0 -> "other"
+[3] NOTED invariant(root) n=1 -> "other"
+[3] NOTED invariant(root) n=2 -> "other"
+[3] NOTED culture pt_BR n=1000000 -> "many"
+[3] NOTED culture tlh n=1000000 -> "other"
+[3] NOTED culture es-419 n=1000000 -> "many"
+[3] NOTED culture es-MX n=1000000 -> "many"
+[4] machine=en-US n=Double:1234.5 lang=en -> "1234.5 u"
+[4] machine=en-US n=Int32:1234 lang=en -> "1234 u"
+[4] machine=es-ES n=Double:1234.5 lang=en -> "1234,5 u"
+[4] machine=es-ES n=Int32:1234 lang=en -> "1234 u"
+[4] machine=de-DE n=Double:1234.5 lang=en -> "1234,5 u"
+[4] machine=de-DE n=Int32:1234 lang=en -> "1234 u"
+[4] machine=fr-FR n=Double:1234.5 lang=en -> "1234,5 u"
+[4] machine=fr-FR n=Int32:1234 lang=en -> "1234 u"
+[4] CONFIRMED '#' with a double follows the machine culture: True; with an int varies: False
+[5a] missing-param compose(en) -> "<Jeffijoe.MessageFormat.Formatting.VariableNotFoundException: The variable 'name' was not found in the arguments collection.>"
+[5a] date compose(en) -> "1/2/2026"
+[5a] time compose(en) -> "1:05:00 PM"
+[5a] selectordinal compose(en) -> "2nd"
+[5a] offset compose(en) -> "you and 3 more"
+[5a] plural-no-other-match compose(en) -> "one log"
+[5a] plural-no-other-nomatch compose(en) -> "<Jeffijoe.MessageFormat.MessageFormatterException: 'other' option not found in pattern.>"
+[5a] select-no-other-nomatch compose(en) -> "<Jeffijoe.MessageFormat.MessageFormatterException: 'other' option not found in pattern, and variable was not present in collection.>"
+[5a] unbalanced compose(en) -> "<Jeffijoe.MessageFormat.Parsing.UnbalancedBracesException: There are 1 more opening braces than there are closing braces.>"
+[5a] unknown-type compose(en) -> "<Jeffijoe.MessageFormat.FormatterNotFoundException: Format 'foo' could not be resolved.
+Line 1, position 1
+Source literal: 'x, foo'>"
+[5a] number-bogus compose(en) -> "<Jeffijoe.MessageFormat.Formatting.UnsupportedFormatStyleException: The variable 'x' could not be formatted as a 'number' because the style 'bogus' is not supported.>"
+[5a] number-percent compose(en) -> "50 %"
+[5a] number-currency compose(en) -> "¤3.00"
+[5a] plural-string-arg compose(en) -> "<System.FormatException: The input string 'abc' was not in a correct format.>"
+[5a] pound compose(en) -> "2 logs"
+[5a] pound-nested-plural compose(en) -> "2 y"
+[5a] pound-in-select-in-plural compose(en) -> "# a"
+[5a] bad-name compose(en) -> "Ana arrived"
+[5a] bad-plural-key compose(en) -> "y"
+[5a] plural-key-fraction compose(en) -> "y"
+[5a missing-param] PASS -> "<Jeffijoe.MessageFormat.Formatting.VariableNotFoundException: The variable 'name' was not found in the arguments collection.>"
+[5b] invalid date: rejected construct 'date' not allowed
+[5b] invalid time: rejected construct 'time' not allowed
+[5b] invalid selectordinal: rejected construct 'selectordinal' not allowed
+[5b] invalid offset: rejected extension 'offset' not allowed
+[5b] invalid plural-no-other-match: rejected 'plural' on 'n' without 'other'
+[5b] invalid plural-no-other-nomatch: rejected 'plural' on 'n' without 'other'
+[5b] invalid select-no-other-nomatch: rejected 'select' on 'sex' without 'other'
+[5b] invalid unbalanced: rejected parse error UnbalancedBracesException: There are 1 more opening braces than there are closing braces.
+[5b] invalid unknown-type: rejected construct 'foo' not allowed
+[5b] invalid number-bogus: rejected number style 'bogus' not allowed
+[5b] invalid number-percent: rejected number style 'percent' not allowed
+[5b] invalid number-currency: rejected number style 'currency' not allowed
+[5b] invalid plural-string-arg: ACCEPTED (wrong) 
+[5b] invalid pound: rejected '#' not allowed inside plural | '#' not allowed inside plural
+[5b] invalid pound-nested-plural: rejected '#' not allowed inside plural | '#' not allowed inside plural
+[5b] invalid pound-in-select-in-plural: rejected '#' not allowed inside plural
+[5b] invalid bad-name: rejected bad parameter name 'Name'
+[5b] invalid bad-plural-key: rejected plural key 'onee' not allowed
+[5b] invalid plural-key-fraction: rejected plural key '=1.5' not allowed
+[5b validator] FAIL rejects every invalid pattern and accepts every valid one (public API + BaseFormatter subclass)
+[7] machine=invariant sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] machine=en-US sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] machine=es-ES sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] machine=de-DE sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] machine=fr-FR sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] machine=tr-TR sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] machine=ar-SA sha256=BBBABB0FE19CB90884C9BCA2E1DA860942829750D04421BC1584363867DBD33A
+[7] PASS same output under 7 machine cultures
+[9] start Tr=Primero labelChars=18 expectedChars=7
+[9a] NOTED second Translation added without removing the first: Tr=Primero labelChars=18 -> first added wins
+[9b] FAIL after RemoveTranslation x2 + AddTranslation: Tr=Tercero, recompuesto labelChars=18 expectedChars=20
+[9c] SetLocale(same locale): Tr=Tercero, recompuesto labelChars=18 refreshed=False
+[9d] PropagateNotification(TRANSLATION_CHANGED): Tr=Tercero, recompuesto labelChars=20 refreshed=True
+# end allPass=False

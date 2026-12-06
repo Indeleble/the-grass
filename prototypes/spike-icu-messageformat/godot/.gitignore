@@ -1,0 +1,9 @@
+.godot/
+.mono/
+obj/
+bin/
+*.sln
+*.uid
+addons/terrain_3d/
+.mcp/
+packages/
