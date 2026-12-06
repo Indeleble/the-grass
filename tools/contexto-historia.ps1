@@ -136,7 +136,8 @@ foreach ($l in $lineas) {
     if ($enArchivos -and $l -match '^##\s') { break }
     if ($enArchivos -and $l -match '^-\s+`?([A-Za-z0-9_./\\-]+\.[A-Za-z]+)`?') {
         $p = Resolver $Matches[1]
-        if (Test-Path -LiteralPath $p) { $salida += ("- {0} ({1} lineas)" -f $Matches[1], ([System.IO.File]::ReadAllLines($p)).Length) }
+        if (Test-Path -LiteralPath $p -PathType Leaf) { $salida += ("- {0} ({1} lineas)" -f $Matches[1], ([System.IO.File]::ReadAllLines($p)).Length) }
+        elseif (Test-Path -LiteralPath $p -PathType Container) { $salida += ("- {0} (carpeta)" -f $Matches[1]) }
         else { $salida += ("- {0} (no existe todavia)" -f $Matches[1]) }
     }
 }
