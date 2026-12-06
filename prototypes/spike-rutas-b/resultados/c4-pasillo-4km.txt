@@ -1,0 +1,28 @@
+# rutasb-micro rutasb-micro --hilos 4 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-rutas-b\prototypes\spike-rutas-b\scripts\..\resultados\c4-pasillo-4km.txt
+# 2026-12-06 20:37 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+world: W=2000 cells=4000000 gen_ms=2165 start=(1000,999) wet=123742 floodable=259891 road_cells=9931 footbridge_cells=1125 new_road_cells=506 wall_faces=1350 buildings=316 dilate=1
+rutas params: delay=30 radius_m=1000 count_cap=200 work_cap=0 work_unit_lb_ms=0 block=8 cadence=15 flood=600-750-900 max_mm=600 road_step=500 mud=0.6
+sectors Centroid: build_ms(threads=4)=356 edge_costs_ms=0 | build_ms(1 thread)=156 edge_costs_ms=0 regions=15866 edges=61889 bytes=7525892
+sectors Exact: build_ms(threads=4)=1613 edge_costs_ms=1471 | build_ms(1 thread)=5273 edge_costs_ms=5139 regions=15866 edges=61889 bytes=7525892
+sectors Estimate: build_ms(threads=4)=171 edge_costs_ms=1 | build_ms(1 thread)=193 edge_costs_ms=4 regions=15866 edges=61889 bytes=7525892
+  edit 5x5 Centroid: update_ms p50=0.495 max=2.393 of_which_edge_costs p50=0.000
+  edit 5x5 Exact: update_ms p50=1.375 max=4.064 of_which_edge_costs p50=0.923
+  edit 5x5 Estimate: update_ms p50=0.482 max=0.743 of_which_edge_costs p50=0.002
+class 100 m: pairs=100 A_ms p50=0.444 p95=2.994 corridor_failed=0
+  C-sp6    ms p50=0.444 p95=0.963 max=9.973 | corridor_ms p50=0.006 p95=0.032 | work(sectors) p50=20 max=252 | excess% p50=0.00 p95=0.00 max=3.91 n=100 worst=(872,1031)->(921,1011)
+  C-exact  ms p50=0.443 p95=1.081 max=11.017 | corridor_ms p50=0.007 p95=0.030 | work(sectors) p50=20 max=255 | excess% p50=0.00 p95=0.00 max=3.91 n=100 worst=(872,1031)->(921,1011)
+  C-estim  ms p50=0.445 p95=0.934 max=9.779 | corridor_ms p50=0.007 p95=0.030 | work(sectors) p50=20 max=251 | excess% p50=0.00 p95=0.00 max=62.64 n=100 worst=(886,1042)->(872,991)
+class 300 m: pairs=100 A_ms p50=3.840 p95=18.763 corridor_failed=0
+  C-sp6    ms p50=1.552 p95=3.570 max=12.859 | corridor_ms p50=0.021 p95=0.130 | work(sectors) p50=42 max=252 | excess% p50=0.00 p95=7.58 max=36.38 n=100 worst=(946,888)->(803,816)
+  C-exact  ms p50=1.506 p95=3.318 max=18.435 | corridor_ms p50=0.027 p95=0.107 | work(sectors) p50=42 max=248 | excess% p50=0.00 p95=2.05 max=23.21 n=100 worst=(909,1050)->(767,980)
+  C-estim  ms p50=1.517 p95=3.425 max=16.808 | corridor_ms p50=0.026 p95=0.115 | work(sectors) p50=42 max=247 | excess% p50=0.00 p95=3.56 max=29.06 n=100 worst=(946,888)->(803,816)
+class 1000 m: pairs=100 A_ms p50=49.281 p95=200.699 corridor_failed=0
+  C-sp6    ms p50=4.849 p95=12.116 max=15.460 | corridor_ms p50=0.160 p95=0.828 | work(sectors) p50=119 max=317 | excess% p50=0.42 p95=14.23 max=26.91 n=100 worst=(1222,823)->(736,897)
+  C-exact  ms p50=4.994 p95=11.265 max=21.130 | corridor_ms p50=0.212 p95=0.773 | work(sectors) p50=119 max=317 | excess% p50=0.01 p95=6.43 max=22.00 n=100 worst=(1011,770)->(705,1214)
+  C-estim  ms p50=4.966 p95=10.950 max=14.820 | corridor_ms p50=0.210 p95=0.785 | work(sectors) p50=119 max=315 | excess% p50=0.60 p95=14.92 max=31.01 n=100 worst=(969,1037)->(503,1269)
+class 2000 m: pairs=100 A_ms p50=232.983 p95=330.489 corridor_failed=0
+  C-sp6    ms p50=10.414 p95=16.451 max=19.920 | corridor_ms p50=0.667 p95=1.335 | work(sectors) p50=227 max=290 | excess% p50=2.20 p95=12.21 max=13.14 n=100 worst=(835,774)->(990,1721)
+  C-exact  ms p50=10.948 p95=17.789 max=19.490 | corridor_ms p50=0.847 p95=1.493 | work(sectors) p50=230 max=290 | excess% p50=1.35 p95=8.63 max=10.98 n=100 worst=(766,1126)->(1439,456)
+  C-estim  ms p50=10.992 p95=17.178 max=19.599 | corridor_ms p50=0.866 p95=1.729 | work(sectors) p50=229 max=290 | excess% p50=4.87 p95=13.31 max=17.89 n=100 worst=(835,774)->(990,1721)
+memory: gc_heap_bytes=284033264 peak_working_set=364564480
