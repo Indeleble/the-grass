@@ -130,6 +130,20 @@ Sobre `docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-
 ## Octava ronda (2026-12-06): permisos de carpetas nuevas
 El usuario da permiso para todas las carpetas nuevas pedidas: `src/Simulation/Settlers/Lifecycle/`, `tests/Simulation.Tests/Settlers/Lifecycle/`, `data/settlers/lifecycle/`, `data/game/text/` y `tools/SimCli`. Además, `src/Content/Locale/` y `src/Presentation/Text/` (N11, ya autorizadas) y `src/Content/Saves/` (ADR-0025).
 
+## Novena ronda (2026-12-06): revisión de arquitectura de los ADR 0014 a 0019 y 0025 a 0027
+Veredicto CONCERNS (`docs/20-arquitectura/revision-arquitectura-2026-12-06.md`). El usuario decide con la primera opción (la recomendada) en las ocho; las ~65 preguntas de los borradores esperan a su corrección.
+
+| # | Tema | Decisión |
+|---|---|---|
+| U1 | Reservas entre sistemas (ADR-0015 D3) | Por comando, con la prioridad como orden de emisión del consumidor; sin cambios en recursos, ADR-0003 ni historia 008 |
+| U2 | Invalidación de caché y campos de ruta (ADR-0014) | Cualquier cambio de la rejilla de rutas invalida lo afectado, y el campo se reconstruye desde una copia |
+| U3 | Presupuesto del paso en turnos y franjas | Provisional 2 + 1 + 1 ms, tope propio para pasos de frontera, decidir tras SP-6b |
+| U4 | Tabla del fotograma de ADR-0017 D11 | Corregirla antes de SP-8 |
+| U5 | ADR-0015 | Partirlo: lo independiente de ADR-0014 se aprueba antes; la parte dependiente espera |
+| U6 | SP-6b | Hacerla antes de aprobar ADR-0014 |
+| U7 | SP-8 | Hacerla antes de aprobar ADR-0017, 0018 y 0019 (juntos) |
+| U8 | Render de colonos | Alta de TR-render-004 y decisión en ADR-0018 |
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|
