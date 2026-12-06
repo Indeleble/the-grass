@@ -32,4 +32,5 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 | [ADR-0025 — Archivos de guardado](adr-0025-archivos-de-guardado.md) | aprobado | 2026-12-06 | 0 |
 | [ADR-0026 — Identificadores técnicos en inglés y migración](adr-0026-identificadores-en-ingles.md) | aprobado | 2026-12-06 | 0 |
 | [ADR-0027 — Textos traducibles](adr-0027-traduccion.md) | aprobado | 2026-12-06 | 0 |
+| [ADR-0028 — Asignación con rutas (porteadores, llegada y coste)](adr-0028-asignacion-con-rutas.md) | borrador | 2026-12-06 | 5 |
 <!-- indice:fin -->

@@ -423,6 +423,7 @@ Historial (2026-11-25 a 2026-11-27, cuando las especificaciones de los sistemas 
 | TR-idioma-003 | Idiomas y textos ampliables y modificables por mods | [decisiones 2026-12-05, T5 y T9](../../production/informes/decisiones-2026-12-05.md) | Idioma / mods | resuelto (ADR-0027) |
 | TR-idioma-004 | Validación de los textos al arrancar | [decisiones 2026-12-05, T9](../../production/informes/decisiones-2026-12-05.md) | Idioma / datos | resuelto (ADR-0027) |
 | TR-idioma-005 | Ningún texto visible para el jugador escrito a mano en código o escenas | [decisiones 2026-12-05, T9](../../production/informes/decisiones-2026-12-05.md) | Idioma / presentación | resuelto (ADR-0027) |
+| TR-render-004 | Render de los colonos: 500 vivos con margen ×2, animación, niveles por distancia, sombras y altura sobre tablero | [ADR-0018, D11](../40-decisiones/adr-0018-render-de-instancias.md); decisión del usuario del 2026-12-06 (U8) | Render / colonos | activo (ADR-0018 D11 en borrador; parcial hasta SP-8) |
 
 ## Preguntas abiertas
 1. Cerrada (ADR-0009 D13): 8 km no tiene requisito de tiempo; el objetivo de 60 s es para 4 km (en el MVP solo hay mapas de 4 km).
