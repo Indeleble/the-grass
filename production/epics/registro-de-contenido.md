@@ -60,8 +60,8 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 025 | [Deuda de capas y cantidades](../stories/registro-de-contenido/historia-025-deuda-de-capas-y-cantidades.md) · M · deuda, tras la 024 | Lógica | Hecha | 0007, 0004 |
 | 026 | [Ocultos y mensajes del cargador](../stories/registro-de-contenido/historia-026-ocultos-mensajes-y-nombres-de-parametros.md) · S | Lógica | Hecha | 0007 |
 | 027 | [Validadores de parámetros y reglas de raíz](../stories/registro-de-contenido/historia-027-validadores-de-parametros-y-reglas-de-raiz.md) · M · deuda | Lógica | Hecha | 0007, 0002 |
-| 028 | [`$ref` entre archivos de esquema](../stories/registro-de-contenido/historia-028-referencias-entre-esquemas.md) · M | Lógica | Lista | 0007 |
-| 029 | [Marca de tasa o duración](../stories/registro-de-contenido/historia-029-marca-obligatoria-de-tasa-o-duracion.md) · M | Lógica | Lista | 0007, 0004 |
+| 028 | [`$ref` entre archivos de esquema](../stories/registro-de-contenido/historia-028-referencias-entre-esquemas.md) · M | Lógica | Hecha | 0007 |
+| 029 | [Marca de tasa o duración](../stories/registro-de-contenido/historia-029-marca-obligatoria-de-tasa-o-duracion.md) · M | Lógica | Hecha | 0007, 0004 |
 | 030 | [Preguntar si un ID existe](../stories/registro-de-contenido/historia-030-preguntar-si-un-id-existe.md) · S · deuda | Lógica | Hecha | 0007 |
 | 031 | [Medida de carga con varios mods](../stories/registro-de-contenido/historia-031-medida-de-carga-con-varios-mods.md) · S · deuda | Integración | Lista | 0007 |
 
