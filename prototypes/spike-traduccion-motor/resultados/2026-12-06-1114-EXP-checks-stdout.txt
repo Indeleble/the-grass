@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+# godot=4.7.2-stable (official) exported=True editor=False driver=vulkan dotnet=8.0.34 fallback=en args=mode=checks extpo=C:\GameDev\The Grass\.claude\worktrees\spike-traduccion\prototypes\spike-traduccion-motor\externo\external_es.po out=C:\GameDev\The Grass\.claude\worktrees\spike-traduccion\prototypes\spike-traduccion-motor\resultados\2026-12-06-1114-EXP-checks.txt
+[1-en] PASS locale=en labelChars=5/5 labelMin=(40, 23)/(40, 23) buttonMin=(46, 31)/(46, 31) Tr="Hello" Translate="Start"
+[1-es] PASS locale=es labelChars=42/42 labelMin=(327, 23)/(327, 23) buttonMin=(136, 31)/(136, 31) Tr="Información: añadir leña ¿sí? ¡ÁÉÍÓÚ üÜ Ñ!" Translate="Empezar partida"
+[1-refresh] PASS en and es measures differ without reloading the scene: True
+[2-only-in-fallback] PASS Tr="Only in English" labelChars=15
+[2-missing-everywhere] PASS Tr="ui.spike.missing" labelChars=16
+[3] NOTED dup_ab(A then B)="A" dup_ba(B then A)="B" -> first-added wins
+[4] PASS locale=es messages=1 Tr="Cargado desde fuera de res://"
+[5] info invariantSwitch=False useNlsSwitch=False GlobalizationMode.Invariant=False UseNls=False env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=- current=es-ES
+[5] culture en -> name=en english="English" decimal="." group=","
+[5] culture es -> name=es english="Spanish" decimal="," group="."
+[5] culture pt-BR -> name=pt-BR english="Portuguese (Brazil)" decimal="," group="."
+[5] culture pt_BR -> name=pt_br english="Portuguese (Sort Order=br)" decimal="," group="."
+[5] PASS cultures en/es/pt-BR ok=True format en="1,234.5" es="1.234,5"
+[7] PASS font=Open Sans SemiBold missing=""
+# end allPass=True

@@ -1,0 +1,4 @@
+# godot=4.7.2-stable (official) exported=False editor=True driver=vulkan dotnet=10.0.15 fallback=en args=mode=capture capture=C:\GameDev\The Grass\.claude\worktrees\spike-traduccion\prototypes\spike-traduccion-motor\resultados\2026-12-06-1114-ED-captura out=C:\GameDev\The Grass\.claude\worktrees\spike-traduccion\prototypes\spike-traduccion-motor\resultados\2026-12-06-1114-ED-capture.txt
+captured C:\GameDev\The Grass\.claude\worktrees\spike-traduccion\prototypes\spike-traduccion-motor\resultados\2026-12-06-1114-ED-captura-en.png labelChars=5
+captured C:\GameDev\The Grass\.claude\worktrees\spike-traduccion\prototypes\spike-traduccion-motor\resultados\2026-12-06-1114-ED-captura-es.png labelChars=42
+# end allPass=True
