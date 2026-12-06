@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-06
 relacionados: [docs/30-investigacion/spike-rutas.md, docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md, docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md, docs/40-decisiones/adr-0028-asignacion-con-rutas.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/20-arquitectura/rendimiento.md]
 origen: SP-6b, lista cerrada de ADR-0014 «Spike» (decidida por el usuario, 2026-12-06)
-resultado: pendiente   # pendiente | concluyente | parcial | negativo
+resultado: parcial   # concluyente | parcial | negativo
 ---
 
 # Spike: rutas a escala, segunda iteración (SP-6b)
@@ -71,6 +71,8 @@ Lo que no está en la lista va a «Pendiente».
 ## Registro de ejecución
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
+| 2026-12-06 | cf21579 | `prototypes/spike-rutas-b/scripts/medir-rutas-b.ps1 -Parte micro` | i7-13700HX portátil, 24 hilos lógicos, .NET 8.0.34, Release, GC de estación | `resultados/c4-*.txt`: comprobación 4 FAIL; fija el pasillo de la jornada (exacto, dilatación 2) |
+| 2026-12-06 | 61a866a | `medir-rutas-b.ps1 -Parte dia -Modo exact -Dilate 2` | la misma | `resultados/c1-*`, `c2-*`, `c3-*`, `c5-*`, `c7-*`: 45 configuraciones, una por proceso |
 
 ## Resultados
 Todas las cifras de tiempo son de **una sola máquina (i7-13700HX, portátil), sin repetir en el equipo de referencia**. Terreno y colonia, los de SP-6 (valle `valle-1`, cauce (b) medio): 4 km, 123.742 celdas con agua, 259.891 celdas inundables (agua y orillas de 60 m), 9.931 de camino, 1.125 de pasarela, 506 del camino nuevo, 316 edificios.
@@ -92,3 +94,138 @@ Todas las cifras de tiempo son de **una sola máquina (i7-13700HX, portátil), s
 - **Regla fijada antes de medir:** la jornada usa el pasillo de menor máximo de exceso: **exacto con dilatación 2**. Como dato se mide también con dilatación 1 y con los otros dos modelos.
 
 Qué cambiaría (decisión del usuario): (a) aceptar un máximo del ~20–25 % en algún par de 300 m–1 km (mediana ≤ 1,4 %), (b) caer en la alternativa 2 de D6 (HPA* con costes entre entradas) o en un pasillo más ancho, más caro en cada búsqueda, o (c) pedir la ruta óptima solo cuando el exceso importa (campo de flujo, que ya es óptimo).
+
+### La jornada (base de las comprobaciones 1, 2, 3, 5, 6 y 7)
+`medir-rutas-b.ps1 -Parte dia -Modo exact -Dilate 2` (3 pasadas por proceso tras un día de calentamiento; mediana [mín–máx de las pasadas]). Carga del día: 26.946 peticiones de ruta y **15.350 peticiones de coste** (13.784 de logística, 1.566 de necesidades); 1.687 demandas de montón suelto. Sin tope por trabajo: 16.692 búsquedas, 6.985 aciertos de caché (**29 %** de lo que no sirve un campo; SP-6 daba 63 % con el vaciado antiguo), 2.306 duplicados, 15.648 servidas por campo, 533 inalcanzables, 39 replanificaciones (D9). La caché se vacía 22 veces al día. **13.728 peticiones van por búsqueda porque el campo que las serviría está pendiente**: con la crecida, los 12 campos (todos tocan el río) están pendientes 375 de 1.440 pasos (286 de los 301 de la crecida). Pasos de frontera por día: 1 de cambio diario, 2 de turno, 7 de franja y **20 de crecida general** (cada lectura de la lámina toca de 64 a 899 sectores); en total 28 (dos coinciden).
+
+### Comprobación 1 — Determinismo (criterio 3): **PASS**
+`c1-hash-h{1,4,8,16,24}.txt`, `c1-hash-h4-bis.txt`, `c1-hash-tope64-h{1,4}.txt` y los `c3-*`. Hash del día (rutas, respuestas de coste, asignaciones de logística y cola final) **`E7D22F81A04BA2B2` con 1, 4, 8, 16 y 24 hilos, en dos procesos y en las 3 pasadas de cada `c3-tope-0`**; con tope de 64, `0DDB772D5C4AAB4B` con 1, 4, 8 y 16 hilos. Además, **al ritmo de 50x con esperas reales a los campos da el mismo hash que sin ritmo** (`c5-retraso-30-h4`): la disponibilidad en paso fijo (D11) hace que cuándo acaba un hilo no cambie nada. El desempate canónico del grafo de regiones (por celda semilla) era necesario: el identificador de región depende del historial de ediciones.
+
+### Comprobación 2 — Invalidación por cualquier cambio (criterio 6): **PASS** en (a) y (b); (c) datos y la propuesta de copia, **FAIL**
+`c2-guardar-4km.txt`, `c2-guardar-4km-control.txt`, `c2-validar-cache-4km.txt`, `c2-sin-cambios-4km.txt`.
+- (a) **Guardar y cargar en los 5 cortes da el hash de referencia**: paso 0 (cambio diario con barro, 12 campos pendientes); 1081 (mitad del pico de ocio, 620 en cola, 20 de coste); 500 (camino terminado: los 12 campos, usables en 499, vuelven a pendiente); 616 (campos pendientes en la crecida); 425 (12 comandos de coste para el paso siguiente y 4 respuestas sin leer). La rejilla reconstruida es igual byte a byte.
+- (b) **Los campos usables reconstruidos al cargar son idénticos** a los vivos (0 diferencias en los 5 cortes).
+- **Validación directa:** 6.985 aciertos de caché comparados con una búsqueda nueva: **0 diferencias**.
+- **Control negativo (vaciar solo por transitabilidad): tampoco cambia el hash.** En esta jornada el único cambio de solo coste sin transitabilidad es el camino del paso 500 y no cambia ninguna ruta repetida antes de la crecida (que siempre trae cambios de transitabilidad). La prueba **no es sensible** a la regla de D7 en esta jornada; la regla se sostiene por el argumento (un acierto tras un cambio de coste en su recorrido devuelve un coste viejo), no por esta medida.
+- (c) Aciertos de caché: 29 % con cambios frente a **6 % sin cambios** (`c2-sin-cambios`, porque sin crecida los campos sirven 28.133 peticiones y a la caché solo llega lo raro): la caché pesa poco; los campos, mucho. Campos a pendiente al día: 12 por el cierre, 240 por la lámina (20 lecturas × 12), 12 por el camino. **Copia de la ventana: ≈ 1,4–2,3 ms por campo de 1 km (8 MB: lentitud, muros, camino y cota) y hasta 11–34 ms en algún caso por recolección de memoria**; las 12 del cambio diario, 17 ms; las del camino terminado, 23–28 ms en un paso normal. **Propuesta ≤ 1 ms: FAIL.** 2,1 GB copiados al día con crecida. La cota no está en los 7 B/celda de D3: la copia necesita 8 B/celda.
+
+### Comprobación 3 — Tope por trabajo nominal (criterio 4): **FAIL**
+`c3-tope-{0,8,16,32,64,128}-h4.txt`, `c3-o1-tope-{4,8,16,32}-h4.txt`, `c3-tope-{0,64}-h{1,8,16}.txt`, `c3-tope-{0,64}-h4-dilate1.txt`. Rutas por paso en pasos normales (1.414), 4 hilos:
+
+| Tope (sectores) | p99 rutas | máx | espera máx de ruta | cola al final del día | demandas asignadas | fase secuencial p99 |
+|---|---|---|---|---|---|---|
+| ninguno (solo 200 por número) | 55,2 [54,5–56,6] ms | 274 | 7 | 0 | 1.687 / 1.687 | **5,7 ms** |
+| 128 | 6,6 [6,4–6,7] | 37 | 7 | 8.505 | 201 | 0,07 |
+| 64 | 4,7 [4,1–4,9] | 37 | 15 | 8.876 | 108 | 0,05 |
+| 32 | 3,1 [2,7–3,5] | 37 | 31 | 9.107 | 51 | 0,04 |
+| 16 | 2,8 [2,8–2,9] | 30 | 59 | 9.133 | 45 | 0,03 |
+| 8 | 4,7 [3,9–5,4] | 41 | 133 | 9.123 | 47 | 0,07 |
+| O(1), tope 32 (unidades de cota) | 10,1 | 40 | 31 | 5.345 | 598 | 0,005 |
+| O(1), tope 8 | 6,0 | 45 | 133 | 8.955 | 89 | 0,003 |
+
+- **Ninguna configuración cumple a la vez p99 ≤ 2 ms y espera ≤ 10 pasos.** Sin tope, la cola se vacía (espera ≤ 7) pero el p99 es 55 ms (35 ms con dilatación 1; 52 ms con 24 hilos; 154 ms con 1 hilo). **Con cualquier tope por trabajo la cola diverge**: la llegada de trabajo nominal supera el tope y el día acaba con 5.000–9.000 peticiones pendientes; la «espera máxima» de 15–133 pasos es solo la de las atendidas.
+- **Por qué:** (1) una sola búsqueda larga cuesta más que el presupuesto (1 km: 5 ms con dilatación 1, 9,5 ms con 2; con tope 64 los peores pasos llevan 2 peticiones y 5,5 ms); como las búsquedas no se interrumpen (D8), el tope por trabajo no baja el p99 de 2 ms; (2) cargar el trabajo entero a aciertos y duplicados (D8, D12) hace que el trabajo nominal del día sea ≈ 10 veces el de las búsquedas reales; (3) las peticiones de coste de logística (≈ 14.000 al día, 4 por ronda) compiten en la misma cola y, con tope, la atascan: las demandas esperan hasta 900–990 pasos.
+- **Fase secuencial:** calcular el pasillo para todas las peticiones del lote (también aciertos) cuesta 5,7 ms p99 sin tope: **propuesta ≤ 0,5 ms, FAIL**. El trabajo O(1) (cota inferior / constante) la baja a 0,005 ms, pero no arregla lo demás.
+- Hilos: con tope 64, el p99 es 4,8 (1 hilo), 4,7 (4), 4,4 (8), 4,2 (16): los lotes son de 1–2 peticiones y no hay nada que repartir. Sin tope: 154 (1), 55 (4), 54 (8), 57 (16) ms: el pico del ocio no escala más allá de 4 hilos.
+- **Lo que domina** (sin tope, 4 hilos): los pasos 1081–1084 del ocio (lotes de 200, 235–274 ms), 844–845 (vuelta al trabajo, 84–91 ms), el paso 500 (copias y búsquedas, 113 ms) y los pasos de la crecida con replanificaciones.
+
+### Comprobación 5 — Campos con retraso fijo: **PASS** con retraso 180 (2 hilos de fondo); el criterio auxiliar ≤ 15 no se cumple
+`c5-retraso-*-h4.txt` (al ritmo de 50x, 8,33 ms por paso), 3 pasadas:
+
+| Retraso (pasos) | 5 | 10 | 20 | 30 | 45 | 60 | 90 | 120 | **180** | 30 (4 hilos) | 60 (4 hilos) | 90 (4 hilos) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Esperas al día | 206–217 | 182–190 | 21–22 | 13–17 | 9–10 | 8 | 5–6 | 2–4 | **0, 0, 0** | 4–7 | 2–3 | 0–2 |
+| Tiempo perdido al día (ms reales) | 19.000 | 17.000 | 2.000–2.400 | 1.300–1.700 | 760–1.030 | 730–920 | 490–650 | 190–410 | **0** | 420–540 | 150–190 | 0–33 |
+
+- El menor retraso sin esperas en las 3 pasadas es **180 pasos (3 h de mundo)** con 2 hilos de fondo; con 4 hilos, 90 casi (una pasada sin esperas). **Propuesta (menor × 1,5): `flow_field_delay_steps` = 270 con 2 hilos de fondo, o 135–180 con 4.** Lo que fija el valor es rehacer los 12 campos a la vez tras el cierre del día y tras la crecida (≈ 150–250 ms cada uno), no un campo suelto.
+- **Coste:** con 180, los campos están pendientes 760 de 1.440 pasos (375 con 30) y las búsquedas suben de 16.692 a 18.562; el p99 apenas cambia (53–56 ms) porque ya domina el ocio.
+- Como 180 ≫ 15 (`road_sheet_cadence_steps`), **ningún campo junto al río es usable durante la crecida** (ya pasa con 30: 286 de 301 pasos).
+
+### Comprobación 6 — Carga conjunta de ADR-0015 y ADR-0028: **PASS** en pasos normales; **FAIL** en la frontera y en la propuesta de espera
+- Índices y asignación (Anegado, índices por clave, necesidades y logística) en pasos normales: **p99 0,22–0,28 ms** en todas las configuraciones (≤ 1 ms: cumple).
+- **Cobertura con los 1.000 colonos libres en el cambio de turno: 3,2 ms (420) y 3,3–4,8 ms (840)**, frente al tope provisional de 3 ms: **FAIL por poco** (60 clases, 3.000 puestos, montículo de C# `PriorityQueue`). Recuento de zonas en la franja: < 0,4 ms.
+- **Peticiones de coste:** 15.350 al día (el 57 % del número de peticiones de ruta). Necesidades solo pide cuando el campo del comedor está pendiente (1.566). Sin tope, esperan ≤ 7 pasos en la cola; las rondas llegan a 3. **Espera máxima de una demanda «en asignación»: 100 pasos** sin tope (incluye la espera a que quede un porteador libre, que la medida no separa) y 900–990 con tope por trabajo. **Propuesta ≤ 10 pasos: FAIL.** Elegir comedor: espera máxima 8 pasos.
+
+### Comprobación 7 — Reparto de los 4 ms: **FAIL**
+| En pasos normales (4 hilos) | p99 | Criterio |
+|---|---|---|
+| Rutas, sin tope por trabajo | 55 ms (35 con dilatación 1; 52 con modelo SP-6; 54 a 8 km) | ≤ 2 ms |
+| Rutas, mejor tope (16) | 2,8 ms, con la cola divergiendo | ≤ 2 ms |
+| Índices y asignación | 0,25 ms | ≤ 1 ms |
+| Suma | 55 ms (3,0 con tope 16) | ≤ 3 ms |
+| Resto y mods | NO MEDIBLE aquí | 1 ms |
+
+Pasos de frontera (mediana de las 3 pasadas; rutas incluye conectividad, aristas, copias y el lote):
+
+| Clase | Número al día | Rutas, modelo exacto | Rutas, modelo SP-6 o estimado | Índices | Lo que domina |
+|---|---|---|---|---|---|
+| Cambio diario (paso 0) | 1 | 17 ms | 14–20 ms | 0,02 | copiar 12 ventanas |
+| Cierre del día con barro (fase 3, fuera del paso) | 1 | **1,5 s a 4 km, 5,6 s a 8 km** (aristas exactas de todo el mapa, 4 hilos) + 15–65 ms de barro | 2–4 ms + 14–65 ms | — | aristas exactas |
+| Turno (420, 840) | 2 | 0,7 / 423 ms (840 coincide con la crecida) | 0,6 / 157–180 | 3,2–4,8 | cobertura; crecida |
+| Franja | 7 | 0,3–542 ms | 0,3–270 | ≤ 4,8 | coinciden con la crecida y el ocio |
+| Crecida general (≥ 64 sectores) | 20 | **290–634 ms** (aristas 300–590) · 8 km: 530–1.316 | **29–180 ms** (conectividad 6–15) | ≤ 3,4 | aristas exactas; copias (≤ 47 ms); replanificaciones y lote |
+
+- **Propuesta de tope de frontera (sin modelo exacto):** crecida general ≤ 200 ms a 4 km y ≤ 20 por día de crecida (una por lectura); turno y franja ≤ 5 ms de índices más el lote de rutas con sus topes; cambio diario ≤ 25 ms. Con el modelo exacto la crecida cuesta 0,3–1,3 s por lectura: no cabe en ningún tope razonable.
+- Memoria (4 km): rejilla de rutas 28 MB, sectores 7,5 MB, campos 12 × 5 MB, copias en vuelo hasta 12 × 8 MB, caché ≤ 6.624 entradas. 8 km: 112 + 30 MB. Pico del proceso 1,2–1,7 GB (4 km) y 2,4 GB (8 km), casi todo del generador.
+
+### Resumen por comprobación
+| # | Comprobación | Resultado | Cifra |
+|---|---|---|---|
+| 1 | Determinismo | **PASS** | mismo hash con 1–24 hilos, dos procesos, y a 50x con esperas |
+| 2 | Invalidación | **PASS** (a, b) · propuesta de copia **FAIL** | 5 cortes iguales; 0/6.985 aciertos distintos; copia 1,4–34 ms por campo; control negativo no sensible |
+| 3 | Tope por trabajo | **FAIL** | sin tope p99 55 ms y espera 7; con tope p99 ≥ 2,8 ms y la cola diverge |
+| 4 | Pasillo mejorado | **FAIL** | máx. 20,2 % (exacto, dil. 2) a 22–23 % (exacto, dil. 1); mediana ≤ 1,4 % |
+| 5 | Retraso de campos | **PASS** (180 con 2 hilos) | 0 esperas; propuesta 270 (2 hilos) o 135–180 (4 hilos); ≫ 15 |
+| 6 | ADR-0015/0028 | **PASS** normal (0,25 ms) · **FAIL** frontera (3,2–4,8 ms > 3) y espera de demanda (100 > 10) | 15.350 peticiones de coste al día |
+| 7 | Reparto | **FAIL** | rutas p99 55 ms frente a 2; índices 0,25 frente a 1 |
+
+## Hipótesis del análisis propio (ADR-0014)
+- **D6, costes de región por sentido acotan el máximo del pasillo a ≤ 15 %:** REFUTADA. El exacto baja el máximo de 36 a 23 % (20 % con dilatación 2) y el estimado no mejora.
+- **D7, vaciar con cualquier cambio cuesta poco:** CONFIRMADA en coste (22 vaciados al día; la caché solo da el 29 % de aciertos), NO PROBADA en necesidad (el control negativo no es sensible en esta jornada).
+- **D8, el tope por trabajo nominal permite p99 ≤ 2 ms con espera ≤ 10:** REFUTADA. Las búsquedas no interrumpibles de > 2 ms y el trabajo cargado a aciertos y duplicados lo impiden.
+- **D11, un retraso fijo con margen evita las esperas:** CONFIRMADA, pero el margen es de 180 pasos, no de unos pocos; y los campos no sirven durante una crecida.
+- **D12, guardar y cargar no cambia la partida:** CONFIRMADA en los 5 cortes, con la condición de que el grafo de regiones desempate por algo canónico (celda semilla), no por identificador de región.
+
+## Conclusión
+**Resultado: parcial.** Lo que la arquitectura de ADR-0014 garantiza por construcción (determinismo con N hilos, guardar y cargar con todo lo derivado reconstruido, campos en paso fijo) **se cumple**. Lo que depende del coste **no cumple**: ni el pasillo mejorado (máximo > 15 %), ni el tope por trabajo (p99 de rutas, en un portátil de 24 hilos lógicos, sin repetir en el equipo de referencia), ni el reparto 2 + 1 + 1, ni el tope de 3 ms de la cobertura. El límite no es el número de hilos ni la conectividad: es **el coste de cada búsqueda larga (5–20 ms) y el número de búsquedas distintas en los picos**, al que SP-6b añade dos cargas nuevas: las peticiones de coste de logística (≈ 14.000 al día) y la pérdida de los campos durante la crecida y tras cada cierre.
+
+### Confirmación o corrección de las decisiones
+- **D6 (tolerancia):** corregir. La mediana cumple (≤ 1,4 %); el máximo no baja de ~20 % con ningún modelo barato. Opciones para el usuario: tolerancia máxima del 25 %, alternativa 2 (HPA* por sentido) o ruta óptima solo por campo. **El modelo exacto no es viable** con barro diario y crecida (1,5–5,6 s por cierre; 0,3–1,3 s por lectura de la lámina).
+- **D7:** confirmar la regla (vaciado total, exacto, 0 diferencias); su coste es pequeño porque la caché aporta poco (6–29 %).
+- **D8:** corregir. El tope por trabajo nominal **no sirve** tal como está: no baja el p99 por debajo del coste de una búsqueda y hace diverger la cola. Si se mantiene, el trabajo debe ser O(1) (la fase secuencial del pasillo cuesta 5,7 ms) y no cargar entero a aciertos ni duplicados (lo que choca con la regla 2 de D12 tal como está escrita).
+- **D11:** confirmar el mecanismo; fijar `flow_field_delay_steps` ≈ 270 con 2 hilos de fondo (o 135–180 con 4); aceptar que con crecida los campos del río no se usan; y anotar que la copia necesita la cota (8 B/celda) y no cabe en 1 ms si se asigna memoria nueva en cada copia.
+
+### Cifras propuestas para el usuario
+- **Reparto de los 4 ms:** índices y asignación caben con holgura en **0,5 ms** (p99 0,25). Rutas **no cabe en ningún reparto de 4 ms** con este diseño en esta máquina (p99 35–55 ms); el reparto definitivo depende de qué salida elija el usuario para el pico (pregunta 9) y de la medida en el equipo de referencia. Propuesta provisional: **rutas 3 ms + índices 0,5 ms + resto 0,5 ms**, solo si se adopta una salida de la pregunta 9.
+- **Pasos de frontera:** cambio diario ≤ 25 ms; turno y franja: índices ≤ 5 ms (cobertura 3,2–4,8 ms medida); **crecida general ≤ 200 ms a 4 km, como mucho una por lectura de la lámina (≤ 20 por día de crecida)**, sin modelo exacto de aristas; cierre del día: el recálculo de aristas exacto (1,5 s) no cabe en los 50 ms de ADR-0002.
+
+### Pregunta que se abre (criterio 4 falla)
+**Pregunta 9 de ADR-0014 (pico del ocio), ampliada:** el pico del ocio domina (pasos 1081–1084, 235–274 ms), pero no es lo único: también la vuelta al trabajo (844–845), el paso del camino terminado y las peticiones de coste de logística. Las tres salidas de ADR-0014 D8 (desfase por colono en turno y ocio; paseo sobre un campo local de la casa; presupuesto solo hasta 5x) siguen abiertas y **hace falta al menos una más otra de estas**: búsquedas reanudables entre pasos (hoy D8 lo prohíbe), o menos peticiones de coste de logística (por ejemplo, rondas más pequeñas o elegir porteador solo con la cota, que cambia logística, regla 7).
+
+## ADR propuesto
+No hace falta un ADR nuevo. **Propuesta de nota posterior para ADR-0014** (la escribe la sesión principal; aquí no se edita):
+
+> **Nota posterior (SP-6b, 2026-12-06).** `spike-rutas-b.md`, resultado parcial, medido en un portátil i7-13700HX (no el equipo de referencia). Cumplen: criterio 3 (mismo hash con 1–24 hilos y a 50x con esperas) y criterio 6 (5 cortes de guardar y cargar, 0 diferencias en aciertos de caché y en campos reconstruidos), con una condición nueva para D5/D6: el A* del grafo de regiones desempata por la celda semilla de cada región (menor índice), no por su identificador. No cumplen: criterio 5 (máximo de exceso 20–23 % con costes de región por sentido exactos; el modelo exacto cuesta 1,5–5,6 s por cierre del día y 0,3–1,3 s por lectura de la lámina con crecida, inviable), criterio 4 (sin tope, p99 de rutas 35–55 ms con espera ≤ 7; con tope por trabajo, p99 ≥ 2,8 ms y la cola diverge), y el reparto 2 + 1 + 1 (índices y asignación caben en 0,25 ms p99; rutas, no). D11: `flow_field_delay_steps` medido sin esperas a partir de 180 pasos con 2 hilos de fondo; la copia de la ventana necesita la cota (8 B/celda) y cuesta 1,4–2,3 ms por campo. Las peticiones de coste de ADR-0028 son ≈ 15.000 al día en la jornada sintética. Queda abierta la pregunta 9, ampliada (ver la ficha). D6, D8 y el reparto se deciden con estos datos.
+
+Notas para otros ADR (propuestas, no se editan aquí):
+- **ADR-0015 D9 / P9:** índices y asignación p99 0,25 ms en pasos normales; cobertura con 1.000 libres, 3,2–4,8 ms (supera el tope provisional de 3 ms).
+- **ADR-0028 D3:** 13.784 peticiones de coste de logística al día con rondas de 4 y 3 rondas; espera máxima de una demanda 100 pasos sin tope y ~990 con tope por trabajo. Pide revisar `path_cost_requests_per_round` y `path_cost_rounds_max`, o el riesgo «una ronda no se completa».
+
+## Preguntas nuevas
+- `[PREGUNTA: aplicada la recomendada]` Pasos de frontera de la jornada sintética (turno, franja, crecida general ≥ 64 sectores, cambio diario).
+- `[PREGUNTA: aplicada la recomendada]` Criterios de tiempo juzgados con 4 hilos de trabajo.
+- `[PREGUNTA: aplicada la recomendada]` Tiempo máximo: esta sesión.
+- `[PREGUNTA]` ¿Tolerancia máxima del pasillo (D6) del 25 %, o HPA* por sentido?
+- `[PREGUNTA]` ¿Búsquedas reanudables entre pasos (contra D8 tal como está)?
+- `[PREGUNTA]` ¿Cuál de las salidas de la pregunta 9 se adopta? Sin una, ningún reparto de 4 ms cumple.
+- `[PREGUNTA]` ¿Cuántos hilos de fondo para campos (fija `flow_field_delay_steps`)?
+- `[PREGUNTA]` Equipo de referencia de ADR-0002 P9: sigue sin definir; nada de esto se ha repetido en él.
+
+## Pendiente (fuera de la lista cerrada)
+- Repetir todo en el equipo de referencia.
+- Una jornada donde un cambio de solo coste altere rutas que se repiten (para que el control negativo de D7 sea sensible).
+- Copia de la ventana con búferes reutilizados (sin recolección de memoria) y la medida de la espera de una demanda separando «sin porteador libre» de «en cola».
+- Tableros (D4), movimiento real, terreno que cambia de cota.
+
+## Revisión
+Sin agentes revisores (la sesión va sin subagentes). Las dos preguntas de la skill, respondidas aquí: **¿la medición es justa?** Sí para lo comparado entre sí (mismo terreno, misma jornada, mismo proceso por configuración, 3 pasadas con variación ≤ 15 % en p99); con dos sesgos declarados: la carga de ADR-0015/0028 es sintética y los colonos no andan. **¿La conclusión se sigue de los datos?** Sí: los FAIL lo son por un orden de magnitud (55 frente a 2 ms; cola divergente) o por un margen claro (máximo 20 % frente a 15 %), no por variación entre pasadas; el de la cobertura (3,2–4,8 frente a 3 ms) es el único ajustado.
