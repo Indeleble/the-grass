@@ -9,6 +9,8 @@ sustituye:
 
 # ADR-0017 — Render del terreno y de sus ediciones
 
+**Corregido el 2026-12-06 (`sesion/corregir-adr`)** tras la revisión de arquitectura independiente ([`revision-arquitectura-2026-12-06.md`](../20-arquitectura/revision-arquitectura-2026-12-06.md): I2, I4 y G2) y las decisiones del usuario del mismo día (novena ronda de `production/informes/decisiones-2026-12-05.md`): **U4**, la tabla del fotograma de D11 se corrige con las cifras reales; **U7**, SP-8 se hace antes de aprobar ADR-0017, ADR-0018 y ADR-0019, que se aprueban juntos. Lo decidido va marcado «decidido por el usuario, 2026-12-06»; lo demás sigue como `[PREGUNTA: aplicada la recomendada …]`. Sigue en borrador.
+
 ## Resumen
 El valle (4 km en el MVP, hasta 8 km) tiene que verse entero, cambiar cuando la simulación lo edita (terraformación, tajos, caminos, acequias) y mostrar antes del clic lo que se va a construir. Se propone dibujar el terreno con Terrain3D detrás de una interfaz propia `ITerrainView` en `Game`, subir las ediciones por trozos con tope por fotograma, pintar los caminos en el propio terreno con el campo de distancias del enfoque C y dibujar el fantasma como malla dinámica a partir de los polígonos de ADR-0016. Todo punto con alternativa razonable queda como `[PREGUNTA]` con la recomendada aplicada; varias cifras dependen de un spike de render (SP-8) que no está hecho.
 
@@ -22,7 +24,7 @@ Pendiente (borrador del 2026-12-06).
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
 |-----------------|-----------|------------------------|
 | TR-render-001 | Terreno: Terrain3D o sistema propio; LOD por trozos sin costuras con la inclinación de F7; instanciado de plantas; LOD del valle entero hasta `distancia_max_m` sin saltos, con planos de recorte y niebla | D1 (motor del terreno), D2 (contrato), D6 (LOD, recorte, niebla y relleno). El instanciado de plantas es de ADR-0018. **Parcial hasta SP-8**: el LOD a 8 km y la actualización visual no están medidos |
-| TR-render-003 | Presupuesto del fotograma repartido entre agua, terreno, vegetación, edificios, sombras e interfaz | D11: propuesta de reparto, provisional. **Parcial**: la GPU mínima y las cifras las cierra el usuario tras SP-8 |
+| TR-render-003 | Presupuesto del fotograma repartido entre agua, terreno, vegetación, edificios, sombras e interfaz | D11: propuesta de reparto, provisional, corregida con lo medido en SP-7b (agua con humedad), con el clima en fila propia y con una columna de tormenta. **Parcial**: la GPU mínima y las cifras las cierra el usuario tras SP-8 |
 | TR-terra-001 | Coste de enviar al render cada tramo terminado (datos, malla, colisión); agrupar por zona y fotograma; tope por fotograma | D3 (subida por trozos y tope), D4 (colisión). Cierra el resto que dejó ADR-0010 D4 |
 | TR-cam-004 | Malla del camino: actualización localizada, uniones y LOD | D7 |
 | TR-min-007 | Render de las ediciones de terreno por tajo y de los montones | D3 (un tajo es una edición de relieve y de columna: mismo camino). Los montones son de ADR-0018 |
@@ -45,10 +47,11 @@ No cubre: plantas, montones, edificios, contornos e iconos (ADR-0018); luz, somb
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0008 (rejilla, celda de 2 m, trozos de 16 × 16, versiones), ADR-0010 (réplica por trozo, `ViewMirror`, tope de subidas, agua visible), ADR-0011 (`Presentation` sin Godot, `IPresentationView`), ADR-0016 (polígonos de tramos y uniones, fantasma, `Mm2`), ADR-0020 (trazo publicado de la acequia), ADR-0001 (texturas del agua; máquina de referencia). Todos aprobados |
+| Depende de | ADR-0008 (rejilla, celda de 2 m, trozos de 16 × 16, versiones), ADR-0010 (réplica por trozo, `ViewMirror`, tope de subidas, agua visible), ADR-0011 (`Presentation` sin Godot, `IPresentationView`), ADR-0016 (polígonos de tramos y uniones, fantasma, `Mm2`), ADR-0020 (trazo publicado de la acequia), ADR-0001 (texturas del agua; máquina de referencia), ADR-0013 (la humedad cuenta en el presupuesto de agua del fotograma). Todos aprobados |
+| Referencias cruzadas con borradores | **ADR-0019** (borrador): este ADR lo cita en D6 (color de la niebla), D9 (material de las marcas, su D7) y D11 (escalera de degradación, su D6; sombras, cielo y clima de la tabla). **ADR-0018** (borrador): D7 y D8 (mallas instanciadas), D10 (reutiliza la malla de superposición) y D11 (instancias de la tabla y su degradación, su D12). A su vez ADR-0018 y ADR-0019 dependen de este. No es una dependencia jerárquica: **los tres se aprueban en la misma tanda** |
 | Permite | ADR-0018 (las instancias se apoyan en la altura de la réplica y en la malla de superposición de D10), ADR-0019 (sombras sobre el terreno, niebla) |
 | Bloquea | La primera épica de Presentación con terreno; las historias de dibujo de caminos, de la vista previa de las herramientas y de la cámara frente al terreno |
-| Nota de orden | No bloquea la Base ni la simulación. Conviene hacer SP-8 antes de aprobarlo (decisión del usuario, P1). Pide notas en ADR-0010 (D12, cota del agua) y cierra dos «sin verificar» de ADR-0008 (centro de celda o vértice; coste por trozo) |
+| Nota de orden | No bloquea la Base ni la simulación. **SP-8 se hace antes de aprobarlo, y se aprueba junto con ADR-0018 y ADR-0019** (decidido por el usuario, 2026-12-06, U7). Pide notas en ADR-0010 (D12, cota del agua) y en ADR-0011 (superficie ampliada de `IPresentationView`, una sola nota para los tres ADR) y cierra dos «sin verificar» de ADR-0008 (centro de celda o vértice; coste por trozo) |
 
 ## Contexto
 ### Problema
@@ -62,12 +65,12 @@ No está decidido con qué se dibuja el terreno, cómo llegan a la pantalla las 
 - **ADR-0020:** la malla de la zanja de una acequia sigue el trazo publicado; el agua está en las celdas de la cadena.
 - **Prototipo `geometria-uniones`:** aspecto aprobado por el usuario (2026-11-29) con el **enfoque C**: forma por polígonos en la simulación y pintado con campo de distancias, con el terreno aplanado bajo la huella.
 - **Especificaciones:** cámara, `distancia_max_m` de 6369 m a 4 km y 12 738 m a 8 km con 50°, `distancia_vision_m` 20 000 (provisional), equipo de referencia provisional de gama media, 1080p y 60 fps, «lo que se ve a cada distancia se decide en píxeles»; terraformación, `tamano_tramo_m` 4 y transición corta opcional al cambiar la altura; generación, ≤ 5 s para construir la vista a 4 km (ADR-0009 D13); minería, cientos de celdas bajadas por día.
-- **Rendimiento:** no hay presupuesto aprobado del fotograma completo ni GPU mínima (`rendimiento.md`, pregunta 1). El agua tiene 4 ms de GPU por fotograma (10 ms en tormenta).
+- **Rendimiento:** no hay presupuesto aprobado del fotograma completo ni GPU mínima (`rendimiento.md`, pregunta 1). El agua tiene 4 ms de GPU por fotograma en ADR-0001 (10 ms en tormenta), pero **lo medido en SP-7b es agua + humedad ≤ 5,6 ms por fotograma a 50x en estiaje (p99 5,2)**, y ADR-0013 dice que la humedad cuenta en el presupuesto de agua del fotograma. La simulación usa 0,5 ms del hilo principal (ADR-0002) y la captura de la vista previa, 0,5 ms (ADR-0016).
 
 ### Spike
 `docs/30-investigacion/spike-terreno-agua-caminos.md`, parte B: **PARCIAL**. Terrain3D 1.1.0 es de 6 a 10 veces más barato por edición que un sistema propio mínimo (0,13 ms una edición de 8 × 8 celdas; 1,75 ms dieciséis; 6,4 ms sesenta y cuatro; sin colisión), con 569 MB de memoria estática del motor a 8 km y celda de 1,5 m frente a 104 MB del propio (que solo instanciaba 225 trozos y no tenía LOD, materiales ni sombras). La colisión cuesta 22,1 ms por `Collision.Update(rebuild: true)`. El canal de menos de 2 m no se puede tallar en la rejilla: necesita geometría aparte. **No midió:** la actualización visual con captura, el LOD ni los trozos lejanos, el render del agua sobre el terreno, los caminos ni el fantasma.
 
-**Hace falta SP-8 (render) antes de aprobar este ADR** `[PREGUNTA: aplicada la recomendada — hacer SP-8 antes de aprobar; ver P1]`. Lo que debe medir para este ADR, en la máquina de referencia y a 4 y 8 km con celda de 2 m:
+**SP-8 (render) se hace antes de aprobar este ADR, ADR-0018 y ADR-0019, los tres juntos (decidido por el usuario, 2026-12-06, U7).** SP-8 mide contra la tabla corregida de D11. **Empieza por lo de más riesgo (revisión, G2): los puntos 1 y 4**, porque si el sombreador de Terrain3D no lee una textura propia o la actualización parcial no llega a la pantalla, cambian D1 o D7 enteros. Lo que debe medir para este ADR, en la máquina de referencia y a 4 y 8 km con celda de 2 m:
 1. Captura de que una edición se ve en pantalla en el fotograma en que se sube.
 2. ms por trozo de 16 × 16 subido (alturas y pintura) y el tope por fotograma que cabe en 2 ms.
 3. ms de GPU del terreno a `distancia_max_m` con la inclinación de F7, costuras entre niveles y triángulos dibujados.
@@ -75,6 +78,8 @@ No está decidido con qué se dibuja el terreno, cómo llegan a la pantalla las 
 5. Fantasma del peor plano de CA-83 (1 km, 40 nodos): ms de actualización de la malla.
 6. Tiempo de construir la vista desde `FullSnapshot` (objetivo ≤ 5 s a 4 km).
 7. Memoria de Terrain3D a 4 km y a 8 km con regiones de 1024.
+8. El fotograma entero contra la tabla de D11, a 1x y a 50x, con lluvia y en tormenta (agua a 10 ms): ms de GPU por parte y ms de CPU del hilo principal, incluido el coste de CPU del propio motor al dibujar.
+9. Cuánto ahorra la degradación del terreno de D11 (niveles de LOD más bastos y camino como franja lisa antes) y si se nota (captura).
 
 ## Decisión
 `[PREGUNTA]` en todos los puntos con alternativa: el usuario decide. Cada punto dice su recomendada, que es la que queda aplicada en el borrador; las alternativas están más abajo.
@@ -145,23 +150,32 @@ Lo que se define por celdas o por caras (plano de terraformación, celdas invál
 `[PREGUNTA: aplicada la recomendada — malla de superposición propia, sin tocar el sombreador del terreno; ver P12]`
 
 ### D11. Reparto del fotograma (TR-render-003)
-No hay cifras medidas del render: esto es una **propuesta provisional para que SP-8 tenga con qué comparar**, no un presupuesto aprobado. A 60 fps (16,6 ms), en la máquina de referencia de ADR-0001 y 1080p:
+No hay cifras medidas del render: esto es una **hipótesis para que SP-8 tenga con qué comparar**, no un presupuesto aprobado. **Tabla corregida con las cifras reales (decidido por el usuario, 2026-12-06, U4):** el agua con humedad a 50x, el clima en fila propia, las filas de CPU que faltaban y una columna de tormenta que dice qué degrada cada parte. A 60 fps (16,6 ms), en la máquina de referencia de ADR-0001 y 1080p:
 
-| Parte | GPU (ms) | CPU del hilo principal (ms) | Origen |
-|---|---|---|---|
-| Agua (solver y superficie) | 4 (10 en tormenta, con el resto degradado) | — | ADR-0001 D6 y D14 |
-| Terreno, caminos y acequias | 2 | 2 (subidas, D3 y D7) | Este ADR |
-| Instancias (plantas, montones, edificios, colonos) | 3 | 1,5 | ADR-0018 |
-| Sombras | 2,5 | — | ADR-0019 |
-| Cielo, niebla y procesado | 1 | — | ADR-0019 |
-| Interfaz, marcas, fantasma y capas | 1 | 3 (2 de geometría del fantasma, ADR-0016; 1 de malla, D9) | Este ADR, ADR-0016, ADR-0018 |
-| `Presentation` (réplica, interpolación, cámara, paneles) | — | 3 | ADR-0010, ADR-0011 |
-| Margen | 3,1 | 7,1 | — |
+| Parte | GPU, 50x con lluvia (ms) | GPU en tormenta (ms) | Qué degrada en tormenta | CPU del hilo principal (ms) | Origen |
+|---|---|---|---|---|---|
+| Agua (solver, humedad y superficie) | **5,6** | 10 | Nada: es la que sube | — | SP-7b: agua + humedad ≤ 5,6 ms a 50x en estiaje (p99 5,2); ADR-0013 cuenta la humedad en el agua. ADR-0001 D6 y D14: 4 ms sin humedad y 10 ms en tormenta |
+| Terreno, caminos y acequias | 2 | 1,7 | LOD del terreno más basto de lejos y camino como franja lisa a menos distancia (abajo) | 2 (subidas, D3 y D7) | Este ADR |
+| Instancias (plantas, montones, edificios, colonos) | 3 | 2,4 | Umbrales de nivel acortados (ADR-0018 D12) | 1,5 | ADR-0018 |
+| Sombras | 2,5 | 0 | No es degradación: el día de tormenta es día cubierto, la luz directa vale 0 y las sombras están apagadas (ADR-0019 D4) | — | ADR-0019 |
+| Cielo, niebla y procesado | 1 | 1 | — | — | ADR-0019 |
+| Clima (lluvia, nubes, polvo) | **1** (0 sin lluvia ni polvo) | 0,5 | Partículas a la mitad (ADR-0019 D6, escalón 1) | — | ADR-0019 D9 |
+| Interfaz, marcas, fantasma y capas | 1 | 1 | Nada: las marcas no se degradan nunca | 3 (2 de geometría del fantasma, ADR-0016; 1 de malla, D9) | Este ADR, ADR-0016, ADR-0018 |
+| `Presentation` (réplica, interpolación, cámara, paneles) | — | — | — | 3 | ADR-0010, ADR-0011 |
+| Simulación en el hilo principal | — | — | — | **0,5** | ADR-0002 |
+| Captura de la vista previa | — | — | — | **0,5** | ADR-0016 |
+| CPU del motor al dibujar (recorte, envío de lotes) | — | — | — | Sin medir; sale del margen | SP-8, punto 8 |
+| **Suma** | **16,1** | **16,6** | | **10,5** | |
+| **Margen** | **0,5** | **0** | | **6,1** | |
 
-- En tormenta el agua sube a 10 ms: el resto debe caber en 6,6 ms o degradarse según lo que ADR-0019 D6 permite degradar.
+- **A 1x y sin lluvia ni polvo** el agua queda en los 4 ms de ADR-0001 y el clima en 0: la suma de GPU es 13,5 ms y el margen, 3,1 ms. El caso que manda es 50x con lluvia: **0,5 ms de margen de GPU**.
+- **En tormenta no cabe sin degradar terreno e instancias.** Con el agua a 10 ms quedan 6,6 ms. Aun sin sombras (el día de tormenta es cubierto) y con las partículas a la mitad, terreno 2 + instancias 3 + cielo 1 + clima 0,5 + interfaz 1 suman 7,5 ms: sobran 0,9 ms, que solo pueden salir del terreno (−0,3) y de las instancias (−0,6). Las cifras de la columna de tormenta son el objetivo de esas dos degradaciones, **sin medir**.
+- **Qué degrada el terreno** (escalón 9 de la escalera de ADR-0019 D6, el último): sus niveles de LOD pasan a ser más bastos a partir de una distancia menor y el camino pintado pasa a franja lisa sin borde irregular a menos distancia (D7). Son dos datos de presentación con valor normal y valor degradado (`terrain_lod_distance_scale`, `road_detail_distance_scale`; nombres provisionales). No se degradan: la subida de ediciones (D3), el fantasma (D9), las marcas ni la altura bajo la cámara. Que Terrain3D permita cambiar la distancia de sus niveles en ejecución está **sin verificar** (SP-8, punto 9); si no, el terreno no tiene escalón y sus 0,3 ms salen de las instancias.
+- **Quién decide degradar:** la escalera única de ADR-0019 D6 (lógica en `Presentation`, con histéresis). Este ADR solo define qué hace el terreno en su escalón.
+- **Sin verificar:** si los 10 ms de tormenta de ADR-0001 D14 incluyen la humedad (SP-7b midió en estiaje); el coste de CPU del motor al dibujar.
 - **GPU mínima:** sigue abierta. **Recomendada: no fijarla ahora**; SP-8 mide en la máquina de referencia y estima la gama media de unos 4 años (como hizo ADR-0001), y el usuario la fija después con esas cifras.
 
-`[PREGUNTA: aplicada la recomendada — reparto provisional de la tabla y GPU mínima tras SP-8; ver P13]`
+`[PREGUNTA: aplicada la recomendada — GPU mínima tras SP-8; ver P13]`
 
 ### D12. Cámara frente al terreno y al agua (TR-camara-006)
 - La lógica (valores deseados y efectivos, corrección y vuelta suaves, límite duro de `altura_min_sobre_suelo_m`) vive en `Presentation`, como fija ADR-0011, y se prueba sin motor.
@@ -304,10 +318,12 @@ public sealed class ToolPreview               // drawn by Game, built by Present
 - El tope de 4 trozos se queda corto a 50x con una terraformación grande (cola de subidas creciente) → SP-8 mide la cola con la obra más grande de las pruebas; alternativa D3-2.
 - `WaterChunkSummary` no lleva la cota de superficie → nota en ADR-0001 o alternativa D12-2 (P14).
 - El reparto del fotograma de D11 no es alcanzable → es provisional; lo corrige SP-8 antes de que nadie lo cite como aprobado.
+- A 50x con lluvia el margen de GPU es de 0,5 ms y en tormenta, de 0 → cualquier parte que se pase obliga a degradar; SP-8 (punto 8) mide el fotograma entero y el usuario decide con esas cifras qué se recorta o si 50x con tormenta admite menos de 60 fps.
+- Terrain3D no deja cambiar la distancia de sus niveles en ejecución → el terreno se queda sin escalón de degradación y las instancias cargan con todo el recorte (ADR-0018 D12).
 
 ## Rendimiento
 - **CPU por fotograma (provisional):** subidas ≤ 2 ms; malla del fantasma ≤ 1 ms; teselas de camino dentro de los 2 ms de subidas.
-- **GPU por fotograma (provisional):** terreno, caminos y zanjas ≤ 2 ms a `distancia_max_m` en la máquina de referencia.
+- **GPU por fotograma (provisional):** terreno, caminos y zanjas ≤ 2 ms a `distancia_max_m` en la máquina de referencia; ≤ 1,7 ms con el escalón de tormenta. El fotograma entero: tabla de D11 (margen de GPU de 0,5 ms a 50x con lluvia y de 0 en tormenta).
 - **Memoria:** Terrain3D sin medir a 2 m (el spike: 569 MB a 8 km y 1,5 m, 36 regiones); teselas de camino 16 KB por trozo con camino (50 km de red ≈ 1600 trozos ≈ 26 MB); mallas de superposición, un conjunto fijo.
 - **Carga:** construir la vista ≤ 5 s a 4 km (ADR-0009 D13); el spike midió 1,0–1,5 s de regiones a 8 km sin pintura.
 - **Guardado:** nada. Todo es derivado de la publicación.
@@ -321,7 +337,7 @@ No hay código de terreno en `src/Game`. El prototipo del spike no pasa a `src/`
 ## Criterios de validación
 1. Captura: una edición de un trozo se ve en pantalla en el fotograma en que se sube; la altura mostrada en el centro de la celda coincide con la de la réplica.
 2. Con la terraformación más grande de las pruebas a 50x, el fotograma no pierde los 60 fps por las subidas y la cola de trozos sucios se vacía en menos de 2 s reales.
-3. A `distancia_max_m` con la inclinación de F7, a 4 km: sin costuras ni saltos visibles (captura revisada por el usuario) y terreno, caminos y zanjas dentro de su parte del fotograma.
+3. A `distancia_max_m` con la inclinación de F7, a 4 km: sin costuras ni saltos visibles (captura revisada por el usuario) y terreno, caminos y zanjas dentro de su parte del fotograma, también con el escalón de tormenta (1,7 ms, o la cifra que deje SP-8).
 4. Caminos: los casos del catálogo de uniones se ven sin huecos ni costuras sobre el terreno real (captura), y una tesela regenerada es igual byte a byte a la reconstruida.
 5. Fantasma del peor plano de CA-83: ≤ 1 ms de CPU de malla en el percentil 95 y coincide con lo construido tras el clic (captura antes y después).
 6. Ningún archivo de `Game` fuera del adaptador nombra tipos de Terrain3D (test de arquitectura o búsqueda en CI).
@@ -334,8 +350,9 @@ Para la sesión principal; no se aplican aquí.
 - **ADR-0010** (nota posterior): cota máxima de la superficie del agua por trozo en la publicación (D12), si se aprueba P14.
 - **ADR-0001** (nota posterior): solo si `WaterChunkSummary` no lleva esa cota.
 - **Registro TR:** TR-terra-001, TR-cam-004, TR-min-007, TR-trazado-007 y TR-camara-006 pasan a `resuelto` al aprobar; TR-render-001 y TR-render-003, a `parcial` hasta SP-8 y la decisión de la GPU mínima.
-- **`vision-general.md`:** tabla de APIs (Terrain3D: visual sin verificar hasta SP-8); SP-8 con los siete puntos de «Spike».
-- **`rendimiento.md`:** tabla de D11 como presupuesto provisional del fotograma.
+- **`vision-general.md`:** tabla de APIs (Terrain3D: visual sin verificar hasta SP-8); SP-8 con los nueve puntos de «Spike», empezando por los puntos 1 y 4 (G2).
+- **`rendimiento.md`:** tabla corregida de D11 como hipótesis del fotograma (sustituye a cualquier cita de la anterior, con agua a 4 ms y margen de 3,1).
+- **ADR-0011** (nota posterior única para ADR-0017, 0018 y 0019, al aprobarlos): `IPresentationView` gana de este ADR los planos de recorte (`ClipPlanes`, D6) y las marcas por celda de `ToolPreview` (D10).
 - **Especificaciones** (`caminos`, `terraformacion`, `mineria`, `herramientas-de-trazado`, `camara-y-controles`, `generacion-del-mapa`): su «Pendiente de arquitectura» de render queda resuelto por este ADR al aprobarlo.
 - **Datos de presentación nuevos** (nombres provisionales): `terrain_uploads_per_frame_max`, resolución del campo de distancias, colores por sustrato, distancias de LOD en píxeles.
 
@@ -343,10 +360,11 @@ Para la sesión principal; no se aplican aquí.
 - **Godot y C#:** el adaptador único y `RenderingServer` para mallas dinámicas son idiomáticos; el riesgo real es el complemento GDExtension desde C# en lo no medido. Respeta la separación: `Presentation` no ve Godot; `Game` no decide formas.
 - **Coherencia con la arquitectura:** no contradice ningún ADR aprobado; concreta el tope que ADR-0010 le delega y el dibujo que ADR-0016 y ADR-0020 le delegan. Cobertura de TR completa salvo lo marcado parcial.
 - **Sincronía con las especificaciones:** NOT ASSESSED en detalle (lectura por secciones). Los nombres de parámetros citados (`distancia_max_m`, `distancia_vision_m`, `tamano_tramo_m`, `altura_min_sobre_suelo_m`) son los de las especificaciones en su redacción actual; los identificadores nuevos van en inglés (ADR-0026).
+- **Revisión independiente (2026-12-06; NOT ASSESSED en cifras, CONCERNS en diseño):** corregidos I2 (a) a (d) en la tabla de D11 y la referencia cruzada con ADR-0019 y ADR-0018 en «Dependencias» (I4). Sigue sin medir todo lo que espera a SP-8.
 
 ## Preguntas abiertas
-Sin usuario delante: en cada una queda aplicada la recomendada (primera opción).
-1. **P1.** `[PREGUNTA: aplicada la recomendada — hacer SP-8 antes de aprobar]` (a) SP-8 antes de aprobar; (b) aprobar ya y medir en la primera historia (riesgo: rehacer D1 o D7 con código hecho).
+Sin usuario delante: en cada una queda aplicada la recomendada (primera opción), salvo las que el usuario decidió el 2026-12-06 (P1 y la tabla de P13).
+1. **P1. Decidido por el usuario, 2026-12-06 (U7):** SP-8 antes de aprobar, y ADR-0017, 0018 y 0019 se aprueban juntos.
 2. **P2 (D1).** `[PREGUNTA: aplicada la recomendada — Terrain3D detrás de ITerrainView]` (a) Terrain3D 1.1.0; (b) mallas propias por trozo; (c) terreno propio por desplazamiento en GPU.
 3. **P3 (D2).** `[PREGUNTA: aplicada la recomendada — altura en el centro de la celda]` (a) un punto por celda en su centro; (b) vértices en las esquinas con media de cuatro celdas.
 4. **P4 (D3).** `[PREGUNTA: aplicada la recomendada — tope por número de trozos, provisional 4]` (a) número de trozos en datos; (b) tope por tiempo.
@@ -358,5 +376,13 @@ Sin usuario delante: en cada una queda aplicada la recomendada (primera opción)
 10. **P10 (D7).** `[PREGUNTA: aplicada la recomendada — caminos pintados en el terreno con campo de distancias]` (a) campo de distancias por teselas en el sombreador del terreno; (b) malla con borde difuminado; (c) calcomanías.
 11. **P11 (D9).** `[PREGUNTA: aplicada la recomendada — fantasma como malla dinámica]` (a) malla dinámica; (b) proyección en el sombreador del terreno; (c) calcomanías.
 12. **P12 (D10).** `[PREGUNTA: aplicada la recomendada — malla de superposición propia]` (a) malla de rejilla por trozo con textura de datos; (b) canal extra en el sombreador del terreno.
-13. **P13 (D11).** `[PREGUNTA: aplicada la recomendada — reparto provisional y GPU mínima tras SP-8]` (a) tabla de D11 como hipótesis y GPU mínima decidida con las cifras de SP-8; (b) fijar ya una GPU mínima (por ejemplo, la gama media de 4 años de ADR-0001) y medir contra ella; (c) 30 fps como mínimo aceptable en la GPU mínima.
+13. **P13 (D11). La tabla: decidido por el usuario, 2026-12-06 (U4):** se corrige con las cifras reales antes de SP-8 y sigue siendo hipótesis. `[PREGUNTA: aplicada la recomendada — GPU mínima tras SP-8]` (a) GPU mínima decidida con las cifras de SP-8; (b) fijar ya una GPU mínima (por ejemplo, la gama media de 4 años de ADR-0001) y medir contra ella; (c) 30 fps como mínimo aceptable en la GPU mínima.
 14. **P14 (D12).** `[PREGUNTA: aplicada la recomendada — cota máxima por trozo desde el resumen del agua]` (a) resumen por trozo en la publicación; (b) lectura asíncrona de una ventana pequeña; (c) ignorar el agua en el MVP.
+15. **P15 (D11).** `[PREGUNTA: aplicada la recomendada — el terreno tiene un escalón de degradación propio, el último]` (a) LOD más basto y camino liso antes, como último escalón de la escalera de ADR-0019 D6; (b) el terreno no se degrada y todo el recorte de tormenta sale de las instancias; (c) aceptar menos de 60 fps en tormenta a 50x.
+
+## Decisión del usuario
+El ADR sigue **sin aprobar**. Decidido el 2026-12-06 (novena ronda de `production/informes/decisiones-2026-12-05.md`):
+- **U4:** la tabla del fotograma de D11 se corrige con las cifras reales (agua con humedad 5,6 ms a 50x, clima 1 ms en fila propia, tormenta, degradación de terreno e instancias, filas de CPU).
+- **U7:** SP-8 antes de aprobar ADR-0017, 0018 y 0019, los tres juntos.
+
+## Notas posteriores
