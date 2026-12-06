@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TheGrass.Content;
@@ -13,17 +14,17 @@ namespace TheGrass.Simulation.Tests.Time;
 /// <summary>Written data against the real schema of the world time parameters (story 004).</summary>
 public sealed class WorldTimeDataTests : IDisposable
 {
-    private const string Step = "paso_mundo_s";
-    private const string MaxSteps = "pasos_por_s_max";
-    private const string DaysPerSeason = "dias_por_estacion";
-    private const string StartTime = "hora_inicio_h";
-    private const string SchemaPath = "partida/tiempo/tiempo.schema.json";
+    private const string Step = "world_step_s";
+    private const string MaxSteps = "max_steps_per_s";
+    private const string DaysPerSeason = "days_per_season";
+    private const string StartTime = "start_time_h";
+    private const string SchemaPath = "game/time/time.schema.json";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-time-");
 
     public void Dispose() => _folder.Delete(recursive: true);
 
-    // The initial values of partida/tiempo (parameters) and ADR-0002 D1.
+    // The initial values of game/time (parameters) and ADR-0002 D1.
     [Fact]
     public void BaseData_WorldTime_HasTheApprovedInitialValues()
     {
@@ -43,6 +44,44 @@ public sealed class WorldTimeDataTests : IDisposable
         Assert.True(quantities.TryDuration($"/{Step}", out var step, out var error), error?.ToString());
 
         Assert.Equal(new Duration(60_000), step);
+    }
+
+    // CA-RC035-3: a ceiling per second ends in a unit of time, so the schema must say it is a rate.
+    [Fact]
+    public void BaseData_MaxStepsPerSecond_IsMarkedAsARate()
+    {
+        var data = ReadBase(WorldTimeBinding.DataPath);
+        data.Document.DescribeWith(ReadBase(SchemaPath));
+        var quantities = new QuantityConverter(data.File, data.Document);
+
+        Assert.True(quantities.TryRate($"/{MaxSteps}", out var rate, out var error), error?.ToString());
+
+        Assert.Equal(new Ratio(2_400, 1), rate);
+    }
+
+    // CA-RC035-1, CA-RC035-2: ADR-0026 R2 and R5.
+    [Fact]
+    public void Binding_Names_AreTheEnglishOnes()
+    {
+        Assert.Equal("time", WorldTimeBinding.Name);
+        Assert.Equal("game/time/time.jsonc", WorldTimeBinding.DataPath);
+
+        // The id of the step rules is only seen by a validator that must run after them.
+        var content = new ContentLoader(
+            DataFolderTests.Find(), [], [new RunsAfterStepRules()], parameters: [WorldTimeBinding.Parameters]).Load();
+
+        Assert.NotNull(content);
+    }
+
+    private sealed class RunsAfterStepRules : ICrossValidator
+    {
+        public string Id => "test.after_step_rules";
+
+        public IReadOnlyList<string> Reads => [];
+
+        public IReadOnlyList<string> RunsAfter => ["time.step"];
+
+        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables) => [];
     }
 
     // CA-33
@@ -250,7 +289,7 @@ public sealed class WorldTimeDataTests : IDisposable
             PathOf(WorldTimeBinding.DataPath),
             $$"""
             {
-              "$schema": "tiempo.schema.json",
+              "$schema": "time.schema.json",
               "schema_version": 1,
               "{{Step}}": {{step}},
               "{{MaxSteps}}": {{maxSteps}},
