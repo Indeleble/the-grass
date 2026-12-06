@@ -7,7 +7,7 @@ Lo que el jugador ve y hace con los idiomas y los textos: cómo elige idioma, qu
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [especificacion.md](especificacion.md) | borrador | 2026-12-06 | 1 |
+| [especificacion.md](especificacion.md) | aprobado | 2026-12-06 | 1 |
 | [pruebas.md](pruebas.md) | borrador | 2026-12-06 | 0 |
 | [revisiones.md](revisiones.md) | registro | 2026-12-06 | 0 |
 <!-- indice:fin -->

@@ -1,7 +1,7 @@
 ---
 titulo: Idioma y textos
 sistema: interfaz/idioma-y-textos
-estado: borrador
+estado: aprobado
 fecha: 2026-12-06
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
