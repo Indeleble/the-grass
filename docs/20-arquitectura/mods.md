@@ -37,17 +37,17 @@ Requisitos: TR-mods-001 a 008, TR-obras-003, TR-edif-008, TR-avisos-005, TR-capa
 | Tema | Decisión | ADR |
 |---|---|---|
 | Tipos numéricos | `TheGrass.ModApi.Numerics` (cantidades, `Ratio`, acumulador, `DetMath`, distribuciones); una sola implementación. `Apportion`, `StableHash` y `KeyedRandom` se quedan en `Simulation`; el azar llega por `IModRandom` | D1 |
-| Reparto | Frontera en `ModApi`; anfitrión (`Simulation.Mods`: fase 4 por ID, retención, `fallo_de_mod`; sin reflexión, archivos ni reloj); cargador sin Godot en `Content.Mods`; `.pck`, rutas y gestor en `Game` | D2 |
+| Reparto | Frontera en `ModApi`; anfitrión (`Simulation.Mods`: fase 4 por ID, retención, `mod_failure`; sin reflexión, archivos ni reloj); cargador sin Godot en `Content.Mods`; `.pck`, rutas y gestor en `Game` | D2 |
 | Contexto de carga | `AssemblyLoadContext` coleccionable por mod que solo comparte `ModApi`; nunca `LoadFile` ni `LoadFrom`. Antes de cargar se inspecciona sin ejecutar: referencias a Godot o a otro `TheGrass.*`, o destino distinto de `net8.0`, bloquean; reloj, azar y `float` propios avisan | D3 |
 | Carpeta y manifiesto | `user://mods/<id>/` con `mod.jsonc`; el tipo del mod se deduce de lo que trae | D4 |
 | Orden de carga | F2; gobierna **solo** las capas de datos y los `.pck`. `Initialize`, fase 4, comandos y avisos, por comparación ordinal del ID | D5 |
 | Versión | Semántica con lista dorada de la superficie; `0.x` hasta el cargador, `1.0.0` con él | D6 |
-| Aislamiento | Excepción o **presupuesto de operaciones** agotado: se descartan comandos y avisos de la llamada y se emite `fallo_de_mod` (determinista). El tiempo de reloj solo es diagnóstico. Sin suspensión. Un bucle sin llamadas a la API cuelga el paso: `Game` lo dice y ofrece cerrar | D8 |
+| Aislamiento | Excepción o **presupuesto de operaciones** agotado: se descartan comandos y avisos de la llamada y se emite `mod_failure` (determinista). El tiempo de reloj solo es diagnóstico. Sin suspensión. Un bucle sin llamadas a la API cuelga el paso: `Game` lo dice y ofrece cerrar | D8 |
 | Guardado | `IModSaveHook` sobre `mod:<id>` (versión del mod, `StateVersion`, bytes); `Save` pura y canónica; huella SHA-256 de lo que el juego carga; misma versión con otra huella avisa y deja entrar | D9 |
 | Recursos | `.pck` con `replace_files = false` bajo `res://mods/<id>/`, tabla de archivos validada, sin scripts ni escenas de mods | D10 |
 | Runtime | Referencia .NET 8 (exportado, SimCli, tests); editor en .NET 10 sin fijar; ruta crítica que compara el hash editor/SimCli | D11 |
 
-Parámetros (`data/partida/mods`, técnicos, no parcheables): `presupuesto_operaciones_por_llamada` = 10.000, `presupuesto_operaciones_inicio` = 1.000.000, `aviso_tiempo_llamada_ms` = 2, `mod_sin_respuesta_s` = 10. Un mod tampoco cambia en una partida empezada `subpasos_por_dia_natural`, `paso_mundo_s` ni `lado_microclima_celdas`.
+Parámetros (`data/game/mods`, técnicos, no parcheables): `operation_budget_per_call` = 10.000, `presupuesto_operaciones_inicio` = 1.000.000, `aviso_tiempo_llamada_ms` = 2, `mod_sin_respuesta_s` = 10. Un mod tampoco cambia en una partida empezada `substeps_per_natural_day`, `world_step_s` ni `microclimate_side_cells`.
 
 ## Puntos de extensión (ADR-0021 D7)
 | Punto | Cómo | Cuándo |
@@ -63,8 +63,8 @@ Parámetros (`data/partida/mods`, técnicos, no parcheables): `presupuesto_opera
 Los lectores concretos de cada sistema entran en `ModApi` con la historia que los necesite, como versión MENOR.
 
 ## MVP y vertical slice (D12)
-- **MVP:** tipos numéricos y contratos `0.x` en `ModApi`, test de superficie, anfitrión mínimo (fase 4, retención, excepciones, `fallo_de_mod`) probado con mods compilados en la solución, y el registro de contenido con `anadir`, `sustituir`, `parchear`. La partida se crea sin mods.
-- **Vertical slice:** cargador, gestor, presupuesto de operaciones, `IModSaveHook`, `.pck`, `anadir_a` y `quitar_de`.
+- **MVP:** tipos numéricos y contratos `0.x` en `ModApi`, test de superficie, anfitrión mínimo (fase 4, retención, excepciones, `mod_failure`) probado con mods compilados en la solución, y el registro de contenido con `add`, `replace`, `patch`. La partida se crea sin mods.
+- **Vertical slice:** cargador, gestor, presupuesto de operaciones, `IModSaveHook`, `.pck`, `add_to` y `remove_from`.
 
 Lo que no es `ModApi`: el solver de agua (ADR-0001: los mods no lo ven), los procesos internos y el registro de contenido como objeto. La forma de las interfaces está en «Interfaces» de ADR-0021.
 
