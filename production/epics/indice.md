@@ -6,7 +6,7 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 |---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 31 (+6 de la migración a inglés, en curso) | 24 | 7 (4) | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 31 | 7 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 1 | 14 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 8 | 19 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
@@ -15,7 +15,7 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **190** (+6 en curso) | **77** | **110 (6)** | **5** | |
+| **Total** | | | **197** | **84** | **110 (6)** | **5** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 

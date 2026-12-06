@@ -1,6 +1,6 @@
 # Interfaz
 
-Lo transversal de la interfaz: capas de información, herramientas de trazado, avisos, cámara y controles, ciclo de luz y ayuda para aprender el juego. Lo propio de cada sistema va en la sección de interfaz de su especificación.
+Lo transversal de la interfaz: capas de información, herramientas de trazado, avisos, cámara y controles, ciclo de luz, idioma y textos y ayuda para aprender el juego. Lo propio de cada sistema va en la sección de interfaz de su especificación.
 
 Las pantallas de creación de partida y de final están especificadas en [`partida/inicio-y-fin/pantallas.md`](../partida/inicio-y-fin/pantallas.md). El menú de pausa, la lista de partidas y los diálogos de guardado están en [`partida/guardado`](../partida/guardado/especificacion.md).
 
@@ -17,4 +17,5 @@ Desde ADR-0022, el núcleo de los avisos (identidad, escalada, registro de vivos
 | [camara-y-controles/](camara-y-controles/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
 | [ayuda/](ayuda/README.md) | sin documentos | | 0 |
 | [ciclo-de-luz/](ciclo-de-luz/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 0 |
+| [idioma-y-textos/](idioma-y-textos/especificacion.md) | 2 borrador | 2026-12-06 | 1 |
 <!-- indice:fin -->

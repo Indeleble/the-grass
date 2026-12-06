@@ -94,6 +94,7 @@ Estado de la especificación leído de las cabeceras.
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice (en el MVP: menú de opciones, alto contraste, reducir movimiento y volúmenes general y de avisos) | aprobado (2026-11-30; propagado ADR-0012 el 2026-12-02) | guardado, tiempo, ciclo de luz, cámara y controles, capas de información, avisos; ModApi (ADR-0021, aprobado el 2026-12-03; sin propagar) |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | aprobado (2026-11-29; subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
+| 50 | interfaz/idioma-y-textos | Presentación | MVP | borrador (2026-12-06; subsistema nuevo, decisión del usuario del 2026-12-05; en revisión independiente) | opciones y mods, avisos, ciclo de vida (sexo y nombres), tiempo (débil: fecha y hora); ADR-0027 |
 
 ### Partes aplazadas dentro de un subsistema
 
@@ -220,6 +221,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 46 | energia/vapor-y-carbon | Alpha | Funcionalidad | economy-designer | M |
 | 47 | colonos/ocio | MVP (mínimo) y Alpha | Funcionalidad | systems-designer | M |
 | 48 | energia/electricidad | Visión completa | Funcionalidad | economy-designer | M |
+| 49 | interfaz/idioma-y-textos | MVP | Presentación | ux-designer | S |
 
 Notas del orden:
 - Un subsistema nuevo, `produccion/mineria` (20b), por decisión del usuario del 2026-11-27: las canteras y la arcilla no son de terraformación ni de recolección.

@@ -64,6 +64,13 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 029 | [Marca de tasa o duración](../stories/registro-de-contenido/historia-029-marca-obligatoria-de-tasa-o-duracion.md) · M | Lógica | Hecha | 0007, 0004 |
 | 030 | [Preguntar si un ID existe](../stories/registro-de-contenido/historia-030-preguntar-si-un-id-existe.md) · S · deuda | Lógica | Hecha | 0007 |
 | 031 | [Medida de carga con varios mods](../stories/registro-de-contenido/historia-031-medida-de-carga-con-varios-mods.md) · S · deuda | Integración | Lista | 0007 |
+| 032 | [Errores de carga en inglés](../stories/registro-de-contenido/historia-032-errores-de-carga-en-ingles.md) · S · migración ADR-0026 (M-1) | Lógica | Hecha | 0026 |
+| 033 | [Cabecera `schema_version`](../stories/registro-de-contenido/historia-033-cabecera-schema-version.md) · S · migración (M-2) | Lógica | Hecha | 0026 |
+| 034 | [Marcas de esquema en inglés](../stories/registro-de-contenido/historia-034-marcas-de-esquema-en-ingles.md) · M · migración (M-3) | Lógica | Hecha | 0026, 0007 |
+| 035 | [Datos del tiempo en inglés](../stories/registro-de-contenido/historia-035-datos-del-tiempo-en-ingles.md) · S · migración (M-4) | Integración | Hecha | 0026 |
+| 036a | [Capas y recursos en inglés](../stories/registro-de-contenido/historia-036a-capas-y-recursos-en-ingles.md) · S · migración (M-5) | Lógica | Hecha | 0026 |
+| 036b | [Propósito de azar `game.founder`](../stories/registro-de-contenido/historia-036b-proposito-de-azar-game-founder.md) · S · migración (M-5) | Lógica | Hecha | 0026, 0005 |
+| 037 | [Tests en inglés y test de restos](../stories/registro-de-contenido/historia-037-tests-en-ingles-y-test-de-restos.md) · M · migración (M-6) | Lógica | Hecha | 0026 |
 
 Notas de la división (2026-12-03):
 - Condiciones de permiso del usuario: `src/Simulation/Content/` y `tests/Simulation.Tests/Datos/` (001), **concedidas el 2026-12-04**; `src/Content/` y el paquete JsonSchema.Net (003), **concedidas el 2026-12-04**. La verificación de versión, API y licencia es el criterio CA-RC003-1 (cumplido).

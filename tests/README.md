@@ -16,10 +16,10 @@ Los tipos son los de la plantilla de historia de `/create-stories`.
 |---|---|---|
 | Lógica | test unitario xUnit, en verde | `tests/Simulation.Tests/<Sistema>/` |
 | Integración | test de integración o soak | `tests/Simulation.Tests/<Sistema>/`, `/soak-test` |
-| Datos | validación de `data/` al arrancar y `/smoke-check` | `tests/Simulation.Tests/Datos/` |
+| Datos | validación de `data/` al arrancar y `/smoke-check` | `tests/Simulation.Tests/Content/` |
 | Visual / UI | captura con godot-mcp-runtime revisada por el usuario | anotada en la historia |
 
-`tests/Simulation.Tests/Arquitectura/` vigila las reglas de `CLAUDE.md` (por ejemplo, que `Simulation` y `ModApi` no referencian Godot). No pertenece a ninguna historia.
+`tests/Simulation.Tests/Architecture/` vigila las reglas de `CLAUDE.md` (por ejemplo, que `Simulation` y `ModApi` no referencian Godot). No pertenece a ninguna historia.
 
 ## Convenciones
 

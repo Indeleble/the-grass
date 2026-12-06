@@ -39,7 +39,7 @@ relacionados:
 > **ADRs incluidos (22, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0027 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
-> **Nombres en español aún vigentes en código** (hasta cerrar `registro-de-contenido` 032 a 037, en curso): se citan como están y, entre paréntesis, su equivalente de la tabla de A-0026; ver «Nombres vigentes y su equivalente» en Globales.
+> **Migración a inglés hecha el 2026-12-06** (`registro-de-contenido` 032 a 037, integradas): el código y los datos de `Content`, el tiempo del mundo, el azar y los tests ya usan los nombres en inglés. Quedan en español **solo** los nombres de lo que aún no tiene código (bucle de avisos, mods, guardado y parámetros de Núcleo): se aplican al implementarlos, con la tabla «Nombres de lo que aún no tiene código» de Globales. Al citar reglas más abajo, un nombre en español entre paréntesis o sin él que figure en esa tabla se lee como su equivalente inglés.
 
 ## Globales
 
@@ -61,17 +61,14 @@ El inglés británico de todo lo técnico y la regla de qué va en `data/locale/
 - **Nunca** un identificador en español en `src/`, `data/`, `tests/` ni en un mod de ejemplo; **nunca** mostrar un ID como texto del juego; **nunca** renombrar un ID de texto publicado después de la migración (se crea otro; propósitos, `@n`) — fuente: A-0026 pautas, A-0005
 - **Los nombres que impone una API de .NET, Godot o una librería** se escriben como los define su API (`Color`, `Initialize`…); los campos propios que los rodean, en británico (`fillColour`) — fuente: A-0026 R11
 - **Errores técnicos** (carga de datos, mods, excepciones, diagnósticos): solo inglés, comillas simples `'…'`, texto técnico entre paréntesis, y nunca por la traducción — fuente: A-0026 R8, A-0007 (nota 2026-12-06)
-- **Migración:** hasta cerrar M-1 a M-6 (`registro-de-contenido` 032 a 037) rigen los nombres en español de la tabla siguiente; **no se escribe contenido nuevo con nombres en español**; sin pasos de migración (`schema_version` sigue en 1; una copia con claves viejas falla al cargar); al cerrar M-6 la tabla se vacía en la próxima regeneración — fuente: A-0026 (P4, Migración)
+- **Migración hecha** (`registro-de-contenido` 032 a 037, 2026-12-06): `schema_version`, `x-class`, `x-flow`, `x-owner`, `x-cites`, `_world`, `_per_`, `add`/`replace`/`patch`, `data/game/time`, `game.founder` y los errores de carga en inglés ya rigen en código y datos. **No se escribe contenido nuevo con nombres en español**; sin pasos de migración (`schema_version` sigue en 1; una copia con claves viejas falla al cargar). El nombre de la tabla entra en el hash de datos: renombrar `tiempo` → `time` lo cambió y ningún test lo fija — fuente: A-0026 (P4, Migración), historia 035
 - **Los vectores dorados que cambien con el renombrado** (propósitos de azar, orden de la lista dorada de procesos) se calculan con la referencia independiente de su historia original, no con el código bajo prueba — fuente: A-0026 (Riesgos), A-0005
 
-### Nombres vigentes y su equivalente (A-0026; vigentes en código hasta cerrar M-1 a M-6)
-| Vigente en código | Equivalente (A-0026) | Dónde se cita aquí |
+### Nombres de lo que aún no tiene código (A-0026): se implementan con el equivalente inglés
+Ya migrados y vigentes en inglés (`schema_version`, `x-class`, `x-flow`, `x-owner`, `x-cites`, `_world`, `_per_`, `add`/`replace`/`patch`, `world_step_s`, `max_steps_per_s` con `x-flow: true`, `data/game/time`, `game.founder`, `GameRollPurposes`, símbolos `unit` y `deg`): no figuran aquí. Las reglas que más abajo citan alguno con su nombre español antiguo se leen con el inglés.
+| Nombre en español (aún sin código) | Equivalente (A-0026) | Dónde se cita aquí |
 |---|---|---|
-| `version_esquema`, `x-clase`, `x-flujo`, `x-duena`, `x-cita` | `schema_version`, `x-class`, `x-flow`, `x-owner`, `x-cites` | `Content` |
-| `_mundo`, `_por_`, valor `mundo`, símbolos `ud` y `grado` | `_world`, `_per_`, `world`, `unit`, `deg` | `Content`, Globales |
-| `anadir`, `sustituir`, `parchear`; `anadir_a`, `quitar_de` | `add`, `replace`, `patch`; `add_to`, `remove_from` | `Content` |
-| `paso_mundo_s`, `pasos_por_s_max`, `data/partida/tiempo` | `world_step_s`, `max_steps_per_s`, `data/game/time` | Base (bucle) |
-| propósito `partida.fundador`, clase `PartidaRollPurposes` | `game.founder`, `GameRollPurposes` | Base (azar) |
+| `anadir_a`, `quitar_de` | `add_to`, `remove_from` | `Content` |
 | procesos `avisos.resolver`, `avisos.inundaciones`, `avisos.reinicio_estacion`, `agua.paso`… (lista dorada de 31) | `alerts.resolve`, `alerts.floods`, `alerts.season_reset`, `water.step`… (tabla «Procesos» de A-0026) | Base (bucle), Núcleo |
 | `fallo_de_mod`, `data/partida/mods`, `presupuesto_operaciones_por_llamada` | `mod_failure`, `data/game/mods`, `operation_budget_per_call` | Base (mods) |
 | manifiesto de mod: `nombre`, `autor`, `descripcion`, `requiere`, `version_min`, `ensamblado` | `name`, `author`, `description`, `requires`, `min_version`, `assembly` | `Content` (mods) |
@@ -98,7 +95,7 @@ Qué va en `data/locale/` y los idiomas de referencia y respaldo, en `CLAUDE.md`
 ### Convenciones de nombres
 - C#: las que fija `.editorconfig` (namespaces por archivo, `using` fuera del namespace, llaves obligatorias, CA1502 como error).
 - Proceso del bucle: ID de texto estable `<sistema>.<proceso>` (A-0002 D4). Propósito de azar: `<sistema>.<propósito>` (A-0005); los de mods, `mod:<id>/<nombre>`.
-- Datos: IDs ASCII en minúsculas y `_`; unidad en el nombre del campo; `_mundo` al final, tras la unidad (A-0007).
+- Datos: IDs ASCII en minúsculas y `_`; unidad en el nombre del campo; `_world` al final, tras la unidad (A-0007, A-0026).
 
 ### Librerías aprobadas
 - **JsonSchema.Net 7.4.0**, solo en `TheGrass.Content`; única dependencia externa del producto (A-0007). Comprobar versión, API y licencia antes de la primera historia de datos (A-0007, nota).
@@ -152,7 +149,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 ### Obligatorio
 
 **Bucle, fases y orden**
-- **Paso de mundo de 60 s** (`paso_mundo_s`, equivalente `world_step_s`; en `data/game/time`, hoy `data/partida/tiempo`; se guarda con la partida, los mods no lo parchean); contador `long`; fecha y hora derivadas en enteros y `Ratio`; `pasos_por_s_max` (`max_steps_per_s`) = 2.400 — fuente: A-0002 D1 y nota 2026-12-06
+- **Paso de mundo de 60 s** (`paso_mundo_s`, equivalente `world_step_s`; en `data/game/time`; se guarda con la partida, los mods no lo parchean); contador `long`; fecha y hora derivadas en enteros y `Ratio`; `pasos_por_s_max` (`max_steps_per_s`) = 2.400 — fuente: A-0002 D1 y nota 2026-12-06
 - **Fases del paso fijas:** 1 comandos, 2 procesos por paso, 3 diarios y diferidos, 4 suscriptores externos (solo leen y emiten), 5 reloj y clima, 6 avisos, 7 publicación y hash — fuente: A-0002 D2
 - **Cada proceso declara un `ProcessDescriptor`** con ID estable `<system>.<name>` (los del código actual en español, p. ej. `agua.paso` = `water.step`; los nuevos, en inglés), fase, cadencia, antes/después y ancla opcional (`first`/`last`; en código ya son `Anchor.First`/`Last`); orden topológico con desempate ordinal; ciclo, ID inexistente o ancla doble fallan al arrancar — fuente: A-0002 D4
 - **Cadencias por fase:** 1, 2, 4 y 6, `EveryStep`; 3, `DayClose` o `DeferredDayClose`; 5, `EveryStep` (reloj) o `DayClose` (clima). Lo que va después de un proceso diferido es diferido; un sistema con trabajo en el cierre y en el diferido declara dos procesos — fuente: A-0002 (nota 2026-12-05)
@@ -467,7 +464,7 @@ Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y f
 - **Nunca borrar o mover el destino antes del renombrado ni borrar un guardado para hacer sitio; nunca que el barrido borre algo fuera del patrón exacto del temporal ni entre en subcarpetas; nunca leer un nombre de archivo como nombre visible, tipo o partida; nunca borrar el temporal ajeno de otra instancia** — fuente: A-0025 D2–D4, pautas
 - **Nunca interpretar patrones ICU, componer frases ni referenciar la librería ICU, `Presentation` o Godot en el lector de PO**; nunca admitir `msgid_plural`, `msgstr[n]`, `msgctxt` ni `.mo` (error de forma) — fuente: A-0027 D3, D7
 - **Nunca traducir un error técnico** — fuente: A-0026 R8, A-0027 D1
-- **Nunca un identificador, clave o comentario en español en `src/Content` ni en `data/`, salvo los nombres vigentes de la tabla de Globales hasta cerrar M-1 a M-6** — fuente: A-0026
+- **Nunca un identificador, clave o comentario en español en `src/Content` ni en `data/`, ** (tras la migración de 2026-12-06 no queda ninguna excepción; lo vigila `SpanishRemnantsTests`) — fuente: A-0026
 
 ### Límites de rendimiento
 - **Carga:** ver «Datos» en la Base; los idiomas se cargan y validan dentro del mismo presupuesto (sin medir) — fuente: A-0007, A-0027
@@ -648,7 +645,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 
 - **Sin la librería ICU en `Simulation` y `ModApi`; `Presentation` sin Godot ni `Content`** (los tests de `Presentation` sí pueden referenciar `Content` para el recorrido entero) — fuente: A-0027 («Tests», 8), D7
 - **Sin segmento de espacio de nombres `Game` distinto de `TheGrass.Game`** (test de M-6) — fuente: A-0026 (Q1)
-- **Sin restos en español** (test de M-6, aún no existe): recorre claves y rutas de `data/` y los literales de texto de `src/` y falla con caracteres no ASCII o con palabras de una lista corta de restos conocidos (`_mundo`, `version_esquema`, `x-clase`, `anadir`…); los valores traducidos de `data/locale/` quedan fuera (se revisan sus rutas y claves) — fuente: A-0026 (Riesgos)
+- **Sin restos en español** (`SpanishRemnantsTests`, historia 037, ya existe; solo mira `data/` y los literales de `src/Simulation`, `src/Content` y `src/ModApi`): recorre claves y rutas de `data/` y los literales de texto de `src/` y falla con caracteres no ASCII o con palabras de una lista corta de restos conocidos (`_mundo`, `version_esquema`, `x-clase`, `anadir`…); los valores traducidos de `data/locale/` quedan fuera (se revisan sus rutas y claves) — fuente: A-0026 (Riesgos)
 - **Lista dorada de la superficie de `ModApi`; los mods de prueba solo referencian `ModApi`; el punto de aplicación de comandos fuera de la fase 1 solo lo usa la creación** — fuente: A-0021 D6, D13, A-0024
 
 **Determinismo, por sistema y global**
