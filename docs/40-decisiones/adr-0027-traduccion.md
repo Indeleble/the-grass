@@ -3,20 +3,20 @@ titulo: ADR-0027 — Textos traducibles
 sistema: transversal
 estado: borrador
 fecha: 2026-12-05
-relacionados: [production/informes/decisiones-2026-12-05.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md]
+relacionados: [production/informes/decisiones-2026-12-05.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md]
 sustituye: nada
 ---
 
 # ADR-0027 — Textos traducibles
 
 ## Resumen
-El juego debe poder traducirse a varios idiomas, con inglés como referencia y respaldo y español desde el principio, sin que la simulación componga ni traduzca un solo texto. Los textos van en archivos PO compatibles con Godot en `data/locale/<lang>/`, las frases usan ICU MessageFormat con una librería externa, hay concordancia de género desde el inicio y los mods se funden por clave. `Content` lee los PO, `Presentation` valida y compone, `Game` pinta.
+El juego debe poder traducirse a varios idiomas, con inglés como referencia y respaldo y español desde el principio, sin que la simulación componga ni traduzca un solo texto. Los textos van en archivos PO compatibles con Godot en `data/locale/<lang>/`, las frases usan ICU MessageFormat con una librería externa, hay concordancia de género desde el inicio (la de los colonos, por su sexo) y los mods se funden por clave. `Content` lee los PO, `Presentation` valida y compone, `Game` pinta.
 
 ## Fecha de la decisión
-2026-12-05: I3 («Tercera ronda») y T1–T11 («Cuarta ronda») de `production/informes/decisiones-2026-12-05.md`. Varias respuestas no son la opción que este ADR recomendaba (T1, T3, T4). El diseño que las desarrolla, la elección de la librería y las preguntas nuevas están pendientes. Responder no aprueba: **sigue en borrador**.
+2026-12-05: I3 («Tercera ronda»), T1–T11 («Cuarta ronda») y N1–N11 («Quinta ronda») de `production/informes/decisiones-2026-12-05.md`. Varias respuestas no son la opción que este ADR recomendaba (T1, T3, T4; en N1 el usuario decidió algo distinto de las cuatro opciones). Responder no aprueba: **sigue en borrador**.
 
 ## Última verificación
-2026-12-05. API de Godot 4.7 con Context7 (`/godotengine/godot-docs/4.7`); código fuente de Godot en la etiqueta `4.7.2-stable` (`core/io/translation_loader_po.cpp`, `core/register_core_types.cpp`, `core/string/translation_domain.cpp`); librerías ICU en NuGet y GitHub. **No se ejecutó nada** (ver «Compatibilidad con el motor»).
+2026-12-05. API de Godot 4.7 con Context7 (`/godotengine/godot-docs/4.7`); código fuente de Godot en la etiqueta `4.7.2-stable` (`core/io/translation_loader_po.cpp`, `core/register_core_types.cpp`, `core/string/translation_domain.cpp`); librerías ICU en NuGet y GitHub. El 2026-12-06 se recogió la «Quinta ronda» sin verificaciones nuevas. **No se ejecutó nada** (ver «Compatibilidad con el motor»).
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -33,7 +33,7 @@ El juego debe poder traducirse a varios idiomas, con inglés como referencia y r
 | TR-opciones-001 | Ajustes del jugador fuera de la partida y del hash | El idioma es un ajuste del jugador |
 | Premisa CLAUDE.md «Arquitectura» | `Simulation` C# puro; `Game` solo presentación | D7 |
 
-[decisión del usuario, 2026-12-05, T9] `TR-idioma-002` a `005` se añaden al registro; los escribe la principal.
+[decisión del usuario, 2026-12-05, T9] `TR-idioma-002` a `005` se añaden al registro; ya están en él (comprobado el 2026-12-06).
 
 ## Compatibilidad con el motor
 | Campo | Valor |
@@ -64,7 +64,7 @@ El juego debe poder traducirse a varios idiomas, con inglés como referencia y r
 | Depende de | ADR-0007 (cargador, capas), ADR-0011 (`Presentation` sin Godot), ADR-0012 y ADR-0021 (mods en el guardado, carpeta y capas), ADR-0022 (avisos: tipo y parámetros), todos aprobados; ADR-0026 (claves en inglés), en borrador. Sin DESCONOCIDO |
 | Permite | Historias de interfaz con texto; texto de avisos (TR-avisos-007); panel del colono |
 | Bloquea | Toda historia que muestre texto al jugador |
-| Nota de orden | ADR-0026 se aprueba antes. Hace falta además la especificación `interfaz/idioma-y-textos` aprobada, y el permiso para añadir la librería ICU |
+| Nota de orden | ADR-0026 se aprueba antes. Hace falta además la especificación `interfaz/idioma-y-textos` aprobada. La concordancia con colonos (D5) necesita aplicado el cambio de `colonos/ciclo-de-vida` (`propuesta-sexo-y-orientacion-2026-12-06.md`). La librería ICU tiene permiso (N2) y la añade la primera historia que la use |
 
 ## Contexto
 ### Problema
@@ -76,14 +76,14 @@ No hay todavía ningún texto de jugador en el proyecto (`src/Game` está vacío
 - Los datos se leen de `data/` junto al ejecutable (ADR-0007) y de `user://mods/<id>/data/` (ADR-0021 D4): fuera de `res://`.
 - El idioma no cambia la simulación: ni el hash de estado, ni el de datos.
 - Los errores técnicos no se traducen (ADR-0026 R8).
-- Añadir una dependencia externa exige permiso del usuario.
-- **Los colonos no tienen sexo ni género:** `colonos/ciclo-de-vida` (aprobada) fija la marca `puede_gestar` «sin sexo ni género en las reglas». Ver D5.
+- Añadir una dependencia externa exige permiso del usuario. [decisión del usuario, 2026-12-05, N2: concedido para MessageFormat 8.0.0, cuando llegue la historia que la use]
+- **Los colonos tienen sexo** [decisión del usuario, 2026-12-05, N1]. La especificación aprobada `colonos/ciclo-de-vida` todavía dice lo contrario (marca `puede_gestar` «sin sexo ni género en las reglas»): el cambio está propuesto en `docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md` y lo aplica la principal. Ver D5.
 
 ### Spike
 Sin spike. Las comprobaciones (1) a (3) de la tabla de compatibilidad deben hacerse antes de aprobar o como primera historia.
 
 ## Decisión
-Entre corchetes, lo decidido por el usuario; lo marcado `[PREGUNTA: aplicada la recomendada]` es diseño de este ADR sin confirmar.
+Entre corchetes, lo decidido por el usuario (T: «Cuarta ronda»; N: «Quinta ronda»; las dos del 2026-12-05). Lo marcado `[PREGUNTA: aplicada la recomendada]` es diseño de este ADR sin confirmar: queda una, N12.
 
 ### D1. Qué se traduce y qué no
 | Se traduce | No se traduce |
@@ -94,7 +94,7 @@ Entre corchetes, lo decidido por el usuario; lo marcado `[PREGUNTA: aplicada la 
 | Estados del gestor de mods | Símbolos de unidad SI (`m`, `kg`, `L`) |
 | Nombres de estación, formato de fecha y hora del mundo | **Nombres propios de colonos** [decisión del usuario, T6: lista única para todos los idiomas] |
 
-La lista de nombres sigue siendo contenido de `ciclo-de-vida` (parámetro `nombres`, ampliable por mods): es la única excepción a que no haya texto visible en datos de simulación, y la simulación solo lo copia, no lo interpreta. **Límite:** un idioma con otro alfabeto verá los mismos nombres, y su tipografía debe cubrirlos.
+Las listas de nombres siguen siendo contenido de `ciclo-de-vida`, ampliable por mods: son la única excepción a que no haya texto visible en datos de simulación, y la simulación solo copia el nombre, no lo interpreta. [decisión del usuario, N1c y N1d] Son tres listas, de mujer, de hombre y neutra (`female_names`, `male_names`, `neutral_names`), las mismas en todos los idiomas; qué lista toca a cada colono lo decide `ciclo-de-vida` (propuesta citada en «Restricciones»), no este ADR. **Límite:** un idioma con otro alfabeto verá los mismos nombres, y su tipografía debe cubrirlos.
 
 ### D2. Claves, no texto literal
 - Todo texto visible se pide por **clave**; nunca se escribe en código, escenas ni datos de simulación (salvo los nombres propios, D1).
@@ -133,9 +133,9 @@ Metadatos (`language.po`): `language.name`, `language.fallback` (opcional), `lan
 [decisión del usuario, T3: ICU MessageFormat con librería externa]
 - Parámetros **con nombre** (`{count}`, `{resource}`), en `[a-z0-9_]`.
 - Construcciones admitidas: `{x}`, `{x, number}`, `{x, number, integer}`, `{x, plural, …}` (con `=N` entero) y `{x, select, …}`; `other` obligatorio en `plural` y `select`. Todo lo demás (`date`, `time`, `currency`, `selectordinal`, `offset`) es error: depende de datos de cultura o no hace falta.
-- **Prohibido `#`** dentro de un `plural`; se escribe `{count, number}`. [PREGUNTA: aplicada la recomendada] Motivo: en el código de MessageFormat 8.0.0, `#` se sustituye con `StringBuilder.Append(double)`, que usa la cultura de la máquina y no la que se le pasa (leído, no ejecutado).
+- **Prohibido `#`** dentro de un `plural`; se escribe `{count, number}`. [decisión del usuario, N6] Motivo: en el código de MessageFormat 8.0.0, `#` se sustituye con `StringBuilder.Append(double)`, que usa la cultura de la máquina y no la que se le pasa (leído, no ejecutado).
 - Un apóstrofo seguido de `{`, `}` o `#` abre un literal ICU; un apóstrofo real se puede escribir `''`.
-- **Tipos de parámetro:** texto del jugador, número, cantidad con unidad (se entrega ya formateada) y **referencia a contenido** (un ID, que se resuelve a su nombre y género al componer). La simulación entrega IDs y números.
+- **Tipos de parámetro:** texto del jugador, número, cantidad con unidad (se entrega ya formateada), **referencia a contenido** (un ID, que se resuelve a su nombre y género al componer) y **referencia a un colono** (su identificador, que se resuelve a su nombre propio y su sexo al componer, D5). La simulación entrega IDs y números.
 - **Números:** `Presentation` crea para cada idioma un `CultureInfo` explícito (para la regla de plural) con el formato de número de la cultura invariante y los separadores de `language.po`. Nunca usa la cultura actual. El número que elige la categoría de plural se pasa ya redondeado a los decimales que se enseñan, como `int` o `decimal`.
 - **Unidades:** [decisión del usuario, T8: solo métrico] símbolos SI sin traducir; «piezas», «días» y similares son claves con plural.
 - **Fecha y hora del mundo:** patrones con parámetros (`{day}`, `{season}`, `{year}`).
@@ -143,7 +143,7 @@ Metadatos (`language.po`): `language.name`, `language.fallback` (opcional), `lan
 ### D5. Concordancia de género
 [decisión del usuario, T4: concordancia desde el inicio; cada nombre declara su género por idioma y la frase elige forma, también según el sexo del colono]
 - Cada idioma declara sus valores en `language.genders` (`es`: `masculine feminine`; `en`: `none`). Los valores son identificadores en inglés.
-- **Dónde declara su género un nombre:** en una entrada propia, `<key>.gender`, en el mismo idioma. [PREGUNTA: aplicada la recomendada]
+- **Dónde declara su género un nombre:** en una entrada propia, `<key>.gender`, en el mismo idioma. [decisión del usuario, N4]
   ```
   msgid "resources.firewood.name"
   msgstr "Leña"
@@ -151,13 +151,21 @@ Metadatos (`language.po`): `language.name`, `language.fallback` (opcional), `lan
   msgstr "feminine"
   ```
 - Todo `<table>.<id>.name` de un idioma con géneros exige su `.gender`. `en` no lleva ninguno.
-- **Cómo elige la frase:** por cada parámetro que es un nombre (`{resource}`, `{settler}`), el compositor entrega además `{resource_gender}`, `{settler_gender}`:
+- **Cómo elige la frase con un nombre de contenido:** por cada parámetro que es una referencia a contenido (`{resource}`), el compositor entrega además `{resource_gender}`:
   ```
   {resource_gender, select, feminine {{resource} agotada} other {{resource} agotado}}
   ```
-  Una traducción puede usar `X_gender` aunque `en` no lo use. Si el género falta, el valor es `other`.
-- **Número del nombre:** un `.name` puede ser él mismo un patrón `{count, plural, one {Caseta} other {Casetas}}`; el compositor le pasa `count` (1 si la frase no da otro). [PREGUNTA: aplicada la recomendada]
-- **Colonos: el dato no existe hoy.** `ciclo-de-vida` no da a los colonos sexo ni género. El formato y el compositor aceptan `{settler_gender}`, pero **entrega `other` hasta que se decida de dónde sale** [PREGUNTA N1]. Mientras tanto, en español las frases sobre un colono usan la rama `other`: la parte de T4 sobre el sexo del colono **no se cumple** sin cambiar una especificación aprobada.
+  Una traducción puede usar `X_gender` aunque `en` no lo use. Si el nombre no tiene género (idioma sin géneros, o `.gender` ausente), el valor es `other`.
+- **Número del nombre:** un `.name` puede ser él mismo un patrón `{count, plural, one {Caseta} other {Casetas}}`; el compositor le pasa `count` (1 si la frase no da otro). [decisión del usuario, N5]
+- **Colonos: concuerdan por su sexo.** [decisión del usuario, N1: los colonos tienen sexo y los textos se personalizan por él] El sexo sale de la ficha del colono (`ciclo-de-vida`, que lo publica también de los fallecidos). Por cada parámetro que es un colono (`{settler}`), el compositor entrega además `{settler_sex}` (forma general `X_sex`), con tres valores fijos e iguales en todos los idiomas: `female`, `male` y `other`.
+  ```
+  {settler_sex, select, female {{settler} está agotada} other {{settler} está agotado}}
+  ```
+  - No se usa `X_gender` para los colonos: el género gramatical es de cada idioma (`language.genders`) y el sexo no. Cada traducción decide qué hace con él; `en` también puede usarlo (`she`, `he`).
+  - **`other` se conserva** y es obligatorio en el `select`: es el valor cuando la presentación no tiene el dato (un colono que el texto no identifica, un aviso agrupado de varios colonos, un parámetro que un mod no entrega).
+  - Un colono con nombre de la lista neutra concuerda por su sexo, como los demás. [PREGUNTA N12: aplicada la recomendada]
+  - El nombre propio de un colono no lleva `.gender`: no es una clave ni se traduce (D1).
+  - **Depende de** que se aplique el cambio de `colonos/ciclo-de-vida` (aprobada): hasta entonces no hay sexo en la ficha que leer.
 - **Límites** de elegir solo por género: «el agua» (femenino con artículo masculino) exige un valor propio en la lista de géneros o redactar sin artículo; los idiomas con casos gramaticales no quedan cubiertos; dos nombres en una frase multiplican las ramas; las listas («leña, agua y comida») se componen con claves de separador, sin concordancia del conjunto.
 
 ### D6. Quién compone
@@ -174,17 +182,17 @@ Metadatos (`language.po`): `language.name`, `language.fallback` (opcional), `lan
 
 Comprobado en `capas.md`: `Presentation` referencia solo `Simulation` y `ModApi`, y no debe referenciar nunca Godot ni `Content`; `Game` referencia a ambos, así que el enlace es suyo. Los tests de `Presentation` pueden referenciar `Content` para probar el recorrido entero.
 
-[PREGUNTA: aplicada la recomendada] Los PO los lee `Content`, no el cargador de Godot: hacen falta errores con archivo y línea, fusión de mods definida y tests sin motor. Carpetas nuevas propuestas: `src/Content/Locale/` y `src/Presentation/Text/`.
+[decisión del usuario, N3] Los PO los lee un lector propio en `Content`, no el cargador de Godot: hacen falta errores con archivo y línea, fusión de mods definida y tests sin motor. [decisión del usuario, N11] Carpetas nuevas autorizadas: `src/Content/Locale/` y `src/Presentation/Text/`; las crea la historia que las use, una vez aprobado el ADR.
 
 ### D8. Mods
 - Mismas rutas dentro del `data/` del mod (ADR-0021 D4).
 - [decisión del usuario, T5: fusión por clave, gana el último] La unidad es (idioma, clave), en el orden efectivo de carga, el juego base primero. Una entrada sin traducir (`fuzzy` o vacía) no sustituye a nada.
 - Un mod puede dar los textos de su contenido, corregir textos del juego, añadir un idioma entero (carpeta con `language.po`; sin él el idioma no se ofrece) y traducir otro mod.
-- `<key>.gender` se funde como cualquier clave: un mod que cambia un nombre sin redeclarar su género **hereda el anterior**, que puede no concordar; se anota un diagnóstico. [PREGUNTA: aplicada la recomendada]
+- `<key>.gender` se funde como cualquier clave: un mod que cambia un nombre sin redeclarar su género **hereda el anterior**, que puede no concordar; se anota un diagnóstico. [decisión del usuario, N7: hereda y diagnostica]
 - El manifiesto lleva `name` y `description` literales y el mod puede traducirlos con `mods.<id>.name` y `mods.<id>.description`.
 - [decisión del usuario, T10: sin API de texto para mods de código en el MVP] Publican avisos con tipo y parámetros y traen sus textos como PO.
 - Contenido de un mod sin nombre en `en`: no bloquea el mod; se ve `⟦…⟧` y queda en el diagnóstico.
-- **Guardado:** un mod de solo textos es un mod: se registra en el guardado y sus `.po` están en `data/**`, así que entran en su huella (ADR-0021 D9). Actualizar una traducción sin cambiar de versión hará avisar «el contenido del mod ha cambiado», y quitar el mod se trata como cualquier mod ausente. [PREGUNTA: aplicada la recomendada: no tocar ADR-0021]
+- **Guardado:** un mod de solo textos es un mod: se registra en el guardado y sus `.po` están en `data/**`, así que entran en su huella (ADR-0021 D9). Actualizar una traducción sin cambiar de versión hará avisar «el contenido del mod ha cambiado», y quitar el mod se trata como cualquier mod ausente. [decisión del usuario, N9: los `.po` cuentan en la huella; ADR-0021 no cambia]
 
 ### D9. Validación al arrancar
 Errores en inglés, con archivo, línea y clave.
@@ -194,20 +202,20 @@ Errores en inglés, con archivo, línea y clave.
 **En `Presentation` (significado):**
 1. Metadatos: `language.name` presente; respaldo existente y sin ciclos; separadores; `language.genders` y `language.plural_categories`.
 2. **Patrones:** cada `msgstr` se recorre entero, también las ramas anidadas (la librería analiza cada rama solo al usarla), con su analizador público; solo las construcciones de D4; sin `#`.
-3. **Huecos:** los parámetros de cada traducción son un subconjunto de los de `en` para esa clave, más los `X_gender` de sus nombres.
+3. **Huecos:** los parámetros de cada traducción son un subconjunto de los de `en` para esa clave, más los `X_gender` de sus nombres y los `X_sex` de sus colonos.
 4. **Plurales:** las claves de rama son categorías CLDR declaradas en `language.plural_categories` o `=N`; `other` presente. Un idioma declara las categorías que exige (`en` y `es`: `one other`); las demás de CLDR (`many` en `es`) son opcionales y caen en `other`.
-5. **Géneros:** cada `.gender` es un valor de su idioma; las ramas de un `select` sobre `X_gender` son valores declarados u `other`.
+5. **Géneros y sexo:** cada `.gender` es un valor de su idioma; las ramas de un `select` sobre `X_gender` son valores declarados u `other`; las de un `select` sobre `X_sex` son `female`, `male` u `other`. Los sufijos `_gender` y `_sex` quedan reservados: ningún otro parámetro puede terminar así.
 6. **`en`:** toda entrada de contenido tiene `name`.
 
-**Qué pasa con un error:** en el juego base bloquea el arranque, como un dato inválido. En un mod, un error de forma (`Content`) marca el mod con error, como cualquier archivo suyo; un error de significado descarta solo esa entrada (se usa el respaldo) y queda en el diagnóstico. [PREGUNTA: aplicada la recomendada] Una traducción que falta nunca es error al arrancar: la exigen los tests. En ejecución, un parámetro que falta muestra `⟦clave⟧` y anota un diagnóstico.
+**Qué pasa con un error:** en el juego base bloquea el arranque, como un dato inválido. En un mod, un error de forma (`Content`) marca el mod con error, como cualquier archivo suyo; un error de significado descarta solo esa entrada (se usa el respaldo) y queda en el diagnóstico. [decisión del usuario, N8: según el fallo] Una traducción que falta nunca es error al arrancar: la exigen los tests. En ejecución, un parámetro que falta muestra `⟦clave⟧` y anota un diagnóstico.
 
-Los PO no tienen JSON Schema: este validador hace ese papel. Es una excepción a «todo en `data/` con esquema validado» (CLAUDE.md). [PREGUNTA: aplicada la recomendada: anotar la excepción en CLAUDE.md o en `.claude/rules/data.md`]
+Los PO no tienen JSON Schema: este validador hace ese papel. Es una excepción a «todo en `data/` con esquema validado» (CLAUDE.md). [decisión del usuario, N10: se valida por código y la excepción se anota] La anotación va en `CLAUDE.md` o en `.claude/rules/data.md`; la escribe la principal, con aprobación, al aprobar este ADR.
 
 ### D10. Hash, guardado y rendimiento
 Los textos no entran en el hash de datos ni en el de estado. El guardado no contiene textos traducidos: avisos e historial guardan tipo y parámetros y se recomponen en el idioma actual.
 
 ### Librería ICU para .NET
-[PREGUNTA N2: aplicada la recomendada, MessageFormat 8.0.0] **No se ha añadido ninguna dependencia**; hacerlo exige el permiso del usuario. Datos de NuGet y de los repositorios a 2026-12-05; ninguna librería se ha ejecutado.
+[decisión del usuario, N2: MessageFormat 8.0.0, con permiso para añadirla cuando llegue la historia que la use] **No se ha añadido ninguna dependencia** y este ADR no la añade: lo hace esa historia, solo en `Presentation`, con la versión fijada. Datos de NuGet y de los repositorios a 2026-12-05; ninguna librería se ha ejecutado.
 
 | | **MessageFormat** (`jeffijoe/messageformat.net`) | **ICU4N** (`NightOwl888/ICU4N`) | **icu.net** (`sillsdev/icu-dotnet`) |
 |---|---|---|---|
@@ -219,9 +227,9 @@ Los textos no entran en el hash de datos ni en el de estado. El guardado no cont
 | Dependencias en .NET 8 | **Ninguna** | `ICU4N.Resources`, `J2N`, `Microsoft.Extensions.Caching.Memory` | `Microsoft.Extensions.DependencyModel`, `System.ValueTuple` y binarios nativos de ICU |
 | Determinismo | Las reglas van compiladas en la versión; con cultura explícita, salvo `#` (D4). `=N` se convierte con la cultura actual (inocuo con enteros) | No evaluado | Depende de la versión de ICU nativa; `MessageFormatter` lanza en ARM64 |
 | .NET 8 | Compila para `net8.0` | Compila para `net8.0` | Compila para `net8.0` |
-| Veredicto | **Recomendada** | No sirve hoy: sin `MessageFormat` público | No sirve: API insuficiente y dependencia nativa |
+| Veredicto | **Elegida (N2)** | No sirve hoy: sin `MessageFormat` público | No sirve: API insuficiente y dependencia nativa |
 
-Condiciones si se aprueba MessageFormat: versión fijada (la 8.0.0 cambió su API pública), cultura siempre explícita, `#` prohibido por el validador y un test que compruebe las categorías que devuelve para cada idioma (un idioma que no conozca cae en silencio en las reglas raíz, solo `other`). **Sin verificar:** su ejecución, su coste, que los tipos del analizador sirvan al validador tal como se supone, su comportamiento en el juego exportado y `System.Globalization` allí. No evaluadas: bifurcaciones y envoltorios menores vistos en la búsqueda de NuGet.
+Condiciones de uso de MessageFormat: versión fijada (la 8.0.0 cambió su API pública), cultura siempre explícita, `#` prohibido por el validador y un test que compruebe las categorías que devuelve para cada idioma (un idioma que no conozca cae en silencio en las reglas raíz, solo `other`). **Sin verificar:** su ejecución, su coste, que los tipos del analizador sirvan al validador tal como se supone, su comportamiento en el juego exportado y `System.Globalization` allí. No evaluadas: bifurcaciones y envoltorios menores vistos en la búsqueda de NuGet.
 
 Riesgo de dependencia única: si se abandona, la sintaxis es estándar y el subconjunto de D4 es pequeño: se puede sustituir por otra librería o por código propio sin tocar los textos.
 
@@ -260,6 +268,7 @@ public interface ITextCatalogue
 - **Debe** estar completo `en`; el respaldo es por clave y termina en `en`.
 - **Debe** componer `Presentation` toda frase; `Content` lee y funde.
 - **Debe** declarar su género, en cada idioma con géneros, todo nombre que pueda ser parámetro.
+- **Debe** entregarse `X_sex` con cada colono que sea parámetro de una frase, leído de su ficha; `other` solo cuando no hay dato.
 - **Debe** pasarse siempre una cultura explícita a la librería ICU.
 - **No debe nunca** usarse `msgid_plural`, `msgctxt` ni `#`.
 - **No debe nunca** haber texto traducible, claves de idioma ni la librería ICU en `Simulation` o `ModApi`.
@@ -272,7 +281,7 @@ public interface ITextCatalogue
 2. **Coherencia:** huecos, plurales y géneros entre idiomas (D9); cada idioma obtiene de la librería categorías que declara.
 3. **Sin literales en escenas:** toda propiedad `text`, `tooltip_text`, `placeholder_text` o `title` no vacía de los `.tscn` es una clave de `en`.
 4. **Sin literales en código:** `src/Game` y `src/Presentation` no asignan literales a propiedades de texto ni piden claves que no sean constantes conocidas. Excepción anotada: depuración.
-5. **Composición:** respaldo, plural, género de contenido, `other`, parámetro que falta, cambio de idioma, y resultado idéntico con la cultura de la máquina cambiada.
+5. **Composición:** respaldo, plural, género de contenido, sexo del colono (`female`, `male` y sin dato), `other`, parámetro que falta, cambio de idioma, y resultado idéntico con la cultura de la máquina cambiada.
 6. **Lector PO:** subconjunto admitido, cada error con su línea, fusión de capas.
 7. **Pseudoidioma** generado, revisado con captura.
 8. **Arquitectura:** `Presentation` sigue sin Godot ni `Content`; `Simulation` y `ModApi`, sin la librería ICU.
@@ -289,20 +298,24 @@ public interface ITextCatalogue
 
 ### Géneros (T4)
 - **Concordancia desde el inicio (elegida).** Frases naturales en español; cada nombre lleva un dato más por idioma y las plantillas son más largas.
-- **Frases sin concordancia, con `select` reservado (era la recomendada; descartada).** **Se pierde:** textos y validación más simples, y no depender de un sexo del colono que hoy no existe.
+- **Frases sin concordancia, con `select` reservado (era la recomendada; descartada).** **Se pierde:** textos y validación más simples, y no depender del sexo del colono (que el usuario añadió después, N1, cambiando `colonos/ciclo-de-vida`).
+
+### De dónde sale el sexo del colono (N1)
+- **Los colonos tienen sexo en su ficha y poder gestar es su consecuencia (decidido por el usuario; no era ninguna de las opciones del ADR).** La concordancia lee un dato real de la simulación.
+- Descartadas: un sexo sin efecto en las reglas (era la recomendada); derivarlo de `puede_gestar`; género anotado en cada nombre de la lista; sin concordancia con colonos. **Se pierde** con la decisión: no tocar una especificación aprobada y su decisión del 2026-11-27 («sin sexo ni género en las reglas»).
 
 ### Convivencia de PO e ICU
-- **ICU dentro del `msgstr`, sin plurales PO (elegida en este diseño).** Una sola regla de plural.
+- **ICU dentro del `msgstr`, sin plurales PO (diseño de este ADR; N5 y N6 lo dan por bueno).** Una sola regla de plural.
 - Plurales PO (`msgid_plural`) para número e ICU para `select`: dos reglas (la fórmula `Plural-Forms` y CLDR) y no se pueden anidar plural y género.
 
 ### Dónde se declara el género
-- **Clave `<key>.gender` (aplicada).** Funciona en cualquier herramienta y se funde como las demás.
+- **Clave `<key>.gender` (elegida por el usuario, N4).** Funciona en cualquier herramienta y se funde como las demás.
 - `msgctxt "gender"` con el mismo `msgid`: pareja explícita, pero obliga a admitir contexto y a una clave de fusión doble.
 - Comentario junto al nombre: Godot lo ignora y las herramientas no dejan al traductor editarlo.
 - Marca dentro del `msgstr` (`[f] Leña`): viaja con el nombre al sustituirlo un mod, pero ensucia el texto y rompe la compatibilidad con Godot.
 
 ### Quién lee el PO
-- **Lector propio en `Content` (aplicada).**
+- **Lector propio en `Content` (elegida por el usuario, N3).**
 - Cargador de Godot en `Game`: ningún código de lectura, pero sin números de línea propios, orden entre mods sin verificar, sin los metadatos de cabecera y `Presentation` necesitaría otro lector para probarse.
 
 ## Consecuencias
@@ -315,7 +328,9 @@ public interface ITextCatalogue
 - Segunda dependencia externa (hoy JsonSchema.Net es la única): `capas.md` y el manifiesto cambian.
 - Lector PO y validador propios; los textos no comparten esquema ni mensajes con el resto de `data/`.
 - Cada texto nuevo son dos entradas (`en`, `es`), y cada nombre en `es`, además su género.
-- La concordancia con colonos no funciona hasta resolver N1.
+- La concordancia con colonos obliga a cambiar `colonos/ciclo-de-vida` (aprobada) y, con ella, `partida/inicio-y-fin`, el panel del colono y sus pruebas (inventario en la propuesta citada en «Restricciones»). Una historia de texto sobre colonos queda bloqueada hasta que ese cambio se aplique.
+- Cada frase sobre un colono, en un idioma con concordancia, lleva un `select` más.
+- Actualizar la traducción de un mod sin subir su versión hace avisar de que el mod ha cambiado (N9).
 
 ## Riesgos
 - **Un `Translation` creado en código no alimenta la traducción automática de los controles** → comprobación 1; si falla, `Game` asigna el texto desde el catálogo al entrar el nodo en escena.
@@ -343,7 +358,11 @@ No hay textos de jugador en el código. Los mensajes de `ErrorMessages` no pasan
 - Qué ve el jugador cuando falta un texto.
 - Guía de estilo por idioma: tono, tratamiento, mayúsculas, puntuación y variante del inglés del juego.
 - Lista de géneros de cada idioma y casos como «el agua».
-- Concordancia con colonos (según N1).
+- Concordancia con colonos por su sexo (N1): qué textos nombran a un colono, la redacción de sus ramas `female`, `male` y `other` en cada idioma, y cuándo llega `other` (colono sin identificar, avisos agrupados como `colono_fallecido` con varios difuntos).
+- Trato de los colonos con nombre de la lista neutra (N12, abierta).
+- Si el panel del colono muestra el sexo y la orientación, y con qué textos (pregunta 5 de la propuesta de `ciclo-de-vida`).
+- Que los nombres propios no se traducen ni se declinan, y qué glifos deben cubrir las tipografías para las tres listas.
+- Qué ve el jugador cuando un mod cambia un nombre y hereda un género que no concuerda (N7), y cuando una entrada de un mod se descarta (N8).
 - Glosario de juego español ↔ inglés (los nombres que ve el jugador).
 - Formato visible de números, cantidades, unidades métricas, fecha y hora.
 - Maquetación ante textos más largos y glifos de la tipografía.
@@ -358,18 +377,21 @@ No hay textos de jugador en el código. Los mensajes de `ErrorMessages` no pasan
 6. Comprobaciones (1) a (4) de «Compatibilidad con el motor» hechas en el motor y en el exportado.
 
 ## Preguntas abiertas
-Abiertas (la primera opción es la recomendada):
-- **N1.** [PREGUNTA] De dónde sale el sexo del colono para la concordancia: (a) la ficha gana un sexo sin efecto en las reglas, por tirada propia (cambia `ciclo-de-vida`, aprobada, el estado y el hash) / (b) derivarlo de `puede_gestar` (convierte en sexo una marca que la especificación declara sin sexo ni género) / (c) género gramatical anotado en cada nombre de la lista (la lista deja de ser neutral) / (d) sin concordancia con colonos. No se ha aplicado ninguna: `{settler_gender}` vale `other`.
-- **N2.** [PREGUNTA: aplicada la recomendada] Librería ICU: MessageFormat 8.0.0 / esperar a que ICU4N publique `MessageFormat` / otra a evaluar. Falta además el permiso para añadirla.
-- **N3.** [PREGUNTA: aplicada la recomendada] Quién lee los PO: lector propio en `Content` / cargador de Godot en `Game`.
-- **N4.** [PREGUNTA: aplicada la recomendada] Género de un nombre: clave `<key>.gender` / `msgctxt "gender"` / marca dentro del texto.
-- **N5.** [PREGUNTA: aplicada la recomendada] Número de un nombre: el `.name` puede ser un patrón `plural` con `count` / solo singular y las frases lo evitan / clave aparte para el plural.
-- **N6.** [PREGUNTA: aplicada la recomendada] Prohibir `#` en `plural` / admitirlo fijando la cultura del hilo al componer.
-- **N7.** [PREGUNTA: aplicada la recomendada] Mod que cambia un nombre sin redeclarar el género: hereda y diagnostica / es error / el nombre nuevo pierde el género (`other`).
-- **N8.** [PREGUNTA: aplicada la recomendada] Errores de texto en un mod: de forma, mod con error; de significado, se descarta la entrada / cualquier error marca el mod.
-- **N9.** [PREGUNTA: aplicada la recomendada] Los `.po` cuentan en la huella del mod (ADR-0021 sin cambios) / excluir `data/locale/` de la huella (nota posterior en ADR-0021).
-- **N10.** [PREGUNTA: aplicada la recomendada] PO sin JSON Schema, validado por código, anotado como excepción / generar un modelo intermedio con esquema.
-- **N11.** [PREGUNTA: aplicada la recomendada] Carpetas nuevas `src/Content/Locale/` y `src/Presentation/Text/` / otras.
+Abierta (la primera opción es la recomendada):
+- **N12.** [PREGUNTA: aplicada la recomendada] Concordancia de un colono con nombre de la lista neutra (homosexual o bisexual, N1d): concuerda por su sexo, como los demás (N1: «los textos se personalizan por sexo») / el compositor entrega `other` y los textos lo tratan sin sexo (en español, la rama `other` suele ser la forma masculina o una redacción sin marca).
+
+Cerradas el 2026-12-05 («Quinta ronda», decisiones del usuario):
+- **N1.** Los colonos tienen sexo, poder gestar es consecuencia del sexo femenino y los textos se personalizan por sexo (no era ninguna de las opciones). Con N1b, N1c y N1d (parejas, tres listas de nombres y orientación), que son de `colonos/ciclo-de-vida`. Aquí: `X_sex` (D5).
+- **N2.** MessageFormat 8.0.0, con permiso para añadirla cuando llegue la historia que la use (frente a esperar a ICU4N o evaluar otra).
+- **N3.** Lector de PO propio en `Content` (frente al cargador de Godot en `Game`).
+- **N4.** Género de un nombre en la clave `<key>.gender` (frente a `msgctxt "gender"` y a una marca dentro del texto).
+- **N5.** El `.name` puede ser un patrón `plural` con `count` (frente a solo singular y a una clave aparte).
+- **N6.** `#` prohibido en `plural` (frente a admitirlo fijando la cultura del hilo).
+- **N7.** Un mod que cambia un nombre sin redeclarar su género lo hereda y se diagnostica (frente a error y a perder el género).
+- **N8.** Errores de texto en un mod: de forma, mod con error; de significado, se descarta la entrada (frente a que cualquier error marque el mod).
+- **N9.** Los `.po` cuentan en la huella del mod; ADR-0021 no cambia (frente a excluir `data/locale/`).
+- **N10.** PO sin JSON Schema, validado por código y anotado como excepción (frente a un modelo intermedio con esquema).
+- **N11.** Carpetas `src/Content/Locale/` y `src/Presentation/Text/` autorizadas.
 
 Cerradas el 2026-12-05 («Cuarta ronda», decisiones del usuario):
 - **T1.** PO de Godot. **T2.** `data/locale/<lang>/`. **T3.** ICU MessageFormat con librería externa. **T4.** Concordancia de género desde el inicio. **T5.** Textos de mods fundidos por clave, gana el último. **T6.** Lista única de nombres de colonos. **T7.** Cambio de idioma sin reiniciar. **T8.** Solo métrico. **T9.** Se añaden `TR-idioma-002` a `005`. **T10.** Sin API de texto para mods de código en el MVP. **T11.** Especificación nueva `interfaz/idioma-y-textos`.
