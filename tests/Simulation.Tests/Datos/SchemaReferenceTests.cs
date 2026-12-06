@@ -190,6 +190,22 @@ public sealed class SchemaReferenceTests : IDisposable
         Assert.Contains("$ref", error.Reason, StringComparison.Ordinal);
     }
 
+    // CA-RC028-2: a local reference that leads back to itself must be an error of the schema, not a
+    // stack overflow (which cannot be caught) when the data walk it.
+    [Theory]
+    [InlineData("""{ "$ref": "#/$defs/a" }""", """ "a": { "$ref": "#/$defs/a" } """)]
+    [InlineData("""{ "$ref": "#/$defs/a" }""", """ "a": { "$ref": "#/$defs/b" }, "b": { "$ref": "#/$defs/a" } """)]
+    [InlineData("""{ "$ref": "#/$defs/a" }""", """ "a": { "allOf": [ { "$ref": "#/$defs/a" } ] } """)]
+    public void Load_LocalReferenceThatLeadsBackToItself_IsAnErrorOfItsSchema(string extraSchema, string definitions)
+    {
+        WriteTime(extraSchema, "1", definitions);
+
+        var failure = Failure();
+
+        Assert.All(failure.Errors, error => Assert.Equal(TimeSchema, error.File));
+        Assert.NotEmpty(failure.Errors);
+    }
+
     // CA-RC028-2: the other file cannot be read as a schema.
     [Theory]
     [InlineData("{")]
