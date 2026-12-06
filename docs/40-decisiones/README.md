@@ -18,7 +18,11 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 | [ADR-0011 — Presentación sin Godot](adr-0011-presentacion-sin-godot.md) | aprobado | 2026-12-01 | 0 |
 | [ADR-0012 — Guardado y carga](adr-0012-guardado-y-carga.md) | aprobado | 2026-12-02 | 0 |
 | [ADR-0013 — Humedad del suelo y acuífero](adr-0013-humedad-y-acuifero.md) | aprobado | 2026-12-01 | 1 |
+| [ADR-0014 — Rutas, conectividad y desplazamiento de colonos](adr-0014-rutas-conectividad-y-desplazamiento.md) | borrador | 2026-12-06 | 17 |
+| [ADR-0015 — Índices espaciales, reservas y asignación a escala](adr-0015-indices-espaciales-reservas-y-asignacion.md) | borrador | 2026-12-06 | 15 |
 | [ADR-0016 — Geometría compartida](adr-0016-geometria-compartida.md) | aprobado | 2026-12-02 | 0 |
+| [ADR-0017 — Render del terreno y de sus ediciones](adr-0017-render-del-terreno.md) | borrador | 2026-12-06 | por contar |
+| [ADR-0018 — Render de instancias](adr-0018-render-de-instancias.md) | borrador | 2026-12-06 | por contar |
 | [ADR-0020 — Canales y obras hidráulicas en el solver del agua](adr-0020-canales-y-obras-hidraulicas.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0021 — TheGrass.ModApi, carga y aislamiento de mods](adr-0021-modapi-y-mods.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0022 — Avisos: dónde viven, identidad y registro](adr-0022-avisos.md) | aprobado | 2026-12-03 | 0 |
