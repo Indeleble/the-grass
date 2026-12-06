@@ -27,7 +27,7 @@ Fuera de esta épica: las reglas de cada almacén, acopio, obra y transporte (su
 | TR-recur-003 | Cadencia del deterioro y su llegada como comando | ✅ ADR-0002 D5, ADR-0003 D6 (el deterioro, fuera del MVP) |
 | TR-recur-004 | IDs, esquema del catálogo y estructuras tipadas | ✅ ADR-0007 |
 | TR-recur-006 | Cuenta de F4 por recurso, variante y tipo para tests y soak, sin coste en partida | ❌ sin ADR aprobado |
-| TR-recur-007 | Aspecto enlazado desde `data/` y dibujo de cientos de montones | ❌ sin ADR aprobado (ADR-0018 sin escribir); Presentación |
+| TR-recur-007 | Aspecto enlazado desde `data/` y dibujo de cientos de montones | ❌ sin ADR aprobado (ADR-0018 en borrador); Presentación |
 
 TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo consume (historia 006). El guardado del estado de recursos usa el contrato de ADR-0012 D1 (exportar, importar e ida y vuelta desde la primera historia). TR-alm-002 (hueco exacto) y TR-nec-005 se cierran en la épica de su sistema.
 
@@ -53,8 +53,8 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 Orden: 012 va antes que 009. Sin historia (otra épica): CA-18h y CA-24b (vegetación); dueños declarados por mods de código (segunda tanda, ADR-0021 D7); aspecto y dibujo (ADR-0018); avance del deterioro (fuera del MVP).
 
 ## Bloqueos
-- **Bloqueado (ADR-0015, sin escribir):** índices de reservas, existencias y huecos a escala, y búsqueda de la celda libre más cercana sin límite de distancia con índice espacial. El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) solo aporta a ADR-0015 el coste de camino y la alcanzabilidad; la regla 9 mide en línea recta y no espera a ADR-0014.
-- **Bloqueado (ADR-0018, sin escribir):** aspecto y dibujo de montones (TR-recur-007).
+- **Bloqueado (ADR-0015, en borrador; [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** índices de reservas, existencias y huecos a escala, y búsqueda de la celda libre más cercana sin límite de distancia con índice espacial. El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) solo aporta a ADR-0015 el coste de camino y la alcanzabilidad; la regla 9 mide en línea recta y no espera a ADR-0014.
+- **Bloqueado (ADR-0018, en borrador; [ADR-0018](../../docs/40-decisiones/adr-0018-render-de-instancias.md)):** aspecto y dibujo de montones (TR-recur-007).
 - ADR-0021 (aprobado) no bloquea: recursos y formas de devolución de un mod son datos (ADR-0007, con el cargador), sus recursos visuales van por `.pck` (registro-de-contenido 017) y declarar dueños por código queda aplazado.
 - **Dependencia de Núcleo:** la colocación de montones (celda libre, ocupación, agua visible, huellas) necesita la rejilla del terreno y el agua, cuyas épicas no están creadas; esas historias nacen bloqueadas.
 - `[PREGUNTA: aplicada la recomendada: crear la épica y aceptar el hueco de TR-recur-006; se resuelve en su historia como instrumentación de prueba, sin ADR nuevo]`

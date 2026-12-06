@@ -48,8 +48,8 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 Sin historia todavía (esperan a su ADR o a otra épica): tope de subidas al render por fotograma (ADR-0017); contenido de las rutas de colonos (ADR-0014); publicador de capas por código (aplazado por ADR-0021 D7); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
 
 ## Bloqueos
-- **Bloqueado (ADR-0014, sin escribir):** el contenido de las rutas publicadas de colonos (`PathVertex` tiene tipo; quién lo llena, no).
-- **Bloqueado (ADR-0017, sin escribir):** tope de subidas al render por fotograma y su valor.
+- **Bloqueado (ADR-0014, en borrador; [ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)):** el contenido de las rutas publicadas de colonos (`PathVertex` tiene tipo; quién lo llena, no).
+- **Bloqueado (ADR-0017, en borrador; [ADR-0017](../../docs/40-decisiones/adr-0017-render-del-terreno.md)):** tope de subidas al render por fotograma y su valor.
 - ADR-0021 (aprobado) no bloquea: las capas y columnas de un mod son datos sobre campos ya publicados y llegan con el cargador (vertical slice, épicas de capas y panel); el publicador por código queda aplazado (TR-capas-004, TR-panel-003).
 - **Permiso del usuario:** `src/Presentation` y `tests/Presentation.Tests` son nuevos.
 

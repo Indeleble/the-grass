@@ -46,7 +46,7 @@ Sin historia (otra épica): campamento, existencias y fundadores (reglas 5 a 9);
 ## Bloqueos
 - **Bloqueado (Núcleo, épicas sin crear):** la creación completa necesita la generación del valle y el asentamiento del agua, y el campamento necesita necesidades, almacenamiento, trabajo, recolección y colonos/transporte.
 - **Bloqueado (ciclo de vida, épica sin crear):** `crear_colono_inicial`, «Colonia extinta» y los datos del resumen (nacidos, fallecidos, población máxima, último colono).
-- **Bloqueado (ADR-0014, sin escribir):** la colocación de los fundadores en el punto de inicio por `colonos/transporte`. El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) no añade bloqueos al estado de la partida; ADR-0015 tampoco.
+- **Bloqueado ([ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md), en borrador):** la colocación de los fundadores en el punto de inicio por `colonos/transporte`. El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) no añade bloqueos al estado de la partida; ADR-0015 tampoco.
 - ADR-0021 (aprobado) no bloquea: en el MVP la partida se crea sin mods (D12); registrarlos en el guardado es de guardado-y-carga 014 y 016.
 
 ## Definición de hecho de la épica

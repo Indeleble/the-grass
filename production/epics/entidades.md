@@ -21,7 +21,7 @@ Mecanismo común de tablas propias: columna `Id` creciente en `long`, columnas a
 TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-001 usan este mecanismo y se cierran en la épica de su sistema.
 
 ## Bloqueos
-- **Bloqueado (ADR-0015, sin escribir):** índices espaciales sobre las tablas (parte de TR-veg-001) e índices de reservas y asignación.
+- **Bloqueado ([ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md), en borrador):** índices espaciales sobre las tablas (parte de TR-veg-001) e índices de reservas y asignación.
 - ADR-0021 (aprobado) no bloquea: un mod no escribe tablas ni adjunta columnas; la 012 fija las reglas de los lectores.
 
 ## Historias

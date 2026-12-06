@@ -406,3 +406,9 @@ Cerradas el 2026-12-05 («Cuarta ronda»):
 - **P6.** Glosario aceptado, con ortografía británica. [decisión del usuario]
 - **P7.** Se añade `TR-idioma-001`. [decisión del usuario]
 - **P8.** Glosario vivo en `docs/20-arquitectura/glosario-de-identificadores.md`. [decisión del usuario]
+
+## Notas posteriores
+- **2026-12-06 (admin, decisión del usuario «Las notas a ADR aprobados»; resultado de `revision-arquitectura-2026-12-06.md`, M1 y M2; sin tocar el texto anterior).**
+  1. **Aprobado el 2026-12-06.** Las menciones a «El ADR sigue en borrador» («Fecha de la decisión», primera línea de «Decisión», «Documentos») y la referencia a ADR-0025 D1 como borrador en la fila `user://partidas/` quedan sin efecto: ADR-0025 también está aprobado (y la subcarpeta es `saves`).
+  2. **Roce con ADR-0027 D3.** El test de restos de M-6 falla con literales no ASCII en `src/`; la marca `⟦clave⟧` será un literal de `src/Presentation`. Hoy no hay ninguno; la historia que lo introduzca escribe la marca con escapes o añade una excepción al test (ver la nota del 2026-12-06 de ADR-0027). [PREGUNTA: sin decidir cuál.]
+  3. **Citas en español.** `agua.publicacion` ya se cita como `water.publish` (R10); ADR-0014 (borrador) aún lo cita en español y lo corrige quien lo reclame.

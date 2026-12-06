@@ -262,3 +262,10 @@ Cerradas:
 8. D5, ensamblado (frente a A2 `TheGrass.Storage`, A3 `Presentation` y A4 duplicado). [decisión del usuario, 2026-12-05: A1, `Content`, con `src/Content/Saves/`]
 9. Plataformas del MVP (frente a comprobar Windows, Linux y macOS). [decisión del usuario, 2026-12-05: solo Windows se comprueba]
 10. D2, nombre de archivo cuando el saneado queda vacío (frente a `save` y a mantener `partida`). [decisión del usuario, 2026-12-05, «Quinta ronda», A10: `game`]
+
+## Notas posteriores
+- **2026-12-06 (admin, decisión del usuario «Las notas a ADR aprobados»; resultado de `revision-arquitectura-2026-12-06.md`, M1 y M3; sin tocar el texto anterior).**
+  1. **Aprobado el 2026-12-06.** Las menciones a borrador del cuerpo («Sigue en borrador», «Aprobación pendiente», «Fecha de la decisión», «Decisión del usuario» y las pautas que «obligan cuando el ADR se apruebe») quedan sin efecto: el ADR está aprobado y sus pautas obligan.
+  2. **Pendiente de las historias.** `src/Game/project.godot` aún no activa `use_custom_user_dir`; lo hace la historia correspondiente, y conviene antes de que exista una instalación con datos. La ruta de la carpeta de datos del jugador sigue sin verificarse en el exportado.
+  3. **TR-opciones-002** sigue `parcial`: D1 fija la carpeta del usuario pero no el nombre del archivo de ajustes.
+  4. **Efecto en ADR-0021:** `user://mods/` y la caché de huellas pasan físicamente a `%APPDATA%\The Grass\` (nota en ADR-0021).
