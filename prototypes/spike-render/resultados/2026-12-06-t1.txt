@@ -1,0 +1,19 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=t1 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t1.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=122
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=82 build_ms=219 colour_compressed=False
+t1 chunk=(62,62) screen_rect=(786, 442), (337, 277)
+capture t1-control-antes.png
+capture t1-control-fotograma-de-la-subida.png
+RESULT t1 route=control upload_process_frame=90 mean_abs_diff_in_rect_per_frame=[0.0,0.0,0.0,0.0] first_changed_frame_offset=-1 (0 = the frame of the upload; -1 = never; threshold 8/255)
+capture t1-blit-antes.png
+capture t1-blit-fotograma-de-la-subida.png
+RESULT t1 route=blit upload_process_frame=104 mean_abs_diff_in_rect_per_frame=[16.2,16.2,16.2,16.2] first_changed_frame_offset=0 (0 = the frame of the upload; -1 = never; threshold 8/255)
+capture t1-api-sin-marcar-antes.png
+capture t1-api-sin-marcar-fotograma-de-la-subida.png
+RESULT t1 route=api-sin-marcar upload_process_frame=148 mean_abs_diff_in_rect_per_frame=[0.0,0.0,0.0,0.0] first_changed_frame_offset=-1 (0 = the frame of the upload; -1 = never; threshold 8/255)
+capture t1-api-antes.png
+capture t1-api-fotograma-de-la-subida.png
+RESULT t1 route=api upload_process_frame=192 mean_abs_diff_in_rect_per_frame=[16.2,16.2,16.2,16.2] first_changed_frame_offset=0 (0 = the frame of the upload; -1 = never; threshold 8/255)
+# done

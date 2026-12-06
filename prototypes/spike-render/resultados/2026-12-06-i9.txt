@@ -1,0 +1,48 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=i9 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-i9.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=125
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=84 build_ms=213 colour_compressed=False
+plants count=100000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=100 tris_levels_tree=216/34/4 shrub=120/20/4
+  i9 view=cerca scale=1 pass=0 gpu_med=0.466 gpu_p99=0.526 eng_cpu_med=0.842 eng_cpu_p99=1.017 own_med=0.000 own_p99=0.000 frame_gpu_med=0.470 wall_med=1.217 prims=264976 draws=1183 objects=1209
+  i9 view=cerca scale=1 pass=1 gpu_med=0.466 gpu_p99=0.481 eng_cpu_med=0.851 eng_cpu_p99=1.021 own_med=0.000 own_p99=0.000 frame_gpu_med=0.471 wall_med=1.221 prims=264976 draws=1183 objects=1209
+  i9 view=cerca scale=1 pass=2 gpu_med=0.466 gpu_p99=0.487 eng_cpu_med=0.897 eng_cpu_p99=1.162 own_med=0.000 own_p99=0.000 frame_gpu_med=0.470 wall_med=1.349 prims=264976 draws=1183 objects=1209
+RESULT i9 view=cerca scale=1 gpu_med=0.466 gpu_p99=0.489 gpu_med_range=0.466-0.466 eng_cpu_med=0.851 eng_cpu_p99=1.098 own_med=0.000 own_p99=0.000 frame_gpu_med=0.470 frame_gpu_p99=0.494 wall_med=1.221 prims=264976 draws=1183
+  i9 view=cerca scale=0.8 pass=0 gpu_med=0.454 gpu_p99=0.467 eng_cpu_med=0.745 eng_cpu_p99=0.873 own_med=0.000 own_p99=0.000 frame_gpu_med=0.459 wall_med=1.089 prims=244606 draws=1083 objects=1109
+  i9 view=cerca scale=0.8 pass=1 gpu_med=0.454 gpu_p99=0.467 eng_cpu_med=0.798 eng_cpu_p99=0.972 own_med=0.000 own_p99=0.000 frame_gpu_med=0.458 wall_med=1.203 prims=244606 draws=1083 objects=1109
+  i9 view=cerca scale=0.8 pass=2 gpu_med=0.454 gpu_p99=0.465 eng_cpu_med=0.736 eng_cpu_p99=1.000 own_med=0.000 own_p99=0.000 frame_gpu_med=0.458 wall_med=1.097 prims=244606 draws=1083 objects=1109
+RESULT i9 view=cerca scale=0.8 gpu_med=0.454 gpu_p99=0.467 gpu_med_range=0.454-0.454 eng_cpu_med=0.745 eng_cpu_p99=0.972 own_med=0.000 own_p99=0.000 frame_gpu_med=0.458 frame_gpu_p99=0.472 wall_med=1.097 prims=244606 draws=1083
+  i9 view=cerca scale=0.6 pass=0 gpu_med=0.439 gpu_p99=0.445 eng_cpu_med=0.556 eng_cpu_p99=0.771 own_med=0.000 own_p99=0.000 frame_gpu_med=0.443 wall_med=0.882 prims=217278 draws=759 objects=785
+  i9 view=cerca scale=0.6 pass=1 gpu_med=0.439 gpu_p99=0.443 eng_cpu_med=0.548 eng_cpu_p99=0.727 own_med=0.000 own_p99=0.000 frame_gpu_med=0.443 wall_med=0.867 prims=217278 draws=759 objects=785
+  i9 view=cerca scale=0.6 pass=2 gpu_med=0.439 gpu_p99=0.443 eng_cpu_med=0.545 eng_cpu_p99=0.771 own_med=0.000 own_p99=0.000 frame_gpu_med=0.443 wall_med=0.866 prims=217278 draws=759 objects=785
+RESULT i9 view=cerca scale=0.6 gpu_med=0.439 gpu_p99=0.443 gpu_med_range=0.439-0.439 eng_cpu_med=0.548 eng_cpu_p99=0.770 own_med=0.000 own_p99=0.000 frame_gpu_med=0.443 frame_gpu_p99=0.448 wall_med=0.867 prims=217278 draws=759
+RESULT i9 view=cerca gpu_scale1=0.466 saving_0.8_ms=0.012 saving_0.6_ms=0.027
+  i9 view=media scale=1 pass=0 gpu_med=0.554 gpu_p99=0.575 eng_cpu_med=1.421 eng_cpu_p99=2.076 own_med=0.000 own_p99=0.000 frame_gpu_med=0.560 wall_med=2.095 prims=219024 draws=1806 objects=1826
+  i9 view=media scale=1 pass=1 gpu_med=0.758 gpu_p99=0.831 eng_cpu_med=1.156 eng_cpu_p99=1.679 own_med=0.000 own_p99=0.000 frame_gpu_med=0.763 wall_med=1.622 prims=219024 draws=1806 objects=1826
+  i9 view=media scale=1 pass=2 gpu_med=0.548 gpu_p99=0.577 eng_cpu_med=1.186 eng_cpu_p99=1.702 own_med=0.000 own_p99=0.000 frame_gpu_med=0.553 wall_med=1.655 prims=219024 draws=1806 objects=1826
+RESULT i9 view=media scale=1 gpu_med=0.554 gpu_p99=0.825 gpu_med_range=0.548-0.758 eng_cpu_med=1.186 eng_cpu_p99=1.956 own_med=0.000 own_p99=0.000 frame_gpu_med=0.560 frame_gpu_p99=0.830 wall_med=1.655 prims=219024 draws=1806
+capture i9-media-normal.png
+  i9 view=media scale=0.8 pass=0 gpu_med=0.541 gpu_p99=0.569 eng_cpu_med=0.881 eng_cpu_p99=1.099 own_med=0.000 own_p99=0.000 frame_gpu_med=0.546 wall_med=1.263 prims=187052 draws=1301 objects=1321
+  i9 view=media scale=0.8 pass=1 gpu_med=0.535 gpu_p99=0.558 eng_cpu_med=0.825 eng_cpu_p99=0.960 own_med=0.000 own_p99=0.000 frame_gpu_med=0.539 wall_med=1.196 prims=187052 draws=1301 objects=1321
+  i9 view=media scale=0.8 pass=2 gpu_med=0.534 gpu_p99=0.560 eng_cpu_med=0.908 eng_cpu_p99=1.210 own_med=0.000 own_p99=0.000 frame_gpu_med=0.539 wall_med=1.298 prims=187052 draws=1301 objects=1321
+RESULT i9 view=media scale=0.8 gpu_med=0.535 gpu_p99=0.565 gpu_med_range=0.534-0.541 eng_cpu_med=0.881 eng_cpu_p99=1.142 own_med=0.000 own_p99=0.000 frame_gpu_med=0.539 frame_gpu_p99=0.571 wall_med=1.263 prims=187052 draws=1301
+capture i9-media-degradado.png
+  i9 view=media scale=0.6 pass=0 gpu_med=0.507 gpu_p99=0.509 eng_cpu_med=0.537 eng_cpu_p99=0.656 own_med=0.000 own_p99=0.000 frame_gpu_med=0.511 wall_med=0.864 prims=157260 draws=745 objects=765
+  i9 view=media scale=0.6 pass=1 gpu_med=0.507 gpu_p99=0.510 eng_cpu_med=0.570 eng_cpu_p99=0.732 own_med=0.000 own_p99=0.000 frame_gpu_med=0.512 wall_med=0.910 prims=157260 draws=745 objects=765
+  i9 view=media scale=0.6 pass=2 gpu_med=0.507 gpu_p99=0.509 eng_cpu_med=0.566 eng_cpu_p99=0.779 own_med=0.000 own_p99=0.000 frame_gpu_med=0.511 wall_med=0.904 prims=157260 draws=745 objects=765
+RESULT i9 view=media scale=0.6 gpu_med=0.507 gpu_p99=0.509 gpu_med_range=0.507-0.507 eng_cpu_med=0.566 eng_cpu_p99=0.732 own_med=0.000 own_p99=0.000 frame_gpu_med=0.511 frame_gpu_p99=0.515 wall_med=0.904 prims=157260 draws=745
+RESULT i9 view=media gpu_scale1=0.554 saving_0.8_ms=0.019 saving_0.6_ms=0.047
+  i9 view=lejos scale=1 pass=0 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.193 eng_cpu_p99=0.243 own_med=0.000 own_p99=0.000 frame_gpu_med=0.485 wall_med=0.759 prims=61984 draws=13 objects=22
+  i9 view=lejos scale=1 pass=1 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.202 eng_cpu_p99=0.289 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.811 prims=61984 draws=13 objects=22
+  i9 view=lejos scale=1 pass=2 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.192 eng_cpu_p99=0.298 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.778 prims=61984 draws=13 objects=22
+RESULT i9 view=lejos scale=1 gpu_med=0.480 gpu_p99=0.482 gpu_med_range=0.480-0.480 eng_cpu_med=0.193 eng_cpu_p99=0.288 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 frame_gpu_p99=0.487 wall_med=0.778 prims=61984 draws=13
+  i9 view=lejos scale=0.8 pass=0 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.181 eng_cpu_p99=0.245 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.772 prims=61984 draws=13 objects=22
+  i9 view=lejos scale=0.8 pass=1 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.185 eng_cpu_p99=0.248 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.773 prims=61984 draws=13 objects=22
+  i9 view=lejos scale=0.8 pass=2 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.200 eng_cpu_p99=0.283 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.806 prims=61984 draws=13 objects=22
+RESULT i9 view=lejos scale=0.8 gpu_med=0.480 gpu_p99=0.482 gpu_med_range=0.480-0.480 eng_cpu_med=0.185 eng_cpu_p99=0.278 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 frame_gpu_p99=0.487 wall_med=0.773 prims=61984 draws=13
+  i9 view=lejos scale=0.6 pass=0 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.203 eng_cpu_p99=0.281 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.806 prims=61984 draws=13 objects=22
+  i9 view=lejos scale=0.6 pass=1 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.201 eng_cpu_p99=0.288 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.807 prims=61984 draws=13 objects=22
+  i9 view=lejos scale=0.6 pass=2 gpu_med=0.480 gpu_p99=0.482 eng_cpu_med=0.198 eng_cpu_p99=0.272 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 wall_med=0.793 prims=61984 draws=13 objects=22
+RESULT i9 view=lejos scale=0.6 gpu_med=0.480 gpu_p99=0.482 gpu_med_range=0.480-0.480 eng_cpu_med=0.201 eng_cpu_p99=0.281 own_med=0.000 own_p99=0.000 frame_gpu_med=0.484 frame_gpu_p99=0.487 wall_med=0.806 prims=61984 draws=13
+RESULT i9 view=lejos gpu_scale1=0.480 saving_0.8_ms=0.000 saving_0.6_ms=0.000
+# done

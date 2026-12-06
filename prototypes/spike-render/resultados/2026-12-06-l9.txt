@@ -1,0 +1,28 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=l9 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-l9.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=131
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=13 add_regions_ms=84 build_ms=220 colour_compressed=False
+roads km=50.0 segments=2000 tiles=2387 tile_bytes=16384 tiles_mb=37.3 atlas=8192x4864 atlas_mb_with_mips=50.7 index_kb=61 ms_per_tile=0.052
+plants count=100000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=99 tris_levels_tree=216/34/4 shrub=120/20/4
+colonists n=1000 tris_near=72 tris_mid=48 vat=144x64
+RESULT l9 api=RenderingServer.ViewportGetMeasuredRenderTimeGpu call_us=0.931 own_frame_span_via_RenderingDevice_timestamps_us=5.025 (checksum 12499)
+RESULT l9 latency load_switched_at_process_frame=182 frame:viewport_gpu/frame_gpu = 180:0.92/0.95 181:0.92/0.95 182:0.92/0.95 183:0.91/0.94 184:1.24/1.31 185:1.22/1.28 186:1.21/1.25 187:1.22/1.25 188:1.21/1.25 189:1.22/1.25 190:1.22/1.26 191:1.23/1.27
+  l9 compute=off pass=0 gpu_med=1.124 gpu_p99=1.148 eng_cpu_med=1.436 eng_cpu_p99=2.317 own_med=0.438 own_p99=0.709 frame_gpu_med=1.162 wall_med=2.443 prims=1466484 draws=1837 objects=1837
+RESULT l9 compute=off gpu_med=1.124 gpu_p99=1.148 gpu_med_range=1.124-1.124 eng_cpu_med=1.436 eng_cpu_p99=2.317 own_med=0.438 own_p99=0.709 frame_gpu_med=1.162 frame_gpu_p99=1.220 wall_med=2.443 prims=1466484 draws=1837
+  l9 compute=on pass=0 gpu_med=1.120 gpu_p99=1.140 eng_cpu_med=1.419 eng_cpu_p99=1.813 own_med=0.427 own_p99=0.597 frame_gpu_med=1.208 wall_med=2.409 prims=1460276 draws=1834 objects=1837
+RESULT l9 compute=on gpu_med=1.120 gpu_p99=1.140 gpu_med_range=1.120-1.120 eng_cpu_med=1.419 eng_cpu_p99=1.813 own_med=0.427 own_p99=0.597 frame_gpu_med=1.208 frame_gpu_p99=1.274 wall_med=2.409 prims=1460276 draws=1834
+RESULT l9 compute_outside_viewport viewport_gpu_delta=-0.004 frame_gpu_delta=0.046 (main RenderingDevice compute recorded in _process)
+RESULT l9 hysteresis factor=1 plateau=lluvia end_level=0 level_changes_in_last_10s=0 smoothed_ms=6.775
+RESULT l9 hysteresis factor=1 plateau=tormenta end_level=0 level_changes_in_last_10s=0 smoothed_ms=11.013
+RESULT l9 hysteresis factor=1 plateau=lluvia2 end_level=0 level_changes_in_last_10s=0 smoothed_ms=6.768
+l9 hysteresis factor=1 changes: 
+RESULT l9 hysteresis factor=4 plateau=lluvia end_level=0 level_changes_in_last_10s=0 smoothed_ms=10.293
+RESULT l9 hysteresis factor=4 plateau=tormenta end_level=0 level_changes_in_last_10s=0 smoothed_ms=14.042
+RESULT l9 hysteresis factor=4 plateau=lluvia2 end_level=0 level_changes_in_last_10s=0 smoothed_ms=10.314
+l9 hysteresis factor=4 changes: 
+RESULT l9 hysteresis factor=6 plateau=lluvia end_level=0 level_changes_in_last_10s=0 smoothed_ms=12.681
+RESULT l9 hysteresis factor=6 plateau=tormenta end_level=9 level_changes_in_last_10s=0 smoothed_ms=15.662
+RESULT l9 hysteresis factor=6 plateau=lluvia2 end_level=1 level_changes_in_last_10s=4 smoothed_ms=12.593
+l9 hysteresis factor=6 changes: 22.1s->L1(16.5ms) 23.2s->L8(15.7ms) 23.8s->L9(15.5ms) 48.1s->L8(11.2ms) 51.1s->L7(11.3ms) 54.2s->L6(11.4ms) 57.2s->L5(12.1ms) 60.2s->L4(12.3ms) 63.2s->L3(12.3ms) 66.2s->L2(12.3ms) 69.2s->L1(12.5ms)
+# done

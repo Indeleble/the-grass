@@ -1,0 +1,6 @@
+# Godot's stdout per block: almost all of it is the shutdown warning "Leaked instance dependency" (26 MB), no measurement.
+*.log
+!tanda-*.log
+# Smoke run (8 frames, no measurement value) and a one-off debug dump.
+humo/
+debug-shader-en-uso.txt

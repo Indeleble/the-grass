@@ -1,0 +1,21 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=i7 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-i7.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=118
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=81 build_ms=211 colour_compressed=False
+plants count=100000 block_m=64 blocks=3969 lots=23814 nodes=False create_ms=99 tris_levels_tree=216/34/4 shrub=120/20/4
+capture i7-acercamiento-0-900m.png
+capture i7-acercamiento-1-650m.png
+capture i7-acercamiento-2-480m.png
+capture i7-acercamiento-3-350m.png
+capture i7-acercamiento-4-250m.png
+capture i7-acercamiento-5-180m.png
+capture i7-acercamiento-6-130m.png
+capture i7-acercamiento-7-90m.png
+capture i7-umbral-arbol-0.png
+capture i7-umbral-arbol-1.png
+capture i7-umbral-arbol-2.png
+capture i7-umbral-arbol-3.png
+capture i7-umbral-arbol-4.png
+capture i7-umbral-arbol-5.png
+# done

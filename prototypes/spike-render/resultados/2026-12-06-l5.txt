@@ -1,0 +1,42 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=l5 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-l5.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=121
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=82 build_ms=211 colour_compressed=False
+roads km=50.0 segments=2000 tiles=2387 tile_bytes=16384 tiles_mb=37.3 atlas=8192x4864 atlas_mb_with_mips=50.7 index_kb=61 ms_per_tile=0.050
+  l5 base color-bg no-fog linear pass=0 gpu_med=0.656 gpu_p99=0.667 eng_cpu_med=0.056 eng_cpu_p99=0.089 own_med=0.001 own_p99=0.002 frame_gpu_med=0.658 wall_med=0.983 prims=654432 draws=26 objects=48
+  l5 base color-bg no-fog linear pass=1 gpu_med=0.598 gpu_p99=0.603 eng_cpu_med=0.056 eng_cpu_p99=0.092 own_med=0.001 own_p99=0.001 frame_gpu_med=0.601 wall_med=0.931 prims=654432 draws=26 objects=48
+  l5 base color-bg no-fog linear pass=2 gpu_med=0.598 gpu_p99=0.606 eng_cpu_med=0.056 eng_cpu_p99=0.121 own_med=0.001 own_p99=0.003 frame_gpu_med=0.601 wall_med=0.940 prims=654432 draws=26 objects=48
+RESULT l5 base color-bg no-fog linear gpu_med=0.598 gpu_p99=0.665 gpu_med_range=0.598-0.656 eng_cpu_med=0.056 eng_cpu_p99=0.105 own_med=0.001 own_p99=0.002 frame_gpu_med=0.601 frame_gpu_p99=0.668 wall_med=0.940 prims=654432 draws=26
+  l5 sky=color fog=True tonemap=linear pass=0 gpu_med=0.627 gpu_p99=0.633 eng_cpu_med=0.066 eng_cpu_p99=0.092 own_med=0.001 own_p99=0.001 frame_gpu_med=0.632 wall_med=0.960 prims=654432 draws=26 objects=48
+  l5 sky=color fog=True tonemap=linear pass=1 gpu_med=0.647 gpu_p99=0.659 eng_cpu_med=0.064 eng_cpu_p99=0.195 own_med=0.001 own_p99=0.002 frame_gpu_med=0.652 wall_med=0.973 prims=654432 draws=26 objects=48
+  l5 sky=color fog=True tonemap=linear pass=2 gpu_med=0.627 gpu_p99=0.631 eng_cpu_med=0.061 eng_cpu_p99=0.124 own_med=0.001 own_p99=0.003 frame_gpu_med=0.632 wall_med=0.971 prims=654432 draws=26 objects=48
+RESULT l5 sky=color fog=True tonemap=linear gpu_med=0.627 gpu_p99=0.653 gpu_med_range=0.627-0.647 eng_cpu_med=0.064 eng_cpu_p99=0.144 own_med=0.001 own_p99=0.002 frame_gpu_med=0.632 frame_gpu_p99=0.658 wall_med=0.971 prims=654432 draws=26
+RESULT l5 sky=color fog=True tonemap=linear extra_gpu_ms=0.029 total_gpu=0.627
+  l5 sky=shader fog=False tonemap=linear pass=0 gpu_med=0.638 gpu_p99=0.645 eng_cpu_med=0.068 eng_cpu_p99=0.115 own_med=0.006 own_p99=0.017 frame_gpu_med=0.643 wall_med=0.977 prims=654432 draws=26 objects=48
+  l5 sky=shader fog=False tonemap=linear pass=1 gpu_med=0.638 gpu_p99=0.653 eng_cpu_med=0.077 eng_cpu_p99=0.143 own_med=0.007 own_p99=0.016 frame_gpu_med=0.643 wall_med=0.963 prims=654432 draws=26 objects=48
+  l5 sky=shader fog=False tonemap=linear pass=2 gpu_med=0.638 gpu_p99=0.654 eng_cpu_med=0.079 eng_cpu_p99=0.124 own_med=0.007 own_p99=0.019 frame_gpu_med=0.643 wall_med=0.970 prims=654432 draws=26 objects=48
+RESULT l5 sky=shader fog=False tonemap=linear gpu_med=0.638 gpu_p99=0.652 gpu_med_range=0.638-0.638 eng_cpu_med=0.077 eng_cpu_p99=0.132 own_med=0.007 own_p99=0.018 frame_gpu_med=0.643 frame_gpu_p99=0.658 wall_med=0.970 prims=654432 draws=26
+RESULT l5 sky=shader fog=False tonemap=linear extra_gpu_ms=0.040 total_gpu=0.638
+  l5 sky=shader fog=True tonemap=linear pass=0 gpu_med=0.648 gpu_p99=0.662 eng_cpu_med=0.067 eng_cpu_p99=0.119 own_med=0.006 own_p99=0.021 frame_gpu_med=0.653 wall_med=0.998 prims=654432 draws=26 objects=48
+  l5 sky=shader fog=True tonemap=linear pass=1 gpu_med=0.648 gpu_p99=0.662 eng_cpu_med=0.077 eng_cpu_p99=0.132 own_med=0.007 own_p99=0.019 frame_gpu_med=0.652 wall_med=0.961 prims=654432 draws=26 objects=48
+  l5 sky=shader fog=True tonemap=linear pass=2 gpu_med=0.648 gpu_p99=0.655 eng_cpu_med=0.081 eng_cpu_p99=0.153 own_med=0.008 own_p99=0.027 frame_gpu_med=0.653 wall_med=0.980 prims=654432 draws=26 objects=48
+RESULT l5 sky=shader fog=True tonemap=linear gpu_med=0.648 gpu_p99=0.661 gpu_med_range=0.648-0.648 eng_cpu_med=0.077 eng_cpu_p99=0.133 own_med=0.007 own_p99=0.022 frame_gpu_med=0.653 frame_gpu_p99=0.666 wall_med=0.980 prims=654432 draws=26
+RESULT l5 sky=shader fog=True tonemap=linear extra_gpu_ms=0.050 total_gpu=0.648
+  l5 sky=shader fog=True tonemap=filmic pass=0 gpu_med=0.660 gpu_p99=0.693 eng_cpu_med=0.068 eng_cpu_p99=0.161 own_med=0.006 own_p99=0.019 frame_gpu_med=0.664 wall_med=1.046 prims=654432 draws=26 objects=48
+  l5 sky=shader fog=True tonemap=filmic pass=1 gpu_med=0.673 gpu_p99=0.683 eng_cpu_med=0.082 eng_cpu_p99=0.130 own_med=0.007 own_p99=0.018 frame_gpu_med=0.678 wall_med=1.001 prims=654432 draws=26 objects=48
+  l5 sky=shader fog=True tonemap=filmic pass=2 gpu_med=0.651 gpu_p99=0.669 eng_cpu_med=0.082 eng_cpu_p99=0.150 own_med=0.008 own_p99=0.022 frame_gpu_med=0.656 wall_med=0.971 prims=654432 draws=26 objects=48
+RESULT l5 sky=shader fog=True tonemap=filmic gpu_med=0.660 gpu_p99=0.685 gpu_med_range=0.651-0.673 eng_cpu_med=0.082 eng_cpu_p99=0.138 own_med=0.007 own_p99=0.022 frame_gpu_med=0.664 frame_gpu_p99=0.689 wall_med=1.001 prims=654432 draws=26
+RESULT l5 sky=shader fog=True tonemap=filmic extra_gpu_ms=0.062 total_gpu=0.660
+  l5 sky=shader-radiance fog=True tonemap=linear pass=0 gpu_med=0.913 gpu_p99=0.926 eng_cpu_med=0.113 eng_cpu_p99=0.170 own_med=0.007 own_p99=0.025 frame_gpu_med=0.918 wall_med=1.279 prims=654432 draws=26 objects=48
+  l5 sky=shader-radiance fog=True tonemap=linear pass=1 gpu_med=0.914 gpu_p99=0.933 eng_cpu_med=0.135 eng_cpu_p99=0.187 own_med=0.008 own_p99=0.020 frame_gpu_med=0.919 wall_med=1.254 prims=654432 draws=26 objects=48
+  l5 sky=shader-radiance fog=True tonemap=linear pass=2 gpu_med=0.914 gpu_p99=0.934 eng_cpu_med=0.115 eng_cpu_p99=0.172 own_med=0.007 own_p99=0.033 frame_gpu_med=0.919 wall_med=1.270 prims=654432 draws=26 objects=48
+RESULT l5 sky=shader-radiance fog=True tonemap=linear gpu_med=0.914 gpu_p99=0.932 gpu_med_range=0.913-0.914 eng_cpu_med=0.115 eng_cpu_p99=0.178 own_med=0.007 own_p99=0.026 frame_gpu_med=0.919 frame_gpu_p99=0.939 wall_med=1.270 prims=654432 draws=26
+RESULT l5 sky=shader-radiance fog=True tonemap=linear extra_gpu_ms=0.316 total_gpu=0.914
+  l5 sky=procedural fog=True tonemap=linear pass=0 gpu_med=0.917 gpu_p99=0.936 eng_cpu_med=0.134 eng_cpu_p99=0.184 own_med=0.008 own_p99=0.020 frame_gpu_med=0.921 wall_med=1.256 prims=654432 draws=26 objects=48
+  l5 sky=procedural fog=True tonemap=linear pass=1 gpu_med=0.917 gpu_p99=0.940 eng_cpu_med=0.132 eng_cpu_p99=0.183 own_med=0.008 own_p99=0.017 frame_gpu_med=0.921 wall_med=1.247 prims=654432 draws=26 objects=48
+  l5 sky=procedural fog=True tonemap=linear pass=2 gpu_med=0.917 gpu_p99=0.934 eng_cpu_med=0.129 eng_cpu_p99=0.182 own_med=0.007 own_p99=0.017 frame_gpu_med=0.921 wall_med=1.265 prims=654432 draws=26 objects=48
+RESULT l5 sky=procedural fog=True tonemap=linear gpu_med=0.917 gpu_p99=0.937 gpu_med_range=0.917-0.917 eng_cpu_med=0.132 eng_cpu_p99=0.184 own_med=0.008 own_p99=0.018 frame_gpu_med=0.921 frame_gpu_p99=0.943 wall_med=1.256 prims=654432 draws=26
+RESULT l5 sky=procedural fog=True tonemap=linear extra_gpu_ms=0.319 total_gpu=0.917
+capture l5-noche-reflejo-agua.png
+# done

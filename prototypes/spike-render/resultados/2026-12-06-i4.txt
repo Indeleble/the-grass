@@ -1,0 +1,25 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=i4 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-i4.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=111
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=80 build_ms=207 colour_compressed=False
+i4 sphere_tris=9408 lods=10
+  i4 single dist=15 pass=0 gpu_med=0.435 gpu_p99=0.462 eng_cpu_med=0.063 eng_cpu_p99=0.213 own_med=0.000 own_p99=0.000 frame_gpu_med=0.439 wall_med=0.746 prims=163968 draws=26 objects=54
+RESULT i4 single dist=15 gpu_med=0.435 gpu_p99=0.462 gpu_med_range=0.435-0.435 eng_cpu_med=0.063 eng_cpu_p99=0.213 own_med=0.000 own_p99=0.000 frame_gpu_med=0.439 frame_gpu_p99=0.466 wall_med=0.746 prims=163968 draws=26
+RESULT i4 single dist=15 prims=163968
+  i4 single dist=300 pass=0 gpu_med=0.547 gpu_p99=0.553 eng_cpu_med=0.066 eng_cpu_p99=0.148 own_med=0.000 own_p99=0.000 frame_gpu_med=0.552 wall_med=0.892 prims=153330 draws=25 objects=53
+RESULT i4 single dist=300 gpu_med=0.547 gpu_p99=0.553 gpu_med_range=0.547-0.547 eng_cpu_med=0.066 eng_cpu_p99=0.148 own_med=0.000 own_p99=0.000 frame_gpu_med=0.552 frame_gpu_p99=0.557 wall_med=0.892 prims=153330 draws=25
+RESULT i4 single dist=300 prims=153330
+  i4 single dist=2000 pass=0 gpu_med=0.553 gpu_p99=0.573 eng_cpu_med=0.060 eng_cpu_p99=0.117 own_med=0.000 own_p99=0.000 frame_gpu_med=0.558 wall_med=0.897 prims=102802 draws=22 objects=37
+RESULT i4 single dist=2000 gpu_med=0.553 gpu_p99=0.573 gpu_med_range=0.553-0.553 eng_cpu_med=0.060 eng_cpu_p99=0.117 own_med=0.000 own_p99=0.000 frame_gpu_med=0.558 frame_gpu_p99=0.578 wall_med=0.897 prims=102802 draws=22
+RESULT i4 single dist=2000 prims=102802
+  i4 multimesh dist=15 pass=0 gpu_med=1.708 gpu_p99=1.724 eng_cpu_med=0.074 eng_cpu_p99=0.136 own_med=0.000 own_p99=0.000 frame_gpu_med=1.713 wall_med=2.010 prims=171024 draws=26 objects=54
+RESULT i4 multimesh dist=15 gpu_med=1.708 gpu_p99=1.724 gpu_med_range=1.708-1.708 eng_cpu_med=0.074 eng_cpu_p99=0.136 own_med=0.000 own_p99=0.000 frame_gpu_med=1.713 frame_gpu_p99=1.729 wall_med=2.010 prims=171024 draws=26
+RESULT i4 multimesh400 dist=15 prims=171024 prims_per_instance=428
+  i4 multimesh dist=300 pass=0 gpu_med=0.497 gpu_p99=0.500 eng_cpu_med=0.062 eng_cpu_p99=0.113 own_med=0.000 own_p99=0.000 frame_gpu_med=0.502 wall_med=0.822 prims=153330 draws=25 objects=53
+RESULT i4 multimesh dist=300 gpu_med=0.497 gpu_p99=0.500 gpu_med_range=0.497-0.497 eng_cpu_med=0.062 eng_cpu_p99=0.113 own_med=0.000 own_p99=0.000 frame_gpu_med=0.502 frame_gpu_p99=0.506 wall_med=0.822 prims=153330 draws=25
+RESULT i4 multimesh400 dist=300 prims=153330 prims_per_instance=383
+  i4 multimesh dist=2000 pass=0 gpu_med=0.492 gpu_p99=0.502 eng_cpu_med=0.059 eng_cpu_p99=0.114 own_med=0.000 own_p99=0.000 frame_gpu_med=0.497 wall_med=0.798 prims=102802 draws=22 objects=37
+RESULT i4 multimesh dist=2000 gpu_med=0.492 gpu_p99=0.502 gpu_med_range=0.492-0.492 eng_cpu_med=0.059 eng_cpu_p99=0.114 own_med=0.000 own_p99=0.000 frame_gpu_med=0.497 frame_gpu_p99=0.506 wall_med=0.798 prims=102802 draws=22
+RESULT i4 multimesh400 dist=2000 prims=102802 prims_per_instance=257
+# done

@@ -1,0 +1,41 @@
+# godot=4.7.2-stable (official) driver=vulkan adapter=NVIDIA GeForce RTX 4070 Laptop GPU vendor=NVIDIA api=1.4.312 dotnet=10.0.15 cpu=13th Gen Intel(R) Core(TM) i7-13700HX threads=24 args=mode=t4 out=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\resultados\2026-12-06-t4.txt capdir=C:\GameDev\The Grass\.claude\worktrees\spike-render\prototypes\spike-render\capturas
+valley size_m=4000 cells=4000000 gen_ms=126
+t3d shader_rid=RID(4389456576524) override_rid=RID(4612794875917) code_len=8968 has_road=True has_checker=False
+t3d material override_enabled=True override=True checkered=False
+t3d build size_m=4000 regions=4 region_size=Size1024 spacing=2 mesh_lods=7 mesh_size=48 convert_ms=14 add_regions_ms=84 build_ms=215 colour_compressed=False
+roads km=50.0 segments=2000 tiles=2387 tile_bytes=16384 tiles_mb=37.3 atlas=8192x4864 atlas_mb_with_mips=50.7 index_kb=61 ms_per_tile=0.051
+RESULT t4 tile_generation naive_ms_per_tile=2.424 optimised_ms_per_tile=0.045 texels_differing_by_more_than_1=0 (200 tiles)
+RESULT t4 memory terrain_texture_mb=106.6 road_texture_mb=51.0 (atlas with mips + index) tiles=2387 ms_per_tile=0.051
+capture t4-camino-cenital-con.png
+capture t4-camino-cenital-sin.png
+RESULT t4 functional centre_pixel_on=8d785c off=6f8352 differs=True
+capture t4-camino-oblicuo.png
+  t4 view=cerca roads=on pass=0 gpu_med=0.693 gpu_p99=0.712 eng_cpu_med=0.063 eng_cpu_p99=0.093 own_med=0.000 own_p99=0.000 frame_gpu_med=0.698 wall_med=1.080 prims=162400 draws=27 objects=54
+  t4 view=cerca roads=on pass=1 gpu_med=0.432 gpu_p99=0.441 eng_cpu_med=0.061 eng_cpu_p99=0.103 own_med=0.000 own_p99=0.000 frame_gpu_med=0.436 wall_med=0.792 prims=162400 draws=27 objects=54
+  t4 view=cerca roads=on pass=2 gpu_med=0.432 gpu_p99=0.444 eng_cpu_med=0.062 eng_cpu_p99=0.090 own_med=0.000 own_p99=0.000 frame_gpu_med=0.436 wall_med=0.732 prims=162400 draws=27 objects=54
+RESULT t4 view=cerca roads=on gpu_med=0.432 gpu_p99=0.710 gpu_med_range=0.432-0.693 eng_cpu_med=0.062 eng_cpu_p99=0.102 own_med=0.000 own_p99=0.000 frame_gpu_med=0.436 frame_gpu_p99=0.715 wall_med=0.792 prims=162400 draws=27
+  t4 view=cerca roads=off pass=0 gpu_med=0.407 gpu_p99=0.413 eng_cpu_med=0.060 eng_cpu_p99=0.083 own_med=0.000 own_p99=0.000 frame_gpu_med=0.412 wall_med=0.776 prims=162400 draws=27 objects=54
+  t4 view=cerca roads=off pass=1 gpu_med=0.407 gpu_p99=0.415 eng_cpu_med=0.062 eng_cpu_p99=0.109 own_med=0.000 own_p99=0.000 frame_gpu_med=0.412 wall_med=0.711 prims=162400 draws=27 objects=54
+  t4 view=cerca roads=off pass=2 gpu_med=0.407 gpu_p99=0.421 eng_cpu_med=0.061 eng_cpu_p99=0.084 own_med=0.000 own_p99=0.000 frame_gpu_med=0.412 wall_med=0.754 prims=162400 draws=27 objects=54
+RESULT t4 view=cerca roads=off gpu_med=0.407 gpu_p99=0.415 gpu_med_range=0.407-0.407 eng_cpu_med=0.061 eng_cpu_p99=0.094 own_med=0.000 own_p99=0.000 frame_gpu_med=0.412 frame_gpu_p99=0.424 wall_med=0.754 prims=162400 draws=27
+RESULT t4 view=cerca road_gpu_ms=0.025 terrain_with_roads_gpu_ms=0.432
+  t4 view=media roads=on pass=0 gpu_med=0.475 gpu_p99=0.490 eng_cpu_med=0.063 eng_cpu_p99=0.114 own_med=0.000 own_p99=0.000 frame_gpu_med=0.479 wall_med=0.785 prims=123976 draws=24 objects=44
+  t4 view=media roads=on pass=1 gpu_med=0.476 gpu_p99=0.487 eng_cpu_med=0.062 eng_cpu_p99=0.103 own_med=0.000 own_p99=0.000 frame_gpu_med=0.480 wall_med=0.789 prims=123976 draws=24 objects=44
+  t4 view=media roads=on pass=2 gpu_med=0.475 gpu_p99=0.481 eng_cpu_med=0.063 eng_cpu_p99=0.121 own_med=0.000 own_p99=0.000 frame_gpu_med=0.480 wall_med=0.782 prims=123976 draws=24 objects=44
+RESULT t4 view=media roads=on gpu_med=0.475 gpu_p99=0.487 gpu_med_range=0.475-0.476 eng_cpu_med=0.063 eng_cpu_p99=0.114 own_med=0.000 own_p99=0.000 frame_gpu_med=0.480 frame_gpu_p99=0.492 wall_med=0.785 prims=123976 draws=24
+  t4 view=media roads=off pass=0 gpu_med=0.452 gpu_p99=0.456 eng_cpu_med=0.060 eng_cpu_p99=0.107 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 wall_med=0.781 prims=123976 draws=24 objects=44
+  t4 view=media roads=off pass=1 gpu_med=0.452 gpu_p99=0.457 eng_cpu_med=0.059 eng_cpu_p99=0.079 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 wall_med=0.828 prims=123976 draws=24 objects=44
+  t4 view=media roads=off pass=2 gpu_med=0.452 gpu_p99=0.456 eng_cpu_med=0.060 eng_cpu_p99=0.128 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 wall_med=0.779 prims=123976 draws=24 objects=44
+RESULT t4 view=media roads=off gpu_med=0.452 gpu_p99=0.457 gpu_med_range=0.452-0.452 eng_cpu_med=0.060 eng_cpu_p99=0.098 own_med=0.000 own_p99=0.000 frame_gpu_med=0.456 frame_gpu_p99=0.462 wall_med=0.781 prims=123976 draws=24
+RESULT t4 view=media road_gpu_ms=0.023 terrain_with_roads_gpu_ms=0.475
+  t4 view=lejos roads=on pass=0 gpu_med=0.491 gpu_p99=0.500 eng_cpu_med=0.057 eng_cpu_p99=0.085 own_med=0.000 own_p99=0.000 frame_gpu_med=0.495 wall_med=0.808 prims=61984 draws=13 objects=22
+  t4 view=lejos roads=on pass=1 gpu_med=0.491 gpu_p99=0.501 eng_cpu_med=0.056 eng_cpu_p99=0.078 own_med=0.000 own_p99=0.000 frame_gpu_med=0.495 wall_med=0.873 prims=61984 draws=13 objects=22
+  t4 view=lejos roads=on pass=2 gpu_med=0.491 gpu_p99=0.494 eng_cpu_med=0.055 eng_cpu_p99=0.074 own_med=0.000 own_p99=0.000 frame_gpu_med=0.495 wall_med=0.877 prims=61984 draws=13 objects=22
+RESULT t4 view=lejos roads=on gpu_med=0.491 gpu_p99=0.497 gpu_med_range=0.491-0.491 eng_cpu_med=0.056 eng_cpu_p99=0.082 own_med=0.000 own_p99=0.000 frame_gpu_med=0.495 frame_gpu_p99=0.505 wall_med=0.873 prims=61984 draws=13
+  t4 view=lejos roads=off pass=0 gpu_med=0.478 gpu_p99=0.492 eng_cpu_med=0.058 eng_cpu_p99=0.103 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.802 prims=61984 draws=13 objects=22
+  t4 view=lejos roads=off pass=1 gpu_med=0.478 gpu_p99=0.480 eng_cpu_med=0.058 eng_cpu_p99=0.082 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.792 prims=61984 draws=13 objects=22
+  t4 view=lejos roads=off pass=2 gpu_med=0.478 gpu_p99=0.481 eng_cpu_med=0.055 eng_cpu_p99=0.066 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 wall_med=0.862 prims=61984 draws=13 objects=22
+RESULT t4 view=lejos roads=off gpu_med=0.478 gpu_p99=0.483 gpu_med_range=0.478-0.478 eng_cpu_med=0.058 eng_cpu_p99=0.092 own_med=0.000 own_p99=0.000 frame_gpu_med=0.482 frame_gpu_p99=0.492 wall_med=0.802 prims=61984 draws=13
+RESULT t4 view=lejos road_gpu_ms=0.013 terrain_with_roads_gpu_ms=0.491
+capture t4-caminos-media.png
+# done
