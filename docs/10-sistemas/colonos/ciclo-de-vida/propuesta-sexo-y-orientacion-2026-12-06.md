@@ -109,7 +109,7 @@ Las reglas, fórmulas y casos que no aparecen aquí no cambian. Donde el texto v
 
 ### Regla 15. Concepción
 - **Antiguo:** «…para cada pareja de dos Vivos sin gestación en curso (en orden del identificador menor de la pareja), la persona fértil que puede gestar (si ambas pueden gestar, **de las que cumplen las condiciones 1 y 2 y tienen fertilidad > 0, la de menor identificador**; C19, decidido por el usuario, 2026-11-29; si ninguna, la pareja no concibe ese día) concibe con la probabilidad de F5, con la tirada por clave (semilla, gestante, día, `concepcion`), si:»
-- **Nuevo:** «…para cada pareja **de una mujer y un hombre**, los dos Vivos y sin gestación en curso (en orden del identificador menor de la pareja), **la mujer** concibe con la probabilidad de F5 (que usa la fertilidad de la mujer y la del hombre), con la tirada por clave (semilla, gestante, día, `concepcion`), si:» Las condiciones 1 a 3 no cambian («la gestante» es la mujer). **Condición 4:** «**ninguno de los dos** está sorteado para morir ese día (C17)» [PREGUNTA: aplicada la recomendada: simétrica con la mujer; ver pregunta 11]. Una pareja de dos mujeres o de dos hombres no sortea concepción (decisión del usuario, 2026-12-05, N1b).
+- **Nuevo:** «…para cada pareja **de una mujer y un hombre**, los dos Vivos y sin gestación en curso (en orden del identificador menor de la pareja), **la mujer** concibe con la probabilidad de F5 (que usa la fertilidad de la mujer y la del hombre), con la tirada por clave (semilla, gestante, día, `concepcion`), si:» Las condiciones 1 a 3 no cambian («la gestante» es la mujer). **Condición 4:** «**ninguno de los dos** está sorteado para morir ese día (C17)» (decisión del usuario, 2026-12-06, pregunta 11: simétrica con la mujer). Una pareja de dos mujeres o de dos hombres no sortea concepción (decisión del usuario, 2026-12-05, N1b).
 - **C19 queda sin objeto:** en una pareja con hijos solo hay una persona que puede gestar.
 
 ### Regla 16. Parto
@@ -169,7 +169,7 @@ Las reglas, fórmulas y casos que no aparecen aquí no cambian. Donde el texto v
   |---|---|---|
   | `nombres_mujer`, `nombres_hombre`, `nombres_neutros` | lista de cadenas cada una | Unas 30 por lista, propuestas por quien escriba `data/` y revisadas por el usuario (decisión del usuario, 2026-12-06, S8) |
   | `pesos_orientacion` | `heterosexual`, `homosexual`, `bisexual` | 90, 5 y 5 (decisión del usuario, 2026-12-06, S2) |
-  | `fertilidad_hombre_por_edad` | lista de (`edad_anios`, `fertilidad`) | 16 → 0; 18 → 1; 50 → 1; 65 → 0 [PREGUNTA 12: valores propuestos sin base en el diseño anterior; el usuario decidió que la tabla es propia, no sus valores] |
+  | `fertilidad_hombre_por_edad` | lista de (`edad_anios`, `fertilidad`) | 16 → 0; 18 → 1; 50 → 1; 65 → 0 (decisión del usuario, 2026-12-06, pregunta 12: estos valores) |
 
 - **Valores. Antiguo:** `prob_gestante` · 0,5 · 0–1 · «Todas las personas pueden gestar» · «Ninguna pareja tiene hijos» · Regla 12. **Nuevo:**
 
@@ -303,7 +303,7 @@ Hecho con Grep el 2026-12-06 sobre `docs/`, `production/`, `data/`, `src/` y `te
 - **Mods:** un mod de datos puede cambiar probabilidades y listas, no añadir valores de sexo u orientación. Un mod de código no puede fijarlos (no hay comando).
 
 ## Preguntas abiertas
-Las preguntas 1 a 10 de la primera versión las respondió el usuario el 2026-12-06 (tabla «Sexta ronda» arriba); ya no hay nada abierto de ellas. Quedan dos, nacidas de la respuesta a la 7 y de la regla 15. La primera opción es la recomendada y es la que el texto aplica.
+Las preguntas 1 a 10 de la primera versión las respondió el usuario el 2026-12-06 (tabla «Sexta ronda» arriba); ya no hay nada abierto de ellas. Las dos nacidas de la respuesta a la 7 y de la regla 15 (11 y 12) las respondió también el usuario el 2026-12-06, ambas con la primera opción (la recomendada). No queda ninguna pregunta abierta.
 
-11. **Condición 4 de la regla 15 con el hombre.** [PREGUNTA: aplicada la recomendada] (a) Ninguno de los dos está sorteado para morir ese día, simétrico con la mujer (C17) / (b) Solo la mujer, como hoy: si el hombre muere ese día, el hijo nace igual y su padre figura fallecido.
-12. **Valores de `fertilidad_hombre_por_edad`.** [PREGUNTA: aplicada la recomendada] (a) 16 → 0; 18 → 1; 50 → 1; 65 → 0: meseta larga, el hombre deja de concebir mucho después que la mujer (45) / (b) La misma tabla que la mujer (16 → 0; 18 → 1; 35 → 1; 45 → 0), pero como parámetro propio y ajustable / (c) Otros valores.
+11. **Condición 4 de la regla 15 con el hombre.** Decidida: (a) Ninguno de los dos está sorteado para morir ese día, simétrico con la mujer (C17) / (b) Solo la mujer, como hoy: si el hombre muere ese día, el hijo nace igual y su padre figura fallecido.
+12. **Valores de `fertilidad_hombre_por_edad`.** Decidida: (a) 16 → 0; 18 → 1; 50 → 1; 65 → 0: meseta larga, el hombre deja de concebir mucho después que la mujer (45) / (b) La misma tabla que la mujer (16 → 0; 18 → 1; 35 → 1; 45 → 0), pero como parámetro propio y ajustable / (c) Otros valores.

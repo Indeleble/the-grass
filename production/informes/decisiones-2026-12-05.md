@@ -117,6 +117,16 @@ Sobre `docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-
 | S9 | Aspecto | Sin diferencia por sexo en el greybox |
 | S10 | Concordancia con nombre neutro | Por el sexo del colono |
 
+## Séptima ronda (2026-12-06): aprobaciones
+| # | Tema | Decisión |
+|---|---|---|
+| V1 | registro-de-contenido 028 con 8 archivos fuera de tests | Aceptada la desviación (arreglo del cierre del juego por `$ref` cíclico) |
+| V2 | Pregunta 11 (condición de muerte del hombre) | Ninguno de los dos sorteado para morir ese día |
+| V3 | Pregunta 12 (fertilidad del hombre) | 16→0; 18→1; 50→1; 65→0 |
+| V4 | ADR-0025, ADR-0026 y ADR-0027 | **Aprobados** (sin `/architecture-review`; las comprobaciones de motor de ADR-0027 se hacen en su primera historia) |
+| V5 | Cambio de sexo y orientación en documentos aprobados | Aprobada la aplicación de la propuesta: `ciclo-de-vida`, `inicio-y-fin`, panel del colono y sus pruebas, y nota en ADR-0005 |
+| V6 | Migración a inglés (M-1 a M-6) | Aprobado lanzarla en una sola sesión |
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|

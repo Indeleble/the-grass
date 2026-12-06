@@ -39,9 +39,8 @@ Denominador (Grep sobre `docs/`, `production/`, `data/`, `src/` y `tests/`, hech
 - La probabilidad de arranque sin ninguna pareja con hijos pasa de 1/4096 a ≈ 1/1140 (la edad del hombre casi no la cambia). La natalidad media es parecida pero varía más: **CA-55 y CA-57 y el soak se repiten** y la calibración se reescribe con sus cifras.
 - Una pareja con un hombre de más de 50 años concibe cada vez menos y deja de hacerlo a los 65 con los valores propuestos (pregunta 12).
 
-## Preguntas que siguen abiertas (dos, con la recomendada aplicada)
-11. Condición 4 de la regla 15: ninguno de los dos sorteado para morir ese día / solo la mujer.
-12. Valores de `fertilidad_hombre_por_edad`: 16→0; 18→1; 50→1; 65→0 / la misma tabla que la mujer / otros.
+## Preguntas
+Ninguna abierta. Las 11 (condición 4: ninguno de los dos sorteado para morir ese día) y 12 (`fertilidad_hombre_por_edad`: 16→0; 18→1; 50→1; 65→0) las decidió el usuario el 2026-12-06 con la recomendada.
 
 ## Resolución (fase 5)
 - **Especificaciones aprobadas y ADR-0005: opción A.** El cambio queda redactado en la propuesta, listo para aplicar en una sesión admin (`ciclo-de-vida`, `inicio-y-fin`, `panel-del-colono`, sus pruebas y la nota de ADR-0005). No se aplica sin la aprobación del usuario.

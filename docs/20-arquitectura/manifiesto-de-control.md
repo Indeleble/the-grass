@@ -31,8 +31,8 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-05 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
-> **ADRs incluidos (19, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0024 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
+> **Versión del manifiesto:** 2026-12-06 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **ADRs incluidos (22, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0027 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior.
 
@@ -49,6 +49,24 @@ relacionados:
 - **Sin ADR aprobado no se programa:** rutas (0014), índices y asignación (0015), render (0017–0019). Este manifiesto no tiene reglas propias de ellos (`CLAUDE.md`).
 - **Historias bloqueadas por medida:** ninguna de acequias ni compuertas: S-7d cumple ≤ 10 % con 2.000 (TFx) y S-7e midió la pérdida local (compuerta GR) — fuente: A-0020 (notas 2026-12-03). La medida de TFx sin acequias se repite en la historia.
 
+### Idioma e identificadores (A-0026, aprobado el 2026-12-06; TR-idioma-001)
+- **Todo identificador técnico en inglés:** código, rutas, claves y valores cerrados de `data/`, marcas de esquema, manifiesto y operaciones de mod, IDs de texto, secciones del guardado y salida de herramientas. Errores técnicos (carga de datos, mods, excepciones, diagnósticos) solo en inglés y sin pasar por la traducción — fuente: A-0026
+- **Ortografía británica** (`-ise`) en identificadores, claves, comentarios y mensajes, salvo los nombres que impone una API de .NET, Godot o una librería externa — fuente: A-0026
+- **Nombres nuevos con la convención de A-0026 y el glosario vivo** (`docs/20-arquitectura/glosario-de-identificadores.md`): `[min_|max_]<frase>_<unidad>[_world]`, `_per_`; un término que falte se añade al glosario en la misma historia — fuente: A-0026
+- **Nunca** un espacio de nombres, carpeta o tipo de C# llamado `Game` fuera de `src/Game` (la partida es `game` en datos e IDs; en C#, `GameSession`) — fuente: A-0026
+- **Nunca** un identificador en español en `src/`, `data/`, `tests/` ni en un mod de ejemplo, ni mostrar un ID como texto del juego, ni renombrar un ID publicado después de la migración — fuente: A-0026
+- **Migración:** hasta que se cierren las historias M-1 a M-6, los nombres en español de esta hoja (`version_esquema`, `x-clase`, `x-flujo`, `x-duena`, `_mundo`, `anadir`/`sustituir`/`parchear`…) son los vigentes en código; sus equivalentes están en la tabla de A-0026. No se escribe contenido nuevo con nombres en español — fuente: A-0026
+
+### Textos traducibles (A-0027, aprobado el 2026-12-06; TR-idioma-002 a 005)
+- **Todo texto que ve el jugador se pide por clave** (las de contenido derivan del ID); `en` completo y respaldo por clave hasta `en`; archivos PO en `data/locale/<lang>/`, frases en ICU MessageFormat (sin `msgid_plural`, `msgctxt` ni `#`) — fuente: A-0027
+- **`Content` lee y funde los PO; `Presentation` valida y compone toda frase; `Game` solo pinta.** Género declarado por clave `<key>.gender` en los idiomas con géneros; `X_sex` con cada colono que sea parámetro, leído de su ficha — fuente: A-0027
+- **Siempre una cultura explícita** a la librería ICU — fuente: A-0027
+- **Nunca** texto traducible, claves de idioma ni la librería ICU en `Simulation` o `ModApi`; nunca un literal visible en escena o código de `Game` o `Presentation`; nunca una frase por concatenación; nunca traducir un error técnico ni un ID — fuente: A-0027
+
+### Guardado a disco (A-0025, aprobado el 2026-12-06; TR-guardado-007)
+- **Todo guardado a disco, del juego o de SimCli, pasa por `AtomicFileWrite`:** temporal en la carpeta del destino, volcado a disco antes de renombrar, `Commit` solo si el coordinador dio el guardado por correcto; carpeta `%APPDATA%\The Grass\saves`, extensión `.tgsave`, nombre de archivo del nombre visible saneado (igual en todos los sistemas) y `game` si queda vacío — fuente: A-0025
+- **Nunca** rutas, carpetas ni nombres de archivo en `Simulation`; nunca borrar o mover el destino antes del renombrado ni borrar un guardado para hacer sitio; el barrido de temporales huérfanos solo borra lo que cumple el patrón exacto y no entra en subcarpetas; nunca identificar un guardado por su nombre de archivo — fuente: A-0025
+
 ### Convenciones de nombres
 - C#: las que fija `.editorconfig` (namespaces por archivo, `using` fuera del namespace, llaves obligatorias, CA1502 como error).
 - Proceso del bucle: ID de texto estable `<sistema>.<proceso>` (A-0002 D4). Propósito de azar: `<sistema>.<propósito>` (A-0005); los de mods, `mod:<id>/<nombre>`.
@@ -58,6 +76,7 @@ relacionados:
 - **JsonSchema.Net 7.4.0**, solo en `TheGrass.Content`; única dependencia externa del producto (A-0007). Comprobar versión, API y licencia antes de la primera historia de datos (A-0007, nota).
 - **xUnit** en tests (A-0011, `capas.md`). **GodotSharp** solo en `Game` y `WaterGpu` (A-0001 D13).
 - BCL para lo demás: xxHash64 propio (A-0005), compresión `System.IO.Compression` (A-0012), `System.Reflection.Metadata` en el test de arquitectura (A-0004) y en la inspección de mods, y `AssemblyLoadContext` y `AssemblyDependencyResolver` en el cargador (A-0021).
+- **MessageFormat 8.0.0** (MIT según su repositorio), solo en `TheGrass.Presentation`: elegida y con permiso del usuario concedido (A-0027, N2) para añadirla **cuando llegue la historia que la use**; hoy no está en ningún proyecto. Comprobar versión, API y licencia al añadirla.
 - Sin ECS (A-0006). Terrain3D no tiene ADR que lo apruebe (pendiente A-0017). Cualquier otra dependencia, se pregunta.
 
 ### Referencias entre ensamblados
@@ -91,6 +110,8 @@ Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Lap
 - Desmontar un `.pck`; leer su tabla sin montarlo; `AssemblyDependencyResolver` sin `.deps.json`; `project.binary` y cachés de un `.pck` de `--export-pack` con `replace_files = false`; Linux y macOS — A-0021.
 - Hash igual entre el juego lanzado desde el editor (.NET 10) y SimCli o el exportado (.NET 8) — A-0021 D11.
 - Asentamiento desde el hilo de fondo de la creación con el solver de GPU atendido por el principal, con la pantalla viva — A-0024.
+- Carga de PO desde fuera de `res://` (mods), traducción automática de controles creados en código, `CultureInfo` y la librería ICU en el juego exportado, y qué traducción gana entre dos del mismo idioma cargadas por separado — A-0027 (se verifican en su primera historia).
+- Carpeta de usuario propia `%APPDATA%\The Grass` fijada en `project.godot` y barrido de temporales al arrancar; solo Windows se comprueba — A-0025.
 
 ---
 
@@ -579,6 +600,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-06:** incorporados ADR-0025 (archivos de guardado), ADR-0026 (identificadores técnicos en inglés y migración) y ADR-0027 (textos traducibles), aprobados el 2026-12-06. Reglas nuevas en Globales (idioma, textos, guardado a disco, librería MessageFormat y APIs sin verificar). Actualización incremental, no regeneración completa: no se han releído los demás ADR. Pendiente: reglas de `Content`, `Presentation` y `Game` por ensamblado, que se aplican desde las secciones Globales hasta la próxima regeneración.
 - **2026-12-05:** notas posteriores del 2026-12-05 de ADR-0002 (cadencias por fase y aristas entre cierre del día y diferido) y ADR-0006 (filas marcadas y referencias desfasadas). Actualización incremental de esas reglas, no regeneración completa: no se han releído los demás ADR.
 - **2026-12-04c:** nota posterior del 2026-12-04 de ADR-0004: prohibiciones del test de arquitectura de las historias numeros-exactos 006, 015 y 016 (otros tipos numéricos, otras vías a las funciones del sistema, azar, relojes y hash por proceso). La otra nota nueva de ADR-0001 (tormentas de 1 y 3 h) no cambia reglas.
 - **2026-12-04b:** notas posteriores del 2026-12-04 de ADR-0001 y ADR-0020 (S-7f y S-7g): remedio de estabilidad del agua en la superficie (`factor_cfl_2d`, `theta_difusion`) y nueva referencia de la tormenta.
