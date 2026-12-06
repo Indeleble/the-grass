@@ -46,7 +46,7 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 | 006 | [Cabecera](../stories/guardado-y-carga/historia-006-cabecera.md) | Lógica | Lista | 0012, 0021 |
 | 007 | [Secciones, índice y pie](../stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md) | Lógica | Lista | 0012 |
 | 008 | [Bloques verificados](../stories/guardado-y-carga/historia-008-bloques-verificados.md) | Lógica | Lista | 0012 |
-| 009 | [Temporal y renombrado](../stories/guardado-y-carga/historia-009-escritura-en-temporal-y-renombrado.md) | Integración | Lista | 0012, 0025 |
+| 009 | [Temporal y renombrado](../stories/guardado-y-carga/historia-009-escritura-en-temporal-y-renombrado.md) | Integración | Hecha | 0012, 0025 |
 | 010 | [Corrupción en archivo](../stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md) | Integración | Lista | 0012 |
 | 011 | [Bloque metadatos](../stories/guardado-y-carga/historia-011-bloque-de-metadatos.md) | Lógica | Lista | 0012 |
 | 012 | [Versiones](../stories/guardado-y-carga/historia-012-versiones-y-migracion.md) | Lógica | Lista | 0012 |
@@ -54,7 +54,7 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 | 014 | [Mods y datos al cargar](../stories/guardado-y-carga/historia-014-mods-y-datos-al-cargar.md) | Integración | Lista | 0012, 0021 |
 | 015 | [Guardado mínimo a disco en SimCli](../stories/guardado-y-carga/historia-015-guardado-minimo-a-disco-en-simcli.md) | Integración | Lista | 0012 |
 | 016 | [Gancho de estado de mod](../stories/guardado-y-carga/historia-016-gancho-de-estado-de-mod.md) · vertical slice | Integración | Lista | 0021, 0012 |
-| 017 | [Carpeta de usuario propia y barrido de temporales al arrancar](../stories/guardado-y-carga/historia-017-carpeta-de-usuario-y-barrido-al-arrancar.md) · `Game` | Integración | Bloqueada (historia 009) | 0025, 0012 |
+| 017 | [Carpeta de usuario propia y barrido de temporales al arrancar](../stories/guardado-y-carga/historia-017-carpeta-de-usuario-y-barrido-al-arrancar.md) · `Game` | Integración | Lista (la 009 está hecha; ejecutar `/story-readiness`) | 0025, 0012 |
 
 Sin historia (vertical slice o de otra épica): compresión Deflate, 4 hilos y filtro F (D8); guardado en segundo plano G-2 y parada ≤ 50 ms; presupuestos completos de TR-guardado-004 con partida real (validación 6 a 8 de ADR-0012); instantánea del terreno y cambio de generador (D6, validación 9, épica del terreno); lectura del agua al guardar en el hilo principal (épica del agua); lectores de versiones anteriores y guardados de muestra (validación 11); recarga de mods de código (cargador, vertical slice).
 

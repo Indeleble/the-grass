@@ -317,7 +317,7 @@ El retardo de las descripciones emergentes es el general de la interfaz; si no e
 4. **`pruebas.md` de este subsistema:** añadir los «Criterios propuestos» de abajo.
 
 ## Preguntas abiertas
-Todas con la recomendada ya aplicada en el texto. Las decide el usuario.
+Las ocho preguntas (calendario como popover del indicador de fecha, mod con ciclo de respaldo activo con advertencia, glifos de mods tal cual, marca solo en mods activos, año sin separador, orden base y luego mods, selector en la primera fila de Juego y «Sexo: sin datos») las respondió el usuario el 2026-12-06 con la primera opción de cada una, la recomendada ya aplicada en el texto. Quedan decididas.
 
 1. **[PREGUNTA: aplicada la recomendada]** ¿Qué es el «panel de calendario o de partida» de la regla 11? Opciones: **(A, recomendada)** un popover mínimo al pulsar el indicador de fecha, con año, estación, día, hora y las cuatro estaciones, más el formato largo «Año 3 · Día 12, Primavera» en los sitios que ya sacan año (final, rótulo, panel del colono, ranuras); (B) no crear popover y que «Año N» salga solo en esos sitios; (C) un panel de partida mayor con estadísticas (más alcance, no recomendado).
 2. **[PREGUNTA: aplicada la recomendada]** Un mod que cierra un ciclo de respaldo (caso 3: «se marca con error» en su fila): ¿sigue activo con la marca de advertencia o pasa al estado **Con error**? Opciones: **(A, recomendada)** sigue activo, con marca de advertencia (coherente con `opciones-y-mods`, regla 22, que lo lista bajo la marca de advertencia); su idioma sigue ofrecido y solo se ignora su respaldo; (B) pasa a **Con error** y se desactiva (contradice «nunca se rechazan por culpa de un mod»).

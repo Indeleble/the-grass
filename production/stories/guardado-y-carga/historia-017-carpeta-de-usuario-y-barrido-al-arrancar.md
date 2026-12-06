@@ -1,7 +1,7 @@
 # Historia 017: Carpeta de usuario propia y barrido de temporales al arrancar
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — depende de la historia 009 (`AtomicFileWrite`, patrón del temporal y barrido en `src/Content/Saves/`), en desarrollo en otra sesión; se desbloquea al integrarse en `main`.
+> **Estado**: Lista — la 009 está hecha e integrada (2026-12-06). Ejecutar `/story-readiness`. **Incluir** (sugerencia 1 de la revisión de la 009): el predicado `isTaken` que `Game` pasa a `SaveFiles.NewFileName` compara **sin distinguir mayúsculas** (en Windows `A` y `a` son el mismo archivo).
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
