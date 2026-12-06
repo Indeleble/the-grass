@@ -37,5 +37,7 @@ Un modo suelto: `Godot_v4.7.2-stable_mono_win64_console.exe --path prototypes\sp
 - El **solver del agua no se ejecuta**: su coste se suma con las cifras de SP-7b y ADR-0001 medidas en este portátil. La superficie del agua es de sustitución (malla de 512 × 512 con un sombreador sencillo).
 - Plantas, colonos y edificios son greybox de primitivas; sin edificios ni montones. Los aspectos y umbrales son provisionales.
 - `Presentation` (réplica, interpolación, paneles: 3 ms de CPU en D11) no se modela: la CPU propia medida es solo la de los colonos, el fantasma y el sol.
+- La tanda del 2026-12-06 no guardó el CSV de `nvidia-smi` (la ruta con espacio no iba entre comillas; corregido después en el script, sin volver a medir): el reloj de la GPU durante la medida no quedó registrado.
+- Los `.log` de cada bloque no se versionan (`resultados/.gitignore`): son casi enteros el aviso de cierre «Leaked instance dependency» de las instancias de `RenderingServer` que el prototipo no libera al salir.
 - Una sola máquina (portátil del desarrollador, RTX 4070 Laptop). Las cifras de tiempo no valen para otra GPU sin repetir.
 - Hallazgos de uso de Terrain3D 1.1.0 (ver ficha): sin ningún recurso de textura fuerza su vista de damero sobre el sombreador propio; `SetHeight` no marca la región como editada para `UpdateMaps(.., false)`.

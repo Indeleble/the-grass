@@ -42,7 +42,7 @@ $tanda = @(
     @('l9', 'l9', @())
 )
 # Relojes y uso de la GPU cada 500 ms durante toda la tanda (prueba de que la GPU no baja de reloj); se para al final.
-$smi = Start-Process -PassThru -WindowStyle Hidden -FilePath 'nvidia-smi' -ArgumentList '--query-gpu=timestamp,clocks.gr,clocks.max.gr,clocks.mem,power.draw,pstate,utilization.gpu,temperature.gpu','--format=csv','-lms','500','-f',(Join-Path $res "$fecha-nvidia-smi.csv")
+$smi = Start-Process -PassThru -WindowStyle Hidden -FilePath 'nvidia-smi' -ArgumentList '--query-gpu=timestamp,clocks.gr,clocks.max.gr,clocks.mem,power.draw,pstate,utilization.gpu,temperature.gpu','--format=csv','-lms','500','-f',('"' + (Join-Path $res "$fecha-nvidia-smi.csv") + '"')  # quoted: the worktree path has a space and Start-Process does not quote it (the 2026-12-06 run lost the CSV)
 $lista = @($Solo -split '[, ]+' | Where-Object { $_ })
 & $godot --headless --path $proj --import 2>&1 | Out-Null
 foreach ($b in $tanda) {
