@@ -73,4 +73,22 @@ Lo que no está en la lista va a «Pendiente».
 |---|---|---|---|---|
 
 ## Resultados
-Pendiente de medir.
+Todas las cifras de tiempo son de **una sola máquina (i7-13700HX, portátil), sin repetir en el equipo de referencia**. Terreno y colonia, los de SP-6 (valle `valle-1`, cauce (b) medio): 4 km, 123.742 celdas con agua, 259.891 celdas inundables (agua y orillas de 60 m), 9.931 de camino, 1.125 de pasarela, 506 del camino nuevo, 316 edificios.
+
+### Comprobación 4 — Pasillo mejorado (criterio 5): **FAIL**
+`medir-rutas-b.ps1 -Parte micro` → `c4-pasillo-4km.txt`, `c4-pasillo-4km-dilate2.txt`, `c4-pasillo-8km-5000m.txt`. 100 pares por clase; exceso de coste frente a A* sin pasillo (mediana / máximo, %); ms por ruta (mediana). Tres modelos de coste de arista del grafo de regiones, todos con desempate canónico: **SP-6** (centroides y lentitud media, sin sentido), **exacto** (A* entre las celdas representativas de las dos regiones, dentro de sus dos sectores, por sentido) y **estimado** (O(1): distancia entre representativas × cuartil bajo de la lentitud × Tobler de la pendiente entre representativas, por sentido).
+
+| Clase | SP-6, dil. 1 | Exacto, dil. 1 | Estimado, dil. 1 | SP-6, dil. 2 | Exacto, dil. 2 | Estimado, dil. 2 |
+|---|---|---|---|---|---|---|
+| 100 m | 0 / 3,9 · 0,44 ms | 0 / 3,9 · 0,44 | 0 / **62,6** · 0,45 | 0 / 0,2 · 0,38 | 0 / 0,2 · 0,36 | 0 / 1,5 · 0,36 |
+| 300 m | 0 / **36,4** · 1,55 | 0 / **23,2** · 1,51 | 0 / **29,1** · 1,52 | 0 / **23,2** · 2,77 | 0 / **20,2** · 2,74 | 0 / **23,2** · 2,77 |
+| 1.000 m | 0,42 / **26,9** · 4,8 | 0,01 / **22,0** · 5,0 | 0,60 / **31,0** · 5,0 | 0,03 / **25,6** · 8,9 | 0 / 14,2 · 9,5 | 0 / **19,1** · 9,3 |
+| 2.000 m | 2,20 / 13,1 · 10,4 | 1,35 / 11,0 · 10,9 | 4,87 / **17,9** · 11,0 | 0,73 / 13,0 · 19,8 | 0,38 / 8,8 · 20,1 | 2,90 / 13,7 · 19,6 |
+| 5.000 m (8 km) | 1,38 / 5,4 · 28,2 | 0,34 / 4,3 · 29,1 | 2,01 / 6,4 · 29,8 | — | — | — |
+
+- **Ninguna variante cumple máximo ≤ 15 % en todas las clases.** La mediana cumple siempre (≤ 5 %). El mejor máximo lo da el coste exacto con dilatación 2 (20,2 % a 300 m), que duplica el tiempo de búsqueda. El peor par a 300 m es el mismo con exacto en dilatación 1 y 2 (23,2 → 20,2 %): la ruta óptima sale del pasillo por más de dos sectores.
+- **Coste del modelo exacto** (A* por arista): construir las aristas 1,5 s con 4 hilos a 4 km (5,1 s con 1) y 5,6 s a 8 km (18,9 s con 1); una edición pequeña, +0,9 ms; y **todo cambio de solo coste del mapa entero (el barro diario) obliga a recalcularlas todas**. El estimado cuesta lo mismo que SP-6 (≈ 1–8 ms de aristas) pero no mejora el máximo.
+- Coste del pasillo en sí (A* de regiones), mediana: 0,02 ms a 300 m, 0,2 ms a 1 km, 0,85 ms a 2 km, 5 ms a 5 km. Trabajo nominal (sectores del pasillo dilatado 1), mediana: 20 a 100 m, 42 a 300 m, 119 a 1 km, 230 a 2 km.
+- **Regla fijada antes de medir:** la jornada usa el pasillo de menor máximo de exceso: **exacto con dilatación 2**. Como dato se mide también con dilatación 1 y con los otros dos modelos.
+
+Qué cambiaría (decisión del usuario): (a) aceptar un máximo del ~20–25 % en algún par de 300 m–1 km (mediana ≤ 1,4 %), (b) caer en la alternativa 2 de D6 (HPA* con costes entre entradas) o en un pasillo más ancho, más caro en cada búsqueda, o (c) pedir la ruta óptima solo cuando el exceso importa (campo de flujo, que ya es óptimo).
