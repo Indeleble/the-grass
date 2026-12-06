@@ -40,7 +40,8 @@ public class SettlerAgeTests
         var after = SettlerAge.YearsAt(NaturalDays.At(Calendar, 1), FounderBirth);
         var afterTwo = SettlerAge.YearsAt(NaturalDays.At(Calendar, 2), FounderBirth);
 
-        Assert.Equal(1.157e-5, AsDouble(after) - AsDouble(before), Tolerance);
+        // The story rounds it to 1.157e-5, which is 4e-9 away from the exact 60 / 86,400 * 6.0875 / 365.25.
+        Assert.Equal(1.1574e-5, AsDouble(after) - AsDouble(before), Tolerance);
         Assert.Equal(AsDouble(after) - AsDouble(before), AsDouble(afterTwo) - AsDouble(after), Tolerance);
     }
 
