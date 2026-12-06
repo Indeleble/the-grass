@@ -1,0 +1,65 @@
+# Historia 017: `Game`: lectura de carpetas y arranque de textos
+
+> **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
+> **Estado**: Lista
+> **Capa**: Presentación (`Game`)
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/textos-traducibles-017-game-arranque-de-textos
+> **Versión del manifiesto**: 2026-12-06c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 2, 3, 4 y 16
+**Pruebas**: `pruebas.md`, CA-03 y CA-25 (recorrido de arranque), CA-26 (arranque con un idioma ausente)
+**Requisitos**: TR-idioma-002, TR-idioma-004
+**ADR**: ADR-0027 (aprobado), D3 («Todos los idiomas se cargan y validan al arrancar»), D7, D9; ADR-0011 (aprobado, `Game` es capa fina); ADR-0007 (aprobado, presupuesto de carga: 2 s base, 500 ms por mod)
+**Resumen del ADR**: `Game` lee los PO con `Content`, pasa las entradas a `Presentation` (mapeando `PoEntry` a `TextEntry`), fija el idioma elegido y no compone frases. En el juego base un error de validación bloquea el arranque; en un mod, no. Un error técnico sale en inglés y no pasa por el catálogo.
+**Versión del ADR**: 2026-12-05 (notas del 2026-12-06)
+**Ensamblado**: Game (`src/Game/Text/`)
+**APIs de Godot**: `OS.GetLocale()` (idioma del sistema)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `Game` solo enlaza `Content` con `Presentation`; carga y valida todos los idiomas al arrancar; errores de arranque en inglés.
+- Prohibido: componer frases o contener literales de texto en `Game`; leer archivos PO con el cargador de Godot.
+- Límite: textos del juego base dentro de los 2 s de carga y cada mod dentro de 500 ms.
+
+## Criterios de aceptación
+- [ ] Arranque: GIVEN `data/locale/` del juego base y `user://mods/<id>/data/locale/` de los mods activos WHEN arranca el juego THEN `Content` lee y funde, `Game` mapea `PoEntry` → `TextEntry`, `Presentation` valida y el catálogo queda listo con el idioma elegido por la historia 014 (CA-03 de extremo a extremo, con el idioma del sistema leído de `OS.GetLocale()`).
+- [ ] CA-26 (arranque): GIVEN un ajuste guardado con un idioma que ya no está WHEN arranca THEN usa el idioma por defecto, el ajuste se conserva en el almacén y el juego no muestra diálogos.
+- [ ] CA-25: GIVEN un error de carga de datos (PO mal formado en el juego base) WHEN se informa THEN el mensaje está en inglés, con archivo, línea y clave, no pasa por `ITextCatalogue` y bloquea el arranque; en un mod marca el mod y el juego arranca.
+- [ ] Medida de carga (criterio 5 de «Criterios de validación» del ADR): GIVEN `en` y `es` completos del juego base y un mod de ejemplo WHEN se mide el arranque de textos en el editor y en el exportado THEN queda registrado el tiempo de lectura + validación + construcción del catálogo, dentro de 2 s para el juego base y 500 ms por mod; si no se cumple, queda anotado como deuda con su historia.
+- [ ] Sin Godot en la lógica: GIVEN el enlace `Content` → `Presentation` THEN vive en una clase `TextBootstrap` sin tipos de Godot (solo el idioma del sistema entra como `string`), probada con xUnit; la parte con motor (`OS.GetLocale`, rutas `user://`) es un adaptador mínimo.
+
+## Notas de implementación
+- [PREGUNTA: aplicada la recomendada] Si el proyecto de tests no puede referenciar `Game` (depende del SDK de Godot), `TextBootstrap` se prueba desde `tests/Presentation.Tests` con un `Content` y un almacén de ajuste simulados, y el adaptador con motor se verifica en ejecución (mismo criterio que la historia 018). No se crea un proyecto de tests nuevo sin preguntar.
+- La lectura de carpetas usa las rutas de ADR-0007 y ADR-0021 D4; esta historia no define rutas nuevas.
+- `data/game/text/text.jsonc` (margen) lo carga el flujo de datos de `Content`, no `TextBootstrap`.
+
+## Fuera de alcance
+- Entregar los textos al motor (historia 018).
+- La pantalla de Opciones y el archivo de ajustes real (historia 021).
+
+## Archivos
+- src/Game/Text/TextBootstrap.cs
+- src/Game/Text/PoEntryMapper.cs
+- src/Game/Text/SystemLocaleProvider.cs
+- tests/Presentation.Tests/Text/TextBootstrapTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación. Fronteras: carpeta `data/locale/` sin `en`, mod sin `language.po`, dos mods con el mismo idioma, sistema en `pt_BR` con solo `pt`.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**:
+- Integración: test xUnit del recorrido de `TextBootstrap` y registro de la medida de carga en el editor y en el exportado.
+**Fallo inicial** (lo rellena /dev-story): —
+**Verde final** (lo rellena /dev-story): —
+
+## Dependencias
+- Depende de: `historia-002-fusion-por-capas-y-descubrimiento.md`, `historia-011-language-po-y-margen-de-crecimiento.md`, `historia-014-eleccion-de-idioma.md`, `historia-016-advertencias-de-textos-por-mod.md`
+- Desbloquea: 018, 019, 021
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
