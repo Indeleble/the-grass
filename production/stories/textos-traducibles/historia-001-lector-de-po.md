@@ -1,13 +1,13 @@
 # Historia 001: Lector de PO del subconjunto
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (pieza en `Content`)
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-001-lector-de-po
+> **Rama**: sesion/dev-po-reader
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (estado: aprobado), reglas 4 y 16
@@ -45,6 +45,8 @@
 ## Archivos
 - src/Content/Locale/PoEntry.cs
 - src/Content/Locale/PoReader.cs
+- src/Content/Locale/PoReadResult.cs
+- src/Content/Locale/PoFileParser.cs
 - src/Content/Locale/PoKeyShape.cs
 - src/Content/Locale/PoMessages.cs
 - tests/Simulation.Tests/Content/Locale/PoReaderTests.cs
@@ -55,7 +57,7 @@ N/A — implementar contra los criterios de aceptación (la revisión del qa-tes
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Simulation.Tests/Content/Locale/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~PoReaderTests"` — los 36 tests de `PoReaderTests` fallan con `System.NotImplementedException : The method or operation is not implemented.` (firmas de `PoReader` sin comportamiento).
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
