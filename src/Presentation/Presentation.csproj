@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- ICU MessageFormat (ADR-0027 N2); exact version, MIT per the repository LICENSE at dae6f0b. -->
+    <PackageReference Include="MessageFormat" Version="[8.0.0]" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\ModApi\ModApi.csproj" />
   </ItemGroup>
