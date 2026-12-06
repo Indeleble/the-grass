@@ -41,7 +41,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Lector de PO del subconjunto](../stories/textos-traducibles/historia-001-lector-de-po.md) | Lógica | Lista | 0027, 0026 |
+| 001 | [Lector de PO del subconjunto](../stories/textos-traducibles/historia-001-lector-de-po.md) | Lógica | Hecha | 0027, 0026 |
 | 002 | [Fusión por capas y descubrimiento de idiomas](../stories/textos-traducibles/historia-002-fusion-por-capas-y-descubrimiento.md) | Lógica | Lista | 0027, 0021 |
 | 003 | [MessageFormat y validador de patrones](../stories/textos-traducibles/historia-003-messageformat-y-validador-de-patrones.md) | Lógica | Lista | 0027 |
 | 004 | [Validador de metadatos y respaldo sin ciclos](../stories/textos-traducibles/historia-004-validador-de-metadatos-y-respaldo.md) | Lógica | Lista | 0027 |

@@ -16,8 +16,8 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 0 | 21 | 5 | Lista |
-| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 0 | 20 | 2 | Lista |
-| **Total** | | | **246** | **85** | **151 (6)** | **12** | |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 1 | 19 | 2 | Lista |
+| **Total** | | | **246** | **86** | **150 (6)** | **12** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
