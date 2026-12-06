@@ -68,6 +68,18 @@ public class PatternValidatorTests
         Assert.Equal(Entry, issue.Source);
     }
 
+    // The library throws from the branch parser for these: the validator must report, never throw.
+    [Theory]
+    [InlineData("{n, plural, {a} other {c}}")]
+    [InlineData("{}")]
+    [InlineData("{, }")]
+    public void MalformedBranches_AreReportedAsUnparseable(string pattern)
+    {
+        var issues = _validator.Validate(Entry, pattern);
+
+        Assert.Contains(issues, issue => issue.Kind == PatternIssueKind.Unparseable);
+    }
+
     [Fact]
     public void Describe_NamesFileLineAndKeyInEnglish()
     {
