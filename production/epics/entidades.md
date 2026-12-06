@@ -42,7 +42,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 | 013 | [Robustez de las tablas](../stories/entidades/historia-013-robustez-de-las-tablas.md) · S · deuda, antes de la 005 | Lógica | Hecha | 0006 |
 | 014 | [Lectura protegida de las tablas hijas](../stories/entidades/historia-014-lectura-protegida-de-tablas-hijas.md) · S · deuda, antes de que otro sistema lea una tabla hija | Lógica | Hecha | 0006 |
 | 015 | [Medición pendiente de las tablas](../stories/entidades/historia-015-deuda-de-medicion-de-las-tablas.md) · S · deuda | Lógica | Hecha | 0006 |
-| 016 | [Coste de la compactación](../stories/entidades/historia-016-coste-de-la-compactacion.md) · M · deuda | Lógica | Lista | 0006 |
+| 016 | [Coste de la compactación](../stories/entidades/historia-016-coste-de-la-compactacion.md) · M · deuda | Lógica | Hecha | 0006 |
 
 La 013, la 005 y la 008 están hechas (2026-12-05).
 

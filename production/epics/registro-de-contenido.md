@@ -54,7 +54,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 019 | [Huecos en las comprobaciones de esquemas](../stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md) · M · deuda, antes de bucle-y-hash 004 | Lógica | Hecha | 0007 |
 | 020 | [Limpieza de `TheGrass.Content`](../stories/registro-de-contenido/historia-020-limpieza-de-contenido.md) · S · deuda, al cerrar la épica | Lógica | Hecha | 0007 |
 | 021 | [Capas de mods en el cargador](../stories/registro-de-contenido/historia-021-capas-de-mods-en-el-cargador.md) · M · tras la 011 | Integración | Hecha | 0007 |
-| 022 | [Rendimiento de la carga y archivos migrados](../stories/registro-de-contenido/historia-022-rendimiento-de-la-carga-y-archivos-migrados.md) · S · tras la 021 | Integración | Hecha (CA-RC022-2 aplazado, TD-120) | 0007 |
+| 022 | [Rendimiento de la carga y archivos migrados](../stories/registro-de-contenido/historia-022-rendimiento-de-la-carga-y-archivos-migrados.md) · S · tras la 021 | Integración | Hecha (CA-RC022-2 cumplido con un mod en la primera carga, medido el 2026-12-06; varios mods, TD-120) | 0007 |
 | 023 | [Parámetros sueltos y fallos del cargador](../stories/registro-de-contenido/historia-023-parametros-sueltos-y-fallos-del-cargador.md) · M · antes de bucle-y-hash 004 | Integración | Hecha | 0007 |
 | 024 | [Deuda de los recorridos de esquema](../stories/registro-de-contenido/historia-024-deuda-de-recorridos-de-esquema.md) · M · deuda, tras la 020 | Lógica | Hecha | 0007 |
 | 025 | [Deuda de capas y cantidades](../stories/registro-de-contenido/historia-025-deuda-de-capas-y-cantidades.md) · M · deuda, tras la 024 | Lógica | Hecha | 0007, 0004 |
@@ -63,7 +63,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 028 | [`$ref` entre archivos de esquema](../stories/registro-de-contenido/historia-028-referencias-entre-esquemas.md) · M | Lógica | Hecha | 0007 |
 | 029 | [Marca de tasa o duración](../stories/registro-de-contenido/historia-029-marca-obligatoria-de-tasa-o-duracion.md) · M | Lógica | Hecha | 0007, 0004 |
 | 030 | [Preguntar si un ID existe](../stories/registro-de-contenido/historia-030-preguntar-si-un-id-existe.md) · S · deuda | Lógica | Hecha | 0007 |
-| 031 | [Medida de carga con varios mods](../stories/registro-de-contenido/historia-031-medida-de-carga-con-varios-mods.md) · S · deuda | Integración | Lista | 0007 |
+| 031 | [Medida de carga con varios mods](../stories/registro-de-contenido/historia-031-medida-de-carga-con-varios-mods.md) · S · deuda | Integración | Hecha | 0007 |
 | 032 | [Errores de carga en inglés](../stories/registro-de-contenido/historia-032-errores-de-carga-en-ingles.md) · S · migración ADR-0026 (M-1) | Lógica | Hecha | 0026 |
 | 033 | [Cabecera `schema_version`](../stories/registro-de-contenido/historia-033-cabecera-schema-version.md) · S · migración (M-2) | Lógica | Hecha | 0026 |
 | 034 | [Marcas de esquema en inglés](../stories/registro-de-contenido/historia-034-marcas-de-esquema-en-ingles.md) · M · migración (M-3) | Lógica | Hecha | 0026, 0007 |

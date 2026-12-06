@@ -6,18 +6,18 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 |---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 31 | 7 (4) | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 32 | 6 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 1 | 14 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 8 | 19 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 10 | 5 | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 11 | 4 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 3 | 18 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 1 | 19 | 2 | Lista |
-| **Total** | | | **246** | **89** | **147 (6)** | **12** | |
+| **Total** | | | **246** | **91** | **145 (6)** | **12** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
