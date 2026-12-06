@@ -63,7 +63,7 @@ public class DeathRiskTests
     [Fact]
     public void DailyChance_FullDay_IsTheYearlyRiskOver365Point25DaysTimesTheDay()
     {
-        var chance = Build(health: "50").DailyChance(Someone, new Ratio(30, 1), new Ratio(24351, 4000));
+        var chance = Build(health: "50").DailyChance(Someone, new Ratio(30, 1), new Ratio(487, 80));
 
         Assert.Equal(0.00005, ToDouble(chance), Tolerance);
     }
@@ -71,7 +71,7 @@ public class DeathRiskTests
     [Fact]
     public void DailyChance_PartialFirstDay_ScalesWithItsNaturalDays()
     {
-        var chance = Build(health: "50").DailyChance(Someone, new Ratio(30, 1), new Ratio(73_053, 16_000));
+        var chance = Build(health: "50").DailyChance(Someone, new Ratio(30, 1), new Ratio(1_461, 320));
 
         Assert.Equal(0.0000375, ToDouble(chance), Tolerance);
     }
@@ -79,7 +79,7 @@ public class DeathRiskTests
     [Fact]
     public void DailyChance_RiskOf100_IsCappedAtOne()
     {
-        var chance = Build(health: "50", extra: "100").DailyChance(Someone, new Ratio(30, 1), new Ratio(24351, 4000));
+        var chance = Build(health: "50", extra: "100").DailyChance(Someone, new Ratio(30, 1), new Ratio(487, 80));
 
         Assert.Equal(new Ratio(1, 1), chance);
     }
