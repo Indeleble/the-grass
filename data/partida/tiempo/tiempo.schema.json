@@ -6,7 +6,7 @@
   "required": ["paso_mundo_s", "pasos_por_s_max", "dias_por_estacion", "hora_inicio_h"],
   "properties": {
     "$schema": { "type": "string" },
-    "version_esquema": { "const": 1 },
+    "schema_version": { "const": 1 },
     "paso_mundo_s": {
       "description": "It must also divide 1800, which the loader checks.",
       "type": "integer",

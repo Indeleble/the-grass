@@ -2,7 +2,7 @@
 // Speeds, day bands and options belong to the presentation.
 {
   "$schema": "tiempo.schema.json",
-  "version_esquema": 1,
+  "schema_version": 1,
 
   // World seconds of one step (ADR-0002 D1). Saved with the game; mods do not change it.
   "paso_mundo_s": 60,
