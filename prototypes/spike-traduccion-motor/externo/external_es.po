@@ -1,0 +1,8 @@
+# SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿carga Godot un .po fuera de res://? / Fecha: 2026-12-06
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "ui.spike.external"
+msgstr "Cargado desde fuera de res://"
