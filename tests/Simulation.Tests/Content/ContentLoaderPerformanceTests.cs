@@ -51,11 +51,11 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
 
     // CA-RC022-2
     [Fact(Explicit = true)]
-    public void Mod_PlainSchema() => MeasureMod(branched: false);
+    public void Mod_PlainSchema() => MeasureMods(1, branched: false);
 
     // CA-RC022-2
     [Fact(Explicit = true)]
-    public void Mod_BranchedSchema() => MeasureMod(branched: true);
+    public void Mod_BranchedSchema() => MeasureMods(1, branched: true);
 
     // TD-120: what each mod adds when several are loaded (story 031).
     [Fact(Explicit = true)]
@@ -76,9 +76,6 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
     [Fact(Explicit = true)]
     public void TenMods_BranchedSchema() => MeasureMods(10, branched: true);
 
-    private static void MeasureMods(int count, bool branched) =>
-        throw new NotImplementedException($"{count} mods, branched {branched}");
-
     private void MeasureBaseGame(bool branched)
     {
         WriteBaseGame(branched);
@@ -91,11 +88,10 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
         Assert.True(rounds.Max() < MaximumBaseMilliseconds, $"slowest load: {rounds.Max():F0} ms");
     }
 
-    private void MeasureMod(bool branched)
+    private void MeasureMods(int count, bool branched)
     {
         WriteBaseGame(branched);
-        var resources = ModFile(Resources, ResourceChanges());
-        var recipes = ModFile(Recipes, RecipeChanges());
+        var mods = Enumerable.Range(0, count).Select(ModSources).ToList();
 
         var without = new List<double>();
         var added = new List<double>();
@@ -103,19 +99,30 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
         {
             var (baseLoad, _) = Time(() => Loader([]).LoadWithMods());
 
-            // The files of the mod are read inside the measure: it is part of what the mod costs.
-            var (modded, loaded) = Time(() => Loader([ReadMod(resources, recipes)]).LoadWithMods());
+            // The files of the mods are read inside the measure: it is part of what they cost.
+            var (modded, loaded) = Time(() => Loader([.. mods.Select((files, index) => ReadMod(index, files))]).LoadWithMods());
 
             Assert.Empty(loaded.WithError.SelectMany(layer => layer.Errors).Take(5));
             without.Add(baseLoad);
             added.Add(modded - baseLoad);
         }
 
+        var perMod = added.Select(milliseconds => milliseconds / count).ToList();
         var changes = 2 * (AddedPerTable + PatchedPerTable);
         Report($"load without mods, branched {branched}", without);
-        Report($"added by a mod of {changes} changes, branched {branched}", added);
-        Assert.True(added.Max() < MaximumModMilliseconds, $"slowest mod: {added.Max():F0} ms");
+        Report($"added by {count} mods of {changes} changes each, branched {branched}", added);
+        Report($"added per mod ({count} mods), branched {branched}", perMod);
+
+        // Judged with the first load, as at startup (decision of 2026-12-05).
+        Assert.True(perMod[0] < MaximumModMilliseconds, $"first load, per mod: {perMod[0]:F0} ms");
     }
+
+    // Each mod adds its own entries and patches a different slice of the base game.
+    private static ModSource[] ModSources(int index) =>
+    [
+        ModFile(Resources, index, ResourceChanges(index)),
+        ModFile(Recipes, index, RecipeChanges(index)),
+    ];
 
     private static (double Milliseconds, T Result) Time<T>(Func<T> load)
     {
@@ -150,19 +157,26 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
                        { "resource": "resource_{{(index + 1) % EntriesPerTable}}", "mass_kg": 0.5 } ] }
         """;
 
-    private static IEnumerable<(LayerOperation Operation, string Entry)> ResourceChanges() =>
-        Enumerable.Range(EntriesPerTable, AddedPerTable)
-            .Select(index => (LayerOperation.Add, Resource(index)))
-            .Concat(Enumerable.Range(0, PatchedPerTable)
-                .Select(index => (LayerOperation.Patch, $$"""{ "id": "resource_{{index}}", "mass_kg": 3 }""")));
+    private static IEnumerable<int> AddedIds(int mod) =>
+        Enumerable.Range(EntriesPerTable + (mod * AddedPerTable), AddedPerTable);
 
-    private static IEnumerable<(LayerOperation Operation, string Entry)> RecipeChanges() =>
-        Enumerable.Range(EntriesPerTable, AddedPerTable)
-            .Select(index => (LayerOperation.Add, Recipe(index % EntriesPerTable)
-                .Replace($"recipe_{index % EntriesPerTable}\"", $"recipe_{index}\"", StringComparison.Ordinal)))
-            .Concat(Enumerable.Range(0, PatchedPerTable).Select(index => (
+    private static IEnumerable<int> PatchedIds(int mod) =>
+        Enumerable.Range(mod * PatchedPerTable, PatchedPerTable).Select(id => id % EntriesPerTable);
+
+    private static IEnumerable<(LayerOperation Operation, string Entry)> ResourceChanges(int mod) =>
+        AddedIds(mod)
+            .Select(id => (LayerOperation.Add, Resource(id)))
+            .Concat(PatchedIds(mod)
+                .Select(id => (LayerOperation.Patch, $$"""{ "id": "resource_{{id}}", "mass_kg": 3 }""")));
+
+    // The first mod adds resource_<EntriesPerTable>, which every patched recipe asks for.
+    private static IEnumerable<(LayerOperation Operation, string Entry)> RecipeChanges(int mod) =>
+        AddedIds(mod)
+            .Select(id => (LayerOperation.Add, Recipe(id % EntriesPerTable)
+                .Replace($"recipe_{id % EntriesPerTable}\"", $"recipe_{id}\"", StringComparison.Ordinal)))
+            .Concat(PatchedIds(mod).Select(id => (
                 LayerOperation.Patch,
-                $$"""{ "id": "recipe_{{index}}", "inputs": [ { "resource": "resource_{{EntriesPerTable}}", "mass_kg": 2 } ] }""")));
+                $$"""{ "id": "recipe_{{id}}", "inputs": [ { "resource": "resource_{{EntriesPerTable}}", "mass_kg": 2 } ] }""")));
 
     private static string ResourceFields(bool branched)
     {
@@ -216,15 +230,15 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
           ] }
         """;
 
-    private static ModSource ModFile(string table, IEnumerable<(LayerOperation Operation, string Entry)> changes)
+    private static ModSource ModFile(string table, int mod, IEnumerable<(LayerOperation Operation, string Entry)> changes)
     {
         var list = changes.ToList();
         var text = new StringBuilder("[\n").AppendJoin(",\n", list.Select(change => change.Entry)).Append("\n]");
-        return new ModSource(table, $"{Mod}_{table}.jsonc", text.ToString(), [.. list.Select(change => change.Operation)]);
+        return new ModSource(table, $"{Mod}_{mod}_{table}.jsonc", text.ToString(), [.. list.Select(change => change.Operation)]);
     }
 
-    private static SourcedLayer ReadMod(params ModSource[] files) =>
-        new(Mod, [.. files.SelectMany(source =>
+    private static SourcedLayer ReadMod(int mod, ModSource[] files) =>
+        new($"{Mod}_{mod}", [.. files.SelectMany(source =>
         {
             Assert.True(JsoncReader.TryRead(source.File, source.Text, out var document, out var error), error?.ToString());
             var file = new ContentFile(source.File, document);
