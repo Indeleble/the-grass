@@ -1,0 +1,60 @@
+# Historia 024: Guardado del ciclo de vida
+
+> **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/ciclo-de-vida-024-guardado-del-ciclo-de-vida
+> **Versión del manifiesto**: 2026-12-06b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 1, requisito 19, caso 16
+**Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-63, CA-61, CA-90
+**Requisitos**: TR-ciclo-006, TR-ciclo-003
+**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D1, D11
+**Resumen del ADR**: todo sistema con estado implementa `ISavableState` con `StateVersion` y test exportar → importar; `ImportState` valida y rechaza, `RebuildDerived` reconstruye; un ID ausente se migra o se rechaza con la lista.
+**Versión del ADR**: 2026-12-02
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la sección de este sistema lleva fichas (con sexo, orientación y nombre), parejas, gestaciones (con su fecha de parto), viudedad, pendientes y siguiente id; los IDs de contenido (especies, causas) como ordinal sobre lista de IDs de texto; valores nuevos de un mod mandan desde la carga para lo que se cree después.
+- Prohibido: recalcular sexo, orientación o nombre al cargar; cambiar la fecha de parto de una gestación al cargar una tabla distinta.
+- Límite: tamaño proporcional a las fichas (miles de fallecidos); sin impacto en la parada del guardado más allá de lo que fije ADR-0012 D9.
+
+## Criterios de aceptación
+- [ ] CA-63: GIVEN la ficha de un colono (id, nombre, sexo, orientación, nacimiento, padres, pareja, gestación, estado, causa, sitio funerario, árbol pendiente) y el siguiente id WHEN se guarda y se carga THEN el estado es idéntico y la partida da el mismo hash.
+- [ ] CA-90: GIVEN una partida guardada y un mod que cambia `female_probability`, los pesos y las listas WHEN se carga THEN los colonos existentes conservan sexo, orientación y nombre y los nuevos usan los valores del mod.
+- [ ] CA-61: GIVEN el mismo estado y un `data/` con otra tabla de riesgo WHEN se carga THEN el riesgo cambia desde la carga y las gestaciones en curso conservan su fecha de parto.
+- [ ] Un ID de especie o de causa ausente al cargar se rechaza con la lista o se migra por alias (D11).
+
+## Notas de implementación
+- Test «exportar → importar → exportar» con bytes iguales y doble ejecución del hash; sin sitio funerario ni pendientes hasta que existan 019 a 021 (el esquema los deja previstos y vacíos).
+- `StateVersion` nace en 1; en el MVP el formato puede cambiar sin compatibilidad (ADR-0012 D10).
+
+## Fuera de alcance
+- El resto de secciones del guardado y el formato de archivo (guardado-y-carga).
+
+## Archivos
+- src/Simulation/Settlers/Lifecycle/LifecycleSavableState.cs
+- src/Simulation/Settlers/Lifecycle/LifecycleStateCodec.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/LifecycleSaveTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test (sin SimCli: desviación anotada).
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 004, 016, 017; `production/stories/guardado-y-carga/` (001, 002)
+- Desbloquea: 025
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
