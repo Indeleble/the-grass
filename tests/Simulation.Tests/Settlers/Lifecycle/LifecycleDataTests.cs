@@ -176,8 +176,7 @@ public sealed class LifecycleDataTests : IDisposable
         Assert.Equal(LoadBase().Hash, LoadBase().Hash);
     }
 
-    private static ContentSet LoadBase() =>
-        new ContentLoader(DataFolderTests.Find(), [], [], parameters: [LifecycleDataBindings.Lifecycle]).Load();
+    private static ContentSet LoadBase() => DataFolderTests.LoadBaseGame();
 
     private static decimal[][] Pairs(string list, string first, string second) =>
         [.. Base()[list]!.AsArray().Select(pair => new[]

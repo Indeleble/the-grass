@@ -1,7 +1,7 @@
 # Historia 001: Datos de ciclo de vida (tablas y parámetros)
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: En curso (INCOMPLETE: un test ajeno rojo, ver Evidencias)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -55,6 +55,14 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story):
 `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleDataTests"`: los tests de `LifecycleDataTests` fallan, los de datos porque `data/settlers/lifecycle/lifecycle.jsonc` no existe y los de carga con `System.NotImplementedException : The method or operation is not implemented.` (el binding mínimo solo tiene la firma).
 **Verde final** (lo rellena /dev-story):
+INCOMPLETE — bloqueada por la principal. `dotnet test TheGrass.sln`: 2651 pasan, 1 falla; build 0 warnings; `dotnet format --verify-no-changes` OK. Los 21 tests de `LifecycleDataTests` pasan. El que falla es `WorldTimeDataTests.Binding_Names_AreTheEnglishOnes` (línea 70-71): carga todo `data/` con solo `WorldTimeBinding.Parameters`, así que rechaza el `lifecycle.jsonc` nuevo con «no loader reads this file». Se arregla con una línea en ese test (añadir `LifecycleDataBindings.Lifecycle` a `parameters:`), que está fuera de las rutas reclamadas y solo se permitió editar `DataFolderTests`.
+
+## Desviaciones y decisiones propias
+- Binding mínimo en `tests/Simulation.Tests/Settlers/Lifecycle/LifecycleDataBindings.cs` y no en `src/`: `ParameterBinding` vive en `src/Content` (no reclamado) y `Simulation` no puede referenciar `Content`. La 003 decide dónde va el binding definitivo. [PREGUNTA: aplicada la recomendada — binding de prueba]
+- Las edades de fin de infancia y adolescencia son `childhood_end_age_years` y `adolescence_end_age_years`; las etapas solo llevan `id` y `work_capacity` (la especificación listaba además `edad_inicio_anios` por etapa: dos dueños para el mismo número). [PREGUNTA: aplicada la recomendada]
+- Glosario (lo escribe la principal), términos que faltan: etapas `stages` (`childhood`, `adolescence`, `adulthood`, `maturity`, `old_age`), `work_capacity`, `mortality_by_age`, `rate_per_year`, `age_years`, `fertility`, `health_reference_points`, `health_risk_slope`, `health_factor_min/max`, `deprivation_risk_factor`, `pair_formation_rate_per_year`, `pair_min_age_years`, `pair_max_age_gap_years`, `widowhood_wait_years`, `conception_rate_per_year`, `gestation_natural_days`, `postpartum_wait_years`, `funerary_species`, `funerary_min_viability`, `poplar`, `tamarisk`.
+- Los campos «por año» (`_years`, `_per_year`) no entran en la lista de sufijos de tiempo de `SchemaConventions` (`_s`, `_h`, `_day`, `_days`), así que no llevan `x-flow`; `gestation_natural_days` sí (`x-flow: false`).
+- Soak: no hay SimCli y solo cambian datos; desviación permitida.
 
 ## Dependencias
 - Depende de: `production/stories/registro-de-contenido/` (esquema y validación de `data/`, ADR-0007); permiso del usuario para la carpeta `data/settlers/lifecycle/`

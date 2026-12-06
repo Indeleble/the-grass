@@ -1,5 +1,5 @@
-using System;
 using TheGrass.Content;
+using TheGrass.Simulation.Content;
 
 namespace TheGrass.Simulation.Tests.Settlers.Lifecycle;
 
@@ -13,5 +13,12 @@ internal static class LifecycleDataBindings
 
     internal const string DataPath = "settlers/lifecycle/lifecycle.jsonc";
 
-    internal static ParameterBinding Lifecycle => throw new NotImplementedException();
+    internal static ParameterBinding Lifecycle =>
+        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => new ValidatedFile(root.Value.ToJsonString()));
+
+    /// <summary>The file as it was validated; its text is what the content hash sees.</summary>
+    private sealed record ValidatedFile(string Json) : IContentRecord
+    {
+        public void WriteCanonical(ContentHashWriter writer) => writer.WriteText(Json);
+    }
 }
