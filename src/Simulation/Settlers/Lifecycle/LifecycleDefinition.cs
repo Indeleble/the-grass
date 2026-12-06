@@ -28,5 +28,19 @@ public sealed record LifecycleDefinition(
     OrientationWeights Orientation,
     FuneraryRules Funerary) : IContentRecord
 {
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteStages(Stages);
+        writer.WriteRatios(ChildhoodEndAgeYears, AdolescenceEndAgeYears);
+        writer.WritePoints(MortalityByAge);
+        writer.WriteRatios(Health.ReferencePoints, Health.Slope, Health.FactorMin, Health.FactorMax, DeprivationRiskFactor);
+        writer.WriteRatios(Pairs.FormationRatePerYear, Pairs.MinAgeYears, Pairs.MaxAgeGapYears, Pairs.WidowhoodWaitYears);
+        writer.WriteRatios(Conception.RatePerYear, Conception.GestationNaturalDays, Conception.PostpartumWaitYears);
+        writer.WritePoints(FemaleFertilityByAge);
+        writer.WritePoints(MaleFertilityByAge);
+        writer.WriteRatios(FemaleProbability, Orientation.Heterosexual, Orientation.Homosexual, Orientation.Bisexual);
+        writer.WriteRatio(Funerary.MinViability);
+        writer.WriteTexts(Funerary.Species);
+    }
 }

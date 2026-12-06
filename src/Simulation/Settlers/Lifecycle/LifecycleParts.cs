@@ -41,5 +41,57 @@ public sealed record OrientationWeights(Ratio Heterosexual, Ratio Homosexual, Ra
 public sealed record SettlerNames(
     IReadOnlyList<string> Female, IReadOnlyList<string> Male, IReadOnlyList<string> Neutral) : IContentRecord
 {
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteTexts(Female);
+        writer.WriteTexts(Male);
+        writer.WriteTexts(Neutral);
+    }
+}
+
+/// <summary>How the parts of the definition write themselves into the hash of the content.</summary>
+internal static class LifecycleHashing
+{
+    internal static void WriteRatio(this ContentHashWriter writer, Ratio value)
+    {
+        writer.WriteInteger(value.Numerator);
+        writer.WriteInteger(value.Denominator);
+    }
+
+    internal static void WriteTexts(this ContentHashWriter writer, IReadOnlyList<string> texts)
+    {
+        writer.WriteInteger(texts.Count);
+        foreach (var text in texts)
+        {
+            writer.WriteText(text);
+        }
+    }
+
+    internal static void WriteRatios(this ContentHashWriter writer, params Ratio[] values)
+    {
+        foreach (var value in values)
+        {
+            writer.WriteRatio(value);
+        }
+    }
+
+    internal static void WritePoints(this ContentHashWriter writer, IReadOnlyList<AgePoint> points)
+    {
+        writer.WriteInteger(points.Count);
+        foreach (var point in points)
+        {
+            writer.WriteRatios(point.AgeYears, point.Value);
+        }
+    }
+
+    internal static void WriteStages(this ContentHashWriter writer, IReadOnlyList<LifeStage> stages)
+    {
+        writer.WriteInteger(stages.Count);
+        foreach (var stage in stages)
+        {
+            writer.WriteInteger((int)stage.Id);
+            writer.WriteRatio(stage.WorkCapacity);
+        }
+    }
 }
