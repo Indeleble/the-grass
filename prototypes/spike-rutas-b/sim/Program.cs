@@ -21,6 +21,9 @@ public static class Program
             case "rutas-conect": Rutas.Bench.Conect(a, p, log); break;
             case "rutas-jornada": Rutas.Bench.Jornada(a, p, log); break;
             case "rutas-hilos": Rutas.Bench.Hilos(a, p, log); break;
+            case "rutasb-micro": Rutas.Bench2.Micro(a, p, log); break;
+            case "rutasb-dia": Rutas.Bench2.Dia(a, p, log); break;
+            case "rutasb-guardar": Rutas.Bench2.Guardar(a, p, log); break;
             default: log.Line("commands: gen rutas-micro rutas-campo rutas-conect rutas-jornada rutas-hilos"); break;
         }
         return 0;

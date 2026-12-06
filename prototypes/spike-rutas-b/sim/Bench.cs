@@ -11,6 +11,7 @@ public enum Alg { A, Aw, C, Cw }
 public sealed class Env
 {
     public Nav G = null!; public Colony C = null!; public Sectors S = null!; public RP Rp = null!;
+    public List<int> NewRoad = new(), Bridges = new();   // SP-6b
 }
 
 public static class Bench

@@ -9,7 +9,26 @@ public sealed class Colony
     public readonly Nav G; public readonly RP P; public readonly int Cx, Cy;
     public readonly List<int> Home = new(), Work = new(), Comedor = new(), Almacen = new();
     public int RoadCells, BridgeCells, WallFaces;
+    public readonly List<(int x, int y, int s)> Rects = new();   // building footprints (SP-6b: flooded-building check of ADR-0015 D7)
     Xs rng;
+
+    /// <summary>SP-6b: cells of the road finished in the middle of the day (dry, free, not yet road). Not painted here.</summary>
+    public List<int> NewRoadCells()
+    {
+        var g = G; var set = new SortedSet<int>(); double a = P.camino_nuevo_angulo_grados * Math.PI / 180, ux = Math.Cos(a), uy = Math.Sin(a);
+        int t0 = (int)(P.camino_nuevo_desde_m / 2) * 2, t1 = (int)((P.camino_nuevo_desde_m + P.camino_nuevo_largo_m) / 2) * 2;
+        for (int t = t0; t <= t1; t++)
+            for (int j = 0; j < 2; j++)
+                for (int i = 0; i < 2; i++)
+                {
+                    int px = Cx + (int)Math.Round(ux * t / 2.0) + i, py = Cy + (int)Math.Round(uy * t / 2.0) + j;
+                    if ((uint)px >= (uint)g.W || (uint)py >= (uint)g.W) continue;
+                    int c = py * g.W + px; if (g.Road[c] == 0 && g.Occ[c] != 1 && g.WaterDepth[c] <= 0) set.Add(c);
+                }
+        return set.ToList();
+    }
+
+    public List<int> FootbridgeCells() { var l = new List<int>(); for (int c = 0; c < G.N; c++) if (G.Road[c] == 2) l.Add(c); return l; }
 
     public Colony(Nav g, int startCell, ulong seed)
     {
@@ -67,6 +86,7 @@ public sealed class Colony
             int x = Cx + (int)(Math.Cos(a) * r), y = Cy + (int)(Math.Sin(a) * r);
             if (!FreeRect(x, y, size, size)) continue;
             for (int j = y; j < y + size; j++) for (int i = x; i < x + size; i++) { int c = j * g.W + i; g.Occ[c] = 1; g.Slow[c] = 0; }
+            Rects.Add((x, y, size));
             int doorX = x + size / 2, door = (y + size) * g.W + doorX; g.Occ[door] = 2; doors.Add(door);
             // reserve the plot so buildings do not touch
             for (int j = y - 2; j < y + size + 3; j++) for (int i = x - 2; i < x + size + 2; i++) { int c = j * g.W + i; if (g.Occ[c] == 0) g.Occ[c] = 2; }

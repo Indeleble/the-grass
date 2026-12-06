@@ -45,6 +45,37 @@ public sealed class Field
         int v = Gc[ly * FW + lx]; return v == int.MaxValue ? -1 : v;
     }
 
+    /// <summary>SP-6b (D11): builds the field from an immutable copy of its window, never from the live grid.</summary>
+    public static Field? BuildFromCopy(WindowCopy w, int dest, bool to, Heap q, Func<bool>? stop = null)
+    {
+        var f = new Field { Dest = dest, To = to, X0 = w.X0, Y0 = w.Y0, FW = w.FW, FH = w.FH };
+        f.Gc = new int[f.FW * f.FH]; f.Dir = new byte[f.FW * f.FH]; Array.Fill(f.Gc, int.MaxValue);
+        int dx = dest % w.GW, dy = dest / w.GW;
+        q.Clear(); int li0 = (dy - f.Y0) * f.FW + (dx - f.X0); f.Gc[li0] = 0; f.Dir[li0] = 255; q.Push((uint)li0);
+        while (q.Count > 0)
+        {
+            ulong key = q.Pop(); int li = (int)(key & 0xFFFFFF); int gc = f.Gc[li];
+            if ((long)(key >> 24) != gc) continue;
+            f.Settled++;
+            if (stop != null && (f.Settled & 4095) == 0 && stop()) return null;   // discarded: the field went back to pending
+            int lx = li % f.FW, ly = li / f.FW;
+            for (int d = 0; d < 8; d++)
+            {
+                int nlx = lx + Nav.DX[d], nly = ly + Nav.DY[d];
+                if ((uint)nlx >= (uint)f.FW || (uint)nly >= (uint)f.FH) continue;
+                int cost; byte dir;
+                if (to) { int back = (d + 4) & 7; cost = w.Step(nlx, nly, back); dir = (byte)back; }
+                else { cost = w.Step(lx, ly, d); dir = (byte)d; }
+                if (cost == 0) continue;
+                int ni = nly * f.FW + nlx; int ng = gc + cost;
+                if (ng < f.Gc[ni]) { f.Gc[ni] = ng; f.Dir[ni] = dir; q.Push(((ulong)ng << 24) | (uint)ni); }
+            }
+        }
+        return f;
+    }
+
+    public bool SameAs(Field o) => X0 == o.X0 && Y0 == o.Y0 && FW == o.FW && FH == o.FH && Gc.AsSpan().SequenceEqual(o.Gc) && Dir.AsSpan().SequenceEqual(o.Dir);
+
     /// <summary>Writes the cells of the route (origin first) into path.</summary>
     public void Extract(Nav g, int c, List<int> path)
     {

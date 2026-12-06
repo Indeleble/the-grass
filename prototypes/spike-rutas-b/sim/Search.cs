@@ -105,29 +105,43 @@ public sealed class Searcher
     }
 
     // ---------- option C: corridor from the region graph ----------
+    public long RegionExpanded;
+    readonly List<int> corrTmp = new();
+
     /// <summary>A* over the region graph; marks the sectors of the abstract path (dilated) as the corridor. False if no abstract path.</summary>
-    public bool Corridor(Sectors sec, int src, int dst, int dilate)
+    public bool Corridor(Sectors sec, int src, int dst, int dilate) => CorridorList(sec, src, dst, dilate, corrTmp);
+
+    /// <summary>A* over the region graph with canonical ties (key (f, seed cell); parent changes only on strict improvement, or on equal g
+    /// with a smaller seed); writes the dilated sectors of the abstract path into outSectors (unique) and stamps them. False if no path.</summary>
+    public bool CorridorList(Sectors sec, int src, int dst, int dilate, List<int> outSectors)
     {
+        outSectors.Clear();
         int ra = sec.RegionOf(src), rb = sec.RegionOf(dst); if (ra < 0 || rb < 0) return false;
         if (rG.Length < sec.RCount) { rG = new int[sec.RCap]; rStamp = new int[sec.RCap]; rPar = new int[sec.RCap]; }
         if (SecStamp.Length != sec.NS) SecStamp = new int[sec.NS];
         secShift = sec.Shift; secW = sec.SW; rGen++; SecGen++; rQ.Clear();
-        int bx = sec.RCx[rb], by = sec.RCy[rb];
-        rStamp[ra] = rGen; rG[ra] = 0; rPar[ra] = -1; rQ.Push(((ulong)RH(sec, ra, bx, by) << 24) | (uint)ra);
+        rStamp[ra] = rGen; rG[ra] = 0; rPar[ra] = -1; rQ.Push(((ulong)RH(sec, ra, rb) << 24) | (uint)sec.RSeed[ra]);
         bool found = false;
         while (rQ.Count > 0)
         {
-            ulong key = rQ.Pop(); int r = (int)(key & 0xFFFFFF);
-            if ((long)(key >> 24) != rG[r] + RH(sec, r, bx, by)) continue;
+            ulong key = rQ.Pop(); int r = sec.RegionOf((int)(key & 0xFFFFFF));
+            if ((long)(key >> 24) != rG[r] + RH(sec, r, rb)) continue;
             if (r == rb) { found = true; break; }
-            var adj = sec.Adj[r];
+            RegionExpanded++;
+            var adj = sec.Adj[r]; var adjC = sec.AdjCost[r];
             for (int i = 0; i < adj.Count; i++)
             {
-                int n = adj[i];
-                int dx = Math.Abs(sec.RCx[n] - sec.RCx[r]), dy = Math.Abs(sec.RCy[n] - sec.RCy[r]);
-                int mm = dx > dy ? 2000 * (dx - dy) + 2828 * dy : 2000 * (dy - dx) + 2828 * dx;
-                int ng = rG[r] + (int)(((long)mm * sec.RSlow[n]) >> 10) + 1;
-                if (rStamp[n] != rGen || ng < rG[n]) { rStamp[n] = rGen; rG[n] = ng; rPar[n] = r; rQ.Push(((ulong)(ng + RH(sec, n, bx, by)) << 24) | (uint)n); }
+                int n = adj[i]; int ec;
+                if (sec.Mode == EdgeMode.Centroid)
+                {
+                    int dx = Math.Abs(sec.RCx[n] - sec.RCx[r]), dy = Math.Abs(sec.RCy[n] - sec.RCy[r]);
+                    int mm = dx > dy ? 2000 * (dx - dy) + 2828 * dy : 2000 * (dy - dx) + 2828 * dx;
+                    ec = (int)(((long)mm * sec.RSlow[n]) >> 10) + 1;
+                }
+                else ec = adjC[i];
+                int ng = rG[r] + ec;
+                if (rStamp[n] != rGen || ng < rG[n]) { rStamp[n] = rGen; rG[n] = ng; rPar[n] = r; rQ.Push(((ulong)(ng + RH(sec, n, rb)) << 24) | (uint)sec.RSeed[n]); }
+                else if (ng == rG[n] && sec.RSeed[r] < sec.RSeed[rPar[n]]) rPar[n] = r;   // canonical parent among equal g
             }
         }
         if (!found) return false;
@@ -135,16 +149,38 @@ public sealed class Searcher
         {
             int s = sec.RSec[r], sx = s % secW, sy = s / secW;
             for (int j = Math.Max(0, sy - dilate); j <= Math.Min(secW - 1, sy + dilate); j++)
-                for (int i = Math.Max(0, sx - dilate); i <= Math.Min(secW - 1, sx + dilate); i++) SecStamp[j * secW + i] = SecGen;
+                for (int i = Math.Max(0, sx - dilate); i <= Math.Min(secW - 1, sx + dilate); i++)
+                {
+                    int k = j * secW + i; if (SecStamp[k] == SecGen) continue;
+                    SecStamp[k] = SecGen; outSectors.Add(k);
+                }
         }
         return true;
     }
 
-    long RH(Sectors sec, int r, int bx, int by)
+    /// <summary>Stamps a precomputed corridor (phase 2 of the batch uses the corridor computed in phase 1).</summary>
+    public void StampList(Sectors sec, List<int> sectors)
     {
-        int dx = Math.Abs(sec.RCx[r] - bx), dy = Math.Abs(sec.RCy[r] - by);
-        long mm = dx > dy ? 2000L * (dx - dy) + 2828L * dy : 2000L * (dy - dx) + 2828L * dx;
-        return (mm * sec.SlowMin) >> 10;
+        if (SecStamp.Length != sec.NS) SecStamp = new int[sec.NS];
+        secShift = sec.Shift; secW = sec.SW; SecGen++;
+        foreach (int k in sectors) SecStamp[k] = SecGen;
+    }
+
+    public void StampSectors(Sectors sec, int s1, int s2)
+    {
+        if (SecStamp.Length != sec.NS) SecStamp = new int[sec.NS];
+        secShift = sec.Shift; secW = sec.SW; SecGen++; SecStamp[s1] = SecGen; SecStamp[s2] = SecGen;
+    }
+
+    long RH(Sectors sec, int r, int rb)
+    {
+        if (sec.Mode == EdgeMode.Centroid)
+        {
+            int dx = Math.Abs(sec.RCx[r] - sec.RCx[rb]), dy = Math.Abs(sec.RCy[r] - sec.RCy[rb]);
+            long mm = dx > dy ? 2000L * (dx - dy) + 2828L * dy : 2000L * (dy - dx) + 2828L * dx;
+            return (mm * sec.SlowMin) >> 10;
+        }
+        return G.Octile(sec.RRep[r], sec.RRep[rb]);   // admissible for the exact edge costs
     }
 
     // ---------- option B: JPS on a blocked-cell mask, uniform cost (mm) ----------
