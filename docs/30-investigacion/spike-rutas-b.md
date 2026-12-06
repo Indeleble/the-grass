@@ -55,6 +55,12 @@ Reglas de medida: Release, .NET 8, calentamiento (un día entero sin medir en el
 
 Lo que no está en la lista va a «Pendiente».
 
+**Cambios a la lista antes de medir** (2026-12-06, tras las pruebas de humo del prototipo, sin tocar ningún criterio):
+1. Comprobación 5: se añaden los retrasos {60, 90, 120, 180} y la variante con 4 hilos de fondo para campos (30, 60, 90). Motivo: un campo de 1 km tarda ≈ 150 ms y tras el cierre del día se rehacen los 12; con 2 hilos de fondo eso son ≈ 1 s reales, ≈ 120 pasos a 50x, fuera de la lista inicial.
+2. Comprobación 2: se añade un **control negativo** (la caché se vacía solo por transitabilidad, la regla de SP-6) y una **validación directa** (cada acierto de caché se compara con una búsqueda nueva). Sirven para saber si la prueba de guardar y cargar es sensible.
+3. Comprobación 3: la variante de trabajo O(1) usa como unidad la cota inferior de un sector recto (16 celdas × coste ortogonal mínimo = 17.904 ms); topes {4, 8, 16, 32} en esa unidad.
+4. Comprobación 7: además del pasillo elegido, la jornada con los otros dos modelos de coste de región, como dato.
+
 ## Plan
 1. Copia del prototipo; pasillo con costes de región por sentido y desempate canónico (región A* por (f, celda semilla)). `rutasb-micro` (comprobación 4).
 2. Rejilla de rutas con barro, camino terminado y crecida; listas de D3; invalidación de caché y de campos; copia de ventana; campos en hilos de fondo; cola con tope por trabajo; peticiones de coste; carga de ADR-0015/0028; guardar y cargar.
