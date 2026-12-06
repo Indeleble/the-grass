@@ -14,7 +14,7 @@ origen: sesión en paralelo adr-guardado (sin usuario delante)
 ADR-0012 D7 decide que un guardado se escribe en un temporal y se renombra, pero no dónde vive el archivo, cómo se llama, qué pasa con los temporales huérfanos ni en qué ensamblado está el código que comparten `Game` y SimCli. Este ADR presenta las alternativas; **el usuario eligió el 2026-12-05 la recomendada en todos los puntos**. Sigue en borrador: falta su revisión y aprobación.
 
 ## Fecha de la decisión
-2026-12-05 (respuestas del usuario a las preguntas del borrador). Aprobación pendiente.
+2026-12-05 (respuestas del usuario a las preguntas del borrador, rondas segunda, cuarta y quinta). Aprobación pendiente.
 
 ## Última verificación
 2026-12-05, frente a la especificación `partida/guardado` (reglas 3, 8, 14, 23 y 24; casos 8, 9, 10, 11 y 14), ADR-0012 (D7, interfaces y pautas), ADR-0011 y el manifiesto de control (versión 2026-12-05).
@@ -85,7 +85,7 @@ Las opciones descartadas, con sus consecuencias, están en «Alternativas consid
   3. Fuera los espacios de los extremos y los puntos y espacios finales; fuera los puntos iniciales.
   4. Los nombres reservados de Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, solos o seguidos de punto) reciben un prefijo `_`.
   5. Recorte a un tope en bytes UTF-8 sin partir un carácter (propuesta: 200 con sufijo y extensión, para dejar sitio al sufijo temporal dentro de 255).
-  6. Si queda vacío, `game`. [PREGUNTA: aplicada la recomendada `game` (antes `partida`): es un nombre de archivo que pone el código, no el jugador, y «partida» es `game` en inglés (ADR-0026)]
+  6. Si queda vacío, `game`. [decisión del usuario, 2026-12-05, «Quinta ronda», A10: `game` (antes `partida`)] Es un nombre de archivo que pone el código, no el jugador, y «partida» es `game` en inglés (ADR-0026).
 - **Colisión** (sin distinguir mayúsculas): ` (2)`, ` (3)`… antes de la extensión.
 - **Guardar sobre un guardado existente** (guardado actual, «Sustituir», caso 9) reutiliza la ruta de ese archivo; no se deriva de nuevo.
 - **Crear un guardado nuevo** nunca pisa un archivo: si el nombre aparece entre la elección y el renombrado, el guardado falla.
@@ -246,10 +246,10 @@ Sin subagentes (instrucción de la sesión); revisión propia.
 C2 con `saves`, N1 con `.tgsave`, E1 borrando al momento el temporal propio, L1, A1 y solo Windows comprobado en el MVP.
 
 ## Decisión del usuario
-Respondidas las nueve preguntas el 2026-12-05, todas con la opción recomendada (`production/informes/decisiones-2026-12-05.md`, «Segunda ronda», A1 a A9). Después, el mismo día, la subcarpeta (A2) pasó de `partidas` a `saves` («Cuarta ronda», A2'). Responder no aprueba el ADR: **sigue en borrador** hasta su revisión y aprobación.
+Respondidas las nueve preguntas el 2026-12-05, todas con la opción recomendada (`production/informes/decisiones-2026-12-05.md`, «Segunda ronda», A1 a A9). Después, el mismo día, la subcarpeta (A2) pasó de `partidas` a `saves` («Cuarta ronda», A2') y el nombre de archivo de reserva quedó en `game` («Quinta ronda», A10). Responder no aprueba el ADR: **sigue en borrador** hasta su revisión y aprobación.
 
 ## Preguntas abiertas
-1. Abierta. [PREGUNTA: aplicada la recomendada] D2, nombre de archivo cuando el saneado queda vacío: `game` (recomendada) / `save` / mantener `partida`.
+Ninguna abierta.
 
 Cerradas:
 1. D1, carpeta (frente a C1 `user://` por defecto, C3 Documentos y C4 junto al ejecutable). [decisión del usuario, 2026-12-05: C2, carpeta de usuario propia]
@@ -261,3 +261,4 @@ Cerradas:
 7. D4, limpieza (frente a L2 antes de guardar, L3 nunca y L4 por antigüedad). [decisión del usuario, 2026-12-05: L1, al arrancar]
 8. D5, ensamblado (frente a A2 `TheGrass.Storage`, A3 `Presentation` y A4 duplicado). [decisión del usuario, 2026-12-05: A1, `Content`, con `src/Content/Saves/`]
 9. Plataformas del MVP (frente a comprobar Windows, Linux y macOS). [decisión del usuario, 2026-12-05: solo Windows se comprueba]
+10. D2, nombre de archivo cuando el saneado queda vacío (frente a `save` y a mantener `partida`). [decisión del usuario, 2026-12-05, «Quinta ronda», A10: `game`]
