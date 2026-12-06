@@ -108,7 +108,11 @@ public sealed partial class PatternValidator
 
     private void CheckBranches(Level level, FormatterRequest request, bool isPlural, bool insidePlural)
     {
-        var arguments = _branches.Parse(request);
+        if (!TryOpenBranches(level, request, out var arguments))
+        {
+            return;
+        }
+
         foreach (var extension in arguments.Extensions)
         {
             level.Report(PatternIssueKind.UnsupportedExtension, request.SourceLiteral.StartIndex, extension.Extension);
@@ -129,6 +133,21 @@ public sealed partial class PatternValidator
         if (!hasOther)
         {
             level.Report(PatternIssueKind.MissingOther, request.SourceLiteral.StartIndex, request.Variable);
+        }
+    }
+
+    private bool TryOpenBranches(Level level, FormatterRequest request, out ParsedArguments arguments)
+    {
+        try
+        {
+            arguments = _branches.Parse(request);
+            return true;
+        }
+        catch (Exception exception) when (exception is MessageFormatterException or ArgumentException)
+        {
+            level.Report(PatternIssueKind.Unparseable, request.SourceLiteral.StartIndex, exception.Message);
+            arguments = null!;
+            return false;
         }
     }
 
