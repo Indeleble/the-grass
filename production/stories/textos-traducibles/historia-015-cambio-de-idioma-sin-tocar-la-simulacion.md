@@ -1,0 +1,65 @@
+# Historia 015: Cambio de idioma sin tocar la simulación
+
+> **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/textos-traducibles-015-cambio-de-idioma-sin-tocar-la-simulacion
+> **Versión del manifiesto**: 2026-12-06c
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), regla 2, «Estados y transiciones»; caso límite 13
+**Pruebas**: `pruebas.md`, CA-02; CA-29 (mecanismo; el historial lo crea la épica de avisos)
+**Requisitos**: TR-idioma-002, TR-avisos-007
+**ADR**: ADR-0027 (aprobado), D3 (cambio sin reiniciar, T7), D6, D10; ADR-0022 (aprobado), D1 y D6 (avisos guardan tipo y parámetros)
+**Resumen del ADR**: al cambiar de idioma `Presentation` cambia de catálogo y recompone sus modelos de vista; los textos no entran en el hash de datos ni en el de estado; el guardado no contiene textos traducidos: avisos e historial guardan tipo y parámetros y se recomponen.
+**Versión del ADR**: 2026-12-05 (notas del 2026-12-06)
+**Ensamblado**: Presentation (`src/Presentation/Text/`)
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: los modelos de vista guardan tipo y parámetros y recomponen al cambiar el idioma; el idioma no entra en el hash ni en el guardado.
+- Prohibido: guardar texto compuesto en un modelo que sobrevive a un cambio de idioma; que `Simulation` conozca el idioma.
+- Límite: la recomposición no pierde foco ni desplazamiento (lo asegura `Game`, historias 018 y 020).
+
+## Criterios de aceptación
+- [ ] CA-02: GIVEN una partida en curso con un aviso abierto y el hash de estado y el de datos calculados WHEN se cambia de idioma (`es` ↔ `en`) THEN el aviso se recompone al instante en el nuevo idioma sin reiniciar, y el hash de estado y el de datos son idénticos antes y después.
+- [ ] Notificación: GIVEN el catálogo WHEN `SelectLanguage` cambia el idioma THEN emite `LanguageChanged` una sola vez, tras cambiar el catálogo; elegir el mismo idioma no emite nada; un suscriptor que lanza una excepción no impide avisar a los demás ni deja el catálogo a medias.
+- [ ] CA-29 (mecanismo): GIVEN un modelo de vista de ejemplo que guarda varias entradas como (clave, `TextArguments`) WHEN cambia el idioma THEN todas se recomponen en el idioma nuevo y ninguna conserva texto del anterior; la prueba usa un modelo de ejemplo de prueba, el historial real lo crea la épica de avisos y debe citar esta historia.
+- [ ] Sin textos en el estado: GIVEN el guardado y el estado de la simulación THEN no contienen ninguna cadena traducida (test de arquitectura: `Simulation` y `ModApi` no referencian `Presentation` ni la librería ICU).
+- [ ] Contrato `RecomposableText`: `Recompose(ITextCatalogue)` devuelve el texto actual desde (clave, argumentos); `default` no existe (clave obligatoria; `ArgumentException` con una clave vacía).
+
+## Notas de implementación
+- El cambio no lo dispara la simulación ni va por un comando; no hay comando de idioma (la especificación: «no hay comandos, y el idioma no entra en el hash ni en el guardado»).
+- El hash se comprueba con las funciones públicas de hash del estado y de datos de las épicas `bucle-y-hash` y `registro-de-contenido` (no se reimplementan).
+
+## Fuera de alcance
+- El historial de avisos (épica de avisos; CA-29).
+- Refrescar los controles del motor (historia 018).
+
+## Archivos
+- src/Presentation/Text/ITextCatalogue.cs (cambia)
+- src/Presentation/Text/TextCatalogue.cs (cambia)
+- src/Presentation/Text/RecomposableText.cs
+- tests/Presentation.Tests/Text/LanguageChangeTests.cs
+- tests/Presentation.Tests/Architecture/NoTextInSimulationTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación. Fronteras: cambio con un aviso en el historial, cambio dos veces seguidas al mismo idioma, suscriptor que se da de baja dentro de la notificación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**:
+- Integración: test xUnit que ejecuta el recorrido (estado → hash → cambio de idioma → hash) y lo hace verde.
+**Fallo inicial** (lo rellena /dev-story): —
+**Verde final** (lo rellena /dev-story): —
+
+## Dependencias
+- Depende de: `historia-006-catalogo-con-respaldo-por-clave.md`, `historia-007-cultura-explicita-y-composicion.md`, `historia-009-cantidades-con-unidad-y-fecha.md`, `historia-014-eleccion-de-idioma.md`
+- Desbloquea: 018
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (no cambia la simulación: se comprueba el hash).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
