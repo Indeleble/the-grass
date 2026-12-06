@@ -60,6 +60,12 @@ INCOMPLETE — bloqueada por la principal. `dotnet test TheGrass.sln`: 2670 pasa
 - Decisiones propias: 30 nombres por lista (el test acepta 25–35); ningún nombre se repite ni dentro de una lista ni entre listas (sin distinguir mayúsculas); los nombres son solo letras (con acentos, apóstrofo o guion); mínimo 18 iniciales distintas A–Z entre las tres listas. El usuario revisa las listas: **pendiente de su revisión de nombres (S8)**; no se cierra como aprobada.
 - Binding de pruebas `LifecycleDataBindings.Names` (`lifecycle_names`), registrado en `DataFolderTests` y `WorldTimeDataTests`.
 
+## Revisión de código
+Fecha: 2026-12-06 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: names.jsonc, names.schema.json, NamesDataTests.cs
+1. `SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish` marca los acentos de los valores de `names.jsonc` como restos de español — Consecuencia: la suite queda roja hasta que el test excluya los valores de ese archivo (ADR-0027 D1: los nombres propios son contenido) — Propuesta: arreglar ahora (la principal; fuera de mis rutas)
+2. Los nombres son una propuesta sin revisar por el usuario (S8): hay nombres neutros como «Dani» o «Cris» que en español pueden sonar a diminutivo de un solo sexo — Consecuencia: el jugador podría deducir mal la orientación (regla 12b) — Propuesta: revisión del usuario
+3. El esquema valida espacios sobrantes con un `pattern`, pero no que los nombres estén en NFC — Consecuencia: un nombre con acento descompuesto parecería distinto al mismo escrito compuesto, y el test de duplicados no lo vería — Propuesta: deuda (disparador: un modder o el usuario pega nombres de otro editor)
+
 ## Dependencias
 - Depende de: `production/stories/registro-de-contenido/` (esquema y validación); permiso del usuario para `data/settlers/lifecycle/`
 - Desbloquea: 003, 005
