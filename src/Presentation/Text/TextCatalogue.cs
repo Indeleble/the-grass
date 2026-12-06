@@ -48,6 +48,8 @@ public sealed class TextCatalogue : ITextCatalogue
     public string Text(TextKey key) =>
         TryResolve(Language, key.Value, out var text) ? text : MissingKey(key.Value);
 
+    public string Format(TextKey key, TextArguments arguments) => throw new NotImplementedException();
+
     public IReadOnlyDictionary<TextKey, string> StaticTexts(string language)
     {
         EnsureKnown(language);

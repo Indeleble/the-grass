@@ -11,5 +11,7 @@ public interface ITextCatalogue
 
     string Text(TextKey key);
 
+    string Format(TextKey key, TextArguments arguments);
+
     IReadOnlyDictionary<TextKey, string> StaticTexts(string language);
 }

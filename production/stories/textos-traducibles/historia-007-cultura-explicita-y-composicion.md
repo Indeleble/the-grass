@@ -1,13 +1,13 @@
 # Historia 007: Cultura explícita y composición con parámetros
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-007-cultura-explicita-y-composicion
+> **Rama**: sesion/dev-texto-validadores
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 3 (normalización del código), 9; caso límite 10
@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación. Fronteras: `count` = 0,
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~MessageComposerTests|FullyQualifiedName~TextCultureTests"` — los 54 tests fallan con `System.NotImplementedException : The method or operation is not implemented.` (firmas vacías de `TextCulture`, `TextArguments`, `MessageComposer` y `TextCatalogue.Format`).
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
