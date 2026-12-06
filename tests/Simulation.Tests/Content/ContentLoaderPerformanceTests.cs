@@ -57,6 +57,28 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
     [Fact(Explicit = true)]
     public void Mod_BranchedSchema() => MeasureMod(branched: true);
 
+    // TD-120: what each mod adds when several are loaded (story 031).
+    [Fact(Explicit = true)]
+    public void TwoMods_PlainSchema() => MeasureMods(2, branched: false);
+
+    [Fact(Explicit = true)]
+    public void TwoMods_BranchedSchema() => MeasureMods(2, branched: true);
+
+    [Fact(Explicit = true)]
+    public void FiveMods_PlainSchema() => MeasureMods(5, branched: false);
+
+    [Fact(Explicit = true)]
+    public void FiveMods_BranchedSchema() => MeasureMods(5, branched: true);
+
+    [Fact(Explicit = true)]
+    public void TenMods_PlainSchema() => MeasureMods(10, branched: false);
+
+    [Fact(Explicit = true)]
+    public void TenMods_BranchedSchema() => MeasureMods(10, branched: true);
+
+    private static void MeasureMods(int count, bool branched) =>
+        throw new NotImplementedException($"{count} mods, branched {branched}");
+
     private void MeasureBaseGame(bool branched)
     {
         WriteBaseGame(branched);
