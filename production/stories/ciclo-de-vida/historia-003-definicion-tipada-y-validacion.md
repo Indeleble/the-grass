@@ -1,7 +1,7 @@
 # Historia 003: Definición tipada y validación de ciclo de vida
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso (INCOMPLETE: el mismo test ajeno rojo de la 002)
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story):
 `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleDefinitionTests"`: los tests de carga de `LifecycleDefinitionTests` fallan con `System.NotImplementedException : The method or operation is not implemented.` (`LifecycleBinding.Parameters()` y `.Names` solo tienen la firma).
 **Verde final** (lo rellena /dev-story):
-`dotnet test TheGrass.sln`: 2698 pasan, 1 falla; build 0 warnings; `dotnet format --verify-no-changes` OK. Los 28 tests de `LifecycleDefinitionTests` pasan. El que falla es `SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish`, por los acentos de `names.jsonc` (ver historia 002); no es de esta historia. Soak: no hay SimCli y la historia solo añade tipos y carga, sin comportamiento de simulación: desviación permitida.
+`dotnet test TheGrass.sln` (2026-12-06, tras arreglar el test ajeno de la 002): 2701 pasan, 0 fallan; `dotnet build` 0 warnings; `dotnet format --verify-no-changes` OK. Los 28 tests de `LifecycleDefinitionTests` pasan. Soak: no hay SimCli y la historia solo añade tipos y carga, sin comportamiento de simulación: desviación permitida.
 
 ## Desviaciones y decisiones propias
 - Encadenada tras la 001 y la 002 sin integrarlas (permiso de la principal; comparten el binding).
@@ -67,7 +67,7 @@ N/A — implementar contra los criterios de aceptación
 - Desbloquea: 004 a 026
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde (falla solo el test ajeno de la 002). El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [x] Si cambia lo visible (N/A): captura con godot-mcp-runtime y revisión por el usuario.
 - [x] /revisar-codigo aprobado (APPROVED WITH SUGGESTIONS).
@@ -82,4 +82,7 @@ Fecha: 2026-12-06 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: Lifecycle
 6. Los términos que faltan en el glosario (lista en la 001) incluyen ahora `female_names`, `male_names`, `neutral_names`, `orientation_weights`, `female_probability` — Consecuencia: nombres derivados sin respaldo canónico — Propuesta: arreglar ahora (la principal los añade al integrar)
 
 ## Notas de cierre
-NO CERRADA: la suite tiene un test ajeno rojo (`SpanishRemnantsTests`, ver 002). Con ese test arreglado y `/story-done`, se cierra sin más cambios.
+**Cerrada**: 2026-12-06 · **Criterios**: 4 de 4 (`LifecycleDefinitionTests`) · **Desviaciones**: sin soak (no hay SimCli; solo tipos y carga); cargador en `src/Content` en lugar de `src/Simulation` (Simulation no referencia Content); `ContentLoadException` en lugar de `InvalidDataException` · **Evidencias**: suite 2701/2701, build 0 warnings, format OK
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencias 1 y 2: deuda con disparador; 3 y 5: descartadas; 4: refactor si se vuelve a tocar; 6: la principal añade los términos al glosario) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- Todos los números como `Ratio`; reglas añadidas (infancia antes que adolescencia, etapas una vez y en orden); lista de especies funerarias inyectada · se queda, 2026-12-06

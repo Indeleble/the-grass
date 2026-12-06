@@ -1,7 +1,7 @@
 # Historia 002: Las tres listas de nombres
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso (INCOMPLETE: un test ajeno rojo y revisión de nombres pendiente)
+> **Estado**: Hecha, pendiente de revisión de nombres (S8: el usuario aún no ha aprobado las listas)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación
 `dotnet test TheGrass.sln --filter "FullyQualifiedName~NamesDataTests"`: los tests de `NamesDataTests` fallan con `System.IO.FileNotFoundException : Could not find file '...\data\settlers\lifecycle
 ames.jsonc'` (aún no existe el archivo ni el esquema).
 **Verde final** (lo rellena /dev-story):
-INCOMPLETE — bloqueada por la principal. `dotnet test TheGrass.sln`: 2670 pasan, 1 falla; build 0 warnings; format OK. Los 17 tests de `NamesDataTests` pasan. Falla `Architecture.SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish`: detecta las letras acentuadas de los nombres propios de `data/settlers/lifecycle/names.jsonc` como «restos de español». ADR-0027 D1 dice que los nombres son contenido de datos y no se traducen, así que el test necesita una excepción para los *valores* de ese archivo (fuera de las rutas reclamadas: `tests/Simulation.Tests/Architecture/SpanishRemnantsTests.cs`). No se rodea con escapes `á`, que dejarían el archivo ilegible para la revisión del usuario.
+Cerrada el 2026-12-06: `dotnet test TheGrass.sln` 2701 pasan, 0 fallan; `dotnet build` 0 warnings; `dotnet format --verify-no-changes` OK. Los 17 tests de `NamesDataTests` pasan. El test ajeno se arregló con `SpanishRemnants.InData` (solo los valores de `female_names`, `male_names` y `neutral_names`; claves, rutas y el resto de `data/` se siguen comprobando), con test antes (114636e) e implementación después (7ea4d18). Antes fallaba `Architecture.SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish`: detecta las letras acentuadas de los nombres propios de `data/settlers/lifecycle/names.jsonc` como «restos de español». ADR-0027 D1 dice que los nombres son contenido de datos y no se traducen, así que el test necesita una excepción para los *valores* de ese archivo (fuera de las rutas reclamadas: `tests/Simulation.Tests/Architecture/SpanishRemnantsTests.cs`). No se rodea con escapes `á`, que dejarían el archivo ilegible para la revisión del usuario.
 
 ## Desviaciones y decisiones propias
 - Encadenada tras la 001 sin integrarla (permiso de la principal; comparten el binding de pruebas `LifecycleDataBindings`).
@@ -62,7 +62,7 @@ INCOMPLETE — bloqueada por la principal. `dotnet test TheGrass.sln`: 2670 pasa
 
 ## Revisión de código
 Fecha: 2026-12-06 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: names.jsonc, names.schema.json, NamesDataTests.cs
-1. `SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish` marca los acentos de los valores de `names.jsonc` como restos de español — Consecuencia: la suite queda roja hasta que el test excluya los valores de ese archivo (ADR-0027 D1: los nombres propios son contenido) — Propuesta: arreglar ahora (la principal; fuera de mis rutas)
+1. `SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish` marca los acentos de los valores de `names.jsonc` como restos de español — Consecuencia: la suite queda roja hasta que el test excluya los valores de ese archivo (ADR-0027 D1: los nombres propios son contenido) — Propuesta: arreglar ahora (la principal; fuera de mis rutas) — RESUELTO el 2026-12-06 (114636e, 7ea4d18)
 2. Los nombres son una propuesta sin revisar por el usuario (S8): hay nombres neutros como «Dani» o «Cris» que en español pueden sonar a diminutivo de un solo sexo — Consecuencia: el jugador podría deducir mal la orientación (regla 12b) — Propuesta: revisión del usuario
 3. El esquema valida espacios sobrantes con un `pattern`, pero no que los nombres estén en NFC — Consecuencia: un nombre con acento descompuesto parecería distinto al mismo escrito compuesto, y el test de duplicados no lo vería — Propuesta: deuda (disparador: un modder o el usuario pega nombres de otro editor)
 
@@ -71,7 +71,13 @@ Fecha: 2026-12-06 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: names.jso
 - Desbloquea: 003, 005
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones (N/A: tipo Datos y no existe SimCli; desviación permitida).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario (N/A).
+- [x] /revisar-codigo aprobado (APPROVED WITH SUGGESTIONS).
+
+## Notas de cierre
+**Cerrada**: 2026-12-06, como «Hecha, pendiente de revisión de nombres» (no aprobada por el usuario) · **Criterios**: 4 de 4 · **Desviaciones**: sin soak (no hay SimCli) · **Evidencias**: `NamesDataTests` (17), suite 2701/2701, build 0 warnings, format OK
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (1 resuelta; 2 revisión del usuario; 3 deuda con disparador) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- 30 nombres por lista, sin repetidos entre listas, solo letras, mínimo 18 iniciales (en `NamesDataTests`) · se queda, 2026-12-06 (a la espera de la revisión de nombres del usuario)
