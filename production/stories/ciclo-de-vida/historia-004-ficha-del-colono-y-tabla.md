@@ -1,13 +1,13 @@
 # Historia 004: Ficha del colono, tabla y hash
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-004-ficha-del-colono-y-tabla
+> **Rama**: sesion/dev-ciclo-004
 > **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 1 y 2, estados «Colono (vital)»
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SettlerTableTests"` — los 13 tests de `SettlerTableTests` fallan (CA-83, CA-17, hash) con `System.NotImplementedException : The method or operation is not implemented.` en `SettlerTable.Add` (firmas sin comportamiento). `Con error! - Con error: 13, Superado: 0, Total: 13`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
