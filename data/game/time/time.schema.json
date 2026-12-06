@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "x-owner": "tiempo",
+  "x-owner": "time",
   "type": "object",
   "additionalProperties": false,
-  "required": ["paso_mundo_s", "pasos_por_s_max", "dias_por_estacion", "hora_inicio_h"],
+  "required": ["world_step_s", "max_steps_per_s", "days_per_season", "start_time_h"],
   "properties": {
     "$schema": { "type": "string" },
     "schema_version": { "const": 1 },
-    "paso_mundo_s": {
+    "world_step_s": {
       "description": "It must also divide 1800, which the loader checks.",
       "type": "integer",
       "minimum": 1,
@@ -15,21 +15,22 @@
       "x-class": "natural",
       "x-flow": false
     },
-    "pasos_por_s_max": {
+    "max_steps_per_s": {
       "description": "The maximum is only that of the 32-bit integer that keeps it.",
       "type": "integer",
       "minimum": 1,
       "maximum": 2147483647,
-      "x-class": "natural"
+      "x-class": "natural",
+      "x-flow": true
     },
-    "dias_por_estacion": {
+    "days_per_season": {
       "type": "integer",
       "minimum": 10,
       "maximum": 90,
       "x-class": "natural"
     },
-    "hora_inicio_h": {
-      "description": "«hh:mm» from 06:00 to 10:00. The loader also checks that it is a multiple of paso_mundo_s.",
+    "start_time_h": {
+      "description": "'hh:mm' from 06:00 to 10:00. The loader also checks that it is a multiple of world_step_s.",
       "type": "string",
       "pattern": "^(0[6-9]:[0-5][0-9]|10:00)$"
     }

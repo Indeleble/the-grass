@@ -218,7 +218,7 @@ public static class SchemaConventions
         return SchemaTree.TextOf(declaredClass) switch
         {
             NaturalClass => endsInSuffix ? ErrorMessages.SuffixOnNaturalField : null,
-            // "_world" in the middle of a natural name is a word, as in "paso_mundo_s".
+            // "world" inside a natural name, as in "world_step_s", is a word: only the final "_world" is the suffix.
             WorldClass when endsInSuffix => null,
             WorldClass => name.Contains(WorldSuffix + "_", StringComparison.Ordinal)
                 ? ErrorMessages.SuffixBeforeUnit
