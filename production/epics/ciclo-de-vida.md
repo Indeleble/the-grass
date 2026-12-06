@@ -52,9 +52,9 @@ Requisitos cubiertos por ADRs aprobados: 7 de 9 propios (TR-ciclo-001 a 003, 005
 | 001 | [Datos: tablas y parámetros](../stories/ciclo-de-vida/historia-001-datos-de-ciclo-de-vida.md) | Datos | Hecha | 0007, 0026 |
 | 002 | [Datos: las tres listas de nombres](../stories/ciclo-de-vida/historia-002-listas-de-nombres.md) | Datos | Hecha (listas aceptadas por el usuario, 2026-12-06) | 0007, 0027 |
 | 003 | [Definición tipada y validación](../stories/ciclo-de-vida/historia-003-definicion-tipada-y-validacion.md) | Lógica | Hecha | 0007 |
-| 004 | [Ficha del colono, tabla y hash](../stories/ciclo-de-vida/historia-004-ficha-del-colono-y-tabla.md) | Lógica | Lista | 0006, 0002 |
-| 005 | [Sexo, orientación y nombre por clave](../stories/ciclo-de-vida/historia-005-sexo-orientacion-y-nombre.md) | Lógica | Lista | 0005 |
-| 006 | [Edad, etapas y capacidad laboral](../stories/ciclo-de-vida/historia-006-edad-etapas-y-capacidad-laboral.md) | Lógica | Lista | 0004 |
+| 004 | [Ficha del colono, tabla y hash](../stories/ciclo-de-vida/historia-004-ficha-del-colono-y-tabla.md) | Lógica | Hecha | 0006, 0002 |
+| 005 | [Sexo, orientación y nombre por clave](../stories/ciclo-de-vida/historia-005-sexo-orientacion-y-nombre.md) | Lógica | Hecha | 0005 |
+| 006 | [Edad, etapas y capacidad laboral](../stories/ciclo-de-vida/historia-006-edad-etapas-y-capacidad-laboral.md) | Lógica | Hecha | 0004 |
 | 007 | [Fundadores](../stories/ciclo-de-vida/historia-007-fundadores.md) | Integración | Lista | 0003, 0005 |
 | 008 | [Riesgo anual y probabilidad diaria](../stories/ciclo-de-vida/historia-008-riesgo-anual-y-probabilidad-diaria.md) | Lógica | Lista | 0004 |
 | 009 | [Comando `die` y su aplicación](../stories/ciclo-de-vida/historia-009-comando-morir.md) | Integración | Lista | 0003, 0006 |
