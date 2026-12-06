@@ -1,21 +1,21 @@
 # Índice de épicas
 
-Manifiesto de control: **2026-12-04c** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
+Manifiesto de control: **2026-12-06** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
 
 | Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 31 | 22 | 9 (4) | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 31 (+6 de la migración a inglés, en curso) | 24 | 7 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 1 | 14 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 8 | 19 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 0 | 15 (1) | 1 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 16 | 0 | 16 (1) | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 16 | 10 | 5 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| **Total** | | | **190** | **75** | **109 (6)** | **6** | |
+| **Total** | | | **190** (+6 en curso) | **77** | **110 (6)** | **5** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -30,7 +30,7 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 4 | comandos | 1, 3 | — |
 | 5 | bucle-y-hash | 1–4 | — |
 | 6 | publicacion-a-la-vista | 5 | ADR-0014 y 0017 (partes sin historia) |
-| 7 | guardado-y-carga | 3–5 | 009: TR-guardado-007 |
+| 7 | guardado-y-carga | 3–5 | — (la 009 se desbloqueó el 2026-12-06: ADR-0025) |
 | 8 | entidades | 5, 7 | 011: ADR-0015 |
 | 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla |
 | 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua, ADR-0015; 014: agua |

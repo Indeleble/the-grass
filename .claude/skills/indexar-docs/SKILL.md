@@ -21,6 +21,7 @@ Propia de The Grass (§3 y §7b del paquete). Sirve para que cualquiera encuentr
 Glob `docs/**/*.md`. De cada documento que no sea README, lee solo la cabecera YAML (las primeras líneas, hasta el segundo `---`): `titulo`, `sistema`, `estado`, `fecha` y `relacionados`.
 
 ## Fase 2: Comprobaciones (se informan; no se arreglan)
+**Primero ejecuta el validador:** `powershell -NoProfile -File "C:\GameDev\The Grass\tools\validar-docs.ps1"`. Comprueba sin modelo la cabecera y sus estados, los enlaces relativos, las rutas de `relacionados`, las referencias ADR-NNNN y TR-… y deja la lista de problemas: úsala tal cual y no repitas esas comprobaciones a mano. Lo que sigue (nombres, profundidad, README, preguntas abiertas, descripción) lo hace la skill.
 - **Cabecera:** falta, le falta un campo, o `estado` no es `borrador`, `en-revision`, `aprobado` ni `sustituido` (este último solo en ADRs, y con `sustituido_por:` apuntando a un archivo que existe). **[PREGUNTA]** ¿los README llevan cabecera? Propuesta: no, porque son índices; las demás comprobaciones se les aplican igual.
 - **Nombres:** carpetas y archivos en español, kebab-case, sin tildes ni eñes; prefijo numérico solo en el primer nivel de `docs/`.
 - **Profundidad:** más de 3 niveles bajo `10-sistemas/`.

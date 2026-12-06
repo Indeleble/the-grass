@@ -92,5 +92,13 @@ Con historia: ¿cada caso de `pruebas.md` y cada criterio tiene un camino de có
 ```
 Gana el primero que aplique: CHANGES REQUIRED (cualquier cambio obligatorio; toda ARCHITECTURAL VIOLATION y toda violación de la Fase 4 lo es) → NOT ASSESSED (alguna sección sin evaluar) → APPROVED WITH SUGGESTIONS → APPROVED.
 
+**Bloque para la historia (obligatorio si hay cambios obligatorios o sugerencias).** Termina el informe con este bloque, listo para pegar tal cual en la sección `## Revisión de código` de la historia. La skill no escribe archivos: lo escribe quien la lanzó (el usuario, o la sesión que hizo `/dev-story` y la revisión) **antes de acabar su turno o su sesión**. Una sugerencia que no queda en la historia se pierde: ya pasó con registro-de-contenido 028 y 029.
+```
+## Revisión de código
+Fecha: AAAA-MM-DD · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: <lista corta>
+1. <sugerencia, una línea> — Consecuencia: <qué le pasa a quién si no se arregla; «ninguna» si no hay> — Propuesta: arreglar ahora / deuda (disparador: …) / descartar
+2. …
+```
+
 ## Fase 10: Siguiente paso
 Pregunta según el veredicto: aplicar cambios y repetir `/revisar-codigo`, pasar a `/story-done`, o parar. Si una violación contradice un ADR aprobado: se corrige el código; si el diseño ha cambiado de verdad, `/architecture-decision` para revisar ese ADR (nunca uno paralelo).

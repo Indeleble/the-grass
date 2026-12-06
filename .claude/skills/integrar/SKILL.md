@@ -15,6 +15,7 @@ Integra la rama `sesion/<nombre>` en `main` según `.claude/rules/sesiones.md`. 
 - `main` está limpia: `git status --short`. Si no, para: primero se hace commit o se aparta lo de la principal.
 - El worktree de la sesión está limpio: `git -C "C:/GameDev/The Grass/.claude/worktrees/<nombre>" status --short`. Si no, la sesión no ha terminado: para y dilo.
 - Qué trae: `git log --oneline main..sesion/<nombre>` y `git diff --stat main...sesion/<nombre>`.
+- Si trae cambios en `docs/` o `production/`: tras fusionar, `tools/validar-docs.ps1` (sin modelo) y arregla lo que rompa.
 - Los archivos cambiados están dentro de los reclamos de la sesión (`tools/reclamos.ps1 -Accion listar`) y ninguno es de los reservados a la principal. Si alguno se sale, enséñalo y pregunta antes de seguir.
 - El informe de la sesión: si el usuario no lo ha pegado, pídeselo.
 - Si toca `src/`, `tests/`, `tools/` o `data/`: el historial de la rama muestra el test antes que la implementación (CLAUDE.md).
@@ -28,7 +29,7 @@ Sigue el bloque «Para la principal» del informe, en este orden, y pregunta ant
 - índices y agregados → `/indexar-docs`, si cambió algo en `docs/`;
 - propagaciones → `/propagate-design-change`;
 - si cambió código → `/smoke-check`;
-- memoria → actualízala tú: la sesión no puede escribirla;
+- memoria → actualízala tú: la sesión no puede escribirla; y pon al día `production/estado.md` (historias hechas, tests, ADR, en curso) con lo que haya cambiado;
 - pendiente → anótalo donde corresponda (acciones pendientes de la especificación o memoria) para el próximo `/repartir`.
 
 ## 4. Cerrar la sesión

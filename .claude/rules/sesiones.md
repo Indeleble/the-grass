@@ -37,6 +37,12 @@ Se aplica a todas las sesiones en paralelo, sobre todo a las que van sin ventana
 - **Decisiones ya aplicadas.** Sin usuario delante, lo que no está decidido se escribe con la opción recomendada aplicada y marcado `[PREGUNTA: aplicada la recomendada …]`; el informe lista esas decisiones.
 - **Informe corto.** El informe final no repite lo que ya está en los documentos: qué cambió, decisiones pendientes y lo que necesita la principal.
 
+## Lanzar una sesión sin ventana y medir su coste
+La sesión principal lanza las sesiones sin ventana con `powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo del prompt> -Salida <archivo del informe> [-Modelo sonnet|fable|opus|haiku] [-Admin]` (en segundo plano), no con la orden `claude -p` escrita a mano. El script usa el worktree de la sesión (o la raíz con `-Admin`), guarda su informe y añade una fila (tokens, coste, turnos, subagentes) a `production/informes/metricas/uso-de-sesiones.csv`. Esas filas son la única medida de consumo del proyecto: sirven para decidir qué optimizar.
+- `tools/validar-docs.ps1`: comprueba cabeceras, enlaces y referencias ADR y TR sin modelo. Se ejecuta antes de integrar una rama que toque `docs/` o `production/`.
+- `tools/contexto-historia.ps1 <historia>`: dónde leer (rutas y líneas) para ejecutar una historia sin leer los documentos grandes enteros.
+- `production/estado.md`: estado actual en una página; la principal lo actualiza al integrar.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.

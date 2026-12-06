@@ -23,7 +23,7 @@ Implementa una historia siguiendo el ciclo de §15b y de `CLAUDE.md`. **La skill
 Si no hay usuario (sesión `claude -p`), no se espera ninguna respuesta: cada pregunta de esta skill, incluidas las que devuelva un agente, se resuelve con la opción recomendada, se marca `[PREGUNTA: aplicada la recomendada …]` y se lista en el informe final. Las respuestas que ya traiga el prompt mandan sobre la recomendada. Esto no salta las condiciones de BLOCKED de la fase 2 ni autoriza nada que las reglas prohíban.
 
 ## Fase 1: La historia
-La ruta que se escribe tras el nombre de la skill. Sin ruta: lista las historias `Lista` y pregunta. Si no hay ninguna, remite a `/create-stories`. Lee la historia entera.
+La ruta que se escribe tras el nombre de la skill. Sin ruta: lista las historias `Lista` y pregunta. Si no hay ninguna, remite a `/create-stories`. Lee la historia entera. **Antes de abrir ninguna especificación, ADR o el manifiesto,** ejecuta `powershell -NoProfile -File "<raíz del repositorio o worktree>\tools\contexto-historia.ps1" -Historia <ruta de la historia>`: te da qué leer y en qué líneas (filas TR, rangos de ADR y secciones del manifiesto). Lee solo eso con `Read` (offset y limit); los documentos grandes no se leen enteros salvo que la tarea lo exija.
 
 ## Fase 2: ¿Puede empezar?
 Si algo de esto falla, no se lanza ningún agente: la historia queda **BLOCKED** y se dice qué la desbloquea.
@@ -119,4 +119,5 @@ Historia: <ruta> — Implementada | INCOMPLETE — <qué falta> | BLOCKED — <m
 Siguiente paso: /revisar-codigo <archivos> <ruta> → [/soak-test si cambió la simulación] → /story-done <ruta>
 ```
 `/revisar-codigo` y `/story-done` los arranca el usuario: se escriben como línea, nunca se ofrecen como opción.
+**Si la misma sesión hace la revisión** (sesión sin ventana que encadena implementar, revisar y cerrar), escribe el bloque «Para la historia» de `/revisar-codigo` en la sección `## Revisión de código` de la historia, con su commit, antes de terminar. Si el informe final dice «sugerencias pendientes», esa sección tiene que existir con ellas.
 **Piloto:** si es la primera historia de la Base, pregunta al usuario cómo ha ido el ciclo y anota en la memoria del proyecto lo que haya que ajustar en las skills.
