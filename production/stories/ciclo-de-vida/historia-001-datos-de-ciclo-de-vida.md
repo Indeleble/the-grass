@@ -1,13 +1,13 @@
 # Historia 001: Datos de ciclo de vida (tablas y parámetros)
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-001-datos-de-ciclo-de-vida
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/dev-ciclo-datos
+> **Versión del manifiesto**: 2026-12-06c
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), «Parámetros (van a data/)», F1 a F7
@@ -53,6 +53,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleDataTests"`: los tests de `LifecycleDataTests` fallan, los de datos porque `data/settlers/lifecycle/lifecycle.jsonc` no existe y los de carga con `System.NotImplementedException : The method or operation is not implemented.` (el binding mínimo solo tiene la firma).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
