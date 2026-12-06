@@ -1,13 +1,13 @@
 # Historia 004: Validador de metadatos y respaldo sin ciclos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-004-validador-de-metadatos-y-respaldo
+> **Rama**: sesion/dev-texto-validadores
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), casos límite 3 y 4, regla 1
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación. Fronteras: ciclo de lon
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LanguageMetadataValidatorTests"` — los tests de validación fallan con `System.NotImplementedException : The method or operation is not implemented.` (firmas vacías de `LanguageMetadataValidator.Validate` y `LanguageMetadataResult.BlocksStartup`), p. ej. `Ca07_CycleOfTwoBaseLanguages_BlocksStartupAndNamesTheCycle`, `FallbackNotInstalled_InBaseGame_BlocksStartup`, `Cycle_OfLengthOneOrThree_IsDetected`.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
