@@ -66,13 +66,19 @@ internal sealed class PoFileParser
 
     private void ReadComment(int line, string content)
     {
+        var kind = content.Length > 1 ? content[1] : ' ';
+        if (kind is '~' or '|')
+        {
+            // Obsolete entries and previous texts, as written by msgmerge and Poedit: not part of the file's meaning.
+            return;
+        }
+
         if (_field != Field.None)
         {
             CloseEntry();
         }
 
         OpenIfClosed(line);
-        var kind = content.Length > 1 ? content[1] : ' ';
         if (kind == ',')
         {
             _isFuzzy |= HasFuzzyFlag(content[2..]);
