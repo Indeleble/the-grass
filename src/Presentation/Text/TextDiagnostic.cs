@@ -14,6 +14,24 @@ public enum TextDiagnosticKind
     EmptyFallback,
     FallbackNotInstalled,
     FallbackCycle,
+    InvalidPattern,
+    UnknownParameter,
+    ReservedSuffix,
+    UndeclaredPluralCategory,
+    DuplicateBranch,
+    InvalidGenderValue,
+    GenderNotAllowed,
+    MissingGender,
+    InvalidGenderBranch,
+    InvalidSexBranch,
+    MissingEnglishName,
+}
+
+/// <summary>An error drops the entry (mod) or blocks the start (base game); a warning only informs.</summary>
+public enum TextSeverity
+{
+    Error,
+    Warning,
 }
 
 /// <summary>
@@ -27,7 +45,8 @@ public sealed record TextDiagnostic(
     int Line,
     string Key,
     string Detail,
-    bool BlocksStartup)
+    bool BlocksStartup,
+    TextSeverity Severity = TextSeverity.Error)
 {
     public string Describe() => string.Create(
         CultureInfo.InvariantCulture,

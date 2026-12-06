@@ -1,13 +1,13 @@
 # Historia 005: Validador de entradas: huecos, plurales, género y sexo
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-005-validador-de-entradas
+> **Rama**: sesion/dev-texto-validadores
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 7 y 8; casos límite 7, 9 y 16
@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación. Fronteras: `=0`, `=1.5`
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~EntryValidatorTests"` — los 22 tests fallan con `System.NotImplementedException : The method or operation is not implemented.` (firma vacía de `EntryValidator.Validate`).
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
