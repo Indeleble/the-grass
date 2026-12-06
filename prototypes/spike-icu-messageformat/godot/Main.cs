@@ -71,13 +71,15 @@ public partial class Main : Control
     private async Task CheckRecompose()
     {
         const string first = "Primero", second = "Segundo texto", recomposed = "Tercero, recompuesto";
-        var label = new Label { Text = RecomposeKey };
-        AddChild(label);
+        // The label enters the tree after its translation and locale exist, so it starts showing the first text.
+        string localeBefore = TranslationServer.GetLocale();
         var t1 = Make(first);
         TranslationServer.AddTranslation(t1);
         TranslationServer.SetLocale("es");
+        var label = new Label { Text = RecomposeKey };
+        AddChild(label);
         await Frames(2);
-        Log($"[9] start {Seen(label)} expectedChars={first.Length}");
+        Log($"[9] start localeBefore={localeBefore} locale={TranslationServer.GetLocale()} {Seen(label)} expectedChars={first.Length}");
 
         var t2 = Make(second);
         TranslationServer.AddTranslation(t2);

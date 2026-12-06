@@ -209,7 +209,8 @@ public sealed class LibraryChecks
 
         var v = new PatternValidator();
         bool ok = true;
-        foreach (var (id, pattern, _) in Invalid.Where(i => i.id != "missing-param"))
+        // Argument errors (not pattern errors) are out of the validator's reach: missing-param, plural-string-arg.
+        foreach (var (id, pattern, _) in Invalid.Where(i => i.id is not ("missing-param" or "plural-string-arg")))
         {
             var errors = v.Validate(pattern);
             ok &= errors.Count > 0;
