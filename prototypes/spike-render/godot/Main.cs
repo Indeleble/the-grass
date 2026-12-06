@@ -24,7 +24,7 @@ public partial class Main : Node3D
                 "i1" => InstanceModes.I1(_rig), "i2" => InstanceModes.I2(_rig), "i3" => InstanceModes.I3(_rig), "i4" => InstanceModes.I4(_rig),
                 "i5" => InstanceModes.I5(_rig), "i6" => InstanceModes.I6(_rig), "i7" => InstanceModes.I7(_rig), "i8" => InstanceModes.I8(_rig), "i9" => InstanceModes.I9(_rig),
                 "l1" => LightModes.L1(_rig), "l3" => LightModes.L3(_rig), "l5" => LightModes.L5(_rig), "l6" => LightModes.L6(_rig), "l7" => LightModes.L7(_rig),
-                "full" => FullFrame.Run(_rig), "l9" => FullFrame.L9(_rig),
+                "full" => FullFrame.Run(_rig), "probe" => FullFrame.Probe(_rig), "l9" => FullFrame.L9(_rig),
                 _ => throw new ArgumentException("unknown mode " + mode),
             });
         }

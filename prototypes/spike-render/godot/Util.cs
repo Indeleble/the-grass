@@ -20,6 +20,9 @@ public static class U
     public static double D(string k, double d) => Args.TryGetValue(k, out var v) ? double.Parse(v, Inv) : d;
     public static int I(string k, int d) => (int)D(k, d);
     public static string F(double v, string f = "0.000") => v.ToString(f, Inv);
+    /// <summary>Resources only referenced by RenderingServer RIDs must stay alive: the C# GC would free them (finding of the smoke run).</summary>
+    public static readonly List<GodotObject> KeepAlive = new();
+    public static T Keep<T>(T o) where T : GodotObject { KeepAlive.Add(o); return o; }
     public static void Log(string s) { GD.Print(s); _out?.WriteLine(s); _out?.Flush(); }
     public static void Close() { _out?.Dispose(); _out = null; }
 
@@ -35,7 +38,7 @@ public static class U
 /// <summary>One measurement window: per-frame GPU of the SubViewport, engine CPU, own CPU work and wall time.</summary>
 public sealed class Window
 {
-    public readonly List<double> Gpu = new(), EngCpu = new(), Own = new(), Wall = new();
+    public readonly List<double> Gpu = new(), EngCpu = new(), Own = new(), Wall = new(), FrameGpu = new();
     public double Prims, Draws, Objects;
 }
 
@@ -49,6 +52,8 @@ public sealed class Summary
     public double OwnP99 => U.P99(Passes.SelectMany(p => p.Own).ToList());
     public double EngMed => U.Med(Passes.Select(p => U.Med(p.EngCpu)).ToList());
     public double EngP99 => U.P99(Passes.SelectMany(p => p.EngCpu).ToList());
+    public double FrameGpuMed => U.Med(Passes.Select(p => U.Med(p.FrameGpu)).ToList());
+    public double FrameGpuP99 => U.P99(Passes.SelectMany(p => p.FrameGpu).ToList());
     public double WallMed => U.Med(Passes.Select(p => U.Med(p.Wall)).ToList());
     public string GpuRange => $"{U.F(Passes.Min(p => U.Med(p.Gpu)))}-{U.F(Passes.Max(p => U.Med(p.Gpu)))}";
 }

@@ -26,6 +26,9 @@ public sealed class Rig
         Vp = new SubViewport { Size = new Vector2I(U.I("w", 1920), U.I("h", 1080)), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Disabled };
         host.AddChild(Vp);
         RS.ViewportSetMeasureRenderTime(VpRid, true);
+        // Own timestamps around the whole frame draw (particles, compute and every viewport), read back by RdSpanMs.
+        RS.Singleton.Connect(RS.SignalName.FramePreDraw, Callable.From(() => RS.GetRenderingDevice()?.CaptureTimestamp("sp8_frame_begin")));
+
         Cam = new Camera3D { Fov = 50, Near = 0.5f, Far = 20000, Current = true };
         Vp.AddChild(Cam);
         Sun = new DirectionalLight3D { ShadowEnabled = false, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits, DirectionalShadowMaxDistance = 400, LightEnergy = 1.0f };
@@ -61,6 +64,7 @@ public sealed class Rig
 
     public void RunTicks(double delta)
     {
+        RS.GetRenderingDevice()?.CaptureTimestamp("sp8_process");
         if (Ticks.Count == 0) { LastOwnMs = 0; return; }
         var sw = Stopwatch.StartNew();
         foreach (var t in Ticks) t(delta);
@@ -85,6 +89,7 @@ public sealed class Rig
                 w.Gpu.Add(RS.ViewportGetMeasuredRenderTimeGpu(VpRid));
                 w.EngCpu.Add(RS.ViewportGetMeasuredRenderTimeCpu(VpRid) + RS.GetFrameSetupTimeCpu());
                 w.Own.Add(LastOwnMs);
+                w.FrameGpu.Add(RdSpanMs());
             }
             w.Prims = RS.ViewportGetRenderInfo(VpRid, RS.ViewportRenderInfoType.Visible, RS.ViewportRenderInfo.PrimitivesInFrame)
                     + RS.ViewportGetRenderInfo(VpRid, RS.ViewportRenderInfoType.Shadow, RS.ViewportRenderInfo.PrimitivesInFrame);
@@ -92,10 +97,30 @@ public sealed class Rig
                     + RS.ViewportGetRenderInfo(VpRid, RS.ViewportRenderInfoType.Shadow, RS.ViewportRenderInfo.DrawCallsInFrame);
             w.Objects = RS.ViewportGetRenderInfo(VpRid, RS.ViewportRenderInfoType.Visible, RS.ViewportRenderInfo.ObjectsInFrame);
             sum.Passes.Add(w);
-            U.Log($"  {label} pass={p} gpu_med={U.F(U.Med(w.Gpu))} gpu_p99={U.F(U.P99(w.Gpu))} eng_cpu_med={U.F(U.Med(w.EngCpu))} eng_cpu_p99={U.F(U.P99(w.EngCpu))} own_med={U.F(U.Med(w.Own))} own_p99={U.F(U.P99(w.Own))} wall_med={U.F(U.Med(w.Wall))} prims={w.Prims:0} draws={w.Draws:0} objects={w.Objects:0}");
+            U.Log($"  {label} pass={p} gpu_med={U.F(U.Med(w.Gpu))} gpu_p99={U.F(U.P99(w.Gpu))} eng_cpu_med={U.F(U.Med(w.EngCpu))} eng_cpu_p99={U.F(U.P99(w.EngCpu))} own_med={U.F(U.Med(w.Own))} own_p99={U.F(U.P99(w.Own))} frame_gpu_med={U.F(U.Med(w.FrameGpu))} wall_med={U.F(U.Med(w.Wall))} prims={w.Prims:0} draws={w.Draws:0} objects={w.Objects:0}");
         }
-        U.Log($"RESULT {label} gpu_med={U.F(sum.GpuMed)} gpu_p99={U.F(sum.GpuP99)} gpu_med_range={sum.GpuRange} eng_cpu_med={U.F(sum.EngMed)} eng_cpu_p99={U.F(sum.EngP99)} own_med={U.F(sum.OwnMed)} own_p99={U.F(sum.OwnP99)} wall_med={U.F(sum.WallMed)} prims={sum.Passes[^1].Prims:0} draws={sum.Passes[^1].Draws:0}");
+        U.Log($"RESULT {label} gpu_med={U.F(sum.GpuMed)} gpu_p99={U.F(sum.GpuP99)} gpu_med_range={sum.GpuRange} eng_cpu_med={U.F(sum.EngMed)} eng_cpu_p99={U.F(sum.EngP99)} own_med={U.F(sum.OwnMed)} own_p99={U.F(sum.OwnP99)} frame_gpu_med={U.F(sum.FrameGpuMed)} frame_gpu_p99={U.F(sum.FrameGpuP99)} wall_med={U.F(sum.WallMed)} prims={sum.Passes[^1].Prims:0} draws={sum.Passes[^1].Draws:0}");
         return sum;
+    }
+
+    /// <summary>GPU span of the whole frame from the timestamps the RenderingDevice captured (first to last), in ms. TimestampUnitMs is checked in mode probe.</summary>
+    public static double TimestampUnitMs = U.D("ts-unit-ms", 1e-6);
+    public static double RdSpanMs()
+    {
+        var rd = RS.GetRenderingDevice(); if (rd == null) return double.NaN;
+        uint n = rd.GetCapturedTimestampsCount(); if (n < 2) return double.NaN;
+        // From the first own mark of the frame (start of _process, or frame_pre_draw) to the end of the viewport: includes particles and compute recorded in the frame.
+        long b = -1, e = -1;
+        for (uint i = 0; i < n; i++) { string nm = rd.GetCapturedTimestampName(i); if ((nm == "sp8_process" || nm == "sp8_frame_begin") && b < 0) b = i; else if (nm.StartsWith("vp_end")) e = i; }
+        if (b < 0 || e < 0) return double.NaN;
+        return ((double)rd.GetCapturedTimestampGpuTime((uint)e) - rd.GetCapturedTimestampGpuTime((uint)b)) * TimestampUnitMs;
+    }
+    public static string RdNames()
+    {
+        var rd = RS.GetRenderingDevice(); uint n = rd.GetCapturedTimestampsCount(); var sb = new System.Text.StringBuilder();
+        ulong t0 = n > 0 ? rd.GetCapturedTimestampGpuTime(0) : 0;
+        for (uint i = 0; i < n; i++) sb.Append($"[{i}] {rd.GetCapturedTimestampName(i)} gpu={rd.GetCapturedTimestampGpuTime(i) - t0} cpu={rd.GetCapturedTimestampCpuTime(i)}; ");
+        return sb.ToString();
     }
 
     public Image Grab() => Vp.GetTexture().GetImage();
