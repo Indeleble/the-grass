@@ -13,11 +13,11 @@ namespace TheGrass.Simulation.Tests.Datos;
 public sealed class TimeMarkTests : IDisposable
 {
     private const string NoMark =
-        "'x-flujo' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
+        "'x-flow' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
 
-    private const string BothMarks = "'x-flujo' is set as both true and false: the field is a rate or a duration";
+    private const string BothMarks = "'x-flow' is set as both true and false: the field is a rate or a duration";
 
-    private const string Integer = "\"type\": \"integer\", \"x-clase\": \"natural\"";
+    private const string Integer = "\"type\": \"integer\", \"x-class\": \"natural\"";
 
     private const string Time = "tiempo";
     private const string TimeData = "partida/tiempo.jsonc";
@@ -45,18 +45,18 @@ public sealed class TimeMarkTests : IDisposable
         Assert.Equal([$"a.schema.json:1 [{name}] {NoMark}"], Texts(report));
     }
 
-    // CA-RC029-1: '_mundo' goes after the unit and does not hide it.
+    // CA-RC029-1: '_world' goes after the unit and does not hide it.
     [Fact]
     public void Check_WorldTimeFieldWithoutMark_IsAnError()
     {
-        var report = Check("{ \"properties\": { \"tope_h_mundo\": { \"type\": \"integer\", \"x-clase\": \"mundo\" } } }");
+        var report = Check("{ \"properties\": { \"tope_h_world\": { \"type\": \"integer\", \"x-class\": \"world\" } } }");
 
-        Assert.Equal([$"a.schema.json:1 [tope_h_mundo] {NoMark}"], Texts(report));
+        Assert.Equal([$"a.schema.json:1 [tope_h_world] {NoMark}"], Texts(report));
     }
 
     // CA-RC029-1: a list of numbers named with the unit, and a number brought by "$ref".
     [Theory]
-    [InlineData("{ \"properties\": { \"tramos_s\": { \"type\": \"array\", \"x-clase\": \"natural\", \"items\": { \"type\": \"integer\" } } } }")]
+    [InlineData("{ \"properties\": { \"tramos_s\": { \"type\": \"array\", \"x-class\": \"natural\", \"items\": { \"type\": \"integer\" } } } }")]
     [InlineData("{ \"properties\": { \"tramos_s\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { " + Integer + " } } }")]
     public void Check_NestedTimeFieldWithoutMark_IsAnError(string schema)
     {
@@ -65,11 +65,11 @@ public sealed class TimeMarkTests : IDisposable
 
     // CA-RC029-1: either mark is a declaration, wherever it holds for the field.
     [Theory]
-    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flujo\": false } } }")]
-    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flujo\": true } } }")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { " + Integer + ", \"x-flujo\": false } } }")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"array\", \"x-clase\": \"natural\", \"items\": { \"type\": \"integer\", \"x-flujo\": false } } } }")]
-    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flujo\": false } }, \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flow\": false } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flow\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { " + Integer + ", \"x-flow\": false } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"array\", \"x-class\": \"natural\", \"items\": { \"type\": \"integer\", \"x-flow\": false } } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flow\": false } }, \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } } }")]
     public void Check_TimeFieldWithAMark_Passes(string schema)
     {
         Assert.Empty(Texts(Check(schema)));
@@ -89,8 +89,8 @@ public sealed class TimeMarkTests : IDisposable
 
     // CA-RC029-1: declaring both is not declaring which one.
     [Theory]
-    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flujo\": false } }, \"then\": { \"properties\": { \"n_s\": { \"x-flujo\": true } } } }", 1)]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"array\", \"x-clase\": \"natural\", \"x-flujo\": true, \"items\": { \"type\": \"integer\", \"x-flujo\": false } } } }", 1)]
+    [InlineData("{ \"properties\": { \"n_s\": { " + Integer + ", \"x-flow\": false } }, \"then\": { \"properties\": { \"n_s\": { \"x-flow\": true } } } }", 1)]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"array\", \"x-class\": \"natural\", \"x-flow\": true, \"items\": { \"type\": \"integer\", \"x-flow\": false } } } }", 1)]
     public void Check_TimeFieldMarkedBothWays_IsAnError(string schema, int errors)
     {
         var report = Check(schema);
@@ -103,7 +103,7 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void TryDuration_FieldMarkedAsARate_ThrowsSayingSo()
     {
-        var converter = Described("{ \"espera_s\": 1 }", "\"espera_s\": { \"x-flujo\": true }");
+        var converter = Described("{ \"espera_s\": 1 }", "\"espera_s\": { \"x-flow\": true }");
 
         var thrown = Assert.Throws<ArgumentException>(() => converter.TryDuration("/espera_s", out _, out _));
 
@@ -114,7 +114,7 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void TryRate_FieldMarkedAsADuration_ThrowsSayingSo()
     {
-        var converter = Described("{ \"espera_s\": 1 }", "\"espera_s\": { \"x-flujo\": false }");
+        var converter = Described("{ \"espera_s\": 1 }", "\"espera_s\": { \"x-flow\": false }");
 
         var thrown = Assert.Throws<ArgumentException>(() => converter.TryRate("/espera_s", out _, out _));
 
@@ -128,7 +128,7 @@ public sealed class TimeMarkTests : IDisposable
     [InlineData("-1.5e-1", -3L, 20L)]
     public void TryRate_FieldMarkedAsARate_GivesTheExactRatio(string number, long numerator, long denominator)
     {
-        var converter = Described($"{{ \"caudal_m3_h\": {number} }}", "\"caudal_m3_h\": { \"x-flujo\": true }");
+        var converter = Described($"{{ \"caudal_m3_h\": {number} }}", "\"caudal_m3_h\": { \"x-flow\": true }");
 
         Assert.True(converter.TryRate("/caudal_m3_h", out var rate, out _));
 
@@ -139,7 +139,7 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void TryRate_NotANumber_FailsWithFileAndKey()
     {
-        var converter = Described("{ \"caudal_m3_h\": \"1/2\" }", "\"caudal_m3_h\": { \"x-flujo\": true }");
+        var converter = Described("{ \"caudal_m3_h\": \"1/2\" }", "\"caudal_m3_h\": { \"x-flow\": true }");
 
         Assert.False(converter.TryRate("/caudal_m3_h", out _, out var error));
         Assert.Equal(("a.jsonc", "caudal_m3_h", "must be a number"), (error.File, error.Key, error.Reason));
@@ -147,12 +147,12 @@ public sealed class TimeMarkTests : IDisposable
 
     // CA-RC029-2: the mark of a list holds for its elements, also through "allOf", "$ref" and a map.
     [Theory]
-    [InlineData("\"tramos_s\": { \"x-flujo\": false, \"items\": { } }")]
-    [InlineData("\"tramos_s\": { \"items\": { \"x-flujo\": false } }")]
+    [InlineData("\"tramos_s\": { \"x-flow\": false, \"items\": { } }")]
+    [InlineData("\"tramos_s\": { \"items\": { \"x-flow\": false } }")]
     [InlineData("\"tramos_s\": { \"allOf\": [{ \"prefixItems\": [{ }, { \"$ref\": \"#/$defs/d\" }] }] }")]
     public void TryDuration_ElementOfAMarkedList_Converts(string property)
     {
-        var converter = Described("{ \"tramos_s\": [1, 2] }", property, "\"d\": { \"x-flujo\": false }");
+        var converter = Described("{ \"tramos_s\": [1, 2] }", property, "\"d\": { \"x-flow\": false }");
 
         Assert.True(converter.TryDuration("/tramos_s/1", out var duration, out _));
         Assert.Equal(new Duration(2_000), duration);
@@ -164,7 +164,7 @@ public sealed class TimeMarkTests : IDisposable
     {
         var converter = Described(
             "{ \"grupos\": { \"a\": [ { \"espera_s\": 3 } ] } }",
-            "\"grupos\": { \"additionalProperties\": { \"items\": { \"properties\": { \"espera_s\": { \"x-flujo\": false } } } } }");
+            "\"grupos\": { \"additionalProperties\": { \"items\": { \"properties\": { \"espera_s\": { \"x-flow\": false } } } } }");
 
         Assert.True(converter.TryDuration("/grupos/a/0/espera_s", out var duration, out _));
         Assert.Equal(new Duration(3_000), duration);
@@ -173,8 +173,8 @@ public sealed class TimeMarkTests : IDisposable
     // The manifest rule: no field with a unit of time is read without the schema saying what it is.
     [Theory]
     [InlineData("\"espera_s\": { }")]
-    [InlineData("\"otro_s\": { \"x-flujo\": false }")]
-    [InlineData("\"espera_s\": { \"x-flujo\": false, \"allOf\": [{ \"x-flujo\": true }] }")]
+    [InlineData("\"otro_s\": { \"x-flow\": false }")]
+    [InlineData("\"espera_s\": { \"x-flow\": false, \"allOf\": [{ \"x-flow\": true }] }")]
     public void TryDurationAndTryRate_FieldWithoutOneMark_Throw(string property)
     {
         var converter = Described("{ \"espera_s\": 1 }", property);
@@ -193,11 +193,11 @@ public sealed class TimeMarkTests : IDisposable
 
     // CA-RC029-2: whoever loads a file reads it with the marks of its schema, also one of another file.
     [Theory]
-    [InlineData("{ \"type\": \"integer\", \"x-flujo\": false }")]
+    [InlineData("{ \"type\": \"integer\", \"x-flow\": false }")]
     [InlineData("{ \"$ref\": \"comun.schema.json#/$defs/espera\" }")]
     public void Load_ParameterMarkedAsADuration_IsReadAsOne(string property)
     {
-        Write("partida/comun.schema.json", "{ \"$defs\": { \"espera\": { \"type\": \"integer\", \"x-flujo\": false } } }");
+        Write("partida/comun.schema.json", "{ \"$defs\": { \"espera\": { \"type\": \"integer\", \"x-flow\": false } } }");
         WriteParameter(property);
         var read = new List<Duration>();
 
@@ -210,7 +210,7 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void Load_ParameterMarkedAsARate_FailsWhenReadAsADuration()
     {
-        WriteParameter("{ \"type\": \"integer\", \"x-flujo\": true }");
+        WriteParameter("{ \"type\": \"integer\", \"x-flow\": true }");
 
         var thrown = Assert.Throws<ArgumentException>(() => Loader([]).Load());
 
@@ -226,7 +226,7 @@ public sealed class TimeMarkTests : IDisposable
             { "type": "object", "properties": {
               "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
               "recursos": { "type": "array", "items": { "type": "object", "properties": {
-                "id": { "type": "string" }, "espera_s": { "type": "integer", "x-flujo": false } } } } } }
+                "id": { "type": "string" }, "espera_s": { "type": "integer", "x-flow": false } } } } } }
             """);
         var source = new ContentFile("mod_a.jsonc", Document("mod_a.jsonc", "{ \"e\": { \"id\": \"mijo\", \"espera_s\": 5 } }"));
         var mod = new SourcedLayer("mod_a", [new SourcedChange(Resources, LayerOperation.Add, source, "/e")]);

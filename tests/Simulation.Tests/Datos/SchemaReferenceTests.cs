@@ -299,10 +299,10 @@ public sealed class SchemaReferenceTests : IDisposable
         Assert.Equal([$"{Shared}:3 $defs.cita"], Places(Failure()));
     }
 
-    // CA-RC028-3: "x-clase"; a field takes the class of the definition it brings from another file.
+    // CA-RC028-3: "x-class"; a field takes the class of the definition it brings from another file.
     [Theory]
-    [InlineData("""{ "type": "integer", "x-clase": "natural", "x-flujo": false }""", null)]
-    [InlineData("""{ "type": "integer", "x-clase": "mundo" }""", "a.schema.json:1 n_s")]
+    [InlineData("""{ "type": "integer", "x-class": "natural", "x-flow": false }""", null)]
+    [InlineData("""{ "type": "integer", "x-class": "world" }""", "a.schema.json:1 n_s")]
     [InlineData("""{ "type": "integer" }""", "a.schema.json:1 n_s")]
     public void CheckConventions_FieldDescribedInAnotherFile_FollowsItsClass(string definition, string? expected)
     {
@@ -367,17 +367,17 @@ public sealed class SchemaReferenceTests : IDisposable
         Assert.Equal(forwards.Errors, backwards.Errors);
     }
 
-    // CA-RC028-3: "x-cita" brought from another file.
+    // CA-RC028-3: "x-cites" brought from another file.
     [Theory]
     [InlineData("a.paso", 0)]
     [InlineData("a.ausente", 1)]
     public void CheckOwnership_CitationDescribedInAnotherFile_IsVerified(string cited, int errors)
     {
         var schema = Schema("a.schema.json", """
-            { "x-duena": "a", "properties": { "paso": { }, "k": { "$ref": "comun.schema.json#/$defs/cita" } } }
+            { "x-owner": "a", "properties": { "paso": { }, "k": { "$ref": "comun.schema.json#/$defs/cita" } } }
             """);
         var shared = Schema("comun.schema.json", """
-            { "x-duena": "comun", "$defs": { "cita": { "type": "string", "x-cita": true } } }
+            { "x-owner": "comun", "$defs": { "cita": { "type": "string", "x-cites": true } } }
             """);
         var data = new DataFile(Schema("a.jsonc", $$"""{ "k": "{{cited}}" }"""), schema);
 
@@ -394,11 +394,11 @@ public sealed class SchemaReferenceTests : IDisposable
         var report = ParameterOwnership.Check(
         [
             Schema("a.schema.json", """
-                { "x-duena": "a", "properties": { "k": { "$ref": "comun.schema.json#/$defs/cita" } } }
+                { "x-owner": "a", "properties": { "k": { "$ref": "comun.schema.json#/$defs/cita" } } }
                 """),
             Schema("comun.schema.json", """
-                { "x-duena": "comun",
-                  "$defs": { "cita": { "type": "integer", "x-cita": true } } }
+                { "x-owner": "comun",
+                  "$defs": { "cita": { "type": "integer", "x-cites": true } } }
                 """),
         ], []);
 
@@ -412,9 +412,9 @@ public sealed class SchemaReferenceTests : IDisposable
         const string Brings = """ "allOf": [ { "$ref": "comun.schema.json#/$defs/campos" } ] }""";
         var report = ParameterOwnership.Check(
         [
-            Schema("a.schema.json", """{ "x-duena": "a",""" + Brings),
-            Schema("b.schema.json", """{ "x-duena": "b",""" + Brings),
-            Schema("comun.schema.json", """{ "x-duena": "comun", "$defs": { "campos": { "properties": { "paso_s": { } } } } }"""),
+            Schema("a.schema.json", """{ "x-owner": "a",""" + Brings),
+            Schema("b.schema.json", """{ "x-owner": "b",""" + Brings),
+            Schema("comun.schema.json", """{ "x-owner": "comun", "$defs": { "campos": { "properties": { "paso_s": { } } } } }"""),
         ], []);
 
         var error = Assert.Single(report.Errors);

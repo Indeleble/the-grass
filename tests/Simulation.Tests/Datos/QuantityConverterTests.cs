@@ -21,7 +21,7 @@ public class QuantityConverterTests
     [InlineData("volumen_m3", "0", 0L)]
     [InlineData("volumen_m3", "0e999999999", 0L)]
     [InlineData("volumen_m3", "1.50000000000000000000000000000000", 1_500_000L)]
-    [InlineData("limite_lena_m3_mundo", "2", 2_000_000L)]
+    [InlineData("limite_lena_m3_world", "2", 2_000_000L)]
     [InlineData("volumen_m3", "9223372036854.775807", long.MaxValue)]
     [InlineData("volumen_m3", "-9223372036854.775808", long.MinValue)]
     public void TryVolume_CubicMetres_GivesCubicCentimetres(string field, string number, long expected)
@@ -46,7 +46,7 @@ public class QuantityConverterTests
     [Theory]
     [InlineData("agua_m3", "0.0001", 1L)]
     [InlineData("agua_m3", "1", 10_000L)]
-    [InlineData("deposito_agua_m3_mundo", "2.5", 25_000L)]
+    [InlineData("deposito_agua_m3_world", "2.5", 25_000L)]
     public void TryWater_CubicMetres_GivesTenthsOfLitre(string field, string number, long expected)
     {
         Assert.True(Read(field, number).TryWater(PointerTo(field), out var water, out _));
@@ -68,7 +68,7 @@ public class QuantityConverterTests
     {
         Assert.True(Read("volumenes_m3", "[0, 2]").TryVolume(PointerTo("volumenes_m3/1"), out var volume, out _));
         Assert.True(Read("reservas_l", "[0.5]").TryWater(PointerTo("reservas_l/0"), out var water, out _));
-        Assert.True(Read("masas_kg_mundo", "[3]").TryMass(PointerTo("masas_kg_mundo/0"), out var mass, out _));
+        Assert.True(Read("masas_kg_world", "[3]").TryMass(PointerTo("masas_kg_world/0"), out var mass, out _));
         Assert.True(Read("tramos_s", "[[1], [2, 4]]").TryDuration(PointerTo("tramos_s/1/1"), out var duration, out _));
 
         Assert.Equal(
@@ -117,7 +117,7 @@ public class QuantityConverterTests
     [InlineData("duracion_s", "0.001", 1L)]
     [InlineData("duracion_s", "600", 600_000L)]
     [InlineData("duracion_h", "0.5", 1_800_000L)]
-    [InlineData("duracion_h_mundo", "24", 86_400_000L)]
+    [InlineData("duracion_h_world", "24", 86_400_000L)]
     public void TryDuration_SecondsOrHours_GivesMilliseconds(string field, string number, long expected)
     {
         Assert.True(Read(field, number).TryDuration(PointerTo(field), out var duration, out _));
@@ -178,13 +178,13 @@ public class QuantityConverterTests
     [InlineData("tasa_carga_kg_s")]
     [InlineData("caudal_l_s")]
     [InlineData("lluvia_mm_h")]
-    [InlineData("caudal_m3_h_mundo")]
+    [InlineData("caudal_m3_h_world")]
     [InlineData("m_s")]
     [InlineData("calor_desgaste_por_grado_h")]
     [InlineData("tasa_acarreo_t_h")]
-    [InlineData("tasa_acarreo_t_h_mundo")]
-    [InlineData("produccion_ud_h")]
-    [InlineData("consumo_ud_s")]
+    [InlineData("tasa_acarreo_t_h_world")]
+    [InlineData("produccion_unit_h")]
+    [InlineData("consumo_unit_s")]
     public void TryDuration_FieldNamedAsAFlow_Throws(string field)
     {
         var converter = Read(field, "1", isRate: true);
@@ -207,6 +207,24 @@ public class QuantityConverterTests
     public void TryDuration_FieldNamedAsATime_Converts(string field)
     {
         Assert.True(Read(field, "1").TryDuration(PointerTo(field), out _, out _));
+    }
+
+    // ADR-0026 R3: the symbols of a unit of count and of an angle are English; the Spanish ones are plain words now.
+    [Theory]
+    [InlineData("calor_unit_m3")]
+    [InlineData("calor_deg_m3")]
+    public void TryVolume_NameWithAnEnglishSymbolBeforeTheUnit_IsAQuotient(string field)
+    {
+        Assert.Throws<ArgumentException>(() => Read(field, "1").TryVolume(PointerTo(field), out _, out _));
+    }
+
+    // ADR-0026 R3
+    [Theory]
+    [InlineData("calor_ud_m3")]
+    [InlineData("calor_grado_m3")]
+    public void TryVolume_NameWithASpanishSymbolBeforeTheUnit_IsNoQuotientAnyMore(string field)
+    {
+        Assert.True(Read(field, "1").TryVolume(PointerTo(field), out _, out _));
     }
 
     // CA-RC019-2: the same holds for any amount, such as a density read as a volume.
@@ -308,7 +326,7 @@ public class QuantityConverterTests
     {
         var text = $"{{\n  \"recursos\": [\n    {{ \"id\": \"lena\",\n      \"{field}\": {value} }}\n  ]\n}}";
         var mark = isRate ? "true" : "false";
-        var schema = $"{{ \"properties\": {{ \"recursos\": {{ \"items\": {{ \"properties\": {{ \"{field}\": {{ \"x-flujo\": {mark} }} }} }} }} }} }}";
+        var schema = $"{{ \"properties\": {{ \"recursos\": {{ \"items\": {{ \"properties\": {{ \"{field}\": {{ \"x-flow\": {mark} }} }} }} }} }} }}";
         var document = Document(File, text);
         document.DescribeWith(new ContentFile("recursos.schema.json", Document("recursos.schema.json", schema)));
         return new QuantityConverter(File, document);

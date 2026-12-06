@@ -8,43 +8,43 @@ namespace TheGrass.Simulation.Tests.Datos;
 
 public class SchemaConventionsTests
 {
-    private const string NoClass = "'x-clase' ('natural' or 'mundo') is missing on a numeric field";
+    private const string NoClass = "'x-class' ('natural' or 'world') is missing on a numeric field";
 
     private const string FourViolations = """
         {
-          "x-duena": "necesidades",
+          "x-owner": "necesidades",
           "properties": {
-            "consumo_m3_dia": { "type": "number", "x-flujo": true },
-            "limite_lena_m3": { "type": "integer", "x-clase": "mundo" },
-            "lena_inicial_m3_mundo": { "type": "integer", "x-clase": "natural" },
-            "reserva_mundo_m3": { "type": "integer", "x-clase": "mundo" }
+            "consumo_m3_dia": { "type": "number", "x-flow": true },
+            "limite_lena_m3": { "type": "integer", "x-class": "world" },
+            "lena_inicial_m3_world": { "type": "integer", "x-class": "natural" },
+            "reserva_world_m3": { "type": "integer", "x-class": "world" }
           }
         }
         """;
 
     private const string Correct = """
         {
-          "x-duena": "necesidades",
+          "x-owner": "necesidades",
           "properties": {
             "$schema": { "type": "string" },
             "schema_version": { "type": "integer" },
-            "jornada_max_h": { "type": "integer", "x-clase": "natural", "x-flujo": false },
-            // 'mundo' inside a name is only a suffix when it closes it
-            "paso_mundo_s": { "type": "integer", "x-clase": "natural", "x-flujo": false },
-            "limite_lena_m3_mundo": { "type": "number", "x-clase": "mundo" },
-            "plantas_max_mundo": { "$ref": "#/$defs/recuento" },
+            "jornada_max_h": { "type": "integer", "x-class": "natural", "x-flow": false },
+            // 'world' inside a name is only a suffix when it closes it
+            "paso_mundo_s": { "type": "integer", "x-class": "natural", "x-flow": false },
+            "limite_lena_m3_world": { "type": "number", "x-class": "world" },
+            "plantas_max_world": { "$ref": "#/$defs/recuento" },
             "nombre": { "type": "string" },
             "activo": { "type": "boolean" },
             "unidad": { "enum": ["kg", "l"] },
             "recursos": { "type": "array", "items": { "$ref": "#/$defs/recurso" } }
           },
           "$defs": {
-            "recuento": { "type": "integer", "x-clase": "mundo" },
+            "recuento": { "type": "integer", "x-class": "world" },
             // A recursive definition must not hang the check
             "recurso": {
               "type": "object",
               "properties": {
-                "masa_g": { "type": "integer", "x-clase": "natural" },
+                "masa_g": { "type": "integer", "x-class": "natural" },
                 "partes": { "type": "array", "items": { "$ref": "#/$defs/recurso" } },
                 "arbol": { "$ref": "#/$defs/arbol" }
               }
@@ -66,9 +66,9 @@ public class SchemaConventionsTests
         Assert.Equal(
             [
                 $"a.schema.json:4 [consumo_m3_dia] {NoClass}",
-                "a.schema.json:6 [lena_inicial_m3_mundo] the name ends in '_mundo' but 'x-clase' is 'natural'",
-                "a.schema.json:5 [limite_lena_m3] 'x-clase' is 'mundo': the name must end in '_mundo'",
-                "a.schema.json:7 [reserva_mundo_m3] '_mundo' goes last, after the unit",
+                "a.schema.json:6 [lena_inicial_m3_world] the name ends in '_world' but 'x-class' is 'natural'",
+                "a.schema.json:5 [limite_lena_m3] 'x-class' is 'world': the name must end in '_world'",
+                "a.schema.json:7 [reserva_world_m3] '_world' goes last, after the unit",
             ],
             Texts(report));
     }
@@ -143,9 +143,9 @@ public class SchemaConventionsTests
     [Fact]
     public void Check_UnknownClass_IsReported()
     {
-        var report = Check(Schema("a.schema.json", "{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"otra\" } } }"));
+        var report = Check(Schema("a.schema.json", "{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"otra\" } } }"));
 
-        Assert.Equal(["a.schema.json:1 [n_s] 'x-clase' must be 'natural' or 'mundo'"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [n_s] 'x-class' must be 'natural' or 'world'"], Texts(report));
     }
 
     // A reference that cannot be followed would let a number go unchecked.
@@ -163,7 +163,7 @@ public class SchemaConventionsTests
     [Fact]
     public void Check_CorrectSchemas_PassesAndTellsHowManyItWalked()
     {
-        var report = Check(Schema("a.schema.json", Correct), Schema("b.schema.json", "{ \"x-duena\": \"trabajo\" }"));
+        var report = Check(Schema("a.schema.json", Correct), Schema("b.schema.json", "{ \"x-owner\": \"trabajo\" }"));
 
         Assert.Empty(Texts(report));
         Assert.True(report.Passed);
@@ -185,12 +185,12 @@ public class SchemaConventionsTests
 
     // CA-RC019-1: wherever the flow mark and the class are written.
     [Theory]
-    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_h\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"array\", \"x-clase\": \"mundo\", \"items\": { \"type\": \"number\", \"x-flujo\": true } } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\" } }, \"then\": { \"properties\": { \"n_m3_mundo\": { \"x-flujo\": true } } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-flujo\": true } }, \"allOf\": [{ \"properties\": { \"n_m3_h_mundo\": { \"x-clase\": \"mundo\" } } }] }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_world\": { \"type\": \"number\", \"x-class\": \"world\", \"x-flow\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h\": { \"type\": \"number\", \"x-class\": \"world\", \"x-flow\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_world\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { \"type\": \"number\", \"x-class\": \"world\", \"x-flow\": true } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_world\": { \"type\": \"array\", \"x-class\": \"world\", \"items\": { \"type\": \"number\", \"x-flow\": true } } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_world\": { \"type\": \"number\", \"x-class\": \"world\" } }, \"then\": { \"properties\": { \"n_m3_world\": { \"x-flow\": true } } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_h_world\": { \"type\": \"number\", \"x-flow\": true } }, \"allOf\": [{ \"properties\": { \"n_m3_h_world\": { \"x-class\": \"world\" } } }] }")]
     public void Check_FlowOfWorldClass_IsReported(string schema)
     {
         var errors = Check(Schema("a.schema.json", schema)).Errors;
@@ -198,13 +198,13 @@ public class SchemaConventionsTests
         // Mark and class written in two parts that always apply are named at both places.
         Assert.NotEmpty(errors);
         Assert.All(errors, error => Assert.Equal(
-            "a flow ('x-flujo') is in natural units: 'x-clase' must be 'natural'", error.Reason));
+            "a flow ('x-flow') is in natural units: 'x-class' must be 'natural'", error.Reason));
     }
 
     // CA-RC019-1: the boundary.
     [Theory]
-    [InlineData("\"n_m3_h\": { \"type\": \"number\", \"x-clase\": \"natural\", \"x-flujo\": true }")]
-    [InlineData("\"n_m3_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": false }")]
+    [InlineData("\"n_m3_h\": { \"type\": \"number\", \"x-class\": \"natural\", \"x-flow\": true }")]
+    [InlineData("\"n_m3_world\": { \"type\": \"number\", \"x-class\": \"world\", \"x-flow\": false }")]
     public void Check_NaturalFlowOrWorldAmount_Passes(string field)
     {
         Assert.Empty(Texts(Check(Schema("a.schema.json", $"{{ \"properties\": {{ {field} }} }}"))));
@@ -217,9 +217,9 @@ public class SchemaConventionsTests
     [InlineData("null")]
     public void Check_FlowMarkThatIsNotBoolean_IsReported(string mark)
     {
-        var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n_s\": {{ \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": {mark} }} }} }}"));
+        var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n_s\": {{ \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": {mark} }} }} }}"));
 
-        Assert.Equal(["a.schema.json:1 [n_s] 'x-flujo' must be true or false"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [n_s] 'x-flow' must be true or false"], Texts(report));
     }
 
     // CA-RC019-6
@@ -236,7 +236,7 @@ public class SchemaConventionsTests
     [InlineData("\"then\": { \"properties\": { \"r\": { \"const\": 1 } } }")]
     public void Check_BranchRefiningAClassifiedField_Passes(string branch)
     {
-        const string Classified = "{ \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false }";
+        const string Classified = "{ \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": false }";
         var properties = $"\"n_s\": {Classified}, \"o\": {{ \"properties\": {{ \"m_s\": {Classified} }} }}, "
             + $"\"l\": {{ \"items\": {{ \"properties\": {{ \"m_s\": {Classified} }} }} }}, \"r\": {{ \"$ref\": \"#/$defs/d\" }}";
 
@@ -247,8 +247,8 @@ public class SchemaConventionsTests
 
     // CA-RC019-6: the class may come from a part that always applies, such as "$ref" or "allOf".
     [Theory]
-    [InlineData("{ \"$ref\": \"#/$defs/d\", \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } }, \"$defs\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } } } } }")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"allOf\": [{ \"properties\": { \"n_s\": { \"x-clase\": \"natural\", \"x-flujo\": false } } }] }")]
+    [InlineData("{ \"$ref\": \"#/$defs/d\", \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } }, \"$defs\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": false } } } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"allOf\": [{ \"properties\": { \"n_s\": { \"x-class\": \"natural\", \"x-flow\": false } } }] }")]
     public void Check_FieldClassifiedByAPartThatAlwaysApplies_Passes(string schema)
     {
         Assert.Empty(Texts(Check(Schema("a.schema.json", schema))));
@@ -256,10 +256,10 @@ public class SchemaConventionsTests
 
     // CA-RC019-6: the boundary. What one condition classifies does not cover what applies without it.
     [Theory]
-    [InlineData("{ \"then\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } } }, \"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }", "n_s")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"then\": { \"properties\": { \"n_s\": { \"x-clase\": \"natural\", \"x-flujo\": false } } } }", "n_s")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } }, \"then\": { \"properties\": { \"m_s\": { \"type\": \"integer\" } } } }", "m_s")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } }, \"then\": { \"properties\": { \"o\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "o.n_s")]
+    [InlineData("{ \"then\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": false } } }, \"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"then\": { \"properties\": { \"n_s\": { \"x-class\": \"natural\", \"x-flow\": false } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": false } }, \"then\": { \"properties\": { \"m_s\": { \"type\": \"integer\" } } } }", "m_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": false } }, \"then\": { \"properties\": { \"o\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "o.n_s")]
     public void Check_BranchFieldNotClassifiedAround_IsReported(string schema, string key)
     {
         var report = Check(Schema("a.schema.json", schema));
@@ -269,15 +269,15 @@ public class SchemaConventionsTests
 
     // CA-RC019-6: a branch may not change the class.
     [Theory]
-    [InlineData("{ \"type\": \"integer\", \"x-clase\": \"mundo\" }")]
-    [InlineData("{ \"x-clase\": \"mundo\" }")]
+    [InlineData("{ \"type\": \"integer\", \"x-class\": \"world\" }")]
+    [InlineData("{ \"x-class\": \"world\" }")]
     public void Check_BranchRefiningWithAnotherClass_IsReported(string refinement)
     {
-        const string Base = "\"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } }";
+        const string Base = "\"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"natural\", \"x-flow\": false } }";
 
         var report = Check(Schema("a.schema.json", $"{{ {Base}, \"then\": {{ \"properties\": {{ \"n_s\": {refinement} }} }} }}"));
 
-        Assert.Equal(["a.schema.json:1 [n_s] 'x-clase' is 'mundo': the name must end in '_mundo'"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [n_s] 'x-class' is 'world': the name must end in '_world'"], Texts(report));
     }
 
     private static ConventionReport Check(params ContentFile[] schemas) => SchemaConventions.Check(schemas);
