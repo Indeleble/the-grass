@@ -23,7 +23,7 @@ Convenciones:
 |----|--------------------------------|--------------------------------------|-----------------------------------|
 | CA-01 | GIVEN los `data/` propuestos WHEN se cargan THEN hay cinco etapas (infancia, adolescencia, adultez, madurez, vejez) con `capacidad_laboral` 0, 0,7, 1, 1 y 1; las tablas `riesgo_por_edad` y `fertilidad_por_edad` tienen los puntos de F2 y F5; hay al menos una especie funeraria y tres listas de nombres no vacías (mujer, hombre y neutra); `prob_mujer` vale 0,5 y `pesos_orientacion`, 90 / 5 / 5; la tabla `fertilidad_hombre_por_edad` tiene los puntos 16 → 0; 18 → 1; 50 → 1; 65 → 0 | Reglas 5 y 6; Parámetros | automático |
 | CA-02 | GIVEN un fundador de 30 años WHEN se crea con `crear_colono_inicial(30)` THEN su `contador_nacimiento` es −10.957,5 días naturales (± 1e-9), no tiene padres ni pareja, está Vivo, su sexo y su orientación salen de las tiradas por clave `sexo` y `orientacion`, y su nombre, de la lista que le toca (regla 12b) | Reglas 12, 12b y 24, F1 | automático |
-| CA-03 | GIVEN el fundador anterior WHEN el contador avanza 365,25 días naturales THEN su edad es 31,0 (± 1e-9); a 182,625 días, 30,5; en un solo paso de 60 s, la edad aumenta 1,157e-5 años (6,0875 / 1.440 / 365,25; ± 1e-9) y es continua entre pasos | Regla 4, F1 | automático |
+| CA-03 | GIVEN el fundador anterior WHEN el contador avanza 365,25 días naturales THEN su edad es 31,0 (± 1e-9); a 182,625 días, 30,5; en un solo paso de 60 s, la edad aumenta 1,1574e-5 años (6,0875 / 1.440 / 365,25 = 1,15741e-5; ± 1e-9) y es continua entre pasos | Regla 4, F1 | automático |
 | CA-04 | GIVEN un colono cuya edad se lee con el contador de dos fases distintas de un mismo paso (el del inicio en las fases 1 y 2, el del final en la 3) WHEN el paso cierra el día THEN la edad leída en la fase 2 es la del inicio y la leída en la fase 3 es la del final, que difiere en `paso_mundo_s` / 86.400 × `factor_calendario` / 365,25 (≈ 1,157e-5 años con pasos de 60 s) | Regla 4; tiempo, «Contador y fecha dentro del paso» | automático |
 | CA-05 | GIVEN edades 13,999; 14,0; 16,999; 17,0; 45,999; 46,0; 55,999 y 56,0 WHEN se pregunta la etapa THEN son infancia, adolescencia, adolescencia, adultez, adultez, madurez, madurez y vejez, y su `capacidad_laboral` es 0; 0,7; 0,7; 1; 1; 1; 1 y 1 | Regla 5 y 6 | automático |
 | CA-06 | GIVEN `edad_inicio_declive_anios` y `edad_declive_fuerte_anios` de atributos cambiados a 40 y 50 WHEN se pregunta la etapa de 40,0 y de 50,0 años THEN son madurez y vejez: el inicio de esas etapas se lee de atributos y no se declara en `etapas` | Regla 5 (único dueño) | automático |
@@ -158,3 +158,6 @@ CA-64 (cita la regla 12), CA-80, CA-35, CA-36 y CA-56 siguen valiendo sin cambio
 
 ## Abierto tras aplicar la propuesta
 - [PREGUNTA] CA-55: el umbral «al menos 30 hijos» y la semilla 7 se revisan con el soak (CA-55 y CA-57 se vuelven a ejecutar; propuesta, «Criterios de aceptación»). Hasta entonces el valor es provisional.
+
+## Cambios posteriores
+- 2026-12-06: CA-03 corregido al valor exacto 1,1574e-5 (la cifra anterior estaba a 4e-9, fuera de la tolerancia de 1e-9); aprobado por el usuario.
