@@ -107,7 +107,7 @@ public sealed class ParameterLoadingTests : IDisposable
         Write(TimeData, BaseTime.Replace("60", "0", StringComparison.Ordinal));
         Write(ResourceData, BaseResources.Replace("1 }", "\"much\" }", StringComparison.Ordinal));
 
-        // Those of schema go by the name of what they bind: 'recursos' before 'tiempo'.
+        // Those of schema go by the name of what they bind: 'resources' before 'time'.
         Assert.Equal(
             [$"{ResourceData}:2 resources.water.mass_kg", $"{TimeData}:2 step_s"],
             Places(Failure()));
