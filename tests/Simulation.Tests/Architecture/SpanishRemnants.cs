@@ -35,6 +35,8 @@ internal static class SpanishRemnants
         return found;
     }
 
+    public static IReadOnlyList<string> InData(string jsonc) => InText(jsonc);
+
     /// <returns>Each remnant inside the string literals of the C# text; comments are not looked at.</returns>
     public static IReadOnlyList<string> InLiterals(string csharp)
     {

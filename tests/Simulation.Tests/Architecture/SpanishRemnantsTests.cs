@@ -31,6 +31,21 @@ public class SpanishRemnantsTests
     }
 
     [Fact]
+    public void InData_ProperNameLists_MayHaveAccents()
+    {
+        const string names = "{ \"female_names\": [\"María\", \"Inés\"], \"male_names\": [\"José\"],\n \"neutral_names\": [\n \"Ángel\"\n ] }";
+        Assert.Empty(SpanishRemnants.InData(names));
+    }
+
+    [Fact]
+    public void InData_SpanishKeyOrOtherAccentedValue_IsStillFound()
+    {
+        Assert.NotEmpty(SpanishRemnants.InData("{ \"version_esquema\": 1, \"female_names\": [\"Ana\"] }"));
+        Assert.NotEmpty(SpanishRemnants.InData("{ \"label\": \"canción\", \"male_names\": [\"José\"] }"));
+        Assert.NotEmpty(SpanishRemnants.InData("{ \"other_names\": [\"José\"] }"));
+    }
+
+    [Fact]
     public void InLiterals_OnlyLooksInsideStringLiterals()
     {
         Assert.Empty(SpanishRemnants.InLiterals("// the 'tiempo' folder\nvar a = \"time\";"));
@@ -43,7 +58,7 @@ public class SpanishRemnantsTests
         var data = Path.Combine(RepositoryRoot(), "data");
         var remnants = Files(data, "*", locale: Path.Combine(data, "locale"))
             .SelectMany(file => SpanishRemnants.InText(Path.GetRelativePath(data, file))
-                .Concat(SpanishRemnants.InText(WithoutComments(File.ReadAllText(file))))
+                .Concat(SpanishRemnants.InData(WithoutComments(File.ReadAllText(file))))
                 .Select(found => $"{Path.GetRelativePath(data, file)}: {found}"))
             .ToList();
 
