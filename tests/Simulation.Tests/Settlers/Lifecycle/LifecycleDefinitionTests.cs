@@ -1,0 +1,308 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using TheGrass.Content;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Settlers.Lifecycle;
+using TheGrass.Simulation.Tests.Content;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Settlers.Lifecycle;
+
+/// <summary>The typed definition of the life cycle and its validation (story ciclo-de-vida-003).</summary>
+public sealed class LifecycleDefinitionTests : IDisposable
+{
+    private static readonly string[] SpeciesInVegetation = ["poplar", "tamarisk", "willow"];
+
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-lifecycle-def-");
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    // CA-01 (load)
+    [Fact]
+    public void BaseData_Typed_ExposesStagesTablesAndSex()
+    {
+        var definition = Typed<LifecycleDefinition>(Load(Parameters(), Names()), LifecycleBinding.Name);
+
+        Assert.Equal(
+            [LifeStageId.Childhood, LifeStageId.Adolescence, LifeStageId.Adulthood, LifeStageId.Maturity, LifeStageId.OldAge],
+            definition.Stages.Select(stage => stage.Id));
+        Assert.Equal(
+            [new Ratio(0, 1), new Ratio(7, 10), new Ratio(1, 1), new Ratio(1, 1), new Ratio(1, 1)],
+            definition.Stages.Select(stage => stage.WorkCapacity));
+        Assert.Equal(11, definition.MortalityByAge.Count);
+        Assert.Equal(new AgePoint(new Ratio(100, 1), new Ratio(1, 1)), definition.MortalityByAge[^1]);
+        Assert.Equal(4, definition.FemaleFertilityByAge.Count);
+        Assert.Equal(
+            [(16, 0), (18, 1), (50, 1), (65, 0)],
+            definition.MaleFertilityByAge.Select(point => ((int)point.AgeYears.Numerator, (int)point.Value.Numerator)));
+        Assert.Equal(new Ratio(1, 2), definition.FemaleProbability);
+        Assert.Equal(
+            new OrientationWeights(new Ratio(90, 1), new Ratio(5, 1), new Ratio(5, 1)), definition.Orientation);
+        Assert.Equal(new Ratio(5, 1), definition.Orientation.Bisexual);
+        Assert.NotEmpty(definition.Funerary.Species);
+        Assert.Equal(new Ratio(274, 1), definition.Conception.GestationNaturalDays);
+        Assert.Equal(new Ratio(9, 20), definition.Conception.RatePerYear);
+    }
+
+    [Fact]
+    public void BaseData_Typed_ExposesTheThreeListsOfNames()
+    {
+        var names = Typed<SettlerNames>(Load(Parameters(), Names()), LifecycleBinding.NamesName);
+
+        Assert.All([names.Female, names.Male, names.Neutral], list => Assert.NotEmpty(list));
+        Assert.Contains("Lucía", names.Female);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Load_FemaleProbabilityAtItsLimits_IsValid(int written)
+    {
+        var data = Parameters();
+        data["female_probability"] = written;
+
+        var definition = Typed<LifecycleDefinition>(Load(data, Names()), LifecycleBinding.Name);
+
+        Assert.Equal(new Ratio(written, 1), definition.FemaleProbability);
+    }
+
+    [Fact]
+    public void Load_OneOrientationWeightAtZero_IsValid()
+    {
+        var data = Parameters();
+        data["orientation_weights"]!["homosexual"] = 0;
+
+        Assert.NotNull(Load(data, Names()));
+    }
+
+    // CA-59
+    [Fact]
+    public void Load_MortalityAgesNotIncreasing_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![2]!["age_years"] = 1;
+
+        AssertRejected(data, Names(), "mortality_by_age");
+    }
+
+    [Fact]
+    public void Load_LastMortalityRateBelowOne_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![10]!["rate_per_year"] = 0.99;
+
+        AssertRejected(data, Names(), "mortality_by_age");
+    }
+
+    [Fact]
+    public void Load_LastMortalityAgeBelowOneHundred_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![10]!["age_years"] = 99;
+
+        AssertRejected(data, Names(), "mortality_by_age");
+    }
+
+    [Fact]
+    public void Load_LastMortalityAtTheLimits_IsValid()
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![10]!["age_years"] = 100;
+        data["mortality_by_age"]![10]!["rate_per_year"] = 1;
+
+        Assert.NotNull(Load(data, Names()));
+    }
+
+    [Fact]
+    public void Load_UnknownFuneraryTree_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["funerary_species"]!.AsArray().Add("baobab");
+
+        AssertRejected(data, Names(), "funerary_species", LifecycleBinding.Parameters(SpeciesInVegetation));
+    }
+
+    [Fact]
+    public void Load_FuneraryTreesOfVegetation_AreValid()
+    {
+        var data = Parameters();
+        data["funerary_species"] = new JsonArray("willow", "poplar");
+
+        Assert.NotNull(Load(data, Names(), LifecycleBinding.Parameters(SpeciesInVegetation)));
+    }
+
+    [Fact]
+    public void Load_PairMinAgeBelowTheEndOfAdolescence_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["pair_min_age_years"] = 16;
+
+        AssertRejected(data, Names(), "pair_min_age_years");
+    }
+
+    [Fact]
+    public void Load_PairMinAgeAtTheEndOfAdolescence_IsValid()
+    {
+        var data = Parameters();
+        data["pair_min_age_years"] = 17;
+
+        Assert.NotNull(Load(data, Names()));
+    }
+
+    [Fact]
+    public void Load_HealthFactorMinAboveOne_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["health_factor_min"] = 1.1;
+
+        AssertRejected(data, Names(), "health_factor_min");
+    }
+
+    [Fact]
+    public void Load_ChildhoodEndingAfterAdolescence_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["childhood_end_age_years"] = 18;
+        data["adolescence_end_age_years"] = 17;
+
+        AssertRejected(data, Names(), "childhood_end_age_years");
+    }
+
+    [Fact]
+    public void Load_AllOrientationWeightsZero_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["orientation_weights"] = new JsonObject { ["heterosexual"] = 0, ["homosexual"] = 0, ["bisexual"] = 0 };
+
+        AssertRejected(data, Names(), "orientation_weights");
+    }
+
+    [Fact]
+    public void Load_NegativeOrientationWeight_IsRejectedByName()
+    {
+        var data = Parameters();
+        data["orientation_weights"]!["heterosexual"] = -1;
+
+        AssertRejected(data, Names(), "heterosexual");
+    }
+
+    [Theory]
+    [InlineData("female_names")]
+    [InlineData("male_names")]
+    [InlineData("neutral_names")]
+    public void Load_EmptyListOfNames_IsRejectedByName(string list)
+    {
+        var names = Names();
+        names[list] = new JsonArray();
+
+        AssertRejected(Parameters(), names, list);
+    }
+
+    [Fact]
+    public void Load_StagesOutOfOrder_IsRejectedByName()
+    {
+        var data = Parameters();
+        var stages = data["stages"]!.AsArray();
+        var first = stages[0]!["id"]!.GetValue<string>();
+        stages[0]!["id"] = stages[1]!["id"]!.GetValue<string>();
+        stages[1]!["id"] = first;
+
+        AssertRejected(data, Names(), "stages");
+    }
+
+    // CA-93
+    [Theory]
+    [InlineData("male_fertility_by_age")]
+    [InlineData("female_fertility_by_age")]
+    public void Load_FertilityAgesNotIncreasing_IsRejectedByName(string table)
+    {
+        var data = Parameters();
+        data[table]![1]!["age_years"] = 16;
+
+        AssertRejected(data, Names(), table);
+    }
+
+    [Theory]
+    [InlineData("male_fertility_by_age", 1.01)]
+    [InlineData("female_fertility_by_age", -0.01)]
+    public void Load_FertilityOutOfZeroToOne_IsRejectedByName(string table, double value)
+    {
+        var data = Parameters();
+        data[table]![1]!["fertility"] = value;
+
+        AssertRejected(data, Names(), "fertility");
+    }
+
+    [Fact]
+    public void Load_RejectedValue_NamesTheParameterInSingleQuotes()
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![10]!["rate_per_year"] = 0.5;
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(data, Names()));
+
+        Assert.Contains(failure.Errors, error => error.Reason.Contains('\'', StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Load_TwiceTheSameData_GivesTheSameContentHash()
+    {
+        Assert.Equal(Load(Parameters(), Names()).Hash, Load(Parameters(), Names()).Hash);
+    }
+
+    [Fact]
+    public void Load_ADifferentValue_ChangesTheContentHash()
+    {
+        var other = Parameters();
+        other["female_probability"] = 0.4;
+        var names = Names();
+        names["neutral_names"]!.AsArray()[0] = "Zafiro";
+
+        var baseHash = Load(Parameters(), Names()).Hash;
+
+        Assert.NotEqual(baseHash, Load(other, Names()).Hash);
+        Assert.NotEqual(baseHash, Load(Parameters(), names).Hash);
+    }
+
+    private static T Typed<T>(ContentSet content, string name) =>
+        Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]).Get(0);
+
+    private static JsonObject Parameters() => Read(LifecycleBinding.DataPath);
+
+    private static JsonObject Names() => Read(LifecycleBinding.NamesDataPath);
+
+    private static JsonObject Read(string relative)
+    {
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), relative));
+        Assert.True(JsoncReader.TryRead(relative, text, out var document, out var error), error?.ToString());
+        return document.Root!.AsObject();
+    }
+
+    private ContentSet Load(JsonObject parameters, JsonObject names, ParameterBinding? binding = null)
+    {
+        Write(LifecycleBinding.DataPath, parameters);
+        Write(LifecycleBinding.NamesDataPath, names);
+        return new ContentLoader(
+            _folder.FullName, [], [], parameters: [binding ?? LifecycleBinding.Parameters(), LifecycleBinding.Names]).Load();
+    }
+
+    private void Write(string relative, JsonObject data)
+    {
+        var schema = Path.ChangeExtension(relative, ".schema.json");
+        var target = Path.Combine(_folder.FullName, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(Path.Combine(DataFolderTests.Find(), schema), Path.Combine(_folder.FullName, schema), overwrite: true);
+        File.WriteAllText(target, data.ToJsonString());
+    }
+
+    private void AssertRejected(JsonObject parameters, JsonObject names, string name, ParameterBinding? binding = null)
+    {
+        var failure = Assert.Throws<ContentLoadException>(() => Load(parameters, names, binding));
+
+        Assert.Contains(failure.Errors, error => error.Key.Contains(name, StringComparison.Ordinal));
+    }
+}

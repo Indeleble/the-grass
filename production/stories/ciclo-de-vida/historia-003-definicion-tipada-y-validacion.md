@@ -1,13 +1,13 @@
 # Historia 003: Definición tipada y validación de ciclo de vida
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-003-definicion-tipada-y-validacion
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/dev-ciclo-datos
+> **Versión del manifiesto**: 2026-12-06c
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), «Parámetros», «Validación al arrancar» y caso límite 29 y 30
@@ -50,7 +50,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleDefinitionTests"`: los tests de carga de `LifecycleDefinitionTests` fallan con `System.NotImplementedException : The method or operation is not implemented.` (`LifecycleBinding.Parameters()` y `.Names` solo tienen la firma).
 **Verde final** (lo rellena /dev-story):
+
+## Desviaciones y decisiones propias
+- Encadenada tras la 001 y la 002 sin integrarlas (permiso de la principal; comparten el binding).
+- La carga ya lanza `ContentLoadException` con `ContentError` (clave y línea), el error real del cargador de ADR-0007; no existe `InvalidDataException` en el proyecto. Los criterios dicen «`InvalidDataException`»: se interpretan como ese error. [PREGUNTA: aplicada la recomendada]
+- `Simulation` no puede referenciar `Content`: el cargador y el validador viven en `src/Content/LifecycleBinding.cs` (reclamo de la principal), no en `src/Simulation/Settlers/Lifecycle/` como decía la lista de archivos. En `Simulation` quedan los tipos (`LifecycleDefinition.cs`, `LifecycleParts.cs`).
+- Todos los números se tipan como `Ratio` exacto (ADR-0004), incluidos los días de gestación (valor natural, no una duración).
+- La comprobación de especies funerarias recibe la lista de especies de vegetación inyectada (`Parameters(vegetationSpecies)`); sin lista no se comprueba (hueco: 018).
+- Reglas añadidas por mí: la infancia acaba antes que la adolescencia; las etapas aparecen una vez y en orden.
 
 ## Dependencias
 - Depende de: 001, 002; `production/stories/registro-de-contenido/` (cargador y registro)
