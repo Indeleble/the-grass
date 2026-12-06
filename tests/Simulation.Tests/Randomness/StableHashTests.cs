@@ -16,7 +16,7 @@ public class StableHashTests
     }
 
     [Theory]
-    [InlineData("partida.fundador")]
+    [InlineData("game.founder")]
     [InlineData("Ñandú, árbol y 🌱")]
     [InlineData("a text whose UTF-8 form is clearly longer than one 32 byte stripe")]
     public void OfText_AnyText_IsSeedZeroHashOfItsUtf8Bytes(string text)

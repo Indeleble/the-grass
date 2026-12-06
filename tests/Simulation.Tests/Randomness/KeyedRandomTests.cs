@@ -11,7 +11,7 @@ namespace TheGrass.Simulation.Tests.Randomness;
 public class KeyedRandomTests
 {
     private const string Seed = "the-grass";
-    private const string Founder = "partida.fundador";
+    private const string Founder = "game.founder";
     private const int ThreadCount = 8;
     private const int SampleSize = 1000;
 
@@ -19,11 +19,11 @@ public class KeyedRandomTests
     // They were produced by an independent Python implementation that first reproduces the official
     // xxHash64 vectors and the SplitMix64 vectors of SplitMix64Tests.
     [Theory]
-    [InlineData(Seed, Founder, 1UL, 0UL, 0UL, 0U, 0x51ECBEE2F398FDAEUL)]
-    [InlineData(Seed, Founder, 12UL, 0UL, 0UL, 0U, 0x1793CE034D63FFBDUL)]
-    [InlineData(Seed, Founder, 1UL, 0UL, 0UL, 1U, 0x4FDDCEAEA11E2DB9UL)]
-    [InlineData("", Founder, 1UL, 0UL, 0UL, 0U, 0x6FB6EC0CCC666B74UL)]
-    [InlineData("Valle del Año", Founder, 1UL, 0UL, 0UL, 0U, 0x2518898BCD67FB3BUL)]
+    [InlineData(Seed, Founder, 1UL, 0UL, 0UL, 0U, 0xD801F004162B472CUL)]
+    [InlineData(Seed, Founder, 12UL, 0UL, 0UL, 0U, 0xA6864D2E4A8B79C2UL)]
+    [InlineData(Seed, Founder, 1UL, 0UL, 0UL, 1U, 0x06943F61CD2635DCUL)]
+    [InlineData("", Founder, 1UL, 0UL, 0UL, 0U, 0xF345A8B02ED312DAUL)]
+    [InlineData("Valle del Año", Founder, 1UL, 0UL, 0UL, 0U, 0xD2FB298C106F75EAUL)]
     [InlineData(Seed, "lifecycle.death", 7UL, 365UL, 0UL, 0U, 0xB54BD18CFEDC15E9UL)]
     [InlineData(Seed, "prueba.tres_palabras", 1UL, 2UL, 3UL, 0U, 0x250E872C7192885EUL)]
     [InlineData(Seed, "prueba.limites", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 0x26F4DA02798C837CUL)]
@@ -44,7 +44,7 @@ public class KeyedRandomTests
 
         var bits = random.Bits(new RollKey(PurposeOf(Founder), 1UL));
 
-        Assert.Equal(0x51ECBEE2F398FDAEUL, bits);
+        Assert.Equal(0xD801F004162B472CUL, bits);
     }
 
     [Fact]

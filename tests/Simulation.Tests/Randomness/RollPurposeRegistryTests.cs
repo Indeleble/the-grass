@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.Tests.Randomness;
 
 public class RollPurposeRegistryTests
 {
-    private const string Founder = "partida.fundador";
+    private const string Founder = "game.founder";
     private const string Death = "lifecycle.death";
     private const string Walk = "ocio.preferencia_paseo";
 
@@ -33,27 +33,27 @@ public class RollPurposeRegistryTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("fundador")]
-    [InlineData(".fundador")]
-    [InlineData("partida.")]
-    [InlineData("partida.fundador.extra")]
-    [InlineData("partida..fundador")]
-    [InlineData("Partida.fundador")]
-    [InlineData("partida.concepción")]
-    [InlineData("partida fundador.x")]
-    [InlineData(" partida.fundador")]
-    [InlineData("partida.fundador ")]
-    [InlineData("partida.fundador\n")]
-    [InlineData("1partida.fundador")]
-    [InlineData("partida._fundador")]
-    [InlineData("mod:x/fundador")]
-    [InlineData("partida.fundador@")]
-    [InlineData("partida.fundador@0")]
-    [InlineData("partida.fundador@1")]
-    [InlineData("partida.fundador@02")]
-    [InlineData("partida.fundador@v2")]
-    [InlineData("partida.fundador@2@3")]
-    [InlineData("partida.fundador@٢")]
+    [InlineData("founder")]
+    [InlineData(".founder")]
+    [InlineData("game.")]
+    [InlineData("game.founder.extra")]
+    [InlineData("game..founder")]
+    [InlineData("Game.founder")]
+    [InlineData("game.fóunder")]
+    [InlineData("game founder.x")]
+    [InlineData(" game.founder")]
+    [InlineData("game.founder ")]
+    [InlineData("game.founder\n")]
+    [InlineData("1game.founder")]
+    [InlineData("game._founder")]
+    [InlineData("mod:x/founder")]
+    [InlineData("game.founder@")]
+    [InlineData("game.founder@0")]
+    [InlineData("game.founder@1")]
+    [InlineData("game.founder@02")]
+    [InlineData("game.founder@v2")]
+    [InlineData("game.founder@2@3")]
+    [InlineData("game.founder@٢")]
     public void Validate_TextWithoutThePurposeForm_IsRejectedNamingIt(string textId)
     {
         var error = Assert.Throws<ArgumentException>(() => RollPurposeRegistry.Validate([textId]));
@@ -66,8 +66,8 @@ public class RollPurposeRegistryTests
     [InlineData("prueba.tres_palabras")]
     [InlineData("a.b")]
     [InlineData("agua2.paso_3")]
-    [InlineData("partida.fundador@2")]
-    [InlineData("partida.fundador@10")]
+    [InlineData("game.founder@2")]
+    [InlineData("game.founder@10")]
     public void Validate_TextWithThePurposeForm_IsAccepted(string textId)
     {
         var registry = RollPurposeRegistry.Validate([textId]);
@@ -98,7 +98,7 @@ public class RollPurposeRegistryTests
     [Fact]
     public void Founder_IsThePublishedPurpose()
     {
-        Assert.Equal(Founder, PartidaRollPurposes.Founder);
+        Assert.Equal(Founder, GameRollPurposes.Founder);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class RollPurposeRegistryTests
     [InlineData("a", "")]
     [InlineData("a", "b/n")]
     [InlineData("a", "b:n")]
-    [InlineData("a", "partida.fundador")]
+    [InlineData("a", "game.founder")]
     [InlineData("a", "N")]
     [InlineData("a", " n")]
     [InlineData("a", "n\n")]

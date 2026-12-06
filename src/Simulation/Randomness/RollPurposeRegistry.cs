@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace TheGrass.Simulation.Randomness;
 
 /// <summary>Roll purposes of the partida system.</summary>
-public static class PartidaRollPurposes
+public static class GameRollPurposes
 {
     /// <summary>Rolls of a founder. Word A of the key is the founder index; B and C are unused.</summary>
     public const string Founder = "partida.fundador";

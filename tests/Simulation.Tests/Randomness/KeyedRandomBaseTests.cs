@@ -10,12 +10,12 @@ public class KeyedRandomBaseTests
 {
     private static readonly KeyedRandom Random = new(WorldSeed.FromText("the-grass"));
 
-    private static readonly RollPurpose Founder = new(StableHash.OfText("partida.fundador"));
+    private static readonly RollPurpose Founder = new(StableHash.OfText("game.founder"));
 
     // Two rows of the golden table of KeyedRandomTests, drawn through a base.
     [Theory]
-    [InlineData(0U, 0x51ECBEE2F398FDAEUL)]
-    [InlineData(1U, 0x4FDDCEAEA11E2DB9UL)]
+    [InlineData(0U, 0xD801F004162B472CUL)]
+    [InlineData(1U, 0x06943F61CD2635DCUL)]
     public void BaseOf_Bits_MatchesTheGoldenTable(uint index, ulong expected)
     {
         var rolls = Random.BaseOf(new RollKey(Founder, 1UL));
@@ -28,7 +28,7 @@ public class KeyedRandomBaseTests
     {
         var rolls = Random.BaseOf(new RollKey(Founder, 1UL));
 
-        Assert.Equal(0x51ECBEE2F398FDAEUL, rolls.Bits());
+        Assert.Equal(0xD801F004162B472CUL, rolls.Bits());
     }
 
     [Theory]
