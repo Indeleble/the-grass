@@ -23,6 +23,19 @@ public sealed class JsoncDocument
     /// <summary>The schema version of the file, if the tree has been migrated from it; null if not.</summary>
     internal long? MigratedFrom { get; private init; }
 
+    /// <summary>The schema that says what the numbers of the file are; null if none has been given.</summary>
+    internal ContentFile? Schema { get; private set; }
+
+    /// <summary>
+    /// Gives the document its schema, which must need no other file. The validation of the content does it
+    /// for every file it judges.
+    /// </summary>
+    public void DescribeWith(ContentFile schema)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        Schema = schema;
+    }
+
     /// <summary>Line where the value of the node at an RFC 6901 JSON pointer starts; "" is the root.</summary>
     public int LineOf(string jsonPointer) => _lines[jsonPointer];
 

@@ -20,25 +20,32 @@ public static class ParameterOwnership
         ArgumentNullException.ThrowIfNull(data);
 
         // By file, so that the place reported as the first one does not depend on the order of the input.
-        var trees = schemas.Select(schema => new SchemaTree(schema))
-            .OrderBy(tree => tree.FileName, StringComparer.Ordinal)
+        var others = SchemaLinker.Among(schemas);
+        var read = schemas.OrderBy(schema => schema.File, StringComparer.Ordinal)
+            .Select(schema => SchemaLinker.Link(schema, others))
+            .Select(linked => (Linked: linked, Tree: new SchemaTree(linked.File)))
             .ToList();
         var files = data.OrderBy(file => file.Content.File, StringComparer.Ordinal).ToList();
-        var defined = trees.SelectMany(Declared).ToList();
+        var defined = read.SelectMany(schema => Declared(schema.Linked, schema.Tree)).ToList();
         var citable = defined.Where(parameter => parameter.Owner is not null)
             .Select(parameter => $"{parameter.Owner}.{parameter.Name}")
             .ToHashSet(StringComparer.Ordinal);
 
-        var errors = trees.Where(tree => OwnerOf(tree) is null)
-            .Select(tree => tree.Error(string.Empty, OwnerKeyword, ErrorMessages.SchemaWithoutOwner))
-            .Concat(trees.SelectMany(tree => tree.MalformedMarks(CitationKeyword)))
-            .Concat(trees.SelectMany(CitationMarksOutsideText))
-            .Concat(trees.SelectMany(tree => tree.InvalidPatterns()))
+        var errors = read.SelectMany(schema => schema.Linked.Errors)
+            .Concat(read.SelectMany(schema => SchemaFaults(schema.Tree).Select(schema.Linked.AtSource)))
             .Concat(Repeated(defined))
             .Concat(Repeated(files.SelectMany(file => Written(file.Content))))
-            .Concat(files.SelectMany(file => UnknownCitations(file, citable)));
+            .Concat(files.SelectMany(file => UnknownCitations(file, others, citable)));
         return ConventionReport.Of(schemas.Count, errors);
     }
+
+    private static IEnumerable<ContentError> SchemaFaults(SchemaTree tree) =>
+        (OwnerOf(tree) is null
+            ? new[] { tree.Error(string.Empty, OwnerKeyword, ErrorMessages.SchemaWithoutOwner) }
+            : [])
+        .Concat(tree.MalformedMarks(CitationKeyword))
+        .Concat(CitationMarksOutsideText(tree))
+        .Concat(tree.InvalidPatterns());
 
     // A citation is a key written as text: marked on anything else, nothing would verify it.
     private static IEnumerable<ContentError> CitationMarksOutsideText(SchemaTree tree) =>
@@ -50,7 +57,7 @@ public static class ParameterOwnership
         SchemaTree.TextOf(tree.Root?.Node[OwnerKeyword]) is { Length: > 0 } owner ? owner : null;
 
     // The parameters of a system are the keys at the root: what is inside them are fields of their values.
-    private static IEnumerable<Parameter> Declared(SchemaTree tree)
+    private static IEnumerable<Parameter> Declared(LinkedSchema linked, SchemaTree tree)
     {
         if (tree.Root is not { } root)
         {
@@ -62,7 +69,11 @@ public static class ParameterOwnership
             .SelectMany(part => SchemaTree.Named(part, "properties"))
             .Where(member => !SchemaTree.IsHeader(member.Name))
             .DistinctBy(member => member.Name)
-            .Select(member => new Parameter(member.Name, owner, tree.FileName, tree.LineOf(member.Schema)));
+            .Select(member => new Parameter(member.Name, owner, tree.FileName, DeclaringLine(member.Schema)));
+
+        // What is taken from another file is declared by the system that takes it: its root stands for it.
+        int DeclaringLine(Subschema member) =>
+            linked.IsElsewhere(tree.LineOf(member)) ? tree.LineOf(root) : tree.LineOf(member);
     }
 
     private static IEnumerable<Parameter> Written(ContentFile data) =>
@@ -82,11 +93,13 @@ public static class ParameterOwnership
     private static ContentError RepeatOf(Parameter first, Parameter again) =>
         new(again.File, again.Line, again.Name, ErrorMessages.RepeatedParameter(first.File, first.Line, first.MigratedFrom));
 
-    private static IEnumerable<ContentError> UnknownCitations(DataFile data, HashSet<string> citable)
+    private static IEnumerable<ContentError> UnknownCitations(
+        DataFile data, SchemaFiles others, HashSet<string> citable)
     {
         var report = new FileReport(data.Content.File, data.Content.Document);
+        var schema = new SchemaTree(SchemaLinker.Link(data.Schema, others).File);
         return
-            from written in new DataDescription(new SchemaTree(data.Schema)).Texts(data.Content.Document.Root)
+            from written in new DataDescription(schema).Texts(data.Content.Document.Root)
             where written.Reading.Marks(CitationOf).Any() && !citable.Contains(written.Text)
             select report.At(written.Pointer, ErrorMessages.UnknownCitation(written.Text));
     }

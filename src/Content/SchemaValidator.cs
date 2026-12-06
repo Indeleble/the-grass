@@ -101,16 +101,27 @@ public sealed class SchemaValidator
 
     private static List<ContentError> BrokenReferences(string schemaText, string schemaFile) =>
         TreeOf(schemaText, schemaFile) is { } tree
-            ? InFileOrder(
-                from found in EverySubschema(tree)
-                let reference = tree.BrokenReference(found.Schema) ?? ReferenceFromAnotherBase(found.Schema.Node)
-                where reference is not null
-                select tree.Error(found.Schema.Pointer, found.Key, ErrorMessages.BrokenReference(reference)))
+            ? InFileOrder(EverySubschema(tree).Select(found => ReferenceFault(tree, found)).OfType<ContentError>())
             : [];
+
+    // A loop of references that never goes down into the data would overflow the stack of the library,
+    // which no code can catch: it has to be found before any data reaches it.
+    private static ContentError? ReferenceFault(SchemaTree tree, (Subschema Schema, string Key) found)
+    {
+        var (schema, key) = found;
+        if ((tree.BrokenReference(schema) ?? ReferenceFromAnotherBase(schema.Node)) is { } broken)
+        {
+            return tree.Error(schema.Pointer, key, ErrorMessages.BrokenReference(broken));
+        }
+
+        return SchemaTree.TextOf(schema.Node["$ref"]) is { } reference && tree.LeadsBackToItself(schema)
+            ? tree.Error(schema.Pointer, key, ErrorMessages.ReferenceLoop(reference))
+            : null;
+    }
 
     // The library follows a "$ref" from the nearest "$id", while the project reads it from the root of
     // the file. Under a subschema with its own "$id" the two differ, so no reference is accepted there.
-    private static string? ReferenceFromAnotherBase(JsonObject schema)
+    internal static string? ReferenceFromAnotherBase(JsonObject schema)
     {
         for (JsonNode node = schema; node.Parent is { } parent; node = parent)
         {
@@ -133,7 +144,7 @@ public sealed class SchemaValidator
 
     // The walk of the tree leaves out "if" and "not", which only ask questions: their references
     // must lead somewhere too. What is found inside them goes by the key of the field that asks.
-    private static IEnumerable<(Subschema Schema, string Key)> EverySubschema(SchemaTree tree)
+    internal static IEnumerable<(Subschema Schema, string Key)> EverySubschema(SchemaTree tree)
     {
         var pending = new Queue<(Subschema Schema, string Key)>(
             tree.Written().Select(written => (written.Schema, written.Key)));

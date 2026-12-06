@@ -20,6 +20,9 @@ internal static class ErrorMessages
     public const string SuffixOnNaturalField = "el nombre acaba en «_mundo» pero «x-clase» es «natural»";
     public const string SuffixBeforeUnit = "«_mundo» va al final, tras la unidad";
     public const string FlowOfWorldClass = "un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»";
+    public const string TimeFieldWithoutMark =
+        "falta «x-flujo» en un campo que acaba en una unidad de tiempo: true si es una tasa, false si es una duración";
+    public const string TimeFieldMarkedBothWays = "«x-flujo» está como true y como false: el campo es una tasa o una duración";
     public const string CitationMarkOutsideText = "«x-cita» solo vale en un campo de tipo «string»";
     public static string InvalidPattern(string pattern) => $"expresión no válida en «patternProperties» («{pattern}»)";
     public static string MarkNotBoolean(string mark) => $"«{mark}» debe ser true o false";
@@ -68,6 +71,9 @@ internal static class ErrorMessages
             $"{reason}; el archivo se migró desde «{SchemaValidator.SchemaVersion}» {read}");
 
     public static string BrokenReference(string reference) => $"no se puede seguir «$ref» dentro del esquema ({reference})";
+
+    public static string ReferenceLoop(string reference) =>
+        $"«$ref» que vuelve a sí mismo sin pasar por ningún dato dentro del esquema ({reference})";
 
     /// <param name="firstFile">The file that already has the parameter.</param>
     /// <param name="firstLine">Its line there, which is that of the migrated tree if it was migrated.</param>

@@ -185,6 +185,24 @@ internal sealed class SchemaTree(ContentFile file)
     public IReadOnlyList<Subschema> AlwaysApplying(IEnumerable<Subschema> schemas) =>
         Reached(schemas, schema => Listed(schema, "allOf"));
 
+    /// <returns>
+    /// True if following "$ref" and the keywords that judge the same value leads back to the subschema:
+    /// the library would never stop. A loop that goes down into the data, such as a tree, is no such case.
+    /// </returns>
+    public bool LeadsBackToItself(Subschema schema)
+    {
+        var first = SameValueNext(schema).ToList();
+        if (Target(schema) is { } target)
+        {
+            first.Add(target);
+        }
+
+        return Reached(first, SameValueNext).Any(reached => reached.Node == schema.Node);
+    }
+
+    private static IEnumerable<Subschema> SameValueNext(Subschema schema) =>
+        Branches(schema).Concat(Single(schema, "if")).Concat(Single(schema, "not"));
+
     private IEnumerable<WrittenSubschema> Walk(WrittenSubschema written)
     {
         var applying = AlwaysApplying(written.Surrounding.Prepend(written.Schema));

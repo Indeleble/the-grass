@@ -28,9 +28,9 @@ public class SchemaConventionsTests
           "properties": {
             "$schema": { "type": "string" },
             "version_esquema": { "type": "integer" },
-            "jornada_max_h": { "type": "integer", "x-clase": "natural" },
+            "jornada_max_h": { "type": "integer", "x-clase": "natural", "x-flujo": false },
             // «mundo» inside a name is only a suffix when it closes it
-            "paso_mundo_s": { "type": "integer", "x-clase": "natural" },
+            "paso_mundo_s": { "type": "integer", "x-clase": "natural", "x-flujo": false },
             "limite_lena_m3_mundo": { "type": "number", "x-clase": "mundo" },
             "plantas_max_mundo": { "$ref": "#/$defs/recuento" },
             "nombre": { "type": "string" },
@@ -189,7 +189,7 @@ public class SchemaConventionsTests
     [InlineData("{ \"properties\": { \"n_m3_h\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { \"type\": \"number\", \"x-clase\": \"mundo\", \"x-flujo\": true } } }")]
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"array\", \"x-clase\": \"mundo\", \"items\": { \"type\": \"number\", \"x-flujo\": true } } } }")]
-    [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\" } }, \"then\": { \"properties\": { \"n_m3_h_mundo\": { \"x-flujo\": true } } } }")]
+    [InlineData("{ \"properties\": { \"n_m3_mundo\": { \"type\": \"number\", \"x-clase\": \"mundo\" } }, \"then\": { \"properties\": { \"n_m3_mundo\": { \"x-flujo\": true } } } }")]
     [InlineData("{ \"properties\": { \"n_m3_h_mundo\": { \"type\": \"number\", \"x-flujo\": true } }, \"allOf\": [{ \"properties\": { \"n_m3_h_mundo\": { \"x-clase\": \"mundo\" } } }] }")]
     public void Check_FlowOfWorldClass_IsReported(string schema)
     {
@@ -236,7 +236,7 @@ public class SchemaConventionsTests
     [InlineData("\"then\": { \"properties\": { \"r\": { \"const\": 1 } } }")]
     public void Check_BranchRefiningAClassifiedField_Passes(string branch)
     {
-        const string Classified = "{ \"type\": \"integer\", \"x-clase\": \"natural\" }";
+        const string Classified = "{ \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false }";
         var properties = $"\"n_s\": {Classified}, \"o\": {{ \"properties\": {{ \"m_s\": {Classified} }} }}, "
             + $"\"l\": {{ \"items\": {{ \"properties\": {{ \"m_s\": {Classified} }} }} }}, \"r\": {{ \"$ref\": \"#/$defs/d\" }}";
 
@@ -247,8 +247,8 @@ public class SchemaConventionsTests
 
     // CA-RC019-6: the class may come from a part that always applies, such as "$ref" or "allOf".
     [Theory]
-    [InlineData("{ \"$ref\": \"#/$defs/d\", \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } }, \"$defs\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } } } } }")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"allOf\": [{ \"properties\": { \"n_s\": { \"x-clase\": \"natural\" } } }] }")]
+    [InlineData("{ \"$ref\": \"#/$defs/d\", \"then\": { \"properties\": { \"n_s\": { \"const\": 1 } } }, \"$defs\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } } } } }")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"allOf\": [{ \"properties\": { \"n_s\": { \"x-clase\": \"natural\", \"x-flujo\": false } } }] }")]
     public void Check_FieldClassifiedByAPartThatAlwaysApplies_Passes(string schema)
     {
         Assert.Empty(Texts(Check(Schema("a.schema.json", schema))));
@@ -256,10 +256,10 @@ public class SchemaConventionsTests
 
     // CA-RC019-6: the boundary. What one condition classifies does not cover what applies without it.
     [Theory]
-    [InlineData("{ \"then\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } } }, \"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }", "n_s")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"then\": { \"properties\": { \"n_s\": { \"x-clase\": \"natural\" } } } }", "n_s")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } }, \"then\": { \"properties\": { \"m_s\": { \"type\": \"integer\" } } } }", "m_s")]
-    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } }, \"then\": { \"properties\": { \"o\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "o.n_s")]
+    [InlineData("{ \"then\": { \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } } }, \"else\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\" } }, \"then\": { \"properties\": { \"n_s\": { \"x-clase\": \"natural\", \"x-flujo\": false } } } }", "n_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } }, \"then\": { \"properties\": { \"m_s\": { \"type\": \"integer\" } } } }", "m_s")]
+    [InlineData("{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } }, \"then\": { \"properties\": { \"o\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } } }", "o.n_s")]
     public void Check_BranchFieldNotClassifiedAround_IsReported(string schema, string key)
     {
         var report = Check(Schema("a.schema.json", schema));
@@ -273,7 +273,7 @@ public class SchemaConventionsTests
     [InlineData("{ \"x-clase\": \"mundo\" }")]
     public void Check_BranchRefiningWithAnotherClass_IsReported(string refinement)
     {
-        const string Base = "\"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\" } }";
+        const string Base = "\"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": false } }";
 
         var report = Check(Schema("a.schema.json", $"{{ {Base}, \"then\": {{ \"properties\": {{ \"n_s\": {refinement} }} }} }}"));
 
