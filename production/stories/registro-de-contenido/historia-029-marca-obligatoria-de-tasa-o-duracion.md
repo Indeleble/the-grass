@@ -1,13 +1,13 @@
 # Historia 029: Marca obligatoria de tasa o duración
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso (implementada y revisada; falta /story-done)
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-cargador-c
 > **Versión del manifiesto**: 2026-12-05
-> **Última actualización**: 2026-12-05
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), datos inválidos bloquean crear partida
@@ -77,7 +77,13 @@ BaseData_WorldStep_IsMarkedAsADuration [FAIL]  System.NotImplementedException (J
 - Desbloquea: los primeros esquemas con tasas
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — N/A, no cambia `Simulation`.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A.
+- [x] /revisar-codigo aprobado. — APPROVED WITH SUGGESTIONS.
+
+## Notas de cierre
+**Cerrada**: 2026-12-06 · **Criterios**: 3 de 3 · **Desviaciones**: dependencia 028 cerrada justo antes, en la misma rama (encadenada con permiso del usuario); sin soak (no cambia `Simulation`; `data/partida/tiempo/tiempo.schema.json` solo gana una anotación) · **Evidencias**: `dotnet test TheGrass.sln` 2552 + 55 en verde, `dotnet build` sin warnings, `dotnet format --verify-no-changes` sin cambios; el test (`71e003d`) va antes que la implementación (`95e2e78`) y el refactor (`fd4119c`) aparte
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» (`x-flujo`, unidades `_s/_h/_dia/_dias`, solo numéricos, `ArgumentException`, `TryRate`) · se quedan, 2026-12-06; la regla para `.claude/rules/data.md` la escribe la principal
