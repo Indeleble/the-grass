@@ -1,0 +1,344 @@
+---
+titulo: ADR-0018 — Render de instancias
+sistema: transversal
+estado: borrador
+fecha: 2026-12-06
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/30-investigacion/spike-terreno-agua-caminos.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0017-render-del-terreno.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md]
+sustituye:
+---
+
+# ADR-0018 — Render de instancias
+
+## Resumen
+El valle restaurado tiene cientos de miles de plantas, cientos de montones y de edificios, miles de subzonas y, con una capa abierta, un dato por celda en todo el mapa. Se propone un único mecanismo de lotes por bloques de vista (`MultiMesh` con rangos de visibilidad), cuyas listas de instancias calcula `Presentation` sin Godot y sube `Game`, más dos mecanismos de superficie para lo que se define por celdas (contornos de zonas y de islas, relleno de capas) y un lote de iconos sin sombreado. Los puntos con alternativa quedan como `[PREGUNTA]` con la recomendada aplicada; las cifras dependen del spike de render (SP-8).
+
+## Fecha de la decisión
+Pendiente (borrador del 2026-12-06).
+
+## Última verificación
+2026-12-06: contrastado con los ADR 0010, 0011, 0021 y 0022 aprobados, con ADR-0017 (borrador de esta misma sesión) y con la documentación de Godot 4.7 por Context7 (`MultiMesh`, rangos de visibilidad, `lod_bias`, materiales).
+
+## Requisitos que cubre
+| TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
+|-----------------|-----------|------------------------|
+| TR-veg-007 | Render de la vegetación: MultiMesh por trozos con rango de visibilidad, escenas reales cerca, generador procedural del nopal con caché, LOD o billboards y cambio de estación de las caducifolias | D1 (lotes por bloque), D2 (niveles por distancia, variantes con caché, estación, herbácea). **Parcial hasta SP-8**: el coste a 10⁵–10⁶ plantas no está medido |
+| TR-rec-006 | Frutos por instancia (MultiMesh) con cambio por día, no por fotograma | D3 |
+| TR-recur-007 | Aspecto de los recursos (icono, pila) enlazado desde `data/` y técnica para dibujar cientos de montones | D4 (montones), D9 (catálogo de aspectos) |
+| TR-alm-005 | Dibujo de las pilas por recurso y su escalonado, con la técnica de los montones | D4 |
+| TR-edif-006 | Mallas de edificios: instanciación, LOD y variantes por identificador; una malla por etapa y por tipo para cientos de edificios | D5 |
+| TR-zonas-009 | Dibujo del contorno de zonas y subzonas (malla, rejilla o textura de índice) y su presupuesto | D6 |
+| TR-avisos-008 | Coste de render del contorno de islas grandes y de muchos iconos a distancia | D6 (contorno de islas), D7 (iconos) |
+| TR-capas-002 | Textura de datos por vista, resolución y agrupación F2 (GPU o CPU); flechas y etiquetas instanciadas por bloques | D8 |
+| Premisas | `Game` solo presenta; `Presentation` sin Godot y con TDD; contenido en `data/`; mods de recursos | D1, D9, Pautas |
+
+No cubre: el terreno, los caminos, las acequias y el fantasma (ADR-0017); sombras y aspecto sin sombreado de las marcas como regla general (ADR-0019 D5 y D7; aquí solo se aplica); el agua. **Los colonos** (500 vivos, margen ×2, con animación) no tienen requisito TR de render: no se deciden aquí; ver «Propagaciones».
+
+## Compatibilidad con el motor
+| Campo | Valor |
+|---|---|
+| Motor | Godot 4.7.2 mono, Forward+ |
+| Ensamblado | `Presentation` (listas de instancias, niveles, agrupación, clases de capa); `Game` (lotes, mallas, materiales, texturas) |
+| Capa | Presentación |
+| APIs de Godot usadas | `MultiMesh` (`instance_count`, `buffer`, `use_colors`, `use_custom_data`, `custom_aabb`), `MultiMeshInstance3D` o instancias de `RenderingServer`, rangos de visibilidad de `GeometryInstance3D` (`visibility_range_begin`/`end`, márgenes, modo de fundido), `lod_bias`, `cast_shadow`, `ShaderMaterial` (datos por instancia, sin sombreado, sin niebla, tamaño fijo en pantalla), `ImageTexture` para texturas de datos, `Label3D` para etiquetas |
+| Verificación | **Context7 (Godot 4.7, 2026-12-06):** `MultiMesh.instance_count` borra y redimensiona los búferes al cambiarlo, y el formato (`use_colors`, `use_custom_data`) hay que fijarlo antes; `custom_aabb` evita recalcular la caja en ejecución; color y dato propio por instancia (`set_instance_color` exige `use_colors` y el color de vértice como albedo; `set_instance_custom_data`); existe `set_buffer_interpolated`. Los rangos de visibilidad valen para **cualquier** `GeometryInstance3D`, incluidos `MultiMeshInstance3D`, `Label3D` y `Sprite3D`; se configuran **por nodo** (no por instancia de un `MultiMesh`); los márgenes hacen de histéresis o de distancia de fundido según el modo; `visibility_parent` existe para la jerarquía. `lod_bias` existe en `GeometryInstance3D`. `BaseMaterial3D`: sin sombreado, `no_depth_test`, `disable_fog`, tamaño fijo en pantalla (`FLAG_FIXED_SIZE`). **Sin verificar:** `visible_instance_count`; subir el `buffer` entero desde C# sin copias intermedias y su coste; si el LOD automático de malla se aplica dentro de un `MultiMesh` y con qué distancia; el punto desde el que se mide la distancia del rango de visibilidad en un `MultiMesh` con `custom_aabb`; el coste de miles de instancias de `RenderingServer` con rango de visibilidad frente a nodos; el recorte por caja de un `MultiMesh` entero (se dibuja o no todo el lote) |
+| Qué probar antes de dar por buena la decisión | SP-8 (ver «Spike») |
+
+## Dependencias entre ADRs
+| Campo | Valor |
+|---|---|
+| Depende de | ADR-0010 (qué se publica y cómo: plantas por trozo, montones, edificios, zonas, fotos de capa), ADR-0011 (reparto `Presentation`/`Game`), ADR-0017 (altura de la réplica, malla de superposición, reparto del fotograma; **en borrador**), ADR-0021 (paquetes de recursos de mods), ADR-0022 (las marcas del mundo se dibujan con el estado publicado). Para el contorno de islas, ADR-0014 (etiqueta de zona por sitio; **sin escribir**) |
+| Permite | ADR-0019 (qué proyecta sombra y a qué distancia) |
+| Bloquea | Las historias de dibujo de vegetación, recolección, montones y pilas, edificios, zonas, marcas de avisos y capas de información |
+| Nota de orden | No bloquea la Base ni la simulación. No se puede aprobar antes que ADR-0017. Conviene SP-8 antes de aprobar (P1). El contorno de islas (parte de D6) no se implementa antes de ADR-0014 |
+
+## Contexto
+### Problema
+Hay que dibujar muchas cosas pequeñas que cambian poco (plantas, montones, edificios) y muchas marcas que dependen del zoom (contornos, iconos, capas), sin que el coste crezca con el tamaño del valle y sin que `Game` decida nada. Ninguna especificación fija la técnica: todas la remiten a este ADR.
+
+### Restricciones (técnicas, de rendimiento, de las premisas)
+- **Escalas** (`rendimiento.md`): unas 3.300 plantas al empezar y decenas o cientos de miles en un valle restaurado (los presupuestos de simulación se midieron con 10⁵ y 10⁶); cientos de edificios; cientos de montones al despejar un soto; cientos de zonas y miles de subzonas; 4 M de celdas a 4 km.
+- **ADR-0010:** las plantas llegan como réplica por trozo con versión (forma C, «estado visual»); montones, edificios y obras, como copia por paso (forma A); las capas diarias, como foto inmutable de la capa activa (forma B); las de paso corto del agua, por lectura de la lámina. Plantas, montones y obras no se interpolan. La vista no retiene spans tras `Release`.
+- **ADR-0011:** elección de vista, clases, paletas y agrupación F2 son de `Presentation`; textura de datos, sombreadores, flechas y etiquetas instanciadas, de `Game`. Nada de lógica de decisión en `Game`.
+- **Especificaciones:** vegetación pide por planta especie, posición, tamaño S, etapa, estrés σ, estado, fracción restante si está muerta, si rebrota e identificador, y por celda la herbácea (altura, biomasa seca) y la estación; recolección, el estado de fruta por instancia y por día; recursos, un montón por celda, con un escalón máximo de aspecto; zonas, el contorno solo cuando está abierto; capas, F2 con clase más frecuente y orden de empate de `data/` («ningún azar de la presentación»), flechas estáticas en el MVP y `celdas_min_px_capa`; avisos y ciclo de luz, marcas sin sombreado, las críticas siempre encima y con trazo distinto en la parte tapada.
+- **Cámara:** «lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros».
+- **Reparto del fotograma** (ADR-0017 D11, provisional): instancias 3 ms de GPU y 1,5 ms de CPU del hilo principal.
+
+### Spike
+Sin spike. El del terreno no midió instancias. **Hace falta SP-8 (render) antes de aprobar este ADR** `[PREGUNTA: aplicada la recomendada — hacer SP-8 antes de aprobar; ver P1]`. Lo que debe medir para este ADR, en la máquina de referencia a 4 km:
+1. ms de GPU y de CPU con 10⁵ y 10⁶ plantas en bloques de 64 m, a distancia mínima, media y `distancia_max_m`; y con bloques de 32 y 128 m.
+2. Coste de reconstruir el búfer de un bloque y cuántos caben en 1 ms.
+3. Nodos `MultiMeshInstance3D` frente a instancias directas de `RenderingServer` con miles de lotes.
+4. Si el LOD automático de malla actúa dentro de un `MultiMesh`.
+5. 5.000 iconos sin sombreado a distancia y el contorno de una isla de 1 km².
+6. Relleno de una capa en todo el mapa a `distancia_max_m` y al cambiar el nivel de agrupación.
+7. Captura del salto entre niveles de distancia (que no se note el cambio).
+
+## Decisión
+`[PREGUNTA]` en todos los puntos con alternativa: el usuario decide. Cada punto dice su recomendada, que es la aplicada en el borrador.
+
+### D1. Mecanismo común: lotes por bloque de vista
+- **Bloque de vista:** el mapa se divide en bloques cuadrados de `instance_block_size_m`, múltiplo del trozo de 32 m. Provisional **64 m** (2 × 2 trozos): unos 3.900 bloques a 4 km. Es un dato de presentación; lo ajusta SP-8. `[PREGUNTA: aplicada la recomendada — bloques de 64 m; ver P2]`
+- **Lote:** dentro de un bloque, un `MultiMesh` por **clave de aspecto** (malla, material) y **nivel de distancia**. Cada lote lleva su caja fijada a mano (`custom_aabb`) y su rango de visibilidad; el rango es por lote, no por instancia, y por eso el bloque es la unidad de LOD.
+- **Quién hace qué:**
+  - `Presentation` (sin Godot, con TDD): a partir de la réplica y de las publicaciones construye, por bloque sucio, la **lista de instancias** de cada lote: posición (metros, `float`, relativa al origen del bloque), giro, escala y cuatro valores de dato propio. Decide la clave de aspecto, la variante y el nivel. La altura sale de `TerrainHeightSampler` (ADR-0017 D2).
+  - `Game`: mantiene los lotes y sube el búfer entero de cada lista que cambia. No decide nada.
+- **Sin azar de presentación:** el giro, la variante y cualquier variación de una instancia salen de un hash de su identificador estable, nunca de un generador.
+- **Tope por fotograma:** como mucho `instance_block_rebuilds_per_frame_max` bloques reconstruidos por fotograma (dato de presentación, provisional 2), primero los visibles y cercanos. Un bloque pendiente sigue dibujado con su contenido anterior.
+- **Bloque sucio:** cuando cambia la versión de uno de sus trozos en la capa de plantas, cuando cambia un montón, un edificio o una obra de dentro, o cuando sube al render un trozo de relieve de dentro (las alturas cambian).
+- **Conjunto reutilizable:** los `MultiMesh` y sus búferes se toman de un conjunto por tamaño; cambiar `instance_count` borra el búfer, así que un lote solo se redimensiona cuando no cabe.
+- **Nodos o servidor:** **recomendada: instancias directas de `RenderingServer`**, sin un nodo por lote, por el número de lotes (miles). `[PREGUNTA: aplicada la recomendada — RenderingServer directo; ver P3]`
+
+### D2. Vegetación
+- **Niveles por distancia** (rangos de visibilidad con margen de fundido), con los umbrales en datos de presentación y expresados en **píxeles de alto de la planta en pantalla**, que `Presentation` convierte a metros con el campo de visión y la resolución del fotograma:
+  1. **Cerca:** malla completa de la especie y etapa.
+  2. **Media:** malla simplificada.
+  3. **Lejos:** dos planos cruzados con la silueta (impostor).
+  4. **Más allá:** nada por planta; la cobertura se lee en el tinte del terreno (abajo).
+- **Sin escenas reales cerca** en el MVP: todas las plantas son instancias de lote a cualquier distancia; el movimiento del viento va en el sombreador. La selección y el resalte de una planta se dibujan aparte (D7). `[PREGUNTA: aplicada la recomendada — sin escenas reales, todo en lotes; ver P4]`
+- **Estado visual cuantizado:** para que un bloque no quede sucio cada día por el crecimiento, lo que la vista usa del tamaño S es un **escalón** (`plant_size_steps`, dato de presentación, provisional 8 por etapa); la lista de un bloque solo cambia cuando una planta cruza un escalón, cambia de etapa o de estado, nace o desaparece. Si la capa publicada lleva S continuo, la cuantización la hace `Presentation` al comparar.
+- **Dato propio por instancia** (cuatro valores): estrés σ, fracción restante (muerta) o rebrote, estado de fruta (D3) y un valor de variación por hash. El sombreador los convierte en color, caída de hoja y aspecto seco.
+- **Variantes y generador procedural (nopal):** por especie y etapa, un número fijo de variantes (`variants_per_species`, dato de presentación, provisional 4) generadas una vez al cargar, o la primera vez que hacen falta, y guardadas en caché; cada planta elige la suya por hash de su identificador. No hay una malla por planta. `[PREGUNTA: aplicada la recomendada — variantes fijas con caché; ver P5]`
+- **Estación de las caducifolias:** la fase continua de la estación (la misma que usa el ciclo de luz, ADR-0010 D7) es un parámetro global de sombreador; la especie caducifolia tiene un material que reduce la hoja con `cobertura_invierno_frac`. No ensucia ningún bloque. Cómo se distingue de una planta muerta lo fija el art-director con captura.
+- **Herbácea (por celda):** en el MVP, **tinte del terreno**: `Presentation` convierte altura y biomasa seca de la herbácea en un valor por celda que sube con el trozo como un canal más de la pintura del terreno (ADR-0017 D3). Sin briznas instanciadas. `[PREGUNTA: aplicada la recomendada — herbácea como tinte del terreno; ver P6]`
+- **Afloramientos y piedras** de la generación: lotes de D1, sin niveles especiales.
+
+### D3. Frutos
+**Recomendada: el fruto es parte de la planta.** El estado de fruta (sin fruto, verde, maduro, pasado; o la fracción cosechada) es uno de los cuatro valores de dato propio de la instancia de la planta, y la malla del nopal incluye los frutos, que el sombreador muestra, colorea u oculta. Cambia cuando la publicación diaria cambia el escalón de fruta de alguna planta del bloque: el bloque se reconstruye como cualquier otro, una vez al día como mucho y nunca por fotograma. En el nivel lejano los frutos se reducen a un tono. `[PREGUNTA: aplicada la recomendada — fruto en el dato propio de la planta; ver P7]`
+
+### D4. Montones y pilas
+- **Montón suelto:** una instancia por celda con montón, en el lote de la clave (recurso dominante, escalón de tamaño). El escalón sale de la cantidad con los umbrales del aspecto del recurso (datos de presentación; el máximo es el «escalón máximo» de recursos). Con varios recursos en la celda, hasta tres instancias pequeñas desplazadas por hash, una por recurso de mayor cantidad. No hay umbral mínimo: cualquier cantidad dibuja el escalón más pequeño.
+- **Pila de almacenamiento:** la misma técnica. `Presentation` reparte la cantidad de cada recurso en las celdas del almacenamiento por orden fijo (identificador de celda) y da a cada celda su escalón: el escalonado se ve como celdas que se llenan una tras otra.
+- **Acopios** de terraformación: igual, con su recurso (tierra, piedra).
+- Montones, pilas y acopios llegan en la copia por paso (forma A): `Presentation` compara con el paso anterior y solo ensucia los bloques con diferencias de escalón.
+
+### D5. Edificios y obras
+- **Recomendada: lotes de D1**, con clave (tipo, etapa de obra, variante). Una malla por etapa y por tipo; la variante sale del hash del identificador entre las que declare el tipo. Dos niveles por distancia (completa y simplificada) y, más allá del umbral en píxeles, nada. `[PREGUNTA: aplicada la recomendada — edificios en los lotes comunes; ver P8]`
+- **Zócalo** (desnivel de la huella): una instancia aparte de una malla de caja, escalada con el volumen que publica el edificio; no hay malla procedural por edificio.
+- **Estado visible** (en obra, parado, desmantelando): la etapa es parte de la clave; las marcas de obra son iconos de D7.
+- **Planta libre** de edificios (si su historia la trae) queda fuera: necesita malla generada y se decidirá con ella.
+- **Muros, pasarelas y obras hidráulicas con volumen:** lotes de D1 con piezas modulares a lo largo del trazo publicado, colocadas por `Presentation`.
+
+### D6. Contornos de zonas y de islas
+**Recomendada: textura de índice sobre la malla de superposición** (ADR-0017 D10). Por cada trozo visible con contenido, una textura de datos con el índice de zona y de subzona de cada celda, tomado de la réplica de zonas; el sombreador dibuja una línea donde la celda vecina tiene otro índice y, si se pide, un tinte de relleno. El coste no depende del número de zonas ni de la longitud del contorno.
+- Solo se dibuja con la capa Zonas abierta o con una herramienta de zonas activa (zonas, requisitos visuales).
+- **Contorno de islas** (avisos): el mismo sombreador con la etiqueta de zona conectada por sitio que publique caminos (ADR-0014, sin escribir). Como marca crítica, va siempre encima y con trazo distinto en la parte tapada (ADR-0019 D7).
+- **Etiquetas** de zona: D7.
+- De lejos, la malla de superposición reduce su resolución (ADR-0017 D10) y la línea mantiene un grosor mínimo en píxeles.
+
+`[PREGUNTA: aplicada la recomendada — contornos por textura de índice; ver P9]`
+
+### D7. Iconos, marcas y etiquetas
+- **Un lote de iconos** para todo el mapa por atlas: cada marca es un cuadrilátero orientado a la cámara, de **tamaño fijo en pantalla**, sin sombreado, sin niebla, con el índice del atlas y el estado en el dato propio. Dos lotes: marcas normales (con prueba de profundidad: el terreno, la vegetación y los edificios las tapan) y **marcas críticas** (dos pasadas: la parte visible normal y la parte tapada con trazo distinto, ADR-0019 D7).
+- **Agrupación a distancia:** la calcula `Presentation`, sin Godot: cuando dos marcas del mismo tipo quedan a menos de `icon_merge_px` en pantalla, se muestran como una con contador. Orden y elección del representante por identificador (determinista). **Una marca crítica nunca desaparece por agrupación:** como mucho se agrupa con otras críticas del mismo tipo.
+- **Lo que se dibuja** lo decide el estado publicado (ADR-0022 D8), no este ADR: aquí solo cómo.
+- **Etiquetas del mundo:** `Label3D` tomados de un conjunto fijo, con contorno propio, sin sombreado; solo las que superan `texto_min_px` (dato de avisos) y hasta un tope visible (`world_labels_max`, dato de presentación); el resto se omite de lejos. `[PREGUNTA: aplicada la recomendada — etiquetas con Label3D en conjunto; ver P10]`
+- **Selección y resalte:** una malla o lote aparte sin sombreado sobre lo seleccionado; no cambia el lote del objeto.
+
+### D8. Capas de información
+- **Clasificación en `Presentation`:** de la foto de la capa activa (o de la réplica, o de la lámina) saca un byte de clase por celda con las reglas de la vista (F1 de capas). Es código sin Godot, probado con TDD.
+- **Agrupación F2 en CPU**, en `Presentation`: para el nivel `k` que pide el zoom, calcula el bloque `k × k` (media, o clase más frecuente con el orden de empate de `data/`). En GPU no se puede hacer «clase más frecuente con empate determinista» con el filtrado de texturas, y el cuadro del cursor tiene que decir lo mismo que el relleno. Se recalcula solo cuando cambia `k`, la foto o la región visible; los niveles ya calculados se guardan mientras la foto no cambie. `[PREGUNTA: aplicada la recomendada — F2 en CPU; ver P11]`
+- **Textura de datos:** una por vista activa, de un byte por muestra, a la resolución del nivel `k` (2000 × 2000 a 4 km con `k` = 1: 4 MB; 16 MB a 8 km). `Game` la sube entera al cambiar de nivel y por regiones cuando cambian trozos.
+- **Relleno:** sobre la malla de superposición de ADR-0017 D10, con un sombreador sin sombreado que lee la textura de datos, la paleta y el patrón de la vista (el patrón, en coordenadas de pantalla para que se lea a cualquier zoom). La luminosidad no depende de la luz ni de la hora (ciclo de luz, regla 10). `[PREGUNTA: aplicada la recomendada — relleno sobre la malla de superposición; ver P12]`
+- **Flechas de flujo:** un lote de cuadriláteros, uno por bloque F2 visible, con dirección y clase en el dato propio; estáticas en el MVP. El número lo acota la pantalla: (ancho × alto) / `celdas_min_px_capa`².
+- **Etiquetas de capa:** las de D7.
+- **Cadencia:** las capas diarias se recalculan al llegar su foto; las de paso corto del agua, a `capa_agua_refresco_hz` (ADR-0010 D9).
+
+### D9. Catálogo de aspectos, datos y mods
+- Las definiciones de contenido de `data/` (especie, recurso, tipo de edificio, tipo de aviso) llevan un **identificador de aspecto** de texto. El **catálogo de aspectos** (malla por nivel, material, variantes, escalones, icono) es un archivo de datos de presentación con esquema validado al arrancar, y apunta a recursos del proyecto o de un paquete de un mod (ADR-0021).
+- **Aspecto ausente:** al validar, un identificador sin entrada o un recurso que no carga da un diagnóstico y se sustituye por una malla o un icono de reserva visibles; nunca falla la partida por un recurso de presentación.
+- Un mod de datos o de recursos añade aspectos; un mod de código no accede a los lotes (solo `ModApi`).
+- Dónde vive ese archivo dentro de `data/` lo decide el usuario al crear la primera historia (regla del proyecto: carpeta nueva, se pregunta).
+
+### D10. Sombras de las instancias
+Cada nivel de cada aspecto declara si proyecta sombra. Por defecto: sí en el nivel cercano y en edificios; no en el nivel lejano, en montones pequeños ni en marcas. La distancia y el coste total son de ADR-0019 D5.
+
+### Diagrama
+```
+StepPublication ─► ViewMirror ─► Presentation
+                                  ├─ InstanceListBuilder (bloques sucios → listas por lote)   D1–D5
+                                  ├─ IconClusterer (marcas → iconos agrupados)                D7
+                                  └─ LayerClassifier + F2 (foto → bytes de clase por nivel)   D8
+                                             │ datos planos (IPresentationView)
+                                             ▼
+Game ─ InstanceBatcher: MultiMesh por (bloque, aspecto, nivel) + rango de visibilidad
+     ─ IconBatch (sin sombreado, tamaño fijo)      ─ etiquetas (Label3D en conjunto)
+     ─ malla de superposición (ADR-0017 D10): textura de índice (zonas, islas) y de datos (capas)
+```
+
+### Interfaces
+Internas, sin versión; nombres orientativos. Nada de esto es `ModApi`.
+```csharp
+namespace TheGrass.Presentation.Instances;   // no Godot
+
+public readonly record struct BatchKey(int AppearanceId, byte Variant, byte DistanceLevel);
+
+// Position in metres relative to the block origin; custom data is appearance-specific.
+public readonly record struct InstanceRecord(float X, float Y, float Z, float YawRadians, float Scale,
+                                             float Custom0, float Custom1, float Custom2, float Custom3);
+
+public sealed class InstanceListBuilder
+{
+    // Blocks whose content changed since the last call, nearest visible first, capped.
+    public int TakeDirtyBlocks(in CameraFrame frame, int maxBlocks, Span<int> blockIndices);
+    public BlockInstances Build(int blockIndex);            // lists per BatchKey; valid until next Build
+}
+
+public static class DistanceLevels              // pixels on screen -> metres for this frame's camera
+{
+    public static float RangeMetres(float heightMetres, float thresholdPx, in CameraFrame frame);
+}
+
+public sealed class IconClusterer { public ReadOnlySpan<IconRecord> Cluster(in CameraFrame frame); }
+
+public sealed class LayerRaster                 // one byte of class per sample at grouping level k
+{
+    public int GroupingK { get; }
+    public ReadOnlySpan<byte> Classes { get; }
+}
+
+namespace TheGrass.Game.Instances;              // Godot side
+
+public interface IInstanceBatcher
+{
+    void SetBlock(int blockIndex, BlockInstances instances);   // uploads whole buffers of changed batches
+    void SetRanges(BatchKey key, float beginMetres, float endMetres, float fadeMarginMetres);
+}
+```
+
+### Pautas de implementación
+**Debe:**
+- Toda instancia dibujada sale de una lista construida en `Presentation` a partir de la réplica o de una publicación; `Game` solo sube búferes y mantiene lotes.
+- El giro, la variante y la variación de una instancia salen de un hash de su identificador estable.
+- Cada lote lleva caja fijada a mano y rango de visibilidad; los umbrales de nivel se dan en píxeles en los datos y se convierten a metros por fotograma.
+- Un bloque reconstruido es idéntico al que saldría de reconstruir todo el mapa (test «reconstruido = incremental» en `Presentation`).
+- Las reconstrucciones por fotograma respetan `instance_block_rebuilds_per_frame_max`; un bloque pendiente sigue dibujado con lo anterior.
+- El formato de un `MultiMesh` (color, dato propio) se fija antes de dar el número de instancias, y un lote solo se redimensiona cuando no cabe.
+- El cuadro del cursor y el relleno de una capa salen del mismo `LayerRaster`.
+- Los aspectos, umbrales, escalones, tamaños de bloque y topes salen de datos de presentación validados al arrancar.
+- Las marcas, iconos, contornos y rellenos de capa usan materiales sin sombreado y sin niebla (ADR-0019 D7).
+
+**No debe nunca:**
+- Crear un nodo por planta, por montón o por icono.
+- Usar un generador de azar en la presentación de una instancia.
+- Reconstruir un lote en cada fotograma por un dato que puede ir en un parámetro global de sombreador (estación, viento, hora).
+- Ocultar una marca crítica por distancia, por agrupación o por tope de iconos.
+- Calcular F2 o una clase de capa en un sombreador.
+- Conservar un span de una publicación después de devolverla: las listas se copian.
+- Fallar la carga por un recurso de aspecto ausente.
+
+## Alternativas consideradas
+### D1. Unidad de lote
+- **1 (recomendada): bloques de 64 m con un `MultiMesh` por aspecto y nivel.** Pros: recorte y LOD por bloque; reconstrucción local; pocos miles de lotes. Contras: el cambio de nivel es por bloque entero (se nota un frente de cambio; se mitiga con fundido); muchas claves por bloque si hay muchas especies.
+- **2: bloques del tamaño del trozo (32 m).** LOD más fino y reconstrucciones más baratas; cuatro veces más lotes (unos 15.600 bloques a 4 km).
+- **3: bloques de 128–256 m.** Menos lotes; LOD basto (plantas completas a 200 m o impostores a 60 m) y reconstrucciones caras.
+- **4: un `MultiMesh` global por aspecto**, con las instancias ordenadas y el nivel resuelto en el sombreador. Un solo lote por especie; sin recorte ni rangos de visibilidad, y cualquier cambio reescribe un búfer de megabytes.
+- **Nodos frente a `RenderingServer`:** los nodos son más cómodos de depurar en el editor; con miles de lotes añaden coste de árbol de escena. Se puede empezar con nodos si SP-8 dice que no se nota.
+
+### D2. Vegetación cercana
+- **1 (recomendada): todo en lotes.** Un solo camino, sin trasiego de nodos al mover la cámara. Contra: animación limitada al sombreador.
+- **2: escenas reales cerca** (lo que apunta la especificación). Pros: animación y detalle por planta, colisión de selección. Contras: crear y destruir nodos al mover la cámara, dos representaciones que deben coincidir, tirones.
+- **Variantes:** una malla por planta (generador por identificador) da variedad total, pero rompe el instanciado (un lote por planta); cuatro variantes con giro y escala por hash dan variedad suficiente a un coste fijo.
+- **Herbácea:** briznas instanciadas cerca de la cámara dan mejor aspecto de cerca; son otro sistema de lotes que sigue a la cámara y cuestan relleno de píxeles. Se puede añadir después sin cambiar el contrato.
+
+### D3. Frutos
+- **1 (recomendada): dato propio de la planta.** Sin instancias nuevas; el coste no crece con los frutos. Contra: la disposición de los frutos es la de la malla de la variante.
+- **2: un lote de frutos aparte**, una instancia por fruto o por grupo. Pros: número de frutos visible exacto. Contras: miles de instancias más y su reconstrucción diaria.
+
+### D5. Edificios
+- **1 (recomendada): lotes comunes.** Un solo mecanismo. Contra: el resalte, la obra animada o un edificio único piden instancias aparte.
+- **2: un nodo `MeshInstance3D` por edificio.** Con cientos de edificios es viable y más simple de depurar, con LOD automático de malla; contra: segundo camino de dibujo y una llamada de dibujo por edificio.
+
+### D6. Contornos
+- **1 (recomendada): textura de índice.** Coste independiente del número de zonas; nada que triangular. Contras: el contorno sigue las celdas (escalones de 2 m, que es lo que la zona es); depende de la malla de superposición.
+- **2: malla de contorno** (cintas a lo largo de los bordes). Línea limpia y grosor exacto; hay que extraer y triangular los bordes en cada cambio y crece con miles de subzonas.
+- **3: rejilla de celdas dibujada.** Trivial; ilegible de lejos y cara en relleno.
+
+### D7. Iconos y etiquetas
+- **1 (recomendada): lote 3D sin sombreado.** Una llamada de dibujo por atlas; la oclusión de las marcas normales es gratis. Contra: el trazo distinto de la parte tapada exige dos pasadas.
+- **2: capa 2D** (`Control` proyectados cada fotograma). Texto nítido y siempre encima; la oclusión por el terreno de las marcas no críticas no existe en 2D y habría que calcularla.
+- **3: un `Sprite3D` por marca.** Sencillo; miles de nodos.
+- **Etiquetas:** en 2D se leen mejor y no dependen de `Label3D`; pierden la oclusión. Queda como alternativa de P10.
+
+### D8. Capas
+- **F2 en GPU** (reducción por sombreador): rápida para medias; no hace la clase más frecuente con empate determinista y separa el relleno del cuadro del cursor.
+- **Relleno en el sombreador del terreno:** el más barato en GPU y sin malla aparte; ata las capas al motor del terreno (misma decisión que P12 de ADR-0017).
+
+## Consecuencias
+### Positivas
+- Un solo mecanismo para plantas, montones, pilas, edificios y obras, con la lógica probada sin motor.
+- El coste por fotograma depende de lo que se ve, no del tamaño del valle; los cambios cuestan por bloque.
+- El crecimiento diario no reconstruye el mapa: solo los bloques donde una planta cruza un escalón.
+- Contornos y capas cuestan lo mismo con una zona que con mil.
+- Las marcas críticas no se pierden nunca.
+
+### Negativas (costes aceptados)
+- El cambio de nivel de detalle es por bloque: puede verse un frente a 64 m de paso.
+- La variedad visual de las plantas es finita (variantes × giro × escala).
+- Sin escenas reales, la animación de una planta cercana es solo de sombreador.
+- El crecimiento se ve a escalones de tamaño.
+- Los contornos siguen las celdas.
+- Tres caminos de dibujo (lotes, iconos, superposición) que mantener.
+
+## Riesgos
+- 10⁶ plantas no caben en 3 ms de GPU → SP-8; mitigaciones: bloques más grandes de lejos (jerarquía con `visibility_parent`), umbral lejano más corto, tinte del terreno antes.
+- El `MultiMesh` se recorta entero o no se recorta bien con caja a mano → SP-8, punto 1; la caja se calcula con la altura máxima del bloque.
+- La reconstrucción de búferes desde C# copia de más y supera 1 ms → SP-8, punto 2; búferes reutilizados y tope por fotograma.
+- A 50x, el cierre del día ensucia muchos bloques a la vez (cada 12 s reales) → la cuantización por escalones y el tope reparten la carga; la cola se mide en SP-8.
+- El salto entre nivel medio e impostor se nota → fundido por margen y captura (SP-8, punto 7).
+- El LOD automático de malla no actúa en `MultiMesh` → los niveles ya son mallas distintas; no se depende de él.
+- La malla de superposición no existe o cambia (ADR-0017 P12) → D6 y D8 pasarían al sombreador del terreno; mismos datos.
+- ADR-0014 tarda → el contorno de islas espera; el de zonas no depende de él.
+- Colonos sin requisito de render → se pide un TR nuevo (Propagaciones).
+
+## Rendimiento
+- **GPU (provisional, ADR-0017 D11):** 3 ms para todas las instancias en la máquina de referencia; iconos, contornos y capas dentro del 1 ms de interfaz.
+- **CPU del hilo principal (provisional):** ≤ 1 ms de reconstrucciones por fotograma; ≤ 0,5 ms de agrupación de iconos y de capas en régimen (F2 completo solo al cambiar de nivel, repartido si pasa de 2 ms).
+- **Memoria:** 64 B por instancia (transformación más dato propio, en `float`): 6,4 MB con 10⁵ plantas y 64 MB con 10⁶, más la lista de `Presentation`; textura de capa 4 MB a 4 km; índice de zonas 2 B por celda en los trozos visibles.
+- **Carga:** construir todos los bloques al cargar entra en los ≤ 5 s de construcción de la vista (ADR-0009 D13); con 10⁵ plantas, a medir.
+- **Guardado:** nada.
+
+## Determinismo y mods
+No afecta al determinismo: todo es derivado de publicaciones y no vuelve a la simulación. La presentación es reproducible (hash de identificador, orden por identificador, empates por `data/`), lo que hace comparables las capturas. Mods: aspectos nuevos por datos y paquetes de recursos (D9); el identificador de aspecto es un ID de texto en inglés (ADR-0026).
+
+## Migración
+No hay código previo de instancias en `src/Game`.
+
+## Criterios de validación
+1. Con 10⁵ plantas a 4 km, 60 fps en la máquina de referencia a distancia mínima, media y `distancia_max_m`; con 10⁶, cifra medida y decisión del usuario sobre la degradación.
+2. Test en `Presentation`: la lista de un bloque reconstruido es igual a la de la reconstrucción completa; dos ejecuciones dan las mismas listas (sin azar).
+3. Un día de crecimiento con 10⁵ plantas ensucia menos del 10 % de los bloques (cuantización), y la cola de reconstrucción se vacía antes del siguiente cierre a 50x.
+4. Captura: cambio de nivel sin salto visible; caducifolia en invierno distinguible de una planta muerta (art-director y usuario).
+5. Al despejar un soto (cientos de montones) no cae el fotograma; cualquier cantidad dibuja montón.
+6. Con 1.000 zonas y la capa Zonas abierta, el coste del contorno es el mismo (± 10 %) que con 10.
+7. 5.000 marcas a distancia: dentro de 1 ms de GPU y ninguna crítica oculta (test de `IconClusterer` y captura).
+8. El cuadro del cursor y el relleno coinciden en cada nivel de agrupación (test de `LayerRaster`).
+9. Un aspecto ausente da diagnóstico y reserva visible, sin fallo.
+
+## Propagaciones
+Para la sesión principal; no se aplican aquí.
+- **Registro TR:** TR-rec-006, TR-recur-007, TR-alm-005, TR-edif-006, TR-zonas-009 y TR-capas-002 pasan a `resuelto` al aprobar; TR-veg-007 y TR-avisos-008, a `parcial` hasta SP-8 (y hasta ADR-0014 el contorno de islas).
+- **Requisito nuevo propuesto:** render de los colonos (500 vivos con margen ×2, animación, niveles por distancia, sombras). Hoy no tiene TR ni ADR.
+- **ADR-0010** (nota posterior, si hace falta): confirmar que el «estado visual» de las plantas publicado por trozo lleva lo que pide D2 (especie, posición, S, etapa, σ, estado, fracción, rebrote, fruta, identificador) y la herbácea por celda.
+- **`vision-general.md`:** tabla de APIs (`MultiMeshInstance3D` por trozos pasa a «verificada con Context7» en lo listado arriba; el resto, SP-8); SP-8 con los siete puntos de «Spike».
+- **Especificaciones** (`vegetacion`, `recoleccion`, `recursos-y-materiales`, `almacenamiento`, `edificios`, `zonas`, `avisos`, `capas-de-informacion`): su «Pendiente de arquitectura» de render queda resuelto al aprobar. Vegetación dice «escenas reales solo cerca»: si se aprueba P4 (a), es un cambio de redacción en su presupuesto visual.
+- **Datos de presentación nuevos** (nombres provisionales): `instance_block_size_m`, `instance_block_rebuilds_per_frame_max`, `plant_size_steps`, `variants_per_species`, `icon_merge_px`, `world_labels_max`, umbrales de nivel en píxeles y el catálogo de aspectos.
+
+## Revisión previa (sin subagentes, por las reglas de la sesión)
+- **Godot y C#:** `MultiMesh` por bloques con rangos de visibilidad es el uso que documenta el motor para HLOD; subir búferes enteros y evitar nodos por objeto es idiomático. Riesgo que falta medir: el coste de las llamadas desde C# al subir búferes.
+- **Coherencia con la arquitectura:** respeta ADR-0010 (solo publicaciones, sin retener spans) y ADR-0011 (decisión en `Presentation`). Depende de un ADR en borrador (0017) y de uno sin escribir (0014): dicho en Dependencias.
+- **Sincronía con las especificaciones:** NOT ASSESSED en detalle (lectura por secciones). Diferencia conocida: «escenas reales cerca» de vegetación frente a P4 (a).
+
+## Preguntas abiertas
+Sin usuario delante: en cada una queda aplicada la recomendada (primera opción).
+1. **P1.** `[PREGUNTA: aplicada la recomendada — hacer SP-8 antes de aprobar]` (a) SP-8 antes; (b) aprobar y medir en la primera historia de vegetación.
+2. **P2 (D1).** `[PREGUNTA: aplicada la recomendada — bloques de 64 m]` (a) 64 m; (b) 32 m, el trozo; (c) 128–256 m; (d) un lote global por aspecto.
+3. **P3 (D1).** `[PREGUNTA: aplicada la recomendada — RenderingServer directo]` (a) instancias de `RenderingServer`; (b) nodos `MultiMeshInstance3D`.
+4. **P4 (D2).** `[PREGUNTA: aplicada la recomendada — sin escenas reales, todo en lotes]` (a) todo en lotes; (b) escenas reales cerca de la cámara, como apunta la especificación de vegetación.
+5. **P5 (D2).** `[PREGUNTA: aplicada la recomendada — variantes fijas con caché]` (a) pocas variantes por especie y etapa, elegidas por hash; (b) una malla generada por planta.
+6. **P6 (D2).** `[PREGUNTA: aplicada la recomendada — herbácea como tinte del terreno]` (a) tinte en el MVP; (b) briznas instanciadas cerca de la cámara desde el principio.
+7. **P7 (D3).** `[PREGUNTA: aplicada la recomendada — fruto en el dato propio de la planta]` (a) parte de la planta; (b) lote de frutos aparte.
+8. **P8 (D5).** `[PREGUNTA: aplicada la recomendada — edificios en los lotes comunes]` (a) lotes de D1; (b) un nodo por edificio.
+9. **P9 (D6).** `[PREGUNTA: aplicada la recomendada — contornos por textura de índice]` (a) textura de índice sobre la malla de superposición; (b) malla de contorno; (c) rejilla.
+10. **P10 (D7).** `[PREGUNTA: aplicada la recomendada — etiquetas con Label3D en conjunto]` (a) `Label3D` con tope; (b) etiquetas en una capa 2D.
+11. **P11 (D8).** `[PREGUNTA: aplicada la recomendada — F2 en CPU]` (a) en `Presentation`; (b) en GPU.
+12. **P12 (D8).** `[PREGUNTA: aplicada la recomendada — relleno sobre la malla de superposición]` (a) malla de superposición; (b) sombreador del terreno (va con P12 de ADR-0017).
