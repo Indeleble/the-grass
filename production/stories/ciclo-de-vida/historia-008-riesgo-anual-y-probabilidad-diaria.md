@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~DeathRiskTests"` — 16 fallan, 0 pasan, todos con `System.NotImplementedException` en `DeathRisk..ctor` (DeathRisk.cs:10): `YearlyRisk_*` (tabla CA-07, CA-08/09, factor de salud, extra CA-13) y `DailyChance_*` (CA-10).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
