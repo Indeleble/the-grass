@@ -144,6 +144,10 @@ Veredicto CONCERNS (`docs/20-arquitectura/revision-arquitectura-2026-12-06.md`).
 | U7 | SP-8 | Hacerla antes de aprobar ADR-0017, 0018 y 0019 (juntos) |
 | U8 | Render de colonos | Alta de TR-render-004 y decisión en ADR-0018 |
 
+## Décima ronda (2026-12-06): notas y marca de clave ausente
+- **Notas posteriores:** aprobadas para los ADR aprobados 0021, 0025, 0026 y 0027 (hechas); las de ADR-0001, 0002, 0003, 0010 y 0011 esperan a aprobar los borradores de los que dependen (0014, 0015, 0028 y 0017 a 0019).
+- **Marca `⟦clave⟧`:** el literal del código usa los escapes `⟦` y `⟧`; el test de restos en español no se afloja.
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|
