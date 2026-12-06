@@ -127,6 +127,9 @@ Sobre `docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-
 | V5 | Cambio de sexo y orientación en documentos aprobados | Aprobada la aplicación de la propuesta: `ciclo-de-vida`, `inicio-y-fin`, panel del colono y sus pruebas, y nota en ADR-0005 |
 | V6 | Migración a inglés (M-1 a M-6) | Aprobado lanzarla en una sola sesión |
 
+## Octava ronda (2026-12-06): permisos de carpetas nuevas
+El usuario da permiso para todas las carpetas nuevas pedidas: `src/Simulation/Settlers/Lifecycle/`, `tests/Simulation.Tests/Settlers/Lifecycle/`, `data/settlers/lifecycle/`, `data/game/text/` y `tools/SimCli`. Además, `src/Content/Locale/` y `src/Presentation/Text/` (N11, ya autorizadas) y `src/Content/Saves/` (ADR-0025).
+
 ## Reparto de las 16 deudas abiertas
 | Deuda | Qué se hace | Motivo si se deja |
 |---|---|---|
