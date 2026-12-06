@@ -16,7 +16,8 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 0 | 21 | 5 | Lista |
-| **Total** | | | **224** | **85** | **131 (6)** | **10** | |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 0 | 20 | 2 | Lista |
+| **Total** | | | **246** | **85** | **151 (6)** | **12** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -37,6 +38,7 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua, ADR-0015; 014: agua |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
 | 12 | ciclo-de-vida | 1–5, 8 (entidades); azar y bucle; ADR-0015 para 018 a 021 | 018 a 021: ADR-0015; 022: épica de avisos |
+| 13 | textos-traducibles | 3 (registro de contenido); ADR-0027 y especificación idioma-y-textos aprobados | 021 y 022: `pantallas.md` en borrador y épica de opciones-y-mods |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
