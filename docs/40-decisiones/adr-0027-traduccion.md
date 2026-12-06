@@ -395,3 +395,19 @@ Cerradas el 2026-12-05 («Quinta ronda», decisiones del usuario):
 
 Cerradas el 2026-12-05 («Cuarta ronda», decisiones del usuario):
 - **T1.** PO de Godot. **T2.** `data/locale/<lang>/`. **T3.** ICU MessageFormat con librería externa. **T4.** Concordancia de género desde el inicio. **T5.** Textos de mods fundidos por clave, gana el último. **T6.** Lista única de nombres de colonos. **T7.** Cambio de idioma sin reiniciar. **T8.** Solo métrico. **T9.** Se añaden `TR-idioma-002` a `005`. **T10.** Sin API de texto para mods de código en el MVP. **T11.** Especificación nueva `interfaz/idioma-y-textos`.
+
+## Notas posteriores
+- **2026-12-06 (admin, decisión del usuario: «quiero nota»; resultado de `spike-traduccion-motor`; sin tocar el texto anterior).** Verificado por ejecución en Godot 4.7.2 mono, en el editor y en el exportado de Windows (`docs/30-investigacion/spike-traduccion-motor.md`, resultado concluyente, todas las comprobaciones con criterio en PASS). Las filas de «Compatibilidad con el motor» que estaban «Sin verificar» pasan a **«Comprobado por ejecución»**:
+  - Traducción automática de un `Control` con un `Translation` creado en código y su refresco al cambiar de idioma con `SetLocale`, sin recargar la escena (comprobación 1: `Label` y `Button` con clave idénticos a su referencia literal, en `en` y en `es`).
+  - Nombres en C# (`TranslationServer.SetLocale`, `Translation.AddMessage`, `TranslationServer.AddTranslation`): compilan y se ejecutan (comprobación 1).
+  - Qué traducción gana entre dos del mismo idioma: la primera añadida, en los dos órdenes y en los 4 procesos de la tanda de referencia (comprobación 3). Es lo observado, no una garantía del motor.
+  - Carga de un PO fuera de `res://` con `ResourceLoader.Load` de una ruta absoluta: carga y traduce, en el editor y en el exportado (comprobación 4). El diseño (D7) no la usa.
+  - `CultureInfo` de `en`, `es` y `pt-BR`, con ICU, y formato `1,234.5` y `1.234,5` con un `NumberFormatInfo` explícito, también en el exportado (comprobación 5).
+  - Tipografía por defecto (Open Sans SemiBold) con todos los glifos de `es` (comprobación 7).
+
+  Hechos nuevos, sin cambiar ninguna decisión:
+  1. Entre dos `Translation` del mismo idioma gana el primero añadido. Por eso, al recomponer un idioma (mods, recarga), `Game` llama a `RemoveTranslation` antes de `AddTranslation`; añadir otro encima no cambia lo que se ve. Sigue siendo un `Translation` por idioma (D6).
+  2. Si una clave no existe en ningún idioma, Godot devuelve la propia clave, sin error (comprobación 2); con la clave en el idioma de respaldo del proyecto devuelve ese texto. La marca `⟦clave⟧` (D3) la pone `Presentation` al volcar, no el motor.
+  3. `CultureInfo.GetCultureInfo("pt_BR")` no lanza excepción pero devuelve en silencio otra cultura. El código de carpeta (`pt_BR`) se normaliza a BCP 47 (`pt-BR`) antes de crear el `CultureInfo`; un test debe cubrirlo. Godot sí usa `pt_BR`.
+
+  Siguen sin medir: la librería ICU (MessageFormat 8.0.0) en el exportado, que se mide en un spike aparte (`spike-icu-messageformat`, en curso), y `TranslationServer.RemoveTranslation` con el refresco de los controles al recomponer.
