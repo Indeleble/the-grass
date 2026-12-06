@@ -1,0 +1,11 @@
+# rutasb-guardar rutasb-guardar --hilos 4 --modo exact --dilate 2 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-rutas-b\prototypes\spike-rutas-b\scripts\..\resultados\c2-guardar-4km.txt
+# 2026-12-06 20:45 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+world: W=2000 cells=4000000 gen_ms=2261 start=(1000,999) wet=123742 floodable=259891 road_cells=9931 footbridge_cells=1125 new_road_cells=506 wall_faces=1350 buildings=316 dilate=2
+rutas params: delay=30 radius_m=1000 count_cap=200 work_cap=0 work_unit_lb_ms=0 block=8 cadence=15 flood=600-750-900 max_mm=600 road_step=500 mud=0.6
+reference: hash=E7D22F81A04BA2B2
+cut step 0 (daily change step with mud): queue=0 cost_requests_in_queue=0 commands_for_next_step=0 unread_responses=0 fields pending=12 usable=0 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=E7D22F81A04BA2B2 same_as_reference=True
+cut step 1081 (middle of the leisure peak): queue=620 cost_requests_in_queue=20 commands_for_next_step=0 unread_responses=0 fields pending=0 usable=12 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=E7D22F81A04BA2B2 same_as_reference=True
+cut step 500 (cost-only change (road finished)): queue=0 cost_requests_in_queue=0 commands_for_next_step=24 unread_responses=32 fields pending=12 usable=0 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=E7D22F81A04BA2B2 same_as_reference=True
+cut step 616 (a field pending): queue=0 cost_requests_in_queue=0 commands_for_next_step=28 unread_responses=32 fields pending=12 usable=0 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=E7D22F81A04BA2B2 same_as_reference=True
+cut step 425 (cost requests queued and unread responses): queue=0 cost_requests_in_queue=0 commands_for_next_step=12 unread_responses=4 fields pending=0 usable=12 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=E7D22F81A04BA2B2 same_as_reference=True
