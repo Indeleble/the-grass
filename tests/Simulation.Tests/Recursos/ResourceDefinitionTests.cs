@@ -20,7 +20,7 @@ public class ResourceDefinitionTests
         var error = Assert.Throws<FormatException>(() => ResourceDefinition.Create("piedra", "toneladas", OneKilogram));
 
         Assert.Contains("piedra", error.Message, StringComparison.Ordinal);
-        Assert.Contains("unidad", error.Message, StringComparison.Ordinal);
+        Assert.Contains("field 'unit'", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -31,7 +31,7 @@ public class ResourceDefinitionTests
         var error = Assert.Throws<ArgumentException>(() => ResourceDefinition.Create("piedra", "m3", new Mass(grams)));
 
         Assert.Contains("piedra", error.Message, StringComparison.Ordinal);
-        Assert.Contains("masa_por_unidad_kg", error.Message, StringComparison.Ordinal);
+        Assert.Contains("field 'mass_per_unit_kg'", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class ResourceDefinitionTests
         var error = Assert.Throws<ArgumentException>(() => ResourceDefinition.Create("comida", "kg", new Mass(grams)));
 
         Assert.Contains("comida", error.Message, StringComparison.Ordinal);
-        Assert.Contains("masa_por_unidad_kg", error.Message, StringComparison.Ordinal);
+        Assert.Contains("field 'mass_per_unit_kg'", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -63,11 +63,20 @@ public class ResourceDefinitionTests
         Assert.Equal(ResourceUnit.Kilogram, resource.Unit);
     }
 
+    // ADR-0026 R2: the Spanish word is no unit any more, and the error lists the English one.
+    [Fact]
+    public void Parse_SpanishPiece_IsRejectedListingTheEnglishUnit()
+    {
+        var error = Assert.Throws<FormatException>(() => ResourceUnits.Parse("pieza"));
+
+        Assert.Contains("'piece'", error.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("m3", ResourceUnit.CubicMetre)]
     [InlineData("kg", ResourceUnit.Kilogram)]
     [InlineData("l", ResourceUnit.Litre)]
-    [InlineData("pieza", ResourceUnit.Piece)]
+    [InlineData("piece", ResourceUnit.Piece)]
     public void Parse_AdmittedText_GivesItsUnit(string text, ResourceUnit expected)
     {
         Assert.Equal(expected, ResourceUnits.Parse(text));
@@ -96,15 +105,15 @@ public class ResourceDefinitionTests
     [InlineData("m3", "0.000001", 1L)]
     [InlineData("kg", "2.5", 2_500L)]
     [InlineData("l", "2.5", 25L)]
-    [InlineData("pieza", "3", 3L)]
-    [InlineData("pieza", "0", 0L)]
+    [InlineData("piece", "3", 3L)]
+    [InlineData("piece", "0", 0L)]
     public void ToMinimumUnits_ExactAmount_IsConverted(string unit, string amount, long expected)
     {
         Assert.Equal(expected, ResourceUnits.Parse(unit).ToMinimumUnits(Ratio.ParseDecimal(amount)));
     }
 
     [Theory]
-    [InlineData("pieza", "2.5")]
+    [InlineData("piece", "2.5")]
     [InlineData("m3", "0.0000001")]
     [InlineData("kg", "0.0001")]
     [InlineData("l", "0.05")]
@@ -131,7 +140,7 @@ public class ResourceDefinitionTests
     [InlineData("m3", 600_000L, 150_000L, 90_000L)]
     [InlineData("kg", 1_000L, 7L, 7L)]
     [InlineData("l", 1_000L, 25L, 2_500L)]
-    [InlineData("pieza", 1_500L, 3L, 4_500L)]
+    [InlineData("piece", 1_500L, 3L, 4_500L)]
     [InlineData("m3", 600_000L, 0L, 0L)]
     public void MassOf_WholeGrams_HasNoRemainder(string unit, long gramsPerUnit, long quantity, long grams)
     {
@@ -166,7 +175,7 @@ public class ResourceDefinitionTests
     [Fact]
     public void MassOf_ResultBeyondLong_Overflows()
     {
-        var resource = ResourceDefinition.Create("piedra", "pieza", new Mass(2));
+        var resource = ResourceDefinition.Create("piedra", "piece", new Mass(2));
 
         Assert.Throws<OverflowException>(() => ResourceMass.Of(resource, long.MaxValue));
     }

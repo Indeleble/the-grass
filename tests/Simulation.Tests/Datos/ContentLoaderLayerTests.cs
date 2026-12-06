@@ -322,8 +322,8 @@ public sealed class ContentLoaderLayerTests : IDisposable
 
         Assert.Equal(
             [
-                "'anadir' in layer 'mod_a', change 2: the entry needs a non-empty text 'id'",
-                "'parchear' in layer 'mod_a', change 3: the entry needs a non-empty text 'id'",
+                "'add' in layer 'mod_a', change 2: the entry needs a non-empty text 'id'",
+                "'patch' in layer 'mod_a', change 3: the entry needs a non-empty text 'id'",
             ],
             errors.Select(error => error.Reason));
     }

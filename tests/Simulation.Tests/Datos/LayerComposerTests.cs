@@ -138,14 +138,14 @@ public class LayerComposerTests
         var error = Assert.Single(Errors(Layer(ModOrigin, Patch("""{ "id": "x" }"""), Add("""{ "id": "x" }"""))));
 
         Assert.Equal("x", error.Key);
-        Assert.Contains("parchear", error.Reason);
+        Assert.Contains("patch", error.Reason);
     }
 
     // CA-RC008-3
     [Theory]
-    [InlineData(LayerOperation.Add, "w", "anadir")]
-    [InlineData(LayerOperation.Replace, "ausente", "sustituir")]
-    [InlineData(LayerOperation.Patch, "ausente", "parchear")]
+    [InlineData(LayerOperation.Add, "w", "add")]
+    [InlineData(LayerOperation.Replace, "ausente", "replace")]
+    [InlineData(LayerOperation.Patch, "ausente", "patch")]
     public void TryCompose_OperationThatDoesNotFitTheId_FailsNamingTheIdAndTheLayer(
         LayerOperation operation, string id, string operationName)
     {
