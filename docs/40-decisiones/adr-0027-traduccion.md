@@ -1,8 +1,8 @@
 ---
 titulo: ADR-0027 — Textos traducibles
 sistema: transversal
-estado: borrador
-fecha: 2026-12-05
+estado: aprobado
+fecha: 2026-12-06
 relacionados: [production/informes/decisiones-2026-12-05.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md]
 sustituye: nada
 ---
@@ -83,7 +83,7 @@ No hay todavía ningún texto de jugador en el proyecto (`src/Game` está vacío
 Sin spike. Las comprobaciones (1) a (3) de la tabla de compatibilidad deben hacerse antes de aprobar o como primera historia.
 
 ## Decisión
-Entre corchetes, lo decidido por el usuario (T: «Cuarta ronda»; N: «Quinta ronda»; las dos del 2026-12-05). Lo marcado `[PREGUNTA: aplicada la recomendada]` es diseño de este ADR sin confirmar: queda una, N12.
+Entre corchetes, lo decidido por el usuario (T: «Cuarta ronda»; N: «Quinta ronda»; las dos del 2026-12-05). N12 la decidió el usuario el 2026-12-06 (sexta ronda, S10). No queda ninguna pregunta abierta.
 
 ### D1. Qué se traduce y qué no
 | Se traduce | No se traduce |
@@ -163,7 +163,7 @@ Metadatos (`language.po`): `language.name`, `language.fallback` (opcional), `lan
   ```
   - No se usa `X_gender` para los colonos: el género gramatical es de cada idioma (`language.genders`) y el sexo no. Cada traducción decide qué hace con él; `en` también puede usarlo (`she`, `he`).
   - **`other` se conserva** y es obligatorio en el `select`: es el valor cuando la presentación no tiene el dato (un colono que el texto no identifica, un aviso agrupado de varios colonos, un parámetro que un mod no entrega).
-  - Un colono con nombre de la lista neutra concuerda por su sexo, como los demás. [PREGUNTA N12: aplicada la recomendada]
+  - Un colono con nombre de la lista neutra concuerda por su sexo, como los demás. [decisión del usuario, 2026-12-06, S10 (N12)]
   - El nombre propio de un colono no lleva `.gender`: no es una clave ni se traduce (D1).
   - **Depende de** que se aplique el cambio de `colonos/ciclo-de-vida` (aprobada): hasta entonces no hay sexo en la ficha que leer.
 - **Límites** de elegir solo por género: «el agua» (femenino con artículo masculino) exige un valor propio en la lista de géneros o redactar sin artículo; los idiomas con casos gramaticales no quedan cubiertos; dos nombres en una frase multiplican las ramas; las listas («leña, agua y comida») se componen con claves de separador, sin concordancia del conjunto.
@@ -378,7 +378,7 @@ No hay textos de jugador en el código. Los mensajes de `ErrorMessages` no pasan
 
 ## Preguntas abiertas
 Abierta (la primera opción es la recomendada):
-- **N12.** [PREGUNTA: aplicada la recomendada] Concordancia de un colono con nombre de la lista neutra (homosexual o bisexual, N1d): concuerda por su sexo, como los demás (N1: «los textos se personalizan por sexo») / el compositor entrega `other` y los textos lo tratan sin sexo (en español, la rama `other` suele ser la forma masculina o una redacción sin marca).
+- **N12.** Cerrada el 2026-12-06 (S10): concuerda por su sexo. Concordancia de un colono con nombre de la lista neutra (homosexual o bisexual, N1d): concuerda por su sexo, como los demás (N1: «los textos se personalizan por sexo») / el compositor entrega `other` y los textos lo tratan sin sexo (en español, la rama `other` suele ser la forma masculina o una redacción sin marca).
 
 Cerradas el 2026-12-05 («Quinta ronda», decisiones del usuario):
 - **N1.** Los colonos tienen sexo, poder gestar es consecuencia del sexo femenino y los textos se personalizan por sexo (no era ninguna de las opciones). Con N1b, N1c y N1d (parejas, tres listas de nombres y orientación), que son de `colonos/ciclo-de-vida`. Aquí: `X_sex` (D5).

@@ -1,8 +1,8 @@
 ---
 titulo: ADR-0026 — Identificadores técnicos en inglés y migración
 sistema: transversal
-estado: borrador
-fecha: 2026-12-05
+estado: aprobado
+fecha: 2026-12-06
 relacionados: [production/informes/decisiones-2026-12-05.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/manifiesto-de-control.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0025-archivos-de-guardado.md, docs/40-decisiones/adr-0027-traduccion.md]
 sustituye: nada (corrige puntos concretos de ADR-0005 y ADR-0007 con notas posteriores; ver «Decisiones vigentes que cambian»)
 ---

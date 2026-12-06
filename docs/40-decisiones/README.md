@@ -24,4 +24,7 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 | [ADR-0022 — Avisos: dónde viven, identidad y registro](adr-0022-avisos.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0023 — Microclima: resolución, radios grandes y foto diaria](adr-0023-microclima.md) | aprobado | 2026-12-03 | 0 |
 | [ADR-0024 — Secuencia de creación de la partida](adr-0024-secuencia-de-creacion-de-la-partida.md) | aprobado | 2026-12-03 | 0 |
+| [ADR-0025 — Archivos de guardado](adr-0025-archivos-de-guardado.md) | aprobado | 2026-12-06 | 0 |
+| [ADR-0026 — Identificadores técnicos en inglés y migración](adr-0026-identificadores-en-ingles.md) | aprobado | 2026-12-06 | 0 |
+| [ADR-0027 — Textos traducibles](adr-0027-traduccion.md) | aprobado | 2026-12-06 | 0 |
 <!-- indice:fin -->

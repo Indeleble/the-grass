@@ -1,8 +1,8 @@
 ---
 titulo: ADR-0025 — Archivos de guardado
 sistema: transversal
-estado: borrador
-fecha: 2026-12-05
+estado: aprobado
+fecha: 2026-12-06
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/manifiesto-de-control.md, docs/20-arquitectura/capas.md, docs/10-sistemas/partida/guardado/especificacion.md, docs/10-sistemas/partida/guardado/pruebas.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, production/stories/guardado-y-carga/historia-009-escritura-en-temporal-y-renombrado.md]
 sustituye: nada
 origen: sesión en paralelo adr-guardado (sin usuario delante)
