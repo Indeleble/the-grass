@@ -9,8 +9,10 @@ sustituye:
 
 # ADR-0018 — Render de instancias
 
+**Corregido el 2026-12-06 (`sesion/corregir-adr`)** tras la revisión de arquitectura independiente ([`revision-arquitectura-2026-12-06.md`](../20-arquitectura/revision-arquitectura-2026-12-06.md): I2, I4 y el hueco de los colonos) y las decisiones del usuario del mismo día (novena ronda de `production/informes/decisiones-2026-12-05.md`): **U8**, el render de los colonos se decide aquí, como una instancia más (D11 nueva; requisito TR-render-004 propuesto); **U7**, SP-8 se hace antes de aprobar ADR-0017, ADR-0018 y ADR-0019, que se aprueban juntos; **U4**, las instancias tienen su escalón de degradación (D12 nueva). Corregido además: ADR-0014 ya existe en borrador y **no publica** una etiqueta de zona; el contorno de islas (D6) se dibuja con la huella de cada isla viva. Lo decidido va marcado «decidido por el usuario, 2026-12-06»; lo demás sigue como `[PREGUNTA: aplicada la recomendada …]`. Sigue en borrador.
+
 ## Resumen
-El valle restaurado tiene cientos de miles de plantas, cientos de montones y de edificios, miles de subzonas y, con una capa abierta, un dato por celda en todo el mapa. Se propone un único mecanismo de lotes por bloques de vista (`MultiMesh` con rangos de visibilidad), cuyas listas de instancias calcula `Presentation` sin Godot y sube `Game`, más dos mecanismos de superficie para lo que se define por celdas (contornos de zonas y de islas, relleno de capas) y un lote de iconos sin sombreado. Los puntos con alternativa quedan como `[PREGUNTA]` con la recomendada aplicada; las cifras dependen del spike de render (SP-8).
+El valle restaurado tiene cientos de miles de plantas, cientos de montones y de edificios, miles de subzonas y, con una capa abierta, un dato por celda en todo el mapa. Se propone un único mecanismo de lotes por bloques de vista (`MultiMesh` con rangos de visibilidad), cuyas listas de instancias calcula `Presentation` sin Godot y sube `Game`, más dos mecanismos de superficie para lo que se define por celdas (contornos de zonas y de islas, relleno de capas), un lote de iconos sin sombreado y un lote global para los colonos, animados en el sombreador. Los puntos con alternativa quedan como `[PREGUNTA]` con la recomendada aplicada; las cifras dependen del spike de render (SP-8).
 
 ## Fecha de la decisión
 Pendiente (borrador del 2026-12-06).
@@ -29,9 +31,11 @@ Pendiente (borrador del 2026-12-06).
 | TR-zonas-009 | Dibujo del contorno de zonas y subzonas (malla, rejilla o textura de índice) y su presupuesto | D6 |
 | TR-avisos-008 | Coste de render del contorno de islas grandes y de muchos iconos a distancia | D6 (contorno de islas), D7 (iconos) |
 | TR-capas-002 | Textura de datos por vista, resolución y agrupación F2 (GPU o CPU); flechas y etiquetas instanciadas por bloques | D8 |
+| TR-render-004 (**propuesto**; el alta en el registro la hace la sesión principal) | Render de los colonos: 500 vivos con margen ×2, animación, niveles por distancia, sombras y altura sobre tablero | D11. **Parcial hasta SP-8** |
+| TR-render-003 (de ADR-0017) | Presupuesto del fotograma repartido | D12: qué degradan las instancias en su escalón de la escalera de ADR-0019 D6 |
 | Premisas | `Game` solo presenta; `Presentation` sin Godot y con TDD; contenido en `data/`; mods de recursos | D1, D9, Pautas |
 
-No cubre: el terreno, los caminos, las acequias y el fantasma (ADR-0017); sombras y aspecto sin sombreado de las marcas como regla general (ADR-0019 D5 y D7; aquí solo se aplica); el agua. **Los colonos** (500 vivos, margen ×2, con animación) no tienen requisito TR de render: no se deciden aquí; ver «Propagaciones».
+No cubre: el terreno, los caminos, las acequias y el fantasma (ADR-0017); sombras y aspecto sin sombreado de las marcas como regla general (ADR-0019 D5 y D7; aquí solo se aplica); quién decide degradar (ADR-0019 D6); el agua.
 
 ## Compatibilidad con el motor
 | Campo | Valor |
@@ -46,10 +50,11 @@ No cubre: el terreno, los caminos, las acequias y el fantasma (ADR-0017); sombra
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | ADR-0010 (qué se publica y cómo: plantas por trozo, montones, edificios, zonas, fotos de capa), ADR-0011 (reparto `Presentation`/`Game`), ADR-0017 (altura de la réplica, malla de superposición, reparto del fotograma; **en borrador**), ADR-0021 (paquetes de recursos de mods), ADR-0022 (las marcas del mundo se dibujan con el estado publicado). Para el contorno de islas, ADR-0014 (etiqueta de zona por sitio; **sin escribir**) |
+| Depende de | ADR-0010 (qué se publica y cómo: plantas por trozo, montones, edificios, zonas, fotos de capa, marco y recorrido de los colonos e interpolación de D7), ADR-0011 (reparto `Presentation`/`Game`), ADR-0021 (paquetes de recursos de mods), ADR-0022 (las marcas del mundo se dibujan con el estado que publica caminos, D8; huella de isla por tramos de fila, D4). Todos aprobados |
+| Referencias cruzadas con borradores | **ADR-0017** (borrador): altura de la réplica (su D2), malla de superposición (su D10), tabla del fotograma (su D11). **ADR-0019** (borrador): distancia y coste de las sombras (su D5), escalera de degradación (su D6), marcas sin sombreado (su D7), viento y «reducir movimiento» (su D9). Los dos citan a este. **Los tres se aprueban en la misma tanda.** **ADR-0014** (borrador): la huella de las islas vivas la calcula caminos (su D5) y el bit `OnDeck` de la posición del colono (su D4) da la altura sobre un tablero. ADR-0014 **no publica etiqueta de zona por sitio** y este ADR no la usa |
 | Permite | ADR-0019 (qué proyecta sombra y a qué distancia) |
-| Bloquea | Las historias de dibujo de vegetación, recolección, montones y pilas, edificios, zonas, marcas de avisos y capas de información |
-| Nota de orden | No bloquea la Base ni la simulación. No se puede aprobar antes que ADR-0017. Conviene SP-8 antes de aprobar (P1). El contorno de islas (parte de D6) no se implementa antes de ADR-0014 |
+| Bloquea | Las historias de dibujo de vegetación, recolección, montones y pilas, edificios, zonas, colonos, marcas de avisos y capas de información |
+| Nota de orden | No bloquea la Base ni la simulación. **SP-8 se hace antes de aprobarlo, y se aprueba junto con ADR-0017 y ADR-0019** (decidido por el usuario, 2026-12-06, U7). El contorno de islas (parte de D6) y la altura del colono sobre un tablero (parte de D11) no se implementan antes de aprobarse ADR-0014; lo demás no depende de él. Pide notas en ADR-0010 (islas vivas con su huella; bit de superficie del colono) y en ADR-0011 (superficie ampliada de `IPresentationView`, una sola para los tres ADR) |
 
 ## Contexto
 ### Problema
@@ -61,10 +66,11 @@ Hay que dibujar muchas cosas pequeñas que cambian poco (plantas, montones, edif
 - **ADR-0011:** elección de vista, clases, paletas y agrupación F2 son de `Presentation`; textura de datos, sombreadores, flechas y etiquetas instanciadas, de `Game`. Nada de lógica de decisión en `Game`.
 - **Especificaciones:** vegetación pide por planta especie, posición, tamaño S, etapa, estrés σ, estado, fracción restante si está muerta, si rebrota e identificador, y por celda la herbácea (altura, biomasa seca) y la estación; recolección, el estado de fruta por instancia y por día; recursos, un montón por celda, con un escalón máximo de aspecto; zonas, el contorno solo cuando está abierto; capas, F2 con clase más frecuente y orden de empate de `data/` («ningún azar de la presentación»), flechas estáticas en el MVP y `celdas_min_px_capa`; avisos y ciclo de luz, marcas sin sombreado, las críticas siempre encima y con trazo distinto en la parte tapada.
 - **Cámara:** «lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros».
-- **Reparto del fotograma** (ADR-0017 D11, provisional): instancias 3 ms de GPU y 1,5 ms de CPU del hilo principal.
+- **Reparto del fotograma** (ADR-0017 D11, hipótesis corregida el 2026-12-06): instancias, colonos incluidos, 3 ms de GPU y 1,5 ms de CPU del hilo principal; **2,4 ms de GPU en tormenta** (objetivo sin medir), porque a 50x con lluvia el margen es de 0,5 ms y en tormenta, de 0.
+- **Colonos:** 500 vivos con margen ×2 (`rendimiento.md`); llegan en la copia por paso con marco y recorrido, y `Presentation` los interpola entre pasos (ADR-0010 D7); la cámara puede seguir a uno.
 
 ### Spike
-Sin spike. El del terreno no midió instancias. **Hace falta SP-8 (render) antes de aprobar este ADR** `[PREGUNTA: aplicada la recomendada — hacer SP-8 antes de aprobar; ver P1]`. Lo que debe medir para este ADR, en la máquina de referencia a 4 km:
+Sin spike. El del terreno no midió instancias. **SP-8 (render) se hace antes de aprobar este ADR, ADR-0017 y ADR-0019, los tres juntos (decidido por el usuario, 2026-12-06, U7)**, y mide contra la tabla corregida de ADR-0017 D11. Lo que debe medir para este ADR, en la máquina de referencia a 4 km:
 1. ms de GPU y de CPU con 10⁵ y 10⁶ plantas en bloques de 64 m, a distancia mínima, media y `distancia_max_m`; y con bloques de 32 y 128 m.
 2. Coste de reconstruir el búfer de un bloque y cuántos caben en 1 ms.
 3. Nodos `MultiMeshInstance3D` frente a instancias directas de `RenderingServer` con miles de lotes.
@@ -72,6 +78,8 @@ Sin spike. El del terreno no midió instancias. **Hace falta SP-8 (render) antes
 5. 5.000 iconos sin sombreado a distancia y el contorno de una isla de 1 km².
 6. Relleno de una capa en todo el mapa a `distancia_max_m` y al cambiar el nivel de agrupación.
 7. Captura del salto entre niveles de distancia (que no se note el cambio).
+8. Colonos (D11): 1.000 colonos animados por sombreador en un lote reescrito cada fotograma, ms de GPU y de CPU a distancia mínima y media, con y sin sombra; y que la animación por textura se lee (captura).
+9. Degradación (D12): ms de GPU que ahorra acortar los umbrales de nivel con 10⁵ plantas, y si se nota (captura).
 
 ## Decisión
 `[PREGUNTA]` en todos los puntos con alternativa: el usuario decide. Cada punto dice su recomendada, que es la aplicada en el borrador.
@@ -121,11 +129,12 @@ Sin spike. El del terreno no midió instancias. **Hace falta SP-8 (render) antes
 ### D6. Contornos de zonas y de islas
 **Recomendada: textura de índice sobre la malla de superposición** (ADR-0017 D10). Por cada trozo visible con contenido, una textura de datos con el índice de zona y de subzona de cada celda, tomado de la réplica de zonas; el sombreador dibuja una línea donde la celda vecina tiene otro índice y, si se pide, un tinte de relleno. El coste no depende del número de zonas ni de la longitud del contorno.
 - Solo se dibuja con la capa Zonas abierta o con una herramienta de zonas activa (zonas, requisitos visuales).
-- **Contorno de islas** (avisos): el mismo sombreador con la etiqueta de zona conectada por sitio que publique caminos (ADR-0014, sin escribir). Como marca crítica, va siempre encima y con trazo distinto en la parte tapada (ADR-0019 D7).
+- **Contorno de islas** (avisos): el mismo sombreador, alimentado con la **huella de cada isla viva**, no con una etiqueta de zona. ADR-0014 D5 no publica etiqueta por sitio (es derivada, interna y cambia de valor al reetiquetar); lo que caminos tiene de cada isla es su huella por tramos de fila (fila, columna inicial, longitud), la misma que entrega a avisos en el `End` (ADR-0022 D4). Caminos publica la lista de islas vivas con su huella en la copia por paso, solo cuando cambia (contador de versión), que es «el estado que publica caminos» de ADR-0022 D8. `Presentation` vuelca esas huellas en la textura de índice de los trozos visibles (un índice de isla por celda, 0 = ninguna) cuando cambia la versión; el coste es proporcional al tamaño de las islas, por cambio y no por fotograma. Como marca crítica, va siempre encima y con trazo distinto en la parte tapada (ADR-0019 D7). **Pide una nota en ADR-0010** (la lista de islas vivas con huella entra en la forma A); si no se acepta, la alternativa D6-4 toma la huella de los avisos de isla.
 - **Etiquetas** de zona: D7.
 - De lejos, la malla de superposición reduce su resolución (ADR-0017 D10) y la línea mantiene un grosor mínimo en píxeles.
 
 `[PREGUNTA: aplicada la recomendada — contornos por textura de índice; ver P9]`
+`[PREGUNTA: aplicada la recomendada — contorno de islas con la huella de las islas vivas que publica caminos; ver P13]`
 
 ### D7. Iconos, marcas y etiquetas
 - **Un lote de iconos** para todo el mapa por atlas: cada marca es un cuadrilátero orientado a la cámara, de **tamaño fijo en pantalla**, sin sombreado, sin niebla, con el índice del atlas y el estado en el dato propio. Dos lotes: marcas normales (con prueba de profundidad: el terreno, la vegetación y los edificios las tapan) y **marcas críticas** (dos pasadas: la parte visible normal y la parte tapada con trazo distinto, ADR-0019 D7).
@@ -150,19 +159,43 @@ Sin spike. El del terreno no midió instancias. **Hace falta SP-8 (render) antes
 - Dónde vive ese archivo dentro de `data/` lo decide el usuario al crear la primera historia (regla del proyecto: carpeta nueva, se pregunta).
 
 ### D10. Sombras de las instancias
-Cada nivel de cada aspecto declara si proyecta sombra. Por defecto: sí en el nivel cercano y en edificios; no en el nivel lejano, en montones pequeños ni en marcas. La distancia y el coste total son de ADR-0019 D5.
+Cada nivel de cada aspecto declara si proyecta sombra. Por defecto: sí en el nivel cercano (plantas y colonos) y en edificios; no en el nivel lejano, en montones pequeños ni en marcas. La distancia y el coste total son de ADR-0019 D5; los escalones 2 y 5 de ADR-0019 D6 quitan la sombra de vegetación y colonos, primero a distancia y luego en todo el rango.
+
+### D11. Colonos: una instancia más (TR-render-004, propuesto)
+**Decidido por el usuario, 2026-12-06 (U8):** el render de los colonos se decide en este ADR, como una instancia más, no en un ADR aparte. Lo que sigue es cómo; sus puntos con alternativa son `[PREGUNTA]`.
+- **Mismo camino de datos que D1:** `Presentation` construye la lista de instancias y `Game` sube el búfer. No hay un nodo ni un esqueleto por colono.
+- **Lote propio, no por bloque:** los colonos se mueven cada fotograma, así que no van en los lotes por bloque de D1 (ensuciarían bloques sin parar). Van en **un lote global por (aspecto, nivel de distancia)**, con caja fija del tamaño del mapa, cuyo búfer se reescribe entero cada fotograma: con 1.000 colonos son 64 KB. El nivel lo decide `Presentation` **por colono** (no por bloque) con la misma regla en píxeles de D2, y cada colono entra en el lote de su nivel.
+- **Posición:** la interpolada de ADR-0010 D7 (recorrido del paso con instantes). La altura sale de `TerrainHeightSampler` (ADR-0017 D2) o, si la posición lleva el bit `OnDeck` (ADR-0014 D4), de la altura del tablero del tramo. Ese bit no está hoy en el marco publicado: **nota en ADR-0010**. El giro sale de la dirección del recorrido.
+- **Animación en el sombreador:** una textura de animación por vértices por aspecto, con los clips (andar, cargar, trabajar, descansar, quieto). El dato propio de la instancia lleva el clip, la fase, la carga visible y la variación por hash. La fase de andar avanza con la distancia recorrida del recorrido interpolado, así que el paso se ve a la velocidad real a cualquier velocidad de juego y se congela en pausa; `Game` no lleva reloj de animación. Qué clip toca lo decide `Presentation` desde la actividad publicada. `[PREGUNTA: aplicada la recomendada — animación por textura de vértices en el sombreador; ver P14]`
+- **Niveles:** cerca, malla animada; media, malla simplificada con la misma textura; más allá del umbral en píxeles, un punto de tamaño fijo en pantalla del lote de iconos de D7 (marca normal: el terreno y los edificios lo tapan), para que el colono no desaparezca de lejos. `[PREGUNTA: aplicada la recomendada — de lejos, punto de tamaño fijo; ver P15]`
+- **Variantes:** por hash del identificador entre las que declare el aspecto (D9); el aspecto puede depender de datos publicados (etapa de vida). Sin azar de presentación.
+- **Sombra:** solo el nivel cercano (D10).
+- **Selección, resalte y seguimiento:** malla aparte sin sombreado (D7); el colono seguido por la cámara usa la misma posición interpolada que la cámara.
+- **«Reducir movimiento»:** no congela a los colonos: su movimiento es información de juego, no ambiente. `[PREGUNTA: aplicada la recomendada — los colonos se animan también con «reducir movimiento»; ver P16]`
+- **Presupuesto:** dentro de los 3 ms de GPU y 1,5 ms de CPU de las instancias; la lista y el búfer de 1.000 colonos, ≤ 0,3 ms de CPU por fotograma (provisional, SP-8 punto 8).
+- **Sin verificar:** el coste de reescribir el búfer cada fotograma desde C#; la importación de texturas de animación por vértices (formato y precisión); si `set_buffer_interpolated` ahorra algo aquí.
+
+### D12. Degradación de las instancias (escalón 8 de ADR-0019 D6)
+- **Qué se degrada:** un factor `instance_level_distance_scale` (dato de presentación; 1 en normal y un valor degradado, provisional 0,8) multiplica los rangos de visibilidad de todos los niveles de plantas, montones, edificios y colonos: cada nivel pasa al siguiente antes y el nivel lejano desaparece antes (la cobertura sigue en el tinte del terreno). Solo cambia rangos (`SetRanges`): no reconstruye ningún bloque.
+- **Qué no se degrada nunca:** marcas, iconos, contornos, capas de información, selección y resalte, ni el punto lejano de los colonos.
+- **Objetivo:** de 3 a 2,4 ms de GPU (columna de tormenta de ADR-0017 D11), **sin medir** (SP-8, punto 9). Si el terreno no puede degradarse (ADR-0017 D11), sus 0,3 ms salen de aquí con un valor degradado menor.
+- **Quién decide:** `DegradationPolicy` de ADR-0019 D6. Este ADR solo define qué hace el escalón; `Presentation` aplica el factor al convertir píxeles a metros.
+
+`[PREGUNTA: aplicada la recomendada — un único factor sobre los umbrales de nivel; ver P17]`
 
 ### Diagrama
 ```
 StepPublication ─► ViewMirror ─► Presentation
                                   ├─ InstanceListBuilder (bloques sucios → listas por lote)   D1–D5
+                                  ├─ SettlerInstanceBuilder (posición interpolada → listas por nivel, cada fotograma)  D11
                                   ├─ IconClusterer (marcas → iconos agrupados)                D7
                                   └─ LayerClassifier + F2 (foto → bytes de clase por nivel)   D8
                                              │ datos planos (IPresentationView)
                                              ▼
 Game ─ InstanceBatcher: MultiMesh por (bloque, aspecto, nivel) + rango de visibilidad
      ─ IconBatch (sin sombreado, tamaño fijo)      ─ etiquetas (Label3D en conjunto)
-     ─ malla de superposición (ADR-0017 D10): textura de índice (zonas, islas) y de datos (capas)
+     ─ lote global de colonos por (aspecto, nivel), búfer reescrito cada fotograma, animación en el sombreador
+     ─ malla de superposición (ADR-0017 D10): textura de índice (zonas, huellas de islas) y de datos (capas)
 ```
 
 ### Interfaces
@@ -185,7 +218,14 @@ public sealed class InstanceListBuilder
 
 public static class DistanceLevels              // pixels on screen -> metres for this frame's camera
 {
-    public static float RangeMetres(float heightMetres, float thresholdPx, in CameraFrame frame);
+    // distanceScale: 1, or the degraded value while step 8 of the degradation ladder is active (D12).
+    public static float RangeMetres(float heightMetres, float thresholdPx, in CameraFrame frame, float distanceScale);
+}
+
+public sealed class SettlerInstanceBuilder      // D11: rebuilt every frame from interpolated positions
+{
+    // Custom data: clip, phase (driven by distance walked), visible load, hash variation.
+    public SettlerInstances Build(in CameraFrame frame, float stepFraction);   // lists per BatchKey
 }
 
 public sealed class IconClusterer { public ReadOnlySpan<IconRecord> Cluster(in CameraFrame frame); }
@@ -202,6 +242,7 @@ public interface IInstanceBatcher
 {
     void SetBlock(int blockIndex, BlockInstances instances);   // uploads whole buffers of changed batches
     void SetRanges(BatchKey key, float beginMetres, float endMetres, float fadeMarginMetres);
+    void SetSettlers(SettlerInstances instances);              // global batches, whole buffers every frame
 }
 ```
 
@@ -216,9 +257,13 @@ public interface IInstanceBatcher
 - El cuadro del cursor y el relleno de una capa salen del mismo `LayerRaster`.
 - Los aspectos, umbrales, escalones, tamaños de bloque y topes salen de datos de presentación validados al arrancar.
 - Las marcas, iconos, contornos y rellenos de capa usan materiales sin sombreado y sin niebla (ADR-0019 D7).
+- El colono se dibuja en la posición interpolada de ADR-0010 D7; su clip y su fase los calcula `Presentation`.
+- El contorno de una isla sale de la huella publicada por caminos; el escalón de degradación solo cambia rangos de visibilidad.
 
 **No debe nunca:**
-- Crear un nodo por planta, por montón o por icono.
+- Crear un nodo por planta, por montón, por colono o por icono.
+- Leer de la vista la etiqueta de zona de caminos ni ninguna otra estructura derivada interna de `Simulation`.
+- Degradar marcas, iconos, contornos o capas, ni decidir el escalón fuera de `DegradationPolicy` (ADR-0019 D6).
 - Usar un generador de azar en la presentación de una instancia.
 - Reconstruir un lote en cada fotograma por un dato que puede ir en un parámetro global de sombreador (estación, viento, hora).
 - Ocultar una marca crítica por distancia, por agrupación o por tope de iconos.
@@ -252,6 +297,19 @@ public interface IInstanceBatcher
 - **1 (recomendada): textura de índice.** Coste independiente del número de zonas; nada que triangular. Contras: el contorno sigue las celdas (escalones de 2 m, que es lo que la zona es); depende de la malla de superposición.
 - **2: malla de contorno** (cintas a lo largo de los bordes). Línea limpia y grosor exacto; hay que extraer y triangular los bordes en cada cambio y crece con miles de subzonas.
 - **3: rejilla de celdas dibujada.** Trivial; ilegible de lejos y cara en relleno.
+- **Origen del contorno de islas. 1 (recomendada): huella de las islas vivas publicada por caminos** (forma A, solo cuando cambia). Coincide con ADR-0022 D8 y con lo que ADR-0014 D5 ya calcula; pide una nota en ADR-0010. **4: huella tomada de los avisos de isla.** Sin dato nuevo de caminos; ADR-0022 D8 dice lo contrario (las marcas del mundo no salen de los avisos) y la huella del aviso solo se guarda en su fin. **5: ADR-0014 publica la etiqueta de zona por sitio.** Sirve tal cual a la textura de índice; es un dato derivado por celda en todo el mapa que cambia de valor al reetiquetar (ensucia trozos sin que nada cambie a la vista) y ADR-0014 D5 lo descarta.
+
+### D11. Colonos
+- **1 (recomendada): lote global con animación por textura de vértices.** Un camino de dibujo, coste fijo por colono, sin nodos. Contras: sin mezcla de clips ni huesos (objetos en la mano, expresiones); exige preparar las texturas de animación en el pipeline de assets.
+- **2: escenas con esqueleto cerca y lote de lejos.** Animación completa de cerca; dos representaciones que deben coincidir, nodos que se crean y destruyen al mover la cámara, y coste de esqueletos con cientos en pantalla.
+- **3: impostores (planos orientados) a toda distancia.** El más barato; pobre de cerca, y los colonos son lo que el jugador mira.
+- **4: lotes por bloque como D1.** Rechazada: un colono que anda ensucia dos bloques cada pocos fotogramas.
+- **5: ADR aparte tras SP-8** (opción (b) de U8). Descartada por el usuario.
+
+### D12. Degradación de las instancias
+- **1 (recomendada): un factor sobre los umbrales de nivel.** Un dato, sin reconstrucciones. Contra: el frente de cambio de nivel se acerca a la cámara.
+- **2: quitar el nivel lejano (impostores) entero.** Ahorro mayor y brusco: las laderas pierden las plantas de golpe.
+- **3: reducir la densidad** (dibujar una fracción de las plantas por hash). Conserva la distancia; reconstruye todos los bloques al entrar y salir del escalón y cambia lo que el jugador cuenta a la vista.
 
 ### D7. Iconos y etiquetas
 - **1 (recomendada): lote 3D sin sombreado.** Una llamada de dibujo por atlas; la oclusión de las marcas normales es gratis. Contra: el trazo distinto de la parte tapada exige dos pasadas.
@@ -287,12 +345,16 @@ public interface IInstanceBatcher
 - El salto entre nivel medio e impostor se nota → fundido por margen y captura (SP-8, punto 7).
 - El LOD automático de malla no actúa en `MultiMesh` → los niveles ya son mallas distintas; no se depende de él.
 - La malla de superposición no existe o cambia (ADR-0017 P12) → D6 y D8 pasarían al sombreador del terreno; mismos datos.
-- ADR-0014 tarda → el contorno de islas espera; el de zonas no depende de él.
-- Colonos sin requisito de render → se pide un TR nuevo (Propagaciones).
+- ADR-0014 (borrador, espera a SP-6b) tarda en aprobarse → el contorno de islas y la altura sobre tablero esperan; el contorno de zonas y el resto de D11 no dependen de él.
+- ADR-0010 no acepta publicar las islas vivas con su huella → alternativa D6-4 (huella de los avisos), con nota en ADR-0022 D8.
+- La animación por textura de vértices no da la calidad que pide el art-director de cerca → SP-8, punto 8 y captura; alternativa D11-2 solo para el colono seleccionado o seguido.
+- Reescribir el lote de colonos cada fotograma cuesta más de 0,3 ms desde C# → SP-8, punto 8; búfer reutilizado y `set_buffer_interpolated` si sirve.
+- El escalón de D12 no ahorra los 0,6 ms de la tormenta → SP-8, punto 9; valor degradado menor, o decisión del usuario sobre los 60 fps en tormenta a 50x (ADR-0017 P15).
+- TR-render-004 no está dado de alta → propuesto en «Propagaciones»; D11 no se aprueba sin él.
 
 ## Rendimiento
-- **GPU (provisional, ADR-0017 D11):** 3 ms para todas las instancias en la máquina de referencia; iconos, contornos y capas dentro del 1 ms de interfaz.
-- **CPU del hilo principal (provisional):** ≤ 1 ms de reconstrucciones por fotograma; ≤ 0,5 ms de agrupación de iconos y de capas en régimen (F2 completo solo al cambiar de nivel, repartido si pasa de 2 ms).
+- **GPU (hipótesis, tabla corregida de ADR-0017 D11):** 3 ms para todas las instancias, colonos incluidos, en la máquina de referencia; 2,4 ms con el escalón de D12 (tormenta), sin medir; iconos, contornos y capas dentro del 1 ms de interfaz.
+- **CPU del hilo principal (provisional, 1,5 ms en total):** ≤ 1 ms de reconstrucciones de bloques y del lote de colonos por fotograma (colonos ≤ 0,3 ms); ≤ 0,5 ms de agrupación de iconos y de capas en régimen (F2 completo solo al cambiar de nivel, repartido si pasa de 2 ms).
 - **Memoria:** 64 B por instancia (transformación más dato propio, en `float`): 6,4 MB con 10⁵ plantas y 64 MB con 10⁶, más la lista de `Presentation`; textura de capa 4 MB a 4 km; índice de zonas 2 B por celda en los trozos visibles.
 - **Carga:** construir todos los bloques al cargar entra en los ≤ 5 s de construcción de la vista (ADR-0009 D13); con 10⁵ plantas, a medir.
 - **Guardado:** nada.
@@ -313,24 +375,29 @@ No hay código previo de instancias en `src/Game`.
 7. 5.000 marcas a distancia: dentro de 1 ms de GPU y ninguna crítica oculta (test de `IconClusterer` y captura).
 8. El cuadro del cursor y el relleno coinciden en cada nivel de agrupación (test de `LayerRaster`).
 9. Un aspecto ausente da diagnóstico y reserva visible, sin fallo.
+10. Colonos: con 1.000 colonos, dentro de la parte de instancias del fotograma; test en `Presentation` de que la fase de andar depende solo de la distancia recorrida (misma fase a 1x y a 50x, congelada en pausa) y de que el nivel y la variante son deterministas; captura de un colono sobre una pasarela a la altura del tablero.
+11. Contorno de islas: test en `Presentation` de que la textura de índice de un trozo coincide con la huella publicada, y de que no se recalcula si la versión no cambia.
+12. Degradación: con el escalón 8 activo no se reconstruye ningún bloque (test) y las instancias caben en su cifra de tormenta (SP-8).
 
 ## Propagaciones
 Para la sesión principal; no se aplican aquí.
 - **Registro TR:** TR-rec-006, TR-recur-007, TR-alm-005, TR-edif-006, TR-zonas-009 y TR-capas-002 pasan a `resuelto` al aprobar; TR-veg-007 y TR-avisos-008, a `parcial` hasta SP-8 (y hasta ADR-0014 el contorno de islas).
-- **Requisito nuevo propuesto:** render de los colonos (500 vivos con margen ×2, animación, niveles por distancia, sombras). Hoy no tiene TR ni ADR.
-- **ADR-0010** (nota posterior, si hace falta): confirmar que el «estado visual» de las plantas publicado por trozo lleva lo que pide D2 (especie, posición, S, etapa, σ, estado, fracción, rebrote, fruta, identificador) y la herbácea por celda.
-- **`vision-general.md`:** tabla de APIs (`MultiMeshInstance3D` por trozos pasa a «verificada con Context7» en lo listado arriba; el resto, SP-8); SP-8 con los siete puntos de «Spike».
+- **Alta de TR-render-004 (propuesta; decidido por el usuario, 2026-12-06, U8; el registro lo edita la sesión principal).** Texto propuesto: «TR-render-004 — Render de los colonos: 500 vivos con margen ×2, dibujados como instancias en la posición interpolada entre pasos, con animación acorde a la actividad y a la velocidad real a cualquier velocidad de juego, niveles por distancia en píxeles sin que el colono desaparezca de lejos, sombra solo de cerca y altura correcta sobre tableros; dentro de la parte de instancias del fotograma. Origen: `colonos/transporte`, `interfaz/camara-y-controles`, `rendimiento.md`. ADR: ADR-0018 D11. Estado: `parcial` hasta SP-8.»
+- **ADR-0010** (nota posterior): (1) la copia por paso lleva la lista de islas vivas con su huella por tramos de fila, copiada solo cuando cambia (D6); (2) el marco del colono lleva el bit de superficie `OnDeck` (D11; ya lo pide ADR-0014); (3) confirmar que el «estado visual» de las plantas publicado por trozo lleva lo que pide D2 (especie, posición, S, etapa, σ, estado, fracción, rebrote, fruta, identificador) y la herbácea por celda.
+- **ADR-0011** (nota posterior única para ADR-0017, 0018 y 0019, al aprobarlos): `IPresentationView` gana de este ADR las listas de instancias por bloque sucio (`BlockInstances`), las de colonos por fotograma (`SettlerInstances`), los rangos por lote, los iconos agrupados (`IconRecord`), las etiquetas del mundo, la textura de índice (zonas e islas) y el `LayerRaster` de la capa activa.
+- **`vision-general.md`:** tabla de APIs (`MultiMeshInstance3D` por trozos pasa a «verificada con Context7» en lo listado arriba; el resto, SP-8); SP-8 con los nueve puntos de «Spike».
 - **Especificaciones** (`vegetacion`, `recoleccion`, `recursos-y-materiales`, `almacenamiento`, `edificios`, `zonas`, `avisos`, `capas-de-informacion`): su «Pendiente de arquitectura» de render queda resuelto al aprobar. Vegetación dice «escenas reales solo cerca»: si se aprueba P4 (a), es un cambio de redacción en su presupuesto visual.
-- **Datos de presentación nuevos** (nombres provisionales): `instance_block_size_m`, `instance_block_rebuilds_per_frame_max`, `plant_size_steps`, `variants_per_species`, `icon_merge_px`, `world_labels_max`, umbrales de nivel en píxeles y el catálogo de aspectos.
+- **Datos de presentación nuevos** (nombres provisionales): `instance_block_size_m`, `instance_block_rebuilds_per_frame_max`, `plant_size_steps`, `variants_per_species`, `icon_merge_px`, `world_labels_max`, `instance_level_distance_scale` (normal y degradado), umbrales de nivel en píxeles (también los de los colonos) y el catálogo de aspectos.
 
 ## Revisión previa (sin subagentes, por las reglas de la sesión)
 - **Godot y C#:** `MultiMesh` por bloques con rangos de visibilidad es el uso que documenta el motor para HLOD; subir búferes enteros y evitar nodos por objeto es idiomático. Riesgo que falta medir: el coste de las llamadas desde C# al subir búferes.
-- **Coherencia con la arquitectura:** respeta ADR-0010 (solo publicaciones, sin retener spans) y ADR-0011 (decisión en `Presentation`). Depende de un ADR en borrador (0017) y de uno sin escribir (0014): dicho en Dependencias.
+- **Coherencia con la arquitectura:** respeta ADR-0010 (solo publicaciones, sin retener spans) y ADR-0011 (decisión en `Presentation`). Se cita con tres ADR en borrador (0017, 0019 y 0014): dicho en Dependencias.
+- **Revisión independiente (2026-12-06; NOT ASSESSED en cifras, CONCERNS en diseño):** corregidos I4 (ADR-0014 ya escrito; contorno de islas con la huella y no con una etiqueta que nadie publica; referencia cruzada con ADR-0019), I2 (c) (qué degradan las instancias, D12) y el hueco de los colonos (D11, con TR-render-004 propuesto). Sigue sin medir todo lo que espera a SP-8.
 - **Sincronía con las especificaciones:** NOT ASSESSED en detalle (lectura por secciones). Diferencia conocida: «escenas reales cerca» de vegetación frente a P4 (a).
 
 ## Preguntas abiertas
-Sin usuario delante: en cada una queda aplicada la recomendada (primera opción).
-1. **P1.** `[PREGUNTA: aplicada la recomendada — hacer SP-8 antes de aprobar]` (a) SP-8 antes; (b) aprobar y medir en la primera historia de vegetación.
+Sin usuario delante: en cada una queda aplicada la recomendada (primera opción), salvo las que el usuario decidió el 2026-12-06 (P1 y dónde se deciden los colonos).
+1. **P1. Decidido por el usuario, 2026-12-06 (U7):** SP-8 antes de aprobar, y ADR-0017, 0018 y 0019 se aprueban juntos.
 2. **P2 (D1).** `[PREGUNTA: aplicada la recomendada — bloques de 64 m]` (a) 64 m; (b) 32 m, el trozo; (c) 128–256 m; (d) un lote global por aspecto.
 3. **P3 (D1).** `[PREGUNTA: aplicada la recomendada — RenderingServer directo]` (a) instancias de `RenderingServer`; (b) nodos `MultiMeshInstance3D`.
 4. **P4 (D2).** `[PREGUNTA: aplicada la recomendada — sin escenas reales, todo en lotes]` (a) todo en lotes; (b) escenas reales cerca de la cámara, como apunta la especificación de vegetación.
@@ -342,3 +409,16 @@ Sin usuario delante: en cada una queda aplicada la recomendada (primera opción)
 10. **P10 (D7).** `[PREGUNTA: aplicada la recomendada — etiquetas con Label3D en conjunto]` (a) `Label3D` con tope; (b) etiquetas en una capa 2D.
 11. **P11 (D8).** `[PREGUNTA: aplicada la recomendada — F2 en CPU]` (a) en `Presentation`; (b) en GPU.
 12. **P12 (D8).** `[PREGUNTA: aplicada la recomendada — relleno sobre la malla de superposición]` (a) malla de superposición; (b) sombreador del terreno (va con P12 de ADR-0017).
+13. **P13 (D6).** `[PREGUNTA: aplicada la recomendada — contorno de islas con la huella de las islas vivas que publica caminos]` (a) caminos publica las islas vivas con su huella (nota en ADR-0010); (b) huella tomada de los avisos de isla (nota en ADR-0022 D8); (c) ADR-0014 publica la etiqueta de zona por sitio.
+14. **P14 (D11). Dónde se decide: decidido por el usuario, 2026-12-06 (U8):** en este ADR, como una instancia más, con el alta de TR-render-004. `[PREGUNTA: aplicada la recomendada — animación por textura de vértices en el sombreador]` (a) lote global con animación por textura de vértices; (b) escenas con esqueleto cerca y lote de lejos; (c) impostores a toda distancia.
+15. **P15 (D11).** `[PREGUNTA: aplicada la recomendada — de lejos, punto de tamaño fijo]` (a) más allá del umbral el colono es un punto de tamaño fijo en pantalla; (b) desaparece como las plantas; (c) el punto solo con una capa o una opción activa. Es también una decisión de diseño de interfaz.
+16. **P16 (D11).** `[PREGUNTA: aplicada la recomendada — los colonos se animan también con «reducir movimiento»]` (a) se animan siempre; (b) con la opción, se desplazan sin ciclo de paso.
+17. **P17 (D12).** `[PREGUNTA: aplicada la recomendada — un único factor sobre los umbrales de nivel]` (a) factor sobre los umbrales; (b) quitar el nivel lejano; (c) reducir la densidad.
+
+## Decisión del usuario
+El ADR sigue **sin aprobar**. Decidido el 2026-12-06 (novena ronda de `production/informes/decisiones-2026-12-05.md`):
+- **U8:** el render de los colonos se decide en este ADR, como una instancia más (D11), con el alta de TR-render-004.
+- **U7:** SP-8 antes de aprobar ADR-0017, 0018 y 0019, los tres juntos.
+- **U4:** la tabla del fotograma (ADR-0017 D11) lleva una columna de tormenta con lo que degradan las instancias (D12).
+
+## Notas posteriores
