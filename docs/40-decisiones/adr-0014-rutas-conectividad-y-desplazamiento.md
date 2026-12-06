@@ -157,7 +157,7 @@ La invalidación va en un proceso propio y **antes de todo consumidor** porque `
 - **Edición masiva** (una crecida que cambia de banda cientos de sectores a la vez: 20–30 ms medidos): **decidido por el usuario, 2026-12-06 (U3):** se aplica entera en el paso en que ocurre y ese paso es un **paso de frontera**, con tope propio y número máximo por día, como el cierre del día (ADR-0002 D6, P1), fuera del p99 de 4 ms. La cifra del tope y el número máximo se fijan tras SP-6b (punto 7) y se anotan en `rendimiento.md` con una nota posterior en ADR-0002. Repartirla en varios pasos dejaría pasos con zonas falsas (búsquedas que recorren un componente entero o rutas por el agua). Ocurre como mucho en una lectura de la lámina de cada 15 pasos.
 - **Vecindad de sitios para avisos (ADR-0022 D5) y borde de una isla (caminos, regla 8):** `[PREGUNTA: aplicada la recomendada — la vecindad geométrica de 8, sin mirar muros ni transitabilidad, recorrida en orden de índice de sitio]`. Los sitios Inundados no se pueden pisar, así que la vecindad «de pasos» no sirve para unir inundaciones.
 - **Huella de una isla (ADR-0022 D4):** caminos la calcula cuando la isla aparece, recorriendo las regiones de su zona, y la guarda como tramos por fila; la entrega en el `End`. Coste proporcional al tamaño de la isla, una vez por isla.
-- **Qué sale de `Simulation`:** `ZoneOf` es una consulta interna; la etiqueta de zona por sitio **no se publica a la vista** (es derivada y cambia de valor al reetiquetar). Lo que la vista necesita para el contorno de una isla es su huella, que viaja con el aviso de isla (ADR-0022 D4 y D8; ADR-0018 D6).
+- **Qué sale de `Simulation`:** `ZoneOf` es una consulta interna; la etiqueta de zona por sitio **no se publica a la vista** (es derivada y cambia de valor al reetiquetar). Lo que la vista necesita para el contorno de una isla es su huella: caminos publica la lista de islas vivas con su huella por tramos de fila en la copia por paso, solo cuando cambia (es «el estado que publica caminos» de ADR-0022 D8; lo dibuja ADR-0018 D6; pide nota en ADR-0010).
 - La conectividad es derivable: fuera del hash y del guardado. Lo que es estado (islas vivas, huellas, avisos dados) es de caminos y de avisos, como ya dicen sus especificaciones.
 
 ### D6. Algoritmo de ruta (TR-cam-001, TR-ctrans-002)
@@ -458,7 +458,7 @@ Para la sesión principal, al aprobar:
 - **`colonos/transporte`:** regla 3 («menor tiempo» → con la tolerancia de D6, si se acepta); regla 15 y Parámetros (segundo tope `route_work_max_per_step`, si se acepta); pregunta 9 (valor de `rutas_max_por_paso`).
 - **`logistica/caminos`:** «Pendiente de arquitectura», Rutas y «Huella de isla y etiqueta de zona» → resueltos aquí; posición con bit de tablero.
 - **`interfaz/avisos` y ADR-0022:** nota posterior: D4 y D5 ya pueden implementarse; vecindad geométrica de 8.
-- **ADR-0010:** nota posterior: el marco del colono lleva el bit de superficie para que la vista tome la altura del tablero (lo usa ADR-0018 D11; requisito TR-render-004 propuesto).
+- **ADR-0010:** nota posterior: el marco del colono lleva el bit de superficie para que la vista tome la altura del tablero (lo usa ADR-0018 D11; requisito TR-render-004 propuesto); y la copia por paso lleva la lista de islas vivas con su huella, copiada solo cuando cambia (D5; lo usa ADR-0018 D6).
 - **`colonos/transporte`, intención «ir a»:** lleva la entidad de destino (tipo, id) además del sitio (D10).
 - **ADR-0016:** nota posterior: D10 confirmada, con G1.
 - **ADR-0004:** nota posterior: Tobler por tabla derivada.
