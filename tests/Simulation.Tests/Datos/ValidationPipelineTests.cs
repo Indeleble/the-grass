@@ -417,7 +417,7 @@ public class ValidationPipelineTests
               "type": "object",
               "properties": {
                 "$schema": { "type": "string" },
-                "version_esquema": { "type": "integer" },
+                "schema_version": { "type": "integer" },
                 "{{name}}": { "type": "array", "items": {
                   "type": "object", "additionalProperties": false,
                   "properties": { "id": { "type": "string" }{{more}} } } }
@@ -426,7 +426,7 @@ public class ValidationPipelineTests
             }
             """;
         var data = $$"""
-            { "$schema": "{{name}}.schema.json", "version_esquema": 1,
+            { "$schema": "{{name}}.schema.json", "schema_version": 1,
               "{{name}}":
             {{entries}}
             }

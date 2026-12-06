@@ -25,7 +25,7 @@ public class SchemaValidatorTests
     [InlineData("{ \"properties\": { \"a\": { \"type\": \"string\" } } }", "{ \"a\": 1 }", "invalid type", "\"string\"")]
     [InlineData("{ \"properties\": { \"a\": { \"enum\": [\"kg\"] } } }", "{ \"a\": \"l\" }", "value outside the allowed set", "enum")]
     [InlineData("{ \"properties\": { \"a\": { \"minimum\": 3 } } }", "{ \"a\": 2 }", "value below the minimum", "at least 3")]
-    [InlineData("{ \"properties\": { \"$schema\": {}, \"version_esquema\": {} }, \"additionalProperties\": false }", "{ \"a\": 2 }", "key not allowed", "false schema")]
+    [InlineData("{ \"properties\": { \"$schema\": {}, \"schema_version\": {} }, \"additionalProperties\": false }", "{ \"a\": 2 }", "key not allowed", "false schema")]
     [InlineData("{ \"properties\": { \"a\": { \"minLength\": 3 } } }", "{ \"a\": \"x\" }", "does not meet the rule 'minLength' of the schema", "3")]
     public void Validate_SchemaKeywordFails_GivesEnglishReasonAndKeepsTechnicalText(
         string schema, string members, string reason, string technicalFragment)
@@ -79,7 +79,7 @@ public class SchemaValidatorTests
     public void Validate_KeysThatNeedEscaping_AreLocated()
     {
         var errors = Validate(
-            "{ \"properties\": { \"$schema\": {}, \"version_esquema\": {} }, \"additionalProperties\": false }",
+            "{ \"properties\": { \"$schema\": {}, \"schema_version\": {} }, \"additionalProperties\": false }",
             WithHeader("{\n\"a/b~c\": 1,\n\"ñandú %\": 2 }"));
 
         Assert.Equal(["a/b~c", "ñandú %"], errors.Select(error => error.Key));
@@ -88,16 +88,17 @@ public class SchemaValidatorTests
 
     // CA-RC004-3: required of every file, whatever its schema says.
     [Theory]
-    [InlineData("{\n \"version_esquema\": 1 }", "recursos.jsonc:1 [$schema] '$schema' is missing")]
-    [InlineData("{\n \"$schema\": 3, \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
-    [InlineData("{\n \"$schema\": \"\", \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
-    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [version_esquema] 'version_esquema' is missing, an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": \"1\" }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.5 }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.0 }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": null }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
-    [InlineData("\n[]", "recursos.jsonc:2 [$] the file must be an object with '$schema' and 'version_esquema'")]
-    [InlineData("null", "recursos.jsonc:1 [$] the file must be an object with '$schema' and 'version_esquema'")]
+    [InlineData("{\n \"schema_version\": 1 }", "recursos.jsonc:1 [$schema] '$schema' is missing")]
+    [InlineData("{\n \"$schema\": 3, \"schema_version\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
+    [InlineData("{\n \"$schema\": \"\", \"schema_version\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
+    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [schema_version] 'schema_version' is missing, an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": \"1\" }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": 1.5 }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": 1.0 }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": null }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("\n[]", "recursos.jsonc:2 [$] the file must be an object with '$schema' and 'schema_version'")]
+    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1 }", "recursos.jsonc:1 [schema_version] 'schema_version' is missing, an integer")]
+    [InlineData("null", "recursos.jsonc:1 [$] the file must be an object with '$schema' and 'schema_version'")]
     public void Validate_HeaderMissingOrWrong_IsAnError(string text, string expected)
     {
         var error = Assert.Single(Validate("{}", text));
@@ -108,9 +109,9 @@ public class SchemaValidatorTests
     [Fact]
     public void Validate_HeaderAlsoRejectedByTheSchema_ReportsEachKeyOnce()
     {
-        var errors = Validate(SchemaFixtures.Schema, "{ \"version_esquema\": \"1\", \"recursos\": [] }");
+        var errors = Validate(SchemaFixtures.Schema, "{ \"schema_version\": \"1\", \"recursos\": [] }");
 
-        Assert.Equal(["$schema", "version_esquema"], errors.Select(error => error.Key));
+        Assert.Equal(["$schema", "schema_version"], errors.Select(error => error.Key));
     }
 
     // CA-RC004-4
@@ -177,7 +178,7 @@ public class SchemaValidatorTests
     {
         var rest = members[1..];
         var separator = rest.Trim() == "}" ? string.Empty : ",";
-        return $"{{ \"$schema\": \"s\", \"version_esquema\": 1{separator}{rest}";
+        return $"{{ \"$schema\": \"s\", \"schema_version\": 1{separator}{rest}";
     }
 
     private static string ReasonWithoutTechnicalText(ContentError error) =>

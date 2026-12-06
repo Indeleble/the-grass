@@ -19,11 +19,11 @@ public class LayerValidationTests
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "required": ["$schema", "version_esquema", "recursos", "ajuste"],
+          "required": ["$schema", "schema_version", "recursos", "ajuste"],
           "additionalProperties": false,
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "ajuste": { "type": "integer" },
             "recursos": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "$ref": "#/$defs/recurso" } }
           },
@@ -248,14 +248,14 @@ public class LayerValidationTests
     // Layers are made of entries: what the schema asks of the header of a file does not reach them.
     [Theory]
     [InlineData("""
-        "version_esquema": { "const": 3 }
+        "schema_version": { "const": 3 }
         """)]
     [InlineData("""
-        "version_esquema": { "type": "integer", "minimum": 2 }
+        "schema_version": { "type": "integer", "minimum": 2 }
         """)]
     public void TryBuild_SchemaThatConstrainsTheHeader_StillTakesTheEntries(string version)
     {
-        var schema = Schema.Replace("\"version_esquema\": { \"type\": \"integer\" }", version.Trim());
+        var schema = Schema.Replace("\"schema_version\": { \"type\": \"integer\" }", version.Trim());
 
         var built = LayerValidator.TryBuild(
             [new LayeredTable(TableName, schema, TypedTable)], [Base()], out _, out var withError);
@@ -485,7 +485,7 @@ public class LayerValidationTests
         "allOf": [ { "required": ["ajuste"] } ]
         """)]
     [InlineData("""
-        "if": { "required": ["version_esquema"] }, "then": { "required": ["ajuste"] }
+        "if": { "required": ["schema_version"] }, "then": { "required": ["ajuste"] }
         """)]
     [InlineData("""
         "anyOf": [ { "required": ["ajuste"] }, { "patternProperties": { "^aju": { "type": "integer" } } } ]
@@ -612,7 +612,7 @@ public class LayerValidationTests
 
     private static LayeredTable WithRootRules(string rules)
     {
-        const string place = "\"required\": [\"$schema\", \"version_esquema\", \"recursos\", \"ajuste\"],";
+        const string place = "\"required\": [\"$schema\", \"schema_version\", \"recursos\", \"ajuste\"],";
         var schema = Schema
             .Replace(place, $"{rules.Trim()}, {place}")
             .Replace("\"$defs\": {", "\"$defs\": { \"raiz\": { \"required\": [\"ajuste\"] },");

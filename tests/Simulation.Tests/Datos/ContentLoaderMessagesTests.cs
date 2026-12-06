@@ -28,7 +28,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "recursos": { "type": "array", "items": {
               "type": "object", "properties": { "id": { "type": "string" } } } }
           }
@@ -40,7 +40,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" }
+            "schema_version": { "type": "integer" }
           }
         }
         """;
@@ -50,10 +50,10 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     public ContentLoaderMessagesTests()
     {
         Write(ResourceData, """
-            { "$schema": "recursos.schema.json", "version_esquema": 1, "recursos": [ { "id": "agua" } ] }
+            { "$schema": "recursos.schema.json", "schema_version": 1, "recursos": [ { "id": "agua" } ] }
             """);
         Write(ResourceSchema, Schema);
-        Write(TimeData, """{ "$schema": "tiempo.schema.json", "version_esquema": 1 }""");
+        Write(TimeData, """{ "$schema": "tiempo.schema.json", "schema_version": 1 }""");
         Write(TimeSchema, ParameterSchema);
     }
 

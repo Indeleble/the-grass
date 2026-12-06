@@ -27,7 +27,7 @@ public class SchemaConventionsTests
           "x-duena": "necesidades",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "jornada_max_h": { "type": "integer", "x-clase": "natural", "x-flujo": false },
             // 'mundo' inside a name is only a suffix when it closes it
             "paso_mundo_s": { "type": "integer", "x-clase": "natural", "x-flujo": false },

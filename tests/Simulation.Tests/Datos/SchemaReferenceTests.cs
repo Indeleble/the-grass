@@ -32,7 +32,7 @@ public sealed class SchemaReferenceTests : IDisposable
         """;
 
     private const string BaseResources = """
-        { "$schema": "recursos.schema.json", "version_esquema": 1,
+        { "$schema": "recursos.schema.json", "schema_version": 1,
           "recursos": [ { "id": "agua" } ] }
         """;
 
@@ -263,7 +263,7 @@ public sealed class SchemaReferenceTests : IDisposable
         Write(Shared, """{ "$defs": { "regla": { "anyOf": [ { "properties": { "recursos": { "maxItems": 5 } } } ] } } }""");
         Write(ResourceSchema, $$"""
             { "type": "object", "allOf": [ { "$ref": "{{ToShared}}#/$defs/regla" } ], "properties": {
-              "$schema": { "type": "string" }, "version_esquema": { "type": "integer" },
+              "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
               "recursos": { "type": "array", "items": {{ResourceItems}} } } }
             """);
         WriteTime("""{ "type": "integer" }""", "1");
@@ -340,7 +340,7 @@ public sealed class SchemaReferenceTests : IDisposable
         [
             Schema("a.schema.json", """{ "properties": { "t": { "$ref": "b.schema.json#/$defs/texto" } } }"""),
             Schema("b.schema.json", """
-                { "properties": { "version_esquema": { "type": "integer" } },
+                { "properties": { "schema_version": { "type": "integer" } },
                   "$defs": { "texto": { "type": "string" } } }
                 """),
         ]);
@@ -443,7 +443,7 @@ public sealed class SchemaReferenceTests : IDisposable
     private static string TableSchema(string items) =>
         $$"""
         { "type": "object", "properties": {
-          "$schema": { "type": "string" }, "version_esquema": { "type": "integer" },
+          "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
           "recursos": { "type": "array", "items": {{items}} } } }
         """;
 
@@ -451,14 +451,14 @@ public sealed class SchemaReferenceTests : IDisposable
     {
         Write(TimeSchema, $$"""
             { "type": "object", "additionalProperties": false, "$defs": { {{definitions}} }, "properties": {
-              "$schema": { "type": "string" }, "version_esquema": { "type": "integer" },
+              "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
               "extra": {{extraSchema}} } }
             """);
         WriteData(extraValue);
     }
 
     private void WriteData(string extraValue) => Write(TimeData, $$"""
-        { "$schema": "tiempo.schema.json", "version_esquema": 1,
+        { "$schema": "tiempo.schema.json", "schema_version": 1,
           "extra": {{extraValue}} }
         """);
 

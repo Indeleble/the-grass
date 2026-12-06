@@ -43,7 +43,7 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         Assert.Equal((ResourceData, 3, "recursos.lena.masa_kg"), (error.File, error.Line, error.Key));
         Assert.StartsWith(found, error.Reason, StringComparison.Ordinal);
-        Assert.EndsWith("; the file was migrated from 'version_esquema' 1", error.Reason, StringComparison.Ordinal);
+        Assert.EndsWith("; the file was migrated from 'schema_version' 1", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC022-3: the version is that of the file, not that of the last step.
@@ -54,7 +54,7 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.EndsWith("; the file was migrated from 'version_esquema' 2", error.Reason, StringComparison.Ordinal);
+        Assert.EndsWith("; the file was migrated from 'schema_version' 2", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC022-3: only the errors of the migrated file say so.
@@ -83,7 +83,7 @@ public sealed class MigratedFileErrorTests : IDisposable
               "herramientas": { "type": "array" } } }
             """);
         Write("recursos/todo.jsonc", """
-            { "$schema": "todo.schema.json", "version_esquema": 1,
+            { "$schema": "todo.schema.json", "schema_version": 1,
               "recursos": [ { "id": "lena", "peso_kg": "mucha" } ],
               "herramientas": [ { "id": "azada", "masa_kg": 2 } ] }
             """);
@@ -92,12 +92,12 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         Assert.NotEmpty(errors);
         Assert.All(errors, error => Assert.EndsWith(
-            "; the file was migrated from 'version_esquema' 1", error.Reason, StringComparison.Ordinal));
+            "; the file was migrated from 'schema_version' 1", error.Reason, StringComparison.Ordinal));
     }
 
     // CA-RC022-3: the line of the file an error cites is that of its migrated tree too.
     [Theory]
-    [InlineData(1, "repeated parameter: already in a.jsonc:2, which was migrated from 'version_esquema' 1")]
+    [InlineData(1, "repeated parameter: already in a.jsonc:2, which was migrated from 'schema_version' 1")]
     [InlineData(CurrentVersion, "repeated parameter: already in a.jsonc:2")]
     public void Check_ParameterRepeatedFromAMigratedFile_SaysThatOneWasMigrated(int firstVersion, string expected)
     {
@@ -113,7 +113,7 @@ public sealed class MigratedFileErrorTests : IDisposable
     private static DataFile Parameters(string file, int version)
     {
         var text = $$"""
-            { "$schema": "x.schema.json", "version_esquema": {{version}},
+            { "$schema": "x.schema.json", "schema_version": {{version}},
               "jornada_max_h": 8 }
             """;
         Assert.True(JsoncReader.TryRead(file, text, out var document, out var error), error?.ToString());
@@ -171,7 +171,7 @@ public sealed class MigratedFileErrorTests : IDisposable
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "{{table}}": { "type": "array", "items": {
               "type": "object", "additionalProperties": false,
               "properties": { "id": { "type": "string" }, "masa_kg": { "type": "number" } } } }
@@ -181,7 +181,7 @@ public sealed class MigratedFileErrorTests : IDisposable
 
     private static string Data(string table, int version, string entry) =>
         $$"""
-        { "$schema": "{{table}}.schema.json", "version_esquema": {{version}},
+        { "$schema": "{{table}}.schema.json", "schema_version": {{version}},
           "{{table}}": [
             {{entry}}
           ] }

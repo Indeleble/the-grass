@@ -22,12 +22,12 @@ public sealed class ParameterLoadingTests : IDisposable
     private const string TimeSchema = "partida/tiempo.schema.json";
 
     private const string BaseResources = """
-        { "$schema": "recursos.schema.json", "version_esquema": 1,
+        { "$schema": "recursos.schema.json", "schema_version": 1,
           "recursos": [ { "id": "agua", "masa_kg": 1 } ] }
         """;
 
     private const string BaseTime = """
-        { "$schema": "tiempo.schema.json", "version_esquema": 1,
+        { "$schema": "tiempo.schema.json", "schema_version": 1,
           "paso_s": 60,
           "carga_max_kg": 2.5,
           "recurso_inicial": "agua" }
@@ -180,7 +180,7 @@ public sealed class ParameterLoadingTests : IDisposable
     // TD-122: typing may count on the checks of its binding, so a file they could not judge is not typed.
     [Theory]
     [InlineData("{")]
-    [InlineData("""{ "$schema": "recursos", "version_esquema": 1, "recursos": [ { "masa_kg": 1 } ] }""")]
+    [InlineData("""{ "$schema": "recursos", "schema_version": 1, "recursos": [ { "masa_kg": 1 } ] }""")]
     public void Load_ParameterFileWhoseCheckCannotRun_IsNotTyped(string brokenResources)
     {
         Write(ResourceData, brokenResources);
@@ -382,7 +382,7 @@ public sealed class ParameterLoadingTests : IDisposable
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "recursos": { "type": "array", "items": {
               "type": "object", "properties": { {{fields}} } } }
           }
@@ -397,7 +397,7 @@ public sealed class ParameterLoadingTests : IDisposable
           "required": ["paso_s"],
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             {{fields}}
           }
         }

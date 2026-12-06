@@ -12,7 +12,7 @@ public class ParameterOwnershipTests
           "x-duena": "necesidades",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "jornada_max_h": { "type": "integer", "x-clase": "natural" }
           }
         }
@@ -24,7 +24,7 @@ public class ParameterOwnershipTests
           "x-duena": "trabajo",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "jornada_ref": { "type": "string", "x-cita": true },
             "oficios": { "type": "array", "items": { "$ref": "#/$defs/oficio" } }
           },
@@ -64,8 +64,8 @@ public class ParameterOwnershipTests
     public void Check_SameKeyInTwoDataFiles_NamesTheKeyAndBothPlaces()
     {
         var needs = Read("necesidades.schema.json", NeedsSchema);
-        var first = Data("a.jsonc", "{\n \"$schema\": \"n\", \"version_esquema\": 1,\n \"jornada_max_h\": 10 }", needs);
-        var second = Data("b.jsonc", "{\n \"$schema\": \"n\", \"version_esquema\": 1,\n\n \"jornada_max_h\": 10 }", needs);
+        var first = Data("a.jsonc", "{\n \"$schema\": \"n\", \"schema_version\": 1,\n \"jornada_max_h\": 10 }", needs);
+        var second = Data("b.jsonc", "{\n \"$schema\": \"n\", \"schema_version\": 1,\n\n \"jornada_max_h\": 10 }", needs);
 
         var report = Check([needs], second, first);
 
@@ -121,7 +121,7 @@ public class ParameterOwnershipTests
     [InlineData("\"jornada_ref\": \"necesidades.jornada_min_h\"", "jornada_ref", "necesidades.jornada_min_h")]
     [InlineData("\"jornada_ref\": \"trabajo.jornada_max_h\"", "jornada_ref", "trabajo.jornada_max_h")]
     [InlineData("\"jornada_ref\": \"jornada_max_h\"", "jornada_ref", "jornada_max_h")]
-    [InlineData("\"jornada_ref\": \"necesidades.version_esquema\"", "jornada_ref", "necesidades.version_esquema")]
+    [InlineData("\"jornada_ref\": \"necesidades.schema_version\"", "jornada_ref", "necesidades.schema_version")]
     [InlineData("\"oficios\": [{ \"id\": \"lenador\", \"limites\": [\"x.y\"] }]", "oficios.lenador.limites.0", "x.y")]
     [InlineData("\"oficios\": [{ \"por_turno\": { \"noche\": \"x.y\" } }]", "oficios.0.por_turno.noche", "x.y")]
     [InlineData("\"oficios\": [{ \"por_mes\": { \"mes_1\": \"x.y\", \"otro\": \"x.z\" } }]", "oficios.0.por_mes.mes_1", "x.y")]
@@ -336,7 +336,7 @@ public class ParameterOwnershipTests
     private static ConventionReport CheckWork(string member)
     {
         var work = Read("trabajo.schema.json", WorkSchema);
-        var data = Data("oficios.jsonc", $"{{ \"$schema\": \"trabajo.schema.json\", \"version_esquema\": 1,\n {member} }}", work);
+        var data = Data("oficios.jsonc", $"{{ \"$schema\": \"trabajo.schema.json\", \"schema_version\": 1,\n {member} }}", work);
         return Check([work, Read("necesidades.schema.json", NeedsSchema)], data);
     }
 

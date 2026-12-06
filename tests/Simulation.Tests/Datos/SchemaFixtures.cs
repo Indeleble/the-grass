@@ -9,11 +9,11 @@ internal static class SchemaFixtures
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "required": ["$schema", "version_esquema", "recursos"],
+          "required": ["$schema", "schema_version", "recursos"],
           "additionalProperties": false,
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "recursos": { "type": "array", "items": { "$ref": "#/$defs/recurso" } }
           },
           "$defs": {
@@ -36,7 +36,7 @@ internal static class SchemaFixtures
     public const string Valid = """
         {
           "$schema": "recursos.schema.json",
-          "version_esquema": 1,
+          "schema_version": 1,
           "recursos": [
             // limits of the range are valid
             { "id": "lena", "unidad": "kg", "masa_g": 1, "etiquetas": ["madera"] },
@@ -48,7 +48,7 @@ internal static class SchemaFixtures
     public const string TenErrors = """
         {
           "$schema": "recursos.schema.json",
-          "version_esquema": 1,
+          "schema_version": 1,
           "recursos": [
             { "id": "lena", "unidad": "kg",
               "masa_g": "mucha" },

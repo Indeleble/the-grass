@@ -20,7 +20,7 @@ public sealed class ContentLoaderTests : IDisposable
     private const string RecipeSchema = "procesos/recetas.schema.json";
 
     private const string ValidResources = """
-        { "$schema": "recursos.schema.json", "version_esquema": 1,
+        { "$schema": "recursos.schema.json", "schema_version": 1,
           "recursos": [
             { "id": "lena", "masa_kg": 2.5 },
             { "id": "agua", "masa_kg": 1 }
@@ -29,7 +29,7 @@ public sealed class ContentLoaderTests : IDisposable
 
     private const string CommentedResources = """
         // The base resources.
-        { "$schema": "recursos.schema.json", "version_esquema": 1,
+        { "$schema": "recursos.schema.json", "schema_version": 1,
           "recursos": [
             /* wood */
             { "id": "lena", "masa_kg": 2.5, }, // trailing comma
@@ -39,7 +39,7 @@ public sealed class ContentLoaderTests : IDisposable
         """;
 
     private const string ValidRecipes = """
-        { "$schema": "recetas.schema.json", "version_esquema": 1,
+        { "$schema": "recetas.schema.json", "schema_version": 1,
           "recetas": [ { "id": "pan", "insumo": "agua" } ] }
         """;
 
@@ -222,11 +222,11 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_FileThatCannotBeMigrated_IsAnErrorAlongWithTheOthers()
     {
         WriteValidContent();
-        Write(ResourceData, ValidResources.Replace("\"version_esquema\": 1", "\"version_esquema\": 9", StringComparison.Ordinal));
+        Write(ResourceData, ValidResources.Replace("\"schema_version\": 1", "\"schema_version\": 9", StringComparison.Ordinal));
         Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
 
         Assert.Equal(
-            ["recursos/recursos.jsonc:1 version_esquema", "procesos/recetas.jsonc:2 recetas.pan.insumo"],
+            ["recursos/recursos.jsonc:1 schema_version", "procesos/recetas.jsonc:2 recetas.pan.insumo"],
             Places(Failure()));
     }
 
@@ -276,8 +276,8 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         Write(ResourceSchema, """{ "type": "object" }""");
-        Write(ResourceData, $$"""{ "$schema": "x", "version_esquema": 1, "recursos": [ {{entry}} ] }""");
-        Write(RecipeData, """{ "$schema": "x", "version_esquema": 1, "recetas": [] }""");
+        Write(ResourceData, $$"""{ "$schema": "x", "schema_version": 1, "recursos": [ {{entry}} ] }""");
+        Write(RecipeData, """{ "$schema": "x", "schema_version": 1, "recetas": [] }""");
 
         var error = Assert.Single(Failure().Errors);
 
@@ -290,7 +290,7 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_FileWithoutTheListOfItsTable_IsAnError()
     {
         WriteValidContent();
-        Write(RecipeData, """{ "$schema": "x", "version_esquema": 1 }""");
+        Write(RecipeData, """{ "$schema": "x", "schema_version": 1 }""");
 
         var error = Assert.Single(Failure().Errors);
 
@@ -321,7 +321,7 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         Write(ResourceSchema, """{ "type": "object" }""");
-        Write(ResourceData, $$"""{ "$schema": "x", "version_esquema": 1 {{list}} }""");
+        Write(ResourceData, $$"""{ "$schema": "x", "schema_version": 1 {{list}} }""");
         ICrossValidator[] validators = [new IdIndex("de_recursos", Resources), new IdIndex("de_recetas", Recipes)];
 
         var failure = Assert.Throws<ContentLoadException>(() => Loader(Bindings(), validators).Load());
@@ -447,7 +447,7 @@ public sealed class ContentLoaderTests : IDisposable
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "{{table}}": { "type": "array", "items": {
               "type": "object", "additionalProperties": false,
               "properties": { "id": { "type": "string" }, {{fields}} } } }

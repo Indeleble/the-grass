@@ -16,7 +16,7 @@ public class SchemaMigrationTests
     private const string Version1 = """
         {
           "$schema": "recursos.schema.json",
-          "version_esquema": 1,
+          "schema_version": 1,
           // comments do not travel to the tree
           "recursos": [
             { "id": "lena", "peso_g": 500 },
@@ -28,7 +28,7 @@ public class SchemaMigrationTests
     private const string Version2 = """
         {
           "$schema": "recursos.schema.json",
-          "version_esquema": 2,
+          "schema_version": 2,
           "recursos": [
             { "id": "lena", "unidad": "kg", "masa_g": 500 },
             { "id": "adobe", "unidad": "kg", "masa_g": 900 }
@@ -69,7 +69,7 @@ public class SchemaMigrationTests
         var migrated = Migrate(migrations, WithVersion(fileVersion));
 
         Assert.Equal(expected, string.Join(' ', applied));
-        Assert.Equal(3, (long)migrated.Root!["version_esquema"]!);
+        Assert.Equal(3, (long)migrated.Root!["schema_version"]!);
     }
 
     // CA-RC007-2
@@ -78,8 +78,8 @@ public class SchemaMigrationTests
     {
         var seen = new List<long>();
         var migrations = new SchemaMigrations(3);
-        migrations.Register(1, root => seen.Add((long)root["version_esquema"]!));
-        migrations.Register(2, root => seen.Add((long)root["version_esquema"]!));
+        migrations.Register(1, root => seen.Add((long)root["schema_version"]!));
+        migrations.Register(2, root => seen.Add((long)root["schema_version"]!));
 
         Migrate(migrations, WithVersion(1));
 
@@ -102,11 +102,11 @@ public class SchemaMigrationTests
 
     // CA-RC007-3
     [Theory]
-    [InlineData(4, "'version_esquema' 4 is newer than the known one: expected 3")]
-    [InlineData(9999999999, "'version_esquema' 9999999999 is newer than the known one: expected 3")]
-    [InlineData(1, "there is no migration from 'version_esquema' 1: expected 3")]
-    [InlineData(0, "there is no migration from 'version_esquema' 0: expected 3")]
-    [InlineData(-1, "there is no migration from 'version_esquema' -1: expected 3")]
+    [InlineData(4, "'schema_version' 4 is newer than the known one: expected 3")]
+    [InlineData(9999999999, "'schema_version' 9999999999 is newer than the known one: expected 3")]
+    [InlineData(1, "there is no migration from 'schema_version' 1: expected 3")]
+    [InlineData(0, "there is no migration from 'schema_version' 0: expected 3")]
+    [InlineData(-1, "there is no migration from 'schema_version' -1: expected 3")]
     public void TryMigrate_VersionThatCannotReachTheCurrentOne_FailsNamingFileAndBothVersions(
         long fileVersion, string reason)
     {
@@ -117,7 +117,7 @@ public class SchemaMigrationTests
 
         Assert.False(succeeded);
         Assert.Null(migrated);
-        Assert.Equal(new ContentError(File, 2, "version_esquema", reason), error);
+        Assert.Equal(new ContentError(File, 2, "schema_version", reason), error);
     }
 
     // CA-RC007-3
@@ -131,7 +131,7 @@ public class SchemaMigrationTests
         var succeeded = migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error);
 
         Assert.False(succeeded);
-        Assert.Equal("there is no migration from 'version_esquema' 1: expected 3", error!.Reason);
+        Assert.Equal("there is no migration from 'schema_version' 1: expected 3", error!.Reason);
         Assert.Equal(0, applied);
     }
 
@@ -140,9 +140,9 @@ public class SchemaMigrationTests
     [InlineData("[1]")]
     [InlineData("null")]
     [InlineData("{ \"a\": 1 }")]
-    [InlineData("{ \"version_esquema\": \"1\" }")]
-    [InlineData("{ \"version_esquema\": 1.0 }")]
-    [InlineData("{ \"version_esquema\": null }")]
+    [InlineData("{ \"schema_version\": \"1\" }")]
+    [InlineData("{ \"schema_version\": 1.0 }")]
+    [InlineData("{ \"schema_version\": null }")]
     public void TryMigrate_FileWithoutAReadableVersion_PassesItOnToValidationUnchanged(string text)
     {
         var document = Read(text);
@@ -187,7 +187,7 @@ public class SchemaMigrationTests
         const string text = """
             {
               "$schema": "recursos.schema.json",
-              "version_esquema": 1,
+              "schema_version": 1,
               "recursos": [
                 { "id": "vieja" },
                 { "id": "lena",
@@ -265,7 +265,7 @@ public class SchemaMigrationTests
 
         var migrated = Migrate(migrations, Version1);
 
-        Assert.Equal(3, migrated.LineOf("/version_esquema"));
+        Assert.Equal(3, migrated.LineOf("/schema_version"));
         Assert.Equal(6, migrated.LineOf("/recursos/0/peso_g"));
     }
 
@@ -287,17 +287,17 @@ public class SchemaMigrationTests
             new ContentError(
                 File,
                 2,
-                "version_esquema",
-                $"the migration from 'version_esquema' {fileVersion} failed at step 2->3 (InvalidOperationException: boom)"),
+                "schema_version",
+                $"the migration from 'schema_version' {fileVersion} failed at step 2->3 (InvalidOperationException: boom)"),
             error);
     }
 
     // CA-RC018-1: what a step does with a file that lacks, or gives another shape to, what it expects.
     [Theory]
-    [InlineData("{ \"version_esquema\": 1 }")]
-    [InlineData("{ \"version_esquema\": 1, \"recursos\": 7 }")]
-    [InlineData("{ \"version_esquema\": 1, \"recursos\": [ null ] }")]
-    [InlineData("{ \"version_esquema\": 1, \"recursos\": [ {} ], \"extra\": 0 }")]
+    [InlineData("{ \"schema_version\": 1 }")]
+    [InlineData("{ \"schema_version\": 1, \"recursos\": 7 }")]
+    [InlineData("{ \"schema_version\": 1, \"recursos\": [ null ] }")]
+    [InlineData("{ \"schema_version\": 1, \"recursos\": [ {} ], \"extra\": 0 }")]
     public void TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile(string text)
     {
         var migrations = new SchemaMigrations(2);
@@ -311,8 +311,8 @@ public class SchemaMigrationTests
 
         Assert.False(succeeded);
         Assert.Null(migrated);
-        Assert.Equal((File, 1, "version_esquema"), (error!.File, error.Line!.Value, error.Key));
-        Assert.StartsWith("the migration from 'version_esquema' 1 failed at step 1->2 (", error.Reason, StringComparison.Ordinal);
+        Assert.Equal((File, 1, "schema_version"), (error!.File, error.Line!.Value, error.Key));
+        Assert.StartsWith("the migration from 'schema_version' 1 failed at step 1->2 (", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC018-1: a value that cannot be written only fails once the step has returned, so no step is blamed.
@@ -327,7 +327,7 @@ public class SchemaMigrationTests
         Assert.False(succeeded);
         Assert.Null(migrated);
         Assert.Equal(File, error!.File);
-        Assert.StartsWith("the migration from 'version_esquema' 1 failed (", error.Reason, StringComparison.Ordinal);
+        Assert.StartsWith("the migration from 'schema_version' 1 failed (", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC018-1: an error is one line, even when the message of the exception is not.
@@ -339,7 +339,7 @@ public class SchemaMigrationTests
 
         Assert.False(migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error));
 
-        Assert.Equal("the migration from 'version_esquema' 1 failed at step 1->2 (InvalidOperationException: uno dos tres)", error.Reason);
+        Assert.Equal("the migration from 'schema_version' 1 failed at step 1->2 (InvalidOperationException: uno dos tres)", error.Reason);
     }
 
     // CA-RC018-2
@@ -391,7 +391,7 @@ public class SchemaMigrationTests
     private static string WithVersion(long version) =>
         $$"""
         {
-          "version_esquema": {{version}}
+          "schema_version": {{version}}
         }
         """;
 

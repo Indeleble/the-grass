@@ -251,7 +251,7 @@ public sealed class WorldTimeDataTests : IDisposable
             $$"""
             {
               "$schema": "tiempo.schema.json",
-              "version_esquema": 1,
+              "schema_version": 1,
               "{{Step}}": {{step}},
               "{{MaxSteps}}": {{maxSteps}},
               "{{DaysPerSeason}}": {{daysPerSeason}},

@@ -10,7 +10,7 @@ public class JsoncReaderTests
     private const string Commented = """
         // header comment
         {
-          "version_esquema": 1, // trailing comment
+          "schema_version": 1, // trailing comment
           /* block comment
              over two lines */
           "recursos": [
@@ -33,7 +33,7 @@ public class JsoncReaderTests
 
         var root = document.Root!;
         var resources = root["recursos"]!.AsArray();
-        Assert.Equal(1, root["version_esquema"]!.GetValue<int>());
+        Assert.Equal(1, root["schema_version"]!.GetValue<int>());
         Assert.Equal(2, resources.Count);
         Assert.Equal("lena", resources[0]!["id"]!.GetValue<string>());
         Assert.Equal(2, resources[0]!["etiquetas"]!.AsArray().Count);
@@ -45,7 +45,7 @@ public class JsoncReaderTests
     // Pointers follow RFC 6901. A node is on the line where its value starts.
     [Theory]
     [InlineData("", 2)]
-    [InlineData("/version_esquema", 3)]
+    [InlineData("/schema_version", 3)]
     [InlineData("/recursos", 6)]
     [InlineData("/recursos/0", 7)]
     [InlineData("/recursos/0/id", 7)]

@@ -23,7 +23,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
     private const long HeaviestGrams = 100_000;
 
     private const string BaseResources = """
-        { "$schema": "recursos.schema.json", "version_esquema": 1,
+        { "$schema": "recursos.schema.json", "schema_version": 1,
           "recursos": [
             { "id": "lena", "masa_kg": 2.5 },
             { "id": "agua", "masa_kg": 1 }
@@ -31,7 +31,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
         """;
 
     private const string BaseRecipes = """
-        { "$schema": "recetas.schema.json", "version_esquema": 1,
+        { "$schema": "recetas.schema.json", "schema_version": 1,
           "recetas": [ { "id": "pan", "insumo": "agua" } ] }
         """;
 
@@ -375,7 +375,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "{{table}}": { "type": "array", "items": {
               "type": "object", "additionalProperties": false,
               "properties": { "id": { "type": "string" }, {{fields}} } } }

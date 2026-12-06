@@ -178,7 +178,7 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
           "type": "object",
           "properties": {
             "$schema": { "type": "string" },
-            "version_esquema": { "type": "integer" },
+            "schema_version": { "type": "integer" },
             "{{table}}": { "type": "array", "items": {
               "type": "object", "additionalProperties": false, "required": ["id"],
               "properties": { "id": { "type": "string" }, {{fields}} }{{branches}} } }
@@ -188,7 +188,7 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
 
     private static string DataFile(string table, IEnumerable<string> entries) =>
         $$"""
-        { "$schema": "{{table}}.schema.json", "version_esquema": 1,
+        { "$schema": "{{table}}.schema.json", "schema_version": 1,
           "{{table}}": [
             {{string.Join(",\n", entries)}}
           ] }

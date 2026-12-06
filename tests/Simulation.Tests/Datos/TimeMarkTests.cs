@@ -221,10 +221,10 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void LoadWithMods_EntryAddedByAMod_IsReadWithTheMarksOfTheSchema()
     {
-        Write(ResourceData, "{ \"$schema\": \"recursos.schema.json\", \"version_esquema\": 1, \"recursos\": [ { \"id\": \"agua\", \"espera_s\": 1 } ] }");
+        Write(ResourceData, "{ \"$schema\": \"recursos.schema.json\", \"schema_version\": 1, \"recursos\": [ { \"id\": \"agua\", \"espera_s\": 1 } ] }");
         Write(ResourceSchema, """
             { "type": "object", "properties": {
-              "$schema": { "type": "string" }, "version_esquema": { "type": "integer" },
+              "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
               "recursos": { "type": "array", "items": { "type": "object", "properties": {
                 "id": { "type": "string" }, "espera_s": { "type": "integer", "x-flujo": false } } } } } }
             """);
@@ -262,10 +262,10 @@ public sealed class TimeMarkTests : IDisposable
 
     private void WriteParameter(string property)
     {
-        Write(TimeData, "{ \"$schema\": \"tiempo.schema.json\", \"version_esquema\": 1, \"espera_s\": 2 }");
+        Write(TimeData, "{ \"$schema\": \"tiempo.schema.json\", \"schema_version\": 1, \"espera_s\": 2 }");
         Write(TimeSchema, $$"""
             { "type": "object", "properties": {
-              "$schema": { "type": "string" }, "version_esquema": { "type": "integer" },
+              "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
               "espera_s": {{property}} } }
             """);
     }
