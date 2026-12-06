@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-06
 relacionados: [docs/40-decisiones/adr-0027-traduccion.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md, prototypes/spike-traduccion-motor/README.md]
 origen: nuevo (comprobaciones de «Compatibilidad con el motor» de ADR-0027)
-resultado: pendiente
+resultado: concluyente
 ---
 
 # Spike: traducción con el motor
@@ -59,15 +59,58 @@ Cambios posteriores a los criterios: ninguno.
 ## Registro de ejecución
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
+| 2026-12-06 11:13 | 895eeab + prototipo sin commit (= d455d6d salvo la comprobación 3) | `powershell -NoProfile -File "…\prototypes\spike-traduccion-motor\scripts\medir.ps1"` | la de «Restricciones» | Todo PASS en editor y exportado; los 9 procesos salen con 0. **Fallo del prototipo:** la comprobación 3 añadía las dos parejas en el mismo orden; se corrige y se repite la tanda |
+| 2026-12-06 11:14 | d455d6d | ídem | ídem | Todo PASS en editor (×3) y exportado; 9 procesos con salida 0, sin `ERROR` ni `WARNING` del motor. Es la tanda de referencia |
 
 ## Resultados
-Pendiente.
+Archivos: `prototypes/spike-traduccion-motor/resultados/2026-12-06-1114-*` (referencia) y `2026-12-06-1113-*`. **ED** = binario del editor con `--path` (runtime .NET 10.0.15); **EXP** = exportado release Windows x86_64 (`--export-release`, runtime .NET 8.0.34). Godot `4.7.2-stable (official)`, Vulkan. Fallback del proyecto `en`. Cultura de la máquina `es-ES`.
+
+| # | Comprobación | ED | EXP | Prueba |
+|---|---|---|---|---|
+| 1 | `Translation` en código traduce `Label` y `Button` con clave y se refresca con `SetLocale` | **PASS** (×3) | **PASS** | `en`: 5/5 caracteres, `Label` 40×23 = referencia, `Button` 46×31 = referencia, `Tr` = «Hello». `es` en el mismo proceso, sin recargar: 42/42, 327×23, 136×31, `Tr` = texto `es`. Capturas `*-captura-en.png` y `*-captura-es.png` (ED y EXP): control con clave idéntico a su referencia literal. Compila con `new Translation { Locale = … }`, `Translation.AddMessage`, `TranslationServer.AddTranslation`, `TranslationServer.SetLocale`, `TranslationServer.GetLocale`, `TranslationServer.Translate`, `GodotObject.Tr` y `Control.AutoTranslateMode = AutoTranslateModeEnum.Disabled` |
+| 2 | Clave ausente en `es` pero presente en `en` (respaldo del proyecto) | **PASS** | **PASS** | `Tr` devuelve el texto de `en` («Only in English»); el `Label` lo pinta. Sin errores |
+| 2 | Clave ausente en todos | **PASS** | **PASS** | `Tr` devuelve la **clave** (`ui.spike.missing`) y el `Label` la pinta tal cual. Sin excepción ni error del motor |
+| 3 | Dos `Translation` de `es` con la misma clave | **ANOTADO** | **ANOTADO** | Gana el **primero añadido**, en los dos órdenes (`A→B` da `A`; `B→A` da `B`), igual en los 4 procesos de la tanda de referencia. El motor los guarda en un conjunto: es lo observado, no una garantía |
+| 4 | `ResourceLoader.Load` de un `.po` por ruta absoluta fuera de `res://` | **PASS** | **PASS** | Devuelve `Translation` (`Locale = es`, 1 mensaje) y traduce tras `AddTranslation`. Informativo: el diseño no lo usa |
+| 5 | `CultureInfo` y formato de número | **PASS** (×3) | **PASS** | Globalización con ICU (ni invariante ni NLS; ningún interruptor activo). `en`, `es` y `pt-BR` se crean. `NumberFormatInfo` clonado de la invariante: `1,234.5` y `1.234,5`. **`pt_BR` no lanza:** devuelve una cultura equivocada (`pt_br`, «Portuguese (Sort Order=br)») |
+| 6 | (1), (2) y (5) en el exportado | — | **PASS** | Columna EXP. Plantillas `4.7.2.stable.mono` instaladas; exportación sin errores (`SpikeGodot.exe`, `.pck`, `data_SpikeGodot_windows_x86_64`) |
+| 7 | Tipografía por defecto con `áéíóúüñÁÉÍÓÚÜÑ¿¡` | **PASS** | **PASS** | `ThemeDB.FallbackFont` = «Open Sans SemiBold», `HasChar` verdadero para los 16; las capturas `es` los muestran |
+
+NO MEDIDO (fuera de la lista cerrada): la librería ICU (MessageFormat 8.0.0) en el exportado — punto (3) de «Qué probar» del ADR, que exige una dependencia NuGet prohibida en este spike; `TranslationServer.RemoveTranslation`; idiomas con otro alfabeto; rendimiento.
+
+## Hipótesis del ADR
+| Afirmación de ADR-0027 sin verificar | Estado | Dato |
+|---|---|---|
+| Traducción automática de un `Control` con un `Translation` creado en código y su refresco al cambiar de idioma | **CONFIRMADA** | Comprobación 1, ED y EXP |
+| Nombres en C# (`TranslationServer.SetLocale`, `Translation.AddMessage`) | **CONFIRMADA** | Compila y se ejecuta |
+| `tr` prueba un solo idioma de respaldo, el del proyecto | **CONFIRMADA** (en parte: un nivel) | Comprobación 2: con la clave en `en` devuelve `en`; sin ella, la clave |
+| Qué traducción gana entre dos del mismo idioma | **ANOTADA**: la primera añadida (observado, no garantizado) | Comprobación 3 |
+| `ResourceLoader.load` de una ruta absoluta fuera de `res://`, editor y exportado | **CONFIRMADA** | Comprobación 4 |
+| `CultureInfo` de cada idioma en el exportado | **CONFIRMADA** para `en`, `es`, `pt-BR`; **REFUTADA la forma `pt_BR`** como nombre de cultura | Comprobación 5 |
+| Tipografía con los glifos de `es` | **CONFIRMADA** | Comprobación 7 |
 
 ## Conclusión
-Pendiente.
+Resultado: **CONCLUYENTE** — todas las comprobaciones con criterio dan **PASS** en el editor y en el exportado de Windows. El diseño de D6 y D7 (`Game` crea un `Translation` por idioma en código y lo entrega a `TranslationServer`) funciona sin cambios.
+
+### Qué cambia en ADR-0027
+Nada falla; no hay que cambiar ninguna decisión. Tres precisiones para la implementación:
+1. **Código de carpeta frente a nombre de cultura.** `CultureInfo.GetCultureInfo("pt_BR")` no lanza: devuelve en silencio una cultura distinta. Antes de crear el `CultureInfo` (D4, «Números»), el código de carpeta se convierte a BCP 47 (`_` → `-`). Godot sí usa `pt_BR`. Un test debe cubrirlo.
+2. **Sustituir, no apilar.** Como gana el primer `Translation` añadido, al recomponer un idioma (mods, recarga) `Game` debe quitar el anterior con `RemoveTranslation` antes de añadir el nuevo; añadir otro encima no cambia lo que se ve. Un `Translation` por idioma y por motor, como dice D6. (`RemoveTranslation` no se midió.)
+3. **El respaldo de Godot es redundante pero inofensivo.** Con el catálogo de cada idioma ya completo por `Presentation` (D6), el respaldo de un nivel de Godot nunca actúa; si una clave faltase en todo, Godot pinta la clave sin error, no `⟦clave⟧`: la marca de D3 la pone `Presentation` al volcar, no el motor.
+
+Sigue pendiente el punto (3) de «Qué probar» en su parte ICU: la librería MessageFormat en el exportado, que verifica la historia que la añada.
+
+### Propuesta de nota posterior (la aplica la principal en modo admin; este spike no edita el ADR)
+> **Nota posterior (2026-12-06, `spike-traduccion-motor`).** Verificado por ejecución en Godot 4.7.2 mono, editor y exportado de Windows (`docs/30-investigacion/spike-traduccion-motor.md`): un `Translation` creado en código traduce `Label` y `Button` con clave y se refresca con `TranslationServer.SetLocale` sin recargar; nombres de C# confirmados; clave ausente: Godot devuelve el texto del respaldo del proyecto o la propia clave, sin error; entre dos `Translation` del mismo idioma gana el primero añadido (observado), por lo que al recomponer se quita el anterior con `RemoveTranslation`; un PO fuera de `res://` carga con `ResourceLoader.Load` (no se usa); `CultureInfo` de `en`, `es` y `pt-BR` con ICU y formato con `NumberFormatInfo` explícito correctos; `pt_BR` no lanza pero da otra cultura: el código de carpeta se convierte a BCP 47 antes de crear la cultura; la tipografía por defecto (Open Sans SemiBold) tiene los glifos de `es`. Queda sin verificar la librería ICU en el exportado (su historia). En «Compatibilidad con el motor», las filas «Sin verificar» pasan a «Comprobado por ejecución».
+
+### ADR propuesto
+Ninguno nuevo: nota posterior en ADR-0027.
 
 ## Preguntas nuevas
-Pendiente.
+- Para la historia de `Game`: ¿`TranslationServer.RemoveTranslation` + `AddTranslation` refresca los controles igual que `SetLocale`? (no medido; aparece al recomponer por mods).
+- Para la historia de la librería ICU: MessageFormat 8.0.0 en el exportado con runtime .NET 8.0.34 (el editor usa 10.0.15, como ya vio SP-10).
 
 ## Revisión
-Pendiente.
+Autorrevisión (sin agentes: sesión sin subagentes).
+- ¿Medición justa? Sí: cada control con clave se compara con un control gemelo con el texto literal y sin traducción automática, en el mismo proceso y tras 2 fotogramas; las capturas lo muestran. Un fallo del prototipo en la comprobación 3 (mismo orden en las dos parejas) se detectó en la primera tanda, se corrigió y se repitió la tanda entera; los criterios no se movieron.
+- ¿La conclusión se sigue de los datos? Sí para Windows con Vulkan y esta máquina. La comprobación 3 es una observación de 4 procesos sobre un conjunto sin orden garantizado: por eso la recomendación es no depender de ella (quitar antes de añadir).
