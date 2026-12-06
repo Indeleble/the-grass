@@ -1,13 +1,13 @@
 # Historia 009: Escritura en temporal y renombrado
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista — desbloqueada el 2026-12-06 al aprobarse ADR-0025 (TR-guardado-007): carpeta, nombre de archivo, limpieza de temporales y ensamblado (`Content`, `src/Content/Saves/`) decididos. La parte de `project.godot` (carpeta de usuario propia) y el barrido al arrancar son de `Game`: historia aparte, por crear.
+> **Estado**: En curso — (antes: Lista) desbloqueada el 2026-12-06 al aprobarse ADR-0025 (TR-guardado-007): carpeta, nombre de archivo, limpieza de temporales y ensamblado (`Content`, `src/Content/Saves/`) decididos. La parte de `project.godot` (carpeta de usuario propia) y el barrido al arrancar son de `Game`: historia aparte, por crear.
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/guardado-y-carga-009-escritura-en-temporal-y-renombrado
-> **Versión del manifiesto**: 2026-12-03c (al ejecutarse `/dev-story` se pone al día con la 2026-12-06)
-> **Última actualización**: —
+> **Rama**: sesion/dev-guardado-009
+> **Versión del manifiesto**: 2026-12-03c (al ejecutarse `/dev-story` se pone al día con la 2026-12-06) [PREGUNTA: aplicada la recomendada — la regla del manifiesto (temporal y renombrado, sin rutas en `Simulation`) no cambia; la principal confirma la versión]
+> **Última actualización**: 2026-12-06
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), regla 24 y caso 10
@@ -43,7 +43,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Saves"` — todos los tests de `AtomicFileWriteTests` y `SaveFilesTests` fallan con `System.NotImplementedException : The method or operation is not implemented.` (firmas vacías de `AtomicFileWrite`, `SaveFiles`), la razón esperada.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
