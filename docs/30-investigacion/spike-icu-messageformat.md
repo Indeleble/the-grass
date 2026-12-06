@@ -5,7 +5,7 @@ estado: borrador
 fecha: 2026-12-06
 relacionados: [docs/40-decisiones/adr-0027-traduccion.md, docs/30-investigacion/spike-traduccion-motor.md, docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md, prototypes/spike-icu-messageformat/README.md]
 origen: nuevo (petición del usuario 2026-12-06, «Mide librería»; «Qué probar» (3) y «Sin verificar» de la librería en ADR-0027)
-resultado: pendiente
+resultado: concluyente
 ---
 
 # Spike: librería ICU MessageFormat 8.0.0
@@ -75,18 +75,81 @@ Cambios posteriores a los criterios: ninguno.
 ## Registro de ejecución
 | Fecha | Commit | Comando | Máquina | Resultado |
 |---|---|---|---|---|
+| 2026-12-06 11:28 | 272b775 | `powershell -NoProfile -File "…\prototypes\spike-icu-messageformat\scripts\medir.ps1"` | la de «Restricciones» | ED y EXP iguales. **Dos fallos del prototipo:** (5b) incluía entre los patrones inválidos un error de argumento (`plural-string-arg`: el patrón es válido, el valor no), y en (9) el `Label` entró en el árbol antes de que existiera su traducción y nunca pintó el primer texto. Se corrigen (4fcf531) y se repite la tanda entera; los criterios no se mueven |
+| 2026-12-06 11:29 | 4fcf531 | ídem | ídem | Tanda de referencia. Procesos `checks` salen con 1 (por `number, integer` y 9b), `bench` con 0; exportación sin errores; `stderr` del exportado vacío; sin `ERROR` ni `WARNING` del motor |
 
 ## Resultados
-Pendiente.
+Archivos: `prototypes/spike-icu-messageformat/resultados/2026-12-06-1129-*` (referencia) y `2026-12-06-1128-*` (las comprobaciones de la librería dan lo mismo en las dos tandas). **ED**: Godot `4.7.2-stable (official)`, binario del editor, runtime .NET 10.0.15. **EXP**: exportado release Windows x86_64, runtime .NET 8.0.34, librería cargada de `data_SpikeGodot_windows_x86_64\Jeffijoe.MessageFormat.dll`. Cultura de la máquina `es-ES`. CPU i7-13700HX (24 hilos), Windows 10.0.26300.
+
+| # | Comprobación | ED | EXP | Prueba |
+|---|---|---|---|---|
+| 1 | Instalación y licencia | **PASS** | **PASS** | Restaurado exactamente `MessageFormat 8.0.0` (`dotnet list package --include-transitive`: sin transitivos). Ensamblado `Jeffijoe.MessageFormat` 8.0.0.0, `8.0.0+dae6f0b…`, TFM `net8.0` en los dos. `.nuspec`: grupo `net8.0` **sin dependencias** (solo `netstandard2.0` pide `System.Memory`); **sin licencia declarada** y el `.nupkg` no trae `LICENSE` (solo `lib/`, `.nuspec` y firma). Repositorio en el commit `dae6f0b` del `.nuspec`: `LICENSE` = **MIT** («Copyright (c) 2014 Jeff Hansen»); API de GitHub: `spdx_id: MIT`. Compila con `Godot.NET.Sdk/4.7.2` y SDK 8.0.428 sin avisos; exporta y carga |
+| 2 | Construcciones con `en` y `es` | **PASS** salvo `integer` | igual | 33 de 35 casos exactos: `{x}`, `{x, number}` (`double`, `decimal`, `int`: `1,234.5` / `1.234,5`, `1,234,567` / `1.234.567`), `plural` con `=0`/`one`/`other` (0, 1, 2, 1000; también `decimal`), `select`, `select` ⊃ `plural`, `plural` ⊃ `select`, `''`, `'{'…'}'`, apóstrofo suelto, `'#'` escapado y nombres con `_` y dígitos. **FAIL `{x, number, integer}`**: `12345` en los dos idiomas (ICU: `12,345` / `12.345`); la librería usa `{0}` sin separador de miles |
+| 3 | Reglas de plural CLDR | **PASS** | **PASS** | 21 de 21: `en` other/one/other; `es` other/one/other/**many** (1 000 000 y 2 000 000)/other (1 000 001); `pt-BR` **one** (0)/one/other/many; `pt-PT` other (0)/one; `ru` one/few/many/many/one/few. Anotado: cultura invariante → `other` siempre (raíz, sin aviso); `tlh` → `other` (idioma sin reglas cae a la raíz en silencio); `es-419` y `es-MX` heredan `es` (`many`); `new CultureInfo("pt_BR")` da `many` (hereda `pt`) |
+| 4 | `#` y la cultura de la máquina | **CONFIRMADA** | **CONFIRMADA** | `{n, plural, other{# u}}`, idioma `en`: con `1234.5` (double) da `1234.5 u` con máquina `en-US` y `1234,5 u` con `es-ES`, `de-DE` y `fr-FR`. Con `1234` (int) da `1234 u` en las cuatro: no depende de la máquina, pero **no agrupa** miles |
+| 5 | Errores y validación previa | **PASS** | **PASS** | (a) Parámetro ausente → `Jeffijoe.MessageFormat.Formatting.VariableNotFoundException`. **Se componen sin error** (la librería los implementa): `date` (`1/2/2026`), `time`, `selectordinal` (`2nd`), `offset:1`, `number, percent` (`50 %`), `number, currency` (`¤3.00`), `{Name}`, clave de plural `onee` o `=1.5`, `#` dentro de `plural` (`2 logs`). `plural`/`select` sin `other`: compone si una rama casa; si no, `MessageFormatterException` («'other' option not found»). Llaves desequilibradas → `UnbalancedBracesException`; tipo desconocido → `FormatterNotFoundException`; estilo desconocido → `UnsupportedFormatStyleException`; texto en un `plural` → `System.FormatException` (no es de la librería). `#` en un `select` dentro de un `plural` sale literal (`# a`), distinto de ICU. (b) El validador del prototipo rechaza los 18 patrones inválidos y acepta los 19 válidos distintos, con `PatternParser` (público) y `BaseFormatter.ParseArguments` (`protected internal`, alcanzable heredando) |
+| 6 | Coste (100 000 frases, `es`, plural + select + 2 números, diccionario nuevo por frase) | **PASS**: mediana **2,45 µs**, máx. 4,88 | **PASS**: mediana **2,90 µs**, máx. 7,34 | Con caché: ~3,0 KB asignados por frase (ED 3 043 B, EXP 3 147 B). Sin caché (dato): mediana 3,70 µs (ED) y 4,23 µs (EXP), ~4,4–4,5 KB por frase. El máximo es siempre la 1.ª pasada (compilación por niveles del JIT). Tanda 1: 2,52 / 3,10 µs |
+| 7 | Independencia de la cultura de la máquina | **PASS** | **PASS** | Los 7 hashes (invariante, `en-US`, `es-ES`, `de-DE`, `fr-FR`, `tr-TR`, `ar-SA`, cambiando `CurrentCulture` y `CurrentUICulture`) son iguales: `BBBABB0F…7DBD33A`, **el mismo en ED y EXP** (.NET 10 y .NET 8) |
+| 8 | (2), (3), (5) y (7) en el exportado | — | **PASS** (con el mismo FAIL de `integer`) | Salida de `checks` de EXP idéntica línea a línea a la de ED salvo la cabecera |
+| 9a | Segundo `Translation` `es` sin quitar el primero | **ANOTADO** | **ANOTADO** | Gana el **primero** (`Tr` = «Primero»), como en el spike anterior |
+| 9b | `RemoveTranslation` ×2 + `AddTranslation` | **FAIL** | **FAIL** | `Tr` devuelve el texto nuevo («Tercero, recompuesto») pero el `Label` **sigue pintando el anterior** (7 caracteres) tras 2 fotogramas |
+| 9c | `SetLocale` al mismo idioma | no refresca | no refresca | El idioma ya era `es`: no hay cambio y no se notifica |
+| 9d | `GetTree().Root.PropagateNotification(NotificationTranslationChanged)` | **refresca** | **refresca** | El `Label` pinta el texto nuevo (20 caracteres) |
+
+Dato colateral de la tanda 1 (fallo del prototipo, pero real): un `Label` que entra en el árbol **antes** de que su traducción exista y con el idioma ya activo (`es`, el del sistema) pinta la clave y no se corrige al añadir el `Translation` ni con `SetLocale("es")`; solo con la notificación de (9d).
 
 ## Hipótesis del ADR
-Pendiente.
+| Afirmación de ADR-0027 sin verificar | Estado | Dato |
+|---|---|---|
+| Licencia MIT (`LICENSE` del repositorio; el `.nuspec` no la declara) | **CONFIRMADA** | (1); el `.nupkg` tampoco trae `LICENSE` |
+| Sin dependencias en .NET 8 | **CONFIRMADA** | (1) |
+| `plural` y `select` con reglas CLDR y herencia de idioma hasta la raíz | **CONFIRMADA** | (3) |
+| «Un idioma que no conozca cae en silencio en las reglas raíz, solo `other`» | **CONFIRMADA** | (3): `tlh` e invariante |
+| `#` se sustituye con la cultura de la máquina (D4, N6) | **CONFIRMADA** con `double`; con `int` no depende de la máquina pero no agrupa | (4) |
+| `=N` se convierte con la cultura actual, inocuo con enteros | **CONFIRMADA** (inocuo) | (7): `=0` igual con 7 culturas; `=1.5` lo rechaza el validador |
+| Con cultura explícita la salida no depende de la máquina | **CONFIRMADA** | (7), ED y EXP |
+| `date`, `time`, `currency`, `selectordinal`, `offset` «son error» | **REFUTADA como comportamiento de la librería**: los compone sin error; el error lo tiene que dar el validador de D9 | (5a) y (5b) |
+| «Los tipos del analizador sirven al validador tal como se supone» | **CONFIRMADA**, con una condición: las ramas solo se leen heredando de `BaseFormatter` | (5b) |
+| Su coste | **Medido**: 2,5–2,9 µs por frase con caché | (6) |
+| Su comportamiento en el exportado y `System.Globalization` allí | **CONFIRMADO** | (8) |
+| `{x, number, integer}` como construcción admitida | **REFUTADA como ICU**: sin separador de miles | (2) |
 
 ## Conclusión
-Pendiente.
+Resultado: **CONCLUYENTE** — los datos responden a todas las comprobaciones en el editor y en el exportado. MessageFormat 8.0.0 cumple lo esencial (instalación, licencia, reglas CLDR, determinismo, errores, validación previa y coste de sobra) con **un fallo acotado** (`number, integer` sin separador de miles) y **un hallazgo del motor** que cambia la implementación de «recomponer un idioma» (9b).
+
+### Recomendación
+Ordenadas por los datos; la elección es del usuario.
+1. **Mantener MessageFormat 8.0.0** (recomendada). Cumple (1), (3)–(8). Coste 2,5–2,9 µs por frase: componer 1 000 frases en un cambio de modelo de vista son ~3 ms. Para el fallo de `integer`, una de estas (sin decidir aquí):
+   - **a. Quitar `{x, number, integer}` del subconjunto de D4** (el validador lo rechaza). Como D4 ya pasa el número redondeado como `int` o `decimal`, `{x, number}` con un `int` da `1,234,567` / `1.234.567` (PASS en (2)). Coste: ninguno en código; cambiar una línea de D4. **Recomendada.**
+   - b. Mantenerlo y formatearlo con un `CustomValueFormatter` propio (API pública de la librería: `TryFormatNumber`) que agrupe. Coste: una clase pequeña y sus tests; otro punto que mantener.
+   - c. Aceptar `integer` sin separador (documentarlo para traductores). Coste: incoherencia visible con `{x, number}`.
+2. **Implementación propia del subconjunto de D4** (sin dependencia). Coste estimado: analizador con ramas anidadas y apóstrofos, `plural` y `select`, formato de número, y las reglas CLDR de cada idioma que se publique (tabla generada o escrita a mano) con sus tests; varios cientos de líneas y su mantenimiento. Solo compensa si se quiere evitar la dependencia por política: los datos no lo piden.
+3. **ICU4N / icu.net**: siguen descartadas por documentación (ADR-0027): `MessageFormat` interno en ICU4N; API sin parámetros con nombre y binarios nativos en icu.net. No se midieron.
+
+### Precisiones para la historia que añada la librería a `Presentation`
+1. `PackageReference Include="MessageFormat" Version="[8.0.0]"` (versión exacta entre corchetes); anotar en el registro de terceros que el `.nupkg` no lleva licencia y que la licencia MIT sale del `LICENSE` del repositorio en el commit `dae6f0b`.
+2. Una instancia de `MessageFormatter(useCache: true)` y la cultura explícita en **cada** llamada (`FormatMessage(pattern, args, culture)`); nunca el estático `MessageFormatter.Format` (bloqueo global) ni la cultura `null`. Construir la cultura con `new CultureInfo(<bcp47>, useUserOverride: false)` y `NumberFormat` clonado de la invariante con los separadores de `language.po` (el código de carpeta `pt_BR` se convierte a `pt-BR` antes, según el spike anterior).
+3. La caché guarda por texto de patrón (también cada rama) sin límite: los patrones vienen siempre del catálogo; nunca se construye un patrón con valores dentro.
+4. El **validador de D9 es imprescindible**, no un extra: la librería compone sin error `date`, `time`, `selectordinal`, `offset`, `percent`, `currency`, `#`, nombres en mayúsculas y claves de plural inventadas. Diseño probado: `new PatternParser().Parse(new StringBuilder(msgstr))` para cada nivel; las ramas de `plural`/`select` con una clase que herede de `BaseFormatter` y llame a `ParseArguments` (`protected internal`); comprobación propia de `#` (llaves a profundidad 0 y apóstrofos como en `ReplaceNumberLiterals`), de nombres (`[a-z0-9_]+`), de claves de plural (categoría CLDR o `=` + entero) y de `other`. Los errores de la librería en ramas anidadas traen línea/columna 0: el validador añade archivo, línea y clave.
+5. Al componer, capturar las excepciones de la librería (`VariableNotFoundException`, `MessageFormatterException`, `FormatterNotFoundException`, `UnsupportedFormatStyleException`) **y** `FormatException` (valor de tipo equivocado en `plural`) para pintar `⟦clave⟧` y anotar el diagnóstico (D9). La jerarquía de excepciones no se comprobó: un test debe fijarla.
+6. Tests que deja este spike: las categorías por idioma de (3) (incluido `es` `many`), la salida idéntica con `CurrentCulture`/`CurrentUICulture` cambiadas (7), y los patrones inválidos de (5b).
+7. Para `Game` (no es de esta historia, pero sale de aquí): tras `RemoveTranslation` + `AddTranslation` de un idioma **activo**, los controles no se refrescan solos: hay que llamar a `GetTree().Root.PropagateNotification((int)Node.NotificationTranslationChanged)`. Lo mismo si se añaden traducciones con la interfaz ya construida y el idioma ya activo (p. ej. el del sistema). `SetLocale` al mismo idioma no notifica.
+
+### Propuesta de nota posterior para ADR-0027 (la aplica la principal en modo admin; este spike no edita el ADR)
+> **Nota posterior (2026-12-06, `spike-icu-messageformat`).** MessageFormat 8.0.0 verificado por ejecución en Godot 4.7.2 mono, editor (.NET 10.0.15) y exportado de Windows (.NET 8.0.34) (`docs/30-investigacion/spike-icu-messageformat.md`): licencia MIT del repositorio (el paquete no la declara ni la incluye); sin dependencias en `net8.0`; reglas CLDR correctas en `en`, `es` (incluida `many`), `pt-BR`, `pt-PT` y `ru`; con cultura explícita, salida idéntica con siete culturas de máquina y entre editor y exportado; `#` con `double` sale con la cultura de la máquina (confirma N6); coste 2,5–2,9 µs por frase con caché. La librería **no rechaza** `date`, `time`, `selectordinal`, `offset` ni los demás estilos: los rechaza el validador de D9, que se puede escribir con `PatternParser` y una subclase de `BaseFormatter`. `{x, number, integer}` sale **sin separador de miles** ([decisión pendiente: quitarlo de D4 / formateador propio / aceptarlo]). Motor: tras `RemoveTranslation` + `AddTranslation` del idioma activo, los controles con clave no se refrescan hasta `PropagateNotification(NOTIFICATION_TRANSLATION_CHANGED)` desde la raíz; `SetLocale` al mismo idioma no basta. En «Librería ICU para .NET», «Sin verificar» pasa a «Comprobado por ejecución» salvo la jerarquía de excepciones.
+
+### ADR propuesto
+Ninguno nuevo: nota posterior en ADR-0027 y, si el usuario elige 1a, un cambio de una línea en D4 por `/propagate-design-change` (afecta también a `interfaz/idioma-y-textos` si lista `integer`).
 
 ## Preguntas nuevas
-Pendiente.
+- [PREGUNTA: aplicada la recomendada, 1a] ¿Se quita `{x, number, integer}` del subconjunto de D4, se formatea con un `CustomValueFormatter` propio o se acepta sin separador de miles? La ficha recomienda quitarlo.
+- Para la historia de `Presentation`: jerarquía de excepciones de la librería (¿derivan todas de `MessageFormatterException`?) y uso desde varios hilos (no medido; D6 compone en el hilo de presentación).
+- Para la historia de `Game`: ¿cuesta algo `PropagateNotification(NOTIFICATION_TRANSLATION_CHANGED)` con una interfaz grande? (no medido; ocurre solo al recomponer un idioma).
+
+## Preguntas abiertas
+- [PREGUNTA: aplicada la recomendada, 1a] `{x, number, integer}`: quitar de D4, formateador propio o aceptar sin separador (ver «Recomendación»).
 
 ## Revisión
-Pendiente.
+Autorrevisión (sesión sin subagentes).
+- ¿Medición justa? Sí. Las salidas esperadas de (2) y (3) se escribieron antes de ejecutar con la semántica de ICU y CLDR; el código fuente se leyó antes, en el commit exacto del paquete. Dos fallos del prototipo detectados en la tanda 1 se corrigieron y se repitió la tanda entera; las comprobaciones de la librería dieron lo mismo en las dos tandas y los criterios no se movieron. El banco usa un diccionario nuevo por frase (como hará `Presentation`); se informan mediana y máximo de 3 pasadas tras calentamiento, como pide la skill.
+- ¿La conclusión se sigue de los datos? Sí, para Windows x86_64 en esta máquina. El coste se midió en un solo patrón representativo; patrones con más anidamiento costarán más, pero el margen frente a 20 µs es de ~7×. La 9b es FAIL frente al criterio fijado, y la 9d da la vía que funciona.
